@@ -122,16 +122,41 @@ extern bool gbNoMovies;
 #pragma comment(lib, "dbghelp.lib")
 #endif
 
+extern int32 *pControlEdit; // of the menu: the key or the name that is being typed
+extern char *pEditString;
+extern uint16 *pTempArrayIndices;
+extern int TempEntityIndicesUsed;
+extern int32 NumTestPoints;
+extern CVector aTestPoints[100];
+extern CPlaneInterpolationLine aPlaneLineBits[6];
+extern float TotalDurationOfFlightPath;
+extern CScrollBar aScrollBars[11];
+extern CTowerClock aTowerClocks[2];
+extern CDigitalClock aDigitalClocks[3];
+extern "C" void *__imp_MessageBoxA;
+extern CBulletInfo gaBulletInfo[];
+extern CShotInfo gaShotInfo[NUMSHOTINFOS];
+extern tRainStreak Streaks[NUM_RAIN_STREAKS];
+
+#ifdef LIBRW
+extern void (*gHarnessDraw2DHook)(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices);
+#endif
+
 bool CHarness::bActive;
+
+namespace harness {} // everything here but CHarness, so that no name can meet one of the game
+using namespace harness;
+
+namespace harness {
 
 static uint32 gSeed = 1;
 static int32 gMaxFrames = 3000;
-static char gTracePath[260] = "harness_trace.csv";
+char gTracePath[260] = "harness_trace.csv";
 static int32 gLoadSlot = 0; // 1-based, 0 = new game
-static bool gIdle;
+bool gIdle;
 static bool gWantDetail;
-static bool gWantState;
-static int32 gFieldsFrom = 0, gFieldsTo = -1;
+bool gWantState;
+int32 gFieldsFrom = 0, gFieldsTo = -1;
 static char gUserFilesArg[260];
 
 // -harness-expect=PATH: a baseline trace; the run stops at the first frame that differs
@@ -160,7 +185,7 @@ LoadExpect(void)
 	fclose(f);
 	gExpectLoaded = true;
 }
-static char gStartDir[260]; // working directory at start-up (the game folder)
+char gStartDir[260]; // working directory at start-up (the game folder)
 
 // -harness-jitter=MS: sleep a random 0..MS milliseconds at several points per frame,
 // seeded from the wall clock so every run differs. A deterministic game must still
@@ -189,6 +214,8 @@ Jitter(void)
 // reads on purpose.
 static int32 gFill;
 
+} // namespace harness
+
 void *
 operator new(size_t size)
 {
@@ -205,16 +232,18 @@ operator delete(void *p) noexcept
 	free(p);
 }
 
+namespace harness {
+
 // Scenario: start conditions applied once, at gScenarioFrame (after the start-up
 // scripts have settled). Modifiers are comma separated, see harness.h.
-static char gScenario[256];
-static int32 gScenarioFrame = 30;
+char gScenario[256];
+int32 gScenarioFrame = 30;
 static bool gFreeroam;
 // "islands=medium|high": how the game loads the three islands. In memory only, from the start on.
-static int8 gIslands = -1;
+int8 gIslands = -1;
 
-static FILE *gTrace;
-static int32 gFrame;
+FILE *gTrace;
+int32 gFrame;
 
 // ---------------------------------------------------------------------------
 // Hashing: FNV-1a 64 over values only (never pointers), so traces compare across
@@ -251,7 +280,7 @@ HashPhysical(Hasher &hs, CPhysical *e)
 }
 
 // An entity reference as a value: pool kind and slot, never the pointer.
-static int32
+int32
 EntityRef(CEntity *e)
 {
 	if(e == nil)
@@ -290,7 +319,7 @@ HashAnims(Hasher &hs, RwObject *obj)
 	hs.I32(count);
 }
 
-static uint64
+uint64
 HashPeds(int32 &count)
 {
 	Hasher hs;
@@ -325,7 +354,7 @@ HashPeds(int32 &count)
 	return hs.h;
 }
 
-static uint64
+uint64
 HashVehicles(int32 &count)
 {
 	Hasher hs;
@@ -373,7 +402,7 @@ HashVehicles(int32 &count)
 	return hs.h;
 }
 
-static uint64
+uint64
 HashObjects(int32 &count)
 {
 	Hasher hs;
@@ -391,7 +420,7 @@ HashObjects(int32 &count)
 	return hs.h;
 }
 
-static uint64
+uint64
 HashPlayer(void)
 {
 	Hasher hs;
@@ -410,7 +439,7 @@ HashPlayer(void)
 	return hs.h;
 }
 
-static uint64
+uint64
 HashScript(void)
 {
 	Hasher hs;
@@ -429,10 +458,10 @@ HashScript(void)
 
 // -harness-detail: per frame, each running script and every changed 4-byte word of
 // script space, so a script-only divergence can be traced to a variable.
-static FILE *gDetail;
+FILE *gDetail;
 static uint8 *gPrevScriptSpace;
 
-static void
+void
 WriteScriptDetail(void)
 {
 	if(gDetail == nil)
@@ -506,17 +535,16 @@ WriteScriptDetail(void)
 }
 
 // Audio: every sound request the audio code makes in a frame, in order.
-static Hasher gAudioHash;
+Hasher gAudioHash;
 
 // 2D draws (HUD, radar, text, fades, menus): every immediate-mode 2D primitive, via the
 // gHarnessDraw2DHook in src/fakerw/fake.cpp. Draws happen while rendering, after the
 // frame's trace line, so each line carries the previous frame's draws.
-static Hasher gDrawHash;
-static int32 gDrawCalls;
-static int32 gStackDrawFrame = -1, gStackDrawCall = -1; // -harness-stack-draw=FRAME:CALL
+Hasher gDrawHash;
+int32 gDrawCalls;
+int32 gStackDrawFrame = -1, gStackDrawCall = -1; // -harness-stack-draw=FRAME:CALL
 
 #ifdef LIBRW
-extern void (*gHarnessDraw2DHook)(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices);
 
 static void
 HarnessDraw2D(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices)
@@ -541,7 +569,9 @@ HarnessDraw2D(int primType, const void *vertices, int numVertices, int vertexSiz
 	gDrawCalls++;
 }
 #endif
-static int32 gAudioRequests;
+int32 gAudioRequests;
+
+} // namespace harness
 
 void
 CHarness::AddAudioRequest(const void *data, size_t size)
@@ -550,7 +580,9 @@ CHarness::AddAudioRequest(const void *data, size_t size)
 	gAudioRequests++;
 }
 
-static uint64
+namespace harness {
+
+uint64
 HashCamera(void)
 {
 	Hasher hs;
@@ -568,79 +600,79 @@ HashCamera(void)
 }
 
 // "zones": what the computed cull zones contain
-static Hasher gZoneHash;
-static bool gZones;
+Hasher gZoneHash;
+bool gZones;
 
 // "cubes": what the searches in cubes find
-static Hasher gCubeHash;
-static bool gCubes;
+Hasher gCubeHash;
+bool gCubes;
 
 // "seats": which passengers change seats
-static Hasher gSeatHash;
-static bool gSeats;
+Hasher gSeatHash;
+bool gSeats;
 
 // "scene": the scene editor of the debug menu
-static bool gScene;
+bool gScene;
 
 // "credits": those at the end of the game
-static bool gCredits;
+bool gCredits;
 
 // "phone": what the phones of scripts do
-static bool gPhones;
-static void HashPhones(Hasher &hs);
+bool gPhones;
+void HashPhones(Hasher &hs);
 
 // "firemen": what firemen do at a fire
-static bool gFiremen;
-static void HashFiremen(Hasher &hs);
+bool gFiremen;
+void HashFiremen(Hasher &hs);
 
 // "fate=passenger": who sits where
-static bool gFatePassenger;
-static void HashSeats(Hasher &hs);
+bool gFatePassenger;
+void HashSeats(Hasher &hs);
 
 // "obbe": what the cinematic camera answers
-static Hasher gObbeHash;
-static bool gObbe;
+Hasher gObbeHash;
+bool gObbe;
 
 // The animations of the ped that a run watches. Of a dead ped nothing else in the trace says how it lies and moves,
 // and of one that looks at something or follows somebody nothing else says what it does with its body.
-static CPed *gWatchedPed;
-static bool gDents;
-static Hasher gDentHash;
-static bool gWounds;
-static Hasher gWoundHash;
-static bool gDeliver;
-static Hasher gDeliverHash;
-static bool gNudge;
-static Hasher gNudgeHash;
-static bool gLamps;
-static Hasher gLampHash;
-static bool gRamming;
-static Hasher gRamHash;
-static bool gBeside;
-static Hasher gBesideHash;
-static bool gPill;
-static Hasher gPillHash;
-static bool gBoxes;
-static Hasher gBoxHash;
-static bool gAlight;
-static Hasher gAlightHash;
-static bool gDrift;
-static Hasher gDriftHash;
-static Hasher gWordsHash;
-static Hasher gOpHash;
-static bool gOpcodes, gCommands, gButtons;
-static Hasher gButtonHash;
-static Hasher gVoiceHash;
-static bool gVoices;
-static bool gPlaces;
-static const char *gOpNow; // the command that runs now
-static int32 gOpNowCommand;
-static bool gWords;
+CPed *gWatchedPed;
+bool gDents;
+Hasher gDentHash;
+bool gWounds;
+Hasher gWoundHash;
+bool gDeliver;
+Hasher gDeliverHash;
+bool gNudge;
+Hasher gNudgeHash;
+bool gLamps;
+Hasher gLampHash;
+bool gRamming;
+Hasher gRamHash;
+bool gBeside;
+Hasher gBesideHash;
+bool gPill;
+Hasher gPillHash;
+bool gBoxes;
+Hasher gBoxHash;
+bool gAlight;
+Hasher gAlightHash;
+bool gDrift;
+Hasher gDriftHash;
+Hasher gWordsHash;
+Hasher gOpHash;
+bool gOpcodes, gCommands, gButtons;
+Hasher gButtonHash;
+Hasher gVoiceHash;
+bool gVoices;
+bool gPlaces;
+const char *gOpNow; // the command that runs now
+int32 gOpNowCommand;
+bool gWords;
 static bool gWatching; // from the first watched ped on
 static Hasher gAnimHash;
-static bool gRunOver, gBullets, gShots, gBrawl;
+bool gRunOver, gBullets, gShots, gBrawl;
 
-static void
+void
 WatchPed(CPed *ped)
 {
 	gWatchedPed = ped;
@@ -649,7 +681,7 @@ WatchPed(CPed *ped)
 		ped->RegisterReference((CEntity**)&gWatchedPed);
 }
 
-static void
+void
 HashWatchedPed(void)
 {
 	if(gWatchedPed == nil || gWatchedPed->GetClump() == nil)
@@ -665,12 +697,12 @@ HashWatchedPed(void)
 }
 
 // "cams": what the camera sees in each of its modes
-static Hasher gCamsHash;
-static bool gCams;
+Hasher gCamsHash;
+bool gCams;
 
-static void HashScene(Hasher &hs);
+void HashScene(Hasher &hs);
 
-static uint64
+uint64
 HashWorld(void)
 {
 	Hasher hs;
@@ -765,7 +797,7 @@ enum eAction
 	NUM_ACTIONS
 };
 
-static int32 aActionWeights[NUM_ACTIONS] = { 1, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0 };
+int32 aActionWeights[NUM_ACTIONS] = { 1, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0 };
 
 static struct
 {
@@ -814,7 +846,7 @@ GenNewSegment(void)
 
 // Menu mode ("menu" scenario modifier): single taps of the buttons the menu reads,
 // each followed by a few idle frames so it sees a press and a release.
-static bool gMenuMode;
+bool gMenuMode;
 
 enum eHarnessMenuAction
 {
@@ -860,9 +892,9 @@ GenMenuFrame(CControllerState &pad)
 // each for a while with random buttons, keys, mouse positions and clicks. Nothing is chosen on
 // the pages that would end the game or start another one; the settings are never written, and the
 // saves go to the run's own folder.
-static bool gTour;
-static CKeyboardState gKeys, gKeysBefore; // what InjectInput gives to the game as the keyboard
-static bool gUseKeys;
+bool gTour;
+CKeyboardState gKeys, gKeysBefore; // what InjectInput gives to the game as the keyboard
+bool gUseKeys;
 static const int16 aTourPages[] = {
 	MENUPAGE_PAUSE_MENU, MENUPAGE_STATS, MENUPAGE_BRIEFS, MENUPAGE_MAP, MENUPAGE_OPTIONS,
 	MENUPAGE_KEYBOARD_CONTROLS, MENUPAGE_SKIN_SELECT, MENUPAGE_SOUND_SETTINGS, MENUPAGE_DISPLAY_SETTINGS,
@@ -872,8 +904,6 @@ static const int16 aTourPages[] = {
 	MENUPAGE_DELETE_FAILED, MENUPAGE_KEYBOARD_CONTROLS, MENUPAGE_SKIN_SELECT
 };
 enum { TOUR_FRAMES = 110 }; // on each page
-extern int32 *pControlEdit; // of the menu: the key or the name that is being typed
-extern char *pEditString;
 
 static void
 OpenTourPage(int32 page)
@@ -962,7 +992,7 @@ GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
 
 // "menu=rare": first the pages that nobody can open any more, or only for a moment, then two pages with rows that
 // show every value of the settings, also the values that cannot be chosen here. On the first pages only the choice moves.
-static bool gMenuRare;
+bool gMenuRare;
 struct tRareRow
 {
 	int32 action;
@@ -1118,7 +1148,7 @@ GenRareFrame(CControllerState &pad)
 // "menu=keys": binds every key and every mouse button in turn on the keyboard page.
 // "input=keys": plays with the keyboard and the mouse instead of the pad; every key and button in
 // turn is bound to an action and held for some frames.
-static bool gMenuKeys, gKeyWalk;
+bool gMenuKeys, gKeyWalk;
 
 // Key K of the walk is down: number I of the keys with a name of their own, some letters, digits and
 // signs, and the mouse buttons. Returns its code, and whether it is a button.
@@ -1179,10 +1209,10 @@ HoldKey(int32 key, bool button, CMouseControllerState &mouse)
 
 // "probe": asks in every frame for every key and mouse button whether it is down and whether it has just
 // been pressed. The game itself asks for a few only. The answers become part of the player's hash.
-static bool gProbe;
-static uint64 gAnswers;
+bool gProbe;
+uint64 gAnswers;
 
-static void
+void
 ProbeKeys(void)
 {
 	gAnswers = 1469598103934665603ULL;
@@ -1250,9 +1280,9 @@ GenKeyWalkFrame(CMouseControllerState &mouse)
 
 // "cheats": types the cheats of the PC version,
 // one every 40 frames, the harmless ones first.
-static bool gCheats;
+bool gCheats;
 
-static void
+void
 TypeCheats(void)
 {
 	static const char *const aCheats[] = {
@@ -1280,9 +1310,9 @@ FarOut(int16 stick)
 // then gives the camera to a script and back, as POINT_CAMERA_AT_... and RESTORE_CAMERA do.
 enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRAMES = 60,
 	VIEW_CYCLE = VIEW_LOOKS*VIEW_LOOK_FRAMES + VIEW_SCRIPTS*VIEW_SCRIPT_FRAMES };
-static bool gViews;
+bool gViews;
 
-static int32
+int32
 ViewFrame(void)
 {
 	return gFrame - gScenarioFrame - 1;
@@ -1307,8 +1337,8 @@ HoldLookBehind(CControllerState &pad, CMouseControllerState &mouse)
 // an ambulance, where the button starts the ambulance mission of the story script. The ambulance is
 // then put beside every patient and at the hospital in turn.
 enum { AMBULANCE_WAIT = 150, AMBULANCE_DRIVE = 40 };
-static bool gAmbulance, gAskForCall, gOnCall;
-static int32 gCallAge;
+bool gAmbulance, gAskForCall, gOnCall;
+int32 gCallAge;
 
 static void
 HoldAmbulance(CControllerState &pad, CMouseControllerState &mouse)
@@ -1330,7 +1360,7 @@ HoldAmbulance(CControllerState &pad, CMouseControllerState &mouse)
 // so the driver pulls it shut. "adrenaline": the player with bare hands and adrenaline hits a ped.
 // With "brawl" the player only watches.
 enum { ROLL_CYCLE = 120, ROLL_WAIT = 40, STRIKE_CYCLE = 100 };
-static bool gRollDoor, gStrikes;
+bool gRollDoor, gStrikes;
 
 // see UpdatePill
 enum { PILL_WALK, PILL_RUN, PILL_SPRINT, PILL_BAT, PILL_PARTS, PILL_CYCLE = 200 };
@@ -1363,7 +1393,7 @@ HoldForPill(CControllerState &pad, CMouseControllerState &mouse)
 		pad.Cross = 255;
 }
 
-static void
+void
 GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
 	pad.Clear();
@@ -1498,7 +1528,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 // WARP_PLAYER_INTO_CAR / GIVE_WEAPON_TO_PLAYER script commands use.
 // ---------------------------------------------------------------------------
 
-static bool
+bool
 ScenarioTeleport(CVector target)
 {
 	// snap to the nearest car path node so the player lands on a road
@@ -1517,7 +1547,7 @@ ScenarioTeleport(CVector target)
 	return true;
 }
 
-static bool
+bool
 ScenarioCar(const char *name)
 {
 	int id;
@@ -1552,7 +1582,7 @@ ScenarioCar(const char *name)
 }
 
 // Rings around origin, out to 400 m: the first spot where the sea is at least 3 m deep.
-static bool
+bool
 FindDeepWater(const CVector &origin, CVector &spot)
 {
 	float level = 0.0f;
@@ -1598,7 +1628,7 @@ ScenarioFlip(void)
 }
 
 // Selects a weapon the player owns, as the SET_CURRENT_PLAYER_WEAPON script command does.
-static bool
+bool
 ScenarioWeapon(const char *name)
 {
 	static const struct { const char *name; eWeaponType type; } names[] = {
@@ -1679,13 +1709,13 @@ ScenarioArm(void)
 // GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER does. The fire button blows it up, so another one is
 // given gRemoteGap frames after the last is gone. "remote=back" also takes it back,
 // undamaged, every gRemoteBack frames.
-static bool gRemote;
-static int32 gRemoteBack;
+bool gRemote;
+int32 gRemoteBack;
 static int32 gRemoteGap = 100;
-static int32 gRemoteSince; // the frame in which the present state began
+int32 gRemoteSince; // the frame in which the present state began
 static bool gRemoteOn;
 
-static bool
+bool
 GiveRemoteCar(void)
 {
 	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
@@ -1703,7 +1733,7 @@ GiveRemoteCar(void)
 	return true;
 }
 
-static void
+void
 UpdateRemote(void)
 {
 	bool on = CWorld::Players[CWorld::PlayerInFocus].IsPlayerInRemoteMode();
@@ -1722,7 +1752,7 @@ UpdateRemote(void)
 }
 
 // One ped of the given kind at this place, with its model and weapons loaded.
-static CPed*
+CPed*
 SpawnPed(ePedType type, int32 model, CVector pos)
 {
 	CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE);
@@ -1749,7 +1779,7 @@ SpawnPed(ePedType type, int32 model, CVector pos)
 }
 
 // A place at this distance and angle (radians) from where the ped looks.
-static CVector
+CVector
 PlaceAround(CPed *ped, float dist, float angle)
 {
 	const CVector &fwd = ped->GetForward();
@@ -1758,9 +1788,9 @@ PlaceAround(CPed *ped, float dist, float angle)
 
 // "peds": every 200 frames, and with "input=aim" also when aiming begins, three peds of
 // different kinds in front of the player on foot.
-static bool gPeds;
+bool gPeds;
 
-static void
+void
 AddPedsInFront(void)
 {
 	static const struct { ePedType type; int32 model; } kinds[] = {
@@ -1780,10 +1810,10 @@ AddPedsInFront(void)
 
 // "followers": the player leads three gang peds. "gang": a gang ped leads three others and
 // gets another objective every 250 frames. Missing ones are replaced.
-static bool gFollowers, gGang;
+bool gFollowers, gGang;
 static CPed *gGroup[4]; // 0 is the gang's leader
 
-static void
+void
 UpdateGroup(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -1839,7 +1869,7 @@ UpdateGroup(void)
 
 // "train": brings the player to a train that stands in a station, lets him get in when its
 // doors are open, and out again at the next stop.
-static bool gTrain;
+bool gTrain;
 static bool gTrainMoved;
 static int32 gTrainSince;
 
@@ -1857,7 +1887,7 @@ FindStandingTrain(float maxDist)
 	return nil;
 }
 
-static void
+void
 UpdateTrain(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -1903,23 +1933,23 @@ UpdateTrain(void)
 
 // "acts=crime|walk|car": every 150 frames a new ped near the player gets the next objective of
 // the list, as the SET_CHAR_OBJ_... script commands give them.
-static const eObjective aCrimeActs[] = { OBJECTIVE_STEAL_ANY_CAR, OBJECTIVE_MUG_CHAR };
-static const eObjective aWalkActs[] = {
+extern const eObjective aCrimeActs[] = { OBJECTIVE_STEAL_ANY_CAR, OBJECTIVE_MUG_CHAR };
+extern const eObjective aWalkActs[] = {
 	OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, OBJECTIVE_GUARD_SPOT, OBJECTIVE_GOTO_AREA_ON_FOOT,
 	OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, OBJECTIVE_RUN_TO_AREA,
 	OBJECTIVE_KILL_CHAR_ANY_MEANS, OBJECTIVE_GOTO_AREA_ANY_MEANS, OBJECTIVE_FOLLOW_ROUTE,
 	OBJECTIVE_GUARD_ATTACK
 };
-static const eObjective aCarActs[] = {
+extern const eObjective aCarActs[] = {
 	OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_ENTER_CAR_AS_PASSENGER, OBJECTIVE_HAIL_TAXI,
 	OBJECTIVE_BUY_ICE_CREAM, OBJECTIVE_SOLICIT_VEHICLE, OBJECTIVE_DESTROY_CAR, OBJECTIVE_FLEE_CAR
 }; // not OBJECTIVE_CATCH_TRAIN: it reads m_pedInObjective, which is nil
-static const eObjective *gActs;
-static int32 gNumActs;
-static int32 gActNo;
+const eObjective *gActs;
+int32 gNumActs;
+int32 gActNo;
 
 // A parked car that belongs to nobody, on the road next to this place.
-static CVehicle*
+CVehicle*
 SpawnParkedCar(int32 model, CVector pos)
 {
 	CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE);
@@ -1948,7 +1978,7 @@ SpawnParkedCar(int32 model, CVector pos)
 // object, places and shops, near, beyond the edge, above and below, in all colours; messages of all
 // kinds, the pager, a timer and a counter as number and bar, car names, texts and rectangles of the
 // intro, low health and armour. One step every 50 frames.
-static bool gHud;
+bool gHud;
 static int32 gBlips[NUMRADARBLIPS], gNumBlips;
 enum { HUD_STEP = 50 };
 // The last two script variables: the game asserts that timers and counters are among these.
@@ -1956,7 +1986,7 @@ enum { HUD_STEP = 50 };
 #define HUD_COUNTER ((CTheScripts::GetSizeOfVariableSpace() & ~3) - 4)
 
 // A text that stays where it is: messages keep the pointer.
-static wchar*
+wchar*
 HudText(int32 i)
 {
 	static const char *const texts[] = {
@@ -2019,7 +2049,7 @@ SetBlips(int32 round)
 	}
 }
 
-static void
+void
 NextHud(void)
 {
 	int32 t = gFrame - gScenarioFrame - 1, step = t / HUD_STEP;
@@ -2121,7 +2151,7 @@ NextHud(void)
 // "icons": a car, a person (on foot or in the car) and an object, each marked on the radar with the
 // icon of a bomb shop, a save place, a spray shop and a weapon shop in turn; also with the scripts'
 // debug switch on, which draws the markers in the world. And drops of rain on the screen.
-static bool gIcons;
+bool gIcons;
 enum { ICON_STEP = 60 };
 
 static void
@@ -2160,7 +2190,7 @@ SetIcons(int32 round)
 			CRadar::SetBlipSprite(gBlips[i], aIcons[(round + i) % ARRAY_SIZE(aIcons)]);
 }
 
-static void
+void
 NextIcons(void)
 {
 	int32 t = gFrame - gScenarioFrame - 1;
@@ -2184,7 +2214,7 @@ AddRoute(int16 route, CVector pos)
 		CRouteNode::AddRoutePoint(route, pos + CVector(i & 1 ? 8.0f : 0.0f, i & 2 ? 8.0f : 0.0f, 0.0f));
 }
 
-static void
+void
 NextAct(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -2245,10 +2275,10 @@ NextAct(void)
 
 // "hold": the weapon chosen with "weapon=" before it stays in the hand. The buttons for looking and
 // aiming also change the weapon of a player on foot.
-static bool gHold;
-static int32 gHoldSlot;
+bool gHold;
+int32 gHoldSlot;
 
-static void
+void
 HoldWeapon(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -2259,11 +2289,11 @@ HoldWeapon(void)
 
 // "pad=1" to "pad=3": the buttons work as in this one of the four controller setups. Keyboard and
 // mouse have only the first, "pad=0", which all other scenarios play.
-static int32 gPadMode;
+int32 gPadMode;
 
 // "wall=left", "wall=right": every 50 frames, unless aiming, the player on foot is put where the first person
 // camera has 3 m of free view ahead and something close by 35 degrees to this side only.
-static float gWallSide;
+float gWallSide;
 
 static bool
 IsViewClear(const CVector &from, float angle)
@@ -2272,7 +2302,7 @@ IsViewClear(const CVector &from, float angle)
 		true, true, false, true, false, true, true);
 }
 
-static void
+void
 StandBesideWall(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -2299,7 +2329,7 @@ StandBesideWall(void)
 
 // "chase": the player's car is seen with the chase camera that scripts and remote-controlled cars
 // use, and every 300 frames it is put on another road: under a roof or bridge, on a slope, in turn.
-static bool gChase;
+bool gChase;
 static int32 gChaseNo;
 
 static bool
@@ -2315,7 +2345,7 @@ IsRoadForChase(const CVector &pos, bool roofed)
 	return found && found2 && Abs(a - b) > 1.2f && Abs(a - b) < 4.0f;
 }
 
-static void
+void
 UpdateChase(void)
 {
 	CVehicle *veh = FindPlayerVehicle();
@@ -2344,7 +2374,7 @@ UpdateChase(void)
 // "fate": every 350 frames the player is arrested, killed or fails a critical mission, on foot and
 // in a car, at each wanted level that costs another amount, with the restart points and the ways out
 // that scripts set. The game does the rest: cameras, fades, money, weapons and the restart.
-static bool gFate;
+bool gFate;
 static int32 gFateNo;
 static bool gFateDue;
 
@@ -2376,7 +2406,7 @@ static const Fate aPassengerFates[] = {
 	{ FATE_ARREST, true, 5, true, false }
 };
 
-static void
+void
 HashSeats(Hasher &hs)
 {
 	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
@@ -2437,7 +2467,7 @@ ArrestPlayerNow(CPlayerPed *player)
 	return false;
 }
 
-static void
+void
 UpdateFate(void)
 {
 	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
@@ -2484,7 +2514,7 @@ UpdateFate(void)
 	gFateDue = false;
 }
 
-static void
+void
 TurnPlayer(float heading)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -2542,7 +2572,7 @@ GiveCameraToScript(int32 step, int32 cycle)
 	}
 }
 
-static void
+void
 UpdateViews(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -2570,7 +2600,7 @@ UpdateViews(void)
 // "roofs": every 100 frames the player's car stands at another place of the road where a camera
 // behind it has no ground below, but something above: beside and under bridges.
 struct RoofSpot { CVector pos; float heading; };
-static bool gRoofs;
+bool gRoofs;
 static std::vector<RoofSpot> gRoofSpots;
 
 static void
@@ -2600,7 +2630,7 @@ FindRoofSpots(void)
 		fprintf(gTrace, "# roofs: %d places\n", (int32)gRoofSpots.size());
 }
 
-static void
+void
 UpdateRoofs(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -2621,7 +2651,7 @@ UpdateRoofs(void)
 
 // "garage": garages of different kinds are added behind doors of the map, as the script command
 // SET_GARAGE does. Every 240 frames the player is put into the next one, and out again after half of them.
-static bool gInGarages;
+bool gInGarages;
 static std::vector<CVector> gGaragePlaces;
 
 static void
@@ -2665,7 +2695,7 @@ AddGarages(void)
 		fprintf(gTrace, "# garages: %d added\n", (int32)gGaragePlaces.size());
 }
 
-static void
+void
 UpdateGarages(void)
 {
 	CEntity *ent = FindPlayerEntity();
@@ -2693,10 +2723,6 @@ UpdateGarages(void)
 // data\cullzone.dat is missing. CCullZones::ResolveVisibilities is not called, because it writes that
 // file. The zones of the game are put back afterwards.
 enum { MAX_ZONE_CELLS = 6000, NUM_ZONE_PAIRS = 3, NUM_TEMP_INDICES = 140000 };
-extern uint16 *pTempArrayIndices;
-extern int TempEntityIndicesUsed;
-extern int32 NumTestPoints;
-extern CVector aTestPoints[100];
 
 struct SavedZones
 {
@@ -2796,7 +2822,7 @@ HashZones(void)
 	gZoneHash.Bytes(CCullZones::aPointersToBigBuildingsForTreadables, sizeof(gSavedZones.treadables));
 }
 
-static void
+void
 UpdateZones(void)
 {
 	static int32 zone, pair;
@@ -2872,7 +2898,7 @@ HashFound(CEntity **found, int16 num)
 	}
 }
 
-static void
+void
 UpdateCubes(void)
 {
 	enum { MAX_FOUND = 32 };
@@ -2923,11 +2949,9 @@ UpdateCubes(void)
 // The last piece of the path takes an airtrain some frames, but a dodo only 11 milliseconds, and it is moved in
 // every eighth frame: the last three times are such that this frame falls into the piece, for one of the three
 // points on the path that the game looks at each.
-extern CPlaneInterpolationLine aPlaneLineBits[6];
-extern float TotalDurationOfFlightPath;
-static bool gPlanes;
+bool gPlanes;
 
-static void
+void
 UpdatePlaneTime(void)
 {
 	enum { ROUND = 0x80000, THIRD = ROUND/3 };
@@ -2958,7 +2982,7 @@ UpdatePlaneTime(void)
 // helicopters come, hover and shoot. In between the car stands under a roof, where they cannot see him. Then
 // one of them is hit by a rocket, so late that the run ends before it is gone: then the game picks the colours of
 // the debris from beyond the end of a table, and they differ in every run. Use it with 3000 frames and a car.
-static bool gHelis;
+bool gHelis;
 static CVector gHeliOpenPlace, gHeliRoofPlace;
 
 static void
@@ -2982,7 +3006,7 @@ FindHeliPlaces(CVehicle *veh)
 		fprintf(gTrace, "# helis: a roof %.1f m away\n", Sqrt(best));
 }
 
-static void
+void
 UpdateHelis(void)
 {
 	static const struct { int32 frame, wanted; } levels[] = {
@@ -3031,9 +3055,9 @@ UpdateHelis(void)
 // "memory": every 40 frames the player is turned a quarter, and two frames later the game removes models behind
 // the camera, as it does when the memory for models is full. How much it has to free goes from almost nothing to
 // more than there is, so that each of its steps is the last one at times.
-static bool gMemory;
+bool gMemory;
 
-static void
+void
 UpdateMemory(void)
 {
 	enum { EVERY = 40, DELETE_AFTER = 2 };
@@ -3065,10 +3089,10 @@ UpdateMemory(void)
 // "floor": every 100 frames somebody starts an attack without a gun beside others who lie on the ground, are dead,
 // get up or stand there. In turn it is the player with a bat, the player with bare hands and another ped with a
 // bat. First with the violence of the uncensored game, in the last rounds without it (in memory only).
-static bool gFloor;
-static CPed *gFloorPeds[4]; // the last one is the attacker of every third round
+bool gFloor;
+CPed *gFloorPeds[4]; // the last one is the attacker of every third round
 
-static CPed*
+CPed*
 PlaceFloorPed(int32 i, ePedType type, int32 model, float angle)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -3079,7 +3103,7 @@ PlaceFloorPed(int32 i, ePedType type, int32 model, float angle)
 	return gFloorPeds[i];
 }
 
-static void
+void
 UpdateFloor(void)
 {
 	enum { EVERY = 100, ATTACK_AFTER = 72, LATEST_ATTACK = 90, NASTY_ROUNDS = 24 };
@@ -3159,7 +3183,7 @@ UpdateFloor(void)
 // "seats": every 20 frames the car of the player is asked to make room for one more, as when somebody wants to get
 // in, with each choice of taken seats and of doors at which somebody already gets in. The passengers are peds from
 // around, and only during the call; after it seats, doors and numbers are as before. Nothing else in the game changes.
-static void
+void
 UpdateSeats(void)
 {
 	enum { NUM_SEATS = 3, EVERY = 20 };
@@ -3230,7 +3254,7 @@ uint32 *GetCreditsStart(void);
 // "credits": those at the end of the game run, faster than there, so that each line passes over the screen in a few
 // hundred frames. Every other time with the spaces of the Italian version, whose texts are not needed for that, and
 // with the bars of a cutscene. When they are done they start again. The setting is only changed in memory.
-static void
+void
 UpdateCredits(void)
 {
 	enum { FASTER = 260 }; // milliseconds a frame, on top of its own
@@ -3315,7 +3339,7 @@ static struct
 	CVector origin;
 } gScn;
 
-static void
+void
 HashScene(Hasher &hs)
 {
 	hs.I32(CSceneEdit::m_nCurrentCommand);
@@ -3489,7 +3513,7 @@ PressSceneButton(CControllerState &pad)
 }
 
 // Before the game logic of a frame, after the pads were read.
-static void
+void
 UpdateScene(void)
 {
 	enum { EVERY = 4 };
@@ -3529,7 +3553,7 @@ enum { PHONE_ROUND = 420, PHONE_BEHIND = 60, PHONE_PICKUP = 90, PHONE_AGAIN = 30
 enum { RING_ONCE, RING_AGAIN, RING_ONLY, RING_CAR, RING_REMOVED, NUM_RINGS };
 static int32 gPhoneRound = -1, gPhoneId = -1, gPhoneCalls;
 
-static void
+void
 HashPhones(Hasher &hs)
 {
 	hs.U32(CPhoneInfo::bDisplayingPhoneMessage);
@@ -3613,7 +3637,7 @@ StartPhoneRound(CPlayerPed *player)
 		fprintf(gTrace, "# phone: frame %d phone %d kind %d\n", gFrame, gPhoneId, kind);
 }
 
-static void
+void
 UpdatePhones(void)
 {
 	static int32 start = -PHONE_ROUND;
@@ -3663,7 +3687,7 @@ GetFireman(int32 i)
 	return ped && ped->m_nPedType == PEDTYPE_FIREMAN ? (CEmergencyPed*)ped : nil;
 }
 
-static void
+void
 HashFiremen(Hasher &hs)
 {
 	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
@@ -3694,7 +3718,7 @@ StartFireAt(CVector pos)
 	gFireManager.StartFire(pos, 1.0f, false);
 }
 
-static void
+void
 UpdateFiremen(void)
 {
 	static int32 next = 50, round, running;
@@ -3762,7 +3786,7 @@ PlaceObbePoliceCar(CVehicle *veh)
 	FindPlayerPed()->SetWantedLevel(1);
 }
 
-static void
+void
 UpdateObbe(void)
 {
 	enum { NUM_MODES = 14, EVERY = 60, FAR_BEHIND = 40, TOO_CLOSE = 45, BELOW = 50, TIME_UP = 55 };
@@ -3812,7 +3836,7 @@ UpdateObbe(void)
 // mission uses. Modes that need a path from a file or a second pad are left out. Every sixth mode is the normal one, so
 // that the camera also comes back. The answers of the camera go into the hash. Use it with 3000 frames, on foot
 // and in a car.
-static void
+void
 UpdateCams(void)
 {
 	enum { EVERY = 60 };
@@ -3842,7 +3866,7 @@ UpdateCams(void)
 }
 
 // A ped exactly here, also where SpawnPed finds no room.
-static CPed*
+CPed*
 AddPedAt(const CVector &pos)
 {
 	CStreaming::RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);
@@ -3854,9 +3878,9 @@ AddPedAt(const CVector &pos)
 
 // "opendoors": every 120 frames a van, a bus, a low car or an ordinary one with all its doors open stands
 // near the player, and a ped beside or behind it gets in, as the driver or as a passenger.
-static bool gOpenDoors;
+bool gOpenDoors;
 
-static void
+void
 UpdateOpenDoors(void)
 {
 	static const int32 models[] = { MI_PONY, MI_BUS, MI_RUMPO, MI_CHEETAH, MI_COACH, MI_TAXI };
@@ -3897,7 +3921,7 @@ UpdateOpenDoors(void)
 		fprintf(gTrace, "# open doors %d at frame %d: %s\n", turn, gFrame, ped ? "ok" : car ? "no room for the ped" : "no room");
 }
 
-static void
+void
 UpdateRollDoor(void)
 {
 	CVehicle *veh = FindPlayerVehicle();
@@ -3906,7 +3930,7 @@ UpdateRollDoor(void)
 	((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
 }
 
-static void
+void
 UpdateStrikes(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -3929,7 +3953,7 @@ UpdateStrikes(void)
 // they stand there, lie on the ground or are dead.
 static CPed *gBrawlers[3]; // the attacker, then the others
 
-static void
+void
 UpdateBrawl(void)
 {
 	enum { EVERY = 100, START = 25, LAST_START = 45, PRESS_AFTER = 8, LAST_PRESS = 35 };
@@ -4117,7 +4141,7 @@ HitPedWithCar(CPlayerPed *player, int32 kind)
 	}
 }
 
-static void
+void
 UpdateRunOver(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -4133,17 +4157,17 @@ UpdateRunOver(void)
 
 // "smash": every 40 frames a car hits an object that breaks in one of the ways that the game knows,
 // also those that no object in the game's data has.
-static const struct Smash { const char *name; int32 effect; bool again; } aSmashes[] = {
+extern const struct Smash { const char *name; int32 effect; bool again; } aSmashes[] = {
 	{ "trafficcone", 0, false }, { "cardboardbox", 0, false }, { "woodenbox", 0, false }, { "smashbar", 0, false }, { "trafficcone", DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY, false },
 	{ "trafficcone", DAMAGE_EFFECT_SPLIT_MODEL, false }, { "woodenbox", DAMAGE_EFFECT_SMASH_COMPLETELY, false },
 	{ "woodenbox", DAMAGE_EFFECT_CHANGE_THEN_SMASH, false }, { "woodenbox", DAMAGE_EFFECT_CHANGE_THEN_SMASH, true },
 	{ "bodycast", 0, false }, { "bodycast", 0, true }, { "wastebin", 0, false }
 };
-static bool gSmash;
+bool gSmash;
 static int32 gSmashNo;
-static CObject *gSmashed;
+CObject *gSmashed;
 
-static bool
+bool
 PlaceObjectToSmash(const Smash &smash, CVector pos)
 {
 	int id;
@@ -4169,7 +4193,7 @@ PlaceObjectToSmash(const Smash &smash, CVector pos)
 	return true;
 }
 
-static void
+void
 UpdateSmash(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -4206,7 +4230,7 @@ ShootAt(CPlayerPed *player, CEntity *target)
 	CBulletInfo::AddBullet(player, WEAPONTYPE_SNIPERRIFLE, from, dir*8.0f);
 }
 
-static void
+void
 UpdateBullets(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -4233,8 +4257,8 @@ UpdateBullets(void)
 
 // "roadblocks": the player's car is put beside every road block in turn, where the police then always
 // put up a road block, with the cars of wanted level 3 to 6. "roadblocks" needs a car.
-static bool gRoadBlocks;
-static int32 gRoadBlockNo;
+bool gRoadBlocks;
+int32 gRoadBlockNo;
 
 // "shots": a ped with a pistol shoots at a ped that lies dead, and with a shotgun at an object, over and
 // over again.
@@ -4256,7 +4280,7 @@ ShootWith(eWeaponType type, CEntity *target, const CVector &offset)
 	return fired;
 }
 
-static void
+void
 UpdateShots(void)
 {
 	enum { CYCLE = 200, SHOTS_FROM = 120, OBJECT = 40 };
@@ -4302,9 +4326,9 @@ UpdateShots(void)
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
-static bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape, gErrand, gAttack;
+bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape, gErrand, gAttack;
 
-static void
+void
 UpdateRub(void)
 {
 	static const Smash bin = { "wastebin", 0, false };
@@ -4334,7 +4358,7 @@ UpdateRub(void)
 		fprintf(gTrace, "# rub %d at frame %d: %s\n", turn & 3, gFrame, ok ? "ok" : "no room");
 }
 
-static void
+void
 UpdateMeet(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -4360,7 +4384,7 @@ UpdateMeet(void)
 // "scrape": every 30 frames, in the first 1080 frames, the friction between two peds, a ped and an object,
 // or an object and a ped, when the first moves past the second: with a loose and with a tight limit, and
 // when the second is the faster one.
-static void
+void
 UpdateScrape(void)
 {
 	static const Smash bin = { "wastebin", 0, false };
@@ -4404,13 +4428,10 @@ UpdateScrape(void)
 		fprintf(gTrace, "# scrape %d at frame %d: %s %d\n", turn % 18, gFrame, a && b ? "ok" : "no room", rubbed);
 }
 
-extern CScrollBar aScrollBars[11];
-extern CTowerClock aTowerClocks[2];
-extern CDigitalClock aDigitalClocks[3];
 
 // "signs": the signs with running text and the clocks of the city stand in front of the camera, near and
 // far. A sign picks its first message after 16 frames, at random.
-static void
+void
 UpdateSigns(void)
 {
 	enum { SIGN_FRAMES = 60, NUM_SIGNS = 11, NUM_KINDS = 7, NUM_TOWER = 2, NUM_DIGITAL = 3 };
@@ -4446,7 +4467,7 @@ UpdateSigns(void)
 }
 
 // "effects": every 30 frames another lasting particle effect starts in front of the camera, in each size.
-static void
+void
 UpdateEffects(void)
 {
 	enum { EFFECT_FRAMES = 30, NUM_EFFECTS = POBJECT_CATALINAS_SHOTGUNFLASH + 1 };
@@ -4465,7 +4486,7 @@ UpdateEffects(void)
 }
 
 // "glass": every 70 frames a window breaks or cracks, in each way that the game knows.
-static void
+void
 UpdateGlass(void)
 {
 	enum { GLASS_FRAMES = 70 };
@@ -4496,7 +4517,7 @@ UpdateGlass(void)
 
 // "onlook": every 300 frames peds around the player investigate one event each: a fire with and without a
 // camera, a dead ped, an accident, a stall, and some walk or run there first or find the place taken.
-static void
+void
 UpdateOnlook(void)
 {
 	enum { ONLOOK_FRAMES = 300 };
@@ -4531,10 +4552,10 @@ UpdateOnlook(void)
 // "follow": every 70 frames a ped follows a leader who does something else each time.
 enum { FOLLOW_WAIT, FOLLOW_WALK, FOLLOW_ATTACK, FOLLOW_DEAD, FOLLOW_CAR, FOLLOW_PLAYER, FOLLOW_TAXI, FOLLOW_FORMATION,
 	FOLLOW_FAR, FOLLOW_ALONE, FOLLOW_CLEAR, FOLLOW_GUARD, FOLLOW_WARP, FOLLOW_FIGHT, FOLLOW_DRIVER, FOLLOW_RIDE, NUM_FOLLOWS };
-static CPed *gLeader, *gFollower;
-static CPed *gFollowPeds[12];
+CPed *gLeader, *gFollower;
+CPed *gFollowPeds[12];
 
-static void
+void
 KeepPed(CPed *&place, CPed *ped)
 {
 	place = ped;
@@ -4543,7 +4564,7 @@ KeepPed(CPed *&place, CPed *ped)
 }
 
 // The peds of the last turn go away, unless they sit in a car.
-static void
+void
 RemoveFollowPeds(void)
 {
 	for(int32 i = 0; i < ARRAY_SIZE(gFollowPeds); i++){
@@ -4565,7 +4586,7 @@ AddFollowPed(const CVector &pos)
 	return ped;
 }
 
-static CVehicle*
+CVehicle*
 FindRoomForCar(CPlayerPed *player)
 {
 	CVehicle *car = nil;
@@ -4592,7 +4613,7 @@ StartFormation(CPed *leader, const CVector &pos, int32 round)
 	}
 }
 
-static void
+void
 UpdateFollow(void)
 {
 	enum { FOLLOW_FRAMES = 70, FOLLOW_CHANGE = 45 };
@@ -4694,10 +4715,10 @@ enum { ERRAND_STEAL_CAR, ERRAND_MAKE_CAR, ERRAND_OWN_CAR, ERRAND_RAM, ERRAND_STO
 	ERRAND_PUNCH_CAR, ERRAND_DRIVE_TO, ERRAND_FIND_CAR, ERRAND_RIDE, ERRAND_LEAVE, ERRAND_TRAIN, ERRAND_MUG,
 	ERRAND_HAS_CAR, ERRAND_FLEE_CAR, ERRAND_FLEE_DRIVER, ERRAND_SIT, ERRAND_GUARD, ERRAND_KILL_IN_CAR, NUM_ERRANDS };
 
-static CVehicle *gErrandCar;
+CVehicle *gErrandCar;
 
 // The car of the last turn makes room, with whoever sits in it, unless somebody is getting in or out.
-static void
+void
 RemoveErrandCar(void)
 {
 	CVehicle *car = gErrandCar;
@@ -4708,7 +4729,7 @@ RemoveErrandCar(void)
 	delete car;
 }
 
-static CVehicle*
+CVehicle*
 FindRoomForCar(CPed *ped, int32 model)
 {
 	CVehicle *car = nil;
@@ -4720,14 +4741,14 @@ FindRoomForCar(CPed *ped, int32 model)
 	return car;
 }
 
-static CVehicle*
+CVehicle*
 FindRoomForFourDoors(CPed *ped)
 {
 	return FindRoomForCar(ped, MI_KURUMA);
 }
 
 // On its feet at once: a ped that still falls does nothing.
-static CPed*
+CPed*
 AddStandingPed(CVector pos)
 {
 	bool found;
@@ -4740,7 +4761,7 @@ AddStandingPed(CVector pos)
 	return ped;
 }
 
-static void
+void
 SeatPed(CPed *ped, CVehicle *car, eObjective seat)
 {
 	ped->SetObjective(seat, car);
@@ -4750,7 +4771,7 @@ SeatPed(CPed *ped, CVehicle *car, eObjective seat)
 	ped->m_objective = ped->m_prevObjective = OBJECTIVE_NONE; // SetObjective waits until the ped is out again
 }
 
-static void
+void
 AddPassengers(CVehicle *car, const CVector &pos, int32 num)
 {
 	for(int32 i = 0; i < num; i++){
@@ -5021,7 +5042,7 @@ StartErrand(int32 what, int32 round, const CVector &pos, CVehicle *car)
 	}
 }
 
-static void
+void
 UpdateErrand(void)
 {
 	enum { ERRAND_FRAMES = 45, ERRAND_CHANGE = 22, ERRAND_RETRY = 5, ERRAND_TRIES = 10 };
@@ -5168,7 +5189,7 @@ KeepAttack(int32 what, CVehicle *car)
 	}
 }
 
-static void
+void
 UpdateAttack(void)
 {
 	enum { ATTACK_FRAMES = 45, ATTACK_RETRY = 5, ATTACK_TRIES = 10 };
@@ -5245,7 +5266,7 @@ HashDents(void)
 		gDentHash.I32(damage.GetPanelStatus(i));
 }
 
-static void
+void
 UpdateDents(void)
 {
 	enum { DENT_FRAMES = 3, NUM_BLOWS = 3*(CAR_PIECE_WINDSCREEN - CAR_PIECE_BONNET + 1) };
@@ -5370,7 +5391,7 @@ HurtPed(CPlayerPed *player, int32 turn)
 		fprintf(gTrace, "# wound %d by %d at %d at frame %d: %s\n", what, method, piece, gFrame, ok ? "ok" : "no room");
 }
 
-static void
+void
 UpdateWounds(void)
 {
 	enum { WOUND_FRAMES = 12 };
@@ -5389,7 +5410,7 @@ UpdateWounds(void)
 	}
 }
 
-static void
+void
 UpdateRoadBlocks(void)
 {
 	enum { BLOCK_FRAMES = 60, BLOCK_STEP = 7 };
@@ -5490,7 +5511,7 @@ AskForAmbulanceMission(void)
 		ScenarioCar("ambulan");
 }
 
-static void
+void
 UpdateAmbulance(void)
 {
 	CVehicle *veh = FindPlayerVehicle();
@@ -5519,7 +5540,7 @@ UpdateAmbulance(void)
 }
 
 // "ini=empty": the settings are read again from a file that has none of them.
-static void
+void
 ReadEmptyIni(void)
 {
 #ifdef _WIN32
@@ -5540,7 +5561,7 @@ ReadEmptyIni(void)
 // "islands=medium|high": every 300 frames the player is on the next island. The game finds out
 // itself that the level is another one, as when crossing a bridge; every second time the scene
 // is loaded at once, as after a script moves the player.
-static void
+void
 GoToNextIsland(void)
 {
 	static const CVector places[] = {
@@ -5567,10 +5588,10 @@ GoToNextIsland(void)
 
 // "route": every 200 frames the player on foot walks to a point 15 to 40 m away on the path the
 // game searches, as after the script command CHAR_FOLLOW_PATH.
-static bool gRoute;
+bool gRoute;
 static int32 gRouteNo;
 
-static void
+void
 WalkRoute(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -5587,7 +5608,7 @@ WalkRoute(void)
 
 // "blasts": every 40 frames an explosion of the next kind, 25 m from the player, as scripts and
 // weapons make them. The last kind fills all places for explosions at once.
-static bool gBlasts;
+bool gBlasts;
 static int32 gBlastNo;
 
 static CBoat*
@@ -5602,7 +5623,7 @@ FindAnyBoat(void)
 	return nil;
 }
 
-static void
+void
 NextBlast(void)
 {
 	static const eExplosionType kinds[] = {
@@ -5628,10 +5649,10 @@ NextBlast(void)
 }
 
 // "escort": a boat with a driver follows the player's boat, as BOAT_GOTO_COORDS makes it.
-static bool gEscort;
+bool gEscort;
 static CBoat *gEscortBoat;
 
-static void
+void
 UpdateEscort(void)
 {
 	CVehicle *own = FindPlayerVehicle();
@@ -5663,9 +5684,9 @@ UpdateEscort(void)
 // game. What was written goes into the trace. The files are in a folder that this process makes new,
 // so it cannot meet a save of the player; if the game's path for saves is another, the run ends at once.
 
-static bool gSaves;
+bool gSaves;
 static char gSavesFolder[260];
-static uint64 gSavesHash;
+uint64 gSavesHash;
 
 static void
 CheckSavesFolder(void)
@@ -5690,7 +5711,7 @@ SlotPath(int32 slot)
 	return path;
 }
 
-static bool
+bool
 StartSaves(void)
 {
 	snprintf(gSavesFolder, sizeof(gSavesFolder), "%s\\saves_p%lu_%u", CHarness::GetUserFilesFolder(),
@@ -5704,7 +5725,7 @@ StartSaves(void)
 }
 
 // Deletes the slots in the folder that StartSaves made, and the folder.
-static void
+void
 RemoveSaves(void)
 {
 	if(!gSaves)
@@ -5767,7 +5788,7 @@ ClearUnsetBytes(std::vector<uint8> &data)
 
 // The game never saves a player who sits in a car: there is nobody to load then. As the script's
 // WARP_PLAYER_FROM_CAR_TO_COORD.
-static void
+void
 StepOut(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -6066,7 +6087,7 @@ FeedCrusher(int32 frame)
 	gScrapCar->m_fHealth = frame == FIRST_CAR ? 1000.0f : 600.0f;
 }
 
-static void
+void
 UpdateDeliveries(void)
 {
 	static int32 no, start;
@@ -6246,7 +6267,7 @@ RepeatOrder(int32 turn, CPlayerPed *player)
 	return true;
 }
 
-static void
+void
 UpdateNudges(void)
 {
 	enum { NUDGE_FRAMES = 8, NUM_KINDS = 3 };
@@ -6363,7 +6384,7 @@ ShowLamps(CAutomobile *car, int32 turn, bool around, CPlayerPed *player)
 	car->UpdateRwFrame();
 }
 
-static void
+void
 UpdateLamps(void)
 {
 	enum { LAMP_FRAMES = 5, TURNS_PER_CAR = 53 };
@@ -6639,7 +6660,7 @@ RunOneOver(int32 turn, CPlayerPed *player)
 	return true;
 }
 
-static void
+void
 UpdateRams(void)
 {
 	enum { RAM_FRAMES = 4, NUM_KINDS = 6 };
@@ -6857,7 +6878,7 @@ GetInBeside(CPlayerPed *player, int32 round)
 	return true;
 }
 
-static void
+void
 UpdateBeside(void)
 {
 	enum { BESIDE_FRAMES = 240 };
@@ -7040,7 +7061,7 @@ HashBoat(CBoat *boat)
 	gDriftHash.I32(EntityRef(boat->m_pSetOnFireEntity));
 }
 
-static void
+void
 UpdateDrift(void)
 {
 	enum { DRIFT_FRAMES = 60 };
@@ -7077,7 +7098,7 @@ UpdateDrift(void)
 }
 
 // A hydrant is torn loose twice: it sprays at the first hit, and not again at the second.
-static bool
+bool
 HitHydrantTwice(CPlayerPed *player)
 {
 	static const Smash hydrant = { "fire_hydrant", 0, false };
@@ -7127,7 +7148,7 @@ HitHydrantTwice(CPlayerPed *player)
 // "words": every 375 frames, in turn as in the English, French, German, Spanish and Italian game: the result of a mission
 // that stays until it fades out, a picture of a script, the names of a place and a car while no message is there, the
 // words for a dead player, and the sight of the gun in a car. In between a hydrant is hit twice.
-static void
+void
 UpdateWords(void)
 {
 	enum { WORDS_FRAMES = 375, NUM_LANGUAGES = 5 };
@@ -7290,7 +7311,7 @@ FindAlightTurn(int32 part, int32 &partOfTurn)
 	return -1;
 }
 
-static void
+void
 UpdateAlight(void)
 {
 	enum { PART_FRAMES = 100, FRAME_TO_GET_OUT = 12 };
@@ -8021,9 +8042,9 @@ static const struct { int32 command; const char *args; } aOpCalls[] = {
 	{ COMMAND_REMOVE_CATALINA_HELI, "+h" },
 	{ COMMAND_SET_TIME_SCALE, "1.0" },
 };
-static CRunningScript gOpScript;
-static int32 gOpHandles[5];	// p q v w o
-static CVector gOpBase;
+CRunningScript gOpScript;
+int32 gOpHandles[5];	// p q v w o
+CVector gOpBase;
 static int32 gOpRound, gOpSkipped, gOpWrong;
 
 static CPed *OpPed(int32 i) { return CPools::GetPedPool()->GetAt(gOpHandles[i]); }
@@ -8042,9 +8063,9 @@ IsOpThingThere(char letter)
 	}
 }
 
-static uint32 gOpEnd;
+uint32 gOpEnd;
 
-static void
+void
 OpBytes(const void *data, int32 size)
 {
 	memcpy(&CTheScripts::ScriptSpace[gOpEnd], data, size);
@@ -8058,7 +8079,7 @@ OpKind(uint8 kind)
 }
 
 // each of the three ways to write a number, where it fits
-static void
+void
 OpInt(int32 value, int32 way)
 {
 	int8 tiny = value;
@@ -8075,7 +8096,7 @@ OpInt(int32 value, int32 way)
 	}
 }
 
-static void
+void
 OpFloat(float value)
 {
 	OpKind(ARGUMENT_FLOAT);
@@ -8212,7 +8233,7 @@ OpArgument(const char *tok, int32 way)
 		OpInt(atoi(tok), way);
 }
 
-static bool
+bool
 IsOpWanted(const char *tok)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -8251,7 +8272,7 @@ HashOpThings(void)
 }
 
 // writes the command and its arguments, runs it, and looks at what it did
-static void
+void
 RunOpcode(int32 command, const char *args, int32 way)
 {
 	int32 saved[OP_GLOBALS], *globals = (int32*)&CTheScripts::ScriptSpace[OpGlobal(0)];
@@ -8302,7 +8323,7 @@ RunOpcode(int32 command, const char *args, int32 way)
 }
 
 // what the script stored in this variable
-static int32
+int32
 MakeOpThing(int32 command, const char *args)
 {
 	gOpScript.m_anLocalVariables[15] = -1;
@@ -8325,7 +8346,7 @@ RemoveOpThings(void)
 	RunOpcode(COMMAND_DELETE_OBJECT, "o", 0);
 }
 
-static void
+void
 StartOpRound(CPlayerPed *player, int32 round)
 {
 	static const char letters[] = "MCDVBO";
@@ -8354,7 +8375,7 @@ StartOpRound(CPlayerPed *player, int32 round)
 		RunOpcode(COMMAND_WARP_PLAYER_INTO_CAR, "P w", 0);
 }
 
-static void
+void
 UpdateOpcodes(void)
 {
 	enum { OP_FRAMES = ARRAY_SIZE(aOpCalls)/OP_CALLS + 2 };
@@ -8402,7 +8423,7 @@ AskVoices(CPed *ped, int32 model, const char *name)
 	memcpy(info->GetModelName(), nameBefore, sizeof(nameBefore));
 }
 
-static void
+void
 UpdateVoices(void)
 {
 	static const char *const special[] = { "eight", "eight2", "frankie", "misty", "ojg", "ojg_p", "cat", "bomber", "s_guard", "chunky", "asuka", "maria", "tony" };
@@ -8438,7 +8459,7 @@ UpdateVoices(void)
 
 // "places": use it with "freeroam". The sounds that scripts give to places, such as cinemas, parties and factories: ten
 // at a time around the player for a while, near and far, and between them every sound that a script plays once.
-static void
+void
 UpdatePlaces(void)
 {
 	enum { NUM_PLACES = 10, PLACE_FRAMES = 240 };
@@ -8519,7 +8540,7 @@ HitPedOnGround(CPlayerPed *player, int32 frame)
 			gFloorPeds[0]->m_fHealth, player->m_numNearPeds);
 }
 
-static void
+void
 UpdatePill(void)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -8808,7 +8829,7 @@ RubAllKinds(CPlayerPed *player, int32 way)
 	RubTogether(one, other, way);
 }
 
-static void
+void
 UpdateBoxes(void)
 {
 	// the bridge comes down, is down, is about to go up, and is up
@@ -8874,7 +8895,7 @@ NoteSave(const char *what, int32 result, int32 slot)
 }
 
 // Something of every kind that a save holds.
-static void
+void
 FillWorld(int32 round)
 {
 	CPlayerPed *player = FindPlayerPed();
@@ -8943,7 +8964,7 @@ LoadSlot(int32 slot)
 	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 }
 
-static void
+void
 NextSave(void)
 {
 	CheckSavesFolder();
@@ -9440,7 +9461,7 @@ ApplyModifier(const char *tok)
 	return false;
 }
 
-static void
+void
 ApplyScenario(void)
 {
 	// teleport first, so the car is spawned and the weapons given at the destination
@@ -9534,7 +9555,6 @@ HarnessCrashFilter(EXCEPTION_POINTERS *info)
 // Diagnostic hook: game code can call this to log where a suspicious value came from.
 // A failed assertion opens a window and waits for a click; after Ignore the game goes on. In a run
 // nobody may be there, and nobody's click may decide: it goes to the trace, and the run ends.
-extern "C" void *__imp_MessageBoxA;
 
 static int WINAPI
 NoMessageBox(HWND, LPCSTR text, LPCSTR title, UINT)
@@ -9556,7 +9576,7 @@ NoMessageBox(HWND, LPCSTR text, LPCSTR title, UINT)
 	return 0;
 }
 
-static void
+void
 HookMessageBox(void)
 {
 	DWORD old;
@@ -9565,6 +9585,8 @@ HookMessageBox(void)
 		VirtualProtect(&__imp_MessageBoxA, sizeof(void*), old, &old);
 	}
 }
+
+} // namespace harness
 
 void
 CHarness::ReportStack(const char *why)
@@ -9579,7 +9601,11 @@ CHarness::ReportStack(const char *why)
 	fclose(f);
 }
 
+namespace harness {
+
 // ---------------------------------------------------------------------------
+
+} // namespace harness
 
 bool
 CHarness::ParseArg(const char *arg)
@@ -9700,11 +9726,13 @@ CHarness::ApplySettingsOverrides(void)
 	gbNoMovies = true;
 }
 
+namespace harness {
+
 // <trace>.draws.csv: what the draw2d column cannot see. For every immediate-mode draw, in 2D and in
 // 3D (shadows, particles, glass, water, coronas), the texture by its name and the render states that
 // are set at that moment, and the vertices of the 3D ones. The file is separate, so that traces stay
 // comparable with older ones. The engine's own function pointers are wrapped; no game file knows.
-static FILE *gDraws;
+FILE *gDraws;
 
 #ifdef LIBRW
 static Hasher gState2D, gState3D, gVerts3D, gBatch3D;
@@ -9858,7 +9886,7 @@ Draw3DIndexed(rw::PrimitiveType type, void *indices, int32 numIndices)
 }
 #endif
 
-static void
+void
 OpenDraws(void)
 {
 #ifdef LIBRW
@@ -9879,7 +9907,7 @@ OpenDraws(void)
 #endif
 }
 
-static void
+void
 WriteDraws(void)
 {
 #ifdef LIBRW
@@ -9900,7 +9928,7 @@ WriteDraws(void)
 // counts as the pool and the slot it points to. What is left out, and why, stands in
 // tools/replay_harness/README.md. -harness-state=FROM:TO also writes, for these frames, every field by
 // its name to <trace>.fields.txt.
-static FILE *gState, *gFields;
+FILE *gState, *gFields;
 
 // Reads what is private in the game's classes without a change to them: access is not checked where a
 // template is instantiated explicitly.
@@ -9999,9 +10027,6 @@ OPEN(MoneyTime, uint32 CMoneyMessage::*, &CMoneyMessage::m_nTimeRegistered)
 OPEN(MoneyPos, CVector CMoneyMessage::*, &CMoneyMessage::m_vecPosition)
 typedef CMoneyMessage (*MoneyArray)[NUMMONEYMESSAGES];	OPEN(MoneyOf, MoneyArray, &CMoneyMessages::aMoneyMessages)
 
-extern CBulletInfo gaBulletInfo[];
-extern CShotInfo gaShotInfo[NUMSHOTINFOS];
-extern tRainStreak Streaks[NUM_RAIN_STREAKS];
 
 enum eStateKind
 {
@@ -10012,7 +10037,7 @@ enum eStateKind
 	STATE_MESSAGES, STATE_CAMERA, STATE_BLIPS, STATE_EVENTS,
 	NUM_STATE_KINDS
 };
-static const char *const gStateNames[NUM_STATE_KINDS] = {
+extern const char *const gStateNames[NUM_STATE_KINDS] = {
 	"shadows", "skidmarks", "particles", "rubbish", "glass", "coronas", "lights", "markers",
 	"pickups", "projectiles", "shots", "fires", "explosions", "effects",
 	"garages", "cranes", "cargens", "phones", "roads", "darkel", "stats", "zones", "population",
@@ -11493,7 +11518,7 @@ HashCommandEffects(void)
 			gOpHash.I32(i);
 }
 
-static void
+void
 UpdateCommands(void)
 {
 	enum { ROUND_FRAMES = ARRAY_SIZE(aMoreCalls)/COMMANDS_A_FRAME + 2 };
@@ -11586,7 +11611,7 @@ MoveSticks(CControllerState &state, int32 turn)
 		state.*sticks[i] = ways[turn < 0 ? RollPadDice(ARRAY_SIZE(ways)) : turn % PAD_STICKS == i ? turn / PAD_STICKS % ARRAY_SIZE(ways) : 0];
 }
 
-static void
+void
 UpdateButtons(void)
 {
 	int32 frame = ViewFrame();
@@ -11613,7 +11638,7 @@ UpdateButtons(void)
 	CPad::IsAffectedByController = byController;
 }
 
-static void
+void
 OpenState(void)
 {
 	if(!gWantState)
@@ -11633,7 +11658,7 @@ OpenState(void)
 	}
 }
 
-static void
+void
 WriteState(void)
 {
 	if(gState == nil)
@@ -11647,6 +11672,8 @@ WriteState(void)
 	fputc('\n', gState);
 	fflush(gState); // readable up to the last frame if the game crashes, as the trace
 }
+
+} // namespace harness
 
 bool
 CHarness::PrepareStart(void)
@@ -11709,6 +11736,8 @@ CHarness::OnGameInitialise(void)
 #endif
 }
 
+namespace harness {
+
 // What this file last gave to the game as the mouse.
 static CMouseControllerState gOldMouseSet, gNewMouseSet;
 
@@ -11746,6 +11775,8 @@ FakeRealMouse(void)
 	CPad::NewMouseControllerState = CPad::PCTempMouseControllerState = real;
 }
 #endif
+
+} // namespace harness
 
 void
 CHarness::InjectInput(void)
@@ -12051,5 +12082,6 @@ CHarness::Shutdown(void)
 		gFields = nil;
 	}
 }
+
 
 #endif
