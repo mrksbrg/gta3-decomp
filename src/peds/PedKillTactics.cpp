@@ -328,13 +328,6 @@ DuckDown(CPed *ped, CAnimBlendAssociation *duckAnim)
 }
 
 static void
-RememberObstacle(CPed *ped, CEntity *foundEnt)
-{
-	ped->m_fleeFrom = foundEnt;
-	ped->m_fleeFrom->RegisterReference((CEntity**) &ped->m_fleeFrom);
-}
-
-static void
 WaitForClearShot(CPed *ped, CEntity *foundEnt)
 {
 	if (foundEnt->IsPed()) {
@@ -353,7 +346,8 @@ WaitForClearShot(CPed *ped, CEntity *foundEnt)
 		}
 	}
 
-	RememberObstacle(ped, foundEnt);
+	ped->m_fleeFrom = foundEnt;
+	ped->m_fleeFrom->RegisterReference((CEntity**) &ped->m_fleeFrom);
 }
 
 static void
