@@ -26,20 +26,6 @@
 #include "CarUpdateParts.h"
 
 void
-FindGripForChase(CAutomobile *car, bool &strongGrip1, bool &strongGrip2)
-{
-	if(IsAttackingWantedPlayer(car)){
-
-		strongGrip1 = true;
-		if(FindPlayerSpeed().Magnitude() > 0.4f &&
-			car->m_vecMoveSpeed.Magnitude() < 0.3f)
-			strongGrip2 = true;
-		else if((car->GetPosition() - FindPlayerCoors()).Magnitude() > 50.0f)
-			strongGrip2 = true;
-	}
-}
-
-void
 ProcessDriver(CAutomobile *car)
 {
 	if(car->pDriver){
@@ -78,21 +64,6 @@ BlendClump(CAutomobile *car)
 }
 
 void
-SetSpringOfDamagedWheel(CAutomobile *car, int i, float fwdSpeed)
-{
-	if(car->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
-		car->m_aSuspensionSpringRatio[i] = 1.0f;
-	else if(car->Damage.GetWheelStatus(i) == WHEEL_STATUS_BURST){
-		// wheel more bumpy the faster we are
-		if(CGeneral::GetRandomNumberInRange(0, (uint16)(40*fwdSpeed) + 98) < 100){
-			car->m_aSuspensionSpringRatio[i] += 0.3f*(car->m_aSuspensionLineLength[i]-car->m_aSuspensionSpringLength[i])/car->m_aSuspensionSpringLength[i];
-			if(car->m_aSuspensionSpringRatio[i] > 1.0f)
-				car->m_aSuspensionSpringRatio[i] = 1.0f;
-		}
-	}
-}
-
-void
 ActivateBombOfPlayer(CAutomobile *car)
 {
 	if(CPad::GetPad(0)->CarGunJustDown()){
@@ -106,67 +77,6 @@ ActivateBombOfPlayer(CAutomobile *car)
 			car->m_bombType = CARBOMB_ONIGNITIONACTIVE;
 			CGarages::TriggerMessage("GA_12", -1, 3000, -1);
 			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_ONIGNITION_ACTIVATED, 1.0f);
-		}
-	}
-}
-
-void
-ImproveGrip(bool strongGrip2, float &traction, float &acceleration)
-{
-	traction *= 1.2f;
-	acceleration *= 1.4f;
-	if(strongGrip2 || CVehicle::bCheat3){
-		traction *= 1.3f;
-		acceleration *= 1.4f;
-	}
-}
-
-float
-FindRearWheelThrust(CAutomobile *car, float acceleration)
-{
-	if(mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier))
-		return acceleration;
-	return 0.0f;
-}
-
-static void
-ProcessHornWithSiren(CAutomobile *car)
-{
-	if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
-		SetHornTimer(car);
-	}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
-	         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
-		car->m_nCarHornTimer = 0;
-		car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
-	}else
-		car->m_nCarHornTimer = 0;
-}
-
-static void
-ToggleIceCreamJingle(CAutomobile *car)
-{
-	if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory] &&
-	   !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE]){
-		car->m_bSirenOrAlarm = !car->m_bSirenOrAlarm;
-		printf("m_bSirenOrAlarm toggled to %d\n", car->m_bSirenOrAlarm);
-	}
-}
-
-void
-ProcessHorn(CAutomobile *car)
-{
-	if(car->GetStatus() != STATUS_PLAYER){
-		car->ReduceHornCounter();
-	}else{
-		if(car->GetModelIndex() == MI_MRWHOOP){
-			ToggleIceCreamJingle(car);
-		}else if(car->UsesSiren(car->GetModelIndex())){
-			ProcessHornWithSiren(car);
-		}else if(car->GetModelIndex() != MI_YARDIE && !CVehicle::bCheat3){
-			if(Pads[0].GetHorn())
-				car->m_nCarHornTimer = 1;
-			else
-				car->m_nCarHornTimer = 0;
 		}
 	}
 }
@@ -192,22 +102,6 @@ MoveFireForwardInFirstPerson(CAutomobile *car, CVector &damagePos)
 			else
 				damagePos += CVector(0.0f, 1.2f, -0.8f);
 		}
-}
-
-void
-ShakeBySurface(CAutomobile *car, int i, float &surfShake)
-{
-	uint8 surf = car->m_aWheelColPoints[i].surfaceB;
-	if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
-		if(surfShake < 0.2f)
-			surfShake = 0.3f;
-	}else if(surf == SURFACE_MUD_DRY || surf == SURFACE_SAND){
-		if(surfShake < 0.1f)
-			surfShake = 0.2f;
-	}else if(surf == SURFACE_GRASS){
-		if(surfShake < 0.05f)
-			surfShake = 0.1f;
-	}
 }
 
 void
