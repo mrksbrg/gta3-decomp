@@ -283,6 +283,12 @@ SwitchToRealPhysicsToTurnAround(CVehicle* pVehicle, int32 prevNode)
 	}
 }
 
+static bool
+IsPickedNodeAllowed(CVehicle* pVehicle, int32 prevNode, bool goingAgainstOneWayRoad, uint8 allowedDirection)
+{
+	return allowedDirection && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad);
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -306,7 +312,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	bool goingAgainstOneWayRoad;
 	uint8 direction;
 	for(attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++){
-		if (attempt != 0 && (direction & allowedDirections) && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad))
+		if (attempt != 0 && IsPickedNodeAllowed(pVehicle, prevNode, goingAgainstOneWayRoad, direction & allowedDirections))
 			break;
 		nextLink = CGeneral::GetRandomNumber() % totalLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
