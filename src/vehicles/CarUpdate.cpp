@@ -77,6 +77,28 @@ FindGripForChase(CAutomobile *car, bool &strongGrip1, bool &strongGrip2)
 	}
 }
 
+static void
+ProcessDriver(CAutomobile *car)
+{
+	if(car->pDriver){
+		if(!car->bDriverLastFrame && car->m_bombType == CARBOMB_ONIGNITIONACTIVE){
+			// If someone enters the car and there is a bomb, detonate
+			car->m_nBombTimer = 1000;
+			car->m_pBlowUpEntity = car->m_pBombRigger;
+			if(car->m_pBlowUpEntity)
+				car->m_pBlowUpEntity->RegisterReference((CEntity**)&car->m_pBlowUpEntity);
+			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
+		}
+		car->bDriverLastFrame = true;
+
+		if(car->IsUpsideDown() && car->CanPedEnterCar()){
+			if(ShouldDriverLeaveUpsideDownCar(car))
+				car->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, car);
+		}
+	}else
+		car->bDriverLastFrame = false;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -110,23 +132,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	// Process driver
-	if(pDriver){
-		if(!bDriverLastFrame && m_bombType == CARBOMB_ONIGNITIONACTIVE){
-			// If someone enters the car and there is a bomb, detonate
-			m_nBombTimer = 1000;
-			m_pBlowUpEntity = m_pBombRigger;
-			if(m_pBlowUpEntity)
-				m_pBlowUpEntity->RegisterReference((CEntity**)&m_pBlowUpEntity);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
-		}
-		bDriverLastFrame = true;
-
-		if(IsUpsideDown() && CanPedEnterCar()){
-			if(ShouldDriverLeaveUpsideDownCar(this))
-				pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-		}
-	}else
-		bDriverLastFrame = false;
+	ProcessDriver(this);
 
 	// Process passengers
 	if(HasPassengersUpsideDown(this)){
