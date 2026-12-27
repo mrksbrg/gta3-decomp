@@ -314,3 +314,4 @@ src/renderer/FluffDigitalClockInit.cpp,src/renderer/FluffDigitalClock.cpp,e33202
 src/audio/AudioLogicScriptWorkshops.cpp,src/audio/AudioLogicScriptShops.cpp,1660631458
 src/control/Script3SpriteBlips.cpp,src/control/Script3Commands600Long.cpp,8cf937bc9d
 src/control/Script4PhoneMessages.cpp,src/control/Script4Commands900Long.cpp,8e28d026c1
+src/core/PadMouseUpdate.cpp,src/core/PadMouse.cpp,b99c194e8c
