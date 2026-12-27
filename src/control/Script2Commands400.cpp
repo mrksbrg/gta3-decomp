@@ -123,6 +123,16 @@ CreatePedOfType(void)
 	return pPed;
 }
 
+static void
+GiveControlToPlayer(CPlayerInfo *pPlayer)
+{
+	if (IsPlayerKeptSafe()){
+		KeepPlayerSafeForNow();
+	}else{
+		pPlayer->MakePlayerSafe(false);
+	}
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -253,11 +263,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 2);
 		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
 		if (ScriptParams[1]){
-			if (IsPlayerKeptSafe()){
-				KeepPlayerSafeForNow();
-			}else{
-				pPlayer->MakePlayerSafe(false);
-			}
+			GiveControlToPlayer(pPlayer);
 		}else{
 			pPlayer->MakePlayerSafe(true);
 			if (strcmp(m_abScriptName, "camera") == 0){
