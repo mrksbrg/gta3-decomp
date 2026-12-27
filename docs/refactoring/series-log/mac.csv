@@ -251,4 +251,4 @@ mac-249,src/core/ControllerMenuButtons.cpp,function CControllerConfigManager::Up
 mac-250,src/core/PadRead.cpp,function CPad::Update,2026-12-27 19:03,111749c5ba,7.02,6,2026-12-27 19:06,a9fb709441,7.14,kept
 mac-251,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:09,c23232fddb,2.44,2,2026-12-27 19:11,385dc5e1f5,2.41,undone
 mac-252,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:13,36f395b31d,2.47,0,2026-12-27 19:17,9b66a229ae,2.47,undone
-mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48,,,,,open
+mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48,13,2026-12-27 19:49,c5d7e6ae88,2.95,kept
