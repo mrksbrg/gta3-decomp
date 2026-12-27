@@ -111,6 +111,12 @@ void BlowUpCarsCheat()
 	}
 }
 
+static bool
+IsUnusableForPlayer(int modelId)
+{
+	return modelId >= MI_SPECIAL01 && modelId <= MI_SPECIAL04 || modelId == MI_TAXI_D;
+}
+
 static int
 ChooseRandomPlayerModel()
 {
@@ -121,7 +127,7 @@ ChooseRandomPlayerModel()
 		do
 			modelId = CGeneral::GetRandomNumberInRange(0, MI_CAS_WOM+1);
 		while (!CModelInfo::GetModelInfo(modelId));
-	} while (modelId >= MI_SPECIAL01 && modelId <= MI_SPECIAL04 || modelId == MI_TAXI_D);
+	} while (IsUnusableForPlayer(modelId));
 	return modelId;
 }
 
