@@ -83,6 +83,21 @@ CheckJumpCuts(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
 	CheckJumpCutInBombShop(cam, ReqMode, switchByJumpCut);
 }
 
+static void
+StartTransitionToNewTarget(CCamera *cam, int16 ReqMode)
+{
+#ifdef PS2_CAM_TRANSITION
+	cam->StartTransitionWhenNotFinishedInter(ReqMode);
+#else
+	if(cam->m_uiTransitionState != 0)
+		cam->StartTransitionWhenNotFinishedInter(ReqMode);
+	else
+		cam->StartTransition(ReqMode);
+#endif
+	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -248,16 +263,7 @@ CCamera::CamControl(void)
 		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
 			StartTransitionIfAllowed(this, ReqMode);
 		}else if(HasFixedCameraNewTarget(this, ReqMode)){
-#ifdef PS2_CAM_TRANSITION
-			StartTransitionWhenNotFinishedInter(ReqMode);
-#else
-			if(m_uiTransitionState != 0)
-				StartTransitionWhenNotFinishedInter(ReqMode);
-			else
-				StartTransition(ReqMode);
-#endif
-			pTargetEntity->RegisterReference(&pTargetEntity);
-			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+			StartTransitionToNewTarget(this, ReqMode);
 		}
 	}else{
 		// not following player
