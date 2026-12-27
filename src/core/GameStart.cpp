@@ -378,6 +378,18 @@ LoadGenericAndParticleTextures(void)
 	LoadingScreen("Loading the Game", "Setup game variables", nil);
 }
 
+#ifndef GTA_PS2
+static void
+LoadGameIni(void)
+{
+#ifdef PED_CAR_DENSITY_SLIDERS
+	// Load density values from gta3.ini only if our re3.ini have them 1.f
+	if (CIniFile::PedNumberMultiplier == 1.f && CIniFile::CarNumberMultiplier == 1.f)
+#endif
+		CIniFile::LoadIniFile();
+}
+#endif
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -399,11 +411,7 @@ bool CGame::Initialise(const char* datFile)
 #endif
 
 #ifndef GTA_PS2
-#ifdef PED_CAR_DENSITY_SLIDERS
-	// Load density values from gta3.ini only if our re3.ini have them 1.f
-	if (CIniFile::PedNumberMultiplier == 1.f && CIniFile::CarNumberMultiplier == 1.f)
-#endif
-		CIniFile::LoadIniFile();
+	LoadGameIni();
 #endif
 
 	currLevel = LEVEL_INDUSTRIAL;
