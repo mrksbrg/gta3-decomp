@@ -63,9 +63,9 @@ int8 CRunningScript::SetCharHealth()
 	return 0;
 }
 
-int8 CRunningScript::SetCharObjRunToCoord()
+static void
+SendPedToPointOfScript(eObjective objective)
 {
-	CollectParameters(&m_nIp, 3);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVector pos;
@@ -73,21 +73,20 @@ int8 CRunningScript::SetCharObjRunToCoord()
 	pos.y = *(float*)&ScriptParams[2];
 	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_RUN_TO_AREA, pos);
+	pPed->SetObjective(objective, pos);
+}
+
+int8 CRunningScript::SetCharObjRunToCoord()
+{
+	CollectParameters(&m_nIp, 3);
+	SendPedToPointOfScript(OBJECTIVE_RUN_TO_AREA);
 	return 0;
 }
 
 int8 CRunningScript::SetCharObjGotoCoordOnFoot()
 {
 	CollectParameters(&m_nIp, 3);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVector target;
-	target.x = *(float*)&ScriptParams[1];
-	target.y = *(float*)&ScriptParams[2];
-	target.z = CWorld::FindGroundZForCoord(target.x, target.y);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, target);
+	SendPedToPointOfScript(OBJECTIVE_GOTO_AREA_ON_FOOT);
 	return 0;
 }
 

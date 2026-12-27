@@ -3451,3 +3451,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,P,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CReplay::MarkEverythingAsNew,src/control/Replay.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Replay.cpp: CReplay::RecordThisFrame differs
 2026-12-27,,E,CReplay::EmptyAllPools,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CRunningScript::CreateRandomChar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: CRunningScript::CreateRandomChar differs
+2026-12-27,,D,CRunningScript::SetCharObjRunToCoord,src/control/Script3Peds.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script3Peds.cpp: SendPedToPointOfScript is new; CRunningScript::SetCharObjGotoCoordOnFoot differs; CRunningScript::SetCharObjRunToCoord differs; ??_C@_0BH@GHACHGCJ@SendPedToPointOfScript@ is new and 2 more
