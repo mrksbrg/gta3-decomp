@@ -386,6 +386,14 @@ int8 CRunningScript::IsCarInArea2D()
 	return 0;
 }
 
+int8 CRunningScript::IsCarStillAlive()
+{
+	CollectParameters(&m_nIp, 1);
+	CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	UpdateCompareFlag(car && car->GetStatus() != STATUS_WRECKED && (car->IsBoat() || !car->bIsInWater));
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -819,12 +827,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 	case COMMAND_SET_CAR_COORDINATES:
 		return SetCarCoordinates();
 	case COMMAND_IS_CAR_STILL_ALIVE:
-	{
-		CollectParameters(&m_nIp, 1);
-		CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		UpdateCompareFlag(car && car->GetStatus() != STATUS_WRECKED && (car->IsBoat() || !car->bIsInWater));
-		return 0;
-	}
+		return IsCarStillAlive();
 	case COMMAND_SET_CAR_CRUISE_SPEED:
 		return SetCarCruiseSpeed();
 	case COMMAND_SET_CAR_DRIVING_STYLE:
