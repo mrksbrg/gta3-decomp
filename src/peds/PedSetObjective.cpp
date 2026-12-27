@@ -156,6 +156,13 @@ GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float
 	return false;
 }
 
+static void
+GuardSpotFrom(CPed *ped, const CVector &dest, float safeDist)
+{
+	ped->m_vecSeekPosEx = dest;
+	ped->m_distanceToCountSeekDoneEx = safeDist;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 {
@@ -176,8 +183,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	ReplaceSimpleObjective(this, newObj);
 	
 	if (newObj == OBJECTIVE_GUARD_SPOT) {
-		m_vecSeekPosEx = dest;
-		m_distanceToCountSeekDoneEx = safeDist;
+		GuardSpotFrom(this, dest, safeDist);
 	} else if (LeadsToArea(newObj)) {
 		m_pNextPathNode = nil;
 		m_nextRoutePointPos = dest;
