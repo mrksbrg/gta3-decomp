@@ -314,6 +314,7 @@ private:
 	static void StorePedAnimation(CPed *ped, CStoredAnimationState *state);
 	static void StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state);
 	static void ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayBuffer *buffer);
+	static void PutPedInRecordedVehicle(CPed *ped, tPedUpdatePacket *pp);
 	static void RetrievePedAnimation(CPed *ped, CStoredAnimationState *state);
 	static void RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state);
 	static void PlaybackThisFrame(void);

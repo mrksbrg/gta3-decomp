@@ -154,6 +154,19 @@ void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState
 	}
 }
 
+void
+CReplay::PutPedInRecordedVehicle(CPed *ped, tPedUpdatePacket *pp)
+{
+	if (pp->vehicle_index) {
+		ped->m_pMyVehicle = CPools::GetVehiclePool()->GetSlot(pp->vehicle_index - 1);
+		ped->bInVehicle = pp->vehicle_index;
+	}
+	else {
+		ped->m_pMyVehicle = nil;
+		ped->bInVehicle = false;
+	}
+}
+
 void CReplay::ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayBuffer *buffer)
 {
 	tPedUpdatePacket *pp = (tPedUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
@@ -169,14 +182,7 @@ void CReplay::ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayB
 	ped->GetMatrix() = ped->GetMatrix() * CMatrix(1.0f - interpolation);
 	ped->GetMatrix().GetPosition() *= (1.0f - interpolation);
 	ped->GetMatrix() += CMatrix(interpolation) * ped_matrix;
-	if (pp->vehicle_index) {
-		ped->m_pMyVehicle = CPools::GetVehiclePool()->GetSlot(pp->vehicle_index - 1);
-		ped->bInVehicle = pp->vehicle_index;
-	}
-	else {
-		ped->m_pMyVehicle = nil;
-		ped->bInVehicle = false;
-	}
+	PutPedInRecordedVehicle(ped, pp);
 	if (pp->assoc_group_id != ped->m_animGroup) {
 		ped->m_animGroup = (AssocGroupId)pp->assoc_group_id;
 		if (ped == FindPlayerPed())
