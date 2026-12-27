@@ -282,6 +282,20 @@ InitScene(void)
 		CPad::GetPad(i)->Clear(true);
 }
 
+static void
+InitWaterAndView(void)
+{
+	LoadingScreen("Loading the Game", "Setup water", nil);
+	CWaterLevel::Initialise("DATA\\WATER.DAT");
+#if GTA_VERSION <= GTA3_PS2_160
+	CTimeCycle::Initialise();	// InitialiseOnceAfterRW
+#else
+	TheConsole.Init();
+#endif
+	CDraw::SetFOV(120.0f);
+	CDraw::ms_fLODDistance = 500.0f;
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -396,15 +410,7 @@ bool CGame::Initialise(const char* datFile)
 	InitPlayers();
 #endif
 
-	LoadingScreen("Loading the Game", "Setup water", nil);
-	CWaterLevel::Initialise("DATA\\WATER.DAT");
-#if GTA_VERSION <= GTA3_PS2_160
-	CTimeCycle::Initialise();	// InitialiseOnceAfterRW
-#else
-	TheConsole.Init();
-#endif
-	CDraw::SetFOV(120.0f);
-	CDraw::ms_fLODDistance = 500.0f;
+	InitWaterAndView();
 
 	InitStreaming();
 #if GTA_VERSION > GTA3_PS2_160
