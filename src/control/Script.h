@@ -534,6 +534,7 @@ public:
 	int8 GetAmmoInCharWeapon();
 	int8 LoadCollision();
 	int8 SetCarStaysInCurrentLevel();
+	int8 SetCharStaysInCurrentLevel();
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
 #endif

@@ -300,6 +300,18 @@ int8 CRunningScript::SetCarStaysInCurrentLevel()
 	return 0;
 }
 
+int8 CRunningScript::SetCharStaysInCurrentLevel()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	if (ScriptParams[1])
+		pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
+	else
+		pPed->m_nZoneLevel = LEVEL_GENERIC;
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -413,16 +425,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 	case COMMAND_SET_CAR_STAYS_IN_CURRENT_LEVEL:
 		return SetCarStaysInCurrentLevel();
 	case COMMAND_SET_CHAR_STAYS_IN_CURRENT_LEVEL:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		if (ScriptParams[1])
-			pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
-		else
-			pPed->m_nZoneLevel = LEVEL_GENERIC;
-		return 0;
-	}
+		return SetCharStaysInCurrentLevel();
 	case COMMAND_REGISTER_4X4_ONE_TIME:
 		CollectParameters(&m_nIp, 1);
 		CStats::Register4x4OneTime(ScriptParams[0]);
