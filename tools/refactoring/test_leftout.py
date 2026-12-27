@@ -79,10 +79,11 @@ class Steps(unittest.TestCase):
     def test_no_proof_but_equal_code_counts(self):
         new = self.OLD.replace("Turn(a)", "Turn(-a)")
         with mock.patch.object(leftout, "of", lambda *a: ["left out"]), mock.patch.object(unproven, "judge", unproven.judge):
+            import everybranch
             import identical
             import unplayed
-            with mock.patch.object(identical, "other_home", lambda *a: ""), mock.patch.object(unplayed, "of", lambda *a: []):
-                self.assertEqual((["left out"], "", []), unproven.judge([FILE], "old", new))
+            with mock.patch.object(identical, "other_home", lambda *a: ""), mock.patch.object(unplayed, "of", lambda *a: []), mock.patch.object(everybranch, "check", lambda *a: (["other words"], "")):
+                self.assertEqual((["left out", "other words"], "", []), unproven.judge([FILE], "old", new))
                 self.assertNotIn("left out", unproven.judge([], "HEAD", None, later=True)[0])
             self.assertIn("left out", replayed.check([], "HEAD")[0])
             self.assertNotIn("left out", replayed.check([], "HEAD", executed=False)[0])

@@ -59,6 +59,28 @@ HasChosenColours(const int16 &color1, const int16 &color2)
 	return color1 != -1 && color2;
 }
 
+void CCarGenerator::ParkBoat()
+{
+	CBoat* pBoat = new CBoat(m_nModelIndex, PARKED_VEHICLE);
+	pBoat->SetIsStatic(false);
+	pBoat->bEngineOn = false;
+	CVector pos = m_vecPos;
+	PlaceBoat(pBoat, pos);
+	pBoat->SetOrientation(0.0f, 0.0f, DEGTORAD(m_fAngle));
+	pBoat->SetStatus(STATUS_ABANDONED);
+	pBoat->m_nDoorLock = CARLOCK_UNLOCKED;
+	CWorld::Add(pBoat);
+	if (CGeneral::GetRandomNumberInRange(0, 100) < m_nAlarm)
+		pBoat->m_nAlarmState = -1;
+	if (CGeneral::GetRandomNumberInRange(0, 100) < m_nDoorlock)
+		pBoat->m_nDoorLock = CARLOCK_LOCKED;
+	if (HasChosenColours(m_nColor1, m_nColor2)){
+		pBoat->m_currentColour1 = m_nColor1;
+		pBoat->m_currentColour2 = m_nColor2;
+	}
+	m_nVehicleHandle = CPools::GetVehiclePool()->GetIndex(pBoat);
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
@@ -72,24 +94,7 @@ void CCarGenerator::DoInternalProcessing()
 	if (!CStreaming::HasModelLoaded(m_nModelIndex))
 		return;
 	if (CModelInfo::IsBoatModel(m_nModelIndex)){
-		CBoat* pBoat = new CBoat(m_nModelIndex, PARKED_VEHICLE);
-		pBoat->SetIsStatic(false);
-		pBoat->bEngineOn = false;
-		CVector pos = m_vecPos;
-		PlaceBoat(pBoat, pos);
-		pBoat->SetOrientation(0.0f, 0.0f, DEGTORAD(m_fAngle));
-		pBoat->SetStatus(STATUS_ABANDONED);
-		pBoat->m_nDoorLock = CARLOCK_UNLOCKED;
-		CWorld::Add(pBoat);
-		if (CGeneral::GetRandomNumberInRange(0, 100) < m_nAlarm)
-			pBoat->m_nAlarmState = -1;
-		if (CGeneral::GetRandomNumberInRange(0, 100) < m_nDoorlock)
-			pBoat->m_nDoorLock = CARLOCK_LOCKED;
-		if (HasChosenColours(m_nColor1, m_nColor2)){
-			pBoat->m_currentColour1 = m_nColor1;
-			pBoat->m_currentColour2 = m_nColor2;
-		}
-		m_nVehicleHandle = CPools::GetVehiclePool()->GetIndex(pBoat);
+		ParkBoat();
 	}else{
 		bool groundFound;
 		CVector pos = m_vecPos;

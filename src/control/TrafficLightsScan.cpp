@@ -89,11 +89,31 @@ MarkCrossingsAtLight(CEntity *light)
 	}
 }
 
+static void
+SetLightTypeOfLinks(CEntity *light)
+{
+	int i;
+	for(i = 0; i < ThePaths.m_numCarPathLinks; i++){
+		CVector2D dist = ThePaths.m_carPathLinks[i].GetPosition() - light->GetPosition();
+		float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
+		float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
+		// it has to be on the correct side of the node and also not very far away
+		if(!IsNextToLight(dotX, dotY))
+			continue;
+		float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
+			light->GetPosition().z;
+		if(!(dz < 15.0f))
+			continue;
+		ThePaths.m_carPathLinks[i].trafficLightType = CTrafficLights::FindTrafficLightType(light);
+		// Find two neighbour nodes of this one
+		MarkLightDirection(i);
+	}
+}
+
 void
 CTrafficLights::ScanForLightsOnMap(void)
 {
 	int x, y;
-	int i;
 	CPtrNode *node;
 
 	for(x = 0; x < NUMSECTORS_X; x++)
@@ -105,21 +125,7 @@ CTrafficLights::ScanForLightsOnMap(void)
 				continue;
 
 			// Check cars
-			for(i = 0; i < ThePaths.m_numCarPathLinks; i++){
-				CVector2D dist = ThePaths.m_carPathLinks[i].GetPosition() - light->GetPosition();
-				float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
-				float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
-				// it has to be on the correct side of the node and also not very far away
-				if(!IsNextToLight(dotX, dotY))
-					continue;
-				float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
-					light->GetPosition().z;
-				if(!(dz < 15.0f))
-					continue;
-				ThePaths.m_carPathLinks[i].trafficLightType = FindTrafficLightType(light);
-				// Find two neighbour nodes of this one
-				MarkLightDirection(i);
-			}
+			SetLightTypeOfLinks(light);
 
 			// Check peds
 			MarkCrossingsAtLight(light);

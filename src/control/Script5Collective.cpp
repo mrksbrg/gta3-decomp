@@ -14,13 +14,19 @@ ForgetCollectiveMember(int i)
 	CTheScripts::CollectiveArray[i].pedIndex = 0;
 }
 
-static bool
-IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
+static CVector
+GetPositionOfMember(CPed* pPed)
 {
-	return X - dX <= pos.x &&
-		X + dX >= pos.x &&
-		Y - dY <= pos.y &&
-		Y + dY >= pos.y;
+	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+}
+
+static bool
+IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distance)
+{
+	return X - distance.x <= pos.x &&
+		X + distance.x >= pos.x &&
+		Y - distance.y <= pos.y &&
+		Y + distance.y >= pos.y;
 }
 
 static bool
@@ -74,6 +80,20 @@ DecideByVehicleOfMember(CPed* pPed, int32 command, bool &result)
 	}
 }
 
+static void
+DecideByStopCommand(CPed* pPed, int32 command, bool& result, bool& decided)
+{
+	switch (command) {
+	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
+		DecideByStoppedPed(pPed, result, decided);
+		break;
+	default:
+		break;
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -103,25 +123,17 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
-		switch (command) {
-		case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
-		case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
-		case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-			DecideByStoppedPed(pPed, result, decided);
-			break;
-		default:
-			break;
-		}
+		CVector pos = GetPositionOfMember(pPed);
+		DecideByStopCommand(pPed, command, result, decided);
 		if (!decided) {
 			bool in_area;
 			if (b3D) {
-				in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 					Z - dZ <= pos.z &&
 					Z + dZ >= pos.z;
 			}
 			else {
-				in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 			}
 			result = false;
 			if (in_area) {
@@ -169,6 +181,25 @@ ReadHeightAndDebug(bool b3D, float& dZ, bool& debug)
 	}
 }
 
+static void
+DecideByVehicleNearChar(CPed* pPed, int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_COLL_IN_CAR_CHAR_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -199,32 +230,19 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
 		if (in_area) {
-			switch (command) {
-			case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
-				result = true;
-				break;
-			case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
-				result = !pPed->bInVehicle;
-				break;
-			case COMMAND_LOCATE_COLL_IN_CAR_CHAR_2D:
-				result = pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			DecideByVehicleNearChar(pPed, command, result);
 		}
 	}
 	UpdateCompareFlag(result);
@@ -235,6 +253,25 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
 		else
 			CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
+	}
+}
+
+static void
+DecideByVehicleNearCar(CPed* pPed, int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_COLL_ANY_MEANS_CAR_2D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_COLL_ON_FOOT_CAR_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_COLL_IN_CAR_CAR_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
 	}
 }
 
@@ -270,32 +307,19 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
 		if (in_area) {
-			switch (command) {
-			case COMMAND_LOCATE_COLL_ANY_MEANS_CAR_2D:
-				result = true;
-				break;
-			case COMMAND_LOCATE_COLL_ON_FOOT_CAR_2D:
-				result = !pPed->bInVehicle;
-				break;
-			case COMMAND_LOCATE_COLL_IN_CAR_CAR_2D:
-				result = pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			DecideByVehicleNearCar(pPed, command, result);
 		}
 	}
 	UpdateCompareFlag(result);
@@ -306,6 +330,25 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
 		else
 			CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
+	}
+}
+
+static void
+DecideByVehicleNearPlayer(CPed* pPed, int32 command, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_COLL_ANY_MEANS_PLAYER_2D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_COLL_ON_FOOT_PLAYER_2D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_COLL_IN_CAR_PLAYER_2D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
 	}
 }
 
@@ -340,32 +383,19 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
+			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
 		if (in_area) {
-			switch (command) {
-			case COMMAND_LOCATE_COLL_ANY_MEANS_PLAYER_2D:
-				result = true;
-				break;
-			case COMMAND_LOCATE_COLL_ON_FOOT_PLAYER_2D:
-				result = !pPed->bInVehicle;
-				break;
-			case COMMAND_LOCATE_COLL_IN_CAR_PLAYER_2D:
-				result = pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			DecideByVehicleNearPlayer(pPed, command, result);
 		}
 	}
 	UpdateCompareFlag(result);
@@ -477,7 +507,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 			ForgetCollectiveMember(i);
 			continue;
 		}
-		CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+		CVector pos = GetPositionOfMember(pPed);
 		DecideByCommand(pPed, command, result, decided);
 		if (!decided) {
 			bool in_area;
@@ -532,24 +562,24 @@ AddPassengerToCollective(CPed* pPassenger, int colIndex)
 	}
 }
 
+static void
+AddOccupantsToCollective(CVehicle* pVehicle, int colIndex)
+{
+	CPed* pDriver = pVehicle->pDriver;
+	AddPassengerToCollective(pDriver, colIndex);
+	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
+		CPed* pPassenger = pVehicle->pPassengers[i];
+		AddPassengerToCollective(pPassenger, colIndex);
+	}
+}
+
 int CTheScripts::AddPedsInVehicleToCollective(int index)
 {
 	int colIndex = NextFreeCollectiveIndex;
 	AdvanceCollectiveIndex();
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(index);
 	script_assert(pVehicle);
-	CPed* pDriver = pVehicle->pDriver;
-	if (CanJoinCollective(pDriver)) {
-		int index = FindFreeSlotInCollectiveArray();
-		if (index > -1) {
-			CollectiveArray[index].colIndex = colIndex;
-			CollectiveArray[index].pedIndex = CPools::GetPedPool()->GetIndex(pDriver);
-		}
-	}
-	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
-		CPed* pPassenger = pVehicle->pPassengers[i];
-		AddPassengerToCollective(pPassenger, colIndex);
-	}
+	AddOccupantsToCollective(pVehicle, colIndex);
 	return colIndex;
 }
 
@@ -567,12 +597,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 		}
 		else if (pEntities[i]->GetType() == ENTITY_TYPE_VEHICLE) {
 			CVehicle* pVehicle = (CVehicle*)pEntities[i];
-			CPed* pDriver = pVehicle->pDriver;
-			AddPassengerToCollective(pDriver, colIndex);
-			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
-				CPed* pPassenger = pVehicle->pPassengers[i];
-				AddPassengerToCollective(pPassenger, colIndex);
-			}
+			AddOccupantsToCollective(pVehicle, colIndex);
 		}
 	}
 	return colIndex;

@@ -148,27 +148,3 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	return false;
 }
 
-static bool
-IsVerticalLineBesideBox(const CColLine &line, const CColBox &box)
-{
-	if(line.p0.x <= box.min.x) return true;
-	if(line.p0.y <= box.min.y) return true;
-	if(line.p0.x >= box.max.x) return true;
-	if(line.p0.y >= box.max.y) return true;
-	return false;
-}
-
-bool
-CCollision::TestVerticalLineBox(const CColLine &line, const CColBox &box)
-{
-	if(IsVerticalLineBesideBox(line, box))
-		return false;
-	if(line.p0.z < line.p1.z){
-		if(line.p0.z > box.max.z) return false;
-		if(line.p1.z < box.min.z) return false;
-	}else{
-		if(line.p1.z > box.max.z) return false;
-		if(line.p0.z < box.min.z) return false;
-	}
-	return true;
-}

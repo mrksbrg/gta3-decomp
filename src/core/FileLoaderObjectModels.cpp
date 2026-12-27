@@ -1,0 +1,574 @@
+#include "common.h"
+#include "main.h"
+
+#include "General.h"
+#include "Quaternion.h"
+#include "ModelInfo.h"
+#include "ModelIndices.h"
+#include "TempColModels.h"
+#include "VisibilityPlugins.h"
+#include "FileMgr.h"
+#include "HandlingMgr.h"
+#include "CarCtrl.h"
+#include "PedType.h"
+#include "AnimManager.h"
+#include "Game.h"
+#include "RwHelper.h"
+#include "NodeName.h"
+#include "TxdStore.h"
+#include "PathFind.h"
+#include "ObjectData.h"
+#include "DummyObject.h"
+#include "World.h"
+#include "Zones.h"
+#include "ZoneCull.h"
+#include "CdStream.h"
+#include "FileLoader.h"
+#include "MemoryHeap.h"
+
+#ifdef HARDCODED_MODEL_FLAGS
+char *DoubleSidedNames[] = {
+	"chnabankdoor",
+	"Security_Hut",
+	"Hospital_Sub",
+	"phonebooth1",
+	"trafficlight1",
+	"sub_roadbarrier",
+	"redlightbuild09",
+	"doublestreetlght1",
+	"doc_shedbig31",
+	"com_land_128",
+	"garage7",
+	"proj_garage01",
+	"buildingground2",
+	"buildingground3",
+	"ch_roof_kb",
+	"overpassind",
+	"casino",
+	"ind_land100",
+	"fuckedup_skewlbus",
+	"Police_Station_ind",
+	"flagsitaly",
+	"sidebarrier_gaz1",
+	"bar_barrier12",
+	"bar_barrier10b",
+	"sidebarrier_gaz2",
+	"doc_shedbig3",
+	"doc_shedbig4",
+	"verticalift_bridge",
+	"verticalift_bridg2",
+	"usdcrdlrbuild01",
+	"apairporthanger",
+	"apairporthangerA",
+	"porthangerclosed",
+	"redlightbuild13",
+	"doc_rave",
+	"const_woodfence",
+	"const_woodfence2",
+	"const_woodfence3",
+	"subfraightback01",
+	"subfraightback02",
+	"subfraightback03",
+	"subfraightback04",
+	"subind_build03",
+	"chinabanner1",
+	"chinabanner2",
+	"chinabanner3",
+	"chinabanner4",
+	"Pumpfirescape",
+	"Pumphouse",
+	"amcounder",
+	"barrel1",
+	"barrel2",
+	"barrel3",
+	"barrel4",
+	"com_1way50",
+	"com_1way20",
+	"overpasscom01",
+	"overpasscom02",
+	"overpasscom03",
+	"overpasscom04",
+	"overpass_comse",
+	"newdockbuilding",
+	"newdockbuilding2",
+	"policeballhall",
+	"fuzballdoor",
+	"ind_land106",
+	"PoliceBallSigns",
+	"amcoudet",
+	"rustship_structure",
+	"impexpgrgesub",
+	"ind_land128",
+	"fshfctry_dstryd",
+	"railtrax_bentl",
+	"railtrax_lo4b",
+	"railtrax_straight",
+	"railtrax_bentrb",
+	"railtrax_skew",
+	"newtrackaaa",
+	"railtrax_skew5",
+	// these they forgot:
+	"railtrax_skewp",
+	"railtrax_ske2b",
+	"railtrax_strtshort",
+	"railtrax_2b",
+	"railtrax_straightss",
+	"railtrax_bentr",
+	"ind_land125",
+	"salvstrans",
+	"bridge_liftsec",
+	"subsign1",
+	"carparkfence",
+	"newairportwall4",
+	"apair_terminal",
+	"Helipad",
+	"bar_barrier10",
+	"damissionfence",
+	"sub_floodlite",
+	"suburbbridge1",
+	"damfencing",
+	"demfence08",
+	"damfence07",
+	"damfence06",
+	"damfence05",
+	"damfence04",
+	"damfence03",
+	"damfence02",
+	"damfence01",
+	"Dam_pod2",
+	"Dam_pod1",
+	"columansion_wall",
+	"wrckdhse020",
+	"wrckdhse01",
+	"arc_bridge",
+	"gRD_overpass19kbc",
+	"gRD_overpass19bkb",
+	"gRD_overpass19kb",
+	"gRD_overpass18kb",
+	"road_under",
+	"com_roadkb23",
+	"com_roadkb22",
+	"nbbridgerda",
+	"nbbridgerdb",
+	"policetenkb1",
+	"block3_scraper2",
+	"Clnm_cthdrlfcde",
+	"broadwaybuild",
+	"combillboard03",
+	"com_park3b",
+	"com_docksaa",
+	"newdockbuilding2",
+	"com_roadkb22",
+	"sidebarrier_gaz2",
+	"tunnelsupport1",
+	"skyscrpunbuilt2",
+	"cons_buid02",
+	"rail_platformw",
+	"railtrax_bent1",
+	"nrailstepswest",
+	"building_fucked",
+	"franksclb02",
+	"salvsdetail",
+	"crgoshp01",
+	"shp_wlkway",
+	"bar_barriergate1",
+	"plnt_pylon01",
+	"fishfctory",
+	"doc_crane_cab",
+	"nrailsteps",
+	"iten_club01",
+	"mak_Watertank",
+	"basketballcourt"
+	"carlift01",
+	"carlift02",
+	"iten_chinatown4",
+	"iten_details7",
+	"ind_customroad002"
+	"ind_brgrd1way",
+	"ind_customroad060",
+	"ind_customroad002",
+	"ind_land108",
+	"ind_customroad004",
+	"ind_customroad003",
+	"nbbridgcabls01",
+	"sbwy_tunl_bit",
+	"sbwy_tunl_bend",
+	"sbwy_tunl_cstm11",
+	"sbwy_tunl_cstm10",
+	"sbwy_tunl_cstm9",
+	"sbwy_tunl_cstm8",
+	"sbwy_tunl_cstm7",
+	"sbwy_tunl_cstm6",
+	"sbwy_tunl_cstm5",
+	"sbwy_tunl_cstm4",
+	"sbwy_tunl_cstm3",
+	"sbwy_tunl_cstm2",
+	"sbwy_tunl_cstm1",
+	"tenmnt6ad",
+	""
+
+};
+char *TreeNames[] = {
+	"coast_treepatch",
+	"comparknewtrees",
+	"comtreepatchprk",
+	"condotree01",
+	"condotree1",
+	"indatree03",
+	"indtreepatch5",
+	"indtreepatch06f",
+	"new_carprktrees",
+	"new_carprktrees4",
+	"newcoasttrees1",
+	"newcoasttrees2",
+	"newcoasttrees3",
+	"newtreepatch_sub",
+	"newtrees1_sub",
+	"newunitrepatch",
+	"pinetree_narrow",
+	"pinetree_wide",
+	"treencom2",
+	"treepatch",
+	"treepatch01_sub",
+	"treepatch02_sub",
+	"treepatch2",
+	"treepatch2b",
+	"treepatch03",
+	"treepatch03_sub",
+	"treepatch04_sub",
+	"treepatch05_sub",
+	"treepatch06_sub",
+	"treepatch07_sub",
+	"treepatch08_sub",
+	"treepatch09_sub",
+	"treepatch10_sub",
+	"treepatch11_sub",
+	"treepatch12_sub",
+	"treepatch13_sub",
+	"treepatch14_sub",
+	"treepatch15_sub",
+	"treepatch16_sub",
+	"treepatch17_sub",
+	"treepatch18_sub",
+	"treepatch19_sub",
+	"treepatch20_sub",
+	"treepatch21_sub",
+	"treepatch22_sub",
+	"treepatch23_sub",
+	"treepatch24_sub",
+	"treepatch25_sub",
+	"treepatch26_sub",
+	"treepatch27_sub",
+	"treepatch28_sub",
+	"treepatch29_sub",
+	"treepatch30_sub",
+	"treepatch31_sub",
+	"treepatch32_sub",
+	"treepatch33_sub",
+	"treepatch34_sub",
+	"treepatch35_sub",
+	"treepatch69",
+	"treepatch152_sub",
+	"treepatch153_sub",
+	"treepatch171_sub",
+	"treepatch172_sub",
+	"treepatch173_sub",
+	"treepatch212_sub",
+	"treepatch213_sub",
+	"treepatch214_sub",
+	"treepatcha",
+	"treepatchb",
+	"treepatchcomtop1",
+	"treepatchd",
+	"treepatche",
+	"treepatchh",
+	"treepatchindaa2",
+	"treepatchindnew",
+	"treepatchindnew2",
+	"treepatchk",
+	"treepatchkb4",
+	"treepatchkb5",
+	"treepatchkb6",
+	"treepatchkb7",
+	"treepatchkb9",
+	"treepatchl",
+	"treepatchm",
+	"treepatchnew_sub",
+	"treepatchttwrs",
+	"treesuni1",
+	"trepatchindaa1",
+	"veg_bush2",
+	"veg_bush14",
+	"veg_tree1",
+	"veg_tree3",
+	"veg_treea1",
+	"veg_treea3",
+	"veg_treeb1",
+	"veg_treenew01",
+	"veg_treenew03",
+	"veg_treenew05",
+	"veg_treenew06",
+	"veg_treenew08",
+	"veg_treenew09",
+	"veg_treenew10",
+	"veg_treenew16",
+	"veg_treenew17",
+	"vegclubtree01",
+	"vegclubtree02",
+	"vegclubtree03",
+	"vegpathtree",
+	""
+};
+char *OptimizedNames[] = {
+	"coast_treepatch",
+	"comparknewtrees",
+	"comtreepatchprk",
+	"indtreepatch5",
+	"indtreepatch06f",
+	"new_carprktrees",
+	"new_carprktrees4",
+	"newcoasttrees1",
+	"newcoasttrees2",
+	"newcoasttrees3",
+	"newtreepatch_sub",
+	"newtrees1_sub",
+	"newunitrepatch",
+	"treepatch",
+	"treepatch01_sub",
+	"treepatch02_sub",
+	"treepatch2",
+	"treepatch2b",
+	"treepatch03",
+	"treepatch03_sub",
+	"treepatch04_sub",
+	"treepatch05_sub",
+	"treepatch06_sub",
+	"treepatch07_sub",
+	"treepatch08_sub",
+	"treepatch09_sub",
+	"treepatch10_sub",
+	"treepatch11_sub",
+	"treepatch12_sub",
+	"treepatch13_sub",
+	"treepatch14_sub",
+	"treepatch15_sub",
+	"treepatch16_sub",
+	"treepatch17_sub",
+	"treepatch18_sub",
+	"treepatch19_sub",
+	"treepatch20_sub",
+	"treepatch21_sub",
+	"treepatch22_sub",
+	"treepatch23_sub",
+	"treepatch24_sub",
+	"treepatch25_sub",
+	"treepatch26_sub",
+	"treepatch27_sub",
+	"treepatch28_sub",
+	"treepatch29_sub",
+	"treepatch30_sub",
+	"treepatch31_sub",
+	"treepatch32_sub",
+	"treepatch33_sub",
+	"treepatch34_sub",
+	"treepatch35_sub",
+	"treepatch69",
+	"treepatch152_sub",
+	"treepatch153_sub",
+	"treepatch171_sub",
+	"treepatch172_sub",
+	"treepatch173_sub",
+	"treepatch212_sub",
+	"treepatch213_sub",
+	"treepatch214_sub",
+	"treepatcha",
+	"treepatchb",
+	"treepatchcomtop1",
+	"treepatchd",
+	"treepatche",
+	"treepatchh",
+	"treepatchindaa2",
+	"treepatchindnew",
+	"treepatchindnew2",
+	"treepatchk",
+	"treepatchkb4",
+	"treepatchkb5",
+	"treepatchkb6",
+	"treepatchkb7",
+	"treepatchkb9",
+	"treepatchl",
+	"treepatchm",
+	"treepatchnew_sub",
+	"treepatchttwrs",
+	"treesuni1",
+	"trepatchindaa1",
+	"combtm_treeshad01",
+	"combtm_treeshad02",
+	"combtm_treeshad03",
+	"combtm_treeshad04",
+	"combtm_treeshad05",
+	"combtm_treeshad06",
+	"comtop_tshad",
+	"comtop_tshad2",
+	"comtop_tshad3",
+	"comtop_tshad4",
+	"comtop_tshad5",
+	"comtop_tshad6",
+	"se_treeshad01",
+	"se_treeshad02",
+	"se_treeshad03",
+	"se_treeshad04",
+	"se_treeshad05",
+	"se_treeshad06",
+	"treeshads01",
+	"treeshads02",
+	"treeshads03",
+	"treeshads04",
+	"treeshads05",
+	""
+};
+
+
+// not from mobile
+static bool
+MatchModelName(char *name, char **list)
+{
+	int i;
+	char *s;
+	for(i = 0; *list[i] != '\0'; i++)
+		if(strncmp(name, "LOD", 3) == 0){
+			if(!CGeneral::faststricmp(name+3, list[i]+3))
+				return true;
+		}else{
+			if(!CGeneral::faststricmp(name, list[i]))
+				return true;
+		}
+	return false;
+}
+#endif
+
+void
+SetModelInfoFlags(CSimpleModelInfo *mi, uint32 flags)
+{
+	mi->m_normalCull =	!!(flags & 1);
+	mi->m_noFade =	!!(flags & 2);
+	mi->m_drawLast =	!!(flags & (4|8));
+	mi->m_additive =	!!(flags & 8);
+	mi->m_isSubway =	!!(flags & 0x10);
+	mi->m_ignoreLight =	!!(flags & 0x20);
+	mi->m_noZwrite =	!!(flags & 0x40);
+#ifdef EXTRA_MODEL_FLAGS
+	// same flag values as SA
+	mi->m_bIsTree =        !!(flags & 0x2000);
+	mi->m_bIsDoubleSided = !!(flags & 0x200000);
+	// new value otherwise unused
+	mi->m_bCanBeIgnored =  !!(flags & 0x10000);
+
+#ifdef HARDCODED_MODEL_FLAGS
+	// mobile sets these flags in CFileLoader::SetRelatedModelInfoCB, but that's stupid
+	if(MatchModelName(mi->GetModelName(), DoubleSidedNames)) mi->m_bIsDoubleSided = true;
+	if(MatchModelName(mi->GetModelName(), TreeNames)) mi->m_bIsTree = true;
+	if(MatchModelName(mi->GetModelName(), OptimizedNames)) mi->m_bCanBeIgnored = true;
+#endif
+
+#endif
+}
+
+static int
+FindFirstDamagedOfTwo(const float *dist)
+{
+	return dist[0] < dist[1] ?	// Are distances increasing?
+		0 :	// Yes, no damage model
+		1;	// No, 1 is damaged
+}
+
+void
+CFileLoader::LoadObject(const char *line)
+{
+	int id, numObjs;
+	char model[24], txd[24];
+	float dist[3];
+	uint32 flags;
+	int damaged;
+	CSimpleModelInfo *mi;
+
+	if(sscanf(line, "%d %s %s %d", &id, model, txd, &numObjs) != 4)
+		return;
+
+	switch(numObjs){
+	case 1:
+		sscanf(line, "%d %s %s %d %f %d",
+			&id, model, txd, &numObjs, &dist[0], &flags);
+		damaged = 0;
+		break;
+	case 2:
+		sscanf(line, "%d %s %s %d %f %f %d",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
+		damaged = FindFirstDamagedOfTwo(dist);
+		break;
+	case 3:
+		sscanf(line, "%d %s %s %d %f %f %f %d",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags);
+		damaged = dist[0] < dist[1] ?	// Are distances increasing?
+				(dist[1] < dist[2] ? 0 : 2) :	// Yes, only 2 can still be a damage model
+			1;	// No, 1 and 2 are damaged
+		break;
+	}
+
+	mi = CModelInfo::AddSimpleModel(id);
+	mi->SetModelName(model);
+	mi->SetNumAtomics(numObjs);
+	mi->SetLodDistances(dist);
+	SetModelInfoFlags(mi, flags);
+	mi->m_firstDamaged = damaged;
+	mi->SetTexDictionary(txd);
+	MatchModelString(model, id);
+}
+
+void
+CFileLoader::LoadTimeObject(const char *line)
+{
+	int id, numObjs;
+	char model[24], txd[24];
+	float dist[3];
+	uint32 flags;
+	int timeOn, timeOff;
+	int damaged;
+	CTimeModelInfo *mi, *other;
+
+	if(sscanf(line, "%d %s %s %d", &id, model, txd, &numObjs) != 4)
+		return;
+
+	switch(numObjs){
+	case 1:
+		sscanf(line, "%d %s %s %d %f %d %d %d",
+			&id, model, txd, &numObjs, &dist[0], &flags, &timeOn, &timeOff);
+		damaged = 0;
+		break;
+	case 2:
+		sscanf(line, "%d %s %s %d %f %f %d %d %d",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags, &timeOn, &timeOff);
+		damaged = FindFirstDamagedOfTwo(dist);
+		break;
+	case 3:
+		sscanf(line, "%d %s %s %d %f %f %f %d %d %d",
+			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags, &timeOn, &timeOff);
+		damaged = dist[0] < dist[1] ?	// Are distances increasing?
+				(dist[1] < dist[2] ? 0 : 2) :	// Yes, only 2 can still be a damage model
+			1;	// No, 1 and 2 are damaged
+		break;
+	}
+
+	mi = CModelInfo::AddTimeModel(id);
+	mi->SetModelName(model);
+	mi->SetNumAtomics(numObjs);
+	mi->SetLodDistances(dist);
+	SetModelInfoFlags(mi, flags);
+	mi->m_firstDamaged = damaged;
+	mi->SetTimes(timeOn, timeOff);
+	mi->SetTexDictionary(txd);
+	other = mi->FindOtherTimeModel();
+	if(other)
+		other->SetOtherTimeModel(id);
+	MatchModelString(model, id);
+}

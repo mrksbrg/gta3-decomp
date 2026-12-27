@@ -111,6 +111,30 @@ CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &Stat
 }
 #endif
 
+#ifdef GTA_PS2
+static void
+UpdateNoControllerMessage(CPad *controller, int16 state)
+{
+	CPad::bOldDisplayNoControllerMessage = CPad::bDisplayNoControllerMessage;
+	if ( state == scePadStateDiscon )
+	{
+		CPad::bDisplayNoControllerMessage = true;
+		controller->Phase = 0;
+	}
+	else
+		CPad::bDisplayNoControllerMessage = false;
+}
+#endif
+
+static void
+RememberHorn(CPad *controller)
+{
+	if ( ++controller->iCurrHornHistory >= CPad::HORNHISTORY_SIZE )
+		controller->iCurrHornHistory = 0;
+
+	controller->bHornHistory[controller->iCurrHornHistory] = controller->GetHorn();
+}
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -379,10 +403,7 @@ void CPad::Update(int16 pad)
 				break;
 			}
 
-			if ( ++iCurrHornHistory >= HORNHISTORY_SIZE )
-				iCurrHornHistory = 0;
-
-			bHornHistory[iCurrHornHistory] = GetHorn();
+			RememberHorn(this);
 			NewState.Clear();
 			return;
 		}
@@ -391,20 +412,10 @@ void CPad::Update(int16 pad)
 
 	if ( pad == 0 )
 	{
-		bOldDisplayNoControllerMessage = bDisplayNoControllerMessage;
-		if ( state == scePadStateDiscon )
-		{
-			bDisplayNoControllerMessage = true;
-			Phase = 0;
-		}
-		else
-			bDisplayNoControllerMessage = false;
+		UpdateNoControllerMessage(this, state);
 	}
 
-	if ( ++iCurrHornHistory >= HORNHISTORY_SIZE )
-		iCurrHornHistory = 0;
-
-	bHornHistory[iCurrHornHistory] = GetHorn();
+	RememberHorn(this);
 
 	if ( !bDisplayNoControllerMessage )
 		CGame::bDemoMode = false;
@@ -426,10 +437,7 @@ void CPad::Update(int16 pad)
 	ProcessPCSpecificStuff();
 #endif
 
-	if ( ++iCurrHornHistory >= HORNHISTORY_SIZE )
-		iCurrHornHistory = 0;
-
-	bHornHistory[iCurrHornHistory] = GetHorn();
+	RememberHorn(this);
 
 
 	if ( !bDisplayNoControllerMessage )

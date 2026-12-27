@@ -274,13 +274,9 @@ MoveAtomicMemoryCB(RpAtomic *atomic, void *pData)
 	return atomic;
 }
 
-bool
-TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
+static bool
+MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
 {
-	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
-		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
-			return true;
-
 	RwObject *rwobj = modelInfo->GetRwObject();
 	if(rwobj){
 		if(RwObjectGetType(rwobj) == rpATOMIC)
@@ -296,6 +292,18 @@ TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
 				return true;
 		}
 	}
+	return false;
+}
+
+bool
+TidyUpModelInfo(CBaseModelInfo *modelInfo, bool onlyone)
+{
+	if(modelInfo->GetColModel() && modelInfo->DoesOwnColModel())
+		if(MoveColModelMemory(*modelInfo->GetColModel(), onlyone))
+			return true;
+
+	if(MoveRwObjectMemory(modelInfo, onlyone))
+		return true;
 
 	if(modelInfo->GetModelType() == MITYPE_PED && ((CPedModelInfo*)modelInfo)->m_hitColModel)
 		if(MoveColModelMemory(*((CPedModelInfo*)modelInfo)->m_hitColModel, onlyone))
@@ -344,6 +352,65 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 #endif
 }
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+FlushDrawing(void)
+{
+#ifdef GTA_PS2
+	for(int i = 0; i < sweMaxFlips+1; i++){
+#else
+	for(int i = 0; i < 5; i++){	// probably more than needed
+#endif
+		RwCameraBeginUpdate(Scene.camera);
+		RwCameraEndUpdate(Scene.camera);
+		RwCameraShowRaster(Scene.camera, nil, 0);
+	}
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpTextures(void)
+{
+	int fontSlot = CTxdStore::FindTxdSlot("fonts");
+
+	for(int i = 0; i < TXDSTORESIZE; i++){
+		if(i == fontSlot ||
+		   CTxdStore::GetSlot(i) == nil)
+			continue;
+		RwTexDictionary *txd = CTxdStore::GetSlot(i)->texDict;
+		if(txd)
+			RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, nil);
+	}
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpAnimations(void)
+{
+	for(int i = 0; i < NUMANIMATIONS; i++){
+		CAnimBlendHierarchy *anim = CAnimManager::GetAnimation(i);
+		if(anim == nil)
+			continue;	// cannot happen
+		anim->MoveMemory();
+	}
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpModelInfos(void)
+{
+	for(int i = 0; i < MODELINFOSIZE; i++){
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
+		if(mi == nil)
+			continue;
+		TidyUpModelInfo(mi, false);
+	}
+}
+#endif
+
 void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -351,47 +418,52 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 
 	if(moveTextures){
 		if(flushDraw){
-#ifdef GTA_PS2
-			for(int i = 0; i < sweMaxFlips+1; i++){
-#else
-			for(int i = 0; i < 5; i++){	// probably more than needed
-#endif
-				RwCameraBeginUpdate(Scene.camera);
-				RwCameraEndUpdate(Scene.camera);
-				RwCameraShowRaster(Scene.camera, nil, 0);
-			}
+			FlushDrawing();
 		}
-		int fontSlot = CTxdStore::FindTxdSlot("fonts");
-
-		for(int i = 0; i < TXDSTORESIZE; i++){
-			if(i == fontSlot ||
-			   CTxdStore::GetSlot(i) == nil)
-				continue;
-			RwTexDictionary *txd = CTxdStore::GetSlot(i)->texDict;
-			if(txd)
-				RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, nil);
-		}
+		TidyUpTextures();
 	}
 
 	// animations
-	for(int i = 0; i < NUMANIMATIONS; i++){
-		CAnimBlendHierarchy *anim = CAnimManager::GetAnimation(i);
-		if(anim == nil)
-			continue;	// cannot happen
-		anim->MoveMemory();
-	}
+	TidyUpAnimations();
 
 	// model info
-	for(int i = 0; i < MODELINFOSIZE; i++){
-		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
-		if(mi == nil)
-			continue;
-		TidyUpModelInfo(mi, false);
-	}
+	TidyUpModelInfos();
 
 	printf("Largest free block after tidy %d\n", gMainHeap.GetLargestFreeBlock());
 #endif
 }
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static CBaseModelInfo*
+FindNextModelInfo(int32 &modelIndex)
+{
+	CBaseModelInfo *mi;
+	do{
+		mi = CModelInfo::GetModelInfo(modelIndex);
+		modelIndex++;
+		if(modelIndex >= MODELINFOSIZE)
+			modelIndex = 0;
+	}while(mi == nil);
+	return mi;
+}
+#endif
+
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+FindNextTxd(RwTexDictionary *&txd, int32 &txdIndex)
+{
+	do{
+#ifdef FIX_BUGS
+		txd = nil;
+#endif
+		if(CTxdStore::GetSlot(txdIndex))
+			txd = CTxdStore::GetSlot(txdIndex)->texDict;
+		txdIndex++;
+		if(txdIndex >= TXDSTORESIZE)
+			txdIndex = 0;
+	}while(txd == nil);
+}
+#endif
 
 void CGame::ProcessTidyUpMemory(void)
 {
@@ -405,13 +477,7 @@ void CGame::ProcessTidyUpMemory(void)
 
 	// model infos
 	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
-		CBaseModelInfo *mi;
-		do{
-			mi = CModelInfo::GetModelInfo(modelIndex);
-			modelIndex++;
-			if(modelIndex >= MODELINFOSIZE)
-				modelIndex = 0;
-		}while(mi == nil);
+		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
 
 		if(TidyUpModelInfo(mi, true))
 			return;
@@ -422,16 +488,7 @@ void CGame::ProcessTidyUpMemory(void)
 		if(gNumMemMoved > 80)
 			break;
 
-		do{
-#ifdef FIX_BUGS
-			txd = nil;
-#endif
-			if(CTxdStore::GetSlot(txdIndex))
-				txd = CTxdStore::GetSlot(txdIndex)->texDict;
-			txdIndex++;
-			if(txdIndex >= TXDSTORESIZE)
-				txdIndex = 0;
-		}while(txd == nil);
+		FindNextTxd(txd, txdIndex);
 
 		RwTexDictionaryForAllTextures(txd, MoveTextureMemoryCB, &txdReturn);
 		if(txdReturn)
