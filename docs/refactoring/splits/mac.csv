@@ -115,3 +115,4 @@ src/control/Script5AreaChecks.cpp,src/control/Script5Area.cpp,3bd0a92f0d
 src/control/Script5AreaChecks.h,src/control/Script5Area.cpp,3bd0a92f0d
 src/core/CamDebugHelpers.cpp,src/core/CamDebug.cpp,40cf2a3cb4
 src/core/CamDebugHelpers.h,src/core/CamDebug.cpp,40cf2a3cb4
+src/core/WantedCrimes.cpp,src/core/Wanted.cpp,c69ab95a54
