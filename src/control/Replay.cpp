@@ -756,6 +756,45 @@ void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 	Record.m_nOffset += sizeof(tVehicleUpdatePacket);
 }
 
+void
+CReplay::ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car)
+{
+	for (int i = 0; i < 4; i++) {
+		car->m_aSuspensionSpringRatio[i] = vp->wheel_susp_dist[i] / 50.0f;
+		car->m_aWheelRotation[i] = vp->wheel_rotation[i] * PI / 128.0f;
+	}
+	car->Doors[DOOR_FRONT_LEFT].m_fAngle = car->Doors[DOOR_FRONT_LEFT].m_fPrevAngle = vp->door_angles[0] * PI / 127.0f;
+	car->Doors[DOOR_FRONT_RIGHT].m_fAngle = car->Doors[DOOR_FRONT_RIGHT].m_fPrevAngle = vp->door_angles[1] * PI / 127.0f;
+	if (vp->door_angles[0])
+		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+	if (vp->door_angles[1])
+		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
+	if (vp->door_status & 1 && car->Damage.GetDoorStatus(DOOR_BONNET) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
+	}
+	if (vp->door_status & 2 && car->Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(DOOR_BOOT, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
+	}
+	if (vp->door_status & 4 && car->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
+	}
+	if (vp->door_status & 8 && car->Damage.GetDoorStatus(DOOR_FRONT_RIGHT) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
+	}
+	if (vp->door_status & 0x10 && car->Damage.GetDoorStatus(DOOR_REAR_LEFT) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
+	}
+	if (vp->door_status & 0x20 && car->Damage.GetDoorStatus(DOOR_REAR_RIGHT) != DOOR_STATUS_MISSING) {
+		car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
+		car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
+	}
+}
+
 void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
@@ -782,40 +821,7 @@ void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressI
 	}
 	if (vehicle->IsCar()) {
 		CAutomobile* car = (CAutomobile*)vehicle;
-		for (int i = 0; i < 4; i++) {
-			car->m_aSuspensionSpringRatio[i] = vp->wheel_susp_dist[i] / 50.0f;
-			car->m_aWheelRotation[i] = vp->wheel_rotation[i] * PI / 128.0f;
-		}
-		car->Doors[DOOR_FRONT_LEFT].m_fAngle = car->Doors[DOOR_FRONT_LEFT].m_fPrevAngle = vp->door_angles[0] * PI / 127.0f;
-		car->Doors[DOOR_FRONT_RIGHT].m_fAngle = car->Doors[DOOR_FRONT_RIGHT].m_fPrevAngle = vp->door_angles[1] * PI / 127.0f;
-		if (vp->door_angles[0])
-			car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
-		if (vp->door_angles[1])
-			car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
-		if (vp->door_status & 1 && car->Damage.GetDoorStatus(DOOR_BONNET) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_BONNET, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_BONNET, DOOR_BONNET, true);
-		}
-		if (vp->door_status & 2 && car->Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_BOOT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_BOOT, DOOR_BOOT, true);
-		}
-		if (vp->door_status & 4 && car->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT, true);
-		}
-		if (vp->door_status & 8 && car->Damage.GetDoorStatus(DOOR_FRONT_RIGHT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT, true);
-		}
-		if (vp->door_status & 0x10 && car->Damage.GetDoorStatus(DOOR_REAR_LEFT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT, true);
-		}
-		if (vp->door_status & 0x20 && car->Damage.GetDoorStatus(DOOR_REAR_RIGHT) != DOOR_STATUS_MISSING) {
-			car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
-			car->SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT, true);
-		}
+		ProcessCarParts(vp, car);
 	}
 	vehicle->bEngineOn = true;
 	if (vehicle->IsCar())

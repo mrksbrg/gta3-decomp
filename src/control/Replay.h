@@ -319,6 +319,7 @@ private:
 	static void StoreCarUpdate(CVehicle *vehicle, int id);
 	static void StoreCarParts(tVehicleUpdatePacket *vp, CAutomobile *car);
 	static void ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer);
+	static void ProcessCarParts(tVehicleUpdatePacket *vp, CAutomobile *car);
 	static void PlayBackCamera(tGeneralPacket *pg, float interpolation, float split);
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
