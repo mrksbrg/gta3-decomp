@@ -308,3 +308,4 @@ src/control/ScriptPlayerInArea3D.cpp,src/control/ScriptCommands0Long.cpp,4a0419e
 src/control/ScriptCreateChar.cpp,src/control/ScriptCommands100Long.cpp,e5c905852f
 src/core/CamHeightRoad.cpp,src/core/CamHeightHelpers.cpp,61d0f23c29
 src/core/ControllerButtonsUp.cpp,src/core/ControllerButtons.cpp,e161a5dfa6
+src/core/WantedCrimeQueue.cpp,src/core/WantedCrimes.cpp,05e6a61d83
