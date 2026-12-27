@@ -277,3 +277,4 @@ src/core/PadReconcile.cpp,src/core/PadRead.cpp,6db91b8fb3
 src/control/ScriptParameters.cpp,src/control/Script.cpp,8c16bdcc31
 src/core/CamCarWeeCar.cpp,src/core/CamCar.cpp,8e1378f2a7
 src/animation/AnimManagerLoad.cpp,src/animation/AnimManager.cpp,7f2d4c6e97
+src/animation/AnimNameCompare.cpp,src/animation/AnimBlendAssocGroup.cpp,a02ada89fa
