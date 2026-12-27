@@ -166,6 +166,21 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static float
+FindCentreOfArea(CVector &pos)
+{
+	float infX = *(float*)&ScriptParams[1];
+	float infY = *(float*)&ScriptParams[2];
+	float supX = *(float*)&ScriptParams[3];
+	float supY = *(float*)&ScriptParams[4];
+	SwapBoundsIfReversed(infX, supX, 3, 1);
+	SwapBoundsIfReversed(infY, supY, 4, 2);
+	pos.x = (infX + supX) / 2;
+	pos.y = (infY + supY) / 2;
+	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	return Max(pos.x - infX, pos.y - infY);
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -212,17 +227,8 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 5);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		float infX = *(float*)&ScriptParams[1];
-		float infY = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		SwapBoundsIfReversed(infX, supX, 3, 1);
-		SwapBoundsIfReversed(infY, supY, 4, 2);
 		CVector pos;
-		pos.x = (infX + supX) / 2;
-		pos.y = (infY + supY) / 2;
-		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		float radius = Max(pos.x - infX, pos.y - infY);
+		float radius = FindCentreOfArea(pos);
 		pPed->bScriptObjectiveCompleted = false;
 		pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos, radius);
 		return 0;
@@ -578,17 +584,8 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 5);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		float infX = *(float*)&ScriptParams[1];
-		float infY = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		SwapBoundsIfReversed(infX, supX, 3, 1);
-		SwapBoundsIfReversed(infY, supY, 4, 2);
 		CVector pos;
-		pos.x = (infX + supX) / 2;
-		pos.y = (infY + supY) / 2;
-		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		float radius = Max(pos.x - infX, pos.y - infY);
+		float radius = FindCentreOfArea(pos);
 		pPed->bScriptObjectiveCompleted = false;
 		pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
 		return 0;
