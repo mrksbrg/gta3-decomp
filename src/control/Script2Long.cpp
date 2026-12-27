@@ -42,6 +42,13 @@ TurnPedToHeading(CPed *pPed)
 	pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
 }
 
+static void
+ReturnHeadingOfPed(CPed *pPed)
+{
+	float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
+	*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+}
+
 int8 CRunningScript::AddOneOffSound()
 {
 	CollectParameters(&m_nIp, 4);
@@ -228,8 +235,7 @@ int8 CRunningScript::GetCharHeading()
 	CollectParameters(&m_nIp, 1);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
-	*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+	ReturnHeadingOfPed(pPed);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -249,8 +255,7 @@ int8 CRunningScript::GetPlayerHeading()
 {
 	CollectParameters(&m_nIp, 1);
 	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
-	*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+	ReturnHeadingOfPed(pPed);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
