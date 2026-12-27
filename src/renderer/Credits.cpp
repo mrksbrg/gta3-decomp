@@ -422,6 +422,18 @@ PrintMotionCaptureCredits(uint32 &lineoffset, float scrolloffset)
 	CCredits::PrintCreditText(1.7f, 1.7f, TheText.Get("CRD140E"), lineoffset, scrolloffset);
 }
 
+static void
+PrintPedestrianDialogue(uint32 &lineoffset, float scrolloffset)
+{
+	CCredits::PrintCreditText(1.4f, 0.82f, TheText.Get("CRED141"), lineoffset, scrolloffset);
+	CCredits::PrintCreditText(1.0f, 1.0f, TheText.Get("CRED142"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.0f, lineoffset);
+	CCredits::PrintCreditText(1.0f, 1.0f, TheText.Get("CRED143"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.0f, lineoffset);
+	CCredits::PrintCreditText(1.0f, 1.0f, TheText.Get("CRED144"), lineoffset, scrolloffset);
+	CCredits::PrintCreditSpace(1.0f, lineoffset);
+}
+
 void
 CCredits::Render(void)
 {
@@ -477,13 +489,7 @@ CCredits::Render(void)
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintMotionCaptureCredits(lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
-	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED141"), lineoffset, scrolloffset);
-	PrintCreditText(1.0f, 1.0f, TheText.Get("CRED142"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.0f, lineoffset);
-	PrintCreditText(1.0f, 1.0f, TheText.Get("CRED143"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.0f, lineoffset);
-	PrintCreditText(1.0f, 1.0f, TheText.Get("CRED144"), lineoffset, scrolloffset);
-	PrintCreditSpace(1.0f, lineoffset);
+	PrintPedestrianDialogue(lineoffset, scrolloffset);
 	PrintCreditSpace(2.0f, lineoffset);
 	PrintCreditText(1.4f, 0.82f, TheText.Get("CRED145"), lineoffset, scrolloffset);
 	PrintCreditText(1.4f, 1.4f, TheText.Get("CRED146"), lineoffset, scrolloffset);
