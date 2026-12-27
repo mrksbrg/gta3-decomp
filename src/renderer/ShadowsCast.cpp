@@ -176,21 +176,13 @@ PlaceShadowPolyOnTriangle(CEntity *pEntity, CColTrianglePlane *pColTriPlanes, in
 	}
 }
 
-struct ShadowMix
-{
-	int32 out;
-	int32 in;
-	float Compl;
-	float Scale;
-};
-
 static void
-MixShadowVertices(CVector *List, CVector *Texture, const ShadowMix &mix)
+MixShadowVertices(CVector *List, CVector *Texture, int32 out, int32 in, float Compl, float Scale)
 {
-	Texture[mix.out].x = mix.Compl*Texture[mix.in-1].x + mix.Scale*Texture[mix.in].x;
-	Texture[mix.out].y = mix.Compl*Texture[mix.in-1].y + mix.Scale*Texture[mix.in].y;
-	List[mix.out].x    = mix.Compl*List[mix.in-1].x    + mix.Scale*List[mix.in].x;
-	List[mix.out].y    = mix.Compl*List[mix.in-1].y    + mix.Scale*List[mix.in].y;
+	Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
+	Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
+	List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
+	List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
 }
 
 static void
@@ -299,7 +291,7 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 					int32 out1 = numVerts++ + edge.firstOut;
 					int32 out2 = numVerts++ + edge.firstOut;
 
-					MixShadowVertices(List, Texture, { out1, in, Compl, Scale });
+					MixShadowVertices(List, Texture, out1, in, Compl, Scale);
 
 					CopyShadowVertex(List, Texture, out2, in);
 					
@@ -322,7 +314,7 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 
 					int32 out = numVerts++ + edge.firstOut;
 
-					MixShadowVertices(List, Texture, { out, in, Compl, Scale });
+					MixShadowVertices(List, Texture, out, in, Compl, Scale);
 					
 					break;
 				}
