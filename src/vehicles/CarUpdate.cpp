@@ -99,6 +99,22 @@ ProcessDriver(CAutomobile *car)
 		car->bDriverLastFrame = false;
 }
 
+static void
+BlendClump(CAutomobile *car)
+{
+	int clumpAlpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)car->m_rwObject);
+	if(car->bFadeOut){
+		clumpAlpha -= 8;
+		if(clumpAlpha < 0)
+			clumpAlpha = 0;
+	}else if(clumpAlpha < 255){
+		clumpAlpha += 16;
+		if(clumpAlpha > 255)
+			clumpAlpha = 255;
+	}
+	CVisibilityPlugins::SetClumpAlpha((RpClump*)car->m_rwObject, clumpAlpha);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -145,17 +161,7 @@ CAutomobile::ProcessControl(void)
 	CRubbish::StirUp(this);
 
 	// blend in clump
-	int clumpAlpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)m_rwObject);
-	if(bFadeOut){
-		clumpAlpha -= 8;
-		if(clumpAlpha < 0)
-			clumpAlpha = 0;
-	}else if(clumpAlpha < 255){
-		clumpAlpha += 16;
-		if(clumpAlpha > 255)
-			clumpAlpha = 255;
-	}
-	CVisibilityPlugins::SetClumpAlpha((RpClump*)m_rwObject, clumpAlpha);
+	BlendClump(this);
 
 	AutoPilot.m_bSlowedDownBecauseOfCars = false;
 	AutoPilot.m_bSlowedDownBecauseOfPeds = false;
