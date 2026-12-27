@@ -426,6 +426,24 @@ int8 CRunningScript::CarGotoCoordinates()
 	return 0;
 }
 
+int8 CRunningScript::GetCharCoordinates()
+{
+	CollectParameters(&m_nIp, 1);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(ped);
+	CVehicle* vehicle;
+	CVector pos;
+	/* Seems a bit clumsy but I'll leave original flow */
+	vehicle = FindVehicleOfPed(ped);
+	if (vehicle)
+		pos = vehicle->GetPosition();
+	else
+		pos = ped->GetPosition();
+	*(CVector*)&ScriptParams[0] = pos;
+	StoreParameters(&m_nIp, 3);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -766,22 +784,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_GET_CHAR_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 1);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(ped);
-		CVehicle* vehicle;
-		CVector pos;
-		/* Seems a bit clumsy but I'll leave original flow */
-		vehicle = FindVehicleOfPed(ped);
-		if (vehicle)
-			pos = vehicle->GetPosition();
-		else
-			pos = ped->GetPosition();
-		*(CVector*)&ScriptParams[0] = pos;
-		StoreParameters(&m_nIp, 3);
-		return 0;
-	}
+		return GetCharCoordinates();
 	case COMMAND_SET_CHAR_COORDINATES:
 		return SetCharCoordinates(command);
 	case COMMAND_IS_CHAR_STILL_ALIVE:
