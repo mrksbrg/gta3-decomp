@@ -111,21 +111,6 @@ CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &Stat
 }
 #endif
 
-#ifdef GTA_PS2
-static void
-UpdateNoControllerMessage(CPad *controller, int16 state)
-{
-	CPad::bOldDisplayNoControllerMessage = CPad::bDisplayNoControllerMessage;
-	if ( state == scePadStateDiscon )
-	{
-		CPad::bDisplayNoControllerMessage = true;
-		controller->Phase = 0;
-	}
-	else
-		CPad::bDisplayNoControllerMessage = false;
-}
-#endif
-
 static void
 RememberHorn(CPad *controller)
 {
@@ -412,7 +397,14 @@ void CPad::Update(int16 pad)
 
 	if ( pad == 0 )
 	{
-		UpdateNoControllerMessage(this, state);
+		bOldDisplayNoControllerMessage = bDisplayNoControllerMessage;
+		if ( state == scePadStateDiscon )
+		{
+			bDisplayNoControllerMessage = true;
+			Phase = 0;
+		}
+		else
+			bDisplayNoControllerMessage = false;
 	}
 
 	RememberHorn(this);
