@@ -87,6 +87,17 @@ struct CAreaToClear
 	float z2;
 };
 
+struct CSightChecks
+{
+	bool checkBuildings;
+	bool checkVehicles;
+	bool checkPeds;
+	bool checkObjects;
+	bool checkDummies;
+	bool ignoreSeeThrough;
+	bool ignoreSomeObjects;
+};
+
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
