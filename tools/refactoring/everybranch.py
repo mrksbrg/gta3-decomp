@@ -13,7 +13,10 @@ No game runs a line that the played build leaves out, and nobody who plays gets 
   * or logic.py, once for every combination of the conditions around and in the changed functions: each text without the lines that this
     combination leaves out. Nothing may have changed outside functions, and no function may be gone
 
-If none of them can read the step, it is refused. So is a pure move (Recipe S): splits.py and the compiler answer for it.
+  * a pure move, Recipe S: splits.py, every function word for word under the same #ifs, and moved_whole(): what the compiler would
+    otherwise answer for, that each name in both files still means what it meant
+
+If none of them can read the step, it is refused.
 unproven.py asks this for lines, functions and files that the played build leaves out.
 """
 
@@ -129,6 +132,113 @@ def by_logic(both, base, tip):
     return []
 
 
+MOVES = False  # may a pure move of such lines rest on by_move()? Off until the owner has decided
+
+
+def uses(text):
+    """The names in the code of a text, those in its macros too, without comments and strings"""
+    return set(splits.IDENTIFIER.findall(cppscan.blank(text)))
+
+
+def as_extern(item):
+    """[(name, type)] of a declaration without its value, or None"""
+    its = splits.variables(item.text)
+    table = re.match(r"(const \w+ ?\*+) ?(\w+) ?((?:\[[^\]]*\] ?)+)(?:=.*)?;$", re.sub(r"^(extern|static) ", "", splits.squeeze(item.text))) if its is None else None
+    if table:  # const char *aNames[][MAX] = { ... };
+        return [(table.group(2), "%s@%s" % (table.group(1).replace(" *", "*"), table.group(3).replace(" ", "")))]
+    made = re.match(r"(\w+) (\w+) ?\(([^;{}]*)\) ?;$", splits.bare(item.text))  # CVector vecOffset(0.0f, 1.0f, 0.0f);
+    return [(made.group(2), made.group(1) + " @")] if its is None and made and made.group(3).strip() and splits.VALUE.match(made.group(3)) else None if its is None else [(n, how) for n, how, _ in its]
+
+
+def moved_whole(old, parts, header, declared=lambda name, includes: False, anew=()):
+    """[what could mean something else after a split, where no compiler looks]. `old`: the original before it, `parts`: {file: text} of
+    all .cpp files after it, `header`: the text of the split's new header, or "". `declared`: does one of these #includes declare the
+    name? `anew`: the functions that splits.new_prototypes() lets a new line declare. splits.py has compared the functions, their
+    #ifs and the types in the header."""
+    was = splits.items(old)
+    mine = splits.items(splits.without_guard(header)[0] or header) if header else []
+    shared = set().union(*[i.names for i in mine]) if mine else set()
+    key = lambda i: (i.kind, splits.bare(i.text), i.cond)  # noqa: E731
+    everywhere = ("include", "undef", "pragma")  # they hold for all that follows, so each file needs all of them
+    known = lambda i: i.kind != "pragma" or not re.match(r"# ?pragma (region|endregion|mark)\b", i.text)  # those only fold the text  # noqa: E731
+    was = [i for i in was if known(i)]
+    place, out = {}, []
+    for n, i in enumerate(was):
+        place.setdefault(key(i), []).append(n)
+    last_include = max([n for n, i in enumerate(was) if i.kind == "include"], default=-1)
+    first = [key(i) for i in was[:last_include] if i.kind == "define"]  # a header may ask for them
+    homes = {n: [i for i in was if n in i.names] for i in was for n in i.names}
+    for f, text in sorted(parts.items()):
+        now, name, last = [i for i in splits.items(text) if known(i)], os.path.basename(f), -1
+        own = [i for i in now if key(i) not in place and i.kind != "endif"]
+        for i in own:
+            if i.kind == "include" and header or i.kind in splits.IFS or i.kind == "other" and i.names & set(anew):
+                continue  # the split's own header, or a line that is compared; the conditions stand with each line in them
+            its = as_extern(i) if i.text.startswith("extern") else None
+            if not its or any(not any(o.kind == "other" and o.cond == i.cond and x in (as_extern(o) or []) for o in was) for x in its):
+                out.append("%s: this line is not in the original: %s" % (name, splits.squeeze(i.text)[:90]))
+        # an #undef of the original's own macro says nothing to a file that never names it
+        named = lambda i: re.sub(r"\W", "", i.text.split("undef")[-1])  # noqa: E731
+        mentions = uses("\n".join(i.text for i in now if i.kind != "undef"))
+        idle = {n for n, i in enumerate(was) if i.kind == "undef" and n > last_include and named(i) not in mentions
+                and any(o.kind == "define" and named(i) in o.names for o in was[:n])}
+        want = [key(i) for n, i in enumerate(was) if i.kind in everywhere and not (n in idle and key(i) not in [key(o) for o in now])]
+        have = [key(i) for i in now if i.kind in everywhere and key(i) in place]
+        if want != have:
+            lost = [k[1] for k in want if k not in have]
+            out.append("%s: it needs every #include, #undef and #pragma of the original in the same order%s" % (name, ", also " + lost[0] if lost else ""))
+        gone = [k for k in first if k not in {key(i) for i in now}]
+        if gone:
+            out.append("%s: a header that it includes may ask for %s" % (name, gone[0][1][:60]))
+        for i in now:
+            if key(i) in place and i.kind not in splits.IFS:
+                later = [n for n in place[key(i)] if n > last]
+                if not later:
+                    out.append("%s: %s stands in another order than in the original" % (name, splits.squeeze(i.text)[:60]))
+                    break
+                last = later[0]
+        there = {n: [key(i) for i in now if n in i.names] for i in now for n in i.names}
+        externs = {n for i in own if i.text.startswith("extern") for n, _ in as_extern(i) or []}
+        includes = [i.text for i in now if i.kind == "include"]
+        asked = set().union(*[splits.IDENTIFIER.findall(i.text) for i in now if i.kind in splits.IFS])
+        first_use = lambda n: [min(place.get(key(i), [len(was)])) for i in now if i.kind == "function" and n not in i.names and n in uses(i.text)]  # noqa: E731
+        for n in sorted((uses(text) | asked) & set(homes) - shared - externs):
+            if there.get(n) == [key(i) for i in homes[n]]:
+                continue
+            if n not in there and n not in asked and all(i.kind == "function" for i in homes[n]) and first_use(n) and \
+                    max(first_use(n)) < min(was.index(i) for i in homes[n]) and not any(n in uses(i.text) for i in now if i.kind != "function"):
+                continue  # all that uses it here stood above it in the original, too, and meant what a header declares
+            if all(i.kind == "function" and not splits.is_static(i.text) for i in homes[n]) and (n in there or declared(n, includes)):
+                continue
+            out.append("%s: %s is not declared as it is in the original" % (name, n))
+    return out
+
+
+def in_headers(tip):
+    """Does one of these #include lines name a header of the game that declares this function?"""
+    def declared(name, includes):
+        for f, t in splits.grep(name, tip).items():
+            if f.endswith(".h") and any(re.search(r'[</"]%s[">]' % re.escape(os.path.basename(f)), i) for i in includes) \
+                    and any(name in i.names for i in splits.items(splits.without_guard(t)[0] or t)):
+                return True
+        return False
+    return declared
+
+
+def by_move(files, base, tip):
+    """[what is wrong with a pure move, in any #if branch]"""
+    show = lambda f: (guard.git("show", "%s:%s" % (base, f)) or "").replace("\r\n", "\n")  # noqa: E731
+    new = [f for f in files if guard.git("cat-file", "-e", "%s:%s" % (base, f)) is None]
+    old = [f for f in files if f not in new and f.endswith((".cpp", ".c"))]
+    if len(old) != 1 or not new or len(old + new) != len(files):
+        return ["a move goes from one .cpp file to new files, and changes no other"]
+    now = {f: splits.text_of(f, tip).replace("\r\n", "\n") for f in old + new}
+    problem = splits.split_problem(old[0], show(old[0]), now[old[0]], {f: now[f] for f in new}, tip)
+    if problem:
+        return [problem]
+    return moved_whole(show(old[0]), {f: t for f, t in now.items() if not f.endswith(".h")}, "".join(t for f, t in now.items() if f.endswith(".h")), in_headers(tip), tuple(splits.DECLARED))
+
+
 def check(files, base="HEAD", tip=None, recipe="E"):
     """-> ([why it is not known to be the same], "which check says so")"""
     import argmap
@@ -136,7 +246,8 @@ def check(files, base="HEAD", tip=None, recipe="E"):
     import samewords
     files = [f for f in files if f.endswith((".cpp", ".c", ".h"))]
     if recipe == "S":
-        return ["a split needs the same machine code in the lines that the played build leaves out"], ""
+        bad = by_move(files, base, tip) if MOVES else ["a split needs the same machine code in the lines that the played build leaves out"]
+        return bad, "" if bad else "splits.py"
     if recipe == "A":
         bad, _ = argmap.check(files, base, tip)
         return bad, "" if bad else "argmap.py"

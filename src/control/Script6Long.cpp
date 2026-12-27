@@ -33,7 +33,7 @@ int8 CRunningScript::ClearAreaOfChars()
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	CWorld::ClearPedsFromArea(infX, infY, infZ, supX, supY, supZ);
+	CWorld::ClearPedsFromArea({ infX, infY, infZ, supX, supY, supZ });
 	return 0;
 }
 
@@ -96,13 +96,19 @@ int8 CRunningScript::SetPlayerHooker()
 	return 0;
 }
 
+static bool
+IsOnFoot(CPed *pPed)
+{
+	return !pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
+		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 int8 CRunningScript::IsPlayerOnFoot()
 {
 	CollectParameters(&m_nIp, 1);
 	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pPed);
-	UpdateCompareFlag(!pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
-		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	UpdateCompareFlag(IsOnFoot(pPed));
 	return 0;
 }
 
@@ -111,9 +117,18 @@ int8 CRunningScript::IsCharOnFoot()
 	CollectParameters(&m_nIp, 1);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	UpdateCompareFlag(!pPed->bInVehicle && pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER &&
-		pPed->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	UpdateCompareFlag(IsOnFoot(pPed));
 	return 0;
+}
+
+static void
+ReturnAmmoInWeapon(CPed *pPed)
+{
+	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
+	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
+		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
+	else
+		ScriptParams[0] = 0;
 }
 
 int8 CRunningScript::GetAmmoInPlayerWeapon()
@@ -121,11 +136,7 @@ int8 CRunningScript::GetAmmoInPlayerWeapon()
 	CollectParameters(&m_nIp, 2);
 	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 	script_assert(pPed);
-	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
-	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
-		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
-	else
-		ScriptParams[0] = 0;
+	ReturnAmmoInWeapon(pPed);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -135,11 +146,7 @@ int8 CRunningScript::GetAmmoInCharWeapon()
 	CollectParameters(&m_nIp, 2);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	CWeapon* pWeaponSlot = &pPed->m_weapons[ScriptParams[1]];
-	if (pWeaponSlot->m_eWeaponType == (eWeaponType)ScriptParams[1])
-		ScriptParams[0] = pWeaponSlot->m_nAmmoTotal;
-	else
-		ScriptParams[0] = 0;
+	ReturnAmmoInWeapon(pPed);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -164,15 +171,21 @@ int8 CRunningScript::LoadCollision()
 	return 0;
 }
 
+static void
+KeepInCurrentLevel(CPhysical *pEntity)
+{
+	if (ScriptParams[1])
+		pEntity->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pEntity->GetPosition());
+	else
+		pEntity->m_nZoneLevel = LEVEL_GENERIC;
+}
+
 int8 CRunningScript::SetCarStaysInCurrentLevel()
 {
 	CollectParameters(&m_nIp, 2);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
-	if (ScriptParams[1])
-		pVehicle->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pVehicle->GetPosition());
-	else
-		pVehicle->m_nZoneLevel = LEVEL_GENERIC;
+	KeepInCurrentLevel(pVehicle);
 	return 0;
 }
 
@@ -181,10 +194,7 @@ int8 CRunningScript::SetCharStaysInCurrentLevel()
 	CollectParameters(&m_nIp, 2);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	if (ScriptParams[1])
-		pPed->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pPed->GetPosition());
-	else
-		pPed->m_nZoneLevel = LEVEL_GENERIC;
+	KeepInCurrentLevel(pPed);
 	return 0;
 }
 

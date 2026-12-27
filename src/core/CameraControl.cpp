@@ -35,6 +35,7 @@
 #include "CameraControlHelpers.h"
 #include "CameraControlModes.h"
 #include "CameraControlGarage.h"
+#include "CameraControlOnFoot.h"
 
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
@@ -46,18 +47,6 @@ IsAimingInFirstPerson(CCamera *camera)
 	       camera->PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON ||
 	       camera->PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON ||
 	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
-}
-
-static void
-ChooseFirstPersonWeaponMode(CCamera *cam, int16 &ReqMode)
-{
-	if(PLAYER->GetPedState() == PED_SEEK_CAR){
-		if(ReqMode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].GetWeaponFirstPersonOn())
-			ReqMode = cam->PlayerWeaponMode.Mode;
-		else
-			ReqMode = CCam::MODE_FOLLOWPED;
-	}else
-		ReqMode = cam->PlayerWeaponMode.Mode;
 }
 
 void
@@ -150,22 +139,7 @@ CCamera::CamControl(void)
 		// Ped target
 		else if(pTargetEntity->IsPed()){
 			// Change user selected mode
-			if(WantsNextPedZoom(this)){
-#ifdef GTA_PC_CONTROLS
-				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					ToggleTopDownZoomOfPed(this);
-				}else
-#endif
-					PedZoomIndicator--;
-			}
-			if(WantsNextCarZoom(this) && !m_bFailedCullZoneTestPreviously){
-#ifdef GTA_PC_CONTROLS
-				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					ToggleTopDownZoomOfPed(this);
-				}else
-#endif
-					PedZoomIndicator++;
-			}
+			ChangePedZoom(this);
 			// disabled obbe's cam here
 			KeepPedZoomInRange(this);
 
@@ -206,47 +180,7 @@ CCamera::CamControl(void)
 					// First person weapon mode
 					ChooseFirstPersonWeaponMode(this, ReqMode);
 				}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
-					// Syphon mode
-					float playerTargetDist;
-					float deadPedDist = 4.0f;
-					static float alivePedDist = 2.0f;	// original name lost
-					float pedDist;		// actually only used on dead target
-					bool targetDead = false;
-					float camAngle, targetAngle;
-					CVector playerToTarget = m_cvecAimingTargetCoors - pTargetEntity->GetPosition();
-					CVector playerToCam = Cams[ActiveCam].Source - pTargetEntity->GetPosition();
-
-					if(PedZoomIndicator == CAM_ZOOM_1)
-						deadPedDist = 2.25f;
-					if(FindPlayerPed()->m_pPointGunAt){
-						// BUG: this need not be a ped!
-						if(((CPed*)FindPlayerPed()->m_pPointGunAt)->DyingOrDead()){
-							targetDead = true;
-							pedDist = deadPedDist;
-						}else
-							pedDist = alivePedDist;
-						playerTargetDist = playerToTarget.Magnitude2D();
-						camAngle = CGeneral::GetATanOfXY(playerToCam.x, playerToCam.y);
-						targetAngle = CGeneral::GetATanOfXY(playerToTarget.x, playerToTarget.y);
-						ReqMode = PlayerWeaponMode.Mode;
-
-						// Check whether to start aiming in crim-in-front mode
-						if(Cams[ActiveCam].Mode != CCam::MODE_SYPHON){
-							float angleDiff = FindAngleDiff(camAngle, targetAngle);
-							if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
-								ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
-						}
-
-						// Check whether to go to special fixed mode
-						float fixedModeDist = 0.0f;
-						if(MayFixCameraOnDeadTarget(this, ReqMode, playerTargetDist < pedDist, targetDead)){
-							FixCameraForSyphon(ReqMode, fixedModeDist);
-						}
-						if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
-							PlaceFixedCamOnce(this, fixedModeDist, camAngle, PlaceForFixedWhenSniperFound);
-						}else
-							PlaceForFixedWhenSniperFound = false;
-					}
+					ChooseModeWhenAimingAtTarget(this, ReqMode, PlaceForFixedWhenSniperFound);
 				}
 			}
 		}
@@ -258,19 +192,7 @@ CCamera::CamControl(void)
 		ReqMode = DebugCamMode;
 
 
-	// Process arrested player
-	static int ThePickedArrestMode;
-	static int LastPedState;
-	bool startArrestCam = false;
-
-	CheckArrestOfPlayer(this, LastPedState, startArrestCam);
-	LastPedState = PLAYER->GetPedState();
-	if(startArrestCam){
-		StartArrestCam(this, ReqMode);
-	}
-	ThePickedArrestMode = ReqMode;
-	if(PLAYER->GetPedState() == PED_ARRESTED)
-		ReqMode = ThePickedArrestMode;	// this is rather useless...
+	ChooseModeOfArrestedPlayer(this, ReqMode);
 
 	// Process dead player
 	if(PLAYER->GetPedState() == PED_DEAD){

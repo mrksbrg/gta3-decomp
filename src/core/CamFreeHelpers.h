@@ -12,7 +12,12 @@ void LimitFreeCamAngles(CCam *cam);
 CEntity * MovePedCamOutOfWalls(CCam *cam, const CVector &TargetCoors);
 void MovePedCamToCollision(CCam *cam, float PedColDist, const CColPoint &colPoint);
 bool ShouldResetCarCam(CCam *cam);
-bool ShouldLowerCarCam(uint8 camSetArrPos, float targetAlpha, float Alpha, float carPosChange, float newDistance);
+struct CCarCamAlpha
+{
+	float target;
+	float current;
+};
+bool ShouldLowerCarCam(uint8 camSetArrPos, const CCarCamAlpha &alpha, float carPosChange, float newDistance);
 #ifdef GTA_PC_CONTROLS
 bool IsMouseControllingCarCam(CPad *pad, uint8 nextDirectionIsForward);
 bool IsMouseTurningCarCam(float mouseX, float mouseY);

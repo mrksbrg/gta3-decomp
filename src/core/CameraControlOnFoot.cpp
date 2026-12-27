@@ -1,0 +1,137 @@
+#include "common.h"
+
+#include "main.h"
+#include "Draw.h"
+#include "World.h"
+#include "Vehicle.h"
+#include "Train.h"
+#include "Automobile.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "Wanted.h"
+#include "Pad.h"
+#include "ControllerConfig.h"
+#include "General.h"
+#include "ZoneCull.h"
+#include "SurfaceTable.h"
+#include "WaterLevel.h"
+#include "World.h"
+#include "Garages.h"
+#include "Replay.h"
+#include "CutsceneMgr.h"
+#include "Renderer.h"
+#include "MBlur.h"
+#include "Text.h"
+#include "Hud.h"
+#include "DMAudio.h"
+#include "FileMgr.h"
+#include "Frontend.h"
+#include "SceneEdit.h"
+#include "Pools.h"
+#include "Debug.h"
+#include "GenericGameStorage.h"
+#include "MemoryCard.h"
+#include "Camera.h"
+#include "CameraControlHelpers.h"
+#include "CameraControlModes.h"
+#include "CameraControlGarage.h"
+#include "CameraControlOnFoot.h"
+
+#define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
+
+void
+ChooseFirstPersonWeaponMode(CCamera *cam, int16 &ReqMode)
+{
+	if(PLAYER->GetPedState() == PED_SEEK_CAR){
+		if(ReqMode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].GetWeaponFirstPersonOn())
+			ReqMode = cam->PlayerWeaponMode.Mode;
+		else
+			ReqMode = CCam::MODE_FOLLOWPED;
+	}else
+		ReqMode = cam->PlayerWeaponMode.Mode;
+}
+
+void
+ChooseModeWhenAimingAtTarget(CCamera *cam, int16 &ReqMode, bool &PlaceForFixedWhenSniperFound)
+{
+	// Syphon mode
+	float playerTargetDist;
+	float deadPedDist = 4.0f;
+	static float alivePedDist = 2.0f;	// original name lost
+	float pedDist;		// actually only used on dead target
+	bool targetDead = false;
+	float camAngle, targetAngle;
+	CVector playerToTarget = cam->m_cvecAimingTargetCoors - cam->pTargetEntity->GetPosition();
+	CVector playerToCam = cam->Cams[cam->ActiveCam].Source - cam->pTargetEntity->GetPosition();
+
+	if(cam->PedZoomIndicator == CAM_ZOOM_1)
+		deadPedDist = 2.25f;
+	if(FindPlayerPed()->m_pPointGunAt){
+		// BUG: this need not be a ped!
+		if(((CPed*)FindPlayerPed()->m_pPointGunAt)->DyingOrDead()){
+			targetDead = true;
+			pedDist = deadPedDist;
+		}else
+			pedDist = alivePedDist;
+		playerTargetDist = playerToTarget.Magnitude2D();
+		camAngle = CGeneral::GetATanOfXY(playerToCam.x, playerToCam.y);
+		targetAngle = CGeneral::GetATanOfXY(playerToTarget.x, playerToTarget.y);
+		ReqMode = cam->PlayerWeaponMode.Mode;
+
+		// Check whether to start aiming in crim-in-front mode
+		if(cam->Cams[cam->ActiveCam].Mode != CCam::MODE_SYPHON){
+			float angleDiff = FindAngleDiff(camAngle, targetAngle);
+			if(IsTargetInFrontOfPlayer(angleDiff, playerTargetDist, playerToTarget))
+				ReqMode = CCam::MODE_SYPHON_CRIM_IN_FRONT;
+		}
+
+		// Check whether to go to special fixed mode
+		float fixedModeDist = 0.0f;
+		if(MayFixCameraOnDeadTarget(cam, ReqMode, playerTargetDist < pedDist, targetDead)){
+			FixCameraForSyphon(ReqMode, fixedModeDist);
+		}
+		if(ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
+			PlaceFixedCamOnce(cam, fixedModeDist, camAngle, PlaceForFixedWhenSniperFound);
+		}else
+			PlaceForFixedWhenSniperFound = false;
+	}
+}
+
+void
+ChooseModeOfArrestedPlayer(CCamera *cam, int16 &ReqMode)
+{
+	// Process arrested player
+	static int ThePickedArrestMode;
+	static int LastPedState;
+	bool startArrestCam = false;
+
+	CheckArrestOfPlayer(cam, LastPedState, startArrestCam);
+	LastPedState = PLAYER->GetPedState();
+	if(startArrestCam){
+		StartArrestCam(cam, ReqMode);
+	}
+	ThePickedArrestMode = ReqMode;
+	if(PLAYER->GetPedState() == PED_ARRESTED)
+		ReqMode = ThePickedArrestMode;	// this is rather useless...
+}
+
+void
+ChangePedZoom(CCamera *cam)
+{
+	if(WantsNextPedZoom(cam)){
+#ifdef GTA_PC_CONTROLS
+		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+			ToggleTopDownZoomOfPed(cam);
+		}else
+#endif
+			cam->PedZoomIndicator--;
+	}
+	if(WantsNextCarZoom(cam) && !cam->m_bFailedCullZoneTestPreviously){
+#ifdef GTA_PC_CONTROLS
+		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+			ToggleTopDownZoomOfPed(cam);
+		}else
+#endif
+			cam->PedZoomIndicator++;
+	}
+}

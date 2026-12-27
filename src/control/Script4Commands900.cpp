@@ -59,7 +59,7 @@ ClearAreaOfCars(void)
 		infZ = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[2];
 	}
-	CWorld::ClearCarsFromArea(infX, infY, infZ, supX, supY, supZ);
+	CWorld::ClearCarsFromArea({ infX, infY, infZ, supX, supY, supZ });
 }
 
 static void

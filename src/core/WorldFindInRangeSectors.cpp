@@ -31,10 +31,9 @@ AddFoundEntity(CEntity **entities, int16 *count, CEntity *entity)
 }
 
 void
-CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects,
-                                     int16 lastObject, CEntity **objects)
+CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, const CSearchInRange &search)
 {
-	float radiusSqr = radius * radius;
+	float radiusSqr = search.radius * search.radius;
 	float objDistSqr;
 
 	for(CPtrNode *node = list.first; node; node = node->next) {
@@ -43,22 +42,20 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, floa
 			object->m_scanCode = GetCurrentScanCode();
 
 			CVector diff = centre - object->GetPosition();
-			if(ignoreZ)
+			if(search.only2D)
 				objDistSqr = diff.MagnitudeSqr2D();
 			else
 				objDistSqr = diff.MagnitudeSqr();
 
-			if(objDistSqr < radiusSqr && *numObjects < lastObject) {
-				AddFoundEntity(objects, numObjects, object);
+			if(objDistSqr < radiusSqr && *search.count < search.max) {
+				AddFoundEntity(search.entities, search.count, object);
 			}
 		}
 	}
 }
 
 void
-CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const CVector &position, float radius,
-                                           bool bCheck2DOnly, int16 *nEntitiesFound, int16 maxEntitiesToFind,
-                                           CEntity **aEntities)
+CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const CVector &position, const CSearchInRange &search)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
@@ -66,12 +63,12 @@ CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const
 			pEntity->m_scanCode = GetCurrentScanCode();
 			if (modelId == pEntity->GetModelIndex()) {
 				float fMagnitude = 0.0f;
-				if(bCheck2DOnly)
+				if(search.only2D)
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr2D();
 				else
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr();
-				if(fMagnitude < radius * radius && *nEntitiesFound < maxEntitiesToFind) {
-					AddFoundEntity(aEntities, nEntitiesFound, pEntity);
+				if(fMagnitude < search.radius * search.radius && *search.count < search.max) {
+					AddFoundEntity(search.entities, search.count, pEntity);
 				}
 			}
 		}

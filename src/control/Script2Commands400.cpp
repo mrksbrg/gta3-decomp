@@ -16,6 +16,7 @@
 #include "Weather.h"
 #include "World.h"
 #include "Zones.h"
+#include "Script2SelectWeapon.h"
 
 static void
 TurnPedIfOnFoot(CPed *pPed, CVehicle *pVehicle, float heading)
@@ -54,24 +55,6 @@ TurnPedToCoord(CPed *pPed)
 	float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
 	heading += HALFPI;
 	TurnPedIfOnFoot(pPed, pVehicle, heading);
-}
-
-static void
-SelectWeaponOfPlayer(CPlayerPed *pPed)
-{
-	for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++){
-		if (pPed->m_weapons[i].m_eWeaponType == ScriptParams[1])
-			pPed->m_nSelectedWepSlot = i;
-	}
-}
-
-static void
-SelectWeaponOfPed(CPed *pPed)
-{
-	for (int i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++) {
-		if (pPed->m_weapons[i].m_eWeaponType == ScriptParams[1])
-			pPed->SetCurrentWeapon(i);
-	}
 }
 
 static void

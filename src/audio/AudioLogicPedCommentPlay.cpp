@@ -21,6 +21,74 @@ IsAmmunationSample(uint32 sampleIndex)
 	return sampleIndex >= SFX_AMMU_D && sampleIndex <= SFX_AMMU_F;
 }
 
+static void
+SetReverbOfPedComment(uint32 sampleIndex)
+{
+	if (IsAmmunationSample(sampleIndex)) {
+		AudioManager.m_sQueueSample.m_bReverb = FALSE;
+#ifdef AUDIO_REFLECTIONS
+		AudioManager.m_sQueueSample.m_bReflections = FALSE;
+#endif
+#ifdef FIX_BUGS
+	}
+	else if (sampleIndex >= SFX_POLICE_HELI_1 && sampleIndex <= SFX_POLICE_HELI_29) {
+		AudioManager.m_sQueueSample.m_bReverb = TRUE;
+#ifdef AUDIO_REFLECTIONS
+		AudioManager.m_sQueueSample.m_bReflections = FALSE;
+#endif // AUDIO_REFLECTIONS
+#endif // FIX_BUGS
+	}
+	else {
+		AudioManager.m_sQueueSample.m_bReverb = TRUE;
+#ifdef AUDIO_REFLECTIONS
+		AudioManager.m_sQueueSample.m_bReflections = TRUE;
+#endif
+	}
+}
+
+static void
+SetMaxDistanceOfPedComment(uint32 sampleIndex)
+{
+	switch (sampleIndex) {
+	case SFX_POLICE_HELI_1:
+	case SFX_POLICE_HELI_2:
+	case SFX_POLICE_HELI_3:
+#ifdef FIX_BUGS
+	case SFX_POLICE_HELI_4:
+	case SFX_POLICE_HELI_5:
+	case SFX_POLICE_HELI_6:
+	case SFX_POLICE_HELI_7:
+	case SFX_POLICE_HELI_8:
+	case SFX_POLICE_HELI_9:
+	case SFX_POLICE_HELI_10:
+	case SFX_POLICE_HELI_11:
+	case SFX_POLICE_HELI_12:
+	case SFX_POLICE_HELI_13:
+	case SFX_POLICE_HELI_14:
+	case SFX_POLICE_HELI_15:
+	case SFX_POLICE_HELI_16:
+	case SFX_POLICE_HELI_17:
+	case SFX_POLICE_HELI_18:
+	case SFX_POLICE_HELI_19:
+	case SFX_POLICE_HELI_20:
+	case SFX_POLICE_HELI_21:
+	case SFX_POLICE_HELI_22:
+	case SFX_POLICE_HELI_23:
+	case SFX_POLICE_HELI_24:
+	case SFX_POLICE_HELI_25:
+	case SFX_POLICE_HELI_26:
+	case SFX_POLICE_HELI_27:
+	case SFX_POLICE_HELI_28:
+	case SFX_POLICE_HELI_29:
+#endif
+		AudioManager.m_sQueueSample.m_MaxDistance = PED_COMMENT_POLICE_HELI_MAX_DIST;
+		break;
+	default:
+		AudioManager.m_sQueueSample.m_MaxDistance = PED_COMMENT_MAX_DIST;
+		break;
+	}
+}
+
 void
 cPedComments::Process()
 {
@@ -65,67 +133,11 @@ cPedComments::Process()
 #else
 			AudioManager.m_sQueueSample.m_fSpeedMultiplier = 3.0f;
 #endif
-			switch (sampleIndex) {
-			case SFX_POLICE_HELI_1:
-			case SFX_POLICE_HELI_2:
-			case SFX_POLICE_HELI_3:
-#ifdef FIX_BUGS
-			case SFX_POLICE_HELI_4:
-			case SFX_POLICE_HELI_5:
-			case SFX_POLICE_HELI_6:
-			case SFX_POLICE_HELI_7:
-			case SFX_POLICE_HELI_8:
-			case SFX_POLICE_HELI_9:
-			case SFX_POLICE_HELI_10:
-			case SFX_POLICE_HELI_11:
-			case SFX_POLICE_HELI_12:
-			case SFX_POLICE_HELI_13:
-			case SFX_POLICE_HELI_14:
-			case SFX_POLICE_HELI_15:
-			case SFX_POLICE_HELI_16:
-			case SFX_POLICE_HELI_17:
-			case SFX_POLICE_HELI_18:
-			case SFX_POLICE_HELI_19:
-			case SFX_POLICE_HELI_20:
-			case SFX_POLICE_HELI_21:
-			case SFX_POLICE_HELI_22:
-			case SFX_POLICE_HELI_23:
-			case SFX_POLICE_HELI_24:
-			case SFX_POLICE_HELI_25:
-			case SFX_POLICE_HELI_26:
-			case SFX_POLICE_HELI_27:
-			case SFX_POLICE_HELI_28:
-			case SFX_POLICE_HELI_29:
-#endif
-				AudioManager.m_sQueueSample.m_MaxDistance = PED_COMMENT_POLICE_HELI_MAX_DIST;
-				break;
-			default:
-				AudioManager.m_sQueueSample.m_MaxDistance = PED_COMMENT_MAX_DIST;
-				break;
-			}
+			SetMaxDistanceOfPedComment(sampleIndex);
 			AudioManager.m_sQueueSample.m_bStatic = TRUE;
 			AudioManager.m_sQueueSample.m_vecPos = m_aPedCommentQueue[m_nActiveQueue][m_aPedCommentOrderList[m_nActiveQueue][0]].m_vecPos;
 
-			if (IsAmmunationSample(sampleIndex)) {
-				AudioManager.m_sQueueSample.m_bReverb = FALSE;
-#ifdef AUDIO_REFLECTIONS
-				AudioManager.m_sQueueSample.m_bReflections = FALSE;
-#endif
-#ifdef FIX_BUGS
-			}
-			else if (sampleIndex >= SFX_POLICE_HELI_1 && sampleIndex <= SFX_POLICE_HELI_29) {
-				AudioManager.m_sQueueSample.m_bReverb = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				AudioManager.m_sQueueSample.m_bReflections = FALSE;
-#endif // AUDIO_REFLECTIONS
-#endif // FIX_BUGS
-			}
-			else {
-				AudioManager.m_sQueueSample.m_bReverb = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				AudioManager.m_sQueueSample.m_bReflections = TRUE;
-#endif
-			}
+			SetReverbOfPedComment(sampleIndex);
 
 			AudioManager.m_sQueueSample.m_bIs2D = FALSE;
 			AudioManager.m_sQueueSample.m_nFrequency =

@@ -352,7 +352,7 @@ CastAndMarkStoredShadow(int32 j)
 			ASSERT(pCurSector != NULL);
 
 			CShadows::CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS],
-					fStartX, fStartY,
+					{ fStartX, fStartY,
 					fEndX, fEndY,
 					&shadowPos,
 					CShadows::asShadowsStored[j].m_vecFront.x,
@@ -365,10 +365,10 @@ CastAndMarkStoredShadow(int32 j)
 					CShadows::asShadowsStored[j].m_nBlue,
 					CShadows::asShadowsStored[j].m_fZDistance,
 					CShadows::asShadowsStored[j].m_fScale,
-					NULL);
+					NULL });
 
 			CShadows::CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
-					fStartX, fStartY,
+					{ fStartX, fStartY,
 					fEndX, fEndY,
 					&shadowPos,
 					CShadows::asShadowsStored[j].m_vecFront.x,
@@ -381,7 +381,7 @@ CastAndMarkStoredShadow(int32 j)
 					CShadows::asShadowsStored[j].m_nBlue,
 					CShadows::asShadowsStored[j].m_fZDistance,
 					CShadows::asShadowsStored[j].m_fScale,
-					NULL);
+					NULL });
 		}
 	}
 

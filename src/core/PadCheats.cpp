@@ -598,20 +598,28 @@ void CPad::DoCheats(void)
 		GetPad(0)->DoCheats(0);
 }
 
+#ifdef GTA_PS2_STUFF
+static void
+AddFaceButtonsToCheat(CPad *pad)
+{
+	if ( pad->GetTriangleJustDown() )
+		pad->AddToCheatString('T');
+
+	if ( pad->GetCircleJustDown() )
+		pad->AddToCheatString('C');
+
+	if ( pad->GetCrossJustDown() )
+		pad->AddToCheatString('X');
+
+	if ( pad->GetSquareJustDown() )
+		pad->AddToCheatString('S');
+}
+#endif
+
 void CPad::DoCheats(int16 unk)
 {
 #ifdef GTA_PS2_STUFF
-	if ( GetTriangleJustDown() )
-		AddToCheatString('T');
-
-	if ( GetCircleJustDown() )
-		AddToCheatString('C');
-
-	if ( GetCrossJustDown() )
-		AddToCheatString('X');
-
-	if ( GetSquareJustDown() )
-		AddToCheatString('S');
+	AddFaceButtonsToCheat(this);
 
 	if ( GetDPadUpJustDown() )
 		AddToCheatString('U');

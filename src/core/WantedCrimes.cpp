@@ -14,16 +14,16 @@
 void
 CWanted::RegisterCrime(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare)
 {
-	AddCrimeToQ(type, id, coors, false, policeDoesntCare);
+	AddCrimeToQ(type, id, coors, { false, policeDoesntCare });
 }
 
 void
 CWanted::RegisterCrime_Immediately(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare)
 {
 #if defined FIX_SIGNIFICANT_BUGS || defined PEDS_REPORT_CRIMES_ON_PHONE
-	if (!AddCrimeToQ(type, id, coors, true, policeDoesntCare))
+	if (!AddCrimeToQ(type, id, coors, { true, policeDoesntCare }))
 #else
-	if (!AddCrimeToQ(type, id, coors, false, policeDoesntCare))
+	if (!AddCrimeToQ(type, id, coors, { false, policeDoesntCare }))
 #endif
 		ReportCrimeNow(type, coors, policeDoesntCare);
 }
@@ -53,7 +53,7 @@ FindFreeCrime(CWanted *wanted)
 
 // returns whether the crime had been reported already
 bool
-CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool reported, bool policeDoesntCare)
+CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, const CCrimeFlags &flags)
 {
 	int i;
 
@@ -61,8 +61,8 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 		if(IsSameCrime(m_aCrimes[i], type, id)){
 			if(m_aCrimes[i].m_bReported)
 				return true;
-			if(reported)
-				m_aCrimes[i].m_bReported = reported;
+			if(flags.reported)
+				m_aCrimes[i].m_bReported = flags.reported;
 			return false;
 		}
 
@@ -72,8 +72,8 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 		m_aCrimes[i].m_nId = id;
 		m_aCrimes[i].m_vecPosn = coors;
 		m_aCrimes[i].m_nTime = CTimer::GetTimeInMilliseconds();
-		m_aCrimes[i].m_bReported = reported;
-		m_aCrimes[i].m_bPoliceDoesntCare = policeDoesntCare;
+		m_aCrimes[i].m_bReported = flags.reported;
+		m_aCrimes[i].m_bPoliceDoesntCare = flags.policeDoesntCare;
 	}
 	return false;
 }

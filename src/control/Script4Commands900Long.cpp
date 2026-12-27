@@ -72,9 +72,9 @@ int8 CRunningScript::SwapNearestBuildingModel()
 	CEntity* apEntities[16];
 	CWorld::FindObjectsOfTypeInRange(mi1, pos, radius, true, &total, 16, apEntities, true, false, false, false, false);
 	if (total == 0)
-		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, radius, true, &total, 16, apEntities);
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, { radius, true, &total, 16, apEntities });
 	if (total == 0)
-		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, radius, true, &total, 16, apEntities);
+		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, { radius, true, &total, 16, apEntities });
 	CEntity *pClosestEntity = FindClosestEntity(radius, total, apEntities, pos);
 	if (!pClosestEntity) {
 		printf("Failed to find building\n");
@@ -86,16 +86,22 @@ int8 CRunningScript::SwapNearestBuildingModel()
 	return 0;
 }
 
+static void
+MakeObjectDynamic(CObject *pObject)
+{
+	if (pObject->bIsStatic) {
+		pObject->SetIsStatic(false);
+		pObject->AddToMovingList();
+	}
+}
+
 int8 CRunningScript::SetObjectDynamic()
 {
 	CollectParameters(&m_nIp, 2);
 	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 	script_assert(pObject);
 	if (ScriptParams[1]) {
-		if (pObject->bIsStatic) {
-			pObject->SetIsStatic(false);
-			pObject->AddToMovingList();
-		}
+		MakeObjectDynamic(pObject);
 	}
 	else {
 		if (!pObject->bIsStatic) {

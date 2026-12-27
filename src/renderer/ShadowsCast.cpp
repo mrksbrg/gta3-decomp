@@ -9,13 +9,21 @@
 
 extern RwImVertexIndex ShadowIndexList[24];
 
-static bool
-IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const CRect &Bound)
+struct ShadowReach
 {
-	return fStartX < Bound.right
-	       && fEndX > Bound.left
-	       && fStartY < Bound.bottom
-	       && fEndY > Bound.top;
+	float fStartX;
+	float fStartY;
+	float fEndX;
+	float fEndY;
+};
+
+static bool
+IsShadowOverBound(const ShadowReach &reach, const CRect &Bound)
+{
+	return reach.fStartX < Bound.right
+	       && reach.fEndX > Bound.left
+	       && reach.fStartY < Bound.bottom
+	       && reach.fEndY > Bound.top;
 }
 
 static bool
@@ -32,12 +40,9 @@ IsShadowAtHeightOf(CEntity *pEntity, CVector *pPosn, float fZDistance)
 }
 
 void
-CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
-								float fFrontX, float fFrontY, float fSideX, float fSideY,
-								int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue,
-								float fZDistance, float fScale, CPolyBunch **ppPolyBunch)
+CShadows::CastShadowSectorList(CPtrList &PtrList, const CShadowToCast &shadow)
 {
-	ASSERT(pPosn != NULL);
+	ASSERT(shadow.pPosn != NULL);
 
 	CPtrNode *pNode = PtrList.first;
 
@@ -61,19 +66,12 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 		Bound = pEntity->GetBoundRect();
 
-		if ( !IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
+		if ( !IsShadowOverBound({ shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY }, Bound) )
 			continue;
 
-		if ( IsShadowAtHeightOf(pEntity, pPosn, fZDistance) )
+		if ( IsShadowAtHeightOf(pEntity, shadow.pPosn, shadow.fZDistance) )
 		{
-			CastShadowEntity(pEntity,
-				fStartX, fStartY,
-				fEndX, fEndY,
-				pPosn,
-				fFrontX, fFrontY,
-				fSideX, fSideY,
-				nIntensity, nRed, nGreen, nBlue,
-				fZDistance, fScale, ppPolyBunch);
+			CastShadowEntity(pEntity, { shadow.fStartX, shadow.fStartY, shadow.fEndX, shadow.fEndY, shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY, shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fZDistance, shadow.fScale, shadow.ppPolyBunch });
 		}
 	}
 }
@@ -90,15 +88,25 @@ IsAnyBelow(float a, float b, float c, float max)
 	return a < max || b < max || c < max;
 }
 
-static bool
-IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+struct ShadowBox
 {
-	return IsAnyAbove(PointA.x, PointB.x, PointC.x, MinX)
-	       && IsAnyBelow(PointA.x, PointB.x, PointC.x, MaxX)
-	       && IsAnyAbove(PointA.y, PointB.y, PointC.y, MinY)
-	       && IsAnyBelow(PointA.y, PointB.y, PointC.y, MaxY)
-	       && IsAnyBelow(PointA.z, PointB.z, PointC.z, MaxZ)
-	       && IsAnyAbove(PointA.z, PointB.z, PointC.z, MinZ);
+	float MinX;
+	float MaxX;
+	float MinY;
+	float MaxY;
+	float MinZ;
+	float MaxZ;
+};
+
+static bool
+IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, const ShadowBox &box)
+{
+	return IsAnyAbove(PointA.x, PointB.x, PointC.x, box.MinX)
+	       && IsAnyBelow(PointA.x, PointB.x, PointC.x, box.MaxX)
+	       && IsAnyAbove(PointA.y, PointB.y, PointC.y, box.MinY)
+	       && IsAnyBelow(PointA.y, PointB.y, PointC.y, box.MaxY)
+	       && IsAnyBelow(PointA.z, PointB.z, PointC.z, box.MaxZ)
+	       && IsAnyAbove(PointA.z, PointB.z, PointC.z, box.MinZ);
 }
 
 static bool
@@ -141,45 +149,74 @@ CopyShadowVertex(CVector *List, CVector *Texture, int32 out, int32 in)
 	List[out].y    = List[in].y;
 }
 
+struct ShadowTriangle
+{
+	CColTrianglePlane *pColTriPlanes;
+	int32 i;
+};
+
+struct ShadowPolyPoints
+{
+	int32 numVerts3;
+	CVector *List;
+};
+
 static void
-PlaceShadowPolyOnTriangle(CEntity *pEntity, CColTrianglePlane *pColTriPlanes, int32 i, const CVector &PointA, int32 numVerts3, CVector *List)
+PlaceShadowPolyOnTriangle(CEntity *pEntity, const ShadowTriangle &triangle, const CVector &PointA, const ShadowPolyPoints &points)
 {
 	CVector norm;
 
-	pColTriPlanes[i].GetNormal(norm);
+	triangle.pColTriPlanes[triangle.i].GetNormal(norm);
 
 	float dot = DotProduct(norm, PointA);
 
-	for ( int32 j = 0; j < numVerts3; j++ )
+	for ( int32 j = 0; j < points.numVerts3; j++ )
 	{
 		int32 idx = j + 10;
 
-		List[idx].z = -(DotProduct2D(norm, List[idx]) - dot) / norm.z;
+		points.List[idx].z = -(DotProduct2D(norm, points.List[idx]) - dot) / norm.z;
 	}
 
-	for ( int32 j = 0; j < numVerts3; j++ )
+	for ( int32 j = 0; j < points.numVerts3; j++ )
 	{
 		int32 idx = j + 10;
 
-		CVector p = List[idx];
+		CVector p = points.List[idx];
 		
-		List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
-		List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
-		List[idx].z = p.z + pEntity->GetPosition().z;
+		points.List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
+		points.List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
+		points.List[idx].z = p.z + pEntity->GetPosition().z;
 	}
 }
 
-static void
-MixShadowVertices(CVector *List, CVector *Texture, int32 out, int32 in, float Compl, float Scale)
+struct ShadowMix
 {
-	Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-	Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-	List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-	List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
-}
+	int32 out;
+	int32 in;
+	float Compl;
+	float Scale;
+};
 
 static void
-AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fScale)
+MixShadowVertices(CVector *List, CVector *Texture, const ShadowMix &mix)
+{
+	Texture[mix.out].x = mix.Compl*Texture[mix.in-1].x + mix.Scale*Texture[mix.in].x;
+	Texture[mix.out].y = mix.Compl*Texture[mix.in-1].y + mix.Scale*Texture[mix.in].y;
+	List[mix.out].x    = mix.Compl*List[mix.in-1].x    + mix.Scale*List[mix.in].x;
+	List[mix.out].y    = mix.Compl*List[mix.in-1].y    + mix.Scale*List[mix.in].y;
+}
+
+struct ShadowLook
+{
+	int16 nIntensity;
+	uint8 nRed;
+	uint8 nGreen;
+	uint8 nBlue;
+	float fScale;
+};
+
+static void
+AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, const ShadowLook &look)
 {
 	RwImVertexIndex *pIndexes;
 	RwIm3DVertex *pVerts;
@@ -194,9 +231,9 @@ AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nI
 	{
 		int32 in = j + 10;
 
-		RwIm3DVertexSetRGBA(&pVerts[j], nRed, nGreen, nBlue, nIntensity);
-		RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*fScale);
-		RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*fScale);
+		RwIm3DVertexSetRGBA(&pVerts[j], look.nRed, look.nGreen, look.nBlue, look.nIntensity);
+		RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*look.fScale);
+		RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*look.fScale);
 		RwIm3DVertexSetPos (&pVerts[j], List[in].x, List[in].y, List[in].z + 0.03f);
 	}
 
@@ -284,7 +321,7 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 					int32 out1 = numVerts++ + edge.firstOut;
 					int32 out2 = numVerts++ + edge.firstOut;
 
-					MixShadowVertices(List, Texture, out1, in, Compl, Scale);
+					MixShadowVertices(List, Texture, { out1, in, Compl, Scale });
 
 					CopyShadowVertex(List, Texture, out2, in);
 					
@@ -307,7 +344,7 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 
 					int32 out = numVerts++ + edge.firstOut;
 
-					MixShadowVertices(List, Texture, out, in, Compl, Scale);
+					MixShadowVertices(List, Texture, { out, in, Compl, Scale });
 					
 					break;
 				}
@@ -337,15 +374,24 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 	return numVerts;
 }
 
-static void
-SetShadowPoints(CVector *Points, CEntity *pEntity, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY)
+struct ShadowPlace
 {
-	float fFrontRight    = DotProduct2D(CVector2D(fFrontX, fFrontY),     pEntity->GetRight());
-	float fFrontForward  = DotProduct2D(CVector2D(fFrontX, fFrontY),     pEntity->GetForward());
-	float fSideRight     = DotProduct2D(CVector2D(fSideX, fSideY),       pEntity->GetRight());
-	float fSideForward   = DotProduct2D(CVector2D(fSideX, fSideY),       pEntity->GetForward());
-	float fLengthRight   = DotProduct2D(*pPosn - pEntity->GetPosition(), pEntity->GetRight());
-	float fLengthForward = DotProduct2D(*pPosn - pEntity->GetPosition(), pEntity->GetForward());
+	CVector *pPosn;
+	float fFrontX;
+	float fFrontY;
+	float fSideX;
+	float fSideY;
+};
+
+static void
+SetShadowPoints(CVector *Points, CEntity *pEntity, const ShadowPlace &place)
+{
+	float fFrontRight    = DotProduct2D(CVector2D(place.fFrontX, place.fFrontY),     pEntity->GetRight());
+	float fFrontForward  = DotProduct2D(CVector2D(place.fFrontX, place.fFrontY),     pEntity->GetForward());
+	float fSideRight     = DotProduct2D(CVector2D(place.fSideX, place.fSideY),       pEntity->GetRight());
+	float fSideForward   = DotProduct2D(CVector2D(place.fSideX, place.fSideY),       pEntity->GetForward());
+	float fLengthRight   = DotProduct2D(*place.pPosn - pEntity->GetPosition(), pEntity->GetRight());
+	float fLengthForward = DotProduct2D(*place.pPosn - pEntity->GetPosition(), pEntity->GetForward());
 
 	Points[0].x = (fLengthRight   + fFrontRight  )  - fSideRight;
 	Points[0].y = (fLengthForward + fFrontForward)  - fSideForward;
@@ -376,13 +422,10 @@ PrintShadowEntity(CEntity *pEntity, CColModel *pCol)
 #endif
 
 void
-CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
-							float fFrontX, float fFrontY, float fSideX, float fSideY,
-							int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue,
-							float fZDistance, float fScale, CPolyBunch **ppPolyBunch)
+CShadows::CastShadowEntity(CEntity *pEntity, const CShadowToCast &shadow)
 {	
 	ASSERT(pEntity != NULL);
-	ASSERT(pPosn != NULL);
+	ASSERT(shadow.pPosn != NULL);
 
 	static CVector List   [20];
 	static CVector Texture[20];
@@ -397,7 +440,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	
 	CCollision::CalculateTrianglePlanes(pCol);
 
-	SetShadowPoints(Points, pEntity, pPosn, fFrontX, fFrontY, fSideX, fSideY);
+	SetShadowPoints(Points, pEntity, { shadow.pPosn, shadow.fFrontX, shadow.fFrontY, shadow.fSideX, shadow.fSideY });
 
 	float MinX = Min(Min(Points[0].x, Points[1].x), Min(Points[2].x, Points[3].x));
 	float MaxX = Max(Max(Points[0].x, Points[1].x), Max(Points[2].x, Points[3].x));
@@ -405,8 +448,8 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	float MinY = Min(Min(Points[0].y, Points[1].y), Min(Points[2].y, Points[3].y));
 	float MaxY = Max(Max(Points[0].y, Points[1].y), Max(Points[2].y, Points[3].y));
 
-	float MaxZ = pPosn->z - pEntity->GetPosition().z;
-	float MinZ = MaxZ - fZDistance;
+	float MaxZ = shadow.pPosn->z - pEntity->GetPosition().z;
+	float MinZ = MaxZ - shadow.fZDistance;
 
 	for ( int32 i = 0; i < pCol->numTriangles; i++ )
 	{
@@ -427,7 +470,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		pCol->GetTrianglePoint(PointB, pColTri[i].b);
 		pCol->GetTrianglePoint(PointC, pColTri[i].c);
 
-		if ( !IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
+		if ( !IsTriangleInShadowBox(PointA, PointB, PointC, { MinX, MaxX, MinY, MaxY, MinZ, MaxZ }) )
 			continue;
 
 		SetShadowCorners(List, Points);
@@ -446,16 +489,16 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		if ( !(numVerts3 >= 3) )
 			continue;
 
-		PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
+		PlaceShadowPolyOnTriangle(pEntity, { pColTriPlanes, i }, PointA, { numVerts3, List });
 
 		
-		if ( ppPolyBunch != NULL )
+		if ( shadow.ppPolyBunch != NULL )
 		{
-			StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
+			StoreShadowPolyBunch(shadow.ppPolyBunch, numVerts3, List, Texture);
 		}
 		else
 		{
-			AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
+			AddShadowPolyToBuffer(numVerts3, List, Texture, { shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fScale });
 		}
 	}
 }

@@ -25,9 +25,15 @@ SkipToNextSurface(char *&line)
 	}
 }
 
+static bool
+IsAtSeparator(const char *line)
+{
+	return *line == ' ' || *line == '\t' || *line == ',' || *line == '\n';
+}
+
 void
 SkipField(char *&line)
 {
-	while(!(*line == ' ' || *line == '\t' || *line == ',' || *line == '\n'))
+	while(!IsAtSeparator(line))
 		line++;
 }

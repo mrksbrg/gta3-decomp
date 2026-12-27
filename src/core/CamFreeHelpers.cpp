@@ -257,9 +257,9 @@ IsNearZoomOnRoad(uint8 camSetArrPos)
 }
 
 bool
-ShouldLowerCarCam(uint8 camSetArrPos, float targetAlpha, float Alpha, float carPosChange, float newDistance)
+ShouldLowerCarCam(uint8 camSetArrPos, const CCarCamAlpha &alpha, float carPosChange, float newDistance)
 {
-	return (camSetArrPos <= 1 || camSetArrPos == 7) && targetAlpha < Alpha && carPosChange >= newDistance;
+	return (camSetArrPos <= 1 || camSetArrPos == 7) && alpha.target < alpha.current && carPosChange >= newDistance;
 }
 
 #ifdef GTA_PC_CONTROLS
@@ -842,6 +842,12 @@ FindAlphaOffsetOfZoom(CVehicle *car, bool isHeli, uint8 alphaArrPos, float &zoom
 	}
 }
 
+static bool
+IsCarCamTooLowInPlace(CCam *cam)
+{
+	return cam->Source.y > -680.0f && cam->Source.y < -600.0f && cam->Source.z < 24.4f;
+}
+
 void
 RaiseCarCamInPlaces(CCam *cam, uint8 camSetArrPos)
 {
@@ -850,7 +856,7 @@ RaiseCarCamInPlaces(CCam *cam, uint8 camSetArrPos)
 
 	// Obviously some specific place in LC
 	if (cam->Source.x > 11.0f && cam->Source.x < 91.0f) {
-		if (cam->Source.y > -680.0f && cam->Source.y < -600.0f && cam->Source.z < 24.4f)
+		if (IsCarCamTooLowInPlace(cam))
 			cam->Source.z = 24.4f;
 	}
 }

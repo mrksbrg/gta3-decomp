@@ -625,7 +625,7 @@ def check_texts(lane, commits):
             bad.append((c, why))
             commits.remove(c)
     elsewhere = [c for c in commits if unplayed.rests_on_it(identical.message(c))]  # what else they change is compared here
-    same = [c for c in commits if c in elsewhere or identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
+    same = [c for c in commits if c in elsewhere or identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c)]  # every split, whatever its lane had to show
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         proofs = other_proofs(list(differ))
@@ -696,12 +696,24 @@ def check_texts(lane, commits):
             except (dead.Refused, splits.Unmatched) as e:
                 bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
     now = known(lane)
-    for c, (swapped, read) in callorder.of_commits([c for c in commits if c not in dict(bad) and now.get(c) != "passed"]):
+    # a split has the same code without optimisation only, so the played build may still order its calls otherwise
+    for c, (swapped, read) in callorder.of_commits([c for c in commits if c not in dict(bad) and (now.get(c) != "passed" or "\nRecipe: S\n" in identical.message(c))]):
         if swapped:
             bad.append((c, "the played build makes two calls in another order (callorder.py %s): %s" % (c[:10], "; ".join(swapped[:3]))))
         elif read:
             print("  %s: %d expressions to read, the order of their calls is not to be seen (callorder.py)" % (c[:10], len(read)))
-    return bad
+    return [(c, why + built_on(c, commits)) for c, why in bad]
+
+
+def built_on(split, commits):
+    """What a lane has to undo with a refused split: the later ones of these commits that change one of its files. Lane mac goes on in a file
+    before a Windows computer has compared the split."""
+    if "\nRecipe: S\n" not in identical.message(split):
+        return ""
+    changed = lambda c: set((guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src") or "").split())  # noqa: E731
+    files = changed(split)
+    later = [c for c in commits if c != split and guard.git("merge-base", "--is-ancestor", split, c) is not None and changed(c) & files]
+    return "; undo these later steps in its files, too, the newest first: " + " ".join(c[:10] for c in later) if later else ""
 
 
 def other_proof(commit):
