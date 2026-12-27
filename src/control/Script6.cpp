@@ -380,6 +380,16 @@ int8 CRunningScript::IsCharSittingInCar()
 	return 0;
 }
 
+int8 CRunningScript::SetCarCanBeDamaged()
+{
+	CollectParameters(&m_nIp, 2);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	pVehicle->bCanBeDamaged = ScriptParams[1] != 0;
+	if (!ScriptParams[1])
+		pVehicle->ExtinguishCarFire();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -464,14 +474,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 			CWorld::ExtinguishAllCarFiresInArea(FindPlayerCoors(), 4000.0f);
 		return 0;
 	case COMMAND_SET_CAR_CAN_BE_DAMAGED:
-	{
-		CollectParameters(&m_nIp, 2);
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-		pVehicle->bCanBeDamaged = ScriptParams[1] != 0;
-		if (!ScriptParams[1])
-			pVehicle->ExtinguishCarFire();
-		return 0;
-	}
+		return SetCarCanBeDamaged();
 	//case COMMAND_MAKE_PLAYER_UNSAFE:
 	case COMMAND_LOAD_COLLISION:
 		return LoadCollision();

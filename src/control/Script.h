@@ -541,6 +541,7 @@ public:
 	int8 SetCharUsePednodeSeek();
 	int8 IsPlayerSittingInCar();
 	int8 IsCharSittingInCar();
+	int8 SetCarCanBeDamaged();
 #if GTA_VERSION > GTA3_PS2_160
 	int8 ProcessCommands1100To1199(int32);
 #endif
