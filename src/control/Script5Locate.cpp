@@ -54,6 +54,34 @@ FailIfPlayerHasNotStopped(int32 command, CPlayerInfo* pPlayerInfo, bool &result,
 	}
 }
 
+static void
+JudgeLocatePlayerCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_PLAYER_ANY_MEANS_2D:
+	case COMMAND_LOCATE_PLAYER_ANY_MEANS_3D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_PLAYER_ON_FOOT_2D:
+	case COMMAND_LOCATE_PLAYER_ON_FOOT_3D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_3D:
+		result = !pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_PLAYER_IN_CAR_2D:
+	case COMMAND_LOCATE_PLAYER_IN_CAR_3D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_3D:
+		result = pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -93,29 +121,7 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 				Y + dY >= pos.y;
 		}
 		if (in_area) {
-			switch (command) {
-			case COMMAND_LOCATE_PLAYER_ANY_MEANS_2D:
-			case COMMAND_LOCATE_PLAYER_ANY_MEANS_3D:
-			case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_2D:
-			case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_3D:
-				result = true;
-				break;
-			case COMMAND_LOCATE_PLAYER_ON_FOOT_2D:
-			case COMMAND_LOCATE_PLAYER_ON_FOOT_3D:
-			case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_2D:
-			case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_3D:
-				result = !pPlayerInfo->m_pPed->bInVehicle;
-				break;
-			case COMMAND_LOCATE_PLAYER_IN_CAR_2D:
-			case COMMAND_LOCATE_PLAYER_IN_CAR_3D:
-			case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_2D:
-			case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_3D:
-				result = pPlayerInfo->m_pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			JudgeLocatePlayerCommand(command, pPlayerInfo, result);
 		}
 	}
 	UpdateCompareFlag(result);
