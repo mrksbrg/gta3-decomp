@@ -188,3 +188,4 @@ src/control/Script2Blips.cpp,src/control/Script2Long.cpp,13075ebaee
 src/renderer/FluffDigitalClock.cpp,src/renderer/FluffClocks.cpp,ca082b8e4a
 src/control/Script5AngledArea.cpp,src/control/Script5Area.cpp,f79b281480
 src/control/Script5AreaPlayer.cpp,src/control/Script5Area.cpp,f79b281480
+src/control/SceneEditCommand.cpp,src/control/SceneEdit.cpp,21975e1911
