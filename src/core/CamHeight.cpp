@@ -112,6 +112,17 @@ GetOffsetOverClosePed(float PedZDist, float &Offset, float DistScale)
 		Offset = 0.25f*DistScale + PedZDist;
 }
 
+static void
+NoteHeightOfCar(float height, bool &FoundCar, float &HighestCar)
+{
+	if(FoundCar){
+		HighestCar = Max(HighestCar, height);
+	}else{
+		FoundCar = true;
+		HighestCar = height;
+	}
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -216,12 +227,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
 				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
-				if(FoundCar){
-					HighestCar = Max(HighestCar, height);
-				}else{
-					FoundCar = true;
-					HighestCar = height;
-				}
+				NoteHeightOfCar(height, FoundCar, HighestCar);
 				if(((CVehicle*)vehicle)->IsTrain())
 					m_bTheHeightFixerVehicleIsATrain = true;
 			}
@@ -230,12 +236,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
 				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
-				if(FoundCar){
-					HighestCar = Max(HighestCar, height);
-				}else{
-					FoundCar = true;
-					HighestCar = height;
-				}
+				NoteHeightOfCar(height, FoundCar, HighestCar);
 				if(((CVehicle*)vehicle)->IsTrain())
 					m_bTheHeightFixerVehicleIsATrain = true;
 			}
