@@ -398,6 +398,19 @@ TidyUpAnimations(void)
 }
 #endif
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static void
+TidyUpModelInfos(void)
+{
+	for(int i = 0; i < MODELINFOSIZE; i++){
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
+		if(mi == nil)
+			continue;
+		TidyUpModelInfo(mi, false);
+	}
+}
+#endif
+
 void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -414,12 +427,7 @@ void CGame::TidyUpMemory(bool moveTextures, bool flushDraw)
 	TidyUpAnimations();
 
 	// model info
-	for(int i = 0; i < MODELINFOSIZE; i++){
-		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
-		if(mi == nil)
-			continue;
-		TidyUpModelInfo(mi, false);
-	}
+	TidyUpModelInfos();
 
 	printf("Largest free block after tidy %d\n", gMainHeap.GetLargestFreeBlock());
 #endif
