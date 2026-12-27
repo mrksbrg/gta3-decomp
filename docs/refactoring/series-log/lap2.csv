@@ -756,3 +756,4 @@ lap2-754,src/control/GaragesCars.cpp,smell five kinds of garages repeat the same
 lap2-755,src/control/GaragesCars.cpp,smell the tests of the car garages are long and stand twice,2026-12-27 06:02,f4c51518fc,6.7,5,2026-12-27 06:05,64d12b49b9,7.0,kept
 lap2-756,src/control/GaragesCars.cpp,smell the garages for cars hold nested tests,2026-12-27 06:06,86d2c9764a,8.1,4,2026-12-27 06:07,ab65601160,9.68,kept
 lap2-757,src/control/GaragesMission.cpp,smell the garages of missions hold nested tests,2026-12-27 06:08,158b7044e7,7.6,2,2026-12-27 06:08,0beb8a184c,8.15,kept
+lap2-758,src/control/GaragesPlayer.cpp,smell the two shops still hold small blocks and tests in their switch,2026-12-27 06:09,9d8e74be11,8.42,,,,,open
