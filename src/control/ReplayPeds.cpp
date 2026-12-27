@@ -279,22 +279,14 @@ RetrievePartialAnimations(CPed *ped, CStoredDetailedAnimationState *state)
 	}
 }
 
-#ifdef FIX_REPLAY_BUGS
-static void
-FadeOutAnimations(CPed *ped)
+void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
+#ifdef FIX_REPLAY_BUGS
 	CAnimBlendAssociation* assoc;
 	for (int i = 0; ((assoc = RpAnimBlendClumpGetMainAssociation_N(ped->GetClump(), i))); i++)
 		assoc->SetBlend(0.0f, -1.0f);
 	for (int i = 0; ((assoc = RpAnimBlendClumpGetMainPartialAssociation_N(ped->GetClump(), i))); i++)
 		assoc->SetBlend(0.0f, -1.0f);
-}
-#endif
-
-void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
-{
-#ifdef FIX_REPLAY_BUGS
-	FadeOutAnimations(ped);
 #endif
 	for (int i = 0; i < NUM_MAIN_ANIMS_IN_REPLAY; i++) {
 		if (state->aAnimId[i] == ANIM_STD_NUM)
