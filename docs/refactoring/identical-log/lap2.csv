@@ -3263,5 +3263,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,CRunningScript::ProcessCommands800To899,src/control/Script4.cpp src/control/Script4Objects.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,D,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs; CCam::ProcessSpecialHeightRoutines is gone; RaiseCamOverCars is new
-2026-12-27,,D,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: MinHeightAboveRoad in CCam::ProcessSpecialHeightRoutines is gone; MinHeightAboveRoad in RaiseCamOverSurface is new; CCam::ProcessSpecialHeightRoutines differs
-2026-12-27,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
