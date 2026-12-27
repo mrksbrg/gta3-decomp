@@ -128,6 +128,42 @@ CDarkel::DrawKillsNeeded()
 #undef DARKEL_COUNTER_HEIGHT
 }
 
+void
+CDarkel::DrawFrenzy()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+#ifdef FIX_BUGS
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 30));
+#else
+	CFont::SetCentreSize(SCREEN_WIDTH - 30);
+#endif
+	CFont::SetCentreOn();
+	CFont::SetPropOn();
+	uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
+	if (CDarkel::bStandardSoundAndMessages) {
+		if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
+			DrawStartMessage(timePassedSinceStart, 3000, 11000);
+		}
+	} else {
+		if (timePassedSinceStart < 8000) {
+			DrawStartMessage(timePassedSinceStart, 0, 8000);
+		}
+	}
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(0.75f), SCREEN_SCALE_Y(1.5f));
+#else
+	CFont::SetScale(0.75f, 1.5f);
+#endif
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOn();
+	CFont::SetFontStyle(FONT_HEADING);
+	if (CDarkel::TimeLimit >= 0) {
+		DrawTimeLeft();
+	}
+	DrawKillsNeeded();
+}
+
 // Screen positions taken from VC
 void
 CDarkel::DrawMessages()
@@ -139,37 +175,7 @@ CDarkel::DrawMessages()
 	switch (Status) {
 		case KILLFRENZY_ONGOING:
 		{
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-			CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 30));
-#else
-			CFont::SetCentreSize(SCREEN_WIDTH - 30);
-#endif
-			CFont::SetCentreOn();
-			CFont::SetPropOn();
-			uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
-			if (CDarkel::bStandardSoundAndMessages) {
-				if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
-					DrawStartMessage(timePassedSinceStart, 3000, 11000);
-				}
-			} else {
-				if (timePassedSinceStart < 8000) {
-					DrawStartMessage(timePassedSinceStart, 0, 8000);
-				}
-			}
-#ifdef FIX_BUGS
-			CFont::SetScale(SCREEN_SCALE_X(0.75f), SCREEN_SCALE_Y(1.5f));
-#else
-			CFont::SetScale(0.75f, 1.5f);
-#endif
-			CFont::SetCentreOff();
-			CFont::SetRightJustifyOn();
-			CFont::SetFontStyle(FONT_HEADING);
-			if (CDarkel::TimeLimit >= 0) {
-				DrawTimeLeft();
-			}
-			DrawKillsNeeded();
+			DrawFrenzy();
 			break;
 		}
 		case KILLFRENZY_PASSED:

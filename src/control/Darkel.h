@@ -41,6 +41,7 @@ private:
 	static void DrawStartMessage(uint32 timePassedSinceStart, uint32 start, uint32 end);
 	static void DrawTimeLeft();
 	static void DrawKillsNeeded();
+	static void DrawFrenzy();
 
 public:
 	static uint8 CalcFade(uint32 time, uint32 min, uint32 max);
