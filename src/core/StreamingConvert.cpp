@@ -286,6 +286,19 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	return true;
 }
 
+static bool
+FinishLoadOfTxd(RwStream *stream, int32 streamId)
+{
+	bool success;
+
+	CTxdStore::AddRef(streamId - STREAM_OFFSET_TXD);
+	PUSH_MEMID(MEMID_STREAM_TEXUTRES);
+	success = CTxdStore::FinishLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+	POP_MEMID();
+	CTxdStore::RemoveRefWithoutDelete(streamId - STREAM_OFFSET_TXD);
+	return success;
+}
+
 bool
 CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 {
@@ -324,11 +337,7 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 		CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
 	}else{
 		// Txd
-		CTxdStore::AddRef(streamId - STREAM_OFFSET_TXD);
-		PUSH_MEMID(MEMID_STREAM_TEXUTRES);
-		success = CTxdStore::FinishLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
-		POP_MEMID();
-		CTxdStore::RemoveRefWithoutDelete(streamId - STREAM_OFFSET_TXD);
+		success = FinishLoadOfTxd(stream, streamId);
 	}
 
 	RwStreamClose(stream, &mem);
