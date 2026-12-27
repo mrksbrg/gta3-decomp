@@ -106,3 +106,4 @@ src/core/ControllerTextKeyboard.cpp,src/core/ControllerText.cpp,6a491989cb
 src/audio/AudioLogicMissionPlay.cpp,src/audio/AudioLogicMission.cpp,57deb91c31
 src/control/TrafficLightsScan.cpp,src/control/TrafficLights.cpp,29ea1fc16e
 src/core/ControllerActionType.cpp,src/core/ControllerConfigConflicts.cpp,4b3826fe17
+src/core/ControllerMenuButtons.cpp,src/core/ControllerButtons.cpp,06885e6411
