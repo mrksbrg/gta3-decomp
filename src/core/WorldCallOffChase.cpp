@@ -54,8 +54,9 @@ CWorld::CallOffChaseForArea(float x1, float y1, float x2, float y2)
 			                                              y2, fStartX, fStartY, fEndX, fEndY);
 			CallOffChaseForAreaSectorListVehicles(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], x1,
 			                                              y1, x2, y2, fStartX, fStartY, fEndX, fEndY);
-			CallOffChaseForAreaSectorListPeds(pSector->m_lists[ENTITYLIST_PEDS], { x1, y1, x2, y2 });
-			CallOffChaseForAreaSectorListPeds(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], { x1, y1, x2, y2 });
+			CallOffChaseForAreaSectorListPeds(pSector->m_lists[ENTITYLIST_PEDS], x1, y1, x2, y2);
+			CallOffChaseForAreaSectorListPeds(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], x1, y1, x2,
+			                                          y2);
 		}
 	}
 }
@@ -161,14 +162,14 @@ IsNotWithPlayer(CPed *pPed)
 }
 
 void
-CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, const CChaseArea &area)
+CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, float x2, float y2)
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CPed *pPed = (CPed *)pNode->item;
 		const CVector &pedPos = pPed->GetPosition();
 		if(pPed->m_scanCode != GetCurrentScanCode()) {
 			pPed->m_scanCode = GetCurrentScanCode();
-			if(IsNotWithPlayer(pPed) && IsInArea(pedPos, area.x1, area.y1, area.x2, area.y2) &&
+			if(IsNotWithPlayer(pPed) && IsInArea(pedPos, x1, y1, x2, y2) &&
 			   IsPedChasingPlayer(pPed)) {
 				StopChaseOfPed(pPed);
 			}
