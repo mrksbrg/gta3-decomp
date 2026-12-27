@@ -98,6 +98,19 @@ FindContactSpeeds(CAutomobile *car, CVector *contactPoints, CVector *contactSpee
 	}
 }
 
+static void
+ImproveGripByCheatOrChase(CAutomobile *car, const CarSituation &situation, float &traction, float &acceleration)
+{
+	if(CVehicle::bCheat3)
+		traction *= 4.0f;
+
+	if(FindPlayerVehicle() && FindPlayerVehicle() == car){
+		ActivateBombOfPlayer(car);
+	}else if(situation.strongGrip1 || CVehicle::bCheat3){
+		ImproveGrip(situation.strongGrip2, traction, acceleration);
+	}
+}
+
 void
 MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 {
@@ -159,14 +172,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 	}
 
 	float traction = FindTraction(car);
-	if(CVehicle::bCheat3)
-		traction *= 4.0f;
-
-	if(FindPlayerVehicle() && FindPlayerVehicle() == car){
-		ActivateBombOfPlayer(car);
-	}else if(situation.strongGrip1 || CVehicle::bCheat3){
-		ImproveGrip(situation.strongGrip2, traction, acceleration);
-	}
+	ImproveGripByCheatOrChase(car, situation, traction, acceleration);
 
 	static float fThrust;
 	static tWheelState WheelState[4];
