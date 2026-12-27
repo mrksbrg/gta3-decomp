@@ -3570,3 +3570,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,S,CStreaming::DeleteRwObjectsBehindCamera,src/core/StreamingDelete.cpp src/core/StreamingDeleteByView.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,CPad::EditCodesForControls,src/core/PadEdit.cpp src/core/PadMenu.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,S,CPools::SaveVehiclePool,src/core/PoolsSave.cpp src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,S,CPools::SavePedPool,src/core/PoolsSave.cpp src/core/PoolsSavePeds.cpp,identical,19.44.35230,d06a7ceb3560,
