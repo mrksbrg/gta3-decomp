@@ -105,15 +105,22 @@ EditArrowKeys(int32 *pRsKeys)
 }
 
 static void
+EditHomeAndPageKeys(int32 *pRsKeys)
+{
+	TakeKeyIfDown(CPad::GetPad(0)->GetHomeJustDown(), rsHOME, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetEndJustDown(), rsEND, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPageUpJustDown(), rsPGUP, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPageDownJustDown(), rsPGDN, pRsKeys);
+}
+
+static void
 EditNavigationKeys(int32 *pRsKeys)
 {
 	TakeKeyIfDown(CPad::GetPad(0)->GetEscapeJustDown(), rsESC, pRsKeys);
 	TakeKeyIfDown(CPad::GetPad(0)->GetInsertJustDown(), rsINS, pRsKeys);
 	TakeKeyIfDown(CPad::GetPad(0)->GetDeleteJustDown(), rsDEL, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetHomeJustDown(), rsHOME, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetEndJustDown(), rsEND, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetPageUpJustDown(), rsPGUP, pRsKeys);
-	TakeKeyIfDown(CPad::GetPad(0)->GetPageDownJustDown(), rsPGDN, pRsKeys);
+
+	EditHomeAndPageKeys(pRsKeys);
 
 	EditArrowKeys(pRsKeys);
 }
