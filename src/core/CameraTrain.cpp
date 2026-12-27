@@ -71,6 +71,14 @@ LoadNodesOfTrainLine(CCamera *camera, CTrain *target, bool &OKtoGoBackToNodeCam)
 	}
 }
 
+static void
+ReturnCamToPlayer(CCamera *camera, CTrain *target)
+{
+	camera->TakeControl(FindPlayerPed(), CCam::MODE_FOLLOWPED, JUMP_CUT, CAMCONTROL_SCRIPT);
+	if(target->Doors[0].IsFullyOpen())
+		camera->SetWideScreenOff();
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -98,9 +106,7 @@ CCamera::Process_Train_Camera_Control(void)
 	if(found){
 		SetWideScreenOn();
 		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
-			TakeControl(FindPlayerPed(), CCam::MODE_FOLLOWPED, JUMP_CUT, CAMCONTROL_SCRIPT);
-			if(target->Doors[0].IsFullyOpen())
-				SetWideScreenOff();
+			ReturnCamToPlayer(this, target);
 		}else{
 			SetCamPositionForFixedMode(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecCamPosition, CVector(0.0f, 0.0f, 0.0f));
 			if(m_arrTrainCamNode[m_iCurrentTrainCamNode].m_cvecPointToLookAt.x == 999.0f &&
@@ -113,9 +119,7 @@ CCamera::Process_Train_Camera_Control(void)
 		}
 	}else{
 		if(DotProduct(((CTrain*)pTargetEntity)->GetMoveSpeed(), pTargetEntity->GetForward()) < 0.001f){
-			TakeControl(FindPlayerPed(), CCam::MODE_FOLLOWPED, JUMP_CUT, CAMCONTROL_SCRIPT);
-			if(target->Doors[0].IsFullyOpen())
-				SetWideScreenOff();
+			ReturnCamToPlayer(this, target);
 		}
 	}
 }
