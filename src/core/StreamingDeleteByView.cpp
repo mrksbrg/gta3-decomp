@@ -221,6 +221,12 @@ DeleteRwObjectsNorthOrSouth(int ix, int iy, size_t mem)
 	DeleteFromFarthestRow({ xmin, xmax, ymin, ymax, inc }, mem);
 }
 
+static bool
+IsLookingWestOrEast(void)
+{
+	return Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y);
+}
+
 void
 CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 {
@@ -232,7 +238,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 	ix = CWorld::GetSectorIndexX(TheCamera.GetPosition().x);
 	iy = CWorld::GetSectorIndexY(TheCamera.GetPosition().y);
 
-	if(Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y)){
+	if(IsLookingWestOrEast()){
 		DeleteRwObjectsWestOrEast(ix, iy, mem);
 	}else{
 		DeleteRwObjectsNorthOrSouth(ix, iy, mem);
