@@ -134,26 +134,13 @@ EditNavigationKeys(int32 *pRsKeys)
 static void
 EditPadOperatorKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetScrollLockJustDown() )
-		*pRsKeys = rsSCROLL;
-
-	if ( CPad::GetPad(0)->GetPauseJustDown() )
-		*pRsKeys = rsPAUSE;
-
-	if ( CPad::GetPad(0)->GetNumLockJustDown() )
-		*pRsKeys = rsNUMLOCK;
-
-	if ( CPad::GetPad(0)->GetDivideJustDown() )
-		*pRsKeys = rsDIVIDE;
-
-	if ( CPad::GetPad(0)->GetTimesJustDown() )
-		*pRsKeys = rsTIMES;
-
-	if ( CPad::GetPad(0)->GetMinusJustDown() )
-		*pRsKeys = rsMINUS;
-
-	if ( CPad::GetPad(0)->GetPlusJustDown() )
-		*pRsKeys = rsPLUS;
+	TakeKeyIfDown(CPad::GetPad(0)->GetScrollLockJustDown(), rsSCROLL, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPauseJustDown(), rsPAUSE, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetNumLockJustDown(), rsNUMLOCK, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetDivideJustDown(), rsDIVIDE, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetTimesJustDown(), rsTIMES, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetMinusJustDown(), rsMINUS, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPlusJustDown(), rsPLUS, pRsKeys);
 }
 
 static void
