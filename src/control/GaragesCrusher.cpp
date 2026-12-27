@@ -47,6 +47,16 @@ MoveCrusherDown(CGarage *garage)
 		garage->m_eGarageState = GS_OPENING;
 }
 
+static void
+MoveCrusherUp(CGarage *garage)
+{
+	garage->m_fDoorPos = Min(HALFPI, garage->m_fDoorPos + CTimer::GetTimeStep() * CRUSHER_CRANE_SPEED);
+	if (garage->m_fDoorPos == HALFPI) {
+		garage->m_eGarageState = GS_OPENED;
+		DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
+	}
+}
+
 void CGarage::UpdateCarCrusher()
 {
 	switch (m_eGarageState) {
@@ -80,11 +90,7 @@ void CGarage::UpdateCarCrusher()
 		}
 		break;
 	case GS_OPENING:
-		m_fDoorPos = Min(HALFPI, m_fDoorPos + CTimer::GetTimeStep() * CRUSHER_CRANE_SPEED);
-		if (m_fDoorPos == HALFPI) {
-			m_eGarageState = GS_OPENED;
-			DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
-		}
+		MoveCrusherUp(this);
 		UpdateCrusherAngle();
 		break;
 	//case GS_FULLYCLOSED:
