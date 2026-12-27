@@ -171,3 +171,4 @@ mac-169,src/control/Garages.cpp,cases CGarage::Update,2026-12-27 02:23,728256052
 mac-170,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-27 02:24,d71d87d5fa,9.02,3,2026-12-27 02:26,c2da172ad4,9.02,undone
 mac-171,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,16e77f220c,9.38,0,2026-12-27 02:26,cdaba5ac1c,9.38,undone
 mac-172,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-27 02:26,a4f5785830,8.81,0,2026-12-27 02:27,3d82b15123,8.81,undone
+mac-173,src/audio/AudioLogicVehicleEngine.cpp,smell Excess Number of Function Arguments,2026-12-27 02:27,274b5c3da8,7.94,,,,,open
