@@ -1371,18 +1371,24 @@ ShowOnScreenWithoutUnderscores(char *commandInfo)
 }
 
 static void
+LogOutput(CRunningScript *script, int32 command, int i)
+{
+	char tmp[16];
+	switch (commands[command].output[i]) {
+	case ARGTYPE_INT:
+	case ARGTYPE_PED_HANDLE:
+	case ARGTYPE_VEHICLE_HANDLE:
+	case ARGTYPE_OBJECT_HANDLE: script->GetStoredParameterForDebug(CRunningScript::commandInfo); sprintf(tmp, " (%d)", ScriptParams[i]); strcat(CRunningScript::commandInfo, tmp); break;
+	case ARGTYPE_FLOAT: script->GetStoredParameterForDebug(CRunningScript::commandInfo); sprintf(tmp, " (%8.3f)", *(float*)&ScriptParams[i]); strcat(CRunningScript::commandInfo, tmp); break;
+	default: script_assert(0 && "Script only returns INTs and FLOATs");
+	}
+}
+
+static void
 LogOutputs(CRunningScript *script, int32 command)
 {
 	for (int i = 0; commands[command].output[i] != ARGTYPE_NONE; i++) {
-		char tmp[16];
-		switch (commands[command].output[i]) {
-		case ARGTYPE_INT:
-		case ARGTYPE_PED_HANDLE:
-		case ARGTYPE_VEHICLE_HANDLE:
-		case ARGTYPE_OBJECT_HANDLE: script->GetStoredParameterForDebug(CRunningScript::commandInfo); sprintf(tmp, " (%d)", ScriptParams[i]); strcat(CRunningScript::commandInfo, tmp); break;
-		case ARGTYPE_FLOAT: script->GetStoredParameterForDebug(CRunningScript::commandInfo); sprintf(tmp, " (%8.3f)", *(float*)&ScriptParams[i]); strcat(CRunningScript::commandInfo, tmp); break;
-		default: script_assert(0 && "Script only returns INTs and FLOATs");
-		}
+		LogOutput(script, command, i);
 	}
 }
 
