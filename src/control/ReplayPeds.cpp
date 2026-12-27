@@ -207,6 +207,21 @@ RetrieveSecondAnim(CPed *ped, CStoredAnimationState *state)
 	anim2->callbackType = CAnimBlendAssociation::CB_NONE;
 }
 
+static void
+RetrievePartialAnim(CPed *ped, CStoredAnimationState *state)
+{
+	float time = state->partAnimTime * 4.0f / 255.0f;
+	float speed = state->partAnimSpeed * 3.0f / 255.0f;
+	float blend = state->partBlendAmount * 2.0f / 255.0f;
+	if (blend > 0.0f && state->partAnimId != ANIM_STD_IDLE){
+		CAnimBlendAssociation* anim3 = CAnimManager::BlendAnimation(
+			(RpClump*)ped->m_rwObject, ASSOCGRP_STD, (AnimationId)state->partAnimId, 1000.0f);
+		anim3->SetCurrentTime(time);
+		anim3->speed = speed;
+		anim3->SetBlend(blend, 0.0f);
+	}
+}
+
 void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 {
 	CAnimBlendAssociation* anim1 = CAnimManager::BlendAnimation(
@@ -222,16 +237,7 @@ void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 	}
 	RpAnimBlendClumpRemoveAssociations((RpClump*)ped->m_rwObject, 0x10);
 	if (state->partAnimId){
-		float time = state->partAnimTime * 4.0f / 255.0f;
-		float speed = state->partAnimSpeed * 3.0f / 255.0f;
-		float blend = state->partBlendAmount * 2.0f / 255.0f;
-		if (blend > 0.0f && state->partAnimId != ANIM_STD_IDLE){
-			CAnimBlendAssociation* anim3 = CAnimManager::BlendAnimation(
-				(RpClump*)ped->m_rwObject, ASSOCGRP_STD, (AnimationId)state->partAnimId, 1000.0f);
-			anim3->SetCurrentTime(time);
-			anim3->speed = speed;
-			anim3->SetBlend(blend, 0.0f);
-		}
+		RetrievePartialAnim(ped, state);
 	}
 }
 
