@@ -246,3 +246,4 @@ src/core/CameraControlInVehicle.h,src/core/CameraControl.cpp,be41c75baf
 src/core/CameraControlTransition.cpp,src/core/CameraControl.cpp,a1edd285bb
 src/core/CameraControlTransition.h,src/core/CameraControl.cpp,a1edd285bb
 src/vehicles/CarUpdateEdge.cpp,src/vehicles/CarUpdateParts.cpp,a421960c9c
+src/control/GaragesDoorModels.cpp,src/control/GaragesDoors.cpp,10c3403e02
