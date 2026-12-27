@@ -603,6 +603,34 @@ static void SetAnimCallback(CAnimBlendAssociation* anim, uint8 callback, CPed *p
 		anim->SetDeleteCallback(FindCBFunction(callback & 0x7F), ped);
 }
 
+static void
+RetrievePartialAnimations(CPed *ped, CStoredDetailedAnimationState *state)
+{
+	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
+		if (state->aAnimId2[i] == ANIM_STD_NUM)
+			continue;
+#ifdef FIX_REPLAY_BUGS
+		CAnimBlendAssociation* anim = CAnimManager::AddAnimation(ped->GetClump(),
+			state->aAnimId2[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
+			(AnimationId)state->aAnimId2[i]);
+#else
+		CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(
+			(RpClump*)ped->m_rwObject,
+			state->aAnimId2[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
+			(AnimationId)state->aAnimId2[i], 100.0f);
+#endif
+		anim->SetCurrentTime(state->aCurTime2[i] * 4.0f / 255.0f);
+		anim->speed = state->aSpeed2[i] * 3.0f / 255.0f;
+#ifdef FIX_REPLAY_BUGS
+		anim->SetBlend(state->aBlendAmount2[i] * 2.0f / 255.0f, state->aBlendDelta2[i] * 16.0f / 127.0f);
+#else
+		anim->SetBlend(state->aBlendAmount2[i], 1.0f);
+#endif
+		anim->flags = state->aFlags2[i];
+		SetAnimCallback(anim, state->aFunctionCallbackID2[i], ped);
+	}
+}
+
 void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -635,29 +663,7 @@ void CReplay::RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationSt
 		anim->flags = state->aFlags[i];
 		SetAnimCallback(anim, state->aFunctionCallbackID[i], ped);
 	}
-	for (int i = 0; i < NUM_PARTIAL_ANIMS_IN_REPLAY; i++) {
-		if (state->aAnimId2[i] == ANIM_STD_NUM)
-			continue;
-#ifdef FIX_REPLAY_BUGS
-		CAnimBlendAssociation* anim = CAnimManager::AddAnimation(ped->GetClump(),
-			state->aAnimId2[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->aAnimId2[i]);
-#else
-		CAnimBlendAssociation* anim = CAnimManager::BlendAnimation(
-			(RpClump*)ped->m_rwObject,
-			state->aAnimId2[i] > 3 ? ASSOCGRP_STD : ped->m_animGroup,
-			(AnimationId)state->aAnimId2[i], 100.0f);
-#endif
-		anim->SetCurrentTime(state->aCurTime2[i] * 4.0f / 255.0f);
-		anim->speed = state->aSpeed2[i] * 3.0f / 255.0f;
-#ifdef FIX_REPLAY_BUGS
-		anim->SetBlend(state->aBlendAmount2[i] * 2.0f / 255.0f, state->aBlendDelta2[i] * 16.0f / 127.0f);
-#else
-		anim->SetBlend(state->aBlendAmount2[i], 1.0f);
-#endif
-		anim->flags = state->aFlags2[i];
-		SetAnimCallback(anim, state->aFunctionCallbackID2[i], ped);
-	}
+	RetrievePartialAnimations(ped, state);
 }
 
 void CReplay::PlaybackThisFrame(void)
