@@ -372,6 +372,34 @@ DecideByStoppedPed(CPed* pPed, bool& result, bool& decided)
 	}
 }
 
+static void
+JudgeLocateCharCommand(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_2D:
+	case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
+		result = true;
+		break;
+	case COMMAND_LOCATE_CHAR_ON_FOOT_2D:
+	case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
+		result = !pPed->bInVehicle;
+		break;
+	case COMMAND_LOCATE_CHAR_IN_CAR_2D:
+	case COMMAND_LOCATE_CHAR_IN_CAR_3D:
+	case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -416,29 +444,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 				Y + dY >= pos.y;
 		}
 		if (in_area) {
-			switch (command) {
-			case COMMAND_LOCATE_CHAR_ANY_MEANS_2D:
-			case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
-			case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D:
-			case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
-				result = true;
-				break;
-			case COMMAND_LOCATE_CHAR_ON_FOOT_2D:
-			case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
-			case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D:
-			case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
-				result = !pPed->bInVehicle;
-				break;
-			case COMMAND_LOCATE_CHAR_IN_CAR_2D:
-			case COMMAND_LOCATE_CHAR_IN_CAR_3D:
-			case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D:
-			case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
-				result = pPed->bInVehicle;
-				break;
-			default:
-				script_assert(false);
-				break;
-			}
+			JudgeLocateCharCommand(command, pPed, result);
 		}
 	}
 	UpdateCompareFlag(result);
