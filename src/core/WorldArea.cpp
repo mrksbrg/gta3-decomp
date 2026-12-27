@@ -117,9 +117,9 @@ IsInRange(float value, float min, float max)
 }
 
 static bool
-IsInBox(const CVector &position, float x1, float y1, float z1, float x2, float y2, float z2)
+IsInBox(const CVector &position, const CAreaToClear &area)
 {
-	return IsInRange(position.x, x1, x2) && IsInRange(position.y, y1, y2) && IsInRange(position.z, z1, z2);
+	return IsInRange(position.x, area.x1, area.x2) && IsInRange(position.y, area.y1, area.y2) && IsInRange(position.z, area.z1, area.z2);
 }
 
 static bool
@@ -145,7 +145,7 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CVehicle *pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if(pVehicle) {
 			const CVector &position = pVehicle->GetPosition();
-			if(IsInBox(position, x1, y1, z1, x2, y2, z2) && CanClearCar(pVehicle)) {
+			if(IsInBox(position, { x1, y1, z1, x2, y2, z2 }) && CanClearCar(pVehicle)) {
 				RemoveDriver(pVehicle);
 				RemoveCarWithPassengers(pVehicle);
 			}
@@ -167,7 +167,7 @@ CWorld::ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(pPed) {
 			const CVector &position = pPed->GetPosition();
-			if(CanClearPed(pPed) && IsInBox(position, x1, y1, z1, x2, y2, z2)) {
+			if(CanClearPed(pPed) && IsInBox(position, { x1, y1, z1, x2, y2, z2 })) {
 				CPopulation::RemovePed(pPed);
 			}
 		}
