@@ -49,6 +49,25 @@ extern int32 hGarages;
 #define HIDEOUT_DOOR_SPEED_COEFFICIENT (1.7f)
 #define TIME_BETWEEN_HIDEOUT_MESSAGES (18000)
 
+static void
+SprayPaint(CGarage *garage, uint8 colour1)
+{
+	for (int i = 0; i < NUM_PARTICLES_IN_RESPRAY; i++) {
+		CVector pos;
+#ifdef FIX_BUGS
+		pos.x = CGeneral::GetRandomNumberInRange(garage->m_fX1 + 0.5f, garage->m_fX2 - 0.5f);
+		pos.y = CGeneral::GetRandomNumberInRange(garage->m_fY1 + 0.5f, garage->m_fY2 - 0.5f);
+		pos.z = CGeneral::GetRandomNumberInRange(garage->m_fDoor1Z - 3.0f, garage->m_fDoor1Z + 1.0f);
+#else
+		// wtf is this
+		pos.x = garage->m_fX1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (garage->m_fX2 - garage->m_fX1 - 1.0f);
+		pos.y = garage->m_fY1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (garage->m_fY2 - garage->m_fY1 - 1.0f);
+		pos.z = garage->m_fDoor1Z - 3.0f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * 4.0f;
+#endif
+		CParticle::AddParticle(PARTICLE_GARAGEPAINT_SPRAY, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, CVehicleModelInfo::ms_vehicleColourTable[colour1]);
+	}
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -141,20 +160,7 @@ void CGarage::UpdatePaintShop()
 					FindPlayerVehicle()->m_currentColour1 = colour1;
 					FindPlayerVehicle()->m_currentColour2 = colour2;
 					if (bChangedColour) {
-						for (int i = 0; i < NUM_PARTICLES_IN_RESPRAY; i++) {
-							CVector pos;
-#ifdef FIX_BUGS
-							pos.x = CGeneral::GetRandomNumberInRange(m_fX1 + 0.5f, m_fX2 - 0.5f);
-							pos.y = CGeneral::GetRandomNumberInRange(m_fY1 + 0.5f, m_fY2 - 0.5f);
-							pos.z = CGeneral::GetRandomNumberInRange(m_fDoor1Z - 3.0f, m_fDoor1Z + 1.0f);
-#else
-							// wtf is this
-							pos.x = m_fX1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (m_fX2 - m_fX1 - 1.0f);
-							pos.y = m_fY1 + 0.5f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * (m_fY2 - m_fY1 - 1.0f);
-							pos.z = m_fDoor1Z - 3.0f + (uint8)(CGeneral::GetRandomNumber()) / 256.0f * 4.0f;
-#endif
-							CParticle::AddParticle(PARTICLE_GARAGEPAINT_SPRAY, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, CVehicleModelInfo::ms_vehicleColourTable[colour1]);
-						}
+						SprayPaint(this, colour1);
 					}
 				}
 				CenterCarInGarage(FindPlayerVehicle());
