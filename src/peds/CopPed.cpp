@@ -543,6 +543,17 @@ SendFarthestCopAway(CCopPed *cop, CCopPed *copFarthestToTarget, float copFarthes
 	}
 }
 
+static void
+TakePlaceOfFarthestCop(CCopPed *cop, CCopPed *copFarthestToTarget, float copFarthestToTargetDist)
+{
+	if (cop->m_fDistanceToTarget <= 10.0f || copFarthestToTarget && cop->m_fDistanceToTarget < copFarthestToTargetDist) {
+		if (copFarthestToTarget && copFarthestToTargetDist > 10.0f)
+			copFarthestToTarget->ClearPursuit();
+
+		cop->SetPursuit(true);
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -586,12 +597,7 @@ CCopPed::CopAI(void)
 					if (oldCopNum < maxCops) {
 						SetPursuit(true);
 					} else {
-						if (m_fDistanceToTarget <= 10.0f || copFarthestToTarget && m_fDistanceToTarget < copFarthestToTargetDist) {
-							if (copFarthestToTarget && copFarthestToTargetDist > 10.0f)
-								copFarthestToTarget->ClearPursuit();
-
-							SetPursuit(true);
-						}
+						TakePlaceOfFarthestCop(this, copFarthestToTarget, copFarthestToTargetDist);
 					}
 				}
 			} else
