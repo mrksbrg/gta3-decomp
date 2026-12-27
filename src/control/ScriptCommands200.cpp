@@ -185,6 +185,16 @@ CreatePedOfType(void)
 		return new CCivilianPed((ePedType)ScriptParams[1], ScriptParams[2]);
 }
 
+static void
+DeleteMissionObject(CObject* pObj)
+{
+	if (pObj){
+		CWorld::Remove(pObj);
+		CWorld::RemoveReferencesToDeletedObject(pObj);
+		delete pObj;
+	}
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -364,11 +374,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	{
 		CollectParameters(&m_nIp, 1);
 		CObject* pObj = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		if (pObj){
-			CWorld::Remove(pObj);
-			CWorld::RemoveReferencesToDeletedObject(pObj);
-			delete pObj;
-		}
+		DeleteMissionObject(pObj);
 		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
 		return 0;
 	}
