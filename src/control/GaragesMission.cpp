@@ -197,6 +197,13 @@ CloseKeepingGarage(CGarage *garage)
 	garage->UpdateDoorsHeight();
 }
 
+static void
+OpenAgainInTime(CGarage *garage)
+{
+	if (garage->m_eGarageType == GARAGE_MISSION_KEEPCAR && CTimer::GetTimeInMilliseconds() > garage->m_nTimeToStartAction)
+		garage->m_eGarageState = GS_OPENING;
+}
+
 void CGarage::UpdateGarageThatKeepsCar()
 {
 	switch (m_eGarageState) {
@@ -214,8 +221,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 		RaiseDoor(this);
 		break;
 	case GS_CLOSEDCONTAINSCAR:
-		if (m_eGarageType == GARAGE_MISSION_KEEPCAR && CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction)
-			m_eGarageState = GS_OPENING;
+		OpenAgainInTime(this);
 		break;
 	//case GS_OPENEDCONTAINSCAR:
 	//case GS_AFTERDROPOFF:
