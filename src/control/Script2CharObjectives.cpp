@@ -42,6 +42,15 @@ FindCentreOfArea(CVector &pos)
 	return Max(pos.x - infX, pos.y - infY);
 }
 
+static void
+SetObjectiveForArea(CPed *pPed, eObjective objective)
+{
+	CVector pos;
+	float radius = FindCentreOfArea(pos);
+	pPed->bScriptObjectiveCompleted = false;
+	pPed->SetObjective(objective, pos, radius);
+}
+
 int8 CRunningScript::SetCharObjGuardSpot()
 {
 	CollectParameters(&m_nIp, 4);
@@ -59,10 +68,7 @@ int8 CRunningScript::SetCharObjGuardArea()
 	CollectParameters(&m_nIp, 5);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	CVector pos;
-	float radius = FindCentreOfArea(pos);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos, radius);
+	SetObjectiveForArea(pPed, OBJECTIVE_GUARD_SPOT);
 	return 0;
 }
 
@@ -71,10 +77,7 @@ int8 CRunningScript::SetCharObjGotoAreaOnFoot()
 	CollectParameters(&m_nIp, 5);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	CVector pos;
-	float radius = FindCentreOfArea(pos);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
+	SetObjectiveForArea(pPed, OBJECTIVE_GOTO_AREA_ON_FOOT);
 	return 0;
 }
 
