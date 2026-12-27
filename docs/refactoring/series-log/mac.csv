@@ -166,3 +166,4 @@ mac-164,src/control/Script2Commands400.cpp,function CRunningScript::ProcessComma
 mac-165,src/vehicles/CraneUpdate.cpp,function CCrane::Update,2026-12-27 01:47,bb2a6b7564,9.6,5,2026-12-27 01:49,470346717d,10.0,kept
 mac-166,src/audio/oal/StreamPlayback.cpp,function CStream::Update,2026-12-27 02:03,05bc1af3f5,9.24,1,2026-12-27 02:04,ce0718840f,9.24,undone
 mac-167,src/control/ScriptCommands200.cpp,function CRunningScript::ProcessCommands200To299,2026-12-27 02:07,35eaf13a19,6.59,7,2026-12-27 02:15,8c0696b295,6.87,kept
+mac-168,src/renderer/ParticleRender.cpp,smell Excess Number of Function Arguments,2026-12-27 02:17,fc44582215,9.53,,,,,open
