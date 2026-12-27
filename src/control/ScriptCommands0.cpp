@@ -73,6 +73,31 @@ PassArgumentToNewScript(CRunningScript *script, int8 type, CRunningScript *pNew,
 	}
 }
 
+int8 CRunningScript::SetPlayerCoordinates()
+{
+	CollectParameters(&m_nIp, 4);
+	CVector pos = *(CVector*)&ScriptParams[1];
+	int index = ScriptParams[0];
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	CPlayerPed* ped = CWorld::Players[index].m_pPed;
+	if (!ped->bInVehicle) {
+		pos.z += ped->GetDistanceFromCentreOfMassToBaseOfModel();
+		ped->Teleport(pos);
+		CTheScripts::ClearSpaceForMissionEntity(pos, ped);
+		return 0;
+	}
+	pos.z += ped->m_pMyVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
+	if (ped->m_pMyVehicle->IsBoat())
+		ped->m_pMyVehicle->Teleport(pos);
+	else
+		ped->m_pMyVehicle->Teleport(pos);
+	/* I'll keep this condition here but obviously it is absolutely pointless */
+	/* It's clearly present in disassembly so it had to be in original code */
+	CTheScripts::ClearSpaceForMissionEntity(pos, ped->m_pMyVehicle);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -516,29 +541,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	case COMMAND_GET_PLAYER_COORDINATES:
 		return GetPlayerCoordinates();
 	case COMMAND_SET_PLAYER_COORDINATES:
-	{
-		CollectParameters(&m_nIp, 4);
-		CVector pos = *(CVector*)&ScriptParams[1];
-		int index = ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		CPlayerPed* ped = CWorld::Players[index].m_pPed;
-		if (!ped->bInVehicle) {
-			pos.z += ped->GetDistanceFromCentreOfMassToBaseOfModel();
-			ped->Teleport(pos);
-			CTheScripts::ClearSpaceForMissionEntity(pos, ped);
-			return 0;
-		}
-		pos.z += ped->m_pMyVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
-		if (ped->m_pMyVehicle->IsBoat())
-			ped->m_pMyVehicle->Teleport(pos);
-		else
-			ped->m_pMyVehicle->Teleport(pos);
-		/* I'll keep this condition here but obviously it is absolutely pointless */
-		/* It's clearly present in disassembly so it had to be in original code */
-		CTheScripts::ClearSpaceForMissionEntity(pos, ped->m_pMyVehicle);
-		return 0;
-	}
+		return SetPlayerCoordinates();
 	case COMMAND_IS_PLAYER_IN_AREA_2D:
 	{
 		CollectParameters(&m_nIp, 6);

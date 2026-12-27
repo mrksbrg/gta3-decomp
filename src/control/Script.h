@@ -347,6 +347,7 @@ public:
 	int8 IsNumberGreaterOrEqualToIntVar();
 	int8 IsIntVarEqualToNumber();
 	int8 IsIntVarEqualToIntVar();
+	int8 SetPlayerCoordinates();
 	int8 ProcessCommands100To199(int32);
 	int8 SetCarCoordinates();
 	int8 CreateChar();
