@@ -216,6 +216,18 @@ void CGarage::UpdatePaintShop()
 	}
 }
 
+static void
+FitBomb(CGarage *garage)
+{
+	if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
+		((CAutomobile*)(FindPlayerVehicle()))->m_bombType = CGarages::GetBombTypeForGarageType(garage->m_eGarageType);
+		((CAutomobile*)(FindPlayerVehicle()))->m_pBombRigger = FindPlayerPed();
+		if (garage->m_eGarageType == GARAGE_BOMBSHOP3)
+			CGarages::GivePlayerDetonator();
+		CStats::KgsOfExplosivesUsed += KGS_OF_EXPLOSIVES_IN_BOMB;
+	}
+}
+
 void CGarage::UpdateBombShop()
 {
 	switch (m_eGarageState) {
@@ -262,13 +274,7 @@ void CGarage::UpdateBombShop()
 			m_eGarageState = GS_OPENING;
 			if (!CGarages::BombsAreFree)
 				CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - BOMB_PRICE);
-			if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
-				((CAutomobile*)(FindPlayerVehicle()))->m_bombType = CGarages::GetBombTypeForGarageType(m_eGarageType);
-				((CAutomobile*)(FindPlayerVehicle()))->m_pBombRigger = FindPlayerPed();
-				if (m_eGarageType == GARAGE_BOMBSHOP3)
-					CGarages::GivePlayerDetonator();
-				CStats::KgsOfExplosivesUsed += KGS_OF_EXPLOSIVES_IN_BOMB;
-			}
+			FitBomb(this);
 #ifdef DETECT_PAD_INPUT_SWITCH
 			int16 Mode = CPad::IsAffectedByController ? CPad::GetPad(0)->Mode : 0;
 #else
