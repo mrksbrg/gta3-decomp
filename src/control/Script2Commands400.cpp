@@ -233,6 +233,15 @@ SeatMissionPassenger(CPed* pPed, CVehicle* pVehicle)
 	pPed->bUsesCollision = false;
 }
 
+static void
+TakeControlFromPlayer(CPlayerInfo* pPlayer, const char* scriptName)
+{
+	pPlayer->MakePlayerSafe(true);
+	if (strcmp(scriptName, "camera") == 0){
+		LetPlayerStandStill(pPlayer);
+	}
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -355,10 +364,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		if (ScriptParams[1]){
 			GiveControlToPlayer(pPlayer);
 		}else{
-			pPlayer->MakePlayerSafe(true);
-			if (strcmp(m_abScriptName, "camera") == 0){
-				LetPlayerStandStill(pPlayer);
-			}
+			TakeControlFromPlayer(pPlayer, m_abScriptName);
 		}
 		return 0;
 	}
