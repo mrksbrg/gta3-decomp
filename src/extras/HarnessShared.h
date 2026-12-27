@@ -1,0 +1,182 @@
+#pragma once
+
+// What the files of the replay harness share, see harness.h. Only they include it.
+
+#ifdef REPLAY_HARNESS
+
+#include "harness.h"
+#include "GitSHA1.h"
+#include "Pad.h"
+#include "Pools.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
+#include "Object.h"
+#include "World.h"
+#include "PlayerInfo.h"
+#include "Wanted.h"
+#include "Script.h"
+#include "Clock.h"
+#include "Weather.h"
+#include "Stats.h"
+#include "Fluff.h"
+#include "Glass.h"
+#include "Camera.h"
+#include "Renderer.h"
+#include "Timer.h"
+#include "Streaming.h"
+#include "Frontend.h"
+#include "PCSave.h"
+#include "PlayerSkin.h"
+#include "Particle.h"
+#include "Radar.h"
+#include "Hud.h"
+#include "Messages.h"
+#include "User.h"
+#include "Darkel.h"
+#include "Font.h"
+#include "ControllerConfig.h"
+#include "CutsceneMgr.h"
+#include "GenericGameStorage.h"
+#include "skeleton.h"
+#include "WeaponInfo.h"
+#include "ModelInfo.h"
+#include "PathFind.h"
+#include "ZoneCull.h"
+#include "Zones.h"
+#include "Collision.h"
+#include "Automobile.h"
+#include "Boat.h"
+#include "HandlingMgr.h"
+#include "CopPed.h"
+#include "WaterLevel.h"
+#include "Remote.h"
+#include "Restart.h"
+#include "ModelIndices.h"
+#include "PointLights.h"
+#include "Population.h"
+#include "Shadows.h"
+#include "PedPlacement.h"
+#include "Gangs.h"
+#include "Train.h"
+#include "PedRoutes.h"
+#include "Plane.h"
+#include "Heli.h"
+#include "Explosion.h"
+#include "main.h"
+#include "General.h"
+#include "DMAudio.h"
+#include "AnimBlendAssociation.h"
+#include "RpAnimBlend.h"
+#include "Garages.h"
+#include "Pickups.h"
+#include "Phones.h"
+#include "CarGen.h"
+#include "ParticleObject.h"
+#include "Restart.h"
+#include "Text.h"
+#include "RoadBlocks.h"
+#include "BulletInfo.h"
+#include "Fire.h"
+#include "EmergencyPed.h"
+#include "CarAI.h"
+#include "AnimManager.h"
+
+#include "TxdStore.h"
+#include "Garages.h"
+#include "SceneEdit.h"
+#include "ScriptCommands.h"
+#include "Credits.h"
+#include "FileMgr.h"
+#include "AudioManager.h"
+#include "AudioScriptObject.h"
+#include "Accident.h"
+#include "Antennas.h"
+#include "Bridge.h"
+#include "CarCtrl.h"
+#include "Coronas.h"
+#include "Cranes.h"
+#include "EventList.h"
+#include "Projectile.h"
+#include "ProjectileInfo.h"
+#include "Rubbish.h"
+#include "ShotInfo.h"
+#include "Skidmarks.h"
+#include "SpecialFX.h"
+#include "Timecycle.h"
+#include "WaterCannon.h"
+#include <type_traits>
+#include <vector>
+#include <algorithm>
+#include <string>
+
+#ifdef USE_PS2_RAND
+extern unsigned long long myrand_seed;
+#else
+extern unsigned long int myrand_seed;
+#endif
+extern bool gbNoMovies;
+
+#ifdef _WIN32
+#include <windows.h>
+#include <dbghelp.h>
+#pragma comment(lib, "dbghelp.lib")
+#endif
+
+extern int32 *pControlEdit; // of the menu: the key or the name that is being typed
+extern char *pEditString;
+extern uint16 *pTempArrayIndices;
+extern int TempEntityIndicesUsed;
+extern int32 NumTestPoints;
+extern CVector aTestPoints[100];
+extern CPlaneInterpolationLine aPlaneLineBits[6];
+extern float TotalDurationOfFlightPath;
+extern CScrollBar aScrollBars[11];
+extern CTowerClock aTowerClocks[2];
+extern CDigitalClock aDigitalClocks[3];
+extern "C" void *__imp_MessageBoxA;
+extern CBulletInfo gaBulletInfo[];
+extern CShotInfo gaShotInfo[NUMSHOTINFOS];
+extern tRainStreak Streaks[NUM_RAIN_STREAKS];
+
+#ifdef LIBRW
+extern void (*gHarnessDraw2DHook)(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices);
+#endif
+
+namespace harness {}
+using namespace harness; // for CHarness; everything else stands in the namespace, so that no name can meet one of the game
+
+namespace harness {
+
+extern FILE *gTrace;
+extern int32 gFrame;
+// ---------------------------------------------------------------------------
+// Hashing: FNV-1a 64 over values only (never pointers), so traces compare across
+// builds and address-space layouts.
+// ---------------------------------------------------------------------------
+
+struct Hasher
+{
+	uint64 h;
+	Hasher(void) : h(0xcbf29ce484222325ULL) {}
+	void Bytes(const void *p, size_t n) {
+		const uint8 *b = (const uint8*)p;
+		for(size_t i = 0; i < n; i++){
+			h ^= b[i];
+			h *= 0x100000001b3ULL;
+		}
+	}
+	void U32(uint32 v) { Bytes(&v, sizeof(v)); }
+	void I32(int32 v) { Bytes(&v, sizeof(v)); }
+	void U64(uint64 v) { Bytes(&v, sizeof(v)); }
+	void F(float v) { Bytes(&v, sizeof(v)); }
+	void Vec(const CVector &v) { F(v.x); F(v.y); F(v.z); }
+	void Mat(const CMatrix &m) { Vec(m.GetRight()); Vec(m.GetForward()); Vec(m.GetUp()); Vec(m.GetPosition()); }
+};
+
+extern Hasher gButtonHash;
+int32 ViewFrame(void);
+void UpdateButtons(void);
+} // namespace harness
+
+#endif
