@@ -56,6 +56,27 @@ ReturnSpriteBlip(int id, int32 sprite)
 	ScriptParams[0] = id;
 }
 
+int8 CRunningScript::CreateObjectNoOffset()
+{
+	CollectParameters(&m_nIp, 4);
+	int mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
+	CObject* pObj = new CObject(mi, false);
+	pObj->ObjectCreatedBy = MISSION_OBJECT;
+	CVector pos = *(CVector*)&ScriptParams[1];
+	PutOnGroundIfNoHeight(pos);
+	pObj->SetPosition(pos);
+	pObj->SetOrientation(0.0f, 0.0f, 0.0f);
+	pObj->GetMatrix().UpdateRW();
+	pObj->UpdateRwFrame();
+	CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
+	CWorld::Add(pObj);
+	ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
+	StoreParameters(&m_nIp, 1);
+	if (m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -422,25 +443,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		return 0;
 	}
 	case COMMAND_CREATE_OBJECT_NO_OFFSET:
-	{
-		CollectParameters(&m_nIp, 4);
-		int mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
-		CObject* pObj = new CObject(mi, false);
-		pObj->ObjectCreatedBy = MISSION_OBJECT;
-		CVector pos = *(CVector*)&ScriptParams[1];
-		PutOnGroundIfNoHeight(pos);
-		pObj->SetPosition(pos);
-		pObj->SetOrientation(0.0f, 0.0f, 0.0f);
-		pObj->GetMatrix().UpdateRW();
-		pObj->UpdateRwFrame();
-		CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
-		CWorld::Add(pObj);
-		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
-		StoreParameters(&m_nIp, 1);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);
-		return 0;
-	}
+		return CreateObjectNoOffset();
 	case COMMAND_IS_BOAT:
 	{
 		CollectParameters(&m_nIp, 1);

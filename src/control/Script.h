@@ -426,6 +426,7 @@ public:
 	int8 ClearCharThreatSearch();
 	int8 ProcessCommands500To599(int32);
 	int8 ProcessCommands600To699(int32);
+	int8 CreateObjectNoOffset();
 	int8 ProcessCommands700To799(int32);
 	int8 GetClosestCharNode();
 	int8 GosubFile();
