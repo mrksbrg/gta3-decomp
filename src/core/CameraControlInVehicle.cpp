@@ -39,19 +39,25 @@
 #include "CameraControlInVehicle.h"
 
 static void
+ControlGarageCamInCar(CCamera *cam, int16 &ReqMode)
+{
+	if(IsGarageCamPositionNeeded(cam)){
+		if(cam->pToGarageWeAreIn){
+			FixCameraInGarageInCar(cam);
+		}
+	}
+
+	ChooseModeInVehicleInGarage(cam, ReqMode);
+}
+
+static void
 ChooseModeByVehicleType(CCamera *cam, int16 &ReqMode)
 {
 	switch(((CVehicle*)cam->pTargetEntity)->m_vehType){
 	case VEHICLE_TYPE_CAR:
 	case VEHICLE_TYPE_BIKE:
 		if(CGarages::IsPointInAGarageCameraZone(cam->pTargetEntity->GetPosition())){
-			if(IsGarageCamPositionNeeded(cam)){
-				if(cam->pToGarageWeAreIn){
-					FixCameraInGarageInCar(cam);
-				}
-			}
-
-			ChooseModeInVehicleInGarage(cam, ReqMode);
+			ControlGarageCamInCar(cam, ReqMode);
 		}else{
 			LeaveGarage(cam);
 			cam->m_bGarageFixedCamPositionSet = false;

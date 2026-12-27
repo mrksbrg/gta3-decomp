@@ -46,7 +46,7 @@ import splits  # noqa: E402
 
 KNOWN = {
     # `target` is only set when the shot goes somewhere: MakePedsJumpAtShot and DoBulletImpact read it always
-    "CWeapon::FireInstantHit",
+    "CWeapon::FireInstantHit": "target",
 }
 CHECKED = "docs/refactoring/checked-variables.csv"  # file,function,variable,commit,reason
 WARNINGS = "/w14700 /w14701 /w14703"
@@ -569,16 +569,37 @@ def read_there_before(fs, gs, function, name, takers, own=()):
     return True
 
 
+REPAIR = "Set it first, hand it over by reference, or leave the condition that reads it where it was"
+
+
 def handed_over(cc, old, new, rel):
     """[why] for the variables that may be unset where a step begins to hand them to a function by
     value, or to return them, and which the function before did not read in every case."""
     a, b = (identical.read(root, rel) for root in (old, new))
     if a is None or b is None or not cc.compiles(rel):
         return []
+    return ["%s. %s" % (says, REPAIR) for _, _, says in begins_to_hand(a, b, rel, lambda: warned(cc, new, rel))]
+
+
+def of_commit(commit):
+    """handed_over() for all files of a commit: a round asks it of each, whatever its proof is, identical code included."""
+    files = [f for f in (guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src") or "").split() if f.endswith((".cpp", ".h"))]
+    if not files:
+        return ""
+    cc = compiler()
+    cc.learn([], commit)
+    old, new = identical.snapshot(commit + "^"), identical.snapshot(commit)
+    return "; ".join(why for f in files for why in handed_over(cc, old, new, f))
+
+
+def begins_to_hand(a, b, rel, asked=None):
+    """[(function, variable, what it does)] from the texts of a file before and after. `asked`: a function for what warned() gives; without
+    it every variable that is declared without a value counts, so a person has to read them."""
+    out = []
     fs, gs = cppscan.functions(a), cppscan.functions(b)
     same = {(f.name, f.text) for f in fs}
     changed = [g for g in gs if (g.name, g.text) not in same]
-    takers, before, out = {g.name.split("::")[-1]: g for g in gs}, {f.name: f for f in fs}, []
+    takers, before = {g.name.split("::")[-1]: g for g in gs}, {f.name: f for f in fs}
     own = {f.name.split("::")[-1] for f in fs + gs}
     unsure = None  # asking the compiler takes a second or two, and few steps need it
     gone = [f for f in fs if (f.name, f.text) not in {(g.name, g.text) for g in gs}]
@@ -590,12 +611,12 @@ def handed_over(cc, old, new, rel):
             if more and not (origins and all(always_read(f.text, v, own) for f in origins)) and not read_before(g.text, v, set(more) - {"return"}, own):
                 if g.name in before and "return" not in more and all(t in takers for t in more) and read_there_before(fs, gs, g.name, v, [takers[t] for t in more], own):
                     continue
-                unsure = warned(cc, new, rel) if unsure is None else unsure
-                if v not in unsure.get(g.name, ()):
-                    continue
-                out.append("%s %s: `%s` may be unset where %s, and the code before did not read it in every case. "
-                           "Set it first, hand it over by reference, or leave the condition that reads it where it was"
-                           % (rel, g.name, v, "it is returned" if set(more) == {"return"} else "%s() gets it" % sorted(set(more) - {"return"})[0]))
+                if asked:
+                    unsure = asked() if unsure is None else unsure
+                    if v not in unsure.get(g.name, ()) and KNOWN.get(g.name) != v:
+                        continue
+                out.append((g.name, v, "%s %s: `%s` may be unset where %s, and the code before did not read it in every case"
+                            % (rel, g.name, v, "it is returned" if set(more) == {"return"} else "%s() gets it" % sorted(set(more) - {"return"})[0])))
     return out
 
 

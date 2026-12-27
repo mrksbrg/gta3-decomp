@@ -54,6 +54,19 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, cons
 	}
 }
 
+static void
+AddEntityIfInRange(CEntity *pEntity, const CVector &position, const CSearchInRange &search)
+{
+	float fMagnitude = 0.0f;
+	if(search.only2D)
+		fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr2D();
+	else
+		fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr();
+	if(fMagnitude < search.radius * search.radius && *search.count < search.max) {
+		AddFoundEntity(search.entities, search.count, pEntity);
+	}
+}
+
 void
 CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const CVector &position, const CSearchInRange &search)
 {
@@ -62,14 +75,7 @@ CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const
 		if(pEntity->m_scanCode != GetCurrentScanCode()) {
 			pEntity->m_scanCode = GetCurrentScanCode();
 			if (modelId == pEntity->GetModelIndex()) {
-				float fMagnitude = 0.0f;
-				if(search.only2D)
-					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr2D();
-				else
-					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr();
-				if(fMagnitude < search.radius * search.radius && *search.count < search.max) {
-					AddFoundEntity(search.entities, search.count, pEntity);
-				}
+				AddEntityIfInRange(pEntity, position, search);
 			}
 		}
 	}

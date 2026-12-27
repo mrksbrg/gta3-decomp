@@ -61,6 +61,7 @@ import splits  # noqa: E402
 import tested  # noqa: E402
 import unplayed  # noqa: E402
 import unproven  # noqa: E402
+import unset  # noqa: E402
 import wrapped  # noqa: E402
 
 FRAMES = 3000
@@ -663,6 +664,9 @@ def check_texts(lane, commits):
         bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
     # a helper inside an #if of its own, whatever the proof of the step: the other settings
     bad += [(c, "a helper inside an #if: " + why) for c, why in each_alone(inside_if, [c for c in commits if c not in dict(bad)]).items() if why]
+    # an unset variable that a step begins to pass on: another compiler may drop the case, and the code of this one does not show it
+    bad += [(c, "it passes on a variable that may be unset, which identical code does not excuse: " + why)
+            for c, why in each_alone(unset.of_commit, [c for c in commits if c not in dict(bad)]).items() if why]
     now_bad = dict(bad)
     unshown = each_alone(not_put_back, [c for c in commits if c not in same and c not in now_bad and "\n" + putback.EVIDENCE in identical.message(c)])
     unfit = each_alone(unproven.refused, [c for c in commits if c not in same and c not in now_bad and unproven.rests_on_it(identical.message(c))])

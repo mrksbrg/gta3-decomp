@@ -245,3 +245,14 @@ src/core/CameraControlInVehicle.cpp,src/core/CameraControl.cpp,be41c75baf
 src/core/CameraControlInVehicle.h,src/core/CameraControl.cpp,be41c75baf
 src/core/CameraControlTransition.cpp,src/core/CameraControl.cpp,a1edd285bb
 src/core/CameraControlTransition.h,src/core/CameraControl.cpp,a1edd285bb
+src/vehicles/CarUpdateEdge.cpp,src/vehicles/CarUpdateParts.cpp,a421960c9c
+src/control/GaragesDoorModels.cpp,src/control/GaragesDoors.cpp,10c3403e02
+src/audio/AudioCollisionRatio.cpp,src/audio/AudioCollisionSound.cpp,6b61e0bdaa
+src/renderer/WaterLevelFind.cpp,src/renderer/WaterLevel.cpp,60015f88b7
+src/control/GaragesDistance.cpp,src/control/GaragesTest.cpp,72295eff65
+src/control/PathSearchNodes.cpp,src/control/PathSearch.cpp,73b614c5b2
+src/core/ControllerSettingOrder.cpp,src/core/ControllerConfig.cpp,ca41ba9653
+src/core/FileLoaderCollisionFile.cpp,src/core/FileLoader.cpp,adde01735a
+src/peds/PedTypeFlags.cpp,src/peds/PedType.cpp,5efb246380
+src/math/MatrixRotate.cpp,src/math/Matrix.cpp,3b39187cbe
+src/math/MatrixSetRotation.cpp,src/math/Matrix.cpp,3b39187cbe

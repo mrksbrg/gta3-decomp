@@ -26,6 +26,14 @@ ReturnBlipOfNormalSize(int handle)
 	ScriptParams[0] = handle;
 }
 
+static void
+AddOldBlipForEntity(CRunningScript *script, uint32 ip, eBlipType type)
+{
+	// Useless call.
+	CRadar::GetActualBlipArrayIndex(script->CollectNextParameterWithoutIncreasingPC(ip));
+	ScriptParams[0] = CRadar::SetEntityBlip(type, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
+}
+
 int8 CRunningScript::AddBlipForObject()
 {
 	CollectParameters(&m_nIp, 1);
@@ -57,9 +65,7 @@ int8 CRunningScript::AddBlipForCarOld()
 	CollectParameters(&m_nIp, 3);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
-	// Useless call.
-	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-	ScriptParams[0] = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
+	AddOldBlipForEntity(this, m_nIp, BLIP_CAR);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -69,9 +75,7 @@ int8 CRunningScript::AddBlipForCharOld()
 	CollectParameters(&m_nIp, 3);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	// Useless call.
-	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-	ScriptParams[0] = CRadar::SetEntityBlip(BLIP_CHAR, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
+	AddOldBlipForEntity(this, m_nIp, BLIP_CHAR);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
@@ -81,9 +85,7 @@ int8 CRunningScript::AddBlipForObjectOld()
 	CollectParameters(&m_nIp, 3);
 	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 	script_assert(pObject);
-	// Useless call.
-	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-	ScriptParams[0] = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], ScriptParams[1], (eBlipDisplay)ScriptParams[2]);
+	AddOldBlipForEntity(this, m_nIp, BLIP_OBJECT);
 	StoreParameters(&m_nIp, 1);
 	return 0;
 }
