@@ -246,3 +246,4 @@ mac-244,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-27 16:09
 mac-245,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-27 16:31,80fa93ebd6,9.53,0,2026-12-27 16:31,2dcaad8367,9.53,undone
 mac-246,src/audio/AudioLogicMissionPlay.cpp,function cAudioManager::ProcessMissionAudio,2026-12-27 16:35,7107faffcf,8.8,3,2026-12-27 16:37,23d4d41b95,8.93,kept
 mac-247,src/core/CamPed.cpp,smell Excess Number of Function Arguments,2026-12-27 16:42,c3ed8074ef,8.61,2,2026-12-27 16:44,ee551fe5de,8.88,kept
+mac-248,src/renderer/SpecialFX.cpp,smell Excess Number of Function Arguments,2026-12-27 16:44,15e911b69f,9.33,,,,,open
