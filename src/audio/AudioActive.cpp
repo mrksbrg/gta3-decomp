@@ -195,13 +195,22 @@ CountFramesToPlay(cAudioManager *manager, tSound &sample)
 	return true;
 }
 
+static void
+ApplyDopplerEffect(cAudioManager *manager, tSound &sample, uint8 j)
+{
+	float position2;
+	float position1;
+
+	position2 = sample.m_fDistance;
+	position1 = manager->m_asActiveSamples[j].m_fDistance;
+	manager->m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
+	sample.m_nFrequency = manager->ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
 	bool8 flag;
-	float position2;
-	float position1;
-
 	uint8 vol;
 	uint8 emittingVol;
 	CVector position;
@@ -256,10 +265,7 @@ cAudioManager::ProcessActiveQueues()
 						SampleManager.SetChannelVolume(j, emittingVol);
 #endif
 					} else {
-						position2 = sample.m_fDistance;
-						position1 = m_asActiveSamples[j].m_fDistance;
-						m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
-						sample.m_nFrequency = ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+						ApplyDopplerEffect(this, sample, j);
 						if (sample.m_nFrequency != m_asActiveSamples[j].m_nFrequency) {
 							uint32 freq = Clamp2((int32)sample.m_nFrequency, (int32)m_asActiveSamples[j].m_nFrequency, 6000);
 							m_asActiveSamples[j].m_nFrequency = freq;
