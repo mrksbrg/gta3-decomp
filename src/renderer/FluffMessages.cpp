@@ -56,37 +56,43 @@ PickWeatherMessage(const char *&message)
 }
 
 static void
+PickRandomTrafficMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 8)
+	{
+	case 0:
+		message = "DRIVE CAREFULLY . . .   ";
+		break;
+	case 1:
+		message = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
+		break;
+	case 2:
+		message = "CHECK YOUR SPEED . . .  ";
+		break;
+	case 3:
+		message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
+		break;
+	case 4:
+		PickWeatherMessage(message);
+		break;
+	case 5:
+		message = FindTunnelMessage();
+		break;
+	case 6:
+		message = FindBridgeMessage();
+		break;
+	case 7:
+		message = FindTimeMessage();
+		break;
+	}
+}
+
+static void
 PickTrafficMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
 	{
-		switch (CGeneral::GetRandomNumber() % 8)
-		{
-		case 0:
-			message = "DRIVE CAREFULLY . . .   ";
-			break;
-		case 1:
-			message = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
-			break;
-		case 2:
-			message = "CHECK YOUR SPEED . . .  ";
-			break;
-		case 3:
-			message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
-			break;
-		case 4:
-			PickWeatherMessage(message);
-			break;
-		case 5:
-			message = FindTunnelMessage();
-			break;
-		case 6:
-			message = FindBridgeMessage();
-			break;
-		case 7:
-			message = FindTimeMessage();
-			break;
-		}
+		PickRandomTrafficMessage(message);
 	}
 }
 
