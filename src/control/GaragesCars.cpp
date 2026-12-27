@@ -64,10 +64,16 @@ ReleasePlayer(void)
 	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
 }
 
+static bool
+IsPlayerFarFromMissionGarage(CGarage *garage)
+{
+	return ((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE);
+}
+
 static void
 CloseMissionGarage(CGarage *garage)
 {
-	if (((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
+	if (IsPlayerFarFromMissionGarage(garage)) {
 		if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !garage->IsAnyOtherCarTouchingGarage(nil)) {
 			garage->m_eGarageState = GS_CLOSING;
 			garage->m_bClosingWithoutTargetCar = true;
@@ -327,7 +333,7 @@ void CGarage::UpdateGarageForCarList()
 static void
 CloseRoundKeptCar(CGarage *garage)
 {
-	if (((CVector2D)FindPlayerCoors() - CVector2D(garage->GetGarageCenterX(), garage->GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE) &&
+	if (IsPlayerFarFromMissionGarage(garage) &&
 		!garage->IsAnyOtherCarTouchingGarage(nil)) {
 		garage->m_eGarageState = GS_CLOSING;
 		garage->m_bClosingWithoutTargetCar = true;
@@ -396,7 +402,7 @@ void CGarage::UpdateGarageForMissionCar()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
-		if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
+		if (IsPlayerFarFromMissionGarage(this)) {
 			if (m_pTarget && IsEntityEntirelyOutside(m_pTarget, 0.0f) && !IsAnyOtherCarTouchingGarage(nil)) {
 				m_eGarageState = GS_CLOSING;
 				m_bClosingWithoutTargetCar = true;
