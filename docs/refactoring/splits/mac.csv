@@ -136,3 +136,4 @@ src/core/WorldLineOfSightSectors.cpp,src/core/WorldLineOfSight.cpp,3f366a1556
 src/core/FileLoaderObjectTypes.cpp,src/core/FileLoaderObjects.cpp,f81f4d78a6
 src/peds/PedTypeLoad.cpp,src/peds/PedType.cpp,10549e316d
 src/core/FileLoaderReloadTypes.cpp,src/core/FileLoaderReload.cpp,53e12cbe3a
+src/core/CamCarHeight.cpp,src/core/CamCar.cpp,518115773f
