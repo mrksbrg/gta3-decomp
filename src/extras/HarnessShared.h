@@ -148,14 +148,6 @@ using namespace harness; // for CHarness; everything else stands in the namespac
 
 namespace harness {
 
-extern char gTracePath[260];
-extern bool gWantState;
-extern int32 gFieldsFrom;
-extern int32 gFieldsTo;
-extern char gStartDir[260];
-extern int32 gScenarioFrame;
-extern FILE *gTrace;
-extern int32 gFrame;
 // ---------------------------------------------------------------------------
 // Hashing: FNV-1a 64 over values only (never pointers), so traces compare across
 // builds and address-space layouts.
@@ -180,6 +172,25 @@ struct Hasher
 	void Mat(const CMatrix &m) { Vec(m.GetRight()); Vec(m.GetForward()); Vec(m.GetUp()); Vec(m.GetPosition()); }
 };
 
+// "views": looks behind from eight directions, with the camera behind and in front of the player, and
+// then gives the camera to a script and back, as POINT_CAMERA_AT_... and RESTORE_CAMERA do.
+enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRAMES = 60,
+	VIEW_CYCLE = VIEW_LOOKS*VIEW_LOOK_FRAMES + VIEW_SCRIPTS*VIEW_SCRIPT_FRAMES };
+
+// "smash": every 40 frames a car hits an object that breaks in one of the ways that the game knows,
+// also those that no object in the game's data has.
+struct Smash
+{ const char *name; int32 effect; bool again; };
+extern const Smash aSmashes[12];
+
+extern char gTracePath[260];
+extern bool gWantState;
+extern int32 gFieldsFrom;
+extern int32 gFieldsTo;
+extern char gStartDir[260];
+extern int32 gScenarioFrame;
+extern FILE *gTrace;
+extern int32 gFrame;
 int32 EntityRef(CEntity *e);
 extern FILE *gDetail;
 extern Hasher gZoneHash;
@@ -192,6 +203,8 @@ extern Hasher gOpHash;
 extern Hasher gButtonHash;
 extern const char *gOpNow;
 extern int32 gOpNowCommand;
+void WatchPed(CPed *ped);
+extern Hasher gCamsHash;
 void HashScene(Hasher &hs);
 int32 ViewFrame(void);
 bool ScenarioCar(const char *name);
@@ -211,6 +224,7 @@ void UpdateChase(void);
 extern bool gFate;
 void UpdateFate(void);
 void TurnPlayer(float heading);
+void UpdateViews(void);
 extern bool gInGarages;
 void UpdateGarages(void);
 void UpdateZones(void);
@@ -221,6 +235,13 @@ extern bool gHelis;
 void UpdateHelis(void);
 void UpdateCredits(void);
 void UpdateScene(void);
+void UpdateCams(void);
+CPed* AddPedAt(const CVector &pos);
+extern CObject *gSmashed;
+bool PlaceObjectToSmash(const Smash &smash, CVector pos);
+void UpdateEffects(void);
+void UpdateGlass(void);
+void UpdateOnlook(void);
 extern CVehicle *gErrandCar;
 void RemoveErrandCar(void);
 void SeatPed(CPed *ped, CVehicle *car, eObjective seat);
