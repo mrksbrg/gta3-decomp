@@ -513,6 +513,25 @@ FindMP3Folder(char (&path)[MAX_PATH])
 	return TRUE;
 }
 
+static bool
+ResolveFirstLink(char *filepath, size_t filepathlen, bool8 &bShortcut)
+{
+	if (_ResolveLink(filepath, filepath))
+	{
+		OutputDebugString("Resolving Link");
+		OutputDebugString(filepath);
+		bShortcut = TRUE;
+	}
+	else
+	{
+		bShortcut = FALSE;
+		if (filepathlen > MAX_PATH) {
+			return false;
+		}
+	}
+	return true;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -552,19 +571,8 @@ _FindMP3s(void)
 		{
 			if (filepathlen > 0)
 			{
-				if (_ResolveLink(filepath, filepath))
-				{
-					OutputDebugString("Resolving Link");
-					OutputDebugString(filepath);
-					bShortcut = TRUE;
-				}
-				else
-				{
-					bShortcut = FALSE;
-					if (filepathlen > MAX_PATH) {
-						continue;
-					}
-				}
+				if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
+					continue;
 				if (aStream[0] && aStream[0]->Open(filepath))
 				{
 					total_ms = aStream[0]->GetLengthMS();
