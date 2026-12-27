@@ -16,6 +16,7 @@
 #include "ModelIndices.h"
 #include "Camera.h"
 #include "GenericGameStorage.h"
+#include "ControllerReleaseButton.h"
 
 #ifdef GTA_PC_CONTROLS
 static void
@@ -136,54 +137,6 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, i
 				SetFaceButton(pad, button, 255);
 			}
 		}
-	}
-}
-#endif
-
-#ifdef GTA_PC_CONTROLS
-static void
-ReleaseButton(CPad *pad, int32 button)
-{
-	switch (button)
-	{
-	case 16:
-		pad->PCTempJoyState.DPadLeft = 0;
-		break;
-	case 15:
-		pad->PCTempJoyState.DPadDown = 0;
-		break;
-	case 14:
-		pad->PCTempJoyState.DPadRight = 0;
-		break;
-	case 13:
-		pad->PCTempJoyState.DPadUp = 0;
-		break;
-#ifdef REGISTER_START_BUTTON
-	case 12:
-		pad->PCTempJoyState.Start = 0;
-		break;
-#endif
-	case 11:
-		pad->PCTempJoyState.RightShock = 0;
-		break;
-	case 10:
-		pad->PCTempJoyState.LeftShock = 0;
-		break;
-	case 9:
-		pad->PCTempJoyState.Select = 0;
-		break;
-	case 8:
-		pad->PCTempJoyState.RightShoulder1 = 0;
-		break;
-	case 7:
-		pad->PCTempJoyState.LeftShoulder1 = 0;
-		break;
-	case 6:
-		pad->PCTempJoyState.RightShoulder2 = 0;
-		break;
-	case 5:
-		pad->PCTempJoyState.LeftShoulder2 = 0;
-		break;
 	}
 }
 #endif
