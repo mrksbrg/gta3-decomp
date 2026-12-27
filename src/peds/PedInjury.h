@@ -1,5 +1,13 @@
 #pragma once
 
+struct KillReport
+{
+	CEntity *damagedBy;
+	CPlayerPed *player;
+	eWeaponType method;
+	bool headShot;
+};
+
 bool AnnoysPlayer(CPed *ped, CPlayerPed *player);
 float CalcHealthImpact(CPed *ped, float damage);
 void DecideWhetherLimbStays(CPed *ped, eWeaponType method, bool &dontRemoveLimb);
@@ -17,7 +25,7 @@ void LeaveAirWhenDrowned(CPed *ped, eWeaponType method);
 void LeaveCarOrDieInside(CPed *ped, AnimationId dieAnim, float dieDelta, float dieSpeed);
 #endif
 bool LoseLimb(CPed *ped, PedNode limb, uint8 direction);
-void RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType method, bool headShot);
+void RegisterDeath(CPed *ped, const KillReport &kill);
 #ifdef VC_PED_PORTS
 void RegisterKillInCar(CPed *ped, CEntity *damagedBy, eWeaponType method, bool headShot);
 #endif

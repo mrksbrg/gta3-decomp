@@ -230,15 +230,15 @@ IsKillByPlayer(CPlayerPed *player, CEntity *damagedBy)
 }
 
 void
-RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType method, bool headShot)
+RegisterDeath(CPed *ped, const KillReport &kill)
 {
-	if (IsKillByPlayer(player, damagedBy)) {
+	if (IsKillByPlayer(kill.player, kill.damagedBy)) {
 
 		// There are PlayerInfo stuff here in VC
-		CDarkel::RegisterKillByPlayer(ped, method, headShot);
-		ped->m_threatEntity = player;
+		CDarkel::RegisterKillByPlayer(ped, kill.method, kill.headShot);
+		ped->m_threatEntity = kill.player;
 	} else {
-		CDarkel::RegisterKillNotByPlayer(ped, method);
+		CDarkel::RegisterKillNotByPlayer(ped, kill.method);
 	}
 }
 

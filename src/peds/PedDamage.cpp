@@ -230,7 +230,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	} else {
 		DieOnFoot(this, dieAnim, dieDelta, dieSpeed);
 
-		RegisterDeath(this, damagedBy, player, method, headShot);
+		RegisterDeath(this, { damagedBy, player, method, headShot });
 		LeaveAirWhenDrowned(this, method);
 
 		return true;
