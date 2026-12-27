@@ -307,33 +307,6 @@ ProcessFadeAfterLoading(void)
 }
 
 static void
-FindFadeRect(CRect &rect)
-{
-	if(TheCamera.m_WideScreenOn
-#ifdef CUTSCENE_BORDERS_SWITCH
-		&& CMenuManager::m_PrefsCutsceneBorders
-#endif
-		){
-		// what's this?
-		float y = SCREEN_HEIGHT/2 * TheCamera.m_ScreenReductionPercentage/100.0f;
-		rect.left = 0.0f;
-		rect.right = SCREEN_WIDTH;
-#ifdef FIX_BUGS
-		rect.top = y - SCREEN_SCALE_Y(8.0f);
-		rect.bottom = SCREEN_HEIGHT - y - SCREEN_SCALE_Y(8.0f);
-#else
-		rect.top = y - 8.0f;
-		rect.bottom = SCREEN_HEIGHT - y - 8.0f;
-#endif // FIX_BUGS
-	}else{
-		rect.left = 0.0f;
-		rect.right = SCREEN_WIDTH;
-		rect.top = 0.0f;
-		rect.bottom = SCREEN_HEIGHT;
-	}
-}
-
-static void
 DrawFade()
 {
 	if(CDraw::FadeValue != 0 || CMenuManager::m_PrefsBrightness < 256){
@@ -349,7 +322,28 @@ DrawFade()
 
 		FindFadeColor(fadeValue, brightness, fadeColor);
 
-		FindFadeRect(rect);
+		if(TheCamera.m_WideScreenOn
+#ifdef CUTSCENE_BORDERS_SWITCH
+			&& CMenuManager::m_PrefsCutsceneBorders
+#endif
+			){
+			// what's this?
+			float y = SCREEN_HEIGHT/2 * TheCamera.m_ScreenReductionPercentage/100.0f;
+			rect.left = 0.0f;
+			rect.right = SCREEN_WIDTH;
+#ifdef FIX_BUGS
+			rect.top = y - SCREEN_SCALE_Y(8.0f);
+			rect.bottom = SCREEN_HEIGHT - y - SCREEN_SCALE_Y(8.0f);
+#else
+			rect.top = y - 8.0f;
+			rect.bottom = SCREEN_HEIGHT - y - 8.0f;
+#endif // FIX_BUGS
+		}else{
+			rect.left = 0.0f;
+			rect.right = SCREEN_WIDTH;
+			rect.top = 0.0f;
+			rect.bottom = SCREEN_HEIGHT;
+		}
 		CSprite2d::DrawRect(rect, fadeColor);
 
 		DrawFadingSplash(splash, fadeColor);
