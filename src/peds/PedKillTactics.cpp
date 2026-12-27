@@ -378,16 +378,22 @@ ChooseDoorOfTarget(CPed *ped, CVehicle *vehOfTarget)
 }
 
 static void
+RunToDoorOfTarget(CPed *ped, CVehicle *vehOfTarget)
+{
+	ChooseDoorOfTarget(ped, vehOfTarget);
+	// Unused
+	// ped->GetPositionToOpenCarDoor(vehOfTarget, ped->m_vehDoor);
+	ped->SetSeekCar(vehOfTarget, ped->m_vehDoor);
+	ped->SetMoveState(PEDMOVE_RUN);
+}
+
+static void
 RunToCarOfTarget(CPed *ped, CVehicle *vehOfTarget)
 {
 	if (ped->m_nPedType == PEDTYPE_COP || vehOfTarget->bIsBus) {
 		ped->GoToNearestDoor(vehOfTarget);
 	} else {
-		ChooseDoorOfTarget(ped, vehOfTarget);
-		// Unused
-		// ped->GetPositionToOpenCarDoor(vehOfTarget, ped->m_vehDoor);
-		ped->SetSeekCar(vehOfTarget, ped->m_vehDoor);
-		ped->SetMoveState(PEDMOVE_RUN);
+		RunToDoorOfTarget(ped, vehOfTarget);
 	}
 }
 
