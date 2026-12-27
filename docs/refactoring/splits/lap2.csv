@@ -177,3 +177,4 @@ src/core/CameraFollow.h,src/core/CameraTransition.cpp,93af0b9643
 src/core/CameraObbeTime.cpp,src/core/CameraObbe.cpp,e1c3dd5bf8
 src/renderer/EntityLights.cpp,src/renderer/Coronas.cpp,08539e4710
 src/core/StreamingDeleteByView.cpp,src/core/StreamingDelete.cpp,b1c011a083
+src/core/PadEdit.cpp,src/core/PadMenu.cpp,3988ce1ded
