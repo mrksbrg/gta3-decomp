@@ -61,7 +61,7 @@ SaveInvisibilitySettings(uint8 *&buf)
 {
 	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
 		CEntity* pEntity = CTheScripts::InvisibilitySettingArray[i];
-		uint32 type, handle;
+		uint32 type = 0, handle = 0;
 		if (!pEntity) {
 			type = 0;
 			handle = 0;
