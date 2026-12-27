@@ -214,3 +214,5 @@ src/control/Script4ParticleEffects.cpp,src/control/Script4Commands900Long.cpp,93
 src/control/Script4StoreCar.cpp,src/control/Script4Commands900Long.cpp,93d045d113
 src/core/WorldCallOffChase.cpp,src/core/WorldArea.cpp,b64738b96f
 src/peds/PlayerWeaponSwitch.cpp,src/peds/PlayerControl.cpp,9eb11b6882
+src/core/ZoneCullAdd.cpp,src/core/ZoneCull.cpp,9fe0f25f81
+src/core/ZoneCullSubway.cpp,src/core/ZoneCull.cpp,9fe0f25f81
