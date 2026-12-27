@@ -156,11 +156,11 @@ NoteSmallest(int value, int &smallest, int point, const GridPoint &at)
 }
 
 static void
-NoteLargest(int value, int &largest, int point, int x, int y, int z)
+NoteLargest(int value, int &largest, int point, const GridPoint &at)
 {
 	if(value > largest){
 		largest = value;
-		SetTestPoint(point, x, y, z);
+		SetTestPoint(point, at.x, at.y, at.z);
 	}
 }
 
@@ -177,9 +177,9 @@ FindBoundPointsAtX(int x, bool &done)
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
 			NoteSmallest(y + z, minA, NumTestPoints, { x, y, z });
-			NoteLargest(y + z, maxA, NumTestPoints+1, x, y, z);
+			NoteLargest(y + z, maxA, NumTestPoints+1, { x, y, z });
 			NoteSmallest(y - z, minB, NumTestPoints+2, { x, y, z });
-			NoteLargest(y - z, maxB, NumTestPoints+3, x, y, z);
+			NoteLargest(y - z, maxB, NumTestPoints+3, { x, y, z });
 			done = true;
 		}
 }
@@ -197,9 +197,9 @@ FindBoundPointsAtY(int y, bool &done)
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
 			NoteSmallest(x + z, minA, NumTestPoints, { x, y, z });
-			NoteLargest(x + z, maxA, NumTestPoints+1, x, y, z);
+			NoteLargest(x + z, maxA, NumTestPoints+1, { x, y, z });
 			NoteSmallest(x - z, minB, NumTestPoints+2, { x, y, z });
-			NoteLargest(x - z, maxB, NumTestPoints+3, x, y, z);
+			NoteLargest(x - z, maxB, NumTestPoints+3, { x, y, z });
 			done = true;
 		}
 }
@@ -216,9 +216,9 @@ FindBoundPointsAtZ(int z, bool &done)
 		for(int y = 0; y < ElementsY; y++)
 			if(MEM(x, y, z) & FLAG_FREE){
 				NoteSmallest(x + y, minA, NumTestPoints, { x, y, z });
-				NoteLargest(x + y, maxA, NumTestPoints+1, x, y, z);
+				NoteLargest(x + y, maxA, NumTestPoints+1, { x, y, z });
 				NoteSmallest(x - y, minB, NumTestPoints+2, { x, y, z });
-				NoteLargest(x - y, maxB, NumTestPoints+3, x, y, z);
+				NoteLargest(x - y, maxB, NumTestPoints+3, { x, y, z });
 				done = true;
 			}
 }
