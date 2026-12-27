@@ -123,53 +123,6 @@ NoteHeightOfCar(float height, bool &FoundCar, float &HighestCar)
 	}
 }
 
-static void
-RaiseCamOverCars(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPoint)
-{
-	bool FoundCar = false;
-	CEntity *vehicle = nil;
-	float TestDist = DistOnGround + 1.25f;
-	float HighestCar = 0.0f;
-	CVector TestBase = cam->CamTargetEntity->GetPosition();
-	CVector TestPoint;
-	TestBase.z -= 0.15f;
-
-	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
-		float height = vehicle->GetColModel()->boundingBox.GetSize().z;
-		FoundCar = true;
-		HighestCar = height;
-		if(((CVehicle*)vehicle)->IsTrain())
-			cam->m_bTheHeightFixerVehicleIsATrain = true;
-	}
-
-	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle+DEGTORAD(28.0f)), Sin(BetaAngle+DEGTORAD(28.0f)), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
-		float height = vehicle->GetColModel()->boundingBox.GetSize().z;
-		NoteHeightOfCar(height, FoundCar, HighestCar);
-		if(((CVehicle*)vehicle)->IsTrain())
-			cam->m_bTheHeightFixerVehicleIsATrain = true;
-	}
-
-	TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle-DEGTORAD(28.0f)), Sin(BetaAngle-DEGTORAD(28.0f)), 0.0f);
-	if(CWorld::ProcessLineOfSight(cam->CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
-	   vehicle->IsVehicle()){
-		float height = vehicle->GetColModel()->boundingBox.GetSize().z;
-		NoteHeightOfCar(height, FoundCar, HighestCar);
-		if(((CVehicle*)vehicle)->IsTrain())
-			cam->m_bTheHeightFixerVehicleIsATrain = true;
-	}
-
-	if(FoundCar){
-		cam->m_fDimensionOfHighestNearCar = HighestCar + 0.1f;
-		if(cam->Mode == CCam::MODE_FIGHT_CAM)
-			cam->m_fDimensionOfHighestNearCar += 0.75f;
-	}else
-		cam->m_fDimensionOfHighestNearCar = 0.0f;
-}
-
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -252,7 +205,48 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 		// Move camera up for vehicles in the way
 		if(MovesUpForVehicles(this)){
-			RaiseCamOverCars(this, DistOnGround, BetaAngle, colPoint);
+			bool FoundCar = false;
+			CEntity *vehicle = nil;
+			float TestDist = DistOnGround + 1.25f;
+			float HighestCar = 0.0f;
+			CVector TestBase = CamTargetEntity->GetPosition();
+			CVector TestPoint;
+			TestBase.z -= 0.15f;
+
+			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
+			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
+			   vehicle->IsVehicle()){
+				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				FoundCar = true;
+				HighestCar = height;
+				if(((CVehicle*)vehicle)->IsTrain())
+					m_bTheHeightFixerVehicleIsATrain = true;
+			}
+
+			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle+DEGTORAD(28.0f)), Sin(BetaAngle+DEGTORAD(28.0f)), 0.0f);
+			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
+			   vehicle->IsVehicle()){
+				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				NoteHeightOfCar(height, FoundCar, HighestCar);
+				if(((CVehicle*)vehicle)->IsTrain())
+					m_bTheHeightFixerVehicleIsATrain = true;
+			}
+
+			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle-DEGTORAD(28.0f)), Sin(BetaAngle-DEGTORAD(28.0f)), 0.0f);
+			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
+			   vehicle->IsVehicle()){
+				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				NoteHeightOfCar(height, FoundCar, HighestCar);
+				if(((CVehicle*)vehicle)->IsTrain())
+					m_bTheHeightFixerVehicleIsATrain = true;
+			}
+
+			if(FoundCar){
+				m_fDimensionOfHighestNearCar = HighestCar + 0.1f;
+				if(Mode == MODE_FIGHT_CAM)
+					m_fDimensionOfHighestNearCar += 0.75f;
+			}else
+				m_fDimensionOfHighestNearCar = 0.0f;
 		}
 
 		// Move up for road
