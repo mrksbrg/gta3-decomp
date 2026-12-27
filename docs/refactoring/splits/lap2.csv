@@ -186,3 +186,4 @@ src/audio/sampman_milesMP3List.cpp,src/audio/sampman_miles.cpp,f6c291f6de
 src/audio/sampman_milesMP3List.h,src/audio/sampman_miles.cpp,f6c291f6de
 src/audio/sampman_milesVolume.cpp,src/audio/sampman_miles.cpp,be4f95904d
 src/audio/sampman_milesDisc.cpp,src/audio/sampman_miles.cpp,d83f213cfb
+src/control/PhonesSave.cpp,src/control/Phones.cpp,15d92f4773
