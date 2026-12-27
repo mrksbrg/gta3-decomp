@@ -184,6 +184,7 @@ public:
 	static void RegisterOne(CVector pos, CVector up, CVector side, CVector front,
 		uint8 type, uint8 red = 0, uint8 green = 0, uint8 blue = 0);
 	static void Render(void);
+	static void RenderBrightLight(int i);
 	static void RenderOutGeometryBuffer(void);
 };
 
