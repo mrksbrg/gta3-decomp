@@ -430,6 +430,14 @@ IsFarEnoughToClose(float distance)
 		!FindPlayerVehicle() && distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_ON_FOOT);
 }
 
+static bool
+IsOneCarTooMany(CGarage *garage)
+{
+	return FindPlayerVehicle() &&
+		garage->CountCarsWithCenterPointWithinGarage(FindPlayerVehicle()) >=
+		CGarages::FindMaxNumStoredCarsForGarage(garage->m_eGarageType);
+}
+
 static void
 CloseHideOutWithoutPlayer(CGarage *garage)
 {
@@ -439,9 +447,7 @@ CloseHideOutWithoutPlayer(CGarage *garage)
 	if (IsFarEnoughToClose(distance) &&
 		!garage->IsAnyCarBlockingDoor())
 		garage->m_eGarageState = GS_CLOSING;
-	else if (FindPlayerVehicle() &&
-		garage->CountCarsWithCenterPointWithinGarage(FindPlayerVehicle()) >=
-		CGarages::FindMaxNumStoredCarsForGarage(garage->m_eGarageType)) {
+	else if (IsOneCarTooMany(garage)) {
 		garage->m_eGarageState = GS_CLOSING;
 	}
 	else if (distance > SQR(DISTANCE_TO_FORCE_CLOSE_HIDEOUT_GARAGE)) {
