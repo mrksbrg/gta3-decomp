@@ -143,6 +143,18 @@ int8 CRunningScript::AddSpriteBlipForChar()
 	return 0;
 }
 
+int8 CRunningScript::AddSpriteBlipForObject()
+{
+	CollectParameters(&m_nIp, 2);
+	CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
+	script_assert(pObject);
+	CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
+	int id = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], 6, BLIP_DISPLAY_BOTH);
+	ReturnSpriteBlip(id, ScriptParams[1]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -563,16 +575,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CHAR:
 		return AddSpriteBlipForChar();
 	case COMMAND_ADD_SPRITE_BLIP_FOR_OBJECT:
-	{
-		CollectParameters(&m_nIp, 2);
-		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
-		script_assert(pObject);
-		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
-		int id = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], 6, BLIP_DISPLAY_BOTH);
-		ReturnSpriteBlip(id, ScriptParams[1]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return AddSpriteBlipForObject();
 	case COMMAND_ADD_SPRITE_BLIP_FOR_CONTACT_POINT:
 	{
 		AddSpriteBlipForPlace(this, BLIP_CONTACT_POINT, 2);
