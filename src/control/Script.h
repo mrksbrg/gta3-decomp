@@ -399,6 +399,7 @@ public:
 	int8 StoreCarCharIsIn();
 	int8 StoreCarPlayerIsIn();
 	int8 CreateCharInsideCar();
+	int8 MissionHasFinished();
 	int8 ProcessCommands300To399(int32);
 	int8 SetObjectHeading();
 	int8 AddBlipForCar();

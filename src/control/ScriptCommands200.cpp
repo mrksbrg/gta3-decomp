@@ -302,6 +302,16 @@ int8 CRunningScript::CreateCharInsideCar()
 	return 0;
 }
 
+int8 CRunningScript::MissionHasFinished()
+{
+	if (!m_bIsMissionScript)
+		return 0;
+	if (strcmp(m_abScriptName, "love3") == 0) /* A Drop in the Ocean */
+		CPickups::RemoveAllFloatingPickups();
+	CTheScripts::MissionCleanUp.Process();
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -326,14 +336,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 	case COMMAND_LAUNCH_MISSION:
 		return LaunchMission();
 	case COMMAND_MISSION_HAS_FINISHED:
-	{
-		if (!m_bIsMissionScript)
-			return 0;
-		if (strcmp(m_abScriptName, "love3") == 0) /* A Drop in the Ocean */
-			CPickups::RemoveAllFloatingPickups();
-		CTheScripts::MissionCleanUp.Process();
-		return 0;
-	}
+		return MissionHasFinished();
 	case COMMAND_STORE_CAR_CHAR_IS_IN:
 		return StoreCarCharIsIn();
 	case COMMAND_STORE_CAR_PLAYER_IS_IN:
