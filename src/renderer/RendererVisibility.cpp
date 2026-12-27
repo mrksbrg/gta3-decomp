@@ -173,6 +173,33 @@ SetupFadingEntity(CEntity *ent, CSimpleModelInfo *mi, RpAtomic *a, float dist)
 	}
 }
 
+static int32
+SetupMissingEntity(CEntity *ent, CSimpleModelInfo *mi, float dist, bool request)
+{
+	// Object is not loaded, figure out what to do
+
+	if(mi->m_noFade){
+		mi->m_isDamaged = false;
+		// request model
+		if(IsModelWorthRequesting(dist, mi, request))
+			return VIS_STREAMME;
+		return VIS_INVISIBLE;
+	}
+
+	// We might be fading
+
+	RpAtomic *a = mi->GetAtomicFromDistance(dist - FADE_DISTANCE);
+	mi->m_isDamaged = false;
+	if(a == nil){
+		// request model
+		if(IsModelWorthRequesting(dist - FADE_DISTANCE, mi, request))
+			return VIS_STREAMME;
+		return VIS_INVISIBLE;
+	}
+
+	return SetupFadingEntity(ent, mi, a, dist);
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -218,28 +245,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		return SetupLoadedEntity(ent, mi, a, dist);
 	}
 
-	// Object is not loaded, figure out what to do
-
-	if(mi->m_noFade){
-		mi->m_isDamaged = false;
-		// request model
-		if(IsModelWorthRequesting(dist, mi, request))
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
-	}
-
-	// We might be fading
-
-	a = mi->GetAtomicFromDistance(dist - FADE_DISTANCE);
-	mi->m_isDamaged = false;
-	if(a == nil){
-		// request model
-		if(IsModelWorthRequesting(dist - FADE_DISTANCE, mi, request))
-			return VIS_STREAMME;
-		return VIS_INVISIBLE;
-	}
-
-	return SetupFadingEntity(ent, mi, a, dist);
+	return SetupMissingEntity(ent, mi, dist, request);
 }
 
 static bool
