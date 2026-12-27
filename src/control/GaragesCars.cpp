@@ -41,6 +41,13 @@ extern int32 hGarages;
 #define CRUSHER_MAX_REWARD (125)
 #define CRUSHER_REWARD_COEFFICIENT (1.0f/500000)
 
+static void
+HoldPlayer(void)
+{
+	CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
+	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+}
+
 void CGarage::UpdateMissionGarage()
 {
 	switch (m_eGarageState) {
@@ -54,8 +61,7 @@ void CGarage::UpdateMissionGarage()
 		else if (!FindPlayerVehicle() && m_pTarget && IsEntityEntirelyInside3D(m_pTarget, 0.0f) &&
 			!IsAnyOtherCarTouchingGarage(m_pTarget) && IsEntityEntirelyOutside(FindPlayerPed(), 2.0f) &&
 			!IsAnyOtherCarTouchingGarage(m_pTarget)) {
-			CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+			HoldPlayer();
 			m_eGarageState = GS_CLOSING;
 			m_bClosingWithoutTargetCar = false;
 		}
@@ -116,8 +122,7 @@ void CGarage::UpdateGarageForOneModel()
 		if (!FindPlayerVehicle()) {
 			if (m_pTarget && IsEntityEntirelyInside3D(m_pTarget, 0.0f) && !IsAnyOtherCarTouchingGarage(m_pTarget)) {
 				if (IsEntityEntirelyOutside(FindPlayerPed(), 2.0f)) {
-					CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-					FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+					HoldPlayer();
 					m_eGarageState = GS_CLOSING;
 				}
 			}
@@ -216,8 +221,7 @@ void CGarage::UpdateGarageForCarList()
 				((CAutomobile*)(m_pTarget))->m_fFireBlowUpTimer == 0.0f) {
 #endif
 				if (m_pTarget->GetStatus() != STATUS_WRECKED) {
-					CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-					FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+					HoldPlayer();
 					m_eGarageState = GS_CLOSING;
 					TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
 				}
@@ -363,8 +367,7 @@ void CGarage::UpdateGarageThatKeepsCar()
 			m_bClosingWithoutTargetCar = true;
 		}
 		else if (m_pTarget && m_pTarget == FindPlayerVehicle() && IsStaticPlayerCarEntirelyInside() && !IsAnyCarBlockingDoor()) {
-			CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_GARAGE);
-			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = true;
+			HoldPlayer();
 			m_eGarageState = GS_CLOSING;
 			m_bClosingWithoutTargetCar = false;
 		}
