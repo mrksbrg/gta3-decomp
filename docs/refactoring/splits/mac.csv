@@ -145,3 +145,4 @@ src/vehicles/CarTankControl.cpp,src/vehicles/CarWeapons.cpp,21faafc5aa
 src/vehicles/CarGenProcess.cpp,src/vehicles/CarGen.cpp,b3af6ca7a1
 src/core/StreamingConvertObject.cpp,src/core/StreamingConvert.cpp,cb047c0b44
 src/core/PadMouse.cpp,src/core/PadRead.cpp,b0c1481d91
+src/control/Script5AreaChar.cpp,src/control/Script5Area.cpp,122453c122
