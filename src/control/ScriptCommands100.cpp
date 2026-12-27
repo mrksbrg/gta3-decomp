@@ -351,6 +351,24 @@ int8 CRunningScript::IsCarInArea3D()
 	return 0;
 }
 
+int8 CRunningScript::CharWanderDir()
+{
+	CollectParameters(&m_nIp, 2);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(ped);
+	ped->ClearAll();
+	int8 path = ScriptParams[1];
+	if (ScriptParams[1] < 0 || ScriptParams[1] > 7)
+		// Max number GetRandomNumberInRange returns is max-1
+#ifdef FIX_BUGS
+		path = CGeneral::GetRandomNumberInRange(0, 8);
+#else
+		path = CGeneral::GetRandomNumberInRange(0, 7);
+#endif
+	ped->SetWanderPath(path);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -666,22 +684,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_CHAR_WANDER_DIR:
-	{
-		CollectParameters(&m_nIp, 2);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(ped);
-		ped->ClearAll();
-		int8 path = ScriptParams[1];
-		if (ScriptParams[1] < 0 || ScriptParams[1] > 7)
-			// Max number GetRandomNumberInRange returns is max-1
-#ifdef FIX_BUGS
-			path = CGeneral::GetRandomNumberInRange(0, 8);
-#else
-			path = CGeneral::GetRandomNumberInRange(0, 7);
-#endif
-		ped->SetWanderPath(path);
-		return 0;
-	}
+		return CharWanderDir();
 	/* Not implemented.
 	case COMMAND_CHAR_WANDER_RANGE:
 	*/
