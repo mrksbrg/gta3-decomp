@@ -476,6 +476,7 @@ public:
 	int8 Set4PhoneMessages();
 	int8 Set3RepeatedPhoneMessages();
 	int8 Set3PhoneMessages();
+	int8 GetRandomCarOfTypeInZone();
 	int8 ProcessCommands900To999(int32);
 	int8 LoadAllModelsNow();
 	int8 SwitchCarSiren();

@@ -66,6 +66,37 @@ TurnIntoMissionCar(CVehicle* pVehicle)
 	--CCarCtrl::NumRandomCars;
 }
 
+int8 CRunningScript::GetRandomCarOfTypeInZone()
+{
+	char zone[KEY_LENGTH_IN_SCRIPT];
+	CTheScripts::ReadTextLabelFromScript(&m_nIp, zone);
+	int zone_id = CTheZones::FindZoneByLabelAndReturnIndex(zone);
+	if (zone_id != -1)
+		m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CZone* pZone = CTheZones::GetZone(zone_id);
+	CollectParameters(&m_nIp, 1);
+	int handle = -1;
+	uint32 i = CPools::GetVehiclePool()->GetSize();
+	while (i--) {
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!pVehicle)
+			continue;
+		if (ScriptParams[0] != pVehicle->GetModelIndex() && ScriptParams[0] >= 0)
+			continue;
+		if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+			continue;
+		if (!CTheZones::PointLiesWithinZone(&pVehicle->GetPosition(), pZone))
+			continue;
+		handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
+		TurnIntoMissionCar(pVehicle);
+		if (m_bIsMissionScript)
+			CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
+	}
+	ScriptParams[0] = handle;
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -105,35 +136,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_AREA:
 		return GetRandomCarOfTypeInArea();
 	case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_ZONE:
-	{
-		char zone[KEY_LENGTH_IN_SCRIPT];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, zone);
-		int zone_id = CTheZones::FindZoneByLabelAndReturnIndex(zone);
-		if (zone_id != -1)
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CZone* pZone = CTheZones::GetZone(zone_id);
-		CollectParameters(&m_nIp, 1);
-		int handle = -1;
-		uint32 i = CPools::GetVehiclePool()->GetSize();
-		while (i--) {
-			CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-			if (!pVehicle)
-				continue;
-			if (ScriptParams[0] != pVehicle->GetModelIndex() && ScriptParams[0] >= 0)
-				continue;
-			if (pVehicle->VehicleCreatedBy != RANDOM_VEHICLE)
-				continue;
-			if (!CTheZones::PointLiesWithinZone(&pVehicle->GetPosition(), pZone))
-				continue;
-			handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
-			TurnIntoMissionCar(pVehicle);
-			if (m_bIsMissionScript)
-				CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
-		}
-		ScriptParams[0] = handle;
-		StoreParameters(&m_nIp, 1);
-		return 0;
-	}
+		return GetRandomCarOfTypeInZone();
 	case COMMAND_HAS_RESPRAY_HAPPENED:
 	{
 		CollectParameters(&m_nIp, 1);
