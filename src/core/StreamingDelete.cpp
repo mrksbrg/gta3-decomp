@@ -65,12 +65,28 @@ DeleteFarAwayRwObjectsInColumn(int x, int r)
 	}
 }
 
+static void
+DeleteFarAwayRwObjectsInRow(int y, int r)
+{
+	int x, i;
+
+	for(i = -r; i <= r; i++){
+		x = CStreaming::ms_oldSectorX + i;
+		if(x < 0)
+			continue;
+		if(x >= NUMSECTORS_X)
+			break;
+
+		DeleteFarAwayRwObjectsInSector(x, y);
+	}
+}
+
 void
 CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 {
 	int posx, posy;
 	int x, y;
-	int r, i;
+	int r;
 
 	posx = CWorld::GetSectorIndexX(pos.x);
 	posy = CWorld::GetSectorIndexY(pos.y);
@@ -123,15 +139,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 				if(y >= NUMSECTORS_Y)
 					break;
 
-				for(i = -r; i <= r; i++){
-					x = ms_oldSectorX + i;
-					if(x < 0)
-						continue;
-					if(x >= NUMSECTORS_X)
-						break;
-
-					DeleteFarAwayRwObjectsInSector(x, y);
-				}
+				DeleteFarAwayRwObjectsInRow(y, r);
 			}
 			ms_oldSectorY--;
 		}else{
@@ -142,15 +150,7 @@ CStreaming::DeleteFarAwayRwObjects(const CVector &pos)
 				if(y >= NUMSECTORS_Y)
 					continue;
 
-				for(i = -r; i <= r; i++){
-					x = ms_oldSectorX + i;
-					if(x < 0)
-						continue;
-					if(x >= NUMSECTORS_X)
-						break;
-
-					DeleteFarAwayRwObjectsInSector(x, y);
-				}
+				DeleteFarAwayRwObjectsInRow(y, r);
 			}
 			ms_oldSectorY++;
 		}
