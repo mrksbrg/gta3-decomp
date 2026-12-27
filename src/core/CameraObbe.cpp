@@ -279,6 +279,19 @@ WatchPlayerIfInSight(CCamera *camera, const CVector &camPos)
 }
 
 static bool
+IsFollowingPlayerClosely(CVehicle *veh)
+{
+	float dx = veh->GetPosition().x - FindPlayerCoors().x;
+	float dy = veh->GetPosition().y - FindPlayerCoors().y;
+	float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
+	if(dist < 30.0f){
+		if(IsBehindPlayerSameWay(veh, dx, dy))
+			return true;
+	}
+	return false;
+}
+
+static bool
 WatchChaseBehindPoliceCar(CCamera *camera)
 {
 	CVehicle *veh;
@@ -288,14 +301,9 @@ WatchChaseBehindPoliceCar(CCamera *camera)
 	while(--i >= 0){
 		veh = CPools::GetVehiclePool()->GetSlot(i);
 		if(veh && IsOtherPoliceCar(veh)){
-			float dx = veh->GetPosition().x - FindPlayerCoors().x;
-			float dy = veh->GetPosition().y - FindPlayerCoors().y;
-			float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
-			if(dist < 30.0f){
-				if(IsBehindPlayerSameWay(veh, dx, dy)){
-					camera->TakeControl(veh, CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
-					return true;
-				}
+			if(IsFollowingPlayerClosely(veh)){
+				camera->TakeControl(veh, CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
+				return true;
 			}
 		}
 	}
@@ -313,18 +321,13 @@ WatchChaseFromPoliceWheel(CCamera *camera)
 	while(--i >= 0){
 		veh = CPools::GetVehiclePool()->GetSlot(i);
 		if(veh && IsOtherPoliceCar(veh)){
-			float dx = veh->GetPosition().x - FindPlayerCoors().x;
-			float dy = veh->GetPosition().y - FindPlayerCoors().y;
-			float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
-			if(dist < 30.0f){
-				if(IsBehindPlayerSameWay(veh, dx, dy)){
-					target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
-					target += veh->GetPosition();
-					if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
-						return false;
-					camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
-					return true;
-				}
+			if(IsFollowingPlayerClosely(veh)){
+				target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
+				target += veh->GetPosition();
+				if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
+					return false;
+				camera->TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
+				return true;
 			}
 		}
 	}
