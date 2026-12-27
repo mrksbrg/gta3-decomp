@@ -102,6 +102,275 @@ FindDriveAcceleration(CAutomobile *car, bool strongGrip1, float &fwdSpeed)
 	return acceleration;
 }
 
+struct CarSituation
+{
+	CColModel *colModel;
+	bool strongGrip1;
+	bool strongGrip2;
+};
+
+static void
+MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
+{
+	int i;
+
+	// This has to be done if ProcessEntityCollision wasn't called
+	MoveAgainWhileColliding(car);
+
+	car->CPhysical::ProcessControl();
+
+	car->ProcessBuoyancy();
+
+	// Rescale spring ratios, i.e. subtract wheel radius
+	RescaleSpringRatios(car);
+
+	float fwdSpeed = Abs(DotProduct(car->m_vecMoveSpeed, car->GetForward()));
+	CVector contactPoints[4];	// relative to model
+	CVector contactSpeeds[4];	// speed at contact points
+	CVector springDirections[4];	// normalized, in world space
+
+	for(i = 0; i < 4; i++){
+		// Set spring under certain circumstances
+		SetSpringOfDamagedWheel(car, i, fwdSpeed);
+
+		// get points and directions if spring is compressed
+		FindSpringDirection(car, situation.colModel, i, { springDirections, contactPoints });
+	}
+
+	// Make springs push up vehicle
+	PushUpWithSprings(car, situation.colModel, springDirections, contactPoints);
+
+	// Get speed at contact points
+	for(i = 0; i < 4; i++){
+		contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+		if(car->m_aGroundPhysical[i]){
+			// subtract movement of physical we're standing on
+			contactSpeeds[i] -= car->m_aGroundPhysical[i]->GetSpeed(car->m_aGroundOffset[i]);
+#ifndef FIX_BUGS
+			// this shouldn't be reset because we still need it below
+			car->m_aGroundPhysical[i] = nil;
+#endif
+		}
+	}
+
+	// dampen springs
+	DampenSprings(car, springDirections, contactPoints, contactSpeeds);
+
+	// Get speed at contact points again
+	FindContactSpeedsAndLeaveGround(car, contactPoints, contactSpeeds);
+
+
+	float acceleration = FindDriveAcceleration(car, situation.strongGrip1, fwdSpeed);
+
+	brake = car->m_fBrakePedal * car->pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
+	bool neutralHandling = !!(car->pHandling->Flags & HANDLING_NEUTRALHANDLING);
+	float brakeBiasFront = neutralHandling ? 1.0f : 2.0f*car->pHandling->fBrakeBias;
+	float brakeBiasRear  = neutralHandling ? 1.0f : 2.0f*(1.0f-car->pHandling->fBrakeBias);
+	float tractionBiasFront = neutralHandling ? 1.0f : 2.0f*car->pHandling->fTractionBias;
+	float tractionBiasRear  = neutralHandling ? 1.0f : 2.0f-tractionBiasFront;
+
+	// Count how many wheels are touching the ground
+
+	car->m_nWheelsOnGround = 0;
+	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
+	car->m_nDriveWheelsOnGround = 0;
+
+	for(i = 0; i < 4; i++){
+		UpdateWheelTimer(car, i);
+	}
+
+	float traction = FindTraction(car);
+	if(CVehicle::bCheat3)
+		traction *= 4.0f;
+
+	if(FindPlayerVehicle() && FindPlayerVehicle() == car){
+		ActivateBombOfPlayer(car);
+	}else if(situation.strongGrip1 || CVehicle::bCheat3){
+		ImproveGrip(situation.strongGrip2, traction, acceleration);
+	}
+
+	static float fThrust;
+	static tWheelState WheelState[4];
+
+	// Process front wheels on ground
+
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
+		float s = Sin(car->m_fSteerAngle);
+		float c = Cos(car->m_fSteerAngle);
+		CVector wheelFwd = Multiply3x3(car->GetMatrix(), CVector(-s, c, 0.0f));
+		CVector wheelRight = Multiply3x3(car->GetMatrix(), CVector(c, s, 0.0f));
+
+		if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f){
+			fThrust = FindFrontWheelThrust(car, acceleration);
+
+			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_FRONT_LEFT, traction);
+			WheelState[CARWHEEL_FRONT_LEFT] = car->m_aWheelState[CARWHEEL_FRONT_LEFT];
+
+			if(car->Damage.GetWheelStatus(CARWHEEL_FRONT_LEFT) == WHEEL_STATUS_BURST)
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_FRONT_LEFT], contactPoints[CARWHEEL_FRONT_LEFT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasFront,
+					adhesion*tractionBiasFront*car->Damage.m_fWheelDamageEffect,
+					CARWHEEL_FRONT_LEFT,
+					&car->m_aWheelSpeed[CARWHEEL_FRONT_LEFT],
+					&WheelState[CARWHEEL_FRONT_LEFT],
+					WHEEL_STATUS_BURST);
+			else
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_FRONT_LEFT], contactPoints[CARWHEEL_FRONT_LEFT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasFront,
+					adhesion*tractionBiasFront,
+					CARWHEEL_FRONT_LEFT,
+					&car->m_aWheelSpeed[CARWHEEL_FRONT_LEFT],
+					&WheelState[CARWHEEL_FRONT_LEFT],
+					WHEEL_STATUS_OK);
+		}
+
+		if(car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
+			fThrust = FindFrontWheelThrust(car, acceleration);
+
+			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_FRONT_RIGHT, traction);
+			WheelState[CARWHEEL_FRONT_RIGHT] = car->m_aWheelState[CARWHEEL_FRONT_RIGHT];
+
+			if(car->Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_FRONT_RIGHT], contactPoints[CARWHEEL_FRONT_RIGHT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasFront,
+					adhesion*tractionBiasFront*car->Damage.m_fWheelDamageEffect,
+					CARWHEEL_FRONT_RIGHT,
+					&car->m_aWheelSpeed[CARWHEEL_FRONT_RIGHT],
+					&WheelState[CARWHEEL_FRONT_RIGHT],
+					WHEEL_STATUS_BURST);
+			else
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_FRONT_RIGHT], contactPoints[CARWHEEL_FRONT_RIGHT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasFront,
+					adhesion*tractionBiasFront,
+					CARWHEEL_FRONT_RIGHT,
+					&car->m_aWheelSpeed[CARWHEEL_FRONT_RIGHT],
+					&WheelState[CARWHEEL_FRONT_RIGHT],
+					WHEEL_STATUS_OK);
+		}
+	}
+
+	// Process front wheels off ground
+
+	SpinFrontWheelsInAir(car, acceleration);
+
+	// Process rear wheels
+
+	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
+		CVector wheelFwd = car->GetForward();
+		CVector wheelRight = car->GetRight();
+
+#ifdef FIX_BUGS
+		// Not sure if this is needed, but brake usually has timestep as a factor
+		if(car->bIsHandbrakeOn)
+			brake = 20000.0f * CTimer::GetTimeStepFix();
+#else
+		if(car->bIsHandbrakeOn)
+			brake = 20000.0f;
+#endif
+
+		if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
+			fThrust = FindRearWheelThrust(car, acceleration);
+
+			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_REAR_LEFT, traction);
+			WheelState[CARWHEEL_REAR_LEFT] = car->m_aWheelState[CARWHEEL_REAR_LEFT];
+
+			if(car->Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_REAR_LEFT], contactPoints[CARWHEEL_REAR_LEFT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasRear,
+					adhesion*tractionBiasRear*car->Damage.m_fWheelDamageEffect,
+					CARWHEEL_REAR_LEFT,
+					&car->m_aWheelSpeed[CARWHEEL_REAR_LEFT],
+					&WheelState[CARWHEEL_REAR_LEFT],
+					WHEEL_STATUS_BURST);
+			else
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_REAR_LEFT], contactPoints[CARWHEEL_REAR_LEFT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasRear,
+					adhesion*tractionBiasRear,
+					CARWHEEL_REAR_LEFT,
+					&car->m_aWheelSpeed[CARWHEEL_REAR_LEFT],
+					&WheelState[CARWHEEL_REAR_LEFT],
+					WHEEL_STATUS_OK);
+		}
+
+		if(car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
+			fThrust = FindRearWheelThrust(car, acceleration);
+
+			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_REAR_RIGHT, traction);
+			WheelState[CARWHEEL_REAR_RIGHT] = car->m_aWheelState[CARWHEEL_REAR_RIGHT];
+
+			if(car->Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_REAR_RIGHT], contactPoints[CARWHEEL_REAR_RIGHT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasRear,
+					adhesion*tractionBiasRear*car->Damage.m_fWheelDamageEffect,
+					CARWHEEL_REAR_RIGHT,
+					&car->m_aWheelSpeed[CARWHEEL_REAR_RIGHT],
+					&WheelState[CARWHEEL_REAR_RIGHT],
+					WHEEL_STATUS_BURST);
+			else
+				car->ProcessWheel(wheelFwd, wheelRight,
+					contactSpeeds[CARWHEEL_REAR_RIGHT], contactPoints[CARWHEEL_REAR_RIGHT],
+					car->m_nWheelsOnGround, fThrust,
+					brake*brakeBiasRear,
+					adhesion*tractionBiasRear,
+					CARWHEEL_REAR_RIGHT,
+					&car->m_aWheelSpeed[CARWHEEL_REAR_RIGHT],
+					&WheelState[CARWHEEL_REAR_RIGHT],
+					WHEEL_STATUS_OK);
+		}
+	}
+
+	// Process rear wheels off ground
+
+	SpinRearWheelsInAir(car, acceleration);
+
+	UpdateWheelPositions(car, situation.colModel);
+	for(i = 0; i < 4; i++)
+		car->m_aWheelState[i] = WheelState[i];
+
+	// Process horn
+
+	ProcessHorn(car);
+
+	// Flying
+
+	if(car->GetStatus() != STATUS_PLAYER && car->GetStatus() != STATUS_PLAYER_REMOTE && car->GetStatus() != STATUS_PHYSICS){
+		if(car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW)
+			car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0]-0.0005f, 0.0f);
+	}else if(IsFlyingDodo(car)){
+#ifdef ALT_DODO_CHEAT
+		if (car->bAltDodoCheat)
+			car->FlyingControl(FLIGHT_MODEL_SEAPLANE);
+		else
+#endif
+			car->FlyingControl(FLIGHT_MODEL_DODO);
+	}else if(car->GetModelIndex() == MI_MIAMI_RCBARON){
+		car->FlyingControl(FLIGHT_MODEL_RCPLANE);
+	}else if(IsControlledAsHelicopter(car)){
+#ifdef ALLCARSHELI_CHEAT
+		if (bAllCarCheat)
+			car->FlyingControl(FLIGHT_MODEL_HELI);
+		else
+#endif
+		{
+			SpinRotorAndFly(car);
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -243,261 +512,7 @@ CAutomobile::ProcessControl(void)
 		ResetCollision(this);
 	}else{
 
-		// This has to be done if ProcessEntityCollision wasn't called
-		MoveAgainWhileColliding(this);
-
-		CPhysical::ProcessControl();
-
-		ProcessBuoyancy();
-
-		// Rescale spring ratios, i.e. subtract wheel radius
-		RescaleSpringRatios(this);
-
-		float fwdSpeed = Abs(DotProduct(m_vecMoveSpeed, GetForward()));
-		CVector contactPoints[4];	// relative to model
-		CVector contactSpeeds[4];	// speed at contact points
-		CVector springDirections[4];	// normalized, in world space
-
-		for(i = 0; i < 4; i++){
-			// Set spring under certain circumstances
-			SetSpringOfDamagedWheel(this, i, fwdSpeed);
-
-			// get points and directions if spring is compressed
-			FindSpringDirection(this, colModel, i, { springDirections, contactPoints });
-		}
-
-		// Make springs push up vehicle
-		PushUpWithSprings(this, colModel, springDirections, contactPoints);
-
-		// Get speed at contact points
-		for(i = 0; i < 4; i++){
-			contactSpeeds[i] = GetSpeed(contactPoints[i]);
-			if(m_aGroundPhysical[i]){
-				// subtract movement of physical we're standing on
-				contactSpeeds[i] -= m_aGroundPhysical[i]->GetSpeed(m_aGroundOffset[i]);
-#ifndef FIX_BUGS
-				// this shouldn't be reset because we still need it below
-				m_aGroundPhysical[i] = nil;
-#endif
-			}
-		}
-
-		// dampen springs
-		DampenSprings(this, springDirections, contactPoints, contactSpeeds);
-
-		// Get speed at contact points again
-		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
-
-
-		float acceleration = FindDriveAcceleration(this, strongGrip1, fwdSpeed);
-
-		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
-		bool neutralHandling = !!(pHandling->Flags & HANDLING_NEUTRALHANDLING);
-		float brakeBiasFront = neutralHandling ? 1.0f : 2.0f*pHandling->fBrakeBias;
-		float brakeBiasRear  = neutralHandling ? 1.0f : 2.0f*(1.0f-pHandling->fBrakeBias);
-		float tractionBiasFront = neutralHandling ? 1.0f : 2.0f*pHandling->fTractionBias;
-		float tractionBiasRear  = neutralHandling ? 1.0f : 2.0f-tractionBiasFront;
-
-		// Count how many wheels are touching the ground
-
-		m_nWheelsOnGround = 0;
-		m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
-		m_nDriveWheelsOnGround = 0;
-
-		for(i = 0; i < 4; i++){
-			UpdateWheelTimer(this, i);
-		}
-
-		float traction = FindTraction(this);
-		if(CVehicle::bCheat3)
-			traction *= 4.0f;
-
-		if(FindPlayerVehicle() && FindPlayerVehicle() == this){
-			ActivateBombOfPlayer(this);
-		}else if(strongGrip1 || CVehicle::bCheat3){
-			ImproveGrip(strongGrip2, traction, acceleration);
-		}
-
-		static float fThrust;
-		static tWheelState WheelState[4];
-
-		// Process front wheels on ground
-
-		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-			float s = Sin(m_fSteerAngle);
-			float c = Cos(m_fSteerAngle);
-			CVector wheelFwd = Multiply3x3(GetMatrix(), CVector(-s, c, 0.0f));
-			CVector wheelRight = Multiply3x3(GetMatrix(), CVector(c, s, 0.0f));
-
-			if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f){
-				fThrust = FindFrontWheelThrust(this, acceleration);
-
-				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_LEFT, traction);
-				WheelState[CARWHEEL_FRONT_LEFT] = m_aWheelState[CARWHEEL_FRONT_LEFT];
-
-				if(Damage.GetWheelStatus(CARWHEEL_FRONT_LEFT) == WHEEL_STATUS_BURST)
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_FRONT_LEFT], contactPoints[CARWHEEL_FRONT_LEFT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasFront,
-						adhesion*tractionBiasFront*Damage.m_fWheelDamageEffect,
-						CARWHEEL_FRONT_LEFT,
-						&m_aWheelSpeed[CARWHEEL_FRONT_LEFT],
-						&WheelState[CARWHEEL_FRONT_LEFT],
-						WHEEL_STATUS_BURST);
-				else
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_FRONT_LEFT], contactPoints[CARWHEEL_FRONT_LEFT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasFront,
-						adhesion*tractionBiasFront,
-						CARWHEEL_FRONT_LEFT,
-						&m_aWheelSpeed[CARWHEEL_FRONT_LEFT],
-						&WheelState[CARWHEEL_FRONT_LEFT],
-						WHEEL_STATUS_OK);
-			}
-
-			if(m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-				fThrust = FindFrontWheelThrust(this, acceleration);
-
-				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_RIGHT, traction);
-				WheelState[CARWHEEL_FRONT_RIGHT] = m_aWheelState[CARWHEEL_FRONT_RIGHT];
-
-				if(Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_FRONT_RIGHT], contactPoints[CARWHEEL_FRONT_RIGHT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasFront,
-						adhesion*tractionBiasFront*Damage.m_fWheelDamageEffect,
-						CARWHEEL_FRONT_RIGHT,
-						&m_aWheelSpeed[CARWHEEL_FRONT_RIGHT],
-						&WheelState[CARWHEEL_FRONT_RIGHT],
-						WHEEL_STATUS_BURST);
-				else
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_FRONT_RIGHT], contactPoints[CARWHEEL_FRONT_RIGHT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasFront,
-						adhesion*tractionBiasFront,
-						CARWHEEL_FRONT_RIGHT,
-						&m_aWheelSpeed[CARWHEEL_FRONT_RIGHT],
-						&WheelState[CARWHEEL_FRONT_RIGHT],
-						WHEEL_STATUS_OK);
-			}
-		}
-
-		// Process front wheels off ground
-
-		SpinFrontWheelsInAir(this, acceleration);
-
-		// Process rear wheels
-
-		if(m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-			CVector wheelFwd = GetForward();
-			CVector wheelRight = GetRight();
-
-#ifdef FIX_BUGS
-			// Not sure if this is needed, but brake usually has timestep as a factor
-			if(bIsHandbrakeOn)
-				brake = 20000.0f * CTimer::GetTimeStepFix();
-#else
-			if(bIsHandbrakeOn)
-				brake = 20000.0f;
-#endif
-
-			if(m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
-				fThrust = FindRearWheelThrust(this, acceleration);
-
-				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_LEFT, traction);
-				WheelState[CARWHEEL_REAR_LEFT] = m_aWheelState[CARWHEEL_REAR_LEFT];
-
-				if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_REAR_LEFT], contactPoints[CARWHEEL_REAR_LEFT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasRear,
-						adhesion*tractionBiasRear*Damage.m_fWheelDamageEffect,
-						CARWHEEL_REAR_LEFT,
-						&m_aWheelSpeed[CARWHEEL_REAR_LEFT],
-						&WheelState[CARWHEEL_REAR_LEFT],
-						WHEEL_STATUS_BURST);
-				else
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_REAR_LEFT], contactPoints[CARWHEEL_REAR_LEFT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasRear,
-						adhesion*tractionBiasRear,
-						CARWHEEL_REAR_LEFT,
-						&m_aWheelSpeed[CARWHEEL_REAR_LEFT],
-						&WheelState[CARWHEEL_REAR_LEFT],
-						WHEEL_STATUS_OK);
-			}
-
-			if(m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-				fThrust = FindRearWheelThrust(this, acceleration);
-
-				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_RIGHT, traction);
-				WheelState[CARWHEEL_REAR_RIGHT] = m_aWheelState[CARWHEEL_REAR_RIGHT];
-
-				if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_REAR_RIGHT], contactPoints[CARWHEEL_REAR_RIGHT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasRear,
-						adhesion*tractionBiasRear*Damage.m_fWheelDamageEffect,
-						CARWHEEL_REAR_RIGHT,
-						&m_aWheelSpeed[CARWHEEL_REAR_RIGHT],
-						&WheelState[CARWHEEL_REAR_RIGHT],
-						WHEEL_STATUS_BURST);
-				else
-					ProcessWheel(wheelFwd, wheelRight,
-						contactSpeeds[CARWHEEL_REAR_RIGHT], contactPoints[CARWHEEL_REAR_RIGHT],
-						m_nWheelsOnGround, fThrust,
-						brake*brakeBiasRear,
-						adhesion*tractionBiasRear,
-						CARWHEEL_REAR_RIGHT,
-						&m_aWheelSpeed[CARWHEEL_REAR_RIGHT],
-						&WheelState[CARWHEEL_REAR_RIGHT],
-						WHEEL_STATUS_OK);
-			}
-		}
-
-		// Process rear wheels off ground
-
-		SpinRearWheelsInAir(this, acceleration);
-
-		UpdateWheelPositions(this, colModel);
-		for(i = 0; i < 4; i++)
-			m_aWheelState[i] = WheelState[i];
-
-		// Process horn
-
-		ProcessHorn(this);
-
-		// Flying
-
-		if(GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PHYSICS){
-			if(GetModelIndex() == MI_MIAMI_RCRAIDER || GetModelIndex() == MI_MIAMI_SPARROW)
-				m_aWheelSpeed[0] = Max(m_aWheelSpeed[0]-0.0005f, 0.0f);
-		}else if(IsFlyingDodo(this)){
-#ifdef ALT_DODO_CHEAT
-			if (bAltDodoCheat)
-				FlyingControl(FLIGHT_MODEL_SEAPLANE);
-			else
-#endif
-				FlyingControl(FLIGHT_MODEL_DODO);
-		}else if(GetModelIndex() == MI_MIAMI_RCBARON){
-			FlyingControl(FLIGHT_MODEL_RCPLANE);
-		}else if(IsControlledAsHelicopter(this)){
-#ifdef ALLCARSHELI_CHEAT
-			if (bAllCarCheat)
-				FlyingControl(FLIGHT_MODEL_HELI);
-			else
-#endif
-			{
-				SpinRotorAndFly(this);
-			}
-		}
+		MoveCarByPhysics(this, brake, { colModel, strongGrip1, strongGrip2 });
 	}
 
 
