@@ -270,6 +270,30 @@ int8 CRunningScript::CreateCar()
 	return 0;
 }
 
+int8 CRunningScript::IsCharInArea3D()
+{
+	CollectParameters(&m_nIp, 8);
+	CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(ped);
+	CVehicle* vehicle;
+	vehicle = FindVehicleOfPed(ped);
+	float x1 = *(float*)&ScriptParams[1];
+	float y1 = *(float*)&ScriptParams[2];
+	float z1 = *(float*)&ScriptParams[3];
+	float x2 = *(float*)&ScriptParams[4];
+	float y2 = *(float*)&ScriptParams[5];
+	float z2 = *(float*)&ScriptParams[6];
+	if (vehicle)
+		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
+	else
+		UpdateCompareFlag(ped->IsWithinArea(x1, y1, z1, x2, y2, z2));
+	if (ScriptParams[7])
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
+	if (CTheScripts::DbgFlag)
+		CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -672,28 +696,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		return 0;
 	}
 	case COMMAND_IS_CHAR_IN_AREA_3D:
-	{
-		CollectParameters(&m_nIp, 8);
-		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(ped);
-		CVehicle* vehicle;
-		vehicle = FindVehicleOfPed(ped);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float z1 = *(float*)&ScriptParams[3];
-		float x2 = *(float*)&ScriptParams[4];
-		float y2 = *(float*)&ScriptParams[5];
-		float z2 = *(float*)&ScriptParams[6];
-		if (vehicle)
-			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
-		else
-			UpdateCompareFlag(ped->IsWithinArea(x1, y1, z1, x2, y2, z2));
-		if (ScriptParams[7])
-			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
-		if (CTheScripts::DbgFlag)
-			CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);
-		return 0;
-	}
+		return IsCharInArea3D();
 	case COMMAND_CREATE_CAR:
 		return CreateCar();
 	case COMMAND_DELETE_CAR:
