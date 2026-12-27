@@ -48,22 +48,6 @@ void CReplay::StorePedUpdate(CPed *ped, int id)
 	Record.m_nOffset += sizeof(tPedUpdatePacket);
 }
 
-static void
-StoreSecondAnim(CStoredAnimationState *state, CAnimBlendAssociation* second, float blend_amount)
-{
-	if (second) {
-		state->secAnimId = second->animId;
-		state->secTime = 255.0f / 4.0f * Clamp(second->currentTime, 0.0f, 4.0f);
-		state->secSpeed = 255.0f / 3.0f * Clamp(second->speed, 0.0f, 3.0f);
-		state->blendAmount = 255.0f / 2.0f * Clamp(blend_amount, 0.0f, 2.0f);
-	}else{
-		state->secAnimId = 0;
-		state->secTime = 0;
-		state->secSpeed = 0;
-		state->blendAmount = 0;
-	}
-}
-
 void CReplay::StorePedAnimation(CPed *ped, CStoredAnimationState *state)
 {
 	CAnimBlendAssociation* second;
@@ -78,7 +62,17 @@ void CReplay::StorePedAnimation(CPed *ped, CStoredAnimationState *state)
 		state->time = 0;
 		state->speed = 85;
 	}
-	StoreSecondAnim(state, second, blend_amount);
+	if (second) {
+		state->secAnimId = second->animId;
+		state->secTime = 255.0f / 4.0f * Clamp(second->currentTime, 0.0f, 4.0f);
+		state->secSpeed = 255.0f / 3.0f * Clamp(second->speed, 0.0f, 3.0f);
+		state->blendAmount = 255.0f / 2.0f * Clamp(blend_amount, 0.0f, 2.0f);
+	}else{
+		state->secAnimId = 0;
+		state->secTime = 0;
+		state->secSpeed = 0;
+		state->blendAmount = 0;
+	}
 	CAnimBlendAssociation* partial = RpAnimBlendClumpGetMainPartialAssociation((RpClump*)ped->m_rwObject);
 	if (partial) {
 		state->partAnimId = partial->animId;
