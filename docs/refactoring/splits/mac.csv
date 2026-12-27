@@ -108,3 +108,4 @@ src/control/TrafficLightsScan.cpp,src/control/TrafficLights.cpp,29ea1fc16e
 src/core/ControllerActionType.cpp,src/core/ControllerConfigConflicts.cpp,4b3826fe17
 src/core/ControllerMenuButtons.cpp,src/core/ControllerButtons.cpp,06885e6411
 src/core/GameRestart.cpp,src/core/GameStart.cpp,057c94fe23
+src/control/CarCtrlWeaveAngle.cpp,src/control/CarCtrlWeave.cpp,778f8ba0a5
