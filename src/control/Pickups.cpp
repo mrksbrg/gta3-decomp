@@ -191,14 +191,6 @@ GiveFoundWeapon(CPickup *pickup, CPlayerPed *player)
 	DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON, pickup->m_pObject->GetModelIndex() - MI_GRENADE);
 }
 
-static void
-RemoveObject(CPickup *pickup)
-{
-	CWorld::Remove(pickup->m_pObject);
-	delete pickup->m_pObject;
-	pickup->m_pObject = nil;
-}
-
 void
 CPickup::BuyInShop(CPlayerPed *player, int playerId, bool &result)
 {
@@ -212,7 +204,9 @@ CPickup::BuyInShop(CPlayerPed *player, int playerId, bool &result)
 			DMAudio.PlayFrontEndSound(SOUND_PICKUP_WEAPON_BOUGHT, m_pObject->GetModelIndex() - MI_GRENADE);
 		}
 		result = true;
-		RemoveObject(this);
+		CWorld::Remove(m_pObject);
+		delete m_pObject;
+		m_pObject = nil;
 		m_nTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		m_bRemoved = true;
 	}
@@ -239,7 +233,9 @@ CPickup::TakeFromStreet(CPlayerPed *player, CVehicle *vehicle, int playerId, boo
 	SetRespawnTimer(this);
 
 	result = true;
-	RemoveObject(this);
+	CWorld::Remove(m_pObject);
+	delete m_pObject;
+	m_pObject = nil;
 	m_bRemoved = true;
 }
 
@@ -570,7 +566,9 @@ CPickups::RemoveAllFloatingPickups()
 	for (int i = 0; i < NUMPICKUPS; i++) {
 		if (aPickUps[i].m_eType == PICKUP_FLOATINGPACKAGE || aPickUps[i].m_eType == PICKUP_FLOATINGPACKAGE_FLOATING) {
 			if (aPickUps[i].m_pObject) {
-				RemoveObject(&aPickUps[i]);
+				CWorld::Remove(aPickUps[i].m_pObject);
+				delete aPickUps[i].m_pObject;
+				aPickUps[i].m_pObject = nil;
 			}
 		}
 	}
@@ -583,7 +581,9 @@ CPickups::RemovePickUp(int32 pickupIndex)
 	if (index == -1) return;
 
 	if (aPickUps[index].m_pObject) {
-		RemoveObject(&aPickUps[index]);
+		CWorld::Remove(aPickUps[index].m_pObject);
+		delete aPickUps[index].m_pObject;
+		aPickUps[index].m_pObject = nil;
 	}
 	aPickUps[index].m_eType = PICKUP_NONE;
 	aPickUps[index].m_bRemoved = true;
