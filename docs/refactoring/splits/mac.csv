@@ -293,3 +293,4 @@ src/control/Script5DebugDraw.cpp,src/control/Script5Debug.cpp,80319e012f
 src/audio/AudioLogicVehicleSirens.cpp,src/audio/AudioLogicVehicleSignals.cpp,5b2c7e9738
 src/audio/AudioLogicPedCommentSetup.cpp,src/audio/AudioLogicPedComments.cpp,e228338ccf
 src/audio/AudioLogicBridge.cpp,src/audio/AudioLogicWorld.cpp,e09fbce366
+src/audio/AudioQueueFading.cpp,src/audio/AudioQueueHelpers.cpp,7a5deac1f9
