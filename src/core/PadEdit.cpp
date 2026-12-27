@@ -156,26 +156,13 @@ EditHighPadDigitKeys(int32 *pRsKeys)
 static void
 EditPadDigitKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetPadEnterJustDown() )
-		*pRsKeys = rsPADENTER;
-
-	if ( CPad::GetPad(0)->GetPadDelJustDown() )
-		*pRsKeys = rsPADDEL;
-
-	if ( CPad::GetPad(0)->GetPad1JustDown() )
-		*pRsKeys = rsPADEND;
-
-	if ( CPad::GetPad(0)->GetPad2JustDown() )
-		*pRsKeys = rsPADDOWN;
-
-	if ( CPad::GetPad(0)->GetPad3JustDown() )
-		*pRsKeys = rsPADPGDN;
-
-	if ( CPad::GetPad(0)->GetPad4JustDown() )
-		*pRsKeys = rsPADLEFT;
-
-	if ( CPad::GetPad(0)->GetPad5JustDown() )
-		*pRsKeys = rsPAD5;
+	TakeKeyIfDown(CPad::GetPad(0)->GetPadEnterJustDown(), rsPADENTER, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPadDelJustDown(), rsPADDEL, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPad1JustDown(), rsPADEND, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPad2JustDown(), rsPADDOWN, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPad3JustDown(), rsPADPGDN, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPad4JustDown(), rsPADLEFT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetPad5JustDown(), rsPAD5, pRsKeys);
 
 	EditHighPadDigitKeys(pRsKeys);
 }
