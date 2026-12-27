@@ -152,6 +152,43 @@ SayThatRepaintIsFree(void)
 		CGarages::TriggerMessage("GA_16", -1, 4000, -1); // Respray is complementary.
 }
 
+static void
+FinishRespray(CGarage *garage)
+{
+	garage->m_eGarageState = GS_OPENING;
+	DMAudio.PlayFrontEndSound(SOUND_GARAGE_OPENING, 1);
+	bool bTakeMoney = false;
+	if (FindPlayerPed()->m_pWanted->GetWantedLevel() != 0)
+		bTakeMoney = true;
+	FindPlayerPed()->m_pWanted->Reset();
+	CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
+	FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
+#ifdef FIX_BUGS
+	bool bChangedColour = false;
+#else
+	bool bChangedColour;
+#endif
+	if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
+		if (FindPlayerVehicle()->m_fHealth < FREE_RESPRAY_HEALTH_THRESHOLD)
+			bTakeMoney = true;
+		RepairPlayersCar();
+		bChangedColour = false;
+		if (!((CAutomobile*)(FindPlayerVehicle()))->bFixedColour) {
+			bChangedColour = ChangeColourOfPlayersCar(garage);
+		}
+		garage->CenterCarInGarage(FindPlayerVehicle());
+	}
+	if (bTakeMoney) {
+		if (!CGarages::RespraysAreFree)
+			CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - RESPRAY_PRICE);
+		CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
+	}
+	else if (bChangedColour) {
+		SayThatRepaintIsFree();
+	}
+	garage->m_bResprayHappened = true;
+}
+
 void CGarage::UpdatePaintShop()
 {
 	switch (m_eGarageState) {
@@ -183,38 +220,7 @@ void CGarage::UpdatePaintShop()
 		break;
 	case GS_FULLYCLOSED:
 		if (CTimer::GetTimeInMilliseconds() > m_nTimeToStartAction) {
-			m_eGarageState = GS_OPENING;
-			DMAudio.PlayFrontEndSound(SOUND_GARAGE_OPENING, 1);
-			bool bTakeMoney = false;
-			if (FindPlayerPed()->m_pWanted->GetWantedLevel() != 0)
-				bTakeMoney = true;
-			FindPlayerPed()->m_pWanted->Reset();
-			CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_GARAGE);
-			FindPlayerPed()->m_pWanted->m_bIgnoredByCops = false;
-#ifdef FIX_BUGS
-			bool bChangedColour = false;
-#else
-			bool bChangedColour;
-#endif
-			if (FindPlayerVehicle() && FindPlayerVehicle()->IsCar()) {
-				if (FindPlayerVehicle()->m_fHealth < FREE_RESPRAY_HEALTH_THRESHOLD)
-					bTakeMoney = true;
-				RepairPlayersCar();
-				bChangedColour = false;
-				if (!((CAutomobile*)(FindPlayerVehicle()))->bFixedColour) {
-					bChangedColour = ChangeColourOfPlayersCar(this);
-				}
-				CenterCarInGarage(FindPlayerVehicle());
-			}
-			if (bTakeMoney) {
-				if (!CGarages::RespraysAreFree)
-					CWorld::Players[CWorld::PlayerInFocus].m_nMoney = Max(0, CWorld::Players[CWorld::PlayerInFocus].m_nMoney - RESPRAY_PRICE);
-				CGarages::TriggerMessage("GA_2", -1, 4000, -1); // New engine and paint job. The cops won't recognize you!
-			}
-			else if (bChangedColour) {
-				SayThatRepaintIsFree();
-			}
-			m_bResprayHappened = true;
+			FinishRespray(this);
 		}
 		CallOffChaseAround(this);
 		break;
