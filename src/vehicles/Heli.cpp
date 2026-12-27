@@ -647,6 +647,14 @@ IsReadyToShootSinceNow(CHeli *heli, int shootTimeout)
 }
 
 static void
+WaitUntilPlayerIsSeen(CHeli *heli)
+{
+	heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+	if (heli->m_heliStatus == HELI_STATUS_HOVER)
+		heli->m_heliStatus = HELI_STATUS_HOVER2;
+}
+
+static void
 CheckLineOfSight(CHeli *heli, int shootTimeout)
 {
 	// Check if line of sight is clear
@@ -656,9 +664,7 @@ CheckLineOfSight(CHeli *heli, int shootTimeout)
 				heli->m_heliStatus = HELI_STATUS_HOVER;
 		}
 		else {
-			heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
-			if (heli->m_heliStatus == HELI_STATUS_HOVER)
-				heli->m_heliStatus = HELI_STATUS_HOVER2;
+			WaitUntilPlayerIsSeen(heli);
 		}
 	}
 }

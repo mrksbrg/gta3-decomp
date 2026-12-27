@@ -3401,3 +3401,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,MoveAroundWalls,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,P,CheckLineOfSight,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: ShootWhenInSight differs; ShootWhenInSight is new
+2026-12-27,,E,CheckLineOfSight,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
