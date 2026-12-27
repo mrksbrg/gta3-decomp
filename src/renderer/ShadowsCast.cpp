@@ -427,6 +427,19 @@ PrintShadowEntity(CEntity *pEntity, CColModel *pCol)
 }
 #endif
 
+static void
+KeepOrDrawShadowPoly(const CShadowToCast &shadow, int32 numVerts, CVector *List, CVector *Texture)
+{
+	if ( shadow.ppPolyBunch != NULL )
+	{
+		StoreShadowPolyBunch(shadow.ppPolyBunch, numVerts, List, Texture);
+	}
+	else
+	{
+		AddShadowPolyToBuffer(numVerts, List, Texture, { shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fScale });
+	}
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity, const CShadowToCast &shadow)
 {	
@@ -498,13 +511,6 @@ CShadows::CastShadowEntity(CEntity *pEntity, const CShadowToCast &shadow)
 		PlaceShadowPolyOnTriangle(pEntity, { pColTriPlanes, i }, PointA, { numVerts3, List });
 
 		
-		if ( shadow.ppPolyBunch != NULL )
-		{
-			StoreShadowPolyBunch(shadow.ppPolyBunch, numVerts3, List, Texture);
-		}
-		else
-		{
-			AddShadowPolyToBuffer(numVerts3, List, Texture, { shadow.nIntensity, shadow.nRed, shadow.nGreen, shadow.nBlue, shadow.fScale });
-		}
+		KeepOrDrawShadowPoly(shadow, numVerts3, List, Texture);
 	}
 }
