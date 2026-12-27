@@ -180,20 +180,11 @@ EditShiftAndCtrlKeys(int32 *pRsKeys)
 static void
 EditAltAndWinKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetLeftAltJustDown() )
-		*pRsKeys = rsLALT;
-
-	if ( CPad::GetPad(0)->GetRightAltJustDown() )
-		*pRsKeys = rsRALT;
-
-	if ( CPad::GetPad(0)->GetLeftWinJustDown() )
-		*pRsKeys = rsLWIN;
-
-	if ( CPad::GetPad(0)->GetRightWinJustDown() )
-		*pRsKeys = rsRWIN;
-
-	if ( CPad::GetPad(0)->GetAppsJustDown() )
-		*pRsKeys = rsAPPS;
+	TakeKeyIfDown(CPad::GetPad(0)->GetLeftAltJustDown(), rsLALT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetRightAltJustDown(), rsRALT, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetLeftWinJustDown(), rsLWIN, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetRightWinJustDown(), rsRWIN, pRsKeys);
+	TakeKeyIfDown(CPad::GetPad(0)->GetAppsJustDown(), rsAPPS, pRsKeys);
 }
 
 static void
