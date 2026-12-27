@@ -201,6 +201,14 @@ int8 CRunningScript::SetCarOnlyDamagedByPlayer()
 	return 0;
 }
 
+int8 CRunningScript::GetNumOfModelsKilledByPlayer()
+{
+	CollectParameters(&m_nIp, 1);
+	ScriptParams[0] = CDarkel::QueryModelsKilledByPlayer(ScriptParams[0]);
+	StoreParameters(&m_nIp, 1);
+	return 0;
+}
+
 int8 CRunningScript::ProcessCommands600To699(int32 command)
 {
 	switch (command){
@@ -534,10 +542,7 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 		CDarkel::ResetModelsKilledByPlayer();
 		return 0;
 	case COMMAND_GET_NUM_OF_MODELS_KILLED_BY_PLAYER:
-		CollectParameters(&m_nIp, 1);
-		ScriptParams[0] = CDarkel::QueryModelsKilledByPlayer(ScriptParams[0]);
-		StoreParameters(&m_nIp, 1);
-		return 0;
+		return GetNumOfModelsKilledByPlayer();
 	case COMMAND_ACTIVATE_GARAGE:
 		CollectParameters(&m_nIp, 1);
 		CGarages::ActivateGarage(ScriptParams[0]);
