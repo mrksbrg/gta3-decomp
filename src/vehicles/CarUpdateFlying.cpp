@@ -45,18 +45,24 @@ SlowDownRotor(CAutomobile *car)
 		car->m_aWheelSpeed[0] = Max(car->m_aWheelSpeed[0]-0.0005f, 0.0f);
 }
 
+static void
+FlyDodo(CAutomobile *car)
+{
+#ifdef ALT_DODO_CHEAT
+	if (car->bAltDodoCheat)
+		car->FlyingControl(FLIGHT_MODEL_SEAPLANE);
+	else
+#endif
+		car->FlyingControl(FLIGHT_MODEL_DODO);
+}
+
 void
 ControlFlying(CAutomobile *car)
 {
 	if(IsNotDriven(car)){
 		SlowDownRotor(car);
 	}else if(IsFlyingDodo(car)){
-#ifdef ALT_DODO_CHEAT
-		if (car->bAltDodoCheat)
-			car->FlyingControl(FLIGHT_MODEL_SEAPLANE);
-		else
-#endif
-			car->FlyingControl(FLIGHT_MODEL_DODO);
+		FlyDodo(car);
 	}else if(car->GetModelIndex() == MI_MIAMI_RCBARON){
 		car->FlyingControl(FLIGHT_MODEL_RCPLANE);
 	}else if(IsControlledAsHelicopter(car)){
