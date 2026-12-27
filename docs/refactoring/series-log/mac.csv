@@ -211,4 +211,4 @@ mac-209,src/control/Script5Locate.cpp,smell Complex Method,2026-12-27 10:50,b39d
 mac-210,src/core/SurfaceTable.cpp,smell Complex Method,2026-12-27 10:52,e6d7c2a207,7.78,3,2026-12-27 10:53,eca1dc7ec8,8.27 9.24,kept
 mac-211,src/renderer/Credits.cpp,smell Large Method,2026-12-27 10:53,3585c7d751,8.2,12,2026-12-27 11:01,d31c546735,9.68 8.71,kept
 mac-212,src/control/GaragesDoors.cpp,smell Code Duplication,2026-12-27 11:01,d89c77c7c4,8.32,0,2026-12-27 11:01,56c3647a3d,8.32,undone
-mac-213,src/audio/AudioLogicPedComments.cpp,smell Large Method,2026-12-27 11:02,fb1ee7b247,6.32,,,,,open
+mac-213,src/audio/AudioLogicPedComments.cpp,smell Large Method,2026-12-27 11:02,fb1ee7b247,6.32,4,2026-12-27 11:04,1545cc2f87,6.48 10.0,kept
