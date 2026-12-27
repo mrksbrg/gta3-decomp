@@ -288,6 +288,17 @@ CReplay::PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddress
 	ProcessCarUpdate(CPools::GetVehiclePool()->GetSlot(vp->index), interpolation, buffer);
 }
 
+void
+CReplay::PlayBackBulletTrace(tBulletTracePacket *pb, CAddressInReplayBuffer *buffer)
+{
+	CBulletTraces::aTraces[pb->index].m_bInUse = true;
+	CBulletTraces::aTraces[pb->index].m_framesInUse = pb->frames;
+	CBulletTraces::aTraces[pb->index].m_lifeTime = pb->lifetime;
+	CBulletTraces::aTraces[pb->index].m_vecCurrentPos = pb->inf;
+	CBulletTraces::aTraces[pb->index].m_vecTargetPos = pb->sup;
+	buffer->m_nOffset += sizeof(tBulletTracePacket);
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -383,12 +394,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_BULLET_TRACES:
 		{
 			tBulletTracePacket* pb = (tBulletTracePacket*)&ptr[offset];
-			CBulletTraces::aTraces[pb->index].m_bInUse = true;
-			CBulletTraces::aTraces[pb->index].m_framesInUse = pb->frames;
-			CBulletTraces::aTraces[pb->index].m_lifeTime = pb->lifetime;
-			CBulletTraces::aTraces[pb->index].m_vecCurrentPos = pb->inf;
-			CBulletTraces::aTraces[pb->index].m_vecTargetPos = pb->sup;
-			buffer->m_nOffset += sizeof(tBulletTracePacket);
+			PlayBackBulletTrace(pb, buffer);
 		}
 		default:
 			break;
