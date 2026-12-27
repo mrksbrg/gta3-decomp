@@ -423,14 +423,20 @@ SayThatGarageIsFull(CGarage *garage)
 	}
 }
 
+static bool
+IsFarEnoughToClose(float distance)
+{
+	return distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_IN_CAR) ||
+		!FindPlayerVehicle() && distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_ON_FOOT);
+}
+
 static void
 CloseHideOutWithoutPlayer(CGarage *garage)
 {
 	float distance = garage->CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 	// Close car doors either if player is far, or if he is in vehicle and garage is full,
 	// or if player is very very far so that we can remove whatever is blocking garage door without him noticing
-	if ((distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_IN_CAR) ||
-		!FindPlayerVehicle() && distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_ON_FOOT)) &&
+	if (IsFarEnoughToClose(distance) &&
 		!garage->IsAnyCarBlockingDoor())
 		garage->m_eGarageState = GS_CLOSING;
 	else if (FindPlayerVehicle() &&
