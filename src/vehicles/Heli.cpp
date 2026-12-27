@@ -474,10 +474,16 @@ SlowDownAroundDam(CHeli *heli)
 		}
 }
 
+static bool
+IsTimeForNextBomb(CHeli *heli)
+{
+	return heli->m_heliType == HELI_TYPE_CATALINA && heli->m_pathState > 8 && (CTimer::GetTimeInMilliseconds()>>9) != (CTimer::GetPreviousTimeInMilliseconds()>>9);
+}
+
 static void
 DropBombsNearPlayer(CHeli *heli)
 {
-	if(heli->m_heliType == HELI_TYPE_CATALINA && heli->m_pathState > 8 && (CTimer::GetTimeInMilliseconds()>>9) != (CTimer::GetPreviousTimeInMilliseconds()>>9)){
+	if(IsTimeForNextBomb(heli)){
 		CVector bombPos = heli->GetPosition() - 60.0f*heli->m_vecMoveSpeed;
 		if(sq(FindPlayerCoors().x-bombPos.x) + sq(FindPlayerCoors().y-bombPos.y) < sq(35.0f)){
 			bool found;
