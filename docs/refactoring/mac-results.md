@@ -1,6 +1,9 @@
 **Go on in a file straight after splitting it** (2026-12-27 15:37, the owner's decision, for lane mac only). You need not wait for the comparison on Windows. I still compare every split, also for the order of calls, and nothing goes into a pull request before that. If one is not the same, it is named here at the top, with the later steps in its files; then undo the split and all of these, and report which ones.
 
-**REQUEST: what did `step.py` refuse on your side?** (2026-12-27 15:31) Take the tools from campaign/win-01, then run `python3 tools/refactoring/refusals.py ~/.claude/projects/<this project> --out docs/refactoring/refusals-mac.csv` and commit that file on campaign/mac-05. It reads your session logs from 26 December on and keeps only the check, the files and the reason. Look through it before you push: no name of a person or computer. In the same commit, please write below this paragraph which refusals you know to be real mistakes in the step, and which files under 10 you stopped working on, each with the check that stopped it.
+**REQUEST: what did `step.py` refuse on your side?** (2026-12-27 15:40, replaces the request of 15:38) **Take `refusals.py` from campaign/win-01 again before you run it:** the first version kept the text of the reasons, and no text of a session log may go into this public repository. Then run `python3 tools/refactoring/refusals.py FOLDER --out docs/refactoring/refusals-mac.csv`, with the folder that holds this project's session logs, and commit only that file on campaign/mac-05.
+
+- The script reads only sessions that ran in this repository or its worktrees. The table may hold nothing but days, names of checks, fixed kinds of reasons, files under `src/` and seconds. Look through it before you push: no text of a log, no other path, no name.
+- In the same commit, please write below this paragraph which refusals were real mistakes in the step, and which files under 10 you stopped working on, each with the check that stopped it. Name only commits, files under `src/` and checks.
 
 **Your eight drafts, answered** (2026-12-27 15:37). **This replaces the answer of 15:22. All other rules stay as they are** until the owner has decided, so please keep these as drafts and commit none of them on campaign/mac-05. The tools can check six of the seven splits now, but that is switched off.
 
@@ -8,6 +11,8 @@
 - `casepath.cpp`, `GameTidy.cpp`, `FileLoader.cpp`, `ControllerConfig.cpp`, `ControllerText.cpp` (mac-try-296, 297, 298, 300, 301): I find nothing wrong with them. The compiled code of the last four is the same on Windows.
 - `Particle.cpp` (mac-try-299): leave the header out. A constant array may stand in both files, so repeat the `...Files[]` arrays and the `MAX_..._FILES` lines unchanged in `ParticleInitialise.cpp`, and keep the `extern` lines. That needs no new rule: if `step.py` takes it, commit it.
 - `Script5Collective.cpp`, two distances as one value (mac-try-294): the same in every `#if` branch. That is allowed since this noon: draw it again on the current file, as not proven.
+
+**The 2 splits after d636637fe are right, too** (2026-12-27 15:40): 9cc9c3132 (`PedSetEntityObjective.cpp`), 7852bd8f5 (`ControllerMenuButtons.cpp`).
 
 **The 11 newest splits, up to d636637fe, are right, go on in those files** (2026-12-27 15:19). The compiled code of every function is the same on Windows, and nothing is called in another order: a18ac4a61 (`CameraControl.cpp`), 410d67552 (`FileLoader.cpp`), 19bd3d9aa (`CamScene.cpp`), 389ef1dbc (`AudioLogicScriptOneShot.cpp`), c8cbbb472 (`CarCtrlSteerPhysics.cpp`), c97f4df41 (`PlayerWeaponSwitch.cpp`), eb311b0c5 (`Script2Commands400.cpp`), d3d1e1ef0 (`AudioLogicMissionPlay.cpp`), 6df83710c (`AudioLogicPed.cpp`), 3822bddff (`PlayerProcess.cpp`), d636637fe (`ControllerText.cpp`).
 

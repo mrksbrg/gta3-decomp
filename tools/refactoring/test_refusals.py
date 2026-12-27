@@ -1,10 +1,12 @@
 """python -m unittest tools.refactoring.test_refusals"""
+import io
 import json
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import refusals  # noqa: E402
@@ -18,10 +20,14 @@ class Refusals(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
 
-    def log(self, name, *said):
+        known = mock.patch.object(refusals, "known", lambda: ({"scope", "guard", "score", "commit"}, {"src/core/Pad.cpp"}, ["c:/work/game"]))
+        known.start()
+        self.addCleanup(known.stop)
+
+    def log(self, name, *said, **more):
         with open(os.path.join(self.dir, name), "w", encoding="utf-8") as f:
             for when, kind, text in said:
-                f.write(json.dumps({"timestamp": when, "message": {"content": [{"type": kind, "content": [{"type": "text", "text": text}]}]}}) + "\n")
+                f.write(json.dumps({"timestamp": when, "cwd": more.get("cwd", "C:\\Work\\game\\src"), "message": {"content": [{"type": kind, "content": [{"type": "text", "text": text}]}]}}) + "\n")
             f.write("no json, \"tool_result\" scope \n")
 
     def test_what_is_counted(self):
@@ -33,10 +39,25 @@ class Refusals(unittest.TestCase):
         self.assertEqual(["src/core/Pad.cpp"] * 2, [r["files"] for r in rows])
         self.assertEqual({"scope": [0, 0], "guard": [1], "score": [2, 2], "commit": [6]}, dict(times))
 
-    def test_no_path_of_this_computer(self):
-        for text in ("C:\\Users\\somebody\\x.cpp", "/Users/somebody/x.cpp", "F:/Code/x.cpp", "/home/somebody/x"):
-            self.assertEqual("see PATH now", refusals.public("see %s now" % text))
-        self.assertEqual("src/core/Pad.cpp:12 is new", refusals.public("src/core/Pad.cpp:12 is new"))
+    def test_nothing_private_gets_out(self):
+        """planted: names, paths and words of a log in every place that a line of step.py has"""
+        self.log("a.jsonl", ("2026-12-26T10:00:00Z", "tool_result", "scope   ok, src/core/Pad.cpp, src/secret/Somebody.cpp of Somebody  [0s]\nsecret  Somebody  [1s]\n"
+                                                                    "score   FAIL: not better, says Somebody in C:\\Users\\Somebody\\x.cpp  [2s]\n"),
+                 ("2026-12-26T10:00:00Z", "tool_result", BAD.replace("8.00 -> 7.90", "Somebody's password")))
+        self.log("b.jsonl", ("2026-12-26T10:00:00Z", "tool_result", GOOD), cwd="C:\\Work\\game-of-somebody")  # another project
+        out, table = io.StringIO(), os.path.join(self.dir, "out.csv")
+        with mock.patch.object(sys, "stdout", out):
+            refusals.main([self.dir, "--out", table])
+        with open(table, encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(3, len(text.splitlines()))
+        for word in ("omebody", "ecret", "Users", "password", "C:"):
+            self.assertNotIn(word, text + out.getvalue())
+        self.assertIn("score does not rise", text)
+
+    def test_kinds_are_fixed(self):
+        self.assertEqual("other", refusals.kind("FAIL: Somebody's own words"))
+        self.assertEqual("other machine code", refusals.kind("FAIL: not the same code in x"))
 
 
 if __name__ == "__main__":
