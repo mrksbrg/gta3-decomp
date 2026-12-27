@@ -198,6 +198,31 @@ CCam::IsTargetInWater(const CVector &CamCoors)
 	return ((CPhysical*)CamTargetEntity)->bIsInWater;
 }
 
+static void
+PrintCamChoice(CCam *cam, char *buf)
+{
+	if(DebugCamMode != CCam::MODE_NONE){
+		switch(cam->Mode){
+		case CCam::MODE_FOLLOWPED:
+			sprintf(buf, "Debug:- Cam Choice1. No Locking, used as game default");
+			break;
+		case CCam::MODE_REACTION:
+			sprintf(buf, "Debug:- Cam Choice2. Reaction Cam On A String ");
+			sprintf(buf, "        Uses Locking Button LeftShoulder 1. ");	// lie
+			break;
+		case CCam::MODE_FOLLOW_PED_WITH_BIND:
+			sprintf(buf, "Debug:- Cam Choice3. Game ReactionCam with Locking ");
+			sprintf(buf, "        Uses Locking Button LeftShoulder 1. ");
+			break;
+		case CCam::MODE_CHRIS:
+			sprintf(buf, "Debug:- Cam Choice4. Chris's idea.  ");
+			sprintf(buf, "        Uses Locking Button LeftShoulder 1. ");
+			sprintf(buf, "        Also control the camera using the right analogue stick.");
+			break;
+		}
+	}
+}
+
 void
 CCam::PrintMode(void)
 {
@@ -228,26 +253,7 @@ CCam::PrintMode(void)
 		CDebug::PrintAt(buf, 2, 5);
 	}
 
-	if(DebugCamMode != MODE_NONE){
-		switch(Mode){
-		case MODE_FOLLOWPED:
-			sprintf(buf, "Debug:- Cam Choice1. No Locking, used as game default");
-			break;
-		case MODE_REACTION:
-			sprintf(buf, "Debug:- Cam Choice2. Reaction Cam On A String ");
-			sprintf(buf, "        Uses Locking Button LeftShoulder 1. ");	// lie
-			break;
-		case MODE_FOLLOW_PED_WITH_BIND:
-			sprintf(buf, "Debug:- Cam Choice3. Game ReactionCam with Locking ");
-			sprintf(buf, "        Uses Locking Button LeftShoulder 1. ");
-			break;
-		case MODE_CHRIS:
-			sprintf(buf, "Debug:- Cam Choice4. Chris's idea.  ");
-			sprintf(buf, "        Uses Locking Button LeftShoulder 1. ");
-			sprintf(buf, "        Also control the camera using the right analogue stick.");
-			break;
-		}
-	}
+	PrintCamChoice(this, buf);
 }
 
 // This code is really bad. wtf R*?
