@@ -179,6 +179,21 @@ SetUpRoadblockCar(CAutomobile *pVehicle, CMatrix &vehicleMatrix, float fModelRad
 		pVehicle->m_bSirenOrAlarm = true;
 }
 
+static void
+AddRoadblockCar(CAutomobile *pVehicle, uint8 nRoadblockType, int16 nRoadblockNode)
+{
+	if (pVehicle->GetUp().z > 0.94f) {
+		CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
+		CWorld::Add(pVehicle);
+		pVehicle->bCreateRoadBlockPeds = true;
+		pVehicle->m_nRoadblockType = nRoadblockType;
+		pVehicle->m_nRoadblockNode = nRoadblockNode;
+	}
+	else {
+		delete pVehicle;
+	}
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -227,16 +242,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 				continue;
 			CAutomobile *pVehicle = new CAutomobile(vehicleId, RANDOM_VEHICLE);
 			SetUpRoadblockCar(pVehicle, vehicleMatrix, fModelRadius);
-			if (pVehicle->GetUp().z > 0.94f) {
-				CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
-				CWorld::Add(pVehicle);
-				pVehicle->bCreateRoadBlockPeds = true;
-				pVehicle->m_nRoadblockType = nRoadblockType;
-				pVehicle->m_nRoadblockNode = nRoadblockNode;
-			}
-			else {
-				delete pVehicle;
-			}
+			AddRoadblockCar(pVehicle, nRoadblockType, nRoadblockNode);
 		}
 	}
 }
