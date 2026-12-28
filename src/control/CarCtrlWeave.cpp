@@ -17,19 +17,11 @@
 #define OBJECT_WIDTH_TO_WEAVE 0.3f
 #define PED_WIDTH_TO_WEAVE 0.8f
 
-struct SearchArea
-{
-	float x_inf;
-	float y_inf;
-	float x_sup;
-	float y_sup;
-};
-
 static bool
-IsOutsideArea(const CVector& position, const SearchArea &area)
+IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
 {
-	return position.x < area.x_inf || position.x > area.x_sup ||
-		position.y < area.y_inf || position.y > area.y_sup;
+	return position.x < x_inf || position.x > x_sup ||
+		position.y < y_inf || position.y > y_sup;
 }
 
 static bool
@@ -45,7 +37,7 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 		if (IsSkippedWhenWeaving(pTestVehicle, pTarget))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), { x_inf, y_inf, x_sup, y_sup }) ||
+		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), x_inf, y_inf, x_sup, y_sup) ||
 			Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pTestVehicle != pVehicle)
@@ -60,7 +52,7 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 		if (IsSkippedWhenWeaving(pPed, pTarget))
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pPed->GetPosition(), { x_inf, y_inf, x_sup, y_sup }) ||
+		if (IsOutsideArea(pPed->GetPosition(), x_inf, y_inf, x_sup, y_sup) ||
 			Abs(pPed->GetPosition().z - pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pPed->m_pCurSurface != pVehicle)
@@ -76,7 +68,7 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 		if (IsSkippedWhenWeaving(pObject, nil))
 			continue;
 		pObject->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pObject->GetPosition(), { x_inf, y_inf, x_sup, y_sup }) ||
+		if (IsOutsideArea(pObject->GetPosition(), x_inf, y_inf, x_sup, y_sup) ||
 			Abs(pObject->GetPosition().z - pVehicle->GetPosition().z) >= OBJECT_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pObject->GetUp().z > 0.9f)
