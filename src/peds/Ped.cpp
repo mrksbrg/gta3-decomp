@@ -455,13 +455,19 @@ ReturnToLastState(CPed *ped)
 	}
 }
 
+static bool
+IsAboutToGetUp(CPed *ped)
+{
+	return ped->m_nPedState == PED_GETUP && !ped->bGetUpAnimStarted;
+}
+
 void
 CPed::RestorePreviousState(void)
 {
 	if(!CanSetPedState() || m_nPedState == PED_FALL)
 		return;
 
-	if (m_nPedState == PED_GETUP && !bGetUpAnimStarted)
+	if (IsAboutToGetUp(this))
 		return;
 
 	if (InVehicle()) {
