@@ -287,3 +287,9 @@ Tried or read on the branch campaign/lap2-25, with the rule for steps that nothi
 | `src/peds/PedInvestigate.cpp`, `src/renderer/GlassPane.cpp` | the driver of the runs calls the function with the many arguments |
 | `src/weapons/WeaponSpread.cpp`, `src/peds/PedAlignToCar.cpp`, `src/entities/PhysicalSectorList.cpp` | the script that compares the words can't follow the step |
 | `src/audio/DMAudio.cpp`, `src/control/PathNodes.cpp` | drafts are ready and wait for a tool: a new `#include` for the struct, and addresses of variables that are set only by the call |
+| `src/core/Pad.cpp` | the four numbers of `StartShake_Distance` in a struct would bring the file to 10, but a call in `WeaponCar.cpp` asks for the player's vehicle several times in one list of arguments; waits for a check that allows several calls of a function that only reads |
+| `src/collision/ColTriangle.cpp` | `CColTriangle::Set` with its corners in a struct would bring the file to 10, but it has a parameter without a name, which the check of the arguments can't read |
+| `src/weapons/BulletInfo.cpp` | what a bullet does when it hits something: the script that compares the words can't follow the step |
+| `src/core/GameTidy.cpp` | a split needs one declaration in both files, and the file doesn't compile with `USE_CUSTOM_ALLOCATOR` switched on, before the change either |
+| `src/core/Fire.cpp` | the helpers tried give no better score, since both functions keep two bumps |
+| `src/collision/CollisionModels.cpp` | the blocks for `VU_COLLISION` can't be compiled here |
