@@ -321,6 +321,23 @@ HasUsableSlot(CMenuManager *menu)
 	return changeMenu;
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+ConfirmCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
+{
+	if (option.m_Action == MENUACTION_CFO_SELECT) {
+		if (option.m_CFOSelect->disableIfGameLoaded && !menu->m_bGameNotLoaded)
+			return;
+
+		SelectCustomOption(menu, option);
+
+	} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
+		if (option.m_CFODynamic->buttonPressFunc)
+			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
+	}
+}
+#endif
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
@@ -471,16 +488,7 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 		case MENUACTION_CFO_SELECT:
 		case MENUACTION_CFO_DYNAMIC:
 			CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-			if (option.m_Action == MENUACTION_CFO_SELECT) {
-				if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
-					break;
-
-				SelectCustomOption(this, option);
-
-			} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-				if (option.m_CFODynamic->buttonPressFunc)
-					option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
-			}
+			ConfirmCustomOption(this, option);
 
 			break;
 #endif
