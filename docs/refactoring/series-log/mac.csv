@@ -306,3 +306,4 @@ mac-304,src/peds/PedNearby.cpp,smell overall code complexity,2026-12-28 04:32,b8
 mac-305,src/peds/PedWander.cpp,smell overall code complexity,2026-12-28 04:37,d47771497f,8.23,7,2026-12-28 04:43,8f576856cf,9.84,kept
 mac-306,src/peds/PedMove.cpp,smell overall code complexity,2026-12-28 04:43,9dbdbb1f55,8.38,9,2026-12-28 04:52,78e5d9d8a1,8.67,kept
 mac-307,src/core/FrontendMap.cpp,smell overall code complexity,2026-12-28 04:52,5041977db7,8.0,10,2026-12-28 05:01,6131ca1e88,8.28,kept
+mac-308,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 05:02,7afeb549ec,7.82,,,,,open
