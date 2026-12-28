@@ -299,4 +299,4 @@ mac-297,src/core/FrontEndControlsPage.cpp,smell overall code complexity,2026-12-
 mac-298,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 04:18,2dc5e42ba5,8.95,1,2026-12-28 04:19,ca8585acba,9.38,kept
 mac-299,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 04:19,ad04bda48b,9.32,1,2026-12-28 04:20,32610b6acd,9.48,kept
 mac-300,src/rw/VisibilityPlugins.cpp,smell overall code complexity,2026-12-28 04:21,2b9df189b0,9.14,3,2026-12-28 04:23,653669669b,10.0,kept
-mac-301,src/peds/PedEvade.cpp,smell overall code complexity,2026-12-28 04:23,a73c328a4b,9.24,,,,,open
+mac-301,src/peds/PedEvade.cpp,smell overall code complexity,2026-12-28 04:23,a73c328a4b,9.24,0,2026-12-28 04:23,6c59547467,9.24,undone
