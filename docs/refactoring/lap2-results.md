@@ -1,5 +1,12 @@
 # Results of the checks of lane lap2
 
+**Round 47 passed** (2026-12-28 05:37), 188 of 188: campaign/lap2-36 at e59f8770c. Nothing has to be undone.
+
+- **The split 11a65d3a0 is right:** the same compiled code, all calls in the same order. The new declaration of `FindTimeMessage` is what `Trial: declaration` allows.
+- **6a0456840 is right,** the same compiled code.
+- **Eight steps are not proven.** All are read, no fault seen: ece5cfe35, 1612d5e83, 159057ef4, aa0198575, 404cd5415, f253cf9e9, aff428f79 and f65d09088.
+- **One game hung at its first try** (s18, seed 3) and was the same when it was repeated. That happens now and then, with other games and other code, too.
+
 **Round 46 passed** (2026-12-28 04:53), 188 of 188: campaign/lap2-35 at cea2da1f6. Nothing has to be undone.
 
 - **The seven splits are right:** bf43dcaf7, dafb55dae, 5c0521cb9, 59edca5ac, e768d27d4, c04c7d453 and f534265e2, the same compiled code and all calls in the same order.
@@ -64,6 +71,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 05:34 PASSED, round 47: campaign/lap2-36 at e59f8770c, together with campaign/win-46, as campaign/win-47 at c8993dd5c3ee8e4783eb056302b9d98d992ea2b6, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree b25f36e0c410db918acdf4a1d63507795bb40772
 - 2026-12-28 04:53 PASSED, round 46: campaign/lap2-35 at cea2da1f6, together with campaign/win-45, as campaign/win-46 at b1f379b5faaa4578b01f60f32400c2fed4920086, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree d91f3d8411eb0b43d0983d02898d8adf4b9ab91b
 - 2026-12-28 03:54 PASSED, round 45: campaign/lap2-34 at 6a87be8d3, together with campaign/win-44, as campaign/win-45 at f274c777ea4366958498fd6db1716847324d7237, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree ad0e4c54cd2973f02bf7337887d8d3f2eb9436e0
 - 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
@@ -404,3 +412,5 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `c04c7d4537526d9057fd648279ddb7fcbcb68ed2` | refactor(Pickups): split src/control/Pickup.cpp off | identical code | passed |
 | `f534265e23eecda723a4c99c640aff8c3aa279f2` | refactor(CivilianPed): split src/peds/CivilianAI.cpp off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b1f379b5faaa4578b01f60f32400c2fed4920086` | 453 commits | all 188 runs, merged with master only | passed |
+| `11a65d3a0b2c2c2e30a765b9c2f0aae73e63c048` | refactor(FluffMessages): split src/renderer/FluffAdverts.cpp, src/renderer/FluffAdverts.h off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..c8993dd5c3ee8e4783eb056302b9d98d992ea2b6` | 499 commits | all 188 runs, merged with master only | passed |
