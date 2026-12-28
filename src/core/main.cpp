@@ -1056,6 +1056,24 @@ PrepareFrame()
 #endif
 }
 
+#ifndef PS2_SAVE_DIALOG
+static void
+ProcessGame()
+{
+	PUSH_MEMID(MEMID_GAME_PROCESS);
+	CPointLights::InitPerFrame();
+
+	tbStartTimer(0, "CGame::Process");
+	CGame::Process();
+	tbEndTimer("CGame::Process");
+	POP_MEMID();
+
+	tbStartTimer(0, "DMAudio.Service");
+	DMAudio.Service();
+	tbEndTimer("DMAudio.Service");
+}
+#endif
+
 void
 Idle(void *arg)
 {
@@ -1096,17 +1114,7 @@ Idle(void *arg)
 		return;
 #else
 
-	PUSH_MEMID(MEMID_GAME_PROCESS);
-	CPointLights::InitPerFrame();
-
-	tbStartTimer(0, "CGame::Process");
-	CGame::Process();
-	tbEndTimer("CGame::Process");
-	POP_MEMID();
-
-	tbStartTimer(0, "DMAudio.Service");
-	DMAudio.Service();
-	tbEndTimer("DMAudio.Service");
+	ProcessGame();
 #endif
 
 #ifdef REPLAY_HARNESS
