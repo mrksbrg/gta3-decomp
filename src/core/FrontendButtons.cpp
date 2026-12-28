@@ -983,6 +983,26 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 	return false;
 }
 
+static bool
+SelectOptionOfScreen(CMenuManager *menu, int option, bool &goBack, bool &assumeIncrease)
+{
+	if ((menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
+		PickInListScreen(menu, goBack);
+	} else if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_TargetMenu == MENUPAGE_NEW_GAME_RELOAD && menu->m_bGameNotLoaded) {
+		menu->DoSettingsBeforeStartingAGame();
+/*		} else if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
+		// .. either empty or there was some outer if. :shrug: pointless anyway, keyboard_controls is handled in first if.
+*/
+	} else if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
+		SelectSkin(menu, goBack);
+	} else if (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
+		option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
+		if (menu->DoActionOfOption(option, goBack, assumeIncrease))
+			return true;
+	}
+	return false;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1095,20 +1115,8 @@ CMenuManager::ProcessButtonPresses(void)
 		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
 		PlaySoundOfOption(this, option);
 
-		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
-			PickInListScreen(this, goBack);
-		} else if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu == MENUPAGE_NEW_GAME_RELOAD && m_bGameNotLoaded) {
-			DoSettingsBeforeStartingAGame();
-/*		} else if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-			// .. either empty or there was some outer if. :shrug: pointless anyway, keyboard_controls is handled in first if.
-*/
-		} else if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-			SelectSkin(this, goBack);
-		} else if (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
-			option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			if (DoActionOfOption(option, goBack, assumeIncrease))
-				return;
-		}
+		if (SelectOptionOfScreen(this, option, goBack, assumeIncrease))
+			return;
 		ProcessOnOffMenuOptions();
 	}
 
