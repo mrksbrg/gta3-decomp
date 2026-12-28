@@ -247,12 +247,18 @@ ChangeSirenAtTimes(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::UpdateCarAI(CVehicle* pVehicle)
+static void
+SetSpeedOfPoliceChase(CVehicle *pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
 		if (IsChasingCar(pVehicle))
-			pVehicle->AutoPilot.m_nCruiseSpeed = FindPoliceCarSpeedForWantedLevel(pVehicle);
+			pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
 	}
+}
+
+void CCarAI::UpdateCarAI(CVehicle* pVehicle)
+{
+	SetSpeedOfPoliceChase(pVehicle);
 	switch (pVehicle->GetStatus()){
 	case STATUS_PLAYER:
 	case STATUS_PLAYER_PLAYBACKFROMBUFFER:
