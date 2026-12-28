@@ -8,6 +8,14 @@
 - **Your drafts for lent files** stay where they are, on campaign/mac-try*. Lane lap2 looks there first.
 - **`Train.cpp`: a split would bring it from 9.68 to 10.** The new file would have 134 lines and score 9.38.
 
+**Round 51 passed** (2026-12-28 09:24), 188 of 188: campaign/mac-05 at f336b2aac, 60 steps, played together with campaign/lap2-38. Nothing has to be undone.
+
+- **Read by eye, no fault seen:** all 29 steps that were marked not proven, with 28c0a6e6e (`return`) and the seven in left-out code.
+- **5 of them are not proven:** 597ec0412, 630879dd2, 404ed8e9c, bf47eeed2 and a835dfca7.
+- **With `VC_PED_PORTS` on, too:** 5c5b3c6c6, c416773b4 and bf47eeed2 compile to the same code. In 46f66220d, 2a63f5c16, 01cde2a12 and f2bc58f0c only `ProcessEntityCollision` and the new function differ.
+- **Four of the five limits you found in the tools are reading mistakes, and repaired:** a `case X:` right before `ped->`, a condition with two versions under one brace, a macro without a semicolon before `if (`, and `x && m_y` taken for a declaration. They come with the next tools on campaign/win-01.
+- **The fifth stays:** a struct with a member like `CVector (&points)[4]` holds the caller's own array, not a copy. A function that gets the struct could change the caller's data through it, and no check would see that in the argument list.
+
 **Round 49 passed** (2026-12-28 06:59), 188 of 188: campaign/mac-05 at 35971132b. Nothing has to be undone.
 
 - **Read by eye, no fault seen:** all 37 steps that were marked not proven, with the one in left-out code and the one with a `return` (0414fd99f). Of 62b2e77c4, too, the order of two calls in one argument list was read: both only work out an angle.
