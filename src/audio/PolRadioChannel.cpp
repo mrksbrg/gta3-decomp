@@ -243,6 +243,24 @@ NoticeStartOfMissionAudio(uint8 &bMissionAudioPhysicalPlayingStatus)
 	}
 }
 
+static bool
+ServiceMissionAudio(cAudioManager *manager, uint8 &bMissionAudioPhysicalPlayingStatus, int &cWait, uint32 PoliceChannelFreq)
+{
+	if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
+		NoticeStartOfMissionAudio(bMissionAudioPhysicalPlayingStatus);
+		if (bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING) {
+			CrackleUntilMissionAudioEnds(manager, bMissionAudioPhysicalPlayingStatus, cWait);
+			return true;
+		}
+	} else if (!SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
+		StartMissionAudio(PoliceChannelFreq);
+		g_nMissionAudioPlayingStatus = PLAY_STATUS_PLAYING;
+		bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_STOPPED;
+		return true;
+	}
+	return false;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -278,18 +296,8 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		return;
 	}
 	if (IsMissionAudioWaiting(bChannelOpen)) {
-		if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
-			NoticeStartOfMissionAudio(bMissionAudioPhysicalPlayingStatus);
-			if (bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING) {
-				CrackleUntilMissionAudioEnds(this, bMissionAudioPhysicalPlayingStatus, cWait);
-				return;
-			}
-		} else if (!SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
-			StartMissionAudio(PoliceChannelFreq);
-			g_nMissionAudioPlayingStatus = PLAY_STATUS_PLAYING;
-			bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_STOPPED;
+		if (ServiceMissionAudio(this, bMissionAudioPhysicalPlayingStatus, cWait, PoliceChannelFreq))
 			return;
-		}
 	}
 	if (bChannelOpen) DoPoliceRadioCrackle();
 	if (IsReadyForNextMessage(this)) {
