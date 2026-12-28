@@ -261,6 +261,13 @@ GoOnAfterCollision(CPed *ped, CEntity *obstacle, float neededTurn, float oldDest
 	return false;
 }
 
+static bool
+IsWalkingToSomebody(CPed *ped)
+{
+	return ped->m_pedInObjective &&
+		(ped->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT);
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -291,8 +298,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 
 	float oldDestRot = CGeneral::LimitRadianAngle(m_fRotationDest);
 
-	if (m_pedInObjective &&
-		(m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT)) {
+	if (IsWalkingToSomebody(this)) {
 
 		MeetObstacleOnWayToTarget(this, collidingEnt, neededTurn);
 	} else {
