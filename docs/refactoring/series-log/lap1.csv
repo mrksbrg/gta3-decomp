@@ -205,4 +205,4 @@ lap1-199,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-1
 lap1-200,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-28 22:41,9c8f44afc0,1.67,4,2026-12-28 23:08,845c8d9b96,2.63 3.45,kept
 lap1-201,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:09,e3fb63412e,3.17,20,2026-12-28 23:53,47dff851d1,3.64 7.13,kept
 lap1-202,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:54,5764f4b5f7,3.64,3,2026-12-29 00:01,108748c980,4.23 7.3,kept
-lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoingBack,2026-12-29 00:02,88c0958c80,4.23,,,,,open
+lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoingBack,2026-12-29 00:02,88c0958c80,4.23,2,2026-12-29 00:05,ce84c47b49,4.36,kept
