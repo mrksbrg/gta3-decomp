@@ -137,6 +137,17 @@ DrawMiddleOfMap(CMenuManager *menuManager, float halfTile)
 	}
 }
 
+static void
+DrawCrosshair(const CVector2D &mapCrosshair)
+{
+	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,
+		mapCrosshair.x + MENU_X(1.0f), SCREEN_HEIGHT),
+		CRGBA(0, 0, 0, 150));
+	CSprite2d::DrawRect(CRect(0.0f, mapCrosshair.y + MENU_X(1.0f),
+		SCREEN_WIDTH, mapCrosshair.y - MENU_X(1.0f)),
+		CRGBA(0, 0, 0, 150));
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -183,12 +194,7 @@ CMenuManager::PrintMap(void)
 
 	MoveCrosshair(this, mapCrosshair);
 
-	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,
-		mapCrosshair.x + MENU_X(1.0f), SCREEN_HEIGHT),
-		CRGBA(0, 0, 0, 150));
-	CSprite2d::DrawRect(CRect(0.0f, mapCrosshair.y + MENU_X(1.0f),
-		SCREEN_WIDTH, mapCrosshair.y - MENU_X(1.0f)),
-		CRGBA(0, 0, 0, 150));
+	DrawCrosshair(mapCrosshair);
 
 	// Adding marker
 	if (m_nMenuFadeAlpha >= 255) {
