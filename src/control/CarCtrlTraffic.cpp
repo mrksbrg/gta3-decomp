@@ -200,15 +200,21 @@ FindProximityOfBackEdge(float proximityToEdge, float projection, float fullSize,
 	return baseProximity;
 }
 
+struct AxisOffset
+{
+	float distance;
+	float projection;
+};
+
 static float
-FindProximityFromFront(float distance, float projection, float front, float fullSize, float& fullProximity)
+FindProximityFromFront(const AxisOffset &offset, float front, float fullSize, float& fullProximity)
 {
 	float baseProximity;
-	if (projection < 0.0f) {
-		float proximityToEdge = -(distance - front) / projection;
+	if (offset.projection < 0.0f) {
+		float proximityToEdge = -(offset.distance - front) / offset.projection;
 		if (proximityToEdge < 1.0f) {
 			baseProximity = proximityToEdge;
-			fullProximity = Min(1.0f, proximityToEdge - fullSize / projection);
+			fullProximity = Min(1.0f, proximityToEdge - fullSize / offset.projection);
 		}
 		else {
 			baseProximity = 1.0f;
@@ -227,7 +233,7 @@ FindProximityAlongAxis(float distance, float projection, float front, float back
 	float baseProximity = 0.0f;
 	fullProximity = 1.0f;
 	if (distance > front) {
-		baseProximity = FindProximityFromFront(distance, projection, front, fullSize, fullProximity);
+		baseProximity = FindProximityFromFront({ distance, projection }, front, fullSize, fullProximity);
 	}
 	else if (distance < -back) {
 		if (projection > 0.0f) {
