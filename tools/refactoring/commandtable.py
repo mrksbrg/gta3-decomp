@@ -124,6 +124,24 @@ def parts(text):
     return functions, rest + split("\n".join(lines[seen:]))
 
 
+def tied(text, name):
+    """This function and those that an #if joins to it: one that begins in one function and ends in the next. They are one function on
+    some build, so they can only change together."""
+    text = text.replace("\r\n", "\n")
+    blank, open_, links = cppscan.blank(text, True), [], []
+    where = [(f.start, f.end, f.name) for f in cppscan.functions(text)]
+    within = lambda n: next((f for a, b, f in where if a <= n <= b), None)  # noqa: E731
+    for n, l in enumerate(blank.split("\n"), 1):
+        if re.match(r"\s*#\s*if", l):
+            open_.append(n)
+        elif re.match(r"\s*#\s*endif", l) and open_:
+            links.append({within(open_.pop()), within(n)})
+    out = {name}
+    for _ in links:
+        out |= {f for pair in links if None not in pair and pair & out for f in pair}
+    return out
+
+
 def body_of(t):
     at = t.index("{")
     if closing(t, at) != len(t) - 1:

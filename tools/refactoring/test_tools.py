@@ -6537,7 +6537,7 @@ class StartValues(unittest.TestCase):
         import starts
         fine = logic.Harmless(("Say", "Step", "Punch", "End", "Move", "Later", "Use"))
         fine.places = {"Look": frozenset([1]), "Keep": frozenset([1])}
-        with mock.patch.object(starts, "bodies", lambda name, tip: [t for n, t in elsewhere if n == name]), mock.patch.object(logic, "takes_a_value", lambda name, k, tip: name not in setters), mock.patch.object(logic, "harmless", lambda names, *a: fine):
+        with mock.patch.object(starts, "bodies", lambda name, tip, least=0: [t for n, t in elsewhere if n == name]), mock.patch.object(logic, "takes_a_value", lambda name, k, tip: name not in setters), mock.patch.object(logic, "harmless", lambda names, *a: fine):
             return logic.check(["a.cpp"], texts_of={"a.cpp": (old or self.OLD, new)})
 
     def test_right(self):

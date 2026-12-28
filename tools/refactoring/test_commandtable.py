@@ -242,6 +242,11 @@ class CommandTable(unittest.TestCase):
         end = end.replace("RunCommand", "RunMore").replace(": Handlers", ": MoreHandlers").replace("0To99", "100To199")
         new += "\n#ifdef PC\n" + end + "#endif\n"
         self.assertEqual(commandtable.check(old, new, "CRunningScript", KNOWN), ("", 4, 8))
+        both = {"CRunningScript::ProcessCommands0To99", "CRunningScript::ProcessCommands100To199"}
+        for name in both:
+            self.assertEqual(commandtable.tied(old, name), both)  # step.py takes them in one step
+        self.assertEqual(commandtable.tied(old, "Next"), {"Next"})
+        self.assertEqual(commandtable.tied(OLD + "#ifdef PC\n" + second + "\t}\n\treturn 0;\n}\n#endif\n", "CRunningScript::ProcessCommands0To99"), {"CRunningScript::ProcessCommands0To99"})
         last = new.rindex
         wrong = {
             "a row in the wrong table": new.replace("\t{ COMMAND_LAST, Last },\n", "").replace(between, "\t{ COMMAND_LAST, Last },\n" + between),

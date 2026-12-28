@@ -53,7 +53,7 @@ import trial  # noqa: E402
 SWITCH = True
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
-RECIPES = set("EPGDCMSATJWO")  # T, J, W and O exist only under this rule
+RECIPES = set("EPGDCMSATJWOVR")  # T, J, W and O exist only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them
@@ -97,6 +97,11 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if recipe in own.RECIPES:  # a check of its own, which needs no run
         problems, why = own.proof(recipe, files, base, tip)
         return problems, "" if problems else why + said, []
+    if recipe in own.ALSO:  # asked in addition to all below
+        problems, why = own.proof(recipe, files, base, tip)
+        if problems:
+            return problems, "", []
+        said += "; " + why
     if recipe == "S":  # splits.py has compared every line
         return [], "a split with other machine code", []
     problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False, away=bool(empty))

@@ -1,7 +1,7 @@
 # Candidates for new recipes
 
-Status, 2026-12-28 18:57: the owner has adopted H, W with K, and O for all lanes, and V and R as soon as the tools can check them. B and I are not adopted.
-**In force:** H, which is **Recipe J** in the playbook because H was taken, W (with K) and O. V and R: not yet, `step.py` refuses them.
+Status, 2026-12-28 18:57: the owner has adopted H, W with K, O, V and R for all lanes. B and I are not adopted.
+**In force:** H, which is **Recipe J** in the playbook because H was taken, W (with K), O, V and R.
 The text below is that of the proposals. What holds is in [`playbook.md`](playbook.md).
 "Points" are Code Health points of single files, added up, counted again on the joined code after round 43 (campaign/win-43, 34ece9e7d). The drafts of lane win are on campaign/win-try, which is never merged; they were built and played together on 2026-12-28 with the 188 games.
 

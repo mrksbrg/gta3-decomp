@@ -7,7 +7,11 @@
 - **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
 - **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
 - **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
-- **Two more follow** when the tools can check them: values (V) and results (R) in a small struct. Until then `step.py` refuses them.
+- **V, Shared Values, and R, Results in a Struct, are on, too** (2026-12-28 20:12): three or more values that a block takes (V) or gives back (R) go through a small struct, which only holds plain values. `playbook.md`, Recipes V and R.
+  - The struct stands in the `.cpp` file. A field that is a reference is refused, and so is a text in quotes as a value.
+  - V: write the values in the call, in braces. A struct variable that is filled first is refused if it takes arrays.
+  - What the old code read again each time, hand over as it was: the pointer `node`, not `*node`.
+  - The same block in a second function: Recipe D, with the struct that is there.
 
 **Code that the played build leaves out by an `#if` may be changed again** (2026-12-27 12:05, take the tools from campaign/win-01). Without equal machine code such a step goes in as not proven, if `everybranch.py` finds old and new the same in every branch of the `#if`s; `step.py` asks it by itself. That goes for lines, functions and whole files that the build leaves empty. If the script can't read the step, it is refused. The steps in `left-out-waits.csv` stay as they are: the owner has decided that.
 

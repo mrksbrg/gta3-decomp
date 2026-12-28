@@ -108,11 +108,12 @@ def builds(names, table):
         yield {**rest, **{("", n): v for n, v in zip(names, values)}}
 
 
-def by_logic(both, base, tip):
-    """[what is not the same in some combination]; `both`: {file: (before, after)}"""
+def by_logic(both, base, tip, around=None):
+    """[what is not the same in some combination]; `both`: {file: (before, after)}. `around`: the same without what may be new outside
+    the functions, such as the struct of Recipe V"""
     import logic
     import samewords
-    out = samewords.outside(both)
+    out = samewords.outside(around or both)
     if out:
         return out
     names = set().union(*[conditions(t) for t in both.values()])
@@ -127,7 +128,7 @@ def by_logic(both, base, tip):
         done.add(key)
         count = [collections.Counter(f.name for pair in texts.values() for f in splits.functions(pair[k])) for k in (0, 1)]
         gone = sorted((count[0] - count[1]).elements())
-        odd = ["%s is gone" % n for n in gone] or logic.check(list(both), base, tip, texts_of=texts)
+        odd = ["%s is gone" % n for n in gone] or logic.check(list(both), base, tip, texts_of=texts, structs=around is not None)
         if odd:
             return ["with %s: %s" % (", ".join("%s %s" % (n, "true" if known["", n] else "false") for n in sorted(names)) or "no condition", x) for x in odd[:4]]
     return []

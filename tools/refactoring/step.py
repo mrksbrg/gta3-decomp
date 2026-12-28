@@ -61,6 +61,7 @@ sys.path.insert(0, HERE)
 import copied  # noqa: E402
 import copies  # noqa: E402
 import cases  # noqa: E402
+import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
@@ -146,7 +147,7 @@ def check_scope(recipe, function, files):
         existing = {x.name for x in cppscan.functions(before.replace("\r\n", "\n"))}
         names, _ = cppscan.changed_functions(before, after)
         touched |= {n for n in names if n in existing}
-    if touched != {function}:
+    if touched != {function} and not (recipe == "J" and len(files) == 1 and function in touched and touched <= commandtable.tied(guard.before_after(files[0])[0], function)):
         return "recipe %s is for one function, --function %s, but these changed: %s" % (
             recipe, function, ", ".join(sorted(touched)) or "none")
     return None
@@ -237,6 +238,11 @@ def main():
     if a.recipe in own.RECIPES:
         problems = own.problems(a.recipe, files) if may_be_unproven else ["this recipe needs the owner's word first (unproven.py)"]
         say("table", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, the table says what the cases said, word for word")
+        if problems:
+            return 1
+    if a.recipe in own.ALSO:
+        problems = own.problems(a.recipe, files)
+        say("struct", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, every field followed as a variable of its own")
         if problems:
             return 1
     if a.trial:
@@ -366,7 +372,7 @@ def main():
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
         sensitive = "random numbers"
 
-    ok, lines = (True, []) if block or a.recipe in own.RECIPES else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
+    ok, lines = (True, []) if block or a.recipe in own.RECIPES else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or a.recipe in own.ALSO or bool(together))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))

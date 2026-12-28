@@ -8,6 +8,10 @@
   W  constants.py     a switch that only gives constants becomes a table of values
   O  oneof.py         a chain of comparisons with constants becomes IsOneOf()
 
+Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
+
+  V, R  taken.py      three or more values, or results, go through a small struct: every field is followed as a variable of its own
+
 Other tools compare a step by its lines or its logic, and none of them can follow a switch into a table. So step.py, everybranch.py
 and unproven.py ask here. problems() compares the texts, for every way to choose the #if lines, on any computer. proof() also runs
 the check's program, if it has one and this computer has the compiler; a round on Windows asks it again for every such step.
@@ -22,10 +26,22 @@ import guard  # noqa: E402
 import machine  # noqa: E402
 import oneof  # noqa: E402
 import phrases  # noqa: E402
+import taken  # noqa: E402
 import trial  # noqa: E402
 
 RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py"}
 WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a table with one function per command instead of a switch", constants.RECIPE: "a table of values instead of a switch", oneof.RECIPE: "IsOneOf() instead of a chain of comparisons"}
+
+ALSO = {taken.VALUES: "a struct for values that go together", taken.RESULTS: "a struct for the results of a block"}
+
+
+def fields_followed(recipe, files, base, tip):
+    """([problems], what was compared): the struct is of the kind that the recipe allows, and with each field as a variable of its own
+    logic.py finds the same statements, with the same values, in every way to choose the #if lines"""
+    import everybranch
+    both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
+    bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both))
+    return bad, "" if bad else "every field followed as a variable of its own, through every call and every #if branch"
 
 
 def of_texts(found, files):
@@ -36,6 +52,8 @@ def of_texts(found, files):
 
 
 def compared(recipe, files, base, tip, root=None):
+    if recipe in ALSO:
+        return fields_followed(recipe, files, base, tip)
     both = {f: trial.texts(f, base, tip) for f in files}
     if recipe == constants.RECIPE:
         return of_texts(constants.check(both, root), files)
@@ -64,13 +82,16 @@ def proof(recipe, files, base="HEAD", tip=None):
         except RuntimeError as e:
             return [str(e)], ""
         return bad, "" if bad else WHAT[recipe] + ": " + ran
+    if recipe in ALSO:
+        bad, said = fields_followed(recipe, files, base, tip)
+        return bad, "" if bad else ALSO[recipe] + ": " + said
     root = (identical.snapshot(tip) if tip else guard.REPO) if recipe == constants.RECIPE and machine.WINDOWS else None
     bad, said = compared(recipe, files, base, tip, root)
     return bad, "" if bad else WHAT[recipe] + ": " + said
 
 
 def main(argv):
-    if not argv or argv[0] not in RECIPES:
+    if not argv or argv[0] not in {**RECIPES, **ALSO}:
         print(__doc__)
         return 2
     tip = argv[1] if len(argv) > 1 else None
