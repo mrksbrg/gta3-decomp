@@ -45,6 +45,24 @@ IsWorthMugging(CPed *ped)
 		&& ped->m_objective != OBJECTIVE_MUG_CHAR;
 }
 
+static CPed*
+FindCharToMug(CPed *ped)
+{
+	CPed *charToMug = nil;
+	for (int i = 0; i < ped->m_numNearPeds; ++i) {
+		CPed *nearPed = ped->m_nearPeds[i];
+
+		if ((nearPed->GetPosition() - ped->GetPosition()).MagnitudeSqr() > sq(7.0f))
+			break;
+
+		if (IsWorthMugging(nearPed)) {
+			charToMug = nearPed;
+			break;
+		}
+	}
+	return charToMug;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -91,18 +109,7 @@ CPed::ScanForInterestingStuff(void)
 			}
 			m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		} else if (m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
-			CPed *charToMug = nil;
-			for (int i = 0; i < m_numNearPeds; ++i) {
-				CPed *nearPed = m_nearPeds[i];
-
-				if ((nearPed->GetPosition() - GetPosition()).MagnitudeSqr() > sq(7.0f))
-					break;
-
-				if (IsWorthMugging(nearPed)) {
-					charToMug = nearPed;
-					break;
-				}
-			}
+			CPed *charToMug = FindCharToMug(this);
 			if (charToMug)
 				SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
 
