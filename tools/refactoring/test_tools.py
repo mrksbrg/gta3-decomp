@@ -4881,6 +4881,8 @@ class Lanes(unittest.TestCase):
 
     def tearDown(self):
         machine.REPO, gate.LOG = self.old
+        import unset
+        unset.compiler.cache_clear()  # it may hold the stand-in of combine(), and the next class gets that one
         shutil.rmtree(self.dir, ignore_errors=True)
 
     def git(self, *a):
@@ -5440,6 +5442,16 @@ class EverySwitch(unittest.TestCase):
         text = "#ifdef A\n#elif defined(B) && GTA_VERSION >= GTA3_PC_11\n#endif\n// #ifdef C\n#if 0\n#endif\n"
         self.assertEqual({"A", "B", "GTA_VERSION", "GTA3_PC_11"}, everyswitch.mentioned(text))
         self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
+
+    def test_a_new_file_of_the_driver(self):
+        """2026-12-28: HarnessDraws.cpp was called broken with LIBRW off, which harness.cpp had been all along."""
+        import everyswitch
+        old, draws = "src/extras/harness.cpp", "src/extras/HarnessDraws.cpp"
+        parent = lambda f, *there: everyswitch.parent(f, dict.fromkeys(there, ""), {})  # noqa: E731
+        self.assertEqual(old, parent(draws, old))
+        self.assertEqual(draws, parent(draws, old, draws))  # once it is in the older version it is compared with itself
+        self.assertEqual("src/core/Harness.cpp", parent("src/core/Harness.cpp", old))
+        self.assertEqual("src/extras/ini.cpp", parent("src/extras/ini.cpp", old))
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_one_step(self):

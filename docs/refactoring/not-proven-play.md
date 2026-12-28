@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 574 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 601 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -11,6 +11,7 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 91: `CPickup::Update`, `CPlayerInfo::AwardMoneyForExplosion`, `CMoneyMessages::RegisterOne` in `PlayerInfo.cpp`, 0774607f5c, compared only by eye
 - risk 65: `CStreaming::LoadCdDirectory`, `AddTxdToCdChain` in `Streaming.cpp`, a7aa2f834d, compared only by eye
 - risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `Debug.cpp`, ae74888928, compared only by eye
+- risk 30: `CStreaming::AddModelsToRequestList`, `CStreaming::ProcessEntitiesInSectorList` in `StreamingSectors.cpp`, a936417540, compared only by eye
 - risk 28: `CCullZone::DoThoroughLineTest`, `IsBlockedByOther` in `ZoneCullTest.cpp`, e4104d8d81, compared only by eye
 - risk 25: `CFileLoader::LoadCullZone`, `CCullZones::AddCullZone` in `FileLoaderScene.cpp`, 80fa93ebd6, compared only by eye
 - risk 25: `CFileLoader::LoadCullZone`, `CCullZones::AddCullZone` in `ZoneCullAdd.cpp`, 80fa93ebd6, compared only by eye
@@ -19,15 +20,18 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 20: `CAnimViewer::Update`, `CreateTarget` in `AnimViewer.cpp`, ed44ab8a1a
 - risk 20: `CGame::InitialiseWhenRestarting`, `ShowLoadFailed` in `GameRestart.cpp`, 7b92f22025
 - risk 20: `CGame::ProcessTidyUpMemory`, `FindNextTxd` in `GameTidy.cpp`, 452b18669e
+- risk 20: `DisplayGameDebugText`, `DisplayPosition` in `main.cpp`, bcb9a7784a
 - risk 20: `SaveINISettings`, `SaveCustomFrontendOptions` in `re3.cpp`, c2fe2f489d
 - risk 17: `SaveINISettings`, `SaveScreenSettings` in `re3.cpp`, d70a8dbd0b
 - risk 16: `CGame::Initialise`, `InitWorldAndParticles` in `GameStart.cpp`, 570c5ce0c5
+- risk 15: `Idle`, `FrontendIdle`, `ClearScreen` in `main.cpp`, b2ddee5d8f
 - risk 12: `CGame::Initialise`, `InitPickupsCloudsAndEffects` in `GameStart.cpp`, 092fc3f786
 - risk 11: `CPlayerInfo::FindClosestCarSectorList`, `CPlayerInfo::EvaluateCarPosition` in `PlayerInfo.cpp`, dfe3b2348b
 - risk 9: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInRow` in `StreamingDelete.cpp`, 4835e9311b
 - risk 8: `CGame::Initialise`, `InitClockAndCarGenerators` in `GameStart.cpp`, 3eabe96c01
 - risk 7: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInColumn` in `StreamingDelete.cpp`, 01dcc3dab3
 - risk 6: `CGame::Initialise`, `InitPlayerEffectsAndSceneEdit` in `GameStart.cpp`, dd92d20072
+- risk 5: `Idle`, `PrepareFrame` in `main.cpp`, f31aa44899
 - risk 5: `LoadINISettings`, `LoadCustomFrontendOptions` in `re3.cpp`, 1bf840e734
 - risk 5: `DebugMenuPopulate`, `AddDebugMenu` in `re3DebugMenu.cpp`, 378df66248
 - risk 4: `CGame::Initialise`, `InitWaterAndView` in `GameStart.cpp`, 9f82e80904
@@ -69,8 +73,12 @@ Collect weapons, health, armour, bribes and hidden packages. Start a rampage and
 
 - risk 91: `CPickup::Update`, `CPlayerInfo::AwardMoneyForExplosion`, `CMoneyMessages::RegisterOne` in `Pickups.cpp`, 0774607f5c, compared only by eye
 - risk 24: `CDarkel::DrawMessages`, `CDarkel::DrawStartMessage` in `Darkel.cpp`, d0bd57c3d4
+- risk 20: `CPacManPickups::Render`, `DrawPickup` in `Pickups.cpp`, 4aede44185
 - risk 15: `CPhoneInfo::Update` in `PhoneCalls.cpp`, 2589affb9b, compared only by eye
 - risk 13: `CDarkel::ResetOnPlayerDeath`, `CDarkel::Update`, `CDarkel::ReturnInterruptedWeapon` in `Darkel.cpp`, 5377a898ea
+- risk 11: `CPacManPickups::Update`, `CPacManPickups::UpdatePickupsOfFrame` in `PacManPickups.cpp`, 3a50da492c
+- risk 10: `CPickups::GenerateNewOne`, `SetTimeLimit` in `Pickups.cpp`, 6236515e52
+- risk 8: `CreateBullion`, `CPacManPickups::GeneratePMPickUps`, `CPacManPickups::GeneratePMPickUpsForRace`, `CreateThingToCollect` in `PacManPickups.cpp`, 23141c05be
 - risk 8: `CRestart::FindClosestPoliceRestartPoint`, `FindClosestPoliceStation` in `Restart.cpp`, cde6c3d1bc
 - risk 7: `IsFrenzyWeapon`, `IsOtherWayToHitWithCar` in `Darkel.cpp`, c5e0e3b9c6
 
@@ -90,7 +98,6 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 24: `cAudioManager::ProcessMissionAudio`, `WaitForMissionAudio` in `AudioLogicMission.cpp`, 3fc341c264, compared only by eye
 - risk 24: `cSampleManager::LoadPedComment`, `MayPedsTalk` in `SampleBanks.cpp`, 4ab8f6e6ee, compared only by eye
 - risk 23: `cAudioManager::ProcessMissionAudio`, `ClearAndStopMissionAudio` in `AudioLogicMissionPlay.cpp`, 36c8e9e380
-- risk 23: `cAudioManager::SetupPedComments`, `AddPedCommentInRange` in `AudioLogicPedCommentSetup.cpp`, 2738d17e0d, compared only by eye
 - risk 21: `cAudioManager::ProcessGarages`, `ProcessGarage` in `AudioLogicGarages.cpp`, 643f31e672, compared only by eye
 - risk 21: `cAudioManager::ProcessPlayersVehicleEngine`, `PrepareAccelChannel` in `AudioLogicVehicleEngine.cpp`, 424fca69fe, compared only by eye
 - risk 21: `cAudioManager::PlaySuspectLastSeen` in `PolRadio.cpp`, 254dacb9cd, compared only by eye
@@ -173,6 +180,8 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 
 Drive round each island by day and by night, in rain and fog. Look at lights, shadows, reflections, water, signs that move, the stadium's text, and at things that appear late or vanish.
 
+- risk 81: `CWaterLevel::AddWaterLevel`, `ReadWaterLevels` in `WaterLevel.cpp`, 84d2109fdc, compared only by eye
+- risk 81: `CWaterLevel::AddWaterLevel`, `ReadWaterLevels` in `WaterLevelLoad.cpp`, 84d2109fdc, compared only by eye
 - risk 77: `PreRenderBuilding`, `StoreLampPostShadow`, `CShadows::StoreShadowForPole` in `ShadowsEntity.cpp`, 54dab20eac, compared only by eye
 - risk 70: `CWaterLevel::RemoveIsolatedWater`, `IsIsolatedWater` in `WaterLevel.cpp`, 0c64d1ad51, compared only by eye
 - risk 55: `ConnectTile`, `IsWestTileConnected` in `WaterLevel.cpp`, 76c6569509
@@ -302,6 +311,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 15: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetPlayerHealth` in `Script3.cpp`, 8dfd11e014
 - risk 15: `CRunningScript::ProcessCommands500To599`, `CRunningScript::PrintWithNumberBigQ` in `Script3.cpp`, ab3b2a15bf
 - risk 15: `CRunningScript::ProcessCommands500To599`, `CRunningScript::SetCarHealth` in `Script3.cpp`, d687206d0c
+- risk 15: `CRunningScript::GetRandomCharInArea`, `TakePedIfFreeInArea` in `Script3RandomChar.cpp`, 334a115724
 - risk 15: `CRunningScript::ProcessCommands100To199`, `CRunningScript::CharWanderDir` in `ScriptCommands100.cpp`, 3e2eff008f
 - risk 14: `CRunningScript::ProcessCommands100To199`, `CRunningScript::SetCharCoordinates` in `ScriptCommands100.cpp`, ad9cdd1402
 - risk 13: `CTheScripts::AddToBuildingSwapArray`, `ChangeBuildingSwap` in `Script4World.cpp`, 4fe589d715
@@ -326,6 +336,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 10: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsCharInZone` in `Script2.cpp`, 3a31278114
 - risk 10: `CRunningScript::ProcessCommands300To399`, `CRunningScript::IsPlayerTouchingObject` in `Script2.cpp`, d737d18377
 - risk 10: `CRunningScript::ProcessCommands400To499`, `CRunningScript::GiveWeaponToChar` in `Script2Commands400.cpp`, b3e2aa2e69
+- risk 10: `CRunningScript::RemoveParticleEffectsInArea`, `RemoveParticleObjectsInArea` in `Script4ParticleEffects.cpp`, 5e5c607995
 - risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCharStaysInCurrentLevel` in `Script6.cpp`, 254131c03d
 - risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCharIgnoreLevelTransitions` in `Script6.cpp`, 5a8aca6e1a
 - risk 10: `CRunningScript::ProcessCommands1000To1099`, `CRunningScript::SetCarCanBeDamaged` in `Script6.cpp`, 5f13e2fa34
@@ -586,6 +597,10 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 29: `CWanted::RegisterCrime`, `CWanted::RegisterCrime_Immediately`, `CWanted::AddCrimeToQ` in `WantedCrimes.cpp`, eb8ffe3a52, compared only by eye
 - risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlEmergency.cpp`, f631277fb2, compared only by eye
 - risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlSpawn.cpp`, f631277fb2, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlRails.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlSpawnCurve.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `Curves.cpp`, 9f9c292fed, compared only by eye
+- risk 23: `DriveStraightToPlace`, `DriveStraightToExactPlace`, `TakeRoads` in `CarAI.cpp`, d8d69f54ca
 - risk 20: `CCarCtrl::GenerateOneRandomCar`, `FindPlaceOnCurve` in `CarCtrlSpawn.cpp`, 737b60b0e2
 - risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
 - risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
@@ -627,6 +642,7 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
 
 - risk 28: `FrameUpdateCallBackWithVelocityExtractionSkinned`, `AddCurrentTranslations` in `FrameUpdate.cpp`, fba6650ab1, compared only by eye
+- risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
 - risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
 
 ## 21. Weapons
@@ -654,10 +670,13 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 
 - risk 23: `CAutomobile::ProcessControl`, `CAutomobile::JumpWhenHornSounds` in `CarUpdate.cpp`, db23a7025f
 - risk 15: `CAutomobile::PreRender`, `SmokeFromMiddleWheel` in `CarPreRender.cpp`, 3d1620de19
+- risk 12: `MoveCarByPhysics`, `RollFrontWheelsOnGround` in `CarUpdatePhysics.cpp`, efa0978b51
 - risk 11: `ShakeBySurface`, `ShakeAtLeast` in `CarUpdateWheels.cpp`, e141a0d28f
 - risk 8: `MoveCarByPhysics`, `ControlFlying` in `CarUpdatePhysics.cpp`, ad8224ebb0
 - risk 7: `CAutomobile::PreRender`, `ShowLights` in `CarPreRender.cpp`, 12f2bf1e0d
 - risk 4: `CAutomobile::JumpWhenHornSounds`, `ShouldJumpWithHorn` in `CarUpdateCheat.cpp`, c57f9b61ad
+- risk 4: `SpinRearWheelsInAir`, `SpinRearWheelInAir` in `CarUpdatePhysics.cpp`, 351bdc4a54
+- risk 4: `SpinFrontWheelsInAir`, `SpinFrontWheelInAir` in `CarUpdatePhysics.cpp`, d9dbff8b25
 - risk 3: `ShowBrakeAndReversingLights`, `ShowLights`, `FindBothLights` in `CarLights.cpp`, ff9c6f19b6
 
 ## 24. Text and signs on the screen
@@ -684,6 +703,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 17: `CPed::SetObjective`, `GoesThereAlready` in `PedSetObjective.cpp`, f54e871cec, compared only by eye
 - risk 15: `CPed::CollideWithPed`, `GiveWayOrGoAround` in `PedCollide.cpp`, c0814d79ee, compared only by eye
 - risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedInjury.cpp`, cae5f65224
+- risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
 - risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
 
@@ -721,6 +741,8 @@ Start a fight in gang territory, let a mugger rob somebody and you, do a mission
 
 Get one to six stars on foot. Let the police chase, shoot and arrest you, lose them, and drive past a road block.
 
+- risk 7: `ChaseNearCriminal`, `IsFleeingFromCop` in `CopPed.cpp`, 3fe180793a
+- risk 7: `ChaseNearCriminal`, `IsCriminalInControl` in `CopPed.cpp`, 52abd0a387
 - risk 1: `CCopPed::CopAI`, `IsNearStoppedPlayer` in `CopPed.cpp`, 870ca987f2
 
 ## Not reachable by playing
@@ -783,6 +805,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, 4dfc226df6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 9e5e5ebd79: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/glfw/glfw.cpp`, 057c647dcf: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/AutoPilot.cpp`, `src/control/CarCtrlPath.cpp`, `src/control/CarCtrlSpawnCurve.cpp`, `src/control/Curves.cpp`, d3228f72bf: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/WantedCrimes.cpp`, eb8ffe3a52: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/audio/AudioQueue.cpp`, 146eecff9a: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/glfw/glfw.cpp`, acddc19943: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -806,12 +829,14 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameRestart.cpp`, 7b92f22025: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameRestart.cpp`, d7b0aaa4da: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 452b18669e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, ff73b92496: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/PadRead.cpp`, a9fb709441: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadRead.cpp`, ba3522b0fa: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadRead.cpp`, c7b7a03375: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadRead.cpp`, ea3f2aec2e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/main.cpp`, bcb9a7784a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 53daffcc7a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 68cc3c6a19: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 7a184ed188: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -819,6 +844,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, ce5d33126e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, d5516e522f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, e914cecf69: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/animation/AnimNameCompare.cpp`, 80b6e8cf87: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/ScriptDebug.cpp`, 019c4feb8a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 0a04ec3814: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadRead.cpp`, 446b1aae89: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -826,6 +852,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/PolRadioChannel.cpp`, 02494fa529: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 570c5ce0c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 0651f95892: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/main.cpp`, b2ddee5d8f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioLogicVehicle.cpp`, 54ba4a1e09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/PolRadioChannel.cpp`, f41b8d80c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, dbfcf5a6ee: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -834,6 +861,9 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/PadRead.cpp`, d5082049a1: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 36f395b31d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 092fc3f786: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/mainMemory.cpp`, 6a379426da: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/mainMemory.cpp`, cdc0053fba: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/AudioQueue.cpp`, 2c2c3cfe3b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioQueue.cpp`, 5d7ab70942: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadRead.cpp`, ab155f1abd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5Collective.cpp`, d77b6e9e41: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -842,8 +872,13 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionLineModel.cpp`, dde2d53cc9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 9df4de3715: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, e22ed3e74d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameRestart.cpp`, 5c136946ae: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/extras/custompipes_gl.cpp`, 998eb6cef6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/CopPed.cpp`, 3fe180793a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/CopPed.cpp`, 52abd0a387: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, dd92d20072: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/main.cpp`, 9218a9ee49: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/AudioLogicMissionUpdate.cpp`, fdeddaf850: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, f0a54e2a4e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/re3DebugMenu.cpp`, 378df66248: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/extras/custompipes_gl.cpp`, 3c3933e14e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
