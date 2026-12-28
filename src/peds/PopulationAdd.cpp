@@ -134,6 +134,26 @@ PlaceNearLeaderIfAny(CPed *gangLeader, int i, int pedAmount, CVector &generatedC
 	}
 }
 
+static void
+JoinGang(CPed *newPed, int i, CPed *&gangLeader)
+{
+	if (i != 0) {
+		// Gang member
+		newPed->SetLeader(gangLeader);
+#if !defined(FIX_BUGS) && GTA_VERSION >= GTA3_PC_10
+		// seems to be a miami leftover (this code is not on PS2) but gang peds end up just being frozen
+		newPed->SetPedState(PED_UNKNOWN);
+		gangLeader->SetPedState(PED_UNKNOWN);
+		newPed->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(
+			gangLeader->GetPosition().x, gangLeader->GetPosition().y,
+			newPed->GetPosition().x, newPed->GetPosition().y);
+		newPed->m_fRotationDest = newPed->m_fRotationCur;
+#endif
+	} else {
+		gangLeader = newPed;
+	}
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -232,21 +252,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		CPed *newPed = AddPed((ePedType)pedTypeToAdd, modelToAdd, generatedCoors);
 		newPed->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 
-		if (i != 0) {
-			// Gang member
-			newPed->SetLeader(gangLeader);
-#if !defined(FIX_BUGS) && GTA_VERSION >= GTA3_PC_10
-			// seems to be a miami leftover (this code is not on PS2) but gang peds end up just being frozen
-			newPed->SetPedState(PED_UNKNOWN);
-			gangLeader->SetPedState(PED_UNKNOWN);
-			newPed->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(
-				gangLeader->GetPosition().x, gangLeader->GetPosition().y,
-				newPed->GetPosition().x, newPed->GetPosition().y);
-			newPed->m_fRotationDest = newPed->m_fRotationCur;
-#endif
-		} else {
-			gangLeader = newPed;
-		}
+		JoinGang(newPed, i, gangLeader);
 		CVisibilityPlugins::SetClumpAlpha(newPed->GetClump(), 0);
 		/*
 		// Pointless, this is already a for loop
