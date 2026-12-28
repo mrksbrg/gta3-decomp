@@ -88,6 +88,44 @@ IsBleedingFromLostPart(CPed *ped)
 	return ped->bBodyPartJustCameOff && ped->bIsPedDieAnimPlaying && ped->m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3;
 }
 
+static void
+SplashRain(CPed *ped)
+{
+	bool doSplashUp = true;
+	CColModel *ourCol = CModelInfo::GetColModel(ped->GetModelIndex());
+	CVector speed = FindPlayerSpeed();
+
+	if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
+		if (!ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
+			if (!ped->IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED)) {
+				doSplashUp = false;
+			}
+		} else
+			doSplashUp = false;
+	} else
+		doSplashUp = false;
+
+	if (doSplashUp && ourCol->numSpheres > 0) {
+		for(int i = 0; i < ourCol->numSpheres; i++) {
+			CColSphere *sphere = &ourCol->spheres[i];
+			CVector splashPos;
+			switch (sphere->piece) {
+				case PEDPIECE_LEFTARM:
+				case PEDPIECE_RIGHTARM:
+				case PEDPIECE_HEAD:
+					splashPos = ped->GetMatrix() * ourCol->spheres[i].center;
+					splashPos.z += 0.7f * sphere->radius;
+					splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+					splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+					CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
+					break;
+				default:
+					break;
+			}
+		}
+	}
+}
+
 void
 CPed::PreRender(void)
 {
@@ -109,39 +147,7 @@ CPed::PreRender(void)
 	}
 	if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f) {
 		if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 25.0f) {
-			bool doSplashUp = true;
-			CColModel *ourCol = CModelInfo::GetColModel(GetModelIndex());
-			CVector speed = FindPlayerSpeed();
-
-			if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
-				if (!OnGround() && m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
-					if (!IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED)) {
-						doSplashUp = false;
-					}
-				} else
-					doSplashUp = false;
-			} else
-				doSplashUp = false;
-
-			if (doSplashUp && ourCol->numSpheres > 0) {
-				for(int i = 0; i < ourCol->numSpheres; i++) {
-					CColSphere *sphere = &ourCol->spheres[i];
-					CVector splashPos;
-					switch (sphere->piece) {
-						case PEDPIECE_LEFTARM:
-						case PEDPIECE_RIGHTARM:
-						case PEDPIECE_HEAD:
-							splashPos = GetMatrix() * ourCol->spheres[i].center;
-							splashPos.z += 0.7f * sphere->radius;
-							splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-							splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-							CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
-							break;
-						default:
-							break;
-					}
-				}
-			}
+			SplashRain(this);
 		}
 	}
 }
