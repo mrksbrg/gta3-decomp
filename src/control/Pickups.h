@@ -138,6 +138,7 @@ class CPacManPickups
 	static int PillsEatenInRace;
 	static bool bPMActive;
 	static void UpdatePickupsOfFrame();
+	static void SkipUsedPickups(int &i);
 public:
 	static void Init(void);
 	static void Update(void);

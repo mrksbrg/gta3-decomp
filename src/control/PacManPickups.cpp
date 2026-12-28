@@ -269,12 +269,18 @@ IsRoad(CEntity *pRoad)
 }
 
 void
+CPacManPickups::SkipUsedPickups(int &i)
+{
+	while (aPMPickUps[i].m_eType != PACMAN_NONE)
+		i++;
+}
+
+void
 CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, uint8 type)
 {
 	int i = 0;
 	while (count > 0) {
-		while (aPMPickUps[i].m_eType != PACMAN_NONE)
-			i++;
+		SkipUsedPickups(i);
 
 		bool bPickupCreated = false;
 		while (!bPickupCreated) {

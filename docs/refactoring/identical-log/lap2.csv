@@ -3961,3 +3961,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,CPad::GetAnaloguePadLeftJustUp,src/core/PadMenu.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadMenu.cpp:205 is a preprocessor line or switched off in this build, so the comparison cannot see the change: bool CPad::GetAnaloguePadLeftJustUp(void). Other settings do not prove it either: line 205 is outside the changed functions: bool CPad::GetAnaloguePadLeftJustUp(void)"
 2026-12-28,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-28,,E,CPacManPickups::GeneratePMPickUps,src/control/PacManPickups.cpp src/control/Pickups.h,identical,19.44.35230,d06a7ceb3560,
