@@ -244,3 +244,4 @@ src/peds/PedFightHitRunning.cpp,src/peds/PedFightHit.cpp,98e4cf9a4a
 src/peds/PedFightHitRunning.h,src/peds/PedFightHit.cpp,98e4cf9a4a
 src/renderer/ShadowsStore.cpp,src/renderer/Shadows.cpp,637e64d63a
 src/control/DarkelStart.cpp,src/control/Darkel.cpp,3c296ca1d5
+src/peds/PedInvestigateEvent.cpp,src/peds/PedInvestigate.cpp,c66e87aeff
