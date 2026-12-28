@@ -272,6 +272,16 @@ CPickup::TakeCollectable(int playerId, bool &result)
 	DMAudio.PlayFrontEndSound(SOUND_PICKUP_HIDDEN_PACKAGE, 0);
 }
 
+static void
+TouchOnFoot(CPickup *pickup, CPlayerPed *player, bool &isPickupTouched)
+{
+	if (Abs(player->GetPosition().z - pickup->m_pObject->GetPosition().z) < 2.0f) {
+		if ((player->GetPosition().x - pickup->m_pObject->GetPosition().x) * (player->GetPosition().x - pickup->m_pObject->GetPosition().x) +
+			(player->GetPosition().y - pickup->m_pObject->GetPosition().y) * (player->GetPosition().y - pickup->m_pObject->GetPosition().y) < 1.8f)
+			isPickupTouched = true;
+	}
+}
+
 static bool
 IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 {
@@ -282,22 +292,14 @@ IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 				isPickupTouched = true;
 		}
 		else {
-			if (Abs(player->GetPosition().z - pickup->m_pObject->GetPosition().z) < 2.0f) {
-				if ((player->GetPosition().x - pickup->m_pObject->GetPosition().x) * (player->GetPosition().x - pickup->m_pObject->GetPosition().x) +
-					(player->GetPosition().y - pickup->m_pObject->GetPosition().y) * (player->GetPosition().y - pickup->m_pObject->GetPosition().y) < 1.8f)
-					isPickupTouched = true;
-			}
+			TouchOnFoot(pickup, player, isPickupTouched);
 		}
 	} else if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_CAMERA) {
 		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z, 2.0f)) {
 			isPickupTouched = true;
 		}
 	} else if (vehicle == nil) {
-		if (Abs(player->GetPosition().z - pickup->m_pObject->GetPosition().z) < 2.0f) {
-			if ((player->GetPosition().x - pickup->m_pObject->GetPosition().x) * (player->GetPosition().x - pickup->m_pObject->GetPosition().x) +
-				(player->GetPosition().y - pickup->m_pObject->GetPosition().y) * (player->GetPosition().y - pickup->m_pObject->GetPosition().y) < 1.8f)
-				isPickupTouched = true;
-		}
+		TouchOnFoot(pickup, player, isPickupTouched);
 	}
 	return isPickupTouched;
 }
