@@ -104,10 +104,9 @@ WalkAroundHitCar(CPed *ped, CVehicle *collidingVeh)
 #endif
 
 #ifndef VC_PED_PORTS
-static void
-HitPlayerWithCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
+static float
+FindSpeedTowardsPed(CPed *ped, CVehicle *collidingVeh, CColModel *collidingCol, float collidingVehSpeedSqr)
 {
-	CColModel *collidingCol = CModelInfo::GetColModel(collidingVeh->GetModelIndex());
 	CVector colMinVec = collidingCol->boundingBox.min;
 	CVector colMaxVec = collidingCol->boundingBox.max;
 
@@ -153,6 +152,14 @@ HitPlayerWithCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
 	} else {
 		vehRightVecAndSpeedDotProd = DotProduct(vehDist, collidingVeh->m_vecMoveSpeed);
 	}
+	return vehRightVecAndSpeedDotProd;
+}
+
+static void
+HitPlayerWithCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
+{
+	CColModel *collidingCol = CModelInfo::GetColModel(collidingVeh->GetModelIndex());
+	float vehRightVecAndSpeedDotProd = FindSpeedTowardsPed(ped, collidingVeh, collidingCol, collidingVehSpeedSqr);
 
 	if (vehRightVecAndSpeedDotProd <= 0.1f) {
 		if (ped->m_nPedState != PED_FIGHT) {
