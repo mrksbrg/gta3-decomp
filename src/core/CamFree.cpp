@@ -140,6 +140,14 @@ GetNextFront(CCam *cam, float nextAlpha)
 	return nextFront;
 }
 
+static void
+KeepDistToMovingCar(float carPosChange, float minDistForThisCar, float &newDistance)
+{
+	if (carPosChange < newDistance && newDistance > minDistForThisCar) {
+		newDistance = Max(minDistForThisCar, carPosChange);
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -246,9 +254,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float targetBeta = FindCarTargetBeta(this, car, betaChangeMult1, betaChangeLimit);
 
 	float carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
-	if (carPosChange < newDistance && newDistance > minDistForThisCar) {
-		newDistance = Max(minDistForThisCar, carPosChange);
-	}
+	KeepDistToMovingCar(carPosChange, minDistForThisCar, newDistance);
 	float maxAlphaAllowed = CARCAM_SET[camSetArrPos][13];
 
 	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
