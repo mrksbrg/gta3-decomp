@@ -123,6 +123,17 @@ IsGangLeftOut(uint32 pedTypeToAdd, int &pedAmount)
 	return false;
 }
 
+static void
+PlaceNearLeaderIfAny(CPed *gangLeader, int i, int pedAmount, CVector &generatedCoors)
+{
+	if (i < pedAmount) {
+		//rand()
+		if (gangLeader) {
+			PlaceNearGangLeader(gangLeader, i, generatedCoors);
+		}
+	}
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -201,12 +212,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		generatedCoors.z += 0.7f;
 
 		// What? How can this not be met?
-		if (i < pedAmount) {
-			//rand()
-			if (gangLeader) {
-				PlaceNearGangLeader(gangLeader, i, generatedCoors);
-			}
-		}
+		PlaceNearLeaderIfAny(gangLeader, i, pedAmount, generatedCoors);
 		if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
 			break;
 
