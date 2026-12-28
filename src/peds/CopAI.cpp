@@ -305,6 +305,18 @@ IsFleeingFromCop(CPed *nearPed)
 
 #ifdef VC_PED_PORTS
 static void
+CheckForOtherCop(CPed *nearPed, bool &anotherCopChasesHim)
+{
+	if (nearPed->m_nPedState == PED_FLEE_ENTITY) {
+		if (IsFleeingFromCop(nearPed)) {
+			anotherCopChasesHim = true;
+		}
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
 ChaseNearCriminal(CCopPed *cop)
 {
 	if (cop->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && cop->CharCreatedBy == RANDOM_CHAR) {
@@ -314,11 +326,7 @@ ChaseNearCriminal(CCopPed *cop)
 				if (IsCriminalInControl(nearPed)) {
 
 					bool anotherCopChasesHim = false;
-					if (nearPed->m_nPedState == PED_FLEE_ENTITY) {
-						if (IsFleeingFromCop(nearPed)) {
-							anotherCopChasesHim = true;
-						}
-					}
+					CheckForOtherCop(nearPed, anotherCopChasesHim);
 					if (!anotherCopChasesHim) {
 						cop->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
 						nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, cop);
