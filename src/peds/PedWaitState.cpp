@@ -103,6 +103,15 @@ GiveUpCarToSeek(CPed *ped)
 	}
 }
 
+static void
+SetWaitTimer(CPed *ped, void *time)
+{
+	if (time)
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
+	else
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3000;
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -201,10 +210,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			if (waitAnim == ANIM_STD_NUM)
 				waitAnim = ANIM_STD_HANDSCOWER;
 			m_headingRate = 0.0f;
-			if (time)
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
-			else
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3000;
+			SetWaitTimer(this, time);
 
 			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
 			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
@@ -217,10 +223,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_PLAYANIM_CHAT:
 			if (waitAnim == ANIM_STD_NUM)
 				waitAnim = ANIM_STD_CHAT;
-			if (time)
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
-			else
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3000;
+			SetWaitTimer(this, time);
 
 			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
 			animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
