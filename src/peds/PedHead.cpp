@@ -153,6 +153,12 @@ PlayAngryGesture(CPed *ped, AnimationId animToPlay)
 	}
 }
 
+static bool
+IsPlayerAnnoyedEnough(CPed *ped, bool lookingToCop)
+{
+	return ped->IsPlayer() && (ped->m_pedStats->m_temper >= 52 || lookingToCop);
+}
+
 static void
 ShowFingers(CPed *ped)
 {
@@ -162,7 +168,7 @@ ShowFingers(CPed *ped)
 		lookingToCop = true;
 	}
 
-	if (ped->IsPlayer() && (ped->m_pedStats->m_temper >= 52 || lookingToCop)) {
+	if (IsPlayerAnnoyedEnough(ped, lookingToCop)) {
 		ped->AddWeaponModel(MI_FINGERS);
 		((CPlayerPed*)ped)->AnnoyPlayerPed(true);
 
