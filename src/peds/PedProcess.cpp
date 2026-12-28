@@ -45,6 +45,202 @@ IsSeenInFirstPerson(int16 camMode)
 }
 
 void
+CPed::CollideWithObject(CEntity *collidingEnt)
+{
+	CBaseModelInfo *collidingModel = CModelInfo::GetModelInfo(collidingEnt->GetModelIndex());
+	CColModel *collidingCol = collidingModel->GetColModel();
+	if (collidingEnt->IsObject() && ((CObject*)collidingEnt)->m_nSpecialCollisionResponseCases != COLLRESPONSE_FENCEPART
+		|| collidingCol->boundingBox.max.x < 3.0f
+		&& collidingCol->boundingBox.max.y < 3.0f) {
+
+		if (!IsPlayer()) {
+			SetDirectionToWalkAroundObject(collidingEnt);
+			return;
+		}
+	}
+	if (IsPlayer()) {
+		bHitSomethingLastFrame = true;
+		return;
+	}
+
+	float angleToFaceWhenHit = CGeneral::GetRadianAngleBetweenPoints(
+		GetPosition().x,
+		GetPosition().y,
+		m_vecDamageNormal.x + GetPosition().x,
+		m_vecDamageNormal.y + GetPosition().y);
+
+	float neededTurn = Abs(m_fRotationCur - angleToFaceWhenHit);
+
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+
+	float oldDestRot = CGeneral::LimitRadianAngle(m_fRotationDest);
+
+	if (m_pedInObjective &&
+		(m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT)) {
+
+		if (m_pedInObjective->IsPlayer()
+			&& (neededTurn < DEGTORAD(20.0f) || m_panicCounter > 10)) {
+			if (CanPedJumpThis(collidingEnt)) {
+				SetJump();
+			} else if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
+				SetWaitState(WAITSTATE_LOOK_ABOUT, nil);
+			} else {
+				SetWaitState(WAITSTATE_PLAYANIM_TAXI, nil);
+				m_headingRate = 0.0f;
+				SetLookFlag(m_pedInObjective, true);
+				SetLookTimer(3000);
+				Say(SOUND_PED_TAXI_CALL);
+			}
+		} else {
+			m_pLookTarget = m_pedInObjective;
+			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
+			TurnBody();
+		}
+	} else {
+		if (m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && m_nWaitState == WAITSTATE_FALSE) {
+			if ((m_nStoredMoveState == PEDMOVE_RUN || m_nStoredMoveState == PEDMOVE_SPRINT) && m_vecDamageNormal.z < 0.3f) {
+				CAnimBlendAssociation *runAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUN);
+				if (!runAssoc)
+					runAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNFAST);
+
+				if (runAssoc && runAssoc->blendAmount > 0.9f && runAssoc->IsRunning()) {
+					SetWaitState(WAITSTATE_HITWALL, nil);
+				}
+			}
+		}
+		if (m_nPedState == PED_FLEE_POS) {
+			CVector2D fleePos = collidingEnt->GetPosition();
+			uint32 oldFleeTimer = m_fleeTimer;
+			SetFlee(fleePos, 5000);
+			if (oldFleeTimer != m_fleeTimer)
+				m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
+
+		} else {
+			if (m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || m_panicCounter > 10)) {
+				m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
+				m_collidingEntityWhileFleeing = collidingEnt;
+				m_collidingEntityWhileFleeing->RegisterReference((CEntity **) &m_collidingEntityWhileFleeing);
+
+				uint8 currentDir = Floor((PI + m_fRotationCur) / DEGTORAD(45.0f));
+				uint8 nextDir;
+				ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode, currentDir, &nextDir);
+
+			} else {
+				if (neededTurn < DEGTORAD(60.0f)) {
+					CVector posToHead = m_vecDamageNormal * 4.0f;
+					posToHead.z = 0.0f;
+					posToHead += GetPosition();
+					int closestNodeId = ThePaths.FindNodeClosestToCoors(posToHead, PATH_PED,
+						999999.9f, false, false);
+					float angleToFace;
+
+					if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+						if (m_nPedState != PED_SEEK_POS && m_nPedState != PED_SEEK_CAR) {
+							if (m_nPedState == PED_WANDER_PATH) {
+								m_pNextPathNode = &ThePaths.m_pathNodes[closestNodeId];
+								angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+									m_pNextPathNode->GetX(), m_pNextPathNode->GetY(),
+									GetPosition().x, GetPosition().y);
+							} else {
+								if (ThePaths.m_pathNodes[closestNodeId].GetX() == 0.0f
+									|| ThePaths.m_pathNodes[closestNodeId].GetY() == 0.0f) {
+									posToHead = (3.0f * m_vecDamageNormal) + GetPosition();
+									posToHead.x += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
+									posToHead.y += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
+								} else {
+									posToHead.x = ThePaths.m_pathNodes[closestNodeId].GetX();
+									posToHead.y = ThePaths.m_pathNodes[closestNodeId].GetY();
+								}
+								angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+									posToHead.x, posToHead.y,
+									GetPosition().x, GetPosition().y);
+
+								if (m_nPedState != PED_FOLLOW_PATH)
+									m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
+							}
+						} else {
+							angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+								ThePaths.m_pathNodes[closestNodeId].GetX(),
+								ThePaths.m_pathNodes[closestNodeId].GetY(),
+								GetPosition().x,
+								GetPosition().y);
+
+							CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - GetPosition();
+							CVector2D distToSeekPos = m_vecSeekPos - GetPosition();
+
+							if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
+								m_fRotationCur = m_fRotationDest;
+								return;
+							}
+						}
+					} else {
+						float angleToFaceAwayDamage = CGeneral::GetRadianAngleBetweenPoints(
+							m_vecDamageNormal.x,
+							m_vecDamageNormal.y,
+							0.0f,
+							0.0f);
+
+						if (angleToFaceAwayDamage < m_fRotationCur)
+							angleToFaceAwayDamage += TWOPI;
+
+						float neededTurn = angleToFaceAwayDamage - m_fRotationCur;
+
+						if (neededTurn <= PI) {
+							angleToFace = 0.5f * neededTurn + m_fRotationCur;
+							m_fRotationCur += DEGTORAD(m_pedStats->m_headingChangeRate) * 2.0f;
+						} else {
+							angleToFace = m_fRotationCur - (TWOPI - neededTurn) * 0.5f;
+							m_fRotationCur -= DEGTORAD(m_pedStats->m_headingChangeRate) * 2.0f;
+						}
+
+						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
+						if (m_nPedType == PEDTYPE_COP) {
+							if (m_pedInObjective) {
+								float angleToLookCriminal = CGeneral::GetRadianAngleBetweenPoints(
+									m_pedInObjective->GetPosition().x,
+									m_pedInObjective->GetPosition().y,
+									GetPosition().x,
+									GetPosition().y);
+
+								angleToLookCriminal = CGeneral::LimitRadianAngle(angleToLookCriminal);
+								angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+
+								if (angleToLookCriminal < angleToFace)
+									angleToLookCriminal += TWOPI;
+
+								float neededTurnToCriminal = angleToLookCriminal - angleToFace;
+
+								if (neededTurnToCriminal > DEGTORAD(150.0f) && neededTurnToCriminal < DEGTORAD(210.0f)) {
+									((CCopPed*)this)->m_bStopAndShootDisabledZone = true;
+								}
+							}
+						}
+					}
+					m_fRotationDest = CGeneral::LimitRadianAngle(angleToFace);
+
+					if (m_fRotationCur - PI > m_fRotationDest) {
+						m_fRotationDest += TWOPI;
+					} else if (PI + m_fRotationCur < m_fRotationDest) {
+						m_fRotationDest -= TWOPI;
+					}
+
+					if (oldDestRot == m_fRotationDest && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
+						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
+						m_fRotationDest += HALFPI;
+					}
+				}
+			}
+		}
+	}
+
+	if (m_nPedState != PED_WANDER_PATH && m_nPedState != PED_FLEE_ENTITY)
+		m_pNextPathNode = nil;
+
+	bHitSomethingLastFrame = true;
+}
+
+void
 CPed::ProcessControl(void)
 {
 
@@ -195,200 +391,8 @@ CPed::ProcessControl(void)
 				{
 				case ENTITY_TYPE_BUILDING:
 				case ENTITY_TYPE_OBJECT:
-				{
-					CBaseModelInfo *collidingModel = CModelInfo::GetModelInfo(collidingEnt->GetModelIndex());
-					CColModel *collidingCol = collidingModel->GetColModel();
-					if (collidingEnt->IsObject() && ((CObject*)collidingEnt)->m_nSpecialCollisionResponseCases != COLLRESPONSE_FENCEPART
-						|| collidingCol->boundingBox.max.x < 3.0f
-						&& collidingCol->boundingBox.max.y < 3.0f) {
-
-						if (!IsPlayer()) {
-							SetDirectionToWalkAroundObject(collidingEnt);
-							break;
-						}
-					}
-					if (IsPlayer()) {
-						bHitSomethingLastFrame = true;
-						break;
-					}
-
-					float angleToFaceWhenHit = CGeneral::GetRadianAngleBetweenPoints(
-						GetPosition().x,
-						GetPosition().y,
-						m_vecDamageNormal.x + GetPosition().x,
-						m_vecDamageNormal.y + GetPosition().y);
-
-					float neededTurn = Abs(m_fRotationCur - angleToFaceWhenHit);
-
-					if (neededTurn > PI)
-						neededTurn = TWOPI - neededTurn;
-
-					float oldDestRot = CGeneral::LimitRadianAngle(m_fRotationDest);
-
-					if (m_pedInObjective &&
-						(m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT)) {
-
-						if (m_pedInObjective->IsPlayer()
-							&& (neededTurn < DEGTORAD(20.0f) || m_panicCounter > 10)) {
-							if (CanPedJumpThis(collidingEnt)) {
-								SetJump();
-							} else if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
-								SetWaitState(WAITSTATE_LOOK_ABOUT, nil);
-							} else {
-								SetWaitState(WAITSTATE_PLAYANIM_TAXI, nil);
-								m_headingRate = 0.0f;
-								SetLookFlag(m_pedInObjective, true);
-								SetLookTimer(3000);
-								Say(SOUND_PED_TAXI_CALL);
-							}
-						} else {
-							m_pLookTarget = m_pedInObjective;
-							m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-							TurnBody();
-						}
-					} else {
-						if (m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && m_nWaitState == WAITSTATE_FALSE) {
-							if ((m_nStoredMoveState == PEDMOVE_RUN || m_nStoredMoveState == PEDMOVE_SPRINT) && m_vecDamageNormal.z < 0.3f) {
-								CAnimBlendAssociation *runAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUN);
-								if (!runAssoc)
-									runAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNFAST);
-
-								if (runAssoc && runAssoc->blendAmount > 0.9f && runAssoc->IsRunning()) {
-									SetWaitState(WAITSTATE_HITWALL, nil);
-								}
-							}
-						}
-						if (m_nPedState == PED_FLEE_POS) {
-							CVector2D fleePos = collidingEnt->GetPosition();
-							uint32 oldFleeTimer = m_fleeTimer;
-							SetFlee(fleePos, 5000);
-							if (oldFleeTimer != m_fleeTimer)
-								m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
-
-						} else {
-							if (m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || m_panicCounter > 10)) {
-								m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
-								m_collidingEntityWhileFleeing = collidingEnt;
-								m_collidingEntityWhileFleeing->RegisterReference((CEntity **) &m_collidingEntityWhileFleeing);
-
-								uint8 currentDir = Floor((PI + m_fRotationCur) / DEGTORAD(45.0f));
-								uint8 nextDir;
-								ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode, currentDir, &nextDir);
-
-							} else {
-								if (neededTurn < DEGTORAD(60.0f)) {
-									CVector posToHead = m_vecDamageNormal * 4.0f;
-									posToHead.z = 0.0f;
-									posToHead += GetPosition();
-									int closestNodeId = ThePaths.FindNodeClosestToCoors(posToHead, PATH_PED,
-										999999.9f, false, false);
-									float angleToFace;
-
-									if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-										if (m_nPedState != PED_SEEK_POS && m_nPedState != PED_SEEK_CAR) {
-											if (m_nPedState == PED_WANDER_PATH) {
-												m_pNextPathNode = &ThePaths.m_pathNodes[closestNodeId];
-												angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-													m_pNextPathNode->GetX(), m_pNextPathNode->GetY(),
-													GetPosition().x, GetPosition().y);
-											} else {
-												if (ThePaths.m_pathNodes[closestNodeId].GetX() == 0.0f
-													|| ThePaths.m_pathNodes[closestNodeId].GetY() == 0.0f) {
-													posToHead = (3.0f * m_vecDamageNormal) + GetPosition();
-													posToHead.x += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
-													posToHead.y += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
-												} else {
-													posToHead.x = ThePaths.m_pathNodes[closestNodeId].GetX();
-													posToHead.y = ThePaths.m_pathNodes[closestNodeId].GetY();
-												}
-												angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-													posToHead.x, posToHead.y,
-													GetPosition().x, GetPosition().y);
-
-												if (m_nPedState != PED_FOLLOW_PATH)
-													m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
-											}
-										} else {
-											angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-												ThePaths.m_pathNodes[closestNodeId].GetX(),
-												ThePaths.m_pathNodes[closestNodeId].GetY(),
-												GetPosition().x,
-												GetPosition().y);
-
-											CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - GetPosition();
-											CVector2D distToSeekPos = m_vecSeekPos - GetPosition();
-
-											if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
-												m_fRotationCur = m_fRotationDest;
-												break;
-											}
-										}
-									} else {
-										float angleToFaceAwayDamage = CGeneral::GetRadianAngleBetweenPoints(
-											m_vecDamageNormal.x,
-											m_vecDamageNormal.y,
-											0.0f,
-											0.0f);
-
-										if (angleToFaceAwayDamage < m_fRotationCur)
-											angleToFaceAwayDamage += TWOPI;
-
-										float neededTurn = angleToFaceAwayDamage - m_fRotationCur;
-
-										if (neededTurn <= PI) {
-											angleToFace = 0.5f * neededTurn + m_fRotationCur;
-											m_fRotationCur += DEGTORAD(m_pedStats->m_headingChangeRate) * 2.0f;
-										} else {
-											angleToFace = m_fRotationCur - (TWOPI - neededTurn) * 0.5f;
-											m_fRotationCur -= DEGTORAD(m_pedStats->m_headingChangeRate) * 2.0f;
-										}
-
-										m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
-										if (m_nPedType == PEDTYPE_COP) {
-											if (m_pedInObjective) {
-												float angleToLookCriminal = CGeneral::GetRadianAngleBetweenPoints(
-													m_pedInObjective->GetPosition().x,
-													m_pedInObjective->GetPosition().y,
-													GetPosition().x,
-													GetPosition().y);
-
-												angleToLookCriminal = CGeneral::LimitRadianAngle(angleToLookCriminal);
-												angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-
-												if (angleToLookCriminal < angleToFace)
-													angleToLookCriminal += TWOPI;
-
-												float neededTurnToCriminal = angleToLookCriminal - angleToFace;
-
-												if (neededTurnToCriminal > DEGTORAD(150.0f) && neededTurnToCriminal < DEGTORAD(210.0f)) {
-													((CCopPed*)this)->m_bStopAndShootDisabledZone = true;
-												}
-											}
-										}
-									}
-									m_fRotationDest = CGeneral::LimitRadianAngle(angleToFace);
-
-									if (m_fRotationCur - PI > m_fRotationDest) {
-										m_fRotationDest += TWOPI;
-									} else if (PI + m_fRotationCur < m_fRotationDest) {
-										m_fRotationDest -= TWOPI;
-									}
-
-									if (oldDestRot == m_fRotationDest && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-										m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
-										m_fRotationDest += HALFPI;
-									}
-								}
-							}
-						}
-					}
-
-					if (m_nPedState != PED_WANDER_PATH && m_nPedState != PED_FLEE_ENTITY)
-						m_pNextPathNode = nil;
-
-					bHitSomethingLastFrame = true;
+					CollideWithObject(collidingEnt);
 					break;
-				}
 				case ENTITY_TYPE_VEHICLE:
 				{
 					CVehicle* collidingVeh = ((CVehicle*)collidingEnt);
