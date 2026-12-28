@@ -213,6 +213,13 @@ BuyIceCreamNearby(CPed *ped)
 	return false;
 }
 
+static bool
+IsLookingForCustomers(CPed *ped)
+{
+	return !CGame::noProstitutes && ped->m_nPedType == PEDTYPE_PROSTITUTE && ped->CharCreatedBy != MISSION_CHAR
+		&& ped->m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission();
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -253,8 +260,7 @@ CPed::ScanForInterestingStuff(void)
 	}
 
 	// Parts below aren't there in VC, they're in somewhere else.
-	if (!CGame::noProstitutes && m_nPedType == PEDTYPE_PROSTITUTE && CharCreatedBy != MISSION_CHAR
-		&& m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission()) {
+	if (IsLookingForCustomers(this)) {
 
 		if (SolicitNearCar(this))
 			return;
