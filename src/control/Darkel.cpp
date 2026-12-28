@@ -129,12 +129,18 @@ CDarkel::DrawKillsNeeded()
 }
 
 void
+CDarkel::DrawStandardMessage(uint32 timePassedSinceStart)
+{
+	if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
+		DrawStartMessage(timePassedSinceStart, 3000, 11000);
+	}
+}
+
+void
 CDarkel::DrawStartMessageInTime(uint32 timePassedSinceStart)
 {
 	if (CDarkel::bStandardSoundAndMessages) {
-		if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
-			DrawStartMessage(timePassedSinceStart, 3000, 11000);
-		}
+		DrawStandardMessage(timePassedSinceStart);
 	} else {
 		if (timePassedSinceStart < 8000) {
 			DrawStartMessage(timePassedSinceStart, 0, 8000);
