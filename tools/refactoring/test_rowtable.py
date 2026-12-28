@@ -235,6 +235,10 @@ class RowTable(unittest.TestCase):
     def test_a_name_that_the_function_hides(self):
         self.refused(OLD.replace("	gOther = 0;\n", "	int gOther = 0, RED = 5;\n"), NEW, "means something else", ("	gOther = 0;\n", "	int gOther = 0, RED = 5;\n"))
 
+    def test_another_function_has_a_table_of_that_name(self):
+        other = TEXTS_NEW[len(HEAD):].replace("Say", "Shout")
+        self.assertEqual(said(TEXTS + other, TEXTS_NEW + other), "")
+
     def test_the_switch_is_off(self):
         self.assertFalse(rowtable.ADOPTED)
 

@@ -403,7 +403,7 @@ def pairs(old, new):
         if a[:start] != b[:b.index("{")]:
             raise Refused("%s has another head" % name)
         body, new_body = commandtable.body_of(a), commandtable.body_of(b)
-        own, new_body = take_tables(new_body, known, True)
+        own, new_body = take_tables(new_body, set(rest) | set(a), True)
         tables = dict(own) if "::" in name else dict(everywhere, **own)  # a member could mean other names than the file does
         was = read_old(body)
         if any(not re.match(r"\w+$|->$|\.$|::$", w) for w in was.selector) and was.selector[:6] != RANDOM:
