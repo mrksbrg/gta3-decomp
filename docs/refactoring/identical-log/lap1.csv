@@ -1852,3 +1852,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,StartDebugScript,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp, line 580 uses IsBeforeNewGame under other #if conditions than line 570 defines it"
 2026-12-29,,P,LeaveCustomOption,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp, line 124 uses HasUnappliedChoice under other #if conditions than line 110 defines it"
 2026-12-29,,P,ConfirmOption,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,ConfirmOption,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,

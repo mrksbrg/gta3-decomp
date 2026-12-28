@@ -546,11 +546,9 @@ ConfirmOption(CMenuManager *menu, bool &optionSelected)
 
 			optionSelected = true;
 		}
-	} else {
-		if (IsConfirmJustReleased()) {
-			menu->m_bShowMouse = false;
-			optionSelected = true;
-		}
+	} else if (IsConfirmJustReleased()) {
+		menu->m_bShowMouse = false;
+		optionSelected = true;
 	}
 }
 
