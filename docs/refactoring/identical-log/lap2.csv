@@ -3999,3 +3999,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,CDarkel::StartFrenzy,src/control/Darkel.cpp src/control/DarkelStart.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp src/core/StreamingLoadAll.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,GoOnPatrol,src/peds/CopAI.cpp src/peds/CopPatrol.cpp src/peds/CopPatrol.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CReplay::PlayBackThisFrameInterpolation,src/control/ReplayInterpolation.cpp src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
