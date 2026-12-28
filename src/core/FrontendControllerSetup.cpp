@@ -235,6 +235,20 @@ CMenuManager::IsMouseOnControlsList()
 	       && m_nMousePosY > MENU_Y(CONTSETUP_LIST_TOP + CONTSETUP_LIST_HEADER_HEIGHT) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_LIST_BOTTOM + 5.0f);
 }
 
+static void
+ClickAction(CMenuManager *menu, int i)
+{
+	if (menu->m_nHoverOption == HOVEROPTION_SKIN) {
+		if (i == menu->m_nSelectedListRow) {
+			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			menu->m_bWaitingForNewKeyBind = true;
+			menu->m_bStartWaitingForKeyBind = true;
+			pControlEdit = &menu->m_KeyPressedCode;
+		}
+	} else
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -329,15 +343,7 @@ CMenuManager::DrawControllerSetupScreen()
 						}
 					}
 					// what??
-					if (m_nHoverOption == HOVEROPTION_SKIN) {
-						if (i == m_nSelectedListRow) {
-							m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-							m_bWaitingForNewKeyBind = true;
-							m_bStartWaitingForKeyBind = true;
-							pControlEdit = &m_KeyPressedCode;
-						}
-					} else
-						m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+					ClickAction(this, i);
 			}
 		}
 		if (m_nSelectedListRow != i)
