@@ -621,6 +621,28 @@ ChaseNearCriminal(CCopPed *cop)
 }
 #endif
 
+static void
+JoinCrowdedPursuit(CCopPed *cop, CWanted *wanted)
+{
+	CCopPed *copFarthestToTarget = nil;
+	float copFarthestToTargetDist = cop->m_fDistanceToTarget;
+
+	int oldCopNum = wanted->m_CurrentCops;
+	int maxCops = wanted->m_MaxCops;
+				
+	FindFarthestCop(wanted, Max(maxCops, oldCopNum), copFarthestToTarget, copFarthestToTargetDist);
+
+	if (cop->m_bIsInPursuit) {
+		SendFarthestCopAway(cop, copFarthestToTarget, copFarthestToTargetDist, oldCopNum > maxCops);
+	} else {
+		if (oldCopNum < maxCops) {
+			cop->SetPursuit(true);
+		} else {
+			TakePlaceOfFarthestCop(cop, copFarthestToTarget, copFarthestToTargetDist);
+		}
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -638,23 +660,7 @@ CCopPed::CopAI(void)
 	if (wantedLevel > 0) {
 		if (!m_bIsDisabledCop) {
 			if (!m_bIsInPursuit || wanted->m_CurrentCops > wanted->m_MaxCops) {
-				CCopPed *copFarthestToTarget = nil;
-				float copFarthestToTargetDist = m_fDistanceToTarget;
-
-				int oldCopNum = wanted->m_CurrentCops;
-				int maxCops = wanted->m_MaxCops;
-				
-				FindFarthestCop(wanted, Max(maxCops, oldCopNum), copFarthestToTarget, copFarthestToTargetDist);
-
-				if (m_bIsInPursuit) {
-					SendFarthestCopAway(this, copFarthestToTarget, copFarthestToTargetDist, oldCopNum > maxCops);
-				} else {
-					if (oldCopNum < maxCops) {
-						SetPursuit(true);
-					} else {
-						TakePlaceOfFarthestCop(this, copFarthestToTarget, copFarthestToTargetDist);
-					}
-				}
+				JoinCrowdedPursuit(this, wanted);
 			} else
 				SetPursuit(false);
 
