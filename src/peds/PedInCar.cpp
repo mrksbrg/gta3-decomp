@@ -760,6 +760,20 @@ CannotRide(CPed *ped)
 	return !ped->IsNotInWreckedVehicle() || ped->DyingOrDead();
 }
 
+static void
+ClearSeatsForPed(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		SendOutPassengers(veh);
+	}
+	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
+#if !defined VC_PED_PORTS && !defined FIX_BUGS
+	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		EnterAsPassenger(ped, veh);
+	}
+#endif
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -799,15 +813,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	TakeOverCar(ped, veh);
 	
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-		SendOutPassengers(veh);
-	}
-	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
-#if !defined VC_PED_PORTS && !defined FIX_BUGS
-	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		EnterAsPassenger(ped, veh);
-	}
-#endif
+	ClearSeatsForPed(ped, veh);
 
 	TakeSeat(ped, veh);
 
