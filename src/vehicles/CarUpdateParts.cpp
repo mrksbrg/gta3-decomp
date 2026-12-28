@@ -38,15 +38,6 @@ StartBombOnIgnition(CAutomobile *car)
 	}
 }
 
-static void
-LetDriverLeaveUpsideDownCar(CAutomobile *car)
-{
-	if(car->IsUpsideDown() && car->CanPedEnterCar()){
-		if(ShouldDriverLeaveUpsideDownCar(car))
-			car->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, car);
-	}
-}
-
 void
 ProcessDriver(CAutomobile *car)
 {
@@ -54,7 +45,10 @@ ProcessDriver(CAutomobile *car)
 		StartBombOnIgnition(car);
 		car->bDriverLastFrame = true;
 
-		LetDriverLeaveUpsideDownCar(car);
+		if(car->IsUpsideDown() && car->CanPedEnterCar()){
+			if(ShouldDriverLeaveUpsideDownCar(car))
+				car->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, car);
+		}
 	}else
 		car->bDriverLastFrame = false;
 }
