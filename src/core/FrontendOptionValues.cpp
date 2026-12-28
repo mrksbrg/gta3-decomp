@@ -202,20 +202,23 @@ ChangeShownValue(CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
 #endif
 
 static void
+MoveSliderInTime(CMenuManager *menu, int value, uint32 &lastMovement)
+{
+	if (CTimer::GetTimeInMillisecondsPauseMode() - lastMovement > 150) {
+		menu->CheckSliderMovement(value);
+		lastMovement = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
+static void
 MoveSliderWithKeys(CMenuManager *menu)
 {
 	if (IsLeftHeld()) {
 		static uint32 lastSliderDecrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
-			menu->CheckSliderMovement(-1);
-			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		MoveSliderInTime(menu, -1, lastSliderDecrease);
 	} else if (IsRightHeld()) {
 		static uint32 lastSliderIncrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
-			menu->CheckSliderMovement(1);
-			lastSliderIncrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		MoveSliderInTime(menu, 1, lastSliderIncrease);
 	}
 }
 
