@@ -182,17 +182,23 @@ CPickups::RemovePickUp(int32 pickupIndex)
 	aPickUps[index].m_bRemoved = true;
 }
 
+static void
+FindFreeSlotForMine(int32 &slot, bool &bFreeFound)
+{
+	for (slot = NUMPICKUPS-1; slot >= 0; slot--) {
+		if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
+			bFreeFound = true;
+			break;
+		}
+	}
+}
+
 static bool
 FindFreeSlot(uint8 type, int32 &slot)
 {
 	bool bFreeFound = false;
 	if (type == PICKUP_FLOATINGPACKAGE || type == PICKUP_NAUTICAL_MINE_INACTIVE) {
-		for (slot = NUMPICKUPS-1; slot >= 0; slot--) {
-			if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
-				bFreeFound = true;
-				break;
-			}
-		}
+		FindFreeSlotForMine(slot, bFreeFound);
 	} else {
 		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
 			if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
