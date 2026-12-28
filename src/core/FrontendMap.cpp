@@ -206,6 +206,12 @@ IsZoomingOut(void)
 	return CPad::GetPad(0)->GetMouseWheelDown() || CPad::GetPad(0)->GetPageDown() || CPad::GetPad(0)->GetRightShoulder2();
 }
 
+static bool
+IsZoomingIn(void)
+{
+	return CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetPageUp() || CPad::GetPad(0)->GetRightShoulder1();
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -266,7 +272,7 @@ CMenuManager::PrintMap(void)
 			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
 		else
 			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
-	} else if (CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetPageUp() || CPad::GetPad(0)->GetRightShoulder1()) {
+	} else if (IsZoomingIn()) {
 		if (CPad::GetPad(0)->GetMouseWheelUp())
 			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
 		else
