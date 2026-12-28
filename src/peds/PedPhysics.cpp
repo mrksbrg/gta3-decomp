@@ -113,6 +113,20 @@ SplashIntoWater(CPed *ped, const CRGBA &color, uint32 &nGenerateRaindrops, uint3
 #endif
 }
 
+static void
+SlowDownUnderWater(CPed *ped, const CVector &buoyancyImpulse, float &speedMult)
+{
+	if (buoyancyImpulse.z / ped->m_fMass > GRAVITY * 0.75f * CTimer::GetTimeStep()
+		|| mod_Buoyancy.m_waterlevel > ped->GetPosition().z) {
+		speedMult = pow(0.9f, CTimer::GetTimeStep());
+		ped->m_vecMoveSpeed.x *= speedMult;
+		ped->m_vecMoveSpeed.y *= speedMult;
+		ped->m_vecMoveSpeed.z *= speedMult;
+		ped->bIsStanding = false;
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 3.0f * CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+	}
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -172,15 +186,7 @@ CPed::ProcessBuoyancy(void)
 				}
 			}
 			float speedMult = 0.0f;
-			if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.75f * CTimer::GetTimeStep()
-				|| mod_Buoyancy.m_waterlevel > GetPosition().z) {
-				speedMult = pow(0.9f, CTimer::GetTimeStep());
-				m_vecMoveSpeed.x *= speedMult;
-				m_vecMoveSpeed.y *= speedMult;
-				m_vecMoveSpeed.z *= speedMult;
-				bIsStanding = false;
-				InflictDamage(nil, WEAPONTYPE_DROWNING, 3.0f * CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
-			}
+			SlowDownUnderWater(this, buoyancyImpulse, speedMult);
 			if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
 				if (speedMult == 0.0f) {
 					speedMult = pow(0.9f, CTimer::GetTimeStep());
