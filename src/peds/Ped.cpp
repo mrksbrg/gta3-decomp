@@ -233,6 +233,15 @@ InitStatesAndRoute(CPed *ped)
 	ped->m_bodyPartBleeding = -1;
 }
 
+static void
+InitSounds(CPed *ped)
+{
+	ped->m_lastSoundStart = 0;
+	ped->m_soundStart = 0;
+	ped->m_lastQueuedSound = SOUND_NO_SOUND;
+	ped->m_queuedSound = SOUND_NO_SOUND;
+}
+
 
 CPed::CPed(uint32 pedType) : m_pedIK(this)
 {
@@ -245,10 +254,7 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_fHealth = 100.0f;
 	m_fArmour = 0.0f;
 	m_nPedType = pedType;
-	m_lastSoundStart = 0;
-	m_soundStart = 0;
-	m_lastQueuedSound = SOUND_NO_SOUND;
-	m_queuedSound = SOUND_NO_SOUND;
+	InitSounds(this);
 	m_objective = OBJECTIVE_NONE;
 	m_prevObjective = OBJECTIVE_NONE;
 #ifdef FIX_BUGS
