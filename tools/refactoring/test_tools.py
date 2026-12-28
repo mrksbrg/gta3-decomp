@@ -2807,7 +2807,8 @@ class MovedWarnings(unittest.TestCase):
 
     def test_the_line_of_a_warning(self):
         said = "  F:\\x\\src\\core\\re3.cpp(12,3): warning C4267: 'x' [F:\\x\\build\\re3.vcxproj]\n"
-        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True):
+        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True), \
+                mock.patch.object(machine, "mixed_harness", lambda tree: ""):
             self.assertEqual(machine.build("x")[2], ["src/core/re3.cpp C4267: 'x'"])
         self.assertEqual(machine.SAID, [("src/core/re3.cpp C4267: 'x'", 12)])
 
@@ -5056,6 +5057,41 @@ class Lanes(unittest.TestCase):
         self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
         good = self.git("rev-parse", bad + "^").strip()
         self.assertIn("PASSED: campaign/lap2-01 at %s" % good, self.results("lap2"))  # what came before it, in the same folder
+
+    def driver(self, *names):
+        """The driver's files of what is checked out: these and no others"""
+        folder = os.path.join(self.dir, "src", "extras")
+        for n in os.listdir(folder) if os.path.isdir(folder) else []:
+            os.remove(os.path.join(folder, n))
+        for n in names:
+            self.write("src/extras/" + n, '#include "HarnessShared.h"\nnew word\n' if n == "harness.cpp" and len(names) > 1 else "new word\n")
+        self.git("add", "-A", "src")
+
+    def test_the_whole_driver_of_the_shared_branch(self):
+        """Old and new files of the driver never stand side by side, whichever side has the new ones."""
+        new, old = ("HarnessBoats.cpp", "HarnessShared.h", "harness.cpp"), ("harness.cpp",)
+        for lane, shared in ((new, old), (old, new)):
+            self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+            self.driver(*lane)
+            self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+            self.commit("refactor(a): x\n\nReplay: pending")
+            self.git("checkout", "-q", "shared")
+            self.driver(*shared)
+            self.commit("the driver, %d files" % len(shared))
+            self.assertEqual((0, 1), self.combine("campaign/lap1-01", words=True)[::2])
+            tree = os.path.join(self.dir, "wt")
+            self.assertEqual((sorted(shared), ""), (sorted(os.listdir(os.path.join(tree, "src", "extras"))), machine.mixed_harness(tree)))
+
+    def test_a_mixed_driver_is_not_built(self):
+        self.driver("harness.cpp")
+        self.assertEqual("", machine.mixed_harness(self.dir))
+        self.write("src/extras/HarnessBoats.cpp", "x\n")
+        ok, errors, _ = machine.build(self.dir)
+        self.assertEqual((False, True), (ok, "a mix of the old and the new" in errors[0]))
+        self.driver("harness.cpp", "HarnessShared.h")
+        self.assertEqual("", machine.mixed_harness(self.dir))
+        os.remove(os.path.join(self.dir, "src", "extras", "HarnessShared.h"))
+        self.assertIn("a mix", machine.mixed_harness(self.dir))
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")

@@ -37,6 +37,7 @@ off on the shared branch, whatever the lane had.
 import argparse
 import collections
 import csv
+import functools
 import glob
 import io
 import os
@@ -55,6 +56,9 @@ READ = "Read-by-eye: "
 RECIPES = set("EPGDCMSAT")  # T exists only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
+ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them
+    "src/skel/glfw/glfw.cpp": "`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, "
+                              "macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac."}
 FOUND = os.path.join(DOCS, "not-proven-found.csv")  # commit,why: steps of which only a round could tell that nothing proves them
 REPLAYED = os.path.join(DOCS, "not-proven-replayed.csv")  # commit,date: steps that newer runs execute line by line, as replayed.py asks
 COLUMNS = "risk,commit,date,lane,recipe,file,functions,lines,without_a_run,reach,why,read_by_eye,undo".split(",")
@@ -239,9 +243,32 @@ def undoing(commit, tip):
     return "later steps are in the way in " + " ".join(sorted(set(away))) if away else "git revert"
 
 
+@functools.lru_cache(None)
+def weak_files():
+    """The files of the original in which the games notice less than half of the planted faults that they run (file-scores.md)"""
+    with open(os.path.join(DOCS, "file-scores.md"), encoding="utf-8") as f:
+        return {n for n, ran, seen in re.findall(r"(?m)^\| (src/\S+) \| (\d+) \| (\d+) \|", f.read()) if 2 * int(seen) < int(ran)}
+
+
+@functools.lru_cache(None)
+def is_weak(file):
+    import splits
+    return splits.root(file, rows=parents()) in weak_files()
+
+
+@functools.lru_cache(None)
+def parents():
+    import splits
+    return splits.load()
+
+
+WEAK = 50  # so that these stand before all others: a passed round says least about them
+
+
 def risk(row):
-    """More is worse: lines that nothing ran, a step that only a person has compared, and recipes that change more."""
-    return min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
+    """More is worse: files where the games notice few faults come first, then lines that nothing ran, a step that only a person
+    has compared, and recipes that change more."""
+    return (WEAK if any(is_weak(f) for f in row["file"].split()) else 0) + min(int(row["without_a_run"]), 20) + (15 if row["read_by_eye"] else 0) + (5 if "weak-lines" in row["why"] else 0) + {"A": 10, "M": 10, "C": 3, "D": 3}.get(row["recipe"], 0)
 
 
 def reach_of(commit, files, bare, why=""):
@@ -336,6 +363,7 @@ def guide(rows, known, parents=None):
     worst = lambda x: (-max(int(r["risk"]) for _, r in x[1]), -sum(int(r["risk"]) for _, r in x[1]), x[0])  # noqa: E731
     for n, ((name, what), found) in enumerate(sorted(by.items(), key=worst), 1):
         out += ["## %d. %s" % (n, name), "", what, ""]
+        out += [x for f in sorted({f for f, _ in found} & set(ELSEWHERE)) for x in (ELSEWHERE[f], "")]
         for f, r in sorted(found, key=lambda x: -int(x[1]["risk"])):
             out.append("- risk %s: %s in `%s`, %s%s" % (r["risk"], ", ".join("`%s`" % x for x in r["functions"].split()[:4]) or "no function", os.path.basename(f), r["commit"][:10],
                                                         ", compared only by eye" if r["read_by_eye"] else ""))
