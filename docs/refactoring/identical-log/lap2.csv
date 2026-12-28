@@ -4050,3 +4050,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,C,CVehicle::FlyingControl,src/vehicles/Vehicle.h src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyingControl is gone; CVehicle::FlyingControl differs
 2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
 2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs

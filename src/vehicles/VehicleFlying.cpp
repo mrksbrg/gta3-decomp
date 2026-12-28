@@ -145,6 +145,17 @@ FindPedalOfPlane(eFlightModel flightModel, float fForwSpeed)
 	return fPedalState;
 }
 
+static float
+FindSideSlipOfPlane(eFlightModel flightModel, float fSideSpeed)
+{
+	float fSideSlipAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fRCSideSlipMult;
+	else
+		fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fSeaSideSlipMult;
+	return fSideSlipAccel;
+}
+
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -162,11 +173,7 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	// left/right
 	float fSideSpeed = -DotProduct(GetMoveSpeed(), GetRight());
 	float fSteerLR = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
-	float fSideSlipAccel;
-	if (flightModel == FLIGHT_MODEL_RCPLANE)
-		fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fRCSideSlipMult;
-	else
-		fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fSeaSideSlipMult;
+	float fSideSlipAccel = FindSideSlipOfPlane(flightModel, fSideSpeed);
 	ApplyMoveForce(m_fMass * GetRight() * fSideSlipAccel * CTimer::GetTimeStep());
 
 	float fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
