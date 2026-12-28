@@ -1053,6 +1053,18 @@ RestoreDefaultSettings(CMenuManager *menu)
 	}
 }
 
+static void
+PlaySoundOfOption(CMenuManager *menu, int option)
+{
+	if ((option == MENUACTION_CHANGEMENU) || (option == MENUACTION_POPULATESLOTS_CHANGEMENU)) {
+		PlaySoundOfMenuChange(menu);
+	} else if (option == MENUACTION_CHECKSAVE) {
+		PlaySoundOfSaveCheck(menu);
+	} else if (HasPlainOptionSound(option)) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1163,13 +1175,7 @@ CMenuManager::ProcessButtonPresses(void)
 
 	if (optionSelected) {
 		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-		if ((option == MENUACTION_CHANGEMENU) || (option == MENUACTION_POPULATESLOTS_CHANGEMENU)) {
-			PlaySoundOfMenuChange(this);
-		} else if (option == MENUACTION_CHECKSAVE) {
-			PlaySoundOfSaveCheck(this);
-		} else if (HasPlainOptionSound(option)) {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		}
+		PlaySoundOfOption(this, option);
 
 		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
 			PickInListScreen(this, goBack);
