@@ -103,6 +103,25 @@ CheckRainSplashUp(CPed *ped, const CVector &speed, bool &doSplashUp)
 }
 
 static void
+SplashRainOnSphere(CPed *ped, CColModel *ourCol, CColSphere *sphere, int i)
+{
+	CVector splashPos;
+	switch (sphere->piece) {
+		case PEDPIECE_LEFTARM:
+		case PEDPIECE_RIGHTARM:
+		case PEDPIECE_HEAD:
+			splashPos = ped->GetMatrix() * ourCol->spheres[i].center;
+			splashPos.z += 0.7f * sphere->radius;
+			splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+			splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
+			break;
+		default:
+			break;
+	}
+}
+
+static void
 SplashRain(CPed *ped)
 {
 	bool doSplashUp = true;
@@ -114,20 +133,7 @@ SplashRain(CPed *ped)
 	if (doSplashUp && ourCol->numSpheres > 0) {
 		for(int i = 0; i < ourCol->numSpheres; i++) {
 			CColSphere *sphere = &ourCol->spheres[i];
-			CVector splashPos;
-			switch (sphere->piece) {
-				case PEDPIECE_LEFTARM:
-				case PEDPIECE_RIGHTARM:
-				case PEDPIECE_HEAD:
-					splashPos = ped->GetMatrix() * ourCol->spheres[i].center;
-					splashPos.z += 0.7f * sphere->radius;
-					splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-					splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-					CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
-					break;
-				default:
-					break;
-			}
+			SplashRainOnSphere(ped, ourCol, sphere, i);
 		}
 	}
 }
