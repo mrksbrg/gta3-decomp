@@ -241,6 +241,16 @@ RideWithPlayer(CCivilianPed *civilian)
 	}
 }
 
+static void
+PayForRide(CCivilianPed *civilian)
+{
+	RideWithPlayer(civilian);
+
+	if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime) {
+		PayHooker();
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -301,11 +311,7 @@ CCivilianPed::ProcessControl(void)
 			if (CWorld::Players[CWorld::PlayerInFocus].m_pHooker != this)
 				break;
 
-			RideWithPlayer(this);
-
-			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime) {
-				PayHooker();
-			}
+			PayForRide(this);
 			break;
 		default:
 			break;
