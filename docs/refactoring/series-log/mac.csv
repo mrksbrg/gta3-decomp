@@ -340,4 +340,4 @@ mac-338,src/core/FrontendProcess.cpp,smell overall code complexity,2026-12-28 08
 mac-339,src/peds/PedSeek.cpp,smell overall code complexity,2026-12-28 08:33,f336b2aac0,9.38,1,2026-12-28 08:34,de57125864,10.0,kept
 mac-340,src/peds/PedFlee.cpp,smell overall code complexity,2026-12-28 08:34,d14fcd3a74,8.95,1,2026-12-28 08:36,96811219bd,10.0,kept
 mac-341,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 08:39,984d519c65,9.38,1,2026-12-28 08:39,c7132dc9e8,10.0,kept
-mac-342,src/peds/PedInCar.cpp,smell overall code complexity,2026-12-28 08:44,557a8dc4ea,8.36,,,,,open
+mac-342,src/peds/PedInCar.cpp,smell overall code complexity,2026-12-28 08:44,557a8dc4ea,8.36,6,2026-12-28 08:49,75f4380f00,9.68,kept
