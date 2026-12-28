@@ -200,6 +200,12 @@ CPed::WorkOutHeadingForMovingFirstPerson(float offset)
 	return CGeneral::LimitRadianAngle(offset + angle);
 }
 
+static bool
+IsStandingOnBoat(CPed *ped)
+{
+	return ped->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)ped->m_pCurrentPhysSurface)->IsBoat();
+}
+
 void
 CPed::UpdatePosition(void)
 {
@@ -211,7 +217,7 @@ CPed::UpdatePosition(void)
 	SetHeading(m_fRotationCur);
 	if (m_pCurrentPhysSurface) {
 		CVector2D velocityOfSurface;
-		if (!IsPlayer() && m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)m_pCurrentPhysSurface)->IsBoat()) {
+		if (!IsPlayer() && IsStandingOnBoat(this)) {
 
 			// It seems R* didn't like m_vecOffsetFromPhysSurface for boats
 			CVector offsetToSurface = GetPosition() - m_pCurrentPhysSurface->GetPosition();
@@ -255,7 +261,7 @@ CPed::UpdatePosition(void)
 		float changeMult = speedChange;
 		if (m_nPedState == PED_DIE && m_pCurrentPhysSurface->IsVehicle()) {
 			changeMult = 0.002f * CTimer::GetTimeStep();
-		} else if (!(m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)m_pCurrentPhysSurface)->IsBoat())) {
+		} else if (!(IsStandingOnBoat(this))) {
 			changeMult = 0.01f * CTimer::GetTimeStep();
 		}
 
