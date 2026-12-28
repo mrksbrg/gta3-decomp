@@ -283,6 +283,30 @@ IsSeekingPedInCar(CPed *ped)
 	return ped->m_nPedState == PED_SEEK_ENTITY && ped->m_pSeekTarget->IsPed() && ((CPed*)ped->m_pSeekTarget)->bInVehicle;
 }
 
+static void
+KeepSeeking(CPed *ped, float seekPosDist, eMoveState &nextMove)
+{
+	if (ped->bIsRunning)
+		nextMove = PEDMOVE_RUN;
+
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_nPedStateTimer) {
+
+		if (ped->m_actionX != 0.0f && ped->m_actionY != 0.0f) {
+
+			SeekPosAroundObstacle(ped, seekPosDist, nextMove);
+		}
+	} else {
+		HeadForSeekPos(ped, seekPosDist, nextMove);
+	}
+
+	if (CanChangeMoveState(ped, nextMove)) {
+
+		ped->SetMoveState(nextMove);
+	}
+	
+	ped->SetMoveAnim();
+}
+
 bool
 CPed::Seek(void)
 {
@@ -301,25 +325,7 @@ CPed::Seek(void)
 		distanceToCountItDone += 2.0f;
 
 	if (seekPosDist >= distanceToCountItDone) {
-		if (bIsRunning)
-			nextMove = PEDMOVE_RUN;
-
-		if (CTimer::GetTimeInMilliseconds() <= m_nPedStateTimer) {
-
-			if (m_actionX != 0.0f && m_actionY != 0.0f) {
-
-				SeekPosAroundObstacle(this, seekPosDist, nextMove);
-			}
-		} else {
-			HeadForSeekPos(this, seekPosDist, nextMove);
-		}
-
-		if (CanChangeMoveState(this, nextMove)) {
-
-			SetMoveState(nextMove);
-		}
-		
-		SetMoveAnim();
+		KeepSeeking(this, seekPosDist, nextMove);
 		return false;
 	}
 
