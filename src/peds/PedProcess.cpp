@@ -78,6 +78,21 @@ CPed::AimAtEntity(void)
 }
 
 void
+CPed::FleeFromEntity(void)
+{
+	if (!m_fleeFrom) {
+		SetIdle();
+		return;
+	}
+
+	if (CTimer::GetTimeInMilliseconds() <= m_nPedStateTimer)
+		return;
+
+	ms_vec2DFleePosition = m_fleeFrom->GetPosition();
+	Flee();
+}
+
+void
 CPed::ProcessControl(void)
 {
 
@@ -435,16 +450,7 @@ CPed::ProcessControl(void)
 					Flee();
 					break;
 				case PED_FLEE_ENTITY:
-					if (!m_fleeFrom) {
-						SetIdle();
-						break;
-					}
-
-					if (CTimer::GetTimeInMilliseconds() <= m_nPedStateTimer)
-						break;
-
-					ms_vec2DFleePosition = m_fleeFrom->GetPosition();
-					Flee();
+					FleeFromEntity();
 					break;
 				case PED_FOLLOW_PATH:
 					FollowPath();
