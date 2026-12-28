@@ -115,6 +115,23 @@ IsTimeToUpdateFleePos(CPed *ped)
 }
 
 static void
+SeekFleeNode(CPed *ped, CPathNode *&realLastNode)
+{
+	ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
+	if (ped->m_nMoveState == PEDMOVE_RUN)
+		ped->bIsRunning = true;
+
+	eMoveState moveState = ped->m_nMoveState;
+	if (ped->Seek()) {
+		realLastNode = ped->m_pLastPathNode;
+		ped->m_pLastPathNode = ped->m_pNextPathNode;
+		ped->m_pNextPathNode = nil;
+	}
+	ped->bIsRunning = false;
+	ped->SetMoveState(moveState);
+}
+
+static void
 FleeAlongNodes(CPed *ped)
 {
 	CPathNode *realLastNode = nil;
@@ -139,18 +156,7 @@ FleeAlongNodes(CPed *ped)
 		}
 
 		if (ped->m_pNextPathNode) {
-			ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
-			if (ped->m_nMoveState == PEDMOVE_RUN)
-				ped->bIsRunning = true;
-
-			eMoveState moveState = ped->m_nMoveState;
-			if (ped->Seek()) {
-				realLastNode = ped->m_pLastPathNode;
-				ped->m_pLastPathNode = ped->m_pNextPathNode;
-				ped->m_pNextPathNode = nil;
-			}
-			ped->bIsRunning = false;
-			ped->SetMoveState(moveState);
+			SeekFleeNode(ped, realLastNode);
 		}
 	}
 
