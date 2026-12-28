@@ -461,6 +461,8 @@ HashWorld(void)
 		hs.U64(gPillHash.h);
 	if(gBoxes)
 		hs.U64(gBoxHash.h);
+	if(gCranes || gFinds || gPursuit || gFigures || gMedics)
+		hs.U64(gYardHash.h);
 	if(gAlight)
 		hs.U64(gAlightHash.h);
 	if(gDrift)

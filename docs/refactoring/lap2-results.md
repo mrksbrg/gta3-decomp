@@ -1,6 +1,6 @@
 # Results of the checks of lane lap2
 
-**Take the whole test driver at once** (2026-12-28 00:21): `harness.cpp` is split into 26 more files `src/extras/Harness*.cpp` and `HarnessShared.h`. All 183 games gave the same results, played twice.
+**Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
 
 - **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
 - **Nothing else changes:** you still leave the driver alone.

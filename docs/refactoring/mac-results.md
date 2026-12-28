@@ -1,12 +1,22 @@
-**Take the whole test driver at once** (2026-12-28 00:21): `harness.cpp` is split into 26 more files `src/extras/Harness*.cpp` and `HarnessShared.h`. All 183 games gave the same results, played twice.
+**Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
 
 - **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
 - **Nothing else changes:** you still leave the driver alone.
+
+**Your answers for the batch up to d33e9b991** (2026-12-28 01:25), compared on Windows:
+
+- **All seven new files hold the same compiled code, in the same order:** 5aa62b627 (`CarCtrlSpawnClasses.cpp`), 8dc4c7c9f (`CarCtrlSpawnCurve.cpp`), 465981329 (`WaterLevelTiles.cpp`), 96653a111 (`CarUpdateShake.cpp`), bb0fc24a8 (`CarUpdateFire.cpp`), f67212486 (`CarUpdateDrive.cpp`) and cc22314fc (`SceneEditPlayCommands.cpp`).
+- **9a659f041 is identical,** so it stands by the usual rules and needs no `Trial:` line.
+- **campaign/mac-try-309:** neither step is identical (6c020de03 `Script5Save.cpp`, e94588aec `SpecialFXLights.cpp`). Leave both out.
+- **campaign/mac-try-311:** identical are 7bb65dc57 (`Script5Area.cpp`), ca6a212b7 (`Script5AreaChar.cpp`), 1803f0900 (`Script5AreaPlayer.cpp`) and 7943781e7 (`Script5LocateCarOnly.cpp`): make these on campaign/mac-05, with the draft's commit in the message. The other seven differ: ba175c282, 07148776c, caf9c85b2, d87043a66, caa93b294, b40dea141, 977c86786.
+- **campaign/mac-try-312:** none can be taken. 79fcbaa0c is not identical; f2bf000dc is refused before any comparison, because `WaterLevel.h` gains a struct besides the function; for 78d2d13e1 no proof was possible, as `#ifndef MASTER` in the same function changes with it and an argument is not a plain variable.
+- **campaign/mac-try-308 and 310** are read, no fault seen; they are in `new-recipes.md` with your other drafts. Make no steps of these kinds before the owner's answer.
 
 **Tonight** (2026-12-27 23:55): lane win plays games again, all night.
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
 - **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 - **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 
@@ -186,6 +196,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-28 01:54 NOT READY, round 43: campaign/mac-05 at d33e9b991, joined with campaign/win-42 as e9f9fcb67, passed 188 of 188, but holds the commits to undo above or below this line
+- 2026-12-28 01:42 FAILED: undo 2738d17e0d49065b9fa7efe91217278b0e6b40ea, src/audio/AudioLogicPedCommentSetup.cpp:39 is outside functions and no plain declaration: struct CCommentRange
 - 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 22:19 PASSED, round 41: campaign/mac-05 at 778db939c3a6c2468747c132260f5bd92d908d61, joined with round 40 as 158ecf1f46062efe2a8fd196798ccd8176e19854, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 794f9de653f16b925803375bbb524ab5ba14571d
 - 2026-12-27 18:19 PASSED: origin/campaign/mac-05 at 71c33399e2b1ef25fb82cbd9f25801eb68a40095, together with campaign/win-39, as 6fb1cbfa200c7e8c52d3a87495b1a06de1eaf4d7, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 21d90deb3f3bfe0deed883408d644e361fdc8d8b
@@ -2478,3 +2490,47 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `45a9a0d570bfa87bb6b7e11cdbac4d40de1fe17c` | refactor(CarUpdate): split src/vehicles/CarUpdatePhysics.cpp, src/vehicles/CarUpdatePhysics.h off | identical code | passed |
 | `128a246661aac9445b60aae00d589ab70d2574ca` | refactor(CarUpdatePhysics): split src/vehicles/CarUpdateFlying.cpp, src/vehicles/CarUpdateFlying.h off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..0204cccc2d76d31ee5d5dbf2ef598fffd9fd4b52` | 34 commits | all 183 runs, merged with 5c6ee59f0e | passed |
+| `8d10cc71454a19dd2de983a89684a19e84b1e2f8` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | not identical, but FindLargeTiles put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/WaterLevelLoad.cpp: the same with 3 other settings of FIX_BUGS, MASTER | passed, if its replay does |
+| `323bd360640f00d3347052fae1ea952357cda594` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | not identical, but MarkTilesOfWaterRects put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/WaterLevelLoad.cpp: the same with 3 other settings of FIX_BUGS, MASTER | passed, if its replay does |
+| `737b60b0e28a1372e46e90afd4882fad4fbb3518` | refactor(CarCtrlSpawn): simplify CCarCtrl::GenerateOneRandomCar | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f9fbd6c76ac5386ce93f3f5d2e4c128170eb46c7` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but runs execute all its 15 changed or added lines | passed, if its replay does |
+| `01ed442115857358a64705eaf358a26cf6a87101` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but BrakeByHandbrake put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/vehicles/CarUpdatePhysics.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `bac186f3615877e81e0b8d4583221229724a4a8c` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5c01a47137fccf376aa90829da4396eb47de82f4` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | not identical, but AddVehicleToMovie put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/SceneEditCommand.cpp: the same with 3 other settings of FIX_BUGS, GTA_SCENE_EDIT | passed, if its replay does |
+| `e11d1bf2e4dfd159473cc7253b18c5b25c95a7a4` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8983b8b128b3793193a5db0e8200d89f65cc7230` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | not identical, but PlayNewVehicle put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/SceneEditPlay.cpp: the same with 3 other settings of FIX_BUGS, GTA_SCENE_EDIT | passed, if its replay does |
+| `7370da59a9716fadb4185d4230904f12f466da68` | refactor(WaterLevelTiles): simplify RemoveTilesUnderLand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6520b48b73163cc5cd6eab97f9651e28bb1f7c39` | refactor(CarUpdateFlying): simplify ControlFlying | not identical, but runs execute all its 5 changed or added lines | passed, if its replay does |
+| `b742e4a45987e2bb4d9cb931c9a0008b53c75f4c` | refactor(CarUpdateFlying): simplify ControlFlying | not identical, but SlowDownRotor put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/vehicles/CarUpdateFlying.cpp: the same with 3 other settings of ALLCARSHELI_CHEAT, ALT_DODO_CHEAT | passed, if its replay does |
+| `5558ec9703d06eb72997c825f46e625421d8a5f3` | refactor(CarUpdateFlying): simplify ControlFlying | not identical, but runs execute all its 11 changed or added lines | passed, if its replay does |
+| `b13881756990ba061032fa7fc3c7c288277bb398` | refactor(AudioQueueReleasing): simplify cAudioManager::AddReleasingSounds | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e22ed3e74da67b3de2ad358dae2a13ce31324c75` | refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9df4de3715d7bb91ea252d282c65303ad6add7dd` | refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0e7013dfae46f9d4887f070818d1a8c6dc78e04c` | refactor(CollisionLineModel): simplify CCollision::ProcessLineOfSight | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `dde2d53cc9c0461f67d314608cbf7649973d9624` | refactor(CollisionLineModel): simplify CCollision::ProcessLineOfSight | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c9aad1866ad8fa78beca52b0d2cb5c381e2bd03f` | refactor(SpecialFX): simplify CSpecialParticleStuff::CreateFoamAroundObject | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `643f31e67255c2203630914c376899b213733cfc` | refactor(AudioLogicGarages): simplify cAudioManager::ProcessGarages | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `573d9712519fe62f7852440ddbbd083f7bd34870` | refactor(AudioQueueReleasing): simplify cAudioManager::AddReleasingSounds | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `146eecff9a2076b27e6b387904c35cadae53756a` | refactor(AudioQueue): simplify cAudioManager::AddSampleToRequestedQueue | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5c899251e25484bba8c7a78672ad8aa19a478fec` | refactor(AudioLogicVehicleOneShots): simplify cAudioManager::ProcessVehicleOneShots | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `4e5bea045f320acef3fdd8701958719c79052132` | refactor(CarCtrlPeds): simplify CCarCtrl::SlowCarDownForPedsSectorList | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d7564c5ed75bc842444d9427f8e3f12508e629f9` | refactor(StreamUpdate): simplify CStream::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `632be86fc4bdf06bcf7dbb4c116d3d11bf791bc4` | refactor(ControllerKeyJustDown): simplify CControllerConfigManager::GetIsKeyboardKeyJustDown | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d33e9b9919588e306748675a4a05cad06a68b35f` | refactor(ControllerKeyDown): simplify CControllerConfigManager::GetIsKeyboardKeyDown | not identical, but IsSpecialKeyDown put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `9f83e3dfcb70530b433751173df56e0f67e4830f` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | identical code | passed |
+| `5aa62b627abd9a39a3b042da4d4e649779f2e115` | refactor(CarCtrlSpawn): split src/control/CarCtrlSpawnClasses.cpp, src/control/CarCtrlSpawnClasses.h off | identical code | passed |
+| `7942a1a68f3cd06643297ec5715069ae8cdc11aa` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | identical code | passed |
+| `4659813297ae52c94041f374057ec698d1186e0d` | refactor(WaterLevelLoad): split src/renderer/WaterLevelTiles.cpp, src/renderer/WaterLevelTiles.h off | identical code | passed |
+| `96653a11135bbf56b7e3cab91f1352a05a8cfb97` | refactor(CarUpdate): split src/vehicles/CarUpdateShake.cpp, src/vehicles/CarUpdateShake.h off | identical code | passed |
+| `bb0fc24a8f8ad31a46cb61e9aaa9b9c0b6439068` | refactor(CarUpdate): split src/vehicles/CarUpdateFire.cpp, src/vehicles/CarUpdateFire.h off | identical code | passed |
+| `8dc4c7c9f72ec8b394684d0441fe66b0eefe04a4` | refactor(CarCtrlSpawn): split src/control/CarCtrlSpawnCurve.cpp, src/control/CarCtrlSpawnCurve.h off | identical code | passed |
+| `f67212486eba0662277cae8fe53c4a4a333bd028` | refactor(CarUpdatePhysics): split src/vehicles/CarUpdateDrive.cpp, src/vehicles/CarUpdateDrive.h off | identical code | passed |
+| `5a1f5c3b46ca7acf82e1826f333650e34034af8a` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | identical code | passed |
+| `7b6f0037609159709a2ed0930a18646f659ec941` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | identical code | passed |
+| `beebd8d042338884e86abad92af9b512c8eb725a` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | identical code | passed |
+| `cc22314fce35cfb7ddbcaa0c4c68a6c01aac7d49` | refactor(SceneEditPlay): split src/control/SceneEditPlayCommands.cpp, src/control/SceneEditPlayCommands.h off | identical code | passed |
+| `9a659f041daad93353199fcddbfec3b70776cf8e` | refactor(AudioLogicMissionPlay): simplify cAudioManager::ProcessMissionAudio | identical code | passed |
+| `c195946de38d2d260bbbdc200ed25a912e507d44` | refactor(CollisionTestLine): simplify TestLineAgainstParts | identical code | passed |
+| `9fc884b3e1bd5a5c5221aaee7a061945a59e0fb6` | refactor(SceneEditHelpers): simplify NextValidModelId | identical code | passed |
+| `2738d17e0d49065b9fa7efe91217278b0e6b40ea` | refactor(AudioLogicPedCommentSetup): simplify cAudioManager::SetupPedComments | text and compiled code | refused: src/audio/AudioLogicPedCommentSetup.cpp:39 is outside functions and no plain declaration: struct CCommentRange |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..e9f9fcb67cdac2ea53025118d4cd6923190912c5` | 188 commits | all 188 runs, merged with master only | passed |
