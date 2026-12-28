@@ -101,6 +101,15 @@ GetOppositeDirection(uint8 dir)
 	return dir;
 }
 
+static void
+StartWalking(CPed *ped)
+{
+	if (ped->m_nWaitState == WAITSTATE_FALSE) {
+		if (ped->m_nMoveState == PEDMOVE_STILL || ped->m_nMoveState == PEDMOVE_NONE)
+			ped->SetMoveState(PEDMOVE_WALK);
+	}
+}
+
 void
 CPed::WanderPath(void)
 {
@@ -109,10 +118,7 @@ CPed::WanderPath(void)
 		SetIdle();
 		return;
 	}
-	if (m_nWaitState == WAITSTATE_FALSE) {
-		if (m_nMoveState == PEDMOVE_STILL || m_nMoveState == PEDMOVE_NONE)
-			SetMoveState(PEDMOVE_WALK);
-	}
+	StartWalking(this);
 	m_vecSeekPos = m_pNextPathNode->GetPosition();
 	m_vecSeekPos.z += 1.0f;
 
