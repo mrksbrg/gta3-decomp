@@ -411,6 +411,55 @@ CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &ca
 }
 
 void
+CWaterLevel::RenderHugeSector(const CSectorNumber &sector, const CVector2D &camPos, const CWaterDrawDistances &distances, RwRGBA const &color)
+{
+	if ( !IsWaterInHugeSector(sector.x, sector.y) )
+		return;
+
+	float fX = WATER_FROM_HUGE_SECTOR_X(sector.x);
+	float fY = WATER_FROM_HUGE_SECTOR_Y(sector.y);
+
+	CVector2D vecHugeSectorCentre
+	(
+		fX + HUGE_SECTOR_SIZE/2,
+		fY + HUGE_SECTOR_SIZE/2
+	);
+
+	float fHugeSectorDistToCamSqr = (camPos - vecHugeSectorCentre).MagnitudeSqr();
+
+	if ( !(distances.fHugeSectorMaxRenderDistSqr > fHugeSectorDistToCamSqr) )
+		return;
+
+	if ( !TheCamera.IsSphereVisible(CVector(vecHugeSectorCentre.x, vecHugeSectorCentre.y, 0.0f), SectorRadius(HUGE_SECTOR_SIZE)) )
+		return;
+
+	if ( fHugeSectorDistToCamSqr >= SQR(500.0f) /*fHugeSectorNearDist*/ )
+	{
+		float fZ;
+
+		if ( aWaterBlockList[2*sector.x+0][2*sector.y+0] >= 0 )
+			fZ = ms_aWaterZs[ aWaterBlockList[2*sector.x+0][2*sector.y+0] ];
+
+		if ( aWaterBlockList[2*sector.x+1][2*sector.y+0] >= 0 )
+			fZ = ms_aWaterZs[ aWaterBlockList[2*sector.x+1][2*sector.y+0] ];
+
+		if ( aWaterBlockList[2*sector.x+0][2*sector.y+1] >= 0 )
+			fZ = ms_aWaterZs[ aWaterBlockList[2*sector.x+0][2*sector.y+1] ];
+
+		if ( aWaterBlockList[2*sector.x+1][2*sector.y+1] >= 0 )
+			fZ = ms_aWaterZs[ aWaterBlockList[2*sector.x+1][2*sector.y+1] ];
+		
+		RenderOneFlatHugeWaterPoly(fX, fY, fZ, color);
+	}
+	else
+	{
+		RenderLargeSectors(sector, camPos, distances, color);
+		//
+		
+	}
+}
+
+void
 CWaterLevel::RenderWater()
 {
 //"Custom" Don't Render Water Toggle
@@ -480,50 +529,7 @@ CWaterLevel::RenderWater()
 	{
 		for ( int32 y = nStartY; y <= nEndY; y++ )
 		{
-			if ( !IsWaterInHugeSector(x, y) )
-				continue;
-
-			float fX = WATER_FROM_HUGE_SECTOR_X(x);
-			float fY = WATER_FROM_HUGE_SECTOR_Y(y);
-
-			CVector2D vecHugeSectorCentre
-			(
-				fX + HUGE_SECTOR_SIZE/2,
-				fY + HUGE_SECTOR_SIZE/2
-			);
-
-			float fHugeSectorDistToCamSqr = (camPos - vecHugeSectorCentre).MagnitudeSqr();
-
-			if ( !(fHugeSectorMaxRenderDistSqr > fHugeSectorDistToCamSqr) )
-				continue;
-
-			if ( !TheCamera.IsSphereVisible(CVector(vecHugeSectorCentre.x, vecHugeSectorCentre.y, 0.0f), SectorRadius(HUGE_SECTOR_SIZE)) )
-				continue;
-
-			if ( fHugeSectorDistToCamSqr >= SQR(500.0f) /*fHugeSectorNearDist*/ )
-			{
-				float fZ;
-
-				if ( aWaterBlockList[2*x+0][2*y+0] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+0] ];
-
-				if ( aWaterBlockList[2*x+1][2*y+0] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+0] ];
-
-				if ( aWaterBlockList[2*x+0][2*y+1] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+1] ];
-
-				if ( aWaterBlockList[2*x+1][2*y+1] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+1] ];
-				
-				RenderOneFlatHugeWaterPoly(fX, fY, fZ, color);
-			}
-			else
-			{
-				RenderLargeSectors({ x, y }, camPos, { fHugeSectorMaxRenderDistSqr, fWavySectorMaxRenderDistSqr }, color);
-				//
-				
-			}
+			RenderHugeSector({ x, y }, camPos, { fHugeSectorMaxRenderDistSqr, fWavySectorMaxRenderDistSqr }, color);
 		}
 	}
 	

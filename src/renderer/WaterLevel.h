@@ -98,6 +98,7 @@ class CWaterLevel
 	static RpGeometry *apGeomArray[MAX_BOAT_WAKES];
 	static int16       nGeomUsed;
 
+	static void RenderHugeSector(const CSectorNumber &sector, const CVector2D &camPos, const CWaterDrawDistances &distances, RwRGBA const &color);
 	static void RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CWaterDrawDistances &distances, RwRGBA const &color);
 	static void RenderLargeSector(const CSectorNumber &sector, const CVector2D &camPos, const CWaterDrawDistances &distances, RwRGBA const &color);
 	static void RenderSmallSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
