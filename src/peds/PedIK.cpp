@@ -354,6 +354,27 @@ RotateTorsoToAim(CPedIK *ik)
 		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
 }
 
+static void
+MeasureUpperArm(CPedIK *ik)
+{
+	RwMatrix *matrix;
+	float yaw, pitch;
+#ifdef PED_SKIN
+	if(IsClumpSkinned(ik->m_ped->GetClump())){
+		matrix = RwMatrixCreate();
+		*matrix = *GetComponentMatrix(ik->m_ped, PED_UPPERARMR);
+		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		RwMatrixDestroy(matrix);
+	}else
+#endif
+	{
+		matrix = CPedIK::GetWorldMatrix(RwFrameGetParent(ik->m_ped->m_pFrames[PED_UPPERARMR]->frame), RwMatrixCreate());
+		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		RwMatrixDestroy(matrix);
+	}
+	//
+}
+
 bool
 CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 {
@@ -371,22 +392,7 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 			MoveLimb(m_torsoOrient, 0.0f, m_torsoOrient.pitch, ms_torsoInfo);
 	} else {
 		// Unused code
-		RwMatrix *matrix;
-		float yaw, pitch;
-#ifdef PED_SKIN
-		if(IsClumpSkinned(m_ped->GetClump())){
-			matrix = RwMatrixCreate();
-			*matrix = *GetComponentMatrix(m_ped, PED_UPPERARMR);
-			ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
-			RwMatrixDestroy(matrix);
-		}else
-#endif
-		{
-			matrix = GetWorldMatrix(RwFrameGetParent(m_ped->m_pFrames[PED_UPPERARMR]->frame), RwMatrixCreate());
-			ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
-			RwMatrixDestroy(matrix);
-		}
-		//
+		MeasureUpperArm(this);
 
 		LimbMoveStatus status = MoveLimb(m_torsoOrient, angle, targetPitch, ms_torsoInfo);
 		if (status == ANGLES_SET_TO_MAX)
