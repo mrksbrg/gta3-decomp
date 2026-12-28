@@ -41,6 +41,19 @@ IsNotStrafingPlayer(CPed *ped)
 }
 
 static void
+TurnBy(CPed *ped, float neededTurn, float headAmount)
+{
+	if (neededTurn <= headAmount) {
+		if (neededTurn > (-headAmount))
+			ped->m_fRotationCur += neededTurn;
+		else
+			ped->m_fRotationCur -= headAmount;
+	} else {
+		ped->m_fRotationCur += headAmount;
+	}
+}
+
+static void
 TurnTowardsDestination(CPed *ped)
 {
 	float headAmount = DEGTORAD(ped->m_headingRate) * CTimer::GetTimeStep();
@@ -60,14 +73,7 @@ TurnTowardsDestination(CPed *ped)
 		headAmount /= 4.0f;
 
 	float neededTurn = limitedRotDest - ped->m_fRotationCur;
-	if (neededTurn <= headAmount) {
-		if (neededTurn > (-headAmount))
-			ped->m_fRotationCur += neededTurn;
-		else
-			ped->m_fRotationCur -= headAmount;
-	} else {
-		ped->m_fRotationCur += headAmount;
-	}
+	TurnBy(ped, neededTurn, headAmount);
 }
 
 static bool
