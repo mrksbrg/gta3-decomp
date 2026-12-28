@@ -530,6 +530,7 @@ public:
 	void CollideWithVehicle(CEntity *collidingEnt);
 	void BumpIntoPed(CEntity *collidingEnt);
 	void BurnAndFlee(void);
+	void AimAtEntity(void);
 	void Teleport(CVector);
 	void PreRender(void);
 	void Render(void);
