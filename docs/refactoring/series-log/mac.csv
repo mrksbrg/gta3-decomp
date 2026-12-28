@@ -315,4 +315,4 @@ mac-313,src/peds/PedMove.cpp,smell overall code complexity,2026-12-28 05:23,f57e
 mac-314,src/peds/PedNearby.cpp,smell overall code complexity,2026-12-28 05:25,3a3886fb3c,8.75,8,2026-12-28 05:32,38519cd06b,10.0,kept
 mac-315,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 05:32,324e6840b8,8.1,3,2026-12-28 05:35,28923c819d,8.73,kept
 mac-316,src/peds/PedInCar.cpp,smell overall code complexity,2026-12-28 05:35,c6eb153983,6.88,15,2026-12-28 05:52,f6471a1165,8.05,kept
-mac-317,src/peds/PedCar.cpp,smell overall code complexity,2026-12-28 05:53,cc428070d0,6.31,,,,,open
+mac-317,src/peds/PedCar.cpp,smell overall code complexity,2026-12-28 05:53,cc428070d0,6.31,5,2026-12-28 05:58,041d4393a4,6.82,kept
