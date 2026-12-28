@@ -648,6 +648,18 @@ EndCarJacking(CPed *ped, CVehicle *veh)
 		veh->bIsBeingCarJacked = false;
 }
 
+static void
+ClaimCarIfOrdinary(CPed *ped, CVehicle *veh)
+{
+#ifndef FIX_BUGS
+	if (IsPlayerInOrdinaryCar(ped, veh)) {
+#else
+	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
+#endif
+		ClaimCarForPlayer(ped, veh);
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -728,13 +740,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		ped->bRenderPedInCar = false;
 
 	// FIX: RegisterVehicleOfInterest not just registers the vehicle, but also updates register time. So remove the IsThisVehicleInteresting check.
-#ifndef FIX_BUGS
-	if (IsPlayerInOrdinaryCar(ped, veh)) {
-#else
-	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
-#endif
-		ClaimCarForPlayer(ped, veh);
-	}
+	ClaimCarIfOrdinary(ped, veh);
 	ped->bChangedSeat = true;
 }
 
