@@ -87,6 +87,16 @@ CPed::Chat(void)
 	}
 }
 
+static void
+GiveUpCarToSeek(CPed *ped)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->CharCreatedBy == RANDOM_CHAR && ped->m_nPedState == PED_SEEK_CAR) {
+		ped->ClearObjective();
+		ped->RestorePreviousState();
+		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
+	}
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -138,11 +148,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
 
-			if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && CharCreatedBy == RANDOM_CHAR && m_nPedState == PED_SEEK_CAR) {
-				ClearObjective();
-				RestorePreviousState();
-				m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
-			}
+			GiveUpCarToSeek(this);
 			break;
 		case WAITSTATE_TURN180:
 			m_headingRate = 0.0f;
@@ -167,11 +173,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
 #endif
 
-			if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && CharCreatedBy == RANDOM_CHAR && m_nPedState == PED_SEEK_CAR) {
-				ClearObjective();
-				RestorePreviousState();
-				m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
-			}
+			GiveUpCarToSeek(this);
 			break;
 		case WAITSTATE_LOOK_ABOUT:
 			SetMoveState(PEDMOVE_STILL);
