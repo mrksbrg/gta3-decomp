@@ -154,6 +154,24 @@ PlayAngryGesture(CPed *ped, AnimationId animToPlay)
 }
 
 static void
+ShowFingers(CPed *ped)
+{
+	bool lookingToCop = false;
+	if (IsLookingAtCop(ped)) {
+
+		lookingToCop = true;
+	}
+
+	if (ped->IsPlayer() && (ped->m_pedStats->m_temper >= 52 || lookingToCop)) {
+		ped->AddWeaponModel(MI_FINGERS);
+		((CPlayerPed*)ped)->AnnoyPlayerPed(true);
+
+	} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
+		ped->AddWeaponModel(MI_FINGERS);
+	}
+}
+
+static void
 ShowMiddleFinger(CPed *ped)
 {
 	if (!ped->bShakeFist && ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
@@ -164,19 +182,7 @@ ShowMiddleFinger(CPed *ped)
 			float animTime = fuckUAssoc->currentTime;
 			if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
 
-				bool lookingToCop = false;
-				if (IsLookingAtCop(ped)) {
-
-					lookingToCop = true;
-				}
-
-				if (ped->IsPlayer() && (ped->m_pedStats->m_temper >= 52 || lookingToCop)) {
-					ped->AddWeaponModel(MI_FINGERS);
-					((CPlayerPed*)ped)->AnnoyPlayerPed(true);
-
-				} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
-					ped->AddWeaponModel(MI_FINGERS);
-				}
+				ShowFingers(ped);
 			}
 		}
 	}
