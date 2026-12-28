@@ -590,6 +590,37 @@ EnterOrLeaveDisabledZone(CCopPed *cop)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+ChaseNearCriminal(CCopPed *cop)
+{
+	if (cop->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && cop->CharCreatedBy == RANDOM_CHAR) {
+		for (int i = 0; i < cop->m_numNearPeds; i++) {
+			CPed *nearPed = cop->m_nearPeds[i];
+			if (nearPed->CharCreatedBy == RANDOM_CHAR) {
+				if ((nearPed->m_nPedType == PEDTYPE_CRIMINAL || nearPed->IsGangMember())
+					&& nearPed->IsPedInControl()) {
+
+					bool anotherCopChasesHim = false;
+					if (nearPed->m_nPedState == PED_FLEE_ENTITY) {
+						if (nearPed->m_fleeFrom && nearPed->m_fleeFrom->IsPed() &&
+							((CPed*)nearPed->m_fleeFrom)->m_nPedType == PEDTYPE_COP) {
+							anotherCopChasesHim = true;
+						}
+					}
+					if (!anotherCopChasesHim) {
+						cop->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
+						nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, cop);
+						nearPed->bBeingChasedByPolice = true;
+						return;
+					}
+				}
+			}
+		}
+	}
+}
+#endif
+
 void
 CCopPed::CopAI(void)
 {
@@ -663,30 +694,7 @@ CCopPed::CopAI(void)
 					}
 #ifdef VC_PED_PORTS
 					else {
-						if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && CharCreatedBy == RANDOM_CHAR) {
-							for (int i = 0; i < m_numNearPeds; i++) {
-								CPed *nearPed = m_nearPeds[i];
-								if (nearPed->CharCreatedBy == RANDOM_CHAR) {
-									if ((nearPed->m_nPedType == PEDTYPE_CRIMINAL || nearPed->IsGangMember())
-										&& nearPed->IsPedInControl()) {
-
-										bool anotherCopChasesHim = false;
-										if (nearPed->m_nPedState == PED_FLEE_ENTITY) {
-											if (nearPed->m_fleeFrom && nearPed->m_fleeFrom->IsPed() &&
-												((CPed*)nearPed->m_fleeFrom)->m_nPedType == PEDTYPE_COP) {
-												anotherCopChasesHim = true;
-											}
-										}
-										if (!anotherCopChasesHim) {
-											SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
-											nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, this);
-											nearPed->bBeingChasedByPolice = true;
-											return;
-										}
-									}
-								}
-							}
-						}
+						ChaseNearCriminal(this);
 					}
 #endif
 				}
