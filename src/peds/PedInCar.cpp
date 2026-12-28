@@ -218,6 +218,18 @@ LacksRoomToLeaveCar(CPed *ped, CVehicle *veh)
 	return veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil);
 }
 
+static void
+ActAfterExit(CPed *ped, CVehicle *&veh, bool &startedToRun)
+{
+	if (ped->m_nPedType == PEDTYPE_COP)
+		ped->SetIdle();
+	else
+		ped->RestorePreviousState();
+
+	veh = ped->m_pMyVehicle;
+	ChooseWhatToDoOutside(ped, veh, startedToRun);
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -241,13 +253,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 
 	if (ped->m_nPedState == PED_EXIT_CAR) {
-		if (ped->m_nPedType == PEDTYPE_COP)
-			ped->SetIdle();
-		else
-			ped->RestorePreviousState();
-
-		veh = ped->m_pMyVehicle;
-		ChooseWhatToDoOutside(ped, veh, startedToRun);
+		ActAfterExit(ped, veh, startedToRun);
 	}
 #ifdef VC_PED_PORTS
 	else {
