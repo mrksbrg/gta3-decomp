@@ -616,6 +616,14 @@ ProcessMouseOnOptions(CMenuManager *menu, bool &goUp, bool &goDown, bool &option
 	}
 }
 
+#ifdef PS2_LIKE_MENU
+static bool
+IsOnHiddenBackButton(CMenuManager *menu)
+{
+	return menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME && strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEDS_TB") == 0;
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -701,7 +709,7 @@ CMenuManager::ProcessButtonPresses(void)
 
 	// Hide back button
 #ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME && strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0)
+	if ((goUp || goDown) && IsOnHiddenBackButton(this))
 		m_nCurrOption = goUp ? m_nCurrOption - 1 : (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
 #endif
 
