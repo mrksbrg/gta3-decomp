@@ -256,9 +256,9 @@ SetSpeedOfPoliceChase(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::UpdateCarAI(CVehicle* pVehicle)
+static void
+ActByStatus(CVehicle *pVehicle)
 {
-	SetSpeedOfPoliceChase(pVehicle);
 	switch (pVehicle->GetStatus()){
 	case STATUS_PLAYER:
 	case STATUS_PLAYER_PLAYBACKFROMBUFFER:
@@ -279,6 +279,12 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nCruiseSpeed = 0;
 		break;
 	}
+}
+
+void CCarAI::UpdateCarAI(CVehicle* pVehicle)
+{
+	SetSpeedOfPoliceChase(pVehicle);
+	ActByStatus(pVehicle);
 	float flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
 	if (flatSpeed > SQR(0.018f)){
 		pVehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
