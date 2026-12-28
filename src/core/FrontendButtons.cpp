@@ -844,6 +844,22 @@ ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
 }
 #endif
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+ChangeShownValue(CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
+{
+	if (changeValueBy > 0) {
+		option.m_CFOSelect->displayedValue++;
+		if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
+			option.m_CFOSelect->displayedValue = 0;
+	} else {
+		option.m_CFOSelect->displayedValue--;
+		if (option.m_CFOSelect->displayedValue < 0)
+			option.m_CFOSelect->displayedValue = option.m_CFOSelect->numRightTexts - 1;
+	}
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1325,15 +1341,7 @@ CMenuManager::ProcessButtonPresses(void)
 					if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
 						break;
 					
-					if (changeValueBy > 0) {
-						option.m_CFOSelect->displayedValue++;
-						if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
-							option.m_CFOSelect->displayedValue = 0;
-					} else {
-						option.m_CFOSelect->displayedValue--;
-						if (option.m_CFOSelect->displayedValue < 0)
-							option.m_CFOSelect->displayedValue = option.m_CFOSelect->numRightTexts - 1;
-					}
+					ChangeShownValue(option, changeValueBy);
 					if (!option.m_CFOSelect->onlyApplyOnEnter) {
 						int8 oldValue = *(int8*)option.m_CFO->value;
 
