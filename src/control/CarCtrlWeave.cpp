@@ -30,18 +30,18 @@ IsSkippedWhenWeaving(CEntity* pEntity, CPhysical* pTarget)
 	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision || pEntity == pTarget;
 }
 
-void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, const WeavingCar &car, const SearchArea &area, const WeaveAngles &angles)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (IsSkippedWhenWeaving(pTestVehicle, pTarget))
+		if (IsSkippedWhenWeaving(pTestVehicle, car.pTarget))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), x_inf, y_inf, x_sup, y_sup) ||
-			Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
+		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), area.x_inf, area.y_inf, area.x_sup, area.y_sup) ||
+			Abs(pTestVehicle->GetPosition().z - car.pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
-		if (pTestVehicle != pVehicle)
-			WeaveForOtherCar(pTestVehicle, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
+		if (pTestVehicle != car.pVehicle)
+			WeaveForOtherCar(pTestVehicle, car.pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 	}
 }
 
