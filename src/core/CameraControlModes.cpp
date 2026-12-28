@@ -89,6 +89,13 @@ InterpolateBetweenTopDownModes(CCamera *cam, int16 ReqMode, bool &switchByJumpCu
 	}
 }
 
+static void
+TurnOnObbeCamOnFoot(CCamera *cam)
+{
+	if(cam->PedZoomIndicator == CAM_ZOOM_CINEMATIC)
+		cam->m_bObbeCinematicPedCamOn = true;
+}
+
 void
 TurnOnObbeCam(CCamera *cam)
 {
@@ -97,8 +104,7 @@ TurnOnObbeCam(CCamera *cam)
 			if(cam->CarZoomIndicator == CAM_ZOOM_CINEMATIC)
 				cam->m_bObbeCinematicCarCamOn = true;
 		}else{
-			if(cam->PedZoomIndicator == CAM_ZOOM_CINEMATIC)
-				cam->m_bObbeCinematicPedCamOn = true;
+			TurnOnObbeCamOnFoot(cam);
 		}
 	}
 }
