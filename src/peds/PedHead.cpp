@@ -153,6 +153,35 @@ PlayAngryGesture(CPed *ped, AnimationId animToPlay)
 	}
 }
 
+static void
+ShowMiddleFinger(CPed *ped)
+{
+	if (!ped->bShakeFist && ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
+
+		CAnimBlendAssociation *fuckUAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_PARTIAL_FUCKU);
+		if (fuckUAssoc) {
+
+			float animTime = fuckUAssoc->currentTime;
+			if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
+
+				bool lookingToCop = false;
+				if (IsLookingAtCop(ped)) {
+
+					lookingToCop = true;
+				}
+
+				if (ped->IsPlayer() && (ped->m_pedStats->m_temper >= 52 || lookingToCop)) {
+					ped->AddWeaponModel(MI_FINGERS);
+					((CPlayerPed*)ped)->AnnoyPlayerPed(true);
+
+				} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
+					ped->AddWeaponModel(MI_FINGERS);
+				}
+			}
+		}
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -166,30 +195,7 @@ CPed::MoveHeadToLook(void)
 
 	if (m_pLookTarget) {
 
-		if (!bShakeFist && GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
-
-			CAnimBlendAssociation *fuckUAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_PARTIAL_FUCKU);
-			if (fuckUAssoc) {
-
-				float animTime = fuckUAssoc->currentTime;
-				if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
-
-					bool lookingToCop = false;
-					if (IsLookingAtCop(this)) {
-
-						lookingToCop = true;
-					}
-
-					if (IsPlayer() && (m_pedStats->m_temper >= 52 || lookingToCop)) {
-						AddWeaponModel(MI_FINGERS);
-						((CPlayerPed*)this)->AnnoyPlayerPed(true);
-
-					} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
-						AddWeaponModel(MI_FINGERS);
-					}
-				}
-			}
-		}
+		ShowMiddleFinger(this);
 
 		if (m_pLookTarget->IsPed()) {
 			((CPed*)m_pLookTarget)->m_pedIK.GetComponentPosition(lookPos, PED_MID);
