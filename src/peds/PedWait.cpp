@@ -188,14 +188,18 @@ CPed::RestartNonPartialAnims(void)
 	}
 }
 
+static bool
+IsBetweenPathNodesAcrossRoad(CPed *ped)
+{
+	return ped->m_pNextPathNode && ped->m_pLastPathNode &&
+		ped->m_pNextPathNode != ped->m_pLastPathNode && ThePaths.TestCrossesRoad(ped->m_pNextPathNode, ped->m_pLastPathNode);
+}
+
 bool
 CPed::WillChat(CPed *stranger)
 {
-	if (m_pNextPathNode && m_pLastPathNode) {
-		if (m_pNextPathNode != m_pLastPathNode && ThePaths.TestCrossesRoad(m_pNextPathNode, m_pLastPathNode)) {
-			return false;
-		}
-	}
+	if (IsBetweenPathNodesAcrossRoad(this))
+		return false;
 	if (m_nSurfaceTouched == SURFACE_TARMAC)
 		return false;
 	if (stranger == this)
