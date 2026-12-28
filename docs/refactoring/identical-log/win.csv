@@ -91,3 +91,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,G,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-28,,E,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: CPopulation::ManagePopulation differs; CPopulation::ManagePopulation is new; RemoveFarPed is new
 2026-12-28,,G,IsAnyPassengerNeeded,src/vehicles/VehicleAccess.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,P,GeneratesPlaceOnLink,src/control/PathCarCreation.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathCarCreation.cpp: GeneratesPlaceNearNode differs

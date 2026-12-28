@@ -58,6 +58,14 @@ StorePlace(const CreationPlace &place, const LinkedNodes &link, const CVector &p
 }
 
 static bool
+IsOnWantedSide(const SpawnView &view, float dot)
+{
+	if(view.forward)
+		return dot > view.angleLimit;
+	return dot <= view.angleLimit;
+}
+
+static bool
 GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView &view, const CreationPlace &place)
 {
 	// nodes are on different sides of spawn distance
@@ -65,16 +73,9 @@ GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView 
 	*place.pPositionBetweenNodes = f2;
 	CVector pos = GetPositionBetween(paths, link.node1, link.node2, f2);
 	float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
-	if(view.forward){
-		if(dot > view.angleLimit){
-			StorePlace(place, link, pos);
-			return true;
-		}
-	}else{
-		if(dot <= view.angleLimit){
-			StorePlace(place, link, pos);
-			return true;
-		}
+	if(IsOnWantedSide(view, dot)){
+		StorePlace(place, link, pos);
+		return true;
 	}
 	return false;
 }
