@@ -108,24 +108,7 @@ CMenuSlider::DrawNormal(float x, float y)
 {
 	if(m_style == 1){
 		// solid bar
-		CRGBA shadowCol = m_box.GetShadowColor();
-		float f = m_value/1000.0f;
-		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
-		if(m_box.m_bDropShadow)
-			CSprite2d::DrawRect(
-				CRect(boxPos.x + X(m_box.m_shadowOffset.x),
-				      boxPos.y + Y(m_box.m_shadowOffset.y),
-				      boxPos.x + X(m_box.m_shadowOffset.x) + m_size[0].x,
-				      boxPos.y + Y(m_box.m_shadowOffset.y) + m_size[0].y),
-				shadowCol);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x, boxPos.y + m_size[0].y),
-			m_colors[1]);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x*f, boxPos.y + m_size[0].y),
-			m_colors[0]);
+		DrawSolidBar(this, m_colors[0], x, y);
 	}else if(m_style == 0){
 		// ticks...
 		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
@@ -154,24 +137,7 @@ CMenuSlider::DrawHighlighted(const CRGBA &titleHighlight, float x, float y)
 
 	if(m_style == 1){
 		// solid bar
-		CRGBA shadowCol = m_box.GetShadowColor();
-		float f = m_value/1000.0f;
-		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
-		if(m_box.m_bDropShadow)
-			CSprite2d::DrawRect(
-				CRect(boxPos.x + X(m_box.m_shadowOffset.x),
-				      boxPos.y + Y(m_box.m_shadowOffset.y),
-				      boxPos.x + X(m_box.m_shadowOffset.x) + m_size[0].x,
-				      boxPos.y + Y(m_box.m_shadowOffset.y) + m_size[0].y),
-				shadowCol);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x, boxPos.y + m_size[0].y),
-			m_colors[1]);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x*f, boxPos.y + m_size[0].y),
-			m_colors[0]);
+		DrawSolidBar(this, m_colors[0], x, y);
 	}else if(m_style == 0){
 		// ticks...
 		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
