@@ -652,6 +652,33 @@ ClickOption(CMenuManager *menu, bool &optionSelected)
 	}
 }
 
+static void
+DragSlider(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_INCREASE_BRIGHTNESS:
+		case HOVEROPTION_INCREASE_DRAWDIST:
+		case HOVEROPTION_INCREASE_MUSICVOLUME:
+		case HOVEROPTION_INCREASE_SFXVOLUME:
+		case HOVEROPTION_INCREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_INCREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(1);
+			break;
+		case HOVEROPTION_DECREASE_BRIGHTNESS:
+		case HOVEROPTION_DECREASE_DRAWDIST:
+		case HOVEROPTION_DECREASE_MUSICVOLUME:
+		case HOVEROPTION_DECREASE_SFXVOLUME:
+		case HOVEROPTION_DECREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_DECREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(-1);
+			break;
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -693,28 +720,7 @@ CMenuManager::ProcessButtonPresses(void)
 		ClickOption(this, optionSelected);
 
 		if (CPad::GetPad(0)->GetLeftMouse()) {
-			switch (m_nHoverOption) {
-				case HOVEROPTION_INCREASE_BRIGHTNESS:
-				case HOVEROPTION_INCREASE_DRAWDIST:
-				case HOVEROPTION_INCREASE_MUSICVOLUME:
-				case HOVEROPTION_INCREASE_SFXVOLUME:
-				case HOVEROPTION_INCREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case HOVEROPTION_INCREASE_CFO_SLIDER:
-#endif
-					CheckSliderMovement(1);
-					break;
-				case HOVEROPTION_DECREASE_BRIGHTNESS:
-				case HOVEROPTION_DECREASE_DRAWDIST:
-				case HOVEROPTION_DECREASE_MUSICVOLUME:
-				case HOVEROPTION_DECREASE_SFXVOLUME:
-				case HOVEROPTION_DECREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case HOVEROPTION_DECREASE_CFO_SLIDER:
-#endif
-					CheckSliderMovement(-1);
-					break;
-			}
+			DragSlider(this);
 		}
 		
 #ifdef SCROLLABLE_PAGES
