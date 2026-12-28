@@ -278,6 +278,20 @@ TurnFromCollidingThing(CPed *ped)
 	}
 }
 
+static void
+TurnAwayFromFleePos(CPed *ped)
+{
+	float angleToFleeFromPos = CGeneral::GetRadianAngleBetweenPoints(
+		ped->GetPosition().x,
+		ped->GetPosition().y,
+		ped->ms_vec2DFleePosition.x,
+		ped->ms_vec2DFleePosition.y);
+
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(angleToFleeFromPos);
+
+	TurnTheShortWay(ped->m_fRotationDest, ped->m_fRotationCur);
+}
+
 void
 CPed::Flee(void)
 {
@@ -310,15 +324,7 @@ CPed::Flee(void)
 
 	if (IsTimeToUpdateFleePos(this)) {
 
-		float angleToFleeFromPos = CGeneral::GetRadianAngleBetweenPoints(
-			GetPosition().x,
-			GetPosition().y,
-			ms_vec2DFleePosition.x,
-			ms_vec2DFleePosition.y);
-
-		m_fRotationDest = CGeneral::LimitRadianAngle(angleToFleeFromPos);
-
-		TurnTheShortWay(m_fRotationDest, m_fRotationCur);
+		TurnAwayFromFleePos(this);
 	}
 
 	if (CTimer::GetTimeInMilliseconds() & 0x20) {
