@@ -840,4 +840,4 @@ lap2-838,src/peds/CopControl.cpp,smell one function decides everything a cop doe
 lap2-839,src/control/PathPrepare.cpp,smell two functions take nine and ten arguments,2026-12-28 05:13,0f487d6174,9.38,2,2026-12-28 05:19,2290aea944,9.68,kept,9.68
 lap2-840,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 05:21,308b497c8b,6.38,6,2026-12-28 05:25,cc4a0ab4c5,6.33,undone,7.1
 lap2-841,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 05:27,cb31467432,6.38,8,2026-12-28 05:31,be5ab04e02,6.76,kept,6.7
-lap2-842,src/audio/eax/eax-util.cpp,smell two functions write out the same formula and the same check for every value,2026-12-28 05:41,b7a0499c2a,8.11,,,,,open,8.5
+lap2-842,src/audio/eax/eax-util.cpp,smell two functions write out the same formula and the same check for every value,2026-12-28 05:41,b7a0499c2a,8.11,10,2026-12-28 05:50,e3568ba290,8.52,kept,8.5
