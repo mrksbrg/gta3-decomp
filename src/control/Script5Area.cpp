@@ -28,6 +28,15 @@ IsWithinArea2D(const CVector &pos, const CVector2D &inf, const CVector2D &sup)
 		sup.y >= pos.y;
 }
 
+static void
+SwapHeightsIfReversed(float &infZ, float &supZ)
+{
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[6];
+		supZ = *(float*)&ScriptParams[3];
+	}
+}
+
 void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -45,10 +54,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		supX = *(float*)&ScriptParams[4];
 		supY = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[6];
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
-		}
+		SwapHeightsIfReversed(infZ, supZ);
 		debug = ScriptParams[7];
 	}
 	else {
