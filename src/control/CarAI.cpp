@@ -162,6 +162,13 @@ WaitNearPlayerToKill(CVehicle *pVehicle)
 	}
 }
 
+static bool
+IsNearDestination(CVehicle *pVehicle, float distance)
+{
+	return (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < distance ||
+		pVehicle->AutoPilot.m_bIgnorePathfinding;
+}
+
 static void
 CarryOutMission(CVehicle *pVehicle)
 {
@@ -179,8 +186,7 @@ CarryOutMission(CVehicle *pVehicle)
 		BlockPlayerNearby(pVehicle);
 		break;
 	case MISSION_GOTOCOORDS:
-		if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < DISTANCE_TO_SWITCH_DISTANCE_GOTO ||
-		  pVehicle->AutoPilot.m_bIgnorePathfinding)
+		if (IsNearDestination(pVehicle, DISTANCE_TO_SWITCH_DISTANCE_GOTO))
 			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
 		break;
 	case MISSION_GOTOCOORDS_STRAIGHT:
@@ -190,8 +196,7 @@ CarryOutMission(CVehicle *pVehicle)
 		StopEmergencyVehicle(pVehicle);
 		break;
 	case MISSION_GOTOCOORDS_ACCURATE:
-		if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < 20.0f ||
-		  pVehicle->AutoPilot.m_bIgnorePathfinding)
+		if (IsNearDestination(pVehicle, 20.0f))
 			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
 		break;
 	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
