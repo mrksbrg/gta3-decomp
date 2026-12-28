@@ -350,6 +350,14 @@ CountBulletHitOfPlayer(CEntity *pSource, CEntity *pHitEntity)
 		CStats::InstantHitsHitByPlayer++;
 }
 
+static void
+PlaySoundIfHeard(eWeaponType weaponType, bool bAddSound, CEntity *pHitEntity)
+{
+	if (IsHeardOnHit(weaponType, bAddSound)) {
+		PlaySoundOfBulletHit(pHitEntity);
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -390,9 +398,7 @@ void CBulletInfo::Update(void)
 				vecNewPos = point.point;
 #endif
 			}
-			if (IsHeardOnHit(pBullet->m_eWeaponType, bAddSound)) {
-				PlaySoundOfBulletHit(pHitEntity);
-			}
+			PlaySoundIfHeard(pBullet->m_eWeaponType, bAddSound, pHitEntity);
 			CGlass::WasGlassHitByBullet(pHitEntity, point.point);
 			CWeapon::BlowUpExplosiveThings(pHitEntity);
 		}
