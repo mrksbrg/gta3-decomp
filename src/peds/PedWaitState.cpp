@@ -317,6 +317,17 @@ IsStillThreatened(CPed *ped)
 		&& CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
 }
 
+static void
+WaitForTrafficLights(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		if (CTrafficLights::LightForPeds() == PED_LIGHTS_WALK) {
+			ped->m_nWaitState = WAITSTATE_FALSE;
+			ped->SetMoveState(PEDMOVE_WALK);
+		}
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -333,12 +344,7 @@ CPed::Wait(void)
 	switch (m_nWaitState) {
 
 		case WAITSTATE_TRAFFIC_LIGHTS:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				if (CTrafficLights::LightForPeds() == PED_LIGHTS_WALK) {
-					m_nWaitState = WAITSTATE_FALSE;
-					SetMoveState(PEDMOVE_WALK);
-				}
-			}
+			WaitForTrafficLights(this);
 			break;
 
 		case WAITSTATE_CROSS_ROAD:
