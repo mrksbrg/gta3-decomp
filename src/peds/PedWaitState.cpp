@@ -467,6 +467,17 @@ LookUntilTimeIsUp(CPed *ped, AnimationId animId)
 	}
 }
 
+static void
+EndWaitWithAnim(CPed *ped, AnimationId mustHaveAnim)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), mustHaveAnim);
+	if (animAssoc) {
+		animAssoc->blendDelta = -4.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+	ped->m_nWaitState = WAITSTATE_FALSE;
+}
+
 void
 CPed::Wait(void)
 {
@@ -602,12 +613,7 @@ CPed::Wait(void)
 				mustHaveAnim = ANIM_STD_CHAT;
 
 			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
-				if (animAssoc) {
-					animAssoc->blendDelta = -4.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-				m_nWaitState = WAITSTATE_FALSE;
+				EndWaitWithAnim(this, mustHaveAnim);
 			}
 #ifdef VC_PED_PORTS
 			else if (m_nWaitState == WAITSTATE_PLAYANIM_TAXI) {
