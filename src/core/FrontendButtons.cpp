@@ -797,6 +797,192 @@ PlaySoundOfOption(CMenuManager *menu, int option)
 	}
 }
 
+bool
+CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+{
+	switch (option) {
+		case MENUACTION_RADIO:
+			assumeIncrease = true;
+			break;
+		case MENUACTION_LANG_ENG:
+			ChangeLanguage(this, LANGUAGE_AMERICAN);
+			break;
+		case MENUACTION_LANG_FRE:
+			ChangeLanguage(this, LANGUAGE_FRENCH);
+			break;
+		case MENUACTION_LANG_GER:
+			ChangeLanguage(this, LANGUAGE_GERMAN);
+			break;
+		case MENUACTION_LANG_ITA:
+			ChangeLanguage(this, LANGUAGE_ITALIAN);
+			break;
+		case MENUACTION_LANG_SPA:
+			ChangeLanguage(this, LANGUAGE_SPANISH);
+			break;
+		case MENUACTION_POPULATESLOTS_CHANGEMENU:
+			PcSaveHelper.PopulateSlotInfo();
+
+			// fall through
+		case MENUACTION_CHANGEMENU:
+		{
+			bool changeMenu = true;
+			int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
+
+			// This should be unused.
+			if (saveSlot >= 2 && saveSlot <= 9) {
+				m_nCurrSaveSlot = saveSlot - 2;
+				switch (m_nCurrScreen) {
+				case MENUPAGE_CHOOSE_LOAD_SLOT:
+					if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY)
+						changeMenu = false;
+
+					break;
+				case MENUPAGE_CHOOSE_DELETE_SLOT:
+					if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+						changeMenu = false;
+
+					break;
+				}
+			}
+			if (changeMenu) {
+				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
+					goBack = true;
+					break;
+				} else {
+					ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+				}
+			}
+			break;
+		}
+		case MENUACTION_CHECKSAVE:
+		{
+			int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
+
+			OpenSaveSlot(saveSlot);
+			break;
+		}
+		case MENUACTION_NEWGAME:
+			DoSettingsBeforeStartingAGame();
+			break;
+		case MENUACTION_RELOADIDE:
+			CFileLoader::ReloadObjectTypes("GTA3.IDE");
+			break;
+		case MENUACTION_RELOADIPL:
+			CGame::ReloadIPLs();
+			break;
+		case MENUACTION_SHOWCULL:
+			gbShowCullZoneDebugStuff = !gbShowCullZoneDebugStuff;
+			break;
+		case MENUACTION_MEMCARDSAVECONFIRM:
+			return true;
+		case MENUACTION_RESUME_FROM_SAVEZONE:
+			RequestFrontEndShutDown();
+			break;
+		case MENUACTION_MPMAP_LIBERTY:
+		case MENUACTION_MPMAP_REDLIGHT:
+		case MENUACTION_MPMAP_CHINATOWN:
+		case MENUACTION_MPMAP_TOWER:
+		case MENUACTION_MPMAP_SEWER:
+		case MENUACTION_MPMAP_INDUSTPARK:
+		case MENUACTION_MPMAP_DOCKS:
+		case MENUACTION_MPMAP_STAUNTON:
+			m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
+			SaveSettings();
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+			break;
+		case MENUACTION_MPMAP_DEATHMATCH1:
+		case MENUACTION_MPMAP_DEATHMATCH2:
+		case MENUACTION_MPMAP_TEAMDEATH1:
+		case MENUACTION_MPMAP_TEAMDEATH2:
+		case MENUACTION_MPMAP_STASH:
+		case MENUACTION_MPMAP_CAPTURE:
+		case MENUACTION_MPMAP_RATRACE:
+		case MENUACTION_MPMAP_DOMINATION:
+			m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
+			SaveSettings();
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+			break;
+		case MENUACTION_KEYBOARDCTRLS:
+			ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
+			m_nSelectedListRow = 0;
+			m_nCurrExLayer = HOVEROPTION_LIST;
+			break;
+		case MENUACTION_GETKEY:
+			WaitForNewKey(this);
+			break;
+		case MENUACTION_CANCELGAME:
+			DMAudio.Service();
+			RsEventHandler(rsQUITAPP, nil);
+			break;
+		case MENUACTION_RESUME:
+			goBack = true;
+			break;
+		case MENUACTION_DONTCANCEL:
+			ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
+				GetPreviousPageOption(), true, true);
+			break;
+		case MENUACTION_SCREENRES:
+			ApplyVideoMode(this);
+		    break;
+		case MENUACTION_AUDIOHW:
+		{
+			SelectAudioHardware(this);
+			break;
+		}
+		case MENUACTION_SPEAKERCONF:
+			assumeIncrease = true;
+			break;
+		case MENUACTION_PLAYERSETUP:
+			CPlayerSkin::BeginFrontendSkinEdit();
+			ChangeScreen(MENUPAGE_SKIN_SELECT, 0, true, true);
+			m_nCurrExLayer = HOVEROPTION_LIST;
+			m_bSkinsEnumerated = false;
+			break;
+		case MENUACTION_RESTOREDEF:
+			RestoreDefaultSettings(this);
+			SetHelperText(2);
+			break;
+		case MENUACTION_CTRLMETHOD:
+			assumeIncrease = true;
+			break;
+		case MENUACTION_LOADRADIO:
+			ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
+			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
+			OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
+			break;
+#ifdef MISSION_REPLAY
+		case MENUACTION_REJECT_RETRY:
+			doingMissionRetry = false;
+			AllowMissionReplay = 0;
+			RequestFrontEndShutDown();
+			break;
+		case MENUACTION_UNK114:
+			doingMissionRetry = false;
+			RequestFrontEndShutDown();
+			RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
+			return true;
+#endif
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case MENUACTION_CFO_SELECT:
+		case MENUACTION_CFO_DYNAMIC:
+			CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
+			if (option.m_Action == MENUACTION_CFO_SELECT) {
+				if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
+					break;
+
+				SelectCustomOption(this, option);
+
+			} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
+				if (option.m_CFODynamic->buttonPressFunc)
+					option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
+			}
+
+			break;
+#endif
+	}
+	return false;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -920,186 +1106,8 @@ CMenuManager::ProcessButtonPresses(void)
 			SelectSkin(this, goBack);
 		} else if (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
 			option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			switch (option) {
-				case MENUACTION_RADIO:
-					assumeIncrease = true;
-					break;
-				case MENUACTION_LANG_ENG:
-					ChangeLanguage(this, LANGUAGE_AMERICAN);
-					break;
-				case MENUACTION_LANG_FRE:
-					ChangeLanguage(this, LANGUAGE_FRENCH);
-					break;
-				case MENUACTION_LANG_GER:
-					ChangeLanguage(this, LANGUAGE_GERMAN);
-					break;
-				case MENUACTION_LANG_ITA:
-					ChangeLanguage(this, LANGUAGE_ITALIAN);
-					break;
-				case MENUACTION_LANG_SPA:
-					ChangeLanguage(this, LANGUAGE_SPANISH);
-					break;
-				case MENUACTION_POPULATESLOTS_CHANGEMENU:
-					PcSaveHelper.PopulateSlotInfo();
-
-					// fall through
-				case MENUACTION_CHANGEMENU:
-				{
-					bool changeMenu = true;
-					int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
-
-					// This should be unused.
-					if (saveSlot >= 2 && saveSlot <= 9) {
-						m_nCurrSaveSlot = saveSlot - 2;
-						switch (m_nCurrScreen) {
-						case MENUPAGE_CHOOSE_LOAD_SLOT:
-							if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY)
-								changeMenu = false;
-
-							break;
-						case MENUPAGE_CHOOSE_DELETE_SLOT:
-							if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
-								changeMenu = false;
-
-							break;
-						}
-					}
-					if (changeMenu) {
-						if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
-							goBack = true;
-							break;
-						} else {
-							ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-						}
-					}
-					break;
-				}
-				case MENUACTION_CHECKSAVE:
-				{
-					int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
-
-					OpenSaveSlot(saveSlot);
-					break;
-				}
-				case MENUACTION_NEWGAME:
-					DoSettingsBeforeStartingAGame();
-					break;
-				case MENUACTION_RELOADIDE:
-					CFileLoader::ReloadObjectTypes("GTA3.IDE");
-					break;
-				case MENUACTION_RELOADIPL:
-					CGame::ReloadIPLs();
-					break;
-				case MENUACTION_SHOWCULL:
-					gbShowCullZoneDebugStuff = !gbShowCullZoneDebugStuff;
-					break;
-				case MENUACTION_MEMCARDSAVECONFIRM:
-					return;
-				case MENUACTION_RESUME_FROM_SAVEZONE:
-					RequestFrontEndShutDown();
-					break;
-				case MENUACTION_MPMAP_LIBERTY:
-				case MENUACTION_MPMAP_REDLIGHT:
-				case MENUACTION_MPMAP_CHINATOWN:
-				case MENUACTION_MPMAP_TOWER:
-				case MENUACTION_MPMAP_SEWER:
-				case MENUACTION_MPMAP_INDUSTPARK:
-				case MENUACTION_MPMAP_DOCKS:
-				case MENUACTION_MPMAP_STAUNTON:
-					m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
-					SaveSettings();
-					ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-					break;
-				case MENUACTION_MPMAP_DEATHMATCH1:
-				case MENUACTION_MPMAP_DEATHMATCH2:
-				case MENUACTION_MPMAP_TEAMDEATH1:
-				case MENUACTION_MPMAP_TEAMDEATH2:
-				case MENUACTION_MPMAP_STASH:
-				case MENUACTION_MPMAP_CAPTURE:
-				case MENUACTION_MPMAP_RATRACE:
-				case MENUACTION_MPMAP_DOMINATION:
-					m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
-					SaveSettings();
-					ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-					break;
-				case MENUACTION_KEYBOARDCTRLS:
-					ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
-					m_nSelectedListRow = 0;
-					m_nCurrExLayer = HOVEROPTION_LIST;
-					break;
-				case MENUACTION_GETKEY:
-					WaitForNewKey(this);
-					break;
-				case MENUACTION_CANCELGAME:
-					DMAudio.Service();
-					RsEventHandler(rsQUITAPP, nil);
-					break;
-				case MENUACTION_RESUME:
-					goBack = true;
-					break;
-				case MENUACTION_DONTCANCEL:
-					ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
-						GetPreviousPageOption(), true, true);
-					break;
-				case MENUACTION_SCREENRES:
-					ApplyVideoMode(this);
-				    break;
-				case MENUACTION_AUDIOHW:
-				{
-					SelectAudioHardware(this);
-					break;
-				}
-				case MENUACTION_SPEAKERCONF:
-					assumeIncrease = true;
-					break;
-				case MENUACTION_PLAYERSETUP:
-					CPlayerSkin::BeginFrontendSkinEdit();
-					ChangeScreen(MENUPAGE_SKIN_SELECT, 0, true, true);
-					m_nCurrExLayer = HOVEROPTION_LIST;
-					m_bSkinsEnumerated = false;
-					break;
-				case MENUACTION_RESTOREDEF:
-					RestoreDefaultSettings(this);
-					SetHelperText(2);
-					break;
-				case MENUACTION_CTRLMETHOD:
-					assumeIncrease = true;
-					break;
-				case MENUACTION_LOADRADIO:
-					ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
-					DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-					OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
-					break;
-#ifdef MISSION_REPLAY
-				case MENUACTION_REJECT_RETRY:
-					doingMissionRetry = false;
-					AllowMissionReplay = 0;
-					RequestFrontEndShutDown();
-					break;
-				case MENUACTION_UNK114:
-					doingMissionRetry = false;
-					RequestFrontEndShutDown();
-					RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
-					return;
-#endif
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case MENUACTION_CFO_SELECT:
-				case MENUACTION_CFO_DYNAMIC:
-					CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-					if (option.m_Action == MENUACTION_CFO_SELECT) {
-						if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
-							break;
-
-						SelectCustomOption(this, option);
-
-					} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-						if (option.m_CFODynamic->buttonPressFunc)
-							option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
-					}
-
-					break;
-#endif
-			}
+			if (DoActionOfOption(option, goBack, assumeIncrease))
+				return;
 		}
 		ProcessOnOffMenuOptions();
 	}
