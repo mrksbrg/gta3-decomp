@@ -809,4 +809,4 @@ lap2-807,src/weapons/BulletInfo.cpp,smell one function does everything for every
 lap2-808,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 00:55,90ce8fa435,7.14,6,2026-12-28 01:05,36c90ccdd8,7.0,undone,7.95
 lap2-809,src/weapons/WeaponInstantHit.cpp,"smell one function aims, hits and shows the shot of every weapon",2026-12-28 01:06,1dbc0a1e38,8.05,0,2026-12-28 01:13,c17b0955de,8.05,undone,8.8
 lap2-810,src/peds/PedFightStrike.cpp,smell one function finds the victim and does everything to it,2026-12-28 01:14,d7662e04a1,7.89,0,2026-12-28 01:18,45971ad132,7.89,undone,8.2
-lap2-811,src/vehicles/Boat.cpp,smell the control of a boat also draws all its water,2026-12-28 01:18,2b5c3516e2,7.99,,,,,open,8.4
+lap2-811,src/vehicles/Boat.cpp,smell the control of a boat also draws all its water,2026-12-28 01:18,2b5c3516e2,7.99,4,2026-12-28 01:22,9ee8d9ad24,8.46,kept,8.4
