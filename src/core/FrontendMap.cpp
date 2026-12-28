@@ -158,6 +158,21 @@ PlaceMarkerIfPressed(CMenuManager *menu, CVector2D &mapCrosshair)
 	}
 }
 
+static void
+MoveMapSideways(CMenuManager *menu)
+{
+	if (CPad::GetPad(0)->GetLeftMouse()) {
+		menu->fMapCenterX += menu->m_nMousePosX - menu->m_nMouseOldPosX;
+		menu->fMapCenterY += menu->m_nMousePosY - menu->m_nMouseOldPosY;
+	} else if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetDPadLeft()) {
+		menu->fMapCenterX += 15.0f;
+	} else if (CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetDPadRight()) {
+		menu->fMapCenterX -= 15.0f;
+	} else if (CPad::GetPad(0)->GetLeftStickX()) {
+		menu->fMapCenterX -= CPad::GetPad(0)->GetLeftStickX() / 128.0f * 20.0f;
+	}
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -209,16 +224,7 @@ CMenuManager::PrintMap(void)
 	// Adding marker
 	PlaceMarkerIfPressed(this, mapCrosshair);
 
-	if (CPad::GetPad(0)->GetLeftMouse()) {
-		fMapCenterX += m_nMousePosX - m_nMouseOldPosX;
-		fMapCenterY += m_nMousePosY - m_nMouseOldPosY;
-	} else if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetDPadLeft()) {
-		fMapCenterX += 15.0f;
-	} else if (CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetDPadRight()) {
-		fMapCenterX -= 15.0f;
-	} else if (CPad::GetPad(0)->GetLeftStickX()) {
-		fMapCenterX -= CPad::GetPad(0)->GetLeftStickX() / 128.0f * 20.0f;
-	}
+	MoveMapSideways(this);
 
 	if (CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetDPadUp()) {
 		fMapCenterY += 15.0f;
