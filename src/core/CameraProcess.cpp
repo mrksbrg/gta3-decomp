@@ -55,17 +55,6 @@ FindAlphaOfFront(const CVector &front)
 }
 #endif
 
-#ifdef PS2_CAM_TRANSITION
-static float
-FindBetaOfFront(const CVector &front)
-{
-	float angle = 0.0f;
-	if(front.x != 0.0f || front.y != 0.0f)
-		angle = CGeneral::GetATanOfXY(-front.y, front.x);
-	return angle;
-}
-#endif
-
 void
 CCamera::Process(void)
 {
@@ -168,10 +157,14 @@ CCamera::Process(void)
 
 		CVector tmpFront = Cams[(ActiveCam+1)%2].Front;
 		float Alpha_other = FindAlphaOfFront(tmpFront);
-		float Beta_other = FindBetaOfFront(tmpFront);
+		float Beta_other = 0.0f;
+		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
+			Beta_other = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 		tmpFront = Cams[ActiveCam].Front;
 		float Alpha_active = FindAlphaOfFront(tmpFront);
-		float Beta_active = FindBetaOfFront(tmpFront);
+		float Beta_active = 0.0f;
+		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
+			Beta_active = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 
 		float DeltaBeta = Beta_active - Beta_other;
 		float Alpha = inter*Alpha_active + (1.0f-inter)*Alpha_other;
