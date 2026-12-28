@@ -131,6 +131,22 @@ SeekFleeNode(CPed *ped, CPathNode *&realLastNode)
 	ped->SetMoveState(moveState);
 }
 
+static uint8
+TurnBackAtFleeNode(CPed *ped, CPathNode *&realLastNode)
+{
+	uint8 curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
+	if (ped->m_nPathDir < curDirectionShouldBe)
+		ped->m_nPathDir += 8;
+
+	int dirDiff = ped->m_nPathDir - curDirectionShouldBe;
+	if (dirDiff > 2 && dirDiff < 6) {
+		realLastNode = nil;
+		ped->m_pLastPathNode = ped->m_pNextPathNode;
+		ped->m_pNextPathNode = nil;
+	}
+	return curDirectionShouldBe;
+}
+
 static void
 FleeAlongNodes(CPed *ped)
 {
@@ -143,16 +159,7 @@ FleeAlongNodes(CPed *ped)
 
 		if (ped->m_pNextPathNode && CTimer::GetTimeInMilliseconds() > ped->m_chatTimer)  {
 
-			curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
-			if (ped->m_nPathDir < curDirectionShouldBe)
-				ped->m_nPathDir += 8;
-
-			int dirDiff = ped->m_nPathDir - curDirectionShouldBe;
-			if (dirDiff > 2 && dirDiff < 6) {
-				realLastNode = nil;
-				ped->m_pLastPathNode = ped->m_pNextPathNode;
-				ped->m_pNextPathNode = nil;
-			}
+			curDirectionShouldBe = TurnBackAtFleeNode(ped, realLastNode);
 		}
 
 		if (ped->m_pNextPathNode) {
