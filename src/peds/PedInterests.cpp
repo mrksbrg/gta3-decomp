@@ -99,6 +99,26 @@ StealMostExpensiveCar(CPed *ped)
 	return false;
 }
 
+static bool
+CommitCrime(CPed *ped)
+{
+	if (ped->m_nPedType == PEDTYPE_CRIMINAL && ped->m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
+		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
+		if (CGeneral::GetRandomNumber() % 100 < 10) {
+			if (StealMostExpensiveCar(ped))
+				return true;
+			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		} else if (ped->m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
+			CPed *charToMug = FindCharToMug(ped);
+			if (charToMug)
+				ped->SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
+
+			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		}
+	}
+	return false;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -116,20 +136,8 @@ CPed::ScanForInterestingStuff(void)
 	if (LookForInterestingNodes())
 		return;
 
-	if (m_nPedType == PEDTYPE_CRIMINAL && m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
-		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
-		if (CGeneral::GetRandomNumber() % 100 < 10) {
-			if (StealMostExpensiveCar(this))
-				return;
-			m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-		} else if (m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
-			CPed *charToMug = FindCharToMug(this);
-			if (charToMug)
-				SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
-
-			m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-		}
-	}
+	if (CommitCrime(this))
+		return;
 
 	if (m_nPedState == PED_WANDER_PATH) {
 #ifndef VC_PED_PORTS
