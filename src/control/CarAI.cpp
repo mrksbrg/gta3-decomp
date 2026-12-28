@@ -112,16 +112,22 @@ ReverseAfterStanding(CVehicle *pVehicle, float flatSpeed)
 }
 
 static void
+ReverseUnlessStopping(CVehicle *pVehicle, float flatSpeed)
+{
+	if (WantsToGetSomewhere(pVehicle)){
+		if (pVehicle->AutoPilot.m_nDrivingStyle != DRIVINGSTYLE_STOP_FOR_CARS
+			) {
+			ReverseAfterStanding(pVehicle, flatSpeed);
+		}
+	}
+}
+
+static void
 ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 {
 	if (pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
 		if (pVehicle->AutoPilot.m_nCarMission != MISSION_NONE){
-			if (WantsToGetSomewhere(pVehicle)){
-				if (pVehicle->AutoPilot.m_nDrivingStyle != DRIVINGSTYLE_STOP_FOR_CARS
-					) {
-					ReverseAfterStanding(pVehicle, flatSpeed);
-				}
-			}
+			ReverseUnlessStopping(pVehicle, flatSpeed);
 		}
 	}
 }
