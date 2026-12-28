@@ -176,6 +176,14 @@ SetJumpSpeed(CPed *ped, float velocityFromAnim)
 #endif
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsWithPlayer(CPed *ped)
+{
+	return ped->m_pedInObjective && ped->m_pedInObjective->IsPlayer();
+}
+#endif
+
 void
 CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -214,7 +222,7 @@ CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	if (ped->IsPlayer()
 #ifdef VC_PED_PORTS
-		|| ped->m_pedInObjective && ped->m_pedInObjective->IsPlayer()
+		|| IsWithPlayer(ped)
 #endif
 		)
 		ped->ApplyMoveForce(0.0f, 0.0f, 8.5f);
