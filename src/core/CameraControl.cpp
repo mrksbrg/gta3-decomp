@@ -134,6 +134,13 @@ ControlByTarget(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedW
 	}
 }
 
+static void
+TargetPlayerIfNoTarget(CCamera *cam)
+{
+	if(cam->Cams[cam->ActiveCam].CamTargetEntity == nil && cam->pTargetEntity == nil)
+		cam->pTargetEntity = PLAYER;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -144,8 +151,7 @@ CCamera::CamControl(void)
 
 	ResetFlagsOfFrame(this);
 
-	if(Cams[ActiveCam].CamTargetEntity == nil && pTargetEntity == nil)
-		pTargetEntity = PLAYER;
+	TargetPlayerIfNoTarget(this);
 
 #ifdef PS2_CAM_TRANSITION
 	// Stop transition when it's done
