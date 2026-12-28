@@ -143,6 +143,17 @@ StandStillWithAnim(CPed *ped, uint32 waitTime, AnimationId animId)
 #endif
 }
 
+static void
+StartLookingAtRoad(CPed *ped, void *time)
+{
+	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 8.0f);
+
+	if (time)
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
+	else
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2000,5000);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -165,12 +176,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
 			break;
 		case WAITSTATE_CROSS_ROAD_LOOK:
-			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 8.0f);
-
-			if (time)
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
-			else
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2000,5000);
+			StartLookingAtRoad(this, time);
 
 			break;
 		case WAITSTATE_LOOK_PED:
