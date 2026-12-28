@@ -242,6 +242,24 @@ KickUpDustWhenStopping(CPed *ped)
 }
 #endif
 
+static void
+StepWithAnim(CPed *ped, CAnimBlendAssociation *walkRunAssoc)
+{
+	float stepStart = 1 / 15.0f;
+	float stepEnd = walkRunAssoc->hierarchy->totalLength / 2.0f + stepStart;
+	float currentTime = walkRunAssoc->currentTime;
+	int stepPart = 0;
+
+	if (currentTime >= stepStart && currentTime - walkRunAssoc->timeStep < stepStart)
+		stepPart = 1;
+	else if (currentTime >= stepEnd && currentTime - walkRunAssoc->timeStep < stepEnd)
+		stepPart = 2;
+
+	if (stepPart != 0) {
+		MakeFootstep(ped, stepPart);
+	}
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -269,19 +287,7 @@ CPed::PlayFootSteps(void)
 	
 
 	if (IsMostlyWalking(walkRunAssoc, walkRunAssocBlend, idleAssocBlend)) {
-		float stepStart = 1 / 15.0f;
-		float stepEnd = walkRunAssoc->hierarchy->totalLength / 2.0f + stepStart;
-		float currentTime = walkRunAssoc->currentTime;
-		int stepPart = 0;
-
-		if (currentTime >= stepStart && currentTime - walkRunAssoc->timeStep < stepStart)
-			stepPart = 1;
-		else if (currentTime >= stepEnd && currentTime - walkRunAssoc->timeStep < stepEnd)
-			stepPart = 2;
-
-		if (stepPart != 0) {
-			MakeFootstep(this, stepPart);
-		}
+		StepWithAnim(this, walkRunAssoc);
 	}
 
 	WadeInWater(this);
