@@ -384,6 +384,17 @@ DrawShadedBackButton(CMenuManager *menu)
 	}
 }
 
+static void
+FindActionTexts(CMenuManager *menu, wchar *(&actionTexts)[31])
+{
+	FindSharedActionTexts(actionTexts);
+	if (menu->m_ControlMethod == CONTROL_CLASSIC) {
+		FindClassicActionTexts(actionTexts);
+	} else {
+		FindStandardActionTexts(actionTexts);
+	}
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -391,12 +402,7 @@ CMenuManager::DrawControllerSetupScreen()
 	FindRowHeight(m_ControlMethod, rowHeight);
 	StartPageWithName();
 	wchar *actionTexts[31];
-	FindSharedActionTexts(actionTexts);
-	if (m_ControlMethod == CONTROL_CLASSIC) {
-		FindClassicActionTexts(actionTexts);
-	} else {
-		FindStandardActionTexts(actionTexts);
-	}
+	FindActionTexts(this, actionTexts);
 
 	// Gray panel background
 	CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(CONTSETUP_LIST_LEFT), MENU_Y(CONTSETUP_LIST_TOP),
