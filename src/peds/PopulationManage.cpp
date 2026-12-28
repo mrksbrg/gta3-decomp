@@ -238,16 +238,11 @@ CPopulation::ManagePopulation(void)
 
 		float dist = (ped->GetPosition() - playerPos).Magnitude2D();
 
-		bool pedIsFarAway = false;
-		if (IsPedFarAway(dist, ped))
-			pedIsFarAway = true;
-
-		if (!pedIsFarAway)
-			continue;
-
-		if (IsBodyLeft(ped)) {
-			LeaveBloodOutline(ped);
+		if (IsPedFarAway(dist, ped)) {
+			if (IsBodyLeft(ped)) {
+				LeaveBloodOutline(ped);
+			}
+			RemoveOrFadeOut(ped);
 		}
-		RemoveOrFadeOut(ped);
 	}
 }
