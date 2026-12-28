@@ -256,3 +256,4 @@ src/audio/eax/eax-range.cpp,src/audio/eax/eax-util.cpp,99fac9b5f3
 src/control/PickupGoods.cpp,src/control/Pickups.cpp,5f49c489c3
 src/core/CamFollowPed.cpp,src/core/CamPed.cpp,c7beb63c0a
 src/core/RadarDrawBlips.cpp,src/core/Radar.cpp,e75ec8576d
+src/peds/EmergencyPedMedic.cpp,src/peds/EmergencyPed.cpp,34d1ce68ff
