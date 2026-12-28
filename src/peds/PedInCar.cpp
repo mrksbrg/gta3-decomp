@@ -544,9 +544,8 @@ TakeOutLeavingDriver(CVehicle *veh, CPed *driver)
 #endif
 
 static void
-BecomeDriver(CPed *ped, CVehicle *veh)
+TakeCarOffDuty(CVehicle *veh)
 {
-	veh->SetDriver(ped);
 	if (veh->VehicleCreatedBy == PARKED_VEHICLE) {
 		veh->VehicleCreatedBy = RANDOM_VEHICLE;
 		++CCarCtrl::NumRandomCars;
@@ -560,6 +559,13 @@ BecomeDriver(CPed *ped, CVehicle *veh)
 		veh->bIsFireTruckOnDuty = false;
 		--CCarCtrl::NumFiretrucksOnDuty;
 	}
+}
+
+static void
+BecomeDriver(CPed *ped, CVehicle *veh)
+{
+	veh->SetDriver(ped);
+	TakeCarOffDuty(veh);
 	if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
 		veh->ChangeLawEnforcerState(true);
 
