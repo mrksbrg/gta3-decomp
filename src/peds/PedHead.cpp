@@ -231,16 +231,22 @@ GetPositionOfLookTarget(CPed *ped)
 	return lookPos;
 }
 
+static void
+UpdateLookFlags(CPed *ped)
+{
+	if (ped->m_lookTimer && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer) {
+		ped->ClearLookFlag();
+	} else if (ped->m_nPedState == PED_DRIVING) {
+		ped->m_pedIK.m_flags |= CPedIK::LOOKAROUND_HEAD_ONLY;
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
 	CVector lookPos;
 
-	if (m_lookTimer && CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-		ClearLookFlag();
-	} else if (m_nPedState == PED_DRIVING) {
-		m_pedIK.m_flags |= CPedIK::LOOKAROUND_HEAD_ONLY;
-	}
+	UpdateLookFlags(this);
 
 	if (!m_pLookTarget) {
 		LookInDirection(this);
