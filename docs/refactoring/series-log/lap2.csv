@@ -845,3 +845,4 @@ lap2-843,src/core/CameraProcess.cpp,smell the camera function does too much and 
 lap2-844,src/core/CameraPs2Transition.cpp,smell the same question is asked about both cameras,2026-12-28 06:03,b055699c83,8.41,2,2026-12-28 06:05,7d5c7d1a86,9.84,kept,9.8
 lap2-845,src/weapons/BulletInfo.cpp,"smell one function moves the bullet, counts its hits and plays its sound",2026-12-28 06:07,3e72087ae0,9.53,3,2026-12-28 06:11,757168a6fb,9.84,kept,9.8
 lap2-846,src/core/GameTidy.cpp,smell the tidy-up of memory asks the same question three times and does three jobs,2026-12-28 06:43,55582498d5,8.54,0,2026-12-28 06:45,151542246b,8.54,undone,9.2
+lap2-847,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 06:45,0b924f5214,7.14,,,,,open,7.4
