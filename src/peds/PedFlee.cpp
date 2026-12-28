@@ -33,10 +33,16 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static bool
+HasToStay(CPed *ped)
+{
+	return !ped->IsPedInControl() || ped->bKindaStayInSamePlace;
+}
+
 void
 CPed::SetFlee(CVector2D const &from, int time)
 {
-	if (CTimer::GetTimeInMilliseconds() < m_nPedStateTimer || !IsPedInControl() || bKindaStayInSamePlace)
+	if (CTimer::GetTimeInMilliseconds() < m_nPedStateTimer || HasToStay(this))
 		return;
 
 	if (m_nPedState != PED_FLEE_ENTITY) {
@@ -66,7 +72,7 @@ CPed::SetFlee(CVector2D const &from, int time)
 void
 CPed::SetFlee(CEntity *fleeFrom, int time)
 {
-	if (!IsPedInControl() || bKindaStayInSamePlace || !fleeFrom)
+	if (HasToStay(this) || !fleeFrom)
 		return;
 
 	SetStoredState();
