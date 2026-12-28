@@ -350,6 +350,24 @@ CPickup::GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool 
 }
 
 void
+CPickup::ExplodeMine(void)
+{
+	bool explode = false;
+	if (CTimer::GetTimeInMilliseconds() > m_nTimer)
+		explode = true;
+#ifdef FIX_BUGS
+	else// added else here since vehicle lookup is useless
+#endif
+	{
+		FindVehicleOnMine(this, explode);
+	}
+	if (explode) {
+		CExplosion::AddExplosion(nil, nil, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
+		Remove();
+	}
+}
+
+void
 CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 {
 	float waterLevel;
@@ -374,19 +392,7 @@ CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 		// no break here
 	case PICKUP_MINE_ARMED:
 	{
-		bool explode = false;
-		if (CTimer::GetTimeInMilliseconds() > m_nTimer)
-			explode = true;
-#ifdef FIX_BUGS
-		else// added else here since vehicle lookup is useless
-#endif
-		{
-			FindVehicleOnMine(this, explode);
-		}
-		if (explode) {
-			CExplosion::AddExplosion(nil, nil, EXPLOSION_MINE, m_pObject->GetPosition(), 0);
-			Remove();
-		}
+		ExplodeMine();
 		break;
 	}
 	case PICKUP_FLOATINGPACKAGE:
