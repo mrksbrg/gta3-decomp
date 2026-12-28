@@ -7,12 +7,23 @@ extern RpLight *pExtraDirectionals[4];
 extern int LightStrengths[4];
 extern int NumExtraDirLightsInWorld;
 
+// Where an extra light shines to, and its colour
+struct ExtraLight
+{
+	float dirx;
+	float diry;
+	float dirz;
+	float red;
+	float green;
+	float blue;
+};
+
 void SetLightsWithTimeOfDayColour(RpWorld *);
 RpWorld *LightsCreate(RpWorld *world);
 void LightsDestroy(RpWorld *world);
 void WorldReplaceNormalLightsWithScorched(RpWorld *world, float l);
 void WorldReplaceScorchedLightsWithNormal(RpWorld *world);
-void AddAnExtraDirectionalLight(RpWorld *world, float dirx, float diry, float dirz, float red, float green, float blue);
+void AddAnExtraDirectionalLight(RpWorld *world, const ExtraLight &light);
 void RemoveExtraDirectionalLights(RpWorld *world);
 void SetAmbientAndDirectionalColours(float f);
 void SetFlashyColours(float f);
