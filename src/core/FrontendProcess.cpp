@@ -166,6 +166,12 @@ FindTypeOfControl()
 	return TypeOfControl;
 }
 
+static bool
+IsAnyNewKeyPressed(void)
+{
+	return *pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked;
+}
+
 static void
 UseNewKey(CMenuManager *menu, int32 TypeOfControl)
 {
@@ -173,7 +179,7 @@ UseNewKey(CMenuManager *menu, int32 TypeOfControl)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
 		StopWaitingForKey(menu);
 	} else if (!menu->m_bKeyChangeNotProcessed) {
-		if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
+		if (IsAnyNewKeyPressed())
 			menu->CheckCodesForControls(TypeOfControl);
 
 		menu->field_535 = true;
