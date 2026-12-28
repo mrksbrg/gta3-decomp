@@ -75,6 +75,17 @@ BlowUpRcCarByButton(CAutomobile *car)
 	}
 }
 
+static void
+LeaveUpsideDownCarWithPassengers(CAutomobile *car)
+{
+	int i;
+
+	if(HasPassengersUpsideDown(car)){
+		for(i = 0; i < car->m_nNumMaxPassengers; i++)
+			LeaveUpsideDownCar(car, i);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -111,10 +122,7 @@ CAutomobile::ProcessControl(void)
 	ProcessDriver(this);
 
 	// Process passengers
-	if(HasPassengersUpsideDown(this)){
-		for(i = 0; i < m_nNumMaxPassengers; i++)
-			LeaveUpsideDownCar(this, i);
-	}
+	LeaveUpsideDownCarWithPassengers(this);
 
 	CRubbish::StirUp(this);
 
