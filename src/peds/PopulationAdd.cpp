@@ -227,6 +227,18 @@ IsModelMissing(uint32 pedTypeToAdd, const int32 &modelToAdd)
 	return false;
 }
 
+static bool
+HasNoGroundNearby(CVector &generatedCoors)
+{
+	bool foundGround;
+	float groundZ = CWorld::FindGroundZFor3DCoord(generatedCoors.x, generatedCoors.y, 2.0f + generatedCoors.z, &foundGround) + 0.7f;
+	if (!foundGround)
+		return true;
+
+	generatedCoors.z = Max(generatedCoors.z, groundZ);
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -284,12 +296,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 
 		// Why no love for last gang member?!
 		if (i + 1 < pedAmount) {
-			bool foundGround;
-			float groundZ = CWorld::FindGroundZFor3DCoord(generatedCoors.x, generatedCoors.y, 2.0f + generatedCoors.z, &foundGround) + 0.7f;
-			if (!foundGround)
+			if (HasNoGroundNearby(generatedCoors))
 				return;
-
-			generatedCoors.z = Max(generatedCoors.z, groundZ);
 		}
 		bool farEnoughToAdd = true;
 		CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, playerCentreOfWorld);
