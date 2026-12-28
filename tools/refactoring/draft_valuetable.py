@@ -15,18 +15,21 @@ def convert(path,fn,key,val,name):
     before=[l for l in L[a:s]]; after=L[end+1:e]; rows=[]; keys=[]; target=None; other=None; note=""
     text="\n".join(L[s+(1 if L[s].rstrip().endswith("{") else 2):end])
     for m in re.finditer(r"case\s+([\w:]+)\s*:|(default)\s*:|return\s+([^;]+);|([\w>.\-\[\]]+)\s*=\s*([^;=]+);|(break;)|(//[^\n]*)|(#[^\n]*)|(\S)",text):
-        if m[1] or m[2]: keys.append(m[1] or "default")
+        if m[1] or m[2]: keys.append(m[1] or "default"); rows.append(None)  # its row, in its place among the #if lines
         elif m[3] or m[4]:
             v=(m[3] or m[5]).strip(); target=m[4] or target
             for k in keys:
                 if k=="default": other=v
-                else: rows.append("\t{ %s, %s },"%(k,v))
+                rows[rows.index(None)]="" if k=="default" else "\t{ %s, %s },"%(k,v)
             keys=[]
+        elif m[6] and keys==["default"]: rows[rows.index(None)]=""; keys=[]
         elif m[7]: rows.append("\t"+m[7])
         elif m[8]: rows.append(m[8])
         elif m[9]: raise SystemExit("not a table: %r"%m[9])
-    j=a
+    if None in rows: raise SystemExit("not a table: a label without a value")
+    rows=[r for r in rows if r]; j=a
     while j and L[j-1].strip() and not L[j-1].startswith(("}","#","//")): j-=1
+    while after and not after[0].strip(): after=after[1:]
     if other is None: other=target if target else (re.match(r"\s*return\s+(.*);",after[0]) or [0,None])[1]; after=after if target else after[1:]
     use="FindValue<%s, %s>(%s, %s, %s)"%(key,val,name,sel,other); body=["\t%s = %s;"%(target,use)] if target else ["\treturn %s;"%use]
     new=L[:j]+["static const ValueRow<%s, %s> %s[] = {"%(key,val,name)]+rows+["};",""]+L[j:a]+before+body+after+L[e:]
