@@ -76,6 +76,16 @@ IsDiagonalAngle(float angle)
 	return angle > -DEGTORAD(50.0f) && angle < DEGTORAD(50.0f);
 }
 
+static void
+DivideByTimeStep(CPed *ped)
+{
+	if (CTimer::GetTimeStep() >= 0.01f) {
+		ped->m_moved = ped->m_moved * (1 / CTimer::GetTimeStep());
+	} else {
+		ped->m_moved = ped->m_moved * (1 / 100.0f);
+	}
+}
+
 void
 CPed::CalculateNewVelocity(void)
 {
@@ -88,11 +98,7 @@ CPed::CalculateNewVelocity(void)
 	m_moved.x = CrossProduct2D(m_vecAnimMoveDelta, forward); // (m_vecAnimMoveDelta.x * Cos(m_fRotationCur)) + -Sin(m_fRotationCur) * m_vecAnimMoveDelta.y;
 	m_moved.y = DotProduct2D(m_vecAnimMoveDelta, forward);  // m_vecAnimMoveDelta.y* Cos(m_fRotationCur) + (m_vecAnimMoveDelta.x * Sin(m_fRotationCur));
 
-	if (CTimer::GetTimeStep() >= 0.01f) {
-		m_moved = m_moved * (1 / CTimer::GetTimeStep());
-	} else {
-		m_moved = m_moved * (1 / 100.0f);
-	}
+	DivideByTimeStep(this);
 
 	if (IsNotStrafingPlayer(this))
 		return;
