@@ -719,6 +719,14 @@ EnterAsPassenger(CPed *ped, CVehicle *veh)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+MustQuitForDriver(CPed *ped, CPed *driver)
+{
+	return !ped->IsPlayer() && (ped->CharCreatedBy != MISSION_CHAR || driver->IsPlayer());
+}
+#endif
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -735,7 +743,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	CPed *driver = veh->pDriver;
 	if (IsLeavingDriverInTheWay(ped, driver, veh)) {
 
-		if (!ped->IsPlayer() && (ped->CharCreatedBy != MISSION_CHAR || driver->IsPlayer())) {
+		if (MustQuitForDriver(ped, driver)) {
 			ped->QuitEnteringCar();
 			return;
 		}
