@@ -72,6 +72,12 @@ KeepMinDistance(CCamera *camera, CVector &CamSource)
 	}
 }
 
+static bool
+IsSyphonCamActive(CCamera *camera)
+{
+	return (camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT);
+}
+
 void
 WaitWhenFar(CCamera *camera, bool &setWait)
 {
@@ -80,7 +86,7 @@ WaitWhenFar(CCamera *camera, bool &setWait)
 	playerDist.y = FindPlayerPed()->GetPosition().y - camera->GetPosition().y;
 	playerDist.z = FindPlayerPed()->GetPosition().z - camera->GetPosition().z;
 	if(playerDist.Magnitude() > 17.5f &&
-	   (camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
+	   IsSyphonCamActive(camera))
 		setWait = true;
 }
 
