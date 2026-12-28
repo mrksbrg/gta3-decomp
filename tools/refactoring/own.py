@@ -26,11 +26,15 @@ import guard  # noqa: E402
 import machine  # noqa: E402
 import oneof  # noqa: E402
 import phrases  # noqa: E402
+import rowtable  # noqa: E402
 import taken  # noqa: E402
 import trial  # noqa: E402
 
 RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py"}
 WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a table with one function per command instead of a switch", constants.RECIPE: "a table of values instead of a switch", oneof.RECIPE: "IsOneOf() instead of a chain of comparisons"}
+if rowtable.on():  # a draft: the owner has not adopted it
+    RECIPES[rowtable.RECIPE] = "rowtable.py"
+    WHAT[rowtable.RECIPE] = "a table with several values per row instead of a switch"
 
 ALSO = {taken.VALUES: "a struct for values that go together", taken.RESULTS: "a struct for the results of a block"}
 
@@ -57,6 +61,8 @@ def compared(recipe, files, base, tip, root=None):
     both = {f: trial.texts(f, base, tip) for f in files}
     if recipe == constants.RECIPE:
         return of_texts(constants.check(both, root), files)
+    if recipe == rowtable.RECIPE:
+        return of_texts(rowtable.check(both, root), files)
     if recipe == oneof.RECIPE:
         return of_texts(oneof.check(both, tip), files)
     return of_texts(commandtable.of_step(both, base), files)
@@ -85,7 +91,7 @@ def proof(recipe, files, base="HEAD", tip=None):
     if recipe in ALSO:
         bad, said = fields_followed(recipe, files, base, tip)
         return bad, "" if bad else ALSO[recipe] + ": " + said
-    root = (identical.snapshot(tip) if tip else guard.REPO) if recipe == constants.RECIPE and machine.WINDOWS else None
+    root = (identical.snapshot(tip) if tip else guard.REPO) if recipe in (constants.RECIPE, rowtable.RECIPE) and machine.WINDOWS else None
     bad, said = compared(recipe, files, base, tip, root)
     return bad, "" if bad else WHAT[recipe] + ": " + said
 
