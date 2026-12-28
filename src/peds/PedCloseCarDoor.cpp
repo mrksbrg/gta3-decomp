@@ -132,6 +132,18 @@ SitDownOrMoveOver(CPed *ped, CAutomobile *veh, CAnimBlendAssociation *animAssoc,
 	}
 }
 
+static void
+FindDoorToClose(CPed *ped, eDoors &door)
+{
+	switch (ped->m_vehDoor) {
+		case CAR_DOOR_RF: door = DOOR_FRONT_RIGHT; break;
+		case CAR_DOOR_RR: door = DOOR_REAR_RIGHT; break;
+		case CAR_DOOR_LF: door = DOOR_FRONT_LEFT; break;
+		case CAR_DOOR_LR: door = DOOR_REAR_LEFT; break;
+		default: assert(0);
+	}
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -148,13 +160,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 		SwingDoorWhileClosing(ped, veh);
 
 		eDoors door;
-		switch (ped->m_vehDoor) {
-			case CAR_DOOR_RF: door = DOOR_FRONT_RIGHT; break;
-			case CAR_DOOR_RR: door = DOOR_REAR_RIGHT; break;
-			case CAR_DOOR_LF: door = DOOR_FRONT_LEFT; break;
-			case CAR_DOOR_LR: door = DOOR_REAR_LEFT; break;
-			default: assert(0);
-		}
+		FindDoorToClose(ped, door);
 
 		CloseSwingingDoor(veh, door);
 
