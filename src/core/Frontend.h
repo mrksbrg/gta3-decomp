@@ -786,6 +786,7 @@ public:
 	void DrawControllerSetupScreen();
 	void HoverColumn();
 	void SetStyleOfAction(int i);
+	void DrawActionsHeader();
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
 #ifdef PS2_SAVE_DIALOG
