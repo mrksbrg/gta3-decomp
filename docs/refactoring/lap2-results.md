@@ -1,5 +1,28 @@
 # Results of the checks of lane lap2
 
+**Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Merge `campaign/win-01` from the commit that brings this line; `step.py` takes them from there on.
+
+- **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
+- **W, Value Table:** a `switch` that only gives constants becomes a table of values. `draft_valuetable.py` writes a first draft. First try: `PickupGoods.cpp` 9.02 to 9.36.
+- **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
+- **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
+- **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
+- **V, Shared Values, and R, Results in a Struct, are on, too** (2026-12-28 20:12): three or more values that a block takes (V) or gives back (R) go through a small struct, which only holds plain values. `playbook.md`, Recipes V and R.
+  - The struct stands in the `.cpp` file. A field that is a reference is refused, and so is a text in quotes as a value.
+  - V: write the values in the call, in braces. A struct variable that is filled first is refused if it takes arrays.
+  - What the old code read again each time, hand over as it was: the pointer `node`, not `*node`.
+  - The same block in a second function: Recipe D, with the struct that is there.
+- **The steps with J, W and O in your files are yours to draw.** Three first tries passed `step.py`, on campaign/win-try, to take over with `git cherry-pick -n` or only to read: f2b445e65 (J, `ScriptCommands200.cpp`), c6c3f286f (W, `PickupGoods.cpp`, brings `ValueTable.h`) and 33f7bb882 (O, `GaragesDoorModels.cpp`, brings `OneOf.h`). No games have been played with them. Run `step.py` again for your own commit, and never merge that branch.
+- **The gaps that you found are closed** (2026-12-28 19:32, take the tools from `campaign/win-01` again).
+  - J, `Script3.cpp`, `Script4.cpp`, `Script3Commands600.cpp`: rows under an `#if` that no build here compiles pass now, if row and function stand under the same `#if`.
+  - W: a `break;` right behind a `return X;` is no obstacle. Any other dead line is.
+  - W, `WantedCrimes.cpp`, `CivilianAI.cpp`, `ControllerJoyButtons.cpp`: the texts are compared, and the commit says so. Put the table under the same `#if` as its function.
+  - W, `Bones.cpp`: texts are compared letter by letter, not by address.
+  - W, `RadioStation.cpp`: the program takes the `#include` lines under their own `#if`, and may include `windows.h`.
+  - `draft_valuetable.py` keeps an `#if` around a single label (`ControllerActionType.cpp`). Earlier it lost it, and the check refused the draft.
+  - `Script6.cpp` can go now, as one step for both functions: `draft_commandtable.py` gives each function a table of its own and one search for both. The `#if` between the functions stands between the tables.
+- **`Script6.cpp` and the files named `Script...Commands...` needn't wait any longer.** `Script6.cpp` has to be split before its command table.
+
 **New work for you: 159 files of lane mac below 10, with 130 missing points** (2026-12-28 08:44). They are yours in `backlog.csv`, with everything split from them.
 
 - **Start now.** Your own tip, campaign/lap2-38 at 615dd0b38, holds the newest code of all of them. Take only `campaign/win-01` first, for `backlog.csv`, the maps and the tools.

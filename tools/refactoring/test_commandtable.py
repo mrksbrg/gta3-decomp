@@ -225,7 +225,63 @@ class CommandTable(unittest.TestCase):
         head = "int8 CRunningScript::ProcessCommands0To99(int32 command)\n"
         second = head.replace("0To99", "100To199") + "{\n\tswitch (command) {\n\tcase COMMAND_MORE:\n\t\treturn 0;\n\tdefault:\n\t\tscript_assert(0);\n\t}\n\treturn -1;\n}\n"
         new = NEW.replace("\t{ COMMAND_LAST, Last },", "\t{ COMMAND_LAST, Last },\n\t{ COMMAND_MORE, Nop },") + head.replace("0To99", "100To199") + "{\n\treturn RunCommand(this, command);\n}\n"
-        self.assertIn("Split the file first", why(OLD + second, new))
+        self.assertIn("Give each its own", why(OLD + second, new))
+        self.assertTrue(why(OLD + second, new.replace("\t{ COMMAND_MORE, Nop },", "")))
+
+    def test_an_if_that_begins_in_one_switch_and_ends_in_the_next(self):
+        """Script6.cpp: where the condition is off, both functions are one"""
+        first = "\tcase COMMAND_LAST:\n\t\tgTotal++;\n\t\tbreak;\n"
+        self.assertEqual(1, OLD.count(first))
+        second = "int8 CRunningScript::ProcessCommands100To199(int32 command)\n{\n\tint n;\n\tswitch (command) {\n"
+        old = OLD.replace(first, "#ifdef PC\n\tdefault:\n\t\tscript_assert(0);\n\t}\n\treturn -1;\n}\n\n" + second + "#endif\n" + first + "\tcase COMMAND_MORE:\n\t\tn = Next(1);\n\t\treturn n;\n")
+        old = old.replace("\tint k;\n", "\tint k;\n#ifndef PC\n\tint n;\n#endif\n", 1)
+        more = "static int8\nMore(CRunningScript *script, int32)\n{\n\tint n;\n\tn = Next(1);\n\treturn n;\n}\n\nstruct CommandHandler"
+        between = "#ifdef PC\n};\n\nstatic const CommandHandler MoreHandlers[] = {\n#endif\n"
+        new = NEW.replace("struct CommandHandler", more, 1).replace("\t{ COMMAND_LAST, Last },\n", between + "\t{ COMMAND_LAST, Last },\n\t{ COMMAND_MORE, More },\n")
+        end = NEW[NEW.index("static int8\nRunCommand"):]
+        end = end.replace("RunCommand", "RunMore").replace(": Handlers", ": MoreHandlers").replace("0To99", "100To199")
+        new += "\n#ifdef PC\n" + end + "#endif\n"
+        self.assertEqual(commandtable.check(old, new, "CRunningScript", KNOWN), ("", 4, 8))
+        both = {"CRunningScript::ProcessCommands0To99", "CRunningScript::ProcessCommands100To199"}
+        for name in both:
+            self.assertEqual(commandtable.tied(old, name), both)  # step.py takes them in one step
+        self.assertEqual(commandtable.tied(old, "Next"), {"Next"})
+        self.assertEqual(commandtable.tied(OLD + "#ifdef PC\n" + second + "\t}\n\treturn 0;\n}\n#endif\n", "CRunningScript::ProcessCommands0To99"), {"CRunningScript::ProcessCommands0To99"})
+        last = new.rindex
+        wrong = {
+            "a row in the wrong table": new.replace("\t{ COMMAND_LAST, Last },\n", "").replace(between, "\t{ COMMAND_LAST, Last },\n" + between),
+            "a row in both": new.replace(between, "\t{ COMMAND_LAST, Last },\n" + between),
+            "the other table, second": new.replace(": MoreHandlers", ": Handlers"),
+            "the other table, first": new.replace(": Handlers", ": MoreHandlers"),
+            "each the other's": new.replace(": MoreHandlers", ": X").replace(": Handlers", ": MoreHandlers").replace(": X", ": Handlers"),
+            "the other search, second": new[:last("RunMore(this")] + new[last("RunMore(this"):].replace("RunMore", "RunCommand"),
+            "the other search, first": new.replace("return RunCommand(this", "return RunMore(this"),
+            "another condition": new.replace(between, between.replace("ifdef", "ifndef")),
+            "no condition": new.replace(between, between.replace("#ifdef PC\n", "").replace("#endif\n", "")),
+            "one table on every build": new.replace(between, ""),
+            "the #endif a row later": new.replace(between + "\t{ COMMAND_LAST, Last },\n", between.replace("#endif\n", "\t{ COMMAND_LAST, Last },\n#endif\n")),
+            "another end for an unknown command": new[:last("script_assert(0)")] + new[last("script_assert(0)"):].replace("script_assert(0)", "script_assert(1)"),
+            "a table that nobody uses": new + "static const CommandHandler Third[] = {\n\t{ COMMAND_NOP, Nop },\n};\n",
+            "the function on every build": new.replace("\n#ifdef PC\nstatic int8\nRunMore", "\nstatic int8\nRunMore").rsplit("#endif\n", 1)[0],
+            "another body": new.replace("n = Next(1)", "n = Next(2)"),
+        }
+        for what, text in wrong.items():
+            self.assertNotEqual(text, new, what)
+            self.assertTrue(why(old, text), what)
+        for a, b in FAULTS:
+            self.assertTrue(why(old, new.replace(a, b, 1)), (a, b))
+        # one search for both, which gets the table
+        one = new.replace("static int8\nRunCommand(CRunningScript", "template<size_t N>\nstatic int8\nRunCommand(const CommandHandler (&handlers)[N], CRunningScript").replace(": Handlers)", ": handlers)")
+        more = one[one.index("static int8\nRunMore"):one.index("int8 CRunningScript::ProcessCommands100To199")]
+        one = one.replace(more, "").replace("RunCommand(this", "RunCommand(Handlers, this").replace("RunMore(this", "RunCommand(MoreHandlers, this")
+        self.assertEqual(commandtable.check(old, one, "CRunningScript", KNOWN), ("", 4, 8))
+        for a, b in (("RunCommand(MoreHandlers,", "RunCommand(Handlers,"), ("RunCommand(Handlers,", "RunCommand(MoreHandlers,"), ("RunCommand(MoreHandlers,", "RunCommand(Third,"), (": handlers)", ": Handlers)"),
+                     ("[N], CR", "[2], CR"), ("[N], CR", "[N + 1], CR"), ("size_t N", "size_t N = 3"), ("const CommandHandler (&", "const OtherHandler (&"), ("handler.command == command", "handler.command != command"),
+                     ("RunCommand(MoreHandlers, this, command)", "RunCommand(MoreHandlers, nil, command)"), ("RunCommand(MoreHandlers, this, command)", "RunCommand(MoreHandlers, this, command + 1)"),
+                     (between, "\t{ COMMAND_LAST, Last },\n" + between), (between, between.replace("ifdef", "ifndef")), (between, ""),
+                     ("\tscript_assert(0);\n", ""), ("template<size_t N>\n", "")):
+            self.assertIn(a, one)
+            self.assertTrue(why(old, one.replace(a, b, 1)), (a, b))
 
     def test_a_variable_with_the_name_of_a_member(self):
         old = OLD.replace("\tint k;\n", "\tint k;\n\tint m_nWait;\n")
