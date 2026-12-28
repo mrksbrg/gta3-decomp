@@ -238,3 +238,5 @@ src/renderer/FluffAdverts.cpp,src/renderer/FluffMessages.cpp,3aad4559de
 src/renderer/FluffAdverts.h,src/renderer/FluffMessages.cpp,3aad4559de
 src/control/PickupText.cpp,src/control/PickupEffects.cpp,86ecdb7bf8
 src/control/PickupObject.cpp,src/control/Pickup.cpp,e5eac0383d
+src/entities/PhysicalMovable.cpp,src/entities/PhysicalSectorList.cpp,29e266c3c4
+src/entities/PhysicalMovable.h,src/entities/PhysicalSectorList.cpp,29e266c3c4

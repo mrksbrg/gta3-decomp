@@ -17,6 +17,7 @@
 #include "Physical.h"
 #include "Bike.h"
 #include "AudioCollision.h"
+#include "PhysicalMovable.h"
 
 static bool
 IsPlayer(CPhysical *physical, CPed *ped)
@@ -80,20 +81,6 @@ IsFastPlayerCar(CPhysical *A)
 }
 
 static bool
-IsPedHitByVehicle(CPhysical *A, CPhysical *B, CPed *Bped)
-{
-	return B->IsPed() && A->IsVehicle() &&
-		(!Bped->IsPlayer() || B->bHasHitWall && A->m_vecMoveSpeed.MagnitudeSqr() > SQR(0.05f));
-}
-
-static bool
-IsPedHitByTrain(CPhysical *A, CPhysical *B, CPed *Aped)
-{
-	return B->GetModelIndex() == MI_TRAIN && A->IsPed() &&
-		(!Aped->IsPlayer() || A->bHasHitWall);
-}
-
-static bool
 IsStreetLightHit(CPhysical *A, CPhysical *B)
 {
 	return IsStreetLight(A->GetModelIndex()) &&
@@ -120,12 +107,6 @@ IsPedAtUprootableObject(CPhysical *A, CPhysical *B, CObject *Bobj)
 	return A->IsPed() && B->IsObject() && Bobj->m_fUprootLimit > 0.0f;
 }
 
-static bool
-IsObjectHitByVehicle(CPhysical *A, CPhysical *B)
-{
-	return B->IsObject() && B->bUsesCollision && A->IsVehicle();
-}
-
 static void
 SkipObjectUnderOrBehindCar(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skipCollision)
 {
@@ -141,13 +122,6 @@ SkipObjectUnderOrBehindCar(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skip
 			Aobj->m_pCollidingEntity = B;
 		}
 	}
-}
-
-static void
-DamageObjectHitHard(CObject *object, float maxImpulse)
-{
-	if(object->m_nCollisionDamageEffect && maxImpulse > 20.0f)
-		object->ObjectDamage(maxImpulse);
 }
 
 static void
@@ -213,16 +187,6 @@ SlowFastPlayerCar(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpe
 	}
 }
 
-static void
-RestoreFriction(CPhysical *physical, const CVector &moveFriction, const CVector &turnFriction)
-{
-	if(!physical->bHasContacted){
-		physical->bHasContacted = true;
-		physical->m_vecMoveFriction = moveFriction;
-		physical->m_vecTurnFriction = turnFriction;
-	}
-}
-
 static bool
 IsPedAtBodyPart(CPhysical *A, CPhysical *B)
 {
@@ -239,39 +203,6 @@ static bool
 IsPedInside(CPhysical *A, CPhysical *B, CPed *Aped)
 {
 	return A->IsPed() && Aped->m_pCollidingEntity == B;
-}
-
-static void
-RubTogether(CPhysical *A, CPhysical *B, CColPoint &colPoint, int numCollisions)
-{
-	if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colPoint)/numCollisions, colPoint)){
-		A->bHasContacted = true;
-		B->bHasContacted = true;
-	}
-}
-
-static void
-StopFriction(CPhysical *physical)
-{
-	physical->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-	physical->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-	physical->bHasContacted = false;
-}
-
-static void
-KeepHardestHit(float impulseA, float impulseB, float &maxImpulseA, float &maxImpulseB)
-{
-	if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-	if(impulseB > maxImpulseB) maxImpulseB = impulseB;
-}
-
-static void
-ReportCollisionSound(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
-{
-	float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-	float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
-
-	DMAudio.ReportCollision(A, B, { colpoint.surfaceA, colpoint.surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff) });
 }
 
 static bool
@@ -312,13 +243,6 @@ RecordDamageToFirst(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float
 {
 	if(impulseA > A->m_fDamageImpulse)
 		A->SetDamagedPieceRecord(colpoint.pieceA, impulseA, B, colpoint.normal);
-}
-
-static void
-RecordDamageToSecond(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float impulseB)
-{
-	if(impulseB > B->m_fDamageImpulse)
-		B->SetDamagedPieceRecord(colpoint.pieceB, impulseB, A, colpoint.normal);
 }
 
 static void
@@ -403,26 +327,6 @@ ReportHitOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA
 }
 
 static void
-HurtByHit(CPhysical *A, CPhysical *B, float maxImpulseA, float maxImpulseB)
-{
-	CObject *Aobj = (CObject*)A;
-	CObject *Bobj = (CObject*)B;
-	CPed *Aped = (CPed*)A;
-	CPed *Bped = (CPed*)B;
-
-	if(IsPedHitByVehicle(A, B, Bped))
-		Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
-	else if(IsPedHitByTrain(A, B, Aped))
-		Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
-	else if(IsObjectHitByVehicle(A, B)){
-		// BUG? not impulseA?
-		DamageObjectHitHard(Bobj, maxImpulseB);
-	}else if(IsObjectHitByVehicle(B, A)){
-		DamageObjectHitHard(Aobj, maxImpulseB);
-	}
-}
-
-static void
 AddAverageSpeed(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpeed, int numResponses)
 {
 	A->m_vecMoveSpeed += moveSpeed / numResponses;
@@ -451,66 +355,6 @@ DecideHowToPass(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollis
 		SkipObjectAtVehicle(A, B, (CObject*)B, skipCollision);
 	}else
 		PassThroughPed(A, B, skipCollision, altcollision);
-}
-
-static void
-RubAtEveryPoint(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions, float &impulseA, float &impulseB, float &maxImpulseA, float &maxImpulseB)
-{
-	for(int i = 0; i < numCollisions; i++){
-		if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-			continue;
-
-		KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-		RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-		RecordDamageToSecond(A, B, aColPoints[i], impulseB);
-
-		ReportCollisionSound(A, B, aColPoints[i], impulseA);
-
-		RubTogether(A, B, aColPoints[i], numCollisions);
-	}
-}
-
-static void
-CollideWithMovable(CPhysical *A, CPhysical *B, CColPoint *aColPoints, int numCollisions, float &impulseA, float &impulseB)
-{
-	float maxImpulseA = 0.0f;
-	float maxImpulseB = 0.0f;
-	if(A->bHasContacted && B->bHasContacted){
-		for(int i = 0; i < numCollisions; i++){
-			if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
-				continue;
-
-			KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-			RecordDamageToFirst(A, B, aColPoints[i], impulseA);
-
-			RecordDamageToSecond(A, B, aColPoints[i], impulseB);
-
-			ReportCollisionSound(A, B, aColPoints[i], impulseA);
-		}
-	}else if(A->bHasContacted){
-		CVector savedMoveFriction = A->m_vecMoveFriction;
-		CVector savedTurnFriction = A->m_vecTurnFriction;
-		StopFriction(A);
-
-		RubAtEveryPoint(A, B, aColPoints, numCollisions, impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-		RestoreFriction(A, savedMoveFriction, savedTurnFriction);
-	}else if(B->bHasContacted){
-		CVector savedMoveFriction = B->m_vecMoveFriction;
-		CVector savedTurnFriction = B->m_vecTurnFriction;
-		StopFriction(B);
-
-		RubAtEveryPoint(A, B, aColPoints, numCollisions, impulseA, impulseB, maxImpulseA, maxImpulseB);
-
-		RestoreFriction(B, savedMoveFriction, savedTurnFriction);
-	}else{
-		RubAtEveryPoint(A, B, aColPoints, numCollisions, impulseA, impulseB, maxImpulseA, maxImpulseB);
-	}
-
-	HurtByHit(A, B, maxImpulseA, maxImpulseB);
 }
 
 bool
