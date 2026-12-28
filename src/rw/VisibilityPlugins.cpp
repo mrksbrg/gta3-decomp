@@ -293,6 +293,23 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 		RENDERCALLBACK(node->item.atomic);
 }
 
+static void
+PrepareStates(CEntity *e, CSimpleModelInfo *mi)
+{
+#ifdef FIX_BUGS
+	if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
+#else
+	if(mi->m_noZwrite)
+#endif
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
+#ifdef EXTRA_MODEL_FLAGS
+	else if(mi->m_bIsTree)
+		SetAlphaRef(128);
+	if(!e->IsBuilding() || mi->RenderDoubleSided())
+		BACKFACE_CULLING_OFF;
+#endif
+}
+
 #ifdef EXTENDED_PIPELINES
 static bool
 IsHiddenInReflections(CEntity *e)
@@ -318,18 +335,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
 
-#ifdef FIX_BUGS
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
-#else
-		if(mi->m_noZwrite)
-#endif
-			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
-#ifdef EXTRA_MODEL_FLAGS
-		else if(mi->m_bIsTree)
-			SetAlphaRef(128);
-		if(!e->IsBuilding() || mi->RenderDoubleSided())
-			BACKFACE_CULLING_OFF;
-#endif
+		PrepareStates(e, mi);
 
 		if(e->bDistanceFade){
 			DeActivateDirectional();
