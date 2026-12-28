@@ -876,11 +876,17 @@ CanPullOutOfCar(CVehicle *playerVeh)
 	return playerVeh && playerVeh->CanPedEnterCar() && playerVeh->m_nNumGettingIn == 0;
 }
 
+static bool
+IsStillGettingIntoCar(CVehicle *playerVeh, CPlayerPed *player)
+{
+	return !playerVeh && player && player->EnteringCar();
+}
+
 static void
 ArriveAtPlayer(CCopPed *cop, CPlayerPed *player)
 {
 	CVehicle *playerVeh = FindPlayerVehicle();
-	if (!playerVeh && player && player->EnteringCar()) {
+	if (IsStillGettingIntoCar(playerVeh, player)) {
 		cop->SetArrestPlayer(player);
 	} else if (IsPlaceAtOtherHeight(cop)) {
 		cop->SetMoveState(PEDMOVE_STILL);

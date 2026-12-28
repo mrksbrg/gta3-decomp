@@ -3875,3 +3875,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,P,ChooseWeaponForChase,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,TakePlaceOfFarthestCop,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: JoinCrowdedPursuit differs
 2026-12-28,,P,EnterOrLeaveDisabledZone,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,ArriveAtPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
