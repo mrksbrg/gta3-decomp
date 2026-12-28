@@ -85,6 +85,34 @@ MakeWaterCircles(CPed *ped, uint32 &nGenerateWaterCircles, const CRGBA &color)
 	}
 }
 
+static void
+SplashIntoWater(CPed *ped, const CRGBA &color, uint32 &nGenerateRaindrops, uint32 &nGenerateWaterCircles)
+{
+	ped->m_vecMoveSpeed.z = -0.01f;
+	DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_SPLASH, 0.0f);
+#ifdef PC_PARTICLE
+	CVector aBitForward = 2.2f * ped->m_vecMoveSpeed + ped->GetPosition();
+	float level = 0.0f;
+	if (CWaterLevel::GetWaterLevel(aBitForward, &level, false))
+		aBitForward.z = level;
+
+	CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, aBitForward, CVector(0.0f, 0.0f, 0.1f), 0.0f, 200, color, true);
+	nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 80;
+	nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 100;
+#else
+	CVector aBitForward = 1.6f * ped->m_vecMoveSpeed + ped->GetPosition();
+	float level = 0.0f;
+	if (CWaterLevel::GetWaterLevel(aBitForward, &level, false))
+		aBitForward.z = level + 0.5f;
+	
+	CVector vel = ped->m_vecMoveSpeed * 0.1f;
+	vel.z = 0.18f;
+	CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, aBitForward, vel, 0.0f, 350, CRGBA(0, 0, 0, 0), true);
+	nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
+	nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 60;
+#endif
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -163,29 +191,7 @@ CPed::ProcessBuoyancy(void)
 					if (m_vecMoveSpeed.z < -0.04f)
 						m_vecMoveSpeed.z = -0.02f;
 				} else {
-					m_vecMoveSpeed.z = -0.01f;
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLASH, 0.0f);
-#ifdef PC_PARTICLE
-					CVector aBitForward = 2.2f * m_vecMoveSpeed + GetPosition();
-					float level = 0.0f;
-					if (CWaterLevel::GetWaterLevel(aBitForward, &level, false))
-						aBitForward.z = level;
-
-					CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, aBitForward, CVector(0.0f, 0.0f, 0.1f), 0.0f, 200, color, true);
-					nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 80;
-					nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 100;
-#else
-					CVector aBitForward = 1.6f * m_vecMoveSpeed + GetPosition();
-					float level = 0.0f;
-					if (CWaterLevel::GetWaterLevel(aBitForward, &level, false))
-						aBitForward.z = level + 0.5f;
-					
-					CVector vel = m_vecMoveSpeed * 0.1f;
-					vel.z = 0.18f;
-					CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, aBitForward, vel, 0.0f, 350, CRGBA(0, 0, 0, 0), true);
-					nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
-					nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 60;
-#endif
+					SplashIntoWater(this, color, nGenerateRaindrops, nGenerateWaterCircles);
 				}
 			}
 		} else
