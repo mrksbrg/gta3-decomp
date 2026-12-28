@@ -213,6 +213,18 @@ MakeAngryGesture(CPed *ped)
 	}
 }
 
+static CVector
+GetPositionOfLookTarget(CPed *ped)
+{
+	CVector lookPos;
+	if (ped->m_pLookTarget->IsPed()) {
+		((CPed*)ped->m_pLookTarget)->m_pedIK.GetComponentPosition(lookPos, PED_MID);
+	} else {
+		lookPos = ped->m_pLookTarget->GetPosition();
+	}
+	return lookPos;
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -228,11 +240,7 @@ CPed::MoveHeadToLook(void)
 
 		ShowMiddleFinger(this);
 
-		if (m_pLookTarget->IsPed()) {
-			((CPed*)m_pLookTarget)->m_pedIK.GetComponentPosition(lookPos, PED_MID);
-		} else {
-			lookPos = m_pLookTarget->GetPosition();
-		}
+		lookPos = GetPositionOfLookTarget(this);
 
 		if (!m_pedIK.LookAtPosition(lookPos)) {
 			if (!bKeepTryingToLook) {
