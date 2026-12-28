@@ -178,6 +178,23 @@ GetAngleToPathNode(CPed *ped, CVector posToHead, int closestNodeId)
 	return angleToFace;
 }
 
+static void
+TurnAlongWall(CPed *ped, float angleToFace, float oldDestRot)
+{
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(angleToFace);
+
+	if (ped->m_fRotationCur - PI > ped->m_fRotationDest) {
+		ped->m_fRotationDest += TWOPI;
+	} else if (PI + ped->m_fRotationCur < ped->m_fRotationDest) {
+		ped->m_fRotationDest -= TWOPI;
+	}
+
+	if (oldDestRot == ped->m_fRotationDest && CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer) {
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
+		ped->m_fRotationDest += HALFPI;
+	}
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -255,18 +272,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 					} else {
 						angleToFace = TurnAwayFromDamage(this);
 					}
-					m_fRotationDest = CGeneral::LimitRadianAngle(angleToFace);
-
-					if (m_fRotationCur - PI > m_fRotationDest) {
-						m_fRotationDest += TWOPI;
-					} else if (PI + m_fRotationCur < m_fRotationDest) {
-						m_fRotationDest -= TWOPI;
-					}
-
-					if (oldDestRot == m_fRotationDest && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
-						m_fRotationDest += HALFPI;
-					}
+					TurnAlongWall(this, angleToFace, oldDestRot);
 				}
 			}
 		}
