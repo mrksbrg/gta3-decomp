@@ -187,6 +187,12 @@ IsRoomForPed(float maxPossiblePedsForArea, bool addCop)
 	return CPopulation::ms_nTotalPeds < maxPossiblePedsForArea || addCop;
 }
 
+static bool
+HasNoModel(const int32 &modelId)
+{
+	return !CModelInfo::GetModelInfo(modelId)->GetRwObject();
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -236,21 +242,21 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		if (pedTypeToAdd == PEDTYPE_COP) {
 			// Unused code, ChoosePolicePedOccupation returns COP_STREET. Spawning FBI/SWAT/Army done in somewhere else.
 			if (modelToAdd == COP_STREET) {
-				if (!CModelInfo::GetModelInfo(MI_COP)->GetRwObject())
+				if (HasNoModel(MI_COP))
 					return;
 
 			} else if (modelToAdd == COP_FBI) {
-				if (!CModelInfo::GetModelInfo(MI_FBI)->GetRwObject())
+				if (HasNoModel(MI_FBI))
 					return;
 
 			} else if (modelToAdd == COP_SWAT) {
-				if (!CModelInfo::GetModelInfo(MI_SWAT)->GetRwObject())
+				if (HasNoModel(MI_SWAT))
 					return;
 
-			} else if (modelToAdd == COP_ARMY && !CModelInfo::GetModelInfo(MI_ARMY)->GetRwObject()) {
+			} else if (modelToAdd == COP_ARMY && HasNoModel(MI_ARMY)) {
 				return;
 			}
-		} else if (!CModelInfo::GetModelInfo(modelToAdd)->GetRwObject()) {
+		} else if (HasNoModel(modelToAdd)) {
 			return;
 		}
 		generatedCoors.z += 0.7f;
