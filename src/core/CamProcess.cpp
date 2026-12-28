@@ -100,6 +100,17 @@ LookAround(CCam *cam)
 	}
 }
 
+static void
+FindTrueAngles(CCam *cam)
+{
+	CVector TargetToCam = cam->Source - cam->m_cvecTargetCoorsForFudgeInter;
+	float DistOnGround = TargetToCam.Magnitude2D();
+	cam->m_fTrueBeta = CGeneral::GetATanOfXY(TargetToCam.x, TargetToCam.y);
+	cam->m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, TargetToCam.z);
+	if(TheCamera.m_uiTransitionState == 0)
+		cam->KeepTrackOfTheSpeed(cam->Source, cam->m_cvecTargetCoorsForFudgeInter, cam->Up, cam->m_fTrueAlpha, cam->m_fTrueBeta, cam->FOV);
+}
+
 void
 CCam::Process(void)
 {
@@ -276,12 +287,7 @@ CCam::Process(void)
 #ifdef FREE_CAM
 	nPreviousMode = Mode;
 #endif
-	CVector TargetToCam = Source - m_cvecTargetCoorsForFudgeInter;
-	float DistOnGround = TargetToCam.Magnitude2D();
-	m_fTrueBeta = CGeneral::GetATanOfXY(TargetToCam.x, TargetToCam.y);
-	m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, TargetToCam.z);
-	if(TheCamera.m_uiTransitionState == 0)
-		KeepTrackOfTheSpeed(Source, m_cvecTargetCoorsForFudgeInter, Up, m_fTrueAlpha, m_fTrueBeta, FOV);
+	FindTrueAngles(this);
 
 	// Look Behind, Left, Right
 	LookingBehind = false;
