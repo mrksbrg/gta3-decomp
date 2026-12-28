@@ -303,11 +303,17 @@ CheckForCarAlarm(CCopPed *cop, CVehicle *playerVeh)
 	}
 }
 
+static bool
+IsGettingIntoCar(CCopPed *cop)
+{
+	return (cop->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || cop->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER);
+}
+
 static void
 CheckForStolenPoliceCar(CCopPed *cop)
 {
 	CPlayerPed *player = FindPlayerPed();
-	if ((cop->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || cop->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
+	if (IsGettingIntoCar(cop)
 		&& player->m_pWanted->GetWantedLevel() == 0) {
 
 		if (player->m_pMyVehicle
