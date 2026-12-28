@@ -46,6 +46,38 @@ CCollision::TestSphereBox(const CColSphere &sph, const CColBox &box)
 	return true;
 }
 
+struct TriangleVertices
+{
+	CVector va;
+	CVector vb;
+	CVector vc;
+};
+
+struct TriangleSides
+{
+	int insideAB;
+	int insideAC;
+	int insideBC;
+};
+
+static void
+FindDistanceToVertex(const CColSphere &sphere, const TriangleVertices &vertices, const TriangleSides &sides, float &dist)
+{
+	if(sides.insideAB) dist = (sphere.center - vertices.vc).Magnitude();
+	else if(sides.insideAC) dist = (sphere.center - vertices.vb).Magnitude();
+	else if(sides.insideBC) dist = (sphere.center - vertices.va).Magnitude();
+	else assert(0);
+}
+
+static void
+FindDistanceToEdge(const CColSphere &sphere, const TriangleVertices &vertices, const TriangleSides &sides, float &dist)
+{
+	if(!sides.insideAB) dist = CCollision::DistToLine(&vertices.va, &vertices.vb, &sphere.center);
+	else if(!sides.insideAC) dist = CCollision::DistToLine(&vertices.va, &vertices.vc, &sphere.center);
+	else if(!sides.insideBC) dist = CCollision::DistToLine(&vertices.vb, &vertices.vc, &sphere.center);
+	else assert(0);
+}
+
 bool
 CCollision::TestSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
@@ -100,18 +132,12 @@ CCollision::TestSphereTriangle(const CColSphere &sphere,
 	switch(testcase){
 	case 1:
 		// closest to a vertex
-		if(insideAB) dist = (sphere.center - vc).Magnitude();
-		else if(insideAC) dist = (sphere.center - vb).Magnitude();
-		else if(insideBC) dist = (sphere.center - va).Magnitude();
-		else assert(0);
+		FindDistanceToVertex(sphere, { va, vb, vc }, { insideAB, insideAC, insideBC }, dist);
 		break;
 	case 2:
 		// closest to an edge
 		// looks like original game as DistToLine manually inlined
-		if(!insideAB) dist = DistToLine(&va, &vb, &sphere.center);
-		else if(!insideAC) dist = DistToLine(&va, &vc, &sphere.center);
-		else if(!insideBC) dist = DistToLine(&vb, &vc, &sphere.center);
-		else assert(0);
+		FindDistanceToEdge(sphere, { va, vb, vc }, { insideAB, insideAC, insideBC }, dist);
 		break;
 	case 3:
 		// center is in triangle

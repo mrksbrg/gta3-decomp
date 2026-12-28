@@ -17,6 +17,32 @@
 #include "HandlingMgr.h"
 #include "PlayerPed.h"
 
+static void
+SplashRaindropsAround(CAutomobile *car, uint32 &nGenerateRaindrops)
+{
+	if(nGenerateRaindrops > 0 && nGenerateRaindrops <= CTimer::GetTimeInMilliseconds()){
+		CVector pos = car->GetPosition();
+		float waterLevel = 0.0f;
+		if(CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &waterLevel, false))
+			pos.z = waterLevel;
+		static RwRGBA black;
+		if(pos.z >= 0.0f){
+			nGenerateRaindrops = 0;
+			pos.z += 0.5f;
+			CParticleObject::AddObject(POBJECT_SPLASHES_AROUND,
+				pos, CVector(0.0f, 0.0f, 0.0f), 6.5f, 2500, black, true);
+		}
+	}
+}
+
+static void
+DrownPed(CAutomobile *car, CPed *ped)
+{
+	ped->bIsInWater = true;
+	if(ped->IsPlayer() || !car->bWaterTight)
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -41,15 +67,11 @@ CAutomobile::ProcessBuoyancy(void)
 				m_vecMoveSpeed.z = -0.1f;
 
 			if(pDriver){
-				pDriver->bIsInWater = true;
-				if(pDriver->IsPlayer() || !bWaterTight)
-					pDriver->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+				DrownPed(this, pDriver);
 			}
 			for(i = 0; i < m_nNumMaxPassengers; i++)
 				if(pPassengers[i]){
-					pPassengers[i]->bIsInWater = true;
-					if(pPassengers[i]->IsPlayer() || !bWaterTight)
-						pPassengers[i]->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+					DrownPed(this, pPassengers[i]);
 				}
 		}else
 			bIsInWater = false;
@@ -119,19 +141,7 @@ CAutomobile::ProcessBuoyancy(void)
 			}
 		}
 
-		if(nGenerateRaindrops > 0 && nGenerateRaindrops <= CTimer::GetTimeInMilliseconds()){
-			CVector pos = GetPosition();
-			float waterLevel = 0.0f;
-			if(CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &waterLevel, false))
-				pos.z = waterLevel;
-			static RwRGBA black;
-			if(pos.z >= 0.0f){
-				nGenerateRaindrops = 0;
-				pos.z += 0.5f;
-				CParticleObject::AddObject(POBJECT_SPLASHES_AROUND,
-					pos, CVector(0.0f, 0.0f, 0.0f), 6.5f, 2500, black, true);
-			}
-		}
+		SplashRaindropsAround(this, nGenerateRaindrops);
 	}else{
 		bIsInWater = false;
 		bTouchingWater = false;
