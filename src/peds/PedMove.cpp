@@ -228,6 +228,24 @@ MoveWithBoat(CPed *ped, CVector2D &velocityOfSurface)
 	ped->m_vecMoveSpeed.z = slideMult * offsetToSurface.z * CTimer::GetTimeStep() + (surfaceTurnVelocity.z + surfaceMoveVelocity.z);
 }
 
+static void
+SlideDownCliff(CPed *ped, CVector2D &velocityChange)
+{
+	// Ped got damaged by steep slope
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.001f);
+	// some kind of
+	CVector2D reactionForce = ped->m_vecDamageNormal;
+	reactionForce.Normalise();
+
+	velocityChange = 0.02f * reactionForce + ped->m_moved;
+
+	float reactionAndVelocityDotProd = DotProduct2D(reactionForce, velocityChange);
+	// they're in same direction
+	if (reactionAndVelocityDotProd < 0.0f) {
+		velocityChange -= reactionAndVelocityDotProd * reactionForce;
+	}
+}
+
 void
 CPed::UpdatePosition(void)
 {
@@ -250,19 +268,7 @@ CPed::UpdatePosition(void)
 		m_fRotationCur += m_pCurrentPhysSurface->m_vecTurnSpeed.z * CTimer::GetTimeStep();
 		m_fRotationDest += m_pCurrentPhysSurface->m_vecTurnSpeed.z * CTimer::GetTimeStep();
 	} else if (IsOnSteepCliff(this)) {
-		// Ped got damaged by steep slope
-		m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.001f);
-		// some kind of
-		CVector2D reactionForce = m_vecDamageNormal;
-		reactionForce.Normalise();
-
-		velocityChange = 0.02f * reactionForce + m_moved;
-
-		float reactionAndVelocityDotProd = DotProduct2D(reactionForce, velocityChange);
-		// they're in same direction
-		if (reactionAndVelocityDotProd < 0.0f) {
-			velocityChange -= reactionAndVelocityDotProd * reactionForce;
-		}
+		SlideDownCliff(this, velocityChange);
 	} else {
 		velocityChange = m_moved - m_vecMoveSpeed;
 	}
