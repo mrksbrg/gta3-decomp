@@ -144,6 +144,28 @@ ChatWithNearPed(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+ChatWithSeeingPed(CPed *ped)
+{
+	for (int i = 0; i < ped->m_numNearPeds; i ++) {
+		if (ped->m_nearPeds[i] && ped->m_nearPeds[i]->m_nPedState == PED_WANDER_PATH) {
+			if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
+				&& ped->CanSeeEntity(ped->m_nearPeds[i])
+				&& ped->m_nearPeds[i]->CanSeeEntity(ped)
+				&& ped->WillChat(ped->m_nearPeds[i])) {
+
+				int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+				ped->SetChat(ped->m_nearPeds[i], time);
+				ped->m_nearPeds[i]->SetChat(ped, time);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+#endif
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -174,20 +196,8 @@ CPed::ScanForInterestingStuff(void)
 #else
 		if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
 			if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
-				for (int i = 0; i < m_numNearPeds; i ++) {
-					if (m_nearPeds[i] && m_nearPeds[i]->m_nPedState == PED_WANDER_PATH) {
-						if ((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
-							&& CanSeeEntity(m_nearPeds[i])
-							&& m_nearPeds[i]->CanSeeEntity(this)
-							&& WillChat(m_nearPeds[i])) {
-
-							int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-							SetChat(m_nearPeds[i], time);
-							m_nearPeds[i]->SetChat(this, time);
-							return;
-						}
-					}
-				}
+				if (ChatWithSeeingPed(this))
+					return;
 			}
 		} else {
 			m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;

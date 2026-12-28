@@ -1798,3 +1798,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CPed::ScanForInterestingStuff differs
 2026-12-28,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CommitCrime is new; CPed::ScanForInterestingStuff differs; CPed::ScanForInterestingStuff is new
 2026-12-28,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
