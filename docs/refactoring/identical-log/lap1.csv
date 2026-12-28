@@ -1855,3 +1855,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,ConfirmOption,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,G,LeaveMenuPage,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,ClickOption,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,IsChangeInputReleased,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,

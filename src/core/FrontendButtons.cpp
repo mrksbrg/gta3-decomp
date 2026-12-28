@@ -238,12 +238,18 @@ CMenuManager::PickNewPlayerColour()
 }
 
 static bool
+IsMouseWheelMoved(void)
+{
+	return CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown();
+}
+
+static bool
 IsChangeInputReleased(void)
 {
 	return CPad::GetPad(0)->GetLeftMouseJustUp() || CPad::GetPad(0)->GetLeftJustUp() || CPad::GetPad(0)->GetRightJustUp()
 	       || CPad::GetPad(0)->GetDPadLeftJustUp() || CPad::GetPad(0)->GetDPadRightJustUp()
 	       || CPad::GetPad(0)->GetAnaloguePadLeftJustUp() || CPad::GetPad(0)->GetAnaloguePadRightJustUp()
-	       || CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown();
+	       || IsMouseWheelMoved();
 }
 
 static bool
