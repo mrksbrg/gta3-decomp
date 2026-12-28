@@ -110,6 +110,25 @@ CountBloodyFootprints(CPed *ped)
 	}
 }
 
+static void
+LeaveBloodyFootprint(CPed *ped, CVector &footPos, const CVector &forward)
+{
+	CVector2D top(forward * 0.26f);
+	CVector2D right(ped->GetRight() * 0.14f);
+
+	CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &footPos,
+		top.x, top.y,
+		right.x, right.y,
+		255, 255, 0, 0, 4.0f, 3000.0f, 1.0f);
+
+	if (ped->m_bloodyFootprintCountOrDeathTime <= 20) {
+		ped->m_bloodyFootprintCountOrDeathTime = 0;
+		ped->bDoBloodyFootprints = false;
+	} else {
+		ped->m_bloodyFootprintCountOrDeathTime -= 20;
+	}
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -187,20 +206,7 @@ CPed::PlayFootSteps(void)
 			footPos += 0.2f * forward;
 
 			if (bDoBloodyFootprints) {
-				CVector2D top(forward * 0.26f);
-				CVector2D right(GetRight() * 0.14f);
-
-				CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &footPos,
-					top.x, top.y,
-					right.x, right.y,
-					255, 255, 0, 0, 4.0f, 3000.0f, 1.0f);
-
-				if (m_bloodyFootprintCountOrDeathTime <= 20) {
-					m_bloodyFootprintCountOrDeathTime = 0;
-					bDoBloodyFootprints = false;
-				} else {
-					m_bloodyFootprintCountOrDeathTime -= 20;
-				}
+				LeaveBloodyFootprint(this, footPos, forward);
 			}
 			if (IsGroundDry()) {
 				if(IsPlayer())
