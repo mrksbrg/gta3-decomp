@@ -591,6 +591,31 @@ PlaySoundOfOption(CMenuManager *menu, int option)
 	}
 }
 
+static void
+ProcessMouseOnOptions(CMenuManager *menu, bool &goUp, bool &goDown, bool &optionSelected)
+{
+	CheckUpAndDown(menu, goUp, goDown);
+
+
+	ClickOption(menu, optionSelected);
+
+	if (CPad::GetPad(0)->GetLeftMouse()) {
+		DragSlider(menu);
+	}
+	
+#ifdef SCROLLABLE_PAGES
+	ScrollLongPage(menu, goUp, goDown);
+	
+	// Prevent sound on scroll. Mouse wheel is now belongs to us!
+	if (!IsWheelScrolling(menu))
+#endif
+
+	if (IsChangeInputReleased()) {
+		PlaySoundOfSlider(menu);
+
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -616,26 +641,7 @@ CMenuManager::ProcessButtonPresses(void)
 
 	} else if (isPlainTextScreen(m_nCurrScreen)) {
 	} else {
-		CheckUpAndDown(this, goUp, goDown);
-
-
-		ClickOption(this, optionSelected);
-
-		if (CPad::GetPad(0)->GetLeftMouse()) {
-			DragSlider(this);
-		}
-		
-#ifdef SCROLLABLE_PAGES
-		ScrollLongPage(this, goUp, goDown);
-		
-		// Prevent sound on scroll. Mouse wheel is now belongs to us!
-		if (!IsWheelScrolling(this))
-#endif
-
-		if (IsChangeInputReleased()) {
-			PlaySoundOfSlider(this);
-
-		}
+		ProcessMouseOnOptions(this, goUp, goDown, optionSelected);
 		
 	}
 
