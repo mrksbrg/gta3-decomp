@@ -98,6 +98,22 @@ RemoveNearPed(CPed *ped, int i)
 	ped->m_numNearPeds--;	
 }
 
+static void
+ForgetDistantPeds(CPed *ped)
+{
+	for(int i = 0; i < ARRAY_SIZE(ped->m_nearPeds); ) {
+		bool removePed = false;
+		CheckIfPedIsFar(ped, ped->m_nearPeds[i], removePed);
+
+		assert(i == ARRAY_SIZE(ped->m_nearPeds) - 1 || ped->m_nearPeds[i] || !ped->m_nearPeds[i+1]); // ensure nil comes after nil
+
+		if (removePed) {
+			RemoveNearPed(ped, i);
+		} else
+			i++;
+	}
+}
+
 void
 CPed::BuildPedLists(void)
 {
@@ -130,17 +146,7 @@ CPed::BuildPedLists(void)
 		for (int pedToClear = m_numNearPeds; pedToClear < ARRAY_SIZE(m_nearPeds); pedToClear++)
 			m_nearPeds[pedToClear] = nil;
 	} else {
-		for(int i = 0; i < ARRAY_SIZE(m_nearPeds); ) {
-			bool removePed = false;
-			CheckIfPedIsFar(this, m_nearPeds[i], removePed);
-
-			assert(i == ARRAY_SIZE(m_nearPeds) - 1 || m_nearPeds[i] || !m_nearPeds[i+1]); // ensure nil comes after nil
-
-			if (removePed) {
-				RemoveNearPed(this, i);
-			} else
-				i++;
-		}
+		ForgetDistantPeds(this);
 	}
 }
 
