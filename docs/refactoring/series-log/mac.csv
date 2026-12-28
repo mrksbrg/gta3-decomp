@@ -282,4 +282,4 @@ mac-280,src/control/Curves.cpp,smell too many arguments,2026-12-28 02:10,e029d81
 mac-281,src/core/AnimViewer.cpp,function CAnimViewer::Update,2026-12-28 02:15,14d614da16,9.36,1,2026-12-28 02:16,9801dc39af,9.38,kept
 mac-282,src/vehicles/CarUpdatePhysics.cpp,smell each wheel written out on its own,2026-12-28 02:16,1a67b5e087,9.03,4,2026-12-28 02:24,efa0978b51,9.31,kept
 mac-283,src/vehicles/CarUpdateParts.cpp,smell bumpy road,2026-12-28 02:24,cfca3c61d1,9.68,3,2026-12-28 02:29,c82749de85,10.0,kept
-mac-284,src/vehicles/CarUpdatePhysics.cpp,smell the rear wheels written out one by one,2026-12-28 02:31,46f24fb07e,9.31,,,,,open
+mac-284,src/vehicles/CarUpdatePhysics.cpp,smell the rear wheels written out one by one,2026-12-28 02:31,46f24fb07e,9.31,1,2026-12-28 02:33,0e48f5e60a,9.68,kept
