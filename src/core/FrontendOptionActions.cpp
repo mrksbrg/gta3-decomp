@@ -331,9 +331,8 @@ ConfirmCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 
 		SelectCustomOption(menu, option);
 
-	} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-		if (option.m_CFODynamic->buttonPressFunc)
-			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
+	} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
+		option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
 	}
 }
 #endif
