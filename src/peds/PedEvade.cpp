@@ -314,6 +314,19 @@ TurnAwayFromCar(CVehicle *veh, float &angleToFace)
 }
 #endif
 
+static bool
+IsTooSurprisedToEvade(float neededTurn, bool &handsUp)
+{
+	if (neededTurn <= 0.5f*PI) {
+		if (CGeneral::GetRandomNumber() & 1)
+			handsUp = true;
+	} else {
+		if (CGeneral::GetRandomNumber() & 7)
+			return true;
+	}
+	return false;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -356,13 +369,8 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 
 		neededTurn = GetTurnTo(this, angleToFace);
 
-		if (neededTurn <= 0.5f*PI) {
-			if (CGeneral::GetRandomNumber() & 1)
-				handsUp = true;
-		} else {
-			if (CGeneral::GetRandomNumber() & 7)
-				return;
-		}
+		if (IsTooSurprisedToEvade(neededTurn, handsUp))
+			return;
 		Say(SOUND_PED_EVADE);
 	}
 
