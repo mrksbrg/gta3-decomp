@@ -309,6 +309,29 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 #endif
 }
 
+static void
+StandOnGround(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoint, bool collidedWithBoat)
+{
+	if (IsGroundAboveFeet(ped, intersectionPoint.point.z, collidedWithBoat)) {
+
+		StandOnEntity(ped, collidingEnt, intersectionPoint);
+#ifdef VC_PED_PORTS
+		if (!ped->bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < ped->GetPosition().z) {
+			ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
+			if (ped->bSomeVCflag1)
+				ped->bSomeVCflag1 = false;
+		}
+#else
+	    ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
+#endif
+		ped->m_nSurfaceTouched = intersectionPoint.surfaceB;
+		if (ped->m_nSurfaceTouched == SURFACE_STEEP_CLIFF) {
+			ped->bHitSteepSlope = true;
+			ped->m_vecDamageNormal = intersectionPoint.normal;
+		}
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -409,24 +432,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 #ifndef VC_PED_PORTS
 					if (!collidingEnt->IsPed()) {
 #endif
-						if (IsGroundAboveFeet(this, intersectionPoint.point.z, collidedWithBoat)) {
-
-							StandOnEntity(this, collidingEnt, intersectionPoint);
-#ifdef VC_PED_PORTS
-							if (!bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < GetPosition().z) {
-								GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
-								if (bSomeVCflag1)
-									bSomeVCflag1 = false;
-							}
-#else
-						    GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
-#endif
-							m_nSurfaceTouched = intersectionPoint.surfaceB;
-							if (m_nSurfaceTouched == SURFACE_STEEP_CLIFF) {
-								bHitSteepSlope = true;
-								m_vecDamageNormal = intersectionPoint.normal;
-							}
-						}
+						StandOnGround(this, collidingEnt, intersectionPoint, collidedWithBoat);
 						HurtByLanding(this, collidingEnt);
 						m_vecMoveSpeed.z = 0.0f;
 						bIsStanding = true;
