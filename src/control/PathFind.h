@@ -199,6 +199,14 @@ struct NodePlace
 	NodePlace(int16 x, int16 y, int16 z, int16 width) : x(x), y(y), z(z), width(width) {}
 };
 
+// How many lanes lead each way
+struct NodeLanes
+{
+	int8 numLeft;
+	int8 numRight;
+	NodeLanes(int8 numLeft, int8 numRight) : numLeft(numLeft), numRight(numRight) {}
+};
+
 // The place of a node within its object, in sixteenths of a metre, and the number of the object
 struct PlaceInObject
 {
@@ -298,7 +306,7 @@ public:
 	void AllocatePathFindInfoMem(int16 numPathGroups);
 	void RegisterMapObject(CTreadable *mapObject);
 	void StoreNodeInfoPed(const TileNode &tileNode, const NodeLink &link, const NodePlace &place, bool crossing);
-	void StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, int8 numLeft, int8 numRight);
+	void StoreNodeInfoCar(const TileNode &tileNode, const NodeLink &link, const NodePlace &place, const NodeLanes &lanes);
 	void CalcNodeCoors(const PlaceInObject &place, CVector *out);
 	bool LoadPathFindData(void);
 	void PreparePathData(void);
