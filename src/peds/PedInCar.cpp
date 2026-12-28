@@ -744,6 +744,16 @@ StartRide(CPed *ped, CVehicle *veh)
 	EndGettingIn(ped, veh);
 }
 
+static void
+SitDown(CPed *ped, CVehicle *veh)
+{
+	PlaySitAnimation(ped, veh);
+	
+	ped->StopNonPartialAnims();
+	if (veh->bIsBus)
+		ped->bRenderPedInCar = false;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -799,11 +809,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	ForgetObjectiveOfEntering(ped);
 
-	PlaySitAnimation(ped, veh);
-	
-	ped->StopNonPartialAnims();
-	if (veh->bIsBus)
-		ped->bRenderPedInCar = false;
+	SitDown(ped, veh);
 
 	// FIX: RegisterVehicleOfInterest not just registers the vehicle, but also updates register time. So remove the IsThisVehicleInteresting check.
 	ClaimCarIfOrdinary(ped, veh);
