@@ -16,7 +16,7 @@
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
-- **Round 43** takes campaign/mac-05 at d33e9b991.
+- **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
 - **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 - **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 
@@ -196,7 +196,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
-- 2026-12-28 01:54 NOT READY: frozen43/campaign/mac-43 at e9f9fcb67cdac2ea53025118d4cd6923190912c5 passed 188 of 188, but holds the commits to undo above or below this line
+- 2026-12-28 01:54 NOT READY, round 43: campaign/mac-05 at d33e9b991, joined with campaign/win-42 as e9f9fcb67, passed 188 of 188, but holds the commits to undo above or below this line
 - 2026-12-28 01:42 FAILED: undo 2738d17e0d49065b9fa7efe91217278b0e6b40ea, src/audio/AudioLogicPedCommentSetup.cpp:39 is outside functions and no plain declaration: struct CCommentRange
 - 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 22:19 PASSED, round 41: campaign/mac-05 at 778db939c3a6c2468747c132260f5bd92d908d61, joined with round 40 as 158ecf1f46062efe2a8fd196798ccd8176e19854, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 794f9de653f16b925803375bbb524ab5ba14571d
