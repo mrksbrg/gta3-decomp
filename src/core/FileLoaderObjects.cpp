@@ -227,7 +227,7 @@ CFileLoader::LoadPedPathNode(const char *line, int id, int node)
 	float x, y, z, width;
 
 	sscanf(line, "%d %d %d %f %f %f %f", &type, &next, &cross, &x, &y, &z, &width);
-	ThePaths.StoreNodeInfoPed(id, node, type, next, x, y, z, 0, !!cross);
+	ThePaths.StoreNodeInfoPed(TileNode(id, node), NodeLink(type, next), NodePlace(x, y, z, 0), !!cross);
 }
 
 void
