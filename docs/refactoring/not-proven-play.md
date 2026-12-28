@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 667 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 672 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -605,9 +605,12 @@ Start the game, change the resolution, window and full screen, and leave it with
 
 Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
 
+- risk 35: `CPed::ProcessControl`, `ProcessInTheAir` in `PedProcess.cpp`, f641bae087, compared only by eye
 - risk 32: `TurnUpperLegs`, `CPed::CalculateNewVelocity`, `FoldAngle` in `PedMove.cpp`, 89102e830e, compared only by eye
 - risk 26: `CPed::SetWaitState`, `StandStillWithAnim` in `PedWaitState.cpp`, 597ec0412d, compared only by eye
+- risk 23: `ProcessInTheAir`, `TurnToPad` in `PedProcess.cpp`, c3f08b304e
 - risk 20: `CPed::ProcessBuoyancy`, `SplashIntoWater` in `PedPhysics.cpp`, 630879dd2d
+- risk 20: `ProcessInTheAir`, `BounceOffBuilding` in `PedProcess.cpp`, 7c7801e5ba
 - risk 19: `CPed::CollideWithPed`, `BumpWhileWalking` in `PedCollide.cpp`, c69e86ee4e, compared only by eye
 - risk 19: `CPed::FinishLaunchCB`, `LeaveBloodyFootprints` in `PedJump.cpp`, 45b9ff1ddf, compared only by eye
 - risk 17: `CPed::UpdatePosition`, `MoveWithBoat` in `PedMove.cpp`, 4d961887d1
@@ -618,12 +621,14 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 15: `CPed::BuildPedLists`, `CheckIfPedIsFar` in `PedNearby.cpp`, 9b1a512544, compared only by eye
 - risk 10: `ReactToLookTarget`, `FleeFromLookTarget` in `PedWaitState.cpp`, f344097fe2
 - risk 8: `CPed::ProcessBuoyancy`, `MakeWaterCircles` in `PedPhysics.cpp`, 404ed8e9c9
+- risk 8: `CPed::ProcessBuoyancy`, `StepOntoDryLand` in `PedPhysics.cpp`, cc34db0eb5
 - risk 6: `CPed::PreRender`, `SprayBlood` in `PedRender.cpp`, 44d3aa55ad
 - risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
 - risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
 - risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
 - risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
+- risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
 
 ## 15. The player on foot
 
@@ -847,6 +852,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/AudioQueueReleasing.cpp`, b138817569: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/sampman_miles.cpp`, 0775ed8349: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, b6c151dc7b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedProcess.cpp`, f641bae087: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 1b8087f4c3: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 81371fc787: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 905209fdbc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -900,6 +906,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/main.cpp`, bcb9a7784a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedJump.cpp`, 8d92dba707: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/peds/PedPhysics.cpp`, 630879dd2d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedProcess.cpp`, 7c7801e5ba: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 53daffcc7a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 68cc3c6a19: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 7a184ed188: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -936,6 +943,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/Script5Collective.cpp`, d77b6e9e41: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 3eabe96c01: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedPhysics.cpp`, 404ed8e9c9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedPhysics.cpp`, cc34db0eb5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionLineModel.cpp`, 0e7013dfae: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionLineModel.cpp`, dde2d53cc9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 9df4de3715: the same in every #if branch, also in those that the played build leaves out (samewords.py)
