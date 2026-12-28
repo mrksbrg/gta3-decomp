@@ -198,6 +198,68 @@ HasJustEnteredMap(CMenuManager *menu)
 	return menu->m_nMenuFadeAlpha < 255 && menu->fMapCenterX == 0.f && menu->fMapCenterY == 0.f;
 }
 
+static void
+DrawBottomOfMap(CMenuManager *menu, float halfTile)
+{
+	if (SCREEN_WIDTH >= menu->fMapCenterX - menu->fMapSize || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+		menu->m_aMapSprites[MAPBOT1].Draw(CRect(menu->fMapCenterX - menu->fMapSize, menu->fMapCenterY + halfTile,
+			menu->fMapCenterX - halfTile, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+
+	if (SCREEN_WIDTH >= menu->fMapCenterX - halfTile || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+		menu->m_aMapSprites[MAPBOT2].Draw(CRect(menu->fMapCenterX - halfTile, menu->fMapCenterY + halfTile,
+			menu->fMapCenterX + halfTile, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+
+	if (SCREEN_WIDTH >= menu->fMapCenterX + halfTile || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+		menu->m_aMapSprites[MAPBOT3].Draw(CRect(menu->fMapCenterX + halfTile, menu->fMapCenterY + halfTile,
+			menu->fMapCenterX + menu->fMapSize, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+}
+
+void
+CMenuManager::ZoomMap(const CVector2D &mapCrosshair)
+{
+	if (IsZoomingOut()) {
+		if (CPad::GetPad(0)->GetMouseWheelDown())
+			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
+		else
+			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
+	} else if (IsZoomingIn()) {
+		if (CPad::GetPad(0)->GetMouseWheelUp())
+			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
+		else
+			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
+	}
+}
+
+void
+CMenuManager::KeepMapOnScreen()
+{
+	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
+		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;
+
+	if (fMapCenterX + fMapSize < SCREEN_WIDTH / 2)
+		fMapCenterX = SCREEN_WIDTH / 2 - fMapSize;
+
+	if (fMapCenterY + fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
+		fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - fMapSize;
+	
+	fMapCenterY = Min(fMapCenterY, fMapSize); // To not show beyond north border
+}
+
+void
+CMenuManager::DrawHelpBar()
+{
+	CSprite2d::DrawRect(CRect(MENU_X(14.0f), SCREEN_STRETCH_FROM_BOTTOM(95.0f),
+		SCREEN_STRETCH_FROM_RIGHT(11.0f), SCREEN_STRETCH_FROM_BOTTOM(59.0f)),
+		CRGBA(235, 170, 50, 255));
+
+	CFont::SetScale(MENU_X(0.4f), MENU_Y(0.7f));
+	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+	CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, FadeIn(255)));
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -224,20 +286,7 @@ CMenuManager::PrintMap(void)
 
 	DrawMiddleOfMap(this, halfTile);
 
-	if (SCREEN_WIDTH >= fMapCenterX - fMapSize || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
-		m_aMapSprites[MAPBOT1].Draw(CRect(fMapCenterX - fMapSize, fMapCenterY + halfTile,
-			fMapCenterX - halfTile, fMapCenterY + fMapSize), CRGBA(255, 255, 255, FadeIn(255)));
-	}
-
-	if (SCREEN_WIDTH >= fMapCenterX - halfTile || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
-		m_aMapSprites[MAPBOT2].Draw(CRect(fMapCenterX - halfTile, fMapCenterY + halfTile,
-			fMapCenterX + halfTile, fMapCenterY + fMapSize), CRGBA(255, 255, 255, FadeIn(255)));
-	}
-
-	if (SCREEN_WIDTH >= fMapCenterX + halfTile || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
-		m_aMapSprites[MAPBOT3].Draw(CRect(fMapCenterX + halfTile, fMapCenterY + halfTile,
-			fMapCenterX + fMapSize, fMapCenterY + fMapSize), CRGBA(255, 255, 255, FadeIn(255)));
-	}
+	DrawBottomOfMap(this, halfTile);
 
 	CRadar::DrawBlips();
 	static CVector2D mapCrosshair;
@@ -258,38 +307,13 @@ CMenuManager::PrintMap(void)
 
 	MoveMapUpOrDown(this);
 
-	if (IsZoomingOut()) {
-		if (CPad::GetPad(0)->GetMouseWheelDown())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
-	} else if (IsZoomingIn()) {
-		if (CPad::GetPad(0)->GetMouseWheelUp())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
-	}
+	ZoomMap(mapCrosshair);
 	
-	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
-		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;
-
-	if (fMapCenterX + fMapSize < SCREEN_WIDTH / 2)
-		fMapCenterX = SCREEN_WIDTH / 2 - fMapSize;
-
-	if (fMapCenterY + fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
-		fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - fMapSize;
-	
-	fMapCenterY = Min(fMapCenterY, fMapSize); // To not show beyond north border
+	KeepMapOnScreen();
 
 	bMenuMapActive = false;
 
-	CSprite2d::DrawRect(CRect(MENU_X(14.0f), SCREEN_STRETCH_FROM_BOTTOM(95.0f),
-		SCREEN_STRETCH_FROM_RIGHT(11.0f), SCREEN_STRETCH_FROM_BOTTOM(59.0f)),
-		CRGBA(235, 170, 50, 255));
-
-	CFont::SetScale(MENU_X(0.4f), MENU_Y(0.7f));
-	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-	CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, FadeIn(255)));
+	DrawHelpBar();
 
 	float nextX = MENU_X(30.0f), nextY = 95.0f;
 	wchar *text;

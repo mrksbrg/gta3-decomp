@@ -260,6 +260,37 @@ HasShownErrorLongEnough(CMenuManager *menu)
 }
 
 void
+CMenuManager::DeleteGameOfSlot()
+{
+	if (m_nCurrScreen == MENUPAGE_DELETING) {
+		bool SlotPopulated = false;
+
+		if (PcSaveHelper.DeleteSlot(m_nCurrSaveSlot)) {
+			PcSaveHelper.PopulateSlotInfo();
+			SlotPopulated = true;
+		}
+
+		if (SlotPopulated) 
+			ChangeScreen(MENUPAGE_DELETE_SUCCESS, 0, true, false);
+		else
+			SaveLoadFileError_SetUpErrorScreen();
+	}
+}
+
+void
+CMenuManager::SaveGameOfSlot()
+{
+	if (m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS) {
+		int8 SaveSlot = PcSaveHelper.SaveSlot(m_nCurrSaveSlot);
+		PcSaveHelper.PopulateSlotInfo();
+		if (SaveSlot)
+			ChangeScreen(MENUPAGE_SAVE_SUCCESSFUL, 0, true, false);
+		else
+			SaveLoadFileError_SetUpErrorScreen();
+	}
+}
+
+void
 CMenuManager::Process(void)
 {
 	m_bMenuStateChanged = false;
@@ -283,27 +314,8 @@ CMenuManager::Process(void)
 		LoadAllTextures();
 
 		// Set save/delete game pages.
-		if (m_nCurrScreen == MENUPAGE_DELETING) {
-			bool SlotPopulated = false;
-
-			if (PcSaveHelper.DeleteSlot(m_nCurrSaveSlot)) {
-				PcSaveHelper.PopulateSlotInfo();
-				SlotPopulated = true;
-			}
-
-			if (SlotPopulated) 
-				ChangeScreen(MENUPAGE_DELETE_SUCCESS, 0, true, false);
-			else
-				SaveLoadFileError_SetUpErrorScreen();
-		}
-		if (m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS) {
-			int8 SaveSlot = PcSaveHelper.SaveSlot(m_nCurrSaveSlot);
-			PcSaveHelper.PopulateSlotInfo();
-			if (SaveSlot)
-				ChangeScreen(MENUPAGE_SAVE_SUCCESSFUL, 0, true, false);
-			else
-				SaveLoadFileError_SetUpErrorScreen();
-		}
+		DeleteGameOfSlot();
+		SaveGameOfSlot();
 		LoadGameOfSlot(this);
 
 		ProcessButtonPresses();
@@ -442,17 +454,23 @@ OpenSaveMenu(CMenuManager *menu)
 	}
 }
 
+static bool
+IsMenuSwitchRequested(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetStartJustDown() 
+#ifdef FIX_BUGS
+		&& !menu->m_bGameNotLoaded
+#endif
+		|| menu->m_bShutDownFrontEndRequested || menu->m_bStartUpFrontEndRequested;
+}
+
 void
 CMenuManager::SwitchMenuOnAndOff()
 {
 	bool menuWasActive = GetIsMenuActive();
 
 	// Reminder: You need REGISTER_START_BUTTON defined to make it work.
-	if (CPad::GetPad(0)->GetStartJustDown() 
-#ifdef FIX_BUGS
-		&& !m_bGameNotLoaded
-#endif
-		|| m_bShutDownFrontEndRequested || m_bStartUpFrontEndRequested) {
+	if (IsMenuSwitchRequested(this)) {
 
 		m_bMenuActive = !m_bMenuActive;
 #ifdef FIX_BUGS

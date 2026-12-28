@@ -88,6 +88,16 @@ IsNewSound(CPed *ped, uint16 audio)
 }
 
 static bool
+IsQuietAtHighSpeed(uint16 audio)
+{
+	return audio != SOUND_PED_DEATH &&
+#ifdef VC_PED_PORTS
+		audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND &&
+#endif
+		audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE;
+}
+
+static bool
 IsHeardAtCameraSpeed(uint16 audio)
 {
 	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
@@ -97,11 +107,7 @@ IsHeardAtCameraSpeed(uint16 audio)
 			return false;
 
 	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
-		if (audio != SOUND_PED_DEATH &&
-#ifdef VC_PED_PORTS
-			audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND &&
-#endif
-			audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE)
+		if (IsQuietAtHighSpeed(audio))
 			return false;
 
 	} else if (TheCamera.m_CameraAverageSpeed > 0.9f) {

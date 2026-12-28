@@ -254,6 +254,42 @@ TakeOverHead(CPedIK *ik, RwMatrix *frameMat)
 	}
 }
 
+#ifdef PED_SKIN
+static bool
+LookInDirectionSkinned(CPedIK *ik, float targetYaw, float targetPitch, bool &success)
+{
+	float yaw, pitch;
+	if (!(ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
+		ik->m_ped->m_pFrames[PED_HEAD]->flag |= AnimBlendFrameData::IGNORE_ROTATION;
+		ik->ExtractYawAndPitchLocalSkinned(ik->m_ped->m_pFrames[PED_HEAD], &ik->m_headOrient.yaw, &ik->m_headOrient.pitch);
+	}
+
+	// parent of head is torso
+	RwMatrix worldMat = *GetBoneMatrix(ik->m_ped, BONE_torso);
+	ik->ExtractYawAndPitchWorld(&worldMat, &yaw, &pitch);
+
+	LimbMoveStatus headStatus = ik->MoveLimb(ik->m_headOrient, CGeneral::LimitRadianAngle(targetYaw - yaw),
+		CGeneral::LimitRadianAngle(DEGTORAD(10.0f)), ik->ms_headInfo);
+	if (headStatus == ANGLES_SET_TO_MAX)
+		success = false;
+
+	if (headStatus != ANGLES_SET_EXACTLY){
+		if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY)){
+			if (ik->MoveLimb(ik->m_torsoOrient, CGeneral::LimitRadianAngle(targetYaw), targetPitch, ik->ms_torsoInfo))
+				success = true;
+		}else{
+			ik->RotateHead();
+			return success;
+		}
+	}
+
+	if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY))
+		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
+	ik->RotateHead();
+	return success;
+}
+#endif
+
 bool
 CPedIK::LookInDirection(float targetYaw, float targetPitch)
 {
@@ -261,33 +297,7 @@ CPedIK::LookInDirection(float targetYaw, float targetPitch)
 	float yaw, pitch;
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		if (!(m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION)) {
-			m_ped->m_pFrames[PED_HEAD]->flag |= AnimBlendFrameData::IGNORE_ROTATION;
-			ExtractYawAndPitchLocalSkinned(m_ped->m_pFrames[PED_HEAD], &m_headOrient.yaw, &m_headOrient.pitch);
-		}
-
-		// parent of head is torso
-		RwMatrix worldMat = *GetBoneMatrix(m_ped, BONE_torso);
-		ExtractYawAndPitchWorld(&worldMat, &yaw, &pitch);
-
-		LimbMoveStatus headStatus = MoveLimb(m_headOrient, CGeneral::LimitRadianAngle(targetYaw - yaw),
-			CGeneral::LimitRadianAngle(DEGTORAD(10.0f)), ms_headInfo);
-		if (headStatus == ANGLES_SET_TO_MAX)
-			success = false;
-
-		if (headStatus != ANGLES_SET_EXACTLY){
-			if (!(m_flags & LOOKAROUND_HEAD_ONLY)){
-				if (MoveLimb(m_torsoOrient, CGeneral::LimitRadianAngle(targetYaw), targetPitch, ms_torsoInfo))
-					success = true;
-			}else{
-				RotateHead();
-				return success;
-			}
-		}
-
-		if (!(m_flags & LOOKAROUND_HEAD_ONLY))
-			RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, false);
-		RotateHead();
+		return LookInDirectionSkinned(this, targetYaw, targetPitch, success);
 	}else
 #endif
 	{
@@ -539,6 +549,22 @@ RestoreTorso(CPedIK *ik)
 	}
 }
 
+#ifdef PED_SKIN
+static void
+RestoreSkinnedHead(CPedIK *ik, bool &result)
+{
+	float yaw, pitch;
+
+	if (ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION) {
+		ik->m_ped->m_pFrames[PED_HEAD]->flag &= (~AnimBlendFrameData::IGNORE_ROTATION);
+	} else {
+		ik->ExtractYawAndPitchLocalSkinned(ik->m_ped->m_pFrames[PED_HEAD], &yaw, &pitch);
+		if (ik->MoveLimb(ik->m_headOrient, yaw, pitch, ik->ms_headRestoreInfo) == ANGLES_SET_EXACTLY)
+			result = true;
+	}
+}
+#endif
+
 bool
 CPedIK::RestoreLookAt(void)
 {
@@ -547,13 +573,7 @@ CPedIK::RestoreLookAt(void)
 
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		if (m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION) {
-			m_ped->m_pFrames[PED_HEAD]->flag &= (~AnimBlendFrameData::IGNORE_ROTATION);
-		} else {
-			ExtractYawAndPitchLocalSkinned(m_ped->m_pFrames[PED_HEAD], &yaw, &pitch);
-			if (MoveLimb(m_headOrient, yaw, pitch, ms_headRestoreInfo) == ANGLES_SET_EXACTLY)
-				result = true;
-		}
+		RestoreSkinnedHead(this, result);
 		RotateHead();
 	}else
 #endif
