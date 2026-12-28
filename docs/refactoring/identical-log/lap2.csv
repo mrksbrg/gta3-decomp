@@ -3871,3 +3871,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,CheckForStolenPoliceCar,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp:320 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/peds/CopPed.cpp with FIX_BUGS off: CCopPed::ProcessControl differs; nor by its text: IsGettingIntoCar returns `(cop->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || cop->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)`, and that is not certainly of its type"
+2026-12-28,,P,WatchRoadblock,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,

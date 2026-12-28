@@ -520,10 +520,16 @@ IsNearStoppedPlayer(CCopPed *cop)
 		&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < sq(1.f/200.f));
 }
 
+static bool
+IsFreeToWatchRoadblock(CCopPed *cop)
+{
+	return cop->m_nPedState != PED_ATTACK && cop->m_nPedState != PED_FIGHT && !cop->m_bZoneDisabled;
+}
+
 static void
 WatchRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 {
-	if (cop->m_nPedState != PED_ATTACK && cop->m_nPedState != PED_FIGHT && !cop->m_bZoneDisabled) {
+	if (IsFreeToWatchRoadblock(cop)) {
 		CVector targetDist = playerOrHisVeh->GetPosition() - cop->GetPosition();
 		if (cop->m_fDistanceToTarget > 30.0f) {
 			LeaveRoadblockForTarget(cop, playerOrHisVeh, targetDist);
