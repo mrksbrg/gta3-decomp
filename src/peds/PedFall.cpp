@@ -322,6 +322,12 @@ PlayDieAnim(CPed *ped, AnimationId animId, float delta, float speed)
 	}
 }
 
+static bool
+IsOnTheGround(CPed *ped)
+{
+	return ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_GETUP;
+}
+
 void
 CPed::SetDie(AnimationId animId, float delta, float speed)
 {
@@ -335,7 +341,7 @@ CPed::SetDie(AnimationId animId, float delta, float speed)
 	if (DyingOrDead())
 		return;
 
-	if (m_nPedState == PED_FALL || m_nPedState == PED_GETUP)
+	if (IsOnTheGround(this))
 		delta *=  0.5f;
 
 	SetStoredState();
