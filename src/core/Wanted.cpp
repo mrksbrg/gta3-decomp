@@ -10,6 +10,7 @@
 #include "CopPed.h"
 #include "Wanted.h"
 #include "General.h"
+#include "ValueTable.h"
 
 int32 CWanted::MaximumWantedLevel = 6;
 int32 CWanted::nMaximumWantedLevel = 6400;
@@ -75,35 +76,21 @@ CWanted::NumOfHelisRequired()
 	}
 }
 
+static const ValueRow<int32, int32> ChaosForLevels[] = {
+	{ 0, 0 },
+	{ 1, 60 },
+	{ 2, 220 },
+	{ 3, 420 },
+	{ 4, 820 },
+	{ 5, 1620 },
+	{ 6, 3220 },
+};
+
 static void
 SetChaosForLevel(CWanted *wanted, int32 level)
 {
 	wanted->ClearQdCrimes();
-	switch (level) {
-	case 0:
-		wanted->m_nChaos = 0;
-		break;
-	case 1:
-		wanted->m_nChaos = 60;
-		break;
-	case 2:
-		wanted->m_nChaos = 220;
-		break;
-	case 3:
-		wanted->m_nChaos = 420;
-		break;
-	case 4:
-		wanted->m_nChaos = 820;
-		break;
-	case 5:
-		wanted->m_nChaos = 1620;
-		break;
-	case 6:
-		wanted->m_nChaos = 3220;
-		break;
-	default:
-		break;
-	}
+	wanted->m_nChaos = FindValue<int32, int32>(ChaosForLevels, level, wanted->m_nChaos);
 	wanted->UpdateWantedLevel();
 }
 
