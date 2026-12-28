@@ -221,3 +221,4 @@ src/audio/sampman_milesLoudness.cpp,src/audio/sampman_milesChannels.cpp,38f55fb6
 src/audio/sampman_milesReverb.cpp,src/audio/sampman_milesChannels.cpp,1dc2a1b1a8
 src/core/StreamingInit.cpp,src/core/Streaming.cpp,6e7b83af39
 src/control/CarAIOccupants.cpp,src/control/CarAI.cpp,acf5650092
+src/control/CarAIWanted.cpp,src/control/CarAI.cpp,77193124f3
