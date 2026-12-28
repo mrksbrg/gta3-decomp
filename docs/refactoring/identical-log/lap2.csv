@@ -4091,3 +4091,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CRecordDataForChase::PlayBackCarPositions,src/control/Record.cpp src/control/Record.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,StopAmbulance,src/control/CarAIDestination.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,PlayNewVehicle,src/control/SceneEditPlayCommands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPlane::CreateIncomingCesna,src/vehicles/PlaneCesna.cpp,identical,19.44.35230,d06a7ceb3560,

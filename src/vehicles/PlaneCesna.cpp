@@ -167,15 +167,21 @@ CPlane::TestRocketCollision(CVector *rocketPos)
 	return false;
 }
 
-// BUG: not in CPlane in the game
-void
-CPlane::CreateIncomingCesna(void)
+static void
+RemoveOldDrugRunCesna(void)
 {
 	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
 		CWorld::Remove(pDrugRunCesna);
 		delete pDrugRunCesna;
 		pDrugRunCesna = nil;
 	}
+}
+
+// BUG: not in CPlane in the game
+void
+CPlane::CreateIncomingCesna(void)
+{
+	RemoveOldDrugRunCesna();
 	pDrugRunCesna = new CPlane(MI_DEADDODO, PERMANENT_VEHICLE);
 	pDrugRunCesna->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
 	pDrugRunCesna->SetStatus(STATUS_ABANDONED);
