@@ -204,6 +204,17 @@ SlowDownToTurn(CPed *ped, float neededTurn, float seekPosDist, eMoveState &nextM
 	}
 }
 
+static float
+GetTurnToDest(CPed *ped)
+{
+	float neededTurn = Abs(ped->m_fRotationDest - ped->m_fRotationCur);
+
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+
+	return neededTurn;
+}
+
 static void
 SeekPosAroundObstacle(CPed *ped, float seekPosDist, eMoveState &nextMove)
 {
@@ -211,10 +222,7 @@ SeekPosAroundObstacle(CPed *ped, float seekPosDist, eMoveState &nextMove)
 		ped->m_actionX, ped->m_actionY,
 		ped->GetPosition().x, ped->GetPosition().y);
 
-	float neededTurn = Abs(ped->m_fRotationDest - ped->m_fRotationCur);
-
-	if (neededTurn > PI)
-		neededTurn = TWOPI - neededTurn;
+	float neededTurn = GetTurnToDest(ped);
 
 	SlowDownToTurn(ped, neededTurn, seekPosDist, nextMove);
 
@@ -233,10 +241,7 @@ HeadForSeekPos(CPed *ped, float seekPosDist, eMoveState &nextMove)
 		ped->m_vecSeekPos.x, ped->m_vecSeekPos.y,
 		ped->GetPosition().x, ped->GetPosition().y);
 
-	float neededTurn = Abs(ped->m_fRotationDest - ped->m_fRotationCur);
-
-	if (neededTurn > PI)
-		neededTurn = TWOPI - neededTurn;
+	float neededTurn = GetTurnToDest(ped);
 
 	if (neededTurn > HALFPI) {
 		if (seekPosDist >= 1.0 && neededTurn <= DEGTORAD(135.0f)) {
