@@ -212,6 +212,12 @@ FallFromJackedBus(CPed *ped)
 	}
 }
 
+static bool
+LacksRoomToLeaveCar(CPed *ped, CVehicle *veh)
+{
+	return veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil);
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -230,7 +236,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	EndLeaveCarObjective(ped);
 
 	ped->bInVehicle = false;
-	if (veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil)) {
+	if (LacksRoomToLeaveCar(ped, veh)) {
 		ped->PositionPedOutOfCollision();
 	}
 
