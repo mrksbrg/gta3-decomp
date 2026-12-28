@@ -751,6 +751,65 @@ SetVersionTextStyle(void)
 }
 #endif
 
+static void
+DisplayPosition(bool bDisplayRate)
+{
+	char str[200];
+	wchar ustr[200];
+
+	CVector pos = FindPlayerCoors();
+	int32 ZoneId = ARRAY_SIZE(ZonePrint)-1; // no zone
+		
+	for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
+	{
+		if ( IsWithinWidthOfZone(pos, i)
+			&& IsWithinHeightOfZone(pos, i) )
+		{
+			ZoneId = i;
+		}
+	}
+
+	//NOTE: fps should be 30, but its 29 due to different fp2int conversion 
+	if ( bDisplayRate )
+		sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, F-%d, %s", pos.x, pos.y, pos.z, (int32)FramesPerSecond, ZonePrint[ZoneId].name);
+	else
+		sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, %s", pos.x, pos.y, pos.z, ZonePrint[ZoneId].name);
+		
+	AsciiToUnicode(str, ustr);
+		
+	CFont::SetPropOff();
+	CFont::SetBackgroundOff();
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(0.7f), SCREEN_SCALE_Y(1.5f));
+#else
+	CFont::SetScale(0.7f, 1.5f);
+#endif
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOff();
+	CFont::SetJustifyOff();
+	CFont::SetBackGroundOnlyTextOff();
+#ifdef FIX_BUGS
+	CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
+#else
+	CFont::SetWrapx(DEFAULT_SCREEN_WIDTH);
+#endif
+	CFont::SetFontStyle(FONT_HEADING);
+		
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_SCALE_X(40.0f+2.0f), SCREEN_SCALE_Y(40.0f+2.0f), ustr);
+#else
+	CFont::PrintString(40.0f+2.0f, 40.0f+2.0f, ustr);
+#endif
+		
+	CFont::SetColor(CRGBA(255, 108, 0, 255));
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_SCALE_X(40.0f), SCREEN_SCALE_Y(40.0f), ustr);
+#else
+	CFont::PrintString(40.0f, 40.0f, ustr);
+#endif
+}
+
 void
 DisplayGameDebugText()
 {
@@ -766,9 +825,6 @@ DisplayGameDebugText()
 	if(gbPrintMemoryUsage)
 		PrintMemoryUsage();
 #endif
-
-	char str[200];
-	wchar ustr[200];
 
 #ifdef DRAW_GAME_VERSION_TEXT
 	wchar ver[200];
@@ -846,57 +902,7 @@ DisplayGameDebugText()
 	
 	if ( bDisplayPosn || bDisplayRate )
 	{
-		CVector pos = FindPlayerCoors();
-		int32 ZoneId = ARRAY_SIZE(ZonePrint)-1; // no zone
-		
-		for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
-		{
-			if ( IsWithinWidthOfZone(pos, i)
-				&& IsWithinHeightOfZone(pos, i) )
-			{
-				ZoneId = i;
-			}
-		}
-
-		//NOTE: fps should be 30, but its 29 due to different fp2int conversion 
-		if ( bDisplayRate )
-			sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, F-%d, %s", pos.x, pos.y, pos.z, (int32)FramesPerSecond, ZonePrint[ZoneId].name);
-		else
-			sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, %s", pos.x, pos.y, pos.z, ZonePrint[ZoneId].name);
-		
-		AsciiToUnicode(str, ustr);
-		
-		CFont::SetPropOff();
-		CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-		CFont::SetScale(SCREEN_SCALE_X(0.7f), SCREEN_SCALE_Y(1.5f));
-#else
-		CFont::SetScale(0.7f, 1.5f);
-#endif
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyOff();
-		CFont::SetJustifyOff();
-		CFont::SetBackGroundOnlyTextOff();
-#ifdef FIX_BUGS
-		CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
-#else
-		CFont::SetWrapx(DEFAULT_SCREEN_WIDTH);
-#endif
-		CFont::SetFontStyle(FONT_HEADING);
-		
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_SCALE_X(40.0f+2.0f), SCREEN_SCALE_Y(40.0f+2.0f), ustr);
-#else
-		CFont::PrintString(40.0f+2.0f, 40.0f+2.0f, ustr);
-#endif
-		
-		CFont::SetColor(CRGBA(255, 108, 0, 255));
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_SCALE_X(40.0f), SCREEN_SCALE_Y(40.0f), ustr);
-#else
-		CFont::PrintString(40.0f, 40.0f, ustr);
-#endif
+		DisplayPosition(bDisplayRate);
 	}
 }
 #endif
