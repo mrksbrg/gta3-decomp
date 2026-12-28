@@ -210,14 +210,20 @@ SetCarBlockCar(CRunningScript *script, int32)
 	return script->SetCarBlockCar();
 }
 
-static int8
-SetCharObjCatchTrain(CRunningScript *script, int32)
+static void
+SendCharForRide(CRunningScript *script, eObjective objective)
 {
 	script->CollectParameters(&script->m_nIp, 1);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_CATCH_TRAIN);
+	pPed->SetObjective(objective);
+}
+
+static int8
+SetCharObjCatchTrain(CRunningScript *script, int32)
+{
+	SendCharForRide(script, OBJECTIVE_CATCH_TRAIN);
 	return 0;
 }
 
@@ -648,11 +654,7 @@ HasCharSpottedChar(CRunningScript *script, int32)
 static int8
 SetCharObjHailTaxi(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_HAIL_TAXI);
+	SendCharForRide(script, OBJECTIVE_HAIL_TAXI);
 	return 0;
 }
 
