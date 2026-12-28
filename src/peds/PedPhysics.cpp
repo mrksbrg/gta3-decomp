@@ -496,6 +496,17 @@ SetLineToGround(CPed *ped, CColLine &ourLine, float gravityEffect)
 	}
 }
 
+static void
+LowerPotentialCenter(CVector &potentialCenter, float &totalRadiusWhenCollided, float gravityEffect, bool collidedWithBoat)
+{
+	if (collidedWithBoat) {
+		potentialCenter.z += 2.0f * gravityEffect;
+		totalRadiusWhenCollided += Abs(gravityEffect);
+	} else {
+		potentialCenter.z += gravityEffect;
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -529,12 +540,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 			// 0.52f should be a ped's approx. radius
 			float totalRadiusWhenCollided = collidingEnt->GetBoundRadius() + 0.52f - gravityEffect;
 			if (bWasStanding) {
-				if (collidedWithBoat) {
-					potentialCenter.z += 2.0f * gravityEffect;
-					totalRadiusWhenCollided += Abs(gravityEffect);
-				} else {
-					potentialCenter.z += gravityEffect;
-				}
+				LowerPotentialCenter(potentialCenter, totalRadiusWhenCollided, gravityEffect, collidedWithBoat);
 			}
 			if (sq(totalRadiusWhenCollided) > (potentialCenter - collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
 				SetLineToGround(this, ourLine, gravityEffect);
