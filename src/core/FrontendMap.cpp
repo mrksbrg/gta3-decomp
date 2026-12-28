@@ -185,6 +185,21 @@ MoveMapUpOrDown(CMenuManager *menu)
 	}
 }
 
+static void
+KeepMapOnScreen(CMenuManager *menu)
+{
+	if (menu->fMapCenterX - menu->fMapSize > SCREEN_WIDTH / 2)
+		menu->fMapCenterX = menu->fMapSize + SCREEN_WIDTH / 2;
+
+	if (menu->fMapCenterX + menu->fMapSize < SCREEN_WIDTH / 2)
+		menu->fMapCenterX = SCREEN_WIDTH / 2 - menu->fMapSize;
+
+	if (menu->fMapCenterY + menu->fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
+		menu->fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - menu->fMapSize;
+	
+	menu->fMapCenterY = Min(menu->fMapCenterY, menu->fMapSize); // To not show beyond north border
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -252,16 +267,7 @@ CMenuManager::PrintMap(void)
 			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
 	}
 	
-	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
-		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;
-
-	if (fMapCenterX + fMapSize < SCREEN_WIDTH / 2)
-		fMapCenterX = SCREEN_WIDTH / 2 - fMapSize;
-
-	if (fMapCenterY + fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
-		fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - fMapSize;
-	
-	fMapCenterY = Min(fMapCenterY, fMapSize); // To not show beyond north border
+	KeepMapOnScreen(this);
 
 	bMenuMapActive = false;
 
