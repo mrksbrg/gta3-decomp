@@ -492,6 +492,32 @@ SprayJet(CBoat *boat, const CVector &jetDir, const RwRGBA &splashColor, const Rw
 		CParticle::AddParticle(PARTICLE_BOAT_WAKE, wakePos, wakeDir, nil, 0.0f, jetColor);
 }
 
+static void
+SplashPropeller(CVector &jetDir, CVector &propellerWorld, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+#ifdef PC_PARTICLE
+	jetDir.z = 0.018f;
+	jetDir.x *= 0.01f;
+	jetDir.y *= 0.01f;
+	propellerWorld.z += 1.5f;
+							
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 1.5f, jetColor);
+#else
+	jetDir.z = 0.018f;
+	jetDir.x *= 0.03f;
+	jetDir.y *= 0.03f;
+	propellerWorld.z += 1.0f;
+							
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 0.0f, jetColor);
+#endif
+							
+#ifdef PC_PARTICLE
+	CParticle::AddParticle(PARTICLE_CAR_SPLASH, propellerWorld, 0.1f * jetDir, nil, 0.5f, splashColor,
+		CGeneral::GetRandomNumberInRange(0, 30),
+		CGeneral::GetRandomNumberInRange(0, 90), 3);
+#endif
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -600,27 +626,7 @@ CBoat::ProcessControl(void)
 						if(GetStatus() == STATUS_PLAYER){
 							SprayJet(this, jetDir, splashColor, jetColor);
 						}else if((CTimer::GetFrameCounter() + m_randomSeed) & 1){
-#ifdef PC_PARTICLE
-							jetDir.z = 0.018f;
-							jetDir.x *= 0.01f;
-							jetDir.y *= 0.01f;
-							propellerWorld.z += 1.5f;
-							
-							CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 1.5f, jetColor);
-#else
-							jetDir.z = 0.018f;
-							jetDir.x *= 0.03f;
-							jetDir.y *= 0.03f;
-							propellerWorld.z += 1.0f;
-							
-							CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 0.0f, jetColor);
-#endif
-							
-#ifdef PC_PARTICLE
-							CParticle::AddParticle(PARTICLE_CAR_SPLASH, propellerWorld, 0.1f * jetDir, nil, 0.5f, splashColor,
-								CGeneral::GetRandomNumberInRange(0, 30),
-								CGeneral::GetRandomNumberInRange(0, 90), 3);
-#endif
+							SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
 						}
 					}
 				}else if(!onLand){
