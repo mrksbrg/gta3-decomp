@@ -544,12 +544,18 @@ WatchRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 	}
 }
 
+static bool
+NeedsNoGun(CCopPed *cop, int wantedLevel)
+{
+	return wantedLevel == 1 && cop->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !FindPlayerPed()->m_pCurrentPhysSurface;
+}
+
 static void
 ChooseWeaponForChase(CCopPed *cop, int wantedLevel)
 {
 	if (wantedLevel > 1 && cop->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED)
 		cop->SetCurrentWeapon(WEAPONTYPE_COLT45);
-	else if (wantedLevel == 1 && cop->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !FindPlayerPed()->m_pCurrentPhysSurface) {
+	else if (NeedsNoGun(cop, wantedLevel)) {
 		// i.e. if player is on top of car, cop will still use colt45.
 		cop->SetCurrentWeapon(WEAPONTYPE_UNARMED);
 	}
