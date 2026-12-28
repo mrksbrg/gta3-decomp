@@ -114,6 +114,68 @@ IsTimeToUpdateFleePos(CPed *ped)
 	return (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_ON_FIRE) && ped->m_nPedStateTimer < CTimer::GetTimeInMilliseconds();
 }
 
+static void
+FleeAlongNodes(CPed *ped)
+{
+	CPathNode *realLastNode = nil;
+	uint8 nextDirection = 0;
+	uint8 curDirectionShouldBe = 9; // means not defined yet
+
+	if (ped->m_nPedStateTimer < CTimer::GetTimeInMilliseconds()
+		&& ped->m_collidingThingTimer < CTimer::GetTimeInMilliseconds()) {
+
+		if (ped->m_pNextPathNode && CTimer::GetTimeInMilliseconds() > ped->m_chatTimer)  {
+
+			curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
+			if (ped->m_nPathDir < curDirectionShouldBe)
+				ped->m_nPathDir += 8;
+
+			int dirDiff = ped->m_nPathDir - curDirectionShouldBe;
+			if (dirDiff > 2 && dirDiff < 6) {
+				realLastNode = nil;
+				ped->m_pLastPathNode = ped->m_pNextPathNode;
+				ped->m_pNextPathNode = nil;
+			}
+		}
+
+		if (ped->m_pNextPathNode) {
+			ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
+			if (ped->m_nMoveState == PEDMOVE_RUN)
+				ped->bIsRunning = true;
+
+			eMoveState moveState = ped->m_nMoveState;
+			if (ped->Seek()) {
+				realLastNode = ped->m_pLastPathNode;
+				ped->m_pLastPathNode = ped->m_pNextPathNode;
+				ped->m_pNextPathNode = nil;
+			}
+			ped->bIsRunning = false;
+			ped->SetMoveState(moveState);
+		}
+	}
+
+	if (!ped->m_pNextPathNode) {
+		if (curDirectionShouldBe == 9) {
+			curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
+		}
+		ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode,
+			curDirectionShouldBe,
+			&nextDirection);
+
+		if (curDirectionShouldBe < nextDirection)
+			curDirectionShouldBe += 8;
+		
+		if (IsNewFleeNode(ped, realLastNode, curDirectionShouldBe, nextDirection)) {
+			ped->m_nPathDir = nextDirection;
+			ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
+		} else {
+			ped->bUsePedNodeSeek = false;
+			ped->SetMoveState(PEDMOVE_RUN);
+			ped->Flee();
+		}
+	}
+}
+
 void
 CPed::Flee(void)
 {
@@ -140,63 +202,7 @@ CPed::Flee(void)
 	}
 
 	if (bUsePedNodeSeek) {
-		CPathNode *realLastNode = nil;
-		uint8 nextDirection = 0;
-		uint8 curDirectionShouldBe = 9; // means not defined yet
-
-		if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds()
-			&& m_collidingThingTimer < CTimer::GetTimeInMilliseconds()) {
-
-			if (m_pNextPathNode && CTimer::GetTimeInMilliseconds() > m_chatTimer)  {
-
-				curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(GetPosition().x - ms_vec2DFleePosition.x, GetPosition().y - ms_vec2DFleePosition.y);
-				if (m_nPathDir < curDirectionShouldBe)
-					m_nPathDir += 8;
-
-				int dirDiff = m_nPathDir - curDirectionShouldBe;
-				if (dirDiff > 2 && dirDiff < 6) {
-					realLastNode = nil;
-					m_pLastPathNode = m_pNextPathNode;
-					m_pNextPathNode = nil;
-				}
-			}
-
-			if (m_pNextPathNode) {
-				m_vecSeekPos = m_pNextPathNode->GetPosition();
-				if (m_nMoveState == PEDMOVE_RUN)
-					bIsRunning = true;
-
-				eMoveState moveState = m_nMoveState;
-				if (Seek()) {
-					realLastNode = m_pLastPathNode;
-					m_pLastPathNode = m_pNextPathNode;
-					m_pNextPathNode = nil;
-				}
-				bIsRunning = false;
-				SetMoveState(moveState);
-			}
-		}
-
-		if (!m_pNextPathNode) {
-			if (curDirectionShouldBe == 9) {
-				curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(GetPosition().x - ms_vec2DFleePosition.x, GetPosition().y - ms_vec2DFleePosition.y);
-			}
-			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-				curDirectionShouldBe,
-				&nextDirection);
-
-			if (curDirectionShouldBe < nextDirection)
-				curDirectionShouldBe += 8;
-			
-			if (IsNewFleeNode(this, realLastNode, curDirectionShouldBe, nextDirection)) {
-				m_nPathDir = nextDirection;
-				m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
-			} else {
-				bUsePedNodeSeek = false;
-				SetMoveState(PEDMOVE_RUN);
-				Flee();
-			}
-		}
+		FleeAlongNodes(this);
 		return;
 	}
 
