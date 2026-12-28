@@ -294,18 +294,24 @@ TouchOnFoot(CPickup *pickup, CPlayerPed *player, bool &isPickupTouched)
 	}
 }
 
+static void
+TouchBribe(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle, bool &isPickupTouched)
+{
+	if (vehicle != nil) {
+		if (IsVehicleTouching(vehicle, pickup->m_pObject))
+			isPickupTouched = true;
+	}
+	else {
+		TouchOnFoot(pickup, player, isPickupTouched);
+	}
+}
+
 static bool
 IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 {
 	bool isPickupTouched = false;
 	if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_BRIBE) {
-		if (vehicle != nil) {
-			if (IsVehicleTouching(vehicle, pickup->m_pObject))
-				isPickupTouched = true;
-		}
-		else {
-			TouchOnFoot(pickup, player, isPickupTouched);
-		}
+		TouchBribe(pickup, player, vehicle, isPickupTouched);
 	} else if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_CAMERA) {
 		if (vehicle != nil && IsVehicleTouching(vehicle, pickup->m_pObject)) {
 			isPickupTouched = true;

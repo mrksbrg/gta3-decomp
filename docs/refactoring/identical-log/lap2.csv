@@ -3923,3 +3923,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPickup::UpdateMine,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,CPickup::CanBePickedUp,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPickup::Update,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,IsTouched,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
