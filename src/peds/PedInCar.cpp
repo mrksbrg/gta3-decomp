@@ -190,6 +190,19 @@ WalkOnAfterExit(CPed *ped, bool startedToRun)
 		ped->SetMoveState(PEDMOVE_WALK);
 }
 
+static void
+EndLeaveCarObjective(CPed *ped)
+{
+	if (ped->m_objective == OBJECTIVE_LEAVE_CAR)
+		ped->RestorePreviousObjective();
+#ifdef VC_PED_PORTS
+	else if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE) {
+		ped->m_fHealth = 0.0f;
+		ped->SetDie(ANIM_STD_HIT_FLOOR, 4.0f, 0.5f);
+	}
+#endif
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -205,14 +218,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (veh && veh->IsBoat())
 		ped->ApplyMoveSpeed();
 
-	if (ped->m_objective == OBJECTIVE_LEAVE_CAR)
-		ped->RestorePreviousObjective();
-#ifdef VC_PED_PORTS
-	else if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE) {
-		ped->m_fHealth = 0.0f;
-		ped->SetDie(ANIM_STD_HIT_FLOOR, 4.0f, 0.5f);
-	}
-#endif
+	EndLeaveCarObjective(ped);
 
 	ped->bInVehicle = false;
 	if (veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil)) {
