@@ -614,6 +614,13 @@ StopArmedIdle(CPed *ped, CAnimBlendAssociation *armedIdleAssoc)
 		ped->SetMoveState(PEDMOVE_STILL);
 }
 
+static bool
+IsNotReadyForArmedIdle(CPed *ped, CAnimBlendAssociation *unarmedIdleAssoc)
+{
+	return !HasBigGun(ped)
+		|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || ped->m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
+}
+
 void
 CPed::Idle(void)
 {
@@ -644,8 +651,7 @@ CPed::Idle(void)
 		eWeaponType curWeapon = GetWeapon()->m_eWeaponType;
 		if (IsArmedIdleWanted(this, armedIdleAssoc, curWeapon)) {
 
-			if (!HasBigGun(this)
-				|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
+			if (IsNotReadyForArmedIdle(this, unarmedIdleAssoc)) {
 
 				m_moved = CVector2D(0.0f, 0.0f);
 				return;
