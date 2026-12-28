@@ -85,6 +85,16 @@ FadePartialAnims(CPed *ped)
 	ped->ClearLookFlag();
 }
 
+static void
+BlendToIdle(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse, float delta)
+{
+	CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE);
+	if (!idleAssoc || idleAssoc->blendDelta <= 0.0f) {
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_IDLE, delta);
+	}
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -110,11 +120,7 @@ CPed::SetMoveAnim(void)
 			return;
 
 		if (fightIdleAssoc) {
-			CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
-			if (!idleAssoc || idleAssoc->blendDelta <= 0.0f) {
-				animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_IDLE, 8.0f);
-			}
+			BlendToIdle(this, animAssoc, animGroupToUse, 8.0f);
 		}
 	}
 	if (!animAssoc) {
@@ -124,11 +130,7 @@ CPed::SetMoveAnim(void)
 				return;
 
 		if (animAssoc) {
-			CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
-			if (!idleAssoc || idleAssoc->blendDelta <= 0.0f) {
-				animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_IDLE, 4.0f);
-			}
+			BlendToIdle(this, animAssoc, animGroupToUse, 4.0f);
 		}
 	}
 	if (!animAssoc) {
