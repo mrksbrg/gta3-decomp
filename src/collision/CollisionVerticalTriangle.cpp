@@ -22,6 +22,20 @@
 #include "Collision.h"
 #include "Frontend.h"
 
+#ifndef VU_COLLISION
+static bool
+IsBelowAll(float f, float a, float b, float c)
+{
+	return f < a && f < b && f < c;
+}
+
+static bool
+IsAboveAll(float f, float a, float b, float c)
+{
+	return f > a && f > b && f > c;
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -47,10 +61,10 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CVector &vc = verts[tri.c].Get();
 
 	// early out bound rect test
-	if(p0.x < va.x && p0.x < vb.x && p0.x < vc.x) return false;
-	if(p0.x > va.x && p0.x > vb.x && p0.x > vc.x) return false;
-	if(p0.y < va.y && p0.y < vb.y && p0.y < vc.y) return false;
-	if(p0.y > va.y && p0.y > vb.y && p0.y > vc.y) return false;
+	if(IsBelowAll(p0.x, va.x, vb.x, vc.x)) return false;
+	if(IsAboveAll(p0.x, va.x, vb.x, vc.x)) return false;
+	if(IsBelowAll(p0.y, va.y, vb.y, vc.y)) return false;
+	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return false;
 
 	plane.GetNormal(normal);
 	// if points are on the same side, no collision
