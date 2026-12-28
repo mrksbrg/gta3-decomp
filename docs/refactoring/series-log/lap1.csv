@@ -206,4 +206,4 @@ lap1-200,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-28 22:41,9c8
 lap1-201,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:09,e3fb63412e,3.17,20,2026-12-28 23:53,47dff851d1,3.64 7.13,kept
 lap1-202,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:54,5764f4b5f7,3.64,3,2026-12-29 00:01,108748c980,4.23 7.3,kept
 lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoingBack,2026-12-29 00:02,88c0958c80,4.23,2,2026-12-29 00:05,ce84c47b49,4.36,kept
-lap1-204,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 00:05,e77a8f685e,4.36,,,,,open
+lap1-204,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 00:05,e77a8f685e,4.36,2,2026-12-29 00:08,9b8c3058a3,4.45,kept
