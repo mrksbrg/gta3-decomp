@@ -162,6 +162,59 @@ WaitNearPlayerToKill(CVehicle *pVehicle)
 	}
 }
 
+static void
+CarryOutMission(CVehicle *pVehicle)
+{
+	switch (pVehicle->AutoPilot.m_nCarMission) {
+	case MISSION_RAMPLAYER_FARAWAY:
+		RamPlayerFromFarAway(pVehicle);
+		break;
+	case MISSION_RAMPLAYER_CLOSE:
+		RamPlayerNearby(pVehicle);
+		break;
+	case MISSION_BLOCKPLAYER_FARAWAY:
+		BlockPlayerFromFarAway(pVehicle);
+		break;
+	case MISSION_BLOCKPLAYER_CLOSE:
+		BlockPlayerNearby(pVehicle);
+		break;
+	case MISSION_GOTOCOORDS:
+		if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < DISTANCE_TO_SWITCH_DISTANCE_GOTO ||
+		  pVehicle->AutoPilot.m_bIgnorePathfinding)
+			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+		break;
+	case MISSION_GOTOCOORDS_STRAIGHT:
+		DriveStraightToPlace(pVehicle);
+		break;
+	case MISSION_EMERGENCYVEHICLE_STOP:
+		StopEmergencyVehicle(pVehicle);
+		break;
+	case MISSION_GOTOCOORDS_ACCURATE:
+		if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < 20.0f ||
+		  pVehicle->AutoPilot.m_bIgnorePathfinding)
+			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+		break;
+	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
+		DriveStraightToExactPlace(pVehicle);
+		break;
+	case MISSION_RAMCAR_FARAWAY:
+		RamCarFromFarAway(pVehicle);
+		break;
+	case MISSION_RAMCAR_CLOSE:
+		RamCarNearby(pVehicle);
+		break;
+	case MISSION_BLOCKCAR_FARAWAY:
+		BlockCarFromFarAway(pVehicle);
+		break;
+	case MISSION_BLOCKCAR_CLOSE:
+		BlockCarNearby(pVehicle);
+		break;
+	default:
+		JoinChase(pVehicle);
+		break;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -180,54 +233,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		break;
 	case STATUS_SIMPLE:
 	case STATUS_PHYSICS:
-		switch (pVehicle->AutoPilot.m_nCarMission) {
-		case MISSION_RAMPLAYER_FARAWAY:
-			RamPlayerFromFarAway(pVehicle);
-			break;
-		case MISSION_RAMPLAYER_CLOSE:
-			RamPlayerNearby(pVehicle);
-			break;
-		case MISSION_BLOCKPLAYER_FARAWAY:
-			BlockPlayerFromFarAway(pVehicle);
-			break;
-		case MISSION_BLOCKPLAYER_CLOSE:
-			BlockPlayerNearby(pVehicle);
-			break;
-		case MISSION_GOTOCOORDS:
-			if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < DISTANCE_TO_SWITCH_DISTANCE_GOTO ||
-			  pVehicle->AutoPilot.m_bIgnorePathfinding)
-				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-			break;
-		case MISSION_GOTOCOORDS_STRAIGHT:
-			DriveStraightToPlace(pVehicle);
-			break;
-		case MISSION_EMERGENCYVEHICLE_STOP:
-			StopEmergencyVehicle(pVehicle);
-			break;
-		case MISSION_GOTOCOORDS_ACCURATE:
-			if ((pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D() < 20.0f ||
-			  pVehicle->AutoPilot.m_bIgnorePathfinding)
-				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
-			break;
-		case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-			DriveStraightToExactPlace(pVehicle);
-			break;
-		case MISSION_RAMCAR_FARAWAY:
-			RamCarFromFarAway(pVehicle);
-			break;
-		case MISSION_RAMCAR_CLOSE:
-			RamCarNearby(pVehicle);
-			break;
-		case MISSION_BLOCKCAR_FARAWAY:
-			BlockCarFromFarAway(pVehicle);
-			break;
-		case MISSION_BLOCKCAR_CLOSE:
-			BlockCarNearby(pVehicle);
-			break;
-		default:
-			JoinChase(pVehicle);
-			break;
-		}
+		CarryOutMission(pVehicle);
 		break;
 	case STATUS_ABANDONED:
 	case STATUS_WRECKED:
