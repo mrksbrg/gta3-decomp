@@ -259,3 +259,5 @@ src/core/RadarDrawBlips.cpp,src/core/Radar.cpp,e75ec8576d
 src/peds/EmergencyPedMedic.cpp,src/peds/EmergencyPed.cpp,34d1ce68ff
 src/peds/PedExitCarRoom.cpp,src/peds/PedStartExitCar.cpp,bf7a62d828
 src/peds/PedExitCarRoom.h,src/peds/PedStartExitCar.cpp,bf7a62d828
+src/renderer/HudNames.cpp,src/renderer/HudDraw.cpp,25e28b8ece
+src/renderer/HudNames.h,src/renderer/HudDraw.cpp,25e28b8ece
