@@ -248,3 +248,4 @@ src/peds/PedInvestigateEvent.cpp,src/peds/PedInvestigate.cpp,c66e87aeff
 src/core/StreamingLoadAll.cpp,src/core/StreamingLoad.cpp,9b275965dc
 src/peds/CopPatrol.cpp,src/peds/CopAI.cpp,a35dfcc73e
 src/peds/CopPatrol.h,src/peds/CopAI.cpp,a35dfcc73e
+src/control/PathCarCreation.cpp,src/control/PathNodes.cpp,e5c8b615fd
