@@ -71,6 +71,16 @@ MeetObstacleOnWayToTarget(CPed *ped, CEntity *obstacle, float neededTurn)
 	}
 }
 
+static void
+FleeFromObstacle(CPed *ped, CEntity *obstacle)
+{
+	CVector2D fleePos = obstacle->GetPosition();
+	uint32 oldFleeTimer = ped->m_fleeTimer;
+	ped->SetFlee(fleePos, 5000);
+	if (oldFleeTimer != ped->m_fleeTimer)
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -112,11 +122,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 			HitWallWhileRunning(this);
 		}
 		if (m_nPedState == PED_FLEE_POS) {
-			CVector2D fleePos = collidingEnt->GetPosition();
-			uint32 oldFleeTimer = m_fleeTimer;
-			SetFlee(fleePos, 5000);
-			if (oldFleeTimer != m_fleeTimer)
-				m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
+			FleeFromObstacle(this, collidingEnt);
 
 		} else {
 			if (m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || m_panicCounter > 10)) {
