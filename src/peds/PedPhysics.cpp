@@ -172,6 +172,17 @@ IsAboveBoat(CPed *ped)
 		&& entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
 }
 
+static void
+SinkOrSplash(CPed *ped, const CRGBA &color, uint32 &nGenerateRaindrops, uint32 &nGenerateWaterCircles)
+{
+	if (ped->m_vecMoveSpeed.z >= -0.1f) {
+		if (ped->m_vecMoveSpeed.z < -0.04f)
+			ped->m_vecMoveSpeed.z = -0.02f;
+	} else {
+		SplashIntoWater(ped, color, nGenerateRaindrops, nGenerateWaterCircles);
+	}
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -215,12 +226,7 @@ CPed::ProcessBuoyancy(void)
 			}
 			m_vecMoveSpeed.x *= speedMult;
 			m_vecMoveSpeed.y *= speedMult;
-			if (m_vecMoveSpeed.z >= -0.1f) {
-				if (m_vecMoveSpeed.z < -0.04f)
-					m_vecMoveSpeed.z = -0.02f;
-			} else {
-				SplashIntoWater(this, color, nGenerateRaindrops, nGenerateWaterCircles);
-			}
+			SinkOrSplash(this, color, nGenerateRaindrops, nGenerateWaterCircles);
 		}
 	} else
 		bTouchingWater = false;
