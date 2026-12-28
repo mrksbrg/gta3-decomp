@@ -277,6 +277,12 @@ LookForWay(CPed *ped, float &distanceToCountItDone)
 	}
 }
 
+static bool
+IsSeekingPedInCar(CPed *ped)
+{
+	return ped->m_nPedState == PED_SEEK_ENTITY && ped->m_pSeekTarget->IsPed() && ((CPed*)ped->m_pSeekTarget)->bInVehicle;
+}
+
 bool
 CPed::Seek(void)
 {
@@ -291,12 +297,8 @@ CPed::Seek(void)
 	float seekPosDist = (m_vecSeekPos - GetPosition()).Magnitude2D();
 	nextMove = GetPaceToSeek(this, seekPosDist);
 
-	if (m_nPedState == PED_SEEK_ENTITY) {
-		if (m_pSeekTarget->IsPed()) {
-			if (((CPed*)m_pSeekTarget)->bInVehicle)
-				distanceToCountItDone += 2.0f;
-		}
-	}
+	if (IsSeekingPedInCar(this))
+		distanceToCountItDone += 2.0f;
 
 	if (seekPosDist >= distanceToCountItDone) {
 		if (bIsRunning)
