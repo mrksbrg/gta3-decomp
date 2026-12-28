@@ -153,6 +153,29 @@ HitWallInJump(CPed *ped, CAnimBlendAssociation *animAssoc)
 	ped->bIsLanding = true;
 }
 
+static void
+SetJumpSpeed(CPed *ped, float velocityFromAnim)
+{
+#ifdef FREE_CAM
+	if (TheCamera.Cams[0].Using3rdPersonMouseCam() && !CCamera::bFreeCam) {
+#else
+	if (TheCamera.Cams[0].Using3rdPersonMouseCam()) {
+#endif
+		float fpsAngle = ped->WorkOutHeadingForMovingFirstPerson(ped->m_fRotationCur);
+		ped->m_vecMoveSpeed.x = -velocityFromAnim * Sin(fpsAngle);
+		ped->m_vecMoveSpeed.y = velocityFromAnim * Cos(fpsAngle);
+	} else {
+		ped->m_vecMoveSpeed.x = -velocityFromAnim * Sin(ped->m_fRotationCur);
+		ped->m_vecMoveSpeed.y = velocityFromAnim * Cos(ped->m_fRotationCur);
+	}
+#ifdef VC_PED_PORTS
+	if (ped->m_pCurrentPhysSurface) {
+		ped->m_vecMoveSpeed.x += ped->m_pCurrentPhysSurface->m_vecMoveSpeed.x;
+		ped->m_vecMoveSpeed.y += ped->m_pCurrentPhysSurface->m_vecMoveSpeed.y;
+	}
+#endif
+}
+
 void
 CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -204,24 +227,7 @@ CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 #endif
 		) {
 
-#ifdef FREE_CAM
-		if (TheCamera.Cams[0].Using3rdPersonMouseCam() && !CCamera::bFreeCam) {
-#else
-		if (TheCamera.Cams[0].Using3rdPersonMouseCam()) {
-#endif
-			float fpsAngle = ped->WorkOutHeadingForMovingFirstPerson(ped->m_fRotationCur);
-			ped->m_vecMoveSpeed.x = -velocityFromAnim * Sin(fpsAngle);
-			ped->m_vecMoveSpeed.y = velocityFromAnim * Cos(fpsAngle);
-		} else {
-			ped->m_vecMoveSpeed.x = -velocityFromAnim * Sin(ped->m_fRotationCur);
-			ped->m_vecMoveSpeed.y = velocityFromAnim * Cos(ped->m_fRotationCur);
-		}
-#ifdef VC_PED_PORTS
-		if (ped->m_pCurrentPhysSurface) {
-			ped->m_vecMoveSpeed.x += ped->m_pCurrentPhysSurface->m_vecMoveSpeed.x;
-			ped->m_vecMoveSpeed.y += ped->m_pCurrentPhysSurface->m_vecMoveSpeed.y;
-		}
-#endif
+		SetJumpSpeed(ped, velocityFromAnim);
 	}
 
 	ped->bIsStanding = false;
