@@ -338,14 +338,20 @@ ShowLoadFailed(const CRect &rect, const CRGBA &color)
 
 #ifdef PS2_MENU
 static void
+ShowLoadSuccessful(void)
+{
+	for ( int32 i = 0; i < 35; i++ )
+	{
+		MessageScreen("FESZ_LS"); // Load Successful.
+	}
+}
+
+static void
 LoadFromCardOrRestart(const CRect &rect, const CRGBA &color)
 {
 	if ( TheMemoryCard.LoadSavedGame() == CMemoryCard::RES_SUCCESS )
 	{
-		for ( int32 i = 0; i < 35; i++ )
-		{
-			MessageScreen("FESZ_LS"); // Load Successful.
-		}
+		ShowLoadSuccessful();
 		
 		DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 		CTrain::InitTrains();
