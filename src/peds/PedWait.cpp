@@ -151,6 +151,22 @@ IsInFight(CPed *ped, CAnimBlendAssociation *fightIdleAssoc)
 	return fightIdleAssoc && ped->m_nPedState == PED_FIGHT;
 }
 
+static bool
+KeepsFightAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse)
+{
+	if (!animAssoc) {
+		CAnimBlendAssociation *fightIdleAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FIGHT_IDLE);
+		animAssoc = fightIdleAssoc;
+		if (IsInFight(ped, fightIdleAssoc))
+			return true;
+
+		if (fightIdleAssoc) {
+			BlendToIdle(ped, animAssoc, animGroupToUse, 8.0f);
+		}
+	}
+	return false;
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -165,16 +181,8 @@ CPed::SetMoveAnim(void)
 	AssocGroupId animGroupToUse = GetGroupOfMoveAnim(this);
 
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK);
-	if (!animAssoc) {
-		CAnimBlendAssociation *fightIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FIGHT_IDLE);
-		animAssoc = fightIdleAssoc;
-		if (IsInFight(this, fightIdleAssoc))
-			return;
-
-		if (fightIdleAssoc) {
-			BlendToIdle(this, animAssoc, animGroupToUse, 8.0f);
-		}
-	}
+	if (KeepsFightAnim(this, animAssoc, animGroupToUse))
+		return;
 	if (!animAssoc) {
 		if (KeepsTiredAnim(this, animAssoc, animGroupToUse))
 			return;
