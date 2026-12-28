@@ -200,6 +200,12 @@ KeepMapOnScreen(CMenuManager *menu)
 	menu->fMapCenterY = Min(menu->fMapCenterY, menu->fMapSize); // To not show beyond north border
 }
 
+static bool
+IsZoomingOut(void)
+{
+	return CPad::GetPad(0)->GetMouseWheelDown() || CPad::GetPad(0)->GetPageDown() || CPad::GetPad(0)->GetRightShoulder2();
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -255,7 +261,7 @@ CMenuManager::PrintMap(void)
 
 	MoveMapUpOrDown(this);
 
-	if (CPad::GetPad(0)->GetMouseWheelDown() || CPad::GetPad(0)->GetPageDown() || CPad::GetPad(0)->GetRightShoulder2()) {
+	if (IsZoomingOut()) {
 		if (CPad::GetPad(0)->GetMouseWheelDown())
 			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
 		else
