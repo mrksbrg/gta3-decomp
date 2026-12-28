@@ -134,11 +134,17 @@ FindRollOfPlane(eFlightModel flightModel, float fSteerLR)
 	return fRollAccel;
 }
 
+static bool
+IsFastEnoughToFly(eFlightModel flightModel, float fForwSpeed)
+{
+	return fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f);
+}
+
 static float
 FindPedalOfPlane(eFlightModel flightModel, float fForwSpeed)
 {
 	float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
-	if (fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f))
+	if (IsFastEnoughToFly(flightModel, fForwSpeed))
 		fPedalState += 1.0f;
 	else if (fForwSpeed > 0.0f && fPedalState < 0.0f)
 		fPedalState = 0.0f;
