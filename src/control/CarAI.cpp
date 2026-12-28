@@ -143,13 +143,19 @@ ReverseOutOfJam(CVehicle *pVehicle)
 	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 400;
 }
 
+static bool
+IsStuckInJam(CVehicle *pVehicle)
+{
+	return HasJustWaitedTooLong(pVehicle) &&
+		pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE &&
+		!CTrafficLights::ShouldCarStopForBridge(pVehicle);
+}
+
 static void
 LeaveJamAfterLongWait(CVehicle *pVehicle)
 {
 	if ((pVehicle->m_randomSeed & 7) == 0){
-		if (HasJustWaitedTooLong(pVehicle) &&
-		  pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE &&
-		  !CTrafficLights::ShouldCarStopForBridge(pVehicle)){
+		if (IsStuckInJam(pVehicle)){
 			ReverseOutOfJam(pVehicle);
 		}
 	}
