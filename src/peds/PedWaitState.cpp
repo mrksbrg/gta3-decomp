@@ -301,21 +301,21 @@ BeAfraidOfLookTarget(CPed *ped)
 static void
 ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 {
-	if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_ATTACK) {
+	if (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_ATTACK)
+		return;
 
-		if (ped->m_pedStats->m_fear <= 100 - pedWeLook->m_pedStats->m_temper) {
+	if (ped->m_pedStats->m_fear <= 100 - pedWeLook->m_pedStats->m_temper) {
 
-			if (ped->GetWeapon()->IsTypeMelee()) {
-				BeAfraidOfLookTarget(ped);
-			} else {
-				ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pLookTarget);
-				ped->SetObjectiveTimer(20000);
-			}
+		if (ped->GetWeapon()->IsTypeMelee()) {
+			BeAfraidOfLookTarget(ped);
 		} else {
-			FleeFromLookTarget(ped);
-			ped->SetMoveState(PEDMOVE_RUN);
-			ped->Say(SOUND_PED_FLEE_RUN);
+			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pLookTarget);
+			ped->SetObjectiveTimer(20000);
 		}
+	} else {
+		FleeFromLookTarget(ped);
+		ped->SetMoveState(PEDMOVE_RUN);
+		ped->Say(SOUND_PED_FLEE_RUN);
 	}
 }
 
