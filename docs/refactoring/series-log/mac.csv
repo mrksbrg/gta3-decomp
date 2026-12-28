@@ -330,4 +330,4 @@ mac-328,src/core/FrontendPlayerSetup.cpp,smell overall code complexity,2026-12-2
 mac-329,src/core/FrontendControllerSetup.cpp,smell overall code complexity,2026-12-28 07:11,3aea8a65d9,7.13,5,2026-12-28 07:17,a835dfca76,7.7,kept
 mac-330,src/peds/PedFall.cpp,smell overall code complexity,2026-12-28 07:18,fbb5c9add4,8.67,3,2026-12-28 07:22,8d7b03a6df,9.84,kept
 mac-331,src/peds/PedRadio.cpp,smell overall code complexity,2026-12-28 07:22,6e7dd06004,7.53,0,2026-12-28 07:23,23344aea45,7.53,undone
-mac-332,src/peds/Ped.cpp,smell overall code complexity,2026-12-28 07:24,f41faaba94,8.23,,,,,open
+mac-332,src/peds/Ped.cpp,smell overall code complexity,2026-12-28 07:24,f41faaba94,8.23,7,2026-12-28 07:30,8e24a12111,9.53,kept
