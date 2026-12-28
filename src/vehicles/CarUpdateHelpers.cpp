@@ -463,11 +463,17 @@ HasPassengersUpsideDown(CAutomobile *car)
 }
 
 static void
+SpinWheelForward(CAutomobile *car, int wheel)
+{
+	if(car->m_aWheelSpeed[wheel] < 2.0f)
+		car->m_aWheelSpeed[wheel] -= 0.2f;
+}
+
+static void
 AccelerateWheelInAir(CAutomobile *car, int wheel, float acceleration)
 {
 	if(acceleration > 0.0f){
-		if(car->m_aWheelSpeed[wheel] < 2.0f)
-			car->m_aWheelSpeed[wheel] -= 0.2f;
+		SpinWheelForward(car, wheel);
 	}else{
 		if(car->m_aWheelSpeed[wheel] > -2.0f)
 			car->m_aWheelSpeed[wheel] += 0.1f;
