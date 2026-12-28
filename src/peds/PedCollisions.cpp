@@ -238,6 +238,29 @@ CanWalkAroundObstacle(CEntity *obstacle, CColModel *collidingCol)
 		&& collidingCol->boundingBox.max.y < 3.0f;
 }
 
+static bool
+GoOnAfterCollision(CPed *ped, CEntity *obstacle, float neededTurn, float oldDestRot)
+{
+	if (ped->m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && ped->m_nWaitState == WAITSTATE_FALSE) {
+		HitWallWhileRunning(ped);
+	}
+	if (ped->m_nPedState == PED_FLEE_POS) {
+		FleeFromObstacle(ped, obstacle);
+
+	} else {
+		if (ped->m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || ped->m_panicCounter > 10)) {
+			FleeAlongOtherPath(ped, obstacle);
+
+		} else {
+			if (neededTurn < DEGTORAD(60.0f)) {
+				if (FindWayAlongObstacle(ped, oldDestRot))
+					return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -273,23 +296,8 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 
 		MeetObstacleOnWayToTarget(this, collidingEnt, neededTurn);
 	} else {
-		if (m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && m_nWaitState == WAITSTATE_FALSE) {
-			HitWallWhileRunning(this);
-		}
-		if (m_nPedState == PED_FLEE_POS) {
-			FleeFromObstacle(this, collidingEnt);
-
-		} else {
-			if (m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || m_panicCounter > 10)) {
-				FleeAlongOtherPath(this, collidingEnt);
-
-			} else {
-				if (neededTurn < DEGTORAD(60.0f)) {
-					if (FindWayAlongObstacle(this, oldDestRot))
-						return;
-				}
-			}
-		}
+		if (GoOnAfterCollision(this, collidingEnt, neededTurn, oldDestRot))
+			return;
 	}
 
 	if (m_nPedState != PED_WANDER_PATH && m_nPedState != PED_FLEE_ENTITY)
