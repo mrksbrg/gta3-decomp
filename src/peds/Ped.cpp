@@ -602,6 +602,18 @@ IsArmedIdleWanted(CPed *ped, CAnimBlendAssociation *armedIdleAssoc, eWeaponType 
 		CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer && IsHoldingGun(curWeapon);
 }
 
+static void
+StopArmedIdle(CPed *ped, CAnimBlendAssociation *armedIdleAssoc)
+{
+	if (armedIdleAssoc) {
+		armedIdleAssoc->blendDelta = -8.0f;
+		armedIdleAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		ped->m_nWaitTimer = 0;
+	}
+	if (!ped->IsPlayer())
+		ped->SetMoveState(PEDMOVE_STILL);
+}
+
 void
 CPed::Idle(void)
 {
@@ -647,13 +659,7 @@ CPed::Idle(void)
 		}
 		m_nWaitTimer = CTimer::GetTimeInMilliseconds() + waitTime;
 	} else {
-		if (armedIdleAssoc) {
-			armedIdleAssoc->blendDelta = -8.0f;
-			armedIdleAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			m_nWaitTimer = 0;
-		}
-		if (!IsPlayer())
-			SetMoveState(PEDMOVE_STILL);
+		StopArmedIdle(this, armedIdleAssoc);
 	}
 	m_moved = CVector2D(0.0f, 0.0f);
 }
