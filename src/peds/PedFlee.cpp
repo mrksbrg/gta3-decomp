@@ -292,30 +292,38 @@ TurnAwayFromFleePos(CPed *ped)
 	TurnTheShortWay(ped->m_fRotationDest, ped->m_fRotationCur);
 }
 
-void
-CPed::Flee(void)
+static bool
+HasFinishedFleeing(CPed *ped)
 {
-	if (CTimer::GetTimeInMilliseconds() > m_fleeTimer && m_fleeTimer) {
+	if (CTimer::GetTimeInMilliseconds() > ped->m_fleeTimer && ped->m_fleeTimer) {
 		bool mayFinishFleeing = true;
-		if (m_nPedState == PED_FLEE_ENTITY) {
-			if ((CVector2D(GetPosition()) - ms_vec2DFleePosition).MagnitudeSqr() < sq(30.0f))
+		if (ped->m_nPedState == PED_FLEE_ENTITY) {
+			if ((CVector2D(ped->GetPosition()) - ped->ms_vec2DFleePosition).MagnitudeSqr() < sq(30.0f))
 				mayFinishFleeing = false;
 		}
 
 		if (mayFinishFleeing) {
-			eMoveState moveState = m_nMoveState;
-			ClearFlee();
+			eMoveState moveState = ped->m_nMoveState;
+			ped->ClearFlee();
 
-			if (m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE || m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
-				RestorePreviousObjective();
+			if (ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE || ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
+				ped->RestorePreviousObjective();
 
-			if ((m_nPedState == PED_IDLE || m_nPedState == PED_WANDER_PATH) && CGeneral::GetRandomNumber() & 1) {
-				SetWaitState(moveState <= PEDMOVE_WALK ? WAITSTATE_CROSS_ROAD_LOOK : WAITSTATE_FINISH_FLEE, nil);
+			if ((ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_WANDER_PATH) && CGeneral::GetRandomNumber() & 1) {
+				ped->SetWaitState(moveState <= PEDMOVE_WALK ? WAITSTATE_CROSS_ROAD_LOOK : WAITSTATE_FINISH_FLEE, nil);
 			}
-			return;
+			return true;
 		}
-		m_fleeTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		ped->m_fleeTimer = CTimer::GetTimeInMilliseconds() + 5000;
 	}
+	return false;
+}
+
+void
+CPed::Flee(void)
+{
+	if (HasFinishedFleeing(this))
+		return;
 
 	if (bUsePedNodeSeek) {
 		FleeAlongNodes(this);
