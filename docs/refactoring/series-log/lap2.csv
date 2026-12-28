@@ -854,3 +854,4 @@ lap2-852,src/vehicles/VehicleFlying.cpp,smell the function for planes chooses be
 lap2-853,src/core/ControllerSettingOrder.cpp,smell the order of the buttons is found with less nesting,2026-12-28 19:05,e4bc38c942,9.38,2,2026-12-28 19:07,d2e1936e4a,9.53,kept,9.5
 lap2-854,src/core/mainMemory.cpp,smell the loops for each kind of object stand one after the other,2026-12-28 19:34,aa151784ba,9.14,2,2026-12-28 19:38,d5810d35a4,9.44,kept,9.4
 lap2-855,src/core/ZoneCullSubway.cpp,smell three loops of the same kind stand one after the other,2026-12-28 20:01,ebef137469,9.84,1,2026-12-28 20:02,f8c22e55b1,9.84,undone,9.95
+lap2-856,src/core/CamLook.cpp,smell looking to the left and to the right are written twice,2026-12-28 20:04,3f70b0b968,9.38,,,,,open,9.95
