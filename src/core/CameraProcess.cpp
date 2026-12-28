@@ -62,6 +62,16 @@ FindCamsAtPlayer(CCamera *camera, bool &lookingAtPlayerNow, bool &wasLookingAtPl
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+static bool
+IsPedBeforeAndAfter(CCamera *camera)
+{
+	return !camera->m_vecDoingSpecialInterPolation &&
+		(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM) &&
+		(camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED || camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FIGHT_CAM);
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -123,9 +133,7 @@ CCamera::Process(void)
 		if(Cams[ActiveCam].CamTargetEntity == Cams[(ActiveCam+1)%2].CamTargetEntity){
 			FindCamsAtPlayer(this, lookingAtPlayerNow, wasLookingAtPlayer);
 
-			if(!m_vecDoingSpecialInterPolation &&
-			   (Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED || Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM) &&
-			   (Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED || Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FIGHT_CAM))
+			if(IsPedBeforeAndAfter(this))
 				transitionPedMode = true;
 		}
 
