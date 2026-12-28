@@ -343,6 +343,13 @@ void CBulletInfo::StopInTime(void)
 	}
 }
 
+static void
+CountBulletHitOfPlayer(CEntity *pSource, CEntity *pHitEntity)
+{
+	if (IsHitByPlayer(pSource, pHitEntity))
+		CStats::InstantHitsHitByPlayer++;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -365,8 +372,7 @@ void CBulletInfo::Update(void)
 		CColPoint point;
 		CEntity* pHitEntity;
 		if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
-			if (IsHitByPlayer(pBullet->m_pSource, pHitEntity))
-				CStats::InstantHitsHitByPlayer++;
+			CountBulletHitOfPlayer(pBullet->m_pSource, pHitEntity);
 			if (pHitEntity->IsPed()) {
 				pBullet->HitBody(pHitEntity, point, vecNewPos, bAddSound);
 			}
