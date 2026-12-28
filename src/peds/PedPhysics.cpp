@@ -163,6 +163,15 @@ ReachDryLand(CPed *ped, const CVector &buoyancyImpulse, const CRGBA &color)
 	return false;
 }
 
+static bool
+IsAboveBoat(CPed *ped)
+{
+	CEntity *entity;
+	CColPoint point;
+	return CWorld::ProcessVerticalLine(ped->GetPosition(), ped->GetPosition().z - 3.0f, point, entity, false, true, false, false, false, false, nil)
+		&& entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -187,10 +196,7 @@ CPed::ProcessBuoyancy(void)
 
 	if (mod_Buoyancy.ProcessBuoyancy(this, GRAVITY * m_fMass * buoyancyLevel, &buoyancyPoint, &buoyancyImpulse)) {
 		bTouchingWater = true;
-		CEntity *entity;
-		CColPoint point;
-		if (CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z - 3.0f, point, entity, false, true, false, false, false, false, nil)
-			&& entity->IsVehicle() && ((CVehicle*)entity)->IsBoat()) {
+		if (IsAboveBoat(this)) {
 			bIsInWater = false;
 			return;
 		}
