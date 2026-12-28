@@ -8,7 +8,7 @@ No game runs a line that the played build leaves out, and nobody who plays gets 
 (GTA_PS2), the owner allows such a step as not proven, if one of these finds old and new the same with nothing left out:
 
   * Recipe A: argmap.py, every argument is in its old place. It reads the whole text, with all branches
-  * Recipe T: phrases.py, row for row. It reads the whole text, too
+  * Recipes T, J, W and O: their own checks (own.py), word for word. They read the whole text, too
   * the others: samewords.py, every word is the old one in the old order. An #if is a word for it, so nothing can go from one branch to another
   * or logic.py, once for every combination of the conditions around and in the changed functions: each text without the lines that this
     combination leaves out. Nothing may have changed outside functions, and no function may be gone
@@ -252,7 +252,7 @@ def by_move(files, base, tip):
 def check(files, base="HEAD", tip=None, recipe="E"):
     """-> ([why it is not known to be the same], "which check says so")"""
     import argmap
-    import phrases
+    import own
     import samewords
     files = [f for f in files if f.endswith((".cpp", ".c", ".h"))]
     if recipe == "S":
@@ -261,9 +261,9 @@ def check(files, base="HEAD", tip=None, recipe="E"):
     if recipe == "A":
         bad, _ = argmap.check(files, base, tip)
         return bad, "" if bad else "argmap.py"
-    if recipe == phrases.RECIPE:
-        bad = phrases.check(phrases.texts(files, base, tip))
-        return bad, "" if bad else "phrases.py"
+    if recipe in own.RECIPES:
+        bad = own.problems(recipe, files, base, tip)
+        return bad, "" if bad else own.RECIPES[recipe]
     both = {f: tuple(t.replace("\r\n", "\n") for t in ab) for f, ab in samewords.texts_of(files, base, tip).items()}
     words = samewords.compare(both) + samewords.outside(both)
     if not words:

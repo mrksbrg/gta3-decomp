@@ -3,7 +3,7 @@
 
     python tools/refactoring/commandtable.py [COMMIT]      # the working tree, or a commit
 
-For a recipe that is only PROPOSED (docs/refactoring/new-recipes.md, H): no other tool asks this one yet.
+The check of Recipe J (playbook.md). step.py and every round ask it through own.py.
 
 The old form: a member function whose body is one switch over its parameter, `return -1;` after it. The new form: a static
 function for each case, a table { command, function }, a function that looks a command up and runs it, and the old member
@@ -32,6 +32,7 @@ import guard  # noqa: E402
 import names  # noqa: E402
 import trial  # noqa: E402
 
+RECIPE = "J"
 MOST = 10  # different #if conditions in one file: 2 to the power of it are looked at
 FIRST = "script"
 Table = collections.namedtuple("Table", "commands after default")  # command -> (tokens, number of its body); the tokens behind the switch
@@ -386,16 +387,22 @@ def check(old, new, cls, known):
     return "", 2 ** len(found), most
 
 
+def of_step(both, base):
+    """[(file, why it is not the same or "", what was compared)] of {file: (before, after)}"""
+    known, out = names.classes(guard.git("rev-parse", base).strip()), []
+    for f, (old, new) in sorted(both.items()):
+        why, ways, commands = check(old, new, cls="CRunningScript", known=known) if f.endswith(".cpp") and old and new else ("only .cpp files that were there may change", 0, 0)
+        out.append((f, why, "%d commands, the same words with each of %d ways to choose the #if lines" % (commands, ways)))
+    return out
+
+
 def main():
     tip = sys.argv[1] if len(sys.argv) > 1 else None
     base = tip + "^" if tip else "HEAD"
-    known = names.classes(guard.git("rev-parse", base).strip())
-    files, bad = [f for f in trial.files_of(base, tip) if f.startswith("src/")], 0
-    for f in files:
-        why, ways, commands = check(*trial.texts(f, base, tip), cls="CRunningScript", known=known) if f.endswith(".cpp") else ("no .cpp file", 0, 0)
-        print("%s: %s" % (f, "REFUSED, " + why if why else "the same, %d commands, %d ways to choose the #if lines" % (commands, ways)))
-        bad += bool(why)
-    return 1 if bad or not files else 0
+    found = of_step({f: trial.texts(f, base, tip) for f in trial.files_of(base, tip) if f.startswith("src/")}, base)
+    for f, why, said in found:
+        print("%s: %s" % (f, "REFUSED, " + why if why else said))
+    return 1 if not found or any(why for _, why, _ in found) else 0
 
 
 if __name__ == "__main__":

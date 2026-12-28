@@ -4,7 +4,8 @@
     python tools/refactoring/constants.py [COMMIT]          # the working tree, or a commit
     python tools/refactoring/constants.py --text [COMMIT]   # only the texts, no compiler: any computer
 
-For a recipe that is only PROPOSED (docs/refactoring/new-recipes.md, W and K): no other tool asks this one yet.
+The check of Recipe W (playbook.md). step.py and every round ask it through own.py. A function that the played build leaves
+out has only the first of the two checks below, as the owner allows for such code (unproven.py); the answer says so.
 
 The old code is a switch whose cases only return a constant, or give one variable a constant, always the same variable with
 the same operator. The new code goes through a table, with FindValue() of src/core/ValueTable.h or with a loop of its own.
@@ -38,6 +39,7 @@ import machine  # noqa: E402
 import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
+RECIPE = "W"
 HELPER = "src/core/ValueTable.h"
 HELPER_TEXT = """#pragma once
 
@@ -62,6 +64,12 @@ FindValue(const ValueRow<Key, Value> (&rows)[count], Key key, Value otherwise)
 """
 INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]*"ValueTable.h"[ \t]*\n')
 OPERATORS = ("=", "|=", "&=", "+=", "-=", "^=")
+
+
+class NotBuilt(Refused):
+    """The program cannot call it: the played build does not have this function"""
+
+
 # before, after: the tokens around the switch. values: {label: constant}, otherwise: the constant of `default` or None
 Switch = collections.namedtuple("Switch", "before after selector target operator values otherwise")
 Pair = collections.namedtuple("Pair", "name selector target old new table rows result")
@@ -561,7 +569,7 @@ def played(rel, old, new, root, cc=None):
         # the lines that this build leaves out are away, so that the same ones are compared and compiled
         a, b = commandtable.chosen(old, truth), commandtable.chosen(new, truth)
         if split(cppscan.blank(a, True)) == split(cppscan.blank(b, True)):
-            raise Refused("the played build does not have this function: only the texts are compared")
+            raise NotBuilt("the played build does not have this function: only the texts are compared")
         found = pairs(a, INCLUDE.sub("", b, 1) if not INCLUDE.search(a) else b)
         types = []
         for p in found:
@@ -613,7 +621,11 @@ def check(both, root=None, cc=None):
             if not a or not b or not f.endswith(".cpp"):
                 raise Refused("only .cpp files that were there may change")
             names = check_texts(a, b)
-            problems, said = played(f, a, b, root, cc) if root else ([], "%s: the same labels and constants (only the texts were compared)" % ", ".join(names))
+            problems, said = [], "%s: the same labels and constants (only the texts were compared)" % ", ".join(names)
+            try:
+                problems, said = played(f, a, b, root, cc) if root else (problems, said)
+            except NotBuilt:
+                said = said.replace("only the texts were compared", "only the texts were compared, as the played build leaves it out")
             out.append((f, "; ".join(problems), said))
         except (Refused, ValueError, IndexError, StopIteration, KeyError, AttributeError, RuntimeError) as e:
             out.append((f, str(e) if isinstance(e, (Refused, RuntimeError)) else "can't be read: %r" % e, ""))
