@@ -895,6 +895,12 @@ ArriveAtPlayer(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static bool
+IsCarBeingEntered(CPlayerPed *player)
+{
+	return player->m_pMyVehicle && player->m_pMyVehicle->m_nNumGettingIn != 0;
+}
+
 static void
 FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 {
@@ -904,7 +910,7 @@ FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 		cop->SetLookTimer(1000);
 		cop->RestorePreviousObjective();
 	} else {
-		if (player->m_pMyVehicle && player->m_pMyVehicle->m_nNumGettingIn != 0) {
+		if (IsCarBeingEntered(player)) {
 			// This is 1.3f when arresting in car without seeking first (in above)
 #if defined(VC_PED_PORTS) || defined(FIX_BUGS)
 			cop->m_distanceToCountSeekDone = 1.3f;
