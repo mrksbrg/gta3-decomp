@@ -199,12 +199,18 @@ ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 static void
+GoToNextShownValue(CMenuScreenCustom::CMenuEntry &option)
+{
+	option.m_CFOSelect->displayedValue++;
+	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
+		option.m_CFOSelect->displayedValue = 0;
+}
+
+static void
 ChangeShownValue(CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
 {
 	if (changeValueBy > 0) {
-		option.m_CFOSelect->displayedValue++;
-		if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
-			option.m_CFOSelect->displayedValue = 0;
+		GoToNextShownValue(option);
 	} else {
 		option.m_CFOSelect->displayedValue--;
 		if (option.m_CFOSelect->displayedValue < 0)
