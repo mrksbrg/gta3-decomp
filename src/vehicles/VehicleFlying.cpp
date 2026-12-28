@@ -71,6 +71,104 @@ ChooseHeliMoveResistance(CVehicle *vehicle, CVector &vecMoveResistance)
 }
 
 void
+CVehicle::FlyPlane(eFlightModel flightModel)
+{
+	// thrust
+	float fThrust = flightModel == FLIGHT_MODEL_RCPLANE ? fRCAeroThrust : fSeaThrust;
+	float fThrustFallOff = flightModel == FLIGHT_MODEL_RCPLANE ? fRCPropFallOff : fSeaPropFallOff;
+		
+	float fForwSpeed = DotProduct(GetMoveSpeed(), GetForward());
+	CVector vecTail = GetColModel()->boundingBox.min.y * GetForward();
+	float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
+	if (fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f))
+		fPedalState += 1.0f;
+	else if (fForwSpeed > 0.0f && fPedalState < 0.0f)
+		fPedalState = 0.0f;
+	float fThrustAccel = (fPedalState - fThrustFallOff * fForwSpeed) * fThrust;
+			
+	ApplyMoveForce(fThrustAccel * GetForward() * m_fMass * CTimer::GetTimeStep());
+
+	// left/right
+	float fSideSpeed = -DotProduct(GetMoveSpeed(), GetRight());
+	float fSteerLR = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
+	float fSideSlipAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fRCSideSlipMult;
+	else
+		fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fSeaSideSlipMult;
+	ApplyMoveForce(m_fMass * GetRight() * fSideSlipAccel * CTimer::GetTimeStep());
+
+	float fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
+	float fYawAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fYawAccel = fRCRudderMult * fYaw * Abs(fYaw) + fRCYawMult * fSteerLR * fForwSpeed;
+	else
+		fYawAccel = fSeaRudderMult * fYaw * Abs(fYaw) + fSeaYawMult * fSteerLR * fForwSpeed;
+	ApplyTurnForce(fYawAccel * GetRight() * m_fTurnMass * CTimer::GetTimeStep(), vecTail);
+
+	float fRollAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE) {
+		float fDirectionMultiplier = CPad::GetPad(0)->GetLookRight();
+		if (CPad::GetPad(0)->GetLookLeft())
+			fDirectionMultiplier = -1;
+		fRollAccel = (0.5f * fDirectionMultiplier + fSteerLR) * fRCRollMult;
+	}
+	else
+		fRollAccel = fSteerLR * fSeaRollMult;
+	ApplyTurnForce(GetRight() * fRollAccel * fForwSpeed * m_fTurnMass * CTimer::GetTimeStep(), GetUp());
+
+	CVector vecFRight = CrossProduct(GetForward(), CVector(0.0f, 0.0f, 1.0f));
+	CVector vecStabilise = (GetUp().z > 0.0f) ? vecFRight : -vecFRight;
+	float fStabiliseDirection = (GetRight().z > 0.0f) ? -1.0f : 1.0f;
+	float fStabiliseSpeed;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fStabiliseSpeed = fRCRollStabilise * fStabiliseDirection * (1.0f - DotProduct(GetRight(), vecStabilise)) * (1.0f - Abs(GetForward().z));
+	else
+		fStabiliseSpeed = fSeaRollStabilise * fStabiliseDirection * (1.0f - DotProduct(GetRight(), vecStabilise)) * (1.0f - Abs(GetForward().z));
+	ApplyTurnForce(fStabiliseSpeed * m_fTurnMass * GetRight(), GetUp()); // no CTimer::GetTimeStep(), is it right? VC doesn't have it too
+
+	// up/down
+	float fTail = -DotProduct(GetSpeed(vecTail), GetUp());
+	float fSteerUD = -CPad::GetPad(0)->GetSteeringUpDown() / 128.0f;
+	float fPitchAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fPitchAccel = fRCTailMult * fTail * Abs(fTail) + fRCPitchMult * fSteerUD * fForwSpeed;
+	else
+		fPitchAccel = fSeaTailMult * fTail * Abs(fTail) + fSeaPitchMult * fSteerUD * fForwSpeed;
+	ApplyTurnForce(fPitchAccel * m_fTurnMass * GetUp() * CTimer::GetTimeStep(), vecTail);
+
+	float fLift = DotProduct(GetMoveSpeed(), GetUp()) / Max(0.01f, GetMoveSpeed().Magnitude()); //accel*angle
+	float fLiftAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fLiftAccel = (fRCFormLiftMult - fRCAttackLiftMult * fLift) * SQR(fForwSpeed);
+	else
+		fLiftAccel = (fSeaFormLiftMult - fSeaAttackLiftMult * fLift) * SQR(fForwSpeed);
+	float fLiftImpulse = fLiftAccel * m_fMass * CTimer::GetTimeStep();
+	if (GRAVITY * CTimer::GetTimeStep() * m_fMass < fLiftImpulse) {
+		if (flightModel == FLIGHT_MODEL_RCPLANE && GetPosition().z > 50.0f)
+			fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
+		else if (flightModel == FLIGHT_MODEL_SEAPLANE && GetPosition().z > 80.0f)
+			fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
+	}
+	ApplyMoveForce(fLiftImpulse * GetUp());
+
+	CVector vecResistance;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		vecResistance = vecRCAeroResistance;
+	else
+		vecResistance = vecSeaAeroResistance;
+	float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
+	float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
+	float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
+	CVector vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
+	vecTurnSpeed.x *= rX;
+	float fResistance = vecTurnSpeed.y * (1.0f / (fSpeedResistanceY * SQR(vecTurnSpeed.y) + 1.0f)) * rY - vecTurnSpeed.y;
+	vecTurnSpeed.z *= rZ;
+	m_vecTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
+	ApplyTurnForce(-GetUp() * fResistance * m_fTurnMass, GetRight() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
+}
+
+void
 CVehicle::FlyingControl(eFlightModel flightModel)
 {
 	switch(flightModel){
@@ -125,102 +223,8 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 
 	case FLIGHT_MODEL_RCPLANE:
 	case FLIGHT_MODEL_SEAPLANE:
-	{
-		// thrust
-		float fThrust = flightModel == FLIGHT_MODEL_RCPLANE ? fRCAeroThrust : fSeaThrust;
-		float fThrustFallOff = flightModel == FLIGHT_MODEL_RCPLANE ? fRCPropFallOff : fSeaPropFallOff;
-		
-		float fForwSpeed = DotProduct(GetMoveSpeed(), GetForward());
-		CVector vecTail = GetColModel()->boundingBox.min.y * GetForward();
-		float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
-		if (fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f))
-			fPedalState += 1.0f;
-		else if (fForwSpeed > 0.0f && fPedalState < 0.0f)
-			fPedalState = 0.0f;
-		float fThrustAccel = (fPedalState - fThrustFallOff * fForwSpeed) * fThrust;
-			
-		ApplyMoveForce(fThrustAccel * GetForward() * m_fMass * CTimer::GetTimeStep());
-
-		// left/right
-		float fSideSpeed = -DotProduct(GetMoveSpeed(), GetRight());
-		float fSteerLR = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
-		float fSideSlipAccel;
-		if (flightModel == FLIGHT_MODEL_RCPLANE)
-			fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fRCSideSlipMult;
-		else
-			fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fSeaSideSlipMult;
-		ApplyMoveForce(m_fMass * GetRight() * fSideSlipAccel * CTimer::GetTimeStep());
-
-		float fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
-		float fYawAccel;
-		if (flightModel == FLIGHT_MODEL_RCPLANE)
-			fYawAccel = fRCRudderMult * fYaw * Abs(fYaw) + fRCYawMult * fSteerLR * fForwSpeed;
-		else
-			fYawAccel = fSeaRudderMult * fYaw * Abs(fYaw) + fSeaYawMult * fSteerLR * fForwSpeed;
-		ApplyTurnForce(fYawAccel * GetRight() * m_fTurnMass * CTimer::GetTimeStep(), vecTail);
-
-		float fRollAccel;
-		if (flightModel == FLIGHT_MODEL_RCPLANE) {
-			float fDirectionMultiplier = CPad::GetPad(0)->GetLookRight();
-			if (CPad::GetPad(0)->GetLookLeft())
-				fDirectionMultiplier = -1;
-			fRollAccel = (0.5f * fDirectionMultiplier + fSteerLR) * fRCRollMult;
-		}
-		else
-			fRollAccel = fSteerLR * fSeaRollMult;
-		ApplyTurnForce(GetRight() * fRollAccel * fForwSpeed * m_fTurnMass * CTimer::GetTimeStep(), GetUp());
-
-		CVector vecFRight = CrossProduct(GetForward(), CVector(0.0f, 0.0f, 1.0f));
-		CVector vecStabilise = (GetUp().z > 0.0f) ? vecFRight : -vecFRight;
-		float fStabiliseDirection = (GetRight().z > 0.0f) ? -1.0f : 1.0f;
-		float fStabiliseSpeed;
-		if (flightModel == FLIGHT_MODEL_RCPLANE)
-			fStabiliseSpeed = fRCRollStabilise * fStabiliseDirection * (1.0f - DotProduct(GetRight(), vecStabilise)) * (1.0f - Abs(GetForward().z));
-		else
-			fStabiliseSpeed = fSeaRollStabilise * fStabiliseDirection * (1.0f - DotProduct(GetRight(), vecStabilise)) * (1.0f - Abs(GetForward().z));
-		ApplyTurnForce(fStabiliseSpeed * m_fTurnMass * GetRight(), GetUp()); // no CTimer::GetTimeStep(), is it right? VC doesn't have it too
-
-		// up/down
-		float fTail = -DotProduct(GetSpeed(vecTail), GetUp());
-		float fSteerUD = -CPad::GetPad(0)->GetSteeringUpDown() / 128.0f;
-		float fPitchAccel;
-		if (flightModel == FLIGHT_MODEL_RCPLANE)
-			fPitchAccel = fRCTailMult * fTail * Abs(fTail) + fRCPitchMult * fSteerUD * fForwSpeed;
-		else
-			fPitchAccel = fSeaTailMult * fTail * Abs(fTail) + fSeaPitchMult * fSteerUD * fForwSpeed;
-		ApplyTurnForce(fPitchAccel * m_fTurnMass * GetUp() * CTimer::GetTimeStep(), vecTail);
-
-		float fLift = DotProduct(GetMoveSpeed(), GetUp()) / Max(0.01f, GetMoveSpeed().Magnitude()); //accel*angle
-		float fLiftAccel;
-		if (flightModel == FLIGHT_MODEL_RCPLANE)
-			fLiftAccel = (fRCFormLiftMult - fRCAttackLiftMult * fLift) * SQR(fForwSpeed);
-		else
-			fLiftAccel = (fSeaFormLiftMult - fSeaAttackLiftMult * fLift) * SQR(fForwSpeed);
-		float fLiftImpulse = fLiftAccel * m_fMass * CTimer::GetTimeStep();
-		if (GRAVITY * CTimer::GetTimeStep() * m_fMass < fLiftImpulse) {
-			if (flightModel == FLIGHT_MODEL_RCPLANE && GetPosition().z > 50.0f)
-				fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
-			else if (flightModel == FLIGHT_MODEL_SEAPLANE && GetPosition().z > 80.0f)
-				fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
-		}
-		ApplyMoveForce(fLiftImpulse * GetUp());
-
-		CVector vecResistance;
-		if (flightModel == FLIGHT_MODEL_RCPLANE)
-			vecResistance = vecRCAeroResistance;
-		else
-			vecResistance = vecSeaAeroResistance;
-		float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
-		float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
-		float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
-		CVector vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
-		vecTurnSpeed.x *= rX;
-		float fResistance = vecTurnSpeed.y * (1.0f / (fSpeedResistanceY * SQR(vecTurnSpeed.y) + 1.0f)) * rY - vecTurnSpeed.y;
-		vecTurnSpeed.z *= rZ;
-		m_vecTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
-		ApplyTurnForce(-GetUp() * fResistance * m_fTurnMass, GetRight() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
+		FlyPlane(flightModel);
 		break;
-	}
 	case FLIGHT_MODEL_HELI:
 	{
 		CVector vecMoveResistance;
