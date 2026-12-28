@@ -46,6 +46,29 @@ CCollision::TestSphereBox(const CColSphere &sph, const CColBox &box)
 	return true;
 }
 
+struct TriangleVertices
+{
+	CVector va;
+	CVector vb;
+	CVector vc;
+};
+
+struct TriangleSides
+{
+	int insideAB;
+	int insideAC;
+	int insideBC;
+};
+
+static void
+FindDistanceToVertex(const CColSphere &sphere, const TriangleVertices &vertices, const TriangleSides &sides, float &dist)
+{
+	if(sides.insideAB) dist = (sphere.center - vertices.vc).Magnitude();
+	else if(sides.insideAC) dist = (sphere.center - vertices.vb).Magnitude();
+	else if(sides.insideBC) dist = (sphere.center - vertices.va).Magnitude();
+	else assert(0);
+}
+
 bool
 CCollision::TestSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
@@ -100,10 +123,7 @@ CCollision::TestSphereTriangle(const CColSphere &sphere,
 	switch(testcase){
 	case 1:
 		// closest to a vertex
-		if(insideAB) dist = (sphere.center - vc).Magnitude();
-		else if(insideAC) dist = (sphere.center - vb).Magnitude();
-		else if(insideBC) dist = (sphere.center - va).Magnitude();
-		else assert(0);
+		FindDistanceToVertex(sphere, { va, vb, vc }, { insideAB, insideAC, insideBC }, dist);
 		break;
 	case 2:
 		// closest to an edge
