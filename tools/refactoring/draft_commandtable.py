@@ -23,11 +23,18 @@ def convert(path):
     structural=set()
     for s in spans(L):
         if s[0]>fn[0] and any(re.match(r"\t(case|default)\b",L[j]) for j in range(s[0],s[-1])): structural.update(s)
-    out,rows,names,funcs,i=[],[],{},[],0
+    out,rows,names,funcs,i,under=[],[],{},[],0,{}
     while i<len(L):
         m=re.match(r"int8 CRunningScript::(ProcessCommands\d+To\d+)\(int32 command\)",L[i])
         if not m: out.append(L[i]); i+=1; continue
-        funcs.append(m[1]); i+=2; local=[]
+        funcs.append(m[1]); i+=2; local=[]; between=None
+        if len(funcs)>1:   # a table of its own; an #if that began in the last switch and ends in this one stands between the two
+            if rows[-1].startswith("#if"):
+                between=under[len(funcs)-1]=rows[-1]
+                while not out[-1].strip(): out.pop()
+                if out[-1]==between: out.pop()   # nothing else stood between the switches
+                else: between=None; rows+=["};","","static const CommandHandler %s[] = {"%table(len(funcs)-1)]
+            if not (rows[-1].endswith("[] = {")): rows+=["};","","static const CommandHandler %s[] = {"%table(len(funcs)-1)]
         while not re.match(r"\tswitch \(command\)\s*\{",L[i]):
             if L[i].startswith("#if"):
                 j=next(k for k in range(i,len(L)) if L[k].startswith("#endif")); local.append("\n".join(L[i:j+1])); i=j
@@ -38,6 +45,7 @@ def convert(path):
             l=L[i]
             if re.match(r"\}$",l): i+=1; break
             if i in structural and not only_labels(L,i):
+                if between and l.startswith("#endif"): rows.append(l); i+=1; between=None; continue
                 rows.append(l); out.append(l); i+=1
                 if out[-1].startswith("#endif"): out.append("")
                 continue
@@ -78,10 +86,13 @@ def convert(path):
             out+=["static int8",name+"(CRunningScript *script, int32%s)"%(" command" if re.search(r"\bcommand\b",text) else ""),"{"]+text.split("\n")+["}",""]
             rows+=["\t{ %s, %s },"%(c,name) for c in labels] if not choice else [re.sub(r"^\tcase (\w+):.*",r"\t{ \1, %s },"%name,x) for x in choice]
     while out and not out[-1].strip(): out.pop()
-    out+=["","struct CommandHandler","{","\tint32 command;","\tint8 (*run)(CRunningScript *script, int32 command);","};","","static const CommandHandler Handlers[] = {"]+rows+["};","",
-     "static int8","RunCommand(CRunningScript *script, int32 command)","{","\tfor (const CommandHandler &handler : Handlers) {","\t\tif (handler.command == command)","\t\t\treturn handler.run(script, command);","\t}","\tscript_assert(0);","\treturn -1;","}"]
-    for k,f in enumerate(funcs): out+=["","int8 CRunningScript::%s(int32 command)"%f,"{","\treturn RunCommand(this, command);","}"]
+    out+=["","struct CommandHandler","{","\tint32 command;","\tint8 (*run)(CRunningScript *script, int32 command);","};","","static const CommandHandler Handlers[] = {"]+rows+["};",""]
+    many=len(funcs)>1   # one search for all tables: two equal ones would be a repeated block
+    out+=(["template<size_t N>"] if many else [])+["static int8","RunCommand(%sCRunningScript *script, int32 command)"%("const CommandHandler (&handlers)[N], " if many else ""),"{","\tfor (const CommandHandler &handler : %s) {"%("handlers" if many else "Handlers"),"\t\tif (handler.command == command)","\t\t\treturn handler.run(script, command);","\t}","\tscript_assert(0);","\treturn -1;","}"]
+    for k,f in enumerate(funcs):
+        out+=[""]+([under[k]] if k in under else [])+["int8 CRunningScript::%s(int32 command)"%f,"{","\treturn RunCommand(%sthis, command);"%(table(k)+", " if many else ""),"}"]+(["#endif"] if k in under else [])
     t="\n".join(out)+"\n"; open(path,"wb").write((t.replace("\n","\r\n") if crlf else t).encode("latin-1")); print(path,len(names),"functions",len(t.split("\n")),"lines")
+def table(k): return "Handlers"+(str(k+1) if k else "")
 def only_labels(L,i):
     if not re.match(r"#\s*if",L[i]): return False
     j=i+1

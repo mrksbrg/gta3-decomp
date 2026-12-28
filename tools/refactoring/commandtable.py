@@ -16,6 +16,9 @@ together again and compares them with the old switch, token by token:
   - a `break` that ends the case is the `return` behind the switch. A case that runs on into the next one is refused;
   - variables declared in front of the switch may be declared again in each function that uses them, if they get no value there;
   - what happens to an unknown command, the search through the table and every other function of the file are the same;
+  - with two such functions in one file, each has a table of its own, with exactly the commands of its old switch, and hands it to
+    one search for both: `return RunCommand(Handlers2, this, command);`, or has a search of its own. An
+    #if that began in one switch and ended in the next may stand between the tables: where it is off, both are one again;
   - the names of the new functions are new to the file.
 
 Whatever this tool cannot read, it refuses.
@@ -217,21 +220,35 @@ def read_switch(t, parameter):
 
 
 def read_table(functions, rest, name, cls):
-    """The new form of the function: ({command: name of its function}, the tokens for an unknown command, the names that belong to it, the rest without the table)"""
+    """The new form of the function: ({command: name of its function}, the tokens for an unknown command, the names that belong to it,
+    the rest without the table, the declaration of the kind of its rows, the name of the table)"""
     head = functions[name][:functions[name].index("{")]
     parameter = head[-2]
     body = body_of(functions[name])
-    if len(body) != 8 or body[0] != "return" or body[2:] != ["(", "this", ",", parameter, ")", ";"]:
+    handed = body[3] if len(body) == 10 and body[4] == "," and re.match(r"[A-Za-z_]\w*$", body[3]) else None
+    if body[:1] != ["return"] or body[2:] != ["("] + ([handed, ","] if handed else []) + ["this", ",", parameter, ")", ";"]:
         raise Refused("%s does more than to call one function with `this` and its parameter" % name)
     run = body[1]
     t = functions.get(run)
     kind = head[:next(i for i, w in enumerate(head) if w == cls)]
-    if not t or t[:t.index("{")] != ["static"] + kind + [run, "(", cls, "*", FIRST, ",", "int32", "command", ")"]:
+    own = [cls, "*", FIRST, ",", "int32", "command", ")"]
+    head = t[:t.index("{")] if t else []
+    if handed:  # a search for every table: template<size_t N> static int8 RunCommand(const CommandHandler (&handlers)[N], ...
+        lead = ["template", "<", "size_t", "N", ">", "static"] + kind + [run, "(", "const"]
+        given = head[len(lead):len(lead) + 1]
+        good = head == lead + given + ["(", "&", "handlers", ")", "[", "N", "]", ","] + own
+    else:
+        good = head == ["static"] + kind + [run, "("] + own
+    if not good:
         raise Refused("%s is not declared as expected" % run)
     m = re.match(r"for \( const (\w+) & (\w+) : (\w+) \) \{ if \( \2 \. command == command \) return \2 \. run \( %s , command \) ; \} (.*)$" % FIRST, " ".join(body_of(t)))
     if not m:
         raise Refused("%s does not go through a table in the expected way" % run)
     kind_of_row, table, unknown = m.group(1), m.group(3), m.group(4).split(" ")
+    if handed:
+        if table != "handlers" or given != [kind_of_row] or handed in ("handlers", "this", "command"):
+            raise Refused("%s does not go through the table that it gets" % run)
+        table = handed
     text = " ".join(rest)
     row = "struct %s { int32 command ; %s ( * run ) ( %s * %s , int32 command ) ; } ;" % (kind_of_row, " ".join(kind), cls, FIRST)
     start = "static const %s %s [ ] = {" % (kind_of_row, table)
@@ -249,8 +266,8 @@ def read_table(functions, rest, name, cls):
     twice = [c for c, n in collections.Counter(c for c, _ in rows).items() if n > 1]
     if twice:
         raise Refused("%s is in the table twice" % ", ".join(twice[:3]))
-    left = (text[:text.index(start)] + text[end + 3:]).replace(row, "", 1).split()
-    return dict(rows), unknown, {run, table, kind_of_row} | {f for _, f in rows}, left
+    left = (text[:text.index(start)] + text[end + 3:]).split()
+    return dict(rows), unknown, {run, table, kind_of_row} | {f for _, f in rows}, left, row, table
 
 
 # ---------------------------------------------------------------------------
@@ -284,10 +301,6 @@ def as_member(t, cls, known, old, before, needs):
     return out
 
 
-def run_of(now, turned):
-    return body_of(now[next(iter(turned))])[1]
-
-
 def compare(old, new, cls_name, known):
     """Raises Refused if the two texts, without any #if, are not the same. The number of commands otherwise"""
     was, rest_was = parts(old)
@@ -296,7 +309,7 @@ def compare(old, new, cls_name, known):
     gone = [n for n in was if n not in now]
     if gone or not turned:
         raise Refused("%s is gone" % gone[0] if gone else "no function changed")
-    used, count, serves = set(), 0, {}
+    used, count, uses, tables, kinds_of_row, left = set(), 0, [], {}, set(), rest_now
     for name in turned:
         cls = name.split("::")[-2] if "::" in name else ""
         if cls != cls_name:
@@ -305,27 +318,33 @@ def compare(old, new, cls_name, known):
         if head != now[name][:now[name].index("{")] or head[-4:] != ["(", "int32", "command", ")"]:
             raise Refused("%s has another head" % name)
         table, before = read_switch(was[name], "command")
-        rows, unknown, mine, left = read_table(now, rest_now, name, cls)
+        rows, unknown, mine, without, row, its = read_table(now, rest_now, name, cls)
         used |= mine
-        serves.setdefault(tuple(sorted(rows.items())), []).append((name, table, before, unknown, left, head[:head.index(cls)]))
-    if len(serves) != 1:
-        raise Refused("the functions use different tables")
-    (rows, uses), = serves.items()
-    rows = dict(rows)
+        kinds_of_row.add(row)
+        tables.setdefault(its, []).append(name)
+        if len(tables[its]) == 1:
+            left = read_table(now, left, name, cls)[3]
+        uses.append((name, table, before, unknown, rows, head[:head.index(cls)]))
+    for its, names_ in tables.items():
+        if len(names_) > 1:
+            raise Refused("%d switches became one table: a command of one would then also be known to the other. Give each its own" % len(names_))
+    left = " ".join(left)
+    for row in kinds_of_row:
+        left = left.replace(row, "", 1)
+    left = left.split()
+    if left != rest_was:
+        raise Refused("something outside the functions changed")
     want = [c for _, t, *_ in uses for c in t.commands]
     twice = [c for c, n in collections.Counter(want).items() if n > 1]
     if twice:
         raise Refused("%s stood in two switches" % twice[0])
-    if set(want) != set(rows):
-        raise Refused("other commands: %s" % ", ".join(sorted(set(want) ^ set(rows))[:4]))
-    if len(uses) > 1:
-        raise Refused("%d switches became one table: a command of one would then also be known to the other. Split the file first" % len(uses))
+    for name, table, _, _, rows, _ in uses:
+        if set(table.commands) != set(rows):
+            raise Refused("other commands in the table of %s: %s" % (name, ", ".join(sorted(set(table.commands) ^ set(rows))[:4])))
     bodies = {}
-    for name, table, before, unknown, left, kind in uses:
+    for name, table, before, unknown, rows, kind in uses:
         if unknown != table.default:
             raise Refused("an unknown command does something else")
-        if left != rest_was:
-            raise Refused("something outside the functions changed")
         for c, (b, n) in table.commands.items():
             f = rows[c]
             if f not in now or f in was:
@@ -337,7 +356,7 @@ def compare(old, new, cls_name, known):
                 raise Refused("%s is not declared as expected" % f)
             if FIRST in b or ("command" in body and h[-2] != "command"):
                 raise Refused("%s: the old case uses the name %s, or the new one a `command` that is another" % (c, FIRST))
-            bodies.setdefault(f, set()).add(n)
+            bodies.setdefault(f, set()).add((name, n))
             if len(bodies[f]) > 1 and "static" in body:
                 raise Refused("%s keeps a static variable for cases that had one each" % f)
             mine = {}
@@ -356,13 +375,12 @@ def compare(old, new, cls_name, known):
     for f in now:
         if f not in was and f not in used:
             raise Refused("%s is new and not in the table" % f)
-    if set(rows.values()) - set(now):
-        raise Refused("a function of the table is missing")
     turned = {name for name, *_ in uses}
+    runs = {body_of(now[name])[1] for name in turned}
     for f, t in list(now.items()) + [("", left)]:  # a new name must not mean anything where the file used it before
         t = t[t.index("{"):] if f in used else [] if f in turned else t
         clash = [w for i, w in enumerate(t) if w in used and (not i or t[i - 1] not in (".", "->", "::"))]
-        if clash and not (f and " ".join(t) == " ".join(now[f][now[f].index("{"):]) and f == run_of(now, turned)):
+        if clash and not (f and " ".join(t) == " ".join(now[f][now[f].index("{"):]) and f in runs):
             raise Refused("the name %s was used in the file before" % clash[0])
     return count
 
