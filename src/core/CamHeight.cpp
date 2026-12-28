@@ -92,6 +92,14 @@ RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &c
 		cam->m_fDimensionOfHighestNearCar = 0.0f;
 }
 
+static void
+SetHeightsOnBoat(CCam *cam)
+{
+	cam->m_fRoadOffSet = 0.0f;
+	cam->m_fDimensionOfHighestNearCar = 1.0f;
+	cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -245,8 +253,6 @@ CCam::ProcessSpecialHeightRoutines(void)
 	}
 
 	if(StandingOnBoat){
-		m_fRoadOffSet = 0.0f;
-		m_fDimensionOfHighestNearCar = 1.0f;
-		m_fPedBetweenCameraHeightOffset = 0.0f;
+		SetHeightsOnBoat(this);
 	}
 }
