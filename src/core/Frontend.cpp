@@ -561,6 +561,19 @@ SetColorOfOption(CMenuManager *menu, int i, bool itemsAreSelectable)
 	}
 }
 
+static void
+FindNameOfControlMethod(CMenuManager *menu, wchar *&leftText)
+{
+	switch (menu->m_ControlMethod) {
+	case 0:
+		leftText = TheText.Get("FET_SCN");
+		break;
+	case 1:
+		leftText = TheText.Get("FET_CCN");
+		break;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -958,14 +971,7 @@ CMenuManager::Draw()
 				break;
 			}
 			case MENUACTION_CTRLMETHOD: {
-				switch (m_ControlMethod) {
-				case 0:
-					leftText = TheText.Get("FET_SCN");
-					break;
-				case 1:
-					leftText = TheText.Get("FET_CCN");
-					break;
-				}
+				FindNameOfControlMethod(this, leftText);
 				break;
 			}
 			case MENUACTION_DYNAMICACOUSTIC:
