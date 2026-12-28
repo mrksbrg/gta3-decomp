@@ -61,19 +61,6 @@ KeepAwayFromPlayer(CCamera *camera, CVector &CamSource, float Beta)
 }
 #endif
 
-#ifdef PS2_CAM_TRANSITION
-static void
-PullOutOfWall(CCamera *camera, CVector &CamSource)
-{
-	CColPoint colpoint;
-	CEntity *entity = nil;
-	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, colpoint, entity, true, false, false, true, false, true, true)){
-		CamSource = colpoint.point;
-		RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-	}
-}
-#endif
-
 void
 CCamera::Process(void)
 {
@@ -208,7 +195,12 @@ CCamera::Process(void)
 			// BUG? how is this interpolation ever used when values are overwritten below?
 			KeepAwayFromPlayer(this, CamSource, Beta);
 
-			PullOutOfWall(this, CamSource);
+			CColPoint colpoint;
+			CEntity *entity = nil;
+			if(CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), CamSource, colpoint, entity, true, false, false, true, false, true, true)){
+				CamSource = colpoint.point;
+				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+			}
 
 			CamFront = pTargetEntity->GetPosition() - CamSource;
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
