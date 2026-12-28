@@ -399,6 +399,18 @@ CWaterLevel::RenderLargeSector(const CSectorNumber &sector, const CVector2D &cam
 }
 
 void
+CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CWaterDrawDistances &distances, RwRGBA const &color)
+{
+	for ( int32 x2 = 2*sector.x; x2 <= 2*sector.x+1; x2++ )
+	{
+		for ( int32 y2 = 2*sector.y; y2 <= 2*sector.y+1; y2++ )
+		{
+			RenderLargeSector({ x2, y2 }, camPos, distances, color);
+		}	//	for ( int32 y2 = 2*sector.y; y2 <= 2*sector.y+1; y2++ )
+	}	//	for ( int32 x2 = 2*sector.x; x2 <= 2*sector.x+1; x2++ )
+}
+
+void
 CWaterLevel::RenderWater()
 {
 //"Custom" Don't Render Water Toggle
@@ -508,13 +520,7 @@ CWaterLevel::RenderWater()
 			}
 			else
 			{
-				for ( int32 x2 = 2*x; x2 <= 2*x+1; x2++ )
-				{
-					for ( int32 y2 = 2*y; y2 <= 2*y+1; y2++ )
-					{
-						RenderLargeSector({ x2, y2 }, camPos, { fHugeSectorMaxRenderDistSqr, fWavySectorMaxRenderDistSqr }, color);
-					}	//	for ( int32 y2 = 2*y; y2 <= 2*y+1; y2++ )
-				}	//	for ( int32 x2 = 2*x; x2 <= 2*x+1; x2++ )
+				RenderLargeSectors({ x, y }, camPos, { fHugeSectorMaxRenderDistSqr, fWavySectorMaxRenderDistSqr }, color);
 				//
 				
 			}
