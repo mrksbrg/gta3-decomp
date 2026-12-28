@@ -29,10 +29,16 @@
 
 #pragma optimize("", off) // that's what R* did
 
+static bool
+IsPlayerCarShaken(CAutomobile *car, float suspShake, float surfShake)
+{
+	return (suspShake > 0.0f || surfShake > 0.0f) && car->GetStatus() == STATUS_PLAYER;
+}
+
 static void
 ShakePad(CAutomobile *car, float suspShake, float surfShake)
 {
-	if((suspShake > 0.0f || surfShake > 0.0f) && car->GetStatus() == STATUS_PLAYER){
+	if(IsPlayerCarShaken(car, suspShake, surfShake)){
 		float speed = car->m_vecMoveSpeed.MagnitudeSqr();
 		if(speed > sq(0.1f)){
 			speed = Sqrt(speed);
