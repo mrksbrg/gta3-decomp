@@ -808,6 +808,26 @@ RestoreControls(CMenuManager *menu)
 #endif
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+SelectCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
+{
+	if (!option.m_CFOSelect->onlyApplyOnEnter) {
+		ShowNextValue(menu, option);
+	}
+	int8 oldValue = *(int8*)option.m_CFO->value;
+
+	*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
+
+	// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
+	// if (option.m_CFOSelect->save)
+		menu->SaveSettings();
+
+	if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
+		option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1141,19 +1161,7 @@ CMenuManager::ProcessButtonPresses(void)
 						if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
 							break;
 
-						if (!option.m_CFOSelect->onlyApplyOnEnter) {
-							ShowNextValue(this, option);
-						}
-						int8 oldValue = *(int8*)option.m_CFO->value;
-
-						*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
-
-						// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
-						// if (option.m_CFOSelect->save)
-							SaveSettings();
-
-						if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
-							option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
+						SelectCustomOption(this, option);
 
 					} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
 						if (option.m_CFODynamic->buttonPressFunc)
