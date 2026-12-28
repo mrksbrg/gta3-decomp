@@ -343,6 +343,18 @@ WaitToGoBack(CPed *ped)
 	}
 }
 
+static void
+WaitAtWall(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer) {
+		if (ped->m_collidingThingTimer > CTimer::GetTimeInMilliseconds()) {
+			ped->m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
+		}
+	} else {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -393,13 +405,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_HITWALL:
-			if (CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
-				if (m_collidingThingTimer > CTimer::GetTimeInMilliseconds()) {
-					m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
-				}
-			} else {
-				m_nWaitState = WAITSTATE_FALSE;
-			}
+			WaitAtWall(this);
 			break;
 
 		case WAITSTATE_TURN180:
