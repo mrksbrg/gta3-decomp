@@ -437,6 +437,23 @@ WaitAfterFleeing(CPed *ped)
 	}
 }
 
+static void
+WaitToCrossRoad(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		if (CGeneral::GetRandomNumber() & 1 || !ped->m_nWaitTimer)
+			ped->m_nWaitState = WAITSTATE_FALSE;
+		else
+			ped->SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, nil);
+
+		CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_HBHB);
+		if (animAssoc) {
+			animAssoc->blendDelta = -8.0f;
+			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -457,18 +474,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_CROSS_ROAD:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				if (CGeneral::GetRandomNumber() & 1 || !m_nWaitTimer)
-					m_nWaitState = WAITSTATE_FALSE;
-				else
-					SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, nil);
-
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_HBHB);
-				if (animAssoc) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			WaitToCrossRoad(this);
 			break;
 
 		case WAITSTATE_CROSS_ROAD_LOOK:
