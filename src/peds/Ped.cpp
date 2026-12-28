@@ -836,6 +836,25 @@ HasTimeToSolicit(CPed *ped)
 		&& CTimer::GetTimeInMilliseconds() < ped->m_objectiveTimer;
 }
 
+static void
+TurnToSolicit(CPed *ped, uint32 time)
+{
+	if (ped->m_vehDoor == CAR_DOOR_LF) {
+		ped->m_fRotationDest = ped->m_carInObjective->GetForward().Heading() - HALFPI;
+	} else {
+		ped->m_fRotationDest = ped->m_carInObjective->GetForward().Heading() + HALFPI;
+	}
+
+	if (Abs(ped->m_fRotationDest - ped->m_fRotationCur) < HALFPI) {
+		ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + time;
+
+		if(!ped->m_carInObjective->bIsVan && !ped->m_carInObjective->bIsBus)
+			ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_HOOKERTALK, 4.0f);
+
+		ped->SetPedState(PED_SOLICIT);
+	}
+}
+
 void
 CPed::SetSolicit(uint32 time)
 {
@@ -843,20 +862,7 @@ CPed::SetSolicit(uint32 time)
 		return;
 
 	if (HasTimeToSolicit(this)) {
-		if (m_vehDoor == CAR_DOOR_LF) {
-			m_fRotationDest = m_carInObjective->GetForward().Heading() - HALFPI;
-		} else {
-			m_fRotationDest = m_carInObjective->GetForward().Heading() + HALFPI;
-		}
-
-		if (Abs(m_fRotationDest - m_fRotationCur) < HALFPI) {
-			m_chatTimer = CTimer::GetTimeInMilliseconds() + time;
-
-			if(!m_carInObjective->bIsVan && !m_carInObjective->bIsBus)
-				m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_HOOKERTALK, 4.0f);
-
-			SetPedState(PED_SOLICIT);
-		}
+		TurnToSolicit(this, time);
 	}
 }
 
