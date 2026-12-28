@@ -69,6 +69,16 @@ TalkToPartner(CPed *ped)
 	}
 }
 
+static void
+ReactToFightOfPartner(CPed *ped, CPed *partner)
+{
+	if (partner->m_pedInObjective) {
+		if (partner->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
+			partner->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE)
+			ped->ReactToAttack(partner->m_pedInObjective);
+	}
+}
+
 void
 CPed::Chat(void)
 {
@@ -85,11 +95,7 @@ CPed::Chat(void)
 
 	if (partner->m_nPedState != PED_CHAT) {
 		ClearChat();
-		if (partner->m_pedInObjective) {
-			if (partner->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
-				partner->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE)
-				ReactToAttack(partner->m_pedInObjective);
-		}
+		ReactToFightOfPartner(this, partner);
 		return;
 	}
 	TalkToPartner(this);
