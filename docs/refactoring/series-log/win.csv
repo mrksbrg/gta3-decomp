@@ -9,3 +9,4 @@ win-006,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2
 win-007,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-28 23:17,b8cb266987,9.38,2,2026-12-28 23:26,ffe8bf4053,9.38,undone
 win-008,src/control/CarCtrlSteerMission.cpp,smell Excess Number of Function Arguments,2026-12-28 23:26,cb3ea50459,9.15,0,2026-12-28 23:29,9cdc30cb19,9.15,undone
 win-009,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:30,04b27923d2,9.68,3,2026-12-28 23:42,ae1e204ef3,9.68,undone
+win-021,src/peds/PopulationAdd.cpp,function CPopulation::AddToPopulation,2026-12-28 23:27,926fc25726,7.95,14,2026-12-28 23:41,0aab93f6ed,8.98,kept
