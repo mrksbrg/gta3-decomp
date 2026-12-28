@@ -272,6 +272,18 @@ class MembersOfThis(unittest.TestCase):
         self.assertEqual(self.why(OLD_MEMBER, NEW_MEMBER), "")
         self.assertEqual(self.why(OLD_MEMBER.replace("m_nBest = index", "this->m_nBest = index"), NEW_MEMBER), "")
 
+    def test_the_names_of_a_class(self):
+        text = """enum eKind { KIND_A, KIND_B = LAST };
+            union { int one; float two; };
+            struct Inner { int deep; } inner[SIZE];
+            CThis() : m_a(0) { for(int i = 0; i < SIZE; i++) { if(i){ m_a = SIZE; } else { Use(i); } } }
+            virtual void Go(CPed *ped, int n = NONE) const { int k[2] = { 1, TWO }; m_a = SOME; }
+            void (*handler)(int code);
+            static int ms_n, *ms_p; uint8 bit : 1; int m_a;"""
+        found = trial.members([text])
+        self.assertLessEqual({"KIND_A", "KIND_B", "one", "two", "inner", "Go", "handler", "ms_n", "ms_p", "bit", "m_a", "CThis"}, found)
+        self.assertFalse(found & {"SIZE", "LAST", "NONE", "TWO", "SOME", "ped", "n", "k", "i", "Use"}, found)
+
     def test_without_the_classes(self):
         self.assertIn("word by word", self.why(OLD_MEMBER, NEW_MEMBER, known=False))
 

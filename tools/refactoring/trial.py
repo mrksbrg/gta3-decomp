@@ -143,9 +143,12 @@ def members(bodies):
     out = set()
     for text in bodies:
         last = None
+        while last != text:  # without what stands inside functions: braces of an enum, a union or a struct stay
+            last, text = text, re.sub(r"(\)|\bconst|\belse|\bdo|\boverride)\s*\{[^{}]*\}", r"\1;", re.sub(r"=\s*\{[^{}]*\}", "= 0", text))
+        last = None
         while last != text:  # without the parameters, whose names and types are no members
-            last, text = text, re.sub(r"\((?!\s*[\w:]*\s*\*)(?=[^()\s])[^()]*\)", "()", text)
-        out |= set(re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:)}])", text))
+            last, text = text, re.sub(r"\((?!\s*(?:\w+::)*\*)(?=[^()\s])[^()]*\)", "()", text)
+        out |= set(re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:)}])", re.sub(r"=[^;,}]*", "=", text)))
     return out.difference(KEYWORDS)
 
 
