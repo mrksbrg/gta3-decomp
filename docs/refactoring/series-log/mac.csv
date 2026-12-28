@@ -332,3 +332,4 @@ mac-330,src/peds/PedFall.cpp,smell overall code complexity,2026-12-28 07:18,fbb5
 mac-331,src/peds/PedRadio.cpp,smell overall code complexity,2026-12-28 07:22,6e7dd06004,7.53,0,2026-12-28 07:23,23344aea45,7.53,undone
 mac-332,src/peds/Ped.cpp,smell overall code complexity,2026-12-28 07:24,f41faaba94,8.23,7,2026-12-28 07:30,8e24a12111,9.53,kept
 mac-333,src/core/FrontendProcess.cpp,smell overall code complexity,2026-12-28 07:30,ffb1aab528,8.52,1,2026-12-28 07:32,8df14867ed,8.93,kept
+mac-334,src/core/FrontendMap.cpp,smell overall code complexity,2026-12-28 07:32,17346af6c0,8.21,,,,,open
