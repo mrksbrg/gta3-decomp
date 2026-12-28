@@ -277,6 +277,28 @@ FleeFromLookTarget(CPed *ped)
 }
 
 static void
+BeAfraidOfLookTarget(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if(ped->m_pedStats->m_flags & STAT_GUN_PANIC) {
+#endif
+	FleeFromLookTarget(ped);
+	if (ped->m_nMoveState != PEDMOVE_RUN)
+		ped->SetMoveState(PEDMOVE_WALK);
+
+	if (ped->m_nPedType != PEDTYPE_COP) {
+		ped->ProcessObjective();
+		ped->SetMoveState(PEDMOVE_WALK);
+	}
+#ifdef VC_PED_PORTS
+	} else {
+		ped->SetObjective(OBJECTIVE_NONE);
+		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+	}
+#endif
+}
+
+static void
 ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 {
 	if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_ATTACK) {
@@ -284,23 +306,7 @@ ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 		if (ped->m_pedStats->m_fear <= 100 - pedWeLook->m_pedStats->m_temper) {
 
 			if (ped->GetWeapon()->IsTypeMelee()) {
-#ifdef VC_PED_PORTS
-				if(ped->m_pedStats->m_flags & STAT_GUN_PANIC) {
-#endif
-				FleeFromLookTarget(ped);
-				if (ped->m_nMoveState != PEDMOVE_RUN)
-					ped->SetMoveState(PEDMOVE_WALK);
-
-				if (ped->m_nPedType != PEDTYPE_COP) {
-					ped->ProcessObjective();
-					ped->SetMoveState(PEDMOVE_WALK);
-				}
-#ifdef VC_PED_PORTS
-				} else {
-					ped->SetObjective(OBJECTIVE_NONE);
-					ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
-				}
-#endif
+				BeAfraidOfLookTarget(ped);
 			} else {
 				ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pLookTarget);
 				ped->SetObjectiveTimer(20000);
