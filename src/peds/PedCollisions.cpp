@@ -81,6 +81,18 @@ FleeFromObstacle(CPed *ped, CEntity *obstacle)
 		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
 }
 
+static void
+FleeAlongOtherPath(CPed *ped, CEntity *obstacle)
+{
+	ped->m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
+	ped->m_collidingEntityWhileFleeing = obstacle;
+	ped->m_collidingEntityWhileFleeing->RegisterReference((CEntity **) &ped->m_collidingEntityWhileFleeing);
+
+	uint8 currentDir = Floor((PI + ped->m_fRotationCur) / DEGTORAD(45.0f));
+	uint8 nextDir;
+	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode, currentDir, &nextDir);
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -126,13 +138,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 
 		} else {
 			if (m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || m_panicCounter > 10)) {
-				m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
-				m_collidingEntityWhileFleeing = collidingEnt;
-				m_collidingEntityWhileFleeing->RegisterReference((CEntity **) &m_collidingEntityWhileFleeing);
-
-				uint8 currentDir = Floor((PI + m_fRotationCur) / DEGTORAD(45.0f));
-				uint8 nextDir;
-				ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode, currentDir, &nextDir);
+				FleeAlongOtherPath(this, collidingEnt);
 
 			} else {
 				if (neededTurn < DEGTORAD(60.0f)) {
