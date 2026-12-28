@@ -148,6 +148,36 @@ TurnAwayFromDamage(CPed *ped)
 	return angleToFace;
 }
 
+static float
+GetAngleToPathNode(CPed *ped, CVector posToHead, int closestNodeId)
+{
+	float angleToFace;
+	if (ped->m_nPedState == PED_WANDER_PATH) {
+		ped->m_pNextPathNode = &ThePaths.m_pathNodes[closestNodeId];
+		angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			ped->m_pNextPathNode->GetX(), ped->m_pNextPathNode->GetY(),
+			ped->GetPosition().x, ped->GetPosition().y);
+	} else {
+		if (ThePaths.m_pathNodes[closestNodeId].GetX() == 0.0f
+			|| ThePaths.m_pathNodes[closestNodeId].GetY() == 0.0f) {
+			posToHead = (3.0f * ped->m_vecDamageNormal) + ped->GetPosition();
+			posToHead.x += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
+			posToHead.y += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
+		} else {
+			posToHead.x = ThePaths.m_pathNodes[closestNodeId].GetX();
+			posToHead.y = ThePaths.m_pathNodes[closestNodeId].GetY();
+		}
+		angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			posToHead.x, posToHead.y,
+			ped->GetPosition().x, ped->GetPosition().y);
+
+		if (ped->m_nPedState != PED_FOLLOW_PATH)
+			ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
+	}
+
+	return angleToFace;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -206,28 +236,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 
 					if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
 						if (m_nPedState != PED_SEEK_POS && m_nPedState != PED_SEEK_CAR) {
-							if (m_nPedState == PED_WANDER_PATH) {
-								m_pNextPathNode = &ThePaths.m_pathNodes[closestNodeId];
-								angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-									m_pNextPathNode->GetX(), m_pNextPathNode->GetY(),
-									GetPosition().x, GetPosition().y);
-							} else {
-								if (ThePaths.m_pathNodes[closestNodeId].GetX() == 0.0f
-									|| ThePaths.m_pathNodes[closestNodeId].GetY() == 0.0f) {
-									posToHead = (3.0f * m_vecDamageNormal) + GetPosition();
-									posToHead.x += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
-									posToHead.y += (CGeneral::GetRandomNumber() % 512) / 250.0f - 1.0f;
-								} else {
-									posToHead.x = ThePaths.m_pathNodes[closestNodeId].GetX();
-									posToHead.y = ThePaths.m_pathNodes[closestNodeId].GetY();
-								}
-								angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-									posToHead.x, posToHead.y,
-									GetPosition().x, GetPosition().y);
-
-								if (m_nPedState != PED_FOLLOW_PATH)
-									m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 500;
-							}
+							angleToFace = GetAngleToPathNode(this, posToHead, closestNodeId);
 						} else {
 							angleToFace = CGeneral::GetRadianAngleBetweenPoints(
 								ThePaths.m_pathNodes[closestNodeId].GetX(),
