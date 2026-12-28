@@ -156,6 +156,26 @@ InitFlags(CPed *ped)
 	InitMoreFlags(ped);
 }
 
+static void
+InitTimers(CPed *ped)
+{
+	ped->m_collidingThingTimer = 0;
+	ped->m_nPedStateTimer = 0;
+	ped->m_actionX = 0.0f;
+	ped->m_actionY = 0.0f;
+	ped->m_phoneTalkTimer = 0;
+	ped->m_stateUnused = 0;
+	ped->m_leaveCarTimer = 0;
+	ped->m_getUpTimer = 0;
+	ped->m_attackTimer = 0;
+	ped->m_timerUnused = 0;
+	ped->m_lookTimer = 0;
+	ped->m_chatTimer = 0;
+	ped->m_shootTimer = 0;
+	ped->m_carJackTimer = 0;
+	ped->m_duckAndCoverTimer = 0;
+}
+
 
 CPed::CPed(uint32 pedType) : m_pedIK(this)
 {
@@ -188,21 +208,7 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_vecOffsetSeek.y = 0.0f;
 	m_vecOffsetSeek.z = 0.0f;
 	m_pedFormation = FORMATION_UNDEFINED;
-	m_collidingThingTimer = 0;
-	m_nPedStateTimer = 0;
-	m_actionX = 0.0f;
-	m_actionY = 0.0f;
-	m_phoneTalkTimer = 0;
-	m_stateUnused = 0;
-	m_leaveCarTimer = 0;
-	m_getUpTimer = 0;
-	m_attackTimer = 0;
-	m_timerUnused = 0;
-	m_lookTimer = 0;
-	m_chatTimer = 0;
-	m_shootTimer = 0;
-	m_carJackTimer = 0;
-	m_duckAndCoverTimer = 0;
+	InitTimers(this);
 	m_moved = CVector2D(0.0f, 0.0f);
 	m_fRotationCur = 0.0f;
 	m_headingRate = 15.0f;
