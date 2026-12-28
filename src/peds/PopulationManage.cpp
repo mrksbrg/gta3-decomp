@@ -194,13 +194,9 @@ LeaveBloodOutline(CPed *ped)
 	}
 }
 
-void
-CPopulation::ManagePopulation(void)
+static void
+ManageObjects(int frameMod32, const CVector &playerPos)
 {
-	int frameMod32 = CTimer::GetFrameCounter() & 31;
-	CVector playerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
-
-	// Why this code is here?! Delete temporary objects when they got too far, and convert others to "dummy" objects. (like lamp posts)
 	int objectPoolSize = CPools::GetObjectPool()->GetSize();
 	for (int i = objectPoolSize * frameMod32 / 32; i < objectPoolSize * (frameMod32 + 1) / 32; i++) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
@@ -208,6 +204,16 @@ CPopulation::ManagePopulation(void)
 			ManageObject(obj, playerPos);
 		}
 	}
+}
+
+void
+CPopulation::ManagePopulation(void)
+{
+	int frameMod32 = CTimer::GetFrameCounter() & 31;
+	CVector playerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+	// Why this code is here?! Delete temporary objects when they got too far, and convert others to "dummy" objects. (like lamp posts)
+	ManageObjects(frameMod32, playerPos);
 
 	// Convert them back to real objects. Dummy objects don't have collisions, so they need to be converted.
 	ManageDummies(frameMod32, playerPos);
