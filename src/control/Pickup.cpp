@@ -376,6 +376,16 @@ ArmMine(CPickup *pickup, CVehicle *vehicle)
 	}
 }
 
+static void
+FloatMine(CPickup *pickup, float &waterLevel)
+{
+	if (CWaterLevel::GetWaterLevel(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
+		pickup->m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
+
+	pickup->m_pObject->GetMatrix().UpdateRW();
+	pickup->m_pObject->UpdateRwFrame();
+}
+
 void
 CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 {
@@ -390,11 +400,7 @@ CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 		ArmNauticalMine(waterLevel);
 		break;
 	case PICKUP_NAUTICAL_MINE_ARMED:
-		if (CWaterLevel::GetWaterLevel(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z + 5.0f, &waterLevel, false))
-			m_pObject->GetMatrix().GetPosition().z = waterLevel + 0.6f;
-
-		m_pObject->GetMatrix().UpdateRW();
-		m_pObject->UpdateRwFrame();
+		FloatMine(this, waterLevel);
 		// no break here
 	case PICKUP_MINE_ARMED:
 	{

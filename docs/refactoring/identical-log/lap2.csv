@@ -3920,3 +3920,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,IsTouched,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPickup::UpdateMine,src/control/Pickup.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Pickup.cpp: FindVehicleOnMine is new; CPickup::Remove is gone; CPickup::UpdateMine differs
 2026-12-28,,E,CPickup::UpdateMine,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPickup::UpdateMine,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
