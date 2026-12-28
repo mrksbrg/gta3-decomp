@@ -189,6 +189,16 @@ SinkOrSplash(CPed *ped, const CRGBA &color, uint32 &nGenerateRaindrops, uint32 &
 	}
 }
 
+static void
+SlowDownSideways(CPed *ped, float speedMult)
+{
+	if (speedMult == 0.0f) {
+		speedMult = pow(0.9f, CTimer::GetTimeStep());
+	}
+	ped->m_vecMoveSpeed.x *= speedMult;
+	ped->m_vecMoveSpeed.y *= speedMult;
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -227,11 +237,7 @@ CPed::ProcessBuoyancy(void)
 		float speedMult = 0.0f;
 		SlowDownUnderWater(this, buoyancyImpulse, speedMult);
 		if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
-			if (speedMult == 0.0f) {
-				speedMult = pow(0.9f, CTimer::GetTimeStep());
-			}
-			m_vecMoveSpeed.x *= speedMult;
-			m_vecMoveSpeed.y *= speedMult;
+			SlowDownSideways(this, speedMult);
 			SinkOrSplash(this, color, nGenerateRaindrops, nGenerateWaterCircles);
 		}
 	} else
