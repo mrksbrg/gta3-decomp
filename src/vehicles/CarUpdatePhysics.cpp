@@ -44,14 +44,18 @@ FindTraction(CAutomobile *car)
 }
 
 static void
+SpinFrontWheelInAir(CAutomobile *car, int32 wheel, float acceleration)
+{
+	if(car->m_aWheelTimer[wheel] <= 0.0f){
+		SpinWheelInAir(car, wheel, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static void
 SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
 {
-	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
-	if(car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
+	SpinFrontWheelInAir(car, CARWHEEL_FRONT_LEFT, acceleration);
+	SpinFrontWheelInAir(car, CARWHEEL_FRONT_RIGHT, acceleration);
 }
 
 static void
