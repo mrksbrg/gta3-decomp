@@ -171,6 +171,24 @@ PlayStreamOnce(uint8 nStream, uint32 position)
 	AIL_pause_stream(mp3Stream[nStream], 0);
 }
 
+static void
+OpenStreamedFile(char *filename, const char *rootPath, uint8 nFile, uint8 nStream)
+{
+#ifdef PS2_AUDIO_PATHS
+	strcpy(filename, rootPath);
+	strcat(filename, PS2StreamedNameTable[nFile]);
+
+	mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
+	if ( !mp3Stream[nStream] )
+#endif
+	{
+		strcpy(filename, rootPath);
+		strcat(filename, StreamedNameTable[nFile]);
+
+		mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
+	}
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -196,19 +214,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				// Try to continue from previous song, if already started
 				if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
 					nFile = 0;
-#ifdef PS2_AUDIO_PATHS
-					strcpy(filename, m_szCDRomRootPath);
-					strcat(filename, PS2StreamedNameTable[nFile]);
-
-					mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-					if ( !mp3Stream[nStream] )
-#endif
-					{
-						strcpy(filename, m_szCDRomRootPath);
-						strcat(filename, StreamedNameTable[nFile]);
-					
-						mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-					}
+					OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
 					if ( mp3Stream[nStream] )
 					{
 						PlayStreamOnce(nStream, position);
@@ -239,19 +245,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					{
 						nFile = 0;
 						_bIsMp3Active = FALSE;
-#ifdef PS2_AUDIO_PATHS
-						strcpy(filename, m_szCDRomRootPath);
-						strcat(filename, PS2StreamedNameTable[nFile]);
-
-						mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-						if ( !mp3Stream[nStream] )
-#endif
-						{
-							strcpy(filename, m_szCDRomRootPath);
-							strcat(filename, StreamedNameTable[nFile]);
-						
-							mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-						}
+						OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
 						if ( mp3Stream[nStream] )
 						{
 							PlayStreamOnce(nStream, position);
@@ -277,19 +271,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 		position = 0;
 		nFile = 0;
 	}
-#ifdef PS2_AUDIO_PATHS
-	strcpy(filename, m_szCDRomRootPath);
-	strcat(filename, PS2StreamedNameTable[nFile]);
-
-	mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-	if ( !mp3Stream[nStream] )
-#endif
-	{
-		strcpy(filename, m_szCDRomRootPath);
-		strcat(filename, StreamedNameTable[nFile]);
-	
-		mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-	}
+	OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
 	if ( mp3Stream[nStream] )
 	{
 		PlayStreamOnce(nStream, position);
