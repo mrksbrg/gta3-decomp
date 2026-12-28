@@ -33,6 +33,16 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static void
+StartLooking(CPed *ped, bool keepTryingToLook)
+{
+	ped->m_lookTimer = 0;
+	ped->bKeepTryingToLook = keepTryingToLook;
+	if (ped->m_nPedState != PED_DRIVING) {
+		ped->m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+	}
+}
+
 void
 CPed::SetLookFlag(float direction, bool keepTryingToLook)
 {
@@ -41,11 +51,7 @@ CPed::SetLookFlag(float direction, bool keepTryingToLook)
 		bIsRestoringLook = false;
 		m_pLookTarget = nil;
 		m_fLookDirection = direction;
-		m_lookTimer = 0;
-		bKeepTryingToLook = keepTryingToLook;
-		if (m_nPedState != PED_DRIVING) {
-			m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
-		}
+		StartLooking(this, keepTryingToLook);
 	}
 }
 
@@ -58,11 +64,7 @@ CPed::SetLookFlag(CEntity *target, bool keepTryingToLook)
 		m_pLookTarget = target;
 		m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
 		m_fLookDirection = 999999.0f;
-		m_lookTimer = 0;
-		bKeepTryingToLook = keepTryingToLook;
-		if (m_nPedState != PED_DRIVING) {
-			m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
-		}
+		StartLooking(this, keepTryingToLook);
 	}
 }
 
