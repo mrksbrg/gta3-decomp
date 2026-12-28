@@ -178,6 +178,15 @@ FindLiftOfPlane(eFlightModel flightModel, float fLift, float fForwSpeed)
 	return fLiftAccel;
 }
 
+static void
+ChoosePlaneResistance(eFlightModel flightModel, CVector &vecResistance)
+{
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		vecResistance = vecRCAeroResistance;
+	else
+		vecResistance = vecSeaAeroResistance;
+}
+
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -237,10 +246,7 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	ApplyMoveForce(fLiftImpulse * GetUp());
 
 	CVector vecResistance;
-	if (flightModel == FLIGHT_MODEL_RCPLANE)
-		vecResistance = vecRCAeroResistance;
-	else
-		vecResistance = vecSeaAeroResistance;
+	ChoosePlaneResistance(flightModel, vecResistance);
 	float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
 	float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
 	float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
