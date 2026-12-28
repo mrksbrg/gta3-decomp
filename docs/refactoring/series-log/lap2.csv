@@ -801,3 +801,22 @@ lap2-799,src/control/CarAI.cpp,smell one function decides everything for all mis
 lap2-800,src/control/Darkel.cpp,"smell the end of a frenzy is written three times, and one function draws everything",2026-12-27 23:18,adbcf37088,6.81,12,2026-12-27 23:28,ffe448939b,9.53,kept,8.5
 lap2-801,src/peds/CopPed.cpp,smell one function decides everything that a cop does,2026-12-27 23:28,7468e5cbfc,3.86,15,2026-12-27 23:35,6a5a552d39,4.33,kept,4.1
 lap2-802,src/control/Pickups.cpp,smell one function handles all kinds of pickups,2026-12-27 23:36,f903999ce8,3.43,11,2026-12-27 23:48,fb3753efa3,3.74,undone,4.0
+lap2-803,src/control/Pickups.cpp,smell one function handles all kinds of pickups,2026-12-28 00:15,5c6ee59f0e,3.43,16,2026-12-28 00:30,a0ff628a93,4.3,kept,4.2
+lap2-804,src/audio/MusicManager.cpp,smell both ways to read the clock replace zeros in the same function,2026-12-28 00:30,123be581c6,9.4,1,2026-12-28 00:30,46fd16affb,9.68,undone,9.9
+lap2-805,src/peds/CivilianPed.cpp,smell a few functions decide everything that a civilian does,2026-12-28 00:34,1b053dd9db,5.58,13,2026-12-28 00:38,d891cc330a,6.64,kept,6.2
+lap2-806,src/core/main.cpp,"smell the frame, the fade and the debug text are long functions",2026-12-28 00:39,4ee9a81a26,7.49,8,2026-12-28 00:51,de3a789480,7.49,undone,8.1
+lap2-807,src/weapons/BulletInfo.cpp,smell one function does everything for every bullet,2026-12-28 00:51,7164dd6181,9.53,1,2026-12-28 00:54,feef7605bc,9.53,undone,9.8
+lap2-808,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 00:55,90ce8fa435,7.14,6,2026-12-28 01:05,36c90ccdd8,7.0,undone,7.95
+lap2-809,src/weapons/WeaponInstantHit.cpp,"smell one function aims, hits and shows the shot of every weapon",2026-12-28 01:06,1dbc0a1e38,8.05,0,2026-12-28 01:13,c17b0955de,8.05,undone,8.8
+lap2-810,src/peds/PedFightStrike.cpp,smell one function finds the victim and does everything to it,2026-12-28 01:14,d7662e04a1,7.89,0,2026-12-28 01:18,45971ad132,7.89,undone,8.2
+lap2-811,src/vehicles/Boat.cpp,smell the control of a boat also draws all its water,2026-12-28 01:18,2b5c3516e2,7.99,4,2026-12-28 01:22,9ee8d9ad24,8.46,kept,8.4
+lap2-812,src/collision/CollisionModels.cpp,"smell one function does every kind of collision of two models, twice",2026-12-28 01:22,d95c5c26cc,5.77,3,2026-12-28 01:34,3a4761d80d,5.77,undone,7.0
+lap2-813,src/core/CamFree.cpp,smell one function moves the free camera behind a car,2026-12-28 01:35,66f0e7b37a,8.05,5,2026-12-28 01:36,f59c3986eb,8.42,kept,8.35
+lap2-814,src/core/PadRead.cpp,smell one function reads every kind of pad,2026-12-28 01:37,cbf9a12aa1,8.14,1,2026-12-28 01:41,9f7e9ca29e,8.14,undone,8.25
+lap2-815,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 01:55,1aaa7b573b,9.5,1,2026-12-28 01:59,c183bcc513,9.2,undone,9.4
+lap2-816,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 02:08,9ea7a4caed,8.54,2,2026-12-28 02:11,61c1855d49,8.81,undone,9.0
+lap2-817,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 02:11,810f9bf1fa,8.55,3,2026-12-28 02:28,76dec12cbc,8.74,undone,8.95
+lap2-818,src/control/ReplayRecord.cpp,smell one function counts the room for every kind of packet,2026-12-28 02:44,cdc0053fba,9.48,0,2026-12-28 02:44,3e19781ed2,9.48,undone,9.9
+lap2-819,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 02:44,65814d409c,6.38,2,2026-12-28 02:50,d5c3c207c2,6.03,undone,6.82
+lap2-820,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 02:50,2eb222d647,4.04,8,2026-12-28 02:56,770d5e191c,4.92,kept,4.9
+lap2-821,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 03:02,7cb318b990,7.11,7,2026-12-28 03:05,b480e83f74,7.62,kept,7.55

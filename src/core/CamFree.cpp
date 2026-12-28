@@ -93,6 +93,14 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 // Our addition
 #define IS_TRAFFIC_LIGHT(ent) (ent->IsObject() && (IsStreetLight(ent->GetModelIndex())))
 
+static void
+PlaceCamAtWall(CCam *cam, const CColPoint &colPoint, float PedColDist)
+{
+	cam->Source = colPoint.point;
+	if(PedColDist < DEFAULT_NEAR + 0.3f)
+		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+}
+
 // CCam::FixSourceAboveWaterLevel
 // LCS cam hehe
 static void
@@ -109,20 +117,56 @@ KeepCarCamInFrontOfWalls(CCam *cam, const CVector &TargetCoors, float newDistanc
 			// Ped in the way but not clipping through
 			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) || IS_TRAFFIC_LIGHT(entity)){
 				PedColDist = (TargetCoors - colPoint.point).Magnitude();
-				cam->Source = colPoint.point;
-				if(PedColDist < DEFAULT_NEAR + 0.3f)
-					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+				PlaceCamAtWall(cam, colPoint, PedColDist);
 			}else{
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
 		}else{
-			cam->Source = colPoint.point;
-			if(PedColDist < DEFAULT_NEAR + 0.3f)
-				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			PlaceCamAtWall(cam, colPoint, PedColDist);
 		}
 	}
 
 	CWorld::pIgnoreEntity = nil;
+}
+
+static CVector
+GetNextFront(CCam *cam, float nextAlpha)
+{
+	float nextFrontX = -(Cos(cam->Beta) * Cos(nextAlpha));
+	float nextFrontY = -(Sin(cam->Beta) * Cos(nextAlpha));
+	float nextFrontZ = Sin(nextAlpha);
+
+	CVector nextFront(nextFrontX, nextFrontY, nextFrontZ);
+	return nextFront;
+}
+
+static void
+KeepDistToMovingCar(float carPosChange, float minDistForThisCar, float &newDistance)
+{
+	if (carPosChange < newDistance && newDistance > minDistForThisCar) {
+		newDistance = Max(minDistForThisCar, carPosChange);
+	}
+}
+
+static float
+GetStickUpDown(CPad *pad)
+{
+	float stickY = -pad->GetCarGunUpDown();
+
+	// In SA this is for not let num2/num8 move camera when Keyboard & Mouse controls are used.
+	// if (CCamera::m_bUseMouse3rdPerson)
+	//	stickY = 0.0f;
+#ifdef INVERT_LOOK_FOR_PAD
+	if (CPad::bInvertLook4Pad)
+		stickY = -stickY;
+#endif
+	return stickY;
+}
+
+static bool
+IsCarOrFiretruck(uint8 camSetArrPos)
+{
+	return camSetArrPos == 0 || camSetArrPos == 7;
 }
 
 void
@@ -231,9 +275,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float targetBeta = FindCarTargetBeta(this, car, betaChangeMult1, betaChangeLimit);
 
 	float carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
-	if (carPosChange < newDistance && newDistance > minDistForThisCar) {
-		newDistance = Max(minDistForThisCar, carPosChange);
-	}
+	KeepDistToMovingCar(carPosChange, minDistForThisCar, newDistance);
 	float maxAlphaAllowed = CARCAM_SET[camSetArrPos][13];
 
 	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
@@ -257,15 +299,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// Using GetCarGun(LR/UD) will give us same unprocessed RightStick value as SA
 	float stickX = -(pad->GetCarGunLeftRight());
-	float stickY = -pad->GetCarGunUpDown();
-
-	// In SA this is for not let num2/num8 move camera when Keyboard & Mouse controls are used.
-	// if (CCamera::m_bUseMouse3rdPerson)
-	//	stickY = 0.0f;
-#ifdef INVERT_LOOK_FOR_PAD
-	if (CPad::bInvertLook4Pad)
-		stickY = -stickY;
-#endif
+	float stickY = GetStickUpDown(pad);
 
 	float xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
 	float yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
@@ -276,7 +310,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	IgnoreMovementUnlessForward(nextDirectionIsForward, xMovement, yMovement);
 
-	if (camSetArrPos == 0 || camSetArrPos == 7) {
+	if (IsCarOrFiretruck(camSetArrPos)) {
 		// This is not working on cars as SA
 		// Because III/VC doesn't have any buttons tied to LeftStick if you're not in Classic Configuration, using Dodo or using GInput/Pad, so :shrug:
 		AddSteeringToCamMovement(this, pad, car, yMovement);
@@ -362,11 +396,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
 	m_aTargetHistoryPosThree = m_aTargetHistoryPosOne;
 	float nextAlpha = alphaWithSpeedAccounted + zoomModeAlphaOffset;
-	float nextFrontX = -(Cos(Beta) * Cos(nextAlpha));
-	float nextFrontY = -(Sin(Beta) * Cos(nextAlpha));
-	float nextFrontZ = Sin(nextAlpha);
-
-	CVector nextFront(nextFrontX, nextFrontY, nextFrontZ);
+	CVector nextFront = GetNextFront(this, nextAlpha);
 	m_aTargetHistoryPosOne = FindPosBehind(TargetCoors, nextFront, nextDistance);
 	m_aTargetHistoryPosTwo = FindPosBehind(TargetCoors, nextFront, newDistance);
 

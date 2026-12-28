@@ -63,6 +63,23 @@ FleeOrReport(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
 }
 
 static void
+ReactToFarExplosion(CCivilianPed *civilian, const CVector2D &eventDistVec)
+{
+	if (civilian->bGonnaInvestigateEvent) {
+		if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
+			civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
+
+	} else {
+		float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
+		eventHeading = CGeneral::LimitRadianAngle(eventHeading);
+		if (eventHeading < 0.0f)
+			eventHeading = eventHeading + TWOPI;
+
+		civilian->SetWanderPath(eventHeading / 8.0f);
+	}
+}
+
+static void
 ReactToExplosion(CCivilianPed *civilian)
 {
 	CVector2D eventDistVec = civilian->m_eventOrThreat - civilian->GetPosition();
@@ -76,18 +93,7 @@ ReactToExplosion(CCivilianPed *civilian)
 		civilian->SetLookFlag(angleToFace, true);
 		civilian->SetLookTimer(500);
 	} else if (eventDistSqr < sq(40.0f)) {
-		if (civilian->bGonnaInvestigateEvent) {
-			if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
-				civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
-
-		} else {
-			float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
-			eventHeading = CGeneral::LimitRadianAngle(eventHeading);
-			if (eventHeading < 0.0f)
-				eventHeading = eventHeading + TWOPI;
-
-			civilian->SetWanderPath(eventHeading / 8.0f);
-		}
+		ReactToFarExplosion(civilian, eventDistVec);
 	}
 }
 
@@ -177,6 +183,50 @@ ReactToGun(CCivilianPed *civilian)
 	civilian->SetLookTimer(500);
 }
 
+static bool
+IsKillerGone(CCivilianPed *civilian)
+{
+	bool investigateDeadPed = true;
+	CEntity *killerOfDeadPed = ((CPed*)civilian->m_pEventEntity)->m_threatEntity;
+	if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
+		CVector killerPos = killerOfDeadPed->GetPosition();
+		CVector deadPedPos = civilian->m_pEventEntity->GetPosition();
+		if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
+			investigateDeadPed = false;
+	}
+	return investigateDeadPed;
+}
+
+static void
+InvestigateDeadPed(CCivilianPed *civilian)
+{
+	bool investigateDeadPed = IsKillerGone(civilian);
+
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+	if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+	if (investigateDeadPed)
+		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+}
+
+static void
+FleeFromDeadPed(CCivilianPed *civilian)
+{
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
+	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
+	if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+#endif
+	{
+		civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
+		civilian->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
 static void
 ReactToDeadPed(CCivilianPed *civilian)
 {
@@ -187,36 +237,70 @@ ReactToDeadPed(CCivilianPed *civilian)
 			civilian->SetMoveState(PEDMOVE_RUN);
 		}
 	} else if (civilian->IsGangMember() || eventDistSqr > sq(5.0f)) {
-		bool investigateDeadPed = true;
-		CEntity *killerOfDeadPed = ((CPed*)civilian->m_pEventEntity)->m_threatEntity;
-		if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
-			CVector killerPos = killerOfDeadPed->GetPosition();
-			CVector deadPedPos = civilian->m_pEventEntity->GetPosition();
-			if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
-				investigateDeadPed = false;
-		}
-
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
-		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-		if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
-#endif
-		if (investigateDeadPed)
-			civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+		InvestigateDeadPed(civilian);
 
 	} else {
+		FleeFromDeadPed(civilian);
+	}
+}
+
+static bool
+DaresToFight(CCivilianPed *civilian, CPed *threatPed)
+{
+	return civilian->m_pedStats->m_fear <= 100 - threatPed->m_pedStats->m_temper && threatPed->m_nPedType != PEDTYPE_COP;
+}
+
+static bool
+HasEnoughWeapon(CCivilianPed *civilian, CPed *threatPed)
+{
+	return threatPed->GetWeapon(civilian->m_currentWeapon).IsTypeMelee() || !civilian->GetWeapon()->IsTypeMelee();
+}
+
+static void
+ReactToOtherThreat(CCivilianPed *civilian)
+{
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
-		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-		if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+	bool youShouldRunEventually = false;
+	bool dontGoToPhone = false;
 #endif
-		{
-			civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
-			civilian->SetMoveState(PEDMOVE_RUN);
+	if (civilian->m_threatEntity && civilian->m_threatEntity->IsPed()) {
+		CPed *threatPed = (CPed*)civilian->m_threatEntity;
+		if (DaresToFight(civilian, threatPed)) {
+			if (HasEnoughWeapon(civilian, threatPed)) {
+				if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
+					if (civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+						dontGoToPhone = true;
+#endif
+						civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
+					}
+				} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+					dontGoToPhone = true;
+#endif
+					civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
+				}
+			}
+		} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+			youShouldRunEventually = true;
+#else
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
+#endif
 		}
 	}
+
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	if (!dontGoToPhone) {
+		int32 eventId = civilian->CheckForPlayerCrimes(nil);
+		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness;
+
+		if ((!eligibleToReport || !civilian->RunToReportCrime(crime)) && youShouldRunEventually) {
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
+		}
+	}
+#endif
 }
 
 void
@@ -238,48 +322,7 @@ CCivilianPed::CivilianAI(void)
 	} else if (closestThreatFlag == PED_FLAG_EXPLOSION) {
 		ReactToExplosion(this);
 	} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		bool youShouldRunEventually = false;
-		bool dontGoToPhone = false;
-#endif
-		if (m_threatEntity && m_threatEntity->IsPed()) {
-			CPed *threatPed = (CPed*)m_threatEntity;
-			if (m_pedStats->m_fear <= 100 - threatPed->m_pedStats->m_temper && threatPed->m_nPedType != PEDTYPE_COP) {
-				if (threatPed->GetWeapon(m_currentWeapon).IsTypeMelee() || !GetWeapon()->IsTypeMelee()) {
-					if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
-						if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-							dontGoToPhone = true;
-#endif
-							SetFindPathAndFlee(m_threatEntity, 10000);
-						}
-					} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-						dontGoToPhone = true;
-#endif
-						SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
-					}
-				}
-			} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-				youShouldRunEventually = true;
-#else
-				SetFindPathAndFlee(m_threatEntity, 10000, true);
-#endif
-			}
-		}
-
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		if (!dontGoToPhone) {
-			int32 eventId = CheckForPlayerCrimes(nil);
-			eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-			bool eligibleToReport = crime != CRIME_NONE && m_pedStats->m_fear <= m_pedStats->m_lawfulness;
-
-			if ((!eligibleToReport || !RunToReportCrime(crime)) && youShouldRunEventually) {
-				SetFindPathAndFlee(m_threatEntity, 10000, true);
-			}
-		}
-#endif
+		ReactToOtherThreat(this);
 	}
 }
 
@@ -338,6 +381,17 @@ ResetSexFrequency(void)
 }
 
 static void
+StopNearPeds(CCivilianPed *civilian)
+{
+	for (int j = 0; j < civilian->m_numNearPeds; ++j) {
+		CPed *nearPed = civilian->m_nearPeds[j];
+		if (nearPed->m_nPedType == civilian->m_nPedType && nearPed->m_nPedState == PED_WANDER_PATH) {
+			nearPed->SetPedState(PED_UNKNOWN);
+		}
+	}
+}
+
+static void
 StandWithNearPeds(CCivilianPed *civilian)
 {
 	int pedsInSameState = 0;
@@ -349,19 +403,41 @@ StandWithNearPeds(CCivilianPed *civilian)
 		}
 	}
 	if (pedsInSameState < 5) {
-		for (int j = 0; j < civilian->m_numNearPeds; ++j) {
-			CPed *nearPed = civilian->m_nearPeds[j];
-			if (nearPed->m_nPedType == civilian->m_nPedType && nearPed->m_nPedState == PED_WANDER_PATH) {
-				nearPed->SetPedState(PED_UNKNOWN);
-			}
-		}
+		StopNearPeds(civilian);
+	}
+}
+
+static bool
+IsGoingToArea(CCivilianPed *civilian)
+{
+	return civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA;
+}
+
+static bool
+IsFollowingMovingPed(CCivilianPed *civilian)
+{
+	return civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
+		&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL;
+}
+
+static void
+GoOnWithObjective(CCivilianPed *civilian)
+{
+	if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
+		FollowInFormation(civilian);
+	} else if (IsFollowingMovingPed(civilian)) {
+		civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
+	} else if (IsGoingToArea(civilian)) {
+		civilian->SetIdle();
+	} else {
+		civilian->RestorePreviousState();
 	}
 }
 
 static void
 ArriveAtSeekPosition(CCivilianPed *civilian)
 {
-	if ((civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) && civilian->m_pNextPathNode) {
+	if (IsGoingToArea(civilian) && civilian->m_pNextPathNode) {
 		civilian->m_pNextPathNode = nil;
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 	} else if (civilian->bRunningToPhone && civilian->m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
@@ -384,16 +460,7 @@ ArriveAtSeekPosition(CCivilianPed *civilian)
 		}
 #endif
 	} else if (civilian->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && civilian->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-		if (civilian->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
-			FollowInFormation(civilian);
-		} else if (civilian->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT
-			&& civilian->m_pedInObjective && civilian->m_pedInObjective->m_nMoveState != PEDMOVE_STILL) {
-			civilian->SetMoveState(civilian->m_pedInObjective->m_nMoveState);
-		} else if (civilian->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || civilian->m_objective == OBJECTIVE_RUN_TO_AREA) {
-			civilian->SetIdle();
-		} else {
-			civilian->RestorePreviousState();
-		}
+		GoOnWithObjective(civilian);
 	}
 }
 
@@ -414,6 +481,12 @@ LeaveCarHealthy(CCivilianPed *civilian)
 	civilian->SetObjective(OBJECTIVE_LEAVE_CAR, civilian->m_pMyVehicle);
 }
 
+static bool
+IsOffRoad(const CColPoint &foundCol)
+{
+	return foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT;
+}
+
 static void
 RideInParkedCar(CCivilianPed *civilian)
 {
@@ -424,7 +497,7 @@ RideInParkedCar(CCivilianPed *civilian)
 		foundCol, foundEnt, true, false, false, false, false, false, nil);
 
 	if (civilian->m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
-		&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
+		&& IsOffRoad(foundCol)) {
 
 		if (civilian->m_pMyVehicle->CarHasRoof()) {
 			civilian->m_pMyVehicle->ApplyTurnForce(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(-0.8f, -1.2f) * civilian->m_fMass,
@@ -446,6 +519,18 @@ IsPlayerDriving(CCivilianPed *civilian)
 {
 	return civilian->m_nPedState == PED_DRIVING
 		&& civilian->m_pMyVehicle->pDriver && civilian->m_pMyVehicle->pDriver->IsPlayer() && civilian->m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING;
+}
+
+static void
+RideWithPlayer(CCivilianPed *civilian)
+{
+	if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
+		if (IsPlayerDriving(civilian)) {
+			RideInParkedCar(civilian);
+		} else {
+			LeaveUnsuitedCar(civilian);
+		}
+	}
 }
 
 void
@@ -508,13 +593,7 @@ CCivilianPed::ProcessControl(void)
 			if (CWorld::Players[CWorld::PlayerInFocus].m_pHooker != this)
 				break;
 
-			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexFrequencyUpdateTime) {
-				if (IsPlayerDriving(this)) {
-					RideInParkedCar(this);
-				} else {
-					LeaveUnsuitedCar(this);
-				}
-			}
+			RideWithPlayer(this);
 
 			if (CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nNextSexMoneyUpdateTime) {
 				PayHooker();

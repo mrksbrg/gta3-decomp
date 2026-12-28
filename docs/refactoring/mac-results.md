@@ -17,6 +17,7 @@
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
 - **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
+- **Round 43** takes campaign/mac-05 at d33e9b991.
 - **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 - **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 

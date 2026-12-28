@@ -150,32 +150,38 @@ IsCarOfQuickSave(CVehicle *pVehicle)
 #endif
 
 static void
+CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
+{
+	bool bHasPassenger = HasPassenger(pVehicle);
+#ifdef MISSION_REPLAY
+	bool bForceSaving = IsCarOfQuickSave(pVehicle);
+#ifdef FIX_BUGS
+	if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
+#else
+	if (!pVehicle->pDriver && !bHasPassenger) {
+#endif
+		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
+			++nNumCars;
+		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
+			++nNumBoats;
+#else
+	if (!pVehicle->pDriver && !bHasPassenger) {
+		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+			++nNumCars;
+		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+			++nNumBoats;
+#endif
+	}
+}
+
+static void
 CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 {
 	for (int i = 0; i < nPoolSize; i++) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = HasPassenger(pVehicle);
-#ifdef MISSION_REPLAY
-		bool bForceSaving = IsCarOfQuickSave(pVehicle);
-#ifdef FIX_BUGS
-		if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
-#else
-		if (!pVehicle->pDriver && !bHasPassenger) {
-#endif
-			if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
-				++nNumCars;
-			if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
-				++nNumBoats;
-#else
-		if (!pVehicle->pDriver && !bHasPassenger) {
-			if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
-				++nNumCars;
-			if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
-				++nNumBoats;
-#endif
-		}
+		CountMissionVehicle(pVehicle, nNumCars, nNumBoats);
 	}
 }
 
@@ -205,7 +211,7 @@ INITSAVEBUF
 #endif
 #ifdef COMPATIBLE_SAVES
 #ifdef MISSION_REPLAY
-			if (IsCarOrBoat(pVehicle) && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving)) {
+			if (IsCarOrBoat(pVehicle) && IsKeptInSave(pVehicle, bForceSaving)) {
 #else
 			if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
 #endif
@@ -213,7 +219,7 @@ INITSAVEBUF
 			}
 #else
 #ifdef MISSION_REPLAY
-			if (pVehicle->IsCar() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving)) {
+			if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving)) {
 #else
 			if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
 #endif
@@ -224,7 +230,7 @@ INITSAVEBUF
 				SkipSaveBuf(buf, sizeof(CAutomobile));
 			}
 #ifdef MISSION_REPLAY
-			if (pVehicle->IsBoat() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving)) {
+			if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving)) {
 #else
 			if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
 #endif

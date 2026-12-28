@@ -220,3 +220,10 @@ src/audio/sampman_milesPlay.cpp,src/audio/sampman_milesChannels.cpp,b25316525e
 src/audio/sampman_milesLoudness.cpp,src/audio/sampman_milesChannels.cpp,38f55fb673
 src/audio/sampman_milesReverb.cpp,src/audio/sampman_milesChannels.cpp,1dc2a1b1a8
 src/core/StreamingInit.cpp,src/core/Streaming.cpp,6e7b83af39
+src/control/CarAIOccupants.cpp,src/control/CarAI.cpp,acf5650092
+src/control/CarAIWanted.cpp,src/control/CarAI.cpp,77193124f3
+src/control/CarAISiren.cpp,src/control/CarAI.cpp,43effe4509
+src/control/CarAIChase.cpp,src/control/CarAI.cpp,d5fd39ca31
+src/control/CarAIChase.h,src/control/CarAI.cpp,d5fd39ca31
+src/control/CarAIDestination.cpp,src/control/CarAI.cpp,b156be7bdc
+src/control/CarAIDestination.h,src/control/CarAI.cpp,b156be7bdc

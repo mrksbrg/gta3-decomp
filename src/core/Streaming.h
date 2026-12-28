@@ -72,6 +72,8 @@ struct CStreamingChannel
 class CDirectory;
 class CPtrList;
 
+struct StreamedArea;
+
 class CStreaming
 {
 public:
@@ -176,7 +178,7 @@ public:
 	static void UpdateMemoryUsed(void);
 
 	static void AddModelsToRequestList(const CVector &pos);
-	static void ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax);
+	static void ProcessEntitiesInSectorList(CPtrList &list, const StreamedArea &area);
 	static void ProcessEntitiesInSectorList(CPtrList &list);
 	static void DeleteFarAwayRwObjects(const CVector &pos);
 	static void DeleteAllRwObjects(void);

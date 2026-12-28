@@ -401,6 +401,133 @@ ShowDamage(CBoat *boat)
 	ShowSmoke(boat, speedSq, smokePos, smokeDir);
 }
 
+static void
+SpraySides(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+	float speed = boat->m_vecMoveSpeed.Magnitude();
+	float splash1Size = speed;
+	float splash2Size = float(boat->m_nDeltaVolumeUnderWater) * 0.005f * 0.2f;
+	float front = 0.9f * boat->GetColModel()->boundingBox.max.y;
+	if(splash1Size > 0.75f) splash1Size = 0.75f;
+
+	CVector dir, pos;
+
+	// right
+#ifdef PC_PARTICLE
+	dir = -0.5f*boat->m_vecMoveSpeed;
+	dir.z += 0.1f*speed;
+	dir += 0.5f*boat->GetRight()*speed;
+	pos = front*boat->GetForward() + 0.5f*boat->GetRight() + boat->GetPosition() + boat->m_vecBuoyancePoint;
+	CWaterLevel::GetWaterLevel(pos, &pos.z, true);
+#else
+	dir = 0.3f*boat->m_vecMoveSpeed;
+	dir.z += 0.05f*speed;
+	dir += 0.5f*boat->GetRight()*speed;
+	pos = (boat->GetPosition() + boat->m_vecBuoyancePoint) + (1.5f*boat->GetRight());
+#endif
+			
+#ifdef PC_PARTICLE
+	CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, 0.75f * dir, nil, splash1Size, splashColor,
+		CGeneral::GetRandomNumberInRange(0, 30),
+		CGeneral::GetRandomNumberInRange(0, 90), 1);
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size, jetColor);
+#else
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size);
+#endif
+			
+
+	// left
+#ifdef PC_PARTICLE
+	dir = -0.5f*boat->m_vecMoveSpeed;
+	dir.z += 0.1f*speed;
+	dir -= 0.5f*boat->GetRight()*speed;
+	pos = front*boat->GetForward() - 0.5f*boat->GetRight() + boat->GetPosition() + boat->m_vecBuoyancePoint;
+	CWaterLevel::GetWaterLevel(pos, &pos.z, true);
+#else
+	dir = 0.3f*boat->m_vecMoveSpeed;
+	dir.z += 0.05f*speed;
+	dir -= 0.5f*boat->GetRight()*speed;
+	pos = (boat->GetPosition() + boat->m_vecBuoyancePoint) - (1.5f*boat->GetRight());
+#endif
+			
+#ifdef PC_PARTICLE
+	CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, 0.75f * dir, nil, splash1Size, splashColor,
+		CGeneral::GetRandomNumberInRange(0, 30),
+		CGeneral::GetRandomNumberInRange(0, 90), 1);
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size, jetColor);
+#else
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size);
+#endif
+}
+
+static void
+SprayJet(CBoat *boat, const CVector &jetDir, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+	bool cameraHack = IsSeenFromAbove();
+	CVector sternPos = GetSternOffset(boat);
+
+	CVector jetPos = boat->GetPosition() + sternPos;
+	if(cameraHack)
+		jetPos.z = 1.0f;
+	else
+		jetPos.z = 0.0f;
+
+#ifdef PC_PARTICLE
+	CVector wakePos = boat->GetPosition() + sternPos;
+	wakePos.z -= 0.65f;
+#else
+	CVector wakePos = boat->GetPosition() + sternPos;
+	wakePos.z = -0.3f;
+#endif
+
+	CVector wakeDir = 0.75f * jetDir;
+
+	CParticle::AddParticle(PARTICLE_BOAT_THRUSTJET, jetPos, jetDir, nil, 0.0f, jetColor);
+#ifdef PC_PARTICLE
+	CParticle::AddParticle(PARTICLE_CAR_SPLASH, jetPos, 0.25f * jetDir, nil, 1.0f, splashColor,
+		CGeneral::GetRandomNumberInRange(0, 30),
+		CGeneral::GetRandomNumberInRange(0, 90), 3);
+#endif
+	if(!cameraHack)
+		CParticle::AddParticle(PARTICLE_BOAT_WAKE, wakePos, wakeDir, nil, 0.0f, jetColor);
+}
+
+static void
+SplashPropeller(CVector &jetDir, CVector &propellerWorld, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+#ifdef PC_PARTICLE
+	jetDir.z = 0.018f;
+	jetDir.x *= 0.01f;
+	jetDir.y *= 0.01f;
+	propellerWorld.z += 1.5f;
+							
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 1.5f, jetColor);
+#else
+	jetDir.z = 0.018f;
+	jetDir.x *= 0.03f;
+	jetDir.y *= 0.03f;
+	propellerWorld.z += 1.0f;
+							
+	CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 0.0f, jetColor);
+#endif
+							
+#ifdef PC_PARTICLE
+	CParticle::AddParticle(PARTICLE_CAR_SPLASH, propellerWorld, 0.1f * jetDir, nil, 0.5f, splashColor,
+		CGeneral::GetRandomNumberInRange(0, 30),
+		CGeneral::GetRandomNumberInRange(0, 90), 3);
+#endif
+}
+
+static float
+GetSteerFactor(CBoat *boat)
+{
+	float steerFactor = 1.0f - DotProduct(boat->m_vecMoveSpeed, boat->GetForward());
+	if (boat->GetModelIndex() == MI_GHOST)
+		steerFactor = 1.0f - DotProduct(boat->m_vecMoveSpeed, boat->GetForward())*0.3f;
+	if(steerFactor < 0.0f) steerFactor = 0.0f;
+	return steerFactor;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -483,10 +610,7 @@ CBoat::ProcessControl(void)
 		if(IsUnderWay(this)){
 			LeaveWake(this);
 
-			float steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward());
-			if (GetModelIndex() == MI_GHOST)
-				steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward())*0.3f;
-			if(steerFactor < 0.0f) steerFactor = 0.0f;
+			float steerFactor = GetSteerFactor(this);
 
 			CVector propeller = GetPropellerOffset(this);
 			CVector propellerWorld = GetPosition() + propeller;
@@ -507,55 +631,9 @@ CBoat::ProcessControl(void)
 					CVector jetDir = -0.04f * force;
 					if(m_fGasPedal > 0.0f){
 						if(GetStatus() == STATUS_PLAYER){
-							bool cameraHack = IsSeenFromAbove();
-							CVector sternPos = GetSternOffset(this);
-
-							CVector jetPos = GetPosition() + sternPos;
-							if(cameraHack)
-								jetPos.z = 1.0f;
-							else
-								jetPos.z = 0.0f;
-
-#ifdef PC_PARTICLE
-							CVector wakePos = GetPosition() + sternPos;
-							wakePos.z -= 0.65f;
-#else
-							CVector wakePos = GetPosition() + sternPos;
-							wakePos.z = -0.3f;
-#endif
-
-							CVector wakeDir = 0.75f * jetDir;
-
-							CParticle::AddParticle(PARTICLE_BOAT_THRUSTJET, jetPos, jetDir, nil, 0.0f, jetColor);
-#ifdef PC_PARTICLE
-							CParticle::AddParticle(PARTICLE_CAR_SPLASH, jetPos, 0.25f * jetDir, nil, 1.0f, splashColor,
-								CGeneral::GetRandomNumberInRange(0, 30),
-								CGeneral::GetRandomNumberInRange(0, 90), 3);
-#endif
-							if(!cameraHack)
-								CParticle::AddParticle(PARTICLE_BOAT_WAKE, wakePos, wakeDir, nil, 0.0f, jetColor);
+							SprayJet(this, jetDir, splashColor, jetColor);
 						}else if((CTimer::GetFrameCounter() + m_randomSeed) & 1){
-#ifdef PC_PARTICLE
-							jetDir.z = 0.018f;
-							jetDir.x *= 0.01f;
-							jetDir.y *= 0.01f;
-							propellerWorld.z += 1.5f;
-							
-							CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 1.5f, jetColor);
-#else
-							jetDir.z = 0.018f;
-							jetDir.x *= 0.03f;
-							jetDir.y *= 0.03f;
-							propellerWorld.z += 1.0f;
-							
-							CParticle::AddParticle(PARTICLE_BOAT_SPLASH, propellerWorld, jetDir, nil, 0.0f, jetColor);
-#endif
-							
-#ifdef PC_PARTICLE
-							CParticle::AddParticle(PARTICLE_CAR_SPLASH, propellerWorld, 0.1f * jetDir, nil, 0.5f, splashColor,
-								CGeneral::GetRandomNumberInRange(0, 30),
-								CGeneral::GetRandomNumberInRange(0, 90), 3);
-#endif
+							SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
 						}
 					}
 				}else if(!onLand){
@@ -587,60 +665,7 @@ CBoat::ProcessControl(void)
 		if(m_nDeltaVolumeUnderWater > 120)
 #endif
 		{
-			float speed = m_vecMoveSpeed.Magnitude();
-			float splash1Size = speed;
-			float splash2Size = float(m_nDeltaVolumeUnderWater) * 0.005f * 0.2f;
-			float front = 0.9f * GetColModel()->boundingBox.max.y;
-			if(splash1Size > 0.75f) splash1Size = 0.75f;
-
-			CVector dir, pos;
-
-			// right
-#ifdef PC_PARTICLE
-			dir = -0.5f*m_vecMoveSpeed;
-			dir.z += 0.1f*speed;
-			dir += 0.5f*GetRight()*speed;
-			pos = front*GetForward() + 0.5f*GetRight() + GetPosition() + m_vecBuoyancePoint;
-			CWaterLevel::GetWaterLevel(pos, &pos.z, true);
-#else
-			dir = 0.3f*m_vecMoveSpeed;
-			dir.z += 0.05f*speed;
-			dir += 0.5f*GetRight()*speed;
-			pos = (GetPosition() + m_vecBuoyancePoint) + (1.5f*GetRight());
-#endif
-			
-#ifdef PC_PARTICLE
-			CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, 0.75f * dir, nil, splash1Size, splashColor,
-				CGeneral::GetRandomNumberInRange(0, 30),
-				CGeneral::GetRandomNumberInRange(0, 90), 1);
-			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size, jetColor);
-#else
-			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size);
-#endif
-			
-
-			// left
-#ifdef PC_PARTICLE
-			dir = -0.5f*m_vecMoveSpeed;
-			dir.z += 0.1f*speed;
-			dir -= 0.5f*GetRight()*speed;
-			pos = front*GetForward() - 0.5f*GetRight() + GetPosition() + m_vecBuoyancePoint;
-			CWaterLevel::GetWaterLevel(pos, &pos.z, true);
-#else
-			dir = 0.3f*m_vecMoveSpeed;
-			dir.z += 0.05f*speed;
-			dir -= 0.5f*GetRight()*speed;
-			pos = (GetPosition() + m_vecBuoyancePoint) - (1.5f*GetRight());
-#endif
-			
-#ifdef PC_PARTICLE
-			CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, 0.75f * dir, nil, splash1Size, splashColor,
-				CGeneral::GetRandomNumberInRange(0, 30),
-				CGeneral::GetRandomNumberInRange(0, 90), 1);
-			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size, jetColor);
-#else
-			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, pos, dir, nil, splash2Size);
-#endif
+			SpraySides(this, splashColor, jetColor);
 		}
 
 		m_fPrevVolumeUnderWater = m_fVolumeUnderWater;
