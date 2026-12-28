@@ -850,3 +850,4 @@ lap2-848,src/weapons/BulletInfo.cpp,smell one function moves the bullet and deci
 lap2-849,src/collision/CollisionModels.cpp,"smell one function does every kind of collision of two models, twice",2026-12-28 06:54,7b45192266,5.77,5,2026-12-28 06:58,7b01534365,5.97,kept,5.95
 lap2-850,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 07:00,1a64522ba2,8.55,3,2026-12-28 07:13,6061df47da,8.74,undone,8.95
 lap2-851,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 07:25,cafcf5de71,8.55,4,2026-12-28 07:45,1a1eb87978,8.99,kept,8.95
+lap2-852,src/vehicles/VehicleFlying.cpp,smell the function for planes chooses between two kinds of plane at every step,2026-12-28 07:46,5b7d913c66,8.99,,,,,open,9.9
