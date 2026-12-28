@@ -38,6 +38,17 @@ static uint8 fakeSPR[16*1024];
 #endif
 #endif
 
+#ifndef VU_COLLISION
+static void
+TransformSpheres(const CColModel &model, const CMatrix &matrix, CColSphere *spheres)
+{
+	for(int i = 0; i < model.numSpheres; i++){
+		CColSphere &s = model.spheres[i];
+		spheres[i].Set(s.radius, matrix * s.center, s.surface, s.piece);
+	}
+}
+#endif
+
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -385,10 +396,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	matBA *= matrixB;
 
 	// transform modelA's spheres and lines to B space
-	for(i = 0; i < modelA.numSpheres; i++){
-		CColSphere &s = modelA.spheres[i];
-		aSpheresA[i].Set(s.radius, matAB * s.center, s.surface, s.piece);
-	}
+	TransformSpheres(modelA, matAB, aSpheresA);
 	for(i = 0; i < modelA.numLines; i++)
 		aLinesA[i].Set(matAB * modelA.lines[i].p0, matAB * modelA.lines[i].p1);
 
