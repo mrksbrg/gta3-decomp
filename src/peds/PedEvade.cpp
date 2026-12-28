@@ -288,6 +288,32 @@ ReportRecklessDriving(CPed *ped, CPhysical *reason, CVehicle *veh)
 #endif
 }
 
+#ifdef FIX_BUGS
+static void
+TurnAwayFromCar(CVehicle *veh, float &angleToFace)
+{
+	float vehDirection = CGeneral::GetRadianAngleBetweenPoints(
+		veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y,
+		0.0f, 0.0f);
+
+	// Let's turn our back to the "reason"
+	angleToFace += PI;
+
+	if (angleToFace > PI)
+		angleToFace -= 2 * PI;
+
+	// We don't want to dive towards car's direction
+	float dangerZone = angleToFace - vehDirection;
+	dangerZone = CGeneral::LimitRadianAngle(dangerZone);
+
+	// So, add or subtract 90deg (jump to left/right) according to that
+	if (dangerZone > 0.0f)
+		angleToFace = 0.5f * PI + vehDirection;
+	else
+		angleToFace = vehDirection - 0.5f * PI;
+}
+#endif
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -325,25 +351,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 
 		// FIX: Peds no more dive into cars. Taken from SetEvasiveStep, last if statement inverted
 #ifdef FIX_BUGS
-		float vehDirection = CGeneral::GetRadianAngleBetweenPoints(
-			veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y,
-			0.0f, 0.0f);
-
-		// Let's turn our back to the "reason"
-		angleToFace += PI;
-
-		if (angleToFace > PI)
-			angleToFace -= 2 * PI;
-
-		// We don't want to dive towards car's direction
-		float dangerZone = angleToFace - vehDirection;
-		dangerZone = CGeneral::LimitRadianAngle(dangerZone);
-
-		// So, add or subtract 90deg (jump to left/right) according to that
-		if (dangerZone > 0.0f)
-			angleToFace = 0.5f * PI + vehDirection;
-		else
-			angleToFace = vehDirection - 0.5f * PI;
+		TurnAwayFromCar(veh, angleToFace);
 #endif
 
 		neededTurn = GetTurnTo(this, angleToFace);
