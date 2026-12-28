@@ -69,6 +69,22 @@ SetSpeedOfMoveAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
 	}
 }
 
+static void
+FadePartialAnims(CPed *ped)
+{
+	for (CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_PARTIAL);
+		assoc; assoc = RpAnimBlendGetNextAssociation(assoc, ASSOC_PARTIAL)) {
+
+		if (!(assoc->flags & ASSOC_FADEOUTWHENDONE)) {
+			assoc->blendDelta = -2.0f;
+			assoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+	}
+
+	ped->ClearAimFlag();
+	ped->ClearLookFlag();
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -118,17 +134,7 @@ CPed::SetMoveAnim(void)
 	if (!animAssoc) {
 		m_nStoredMoveState = m_nMoveState;
 		if (IsMovingOnFoot(this)) {
-			for (CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_PARTIAL);
-				assoc; assoc = RpAnimBlendGetNextAssociation(assoc, ASSOC_PARTIAL)) {
-
-				if (!(assoc->flags & ASSOC_FADEOUTWHENDONE)) {
-					assoc->blendDelta = -2.0f;
-					assoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
-
-			ClearAimFlag();
-			ClearLookFlag();
+			FadePartialAnims(this);
 		}
 
 		switch (m_nMoveState) {
