@@ -112,16 +112,22 @@ ReverseAfterStanding(CVehicle *pVehicle, float flatSpeed)
 }
 
 static void
+ReverseUnlessStopping(CVehicle *pVehicle, float flatSpeed)
+{
+	if (WantsToGetSomewhere(pVehicle)){
+		if (pVehicle->AutoPilot.m_nDrivingStyle != DRIVINGSTYLE_STOP_FOR_CARS
+			) {
+			ReverseAfterStanding(pVehicle, flatSpeed);
+		}
+	}
+}
+
+static void
 ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 {
 	if (pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
 		if (pVehicle->AutoPilot.m_nCarMission != MISSION_NONE){
-			if (WantsToGetSomewhere(pVehicle)){
-				if (pVehicle->AutoPilot.m_nDrivingStyle != DRIVINGSTYLE_STOP_FOR_CARS
-					) {
-					ReverseAfterStanding(pVehicle, flatSpeed);
-				}
-			}
+			ReverseUnlessStopping(pVehicle, flatSpeed);
 		}
 	}
 }
@@ -134,19 +140,37 @@ HasJustWaitedTooLong(CVehicle *pVehicle)
 }
 
 static void
+ReverseOutOfJam(CVehicle *pVehicle)
+{
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 400;
+}
+
+static bool
+IsStuckInJam(CVehicle *pVehicle)
+{
+	return HasJustWaitedTooLong(pVehicle) &&
+		pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE &&
+		!CTrafficLights::ShouldCarStopForBridge(pVehicle);
+}
+
+static void
 LeaveJamAfterLongWait(CVehicle *pVehicle)
 {
 	if ((pVehicle->m_randomSeed & 7) == 0){
-		if (HasJustWaitedTooLong(pVehicle) &&
-		  pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE &&
-		  !CTrafficLights::ShouldCarStopForBridge(pVehicle)){
-			pVehicle->SetStatus(STATUS_PHYSICS);
-			CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 400;
+		if (IsStuckInJam(pVehicle)){
+			ReverseOutOfJam(pVehicle);
 		}
 	}
+}
+
+static bool
+IsPlayerInFasterCar(CVehicle *pVehicle)
+{
+	return FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude();
 }
 
 static void
@@ -158,7 +182,7 @@ LetFasterPlayerCatchUp(CVehicle *pVehicle)
 		case MISSION_RAMPLAYER_CLOSE:
 		case MISSION_BLOCKPLAYER_FARAWAY:
 		case MISSION_BLOCKPLAYER_CLOSE:
-			if (FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude()){
+			if (IsPlayerInFasterCar(pVehicle)){
 				WaitForPlayerBehind(pVehicle);
 			}
 			break;
@@ -256,9 +280,9 @@ SetSpeedOfPoliceChase(CVehicle *pVehicle)
 	}
 }
 
-void CCarAI::UpdateCarAI(CVehicle* pVehicle)
+static void
+ActByStatus(CVehicle *pVehicle)
 {
-	SetSpeedOfPoliceChase(pVehicle);
 	switch (pVehicle->GetStatus()){
 	case STATUS_PLAYER:
 	case STATUS_PLAYER_PLAYBACKFROMBUFFER:
@@ -279,17 +303,35 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nCruiseSpeed = 0;
 		break;
 	}
-	float flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
-	if (flatSpeed > SQR(0.018f)){
-		pVehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
-		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-	}
-	ReverseWhenStuck(pVehicle, flatSpeed);
-	LeaveJamAfterLongWait(pVehicle);
+}
+
+static void
+WaitOnRoof(CVehicle *pVehicle)
+{
 	if (pVehicle->GetUp().z < -0.7f){
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
 		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
 	}
+}
+
+static void
+NoteThatCarMoves(CVehicle *pVehicle, float flatSpeed)
+{
+	if (flatSpeed > SQR(0.018f)){
+		pVehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
+		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+	}
+}
+
+void CCarAI::UpdateCarAI(CVehicle* pVehicle)
+{
+	SetSpeedOfPoliceChase(pVehicle);
+	ActByStatus(pVehicle);
+	float flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
+	NoteThatCarMoves(pVehicle, flatSpeed);
+	ReverseWhenStuck(pVehicle, flatSpeed);
+	LeaveJamAfterLongWait(pVehicle);
+	WaitOnRoof(pVehicle);
 	LetFasterPlayerCatchUp(pVehicle);
 	WaitNearPlayerToKill(pVehicle);
 	ChangeSirenAtTimes(pVehicle);

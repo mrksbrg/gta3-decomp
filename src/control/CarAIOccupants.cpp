@@ -12,6 +12,14 @@ SetupThreePassengers(CVehicle *pVehicle)
 		pVehicle->SetupPassenger(i);
 }
 
+static void
+SetUpOfficers(CVehicle *pVehicle)
+{
+	pVehicle->SetUpDriver();
+	if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 1)
+		pVehicle->SetupPassenger(0);
+}
+
 void CCarAI::AddPoliceCarOccupants(CVehicle* pVehicle)
 {
 	if (pVehicle->bOccupantsHaveBeenGenerated)
@@ -26,9 +34,7 @@ void CCarAI::AddPoliceCarOccupants(CVehicle* pVehicle)
 	case MI_POLICE:
 	case MI_RHINO:
 	case MI_BARRACKS:
-		pVehicle->SetUpDriver();
-		if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 1)
-			pVehicle->SetupPassenger(0);
+		SetUpOfficers(pVehicle);
 		return;
 	default:
 		return;

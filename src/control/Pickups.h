@@ -51,6 +51,7 @@ private:
 	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
 	void DropPackageInWater(float &waterLevel);
 	void TakeCollectable(int playerId, bool &result);
+	void ExplodeMine(void);
 	void UpdateMine(CVehicle *vehicle, bool &result);
 	void GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
 };
@@ -136,6 +137,7 @@ class CPacManPickups
 	static CVector LastPickUpCoors;
 	static int PillsEatenInRace;
 	static bool bPMActive;
+	static void UpdatePickupsOfFrame();
 public:
 	static void Init(void);
 	static void Update(void);
