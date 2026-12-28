@@ -14,13 +14,20 @@ TakeAwayStar(CPlayerPed *player)
 	player->SetWantedLevel(level);
 }
 
-bool
-CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
+static CPlayerPed*
+FindPlayerToReward(int playerIndex)
 {
 	CPlayerPed *player;
 
 	if (playerIndex <= 0) player = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 	else player = CWorld::Players[playerIndex].m_pPed;
+	return player;
+}
+
+bool
+CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
+{
+	CPlayerPed *player = FindPlayerToReward(playerIndex);
 
 	if (modelIndex == MI_PICKUP_ADRENALINE) {
 		player->m_bAdrenalineActive = true;
