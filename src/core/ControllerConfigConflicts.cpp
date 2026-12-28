@@ -170,51 +170,57 @@ bool CControllerConfigManager::IsAnyVehicleActionAssignedToMouseKey(int32 key)
 #undef CHECK_ACTION
 #endif
 
+static void
+DeleteMatchingControlsOfAction(CControllerConfigManager *self, e_ControllerAction action, int32 key, eControllerType type)
+{
+	switch (self->GetActionType(action))
+	{
+	case ACTIONTYPE_1RSTPERSON:
+		self->DeleteMatchingCommonControls           (action, key, type);
+		self->DeleteMatching1rstPersonControls       (action, key, type);
+		self->DeleteMatching1rst3rdPersonControls    (action, key, type);
+		break;
+	case ACTIONTYPE_3RDPERSON:
+		self->DeleteMatching3rdPersonControls        (action, key, type);
+		self->DeleteMatchingCommonControls           (action, key, type);
+		self->DeleteMatchingVehicle_3rdPersonControls(action, key, type);
+		self->DeleteMatching1rst3rdPersonControls    (action, key, type);
+		break;
+	case ACTIONTYPE_VEHICLE:
+		self->DeleteMatchingVehicleControls          (action, key, type);
+		self->DeleteMatchingCommonControls           (action, key, type);
+		self->DeleteMatchingVehicle_3rdPersonControls(action, key, type);
+		break;
+	case ACTIONTYPE_VEHICLE_3RDPERSON:
+		self->DeleteMatching3rdPersonControls        (action, key, type);
+		self->DeleteMatchingVehicleControls          (action, key, type);
+		self->DeleteMatchingCommonControls           (action, key, type);
+		self->DeleteMatching1rst3rdPersonControls    (action, key, type);
+		break;
+	case ACTIONTYPE_1RST3RDPERSON:
+		self->DeleteMatching1rstPersonControls       (action, key, type);
+		self->DeleteMatching3rdPersonControls        (action, key, type);
+		self->DeleteMatchingCommonControls           (action, key, type);
+		self->DeleteMatchingVehicle_3rdPersonControls(action, key, type);
+		self->DeleteMatching1rst3rdPersonControls    (action, key, type);
+		break;
+	case ACTIONTYPE_COMMON:
+		self->DeleteMatching1rstPersonControls       (action, key, type);
+		self->DeleteMatching3rdPersonControls        (action, key, type);
+		self->DeleteMatchingVehicleControls          (action, key, type);
+		self->DeleteMatchingVehicle_3rdPersonControls(action, key, type);
+		self->DeleteMatchingCommonControls           (action, key, type);
+		self->DeleteMatching1rst3rdPersonControls    (action, key, type);
+		break;
+	default: break;
+	}
+}
+
 void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction action, int32 key, eControllerType type)
 {
 	if (!GetIsKeyBlank(key, type))
 	{
-		switch (GetActionType(action))
-		{
-		case ACTIONTYPE_1RSTPERSON:
-			DeleteMatchingCommonControls           (action, key, type);
-			DeleteMatching1rstPersonControls       (action, key, type);
-			DeleteMatching1rst3rdPersonControls    (action, key, type);
-			break;
-		case ACTIONTYPE_3RDPERSON:
-			DeleteMatching3rdPersonControls        (action, key, type);
-			DeleteMatchingCommonControls           (action, key, type);
-			DeleteMatchingVehicle_3rdPersonControls(action, key, type);
-			DeleteMatching1rst3rdPersonControls    (action, key, type);
-			break;
-		case ACTIONTYPE_VEHICLE:
-			DeleteMatchingVehicleControls          (action, key, type);
-			DeleteMatchingCommonControls           (action, key, type);
-			DeleteMatchingVehicle_3rdPersonControls(action, key, type);
-			break;
-		case ACTIONTYPE_VEHICLE_3RDPERSON:
-			DeleteMatching3rdPersonControls        (action, key, type);
-			DeleteMatchingVehicleControls          (action, key, type);
-			DeleteMatchingCommonControls           (action, key, type);
-			DeleteMatching1rst3rdPersonControls    (action, key, type);
-			break;
-		case ACTIONTYPE_1RST3RDPERSON:
-			DeleteMatching1rstPersonControls       (action, key, type);
-			DeleteMatching3rdPersonControls        (action, key, type);
-			DeleteMatchingCommonControls           (action, key, type);
-			DeleteMatchingVehicle_3rdPersonControls(action, key, type);
-			DeleteMatching1rst3rdPersonControls    (action, key, type);
-			break;
-		case ACTIONTYPE_COMMON:
-			DeleteMatching1rstPersonControls       (action, key, type);
-			DeleteMatching3rdPersonControls        (action, key, type);
-			DeleteMatchingVehicleControls          (action, key, type);
-			DeleteMatchingVehicle_3rdPersonControls(action, key, type);
-			DeleteMatchingCommonControls           (action, key, type);
-			DeleteMatching1rst3rdPersonControls    (action, key, type);
-			break;
-		default: break;
-		}
+		DeleteMatchingControlsOfAction(this, action, key, type);
 	}
 }
 
