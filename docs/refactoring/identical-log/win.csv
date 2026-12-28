@@ -52,3 +52,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,J,CRunningScript::ProcessCommands200To299,src/control/ScriptCommands200.cpp,refused,19.44.35215,d06a7ceb3560,src/control/ScriptCommands200.cpp:366 is outside functions and no plain declaration: struct CommandHandler
+2026-12-28,,J,CRunningScript::ProcessCommands200To299,src/control/ScriptCommands200.cpp,refused,19.44.35215,d06a7ceb3560,src/control/ScriptCommands200.cpp:366 is outside functions and no plain declaration: struct CommandHandler
