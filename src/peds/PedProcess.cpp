@@ -545,6 +545,34 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 }
 
 void
+CPed::BumpIntoPed(CEntity *collidingEnt)
+{
+	CollideWithPed((CPed*)collidingEnt);
+	if (((CPed*)collidingEnt)->IsPlayer()) {
+		CPlayerPed *player = ((CPlayerPed*)collidingEnt);
+		Say(SOUND_PED_CHAT);
+		if (m_nMoveState > PEDMOVE_STILL && player->IsPedInControl()) {
+			if (player->m_fMoveSpeed < 1.0f) {
+				if (!player->bIsLooking) {
+					if (CTimer::GetTimeInMilliseconds() > player->m_lookTimer) {
+						player->AnnoyPlayerPed(false);
+						player->SetLookFlag(this, true);
+						player->SetLookTimer(1300);
+						eWeaponType weapon = player->GetWeapon()->m_eWeaponType;
+						if (weapon == WEAPONTYPE_UNARMED
+							|| weapon == WEAPONTYPE_BASEBALLBAT
+							|| weapon == WEAPONTYPE_COLT45
+							|| weapon == WEAPONTYPE_UZI) {
+							player->bShakeFist = true;
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+void
 CPed::ProcessControl(void)
 {
 
@@ -701,32 +729,8 @@ CPed::ProcessControl(void)
 					CollideWithVehicle(collidingEnt);
 					break;
 				case ENTITY_TYPE_PED:
-				{
-					CollideWithPed((CPed*)collidingEnt);
-					if (((CPed*)collidingEnt)->IsPlayer()) {
-						CPlayerPed *player = ((CPlayerPed*)collidingEnt);
-						Say(SOUND_PED_CHAT);
-						if (m_nMoveState > PEDMOVE_STILL && player->IsPedInControl()) {
-							if (player->m_fMoveSpeed < 1.0f) {
-								if (!player->bIsLooking) {
-									if (CTimer::GetTimeInMilliseconds() > player->m_lookTimer) {
-										player->AnnoyPlayerPed(false);
-										player->SetLookFlag(this, true);
-										player->SetLookTimer(1300);
-										eWeaponType weapon = player->GetWeapon()->m_eWeaponType;
-										if (weapon == WEAPONTYPE_UNARMED
-											|| weapon == WEAPONTYPE_BASEBALLBAT
-											|| weapon == WEAPONTYPE_COLT45
-											|| weapon == WEAPONTYPE_UZI) {
-											player->bShakeFist = true;
-										}
-									}
-								}
-							}
-						}
-					}
+					BumpIntoPed(collidingEnt);
 					break;
-				}
 				default:
 					break;
 				}
