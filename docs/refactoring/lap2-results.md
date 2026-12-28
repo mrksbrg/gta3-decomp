@@ -8,6 +8,7 @@
 - **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
 - **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
 - **Two more follow** when the tools can check them: values (V) and results (R) in a small struct. Until then `step.py` refuses them.
+- **The steps with J, W and O in your files are yours to draw.** Three first tries passed `step.py`, on campaign/win-try, to take over with `git cherry-pick -n` or only to read: f2b445e65 (J, `ScriptCommands200.cpp`), c6c3f286f (W, `PickupGoods.cpp`, brings `ValueTable.h`) and 33f7bb882 (O, `GaragesDoorModels.cpp`, brings `OneOf.h`). No games have been played with them. Run `step.py` again for your own commit, and never merge that branch.
 - **`Script6.cpp` and the files named `Script...Commands...` needn't wait any longer.** `Script6.cpp` has to be split before its command table.
 
 **New work for you: 159 files of lane mac below 10, with 130 missing points** (2026-12-28 08:44). They are yours in `backlog.csv`, with everything split from them.
