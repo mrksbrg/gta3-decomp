@@ -679,6 +679,26 @@ DragSlider(CMenuManager *menu)
 	}
 }
 
+#ifdef SCROLLABLE_PAGES
+static void
+ScrollLongPage(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	if (menu->m_nTotalListRow > MAX_VISIBLE_OPTION) {
+		bool temp = false;
+		
+		menu->m_nSelectedListRow = menu->m_nCurrOption;
+		
+		// ignore detected back/select states, it's our screen's job
+		menu->ProcessList(temp, temp);
+		
+		// and ignore our screen's goUp/Down, now it's ProcessList's job
+		goUp = false;
+		goDown = false;
+		menu->m_nCurrOption = menu->m_nSelectedListRow;
+	}
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -724,19 +744,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 		
 #ifdef SCROLLABLE_PAGES
-		if (m_nTotalListRow > MAX_VISIBLE_OPTION) {
-			bool temp = false;
-			
-			m_nSelectedListRow = m_nCurrOption;
-			
-			// ignore detected back/select states, it's our screen's job
-			ProcessList(temp, temp);
-			
-			// and ignore our screen's goUp/Down, now it's ProcessList's job
-			goUp = false;
-			goDown = false;
-			m_nCurrOption = m_nSelectedListRow;
-		}
+		ScrollLongPage(this, goUp, goDown);
 		
 		// Prevent sound on scroll. Mouse wheel is now belongs to us!
 		if (!IsWheelScrolling(this))
