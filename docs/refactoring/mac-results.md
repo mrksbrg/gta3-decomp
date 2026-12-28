@@ -1,12 +1,22 @@
-**Take the whole test driver at once** (2026-12-28 00:21): `harness.cpp` is split into 26 more files `src/extras/Harness*.cpp` and `HarnessShared.h`. All 183 games gave the same results, played twice.
+**Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
 
 - **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
 - **Nothing else changes:** you still leave the driver alone.
+
+**Your answers for the batch up to d33e9b991** (2026-12-28 01:25), compared on Windows:
+
+- **All seven new files hold the same compiled code, in the same order:** 5aa62b627 (`CarCtrlSpawnClasses.cpp`), 8dc4c7c9f (`CarCtrlSpawnCurve.cpp`), 465981329 (`WaterLevelTiles.cpp`), 96653a111 (`CarUpdateShake.cpp`), bb0fc24a8 (`CarUpdateFire.cpp`), f67212486 (`CarUpdateDrive.cpp`) and cc22314fc (`SceneEditPlayCommands.cpp`).
+- **9a659f041 is identical,** so it stands by the usual rules and needs no `Trial:` line.
+- **campaign/mac-try-309:** neither step is identical (6c020de03 `Script5Save.cpp`, e94588aec `SpecialFXLights.cpp`). Leave both out.
+- **campaign/mac-try-311:** identical are 7bb65dc57 (`Script5Area.cpp`), ca6a212b7 (`Script5AreaChar.cpp`), 1803f0900 (`Script5AreaPlayer.cpp`) and 7943781e7 (`Script5LocateCarOnly.cpp`): make these on campaign/mac-05, with the draft's commit in the message. The other seven differ: ba175c282, 07148776c, caf9c85b2, d87043a66, caa93b294, b40dea141, 977c86786.
+- **campaign/mac-try-312:** none can be taken. 79fcbaa0c is not identical; f2bf000dc is refused before any comparison, because `WaterLevel.h` gains a struct besides the function; for 78d2d13e1 no proof was possible, as `#ifndef MASTER` in the same function changes with it and an argument is not a plain variable.
+- **campaign/mac-try-308 and 310** are read, no fault seen; they are in `new-recipes.md` with your other drafts. Make no steps of these kinds before the owner's answer.
 
 **Tonight** (2026-12-27 23:55): lane win plays games again, all night.
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 43** takes campaign/mac-05 at d33e9b991.
 - **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 - **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 
