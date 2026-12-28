@@ -48,6 +48,29 @@ HitWallWhileRunning(CPed *ped)
 	}
 }
 
+static void
+MeetObstacleOnWayToTarget(CPed *ped, CEntity *obstacle, float neededTurn)
+{
+	if (ped->m_pedInObjective->IsPlayer()
+		&& (neededTurn < DEGTORAD(20.0f) || ped->m_panicCounter > 10)) {
+		if (ped->CanPedJumpThis(obstacle)) {
+			ped->SetJump();
+		} else if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
+			ped->SetWaitState(WAITSTATE_LOOK_ABOUT, nil);
+		} else {
+			ped->SetWaitState(WAITSTATE_PLAYANIM_TAXI, nil);
+			ped->m_headingRate = 0.0f;
+			ped->SetLookFlag(ped->m_pedInObjective, true);
+			ped->SetLookTimer(3000);
+			ped->Say(SOUND_PED_TAXI_CALL);
+		}
+	} else {
+		ped->m_pLookTarget = ped->m_pedInObjective;
+		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+		ped->TurnBody();
+	}
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -83,24 +106,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 	if (m_pedInObjective &&
 		(m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT)) {
 
-		if (m_pedInObjective->IsPlayer()
-			&& (neededTurn < DEGTORAD(20.0f) || m_panicCounter > 10)) {
-			if (CanPedJumpThis(collidingEnt)) {
-				SetJump();
-			} else if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
-				SetWaitState(WAITSTATE_LOOK_ABOUT, nil);
-			} else {
-				SetWaitState(WAITSTATE_PLAYANIM_TAXI, nil);
-				m_headingRate = 0.0f;
-				SetLookFlag(m_pedInObjective, true);
-				SetLookTimer(3000);
-				Say(SOUND_PED_TAXI_CALL);
-			}
-		} else {
-			m_pLookTarget = m_pedInObjective;
-			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-			TurnBody();
-		}
+		MeetObstacleOnWayToTarget(this, collidingEnt, neededTurn);
 	} else {
 		if (m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && m_nWaitState == WAITSTATE_FALSE) {
 			HitWallWhileRunning(this);
