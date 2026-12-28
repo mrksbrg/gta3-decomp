@@ -60,6 +60,22 @@ MakeRaindrops(CPed *ped, uint32 &nGenerateRaindrops)
 }
 
 static void
+DropWaterCircles(CVector &pos, const CRGBA &color)
+{
+	for(int i = 0; i < 4; i++) {
+#ifdef PC_PARTICLE
+		pos.x += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
+		pos.y += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, 0, 0, 0, 0);
+#else
+		pos.x += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+		pos.y += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos+CVector(0.0f, 0.0f, 1.0f), CVector(0.0f, 0.0f, 0.0f));
+#endif
+	}
+}
+
+static void
 MakeWaterCircles(CPed *ped, uint32 &nGenerateWaterCircles, const CRGBA &color)
 {
 	if (nGenerateWaterCircles && CTimer::GetTimeInMilliseconds() >= nGenerateWaterCircles) {
@@ -70,17 +86,7 @@ MakeWaterCircles(CPed *ped, uint32 &nGenerateWaterCircles, const CRGBA &color)
 
 		if (pos.z != 0.0f) {
 			nGenerateWaterCircles = 0;
-			for(int i = 0; i < 4; i++) {
-#ifdef PC_PARTICLE
-				pos.x += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
-				pos.y += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, 0, 0, 0, 0);
-#else
-				pos.x += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-				pos.y += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos+CVector(0.0f, 0.0f, 1.0f), CVector(0.0f, 0.0f, 0.0f));
-#endif
-			}
+			DropWaterCircles(pos, color);
 		}
 	}
 }
