@@ -97,17 +97,173 @@ IsSplashingNow(float pedSpeed)
 	return pedSpeed > 0.03f && CTimer::GetFrameCounter() % 2 == 0 && pedSpeed > 0.13f;
 }
 
+static void
+CountBloodyFootprints(CPed *ped)
+{
+	if (ped->bDoBloodyFootprints) {
+		if (ped->m_bloodyFootprintCountOrDeathTime > 0 && ped->m_bloodyFootprintCountOrDeathTime < 300) {
+			ped->m_bloodyFootprintCountOrDeathTime--;
+
+			if (ped->m_bloodyFootprintCountOrDeathTime == 0)
+				ped->bDoBloodyFootprints = false;
+		}
+	}
+}
+
+static void
+LeaveBloodyFootprint(CPed *ped, CVector &footPos, const CVector &forward)
+{
+	CVector2D top(forward * 0.26f);
+	CVector2D right(ped->GetRight() * 0.14f);
+
+	CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &footPos,
+		top.x, top.y,
+		right.x, right.y,
+		255, 255, 0, 0, 4.0f, 3000.0f, 1.0f);
+
+	if (ped->m_bloodyFootprintCountOrDeathTime <= 20) {
+		ped->m_bloodyFootprintCountOrDeathTime = 0;
+		ped->bDoBloodyFootprints = false;
+	} else {
+		ped->m_bloodyFootprintCountOrDeathTime -= 20;
+	}
+}
+
+static void
+StirUpGround(CPed *ped, int stepPart, CVector &footPos)
+{
+	if (IsGroundDry()) {
+		if(ped->IsPlayer())
+			particleProduceFootDust(ped, footPos, 0.0f, 4);
+	}
+#ifdef PC_PARTICLE
+	else if(stepPart == 2)
+#else
+	else
+#endif
+	{
+		particleProduceFootSplash(ped, footPos, 0.15f, 4);
+	}
+}
+
+static void
+MakeFootstep(CPed *ped, int stepPart)
+{
+	DMAudio.PlayOneShot(ped->m_audioEntityId, stepPart == 1 ? SOUND_STEP_START : SOUND_STEP_END, 1.0f);
+	CVector footPos(0.0f, 0.0f, 0.0f);
+	ped->TransformToNode(footPos, stepPart == 1 ? PED_FOOTL : PED_FOOTR);
+
+	CVector forward = ped->GetForward();
+
+	footPos.z -= 0.1f;
+	footPos += 0.2f * forward;
+
+	if (ped->bDoBloodyFootprints) {
+		LeaveBloodyFootprint(ped, footPos, forward);
+	}
+	StirUpGround(ped, stepPart, footPos);
+}
+
+static void
+SplashInWater(CPed *ped, float pedSpeed)
+{
+#ifdef PC_PARTICLE
+	float particleSize = pedSpeed * 2.0f;
+
+	if (particleSize < 0.25f)
+		particleSize = 0.25f;
+
+	if (particleSize > 0.75f)
+		particleSize = 0.75f;
+
+	CVector particlePos = ped->GetPosition() + ped->GetForward() * 0.3f;
+	particlePos.z -= 1.2f;
+
+	CVector particleDir = ped->m_vecMoveSpeed * -0.75f;
+
+	particleDir.z = CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
+	CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos, particleDir, nil, 0.8f * particleSize, CRGBA(155,155,185,128), 0, 0, 0, 0);
+
+	particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
+	CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, particlePos, particleDir, nil, particleSize, CRGBA(255,255,255,255), 0, 0, 0, 0);
+#else
+	CVector particlePos = (ped->GetPosition() - 0.3f * ped->GetUp()) + ped->GetForward()*0.3f;
+	CVector particleDir = ped->m_vecMoveSpeed * 0.45f;
+	particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
+	CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos-CVector(0.0f, 0.0f, 1.2f), particleDir, nil, 0.0f, CRGBA(155, 185, 155, 255));
+#endif
+}
+
+static void
+WadeInWater(CPed *ped)
+{
+	if (ped->m_nSurfaceTouched == SURFACE_WATER) {
+		float pedSpeed = CVector2D(ped->m_vecMoveSpeed).Magnitude();
+		if (IsSplashingNow(pedSpeed)) {
+			SplashInWater(ped, pedSpeed);
+		}
+	}
+}
+
+#ifdef GTA_PS2_STUFF
+static void
+KickUpDustWhenStopping(CPed *ped)
+{
+	CAnimBlendAssociation *runStopAsoc = NULL;
+	
+	if ( ped->IsPlayer() )
+	{	
+		runStopAsoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+		
+		if ( runStopAsoc == NULL )
+			runStopAsoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+	}
+	
+	if ( runStopAsoc != NULL && runStopAsoc->blendAmount > 0.1f )
+	{
+		{
+			CVector pos(0.0f, 0.0f, 0.0f);
+			ped->TransformToNode(pos, PED_FOOTL);
+				
+			pos.z -= 0.1f;
+			pos += ped->GetForward()*0.2f;
+			particleProduceFootDust(ped, pos, 0.02f, 1);
+		}
+
+		{
+			CVector pos(0.0f, 0.0f, 0.0f);
+			ped->TransformToNode(pos, PED_FOOTR);
+				
+			pos.z -= 0.1f;
+			pos += ped->GetForward()*0.2f;
+			particleProduceFootDust(ped, pos, 0.02f, 1);
+		}
+	}
+}
+#endif
+
+static void
+StepWithAnim(CPed *ped, CAnimBlendAssociation *walkRunAssoc)
+{
+	float stepStart = 1 / 15.0f;
+	float stepEnd = walkRunAssoc->hierarchy->totalLength / 2.0f + stepStart;
+	float currentTime = walkRunAssoc->currentTime;
+	int stepPart = 0;
+
+	if (currentTime >= stepStart && currentTime - walkRunAssoc->timeStep < stepStart)
+		stepPart = 1;
+	else if (currentTime >= stepEnd && currentTime - walkRunAssoc->timeStep < stepEnd)
+		stepPart = 2;
+
+	if (stepPart != 0) {
+		MakeFootstep(ped, stepPart);
+	}
+}
+
 void
 CPed::PlayFootSteps(void)
 {
-	if (bDoBloodyFootprints) {
-		if (m_bloodyFootprintCountOrDeathTime > 0 && m_bloodyFootprintCountOrDeathTime < 300) {
-			m_bloodyFootprintCountOrDeathTime--;
-
-			if (m_bloodyFootprintCountOrDeathTime == 0)
-				bDoBloodyFootprints = false;
-		}
-	}
+	CountBloodyFootprints(this);
 
 	if (!bIsStanding)
 		return;
@@ -126,119 +282,13 @@ CPed::PlayFootSteps(void)
 	}
 
 #ifdef GTA_PS2_STUFF
-	CAnimBlendAssociation *runStopAsoc = NULL;
-	
-	if ( IsPlayer() )
-	{	
-		runStopAsoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-		
-		if ( runStopAsoc == NULL )
-			runStopAsoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-	}
-	
-	if ( runStopAsoc != NULL && runStopAsoc->blendAmount > 0.1f )
-	{
-		{
-			CVector pos(0.0f, 0.0f, 0.0f);
-			TransformToNode(pos, PED_FOOTL);
-				
-			pos.z -= 0.1f;
-			pos += GetForward()*0.2f;
-			particleProduceFootDust(this, pos, 0.02f, 1);
-		}
-
-		{
-			CVector pos(0.0f, 0.0f, 0.0f);
-			TransformToNode(pos, PED_FOOTR);
-				
-			pos.z -= 0.1f;
-			pos += GetForward()*0.2f;
-			particleProduceFootDust(this, pos, 0.02f, 1);
-		}
-	}
+	KickUpDustWhenStopping(this);
 #endif
 	
 
 	if (IsMostlyWalking(walkRunAssoc, walkRunAssocBlend, idleAssocBlend)) {
-		float stepStart = 1 / 15.0f;
-		float stepEnd = walkRunAssoc->hierarchy->totalLength / 2.0f + stepStart;
-		float currentTime = walkRunAssoc->currentTime;
-		int stepPart = 0;
-
-		if (currentTime >= stepStart && currentTime - walkRunAssoc->timeStep < stepStart)
-			stepPart = 1;
-		else if (currentTime >= stepEnd && currentTime - walkRunAssoc->timeStep < stepEnd)
-			stepPart = 2;
-
-		if (stepPart != 0) {
-			DMAudio.PlayOneShot(m_audioEntityId, stepPart == 1 ? SOUND_STEP_START : SOUND_STEP_END, 1.0f);
-			CVector footPos(0.0f, 0.0f, 0.0f);
-			TransformToNode(footPos, stepPart == 1 ? PED_FOOTL : PED_FOOTR);
-
-			CVector forward = GetForward();
-
-			footPos.z -= 0.1f;
-			footPos += 0.2f * forward;
-
-			if (bDoBloodyFootprints) {
-				CVector2D top(forward * 0.26f);
-				CVector2D right(GetRight() * 0.14f);
-
-				CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &footPos,
-					top.x, top.y,
-					right.x, right.y,
-					255, 255, 0, 0, 4.0f, 3000.0f, 1.0f);
-
-				if (m_bloodyFootprintCountOrDeathTime <= 20) {
-					m_bloodyFootprintCountOrDeathTime = 0;
-					bDoBloodyFootprints = false;
-				} else {
-					m_bloodyFootprintCountOrDeathTime -= 20;
-				}
-			}
-			if (IsGroundDry()) {
-				if(IsPlayer())
-					particleProduceFootDust(this, footPos, 0.0f, 4);
-			}
-#ifdef PC_PARTICLE
-			else if(stepPart == 2)
-#else
-			else
-#endif
-			{
-				particleProduceFootSplash(this, footPos, 0.15f, 4);
-			}
-		}
+		StepWithAnim(this, walkRunAssoc);
 	}
 
-	if (m_nSurfaceTouched == SURFACE_WATER) {
-		float pedSpeed = CVector2D(m_vecMoveSpeed).Magnitude();
-		if (IsSplashingNow(pedSpeed)) {
-#ifdef PC_PARTICLE
-			float particleSize = pedSpeed * 2.0f;
-
-			if (particleSize < 0.25f)
-				particleSize = 0.25f;
-
-			if (particleSize > 0.75f)
-				particleSize = 0.75f;
-
-			CVector particlePos = GetPosition() + GetForward() * 0.3f;
-			particlePos.z -= 1.2f;
-
-			CVector particleDir = m_vecMoveSpeed * -0.75f;
-
-			particleDir.z = CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
-			CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos, particleDir, nil, 0.8f * particleSize, CRGBA(155,155,185,128), 0, 0, 0, 0);
-
-			particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
-			CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, particlePos, particleDir, nil, particleSize, CRGBA(255,255,255,255), 0, 0, 0, 0);
-#else
-			CVector particlePos = (GetPosition() - 0.3f * GetUp()) + GetForward()*0.3f;
-			CVector particleDir = m_vecMoveSpeed * 0.45f;
-			particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
-			CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos-CVector(0.0f, 0.0f, 1.2f), particleDir, nil, 0.0f, CRGBA(155, 185, 155, 255));
-#endif
-		}
-	}
+	WadeInWater(this);
 }

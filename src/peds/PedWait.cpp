@@ -39,6 +39,112 @@ IsMovingOnFoot(CPed *ped)
 	return ped->m_nMoveState == PEDMOVE_WALK || ped->m_nMoveState == PEDMOVE_RUN || ped->m_nMoveState == PEDMOVE_SPRINT;
 }
 
+static void
+SetNormalAnimSpeed(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (ped->CharCreatedBy == MISSION_CHAR)
+		animAssoc->speed = 1.0f;
+	else
+		animAssoc->speed = 1.2f - ped->m_randomSeed * 0.4f / MYRAND_MAX;
+}
+
+static void
+SetSpeedOfMoveAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (ped->m_leader) {
+		CAnimBlendAssociation *walkAssoc = RpAnimBlendClumpGetAssociation(ped->m_leader->GetClump(), ANIM_STD_WALK);
+		if (!walkAssoc)
+			walkAssoc = RpAnimBlendClumpGetAssociation(ped->m_leader->GetClump(), ANIM_STD_RUN);
+
+		if (!walkAssoc)
+			walkAssoc = RpAnimBlendClumpGetAssociation(ped->m_leader->GetClump(), ANIM_STD_RUNFAST);
+
+		if (walkAssoc) {
+			animAssoc->speed = walkAssoc->speed;
+		} else {
+			SetNormalAnimSpeed(ped, animAssoc);
+		}
+	} else {
+		SetNormalAnimSpeed(ped, animAssoc);
+	}
+}
+
+static void
+FadePartialAnims(CPed *ped)
+{
+	for (CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_PARTIAL);
+		assoc; assoc = RpAnimBlendGetNextAssociation(assoc, ASSOC_PARTIAL)) {
+
+		if (!(assoc->flags & ASSOC_FADEOUTWHENDONE)) {
+			assoc->blendDelta = -2.0f;
+			assoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+	}
+
+	ped->ClearAimFlag();
+	ped->ClearLookFlag();
+}
+
+static void
+BlendToIdle(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse, float delta)
+{
+	CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE);
+	if (!idleAssoc || idleAssoc->blendDelta <= 0.0f) {
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_IDLE, delta);
+	}
+}
+
+static bool
+KeepsTiredAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse)
+{
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED);
+	if (animAssoc)
+		if (ped->m_nWaitState == WAITSTATE_STUCK || ped->m_nWaitState == WAITSTATE_FINISH_FLEE)
+			return true;
+
+	if (animAssoc) {
+		BlendToIdle(ped, animAssoc, animGroupToUse, 4.0f);
+	}
+	return false;
+}
+
+static AssocGroupId
+GetGroupOfMoveAnim(CPed *ped)
+{
+	AssocGroupId animGroupToUse;
+	if (ped->m_leader && ped->m_leader->IsPlayer())
+		animGroupToUse = ASSOCGRP_PLAYER;
+	else
+		animGroupToUse = ped->m_animGroup;
+	return animGroupToUse;
+}
+
+static void
+StartMoveAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse)
+{
+	switch (ped->m_nMoveState) {
+		case PEDMOVE_STILL:
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_IDLE, 4.0f);
+			break;
+		case PEDMOVE_WALK:
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_WALK, 1.0f);
+			break;
+		case PEDMOVE_RUN:
+			if (ped->m_nPedState == PED_FLEE_ENTITY) {
+				animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_RUN, 3.0f);
+			} else {
+				animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_RUN, 1.0f);
+			}
+			break;
+		case PEDMOVE_SPRINT:
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_RUNFAST, 1.0f);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -50,11 +156,7 @@ CPed::SetMoveAnim(void)
 		return;
 	}
 
-	AssocGroupId animGroupToUse;
-	if (m_leader && m_leader->IsPlayer())
-		animGroupToUse = ASSOCGRP_PLAYER;
-	else
-		animGroupToUse = m_animGroup;
+	AssocGroupId animGroupToUse = GetGroupOfMoveAnim(this);
 
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK);
 	if (!animAssoc) {
@@ -64,88 +166,23 @@ CPed::SetMoveAnim(void)
 			return;
 
 		if (fightIdleAssoc) {
-			CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
-			if (!idleAssoc || idleAssoc->blendDelta <= 0.0f) {
-				animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_IDLE, 8.0f);
-			}
+			BlendToIdle(this, animAssoc, animGroupToUse, 8.0f);
 		}
 	}
 	if (!animAssoc) {
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-		if (animAssoc)
-			if (m_nWaitState == WAITSTATE_STUCK || m_nWaitState == WAITSTATE_FINISH_FLEE)
-				return;
-
-		if (animAssoc) {
-			CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
-			if (!idleAssoc || idleAssoc->blendDelta <= 0.0f) {
-				animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_IDLE, 4.0f);
-			}
-		}
+		if (KeepsTiredAnim(this, animAssoc, animGroupToUse))
+			return;
 	}
 	if (!animAssoc) {
 		m_nStoredMoveState = m_nMoveState;
 		if (IsMovingOnFoot(this)) {
-			for (CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_PARTIAL);
-				assoc; assoc = RpAnimBlendGetNextAssociation(assoc, ASSOC_PARTIAL)) {
-
-				if (!(assoc->flags & ASSOC_FADEOUTWHENDONE)) {
-					assoc->blendDelta = -2.0f;
-					assoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
-
-			ClearAimFlag();
-			ClearLookFlag();
+			FadePartialAnims(this);
 		}
 
-		switch (m_nMoveState) {
-			case PEDMOVE_STILL:
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_IDLE, 4.0f);
-				break;
-			case PEDMOVE_WALK:
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_WALK, 1.0f);
-				break;
-			case PEDMOVE_RUN:
-				if (m_nPedState == PED_FLEE_ENTITY) {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_RUN, 3.0f);
-				} else {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_RUN, 1.0f);
-				}
-				break;
-			case PEDMOVE_SPRINT:
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_RUNFAST, 1.0f);
-				break;
-			default:
-				break;
-		}
+		StartMoveAnim(this, animAssoc, animGroupToUse);
 
 		if (animAssoc) {
-			if (m_leader) {
-				CAnimBlendAssociation *walkAssoc = RpAnimBlendClumpGetAssociation(m_leader->GetClump(), ANIM_STD_WALK);
-				if (!walkAssoc)
-					walkAssoc = RpAnimBlendClumpGetAssociation(m_leader->GetClump(), ANIM_STD_RUN);
-
-				if (!walkAssoc)
-					walkAssoc = RpAnimBlendClumpGetAssociation(m_leader->GetClump(), ANIM_STD_RUNFAST);
-
-				if (walkAssoc) {
-					animAssoc->speed = walkAssoc->speed;
-				} else {
-					if (CharCreatedBy == MISSION_CHAR)
-						animAssoc->speed = 1.0f;
-					else
-						animAssoc->speed = 1.2f - m_randomSeed * 0.4f / MYRAND_MAX;
-							
-				}
-			} else {
-				if (CharCreatedBy == MISSION_CHAR)
-					animAssoc->speed = 1.0f;
-				else
-					animAssoc->speed = 1.2f - m_randomSeed * 0.4f / MYRAND_MAX;
-			}
+			SetSpeedOfMoveAnim(this, animAssoc);
 		}
 	}
 }
@@ -172,14 +209,24 @@ CPed::RestartNonPartialAnims(void)
 	}
 }
 
+static bool
+IsBetweenPathNodesAcrossRoad(CPed *ped)
+{
+	return ped->m_pNextPathNode && ped->m_pLastPathNode &&
+		ped->m_pNextPathNode != ped->m_pLastPathNode && ThePaths.TestCrossesRoad(ped->m_pNextPathNode, ped->m_pLastPathNode);
+}
+
+static bool
+AreInDifferentGangs(CPed *ped, CPed *stranger)
+{
+	return (ped->IsGangMember() || stranger->IsGangMember()) && ped->m_nPedType != stranger->m_nPedType;
+}
+
 bool
 CPed::WillChat(CPed *stranger)
 {
-	if (m_pNextPathNode && m_pLastPathNode) {
-		if (m_pNextPathNode != m_pLastPathNode && ThePaths.TestCrossesRoad(m_pNextPathNode, m_pLastPathNode)) {
-			return false;
-		}
-	}
+	if (IsBetweenPathNodesAcrossRoad(this))
+		return false;
 	if (m_nSurfaceTouched == SURFACE_TARMAC)
 		return false;
 	if (stranger == this)
@@ -188,7 +235,7 @@ CPed::WillChat(CPed *stranger)
 		return true;
 	if (m_nPedType == PEDTYPE_CRIMINAL)
 		return false;
-	if ((IsGangMember() || stranger->IsGangMember()) && m_nPedType != stranger->m_nPedType)
+	if (AreInDifferentGangs(this, stranger))
 		return false;
 	return true;
 }
@@ -238,6 +285,27 @@ CPed::PedStaggerCB(CAnimBlendAssociation* animAssoc, void* arg)
 	*/
 }
 
+static void
+EndEvading(CPed *ped)
+{
+	if (ped->m_nPedState == PED_DIVE_AWAY || ped->m_nPedState == PED_STEP_AWAY)
+		ped->RestorePreviousState();
+}
+
+static void
+EndDive(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	ped->bUpdateAnimHeading = true;
+	ped->ClearLookFlag();
+	if (ped->m_nPedState == PED_DIVE_AWAY)
+	{
+		ped->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1;
+		ped->SetPedState(PED_FALL);
+	}
+	animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+}
+
 void
 CPed::PedEvadeCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -245,24 +313,14 @@ CPed::PedEvadeCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	if (!animAssoc) {
 		ped->ClearLookFlag();
-		if (ped->m_nPedState == PED_DIVE_AWAY || ped->m_nPedState == PED_STEP_AWAY)
-			ped->RestorePreviousState();
+		EndEvading(ped);
 	
 	} else if (animAssoc->animId == ANIM_STD_EVADE_DIVE) {
-		ped->bUpdateAnimHeading = true;
-		ped->ClearLookFlag();
-		if (ped->m_nPedState == PED_DIVE_AWAY)
-		{
-			ped->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1;
-			ped->SetPedState(PED_FALL);
-		}
-		animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		EndDive(ped, animAssoc);
 
 	} else if (animAssoc->flags & ASSOC_FADEOUTWHENDONE) {
 		ped->ClearLookFlag();
-		if (ped->m_nPedState == PED_DIVE_AWAY || ped->m_nPedState == PED_STEP_AWAY)
-			ped->RestorePreviousState();
+		EndEvading(ped);
 
 	} else if (ped->m_nPedState != PED_ARRESTED) {
 		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
@@ -270,9 +328,7 @@ CPed::PedEvadeCB(CAnimBlendAssociation* animAssoc, void* arg)
 			animAssoc->blendDelta = -4.0f;
 
 		ped->ClearLookFlag();
-		if (ped->m_nPedState == PED_DIVE_AWAY || ped->m_nPedState == PED_STEP_AWAY) {
-			ped->RestorePreviousState();
-		}
+		EndEvading(ped);
 	}
 }
 

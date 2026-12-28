@@ -59,16 +59,22 @@ DrawSelectedOption(CMenuOnOff *menu, float x, float y)
 		menu->m_options[0].Draw(menu->m_position.x+x, menu->m_position.y+y);
 }
 
+static void
+SetOptionTexts(CMenuOnOff *menu)
+{
+	if(menu->m_type == 1){
+		menu->m_options[0].m_text = TheText.Get("FEM_NO");
+		menu->m_options[1].m_text = TheText.Get("FEM_YES");
+	}else if(menu->m_type == 0){
+		menu->m_options[0].m_text = TheText.Get("FEM_OFF");
+		menu->m_options[1].m_text = TheText.Get("FEM_ON");
+	}
+}
+
 void
 CMenuOnOff::Draw(CRGBA const &optionHighlight, CRGBA const &titleHighlight, float x, float y)
 {
-	if(m_type == 1){
-		m_options[0].m_text = TheText.Get("FEM_NO");
-		m_options[1].m_text = TheText.Get("FEM_YES");
-	}else if(m_type == 0){
-		m_options[0].m_text = TheText.Get("FEM_OFF");
-		m_options[1].m_text = TheText.Get("FEM_ON");
-	}
+	SetOptionTexts(this);
 
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_bActive)
@@ -93,13 +99,7 @@ CMenuOnOff::Draw(CRGBA const &optionHighlight, CRGBA const &titleHighlight, floa
 void
 CMenuOnOff::DrawNormal(float x, float y)
 {
-	if(m_type == 1){
-		m_options[0].m_text = TheText.Get("FEM_NO");
-		m_options[1].m_text = TheText.Get("FEM_YES");
-	}else if(m_type == 0){
-		m_options[0].m_text = TheText.Get("FEM_OFF");
-		m_options[1].m_text = TheText.Get("FEM_ON");
-	}
+	SetOptionTexts(this);
 
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	m_title.Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
@@ -114,13 +114,7 @@ CMenuOnOff::DrawNormal(float x, float y)
 void
 CMenuOnOff::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 {
-	if(m_type == 1){
-		m_options[0].m_text = TheText.Get("FEM_NO");
-		m_options[1].m_text = TheText.Get("FEM_YES");
-	}else if(m_type == 0){
-		m_options[0].m_text = TheText.Get("FEM_OFF");
-		m_options[1].m_text = TheText.Get("FEM_ON");
-	}
+	SetOptionTexts(this);
 
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_bActive)

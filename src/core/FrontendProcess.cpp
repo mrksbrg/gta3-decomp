@@ -166,6 +166,12 @@ FindTypeOfControl()
 	return TypeOfControl;
 }
 
+static bool
+IsAnyNewKeyPressed(void)
+{
+	return *pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked;
+}
+
 static void
 UseNewKey(CMenuManager *menu, int32 TypeOfControl)
 {
@@ -173,7 +179,7 @@ UseNewKey(CMenuManager *menu, int32 TypeOfControl)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
 		StopWaitingForKey(menu);
 	} else if (!menu->m_bKeyChangeNotProcessed) {
-		if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
+		if (IsAnyNewKeyPressed())
 			menu->CheckCodesForControls(TypeOfControl);
 
 		menu->field_535 = true;
@@ -247,6 +253,12 @@ ReadNamesAndKeys(CMenuManager *menuManager)
 	}
 }
 
+static bool
+HasShownErrorLongEnough(CMenuManager *menu)
+{
+	return (menu->m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || menu->m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > menu->field_558;
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -299,7 +311,7 @@ CMenuManager::Process(void)
 		// Set binding keys.
 		ReadNamesAndKeys(this);
 
-		if ((m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > field_558) {
+		if (HasShownErrorLongEnough(this)) {
 			m_nCurrScreen = m_nPrevScreen;
 			m_nCurrOption = 0;
 		}
@@ -378,6 +390,58 @@ OpenOrCloseAsRequested(CMenuManager *menu)
 		menu->m_bMenuActive = true;
 }
 
+static void
+CloseMenu(CMenuManager *menu)
+{
+#ifdef PS2_LIKE_MENU
+	bottomBarActive = false;
+#endif
+#ifdef FIX_BUGS
+	menu->ThingsToDoBeforeGoingBack();
+#endif
+	menu->ShutdownJustMenu();
+	menu->SaveSettings();
+#ifdef LOAD_INI_SETTINGS
+	SaveINIControllerSettings();
+#endif
+	menu->m_bStartUpFrontEndRequested = false;
+	pControlEdit = nil;
+	menu->m_bShutDownFrontEndRequested = false;
+	DisplayComboButtonErrMsg = false;
+
+#ifdef REGISTER_START_BUTTON
+	int16 start1 = CPad::GetPad(0)->PCTempJoyState.Start, start2 = CPad::GetPad(0)->PCTempKeyState.Start,
+		start3 = CPad::GetPad(0)->OldState.Start, start4 = CPad::GetPad(0)->NewState.Start;
+#endif
+	CPad::GetPad(0)->Clear(false);
+	CPad::GetPad(1)->Clear(false);
+#ifdef REGISTER_START_BUTTON
+	CPad::GetPad(0)->PCTempJoyState.Start = start1;
+	CPad::GetPad(0)->PCTempKeyState.Start = start2;
+	CPad::GetPad(0)->OldState.Start = start3;
+	CPad::GetPad(0)->NewState.Start = start4;
+#endif
+	menu->m_nCurrScreen = MENUPAGE_NONE;
+}
+
+static void
+OpenSaveMenu(CMenuManager *menu)
+{
+	if (menu->m_bSaveMenuActive && !menu->m_bQuitGameNoCD) {
+		menu->m_bSaveMenuActive = false;
+		menu->m_bMenuActive = true;
+		CTimer::StartUserPause();
+#ifdef PS2_SAVE_DIALOG
+		menu->m_nCurrScreen = MENUPAGE_SAVE;
+		menu->m_bRenderGameInMenu = true;
+#else
+		menu->m_nCurrScreen = MENUPAGE_CHOOSE_SAVE_SLOT;
+#endif
+		PcSaveHelper.PopulateSlotInfo();
+		menu->m_nCurrOption = 0;
+	}
+}
+
 void
 CMenuManager::SwitchMenuOnAndOff()
 {
@@ -400,52 +464,12 @@ CMenuManager::SwitchMenuOnAndOff()
 		if (m_bMenuActive) {
 			CTimer::StartUserPause();
 		} else {
-#ifdef PS2_LIKE_MENU
-			bottomBarActive = false;
-#endif
-#ifdef FIX_BUGS
-			ThingsToDoBeforeGoingBack();
-#endif
-			ShutdownJustMenu();
-			SaveSettings();
-#ifdef LOAD_INI_SETTINGS
-			SaveINIControllerSettings();
-#endif
-			m_bStartUpFrontEndRequested = false;
-			pControlEdit = nil;
-			m_bShutDownFrontEndRequested = false;
-			DisplayComboButtonErrMsg = false;
-
-#ifdef REGISTER_START_BUTTON
-			int16 start1 = CPad::GetPad(0)->PCTempJoyState.Start, start2 = CPad::GetPad(0)->PCTempKeyState.Start,
-				start3 = CPad::GetPad(0)->OldState.Start, start4 = CPad::GetPad(0)->NewState.Start;
-#endif
-			CPad::GetPad(0)->Clear(false);
-			CPad::GetPad(1)->Clear(false);
-#ifdef REGISTER_START_BUTTON
-			CPad::GetPad(0)->PCTempJoyState.Start = start1;
-			CPad::GetPad(0)->PCTempKeyState.Start = start2;
-			CPad::GetPad(0)->OldState.Start = start3;
-			CPad::GetPad(0)->NewState.Start = start4;
-#endif
-			m_nCurrScreen = MENUPAGE_NONE;
+			CloseMenu(this);
 		}
 	}
 
 	// Just entered the save/safe zone
-	if (m_bSaveMenuActive && !m_bQuitGameNoCD) {
-		m_bSaveMenuActive = false;
-		m_bMenuActive = true;
-		CTimer::StartUserPause();
-#ifdef PS2_SAVE_DIALOG
-		m_nCurrScreen = MENUPAGE_SAVE;
-		m_bRenderGameInMenu = true;
-#else
-		m_nCurrScreen = MENUPAGE_CHOOSE_SAVE_SLOT;
-#endif
-		PcSaveHelper.PopulateSlotInfo();
-		m_nCurrOption = 0;
-	}
+	OpenSaveMenu(this);
 /*	// PS2 leftover
 	if (m_nCurrScreen != MENUPAGE_SOUND_SETTINGS && gMusicPlaying)
 	{

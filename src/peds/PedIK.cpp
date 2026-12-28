@@ -354,6 +354,37 @@ RotateTorsoToAim(CPedIK *ik)
 		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
 }
 
+static void
+MeasureUpperArm(CPedIK *ik)
+{
+	RwMatrix *matrix;
+	float yaw, pitch;
+#ifdef PED_SKIN
+	if(IsClumpSkinned(ik->m_ped->GetClump())){
+		matrix = RwMatrixCreate();
+		*matrix = *GetComponentMatrix(ik->m_ped, PED_UPPERARMR);
+		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		RwMatrixDestroy(matrix);
+	}else
+#endif
+	{
+		matrix = CPedIK::GetWorldMatrix(RwFrameGetParent(ik->m_ped->m_pFrames[PED_UPPERARMR]->frame), RwMatrixCreate());
+		ik->ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
+		RwMatrixDestroy(matrix);
+	}
+	//
+}
+
+static void
+TurnTorsoToAim(CPedIK *ik, float angle, float targetPitch, bool &result)
+{
+	LimbMoveStatus status = ik->MoveLimb(ik->m_torsoOrient, angle, targetPitch, ik->ms_torsoInfo);
+	if (status == ANGLES_SET_TO_MAX)
+		result = false;
+	else if (status == ANGLES_SET_EXACTLY)
+		ik->m_flags |= CPedIK::GUN_POINTED_SUCCESSFULLY;
+}
+
 bool
 CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 {
@@ -371,28 +402,9 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 			MoveLimb(m_torsoOrient, 0.0f, m_torsoOrient.pitch, ms_torsoInfo);
 	} else {
 		// Unused code
-		RwMatrix *matrix;
-		float yaw, pitch;
-#ifdef PED_SKIN
-		if(IsClumpSkinned(m_ped->GetClump())){
-			matrix = RwMatrixCreate();
-			*matrix = *GetComponentMatrix(m_ped, PED_UPPERARMR);
-			ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
-			RwMatrixDestroy(matrix);
-		}else
-#endif
-		{
-			matrix = GetWorldMatrix(RwFrameGetParent(m_ped->m_pFrames[PED_UPPERARMR]->frame), RwMatrixCreate());
-			ExtractYawAndPitchWorld(matrix, &yaw, &pitch);
-			RwMatrixDestroy(matrix);
-		}
-		//
+		MeasureUpperArm(this);
 
-		LimbMoveStatus status = MoveLimb(m_torsoOrient, angle, targetPitch, ms_torsoInfo);
-		if (status == ANGLES_SET_TO_MAX)
-			result = false;
-		else if (status == ANGLES_SET_EXACTLY)
-			m_flags |= GUN_POINTED_SUCCESSFULLY;
+		TurnTorsoToAim(this, angle, targetPitch, result);
 	}
 	RotateTorsoToAim(this);
 	return result;
@@ -517,6 +529,16 @@ CPedIK::PointGunAtPosition(CVector const& position)
 		0.0f));
 }
 
+static void
+RestoreTorso(CPedIK *ik)
+{
+	if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY)){
+		ik->MoveLimb(ik->m_torsoOrient, 0.0f, 0.0f, ik->ms_torsoInfo);
+		if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY))
+			ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
+	}
+}
+
 bool
 CPedIK::RestoreLookAt(void)
 {
@@ -552,11 +574,7 @@ CPedIK::RestoreLookAt(void)
 		matrix.Translate(pos);
 		matrix.UpdateRW();
 	}
-	if (!(m_flags & LOOKAROUND_HEAD_ONLY)){
-		MoveLimb(m_torsoOrient, 0.0f, 0.0f, ms_torsoInfo);
-		if (!(m_flags & LOOKAROUND_HEAD_ONLY))
-			RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, false);
-	}
+	RestoreTorso(this);
 	return result;
 }
 

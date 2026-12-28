@@ -74,11 +74,17 @@ MoveCrosshair(CMenuManager *menu, CVector2D &crosshair)
 	}
 }
 
+static bool
+IsCrosshairOnMap(const CVector2D &crosshair)
+{
+	return crosshair.y > CMenuManager::fMapCenterY - CMenuManager::fMapSize && crosshair.y < CMenuManager::fMapCenterY + CMenuManager::fMapSize &&
+		crosshair.x > CMenuManager::fMapCenterX - CMenuManager::fMapSize && crosshair.x < CMenuManager::fMapCenterX + CMenuManager::fMapSize;
+}
+
 static void
 PlaceMarker(CVector2D &crosshair)
 {
-	if (crosshair.y > CMenuManager::fMapCenterY - CMenuManager::fMapSize && crosshair.y < CMenuManager::fMapCenterY + CMenuManager::fMapSize &&
-		crosshair.x > CMenuManager::fMapCenterX - CMenuManager::fMapSize && crosshair.x < CMenuManager::fMapCenterX + CMenuManager::fMapSize) {
+	if (IsCrosshairOnMap(crosshair)) {
 
 		float diffX = CMenuManager::fMapCenterX - CMenuManager::fMapSize, diffY = CMenuManager::fMapCenterY - CMenuManager::fMapSize;
 		float x = ((crosshair.x - diffX) / (CMenuManager::fMapSize * 2)) * 4000.0f - 2000.0f;
@@ -137,6 +143,61 @@ DrawMiddleOfMap(CMenuManager *menuManager, float halfTile)
 	}
 }
 
+static void
+PlaceMarkerIfPressed(CMenuManager *menu, CVector2D &mapCrosshair)
+{
+	if (menu->m_nMenuFadeAlpha >= 255) {
+		if (CPad::GetPad(0)->GetRightMouseJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
+			PlaceMarker(mapCrosshair);
+		}
+	}
+}
+
+static void
+MoveMapSideways(CMenuManager *menu)
+{
+	if (CPad::GetPad(0)->GetLeftMouse()) {
+		menu->fMapCenterX += menu->m_nMousePosX - menu->m_nMouseOldPosX;
+		menu->fMapCenterY += menu->m_nMousePosY - menu->m_nMouseOldPosY;
+	} else if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetDPadLeft()) {
+		menu->fMapCenterX += 15.0f;
+	} else if (CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetDPadRight()) {
+		menu->fMapCenterX -= 15.0f;
+	} else if (CPad::GetPad(0)->GetLeftStickX()) {
+		menu->fMapCenterX -= CPad::GetPad(0)->GetLeftStickX() / 128.0f * 20.0f;
+	}
+}
+
+static void
+MoveMapUpOrDown(CMenuManager *menu)
+{
+	if (CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetDPadUp()) {
+		menu->fMapCenterY += 15.0f;
+	} else if (CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetDPadDown()) {
+		menu->fMapCenterY -= 15.0f;
+	} else if (CPad::GetPad(0)->GetLeftStickY()) {
+		menu->fMapCenterY -= CPad::GetPad(0)->GetLeftStickY() / 128.0f * 20.0f;
+	}
+}
+
+static bool
+IsZoomingOut(void)
+{
+	return CPad::GetPad(0)->GetMouseWheelDown() || CPad::GetPad(0)->GetPageDown() || CPad::GetPad(0)->GetRightShoulder2();
+}
+
+static bool
+IsZoomingIn(void)
+{
+	return CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetPageUp() || CPad::GetPad(0)->GetRightShoulder1();
+}
+
+static bool
+HasJustEnteredMap(CMenuManager *menu)
+{
+	return menu->m_nMenuFadeAlpha < 255 && menu->fMapCenterX == 0.f && menu->fMapCenterY == 0.f;
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -144,7 +205,7 @@ CMenuManager::PrintMap(void)
 	bMenuMapActive = true;
 	CRadar::InitFrontEndMap();
 
-	if (m_nMenuFadeAlpha < 255 && fMapCenterX == 0.f && fMapCenterY == 0.f) {
+	if (HasJustEnteredMap(this)) {
 		// Just entered. We need to do these transformations in here, because Radar knows whether map is active or not
 		CenterMapOnPlayer();
 	}
@@ -191,37 +252,18 @@ CMenuManager::PrintMap(void)
 		CRGBA(0, 0, 0, 150));
 
 	// Adding marker
-	if (m_nMenuFadeAlpha >= 255) {
-		if (CPad::GetPad(0)->GetRightMouseJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
-			PlaceMarker(mapCrosshair);
-		}
-	}
+	PlaceMarkerIfPressed(this, mapCrosshair);
 
-	if (CPad::GetPad(0)->GetLeftMouse()) {
-		fMapCenterX += m_nMousePosX - m_nMouseOldPosX;
-		fMapCenterY += m_nMousePosY - m_nMouseOldPosY;
-	} else if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetDPadLeft()) {
-		fMapCenterX += 15.0f;
-	} else if (CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetDPadRight()) {
-		fMapCenterX -= 15.0f;
-	} else if (CPad::GetPad(0)->GetLeftStickX()) {
-		fMapCenterX -= CPad::GetPad(0)->GetLeftStickX() / 128.0f * 20.0f;
-	}
+	MoveMapSideways(this);
 
-	if (CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetDPadUp()) {
-		fMapCenterY += 15.0f;
-	} else if (CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetDPadDown()) {
-		fMapCenterY -= 15.0f;
-	} else if (CPad::GetPad(0)->GetLeftStickY()) {
-		fMapCenterY -= CPad::GetPad(0)->GetLeftStickY() / 128.0f * 20.0f;
-	}
+	MoveMapUpOrDown(this);
 
-	if (CPad::GetPad(0)->GetMouseWheelDown() || CPad::GetPad(0)->GetPageDown() || CPad::GetPad(0)->GetRightShoulder2()) {
+	if (IsZoomingOut()) {
 		if (CPad::GetPad(0)->GetMouseWheelDown())
 			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
 		else
 			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
-	} else if (CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetPageUp() || CPad::GetPad(0)->GetRightShoulder1()) {
+	} else if (IsZoomingIn()) {
 		if (CPad::GetPad(0)->GetMouseWheelUp())
 			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
 		else

@@ -33,6 +33,16 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static void
+StartLooking(CPed *ped, bool keepTryingToLook)
+{
+	ped->m_lookTimer = 0;
+	ped->bKeepTryingToLook = keepTryingToLook;
+	if (ped->m_nPedState != PED_DRIVING) {
+		ped->m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+	}
+}
+
 void
 CPed::SetLookFlag(float direction, bool keepTryingToLook)
 {
@@ -41,11 +51,7 @@ CPed::SetLookFlag(float direction, bool keepTryingToLook)
 		bIsRestoringLook = false;
 		m_pLookTarget = nil;
 		m_fLookDirection = direction;
-		m_lookTimer = 0;
-		bKeepTryingToLook = keepTryingToLook;
-		if (m_nPedState != PED_DRIVING) {
-			m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
-		}
+		StartLooking(this, keepTryingToLook);
 	}
 }
 
@@ -58,11 +64,7 @@ CPed::SetLookFlag(CEntity *target, bool keepTryingToLook)
 		m_pLookTarget = target;
 		m_pLookTarget->RegisterReference((CEntity**)&m_pLookTarget);
 		m_fLookDirection = 999999.0f;
-		m_lookTimer = 0;
-		bKeepTryingToLook = keepTryingToLook;
-		if (m_nPedState != PED_DRIVING) {
-			m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
-		}
+		StartLooking(this, keepTryingToLook);
 	}
 }
 
@@ -151,88 +153,132 @@ PlayAngryGesture(CPed *ped, AnimationId animToPlay)
 	}
 }
 
+static bool
+IsPlayerAnnoyedEnough(CPed *ped, bool lookingToCop)
+{
+	return ped->IsPlayer() && (ped->m_pedStats->m_temper >= 52 || lookingToCop);
+}
+
+static void
+ShowFingers(CPed *ped)
+{
+	bool lookingToCop = false;
+	if (IsLookingAtCop(ped)) {
+
+		lookingToCop = true;
+	}
+
+	if (IsPlayerAnnoyedEnough(ped, lookingToCop)) {
+		ped->AddWeaponModel(MI_FINGERS);
+		((CPlayerPed*)ped)->AnnoyPlayerPed(true);
+
+	} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
+		ped->AddWeaponModel(MI_FINGERS);
+	}
+}
+
+static void
+ShowMiddleFinger(CPed *ped)
+{
+	if (!ped->bShakeFist && ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
+
+		CAnimBlendAssociation *fuckUAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_PARTIAL_FUCKU);
+		if (fuckUAssoc) {
+
+			float animTime = fuckUAssoc->currentTime;
+			if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
+
+				ShowFingers(ped);
+			}
+		}
+	}
+}
+
+static void
+CheckHandForGesture(CPed *ped, bool &notRocketLauncher)
+{
+	bool notTwoHanded = false;
+
+	if (!ped->GetWeapon()->IsType2Handed())
+		notTwoHanded = true;
+
+	if (notTwoHanded && ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER)
+		notRocketLauncher = true;
+}
+
+static void
+MakeAngryGesture(CPed *ped)
+{
+	bool notRocketLauncher = false;
+	AnimationId animToPlay = ANIM_STD_NUM;
+
+	CheckHandForGesture(ped, notRocketLauncher);
+
+	if (ped->IsPlayer() && notRocketLauncher) {
+
+		ChoosePlayerGesture(ped, animToPlay);
+	} else if (notRocketLauncher && (CGeneral::GetRandomNumber() & 1)) {
+		animToPlay = ANIM_STD_PARTIAL_FUCKU;
+	}
+
+	if (animToPlay != ANIM_STD_NUM) {
+		PlayAngryGesture(ped, animToPlay);
+	}
+}
+
+static CVector
+GetPositionOfLookTarget(CPed *ped)
+{
+	CVector lookPos;
+	if (ped->m_pLookTarget->IsPed()) {
+		((CPed*)ped->m_pLookTarget)->m_pedIK.GetComponentPosition(lookPos, PED_MID);
+	} else {
+		lookPos = ped->m_pLookTarget->GetPosition();
+	}
+	return lookPos;
+}
+
+static void
+UpdateLookFlags(CPed *ped)
+{
+	if (ped->m_lookTimer && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer) {
+		ped->ClearLookFlag();
+	} else if (ped->m_nPedState == PED_DRIVING) {
+		ped->m_pedIK.m_flags |= CPedIK::LOOKAROUND_HEAD_ONLY;
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
 	CVector lookPos;
 
-	if (m_lookTimer && CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-		ClearLookFlag();
-	} else if (m_nPedState == PED_DRIVING) {
-		m_pedIK.m_flags |= CPedIK::LOOKAROUND_HEAD_ONLY;
-	}
+	UpdateLookFlags(this);
 
-	if (m_pLookTarget) {
-
-		if (!bShakeFist && GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
-
-			CAnimBlendAssociation *fuckUAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_PARTIAL_FUCKU);
-			if (fuckUAssoc) {
-
-				float animTime = fuckUAssoc->currentTime;
-				if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
-
-					bool lookingToCop = false;
-					if (IsLookingAtCop(this)) {
-
-						lookingToCop = true;
-					}
-
-					if (IsPlayer() && (m_pedStats->m_temper >= 52 || lookingToCop)) {
-						AddWeaponModel(MI_FINGERS);
-						((CPlayerPed*)this)->AnnoyPlayerPed(true);
-
-					} else if ((CGeneral::GetRandomNumber() & 3) == 0) {
-						AddWeaponModel(MI_FINGERS);
-					}
-				}
-			}
-		}
-
-		if (m_pLookTarget->IsPed()) {
-			((CPed*)m_pLookTarget)->m_pedIK.GetComponentPosition(lookPos, PED_MID);
-		} else {
-			lookPos = m_pLookTarget->GetPosition();
-		}
-
-		if (!m_pedIK.LookAtPosition(lookPos)) {
-			if (!bKeepTryingToLook) {
-				ClearLookFlag();
-			}
-			return;
-		}
-
-		if (!CanMakeGesture(this))
-			return;
-
-		if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
-			return;
-
-		bool notRocketLauncher = false;
-		bool notTwoHanded = false;
-		AnimationId animToPlay = ANIM_STD_NUM;
-
-		if (!GetWeapon()->IsType2Handed())
-			notTwoHanded = true;
-
-		if (notTwoHanded && GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER)
-			notRocketLauncher = true;
-
-		if (IsPlayer() && notRocketLauncher) {
-
-			ChoosePlayerGesture(this, animToPlay);
-		} else if (notRocketLauncher && (CGeneral::GetRandomNumber() & 1)) {
-			animToPlay = ANIM_STD_PARTIAL_FUCKU;
-		}
-
-		if (animToPlay != ANIM_STD_NUM) {
-			PlayAngryGesture(this, animToPlay);
-		}
-		bShakeFist = false;
-		return;
-	} else {
+	if (!m_pLookTarget) {
 		LookInDirection(this);
+		return;
 	}
+
+	ShowMiddleFinger(this);
+
+	lookPos = GetPositionOfLookTarget(this);
+
+	if (!m_pedIK.LookAtPosition(lookPos)) {
+		if (!bKeepTryingToLook) {
+			ClearLookFlag();
+		}
+		return;
+	}
+
+	if (!CanMakeGesture(this))
+		return;
+
+	if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
+		return;
+
+	MakeAngryGesture(this);
+	bShakeFist = false;
 }
 
 void

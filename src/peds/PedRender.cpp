@@ -34,6 +34,105 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+#ifdef PED_SKIN
+static void
+HideLostHead(CPed *ped)
+{
+	if(ped->bBodyPartJustCameOff && ped->m_bodyPartBleeding == PED_HEAD){
+		// scale head to 0 if shot off
+		RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(ped->GetClump());
+		int32 idx = RpHAnimIDGetIndex(hier, ConvertPedNode2BoneTag(PED_HEAD));
+		RwMatrix *head = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
+		RwV3d zero = { 0.0f, 0.0f, 0.0f };
+		RwMatrixScale(head, &zero, rwCOMBINEPRECONCAT);
+	}
+}
+#endif
+
+static void
+SprayBlood(CPed *ped)
+{
+	CVector bloodDir(0.0f, 0.0f, 0.0f);
+	CVector bloodPos(0.0f, 0.0f, 0.0f);
+
+	ped->TransformToNode(bloodPos, ped->m_bodyPartBleeding);
+
+	switch (ped->m_bodyPartBleeding) {
+		case PED_HEAD:
+			bloodDir = 0.1f * ped->GetUp();
+			break;
+		case PED_UPPERARML:
+			bloodDir = 0.04f * ped->GetUp() - 0.04f * ped->GetRight();
+			break;
+		case PED_UPPERARMR:
+			bloodDir = 0.04f * ped->GetUp() - 0.04f * ped->GetRight();
+			break;
+		case PED_UPPERLEGL:
+			bloodDir = 0.04f * ped->GetUp() + 0.05f * ped->GetForward();
+			break;
+		case PED_UPPERLEGR:
+			bloodDir = 0.04f * ped->GetUp() + 0.05f * ped->GetForward();
+			break;
+		default:
+			bloodDir = CVector(0.0f, 0.0f, 0.0f);
+			break;
+	}
+
+	for(int i = 0; i < 4; i++)
+		CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+}
+
+static bool
+IsBleedingFromLostPart(CPed *ped)
+{
+	return ped->bBodyPartJustCameOff && ped->bIsPedDieAnimPlaying && ped->m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3;
+}
+
+static void
+SplashRain(CPed *ped)
+{
+	bool doSplashUp = true;
+	CColModel *ourCol = CModelInfo::GetColModel(ped->GetModelIndex());
+	CVector speed = FindPlayerSpeed();
+
+	if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
+		if (!ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
+			if (!ped->IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED)) {
+				doSplashUp = false;
+			}
+		} else
+			doSplashUp = false;
+	} else
+		doSplashUp = false;
+
+	if (doSplashUp && ourCol->numSpheres > 0) {
+		for(int i = 0; i < ourCol->numSpheres; i++) {
+			CColSphere *sphere = &ourCol->spheres[i];
+			CVector splashPos;
+			switch (sphere->piece) {
+				case PEDPIECE_LEFTARM:
+				case PEDPIECE_RIGHTARM:
+				case PEDPIECE_HEAD:
+					splashPos = ped->GetMatrix() * ourCol->spheres[i].center;
+					splashPos.z += 0.7f * sphere->radius;
+					splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+					splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+					CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
+					break;
+				default:
+					break;
+			}
+		}
+	}
+}
+
+static bool
+IsInRainNearCamera(CPed *ped)
+{
+	return CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f &&
+		(TheCamera.GetPosition() - ped->GetPosition()).Magnitude() < 25.0f;
+}
+
 void
 CPed::PreRender(void)
 {
@@ -46,84 +145,15 @@ CPed::PreRender(void)
 	if(IsClumpSkinned(GetClump())){
 		UpdateRpHAnim();
 
-		if(bBodyPartJustCameOff && m_bodyPartBleeding == PED_HEAD){
-			// scale head to 0 if shot off
-			RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(GetClump());
-			int32 idx = RpHAnimIDGetIndex(hier, ConvertPedNode2BoneTag(PED_HEAD));
-			RwMatrix *head = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
-			RwV3d zero = { 0.0f, 0.0f, 0.0f };
-			RwMatrixScale(head, &zero, rwCOMBINEPRECONCAT);
-		}
+		HideLostHead(this);
 	}
 #endif
 
-	if (bBodyPartJustCameOff && bIsPedDieAnimPlaying && m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3) {
-		CVector bloodDir(0.0f, 0.0f, 0.0f);
-		CVector bloodPos(0.0f, 0.0f, 0.0f);
-
-		TransformToNode(bloodPos, m_bodyPartBleeding);
-
-		switch (m_bodyPartBleeding) {
-			case PED_HEAD:
-				bloodDir = 0.1f * GetUp();
-				break;
-			case PED_UPPERARML:
-				bloodDir = 0.04f * GetUp() - 0.04f * GetRight();
-				break;
-			case PED_UPPERARMR:
-				bloodDir = 0.04f * GetUp() - 0.04f * GetRight();
-				break;
-			case PED_UPPERLEGL:
-				bloodDir = 0.04f * GetUp() + 0.05f * GetForward();
-				break;
-			case PED_UPPERLEGR:
-				bloodDir = 0.04f * GetUp() + 0.05f * GetForward();
-				break;
-			default:
-				bloodDir = CVector(0.0f, 0.0f, 0.0f);
-				break;
-		}
-
-		for(int i = 0; i < 4; i++)
-			CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+	if (IsBleedingFromLostPart(this)) {
+		SprayBlood(this);
 	}
-	if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f) {
-		if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 25.0f) {
-			bool doSplashUp = true;
-			CColModel *ourCol = CModelInfo::GetColModel(GetModelIndex());
-			CVector speed = FindPlayerSpeed();
-
-			if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
-				if (!OnGround() && m_nPedState != PED_ATTACK && m_nPedState != PED_FIGHT) {
-					if (!IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED)) {
-						doSplashUp = false;
-					}
-				} else
-					doSplashUp = false;
-			} else
-				doSplashUp = false;
-
-			if (doSplashUp && ourCol->numSpheres > 0) {
-				for(int i = 0; i < ourCol->numSpheres; i++) {
-					CColSphere *sphere = &ourCol->spheres[i];
-					CVector splashPos;
-					switch (sphere->piece) {
-						case PEDPIECE_LEFTARM:
-						case PEDPIECE_RIGHTARM:
-						case PEDPIECE_HEAD:
-							splashPos = GetMatrix() * ourCol->spheres[i].center;
-							splashPos.z += 0.7f * sphere->radius;
-							splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-							splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-							CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
-							break;
-						default:
-							break;
-					}
-				}
-			}
-		}
-	}
+	if (IsInRainNearCamera(this))
+		SplashRain(this);
 }
 
 static bool

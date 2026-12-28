@@ -418,6 +418,20 @@ CanStartWandering(CPed *ped)
 	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && ped->m_objective == OBJECTIVE_NONE;
 }
 
+static bool
+IsNearNextPathNode(CPed *ped)
+{
+	if (ped->bFindNewNodeAfterStateRestore) {
+		if (ped->m_pNextPathNode) {
+			CVector diff = ped->m_pNextPathNode->GetPosition() - ped->GetPosition();
+			if (diff.MagnitudeSqr() < sq(7.0f)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 static void
 ReturnToLastState(CPed *ped)
 {
@@ -428,14 +442,9 @@ ReturnToLastState(CPed *ped)
 		case PED_WANDER_PATH:
 			ped->SetPedState(PED_WANDER_PATH);
 			ped->bIsRunning = false;
-			if (ped->bFindNewNodeAfterStateRestore) {
-				if (ped->m_pNextPathNode) {
-					CVector diff = ped->m_pNextPathNode->GetPosition() - ped->GetPosition();
-					if (diff.MagnitudeSqr() < sq(7.0f)) {
-						ped->SetMoveState(PEDMOVE_WALK);
-						break;
-					}
-				}
+			if (IsNearNextPathNode(ped)) {
+				ped->SetMoveState(PEDMOVE_WALK);
+				break;
 			}
 			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
 			break;
@@ -446,13 +455,19 @@ ReturnToLastState(CPed *ped)
 	}
 }
 
+static bool
+IsAboutToGetUp(CPed *ped)
+{
+	return ped->m_nPedState == PED_GETUP && !ped->bGetUpAnimStarted;
+}
+
 void
 CPed::RestorePreviousState(void)
 {
 	if(!CanSetPedState() || m_nPedState == PED_FALL)
 		return;
 
-	if (m_nPedState == PED_GETUP && !bGetUpAnimStarted)
+	if (IsAboutToGetUp(this))
 		return;
 
 	if (InVehicle()) {
@@ -525,6 +540,12 @@ CPed::CanSetPedState(void)
 	return !DyingOrDead() && m_nPedState != PED_ARRESTED && !EnteringCar() && m_nPedState != PED_STEAL_CAR;
 }
 
+static bool
+IsIdleOrFleeing(CPed *ped)
+{
+	return ped->m_nPedState == PED_NONE || ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_FLEE_POS || ped->m_nPedState == PED_FLEE_ENTITY;
+}
+
 bool
 CPed::CanStrafeOrMouseControl(void)
 {
@@ -532,7 +553,7 @@ CPed::CanStrafeOrMouseControl(void)
 	if (CCamera::bFreeCam)
 		return false;
 #endif
-	return m_nPedState == PED_NONE || m_nPedState == PED_IDLE || m_nPedState == PED_FLEE_POS || m_nPedState == PED_FLEE_ENTITY ||
+	return IsIdleOrFleeing(this) ||
 		m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT || m_nPedState == PED_AIM_GUN || m_nPedState == PED_JUMP;
 }
 
@@ -602,6 +623,25 @@ IsArmedIdleWanted(CPed *ped, CAnimBlendAssociation *armedIdleAssoc, eWeaponType 
 		CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer && IsHoldingGun(curWeapon);
 }
 
+static void
+StopArmedIdle(CPed *ped, CAnimBlendAssociation *armedIdleAssoc)
+{
+	if (armedIdleAssoc) {
+		armedIdleAssoc->blendDelta = -8.0f;
+		armedIdleAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		ped->m_nWaitTimer = 0;
+	}
+	if (!ped->IsPlayer())
+		ped->SetMoveState(PEDMOVE_STILL);
+}
+
+static bool
+IsNotReadyForArmedIdle(CPed *ped, CAnimBlendAssociation *unarmedIdleAssoc)
+{
+	return !HasBigGun(ped)
+		|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || ped->m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
+}
+
 void
 CPed::Idle(void)
 {
@@ -632,8 +672,7 @@ CPed::Idle(void)
 		eWeaponType curWeapon = GetWeapon()->m_eWeaponType;
 		if (IsArmedIdleWanted(this, armedIdleAssoc, curWeapon)) {
 
-			if (!HasBigGun(this)
-				|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
+			if (IsNotReadyForArmedIdle(this, unarmedIdleAssoc)) {
 
 				m_moved = CVector2D(0.0f, 0.0f);
 				return;
@@ -647,13 +686,7 @@ CPed::Idle(void)
 		}
 		m_nWaitTimer = CTimer::GetTimeInMilliseconds() + waitTime;
 	} else {
-		if (armedIdleAssoc) {
-			armedIdleAssoc->blendDelta = -8.0f;
-			armedIdleAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			m_nWaitTimer = 0;
-		}
-		if (!IsPlayer())
-			SetMoveState(PEDMOVE_STILL);
+		StopArmedIdle(this, armedIdleAssoc);
 	}
 	m_moved = CVector2D(0.0f, 0.0f);
 }
@@ -824,6 +857,25 @@ HasTimeToSolicit(CPed *ped)
 		&& CTimer::GetTimeInMilliseconds() < ped->m_objectiveTimer;
 }
 
+static void
+TurnToSolicit(CPed *ped, uint32 time)
+{
+	if (ped->m_vehDoor == CAR_DOOR_LF) {
+		ped->m_fRotationDest = ped->m_carInObjective->GetForward().Heading() - HALFPI;
+	} else {
+		ped->m_fRotationDest = ped->m_carInObjective->GetForward().Heading() + HALFPI;
+	}
+
+	if (Abs(ped->m_fRotationDest - ped->m_fRotationCur) < HALFPI) {
+		ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + time;
+
+		if(!ped->m_carInObjective->bIsVan && !ped->m_carInObjective->bIsBus)
+			ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_HOOKERTALK, 4.0f);
+
+		ped->SetPedState(PED_SOLICIT);
+	}
+}
+
 void
 CPed::SetSolicit(uint32 time)
 {
@@ -831,20 +883,7 @@ CPed::SetSolicit(uint32 time)
 		return;
 
 	if (HasTimeToSolicit(this)) {
-		if (m_vehDoor == CAR_DOOR_LF) {
-			m_fRotationDest = m_carInObjective->GetForward().Heading() - HALFPI;
-		} else {
-			m_fRotationDest = m_carInObjective->GetForward().Heading() + HALFPI;
-		}
-
-		if (Abs(m_fRotationDest - m_fRotationCur) < HALFPI) {
-			m_chatTimer = CTimer::GetTimeInMilliseconds() + time;
-
-			if(!m_carInObjective->bIsVan && !m_carInObjective->bIsBus)
-				m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_HOOKERTALK, 4.0f);
-
-			SetPedState(PED_SOLICIT);
-		}
+		TurnToSolicit(this, time);
 	}
 }
 
