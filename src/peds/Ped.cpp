@@ -176,6 +176,32 @@ InitTimers(CPed *ped)
 	ped->m_duckAndCoverTimer = 0;
 }
 
+static void
+InitMovementAndSeek(CPed *ped)
+{
+	ped->m_moved = CVector2D(0.0f, 0.0f);
+	ped->m_fRotationCur = 0.0f;
+	ped->m_headingRate = 15.0f;
+	ped->m_fRotationDest = 0.0f;
+	ped->m_vehDoor = CAR_DOOR_LF;
+	ped->m_walkAroundType = 0;
+	ped->m_pCurrentPhysSurface = nil;
+	ped->m_vecOffsetFromPhysSurface = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_pSeekTarget = nil;
+	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_wepSkills = 0;
+	ped->m_distanceToCountSeekDone = 1.0f;
+	ped->bRunningToPhone = false;
+	ped->m_phoneId = -1;
+	ped->m_lastAccident = 0;
+	ped->m_fleeFrom = nil;
+	ped->m_fleeFromPosX = 0;
+	ped->m_fleeFromPosY = 0;
+	ped->m_fleeTimer = 0;
+	ped->m_vecSeekPosEx = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_distanceToCountSeekDoneEx = 0.0f;
+}
+
 
 CPed::CPed(uint32 pedType) : m_pedIK(this)
 {
@@ -209,27 +235,7 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_vecOffsetSeek.z = 0.0f;
 	m_pedFormation = FORMATION_UNDEFINED;
 	InitTimers(this);
-	m_moved = CVector2D(0.0f, 0.0f);
-	m_fRotationCur = 0.0f;
-	m_headingRate = 15.0f;
-	m_fRotationDest = 0.0f;
-	m_vehDoor = CAR_DOOR_LF;
-	m_walkAroundType = 0;
-	m_pCurrentPhysSurface = nil;
-	m_vecOffsetFromPhysSurface = CVector(0.0f, 0.0f, 0.0f);
-	m_pSeekTarget = nil;
-	m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-	m_wepSkills = 0;
-	m_distanceToCountSeekDone = 1.0f;
-	bRunningToPhone = false;
-	m_phoneId = -1;
-	m_lastAccident = 0;
-	m_fleeFrom = nil;
-	m_fleeFromPosX = 0;
-	m_fleeFromPosY = 0;
-	m_fleeTimer = 0;
-	m_vecSeekPosEx = CVector(0.0f, 0.0f, 0.0f);
-	m_distanceToCountSeekDoneEx = 0.0f;
+	InitMovementAndSeek(this);
 	m_nWaitState = WAITSTATE_FALSE;
 	m_nWaitTimer = 0;
 	m_pCollidingEntity = nil;
