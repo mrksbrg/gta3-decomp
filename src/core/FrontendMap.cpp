@@ -224,18 +224,6 @@ HasJustEnteredMap(CMenuManager *menu)
 	return menu->m_nMenuFadeAlpha < 255 && menu->fMapCenterX == 0.f && menu->fMapCenterY == 0.f;
 }
 
-static void
-DrawHelpBar(CMenuManager *menu)
-{
-	CSprite2d::DrawRect(CRect(MENU_X(14.0f), SCREEN_STRETCH_FROM_BOTTOM(95.0f),
-		SCREEN_STRETCH_FROM_RIGHT(11.0f), SCREEN_STRETCH_FROM_BOTTOM(59.0f)),
-		CRGBA(235, 170, 50, 255));
-
-	CFont::SetScale(MENU_X(0.4f), MENU_Y(0.7f));
-	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-	CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, menu->FadeIn(255)));
-}
-
 void
 CMenuManager::PrintMap(void)
 {
@@ -307,7 +295,13 @@ CMenuManager::PrintMap(void)
 
 	bMenuMapActive = false;
 
-	DrawHelpBar(this);
+	CSprite2d::DrawRect(CRect(MENU_X(14.0f), SCREEN_STRETCH_FROM_BOTTOM(95.0f),
+		SCREEN_STRETCH_FROM_RIGHT(11.0f), SCREEN_STRETCH_FROM_BOTTOM(59.0f)),
+		CRGBA(235, 170, 50, 255));
+
+	CFont::SetScale(MENU_X(0.4f), MENU_Y(0.7f));
+	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+	CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, FadeIn(255)));
 
 	float nextX = MENU_X(30.0f), nextY = 95.0f;
 	wchar *text;
