@@ -427,6 +427,16 @@ GoOnPatrol(CCopPed *cop)
 	}
 }
 
+static void
+ChaseWantedPlayer(CCopPed *cop, CWanted *wanted, int wantedLevel, CPhysical *playerOrHisVeh)
+{
+	if (!cop->m_bIsDisabledCop) {
+		TakePartInPursuit(cop, wanted, wantedLevel);
+		return;
+	}
+	StandAtRoadblock(cop, playerOrHisVeh);
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -442,11 +452,7 @@ CCopPed::CopAI(void)
 	}
 	EnterOrLeaveDisabledZone(this);
 	if (wantedLevel > 0) {
-		if (!m_bIsDisabledCop) {
-			TakePartInPursuit(this, wanted, wantedLevel);
-			return;
-		}
-		StandAtRoadblock(this, playerOrHisVeh);
+		ChaseWantedPlayer(this, wanted, wantedLevel, playerOrHisVeh);
 	} else {
 		GoOnPatrol(this);
 	}
