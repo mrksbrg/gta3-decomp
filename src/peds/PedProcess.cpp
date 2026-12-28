@@ -183,6 +183,31 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 }
 
 static void
+LandOnGround(CPed *ped, CColPoint &foundCol, CEntity *&foundEnt)
+{
+	CVector offsetToCheck;
+
+	offsetToCheck = ped->GetPosition();
+	offsetToCheck.z += 0.5f;
+
+	if (CWorld::ProcessVerticalLine(offsetToCheck, ped->GetPosition().z - FEET_OFFSET, foundCol, foundEnt, true, true, false, true, false, false, nil)) {
+#ifdef VC_PED_PORTS
+		if (!ped->bSomeVCflag1 || FEET_OFFSET + foundCol.point.z < ped->GetPosition().z) {
+			ped->GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;
+			ped->GetMatrix().UpdateRW();
+			if (ped->bSomeVCflag1)
+				ped->bSomeVCflag1 = false;
+		}
+#else
+		ped->GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;
+		ped->GetMatrix().UpdateRW();
+#endif
+		ped->SetLanding();
+		ped->bIsStanding = true;
+	}
+}
+
+static void
 ProcessInTheAir(CPed *ped)
 {
 	CColPoint foundCol;
@@ -230,24 +255,7 @@ SlideOffSlope(ped, forceDir);
 			StopGliding(ped);
 		}
 	} else {
-		offsetToCheck = ped->GetPosition();
-		offsetToCheck.z += 0.5f;
-
-		if (CWorld::ProcessVerticalLine(offsetToCheck, ped->GetPosition().z - FEET_OFFSET, foundCol, foundEnt, true, true, false, true, false, false, nil)) {
-#ifdef VC_PED_PORTS
-			if (!ped->bSomeVCflag1 || FEET_OFFSET + foundCol.point.z < ped->GetPosition().z) {
-				ped->GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;
-				ped->GetMatrix().UpdateRW();
-				if (ped->bSomeVCflag1)
-					ped->bSomeVCflag1 = false;
-			}
-#else
-			ped->GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;
-			ped->GetMatrix().UpdateRW();
-#endif
-			ped->SetLanding();
-			ped->bIsStanding = true;
-		}
+		LandOnGround(ped, foundCol, foundEnt);
 	}
 }
 
