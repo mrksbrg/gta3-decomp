@@ -56,6 +56,20 @@ LoadPathNode(char *line, int id, int pathType, int &pathIndex)
 		pathIndex = -1;
 }
 
+static void
+LoadPathLine(char *line, int &id, int &pathType, int &pathIndex)
+{
+	char pathTypeStr[20];
+
+	if (pathIndex == -1) {
+		id = CFileLoader::LoadPathHeader(line, pathTypeStr);
+		FindPathType(pathTypeStr, pathType);
+		pathIndex = 0;
+	} else {
+		LoadPathNode(line, id, pathType, pathIndex);
+	}
+}
+
 void
 CFileLoader::ReloadPaths(const char *filename)
 {
@@ -66,7 +80,6 @@ CFileLoader::ReloadPaths(const char *filename)
 	char *line;
 	int section = NONE;
 	int id, pathType, pathIndex = -1;
-	char pathTypeStr[20];
 	debug("Reloading paths from %s...\n", filename);
 
 	int fd = CFileMgr::OpenFile(filename, "r");
@@ -84,13 +97,7 @@ CFileLoader::ReloadPaths(const char *filename)
 		} else {
 			switch (section) {
 				case PATH:
-					if (pathIndex == -1) {
-						id = LoadPathHeader(line, pathTypeStr);
-						FindPathType(pathTypeStr, pathType);
-						pathIndex = 0;
-					} else {
-						LoadPathNode(line, id, pathType, pathIndex);
-					}
+					LoadPathLine(line, id, pathType, pathIndex);
 					break;
 				default:
 					break;
