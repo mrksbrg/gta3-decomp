@@ -423,16 +423,22 @@ CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 	}
 }
 
+static void
+RespawnInTime(CPickup *pickup)
+{
+	if (CTimer::GetTimeInMilliseconds() > pickup->m_nTimer) {
+		// respawn pickup if we're far enough
+		RespawnPickup(pickup);
+	}
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
 	bool result = false;
 
 	if (m_bRemoved) {
-		if (CTimer::GetTimeInMilliseconds() > m_nTimer) {
-			// respawn pickup if we're far enough
-			RespawnPickup(this);
-		}
+		RespawnInTime(this);
 		return false;
 	}
 
