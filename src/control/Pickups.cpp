@@ -193,6 +193,17 @@ FindFreeSlotForMine(int32 &slot, bool &bFreeFound)
 	}
 }
 
+static void
+FindFreeGeneralSlot(int32 &slot, bool &bFreeFound)
+{
+	for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
+		if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
+			bFreeFound = true;
+			break;
+		}
+	}
+}
+
 static bool
 FindFreeSlot(uint8 type, int32 &slot)
 {
@@ -200,12 +211,7 @@ FindFreeSlot(uint8 type, int32 &slot)
 	if (type == PICKUP_FLOATINGPACKAGE || type == PICKUP_NAUTICAL_MINE_INACTIVE) {
 		FindFreeSlotForMine(slot, bFreeFound);
 	} else {
-		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
-			if (CPickups::aPickUps[slot].m_eType == PICKUP_NONE) {
-				bFreeFound = true;
-				break;
-			}
-		}
+		FindFreeGeneralSlot(slot, bFreeFound);
 	}
 	return bFreeFound;
 }
