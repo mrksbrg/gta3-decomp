@@ -262,6 +262,14 @@ ReleaseButtonsInTime(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 	}
 }
 
+static void
+LeaveMouseForList(CMenuManager *menu)
+{
+	menu->m_nCurrExLayer = HOVEROPTION_LIST;
+	menu->m_bShowMouse = false;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -360,9 +368,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 			}
 		}
 		if (CPad::GetPad(0)->GetHome()) {
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			LeaveMouseForList(this);
 			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
 				m_nFirstVisibleRowOnList = 0;
 			}
@@ -370,9 +376,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
 		}
 		if (CPad::GetPad(0)->GetEnd()) {
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			LeaveMouseForList(this);
 			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
 				m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
 			}
