@@ -376,6 +376,39 @@ StandOnStoredGround(CPed *ped, float gravityEffect, CColPoint &intersectionPoint
 	}
 }
 
+static void
+FlattenNormals(CPed *ped, CColPoint *collidingPoints, int ourCollidedSpheres)
+{
+	if (ped->bWasStanding) {
+		CVector sphereNormal;
+		float normalLength;
+		for(int sphere = 0; sphere < ourCollidedSpheres; sphere++) {
+			sphereNormal = collidingPoints[sphere].normal;
+#ifdef VC_PED_PORTS
+			if (sphereNormal.z >= -1.0f || !ped->IsPlayer()) {
+#endif
+				normalLength = sphereNormal.Magnitude2D();
+				if (normalLength != 0.0f) {
+					sphereNormal.x = sphereNormal.x / normalLength;
+					sphereNormal.y = sphereNormal.y / normalLength;
+				}
+#ifdef VC_PED_PORTS
+			} else {
+				float speed = ped->m_vecMoveSpeed.Magnitude2D();
+				sphereNormal.x = -ped->m_vecMoveSpeed.x / Max(0.001f, speed);
+				sphereNormal.y = -ped->m_vecMoveSpeed.y / Max(0.001f, speed);
+				ped->GetMatrix().GetPosition().z -= 0.05f;
+				ped->bSomeVCflag1 = true;
+			}
+#endif
+			sphereNormal.Normalise();
+			collidingPoints[sphere].normal = sphereNormal;
+			if (collidingPoints[sphere].surfaceB == SURFACE_STEEP_CLIFF)
+				ped->bHitSteepSlope = true;
+		}
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -466,34 +499,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 	}
 	if (collidingEnt->IsBuilding() || collidingEnt->GetIsStatic()) {
 
-		if (bWasStanding) {
-			CVector sphereNormal;
-			float normalLength;
-			for(int sphere = 0; sphere < ourCollidedSpheres; sphere++) {
-				sphereNormal = collidingPoints[sphere].normal;
-#ifdef VC_PED_PORTS
-				if (sphereNormal.z >= -1.0f || !IsPlayer()) {
-#endif
-					normalLength = sphereNormal.Magnitude2D();
-					if (normalLength != 0.0f) {
-						sphereNormal.x = sphereNormal.x / normalLength;
-						sphereNormal.y = sphereNormal.y / normalLength;
-					}
-#ifdef VC_PED_PORTS
-				} else {
-					float speed = m_vecMoveSpeed.Magnitude2D();
-					sphereNormal.x = -m_vecMoveSpeed.x / Max(0.001f, speed);
-					sphereNormal.y = -m_vecMoveSpeed.y / Max(0.001f, speed);
-					GetMatrix().GetPosition().z -= 0.05f;
-					bSomeVCflag1 = true;
-				}
-#endif
-				sphereNormal.Normalise();
-				collidingPoints[sphere].normal = sphereNormal;
-				if (collidingPoints[sphere].surfaceB == SURFACE_STEEP_CLIFF)
-					bHitSteepSlope = true;
-			}
-		}
+		FlattenNormals(this, collidingPoints, ourCollidedSpheres);
 	}
 	return ourCollidedSpheres;
 }
