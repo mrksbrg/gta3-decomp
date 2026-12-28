@@ -138,6 +138,15 @@ FollowCarAsChosen(CCam *cam, const CVector &CameraTarget, float TargetOrientatio
 		cam->Process_Cam_On_A_String(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
 }
 
+static void
+DecideOnCollisionCheck(CCam *cam)
+{
+	cam->m_iFrameNumWereAt++;
+	if(cam->m_iFrameNumWereAt > cam->m_iDoCollisionCheckEveryNumOfFrames)
+		cam->m_iFrameNumWereAt = 1;
+	cam->m_bCollisionChecksOn = cam->m_iFrameNumWereAt == cam->m_iDoCollisionChecksOnFrameNum;
+}
+
 void
 CCam::Process(void)
 {
@@ -148,10 +157,7 @@ CCam::Process(void)
 	if(CamTargetEntity == nil)
 		CamTargetEntity = TheCamera.pTargetEntity;
 
-	m_iFrameNumWereAt++;
-	if(m_iFrameNumWereAt > m_iDoCollisionCheckEveryNumOfFrames)
-		m_iFrameNumWereAt = 1;
-	m_bCollisionChecksOn = m_iFrameNumWereAt == m_iDoCollisionChecksOnFrameNum;
+	DecideOnCollisionCheck(this);
 
 	if(m_bCamLookingAtVector){
 		CameraTarget = m_cvecCamFixedModeVector;
