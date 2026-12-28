@@ -478,6 +478,22 @@ EndWaitWithAnim(CPed *ped, AnimationId mustHaveAnim)
 	ped->m_nWaitState = WAITSTATE_FALSE;
 }
 
+static void
+EndBeingThreatened(CPed *ped, CPed *pedWeLook, AnimationId mustHaveAnim)
+{
+	ped->m_nWaitState = WAITSTATE_FALSE;
+	ped->m_nWaitTimer = 0;
+	if (ped->m_pLookTarget && ped->m_pLookTarget->IsPed()) {
+
+		ReactToLookTarget(ped, pedWeLook);
+	}
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), mustHaveAnim);
+	if (animAssoc) {
+		animAssoc->blendDelta = -4.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -584,17 +600,7 @@ CPed::Wait(void)
 
 				TurnBody();
 			} else {
-				m_nWaitState = WAITSTATE_FALSE;
-				m_nWaitTimer = 0;
-				if (m_pLookTarget && m_pLookTarget->IsPed()) {
-
-					ReactToLookTarget(this, pedWeLook);
-				}
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
-				if (animAssoc) {
-					animAssoc->blendDelta = -4.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
+				EndBeingThreatened(this, pedWeLook, mustHaveAnim);
 			}
 			break;
 		case WAITSTATE_PLAYANIM_COWER:
