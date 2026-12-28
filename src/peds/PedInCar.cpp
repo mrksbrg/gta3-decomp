@@ -601,6 +601,16 @@ ForgetObjectiveOfEntering(CPed *ped)
 	}
 }
 
+static void
+EndGettingIn(CPed *ped, CVehicle *veh)
+{
+	if (veh->m_nNumGettingIn)
+		--veh->m_nNumGettingIn;
+
+	if (ped->IsPlayer() && ((CPlayerPed*)ped)->m_bAdrenalineActive)
+		((CPlayerPed*)ped)->ClearAdrenaline();
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -640,11 +650,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		)
 		veh->bIsBeingCarJacked = false;
 
-	if (veh->m_nNumGettingIn)
-		--veh->m_nNumGettingIn;
-
-	if (ped->IsPlayer() && ((CPlayerPed*)ped)->m_bAdrenalineActive)
-		((CPlayerPed*)ped)->ClearAdrenaline();
+	EndGettingIn(ped, veh);
 
 	if (veh->IsBoat()) {
 		TakeWheelOfBoat(ped, veh);
