@@ -4123,3 +4123,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,LoadSprite,src/control/Script4Commands900.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,AddBlipForPickup,src/control/Script4Commands900.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4Commands900.cpp: AddBlipForPickup differs; AddSpriteBlipForPickup differs; SetPickupBlip is new
 2026-12-28,,J,CRunningScript::ProcessCommands200To299,src/control/ScriptCommands200.cpp,refused,19.44.35230,d06a7ceb3560,src/control/ScriptCommands200.cpp:366 is outside functions and no plain declaration: struct CommandHandler
+2026-12-28,,J,CRunningScript::ProcessCommands300To399,src/control/Script2.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script2.cpp:615 is outside functions and no plain declaration: struct CommandHandler
