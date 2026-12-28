@@ -256,6 +256,25 @@ SaveShownValue(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 }
 #endif
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static bool
+ChangeCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
+{
+	if (option.m_Action == MENUACTION_CFO_SELECT) {
+		if (option.m_CFOSelect->disableIfGameLoaded && !menu->m_bGameNotLoaded)
+			return false;
+		
+		ChangeShownValue(option, changeValueBy);
+		if (!option.m_CFOSelect->onlyApplyOnEnter) {
+			SaveShownValue(menu, option);
+		}
+	} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
+		option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
+	}
+	return true;
+}
+#endif
+
 static void
 ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 {
@@ -299,17 +318,8 @@ ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 		case MENUACTION_CFO_SELECT:
 		case MENUACTION_CFO_DYNAMIC:
 			CMenuScreenCustom::CMenuEntry &option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption];
-			if (option.m_Action == MENUACTION_CFO_SELECT) {
-				if (option.m_CFOSelect->disableIfGameLoaded && !menu->m_bGameNotLoaded)
-					break;
-				
-				ChangeShownValue(option, changeValueBy);
-				if (!option.m_CFOSelect->onlyApplyOnEnter) {
-					SaveShownValue(menu, option);
-				}
-			} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
-				option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
-			}
+			if (!ChangeCustomOption(menu, option, changeValueBy))
+				break;
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 
 			break;
