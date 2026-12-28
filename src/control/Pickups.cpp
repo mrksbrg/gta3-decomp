@@ -353,6 +353,13 @@ CPickups::AddToCollectedPickupsArray(int32 index)
 }
 
 #ifdef CAMERA_PICKUP
+static bool
+MustEndPickupCamera()
+{
+	return FindPlayerVehicle() != CPickups::pPlayerVehicle || Distance(CPickups::StaticCamCoors, FindPlayerCoors()) > 40.0f
+		|| ((CTimer::GetTimeInMilliseconds() - CPickups::StaticCamStartTime) > 60000);
+}
+
 static void
 UpdatePickupCamera()
 {
@@ -372,8 +379,7 @@ UpdatePickupCamera()
 		TheCamera.TakeControl(FindPlayerVehicle(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_SCRIPT);
 	}
 
-	if ( FindPlayerVehicle() != CPickups::pPlayerVehicle || Distance(CPickups::StaticCamCoors, FindPlayerCoors()) > 40.0f
-		|| ((CTimer::GetTimeInMilliseconds() - CPickups::StaticCamStartTime) > 60000) )
+	if ( MustEndPickupCamera() )
 	{
 		TheCamera.RestoreWithJumpCut();
 		CPickups::bPickUpcamActivated = false;
