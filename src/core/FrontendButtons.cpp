@@ -374,6 +374,12 @@ HasPlainOptionSound(int option)
 	       ;
 }
 
+static bool
+IsWheelUpOnOptions(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetMouseWheelUpJustDown() && menu->m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS;
+}
+
 void
 CMenuManager::CheckIncrease(bool &increase)
 {
@@ -384,7 +390,7 @@ CMenuManager::CheckIncrease(bool &increase)
 #ifdef SCROLLABLE_PAGES
 		!SCREEN_HAS_AUTO_SCROLLBAR &&
 #endif
-		CPad::GetPad(0)->GetMouseWheelUpJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
+		IsWheelUpOnOptions(this)) {
 		increase = true;
 		CheckSliderMovement(1);
 		m_bShowMouse = true;
