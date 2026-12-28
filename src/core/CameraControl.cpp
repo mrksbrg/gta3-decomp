@@ -156,6 +156,18 @@ CheckDeadPlayer(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+FollowPlayer(CCamera *cam, int16 &ReqMode, bool stairs, bool &switchByJumpCut)
+{
+	CheckJumpCuts(cam, ReqMode, stairs, switchByJumpCut);
+#ifdef GTA_SCENE_EDIT
+	if(CSceneEdit::m_bEditOn)
+		ReqMode = CCam::MODE_EDITOR;
+#endif
+
+	StartTransitionOrJumpCut(cam, ReqMode, switchByJumpCut);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -215,13 +227,7 @@ CCamera::CamControl(void)
 
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
-		CheckJumpCuts(this, ReqMode, stairs, switchByJumpCut);
-#ifdef GTA_SCENE_EDIT
-		if(CSceneEdit::m_bEditOn)
-			ReqMode = CCam::MODE_EDITOR;
-#endif
-
-		StartTransitionOrJumpCut(this, ReqMode, switchByJumpCut);
+		FollowPlayer(this, ReqMode, stairs, switchByJumpCut);
 	}else{
 		// not following player
 		StartTransitionOfScript(this, ReqMode);
