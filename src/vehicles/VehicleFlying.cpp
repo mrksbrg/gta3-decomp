@@ -71,61 +71,57 @@ ChooseHeliMoveResistance(CVehicle *vehicle, CVector &vecMoveResistance)
 }
 
 void
-CVehicle::FlyDodo(void)
-{
-	// This seems pretty magic
-
-	// Move Left/Right
-	float moveSpeed = m_vecMoveSpeed.Magnitude();
-	float sideSpeed = DotProduct(m_vecMoveSpeed, GetRight());
-	float sideImpulse = -1.0f * sideSpeed / moveSpeed;
-	float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
-	float magic = m_vecMoveSpeed.MagnitudeSqr() * sq(fwdSpeed);
-	float turnImpulse = (sideImpulse*0.003f + m_fSteerAngle*0.001f) *
-		magic*m_fTurnMass*CTimer::GetTimeStep();
-	ApplyTurnForce(turnImpulse*GetRight(), -4.0f*GetForward());
-
-	float impulse = sideImpulse*0.2f *
-		magic*m_fMass*CTimer::GetTimeStep();
-	ApplyMoveForce(impulse*GetRight());
-	ApplyTurnForce(impulse*GetRight(), 2.0f*GetUp());
-
-
-	// Move Up/Down
-	moveSpeed = m_vecMoveSpeed.Magnitude();
-	float upSpeed = DotProduct(m_vecMoveSpeed, GetUp());
-	float upImpulse = -1.0f * upSpeed / moveSpeed;
-	turnImpulse = (upImpulse*0.002f + -CPad::GetPad(0)->GetSteeringUpDown()/128.0f*0.001f) *
-		magic*m_fTurnMass*CTimer::GetTimeStep();
-	ApplyTurnForce(turnImpulse*GetUp(), -4.0f*GetForward());
-
-	impulse = (upImpulse*3.5f + 0.5f)*0.05f *
-		magic*m_fMass*CTimer::GetTimeStep();
-	if(GRAVITY*m_fMass*CTimer::GetTimeStep() < impulse &&
-	   GetPosition().z > 100.0f)
-		impulse = 0.9f*GRAVITY*m_fMass*CTimer::GetTimeStep();
-	CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
-	ApplyMoveForce(impulse*GetUp());
-	ApplyTurnForce(impulse*GetUp(), 2.0f*GetUp() + com);
-
-
-	m_vecTurnSpeed.y *= Pow(0.9f, CTimer::GetTimeStep());
-	moveSpeed = m_vecMoveSpeed.MagnitudeSqr();
-	if(moveSpeed > SQR(1.5f))
-		m_vecMoveSpeed *= 1.5f/Sqrt(moveSpeed);
-
-	float turnSpeed = m_vecTurnSpeed.MagnitudeSqr();
-	if(turnSpeed > SQR(0.2f))
-		m_vecTurnSpeed *= 0.2f/Sqrt(turnSpeed);
-}
-
-void
 CVehicle::FlyingControl(eFlightModel flightModel)
 {
 	switch(flightModel){
 	case FLIGHT_MODEL_DODO:
-		FlyDodo();
+	{
+		// This seems pretty magic
+
+		// Move Left/Right
+		float moveSpeed = m_vecMoveSpeed.Magnitude();
+		float sideSpeed = DotProduct(m_vecMoveSpeed, GetRight());
+		float sideImpulse = -1.0f * sideSpeed / moveSpeed;
+		float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
+		float magic = m_vecMoveSpeed.MagnitudeSqr() * sq(fwdSpeed);
+		float turnImpulse = (sideImpulse*0.003f + m_fSteerAngle*0.001f) *
+			magic*m_fTurnMass*CTimer::GetTimeStep();
+		ApplyTurnForce(turnImpulse*GetRight(), -4.0f*GetForward());
+
+		float impulse = sideImpulse*0.2f *
+			magic*m_fMass*CTimer::GetTimeStep();
+		ApplyMoveForce(impulse*GetRight());
+		ApplyTurnForce(impulse*GetRight(), 2.0f*GetUp());
+
+
+		// Move Up/Down
+		moveSpeed = m_vecMoveSpeed.Magnitude();
+		float upSpeed = DotProduct(m_vecMoveSpeed, GetUp());
+		float upImpulse = -1.0f * upSpeed / moveSpeed;
+		turnImpulse = (upImpulse*0.002f + -CPad::GetPad(0)->GetSteeringUpDown()/128.0f*0.001f) *
+			magic*m_fTurnMass*CTimer::GetTimeStep();
+		ApplyTurnForce(turnImpulse*GetUp(), -4.0f*GetForward());
+
+		impulse = (upImpulse*3.5f + 0.5f)*0.05f *
+			magic*m_fMass*CTimer::GetTimeStep();
+		if(GRAVITY*m_fMass*CTimer::GetTimeStep() < impulse &&
+		   GetPosition().z > 100.0f)
+			impulse = 0.9f*GRAVITY*m_fMass*CTimer::GetTimeStep();
+		CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
+		ApplyMoveForce(impulse*GetUp());
+		ApplyTurnForce(impulse*GetUp(), 2.0f*GetUp() + com);
+
+
+		m_vecTurnSpeed.y *= Pow(0.9f, CTimer::GetTimeStep());
+		moveSpeed = m_vecMoveSpeed.MagnitudeSqr();
+		if(moveSpeed > SQR(1.5f))
+			m_vecMoveSpeed *= 1.5f/Sqrt(moveSpeed);
+
+		float turnSpeed = m_vecTurnSpeed.MagnitudeSqr();
+		if(turnSpeed > SQR(0.2f))
+			m_vecTurnSpeed *= 0.2f/Sqrt(turnSpeed);
 		break;
+	}
 
 	case FLIGHT_MODEL_RCPLANE:
 	case FLIGHT_MODEL_SEAPLANE:
