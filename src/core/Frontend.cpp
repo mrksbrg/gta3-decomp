@@ -667,54 +667,6 @@ UpdateSelectOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, in
 }
 #endif
 
-static void
-UpdateHelperText(CMenuManager *menu)
-{
-	if (menu->m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
-		if(!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEA_3DH") && menu->m_nHelperTextMsgId == 1)
-			menu->ResetHelperText();
-	}
-	if (menu->m_nDisplayVideoMode == menu->m_nPrefsVideoMode) {
-		if (!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FED_RES") && menu->m_nHelperTextMsgId == 1)
-			menu->ResetHelperText();
-	}
-	if (menu->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-		if (!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEA_3DH"))
-			menu->SetHelperText(1);
-	}
-	if (menu->m_nDisplayVideoMode != menu->m_nPrefsVideoMode) {
-		if (!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FED_RES"))
-			menu->SetHelperText(1);
-	}
-	if (menu->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-		if (strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
-			// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			&& ScreenHasOption(menu->m_nCurrScreen, "FEA_3DH")
-#else
-			&& menu->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
-#endif
-			&& menu->m_nPrefsAudio3DProviderIndex != -1) {
-
-			menu->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
-			menu->SetHelperText(3);
-		}
-	}
-	if (menu->m_nDisplayVideoMode != menu->m_nPrefsVideoMode) {
-		if (strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FED_RES") != 0
-			// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			&& ScreenHasOption(menu->m_nCurrScreen, "FED_RES")
-#else
-			&& menu->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
-#endif
-			){
-			menu->m_nDisplayVideoMode = menu->m_nPrefsVideoMode;
-			menu->SetHelperText(3);
-		}
-	}
-}
-
 void
 CMenuManager::Draw()
 {
@@ -1217,7 +1169,49 @@ CMenuManager::Draw()
 				SetColorOfOption(this, i, itemsAreSelectable);
 			}
 
-			UpdateHelperText(this);
+			if (m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
+				if(!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH") && m_nHelperTextMsgId == 1)
+					ResetHelperText();
+			}
+			if (m_nDisplayVideoMode == m_nPrefsVideoMode) {
+				if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES") && m_nHelperTextMsgId == 1)
+					ResetHelperText();
+			}
+			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
+				if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH"))
+					SetHelperText(1);
+			}
+			if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
+				if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES"))
+					SetHelperText(1);
+			}
+			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
+				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH") != 0
+					// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+					&& ScreenHasOption(m_nCurrScreen, "FEA_3DH")
+#else
+					&& m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
+#endif
+					&& m_nPrefsAudio3DProviderIndex != -1) {
+
+					m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
+					SetHelperText(3);
+				}
+			}
+			if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
+				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES") != 0
+					// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+					&& ScreenHasOption(m_nCurrScreen, "FED_RES")
+#else
+					&& m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
+#endif
+					){
+					m_nDisplayVideoMode = m_nPrefsVideoMode;
+					SetHelperText(3);
+				}
+			}
 
 			// Sliders
 			int lastActiveBarX;
