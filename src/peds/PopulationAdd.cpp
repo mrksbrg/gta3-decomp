@@ -181,6 +181,12 @@ UseOnlyPedType(bool addCop, uint32 &pedTypeToAdd)
 		pedTypeToAdd = CPopulation::m_AllRandomPedsThisType;
 }
 
+static bool
+IsRoomForPed(float maxPossiblePedsForArea, bool addCop)
+{
+	return CPopulation::ms_nTotalPeds < maxPossiblePedsForArea || addCop;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -204,7 +210,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	float maxPossiblePedsForArea = (zoneInfo.pedDensity + zoneInfo.carDensity) * playerInfo->m_fRoadDensity * PedDensityMultiplier * CIniFile::PedNumberMultiplier;
 	maxPossiblePedsForArea = Min(maxPossiblePedsForArea, MaxNumberOfPedsInUse);
 
-	if (!(ms_nTotalPeds < maxPossiblePedsForArea || addCop))
+	if (!IsRoomForPed(maxPossiblePedsForArea, addCop))
 		return;
 
 	if (ChoosePed(zoneInfo, addCop, pedTypeToAdd, modelToAdd))
