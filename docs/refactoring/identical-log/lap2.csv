@@ -4064,3 +4064,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
 2026-12-28,,E,CReplay::UseReplayKeys,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,AppEventHandler,src/core/main.cpp src/core/mainEvents.cpp,identical,19.44.35230,d06a7ceb3560,
