@@ -124,6 +124,19 @@ CPed::FacePhone(void)
 #endif
 }
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+PutPhoneDown(CPed *ped)
+{
+	CAnimBlendAssociation* talkAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_PHONE_TALK);
+	if (talkAssoc && talkAssoc->blendAmount > 0.5f) {
+		CAnimBlendAssociation* endAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_OUT, 8.0f);
+		endAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+		endAssoc->SetFinishCallback(CPed::ReportPhonePutDownCB, ped);
+	}
+}
+#endif
+
 bool
 CPed::MakePhonecall(void)
 {
@@ -143,12 +156,7 @@ CPed::MakePhonecall(void)
 		return false;
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-	CAnimBlendAssociation* talkAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_PHONE_TALK);
-	if (talkAssoc && talkAssoc->blendAmount > 0.5f) {
-		CAnimBlendAssociation* endAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_OUT, 8.0f);
-		endAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-		endAssoc->SetFinishCallback(ReportPhonePutDownCB, this);
-	}
+	PutPhoneDown(this);
 #endif
 	SetIdle();
 
