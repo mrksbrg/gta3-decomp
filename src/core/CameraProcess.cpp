@@ -114,6 +114,23 @@ SetAxesAcross(const CVector &CamFront, CVector &CamUp, CVector &CamRight)
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+static void
+TurnTheShortWay(CCamera *camera, float &DeltaBeta)
+{
+	if(camera->m_uiTransitionJUSTStarted){
+		while(DeltaBeta > PI) DeltaBeta -= TWOPI;
+		while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
+		camera->m_uiTransitionJUSTStarted = false;
+	}else{
+		if(DeltaBeta < camera->m_fOldBetaDiff)
+			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
+		else
+			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
+	}
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -224,16 +241,7 @@ CCamera::Process(void)
 		float DeltaBeta = Beta_active - Beta_other;
 		float Alpha = inter*Alpha_active + (1.0f-inter)*Alpha_other;
 
-		if(m_uiTransitionJUSTStarted){
-			while(DeltaBeta > PI) DeltaBeta -= TWOPI;
-			while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
-			m_uiTransitionJUSTStarted = false;
-		}else{
-			if(DeltaBeta < m_fOldBetaDiff)
-				while(Abs(DeltaBeta - m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
-			else
-				while(Abs(DeltaBeta - m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
-		}
+		TurnTheShortWay(this, DeltaBeta);
 		m_fOldBetaDiff = DeltaBeta;
 		float Beta = inter*DeltaBeta + Beta_other;
 
