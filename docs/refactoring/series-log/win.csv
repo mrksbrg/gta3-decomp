@@ -7,3 +7,4 @@ win-005,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,20
 win-006,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:11,442ef7e1ef,9.68,1,2026-12-28 23:17,afccd9bb48,9.68,undone
 win-007,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-28 23:17,b8cb266987,9.38,2,2026-12-28 23:26,ffe8bf4053,9.38,undone
 win-008,src/control/CarCtrlSteerMission.cpp,smell Excess Number of Function Arguments,2026-12-28 23:26,cb3ea50459,9.15,0,2026-12-28 23:29,9cdc30cb19,9.15,undone
+win-009,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:30,04b27923d2,9.68,,,,,open
