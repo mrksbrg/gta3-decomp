@@ -534,6 +534,12 @@ CPed::CanSetPedState(void)
 	return !DyingOrDead() && m_nPedState != PED_ARRESTED && !EnteringCar() && m_nPedState != PED_STEAL_CAR;
 }
 
+static bool
+IsIdleOrFleeing(CPed *ped)
+{
+	return ped->m_nPedState == PED_NONE || ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_FLEE_POS || ped->m_nPedState == PED_FLEE_ENTITY;
+}
+
 bool
 CPed::CanStrafeOrMouseControl(void)
 {
@@ -541,7 +547,7 @@ CPed::CanStrafeOrMouseControl(void)
 	if (CCamera::bFreeCam)
 		return false;
 #endif
-	return m_nPedState == PED_NONE || m_nPedState == PED_IDLE || m_nPedState == PED_FLEE_POS || m_nPedState == PED_FLEE_ENTITY ||
+	return IsIdleOrFleeing(this) ||
 		m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT || m_nPedState == PED_AIM_GUN || m_nPedState == PED_JUMP;
 }
 
