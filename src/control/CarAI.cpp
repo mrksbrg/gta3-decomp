@@ -231,18 +231,24 @@ RamPlayerFromFarAway(CVehicle *pVehicle)
 }
 
 static void
+LetOfficersOutWhenBlocked(CVehicle *pVehicle)
+{
+	CountTimeBlocked(pVehicle);
+	if (IsPlayerNotDrivingOn(pVehicle)) {
+		if (CanOfficersGetOut(pVehicle)) {
+			StopAndLetOfficersOut(pVehicle);
+		}
+	}
+}
+
+static void
 RamPlayerNearby(CVehicle *pVehicle)
 {
 	if (IsStillNearPlayer(pVehicle)) {
 		if (FindPlayerVehicle()) {
 			BackOffFromPlayer(pVehicle);
 		}
-		CountTimeBlocked(pVehicle);
-		if (IsPlayerNotDrivingOn(pVehicle)) {
-			if (CanOfficersGetOut(pVehicle)) {
-				StopAndLetOfficersOut(pVehicle);
-			}
-		}
+		LetOfficersOutWhenBlocked(pVehicle);
 	}
 	else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)){
 		pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
@@ -267,12 +273,7 @@ static void
 BlockPlayerNearby(CVehicle *pVehicle)
 {
 	if (IsStillNearPlayer(pVehicle)) {
-		CountTimeBlocked(pVehicle);
-		if (IsPlayerNotDrivingOn(pVehicle)) {
-			if (CanOfficersGetOut(pVehicle)) {
-				StopAndLetOfficersOut(pVehicle);
-			}
-		}
+		LetOfficersOutWhenBlocked(pVehicle);
 	}else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)) {
 		pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKPLAYER_FARAWAY;
 		pVehicle->m_bSirenOrAlarm = false;
