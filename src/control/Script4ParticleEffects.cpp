@@ -25,6 +25,27 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+struct CParticleArea
+{
+	float x1;
+	float y1;
+	float z1;
+	float x2;
+	float y2;
+	float z2;
+};
+
+static void
+RemoveParticleObjectsInArea(CParticleObject* tmp, const CParticleArea &area)
+{
+	while (tmp) {
+		CParticleObject* next = tmp->m_pNext;
+		if (tmp->IsWithinArea(area.x1, area.y1, area.z1, area.x2, area.y2, area.z2))
+			tmp->RemoveObject();
+		tmp = next;
+	}
+}
+
 int8 CRunningScript::RemoveParticleEffectsInArea()
 {
 	CollectParameters(&m_nIp, 6);
@@ -34,20 +55,8 @@ int8 CRunningScript::RemoveParticleEffectsInArea()
 	float x2 = *(float*)&ScriptParams[3];
 	float y2 = *(float*)&ScriptParams[4];
 	float z2 = *(float*)&ScriptParams[5];
-	CParticleObject* tmp = CParticleObject::pCloseListHead;
-	while (tmp) {
-		CParticleObject* next = tmp->m_pNext;
-		if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
-			tmp->RemoveObject();
-		tmp = next;
-	}
-	tmp = CParticleObject::pFarListHead;
-	while (tmp) {
-		CParticleObject* next = tmp->m_pNext;
-		if (tmp->IsWithinArea(x1, y1, z1, x2, y2, z2))
-			tmp->RemoveObject();
-		tmp = next;
-	}
+	RemoveParticleObjectsInArea(CParticleObject::pCloseListHead, { x1, y1, z1, x2, y2, z2 });
+	RemoveParticleObjectsInArea(CParticleObject::pFarListHead, { x1, y1, z1, x2, y2, z2 });
 	return 0;
 }
 
