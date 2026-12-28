@@ -249,6 +249,19 @@ PressHoveredScrollButton(CMenuManager *menu)
 	}
 }
 
+static void
+ReleaseButtonsInTime(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	if (CTimer::GetTimeInMillisecondsPauseMode() - lastTimeClickedScrollButton >= 200) {
+		menu->m_bPressedPgUpOnList = false;
+		menu->m_bPressedPgDnOnList = false;
+		menu->m_bPressedUpOnList = false;
+		menu->m_bPressedDownOnList = false;
+		menu->m_bPressedScrollButton = false;
+		lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -268,14 +281,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	static uint32 lastTimeClickedScrollButton = 0;
 
-	if (CTimer::GetTimeInMillisecondsPauseMode() - lastTimeClickedScrollButton >= 200) {
-		m_bPressedPgUpOnList = false;
-		m_bPressedPgDnOnList = false;
-		m_bPressedUpOnList = false;
-		m_bPressedDownOnList = false;
-		m_bPressedScrollButton = false;
-		lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-	}
+	ReleaseButtonsInTime(this, lastTimeClickedScrollButton);
 
 	if (CPad::GetPad(0)->GetTabJustDown()) {
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
