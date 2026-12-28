@@ -154,6 +154,20 @@ JoinGang(CPed *newPed, int i, CPed *&gangLeader)
 	}
 }
 
+static bool
+ChoosePed(const CZoneInfo &zoneInfo, bool addCop, uint32 &pedTypeToAdd, int32 &modelToAdd)
+{
+	int decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
+	if (decisionThreshold < zoneInfo.copDensity || addCop) {
+		pedTypeToAdd = PEDTYPE_COP;
+		modelToAdd = CPopulation::ChoosePolicePedOccupation();
+	} else {
+		if (ChooseGangOrCivilian(zoneInfo, decisionThreshold, pedTypeToAdd, modelToAdd))
+			return true;
+	}
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -182,14 +196,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	if (!(ms_nTotalPeds < maxPossiblePedsForArea || addCop))
 		return;
 
-	int decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
-	if (decisionThreshold < zoneInfo.copDensity || addCop) {
-		pedTypeToAdd = PEDTYPE_COP;
-		modelToAdd = ChoosePolicePedOccupation();
-	} else {
-		if (ChooseGangOrCivilian(zoneInfo, decisionThreshold, pedTypeToAdd, modelToAdd))
-			return;
-	}
+	if (ChoosePed(zoneInfo, addCop, pedTypeToAdd, modelToAdd))
+		return;
 	if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
 		pedTypeToAdd = m_AllRandomPedsThisType;
 
