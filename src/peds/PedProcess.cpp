@@ -103,84 +103,6 @@ WalkAroundHitCar(CPed *ped, CVehicle *collidingVeh)
 }
 #endif
 
-#ifndef VC_PED_PORTS
-static void
-HitPlayerWithCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
-{
-	CColModel *collidingCol = CModelInfo::GetColModel(collidingVeh->GetModelIndex());
-	CVector colMinVec = collidingCol->boundingBox.min;
-	CVector colMaxVec = collidingCol->boundingBox.max;
-
-	CVector vehColCenterDist = collidingVeh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - ped->GetPosition();
-
-	// TLVC = To look vehicle center
-
-	float angleToVehFront = collidingVeh->GetForward().Heading();
-	float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
-	angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
-
-	// I don't know why do we use that
-	float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
-
-	CVector vehDist = ped->GetPosition() - collidingVeh->GetPosition();
-	vehDist.Normalise();
-
-	float vehRightVecAndSpeedDotProd;
-
-	if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
-		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
-			vehRightVecAndSpeedDotProd = DotProduct(collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
-
-			// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
-			if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-
-				// Car's right faces towards us and isn't coming directly to us
-				if (DotProduct(collidingVeh->GetRight(), ped->GetForward()) < 0.0f
-					&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
-					ped->SetEvasiveStep(collidingVeh, 1);
-				}
-			}
-		} else {
-			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
-
-			if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-				if (DotProduct(collidingVeh->GetRight(), ped->GetForward()) > 0.0f
-					&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
-					ped->SetEvasiveStep(collidingVeh, 1);
-				}
-			}
-		}
-	} else {
-		vehRightVecAndSpeedDotProd = DotProduct(vehDist, collidingVeh->m_vecMoveSpeed);
-	}
-
-	if (vehRightVecAndSpeedDotProd <= 0.1f) {
-		if (ped->m_nPedState != PED_FIGHT) {
-			ped->SetLookFlag(collidingVeh, true);
-			ped->SetLookTimer(700);
-		}
-	} else {
-		ped->bIsStanding = false;
-		CVector2D collidingEntMoveDir = -collidingVeh->m_vecMoveSpeed;
-		int dir = ped->GetLocalDirection(collidingEntMoveDir);
-		ped->SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
-		CPed *driver = collidingVeh->pDriver;
-
-		float damage;
-		if (driver && driver->IsPlayer()) {
-			damage = vehRightVecAndSpeedDotProd * 1000.0f;
-		} else if (collidingVeh->GetModelIndex() == MI_TRAIN) {
-			damage = 50.0f;
-		} else {
-			damage = 20.0f;
-		}
-
-		ped->InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
-		ped->Say(SOUND_PED_DAMAGE);
-	}
-}
-#endif
-
 void
 CPed::ProcessControl(void)
 {
@@ -714,7 +636,77 @@ CPed::ProcessControl(void)
 					} else {
 						DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, m_fDamageImpulse);
 						if (IsPlayer()) {
-							HitPlayerWithCar(this, collidingVeh, collidingVehSpeedSqr);
+							CColModel *collidingCol = CModelInfo::GetColModel(collidingVeh->GetModelIndex());
+							CVector colMinVec = collidingCol->boundingBox.min;
+							CVector colMaxVec = collidingCol->boundingBox.max;
+
+							CVector vehColCenterDist = collidingVeh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - GetPosition();
+
+							// TLVC = To look vehicle center
+
+							float angleToVehFront = collidingVeh->GetForward().Heading();
+							float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
+							angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
+
+							// I don't know why do we use that
+							float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
+
+							CVector vehDist = GetPosition() - collidingVeh->GetPosition();
+							vehDist.Normalise();
+
+							float vehRightVecAndSpeedDotProd;
+
+							if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
+								if (angleDiffFromLookingFrontTLVC <= 0.0f) {
+									vehRightVecAndSpeedDotProd = DotProduct(collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
+
+									// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
+									if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+
+										// Car's right faces towards us and isn't coming directly to us
+										if (DotProduct(collidingVeh->GetRight(), GetForward()) < 0.0f
+											&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
+											SetEvasiveStep(collidingVeh, 1);
+										}
+									}
+								} else {
+									vehRightVecAndSpeedDotProd = DotProduct(-1.0f * collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
+
+									if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+										if (DotProduct(collidingVeh->GetRight(), GetForward()) > 0.0f
+											&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
+											SetEvasiveStep(collidingVeh, 1);
+										}
+									}
+								}
+							} else {
+								vehRightVecAndSpeedDotProd = DotProduct(vehDist, collidingVeh->m_vecMoveSpeed);
+							}
+
+							if (vehRightVecAndSpeedDotProd <= 0.1f) {
+								if (m_nPedState != PED_FIGHT) {
+									SetLookFlag(collidingVeh, true);
+									SetLookTimer(700);
+								}
+							} else {
+								bIsStanding = false;
+								CVector2D collidingEntMoveDir = -collidingVeh->m_vecMoveSpeed;
+								int dir = GetLocalDirection(collidingEntMoveDir);
+								SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
+								CPed *driver = collidingVeh->pDriver;
+
+								float damage;
+								if (driver && driver->IsPlayer()) {
+									damage = vehRightVecAndSpeedDotProd * 1000.0f;
+								} else if (collidingVeh->GetModelIndex() == MI_TRAIN) {
+									damage = 50.0f;
+								} else {
+									damage = 20.0f;
+								}
+
+								InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
+								Say(SOUND_PED_DAMAGE);
+							}
 						} else {
 							KillPedWithCar(collidingVeh, m_fDamageImpulse);
 						}
