@@ -144,6 +144,12 @@ FleeCarefully(CCivilianPed *civilian, float threatDistSqr)
 	}
 }
 
+static bool
+IsPlayerChasedByPolice(CPed *threatPed)
+{
+	return threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0;
+}
+
 static void
 FleeOrFight(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
 {
@@ -151,7 +157,7 @@ FleeOrFight(CCivilianPed *civilian, CPed *threatPed, float threatDistSqr)
 		FleeOrReport(civilian, threatPed, threatDistSqr);
 	} else if (civilian->m_objective != OBJECTIVE_NONE || civilian->GetWeapon()->IsTypeMelee()) {
 		FleeCarefully(civilian, threatDistSqr);
-	} else if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0)  {
+	} else if (IsPlayerChasedByPolice(threatPed))  {
 		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 5000);
 		if (threatDistSqr < sq(10.0f)) {
 			civilian->SetMoveState(PEDMOVE_RUN);
@@ -261,7 +267,7 @@ ReactToOtherThreat(CCivilianPed *civilian)
 		CPed *threatPed = (CPed*)civilian->m_threatEntity;
 		if (DaresToFight(civilian, threatPed)) {
 			if (HasEnoughWeapon(civilian, threatPed)) {
-				if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
+				if (IsPlayerChasedByPolice(threatPed)) {
 					if (IsAttackingSomeone(civilian)) {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 						dontGoToPhone = true;
