@@ -202,6 +202,18 @@ CountCollidingObjects(CMatrix &vehicleMatrix, float fModelRadius)
 	return colliding;
 }
 
+static void
+PlaceRoadblockCar(int32 vehicleId, CMatrix &vehicleMatrix, uint8 nRoadblockType, int16 nRoadblockNode)
+{
+	float fModelRadius = CModelInfo::GetColModel(vehicleId)->boundingSphere.radius - 0.25f;
+	int16 colliding = CountCollidingObjects(vehicleMatrix, fModelRadius);
+	if (colliding)
+		return;
+	CAutomobile *pVehicle = new CAutomobile(vehicleId, RANDOM_VEHICLE);
+	SetUpRoadblockCar(pVehicle, vehicleMatrix, fModelRadius);
+	AddRoadblockCar(pVehicle, nRoadblockType, nRoadblockNode);
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -243,13 +255,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 			else
 				offsetMatrix.GetPosition() = CVector(i * fModelRadius - fOffset, 0.0f, 0.6f);
 			CMatrix vehicleMatrix = mapObject->GetMatrix() * offsetMatrix;
-			float fModelRadius = CModelInfo::GetColModel(vehicleId)->boundingSphere.radius - 0.25f;
-			int16 colliding = CountCollidingObjects(vehicleMatrix, fModelRadius);
-			if (colliding)
-				continue;
-			CAutomobile *pVehicle = new CAutomobile(vehicleId, RANDOM_VEHICLE);
-			SetUpRoadblockCar(pVehicle, vehicleMatrix, fModelRadius);
-			AddRoadblockCar(pVehicle, nRoadblockType, nRoadblockNode);
+			PlaceRoadblockCar(vehicleId, vehicleMatrix, nRoadblockType, nRoadblockNode);
 		}
 	}
 }
