@@ -187,15 +187,6 @@ CPed::SortPeds(CPed **list, int min, int max)
 	SortPeds(list, right, max);
 }
 
-static float
-GetRadiusToAvoid(CEntity *object)
-{
-	float radius = object->GetBoundRadius();
-	if (radius > 4.5f || radius < 1.0f)
-		radius = 1.0f;
-	return radius;
-}
-
 void
 CPed::CheckAroundForPossibleCollisions(void)
 {
@@ -216,7 +207,9 @@ CPed::CheckAroundForPossibleCollisions(void)
 				break;
 		}
 		objCentre = object->GetBoundCentre();
-		float radius = GetRadiusToAvoid(object);
+		float radius = object->GetBoundRadius();
+		if (radius > 4.5f || radius < 1.0f)
+			radius = 1.0f;
 
 		// Developers gave up calculating Z diff. later according to asm.
 		float diff = CVector(ourCentre - objCentre).MagnitudeSqr2D();
