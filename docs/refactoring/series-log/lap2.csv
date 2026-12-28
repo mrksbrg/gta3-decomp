@@ -830,4 +830,4 @@ lap2-828,src/peds/CopAI.cpp,smell nested conditions decide what a police officer
 lap2-829,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 03:49,9d93056c5e,7.62,7,2026-12-28 03:51,ca4746f299,9.18,kept,9.1
 lap2-830,src/control/Pickup.cpp,smell one function decides what every kind of mine does,2026-12-28 03:53,b41be50a83,7.62,7,2026-12-28 03:57,b2ba8dc936,8.38,kept,8.3
 lap2-831,src/peds/CivilianAI.cpp,smell nested conditions decide how a civilian reacts to danger,2026-12-28 03:58,bbb847544f,7.45,3,2026-12-28 03:59,a7c30e7d73,7.8,kept,7.75
-lap2-832,src/core/main.cpp,"smell the frame, the fade and the debug text are long functions",2026-12-28 03:59,dd9c209a70,7.49,,,,,open,8.0
+lap2-832,src/core/main.cpp,"smell the frame, the fade and the debug text are long functions",2026-12-28 03:59,dd9c209a70,7.49,8,2026-12-28 04:10,8cdb48bba2,8.02,kept,8.0
