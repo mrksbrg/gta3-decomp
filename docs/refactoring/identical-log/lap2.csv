@@ -3938,3 +3938,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicManager.cpp:86 is a preprocessor line or switched off in this build, so the comparison cannot see the change: sceCdCLOCK rtc;. Other settings do not prove it either: src/audio/MusicManager.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
 2026-12-28,,P,BlockCarFromFarAway,src/control/CarAIChase.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,JoinChase,src/control/CarAIChase.cpp,identical,19.44.35230,d06a7ceb3560,
