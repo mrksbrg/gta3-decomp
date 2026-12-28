@@ -91,14 +91,20 @@ CPed::ClearFall(void)
 	SetGetUp();
 }
 
+static bool
+MayGetUp(CPed *ped)
+{
+	return ped->m_getUpTimer != UINT32_MAX && CTimer::GetTimeInMilliseconds() > ped->m_getUpTimer
+#ifdef VC_PED_PORTS
+		&& ped->bIsStanding
+#endif
+		;
+}
+
 void
 CPed::Fall(void)
 {
-	if (m_getUpTimer != UINT32_MAX && CTimer::GetTimeInMilliseconds() > m_getUpTimer
-#ifdef VC_PED_PORTS
-		&& bIsStanding
-#endif
-		)
+	if (MayGetUp(this))
 		ClearFall();
 
 	// VC plays animations ANIM_STD_FALL_ONBACK and ANIM_STD_FALL_ONFRONT in here, which doesn't exist in III.
