@@ -100,6 +100,89 @@ SlideOffSlope(CPed *ped, CVector &forceDir)
 }
 
 static void
+BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
+{
+	CVector offsetToCheck;
+
+	offsetToCheck.x = -forceDir.y;
+#ifdef VC_PED_PORTS
+	offsetToCheck.z = 1.0f;
+#else
+	offsetToCheck.z = 0.0f;
+#endif
+	offsetToCheck.y = forceDir.x;
+	offsetToCheck.Normalise();
+
+	CVector posToCheck = ped->GetPosition() + offsetToCheck;
+
+	// These are either obstacle or ground to land, I don't know which one.
+	float obstacleForFlyingZ, obstacleForFlyingOtherDirZ;
+	CColPoint obstacleForFlying, obstacleForFlyingOtherDir;
+
+	// Check is there any room for being knocked up in reverse direction of force
+	if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlying, foundEnt, true, false, false, false, false, false, nil)) {
+		obstacleForFlyingZ = obstacleForFlying.point.z;
+	} else {
+		obstacleForFlyingZ = 500.0f;
+	}
+	
+	posToCheck = ped->GetPosition() - offsetToCheck;
+
+	// Now check for direction of force ped time
+	if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlyingOtherDir, foundEnt, true, false, false, false, false, false, nil)) {
+		obstacleForFlyingOtherDirZ = obstacleForFlyingOtherDir.point.z;
+	} else {
+		obstacleForFlyingOtherDirZ = 501.0f;
+	}
+#ifdef VC_PED_PORTS
+	int16 flyDir = 0;
+	float feetZ = ped->GetPosition().z - FEET_OFFSET;
+#ifdef FIX_BUGS
+	if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
+		flyDir = 1;
+	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
+		flyDir = 2;
+#else
+	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
+		flyDir = 1;
+	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
+		flyDir = 2;
+#endif
+
+	if (flyDir > 0 && !ped->bSomeVCflag1) {
+		ped->GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
+		ped->GetMatrix().GetPosition().z += FEET_OFFSET;
+		ped->GetMatrix().UpdateRW();
+		ped->SetLanding();
+		ped->bIsStanding = true;
+	}
+#endif
+	if (obstacleForFlyingZ < obstacleForFlyingOtherDirZ) {
+		offsetToCheck *= -1.0f;
+	}
+	offsetToCheck.z = 1.0f;
+	forceDir = 4.0f * offsetToCheck;
+	forceDir.z = 4.0f;
+	ped->ApplyMoveForce(forceDir);
+
+	// What was that for?? It pushes player inside of collision sometimes and kills him.
+#ifdef FIX_BUGS
+	if (!ped->IsPlayer())
+#endif
+	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
+
+	ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(offsetToCheck.x, offsetToCheck.y, 0.0f, 0.0f);
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+	ped->m_fRotationDest = ped->m_fRotationCur;
+	ped->SetHeading(ped->m_fRotationCur);
+
+	if (ped->m_nPedState != PED_FALL && !ped->bIsPedDieAnimPlaying) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
+	}
+	ped->bIsInTheAir = false;
+}
+
+static void
 ProcessInTheAir(CPed *ped)
 {
 	CColPoint foundCol;
@@ -125,82 +208,7 @@ ProcessInTheAir(CPed *ped)
 
 		if (ped->m_nCollisionRecords == 1 && ped->m_aCollisionRecords[0] != nil && ped->m_aCollisionRecords[0]->IsBuilding()
 			&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z)) {
-			offsetToCheck.x = -forceDir.y;
-#ifdef VC_PED_PORTS
-			offsetToCheck.z = 1.0f;
-#else
-			offsetToCheck.z = 0.0f;
-#endif
-			offsetToCheck.y = forceDir.x;
-			offsetToCheck.Normalise();
-
-			CVector posToCheck = ped->GetPosition() + offsetToCheck;
-
-			// These are either obstacle or ground to land, I don't know which one.
-			float obstacleForFlyingZ, obstacleForFlyingOtherDirZ;
-			CColPoint obstacleForFlying, obstacleForFlyingOtherDir;
-
-			// Check is there any room for being knocked up in reverse direction of force
-			if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlying, foundEnt, true, false, false, false, false, false, nil)) {
-				obstacleForFlyingZ = obstacleForFlying.point.z;
-			} else {
-				obstacleForFlyingZ = 500.0f;
-			}
-			
-			posToCheck = ped->GetPosition() - offsetToCheck;
-
-			// Now check for direction of force ped time
-			if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlyingOtherDir, foundEnt, true, false, false, false, false, false, nil)) {
-				obstacleForFlyingOtherDirZ = obstacleForFlyingOtherDir.point.z;
-			} else {
-				obstacleForFlyingOtherDirZ = 501.0f;
-			}
-#ifdef VC_PED_PORTS
-			int16 flyDir = 0;
-			float feetZ = ped->GetPosition().z - FEET_OFFSET;
-#ifdef FIX_BUGS
-			if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
-				flyDir = 1;
-			else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
-				flyDir = 2;
-#else
-			if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
-				flyDir = 1;
-			else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
-				flyDir = 2;
-#endif
-
-			if (flyDir > 0 && !ped->bSomeVCflag1) {
-				ped->GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
-				ped->GetMatrix().GetPosition().z += FEET_OFFSET;
-				ped->GetMatrix().UpdateRW();
-				ped->SetLanding();
-				ped->bIsStanding = true;
-			}
-#endif
-			if (obstacleForFlyingZ < obstacleForFlyingOtherDirZ) {
-				offsetToCheck *= -1.0f;
-			}
-			offsetToCheck.z = 1.0f;
-			forceDir = 4.0f * offsetToCheck;
-			forceDir.z = 4.0f;
-			ped->ApplyMoveForce(forceDir);
-
-			// What was that for?? It pushes player inside of collision sometimes and kills him.
-#ifdef FIX_BUGS
-			if (!ped->IsPlayer())
-#endif
-			ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
-
-			ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(offsetToCheck.x, offsetToCheck.y, 0.0f, 0.0f);
-			ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
-			ped->m_fRotationDest = ped->m_fRotationCur;
-			ped->SetHeading(ped->m_fRotationCur);
-
-			if (ped->m_nPedState != PED_FALL && !ped->bIsPedDieAnimPlaying) {
-				ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
-			}
-			ped->bIsInTheAir = false;
+			BounceOffBuilding(ped, forceDir, foundEnt);
 		} else if (ped->m_vecDamageNormal.z > 0.4f) {
 SlideOffSlope(ped, forceDir);
 		}
