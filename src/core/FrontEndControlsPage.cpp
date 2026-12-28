@@ -82,6 +82,18 @@ IsOutsideLine(float position, int line, float lineSpacing)
 	return position < line*lineSpacing || position >= (line+1)*lineSpacing;
 }
 
+static void
+WrapScrollPosition(CMenuLineLister *lister, int n)
+{
+	if(lister->m_scrollSpeed > 0.0f){
+		if(lister->m_scrollPosition > n*lister->m_lineSpacing)
+			lister->m_scrollPosition = 0.0f;
+	}else{
+		if(lister->m_scrollPosition < 0.0f)
+			lister->m_scrollPosition = n*lister->m_lineSpacing;
+	}
+}
+
 void
 CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -89,13 +101,7 @@ CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight,
 
 	m_scrollPosition += m_scrollSpeed;
 	n = m_numLines + 15;
-	if(m_scrollSpeed > 0.0f){
-		if(m_scrollPosition > n*m_lineSpacing)
-			m_scrollPosition = 0.0f;
-	}else{
-		if(m_scrollPosition < 0.0f)
-			m_scrollPosition = n*m_lineSpacing;
-	}
+	WrapScrollPosition(this, n);
 	// this is a weird condition....
 	for(i = 0;
 	    IsOutsideLine(m_scrollPosition, i, m_lineSpacing);
