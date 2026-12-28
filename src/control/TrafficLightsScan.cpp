@@ -80,10 +80,16 @@ MarkPedCrossing(int i, CEntity *light)
 	}
 }
 
-static bool
-IsNextToLight(float dotX, float dotY)
+struct CLightOffset
 {
-	return dotX < 0.0f && dotX > -15.0f && dotY < 3.0f;
+	float dotX;
+	float dotY;
+};
+
+static bool
+IsNextToLight(const CLightOffset &offset)
+{
+	return offset.dotX < 0.0f && offset.dotX > -15.0f && offset.dotY < 3.0f;
 }
 
 static void
@@ -104,7 +110,7 @@ SetLightTypeOfLinks(CEntity *light)
 		float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
 		float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
 		// it has to be on the correct side of the node and also not very far away
-		if(!IsNextToLight(dotX, dotY))
+		if(!IsNextToLight({ dotX, dotY }))
 			continue;
 		float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
 			light->GetPosition().z;
