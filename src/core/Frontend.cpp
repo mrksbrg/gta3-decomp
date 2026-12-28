@@ -452,6 +452,24 @@ HasMouseMoved(CMenuManager *menu)
 	return menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY;
 }
 
+static void
+PrintSpecialPage(CMenuManager *menu)
+{
+	switch (menu->m_nCurrScreen) {
+		case MENUPAGE_STATS:
+			menu->PrintStats();
+			break;
+		case MENUPAGE_BRIEFS:
+			menu->PrintBriefs();
+			break;
+#ifdef MENU_MAP
+		case MENUPAGE_MAP:
+			menu->PrintMap();
+			break;
+#endif
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -474,19 +492,7 @@ CMenuManager::Draw()
 	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
 	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
 
-	switch (m_nCurrScreen) {
-		case MENUPAGE_STATS:
-			PrintStats();
-			break;
-		case MENUPAGE_BRIEFS:
-			PrintBriefs();
-			break;
-#ifdef MENU_MAP
-		case MENUPAGE_MAP:
-			PrintMap();
-			break;
-#endif
-	}
+	PrintSpecialPage(this);
 
 	// Header height isn't accounted, we will add that later.
 	float nextYToUse = 40.0f;
