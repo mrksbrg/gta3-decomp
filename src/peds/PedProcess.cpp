@@ -44,37 +44,6 @@ IsSeenInFirstPerson(int16 camMode)
 		|| camMode == CCam::MODE_HELICANNON_1STPERSON;
 }
 
-#ifndef VC_PED_PORTS
-static void
-LookAtHitCar(CPed *ped, CVehicle *collidingVeh)
-{
-	if (ped->IsPlayer() && !ped->bIsInTheAir) {
-
-		if (ped->IsPedInControl()
-			&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
-			&& !ped->bIsLooking
-			&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
-			&& collidingVeh->pDriver) {
-
-			((CPlayerPed*)ped)->AnnoyPlayerPed(false);
-			ped->SetLookFlag(collidingVeh, true);
-			ped->SetLookTimer(1300);
-
-			eWeaponType weaponType = ped->GetWeapon()->m_eWeaponType;
-			if (weaponType == WEAPONTYPE_UNARMED
-				|| weaponType == WEAPONTYPE_BASEBALLBAT
-				|| weaponType == WEAPONTYPE_COLT45
-				|| weaponType == WEAPONTYPE_UZI) {
-				ped->bShakeFist = true;
-			}
-		} else {
-			ped->SetLookFlag(collidingVeh, true);
-			ped->SetLookTimer(500);
-		}
-	}
-}
-#endif
-
 void
 CPed::ProcessControl(void)
 {
@@ -600,7 +569,30 @@ CPed::ProcessControl(void)
 							&& m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
 							&& m_objective != OBJECTIVE_RUN_TO_AREA) {
 
-							LookAtHitCar(this, collidingVeh);
+							if (IsPlayer() && !bIsInTheAir) {
+
+								if (IsPedInControl()
+									&& ((CPlayerPed*)this)->m_fMoveSpeed == 0.0f
+									&& !bIsLooking
+									&& CTimer::GetTimeInMilliseconds() > m_lookTimer
+									&& collidingVeh->pDriver) {
+
+									((CPlayerPed*)this)->AnnoyPlayerPed(false);
+									SetLookFlag(collidingVeh, true);
+									SetLookTimer(1300);
+
+									eWeaponType weaponType = GetWeapon()->m_eWeaponType;
+									if (weaponType == WEAPONTYPE_UNARMED
+										|| weaponType == WEAPONTYPE_BASEBALLBAT
+										|| weaponType == WEAPONTYPE_COLT45
+										|| weaponType == WEAPONTYPE_UZI) {
+										bShakeFist = true;
+									}
+								} else {
+									SetLookFlag(collidingVeh, true);
+									SetLookTimer(500);
+								}
+							}
 
 						} else if (!bVehEnterDoorIsBlocked) {
 							if (collidingVeh->GetStatus() != STATUS_PLAYER || CharCreatedBy == MISSION_CHAR) {
