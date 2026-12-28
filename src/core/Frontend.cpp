@@ -551,6 +551,16 @@ FindTextOfTargetMenu(CMenuManager *menu, int i, wchar *&rightText)
 	}
 }
 
+static void
+SetColorOfOption(CMenuManager *menu, int i, bool itemsAreSelectable)
+{
+	if (i == menu->m_nCurrOption && itemsAreSelectable){
+		CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, menu->FadeIn(255)));
+	} else {
+		CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, menu->FadeIn(255)));
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1113,11 +1123,7 @@ CMenuManager::Draw()
 
 					CFont::PrintString(MENU_X_RIGHT_ALIGNED(columnWidth - textLayer), itemY, rightText);
 				}
-				if (i == m_nCurrOption && itemsAreSelectable){
-					CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
-				} else {
-					CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, FadeIn(255)));
-				}
+				SetColorOfOption(this, i, itemsAreSelectable);
 			}
 
 			if (m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
