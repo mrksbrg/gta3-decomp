@@ -34,18 +34,24 @@
 #include "SaveBuf.h"
 
 static void
+StopTalkingSometimes(CPed *ped)
+{
+	if (CGeneral::GetRandomNumber() < 512) {
+		CAnimBlendAssociation *chatAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CHAT);
+		if (chatAssoc) {
+			chatAssoc->blendDelta = -4.0f;
+			chatAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+		ped->bIsTalking = false;
+	} else
+		ped->Say(SOUND_PED_CHAT);
+}
+
+static void
 TalkToPartner(CPed *ped)
 {
 	if (ped->bIsTalking) {
-		if (CGeneral::GetRandomNumber() < 512) {
-			CAnimBlendAssociation *chatAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CHAT);
-			if (chatAssoc) {
-				chatAssoc->blendDelta = -4.0f;
-				chatAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			}
-			ped->bIsTalking = false;
-		} else
-			ped->Say(SOUND_PED_CHAT);
+		StopTalkingSometimes(ped);
 
 	} else {
 
