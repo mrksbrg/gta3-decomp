@@ -239,6 +239,23 @@ CMenuManager::CheckDecrease(bool &decrease)
 	}
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+SaveShownValue(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
+{
+	int8 oldValue = *(int8*)option.m_CFO->value;
+
+	*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
+
+	// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
+	// if (option.m_CFOSelect->save)
+		menu->SaveSettings();
+
+	if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
+		option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
+}
+#endif
+
 static void
 ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 {
@@ -288,16 +305,7 @@ ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 				
 				ChangeShownValue(option, changeValueBy);
 				if (!option.m_CFOSelect->onlyApplyOnEnter) {
-					int8 oldValue = *(int8*)option.m_CFO->value;
-
-					*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
-
-					// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
-					// if (option.m_CFOSelect->save)
-						menu->SaveSettings();
-
-					if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
-						option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
+					SaveShownValue(menu, option);
 				}
 			} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
 				option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
