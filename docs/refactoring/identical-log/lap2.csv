@@ -4125,3 +4125,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,J,CRunningScript::ProcessCommands200To299,src/control/ScriptCommands200.cpp,refused,19.44.35230,d06a7ceb3560,src/control/ScriptCommands200.cpp:366 is outside functions and no plain declaration: struct CommandHandler
 2026-12-28,,J,CRunningScript::ProcessCommands300To399,src/control/Script2.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script2.cpp:615 is outside functions and no plain declaration: struct CommandHandler
 2026-12-28,,J,CRunningScript::ProcessCommands700To799,src/control/Script3Commands700.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script3Commands700.cpp:858 is outside functions and no plain declaration: struct CommandHandler
+2026-12-28,,O,CGarages::IsModelIndexADoor,src/control/GaragesDoorModels.cpp src/core/OneOf.h,refused,19.44.35230,d06a7ceb3560,src/core/OneOf.h is new: only a split of one compiled file into itself and new ones can be compared
