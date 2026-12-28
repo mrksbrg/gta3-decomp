@@ -813,4 +813,4 @@ lap2-811,src/vehicles/Boat.cpp,smell the control of a boat also draws all its wa
 lap2-812,src/collision/CollisionModels.cpp,"smell one function does every kind of collision of two models, twice",2026-12-28 01:22,d95c5c26cc,5.77,3,2026-12-28 01:34,3a4761d80d,5.77,undone,7.0
 lap2-813,src/core/CamFree.cpp,smell one function moves the free camera behind a car,2026-12-28 01:35,66f0e7b37a,8.05,5,2026-12-28 01:36,f59c3986eb,8.42,kept,8.35
 lap2-814,src/core/PadRead.cpp,smell one function reads every kind of pad,2026-12-28 01:37,cbf9a12aa1,8.14,1,2026-12-28 01:41,9f7e9ca29e,8.14,undone,8.25
-lap2-815,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 01:55,1aaa7b573b,9.5,,,,,open,9.4
+lap2-815,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 01:55,1aaa7b573b,9.5,1,2026-12-28 01:59,c183bcc513,9.2,undone,9.4
