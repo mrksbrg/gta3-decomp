@@ -119,12 +119,7 @@ CMenuSlider::DrawNormal(float x, float y)
 
 	m_title.Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bDrawPercentage){
-		sprintf(Buf8, "%d%%", m_value/10);
-		AsciiToUnicode(Buf8, Buf16);
-		m_percentageText.m_text = Buf16;
-		m_percentageText.Draw(m_percentageText.GetColor(), m_position.x+x, m_position.y+y);
-	}
+	DrawPercentage(this, m_percentageText.GetColor(), x, y);
 }
 
 void
@@ -146,12 +141,7 @@ CMenuSlider::DrawHighlighted(const CRGBA &titleHighlight, float x, float y)
 			m_box.m_bDropShadow, m_box.m_shadowOffset, m_box.GetShadowColor());
 	}
 
-	if(m_bDrawPercentage){
-		sprintf(Buf8, "%d%%", m_value/10);
-		AsciiToUnicode(Buf8, Buf16);
-		m_percentageText.m_text = Buf16;
-		m_percentageText.Draw(m_percentageText.GetColor(), m_position.x+x, m_position.y+y);
-	}
+	DrawPercentage(this, m_percentageText.GetColor(), x, y);
 }
 
 void
