@@ -836,3 +836,4 @@ lap2-834,src/audio/sampman_miles.cpp,"smell one function starts the sound, looks
 lap2-835,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 04:38,c2ce4024d7,8.54,4,2026-12-28 04:43,f65d090880,9.09,kept,9.0
 lap2-836,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 04:45,f4d94bc17e,9.5,2,2026-12-28 04:49,77a1b7f75f,9.5,undone,9.4
 lap2-837,src/core/WorldFind.cpp,smell the search through the sectors is a complex method,2026-12-28 04:51,07b87ea648,9.36,2,2026-12-28 04:51,898c00314b,9.68,kept,9.6
+lap2-838,src/peds/CopControl.cpp,smell one function decides everything a cop does,2026-12-28 05:04,a12804d2f8,9.66,,,,,open,9.99
