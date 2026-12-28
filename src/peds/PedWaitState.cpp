@@ -130,6 +130,19 @@ SetWaitTimer(CPed *ped, void *time)
 		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3000;
 }
 
+static void
+StandStillWithAnim(CPed *ped, uint32 waitTime, AnimationId animId)
+{
+	ped->SetMoveState(PEDMOVE_STILL);
+	ped->SetMoveAnim();
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + waitTime;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animId, 4.0f);
+#ifdef FIX_BUGS
+	animAssoc->SetFinishCallback(CPed::RestoreHeadingRateCB, ped);
+#endif
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -197,26 +210,12 @@ CPed::SetWaitState(eWaitState state, void *time)
 			animAssoc->SetFinishCallback(FinishedWaitCB, this);
 			break;
 		case WAITSTATE_STUCK:
-			SetMoveState(PEDMOVE_STILL);
-			SetMoveAnim();
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_TIRED);
 
 			GiveUpCarToSeek(this);
 			break;
 		case WAITSTATE_LOOK_ABOUT:
-			SetMoveState(PEDMOVE_STILL);
-			SetMoveAnim();
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_HBHB);
 
 			break;
 		case WAITSTATE_PLAYANIM_COWER:
@@ -249,14 +248,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
 			break;
 		case WAITSTATE_FINISH_FLEE:
-			SetMoveState(PEDMOVE_STILL);
-			SetMoveAnim();
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2500;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StandStillWithAnim(this, 2500, ANIM_STD_IDLE_TIRED);
 			break;
 		default:
 			m_nWaitState = WAITSTATE_FALSE;
