@@ -3713,3 +3713,65 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,E,EditNavigationKeys,src/core/PadEdit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CollectAdjacentFiles is new; CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is gone
 2026-12-27,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSaveVehicles.cpp: CPools::SaveVehiclePool differs
+2026-12-27,,D,CountMissionVehicles,src/core/PoolsSaveVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
+2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is new; ??_C@_0BP@OEMHJICL@CStreaming?3?3RequestModelStream@ is gone; ??_C@_0CC@DBIIELIN@?$CB?$CIms_bLoadingBigModel?5?$CG?$CG?5ch?5?$DN?$DN?5@ is gone and 2 more
+2026-12-27,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
+2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CReplay::PlayBackThisFrameInterpolation,src/control/Replay.h src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: GiveUpChase is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsChaseOver is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CountTimeBlocked is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsPlayerNotDrivingOn is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CanOfficersGetOut is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: StopAndLetOfficersOut is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CanDriveStraightAtPlayer is new; CCarAI::UpdateCarAI differs
+2026-12-27,,D,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: IsStillNearPlayer is new; CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: GiveUpChase is gone; CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: JoinChase is new; CCarAI::UpdateCarAI differs; CCarAI::UpdateCarAI is gone
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CCarAI::UpdateCarAI differs
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: LetFasterPlayerCatchUp is new; CCarAI::UpdateCarAI differs; CCarAI::UpdateCarAI is gone
+2026-12-27,,E,CCarAI::UpdateCarAI,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCarAI::MellowOutChaseSpeed,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCarAI::MakeWayForCarWithSiren,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCarAI::TellOccupantsToLeaveCar,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,MakeWay,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCarAI::AddPoliceCarOccupants,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CDarkel::ResetOnPlayerDeath,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::ResetOnPlayerDeath is gone; CDarkel::Update differs; CDarkel::Update is gone; CDarkel::ResetOnPlayerDeath differs
+2026-12-27,,D,CDarkel::ResetOnPlayerDeath,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,D,CDarkel::RegisterCarBlownUpByPlayer,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::DrawMessages differs
+2026-12-27,,E,CDarkel::DrawMessages,src/control/Darkel.cpp src/control/Darkel.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::DrawMessages differs; CDarkel::DrawMessages is new
+2026-12-27,,E,CDarkel::Update,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,IsFrenzyWeapon,src/control/Darkel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Darkel.cpp: CDarkel::RegisterKillByPlayer differs
+2026-12-27,,E,CDarkel::RegisterKillByPlayer,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CDarkel::DrawFrenzy,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI differs
+2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::CopAI,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::CopAI is gone; CCopPed::CopAI differs; WatchRoadblock is new
+2026-12-27,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::ProcessControl,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: FollowSeekTarget is new; CCopPed::ProcessControl differs; CCopPed::ProcessControl is new
+2026-12-27,,E,FollowSeekPosition,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,ArriveAtPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,P,ArriveAtPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::ScanForCrimes,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-27,,E,CCopPed::ArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,

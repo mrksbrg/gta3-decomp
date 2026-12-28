@@ -317,6 +317,27 @@ CReplay::PlayBackTimer(tTimerPacket *pt, CAddressInReplayBuffer *buffer, uint32 
 	buffer->m_nOffset += sizeof(tTimerPacket);
 }
 
+void
+CReplay::PlayBackClock(tClockPacket *pc, CAddressInReplayBuffer *buffer)
+{
+	CClock::SetGameClock(pc->hours, pc->minutes);
+	buffer->m_nOffset += sizeof(tClockPacket);
+}
+
+bool
+CReplay::PlayBackEndOfBuffer(CAddressInReplayBuffer *buffer)
+{
+	int slot = buffer->m_bSlot;
+	if (BufferStatus[slot] == REPLAYBUFFER_RECORD) {
+		FinishPlayback();
+		return true;
+	}
+	buffer->m_bSlot = (slot + 1) % NUM_REPLAYBUFFERS;
+	buffer->m_nOffset = 0;
+	buffer->m_pBase = Buffers[buffer->m_bSlot];
+	return false;
+}
+
 bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
@@ -342,14 +363,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		switch (type) {
 		case REPLAYPACKET_END:
 		{
-			int slot = buffer->m_bSlot;
-			if (BufferStatus[slot] == REPLAYBUFFER_RECORD) {
-				FinishPlayback();
+			if (PlayBackEndOfBuffer(buffer))
 				return true;
-			}
-			buffer->m_bSlot = (slot + 1) % NUM_REPLAYBUFFERS;
-			buffer->m_nOffset = 0;
-			buffer->m_pBase = Buffers[buffer->m_bSlot];
 			ped_min_index = 0;
 			vehicle_min_index = 0;
 			break;
@@ -380,8 +395,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 		case REPLAYPACKET_CLOCK:
 		{
 			tClockPacket* pc = (tClockPacket*)&ptr[offset];
-			CClock::SetGameClock(pc->hours, pc->minutes);
-			buffer->m_nOffset += sizeof(tClockPacket);
+			PlayBackClock(pc, buffer);
 			break;
 		}
 		case REPLAYPACKET_WEATHER:

@@ -133,6 +133,22 @@ IsVehicleEmpty(CVehicle *pVehicle, bool bHasPassenger)
 	return !pVehicle->pDriver && !bHasPassenger;
 }
 
+#ifdef MISSION_REPLAY
+static bool
+IsKeptInSave(CVehicle *pVehicle, bool bForceSaving)
+{
+	return pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving;
+}
+#endif
+
+#ifdef MISSION_REPLAY
+static bool
+IsCarOfQuickSave(CVehicle *pVehicle)
+{
+	return CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
+}
+#endif
+
 static void
 CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 {
@@ -142,15 +158,15 @@ CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 			continue;
 		bool bHasPassenger = HasPassenger(pVehicle);
 #ifdef MISSION_REPLAY
-		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
+		bool bForceSaving = IsCarOfQuickSave(pVehicle);
 #ifdef FIX_BUGS
 		if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
 #endif
-			if (pVehicle->IsCar() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving))
+			if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
 				++nNumCars;
-			if (pVehicle->IsBoat() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving))
+			if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
 				++nNumBoats;
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
@@ -180,7 +196,7 @@ INITSAVEBUF
 			continue;
 		bool bHasPassenger = HasPassenger(pVehicle);
 #ifdef MISSION_REPLAY
-		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
+		bool bForceSaving = IsCarOfQuickSave(pVehicle);
 #endif
 #if defined FIX_BUGS && defined MISSION_REPLAY
 		if (IsVehicleEmpty(pVehicle, bHasPassenger) || bForceSaving) {
