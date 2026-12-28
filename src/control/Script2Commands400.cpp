@@ -87,6 +87,15 @@ ActivateCraneOfScript(void)
 		*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
 }
 
+static CPed*
+CollectPedAndNumbers(CRunningScript *script, int16 total)
+{
+	script->CollectParameters(&script->m_nIp, total);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	return pPed;
+}
+
 static int8
 AddUpsidedownCarCheck(CRunningScript *script, int32)
 {
@@ -116,9 +125,7 @@ SetCharObjWaitOnFoot(CRunningScript *script, int32)
 static void
 GiveCharObjective(CRunningScript *script, eObjective objective)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 1);
 	pPed->bScriptObjectiveCompleted = false;
 	pPed->SetObjective(objective);
 }
@@ -263,9 +270,7 @@ GetGameTimer(CRunningScript *script, int32)
 static int8
 TurnCharToFaceCoord(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 4);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 4);
 	TurnPedToCoord(pPed);
 	return 0;
 }
@@ -318,9 +323,7 @@ MarkObjectAsNoLongerNeeded(CRunningScript *script, int32)
 static int8
 DontRemoveChar(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 1);
 	CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
 	return 0;
 }
@@ -404,9 +407,7 @@ SetCharObjGotoCharOnFoot(CRunningScript *script, int32)
 static int8
 SetCharObjGotoPlayerOnFoot(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 2);
 	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
 	pPed->bScriptObjectiveCompleted = false;
 	pPed->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, pTarget);
@@ -428,9 +429,7 @@ SetCharObjEnterCarAsPassenger(CRunningScript *script, int32)
 static int8
 SetCharObjEnterCarAsDriver(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 2);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	pPed->bScriptObjectiveCompleted = false;
 	pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicle);
@@ -440,9 +439,7 @@ SetCharObjEnterCarAsDriver(CRunningScript *script, int32)
 static int8
 SetCharObjDestroyCar(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 2);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	pPed->bScriptObjectiveCompleted = false;
 	pPed->SetObjective(OBJECTIVE_DESTROY_CAR, pVehicle);
@@ -458,9 +455,7 @@ SetCharObjGotoAreaOnFoot(CRunningScript *script, int32)
 static int8
 SetCharAsLeader(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 2);
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	pPed->SetObjective(OBJECTIVE_SET_LEADER, pTarget);
 	return 0;
@@ -469,9 +464,7 @@ SetCharAsLeader(CRunningScript *script, int32)
 static int8
 SetPlayerAsLeader(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 2);
 	CPed* pTarget = CWorld::Players[ScriptParams[1]].m_pPed;
 	pPed->SetObjective(OBJECTIVE_SET_LEADER, pTarget);
 	return 0;
@@ -480,9 +473,7 @@ SetPlayerAsLeader(CRunningScript *script, int32)
 static int8
 LeaveGroup(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 1);
 	pPed->ClearLeader();
 	return 0;
 }
@@ -490,9 +481,7 @@ LeaveGroup(CRunningScript *script, int32)
 static int8
 SetCharObjFollowRoute(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 3);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPedAndNumbers(script, 3);
 	pPed->bScriptObjectiveCompleted = false;
 	pPed->SetObjective(OBJECTIVE_FOLLOW_ROUTE, ScriptParams[1], ScriptParams[2]);
 	return 0;
