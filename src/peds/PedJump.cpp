@@ -103,6 +103,44 @@ CPed::SetJump(void)
 	}
 }
 
+static void
+LeaveBloodyFootprints(CPed *ped)
+{
+	if (ped->bDoBloodyFootprints) {
+		CVector bloodPos(0.0f, 0.0f, 0.0f);
+		ped->TransformToNode(bloodPos, PED_FOOTL);
+
+		bloodPos.z -= 0.1f;
+		bloodPos += 0.2f * ped->GetForward();
+
+		CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
+			0.26f * ped->GetForward().x,
+			0.26f * ped->GetForward().y,
+			0.14f * ped->GetRight().x,
+			0.14f * ped->GetRight().y,
+			255, 255, 0, 0, 4.0f, 3000, 1.0f);
+
+		bloodPos = CVector(0.0f, 0.0f, 0.0f);
+		ped->TransformToNode(bloodPos, PED_FOOTR);
+
+		bloodPos.z -= 0.1f;
+		bloodPos += 0.2f * ped->GetForward();
+		CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
+			0.26f * ped->GetForward().x,
+			0.26f * ped->GetForward().y,
+			0.14f * ped->GetRight().x,
+			0.14f * ped->GetRight().y,
+			255, 255, 0, 0, 4.0f, 3000, 1.0f);
+
+		if (ped->m_bloodyFootprintCountOrDeathTime <= 40) {
+			ped->m_bloodyFootprintCountOrDeathTime = 0;
+			ped->bDoBloodyFootprints = false;
+		} else {
+			ped->m_bloodyFootprintCountOrDeathTime -= 40;
+		}
+	}
+}
+
 void
 CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -185,39 +223,7 @@ CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 	animAssoc->blendDelta = -1000.0f;
 	CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_JUMP_GLIDE);
 
-	if (ped->bDoBloodyFootprints) {
-		CVector bloodPos(0.0f, 0.0f, 0.0f);
-		ped->TransformToNode(bloodPos, PED_FOOTL);
-
-		bloodPos.z -= 0.1f;
-		bloodPos += 0.2f * ped->GetForward();
-
-		CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
-			0.26f * ped->GetForward().x,
-			0.26f * ped->GetForward().y,
-			0.14f * ped->GetRight().x,
-			0.14f * ped->GetRight().y,
-			255, 255, 0, 0, 4.0f, 3000, 1.0f);
-
-		bloodPos = CVector(0.0f, 0.0f, 0.0f);
-		ped->TransformToNode(bloodPos, PED_FOOTR);
-
-		bloodPos.z -= 0.1f;
-		bloodPos += 0.2f * ped->GetForward();
-		CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
-			0.26f * ped->GetForward().x,
-			0.26f * ped->GetForward().y,
-			0.14f * ped->GetRight().x,
-			0.14f * ped->GetRight().y,
-			255, 255, 0, 0, 4.0f, 3000, 1.0f);
-
-		if (ped->m_bloodyFootprintCountOrDeathTime <= 40) {
-			ped->m_bloodyFootprintCountOrDeathTime = 0;
-			ped->bDoBloodyFootprints = false;
-		} else {
-			ped->m_bloodyFootprintCountOrDeathTime -= 40;
-		}
-	}
+	LeaveBloodyFootprints(ped);
 }
 
 void
