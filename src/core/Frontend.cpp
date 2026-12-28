@@ -625,7 +625,7 @@ CMenuManager::DrawPictureOfPage()
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 static void
-CheckValueToApply(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, int i)
+UpdateSelectOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, int i, wchar *&rightText)
 {
 	if (option.m_CFOSelect->onlyApplyOnEnter){
 		if (menu->m_nCurrOption != i) {
@@ -643,12 +643,6 @@ CheckValueToApply(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, int
 				menu->ResetHelperText(); // Applied
 		}
 	}
-}
-
-static void
-UpdateSelectOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, int i, wchar *&rightText)
-{
-	CheckValueToApply(menu, option, i);
 
 	// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
 	if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
