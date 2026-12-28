@@ -888,6 +888,18 @@ IsOnOtherIsland(CCopPed *cop)
 	return cop->m_nZoneLevel > LEVEL_GENERIC && cop->m_nZoneLevel != CCollision::ms_collisionInMemory;
 }
 
+static void
+ArrestOrFollowPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	if (cop->m_nPedState == PED_IDLE || cop->m_nPedState == PED_ATTACK) {
+		if (CanPullPlayerFromCar(cop, player)) {
+			cop->SetArrestPlayer(player);
+		}
+	} else {
+		FollowSeekTarget(cop, player);
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -956,13 +968,7 @@ CCopPed::ProcessControl(void)
 		ScanForCrimes();
 
 	// They may have used goto to jump here in case of PED_ATTACK.
-	if (m_nPedState == PED_IDLE || m_nPedState == PED_ATTACK) {
-		if (CanPullPlayerFromCar(this, player)) {
-			SetArrestPlayer(player);
-		}
-	} else {
-		FollowSeekTarget(this, player);
-	}
+	ArrestOrFollowPlayer(this, player);
 	if (!m_bStopAndShootDisabledZone)
 		return;
 
