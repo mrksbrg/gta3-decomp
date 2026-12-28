@@ -328,6 +328,21 @@ WaitForTrafficLights(CPed *ped)
 	}
 }
 
+static void
+WaitToGoBack(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer) {
+		uint32 timeLeft = ped->m_nWaitTimer - CTimer::GetTimeInMilliseconds();
+		if (timeLeft < 2500 && timeLeft > 2000) {
+			ped->m_nWaitTimer -= 500;
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_XPRESS_SCRATCH, 4.0f);
+		}
+	} else {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		ped->SetMoveState(PEDMOVE_WALK);
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -374,16 +389,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_DOUBLEBACK:
-			if (CTimer::GetTimeInMilliseconds() <= m_nWaitTimer) {
-				uint32 timeLeft = m_nWaitTimer - CTimer::GetTimeInMilliseconds();
-				if (timeLeft < 2500 && timeLeft > 2000) {
-					m_nWaitTimer -= 500;
-					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_XPRESS_SCRATCH, 4.0f);
-				}
-			} else {
-				m_nWaitState = WAITSTATE_FALSE;
-				SetMoveState(PEDMOVE_WALK);
-			}
+			WaitToGoBack(this);
 			break;
 
 		case WAITSTATE_HITWALL:
