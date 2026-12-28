@@ -189,6 +189,21 @@ RollRearWheel(CAutomobile *car, const AxleForces &axle, const WheelDirections &d
 	}
 }
 
+static void
+RollRearWheelsOnGround(CAutomobile *car, float &brake, const AxleForces &rear)
+{
+	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
+		CVector wheelFwd = car->GetForward();
+		CVector wheelRight = car->GetRight();
+
+		BrakeByHandbrake(car, brake);
+
+		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_LEFT);
+
+		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_RIGHT);
+	}
+}
+
 void
 MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 {
@@ -261,16 +276,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 	// Process rear wheels
 
 	AxleForces rear = { contactSpeeds, contactPoints, traction, &brake, brakeBiasRear, tractionBiasRear, WheelState, acceleration, &fThrust };
-	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-		CVector wheelFwd = car->GetForward();
-		CVector wheelRight = car->GetRight();
-
-		BrakeByHandbrake(car, brake);
-
-		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_LEFT);
-
-		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_RIGHT);
-	}
+	RollRearWheelsOnGround(car, brake, rear);
 
 	// Process rear wheels off ground
 
