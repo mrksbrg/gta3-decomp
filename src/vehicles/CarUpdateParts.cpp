@@ -59,14 +59,20 @@ ProcessDriver(CAutomobile *car)
 		car->bDriverLastFrame = false;
 }
 
+static void
+FadeOut(int &clumpAlpha)
+{
+	clumpAlpha -= 8;
+	if(clumpAlpha < 0)
+		clumpAlpha = 0;
+}
+
 void
 BlendClump(CAutomobile *car)
 {
 	int clumpAlpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)car->m_rwObject);
 	if(car->bFadeOut){
-		clumpAlpha -= 8;
-		if(clumpAlpha < 0)
-			clumpAlpha = 0;
+		FadeOut(clumpAlpha);
 	}else if(clumpAlpha < 255){
 		clumpAlpha += 16;
 		if(clumpAlpha > 255)
