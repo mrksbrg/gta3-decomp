@@ -573,10 +573,16 @@ SendFarthestCopAway(CCopPed *cop, CCopPed *copFarthestToTarget, float copFarthes
 	}
 }
 
+static bool
+IsNearEnoughForPursuit(CCopPed *cop, CCopPed *copFarthestToTarget, float copFarthestToTargetDist)
+{
+	return cop->m_fDistanceToTarget <= 10.0f || copFarthestToTarget && cop->m_fDistanceToTarget < copFarthestToTargetDist;
+}
+
 static void
 TakePlaceOfFarthestCop(CCopPed *cop, CCopPed *copFarthestToTarget, float copFarthestToTargetDist)
 {
-	if (cop->m_fDistanceToTarget <= 10.0f || copFarthestToTarget && cop->m_fDistanceToTarget < copFarthestToTargetDist) {
+	if (IsNearEnoughForPursuit(cop, copFarthestToTarget, copFarthestToTargetDist)) {
 		if (copFarthestToTarget && copFarthestToTargetDist > 10.0f)
 			copFarthestToTarget->ClearPursuit();
 
