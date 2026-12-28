@@ -36,11 +36,30 @@ FindPedCommentVolume(cAudioManager *audio, uint16 sound)
 	return Vol;
 }
 
+static void
+QueuePedComment(cAudioManager *audio, uint16 sound, float maxDist, tPedComment &pedComment)
+{
+	uint8 Vol;
+
+	Vol = FindPedCommentVolume(audio, sound);
+	audio->m_sQueueSample.m_nVolume = audio->ComputeVolume(Vol, maxDist, audio->m_sQueueSample.m_fDistance);
+	pedComment.m_nLoadingTimeout = 10;
+	if (audio->m_sQueueSample.m_nVolume > 0) {
+		pedComment.m_nEntityIndex = audio->m_sQueueSample.m_nEntityIndex;
+		pedComment.m_vecPos = audio->m_sQueueSample.m_vecPos;
+		pedComment.m_fDistance = audio->m_sQueueSample.m_fDistance;
+		pedComment.m_nVolume = audio->m_sQueueSample.m_nVolume;
+#if defined(EXTERNAL_3D_SOUND) && defined(FIX_BUGS)
+		pedComment.m_nEmittingVolume = Vol;
+#endif
+		audio->m_sPedComments.Add(&pedComment);
+	}
+}
+
 void
 cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 {
 	CPed *ped = params.m_pPed;
-	uint8 Vol;
 	float maxDist;
 	tPedComment pedComment;
 
@@ -99,19 +118,7 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 	if (params.m_fDistance < SQR(maxDist)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		if (sound != SOUND_PAGER) {
-			Vol = FindPedCommentVolume(this, sound);
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, maxDist, m_sQueueSample.m_fDistance);
-			pedComment.m_nLoadingTimeout = 10;
-			if (m_sQueueSample.m_nVolume > 0) {
-				pedComment.m_nEntityIndex = m_sQueueSample.m_nEntityIndex;
-				pedComment.m_vecPos = m_sQueueSample.m_vecPos;
-				pedComment.m_fDistance = m_sQueueSample.m_fDistance;
-				pedComment.m_nVolume = m_sQueueSample.m_nVolume;
-#if defined(EXTERNAL_3D_SOUND) && defined(FIX_BUGS)
-				pedComment.m_nEmittingVolume = Vol;
-#endif
-				m_sPedComments.Add(&pedComment);
-			}
+			QueuePedComment(this, sound, maxDist, pedComment);
 		}
 #ifdef GTA_PS2
 		else {
