@@ -1824,3 +1824,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: lastSliderDecrease in MoveSliderWithKeys is new; lastSliderDecrease in CMenuManager::ProcessButtonPresses is gone; lastSliderIncrease in MoveSliderWithKeys is new; lastSliderIncrease in CMenuManager::ProcessButtonPresses is gone and 1 more

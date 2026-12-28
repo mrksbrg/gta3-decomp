@@ -860,6 +860,24 @@ ChangeShownValue(CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
 }
 #endif
 
+static void
+MoveSliderWithKeys(CMenuManager *menu)
+{
+	if (IsLeftHeld()) {
+		static uint32 lastSliderDecrease = 0;
+		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
+			menu->CheckSliderMovement(-1);
+			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
+		}
+	} else if (IsRightHeld()) {
+		static uint32 lastSliderIncrease = 0;
+		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
+			menu->CheckSliderMovement(1);
+			lastSliderIncrease = CTimer::GetTimeInMillisecondsPauseMode();
+		}
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1262,19 +1280,7 @@ CMenuManager::ProcessButtonPresses(void)
 	int changeValueBy = 0;
 	bool decrease = false;
 	bool increase = assumeIncrease;
-	if (IsLeftHeld()) {
-		static uint32 lastSliderDecrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
-			CheckSliderMovement(-1);
-			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-	} else if (IsRightHeld()) {
-		static uint32 lastSliderIncrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
-			CheckSliderMovement(1);
-			lastSliderIncrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-	}
+	MoveSliderWithKeys(this);
 
 	CheckIncrease(increase);
 
