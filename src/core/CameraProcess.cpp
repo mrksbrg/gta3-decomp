@@ -47,23 +47,29 @@ TakeUpOfTransition(CCamera *camera, CVector &up)
 #endif
 
 #ifndef PS2_CAM_TRANSITION
+struct OrbitAroundPlayer
+{
+	float beta;
+	float minDist;
+};
+
 static void
-CircleAroundPlayer(CCamera *camera, CVector &CamSource, const CVector &Target, float interpBeta, float PlayerMinDist)
+CircleAroundPlayer(CCamera *camera, CVector &CamSource, const CVector &Target, const OrbitAroundPlayer &orbit)
 {
 	float dist = (CamSource - Target).Magnitude2D();
-	if(dist < PlayerMinDist){
+	if(dist < orbit.minDist){
 		if(dist > 0.0f){
-			CamSource.x = Target.x + PlayerMinDist*Cos(interpBeta);
-			CamSource.y = Target.y + PlayerMinDist*Sin(interpBeta);
+			CamSource.x = Target.x + orbit.minDist*Cos(orbit.beta);
+			CamSource.y = Target.y + orbit.minDist*Sin(orbit.beta);
 		}else{
 			// can only be 0.0 now...
 			float beta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
-			CamSource.x = Target.x + PlayerMinDist*Cos(beta);
-			CamSource.y = Target.y + PlayerMinDist*Sin(beta);
+			CamSource.x = Target.x + orbit.minDist*Cos(beta);
+			CamSource.y = Target.y + orbit.minDist*Sin(beta);
 		}
 	}else{
-		CamSource.x = Target.x + dist*Cos(interpBeta);
-		CamSource.y = Target.y + dist*Sin(interpBeta);
+		CamSource.x = Target.x + dist*Cos(orbit.beta);
+		CamSource.y = Target.y + dist*Sin(orbit.beta);
 	}
 }
 #endif
@@ -248,7 +254,7 @@ CCamera::Process(void)
 				Target.x = FindPlayerPed()->GetPosition().x;
 				Target.y = FindPlayerPed()->GetPosition().y;
 
-				CircleAroundPlayer(this, CamSource, Target, interpBeta, PlayerMinDist);
+				CircleAroundPlayer(this, CamSource, Target, { interpBeta, PlayerMinDist });
 			}
 
 			CamFront = Target - CamSource;
