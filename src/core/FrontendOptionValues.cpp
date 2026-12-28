@@ -92,17 +92,23 @@ ChangeRadioStation(CMenuManager *menu, int changeValueBy)
 }
 
 static void
+GoToNextVideoMode(CMenuManager *menu, RwChar **videoMods)
+{
+	do {
+		++menu->m_nDisplayVideoMode;
+
+		if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
+			menu->m_nDisplayVideoMode = 0;
+	} while (!videoMods[menu->m_nDisplayVideoMode]);
+}
+
+static void
 ChangeVideoMode(CMenuManager *menu, int changeValueBy)
 {
 	RwChar** videoMods = _psGetVideoModeList();
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 	if (changeValueBy > 0) {
-		do {
-			++menu->m_nDisplayVideoMode;
-
-			if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
-				menu->m_nDisplayVideoMode = 0;
-		} while (!videoMods[menu->m_nDisplayVideoMode]);
+		GoToNextVideoMode(menu, videoMods);
 	} else {
 		do {
 			--menu->m_nDisplayVideoMode;
