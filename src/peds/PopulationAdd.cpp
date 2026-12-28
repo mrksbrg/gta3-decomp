@@ -109,6 +109,20 @@ ChooseGangOrCivilian(const CZoneInfo &zoneInfo, int decisionThreshold, uint32 &p
 	return false;
 }
 
+static bool
+IsGangLeftOut(uint32 pedTypeToAdd, int &pedAmount)
+{
+	if (IsGangPedType(pedTypeToAdd)) {
+		int randVal = CGeneral::GetRandomNumber() % 100;
+		if (randVal < 50)
+			return true;
+
+		pedAmount = GetGangSize(randVal);
+	} else
+		pedAmount = 1;
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -148,14 +162,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
 		pedTypeToAdd = m_AllRandomPedsThisType;
 
-	if (IsGangPedType(pedTypeToAdd)) {
-		int randVal = CGeneral::GetRandomNumber() % 100;
-		if (randVal < 50)
-			return;
-
-		pedAmount = GetGangSize(randVal);
-	} else
-		pedAmount = 1;
+	if (IsGangLeftOut(pedTypeToAdd, pedAmount))
+		return;
 
 	CVector generatedCoors;
 	int node1, node2;
