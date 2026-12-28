@@ -3926,3 +3926,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,IsTouched,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,LookAroundWhileBusy,src/peds/CivilianAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,FleeOrFight,src/peds/CivilianAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,ReactToFarExplosion,src/peds/CivilianAI.cpp,identical,19.44.35230,d06a7ceb3560,
