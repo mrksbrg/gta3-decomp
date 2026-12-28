@@ -159,12 +159,10 @@ CPed::WanderPath(void)
 		} else {
 			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
 				m_nPathDir, &dirToSet);
-			if (m_pNextPathNode) {
-				if (dirToSet == dirWeWouldntPrefer) {
-					nodeWeWouldntPrefer = m_pNextPathNode;
-					dirWeWouldntPrefer2 = dirToSet;
-					m_pNextPathNode = nil;
-				}
+			if (m_pNextPathNode && dirToSet == dirWeWouldntPrefer) {
+				nodeWeWouldntPrefer = m_pNextPathNode;
+				dirWeWouldntPrefer2 = dirToSet;
+				m_pNextPathNode = nil;
 			}
 		}
 	}
