@@ -77,25 +77,33 @@ CheckForOtherCop(CPed *nearPed, bool &anotherCopChasesHim)
 
 #ifdef VC_PED_PORTS
 static void
-ChaseNearCriminal(CCopPed *cop)
+ChaseFirstCriminal(CCopPed *cop)
 {
-	if (cop->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && cop->CharCreatedBy == RANDOM_CHAR) {
-		for (int i = 0; i < cop->m_numNearPeds; i++) {
-			CPed *nearPed = cop->m_nearPeds[i];
-			if (nearPed->CharCreatedBy == RANDOM_CHAR) {
-				if (IsCriminalInControl(nearPed)) {
+	for (int i = 0; i < cop->m_numNearPeds; i++) {
+		CPed *nearPed = cop->m_nearPeds[i];
+		if (nearPed->CharCreatedBy == RANDOM_CHAR) {
+			if (IsCriminalInControl(nearPed)) {
 
-					bool anotherCopChasesHim = false;
-					CheckForOtherCop(nearPed, anotherCopChasesHim);
-					if (!anotherCopChasesHim) {
-						cop->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
-						nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, cop);
-						nearPed->bBeingChasedByPolice = true;
-						return;
-					}
+				bool anotherCopChasesHim = false;
+				CheckForOtherCop(nearPed, anotherCopChasesHim);
+				if (!anotherCopChasesHim) {
+					cop->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
+					nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, cop);
+					nearPed->bBeingChasedByPolice = true;
+					return;
 				}
 			}
 		}
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+ChaseNearCriminal(CCopPed *cop)
+{
+	if (cop->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && cop->CharCreatedBy == RANDOM_CHAR) {
+		ChaseFirstCriminal(cop);
 	}
 }
 #endif
