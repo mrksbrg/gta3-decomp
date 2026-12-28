@@ -239,6 +239,17 @@ HasNoGroundNearby(CVector &generatedCoors)
 	return false;
 }
 
+static bool
+HasNoModelToAdd(uint32 pedTypeToAdd, int32 &modelToAdd)
+{
+	if (IsGangPedType(pedTypeToAdd))
+		modelToAdd = CPopulation::ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
+
+	if (IsModelMissing(pedTypeToAdd, modelToAdd))
+		return true;
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -282,10 +293,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		return;
 
 	for (int i = 0; i < pedAmount; ++i) {
-		if (IsGangPedType(pedTypeToAdd))
-			modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
-
-		if (IsModelMissing(pedTypeToAdd, modelToAdd))
+		if (HasNoModelToAdd(pedTypeToAdd, modelToAdd))
 			return;
 		generatedCoors.z += 0.7f;
 
