@@ -82,6 +82,12 @@ SprayBlood(CPed *ped)
 		CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
 }
 
+static bool
+IsBleedingFromLostPart(CPed *ped)
+{
+	return ped->bBodyPartJustCameOff && ped->bIsPedDieAnimPlaying && ped->m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3;
+}
+
 void
 CPed::PreRender(void)
 {
@@ -98,7 +104,7 @@ CPed::PreRender(void)
 	}
 #endif
 
-	if (bBodyPartJustCameOff && bIsPedDieAnimPlaying && m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3) {
+	if (IsBleedingFromLostPart(this)) {
 		SprayBlood(this);
 	}
 	if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f) {
