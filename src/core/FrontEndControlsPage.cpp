@@ -88,10 +88,8 @@ WrapScrollPosition(CMenuLineLister *lister, int n)
 	if(lister->m_scrollSpeed > 0.0f){
 		if(lister->m_scrollPosition > n*lister->m_lineSpacing)
 			lister->m_scrollPosition = 0.0f;
-	}else{
-		if(lister->m_scrollPosition < 0.0f)
-			lister->m_scrollPosition = n*lister->m_lineSpacing;
-	}
+	}else if(lister->m_scrollPosition < 0.0f)
+		lister->m_scrollPosition = n*lister->m_lineSpacing;
 }
 
 void
