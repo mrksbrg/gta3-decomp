@@ -261,3 +261,4 @@ src/peds/PedExitCarRoom.cpp,src/peds/PedStartExitCar.cpp,bf7a62d828
 src/peds/PedExitCarRoom.h,src/peds/PedStartExitCar.cpp,bf7a62d828
 src/renderer/HudNames.cpp,src/renderer/HudDraw.cpp,25e28b8ece
 src/renderer/HudNames.h,src/renderer/HudDraw.cpp,25e28b8ece
+src/renderer/GlassWindow.cpp,src/renderer/GlassPane.cpp,3e04871748

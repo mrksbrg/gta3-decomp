@@ -4024,3 +4024,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs; MeasureTracksOnDisc is new
 2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: PlayIfOpened is new; cSampleManager::StartStreamedFile differs; cSampleManager::StartStreamedFile is new
 2026-12-28,,E,CPickups::RenderPickUpText,src/control/PickupText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp src/renderer/GlassWindow.cpp,identical,19.44.35230,d06a7ceb3560,
