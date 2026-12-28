@@ -19,6 +19,15 @@
 enum { SOME_FLAG = 0x80 };
 
 static void
+StoreNodeOfLink(int j, int &n1, int &n2)
+{
+	if(n1 == -1)
+		n1 = j;
+	else
+		n2 = j;
+}
+
+static void
 FindNodesOfLink(int i, int &n1, int &n2)
 {
 	int j, l;
@@ -26,10 +35,7 @@ FindNodesOfLink(int i, int &n1, int &n2)
 	for(j = 0; j < ThePaths.m_numPathNodes; j++)
 		for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
 			if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
-				if(n1 == -1)
-					n1 = j;
-				else
-					n2 = j;
+				StoreNodeOfLink(j, n1, n2);
 			}
 }
 
