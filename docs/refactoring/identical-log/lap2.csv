@@ -3954,3 +3954,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,PickStoreMessage,src/renderer/FluffAdverts.cpp src/renderer/FluffAdverts.h src/renderer/FluffMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CMousePointerStateHelper::GetMouseSetUp,src/core/PadMouse.cpp,identical,19.44.35230,d06a7ceb3560,
