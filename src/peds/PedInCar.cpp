@@ -733,6 +733,17 @@ MustQuitForDriver(CPed *ped, CPed *driver)
 }
 #endif
 
+static void
+StartRide(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
+		StartServiceInCar(ped, veh);
+	}
+	EndCarJacking(ped, veh);
+
+	EndGettingIn(ped, veh);
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -761,12 +772,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		return;
 
 	ped->bInVehicle = true;
-	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-		StartServiceInCar(ped, veh);
-	}
-	EndCarJacking(ped, veh);
-
-	EndGettingIn(ped, veh);
+	StartRide(ped, veh);
 
 	if (veh->IsBoat()) {
 		TakeWheelOfBoat(ped, veh);
