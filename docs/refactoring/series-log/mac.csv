@@ -322,3 +322,4 @@ mac-320,src/peds/PedFlee.cpp,smell overall code complexity,2026-12-28 06:17,b3cb
 mac-321,src/core/FrontendControllerSetup.cpp,smell overall code complexity,2026-12-28 06:20,1252b3d6b4,7.1,3,2026-12-28 06:25,34df6ea5fe,7.13,kept
 mac-322,src/peds/PedPhysics.cpp,smell overall code complexity,2026-12-28 06:27,35971132b2,4.6,10,2026-12-28 06:37,b9133e05b2,5.29,kept
 mac-323,src/core/Frontend.cpp,smell overall code complexity,2026-12-28 06:37,74ae54e638,4.03,6,2026-12-28 06:48,85df5b1d64,4.22,kept
+mac-324,src/peds/PedInCar.cpp,smell overall code complexity,2026-12-28 06:48,c1a162ccc5,8.05,,,,,open
