@@ -660,6 +660,25 @@ TakePartInPursuit(CCopPed *cop, CWanted *wanted, int wantedLevel)
 	}
 }
 
+static void
+StandAtRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
+{
+	float weaponRange = CWeaponInfo::GetWeaponInfo(cop->GetWeapon()->m_eWeaponType)->m_fRange;
+	cop->SetLookFlag(playerOrHisVeh, true);
+	cop->TurnBody();
+	cop->SetCurrentWeapon(WEAPONTYPE_COLT45);
+	if (!cop->bIsDucking) {
+		if (cop->m_attackTimer >= CTimer::GetTimeInMilliseconds()) {
+			WatchRoadblock(cop, playerOrHisVeh);
+		} else {
+			if (cop->m_fDistanceToTarget < weaponRange) {
+				ShootFromRoadblock(cop, playerOrHisVeh);
+			}
+			cop->SetMoveState(PEDMOVE_STILL);
+		}
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -679,20 +698,7 @@ CCopPed::CopAI(void)
 			TakePartInPursuit(this, wanted, wantedLevel);
 			return;
 		}
-		float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
-		SetLookFlag(playerOrHisVeh, true);
-		TurnBody();
-		SetCurrentWeapon(WEAPONTYPE_COLT45);
-		if (!bIsDucking) {
-			if (m_attackTimer >= CTimer::GetTimeInMilliseconds()) {
-				WatchRoadblock(this, playerOrHisVeh);
-			} else {
-				if (m_fDistanceToTarget < weaponRange) {
-					ShootFromRoadblock(this, playerOrHisVeh);
-				}
-				SetMoveState(PEDMOVE_STILL);
-			}
-		}
+		StandAtRoadblock(this, playerOrHisVeh);
 	} else {
 		if (!m_bIsDisabledCop || m_bZoneDisabled) {
 			if (m_nPedState != PED_AIM_GUN) {
