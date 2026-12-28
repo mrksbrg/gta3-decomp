@@ -146,6 +146,20 @@ ShouldPlaceRoadblock(void)
 	return FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity;
 }
 
+static uint8
+TurnRoadblockCar(CMatrix &offsetMatrix, float fDotProduct)
+{
+	uint8 nRoadblockType = fDotProduct < 0.0f;
+	if (CGeneral::GetRandomNumber() & 1) {
+		offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f + HALFPI);
+	}
+	else {
+		nRoadblockType = !nRoadblockType;
+		offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f - HALFPI);
+	}
+	return nRoadblockType;
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -181,14 +195,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 		float fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
 		float fOffset = 0.5f * fModelRadius * (float)(radius - 1);
 		for (int16 i = 0; i < radius; i++) {
-			uint8 nRoadblockType = fDotProduct < 0.0f;
-			if (CGeneral::GetRandomNumber() & 1) {
-				offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f + HALFPI);
-			}
-			else {
-				nRoadblockType = !nRoadblockType;
-				offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f - HALFPI);
-			}
+			uint8 nRoadblockType = TurnRoadblockCar(offsetMatrix, fDotProduct);
 			if (ThePaths.m_objectFlags[RoadBlockObjects[nRoadblockNode]] & ObjectEastWest)
 				offsetMatrix.GetPosition() = CVector(0.0f, i * fModelRadius - fOffset, 0.6f);
 			else
