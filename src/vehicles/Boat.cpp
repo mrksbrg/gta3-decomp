@@ -566,6 +566,58 @@ DriveWithPropeller(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColo
 		boat->bPropellerInWater = false;
 }
 
+static void
+MoveThroughWater(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor, bool onLand)
+{
+	CVector buoyanceImpulse(0.0f, 0.0f, 0.0f);
+	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
+	if(mod_Buoyancy.ProcessBuoyancy(boat, boat->pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
+		// Process boat in water
+		SetWhetherInWater(boat, buoyanceImpulse);
+
+		FloatOnWater(boat, buoyanceImpulse, buoyancePoint, onLand);
+
+		if(FloatsUpright(boat, onLand)){
+			LiftWithSpeed(boat, buoyanceImpulse, buoyancePoint);
+		}
+
+		// Handle boat moving forward
+		if(IsUnderWay(boat)){
+			DriveWithPropeller(boat, splashColor, jetColor, onLand);
+		}
+
+		// Slow down or push down boat as it approaches the world limits
+		SlowDownAtWorldLimits(boat);
+
+		SlowDownInWater(boat, onLand);
+
+		// No idea what exactly is going on here besides drag in YZ
+		SlowDownTurning(boat);
+
+		boat->m_nDeltaVolumeUnderWater = (boat->m_fVolumeUnderWater-boat->m_fPrevVolumeUnderWater)*10000;
+
+		// Falling into water
+		if(FloatsUpright(boat, onLand) && boat->m_nDeltaVolumeUnderWater > 200){
+			FallIntoWater(boat, buoyancePoint);
+		}
+
+		// Spray particles on sides of boat
+#ifdef PC_PARTICLE
+		if(boat->m_nDeltaVolumeUnderWater > 75)
+#else
+		if(boat->m_nDeltaVolumeUnderWater > 120)
+#endif
+		{
+			SpraySides(boat, splashColor, jetColor);
+		}
+
+		boat->m_fPrevVolumeUnderWater = boat->m_fVolumeUnderWater;
+	}else{
+		boat->bBoatInWater = false;
+		boat->bIsInWater = false;
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -632,53 +684,7 @@ CBoat::ProcessControl(void)
 
 	CPhysical::ProcessControl();
 
-	CVector buoyanceImpulse(0.0f, 0.0f, 0.0f);
-	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
-	if(mod_Buoyancy.ProcessBuoyancy(this, pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
-		// Process boat in water
-		SetWhetherInWater(this, buoyanceImpulse);
-
-		FloatOnWater(this, buoyanceImpulse, buoyancePoint, onLand);
-
-		if(FloatsUpright(this, onLand)){
-			LiftWithSpeed(this, buoyanceImpulse, buoyancePoint);
-		}
-
-		// Handle boat moving forward
-		if(IsUnderWay(this)){
-			DriveWithPropeller(this, splashColor, jetColor, onLand);
-		}
-
-		// Slow down or push down boat as it approaches the world limits
-		SlowDownAtWorldLimits(this);
-
-		SlowDownInWater(this, onLand);
-
-		// No idea what exactly is going on here besides drag in YZ
-		SlowDownTurning(this);
-
-		m_nDeltaVolumeUnderWater = (m_fVolumeUnderWater-m_fPrevVolumeUnderWater)*10000;
-
-		// Falling into water
-		if(FloatsUpright(this, onLand) && m_nDeltaVolumeUnderWater > 200){
-			FallIntoWater(this, buoyancePoint);
-		}
-
-		// Spray particles on sides of boat
-#ifdef PC_PARTICLE
-		if(m_nDeltaVolumeUnderWater > 75)
-#else
-		if(m_nDeltaVolumeUnderWater > 120)
-#endif
-		{
-			SpraySides(this, splashColor, jetColor);
-		}
-
-		m_fPrevVolumeUnderWater = m_fVolumeUnderWater;
-	}else{
-		bBoatInWater = false;
-		bIsInWater = false;
-	}
+	MoveThroughWater(this, splashColor, jetColor, onLand);
 
 	if(m_bIsAnchored){
 		HoldAtAnchor(this);
