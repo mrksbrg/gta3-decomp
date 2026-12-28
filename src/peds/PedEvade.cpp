@@ -169,6 +169,22 @@ ChooseEvasiveStep(CPhysical *reason, uint8 animType, float &angleToFace, Animati
 	}
 }
 
+static void
+StartEvasiveStep(CPed *ped, AnimationId stepAnim, uint8 animType, float angleToFace)
+{
+	CAnimBlendAssociation *stepAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, stepAnim, 8.0f);
+	stepAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+	stepAssoc->SetFinishCallback(CPed::PedEvadeCB, ped);
+
+	if (animType == 0)
+		ped->Say(SOUND_PED_EVADE);
+
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(angleToFace);
+	ped->ClearAimFlag();
+	ped->SetStoredState();
+	ped->SetPedState(PED_STEP_AWAY);
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -198,17 +214,7 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 		SetLookFlag(reason, true);
 		ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
 		if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
-			CAnimBlendAssociation *stepAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, stepAnim, 8.0f);
-			stepAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-			stepAssoc->SetFinishCallback(PedEvadeCB, this);
-
-			if (animType == 0)
-				Say(SOUND_PED_EVADE);
-
-			m_fRotationCur = CGeneral::LimitRadianAngle(angleToFace);
-			ClearAimFlag();
-			SetStoredState();
-			SetPedState(PED_STEP_AWAY);
+			StartEvasiveStep(this, stepAnim, animType, angleToFace);
 		}
 	}
 }
