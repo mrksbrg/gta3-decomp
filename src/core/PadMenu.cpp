@@ -128,26 +128,6 @@ bool CPad::GetAnaloguePadLeftJustUp(void)
 		return false;
 	}
 }
-
-bool CPad::GetAnaloguePadRightJustUp(void)
-{
-	static int16 oldfStickX = 0;
-
-	int16 X = GetPad(0)->GetPedWalkLeftRight();
-
-	if ( X == 0 && oldfStickX > 0 )
-	{
-		oldfStickX = 0;
-
-		return true;
-	}
-	else
-	{
-		oldfStickX = X;
-
-		return false;
-	}
-}
 #else
 
 bool CPad::GetAnaloguePadUp(void)
@@ -241,6 +221,7 @@ bool CPad::GetAnaloguePadLeftJustUp(void)
 		return false;
 	}
 }
+#endif
 
 bool CPad::GetAnaloguePadRightJustUp(void)
 {
@@ -261,5 +242,4 @@ bool CPad::GetAnaloguePadRightJustUp(void)
 		return false;
 	}
 }
-#endif
 
