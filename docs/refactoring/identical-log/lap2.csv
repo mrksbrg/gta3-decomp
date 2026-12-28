@@ -3823,3 +3823,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,refused,19.44.35230,d06a7ceb3560,"src/collision/CollisionModels.cpp:59 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/collision/CollisionModels.cpp does not compile with VU_COLLISION on before the change, so that setting proves nothing"
 2026-12-28,,E,NoteThatPlayerIsInside,src/control/Garages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,KeepCarCamInFrontOfWalls,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCam::Process_FollowCar_SA,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -129,6 +129,17 @@ KeepCarCamInFrontOfWalls(CCam *cam, const CVector &TargetCoors, float newDistanc
 	CWorld::pIgnoreEntity = nil;
 }
 
+static CVector
+GetNextFront(CCam *cam, float nextAlpha)
+{
+	float nextFrontX = -(Cos(cam->Beta) * Cos(nextAlpha));
+	float nextFrontY = -(Sin(cam->Beta) * Cos(nextAlpha));
+	float nextFrontZ = Sin(nextAlpha);
+
+	CVector nextFront(nextFrontX, nextFrontY, nextFrontZ);
+	return nextFront;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -366,11 +377,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
 	m_aTargetHistoryPosThree = m_aTargetHistoryPosOne;
 	float nextAlpha = alphaWithSpeedAccounted + zoomModeAlphaOffset;
-	float nextFrontX = -(Cos(Beta) * Cos(nextAlpha));
-	float nextFrontY = -(Sin(Beta) * Cos(nextAlpha));
-	float nextFrontZ = Sin(nextAlpha);
-
-	CVector nextFront(nextFrontX, nextFrontY, nextFrontZ);
+	CVector nextFront = GetNextFront(this, nextAlpha);
 	m_aTargetHistoryPosOne = FindPosBehind(TargetCoors, nextFront, nextDistance);
 	m_aTargetHistoryPosTwo = FindPosBehind(TargetCoors, nextFront, newDistance);
 
