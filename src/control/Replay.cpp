@@ -208,21 +208,9 @@ void CReplay::EnableReplays(void)
 	bReplayEnabled = true;
 }
 
-void PlayReplayFromHD(void);
-void CReplay::Update(void)
+void
+CReplay::UseReplayKeys(void)
 {
-	if (CCutsceneMgr::IsCutsceneProcessing() || CTimer::GetIsPaused())
-		return;
-	switch (Mode){
-	case MODE_RECORD:
-		RecordThisFrame();
-		break;
-	case MODE_PLAYBACK:
-		PlaybackThisFrame();
-		break;
-	}
-	if (CDraw::FadeValue || !bReplayEnabled)
-		return;
 	if (Mode == MODE_PLAYBACK){
 		if (CPad::GetPad(0)->GetFJustDown(0))
 			FinishPlayback();
@@ -239,6 +227,24 @@ void CReplay::Update(void)
 			TriggerPlaybackLastCoupleOfSeconds(5000, REPLAYCAMMODE_TOPDOWN, 0.0f, 0.0f, 0.0f, 4);
 #endif
 	}
+}
+
+void PlayReplayFromHD(void);
+void CReplay::Update(void)
+{
+	if (CCutsceneMgr::IsCutsceneProcessing() || CTimer::GetIsPaused())
+		return;
+	switch (Mode){
+	case MODE_RECORD:
+		RecordThisFrame();
+		break;
+	case MODE_PLAYBACK:
+		PlaybackThisFrame();
+		break;
+	}
+	if (CDraw::FadeValue || !bReplayEnabled)
+		return;
+	UseReplayKeys();
 }
 
 // next two functions are only found in mobile version
