@@ -150,6 +150,19 @@ IsCarBeingEntered(CPlayerPed *player)
 }
 
 static void
+ComeCloseToCar(CCopPed *cop, CPlayerPed *player)
+{
+	if (IsCarBeingEntered(player)) {
+		// This is 1.3f when arresting in car without seeking first (in above)
+#if defined(VC_PED_PORTS) || defined(FIX_BUGS)
+		cop->m_distanceToCountSeekDone = 1.3f;
+#else
+		cop->m_distanceToCountSeekDone = 2.0f;
+#endif
+	}
+}
+
+static void
 FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 {
 	if (player->m_nPedState == PED_ARRESTED) {
@@ -158,14 +171,7 @@ FollowSeekPosition(CCopPed *cop, CPlayerPed *player)
 		cop->SetLookTimer(1000);
 		cop->RestorePreviousObjective();
 	} else {
-		if (IsCarBeingEntered(player)) {
-			// This is 1.3f when arresting in car without seeking first (in above)
-#if defined(VC_PED_PORTS) || defined(FIX_BUGS)
-			cop->m_distanceToCountSeekDone = 1.3f;
-#else
-			cop->m_distanceToCountSeekDone = 2.0f;
-#endif
-		}
+		ComeCloseToCar(cop, player);
 
 		if (cop->bDuckAndCover) {
 #if GTA_VERSION < GTA3_PC_11 && !defined(VC_PED_PORTS)
