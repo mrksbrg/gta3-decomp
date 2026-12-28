@@ -4058,3 +4058,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CVehicle::FlyHeli,src/vehicles/VehicleFlying.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,FindPedalOfPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
 2026-12-28,,S,EAX3ListenerInterpolate,src/audio/eax/eax-interpolate.cpp src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,ActByStatus,src/control/CarAI.cpp src/control/CarAIMission.cpp src/control/CarAIMission.h,identical,19.44.35230,d06a7ceb3560,
