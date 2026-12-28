@@ -35,6 +35,7 @@
 #include "Messages.h"
 #include "FileLoader.h"
 #include "frontendoption.h"
+#include "FrontendOptionTexts.h"
 
 // Game has colors inlined in code.
 // For easier modification we collect them here:
@@ -363,60 +364,6 @@ CMenuManager::DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight,
 	}
 }
 
-static void
-GetNameOfControllerConfig(wchar *&rightText)
-{
-	switch (CPad::GetPad(0)->Mode) {
-	case 0:
-		rightText = TheText.Get("FEC_CF1");
-		break;
-	case 1:
-		rightText = TheText.Get("FEC_CF2");
-		break;
-	case 2:
-		rightText = TheText.Get("FEC_CF3");
-		break;
-	case 3:
-		rightText = TheText.Get("FEC_CF4");
-		break;
-	}
-}
-
-static void
-GetNameOfSpeakers(CMenuManager *menu, wchar *&rightText)
-{
-	if (menu->m_nPrefsAudio3DProviderIndex == -1)
-		rightText = TheText.Get("FEA_NAH");
-	else {
-		switch (CMenuManager::m_PrefsSpeakers) {
-		case 0:
-			rightText = TheText.Get("FEA_2SP");
-			break;
-		case 1:
-			rightText = TheText.Get("FEA_EAR");
-			break;
-		case 2:
-			rightText = TheText.Get("FEA_4SP");
-			break;
-		}
-	}
-}
-
-static void
-GetTextsOfSavedGame(const int &i, wchar *&leftText, wchar *&rightText)
-{
-	CFont::SetRightJustifyOff();
-	leftText = GetNameOfSavedGame(i - 1);
-
-	if (Slots[i] != SLOT_EMPTY)
-		rightText = GetSavedGameDateAndTime(i - 1);
-
-	if (leftText[0] == '\0') {
-		sprintf(gString, "FEM_SL%d", i);
-		leftText = TheText.Get(gString);
-	}
-}
-
 void
 CMenuManager::DrawRadioIcons(const float &nextYToUse)
 {
@@ -432,18 +379,6 @@ CMenuManager::DrawRadioIcons(const float &nextYToUse)
 
 	if (DMAudio.IsMP3RadioChannelAvailable())
 		ProcessRadioIcon(m_aMenuSprites[MENUSPRITE_MP3LOGO], MENU_X_LEFT_ALIGNED(540.0f), MENU_Y(nextYToUse), 9, HOVEROPTION_RADIO_9);
-}
-
-static bool
-HasText(int action, const char *name)
-{
-	return action != MENUACTION_LABEL && name[0] != '\0';
-}
-
-static bool
-IsSaveSlot(int saveSlot)
-{
-	return saveSlot >= SAVESLOT_1 && saveSlot <= SAVESLOT_8;
 }
 
 static bool
@@ -471,106 +406,12 @@ PrintSpecialPage(CMenuManager *menu)
 }
 
 static void
-FindNameOfMap(CMenuManager *menu, wchar *&rightText)
-{
-	switch (menu->m_SelectedMap) {
-		case 0:
-			rightText = TheText.Get("FEM_MA0");
-			break;
-		case 1:
-			rightText = TheText.Get("FEM_MA1");
-			break;
-		case 2:
-			rightText = TheText.Get("FEM_MA2");
-			break;
-		case 3:
-			rightText = TheText.Get("FEM_MA3");
-			break;
-		case 4:
-			rightText = TheText.Get("FEM_MA4");
-			break;
-		case 5:
-			rightText = TheText.Get("FEM_MA5");
-			break;
-		case 6:
-			rightText = TheText.Get("FEM_MA6");
-			break;
-		case 7:
-			rightText = TheText.Get("FEM_MA7");
-			break;
-		default:
-			break;
-	}
-}
-
-static void
-FindNameOfGameType(CMenuManager *menu, wchar *&rightText)
-{
-	switch (menu->m_SelectedGameType) {
-		case 0:
-			rightText = TheText.Get("FEN_TY0");
-			break;
-		case 1:
-			rightText = TheText.Get("FEN_TY1");
-			break;
-		case 2:
-			rightText = TheText.Get("FEN_TY2");
-			break;
-		case 3:
-			rightText = TheText.Get("FEN_TY3");
-			break;
-		case 4:
-			rightText = TheText.Get("FEN_TY4");
-			break;
-		case 5:
-			rightText = TheText.Get("FEN_TY5");
-			break;
-		case 6:
-			rightText = TheText.Get("FEN_TY6");
-			break;
-		case 7:
-			rightText = TheText.Get("FEN_TY7");
-			break;
-		default:
-			break;
-	}
-}
-
-static void
-FindTextOfTargetMenu(CMenuManager *menu, int i, wchar *&rightText)
-{
-	switch (aScreens[menu->m_nCurrScreen].m_aEntries[i].m_TargetMenu) {
-		case MENUPAGE_MULTIPLAYER_MAP:
-			FindNameOfMap(menu, rightText);
-			break;
-		case MENUPAGE_MULTIPLAYER_MODE:
-			FindNameOfGameType(menu, rightText);
-			break;
-		default:
-			break;
-	}
-}
-
-static void
 SetColorOfOption(CMenuManager *menu, int i, bool itemsAreSelectable)
 {
 	if (i == menu->m_nCurrOption && itemsAreSelectable){
 		CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, menu->FadeIn(255)));
 	} else {
 		CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, menu->FadeIn(255)));
-	}
-}
-
-static void
-FindNameOfControlMethod(CMenuManager *menu, wchar *&leftText)
-{
-	switch (menu->m_ControlMethod) {
-	case 0:
-		leftText = TheText.Get("FET_SCN");
-		break;
-	case 1:
-		leftText = TheText.Get("FET_CCN");
-		break;
 	}
 }
 

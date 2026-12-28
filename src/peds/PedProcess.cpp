@@ -32,6 +32,7 @@
 #include "Range2D.h"
 #include "Wanted.h"
 #include "SaveBuf.h"
+#include "PedInAir.h"
 
 static bool
 IsSeenInFirstPerson(int16 camMode)
@@ -46,8 +47,6 @@ IsSeenInFirstPerson(int16 camMode)
 void
 CPed::ProcessControl(void)
 {
-	CColPoint foundCol;
-	CEntity *foundEnt = nil;
 
 	if (m_nZoneLevel > LEVEL_GENERIC && m_nZoneLevel != CCollision::ms_collisionInMemory)
 		return;
@@ -746,195 +745,7 @@ CPed::ProcessControl(void)
 				|| (!bIsStanding && !bWasStanding && m_nPedState == PED_FALL)
 #endif		
 			) {
-				if (m_nPedStateTimer > 0 && m_nPedStateTimer <= 1000) {
-					forceDir = GetPosition() - m_vecHitLastPos;
-				} else {
-					m_nPedStateTimer = 0;
-					m_vecHitLastPos = GetPosition();
-					forceDir = CVector(0.0f, 0.0f, 0.0f);
-				}
-
-				CVector offsetToCheck;
-				m_nPedStateTimer++;
-
-				float adjustedTs = Max(CTimer::GetTimeStep(), 0.01f);
-
-				CPad *pad0 = CPad::GetPad(0);
-				if ((m_nPedStateTimer <= 50.0f / (4.0f * adjustedTs) || m_nPedStateTimer * 0.01f <= forceDir.MagnitudeSqr())
-					&& (m_nCollisionRecords <= 1 || m_nPedStateTimer <= 50.0f / (2.0f * adjustedTs) || m_nPedStateTimer * 1.0f / 250.0f <= Abs(forceDir.z))) {
-
-					if (m_nCollisionRecords == 1 && m_aCollisionRecords[0] != nil && m_aCollisionRecords[0]->IsBuilding()
-						&& m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z)) {
-						offsetToCheck.x = -forceDir.y;
-#ifdef VC_PED_PORTS
-						offsetToCheck.z = 1.0f;
-#else
-						offsetToCheck.z = 0.0f;
-#endif
-						offsetToCheck.y = forceDir.x;
-						offsetToCheck.Normalise();
-
-						CVector posToCheck = GetPosition() + offsetToCheck;
-
-						// These are either obstacle or ground to land, I don't know which one.
-						float obstacleForFlyingZ, obstacleForFlyingOtherDirZ;
-						CColPoint obstacleForFlying, obstacleForFlyingOtherDir;
-
-						// Check is there any room for being knocked up in reverse direction of force
-						if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlying, foundEnt, true, false, false, false, false, false, nil)) {
-							obstacleForFlyingZ = obstacleForFlying.point.z;
-						} else {
-							obstacleForFlyingZ = 500.0f;
-						}
-						
-						posToCheck = GetPosition() - offsetToCheck;
-
-						// Now check for direction of force this time
-						if (CWorld::ProcessVerticalLine(posToCheck, -20.0f, obstacleForFlyingOtherDir, foundEnt, true, false, false, false, false, false, nil)) {
-							obstacleForFlyingOtherDirZ = obstacleForFlyingOtherDir.point.z;
-						} else {
-							obstacleForFlyingOtherDirZ = 501.0f;
-						}
-#ifdef VC_PED_PORTS
-						int16 flyDir = 0;
-						float feetZ = GetPosition().z - FEET_OFFSET;
-#ifdef FIX_BUGS
-						if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
-							flyDir = 1;
-						else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
-							flyDir = 2;
-#else
-						if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
-							flyDir = 1;
-						else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
-							flyDir = 2;
-#endif
-
-						if (flyDir > 0 && !bSomeVCflag1) {
-							GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
-							GetMatrix().GetPosition().z += FEET_OFFSET;
-							GetMatrix().UpdateRW();
-							SetLanding();
-							bIsStanding = true;
-						}
-#endif
-						if (obstacleForFlyingZ < obstacleForFlyingOtherDirZ) {
-							offsetToCheck *= -1.0f;
-						}
-						offsetToCheck.z = 1.0f;
-						forceDir = 4.0f * offsetToCheck;
-						forceDir.z = 4.0f;
-						ApplyMoveForce(forceDir);
-
-						// What was that for?? It pushes player inside of collision sometimes and kills him.
-#ifdef FIX_BUGS
-						if (!IsPlayer())
-#endif
-						GetMatrix().GetPosition() += 0.25f * offsetToCheck;
-
-						m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(offsetToCheck.x, offsetToCheck.y, 0.0f, 0.0f);
-						m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-						m_fRotationDest = m_fRotationCur;
-						SetHeading(m_fRotationCur);
-
-						if (m_nPedState != PED_FALL && !bIsPedDieAnimPlaying) {
-							SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
-						}
-						bIsInTheAir = false;
-					} else if (m_vecDamageNormal.z > 0.4f) {
-#ifndef VC_PED_PORTS
-						forceDir = m_vecDamageNormal;
-						forceDir.z = 0.0f;
-						forceDir.Normalise();
-						ApplyMoveForce(2.0f * forceDir);
-#else
-						if (m_nPedState == PED_JUMP) {
-							if (m_nWaitTimer <= 2000) {
-								if (m_nWaitTimer < 1000)
-									m_nWaitTimer += CTimer::GetTimeStepInMilliseconds();
-							} else {
-								m_nWaitTimer = 0;
-							}
-						}
-						forceDir = m_vecDamageNormal;
-						forceDir.z = 0.0f;
-						forceDir.Normalise();
-						if (m_nPedState != PED_JUMP || m_nWaitTimer >= 300) {
-							ApplyMoveForce(2.0f * forceDir);
-						} else {
-							ApplyMoveForce(-4.0f * forceDir);
-						}
-#endif
-					}
-				} else if ((CTimer::GetFrameCounter() + m_randomSeed % 256 + 3) & 7) {
-					if (IsPlayer() && m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
-						int16 padWalkX = pad0->GetPedWalkLeftRight();
-						int16 padWalkY = pad0->GetPedWalkUpDown();
-						if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-							m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -padWalkX, padWalkY);
-							m_fRotationDest -= TheCamera.Orientation;
-							m_fRotationDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-							m_fRotationCur = m_fRotationDest;
-							SetHeading(m_fRotationCur);
-						}
-						SetJump();
-						m_nPedStateTimer = 0;
-						m_vecHitLastPos = GetPosition();
-
-						// Why? forceDir is unused after this point.
-						forceDir = CVector(0.0f, 0.0f, 0.0f);
-					} else if (IsPlayer()) {
-						int16 padWalkX = pad0->GetPedWalkLeftRight();
-						int16 padWalkY = pad0->GetPedWalkUpDown();
-						if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-							m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -padWalkX, padWalkY);
-							m_fRotationDest -= TheCamera.Orientation;
-							m_fRotationDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-							m_fRotationCur = m_fRotationDest;
-							SetHeading(m_fRotationCur);
-						}
-						CAnimBlendAssociation *jumpAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_JUMP_GLIDE);
-
-						if (!jumpAssoc)
-							jumpAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL_GLIDE);
-
-						if (jumpAssoc) {
-							jumpAssoc->blendDelta = -3.0f;
-							jumpAssoc->flags |= ASSOC_DELETEFADEDOUT;
-						}
-						if (m_nPedState == PED_JUMP)
-							m_nPedState = PED_IDLE;
-					} else {
-						CAnimBlendAssociation *jumpAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_JUMP_GLIDE);
-
-						if (!jumpAssoc)
-							jumpAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL_GLIDE);
-
-						if (jumpAssoc) {
-							jumpAssoc->blendDelta = -3.0f;
-							jumpAssoc->flags |= ASSOC_DELETEFADEDOUT;
-						}
-					}
-				} else {
-					offsetToCheck = GetPosition();
-					offsetToCheck.z += 0.5f;
-
-					if (CWorld::ProcessVerticalLine(offsetToCheck, GetPosition().z - FEET_OFFSET, foundCol, foundEnt, true, true, false, true, false, false, nil)) {
-#ifdef VC_PED_PORTS
-						if (!bSomeVCflag1 || FEET_OFFSET + foundCol.point.z < GetPosition().z) {
-							GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;
-							GetMatrix().UpdateRW();
-							if (bSomeVCflag1)
-								bSomeVCflag1 = false;
-						}
-#else
-						GetMatrix().GetPosition().z = FEET_OFFSET + foundCol.point.z;
-						GetMatrix().UpdateRW();
-#endif
-						SetLanding();
-						bIsStanding = true;
-					}
-				}
+				ProcessInTheAir(this);
 			} else if (m_nPedStateTimer < 1001) {
 				m_nPedStateTimer = 0;
 			}

@@ -239,6 +239,23 @@ PlaceRoadblock(CTreadable *mapObject, int16 nRoadblockNode, CMatrix &offsetMatri
 	}
 }
 
+static void
+UpdateRoadblock(int16 nRoadblockNode, CMatrix &offsetMatrix)
+{
+	CTreadable *mapObject = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[nRoadblockNode]];
+	CVector2D vecDistance = FindPlayerCoors() - mapObject->GetPosition();
+	if (!IsNearRoadblock(vecDistance)) {
+		CRoadBlocks::InOrOut[nRoadblockNode] = false;
+		return;
+	}
+	if (CRoadBlocks::InOrOut[nRoadblockNode])
+		return;
+	CRoadBlocks::InOrOut[nRoadblockNode] = true;
+	if (!ShouldPlaceRoadblock())
+		return;
+	PlaceRoadblock(mapObject, nRoadblockNode, offsetMatrix);
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -251,17 +268,6 @@ CRoadBlocks::GenerateRoadBlocks(void)
 	int16 nRoadblockNode = (int16)(NUMROADBLOCKS * frame) / 16;
 	const int16 maxRoadBlocks = (int16)(NUMROADBLOCKS * (frame + 1)) / 16;
 	for (; nRoadblockNode < Min(NumRoadBlocks, maxRoadBlocks); nRoadblockNode++) {
-		CTreadable *mapObject = ThePaths.m_mapObjects[RoadBlockObjects[nRoadblockNode]];
-		CVector2D vecDistance = FindPlayerCoors() - mapObject->GetPosition();
-		if (!IsNearRoadblock(vecDistance)) {
-			InOrOut[nRoadblockNode] = false;
-			continue;
-		}
-		if (InOrOut[nRoadblockNode])
-			continue;
-		InOrOut[nRoadblockNode] = true;
-		if (!ShouldPlaceRoadblock())
-			continue;
-		PlaceRoadblock(mapObject, nRoadblockNode, offsetMatrix);
+		UpdateRoadblock(nRoadblockNode, offsetMatrix);
 	}
 }

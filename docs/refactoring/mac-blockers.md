@@ -33,3 +33,9 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 | `screendroplets.cpp` | `NewDrop` | Its callers draw random numbers, and some leave out arguments with a default value. |
 | `Clouds.cpp` | `RenderMoon`, `RenderRainbowStripe` | Two arguments are `float &`, which a struct may not hold. |
 | `Sprite2d.cpp`, `EventList.cpp`, `ParticleAdd.cpp` | several | Functions of the same name with other arguments. |
+
+## Files in work or with drafts (28 December, 08:50)
+
+None of the 159 files that went to lane lap2 at 08:44 has a waiting draft or an open series here. The waiting drafts are for files
+split from `Ped.cpp` (PedCar, PedInCar, PedInterests, PedPhysics, PedProcess, PedRadio, PedWaitState) and from `Frontend.cpp`
+(FrontendButtons, FrontendList, FrontendPlayerSetup), and for `Frontend.cpp` itself. There is no waiting draft for the cars or for collision.

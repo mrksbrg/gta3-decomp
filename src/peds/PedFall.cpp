@@ -301,14 +301,20 @@ CPed::SetGetUp(void)
 }
 
 static void
+EndVehicleAnim(CPed *ped)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+}
+
+static void
 LeaveCarWhenDying(CPed *ped)
 {
 	if (ped->m_nPedState == PED_DRIVING) {
 		if (!ped->IsPlayer())
 			ped->FlagToDestroyWhenNextProcessed();
 	} else if (ped->bInVehicle) {
-		if (ped->m_pVehicleAnim)
-			ped->m_pVehicleAnim->blendDelta = -1000.0f;
+		EndVehicleAnim(ped);
 	} else if (ped->EnteringCar()) {
 		ped->QuitEnteringCar();
 	}

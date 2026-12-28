@@ -230,6 +230,24 @@ ActAfterExit(CPed *ped, CVehicle *&veh, bool &startedToRun)
 	ChooseWhatToDoOutside(ped, veh, startedToRun);
 }
 
+static void
+StandOutsideCar(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+
+	ped->RestartNonPartialAnims();
+	ped->m_pVehicleAnim = nil;
+	CVector posFromZ = ped->GetPosition();
+	CPedPlacement::FindZCoorForPed(&posFromZ);
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->SetPosition(posFromZ);
+	CVehicle *veh = ped->m_pMyVehicle;
+	if (veh) {
+		LeaveVehicle(ped, veh);
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -261,19 +279,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 #endif
 
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
-
-	ped->RestartNonPartialAnims();
-	ped->m_pVehicleAnim = nil;
-	CVector posFromZ = ped->GetPosition();
-	CPedPlacement::FindZCoorForPed(&posFromZ);
-	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-	ped->SetPosition(posFromZ);
-	veh = ped->m_pMyVehicle;
-	if (veh) {
-		LeaveVehicle(ped, veh);
-	}
+	StandOutsideCar(ped, animAssoc);
 
 	if (ped->IsPlayer())
 		AudioManager.PlayerJustLeftCar();
@@ -661,14 +667,20 @@ IsTakingWheel(CPed *ped)
 	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK;
 }
 
-static void
-EndCarJacking(CPed *ped, CVehicle *veh)
+static bool
+HasCarJacked(CPed *ped)
 {
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		|| ped->m_nPedState == PED_CARJACK
 #endif
-		)
+		;
+}
+
+static void
+EndCarJacking(CPed *ped, CVehicle *veh)
+{
+	if (HasCarJacked(ped))
 		veh->bIsBeingCarJacked = false;
 }
 
@@ -727,6 +739,47 @@ MustQuitForDriver(CPed *ped, CPed *driver)
 }
 #endif
 
+static void
+StartRide(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
+		StartServiceInCar(ped, veh);
+	}
+	EndCarJacking(ped, veh);
+
+	EndGettingIn(ped, veh);
+}
+
+static void
+SitDown(CPed *ped, CVehicle *veh)
+{
+	PlaySitAnimation(ped, veh);
+	
+	ped->StopNonPartialAnims();
+	if (veh->bIsBus)
+		ped->bRenderPedInCar = false;
+}
+
+static bool
+CannotRide(CPed *ped)
+{
+	return !ped->IsNotInWreckedVehicle() || ped->DyingOrDead();
+}
+
+static void
+ClearSeatsForPed(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		SendOutPassengers(veh);
+	}
+	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
+#if !defined VC_PED_PORTS && !defined FIX_BUGS
+	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		EnterAsPassenger(ped, veh);
+	}
+#endif
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -751,16 +804,11 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 #endif
 
-	if (!ped->IsNotInWreckedVehicle() || ped->DyingOrDead())
+	if (CannotRide(ped))
 		return;
 
 	ped->bInVehicle = true;
-	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
-		StartServiceInCar(ped, veh);
-	}
-	EndCarJacking(ped, veh);
-
-	EndGettingIn(ped, veh);
+	StartRide(ped, veh);
 
 	if (veh->IsBoat()) {
 		TakeWheelOfBoat(ped, veh);
@@ -771,15 +819,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	TakeOverCar(ped, veh);
 	
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-		SendOutPassengers(veh);
-	}
-	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
-#if !defined VC_PED_PORTS && !defined FIX_BUGS
-	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		EnterAsPassenger(ped, veh);
-	}
-#endif
+	ClearSeatsForPed(ped, veh);
 
 	TakeSeat(ped, veh);
 
@@ -787,11 +827,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	ForgetObjectiveOfEntering(ped);
 
-	PlaySitAnimation(ped, veh);
-	
-	ped->StopNonPartialAnims();
-	if (veh->bIsBus)
-		ped->bRenderPedInCar = false;
+	SitDown(ped, veh);
 
 	// FIX: RegisterVehicleOfInterest not just registers the vehicle, but also updates register time. So remove the IsThisVehicleInteresting check.
 	ClaimCarIfOrdinary(ped, veh);

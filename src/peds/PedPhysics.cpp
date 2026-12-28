@@ -60,6 +60,22 @@ MakeRaindrops(CPed *ped, uint32 &nGenerateRaindrops)
 }
 
 static void
+DropWaterCircles(CVector &pos, const CRGBA &color)
+{
+	for(int i = 0; i < 4; i++) {
+#ifdef PC_PARTICLE
+		pos.x += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
+		pos.y += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, 0, 0, 0, 0);
+#else
+		pos.x += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+		pos.y += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos+CVector(0.0f, 0.0f, 1.0f), CVector(0.0f, 0.0f, 0.0f));
+#endif
+	}
+}
+
+static void
 MakeWaterCircles(CPed *ped, uint32 &nGenerateWaterCircles, const CRGBA &color)
 {
 	if (nGenerateWaterCircles && CTimer::GetTimeInMilliseconds() >= nGenerateWaterCircles) {
@@ -70,17 +86,7 @@ MakeWaterCircles(CPed *ped, uint32 &nGenerateWaterCircles, const CRGBA &color)
 
 		if (pos.z != 0.0f) {
 			nGenerateWaterCircles = 0;
-			for(int i = 0; i < 4; i++) {
-#ifdef PC_PARTICLE
-				pos.x += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
-				pos.y += CGeneral::GetRandomNumberInRange(-0.75f, 0.75f);
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, 0, 0, 0, 0);
-#else
-				pos.x += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-				pos.y += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW, pos+CVector(0.0f, 0.0f, 1.0f), CVector(0.0f, 0.0f, 0.0f));
-#endif
-			}
+			DropWaterCircles(pos, color);
 		}
 	}
 }
@@ -127,6 +133,72 @@ SlowDownUnderWater(CPed *ped, const CVector &buoyancyImpulse, float &speedMult)
 	}
 }
 
+static void
+StepOntoDryLand(CPed *ped, CVector &pos, const CRGBA &color)
+{
+	if (ped->m_fHealth > 20.0f)
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 15.0f, PEDPIECE_TORSO, false);
+
+	if (ped->bIsInTheAir) {
+		RpAnimBlendClumpSetBlendDeltas(ped->GetClump(), ASSOC_PARTIAL, -1000.0f);
+		ped->bIsInTheAir = false;
+	}
+	pos.z = pos.z - 0.8f;
+#ifdef PC_PARTICLE
+	CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, color, true);
+#else
+	CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, CRGBA(0, 0, 0, 0), true);
+#endif
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->SetPedState(PED_IDLE);
+}
+
+static bool
+ReachDryLand(CPed *ped, const CVector &buoyancyImpulse, const CRGBA &color)
+{
+	if (ped->bTryingToReachDryLand) {
+		if (buoyancyImpulse.z / ped->m_fMass > GRAVITY * 0.4f * CTimer::GetTimeStep()) {
+			ped->bTryingToReachDryLand = false;
+			CVector pos = ped->GetPosition();
+			if (ped->PlacePedOnDryLand()) {
+				StepOntoDryLand(ped, pos, color);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+static bool
+IsAboveBoat(CPed *ped)
+{
+	CEntity *entity;
+	CColPoint point;
+	return CWorld::ProcessVerticalLine(ped->GetPosition(), ped->GetPosition().z - 3.0f, point, entity, false, true, false, false, false, false, nil)
+		&& entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
+}
+
+static void
+SinkOrSplash(CPed *ped, const CRGBA &color, uint32 &nGenerateRaindrops, uint32 &nGenerateWaterCircles)
+{
+	if (ped->m_vecMoveSpeed.z >= -0.1f) {
+		if (ped->m_vecMoveSpeed.z < -0.04f)
+			ped->m_vecMoveSpeed.z = -0.02f;
+	} else {
+		SplashIntoWater(ped, color, nGenerateRaindrops, nGenerateWaterCircles);
+	}
+}
+
+static void
+SlowDownSideways(CPed *ped, float speedMult)
+{
+	if (speedMult == 0.0f) {
+		speedMult = pow(0.9f, CTimer::GetTimeStep());
+	}
+	ped->m_vecMoveSpeed.x *= speedMult;
+	ped->m_vecMoveSpeed.y *= speedMult;
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -151,57 +223,23 @@ CPed::ProcessBuoyancy(void)
 
 	if (mod_Buoyancy.ProcessBuoyancy(this, GRAVITY * m_fMass * buoyancyLevel, &buoyancyPoint, &buoyancyImpulse)) {
 		bTouchingWater = true;
-		CEntity *entity;
-		CColPoint point;
-		if (CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z - 3.0f, point, entity, false, true, false, false, false, false, nil)
-			&& entity->IsVehicle() && ((CVehicle*)entity)->IsBoat()) {
+		if (IsAboveBoat(this)) {
 			bIsInWater = false;
 			return;
 		}
 		bIsInWater = true;
 		ApplyMoveForce(buoyancyImpulse);
-		if (!DyingOrDead()) {
-			if (bTryingToReachDryLand) {
-				if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.4f * CTimer::GetTimeStep()) {
-					bTryingToReachDryLand = false;
-					CVector pos = GetPosition();
-					if (PlacePedOnDryLand()) {
-						if (m_fHealth > 20.0f)
-							InflictDamage(nil, WEAPONTYPE_DROWNING, 15.0f, PEDPIECE_TORSO, false);
-
-						if (bIsInTheAir) {
-							RpAnimBlendClumpSetBlendDeltas(GetClump(), ASSOC_PARTIAL, -1000.0f);
-							bIsInTheAir = false;
-						}
-						pos.z = pos.z - 0.8f;
-#ifdef PC_PARTICLE
-						CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, color, true);
-#else
-						CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, CRGBA(0, 0, 0, 0), true);
-#endif
-						m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-						SetPedState(PED_IDLE);
-						return;
-					}
-				}
-			}
-			float speedMult = 0.0f;
-			SlowDownUnderWater(this, buoyancyImpulse, speedMult);
-			if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
-				if (speedMult == 0.0f) {
-					speedMult = pow(0.9f, CTimer::GetTimeStep());
-				}
-				m_vecMoveSpeed.x *= speedMult;
-				m_vecMoveSpeed.y *= speedMult;
-				if (m_vecMoveSpeed.z >= -0.1f) {
-					if (m_vecMoveSpeed.z < -0.04f)
-						m_vecMoveSpeed.z = -0.02f;
-				} else {
-					SplashIntoWater(this, color, nGenerateRaindrops, nGenerateWaterCircles);
-				}
-			}
-		} else
+		if (DyingOrDead())
 			return;
+
+		if (ReachDryLand(this, buoyancyImpulse, color))
+			return;
+		float speedMult = 0.0f;
+		SlowDownUnderWater(this, buoyancyImpulse, speedMult);
+		if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
+			SlowDownSideways(this, speedMult);
+			SinkOrSplash(this, color, nGenerateRaindrops, nGenerateWaterCircles);
+		}
 	} else
 		bTouchingWater = false;
 
@@ -233,6 +271,12 @@ IsGroundAboveFeet(CPed *ped, float groundZ, bool onBoat)
 		|| onBoat && 3.12f + groundZ > ped->GetPosition().z;
 }
 
+static bool
+IsEntityBoat(CEntity *collidingEnt)
+{
+	return collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat();
+}
+
 static void
 StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoint)
 {
@@ -248,13 +292,50 @@ StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoi
 		ped->m_pCurSurface = collidingEnt;
 		collidingEnt->RegisterReference((CEntity**)&ped->m_pCurSurface);
 		ped->m_collPoly.valid = false;
-		if (collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat()) {
+		if (IsEntityBoat(collidingEnt)) {
 			ped->bOnBoat = true;
 		} else {
 			ped->bOnBoat = false;
 		}
 	}
 }
+
+#ifndef VC_PED_PORTS
+static bool
+IsMovingSideways(CPed *ped)
+{
+	return ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
+{
+	float damage = 100.0f * Max(speed - 0.25f, 0.0f);
+	float damage2 = damage;
+	if (ped->m_vecMoveSpeed.z < -0.25f)
+		damage += (-0.25f - ped->m_vecMoveSpeed.z) * 150.0f;
+
+	uint8 dir = 2; // from backward
+	if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
+		CVector2D offset = -ped->m_vecMoveSpeed;
+		dir = ped->GetLocalDirection(offset);
+	}
+
+	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, damage, PEDPIECE_TORSO, dir);
+	if (ped->IsPlayer() && damage2 > 5.0f)
+		ped->Say(SOUND_PED_LAND);
+}
+#endif
+
+#ifndef VC_PED_PORTS
+static bool
+IsFallingInAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
+{
+	return !ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z;
+}
+#endif
 
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
@@ -271,20 +352,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 	if (!ped->bWasStanding && ((speed > upperSpeedLimit /* ||!ped->bPushedAlongByCar*/) || (ped->m_vecMoveSpeed.z < lowerSpeedLimit))
 		&& ped->m_pCollidingEntity != collidingEnt) {
 
-		float damage = 100.0f * Max(speed - 0.25f, 0.0f);
-		float damage2 = damage;
-		if (ped->m_vecMoveSpeed.z < -0.25f)
-			damage += (-0.25f - ped->m_vecMoveSpeed.z) * 150.0f;
-
-		uint8 dir = 2; // from backward
-		if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
-			CVector2D offset = -ped->m_vecMoveSpeed;
-			dir = ped->GetLocalDirection(offset);
-		}
-
-		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, damage, PEDPIECE_TORSO, dir);
-		if (ped->IsPlayer() && damage2 > 5.0f)
-			ped->Say(SOUND_PED_LAND);
+		HurtByHardLanding(ped, collidingEnt, speed);
 
 	} else if (!ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
@@ -297,13 +365,13 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 			speedSqr = sq(ped->m_vecMoveSpeed.z);
 
 		uint8 dir = 2; // from backward
-		if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
+		if (IsMovingSideways(ped)) {
 			CVector2D offset = -ped->m_vecMoveSpeed;
 			dir = ped->GetLocalDirection(offset);
 		}
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), PEDPIECE_TORSO, dir);
 
-	} else if (!ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z) {
+	} else if (IsFallingInAnim(ped, fallAnim)) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
 	}
 #endif
@@ -333,6 +401,34 @@ StandOnGround(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoi
 }
 
 static void
+StandOnValidPoly(CPed *ped, float gravityEffect, CColPoint &intersectionPoint)
+{
+	CVector pos = ped->GetPosition();
+	float potentialGroundZ = ped->GetPosition().z - FEET_OFFSET;
+	if (ped->bWasStanding) {
+		pos.z += -0.25f;
+		potentialGroundZ += gravityEffect;
+	}
+	if (CCollision::IsStoredPolyStillValidVerticalLine(pos, potentialGroundZ, intersectionPoint, &ped->m_collPoly)) {
+		ped->bStillOnValidPoly = true;
+#ifdef VC_PED_PORTS
+		if(!ped->bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < ped->GetPosition().z) {
+			ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
+			if (ped->bSomeVCflag1)
+				ped->bSomeVCflag1 = false;
+		}
+#else
+		ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
+#endif
+
+		ped->m_vecMoveSpeed.z = 0.0f;
+		ped->bIsStanding = true;
+	} else {
+		ForgetStoredGround(ped);
+	}
+}
+
+static void
 StandOnStoredGround(CPed *ped, float gravityEffect, CColPoint &intersectionPoint)
 {
 	if (!ped->bCollisionProcessed) {
@@ -349,30 +445,19 @@ StandOnStoredGround(CPed *ped, float gravityEffect, CColPoint &intersectionPoint
 		if (ShouldCheckGroundAgain(ped)) {
 			ForgetStoredGround(ped);
 		} else {
-			CVector pos = ped->GetPosition();
-			float potentialGroundZ = ped->GetPosition().z - FEET_OFFSET;
-			if (ped->bWasStanding) {
-				pos.z += -0.25f;
-				potentialGroundZ += gravityEffect;
-			}
-			if (CCollision::IsStoredPolyStillValidVerticalLine(pos, potentialGroundZ, intersectionPoint, &ped->m_collPoly)) {
-				ped->bStillOnValidPoly = true;
-#ifdef VC_PED_PORTS
-				if(!ped->bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < ped->GetPosition().z) {
-					ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
-					if (ped->bSomeVCflag1)
-						ped->bSomeVCflag1 = false;
-				}
-#else
-				ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
-#endif
-
-				ped->m_vecMoveSpeed.z = 0.0f;
-				ped->bIsStanding = true;
-			} else {
-				ForgetStoredGround(ped);
-			}
+			StandOnValidPoly(ped, gravityEffect, intersectionPoint);
 		}
+	}
+}
+
+static void
+FlattenNormal(CVector &sphereNormal)
+{
+	float normalLength;
+	normalLength = sphereNormal.Magnitude2D();
+	if (normalLength != 0.0f) {
+		sphereNormal.x = sphereNormal.x / normalLength;
+		sphereNormal.y = sphereNormal.y / normalLength;
 	}
 }
 
@@ -381,17 +466,12 @@ FlattenNormals(CPed *ped, CColPoint *collidingPoints, int ourCollidedSpheres)
 {
 	if (ped->bWasStanding) {
 		CVector sphereNormal;
-		float normalLength;
 		for(int sphere = 0; sphere < ourCollidedSpheres; sphere++) {
 			sphereNormal = collidingPoints[sphere].normal;
 #ifdef VC_PED_PORTS
 			if (sphereNormal.z >= -1.0f || !ped->IsPlayer()) {
 #endif
-				normalLength = sphereNormal.Magnitude2D();
-				if (normalLength != 0.0f) {
-					sphereNormal.x = sphereNormal.x / normalLength;
-					sphereNormal.y = sphereNormal.y / normalLength;
-				}
+				FlattenNormal(sphereNormal);
 #ifdef VC_PED_PORTS
 			} else {
 				float speed = ped->m_vecMoveSpeed.Magnitude2D();
@@ -409,6 +489,12 @@ FlattenNormals(CPed *ped, CColPoint *collidingPoints, int ourCollidedSpheres)
 	}
 }
 
+static bool
+HitsStandingThing(CEntity *collidingEnt)
+{
+	return collidingEnt->IsBuilding() || collidingEnt->GetIsStatic();
+}
+
 static void
 RecordCollision(CPed *ped, CEntity *collidingEnt, int ourCollidedSpheres, bool belowTorsoCollided)
 {
@@ -417,9 +503,49 @@ RecordCollision(CPed *ped, CEntity *collidingEnt, int ourCollidedSpheres, bool b
 		if (!collidingEnt->IsBuilding())
 			((CPhysical*)collidingEnt)->AddCollisionRecord(ped);
 
-		if (ourCollidedSpheres > 0 && (collidingEnt->IsBuilding() || collidingEnt->GetIsStatic())) {
+		if (ourCollidedSpheres > 0 && HitsStandingThing(collidingEnt)) {
 			ped->bHasHitWall = true;
 		}
+	}
+}
+
+static void
+LandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoint, bool collidedWithBoat)
+{
+#ifndef VC_PED_PORTS
+	if (!collidingEnt->IsPed()) {
+#endif
+		StandOnGround(ped, collidingEnt, intersectionPoint, collidedWithBoat);
+		HurtByLanding(ped, collidingEnt);
+		ped->m_vecMoveSpeed.z = 0.0f;
+		ped->bIsStanding = true;
+#ifndef VC_PED_PORTS
+	} else {
+		ped->bOnBoat = false;
+	}
+#endif
+}
+
+static void
+SetLineToGround(CPed *ped, CColLine &ourLine, float gravityEffect)
+{
+	ourLine.p0 = ped->GetPosition();
+	ourLine.p1 = ped->GetPosition();
+	ourLine.p1.z = ped->GetPosition().z - FEET_OFFSET;
+	if (ped->bWasStanding) {
+		ourLine.p1.z = ourLine.p1.z + gravityEffect;
+		ourLine.p0.z = ourLine.p0.z + -0.25f;
+	}
+}
+
+static void
+LowerPotentialCenter(CVector &potentialCenter, float &totalRadiusWhenCollided, float gravityEffect, bool collidedWithBoat)
+{
+	if (collidedWithBoat) {
+		potentialCenter.z += 2.0f * gravityEffect;
+		totalRadiusWhenCollided += Abs(gravityEffect);
+	} else {
+		potentialCenter.z += gravityEffect;
 	}
 }
 
@@ -438,7 +564,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 	if (!bUsesCollision)
 		return 0;
 
-	if (collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat())
+	if (IsEntityBoat(collidingEnt))
 		collidedWithBoat = true;
 
 	// ofc we're not vehicle
@@ -456,21 +582,10 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 			// 0.52f should be a ped's approx. radius
 			float totalRadiusWhenCollided = collidingEnt->GetBoundRadius() + 0.52f - gravityEffect;
 			if (bWasStanding) {
-				if (collidedWithBoat) {
-					potentialCenter.z += 2.0f * gravityEffect;
-					totalRadiusWhenCollided += Abs(gravityEffect);
-				} else {
-					potentialCenter.z += gravityEffect;
-				}
+				LowerPotentialCenter(potentialCenter, totalRadiusWhenCollided, gravityEffect, collidedWithBoat);
 			}
 			if (sq(totalRadiusWhenCollided) > (potentialCenter - collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
-				ourLine.p0 = GetPosition();
-				ourLine.p1 = GetPosition();
-				ourLine.p1.z = GetPosition().z - FEET_OFFSET;
-				if (bWasStanding) {
-					ourLine.p1.z = ourLine.p1.z + gravityEffect;
-					ourLine.p0.z = ourLine.p0.z + -0.25f;
-				}
+				SetLineToGround(this, ourLine, gravityEffect);
 				float minDist = 1.0f;
 				belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
 					intersectionPoint, minDist, false, &m_collPoly);
@@ -482,18 +597,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 						intersectionPoint, minDist, false, &m_collPoly);
 				}
 				if (belowTorsoCollided) {
-#ifndef VC_PED_PORTS
-					if (!collidingEnt->IsPed()) {
-#endif
-						StandOnGround(this, collidingEnt, intersectionPoint, collidedWithBoat);
-						HurtByLanding(this, collidingEnt);
-						m_vecMoveSpeed.z = 0.0f;
-						bIsStanding = true;
-#ifndef VC_PED_PORTS
-					} else {
-						bOnBoat = false;
-					}
-#endif
+					LandOnEntity(this, collidingEnt, intersectionPoint, collidedWithBoat);
 				} else {
 					bOnBoat = false;
 				}
@@ -503,7 +607,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 
 	int ourCollidedSpheres = CCollision::ProcessColModels(GetMatrix(), *ourCol, collidingEnt->GetMatrix(), *hisCol, collidingPoints, nil, nil);
 	RecordCollision(this, collidingEnt, ourCollidedSpheres, belowTorsoCollided);
-	if (collidingEnt->IsBuilding() || collidingEnt->GetIsStatic()) {
+	if (HitsStandingThing(collidingEnt)) {
 
 		FlattenNormals(this, collidingPoints, ourCollidedSpheres);
 	}
