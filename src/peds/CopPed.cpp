@@ -620,6 +620,13 @@ EnterOrLeaveDisabledZone(CCopPed *cop)
 	}
 }
 
+static bool
+IsCriminalInControl(CPed *nearPed)
+{
+	return (nearPed->m_nPedType == PEDTYPE_CRIMINAL || nearPed->IsGangMember())
+		&& nearPed->IsPedInControl();
+}
+
 #ifdef VC_PED_PORTS
 static void
 ChaseNearCriminal(CCopPed *cop)
@@ -628,8 +635,7 @@ ChaseNearCriminal(CCopPed *cop)
 		for (int i = 0; i < cop->m_numNearPeds; i++) {
 			CPed *nearPed = cop->m_nearPeds[i];
 			if (nearPed->CharCreatedBy == RANDOM_CHAR) {
-				if ((nearPed->m_nPedType == PEDTYPE_CRIMINAL || nearPed->IsGangMember())
-					&& nearPed->IsPedInControl()) {
+				if (IsCriminalInControl(nearPed)) {
 
 					bool anotherCopChasesHim = false;
 					if (nearPed->m_nPedState == PED_FLEE_ENTITY) {
