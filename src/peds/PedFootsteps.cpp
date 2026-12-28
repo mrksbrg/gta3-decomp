@@ -130,6 +130,23 @@ LeaveBloodyFootprint(CPed *ped, CVector &footPos, const CVector &forward)
 }
 
 static void
+StirUpGround(CPed *ped, int stepPart, CVector &footPos)
+{
+	if (IsGroundDry()) {
+		if(ped->IsPlayer())
+			particleProduceFootDust(ped, footPos, 0.0f, 4);
+	}
+#ifdef PC_PARTICLE
+	else if(stepPart == 2)
+#else
+	else
+#endif
+	{
+		particleProduceFootSplash(ped, footPos, 0.15f, 4);
+	}
+}
+
+static void
 MakeFootstep(CPed *ped, int stepPart)
 {
 	DMAudio.PlayOneShot(ped->m_audioEntityId, stepPart == 1 ? SOUND_STEP_START : SOUND_STEP_END, 1.0f);
@@ -144,18 +161,7 @@ MakeFootstep(CPed *ped, int stepPart)
 	if (ped->bDoBloodyFootprints) {
 		LeaveBloodyFootprint(ped, footPos, forward);
 	}
-	if (IsGroundDry()) {
-		if(ped->IsPlayer())
-			particleProduceFootDust(ped, footPos, 0.0f, 4);
-	}
-#ifdef PC_PARTICLE
-	else if(stepPart == 2)
-#else
-	else
-#endif
-	{
-		particleProduceFootSplash(ped, footPos, 0.15f, 4);
-	}
+	StirUpGround(ped, stepPart, footPos);
 }
 
 static void
