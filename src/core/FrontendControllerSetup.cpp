@@ -349,10 +349,8 @@ FindHoveredPart(CMenuManager *menu)
 }
 
 void
-CMenuManager::DrawControllerSetupScreen()
+CMenuManager::StartPageWithName()
 {
-	float rowHeight;
-	FindRowHeight(m_ControlMethod, rowHeight);
 	RESET_FONT_FOR_NEW_PAGE
 
 	SET_FONT_FOR_MENU_HEADER
@@ -369,6 +367,14 @@ CMenuManager::DrawControllerSetupScreen()
 		default:
 			break;
 	}
+}
+
+void
+CMenuManager::DrawControllerSetupScreen()
+{
+	float rowHeight;
+	FindRowHeight(m_ControlMethod, rowHeight);
+	StartPageWithName();
 	wchar *actionTexts[31];
 	FindSharedActionTexts(actionTexts);
 	if (m_ControlMethod == CONTROL_CLASSIC) {
