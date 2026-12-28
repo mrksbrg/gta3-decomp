@@ -48,6 +48,27 @@ SetNormalAnimSpeed(CPed *ped, CAnimBlendAssociation *animAssoc)
 		animAssoc->speed = 1.2f - ped->m_randomSeed * 0.4f / MYRAND_MAX;
 }
 
+static void
+SetSpeedOfMoveAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (ped->m_leader) {
+		CAnimBlendAssociation *walkAssoc = RpAnimBlendClumpGetAssociation(ped->m_leader->GetClump(), ANIM_STD_WALK);
+		if (!walkAssoc)
+			walkAssoc = RpAnimBlendClumpGetAssociation(ped->m_leader->GetClump(), ANIM_STD_RUN);
+
+		if (!walkAssoc)
+			walkAssoc = RpAnimBlendClumpGetAssociation(ped->m_leader->GetClump(), ANIM_STD_RUNFAST);
+
+		if (walkAssoc) {
+			animAssoc->speed = walkAssoc->speed;
+		} else {
+			SetNormalAnimSpeed(ped, animAssoc);
+		}
+	} else {
+		SetNormalAnimSpeed(ped, animAssoc);
+	}
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -132,22 +153,7 @@ CPed::SetMoveAnim(void)
 		}
 
 		if (animAssoc) {
-			if (m_leader) {
-				CAnimBlendAssociation *walkAssoc = RpAnimBlendClumpGetAssociation(m_leader->GetClump(), ANIM_STD_WALK);
-				if (!walkAssoc)
-					walkAssoc = RpAnimBlendClumpGetAssociation(m_leader->GetClump(), ANIM_STD_RUN);
-
-				if (!walkAssoc)
-					walkAssoc = RpAnimBlendClumpGetAssociation(m_leader->GetClump(), ANIM_STD_RUNFAST);
-
-				if (walkAssoc) {
-					animAssoc->speed = walkAssoc->speed;
-				} else {
-					SetNormalAnimSpeed(this, animAssoc);
-				}
-			} else {
-				SetNormalAnimSpeed(this, animAssoc);
-			}
+			SetSpeedOfMoveAnim(this, animAssoc);
 		}
 	}
 }
