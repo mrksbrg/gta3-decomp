@@ -237,6 +237,7 @@ public:
 	bool IsBike(void) { return m_vehType == VEHICLE_TYPE_BIKE; }
 
 	void FlyingControl(eFlightModel flightModel);
+	bool FlyHeli(void);
 	void FlyPlane(eFlightModel flightModel);
 	void FlyDodoPlane(void);
 	void ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
