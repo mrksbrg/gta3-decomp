@@ -214,6 +214,31 @@ PlaceRoadblockCar(int32 vehicleId, CMatrix &vehicleMatrix, uint8 nRoadblockType,
 	AddRoadblockCar(pVehicle, nRoadblockType, nRoadblockNode);
 }
 
+static void
+PlaceRoadblock(CTreadable *mapObject, int16 nRoadblockNode, CMatrix &offsetMatrix)
+{
+	CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
+	float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
+	int32 vehicleId = GetRoadBlockVehicleModel(pPlayerWanted);
+	CColModel *pVehicleColModel = CModelInfo::GetColModel(vehicleId);
+	float fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
+	int16 radius = (int16)(fMapObjectRadius / fModelRadius);
+	if (radius >= 6)
+		return;
+	CVector2D vecDistanceToCamera = TheCamera.GetPosition() - mapObject->GetPosition();
+	float fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
+	float fOffset = 0.5f * fModelRadius * (float)(radius - 1);
+	for (int16 i = 0; i < radius; i++) {
+		uint8 nRoadblockType = TurnRoadblockCar(offsetMatrix, fDotProduct);
+		if (ThePaths.m_objectFlags[CRoadBlocks::RoadBlockObjects[nRoadblockNode]] & ObjectEastWest)
+			offsetMatrix.GetPosition() = CVector(0.0f, i * fModelRadius - fOffset, 0.6f);
+		else
+			offsetMatrix.GetPosition() = CVector(i * fModelRadius - fOffset, 0.0f, 0.6f);
+		CMatrix vehicleMatrix = mapObject->GetMatrix() * offsetMatrix;
+		PlaceRoadblockCar(vehicleId, vehicleMatrix, nRoadblockType, nRoadblockNode);
+	}
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -237,25 +262,6 @@ CRoadBlocks::GenerateRoadBlocks(void)
 		InOrOut[nRoadblockNode] = true;
 		if (!ShouldPlaceRoadblock())
 			continue;
-		CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
-		float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
-		int32 vehicleId = GetRoadBlockVehicleModel(pPlayerWanted);
-		CColModel *pVehicleColModel = CModelInfo::GetColModel(vehicleId);
-		float fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
-		int16 radius = (int16)(fMapObjectRadius / fModelRadius);
-		if (radius >= 6)
-			continue;
-		CVector2D vecDistanceToCamera = TheCamera.GetPosition() - mapObject->GetPosition();
-		float fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
-		float fOffset = 0.5f * fModelRadius * (float)(radius - 1);
-		for (int16 i = 0; i < radius; i++) {
-			uint8 nRoadblockType = TurnRoadblockCar(offsetMatrix, fDotProduct);
-			if (ThePaths.m_objectFlags[RoadBlockObjects[nRoadblockNode]] & ObjectEastWest)
-				offsetMatrix.GetPosition() = CVector(0.0f, i * fModelRadius - fOffset, 0.6f);
-			else
-				offsetMatrix.GetPosition() = CVector(i * fModelRadius - fOffset, 0.0f, 0.6f);
-			CMatrix vehicleMatrix = mapObject->GetMatrix() * offsetMatrix;
-			PlaceRoadblockCar(vehicleId, vehicleMatrix, nRoadblockType, nRoadblockNode);
-		}
+		PlaceRoadblock(mapObject, nRoadblockNode, offsetMatrix);
 	}
 }
