@@ -333,6 +333,34 @@ StandOnGround(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoi
 }
 
 static void
+StandOnValidPoly(CPed *ped, float gravityEffect, CColPoint &intersectionPoint)
+{
+	CVector pos = ped->GetPosition();
+	float potentialGroundZ = ped->GetPosition().z - FEET_OFFSET;
+	if (ped->bWasStanding) {
+		pos.z += -0.25f;
+		potentialGroundZ += gravityEffect;
+	}
+	if (CCollision::IsStoredPolyStillValidVerticalLine(pos, potentialGroundZ, intersectionPoint, &ped->m_collPoly)) {
+		ped->bStillOnValidPoly = true;
+#ifdef VC_PED_PORTS
+		if(!ped->bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < ped->GetPosition().z) {
+			ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
+			if (ped->bSomeVCflag1)
+				ped->bSomeVCflag1 = false;
+		}
+#else
+		ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
+#endif
+
+		ped->m_vecMoveSpeed.z = 0.0f;
+		ped->bIsStanding = true;
+	} else {
+		ForgetStoredGround(ped);
+	}
+}
+
+static void
 StandOnStoredGround(CPed *ped, float gravityEffect, CColPoint &intersectionPoint)
 {
 	if (!ped->bCollisionProcessed) {
@@ -349,29 +377,7 @@ StandOnStoredGround(CPed *ped, float gravityEffect, CColPoint &intersectionPoint
 		if (ShouldCheckGroundAgain(ped)) {
 			ForgetStoredGround(ped);
 		} else {
-			CVector pos = ped->GetPosition();
-			float potentialGroundZ = ped->GetPosition().z - FEET_OFFSET;
-			if (ped->bWasStanding) {
-				pos.z += -0.25f;
-				potentialGroundZ += gravityEffect;
-			}
-			if (CCollision::IsStoredPolyStillValidVerticalLine(pos, potentialGroundZ, intersectionPoint, &ped->m_collPoly)) {
-				ped->bStillOnValidPoly = true;
-#ifdef VC_PED_PORTS
-				if(!ped->bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < ped->GetPosition().z) {
-					ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
-					if (ped->bSomeVCflag1)
-						ped->bSomeVCflag1 = false;
-				}
-#else
-				ped->GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
-#endif
-
-				ped->m_vecMoveSpeed.z = 0.0f;
-				ped->bIsStanding = true;
-			} else {
-				ForgetStoredGround(ped);
-			}
+			StandOnValidPoly(ped, gravityEffect, intersectionPoint);
 		}
 	}
 }
