@@ -816,4 +816,4 @@ lap2-814,src/core/PadRead.cpp,smell one function reads every kind of pad,2026-12
 lap2-815,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 01:55,1aaa7b573b,9.5,1,2026-12-28 01:59,c183bcc513,9.2,undone,9.4
 lap2-816,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 02:08,9ea7a4caed,8.54,2,2026-12-28 02:11,61c1855d49,8.81,undone,9.0
 lap2-817,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 02:11,810f9bf1fa,8.55,3,2026-12-28 02:28,76dec12cbc,8.74,undone,8.95
-lap2-818,src/control/ReplayRecord.cpp,smell one function counts the room for every kind of packet,2026-12-28 02:44,cdc0053fba,9.48,,,,,open,9.9
+lap2-818,src/control/ReplayRecord.cpp,smell one function counts the room for every kind of packet,2026-12-28 02:44,cdc0053fba,9.48,0,2026-12-28 02:44,3e19781ed2,9.48,undone,9.9
