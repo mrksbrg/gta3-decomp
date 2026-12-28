@@ -93,16 +93,22 @@ DivideByTimeStep(CPed *ped)
 }
 
 static void
+FoldAngle(float &angle, float limit)
+{
+	if (angle < -limit) {
+		angle += PI;
+	} else if (angle > limit) {
+		angle -= PI;
+	}
+}
+
+static void
 TurnUpperLegs(CPed *ped, float localWalkAngle)
 {
 	LimbOrientation newUpperLegs;
 	newUpperLegs.yaw = localWalkAngle;
 
-	if (newUpperLegs.yaw < -DEGTORAD(100.0f)) {
-		newUpperLegs.yaw += PI;
-	} else if (newUpperLegs.yaw > DEGTORAD(100.0f)) {
-		newUpperLegs.yaw -= PI;
-	}
+	FoldAngle(newUpperLegs.yaw, DEGTORAD(100.0f));
 
 	if (IsDiagonalAngle(newUpperLegs.yaw)) {
 #ifdef PED_SKIN
@@ -154,11 +160,7 @@ CPed::CalculateNewVelocity(void)
 	float pedSpeed = m_moved.Magnitude();
 	float localWalkAngle = CGeneral::LimitRadianAngle(walkAngle - m_fRotationCur);
 
-	if (localWalkAngle < -0.5f * PI) {
-		localWalkAngle += PI;
-	} else if (localWalkAngle > 0.5f * PI) {
-		localWalkAngle -= PI;
-	}
+	FoldAngle(localWalkAngle, 0.5f * PI);
 
 	// Interestingly this part is responsible for diagonal walking.
 	if (IsDiagonalAngle(localWalkAngle)) {

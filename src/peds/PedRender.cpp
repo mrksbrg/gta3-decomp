@@ -50,13 +50,8 @@ HideLostHead(CPed *ped)
 #endif
 
 static void
-SprayBlood(CPed *ped)
+SetBloodDirection(CPed *ped, CVector &bloodDir)
 {
-	CVector bloodDir(0.0f, 0.0f, 0.0f);
-	CVector bloodPos(0.0f, 0.0f, 0.0f);
-
-	ped->TransformToNode(bloodPos, ped->m_bodyPartBleeding);
-
 	switch (ped->m_bodyPartBleeding) {
 		case PED_HEAD:
 			bloodDir = 0.1f * ped->GetUp();
@@ -77,6 +72,17 @@ SprayBlood(CPed *ped)
 			bloodDir = CVector(0.0f, 0.0f, 0.0f);
 			break;
 	}
+}
+
+static void
+SprayBlood(CPed *ped)
+{
+	CVector bloodDir(0.0f, 0.0f, 0.0f);
+	CVector bloodPos(0.0f, 0.0f, 0.0f);
+
+	ped->TransformToNode(bloodPos, ped->m_bodyPartBleeding);
+
+	SetBloodDirection(ped, bloodDir);
 
 	for(int i = 0; i < 4; i++)
 		CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
@@ -88,15 +94,23 @@ IsBleedingFromLostPart(CPed *ped)
 	return ped->bBodyPartJustCameOff && ped->bIsPedDieAnimPlaying && ped->m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3;
 }
 
-static void
-SplashRain(CPed *ped)
+static bool
+IsAlmostStandingStill(const CVector &speed)
 {
-	bool doSplashUp = true;
-	CColModel *ourCol = CModelInfo::GetColModel(ped->GetModelIndex());
-	CVector speed = FindPlayerSpeed();
+	return Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f;
+}
 
-	if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
-		if (!ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
+static bool
+IsStandingWithoutFighting(CPed *ped)
+{
+	return !ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT;
+}
+
+static void
+CheckRainSplashUp(CPed *ped, const CVector &speed, bool &doSplashUp)
+{
+	if (IsAlmostStandingStill(speed)) {
+		if (IsStandingWithoutFighting(ped)) {
 			if (!ped->IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED)) {
 				doSplashUp = false;
 			}
@@ -104,24 +118,40 @@ SplashRain(CPed *ped)
 			doSplashUp = false;
 	} else
 		doSplashUp = false;
+}
+
+static void
+SplashRainOnSphere(CPed *ped, CColModel *ourCol, CColSphere *sphere, int i)
+{
+	CVector splashPos;
+	switch (sphere->piece) {
+		case PEDPIECE_LEFTARM:
+		case PEDPIECE_RIGHTARM:
+		case PEDPIECE_HEAD:
+			splashPos = ped->GetMatrix() * ourCol->spheres[i].center;
+			splashPos.z += 0.7f * sphere->radius;
+			splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+			splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+SplashRain(CPed *ped)
+{
+	bool doSplashUp = true;
+	CColModel *ourCol = CModelInfo::GetColModel(ped->GetModelIndex());
+	CVector speed = FindPlayerSpeed();
+
+	CheckRainSplashUp(ped, speed, doSplashUp);
 
 	if (doSplashUp && ourCol->numSpheres > 0) {
 		for(int i = 0; i < ourCol->numSpheres; i++) {
 			CColSphere *sphere = &ourCol->spheres[i];
-			CVector splashPos;
-			switch (sphere->piece) {
-				case PEDPIECE_LEFTARM:
-				case PEDPIECE_RIGHTARM:
-				case PEDPIECE_HEAD:
-					splashPos = ped->GetMatrix() * ourCol->spheres[i].center;
-					splashPos.z += 0.7f * sphere->radius;
-					splashPos.x += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-					splashPos.y += CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
-					CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, CGeneral::GetRandomNumber() & 1, 0);
-					break;
-				default:
-					break;
-			}
+			SplashRainOnSphere(ped, ourCol, sphere, i);
 		}
 	}
 }

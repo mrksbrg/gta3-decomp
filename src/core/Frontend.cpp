@@ -452,6 +452,128 @@ HasMouseMoved(CMenuManager *menu)
 	return menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY;
 }
 
+static void
+PrintSpecialPage(CMenuManager *menu)
+{
+	switch (menu->m_nCurrScreen) {
+		case MENUPAGE_STATS:
+			menu->PrintStats();
+			break;
+		case MENUPAGE_BRIEFS:
+			menu->PrintBriefs();
+			break;
+#ifdef MENU_MAP
+		case MENUPAGE_MAP:
+			menu->PrintMap();
+			break;
+#endif
+	}
+}
+
+static void
+FindNameOfMap(CMenuManager *menu, wchar *&rightText)
+{
+	switch (menu->m_SelectedMap) {
+		case 0:
+			rightText = TheText.Get("FEM_MA0");
+			break;
+		case 1:
+			rightText = TheText.Get("FEM_MA1");
+			break;
+		case 2:
+			rightText = TheText.Get("FEM_MA2");
+			break;
+		case 3:
+			rightText = TheText.Get("FEM_MA3");
+			break;
+		case 4:
+			rightText = TheText.Get("FEM_MA4");
+			break;
+		case 5:
+			rightText = TheText.Get("FEM_MA5");
+			break;
+		case 6:
+			rightText = TheText.Get("FEM_MA6");
+			break;
+		case 7:
+			rightText = TheText.Get("FEM_MA7");
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+FindNameOfGameType(CMenuManager *menu, wchar *&rightText)
+{
+	switch (menu->m_SelectedGameType) {
+		case 0:
+			rightText = TheText.Get("FEN_TY0");
+			break;
+		case 1:
+			rightText = TheText.Get("FEN_TY1");
+			break;
+		case 2:
+			rightText = TheText.Get("FEN_TY2");
+			break;
+		case 3:
+			rightText = TheText.Get("FEN_TY3");
+			break;
+		case 4:
+			rightText = TheText.Get("FEN_TY4");
+			break;
+		case 5:
+			rightText = TheText.Get("FEN_TY5");
+			break;
+		case 6:
+			rightText = TheText.Get("FEN_TY6");
+			break;
+		case 7:
+			rightText = TheText.Get("FEN_TY7");
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+FindTextOfTargetMenu(CMenuManager *menu, int i, wchar *&rightText)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[i].m_TargetMenu) {
+		case MENUPAGE_MULTIPLAYER_MAP:
+			FindNameOfMap(menu, rightText);
+			break;
+		case MENUPAGE_MULTIPLAYER_MODE:
+			FindNameOfGameType(menu, rightText);
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+SetColorOfOption(CMenuManager *menu, int i, bool itemsAreSelectable)
+{
+	if (i == menu->m_nCurrOption && itemsAreSelectable){
+		CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, menu->FadeIn(255)));
+	} else {
+		CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, menu->FadeIn(255)));
+	}
+}
+
+static void
+FindNameOfControlMethod(CMenuManager *menu, wchar *&leftText)
+{
+	switch (menu->m_ControlMethod) {
+	case 0:
+		leftText = TheText.Get("FET_SCN");
+		break;
+	case 1:
+		leftText = TheText.Get("FET_CCN");
+		break;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -474,19 +596,7 @@ CMenuManager::Draw()
 	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
 	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
 
-	switch (m_nCurrScreen) {
-		case MENUPAGE_STATS:
-			PrintStats();
-			break;
-		case MENUPAGE_BRIEFS:
-			PrintBriefs();
-			break;
-#ifdef MENU_MAP
-		case MENUPAGE_MAP:
-			PrintMap();
-			break;
-#endif
-	}
+	PrintSpecialPage(this);
 
 	// Header height isn't accounted, we will add that later.
 	float nextYToUse = 40.0f;
@@ -740,70 +850,7 @@ CMenuManager::Draw()
 
 			switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
 			case MENUACTION_CHANGEMENU: {
-				switch (aScreens[m_nCurrScreen].m_aEntries[i].m_TargetMenu) {
-					case MENUPAGE_MULTIPLAYER_MAP:
-						switch (m_SelectedMap) {
-							case 0:
-								rightText = TheText.Get("FEM_MA0");
-								break;
-							case 1:
-								rightText = TheText.Get("FEM_MA1");
-								break;
-							case 2:
-								rightText = TheText.Get("FEM_MA2");
-								break;
-							case 3:
-								rightText = TheText.Get("FEM_MA3");
-								break;
-							case 4:
-								rightText = TheText.Get("FEM_MA4");
-								break;
-							case 5:
-								rightText = TheText.Get("FEM_MA5");
-								break;
-							case 6:
-								rightText = TheText.Get("FEM_MA6");
-								break;
-							case 7:
-								rightText = TheText.Get("FEM_MA7");
-								break;
-							default:
-								break;
-						}
-						break;
-					case MENUPAGE_MULTIPLAYER_MODE:
-						switch (m_SelectedGameType) {
-							case 0:
-								rightText = TheText.Get("FEN_TY0");
-								break;
-							case 1:
-								rightText = TheText.Get("FEN_TY1");
-								break;
-							case 2:
-								rightText = TheText.Get("FEN_TY2");
-								break;
-							case 3:
-								rightText = TheText.Get("FEN_TY3");
-								break;
-							case 4:
-								rightText = TheText.Get("FEN_TY4");
-								break;
-							case 5:
-								rightText = TheText.Get("FEN_TY5");
-								break;
-							case 6:
-								rightText = TheText.Get("FEN_TY6");
-								break;
-							case 7:
-								rightText = TheText.Get("FEN_TY7");
-								break;
-							default:
-								break;
-						}
-						break;
-					default:
-						break;
-				}
+				FindTextOfTargetMenu(this, i, rightText);
 				break;
 			}
 			case MENUACTION_CTRLVIBRATION:
@@ -924,14 +971,7 @@ CMenuManager::Draw()
 				break;
 			}
 			case MENUACTION_CTRLMETHOD: {
-				switch (m_ControlMethod) {
-				case 0:
-					leftText = TheText.Get("FET_SCN");
-					break;
-				case 1:
-					leftText = TheText.Get("FET_CCN");
-					break;
-				}
+				FindNameOfControlMethod(this, leftText);
 				break;
 			}
 			case MENUACTION_DYNAMICACOUSTIC:
@@ -1089,11 +1129,7 @@ CMenuManager::Draw()
 
 					CFont::PrintString(MENU_X_RIGHT_ALIGNED(columnWidth - textLayer), itemY, rightText);
 				}
-				if (i == m_nCurrOption && itemsAreSelectable){
-					CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
-				} else {
-					CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, FadeIn(255)));
-				}
+				SetColorOfOption(this, i, itemsAreSelectable);
 			}
 
 			if (m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {

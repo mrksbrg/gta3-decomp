@@ -63,6 +63,185 @@ InitWeapons(CPed *ped)
 		weapon.m_nTimer = 0;
 	}
 }
+static void
+InitMoreFlags(CPed *ped)
+{
+	ped->bWanderPathAfterExitingCar = false;
+	ped->bIsLeader = false;
+	ped->bDontDragMeOutCar = false;
+	ped->m_ped_flagF8 = false;
+	ped->bWillBeQuickJacked = false;
+	ped->bCancelEnteringCar = false;
+	ped->bObstacleShowedUpDuringKillObjective = false;
+	ped->bDuckAndCover = false;
+
+	ped->bStillOnValidPoly = false;
+	ped->bAllowMedicsToReviveMe = true;
+	ped->bResetWalkAnims = false;
+	ped->bStartWanderPathOnFoot = false;
+	ped->bOnBoat = false;
+	ped->bBusJacked = false;
+	ped->bGonnaKillTheCarJacker = false;
+	ped->bFadeOut = false;
+
+	ped->bKnockedUpIntoAir = false;
+	ped->bHitSteepSlope = false;
+	ped->bCullExtraFarAway = false;
+	ped->bClearObjective = false;
+	ped->bTryingToReachDryLand = false;
+	ped->bCollidedWithMyVehicle = false;
+	ped->bRichFromMugging = false;
+	ped->bChrisCriminal = false;
+
+	ped->bShakeFist = false;
+	ped->bNoCriticalHits = false;
+	ped->bVehExitWillBeInstant = false;
+	ped->bHasAlreadyBeenRecorded = false;
+	ped->bFallenDown = false;
+#ifdef KANGAROO_CHEAT
+	ped->m_ped_flagI80 = false;
+#endif
+#ifdef VC_PED_PORTS
+	ped->bSomeVCflag1 = false;
+#endif
+}
+
+static void
+InitFlags(CPed *ped)
+{
+	ped->bIsStanding = false;
+	ped->bWasStanding = false;
+	ped->bIsAttacking = false;
+	ped->bIsPointingGunAt = false;
+	ped->bIsLooking = false;
+	ped->bKeepTryingToLook = false;
+	ped->bIsRestoringLook = false;
+	ped->bIsAimingGun = false;
+
+	ped->bIsRestoringGun = false;
+	ped->bCanPointGunAtTarget = false;
+	ped->bIsTalking = false;
+	ped->bIsInTheAir = false;
+	ped->bIsLanding = false;
+	ped->bIsRunning = false;
+	ped->bHitSomethingLastFrame = false;
+	ped->bVehEnterDoorIsBlocked = false;
+
+	ped->bCanPedEnterSeekedCar = false;
+	ped->bRespondsToThreats = true;
+	ped->bRenderPedInCar = true;
+	ped->bChangedSeat = false;
+	ped->bUpdateAnimHeading = false;
+	ped->bBodyPartJustCameOff = false;
+	ped->bIsShooting = false;
+	ped->bFindNewNodeAfterStateRestore = false;
+
+	ped->bGonnaInvestigateEvent = false;
+	ped->bPedIsBleeding = false;
+	ped->bStopAndShoot = false;
+	ped->bIsPedDieAnimPlaying = false;
+	ped->bUsePedNodeSeek = false;
+	ped->bObjectiveCompleted = false;
+	ped->bScriptObjectiveCompleted = false;
+
+	ped->bKindaStayInSamePlace = false;
+	ped->bBeingChasedByPolice = false;
+	ped->bNotAllowedToDuck = false;
+	ped->bCrouchWhenShooting = false;
+	ped->bIsDucking = false;
+	ped->bGetUpAnimStarted = false;
+	ped->bDoBloodyFootprints = false;
+	ped->bFleeAfterExitingCar = false;
+
+	InitMoreFlags(ped);
+}
+
+static void
+InitTimers(CPed *ped)
+{
+	ped->m_collidingThingTimer = 0;
+	ped->m_nPedStateTimer = 0;
+	ped->m_actionX = 0.0f;
+	ped->m_actionY = 0.0f;
+	ped->m_phoneTalkTimer = 0;
+	ped->m_stateUnused = 0;
+	ped->m_leaveCarTimer = 0;
+	ped->m_getUpTimer = 0;
+	ped->m_attackTimer = 0;
+	ped->m_timerUnused = 0;
+	ped->m_lookTimer = 0;
+	ped->m_chatTimer = 0;
+	ped->m_shootTimer = 0;
+	ped->m_carJackTimer = 0;
+	ped->m_duckAndCoverTimer = 0;
+}
+
+static void
+InitMovementAndSeek(CPed *ped)
+{
+	ped->m_moved = CVector2D(0.0f, 0.0f);
+	ped->m_fRotationCur = 0.0f;
+	ped->m_headingRate = 15.0f;
+	ped->m_fRotationDest = 0.0f;
+	ped->m_vehDoor = CAR_DOOR_LF;
+	ped->m_walkAroundType = 0;
+	ped->m_pCurrentPhysSurface = nil;
+	ped->m_vecOffsetFromPhysSurface = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_pSeekTarget = nil;
+	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_wepSkills = 0;
+	ped->m_distanceToCountSeekDone = 1.0f;
+	ped->bRunningToPhone = false;
+	ped->m_phoneId = -1;
+	ped->m_lastAccident = 0;
+	ped->m_fleeFrom = nil;
+	ped->m_fleeFromPosX = 0;
+	ped->m_fleeFromPosY = 0;
+	ped->m_fleeTimer = 0;
+	ped->m_vecSeekPosEx = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_distanceToCountSeekDoneEx = 0.0f;
+}
+
+static void
+InitStatesAndRoute(CPed *ped)
+{
+	ped->m_nWaitState = WAITSTATE_FALSE;
+	ped->m_nWaitTimer = 0;
+	ped->m_pCollidingEntity = nil;
+	ped->m_nPedState = PED_IDLE;
+	ped->m_nLastPedState = PED_NONE;
+	ped->m_nMoveState = PEDMOVE_STILL;
+#ifdef FIX_BUGS
+	ped->m_nPrevMoveState = PEDMOVE_NONE;
+#endif
+	ped->m_nStoredMoveState = PEDMOVE_NONE;
+	ped->m_pFire = nil;
+	ped->m_pPointGunAt = nil;
+	ped->m_pLookTarget = nil;
+	ped->m_fLookDirection = 0.0f;
+	ped->m_pCurSurface = nil;
+	ped->m_wanderRangeBounds = nil;
+	ped->m_nPathNodes = 0;
+	ped->m_nCurPathNode = 0;
+	ped->m_nPathDir = 0;
+	ped->m_pLastPathNode = nil;
+	ped->m_pNextPathNode = nil;
+	ped->m_routeLastPoint = -1;
+	ped->m_routeStartPoint = 0;
+	ped->m_routePointsPassed = 0;
+	ped->m_routeType = 0;
+	ped->m_bodyPartBleeding = -1;
+}
+
+static void
+InitSounds(CPed *ped)
+{
+	ped->m_lastSoundStart = 0;
+	ped->m_soundStart = 0;
+	ped->m_lastQueuedSound = SOUND_NO_SOUND;
+	ped->m_queuedSound = SOUND_NO_SOUND;
+}
+
 
 CPed::CPed(uint32 pedType) : m_pedIK(this)
 {
@@ -75,10 +254,7 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_fHealth = 100.0f;
 	m_fArmour = 0.0f;
 	m_nPedType = pedType;
-	m_lastSoundStart = 0;
-	m_soundStart = 0;
-	m_lastQueuedSound = SOUND_NO_SOUND;
-	m_queuedSound = SOUND_NO_SOUND;
+	InitSounds(this);
 	m_objective = OBJECTIVE_NONE;
 	m_prevObjective = OBJECTIVE_NONE;
 #ifdef FIX_BUGS
@@ -95,156 +271,16 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_vecOffsetSeek.y = 0.0f;
 	m_vecOffsetSeek.z = 0.0f;
 	m_pedFormation = FORMATION_UNDEFINED;
-	m_collidingThingTimer = 0;
-	m_nPedStateTimer = 0;
-	m_actionX = 0.0f;
-	m_actionY = 0.0f;
-	m_phoneTalkTimer = 0;
-	m_stateUnused = 0;
-	m_leaveCarTimer = 0;
-	m_getUpTimer = 0;
-	m_attackTimer = 0;
-	m_timerUnused = 0;
-	m_lookTimer = 0;
-	m_chatTimer = 0;
-	m_shootTimer = 0;
-	m_carJackTimer = 0;
-	m_duckAndCoverTimer = 0;
-	m_moved = CVector2D(0.0f, 0.0f);
-	m_fRotationCur = 0.0f;
-	m_headingRate = 15.0f;
-	m_fRotationDest = 0.0f;
-	m_vehDoor = CAR_DOOR_LF;
-	m_walkAroundType = 0;
-	m_pCurrentPhysSurface = nil;
-	m_vecOffsetFromPhysSurface = CVector(0.0f, 0.0f, 0.0f);
-	m_pSeekTarget = nil;
-	m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-	m_wepSkills = 0;
-	m_distanceToCountSeekDone = 1.0f;
-	bRunningToPhone = false;
-	m_phoneId = -1;
-	m_lastAccident = 0;
-	m_fleeFrom = nil;
-	m_fleeFromPosX = 0;
-	m_fleeFromPosY = 0;
-	m_fleeTimer = 0;
-	m_vecSeekPosEx = CVector(0.0f, 0.0f, 0.0f);
-	m_distanceToCountSeekDoneEx = 0.0f;
-	m_nWaitState = WAITSTATE_FALSE;
-	m_nWaitTimer = 0;
-	m_pCollidingEntity = nil;
-	m_nPedState = PED_IDLE;
-	m_nLastPedState = PED_NONE;
-	m_nMoveState = PEDMOVE_STILL;
-#ifdef FIX_BUGS
-	m_nPrevMoveState = PEDMOVE_NONE;
-#endif
-	m_nStoredMoveState = PEDMOVE_NONE;
-	m_pFire = nil;
-	m_pPointGunAt = nil;
-	m_pLookTarget = nil;
-	m_fLookDirection = 0.0f;
-	m_pCurSurface = nil;
-	m_wanderRangeBounds = nil;
-	m_nPathNodes = 0;
-	m_nCurPathNode = 0;
-	m_nPathDir = 0;
-	m_pLastPathNode = nil;
-	m_pNextPathNode = nil;
-	m_routeLastPoint = -1;
-	m_routeStartPoint = 0;
-	m_routePointsPassed = 0;
-	m_routeType = 0;
-	m_bodyPartBleeding = -1;
+	InitTimers(this);
+	InitMovementAndSeek(this);
+	InitStatesAndRoute(this);
 
 	m_fMass = 70.0f;
 	m_fTurnMass = 100.0f;
 	m_fAirResistance = 0.4f / m_fMass;
 	m_fElasticity = 0.05f;
 
-	bIsStanding = false;
-	bWasStanding = false;
-	bIsAttacking = false;
-	bIsPointingGunAt = false;
-	bIsLooking = false;
-	bKeepTryingToLook = false;
-	bIsRestoringLook = false;
-	bIsAimingGun = false;
-
-	bIsRestoringGun = false;
-	bCanPointGunAtTarget = false;
-	bIsTalking = false;
-	bIsInTheAir = false;
-	bIsLanding = false;
-	bIsRunning = false;
-	bHitSomethingLastFrame = false;
-	bVehEnterDoorIsBlocked = false;
-
-	bCanPedEnterSeekedCar = false;
-	bRespondsToThreats = true;
-	bRenderPedInCar = true;
-	bChangedSeat = false;
-	bUpdateAnimHeading = false;
-	bBodyPartJustCameOff = false;
-	bIsShooting = false;
-	bFindNewNodeAfterStateRestore = false;
-
-	bGonnaInvestigateEvent = false;
-	bPedIsBleeding = false;
-	bStopAndShoot = false;
-	bIsPedDieAnimPlaying = false;
-	bUsePedNodeSeek = false;
-	bObjectiveCompleted = false;
-	bScriptObjectiveCompleted = false;
-
-	bKindaStayInSamePlace = false;
-	bBeingChasedByPolice = false;
-	bNotAllowedToDuck = false;
-	bCrouchWhenShooting = false;
-	bIsDucking = false;
-	bGetUpAnimStarted = false;
-	bDoBloodyFootprints = false;
-	bFleeAfterExitingCar = false;
-
-	bWanderPathAfterExitingCar = false;
-	bIsLeader = false;
-	bDontDragMeOutCar = false;
-	m_ped_flagF8 = false;
-	bWillBeQuickJacked = false;
-	bCancelEnteringCar = false;
-	bObstacleShowedUpDuringKillObjective = false;
-	bDuckAndCover = false;
-
-	bStillOnValidPoly = false;
-	bAllowMedicsToReviveMe = true;
-	bResetWalkAnims = false;
-	bStartWanderPathOnFoot = false;
-	bOnBoat = false;
-	bBusJacked = false;
-	bGonnaKillTheCarJacker = false;
-	bFadeOut = false;
-
-	bKnockedUpIntoAir = false;
-	bHitSteepSlope = false;
-	bCullExtraFarAway = false;
-	bClearObjective = false;
-	bTryingToReachDryLand = false;
-	bCollidedWithMyVehicle = false;
-	bRichFromMugging = false;
-	bChrisCriminal = false;
-
-	bShakeFist = false;
-	bNoCriticalHits = false;
-	bVehExitWillBeInstant = false;
-	bHasAlreadyBeenRecorded = false;
-	bFallenDown = false;
-#ifdef KANGAROO_CHEAT
-	m_ped_flagI80 = false;
-#endif
-#ifdef VC_PED_PORTS
-	bSomeVCflag1 = false;
-#endif
+	InitFlags(this);
 
 	if (CGeneral::GetRandomNumber() & 3)
 		bHasACamera = false;
@@ -646,20 +682,15 @@ void
 CPed::Idle(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor)) {
+	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor) && (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor))
+		&& m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 
-		if (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor)) {
+		CVector doorPos = GetPositionToOpenCarDoor(veh, m_vehDoor);
+		CVector doorDist = GetPosition() - doorPos;
 
-			if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-
-				CVector doorPos = GetPositionToOpenCarDoor(veh, m_vehDoor);
-				CVector doorDist = GetPosition() - doorPos;
-
-				if (doorDist.MagnitudeSqr() < sq(0.5f)) {
-					SetMoveState(PEDMOVE_WALK);
-					return;
-				}
-			}
+		if (doorDist.MagnitudeSqr() < sq(0.5f)) {
+			SetMoveState(PEDMOVE_WALK);
+			return;
 		}
 	}
 

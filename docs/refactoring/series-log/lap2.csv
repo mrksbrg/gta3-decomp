@@ -836,3 +836,18 @@ lap2-834,src/audio/sampman_miles.cpp,"smell one function starts the sound, looks
 lap2-835,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 04:38,c2ce4024d7,8.54,4,2026-12-28 04:43,f65d090880,9.09,kept,9.0
 lap2-836,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 04:45,f4d94bc17e,9.5,2,2026-12-28 04:49,77a1b7f75f,9.5,undone,9.4
 lap2-837,src/core/WorldFind.cpp,smell the search through the sectors is a complex method,2026-12-28 04:51,07b87ea648,9.36,2,2026-12-28 04:51,898c00314b,9.68,kept,9.6
+lap2-838,src/peds/CopControl.cpp,smell one function decides everything a cop does,2026-12-28 05:04,a12804d2f8,9.66,2,2026-12-28 05:05,dbd6f52812,10.0,kept,9.99
+lap2-839,src/control/PathPrepare.cpp,smell two functions take nine and ten arguments,2026-12-28 05:13,0f487d6174,9.38,2,2026-12-28 05:19,2290aea944,9.68,kept,9.68
+lap2-840,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 05:21,308b497c8b,6.38,6,2026-12-28 05:25,cc4a0ab4c5,6.33,undone,7.1
+lap2-841,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 05:27,cb31467432,6.38,8,2026-12-28 05:31,be5ab04e02,6.76,kept,6.7
+lap2-842,src/audio/eax/eax-util.cpp,smell two functions write out the same formula and the same check for every value,2026-12-28 05:41,b7a0499c2a,8.11,10,2026-12-28 05:50,e3568ba290,8.52,kept,8.5
+lap2-843,src/core/CameraProcess.cpp,smell the camera function does too much and is nested too deeply,2026-12-28 06:00,2da041a831,8.24,2,2026-12-28 06:02,5056048f01,8.83,kept,8.8
+lap2-844,src/core/CameraPs2Transition.cpp,smell the same question is asked about both cameras,2026-12-28 06:03,b055699c83,8.41,2,2026-12-28 06:05,7d5c7d1a86,9.84,kept,9.8
+lap2-845,src/weapons/BulletInfo.cpp,"smell one function moves the bullet, counts its hits and plays its sound",2026-12-28 06:07,3e72087ae0,9.53,3,2026-12-28 06:11,757168a6fb,9.84,kept,9.8
+lap2-846,src/core/GameTidy.cpp,smell the tidy-up of memory asks the same question three times and does three jobs,2026-12-28 06:43,55582498d5,8.54,0,2026-12-28 06:45,151542246b,8.54,undone,9.2
+lap2-847,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 06:45,0b924f5214,7.14,4,2026-12-28 06:49,d258cbecc6,7.45,kept,7.4
+lap2-848,src/weapons/BulletInfo.cpp,smell one function moves the bullet and decides what it does to the thing that it hits,2026-12-28 06:49,4ef8eb94f8,9.84,0,2026-12-28 06:52,cc1d21b783,9.84,undone,10.0
+lap2-849,src/collision/CollisionModels.cpp,"smell one function does every kind of collision of two models, twice",2026-12-28 06:54,7b45192266,5.77,5,2026-12-28 06:58,7b01534365,5.97,kept,5.95
+lap2-850,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 07:00,1a64522ba2,8.55,3,2026-12-28 07:13,6061df47da,8.74,undone,8.95
+lap2-851,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 07:25,cafcf5de71,8.55,4,2026-12-28 07:45,1a1eb87978,8.99,kept,8.95
+lap2-852,src/vehicles/VehicleFlying.cpp,smell the function for planes chooses between two kinds of plane at every step,2026-12-28 07:46,5b7d913c66,8.99,8,2026-12-28 07:58,7207124297,10.0,kept,9.9

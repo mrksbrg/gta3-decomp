@@ -190,6 +190,46 @@ WalkOnAfterExit(CPed *ped, bool startedToRun)
 		ped->SetMoveState(PEDMOVE_WALK);
 }
 
+static void
+EndLeaveCarObjective(CPed *ped)
+{
+	if (ped->m_objective == OBJECTIVE_LEAVE_CAR)
+		ped->RestorePreviousObjective();
+#ifdef VC_PED_PORTS
+	else if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE) {
+		ped->m_fHealth = 0.0f;
+		ped->SetDie(ANIM_STD_HIT_FLOOR, 4.0f, 0.5f);
+	}
+#endif
+}
+
+static void
+FallFromJackedBus(CPed *ped)
+{
+	if (ped->bBusJacked) {
+		ped->SetFall(1500, ANIM_STD_HIGHIMPACT_BACK, false);
+		ped->bBusJacked = false;
+	}
+}
+
+static bool
+LacksRoomToLeaveCar(CPed *ped, CVehicle *veh)
+{
+	return veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil);
+}
+
+static void
+ActAfterExit(CPed *ped, CVehicle *&veh, bool &startedToRun)
+{
+	if (ped->m_nPedType == PEDTYPE_COP)
+		ped->SetIdle();
+	else
+		ped->RestorePreviousState();
+
+	veh = ped->m_pMyVehicle;
+	ChooseWhatToDoOutside(ped, veh, startedToRun);
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -205,28 +245,15 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (veh && veh->IsBoat())
 		ped->ApplyMoveSpeed();
 
-	if (ped->m_objective == OBJECTIVE_LEAVE_CAR)
-		ped->RestorePreviousObjective();
-#ifdef VC_PED_PORTS
-	else if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE) {
-		ped->m_fHealth = 0.0f;
-		ped->SetDie(ANIM_STD_HIT_FLOOR, 4.0f, 0.5f);
-	}
-#endif
+	EndLeaveCarObjective(ped);
 
 	ped->bInVehicle = false;
-	if (veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil)) {
+	if (LacksRoomToLeaveCar(ped, veh)) {
 		ped->PositionPedOutOfCollision();
 	}
 
 	if (ped->m_nPedState == PED_EXIT_CAR) {
-		if (ped->m_nPedType == PEDTYPE_COP)
-			ped->SetIdle();
-		else
-			ped->RestorePreviousState();
-
-		veh = ped->m_pMyVehicle;
-		ChooseWhatToDoOutside(ped, veh, startedToRun);
+		ActAfterExit(ped, veh, startedToRun);
 	}
 #ifdef VC_PED_PORTS
 	else {
@@ -254,10 +281,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	ped->ReplaceWeaponWhenExitingVehicle();
 
 	ped->bOnBoat = false;
-	if (ped->bBusJacked) {
-		ped->SetFall(1500, ANIM_STD_HIGHIMPACT_BACK, false);
-		ped->bBusJacked = false;
-	}
+	FallFromJackedBus(ped);
 	ped->m_nStoredMoveState = PEDMOVE_NONE;
 	if (!ped->IsPlayer()) {
 		WalkOnAfterExit(ped, startedToRun);
@@ -543,6 +567,166 @@ TakeOutLeavingDriver(CVehicle *veh, CPed *driver)
 }
 #endif
 
+static void
+TakeCarOffDuty(CVehicle *veh)
+{
+	if (veh->VehicleCreatedBy == PARKED_VEHICLE) {
+		veh->VehicleCreatedBy = RANDOM_VEHICLE;
+		++CCarCtrl::NumRandomCars;
+		--CCarCtrl::NumParkedCars;
+	}
+	if (veh->bIsAmbulanceOnDuty) {
+		veh->bIsAmbulanceOnDuty = false;
+		--CCarCtrl::NumAmbulancesOnDuty;
+	}
+	if (veh->bIsFireTruckOnDuty) {
+		veh->bIsFireTruckOnDuty = false;
+		--CCarCtrl::NumFiretrucksOnDuty;
+	}
+}
+
+static void
+BecomeDriver(CPed *ped, CVehicle *veh)
+{
+	veh->SetDriver(ped);
+	TakeCarOffDuty(veh);
+	if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
+		veh->ChangeLawEnforcerState(true);
+
+	if (!veh->bEngineOn) {
+		veh->bEngineOn = true;
+		DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_CAR_ENGINE_START, 1.0f);
+	}
+	if (IsRandomPedStealingCar(ped)) {
+
+		DriveOffInStolenCar(veh);
+	}
+	ped->SetPedState(PED_DRIVING);
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+
+		ForgetFinishedObjective(ped);
+	}
+}
+
+static void
+ForgetObjectiveOfEntering(CPed *ped)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_KILL_CHAR_ON_FOOT:
+		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
+		case OBJECTIVE_LEAVE_CAR:
+		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
+		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
+		case OBJECTIVE_GOTO_AREA_ON_FOOT:
+		case OBJECTIVE_RUN_TO_AREA:
+			break;
+		default:
+			ped->SetObjective(OBJECTIVE_NONE);
+	}
+}
+
+static void
+EndGettingIn(CPed *ped, CVehicle *veh)
+{
+	if (veh->m_nNumGettingIn)
+		--veh->m_nNumGettingIn;
+
+	if (ped->IsPlayer() && ((CPlayerPed*)ped)->m_bAdrenalineActive)
+		((CPlayerPed*)ped)->ClearAdrenaline();
+}
+
+static void
+FreeCarDoor(CPed *ped, CVehicle *veh)
+{
+	veh->m_nGettingInFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
+
+	if (veh->bIsBus && !veh->m_nGettingInFlags)
+		((CAutomobile*)veh)->SetBusDoorTimer(1000, 1);
+}
+
+static void
+PrepareCarForPed(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+
+	ped->bDoBloodyFootprints = false;
+	if (veh->m_nAlarmState == -1)
+		veh->m_nAlarmState = 15000;
+}
+
+static bool
+IsTakingWheel(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK;
+}
+
+static void
+EndCarJacking(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		|| ped->m_nPedState == PED_CARJACK
+#endif
+		)
+		veh->bIsBeingCarJacked = false;
+}
+
+static void
+ClaimCarIfOrdinary(CPed *ped, CVehicle *veh)
+{
+#ifndef FIX_BUGS
+	if (IsPlayerInOrdinaryCar(ped, veh)) {
+#else
+	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
+#endif
+		ClaimCarForPlayer(ped, veh);
+	}
+}
+
+#ifdef VC_PED_PORTS
+static bool
+IsLeavingDriverInTheWay(CPed *ped, CPed *driver, CVehicle *veh)
+{
+	return driver && driver->m_nPedState == PED_DRIVING && !veh->bIsBus && driver->m_objective == OBJECTIVE_LEAVE_CAR
+		&& (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK);
+}
+#endif
+
+static void
+TakeSeat(CPed *ped, CVehicle *veh)
+{
+	if (IsTakingWheel(ped)) {
+		BecomeDriver(ped, veh);
+
+	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		BecomePassenger(ped, veh);
+	}
+}
+
+#if !defined VC_PED_PORTS && !defined FIX_BUGS
+static void
+EnterAsPassenger(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedState == PED_CARJACK) {
+		veh->AddPassenger(ped, 0);
+		ped->SetPedState(PED_DRIVING);
+		ped->RestorePreviousObjective();
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	} else if (veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR) {
+		veh->AutoPilot.m_nCruiseSpeed = 17;
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+MustQuitForDriver(CPed *ped, CPed *driver)
+{
+	return !ped->IsPlayer() && (ped->CharCreatedBy != MISSION_CHAR || driver->IsPlayer());
+}
+#endif
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -557,10 +741,9 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 #ifdef VC_PED_PORTS
 	// Situation of entering car as a driver while there is already a driver exiting atm.
 	CPed *driver = veh->pDriver;
-	if (driver && driver->m_nPedState == PED_DRIVING && !veh->bIsBus && driver->m_objective == OBJECTIVE_LEAVE_CAR
-		&& (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK)) {
+	if (IsLeavingDriverInTheWay(ped, driver, veh)) {
 
-		if (!ped->IsPlayer() && (ped->CharCreatedBy != MISSION_CHAR || driver->IsPlayer())) {
+		if (MustQuitForDriver(ped, driver)) {
 			ped->QuitEnteringCar();
 			return;
 		}
@@ -575,30 +758,16 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
 		StartServiceInCar(ped, veh);
 	}
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
-#if defined VC_PED_PORTS || defined FIX_BUGS
-		|| ped->m_nPedState == PED_CARJACK
-#endif
-		)
-		veh->bIsBeingCarJacked = false;
+	EndCarJacking(ped, veh);
 
-	if (veh->m_nNumGettingIn)
-		--veh->m_nNumGettingIn;
-
-	if (ped->IsPlayer() && ((CPlayerPed*)ped)->m_bAdrenalineActive)
-		((CPlayerPed*)ped)->ClearAdrenaline();
+	EndGettingIn(ped, veh);
 
 	if (veh->IsBoat()) {
 		TakeWheelOfBoat(ped, veh);
 		return;
 	}
 
-	if (ped->m_pVehicleAnim)
-		ped->m_pVehicleAnim->blendDelta = -1000.0f;
-
-	ped->bDoBloodyFootprints = false;
-	if (veh->m_nAlarmState == -1)
-		veh->m_nAlarmState = 15000;
+	PrepareCarForPed(ped, veh);
 
 	TakeOverCar(ped, veh);
 	
@@ -608,70 +777,15 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
 #if !defined VC_PED_PORTS && !defined FIX_BUGS
 	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		if (ped->m_nPedState == PED_CARJACK) {
-			veh->AddPassenger(ped, 0);
-			ped->SetPedState(PED_DRIVING);
-			ped->RestorePreviousObjective();
-			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-		} else if (veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR) {
-			veh->AutoPilot.m_nCruiseSpeed = 17;
-		}
+		EnterAsPassenger(ped, veh);
 	}
 #endif
 
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK) {
-		veh->SetDriver(ped);
-		if (veh->VehicleCreatedBy == PARKED_VEHICLE) {
-			veh->VehicleCreatedBy = RANDOM_VEHICLE;
-			++CCarCtrl::NumRandomCars;
-			--CCarCtrl::NumParkedCars;
-		}
-		if (veh->bIsAmbulanceOnDuty) {
-			veh->bIsAmbulanceOnDuty = false;
-			--CCarCtrl::NumAmbulancesOnDuty;
-		}
-		if (veh->bIsFireTruckOnDuty) {
-			veh->bIsFireTruckOnDuty = false;
-			--CCarCtrl::NumFiretrucksOnDuty;
-		}
-		if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
-			veh->ChangeLawEnforcerState(true);
+	TakeSeat(ped, veh);
 
-		if (!veh->bEngineOn) {
-			veh->bEngineOn = true;
-			DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_CAR_ENGINE_START, 1.0f);
-		}
-		if (IsRandomPedStealingCar(ped)) {
+	FreeCarDoor(ped, veh);
 
-			DriveOffInStolenCar(veh);
-		}
-		ped->SetPedState(PED_DRIVING);
-		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-
-			ForgetFinishedObjective(ped);
-		}
-
-	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		BecomePassenger(ped, veh);
-	}
-
-	veh->m_nGettingInFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
-
-	if (veh->bIsBus && !veh->m_nGettingInFlags)
-		((CAutomobile*)veh)->SetBusDoorTimer(1000, 1);
-
-	switch (ped->m_objective) {
-		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
-		case OBJECTIVE_LEAVE_CAR:
-		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
-		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
-		case OBJECTIVE_GOTO_AREA_ON_FOOT:
-		case OBJECTIVE_RUN_TO_AREA:
-			break;
-		default:
-			ped->SetObjective(OBJECTIVE_NONE);
-	}
+	ForgetObjectiveOfEntering(ped);
 
 	PlaySitAnimation(ped, veh);
 	
@@ -680,31 +794,36 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		ped->bRenderPedInCar = false;
 
 	// FIX: RegisterVehicleOfInterest not just registers the vehicle, but also updates register time. So remove the IsThisVehicleInteresting check.
-#ifndef FIX_BUGS
-	if (IsPlayerInOrdinaryCar(ped, veh)) {
-#else
-	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
-#endif
-		ClaimCarForPlayer(ped, veh);
-	}
+	ClaimCarIfOrdinary(ped, veh);
 	ped->bChangedSeat = true;
 }
 
 static bool
-IsChangingSeat(CPed *ped)
+IsMovingInCar(CPed *ped)
 {
 	return RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_GET_IN_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_GET_IN_LO_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LO_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_RHS)
-		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_LO_RHS)
-		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_LO_RHS);
+}
+
+static bool
+IsMovingInVanOrCoach(CPed *ped)
+{
+	return RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_GET_IN_REAR_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_GET_IN_REAR_RHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_RHS);
+}
+
+static bool
+IsChangingSeat(CPed *ped)
+{
+	return IsMovingInCar(ped) || IsMovingInVanOrCoach(ped);
 }
 
 static CVector
@@ -721,12 +840,10 @@ GetSeatPosition(CPed *ped, CVehicleModelInfo *vehModel)
 	} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
 		seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
 		seatPos.x = -seatPos.x;
+	} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+		seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
 	} else {
-		if (ped->m_pMyVehicle->pPassengers[2] == ped) {
-			seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
-		} else {
-			seatPos = vehModel->GetFrontSeatPosn();
-		}
+		seatPos = vehModel->GetFrontSeatPosn();
 	}
 	return seatPos;
 }

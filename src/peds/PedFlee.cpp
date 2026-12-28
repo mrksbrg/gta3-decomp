@@ -33,10 +33,16 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static bool
+HasToStay(CPed *ped)
+{
+	return !ped->IsPedInControl() || ped->bKindaStayInSamePlace;
+}
+
 void
 CPed::SetFlee(CVector2D const &from, int time)
 {
-	if (CTimer::GetTimeInMilliseconds() < m_nPedStateTimer || !IsPedInControl() || bKindaStayInSamePlace)
+	if (CTimer::GetTimeInMilliseconds() < m_nPedStateTimer || HasToStay(this))
 		return;
 
 	if (m_nPedState != PED_FLEE_ENTITY) {
@@ -66,7 +72,7 @@ CPed::SetFlee(CVector2D const &from, int time)
 void
 CPed::SetFlee(CEntity *fleeFrom, int time)
 {
-	if (!IsPedInControl() || bKindaStayInSamePlace || !fleeFrom)
+	if (HasToStay(this) || !fleeFrom)
 		return;
 
 	SetStoredState();
@@ -214,6 +220,15 @@ TurnFromEdge(CPed *ped)
 }
 
 static void
+TurnTheShortWay(float &angle, float rotation)
+{
+	if (rotation - PI > angle)
+		angle += TWOPI;
+	else if (PI + rotation < angle)
+		angle -= TWOPI;
+}
+
+static void
 TurnFromCollidingThing(CPed *ped)
 {
 	double collidingThingPriorityMult = (double)(ped->m_collidingThingTimer - CTimer::GetTimeInMilliseconds()) * 2.0 / 2500;
@@ -244,10 +259,7 @@ TurnFromCollidingThing(CPed *ped)
 
 			float angleToFleeBoth = (angleToFleeCollidingThing + angleToFleeEntity) * 0.5f;
 
-			if (ped->m_fRotationDest - PI > angleToFleeBoth)
-				angleToFleeBoth += TWOPI;
-			else if (PI + ped->m_fRotationDest < angleToFleeBoth)
-				angleToFleeBoth -= TWOPI;
+			TurnTheShortWay(angleToFleeBoth, ped->m_fRotationDest);
 	
 			ped->m_fRotationDest = (1.0f - collidingThingPriorityMult) * ped->m_fRotationDest + collidingThingPriorityMult * angleToFleeBoth;
 		} else {
@@ -266,30 +278,64 @@ TurnFromCollidingThing(CPed *ped)
 	}
 }
 
-void
-CPed::Flee(void)
+static void
+TurnAwayFromFleePos(CPed *ped)
 {
-	if (CTimer::GetTimeInMilliseconds() > m_fleeTimer && m_fleeTimer) {
+	float angleToFleeFromPos = CGeneral::GetRadianAngleBetweenPoints(
+		ped->GetPosition().x,
+		ped->GetPosition().y,
+		ped->ms_vec2DFleePosition.x,
+		ped->ms_vec2DFleePosition.y);
+
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(angleToFleeFromPos);
+
+	TurnTheShortWay(ped->m_fRotationDest, ped->m_fRotationCur);
+}
+
+static bool
+HasObjectiveToFlee(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE || ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS;
+}
+
+static bool
+IsIdleOrWandering(CPed *ped)
+{
+	return ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_WANDER_PATH;
+}
+
+static bool
+HasFinishedFleeing(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_fleeTimer && ped->m_fleeTimer) {
 		bool mayFinishFleeing = true;
-		if (m_nPedState == PED_FLEE_ENTITY) {
-			if ((CVector2D(GetPosition()) - ms_vec2DFleePosition).MagnitudeSqr() < sq(30.0f))
+		if (ped->m_nPedState == PED_FLEE_ENTITY) {
+			if ((CVector2D(ped->GetPosition()) - ped->ms_vec2DFleePosition).MagnitudeSqr() < sq(30.0f))
 				mayFinishFleeing = false;
 		}
 
 		if (mayFinishFleeing) {
-			eMoveState moveState = m_nMoveState;
-			ClearFlee();
+			eMoveState moveState = ped->m_nMoveState;
+			ped->ClearFlee();
 
-			if (m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE || m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
-				RestorePreviousObjective();
+			if (HasObjectiveToFlee(ped))
+				ped->RestorePreviousObjective();
 
-			if ((m_nPedState == PED_IDLE || m_nPedState == PED_WANDER_PATH) && CGeneral::GetRandomNumber() & 1) {
-				SetWaitState(moveState <= PEDMOVE_WALK ? WAITSTATE_CROSS_ROAD_LOOK : WAITSTATE_FINISH_FLEE, nil);
+			if (IsIdleOrWandering(ped) && CGeneral::GetRandomNumber() & 1) {
+				ped->SetWaitState(moveState <= PEDMOVE_WALK ? WAITSTATE_CROSS_ROAD_LOOK : WAITSTATE_FINISH_FLEE, nil);
 			}
-			return;
+			return true;
 		}
-		m_fleeTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		ped->m_fleeTimer = CTimer::GetTimeInMilliseconds() + 5000;
 	}
+	return false;
+}
+
+void
+CPed::Flee(void)
+{
+	if (HasFinishedFleeing(this))
+		return;
 
 	if (bUsePedNodeSeek) {
 		FleeAlongNodes(this);
@@ -298,18 +344,7 @@ CPed::Flee(void)
 
 	if (IsTimeToUpdateFleePos(this)) {
 
-		float angleToFleeFromPos = CGeneral::GetRadianAngleBetweenPoints(
-			GetPosition().x,
-			GetPosition().y,
-			ms_vec2DFleePosition.x,
-			ms_vec2DFleePosition.y);
-
-		m_fRotationDest = CGeneral::LimitRadianAngle(angleToFleeFromPos);
-
-		if (m_fRotationCur - PI > m_fRotationDest)
-			m_fRotationDest += TWOPI;
-		else if (PI + m_fRotationCur < m_fRotationDest)
-			m_fRotationDest -= TWOPI;
+		TurnAwayFromFleePos(this);
 	}
 
 	if (CTimer::GetTimeInMilliseconds() & 0x20) {
@@ -326,9 +361,6 @@ CPed::Flee(void)
 
 	m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-	if (m_fRotationCur - PI > m_fRotationDest)
-		m_fRotationDest += TWOPI;
-	else if (PI + m_fRotationCur < m_fRotationDest)
-		m_fRotationDest -= TWOPI;
+	TurnTheShortWay(m_fRotationDest, m_fRotationCur);
 
 }

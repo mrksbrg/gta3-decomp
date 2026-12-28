@@ -22,11 +22,13 @@ public:
 	static void Shutdown(void);
 	static bool AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosition, CVector vecSpeed);
 	static void Update(void);
+	static void MoveBullet(CBulletInfo *pBullet, bool &bAddSound);
 	void StopOutsideMap(void);
 	void HitBody(CEntity *pHitEntity, struct CColPoint &point, CVector &vecNewPos, bool &bAddSound);
 	void HitPedWithBullet(class CPed *pPed, struct CColPoint &point, CVector &vecNewPos, bool &bAddSound);
 	void StopInBody(class CPed *pPed, const struct CColPoint &point, CVector &vecNewPos);
 	void HitVehicleWithBullet(CEntity *pHitEntity, const struct CColPoint &point, CVector &vecNewPos);
+	void StopInTime(void);
 	static bool TestForSniperBullet(float x1, float x2, float y1, float y2, float z1, float z2);
 };
 

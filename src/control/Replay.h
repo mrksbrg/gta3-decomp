@@ -282,6 +282,8 @@ private:
 	static float fDistanceLookAroundCam;
 	static float fAlphaAngleLookAroundCam;
 	static float fBetaAngleLookAroundCam;
+	static void UseReplayKeys(void);
+	static void UseKeysWhileRecording(void);
 #ifdef FIX_BUGS
 	static uint8* pGarages;
 	static CFire* FireArray;

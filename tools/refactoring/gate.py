@@ -58,6 +58,7 @@ import replayed  # noqa: E402
 import series  # noqa: E402
 import shared  # noqa: E402
 import splits  # noqa: E402
+import stacks  # noqa: E402
 import trial  # noqa: E402
 import tested  # noqa: E402
 import unplayed  # noqa: E402
@@ -191,6 +192,30 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120, state=None):
     return "hangs" if r == "timeout" else "does not start (%s)" % r
 
 
+def run_or_note_the_hang(cmd, timeout, trace):
+    """The exit code, or None for a game that did not end: where it stood is then in the folder hangs, and it is ended"""
+    game = subprocess.Popen(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        return game.wait(timeout)
+    except subprocess.TimeoutExpired:
+        name = "%s-%s.txt" % (time.strftime("%Y%m%d-%H%M%S"), os.path.basename(trace))
+        stacks.write(game.pid, os.path.join(machine.STATE, "hangs", name), "%s\n%s\n" % (" ".join(cmd), last_line(trace)))
+        return None
+    finally:
+        if game.poll() is None:
+            game.kill()
+            game.wait()
+
+
+def last_line(trace):
+    try:
+        with open(trace, "rb") as f:
+            f.seek(max(0, os.path.getsize(trace) - 400))
+            return "the trace ends with " + f.read().decode("ascii", "replace").strip().split("\n")[-1][:60]
+    except OSError:
+        return "no trace"
+
+
 def play_once(exe, scenario, seed, trace, expect, timeout, state=False):
     for old in (trace, trace + DRAWS, trace + STATE_FILE):
         if os.path.exists(old):
@@ -217,10 +242,9 @@ def play_once(exe, scenario, seed, trace, expect, timeout, state=False):
             cmd.append("-harness-state")
         gamefiles.check(machine.GAME_DIR)
         try:
-            code = subprocess.run(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, timeout=timeout, stdout=subprocess.DEVNULL,
-                                  stderr=subprocess.DEVNULL).returncode
-        except subprocess.TimeoutExpired:  # run() has ended the process
-            return "timeout"
+            code = run_or_note_the_hang(cmd, timeout, trace)
+            if code is None:
+                return "timeout"
         finally:
             gamefiles.check(machine.GAME_DIR)
     return outcome(trace) if os.path.exists(trace) else "no trace, exit code %s" % code

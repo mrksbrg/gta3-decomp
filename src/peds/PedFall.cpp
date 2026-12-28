@@ -91,14 +91,20 @@ CPed::ClearFall(void)
 	SetGetUp();
 }
 
+static bool
+MayGetUp(CPed *ped)
+{
+	return ped->m_getUpTimer != UINT32_MAX && CTimer::GetTimeInMilliseconds() > ped->m_getUpTimer
+#ifdef VC_PED_PORTS
+		&& ped->bIsStanding
+#endif
+		;
+}
+
 void
 CPed::Fall(void)
 {
-	if (m_getUpTimer != UINT32_MAX && CTimer::GetTimeInMilliseconds() > m_getUpTimer
-#ifdef VC_PED_PORTS
-		&& bIsStanding
-#endif
-		)
+	if (MayGetUp(this))
 		ClearFall();
 
 	// VC plays animations ANIM_STD_FALL_ONBACK and ANIM_STD_FALL_ONFRONT in here, which doesn't exist in III.
@@ -322,6 +328,18 @@ PlayDieAnim(CPed *ped, AnimationId animId, float delta, float speed)
 	}
 }
 
+static bool
+IsOnTheGround(CPed *ped)
+{
+	return ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_GETUP;
+}
+
+static bool
+WasEnteringCar(CPed *ped)
+{
+	return ped->m_nLastPedState == PED_ENTER_CAR || ped->m_nLastPedState == PED_CARJACK;
+}
+
 void
 CPed::SetDie(AnimationId animId, float delta, float speed)
 {
@@ -335,7 +353,7 @@ CPed::SetDie(AnimationId animId, float delta, float speed)
 	if (DyingOrDead())
 		return;
 
-	if (m_nPedState == PED_FALL || m_nPedState == PED_GETUP)
+	if (IsOnTheGround(this))
 		delta *=  0.5f;
 
 	SetStoredState();
@@ -351,7 +369,7 @@ CPed::SetDie(AnimationId animId, float delta, float speed)
 	}
 
 	Say(SOUND_PED_DEATH);
-	if (m_nLastPedState == PED_ENTER_CAR || m_nLastPedState == PED_CARJACK)
+	if (WasEnteringCar(this))
 		QuitEnteringCar();
 	if (!bInVehicle)
 		StopNonPartialAnims();

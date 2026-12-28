@@ -74,23 +74,28 @@ cSampleManager::CheckForAnAudioFileOnCD(void)
 #endif // #if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
 }
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static char
+GetDriveLetterOfPath(const char *path)
+{
+	if ( strlen(path) != 0 )
+		return path[0];
+	else
+		return '\0';
+}
+#endif
+
 char
 cSampleManager::GetCDAudioDriveLetter(void)
 {
 #if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
 	if (_bUseHDDAudio)
 	{
-		if ( strlen(_aHDDPath) != 0 )
-			return _aHDDPath[0];
-		else
-			return '\0';
+		return GetDriveLetterOfPath(_aHDDPath);
 	}
 	else
 	{
-		if ( strlen(m_szCDRomRootPath) != 0 )
-			return m_szCDRomRootPath[0];
-		else
-			return '\0';
+		return GetDriveLetterOfPath(m_szCDRomRootPath);
 	}
 #else
 	if ( strlen(m_szCDRomRootPath) != 0 )
