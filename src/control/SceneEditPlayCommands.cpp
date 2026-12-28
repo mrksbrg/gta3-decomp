@@ -76,18 +76,26 @@ PlayGoto(void)
 	}
 }
 
-void
-PlayNewVehicle(void)
+static bool
+WaitsForVehicleModel(void)
 {
-	CSceneEdit::m_nVehiclemodelId = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nModelIndex;
-	CSceneEdit::m_vecCurrentPosition = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_vecPosition;
 	if (!CStreaming::HasModelLoaded(CSceneEdit::m_nVehiclemodelId)) {
 		CStreaming::RequestModel(CSceneEdit::m_nVehiclemodelId, 0);
 #ifdef FIX_BUGS
 		CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
 #endif
-		return;
+		return true;
 	}
+	return false;
+}
+
+void
+PlayNewVehicle(void)
+{
+	CSceneEdit::m_nVehiclemodelId = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_nModelIndex;
+	CSceneEdit::m_vecCurrentPosition = CSceneEdit::Movie[CSceneEdit::m_nCurrentMovieCommand].m_vecPosition;
+	if (WaitsForVehicleModel())
+		return;
 	CreateMovieVehicle();
 	CSceneEdit::m_nNumVehicles++;
 	CSceneEdit::m_nCurrentMovieCommand++;
