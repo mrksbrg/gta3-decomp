@@ -33,6 +33,7 @@
 #include "MemoryCard.h"
 #include "Camera.h"
 #include "CameraProcessSteps.h"
+#include "CameraPs2Transition.h"
 
 #ifndef PS2_CAM_TRANSITION
 static void
@@ -42,119 +43,6 @@ TakeUpOfTransition(CCamera *camera, CVector &up)
 		up = CVector(0.0f, 0.0f, 1.0f);
 	else
 		up = camera->m_vecUpWhenInterPol;
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-FindCamsAtPlayer(CCamera *camera, bool &lookingAtPlayerNow, bool &wasLookingAtPlayer)
-{
-	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON ||
-	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
-		lookingAtPlayerNow = true;
-	if(camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SYPHON ||
-	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED ||
-	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)	// checked twice for some reason
-		wasLookingAtPlayer = true;
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static bool
-IsPedBeforeAndAfter(CCamera *camera)
-{
-	return !camera->m_vecDoingSpecialInterPolation &&
-		(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM) &&
-		(camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED || camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FIGHT_CAM);
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-KeepAwayFromPlayer(CCamera *camera, CVector &CamSource, float Beta)
-{
-	float PlayerDist = (camera->pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-	float MinDist = Min(camera->Cams[(camera->ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, camera->Cams[camera->ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
-	if(PlayerDist < MinDist){
-		CamSource.x = camera->pTargetEntity->GetPosition().x - MinDist*Cos(Beta - HALFPI);
-		CamSource.y = camera->pTargetEntity->GetPosition().y - MinDist*Sin(Beta - HALFPI);
-	}else{
-		CamSource.x = camera->pTargetEntity->GetPosition().x - PlayerDist*Cos(Beta - HALFPI);
-		CamSource.y = camera->pTargetEntity->GetPosition().y - PlayerDist*Sin(Beta - HALFPI);
-	}
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-PullOutOfWall(CCamera *camera, CVector &CamSource)
-{
-	CColPoint colpoint;
-	CEntity *entity = nil;
-	if(CWorld::ProcessLineOfSight(camera->pTargetEntity->GetPosition(), CamSource, colpoint, entity, true, false, false, true, false, true, true)){
-		CamSource = colpoint.point;
-		RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-	}
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-KeepMinDistance(CCamera *camera, CVector &CamSource)
-{
-	CVector CamToTarget = camera->pTargetEntity->GetPosition() - CamSource;
-	float tmpBeta = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
-	float PlayerDist = (camera->pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-	float MinDist = Min(camera->Cams[(camera->ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, camera->Cams[camera->ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
-	if(PlayerDist < MinDist){
-		CamSource.x = camera->pTargetEntity->GetPosition().x - MinDist*Cos(tmpBeta - HALFPI);
-		CamSource.y = camera->pTargetEntity->GetPosition().y - MinDist*Sin(tmpBeta - HALFPI);
-	}
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-WaitWhenFar(CCamera *camera, bool &setWait)
-{
-	CVector playerDist;
-	playerDist.x = FindPlayerPed()->GetPosition().x - camera->GetPosition().x;
-	playerDist.y = FindPlayerPed()->GetPosition().y - camera->GetPosition().y;
-	playerDist.z = FindPlayerPed()->GetPosition().z - camera->GetPosition().z;
-	if(playerDist.Magnitude() > 17.5f &&
-	   (camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
-		setWait = true;
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-SetAxesAcross(const CVector &CamFront, CVector &CamUp, CVector &CamRight)
-{
-	CamRight = CrossProduct(CamFront, CamUp);
-	CamRight.Normalise();
-	CamUp = CrossProduct(CamRight, CamFront);
-	CamUp.Normalise();
-}
-#endif
-
-#ifdef PS2_CAM_TRANSITION
-static void
-TurnTheShortWay(CCamera *camera, float &DeltaBeta)
-{
-	if(camera->m_uiTransitionJUSTStarted){
-		while(DeltaBeta > PI) DeltaBeta -= TWOPI;
-		while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
-		camera->m_uiTransitionJUSTStarted = false;
-	}else{
-		if(DeltaBeta < camera->m_fOldBetaDiff)
-			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
-		else
-			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
-	}
 }
 #endif
 
