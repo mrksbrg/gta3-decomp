@@ -227,6 +227,12 @@ CPickup::ArmNauticalMine(float &waterLevel)
 	}
 }
 
+static bool
+IsVehicleTouching(CVehicle *vehicle, CObject *object)
+{
+	return vehicle->IsSphereTouchingVehicle(object->GetPosition().x, object->GetPosition().y, object->GetPosition().z, 2.0f);
+}
+
 void
 CPickup::FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result)
 {
@@ -235,7 +241,7 @@ CPickup::FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result)
 
 	m_pObject->GetMatrix().UpdateRW();
 	m_pObject->UpdateRwFrame();
-	if (vehicle != nil && vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
+	if (vehicle != nil && IsVehicleTouching(vehicle, m_pObject)) {
 		Remove();
 		result = true;
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_FLOAT_PACKAGE, 0);
@@ -288,14 +294,14 @@ IsTouched(CPickup *pickup, CPlayerPed *player, CVehicle *vehicle)
 	bool isPickupTouched = false;
 	if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_BRIBE) {
 		if (vehicle != nil) {
-			if (vehicle->IsSphereTouchingVehicle(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z, 2.0f))
+			if (IsVehicleTouching(vehicle, pickup->m_pObject))
 				isPickupTouched = true;
 		}
 		else {
 			TouchOnFoot(pickup, player, isPickupTouched);
 		}
 	} else if (pickup->m_pObject->GetModelIndex() == MI_PICKUP_CAMERA) {
-		if (vehicle != nil && vehicle->IsSphereTouchingVehicle(pickup->m_pObject->GetPosition().x, pickup->m_pObject->GetPosition().y, pickup->m_pObject->GetPosition().z, 2.0f)) {
+		if (vehicle != nil && IsVehicleTouching(vehicle, pickup->m_pObject)) {
 			isPickupTouched = true;
 		}
 	} else if (vehicle == nil) {
@@ -351,7 +357,7 @@ CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 	switch (m_eType)
 	{
 	case PICKUP_MINE_INACTIVE:
-		if (vehicle != nil && !vehicle->IsSphereTouchingVehicle(m_pObject->GetPosition().x, m_pObject->GetPosition().y, m_pObject->GetPosition().z, 2.0f)) {
+		if (vehicle != nil && !IsVehicleTouching(vehicle, m_pObject)) {
 			m_eType = PICKUP_MINE_ARMED;
 			m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
 		}

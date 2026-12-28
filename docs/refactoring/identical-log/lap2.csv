@@ -3917,3 +3917,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CCarAI::AddPoliceCarOccupants,src/control/CarAIOccupants.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CCivilianPed::CivilianAI,src/peds/CivilianAI.cpp src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,DisplayGameDebugText,src/core/main.cpp src/core/mainDebugText.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: ZonePrint is set up before main with the help of ??0CRect@@QEAA@MMMM@Z
+2026-12-28,,D,IsTouched,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
