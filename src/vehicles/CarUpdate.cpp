@@ -127,6 +127,14 @@ SlowTurningBelowSeaLevel(CAutomobile *car)
 		car->m_vecTurnSpeed *= Pow(0.95f, CTimer::GetTimeStep());
 }
 
+static void
+ScanForCrimesOfPlayer(CAutomobile *car)
+{
+	if(CanSeeCrimesOfPlayer(car)){
+		ScanForCrimesIfPolice(car);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -152,9 +160,7 @@ CAutomobile::ProcessControl(void)
 	ProcessCarAlarm();
 
 	// Scan if this car sees the player committing any crimes
-	if(CanSeeCrimesOfPlayer(this)){
-		ScanForCrimesIfPolice(this);
-	}
+	ScanForCrimesOfPlayer(this);
 
 	// Process driver
 	ProcessDriver(this);
