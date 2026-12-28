@@ -269,3 +269,4 @@ src/vehicles/PlanePath.cpp,src/vehicles/Plane.cpp,7124ac37b8
 src/vehicles/PlanePath.h,src/vehicles/Plane.cpp,7124ac37b8
 src/core/WorldGround.cpp,src/core/World.cpp,f86b69df0a
 src/core/ZoneCullHidden.cpp,src/core/ZoneCullIndices.cpp,bdfa3e623c
+src/audio/eax/eax-interpolate.cpp,src/audio/eax/eax-util.cpp,840b08955f
