@@ -66,6 +66,9 @@ INCLUDE = re.compile(r'(?m)^[ \t]*#[ \t]*include[ \t]*"ValueTable.h"[ \t]*\n')
 OPERATORS = ("=", "|=", "&=", "+=", "-=", "^=")
 
 
+TEXT = "const char *"  # such values are compared letter by letter: each compiler may keep equal texts once or twice
+
+
 class NotBuilt(Refused):
     """The program cannot call it: the played build does not have this function"""
 
@@ -113,6 +116,8 @@ def read_switch(body):
         value = None
         if part[0] == "return":
             what, value = ("return", None), constant(part[1:])
+            if inside[i:i + 2] == ["break", ";"]:
+                i += 2  # nothing reaches it
         elif part == ["break"]:
             what = None
         else:
@@ -172,7 +177,9 @@ def take_table(old_rest, new_rest, used):
     found = []
     i = 0
     while i < len(text):
-        if text[i:i + 2] == ["static", "const"] and "=" in text[i:i + 14] and "[" in text[i:i + 14]:
+        head = text[i:i + 24]
+        head = head[:next((k for k, w in enumerate(head) if w in (";", "{", "(")), len(head))]
+        if head[:2] == ["static", "const"] and "=" in head and "[" in head:
             eq = text.index("=", i)
             name = text[text.index("[", i) - 1]
             if name in used and name not in old_rest and text[eq - 2:eq] == ["[", "]"] and text[eq + 1] == "{":
@@ -227,6 +234,11 @@ def same_values(was, name, rows, part):
         raise Refused("another constant for %s" % wrong[0])
     if was.otherwise is not None and " " + was.otherwise + " " not in " " + " ".join(part) + " ":
         raise Refused("the constant for everything else is gone")
+    depth = 0
+    for i, w in enumerate(part):
+        depth += (w in "({[") - (w in ")}]")
+        if w == "return" and not depth and (not i or part[i - 1] in (";", "}")) and part.index(";", i) != len(part) - 1:
+            raise Refused("something behind a return, which nothing reaches")  # there the constant for everything else could hide
     if left.count(name) != 1:
         raise Refused("the table is not used once")
 
@@ -325,18 +337,31 @@ def check_texts(old, new):
 # ---------------------------------------------------------------------------
 # the program
 
+# in a file of its own: the changed file may include windows.h, which declares these in its own words
 WINDOWS = """
 extern "C" __declspec(dllimport) void *__stdcall GetStdHandle(unsigned long);
 extern "C" __declspec(dllimport) int __stdcall WriteFile(void *, const void *, unsigned long, unsigned long *, void *);
 extern "C" __declspec(dllimport) void *__stdcall CreateThread(void *, unsigned long long, unsigned long (__stdcall *)(void *), void *, unsigned long, unsigned long *);
 extern "C" __declspec(dllimport) unsigned long __stdcall WaitForSingleObject(void *, unsigned long);
 extern "C" __declspec(dllimport) __declspec(noreturn) void __stdcall ExitProcess(unsigned int);
+extern "C" void ProofWrite(const char *text, unsigned long n) { WriteFile(GetStdHandle((unsigned long)-11), text, n, &n, nullptr); }
+extern "C" void *ProofBegin(unsigned long (__stdcall *run)(void *), void *with) { return CreateThread(nullptr, 0, run, with, 0, nullptr); }
+extern "C" void ProofWait(void *thread) { WaitForSingleObject(thread, 0xffffffff); }
+extern "C" void ProofEnd(void) { ExitProcess(0); }
+"""
+DECLARED = """
+extern "C" void ProofWrite(const char *text, unsigned long n);
+extern "C" void *ProofBegin(unsigned long (__stdcall *run)(void *), void *with);
+extern "C" void ProofWait(void *thread);
+extern "C" void ProofEnd(void);
 """
 PROGRAM = r"""
 template<typename T> static T ProofValue(unsigned long long x) { T t; char *to = (char*)&t; for(unsigned i = 0; i < sizeof(T); i++) to[i] = (char)(x >> i * 8); return t; }
 template<> bool ProofValue<bool>(unsigned long long x) { return (x & 1) != 0; }
 template<typename T> static bool ProofSame(const T &a, const T &b) { const volatile char *x = (const volatile char*)&a, *y = (const volatile char*)&b; for(unsigned i = 0; i < sizeof(T); i++) if(x[i] != y[i]) return false; return true; }
-static void ProofSay(const char *text) { unsigned long n = 0; while(text[n]) n++; WriteFile(GetStdHandle((unsigned long)-11), text, n, &n, nullptr); }
+template<> const char *ProofValue<const char *>(unsigned long long x) { return x ? "\\1first" : "\\1other"; }
+template<> bool ProofSame<const char *>(const char *const &a, const char *const &b) { const char *x = a, *y = b; if(!x || !y) return x == y; while(*x && *x == *y) x++, y++; return *x == *y; }
+static void ProofSay(const char *text) { unsigned long n = 0; while(text[n]) n++; ProofWrite(text, n); }
 static void ProofNumber(unsigned long long x) { char s[22]; int i = 21; s[i] = 0; do s[--i] = (char)('0' + x % 10); while(x /= 10); ProofSay(s + i); ProofSay(" "); }
 enum { PROOF_THREADS = 12 };
 struct ProofWork { int which; unsigned long long from, to, wrong, first; };
@@ -387,7 +412,7 @@ def replaced(t, what, by):
 
 def program(new, found, types):
     """The text of the program: the new file, and for each Pair the old and the new lines as functions of their own"""
-    out, starts, ones = [WINDOWS, new, PROGRAM], [], []
+    out, starts, ones = [DECLARED, new, PROGRAM], [], []
     for n, p in enumerate(found):
         key, value = types[n]
         for what, t in (("Old", p.old), ("New", p.new)):
@@ -462,10 +487,10 @@ ProofStart(void)
 			work[i].which = e;
 			work[i].from = proofEntries[e].values * i / PROOF_THREADS;
 			work[i].to = proofEntries[e].values * (i + 1) / PROOF_THREADS;
-			threads[i] = CreateThread(nullptr, 0, ProofThread, &work[i], 0, nullptr);
+			threads[i] = ProofBegin(ProofThread, &work[i]);
 		}
 		for(int i = PROOF_THREADS - 1; i >= 0; i--){
-			WaitForSingleObject(threads[i], 0xffffffff);
+			ProofWait(threads[i]);
 			tried += work[i].to - work[i].from;
 			wrong += work[i].wrong;
 			if(work[i].wrong) first = work[i].first;
@@ -476,7 +501,7 @@ ProofStart(void)
 		proofEntries[e].labels();
 		ProofSay("\\n");
 	}
-	ExitProcess(0);
+	ProofEnd();
 }
 """ % "".join(starts))
     return "\n".join(out)
@@ -494,7 +519,7 @@ def planted(new, found, types, what):
             if what == "label":
                 label = "(%s)((%s) + 100)" % (key, label)
             elif more:
-                more = ["!(%s)" % more[0] if value == "bool" else "(%s)((%s) + 1)" % (value, more[0])]
+                more = ["!(%s)" % more[0] if value == "bool" else '"\\1wrong"' if value == TEXT else "(%s)((%s) + 1)" % (value, more[0])]
             rows.append("{ %s }" % ", ".join([label] + more) if more else label)
         new = new[:m.end()] + "\n" + ",\n".join(rows) + "\n" + new[end:]
     return new
@@ -506,12 +531,15 @@ def build(cc, root, rel, text, folder, name, more=""):
     with open(path + ".cpp", "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     cc.run('/c /w /GS- %s %s /I"%s" /Fo"%s.obj" /Tp"%s.cpp"' % (cc.options(rel, True), more, os.path.join(root, *rel.split("/")[:-1]), path, path), os.path.join(root, "build"), 0x4000)
+    with open(path + "_system.cpp", "w", encoding="utf-8", newline="\n") as f:
+        f.write(WINDOWS)
+    cc.run('/c /w /GS- /nologo /Fo"%s_system.obj" /Tp"%s_system.cpp"' % (path, path), os.path.join(root, "build"), 0x4000)
     tools = os.path.dirname(cc.exe)
     lib = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(tools))), "lib", "x64")
     kits = {re.sub(r"(?i)\\include\\([\d.]+)\\ucrt$", r"\\lib\\\1", d) for d in cc.env["INCLUDE"].split(";") if d.lower().endswith("ucrt")}
     env = dict(cc.env, LIB=";".join([lib] + [os.path.join(k, d, "x64") for k in kits for d in ("ucrt", "um")]))
     # the rest of the file calls much that is not there; none of it runs
-    p = subprocess.run([os.path.join(tools, "link.exe"), "/nologo", "/SUBSYSTEM:CONSOLE", "/ENTRY:ProofStart", "/FORCE:UNRESOLVED", "/NODEFAULTLIB", "/OUT:" + path + ".exe", path + ".obj",
+    p = subprocess.run([os.path.join(tools, "link.exe"), "/nologo", "/SUBSYSTEM:CONSOLE", "/ENTRY:ProofStart", "/FORCE:UNRESOLVED", "/NODEFAULTLIB", "/OUT:" + path + ".exe", path + ".obj", path + "_system.obj",
                         "kernel32.lib", "libcmt.lib", "libvcruntime.lib", "libucrt.lib"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if not os.path.exists(path + ".exe"):
         raise RuntimeError("the linker failed: " + p.stdout.decode("mbcs", "replace")[-600:])
@@ -541,7 +569,8 @@ def defined(text, cc, root, rel, folder):
     found = commandtable.conditions(text)
     if not found:
         return {}
-    lines = [l for l in text.split("\n") if re.match(r"\s*#\s*include\b", l)]
+    # each #include under its own #if lines: a header of another machine is not there
+    lines = [l for l in text.split("\n") if re.match(r"\s*#\s*(include|if|ifdef|ifndef|elif|else|endif)\b", l)]
     probe = "\n".join(lines) + "".join("\n#%s\nPROOF_%d_YES\n#endif" % ("ifdef " + c[8:] if c.startswith("defined ") and re.match(r"\w+$", c[8:]) else "if " + c, i) for i, c in enumerate(found))
     path = os.path.join(folder, "defined.cpp")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -568,9 +597,10 @@ def played(rel, old, new, root, cc=None):
         truth = defined(old, cc, root, rel, folder)
         # the lines that this build leaves out are away, so that the same ones are compared and compiled
         a, b = commandtable.chosen(old, truth), commandtable.chosen(new, truth)
-        if split(cppscan.blank(a, True)) == split(cppscan.blank(b, True)):
+        bare = INCLUDE.sub("", b, 1) if not INCLUDE.search(a) else b
+        if split(cppscan.blank(a, True)) == split(cppscan.blank(bare, True)):
             raise NotBuilt("the played build does not have this function: only the texts are compared")
-        found = pairs(a, INCLUDE.sub("", b, 1) if not INCLUDE.search(a) else b)
+        found = pairs(a, bare)
         types = []
         for p in found:
             at = switch_place(a, p.name)
@@ -580,6 +610,8 @@ def played(rel, old, new, root, cc=None):
             else:
                 head = p.result[:next(i for i, w in enumerate(p.result) if w == p.name.split("::")[0])]
                 value = " ".join(w for w in head if w not in ("static", "inline", "const"))
+            if value in ("char *", "char*"):
+                value = TEXT
             types.append((key, value))
         problems = []
         said = results(build(cc, root, rel, program(b, found, types), folder, "proof"), found)
