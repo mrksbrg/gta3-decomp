@@ -109,6 +109,17 @@ KeepsTiredAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGr
 	return false;
 }
 
+static AssocGroupId
+GetGroupOfMoveAnim(CPed *ped)
+{
+	AssocGroupId animGroupToUse;
+	if (ped->m_leader && ped->m_leader->IsPlayer())
+		animGroupToUse = ASSOCGRP_PLAYER;
+	else
+		animGroupToUse = ped->m_animGroup;
+	return animGroupToUse;
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -120,11 +131,7 @@ CPed::SetMoveAnim(void)
 		return;
 	}
 
-	AssocGroupId animGroupToUse;
-	if (m_leader && m_leader->IsPlayer())
-		animGroupToUse = ASSOCGRP_PLAYER;
-	else
-		animGroupToUse = m_animGroup;
+	AssocGroupId animGroupToUse = GetGroupOfMoveAnim(this);
 
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK);
 	if (!animAssoc) {
