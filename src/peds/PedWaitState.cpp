@@ -494,6 +494,24 @@ EndBeingThreatened(CPed *ped, CPed *pedWeLook, AnimationId mustHaveAnim)
 	}
 }
 
+static void
+WaitWhileThreatened(CPed *ped, AnimationId mustHaveAnim)
+{
+	CAnimBlendAssociation *animAssoc;
+	CPed *pedWeLook;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), mustHaveAnim);
+	pedWeLook = (CPed*) ped->m_pLookTarget;
+
+	if (IsStillThreatened(ped)
+		&& animAssoc) {
+
+		ped->TurnBody();
+	} else {
+		EndBeingThreatened(ped, pedWeLook, mustHaveAnim);
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -592,16 +610,7 @@ CPed::Wait(void)
 			if (mustHaveAnim == ANIM_STD_NUM)
 				mustHaveAnim = ANIM_STD_HANDSCOWER;
 
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
-			pedWeLook = (CPed*) m_pLookTarget;
-
-			if (IsStillThreatened(this)
-				&& animAssoc) {
-
-				TurnBody();
-			} else {
-				EndBeingThreatened(this, pedWeLook, mustHaveAnim);
-			}
+			WaitWhileThreatened(this, mustHaveAnim);
 			break;
 		case WAITSTATE_PLAYANIM_COWER:
 			mustHaveAnim = ANIM_STD_HANDSCOWER;
