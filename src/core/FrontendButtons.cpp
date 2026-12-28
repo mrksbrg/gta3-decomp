@@ -715,6 +715,26 @@ PlaySoundOfSlider(CMenuManager *menu)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 }
 
+static void
+ConfirmOption(CMenuManager *menu, bool &optionSelected)
+{
+	if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
+		if (IsConfirmJustPressed() ||
+			(isPlainTextScreen(menu->m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown())) {
+
+			if (!isPlainTextScreen(menu->m_nCurrScreen))
+				menu->m_bShowMouse = false;
+
+			optionSelected = true;
+		}
+	} else {
+		if (IsConfirmJustReleased()) {
+			menu->m_bShowMouse = false;
+			optionSelected = true;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -774,21 +794,7 @@ CMenuManager::ProcessButtonPresses(void)
 	}
 
 	// Centralized enter/back (except some conditions)
-	if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
-		if (IsConfirmJustPressed() ||
-			(isPlainTextScreen(m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown())) {
-
-			if (!isPlainTextScreen(m_nCurrScreen))
-				m_bShowMouse = false;
-
-			optionSelected = true;
-		}
-	} else {
-		if (IsConfirmJustReleased()) {
-			m_bShowMouse = false;
-			optionSelected = true;
-		}
-	}
+	ConfirmOption(this, optionSelected);
 
 	if (!goDown && !goUp && !optionSelected) {
 		if (m_nCurrScreen != MENUPAGE_START_MENU) {
