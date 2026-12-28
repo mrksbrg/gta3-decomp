@@ -273,6 +273,20 @@ EndEvading(CPed *ped)
 		ped->RestorePreviousState();
 }
 
+static void
+EndDive(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	ped->bUpdateAnimHeading = true;
+	ped->ClearLookFlag();
+	if (ped->m_nPedState == PED_DIVE_AWAY)
+	{
+		ped->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1;
+		ped->SetPedState(PED_FALL);
+	}
+	animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+}
+
 void
 CPed::PedEvadeCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -283,15 +297,7 @@ CPed::PedEvadeCB(CAnimBlendAssociation* animAssoc, void* arg)
 		EndEvading(ped);
 	
 	} else if (animAssoc->animId == ANIM_STD_EVADE_DIVE) {
-		ped->bUpdateAnimHeading = true;
-		ped->ClearLookFlag();
-		if (ped->m_nPedState == PED_DIVE_AWAY)
-		{
-			ped->m_getUpTimer = CTimer::GetTimeInMilliseconds() + 1;
-			ped->SetPedState(PED_FALL);
-		}
-		animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		EndDive(ped, animAssoc);
 
 	} else if (animAssoc->flags & ASSOC_FADEOUTWHENDONE) {
 		ped->ClearLookFlag();
