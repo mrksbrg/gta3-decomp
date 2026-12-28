@@ -602,10 +602,16 @@ FindFarthestCop(CWanted *wanted, int numCops, CCopPed *&copFarthestToTarget, flo
 	}
 }
 
+static bool
+IsChasingIntoForbiddenZone(CCopPed *cop)
+{
+	return CCullZones::NoPolice() && cop->m_bIsInPursuit && !cop->m_bIsDisabledCop;
+}
+
 static void
 EnterOrLeaveDisabledZone(CCopPed *cop)
 {
-	if (CCullZones::NoPolice() && cop->m_bIsInPursuit && !cop->m_bIsDisabledCop) {
+	if (IsChasingIntoForbiddenZone(cop)) {
 		if (cop->bHitSomethingLastFrame) {
 			EnterDisabledZone(cop);
 		}
