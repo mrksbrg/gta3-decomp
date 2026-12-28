@@ -218,6 +218,22 @@ DrawBottomOfMap(CMenuManager *menu, float halfTile)
 }
 
 void
+CMenuManager::ZoomMap(const CVector2D &mapCrosshair)
+{
+	if (IsZoomingOut()) {
+		if (CPad::GetPad(0)->GetMouseWheelDown())
+			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
+		else
+			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
+	} else if (IsZoomingIn()) {
+		if (CPad::GetPad(0)->GetMouseWheelUp())
+			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
+		else
+			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
+	}
+}
+
+void
 CMenuManager::PrintMap(void)
 {
 	CFont::SetJustifyOn();
@@ -264,17 +280,7 @@ CMenuManager::PrintMap(void)
 
 	MoveMapUpOrDown(this);
 
-	if (IsZoomingOut()) {
-		if (CPad::GetPad(0)->GetMouseWheelDown())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
-	} else if (IsZoomingIn()) {
-		if (CPad::GetPad(0)->GetMouseWheelUp())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
-	}
+	ZoomMap(mapCrosshair);
 	
 	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
 		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;

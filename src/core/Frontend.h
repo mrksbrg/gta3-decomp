@@ -734,6 +734,7 @@ public:
 	static float fMapCenterX;
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
+	void ZoomMap(const CVector2D &mapCrosshair);
 #endif
 
 #ifdef NO_ISLAND_LOADING
