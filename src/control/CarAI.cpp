@@ -362,6 +362,17 @@ RamCarFromFarAway(CVehicle *pVehicle)
 }
 
 static void
+ReverseAfterRamming(CVehicle *pVehicle)
+{
+	if (pVehicle->GetHasCollidedWith(pVehicle->AutoPilot.m_pTargetCar)){
+		if (pVehicle->GetMoveSpeed().Magnitude() < 0.04f){
+			pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 800;
+		}
+	}
+}
+
+static void
 RamCarNearby(CVehicle *pVehicle)
 {
 	if (pVehicle->AutoPilot.m_pTargetCar){
@@ -378,12 +389,7 @@ RamCarNearby(CVehicle *pVehicle)
 		}
 		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() <= CCarAI::FindSwitchDistanceFar(pVehicle) ||
 		  pVehicle->AutoPilot.m_bIgnorePathfinding){
-			if (pVehicle->GetHasCollidedWith(pVehicle->AutoPilot.m_pTargetCar)){
-				if (pVehicle->GetMoveSpeed().Magnitude() < 0.04f){
-					pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-					pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 800;
-				}
-			}
+			ReverseAfterRamming(pVehicle);
 		}else{
 			pVehicle->AutoPilot.m_nCarMission = MISSION_RAMCAR_FARAWAY;
 			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
