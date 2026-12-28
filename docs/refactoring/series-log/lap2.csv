@@ -838,3 +838,4 @@ lap2-836,src/core/CameraTransition.cpp,smell one function starts every kind of t
 lap2-837,src/core/WorldFind.cpp,smell the search through the sectors is a complex method,2026-12-28 04:51,07b87ea648,9.36,2,2026-12-28 04:51,898c00314b,9.68,kept,9.6
 lap2-838,src/peds/CopControl.cpp,smell one function decides everything a cop does,2026-12-28 05:04,a12804d2f8,9.66,2,2026-12-28 05:05,dbd6f52812,10.0,kept,9.99
 lap2-839,src/control/PathPrepare.cpp,smell two functions take nine and ten arguments,2026-12-28 05:13,0f487d6174,9.38,2,2026-12-28 05:19,2290aea944,9.68,kept,9.68
+lap2-840,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 05:21,308b497c8b,6.38,,,,,open,7.1
