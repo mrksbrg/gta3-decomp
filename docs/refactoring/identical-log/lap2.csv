@@ -3970,3 +3970,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,CRunningScript::CreateRandomChar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: CRunningScript::CreateRandomChar differs
 2026-12-28,,P,FindDiagonalNode,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: FindDiagonalNode differs
+2026-12-28,,D,CVehicle::RemovePassenger,src/vehicles/VehicleOccupants.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleOccupants.cpp: CVehicle::RemovePassenger differs
