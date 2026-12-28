@@ -88,10 +88,16 @@ IsBleedingFromLostPart(CPed *ped)
 	return ped->bBodyPartJustCameOff && ped->bIsPedDieAnimPlaying && ped->m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3;
 }
 
+static bool
+IsAlmostStandingStill(const CVector &speed)
+{
+	return Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f;
+}
+
 static void
 CheckRainSplashUp(CPed *ped, const CVector &speed, bool &doSplashUp)
 {
-	if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
+	if (IsAlmostStandingStill(speed)) {
 		if (!ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
 			if (!ped->IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED)) {
 				doSplashUp = false;
