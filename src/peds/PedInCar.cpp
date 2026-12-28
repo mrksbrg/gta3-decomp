@@ -754,6 +754,12 @@ SitDown(CPed *ped, CVehicle *veh)
 		ped->bRenderPedInCar = false;
 }
 
+static bool
+CannotRide(CPed *ped)
+{
+	return !ped->IsNotInWreckedVehicle() || ped->DyingOrDead();
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -778,7 +784,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 #endif
 
-	if (!ped->IsNotInWreckedVehicle() || ped->DyingOrDead())
+	if (CannotRide(ped))
 		return;
 
 	ped->bInVehicle = true;
