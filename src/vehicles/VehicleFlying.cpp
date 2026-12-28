@@ -187,6 +187,17 @@ ChoosePlaneResistance(eFlightModel flightModel, CVector &vecResistance)
 		vecResistance = vecSeaAeroResistance;
 }
 
+static void
+LimitLift(CVehicle *vehicle, eFlightModel flightModel, float &fLiftImpulse)
+{
+	if (GRAVITY * CTimer::GetTimeStep() * vehicle->m_fMass < fLiftImpulse) {
+		if (flightModel == FLIGHT_MODEL_RCPLANE && vehicle->GetPosition().z > 50.0f)
+			fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * vehicle->m_fMass;
+		else if (flightModel == FLIGHT_MODEL_SEAPLANE && vehicle->GetPosition().z > 80.0f)
+			fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * vehicle->m_fMass;
+	}
+}
+
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -237,12 +248,7 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	float fLift = DotProduct(GetMoveSpeed(), GetUp()) / Max(0.01f, GetMoveSpeed().Magnitude()); //accel*angle
 	float fLiftAccel = FindLiftOfPlane(flightModel, fLift, fForwSpeed);
 	float fLiftImpulse = fLiftAccel * m_fMass * CTimer::GetTimeStep();
-	if (GRAVITY * CTimer::GetTimeStep() * m_fMass < fLiftImpulse) {
-		if (flightModel == FLIGHT_MODEL_RCPLANE && GetPosition().z > 50.0f)
-			fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
-		else if (flightModel == FLIGHT_MODEL_SEAPLANE && GetPosition().z > 80.0f)
-			fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
-	}
+	LimitLift(this, flightModel, fLiftImpulse);
 	ApplyMoveForce(fLiftImpulse * GetUp());
 
 	CVector vecResistance;
