@@ -293,6 +293,12 @@ TurnAwayFromFleePos(CPed *ped)
 }
 
 static bool
+HasObjectiveToFlee(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE || ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS;
+}
+
+static bool
 HasFinishedFleeing(CPed *ped)
 {
 	if (CTimer::GetTimeInMilliseconds() > ped->m_fleeTimer && ped->m_fleeTimer) {
@@ -306,7 +312,7 @@ HasFinishedFleeing(CPed *ped)
 			eMoveState moveState = ped->m_nMoveState;
 			ped->ClearFlee();
 
-			if (ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE || ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
+			if (HasObjectiveToFlee(ped))
 				ped->RestorePreviousObjective();
 
 			if ((ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_WANDER_PATH) && CGeneral::GetRandomNumber() & 1) {
