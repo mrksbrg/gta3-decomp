@@ -643,6 +643,23 @@ JoinCrowdedPursuit(CCopPed *cop, CWanted *wanted)
 	}
 }
 
+static void
+TakePartInPursuit(CCopPed *cop, CWanted *wanted, int wantedLevel)
+{
+	if (!cop->m_bIsInPursuit || wanted->m_CurrentCops > wanted->m_MaxCops) {
+		JoinCrowdedPursuit(cop, wanted);
+	} else
+		cop->SetPursuit(false);
+
+	if (!cop->m_bIsInPursuit)
+		return;
+
+	ChooseWeaponForChase(cop, wantedLevel);
+	if (FindPlayerVehicle()) {
+		LetFastPlayerGo(cop, wanted);
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -659,18 +676,7 @@ CCopPed::CopAI(void)
 	EnterOrLeaveDisabledZone(this);
 	if (wantedLevel > 0) {
 		if (!m_bIsDisabledCop) {
-			if (!m_bIsInPursuit || wanted->m_CurrentCops > wanted->m_MaxCops) {
-				JoinCrowdedPursuit(this, wanted);
-			} else
-				SetPursuit(false);
-
-			if (!m_bIsInPursuit)
-				return;
-
-			ChooseWeaponForChase(this, wantedLevel);
-			if (FindPlayerVehicle()) {
-				LetFastPlayerGo(this, wanted);
-			}
+			TakePartInPursuit(this, wanted, wantedLevel);
 			return;
 		}
 		float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
