@@ -63,6 +63,93 @@ InitWeapons(CPed *ped)
 		weapon.m_nTimer = 0;
 	}
 }
+static void
+InitFlags(CPed *ped)
+{
+	ped->bIsStanding = false;
+	ped->bWasStanding = false;
+	ped->bIsAttacking = false;
+	ped->bIsPointingGunAt = false;
+	ped->bIsLooking = false;
+	ped->bKeepTryingToLook = false;
+	ped->bIsRestoringLook = false;
+	ped->bIsAimingGun = false;
+
+	ped->bIsRestoringGun = false;
+	ped->bCanPointGunAtTarget = false;
+	ped->bIsTalking = false;
+	ped->bIsInTheAir = false;
+	ped->bIsLanding = false;
+	ped->bIsRunning = false;
+	ped->bHitSomethingLastFrame = false;
+	ped->bVehEnterDoorIsBlocked = false;
+
+	ped->bCanPedEnterSeekedCar = false;
+	ped->bRespondsToThreats = true;
+	ped->bRenderPedInCar = true;
+	ped->bChangedSeat = false;
+	ped->bUpdateAnimHeading = false;
+	ped->bBodyPartJustCameOff = false;
+	ped->bIsShooting = false;
+	ped->bFindNewNodeAfterStateRestore = false;
+
+	ped->bGonnaInvestigateEvent = false;
+	ped->bPedIsBleeding = false;
+	ped->bStopAndShoot = false;
+	ped->bIsPedDieAnimPlaying = false;
+	ped->bUsePedNodeSeek = false;
+	ped->bObjectiveCompleted = false;
+	ped->bScriptObjectiveCompleted = false;
+
+	ped->bKindaStayInSamePlace = false;
+	ped->bBeingChasedByPolice = false;
+	ped->bNotAllowedToDuck = false;
+	ped->bCrouchWhenShooting = false;
+	ped->bIsDucking = false;
+	ped->bGetUpAnimStarted = false;
+	ped->bDoBloodyFootprints = false;
+	ped->bFleeAfterExitingCar = false;
+
+	ped->bWanderPathAfterExitingCar = false;
+	ped->bIsLeader = false;
+	ped->bDontDragMeOutCar = false;
+	ped->m_ped_flagF8 = false;
+	ped->bWillBeQuickJacked = false;
+	ped->bCancelEnteringCar = false;
+	ped->bObstacleShowedUpDuringKillObjective = false;
+	ped->bDuckAndCover = false;
+
+	ped->bStillOnValidPoly = false;
+	ped->bAllowMedicsToReviveMe = true;
+	ped->bResetWalkAnims = false;
+	ped->bStartWanderPathOnFoot = false;
+	ped->bOnBoat = false;
+	ped->bBusJacked = false;
+	ped->bGonnaKillTheCarJacker = false;
+	ped->bFadeOut = false;
+
+	ped->bKnockedUpIntoAir = false;
+	ped->bHitSteepSlope = false;
+	ped->bCullExtraFarAway = false;
+	ped->bClearObjective = false;
+	ped->bTryingToReachDryLand = false;
+	ped->bCollidedWithMyVehicle = false;
+	ped->bRichFromMugging = false;
+	ped->bChrisCriminal = false;
+
+	ped->bShakeFist = false;
+	ped->bNoCriticalHits = false;
+	ped->bVehExitWillBeInstant = false;
+	ped->bHasAlreadyBeenRecorded = false;
+	ped->bFallenDown = false;
+#ifdef KANGAROO_CHEAT
+	ped->m_ped_flagI80 = false;
+#endif
+#ifdef VC_PED_PORTS
+	ped->bSomeVCflag1 = false;
+#endif
+}
+
 
 CPed::CPed(uint32 pedType) : m_pedIK(this)
 {
@@ -163,88 +250,7 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_fAirResistance = 0.4f / m_fMass;
 	m_fElasticity = 0.05f;
 
-	bIsStanding = false;
-	bWasStanding = false;
-	bIsAttacking = false;
-	bIsPointingGunAt = false;
-	bIsLooking = false;
-	bKeepTryingToLook = false;
-	bIsRestoringLook = false;
-	bIsAimingGun = false;
-
-	bIsRestoringGun = false;
-	bCanPointGunAtTarget = false;
-	bIsTalking = false;
-	bIsInTheAir = false;
-	bIsLanding = false;
-	bIsRunning = false;
-	bHitSomethingLastFrame = false;
-	bVehEnterDoorIsBlocked = false;
-
-	bCanPedEnterSeekedCar = false;
-	bRespondsToThreats = true;
-	bRenderPedInCar = true;
-	bChangedSeat = false;
-	bUpdateAnimHeading = false;
-	bBodyPartJustCameOff = false;
-	bIsShooting = false;
-	bFindNewNodeAfterStateRestore = false;
-
-	bGonnaInvestigateEvent = false;
-	bPedIsBleeding = false;
-	bStopAndShoot = false;
-	bIsPedDieAnimPlaying = false;
-	bUsePedNodeSeek = false;
-	bObjectiveCompleted = false;
-	bScriptObjectiveCompleted = false;
-
-	bKindaStayInSamePlace = false;
-	bBeingChasedByPolice = false;
-	bNotAllowedToDuck = false;
-	bCrouchWhenShooting = false;
-	bIsDucking = false;
-	bGetUpAnimStarted = false;
-	bDoBloodyFootprints = false;
-	bFleeAfterExitingCar = false;
-
-	bWanderPathAfterExitingCar = false;
-	bIsLeader = false;
-	bDontDragMeOutCar = false;
-	m_ped_flagF8 = false;
-	bWillBeQuickJacked = false;
-	bCancelEnteringCar = false;
-	bObstacleShowedUpDuringKillObjective = false;
-	bDuckAndCover = false;
-
-	bStillOnValidPoly = false;
-	bAllowMedicsToReviveMe = true;
-	bResetWalkAnims = false;
-	bStartWanderPathOnFoot = false;
-	bOnBoat = false;
-	bBusJacked = false;
-	bGonnaKillTheCarJacker = false;
-	bFadeOut = false;
-
-	bKnockedUpIntoAir = false;
-	bHitSteepSlope = false;
-	bCullExtraFarAway = false;
-	bClearObjective = false;
-	bTryingToReachDryLand = false;
-	bCollidedWithMyVehicle = false;
-	bRichFromMugging = false;
-	bChrisCriminal = false;
-
-	bShakeFist = false;
-	bNoCriticalHits = false;
-	bVehExitWillBeInstant = false;
-	bHasAlreadyBeenRecorded = false;
-	bFallenDown = false;
-#ifdef KANGAROO_CHEAT
-	m_ped_flagI80 = false;
-#endif
-#ifdef VC_PED_PORTS
-	bSomeVCflag1 = false;
-#endif
+	InitFlags(this);
 
 	if (CGeneral::GetRandomNumber() & 3)
 		bHasACamera = false;
