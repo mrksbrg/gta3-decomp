@@ -112,12 +112,6 @@ HasNoRoomAtRoad(CCam *cam, bool PreviouslyFailedRoadHeightCheck)
 	return PreviouslyFailedRoadHeightCheck && cam->m_fCloseInPedHeightOffset < 0.0001f;
 }
 
-static bool
-IsLookingAtPed(CCam *cam)
-{
-	return cam->CamTargetEntity && cam->CamTargetEntity->IsPed();
-}
-
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -143,7 +137,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 	if(DistOnGround > 10.0f)
 		DistOnGround = 10.0f;
 
-	if(IsLookingAtPed(this)){
+	if(CamTargetEntity && CamTargetEntity->IsPed()){
 		if(IsPlayerOnBoat())
 			StandingOnBoat = true;
 
