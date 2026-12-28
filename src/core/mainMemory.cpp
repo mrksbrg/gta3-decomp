@@ -101,6 +101,17 @@ PreAllocateAtomics(void **tmp)
 		RpAtomicDestroy((RpAtomic*)tmp[i]);
 }
 
+static void
+PreAllocateClumps(void **tmp)
+{
+	int i;
+
+	for(i = 0; i < NUM_PREALLOC_CLUMPS; i++)
+		tmp[i] = RpClumpCreate();
+	for(i = 0; i < NUM_PREALLOC_CLUMPS; i++)
+		RpClumpDestroy((RpClump*)tmp[i]);
+}
+
 void
 PreAllocateRwObjects(void)
 {
@@ -110,10 +121,7 @@ PreAllocateRwObjects(void)
 
 	PreAllocateAtomics(tmp);
 
-	for(i = 0; i < NUM_PREALLOC_CLUMPS; i++)
-		tmp[i] = RpClumpCreate();
-	for(i = 0; i < NUM_PREALLOC_CLUMPS; i++)
-		RpClumpDestroy((RpClump*)tmp[i]);
+	PreAllocateClumps(tmp);
 
 	for(i = 0; i < NUM_PREALLOC_FRAMES; i++)
 		tmp[i] = RwFrameCreate();
