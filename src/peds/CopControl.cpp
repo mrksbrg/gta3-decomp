@@ -255,6 +255,19 @@ ChaseOrPatrol(CCopPed *cop)
 		cop->ScanForCrimes();
 }
 
+static void
+ShootIfSeen(CCopPed *cop)
+{
+	bool dontShoot = RemoveIfNotSeen(cop);
+
+	if (!dontShoot) {
+		cop->bStopAndShoot = true;
+		cop->bKindaStayInSamePlace = true;
+		cop->bIsPointingGunAt = true;
+		cop->SetAttack(cop->m_pedInObjective);
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -306,12 +319,5 @@ CCopPed::ProcessControl(void)
 	if (!m_bStopAndShootDisabledZone)
 		return;
 
-	bool dontShoot = RemoveIfNotSeen(this);
-
-	if (!dontShoot) {
-		bStopAndShoot = true;
-		bKindaStayInSamePlace = true;
-		bIsPointingGunAt = true;
-		SetAttack(m_pedInObjective);
-	}
+	ShootIfSeen(this);
 }
