@@ -274,6 +274,27 @@ AreBothShocksJustDown(void)
 	return CPad::GetPad(0)->GetLeftShockJustDown() && CPad::GetPad(0)->GetRightShockJustDown();
 }
 
+void
+CRecordDataForChase::PlaceChaseCar(int32 i, float EndOfFrameTime)
+{
+	if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
+		int FlooredEOFTime = EndOfFrameTime;
+		RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][FlooredEOFTime], false);
+		CMatrix tmp;
+		float dp = EndOfFrameTime - FlooredEOFTime;
+		RestoreInfoForMatrix(tmp, &pBaseMemForCar[i][FlooredEOFTime + 1]);
+		pChaseCars[i]->GetRight() += (tmp.GetRight() - pChaseCars[i]->GetRight()) * dp;
+		pChaseCars[i]->GetForward() += (tmp.GetForward() - pChaseCars[i]->GetForward()) * dp;
+		pChaseCars[i]->GetUp() += (tmp.GetUp() - pChaseCars[i]->GetUp()) * dp;
+		pChaseCars[i]->GetMatrix().GetPosition() += (tmp.GetPosition() - pChaseCars[i]->GetPosition()) * dp;
+	}
+	else{
+		RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][CHASE_SCENE_FRAMES_IN_RECORDING - 1], true);
+		if (i == 0)
+			pChaseCars[i]->GetMatrix().GetPosition().z += 0.2f;
+	}
+}
+
 void CRecordDataForChase::PlayBackCarPositions(void)
 {
 	TimeMultiplier += CTimer::GetTimeStepNonClippedInSeconds();
@@ -281,22 +302,7 @@ void CRecordDataForChase::PlayBackCarPositions(void)
 	for (int i = 0; i < NUM_CHASE_CARS; i++) {
 		if (!pBaseMemForCar[i] || !pChaseCars[i])
 			continue;
-		if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
-			int FlooredEOFTime = EndOfFrameTime;
-			RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][FlooredEOFTime], false);
-			CMatrix tmp;
-			float dp = EndOfFrameTime - FlooredEOFTime;
-			RestoreInfoForMatrix(tmp, &pBaseMemForCar[i][FlooredEOFTime + 1]);
-			pChaseCars[i]->GetRight() += (tmp.GetRight() - pChaseCars[i]->GetRight()) * dp;
-			pChaseCars[i]->GetForward() += (tmp.GetForward() - pChaseCars[i]->GetForward()) * dp;
-			pChaseCars[i]->GetUp() += (tmp.GetUp() - pChaseCars[i]->GetUp()) * dp;
-			pChaseCars[i]->GetMatrix().GetPosition() += (tmp.GetPosition() - pChaseCars[i]->GetPosition()) * dp;
-		}
-		else{
-			RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][CHASE_SCENE_FRAMES_IN_RECORDING - 1], true);
-			if (i == 0)
-				pChaseCars[i]->GetMatrix().GetPosition().z += 0.2f;
-		}
+		PlaceChaseCar(i, EndOfFrameTime);
 		pChaseCars[i]->GetMatrix().UpdateRW();
 		pChaseCars[i]->UpdateRwFrame();
 		pChaseCars[i]->RemoveAndAdd();
