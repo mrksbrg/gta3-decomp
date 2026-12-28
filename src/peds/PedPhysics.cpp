@@ -127,6 +127,26 @@ SlowDownUnderWater(CPed *ped, const CVector &buoyancyImpulse, float &speedMult)
 	}
 }
 
+static void
+StepOntoDryLand(CPed *ped, CVector &pos, const CRGBA &color)
+{
+	if (ped->m_fHealth > 20.0f)
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 15.0f, PEDPIECE_TORSO, false);
+
+	if (ped->bIsInTheAir) {
+		RpAnimBlendClumpSetBlendDeltas(ped->GetClump(), ASSOC_PARTIAL, -1000.0f);
+		ped->bIsInTheAir = false;
+	}
+	pos.z = pos.z - 0.8f;
+#ifdef PC_PARTICLE
+	CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, color, true);
+#else
+	CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, CRGBA(0, 0, 0, 0), true);
+#endif
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->SetPedState(PED_IDLE);
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -166,21 +186,7 @@ CPed::ProcessBuoyancy(void)
 					bTryingToReachDryLand = false;
 					CVector pos = GetPosition();
 					if (PlacePedOnDryLand()) {
-						if (m_fHealth > 20.0f)
-							InflictDamage(nil, WEAPONTYPE_DROWNING, 15.0f, PEDPIECE_TORSO, false);
-
-						if (bIsInTheAir) {
-							RpAnimBlendClumpSetBlendDeltas(GetClump(), ASSOC_PARTIAL, -1000.0f);
-							bIsInTheAir = false;
-						}
-						pos.z = pos.z - 0.8f;
-#ifdef PC_PARTICLE
-						CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, color, true);
-#else
-						CParticleObject::AddObject(POBJECT_PED_WATER_SPLASH, pos, CVector(0.0f, 0.0f, 0.0f), 0.0f, 50, CRGBA(0, 0, 0, 0), true);
-#endif
-						m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-						SetPedState(PED_IDLE);
+						StepOntoDryLand(this, pos, color);
 						return;
 					}
 				}
