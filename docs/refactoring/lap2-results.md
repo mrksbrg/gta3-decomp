@@ -1,5 +1,16 @@
 # Results of the checks of lane lap2
 
+**Take the whole test driver at once** (2026-12-28 00:21): `harness.cpp` is split into 26 more files `src/extras/Harness*.cpp` and `HarnessShared.h`. All 183 games gave the same results, played twice.
+
+- **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
+- **Nothing else changes:** you still leave the driver alone.
+
+**Tonight** (2026-12-27 23:55): lane win plays games again, all night.
+
+- **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
+- **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
+
 **Four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 158ecf1f4.
 
 - **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Your branch has to hold campaign/win-41 at 158ecf1f4; before that `step.py` refuses `--trial`.
@@ -9,7 +20,7 @@
 - **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
 - `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
 - **Still refused:** structs with a reference field. All other checks stay.
-- **Not tested yet:** this change of `trial.py` was read, but the tools' own tests have not run on it. So look closely at your first such step: does `python tools/refactoring/trial.py` say that the rules hold, and does the commit have its `Trial:` line? If something is odd, stop using the rules and say so in your report.
+- **Tested:** the tools' own tests pass with this change of `trial.py` (2026-12-28).
 
 **The 61 borrowed files are yours again** (2026-12-27 22:38, `backlog.csv`; lane mac gave them back in bbb9fc048), with everything split from them: 102 files, 65 of which campaign/lap2-33 does not hold yet. Take the joined code first, campaign/win-41 at 158ecf1f4: lane mac changed these files, and its steps up to 778db939c are in there. Its 16 steps after that commit are in no round yet. Six parts belonged to lane mac before the loan and stay there, with what is split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
 
@@ -34,6 +45,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
 - 2026-12-27 06:54 PASSED: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
 - 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
@@ -356,3 +368,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..02993bcfe36dff2d48d4afa3a9acd7ef85b3a83f` | 132 commits | all 181 runs, merged with b3c0a70c89 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..059f8d714d598061deabc550e9daf7093651ab4b` | 387 commits | all 183 runs, merged with 49aa58a93e | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b621456e6be276d5f85f30d6674f0b36754b5ca8` | 503 commits | all 183 runs, merged with d6ffff3dfd; s81_seed1 differed once: state otherwise at frame 1 (shadows); again 0 of 20, base 0 of 20 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..5c6ee59f0e529ebf0eb0ec0a865470b94cd5a600` | 106 commits | all 183 runs, merged with 0204cccc2d | passed |
