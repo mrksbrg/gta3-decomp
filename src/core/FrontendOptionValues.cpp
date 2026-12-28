@@ -67,20 +67,23 @@ IsLeftJustPressed(void)
 }
 
 static void
+KeepRadioStationInRange(CMenuManager *menu, int lastStation)
+{
+	if (menu->m_PrefsRadioStation < HEAD_RADIO)
+		menu->m_PrefsRadioStation = lastStation;
+	if (menu->m_PrefsRadioStation > lastStation)
+		menu->m_PrefsRadioStation = HEAD_RADIO;
+}
+
+static void
 ChangeRadioStation(CMenuManager *menu, int changeValueBy)
 {
 	menu->m_PrefsRadioStation += changeValueBy;
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (menu->m_PrefsRadioStation < HEAD_RADIO)
-			menu->m_PrefsRadioStation = USERTRACK;
-		if (menu->m_PrefsRadioStation > USERTRACK)
-			menu->m_PrefsRadioStation = HEAD_RADIO;
+		KeepRadioStationInRange(menu, USERTRACK);
 	} else {
-		if (menu->m_PrefsRadioStation < HEAD_RADIO)
-			menu->m_PrefsRadioStation = CHATTERBOX;
-		if (menu->m_PrefsRadioStation > CHATTERBOX)
-			menu->m_PrefsRadioStation = HEAD_RADIO;
+		KeepRadioStationInRange(menu, CHATTERBOX);
 	}
 	menu->SaveSettings();
 	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
