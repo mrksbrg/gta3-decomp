@@ -97,17 +97,23 @@ IsSplashingNow(float pedSpeed)
 	return pedSpeed > 0.03f && CTimer::GetFrameCounter() % 2 == 0 && pedSpeed > 0.13f;
 }
 
+static void
+CountBloodyFootprints(CPed *ped)
+{
+	if (ped->bDoBloodyFootprints) {
+		if (ped->m_bloodyFootprintCountOrDeathTime > 0 && ped->m_bloodyFootprintCountOrDeathTime < 300) {
+			ped->m_bloodyFootprintCountOrDeathTime--;
+
+			if (ped->m_bloodyFootprintCountOrDeathTime == 0)
+				ped->bDoBloodyFootprints = false;
+		}
+	}
+}
+
 void
 CPed::PlayFootSteps(void)
 {
-	if (bDoBloodyFootprints) {
-		if (m_bloodyFootprintCountOrDeathTime > 0 && m_bloodyFootprintCountOrDeathTime < 300) {
-			m_bloodyFootprintCountOrDeathTime--;
-
-			if (m_bloodyFootprintCountOrDeathTime == 0)
-				bDoBloodyFootprints = false;
-		}
-	}
+	CountBloodyFootprints(this);
 
 	if (!bIsStanding)
 		return;
