@@ -735,6 +735,43 @@ ConfirmOption(CMenuManager *menu, bool &optionSelected)
 	}
 }
 
+static void
+RestoreDisplaySettings(CMenuManager *menu)
+{
+	menu->m_PrefsFrameLimiter = true;
+	menu->m_PrefsBrightness = 256;
+	menu->m_PrefsVsyncDisp = true;
+	menu->m_PrefsLOD = 1.2f;
+	menu->m_PrefsVsync = true;
+	CRenderer::ms_lodDistScale = 1.2f;
+#ifdef ASPECT_RATIO_SCALE
+	menu->m_PrefsUseWideScreen = AR_AUTO;
+#else
+	menu->m_PrefsUseWideScreen = false;
+#endif
+	menu->m_PrefsShowSubtitles = true;
+	menu->m_nDisplayVideoMode = menu->m_nPrefsVideoMode;
+#if GTA_VERSION >= GTA3_PC_11
+	if (_dwOperatingSystemVersion == OS_WIN98) {
+		CMBlur::BlurOn = false;
+		CMBlur::MotionBlurClose();
+	} else {
+		CMBlur::BlurOn = true;
+		CMBlur::MotionBlurOpen(Scene.camera);
+	}
+#else
+	CMBlur::BlurOn = true;
+#endif
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	extern void RestoreDefGraphics(int8);
+	extern void RestoreDefDisplay(int8);
+
+	RestoreDefGraphics(FEOPTION_ACTION_SELECT);
+	RestoreDefDisplay(FEOPTION_ACTION_SELECT);
+#endif
+	menu->SaveSettings();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1034,38 +1071,7 @@ CMenuManager::ProcessButtonPresses(void)
 					if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
 						RestoreSoundSettings(this);
 					} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
-						m_PrefsFrameLimiter = true;
-						m_PrefsBrightness = 256;
-						m_PrefsVsyncDisp = true;
-						m_PrefsLOD = 1.2f;
-						m_PrefsVsync = true;
-						CRenderer::ms_lodDistScale = 1.2f;
-#ifdef ASPECT_RATIO_SCALE
-						m_PrefsUseWideScreen = AR_AUTO;
-#else
-						m_PrefsUseWideScreen = false;
-#endif
-						m_PrefsShowSubtitles = true;
-						m_nDisplayVideoMode = m_nPrefsVideoMode;
-#if GTA_VERSION >= GTA3_PC_11
-						if (_dwOperatingSystemVersion == OS_WIN98) {
-							CMBlur::BlurOn = false;
-							CMBlur::MotionBlurClose();
-						} else {
-							CMBlur::BlurOn = true;
-							CMBlur::MotionBlurOpen(Scene.camera);
-						}
-#else
-						CMBlur::BlurOn = true;
-#endif
-#ifdef CUSTOM_FRONTEND_OPTIONS
-						extern void RestoreDefGraphics(int8);
-						extern void RestoreDefDisplay(int8);
-
-						RestoreDefGraphics(FEOPTION_ACTION_SELECT);
-						RestoreDefDisplay(FEOPTION_ACTION_SELECT);
-#endif
-						SaveSettings();
+						RestoreDisplaySettings(this);
 					} else if ((m_nCurrScreen != MENUPAGE_SKIN_SELECT_OLD) && (m_nCurrScreen == MENUPAGE_CONTROLLER_PC)) {
 						ControlsManager.MakeControllerActionsBlank();
 						ControlsManager.InitDefaultControlConfiguration();
