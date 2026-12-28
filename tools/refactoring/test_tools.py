@@ -5430,6 +5430,12 @@ class Enums(unittest.TestCase):
 class EverySwitch(unittest.TestCase):
     CONFIG = "#define GTA3_PC_10 1\n#define GTA3_PC_11 2\n#define GTA_VERSION GTA3_PC_11\n#define FIX_BUGS // yes\n#ifndef VANILLA_DEFINES\n#endif // VANILLA_DEFINES\n"
 
+    def test_a_version_that_config_h_refuses(self):
+        import everyswitch
+        more = "#if defined(MIRRORS) && GTA_VERSION < GTA3_PC_10\n#error MIRRORS can't be\n#endif\n"
+        self.assertIn("#if defined(MIRRORS) && GTA_VERSION < GTA3_PC_10\n#undef MIRRORS\n#endif", everyswitch.hooked(self.CONFIG + more, [], ["GTA3_PC_10"]))
+        self.assertIn("#error MIRRORS", everyswitch.hooked(self.CONFIG + more, [], []))  # without other versions it stays as it is
+
     def defined(self, *flags):
         """What a small preprocessor (#if of names only) leaves of config.h with these flags."""
         import everyswitch
