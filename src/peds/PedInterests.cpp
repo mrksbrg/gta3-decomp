@@ -200,13 +200,14 @@ BuyIceCreamNearby(CPed *ped)
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* veh = (CVehicle*)vehicles[i];
 
-		if (veh->GetModelIndex() == MI_MRWHOOP) {
-			if (veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED) {
-				if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
-					ped->SetObjective(OBJECTIVE_BUY_ICE_CREAM, veh);
-					return true;
-				}
-			}
+		if (veh->GetModelIndex() != MI_MRWHOOP)
+			continue;
+		if (veh->GetStatus() == STATUS_ABANDONED || veh->GetStatus() == STATUS_WRECKED)
+			continue;
+
+		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
+			ped->SetObjective(OBJECTIVE_BUY_ICE_CREAM, veh);
+			return true;
 		}
 	}
 	return false;
