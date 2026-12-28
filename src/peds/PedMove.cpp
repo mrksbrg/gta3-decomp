@@ -212,6 +212,22 @@ IsOnSteepCliff(CPed *ped)
 	return ped->m_nSurfaceTouched == SURFACE_STEEP_CLIFF && (ped->m_vecDamageNormal.x != 0.0f || ped->m_vecDamageNormal.y != 0.0f);
 }
 
+static void
+MoveWithBoat(CPed *ped, CVector2D &velocityOfSurface)
+{
+	// It seems R* didn't like m_vecOffsetFromPhysSurface for boats
+	CVector offsetToSurface = ped->GetPosition() - ped->m_pCurrentPhysSurface->GetPosition();
+	offsetToSurface.z -= FEET_OFFSET;
+
+	CVector surfaceMoveVelocity = ped->m_pCurrentPhysSurface->m_vecMoveSpeed;
+	CVector surfaceTurnVelocity = CrossProduct(ped->m_pCurrentPhysSurface->m_vecTurnSpeed, offsetToSurface);
+
+	// Also we use that weird formula instead of friction if it's boat
+	float slideMult = -ped->m_pCurrentPhysSurface->m_vecTurnSpeed.MagnitudeSqr();
+	velocityOfSurface = slideMult * offsetToSurface * CTimer::GetTimeStep() + (surfaceTurnVelocity + surfaceMoveVelocity);
+	ped->m_vecMoveSpeed.z = slideMult * offsetToSurface.z * CTimer::GetTimeStep() + (surfaceTurnVelocity.z + surfaceMoveVelocity.z);
+}
+
 void
 CPed::UpdatePosition(void)
 {
@@ -225,17 +241,7 @@ CPed::UpdatePosition(void)
 		CVector2D velocityOfSurface;
 		if (!IsPlayer() && IsStandingOnBoat(this)) {
 
-			// It seems R* didn't like m_vecOffsetFromPhysSurface for boats
-			CVector offsetToSurface = GetPosition() - m_pCurrentPhysSurface->GetPosition();
-			offsetToSurface.z -= FEET_OFFSET;
-
-			CVector surfaceMoveVelocity = m_pCurrentPhysSurface->m_vecMoveSpeed;
-			CVector surfaceTurnVelocity = CrossProduct(m_pCurrentPhysSurface->m_vecTurnSpeed, offsetToSurface);
-
-			// Also we use that weird formula instead of friction if it's boat
-			float slideMult = -m_pCurrentPhysSurface->m_vecTurnSpeed.MagnitudeSqr();
-			velocityOfSurface = slideMult * offsetToSurface * CTimer::GetTimeStep() + (surfaceTurnVelocity + surfaceMoveVelocity);
-			m_vecMoveSpeed.z = slideMult * offsetToSurface.z * CTimer::GetTimeStep() + (surfaceTurnVelocity.z + surfaceMoveVelocity.z);
+			MoveWithBoat(this, velocityOfSurface);
 		} else {
 			velocityOfSurface = m_pCurrentPhysSurface->GetSpeed(m_vecOffsetFromPhysSurface);
 		}
