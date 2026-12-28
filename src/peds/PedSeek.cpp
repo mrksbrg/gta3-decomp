@@ -150,6 +150,17 @@ TakePaceOfPartner(CPed *ped, eMoveState &nextMove)
 }
 
 static eMoveState
+GetPaceToSeekAlone(CPed *ped)
+{
+	eMoveState nextMove;
+	if (IsSeekingInAHurry(ped))
+		nextMove = PEDMOVE_RUN;
+	else
+		nextMove = PEDMOVE_WALK;
+	return nextMove;
+}
+
+static eMoveState
 GetPaceToSeek(CPed *ped, float seekPosDist)
 {
 	eMoveState nextMove = PEDMOVE_NONE;
@@ -163,10 +174,7 @@ GetPaceToSeek(CPed *ped, float seekPosDist)
 
 	} else if (ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
 
-		if (IsSeekingInAHurry(ped))
-			nextMove = PEDMOVE_RUN;
-		else
-			nextMove = PEDMOVE_WALK;
+		nextMove = GetPaceToSeekAlone(ped);
 
 	} else if (seekPosDist <= 2.0f) {
 
