@@ -299,11 +299,8 @@ IsSeekingPedInCar(CPed *ped)
 }
 
 static void
-KeepSeeking(CPed *ped, float seekPosDist, eMoveState &nextMove)
+TurnToSeekPos(CPed *ped, float seekPosDist, eMoveState &nextMove)
 {
-	if (ped->bIsRunning)
-		nextMove = PEDMOVE_RUN;
-
 	if (CTimer::GetTimeInMilliseconds() <= ped->m_nPedStateTimer) {
 
 		if (ped->m_actionX != 0.0f && ped->m_actionY != 0.0f) {
@@ -313,6 +310,15 @@ KeepSeeking(CPed *ped, float seekPosDist, eMoveState &nextMove)
 	} else {
 		HeadForSeekPos(ped, seekPosDist, nextMove);
 	}
+}
+
+static void
+KeepSeeking(CPed *ped, float seekPosDist, eMoveState &nextMove)
+{
+	if (ped->bIsRunning)
+		nextMove = PEDMOVE_RUN;
+
+	TurnToSeekPos(ped, seekPosDist, nextMove);
 
 	if (CanChangeMoveState(ped, nextMove)) {
 
