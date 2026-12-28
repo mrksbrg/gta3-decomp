@@ -222,6 +222,12 @@ MoveSliderWithKeys(CMenuManager *menu)
 	}
 }
 
+static bool
+IsWheelDownOnOptions(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetMouseWheelDownJustDown() && menu->m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS;
+}
+
 void
 CMenuManager::CheckDecrease(bool &decrease)
 {
@@ -232,7 +238,7 @@ CMenuManager::CheckDecrease(bool &decrease)
 #ifdef SCROLLABLE_PAGES
 		!SCREEN_HAS_AUTO_SCROLLBAR &&
 #endif
-		CPad::GetPad(0)->GetMouseWheelDownJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
+		IsWheelDownOnOptions(this)) {
 		decrease = true;
 		CheckSliderMovement(-1);
 		m_bShowMouse = true;
