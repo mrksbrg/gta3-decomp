@@ -295,6 +295,17 @@ LoadIslandCollision(void)
 		DMAudio.SetEffectsFadeVol(127);
 }
 
+static bool
+MustWaitToLoad(CVehicle *veh, const CVector &playerCoors)
+{
+	if(IsInTrain(veh)){
+		if(((CTrain*)veh)->m_nDoorState != TRAIN_DOOR_OPEN)
+			return true;
+	}else if(playerCoors.z < -4.0f && !CCullZones::DoINeedToLoadCollision())
+		return true;
+	return false;
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -312,10 +323,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	multipleLevels = false;
 
 	veh = FindPlayerVehicle();
-	if(IsInTrain(veh)){
-		if(((CTrain*)veh)->m_nDoorState != TRAIN_DOOR_OPEN)
-			return;
-	}else if(playerCoors.z < -4.0f && !CCullZones::DoINeedToLoadCollision())
+	if(MustWaitToLoad(veh, playerCoors))
 		return;
 
 	// Figure out whose level's collisions we're most likely to be interested in
