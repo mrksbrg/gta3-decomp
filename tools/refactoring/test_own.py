@@ -1,0 +1,129 @@
+#!/usr/bin/env python
+"""Tests of own.py: that step.py, everybranch.py and unproven.py ask the checks of Recipes T, J and W. No game, no compiler."""
+import os
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import constants  # noqa: E402
+import everybranch  # noqa: E402
+import guard  # noqa: E402
+import identical  # noqa: E402
+import machine  # noqa: E402
+import names  # noqa: E402
+import own  # noqa: E402
+import step  # noqa: E402
+import test_commandtable as commands  # noqa: E402
+import test_constants as values  # noqa: E402
+import test_oneof as chains  # noqa: E402
+import trial  # noqa: E402
+import unproven  # noqa: E402
+
+FILE = "src/control/Some.cpp"
+CASES = {"J": (commands.OLD, commands.NEW, commands.FAULTS), "W": (values.OLD, values.NEW, values.FAULTS), "O": (chains.OLD, chains.NEW, chains.FAULTS)}
+
+# A draft that was refused (ParticleInitialise.cpp): a type without a case left the entry alone, and the table would now read its field
+RASTER_OLD = """static void
+ChooseRaster(tParticleSystemData *entry, int32 type)
+{
+	switch ( type )
+	{
+		case PARTICLE_BLOOD:
+			entry->m_ppRaster = &gpBloodRaster;
+			break;
+
+		case PARTICLE_GUNSMOKE:
+		case PARTICLE_SPLASH:
+			entry->m_ppRaster = nil;
+			break;
+	}
+}
+"""
+RASTER_NEW = """static const ValueRow<int32, RwRaster**> RastersOfTypes[] = {
+	{ PARTICLE_BLOOD, &gpBloodRaster },
+	{ PARTICLE_GUNSMOKE, nil },
+	{ PARTICLE_SPLASH, nil },
+};
+
+static void
+ChooseRaster(tParticleSystemData *entry, int32 type)
+{
+	entry->m_ppRaster = FindValue<int32, RwRaster**>(RastersOfTypes, type, entry->m_ppRaster);
+}
+"""
+
+
+def asked(recipe, old, new, what, *args, windows=False, file=FILE):
+    """What a tool says of a step with these texts"""
+    with mock.patch.object(trial, "texts", lambda f, base, tip: (old, new)), mock.patch.object(names, "classes", lambda commit: commands.KNOWN), \
+            mock.patch.object(machine, "WINDOWS", windows), mock.patch.object(identical, "other_home", lambda *a: None), mock.patch("oneof.loose_macros", lambda *a: []):
+        return what(*args)
+
+
+class Own(unittest.TestCase):
+    def test_every_recipe_is_known(self):
+        said = step.recipes()
+        for r, tool in own.RECIPES.items():
+            self.assertIn(r, said)  # the playbook
+            self.assertIn(r, unproven.RECIPES)
+            self.assertIn(r, own.WHAT)
+            self.assertTrue(os.path.exists(os.path.join(machine.REPO, "tools", "refactoring", tool)))
+            self.assertNotIn(r, step.MANY_FUNCTIONS)
+
+    def test_the_same_and_planted_faults(self):
+        for r, (old, new, faults) in CASES.items():
+            self.assertEqual([], asked(r, old, new, own.problems, r, [FILE]))
+            self.assertEqual(([], own.RECIPES[r]), asked(r, old, new, everybranch.check, [FILE], "HEAD", None, r))
+            for a, b in faults:
+                wrong = new.replace(a, b, 1)
+                self.assertNotEqual([], asked(r, old, wrong, own.problems, r, [FILE]), (r, a, b))
+            self.assertNotEqual([], asked(r, old, wrong, everybranch.check, [FILE], "HEAD", None, r)[0])
+
+    def test_judge(self):
+        with mock.patch("leftout.of", lambda *a: []), mock.patch("unplayed.of", lambda *a: []), mock.patch("unused.of", lambda *a: []):
+            for r, (old, new, faults) in CASES.items():
+                no, why, read = asked(r, old, new, unproven.judge, [FILE], "HEAD", None, r)
+                self.assertEqual(([], []), (no, read))
+                self.assertIn(own.WHAT[r], why)
+                no, why, _ = asked(r, old, new.replace(*faults[0]), unproven.judge, [FILE], "HEAD", None, r)
+                self.assertEqual((True, ""), (bool(no), why))
+
+    def test_the_program_decides_where_it_can_run(self):
+        for said, no in ((([], "every input"), []), ((["another result"], "x"), ["another result"])):
+            with mock.patch.object(constants, "played", lambda *a: said):
+                bad, why = asked("W", values.OLD, values.NEW, own.proof, "W", [FILE], windows=True)
+            self.assertEqual(no, [b.split(": ", 1)[1] for b in bad])
+            self.assertEqual(not no, "every input" in why)
+
+        def away(*a):
+            raise constants.NotBuilt("not there")
+        with mock.patch.object(constants, "played", away):
+            bad, why = asked("W", values.OLD, values.NEW, own.proof, "W", [FILE], windows=True)
+        self.assertEqual([], bad)
+        self.assertIn("as the played build leaves it out", why)
+        with mock.patch.object(constants, "played", mock.Mock(side_effect=constants.Refused("no"))):
+            self.assertNotEqual([], asked("W", values.OLD, values.NEW, own.proof, "W", [FILE], windows=True)[0])
+
+    def test_the_draft_that_reads_more_than_before(self):
+        bad = asked("W", RASTER_OLD, RASTER_NEW, own.problems, "W", [FILE])
+        self.assertIn("entry -> m_ppRaster is now read for every input", " ".join(bad))
+        # with a default the old field is not read, and the same table is right
+        old = RASTER_OLD.replace("\t}\n}\n", "\t\tdefault:\n\t\t\tentry->m_ppRaster = nil;\n\t\t\tbreak;\n\t}\n}\n")
+        self.assertEqual([], asked("W", old, RASTER_NEW.replace("type, entry->m_ppRaster)", "type, nil)"), own.problems, "W", [FILE]))
+
+    def test_nothing_else_may_change(self):
+        for r in ("J", "W", "O"):
+            self.assertNotEqual([], own.problems(r, []))
+            self.assertNotEqual([], asked(r, "", "int a;\n", own.problems, r, ["src/control/New.cpp"]))
+            self.assertNotEqual([], asked(r, "int a;\n", "int b;\n", own.problems, r, ["src/control/Some.h"]))
+
+    def test_step_asks(self):
+        with open(os.path.join(guard.REPO, "tools", "refactoring", "step.py"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("own.problems(a.recipe, files) if may_be_unproven else", text)
+        self.assertNotIn("phrases.", text)
+
+
+if __name__ == "__main__":
+    unittest.main(warnings="ignore")

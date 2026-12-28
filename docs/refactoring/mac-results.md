@@ -1,3 +1,12 @@
+**Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Merge `campaign/win-01` from the commit that brings this line; `step.py` takes them from there on.
+
+- **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
+- **W, Value Table:** a `switch` that only gives constants becomes a table of values. `draft_valuetable.py` writes a first draft. First try: `PickupGoods.cpp` 9.02 to 9.36.
+- **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
+- **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
+- **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
+- **Two more follow** when the tools can check them: values (V) and results (R) in a small struct. Until then `step.py` refuses them.
+
 **The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
 
 **About half of your files went to lane lap2, which had no work left** (2026-12-28 08:44, `backlog.csv`): 159 files below 10 with 130 missing points. You keep 90 with 146.

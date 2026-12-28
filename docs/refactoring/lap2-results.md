@@ -1,5 +1,15 @@
 # Results of the checks of lane lap2
 
+**Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Merge `campaign/win-01` from the commit that brings this line; `step.py` takes them from there on.
+
+- **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
+- **W, Value Table:** a `switch` that only gives constants becomes a table of values. `draft_valuetable.py` writes a first draft. First try: `PickupGoods.cpp` 9.02 to 9.36.
+- **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
+- **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
+- **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
+- **Two more follow** when the tools can check them: values (V) and results (R) in a small struct. Until then `step.py` refuses them.
+- **`Script6.cpp` and the files named `Script...Commands...` needn't wait any longer.** `Script6.cpp` has to be split before its command table.
+
 **New work for you: 159 files of lane mac below 10, with 130 missing points** (2026-12-28 08:44). They are yours in `backlog.csv`, with everything split from them.
 
 - **Start now.** Your own tip, campaign/lap2-38 at 615dd0b38, holds the newest code of all of them. Take only `campaign/win-01` first, for `backlog.csv`, the maps and the tools.
