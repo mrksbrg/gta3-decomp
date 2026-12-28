@@ -209,6 +209,21 @@ void CReplay::EnableReplays(void)
 }
 
 void
+CReplay::UseKeysWhileRecording(void)
+{
+	if (CPad::GetPad(0)->GetFJustDown(0))
+		TriggerPlayback({ REPLAYCAMMODE_ASSTORED, 0.0f, 0.0f, 0.0f }, false);
+	if (CPad::GetPad(0)->GetFJustDown(1))
+		SaveReplayToHD();
+	if (CPad::GetPad(0)->GetFJustDown(2))
+		PlayReplayFromHD();
+#ifdef USE_BETA_REPLAY_MODE
+	if (CPad::GetPad(0)->GetFJustDown(3))
+		TriggerPlaybackLastCoupleOfSeconds(5000, REPLAYCAMMODE_TOPDOWN, 0.0f, 0.0f, 0.0f, 4);
+#endif
+}
+
+void
 CReplay::UseReplayKeys(void)
 {
 	if (Mode == MODE_PLAYBACK){
@@ -216,16 +231,7 @@ CReplay::UseReplayKeys(void)
 			FinishPlayback();
 	}
 	else if (Mode == MODE_RECORD){
-		if (CPad::GetPad(0)->GetFJustDown(0))
-			TriggerPlayback({ REPLAYCAMMODE_ASSTORED, 0.0f, 0.0f, 0.0f }, false);
-		if (CPad::GetPad(0)->GetFJustDown(1))
-			SaveReplayToHD();
-		if (CPad::GetPad(0)->GetFJustDown(2))
-			PlayReplayFromHD();
-#ifdef USE_BETA_REPLAY_MODE
-		if (CPad::GetPad(0)->GetFJustDown(3))
-			TriggerPlaybackLastCoupleOfSeconds(5000, REPLAYCAMMODE_TOPDOWN, 0.0f, 0.0f, 0.0f, 4);
-#endif
+		UseKeysWhileRecording();
 	}
 }
 
