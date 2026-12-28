@@ -29,6 +29,14 @@ static float BlendLogarithmic(float start, float finish, float flInvRatio, float
 		return (float)exp( (log(start) * flInvRatio) + (log(finish) * flRatio) );
 }
 
+static float BlendLinear(float start, float finish, float flInvRatio, float flRatio)
+{
+	if (start == finish)
+		return start;
+	else
+		return (start * flInvRatio) + (finish * flRatio);
+}
+
 /*
 	EAX3ListenerInterpolate
 	lpStart			- Initial EAX 3 Listener parameters
@@ -73,10 +81,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	lpResult->flEnvironmentSize = BlendLogarithmic(lpStart->flEnvironmentSize, lpFinish->flEnvironmentSize, flInvRatio, flRatio);
 	
 	// Environment Diffusion
-	if (lpStart->flEnvironmentDiffusion == lpFinish->flEnvironmentDiffusion)
-		lpResult->flEnvironmentDiffusion = lpStart->flEnvironmentDiffusion;
-	else
-		lpResult->flEnvironmentDiffusion = (lpStart->flEnvironmentDiffusion * flInvRatio) + (lpFinish->flEnvironmentDiffusion * flRatio);
+	lpResult->flEnvironmentDiffusion = BlendLinear(lpStart->flEnvironmentDiffusion, lpFinish->flEnvironmentDiffusion, flInvRatio, flRatio);
 	
 	// Room
 	if (lpStart->lRoom == lpFinish->lRoom)
@@ -181,25 +186,16 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	lpResult->flEchoTime = BlendLogarithmic(lpStart->flEchoTime, lpFinish->flEchoTime, flInvRatio, flRatio);
 	
 	// Echo Depth
-	if (lpStart->flEchoDepth == lpFinish->flEchoDepth)
-		lpResult->flEchoDepth = lpStart->flEchoDepth;
-	else
-		lpResult->flEchoDepth = (lpStart->flEchoDepth * flInvRatio) + (lpFinish->flEchoDepth * flRatio);
+	lpResult->flEchoDepth = BlendLinear(lpStart->flEchoDepth, lpFinish->flEchoDepth, flInvRatio, flRatio);
 
 	// Modulation Time
 	lpResult->flModulationTime = BlendLogarithmic(lpStart->flModulationTime, lpFinish->flModulationTime, flInvRatio, flRatio);
 	
 	// Modulation Depth
-	if (lpStart->flModulationDepth == lpFinish->flModulationDepth)
-		lpResult->flModulationDepth = lpStart->flModulationDepth;
-	else
-		lpResult->flModulationDepth = (lpStart->flModulationDepth * flInvRatio) + (lpFinish->flModulationDepth * flRatio);
+	lpResult->flModulationDepth = BlendLinear(lpStart->flModulationDepth, lpFinish->flModulationDepth, flInvRatio, flRatio);
 	
 	// Air Absorption HF
-	if (lpStart->flAirAbsorptionHF == lpFinish->flAirAbsorptionHF)
-		lpResult->flAirAbsorptionHF = lpStart->flAirAbsorptionHF;
-	else
-		lpResult->flAirAbsorptionHF = (lpStart->flAirAbsorptionHF * flInvRatio) + (lpFinish->flAirAbsorptionHF * flRatio);
+	lpResult->flAirAbsorptionHF = BlendLinear(lpStart->flAirAbsorptionHF, lpFinish->flAirAbsorptionHF, flInvRatio, flRatio);
 	
 	// HF Reference
 	lpResult->flHFReference = BlendLogarithmic(lpStart->flHFReference, lpFinish->flHFReference, flInvRatio, flRatio);
@@ -208,10 +204,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	lpResult->flLFReference = BlendLogarithmic(lpStart->flLFReference, lpFinish->flLFReference, flInvRatio, flRatio);
 	
 	// Room Rolloff Factor
-	if (lpStart->flRoomRolloffFactor == lpFinish->flRoomRolloffFactor)
-		lpResult->flRoomRolloffFactor = lpStart->flRoomRolloffFactor;
-	else
-		lpResult->flRoomRolloffFactor = (lpStart->flRoomRolloffFactor * flInvRatio) + (lpFinish->flRoomRolloffFactor * flRatio);
+	lpResult->flRoomRolloffFactor = BlendLinear(lpStart->flRoomRolloffFactor, lpFinish->flRoomRolloffFactor, flInvRatio, flRatio);
 	
 	// Flags
 	lpResult->ulFlags = (lpStart->ulFlags & lpFinish->ulFlags);
