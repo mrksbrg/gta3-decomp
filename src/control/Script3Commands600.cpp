@@ -596,17 +596,23 @@ SetCarOnlyDamagedByPlayer(CRunningScript *script, int32)
 	return script->SetCarOnlyDamagedByPlayer();
 }
 
+static void
+SetProofs(CEntity *entity)
+{
+	entity->bBulletProof = (ScriptParams[1] != 0);
+	entity->bFireProof = (ScriptParams[2] != 0);
+	entity->bExplosionProof = (ScriptParams[3] != 0);
+	entity->bCollisionProof = (ScriptParams[4] != 0);
+	entity->bMeleeProof = (ScriptParams[5] != 0);
+}
+
 static int8
 SetCharProofs(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 6);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	pPed->bBulletProof = (ScriptParams[1] != 0);
-	pPed->bFireProof = (ScriptParams[2] != 0);
-	pPed->bExplosionProof = (ScriptParams[3] != 0);
-	pPed->bCollisionProof = (ScriptParams[4] != 0);
-	pPed->bMeleeProof = (ScriptParams[5] != 0);
+	SetProofs(pPed);
 	return 0;
 }
 
@@ -616,11 +622,7 @@ SetCarProofs(CRunningScript *script, int32)
 	script->CollectParameters(&script->m_nIp, 6);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
-	pVehicle->bBulletProof = (ScriptParams[1] != 0);
-	pVehicle->bFireProof = (ScriptParams[2] != 0);
-	pVehicle->bExplosionProof = (ScriptParams[3] != 0);
-	pVehicle->bCollisionProof = (ScriptParams[4] != 0);
-	pVehicle->bMeleeProof = (ScriptParams[5] != 0);
+	SetProofs(pVehicle);
 	return 0;
 }
 
