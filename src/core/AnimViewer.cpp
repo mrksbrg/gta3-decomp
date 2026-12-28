@@ -441,6 +441,15 @@ ProcessOtherPedButtons(CPad *pad, int modelId, int &nextModelId)
 	}
 }
 
+static void
+ProcessButtonsWithoutPed(CPad *pad, CBaseModelInfo *modelInfo, int modelId, int &nextModelId)
+{
+	if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
+
+		ProcessVehicleButtons(pad, modelId, nextModelId);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -505,10 +514,8 @@ CAnimViewer::Update(void)
 
 			} else
 				ProcessOtherPedButtons(pad, modelId, nextModelId);
-		} else if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
-
-			ProcessVehicleButtons(pad, modelId, nextModelId);
-		}
+		} else
+			ProcessButtonsWithoutPed(pad, modelInfo, modelId, nextModelId);
 	}
 
 	ChangeModel(pad, modelId, nextModelId);
