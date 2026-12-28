@@ -637,6 +637,17 @@ IsTakingWheel(CPed *ped)
 	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK;
 }
 
+static void
+EndCarJacking(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		|| ped->m_nPedState == PED_CARJACK
+#endif
+		)
+		veh->bIsBeingCarJacked = false;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -669,12 +680,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (ped->m_nPedType == PEDTYPE_PROSTITUTE) {
 		StartServiceInCar(ped, veh);
 	}
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
-#if defined VC_PED_PORTS || defined FIX_BUGS
-		|| ped->m_nPedState == PED_CARJACK
-#endif
-		)
-		veh->bIsBeingCarJacked = false;
+	EndCarJacking(ped, veh);
 
 	EndGettingIn(ped, veh);
 
