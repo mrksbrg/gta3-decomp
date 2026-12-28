@@ -45,18 +45,18 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, const WeavingCar &car, 
 	}
 }
 
-void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, const WeavingCar &car, const SearchArea &area, const WeaveAngles &angles)
+void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CPed* pPed = (CPed*)pNode->item;
-		if (IsSkippedWhenWeaving(pPed, car.pTarget))
+		if (IsSkippedWhenWeaving(pPed, pTarget))
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pPed->GetPosition(), area.x_inf, area.y_inf, area.x_sup, area.y_sup) ||
-			Abs(pPed->GetPosition().z - car.pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
+		if (IsOutsideArea(pPed->GetPosition(), x_inf, y_inf, x_sup, y_sup) ||
+			Abs(pPed->GetPosition().z - pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
-		if (pPed->m_pCurSurface != car.pVehicle)
-			WeaveForPed(pPed, car.pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+		if (pPed->m_pCurSurface != pVehicle)
+			WeaveForPed(pPed, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
 	}
 
 }
