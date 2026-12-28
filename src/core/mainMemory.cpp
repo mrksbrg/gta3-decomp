@@ -90,6 +90,17 @@ extern wchar gUString[256];
 #define NUM_PREALLOC_MATERIALS 3300
 bool preAlloc;
 
+static void
+PreAllocateAtomics(void **tmp)
+{
+	int i;
+
+	for(i = 0; i < NUM_PREALLOC_ATOMICS; i++)
+		tmp[i] = RpAtomicCreate();
+	for(i = 0; i < NUM_PREALLOC_ATOMICS; i++)
+		RpAtomicDestroy((RpAtomic*)tmp[i]);
+}
+
 void
 PreAllocateRwObjects(void)
 {
@@ -97,10 +108,7 @@ PreAllocateRwObjects(void)
 	void **tmp = new void*[0x8000];
 	preAlloc = true;
 
-	for(i = 0; i < NUM_PREALLOC_ATOMICS; i++)
-		tmp[i] = RpAtomicCreate();
-	for(i = 0; i < NUM_PREALLOC_ATOMICS; i++)
-		RpAtomicDestroy((RpAtomic*)tmp[i]);
+	PreAllocateAtomics(tmp);
 
 	for(i = 0; i < NUM_PREALLOC_CLUMPS; i++)
 		tmp[i] = RpClumpCreate();
