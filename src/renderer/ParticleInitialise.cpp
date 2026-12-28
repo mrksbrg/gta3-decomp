@@ -248,147 +248,89 @@ LoadTexture(RwTexture *&texture, RwRaster *&raster, const char *name)
 static void
 ChooseRaster(tParticleSystemData *entry, int32 type)
 {
-	switch ( type )
+	struct tParticleRaster
 	{
-		case PARTICLE_BLOOD:
-			entry->m_ppRaster = &gpBloodRaster;
-			break;
+		int32 type;
+		RwRaster **ppRaster;
+	};
+	static const tParticleRaster aParticleRasters[] = {
+		{ PARTICLE_BLOOD, &gpBloodRaster },
+		{ PARTICLE_BLOOD_SMALL, &gpBloodSmallRaster },
+		{ PARTICLE_BLOOD_SPURT, &gpBloodSmallRaster },
+		{ PARTICLE_DEBRIS2, &gpGungeRaster },
+		{ PARTICLE_GUNFLASH, gpGunFlashRaster },
+		{ PARTICLE_GUNFLASH_NOANIM, gpGunFlashRaster },
+		{ PARTICLE_GUNSMOKE, nil },
+		{ PARTICLE_SPLASH, nil },
+		{ PARTICLE_FLAME, &gpFlame1Raster },
+		{ PARTICLE_CARFLAME, &gpFlame1Raster },
+		{ PARTICLE_FIREBALL, &gpFlame5Raster },
+		{ PARTICLE_RAIN_SPLASH, gpRainSplashRaster },
+		{ PARTICLE_RAIN_SPLASH_BIGGROW, gpRainSplashRaster },
+		{ PARTICLE_RAIN_SPLASHUP, gpRainSplashupRaster },
+		{ PARTICLE_WATERSPRAY, gpWatersprayRaster },
+		{ PARTICLE_SHARD, gpRainDropRaster },
+		{ PARTICLE_RAINDROP, gpRainDropRaster },
+		{ PARTICLE_RAINDROP_2D, gpRainDropRaster },
+		{ PARTICLE_EXPLOSION_MEDIUM, gpExplosionMediumRaster },
+		{ PARTICLE_EXPLOSION_LARGE, gpExplosionMediumRaster },
+		{ PARTICLE_EXPLOSION_MFAST, gpExplosionMediumRaster },
+		{ PARTICLE_EXPLOSION_LFAST, gpExplosionMediumRaster },
+		{ PARTICLE_BOAT_WAKE, &gpWakeOldRaster },
+		{ PARTICLE_CAR_SPLASH, gpCarSplashRaster },
+		{ PARTICLE_WATER_HYDRANT, gpCarSplashRaster },
+		{ PARTICLE_PED_SPLASH, gpCarSplashRaster },
+		{ PARTICLE_SPARK, &gpRainDropSmallRaster },
+		{ PARTICLE_SPARK_SMALL, &gpRainDropSmallRaster },
+		{ PARTICLE_RAINDROP_SMALL, &gpRainDropSmallRaster },
+		{ PARTICLE_HELI_ATTACK, &gpRainDropSmallRaster },
+		{ PARTICLE_DEBRIS, &gpLeafRaster },
+		{ PARTICLE_TREE_LEAVES, &gpLeafRaster },
+		{ PARTICLE_CAR_DEBRIS, gpCarDebrisRaster },
+		{ PARTICLE_HELI_DEBRIS, gpCarDebrisRaster },
+		{ PARTICLE_WHEEL_DIRT, gpSmoke2Raster },
+		{ PARTICLE_STEAM2, gpSmoke2Raster },
+		{ PARTICLE_STEAM_NY, gpSmoke2Raster },
+		{ PARTICLE_STEAM_NY_SLOWMOTION, gpSmoke2Raster },
+		{ PARTICLE_ENGINE_STEAM, gpSmoke2Raster },
+		{ PARTICLE_BOAT_THRUSTJET, gpSmoke2Raster },
+		{ PARTICLE_PEDFOOT_DUST, gpSmoke2Raster },
+		{ PARTICLE_EXHAUST_FUMES, gpSmoke2Raster },
+		{ PARTICLE_GUNSMOKE2, gpRubberRaster },
+		{ PARTICLE_RUBBER_SMOKE, gpRubberRaster },
+		{ PARTICLE_CARCOLLISION_DUST, &gpCollisionSmokeRaster },
+		{ PARTICLE_BURNINGRUBBER_SMOKE, &gpCollisionSmokeRaster },
+		{ PARTICLE_WHEEL_WATER, gpSmokeRaster },
+		{ PARTICLE_WATER, gpSmokeRaster },
+		{ PARTICLE_SMOKE, gpSmokeRaster },
+		{ PARTICLE_SMOKE_SLOWMOTION, gpSmokeRaster },
+		{ PARTICLE_GARAGEPAINT_SPRAY, gpSmokeRaster },
+		{ PARTICLE_STEAM, gpSmokeRaster },
+		{ PARTICLE_BOAT_SPLASH, gpSmokeRaster },
+		{ PARTICLE_WATER_CANNON, gpSmokeRaster },
+		{ PARTICLE_EXTINGUISH_STEAM, gpSmokeRaster },
+		{ PARTICLE_HELI_DUST, gpSmokeRaster },
+		{ PARTICLE_PAINT_SMOKE, gpSmokeRaster },
+		{ PARTICLE_BULLETHIT_SMOKE, gpSmokeRaster },
+		{ PARTICLE_GUNSHELL_FIRST, &gpGunShellRaster },
+		{ PARTICLE_GUNSHELL, &gpGunShellRaster },
+		{ PARTICLE_GUNSHELL_BUMP1, &gpGunShellRaster },
+		{ PARTICLE_GUNSHELL_BUMP2, &gpGunShellRaster },
+		{ PARTICLE_ENGINE_SMOKE, &gpCloudRaster4 },
+		{ PARTICLE_ENGINE_SMOKE2, &gpCloudRaster4 },
+		{ PARTICLE_CARFLAME_SMOKE, &gpCloudRaster4 },
+		{ PARTICLE_FIREBALL_SMOKE, &gpCloudRaster4 },
+		{ PARTICLE_TEST, &gpCloudRaster4 },
+		{ PARTICLE_BIRD_FRONT, gpBirdfrontRaster },
+	};
 
-		case PARTICLE_BLOOD_SMALL:
-		case PARTICLE_BLOOD_SPURT:
-			entry->m_ppRaster = &gpBloodSmallRaster;
-			break;
-
-		case PARTICLE_DEBRIS2:
-			entry->m_ppRaster = &gpGungeRaster;
-			break;
-
-		case PARTICLE_GUNFLASH:
-		case PARTICLE_GUNFLASH_NOANIM:
-			entry->m_ppRaster = gpGunFlashRaster;
-			break;
-
-		case PARTICLE_GUNSMOKE:
-		case PARTICLE_SPLASH:
-			entry->m_ppRaster = nil;
-			break;
-
-		case PARTICLE_FLAME:
-		case PARTICLE_CARFLAME:
-			entry->m_ppRaster = &gpFlame1Raster;
-			break;
-
-		case PARTICLE_FIREBALL:
-			entry->m_ppRaster = &gpFlame5Raster;
-			break;
-
-		case PARTICLE_RAIN_SPLASH:
-		case PARTICLE_RAIN_SPLASH_BIGGROW:
-			entry->m_ppRaster = gpRainSplashRaster;
-			break;
-
-		case PARTICLE_RAIN_SPLASHUP:
-			entry->m_ppRaster = gpRainSplashupRaster;
-			break;
-
-		case PARTICLE_WATERSPRAY:
-			entry->m_ppRaster = gpWatersprayRaster;
-			break;
-
-		case PARTICLE_SHARD:
-		case PARTICLE_RAINDROP:
-		case PARTICLE_RAINDROP_2D:
-			entry->m_ppRaster = gpRainDropRaster;
-			break;
-
-		case PARTICLE_EXPLOSION_MEDIUM:
-		case PARTICLE_EXPLOSION_LARGE:
-		case PARTICLE_EXPLOSION_MFAST:
-		case PARTICLE_EXPLOSION_LFAST:
-			entry->m_ppRaster = gpExplosionMediumRaster;
-			break;
-
-		case PARTICLE_BOAT_WAKE:
-			entry->m_ppRaster = &gpWakeOldRaster;
-			break;
-
-		case PARTICLE_CAR_SPLASH:
-		case PARTICLE_WATER_HYDRANT:
-		case PARTICLE_PED_SPLASH:
-			entry->m_ppRaster = gpCarSplashRaster;
-			break;
-
-		case PARTICLE_SPARK:
-		case PARTICLE_SPARK_SMALL:
-		case PARTICLE_RAINDROP_SMALL:
-		case PARTICLE_HELI_ATTACK:
-			entry->m_ppRaster = &gpRainDropSmallRaster;
-			break;
-
-		case PARTICLE_DEBRIS:
-		case PARTICLE_TREE_LEAVES:
-			entry->m_ppRaster = &gpLeafRaster;
-			break;
-
-		case PARTICLE_CAR_DEBRIS:
-		case PARTICLE_HELI_DEBRIS:
-			entry->m_ppRaster = gpCarDebrisRaster;
-			break;
-
-		case PARTICLE_WHEEL_DIRT:
-		case PARTICLE_STEAM2:
-		case PARTICLE_STEAM_NY:
-		case PARTICLE_STEAM_NY_SLOWMOTION:
-		case PARTICLE_ENGINE_STEAM:
-		case PARTICLE_BOAT_THRUSTJET:
-		case PARTICLE_PEDFOOT_DUST:
-		case PARTICLE_EXHAUST_FUMES:
-			entry->m_ppRaster = gpSmoke2Raster;
-			break;
-
-		case PARTICLE_GUNSMOKE2:
-		case PARTICLE_RUBBER_SMOKE:
-			entry->m_ppRaster = gpRubberRaster;
-			break;
-
-		case PARTICLE_CARCOLLISION_DUST:
-		case PARTICLE_BURNINGRUBBER_SMOKE:
-			entry->m_ppRaster = &gpCollisionSmokeRaster;
-			break;
-
-		case PARTICLE_WHEEL_WATER:
-		case PARTICLE_WATER:
-		case PARTICLE_SMOKE:
-		case PARTICLE_SMOKE_SLOWMOTION:
-		case PARTICLE_GARAGEPAINT_SPRAY:
-		case PARTICLE_STEAM:
-		case PARTICLE_BOAT_SPLASH:
-		case PARTICLE_WATER_CANNON:
-		case PARTICLE_EXTINGUISH_STEAM:
-		case PARTICLE_HELI_DUST:
-		case PARTICLE_PAINT_SMOKE:
-		case PARTICLE_BULLETHIT_SMOKE:
-			entry->m_ppRaster = gpSmokeRaster;
-			break;
-
-		case PARTICLE_GUNSHELL_FIRST:
-		case PARTICLE_GUNSHELL:
-		case PARTICLE_GUNSHELL_BUMP1:
-		case PARTICLE_GUNSHELL_BUMP2:
-			entry->m_ppRaster = &gpGunShellRaster;
-			break;
-
-		case PARTICLE_ENGINE_SMOKE:
-		case PARTICLE_ENGINE_SMOKE2:
-		case PARTICLE_CARFLAME_SMOKE:
-		case PARTICLE_FIREBALL_SMOKE:
-		case PARTICLE_TEST:
-			entry->m_ppRaster = &gpCloudRaster4;
-			break;
-
-		case PARTICLE_BIRD_FRONT:
-			entry->m_ppRaster = gpBirdfrontRaster;
-			break;
+	for ( const tParticleRaster &particle : aParticleRasters )
+	{
+		if ( particle.type == type )
+		{
+			entry->m_ppRaster = particle.ppRaster;
+			return;
+		}
 	}
 }
 
