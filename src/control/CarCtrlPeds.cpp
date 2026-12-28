@@ -168,37 +168,54 @@ FindSideLength(CVehicle* pVehicle)
 	return sideLength;
 }
 
+struct CLookForPeds
+{
+	float x_inf;
+	float y_inf;
+	float x_sup;
+	float y_sup;
+	float frontOffset;
+	float frontSafe;
+	float curSpeed;
+};
+
+static void
+SlowCarDownForPed(CPed *pPed, CVehicle *pVehicle, const CLookForPeds &look, float *pSpeed)
+{
+	if (IsScannedOrWithoutCollision(pPed))
+		return;
+	pPed->m_scanCode = CWorld::GetCurrentScanCode();
+	CVector vecPedPos = pPed->GetPosition();
+	if (IsOutsideArea(vecPedPos, look.x_inf, look.y_inf, look.x_sup, look.y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
+		return;
+	CVector vecToPed = vecPedPos - pVehicle->GetPosition();
+	float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
+	float dotVelocity = DotProduct(pVehicle->GetForward(), pVehicle->GetMoveSpeed());
+	if (dotDirection <= look.frontOffset) /* If already run him over, don't care */
+		return;
+	float distanceUntilHit = dotDirection - look.frontOffset;
+	float movementTowardsPedPerSecond = GAME_SPEED_TO_METERS_PER_SECOND * dotVelocity;
+	if (4 * movementTowardsPedPerSecond <= distanceUntilHit)
+		/* If car isn't projected to hit a ped in 4 seconds, don't care */
+		return;
+	float sidewaysDistance = ABS(DotProduct(pVehicle->GetRight(), vecToPed));
+	float sideLength = FindSideLength(pVehicle);
+	if (sideLength + 0.5f < sidewaysDistance)
+		/* If car is far enough taking side into account, don't care */
+		return;
+	if (pPed->IsPed()){ /* ...how can it not be? */
+		MakePedReactToCar(pPed, pVehicle, dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, look.frontSafe);
+	}
+	/* Ped stuff done. Now vehicle stuff. */
+	BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, look.curSpeed);
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
 	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CPed* pPed = (CPed*)pNode->item;
-		if (IsScannedOrWithoutCollision(pPed))
-			continue;
-		pPed->m_scanCode = CWorld::GetCurrentScanCode();
-		CVector vecPedPos = pPed->GetPosition();
-		if (IsOutsideArea(vecPedPos, x_inf, y_inf, x_sup, y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
-			continue;
-		CVector vecToPed = vecPedPos - pVehicle->GetPosition();
-		float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
-		float dotVelocity = DotProduct(pVehicle->GetForward(), pVehicle->GetMoveSpeed());
-		if (dotDirection <= frontOffset) /* If already run him over, don't care */
-			continue;
-		float distanceUntilHit = dotDirection - frontOffset;
-		float movementTowardsPedPerSecond = GAME_SPEED_TO_METERS_PER_SECOND * dotVelocity;
-		if (4 * movementTowardsPedPerSecond <= distanceUntilHit)
-			/* If car isn't projected to hit a ped in 4 seconds, don't care */
-			continue;
-		float sidewaysDistance = ABS(DotProduct(pVehicle->GetRight(), vecToPed));
-		float sideLength = FindSideLength(pVehicle);
-		if (sideLength + 0.5f < sidewaysDistance)
-			/* If car is far enough taking side into account, don't care */
-			continue;
-		if (pPed->IsPed()){ /* ...how can it not be? */
-			MakePedReactToCar(pPed, pVehicle, dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, frontSafe);
-		}
-		/* Ped stuff done. Now vehicle stuff. */
-		BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, curSpeed);
+		SlowCarDownForPed(pPed, pVehicle, { x_inf, y_inf, x_sup, y_sup, frontOffset, frontSafe, curSpeed }, pSpeed);
 	}
 }
