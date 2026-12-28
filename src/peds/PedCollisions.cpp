@@ -340,6 +340,30 @@ WalkAroundSlowCar(CPed *ped, CVehicle *veh)
 }
 #endif
 
+#ifndef VC_PED_PORTS
+static void
+KnockDownByCar(CPed *ped, CVehicle *veh, float speedTowardsPed)
+{
+	ped->bIsStanding = false;
+	CVector2D collidingEntMoveDir = -veh->m_vecMoveSpeed;
+	int dir = ped->GetLocalDirection(collidingEntMoveDir);
+	ped->SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
+	CPed *driver = veh->pDriver;
+
+	float damage;
+	if (driver && driver->IsPlayer()) {
+		damage = speedTowardsPed * 1000.0f;
+	} else if (veh->GetModelIndex() == MI_TRAIN) {
+		damage = 50.0f;
+	} else {
+		damage = 20.0f;
+	}
+
+	ped->InflictDamage(veh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
+	ped->Say(SOUND_PED_DAMAGE);
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -593,23 +617,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 					SetLookTimer(700);
 				}
 			} else {
-				bIsStanding = false;
-				CVector2D collidingEntMoveDir = -collidingVeh->m_vecMoveSpeed;
-				int dir = GetLocalDirection(collidingEntMoveDir);
-				SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
-				CPed *driver = collidingVeh->pDriver;
-
-				float damage;
-				if (driver && driver->IsPlayer()) {
-					damage = vehRightVecAndSpeedDotProd * 1000.0f;
-				} else if (collidingVeh->GetModelIndex() == MI_TRAIN) {
-					damage = 50.0f;
-				} else {
-					damage = 20.0f;
-				}
-
-				InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
-				Say(SOUND_PED_DAMAGE);
+				KnockDownByCar(this, collidingVeh, vehRightVecAndSpeedDotProd);
 			}
 		} else {
 			KillPedWithCar(collidingVeh, m_fDamageImpulse);
