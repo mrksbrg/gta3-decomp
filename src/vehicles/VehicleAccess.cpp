@@ -176,15 +176,11 @@ IsAnyPassengerNeeded(CVehicle *vehicle)
 
 	for(i = 0; i < ARRAY_SIZE(vehicle->pPassengers); i++){
 		// Same check as above
-		if(vehicle->pPassengers[i]){
-			if(IsNeededInCar(vehicle->pPassengers[i]))
-				return true;
-		}
+		if(vehicle->pPassengers[i] && IsNeededInCar(vehicle->pPassengers[i]))
+			return true;
 		// and then again... probably because something was inlined
-		if(vehicle->pPassengers[i]){
-			if(IsNotDrivingOrDead(vehicle->pPassengers[i]))
-				return true;
-		}
+		if(vehicle->pPassengers[i] && IsNotDrivingOrDead(vehicle->pPassengers[i]))
+			return true;
 	}
 	return false;
 }
