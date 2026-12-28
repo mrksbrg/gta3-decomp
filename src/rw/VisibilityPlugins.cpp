@@ -310,6 +310,22 @@ PrepareStates(CEntity *e, CSimpleModelInfo *mi)
 #endif
 }
 
+static void
+RestoreStates(CSimpleModelInfo *mi)
+{
+#ifdef EXTRA_MODEL_FLAGS
+	if(mi->m_bIsTree)
+		SetAlphaRef(2);
+	BACKFACE_CULLING_ON;
+#endif
+#ifdef FIX_BUGS
+	if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
+#else
+	if(mi->m_noZwrite)
+#endif
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+}
+
 #ifdef EXTENDED_PIPELINES
 static bool
 IsHiddenInReflections(CEntity *e)
@@ -348,17 +364,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 		}else
 			CRenderer::RenderOneNonRoad(e);
 
-#ifdef EXTRA_MODEL_FLAGS
-		if(mi->m_bIsTree)
-			SetAlphaRef(2);
-		BACKFACE_CULLING_ON;
-#endif
-#ifdef FIX_BUGS
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
-#else
-		if(mi->m_noZwrite)
-#endif
-			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+		RestoreStates(mi);
 	}
 }
 
