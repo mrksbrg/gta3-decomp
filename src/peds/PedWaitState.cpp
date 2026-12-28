@@ -531,7 +531,6 @@ CPed::Wait(void)
 {
 	AnimationId mustHaveAnim = ANIM_STD_NUM;
 	CAnimBlendAssociation *animAssoc;
-	CPed *pedWeLook;
 
 	if (DyingOrDead()) {
 		m_nWaitState = WAITSTATE_FALSE;
