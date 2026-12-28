@@ -4132,3 +4132,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,W,GetCrimeForEvent,src/core/EventCrime.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/EventCrime.cpp:12 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-28,,W,ConvertPedNode2BoneTag,src/animation/Bones.cpp,refused,19.44.35230,d06a7ceb3560,"src/animation/Bones.cpp:4 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-28,,W,CVehicle::IsVehicleNormal,src/vehicles/VehicleAccess.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/VehicleAccess.cpp:21 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-28,,W,CVehicle::UsesSiren,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/Vehicle.cpp:22 is outside functions and no plain declaration: #include ""ValueTable.h"""
