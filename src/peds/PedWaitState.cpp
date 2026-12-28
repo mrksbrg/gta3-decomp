@@ -454,6 +454,19 @@ WaitToCrossRoad(CPed *ped)
 	}
 }
 
+static void
+LookUntilTimeIsUp(CPed *ped, AnimationId animId)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), animId);
+		if (animAssoc) {
+			animAssoc->blendDelta = -8.0f;
+			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -478,14 +491,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_CROSS_ROAD_LOOK:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				m_nWaitState = WAITSTATE_FALSE;
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
-				if (animAssoc) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			LookUntilTimeIsUp(this, ANIM_STD_ROADCROSS);
 			break;
 
 		case WAITSTATE_DOUBLEBACK:
@@ -549,14 +555,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_LOOK_ABOUT:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				m_nWaitState = WAITSTATE_FALSE;
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_HBHB);
-				if (animAssoc) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			LookUntilTimeIsUp(this, ANIM_STD_IDLE_HBHB);
 			break;
 
 		case WAITSTATE_PLAYANIM_HANDSUP:
