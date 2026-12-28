@@ -326,6 +326,22 @@ CMenuManager::DrawActionsHeader()
 	CFont::PrintString(MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X), MENU_Y(CONTSETUP_LIST_TOP), TheText.Get("FET_CCR"));
 }
 
+static void
+FindHoveredPart(CMenuManager *menu)
+{
+	if ((menu->m_nMousePosX > MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) - CFont::GetStringWidth(TheText.Get("FEDS_TB"), true)
+		&& menu->m_nMousePosX < MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) && menu->m_nMousePosY > SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM)
+		&& menu->m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM - CONTSETUP_BACK_HEIGHT)) || menu->m_nCurrExLayer == HOVEROPTION_BACK) {
+		menu->m_nHoverOption = HOVEROPTION_BACK;
+
+	} else if (menu->IsMouseOnControlsList()) {
+		menu->m_nHoverOption = HOVEROPTION_LIST;
+
+	} else {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+	}
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -390,17 +406,7 @@ CMenuManager::DrawControllerSetupScreen()
 	DrawControllerBound(yStart, MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X), rowHeight, CONTSETUP_VEHICLE_COLUMN);
 	CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X), MENU_Y(MENU_TEXT_SIZE_Y));
 
-	if ((m_nMousePosX > MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) - CFont::GetStringWidth(TheText.Get("FEDS_TB"), true)
-		&& m_nMousePosX < MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) && m_nMousePosY > SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM)
-		&& m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM - CONTSETUP_BACK_HEIGHT)) || m_nCurrExLayer == HOVEROPTION_BACK) {
-		m_nHoverOption = HOVEROPTION_BACK;
-
-	} else if (IsMouseOnControlsList()) {
-		m_nHoverOption = HOVEROPTION_LIST;
-
-	} else {
-		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-	}
+	FindHoveredPart(this);
 
 	// Back button and it's shadow
 	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
