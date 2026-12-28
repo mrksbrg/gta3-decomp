@@ -134,21 +134,30 @@ FallOrFlinchWhileRunning(CPed *ped, uint8 direction, uint8 hitLevel)
 }
 #endif
 
+static void
+StaggerOrDuck(CPed *ped, uint8 direction)
+{
+#ifndef VC_PED_PORTS
+	if (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) {
+#else
+	if (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) {
+#endif
+		ShowHitByGun(ped, direction);
+	} else {
+		int time = CGeneral::GetRandomNumberInRange(1000, 3000);
+		ped->SetWaitState(WAITSTATE_PLAYANIM_DUCK, &time);
+	}
+}
+
 void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
 #ifndef VC_PED_PORTS
 	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) && CGeneral::GetRandomNumber() & 7) {
-		if (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) {
 #else
 	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
-		if (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) {
 #endif
-			ShowHitByGun(ped, direction);
-		} else {
-			int time = CGeneral::GetRandomNumberInRange(1000, 3000);
-			ped->SetWaitState(WAITSTATE_PLAYANIM_DUCK, &time);
-		}
+		StaggerOrDuck(ped, direction);
 	} else {
 #ifndef VC_PED_PORTS
 		FallWhileRunning(ped, direction);

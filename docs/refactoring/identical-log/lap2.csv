@@ -4084,3 +4084,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,SaveInvisibilitySettings,src/control/Script5Save.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script5Save.cpp: ?GetJustIndex_NoFreeAssert@?$CPool@VCBuilding@@V1@@@QEAAHPEAVCBuilding@@@Z is new; CTheScripts::SaveAllScripts differs; SaveInvisibilitySettings is gone
 2026-12-28,,E,CBrightLights::Render,src/renderer/SpecialFX.h src/renderer/SpecialFXLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/SpecialFXLights.cpp: AddCubeIndices is new; CBrightLights::Render differs; CBrightLights::Render is gone
 2026-12-28,,E,ChaseNearCriminal,src/peds/CopPatrol.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,HitRunningPed,src/peds/PedFightHitRunning.cpp,identical,19.44.35230,d06a7ceb3560,
