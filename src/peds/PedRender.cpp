@@ -49,6 +49,39 @@ HideLostHead(CPed *ped)
 }
 #endif
 
+static void
+SprayBlood(CPed *ped)
+{
+	CVector bloodDir(0.0f, 0.0f, 0.0f);
+	CVector bloodPos(0.0f, 0.0f, 0.0f);
+
+	ped->TransformToNode(bloodPos, ped->m_bodyPartBleeding);
+
+	switch (ped->m_bodyPartBleeding) {
+		case PED_HEAD:
+			bloodDir = 0.1f * ped->GetUp();
+			break;
+		case PED_UPPERARML:
+			bloodDir = 0.04f * ped->GetUp() - 0.04f * ped->GetRight();
+			break;
+		case PED_UPPERARMR:
+			bloodDir = 0.04f * ped->GetUp() - 0.04f * ped->GetRight();
+			break;
+		case PED_UPPERLEGL:
+			bloodDir = 0.04f * ped->GetUp() + 0.05f * ped->GetForward();
+			break;
+		case PED_UPPERLEGR:
+			bloodDir = 0.04f * ped->GetUp() + 0.05f * ped->GetForward();
+			break;
+		default:
+			bloodDir = CVector(0.0f, 0.0f, 0.0f);
+			break;
+	}
+
+	for(int i = 0; i < 4; i++)
+		CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+}
+
 void
 CPed::PreRender(void)
 {
@@ -66,34 +99,7 @@ CPed::PreRender(void)
 #endif
 
 	if (bBodyPartJustCameOff && bIsPedDieAnimPlaying && m_bodyPartBleeding != -1 && (CTimer::GetFrameCounter() & 7) > 3) {
-		CVector bloodDir(0.0f, 0.0f, 0.0f);
-		CVector bloodPos(0.0f, 0.0f, 0.0f);
-
-		TransformToNode(bloodPos, m_bodyPartBleeding);
-
-		switch (m_bodyPartBleeding) {
-			case PED_HEAD:
-				bloodDir = 0.1f * GetUp();
-				break;
-			case PED_UPPERARML:
-				bloodDir = 0.04f * GetUp() - 0.04f * GetRight();
-				break;
-			case PED_UPPERARMR:
-				bloodDir = 0.04f * GetUp() - 0.04f * GetRight();
-				break;
-			case PED_UPPERLEGL:
-				bloodDir = 0.04f * GetUp() + 0.05f * GetForward();
-				break;
-			case PED_UPPERLEGR:
-				bloodDir = 0.04f * GetUp() + 0.05f * GetForward();
-				break;
-			default:
-				bloodDir = CVector(0.0f, 0.0f, 0.0f);
-				break;
-		}
-
-		for(int i = 0; i < 4; i++)
-			CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
+		SprayBlood(this);
 	}
 	if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f) {
 		if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 25.0f) {
