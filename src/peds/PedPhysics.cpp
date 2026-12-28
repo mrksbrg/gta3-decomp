@@ -484,6 +484,18 @@ LandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoin
 #endif
 }
 
+static void
+SetLineToGround(CPed *ped, CColLine &ourLine, float gravityEffect)
+{
+	ourLine.p0 = ped->GetPosition();
+	ourLine.p1 = ped->GetPosition();
+	ourLine.p1.z = ped->GetPosition().z - FEET_OFFSET;
+	if (ped->bWasStanding) {
+		ourLine.p1.z = ourLine.p1.z + gravityEffect;
+		ourLine.p0.z = ourLine.p0.z + -0.25f;
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -525,13 +537,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 				}
 			}
 			if (sq(totalRadiusWhenCollided) > (potentialCenter - collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
-				ourLine.p0 = GetPosition();
-				ourLine.p1 = GetPosition();
-				ourLine.p1.z = GetPosition().z - FEET_OFFSET;
-				if (bWasStanding) {
-					ourLine.p1.z = ourLine.p1.z + gravityEffect;
-					ourLine.p0.z = ourLine.p0.z + -0.25f;
-				}
+				SetLineToGround(this, ourLine, gravityEffect);
 				float minDist = 1.0f;
 				belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
 					intersectionPoint, minDist, false, &m_collPoly);
