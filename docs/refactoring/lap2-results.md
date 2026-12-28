@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
+
 **Round 47 passed** (2026-12-28 05:37), 188 of 188: campaign/lap2-36 at e59f8770c. Nothing has to be undone.
 
 - **The split 11a65d3a0 is right:** the same compiled code, all calls in the same order. The new declaration of `FindTimeMessage` is what `Trial: declaration` allows.

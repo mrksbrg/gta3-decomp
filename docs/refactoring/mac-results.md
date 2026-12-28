@@ -1,3 +1,5 @@
+**The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
+
 **Round 48 passed** (2026-12-28 06:15), 188 of 188: campaign/mac-05 at f5c945e34. Nothing has to be undone.
 
 - **Read by eye, no fault seen:** all 67 steps that were marked not proven, left-out or `return` and are not undone. Both steps with a `return` are right: db246fdb3 and c9425baab.
