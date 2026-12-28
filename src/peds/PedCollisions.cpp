@@ -195,6 +195,41 @@ TurnAlongWall(CPed *ped, float angleToFace, float oldDestRot)
 	}
 }
 
+static bool
+FindWayAlongObstacle(CPed *ped, float oldDestRot)
+{
+	CVector posToHead = ped->m_vecDamageNormal * 4.0f;
+	posToHead.z = 0.0f;
+	posToHead += ped->GetPosition();
+	int closestNodeId = ThePaths.FindNodeClosestToCoors(posToHead, PATH_PED,
+		999999.9f, false, false);
+	float angleToFace;
+
+	if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && ped->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+		if (ped->m_nPedState != PED_SEEK_POS && ped->m_nPedState != PED_SEEK_CAR) {
+			angleToFace = GetAngleToPathNode(ped, posToHead, closestNodeId);
+		} else {
+			angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+				ThePaths.m_pathNodes[closestNodeId].GetX(),
+				ThePaths.m_pathNodes[closestNodeId].GetY(),
+				ped->GetPosition().x,
+				ped->GetPosition().y);
+
+			CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - ped->GetPosition();
+			CVector2D distToSeekPos = ped->m_vecSeekPos - ped->GetPosition();
+
+			if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
+				ped->m_fRotationCur = ped->m_fRotationDest;
+				return true;
+			}
+		}
+	} else {
+		angleToFace = TurnAwayFromDamage(ped);
+	}
+	TurnAlongWall(ped, angleToFace, oldDestRot);
+	return false;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -244,35 +279,8 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 
 			} else {
 				if (neededTurn < DEGTORAD(60.0f)) {
-					CVector posToHead = m_vecDamageNormal * 4.0f;
-					posToHead.z = 0.0f;
-					posToHead += GetPosition();
-					int closestNodeId = ThePaths.FindNodeClosestToCoors(posToHead, PATH_PED,
-						999999.9f, false, false);
-					float angleToFace;
-
-					if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-						if (m_nPedState != PED_SEEK_POS && m_nPedState != PED_SEEK_CAR) {
-							angleToFace = GetAngleToPathNode(this, posToHead, closestNodeId);
-						} else {
-							angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-								ThePaths.m_pathNodes[closestNodeId].GetX(),
-								ThePaths.m_pathNodes[closestNodeId].GetY(),
-								GetPosition().x,
-								GetPosition().y);
-
-							CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - GetPosition();
-							CVector2D distToSeekPos = m_vecSeekPos - GetPosition();
-
-							if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
-								m_fRotationCur = m_fRotationDest;
-								return;
-							}
-						}
-					} else {
-						angleToFace = TurnAwayFromDamage(this);
-					}
-					TurnAlongWall(this, angleToFace, oldDestRot);
+					if (FindWayAlongObstacle(this, oldDestRot))
+						return;
 				}
 			}
 		}
