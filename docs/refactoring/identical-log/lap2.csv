@@ -3883,3 +3883,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,CCopPed::SetPursuit,src/peds/CopPed.cpp src/peds/CopPursuit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CCopPed::ProcessControl,src/peds/CopControl.cpp src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CCopPed::CopAI,src/peds/CopAI.cpp src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CPacManPickups::Render,src/control/PacManPickups.cpp src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
