@@ -3947,3 +3947,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs
 2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/sampman_miles.cpp:596 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_AUDIO_PATHS. Other settings do not prove it either: 95 combinations of AUDIO_CACHE, AUDIO_MSS, EXTERNAL_3D_SOUND, NO_CDCHECK, PS2_AUDIO_PATHS: more than 64"
 2026-12-28,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs
+2026-12-28,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs

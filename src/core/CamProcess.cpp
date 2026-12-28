@@ -111,6 +111,22 @@ FindTrueAngles(CCam *cam)
 		cam->KeepTrackOfTheSpeed(cam->Source, cam->m_cvecTargetCoorsForFudgeInter, cam->Up, cam->m_fTrueAlpha, cam->m_fTrueBeta, cam->FOV);
 }
 
+static void
+FollowPedAsChosen(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
+{
+#ifdef PC_PLAYER_CONTROLS
+	if(CCamera::m_bUseMouse3rdPerson)
+		cam->Process_FollowPedWithMouse(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+	else
+#endif
+#ifdef FREE_CAM
+		if(CCamera::bFreeCam)
+			cam->Process_FollowPed_Rotation(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+		else
+#endif
+		cam->Process_FollowPed(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+}
+
 void
 CCam::Process(void)
 {
@@ -152,17 +168,7 @@ CCam::Process(void)
 		Process_BehindCar(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
 		break;
 	case MODE_FOLLOWPED:
-#ifdef PC_PLAYER_CONTROLS
-		if(CCamera::m_bUseMouse3rdPerson)
-			Process_FollowPedWithMouse(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
-		else
-#endif
-#ifdef FREE_CAM
-			if(CCamera::bFreeCam)
-				Process_FollowPed_Rotation(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
-			else
-#endif
-			Process_FollowPed(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+		FollowPedAsChosen(this, CameraTarget, TargetOrientation, TargetSpeedVar);
 		break;
 //	case MODE_AIMING:
 	case MODE_DEBUG:
