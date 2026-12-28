@@ -91,6 +91,16 @@ CPed::SetWanderPath(int8 pathStateDest)
 	return true;
 }
 
+static uint8
+GetOppositeDirection(uint8 dir)
+{
+	if (dir <= 3)
+		dir += 4;
+	else
+		dir -= 4;
+	return dir;
+}
+
 void
 CPed::WanderPath(void)
 {
@@ -114,11 +124,7 @@ CPed::WanderPath(void)
 	uint8 randVal = (m_randomSeed + 3 * CTimer::GetFrameCounter()) % 100;
 
 	// We don't prefer 180-degree turns in normal situations
-	uint8 dirWeWouldntPrefer = m_nPathDir;
-	if (dirWeWouldntPrefer <= 3)
-		dirWeWouldntPrefer += 4;
-	else
-		dirWeWouldntPrefer -= 4;
+	uint8 dirWeWouldntPrefer = GetOppositeDirection(m_nPathDir);
 
 	CPathNode *nodeWeWouldntPrefer = nil;
 	uint8 dirToSet = 9; // means undefined
