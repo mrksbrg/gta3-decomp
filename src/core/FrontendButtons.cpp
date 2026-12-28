@@ -35,6 +35,7 @@
 #include "Messages.h"
 #include "FileLoader.h"
 #include "frontendoption.h"
+#include "FrontendOptionValues.h"
 
 extern int GetOptionCount(int screen);
 extern char *pEditString;
@@ -248,12 +249,6 @@ IsRightJustPressed(void)
 	return CPad::GetPad(0)->GetRightJustDown() || CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown();
 }
 
-static bool
-IsLeftJustPressed(void)
-{
-	return CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown();
-}
-
 static void
 RestoreSoundSettings(CMenuManager *menu)
 {
@@ -301,50 +296,6 @@ PickInListScreen(CMenuManager *menu, bool &goBack)
 }
 
 static void
-ChangeRadioStation(CMenuManager *menu, int changeValueBy)
-{
-	menu->m_PrefsRadioStation += changeValueBy;
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (menu->m_PrefsRadioStation < HEAD_RADIO)
-			menu->m_PrefsRadioStation = USERTRACK;
-		if (menu->m_PrefsRadioStation > USERTRACK)
-			menu->m_PrefsRadioStation = HEAD_RADIO;
-	} else {
-		if (menu->m_PrefsRadioStation < HEAD_RADIO)
-			menu->m_PrefsRadioStation = CHATTERBOX;
-		if (menu->m_PrefsRadioStation > CHATTERBOX)
-			menu->m_PrefsRadioStation = HEAD_RADIO;
-	}
-	menu->SaveSettings();
-	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
-	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
-	OutputDebugString("FRONTEND RADIO STATION CHANGED");
-}
-
-static void
-ChangeVideoMode(CMenuManager *menu, int changeValueBy)
-{
-	RwChar** videoMods = _psGetVideoModeList();
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-	if (changeValueBy > 0) {
-		do {
-			++menu->m_nDisplayVideoMode;
-
-			if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
-				menu->m_nDisplayVideoMode = 0;
-		} while (!videoMods[menu->m_nDisplayVideoMode]);
-	} else {
-		do {
-			--menu->m_nDisplayVideoMode;
-
-			if (menu->m_nDisplayVideoMode < 0)
-				menu->m_nDisplayVideoMode = _psGetNumVideModes() - 1;
-		} while (!videoMods[menu->m_nDisplayVideoMode]);
-	}
-}
-
-static void
 ChangeLanguage(CMenuManager *menu, int32 language)
 {
 	menu->m_PrefsLanguage = language;
@@ -385,15 +336,6 @@ SelectAudioHardware(CMenuManager *menu)
 			menu->SetHelperText(4);
 		}
 		menu->SaveSettings();
-	}
-}
-
-static void
-ChangeAudioHardware(CMenuManager *menu, int changeValueBy)
-{
-	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
-		menu->m_nPrefsAudio3DProviderIndex += changeValueBy;
-		menu->m_nPrefsAudio3DProviderIndex = Clamp(menu->m_nPrefsAudio3DProviderIndex, 0, DMAudio.GetNum3DProvidersAvailable() - 1);
 	}
 }
 
@@ -479,18 +421,6 @@ ApplyVideoMode(CMenuManager *menu)
 	}
 }
 
-static void
-ChangeSpeakers(CMenuManager *menu, int changeValueBy)
-{
-	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
-		menu->m_PrefsSpeakers -= changeValueBy;
-		menu->m_PrefsSpeakers = Clamp(menu->m_PrefsSpeakers, 0, 2);
-		DMAudio.SetSpeakerConfig(menu->m_PrefsSpeakers);
-		menu->SaveSettings();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-	}
-}
-
 static bool
 HasPlainOptionSound(int option)
 {
@@ -502,18 +432,6 @@ HasPlainOptionSound(int option)
 	       && option != MENUACTION_CFO_SLIDER
 #endif
 	       ;
-}
-
-static bool
-IsLeftHeld(void)
-{
-	return CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft();
-}
-
-static bool
-IsRightHeld(void)
-{
-	return CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->GetDPadRight();
 }
 
 void
@@ -550,29 +468,6 @@ PlaySoundOfMenuChange(CMenuManager *menu)
 		// This is duplicate, back button already processed below
 	}
 }
-
-static void
-ChangeControlsColumn(CMenuManager *menu, int changeValueBy)
-{
-	if (changeValueBy < 1) {
-		menu->m_nSelectedContSetupColumn = CONTSETUP_PED_COLUMN;
-	} else {
-		menu->m_nSelectedContSetupColumn = CONTSETUP_VEHICLE_COLUMN;
-	}
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-}
-
-#ifdef FIX_BUGS
-static void
-ChangeControllerConfig(CMenuManager *menu, int changeValueBy)
-{
-	CPad::GetPad(0)->Mode += changeValueBy;
-	if (CPad::GetPad(0)->Mode > 3)
-		CPad::GetPad(0)->Mode = 0;
-	else if (CPad::GetPad(0)->Mode < 0)
-		CPad::GetPad(0)->Mode = 3;
-}
-#endif
 
 static void
 LeavePauseMenu(CMenuManager *menu)
@@ -828,73 +723,6 @@ SelectCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 }
 #endif
 
-#ifdef ASPECT_RATIO_SCALE
-static void
-ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
-{
-	if (changeValueBy > 0) {
-		menu->m_PrefsUseWideScreen++;
-		if (menu->m_PrefsUseWideScreen > AR_MAX-1)
-			menu->m_PrefsUseWideScreen = 0;
-	} else {
-		menu->m_PrefsUseWideScreen--;
-		if (menu->m_PrefsUseWideScreen < 0)
-			menu->m_PrefsUseWideScreen = AR_MAX-1;
-	}
-}
-#endif
-
-#ifdef CUSTOM_FRONTEND_OPTIONS
-static void
-ChangeShownValue(CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
-{
-	if (changeValueBy > 0) {
-		option.m_CFOSelect->displayedValue++;
-		if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
-			option.m_CFOSelect->displayedValue = 0;
-	} else {
-		option.m_CFOSelect->displayedValue--;
-		if (option.m_CFOSelect->displayedValue < 0)
-			option.m_CFOSelect->displayedValue = option.m_CFOSelect->numRightTexts - 1;
-	}
-}
-#endif
-
-static void
-MoveSliderWithKeys(CMenuManager *menu)
-{
-	if (IsLeftHeld()) {
-		static uint32 lastSliderDecrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
-			menu->CheckSliderMovement(-1);
-			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-	} else if (IsRightHeld()) {
-		static uint32 lastSliderIncrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
-			menu->CheckSliderMovement(1);
-			lastSliderIncrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-	}
-}
-
-void
-CMenuManager::CheckDecrease(bool &decrease)
-{
-	if (IsLeftJustPressed()) {
-		m_bShowMouse = false;
-		decrease = true;
-	} else if (
-#ifdef SCROLLABLE_PAGES
-		!SCREEN_HAS_AUTO_SCROLLBAR &&
-#endif
-		CPad::GetPad(0)->GetMouseWheelDownJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
-		decrease = true;
-		CheckSliderMovement(-1);
-		m_bShowMouse = true;
-	}
-}
-
 static void
 LeaveMenuPage(CMenuManager *menu, bool &goBack)
 {
@@ -944,102 +772,6 @@ StartDebugScript(CMenuManager *menu)
 	return false;
 }
 #endif
-
-static void
-ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
-{
-	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
-#ifdef FIX_BUGS
-		case MENUACTION_CTRLCONFIG:
-			ChangeControllerConfig(menu, changeValueBy);
-			menu->SaveSettings();
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			break;
-#endif
-		case MENUACTION_RADIO:
-			ChangeRadioStation(menu, changeValueBy);
-			break;
-#ifdef ASPECT_RATIO_SCALE
-		case MENUACTION_WIDESCREEN:
-			ChangeAspectRatio(menu, changeValueBy);
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			menu->SaveSettings();
-			break;
-#endif
-		case MENUACTION_SCREENRES:
-			if (menu->m_bGameNotLoaded) {
-				ChangeVideoMode(menu, changeValueBy);
-			}
-			break;
-		case MENUACTION_AUDIOHW:
-			ChangeAudioHardware(menu, changeValueBy);
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			break;
-		case MENUACTION_SPEAKERCONF:
-			ChangeSpeakers(menu, changeValueBy);
-			break;
-		case MENUACTION_CTRLMETHOD:
-			menu->m_ControlMethod = !menu->m_ControlMethod;
-			CCamera::m_bUseMouse3rdPerson = !menu->m_ControlMethod;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			menu->SaveSettings();
-			break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		case MENUACTION_CFO_SELECT:
-		case MENUACTION_CFO_DYNAMIC:
-			CMenuScreenCustom::CMenuEntry &option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption];
-			if (option.m_Action == MENUACTION_CFO_SELECT) {
-				if (option.m_CFOSelect->disableIfGameLoaded && !menu->m_bGameNotLoaded)
-					break;
-				
-				ChangeShownValue(option, changeValueBy);
-				if (!option.m_CFOSelect->onlyApplyOnEnter) {
-					int8 oldValue = *(int8*)option.m_CFO->value;
-
-					*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
-
-					// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
-					// if (option.m_CFOSelect->save)
-						menu->SaveSettings();
-
-					if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
-						option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
-				}
-			} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
-				option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
-			}
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
-			break;
-#endif
-	}
-	menu->ProcessOnOffMenuOptions();
-	if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-		ChangeControlsColumn(menu, changeValueBy);
-	}
-}
-
-static void
-ChangeOptionWithKeys(CMenuManager *menu, bool assumeIncrease)
-{
-	int changeValueBy = 0;
-	bool decrease = false;
-	bool increase = assumeIncrease;
-	MoveSliderWithKeys(menu);
-
-	menu->CheckIncrease(increase);
-
-	menu->CheckDecrease(decrease);
-
-	if (increase)
-		changeValueBy++;
-	else if (decrease)
-		changeValueBy--;
-
-	if (changeValueBy != 0) {
-		ChangeValueOfOption(menu, changeValueBy);
-	}
-}
 
 static void
 RestoreDefaultSettings(CMenuManager *menu)
