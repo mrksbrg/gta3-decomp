@@ -148,6 +148,21 @@ IsAtHeightOf(const CVector &pos, const CVector &dest)
 	return 1.5f + pos.z > dest.z && pos.z - 0.5f < dest.z;
 }
 
+static void
+SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
+{
+#ifndef VC_PED_PORTS
+	if (ped->bIsRunning)
+		ped->SetMoveState(PEDMOVE_RUN);
+#else
+	if (ped->bIsRunning ||
+		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && (Abs(vehToSeek->m_vecMoveSpeed.x) > 0.01f || Abs(vehToSeek->m_vecMoveSpeed.y) > 0.01f))
+		ped->SetMoveState(PEDMOVE_RUN);
+#endif
+	else if (distToDestSqr < sq(2.0f))
+		ped->SetMoveState(PEDMOVE_WALK);
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -213,16 +228,7 @@ CPed::SeekCar(void)
 	bool foundBetterPosToSeek = PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
 	m_vecSeekPos = dest;
 	float distToDestSqr = (m_vecSeekPos - GetPosition()).MagnitudeSqr();
-#ifndef VC_PED_PORTS
-	if (bIsRunning)
-		SetMoveState(PEDMOVE_RUN);
-#else
-	if (bIsRunning ||
-		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && (Abs(vehToSeek->m_vecMoveSpeed.x) > 0.01f || Abs(vehToSeek->m_vecMoveSpeed.y) > 0.01f))
-		SetMoveState(PEDMOVE_RUN);
-#endif
-	else if (distToDestSqr < sq(2.0f))
-		SetMoveState(PEDMOVE_WALK);
+	SetPaceToCar(this, vehToSeek, distToDestSqr);
 
 	UpdateEnteringSeekedCar(this, vehToSeek, distToDestSqr);
 
