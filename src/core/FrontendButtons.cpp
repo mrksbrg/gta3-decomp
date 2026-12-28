@@ -912,6 +912,19 @@ LeaveMenuPage(CMenuManager *menu, bool &goBack)
 	}
 }
 
+static void
+SelectSkin(CMenuManager *menu, bool &goBack)
+{
+	if (menu->m_nSkinsTotal > 0) {
+		menu->m_pSelectedSkin = menu->m_pSkinListHead.nextSkin;
+		strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+		CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+		menu->SaveSettings();
+	} else {
+		goBack = true;
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1048,14 +1061,7 @@ CMenuManager::ProcessButtonPresses(void)
 			// .. either empty or there was some outer if. :shrug: pointless anyway, keyboard_controls is handled in first if.
 */
 		} else if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-			if (m_nSkinsTotal > 0) {
-				m_pSelectedSkin = m_pSkinListHead.nextSkin;
-				strcpy(m_PrefsSkinFile, m_aSkinName);
-				CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-				SaveSettings();
-			} else {
-				goBack = true;
-			}
+			SelectSkin(this, goBack);
 		} else if (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
 			option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
 			switch (option) {
