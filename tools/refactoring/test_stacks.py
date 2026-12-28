@@ -25,7 +25,7 @@ class Stacks(unittest.TestCase):
             p.kill()
             p.wait()
         self.assertIn("look 2, thread", text)
-        self.assertIn("WaitForSingleObject", text)
+        self.assertRegex(text, "WaitFor(Single|Multiple)Object")  # newer Pythons sleep with the second
 
     def test_no_such_program(self):
         self.assertEqual([], stacks.stacks(3))
