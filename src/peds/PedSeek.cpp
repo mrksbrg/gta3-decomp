@@ -262,20 +262,18 @@ IsTimeToLookForWay(CPed *ped)
 static void
 LookForWay(CPed *ped, float &distanceToCountItDone)
 {
-	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER)
+		return;
+	if (!IsSeekingOnFoot(ped))
+		return;
+	if (!IsTimeToLookForWay(ped))
+		return;
 
-		if (IsSeekingOnFoot(ped)) {
-			
-			if (IsTimeToLookForWay(ped)) {
+	CEntity *obstacle = CWorld::TestSphereAgainstWorld(ped->m_vecSeekPos, 0.4f, nil,
+						false, true, false, false, false, false);
 
-				CEntity *obstacle = CWorld::TestSphereAgainstWorld(ped->m_vecSeekPos, 0.4f, nil,
-									false, true, false, false, false, false);
-
-				if (obstacle) {
-					distanceToCountItDone = GetDistanceForObstacle(obstacle);
-				}
-			}
-		}
+	if (obstacle) {
+		distanceToCountItDone = GetDistanceForObstacle(obstacle);
 	}
 }
 
