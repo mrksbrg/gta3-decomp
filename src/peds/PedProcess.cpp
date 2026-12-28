@@ -72,6 +72,34 @@ StopGliding(CPed *ped)
 }
 
 static void
+SlideOffSlope(CPed *ped, CVector &forceDir)
+{
+#ifndef VC_PED_PORTS
+			forceDir = ped->m_vecDamageNormal;
+			forceDir.z = 0.0f;
+			forceDir.Normalise();
+			ped->ApplyMoveForce(2.0f * forceDir);
+#else
+			if (ped->m_nPedState == PED_JUMP) {
+				if (ped->m_nWaitTimer <= 2000) {
+					if (ped->m_nWaitTimer < 1000)
+						ped->m_nWaitTimer += CTimer::GetTimeStepInMilliseconds();
+				} else {
+					ped->m_nWaitTimer = 0;
+				}
+			}
+			forceDir = ped->m_vecDamageNormal;
+			forceDir.z = 0.0f;
+			forceDir.Normalise();
+			if (ped->m_nPedState != PED_JUMP || ped->m_nWaitTimer >= 300) {
+				ped->ApplyMoveForce(2.0f * forceDir);
+			} else {
+				ped->ApplyMoveForce(-4.0f * forceDir);
+			}
+#endif
+}
+
+static void
 ProcessInTheAir(CPed *ped)
 {
 	CColPoint foundCol;
@@ -174,29 +202,7 @@ ProcessInTheAir(CPed *ped)
 			}
 			ped->bIsInTheAir = false;
 		} else if (ped->m_vecDamageNormal.z > 0.4f) {
-#ifndef VC_PED_PORTS
-			forceDir = ped->m_vecDamageNormal;
-			forceDir.z = 0.0f;
-			forceDir.Normalise();
-			ped->ApplyMoveForce(2.0f * forceDir);
-#else
-			if (ped->m_nPedState == PED_JUMP) {
-				if (ped->m_nWaitTimer <= 2000) {
-					if (ped->m_nWaitTimer < 1000)
-						ped->m_nWaitTimer += CTimer::GetTimeStepInMilliseconds();
-				} else {
-					ped->m_nWaitTimer = 0;
-				}
-			}
-			forceDir = ped->m_vecDamageNormal;
-			forceDir.z = 0.0f;
-			forceDir.Normalise();
-			if (ped->m_nPedState != PED_JUMP || ped->m_nWaitTimer >= 300) {
-				ped->ApplyMoveForce(2.0f * forceDir);
-			} else {
-				ped->ApplyMoveForce(-4.0f * forceDir);
-			}
-#endif
+SlideOffSlope(ped, forceDir);
 		}
 	} else if ((CTimer::GetFrameCounter() + ped->m_randomSeed % 256 + 3) & 7) {
 		if (ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
