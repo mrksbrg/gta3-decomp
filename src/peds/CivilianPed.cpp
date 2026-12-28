@@ -140,6 +140,21 @@ UsePhoneIfFree(CCivilianPed *civilian)
 }
 #endif
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+UsePhoneIfReporter(CCivilianPed *civilian)
+{
+	if (crimeReporters[civilian->m_phoneId] != civilian) {
+		civilian->RestorePreviousState();
+		civilian->m_phoneId = -1;
+		civilian->bRunningToPhone = false;
+	} else {
+		civilian->m_facePhoneStart = true;
+		civilian->SetPedState(PED_FACE_PHONE);
+	}
+}
+#endif
+
 static void
 ArriveAtSeekPosition(CCivilianPed *civilian)
 {
@@ -147,14 +162,7 @@ ArriveAtSeekPosition(CCivilianPed *civilian)
 		civilian->m_pNextPathNode = nil;
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 	} else if (civilian->bRunningToPhone && civilian->m_objective < OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE) {
-		if (crimeReporters[civilian->m_phoneId] != civilian) {
-			civilian->RestorePreviousState();
-			civilian->m_phoneId = -1;
-			civilian->bRunningToPhone = false;
-		} else {
-			civilian->m_facePhoneStart = true;
-			civilian->SetPedState(PED_FACE_PHONE);
-		}
+		UsePhoneIfReporter(civilian);
 #else
 	} else if (civilian->bRunningToPhone) {
 		UsePhoneIfFree(civilian);

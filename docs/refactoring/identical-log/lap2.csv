@@ -3953,3 +3953,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
 2026-12-28,,S,PickStoreMessage,src/renderer/FluffAdverts.cpp src/renderer/FluffAdverts.h src/renderer/FluffMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
