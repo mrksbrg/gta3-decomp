@@ -247,6 +247,12 @@ ReadNamesAndKeys(CMenuManager *menuManager)
 	}
 }
 
+static bool
+HasShownErrorLongEnough(CMenuManager *menu)
+{
+	return (menu->m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || menu->m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > menu->field_558;
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -299,7 +305,7 @@ CMenuManager::Process(void)
 		// Set binding keys.
 		ReadNamesAndKeys(this);
 
-		if ((m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > field_558) {
+		if (HasShownErrorLongEnough(this)) {
 			m_nCurrScreen = m_nPrevScreen;
 			m_nCurrOption = 0;
 		}
