@@ -33,17 +33,9 @@ IsFunctionKeyJustDown(RsKeyCodes keycode)
 	return false;
 }
 
-bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes keycode)
+static bool
+IsSpecialKeyJustDown(RsKeyCodes keycode)
 {
-	if (keycode < 255)
-	{
-		if (CPad::GetPad(PAD1)->GetCharJustDown(keycode))
-			return true;
-	}
-
-	if (IsFunctionKeyJustDown(keycode))
-		return true;
-
 	switch (keycode)
 	{
 	case rsESC:
@@ -138,5 +130,19 @@ bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes keycode)
 	}
 
 	return false;
+}
+
+bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes keycode)
+{
+	if (keycode < 255)
+	{
+		if (CPad::GetPad(PAD1)->GetCharJustDown(keycode))
+			return true;
+	}
+
+	if (IsFunctionKeyJustDown(keycode))
+		return true;
+
+	return IsSpecialKeyJustDown(keycode);
 }
 #endif
