@@ -1862,3 +1862,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,StartDebugScript,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,LeaveCustomOption,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendOptionActions.cpp:458 is in a function that changed, and the code of this build may have moved past it: #ifdef MISSION_REPLAY. Other settings do not prove it either: not the same code in src/core/FrontendOptionActions.cpp with CUSTOM_FRONTEND_OPTIONS off: CMenuManager::DoActionOfOption differs; nor by its text: src/core/FrontendOptionActions.cpp CMenuManager::DoActionOfOption: cannot be read: ends early"

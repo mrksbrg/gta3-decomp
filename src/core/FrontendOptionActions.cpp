@@ -296,6 +296,31 @@ RestoreDefaultSettings(CMenuManager *menu)
 	}
 }
 
+static bool
+HasUsableSlot(CMenuManager *menu)
+{
+	bool changeMenu = true;
+	int saveSlot = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_SaveSlot;
+
+	// This should be unused.
+	if (saveSlot >= 2 && saveSlot <= 9) {
+		menu->m_nCurrSaveSlot = saveSlot - 2;
+		switch (menu->m_nCurrScreen) {
+		case MENUPAGE_CHOOSE_LOAD_SLOT:
+			if (Slots[menu->m_nCurrSaveSlot + 1] != SLOT_EMPTY)
+				changeMenu = false;
+
+			break;
+		case MENUPAGE_CHOOSE_DELETE_SLOT:
+			if (Slots[menu->m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+				changeMenu = false;
+
+			break;
+		}
+	}
+	return changeMenu;
+}
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
@@ -324,26 +349,7 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			// fall through
 		case MENUACTION_CHANGEMENU:
 		{
-			bool changeMenu = true;
-			int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
-
-			// This should be unused.
-			if (saveSlot >= 2 && saveSlot <= 9) {
-				m_nCurrSaveSlot = saveSlot - 2;
-				switch (m_nCurrScreen) {
-				case MENUPAGE_CHOOSE_LOAD_SLOT:
-					if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY)
-						changeMenu = false;
-
-					break;
-				case MENUPAGE_CHOOSE_DELETE_SLOT:
-					if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
-						changeMenu = false;
-
-					break;
-				}
-			}
-			if (changeMenu) {
+			if (HasUsableSlot(this)) {
 				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
 					goBack = true;
 					break;
