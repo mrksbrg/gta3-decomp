@@ -215,6 +215,15 @@ CPacManPickups::UpdatePickupsOfFrame()
 }
 
 void
+CPacManPickups::RecordPlayerPosition()
+{
+	if (Distance(FindPlayerCoors(), LastPickUpCoors) > 30.0f) {
+		LastPickUpCoors = FindPlayerCoors();
+		printf("%f, %f, %f,\n", LastPickUpCoors.x, LastPickUpCoors.y, LastPickUpCoors.z);
+	}
+}
+
+void
 CPacManPickups::Update()
 {
 	if (FindPlayerVehicle()) {
@@ -228,10 +237,7 @@ CPacManPickups::Update()
 				CollectGameState = 0;
 			break;
 		case 20:
-			if (Distance(FindPlayerCoors(), LastPickUpCoors) > 30.0f) {
-				LastPickUpCoors = FindPlayerCoors();
-				printf("%f, %f, %f,\n", LastPickUpCoors.x, LastPickUpCoors.y, LastPickUpCoors.z);
-			}
+			RecordPlayerPosition();
 			break;
 		default:
 			break;
