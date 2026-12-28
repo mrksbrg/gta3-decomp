@@ -262,6 +262,20 @@ HasEnoughWeapon(CCivilianPed *civilian, CPed *threatPed)
 	return threatPed->GetWeapon(civilian->m_currentWeapon).IsTypeMelee() || !civilian->GetWeapon()->IsTypeMelee();
 }
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+ReportCrimeOrFlee(CCivilianPed *civilian, bool youShouldRunEventually)
+{
+	int32 eventId = civilian->CheckForPlayerCrimes(nil);
+	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
+	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness;
+
+	if ((!eligibleToReport || !civilian->RunToReportCrime(crime)) && youShouldRunEventually) {
+		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
+	}
+}
+#endif
+
 static void
 ReactToOtherThreat(CCivilianPed *civilian)
 {
@@ -298,13 +312,7 @@ ReactToOtherThreat(CCivilianPed *civilian)
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 	if (!dontGoToPhone) {
-		int32 eventId = civilian->CheckForPlayerCrimes(nil);
-		eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
-		bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness;
-
-		if ((!eligibleToReport || !civilian->RunToReportCrime(crime)) && youShouldRunEventually) {
-			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
-		}
+		ReportCrimeOrFlee(civilian, youShouldRunEventually);
 	}
 #endif
 }
