@@ -117,6 +117,37 @@ StopShootingAtWall(CPed *ped, float &angleToFace)
 	}
 }
 
+static float
+TurnAwayFromDamage(CPed *ped)
+{
+	float angleToFace;
+	float angleToFaceAwayDamage = CGeneral::GetRadianAngleBetweenPoints(
+		ped->m_vecDamageNormal.x,
+		ped->m_vecDamageNormal.y,
+		0.0f,
+		0.0f);
+
+	if (angleToFaceAwayDamage < ped->m_fRotationCur)
+		angleToFaceAwayDamage += TWOPI;
+
+	float neededTurn = angleToFaceAwayDamage - ped->m_fRotationCur;
+
+	if (neededTurn <= PI) {
+		angleToFace = 0.5f * neededTurn + ped->m_fRotationCur;
+		ped->m_fRotationCur += DEGTORAD(ped->m_pedStats->m_headingChangeRate) * 2.0f;
+	} else {
+		angleToFace = ped->m_fRotationCur - (TWOPI - neededTurn) * 0.5f;
+		ped->m_fRotationCur -= DEGTORAD(ped->m_pedStats->m_headingChangeRate) * 2.0f;
+	}
+
+	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
+	if (ped->m_nPedType == PEDTYPE_COP) {
+		StopShootingAtWall(ped, angleToFace);
+	}
+
+	return angleToFace;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -213,29 +244,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 							}
 						}
 					} else {
-						float angleToFaceAwayDamage = CGeneral::GetRadianAngleBetweenPoints(
-							m_vecDamageNormal.x,
-							m_vecDamageNormal.y,
-							0.0f,
-							0.0f);
-
-						if (angleToFaceAwayDamage < m_fRotationCur)
-							angleToFaceAwayDamage += TWOPI;
-
-						float neededTurn = angleToFaceAwayDamage - m_fRotationCur;
-
-						if (neededTurn <= PI) {
-							angleToFace = 0.5f * neededTurn + m_fRotationCur;
-							m_fRotationCur += DEGTORAD(m_pedStats->m_headingChangeRate) * 2.0f;
-						} else {
-							angleToFace = m_fRotationCur - (TWOPI - neededTurn) * 0.5f;
-							m_fRotationCur -= DEGTORAD(m_pedStats->m_headingChangeRate) * 2.0f;
-						}
-
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
-						if (m_nPedType == PEDTYPE_COP) {
-							StopShootingAtWall(this, angleToFace);
-						}
+						angleToFace = TurnAwayFromDamage(this);
 					}
 					m_fRotationDest = CGeneral::LimitRadianAngle(angleToFace);
 
