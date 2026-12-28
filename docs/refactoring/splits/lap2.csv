@@ -263,3 +263,5 @@ src/renderer/HudNames.cpp,src/renderer/HudDraw.cpp,25e28b8ece
 src/renderer/HudNames.h,src/renderer/HudDraw.cpp,25e28b8ece
 src/renderer/GlassWindow.cpp,src/renderer/GlassPane.cpp,3e04871748
 src/vehicles/VehicleInflictDamage.cpp,src/vehicles/VehicleDamage.cpp,debb4c9e08
+src/vehicles/HeliCatalina.cpp,src/vehicles/Heli.cpp,e68502a938
+src/vehicles/HeliCatalina.h,src/vehicles/Heli.cpp,e68502a938
