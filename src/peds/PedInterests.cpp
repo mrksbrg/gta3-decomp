@@ -190,6 +190,29 @@ SolicitNearCar(CPed *ped)
 	return false;
 }
 
+static bool
+BuyIceCreamNearby(CPed *ped)
+{
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* veh = (CVehicle*)vehicles[i];
+
+		if (veh->GetModelIndex() == MI_MRWHOOP) {
+			if (veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED) {
+				if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
+					ped->SetObjective(OBJECTIVE_BUY_ICE_CREAM, veh);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -237,23 +260,8 @@ CPed::ScanForInterestingStuff(void)
 			return;
 	}
 	if (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
-		CVector pos = GetPosition();
-		int16 lastVehicle;
-		CEntity* vehicles[8];
-		CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-		for (int i = 0; i < lastVehicle; i++) {
-			CVehicle* veh = (CVehicle*)vehicles[i];
-
-			if (veh->GetModelIndex() == MI_MRWHOOP) {
-				if (veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED) {
-					if ((GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
-						SetObjective(OBJECTIVE_BUY_ICE_CREAM, veh);
-						return;
-					}
-				}
-			}
-		}
+		if (BuyIceCreamNearby(this))
+			return;
 	}
 }
 
