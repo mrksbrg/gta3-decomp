@@ -679,6 +679,31 @@ StandAtRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 	}
 }
 
+static void
+GoOnPatrol(CCopPed *cop)
+{
+	if (!cop->m_bIsDisabledCop || cop->m_bZoneDisabled) {
+		if (cop->m_nPedState != PED_AIM_GUN) {
+			if (cop->m_bIsInPursuit)
+				cop->ClearPursuit();
+
+			if (cop->IsPedInControl()) {
+				// Entering the vehicle
+				if (cop->m_pMyVehicle && !cop->bInVehicle) {
+					GoBackToPoliceCar(cop);
+				}
+#ifdef VC_PED_PORTS
+				else {
+					ChaseNearCriminal(cop);
+				}
+#endif
+			}
+		}
+	} else {
+		GoBackToDuty(cop);
+	}
+}
+
 void
 CCopPed::CopAI(void)
 {
@@ -700,26 +725,7 @@ CCopPed::CopAI(void)
 		}
 		StandAtRoadblock(this, playerOrHisVeh);
 	} else {
-		if (!m_bIsDisabledCop || m_bZoneDisabled) {
-			if (m_nPedState != PED_AIM_GUN) {
-				if (m_bIsInPursuit)
-					ClearPursuit();
-
-				if (IsPedInControl()) {
-					// Entering the vehicle
-					if (m_pMyVehicle && !bInVehicle) {
-						GoBackToPoliceCar(this);
-					}
-#ifdef VC_PED_PORTS
-					else {
-						ChaseNearCriminal(this);
-					}
-#endif
-				}
-			}
-		} else {
-			GoBackToDuty(this);
-		}
+		GoOnPatrol(this);
 	}
 }
 
