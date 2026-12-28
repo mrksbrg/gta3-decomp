@@ -189,6 +189,17 @@ OpenStreamedFile(char *filename, const char *rootPath, uint8 nFile, uint8 nStrea
 	}
 }
 
+static bool8
+PlayIfOpened(uint8 nStream, uint32 position)
+{
+	if ( mp3Stream[nStream] )
+	{
+		PlayStreamOnce(nStream, position);
+		return TRUE;
+	}
+	return FALSE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -215,12 +226,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
 					nFile = 0;
 					OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-					if ( mp3Stream[nStream] )
-					{
-						PlayStreamOnce(nStream, position);
-						return TRUE;
-					}
-					return FALSE;
+					return PlayIfOpened(nStream, position);
 
 				} else {
 					OpenMP3(filename, e, nStream);
@@ -246,12 +252,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						nFile = 0;
 						_bIsMp3Active = FALSE;
 						OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-						if ( mp3Stream[nStream] )
-						{
-							PlayStreamOnce(nStream, position);
-							return TRUE;
-						}
-						return FALSE;
+						return PlayIfOpened(nStream, position);
 					}
 				}
 				OpenMP3(filename, mp3, nStream);
@@ -272,12 +273,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 		nFile = 0;
 	}
 	OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-	if ( mp3Stream[nStream] )
-	{
-		PlayStreamOnce(nStream, position);
-		return TRUE;
-	}
-	return FALSE;
+	return PlayIfOpened(nStream, position);
 }
 
 void
