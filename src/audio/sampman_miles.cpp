@@ -631,6 +631,55 @@ MeasureTracksOnDisc(char *filepath, const char *rootpath, bool8 &bFileNotFound)
 	}
 }
 
+static void
+LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
+{
+	int32 drive = 'C';
+			
+	do
+	{
+		MakeRootPath(rootpath, drive);
+				
+		if ( GetDriveType(rootpath) == DRIVE_CDROM )
+		{
+			FILE *f;
+#ifdef PS2_AUDIO_PATHS
+			strcpy(filepath, rootpath);
+			strcat(filepath, PS2StreamedNameTable[0]);
+			f = fopen(filepath, "rb");
+
+			if ( !f )
+#endif
+			{
+				strcpy(filepath, rootpath);
+				strcat(filepath, StreamedNameTable[0]);
+					
+				f = fopen(filepath, "rb");
+			}
+			if ( f )
+			{
+				fclose(f);
+						
+				bool8 bFileNotFound = FALSE;
+
+				MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
+						
+				if ( !bFileNotFound )
+				{
+					bInitialised = TRUE;
+					break;
+				}
+				else
+				{
+					bInitialised = FALSE;
+					continue;
+				}
+			}
+		}
+				
+	} while ( ++drive <= 'Z' );
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -739,50 +788,7 @@ cSampleManager::Initialise(void)
 		
 		while (TRUE)
 		{
-			int32 drive = 'C';
-			
-			do
-			{
-				MakeRootPath(m_szCDRomRootPath, drive);
-				
-				if ( GetDriveType(m_szCDRomRootPath) == DRIVE_CDROM )
-				{
-					FILE *f;
-#ifdef PS2_AUDIO_PATHS
-					strcpy(filepath, m_szCDRomRootPath);
-					strcat(filepath, PS2StreamedNameTable[0]);
-					f = fopen(filepath, "rb");
-
-					if ( !f )
-#endif
-					{
-						strcpy(filepath, m_szCDRomRootPath);
-						strcat(filepath, StreamedNameTable[0]);
-					
-						f = fopen(filepath, "rb");
-					}
-					if ( f )
-					{
-						fclose(f);
-						
-						bool8 bFileNotFound = FALSE;
-
-						MeasureTracksOnDisc(filepath, m_szCDRomRootPath, bFileNotFound);
-						
-						if ( !bFileNotFound )
-						{
-							m_bInitialised = TRUE;
-							break;
-						}
-						else
-						{
-							m_bInitialised = FALSE;
-							continue;
-						}
-					}
-				}
-				
-			} while ( ++drive <= 'Z' );
+			LookForAudioDisc(m_szCDRomRootPath, filepath, m_bInitialised);
 					
 			if ( !m_bInitialised )
 			{
