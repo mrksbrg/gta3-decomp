@@ -736,6 +736,7 @@ public:
 	void PrintMap();
 	void ZoomMap(const CVector2D &mapCrosshair);
 	void KeepMapOnScreen();
+	void DrawHelpBar();
 #endif
 
 #ifdef NO_ISLAND_LOADING
