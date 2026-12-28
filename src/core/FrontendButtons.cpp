@@ -582,9 +582,15 @@ LeaveMenuPage(CMenuManager *menu, bool &goBack)
 
 #ifdef USE_DEBUG_SCRIPT_LOADER
 static bool
+IsBeforeNewGame(CMenuManager *menu)
+{
+	return menu->m_nCurrScreen == MENUPAGE_START_MENU || menu->m_nCurrScreen == MENUPAGE_NEW_GAME || menu->m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD;
+}
+
+static bool
 StartDebugScript(CMenuManager *menu)
 {
-	if (menu->m_nCurrScreen == MENUPAGE_START_MENU || menu->m_nCurrScreen == MENUPAGE_NEW_GAME || menu->m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD) {
+	if (IsBeforeNewGame(menu)) {
 		if (CPad::GetPad(0)->GetChar('R')) {
 			CTheScripts::ScriptToLoad = 1;
 			menu->DoSettingsBeforeStartingAGame();
