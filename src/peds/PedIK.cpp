@@ -529,6 +529,16 @@ CPedIK::PointGunAtPosition(CVector const& position)
 		0.0f));
 }
 
+static void
+RestoreTorso(CPedIK *ik)
+{
+	if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY)){
+		ik->MoveLimb(ik->m_torsoOrient, 0.0f, 0.0f, ik->ms_torsoInfo);
+		if (!(ik->m_flags & CPedIK::LOOKAROUND_HEAD_ONLY))
+			ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
+	}
+}
+
 bool
 CPedIK::RestoreLookAt(void)
 {
@@ -564,11 +574,7 @@ CPedIK::RestoreLookAt(void)
 		matrix.Translate(pos);
 		matrix.UpdateRW();
 	}
-	if (!(m_flags & LOOKAROUND_HEAD_ONLY)){
-		MoveLimb(m_torsoOrient, 0.0f, 0.0f, ms_torsoInfo);
-		if (!(m_flags & LOOKAROUND_HEAD_ONLY))
-			RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, false);
-	}
+	RestoreTorso(this);
 	return result;
 }
 
