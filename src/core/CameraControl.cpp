@@ -141,6 +141,13 @@ TargetPlayerIfNoTarget(CCamera *cam)
 		cam->pTargetEntity = PLAYER;
 }
 
+static void
+KeepTargetOfActiveCam(CCamera *cam)
+{
+	if(cam->Cams[cam->ActiveCam].CamTargetEntity == nil)
+		cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -216,8 +223,7 @@ CCamera::CamControl(void)
 
 	m_bStartInterScript = false;
 
-	if(Cams[ActiveCam].CamTargetEntity == nil)
-		Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+	KeepTargetOfActiveCam(this);
 
 	// Ped visibility
 	SetPlayerVisibility(this);
