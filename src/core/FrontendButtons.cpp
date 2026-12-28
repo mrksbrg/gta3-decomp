@@ -107,6 +107,12 @@ extern int hoveredBottomBarOption;
 	} while(0)
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
+static bool
+HasUnappliedChoice(const CMenuScreenCustom::CMenuEntry &option)
+{
+	return option.m_Action == MENUACTION_CFO_SELECT && option.m_CFOSelect->onlyApplyOnEnter && option.m_CFOSelect->lastSavedValue != option.m_CFOSelect->displayedValue;
+}
+
 static void
 LeaveCustomOption(CMenuScreenCustom::CMenuEntry &option)
 {
@@ -114,7 +120,7 @@ LeaveCustomOption(CMenuScreenCustom::CMenuEntry &option)
 		if(option.m_CFODynamic->buttonPressFunc)
 			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
 
-	if (option.m_Action == MENUACTION_CFO_SELECT && option.m_CFOSelect->onlyApplyOnEnter && option.m_CFOSelect->lastSavedValue != option.m_CFOSelect->displayedValue)
+	if (HasUnappliedChoice(option))
 		option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue;
 }
 #endif
