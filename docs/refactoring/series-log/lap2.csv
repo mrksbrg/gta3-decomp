@@ -811,3 +811,4 @@ lap2-809,src/weapons/WeaponInstantHit.cpp,"smell one function aims, hits and sho
 lap2-810,src/peds/PedFightStrike.cpp,smell one function finds the victim and does everything to it,2026-12-28 01:14,d7662e04a1,7.89,0,2026-12-28 01:18,45971ad132,7.89,undone,8.2
 lap2-811,src/vehicles/Boat.cpp,smell the control of a boat also draws all its water,2026-12-28 01:18,2b5c3516e2,7.99,4,2026-12-28 01:22,9ee8d9ad24,8.46,kept,8.4
 lap2-812,src/collision/CollisionModels.cpp,"smell one function does every kind of collision of two models, twice",2026-12-28 01:22,d95c5c26cc,5.77,3,2026-12-28 01:34,3a4761d80d,5.77,undone,7.0
+lap2-813,src/core/CamFree.cpp,smell one function moves the free camera behind a car,2026-12-28 01:35,66f0e7b37a,8.05,,,,,open,8.35
