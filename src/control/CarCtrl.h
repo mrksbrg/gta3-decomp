@@ -100,7 +100,7 @@ public:
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
 	static void WeaveThroughPedsSectorList(CPtrList&, const WeavingCar&, const SearchArea&, const WeaveAngles&);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float*);
+	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, const SearchArea&, const WeaveAngles&);
 	static void WeaveForObject(CEntity*, CVehicle*, float*, float*);
 #ifdef FIX_PATHFIND_BUG
 	static void PickNextNodeToChaseCar(CVehicle*, float, float, float, CVehicle*);
