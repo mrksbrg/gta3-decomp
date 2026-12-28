@@ -1,11 +1,11 @@
 # Candidates for new recipes
 
 Status: proposals, 2026-12-28. None of them is in force: `step.py` refuses them, and the owner decides which ones are adopted.
-"Points" are Code Health points of single files, added up. The base is campaign/mac-05 at b3a1aefbd. The drafts of lane win are on campaign/win-try, which is never merged; they were built and played together on 2026-12-28 with the 188 games.
+"Points" are Code Health points of single files, added up, counted again on the joined code after round 43 (campaign/win-43, 34ece9e7d). The drafts of lane win are on campaign/win-try, which is never merged; they were built and played together on 2026-12-28 with the 188 games.
 
 ## What holds the files below 10 down
 
-548 files are below 10 after round 41; they miss 618.5 points. A file can have several of these findings.
+548 files were below 10 after round 41, and they missed 618.5 points; with lane mac at e9eca4fd9 it is 522 files and 589.9 points. The table is from round 41. A file can have several of these findings.
 
 | Finding | Files |
 |---|---|
@@ -19,16 +19,14 @@ Status: proposals, 2026-12-28. None of them is in force: `step.py` refuses them,
 
 ## The candidates
 
-| Candidate | Drafted in | Points gained | Files that reach 10 | Built and played | Recommendation |
+| Candidate | Points counted | Files that reach 10 | Checked how | What no game runs | Recommendation |
 |---|---|---|---|---|---|
-| H: table with one function per command | lane win | +20.7, 11 files | 5 | yes: 188 of 188 games the same; they run 1,177 of the 1,278 changed places | **adopt**, once the check below is a tool; the greatest gain per file |
-| W: table of values for a switch | lane win | +5.7, 8 files | 4 | yes: 188 of 188; 160 of 233 places (`ControllerJoyButtons.cpp` is not in the Windows build, no game runs `Bones.cpp`'s) | **adopt with the proof of K** of lane mac, which needs no games |
-| O: is the value one of these? | lane win | +5.37, 17 files; drafted in 14 (+5.05) | 4 | yes: 188 of 188; 228 of 250 places | **adopt**; the simplest one to check |
-| K of lane mac: the same idea as W, with a proof for every possible input | lane mac | +7.9 for 28 files, by a script | 10 | read, not built here; three files drafted | take W's place: its check is the better one |
-| B: Both Halves, one file for each half of an `#if` pair | lane mac | about +5.1 for 5 files that keep the played half; the new files stay below 10 | 0 | read, not built here; two files drafted | open; `everybranch.py` and `splits.csv` need a rule first |
-| V | lane mac | estimated 18.9 | 9 | not here | open; the tools need a change first |
-| R | lane mac | estimated 8.1 | 4 | not here | open; the tools need a change first |
-| I | lane mac | `Script5Save.cpp` 9.24 to 10; 128 variables in 77 files | 1 so far | not here | needs a decision of its own |
+| H: table with one function per command | +20.7, 11 files | 5 | `commandtable.py`, every `#if`; 188 of 188 games the same | 101 of 1,278 places, half of them in `Script6.cpp` | **adopt**; the greatest gain per file. Split `Script6.cpp` first |
+| W and K: table of values for a switch, one recipe with one check | +5.9 for the 8 files of lane win, +1.1 for the 3 of lane mac (`EventCrime.cpp` is in both); +7.9 for 28 files by lane mac's script | 4 and 3; 10 by the script | `constants.py`, every input tried; the drafts of lane win: 188 of 188 games the same | 73 of 233 places, 14 of them all of `Bones.cpp` | **adopt**; the program tries what no game does |
+| O: is the value one of these? | +5.05, 14 files; 17 files would gain 5.37 | 4 | 188 of 188 games the same; no tool yet | 22 of 250 places | **adopt**, once its check is a tool |
+| V: shared values in a struct | estimated 18.9 in 63 files | 9 | read only | 4 of 47 places in the file that was tried | open; see below, part of it works without the recipe |
+| R: results in a struct | +0.28 for the one file tried; estimated 8.1 in 30 files | 4 | read only | in that file the three `...Skinned` functions | open; the tools need a change first |
+| B: Both Halves | +3.75 for the 2 files drafted, about +5.1 for 5; but 5 new files below 10 | 0 | read only | all of the half that moves | open; the tools need a change first |
 
 ## H: a table with one function per command
 
@@ -83,6 +81,7 @@ They were read, not built here, but for K. No fault was seen in any of them. The
 
 - **K (table of constants):** the same idea as W, and the same check holds for both (above).
 - **V (shared values in a struct):** the copies are safe. Tried on `CarUpdatePhysics.cpp`. **Needs:** `logic.py` has to follow a struct that is written in the call: put each value back where its field is read, tell an address from a copy, and refuse a field that the helper writes. **Work: 2 to 3 hours.**
+  **Part of it works today:** lane mac has since brought the same file from 8.53 to 9.68 by the usual recipes, with a struct that holds plain values and pointers (088bd360f to e9eca4fd9). So V would gain less than the estimate; count again before the tools are changed.
   No game runs 4 of the 47 places of `MoveCarByPhysics`; all four wheels are run.
 - **R (results in a struct):** `CAnimBlendNode::Update` always sets both results. Tried on `FrameUpdate.cpp`. **Needs:** `logic.py` has to treat each field of such a local struct as a variable of its own, also through the reference, and check that all are set at the start. **Work: 1 to 2 hours.**
   No game runs any of the three `...Skinned` functions in this file, and only seven games run the one with 3D velocity.

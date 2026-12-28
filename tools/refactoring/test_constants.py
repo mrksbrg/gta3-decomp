@@ -169,7 +169,7 @@ class Program(unittest.TestCase):
                 new = new.replace(*more)
             try:
                 problems = self.proven(small[0], new)[0]
-            except constants.Refused as e:
+            except (constants.Refused, RuntimeError) as e:  # a RuntimeError: the program does not even compile
                 problems = [str(e)]
             self.assertTrue(problems, (a, b))
 
