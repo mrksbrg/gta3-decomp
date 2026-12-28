@@ -45,22 +45,6 @@ TakeUpOfTransition(CCamera *camera, CVector &up)
 }
 #endif
 
-#ifdef PS2_CAM_TRANSITION
-static void
-KeepAwayFromPlayer(CCamera *camera, CVector &CamSource, float Beta)
-{
-	float PlayerDist = (camera->pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-	float MinDist = Min(camera->Cams[(camera->ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, camera->Cams[camera->ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
-	if(PlayerDist < MinDist){
-		CamSource.x = camera->pTargetEntity->GetPosition().x - MinDist*Cos(Beta - HALFPI);
-		CamSource.y = camera->pTargetEntity->GetPosition().y - MinDist*Sin(Beta - HALFPI);
-	}else{
-		CamSource.x = camera->pTargetEntity->GetPosition().x - PlayerDist*Cos(Beta - HALFPI);
-		CamSource.y = camera->pTargetEntity->GetPosition().y - PlayerDist*Sin(Beta - HALFPI);
-	}
-}
-#endif
-
 void
 CCamera::Process(void)
 {
@@ -193,7 +177,15 @@ CCamera::Process(void)
 		CVector FudgedTargetCoors;
 		if(lookingAtPlayerNow && wasLookingAtPlayer){
 			// BUG? how is this interpolation ever used when values are overwritten below?
-			KeepAwayFromPlayer(this, CamSource, Beta);
+			float PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
+			float MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
+			if(PlayerDist < MinDist){
+				CamSource.x = pTargetEntity->GetPosition().x - MinDist*Cos(Beta - HALFPI);
+				CamSource.y = pTargetEntity->GetPosition().y - MinDist*Sin(Beta - HALFPI);
+			}else{
+				CamSource.x = pTargetEntity->GetPosition().x - PlayerDist*Cos(Beta - HALFPI);
+				CamSource.y = pTargetEntity->GetPosition().y - PlayerDist*Sin(Beta - HALFPI);
+			}
 
 			CColPoint colpoint;
 			CEntity *entity = nil;
