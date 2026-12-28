@@ -4,4 +4,4 @@ win-002,src/renderer/Sprite.cpp,smell Code Duplication,2026-12-23 16:15,a4738c18
 win-003,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-23 16:23,a836d32e30,4.94,6,2026-12-23 16:24,ec8bc39282,5.64,kept
 win-004,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-28 22:30,58fe815018,9.38,4,2026-12-28 23:01,c705c6b928,9.38,undone
 win-005,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-28 23:01,86e9fb146e,9.38,2,2026-12-28 23:11,2c40ca949b,9.38,undone
-win-006,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:11,442ef7e1ef,9.68,,,,,open
+win-006,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:11,442ef7e1ef,9.68,1,2026-12-28 23:17,afccd9bb48,9.68,undone
