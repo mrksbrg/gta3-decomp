@@ -168,6 +168,12 @@ ChoosePed(const CZoneInfo &zoneInfo, bool addCop, uint32 &pedTypeToAdd, int32 &m
 	return false;
 }
 
+static bool
+IsCopOnFootWanted(CWanted *wantedInfo, CPlayerInfo *playerInfo)
+{
+	return wantedInfo->GetWantedLevel() > 2 && IsCopOnFootNeeded(wantedInfo, playerInfo);
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -182,12 +188,10 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	CVector playerCentreOfWorld = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 	CTheZones::GetZoneInfoForTimeOfDay(&playerCentreOfWorld, &zoneInfo);
 	CWanted *wantedInfo = playerInfo->m_pPed->m_pWanted;
-	if (wantedInfo->GetWantedLevel() > 2) {
-		if (IsCopOnFootNeeded(wantedInfo, playerInfo)) {
-			addCop = true;
-			minDist = PedCreationDistMultiplier() * MIN_CREATION_DIST;
-			maxDist = PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE);
-		}
+	if (IsCopOnFootWanted(wantedInfo, playerInfo)) {
+		addCop = true;
+		minDist = PedCreationDistMultiplier() * MIN_CREATION_DIST;
+		maxDist = PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE);
 	}
 	// Yeah, float
 	float maxPossiblePedsForArea = (zoneInfo.pedDensity + zoneInfo.carDensity) * playerInfo->m_fRoadDensity * PedDensityMultiplier * CIniFile::PedNumberMultiplier;
