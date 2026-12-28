@@ -64,6 +64,49 @@ InitWeapons(CPed *ped)
 	}
 }
 static void
+InitMoreFlags(CPed *ped)
+{
+	ped->bWanderPathAfterExitingCar = false;
+	ped->bIsLeader = false;
+	ped->bDontDragMeOutCar = false;
+	ped->m_ped_flagF8 = false;
+	ped->bWillBeQuickJacked = false;
+	ped->bCancelEnteringCar = false;
+	ped->bObstacleShowedUpDuringKillObjective = false;
+	ped->bDuckAndCover = false;
+
+	ped->bStillOnValidPoly = false;
+	ped->bAllowMedicsToReviveMe = true;
+	ped->bResetWalkAnims = false;
+	ped->bStartWanderPathOnFoot = false;
+	ped->bOnBoat = false;
+	ped->bBusJacked = false;
+	ped->bGonnaKillTheCarJacker = false;
+	ped->bFadeOut = false;
+
+	ped->bKnockedUpIntoAir = false;
+	ped->bHitSteepSlope = false;
+	ped->bCullExtraFarAway = false;
+	ped->bClearObjective = false;
+	ped->bTryingToReachDryLand = false;
+	ped->bCollidedWithMyVehicle = false;
+	ped->bRichFromMugging = false;
+	ped->bChrisCriminal = false;
+
+	ped->bShakeFist = false;
+	ped->bNoCriticalHits = false;
+	ped->bVehExitWillBeInstant = false;
+	ped->bHasAlreadyBeenRecorded = false;
+	ped->bFallenDown = false;
+#ifdef KANGAROO_CHEAT
+	ped->m_ped_flagI80 = false;
+#endif
+#ifdef VC_PED_PORTS
+	ped->bSomeVCflag1 = false;
+#endif
+}
+
+static void
 InitFlags(CPed *ped)
 {
 	ped->bIsStanding = false;
@@ -110,44 +153,7 @@ InitFlags(CPed *ped)
 	ped->bDoBloodyFootprints = false;
 	ped->bFleeAfterExitingCar = false;
 
-	ped->bWanderPathAfterExitingCar = false;
-	ped->bIsLeader = false;
-	ped->bDontDragMeOutCar = false;
-	ped->m_ped_flagF8 = false;
-	ped->bWillBeQuickJacked = false;
-	ped->bCancelEnteringCar = false;
-	ped->bObstacleShowedUpDuringKillObjective = false;
-	ped->bDuckAndCover = false;
-
-	ped->bStillOnValidPoly = false;
-	ped->bAllowMedicsToReviveMe = true;
-	ped->bResetWalkAnims = false;
-	ped->bStartWanderPathOnFoot = false;
-	ped->bOnBoat = false;
-	ped->bBusJacked = false;
-	ped->bGonnaKillTheCarJacker = false;
-	ped->bFadeOut = false;
-
-	ped->bKnockedUpIntoAir = false;
-	ped->bHitSteepSlope = false;
-	ped->bCullExtraFarAway = false;
-	ped->bClearObjective = false;
-	ped->bTryingToReachDryLand = false;
-	ped->bCollidedWithMyVehicle = false;
-	ped->bRichFromMugging = false;
-	ped->bChrisCriminal = false;
-
-	ped->bShakeFist = false;
-	ped->bNoCriticalHits = false;
-	ped->bVehExitWillBeInstant = false;
-	ped->bHasAlreadyBeenRecorded = false;
-	ped->bFallenDown = false;
-#ifdef KANGAROO_CHEAT
-	ped->m_ped_flagI80 = false;
-#endif
-#ifdef VC_PED_PORTS
-	ped->bSomeVCflag1 = false;
-#endif
+	InitMoreFlags(ped);
 }
 
 
