@@ -4108,3 +4108,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: CStreaming::RequestModelStream differs
 2026-12-28,,G,FillSettingOrder,src/core/ControllerSettingOrder.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerSettingOrder.cpp: CControllerConfigManager::ResetSettingOrder differs
 2026-12-28,,G,FillSettingOrder,src/core/ControllerSettingOrder.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,J,CRunningScript::ProcessCommands200To299,src/control/ScriptCommands200.cpp,refused,19.44.35230,d06a7ceb3560,src/control/ScriptCommands200.cpp:366 is outside functions and no plain declaration: struct CommandHandler
