@@ -270,6 +270,31 @@ LeaveMouseForList(CMenuManager *menu)
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 }
 
+static void
+ScrollByHoveredButton(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	switch (menu->m_nHoverOption) {
+	case HOVEROPTION_OVER_SCROLL_UP:
+	case HOVEROPTION_CLICKED_SCROLL_UP:
+		if (!menu->m_bPressedScrollButton) {
+			menu->m_bPressedScrollButton = true;
+			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+			menu->ScrollUpListByOne();
+		}
+		break;
+	case HOVEROPTION_OVER_SCROLL_DOWN:
+	case HOVEROPTION_CLICKED_SCROLL_DOWN:
+		if (!menu->m_bPressedScrollButton) {
+			menu->m_bPressedScrollButton = true;
+			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+			menu->ScrollDownListByOne();
+		}
+		break;
+	default:
+		menu->m_bPressedScrollButton = false;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -411,26 +436,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 		// TODO: This part is a bit hard to reverse. Not much code tho
 		assert(0 && "Holding scrollbar isn't done yet");
 	} else {
-		switch (m_nHoverOption) {
-		case HOVEROPTION_OVER_SCROLL_UP:
-		case HOVEROPTION_CLICKED_SCROLL_UP:
-			if (!m_bPressedScrollButton) {
-				m_bPressedScrollButton = true;
-				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-				ScrollUpListByOne();
-			}
-			break;
-		case HOVEROPTION_OVER_SCROLL_DOWN:
-		case HOVEROPTION_CLICKED_SCROLL_DOWN:
-			if (!m_bPressedScrollButton) {
-				m_bPressedScrollButton = true;
-				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-				ScrollDownListByOne();
-			}
-			break;
-		default:
-			m_bPressedScrollButton = false;
-		}
+		ScrollByHoveredButton(this, lastTimeClickedScrollButton);
 	}
 }
 
