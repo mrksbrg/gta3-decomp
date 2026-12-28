@@ -86,6 +86,47 @@ DivideByTimeStep(CPed *ped)
 	}
 }
 
+static void
+TurnUpperLegs(CPed *ped, float localWalkAngle)
+{
+	LimbOrientation newUpperLegs;
+	newUpperLegs.yaw = localWalkAngle;
+
+	if (newUpperLegs.yaw < -DEGTORAD(100.0f)) {
+		newUpperLegs.yaw += PI;
+	} else if (newUpperLegs.yaw > DEGTORAD(100.0f)) {
+		newUpperLegs.yaw -= PI;
+	}
+
+	if (IsDiagonalAngle(newUpperLegs.yaw)) {
+#ifdef PED_SKIN
+		if(IsClumpSkinned(ped->GetClump())){
+/*
+			// this looks shit
+			newUpperLegs.pitch = 0.0f;
+			RwV3d axis = { -1.0f, 0.0f, 0.0f };
+			RtQuatRotate(&ped->m_pFrames[PED_UPPERLEGL]->hanimFrame->q, &axis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPRECONCAT);
+			RtQuatRotate(&ped->m_pFrames[PED_UPPERLEGR]->hanimFrame->q, &axis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPRECONCAT);
+*/
+			newUpperLegs.pitch = 0.1f;
+			RwV3d Xaxis = { 1.0f, 0.0f, 0.0f };
+			RwV3d Zaxis = { 0.0f, 0.0f, 1.0f };
+			RtQuatRotate(&ped->m_pFrames[PED_UPPERLEGL]->hanimFrame->q, &Zaxis, RADTODEG(newUpperLegs.pitch), rwCOMBINEPOSTCONCAT);
+			RtQuatRotate(&ped->m_pFrames[PED_UPPERLEGL]->hanimFrame->q, &Xaxis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPOSTCONCAT);
+			RtQuatRotate(&ped->m_pFrames[PED_UPPERLEGR]->hanimFrame->q, &Zaxis, RADTODEG(newUpperLegs.pitch), rwCOMBINEPOSTCONCAT);
+			RtQuatRotate(&ped->m_pFrames[PED_UPPERLEGR]->hanimFrame->q, &Xaxis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPOSTCONCAT);
+
+			ped->bDontAcceptIKLookAts = true;
+		}else
+#endif
+		{
+			newUpperLegs.pitch = 0.0f;
+			ped->m_pedIK.RotateTorso(ped->m_pFrames[PED_UPPERLEGL], &newUpperLegs, false);
+			ped->m_pedIK.RotateTorso(ped->m_pFrames[PED_UPPERLEGR], &newUpperLegs, false);
+		}
+	}
+}
+
 void
 CPed::CalculateNewVelocity(void)
 {
@@ -126,42 +167,7 @@ CPed::CalculateNewVelocity(void)
 #else
 	if ((!idleAssoc || idleAssoc->blendAmount < 0.5f) && !fightAssoc) {
 #endif
-		LimbOrientation newUpperLegs;
-		newUpperLegs.yaw = localWalkAngle;
-
-		if (newUpperLegs.yaw < -DEGTORAD(100.0f)) {
-			newUpperLegs.yaw += PI;
-		} else if (newUpperLegs.yaw > DEGTORAD(100.0f)) {
-			newUpperLegs.yaw -= PI;
-		}
-
-		if (IsDiagonalAngle(newUpperLegs.yaw)) {
-#ifdef PED_SKIN
-			if(IsClumpSkinned(GetClump())){
-/*
-				// this looks shit
-				newUpperLegs.pitch = 0.0f;
-				RwV3d axis = { -1.0f, 0.0f, 0.0f };
-				RtQuatRotate(&m_pFrames[PED_UPPERLEGL]->hanimFrame->q, &axis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPRECONCAT);
-				RtQuatRotate(&m_pFrames[PED_UPPERLEGR]->hanimFrame->q, &axis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPRECONCAT);
-*/
-				newUpperLegs.pitch = 0.1f;
-				RwV3d Xaxis = { 1.0f, 0.0f, 0.0f };
-				RwV3d Zaxis = { 0.0f, 0.0f, 1.0f };
-				RtQuatRotate(&m_pFrames[PED_UPPERLEGL]->hanimFrame->q, &Zaxis, RADTODEG(newUpperLegs.pitch), rwCOMBINEPOSTCONCAT);
-				RtQuatRotate(&m_pFrames[PED_UPPERLEGL]->hanimFrame->q, &Xaxis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPOSTCONCAT);
-				RtQuatRotate(&m_pFrames[PED_UPPERLEGR]->hanimFrame->q, &Zaxis, RADTODEG(newUpperLegs.pitch), rwCOMBINEPOSTCONCAT);
-				RtQuatRotate(&m_pFrames[PED_UPPERLEGR]->hanimFrame->q, &Xaxis, RADTODEG(newUpperLegs.yaw), rwCOMBINEPOSTCONCAT);
-
-				bDontAcceptIKLookAts = true;
-			}else
-#endif
-			{
-				newUpperLegs.pitch = 0.0f;
-				m_pedIK.RotateTorso(m_pFrames[PED_UPPERLEGL], &newUpperLegs, false);
-				m_pedIK.RotateTorso(m_pFrames[PED_UPPERLEGR], &newUpperLegs, false);
-			}
-		}
+		TurnUpperLegs(this, localWalkAngle);
 	}
 }
 
