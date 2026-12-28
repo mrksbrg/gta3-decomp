@@ -336,6 +336,42 @@ ShowLoadFailed(const CRect &rect, const CRGBA &color)
 }
 #endif
 
+#ifdef PS2_MENU
+static void
+LoadFromCardOrRestart(const CRect &rect, const CRGBA &color)
+{
+	if ( TheMemoryCard.LoadSavedGame() == CMemoryCard::RES_SUCCESS )
+	{
+		for ( int32 i = 0; i < 35; i++ )
+		{
+			MessageScreen("FESZ_LS"); // Load Successful.
+		}
+		
+		DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+		CTrain::InitTrains();
+		CPlane::InitPlanes();
+	}
+	else
+	{
+		for ( int32 i = 0; i < 50; i++ )
+		{				
+			ShowLoadFailed(rect, color);
+		}
+		
+		CGame::ShutDownForRestart();
+		CTimer::Stop();
+		CTimer::Initialise();
+		TheMemoryCard.m_bWantToLoad = false;
+		CGame::ReInitGameObjectVariables();
+		CGame::currLevel = LEVEL_INDUSTRIAL;
+		CCollision::SortOutCollisionAfterLoad();
+		
+		FrontEndMenuManager.SetSoundLevelsForMusicMenu();
+		FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
+	}
+}
+#endif
+
 void CGame::InitialiseWhenRestarting(void)
 {
 	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -381,35 +417,7 @@ void CGame::InitialiseWhenRestarting(void)
 #ifdef PS2_MENU
 	if ( TheMemoryCard.m_bWantToLoad == true )
 	{
-		if ( TheMemoryCard.LoadSavedGame() == CMemoryCard::RES_SUCCESS )
-		{
-			for ( int32 i = 0; i < 35; i++ )
-			{
-				MessageScreen("FESZ_LS"); // Load Successful.
-			}
-			
-			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			CTrain::InitTrains();
-			CPlane::InitPlanes();
-		}
-		else
-		{
-			for ( int32 i = 0; i < 50; i++ )
-			{				
-				ShowLoadFailed(rect, color);
-			}
-			
-			ShutDownForRestart();
-			CTimer::Stop();
-			CTimer::Initialise();
-			TheMemoryCard.m_bWantToLoad = false;
-			ReInitGameObjectVariables();
-			currLevel = LEVEL_INDUSTRIAL;
-			CCollision::SortOutCollisionAfterLoad();
-			
-			FrontEndMenuManager.SetSoundLevelsForMusicMenu();
-			FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
-		}
+		LoadFromCardOrRestart(rect, color);
 	}
 #else
 	if ( FrontEndMenuManager.m_bWantToLoad == true )
