@@ -182,6 +182,31 @@ ShowMiddleFinger(CPed *ped)
 	}
 }
 
+static void
+MakeAngryGesture(CPed *ped)
+{
+	bool notRocketLauncher = false;
+	bool notTwoHanded = false;
+	AnimationId animToPlay = ANIM_STD_NUM;
+
+	if (!ped->GetWeapon()->IsType2Handed())
+		notTwoHanded = true;
+
+	if (notTwoHanded && ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER)
+		notRocketLauncher = true;
+
+	if (ped->IsPlayer() && notRocketLauncher) {
+
+		ChoosePlayerGesture(ped, animToPlay);
+	} else if (notRocketLauncher && (CGeneral::GetRandomNumber() & 1)) {
+		animToPlay = ANIM_STD_PARTIAL_FUCKU;
+	}
+
+	if (animToPlay != ANIM_STD_NUM) {
+		PlayAngryGesture(ped, animToPlay);
+	}
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -216,26 +241,7 @@ CPed::MoveHeadToLook(void)
 		if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
 			return;
 
-		bool notRocketLauncher = false;
-		bool notTwoHanded = false;
-		AnimationId animToPlay = ANIM_STD_NUM;
-
-		if (!GetWeapon()->IsType2Handed())
-			notTwoHanded = true;
-
-		if (notTwoHanded && GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER)
-			notRocketLauncher = true;
-
-		if (IsPlayer() && notRocketLauncher) {
-
-			ChoosePlayerGesture(this, animToPlay);
-		} else if (notRocketLauncher && (CGeneral::GetRandomNumber() & 1)) {
-			animToPlay = ANIM_STD_PARTIAL_FUCKU;
-		}
-
-		if (animToPlay != ANIM_STD_NUM) {
-			PlayAngryGesture(this, animToPlay);
-		}
+		MakeAngryGesture(this);
 		bShakeFist = false;
 		return;
 	} else {
