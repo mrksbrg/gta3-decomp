@@ -120,6 +120,13 @@ MoveCarUnlessStatic(CAutomobile *car, float &brake, bool skipPhysics, const CarS
 	}
 }
 
+static void
+SlowTurningBelowSeaLevel(CAutomobile *car)
+{
+	if(IsSlowBelowSeaLevel(car))
+		car->m_vecTurnSpeed *= Pow(0.95f, CTimer::GetTimeStep());
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -203,8 +210,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	// what's going on here?
-	if(IsSlowBelowSeaLevel(this))
-		m_vecTurnSpeed *= Pow(0.95f, CTimer::GetTimeStep());
+	SlowTurningBelowSeaLevel(this);
 
 	// Skip physics if object is found to have been static recently
 	bool skipPhysics = false;
