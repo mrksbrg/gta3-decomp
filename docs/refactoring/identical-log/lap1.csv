@@ -1868,3 +1868,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,S,CPed::BurnAndFlee,src/peds/PedProcess.cpp src/peds/PedProcessStates.cpp,identical,19.44.35230,d06a7ceb3560,

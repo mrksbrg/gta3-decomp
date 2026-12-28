@@ -45,54 +45,6 @@ IsSeenInFirstPerson(int16 camMode)
 }
 
 void
-CPed::BurnAndFlee(void)
-{
-	if (IsPlayer())
-		return;
-
-	if (CTimer::GetTimeInMilliseconds() <= m_fleeTimer) {
-		if (m_fleeFrom) {
-			ms_vec2DFleePosition = m_fleeFrom->GetPosition();
-		} else {
-			ms_vec2DFleePosition.x = m_fleeFromPosX;
-			ms_vec2DFleePosition.y = m_fleeFromPosY;
-		}
-		Flee();
-	} else {
-		if (m_pFire)
-			m_pFire->Extinguish();
-	}
-}
-
-void
-CPed::AimAtEntity(void)
-{
-	if (m_pPointGunAt && m_pPointGunAt->IsPed()
-#ifdef FIX_BUGS
-        && !GetWeapon()->IsTypeMelee()
-#endif
-		&& ((CPed*)m_pPointGunAt)->CanSeeEntity(this, CAN_SEE_ENTITY_ANGLE_THRESHOLD * 2)) {
-		((CPed*)m_pPointGunAt)->ReactToPointGun(this);
-	}
-	PointGunAt();
-}
-
-void
-CPed::FleeFromEntity(void)
-{
-	if (!m_fleeFrom) {
-		SetIdle();
-		return;
-	}
-
-	if (CTimer::GetTimeInMilliseconds() <= m_nPedStateTimer)
-		return;
-
-	ms_vec2DFleePosition = m_fleeFrom->GetPosition();
-	Flee();
-}
-
-void
 CPed::ProcessControl(void)
 {
 
