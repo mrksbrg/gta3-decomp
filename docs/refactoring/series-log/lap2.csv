@@ -843,3 +843,4 @@ lap2-841,src/core/CameraProcess.cpp,smell one function moves the camera from one
 lap2-842,src/audio/eax/eax-util.cpp,smell two functions write out the same formula and the same check for every value,2026-12-28 05:41,b7a0499c2a,8.11,10,2026-12-28 05:50,e3568ba290,8.52,kept,8.5
 lap2-843,src/core/CameraProcess.cpp,smell the camera function does too much and is nested too deeply,2026-12-28 06:00,2da041a831,8.24,2,2026-12-28 06:02,5056048f01,8.83,kept,8.8
 lap2-844,src/core/CameraPs2Transition.cpp,smell the same question is asked about both cameras,2026-12-28 06:03,b055699c83,8.41,2,2026-12-28 06:05,7d5c7d1a86,9.84,kept,9.8
+lap2-845,src/weapons/BulletInfo.cpp,"smell one function moves the bullet, counts its hits and plays its sound",2026-12-28 06:07,3e72087ae0,9.53,,,,,open,9.8
