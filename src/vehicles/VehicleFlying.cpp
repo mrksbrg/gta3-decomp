@@ -134,6 +134,17 @@ FindRollOfPlane(eFlightModel flightModel, float fSteerLR)
 	return fRollAccel;
 }
 
+static float
+FindPedalOfPlane(eFlightModel flightModel, float fForwSpeed)
+{
+	float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
+	if (fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f))
+		fPedalState += 1.0f;
+	else if (fForwSpeed > 0.0f && fPedalState < 0.0f)
+		fPedalState = 0.0f;
+	return fPedalState;
+}
+
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -143,11 +154,7 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 		
 	float fForwSpeed = DotProduct(GetMoveSpeed(), GetForward());
 	CVector vecTail = GetColModel()->boundingBox.min.y * GetForward();
-	float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
-	if (fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f))
-		fPedalState += 1.0f;
-	else if (fForwSpeed > 0.0f && fPedalState < 0.0f)
-		fPedalState = 0.0f;
+	float fPedalState = FindPedalOfPlane(flightModel, fForwSpeed);
 	float fThrustAccel = (fPedalState - fThrustFallOff * fForwSpeed) * fThrust;
 			
 	ApplyMoveForce(fThrustAccel * GetForward() * m_fMass * CTimer::GetTimeStep());
