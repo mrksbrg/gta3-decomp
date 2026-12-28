@@ -834,4 +834,4 @@ lap2-832,src/core/main.cpp,"smell the frame, the fade and the debug text are lon
 lap2-833,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 04:12,cea2da1f64,7.14,6,2026-12-28 04:18,537c706503,6.86,undone,7.3
 lap2-834,src/audio/sampman_miles.cpp,"smell one function starts the sound, looks for the disc and measures the tracks",2026-12-28 04:24,1612d5e83c,7.2,1,2026-12-28 04:27,249835efc6,7.2,undone,8.1
 lap2-835,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 04:38,c2ce4024d7,8.54,4,2026-12-28 04:43,f65d090880,9.09,kept,9.0
-lap2-836,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 04:45,f4d94bc17e,9.5,,,,,open,9.4
+lap2-836,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 04:45,f4d94bc17e,9.5,2,2026-12-28 04:49,77a1b7f75f,9.5,undone,9.4
