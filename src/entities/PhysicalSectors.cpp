@@ -28,6 +28,22 @@ CPhysical::Remove(void)
 	}
 }
 
+static void
+FindOverlapList(uint8 type, CSector *s, CPtrList *&list)
+{
+	switch(type){
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
+		break;
+	}
+}
+
 void
 CPhysical::FindSectorList(CSector *s, bool isMiddle, CPtrList *&list)
 {
@@ -41,17 +57,8 @@ CPhysical::FindSectorList(CSector *s, bool isMiddle, CPtrList *&list)
 	case ENTITY_TYPE_OBJECT:
 		list = &s->m_lists[ENTITYLIST_OBJECTS];
 		break;
-	}else switch(m_type){
-	case ENTITY_TYPE_VEHICLE:
-		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-		break;
-	case ENTITY_TYPE_PED:
-		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-		break;
-	case ENTITY_TYPE_OBJECT:
-		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-		break;
-	}
+	}else
+		FindOverlapList(m_type, s, list);
 }
 
 CRect

@@ -32,6 +32,20 @@ SetFontOfPickupMessage(const tPickupMessage &message)
 	CFont::SetFontStyle(FONT_BANK);
 }
 
+static wchar *
+GetTextOfWeaponPrice(const tPickupMessage &message)
+{
+	wchar *strToPrint;
+	if (message.m_bOutOfStock)
+		strToPrint = TheText.Get("STOCK");
+	else {
+		sprintf(gString, "$%d", CostOfWeapon[message.m_weaponType]);
+		AsciiToUnicode(gString, gUString);
+		strToPrint = gUString;
+	}
+	return strToPrint;
+}
+
 void
 CPickups::RenderPickUpText()
 {
@@ -45,13 +59,7 @@ CPickups::RenderPickUpText()
 					// what is this??
 					sprintf(gString, "%d/%d", CWorld::Players[CWorld::PlayerInFocus].m_nCollectedPackages, 2903);
 				} else {
-					if (aMessages[i].m_bOutOfStock)
-						strToPrint = TheText.Get("STOCK");
-					else {
-						sprintf(gString, "$%d", CostOfWeapon[aMessages[i].m_weaponType]);
-						AsciiToUnicode(gString, gUString);
-						strToPrint = gUString;
-					}
+					strToPrint = GetTextOfWeaponPrice(aMessages[i]);
 				}
 				break;
 			case 1:
