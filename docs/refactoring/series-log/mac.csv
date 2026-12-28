@@ -272,3 +272,4 @@ mac-270,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,202
 mac-271,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-28 00:20,85f96d5f0e,8.53,4,2026-12-28 00:25,f67212486e,9.03 10.0,kept
 mac-272,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-28 00:30,7b6f003760,9.03,8,2026-12-28 00:37,cc22314fce,9.39 9.38,kept
 mac-273,src/control/SceneEditChooseCommand.cpp,function ChooseCommand,2026-12-28 01:32,a3645aeb5a,9.84,2,2026-12-28 01:34,b2f36dbbd5,10.0,kept
+mac-274,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyButtonState,2026-12-28 01:34,8a364097ae,9.84,,,,,open
