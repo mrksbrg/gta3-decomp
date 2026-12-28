@@ -475,17 +475,6 @@ UpdateHelperText(CMenuManager *menu)
 	}
 }
 
-#ifdef CUSTOM_FRONTEND_OPTIONS
-static void
-LeaveDynamicOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, int i, int lastSelectedOpt)
-{
-	if (menu->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i) {
-		if(option.m_CFODynamic->buttonPressFunc)
-			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
-	}
-}
-#endif
-
 void
 CMenuManager::Draw()
 {
@@ -926,7 +915,10 @@ CMenuManager::Draw()
 					rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
 
 				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-					LeaveDynamicOption(this, option, i, lastSelectedOpt);
+					if (m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i) {
+						if(option.m_CFODynamic->buttonPressFunc)
+							option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
+					}
 
 					if (option.m_CFODynamic->drawFunc) {
 						rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, m_nCurrOption == i);
