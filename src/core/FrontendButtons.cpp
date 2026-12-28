@@ -37,6 +37,7 @@
 #include "frontendoption.h"
 #include "FrontendOptionValues.h"
 #include "FrontendOptionActions.h"
+#include "OneOf.h"
 
 extern int GetOptionCount(int screen);
 extern char *pEditString;
@@ -358,10 +359,9 @@ PlaySoundOfSaveCheck(CMenuManager *menu)
 static bool
 HasPlainOptionSound(int option)
 {
-	return option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
-	       && option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
-	       && option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
-	       && option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
+	return !IsOneOf(option, MENUACTION_CHANGEMENU, MENUACTION_BRIGHTNESS, MENUACTION_DRAWDIST,
+		MENUACTION_MUSICVOLUME, MENUACTION_SFXVOLUME, MENUACTION_CHECKSAVE, MENUACTION_UNK24,
+		MENUACTION_MOUSESENS, MENUACTION_SCREENRES)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	       && option != MENUACTION_CFO_SLIDER
 #endif
