@@ -89,12 +89,8 @@ IsBleedingFromLostPart(CPed *ped)
 }
 
 static void
-SplashRain(CPed *ped)
+CheckRainSplashUp(CPed *ped, const CVector &speed, bool &doSplashUp)
 {
-	bool doSplashUp = true;
-	CColModel *ourCol = CModelInfo::GetColModel(ped->GetModelIndex());
-	CVector speed = FindPlayerSpeed();
-
 	if (Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f) {
 		if (!ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
 			if (!ped->IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED)) {
@@ -104,6 +100,16 @@ SplashRain(CPed *ped)
 			doSplashUp = false;
 	} else
 		doSplashUp = false;
+}
+
+static void
+SplashRain(CPed *ped)
+{
+	bool doSplashUp = true;
+	CColModel *ourCol = CModelInfo::GetColModel(ped->GetModelIndex());
+	CVector speed = FindPlayerSpeed();
+
+	CheckRainSplashUp(ped, speed, doSplashUp);
 
 	if (doSplashUp && ourCol->numSpheres > 0) {
 		for(int i = 0; i < ourCol->numSpheres; i++) {
