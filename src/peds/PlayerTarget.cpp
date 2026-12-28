@@ -93,6 +93,31 @@ CanBeTarget(CPlayerPed *player, CPed *pedToCheck)
 	return !pedToCheck->DyingOrDead() && !pedToCheck->bInVehicle && pedToCheck->m_leader != FindPlayerPed() && player->OurPedCanSeeThisOne(pedToCheck);
 }
 
+static void
+FindBestTarget(CPlayerPed *player, float weaponRange, CEntity *&nextTarget)
+{
+	float lastCloseness = -10000.0f;
+	float referenceBeta = CGeneral::GetATanOfXY(player->GetForward().x, player->GetForward().y);
+	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
+		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
+		if (!pedToCheck)
+			continue;
+
+		if (pedToCheck != FindPlayerPed()) {
+			if (CanBeTarget(player, pedToCheck)) {
+
+				player->EvaluateTarget(pedToCheck, { &nextTarget, &lastCloseness,
+					weaponRange, referenceBeta }, player->IsThisPedAttackingPlayer(pedToCheck));
+			}
+		}
+	}
+	for (int i = 0; i < ARRAY_SIZE(player->m_nTargettableObjects); i++) {
+		CObject *obj = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
+		if (obj)
+			player->EvaluateTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, false);
+	}
+}
+
 bool
 CPlayerPed::FindWeaponLockOnTarget(void)
 {
@@ -110,26 +135,7 @@ CPlayerPed::FindWeaponLockOnTarget(void)
 	}
 
 	// nextTarget = nil; // duplicate
-	float lastCloseness = -10000.0f;
-	float referenceBeta = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
-	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
-		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
-		if (!pedToCheck)
-			continue;
-
-		if (pedToCheck != FindPlayerPed()) {
-			if (CanBeTarget(this, pedToCheck)) {
-
-				EvaluateTarget(pedToCheck, { &nextTarget, &lastCloseness,
-					weaponRange, referenceBeta }, IsThisPedAttackingPlayer(pedToCheck));
-			}
-		}
-	}
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, false);
-	}
+	FindBestTarget(this, weaponRange, nextTarget);
 	if (!nextTarget)
 		return false;
 
