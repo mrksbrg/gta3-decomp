@@ -148,6 +148,21 @@ KeepDistToMovingCar(float carPosChange, float minDistForThisCar, float &newDista
 	}
 }
 
+static float
+GetStickUpDown(CPad *pad)
+{
+	float stickY = -pad->GetCarGunUpDown();
+
+	// In SA this is for not let num2/num8 move camera when Keyboard & Mouse controls are used.
+	// if (CCamera::m_bUseMouse3rdPerson)
+	//	stickY = 0.0f;
+#ifdef INVERT_LOOK_FOR_PAD
+	if (CPad::bInvertLook4Pad)
+		stickY = -stickY;
+#endif
+	return stickY;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -278,15 +293,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// Using GetCarGun(LR/UD) will give us same unprocessed RightStick value as SA
 	float stickX = -(pad->GetCarGunLeftRight());
-	float stickY = -pad->GetCarGunUpDown();
-
-	// In SA this is for not let num2/num8 move camera when Keyboard & Mouse controls are used.
-	// if (CCamera::m_bUseMouse3rdPerson)
-	//	stickY = 0.0f;
-#ifdef INVERT_LOOK_FOR_PAD
-	if (CPad::bInvertLook4Pad)
-		stickY = -stickY;
-#endif
+	float stickY = GetStickUpDown(pad);
 
 	float xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
 	float yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
