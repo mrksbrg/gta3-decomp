@@ -58,6 +58,20 @@ TurnToPad(CPed *ped, CPad *pad0)
 }
 
 static void
+StopGliding(CPed *ped)
+{
+	CAnimBlendAssociation *jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_JUMP_GLIDE);
+
+	if (!jumpAssoc)
+		jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL_GLIDE);
+
+	if (jumpAssoc) {
+		jumpAssoc->blendDelta = -3.0f;
+		jumpAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
+static void
 ProcessInTheAir(CPed *ped)
 {
 	CColPoint foundCol;
@@ -195,27 +209,11 @@ ProcessInTheAir(CPed *ped)
 			forceDir = CVector(0.0f, 0.0f, 0.0f);
 		} else if (ped->IsPlayer()) {
 			TurnToPad(ped, pad0);
-			CAnimBlendAssociation *jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_JUMP_GLIDE);
-
-			if (!jumpAssoc)
-				jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL_GLIDE);
-
-			if (jumpAssoc) {
-				jumpAssoc->blendDelta = -3.0f;
-				jumpAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			}
+			StopGliding(ped);
 			if (ped->m_nPedState == PED_JUMP)
 				ped->m_nPedState = PED_IDLE;
 		} else {
-			CAnimBlendAssociation *jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_JUMP_GLIDE);
-
-			if (!jumpAssoc)
-				jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL_GLIDE);
-
-			if (jumpAssoc) {
-				jumpAssoc->blendDelta = -3.0f;
-				jumpAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			}
+			StopGliding(ped);
 		}
 	} else {
 		offsetToCheck = ped->GetPosition();
