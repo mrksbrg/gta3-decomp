@@ -4164,3 +4164,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CRunningScript::CharInAreaCheckCommand,src/control/Script5AreaChar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CRunningScript::PlayerInAreaCheckCommand,src/control/Script5AreaPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CRunningScript::PlayerInAngledAreaCheckCommand,src/control/Script5AngledArea.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,MarkPedsAsNew,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,

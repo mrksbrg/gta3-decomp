@@ -646,14 +646,20 @@ void CReplay::EmptyAllPools(void)
 }
 
 static void
+MarkPedAsNew(CPed* p)
+{
+	if (!p)
+		return;
+	p->bHasAlreadyBeenRecorded = false;
+}
+
+static void
 MarkPedsAsNew(void)
 {
 	int i = CPools::GetPedPool()->GetSize();
 	while (--i >= 0) {
 		CPed* p = CPools::GetPedPool()->GetSlot(i);
-		if (!p)
-			continue;
-		p->bHasAlreadyBeenRecorded = false;
+		MarkPedAsNew(p);
 	}
 }
 
