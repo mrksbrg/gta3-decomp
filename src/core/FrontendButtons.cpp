@@ -528,12 +528,18 @@ PlaySoundOfSlider(CMenuManager *menu)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 }
 
+static bool
+IsConfirmedOnPress(CMenuManager *menu)
+{
+	return IsConfirmJustPressed() ||
+		(isPlainTextScreen(menu->m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown());
+}
+
 static void
 ConfirmOption(CMenuManager *menu, bool &optionSelected)
 {
 	if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
-		if (IsConfirmJustPressed() ||
-			(isPlainTextScreen(menu->m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown())) {
+		if (IsConfirmedOnPress(menu)) {
 
 			if (!isPlainTextScreen(menu->m_nCurrScreen))
 				menu->m_bShowMouse = false;
