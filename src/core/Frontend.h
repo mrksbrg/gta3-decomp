@@ -784,7 +784,6 @@ public:
 	void DrawRadioIcons(const float &nextYToUse);
 	void Draw();
 	void PrintLabel();
-	void DrawPictureOfPage();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
 	bool IsMouseOnControlsList();
