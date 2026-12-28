@@ -503,6 +503,39 @@ FindNameOfMap(CMenuManager *menu, wchar *&rightText)
 	}
 }
 
+static void
+FindNameOfGameType(CMenuManager *menu, wchar *&rightText)
+{
+	switch (menu->m_SelectedGameType) {
+		case 0:
+			rightText = TheText.Get("FEN_TY0");
+			break;
+		case 1:
+			rightText = TheText.Get("FEN_TY1");
+			break;
+		case 2:
+			rightText = TheText.Get("FEN_TY2");
+			break;
+		case 3:
+			rightText = TheText.Get("FEN_TY3");
+			break;
+		case 4:
+			rightText = TheText.Get("FEN_TY4");
+			break;
+		case 5:
+			rightText = TheText.Get("FEN_TY5");
+			break;
+		case 6:
+			rightText = TheText.Get("FEN_TY6");
+			break;
+		case 7:
+			rightText = TheText.Get("FEN_TY7");
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -784,34 +817,7 @@ CMenuManager::Draw()
 						FindNameOfMap(this, rightText);
 						break;
 					case MENUPAGE_MULTIPLAYER_MODE:
-						switch (m_SelectedGameType) {
-							case 0:
-								rightText = TheText.Get("FEN_TY0");
-								break;
-							case 1:
-								rightText = TheText.Get("FEN_TY1");
-								break;
-							case 2:
-								rightText = TheText.Get("FEN_TY2");
-								break;
-							case 3:
-								rightText = TheText.Get("FEN_TY3");
-								break;
-							case 4:
-								rightText = TheText.Get("FEN_TY4");
-								break;
-							case 5:
-								rightText = TheText.Get("FEN_TY5");
-								break;
-							case 6:
-								rightText = TheText.Get("FEN_TY6");
-								break;
-							case 7:
-								rightText = TheText.Get("FEN_TY7");
-								break;
-							default:
-								break;
-						}
+						FindNameOfGameType(this, rightText);
 						break;
 					default:
 						break;
