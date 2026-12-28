@@ -268,6 +268,14 @@ ShootIfSeen(CCopPed *cop)
 	}
 }
 
+static void
+ShoutAtPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	if (IsPlayerStillFree(player)) {
+		SayPursuit(cop);
+	}
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -307,9 +315,7 @@ CCopPed::ProcessControl(void)
 			SetIdle();
 	}
 	if (m_bIsInPursuit) {
-		if (IsPlayerStillFree(player)) {
-			SayPursuit(this);
-		}
+		ShoutAtPlayer(this, player);
 	}
 
 	ChaseOrPatrol(this);
