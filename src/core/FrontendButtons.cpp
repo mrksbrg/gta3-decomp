@@ -264,10 +264,16 @@ IsRightJustPressed(void)
 	return CPad::GetPad(0)->GetRightJustDown() || CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown();
 }
 
+static bool
+HasMouseLeftOldPos(CMenuManager *menu)
+{
+	return menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY;
+}
+
 static void
 UpdateMousePosition(CMenuManager *menu)
 {
-	if (!menu->m_bShowMouse && (menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY)) {
+	if (!menu->m_bShowMouse && (HasMouseLeftOldPos(menu))) {
 		menu->m_bShowMouse = true;
 	}
 
