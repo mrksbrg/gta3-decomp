@@ -5317,6 +5317,40 @@ class Reach(unittest.TestCase):
         self.assertIn("still called with 5", " ".join(go(new.replace("C::Mark({ 1, 2, 3, 4, 5 })", "C::Mark(1, 2, 3, 4, 5)"))))
         self.assertIn("still called with 2", " ".join(go(new.replace("Mark(this)", "Mark(this, 1)"))))
 
+    def test_a_static_function_of_another_file(self):
+        """IsOutsideArea stands in CarCtrlWeave.cpp, CarCtrlPeds.cpp and CarCtrlTraffic.cpp"""
+        old = "static bool\nIsOut(CVector p, float a, float b, float c, float d)\n{\n\treturn p.x < a;\n}\n\nvoid\nC::Walk(void)\n{\n\tif(IsOut(p, 1, 2, 3, 4))\n\t\treturn;\n}\n"
+        new = "struct Area { float a, b, c, d; };\n" + old.replace("float a, float b, float c, float d", "const Area &area").replace("p.x < a", "p.x < area.a").replace("IsOut(p, 1, 2, 3, 4)", "IsOut(p, { 1, 2, 3, 4 })")
+        go = lambda more, new=new, **also: reach.limits([], texts=dict({"a.cpp": (old, new)}, **also), more=more)  # noqa: E731
+        self.assertEqual(go({"b.cpp": old}), [])
+        # its own calls still count, with and without a twin
+        for more in ({}, {"b.cpp": old}):
+            self.assertIn("a.cpp:11: IsOut is still called with 5", " ".join(go(more, new.replace("IsOut(p, { 1, 2, 3, 4 })", "IsOut(p, 1, 2, 3, 4)").replace("struct Area { float a, b, c, d; };\n", "struct Area { float a, b, c, d; };\n"))))
+        # a file without a function of its own calls the one that changed, and so does one that knows it by a declaration only
+        call = "void\nD::Run(void)\n{\n\tIsOut(p, 1, 2, 3, 4);\n}\n"
+        self.assertIn("b.cpp:4", " ".join(go({"b.cpp": call})))
+        self.assertIn("b.cpp:5", " ".join(go({"b.cpp": "bool IsOut(CVector, float, float, float, float);\n" + call})))
+        # not static: all files share the one that changes, whatever else stands there
+        plain = old.replace("static bool", "bool"), new.replace("static bool", "bool")
+        self.assertIn("b.cpp:10", " ".join(reach.limits([], texts={"a.cpp": plain}, more={"b.cpp": old})))
+        # a member of a class is no twin
+        self.assertIn("b.cpp:4", " ".join(go({"b.cpp": call + old.replace("static bool\nIsOut", "bool\nD::IsOut")})))
+        # a twin that changes something else in the same step does not say how many arguments are right
+        both = {"b.cpp": (old, old.replace("return;", "return ;"))}
+        self.assertEqual(go({}, **both), [])
+        self.assertIn("a.cpp:11: IsOut is still called with 5", " ".join(go({}, new.replace("IsOut(p, { 1, 2, 3, 4 })", "IsOut(p, 1, 2, 3, 4)"), **both)))
+
+    def test_a_twin_that_games_reach(self):
+        """No game reaches Draw of a.cpp: its twin in another file, which they reach, is no help"""
+        import replayed
+        state = {"a.cpp": {}, "b.cpp": {5: replayed.NOTHING._replace(runs=frozenset(["r1"]))}}
+        texts = {f: (self.SRC, self.SRC.replace("one(b)", "one(s.b)")) for f in state}
+        with mock.patch.object(replayed, "state", lambda f, c: state[f]), mock.patch.object(guard, "before_after", lambda f, b: texts[f]), \
+                mock.patch.object(guard, "git", lambda *a: self.SRC), mock.patch.object(reach.splits, "root", lambda f: f):
+            found = {l.file: l for l in reach.lines(["a.cpp", "b.cpp"])}
+        self.assertEqual(found["a.cpp"].why, "no run is known to execute it")
+        self.assertEqual((sorted(found["b.cpp"].runs), found["b.cpp"].why), (["r1"], ""))
+
 
 class Enums(unittest.TestCase):
     OLD = "#include \"a.h\"\nvoid\nf(int s)\n{\n\tenum { NONE, OBJS = 4, LAST = OBJS };\n\tif(s == NONE)\n\t\tone(OBJS);\n}\n\nvoid\ng(void)\n{\n\ttwo();\n}\n"
