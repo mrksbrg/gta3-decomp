@@ -53,6 +53,32 @@ static float BlendDelay(float start, float finish, float flInvRatio, float flRat
 		return (float)exp( (log(start+0.0001f) * flInvRatio) + (log(finish+0.0001f) * flRatio) );
 }
 
+static void BlendPan(const EAXVECTOR &start, const EAXVECTOR &finish, float flInvRatio, EAXVECTOR &result)
+{
+	EAXVECTOR StartVector, FinalVector;
+
+	StartVector = start;
+	FinalVector = finish;
+
+	Clamp(&StartVector);
+	Clamp(&FinalVector);
+
+	if (start.x == finish.x)
+		result.x = start.x;
+	else
+		result.x = FinalVector.x + (flInvRatio * (StartVector.x - FinalVector.x));
+
+	if (start.y == finish.y)
+		result.y = start.y;
+	else
+		result.y = FinalVector.y + (flInvRatio * (StartVector.y - FinalVector.y));
+
+	if (start.z == finish.z)
+		result.z = start.z;
+	else
+		result.z = FinalVector.z + (flInvRatio * (StartVector.z - FinalVector.z));
+}
+
 /*
 	EAX3ListenerInterpolate
 	lpStart			- Initial EAX 3 Listener parameters
@@ -64,8 +90,6 @@ static float BlendDelay(float start, float finish, float flInvRatio, float flRat
 bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPERTIES lpFinish,
 						float flRatio, LPEAXLISTENERPROPERTIES lpResult, bool bCheckValues)
 {
-	EAXVECTOR StartVector, FinalVector;
-
 	float flInvRatio;
 
 	if (bCheckValues)
@@ -126,26 +150,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	// Reflections Pan
 
 	// To interpolate the vector correctly we need to ensure that both the initial and final vectors vectors are clamped to a length of 1.0f
-	StartVector = lpStart->vReflectionsPan;
-	FinalVector = lpFinish->vReflectionsPan;
-
-	Clamp(&StartVector);
-	Clamp(&FinalVector);
-
-	if (lpStart->vReflectionsPan.x == lpFinish->vReflectionsPan.x)
-		lpResult->vReflectionsPan.x = lpStart->vReflectionsPan.x;
-	else
-		lpResult->vReflectionsPan.x = FinalVector.x + (flInvRatio * (StartVector.x - FinalVector.x));
-	
-	if (lpStart->vReflectionsPan.y == lpFinish->vReflectionsPan.y)
-		lpResult->vReflectionsPan.y = lpStart->vReflectionsPan.y;
-	else
-		lpResult->vReflectionsPan.y = FinalVector.y + (flInvRatio * (StartVector.y - FinalVector.y));
-	
-	if (lpStart->vReflectionsPan.z == lpFinish->vReflectionsPan.z)
-		lpResult->vReflectionsPan.z = lpStart->vReflectionsPan.z;
-	else
-		lpResult->vReflectionsPan.z = FinalVector.z + (flInvRatio * (StartVector.z - FinalVector.z));
+	BlendPan(lpStart->vReflectionsPan, lpFinish->vReflectionsPan, flInvRatio, lpResult->vReflectionsPan);
 	
 	// Reverb
 	lpResult->lReverb = BlendLevel(lpStart->lReverb, lpFinish->lReverb, flInvRatio, flRatio);
@@ -156,26 +161,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	// Reverb Pan
 
 	// To interpolate the vector correctly we need to ensure that both the initial and final vectors are clamped to a length of 1.0f	
-	StartVector = lpStart->vReverbPan;
-	FinalVector = lpFinish->vReverbPan;
-
-	Clamp(&StartVector);
-	Clamp(&FinalVector);
-
-	if (lpStart->vReverbPan.x == lpFinish->vReverbPan.x)
-		lpResult->vReverbPan.x = lpStart->vReverbPan.x;
-	else
-		lpResult->vReverbPan.x = FinalVector.x + (flInvRatio * (StartVector.x - FinalVector.x));
-	
-	if (lpStart->vReverbPan.y == lpFinish->vReverbPan.y)
-		lpResult->vReverbPan.y = lpStart->vReverbPan.y;
-	else
-		lpResult->vReverbPan.y = FinalVector.y + (flInvRatio * (StartVector.y - FinalVector.y));
-	
-	if (lpStart->vReverbPan.z == lpFinish->vReverbPan.z)
-		lpResult->vReverbPan.z = lpStart->vReverbPan.z;
-	else
-		lpResult->vReverbPan.z = FinalVector.z + (flInvRatio * (StartVector.z - FinalVector.z));
+	BlendPan(lpStart->vReverbPan, lpFinish->vReverbPan, flInvRatio, lpResult->vReverbPan);
 	
 	// Echo Time
 	lpResult->flEchoTime = BlendLogarithmic(lpStart->flEchoTime, lpFinish->flEchoTime, flInvRatio, flRatio);
