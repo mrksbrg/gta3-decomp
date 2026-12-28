@@ -145,6 +145,12 @@ StartMoveAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGro
 	}
 }
 
+static bool
+IsInFight(CPed *ped, CAnimBlendAssociation *fightIdleAssoc)
+{
+	return fightIdleAssoc && ped->m_nPedState == PED_FIGHT;
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -162,7 +168,7 @@ CPed::SetMoveAnim(void)
 	if (!animAssoc) {
 		CAnimBlendAssociation *fightIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FIGHT_IDLE);
 		animAssoc = fightIdleAssoc;
-		if (fightIdleAssoc && m_nPedState == PED_FIGHT)
+		if (IsInFight(this, fightIdleAssoc))
 			return;
 
 		if (fightIdleAssoc) {
