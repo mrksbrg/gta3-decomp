@@ -231,12 +231,18 @@ RamCarNearby(CVehicle *pVehicle)
 	}
 }
 
+static bool
+CanDriveStraightAtTarget(CVehicle *pVehicle)
+{
+	return (pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() < CCarAI::FindSwitchDistanceClose(pVehicle) ||
+		pVehicle->AutoPilot.m_bIgnorePathfinding;
+}
+
 void
 BlockCarFromFarAway(CVehicle *pVehicle)
 {
 	if (pVehicle->AutoPilot.m_pTargetCar){
-		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() < CCarAI::FindSwitchDistanceClose(pVehicle) ||
-		  pVehicle->AutoPilot.m_bIgnorePathfinding){
+		if (CanDriveStraightAtTarget(pVehicle)){
 			pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_CLOSE;
 			TurnOnSiren(pVehicle);
 		}
