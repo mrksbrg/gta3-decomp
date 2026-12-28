@@ -1871,3 +1871,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,S,CPed::BurnAndFlee,src/peds/PedProcess.cpp src/peds/PedProcessStates.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,CMenuManager::CheckDecrease,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,ChangeVideoMode,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,ChangeAspectRatio,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,

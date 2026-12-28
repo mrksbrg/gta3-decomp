@@ -177,12 +177,18 @@ ChangeControllerConfig(CMenuManager *menu, int changeValueBy)
 
 #ifdef ASPECT_RATIO_SCALE
 static void
+GoToNextAspectRatio(CMenuManager *menu)
+{
+	menu->m_PrefsUseWideScreen++;
+	if (menu->m_PrefsUseWideScreen > AR_MAX-1)
+		menu->m_PrefsUseWideScreen = 0;
+}
+
+static void
 ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
 {
 	if (changeValueBy > 0) {
-		menu->m_PrefsUseWideScreen++;
-		if (menu->m_PrefsUseWideScreen > AR_MAX-1)
-			menu->m_PrefsUseWideScreen = 0;
+		GoToNextAspectRatio(menu);
 	} else {
 		menu->m_PrefsUseWideScreen--;
 		if (menu->m_PrefsUseWideScreen < 0)
