@@ -39,6 +39,15 @@ IsMovingOnFoot(CPed *ped)
 	return ped->m_nMoveState == PEDMOVE_WALK || ped->m_nMoveState == PEDMOVE_RUN || ped->m_nMoveState == PEDMOVE_SPRINT;
 }
 
+static void
+SetNormalAnimSpeed(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (ped->CharCreatedBy == MISSION_CHAR)
+		animAssoc->speed = 1.0f;
+	else
+		animAssoc->speed = 1.2f - ped->m_randomSeed * 0.4f / MYRAND_MAX;
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -134,17 +143,10 @@ CPed::SetMoveAnim(void)
 				if (walkAssoc) {
 					animAssoc->speed = walkAssoc->speed;
 				} else {
-					if (CharCreatedBy == MISSION_CHAR)
-						animAssoc->speed = 1.0f;
-					else
-						animAssoc->speed = 1.2f - m_randomSeed * 0.4f / MYRAND_MAX;
-							
+					SetNormalAnimSpeed(this, animAssoc);
 				}
 			} else {
-				if (CharCreatedBy == MISSION_CHAR)
-					animAssoc->speed = 1.0f;
-				else
-					animAssoc->speed = 1.2f - m_randomSeed * 0.4f / MYRAND_MAX;
+				SetNormalAnimSpeed(this, animAssoc);
 			}
 		}
 	}
