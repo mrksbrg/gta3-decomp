@@ -168,6 +168,19 @@ FollowPlayer(CCamera *cam, int16 &ReqMode, bool stairs, bool &switchByJumpCut)
 	StartTransitionOrJumpCut(cam, ReqMode, switchByJumpCut);
 }
 
+#ifdef PS2_CAM_TRANSITION
+static void
+StopFinishedTransition(CCamera *cam)
+{
+	if(cam->m_uiTransitionState != 0)
+		if(CTimer::GetTimeInMilliseconds() > cam->m_uiTransitionDuration+cam->m_uiTimeTransitionStart){
+			cam->m_uiTransitionState = 0;
+			cam->m_vecDoingSpecialInterPolation = false;
+			cam->m_bWaitForInterpolToFinish = false;
+		}
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -182,12 +195,7 @@ CCamera::CamControl(void)
 
 #ifdef PS2_CAM_TRANSITION
 	// Stop transition when it's done
-	if(m_uiTransitionState != 0)
-		if(CTimer::GetTimeInMilliseconds() > m_uiTransitionDuration+m_uiTimeTransitionStart){
-			m_uiTransitionState = 0;
-			m_vecDoingSpecialInterPolation = false;
-			m_bWaitForInterpolToFinish = false;
-		}
+	StopFinishedTransition(this);
 #endif
 
 	UpdateCullZoneCheck(this);
