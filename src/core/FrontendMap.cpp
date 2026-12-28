@@ -198,6 +198,25 @@ HasJustEnteredMap(CMenuManager *menu)
 	return menu->m_nMenuFadeAlpha < 255 && menu->fMapCenterX == 0.f && menu->fMapCenterY == 0.f;
 }
 
+static void
+DrawBottomOfMap(CMenuManager *menu, float halfTile)
+{
+	if (SCREEN_WIDTH >= menu->fMapCenterX - menu->fMapSize || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+		menu->m_aMapSprites[MAPBOT1].Draw(CRect(menu->fMapCenterX - menu->fMapSize, menu->fMapCenterY + halfTile,
+			menu->fMapCenterX - halfTile, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+
+	if (SCREEN_WIDTH >= menu->fMapCenterX - halfTile || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+		menu->m_aMapSprites[MAPBOT2].Draw(CRect(menu->fMapCenterX - halfTile, menu->fMapCenterY + halfTile,
+			menu->fMapCenterX + halfTile, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+
+	if (SCREEN_WIDTH >= menu->fMapCenterX + halfTile || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+		menu->m_aMapSprites[MAPBOT3].Draw(CRect(menu->fMapCenterX + halfTile, menu->fMapCenterY + halfTile,
+			menu->fMapCenterX + menu->fMapSize, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -224,20 +243,7 @@ CMenuManager::PrintMap(void)
 
 	DrawMiddleOfMap(this, halfTile);
 
-	if (SCREEN_WIDTH >= fMapCenterX - fMapSize || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
-		m_aMapSprites[MAPBOT1].Draw(CRect(fMapCenterX - fMapSize, fMapCenterY + halfTile,
-			fMapCenterX - halfTile, fMapCenterY + fMapSize), CRGBA(255, 255, 255, FadeIn(255)));
-	}
-
-	if (SCREEN_WIDTH >= fMapCenterX - halfTile || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
-		m_aMapSprites[MAPBOT2].Draw(CRect(fMapCenterX - halfTile, fMapCenterY + halfTile,
-			fMapCenterX + halfTile, fMapCenterY + fMapSize), CRGBA(255, 255, 255, FadeIn(255)));
-	}
-
-	if (SCREEN_WIDTH >= fMapCenterX + halfTile || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
-		m_aMapSprites[MAPBOT3].Draw(CRect(fMapCenterX + halfTile, fMapCenterY + halfTile,
-			fMapCenterX + fMapSize, fMapCenterY + fMapSize), CRGBA(255, 255, 255, FadeIn(255)));
-	}
+	DrawBottomOfMap(this, halfTile);
 
 	CRadar::DrawBlips();
 	static CVector2D mapCrosshair;
