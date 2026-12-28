@@ -470,6 +470,39 @@ PrintSpecialPage(CMenuManager *menu)
 	}
 }
 
+static void
+FindNameOfMap(CMenuManager *menu, wchar *&rightText)
+{
+	switch (menu->m_SelectedMap) {
+		case 0:
+			rightText = TheText.Get("FEM_MA0");
+			break;
+		case 1:
+			rightText = TheText.Get("FEM_MA1");
+			break;
+		case 2:
+			rightText = TheText.Get("FEM_MA2");
+			break;
+		case 3:
+			rightText = TheText.Get("FEM_MA3");
+			break;
+		case 4:
+			rightText = TheText.Get("FEM_MA4");
+			break;
+		case 5:
+			rightText = TheText.Get("FEM_MA5");
+			break;
+		case 6:
+			rightText = TheText.Get("FEM_MA6");
+			break;
+		case 7:
+			rightText = TheText.Get("FEM_MA7");
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -748,34 +781,7 @@ CMenuManager::Draw()
 			case MENUACTION_CHANGEMENU: {
 				switch (aScreens[m_nCurrScreen].m_aEntries[i].m_TargetMenu) {
 					case MENUPAGE_MULTIPLAYER_MAP:
-						switch (m_SelectedMap) {
-							case 0:
-								rightText = TheText.Get("FEM_MA0");
-								break;
-							case 1:
-								rightText = TheText.Get("FEM_MA1");
-								break;
-							case 2:
-								rightText = TheText.Get("FEM_MA2");
-								break;
-							case 3:
-								rightText = TheText.Get("FEM_MA3");
-								break;
-							case 4:
-								rightText = TheText.Get("FEM_MA4");
-								break;
-							case 5:
-								rightText = TheText.Get("FEM_MA5");
-								break;
-							case 6:
-								rightText = TheText.Get("FEM_MA6");
-								break;
-							case 7:
-								rightText = TheText.Get("FEM_MA7");
-								break;
-							default:
-								break;
-						}
+						FindNameOfMap(this, rightText);
 						break;
 					case MENUPAGE_MULTIPLAYER_MODE:
 						switch (m_SelectedGameType) {
