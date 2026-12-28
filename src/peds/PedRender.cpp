@@ -126,6 +126,13 @@ SplashRain(CPed *ped)
 	}
 }
 
+static bool
+IsInRainNearCamera(CPed *ped)
+{
+	return CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f &&
+		(TheCamera.GetPosition() - ped->GetPosition()).Magnitude() < 25.0f;
+}
+
 void
 CPed::PreRender(void)
 {
@@ -145,11 +152,8 @@ CPed::PreRender(void)
 	if (IsBleedingFromLostPart(this)) {
 		SprayBlood(this);
 	}
-	if (CWeather::Rain > 0.3f && TheCamera.SoundDistUp > 15.0f) {
-		if ((TheCamera.GetPosition() - GetPosition()).Magnitude() < 25.0f) {
-			SplashRain(this);
-		}
-	}
+	if (IsInRainNearCamera(this))
+		SplashRain(this);
 }
 
 static bool
