@@ -113,14 +113,20 @@ SetCharObjWaitOnFoot(CRunningScript *script, int32)
 	return script->SetCharObjWaitOnFoot();
 }
 
-static int8
-SetCharObjFleeOnFootTillSafe(CRunningScript *script, int32)
+static void
+GiveCharObjective(CRunningScript *script, eObjective objective)
 {
 	script->CollectParameters(&script->m_nIp, 1);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE);
+	pPed->SetObjective(objective);
+}
+
+static int8
+SetCharObjFleeOnFootTillSafe(CRunningScript *script, int32)
+{
+	GiveCharObjective(script, OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE);
 	return 0;
 }
 
@@ -139,11 +145,7 @@ SetCharObjGuardArea(CRunningScript *script, int32)
 static int8
 SetCharObjWaitInCar(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_WAIT_IN_CAR);
+	GiveCharObjective(script, OBJECTIVE_WAIT_IN_CAR);
 	return 0;
 }
 
