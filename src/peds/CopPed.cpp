@@ -219,6 +219,16 @@ IsGettingIntoCar(CCopPed *cop)
 	return (cop->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || cop->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER);
 }
 
+static bool
+HasTakenPoliceCar(CCopPed *cop, CPlayerPed *player)
+{
+	return player->m_pMyVehicle
+		#ifdef FIX_BUGS
+		&& cop->m_pMyVehicle == player->m_pMyVehicle
+		#endif
+		&& player->m_pMyVehicle->bIsLawEnforcer;
+}
+
 static void
 CheckForStolenPoliceCar(CCopPed *cop)
 {
@@ -226,11 +236,7 @@ CheckForStolenPoliceCar(CCopPed *cop)
 	if (IsGettingIntoCar(cop)
 		&& player->m_pWanted->GetWantedLevel() == 0) {
 
-		if (player->m_pMyVehicle
-#ifdef FIX_BUGS
-			&& cop->m_pMyVehicle == player->m_pMyVehicle
-#endif
-			&& player->m_pMyVehicle->bIsLawEnforcer)
+		if (HasTakenPoliceCar(cop, player))
 			player->SetWantedLevelNoDrop(1);
 	}
 }
