@@ -45,6 +45,26 @@ IsPoliceRadioChannel(uint32 nChannel)
 }
 #endif
 
+static int32
+FindPedSlotAddress(uint32 nSfx, int32 &addr)
+{
+	int32 i;
+	for ( i = 0; i < _TODOCONST(3); i++ )
+	{
+		int32 slot = nCurrentPedSlot - i - 1;
+#ifdef FIX_BUGS
+		if (slot < 0)
+			slot += ARRAY_SIZE(nPedSlotSfx);
+#endif
+		if ( nSfx == nPedSlotSfx[slot] )
+		{
+			addr = nPedSlotSfxAddr[slot];
+			break;
+		}
+	}
+	return i;
+}
+
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -63,20 +83,7 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 	}
 	else
 	{	
-		int32 i;
-		for ( i = 0; i < _TODOCONST(3); i++ )
-		{
-			int32 slot = nCurrentPedSlot - i - 1;
-#ifdef FIX_BUGS
-			if (slot < 0)
-				slot += ARRAY_SIZE(nPedSlotSfx);
-#endif
-			if ( nSfx == nPedSlotSfx[slot] )
-			{
-				addr = nPedSlotSfxAddr[slot];
-				break;
-			}
-		}
+		int32 i = FindPedSlotAddress(nSfx, addr);
 
 		if (i == _TODOCONST(3))
 			return FALSE;
