@@ -620,6 +620,17 @@ FreeCarDoor(CPed *ped, CVehicle *veh)
 		((CAutomobile*)veh)->SetBusDoorTimer(1000, 1);
 }
 
+static void
+PrepareCarForPed(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+
+	ped->bDoBloodyFootprints = false;
+	if (veh->m_nAlarmState == -1)
+		veh->m_nAlarmState = 15000;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -666,12 +677,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		return;
 	}
 
-	if (ped->m_pVehicleAnim)
-		ped->m_pVehicleAnim->blendDelta = -1000.0f;
-
-	ped->bDoBloodyFootprints = false;
-	if (veh->m_nAlarmState == -1)
-		veh->m_nAlarmState = 15000;
+	PrepareCarForPed(ped, veh);
 
 	TakeOverCar(ped, veh);
 	
