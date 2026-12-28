@@ -4040,3 +4040,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionModels.cpp: CCollision::ProcessColModels differs
 2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,identical,19.44.35230,d06a7ceb3560,

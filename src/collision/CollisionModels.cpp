@@ -68,6 +68,16 @@ FindBoxesInSphere(CColModel &modelB, const CColSphere &bsphereAB, int *aBoxIndic
 }
 #endif
 
+#ifndef VU_COLLISION
+static void
+FindTrianglesInSphere(CColModel &modelB, const CColSphere &bsphereAB, int *aTriangleIndicesB, int &numTrianglesB)
+{
+	for(int i = 0; i < modelB.numTriangles; i++)
+		if(CCollision::TestSphereTriangle(bsphereAB, modelB.vertices, modelB.triangles[i], modelB.trianglePlanes[i]))
+			aTriangleIndicesB[numTrianglesB++] = i;
+}
+#endif
+
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -443,9 +453,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	}
 	FindBoxesInSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
-	for(i = 0; i < modelB.numTriangles; i++)
-		if(TestSphereTriangle(bsphereAB, modelB.vertices, modelB.triangles[i], modelB.trianglePlanes[i]))
-			aTriangleIndicesB[numTrianglesB++] = i;
+	FindTrianglesInSphere(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
 	assert(numSpheresB <= MAXNUMSPHERES);
 	assert(numBoxesB <= MAXNUMBOXES);
 	assert(numTrianglesB <= MAXNUMTRIS);
