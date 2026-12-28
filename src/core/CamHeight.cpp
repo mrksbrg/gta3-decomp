@@ -52,17 +52,6 @@ RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCa
 }
 
 static void
-SetHeightOfHighestCar(CCam *cam, bool FoundCar, float HighestCar)
-{
-	if(FoundCar){
-		cam->m_fDimensionOfHighestNearCar = HighestCar + 0.1f;
-		if(cam->Mode == CCam::MODE_FIGHT_CAM)
-			cam->m_fDimensionOfHighestNearCar += 0.75f;
-	}else
-		cam->m_fDimensionOfHighestNearCar = 0.0f;
-}
-
-static void
 RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &colPoint)
 {
 	bool FoundCar = false;
@@ -95,7 +84,12 @@ RaiseCamForVehicles(CCam *cam, float DistOnGround, float BetaAngle, CColPoint &c
 		RememberHighestCar(cam, vehicle, FoundCar, HighestCar);
 	}
 
-	SetHeightOfHighestCar(cam, FoundCar, HighestCar);
+	if(FoundCar){
+		cam->m_fDimensionOfHighestNearCar = HighestCar + 0.1f;
+		if(cam->Mode == CCam::MODE_FIGHT_CAM)
+			cam->m_fDimensionOfHighestNearCar += 0.75f;
+	}else
+		cam->m_fDimensionOfHighestNearCar = 0.0f;
 }
 
 static void
