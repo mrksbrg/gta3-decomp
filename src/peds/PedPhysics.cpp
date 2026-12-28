@@ -147,6 +147,22 @@ StepOntoDryLand(CPed *ped, CVector &pos, const CRGBA &color)
 	ped->SetPedState(PED_IDLE);
 }
 
+static bool
+ReachDryLand(CPed *ped, const CVector &buoyancyImpulse, const CRGBA &color)
+{
+	if (ped->bTryingToReachDryLand) {
+		if (buoyancyImpulse.z / ped->m_fMass > GRAVITY * 0.4f * CTimer::GetTimeStep()) {
+			ped->bTryingToReachDryLand = false;
+			CVector pos = ped->GetPosition();
+			if (ped->PlacePedOnDryLand()) {
+				StepOntoDryLand(ped, pos, color);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -181,16 +197,8 @@ CPed::ProcessBuoyancy(void)
 		bIsInWater = true;
 		ApplyMoveForce(buoyancyImpulse);
 		if (!DyingOrDead()) {
-			if (bTryingToReachDryLand) {
-				if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.4f * CTimer::GetTimeStep()) {
-					bTryingToReachDryLand = false;
-					CVector pos = GetPosition();
-					if (PlacePedOnDryLand()) {
-						StepOntoDryLand(this, pos, color);
-						return;
-					}
-				}
-			}
+			if (ReachDryLand(this, buoyancyImpulse, color))
+				return;
 			float speedMult = 0.0f;
 			SlowDownUnderWater(this, buoyancyImpulse, speedMult);
 			if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
