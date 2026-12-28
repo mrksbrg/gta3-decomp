@@ -591,6 +591,40 @@ ClearSamples(tSample *samples)
 	}
 }
 
+static void
+MeasureTracksOnDisc(char *filepath, const char *rootpath, bool8 &bFileNotFound)
+{
+	S32 tatalms;
+	for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
+	{
+#ifdef PS2_AUDIO_PATHS
+		strcpy(filepath, rootpath);
+		strcat(filepath, PS2StreamedNameTable[i]);
+
+		mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+		if ( !mp3Stream[0] )
+#endif
+		{
+			strcpy(filepath, rootpath);
+			strcat(filepath, StreamedNameTable[i]);
+
+			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+		}
+
+		if ( mp3Stream[0] )
+		{
+			MeasureTrack(&tatalms);
+								
+			nStreamLength[i] = tatalms;
+		}
+		else
+		{
+			bFileNotFound = TRUE;
+			break;
+		}
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -727,34 +761,7 @@ cSampleManager::Initialise(void)
 						
 						bool8 bFileNotFound = FALSE;
 
-						for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
-						{
-#ifdef PS2_AUDIO_PATHS
-							strcpy(filepath, m_szCDRomRootPath);
-							strcat(filepath, PS2StreamedNameTable[i]);
-
-							mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-							if ( !mp3Stream[0] )
-#endif
-							{
-								strcpy(filepath, m_szCDRomRootPath);
-								strcat(filepath, StreamedNameTable[i]);
-
-								mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-							}
-
-							if ( mp3Stream[0] )
-							{
-								MeasureTrack(&tatalms);
-								
-								nStreamLength[i] = tatalms;
-							}
-							else
-							{
-								bFileNotFound = TRUE;
-								break;
-							}
-						}
+						MeasureTracksOnDisc(filepath, m_szCDRomRootPath, bFileNotFound);
 						
 						if ( !bFileNotFound )
 						{
