@@ -206,6 +206,12 @@ IsStandingOnBoat(CPed *ped)
 	return ped->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)ped->m_pCurrentPhysSurface)->IsBoat();
 }
 
+static bool
+IsOnSteepCliff(CPed *ped)
+{
+	return ped->m_nSurfaceTouched == SURFACE_STEEP_CLIFF && (ped->m_vecDamageNormal.x != 0.0f || ped->m_vecDamageNormal.y != 0.0f);
+}
+
 void
 CPed::UpdatePosition(void)
 {
@@ -237,7 +243,7 @@ CPed::UpdatePosition(void)
 		velocityChange = m_moved + velocityOfSurface - m_vecMoveSpeed;
 		m_fRotationCur += m_pCurrentPhysSurface->m_vecTurnSpeed.z * CTimer::GetTimeStep();
 		m_fRotationDest += m_pCurrentPhysSurface->m_vecTurnSpeed.z * CTimer::GetTimeStep();
-	} else if (m_nSurfaceTouched == SURFACE_STEEP_CLIFF && (m_vecDamageNormal.x != 0.0f || m_vecDamageNormal.y != 0.0f)) {
+	} else if (IsOnSteepCliff(this)) {
 		// Ped got damaged by steep slope
 		m_vecMoveSpeed = CVector(0.0f, 0.0f, -0.001f);
 		// some kind of
