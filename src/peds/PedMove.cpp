@@ -246,6 +246,24 @@ SlideDownCliff(CPed *ped, CVector2D &velocityChange)
 	}
 }
 
+static void
+LimitVelocityChange(CPed *ped, CVector2D &velocityChange)
+{
+	if (ped->m_pCurrentPhysSurface) {
+		float speedChange = velocityChange.Magnitude();
+		float changeMult = speedChange;
+		if (ped->m_nPedState == PED_DIE && ped->m_pCurrentPhysSurface->IsVehicle()) {
+			changeMult = 0.002f * CTimer::GetTimeStep();
+		} else if (!(IsStandingOnBoat(ped))) {
+			changeMult = 0.01f * CTimer::GetTimeStep();
+		}
+
+		if (speedChange > changeMult) {
+			velocityChange = velocityChange * (changeMult / speedChange);
+		}
+	}
+}
+
 void
 CPed::UpdatePosition(void)
 {
@@ -274,19 +292,7 @@ CPed::UpdatePosition(void)
 	}
 	
 	// Take time step into account
-	if (m_pCurrentPhysSurface) {
-		float speedChange = velocityChange.Magnitude();
-		float changeMult = speedChange;
-		if (m_nPedState == PED_DIE && m_pCurrentPhysSurface->IsVehicle()) {
-			changeMult = 0.002f * CTimer::GetTimeStep();
-		} else if (!(IsStandingOnBoat(this))) {
-			changeMult = 0.01f * CTimer::GetTimeStep();
-		}
-
-		if (speedChange > changeMult) {
-			velocityChange = velocityChange * (changeMult / speedChange);
-		}
-	}
+	LimitVelocityChange(this, velocityChange);
 	m_vecMoveSpeed.x += velocityChange.x;
 	m_vecMoveSpeed.y += velocityChange.y;
 }
