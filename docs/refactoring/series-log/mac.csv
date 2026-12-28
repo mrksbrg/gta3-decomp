@@ -309,4 +309,4 @@ mac-307,src/core/FrontendMap.cpp,smell overall code complexity,2026-12-28 04:52,
 mac-308,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 05:02,7afeb549ec,7.82,5,2026-12-28 05:06,4024ccffe2,8.1,kept
 mac-309,src/core/FrontendProcess.cpp,smell overall code complexity,2026-12-28 05:07,da93791021,7.72,4,2026-12-28 05:10,6b9d69657b,8.52,kept
 mac-310,src/peds/Ped.cpp,smell overall code complexity,2026-12-28 05:13,c3eb789a2e,7.26,6,2026-12-28 05:17,de079a3167,8.23,kept
-mac-311,src/peds/PedIK.cpp,smell overall code complexity,2026-12-28 05:19,f5c945e349,8.5,,,,,open
+mac-311,src/peds/PedIK.cpp,smell overall code complexity,2026-12-28 05:19,f5c945e349,8.5,2,2026-12-28 05:20,62b2e77c40,9.68,kept
