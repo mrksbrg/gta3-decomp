@@ -148,6 +148,74 @@ IsAtHeightOf(const CVector &pos, const CVector &dest)
 	return 1.5f + pos.z > dest.z && pos.z - 0.5f < dest.z;
 }
 
+static void
+SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
+{
+#ifndef VC_PED_PORTS
+	if (ped->bIsRunning)
+		ped->SetMoveState(PEDMOVE_RUN);
+#else
+	if (ped->bIsRunning ||
+		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && (Abs(vehToSeek->m_vecMoveSpeed.x) > 0.01f || Abs(vehToSeek->m_vecMoveSpeed.y) > 0.01f))
+		ped->SetMoveState(PEDMOVE_RUN);
+#endif
+	else if (distToDestSqr < sq(2.0f))
+		ped->SetMoveState(PEDMOVE_WALK);
+}
+
+static void
+EnterCarByStatus(CPed *ped, CVehicle *vehToSeek)
+{
+	switch (vehToSeek->GetStatus()) {
+		case STATUS_PLAYER:
+		case STATUS_SIMPLE:
+		case STATUS_PHYSICS:
+		case STATUS_PLAYER_DISABLED:
+			EnterOrJackCar(ped, vehToSeek);
+			break;
+		case STATUS_ABANDONED:
+			EnterAbandonedCar(ped, vehToSeek);
+			break;
+		case STATUS_WRECKED:
+			ped->SetIdle();
+			break;
+		default:
+			return;
+	}
+}
+
+static void
+ActAtCarDoor(CPed *ped, CVehicle *vehToSeek)
+{
+	vehToSeek->SetIsStatic(false);
+	if (ped->m_objective == OBJECTIVE_SOLICIT_VEHICLE) {
+		ped->SetSolicit(1000);
+	} else if (ped->m_objective == OBJECTIVE_BUY_ICE_CREAM) {
+		ped->SetBuyIceCream();
+	} else if (vehToSeek->m_nNumGettingIn < vehToSeek->m_nNumMaxPassengers + 1
+		&& vehToSeek->CanPedEnterCar()) {
+
+		EnterCarByStatus(ped, vehToSeek);
+	} else {
+		ped->RestorePreviousState();
+	}
+}
+
+static void
+EnterReachedVehicle(CPed *ped, CVehicle *vehToSeek)
+{
+	if (vehToSeek->IsTrain()) {
+		ped->SetEnterTrain(vehToSeek, ped->m_vehDoor);
+	} else {
+		ped->m_fRotationCur = ped->m_fRotationDest;
+		if (!ped->bVehEnterDoorIsBlocked) {
+			ActAtCarDoor(ped, vehToSeek);
+		} else {
+			ped->SetMoveState(PEDMOVE_STILL);
+		}
+	}
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -213,16 +281,7 @@ CPed::SeekCar(void)
 	bool foundBetterPosToSeek = PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
 	m_vecSeekPos = dest;
 	float distToDestSqr = (m_vecSeekPos - GetPosition()).MagnitudeSqr();
-#ifndef VC_PED_PORTS
-	if (bIsRunning)
-		SetMoveState(PEDMOVE_RUN);
-#else
-	if (bIsRunning ||
-		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && (Abs(vehToSeek->m_vecMoveSpeed.x) > 0.01f || Abs(vehToSeek->m_vecMoveSpeed.y) > 0.01f))
-		SetMoveState(PEDMOVE_RUN);
-#endif
-	else if (distToDestSqr < sq(2.0f))
-		SetMoveState(PEDMOVE_WALK);
+	SetPaceToCar(this, vehToSeek, distToDestSqr);
 
 	UpdateEnteringSeekedCar(this, vehToSeek, distToDestSqr);
 
@@ -230,45 +289,16 @@ CPed::SeekCar(void)
 	if (Seek()) {
 		if (!foundBetterPosToSeek) {
 			if (IsAtHeightOf(GetPosition(), dest)) {
-				if (vehToSeek->IsTrain()) {
-					SetEnterTrain(vehToSeek, m_vehDoor);
-				} else {
-					m_fRotationCur = m_fRotationDest;
-					if (!bVehEnterDoorIsBlocked) {
-						vehToSeek->SetIsStatic(false);
-						if (m_objective == OBJECTIVE_SOLICIT_VEHICLE) {
-							SetSolicit(1000);
-						} else if (m_objective == OBJECTIVE_BUY_ICE_CREAM) {
-							SetBuyIceCream();
-						} else if (vehToSeek->m_nNumGettingIn < vehToSeek->m_nNumMaxPassengers + 1
-							&& vehToSeek->CanPedEnterCar()) {
-
-							switch (vehToSeek->GetStatus()) {
-								case STATUS_PLAYER:
-								case STATUS_SIMPLE:
-								case STATUS_PHYSICS:
-								case STATUS_PLAYER_DISABLED:
-									EnterOrJackCar(this, vehToSeek);
-									break;
-								case STATUS_ABANDONED:
-									EnterAbandonedCar(this, vehToSeek);
-									break;
-								case STATUS_WRECKED:
-									SetIdle();
-									break;
-								default:
-									return;
-							}
-						} else {
-							RestorePreviousState();
-						}
-					} else {
-						SetMoveState(PEDMOVE_STILL);
-					}
-				}
+				EnterReachedVehicle(this, vehToSeek);
 			}
 		}
 	}
+}
+
+static bool
+IsBetterThanOwnCar(CPed *ped, CVehicle *veh, int bestPriceYet)
+{
+	return veh != ped->m_pMyVehicle && bestPriceYet < veh->pHandling->nMonetaryValue;
 }
 
 void
@@ -288,7 +318,7 @@ CPed::LookForSexyCars(void)
 
 		for (int vehId = 0; vehId < lastVehicle; vehId++) {
 			veh = (CVehicle*)vehicles[vehId];
-			if (veh != m_pMyVehicle && bestPriceYet < veh->pHandling->nMonetaryValue) {
+			if (IsBetterThanOwnCar(this, veh, bestPriceYet)) {
 				foundVehId = vehId;
 				bestPriceYet = veh->pHandling->nMonetaryValue;
 			}

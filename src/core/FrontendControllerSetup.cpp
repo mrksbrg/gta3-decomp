@@ -235,6 +235,47 @@ CMenuManager::IsMouseOnControlsList()
 	       && m_nMousePosY > MENU_Y(CONTSETUP_LIST_TOP + CONTSETUP_LIST_HEADER_HEIGHT) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_LIST_BOTTOM + 5.0f);
 }
 
+static void
+ClickAction(CMenuManager *menu, int i)
+{
+	if (menu->m_nHoverOption == HOVEROPTION_SKIN) {
+		if (i == menu->m_nSelectedListRow) {
+			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			menu->m_bWaitingForNewKeyBind = true;
+			menu->m_bStartWaitingForKeyBind = true;
+			pControlEdit = &menu->m_KeyPressedCode;
+		}
+	} else
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+}
+
+static void
+SelectColumn(CMenuManager *menu, int column)
+{
+	if (menu->m_nSelectedContSetupColumn != column && menu->m_nCurrExLayer == HOVEROPTION_LIST)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+	menu->m_nSelectedContSetupColumn = column;
+}
+
+void
+CMenuManager::HoverColumn()
+{
+#ifdef FIX_BUGS
+	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
+#else
+	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
+#endif
+		SelectColumn(this, CONTSETUP_PED_COLUMN);
+#ifdef FIX_BUGS
+	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
+#else
+	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
+#endif
+		SelectColumn(this, CONTSETUP_VEHICLE_COLUMN);
+	}
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -308,36 +349,10 @@ CMenuManager::DrawControllerSetupScreen()
 						m_nSelectedListRow = i;
 
 						// why different number for 3rd column hovering X?? this function is a mess
-#ifdef FIX_BUGS
-						if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
-#else
-						if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
-#endif
-							if (m_nSelectedContSetupColumn != CONTSETUP_PED_COLUMN && m_nCurrExLayer == HOVEROPTION_LIST)
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-							m_nSelectedContSetupColumn = CONTSETUP_PED_COLUMN;
-#ifdef FIX_BUGS
-						} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
-#else
-						} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
-#endif
-							if (m_nSelectedContSetupColumn != CONTSETUP_VEHICLE_COLUMN && m_nCurrExLayer == HOVEROPTION_LIST)
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-							m_nSelectedContSetupColumn = CONTSETUP_VEHICLE_COLUMN;
-						}
+						HoverColumn();
 					}
 					// what??
-					if (m_nHoverOption == HOVEROPTION_SKIN) {
-						if (i == m_nSelectedListRow) {
-							m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-							m_bWaitingForNewKeyBind = true;
-							m_bStartWaitingForKeyBind = true;
-							pControlEdit = &m_KeyPressedCode;
-						}
-					} else
-						m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+					ClickAction(this, i);
 			}
 		}
 		if (m_nSelectedListRow != i)
