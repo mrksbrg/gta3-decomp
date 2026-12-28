@@ -442,17 +442,23 @@ OpenSaveMenu(CMenuManager *menu)
 	}
 }
 
+static bool
+IsMenuSwitchRequested(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetStartJustDown() 
+#ifdef FIX_BUGS
+		&& !menu->m_bGameNotLoaded
+#endif
+		|| menu->m_bShutDownFrontEndRequested || menu->m_bStartUpFrontEndRequested;
+}
+
 void
 CMenuManager::SwitchMenuOnAndOff()
 {
 	bool menuWasActive = GetIsMenuActive();
 
 	// Reminder: You need REGISTER_START_BUTTON defined to make it work.
-	if (CPad::GetPad(0)->GetStartJustDown() 
-#ifdef FIX_BUGS
-		&& !m_bGameNotLoaded
-#endif
-		|| m_bShutDownFrontEndRequested || m_bStartUpFrontEndRequested) {
+	if (IsMenuSwitchRequested(this)) {
 
 		m_bMenuActive = !m_bMenuActive;
 #ifdef FIX_BUGS
