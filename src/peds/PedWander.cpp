@@ -111,6 +111,14 @@ StartWalking(CPed *ped)
 }
 
 static void
+TurnLeftAtPathNode(CPed *ped)
+{
+	ped->m_nPathDir -= 2;
+	if (ped->m_nPathDir < 0)
+		ped->m_nPathDir += 8;
+}
+
+static void
 TurnAtPathNode(CPed *ped, uint8 randVal)
 {
 	if (randVal <= 90) {
@@ -119,9 +127,7 @@ TurnAtPathNode(CPed *ped, uint8 randVal)
 			ped->m_nPathDir %= 8;
 		}
 	} else {
-		ped->m_nPathDir -= 2;
-		if (ped->m_nPathDir < 0)
-			ped->m_nPathDir += 8;
+		TurnLeftAtPathNode(ped);
 	}
 }
 
