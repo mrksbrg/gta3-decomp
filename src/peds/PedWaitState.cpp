@@ -371,6 +371,20 @@ WaitToTurnAround(CPed *ped)
 	}
 }
 
+static void
+WaitInSurprise(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HIT_WALL)) {
+			CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_XPRESS_SCRATCH, 4.0f);
+			animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+			ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		} else {
+			ped->m_nWaitState = WAITSTATE_FALSE;
+		}
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -429,15 +443,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_SURPRISE:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HIT_WALL)) {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_XPRESS_SCRATCH, 4.0f);
-					animAssoc->SetFinishCallback(FinishedWaitCB, this);
-					m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-				} else {
-					m_nWaitState = WAITSTATE_FALSE;
-				}
-			}
+			WaitInSurprise(this);
 			break;
 
 		case WAITSTATE_STUCK:
