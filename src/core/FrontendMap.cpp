@@ -148,6 +148,16 @@ DrawCrosshair(const CVector2D &mapCrosshair)
 		CRGBA(0, 0, 0, 150));
 }
 
+static void
+PlaceMarkerIfPressed(CMenuManager *menu, CVector2D &mapCrosshair)
+{
+	if (menu->m_nMenuFadeAlpha >= 255) {
+		if (CPad::GetPad(0)->GetRightMouseJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
+			PlaceMarker(mapCrosshair);
+		}
+	}
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -197,11 +207,7 @@ CMenuManager::PrintMap(void)
 	DrawCrosshair(mapCrosshair);
 
 	// Adding marker
-	if (m_nMenuFadeAlpha >= 255) {
-		if (CPad::GetPad(0)->GetRightMouseJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
-			PlaceMarker(mapCrosshair);
-		}
-	}
+	PlaceMarkerIfPressed(this, mapCrosshair);
 
 	if (CPad::GetPad(0)->GetLeftMouse()) {
 		fMapCenterX += m_nMousePosX - m_nMouseOldPosX;
