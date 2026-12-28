@@ -424,6 +424,24 @@ CloseMenu(CMenuManager *menu)
 	menu->m_nCurrScreen = MENUPAGE_NONE;
 }
 
+static void
+OpenSaveMenu(CMenuManager *menu)
+{
+	if (menu->m_bSaveMenuActive && !menu->m_bQuitGameNoCD) {
+		menu->m_bSaveMenuActive = false;
+		menu->m_bMenuActive = true;
+		CTimer::StartUserPause();
+#ifdef PS2_SAVE_DIALOG
+		menu->m_nCurrScreen = MENUPAGE_SAVE;
+		menu->m_bRenderGameInMenu = true;
+#else
+		menu->m_nCurrScreen = MENUPAGE_CHOOSE_SAVE_SLOT;
+#endif
+		PcSaveHelper.PopulateSlotInfo();
+		menu->m_nCurrOption = 0;
+	}
+}
+
 void
 CMenuManager::SwitchMenuOnAndOff()
 {
@@ -451,19 +469,7 @@ CMenuManager::SwitchMenuOnAndOff()
 	}
 
 	// Just entered the save/safe zone
-	if (m_bSaveMenuActive && !m_bQuitGameNoCD) {
-		m_bSaveMenuActive = false;
-		m_bMenuActive = true;
-		CTimer::StartUserPause();
-#ifdef PS2_SAVE_DIALOG
-		m_nCurrScreen = MENUPAGE_SAVE;
-		m_bRenderGameInMenu = true;
-#else
-		m_nCurrScreen = MENUPAGE_CHOOSE_SAVE_SLOT;
-#endif
-		PcSaveHelper.PopulateSlotInfo();
-		m_nCurrOption = 0;
-	}
+	OpenSaveMenu(this);
 /*	// PS2 leftover
 	if (m_nCurrScreen != MENUPAGE_SOUND_SETTINGS && gMusicPlaying)
 	{
