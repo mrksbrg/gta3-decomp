@@ -1,11 +1,11 @@
 # Candidates for new recipes
 
 Status: proposals, 2026-12-28. None of them is in force: `step.py` refuses them, and the owner decides which ones are adopted.
-"Points" are Code Health points of single files, added up. The base is campaign/mac-05 at b3a1aefbd. The drafts of lane win are on campaign/win-try, which is never merged.
+"Points" are Code Health points of single files, added up, counted again on the joined code after round 43 (campaign/win-43, 34ece9e7d). The drafts of lane win are on campaign/win-try, which is never merged; they were built and played together on 2026-12-28 with the 188 games.
 
 ## What holds the files below 10 down
 
-548 files are below 10 after round 41; they miss 618.5 points. A file can have several of these findings.
+548 files were below 10 after round 41, and they missed 618.5 points; with lane mac at e9eca4fd9 it is 522 files and 589.9 points. The table is from round 41. A file can have several of these findings.
 
 | Finding | Files |
 |---|---|
@@ -19,16 +19,14 @@ Status: proposals, 2026-12-28. None of them is in force: `step.py` refuses them,
 
 ## The candidates
 
-| Candidate | Drafted in | Points gained | Files that reach 10 | Built and played | Recommendation |
+| Candidate | Points counted | Files that reach 10 | Checked how | What no game runs | Recommendation |
 |---|---|---|---|---|---|
-| H: table with one function per command | lane win | about +20.7, 11 files | 5 | builds; not played yet | open until played |
-| W: table of values for a switch | lane win | about +5.7, 8 files | 4 | builds (`ControllerJoyButtons.cpp` is not in the Windows build); not played yet | open until played |
-| O: is the value one of these? | lane win | +5.37, 17 files; drafted in 14 (+5.05) | 4 | builds; not played yet | open until played |
-| K of lane mac: the same idea as W, with a proof for every possible input | lane mac | +7.9 for 28 files, by a script | 10 | read, not built here; three files drafted | take W's place: its check is the better one |
-| B: Both Halves, one file for each half of an `#if` pair | lane mac | about +5.1 for 5 files that keep the played half; the new files stay below 10 | 0 | read, not built here; two files drafted | open; `everybranch.py` and `splits.csv` need a rule first |
-| V | lane mac | estimated 18.9 | 9 | not here | open; the tools need a change first |
-| R | lane mac | estimated 8.1 | 4 | not here | open; the tools need a change first |
-| I | lane mac | `Script5Save.cpp` 9.24 to 10; 128 variables in 77 files | 1 so far | not here | needs a decision of its own |
+| H: table with one function per command | +20.7, 11 files | 5 | `commandtable.py`, every `#if`; 188 of 188 games the same | 101 of 1,278 places, half of them in `Script6.cpp` | **adopt**; the greatest gain per file. Split `Script6.cpp` first |
+| W and K: table of values for a switch, one recipe with one check | +5.9 for the 8 files of lane win, +1.1 for the 3 of lane mac (`EventCrime.cpp` is in both); +7.9 for 28 files by lane mac's script | 4 and 3; 10 by the script | `constants.py`, every input tried; the drafts of lane win: 188 of 188 games the same | 73 of 233 places, 14 of them all of `Bones.cpp` | **adopt**; the program tries what no game does |
+| O: is the value one of these? | +5.05, 14 files; 17 files would gain 5.37 | 4 | 188 of 188 games the same; no tool yet | 22 of 250 places | **adopt**, once its check is a tool |
+| V: shared values in a struct | estimated 18.9 in 63 files | 9 | read only | 4 of 47 places in the file that was tried | open; see below, part of it works without the recipe |
+| R: results in a struct | +0.28 for the one file tried; estimated 8.1 in 30 files | 4 | read only | in that file the three `...Skinned` functions | open; the tools need a change first |
+| B: Both Halves | +3.75 for the 2 files drafted, about +5.1 for 5; but 5 new files below 10 | 0 | read only | all of the half that moves | open; the tools need a change first |
 
 ## H: a table with one function per command
 
@@ -39,7 +37,11 @@ A table pairs each command with its function, in the order of the old cases. One
 
 **What keeps the behaviour the same:** the same statements in the same order, one row per old case label, no label twice. The search reads up to about 100 rows for a command, where the old code jumped at once.
 
-**What a check needs:** make the table form from the old file by a script and compare it with the new file, character by character. The script exists as a draft; it is also what writes the step.
+**The check:** `python tools/refactoring/commandtable.py COMMIT`. It puts the cases together again from the new file and compares them with the old switch, token by token, for every way to choose the `#if` lines. 37 planted faults are refused.
+It asks for more than the first draft did: each new function has a name that the file did not use before, and a file has one switch, or both would then know each other's commands. So `Script6.cpp` needs a split first.
+The other ten drafted files are the same: 907 labels.
+
+**What no game runs:** 101 of the 1,278 changed places. Most are in `Script6.cpp` (50), `Script4.cpp` (16) and `ScriptCommands100.cpp` (9). There the check is the only proof.
 
 **What stays:** cases that are almost the same become functions that are almost the same, so *Code Duplication* appears in six of the eleven files. Recipe D takes these on afterwards. `Script6.cpp` also has too many functions and needs a split.
 
@@ -49,9 +51,17 @@ A table pairs each command with its function, in the order of the old cases. One
 
 **How:** one row per case label, constants copied word for word, and `FindValue(table, key, otherwise)` with the old default. A switch without a default gives back the value that the variable had.
 
-**What a check needs:** the rows compared with the old cases on any computer; on Windows a program that calls old and new with every key, as `phrases.py` does for Recipe T.
+**The check:** `python tools/refactoring/constants.py COMMIT`, for W and for K alike. The rows are compared with the old cases word for word, for every way to choose the `#if` lines.
+Then a program with the compiler of the played build calls the old and the new lines with **every** value of the input, up to 2^32, and compares. It takes about 5 to 25 seconds a function.
+With each constant of the table wrong, and with each label wrong, the program has to notice every row. On a Mac only the texts are compared (`--text`); the program runs before a round.
 
-**Not when** a case does anything else, or sits in an `#if`.
+**What it said about the drafts:** the same for every input in eight functions of seven files, among them two of lane mac's three (`EventCrime.cpp`, `CraneMilitary.cpp`).
+Two functions that the played build leaves out have only the comparison of the texts (`ControllerJoyButtons.cpp`, `WantedCrimes.cpp`).
+**One draft is refused, rightly:** `ChooseRaster` in `ParticleInitialise.cpp` would now read a field of the entry for every type, also where the old code touched nothing.
+
+**What no game runs:** `Bones.cpp` 14 of 14 places, `PedRadio.cpp` 37 of 62, `SurfaceTable.cpp` 10 of 35, `Pickups.cpp` 9 of 31, `CraneMilitary.cpp` 6 of 9, `EventCrime.cpp` 2 of 15. Here that matters little, because the program tries every input.
+
+**Not when** a case does anything else, when the variable may be unset, or when the table would hold a variable: the switch reads it each time, the table only once.
 
 ## O: is the value one of these?
 
@@ -61,16 +71,24 @@ A table pairs each command with its function, in the order of the old cases. One
 
 **What keeps the behaviour the same:** the value is a variable or a field, not something that changes when it is read. The chain may not stand beside an `&&` without brackets of its own.
 
-**What a check needs:** write the call out again and compare it with the old text. The compiled code should be the same or nearly so.
+**What a check needs:** write the call out again and compare it with the old text. No such tool is finished yet; about an hour with its tests.
+
+**What no game runs:** `FrontendBackground.cpp` 10 of 10 places, `CivilianPed.cpp` 7 of 7, `PedProcess.cpp` 5 of 74.
 
 ## The drafts of lane mac
 
-They were read, not built here.
-No fault was seen in any of the five.
+They were read, not built here, but for K. No fault was seen in any of them. The work below is a guess, for lane win with its tools, tests and planted faults included.
 
-- **V:** the copies are safe. `logic.py` would have to follow a struct that holds values and pointers. Tried on `CarUpdatePhysics.cpp`: 8.53 to 9.22.
-- **R:** `CAnimBlendNode::Update` always sets both results. `logic.py` would have to treat the fields of a local struct as variables. Tried on `FrameUpdate.cpp`: 8.81 to 9.09.
-- **I:** gives variables a value at the start. On a path that leaves the variable unset, the game then saves 0 where it saved a leftover before. That is a change of behaviour, though a small one, so today's checks refuse it by design.
-- **K of lane mac (table of constants):** a small program calls the old and the new function with each of the 2^32 values and compares the results. The three drafts gave the same results, and one wrong row in each was noticed.
-  The tool has to be made for every machine, and has to run once with the compiler of the played build. Two rows with the same label would do both things in `CraneMilitary.cpp`, where the loop does not stop, so the tool must refuse them.
+- **K (table of constants):** the same idea as W, and the same check holds for both (above).
+- **V (shared values in a struct):** the copies are safe. Tried on `CarUpdatePhysics.cpp`. **Needs:** `logic.py` has to follow a struct that is written in the call: put each value back where its field is read, tell an address from a copy, and refuse a field that the helper writes. **Work: 2 to 3 hours.**
+  **Part of it works today:** lane mac has since brought the same file from 8.53 to 9.68 by the usual recipes, with a struct that holds plain values and pointers (088bd360f to e9eca4fd9). So V would gain less than the estimate; count again before the tools are changed.
+  No game runs 4 of the 47 places of `MoveCarByPhysics`; all four wheels are run.
+- **R (results in a struct):** `CAnimBlendNode::Update` always sets both results. Tried on `FrameUpdate.cpp`. **Needs:** `logic.py` has to treat each field of such a local struct as a variable of its own, also through the reference, and check that all are set at the start. **Work: 1 to 2 hours.**
+  No game runs any of the three `...Skinned` functions in this file, and only seven games run the one with 3D velocity.
 - **B (Both Halves):** the half that the played game leaves out moves to a file of its own, no word changes. The scores of the new files (6.92 to 9.68) count too, so the number of files below 10 rises.
+  **Needs:** `everybranch.py` has to compare both settings of the switch after the preprocessor, and `splits.csv` has to take half a function. **Work: 1 to 2 hours.** No game runs the half that moves, by its nature; the half that stays is run almost fully.
+
+## Kept apart: I, a value for every variable at the start
+
+This one **changes what the game saves**, so it is no refactoring. On a path that leaves a variable unset, the old game saves whatever was left in memory, the new one 0. Today's checks refuse it by design, and it is not counted with the others.
+It would need the owner's decision that such a change is wanted. Tried on `Script5Save.cpp`; 128 variables in 77 files are of this kind. Two games run the saving, and they leave 8 of the 15 places of `SaveInvisibilitySettings` out.
