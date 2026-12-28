@@ -166,23 +166,14 @@ ReturnFromPursuit(CCopPed *cop, CWanted *wanted)
 	}
 }
 
-void
-CCopPed::ClearPursuit(void)
+static void
+LeavePursuitList(CCopPed *cop, CWanted *wanted)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if (!player)
-		return;
-
-	CWanted *wanted = player->m_pWanted;
 	int ourCopId = 0;
 	bool foundMyself = false;
 	int biggestCopId = 0;
-	if (!m_bIsInPursuit)
-		return;
-
-	m_bIsInPursuit = false;
 	for (int i = 0; i < Max(wanted->m_MaxCops, wanted->m_CurrentCops); ++i)  {
-		if (!foundMyself && wanted->m_pCops[i] == this) {
+		if (!foundMyself && wanted->m_pCops[i] == cop) {
 			wanted->m_pCops[i] = nil;
 			--wanted->m_CurrentCops;
 			foundMyself = true;
@@ -197,6 +188,21 @@ CCopPed::ClearPursuit(void)
 		wanted->m_pCops[ourCopId] = wanted->m_pCops[biggestCopId];
 		wanted->m_pCops[biggestCopId] = nil;
 	}
+}
+
+void
+CCopPed::ClearPursuit(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if (!player)
+		return;
+
+	CWanted *wanted = player->m_pWanted;
+	if (!m_bIsInPursuit)
+		return;
+
+	m_bIsInPursuit = false;
+	LeavePursuitList(this, wanted);
 	m_objective = OBJECTIVE_NONE;
 	m_prevObjective = OBJECTIVE_NONE;
 	m_nLastPedState = PED_NONE;

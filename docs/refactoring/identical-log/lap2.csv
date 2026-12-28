@@ -3879,3 +3879,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,P,FollowSeekPosition,src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,ChaseNearCriminal,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp: IsCriminalInControl leaves nothing in the object file, so the comparison says nothing about it"
 2026-12-28,,P,ChaseNearCriminal,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/CopPed.cpp: IsFleeingFromCop leaves nothing in the object file, so the comparison says nothing about it"
+2026-12-28,,E,CCopPed::ClearPursuit,src/peds/CopPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::ClearPursuit differs; CCopPed::ClearPursuit is new
