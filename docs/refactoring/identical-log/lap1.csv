@@ -1804,3 +1804,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,G,SolicitNearCar,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,G,BuyIceCreamNearby,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,G,ChatWithNearPed,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CPed::ScanForInterestingStuff differs
