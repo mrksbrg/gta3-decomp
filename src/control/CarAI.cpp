@@ -102,6 +102,16 @@ ReverseAndHonk(CVehicle *pVehicle)
 }
 
 static void
+ReverseAfterStanding(CVehicle *pVehicle, float flatSpeed)
+{
+	if (CTimer::GetTimeInMilliseconds() - pVehicle->m_nLastTimeCollided > 500)
+		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+	if (flatSpeed < SQR(0.018f) && CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nAntiReverseTimer > 2000){
+		ReverseAndHonk(pVehicle);
+	}
+}
+
+static void
 ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 {
 	if (pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
@@ -109,11 +119,7 @@ ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 			if (WantsToGetSomewhere(pVehicle)){
 				if (pVehicle->AutoPilot.m_nDrivingStyle != DRIVINGSTYLE_STOP_FOR_CARS
 					) {
-					if (CTimer::GetTimeInMilliseconds() - pVehicle->m_nLastTimeCollided > 500)
-						pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-					if (flatSpeed < SQR(0.018f) && CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nAntiReverseTimer > 2000){
-						ReverseAndHonk(pVehicle);
-					}
+					ReverseAfterStanding(pVehicle, flatSpeed);
 				}
 			}
 		}
