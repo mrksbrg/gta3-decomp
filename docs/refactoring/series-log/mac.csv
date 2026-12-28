@@ -284,3 +284,4 @@ mac-282,src/vehicles/CarUpdatePhysics.cpp,smell each wheel written out on its ow
 mac-283,src/vehicles/CarUpdateParts.cpp,smell bumpy road,2026-12-28 02:24,cfca3c61d1,9.68,3,2026-12-28 02:29,c82749de85,10.0,kept
 mac-284,src/vehicles/CarUpdatePhysics.cpp,smell the rear wheels written out one by one,2026-12-28 02:31,46f24fb07e,9.31,1,2026-12-28 02:33,0e48f5e60a,9.68,kept
 mac-285,src/peds/PedRender.cpp,smell overall code complexity,2026-12-28 03:14,8d92dba707,8.16,5,2026-12-28 03:19,025b236be6,8.67,kept
+mac-286,src/peds/PedFlee.cpp,smell overall code complexity,2026-12-28 03:20,e208e5292c,7.58,,,,,open
