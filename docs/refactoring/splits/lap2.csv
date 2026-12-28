@@ -236,3 +236,4 @@ src/control/Pickup.cpp,src/control/Pickups.cpp,062e1b531c
 src/peds/CivilianAI.cpp,src/peds/CivilianPed.cpp,0e8bb92649
 src/renderer/FluffAdverts.cpp,src/renderer/FluffMessages.cpp,3aad4559de
 src/renderer/FluffAdverts.h,src/renderer/FluffMessages.cpp,3aad4559de
+src/control/PickupText.cpp,src/control/PickupEffects.cpp,86ecdb7bf8
