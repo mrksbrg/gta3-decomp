@@ -276,6 +276,12 @@ ShoutAtPlayer(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static bool
+IsPlayerCaught(CPlayerPed *player)
+{
+	return player->m_nPedState == PED_ARRESTED || player->DyingOrDead();
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -306,7 +312,7 @@ CCopPed::ProcessControl(void)
 	CPlayerPed *player = FindPlayerPed();
 
 	m_fDistanceToTarget = (playerOrHisVeh->GetPosition() - GetPosition()).Magnitude();
-	if (player->m_nPedState == PED_ARRESTED || player->DyingOrDead()) {
+	if (IsPlayerCaught(player)) {
 		if (m_fDistanceToTarget < 5.0f) {
 			SetArrestPlayer(player);
 			return;
