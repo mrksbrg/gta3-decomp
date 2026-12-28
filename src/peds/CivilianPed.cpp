@@ -126,6 +126,20 @@ GoOnWithObjective(CCivilianPed *civilian)
 	}
 }
 
+#ifndef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+UsePhoneIfFree(CCivilianPed *civilian)
+{
+	if (gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState != PHONE_STATE_FREE) {
+		civilian->RestorePreviousState();
+		civilian->m_phoneId = -1;
+	} else {
+		gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState = PHONE_STATE_REPORTING_CRIME;
+		civilian->SetPedState(PED_FACE_PHONE);
+	}
+}
+#endif
+
 static void
 ArriveAtSeekPosition(CCivilianPed *civilian)
 {
@@ -143,13 +157,7 @@ ArriveAtSeekPosition(CCivilianPed *civilian)
 		}
 #else
 	} else if (civilian->bRunningToPhone) {
-		if (gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState != PHONE_STATE_FREE) {
-			civilian->RestorePreviousState();
-			civilian->m_phoneId = -1;
-		} else {
-			gPhoneInfo.m_aPhones[civilian->m_phoneId].m_nState = PHONE_STATE_REPORTING_CRIME;
-			civilian->SetPedState(PED_FACE_PHONE);
-		}
+		UsePhoneIfFree(civilian);
 #endif
 	} else if (civilian->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS && civilian->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 		GoOnWithObjective(civilian);
