@@ -230,6 +230,19 @@ CrackleUntilMissionAudioEnds(cAudioManager *manager, uint8 &bMissionAudioPhysica
 	}
 }
 
+static void
+NoticeStartOfMissionAudio(uint8 &bMissionAudioPhysicalPlayingStatus)
+{
+	if (IsMissionAudioStarting(bMissionAudioPhysicalPlayingStatus) &&
+#ifdef GTA_PS2
+		SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
+#else
+		SampleManager.IsStreamPlaying(1)) {
+#endif
+		bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_PLAYING;
+	}
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -266,14 +279,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	}
 	if (IsMissionAudioWaiting(bChannelOpen)) {
 		if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
-			if (IsMissionAudioStarting(bMissionAudioPhysicalPlayingStatus) &&
-#ifdef GTA_PS2
-				SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
-#else
-				SampleManager.IsStreamPlaying(1)) {
-#endif
-				bMissionAudioPhysicalPlayingStatus = PLAY_STATUS_PLAYING;
-			}
+			NoticeStartOfMissionAudio(bMissionAudioPhysicalPlayingStatus);
 			if (bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_PLAYING) {
 				CrackleUntilMissionAudioEnds(this, bMissionAudioPhysicalPlayingStatus, cWait);
 				return;

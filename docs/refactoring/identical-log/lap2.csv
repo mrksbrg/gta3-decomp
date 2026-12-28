@@ -4093,3 +4093,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,PlayNewVehicle,src/control/SceneEditPlayCommands.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPlane::CreateIncomingCesna,src/vehicles/PlaneCesna.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPhoneInfo::Load,src/control/PhonesSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PhonesSave.cpp: CPhoneInfo::Load differs
+2026-12-28,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-28,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs; ShowWheelsOnGround is new
+2026-12-28,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/PolRadioChannel.cpp:238 is a preprocessor line or switched off in this build, so the comparison cannot see the change: SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {. Other settings do not prove it either: src/audio/PolRadioChannel.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
