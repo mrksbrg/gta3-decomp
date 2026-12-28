@@ -785,6 +785,7 @@ public:
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void HoverColumn();
+	void SetStyleOfAction(int i);
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
 #ifdef PS2_SAVE_DIALOG

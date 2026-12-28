@@ -295,6 +295,21 @@ HoverAction(CMenuManager *menu, int i)
 }
 
 void
+CMenuManager::SetStyleOfAction(int i)
+{
+	if (m_nSelectedListRow != i)
+		CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, FadeIn(255)));
+	else if (m_nCurrExLayer == HOVEROPTION_LIST)
+		CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
+
+	CFont::SetRightJustifyOff();
+	if (IsLongGermanAction(m_PrefsLanguage, i))
+		CFont::SetScale(MENU_X(0.32f), MENU_Y(SMALLESTTEXT_Y_SCALE));
+	else
+		CFont::SetScale(MENU_X(SMALLESTTEXT_X_SCALE), MENU_Y(SMALLESTTEXT_Y_SCALE));
+}
+
+void
 CMenuManager::DrawControllerSetupScreen()
 {
 	float rowHeight;
@@ -361,16 +376,7 @@ CMenuManager::DrawControllerSetupScreen()
 					HoverAction(this, i);
 			}
 		}
-		if (m_nSelectedListRow != i)
-			CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, FadeIn(255)));
-		else if (m_nCurrExLayer == HOVEROPTION_LIST)
-			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
-
-		CFont::SetRightJustifyOff();
-		if (IsLongGermanAction(m_PrefsLanguage, i))
-			CFont::SetScale(MENU_X(0.32f), MENU_Y(SMALLESTTEXT_Y_SCALE));
-		else
-			CFont::SetScale(MENU_X(SMALLESTTEXT_X_SCALE), MENU_Y(SMALLESTTEXT_Y_SCALE));
+		SetStyleOfAction(i);
 
 		CFont::PrintString(MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_1_X), MENU_Y(i * rowHeight + yStart), actionText);
 	}
