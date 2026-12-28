@@ -124,11 +124,19 @@ CPed::FacePhone(void)
 #endif
 }
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+IsAboutToReportCrime(CPed *ped)
+{
+	return !ped->IsPlayer() && CTimer::GetTimeInMilliseconds() > ped->m_phoneTalkTimer - 7000 && ped->bRunningToPhone;
+}
+#endif
+
 bool
 CPed::MakePhonecall(void)
 {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-	if (!IsPlayer() && CTimer::GetTimeInMilliseconds() > m_phoneTalkTimer - 7000 && bRunningToPhone) {
+	if (IsAboutToReportCrime(this)) {
 
 		FindPlayerPed()->m_pWanted->RegisterCrime_Immediately(m_crimeToReportOnPhone, GetPosition(),
 			(m_crimeToReportOnPhone == CRIME_POSSESSION_GUN ? (uintptr)m_threatEntity : (uintptr)m_victimOfPlayerCrime), false);

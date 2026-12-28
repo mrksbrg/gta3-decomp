@@ -254,3 +254,58 @@ mac-252,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:13,36f395b31d,2.47
 mac-253,src/skel/glfw/glfw.cpp,function WinMain,2026-12-27 19:31,3c3933e14e,2.48,13,2026-12-27 19:49,c5d7e6ae88,2.95,kept
 mac-254,src/skel/glfw/glfw.cpp,function psSelectDevice,2026-12-27 19:49,ce483b345f,2.95,2,2026-12-27 19:52,bb125bed13,2.85,undone
 mac-255,src/skel/glfw/glfw.cpp,function InitialiseLanguage,2026-12-27 19:59,41499baccc,2.95,1,2026-12-27 20:00,68cc3c6a19,2.98,kept
+mac-256,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-27 22:42,3ce3ee11e8,6.59,2,2026-12-27 22:43,45a9a0d570,8.09 8.14,kept
+mac-257,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:45,25fe87d182,8.18,1,2026-12-27 22:47,172fd666c6,7.21,undone
+mac-258,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:48,5b29e433fe,8.18,2,2026-12-27 22:50,128a246661,8.53 9.24,kept
+mac-259,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:51,32fc6639e8,8.53,0,2026-12-27 22:53,70c901ec57,8.53,undone
+mac-260,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-27 23:57,b3a1aefbd0,8.1,0,2026-12-27 23:57,1f4f5b8934,8.1,undone
+mac-261,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-27 23:58,8cb9b921d6,8.1,0,2026-12-27 23:58,dd8424a0cb,8.1,undone
+mac-262,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-27 23:59,63bb78f23e,8.1,1,2026-12-28 00:01,9f83e3dfcb,8.21,kept
+mac-263,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:01,9528832555,8.21,3,2026-12-28 00:04,1b41779cd9,8.41,kept
+mac-264,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:07,06df5ac0c7,8.41,0,2026-12-28 00:07,85bd96cce7,8.41,undone
+mac-265,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,2026-12-28 00:07,869e65ce18,8.6,2,2026-12-28 00:09,5aa62b627a,8.86 9.47,kept
+mac-266,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:10,b57e957ffb,8.21,4,2026-12-28 00:13,4659813297,10.0 8.95,kept
+mac-267,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-28 00:14,babe9f97e0,8.53,1,2026-12-28 00:16,e5ee6ee5fb,7.92,undone
+mac-268,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-28 00:16,f66b0f2fc3,8.81,2,2026-12-28 00:17,96653a1113,9.11 9.68,kept
+mac-269,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-28 00:17,bd8886766f,9.11,2,2026-12-28 00:18,bb0fc24a8f,9.16 10.0,kept
+mac-270,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,2026-12-28 00:19,43a9dff0ff,8.86,2,2026-12-28 00:20,8dc4c7c9f7,9.07 9.46,kept
+mac-271,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-28 00:20,85f96d5f0e,8.53,4,2026-12-28 00:25,f67212486e,9.03 10.0,kept
+mac-272,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-28 00:30,7b6f003760,9.03,8,2026-12-28 00:37,cc22314fce,9.39 9.38,kept
+mac-273,src/control/SceneEditChooseCommand.cpp,function ChooseCommand,2026-12-28 01:32,a3645aeb5a,9.84,2,2026-12-28 01:34,b2f36dbbd5,10.0,kept
+mac-274,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyButtonState,2026-12-28 01:34,8a364097ae,9.84,0,2026-12-28 01:34,a86d00ff01,9.84,undone
+mac-275,src/control/TrafficLightsScan.cpp,smell deeply nested loops,2026-12-28 01:35,3413f2fadb,9.38,2,2026-12-28 01:36,28240e6a21,9.68,kept
+mac-276,src/vehicles/CarUpdateParts.cpp,function ProcessDriver,2026-12-28 01:47,80b6e8cf87,9.68,2,2026-12-28 01:52,14227b463b,9.24,undone
+mac-277,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-28 01:52,3193481706,9.43,5,2026-12-28 02:01,e176aad184,10.0,kept
+mac-278,src/control/CarCtrlWeave.cpp,smell too many arguments,2026-12-28 02:03,84d2109fdc,9.68,3,2026-12-28 02:06,e243959f30,9.68,undone
+mac-279,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-28 02:07,07ea85d535,9.27,6,2026-12-28 02:09,1ef236476c,9.58,kept
+mac-280,src/control/Curves.cpp,smell too many arguments,2026-12-28 02:10,e029d81200,9.68,2,2026-12-28 02:14,9f9c292fed,10.0,kept
+mac-281,src/core/AnimViewer.cpp,function CAnimViewer::Update,2026-12-28 02:15,14d614da16,9.36,1,2026-12-28 02:16,9801dc39af,9.38,kept
+mac-282,src/vehicles/CarUpdatePhysics.cpp,smell each wheel written out on its own,2026-12-28 02:16,1a67b5e087,9.03,4,2026-12-28 02:24,efa0978b51,9.31,kept
+mac-283,src/vehicles/CarUpdateParts.cpp,smell bumpy road,2026-12-28 02:24,cfca3c61d1,9.68,3,2026-12-28 02:29,c82749de85,10.0,kept
+mac-284,src/vehicles/CarUpdatePhysics.cpp,smell the rear wheels written out one by one,2026-12-28 02:31,46f24fb07e,9.31,1,2026-12-28 02:33,0e48f5e60a,9.68,kept
+mac-285,src/peds/PedRender.cpp,smell overall code complexity,2026-12-28 03:14,8d92dba707,8.16,5,2026-12-28 03:19,025b236be6,8.67,kept
+mac-286,src/peds/PedFlee.cpp,smell overall code complexity,2026-12-28 03:20,e208e5292c,7.58,6,2026-12-28 03:25,c7b335f360,8.28,kept
+mac-287,src/peds/PedHead.cpp,smell overall code complexity,2026-12-28 03:25,48c5c1891f,7.54,8,2026-12-28 03:32,e69817e582,9.68,kept
+mac-288,src/peds/PedSeek.cpp,smell overall code complexity,2026-12-28 03:32,7fe285502c,8.14,8,2026-12-28 03:39,df5cada35f,9.38,kept
+mac-289,src/peds/PedEvade.cpp,smell overall code complexity,2026-12-28 03:39,2f4fca96ec,8.18,7,2026-12-28 03:45,21fa3f79a7,9.24,kept
+mac-290,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 03:45,8a82b3abcb,8.1,7,2026-12-28 03:54,3299ad7396,8.95,kept
+mac-291,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 03:54,4516b404dd,6.89,10,2026-12-28 04:03,77f89a800c,9.32,kept
+mac-292,src/core/FrontEndControlsPage.cpp,smell code duplication,2026-12-28 04:04,1b6ba13a9d,8.15,3,2026-12-28 04:06,7d2eb969b0,8.28,kept
+mac-293,src/core/FrontEndControls.cpp,smell code duplication,2026-12-28 04:06,d0b89fc479,8.54,1,2026-12-28 04:07,095dc43ec5,8.54,undone
+mac-294,src/core/FrontEndControlsSlider.cpp,smell code duplication,2026-12-28 04:07,e194b2622e,8.41,4,2026-12-28 04:10,775abe28db,9.38,kept
+mac-295,src/rw/VisibilityVehicles.cpp,smell code duplication,2026-12-28 04:12,8e114174d5,8.81,1,2026-12-28 04:14,689e3cb8e9,9.09,kept
+mac-296,src/peds/PedIK.cpp,smell bumpy road ahead,2026-12-28 04:15,f9c77550ce,8.36,3,2026-12-28 04:17,42ea62a0a1,8.5,kept
+mac-297,src/core/FrontEndControlsPage.cpp,smell overall code complexity,2026-12-28 04:17,641e09cde4,8.28,2,2026-12-28 04:18,9d743d9554,8.54,kept
+mac-298,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 04:18,2dc5e42ba5,8.95,1,2026-12-28 04:19,ca8585acba,9.38,kept
+mac-299,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 04:19,ad04bda48b,9.32,1,2026-12-28 04:20,32610b6acd,9.48,kept
+mac-300,src/rw/VisibilityPlugins.cpp,smell overall code complexity,2026-12-28 04:21,2b9df189b0,9.14,3,2026-12-28 04:23,653669669b,10.0,kept
+mac-301,src/peds/PedEvade.cpp,smell overall code complexity,2026-12-28 04:23,a73c328a4b,9.24,0,2026-12-28 04:23,6c59547467,9.24,undone
+mac-302,src/collision/CollisionLoad.cpp,function CCollision::LoadCollisionWhenINeedIt,2026-12-28 04:23,2026cf8aa0,9.53,1,2026-12-28 04:24,ab6ea5c69b,9.53,undone
+mac-303,src/control/RoadBlocks.cpp,function CRoadBlocks::GenerateRoadBlocks,2026-12-28 04:25,128c619011,8.82,8,2026-12-28 04:31,eecf982cdb,9.68,kept
+mac-304,src/peds/PedNearby.cpp,smell overall code complexity,2026-12-28 04:32,b8a5231f56,8.75,6,2026-12-28 04:37,85ba427910,8.54,undone
+mac-305,src/peds/PedWander.cpp,smell overall code complexity,2026-12-28 04:37,d47771497f,8.23,7,2026-12-28 04:43,8f576856cf,9.84,kept
+mac-306,src/peds/PedMove.cpp,smell overall code complexity,2026-12-28 04:43,9dbdbb1f55,8.38,9,2026-12-28 04:52,78e5d9d8a1,8.67,kept
+mac-307,src/core/FrontendMap.cpp,smell overall code complexity,2026-12-28 04:52,5041977db7,8.0,10,2026-12-28 05:01,6131ca1e88,8.28,kept
+mac-308,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 05:02,7afeb549ec,7.82,5,2026-12-28 05:06,4024ccffe2,8.1,kept
+mac-309,src/core/FrontendProcess.cpp,smell overall code complexity,2026-12-28 05:07,da93791021,7.72,4,2026-12-28 05:10,6b9d69657b,8.52,kept
+mac-310,src/peds/Ped.cpp,smell overall code complexity,2026-12-28 05:13,c3eb789a2e,7.26,6,2026-12-28 05:17,de079a3167,8.23,kept

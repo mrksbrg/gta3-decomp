@@ -33,17 +33,9 @@ IsFunctionKeyDown(RsKeyCodes keycode)
 	return false;
 }
 
-bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes keycode)
+static bool
+IsSpecialKeyDown(RsKeyCodes keycode)
 {
-	if (keycode < 255)
-	{
-		if (CPad::GetPad(PAD1)->GetChar(keycode))
-			return true;
-	}
-
-	if (IsFunctionKeyDown(keycode))
-		return true;
-
 	switch (keycode)
 	{
 	case rsESC:
@@ -138,5 +130,19 @@ bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes keycode)
 	}
 
 	return false;
+}
+
+bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes keycode)
+{
+	if (keycode < 255)
+	{
+		if (CPad::GetPad(PAD1)->GetChar(keycode))
+			return true;
+	}
+
+	if (IsFunctionKeyDown(keycode))
+		return true;
+
+	return IsSpecialKeyDown(keycode);
 }
 #endif

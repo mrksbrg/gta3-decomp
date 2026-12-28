@@ -48,6 +48,21 @@ FallsToGround(CParticle *particle, CVector &moveStep)
 	return false;
 }
 
+static bool
+TurnsToSteam(CParticle *particle, tParticleSystemData *psystem, CVector &moveStep, bool &bRemoveParticle)
+{
+	if ( psystem->Flags & ZCHECK_STEP )
+	{
+		if ( FallsToGround(particle, moveStep) )
+		{
+			if ( BecomesSteam(psystem, moveStep, bRemoveParticle) )
+				return true;
+		}
+	}
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -154,14 +169,8 @@ void CParticle::Update()
 				}
 				else
 				{
-					if ( psystem->Flags & ZCHECK_STEP )
-					{
-						if ( FallsToGround(particle, moveStep) )
-						{
-							if ( BecomesSteam(psystem, moveStep, bRemoveParticle) )
-								continue;
-						}
-					}
+					if ( TurnsToSteam(particle, psystem, moveStep, bRemoveParticle) )
+						continue;
 				}
 			}
 

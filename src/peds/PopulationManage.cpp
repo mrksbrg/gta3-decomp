@@ -142,6 +142,20 @@ FadeOutOldBody(CPed *ped)
 		ped->bFadeOut = true;
 }
 
+#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+static bool
+IsFarAndOutOfSight(float dist, CPed *ped)
+{
+	return CPopulation::PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
+		&& !ped->GetIsOnScreen()
+		&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER
+		&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT
+		&& !TheCamera.Cams[TheCamera.ActiveCam].LookingLeft
+		&& !TheCamera.Cams[TheCamera.ActiveCam].LookingRight
+		&& !TheCamera.Cams[TheCamera.ActiveCam].LookingBehind;
+}
+#endif
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -184,13 +198,7 @@ CPopulation::ManagePopulation(void)
 		if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
 			|| IsTooFarAway(dist, ped)
 #ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-			|| (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
-			&& !ped->GetIsOnScreen()
-			&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER
-			&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT
-			&& !TheCamera.Cams[TheCamera.ActiveCam].LookingLeft
-			&& !TheCamera.Cams[TheCamera.ActiveCam].LookingRight
-			&& !TheCamera.Cams[TheCamera.ActiveCam].LookingBehind)
+			|| IsFarAndOutOfSight(dist, ped)
 #endif
 			)
 			pedIsFarAway = true;

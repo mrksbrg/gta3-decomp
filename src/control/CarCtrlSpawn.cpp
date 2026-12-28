@@ -20,6 +20,8 @@
 #include "Vehicle.h"
 #include "World.h"
 #include "Zones.h"
+#include "CarCtrlSpawnClasses.h"
+#include "CarCtrlSpawnCurve.h"
 
 #define INFINITE_Z 1000000000.0f
 
@@ -59,37 +61,6 @@ ShouldSpawnPoliceCar(CWanted* pWanted)
 			pWanted->GetWantedLevel() > 3 ||
 			pWanted->GetWantedLevel() > 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 5000 ||
 			pWanted->GetWantedLevel() > 1 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 8000);
-}
-
-static void
-ChooseCruiseSpeed(CAutomobile* pVehicle, int carClass)
-{
-	pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
-	if (carClass == CCarCtrl::EXEC)
-		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
-	else if (carClass == CCarCtrl::POOR || carClass == CCarCtrl::SPECIAL)
-		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
-}
-
-static void
-StartCruising(CAutomobile* pVehicle)
-{
-	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-}
-
-static void
-SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
-{
-	ChooseCruiseSpeed(pVehicle, carClass);
-	CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
-	if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == CCarCtrl::BIG) {
-		pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
-		pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
-	}
-	StartCruising(pVehicle);
 }
 
 static bool
@@ -338,28 +309,6 @@ IsNearOtherObjects(CAutomobile* pVehicle, bool testForCollision)
 }
 
 static void
-SetUpPoliceCar(CAutomobile* pVehicle, int carModel)
-{
-	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() != 0){
-		pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
-		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed / 2;
-		pVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel();
-		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-	}else{
-		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 16);
-		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-	}
-	if (carModel == MI_FBICAR){
-		pVehicle->m_currentColour1 = 0;
-		pVehicle->m_currentColour2 = 0;
-		/* FBI cars are gray in carcols, but we want them black if they going after player. */
-	}
-}
-
-static void
 TurnOnIceCreamMusic(CAutomobile *pVehicle)
 {
 	if (pVehicle && pVehicle->GetModelIndex() == MI_MRWHOOP)
@@ -517,32 +466,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	CAutomobile* pVehicle = new CAutomobile(carModel, RANDOM_VEHICLE);
 	SetFirstRouteNodes(pVehicle, curNodeId, nextNodeId);
-	switch (carClass) {
-	case POOR:
-	case RICH:
-	case EXEC:
-	case WORKER:
-	case SPECIAL:
-	case BIG:
-	case TAXI:
-	case MAFIA:
-	case TRIAD:
-	case DIABLO:
-	case YAKUZA:
-	case YARDIE:
-	case COLOMB:
-	case NINES:
-	case GANG8:
-	case GANG9:
-	{
-		SetUpCruisingCar(pVehicle, carClass);
-		break;
-	}
-	case COPS:
-		SetUpPoliceCar(pVehicle, carModel);
-	default:
-		break;
-	}
+	SetUpCarOfClass(pVehicle, carClass, carModel);
 	TurnOnIceCreamMusic(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
@@ -558,105 +482,9 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector2D vecBetweenNodes = pNextNode->GetPosition() - pCurNode->GetPosition();
 	TurnCarTowardsNode(pVehicle, vecBetweenNodes, distanceBetweenNodes);
 
-	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirX();
-	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirY();
-	float nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo].GetDirX();
-	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo].GetDirY();
-
-#ifdef FIX_BUGS
-	CCarPathLink* pCurrentLink;
-	CCarPathLink* pNextLink;
-	CVector positionOnCurrentLinkIncludingLane;
-	CVector positionOnNextLinkIncludingLane;
-	float directionCurrentLinkX;
-	float directionCurrentLinkY;
-	float directionNextLinkX;
-	float directionNextLinkY;
-	if (positionBetweenNodes < 0.5f) {
-		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
-		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-		positionOnCurrentLinkIncludingLane = CVector(
-			pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
-			pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
-			0.0f);
-		positionOnNextLinkIncludingLane = CVector(
-			pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-			pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-			0.0f);
-		directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-		directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-		directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
-		/* We want to make a path between two links that may not have the same forward directions a curve. */
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
-			&positionOnCurrentLinkIncludingLane,
-			&positionOnNextLinkIncludingLane,
-			directionCurrentLinkX, directionCurrentLinkY,
-			directionNextLinkX, directionNextLinkY
-		) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
-		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-			(uint32)((0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
-	}
-	else {
-		PickNextNodeRandomly(pVehicle);
-		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-			(uint32)((positionBetweenNodes - 0.5f) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
-
-		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
-		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-		positionOnCurrentLinkIncludingLane = CVector(
-			pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
-			pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
-			0.0f);
-		positionOnNextLinkIncludingLane = CVector(
-			pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-			pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-			0.0f);
-		directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-		directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-		directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
-	}
-#else
-
-	CCarPathLink* pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
-	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-	CVector positionOnCurrentLinkIncludingLane(
-		pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
-		pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
-		0.0f);
-	CVector positionOnNextLinkIncludingLane(
-		pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-		pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-		0.0f);
-	float directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
-	/* We want to make a path between two links that may not have the same forward directions a curve. */
-	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
-		&positionOnCurrentLinkIncludingLane,
-		&positionOnNextLinkIncludingLane,
-		directionCurrentLinkX, directionCurrentLinkY,
-		directionNextLinkX, directionNextLinkY
-	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
-	pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-		(0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve;
-#endif
-	CVector directionCurrentLink(directionCurrentLinkX, directionCurrentLinkY, 0.0f);
-	CVector directionNextLink(directionNextLinkX, directionNextLinkY, 0.0f);
 	CVector positionIncludingCurve;
 	CVector directionIncludingCurve;
-	CCurves::CalcCurvePoint(
-		&positionOnCurrentLinkIncludingLane,
-		&positionOnNextLinkIncludingLane,
-		&directionCurrentLink,
-		&directionNextLink,
-		GetPositionAlongCurrentCurve(pVehicle),
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
-		&positionIncludingCurve,
-		&directionIncludingCurve
-	);
+	FindPlaceOnCurve(pVehicle, positionBetweenNodes, positionIncludingCurve, directionIncludingCurve);
 	CVector vectorBetweenNodes = pCurNode->GetPosition() - pNextNode->GetPosition();
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
 	finalPosition.z = FindHeightBetweenNodes(pCurNode, pNextNode, positionBetweenNodes);

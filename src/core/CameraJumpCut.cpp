@@ -35,6 +35,13 @@
 #include "CameraControlHelpers.h"
 #include "CameraControlModes.h"
 
+static void
+CheckJumpCutToVehicle(CCamera *cam, bool &switchByJumpCut)
+{
+	if(IsTopDownOrFirstPersonMode(cam->Cams[cam->ActiveCam].Mode))
+		switchByJumpCut = true;
+}
+
 void
 CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 {
@@ -43,8 +50,7 @@ CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 	}
 	// Going from top down to vehicle
 	else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-		if(IsTopDownOrFirstPersonMode(cam->Cams[cam->ActiveCam].Mode))
-			switchByJumpCut = true;
+		CheckJumpCutToVehicle(cam, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_FIXED){
 		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN)
 			switchByJumpCut = true;
@@ -60,13 +66,19 @@ CheckJumpCutToGarage(CCamera *cam, bool stairs, bool &switchByJumpCut)
 	}
 }
 
+static void
+CheckJumpCutToFirstPerson(CCamera *cam, bool &switchByJumpCut)
+{
+	// Going into any 1st person mode is a jump cut
+	if(cam->pTargetEntity->IsPed())
+		switchByJumpCut = true;
+}
+
 void
 CheckJumpCutToTarget(CCamera *cam, int16 ReqMode, bool stairs, bool &switchByJumpCut)
 {
 	if(IsFirstPersonOrArrestMode(ReqMode)){
-		// Going into any 1st person mode is a jump cut
-		if(cam->pTargetEntity->IsPed())
-			switchByJumpCut = true;
+		CheckJumpCutToFirstPerson(cam, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_FIXED && cam->m_bPlayerIsInGarage){
 		// Going from 1st peron mode into garage
 		CheckJumpCutToGarage(cam, stairs, switchByJumpCut);

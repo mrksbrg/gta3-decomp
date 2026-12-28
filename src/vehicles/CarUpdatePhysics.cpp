@@ -1,0 +1,296 @@
+#include "common.h"
+
+#include "main.h"
+#include "General.h"
+#include "Pad.h"
+#include "ModelIndices.h"
+#include "VisibilityPlugins.h"
+#include "DMAudio.h"
+#include "Camera.h"
+#include "Rubbish.h"
+#include "Particle.h"
+#include "World.h"
+#include "SurfaceTable.h"
+#include "HandlingMgr.h"
+#include "Record.h"
+#include "Remote.h"
+#include "Population.h"
+#include "CarCtrl.h"
+#include "CarAI.h"
+#include "Garages.h"
+#include "Ped.h"
+#include "Automobile.h"
+#include "Wanted.h"
+#include "PlayerPed.h"
+#include "CarUpdateHelpers.h"
+#include "CarUpdateParts.h"
+#include "CarUpdatePhysics.h"
+#include "CarUpdateFlying.h"
+#include "CarUpdateDrive.h"
+
+#pragma optimize("", off) // that's what R* did
+
+static float
+FindTraction(CAutomobile *car)
+{
+	float traction;
+	if(car->GetStatus() == STATUS_PHYSICS)
+		traction = 0.004f * car->m_fTraction;
+	else
+		traction = 0.004f;
+	traction *= car->pHandling->fTractionMultiplier / 4.0f;
+	traction /= car->m_fForceMultiplier;
+	return traction;
+}
+
+static void
+SpinFrontWheelInAir(CAutomobile *car, int32 wheel, float acceleration)
+{
+	if(car->m_aWheelTimer[wheel] <= 0.0f){
+		SpinWheelInAir(car, wheel, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static void
+SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
+{
+	SpinFrontWheelInAir(car, CARWHEEL_FRONT_LEFT, acceleration);
+	SpinFrontWheelInAir(car, CARWHEEL_FRONT_RIGHT, acceleration);
+}
+
+static void
+SpinRearWheelInAir(CAutomobile *car, int32 wheel, float acceleration)
+{
+	if(car->m_aWheelTimer[wheel] <= 0.0f){
+		SpinWheelInAir(car, wheel, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static void
+SpinRearWheelsInAir(CAutomobile *car, float acceleration)
+{
+	SpinRearWheelInAir(car, CARWHEEL_REAR_LEFT, acceleration);
+	SpinRearWheelInAir(car, CARWHEEL_REAR_RIGHT, acceleration);
+}
+
+static float
+FindDriveAcceleration(CAutomobile *car, bool strongGrip1, float &fwdSpeed)
+{
+	bool gripCheat = true;
+	fwdSpeed = DotProduct(car->m_vecMoveSpeed, car->GetForward());
+	if(!strongGrip1 && !CVehicle::bCheat3)
+		gripCheat = false;
+	float acceleration = car->pHandling->Transmission.CalculateDriveAcceleration(car->m_fGasPedal, car->m_nCurrentGear, car->m_fChangeGearTime, fwdSpeed, gripCheat);
+	acceleration /= car->m_fForceMultiplier;
+
+	// unused
+	if(IsRemoteControlledAircraft(car))
+		acceleration = 0.0f;
+	return acceleration;
+}
+
+static void
+FindContactSpeeds(CAutomobile *car, CVector *contactPoints, CVector *contactSpeeds)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+		if(car->m_aGroundPhysical[i]){
+			// subtract movement of physical we're standing on
+			contactSpeeds[i] -= car->m_aGroundPhysical[i]->GetSpeed(car->m_aGroundOffset[i]);
+#ifndef FIX_BUGS
+			// this shouldn't be reset because we still need it below
+			car->m_aGroundPhysical[i] = nil;
+#endif
+		}
+	}
+}
+
+struct AxleForces
+{
+	CVector *contactSpeeds;
+	CVector *contactPoints;
+	float traction;
+	float *brake;
+	float brakeBias;
+	float tractionBias;
+	tWheelState *WheelState;
+	float acceleration;
+	float *fThrust;
+};
+
+struct WheelDirections
+{
+	CVector *wheelFwd;
+	CVector *wheelRight;
+};
+
+static void
+RollWheelOnGround(CAutomobile *car, const AxleForces &axle, const WheelDirections &directions, int32 wheel)
+{
+	float adhesion = SetWheelSurfaceAndFindAdhesion(car, wheel, axle.traction);
+	axle.WheelState[wheel] = car->m_aWheelState[wheel];
+
+	if(car->Damage.GetWheelStatus(wheel) == WHEEL_STATUS_BURST)
+		car->ProcessWheel(*directions.wheelFwd, *directions.wheelRight,
+			axle.contactSpeeds[wheel], axle.contactPoints[wheel],
+			car->m_nWheelsOnGround, *axle.fThrust,
+			*axle.brake*axle.brakeBias,
+			adhesion*axle.tractionBias*car->Damage.m_fWheelDamageEffect,
+			wheel,
+			&car->m_aWheelSpeed[wheel],
+			&axle.WheelState[wheel],
+			WHEEL_STATUS_BURST);
+	else
+		car->ProcessWheel(*directions.wheelFwd, *directions.wheelRight,
+			axle.contactSpeeds[wheel], axle.contactPoints[wheel],
+			car->m_nWheelsOnGround, *axle.fThrust,
+			*axle.brake*axle.brakeBias,
+			adhesion*axle.tractionBias,
+			wheel,
+			&car->m_aWheelSpeed[wheel],
+			&axle.WheelState[wheel],
+			WHEEL_STATUS_OK);
+}
+
+static void
+RollFrontWheel(CAutomobile *car, const AxleForces &axle, const WheelDirections &directions, int32 wheel)
+{
+	if(car->m_aWheelTimer[wheel] > 0.0f){
+		*axle.fThrust = FindFrontWheelThrust(car, axle.acceleration);
+
+		RollWheelOnGround(car, axle, directions, wheel);
+	}
+}
+
+static void
+RollFrontWheelsOnGround(CAutomobile *car, const AxleForces &front)
+{
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
+		float s = Sin(car->m_fSteerAngle);
+		float c = Cos(car->m_fSteerAngle);
+		CVector wheelFwd = Multiply3x3(car->GetMatrix(), CVector(-s, c, 0.0f));
+		CVector wheelRight = Multiply3x3(car->GetMatrix(), CVector(c, s, 0.0f));
+
+		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_LEFT);
+
+		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_RIGHT);
+	}
+}
+
+static void
+RollRearWheel(CAutomobile *car, const AxleForces &axle, const WheelDirections &directions, int32 wheel)
+{
+	if(car->m_aWheelTimer[wheel] > 0.0f){
+		*axle.fThrust = FindRearWheelThrust(car, axle.acceleration);
+
+		RollWheelOnGround(car, axle, directions, wheel);
+	}
+}
+
+static void
+RollRearWheelsOnGround(CAutomobile *car, float &brake, const AxleForces &rear)
+{
+	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
+		CVector wheelFwd = car->GetForward();
+		CVector wheelRight = car->GetRight();
+
+		BrakeByHandbrake(car, brake);
+
+		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_LEFT);
+
+		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_RIGHT);
+	}
+}
+
+void
+MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
+{
+	int i;
+
+	// This has to be done if ProcessEntityCollision wasn't called
+	MoveAgainWhileColliding(car);
+
+	car->CPhysical::ProcessControl();
+
+	car->ProcessBuoyancy();
+
+	// Rescale spring ratios, i.e. subtract wheel radius
+	RescaleSpringRatios(car);
+
+	float fwdSpeed = Abs(DotProduct(car->m_vecMoveSpeed, car->GetForward()));
+	CVector contactPoints[4];	// relative to model
+	CVector contactSpeeds[4];	// speed at contact points
+	CVector springDirections[4];	// normalized, in world space
+
+	for(i = 0; i < 4; i++){
+		// Set spring under certain circumstances
+		SetSpringOfDamagedWheel(car, i, fwdSpeed);
+
+		// get points and directions if spring is compressed
+		FindSpringDirection(car, situation.colModel, i, { springDirections, contactPoints });
+	}
+
+	// Make springs push up vehicle
+	PushUpWithSprings(car, situation.colModel, springDirections, contactPoints);
+
+	// Get speed at contact points
+	FindContactSpeeds(car, contactPoints, contactSpeeds);
+
+	// dampen springs
+	DampenSprings(car, springDirections, contactPoints, contactSpeeds);
+
+	// Get speed at contact points again
+	FindContactSpeedsAndLeaveGround(car, contactPoints, contactSpeeds);
+
+
+	float acceleration = FindDriveAcceleration(car, situation.strongGrip1, fwdSpeed);
+
+	brake = car->m_fBrakePedal * car->pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
+	bool neutralHandling = !!(car->pHandling->Flags & HANDLING_NEUTRALHANDLING);
+	float brakeBiasFront = neutralHandling ? 1.0f : 2.0f*car->pHandling->fBrakeBias;
+	float brakeBiasRear  = neutralHandling ? 1.0f : 2.0f*(1.0f-car->pHandling->fBrakeBias);
+	float tractionBiasFront = neutralHandling ? 1.0f : 2.0f*car->pHandling->fTractionBias;
+	float tractionBiasRear  = neutralHandling ? 1.0f : 2.0f-tractionBiasFront;
+
+	// Count how many wheels are touching the ground
+
+	CountWheelsOnGround(car);
+
+	float traction = FindTraction(car);
+	ImproveGripByCheatOrChase(car, situation, traction, acceleration);
+
+	static float fThrust;
+	static tWheelState WheelState[4];
+
+	// Process front wheels on ground
+
+	AxleForces front = { contactSpeeds, contactPoints, traction, &brake, brakeBiasFront, tractionBiasFront, WheelState, acceleration, &fThrust };
+	RollFrontWheelsOnGround(car, front);
+
+	// Process front wheels off ground
+
+	SpinFrontWheelsInAir(car, acceleration);
+
+	// Process rear wheels
+
+	AxleForces rear = { contactSpeeds, contactPoints, traction, &brake, brakeBiasRear, tractionBiasRear, WheelState, acceleration, &fThrust };
+	RollRearWheelsOnGround(car, brake, rear);
+
+	// Process rear wheels off ground
+
+	SpinRearWheelsInAir(car, acceleration);
+
+	UpdateWheelPositions(car, situation.colModel);
+	for(i = 0; i < 4; i++)
+		car->m_aWheelState[i] = WheelState[i];
+
+	// Process horn
+
+	ProcessHorn(car);
+
+	// Flying
+
+	ControlFlying(car);
+}

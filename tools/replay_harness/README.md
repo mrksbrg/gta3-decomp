@@ -228,6 +228,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     the keyboard was used, and hashes what each question about the pad answers: every button held, just pressed and let go,
     alone and with others, and the sticks on both sides, weaker and stronger than the cross. The pad is put back
     afterwards. All of 58 planted faults showed;
+    `cranes`: a crane takes cars, for the army too, refuses some, loses some and puts others down;
+    `finds`: things to pick up of 29 kinds, first on foot, then from a car, among them mines and packages in the water;
+    `pursuit`: cars with each of 33 missions, near and far, with and without the police after the player;
+    `figures`: every line of the statistics and every name for the player's rank, for many figures;
+    `medics`: people who are hurt, medics, an ambulance. Not in scenarios.txt: 1 of 5 plays with delays goes another way,
+    in the original too; the random numbers and the sound differ first. The cause is not known;
     `voices`: each frame asks for what one kind of ped, or a special character, says to an event; the player and a ped nearby
     make the same sounds in turn. `places`: the sounds that scripts give to places, ten at a time, near and far, and every
     sound that a script plays once. Of 3,876 faults planted in lines that only these two runs reach, 942 did not show; these

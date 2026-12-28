@@ -36,6 +36,32 @@ float CVisibilityPlugins::ms_pedLod1Dist;
 float CVisibilityPlugins::ms_pedFadeDist;
 
 #ifdef GTA_PS2	// maybe something else?
+#ifdef THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+static void
+DestroyTriangles(RpGeometry *geo)
+{
+	for(int i = 0; i < geo->numTriangles; i++){
+		const RwInt32       matIndex = geo->triangles[i].matIndex;
+		RpMaterial         *mat;
+
+		if(matIndex == -1)
+			continue;
+
+		assert(matIndex < geo->matList.numMaterials);
+
+		mat = _rpMaterialListGetMaterial(&geo->matList, matIndex);
+		assert(mat);
+		assert(0 < (mat->refCount));
+		RpMaterialDestroy(mat);
+	}
+	if(geo->triangles){
+		RwFree(geo->triangles);
+		geo->triangles = nil;
+		geo->numTriangles = 0;
+	}
+}
+#endif
+
 // if wanted, delete the original geometry data after rendering
 // and only keep the instanced data
 bool
@@ -84,25 +110,7 @@ rpDefaultGeometryInstance(RpGeometry *geo, void *atomic, int del)
 	geo->numVertices = 0;
 
 	// triangles
-	for(int i = 0; i < geo->numTriangles; i++){
-		const RwInt32       matIndex = geo->triangles[i].matIndex;
-		RpMaterial         *mat;
-
-		if(matIndex == -1)
-			continue;
-
-		assert(matIndex < geo->matList.numMaterials);
-
-		mat = _rpMaterialListGetMaterial(&geo->matList, matIndex);
-		assert(mat);
-		assert(0 < (mat->refCount));
-		RpMaterialDestroy(mat);
-	}
-	if(geo->triangles){
-		RwFree(geo->triangles);
-		geo->triangles = nil;
-		geo->numTriangles = 0;
-	}
+	DestroyTriangles(geo);
 
 	// tex coords
 	if(geo->texCoords[1]){
@@ -293,6 +301,39 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 		RENDERCALLBACK(node->item.atomic);
 }
 
+static void
+PrepareStates(CEntity *e, CSimpleModelInfo *mi)
+{
+#ifdef FIX_BUGS
+	if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
+#else
+	if(mi->m_noZwrite)
+#endif
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
+#ifdef EXTRA_MODEL_FLAGS
+	else if(mi->m_bIsTree)
+		SetAlphaRef(128);
+	if(!e->IsBuilding() || mi->RenderDoubleSided())
+		BACKFACE_CULLING_OFF;
+#endif
+}
+
+static void
+RestoreStates(CSimpleModelInfo *mi)
+{
+#ifdef EXTRA_MODEL_FLAGS
+	if(mi->m_bIsTree)
+		SetAlphaRef(2);
+	BACKFACE_CULLING_ON;
+#endif
+#ifdef FIX_BUGS
+	if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
+#else
+	if(mi->m_noZwrite)
+#endif
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+}
+
 #ifdef EXTENDED_PIPELINES
 static bool
 IsHiddenInReflections(CEntity *e)
@@ -318,18 +359,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
 
-#ifdef FIX_BUGS
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
-#else
-		if(mi->m_noZwrite)
-#endif
-			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
-#ifdef EXTRA_MODEL_FLAGS
-		else if(mi->m_bIsTree)
-			SetAlphaRef(128);
-		if(!e->IsBuilding() || mi->RenderDoubleSided())
-			BACKFACE_CULLING_OFF;
-#endif
+		PrepareStates(e, mi);
 
 		if(e->bDistanceFade){
 			DeActivateDirectional();
@@ -342,17 +372,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 		}else
 			CRenderer::RenderOneNonRoad(e);
 
-#ifdef EXTRA_MODEL_FLAGS
-		if(mi->m_bIsTree)
-			SetAlphaRef(2);
-		BACKFACE_CULLING_ON;
-#endif
-#ifdef FIX_BUGS
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
-#else
-		if(mi->m_noZwrite)
-#endif
-			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+		RestoreStates(mi);
 	}
 }
 

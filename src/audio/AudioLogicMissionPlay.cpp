@@ -101,6 +101,27 @@ ClearAndStopMissionAudio(cAudioManager *manager)
 #endif
 }
 
+static void
+PlayMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay)
+{
+	switch (audio->m_nMissionAudioPlayStatus) {
+	case PLAY_STATUS_STOPPED:
+		StartAudioOnItsChannel(audio);
+		audio->m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
+		nCheckPlayingDelay = 30;
+		break;
+	case PLAY_STATUS_PLAYING:
+		if (audio->m_bTimerJustReset) {
+			ClearAndStopMissionAudio(audio);
+			return;
+		}
+		UpdateMissionAudio(audio, nCheckPlayingDelay);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -108,72 +129,58 @@ cAudioManager::ProcessMissionAudio()
 	static uint8 nFramesUntilFailedLoad = 0;
 	static uint8 nFramesForPretendPlaying = 0;
 
-	if (HasMissionAudio(this)) {
-		switch (m_nMissionAudioLoadingStatus) {
-		case LOADING_STATUS_NOT_LOADED:
+	if (!HasMissionAudio(this))
+		return;
+
+	switch (m_nMissionAudioLoadingStatus) {
+	case LOADING_STATUS_NOT_LOADED:
 #ifdef GTA_PS2
-			SampleManager.LoadPedComment(m_nMissionAudioSampleIndex);
-			m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADING;
+		SampleManager.LoadPedComment(m_nMissionAudioSampleIndex);
+		m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADING;
 #else
-			SampleManager.PreloadStreamedFile(m_nMissionAudioSampleIndex, 1);
+		SampleManager.PreloadStreamedFile(m_nMissionAudioSampleIndex, 1);
+		m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
+#endif
+		nFramesUntilFailedLoad = 0;
+		break;
+	case LOADING_STATUS_LOADING:
+#ifdef GTA_PS2
+		if (SampleManager.IsPedCommentLoaded(m_nMissionAudioSampleIndex) == TRUE)
 			m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
+			// fallthrough
+		else
 #endif
+		if (++nFramesUntilFailedLoad >= 90) {
+			nFramesForPretendPlaying = 0;
+			g_bMissionAudioLoadFailed = TRUE;
 			nFramesUntilFailedLoad = 0;
-			break;
-		case LOADING_STATUS_LOADING:
-#ifdef GTA_PS2
-			if (SampleManager.IsPedCommentLoaded(m_nMissionAudioSampleIndex) == TRUE)
-				m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
-				// fallthrough
-			else
-#endif
-			if (++nFramesUntilFailedLoad >= 90) {
-				nFramesForPretendPlaying = 0;
-				g_bMissionAudioLoadFailed = TRUE;
-				nFramesUntilFailedLoad = 0;
-				m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
-				return;
-			}
-#ifdef GTA_PS2
-			else {
-				// try loading again
-				SampleManager.LoadPedComment(m_nMissionAudioSampleIndex);
-				return;
-			}
-#endif
-		case LOADING_STATUS_LOADED:
-			if (!m_bIsMissionAudioAllowedToPlay)
-				break;
-			if (g_bMissionAudioLoadFailed) {
-				if (m_bTimerJustReset) {
-					ClearAndStopMissionAudio(this);
-					nFramesForPretendPlaying = 0;
-					nCheckPlayingDelay = 0;
-					nFramesUntilFailedLoad = 0;
-				} else if (!m_bIsPaused) {
-					PretendToPlayMissionAudio(this, nFramesForPretendPlaying);
-				}
-				break;
-			}
-			switch (m_nMissionAudioPlayStatus) {
-			case PLAY_STATUS_STOPPED:
-				StartAudioOnItsChannel(this);
-				m_nMissionAudioPlayStatus = PLAY_STATUS_PLAYING;
-				nCheckPlayingDelay = 30;
-				break;
-			case PLAY_STATUS_PLAYING:
-				if (m_bTimerJustReset) {
-					ClearAndStopMissionAudio(this);
-					return;
-				}
-				UpdateMissionAudio(this, nCheckPlayingDelay);
-				break;
-			default:
-				break;
-			}
-			break;
-		default:
+			m_nMissionAudioLoadingStatus = LOADING_STATUS_LOADED;
 			return;
 		}
+#ifdef GTA_PS2
+		else {
+			// try loading again
+			SampleManager.LoadPedComment(m_nMissionAudioSampleIndex);
+			return;
+		}
+#endif
+	case LOADING_STATUS_LOADED:
+		if (!m_bIsMissionAudioAllowedToPlay)
+			break;
+		if (g_bMissionAudioLoadFailed) {
+			if (m_bTimerJustReset) {
+				ClearAndStopMissionAudio(this);
+				nFramesForPretendPlaying = 0;
+				nCheckPlayingDelay = 0;
+				nFramesUntilFailedLoad = 0;
+			} else if (!m_bIsPaused) {
+				PretendToPlayMissionAudio(this, nFramesForPretendPlaying);
+			}
+			break;
+		}
+		PlayMissionAudio(this, nCheckPlayingDelay);
+		break;
+	default:
+		return;
 	}
 }

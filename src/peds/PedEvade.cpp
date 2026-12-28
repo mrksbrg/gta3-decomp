@@ -169,6 +169,22 @@ ChooseEvasiveStep(CPhysical *reason, uint8 animType, float &angleToFace, Animati
 	}
 }
 
+static void
+StartEvasiveStep(CPed *ped, AnimationId stepAnim, uint8 animType, float angleToFace)
+{
+	CAnimBlendAssociation *stepAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, stepAnim, 8.0f);
+	stepAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+	stepAssoc->SetFinishCallback(CPed::PedEvadeCB, ped);
+
+	if (animType == 0)
+		ped->Say(SOUND_PED_EVADE);
+
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(angleToFace);
+	ped->ClearAimFlag();
+	ped->SetStoredState();
+	ped->SetPedState(PED_STEP_AWAY);
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -194,22 +210,13 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 			animType = 1;
 	}
 
-	if (CanSeeDanger(reason, animType, neededTurn, vehPressedHorn)) {
-		SetLookFlag(reason, true);
-		ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
-		if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
-			CAnimBlendAssociation *stepAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, stepAnim, 8.0f);
-			stepAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-			stepAssoc->SetFinishCallback(PedEvadeCB, this);
+	if (!CanSeeDanger(reason, animType, neededTurn, vehPressedHorn))
+		return;
 
-			if (animType == 0)
-				Say(SOUND_PED_EVADE);
-
-			m_fRotationCur = CGeneral::LimitRadianAngle(angleToFace);
-			ClearAimFlag();
-			SetStoredState();
-			SetPedState(PED_STEP_AWAY);
-		}
+	SetLookFlag(reason, true);
+	ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
+	if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
+		StartEvasiveStep(this, stepAnim, animType, angleToFace);
 	}
 }
 
@@ -254,6 +261,79 @@ IsStayingOnFeet(CPed *ped, bool handsUp)
 	return handsUp || !ped->IsPlayer() && ped->m_pedStats->m_flags & STAT_NO_DIVE;
 }
 
+static void
+StartDive(CPed *ped)
+{
+	ped->SetPedState(PED_DIVE_AWAY);
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_EVADE_DIVE, 8.0f);
+	animAssoc->SetFinishCallback(CPed::PedEvadeCB, ped);
+}
+
+static bool
+IsDrivenByPlayer(CVehicle *veh)
+{
+	return veh->pDriver && veh->pDriver->IsPlayer();
+}
+
+static void
+ReportRecklessDriving(CPed *ped, CPhysical *reason, CVehicle *veh)
+{
+	if (reason->IsVehicle() && ped->m_nPedType == PEDTYPE_COP) {
+		if (IsDrivenByPlayer(veh)) {
+			CWanted *wanted = FindPlayerPed()->m_pWanted;
+			wanted->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, ped->GetPosition(), (uintptr)ped, false);
+			wanted->RegisterCrime_Immediately(CRIME_SPEEDING, ped->GetPosition(), (uintptr)ped, false);
+		}
+	}
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+	else if (reason->IsVehicle()) {
+		if (IsDrivenByPlayer(veh)) {
+			CWanted* wanted = FindPlayerPed()->m_pWanted;
+			wanted->RegisterCrime(CRIME_RECKLESS_DRIVING, ped->GetPosition(), (uintptr)ped, false);
+		}
+	}
+#endif
+}
+
+#ifdef FIX_BUGS
+static void
+TurnAwayFromCar(CVehicle *veh, float &angleToFace)
+{
+	float vehDirection = CGeneral::GetRadianAngleBetweenPoints(
+		veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y,
+		0.0f, 0.0f);
+
+	// Let's turn our back to the "reason"
+	angleToFace += PI;
+
+	if (angleToFace > PI)
+		angleToFace -= 2 * PI;
+
+	// We don't want to dive towards car's direction
+	float dangerZone = angleToFace - vehDirection;
+	dangerZone = CGeneral::LimitRadianAngle(dangerZone);
+
+	// So, add or subtract 90deg (jump to left/right) according to that
+	if (dangerZone > 0.0f)
+		angleToFace = 0.5f * PI + vehDirection;
+	else
+		angleToFace = vehDirection - 0.5f * PI;
+}
+#endif
+
+static bool
+IsTooSurprisedToEvade(float neededTurn, bool &handsUp)
+{
+	if (neededTurn <= 0.5f*PI) {
+		if (CGeneral::GetRandomNumber() & 1)
+			handsUp = true;
+	} else {
+		if (CGeneral::GetRandomNumber() & 7)
+			return true;
+	}
+	return false;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -291,36 +371,13 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 
 		// FIX: Peds no more dive into cars. Taken from SetEvasiveStep, last if statement inverted
 #ifdef FIX_BUGS
-		float vehDirection = CGeneral::GetRadianAngleBetweenPoints(
-			veh->m_vecMoveSpeed.x, veh->m_vecMoveSpeed.y,
-			0.0f, 0.0f);
-
-		// Let's turn our back to the "reason"
-		angleToFace += PI;
-
-		if (angleToFace > PI)
-			angleToFace -= 2 * PI;
-
-		// We don't want to dive towards car's direction
-		float dangerZone = angleToFace - vehDirection;
-		dangerZone = CGeneral::LimitRadianAngle(dangerZone);
-
-		// So, add or subtract 90deg (jump to left/right) according to that
-		if (dangerZone > 0.0f)
-			angleToFace = 0.5f * PI + vehDirection;
-		else
-			angleToFace = vehDirection - 0.5f * PI;
+		TurnAwayFromCar(veh, angleToFace);
 #endif
 
 		neededTurn = GetTurnTo(this, angleToFace);
 
-		if (neededTurn <= 0.5f*PI) {
-			if (CGeneral::GetRandomNumber() & 1)
-				handsUp = true;
-		} else {
-			if (CGeneral::GetRandomNumber() & 7)
-				return;
-		}
+		if (IsTooSurprisedToEvade(neededTurn, handsUp))
+			return;
 		Say(SOUND_PED_EVADE);
 	}
 
@@ -343,24 +400,8 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		ClearLookFlag();
 		ClearAimFlag();
 		SetStoredState();
-		SetPedState(PED_DIVE_AWAY);
-		animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_EVADE_DIVE, 8.0f);
-		animAssoc->SetFinishCallback(PedEvadeCB, this);
+		StartDive(this);
 	}
 
-	if (reason->IsVehicle() && m_nPedType == PEDTYPE_COP) {
-		if (veh->pDriver && veh->pDriver->IsPlayer()) {
-			CWanted *wanted = FindPlayerPed()->m_pWanted;
-			wanted->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, GetPosition(), (uintptr)this, false);
-			wanted->RegisterCrime_Immediately(CRIME_SPEEDING, GetPosition(), (uintptr)this, false);
-		}
-	}
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-	else if (reason->IsVehicle()) {
-		if (veh->pDriver && veh->pDriver->IsPlayer()) {
-			CWanted* wanted = FindPlayerPed()->m_pWanted;
-			wanted->RegisterCrime(CRIME_RECKLESS_DRIVING, GetPosition(), (uintptr)this, false);
-		}
-	}
-#endif
+	ReportRecklessDriving(this, reason, veh);
 }

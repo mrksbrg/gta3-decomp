@@ -80,6 +80,14 @@ struct CSectorNumber
 	int32 y;
 };
 
+struct CWaterRect
+{
+	float fXLeft;
+	float fYBottom;
+	float fXRight;
+	float fYTop;
+};
+
 class CWaterLevel
 {
 	static int32       ms_nNoOfWaterLevels;
@@ -101,7 +109,7 @@ public:
 	static void    Shutdown();
 	static void    CreateWavyAtomic();
 	static void    DestroyWavyAtomic();
-	static void    AddWaterLevel(float fXLeft, float fYBottom, float fXRight, float fYTop, float fLevel);
+	static void    AddWaterLevel(const CWaterRect &rect, float fLevel);
 	static bool    WaterLevelAccordingToRectangles(float fX, float fY, float *pfOutLevel = nil);
 	static bool    TestVisibilityForFineWaterBlocks(const CVector &worldPos);
 	static void    RemoveIsolatedWater();

@@ -576,6 +576,14 @@ LeaveOrDriveAmbulance(CEmergencyPed *medic, float &distToEmergency)
 	}
 }
 
+static void
+WorkInAmbulance(CEmergencyPed *medic, float &distToEmergency)
+{
+	if (medic->m_pMyVehicle->IsCar() && medic->m_objective != OBJECTIVE_LEAVE_CAR) {
+		LeaveOrDriveAmbulance(medic, distToEmergency);
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -584,9 +592,7 @@ CEmergencyPed::MedicAI(void)
 		return;
 
 	if (InVehicle()) {
-		if (m_pMyVehicle->IsCar() && m_objective != OBJECTIVE_LEAVE_CAR) {
-			LeaveOrDriveAmbulance(this, distToEmergency);
-		}
+		WorkInAmbulance(this, distToEmergency);
 	}
 
 	CVector headPos, midPos;

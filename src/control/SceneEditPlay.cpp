@@ -15,6 +15,7 @@
 #include "WeaponInfo.h"
 #include "World.h"
 #include "SceneEditPlayHelpers.h"
+#include "SceneEditPlayCommands.h"
 
 #ifdef GTA_SCENE_EDIT
 void CSceneEdit::LoadMovie(void)
@@ -90,11 +91,7 @@ void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
 	if (m_nCurrentMovieCommand >= m_nNumMovieCommands) {
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_nCurrentCommand = MOVIE_DO_NOTHING;
-			m_bRecording = true;
-			ReInitialise();
-		}
+		RecordAgainIfTriangle();
 		return;
 	}
 	switch (m_nCurrentCommand) {
@@ -108,34 +105,12 @@ void CSceneEdit::PlayBack(void)
 		break;
 	case MOVIE_NEW_ACTOR:
 	{
-		m_nPedmodelId = Movie[m_nCurrentMovieCommand].m_nModelIndex;
-		m_vecCurrentPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (!CStreaming::HasModelLoaded(m_nPedmodelId)) {
-			CStreaming::RequestModel(m_nPedmodelId, 0);
-#ifdef FIX_BUGS
-			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-			break;
-		}
-		CreateMovieActor();
-		m_nNumActors++;
-		m_nCurrentMovieCommand++;
+		PlayNewActor();
 		break;
 	}
 	case MOVIE_NEW_VEHICLE:
 	{
-		m_nVehiclemodelId = Movie[m_nCurrentMovieCommand].m_nModelIndex;
-		m_vecCurrentPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (!CStreaming::HasModelLoaded(m_nVehiclemodelId)) {
-			CStreaming::RequestModel(m_nVehiclemodelId, 0);
-#ifdef FIX_BUGS
-			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-			break;
-		}
-		CreateMovieVehicle();
-		m_nNumVehicles++;
-		m_nCurrentMovieCommand++;
+		PlayNewVehicle();
 		break;
 	}
 	case MOVIE_GIVE_WEAPON:
@@ -148,40 +123,16 @@ void CSceneEdit::PlayBack(void)
 		break;
 	case MOVIE_GOTO:
 	case MOVIE_GOTO_WAIT:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_vecGotoPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (pActors[m_nActor]->bInVehicle) {
-			DriveMovieActorToPosition();
-		}
-		else {
-			if (pActors[m_nActor]->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, m_vecGotoPosition);
-				++m_nCurrentMovieCommand;
-			}
-		}
+		PlayGoto();
 		break;
 	case MOVIE_GET_IN_CAR:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		if (!pActors[m_nActor]->bInVehicle){
-			m_nVehicle = Movie[m_nCurrentMovieCommand].m_nVehicleId;
-			pActors[m_nActor]->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicles[m_nVehicle]);
-		}
-		else
-			++m_nCurrentMovieCommand;
+		PlayGetInCar();
 		break;
 	case MOVIE_GET_OUT_CAR:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		if (pActors[m_nActor]->bInVehicle)
-			pActors[m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
-		else
-			++m_nCurrentMovieCommand;
+		PlayGetOutOfCar();
 		break;
 	case MOVIE_KILL:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_nActor2 = Movie[m_nCurrentMovieCommand].m_nActor2Id;
-		pActors[m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pActors[m_nActor2]);
-		if (pActors[m_nActor2]->GetPedState() == PED_DEAD)
-			++m_nCurrentMovieCommand;
+		PlayKill();
 		break;
 	case MOVIE_FLEE:
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;

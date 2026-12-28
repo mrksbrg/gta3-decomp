@@ -427,6 +427,29 @@ CreateTargetOnce(CBaseModelInfo *modelInfo, int modelId)
 	}
 }
 
+static void
+ProcessOtherPedButtons(CPad *pad, int modelId, int &nextModelId)
+{
+	if (pad->GetStartJustDown()) {
+
+	} else if (pad->GetLeftShoulder1JustDown()) {
+		nextModelId = FirstCarModelId(modelId);
+		ShowMessage("Switched to vehicles");
+		// Originally it was GetPad(1)->LeftShoulder2
+	} else if (pad->NewState.Triangle) {
+		AnimateTargetPedCol();
+	}
+}
+
+static void
+ProcessButtonsWithoutPed(CPad *pad, CBaseModelInfo *modelInfo, int modelId, int &nextModelId)
+{
+	if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
+
+		ProcessVehicleButtons(pad, modelId, nextModelId);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -489,19 +512,10 @@ CAnimViewer::Update(void)
 				sprintf(gString, "Current anim: %d", animId);
 				ShowMessage(gString);
 
-			} else if (pad->GetStartJustDown()) {
-
-			} else if (pad->GetLeftShoulder1JustDown()) {
-				nextModelId = FirstCarModelId(modelId);
-				ShowMessage("Switched to vehicles");
-				// Originally it was GetPad(1)->LeftShoulder2
-			} else if (pad->NewState.Triangle) {
-				AnimateTargetPedCol();
-			}
-		} else if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
-
-			ProcessVehicleButtons(pad, modelId, nextModelId);
-		}
+			} else
+				ProcessOtherPedButtons(pad, modelId, nextModelId);
+		} else
+			ProcessButtonsWithoutPed(pad, modelInfo, modelId, nextModelId);
 	}
 
 	ChangeModel(pad, modelId, nextModelId);

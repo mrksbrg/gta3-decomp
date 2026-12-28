@@ -288,6 +288,96 @@ LoadGameOrRestart(void)
 }
 #endif
 
+#ifdef PS2_MENU
+static void
+ShowLoadFailed(const CRect &rect, const CRGBA &color)
+{
+	DoRWStuffStartOfFrame(50, 50, 50, 0, 0, 0, 255);
+
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	DefinedState();
+
+	CSprite2d *splash = LoadSplash(NULL);
+	splash->Draw(rect, color, color, color, color);		
+#ifdef FIX_BUGS
+	splash->DrawRect(CRect(SCREEN_SCALE_X(20.0f), SCREEN_SCALE_Y(110.0f), SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_Y(300.0f)), CRGBA(50, 50, 50, 192));
+#else
+	splash->DrawRect(CRect(20.0f, 110.0f, SCREEN_WIDTH-20.0f, 300.0f), CRGBA(50, 50, 50, 192));
+#endif
+
+	CFont::SetBackgroundOff();
+#ifdef ASPECT_RATIO_SCALE
+	CFont::SetWrapx(SCREEN_SCALE_FROM_RIGHT(160.0f)); // because SCREEN_SCALE_FROM_RIGHT(x) != SCREEN_SCALE_X(640-x)
+#else
+	CFont::SetWrapx(SCREEN_SCALE_X(480.0f));
+#endif
+	CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.0f));
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(SCREEN_SCALE_X(480.0f));
+	CFont::SetJustifyOff();
+	CFont::SetColor(CRGBA(255, 255, 255, 255));
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetDropColor(CRGBA(32, 32, 32, 255));
+	CFont::SetDropShadowPosition(3);
+	CFont::SetPropOn();
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(130.0f), TheText.Get("MC_LDFL")); // Load Failed!
+	CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(170.0f), TheText.Get("FES_NOC")); // No Memory Card (PS2) in MEMORY CARD slot 1.
+	CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(240.0f), TheText.Get("MC_NWRE")); // Now Restarting Game.
+#else
+	CFont::PrintString(SCREEN_WIDTH/2, 130.0f, TheText.Get("MC_LDFL")); // Load Failed!
+	CFont::PrintString(SCREEN_WIDTH/2, 170.0f, TheText.Get("FES_NOC")); // No Memory Card (PS2) in MEMORY CARD slot 1.
+	CFont::PrintString(SCREEN_WIDTH/2, 240.0f, TheText.Get("MC_NWRE")); // Now Restarting Game.
+#endif
+	CFont::DrawFonts();
+
+	DoRWStuffEndOfFrame();
+}
+#endif
+
+#ifdef PS2_MENU
+static void
+ShowLoadSuccessful(void)
+{
+	for ( int32 i = 0; i < 35; i++ )
+	{
+		MessageScreen("FESZ_LS"); // Load Successful.
+	}
+}
+
+static void
+LoadFromCardOrRestart(const CRect &rect, const CRGBA &color)
+{
+	if ( TheMemoryCard.LoadSavedGame() == CMemoryCard::RES_SUCCESS )
+	{
+		ShowLoadSuccessful();
+		
+		DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+		CTrain::InitTrains();
+		CPlane::InitPlanes();
+	}
+	else
+	{
+		for ( int32 i = 0; i < 50; i++ )
+		{				
+			ShowLoadFailed(rect, color);
+		}
+		
+		CGame::ShutDownForRestart();
+		CTimer::Stop();
+		CTimer::Initialise();
+		TheMemoryCard.m_bWantToLoad = false;
+		CGame::ReInitGameObjectVariables();
+		CGame::currLevel = LEVEL_INDUSTRIAL;
+		CCollision::SortOutCollisionAfterLoad();
+		
+		FrontEndMenuManager.SetSoundLevelsForMusicMenu();
+		FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
+	}
+}
+#endif
+
 void CGame::InitialiseWhenRestarting(void)
 {
 	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -333,75 +423,7 @@ void CGame::InitialiseWhenRestarting(void)
 #ifdef PS2_MENU
 	if ( TheMemoryCard.m_bWantToLoad == true )
 	{
-		if ( TheMemoryCard.LoadSavedGame() == CMemoryCard::RES_SUCCESS )
-		{
-			for ( int32 i = 0; i < 35; i++ )
-			{
-				MessageScreen("FESZ_LS"); // Load Successful.
-			}
-			
-			DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			CTrain::InitTrains();
-			CPlane::InitPlanes();
-		}
-		else
-		{
-			for ( int32 i = 0; i < 50; i++ )
-			{				
-				DoRWStuffStartOfFrame(50, 50, 50, 0, 0, 0, 255);
-				
-				CSprite2d::InitPerFrame();
-				CFont::InitPerFrame();
-				DefinedState();
-				
-				CSprite2d *splash = LoadSplash(NULL);
-				splash->Draw(rect, color, color, color, color);		
-#ifdef FIX_BUGS
-				splash->DrawRect(CRect(SCREEN_SCALE_X(20.0f), SCREEN_SCALE_Y(110.0f), SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_Y(300.0f)), CRGBA(50, 50, 50, 192));
-#else
-				splash->DrawRect(CRect(20.0f, 110.0f, SCREEN_WIDTH-20.0f, 300.0f), CRGBA(50, 50, 50, 192));
-#endif
-
-				CFont::SetBackgroundOff();
-#ifdef ASPECT_RATIO_SCALE
-				CFont::SetWrapx(SCREEN_SCALE_FROM_RIGHT(160.0f)); // because SCREEN_SCALE_FROM_RIGHT(x) != SCREEN_SCALE_X(640-x)
-#else
-				CFont::SetWrapx(SCREEN_SCALE_X(480.0f));
-#endif
-				CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.0f));
-				CFont::SetCentreOn();
-				CFont::SetCentreSize(SCREEN_SCALE_X(480.0f));
-				CFont::SetJustifyOff();
-				CFont::SetColor(CRGBA(255, 255, 255, 255));
-				CFont::SetBackGroundOnlyTextOff();
-				CFont::SetDropColor(CRGBA(32, 32, 32, 255));
-				CFont::SetDropShadowPosition(3);
-				CFont::SetPropOn();
-#ifdef FIX_BUGS
-				CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(130.0f), TheText.Get("MC_LDFL")); // Load Failed!
-				CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(170.0f), TheText.Get("FES_NOC")); // No Memory Card (PS2) in MEMORY CARD slot 1.
-				CFont::PrintString(SCREEN_WIDTH/2, SCREEN_SCALE_Y(240.0f), TheText.Get("MC_NWRE")); // Now Restarting Game.
-#else
-				CFont::PrintString(SCREEN_WIDTH/2, 130.0f, TheText.Get("MC_LDFL")); // Load Failed!
-				CFont::PrintString(SCREEN_WIDTH/2, 170.0f, TheText.Get("FES_NOC")); // No Memory Card (PS2) in MEMORY CARD slot 1.
-				CFont::PrintString(SCREEN_WIDTH/2, 240.0f, TheText.Get("MC_NWRE")); // Now Restarting Game.
-#endif
-				CFont::DrawFonts();
-				
-				DoRWStuffEndOfFrame();
-			}
-			
-			ShutDownForRestart();
-			CTimer::Stop();
-			CTimer::Initialise();
-			TheMemoryCard.m_bWantToLoad = false;
-			ReInitGameObjectVariables();
-			currLevel = LEVEL_INDUSTRIAL;
-			CCollision::SortOutCollisionAfterLoad();
-			
-			FrontEndMenuManager.SetSoundLevelsForMusicMenu();
-			FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
-		}
+		LoadFromCardOrRestart(rect, color);
 	}
 #else
 	if ( FrontEndMenuManager.m_bWantToLoad == true )

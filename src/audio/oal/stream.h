@@ -122,6 +122,7 @@ class CStream
 	
 	bool     m_bPaused;
 	bool     m_bActive;
+	void KeepBuffersPlaying();
 	
 public:
 #ifdef MULTITHREADED_AUDIO

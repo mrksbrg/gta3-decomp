@@ -53,6 +53,8 @@ files, so lanes never edit the same code.
    which its own lane fixes. The results are in `<lane>-results.md` and `replay-log/`, and
    `gate.py pending` lists what still waits. A lane pushes every 30 to 50 commits, and at once
    after a split or another sensitive step. A pull request's last commit gets a check of its own.
+   Between two rounds `quick.py <lane branch>...` plays only the games that reach the changed functions and ten fixed ones.
+   It passes nothing: before a pull request `combine` plays all games.
 3. **Few, large pull requests.** A lane works on one long-lived branch and pushes it
    regularly. It opens a pull request at roughly 200 to 300 commits, or when its files are
    finished; never one per file or function. Pull requests go to `master` on the

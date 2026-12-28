@@ -51,6 +51,9 @@ private:
 	void FloatPackage(CVehicle *vehicle, float &waterLevel, bool &result);
 	void DropPackageInWater(float &waterLevel);
 	void TakeCollectable(int playerId, bool &result);
+	void ExplodeMine(void);
+	void UpdateMine(CVehicle *vehicle, bool &result);
+	void GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
 };
 
 VALIDATE_SIZE(CPickup, 0x1C);
@@ -71,6 +74,7 @@ class CPickups
 	static int16 CollectedPickUpIndex;
 	static int16 NumMessages;
 	static tPickupMessage aMessages[NUMPICKUPMESSAGES];
+	static void AddPickupMessage(CObject *object, const CVector &pos, int16 colorId);
 public:
 	static void Init();
 	static void Update();
@@ -133,6 +137,9 @@ class CPacManPickups
 	static CVector LastPickUpCoors;
 	static int PillsEatenInRace;
 	static bool bPMActive;
+	static void UpdatePickupsOfFrame();
+	static void RecordPlayerPosition();
+	static void SkipUsedPickups(int &i);
 public:
 	static void Init(void);
 	static void Update(void);

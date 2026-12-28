@@ -61,6 +61,29 @@ TakePedForMission(CRunningScript *script, CPed *pPed)
 	return ped_handle;
 }
 
+struct CAreaOfRandomChar
+{
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+	CVector pos;
+};
+
+static void
+TakePedIfFreeInArea(CRunningScript *script, CPed *pPed, const CAreaOfRandomChar &area, int &ped_handle)
+{
+	if (!pPed)
+		return;
+	if (!IsRandomPedFree(script, pPed))
+		return;
+	if (!pPed->IsWithinArea(area.x1, area.y1, area.x2, area.y2))
+		return;
+	if (IsPedAtOtherHeight(pPed, area.pos))
+		return;
+	ped_handle = TakePedForMission(script, pPed);
+}
+
 int8 CRunningScript::GetRandomCharInArea()
 {
 	CollectParameters(&m_nIp, 4);
@@ -73,15 +96,7 @@ int8 CRunningScript::GetRandomCharInArea()
 	int i = CPools::GetPedPool()->GetSize();
 	while (--i && ped_handle == -1){
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (!IsRandomPedFree(this, pPed))
-			continue;
-		if (!pPed->IsWithinArea(x1, y1, x2, y2))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
-			continue;
-		ped_handle = TakePedForMission(this, pPed);
+		TakePedIfFreeInArea(this, pPed, { x1, y1, x2, y2, pos }, ped_handle);
 	}
 	ScriptParams[0] = ped_handle;
 	StoreParameters(&m_nIp, 1);

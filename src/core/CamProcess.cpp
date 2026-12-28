@@ -100,6 +100,53 @@ LookAround(CCam *cam)
 	}
 }
 
+static void
+FindTrueAngles(CCam *cam)
+{
+	CVector TargetToCam = cam->Source - cam->m_cvecTargetCoorsForFudgeInter;
+	float DistOnGround = TargetToCam.Magnitude2D();
+	cam->m_fTrueBeta = CGeneral::GetATanOfXY(TargetToCam.x, TargetToCam.y);
+	cam->m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, TargetToCam.z);
+	if(TheCamera.m_uiTransitionState == 0)
+		cam->KeepTrackOfTheSpeed(cam->Source, cam->m_cvecTargetCoorsForFudgeInter, cam->Up, cam->m_fTrueAlpha, cam->m_fTrueBeta, cam->FOV);
+}
+
+static void
+FollowPedAsChosen(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
+{
+#ifdef PC_PLAYER_CONTROLS
+	if(CCamera::m_bUseMouse3rdPerson)
+		cam->Process_FollowPedWithMouse(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+	else
+#endif
+#ifdef FREE_CAM
+		if(CCamera::bFreeCam)
+			cam->Process_FollowPed_Rotation(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+		else
+#endif
+		cam->Process_FollowPed(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+}
+
+static void
+FollowCarAsChosen(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
+{
+#ifdef FREE_CAM
+	if(CCamera::bFreeCam && !CVehicle::bCheat5)
+		cam->Process_FollowCar_SA(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+	else
+#endif
+		cam->Process_Cam_On_A_String(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+}
+
+static void
+DecideOnCollisionCheck(CCam *cam)
+{
+	cam->m_iFrameNumWereAt++;
+	if(cam->m_iFrameNumWereAt > cam->m_iDoCollisionCheckEveryNumOfFrames)
+		cam->m_iFrameNumWereAt = 1;
+	cam->m_bCollisionChecksOn = cam->m_iFrameNumWereAt == cam->m_iDoCollisionChecksOnFrameNum;
+}
+
 void
 CCam::Process(void)
 {
@@ -110,10 +157,7 @@ CCam::Process(void)
 	if(CamTargetEntity == nil)
 		CamTargetEntity = TheCamera.pTargetEntity;
 
-	m_iFrameNumWereAt++;
-	if(m_iFrameNumWereAt > m_iDoCollisionCheckEveryNumOfFrames)
-		m_iFrameNumWereAt = 1;
-	m_bCollisionChecksOn = m_iFrameNumWereAt == m_iDoCollisionChecksOnFrameNum;
+	DecideOnCollisionCheck(this);
 
 	if(m_bCamLookingAtVector){
 		CameraTarget = m_cvecCamFixedModeVector;
@@ -141,17 +185,7 @@ CCam::Process(void)
 		Process_BehindCar(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
 		break;
 	case MODE_FOLLOWPED:
-#ifdef PC_PLAYER_CONTROLS
-		if(CCamera::m_bUseMouse3rdPerson)
-			Process_FollowPedWithMouse(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
-		else
-#endif
-#ifdef FREE_CAM
-			if(CCamera::bFreeCam)
-				Process_FollowPed_Rotation(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
-			else
-#endif
-			Process_FollowPed(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+		FollowPedAsChosen(this, CameraTarget, TargetOrientation, TargetSpeedVar);
 		break;
 //	case MODE_AIMING:
 	case MODE_DEBUG:
@@ -189,12 +223,7 @@ CCam::Process(void)
 		Process_FlyBy(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
 		break;
 	case MODE_CAM_ON_A_STRING:
-#ifdef FREE_CAM
-		if(CCamera::bFreeCam && !CVehicle::bCheat5)
-			Process_FollowCar_SA(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
-		else
-#endif
-			Process_Cam_On_A_String(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+		FollowCarAsChosen(this, CameraTarget, TargetOrientation, TargetSpeedVar);
 		break;
 	case MODE_REACTION:
 		Process_ReactionCam(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
@@ -276,12 +305,7 @@ CCam::Process(void)
 #ifdef FREE_CAM
 	nPreviousMode = Mode;
 #endif
-	CVector TargetToCam = Source - m_cvecTargetCoorsForFudgeInter;
-	float DistOnGround = TargetToCam.Magnitude2D();
-	m_fTrueBeta = CGeneral::GetATanOfXY(TargetToCam.x, TargetToCam.y);
-	m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, TargetToCam.z);
-	if(TheCamera.m_uiTransitionState == 0)
-		KeepTrackOfTheSpeed(Source, m_cvecTargetCoorsForFudgeInter, Up, m_fTrueAlpha, m_fTrueBeta, FOV);
+	FindTrueAngles(this);
 
 	// Look Behind, Left, Right
 	LookingBehind = false;

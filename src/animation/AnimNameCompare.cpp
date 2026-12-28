@@ -18,6 +18,22 @@
 #include "AnimBlendAssociation.h"
 #include "AnimBlendAssocGroup.h"
 
+static bool
+AreBothAtEnd(char c1, char c2)
+{
+	return c1 == '\0' && c2 == '\0';
+}
+
+static bool
+AreBothDigits(char c1, char c2)
+{
+#ifndef ASCII_STRCMP
+	return isdigit(c1) && isdigit(c2);
+#else
+	return __ascii_isdigit(c1) && __ascii_isdigit(c2);
+#endif
+}
+
 bool
 strcmpIgnoringDigits(const char *s1, const char *s2)
 {
@@ -28,12 +44,8 @@ strcmpIgnoringDigits(const char *s1, const char *s2)
 		c2 = *s2;
 		if(c1) s1++;
 		if(c2) s2++;
-		if(c1 == '\0' && c2 == '\0') return true;
-#ifndef ASCII_STRCMP
-		if(isdigit(c1) && isdigit(c2))
-#else
-		if(__ascii_isdigit(c1) && __ascii_isdigit(c2))
-#endif
+		if(AreBothAtEnd(c1, c2)) return true;
+		if(AreBothDigits(c1, c2))
 			continue;
 #ifndef ASCII_STRCMP
 		c1 = toupper(c1);

@@ -150,6 +150,15 @@ RenderScene_new(void)
 	POP_RENDERGROUP();
 }
 
+static void
+RenderTransparentWorld(void)
+{
+if(gbRenderWorld2)
+	CRenderer::RenderWorld(2);	// transparent
+if(gbRenderVehicles)
+	CRenderer::RenderVehicles();
+}
+
 void
 RenderEffects_new(void)
 {
@@ -167,16 +176,10 @@ RenderEffects_new(void)
 	if(FredIsInFirstPersonCam()){
 		DefinedState();
 		C3dMarkers::Render();	// normally rendered in CSpecialFX::Render()
-if(gbRenderWorld2)
-		CRenderer::RenderWorld(2);	// transparent
-if(gbRenderVehicles)
-		CRenderer::RenderVehicles();
+		RenderTransparentWorld();
 	}else{
 		// flipped these two, seems to give the best result
-if(gbRenderWorld2)
-		CRenderer::RenderWorld(2);	// transparent
-if(gbRenderVehicles)
-		CRenderer::RenderVehicles();
+		RenderTransparentWorld();
 	}
 	// better render these after transparent world
 if(gbRenderFadingInEntities)

@@ -43,6 +43,29 @@
 
 #ifdef GTA_PC_CONTROLS
 
+#if defined RW_D3D9 || defined RWLIBS
+static void
+NoteMouseButtons(DWORD numButtons, CMouseControllerState &state)
+{
+	switch ( numButtons )
+	{
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
+			state.MMB = true;
+
+		case 2:
+			state.RMB = true;
+
+		case 1:
+			state.LMB = true;
+	}
+}
+#endif
+
 CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
 {
 	CMouseControllerState state;
@@ -57,22 +80,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
 		devCaps.dwSize = sizeof(DIDEVCAPS);
 
 		PSGLOBAL(mouse)->GetCapabilities(&devCaps);
-		switch ( devCaps.dwButtons )
-		{
-			case 3:
-			case 4:
-			case 5:
-			case 6:
-			case 7:
-			case 8:
-				state.MMB = true;
-
-			case 2:
-				state.RMB = true;
-
-			case 1:
-				state.LMB = true;
-		}
+		NoteMouseButtons(devCaps.dwButtons, state);
 
 		if ( devCaps.dwAxes == 3 )
 		{

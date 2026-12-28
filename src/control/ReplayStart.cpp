@@ -13,7 +13,7 @@ void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, uint8 cam_mode, f
 {
 	if (Mode != MODE_RECORD)
 		return;
-	TriggerPlayback(cam_mode, cam_x, cam_y, cam_z, true);
+	TriggerPlayback({ cam_mode, cam_x, cam_y, cam_z }, true);
 	SlowMotion = slomo;
 	bAllowLookAroundCam = false;
 	if (!FastForwardToTime(CTimer::GetTimeInMilliseconds() - start))
@@ -75,16 +75,16 @@ int CReplay::FindOldestBuffer(void)
 	return first;
 }
 
-void CReplay::TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float cam_z, bool load_scene)
+void CReplay::TriggerPlayback(const ReplayCameraPlace &place, bool load_scene)
 {
 	if (Mode != MODE_RECORD)
 		return;
-	CameraFixedX = cam_x;
-	CameraFixedY = cam_y;
-	CameraFixedZ = cam_z;
+	CameraFixedX = place.cam_x;
+	CameraFixedY = place.cam_y;
+	CameraFixedZ = place.cam_z;
 	Mode = MODE_PLAYBACK;
 	FramesActiveLookAroundCam = 0;
-	CameraMode = cam_mode;
+	CameraMode = place.cam_mode;
 	bAllowLookAroundCam = true;
 	bPlayingBackFromFile = false;
 	OldRadioStation = DMAudio.GetRadioInCar();
@@ -114,7 +114,7 @@ void CReplay::TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float ca
 		CCollision::SortOutCollisionAfterLoad();
 		CStreaming::LoadScene(ff_coord);
 	}
-	if (cam_mode == REPLAYCAMMODE_ASSTORED)
+	if (place.cam_mode == REPLAYCAMMODE_ASSTORED)
 		TheCamera.CarZoomIndicator = CAM_ZOOM_CINEMATIC;
 }
 
@@ -186,10 +186,26 @@ void CReplay::PlayReplayFromHD(void)
 	ReadBuffers(fr);
 	CFileMgr::CloseFile(fr);
 	CFileMgr::SetDir("");
-	TriggerPlayback(REPLAYCAMMODE_ASSTORED, 0.0f, 0.0f, 0.0f, false);
+	TriggerPlayback({ REPLAYCAMMODE_ASSTORED, 0.0f, 0.0f, 0.0f }, false);
 	bPlayingBackFromFile = true;
 	bAllowLookAroundCam = true;
 	StreamAllNecessaryCarsAndPeds();
+}
+
+void CReplay::StreamCarsAndPedsOfBuffer(int slot)
+{
+	for (size_t offset = 0; Buffers[slot][offset] != REPLAYPACKET_END; offset += FindSizeOfPacket(Buffers[slot][offset])) {
+		switch (Buffers[slot][offset]) {
+		case REPLAYPACKET_VEHICLE:
+			CStreaming::RequestModel(((tVehicleUpdatePacket*)&Buffers[slot][offset])->mi, 0);
+			break;
+		case REPLAYPACKET_PED_HEADER:
+			CStreaming::RequestModel(((tPedHeaderPacket*)&Buffers[slot][offset])->mi, 0);
+			break;
+		default:
+			break;
+		}
+	}
 }
 
 void CReplay::StreamAllNecessaryCarsAndPeds(void)
@@ -197,18 +213,7 @@ void CReplay::StreamAllNecessaryCarsAndPeds(void)
 	for (int slot = 0; slot < NUM_REPLAYBUFFERS; slot++) {
 		if (BufferStatus[slot] == REPLAYBUFFER_UNUSED)
 			continue;
-		for (size_t offset = 0; Buffers[slot][offset] != REPLAYPACKET_END; offset += FindSizeOfPacket(Buffers[slot][offset])) {
-			switch (Buffers[slot][offset]) {
-			case REPLAYPACKET_VEHICLE:
-				CStreaming::RequestModel(((tVehicleUpdatePacket*)&Buffers[slot][offset])->mi, 0);
-				break;
-			case REPLAYPACKET_PED_HEADER:
-				CStreaming::RequestModel(((tPedHeaderPacket*)&Buffers[slot][offset])->mi, 0);
-				break;
-			default:
-				break;
-			}
-		}
+		StreamCarsAndPedsOfBuffer(slot);
 	}
 	CStreaming::LoadAllRequestedModels(false);
 }

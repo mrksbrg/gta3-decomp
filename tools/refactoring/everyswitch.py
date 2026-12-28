@@ -147,8 +147,14 @@ def new_errors(now, before):
     return [(n, e) for n, e in now if e not in known]
 
 
+DRIVER = "src/extras/harness.cpp"
+
+
 def parent(rel, there, rows):
-    """The file to compare a new one with: the closest one it was split off from that the older version has, or else the first"""
+    """The file to compare a new one with: the closest one it was split off from that the older version has, or else the first.
+    The files of the test driver stand in no list of splits: all of them were harness.cpp once."""
+    if machine.HARNESS.match(rel) and rel not in there and DRIVER in there:
+        return DRIVER
     return splits.nearest(rel, there, rows=rows) or splits.root(rel, rows=rows)
 
 

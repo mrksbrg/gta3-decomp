@@ -289,17 +289,25 @@ ChangeStationOnRequest()
 #endif
 }
 
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+static void
+StepRetuneCounter(cMusicManager *manager)
+{
+	if (gRetuneCounter > 1) gRetuneCounter--;
+	else if (gRetuneCounter == 1) gRetuneCounter = -1;
+	else if (gRetuneCounter == -1) {
+		manager->m_bSetNextStation = TRUE;
+		gRetuneCounter = 0;
+	}
+}
+#endif
+
 void
 CountDownRetuning(cMusicManager *manager)
 {
 #ifdef RADIO_SCROLL_TO_PREV_STATION
 	if (gRetuneCounter != 0) {
-		if (gRetuneCounter > 1) gRetuneCounter--;
-		else if (gRetuneCounter == 1) gRetuneCounter = -1;
-		else if (gRetuneCounter == -1) {
-			manager->m_bSetNextStation = TRUE;
-			gRetuneCounter = 0;
-		}
+		StepRetuneCounter(manager);
 	}
 #else
 	if (gNumRetunePresses) {

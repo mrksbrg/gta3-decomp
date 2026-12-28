@@ -82,23 +82,29 @@ CrushPlayer(CGarage *garage)
 		FindPlayerPed()->InflictDamage(nil, WEAPONTYPE_RAMMEDBYCAR, 300.0f, PEDPIECE_TORSO, 0);
 }
 
+static void
+FindCarToCrush(CGarage *garage)
+{
+	int i = CPools::GetVehiclePool()->GetSize() * (CTimer::GetFrameCounter() % CRUSHER_VEHICLE_TEST_SPAN) / CRUSHER_VEHICLE_TEST_SPAN;
+	int end = CPools::GetVehiclePool()->GetSize() * (CTimer::GetFrameCounter() % CRUSHER_VEHICLE_TEST_SPAN + 1) / CRUSHER_VEHICLE_TEST_SPAN;
+	for (; i < end; i++) {
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!pVehicle)
+			continue;
+		if (pVehicle->IsCar() && garage->IsEntityEntirelyInside3D(pVehicle, 0.0f)) {
+			garage->m_eGarageState = GS_CLOSING;
+			garage->m_pTarget = pVehicle;
+			garage->m_pTarget->RegisterReference((CEntity**)&garage->m_pTarget);
+		}
+	}
+}
+
 void CGarage::UpdateCarCrusher()
 {
 	switch (m_eGarageState) {
 	case GS_OPENED:
 	{
-		int i = CPools::GetVehiclePool()->GetSize() * (CTimer::GetFrameCounter() % CRUSHER_VEHICLE_TEST_SPAN) / CRUSHER_VEHICLE_TEST_SPAN;
-		int end = CPools::GetVehiclePool()->GetSize() * (CTimer::GetFrameCounter() % CRUSHER_VEHICLE_TEST_SPAN + 1) / CRUSHER_VEHICLE_TEST_SPAN;
-		for (; i < end; i++) {
-			CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-			if (!pVehicle)
-				continue;
-			if (pVehicle->IsCar() && IsEntityEntirelyInside3D(pVehicle, 0.0f)) {
-				m_eGarageState = GS_CLOSING;
-				m_pTarget = pVehicle;
-				m_pTarget->RegisterReference((CEntity**)&m_pTarget);
-			}
-		}
+		FindCarToCrush(this);
 		break;
 	}
 	case GS_CLOSING:

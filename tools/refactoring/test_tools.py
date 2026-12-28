@@ -2807,7 +2807,8 @@ class MovedWarnings(unittest.TestCase):
 
     def test_the_line_of_a_warning(self):
         said = "  F:\\x\\src\\core\\re3.cpp(12,3): warning C4267: 'x' [F:\\x\\build\\re3.vcxproj]\n"
-        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True):
+        with mock.patch.object(machine, "said_by", lambda cmd, cwd: (0, (said * 2).splitlines())), mock.patch.object(machine.os.path, "exists", lambda p: True), \
+                mock.patch.object(machine, "mixed_harness", lambda tree: ""):
             self.assertEqual(machine.build("x")[2], ["src/core/re3.cpp C4267: 'x'"])
         self.assertEqual(machine.SAID, [("src/core/re3.cpp C4267: 'x'", 12)])
 
@@ -4880,6 +4881,8 @@ class Lanes(unittest.TestCase):
 
     def tearDown(self):
         machine.REPO, gate.LOG = self.old
+        import unset
+        unset.compiler.cache_clear()  # it may hold the stand-in of combine(), and the next class gets that one
         shutil.rmtree(self.dir, ignore_errors=True)
 
     def git(self, *a):
@@ -5056,6 +5059,41 @@ class Lanes(unittest.TestCase):
         self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
         good = self.git("rev-parse", bad + "^").strip()
         self.assertIn("PASSED: campaign/lap2-01 at %s" % good, self.results("lap2"))  # what came before it, in the same folder
+
+    def driver(self, *names):
+        """The driver's files of what is checked out: these and no others"""
+        folder = os.path.join(self.dir, "src", "extras")
+        for n in os.listdir(folder) if os.path.isdir(folder) else []:
+            os.remove(os.path.join(folder, n))
+        for n in names:
+            self.write("src/extras/" + n, '#include "HarnessShared.h"\nnew word\n' if n == "harness.cpp" and len(names) > 1 else "new word\n")
+        self.git("add", "-A", "src")
+
+    def test_the_whole_driver_of_the_shared_branch(self):
+        """Old and new files of the driver never stand side by side, whichever side has the new ones."""
+        new, old = ("HarnessBoats.cpp", "HarnessShared.h", "harness.cpp"), ("harness.cpp",)
+        for lane, shared in ((new, old), (old, new)):
+            self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+            self.driver(*lane)
+            self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+            self.commit("refactor(a): x\n\nReplay: pending")
+            self.git("checkout", "-q", "shared")
+            self.driver(*shared)
+            self.commit("the driver, %d files" % len(shared))
+            self.assertEqual((0, 1), self.combine("campaign/lap1-01", words=True)[::2])
+            tree = os.path.join(self.dir, "wt")
+            self.assertEqual((sorted(shared), ""), (sorted(os.listdir(os.path.join(tree, "src", "extras"))), machine.mixed_harness(tree)))
+
+    def test_a_mixed_driver_is_not_built(self):
+        self.driver("harness.cpp")
+        self.assertEqual("", machine.mixed_harness(self.dir))
+        self.write("src/extras/HarnessBoats.cpp", "x\n")
+        ok, errors, _ = machine.build(self.dir)
+        self.assertEqual((False, True), (ok, "a mix of the old and the new" in errors[0]))
+        self.driver("harness.cpp", "HarnessShared.h")
+        self.assertEqual("", machine.mixed_harness(self.dir))
+        os.remove(os.path.join(self.dir, "src", "extras", "HarnessShared.h"))
+        self.assertIn("a mix", machine.mixed_harness(self.dir))
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -5281,6 +5319,40 @@ class Reach(unittest.TestCase):
         self.assertIn("still called with 5", " ".join(go(new.replace("C::Mark({ 1, 2, 3, 4, 5 })", "C::Mark(1, 2, 3, 4, 5)"))))
         self.assertIn("still called with 2", " ".join(go(new.replace("Mark(this)", "Mark(this, 1)"))))
 
+    def test_a_static_function_of_another_file(self):
+        """IsOutsideArea stands in CarCtrlWeave.cpp, CarCtrlPeds.cpp and CarCtrlTraffic.cpp"""
+        old = "static bool\nIsOut(CVector p, float a, float b, float c, float d)\n{\n\treturn p.x < a;\n}\n\nvoid\nC::Walk(void)\n{\n\tif(IsOut(p, 1, 2, 3, 4))\n\t\treturn;\n}\n"
+        new = "struct Area { float a, b, c, d; };\n" + old.replace("float a, float b, float c, float d", "const Area &area").replace("p.x < a", "p.x < area.a").replace("IsOut(p, 1, 2, 3, 4)", "IsOut(p, { 1, 2, 3, 4 })")
+        go = lambda more, new=new, **also: reach.limits([], texts=dict({"a.cpp": (old, new)}, **also), more=more)  # noqa: E731
+        self.assertEqual(go({"b.cpp": old}), [])
+        # its own calls still count, with and without a twin
+        for more in ({}, {"b.cpp": old}):
+            self.assertIn("a.cpp:11: IsOut is still called with 5", " ".join(go(more, new.replace("IsOut(p, { 1, 2, 3, 4 })", "IsOut(p, 1, 2, 3, 4)").replace("struct Area { float a, b, c, d; };\n", "struct Area { float a, b, c, d; };\n"))))
+        # a file without a function of its own calls the one that changed, and so does one that knows it by a declaration only
+        call = "void\nD::Run(void)\n{\n\tIsOut(p, 1, 2, 3, 4);\n}\n"
+        self.assertIn("b.cpp:4", " ".join(go({"b.cpp": call})))
+        self.assertIn("b.cpp:5", " ".join(go({"b.cpp": "bool IsOut(CVector, float, float, float, float);\n" + call})))
+        # not static: all files share the one that changes, whatever else stands there
+        plain = old.replace("static bool", "bool"), new.replace("static bool", "bool")
+        self.assertIn("b.cpp:10", " ".join(reach.limits([], texts={"a.cpp": plain}, more={"b.cpp": old})))
+        # a member of a class is no twin
+        self.assertIn("b.cpp:4", " ".join(go({"b.cpp": call + old.replace("static bool\nIsOut", "bool\nD::IsOut")})))
+        # a twin that changes something else in the same step does not say how many arguments are right
+        both = {"b.cpp": (old, old.replace("return;", "return ;"))}
+        self.assertEqual(go({}, **both), [])
+        self.assertIn("a.cpp:11: IsOut is still called with 5", " ".join(go({}, new.replace("IsOut(p, { 1, 2, 3, 4 })", "IsOut(p, 1, 2, 3, 4)"), **both)))
+
+    def test_a_twin_that_games_reach(self):
+        """No game reaches Draw of a.cpp: its twin in another file, which they reach, is no help"""
+        import replayed
+        state = {"a.cpp": {}, "b.cpp": {5: replayed.NOTHING._replace(runs=frozenset(["r1"]))}}
+        texts = {f: (self.SRC, self.SRC.replace("one(b)", "one(s.b)")) for f in state}
+        with mock.patch.object(replayed, "state", lambda f, c: state[f]), mock.patch.object(guard, "before_after", lambda f, b: texts[f]), \
+                mock.patch.object(guard, "git", lambda *a: self.SRC), mock.patch.object(reach.splits, "root", lambda f: f):
+            found = {l.file: l for l in reach.lines(["a.cpp", "b.cpp"])}
+        self.assertEqual(found["a.cpp"].why, "no run is known to execute it")
+        self.assertEqual((sorted(found["b.cpp"].runs), found["b.cpp"].why), (["r1"], ""))
+
 
 class Enums(unittest.TestCase):
     OLD = "#include \"a.h\"\nvoid\nf(int s)\n{\n\tenum { NONE, OBJS = 4, LAST = OBJS };\n\tif(s == NONE)\n\t\tone(OBJS);\n}\n\nvoid\ng(void)\n{\n\ttwo();\n}\n"
@@ -5370,6 +5442,16 @@ class EverySwitch(unittest.TestCase):
         text = "#ifdef A\n#elif defined(B) && GTA_VERSION >= GTA3_PC_11\n#endif\n// #ifdef C\n#if 0\n#endif\n"
         self.assertEqual({"A", "B", "GTA_VERSION", "GTA3_PC_11"}, everyswitch.mentioned(text))
         self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
+
+    def test_a_new_file_of_the_driver(self):
+        """2026-12-28: HarnessDraws.cpp was called broken with LIBRW off, which harness.cpp had been all along."""
+        import everyswitch
+        old, draws = "src/extras/harness.cpp", "src/extras/HarnessDraws.cpp"
+        parent = lambda f, *there: everyswitch.parent(f, dict.fromkeys(there, ""), {})  # noqa: E731
+        self.assertEqual(old, parent(draws, old))
+        self.assertEqual(draws, parent(draws, old, draws))  # once it is in the older version it is compared with itself
+        self.assertEqual("src/core/Harness.cpp", parent("src/core/Harness.cpp", old))
+        self.assertEqual("src/extras/ini.cpp", parent("src/extras/ini.cpp", old))
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_one_step(self):

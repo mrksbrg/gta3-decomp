@@ -418,6 +418,12 @@ CFire* CFireManager::FindNearestFire(CVector vecPos, float *pDistance)
 	return nil;
 }
 
+static bool
+IsFurthestInRange(float fireDist, float minRange, float maxRange, float lastFireDist)
+{
+	return fireDist > minRange && fireDist < maxRange && fireDist > lastFireDist;
+}
+
 CFire *
 CFireManager::FindFurthestFire_NeverMindFireMen(CVector coords, float minRange, float maxRange)
 {
@@ -428,7 +434,7 @@ CFireManager::FindFurthestFire_NeverMindFireMen(CVector coords, float minRange, 
 	for (int i = 0; i < NUM_FIRES; i++) {
 		if (m_aFires[i].m_bIsOngoing && !m_aFires[i].m_bIsScriptFire) {
 			fireDist = (m_aFires[i].m_vecPos - coords).Magnitude2D();
-			if (fireDist > minRange && fireDist < maxRange && fireDist > lastFireDist) {
+			if (IsFurthestInRange(fireDist, minRange, maxRange, lastFireDist)) {
 				lastFireDist = fireDist;
 				furthestFire = i;
 			}

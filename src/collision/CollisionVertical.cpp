@@ -43,6 +43,24 @@ MoveHitToWorld(const CMatrix &matrix, CColPoint &point, const CStoredCollPoly &T
 }
 #endif
 
+#ifdef VU_COLLISION
+static void
+ProcessSphereAndSurface(const CColLine &line, const CColSphere &sphere, CColPoint &point, float &coldist)
+{
+	if(CCollision::ProcessLineSphere(line, sphere, point, coldist))
+		point.Set(0, 0, sphere.surface, sphere.piece);
+}
+#endif
+
+#ifdef VU_COLLISION
+static void
+ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point, float &coldist)
+{
+	if(CCollision::ProcessLineBox(line, box, point, coldist))
+		point.Set(0, 0, box.surface, box.piece);
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLine(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -67,14 +85,12 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	float coldist = 1.0f;
 	for(i = 0; i < model.numSpheres; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
-		if(ProcessLineSphere(*(CColLine*)newline, model.spheres[i], point, coldist))
-			point.Set(0, 0, model.spheres[i].surface, model.spheres[i].piece);
+		ProcessSphereAndSurface(*(CColLine*)newline, model.spheres[i], point, coldist);
 	}
 
 	for(i = 0; i < model.numBoxes; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.boxes[i].surface)) continue;
-		if(ProcessLineBox(*(CColLine*)newline, model.boxes[i], point, coldist))
-			point.Set(0, 0, model.boxes[i].surface, model.boxes[i].piece);
+		ProcessBoxAndSurface(*(CColLine*)newline, model.boxes[i], point, coldist);
 	}
 
 	CalculateTrianglePlanes(&model);

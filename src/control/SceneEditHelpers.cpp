@@ -28,6 +28,21 @@ IsCarOrBoat(CVehicleModelInfo *pVehicleInfo)
 	return pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT;
 }
 
+static bool
+CanModelBeChosen(int32 i, CBaseModelInfo* pInfo, CVehicleModelInfo* pVehicleInfo)
+{
+	return pInfo->GetModelType() == MITYPE_PED
+#ifdef FIX_BUGS
+		&& !(i >= MI_SPECIAL01 && i <= MI_SPECIAL04)
+#endif
+		|| pInfo->GetModelType() == MITYPE_VEHICLE &&
+#ifdef FIX_BUGS
+		IsCarOrBoat(pVehicleInfo);
+#else // && and || priority failure it seems, also crashes on special models
+		pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT;
+#endif
+}
+
 static int32 NextValidModelId(int32 mi, int32 step)
 {
 	int32 result = -1;
@@ -42,16 +57,7 @@ static int32 NextValidModelId(int32 mi, int32 step)
 		CVehicleModelInfo* pVehicleInfo = (CVehicleModelInfo*)pInfo;
 		if (!pInfo)
 			continue;
-		if (pInfo->GetModelType() == MITYPE_PED
-#ifdef FIX_BUGS
-			&& !(i >= MI_SPECIAL01 && i <= MI_SPECIAL04)
-#endif
-			|| pInfo->GetModelType() == MITYPE_VEHICLE &&
-#ifdef FIX_BUGS
-			IsCarOrBoat(pVehicleInfo))
-#else // && and || priority failure it seems, also crashes on special models
-			pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT)
-#endif
+		if (CanModelBeChosen(i, pInfo, pVehicleInfo))
 			result = i;
 	}
 	return result;
@@ -380,6 +386,15 @@ StopAtTarget(void)
 	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_NONE);
 }
 
+static void
+DeleteChosenVehicle(void)
+{
+	if (CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]) {
+		CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
+		delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
+	}
+}
+
 void
 PlaceNewVehicle(void)
 {
@@ -412,10 +427,7 @@ PlaceNewVehicle(void)
 	}
 	else {
 		CSceneEdit::m_nVehiclemodelId = mi;
-		if (CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]) {
-			CWorld::Remove(CSceneEdit::pVehicles[CSceneEdit::m_nVehicle]);
-			delete CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
-		}
+		DeleteChosenVehicle();
 		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
 		CSceneEdit::m_nVehicle = -1;
 	}

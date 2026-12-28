@@ -1,5 +1,49 @@
 # Results of the checks of lane lap2
 
+**Round 46 passed** (2026-12-28 04:53), 188 of 188: campaign/lap2-35 at cea2da1f6. Nothing has to be undone.
+
+- **The seven splits are right:** bf43dcaf7, dafb55dae, 5c0521cb9, 59edca5ac, e768d27d4, c04c7d453 and f534265e2, the same compiled code and all calls in the same order.
+- **d55a53b5e stays** (the block with a `return` in code that the played build leaves out). The relaxed rule for a `return` does not cover it, but Recipe E, point 5, does: the `return` goes to the end of a `void` function, and the compiled code is identical, also with `VC_PED_PORTS` on. Compile such a step with the switch on, too, and write that into the commit.
+- **Eight steps are not proven.** All are read, no fault seen: 52abd0a38, 3fe180793, 23141c05b, 3a50da492, 9218a9ee4, f31aa4489, b2ddee5d8 and bcb9a7784. The first two are identical with `VC_PED_PORTS` on.
+- **`everyswitch.py`** compares new files of the driver with `harness.cpp` now: take the tools from campaign/win-01.
+
+**Round 45 passed** (2026-12-28 03:54), 188 of 188: campaign/lap2-34 at 6a87be8d3. Nothing has to be undone.
+
+- **The five splits of `CarAI.cpp` are right,** 77193124f, 43effe450, d5fd39ca3, b156be7bd and 7cb318b99: the same compiled code, and all calls in the same order.
+- **Seven steps are not proven.** All are read, no fault seen: 6236515e5, 4aede4418, 11b9f1344, a93641754, 6a379426d, cdc0053fb and d8d69f54c.
+- **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check will compare new files of the driver with `harness.cpp`; take the tools again when they come.
+- **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check compares new files of the driver with `harness.cpp` now.
+
+**`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.
+
+- **What:** when a block with a `return` moves out of a member function into a static helper that gets `this` as its first parameter, the helper writes `list->m_x` where the old code had `m_x`. Until now that was refused as "not word by word".
+- **How:** the first parameter is a pointer to the same class, and **every** member in the block gets the `list->`. One without it is refused.
+- **Take** `tools/` and `docs/refactoring/` from the newest campaign/win-01 first. All other checks stay, `logic.py` too.
+
+**Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
+
+- **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
+- **Nothing else changes:** you still leave the driver alone.
+
+**Tonight** (2026-12-27 23:55): lane win plays games again, all night.
+
+- **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
+- **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
+
+**Four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 158ecf1f4.
+
+- **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Your branch has to hold campaign/win-41 at 158ecf1f4; before that `step.py` refuses `--trial`.
+- **A block with a `return` in it:** `step.py --trial return`, Recipe E. `logic.py` has to find old and new the same, nobody's reading replaces that. Not in code that the played build leaves out.
+- **A split with one new declaration,** or with a constant table of several lines in both files: `--trial declaration`, Recipe S. The compiled code has to be the same.
+- **Code that the played build leaves out,** also a new helper in an `#if` that nobody compiles: `--trial left-out`. `everybranch.py` has to find every branch the same.
+- **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
+- `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
+- **Still refused:** structs with a reference field. All other checks stay.
+- **Tested:** the tools' own tests pass with this change of `trial.py` (2026-12-28).
+
+**The 61 borrowed files are yours again** (2026-12-27 22:38, `backlog.csv`; lane mac gave them back in bbb9fc048), with everything split from them: 102 files, 65 of which campaign/lap2-33 does not hold yet. Take the joined code first, campaign/win-41 at 158ecf1f4: lane mac changed these files, and its steps up to 778db939c are in there. Its 16 steps after that commit are in no round yet. Six parts belonged to lane mac before the loan and stay there, with what is split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
+
 **The split that made `CarSkid.cpp` (b5209ba9c) is undone in the joined tree** (2026-12-27 14:18). Take the revert c8d2048c5 over when the joined branch is in master; don't revert it a second time.
 
 - **Why:** every line moved unchanged. But in the smaller `CarPreRender.cpp` the compiler draws the random numbers of the rain splashes in `CAutomobile::PreRender` in another order than in the original game, so the drops would land elsewhere and every later random number would mean something else. C++ leaves that order to the compiler, and it may choose again when the file around a function changes.
@@ -21,6 +65,9 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 04:53 PASSED, round 46: campaign/lap2-35 at cea2da1f6, together with campaign/win-45, as campaign/win-46 at b1f379b5faaa4578b01f60f32400c2fed4920086, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree d91f3d8411eb0b43d0983d02898d8adf4b9ab91b
+- 2026-12-28 03:54 PASSED, round 45: campaign/lap2-34 at 6a87be8d3, together with campaign/win-44, as campaign/win-45 at f274c777ea4366958498fd6db1716847324d7237, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree ad0e4c54cd2973f02bf7337887d8d3f2eb9436e0
+- 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
 - 2026-12-27 06:54 PASSED: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
 - 2026-12-27 05:42 PASSED: campaign/win-34 at 49aa58a93e and campaign/lap2-28 at 059f8d714d, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f3f016d4ac6669593567b91c5bc9445fdd885ede
@@ -343,3 +390,18 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..02993bcfe36dff2d48d4afa3a9acd7ef85b3a83f` | 132 commits | all 181 runs, merged with b3c0a70c89 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..059f8d714d598061deabc550e9daf7093651ab4b` | 387 commits | all 183 runs, merged with 49aa58a93e | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b621456e6be276d5f85f30d6674f0b36754b5ca8` | 503 commits | all 183 runs, merged with d6ffff3dfd; s81_seed1 differed once: state otherwise at frame 1 (shadows); again 0 of 20, base 0 of 20 | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..5c6ee59f0e529ebf0eb0ec0a865470b94cd5a600` | 106 commits | all 183 runs, merged with 0204cccc2d | passed |
+| `77193124f383a3a6583e467f10f24b284c99c243` | refactor(CarAI): split src/control/CarAIOccupants.cpp off | identical code | passed |
+| `43effe45097c8d977fc872c3eaa148448355ae1c` | refactor(CarAI): split src/control/CarAIWanted.cpp off | identical code | passed |
+| `d5fd39ca312f78bd27e90ae35b359a45b2a64dbc` | refactor(CarAI): split src/control/CarAISiren.cpp off | identical code | passed |
+| `b156be7bdcbd1584ce98dccfadab70318ea4aa8c` | refactor(CarAI): split src/control/CarAIChase.cpp, src/control/CarAIChase.h off | identical code | passed |
+| `7cb318b9902b8dcfa39de03df1e64186e5e0fd74` | refactor(CarAI): split src/control/CarAIDestination.cpp, src/control/CarAIDestination.h off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..f274c777ea4366958498fd6db1716847324d7237` | 382 commits | all 188 runs, merged with master only | passed |
+| `bf43dcaf765bf027ae717b1d71d2f574f985f895` | refactor(CopPed): split src/peds/CopPursuit.cpp off | identical code | passed |
+| `dafb55dae28f281c329fe1da98da312ec74a2700` | refactor(CopPed): split src/peds/CopControl.cpp off | identical code | passed |
+| `5c0521cb9f5b6f09e91f11dc552ff4c76434f622` | refactor(CopPed): split src/peds/CopAI.cpp off | identical code | passed |
+| `59edca5ac0f97f9a069dc1e05bf79dc4df1b4a46` | refactor(Pickups): split src/control/PacManPickups.cpp off | identical code | passed |
+| `e768d27d4e62c78a48405c7bd91e698c5ae08512` | refactor(Pickups): split src/control/PickupEffects.cpp off | identical code | passed |
+| `c04c7d4537526d9057fd648279ddb7fcbcb68ed2` | refactor(Pickups): split src/control/Pickup.cpp off | identical code | passed |
+| `f534265e23eecda723a4c99c640aff8c3aa279f2` | refactor(CivilianPed): split src/peds/CivilianAI.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..b1f379b5faaa4578b01f60f32400c2fed4920086` | 453 commits | all 188 runs, merged with master only | passed |

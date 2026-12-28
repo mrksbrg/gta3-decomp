@@ -82,6 +82,16 @@ IsOutsideLine(float position, int line, float lineSpacing)
 	return position < line*lineSpacing || position >= (line+1)*lineSpacing;
 }
 
+static void
+WrapScrollPosition(CMenuLineLister *lister, int n)
+{
+	if(lister->m_scrollSpeed > 0.0f){
+		if(lister->m_scrollPosition > n*lister->m_lineSpacing)
+			lister->m_scrollPosition = 0.0f;
+	}else if(lister->m_scrollPosition < 0.0f)
+		lister->m_scrollPosition = n*lister->m_lineSpacing;
+}
+
 void
 CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -89,13 +99,7 @@ CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight,
 
 	m_scrollPosition += m_scrollSpeed;
 	n = m_numLines + 15;
-	if(m_scrollSpeed > 0.0f){
-		if(m_scrollPosition > n*m_lineSpacing)
-			m_scrollPosition = 0.0f;
-	}else{
-		if(m_scrollPosition < 0.0f)
-			m_scrollPosition = n*m_lineSpacing;
-	}
+	WrapScrollPosition(this, n);
 	// this is a weird condition....
 	for(i = 0;
 	    IsOutsideLine(m_scrollPosition, i, m_lineSpacing);
@@ -281,66 +285,60 @@ CMenuPage::SetShadows(bool bDropShadows, const CRGBA &shadowColor, const CVector
 			m_controls[i]->SetShadows(bDropShadows, shadowColor, shadowOffset);
 }
 
+static void
+SelectPreviousControl(CMenuPage *page)
+{
+	if(page->m_pCurrentControl == nil)
+		return;
+	page->m_pCurrentControl->DeactivateMenu();
+	do{
+		if(page->m_cursor == 0)
+			page->m_cursor = page->m_numControls-1;
+		else
+			page->m_cursor--;
+		page->m_pCurrentControl = page->m_controls[page->m_cursor];
+	}while(!page->m_pCurrentControl->GoLast());
+}
+
 void
 CMenuPage::GoUpMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
+	SelectPreviousControl(this);
+}
+
+static void
+SelectNextControl(CMenuPage *page)
+{
+	if(page->m_pCurrentControl == nil)
 		return;
-	m_pCurrentControl->DeactivateMenu();
+	page->m_pCurrentControl->DeactivateMenu();
 	do{
-		if(m_cursor == 0)
-			m_cursor = m_numControls-1;
+		if(page->m_cursor == page->m_numControls-1)
+			page->m_cursor = 0;
 		else
-			m_cursor--;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoLast());
+			page->m_cursor++;
+		page->m_pCurrentControl = page->m_controls[page->m_cursor];
+	}while(!page->m_pCurrentControl->GoFirst());
 }
 
 void
 CMenuPage::GoDownMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == m_numControls-1)
-			m_cursor = 0;
-		else
-			m_cursor++;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoFirst());
+	SelectNextControl(this);
 }
 
 void
 CMenuPage::GoLeftMenuOnPage(void)
 {
 	// same as up
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == 0)
-			m_cursor = m_numControls-1;
-		else
-			m_cursor--;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoLast());
+	SelectPreviousControl(this);
 }
 
 void
 CMenuPage::GoRightMenuOnPage(void)
 {
 	// same as right
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == m_numControls-1)
-			m_cursor = 0;
-		else
-			m_cursor++;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoFirst());
+	SelectNextControl(this);
 }
 
 /*
@@ -370,6 +368,17 @@ CMenuPageAnyMove::AddMenu(CMenuBase *widget, FEC_MOVETAB *moveTab)
 	return false;
 }
 
+static bool
+MoveToLinkedControl(CMenuPageAnyMove *page, int move)
+{
+	if(move == -1)
+		return false;
+	page->m_cursor = move;
+	page->m_pCurrentControl = page->m_controls[page->m_cursor];
+	page->m_pCurrentControl->GoLast();
+	return true;
+}
+
 void
 CMenuPageAnyMove::GoUpMenuOnPage(void)
 {
@@ -377,13 +386,8 @@ CMenuPageAnyMove::GoUpMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].up;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoUpMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
 
 void
@@ -393,13 +397,8 @@ CMenuPageAnyMove::GoDownMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].down;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoDownMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
 
 void
@@ -409,13 +408,8 @@ CMenuPageAnyMove::GoLeftMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].left;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoLeftMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
 
 void
@@ -425,11 +419,6 @@ CMenuPageAnyMove::GoRightMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].right;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoRightMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }

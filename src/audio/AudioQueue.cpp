@@ -12,8 +12,21 @@
 #include "Entity.h"
 #include "AudioQueueHelpers.h"
 
-void
-cAudioManager::AddSampleToRequestedQueue()
+#if GTA_VERSION < GTA3_PC_10
+static void
+SetLengthOfStaticSample(cAudioManager *audio)
+{
+	if (audio->m_sQueueSample.m_bStatic) {
+		if (audio->m_sQueueSample.m_nLoopCount > 0)
+			audio->m_sQueueSample.unk = audio->m_nTimeSpent * SampleManager.GetSampleLength(audio->m_sQueueSample.m_nSampleIndex) / audio->m_sQueueSample.m_nFrequency;
+		else
+			audio->m_sQueueSample.unk = -3;
+	}
+}
+#endif
+
+static void
+RequestQueueSample(cAudioManager *audio)
 {
 	uint32 finalPriority;
 	uint8 sampleIndex;
@@ -21,6 +34,37 @@ cAudioManager::AddSampleToRequestedQueue()
 	bool8 bReflections;
 #endif
 
+	if (audio->m_sQueueSample.m_nSampleIndex < TOTAL_AUDIO_SAMPLES) {
+		finalPriority = audio->m_sQueueSample.m_nPriority * (MAX_VOLUME - audio->m_sQueueSample.m_nVolume);
+		sampleIndex = audio->m_nRequestedCount[audio->m_nActiveQueue];
+		if (sampleIndex >= audio->m_nActiveSamples) {
+			sampleIndex = audio->m_aRequestedOrderList[audio->m_nActiveQueue][audio->m_nActiveSamples - 1];
+			if (audio->m_aRequestedQueue[audio->m_nActiveQueue][sampleIndex].m_nFinalPriority <= finalPriority)
+				return;
+		} else
+			audio->m_nRequestedCount[audio->m_nActiveQueue]++;
+#if GTA_VERSION < GTA3_PC_10
+		SetLengthOfStaticSample(audio);
+#endif
+		audio->m_sQueueSample.m_nFinalPriority = finalPriority;
+		audio->m_sQueueSample.m_bIsPlayingFinished = FALSE;
+#ifdef AUDIO_REFLECTIONS
+		bReflections = TakeReflectionRequest(audio);
+#endif
+
+		audio->m_aRequestedQueue[audio->m_nActiveQueue][sampleIndex] = audio->m_sQueueSample;
+
+		audio->AddDetailsToRequestedOrderList(sampleIndex);
+#ifdef AUDIO_REFLECTIONS
+		if (bReflections)
+			audio->AddReflectionsToRequestedQueue();
+#endif
+	}
+}
+
+void
+cAudioManager::AddSampleToRequestedQueue()
+{
 #ifdef REPLAY_HARNESS
 	if (CHarness::IsActive()) {
 		// the request as the audio logic made it, field by field (no struct padding)
@@ -55,37 +99,7 @@ cAudioManager::AddSampleToRequestedQueue()
 		CHarness::AddAudioRequest(buf, p - buf);
 	}
 #endif
-	if (m_sQueueSample.m_nSampleIndex < TOTAL_AUDIO_SAMPLES) {
-		finalPriority = m_sQueueSample.m_nPriority * (MAX_VOLUME - m_sQueueSample.m_nVolume);
-		sampleIndex = m_nRequestedCount[m_nActiveQueue];
-		if (sampleIndex >= m_nActiveSamples) {
-			sampleIndex = m_aRequestedOrderList[m_nActiveQueue][m_nActiveSamples - 1];
-			if (m_aRequestedQueue[m_nActiveQueue][sampleIndex].m_nFinalPriority <= finalPriority)
-				return;
-		} else
-			m_nRequestedCount[m_nActiveQueue]++;
-#if GTA_VERSION < GTA3_PC_10
-		if (m_sQueueSample.m_bStatic) {
-			if (m_sQueueSample.m_nLoopCount > 0)
-				m_sQueueSample.unk = m_nTimeSpent * SampleManager.GetSampleLength(m_sQueueSample.m_nSampleIndex) / m_sQueueSample.m_nFrequency;
-			else
-				m_sQueueSample.unk = -3;
-		}
-#endif
-		m_sQueueSample.m_nFinalPriority = finalPriority;
-		m_sQueueSample.m_bIsPlayingFinished = FALSE;
-#ifdef AUDIO_REFLECTIONS
-		bReflections = TakeReflectionRequest(this);
-#endif
-
-		m_aRequestedQueue[m_nActiveQueue][sampleIndex] = m_sQueueSample;
-
-		AddDetailsToRequestedOrderList(sampleIndex);
-#ifdef AUDIO_REFLECTIONS
-		if (bReflections)
-			AddReflectionsToRequestedQueue();
-#endif
-	}
+	RequestQueueSample(this);
 }
 
 void

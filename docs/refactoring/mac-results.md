@@ -1,17 +1,75 @@
-**Trial of the four relaxed rules: ready, start now** (2026-12-27 18:40). Take the tools and `from-windows.csv` from campaign/win-01 again. The owner allows it for one round, lane mac only.
+**Your answers for the batch up to d5e381030** (2026-12-28 03:00):
 
-- **When:** trial steps come only after 71c33399e (round 40, passed). The trial round is **41**, the last one with these rules. Stop at 100 trial steps or at 23:00 your time today (UTC+1), whichever comes first, and name the tip for round 41 here in your push. `step.py` stops taking them by itself then. `python tools/refactoring/trial.py` says how many there are. Ordinary steps go on as before, in the same round, too.
-- **Every trial commit carries a line** `Trial: return`, `Trial: declaration`, `Trial: left-out` or `Trial: long series`. `step.py` writes it; a round judges a step without it by the usual rules. For a moved `return` `step.py` only warns you if you forget it, so please look. Use `--trial` only where the usual rules refuse the step: it says so if the rule isn't needed.
-- **`step.py --recipe E --trial return`**: a block moves word by word, with every `return` in it the same constant or bare. The helper returns `bool`: true at those places, false at its end, with one call `if(Helper(...)) return <constant>;`. `this` may become the first parameter of a `static` helper; better make it a member function. `logic.py` has to find old and new the same; `--read-by-eye` does not replace that. Not in code that the played build leaves out. It goes in as not proven.
-- **`step.py --recipe S --trial declaration`**: one new line that declares a function of the original, or constant tables of several lines that stand unchanged in both files, or both. Windows compares the compiled code and the order of calls, as with every split.
-- **`step.py --recipe S` or `E` with `--trial left-out`**: moves in code that the played build leaves out, and new helpers in an `#if` that no build here compiles, if `everybranch.py` finds every branch the same. A step may need two rules: give `--trial` twice.
-- **`series.py open ... --target 9.0`**: up to 60 steps. The series is undone if the file misses that score at the end. Its steps get their line by themselves.
-- **You may bring back now** what waits in `steps-that-wait.csv`, in its order: `git cherry-pick -n COMMIT`, `git reset -q`, `git checkout -- docs`, then `step.py` with `--trial left-out --commit`, so that each is checked again. All ten steps pass here with that line, and the split 93d045d11, too. c3afe5501 may come back the same way, and then the split 7852bd8f5, which needs no trial line.
-- **The drafts, asked with these tools:** 296, 301 and 302 need `left-out`, 298 and 304 need `declaration`, 300 needs both. **297 (`GameTidy.cpp`) is refused:** it declares two functions, and one is allowed. Draw it with one.
+- **Read by eye, no fault seen:** all steps after d33e9b991. There is no new split among them, and 2738d17e0 is undone.
+- **The four identical ones of campaign/mac-try-311 are steps now,** on campaign/win-drafts-44, made here through `step.py`. **Merge campaign/win-drafts-44 into campaign/mac-05 before you change** `Script5Area.cpp`, `Script5AreaChar.cpp`, `Script5AreaPlayer.cpp` or `Script5LocateCarOnly.cpp` again.
+- **Three functions called `IsOutsideArea`:** `reach.py` knows now that a static function of the same name in another file is another function. So the argument list of the one in `CarCtrlWeave.cpp` can change alone. Take the newest tools first.
+- **`DrawDebugAngledCube`** is in the list of suspected bugs. Don't repair it.
+
+**More files for you** (2026-12-28 03:00, `backlog.csv`): 36 files of lane lap1, which rests, are yours until the owner says otherwise, with everything split from them.
+
+- **The most is missing in** `Ped.cpp` and its 23 parts below 10 (`PedProcess.cpp` 1.47, `PedWalkAround.cpp` 4.42, `PedPhysics.cpp` 4.6) and in `Frontend.cpp` and its 12 parts (`FrontendButtons.cpp` 3.17, `FrontendPlayerSetup.cpp` 5.67). Then the seven files of `FrontEndControls`, five of `Collision.cpp`, `VisibilityPlugins.cpp`, `PedIK.cpp` and `PedChat.cpp`.
+- **Your branch holds their newest code already,** the same as the joined code of round 43.
+- **`Ped.h` stays closed.** The headers `Frontend.h`, `General.h`, `ini.h` and `templates.h` and the files that only Windows compiles are not among them.
+
+**`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.
+
+- **What:** when a block with a `return` moves out of a member function into a static helper that gets `this` as its first parameter, the helper writes `list->m_x` where the old code had `m_x`. Until now that was refused as "not word by word".
+- **How:** the first parameter is a pointer to the same class, and **every** member in the block gets the `list->`. One without it is refused.
+- **Take** `tools/` and `docs/refactoring/` from the newest campaign/win-01 first. All other checks stay, `logic.py` too.
+
+**Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
+
+- **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
+- **Nothing else changes:** you still leave the driver alone.
+
+**Your answers for the batch up to d33e9b991** (2026-12-28 01:25), compared on Windows:
+
+- **All seven new files hold the same compiled code, in the same order:** 5aa62b627 (`CarCtrlSpawnClasses.cpp`), 8dc4c7c9f (`CarCtrlSpawnCurve.cpp`), 465981329 (`WaterLevelTiles.cpp`), 96653a111 (`CarUpdateShake.cpp`), bb0fc24a8 (`CarUpdateFire.cpp`), f67212486 (`CarUpdateDrive.cpp`) and cc22314fc (`SceneEditPlayCommands.cpp`).
+- **9a659f041 is identical,** so it stands by the usual rules and needs no `Trial:` line.
+- **campaign/mac-try-309:** neither step is identical (6c020de03 `Script5Save.cpp`, e94588aec `SpecialFXLights.cpp`). Leave both out.
+- **campaign/mac-try-311:** identical are 7bb65dc57 (`Script5Area.cpp`), ca6a212b7 (`Script5AreaChar.cpp`), 1803f0900 (`Script5AreaPlayer.cpp`) and 7943781e7 (`Script5LocateCarOnly.cpp`): make these on campaign/mac-05, with the draft's commit in the message. The other seven differ: ba175c282, 07148776c, caf9c85b2, d87043a66, caa93b294, b40dea141, 977c86786.
+- **campaign/mac-try-312:** none can be taken. 79fcbaa0c is not identical; f2bf000dc is refused before any comparison, because `WaterLevel.h` gains a struct besides the function; for 78d2d13e1 no proof was possible, as `#ifndef MASTER` in the same function changes with it and an argument is not a plain variable.
+- **campaign/mac-try-308 and 310** are read, no fault seen; they are in `new-recipes.md` with your other drafts. Make no steps of these kinds before the owner's answer.
+
+**Tonight** (2026-12-27 23:55): lane win plays games again, all night.
+
+- **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
+- **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
+- **Round 44 passed** (2026-12-28 03:24), 188 of 188: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241. Nothing has to be undone. Thirteen of its steps are new on the list of not-proven steps, `not-proven.csv`: 84d2109fd, d3228f72b, 9f9c292fe, d7b0aaa4d, 80b6e8cf8, 334a11572, efa0978b5, 2c2c3cfe3, 5e5c60799, 5c136946a, fdeddaf85, 351bdc4a5 and d9dbff8b2.
+- **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
+- **Round 43** takes campaign/mac-05 at d33e9b991.
+- **Round 44 passed** (2026-12-28 03:24), 188 of 188: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241. Nothing has to be undone. Thirteen of its steps are new on the list of not-proven steps, `not-proven.csv`: 84d2109fd, d3228f72b, 9f9c292fe, d7b0aaa4d, 80b6e8cf8, 334a11572, efa0978b5, 2c2c3cfe3, 5e5c60799, 5c136946a, fdeddaf85, 351bdc4a5 and d9dbff8b2.
+- **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
+- **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
+- **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
+
+**The four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 4d70eee0d.
+
+- **First:** take `tools/`, `docs/refactoring/` and the driver from the newest campaign/win-01. Such steps come into round 43.
+- **A block with a `return` in it:** `step.py --trial return`, Recipe E. `logic.py` has to find old and new the same, nobody's reading replaces that. Not in code that the played build leaves out.
+- **A split with one new declaration,** or with a constant table of several lines in both files: `--trial declaration`, Recipe S. The compiled code has to be the same.
+- **Code that the played build leaves out,** also a new helper in an `#if` that nobody compiles: `--trial left-out`. `everybranch.py` has to find every branch the same.
+- **A long series,** up to 60 steps: `series.py open ... --target 9.0`. It is undone if it misses that score.
+- `step.py` writes the line `Trial: ...` into each such commit. Leave it there: without it the usual rules judge the step.
+- **Still refused:** structs with a reference field. All other checks stay.
+- **Tested:** the tools' own tests pass with this change of `trial.py` (2026-12-28).
+
+**Drafts of new recipes** (2026-12-27 22:40, the owner's decision for lane mac): you may draft new recipes on separate branches `campaign/mac-try*`. They are never merged; the owner decides which recipes are adopted.
+
+- **What holds the 548 files below 10 down:** functions with too many branches (361 files), several nested blocks in one function (251), functions that are too long (163), too many arguments (121). A file can have several of these.
+- **Lane win takes** a table that calls one function per command, for `Script6.cpp` and the ten script files of the same shape. Leave that one to it.
+- **You take** candidates for nested blocks and for functions with too many branches. Begin with `CarUpdate.cpp`. Leave `CollisionModels.cpp` alone, it is one of the files that went back to lane lap2.
+- **Report for each candidate:** findings removed, points gained, number of places in all files, and what the checks say.
+
+**The loan is over** (2026-12-27 22:38): bbb9fc048 is taken over, the 61 files and what is split from them are lane lap2's, 102 files. The 65 that you counted are those of them that campaign/lap2-33 does not hold yet; none is missing. Six parts that were yours before the loan stay yours, with the 15 files split from them: `ParticleAdd.cpp`, `ParticleRender.cpp`, `Script3Commands600.cpp`, `Script3Commands700.cpp`, `Script4Commands900.cpp` and `Script4World.cpp`.
+
+**`src/skel/glfw/glfw.cpp` compiles and links** in your full build of 4e47a6ee2 (Release, macosx-arm64-librw_gl3_glfw-oal), thank you. Nobody has played with it yet, so its steps stay on the list of not-proven steps.
+
+**Round 41 passed: 183 of 183** (2026-12-27 22:19), campaign/mac-05 up to 778db939c. Nothing has to be undone. **The relaxed rules in it:** 60 steps tried, 56 kept, four undone by you, none refused. What you push after that commit goes into round 42.
+
 - **Still refused:** structs with a reference field.
-- I read at least ten kept steps of each rule after the round. If one of your steps looks odd to you, undo it rather than explain it.
 
-**Every split up to 71c33399e is right** (compiled code and order of calls, compared on Windows), and round 40 passed, 183 of 183.
+**Every split up to 778db939c is right** (compiled code and order of calls, compared on Windows).
 
 **`FireInstantHit` in `WeaponInstantHit.cpp`** reads `target` although a path leaves it unset, so steps there need identical machine code. Please leave this function alone. The same holds for `pCar` in `DoInternalProcessing` in `CarGenProcess.cpp`. `--identical` never excuses a step that begins to pass such a variable on by value, or to return it.
 
@@ -161,6 +219,11 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-28 03:24 PASSED, round 44: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241, together with campaign/win-43, as campaign/win-44 at e23f75dfeaf143a4f224f601bf75dfec0659fe47, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree a8c8cd864b4ebc0244e02d60ea3ae755ecb26147
+- 2026-12-28 01:54 NOT READY, round 43: campaign/mac-05 at d33e9b991, joined with campaign/win-42 as e9f9fcb67, passed 188 of 188, but holds the commits to undo above or below this line
+- 2026-12-28 01:42 FAILED: undo 2738d17e0d49065b9fa7efe91217278b0e6b40ea, src/audio/AudioLogicPedCommentSetup.cpp:39 is outside functions and no plain declaration: struct CCommentRange
+- 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
+- 2026-12-27 22:19 PASSED, round 41: campaign/mac-05 at 778db939c3a6c2468747c132260f5bd92d908d61, joined with round 40 as 158ecf1f46062efe2a8fd196798ccd8176e19854, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 794f9de653f16b925803375bbb524ab5ba14571d
 - 2026-12-27 18:19 PASSED: origin/campaign/mac-05 at 71c33399e2b1ef25fb82cbd9f25801eb68a40095, together with campaign/win-39, as 6fb1cbfa200c7e8c52d3a87495b1a06de1eaf4d7, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 21d90deb3f3bfe0deed883408d644e361fdc8d8b
 - 2026-12-27 17:50 PASSED, round 39: campaign/mac-05 at 5e71cbd133dc4f5f8f6ecf48b3e6478a9941b0d9, without c3afe5501 and its split 7852bd8f5, joined with round 38 as 37a9ae2c4396eea7e50f2c7d37eb0b2ec3423752, merged with master f7680f34d2f0655d5795e31dbdcc26ce12e447cf, 183 of 183, the merged src/ is tree 1d7db264c034b145d5c9ee4971b91dbfb17fd460
 - 2026-12-27 17:12 FAILED: undo c3afe5501eeef1035c2cc9e7ad44978da0d63db6, src/core/ControllerMenuButtons.cpp:189 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: config.h does not define RW_D3D9
@@ -2356,3 +2419,162 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `3610b56920277df399967bf88f0dd531806c250f` | refactor(AnimViewer): simplify CAnimViewer::Update | identical code | passed |
 | `b837638ffa721c033807f67dacc2ae9f105faba6` | refactor(CamDebug): simplify CCam::Process_Editor | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..6fb1cbfa200c7e8c52d3a87495b1a06de1eaf4d7` | 339 commits | all 183 runs, merged with master only | passed |
+| `54ba4a1e09f8b513d51d8906bd1130aabc57e7b1` | refactor(AudioLogicVehicle): simplify UpdatePlayersVehicleSound | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5d7ab70942427b2f116c2e503aee6962adb7b1a7` | refactor(AudioQueue): simplify cAudioManager::AddReleasingSounds | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `62ee5247b52c791d44a8f736d354aa8ea70875ae` | refactor(CamScene): simplify CCam::ProcessArrestCamOne | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `7c08a0c8af739c3fbc7a314d6c58dac1f11d54d1` | refactor(ControllerMenuButtons): simplify CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d5082049a13c31f9566df56a831bc72412c75dad` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ba3522b0fa80b358174b3445224fa8366ae8e37e` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ea3f2aec2e8cc17ca10b1f05c441b4a0025d5ca1` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c7b7a03375b1b63e0dfe33f04c8d450ecb7024e7` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `446b1aae89f90e527263ba0baece0c967f96bcfd` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `a9fb7094416d2a9461dd7f7343684b292577da6d` | refactor(PadRead): simplify CPad::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `2949e2f5f276677de86a02ba5ae1df077232b661` | refactor(Particle): split src/renderer/ParticleInitialise.cpp off | identical code | passed |
+| `96dc3b9b535890d0c54bef4101cdd3ed5fc3d8bf` | refactor(ControllerConfig): split src/core/ControllerJoyButtons.cpp off | identical code | passed |
+| `80d76c9717bf5c593cfc6988e77db9791176d974` | refactor(Script5Collective): split src/control/Script5CollectiveLocate.cpp, src/control/Script5CollectiveMembers.cpp off | identical code | passed |
+| `1e0d7920642dded428232e3493e0242a25c90dd3` | refactor(crossplatform): split src/skel/casepath.cpp off | identical code | passed |
+| `072f37174e7feaa4a4f17608665222300e59018b` | refactor(CollisionTestLine): simplify TestLineAgainstParts | identical code | passed |
+| `c587737d46937c107fc8ee15bf96866f5645771f` | refactor(AudioQueue): split src/audio/AudioQueueReleasing.cpp off | identical code | passed |
+| `a60d0cfb679309920ea19b35695029c5edbae563` | refactor(ControllerText): split src/core/ControllerTextCommandKeys.cpp off | identical code | passed |
+| `909c1e0d13d1dde85ba379144a9efe38b65685ad` | refactor(ControllerMenuButtons): split src/core/ControllerReleaseButton.cpp, src/core/ControllerReleaseButton.h off | identical code | passed |
+| `48068cd55efe0a167c112f235ff1d126b8618880` | refactor(TrafficLights): split src/control/TrafficLightsActual.cpp off | identical code | passed |
+| `d76b00111016ee888e81be681d6487353be91fc8` | refactor(PedRestoreObjective): split src/peds/PedForceStoredObjective.cpp off | identical code | passed |
+| `af30a7f3855a703c87435c3b9f01cea1cc857261` | refactor(PlayerTarget): split src/peds/PlayerNextTarget.cpp off | identical code | passed |
+| `0882aad6936579c67ec50de0339e6537cbcd91e4` | refactor(MessageInsert): split src/text/MessageInsertNumber.cpp off | identical code | passed |
+| `4bab387e1ec8b717a63b46e508ad77d3e91ba9b7` | refactor(Script5): split src/control/Script5PadState.cpp off | identical code | passed |
+| `443ab52c3ec8713cb8e83e11c8a9fe2149a0bd2f` | refactor(EventList): split src/core/EventCrime.cpp off | identical code | passed |
+| `9e0ecba3a82a3e559bc851aa103be2bab1946585` | refactor(FileLoaderScene): split src/core/FileLoaderMapZones.cpp off | identical code | passed |
+| `af3d973bd0c56c9cd7392c3865b9cc0bcc9221c1` | refactor(WaterLevel): split src/renderer/WaterLevelIsolated.cpp off | identical code | passed |
+| `f67aa5d38288bee2558e2f7ec9937d55cdf701cb` | refactor(Date): split src/save/DatePopulate.cpp off | identical code | passed |
+| `6db91b8fb3ae8dd169bc18e2ee0f149e64be8efa` | refactor(CranePickUp): split src/vehicles/CraneMilitary.cpp off | identical code | passed |
+| `111749c5ba711b702f540c677698258d918f1b37` | refactor(PadRead): split src/core/PadReconcile.cpp off | identical code | passed |
+| `8e1378f2a7356069d5c23fe940751702d6e246df` | refactor(Script): split src/control/ScriptParameters.cpp off | identical code | passed |
+| `7f2d4c6e971bd1c7bef5af7c2317e0c9c79562ec` | refactor(CamCar): split src/core/CamCarWeeCar.cpp off | identical code | passed |
+| `a02ada89fab78001ec3acfa39111e3528b9bd83f` | refactor(AnimManager): split src/animation/AnimManagerLoad.cpp off | identical code | passed |
+| `b9599b180aef0f6e327c44eb9fab4841a46a66c8` | refactor(AnimBlendAssocGroup): split src/animation/AnimNameCompare.cpp off | identical code | passed |
+| `07d0111f039f07804f5016b9e95c71e825ea10b6` | refactor(ZoneCull): split src/core/ZoneCullEntering.cpp off | identical code | passed |
+| `abede41fde3af39572dc63483e84f4be47e97ed4` | refactor(MemoryMgr): split src/rw/MemoryMgrCustom.cpp off | identical code | passed |
+| `5c5fa09f4cb934396546fe97a120b20da07ee4f0` | refactor(ClumpModelInfo): split src/modelinfo/ClumpModelFrames.cpp off | identical code | passed |
+| `635e35d2047c5646f491f8d9dcb903ff06bc5367` | refactor(FileLoader): split src/core/FileLoaderLevel.cpp off | identical code | passed |
+| `6c015c4dcb4d3dc5c90848eae804485583d3d56e` | refactor(PadRead): split src/core/PadReadPS2.cpp, src/core/PadReadPS2.h off | identical code | passed |
+| `7e02e9ca68ec9d9756a5e368205c44cb8bd83704` | refactor(Script5CollectiveLocate): split src/control/Script5CollectiveLocateCar.cpp, src/control/Script5CollectiveLocateChar.cpp, src/control/Script5CollectiveLocatePlayer.cpp off | identical code | passed |
+| `d33a70abd2e44b9540be365bf3d52673b84767d3` | refactor(casepath): split src/skel/realpath.cpp off | identical code | passed |
+| `80319e012f4446a1600a49e6efa71345e730df48` | refactor(Script5CollectiveMembers): split src/control/Script5CollectiveObjective.cpp off | identical code | passed |
+| `5b2c7e97383668789e170ca75c17a26037acdd1b` | refactor(Script5Debug): split src/control/Script5DebugDraw.cpp off | identical code | passed |
+| `e228338ccfae0af23ab93ceafc6f14e795b70e15` | refactor(AudioLogicVehicleSignals): split src/audio/AudioLogicVehicleSirens.cpp off | identical code | passed |
+| `e09fbce36644f33b0d631578a04fae32624508aa` | refactor(AudioLogicPedComments): split src/audio/AudioLogicPedCommentSetup.cpp off | identical code | passed |
+| `7a5deac1f9f630655c9929038e0a8d6945e50f65` | refactor(AudioLogicWorld): split src/audio/AudioLogicBridge.cpp off | identical code | passed |
+| `19ce3d5b0dd402e836c2790d49c552337a6930ae` | refactor(AudioQueueHelpers): split src/audio/AudioQueueFading.cpp off | identical code | passed |
+| `c2c940c7c092fb67e6926f502c19ae9812599960` | refactor(CarCtrlModels): split src/control/CarCtrlChooseModel.cpp off | identical code | passed |
+| `9c7604a82962c0ccdef51464fc6180c83b86d117` | refactor(GaragesTouch): split src/control/GaragesTouchOthers.cpp off | identical code | passed |
+| `c75aa13fe97b49a5c64745b403972c9f254f8073` | refactor(SceneEditSelect): split src/control/SceneEditSelectVehicle.cpp off | identical code | passed |
+| `500d3fc8a446fde4111d5ccd288ab30ed8268eef` | refactor(Script2Blips): split src/control/Script2BlipContactPoint.cpp off | identical code | passed |
+| `6daacd0d9fdf41ac2e501fc993657fa6cd33edb3` | refactor(Script2Long): split src/control/Script2Sound.cpp off | identical code | passed |
+| `6a183df04f3b0c83e922c8e8aba1c2dad1a265d0` | refactor(Script3Commands700Long): split src/control/Script3RandomChar.cpp off | identical code | passed |
+| `52b5f3a613ae5fa1ffefb5c357277cea4a3bcf96` | refactor(Script5AngledAreaChecks): split src/control/Script5AngledAreaStop.cpp off | identical code | passed |
+| `7fed4964c0943ee99b54d338d619be3e4984649b` | refactor(Script5AreaCharChecks): split src/control/Script5AreaCharStop.cpp off | identical code | passed |
+| `934a871be25ec5c17f7b6fe68b1107d7e7628303` | refactor(Script5AreaChecks): split src/control/Script5AreaPlayerStop.cpp off | identical code | passed |
+| `4a0419e9a8012105a57cdbccd27ad229889fbf5a` | refactor(Script5LocateJudge): split src/control/Script5LocateJudgeChar.cpp off | identical code | passed |
+| `e5c905852f22820485731b38230a1faab3322738` | refactor(ScriptCommands0Long): split src/control/ScriptPlayerInArea3D.cpp off | identical code | passed |
+| `61d0f23c29720932a9463d20000770c359ae6ff5` | refactor(ScriptCommands100Long): split src/control/ScriptCreateChar.cpp off | identical code | passed |
+| `e161a5dfa6b3889ca8ce04bfe41a45c17d8f99f2` | refactor(CamHeightHelpers): split src/core/CamHeightRoad.cpp off | identical code | passed |
+| `34fcd82e280e35565b19459edf7a25bbc5d23aaa` | refactor(WantedCrimes): split src/core/WantedCrimeQueue.cpp off | identical code | passed |
+| `e33202df1f4d85e824d42396cebe1a8ada832537` | refactor(MatrixSetRotation): split src/math/MatrixSetRotationOnly.cpp off | identical code | passed |
+| `9559afa858baeb5561a445837dc7176dd2a4bf9e` | refactor(FluffDigitalClock): split src/renderer/FluffDigitalClockInit.cpp off | identical code | passed |
+| `8cf937bc9d6ca61f8777a5efbb242bfb0b122a5b` | refactor(AudioLogicScriptShops): split src/audio/AudioLogicScriptWorkshops.cpp off | identical code | passed |
+| `8e28d026c1f43b6e44206ae8f1affb879f775415` | refactor(Script3Commands600Long): split src/control/Script3SpriteBlips.cpp off | identical code | passed |
+| `b99c194e8c9e8b758312ac4ab6561d02e8a4bc82` | refactor(Script4Commands900Long): split src/control/Script4PhoneMessages.cpp off | identical code | passed |
+| `9ec98ba2ce28f27d48bf365ede95509a933ab25f` | refactor(PadMouse): split src/core/PadMouseUpdate.cpp off | identical code | passed |
+| `1536314c1f0cdfc0b7506c7815b736194104df14` | refactor(SceneEditHelpers): split src/control/SceneEditChooseCommand.cpp off | identical code | passed |
+| `7efab868f854e53b7d830d14f3f75688719da6e5` | refactor(GameTidy): split src/core/GameTidyModels.cpp off | identical code | passed |
+| `9cb41ae4dba8b94b61b37ced14733999fa49d4cb` | refactor(ScriptCommands100Long): split src/control/ScriptInArea.cpp off | identical code | passed |
+| `b537c28f3cb22b3350a527aaa2c4496d64a7ca36` | refactor(ScriptCommands100Long): split src/control/ScriptCoordinates.cpp off | identical code | passed |
+| `80c5b1c4bacb6f54b6cbe02ae2d73f6025f4d124` | refactor(Script2Long): split src/control/Script2Heading.cpp off | identical code | passed |
+| `e45b66682bb53bcec19e45f9774aeefdf08062ef` | refactor(AudioLogicVehicleSignals): split src/audio/AudioLogicVehicleHorn.cpp off | identical code | passed |
+| `642bc72c1694d587207dba3c265d717e349a1b8b` | refactor(ControllerButtons): split src/core/ControllerButtonsDriving.cpp off | identical code | passed |
+| `49d7fbf424c2ffe2e541387109c877fbabfdec8d` | refactor(MessageInsert): split src/text/MessageInsertKeys.cpp off | identical code | passed |
+| `4cb82b3b526fb3d928b4277eb2b8f7bc871c771d` | refactor(CraneMilitary): split src/vehicles/CraneMilitaryCars.cpp off | identical code | passed |
+| `76a175735f1f11bad61b097d41c13af7a70ed09b` | refactor(ControllerKeyDown): simplify CControllerConfigManager::GetIsKeyboardKeyDown | identical code | passed |
+| `41499baccc348f46d9ab7605e6023cbcfece2c33` | refactor(ControllerKeyJustDown): simplify CControllerConfigManager::GetIsKeyboardKeyJustDown | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..158ecf1f46062efe2a8fd196798ccd8176e19854` | 456 commits | all 183 runs, merged with master only | passed |
+| `ad8224ebb04384f70651d7c1f1f0f4e7a4181557` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d166fa2b64e94d41c217f1d57c9b3782b0d3b79a` | refactor(Script5AreaCharStop): simplify RequireCharToStop | identical code | passed |
+| `d69269c6939b7da219bfc1bae2db6176479099d0` | refactor(Script5AreaPlayerStop): simplify RequirePlayerToStop | identical code | passed |
+| `920daa044f98a6ee9865eaf21d092fdf2bdd2641` | refactor(Script5AngledAreaStop): simplify RequirePlayerInAngledAreaToStop | identical code | passed |
+| `326e137d5f82997e239083f6f89be3a6c94bbc38` | refactor(MusicInGameHelpers): simplify CountDownRetuning | identical code | passed |
+| `f323bd16278ad20607a8dd2f5e80237bfda0ce35` | refactor(CarUpdateEdge): simplify TurnAroundAtEdgeX | identical code | passed |
+| `0ab2d7dc3ca0c631c2b46fe2524b3076b0a7dd6c` | refactor(CameraJumpCut): simplify CheckJumpCutToTarget | identical code | passed |
+| `0d687e42690f57a179d7dde022e0e3d14b90364e` | refactor(CameraControlOnFoot): simplify ChangePedZoom | identical code | passed |
+| `760d9be7fd858fe26c44523f247317db8991acf1` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema | identical code | passed |
+| `ad002209fc4c9f3474f86f8ff333ffc8790f1b03` | refactor(AudioLogicGarageDoors): simplify cAudioManager::QueueMovingGarageSound | identical code | passed |
+| `18f0b34b8046bf25f0a5eee8362a3acd8f834a50` | refactor(ControllerSettingsFile): simplify CControllerConfigManager::LoadSettings | identical code | passed |
+| `95d8e9d6d0c1c168fc6424c28c25b540db1bab80` | refactor(CameraControlOnFoot): simplify ChooseModeWhenAimingAtTarget | identical code | passed |
+| `c6d79fd12c8140162ff0d1b21187d657ef609448` | refactor(StreamUpdate): simplify CStream::Update | identical code | passed |
+| `630e2776f1c0f981932e843e118c9d4dff63ca46` | refactor(FileLoaderCollisionFile): simplify CFileLoader::LoadCollisionFromDatFile | identical code | passed |
+| `45a9a0d570bfa87bb6b7e11cdbac4d40de1fe17c` | refactor(CarUpdate): split src/vehicles/CarUpdatePhysics.cpp, src/vehicles/CarUpdatePhysics.h off | identical code | passed |
+| `128a246661aac9445b60aae00d589ab70d2574ca` | refactor(CarUpdatePhysics): split src/vehicles/CarUpdateFlying.cpp, src/vehicles/CarUpdateFlying.h off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..0204cccc2d76d31ee5d5dbf2ef598fffd9fd4b52` | 34 commits | all 183 runs, merged with 5c6ee59f0e | passed |
+| `8d10cc71454a19dd2de983a89684a19e84b1e2f8` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | not identical, but FindLargeTiles put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/WaterLevelLoad.cpp: the same with 3 other settings of FIX_BUGS, MASTER | passed, if its replay does |
+| `323bd360640f00d3347052fae1ea952357cda594` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | not identical, but MarkTilesOfWaterRects put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/renderer/WaterLevelLoad.cpp: the same with 3 other settings of FIX_BUGS, MASTER | passed, if its replay does |
+| `737b60b0e28a1372e46e90afd4882fad4fbb3518` | refactor(CarCtrlSpawn): simplify CCarCtrl::GenerateOneRandomCar | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f9fbd6c76ac5386ce93f3f5d2e4c128170eb46c7` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but runs execute all its 15 changed or added lines | passed, if its replay does |
+| `01ed442115857358a64705eaf358a26cf6a87101` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but BrakeByHandbrake put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/vehicles/CarUpdatePhysics.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `bac186f3615877e81e0b8d4583221229724a4a8c` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5c01a47137fccf376aa90829da4396eb47de82f4` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | not identical, but AddVehicleToMovie put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/SceneEditCommand.cpp: the same with 3 other settings of FIX_BUGS, GTA_SCENE_EDIT | passed, if its replay does |
+| `e11d1bf2e4dfd159473cc7253b18c5b25c95a7a4` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8983b8b128b3793193a5db0e8200d89f65cc7230` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | not identical, but PlayNewVehicle put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/SceneEditPlay.cpp: the same with 3 other settings of FIX_BUGS, GTA_SCENE_EDIT | passed, if its replay does |
+| `7370da59a9716fadb4185d4230904f12f466da68` | refactor(WaterLevelTiles): simplify RemoveTilesUnderLand | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6520b48b73163cc5cd6eab97f9651e28bb1f7c39` | refactor(CarUpdateFlying): simplify ControlFlying | not identical, but runs execute all its 5 changed or added lines | passed, if its replay does |
+| `b742e4a45987e2bb4d9cb931c9a0008b53c75f4c` | refactor(CarUpdateFlying): simplify ControlFlying | not identical, but SlowDownRotor put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/vehicles/CarUpdateFlying.cpp: the same with 3 other settings of ALLCARSHELI_CHEAT, ALT_DODO_CHEAT | passed, if its replay does |
+| `5558ec9703d06eb72997c825f46e625421d8a5f3` | refactor(CarUpdateFlying): simplify ControlFlying | not identical, but runs execute all its 11 changed or added lines | passed, if its replay does |
+| `b13881756990ba061032fa7fc3c7c288277bb398` | refactor(AudioQueueReleasing): simplify cAudioManager::AddReleasingSounds | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e22ed3e74da67b3de2ad358dae2a13ce31324c75` | refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9df4de3715d7bb91ea252d282c65303ad6add7dd` | refactor(CollisionVertical): simplify CCollision::ProcessVerticalLine | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0e7013dfae46f9d4887f070818d1a8c6dc78e04c` | refactor(CollisionLineModel): simplify CCollision::ProcessLineOfSight | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `dde2d53cc9c0461f67d314608cbf7649973d9624` | refactor(CollisionLineModel): simplify CCollision::ProcessLineOfSight | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c9aad1866ad8fa78beca52b0d2cb5c381e2bd03f` | refactor(SpecialFX): simplify CSpecialParticleStuff::CreateFoamAroundObject | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `643f31e67255c2203630914c376899b213733cfc` | refactor(AudioLogicGarages): simplify cAudioManager::ProcessGarages | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `573d9712519fe62f7852440ddbbd083f7bd34870` | refactor(AudioQueueReleasing): simplify cAudioManager::AddReleasingSounds | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `146eecff9a2076b27e6b387904c35cadae53756a` | refactor(AudioQueue): simplify cAudioManager::AddSampleToRequestedQueue | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5c899251e25484bba8c7a78672ad8aa19a478fec` | refactor(AudioLogicVehicleOneShots): simplify cAudioManager::ProcessVehicleOneShots | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `4e5bea045f320acef3fdd8701958719c79052132` | refactor(CarCtrlPeds): simplify CCarCtrl::SlowCarDownForPedsSectorList | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d7564c5ed75bc842444d9427f8e3f12508e629f9` | refactor(StreamUpdate): simplify CStream::Update | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `632be86fc4bdf06bcf7dbb4c116d3d11bf791bc4` | refactor(ControllerKeyJustDown): simplify CControllerConfigManager::GetIsKeyboardKeyJustDown | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d33e9b9919588e306748675a4a05cad06a68b35f` | refactor(ControllerKeyDown): simplify CControllerConfigManager::GetIsKeyboardKeyDown | not identical, but IsSpecialKeyDown put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `9f83e3dfcb70530b433751173df56e0f67e4830f` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | identical code | passed |
+| `5aa62b627abd9a39a3b042da4d4e649779f2e115` | refactor(CarCtrlSpawn): split src/control/CarCtrlSpawnClasses.cpp, src/control/CarCtrlSpawnClasses.h off | identical code | passed |
+| `7942a1a68f3cd06643297ec5715069ae8cdc11aa` | refactor(WaterLevelLoad): simplify CWaterLevel::Initialise | identical code | passed |
+| `4659813297ae52c94041f374057ec698d1186e0d` | refactor(WaterLevelLoad): split src/renderer/WaterLevelTiles.cpp, src/renderer/WaterLevelTiles.h off | identical code | passed |
+| `96653a11135bbf56b7e3cab91f1352a05a8cfb97` | refactor(CarUpdate): split src/vehicles/CarUpdateShake.cpp, src/vehicles/CarUpdateShake.h off | identical code | passed |
+| `bb0fc24a8f8ad31a46cb61e9aaa9b9c0b6439068` | refactor(CarUpdate): split src/vehicles/CarUpdateFire.cpp, src/vehicles/CarUpdateFire.h off | identical code | passed |
+| `8dc4c7c9f72ec8b394684d0441fe66b0eefe04a4` | refactor(CarCtrlSpawn): split src/control/CarCtrlSpawnCurve.cpp, src/control/CarCtrlSpawnCurve.h off | identical code | passed |
+| `f67212486eba0662277cae8fe53c4a4a333bd028` | refactor(CarUpdatePhysics): split src/vehicles/CarUpdateDrive.cpp, src/vehicles/CarUpdateDrive.h off | identical code | passed |
+| `5a1f5c3b46ca7acf82e1826f333650e34034af8a` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | identical code | passed |
+| `7b6f0037609159709a2ed0930a18646f659ec941` | refactor(SceneEditCommand): simplify CSceneEdit::ProcessCommand | identical code | passed |
+| `beebd8d042338884e86abad92af9b512c8eb725a` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | identical code | passed |
+| `cc22314fce35cfb7ddbcaa0c4c68a6c01aac7d49` | refactor(SceneEditPlay): split src/control/SceneEditPlayCommands.cpp, src/control/SceneEditPlayCommands.h off | identical code | passed |
+| `9a659f041daad93353199fcddbfec3b70776cf8e` | refactor(AudioLogicMissionPlay): simplify cAudioManager::ProcessMissionAudio | identical code | passed |
+| `c195946de38d2d260bbbdc200ed25a912e507d44` | refactor(CollisionTestLine): simplify TestLineAgainstParts | identical code | passed |
+| `9fc884b3e1bd5a5c5221aaee7a061945a59e0fb6` | refactor(SceneEditHelpers): simplify NextValidModelId | identical code | passed |
+| `2738d17e0d49065b9fa7efe91217278b0e6b40ea` | refactor(AudioLogicPedCommentSetup): simplify cAudioManager::SetupPedComments | text and compiled code | refused: src/audio/AudioLogicPedCommentSetup.cpp:39 is outside functions and no plain declaration: struct CCommentRange |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..e9f9fcb67cdac2ea53025118d4cd6923190912c5` | 188 commits | all 188 runs, merged with master only | passed |
+| `334a1157241bef3b2034ed1754f61579c8e79ad9` | refactor(Script3RandomChar): simplify CRunningScript::GetRandomCharInArea | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `5e5c607995d8ee03824f10b027fa989d276d8878` | refactor(Script4ParticleEffects): simplify CRunningScript::RemoveParticleEffectsInArea | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `0c57fa927d92c8e9671114e0549e68f39c82c205` | refactor(AudioQueueReleasing): simplify HasFadedOut | not identical, but runs execute all its 25 changed or added lines | passed, if its replay does |
+| `a5984af8b907a33fac4faafd286d5299b733d7ec` | refactor(CarUpdateShake): simplify ShakePad | not identical, but runs execute all its 5 changed or added lines | passed, if its replay does |
+| `80b6e8cf8762a7c19d71fb29a5592c55cb5982e0` | refactor(AnimNameCompare): simplify strcmpIgnoringDigits | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `14d614da1665b6b9578198b77b347b1069beed67` | refactor(ControllerConfigConflicts): simplify CControllerConfigManager::DeleteMatchingActionInitiators | not identical, but DeleteMatchingControlsOfAction put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `9801dc39af4f4de8a650c4e75063f15e611ad18a` | refactor(AnimViewer): simplify CAnimViewer::Update | not identical, but ProcessOtherPedButtons put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/core/AnimViewer.cpp: the same with 3 other settings of DEBUGMENU, FIX_BUGS | passed, if its replay does |
+| `d9dbff8b257073bf7f2c3f67ec4d29feac594f59` | refactor(CarUpdatePhysics): simplify SpinFrontWheelsInAir | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `351bdc4a545eb4414ddf5e517cfa869f3f6fb451` | refactor(CarUpdatePhysics): simplify SpinRearWheelsInAir | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `efa0978b5191e8ab8a2dd35833cc3e4868842ce4` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e9eca4fd9bfcd26b12a6800eea0523708d91d086` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but runs execute all its 15 changed or added lines | passed, if its replay does |
+| `2c2c3cfe3b32160413f0355a6973f0d276c60d78` | refactor(AudioQueue): simplify RequestQueueSample | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `fdeddaf8506683cc4fcbdfb01720be0c6049a7cc` | refactor(AudioLogicMissionUpdate): simplify UpdatePlayingMissionAudio | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `8a523c78f1e03104b80f139ec881cc1455994d74` | refactor(CameraControlModes): simplify TurnOnObbeCam | identical code | passed |
+| `cba24d66cdd78db29187092d5f7962627137096f` | refactor(CameraControl): simplify CCamera::CamControl | identical code | passed |
+| `d871b3698dd9041f814ba378b9858c3ba25ecfe0` | refactor(CameraControl): simplify CCamera::CamControl | identical code | passed |
+| `e176aad1848c24d0baf69b874b1e8193e48240e4` | refactor(CameraControl): simplify CCamera::CamControl | identical code | passed |
+| `d4a19225bc889618d44636dcba178ebba17e8a4e` | refactor(CarUpdateParts): simplify ProcessDriver | identical code | passed |
+| `46f24fb07ef3f2652501c59164e0bf1cbb5625ea` | refactor(AnimViewer): simplify CAnimViewer::Update | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..e23f75dfeaf143a4f224f601bf75dfec0659fe47` | 251 commits | all 188 runs, merged with master only | passed |

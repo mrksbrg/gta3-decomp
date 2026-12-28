@@ -66,6 +66,141 @@ PrintStartMessage(wchar *message)
 		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, message);
 }
 
+void
+CDarkel::DrawStartMessage(uint32 timePassedSinceStart, uint32 start, uint32 end)
+{
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(1.3f), SCREEN_SCALE_Y(1.3f));
+#else
+	CFont::SetScale(1.3f, 1.3f);
+#endif
+	CFont::SetJustifyOff();
+	CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, start, end)));
+	CFont::SetFontStyle(FONT_BANK);
+	PrintStartMessage(pStartMessage);
+}
+
+void
+CDarkel::DrawTimeLeft()
+{
+	uint32 timeLeft = CDarkel::TimeLimit - (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart);
+	sprintf(gString, "%d:%02d", timeLeft / 60000, timeLeft % 60000 / 1000);
+	AsciiToUnicode(gString, gUString);
+	if (timeLeft > 4000 || CTimer::GetFrameCounter() & 1) {
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+#if defined(PS2_HUD) || defined(FIX_BUGS)
+	#ifdef FIX_BUGS
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f - 1.0f), SCREEN_SCALE_Y(108.0f + 1.0f), gUString);
+	#else
+		CFont::PrintString(SCREEN_WIDTH-(34.0f - 1.0f), 108.0f + 1.0f, gUString);
+	#endif
+#else
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f + 1.0f), SCREEN_SCALE_Y(108.0f + 1.0f), gUString);
+#endif
+		CFont::SetColor(CRGBA(150, 100, 255, 255));
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f), SCREEN_SCALE_Y(108.0f), gUString);
+	}
+}
+
+void
+CDarkel::DrawKillsNeeded()
+{
+	sprintf(gString, "%d", (CDarkel::KillsNeeded >= 0 ? CDarkel::KillsNeeded : 0));
+	AsciiToUnicode(gString, gUString);
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+#ifdef FIX_BUGS
+#define DARKEL_COUNTER_HEIGHT 143.0f
+#else
+#define DARKEL_COUNTER_HEIGHT 128.0f
+#endif
+
+#if defined(PS2_HUD) || defined(FIX_BUGS)
+	#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f - 1.0f), SCREEN_SCALE_Y(DARKEL_COUNTER_HEIGHT + 1.0f), gUString);
+	#else
+	CFont::PrintString(SCREEN_WIDTH-(34.0f - 1.0f), DARKEL_COUNTER_HEIGHT + 1.0f, gUString);
+	#endif
+#else
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f + 1.0f), SCREEN_SCALE_Y(DARKEL_COUNTER_HEIGHT + 1.0f), gUString);
+#endif
+	CFont::SetColor(CRGBA(255, 128, 128, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f), SCREEN_SCALE_Y(DARKEL_COUNTER_HEIGHT), gUString);
+#undef DARKEL_COUNTER_HEIGHT
+}
+
+void
+CDarkel::DrawStartMessageInTime(uint32 timePassedSinceStart)
+{
+	if (CDarkel::bStandardSoundAndMessages) {
+		if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
+			DrawStartMessage(timePassedSinceStart, 3000, 11000);
+		}
+	} else {
+		if (timePassedSinceStart < 8000) {
+			DrawStartMessage(timePassedSinceStart, 0, 8000);
+		}
+	}
+}
+
+void
+CDarkel::DrawFrenzy()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+#ifdef FIX_BUGS
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 30));
+#else
+	CFont::SetCentreSize(SCREEN_WIDTH - 30);
+#endif
+	CFont::SetCentreOn();
+	CFont::SetPropOn();
+	uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
+	DrawStartMessageInTime(timePassedSinceStart);
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(0.75f), SCREEN_SCALE_Y(1.5f));
+#else
+	CFont::SetScale(0.75f, 1.5f);
+#endif
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOn();
+	CFont::SetFontStyle(FONT_HEADING);
+	if (CDarkel::TimeLimit >= 0) {
+		DrawTimeLeft();
+	}
+	DrawKillsNeeded();
+}
+
+void
+CDarkel::DrawFrenzyPassed()
+{
+	if (CDarkel::bStandardSoundAndMessages) {
+		uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
+		if (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart < 5000) {
+			CFont::SetBackgroundOff();
+#ifdef FIX_BUGS
+			CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20));
+#else
+			CFont::SetCentreSize(SCREEN_WIDTH - 20);
+#endif
+			CFont::SetCentreOn();
+#ifdef FIX_BUGS
+			CFont::SetScale(SCREEN_SCALE_X(1.5f), SCREEN_SCALE_Y(1.5f));
+#else
+			CFont::SetScale(1.5f, 1.5f);
+#endif
+			CFont::SetJustifyOff();
+			CFont::SetColor(CRGBA(128, 255, 128, CalcFade(timePassedSinceStart, 0, 5000)));
+			CFont::SetFontStyle(FONT_BANK);
+#ifdef FIX_BUGS
+			int y = SCREEN_HEIGHT / 2 + SCREEN_SCALE_Y(25.0f - timePassedSinceStart * 0.01f);
+#else
+			int y = (SCREEN_HEIGHT / 2 + 25) - (timePassedSinceStart * 0.01f);
+#endif
+			CFont::PrintString(SCREEN_WIDTH / 2, y, TheText.Get("KF_3"));
+		}
+	}
+}
+
 // Screen positions taken from VC
 void
 CDarkel::DrawMessages()
@@ -77,119 +212,12 @@ CDarkel::DrawMessages()
 	switch (Status) {
 		case KILLFRENZY_ONGOING:
 		{
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-			CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 30));
-#else
-			CFont::SetCentreSize(SCREEN_WIDTH - 30);
-#endif
-			CFont::SetCentreOn();
-			CFont::SetPropOn();
-			uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
-			if (CDarkel::bStandardSoundAndMessages) {
-				if (timePassedSinceStart >= 3000 && timePassedSinceStart < 11000) {
-#ifdef FIX_BUGS
-					CFont::SetScale(SCREEN_SCALE_X(1.3f), SCREEN_SCALE_Y(1.3f));
-#else
-					CFont::SetScale(1.3f, 1.3f);
-#endif
-					CFont::SetJustifyOff();
-					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 3000, 11000)));
-					CFont::SetFontStyle(FONT_BANK);
-					PrintStartMessage(pStartMessage);
-				}
-			} else {
-				if (timePassedSinceStart < 8000) {
-#ifdef FIX_BUGS
-					CFont::SetScale(SCREEN_SCALE_X(1.3f), SCREEN_SCALE_Y(1.3f));
-#else
-					CFont::SetScale(1.3f, 1.3f);
-#endif
-					CFont::SetJustifyOff();
-					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 0, 8000)));
-					CFont::SetFontStyle(FONT_BANK);
-					PrintStartMessage(pStartMessage);
-				}
-			}
-#ifdef FIX_BUGS
-			CFont::SetScale(SCREEN_SCALE_X(0.75f), SCREEN_SCALE_Y(1.5f));
-#else
-			CFont::SetScale(0.75f, 1.5f);
-#endif
-			CFont::SetCentreOff();
-			CFont::SetRightJustifyOn();
-			CFont::SetFontStyle(FONT_HEADING);
-			if (CDarkel::TimeLimit >= 0) {
-				uint32 timeLeft = CDarkel::TimeLimit - (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart);
-				sprintf(gString, "%d:%02d", timeLeft / 60000, timeLeft % 60000 / 1000);
-				AsciiToUnicode(gString, gUString);
-				if (timeLeft > 4000 || CTimer::GetFrameCounter() & 1) {
-					CFont::SetColor(CRGBA(0, 0, 0, 255));
-#if defined(PS2_HUD) || defined(FIX_BUGS)
-	#ifdef FIX_BUGS
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f - 1.0f), SCREEN_SCALE_Y(108.0f + 1.0f), gUString);
-	#else
-					CFont::PrintString(SCREEN_WIDTH-(34.0f - 1.0f), 108.0f + 1.0f, gUString);
-	#endif
-#else
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f + 1.0f), SCREEN_SCALE_Y(108.0f + 1.0f), gUString);
-#endif
-					CFont::SetColor(CRGBA(150, 100, 255, 255));
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f), SCREEN_SCALE_Y(108.0f), gUString);
-				}
-			}
-			sprintf(gString, "%d", (CDarkel::KillsNeeded >= 0 ? CDarkel::KillsNeeded : 0));
-			AsciiToUnicode(gString, gUString);
-			CFont::SetColor(CRGBA(0, 0, 0, 255));
-#ifdef FIX_BUGS
-#define DARKEL_COUNTER_HEIGHT 143.0f
-#else
-#define DARKEL_COUNTER_HEIGHT 128.0f
-#endif
-
-#if defined(PS2_HUD) || defined(FIX_BUGS)
-	#ifdef FIX_BUGS
-		    CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f - 1.0f), SCREEN_SCALE_Y(DARKEL_COUNTER_HEIGHT + 1.0f), gUString);
-	#else
-		    CFont::PrintString(SCREEN_WIDTH-(34.0f - 1.0f), DARKEL_COUNTER_HEIGHT + 1.0f, gUString);
-	#endif
-#else
-		    CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f + 1.0f), SCREEN_SCALE_Y(DARKEL_COUNTER_HEIGHT + 1.0f), gUString);
-#endif
-			CFont::SetColor(CRGBA(255, 128, 128, 255));
-		    CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(34.0f), SCREEN_SCALE_Y(DARKEL_COUNTER_HEIGHT), gUString);
-#undef DARKEL_COUNTER_HEIGHT
+			DrawFrenzy();
 			break;
 		}
 		case KILLFRENZY_PASSED:
 		{
-			if (CDarkel::bStandardSoundAndMessages) {
-				uint32 timePassedSinceStart = CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart;
-				if (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart < 5000) {
-					CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-					CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20));
-#else
-					CFont::SetCentreSize(SCREEN_WIDTH - 20);
-#endif
-					CFont::SetCentreOn();
-#ifdef FIX_BUGS
-					CFont::SetScale(SCREEN_SCALE_X(1.5f), SCREEN_SCALE_Y(1.5f));
-#else
-					CFont::SetScale(1.5f, 1.5f);
-#endif
-					CFont::SetJustifyOff();
-					CFont::SetColor(CRGBA(128, 255, 128, CalcFade(timePassedSinceStart, 0, 5000)));
-					CFont::SetFontStyle(FONT_BANK);
-#ifdef FIX_BUGS
-					int y = SCREEN_HEIGHT / 2 + SCREEN_SCALE_Y(25.0f - timePassedSinceStart * 0.01f);
-#else
-					int y = (SCREEN_HEIGHT / 2 + 25) - (timePassedSinceStart * 0.01f);
-#endif
-					CFont::PrintString(SCREEN_WIDTH / 2, y, TheText.Get("KF_3"));
-				}
-			}
+			DrawFrenzyPassed();
 			break;
 		}
 		default:
@@ -223,6 +251,12 @@ CDarkel::ReadStatus()
 	return Status;
 }
 
+bool
+CDarkel::IsModelToKill(int32 model)
+{
+	return ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model;
+}
+
 void
 CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 {
@@ -232,7 +266,7 @@ CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 #endif
 	if (FrenzyOnGoing()) {
 		int32 model = vehicle->GetModelIndex();
-		if (ModelToKill == FRENZY_ANY_CAR || ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model) {
+		if (ModelToKill == FRENZY_ANY_CAR || IsModelToKill(model)) {
 			KillsNeeded--;
 			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_CAR_BLOWN, 0);
 		}
@@ -242,14 +276,32 @@ CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 }
 
 static bool
+IsOtherWayToHitWithCar(eWeaponType weapon, int32 frenzyWeapon)
+{
+	return weapon == WEAPONTYPE_RAMMEDBYCAR && frenzyWeapon == WEAPONTYPE_RUNOVERBYCAR
+		|| weapon == WEAPONTYPE_RUNOVERBYCAR && frenzyWeapon == WEAPONTYPE_RAMMEDBYCAR;
+}
+
+static bool
 IsFrenzyWeapon(eWeaponType weapon, int32 frenzyWeapon)
 {
 	return weapon == frenzyWeapon
 		|| weapon == WEAPONTYPE_EXPLOSION
 		|| weapon == WEAPONTYPE_UZI_DRIVEBY && frenzyWeapon == WEAPONTYPE_UZI
-		|| weapon == WEAPONTYPE_RAMMEDBYCAR && frenzyWeapon == WEAPONTYPE_RUNOVERBYCAR
-		|| weapon == WEAPONTYPE_RUNOVERBYCAR && frenzyWeapon == WEAPONTYPE_RAMMEDBYCAR
+		|| IsOtherWayToHitWithCar(weapon, frenzyWeapon)
 		|| weapon == WEAPONTYPE_FLAMETHROWER && frenzyWeapon == WEAPONTYPE_MOLOTOV;
+}
+
+void
+CDarkel::CountFrenzyKill(CPed *victim, bool headshot)
+{
+	int32 model = victim->GetModelIndex();
+	if (ModelToKill == FRENZY_ANY_PED || IsModelToKill(model)) {
+		if (!bNeedHeadShot || headshot) {
+			KillsNeeded--;
+			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_KILL, 0);
+		}
+	}
 }
 
 void
@@ -260,13 +312,7 @@ CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 		return;
 #endif
 	if (FrenzyOnGoing() && IsFrenzyWeapon(weapon, WeaponType)) {
-		int32 model = victim->GetModelIndex();
-		if (ModelToKill == FRENZY_ANY_PED || ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model) {
-			if (!bNeedHeadShot || headshot) {
-				KillsNeeded--;
-				DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_KILL, 0);
-			}
-		}
+		CountFrenzyKill(victim, headshot);
 	}
 	CStats::PeopleKilledByPlayer++;
 	RegisteredKills[victim->GetModelIndex()]++;
@@ -302,15 +348,8 @@ GetFixedWeapon(int32 weaponType)
 }
 
 void
-CDarkel::ResetOnPlayerDeath()
+CDarkel::ReturnInterruptedWeapon()
 {
-	if (Status != KILLFRENZY_ONGOING)
-		return;
-
-	CPopulation::m_AllRandomPedsThisType = -1;
-	Status = KILLFRENZY_FAILED;
-	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
 	eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 	CPlayerPed *player = FindPlayerPed();
@@ -324,6 +363,25 @@ CDarkel::ResetOnPlayerDeath()
 		player->m_currentWeapon = player->m_nSelectedWepSlot;
 		player->MakeChangesForNewWeapon(player->m_currentWeapon);
 	}
+}
+
+void
+CDarkel::FailFrenzy()
+{
+	CPopulation::m_AllRandomPedsThisType = -1;
+	Status = KILLFRENZY_FAILED;
+	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+
+	ReturnInterruptedWeapon();
+}
+
+void
+CDarkel::ResetOnPlayerDeath()
+{
+	if (Status != KILLFRENZY_ONGOING)
+		return;
+
+	FailFrenzy();
 }
 
 void
@@ -386,6 +444,25 @@ TickClock(int32 PrevTime, int32 &previousTime)
 }
 
 void
+CDarkel::PassFrenzy()
+{
+	CPopulation::m_AllRandomPedsThisType = -1;
+	Status = KILLFRENZY_PASSED;
+
+	if (bProperKillFrenzy)
+		CStats::AnotherKillFrenzyPassed();
+
+	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
+
+	FindPlayerPed()->m_pWanted->SetWantedLevel(0);
+
+	ReturnInterruptedWeapon();
+
+	if (bStandardSoundAndMessages)
+		DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_PASSED, 0);
+}
+
+void
 CDarkel::Update()
 {
 #ifdef FIX_BUGS
@@ -404,54 +481,13 @@ CDarkel::Update()
 		TickClock(FrameTime / 1000, PreviousTime);
 
 	} else {
-		CPopulation::m_AllRandomPedsThisType = -1;
-		Status = KILLFRENZY_FAILED;
-		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
-		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
-
-		CPlayerPed *player = FindPlayerPed();
-		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
-			player->m_nSelectedWepSlot = InterruptedWeapon;
-			player->GetWeapon(player->GetWeaponSlot(fixedWeapon)).m_nAmmoTotal = CDarkel::AmmoInterruptedWeapon;
-		}
-
-		if (FindPlayerVehicle()) {
-			player->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->m_nModelId);
-			player->m_currentWeapon = player->m_nSelectedWepSlot;
-			player->MakeChangesForNewWeapon(player->m_currentWeapon);
-		}
+		FailFrenzy();
 
 		if (bStandardSoundAndMessages)
 			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_FAILED, 0);
 	}
 
 	if (KillsNeeded <= 0) {
-		CPopulation::m_AllRandomPedsThisType = -1;
-		Status = KILLFRENZY_PASSED;
-
-		if (bProperKillFrenzy)
-			CStats::AnotherKillFrenzyPassed();
-
-		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-
-		FindPlayerPed()->m_pWanted->SetWantedLevel(0);
-
-		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
-
-		CPlayerPed* player = FindPlayerPed();
-		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
-			player->m_nSelectedWepSlot = InterruptedWeapon;
-			player->GetWeapon(player->GetWeaponSlot(fixedWeapon)).m_nAmmoTotal = CDarkel::AmmoInterruptedWeapon;
-		}
-
-		if (FindPlayerVehicle()) {
-			player->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->m_nModelId);
-			player->m_currentWeapon = player->m_nSelectedWepSlot;
-			player->MakeChangesForNewWeapon(player->m_currentWeapon);
-		}
-
-		if (bStandardSoundAndMessages)
-			DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_PASSED, 0);
+		PassFrenzy();
 	}
 }
