@@ -160,6 +160,25 @@ TurnRoadblockCar(CMatrix &offsetMatrix, float fDotProduct)
 	return nRoadblockType;
 }
 
+static void
+SetUpRoadblockCar(CAutomobile *pVehicle, CMatrix &vehicleMatrix, float fModelRadius)
+{
+	pVehicle->SetStatus(STATUS_ABANDONED);
+	// pVehicle->GetHeightAboveRoad(); // called but return value is ignored?
+	vehicleMatrix.GetPosition().z += fModelRadius - 0.6f;
+	pVehicle->SetMatrix(vehicleMatrix);
+	pVehicle->PlaceOnRoadProperly();
+	pVehicle->SetIsStatic(false);
+	pVehicle->GetMatrix().UpdateRW();
+	pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+	CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+	pVehicle->bIsLocked = false;
+	StopAutoPilot(pVehicle);
+	pVehicle->bExtendedRange = true;
+	if (pVehicle->UsesSiren(pVehicle->GetModelIndex()) && CGeneral::GetRandomNumber() & 1)
+		pVehicle->m_bSirenOrAlarm = true;
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -207,20 +226,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 			if (colliding)
 				continue;
 			CAutomobile *pVehicle = new CAutomobile(vehicleId, RANDOM_VEHICLE);
-			pVehicle->SetStatus(STATUS_ABANDONED);
-			// pVehicle->GetHeightAboveRoad(); // called but return value is ignored?
-			vehicleMatrix.GetPosition().z += fModelRadius - 0.6f;
-			pVehicle->SetMatrix(vehicleMatrix);
-			pVehicle->PlaceOnRoadProperly();
-			pVehicle->SetIsStatic(false);
-			pVehicle->GetMatrix().UpdateRW();
-			pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-			pVehicle->bIsLocked = false;
-			StopAutoPilot(pVehicle);
-			pVehicle->bExtendedRange = true;
-			if (pVehicle->UsesSiren(pVehicle->GetModelIndex()) && CGeneral::GetRandomNumber() & 1)
-				pVehicle->m_bSirenOrAlarm = true;
+			SetUpRoadblockCar(pVehicle, vehicleMatrix, fModelRadius);
 			if (pVehicle->GetUp().z > 0.94f) {
 				CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
 				CWorld::Add(pVehicle);
