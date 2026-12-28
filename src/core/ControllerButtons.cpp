@@ -336,7 +336,8 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThir
 		state.Triangle = 255;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
+static bool
+IsButtonAssigned(int32 button, eControllerType type)
 {
 	bool process = true;
 
@@ -346,6 +347,12 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eC
 		process = false;
 	if (type == MOUSE && button == 0)
 		process = false;
+	return process;
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
+{
+	bool process = IsButtonAssigned(button, type);
 	CControllerState *state = FindStateOfPad(type);
 
 	if (process)
