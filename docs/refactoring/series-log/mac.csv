@@ -317,3 +317,4 @@ mac-315,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 05:32
 mac-316,src/peds/PedInCar.cpp,smell overall code complexity,2026-12-28 05:35,c6eb153983,6.88,15,2026-12-28 05:52,f6471a1165,8.05,kept
 mac-317,src/peds/PedCar.cpp,smell overall code complexity,2026-12-28 05:53,cc428070d0,6.31,5,2026-12-28 05:58,041d4393a4,6.82,kept
 mac-318,src/peds/PedWaitState.cpp,smell overall code complexity,2026-12-28 05:58,aebb18fb52,5.51,15,2026-12-28 06:13,91bd48cd94,6.65,kept
+mac-319,src/peds/PedRender.cpp,smell overall code complexity,2026-12-28 06:13,8e3bc50ccd,8.67,,,,,open
