@@ -539,6 +539,22 @@ RestoreTorso(CPedIK *ik)
 	}
 }
 
+#ifdef PED_SKIN
+static void
+RestoreSkinnedHead(CPedIK *ik, bool &result)
+{
+	float yaw, pitch;
+
+	if (ik->m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION) {
+		ik->m_ped->m_pFrames[PED_HEAD]->flag &= (~AnimBlendFrameData::IGNORE_ROTATION);
+	} else {
+		ik->ExtractYawAndPitchLocalSkinned(ik->m_ped->m_pFrames[PED_HEAD], &yaw, &pitch);
+		if (ik->MoveLimb(ik->m_headOrient, yaw, pitch, ik->ms_headRestoreInfo) == ANGLES_SET_EXACTLY)
+			result = true;
+	}
+}
+#endif
+
 bool
 CPedIK::RestoreLookAt(void)
 {
@@ -547,13 +563,7 @@ CPedIK::RestoreLookAt(void)
 
 #ifdef PED_SKIN
 	if(IsClumpSkinned(m_ped->GetClump())){
-		if (m_ped->m_pFrames[PED_HEAD]->flag & AnimBlendFrameData::IGNORE_ROTATION) {
-			m_ped->m_pFrames[PED_HEAD]->flag &= (~AnimBlendFrameData::IGNORE_ROTATION);
-		} else {
-			ExtractYawAndPitchLocalSkinned(m_ped->m_pFrames[PED_HEAD], &yaw, &pitch);
-			if (MoveLimb(m_headOrient, yaw, pitch, ms_headRestoreInfo) == ANGLES_SET_EXACTLY)
-				result = true;
-		}
+		RestoreSkinnedHead(this, result);
 		RotateHead();
 	}else
 #endif
