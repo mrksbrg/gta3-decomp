@@ -77,6 +77,32 @@ ReplaceZeros(tm *pTm)
 }
 #endif
 
+#ifndef GTA_PS2
+static int
+ChoosePositionFromCalendar(void)
+{
+	int pos;
+
+	time_t timevalue = time(0);
+	if (timevalue == -1) {
+		pos = AudioManager.m_anRandomTable[0];
+	} else {
+		tm *pTm = localtime(&timevalue);
+		ReplaceZeros(pTm);
+		pos = pTm->tm_yday
+			* pTm->tm_wday
+			* pTm->tm_year
+			* pTm->tm_mon
+			* pTm->tm_mday
+			* pTm->tm_hour * pTm->tm_hour
+			* pTm->tm_min * pTm->tm_min
+			* pTm->tm_sec * pTm->tm_sec * pTm->tm_sec * pTm->tm_sec;
+	}
+
+	return pos;
+}
+#endif
+
 static int
 ChoosePositionFromClock()
 {
@@ -103,21 +129,7 @@ ChoosePositionFromClock()
 	}else
 		pos = AudioManager.m_anRandomTable[0];
 #else
-	time_t timevalue = time(0);
-	if (timevalue == -1) {
-		pos = AudioManager.m_anRandomTable[0];
-	} else {
-		tm *pTm = localtime(&timevalue);
-		ReplaceZeros(pTm);
-		pos = pTm->tm_yday
-			* pTm->tm_wday
-			* pTm->tm_year
-			* pTm->tm_mon
-			* pTm->tm_mday
-			* pTm->tm_hour * pTm->tm_hour
-			* pTm->tm_min * pTm->tm_min
-			* pTm->tm_sec * pTm->tm_sec * pTm->tm_sec * pTm->tm_sec;
-	}
+	pos = ChoosePositionFromCalendar();
 #endif
 
 	return pos;
