@@ -64,20 +64,6 @@ RaiseCamForClosePed(CCam *cam, CPed *Player, int ClosestPed, const CVector &CamT
 		cam->m_fPedBetweenCameraHeightOffset = 0.0f;
 }
 
-static void
-RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCar)
-{
-	float height = vehicle->GetColModel()->boundingBox.GetSize().z;
-	if(FoundCar){
-		HighestCar = Max(HighestCar, height);
-	}else{
-		FoundCar = true;
-		HighestCar = height;
-	}
-	if(((CVehicle*)vehicle)->IsTrain())
-		cam->m_bTheHeightFixerVehicleIsATrain = true;
-}
-
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -160,13 +146,29 @@ CCam::ProcessSpecialHeightRoutines(void)
 			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle+DEGTORAD(28.0f)), Sin(BetaAngle+DEGTORAD(28.0f)), 0.0f);
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
-				RememberHighestCar(this, vehicle, FoundCar, HighestCar);
+				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				if(FoundCar){
+					HighestCar = Max(HighestCar, height);
+				}else{
+					FoundCar = true;
+					HighestCar = height;
+				}
+				if(((CVehicle*)vehicle)->IsTrain())
+					m_bTheHeightFixerVehicleIsATrain = true;
 			}
 
 			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle-DEGTORAD(28.0f)), Sin(BetaAngle-DEGTORAD(28.0f)), 0.0f);
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
-				RememberHighestCar(this, vehicle, FoundCar, HighestCar);
+				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				if(FoundCar){
+					HighestCar = Max(HighestCar, height);
+				}else{
+					FoundCar = true;
+					HighestCar = height;
+				}
+				if(((CVehicle*)vehicle)->IsTrain())
+					m_bTheHeightFixerVehicleIsATrain = true;
 			}
 
 			if(FoundCar){
