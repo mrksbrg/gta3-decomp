@@ -69,6 +69,15 @@ FindDistanceToVertex(const CColSphere &sphere, const TriangleVertices &vertices,
 	else assert(0);
 }
 
+static void
+FindDistanceToEdge(const CColSphere &sphere, const TriangleVertices &vertices, const TriangleSides &sides, float &dist)
+{
+	if(!sides.insideAB) dist = CCollision::DistToLine(&vertices.va, &vertices.vb, &sphere.center);
+	else if(!sides.insideAC) dist = CCollision::DistToLine(&vertices.va, &vertices.vc, &sphere.center);
+	else if(!sides.insideBC) dist = CCollision::DistToLine(&vertices.vb, &vertices.vc, &sphere.center);
+	else assert(0);
+}
+
 bool
 CCollision::TestSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
@@ -128,10 +137,7 @@ CCollision::TestSphereTriangle(const CColSphere &sphere,
 	case 2:
 		// closest to an edge
 		// looks like original game as DistToLine manually inlined
-		if(!insideAB) dist = DistToLine(&va, &vb, &sphere.center);
-		else if(!insideAC) dist = DistToLine(&va, &vc, &sphere.center);
-		else if(!insideBC) dist = DistToLine(&vb, &vc, &sphere.center);
-		else assert(0);
+		FindDistanceToEdge(sphere, { va, vb, vc }, { insideAB, insideAC, insideBC }, dist);
 		break;
 	case 3:
 		// center is in triangle
