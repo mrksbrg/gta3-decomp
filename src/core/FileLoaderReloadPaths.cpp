@@ -44,6 +44,18 @@ FindPathType(const char *pathTypeStr, int &pathType)
 		pathType = 0;
 }
 
+static void
+LoadPathNode(char *line, int id, int pathType, int &pathIndex)
+{
+	if (pathType == 1)
+		CFileLoader::LoadPedPathNode(line, id, pathIndex);
+	else if (pathType == 0)
+		CFileLoader::LoadCarPathNode(line, id, pathIndex);
+	pathIndex++;
+	if (pathIndex == 12)
+		pathIndex = -1;
+}
+
 void
 CFileLoader::ReloadPaths(const char *filename)
 {
@@ -77,13 +89,7 @@ CFileLoader::ReloadPaths(const char *filename)
 						FindPathType(pathTypeStr, pathType);
 						pathIndex = 0;
 					} else {
-						if (pathType == 1)
-							LoadPedPathNode(line, id, pathIndex);
-						else if (pathType == 0)
-							LoadCarPathNode(line, id, pathIndex);
-						pathIndex++;
-						if (pathIndex == 12)
-							pathIndex = -1;
+						LoadPathNode(line, id, pathType, pathIndex);
 					}
 					break;
 				default:
