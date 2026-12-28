@@ -282,6 +282,13 @@ IsPlayerCaught(CPlayerPed *player)
 	return player->m_nPedState == PED_ARRESTED || player->DyingOrDead();
 }
 
+static void
+AvoidWhileMoving(CCopPed *cop)
+{
+	if (cop->m_moved.Magnitude() > 0.0f)
+		cop->Avoid();
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -305,8 +312,7 @@ CCopPed::ProcessControl(void)
 		return;
 	}
 	GetWeapon()->Update(m_audioEntityId);
-	if (m_moved.Magnitude() > 0.0f)
-		Avoid();
+	AvoidWhileMoving(this);
 
 	CPhysical *playerOrHisVeh = FindPlayerVehicle() ? (CPhysical*)FindPlayerVehicle() : (CPhysical*)FindPlayerPed();
 	CPlayerPed *player = FindPlayerPed();
