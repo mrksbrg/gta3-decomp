@@ -86,6 +86,62 @@ LeaveUpsideDownCarWithPassengers(CAutomobile *car)
 	}
 }
 
+static void
+CheckRemoteCar(CAutomobile *car, bool &playerRemote)
+{
+	BlowUpRcCarByButton(car);
+
+	BlowUpRcBanditIfLost(car);
+
+	if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == car)
+		playerRemote = true;
+}
+
+static CColModel *
+FindColModel(CAutomobile *car)
+{
+	CColModel *colModel;
+
+	if(car->bUsingSpecialColModel)
+		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
+	else
+		colModel = car->GetColModel();
+	return colModel;
+}
+
+static void
+MoveCarUnlessStatic(CAutomobile *car, float &brake, bool skipPhysics, const CarSituation &situation)
+{
+	if(skipPhysics){
+		ResetCollision(car);
+	}else{
+
+		MoveCarByPhysics(car, brake, situation);
+	}
+}
+
+static void
+SlowTurningBelowSeaLevel(CAutomobile *car)
+{
+	if(IsSlowBelowSeaLevel(car))
+		car->m_vecTurnSpeed *= Pow(0.95f, CTimer::GetTimeStep());
+}
+
+static void
+ScanForCrimesOfPlayer(CAutomobile *car)
+{
+	if(CanSeeCrimesOfPlayer(car)){
+		ScanForCrimesIfPolice(car);
+	}
+}
+
+static void
+ClearRoadForSiren(CAutomobile *car)
+{
+	if(ShouldClearRoadForSiren(car))
+		CCarAI::MakeWayForCarWithSiren(car);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -93,10 +149,7 @@ CAutomobile::ProcessControl(void)
 	CColModel *colModel;
 	float brake = 0.0f;
 
-	if(bUsingSpecialColModel)
-		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
-	else
-		colModel = GetColModel();
+	colModel = FindColModel(this);
 	bWarnedPeds = false;
 
 	// skip if the collision isn't for the current level
@@ -114,9 +167,7 @@ CAutomobile::ProcessControl(void)
 	ProcessCarAlarm();
 
 	// Scan if this car sees the player committing any crimes
-	if(CanSeeCrimesOfPlayer(this)){
-		ScanForCrimesIfPolice(this);
-	}
+	ScanForCrimesOfPlayer(this);
 
 	// Process driver
 	ProcessDriver(this);
@@ -140,12 +191,7 @@ CAutomobile::ProcessControl(void)
 	bool playerRemote = false;
 	switch(GetStatus()){
 	case STATUS_PLAYER_REMOTE:
-		BlowUpRcCarByButton(this);
-
-		BlowUpRcBanditIfLost(this);
-
-		if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == this)
-			playerRemote = true;
+		CheckRemoteCar(this, playerRemote);
 		// fall through
 	case STATUS_PLAYER:
 		ProcessPlayerControl(this, playerRemote);
@@ -177,8 +223,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	// what's going on here?
-	if(IsSlowBelowSeaLevel(this))
-		m_vecTurnSpeed *= Pow(0.95f, CTimer::GetTimeStep());
+	SlowTurningBelowSeaLevel(this);
 
 	// Skip physics if object is found to have been static recently
 	bool skipPhysics = false;
@@ -196,12 +241,7 @@ CAutomobile::ProcessControl(void)
 	// special control
 	UseSpecialControls(this);
 
-	if(skipPhysics){
-		ResetCollision(this);
-	}else{
-
-		MoveCarByPhysics(this, brake, { colModel, strongGrip1, strongGrip2 });
-	}
+	MoveCarUnlessStatic(this, brake, skipPhysics, { colModel, strongGrip1, strongGrip2 });
 
 
 
@@ -213,8 +253,7 @@ CAutomobile::ProcessControl(void)
 	ProcessDelayedExplosion();
 
 
-	if(ShouldClearRoadForSiren(this))
-		CCarAI::MakeWayForCarWithSiren(this);
+	ClearRoadForSiren(this);
 
 
 	// Find out how much to shake the pad depending on suspension and ground surface

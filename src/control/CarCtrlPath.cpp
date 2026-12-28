@@ -249,8 +249,8 @@ SetTimeToSpendOnCurve(CVehicle* pVehicle, CCarPathLink* pCurLink, CCarPathLink* 
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
-		directionCurrentLinkX, directionCurrentLinkY,
-		directionNextLinkX, directionNextLinkY
+		CVector2D(directionCurrentLinkX, directionCurrentLinkY),
+		CVector2D(directionNextLinkX, directionNextLinkY)
 	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
 	if (pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve < 10)
 		/* Oh hey there Obbe */
@@ -404,8 +404,8 @@ SetTimeToSpendOnNextCurve(CVehicle* pVehicle, CCarPathLink* pCurLink, CCarPathLi
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
-		directionCurrentLinkX, directionCurrentLinkY,
-		directionNextLinkX, directionNextLinkY
+		CVector2D(directionCurrentLinkX, directionCurrentLinkY),
+		CVector2D(directionNextLinkX, directionNextLinkY)
 	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = Max(10, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 }
@@ -612,8 +612,8 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
-		directionCurrentLinkX, directionCurrentLinkY,
-		directionNextLinkX, directionNextLinkY
+		CVector2D(directionCurrentLinkX, directionCurrentLinkY),
+		CVector2D(directionNextLinkX, directionNextLinkY)
 	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = Max(10, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 	return false;

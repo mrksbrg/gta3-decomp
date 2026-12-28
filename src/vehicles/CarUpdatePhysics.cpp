@@ -44,25 +44,33 @@ FindTraction(CAutomobile *car)
 }
 
 static void
+SpinFrontWheelInAir(CAutomobile *car, int32 wheel, float acceleration)
+{
+	if(car->m_aWheelTimer[wheel] <= 0.0f){
+		SpinWheelInAir(car, wheel, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static void
 SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
 {
-	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_FRONT_LEFT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
-	if(car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_FRONT_RIGHT, mod_HandlingManager.HasFrontWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	SpinFrontWheelInAir(car, CARWHEEL_FRONT_LEFT, acceleration);
+	SpinFrontWheelInAir(car, CARWHEEL_FRONT_RIGHT, acceleration);
+}
+
+static void
+SpinRearWheelInAir(CAutomobile *car, int32 wheel, float acceleration)
+{
+	if(car->m_aWheelTimer[wheel] <= 0.0f){
+		SpinWheelInAir(car, wheel, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
 	}
 }
 
 static void
 SpinRearWheelsInAir(CAutomobile *car, float acceleration)
 {
-	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
-	if(car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
+	SpinRearWheelInAir(car, CARWHEEL_REAR_LEFT, acceleration);
+	SpinRearWheelInAir(car, CARWHEEL_REAR_RIGHT, acceleration);
 }
 
 static float
@@ -96,6 +104,103 @@ FindContactSpeeds(CAutomobile *car, CVector *contactPoints, CVector *contactSpee
 			car->m_aGroundPhysical[i] = nil;
 #endif
 		}
+	}
+}
+
+struct AxleForces
+{
+	CVector *contactSpeeds;
+	CVector *contactPoints;
+	float traction;
+	float *brake;
+	float brakeBias;
+	float tractionBias;
+	tWheelState *WheelState;
+	float acceleration;
+	float *fThrust;
+};
+
+struct WheelDirections
+{
+	CVector *wheelFwd;
+	CVector *wheelRight;
+};
+
+static void
+RollWheelOnGround(CAutomobile *car, const AxleForces &axle, const WheelDirections &directions, int32 wheel)
+{
+	float adhesion = SetWheelSurfaceAndFindAdhesion(car, wheel, axle.traction);
+	axle.WheelState[wheel] = car->m_aWheelState[wheel];
+
+	if(car->Damage.GetWheelStatus(wheel) == WHEEL_STATUS_BURST)
+		car->ProcessWheel(*directions.wheelFwd, *directions.wheelRight,
+			axle.contactSpeeds[wheel], axle.contactPoints[wheel],
+			car->m_nWheelsOnGround, *axle.fThrust,
+			*axle.brake*axle.brakeBias,
+			adhesion*axle.tractionBias*car->Damage.m_fWheelDamageEffect,
+			wheel,
+			&car->m_aWheelSpeed[wheel],
+			&axle.WheelState[wheel],
+			WHEEL_STATUS_BURST);
+	else
+		car->ProcessWheel(*directions.wheelFwd, *directions.wheelRight,
+			axle.contactSpeeds[wheel], axle.contactPoints[wheel],
+			car->m_nWheelsOnGround, *axle.fThrust,
+			*axle.brake*axle.brakeBias,
+			adhesion*axle.tractionBias,
+			wheel,
+			&car->m_aWheelSpeed[wheel],
+			&axle.WheelState[wheel],
+			WHEEL_STATUS_OK);
+}
+
+static void
+RollFrontWheel(CAutomobile *car, const AxleForces &axle, const WheelDirections &directions, int32 wheel)
+{
+	if(car->m_aWheelTimer[wheel] > 0.0f){
+		*axle.fThrust = FindFrontWheelThrust(car, axle.acceleration);
+
+		RollWheelOnGround(car, axle, directions, wheel);
+	}
+}
+
+static void
+RollFrontWheelsOnGround(CAutomobile *car, const AxleForces &front)
+{
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
+		float s = Sin(car->m_fSteerAngle);
+		float c = Cos(car->m_fSteerAngle);
+		CVector wheelFwd = Multiply3x3(car->GetMatrix(), CVector(-s, c, 0.0f));
+		CVector wheelRight = Multiply3x3(car->GetMatrix(), CVector(c, s, 0.0f));
+
+		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_LEFT);
+
+		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_RIGHT);
+	}
+}
+
+static void
+RollRearWheel(CAutomobile *car, const AxleForces &axle, const WheelDirections &directions, int32 wheel)
+{
+	if(car->m_aWheelTimer[wheel] > 0.0f){
+		*axle.fThrust = FindRearWheelThrust(car, axle.acceleration);
+
+		RollWheelOnGround(car, axle, directions, wheel);
+	}
+}
+
+static void
+RollRearWheelsOnGround(CAutomobile *car, float &brake, const AxleForces &rear)
+{
+	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
+		CVector wheelFwd = car->GetForward();
+		CVector wheelRight = car->GetRight();
+
+		BrakeByHandbrake(car, brake);
+
+		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_LEFT);
+
+		RollRearWheel(car, rear, { &wheelFwd, &wheelRight }, CARWHEEL_REAR_RIGHT);
 	}
 }
 
@@ -161,68 +266,8 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 
 	// Process front wheels on ground
 
-	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-		float s = Sin(car->m_fSteerAngle);
-		float c = Cos(car->m_fSteerAngle);
-		CVector wheelFwd = Multiply3x3(car->GetMatrix(), CVector(-s, c, 0.0f));
-		CVector wheelRight = Multiply3x3(car->GetMatrix(), CVector(c, s, 0.0f));
-
-		if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f){
-			fThrust = FindFrontWheelThrust(car, acceleration);
-
-			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_FRONT_LEFT, traction);
-			WheelState[CARWHEEL_FRONT_LEFT] = car->m_aWheelState[CARWHEEL_FRONT_LEFT];
-
-			if(car->Damage.GetWheelStatus(CARWHEEL_FRONT_LEFT) == WHEEL_STATUS_BURST)
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_FRONT_LEFT], contactPoints[CARWHEEL_FRONT_LEFT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasFront,
-					adhesion*tractionBiasFront*car->Damage.m_fWheelDamageEffect,
-					CARWHEEL_FRONT_LEFT,
-					&car->m_aWheelSpeed[CARWHEEL_FRONT_LEFT],
-					&WheelState[CARWHEEL_FRONT_LEFT],
-					WHEEL_STATUS_BURST);
-			else
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_FRONT_LEFT], contactPoints[CARWHEEL_FRONT_LEFT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasFront,
-					adhesion*tractionBiasFront,
-					CARWHEEL_FRONT_LEFT,
-					&car->m_aWheelSpeed[CARWHEEL_FRONT_LEFT],
-					&WheelState[CARWHEEL_FRONT_LEFT],
-					WHEEL_STATUS_OK);
-		}
-
-		if(car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-			fThrust = FindFrontWheelThrust(car, acceleration);
-
-			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_FRONT_RIGHT, traction);
-			WheelState[CARWHEEL_FRONT_RIGHT] = car->m_aWheelState[CARWHEEL_FRONT_RIGHT];
-
-			if(car->Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_FRONT_RIGHT], contactPoints[CARWHEEL_FRONT_RIGHT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasFront,
-					adhesion*tractionBiasFront*car->Damage.m_fWheelDamageEffect,
-					CARWHEEL_FRONT_RIGHT,
-					&car->m_aWheelSpeed[CARWHEEL_FRONT_RIGHT],
-					&WheelState[CARWHEEL_FRONT_RIGHT],
-					WHEEL_STATUS_BURST);
-			else
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_FRONT_RIGHT], contactPoints[CARWHEEL_FRONT_RIGHT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasFront,
-					adhesion*tractionBiasFront,
-					CARWHEEL_FRONT_RIGHT,
-					&car->m_aWheelSpeed[CARWHEEL_FRONT_RIGHT],
-					&WheelState[CARWHEEL_FRONT_RIGHT],
-					WHEEL_STATUS_OK);
-		}
-	}
+	AxleForces front = { contactSpeeds, contactPoints, traction, &brake, brakeBiasFront, tractionBiasFront, WheelState, acceleration, &fThrust };
+	RollFrontWheelsOnGround(car, front);
 
 	// Process front wheels off ground
 
@@ -230,68 +275,8 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 
 	// Process rear wheels
 
-	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-		CVector wheelFwd = car->GetForward();
-		CVector wheelRight = car->GetRight();
-
-		BrakeByHandbrake(car, brake);
-
-		if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
-			fThrust = FindRearWheelThrust(car, acceleration);
-
-			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_REAR_LEFT, traction);
-			WheelState[CARWHEEL_REAR_LEFT] = car->m_aWheelState[CARWHEEL_REAR_LEFT];
-
-			if(car->Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_REAR_LEFT], contactPoints[CARWHEEL_REAR_LEFT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasRear,
-					adhesion*tractionBiasRear*car->Damage.m_fWheelDamageEffect,
-					CARWHEEL_REAR_LEFT,
-					&car->m_aWheelSpeed[CARWHEEL_REAR_LEFT],
-					&WheelState[CARWHEEL_REAR_LEFT],
-					WHEEL_STATUS_BURST);
-			else
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_REAR_LEFT], contactPoints[CARWHEEL_REAR_LEFT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasRear,
-					adhesion*tractionBiasRear,
-					CARWHEEL_REAR_LEFT,
-					&car->m_aWheelSpeed[CARWHEEL_REAR_LEFT],
-					&WheelState[CARWHEEL_REAR_LEFT],
-					WHEEL_STATUS_OK);
-		}
-
-		if(car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] > 0.0f){
-			fThrust = FindRearWheelThrust(car, acceleration);
-
-			float adhesion = SetWheelSurfaceAndFindAdhesion(car, CARWHEEL_REAR_RIGHT, traction);
-			WheelState[CARWHEEL_REAR_RIGHT] = car->m_aWheelState[CARWHEEL_REAR_RIGHT];
-
-			if(car->Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_REAR_RIGHT], contactPoints[CARWHEEL_REAR_RIGHT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasRear,
-					adhesion*tractionBiasRear*car->Damage.m_fWheelDamageEffect,
-					CARWHEEL_REAR_RIGHT,
-					&car->m_aWheelSpeed[CARWHEEL_REAR_RIGHT],
-					&WheelState[CARWHEEL_REAR_RIGHT],
-					WHEEL_STATUS_BURST);
-			else
-				car->ProcessWheel(wheelFwd, wheelRight,
-					contactSpeeds[CARWHEEL_REAR_RIGHT], contactPoints[CARWHEEL_REAR_RIGHT],
-					car->m_nWheelsOnGround, fThrust,
-					brake*brakeBiasRear,
-					adhesion*tractionBiasRear,
-					CARWHEEL_REAR_RIGHT,
-					&car->m_aWheelSpeed[CARWHEEL_REAR_RIGHT],
-					&WheelState[CARWHEEL_REAR_RIGHT],
-					WHEEL_STATUS_OK);
-		}
-	}
+	AxleForces rear = { contactSpeeds, contactPoints, traction, &brake, brakeBiasRear, tractionBiasRear, WheelState, acceleration, &fThrust };
+	RollRearWheelsOnGround(car, brake, rear);
 
 	// Process rear wheels off ground
 

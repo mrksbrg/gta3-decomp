@@ -24,13 +24,10 @@ StartFadingOutByFrames(tSound &sample)
 }
 #endif
 
-static bool
-HasFadedOut(tSound &sample)
-{
 #ifdef FIX_BUGS
-	// fixing emitting volume not being lowered and high fps bugs
-	if (sample.m_nFramesToPlay <= 0)
-		return true;
+static bool
+HasVolumeFadedOut(tSound &sample)
+{
 	if (sample.m_nLoopCount == 0) {
 		StartFadingOut(sample);
 		if (sample.m_nVolume <= sample.m_nVolumeChange * CTimer::GetTimeStepFix()) {
@@ -46,6 +43,19 @@ HasFadedOut(tSound &sample)
 		sample.m_nEmittingVolume -= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix();
 #endif
 	}
+	return false;
+}
+#endif
+
+static bool
+HasFadedOut(tSound &sample)
+{
+#ifdef FIX_BUGS
+	// fixing emitting volume not being lowered and high fps bugs
+	if (sample.m_nFramesToPlay <= 0)
+		return true;
+	if (HasVolumeFadedOut(sample))
+		return true;
 	sample.m_nFramesToPlay -= CTimer::GetTimeStepFix();
 	if (sample.m_nFramesToPlay < 0)
 		sample.m_nFramesToPlay = 0;

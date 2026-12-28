@@ -134,6 +134,53 @@ ControlByTarget(CCamera *cam, int16 &ReqMode, bool &stairs, bool &PlaceForFixedW
 	}
 }
 
+static void
+TargetPlayerIfNoTarget(CCamera *cam)
+{
+	if(cam->Cams[cam->ActiveCam].CamTargetEntity == nil && cam->pTargetEntity == nil)
+		cam->pTargetEntity = PLAYER;
+}
+
+static void
+KeepTargetOfActiveCam(CCamera *cam)
+{
+	if(cam->Cams[cam->ActiveCam].CamTargetEntity == nil)
+		cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+}
+
+static void
+CheckDeadPlayer(CCamera *cam, int16 &ReqMode)
+{
+	if(PLAYER->GetPedState() == PED_DEAD){
+		ChooseModeOfDeadPlayer(cam, ReqMode);
+	}
+}
+
+static void
+FollowPlayer(CCamera *cam, int16 &ReqMode, bool stairs, bool &switchByJumpCut)
+{
+	CheckJumpCuts(cam, ReqMode, stairs, switchByJumpCut);
+#ifdef GTA_SCENE_EDIT
+	if(CSceneEdit::m_bEditOn)
+		ReqMode = CCam::MODE_EDITOR;
+#endif
+
+	StartTransitionOrJumpCut(cam, ReqMode, switchByJumpCut);
+}
+
+#ifdef PS2_CAM_TRANSITION
+static void
+StopFinishedTransition(CCamera *cam)
+{
+	if(cam->m_uiTransitionState != 0)
+		if(CTimer::GetTimeInMilliseconds() > cam->m_uiTransitionDuration+cam->m_uiTimeTransitionStart){
+			cam->m_uiTransitionState = 0;
+			cam->m_vecDoingSpecialInterPolation = false;
+			cam->m_bWaitForInterpolToFinish = false;
+		}
+}
+#endif
+
 void
 CCamera::CamControl(void)
 {
@@ -144,17 +191,11 @@ CCamera::CamControl(void)
 
 	ResetFlagsOfFrame(this);
 
-	if(Cams[ActiveCam].CamTargetEntity == nil && pTargetEntity == nil)
-		pTargetEntity = PLAYER;
+	TargetPlayerIfNoTarget(this);
 
 #ifdef PS2_CAM_TRANSITION
 	// Stop transition when it's done
-	if(m_uiTransitionState != 0)
-		if(CTimer::GetTimeInMilliseconds() > m_uiTransitionDuration+m_uiTimeTransitionStart){
-			m_uiTransitionState = 0;
-			m_vecDoingSpecialInterPolation = false;
-			m_bWaitForInterpolToFinish = false;
-		}
+	StopFinishedTransition(this);
 #endif
 
 	UpdateCullZoneCheck(this);
@@ -176,9 +217,7 @@ CCamera::CamControl(void)
 	ChooseModeOfArrestedPlayer(this, ReqMode);
 
 	// Process dead player
-	if(PLAYER->GetPedState() == PED_DEAD){
-		ChooseModeOfDeadPlayer(this, ReqMode);
-	}
+	CheckDeadPlayer(this, ReqMode);
 
 	// Restore with a jump cut
 	RestoreByJumpCut(this, ReqMode);
@@ -196,13 +235,7 @@ CCamera::CamControl(void)
 
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
-		CheckJumpCuts(this, ReqMode, stairs, switchByJumpCut);
-#ifdef GTA_SCENE_EDIT
-		if(CSceneEdit::m_bEditOn)
-			ReqMode = CCam::MODE_EDITOR;
-#endif
-
-		StartTransitionOrJumpCut(this, ReqMode, switchByJumpCut);
+		FollowPlayer(this, ReqMode, stairs, switchByJumpCut);
 	}else{
 		// not following player
 		StartTransitionOfScript(this, ReqMode);
@@ -210,8 +243,7 @@ CCamera::CamControl(void)
 
 	m_bStartInterScript = false;
 
-	if(Cams[ActiveCam].CamTargetEntity == nil)
-		Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+	KeepTargetOfActiveCam(this);
 
 	// Ped visibility
 	SetPlayerVisibility(this);

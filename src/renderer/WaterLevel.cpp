@@ -60,9 +60,9 @@ CWaterLevel::Shutdown()
 
 #ifndef MASTER
 void
-CWaterLevel::AddWaterLevel(float fXLeft, float fYBottom, float fXRight, float fYTop, float fLevel)
+CWaterLevel::AddWaterLevel(const CWaterRect &rect, float fLevel)
 {
-	ms_aWaterRects[ms_nNoOfWaterLevels] = CRect(fXLeft, fYBottom, fXRight, fYTop);
+	ms_aWaterRects[ms_nNoOfWaterLevels] = CRect(rect.fXLeft, rect.fYBottom, rect.fXRight, rect.fYTop);
 	ms_aWaterZs[ms_nNoOfWaterLevels] = fLevel;
 	ms_nNoOfWaterLevels++;
 }

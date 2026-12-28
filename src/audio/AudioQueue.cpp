@@ -12,6 +12,19 @@
 #include "Entity.h"
 #include "AudioQueueHelpers.h"
 
+#if GTA_VERSION < GTA3_PC_10
+static void
+SetLengthOfStaticSample(cAudioManager *audio)
+{
+	if (audio->m_sQueueSample.m_bStatic) {
+		if (audio->m_sQueueSample.m_nLoopCount > 0)
+			audio->m_sQueueSample.unk = audio->m_nTimeSpent * SampleManager.GetSampleLength(audio->m_sQueueSample.m_nSampleIndex) / audio->m_sQueueSample.m_nFrequency;
+		else
+			audio->m_sQueueSample.unk = -3;
+	}
+}
+#endif
+
 static void
 RequestQueueSample(cAudioManager *audio)
 {
@@ -31,12 +44,7 @@ RequestQueueSample(cAudioManager *audio)
 		} else
 			audio->m_nRequestedCount[audio->m_nActiveQueue]++;
 #if GTA_VERSION < GTA3_PC_10
-		if (audio->m_sQueueSample.m_bStatic) {
-			if (audio->m_sQueueSample.m_nLoopCount > 0)
-				audio->m_sQueueSample.unk = audio->m_nTimeSpent * SampleManager.GetSampleLength(audio->m_sQueueSample.m_nSampleIndex) / audio->m_sQueueSample.m_nFrequency;
-			else
-				audio->m_sQueueSample.unk = -3;
-		}
+		SetLengthOfStaticSample(audio);
 #endif
 		audio->m_sQueueSample.m_nFinalPriority = finalPriority;
 		audio->m_sQueueSample.m_bIsPlayingFinished = FALSE;

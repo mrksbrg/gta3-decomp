@@ -35,6 +35,13 @@
 #include "CameraControlHelpers.h"
 #include "CameraControlModes.h"
 
+static void
+CheckJumpCutToVehicle(CCamera *cam, bool &switchByJumpCut)
+{
+	if(IsTopDownOrFirstPersonMode(cam->Cams[cam->ActiveCam].Mode))
+		switchByJumpCut = true;
+}
+
 void
 CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 {
@@ -43,8 +50,7 @@ CheckJumpCutToMode(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 	}
 	// Going from top down to vehicle
 	else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-		if(IsTopDownOrFirstPersonMode(cam->Cams[cam->ActiveCam].Mode))
-			switchByJumpCut = true;
+		CheckJumpCutToVehicle(cam, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_FIXED){
 		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN)
 			switchByJumpCut = true;

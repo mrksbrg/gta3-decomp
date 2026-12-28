@@ -64,7 +64,7 @@ ReadWaterLevels(int32 hFile)
 		{
 			float z, l, b, r, t;
 			sscanf(line, "%f %f %f %f %f", &z, &l, &b, &r, &t);
-			CWaterLevel::AddWaterLevel(l, b, r, t, z);
+			CWaterLevel::AddWaterLevel({ l, b, r, t }, z);
 		}
 	}
 }

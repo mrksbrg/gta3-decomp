@@ -538,6 +538,21 @@ ApplyModifier(const char *tok)
 		aActionWeights[ACT_ENTER_EXIT] = 0;
 		return true;
 	}
+	if(strcmp(tok, "figures") == 0 || strcmp(tok, "medics") == 0){
+		(tok[0] == 'f' ? gFigures : gMedics) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "pursuit") == 0){
+		gPursuit = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "cranes") == 0 || strcmp(tok, "finds") == 0){
+		(tok[0] == 'c' ? gCranes : gFinds) = true;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
 	if(strcmp(tok, "boxes") == 0){
 		gBoxes = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;

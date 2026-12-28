@@ -19,6 +19,15 @@ SwapIfReversed(float &inf, float &sup)
 	}
 }
 
+static bool
+IsWithinArea2D(const CVector &pos, const CVector2D &inf, const CVector2D &sup)
+{
+	return inf.x <= pos.x &&
+		sup.x >= pos.x &&
+		inf.y <= pos.y &&
+		sup.y >= pos.y;
+}
+
 void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -52,18 +61,12 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 		result = false;
 		bool in_area;
 		if (b3D) {
-			in_area = infX <= pos.x &&
-				supX >= pos.x &&
-				infY <= pos.y &&
-				supY >= pos.y &&
+			in_area = IsWithinArea2D(pos, CVector2D(infX, infY), CVector2D(supX, supY)) &&
 				infZ <= pos.z &&
 				supZ >= pos.z;
 		}
 		else {
-			in_area = infX <= pos.x &&
-				supX >= pos.x &&
-				infY <= pos.y &&
-				supY >= pos.y;
+			in_area = IsWithinArea2D(pos, CVector2D(infX, infY), CVector2D(supX, supY));
 		}
 		if (in_area) {
 			JudgePlayerInAreaCommand(command, pPlayerInfo, result);

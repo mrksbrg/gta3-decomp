@@ -473,6 +473,16 @@ CHarness::EndFrame(void)
 			UpdatePill();
 		if(gBoxes)
 			UpdateBoxes();
+		if(gCranes)
+			UpdateCraneJobs();
+		if(gFinds)
+			UpdateFinds();
+		if(gPursuit)
+			UpdatePursuit();
+		if(gFigures)
+			UpdateFigures();
+		if(gMedics)
+			UpdateMedics();
 		if(gAlight)
 			UpdateAlight();
 		if(gDrift)

@@ -59,8 +59,8 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
 			&positionOnCurrentLinkIncludingLane,
 			&positionOnNextLinkIncludingLane,
-			directionCurrentLinkX, directionCurrentLinkY,
-			directionNextLinkX, directionNextLinkY
+			CVector2D(directionCurrentLinkX, directionCurrentLinkY),
+			CVector2D(directionNextLinkX, directionNextLinkY)
 		) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
 		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
 			(uint32)((0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
@@ -105,8 +105,8 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
-		directionCurrentLinkX, directionCurrentLinkY,
-		directionNextLinkX, directionNextLinkY
+		CVector2D(directionCurrentLinkX, directionCurrentLinkY),
+		CVector2D(directionNextLinkX, directionNextLinkY)
 	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
 	pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
 		(0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve;
@@ -114,13 +114,9 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 	CVector directionCurrentLink(directionCurrentLinkX, directionCurrentLinkY, 0.0f);
 	CVector directionNextLink(directionNextLinkX, directionNextLinkY, 0.0f);
 	CCurves::CalcCurvePoint(
-		&positionOnCurrentLinkIncludingLane,
-		&positionOnNextLinkIncludingLane,
-		&directionCurrentLink,
-		&directionNextLink,
-		CCarCtrl::GetPositionAlongCurrentCurve(pVehicle),
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
-		&positionIncludingCurve,
-		&directionIncludingCurve
+		{ &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane },
+		{ &directionCurrentLink, &directionNextLink },
+		{ CCarCtrl::GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
+		{ &positionIncludingCurve, &directionIncludingCurve }
 	);
 }
