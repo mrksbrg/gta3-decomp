@@ -203,6 +203,12 @@ IsBetweenPathNodesAcrossRoad(CPed *ped)
 		ped->m_pNextPathNode != ped->m_pLastPathNode && ThePaths.TestCrossesRoad(ped->m_pNextPathNode, ped->m_pLastPathNode);
 }
 
+static bool
+AreInDifferentGangs(CPed *ped, CPed *stranger)
+{
+	return (ped->IsGangMember() || stranger->IsGangMember()) && ped->m_nPedType != stranger->m_nPedType;
+}
+
 bool
 CPed::WillChat(CPed *stranger)
 {
@@ -216,7 +222,7 @@ CPed::WillChat(CPed *stranger)
 		return true;
 	if (m_nPedType == PEDTYPE_CRIMINAL)
 		return false;
-	if ((IsGangMember() || stranger->IsGangMember()) && m_nPedType != stranger->m_nPedType)
+	if (AreInDifferentGangs(this, stranger))
 		return false;
 	return true;
 }
