@@ -57,6 +57,12 @@ RememberHorn(CPad *controller)
 	controller->bHornHistory[controller->iCurrHornHistory] = controller->GetHorn();
 }
 
+static bool
+IsPadPlayed(int16 pad)
+{
+	return !CRecordDataForGame::IsPlayingBack() && !CRecordDataForChase::ShouldThisPadBeLeftAlone(pad);
+}
+
 void CPad::Update(int16 pad)
 {
 	OldState = NewState;
@@ -179,7 +185,7 @@ void CPad::Update(int16 pad)
 
 				if ( (rterm_id>>4) == 7 ) // DUALSHOCK
 				{
-					if (!CRecordDataForGame::IsPlayingBack() && !CRecordDataForChase::ShouldThisPadBeLeftAlone(pad))
+					if (IsPadPlayed(pad))
 					{
 						ReadDualShock(NewState, rdata, paddata, rterm_id);
 					}
@@ -217,7 +223,7 @@ void CPad::Update(int16 pad)
 
 #ifdef GTA_PC_CONTROLS
 #if (defined GTA_PS2 || defined FIX_BUGS)
-	if (!CRecordDataForGame::IsPlayingBack() && !CRecordDataForChase::ShouldThisPadBeLeftAlone(pad))
+	if (IsPadPlayed(pad))
 #endif
 	{
 		NewState = ReconcileTwoControllersInput(PCTempKeyState, PCTempJoyState);

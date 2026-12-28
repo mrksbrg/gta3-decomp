@@ -3827,3 +3827,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CCam::Process_FollowCar_SA,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CCam::Process_FollowCar_SA,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,CCam::Process_FollowCar_SA,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,CPad::Update,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PadRead.cpp: CPad::Update differs
