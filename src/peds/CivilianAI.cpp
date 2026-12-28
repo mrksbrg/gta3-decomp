@@ -85,13 +85,19 @@ ReactToExplosion(CCivilianPed *civilian)
 	}
 }
 
+static bool
+IsAttackingSomeone(CCivilianPed *civilian)
+{
+	return civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
 static void
 LookAroundWhileBusy(CCivilianPed *civilian)
 {
 	if (civilian->m_objective == OBJECTIVE_GUARD_SPOT)
 		return;
 
-	if (civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+	if (IsAttackingSomeone(civilian)) {
 		if (civilian->m_pedInObjective && civilian->m_pedInObjective->IsPlayer())
 			return;
 	}
@@ -256,7 +262,7 @@ ReactToOtherThreat(CCivilianPed *civilian)
 		if (DaresToFight(civilian, threatPed)) {
 			if (HasEnoughWeapon(civilian, threatPed)) {
 				if (threatPed->IsPlayer() && FindPlayerPed()->m_pWanted->m_CurrentCops != 0) {
-					if (civilian->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || civilian->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+					if (IsAttackingSomeone(civilian)) {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 						dontGoToPhone = true;
 #endif
