@@ -199,6 +199,43 @@ WadeInWater(CPed *ped)
 	}
 }
 
+#ifdef GTA_PS2_STUFF
+static void
+KickUpDustWhenStopping(CPed *ped)
+{
+	CAnimBlendAssociation *runStopAsoc = NULL;
+	
+	if ( ped->IsPlayer() )
+	{	
+		runStopAsoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+		
+		if ( runStopAsoc == NULL )
+			runStopAsoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+	}
+	
+	if ( runStopAsoc != NULL && runStopAsoc->blendAmount > 0.1f )
+	{
+		{
+			CVector pos(0.0f, 0.0f, 0.0f);
+			ped->TransformToNode(pos, PED_FOOTL);
+				
+			pos.z -= 0.1f;
+			pos += ped->GetForward()*0.2f;
+			particleProduceFootDust(ped, pos, 0.02f, 1);
+		}
+
+		{
+			CVector pos(0.0f, 0.0f, 0.0f);
+			ped->TransformToNode(pos, PED_FOOTR);
+				
+			pos.z -= 0.1f;
+			pos += ped->GetForward()*0.2f;
+			particleProduceFootDust(ped, pos, 0.02f, 1);
+		}
+	}
+}
+#endif
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -221,36 +258,7 @@ CPed::PlayFootSteps(void)
 	}
 
 #ifdef GTA_PS2_STUFF
-	CAnimBlendAssociation *runStopAsoc = NULL;
-	
-	if ( IsPlayer() )
-	{	
-		runStopAsoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-		
-		if ( runStopAsoc == NULL )
-			runStopAsoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
-	}
-	
-	if ( runStopAsoc != NULL && runStopAsoc->blendAmount > 0.1f )
-	{
-		{
-			CVector pos(0.0f, 0.0f, 0.0f);
-			TransformToNode(pos, PED_FOOTL);
-				
-			pos.z -= 0.1f;
-			pos += GetForward()*0.2f;
-			particleProduceFootDust(this, pos, 0.02f, 1);
-		}
-
-		{
-			CVector pos(0.0f, 0.0f, 0.0f);
-			TransformToNode(pos, PED_FOOTR);
-				
-			pos.z -= 0.1f;
-			pos += GetForward()*0.2f;
-			particleProduceFootDust(this, pos, 0.02f, 1);
-		}
-	}
+	KickUpDustWhenStopping(this);
 #endif
 	
 
