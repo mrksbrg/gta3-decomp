@@ -109,6 +109,17 @@ FindColModel(CAutomobile *car)
 	return colModel;
 }
 
+static void
+MoveCarUnlessStatic(CAutomobile *car, float &brake, bool skipPhysics, const CarSituation &situation)
+{
+	if(skipPhysics){
+		ResetCollision(car);
+	}else{
+
+		MoveCarByPhysics(car, brake, situation);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -211,12 +222,7 @@ CAutomobile::ProcessControl(void)
 	// special control
 	UseSpecialControls(this);
 
-	if(skipPhysics){
-		ResetCollision(this);
-	}else{
-
-		MoveCarByPhysics(this, brake, { colModel, strongGrip1, strongGrip2 });
-	}
+	MoveCarUnlessStatic(this, brake, skipPhysics, { colModel, strongGrip1, strongGrip2 });
 
 
 
