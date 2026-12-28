@@ -228,6 +228,33 @@ ArrestOrFollowPlayer(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static void
+ChaseOrPatrol(CCopPed *cop)
+{
+	if (cop->IsPedInControl()) {
+		cop->CopAI();
+		/* switch (cop->m_nCopType)
+		{
+			case COP_FBI:
+				CopAI();
+				break;
+			case COP_SWAT:
+				CopAI();
+				break;
+			case COP_ARMY:
+				CopAI();
+				break;
+			default:
+				CopAI();
+				break;
+		} */
+	} else if (cop->InVehicle()) {
+		DriveOffOnPatrol(cop);
+	}
+	if (cop->IsPedInControl() || cop->m_nPedState == PED_DRIVING)
+		cop->ScanForCrimes();
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -272,28 +299,7 @@ CCopPed::ProcessControl(void)
 		}
 	}
 
-	if (IsPedInControl()) {
-		CopAI();
-		/* switch (m_nCopType)
-		{
-			case COP_FBI:
-				CopAI();
-				break;
-			case COP_SWAT:
-				CopAI();
-				break;
-			case COP_ARMY:
-				CopAI();
-				break;
-			default:
-				CopAI();
-				break;
-		} */
-	} else if (InVehicle()) {
-		DriveOffOnPatrol(this);
-	}
-	if (IsPedInControl() || m_nPedState == PED_DRIVING)
-		ScanForCrimes();
+	ChaseOrPatrol(this);
 
 	// They may have used goto to jump here in case of PED_ATTACK.
 	ArrestOrFollowPlayer(this, player);
