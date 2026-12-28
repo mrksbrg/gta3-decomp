@@ -512,7 +512,8 @@ def main():
             evidence += "\nNot-compared: " + detail.split(settings.NOT_COMPARED, 1)[1]
             print("Read the block behind the #if yourself: the compiler could not compare it.")
 
-    if not evidence and not lines_ok:  # neither of the two checks looked at a helper inside an #if
+    # neither of the two checks looked at a helper inside an #if. A recipe with a check of its own has compared it in every branch
+    if not evidence and not lines_ok and a.recipe not in own.RECIPES:
         why, there = wrapped.in_files(files)
         if why:
             say("settings", "FAIL: " + why)

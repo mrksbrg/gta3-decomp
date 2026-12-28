@@ -138,10 +138,14 @@ def in_files(files):
 
 
 def excused(commit):
-    """May this helper stay although no build here compiles it? Only in the trial, and if every branch says the same as before"""
+    """May this helper stay although no build here compiles it? In the trial, if every branch says the same as before, or with a recipe whose
+    own check has compared every branch, such as a command table with rows under an #if"""
     import guard
+    import own
     import trial
     recipe = re.search(r"(?m)^Recipe: (\S+)", guard.git("log", "-1", "--format=%B", commit) or "")
+    if recipe and recipe.group(1) in own.RECIPES:
+        return not own.problems(recipe.group(1), trial.files_of(commit + "^", commit), commit + "^", commit)
     return trial.allows(trial.LEFT_OUT, commit) and not trial.same_everywhere(trial.files_of(commit + "^", commit), commit + "^", commit, recipe.group(1) if recipe else "E")
 
 

@@ -19,6 +19,7 @@ import test_constants as values  # noqa: E402
 import test_oneof as chains  # noqa: E402
 import trial  # noqa: E402
 import unproven  # noqa: E402
+import wrapped  # noqa: E402
 
 FILE = "src/control/Some.cpp"
 CASES = {"J": (commands.OLD, commands.NEW, commands.FAULTS), "W": (values.OLD, values.NEW, values.FAULTS), "O": (chains.OLD, chains.NEW, chains.FAULTS)}
@@ -117,6 +118,18 @@ class Own(unittest.TestCase):
             self.assertNotEqual([], own.problems(r, []))
             self.assertNotEqual([], asked(r, "", "int a;\n", own.problems, r, ["src/control/New.cpp"]))
             self.assertNotEqual([], asked(r, "int a;\n", "int b;\n", own.problems, r, ["src/control/Some.h"]))
+
+    def test_rows_of_a_table_under_an_if_that_no_build_compiles(self):
+        def excused(new):
+            with mock.patch.object(guard, "git", lambda *a: "x\n\nRecipe: J\n"), mock.patch.object(trial, "files_of", lambda *a: [FILE]):
+                return asked("J", commands.OLD, new, wrapped.excused, "it")
+        self.assertIn("#ifdef LONG", commands.NEW)
+        self.assertTrue(excused(commands.NEW))
+        row, function = "#ifdef LONG\n\t{ COMMAND_STOP, Stop },\n#endif\n", "#ifdef LONG\nstatic int8\nStop"
+        for a, b in ((row, row.replace("LONG", "SHORT")), (row, row.replace("ifdef", "ifndef")), (row, "\t{ COMMAND_STOP, Stop },\n"), (row, ""), (function, function.replace("LONG", "SHORT")),
+                     (row, row.replace("Stop }", "Last }"))):
+            self.assertEqual(1, commands.NEW.count(a))
+            self.assertFalse(excused(commands.NEW.replace(a, b)), b)
 
     def test_step_asks(self):
         with open(os.path.join(guard.REPO, "tools", "refactoring", "step.py"), encoding="utf-8") as f:
