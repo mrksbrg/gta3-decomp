@@ -97,6 +97,18 @@ CheckRemoteCar(CAutomobile *car, bool &playerRemote)
 		playerRemote = true;
 }
 
+static CColModel *
+FindColModel(CAutomobile *car)
+{
+	CColModel *colModel;
+
+	if(car->bUsingSpecialColModel)
+		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
+	else
+		colModel = car->GetColModel();
+	return colModel;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -104,10 +116,7 @@ CAutomobile::ProcessControl(void)
 	CColModel *colModel;
 	float brake = 0.0f;
 
-	if(bUsingSpecialColModel)
-		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
-	else
-		colModel = GetColModel();
+	colModel = FindColModel(this);
 	bWarnedPeds = false;
 
 	// skip if the collision isn't for the current level
