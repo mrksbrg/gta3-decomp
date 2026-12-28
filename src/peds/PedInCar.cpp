@@ -230,6 +230,24 @@ ActAfterExit(CPed *ped, CVehicle *&veh, bool &startedToRun)
 	ChooseWhatToDoOutside(ped, veh, startedToRun);
 }
 
+static void
+StandOutsideCar(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+
+	ped->RestartNonPartialAnims();
+	ped->m_pVehicleAnim = nil;
+	CVector posFromZ = ped->GetPosition();
+	CPedPlacement::FindZCoorForPed(&posFromZ);
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->SetPosition(posFromZ);
+	CVehicle *veh = ped->m_pMyVehicle;
+	if (veh) {
+		LeaveVehicle(ped, veh);
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -261,19 +279,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 #endif
 
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
-
-	ped->RestartNonPartialAnims();
-	ped->m_pVehicleAnim = nil;
-	CVector posFromZ = ped->GetPosition();
-	CPedPlacement::FindZCoorForPed(&posFromZ);
-	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-	ped->SetPosition(posFromZ);
-	veh = ped->m_pMyVehicle;
-	if (veh) {
-		LeaveVehicle(ped, veh);
-	}
+	StandOutsideCar(ped, animAssoc);
 
 	if (ped->IsPlayer())
 		AudioManager.PlayerJustLeftCar();
