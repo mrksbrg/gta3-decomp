@@ -295,6 +295,12 @@ ScrollByHoveredButton(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 	}
 }
 
+static bool
+HasClickedScrollButton(CMenuManager *menu)
+{
+	return menu->m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_UP || (menu->m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_DOWN);
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -422,7 +428,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
 		PressHoveredScrollButton(this);
 	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
-		&& ((m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_UP || (m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_DOWN)))) {
+		&& (HasClickedScrollButton(this))) {
 		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
 	}
 
