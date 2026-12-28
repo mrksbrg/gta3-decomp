@@ -415,21 +415,27 @@ StandOnStoredGround(CPed *ped, float gravityEffect, CColPoint &intersectionPoint
 }
 
 static void
+FlattenNormal(CVector &sphereNormal)
+{
+	float normalLength;
+	normalLength = sphereNormal.Magnitude2D();
+	if (normalLength != 0.0f) {
+		sphereNormal.x = sphereNormal.x / normalLength;
+		sphereNormal.y = sphereNormal.y / normalLength;
+	}
+}
+
+static void
 FlattenNormals(CPed *ped, CColPoint *collidingPoints, int ourCollidedSpheres)
 {
 	if (ped->bWasStanding) {
 		CVector sphereNormal;
-		float normalLength;
 		for(int sphere = 0; sphere < ourCollidedSpheres; sphere++) {
 			sphereNormal = collidingPoints[sphere].normal;
 #ifdef VC_PED_PORTS
 			if (sphereNormal.z >= -1.0f || !ped->IsPlayer()) {
 #endif
-				normalLength = sphereNormal.Magnitude2D();
-				if (normalLength != 0.0f) {
-					sphereNormal.x = sphereNormal.x / normalLength;
-					sphereNormal.y = sphereNormal.y / normalLength;
-				}
+				FlattenNormal(sphereNormal);
 #ifdef VC_PED_PORTS
 			} else {
 				float speed = ped->m_vecMoveSpeed.Magnitude2D();
