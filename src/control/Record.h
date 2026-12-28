@@ -53,6 +53,7 @@ public:
 
 	static void Init(void);
 	static void SaveOrRetrieveDataForThisFrame(void);
+	static bool RecordFrameOfChase(void);
 	static void PlayBackCarPositions(void);
 	static void PlaceChaseCar(int32 i, float EndOfFrameTime);
 	static void ProcessRecordingKeys(void);

@@ -4137,3 +4137,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,W,SetChaosForLevel,src/core/Wanted.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Wanted.cpp:13 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-28,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearchNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathSearchNodes.cpp: CPathFind::FindNodeClosestToCoors differs
 2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-range.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CRecordDataForChase::SaveOrRetrieveDataForThisFrame,src/control/Record.cpp src/control/Record.h,identical,19.44.35230,d06a7ceb3560,

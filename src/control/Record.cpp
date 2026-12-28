@@ -215,6 +215,16 @@ WriteVector(int fid, const CVector &vec)
 	CFileMgr::Write(fid, gString, strlen(gString) - 1);
 }
 
+bool
+CRecordDataForChase::RecordFrameOfChase(void)
+{
+	if ((CTimer::GetFrameCounter() & 1) == 0)
+		StoreInfoForCar(pChaseCars[CurrentCar], &pBaseMemForCar[CurrentCar][CTimer::GetFrameCounter() / 2]);
+	if (CTimer::GetFrameCounter() < CHASE_SCENE_LENGTH_IN_FRAMES * 2)
+		return true;
+	return false;
+}
+
 void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 {
 	switch (Status) {
@@ -222,9 +232,7 @@ void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 		return;
 	case STATE_RECORD:
 	{
-		if ((CTimer::GetFrameCounter() & 1) == 0)
-			StoreInfoForCar(pChaseCars[CurrentCar], &pBaseMemForCar[CurrentCar][CTimer::GetFrameCounter() / 2]);
-		if (CTimer::GetFrameCounter() < CHASE_SCENE_LENGTH_IN_FRAMES * 2)
+		if (RecordFrameOfChase())
 			return;
 		CFileMgr::SetDir("data\\paths");
 		sprintf(gString, "chase%d.dat", CurrentCar);
