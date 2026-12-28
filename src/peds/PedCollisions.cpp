@@ -246,19 +246,13 @@ GoOnAfterCollision(CPed *ped, CEntity *obstacle, float neededTurn, float oldDest
 	}
 	if (ped->m_nPedState == PED_FLEE_POS) {
 		FleeFromObstacle(ped, obstacle);
-
-	} else {
-		if (ped->m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || ped->m_panicCounter > 10)) {
-			FleeAlongOtherPath(ped, obstacle);
-
-		} else {
-			if (neededTurn < DEGTORAD(60.0f)) {
-				if (FindWayAlongObstacle(ped, oldDestRot))
-					return true;
-			}
-		}
+		return false;
 	}
-	return false;
+	if (ped->m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || ped->m_panicCounter > 10)) {
+		FleeAlongOtherPath(ped, obstacle);
+		return false;
+	}
+	return neededTurn < DEGTORAD(60.0f) && FindWayAlongObstacle(ped, oldDestRot);
 }
 
 static bool
