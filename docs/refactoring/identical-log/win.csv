@@ -100,3 +100,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAdd.cpp: CPopulation::AddToPopulation differs; CPopulation::AddToPopulation is new
 2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,G,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,

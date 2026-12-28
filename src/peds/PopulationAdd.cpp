@@ -295,10 +295,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			break;
 
 		// Why no love for last gang member?!
-		if (i + 1 < pedAmount) {
-			if (HasNoGroundNearby(generatedCoors))
-				return;
-		}
+		if (i + 1 < pedAmount && HasNoGroundNearby(generatedCoors))
+			return;
 		bool farEnoughToAdd = true;
 		CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, playerCentreOfWorld);
 		if (!farEnoughToAdd)
