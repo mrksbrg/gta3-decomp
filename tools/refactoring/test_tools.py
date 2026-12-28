@@ -1720,6 +1720,33 @@ class CallOrder(unittest.TestCase):
         self.assertEqual(self.pairs("Use(Same(), gLast);"), [])
         self.assertEqual(self.pairs("Use(Same(), gLast);", "src/b.cpp"), [("Same", "=gLast")])
 
+    def test_what_only_reads(self):
+        """Shown by the function and all it calls, with no list kept by hand. Each planted fault has to be seen."""
+        import callorder
+        ped = "struct CPed { CPed *car; int in; bool Inside(void) { return in && car; } };\nCPed *gPed;\nint gN;\nint *gAt;\n"
+        good = "CPed *Player(void)\n{\n\treturn gPed;\n}\nCPed *Car(void)\n{\n\tCPed *ped = Player();\n\tif(ped && ped->Inside()) return ped->car;\n\treturn 0;\n}\n"
+
+        def why(text):
+            return callorder.effects_of({"src/a.cpp": ped + text}).clash(("", "Car"), ("", "Car"), "src/a.cpp")
+        self.assertEqual(why(good), "")
+        first = "CPed *ped = Player();"
+        for a, b in (("return gPed;", "gN++; return gPed;"),  # deep in what it calls
+                     ("return in && car;", "in = 1; return in && car;"),
+                     (first, first + " *gAt = 3;"), (first, first + " int *p = gAt; *p = 3;"), (first, first + " int *p = gAt; p[0] = 3;"),
+                     (first, first + " int n = 1, *p = gAt; p[1] = 3;"), (first, first + " int &r = gN; r = 3;"), (first, first + " do *gAt = 3; while(0);"),
+                     (first, first + " if(ped) *gAt = 3;"), (first, first + " ped->in = 0;"), (first, first + " *ped = *gPed;"), (first, first + " (*ped).in = 0;"),
+                     (first, first + " static int n = 0; n++;"), (first, first + " rand();"), (first, first + " Outside();"), (first, first + " delete ped;"),
+                     (first, first + " (*gCall)(1);"), (first, first + " (*ped->call)();")):
+            self.assertEqual(good.count(a) + ped.count(a), 1)
+            text = callorder.effects_of({"src/a.cpp": (ped + good).replace(a, b)})
+            self.assertTrue(text.of("", "Car", "src/a.cpp")[0], b)
+            if "rand" not in b:
+                self.assertTrue(text.clash(("", "Car"), ("", "Car"), "src/a.cpp"), b)
+        for b in (" int n = 1; n++;", " int a[2]; a[0] = 3;", " CPed *q = ped; q = gPed;", " float t = gN * (2 * gAt[0]);", " for(CPed *q = gPed; q; q = q->car) ;"):
+            self.assertEqual(why(good.replace(first, first + b)), "", b)
+        handed = "int Do(int (*fn)(int))\n{\n\treturn fn(1);\n}\n"
+        self.assertTrue(callorder.effects_of({"src/a.cpp": handed}).of("", "Do", "src/a.cpp")[0])
+
     def judge(self, before, after, text=None, names=("F",), function="F"):
         import callorder as c
         line = "Use(Next(), Deep());"
@@ -5403,6 +5430,12 @@ class Enums(unittest.TestCase):
 class EverySwitch(unittest.TestCase):
     CONFIG = "#define GTA3_PC_10 1\n#define GTA3_PC_11 2\n#define GTA_VERSION GTA3_PC_11\n#define FIX_BUGS // yes\n#ifndef VANILLA_DEFINES\n#endif // VANILLA_DEFINES\n"
 
+    def test_a_version_that_config_h_refuses(self):
+        import everyswitch
+        more = "#if defined(MIRRORS) && GTA_VERSION < GTA3_PC_10\n#error MIRRORS can't be\n#endif\n"
+        self.assertIn("#if defined(MIRRORS) && GTA_VERSION < GTA3_PC_10\n#undef MIRRORS\n#endif", everyswitch.hooked(self.CONFIG + more, [], ["GTA3_PC_10"]))
+        self.assertIn("#error MIRRORS", everyswitch.hooked(self.CONFIG + more, [], []))  # without other versions it stays as it is
+
     def defined(self, *flags):
         """What a small preprocessor (#if of names only) leaves of config.h with these flags."""
         import everyswitch
@@ -6504,7 +6537,7 @@ class StartValues(unittest.TestCase):
         import starts
         fine = logic.Harmless(("Say", "Step", "Punch", "End", "Move", "Later", "Use"))
         fine.places = {"Look": frozenset([1]), "Keep": frozenset([1])}
-        with mock.patch.object(starts, "bodies", lambda name, tip: [t for n, t in elsewhere if n == name]), mock.patch.object(logic, "takes_a_value", lambda name, k, tip: name not in setters), mock.patch.object(logic, "harmless", lambda names, *a: fine):
+        with mock.patch.object(starts, "bodies", lambda name, tip, least=0: [t for n, t in elsewhere if n == name]), mock.patch.object(logic, "takes_a_value", lambda name, k, tip: name not in setters), mock.patch.object(logic, "harmless", lambda names, *a: fine):
             return logic.check(["a.cpp"], texts_of={"a.cpp": (old or self.OLD, new)})
 
     def test_right(self):

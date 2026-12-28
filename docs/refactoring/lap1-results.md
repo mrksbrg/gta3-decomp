@@ -1,5 +1,26 @@
 # Results of the checks of lane lap1
 
+**YOUR FILES ARE BACK, start here** (2026-12-28 22:00, `backlog.csv`).
+
+- **You have:** `Ped.cpp`, `PedIK.cpp`, `PedChat.cpp`, `PedRoutes.cpp`, `Frontend.cpp`, `FrontEndControls.cpp`, `MenuScreensCustom.cpp`, `frontendoption.cpp` and `RoadBlocks.cpp`, with everything split from them, and the files of this lane as before. Cars, trains and collision are lane win's tonight, everything else is lane lap2's.
+- **New branch `campaign/lap1-13`:** from `campaign/win-52` (982663588), and merge master 4c341cb04 into it. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files; never merge that branch. `campaign/lap1-12` stays aside.
+- **All five new recipes hold for you,** J, W, O, V and R (below), and so does the relaxed rule of 26 December (`playbook.md`, *Not proven*). The four rules of `trial.py` don't.
+- **A small first step:** the unused `CPed *pedWeLook;` at line 534 of `PedWaitState.cpp` can go. The one at line 499 is used.
+- **Batches:** freeze a tip with 60 to 100 steps and push it; lane win plays it. The last one by 05:30. All of the night's steps go into one pull request.
+
+**Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, from the commit that brings this line or a later one, but keep your lane's own files there; never merge that branch. `step.py` takes the recipes from there on.
+
+- **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
+- **W, Value Table:** a `switch` that only gives constants becomes a table of values. `draft_valuetable.py` writes a first draft. First try: `PickupGoods.cpp` 9.02 to 9.36.
+- **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
+- **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
+- **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
+- **V, Shared Values, and R, Results in a Struct, are on, too** (2026-12-28 20:12): three or more values that a block takes (V) or gives back (R) go through a small struct, which only holds plain values. `playbook.md`, Recipes V and R.
+  - The struct stands in the `.cpp` file. A field that is a reference is refused, and so is a text in quotes as a value.
+  - V: write the values in the call, in braces. A struct variable that is filled first is refused if it takes arrays.
+  - What the old code read again each time, hand over as it was: the pointer `node`, not `*node`.
+  - The same block in a second function: Recipe D, with the struct that is there.
+
 **Code that the played build leaves out by an `#if` may be changed again** (2026-12-27 12:05, take the tools from campaign/win-01). Without equal machine code such a step goes in as not proven, if `everybranch.py` finds old and new the same in every branch of the `#if`s; `step.py` asks it by itself. That goes for lines, functions and whole files that the build leaves empty. If the script can't read the step, it is refused. The steps in `left-out-waits.csv` stay as they are: the owner has decided that.
 
 ## Rounds, newest first
