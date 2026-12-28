@@ -134,17 +134,23 @@ HasJustWaitedTooLong(CVehicle *pVehicle)
 }
 
 static void
+ReverseOutOfJam(CVehicle *pVehicle)
+{
+	pVehicle->SetStatus(STATUS_PHYSICS);
+	CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 400;
+}
+
+static void
 LeaveJamAfterLongWait(CVehicle *pVehicle)
 {
 	if ((pVehicle->m_randomSeed & 7) == 0){
 		if (HasJustWaitedTooLong(pVehicle) &&
 		  pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE &&
 		  !CTrafficLights::ShouldCarStopForBridge(pVehicle)){
-			pVehicle->SetStatus(STATUS_PHYSICS);
-			CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 400;
+			ReverseOutOfJam(pVehicle);
 		}
 	}
 }
