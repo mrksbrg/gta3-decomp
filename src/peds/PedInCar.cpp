@@ -753,20 +753,31 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 }
 
 static bool
-IsChangingSeat(CPed *ped)
+IsMovingInCar(CPed *ped)
 {
 	return RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_GET_IN_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_GET_IN_LO_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LO_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_RHS)
-		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_LO_RHS)
-		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_LO_RHS);
+}
+
+static bool
+IsMovingInVanOrCoach(CPed *ped)
+{
+	return RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_GET_IN_REAR_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_GET_IN_REAR_RHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_LHS)
 		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_RHS);
+}
+
+static bool
+IsChangingSeat(CPed *ped)
+{
+	return IsMovingInCar(ped) || IsMovingInVanOrCoach(ped);
 }
 
 static CVector
