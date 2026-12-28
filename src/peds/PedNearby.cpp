@@ -208,6 +208,12 @@ GetRadiusToAvoid(CEntity *object)
 	return radius;
 }
 
+static bool
+IsAtPhone(CPed *ped, CEntity *object)
+{
+	return ped->bRunningToPhone && gPhoneInfo.PhoneAtThisPosition(object->GetPosition());
+}
+
 void
 CPed::CheckAroundForPossibleCollisions(void)
 {
@@ -223,10 +229,8 @@ CPed::CheckAroundForPossibleCollisions(void)
 	CWorld::FindObjectsInRange(ourCentre, 10.0f, true, &maxObject, 6, objects, false, true, false, true, false);
 	for (int i = 0; i < maxObject; i++) {
 		CEntity *object = objects[i];
-		if (bRunningToPhone) {
-			if (gPhoneInfo.PhoneAtThisPosition(object->GetPosition()))
-				break;
-		}
+		if (IsAtPhone(this, object))
+			break;
 		objCentre = object->GetBoundCentre();
 		float radius = GetRadiusToAvoid(object);
 
