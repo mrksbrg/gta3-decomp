@@ -559,6 +559,39 @@ build leaves out has only the comparison of the texts, on every computer, and th
 
 ---
 
+## Recipe L - Row Table
+
+**A draft. The owner has not adopted it; step.py takes it only with `GTA3_DRAFT_RECIPES=L`, on a branch for drafts.**
+
+**Use when:** each case of a `switch`, or each line of a chain of name comparisons, does the same with other constants, and there is more than one of them per case.
+One constant per case: Recipe W.
+
+**How:** a struct with the label first, one row per label, constants copied word for word, and a loop that looks for the row:
+
+```cpp
+static const tWetSurface aWetSurfaces[] = {
+	{ SURFACE_TARMAC, 0.25f },
+	{ SURFACE_GRASS, 0.4f },
+};
+...
+	for(const tWetSurface &surface : aWetSurfaces)
+		if(surface.surfaceType == surfaceType)
+			return 1.0f - CWeather::WetRoads*surface.slipperiness;
+
+	return 1.0f;
+```
+
+The code behind the loop is the old `default`. Names keep their order. A table of texts by number may stand in front of a smaller switch
+(`message = aMessages[choice]`), if the number comes from `CGeneral::GetRandomNumber() % N`.
+
+**Not when** a case runs on into the next one, is left from its middle or holds a `goto`, or a value is no constant.
+
+**The check:** `rowtable.py` writes down for each label what the old code runs up to the end of the function, and what the new code runs with the constants of that
+row; they have to be the same, word for word, also for everything else, for every way to choose the `#if` lines. On Windows the compiler also confirms that the table
+is made of constants and that no constant changes its type or value on its way. **It does not run the code**: that is left to the games.
+
+---
+
 ## Recipe O - One of These
 
 It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 28 December 2026.

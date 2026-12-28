@@ -48,12 +48,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import rowtable  # noqa: E402
 import trial  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
 RECIPES = set("EPGDCMSATJWOVR")  # T, J, W and O exist only under this rule
+if rowtable.on():  # a draft, not adopted
+    RECIPES.add(rowtable.RECIPE)
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them
