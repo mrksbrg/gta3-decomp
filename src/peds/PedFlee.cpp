@@ -214,6 +214,15 @@ TurnFromEdge(CPed *ped)
 }
 
 static void
+TurnTheShortWay(float &angle, float rotation)
+{
+	if (rotation - PI > angle)
+		angle += TWOPI;
+	else if (PI + rotation < angle)
+		angle -= TWOPI;
+}
+
+static void
 TurnFromCollidingThing(CPed *ped)
 {
 	double collidingThingPriorityMult = (double)(ped->m_collidingThingTimer - CTimer::GetTimeInMilliseconds()) * 2.0 / 2500;
@@ -244,10 +253,7 @@ TurnFromCollidingThing(CPed *ped)
 
 			float angleToFleeBoth = (angleToFleeCollidingThing + angleToFleeEntity) * 0.5f;
 
-			if (ped->m_fRotationDest - PI > angleToFleeBoth)
-				angleToFleeBoth += TWOPI;
-			else if (PI + ped->m_fRotationDest < angleToFleeBoth)
-				angleToFleeBoth -= TWOPI;
+			TurnTheShortWay(angleToFleeBoth, ped->m_fRotationDest);
 	
 			ped->m_fRotationDest = (1.0f - collidingThingPriorityMult) * ped->m_fRotationDest + collidingThingPriorityMult * angleToFleeBoth;
 		} else {
@@ -306,10 +312,7 @@ CPed::Flee(void)
 
 		m_fRotationDest = CGeneral::LimitRadianAngle(angleToFleeFromPos);
 
-		if (m_fRotationCur - PI > m_fRotationDest)
-			m_fRotationDest += TWOPI;
-		else if (PI + m_fRotationCur < m_fRotationDest)
-			m_fRotationDest -= TWOPI;
+		TurnTheShortWay(m_fRotationDest, m_fRotationCur);
 	}
 
 	if (CTimer::GetTimeInMilliseconds() & 0x20) {
@@ -326,9 +329,6 @@ CPed::Flee(void)
 
 	m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-	if (m_fRotationCur - PI > m_fRotationDest)
-		m_fRotationDest += TWOPI;
-	else if (PI + m_fRotationCur < m_fRotationDest)
-		m_fRotationDest -= TWOPI;
+	TurnTheShortWay(m_fRotationDest, m_fRotationCur);
 
 }
