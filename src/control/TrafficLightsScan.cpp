@@ -110,25 +110,32 @@ SetLightTypeOfLinks(CEntity *light)
 	}
 }
 
+static void
+ScanForLightsInSector(CPtrList &list)
+{
+	CPtrNode *node;
+
+	for(node = list.first; node; node = node->next){
+		CEntity *light = (CEntity*)node->item;
+		if(light->GetModelIndex() != MI_TRAFFICLIGHTS)
+			continue;
+
+		// Check cars
+		SetLightTypeOfLinks(light);
+
+		// Check peds
+		MarkCrossingsAtLight(light);
+	}
+}
+
 void
 CTrafficLights::ScanForLightsOnMap(void)
 {
 	int x, y;
-	CPtrNode *node;
 
 	for(x = 0; x < NUMSECTORS_X; x++)
 	for(y = 0; y < NUMSECTORS_Y; y++){
 		CPtrList &list = CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES];
-		for(node = list.first; node; node = node->next){
-			CEntity *light = (CEntity*)node->item;
-			if(light->GetModelIndex() != MI_TRAFFICLIGHTS)
-				continue;
-
-			// Check cars
-			SetLightTypeOfLinks(light);
-
-			// Check peds
-			MarkCrossingsAtLight(light);
-		}
+		ScanForLightsInSector(list);
 	}
 }
