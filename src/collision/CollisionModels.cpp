@@ -49,15 +49,6 @@ TransformSpheres(const CColModel &model, const CMatrix &matrix, CColSphere *sphe
 }
 #endif
 
-#ifndef VU_COLLISION
-static void
-TransformLines(const CColModel &model, const CMatrix &matrix, CColLine *lines)
-{
-	for(int i = 0; i < model.numLines; i++)
-		lines[i].Set(matrix * model.lines[i].p0, matrix * model.lines[i].p1);
-}
-#endif
-
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -406,7 +397,8 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 
 	// transform modelA's spheres and lines to B space
 	TransformSpheres(modelA, matAB, aSpheresA);
-	TransformLines(modelA, matAB, aLinesA);
+	for(i = 0; i < modelA.numLines; i++)
+		aLinesA[i].Set(matAB * modelA.lines[i].p0, matAB * modelA.lines[i].p1);
 
 	// Test them against model B's bounding volumes
 	int numSpheresA = 0;
