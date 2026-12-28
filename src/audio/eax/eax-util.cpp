@@ -37,6 +37,14 @@ static float BlendLinear(float start, float finish, float flInvRatio, float flRa
 		return (start * flInvRatio) + (finish * flRatio);
 }
 
+static long BlendLevel(long start, long finish, float flInvRatio, float flRatio)
+{
+	if (start == finish)
+		return start;
+	else
+		return (int)( ((float)start * flInvRatio) + ((float)finish * flRatio) );
+}
+
 /*
 	EAX3ListenerInterpolate
 	lpStart			- Initial EAX 3 Listener parameters
@@ -84,22 +92,13 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	lpResult->flEnvironmentDiffusion = BlendLinear(lpStart->flEnvironmentDiffusion, lpFinish->flEnvironmentDiffusion, flInvRatio, flRatio);
 	
 	// Room
-	if (lpStart->lRoom == lpFinish->lRoom)
-		lpResult->lRoom = lpStart->lRoom;
-	else
-		lpResult->lRoom = (int)( ((float)lpStart->lRoom * flInvRatio) + ((float)lpFinish->lRoom * flRatio) );
+	lpResult->lRoom = BlendLevel(lpStart->lRoom, lpFinish->lRoom, flInvRatio, flRatio);
 	
 	// Room HF
-	if (lpStart->lRoomHF == lpFinish->lRoomHF)
-		lpResult->lRoomHF = lpStart->lRoomHF;
-	else
-		lpResult->lRoomHF = (int)( ((float)lpStart->lRoomHF * flInvRatio) + ((float)lpFinish->lRoomHF * flRatio) );
+	lpResult->lRoomHF = BlendLevel(lpStart->lRoomHF, lpFinish->lRoomHF, flInvRatio, flRatio);
 	
 	// Room LF
-	if (lpStart->lRoomLF == lpFinish->lRoomLF)
-		lpResult->lRoomLF = lpStart->lRoomLF;
-	else
-		lpResult->lRoomLF = (int)( ((float)lpStart->lRoomLF * flInvRatio) + ((float)lpFinish->lRoomLF * flRatio) );
+	lpResult->lRoomLF = BlendLevel(lpStart->lRoomLF, lpFinish->lRoomLF, flInvRatio, flRatio);
 	
 	// Decay Time
 	lpResult->flDecayTime = BlendLogarithmic(lpStart->flDecayTime, lpFinish->flDecayTime, flInvRatio, flRatio);
@@ -111,10 +110,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	lpResult->flDecayLFRatio = BlendLogarithmic(lpStart->flDecayLFRatio, lpFinish->flDecayLFRatio, flInvRatio, flRatio);
 	
 	// Reflections
-	if (lpStart->lReflections == lpFinish->lReflections)
-		lpResult->lReflections = lpStart->lReflections;
-	else
-		lpResult->lReflections = (int)( ((float)lpStart->lReflections * flInvRatio) + ((float)lpFinish->lReflections * flRatio) );
+	lpResult->lReflections = BlendLevel(lpStart->lReflections, lpFinish->lReflections, flInvRatio, flRatio);
 	
 	// Reflections Delay
 	if (lpStart->flReflectionsDelay == lpFinish->flReflectionsDelay)
@@ -147,10 +143,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 		lpResult->vReflectionsPan.z = FinalVector.z + (flInvRatio * (StartVector.z - FinalVector.z));
 	
 	// Reverb
-	if (lpStart->lReverb == lpFinish->lReverb)
-		lpResult->lReverb = lpStart->lReverb;
-	else
-		lpResult->lReverb = (int)( ((float)lpStart->lReverb * flInvRatio) + ((float)lpFinish->lReverb * flRatio) );
+	lpResult->lReverb = BlendLevel(lpStart->lReverb, lpFinish->lReverb, flInvRatio, flRatio);
 	
 	// Reverb Delay
 	if (lpStart->flReverbDelay == lpFinish->flReverbDelay)
