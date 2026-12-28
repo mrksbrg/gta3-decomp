@@ -167,6 +167,21 @@ KeepsFightAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGr
 	return false;
 }
 
+static void
+ChangeMoveAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse)
+{
+	ped->m_nStoredMoveState = ped->m_nMoveState;
+	if (IsMovingOnFoot(ped)) {
+		FadePartialAnims(ped);
+	}
+
+	StartMoveAnim(ped, animAssoc, animGroupToUse);
+
+	if (animAssoc) {
+		SetSpeedOfMoveAnim(ped, animAssoc);
+	}
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -188,16 +203,7 @@ CPed::SetMoveAnim(void)
 			return;
 	}
 	if (!animAssoc) {
-		m_nStoredMoveState = m_nMoveState;
-		if (IsMovingOnFoot(this)) {
-			FadePartialAnims(this);
-		}
-
-		StartMoveAnim(this, animAssoc, animGroupToUse);
-
-		if (animAssoc) {
-			SetSpeedOfMoveAnim(this, animAssoc);
-		}
+		ChangeMoveAnim(this, animAssoc, animGroupToUse);
 	}
 }
 
