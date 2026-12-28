@@ -73,6 +73,19 @@ CollectPedsOfSector(CPed *me, int x, int y)
 	}
 }
 
+static void
+CheckIfPedIsFar(CPed *ped, CPed *nearPed, bool &removePed)
+{
+	if (nearPed) {
+		if (nearPed->IsPointerValid()) {
+			float distSqr = (ped->GetPosition() - nearPed->GetPosition()).MagnitudeSqr2D();
+			if (distSqr > 900.0f)
+				removePed = true;
+		} else
+			removePed = true;
+	}
+}
+
 void
 CPed::BuildPedLists(void)
 {
@@ -107,14 +120,7 @@ CPed::BuildPedLists(void)
 	} else {
 		for(int i = 0; i < ARRAY_SIZE(m_nearPeds); ) {
 			bool removePed = false;
-			if (m_nearPeds[i]) {
-				if (m_nearPeds[i]->IsPointerValid()) {
-					float distSqr = (GetPosition() - m_nearPeds[i]->GetPosition()).MagnitudeSqr2D();
-					if (distSqr > 900.0f)
-						removePed = true;
-				} else
-					removePed = true;
-			}
+			CheckIfPedIsFar(this, m_nearPeds[i], removePed);
 
 			assert(i == ARRAY_SIZE(m_nearPeds) - 1 || m_nearPeds[i] || !m_nearPeds[i+1]); // ensure nil comes after nil
 
