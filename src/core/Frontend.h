@@ -817,6 +817,8 @@ public:
 	void DeleteGameOfSlot();
 	void SaveGameOfSlot();
 	void ProcessButtonPresses();
+	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();
 	static void RequestFrontEndStartUp();

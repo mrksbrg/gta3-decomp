@@ -526,6 +526,9 @@ public:
 
 	void SetModelIndex(uint32 mi);
 	void ProcessControl(void);
+	void CollideWithObject(CEntity *collidingEnt);
+	void CollideWithVehicle(CEntity *collidingEnt);
+	void BumpIntoPed(CEntity *collidingEnt);
 	void Teleport(CVector);
 	void PreRender(void);
 	void Render(void);
