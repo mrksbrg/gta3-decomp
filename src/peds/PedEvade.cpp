@@ -254,6 +254,14 @@ IsStayingOnFeet(CPed *ped, bool handsUp)
 	return handsUp || !ped->IsPlayer() && ped->m_pedStats->m_flags & STAT_NO_DIVE;
 }
 
+static void
+StartDive(CPed *ped)
+{
+	ped->SetPedState(PED_DIVE_AWAY);
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_EVADE_DIVE, 8.0f);
+	animAssoc->SetFinishCallback(CPed::PedEvadeCB, ped);
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -343,9 +351,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		ClearLookFlag();
 		ClearAimFlag();
 		SetStoredState();
-		SetPedState(PED_DIVE_AWAY);
-		animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_EVADE_DIVE, 8.0f);
-		animAssoc->SetFinishCallback(PedEvadeCB, this);
+		StartDive(this);
 	}
 
 	if (reason->IsVehicle() && m_nPedType == PEDTYPE_COP) {
