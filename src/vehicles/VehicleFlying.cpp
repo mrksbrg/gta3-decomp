@@ -70,21 +70,6 @@ ChooseHeliMoveResistance(CVehicle *vehicle, CVector &vecMoveResistance)
 		vecMoveResistance = vecRCHeliMoveRes;
 }
 
-static float
-FindRollOfPlane(eFlightModel flightModel, float fSteerLR)
-{
-	float fRollAccel;
-	if (flightModel == FLIGHT_MODEL_RCPLANE) {
-		float fDirectionMultiplier = CPad::GetPad(0)->GetLookRight();
-		if (CPad::GetPad(0)->GetLookLeft())
-			fDirectionMultiplier = -1;
-		fRollAccel = (0.5f * fDirectionMultiplier + fSteerLR) * fRCRollMult;
-	}
-	else
-		fRollAccel = fSteerLR * fSeaRollMult;
-	return fRollAccel;
-}
-
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -121,7 +106,15 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 		fYawAccel = fSeaRudderMult * fYaw * Abs(fYaw) + fSeaYawMult * fSteerLR * fForwSpeed;
 	ApplyTurnForce(fYawAccel * GetRight() * m_fTurnMass * CTimer::GetTimeStep(), vecTail);
 
-	float fRollAccel = FindRollOfPlane(flightModel, fSteerLR);
+	float fRollAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE) {
+		float fDirectionMultiplier = CPad::GetPad(0)->GetLookRight();
+		if (CPad::GetPad(0)->GetLookLeft())
+			fDirectionMultiplier = -1;
+		fRollAccel = (0.5f * fDirectionMultiplier + fSteerLR) * fRCRollMult;
+	}
+	else
+		fRollAccel = fSteerLR * fSeaRollMult;
 	ApplyTurnForce(GetRight() * fRollAccel * fForwSpeed * m_fTurnMass * CTimer::GetTimeStep(), GetUp());
 
 	CVector vecFRight = CrossProduct(GetForward(), CVector(0.0f, 0.0f, 1.0f));
