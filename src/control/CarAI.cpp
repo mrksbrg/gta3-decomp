@@ -213,15 +213,21 @@ IsStillNearPlayer(CVehicle *pVehicle)
 }
 
 static void
-RamPlayerFromFarAway(CVehicle *pVehicle)
+ApproachPlayer(CVehicle *pVehicle, eCarMission closeMission)
 {
 	if (CanDriveStraightAtPlayer(pVehicle)) {
-		pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_CLOSE;
+		pVehicle->AutoPilot.m_nCarMission = closeMission;
 		TurnOnSiren(pVehicle);
 	}
 	if (IsChaseOver(pVehicle)) {
 		GiveUpChase(pVehicle);
 	}
+}
+
+static void
+RamPlayerFromFarAway(CVehicle *pVehicle)
+{
+	ApproachPlayer(pVehicle, MISSION_RAMPLAYER_CLOSE);
 }
 
 static void
@@ -254,13 +260,7 @@ RamPlayerNearby(CVehicle *pVehicle)
 static void
 BlockPlayerFromFarAway(CVehicle *pVehicle)
 {
-	if (CanDriveStraightAtPlayer(pVehicle)) {
-		pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKPLAYER_CLOSE;
-		TurnOnSiren(pVehicle);
-	}
-	if (IsChaseOver(pVehicle)) {
-		GiveUpChase(pVehicle);
-	}
+	ApproachPlayer(pVehicle, MISSION_BLOCKPLAYER_CLOSE);
 }
 
 static void
