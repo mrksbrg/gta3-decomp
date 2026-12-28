@@ -126,12 +126,18 @@ ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 	}
 }
 
+static bool
+HasJustWaitedTooLong(CVehicle *pVehicle)
+{
+	return CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 30000 &&
+		CTimer::GetPreviousTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission <= 30000;
+}
+
 static void
 LeaveJamAfterLongWait(CVehicle *pVehicle)
 {
 	if ((pVehicle->m_randomSeed & 7) == 0){
-		if (CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 30000 &&
-		  CTimer::GetPreviousTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission <= 30000 &&
+		if (HasJustWaitedTooLong(pVehicle) &&
 		  pVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE &&
 		  !CTrafficLights::ShouldCarStopForBridge(pVehicle)){
 			pVehicle->SetStatus(STATUS_PHYSICS);
