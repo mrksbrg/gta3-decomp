@@ -276,6 +276,24 @@ CMenuManager::HoverColumn()
 	}
 }
 
+static void
+HoverAction(CMenuManager *menu, int i)
+{
+	if (menu->m_nOptionMouseHovering != i && menu->m_nCurrExLayer == HOVEROPTION_LIST)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+	menu->m_nOptionMouseHovering = i;
+	if (menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY) {
+		menu->m_nCurrExLayer = HOVEROPTION_LIST;
+		menu->m_nSelectedListRow = i;
+
+		// why different number for 3rd column hovering X?? menu function is a mess
+		menu->HoverColumn();
+	}
+	// what??
+	ClickAction(menu, i);
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -340,19 +358,7 @@ CMenuManager::DrawControllerSetupScreen()
 			m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
 
 			if (m_nMousePosY > MENU_Y(i * rowHeight + yStart) && m_nMousePosY < MENU_Y(i * rowHeight + optionYBottom)) {
-					if (m_nOptionMouseHovering != i && m_nCurrExLayer == HOVEROPTION_LIST)
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-					m_nOptionMouseHovering = i;
-					if (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY) {
-						m_nCurrExLayer = HOVEROPTION_LIST;
-						m_nSelectedListRow = i;
-
-						// why different number for 3rd column hovering X?? this function is a mess
-						HoverColumn();
-					}
-					// what??
-					ClickAction(this, i);
+					HoverAction(this, i);
 			}
 		}
 		if (m_nSelectedListRow != i)
