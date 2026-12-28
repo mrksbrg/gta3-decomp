@@ -555,17 +555,16 @@ ConfirmOption(CMenuManager *menu, bool &optionSelected)
 static void
 LeaveMenuPage(CMenuManager *menu, bool &goBack)
 {
-	if (menu->m_nCurrScreen != MENUPAGE_START_MENU) {
-		if (isPlainTextScreen(menu->m_nCurrScreen)) {
-			if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
-				goBack = true;
-			}
-		} else {
-			if (IsMenuLeft(menu->m_nCurrScreen)) {
-				menu->m_bShowMouse = false;
-				goBack = true;
-			}
+	if (menu->m_nCurrScreen == MENUPAGE_START_MENU)
+		return;
+
+	if (isPlainTextScreen(menu->m_nCurrScreen)) {
+		if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
+			goBack = true;
 		}
+	} else if (IsMenuLeft(menu->m_nCurrScreen)) {
+		menu->m_bShowMouse = false;
+		goBack = true;
 	}
 }
 
