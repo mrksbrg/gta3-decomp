@@ -847,3 +847,4 @@ lap2-845,src/weapons/BulletInfo.cpp,"smell one function moves the bullet, counts
 lap2-846,src/core/GameTidy.cpp,smell the tidy-up of memory asks the same question three times and does three jobs,2026-12-28 06:43,55582498d5,8.54,0,2026-12-28 06:45,151542246b,8.54,undone,9.2
 lap2-847,src/core/CamHeight.cpp,smell one function decides everything about the height of the camera,2026-12-28 06:45,0b924f5214,7.14,4,2026-12-28 06:49,d258cbecc6,7.45,kept,7.4
 lap2-848,src/weapons/BulletInfo.cpp,smell one function moves the bullet and decides what it does to the thing that it hits,2026-12-28 06:49,4ef8eb94f8,9.84,0,2026-12-28 06:52,cc1d21b783,9.84,undone,10.0
+lap2-849,src/collision/CollisionModels.cpp,"smell one function does every kind of collision of two models, twice",2026-12-28 06:54,7b45192266,5.77,,,,,open,5.95
