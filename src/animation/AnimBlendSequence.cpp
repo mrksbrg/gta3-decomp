@@ -187,21 +187,24 @@ CAnimBlendSequence::RemoveUncompressedData(void)
 }
 
 #ifdef USE_CUSTOM_ALLOCATOR
+static bool
+MoveFrames(void *&frames)
+{
+	void *newaddr = gMainHeap.MoveMemory(frames);
+	if(newaddr != frames){
+		frames = newaddr;
+		return true;
+	}
+	return false;
+}
+
 bool
 CAnimBlendSequence::MoveMemory(void)
 {
 	if(keyFrames){
-		void *newaddr = gMainHeap.MoveMemory(keyFrames);
-		if(newaddr != keyFrames){
-			keyFrames = newaddr;
-			return true;
-		}
+		return MoveFrames(keyFrames);
 	}else if(keyFramesCompressed){
-		void *newaddr = gMainHeap.MoveMemory(keyFramesCompressed);
-		if(newaddr != keyFramesCompressed){
-			keyFramesCompressed = newaddr;
-			return true;
-		}
+		return MoveFrames(keyFramesCompressed);
 	}
 	return false;
 }
