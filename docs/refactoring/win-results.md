@@ -13,8 +13,16 @@
   - What the old code read again each time, hand over as it was: the pointer `node`, not `*node`.
   - The same block in a second function: Recipe D, with the struct that is there.
 
+**Round 53 passed** (2026-12-29 00:10), 188 of 188: 51 steps of lane win on top of campaign/win-52, in files lent by lanes mac and lap2. Nothing has to be undone.
+
+- **24 files are better, 10 of them at 10 now;** together 10.45 points. By recipe: E 26, D 5, P 5, W 5, V 4, G 3, A 2, O 1. All steps with the new recipes (W, V, O) stay.
+- **Twelve more steps were taken back before the round:** three series of Recipe A about long argument lists in the car traffic, whose last step the check refused, so that the score didn't rise.
+- **Not proven, read by eye:** 6e8a9f1db, 424986c81, 85e325199, 032d89fc5, a495fe2ef, 58fe81501, a1afd636a, deba9d809, 11c02d062, 1b25c4510, 954ca1868, eb83cd4af and 840c58539; and the tables and chains c568983f7, e055dd983, 737db3a6a, 17eb76af3, 19911dea8 and 1660e6c3f.
+- **No file was split. Nothing breaks** in 185 build settings.
+
 ## Rounds, newest first
 
+- 2026-12-29 00:05 PASSED, round 53: campaign/win-53 at 61015660da29c09745aeb35a5a2db41a03ad5a91, merged with master 4c341cb04b00ed23e46621cac64c44ede6dcc86d, 188 of 188, the merged src/ is tree 38358482069e6b5977368b57caed06f8333f0ce1
 - 2026-12-25 11:40 PASSED TOGETHER: campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, campaign/mac-05 at c8659825fd6a971d87b274948fe6b8a26a4e9b83, campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17 and campaign/lap2-18 at 874db64eec33a6863e0e4e23adf7d48440f19a76, merged in this order with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree 49ea6e94bdf9904462bb54d35608931c92d9da11. On the way, not played by itself: lap1-08 + mac-05 is tree b70739ab95828068c7ee0b1a9fb16eec56162b64, + win-02 is tree e2d480126ef9cc151d3d36883992e13aa3f471df. A merge of master into one of these branches needs no new round if its src/ holds nothing but these parts.
 - 2026-12-25 10:54 PASSED: campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17, merged with campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, which holds master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree cc8754935121664eca5bb07f707167667d766468. It changes nothing on campaign/win-01, where the revert 016c392d stays
 
@@ -30,3 +38,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | Commit or range | What | Checked by | Result |
 |---|---|---|---|
 | `ec8bc39282a601906d978033084cf6ae71412738` | refactor(EmergencyPed): simplify CEmergencyPed::MedicAI | identical code, and the replay of 040e3381..6990df7f | passed: a run that differed once was blamed on it by mistake, see odd-runs.csv |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..61015660da29c09745aeb35a5a2db41a03ad5a91` | 140 commits | all 188 runs, merged with master only | passed |
