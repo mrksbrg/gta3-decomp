@@ -86,6 +86,17 @@ LeaveUpsideDownCarWithPassengers(CAutomobile *car)
 	}
 }
 
+static void
+CheckRemoteCar(CAutomobile *car, bool &playerRemote)
+{
+	BlowUpRcCarByButton(car);
+
+	BlowUpRcBanditIfLost(car);
+
+	if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == car)
+		playerRemote = true;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -140,12 +151,7 @@ CAutomobile::ProcessControl(void)
 	bool playerRemote = false;
 	switch(GetStatus()){
 	case STATUS_PLAYER_REMOTE:
-		BlowUpRcCarByButton(this);
-
-		BlowUpRcBanditIfLost(this);
-
-		if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == this)
-			playerRemote = true;
+		CheckRemoteCar(this, playerRemote);
 		// fall through
 	case STATUS_PLAYER:
 		ProcessPlayerControl(this, playerRemote);
