@@ -418,6 +418,20 @@ CanStartWandering(CPed *ped)
 	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && ped->m_objective == OBJECTIVE_NONE;
 }
 
+static bool
+IsNearNextPathNode(CPed *ped)
+{
+	if (ped->bFindNewNodeAfterStateRestore) {
+		if (ped->m_pNextPathNode) {
+			CVector diff = ped->m_pNextPathNode->GetPosition() - ped->GetPosition();
+			if (diff.MagnitudeSqr() < sq(7.0f)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 static void
 ReturnToLastState(CPed *ped)
 {
@@ -428,14 +442,9 @@ ReturnToLastState(CPed *ped)
 		case PED_WANDER_PATH:
 			ped->SetPedState(PED_WANDER_PATH);
 			ped->bIsRunning = false;
-			if (ped->bFindNewNodeAfterStateRestore) {
-				if (ped->m_pNextPathNode) {
-					CVector diff = ped->m_pNextPathNode->GetPosition() - ped->GetPosition();
-					if (diff.MagnitudeSqr() < sq(7.0f)) {
-						ped->SetMoveState(PEDMOVE_WALK);
-						break;
-					}
-				}
+			if (IsNearNextPathNode(ped)) {
+				ped->SetMoveState(PEDMOVE_WALK);
+				break;
 			}
 			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
 			break;
