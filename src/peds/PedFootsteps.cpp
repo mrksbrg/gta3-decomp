@@ -111,6 +111,17 @@ CountBloodyFootprints(CPed *ped)
 }
 
 static void
+UseUpBlood(CPed *ped)
+{
+	if (ped->m_bloodyFootprintCountOrDeathTime <= 20) {
+		ped->m_bloodyFootprintCountOrDeathTime = 0;
+		ped->bDoBloodyFootprints = false;
+	} else {
+		ped->m_bloodyFootprintCountOrDeathTime -= 20;
+	}
+}
+
+static void
 LeaveBloodyFootprint(CPed *ped, CVector &footPos, const CVector &forward)
 {
 	CVector2D top(forward * 0.26f);
@@ -121,12 +132,7 @@ LeaveBloodyFootprint(CPed *ped, CVector &footPos, const CVector &forward)
 		right.x, right.y,
 		255, 255, 0, 0, 4.0f, 3000.0f, 1.0f);
 
-	if (ped->m_bloodyFootprintCountOrDeathTime <= 20) {
-		ped->m_bloodyFootprintCountOrDeathTime = 0;
-		ped->bDoBloodyFootprints = false;
-	} else {
-		ped->m_bloodyFootprintCountOrDeathTime -= 20;
-	}
+	UseUpBlood(ped);
 }
 
 static void
