@@ -772,6 +772,42 @@ RestoreDisplaySettings(CMenuManager *menu)
 	menu->SaveSettings();
 }
 
+static void
+RestoreControls(CMenuManager *menu)
+{
+	ControlsManager.MakeControllerActionsBlank();
+	ControlsManager.InitDefaultControlConfiguration();
+	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
+#if !defined RW_GL3
+	if (AllValidWinJoys.m_aJoys[JOYSTICK1].m_bInitialised) {
+		DIDEVCAPS devCaps;
+		devCaps.dwSize = sizeof(DIDEVCAPS);
+		PSGLOBAL(joy1)->GetCapabilities(&devCaps);
+		ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
+	}
+#else
+	if (PSGLOBAL(joy1id) != -1 && glfwJoystickPresent(PSGLOBAL(joy1id))) {
+		int count;
+		glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
+		ControlsManager.InitDefaultControlConfigJoyPad(count);
+	}
+#endif
+	menu->m_ControlMethod = CONTROL_STANDARD;
+#ifdef FIX_BUGS
+	MousePointerStateHelper.bInvertVertically = true;
+	TheCamera.m_fMouseAccelVertical = 0.003f;
+#else
+	MousePointerStateHelper.bInvertVertically = false;
+#endif
+	TheCamera.m_fMouseAccelHorzntl = 0.0025f;
+	CVehicle::m_bDisableMouseSteering = true;
+	TheCamera.m_bHeadBob = false;
+	menu->SaveSettings();
+#ifdef LOAD_INI_SETTINGS
+	SaveINIControllerSettings();
+#endif
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1073,37 +1109,7 @@ CMenuManager::ProcessButtonPresses(void)
 					} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
 						RestoreDisplaySettings(this);
 					} else if ((m_nCurrScreen != MENUPAGE_SKIN_SELECT_OLD) && (m_nCurrScreen == MENUPAGE_CONTROLLER_PC)) {
-						ControlsManager.MakeControllerActionsBlank();
-						ControlsManager.InitDefaultControlConfiguration();
-						ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
-#if !defined RW_GL3
-						if (AllValidWinJoys.m_aJoys[JOYSTICK1].m_bInitialised) {
-							DIDEVCAPS devCaps;
-							devCaps.dwSize = sizeof(DIDEVCAPS);
-							PSGLOBAL(joy1)->GetCapabilities(&devCaps);
-							ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
-						}
-#else
-						if (PSGLOBAL(joy1id) != -1 && glfwJoystickPresent(PSGLOBAL(joy1id))) {
-							int count;
-							glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
-							ControlsManager.InitDefaultControlConfigJoyPad(count);
-						}
-#endif
-						m_ControlMethod = CONTROL_STANDARD;
-#ifdef FIX_BUGS
-						MousePointerStateHelper.bInvertVertically = true;
-						TheCamera.m_fMouseAccelVertical = 0.003f;
-#else
-						MousePointerStateHelper.bInvertVertically = false;
-#endif
-						TheCamera.m_fMouseAccelHorzntl = 0.0025f;
-						CVehicle::m_bDisableMouseSteering = true;
-						TheCamera.m_bHeadBob = false;
-						SaveSettings();
-#ifdef LOAD_INI_SETTINGS
-						SaveINIControllerSettings();
-#endif
+						RestoreControls(this);
 					}
 					SetHelperText(2);
 					break;
