@@ -119,6 +119,31 @@ CommitCrime(CPed *ped)
 	return false;
 }
 
+#ifndef VC_PED_PORTS
+static bool
+ChatWithNearPed(CPed *ped)
+{
+	// += 2 is weird
+	for (int i = 0; i < ped->m_numNearPeds; i += 2) {
+		if (ped->m_nearPeds[i]->m_nPedState == PED_WANDER_PATH && ped->WillChat(ped->m_nearPeds[i])) {
+			if (CGeneral::GetRandomNumberInRange(0, 100) >= 100)
+				ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
+			else {
+				if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() >= 1.8f) {
+					ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
+				} else if (ped->CanSeeEntity(ped->m_nearPeds[i])) {
+					int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+					ped->SetChat(ped->m_nearPeds[i], time);
+					ped->m_nearPeds[i]->SetChat(ped, time);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+#endif
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -143,23 +168,8 @@ CPed::ScanForInterestingStuff(void)
 #ifndef VC_PED_PORTS
 		if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
 
-			// += 2 is weird
-			for (int i = 0; i < m_numNearPeds; i += 2) {
-				if (m_nearPeds[i]->m_nPedState == PED_WANDER_PATH && WillChat(m_nearPeds[i])) {
-					if (CGeneral::GetRandomNumberInRange(0, 100) >= 100)
-						m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
-					else {
-						if ((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() >= 1.8f) {
-							m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
-						} else if (CanSeeEntity(m_nearPeds[i])) {
-							int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-							SetChat(m_nearPeds[i], time);
-							m_nearPeds[i]->SetChat(this, time);
-							return;
-						}
-					}
-				}
-			}
+			if (ChatWithNearPed(this))
+				return;
 		}
 #else
 		if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
