@@ -87,10 +87,16 @@ CPed::Chat(void)
 	}
 }
 
+static bool
+IsRandomPassengerSeekingCar(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->CharCreatedBy == RANDOM_CHAR && ped->m_nPedState == PED_SEEK_CAR;
+}
+
 static void
 GiveUpCarToSeek(CPed *ped)
 {
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->CharCreatedBy == RANDOM_CHAR && ped->m_nPedState == PED_SEEK_CAR) {
+	if (IsRandomPassengerSeekingCar(ped)) {
 		ped->ClearObjective();
 		ped->RestorePreviousState();
 		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 30000;
