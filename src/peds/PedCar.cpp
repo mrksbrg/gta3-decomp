@@ -164,6 +164,27 @@ SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
 }
 
 static void
+EnterCarByStatus(CPed *ped, CVehicle *vehToSeek)
+{
+	switch (vehToSeek->GetStatus()) {
+		case STATUS_PLAYER:
+		case STATUS_SIMPLE:
+		case STATUS_PHYSICS:
+		case STATUS_PLAYER_DISABLED:
+			EnterOrJackCar(ped, vehToSeek);
+			break;
+		case STATUS_ABANDONED:
+			EnterAbandonedCar(ped, vehToSeek);
+			break;
+		case STATUS_WRECKED:
+			ped->SetIdle();
+			break;
+		default:
+			return;
+	}
+}
+
+static void
 ActAtCarDoor(CPed *ped, CVehicle *vehToSeek)
 {
 	vehToSeek->SetIsStatic(false);
@@ -174,22 +195,7 @@ ActAtCarDoor(CPed *ped, CVehicle *vehToSeek)
 	} else if (vehToSeek->m_nNumGettingIn < vehToSeek->m_nNumMaxPassengers + 1
 		&& vehToSeek->CanPedEnterCar()) {
 
-		switch (vehToSeek->GetStatus()) {
-			case STATUS_PLAYER:
-			case STATUS_SIMPLE:
-			case STATUS_PHYSICS:
-			case STATUS_PLAYER_DISABLED:
-				EnterOrJackCar(ped, vehToSeek);
-				break;
-			case STATUS_ABANDONED:
-				EnterAbandonedCar(ped, vehToSeek);
-				break;
-			case STATUS_WRECKED:
-				ped->SetIdle();
-				break;
-			default:
-				return;
-		}
+		EnterCarByStatus(ped, vehToSeek);
 	} else {
 		ped->RestorePreviousState();
 	}
