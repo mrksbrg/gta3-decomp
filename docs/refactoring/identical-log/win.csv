@@ -62,3 +62,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,W,SetMaxDistanceOfPedComment,src/audio/AudioLogicPedCommentPlay.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioLogicPedCommentPlay.cpp:14 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-28,,W,CVehicle::UsesSiren,src/vehicles/Vehicle.cpp,refused,19.44.35215,d06a7ceb3560,"src/vehicles/Vehicle.cpp:22 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-28,,W,CVehicle::IsVehicleNormal,src/vehicles/VehicleAccess.cpp,refused,19.44.35215,d06a7ceb3560,"src/vehicles/VehicleAccess.cpp:21 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-28,,E,FixGarages,src/save/GenericGameStorageHelpers.cpp,refused,19.44.35215,d06a7ceb3560,src/save/GenericGameStorageHelpers.cpp:106 is outside functions and no plain declaration: else
