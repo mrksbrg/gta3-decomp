@@ -106,6 +106,12 @@ SetHeightsOnBoat(CCam *cam)
 	cam->m_fPedBetweenCameraHeightOffset = 0.0f;
 }
 
+static bool
+HasNoRoomAtRoad(CCam *cam, bool PreviouslyFailedRoadHeightCheck)
+{
+	return PreviouslyFailedRoadHeightCheck && cam->m_fCloseInPedHeightOffset < 0.0001f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -246,7 +252,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			}
 		}
 
-		if(PreviouslyFailedRoadHeightCheck && m_fCloseInPedHeightOffset < 0.0001f){
+		if(HasNoRoomAtRoad(this, PreviouslyFailedRoadHeightCheck)){
 			if(IsOffRoadSurface(colPoint)){
 				if(m_fRoadOffSet > 1.4f)
 					m_fRoadOffSet = 1.4f;
