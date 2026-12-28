@@ -114,6 +114,158 @@ IsTimeToUpdateFleePos(CPed *ped)
 	return (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_ON_FIRE) && ped->m_nPedStateTimer < CTimer::GetTimeInMilliseconds();
 }
 
+static void
+SeekFleeNode(CPed *ped, CPathNode *&realLastNode)
+{
+	ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
+	if (ped->m_nMoveState == PEDMOVE_RUN)
+		ped->bIsRunning = true;
+
+	eMoveState moveState = ped->m_nMoveState;
+	if (ped->Seek()) {
+		realLastNode = ped->m_pLastPathNode;
+		ped->m_pLastPathNode = ped->m_pNextPathNode;
+		ped->m_pNextPathNode = nil;
+	}
+	ped->bIsRunning = false;
+	ped->SetMoveState(moveState);
+}
+
+static uint8
+TurnBackAtFleeNode(CPed *ped, CPathNode *&realLastNode)
+{
+	uint8 curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
+	if (ped->m_nPathDir < curDirectionShouldBe)
+		ped->m_nPathDir += 8;
+
+	int dirDiff = ped->m_nPathDir - curDirectionShouldBe;
+	if (dirDiff > 2 && dirDiff < 6) {
+		realLastNode = nil;
+		ped->m_pLastPathNode = ped->m_pNextPathNode;
+		ped->m_pNextPathNode = nil;
+	}
+	return curDirectionShouldBe;
+}
+
+static void
+FindFleeNode(CPed *ped, CPathNode *realLastNode, uint8 &curDirectionShouldBe)
+{
+	uint8 nextDirection = 0;
+	if (curDirectionShouldBe == 9) {
+		curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
+	}
+	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode,
+		curDirectionShouldBe,
+		&nextDirection);
+
+	if (curDirectionShouldBe < nextDirection)
+		curDirectionShouldBe += 8;
+	
+	if (IsNewFleeNode(ped, realLastNode, curDirectionShouldBe, nextDirection)) {
+		ped->m_nPathDir = nextDirection;
+		ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
+	} else {
+		ped->bUsePedNodeSeek = false;
+		ped->SetMoveState(PEDMOVE_RUN);
+		ped->Flee();
+	}
+}
+
+static void
+FleeAlongNodes(CPed *ped)
+{
+	CPathNode *realLastNode = nil;
+	uint8 curDirectionShouldBe = 9; // means not defined yet
+
+	if (ped->m_nPedStateTimer < CTimer::GetTimeInMilliseconds()
+		&& ped->m_collidingThingTimer < CTimer::GetTimeInMilliseconds()) {
+
+		if (ped->m_pNextPathNode && CTimer::GetTimeInMilliseconds() > ped->m_chatTimer)  {
+
+			curDirectionShouldBe = TurnBackAtFleeNode(ped, realLastNode);
+		}
+
+		if (ped->m_pNextPathNode) {
+			SeekFleeNode(ped, realLastNode);
+		}
+	}
+
+	if (!ped->m_pNextPathNode) {
+		FindFleeNode(ped, realLastNode, curDirectionShouldBe);
+	}
+}
+
+static void
+TurnFromEdge(CPed *ped)
+{
+	//CVector forwardPos = GetPosition();
+	CMatrix forwardMat(ped->GetMatrix());
+	forwardMat.GetPosition() += Multiply3x3(forwardMat, CVector(0.0f, 4.0f, 0.0f));
+	CVector forwardPos = forwardMat.GetPosition();
+
+	CEntity *foundEnt;
+	CColPoint foundCol;
+	bool found = CWorld::ProcessVerticalLine(forwardPos, forwardMat.GetPosition().z - 100.0f, foundCol, foundEnt, 1, 0, 0, 0, 1, 0, 0);
+
+	if (!found || Abs(forwardPos.z - forwardMat.GetPosition().z) > 1.0f) {
+		ped->m_fRotationDest += DEGTORAD(112.5f);
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
+	}
+}
+
+static void
+TurnFromCollidingThing(CPed *ped)
+{
+	double collidingThingPriorityMult = (double)(ped->m_collidingThingTimer - CTimer::GetTimeInMilliseconds()) * 2.0 / 2500;
+
+	if (collidingThingPriorityMult <= 1.5) {
+
+		double angleToFleeEntity = CGeneral::GetRadianAngleBetweenPoints(
+			ped->GetPosition().x,
+			ped->GetPosition().y,
+			ped->m_collidingEntityWhileFleeing->GetPosition().x,
+			ped->m_collidingEntityWhileFleeing->GetPosition().y);
+		angleToFleeEntity = CGeneral::LimitRadianAngle(angleToFleeEntity);
+
+		double angleToFleeCollidingThing = CGeneral::GetRadianAngleBetweenPoints(
+			ped->m_vecDamageNormal.x,
+			ped->m_vecDamageNormal.y,
+			0.0f,
+			0.0f);
+		angleToFleeCollidingThing = CGeneral::LimitRadianAngle(angleToFleeCollidingThing);
+
+		if (angleToFleeEntity - PI > angleToFleeCollidingThing)
+			angleToFleeCollidingThing += TWOPI;
+		else if (PI + angleToFleeEntity < angleToFleeCollidingThing)
+			angleToFleeCollidingThing -= TWOPI;
+
+		if (collidingThingPriorityMult <= 1.0f) {
+			// Range [0.0, 1.0]
+
+			float angleToFleeBoth = (angleToFleeCollidingThing + angleToFleeEntity) * 0.5f;
+
+			if (ped->m_fRotationDest - PI > angleToFleeBoth)
+				angleToFleeBoth += TWOPI;
+			else if (PI + ped->m_fRotationDest < angleToFleeBoth)
+				angleToFleeBoth -= TWOPI;
+	
+			ped->m_fRotationDest = (1.0f - collidingThingPriorityMult) * ped->m_fRotationDest + collidingThingPriorityMult * angleToFleeBoth;
+		} else {
+			// Range (1.0, 1.5]
+
+			double adjustedMult = (collidingThingPriorityMult - 1.0f) * 2.0f;
+			ped->m_fRotationDest = angleToFleeEntity * (1.0 - adjustedMult) + adjustedMult * angleToFleeCollidingThing;
+		}
+	} else {
+		ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+			ped->m_vecDamageNormal.x,
+			ped->m_vecDamageNormal.y,
+			0.0f,
+			0.0f);
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+	}
+}
+
 void
 CPed::Flee(void)
 {
@@ -140,63 +292,7 @@ CPed::Flee(void)
 	}
 
 	if (bUsePedNodeSeek) {
-		CPathNode *realLastNode = nil;
-		uint8 nextDirection = 0;
-		uint8 curDirectionShouldBe = 9; // means not defined yet
-
-		if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds()
-			&& m_collidingThingTimer < CTimer::GetTimeInMilliseconds()) {
-
-			if (m_pNextPathNode && CTimer::GetTimeInMilliseconds() > m_chatTimer)  {
-
-				curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(GetPosition().x - ms_vec2DFleePosition.x, GetPosition().y - ms_vec2DFleePosition.y);
-				if (m_nPathDir < curDirectionShouldBe)
-					m_nPathDir += 8;
-
-				int dirDiff = m_nPathDir - curDirectionShouldBe;
-				if (dirDiff > 2 && dirDiff < 6) {
-					realLastNode = nil;
-					m_pLastPathNode = m_pNextPathNode;
-					m_pNextPathNode = nil;
-				}
-			}
-
-			if (m_pNextPathNode) {
-				m_vecSeekPos = m_pNextPathNode->GetPosition();
-				if (m_nMoveState == PEDMOVE_RUN)
-					bIsRunning = true;
-
-				eMoveState moveState = m_nMoveState;
-				if (Seek()) {
-					realLastNode = m_pLastPathNode;
-					m_pLastPathNode = m_pNextPathNode;
-					m_pNextPathNode = nil;
-				}
-				bIsRunning = false;
-				SetMoveState(moveState);
-			}
-		}
-
-		if (!m_pNextPathNode) {
-			if (curDirectionShouldBe == 9) {
-				curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(GetPosition().x - ms_vec2DFleePosition.x, GetPosition().y - ms_vec2DFleePosition.y);
-			}
-			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-				curDirectionShouldBe,
-				&nextDirection);
-
-			if (curDirectionShouldBe < nextDirection)
-				curDirectionShouldBe += 8;
-			
-			if (IsNewFleeNode(this, realLastNode, curDirectionShouldBe, nextDirection)) {
-				m_nPathDir = nextDirection;
-				m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
-			} else {
-				bUsePedNodeSeek = false;
-				SetMoveState(PEDMOVE_RUN);
-				Flee();
-			}
-		}
+		FleeAlongNodes(this);
 		return;
 	}
 
@@ -217,19 +313,7 @@ CPed::Flee(void)
 	}
 
 	if (CTimer::GetTimeInMilliseconds() & 0x20) {
-		//CVector forwardPos = GetPosition();
-		CMatrix forwardMat(GetMatrix());
-		forwardMat.GetPosition() += Multiply3x3(forwardMat, CVector(0.0f, 4.0f, 0.0f));
-		CVector forwardPos = forwardMat.GetPosition();
-
-		CEntity *foundEnt;
-		CColPoint foundCol;
-		bool found = CWorld::ProcessVerticalLine(forwardPos, forwardMat.GetPosition().z - 100.0f, foundCol, foundEnt, 1, 0, 0, 0, 1, 0, 0);
-
-		if (!found || Abs(forwardPos.z - forwardMat.GetPosition().z) > 1.0f) {
-			m_fRotationDest += DEGTORAD(112.5f);
-			m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
-		}
+		TurnFromEdge(this);
 	}
 
 	if (CTimer::GetTimeInMilliseconds() >= m_collidingThingTimer)
@@ -238,54 +322,7 @@ CPed::Flee(void)
 	if (!m_collidingEntityWhileFleeing)
 		return;
 
-	double collidingThingPriorityMult = (double)(m_collidingThingTimer - CTimer::GetTimeInMilliseconds()) * 2.0 / 2500;
-
-	if (collidingThingPriorityMult <= 1.5) {
-
-		double angleToFleeEntity = CGeneral::GetRadianAngleBetweenPoints(
-			GetPosition().x,
-			GetPosition().y,
-			m_collidingEntityWhileFleeing->GetPosition().x,
-			m_collidingEntityWhileFleeing->GetPosition().y);
-		angleToFleeEntity = CGeneral::LimitRadianAngle(angleToFleeEntity);
-
-		double angleToFleeCollidingThing = CGeneral::GetRadianAngleBetweenPoints(
-			m_vecDamageNormal.x,
-			m_vecDamageNormal.y,
-			0.0f,
-			0.0f);
-		angleToFleeCollidingThing = CGeneral::LimitRadianAngle(angleToFleeCollidingThing);
-
-		if (angleToFleeEntity - PI > angleToFleeCollidingThing)
-			angleToFleeCollidingThing += TWOPI;
-		else if (PI + angleToFleeEntity < angleToFleeCollidingThing)
-			angleToFleeCollidingThing -= TWOPI;
-
-		if (collidingThingPriorityMult <= 1.0f) {
-			// Range [0.0, 1.0]
-
-			float angleToFleeBoth = (angleToFleeCollidingThing + angleToFleeEntity) * 0.5f;
-
-			if (m_fRotationDest - PI > angleToFleeBoth)
-				angleToFleeBoth += TWOPI;
-			else if (PI + m_fRotationDest < angleToFleeBoth)
-				angleToFleeBoth -= TWOPI;
-	
-			m_fRotationDest = (1.0f - collidingThingPriorityMult) * m_fRotationDest + collidingThingPriorityMult * angleToFleeBoth;
-		} else {
-			// Range (1.0, 1.5]
-
-			double adjustedMult = (collidingThingPriorityMult - 1.0f) * 2.0f;
-			m_fRotationDest = angleToFleeEntity * (1.0 - adjustedMult) + adjustedMult * angleToFleeCollidingThing;
-		}
-	} else {
-		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-			m_vecDamageNormal.x,
-			m_vecDamageNormal.y,
-			0.0f,
-			0.0f);
-		m_fRotationDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-	}
+	TurnFromCollidingThing(this);
 
 	m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 

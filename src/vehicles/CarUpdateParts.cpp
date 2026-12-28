@@ -25,26 +25,46 @@
 #include "CarUpdateHelpers.h"
 #include "CarUpdateParts.h"
 
+static void
+StartBombOnIgnition(CAutomobile *car)
+{
+	if(!car->bDriverLastFrame && car->m_bombType == CARBOMB_ONIGNITIONACTIVE){
+		// If someone enters the car and there is a bomb, detonate
+		car->m_nBombTimer = 1000;
+		car->m_pBlowUpEntity = car->m_pBombRigger;
+		if(car->m_pBlowUpEntity)
+			car->m_pBlowUpEntity->RegisterReference((CEntity**)&car->m_pBlowUpEntity);
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
+	}
+}
+
+static void
+LetDriverLeaveUpsideDownCar(CAutomobile *car)
+{
+	if(car->IsUpsideDown() && car->CanPedEnterCar()){
+		if(ShouldDriverLeaveUpsideDownCar(car))
+			car->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, car);
+	}
+}
+
 void
 ProcessDriver(CAutomobile *car)
 {
 	if(car->pDriver){
-		if(!car->bDriverLastFrame && car->m_bombType == CARBOMB_ONIGNITIONACTIVE){
-			// If someone enters the car and there is a bomb, detonate
-			car->m_nBombTimer = 1000;
-			car->m_pBlowUpEntity = car->m_pBombRigger;
-			if(car->m_pBlowUpEntity)
-				car->m_pBlowUpEntity->RegisterReference((CEntity**)&car->m_pBlowUpEntity);
-			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
-		}
+		StartBombOnIgnition(car);
 		car->bDriverLastFrame = true;
 
-		if(car->IsUpsideDown() && car->CanPedEnterCar()){
-			if(ShouldDriverLeaveUpsideDownCar(car))
-				car->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, car);
-		}
+		LetDriverLeaveUpsideDownCar(car);
 	}else
 		car->bDriverLastFrame = false;
+}
+
+static void
+FadeOut(int &clumpAlpha)
+{
+	clumpAlpha -= 8;
+	if(clumpAlpha < 0)
+		clumpAlpha = 0;
 }
 
 void
@@ -52,9 +72,7 @@ BlendClump(CAutomobile *car)
 {
 	int clumpAlpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)car->m_rwObject);
 	if(car->bFadeOut){
-		clumpAlpha -= 8;
-		if(clumpAlpha < 0)
-			clumpAlpha = 0;
+		FadeOut(clumpAlpha);
 	}else if(clumpAlpha < 255){
 		clumpAlpha += 16;
 		if(clumpAlpha > 255)

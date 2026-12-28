@@ -102,21 +102,8 @@ ReadBufferCounts(ALuint *sources, ALint *totalBuffers, ALint *buffersProcessed)
 	} while (buffersProcessed[0] != buffersProcessed[1]);
 }
 
-void CStream::Update()
+void CStream::KeepBuffersPlaying()
 {
-	if ( !IsOpened() )
-		return;
-	
-	if ( !HasSource() )
-		return;
-	
-	if ( m_bReset )
-		return;
-	
-	if ( m_bPaused )
-		return;
-
-	
 	bool buffersQueuedAndStarted = false;
 	bool buffersQueuedButNotStarted = false;
 #ifdef MULTITHREADED_AUDIO
@@ -177,6 +164,24 @@ void CStream::Update()
 	// Source may be starved to audio and stopped itself
 	if (m_bActive && HasBuffersToStart(buffersQueuedAndStarted, buffersQueuedButNotStarted, totalBuffers, buffersProcessed))
 		SetPlay(true);
+}
+
+void CStream::Update()
+{
+	if ( !IsOpened() )
+		return;
+	
+	if ( !HasSource() )
+		return;
+	
+	if ( m_bReset )
+		return;
+	
+	if ( m_bPaused )
+		return;
+
+	
+	KeepBuffersPlaying();
 }
 
 #endif

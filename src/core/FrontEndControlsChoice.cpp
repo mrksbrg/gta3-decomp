@@ -64,6 +64,15 @@ RestoreTextScale(bool bSetTextScale, const CVector2D &oldTextScale)
 	}
 }
 
+static void
+DrawPlainOptions(CMenuMultiChoice *menu, float x, float y)
+{
+	int i;
+
+	for(i = 0; i < menu->m_numOptions; i++)
+		menu->m_options[i].Draw(CRGBA(0,0,0,0), menu->m_position.x+x, menu->m_position.y+y, false);
+}
+
 void
 CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight, float x, float y)
 {
@@ -78,8 +87,7 @@ CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight
 	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_cursor == -1)
-		for(i = 0; i < m_numOptions; i++)
-			m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
+		DrawPlainOptions(this, x, y);
 	else
 		for(i = 0; i < m_numOptions; i++){
 			if(i == m_cursor)
@@ -94,15 +102,12 @@ CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight
 void
 CMenuMultiChoice::DrawNormal(float x, float y)
 {
-	int i;
-
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	m_title.Draw(m_position.x+x, m_position.y+y);
 
 	SetTextScale(m_bSetTextScale, m_textScale);
 
-	for(i = 0; i < m_numOptions; i++)
-		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
+	DrawPlainOptions(this, x, y);
 
 	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
@@ -110,8 +115,6 @@ CMenuMultiChoice::DrawNormal(float x, float y)
 void
 CMenuMultiChoice::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 {
-	int i;
-
 	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_cursor == -1)
 		m_title.Draw(m_position.x+x, m_position.y+y);
@@ -120,8 +123,7 @@ CMenuMultiChoice::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 
 	SetTextScale(m_bSetTextScale, m_textScale);
 
-	for(i = 0; i < m_numOptions; i++)
-		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
+	DrawPlainOptions(this, x, y);
 
 	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }

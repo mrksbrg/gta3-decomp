@@ -22,16 +22,28 @@
 #include "World.h"
 #include "SceneEditHelpers.h"
 
+static void
+ChoosePreviousCommand(void)
+{
+	if (--CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_DO_NOTHING)
+		CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_END;
+}
+
+static void
+ChooseNextCommand(void)
+{
+	if (++CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_TOTAL_COMMANDS)
+		CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_NEW_ACTOR;
+}
+
 void
 ChooseCommand(void)
 {
 	if (CPad::GetPad(1)->GetDPadUpJustDown()) {
-		if (--CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_DO_NOTHING)
-			CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_END;
+		ChoosePreviousCommand();
 	}
 	if (CPad::GetPad(1)->GetDPadDownJustDown()) {
-		if (++CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_TOTAL_COMMANDS)
-			CSceneEdit::m_nCurrentCommand = CSceneEdit::MOVIE_NEW_ACTOR;
+		ChooseNextCommand();
 	}
 	if (CPad::GetPad(1)->GetTriangleJustDown()) {
 		if (CSceneEdit::m_nCurrentCommand != CSceneEdit::MOVIE_DO_NOTHING)

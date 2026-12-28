@@ -74,15 +74,21 @@ DrawPercentage(CMenuSlider *menuSlider, const CRGBA &optionHighlight, float x, f
 	}
 }
 
+static bool
+IsSelectedTextColor(const CRGBA &optionHighlight)
+{
+	return optionHighlight.red == SELECTED_TEXT_COLOR_0.red &&
+	       optionHighlight.green == SELECTED_TEXT_COLOR_0.green &&
+	       optionHighlight.blue == SELECTED_TEXT_COLOR_0.blue &&
+	       optionHighlight.alpha == SELECTED_TEXT_COLOR_0.alpha;
+}
+
 void
 CMenuSlider::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
 	if(m_bActive){
 		CRGBA selectionCol = m_colors[0];
-		if(optionHighlight.red == SELECTED_TEXT_COLOR_0.red &&
-		   optionHighlight.green == SELECTED_TEXT_COLOR_0.green &&
-		   optionHighlight.blue == SELECTED_TEXT_COLOR_0.blue &&
-		   optionHighlight.alpha == SELECTED_TEXT_COLOR_0.alpha)
+		if(IsSelectedTextColor(optionHighlight))
 			selectionCol = m_colors[1];
 
 		if(m_style == 1){
@@ -108,24 +114,7 @@ CMenuSlider::DrawNormal(float x, float y)
 {
 	if(m_style == 1){
 		// solid bar
-		CRGBA shadowCol = m_box.GetShadowColor();
-		float f = m_value/1000.0f;
-		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
-		if(m_box.m_bDropShadow)
-			CSprite2d::DrawRect(
-				CRect(boxPos.x + X(m_box.m_shadowOffset.x),
-				      boxPos.y + Y(m_box.m_shadowOffset.y),
-				      boxPos.x + X(m_box.m_shadowOffset.x) + m_size[0].x,
-				      boxPos.y + Y(m_box.m_shadowOffset.y) + m_size[0].y),
-				shadowCol);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x, boxPos.y + m_size[0].y),
-			m_colors[1]);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x*f, boxPos.y + m_size[0].y),
-			m_colors[0]);
+		DrawSolidBar(this, m_colors[0], x, y);
 	}else if(m_style == 0){
 		// ticks...
 		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
@@ -136,12 +125,7 @@ CMenuSlider::DrawNormal(float x, float y)
 
 	m_title.Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bDrawPercentage){
-		sprintf(Buf8, "%d%%", m_value/10);
-		AsciiToUnicode(Buf8, Buf16);
-		m_percentageText.m_text = Buf16;
-		m_percentageText.Draw(m_percentageText.GetColor(), m_position.x+x, m_position.y+y);
-	}
+	DrawPercentage(this, m_percentageText.GetColor(), x, y);
 }
 
 void
@@ -154,24 +138,7 @@ CMenuSlider::DrawHighlighted(const CRGBA &titleHighlight, float x, float y)
 
 	if(m_style == 1){
 		// solid bar
-		CRGBA shadowCol = m_box.GetShadowColor();
-		float f = m_value/1000.0f;
-		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
-		if(m_box.m_bDropShadow)
-			CSprite2d::DrawRect(
-				CRect(boxPos.x + X(m_box.m_shadowOffset.x),
-				      boxPos.y + Y(m_box.m_shadowOffset.y),
-				      boxPos.x + X(m_box.m_shadowOffset.x) + m_size[0].x,
-				      boxPos.y + Y(m_box.m_shadowOffset.y) + m_size[0].y),
-				shadowCol);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x, boxPos.y + m_size[0].y),
-			m_colors[1]);
-		CSprite2d::DrawRect(
-			CRect(boxPos.x, boxPos.y,
-			      boxPos.x + m_size[0].x*f, boxPos.y + m_size[0].y),
-			m_colors[0]);
+		DrawSolidBar(this, m_colors[0], x, y);
 	}else if(m_style == 0){
 		// ticks...
 		CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
@@ -180,12 +147,18 @@ CMenuSlider::DrawHighlighted(const CRGBA &titleHighlight, float x, float y)
 			m_box.m_bDropShadow, m_box.m_shadowOffset, m_box.GetShadowColor());
 	}
 
-	if(m_bDrawPercentage){
-		sprintf(Buf8, "%d%%", m_value/10);
-		AsciiToUnicode(Buf8, Buf16);
-		m_percentageText.m_text = Buf16;
-		m_percentageText.Draw(m_percentageText.GetColor(), m_position.x+x, m_position.y+y);
-	}
+	DrawPercentage(this, m_percentageText.GetColor(), x, y);
+}
+
+static void
+DrawTickShadow(const CRect &rect, const CVector2D &shadowOffset, const CRGBA &shadowColor)
+{
+	CRect shadowRect = rect;
+	shadowRect.left += X(shadowOffset.x);
+	shadowRect.right += X(shadowOffset.x);
+	shadowRect.top += Y(shadowOffset.y);
+	shadowRect.bottom += Y(shadowOffset.y);
+	CSprite2d::DrawRect(shadowRect, shadowColor);
 }
 
 void
@@ -201,12 +174,7 @@ CMenuSlider::DrawTicks(const CVector2D &position, const CVector2D &size, float h
 		CRect rect(position.x + X(8.0f)*i, position.y + dy - stepy*i,
 		           position.x + X(8.0f)*i + X(4.0f), position.y + dy + size.y);
 		if(bShadow){
-			CRect shadowRect = rect;
-			shadowRect.left += X(shadowOffset.x);
-			shadowRect.right += X(shadowOffset.x);
-			shadowRect.top += Y(shadowOffset.y);
-			shadowRect.bottom += Y(shadowOffset.y);
-			CSprite2d::DrawRect(shadowRect, shadowColor);
+			DrawTickShadow(rect, shadowOffset, shadowColor);
 		}
 		if(i < left)
 			CSprite2d::DrawRect(rect, leftCol);
@@ -230,12 +198,7 @@ CMenuSlider::DrawTicks(const CVector2D &position, const CVector2D &size, float h
 		CRect rect(position.x + X(8.0f)*i, position.y + dy - stepy*i,
 		           position.x + X(8.0f)*i + X(4.0f), position.y + dy + size.y);
 		if(bShadow){
-			CRect shadowRect = rect;
-			shadowRect.left += X(shadowOffset.x);
-			shadowRect.right += X(shadowOffset.x);
-			shadowRect.top += Y(shadowOffset.y);
-			shadowRect.bottom += Y(shadowOffset.y);
-			CSprite2d::DrawRect(shadowRect, shadowColor);
+			DrawTickShadow(rect, shadowOffset, shadowColor);
 		}
 		if(i < left)
 			CSprite2d::DrawRect(rect, leftCol);

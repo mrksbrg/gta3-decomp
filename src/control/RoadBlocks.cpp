@@ -132,6 +132,113 @@ StopAutoPilot(CAutomobile *pVehicle)
 	pVehicle->AutoPilot.m_nCruiseSpeed = 0.0f;
 }
 
+static bool
+IsNearRoadblock(const CVector2D &vecDistance)
+{
+	return vecDistance.x > -ROADBLOCKDIST && vecDistance.x < ROADBLOCKDIST &&
+		vecDistance.y > -ROADBLOCKDIST && vecDistance.y < ROADBLOCKDIST &&
+		vecDistance.Magnitude() < ROADBLOCKDIST;
+}
+
+static bool
+ShouldPlaceRoadblock(void)
+{
+	return FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity;
+}
+
+static uint8
+TurnRoadblockCar(CMatrix &offsetMatrix, float fDotProduct)
+{
+	uint8 nRoadblockType = fDotProduct < 0.0f;
+	if (CGeneral::GetRandomNumber() & 1) {
+		offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f + HALFPI);
+	}
+	else {
+		nRoadblockType = !nRoadblockType;
+		offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f - HALFPI);
+	}
+	return nRoadblockType;
+}
+
+static void
+SetUpRoadblockCar(CAutomobile *pVehicle, CMatrix &vehicleMatrix, float fModelRadius)
+{
+	pVehicle->SetStatus(STATUS_ABANDONED);
+	// pVehicle->GetHeightAboveRoad(); // called but return value is ignored?
+	vehicleMatrix.GetPosition().z += fModelRadius - 0.6f;
+	pVehicle->SetMatrix(vehicleMatrix);
+	pVehicle->PlaceOnRoadProperly();
+	pVehicle->SetIsStatic(false);
+	pVehicle->GetMatrix().UpdateRW();
+	pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+	CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+	pVehicle->bIsLocked = false;
+	StopAutoPilot(pVehicle);
+	pVehicle->bExtendedRange = true;
+	if (pVehicle->UsesSiren(pVehicle->GetModelIndex()) && CGeneral::GetRandomNumber() & 1)
+		pVehicle->m_bSirenOrAlarm = true;
+}
+
+static void
+AddRoadblockCar(CAutomobile *pVehicle, uint8 nRoadblockType, int16 nRoadblockNode)
+{
+	if (pVehicle->GetUp().z > 0.94f) {
+		CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
+		CWorld::Add(pVehicle);
+		pVehicle->bCreateRoadBlockPeds = true;
+		pVehicle->m_nRoadblockType = nRoadblockType;
+		pVehicle->m_nRoadblockNode = nRoadblockNode;
+	}
+	else {
+		delete pVehicle;
+	}
+}
+
+static int16
+CountCollidingObjects(CMatrix &vehicleMatrix, float fModelRadius)
+{
+	int16 colliding = 0;
+	CWorld::FindObjectsKindaColliding(vehicleMatrix.GetPosition(), fModelRadius, 0, &colliding, 2, nil, false, true, true, false, false);
+	return colliding;
+}
+
+static void
+PlaceRoadblockCar(int32 vehicleId, CMatrix &vehicleMatrix, uint8 nRoadblockType, int16 nRoadblockNode)
+{
+	float fModelRadius = CModelInfo::GetColModel(vehicleId)->boundingSphere.radius - 0.25f;
+	int16 colliding = CountCollidingObjects(vehicleMatrix, fModelRadius);
+	if (colliding)
+		return;
+	CAutomobile *pVehicle = new CAutomobile(vehicleId, RANDOM_VEHICLE);
+	SetUpRoadblockCar(pVehicle, vehicleMatrix, fModelRadius);
+	AddRoadblockCar(pVehicle, nRoadblockType, nRoadblockNode);
+}
+
+static void
+PlaceRoadblock(CTreadable *mapObject, int16 nRoadblockNode, CMatrix &offsetMatrix)
+{
+	CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
+	float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
+	int32 vehicleId = GetRoadBlockVehicleModel(pPlayerWanted);
+	CColModel *pVehicleColModel = CModelInfo::GetColModel(vehicleId);
+	float fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
+	int16 radius = (int16)(fMapObjectRadius / fModelRadius);
+	if (radius >= 6)
+		return;
+	CVector2D vecDistanceToCamera = TheCamera.GetPosition() - mapObject->GetPosition();
+	float fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
+	float fOffset = 0.5f * fModelRadius * (float)(radius - 1);
+	for (int16 i = 0; i < radius; i++) {
+		uint8 nRoadblockType = TurnRoadblockCar(offsetMatrix, fDotProduct);
+		if (ThePaths.m_objectFlags[CRoadBlocks::RoadBlockObjects[nRoadblockNode]] & ObjectEastWest)
+			offsetMatrix.GetPosition() = CVector(0.0f, i * fModelRadius - fOffset, 0.6f);
+		else
+			offsetMatrix.GetPosition() = CVector(i * fModelRadius - fOffset, 0.0f, 0.6f);
+		CMatrix vehicleMatrix = mapObject->GetMatrix() * offsetMatrix;
+		PlaceRoadblockCar(vehicleId, vehicleMatrix, nRoadblockType, nRoadblockNode);
+	}
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -146,72 +253,15 @@ CRoadBlocks::GenerateRoadBlocks(void)
 	for (; nRoadblockNode < Min(NumRoadBlocks, maxRoadBlocks); nRoadblockNode++) {
 		CTreadable *mapObject = ThePaths.m_mapObjects[RoadBlockObjects[nRoadblockNode]];
 		CVector2D vecDistance = FindPlayerCoors() - mapObject->GetPosition();
-		if (!(vecDistance.x > -ROADBLOCKDIST && vecDistance.x < ROADBLOCKDIST &&
-			vecDistance.y > -ROADBLOCKDIST && vecDistance.y < ROADBLOCKDIST &&
-			vecDistance.Magnitude() < ROADBLOCKDIST)) {
+		if (!IsNearRoadblock(vecDistance)) {
 			InOrOut[nRoadblockNode] = false;
 			continue;
 		}
 		if (InOrOut[nRoadblockNode])
 			continue;
 		InOrOut[nRoadblockNode] = true;
-		if (!(FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity))
+		if (!ShouldPlaceRoadblock())
 			continue;
-		CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
-		float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
-		int32 vehicleId = GetRoadBlockVehicleModel(pPlayerWanted);
-		CColModel *pVehicleColModel = CModelInfo::GetColModel(vehicleId);
-		float fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
-		int16 radius = (int16)(fMapObjectRadius / fModelRadius);
-		if (radius >= 6)
-			continue;
-		CVector2D vecDistanceToCamera = TheCamera.GetPosition() - mapObject->GetPosition();
-		float fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
-		float fOffset = 0.5f * fModelRadius * (float)(radius - 1);
-		for (int16 i = 0; i < radius; i++) {
-			uint8 nRoadblockType = fDotProduct < 0.0f;
-			if (CGeneral::GetRandomNumber() & 1) {
-				offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f + HALFPI);
-			}
-			else {
-				nRoadblockType = !nRoadblockType;
-				offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f - HALFPI);
-			}
-			if (ThePaths.m_objectFlags[RoadBlockObjects[nRoadblockNode]] & ObjectEastWest)
-				offsetMatrix.GetPosition() = CVector(0.0f, i * fModelRadius - fOffset, 0.6f);
-			else
-				offsetMatrix.GetPosition() = CVector(i * fModelRadius - fOffset, 0.0f, 0.6f);
-			CMatrix vehicleMatrix = mapObject->GetMatrix() * offsetMatrix;
-			float fModelRadius = CModelInfo::GetColModel(vehicleId)->boundingSphere.radius - 0.25f;
-			int16 colliding = 0;
-			CWorld::FindObjectsKindaColliding(vehicleMatrix.GetPosition(), fModelRadius, 0, &colliding, 2, nil, false, true, true, false, false);
-			if (colliding)
-				continue;
-			CAutomobile *pVehicle = new CAutomobile(vehicleId, RANDOM_VEHICLE);
-			pVehicle->SetStatus(STATUS_ABANDONED);
-			// pVehicle->GetHeightAboveRoad(); // called but return value is ignored?
-			vehicleMatrix.GetPosition().z += fModelRadius - 0.6f;
-			pVehicle->SetMatrix(vehicleMatrix);
-			pVehicle->PlaceOnRoadProperly();
-			pVehicle->SetIsStatic(false);
-			pVehicle->GetMatrix().UpdateRW();
-			pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-			pVehicle->bIsLocked = false;
-			StopAutoPilot(pVehicle);
-			pVehicle->bExtendedRange = true;
-			if (pVehicle->UsesSiren(pVehicle->GetModelIndex()) && CGeneral::GetRandomNumber() & 1)
-				pVehicle->m_bSirenOrAlarm = true;
-			if (pVehicle->GetUp().z > 0.94f) {
-				CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
-				CWorld::Add(pVehicle);
-				pVehicle->bCreateRoadBlockPeds = true;
-				pVehicle->m_nRoadblockType = nRoadblockType;
-				pVehicle->m_nRoadblockNode = nRoadblockNode;
-			}
-			else {
-				delete pVehicle;
-			}
-		}
+		PlaceRoadblock(mapObject, nRoadblockNode, offsetMatrix);
 	}
 }

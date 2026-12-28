@@ -52,43 +52,99 @@ CPed::SetWanderPath(int8 pathStateDest)
 {
 	uint8 nextPathState;
 
-	if (IsPedInControl()) {
-		if (bKindaStayInSamePlace) {
-			SetIdle();
-			return false;
-		} else {
-			m_nPathDir = pathStateDest;
-			if (pathStateDest == 0)
-				pathStateDest = CGeneral::GetRandomNumberInRange(1, 7);
-
-			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-				m_nPathDir, &nextPathState);
-
-			// Circular loop until we find a node for current m_nPathDir
-			while (!m_pNextPathNode) {
-				m_nPathDir = (m_nPathDir+1) % 8;
-
-				// We're at where we started and couldn't find any node
-				if (m_nPathDir == pathStateDest) {
-					ClearAll();
-					SetIdle();
-					return false;
-				}
-				ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-					m_nPathDir, &nextPathState);
-			}
-
-			// We did it, save next path state and return true
-			m_nPathDir = nextPathState;
-			SetPedState(PED_WANDER_PATH);
-			SetMoveState(PEDMOVE_WALK);
-			bIsRunning = false;
-			return true;
-		}
-	} else {
+	if (!IsPedInControl()) {
 		m_nPathDir = pathStateDest;
 		bStartWanderPathOnFoot = true;
 		return false;
+	}
+	if (bKindaStayInSamePlace) {
+		SetIdle();
+		return false;
+	}
+
+	m_nPathDir = pathStateDest;
+	if (pathStateDest == 0)
+		pathStateDest = CGeneral::GetRandomNumberInRange(1, 7);
+
+	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
+		m_nPathDir, &nextPathState);
+
+	// Circular loop until we find a node for current m_nPathDir
+	while (!m_pNextPathNode) {
+		m_nPathDir = (m_nPathDir+1) % 8;
+
+		// We're at where we started and couldn't find any node
+		if (m_nPathDir == pathStateDest) {
+			ClearAll();
+			SetIdle();
+			return false;
+		}
+		ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
+			m_nPathDir, &nextPathState);
+	}
+
+	// We did it, save next path state and return true
+	m_nPathDir = nextPathState;
+	SetPedState(PED_WANDER_PATH);
+	SetMoveState(PEDMOVE_WALK);
+	bIsRunning = false;
+	return true;
+}
+
+static uint8
+GetOppositeDirection(uint8 dir)
+{
+	if (dir <= 3)
+		dir += 4;
+	else
+		dir -= 4;
+	return dir;
+}
+
+static void
+StartWalking(CPed *ped)
+{
+	if (ped->m_nWaitState == WAITSTATE_FALSE) {
+		if (ped->m_nMoveState == PEDMOVE_STILL || ped->m_nMoveState == PEDMOVE_NONE)
+			ped->SetMoveState(PEDMOVE_WALK);
+	}
+}
+
+static void
+TurnLeftAtPathNode(CPed *ped)
+{
+	ped->m_nPathDir -= 2;
+	if (ped->m_nPathDir < 0)
+		ped->m_nPathDir += 8;
+}
+
+static void
+TurnAtPathNode(CPed *ped, uint8 randVal)
+{
+	if (randVal <= 90) {
+		if (randVal > 80) {
+			ped->m_nPathDir += 2;
+			ped->m_nPathDir %= 8;
+		}
+	} else {
+		TurnLeftAtPathNode(ped);
+	}
+}
+
+static void
+WaitAtPathNode(CPed *ped, CPathNode *previousLastNode)
+{
+	if (ped->m_pLastPathNode == ped->m_pNextPathNode) {
+		ped->m_pNextPathNode = previousLastNode;
+		ped->SetWaitState(WAITSTATE_DOUBLEBACK, nil);
+		ped->Say(SOUND_PED_WAIT_DOUBLEBACK);
+	} else if (ThePaths.TestForPedTrafficLight(ped->m_pLastPathNode, ped->m_pNextPathNode)) {
+		ped->SetWaitState(WAITSTATE_TRAFFIC_LIGHTS, nil);
+	} else if (ThePaths.TestCrossesRoad(ped->m_pLastPathNode, ped->m_pNextPathNode)) {
+		ped->SetWaitState(WAITSTATE_CROSS_ROAD, nil);
+	} else if (ped->m_pNextPathNode == previousLastNode) {
+		ped->SetWaitState(WAITSTATE_DOUBLEBACK, nil);
+		ped->Say(SOUND_PED_WAIT_DOUBLEBACK);
 	}
 }
 
@@ -100,10 +156,7 @@ CPed::WanderPath(void)
 		SetIdle();
 		return;
 	}
-	if (m_nWaitState == WAITSTATE_FALSE) {
-		if (m_nMoveState == PEDMOVE_STILL || m_nMoveState == PEDMOVE_NONE)
-			SetMoveState(PEDMOVE_WALK);
-	}
+	StartWalking(this);
 	m_vecSeekPos = m_pNextPathNode->GetPosition();
 	m_vecSeekPos.z += 1.0f;
 
@@ -115,25 +168,12 @@ CPed::WanderPath(void)
 	uint8 randVal = (m_randomSeed + 3 * CTimer::GetFrameCounter()) % 100;
 
 	// We don't prefer 180-degree turns in normal situations
-	uint8 dirWeWouldntPrefer = m_nPathDir;
-	if (dirWeWouldntPrefer <= 3)
-		dirWeWouldntPrefer += 4;
-	else
-		dirWeWouldntPrefer -= 4;
+	uint8 dirWeWouldntPrefer = GetOppositeDirection(m_nPathDir);
 
 	CPathNode *nodeWeWouldntPrefer = nil;
 	uint8 dirToSet = 9; // means undefined
 	uint8 dirWeWouldntPrefer2 = 9; // means undefined
-	if (randVal <= 90) {
-		if (randVal > 80) {
-			m_nPathDir += 2;
-			m_nPathDir %= 8;
-		}
-	} else {
-		m_nPathDir -= 2;
-		if (m_nPathDir < 0)
-			m_nPathDir += 8;
-	}
+	TurnAtPathNode(this, randVal);
 
 	m_pLastPathNode = m_pNextPathNode;
 	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
@@ -160,29 +200,16 @@ CPed::WanderPath(void)
 		} else {
 			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
 				m_nPathDir, &dirToSet);
-			if (m_pNextPathNode) {
-				if (dirToSet == dirWeWouldntPrefer) {
-					nodeWeWouldntPrefer = m_pNextPathNode;
-					dirWeWouldntPrefer2 = dirToSet;
-					m_pNextPathNode = nil;
-				}
+			if (m_pNextPathNode && dirToSet == dirWeWouldntPrefer) {
+				nodeWeWouldntPrefer = m_pNextPathNode;
+				dirWeWouldntPrefer2 = dirToSet;
+				m_pNextPathNode = nil;
 			}
 		}
 	}
 
 	m_nPathDir = dirToSet;
-	if (m_pLastPathNode == m_pNextPathNode) {
-		m_pNextPathNode = previousLastNode;
-		SetWaitState(WAITSTATE_DOUBLEBACK, nil);
-		Say(SOUND_PED_WAIT_DOUBLEBACK);
-	} else if (ThePaths.TestForPedTrafficLight(m_pLastPathNode, m_pNextPathNode)) {
-		SetWaitState(WAITSTATE_TRAFFIC_LIGHTS, nil);
-	} else if (ThePaths.TestCrossesRoad(m_pLastPathNode, m_pNextPathNode)) {
-		SetWaitState(WAITSTATE_CROSS_ROAD, nil);
-	} else if (m_pNextPathNode == previousLastNode) {
-		SetWaitState(WAITSTATE_DOUBLEBACK, nil);
-		Say(SOUND_PED_WAIT_DOUBLEBACK);
-	}
+	WaitAtPathNode(this, previousLastNode);
 }
 
 bool

@@ -19,6 +19,15 @@
 enum { SOME_FLAG = 0x80 };
 
 static void
+StoreNodeOfLink(int j, int &n1, int &n2)
+{
+	if(n1 == -1)
+		n1 = j;
+	else
+		n2 = j;
+}
+
+static void
 FindNodesOfLink(int i, int &n1, int &n2)
 {
 	int j, l;
@@ -26,10 +35,7 @@ FindNodesOfLink(int i, int &n1, int &n2)
 	for(j = 0; j < ThePaths.m_numPathNodes; j++)
 		for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
 			if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
-				if(n1 == -1)
-					n1 = j;
-				else
-					n2 = j;
+				StoreNodeOfLink(j, n1, n2);
 			}
 }
 
@@ -74,10 +80,16 @@ MarkPedCrossing(int i, CEntity *light)
 	}
 }
 
-static bool
-IsNextToLight(float dotX, float dotY)
+struct CLightOffset
 {
-	return dotX < 0.0f && dotX > -15.0f && dotY < 3.0f;
+	float dotX;
+	float dotY;
+};
+
+static bool
+IsNextToLight(const CLightOffset &offset)
+{
+	return offset.dotX < 0.0f && offset.dotX > -15.0f && offset.dotY < 3.0f;
 }
 
 static void
@@ -98,7 +110,7 @@ SetLightTypeOfLinks(CEntity *light)
 		float dotY = Abs(DotProduct2D(dist, light->GetForward()));	// forward is direction of car light
 		float dotX = DotProduct2D(dist, light->GetRight());	// towards base of light
 		// it has to be on the correct side of the node and also not very far away
-		if(!IsNextToLight(dotX, dotY))
+		if(!IsNextToLight({ dotX, dotY }))
 			continue;
 		float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
 			light->GetPosition().z;
@@ -110,25 +122,32 @@ SetLightTypeOfLinks(CEntity *light)
 	}
 }
 
+static void
+ScanForLightsInSector(CPtrList &list)
+{
+	CPtrNode *node;
+
+	for(node = list.first; node; node = node->next){
+		CEntity *light = (CEntity*)node->item;
+		if(light->GetModelIndex() != MI_TRAFFICLIGHTS)
+			continue;
+
+		// Check cars
+		SetLightTypeOfLinks(light);
+
+		// Check peds
+		MarkCrossingsAtLight(light);
+	}
+}
+
 void
 CTrafficLights::ScanForLightsOnMap(void)
 {
 	int x, y;
-	CPtrNode *node;
 
 	for(x = 0; x < NUMSECTORS_X; x++)
 	for(y = 0; y < NUMSECTORS_Y; y++){
 		CPtrList &list = CWorld::GetSector(x, y)->m_lists[ENTITYLIST_DUMMIES];
-		for(node = list.first; node; node = node->next){
-			CEntity *light = (CEntity*)node->item;
-			if(light->GetModelIndex() != MI_TRAFFICLIGHTS)
-				continue;
-
-			// Check cars
-			SetLightTypeOfLinks(light);
-
-			// Check peds
-			MarkCrossingsAtLight(light);
-		}
+		ScanForLightsInSector(list);
 	}
 }

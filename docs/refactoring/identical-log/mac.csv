@@ -5,3 +5,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-27,,D,CRunningScript::LocateCollectiveCarCommand,src/control/Script5Collective.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-27,,E,CRunningScript::LocateCollectiveCommand,src/control/Script5Collective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/Script5Collective.cpp: ??_C@_0BI@IEHFLDND@DecideByVehicleOfMember@ is new; ??_C@_0CI@KDHBMOCH@CRunningScript?3?3LocateCollectiv@ is gone; CRunningScript::LocateCollectiveCommand differs
 2026-12-27,,E,CRunningScript::CollectiveInAreaCheckCommand,src/control/Script5Collective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,D,CRunningScript::CarInAreaCheckCommand,src/control/Script5Area.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,D,CRunningScript::CharInAreaCheckCommand,src/control/Script5AreaChar.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,D,CRunningScript::PlayerInAreaCheckCommand,src/control/Script5AreaPlayer.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,D,CRunningScript::LocateCarCommand,src/control/Script5LocateCarOnly.cpp,identical,19.44.35215,d06a7ceb3560,

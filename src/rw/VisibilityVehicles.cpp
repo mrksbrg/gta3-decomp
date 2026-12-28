@@ -67,19 +67,19 @@ IsFacingAway(float dot, float distsq, uint32 flags)
 	return dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot);
 }
 
-RpAtomic*
-CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
+static RpAtomic*
+RenderUnlessFacingAway(RpAtomic *atomic, float lodDist)
 {
 	RwFrame *clumpframe;
 	float distsq, dot;
 	uint32 flags;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
-	if(distsq < ms_vehicleLod0Dist){
-		flags = GetAtomicId(atomic);
-		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
-			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
+	distsq = CVisibilityPlugins::GetDistanceSquaredFromCamera(clumpframe);
+	if(distsq < lodDist){
+		flags = CVisibilityPlugins::GetAtomicId(atomic);
+		if(distsq > CVisibilityPlugins::ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
+			dot = CVisibilityPlugins::GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 				RwFrameGetLTM(clumpframe), flags);
 			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
@@ -87,6 +87,12 @@ CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
 		RENDERCALLBACK(atomic);
 	}
 	return atomic;
+}
+
+RpAtomic*
+CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
+{
+	return RenderUnlessFacingAway(atomic, ms_vehicleLod0Dist);
 }
 
 static void
@@ -270,23 +276,7 @@ CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle(RpAtomic *atomic)
 RpAtomic*
 CVisibilityPlugins::RenderTrainHiDetailCB(RpAtomic *atomic)
 {
-	RwFrame *clumpframe;
-	float distsq, dot;
-	uint32 flags;
-
-	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
-	if(distsq < ms_bigVehicleLod1Dist){
-		flags = GetAtomicId(atomic);
-		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
-			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
-				RwFrameGetLTM(clumpframe), flags);
-			if(IsFacingAway(dot, distsq, flags))
-				return atomic;
-		}
-		RENDERCALLBACK(atomic);
-	}
-	return atomic;
+	return RenderUnlessFacingAway(atomic, ms_bigVehicleLod1Dist);
 }
 
 RpAtomic*

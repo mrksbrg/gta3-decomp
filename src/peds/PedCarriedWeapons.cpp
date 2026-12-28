@@ -229,14 +229,20 @@ CPed::SetCurrentWeapon(uint32 weaponType)
 	}
 }
 
+static void
+AddNewWeapon(CPed *ped, eWeaponType weaponType, uint32 ammo)
+{
+	ped->GetWeapon(weaponType).Initialise(weaponType, ammo);
+	ped->m_maxWeaponTypeAllowed++;
+}
+
 void
 CPed::GrantAmmo(eWeaponType weaponType, uint32 ammo)
 {
 	if (HasWeapon(weaponType)) {
 		GetWeapon(weaponType).m_nAmmoTotal += ammo;
 	} else {
-		GetWeapon(weaponType).Initialise(weaponType, ammo);
-		m_maxWeaponTypeAllowed++;
+		AddNewWeapon(this, weaponType, ammo);
 	}
 }
 
@@ -246,8 +252,7 @@ CPed::SetAmmo(eWeaponType weaponType, uint32 ammo)
 	if (HasWeapon(weaponType)) {
 		GetWeapon(weaponType).m_nAmmoTotal = ammo;
 	} else {
-		GetWeapon(weaponType).Initialise(weaponType, ammo);
-		m_maxWeaponTypeAllowed++;
+		AddNewWeapon(this, weaponType, ammo);
 	}
 }
 

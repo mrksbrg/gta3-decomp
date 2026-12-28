@@ -126,6 +126,29 @@ CAnimBlendSequence::Uncompress(void)
 	POP_MEMID();
 }
 
+static void
+CompressTransFrames(CAnimBlendSequence *sequence, float rotScale, float timeScale, float transScale)
+{
+	int i;
+
+	void *newKfs = RwMalloc(sequence->numFrames * sizeof(KeyFrameTransCompressed));
+	KeyFrameTransCompressed *ckf = (KeyFrameTransCompressed*)newKfs;
+	KeyFrameTrans *kf = (KeyFrameTrans*)sequence->keyFrames;
+	for(i = 0; i < sequence->numFrames; i++){
+		ckf->rot[0] = kf->rotation.x*rotScale;
+		ckf->rot[1] = kf->rotation.y*rotScale;
+		ckf->rot[2] = kf->rotation.z*rotScale;
+		ckf->rot[3] = kf->rotation.w*rotScale;
+		ckf->deltaTime = kf->deltaTime*timeScale + 0.5f;
+		ckf->trans[0] = kf->translation.x*transScale;
+		ckf->trans[1] = kf->translation.y*transScale;
+		ckf->trans[2] = kf->translation.z*transScale;
+		kf++;
+		ckf++;
+	}
+	sequence->keyFramesCompressed = newKfs;
+}
+
 void
 CAnimBlendSequence::CompressKeyframes(void)
 {
@@ -140,22 +163,7 @@ CAnimBlendSequence::CompressKeyframes(void)
 	float timeScale = 60.0f;
 	float transScale = 128.0f;
 	if(type & KF_TRANS){
-		void *newKfs = RwMalloc(numFrames * sizeof(KeyFrameTransCompressed));
-		KeyFrameTransCompressed *ckf = (KeyFrameTransCompressed*)newKfs;
-		KeyFrameTrans *kf = (KeyFrameTrans*)keyFrames;
-		for(i = 0; i < numFrames; i++){
-			ckf->rot[0] = kf->rotation.x*rotScale;
-			ckf->rot[1] = kf->rotation.y*rotScale;
-			ckf->rot[2] = kf->rotation.z*rotScale;
-			ckf->rot[3] = kf->rotation.w*rotScale;
-			ckf->deltaTime = kf->deltaTime*timeScale + 0.5f;
-			ckf->trans[0] = kf->translation.x*transScale;
-			ckf->trans[1] = kf->translation.y*transScale;
-			ckf->trans[2] = kf->translation.z*transScale;
-			kf++;
-			ckf++;
-		}
-		keyFramesCompressed = newKfs;
+		CompressTransFrames(this, rotScale, timeScale, transScale);
 	}else{
 		void *newKfs = RwMalloc(numFrames * sizeof(KeyFrameCompressed));
 		KeyFrameCompressed *ckf = (KeyFrameCompressed*)newKfs;
@@ -187,21 +195,24 @@ CAnimBlendSequence::RemoveUncompressedData(void)
 }
 
 #ifdef USE_CUSTOM_ALLOCATOR
+static bool
+MoveFrames(void *&frames)
+{
+	void *newaddr = gMainHeap.MoveMemory(frames);
+	if(newaddr != frames){
+		frames = newaddr;
+		return true;
+	}
+	return false;
+}
+
 bool
 CAnimBlendSequence::MoveMemory(void)
 {
 	if(keyFrames){
-		void *newaddr = gMainHeap.MoveMemory(keyFrames);
-		if(newaddr != keyFrames){
-			keyFrames = newaddr;
-			return true;
-		}
+		return MoveFrames(keyFrames);
 	}else if(keyFramesCompressed){
-		void *newaddr = gMainHeap.MoveMemory(keyFramesCompressed);
-		if(newaddr != keyFramesCompressed){
-			keyFramesCompressed = newaddr;
-			return true;
-		}
+		return MoveFrames(keyFramesCompressed);
 	}
 	return false;
 }

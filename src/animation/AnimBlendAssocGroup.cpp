@@ -105,6 +105,19 @@ GetModelFromName(const char *name)
 	return nil;
 }
 
+static void
+InitAssociation(CAnimBlendAssociation &assoc, CBaseModelInfo *model, CAnimBlendHierarchy *anim)
+{
+	RpClump *clump = (RpClump*)model->CreateInstance();
+#ifdef PED_SKIN
+	if(IsClumpSkinned(clump))
+		RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkinCB, nil);
+#endif
+	RpAnimBlendClumpInit(clump);
+	assoc.Init(clump, anim);
+	RpClumpDestroy(clump);
+}
+
 void
 CAnimBlendAssocGroup::CreateAssociations(const char *name)
 {
@@ -123,14 +136,7 @@ CAnimBlendAssocGroup::CreateAssociations(const char *name)
 		CBaseModelInfo *model = GetModelFromName(anim->name);
 		assert(model);
 		printf("Associated anim %s with model %s\n", anim->name, model->GetModelName());
-		RpClump *clump = (RpClump*)model->CreateInstance();
-#ifdef PED_SKIN
-		if(IsClumpSkinned(clump))
-			RpClumpForAllAtomics(clump, AtomicRemoveAnimFromSkinCB, nil);
-#endif
-		RpAnimBlendClumpInit(clump);
-		assocList[i].Init(clump, anim);
-		RpClumpDestroy(clump);
+		InitAssociation(assocList[i], model, anim);
 		assocList[i].animId = i;
 	}
 	numAssociations = animBlock->numAnims;
