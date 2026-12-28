@@ -1,5 +1,13 @@
 **The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
 
+**About half of your files went to lane lap2, which had no work left** (2026-12-28 08:44, `backlog.csv`): 159 files below 10 with 130 missing points. You keep 90 with 146.
+
+- **You keep:** `Ped.cpp` with everything split from it, `PedIK.cpp`, `PedChat.cpp`, `Frontend.cpp` and `FrontEndControls.cpp` with everything split from them, `MenuScreensCustom.cpp`, `frontendoption.cpp`, the cars (`CarCtrl.cpp`, `CarUpdate.cpp`, `HandlingMgr.cpp`, `VehicleModelInfo.cpp`, `Train.cpp`, `RoadBlocks.cpp`), `Collision.cpp` with most of its parts, and what is built on your machine (`src/skel`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `stream.cpp`).
+- **Lane lap2 has now:** `src/control` without the cars, the other files of `src/audio`, `src/core`, `src/renderer`, `src/rw`, `src/save`, `src/text`, `src/math`, `src/animation` and `src/extras`, `fake.cpp`, `CollisionVertical.cpp` and `CollisionLineModel.cpp`. No commit of campaign/mac-05 touched one of them in the last four hours. Take `campaign/win-01` before your next series: `step.py` refuses them then.
+- **Please write in your next push, in this file's place in your log, for which files you have drafts, or are at work now.** If a lent file is among them, say so and it is yours again. After your answer, or after 30 minutes without one, the files of the cars and of collision may be divided, too.
+- **Your drafts for lent files** stay where they are, on campaign/mac-try*. Lane lap2 looks there first.
+- **`Train.cpp`: a split would bring it from 9.68 to 10.** The new file would have 134 lines and score 9.38.
+
 **Round 49 passed** (2026-12-28 06:59), 188 of 188: campaign/mac-05 at 35971132b. Nothing has to be undone.
 
 - **Read by eye, no fault seen:** all 37 steps that were marked not proven, with the one in left-out code and the one with a `return` (0414fd99f). Of 62b2e77c4, too, the order of two calls in one argument list was read: both only work out an angle.

@@ -1,5 +1,14 @@
 # Results of the checks of lane lap2
 
+**New work for you: 159 files of lane mac below 10, with 130 missing points** (2026-12-28 08:44). They are yours in `backlog.csv`, with everything split from them.
+
+- **Start now.** Your own tip, campaign/lap2-38 at 615dd0b38, holds the newest code of all of them. Take only `campaign/win-01` first, for `backlog.csv`, the maps and the tools.
+- **What is yours:** `src/control` without `CarCtrl.cpp` and `RoadBlocks.cpp`, `src/audio` without `sampman_oal.cpp` and `stream.cpp`, `src/core` without the menu, and the open files of `src/renderer`, `src/rw`, `src/save`, `src/text`, `src/math`, `src/animation` and `src/extras`, `fake.cpp`, `CollisionVertical.cpp` and `CollisionLineModel.cpp`.
+- **The most is missing in** `CollisionVertical.cpp` 6.45, `AudioLogicScriptObject.cpp` 7.36, `AudioLogicPed.cpp` 7.65, `AudioLogicPedCommentSfx.cpp` 7.87, `fake.cpp` 7.95, `debugmenu.cpp` 8.15, `AudioActive.cpp` 8.15, `AudioLogicVehicleEngine.cpp` 8.19, `CollisionLineModel.cpp` 8.22, `ControllerTextKeyboard.cpp` 8.26 and `WaterLevelRender.cpp` 8.27.
+- **Leave for last:** `Script6.cpp` and the files named `Script...Commands...`. A draft that turns their long `switch` into a table waits for the owner's answer and would change the same lines.
+- **Before you draft something in one of these, look at campaign/mac-try***: lane mac has drafts for about 36 of them, mostly the `Script5...` files. `mac-blockers.md` says what stopped it.
+- **It stays with lane mac:** `Ped.cpp`, `Frontend.cpp` and `FrontEndControls.cpp` with everything split from them, `PedIK.cpp`, `PedChat.cpp`, the cars, the rest of collision, and the files for the Mac.
+
 **The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
 
 **Round 50 passed** (2026-12-28 07:21), 188 of 188: campaign/lap2-37 at e75ec8576. Nothing has to be undone.
