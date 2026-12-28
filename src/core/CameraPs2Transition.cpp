@@ -7,19 +7,22 @@
 #include "Camera.h"
 #include "CameraPs2Transition.h"
 
+static bool
+IsCamAtPlayer(CCamera *camera, int cam)
+{
+	return camera->Cams[cam].Mode == CCam::MODE_SYPHON ||
+		camera->Cams[cam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+		camera->Cams[cam].Mode == CCam::MODE_FOLLOWPED ||
+		camera->Cams[cam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
 #ifdef PS2_CAM_TRANSITION
 void
 FindCamsAtPlayer(CCamera *camera, bool &lookingAtPlayerNow, bool &wasLookingAtPlayer)
 {
-	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON ||
-	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+	if(IsCamAtPlayer(camera, camera->ActiveCam))
 		lookingAtPlayerNow = true;
-	if(camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SYPHON ||
-	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED ||
-	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)	// checked twice for some reason
+	if(IsCamAtPlayer(camera, (camera->ActiveCam+1)%2))	// checked twice for some reason
 		wasLookingAtPlayer = true;
 }
 

@@ -4008,3 +4008,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CheckEAX3LP,src/audio/eax/eax-range.cpp src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,FindCamsAtPlayer,src/core/CameraPs2Transition.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/CameraPs2Transition.cpp: IsCamAtPlayer leaves nothing in the object file, so the comparison says nothing about it"
