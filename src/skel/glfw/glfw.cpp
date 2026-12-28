@@ -1431,12 +1431,8 @@ bool rshiftStatus = false;
 int keymap[GLFW_KEY_LAST + 1];
 
 static void
-initkeymap(void)
+MapCharacterKeys(void)
 {
-	int i;
-	for (i = 0; i < GLFW_KEY_LAST + 1; i++)
-		keymap[i] = rsNULL;
-
 	keymap[GLFW_KEY_SPACE] = ' ';
 	keymap[GLFW_KEY_APOSTROPHE] = '\'';
 	keymap[GLFW_KEY_COMMA] = ',';
@@ -1485,6 +1481,16 @@ initkeymap(void)
 	keymap[GLFW_KEY_BACKSLASH] = '\\';
 	keymap[GLFW_KEY_RIGHT_BRACKET] = ']';
 	keymap[GLFW_KEY_GRAVE_ACCENT] = '`';
+}
+
+static void
+initkeymap(void)
+{
+	int i;
+	for (i = 0; i < GLFW_KEY_LAST + 1; i++)
+		keymap[i] = rsNULL;
+
+	MapCharacterKeys();
 	keymap[GLFW_KEY_ESCAPE] = rsESC;
 	keymap[GLFW_KEY_ENTER] = rsENTER;
 	keymap[GLFW_KEY_TAB] = rsTAB;
