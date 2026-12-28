@@ -74,6 +74,21 @@ PullOutOfWall(CCamera *camera, CVector &CamSource)
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+static void
+KeepMinDistance(CCamera *camera, CVector &CamSource)
+{
+	CVector CamToTarget = camera->pTargetEntity->GetPosition() - CamSource;
+	float tmpBeta = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
+	float PlayerDist = (camera->pTargetEntity->GetPosition() - CamSource).Magnitude2D();
+	float MinDist = Min(camera->Cams[(camera->ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, camera->Cams[camera->ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
+	if(PlayerDist < MinDist){
+		CamSource.x = camera->pTargetEntity->GetPosition().x - MinDist*Cos(tmpBeta - HALFPI);
+		CamSource.y = camera->pTargetEntity->GetPosition().y - MinDist*Sin(tmpBeta - HALFPI);
+	}
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -226,14 +241,7 @@ CCamera::Process(void)
 		if(transitionPedMode){
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
 			PreviousFudgedTargetCoors = FudgedTargetCoors;
-			CVector CamToTarget = pTargetEntity->GetPosition() - CamSource;
-			float tmpBeta = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
-			float PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-			float MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
-			if(PlayerDist < MinDist){
-				CamSource.x = pTargetEntity->GetPosition().x - MinDist*Cos(tmpBeta - HALFPI);
-				CamSource.y = pTargetEntity->GetPosition().y - MinDist*Sin(tmpBeta - HALFPI);
-			}
+			KeepMinDistance(this, CamSource);
 			CamFront = FudgedTargetCoors - CamSource;
 			CamFront.Normalise();
 			CamUp = CVector(0.0f, 0.0f, 1.0f);
