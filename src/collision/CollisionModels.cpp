@@ -58,12 +58,6 @@ TransformLines(const CColModel &model, const CMatrix &matrix, CColLine *lines)
 }
 #endif
 
-static bool
-HasNoVolumeNearby(int numSpheresB, int numBoxesB, int numTrianglesB)
-{
-	return numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0;
-}
-
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -171,7 +165,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			aTriangleIndicesB[numTrianglesB++] = i-1;
 	}
 	// No collision
-	if(HasNoVolumeNearby(numSpheresB, numBoxesB, numTrianglesB))
+	if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0)
 		return 0;
 
 	// We now have the collision volumes in A and B that are worth processing.
@@ -448,7 +442,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	assert(numBoxesB <= MAXNUMBOXES);
 	assert(numTrianglesB <= MAXNUMTRIS);
 	// No collision
-	if(HasNoVolumeNearby(numSpheresB, numBoxesB, numTrianglesB))
+	if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0)
 		return 0;
 
 	// We now have the collision volumes in A and B that are worth processing.
