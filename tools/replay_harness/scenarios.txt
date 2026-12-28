@@ -234,3 +234,18 @@ freeroam,commands
 # s127: what every question about the pad answers, in all four modes of the controller.
 freeroam,buttons
 # leave out: s127_seed2 s127_seed3
+# s128: cranes: the harbour's crane lifts cars, for the army too; cars that it refuses, that drive off or are broken.
+freeroam,cranes
+# leave out: s128_seed2 s128_seed3
+# s129: things to pick up of every kind, on foot and from a car; mines on land and at sea, packages in the water.
+freeroam,armed,finds
+# leave out: s129_seed2 s129_seed3
+# s130: every mission of a car, near and far, with and without the police after the player, who is on foot.
+freeroam,pursuit
+# leave out: s130_seed2 s130_seed3
+# s131: the same with the player in a car.
+freeroam,car=kuruma,pursuit
+# leave out: s131_seed2 s131_seed3
+# s132: all lines of the statistics and all names for the player's rank, for many figures.
+freeroam,figures
+# leave out: s132_seed2 s132_seed3
