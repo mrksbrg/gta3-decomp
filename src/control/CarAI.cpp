@@ -281,6 +281,15 @@ ActByStatus(CVehicle *pVehicle)
 	}
 }
 
+static void
+WaitOnRoof(CVehicle *pVehicle)
+{
+	if (pVehicle->GetUp().z < -0.7f){
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	SetSpeedOfPoliceChase(pVehicle);
@@ -292,10 +301,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 	}
 	ReverseWhenStuck(pVehicle, flatSpeed);
 	LeaveJamAfterLongWait(pVehicle);
-	if (pVehicle->GetUp().z < -0.7f){
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
-	}
+	WaitOnRoof(pVehicle);
 	LetFasterPlayerCatchUp(pVehicle);
 	WaitNearPlayerToKill(pVehicle);
 	ChangeSirenAtTimes(pVehicle);
