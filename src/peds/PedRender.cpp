@@ -34,6 +34,21 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+#ifdef PED_SKIN
+static void
+HideLostHead(CPed *ped)
+{
+	if(ped->bBodyPartJustCameOff && ped->m_bodyPartBleeding == PED_HEAD){
+		// scale head to 0 if shot off
+		RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(ped->GetClump());
+		int32 idx = RpHAnimIDGetIndex(hier, ConvertPedNode2BoneTag(PED_HEAD));
+		RwMatrix *head = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
+		RwV3d zero = { 0.0f, 0.0f, 0.0f };
+		RwMatrixScale(head, &zero, rwCOMBINEPRECONCAT);
+	}
+}
+#endif
+
 void
 CPed::PreRender(void)
 {
@@ -46,14 +61,7 @@ CPed::PreRender(void)
 	if(IsClumpSkinned(GetClump())){
 		UpdateRpHAnim();
 
-		if(bBodyPartJustCameOff && m_bodyPartBleeding == PED_HEAD){
-			// scale head to 0 if shot off
-			RpHAnimHierarchy *hier = GetAnimHierarchyFromSkinClump(GetClump());
-			int32 idx = RpHAnimIDGetIndex(hier, ConvertPedNode2BoneTag(PED_HEAD));
-			RwMatrix *head = &RpHAnimHierarchyGetMatrixArray(hier)[idx];
-			RwV3d zero = { 0.0f, 0.0f, 0.0f };
-			RwMatrixScale(head, &zero, rwCOMBINEPRECONCAT);
-		}
+		HideLostHead(this);
 	}
 #endif
 
