@@ -273,3 +273,4 @@ src/audio/eax/eax-interpolate.cpp,src/audio/eax/eax-util.cpp,840b08955f
 src/control/CarAIMission.cpp,src/control/CarAI.cpp,1753a1d377
 src/control/CarAIMission.h,src/control/CarAI.cpp,1753a1d377
 src/control/Script4AreaChecks.cpp,src/control/Script4Objects.cpp,1be5369723
+src/control/Script4ShortPhoneMessages.cpp,src/control/Script4Objects.cpp,255a4c66de

@@ -4060,3 +4060,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,EAX3ListenerInterpolate,src/audio/eax/eax-interpolate.cpp src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,ActByStatus,src/control/CarAI.cpp src/control/CarAIMission.cpp src/control/CarAIMission.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CRunningScript::IsAreaOccupied,src/control/Script4AreaChecks.cpp src/control/Script4Objects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CRunningScript::Set4RepeatedPhoneMessages,src/control/Script4Objects.cpp src/control/Script4ShortPhoneMessages.cpp,identical,19.44.35230,d06a7ceb3560,
