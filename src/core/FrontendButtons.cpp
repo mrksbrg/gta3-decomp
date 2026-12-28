@@ -699,6 +699,22 @@ ScrollLongPage(CMenuManager *menu, bool &goUp, bool &goDown)
 }
 #endif
 
+static void
+PlaySoundOfSlider(CMenuManager *menu)
+{
+	int option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
+	if (option == MENUACTION_BRIGHTNESS || option == MENUACTION_DRAWDIST
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		|| option == MENUACTION_CFO_SLIDER
+#endif
+		)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	else if (option == MENUACTION_SFXVOLUME)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_AUDIO_TEST, 0);
+	else if (option == MENUACTION_MOUSESENS)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -751,17 +767,7 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 
 		if (IsChangeInputReleased()) {
-			int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			if (option == MENUACTION_BRIGHTNESS || option == MENUACTION_DRAWDIST
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				|| option == MENUACTION_CFO_SLIDER
-#endif
-				)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			else if (option == MENUACTION_SFXVOLUME)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_AUDIO_TEST, 0);
-			else if (option == MENUACTION_MOUSESENS)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			PlaySoundOfSlider(this);
 
 		}
 		
