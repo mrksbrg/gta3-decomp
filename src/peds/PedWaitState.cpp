@@ -267,6 +267,16 @@ CPed::SetWaitState(eWaitState state, void *time)
 }
 
 static void
+FleeFromLookTarget(CPed *ped)
+{
+	ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped->m_pLookTarget);
+	if (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_FLEE_POS) {
+		ped->bUsePedNodeSeek = true;
+		ped->m_pNextPathNode = nil;
+	}
+}
+
+static void
 ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 {
 	if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_ATTACK) {
@@ -277,12 +287,7 @@ ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 #ifdef VC_PED_PORTS
 				if(ped->m_pedStats->m_flags & STAT_GUN_PANIC) {
 #endif
-				ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped->m_pLookTarget);
-				if (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_FLEE_POS) {
-
-					ped->bUsePedNodeSeek = true;
-					ped->m_pNextPathNode = nil;
-				}
+				FleeFromLookTarget(ped);
 				if (ped->m_nMoveState != PEDMOVE_RUN)
 					ped->SetMoveState(PEDMOVE_WALK);
 
@@ -301,12 +306,7 @@ ReactToLookTarget(CPed *ped, CPed *pedWeLook)
 				ped->SetObjectiveTimer(20000);
 			}
 		} else {
-			ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped->m_pLookTarget);
-			if (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_FLEE_POS)
-			{
-				ped->bUsePedNodeSeek = true;
-				ped->m_pNextPathNode = nil;
-			}
+			FleeFromLookTarget(ped);
 			ped->SetMoveState(PEDMOVE_RUN);
 			ped->Say(SOUND_PED_FLEE_RUN);
 		}
