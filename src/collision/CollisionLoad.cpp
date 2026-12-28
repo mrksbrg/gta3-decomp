@@ -251,50 +251,6 @@ FindLevelsAround(int sx, int sy, eLevelName &level, bool &multipleLevels)
 		}
 }
 
-static void
-LoadIslandCollision(void)
-{
-#ifdef FIX_BUGS
-	CTimer::Suspend();
-#else
-	CTimer::Stop();
-#endif
-	ISLAND_LOADING_IS(LOW)
-	{
-		ShowCollisionScreen();
-	}
-
-	CPopulation::DealWithZoneChange(CCollision::ms_collisionInMemory, CGame::currLevel, false);
-
-	RemoveOtherIslands();
-
-	CCollision::ms_collisionInMemory = CGame::currLevel;
-	CReplay::EmptyReplayBuffer();
-	ISLAND_LOADING_IS(LOW)
-	{
-		RequestIsland();
-	}
-#ifdef NO_ISLAND_LOADING
-	else if (CMenuManager::m_PrefsIslandLoading == CMenuManager::ISLAND_LOADING_MEDIUM)
-		CStreaming::RequestIslands(CGame::currLevel);
-#endif
-	CStreaming::LoadAllRequestedModels(true);
-
-	ISLAND_LOADING_IS(LOW)
-	{
-		CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
-
-		CGame::TidyUpMemory(true, true);
-	}
-#ifdef FIX_BUGS
-	CTimer::Resume();
-#else
-	CTimer::Update();
-#endif
-	ISLAND_LOADING_IS(LOW)
-		DMAudio.SetEffectsFadeVol(127);
-}
-
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -331,7 +287,45 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	}
 
 	if (level == CGame::currLevel || forceChange) {
-		LoadIslandCollision();
+#ifdef FIX_BUGS
+		CTimer::Suspend();
+#else
+		CTimer::Stop();
+#endif
+		ISLAND_LOADING_IS(LOW)
+		{
+			ShowCollisionScreen();
+		}
+
+		CPopulation::DealWithZoneChange(ms_collisionInMemory, CGame::currLevel, false);
+
+		RemoveOtherIslands();
+
+		ms_collisionInMemory = CGame::currLevel;
+		CReplay::EmptyReplayBuffer();
+		ISLAND_LOADING_IS(LOW)
+		{
+			RequestIsland();
+		}
+#ifdef NO_ISLAND_LOADING
+		else if (CMenuManager::m_PrefsIslandLoading == CMenuManager::ISLAND_LOADING_MEDIUM)
+			CStreaming::RequestIslands(CGame::currLevel);
+#endif
+		CStreaming::LoadAllRequestedModels(true);
+
+		ISLAND_LOADING_IS(LOW)
+		{
+			CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+
+			CGame::TidyUpMemory(true, true);
+		}
+#ifdef FIX_BUGS
+		CTimer::Resume();
+#else
+		CTimer::Update();
+#endif
+		ISLAND_LOADING_IS(LOW)
+			DMAudio.SetEffectsFadeVol(127);
 	}
 }
 
