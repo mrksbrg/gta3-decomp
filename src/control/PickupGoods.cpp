@@ -4,6 +4,7 @@
 #include "DMAudio.h"
 #include "Pools.h"
 #include "World.h"
+#include "ValueTable.h"
 
 static void
 TakeAwayStar(CPlayerPed *player)
@@ -52,25 +53,24 @@ CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
 	return false;
 }
 
+static const ValueRow<eWeaponType, int32> ModelsForWeapons[] = {
+	{ WEAPONTYPE_BASEBALLBAT, MI_BASEBALL_BAT },
+	{ WEAPONTYPE_COLT45, MI_COLT },
+	{ WEAPONTYPE_UZI, MI_UZI },
+	{ WEAPONTYPE_SHOTGUN, MI_SHOTGUN },
+	{ WEAPONTYPE_AK47, MI_AK47 },
+	{ WEAPONTYPE_M16, MI_M16 },
+	{ WEAPONTYPE_SNIPERRIFLE, MI_SNIPER },
+	{ WEAPONTYPE_ROCKETLAUNCHER, MI_ROCKETLAUNCHER },
+	{ WEAPONTYPE_FLAMETHROWER, MI_FLAMETHROWER },
+	{ WEAPONTYPE_MOLOTOV, MI_MOLOTOV },
+	{ WEAPONTYPE_GRENADE, MI_GRENADE },
+};
+
 int32
 CPickups::ModelForWeapon(eWeaponType weaponType)
 {
-	switch (weaponType)
-	{
-	case WEAPONTYPE_BASEBALLBAT: return MI_BASEBALL_BAT;
-	case WEAPONTYPE_COLT45: return MI_COLT;
-	case WEAPONTYPE_UZI: return MI_UZI;
-	case WEAPONTYPE_SHOTGUN: return MI_SHOTGUN;
-	case WEAPONTYPE_AK47: return MI_AK47;
-	case WEAPONTYPE_M16: return MI_M16;
-	case WEAPONTYPE_SNIPERRIFLE: return MI_SNIPER;
-	case WEAPONTYPE_ROCKETLAUNCHER: return MI_ROCKETLAUNCHER;
-	case WEAPONTYPE_FLAMETHROWER: return MI_FLAMETHROWER;
-	case WEAPONTYPE_MOLOTOV: return MI_MOLOTOV;
-	case WEAPONTYPE_GRENADE: return MI_GRENADE;
-	default: break;
-	}
-	return 0;
+	return FindValue<eWeaponType, int32>(ModelsForWeapons, weaponType, 0);
 }
 
 eWeaponType
