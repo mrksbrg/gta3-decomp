@@ -78,19 +78,6 @@ RememberHighestCar(CCam *cam, CEntity *vehicle, bool &FoundCar, float &HighestCa
 		cam->m_bTheHeightFixerVehicleIsATrain = true;
 }
 
-static void
-LimitRoadOffset(CCam *cam, const CColPoint &colPoint)
-{
-	if(IsOffRoadSurface(colPoint)){
-		if(cam->m_fRoadOffSet > 1.4f)
-			cam->m_fRoadOffSet = 1.4f;
-	}else{
-		if(cam->Mode == CCam::MODE_FOLLOWPED){
-			RaiseCamForZoom(cam);
-		}
-	}
-}
-
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -246,7 +233,14 @@ CCam::ProcessSpecialHeightRoutines(void)
 		}
 
 		if(PreviouslyFailedRoadHeightCheck && m_fCloseInPedHeightOffset < 0.0001f){
-			LimitRoadOffset(this, colPoint);
+			if(IsOffRoadSurface(colPoint)){
+				if(m_fRoadOffSet > 1.4f)
+					m_fRoadOffSet = 1.4f;
+			}else{
+				if(Mode == MODE_FOLLOWPED){
+					RaiseCamForZoom(this);
+				}
+			}
 		}
 	}
 
