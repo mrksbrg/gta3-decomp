@@ -1019,6 +1019,28 @@ ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 	}
 }
 
+static void
+ChangeOptionWithKeys(CMenuManager *menu, bool assumeIncrease)
+{
+	int changeValueBy = 0;
+	bool decrease = false;
+	bool increase = assumeIncrease;
+	MoveSliderWithKeys(menu);
+
+	menu->CheckIncrease(increase);
+
+	menu->CheckDecrease(decrease);
+
+	if (increase)
+		changeValueBy++;
+	else if (decrease)
+		changeValueBy--;
+
+	if (changeValueBy != 0) {
+		ChangeValueOfOption(menu, changeValueBy);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1390,23 +1412,7 @@ CMenuManager::ProcessButtonPresses(void)
 		return;
 #endif
 
-	int changeValueBy = 0;
-	bool decrease = false;
-	bool increase = assumeIncrease;
-	MoveSliderWithKeys(this);
-
-	CheckIncrease(increase);
-
-	CheckDecrease(decrease);
-
-	if (increase)
-		changeValueBy++;
-	else if (decrease)
-		changeValueBy--;
-
-	if (changeValueBy != 0) {
-		ChangeValueOfOption(this, changeValueBy);
-	}
+	ChangeOptionWithKeys(this, assumeIncrease);
 }
 
 #undef GetBackJustUp
