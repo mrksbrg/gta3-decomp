@@ -300,6 +300,14 @@ StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoi
 	}
 }
 
+#ifndef VC_PED_PORTS
+static bool
+IsMovingSideways(CPed *ped)
+{
+	return ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f;
+}
+#endif
+
 #ifdef VC_PED_PORTS
 static void
 HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
@@ -349,7 +357,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 			speedSqr = sq(ped->m_vecMoveSpeed.z);
 
 		uint8 dir = 2; // from backward
-		if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
+		if (IsMovingSideways(ped)) {
 			CVector2D offset = -ped->m_vecMoveSpeed;
 			dir = ped->GetLocalDirection(offset);
 		}
