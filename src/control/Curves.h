@@ -5,7 +5,7 @@ class CVector;
 class CCurves
 {
 public:
-	static float CalcSpeedScaleFactor(CVector*, CVector*, float, float, float, float);
+	static float CalcSpeedScaleFactor(CVector*, CVector*, const CVector2D &, const CVector2D &);
 	static void CalcCurvePoint(CVector*, CVector*, CVector*, CVector*, float, int32, CVector*, CVector*);
 };
 

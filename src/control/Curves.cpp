@@ -2,21 +2,21 @@
 
 #include "Curves.h"
 
-float CCurves::CalcSpeedScaleFactor(CVector* pPoint1, CVector* pPoint2, float dir1X, float dir1Y, float dir2X, float dir2Y)
+float CCurves::CalcSpeedScaleFactor(CVector* pPoint1, CVector* pPoint2, const CVector2D &forward1, const CVector2D &forward2)
 {
-	CVector2D dir1(dir1X, dir1Y);
-	CVector2D dir2(dir2X, dir2Y);
+	CVector2D dir1(forward1.x, forward1.y);
+	CVector2D dir2(forward2.x, forward2.y);
 	float distance = (*pPoint1 - *pPoint2).Magnitude2D();
 	float dp = DotProduct2D(dir1, dir2);
 	if (dp > 0.9f)
-		return distance + Abs((pPoint1->x * dir1Y - pPoint1->y * dir1X) - (pPoint2->x * dir1Y - pPoint2->y * dir1X));
+		return distance + Abs((pPoint1->x * forward1.y - pPoint1->y * forward1.x) - (pPoint2->x * forward1.y - pPoint2->y * forward1.x));
 	else
 		return ((1.0f - dp) * 0.2f + 1.0f) * distance;
 }
 
 void CCurves::CalcCurvePoint(CVector* pPos1, CVector* pPos2, CVector* pDir1, CVector* pDir2, float between, int32 timeOnCurve, CVector* pOutPos, CVector* pOutDir)
 {
-	float actualFactor = CalcSpeedScaleFactor(pPos1, pPos2, pDir1->x, pDir1->y, pDir2->x, pDir2->y);
+	float actualFactor = CalcSpeedScaleFactor(pPos1, pPos2, CVector2D(pDir1->x, pDir1->y), CVector2D(pDir2->x, pDir2->y));
 	CVector2D dir1 = *pDir1 * actualFactor;
 	CVector2D dir2 = *pDir2 * actualFactor;
 	float curveCoef = 0.5f - 0.5f * Cos(3.1415f * between);

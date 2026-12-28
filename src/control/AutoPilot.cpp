@@ -28,8 +28,8 @@ void CAutoPilot::ModifySpeed(float speed)
 	m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
-		currentPathLinkForwardX, currentPathLinkForwardY,
-		nextPathLinkForwardX, nextPathLinkForwardY
+		CVector2D(currentPathLinkForwardX, currentPathLinkForwardY),
+		CVector2D(nextPathLinkForwardX, nextPathLinkForwardY)
 	) * (1000.0f / m_fMaxTrafficSpeed);
 #ifdef FIX_BUGS
 	/* Casting timer to float is very unwanted, and in this case even causes crashes. */
