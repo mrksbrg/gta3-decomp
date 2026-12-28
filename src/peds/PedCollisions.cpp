@@ -426,6 +426,32 @@ HitPlayerWithCar(CPed *ped, CVehicle *veh, float vehSpeedSqr)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+GetOutOfWayOfCar(CPed *ped, CVehicle *veh)
+{
+	if (veh->GetStatus() != STATUS_PLAYER || ped->CharCreatedBy == MISSION_CHAR) {
+
+		// VC calls SetDirectionToWalkAroundVehicle instead if ped is in PED_SEEK_CAR.
+		ped->SetDirectionToWalkAroundObject(veh);
+		CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer = ped->m_nPedStateTimer;
+	} else {
+		if (CTimer::GetTimeInMilliseconds() >= CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer
+			|| ped->m_nPedStateTimer >= CTimer::GetTimeInMilliseconds()) {
+
+			// VC calls SetDirectionToWalkAroundVehicle instead if ped is in PED_SEEK_CAR.
+			ped->SetDirectionToWalkAroundObject(veh);
+			CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer = ped->m_nPedStateTimer;
+
+		} else if (ped->m_fleeFrom != veh) {
+			ped->SetFlee(veh, 4000);
+			ped->bUsePedNodeSeek = false;
+			ped->SetMoveState(PEDMOVE_WALK);
+		}
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -447,25 +473,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 
 			if (collidingVeh != m_pCurrentPhysSurface || IsPlayer()) {
 				if (!bVehEnterDoorIsBlocked) {
-					if (collidingVeh->GetStatus() != STATUS_PLAYER || CharCreatedBy == MISSION_CHAR) {
-
-						// VC calls SetDirectionToWalkAroundVehicle instead if ped is in PED_SEEK_CAR.
-						SetDirectionToWalkAroundObject(collidingVeh);
-						CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer = m_nPedStateTimer;
-					} else {
-						if (CTimer::GetTimeInMilliseconds() >= CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer
-							|| m_nPedStateTimer >= CTimer::GetTimeInMilliseconds()) {
-
-							// VC calls SetDirectionToWalkAroundVehicle instead if ped is in PED_SEEK_CAR.
-							SetDirectionToWalkAroundObject(collidingVeh);
-							CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer = m_nPedStateTimer;
-
-						} else if (m_fleeFrom != collidingVeh) {
-							SetFlee(collidingVeh, 4000);
-							bUsePedNodeSeek = false;
-							SetMoveState(PEDMOVE_WALK);
-						}
-					}
+					GetOutOfWayOfCar(this, collidingVeh);
 				}
 			} else {
 				float angleLeftToCompleteTurn = Abs(m_fRotationCur - m_fRotationDest);
