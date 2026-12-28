@@ -307,6 +307,20 @@ EndsPursuitOrArrests(CCopPed *cop)
 	return false;
 }
 
+static bool
+ArrestsCaughtPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	if (IsPlayerCaught(player)) {
+		if (cop->m_fDistanceToTarget < 5.0f) {
+			cop->SetArrestPlayer(player);
+			return true;
+		}
+		if (cop->IsPedInControl())
+			cop->SetIdle();
+	}
+	return false;
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -326,14 +340,8 @@ CCopPed::ProcessControl(void)
 	CPlayerPed *player = FindPlayerPed();
 
 	m_fDistanceToTarget = (playerOrHisVeh->GetPosition() - GetPosition()).Magnitude();
-	if (IsPlayerCaught(player)) {
-		if (m_fDistanceToTarget < 5.0f) {
-			SetArrestPlayer(player);
-			return;
-		}
-		if (IsPedInControl())
-			SetIdle();
-	}
+	if (ArrestsCaughtPlayer(this, player))
+		return;
 	if (m_bIsInPursuit) {
 		ShoutAtPlayer(this, player);
 	}
