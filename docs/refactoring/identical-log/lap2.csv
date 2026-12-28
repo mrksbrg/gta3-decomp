@@ -3935,3 +3935,37 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,Idle,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: ClearScreen is new; FrontendIdle differs; Idle differs; AppEventHandler differs
 2026-12-28,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: DisplayGameDebugText differs; DisplayPosition is new
 2026-12-28,,E,DisplayPosition,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: DisplayPosition differs; FindZoneOfPlayer is new
+2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicManager.cpp:86 is a preprocessor line or switched off in this build, so the comparison cannot see the change: sceCdCLOCK rtc;. Other settings do not prove it either: src/audio/MusicManager.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
+2026-12-28,,P,BlockCarFromFarAway,src/control/CarAIChase.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,JoinChase,src/control/CarAIChase.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CanMakeWay,src/control/CarAISiren.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,DriveStraightToPlace,src/control/CarAIDestination.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: OpenStreamedFile is new; cSampleManager::StartStreamedFile differs
+2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: PlayStreamOnce is new; cSampleManager::StartStreamedFile differs
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/sampman_miles.cpp:596 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_AUDIO_PATHS. Other settings do not prove it either: 95 combinations of AUDIO_CACHE, AUDIO_MSS, EXTERNAL_3D_SOUND, NO_CDCHECK, PS2_AUDIO_PATHS: more than 64"
+2026-12-28,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs
+2026-12-28,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs
+2026-12-28,,E,CCam::Process,src/core/CamProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCam::Process,src/core/CamProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-28,,S,PickStoreMessage,src/renderer/FluffAdverts.cpp src/renderer/FluffAdverts.h src/renderer/FluffMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,ArriveAtSeekPosition,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CMousePointerStateHelper::GetMouseSetUp,src/core/PadMouse.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,cSampleManager::SetChannelEmittingVolume,src/audio/sampman_milesLoudness.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesLoudness.cpp: cSampleManager::SetChannelEmittingVolume differs
+2026-12-28,,E,ShowHeadLightsFromAhead,src/vehicles/CarHeadlights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarHeadlights.cpp: ShowDazzlingHeadLights is new; ShowHeadLightsFromAhead differs
+2026-12-28,,D,CPad::GetAnaloguePadRightJustUp,src/core/PadMenu.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadMenu.cpp:245 is a preprocessor line or switched off in this build, so the comparison cannot see the change: bool CPad::GetAnaloguePadRightJustUp(void). Other settings do not prove it either: line 245 is outside the changed functions: bool CPad::GetAnaloguePadRightJustUp(void)"
+2026-12-28,,D,CPad::GetAnaloguePadLeftJustUp,src/core/PadMenu.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadMenu.cpp:205 is a preprocessor line or switched off in this build, so the comparison cannot see the change: bool CPad::GetAnaloguePadLeftJustUp(void). Other settings do not prove it either: line 205 is outside the changed functions: bool CPad::GetAnaloguePadLeftJustUp(void)"
+2026-12-28,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-28,,E,CPacManPickups::GeneratePMPickUps,src/control/PacManPickups.cpp src/control/Pickups.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,C,CPacManPickups::Update,src/control/PacManPickups.cpp src/control/Pickups.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CWorld::FindObjectsInRange,src/core/WorldFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CWorld::FindObjectsInRange,src/core/WorldFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
+2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,CRunningScript::CreateRandomChar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: CRunningScript::CreateRandomChar differs

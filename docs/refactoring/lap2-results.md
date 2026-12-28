@@ -1,5 +1,17 @@
 # Results of the checks of lane lap2
 
+**Round 45 passed** (2026-12-28 03:54), 188 of 188: campaign/lap2-34 at 6a87be8d3. Nothing has to be undone.
+
+- **The five splits of `CarAI.cpp` are right,** 77193124f, 43effe450, d5fd39ca3, b156be7bd and 7cb318b99: the same compiled code, and all calls in the same order.
+- **Seven steps are not proven.** All are read, no fault seen: 6236515e5, 4aede4418, 11b9f1344, a93641754, 6a379426d, cdc0053fb and d8d69f54c.
+- **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check will compare new files of the driver with `harness.cpp`; take the tools again when they come.
+
+**`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.
+
+- **What:** when a block with a `return` moves out of a member function into a static helper that gets `this` as its first parameter, the helper writes `list->m_x` where the old code had `m_x`. Until now that was refused as "not word by word".
+- **How:** the first parameter is a pointer to the same class, and **every** member in the block gets the `list->`. One without it is refused.
+- **Take** `tools/` and `docs/refactoring/` from the newest campaign/win-01 first. All other checks stay, `logic.py` too.
+
 **Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
 
 - **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.
@@ -45,6 +57,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 03:54 PASSED, round 45: campaign/lap2-34 at 6a87be8d3, together with campaign/win-44, as campaign/win-45 at f274c777ea4366958498fd6db1716847324d7237, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree ad0e4c54cd2973f02bf7337887d8d3f2eb9436e0
 - 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
 - 2026-12-27 06:54 PASSED: campaign/mac-05 at d6ffff3dfd and campaign/lap2-29 at b621456e6b, merged together with master d57cc003b7, 183 of 183, the merged src/ is tree f952b6cb82a2440388bcae7a1868664d4f05153d
@@ -369,3 +382,9 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..059f8d714d598061deabc550e9daf7093651ab4b` | 387 commits | all 183 runs, merged with 49aa58a93e | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b621456e6be276d5f85f30d6674f0b36754b5ca8` | 503 commits | all 183 runs, merged with d6ffff3dfd; s81_seed1 differed once: state otherwise at frame 1 (shadows); again 0 of 20, base 0 of 20 | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..5c6ee59f0e529ebf0eb0ec0a865470b94cd5a600` | 106 commits | all 183 runs, merged with 0204cccc2d | passed |
+| `77193124f383a3a6583e467f10f24b284c99c243` | refactor(CarAI): split src/control/CarAIOccupants.cpp off | identical code | passed |
+| `43effe45097c8d977fc872c3eaa148448355ae1c` | refactor(CarAI): split src/control/CarAIWanted.cpp off | identical code | passed |
+| `d5fd39ca312f78bd27e90ae35b359a45b2a64dbc` | refactor(CarAI): split src/control/CarAISiren.cpp off | identical code | passed |
+| `b156be7bdcbd1584ce98dccfadab70318ea4aa8c` | refactor(CarAI): split src/control/CarAIChase.cpp, src/control/CarAIChase.h off | identical code | passed |
+| `7cb318b9902b8dcfa39de03df1e64186e5e0fd74` | refactor(CarAI): split src/control/CarAIDestination.cpp, src/control/CarAIDestination.h off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..f274c777ea4366958498fd6db1716847324d7237` | 382 commits | all 188 runs, merged with master only | passed |

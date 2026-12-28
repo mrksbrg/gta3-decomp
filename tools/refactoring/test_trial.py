@@ -186,6 +186,140 @@ class Returns(unittest.TestCase):
         self.assertRegex(text, r'if trial\.allows\(trial\.RETURN, tip\):\n\s+odd = trial\.returns_problem\(files, base, tip\).*\n\s+return \(\[odd\] if odd else \[\]\), "" if odd else why, \[\]\n')
 
 
+HEADER = """
+class CBase
+{
+protected:
+	int m_nBase;
+	void Reset(void);
+};
+class CThing { public: int m_nBest; int m_nCount; void Sort(int); };
+class CList : public CBase
+{
+	int m_nCount, m_nBest, m_nLast;
+	CThing m_aList[8];
+	CThing *m_pOther;
+	void Sort(int);
+	void Add(int index, CThing *other);
+};
+"""
+OLD_MEMBER = """
+int m_nFree;
+void
+CList::Add(int index, CThing *other)
+{
+	int near = 0;
+	if(m_nCount > 3){
+		int k = index;
+		if(m_aList[index].m_nCount < m_nBest || other->m_nBest == near)
+			return;
+		m_nBest = index;
+		Sort(index);
+		Reset();
+		m_nBase = m_nFree + k;
+	}
+	m_nLast = near;
+}
+"""
+NEW_MEMBER = """
+int m_nFree;
+static bool
+IsFull(CList *list, int index, CThing *other, int near)
+{
+	if(list->m_nCount > 3){
+		int k = index;
+		if(list->m_aList[index].m_nCount < list->m_nBest || other->m_nBest == near)
+			return true;
+		list->m_nBest = index;
+		list->Sort(index);
+		list->Reset();
+		list->m_nBase = m_nFree + k;
+	}
+	return false;
+}
+
+void
+CList::Add(int index, CThing *other)
+{
+	int near = 0;
+	if(IsFull(this, index, other, near))
+		return;
+	m_nLast = near;
+}
+"""
+
+
+class MembersOfThis(unittest.TestCase):
+    """`list->m_x` in a static helper for the `m_x` of the member function that it came from"""
+    FAULTS = (("list->m_nBest = index", "other->m_nBest = index"), ("list->m_nCount > 3", "other->m_nCount > 3"), ("< list->m_nBest", "< list->m_nLast"), ("< list->m_nBest", "< m_nBest"),
+              ("other->m_nBest == near", "list->m_nBest == near"), ("other->m_nBest == near", "m_nBest == near"), ("list->m_nBest = index", "list->m_nBest = near"), ("list->Sort(index)", "Sort(index)"),
+              ("list->Sort(index)", "other->Sort(index)"), ("list->Sort(index)", "list->m_pOther->Sort(index)"), ("list->Reset()", "Reset()"), ("list->m_nBase", "m_nBase"), ("[index].m_nCount", "[index].m_nBest"),
+              ("list->m_aList[index].m_nCount", "list->m_nCount"), ("== near", "== list->near"), ("> 3", "> 4"), ("\t\tlist->Sort(index);\n", ""), ("return true;", "return false;"), ("IsFull(this,", "IsFull(other,"),
+              ("== near", "== index"), ("[index]", "[list->index]"), ("m_aList[index]", "m_aList[near]"), ("+ k", "+ list->k"), ("m_nFree +", "list->m_nFree +"), ("list->m_nCount > 3", "CList::m_nCount > 3"),
+              ("\t\tlist->m_nBest = index;\n\t\tlist->Sort(index);\n", "\t\tlist->Sort(index);\n\t\tlist->m_nBest = index;\n"))
+
+    def setUp(self):
+        import names
+        self.classes = names.Classes(lambda word: {f: t for f, t in {"src/List.h": self.header, "src/List.cpp": OLD_MEMBER}.items() if word in t})
+
+    header = HEADER
+
+    def why(self, old, new, known=True):
+        found = trial.moved_returns(old, new, self.classes if known else None)
+        return found[0][1] if found else None
+
+    def test_the_block(self):
+        self.assertEqual(self.why(OLD_MEMBER, NEW_MEMBER), "")
+        self.assertEqual(self.why(OLD_MEMBER.replace("m_nBest = index", "this->m_nBest = index"), NEW_MEMBER), "")
+
+    def test_the_names_of_a_class(self):
+        text = """enum eKind { KIND_A, KIND_B = LAST };
+            union { int one; float two; };
+            struct Inner { int deep; } inner[SIZE];
+            CThis() : m_a(0) { for(int i = 0; i < SIZE; i++) { if(i){ m_a = SIZE; } else { Use(i); } } }
+            virtual void Go(CPed *ped, int n = NONE) const { int k[2] = { 1, TWO }; m_a = SOME; }
+            void (*handler)(int code);
+            static int ms_n, *ms_p; uint8 bit : 1; int m_a;"""
+        found = trial.members([text])
+        self.assertLessEqual({"KIND_A", "KIND_B", "one", "two", "inner", "Go", "handler", "ms_n", "ms_p", "bit", "m_a", "CThis"}, found)
+        self.assertFalse(found & {"SIZE", "LAST", "NONE", "TWO", "SOME", "ped", "n", "k", "i", "Use"}, found)
+
+    def test_without_the_classes(self):
+        self.assertIn("word by word", self.why(OLD_MEMBER, NEW_MEMBER, known=False))
+
+    def test_planted_faults(self):
+        for a, b in self.FAULTS:
+            self.assertIn(a, NEW_MEMBER)
+            self.assertTrue(self.why(OLD_MEMBER, NEW_MEMBER.replace(a, b, 1)), (a, b))
+
+    def test_a_free_function_with_the_name_of_a_member(self):
+        self.assertTrue(self.why("void Sort(int);\n" + OLD_MEMBER, "void Sort(int);\n" + NEW_MEMBER.replace("list->Sort(index)", "Sort(index)")))
+
+    def test_a_variable_that_hides_a_member(self):
+        for here in ("int near = 0, m_nBest = 1;", "int near = 0; CThing *m_nBest = other;", "int near = 0; for(int m_nBest = 0; near; near--) Use(m_nBest);"):
+            self.assertTrue(self.why(OLD_MEMBER.replace("int near = 0;", here), NEW_MEMBER), here)
+        self.assertTrue(self.why(OLD_MEMBER.replace("int index, CThing *other)", "int index, CThing *other, int m_nBest)"), NEW_MEMBER))
+
+    def test_the_helper_declares_the_name_itself(self):
+        self.assertTrue(self.why(OLD_MEMBER, NEW_MEMBER.replace("\tif(list->m_nCount > 3){", "\tint m_nBest = 0;\n\tif(list->m_nCount > 3){").replace("< list->m_nBest", "< m_nBest")))
+
+    def test_a_pointer_to_the_base_class(self):  # there the name could mean a member that the class hides
+        self.assertTrue(self.why(OLD_MEMBER, NEW_MEMBER.replace("IsFull(CList *list", "IsFull(CBase *list")))
+
+    def test_the_wrong_object_in_a_chain(self):
+        old = OLD_MEMBER.replace("Reset();", "other->list->m_nBest = 1;")
+        self.assertTrue(self.why(old, NEW_MEMBER.replace("list->Reset();", "other->m_nBest = 1;")))
+
+
+class UnclearClass(MembersOfThis):
+    """A class that cannot be read, with a macro as its base or defined twice, proves nothing"""
+    header = HEADER.replace("public CBase", "public Base<int>")
+    test_planted_faults = MembersOfThis.test_planted_faults
+
+    def test_the_block(self):
+        self.assertIn("word by word", self.why(OLD_MEMBER, NEW_MEMBER))
+
+
 TABLES = """#include "common.h"
 
 const char Files[][6+1] = {

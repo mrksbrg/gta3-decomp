@@ -33,17 +33,25 @@ MakeWay(CVehicle *vehicle, const CVector2D &forward, const CVector2D &distance, 
 }
 
 static bool
+IsNotOrdinaryTraffic(CVehicle *vehicle)
+{
+	if (!vehicle->IsCar() && !vehicle->IsBike())
+		return true;
+	if (vehicle->GetStatus() != STATUS_SIMPLE && vehicle->GetStatus() != STATUS_PHYSICS)
+		return true;
+	if (vehicle->VehicleCreatedBy != RANDOM_VEHICLE)
+		return true;
+	if (IsEmergencyVehicle(vehicle))
+		return true;
+	return false;
+}
+
+static bool
 CanMakeWay(CVehicle *pVehicle, CVehicle *vehicle)
 {
 	if (!vehicle)
 		return false;
-	if (!vehicle->IsCar() && !vehicle->IsBike())
-		return false;
-	if (vehicle->GetStatus() != STATUS_SIMPLE && vehicle->GetStatus() != STATUS_PHYSICS)
-		return false;
-	if (vehicle->VehicleCreatedBy != RANDOM_VEHICLE)
-		return false;
-	if (IsEmergencyVehicle(vehicle))
+	if (IsNotOrdinaryTraffic(vehicle))
 		return false;
 	if (vehicle == pVehicle)
 		return false;

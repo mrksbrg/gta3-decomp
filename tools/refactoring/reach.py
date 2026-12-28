@@ -222,8 +222,15 @@ def structs(text):
             for m in re.finditer(r"\b(?:struct|class)\s+(\w+)[^;{}()]*\{", text)}
 
 
-def limits(files, base="HEAD", texts=None):
-    """What breaks the recipes' limits, as a list of sentences."""
+def own_static(text, name):
+    """Does this file have a static function of its own with this name, defined there and outside a class?"""
+    if "::" in name or name not in text:
+        return False
+    return any(f.name == name and re.match(r"(?:\w+\s+)*?static\b", cppscan.blank(f.text).lstrip()) for f in splits.functions(text))
+
+
+def limits(files, base="HEAD", texts=None, more=None):
+    """What breaks the recipes' limits, as a list of sentences. `more`: {file: text} of the files that do not change, for the tests."""
     bad, changed = [], []
     texts = texts or {f: guard.before_after(f, base) for f in files}
     for f, (before, after) in texts.items():
@@ -243,9 +250,13 @@ def limits(files, base="HEAD", texts=None):
     if not changed:
         return bad
     names = {fn.name for fn in changed}
+    whose = {n: {f for f, (a, b) in texts.items() if f.endswith((".cpp", ".c")) and any(x.name == n for x in changed_signatures(a, b))} for n in names}
+    # a static function that changes, and is called nowhere but in its file: {name: that file}
+    alone = {n: f for n, fs in whose.items() if len(fs) == 1 for f in fs if own_static(texts[f][1], n) and sum(x.name == n for x in changed) == 1}
     fits = collections.defaultdict(set)
     everything = {f: t[1] for f, t in texts.items()}
-    for p in glob.glob(os.path.join(machine.REPO, "src", "**", "*.*"), recursive=True):
+    everything.update(more or {})
+    for p in [] if more is not None else glob.glob(os.path.join(machine.REPO, "src", "**", "*.*"), recursive=True):
         rel = os.path.relpath(p, machine.REPO).replace("\\", "/")
         if rel.endswith((".cpp", ".h")) and rel not in everything:
             with open(p, encoding="utf-8", errors="replace") as fh:
@@ -254,11 +265,13 @@ def limits(files, base="HEAD", texts=None):
     for f in everything:
         if f not in texts:
             continue
+        # the twin of a static function, in another file, is another function
+        twins = {n for n, home in alone.items() if f != home and own_static(everything[f], n)}
         for x in splits.functions(everything[f]):
-            if x.name in names:
+            if x.name in names - twins:
                 fits[x.name].add(len(parameters(x)))
         t = cppscan.blank(everything[f].replace("\r\n", "\n"))
-        for name in names:
+        for name in names - twins:
             for m in re.finditer(r"(?m)^[ \t]*(?:static |virtual |inline )*[\w:]+[ \t*&]+%s\(" % re.escape(name.split("::")[-1]), t):
                 ps = [p for p in pieces(t, m.end()) if p != "void"]
                 fits[name] |= set(range(sum("=" not in p for p in ps), len(ps) + 1))
@@ -270,6 +283,8 @@ def limits(files, base="HEAD", texts=None):
     for f, text in everything.items():
         t = cppscan.blank(text.replace("\r\n", "\n"))
         for name in names:
+            if name in alone and f != alone[name] and own_static(text, name):
+                continue
             short = name.split("::")[-1]
             cls = name.rpartition("::")[0]
             classes = {cls} | {c for c, _, _ in others[short]}

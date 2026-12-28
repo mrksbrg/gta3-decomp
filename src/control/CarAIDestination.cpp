@@ -64,11 +64,17 @@ TakeRoads(CVehicle *pVehicle, eCarMission straightMission, eCarMission roadMissi
 		straightMission : roadMission;
 }
 
+static bool
+IsOnEmergencyDuty(CVehicle *pVehicle)
+{
+	return (pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty);
+}
+
 void
 DriveStraightToPlace(CVehicle *pVehicle)
 {
 	float distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
-	if ((pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty) && distance < 20.0f)
+	if (IsOnEmergencyDuty(pVehicle) && distance < 20.0f)
 		pVehicle->AutoPilot.m_nCarMission = MISSION_EMERGENCYVEHICLE_STOP;
 	if (distance < 5.0f){
 		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;

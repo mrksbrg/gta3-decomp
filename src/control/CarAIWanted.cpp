@@ -36,6 +36,17 @@ int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
 }
 
 static void
+SetSpeedForPlayerOnFoot(CVehicle *pVehicle, float distanceToPlayer, uint8 middleSpeed, uint8 topSpeed)
+{
+	if (distanceToPlayer < 20.0f)
+		pVehicle->AutoPilot.m_nCruiseSpeed = 5;
+	else if (distanceToPlayer < 40.0f)
+		pVehicle->AutoPilot.m_nCruiseSpeed = middleSpeed;
+	else
+		pVehicle->AutoPilot.m_nCruiseSpeed = topSpeed;
+}
+
+static void
 SetSpeedForOneStar(CVehicle *pVehicle, float distanceToPlayer)
 {
 	if (FindPlayerVehicle()){
@@ -46,12 +57,7 @@ SetSpeedForOneStar(CVehicle *pVehicle, float distanceToPlayer)
 		else
 			pVehicle->AutoPilot.m_nCruiseSpeed = 25;
 	}else{
-		if (distanceToPlayer < 20.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 5;
-		else if (distanceToPlayer < 40.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 13;
-		else
-			pVehicle->AutoPilot.m_nCruiseSpeed = 25;
+		SetSpeedForPlayerOnFoot(pVehicle, distanceToPlayer, 13, 25);
 	}
 }
 
@@ -67,12 +73,7 @@ SetSpeedForTwoStars(CVehicle *pVehicle, float distanceToPlayer)
 			pVehicle->AutoPilot.m_nCruiseSpeed = 34;
 	}
 	else {
-		if (distanceToPlayer < 20.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 5;
-		else if (distanceToPlayer < 40.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 18;
-		else
-			pVehicle->AutoPilot.m_nCruiseSpeed = 34;
+		SetSpeedForPlayerOnFoot(pVehicle, distanceToPlayer, 18, 34);
 	}
 }
 

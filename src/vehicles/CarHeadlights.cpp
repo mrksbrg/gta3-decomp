@@ -115,12 +115,9 @@ IsDazzled(const HeadLightView &view)
 	return view.behindness < -0.97f && view.camDist < 30.0f;
 }
 
-void
-ShowHeadLightsFromAhead(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightView &view)
+static void
+ShowDazzlingHeadLights(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightView &view)
 {
-	float intensity = -0.5f*view.behindness + 0.3f;
-	float size = 1.0f - view.behindness;
-
 	if(IsDazzled(view)){
 		// Directly in front and not too far away
 		if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
@@ -138,6 +135,15 @@ ShowHeadLightsFromAhead(CAutomobile *car, const CVector &lightL, const CVector &
 			ShowWhiteHeadLights(car, lightL, lightR, view.angle);
 		}
 	}
+}
+
+void
+ShowHeadLightsFromAhead(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightView &view)
+{
+	float intensity = -0.5f*view.behindness + 0.3f;
+	float size = 1.0f - view.behindness;
+
+	ShowDazzlingHeadLights(car, lightL, lightR, view);
 
 	if(view.alarmOff){
 		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)

@@ -215,6 +215,15 @@ CPacManPickups::UpdatePickupsOfFrame()
 }
 
 void
+CPacManPickups::RecordPlayerPosition()
+{
+	if (Distance(FindPlayerCoors(), LastPickUpCoors) > 30.0f) {
+		LastPickUpCoors = FindPlayerCoors();
+		printf("%f, %f, %f,\n", LastPickUpCoors.x, LastPickUpCoors.y, LastPickUpCoors.z);
+	}
+}
+
+void
 CPacManPickups::Update()
 {
 	if (FindPlayerVehicle()) {
@@ -228,10 +237,7 @@ CPacManPickups::Update()
 				CollectGameState = 0;
 			break;
 		case 20:
-			if (Distance(FindPlayerCoors(), LastPickUpCoors) > 30.0f) {
-				LastPickUpCoors = FindPlayerCoors();
-				printf("%f, %f, %f,\n", LastPickUpCoors.x, LastPickUpCoors.y, LastPickUpCoors.z);
-			}
+			RecordPlayerPosition();
 			break;
 		default:
 			break;
@@ -269,12 +275,18 @@ IsRoad(CEntity *pRoad)
 }
 
 void
+CPacManPickups::SkipUsedPickups(int &i)
+{
+	while (aPMPickUps[i].m_eType != PACMAN_NONE)
+		i++;
+}
+
+void
 CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, uint8 type)
 {
 	int i = 0;
 	while (count > 0) {
-		while (aPMPickUps[i].m_eType != PACMAN_NONE)
-			i++;
+		SkipUsedPickups(i);
 
 		bool bPickupCreated = false;
 		while (!bPickupCreated) {

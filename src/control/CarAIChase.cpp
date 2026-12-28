@@ -231,12 +231,18 @@ RamCarNearby(CVehicle *pVehicle)
 	}
 }
 
+static bool
+CanDriveStraightAtTarget(CVehicle *pVehicle)
+{
+	return (pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() < CCarAI::FindSwitchDistanceClose(pVehicle) ||
+		pVehicle->AutoPilot.m_bIgnorePathfinding;
+}
+
 void
 BlockCarFromFarAway(CVehicle *pVehicle)
 {
 	if (pVehicle->AutoPilot.m_pTargetCar){
-		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() < CCarAI::FindSwitchDistanceClose(pVehicle) ||
-		  pVehicle->AutoPilot.m_bIgnorePathfinding){
+		if (CanDriveStraightAtTarget(pVehicle)){
 			pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_CLOSE;
 			TurnOnSiren(pVehicle);
 		}
@@ -259,10 +265,16 @@ BlockCarNearby(CVehicle *pVehicle)
 	}
 }
 
+static bool
+MayJoinChase(CVehicle *pVehicle)
+{
+	return pVehicle->bIsLawEnforcer && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0 && !CCullZones::NoPolice();
+}
+
 void
 JoinChase(CVehicle *pVehicle)
 {
-	if (pVehicle->bIsLawEnforcer && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0 && !CCullZones::NoPolice()){
+	if (MayJoinChase(pVehicle)){
 		if (ABS(FindPlayerCoors().x - pVehicle->GetPosition().x) > 10.0f ||
 		  ABS(FindPlayerCoors().y - pVehicle->GetPosition().y) > 10.0f){
 			pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
