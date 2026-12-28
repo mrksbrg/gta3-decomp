@@ -135,6 +135,13 @@ ScanForCrimesOfPlayer(CAutomobile *car)
 	}
 }
 
+static void
+ClearRoadForSiren(CAutomobile *car)
+{
+	if(ShouldClearRoadForSiren(car))
+		CCarAI::MakeWayForCarWithSiren(car);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -246,8 +253,7 @@ CAutomobile::ProcessControl(void)
 	ProcessDelayedExplosion();
 
 
-	if(ShouldClearRoadForSiren(this))
-		CCarAI::MakeWayForCarWithSiren(this);
+	ClearRoadForSiren(this);
 
 
 	// Find out how much to shake the pad depending on suspension and ground surface
