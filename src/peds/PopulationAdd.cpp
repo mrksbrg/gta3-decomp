@@ -174,6 +174,13 @@ IsCopOnFootWanted(CWanted *wantedInfo, CPlayerInfo *playerInfo)
 	return wantedInfo->GetWantedLevel() > 2 && IsCopOnFootNeeded(wantedInfo, playerInfo);
 }
 
+static void
+UseOnlyPedType(bool addCop, uint32 &pedTypeToAdd)
+{
+	if (!addCop && CPopulation::m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
+		pedTypeToAdd = CPopulation::m_AllRandomPedsThisType;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -202,8 +209,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 
 	if (ChoosePed(zoneInfo, addCop, pedTypeToAdd, modelToAdd))
 		return;
-	if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
-		pedTypeToAdd = m_AllRandomPedsThisType;
+	UseOnlyPedType(addCop, pedTypeToAdd);
 
 	if (IsGangLeftOut(pedTypeToAdd, pedAmount))
 		return;
