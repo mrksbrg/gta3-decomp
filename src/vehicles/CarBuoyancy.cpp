@@ -35,6 +35,14 @@ SplashRaindropsAround(CAutomobile *car, uint32 &nGenerateRaindrops)
 	}
 }
 
+static void
+DrownPed(CAutomobile *car, CPed *ped)
+{
+	ped->bIsInWater = true;
+	if(ped->IsPlayer() || !car->bWaterTight)
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -59,15 +67,11 @@ CAutomobile::ProcessBuoyancy(void)
 				m_vecMoveSpeed.z = -0.1f;
 
 			if(pDriver){
-				pDriver->bIsInWater = true;
-				if(pDriver->IsPlayer() || !bWaterTight)
-					pDriver->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+				DrownPed(this, pDriver);
 			}
 			for(i = 0; i < m_nNumMaxPassengers; i++)
 				if(pPassengers[i]){
-					pPassengers[i]->bIsInWater = true;
-					if(pPassengers[i]->IsPlayer() || !bWaterTight)
-						pPassengers[i]->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+					DrownPed(this, pPassengers[i]);
 				}
 		}else
 			bIsInWater = false;
