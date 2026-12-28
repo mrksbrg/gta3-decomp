@@ -289,6 +289,24 @@ AvoidWhileMoving(CCopPed *cop)
 		cop->Avoid();
 }
 
+static bool
+EndsPursuitOrArrests(CCopPed *cop)
+{
+	if (cop->m_nPedState == PED_DEAD) {
+		cop->ClearPursuit();
+		cop->m_objective = OBJECTIVE_NONE;
+		return true;
+	}
+	if (cop->m_nPedState == PED_DIE)
+		return true;
+
+	if (cop->m_nPedState == PED_ARREST_PLAYER) {
+		cop->ArrestPlayer();
+		return true;
+	}
+	return false;
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -299,18 +317,8 @@ CCopPed::ProcessControl(void)
 	if (bWasPostponed)
 		return;
 
-	if (m_nPedState == PED_DEAD) {
-		ClearPursuit();
-		m_objective = OBJECTIVE_NONE;
+	if (EndsPursuitOrArrests(this))
 		return;
-	}
-	if (m_nPedState == PED_DIE)
-		return;
-
-	if (m_nPedState == PED_ARREST_PLAYER) {
-		ArrestPlayer();
-		return;
-	}
 	GetWeapon()->Update(m_audioEntityId);
 	AvoidWhileMoving(this);
 
