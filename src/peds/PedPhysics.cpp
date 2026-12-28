@@ -288,6 +288,27 @@ StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoi
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
+{
+	float damage = 100.0f * Max(speed - 0.25f, 0.0f);
+	float damage2 = damage;
+	if (ped->m_vecMoveSpeed.z < -0.25f)
+		damage += (-0.25f - ped->m_vecMoveSpeed.z) * 150.0f;
+
+	uint8 dir = 2; // from backward
+	if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
+		CVector2D offset = -ped->m_vecMoveSpeed;
+		dir = ped->GetLocalDirection(offset);
+	}
+
+	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, damage, PEDPIECE_TORSO, dir);
+	if (ped->IsPlayer() && damage2 > 5.0f)
+		ped->Say(SOUND_PED_LAND);
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -303,20 +324,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 	if (!ped->bWasStanding && ((speed > upperSpeedLimit /* ||!ped->bPushedAlongByCar*/) || (ped->m_vecMoveSpeed.z < lowerSpeedLimit))
 		&& ped->m_pCollidingEntity != collidingEnt) {
 
-		float damage = 100.0f * Max(speed - 0.25f, 0.0f);
-		float damage2 = damage;
-		if (ped->m_vecMoveSpeed.z < -0.25f)
-			damage += (-0.25f - ped->m_vecMoveSpeed.z) * 150.0f;
-
-		uint8 dir = 2; // from backward
-		if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
-			CVector2D offset = -ped->m_vecMoveSpeed;
-			dir = ped->GetLocalDirection(offset);
-		}
-
-		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, damage, PEDPIECE_TORSO, dir);
-		if (ped->IsPlayer() && damage2 > 5.0f)
-			ped->Say(SOUND_PED_LAND);
+		HurtByHardLanding(ped, collidingEnt, speed);
 
 	} else if (!ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
