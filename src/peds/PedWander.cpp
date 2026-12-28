@@ -52,44 +52,43 @@ CPed::SetWanderPath(int8 pathStateDest)
 {
 	uint8 nextPathState;
 
-	if (IsPedInControl()) {
-		if (bKindaStayInSamePlace) {
-			SetIdle();
-			return false;
-		} else {
-			m_nPathDir = pathStateDest;
-			if (pathStateDest == 0)
-				pathStateDest = CGeneral::GetRandomNumberInRange(1, 7);
-
-			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-				m_nPathDir, &nextPathState);
-
-			// Circular loop until we find a node for current m_nPathDir
-			while (!m_pNextPathNode) {
-				m_nPathDir = (m_nPathDir+1) % 8;
-
-				// We're at where we started and couldn't find any node
-				if (m_nPathDir == pathStateDest) {
-					ClearAll();
-					SetIdle();
-					return false;
-				}
-				ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-					m_nPathDir, &nextPathState);
-			}
-
-			// We did it, save next path state and return true
-			m_nPathDir = nextPathState;
-			SetPedState(PED_WANDER_PATH);
-			SetMoveState(PEDMOVE_WALK);
-			bIsRunning = false;
-			return true;
-		}
-	} else {
+	if (!IsPedInControl()) {
 		m_nPathDir = pathStateDest;
 		bStartWanderPathOnFoot = true;
 		return false;
 	}
+	if (bKindaStayInSamePlace) {
+		SetIdle();
+		return false;
+	}
+
+	m_nPathDir = pathStateDest;
+	if (pathStateDest == 0)
+		pathStateDest = CGeneral::GetRandomNumberInRange(1, 7);
+
+	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
+		m_nPathDir, &nextPathState);
+
+	// Circular loop until we find a node for current m_nPathDir
+	while (!m_pNextPathNode) {
+		m_nPathDir = (m_nPathDir+1) % 8;
+
+		// We're at where we started and couldn't find any node
+		if (m_nPathDir == pathStateDest) {
+			ClearAll();
+			SetIdle();
+			return false;
+		}
+		ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
+			m_nPathDir, &nextPathState);
+	}
+
+	// We did it, save next path state and return true
+	m_nPathDir = nextPathState;
+	SetPedState(PED_WANDER_PATH);
+	SetMoveState(PEDMOVE_WALK);
+	bIsRunning = false;
+	return true;
 }
 
 void
