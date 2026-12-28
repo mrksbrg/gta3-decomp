@@ -45,16 +45,22 @@ IsSeenInFirstPerson(int16 camMode)
 }
 
 #ifndef VC_PED_PORTS
+static bool
+CanLookAtHitCar(CPed *ped, CVehicle *collidingVeh)
+{
+	return ped->IsPedInControl()
+		&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+		&& !ped->bIsLooking
+		&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
+		&& collidingVeh->pDriver;
+}
+
 static void
 LookAtHitCar(CPed *ped, CVehicle *collidingVeh)
 {
 	if (ped->IsPlayer() && !ped->bIsInTheAir) {
 
-		if (ped->IsPedInControl()
-			&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
-			&& !ped->bIsLooking
-			&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
-			&& collidingVeh->pDriver) {
+		if (CanLookAtHitCar(ped, collidingVeh)) {
 
 			((CPlayerPed*)ped)->AnnoyPlayerPed(false);
 			ped->SetLookFlag(collidingVeh, true);
