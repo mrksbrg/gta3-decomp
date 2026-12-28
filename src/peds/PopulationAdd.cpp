@@ -215,6 +215,18 @@ IsPoliceModelMissing(const int32 &modelToAdd)
 	return false;
 }
 
+static bool
+IsModelMissing(uint32 pedTypeToAdd, const int32 &modelToAdd)
+{
+	if (pedTypeToAdd == PEDTYPE_COP) {
+		if (IsPoliceModelMissing(modelToAdd))
+			return true;
+	} else if (HasNoModel(modelToAdd)) {
+		return true;
+	}
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -261,12 +273,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		if (IsGangPedType(pedTypeToAdd))
 			modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
 
-		if (pedTypeToAdd == PEDTYPE_COP) {
-			if (IsPoliceModelMissing(modelToAdd))
-				return;
-		} else if (HasNoModel(modelToAdd)) {
+		if (IsModelMissing(pedTypeToAdd, modelToAdd))
 			return;
-		}
 		generatedCoors.z += 0.7f;
 
 		// What? How can this not be met?
