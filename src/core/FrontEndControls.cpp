@@ -25,6 +25,15 @@ SetTextStyle(const CShadowInfo &shadow)
 	}
 }
 
+static void
+ResetTextStyle(const CShadowInfo &shadow)
+{
+	if(shadow.m_bDropShadow)
+		CFont::SetDropShadowPosition(0);
+	if(shadow.m_bRightJustify)
+		CFont::SetRightJustifyOff();
+}
+
 void
 CPlaceableShText::Draw(float x, float y)
 {
@@ -34,10 +43,7 @@ CPlaceableShText::Draw(float x, float y)
 	SetTextStyle(*this);
 	CFont::SetColor(m_color);
 	CFont::PrintString(x+m_position.x, y+m_position.y, m_text);
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	ResetTextStyle(*this);
 }
 
 void
@@ -49,10 +55,7 @@ CPlaceableShText::Draw(const CRGBA &color, float x, float y)
 	SetTextStyle(*this);
 	CFont::SetColor(color);
 	CFont::PrintString(x+m_position.x, y+m_position.y, m_text);
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	ResetTextStyle(*this);
 }
 
 void
@@ -72,10 +75,7 @@ CPlaceableShTextTwoLines::Draw(float x, float y)
 		CFont::PrintString(x+m_line2.m_position.x, y+m_line2.m_position.y, m_line2.m_text);
 	}
 
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	ResetTextStyle(*this);
 }
 
 void
@@ -95,10 +95,7 @@ CPlaceableShTextTwoLines::Draw(const CRGBA &color, float x, float y)
 		CFont::PrintString(x+m_line2.m_position.x, y+m_line2.m_position.y, m_line2.m_text);
 	}
 
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	ResetTextStyle(*this);
 }
 
 void
