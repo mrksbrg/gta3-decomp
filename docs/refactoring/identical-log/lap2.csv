@@ -3943,3 +3943,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,P,DriveStraightToPlace,src/control/CarAIDestination.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: OpenStreamedFile is new; cSampleManager::StartStreamedFile differs
 2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: PlayStreamOnce is new; cSampleManager::StartStreamedFile differs
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
