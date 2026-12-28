@@ -45,16 +45,6 @@ TakeUpOfTransition(CCamera *camera, CVector &up)
 }
 #endif
 
-#ifdef PS2_CAM_TRANSITION
-static float
-FindAlphaOfFront(const CVector &front)
-{
-	float angle = CGeneral::GetATanOfXY(front.Magnitude2D(), front.z);
-	if(angle > PI) angle -= TWOPI;
-	return angle;
-}
-#endif
-
 void
 CCamera::Process(void)
 {
@@ -156,12 +146,14 @@ CCamera::Process(void)
 		FOV = inter*Cams[ActiveCam].FOV + (1.0f-inter)*Cams[(ActiveCam+1)%2].FOV;
 
 		CVector tmpFront = Cams[(ActiveCam+1)%2].Front;
-		float Alpha_other = FindAlphaOfFront(tmpFront);
+		float Alpha_other = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
+		if(Alpha_other > PI) Alpha_other -= TWOPI;
 		float Beta_other = 0.0f;
 		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
 			Beta_other = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 		tmpFront = Cams[ActiveCam].Front;
-		float Alpha_active = FindAlphaOfFront(tmpFront);
+		float Alpha_active = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
+		if(Alpha_active > PI) Alpha_active -= TWOPI;
 		float Beta_active = 0.0f;
 		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
 			Beta_active = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
