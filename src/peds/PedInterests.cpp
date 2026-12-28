@@ -63,6 +63,13 @@ FindCharToMug(CPed *ped)
 	return charToMug;
 }
 
+static bool
+IsWorthStealing(CVehicle *veh, int bestMonetaryValue)
+{
+	return veh->m_vecMoveSpeed.Magnitude() <= 0.1f && veh->IsVehicleNormal()
+		&& veh->IsCar() && bestMonetaryValue < veh->pHandling->nMonetaryValue;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -95,8 +102,7 @@ CPed::ScanForInterestingStuff(void)
 				CVehicle* veh = (CVehicle*)vehicles[i];
 
 				if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-					if (veh->m_vecMoveSpeed.Magnitude() <= 0.1f && veh->IsVehicleNormal()
-						&& veh->IsCar() && bestMonetaryValue < veh->pHandling->nMonetaryValue) {
+					if (IsWorthStealing(veh, bestMonetaryValue)) {
 						mostExpensiveVehAround = i;
 						bestMonetaryValue = veh->pHandling->nMonetaryValue;
 					}
