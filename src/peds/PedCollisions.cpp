@@ -230,14 +230,20 @@ FindWayAlongObstacle(CPed *ped, float oldDestRot)
 	return false;
 }
 
+static bool
+CanWalkAroundObstacle(CEntity *obstacle, CColModel *collidingCol)
+{
+	return obstacle->IsObject() && ((CObject*)obstacle)->m_nSpecialCollisionResponseCases != COLLRESPONSE_FENCEPART
+		|| collidingCol->boundingBox.max.x < 3.0f
+		&& collidingCol->boundingBox.max.y < 3.0f;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
 	CBaseModelInfo *collidingModel = CModelInfo::GetModelInfo(collidingEnt->GetModelIndex());
 	CColModel *collidingCol = collidingModel->GetColModel();
-	if (collidingEnt->IsObject() && ((CObject*)collidingEnt)->m_nSpecialCollisionResponseCases != COLLRESPONSE_FENCEPART
-		|| collidingCol->boundingBox.max.x < 3.0f
-		&& collidingCol->boundingBox.max.y < 3.0f) {
+	if (CanWalkAroundObstacle(collidingEnt, collidingCol)) {
 
 		if (!IsPlayer()) {
 			SetDirectionToWalkAroundObject(collidingEnt);
