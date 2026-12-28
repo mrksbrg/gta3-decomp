@@ -264,6 +264,22 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	ApplyTurnForce(-GetUp() * fResistance * m_fTurnMass, GetRight() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
 }
 
+static float
+FindThrustOfHeli(CVehicle *vehicle)
+{
+	float fThrust;
+	if (CVehicle::bCheat5)
+		fThrust = CPad::GetPad(0)->GetSteeringUpDown() * fThrustVar / 128.0f + 0.95f;
+	else
+		fThrust = fThrustVar * (CPad::GetPad(0)->GetAccelerate() - 2 * CPad::GetPad(0)->GetBrake()) / 255.0f + 0.95f;
+	fThrust -= fRotorFallOff * DotProduct(vehicle->m_vecMoveSpeed, vehicle->GetUp());
+#if GTA_VERSION >= GTA3_PC_11
+	if (fThrust > 0.9f && vehicle->GetPosition().z > 80.0f)
+		fThrust = 0.9f;
+#endif
+	return fThrust;
+}
+
 bool
 CVehicle::FlyHeli(void)
 {
@@ -277,16 +293,7 @@ CVehicle::FlyHeli(void)
 	m_vecMoveSpeed.z *= rmZ;
 	if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
 		return false;
-	float fThrust;
-	if (bCheat5)
-		fThrust = CPad::GetPad(0)->GetSteeringUpDown() * fThrustVar / 128.0f + 0.95f;
-	else
-		fThrust = fThrustVar * (CPad::GetPad(0)->GetAccelerate() - 2 * CPad::GetPad(0)->GetBrake()) / 255.0f + 0.95f;
-	fThrust -= fRotorFallOff * DotProduct(m_vecMoveSpeed, GetUp());
-#if GTA_VERSION >= GTA3_PC_11
-	if (fThrust > 0.9f && GetPosition().z > 80.0f)
-		fThrust = 0.9f;
-#endif
+	float fThrust = FindThrustOfHeli(this);
 	ApplyMoveForce(GRAVITY * GetUp() * fThrust * m_fMass * CTimer::GetTimeStep());
 
 	if (GetUp().z > 0.0f)
