@@ -202,6 +202,37 @@ InitMovementAndSeek(CPed *ped)
 	ped->m_distanceToCountSeekDoneEx = 0.0f;
 }
 
+static void
+InitStatesAndRoute(CPed *ped)
+{
+	ped->m_nWaitState = WAITSTATE_FALSE;
+	ped->m_nWaitTimer = 0;
+	ped->m_pCollidingEntity = nil;
+	ped->m_nPedState = PED_IDLE;
+	ped->m_nLastPedState = PED_NONE;
+	ped->m_nMoveState = PEDMOVE_STILL;
+#ifdef FIX_BUGS
+	ped->m_nPrevMoveState = PEDMOVE_NONE;
+#endif
+	ped->m_nStoredMoveState = PEDMOVE_NONE;
+	ped->m_pFire = nil;
+	ped->m_pPointGunAt = nil;
+	ped->m_pLookTarget = nil;
+	ped->m_fLookDirection = 0.0f;
+	ped->m_pCurSurface = nil;
+	ped->m_wanderRangeBounds = nil;
+	ped->m_nPathNodes = 0;
+	ped->m_nCurPathNode = 0;
+	ped->m_nPathDir = 0;
+	ped->m_pLastPathNode = nil;
+	ped->m_pNextPathNode = nil;
+	ped->m_routeLastPoint = -1;
+	ped->m_routeStartPoint = 0;
+	ped->m_routePointsPassed = 0;
+	ped->m_routeType = 0;
+	ped->m_bodyPartBleeding = -1;
+}
+
 
 CPed::CPed(uint32 pedType) : m_pedIK(this)
 {
@@ -236,32 +267,7 @@ CPed::CPed(uint32 pedType) : m_pedIK(this)
 	m_pedFormation = FORMATION_UNDEFINED;
 	InitTimers(this);
 	InitMovementAndSeek(this);
-	m_nWaitState = WAITSTATE_FALSE;
-	m_nWaitTimer = 0;
-	m_pCollidingEntity = nil;
-	m_nPedState = PED_IDLE;
-	m_nLastPedState = PED_NONE;
-	m_nMoveState = PEDMOVE_STILL;
-#ifdef FIX_BUGS
-	m_nPrevMoveState = PEDMOVE_NONE;
-#endif
-	m_nStoredMoveState = PEDMOVE_NONE;
-	m_pFire = nil;
-	m_pPointGunAt = nil;
-	m_pLookTarget = nil;
-	m_fLookDirection = 0.0f;
-	m_pCurSurface = nil;
-	m_wanderRangeBounds = nil;
-	m_nPathNodes = 0;
-	m_nCurPathNode = 0;
-	m_nPathDir = 0;
-	m_pLastPathNode = nil;
-	m_pNextPathNode = nil;
-	m_routeLastPoint = -1;
-	m_routeStartPoint = 0;
-	m_routePointsPassed = 0;
-	m_routeType = 0;
-	m_bodyPartBleeding = -1;
+	InitStatesAndRoute(this);
 
 	m_fMass = 70.0f;
 	m_fTurnMass = 100.0f;
