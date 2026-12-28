@@ -678,12 +678,18 @@ IsNotReadyForArmedIdle(CPed *ped, CAnimBlendAssociation *unarmedIdleAssoc)
 		|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || ped->m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
 }
 
+static bool
+IsLeavingCarAtDoor(CPed *ped, CVehicle *veh)
+{
+	return IsVehicleBeingLeftAtDoor(veh, ped->m_vehDoor) && (veh->m_nGettingOutFlags & GetCarDoorFlag(ped->m_vehDoor))
+		&& ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
+}
+
 void
 CPed::Idle(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor) && (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor))
-		&& m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+	if (IsLeavingCarAtDoor(this, veh)) {
 
 		CVector doorPos = GetPositionToOpenCarDoor(veh, m_vehDoor);
 		CVector doorDist = GetPosition() - doorPos;
