@@ -370,6 +370,17 @@ CMenuPageAnyMove::AddMenu(CMenuBase *widget, FEC_MOVETAB *moveTab)
 	return false;
 }
 
+static bool
+MoveToLinkedControl(CMenuPageAnyMove *page, int move)
+{
+	if(move == -1)
+		return false;
+	page->m_cursor = move;
+	page->m_pCurrentControl = page->m_controls[page->m_cursor];
+	page->m_pCurrentControl->GoLast();
+	return true;
+}
+
 void
 CMenuPageAnyMove::GoUpMenuOnPage(void)
 {
@@ -377,13 +388,8 @@ CMenuPageAnyMove::GoUpMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].up;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoUpMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
 
 void
@@ -393,13 +399,8 @@ CMenuPageAnyMove::GoDownMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].down;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoDownMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
 
 void
@@ -409,13 +410,8 @@ CMenuPageAnyMove::GoLeftMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].left;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoLeftMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
 
 void
@@ -425,11 +421,6 @@ CMenuPageAnyMove::GoRightMenuOnPage(void)
 		return;
 	m_pCurrentControl->DeactivateMenu();
 	int move = m_moveTab[m_cursor].right;
-	if(move == -1)
+	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
 		CMenuPage::GoRightMenuOnPage();
-	else{	// BUG: no else in original code
-		m_cursor = move;
-		m_pCurrentControl = m_controls[m_cursor];
-		m_pCurrentControl->GoLast();
-	}
 }
