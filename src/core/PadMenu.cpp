@@ -110,22 +110,28 @@ bool CPad::GetAnaloguePadRight(void)
 }
 #else
 
+static bool
+IsJustPushedNegative(int16 stick, int16 &oldStick)
+{
+	if ( stick < 0 && oldStick >= 0 )
+	{
+		oldStick = stick;
+		return true;
+	}
+	else
+	{
+		oldStick = stick;
+		return false;
+	}
+}
+
 bool CPad::GetAnaloguePadUp(void)
 {
 	static int16 oldfStickY = 0;
 
 	int16 Y = CPad::GetPad(0)->GetAnalogueUpDown();
 
-	if ( Y < 0 && oldfStickY >= 0 )
-	{
-		oldfStickY = Y;
-		return true;
-	}
-	else
-	{
-		oldfStickY = Y;
-		return false;
-	}
+	return IsJustPushedNegative(Y, oldfStickY);
 }
 
 bool CPad::GetAnaloguePadDown(void)
@@ -152,16 +158,7 @@ bool CPad::GetAnaloguePadLeft(void)
 
 	int16 X = CPad::GetPad(0)->GetPedWalkLeftRight();
 
-	if ( X < 0 && oldfStickX >= 0 )
-	{
-		oldfStickX = X;
-		return true;
-	}
-	else
-	{
-		oldfStickX = X;
-		return false;
-	}
+	return IsJustPushedNegative(X, oldfStickX);
 }
 
 bool CPad::GetAnaloguePadRight(void)
