@@ -50,29 +50,6 @@ MakeRoomInTempPedList(CPed *ped)
 }
 #endif
 
-static void
-CollectPedsOfSector(CPed *me, int x, int y)
-{
-	for (CPtrNode *pedPtrNode = CWorld::GetSector(x,y)->m_lists[ENTITYLIST_PEDS].first; pedPtrNode; pedPtrNode = pedPtrNode->next) {
-		CPed *ped = (CPed*)pedPtrNode->item;
-		if (ped != me && !ped->bInVehicle) {
-			float dist = (ped->GetPosition() - me->GetPosition()).Magnitude2D();
-			if (CPed::nThreatReactionRangeMultiplier * 30.0f > dist) {
-#ifdef FIX_BUGS
-				// If the gap ped list is full, sort it and truncate it
-				// before pushing more unsorted peds
-				MakeRoomInTempPedList(me);
-#endif
-
-				gapTempPedList[gnNumTempPedList] = ped;
-				gnNumTempPedList++;
-				// NOTE: We cannot absolutely fill the gap list, as the list is null-terminated before being passed to SortPeds
-				assert(gnNumTempPedList < ARRAY_SIZE(gapTempPedList));
-			}
-		}
-	}
-}
-
 void
 CPed::BuildPedLists(void)
 {
@@ -90,7 +67,24 @@ CPed::BuildPedLists(void)
 
 		for(int y = ystart; y <= yend; y++) {
 			for(int x = xstart; x <= xend; x++) {
-				CollectPedsOfSector(this, x, y);
+				for (CPtrNode *pedPtrNode = CWorld::GetSector(x,y)->m_lists[ENTITYLIST_PEDS].first; pedPtrNode; pedPtrNode = pedPtrNode->next) {
+					CPed *ped = (CPed*)pedPtrNode->item;
+					if (ped != this && !ped->bInVehicle) {
+						float dist = (ped->GetPosition() - GetPosition()).Magnitude2D();
+						if (nThreatReactionRangeMultiplier * 30.0f > dist) {
+#ifdef FIX_BUGS
+							// If the gap ped list is full, sort it and truncate it
+							// before pushing more unsorted peds
+							MakeRoomInTempPedList(this);
+#endif
+
+							gapTempPedList[gnNumTempPedList] = ped;
+							gnNumTempPedList++;
+							// NOTE: We cannot absolutely fill the gap list, as the list is null-terminated before being passed to SortPeds
+							assert(gnNumTempPedList < ARRAY_SIZE(gapTempPedList));
+						}
+					}
+				}
 			}
 		}
 		gapTempPedList[gnNumTempPedList] = nil;
