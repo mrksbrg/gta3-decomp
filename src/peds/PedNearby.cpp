@@ -85,20 +85,6 @@ RemoveNearPed(CPed *ped, int i)
 	ped->m_numNearPeds--;	
 }
 
-static void
-TakeNearestPeds(CPed *me)
-{
-	for (me->m_numNearPeds = 0; me->m_numNearPeds < ARRAY_SIZE(me->m_nearPeds); me->m_numNearPeds++) {
-		CPed *ped = gapTempPedList[me->m_numNearPeds];
-		if (!ped)
-			break;
-
-		me->m_nearPeds[me->m_numNearPeds] = ped;
-	}
-	for (int pedToClear = me->m_numNearPeds; pedToClear < ARRAY_SIZE(me->m_nearPeds); pedToClear++)
-		me->m_nearPeds[pedToClear] = nil;
-}
-
 void
 CPed::BuildPedLists(void)
 {
@@ -121,7 +107,15 @@ CPed::BuildPedLists(void)
 		}
 		gapTempPedList[gnNumTempPedList] = nil;
 		SortPeds(gapTempPedList, 0, gnNumTempPedList - 1);
-		TakeNearestPeds(this);
+		for (m_numNearPeds = 0; m_numNearPeds < ARRAY_SIZE(m_nearPeds); m_numNearPeds++) {
+			CPed *ped = gapTempPedList[m_numNearPeds];
+			if (!ped)
+				break;
+
+			m_nearPeds[m_numNearPeds] = ped;
+		}
+		for (int pedToClear = m_numNearPeds; pedToClear < ARRAY_SIZE(m_nearPeds); pedToClear++)
+			m_nearPeds[pedToClear] = nil;
 	} else {
 		for(int i = 0; i < ARRAY_SIZE(m_nearPeds); ) {
 			bool removePed = false;
