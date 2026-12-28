@@ -50,13 +50,8 @@ HideLostHead(CPed *ped)
 #endif
 
 static void
-SprayBlood(CPed *ped)
+SetBloodDirection(CPed *ped, CVector &bloodDir)
 {
-	CVector bloodDir(0.0f, 0.0f, 0.0f);
-	CVector bloodPos(0.0f, 0.0f, 0.0f);
-
-	ped->TransformToNode(bloodPos, ped->m_bodyPartBleeding);
-
 	switch (ped->m_bodyPartBleeding) {
 		case PED_HEAD:
 			bloodDir = 0.1f * ped->GetUp();
@@ -77,6 +72,17 @@ SprayBlood(CPed *ped)
 			bloodDir = CVector(0.0f, 0.0f, 0.0f);
 			break;
 	}
+}
+
+static void
+SprayBlood(CPed *ped)
+{
+	CVector bloodDir(0.0f, 0.0f, 0.0f);
+	CVector bloodPos(0.0f, 0.0f, 0.0f);
+
+	ped->TransformToNode(bloodPos, ped->m_bodyPartBleeding);
+
+	SetBloodDirection(ped, bloodDir);
 
 	for(int i = 0; i < 4; i++)
 		CParticle::AddParticle(PARTICLE_BLOOD_SPURT, bloodPos, bloodDir, nil, 0.0f, 0, 0, 0, 0);
