@@ -4114,3 +4114,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,J,CRunningScript::ProcessCommands700To799,src/control/Script3Commands700.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script3Commands700.cpp:858 is outside functions and no plain declaration: struct CommandHandler
 2026-12-28,,J,CRunningScript::ProcessCommands100To199,src/control/ScriptCommands100.cpp,refused,19.44.35230,d06a7ceb3560,src/control/ScriptCommands100.cpp:790 is outside functions and no plain declaration: struct CommandHandler
 2026-12-28,,J,CRunningScript::ProcessCommands0To99,src/control/ScriptCommands0.cpp,refused,19.44.35230,d06a7ceb3560,src/control/ScriptCommands0.cpp:781 is outside functions and no plain declaration: struct CommandHandler
+2026-12-28,,J,CRunningScript::ProcessCommands800To899,src/control/Script4.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script4.cpp:884 is outside functions and no plain declaration: struct CommandHandler
