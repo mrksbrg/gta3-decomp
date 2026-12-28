@@ -190,6 +190,19 @@ UnloadVehicleOfPlayer()
 	FindPlayerVehicle()->m_fForceMultiplier = 1.0f;
 }
 
+static void
+DeliverPackages(float dist)
+{
+	if (dist < 10.0f) {
+		ThingsToCollect -= FindPlayerVehicle()->m_nPacManPickupsCarried;
+		UnloadVehicleOfPlayer();
+	}
+	if (ThingsToCollect <= 0) {
+		CollectGameState = 2;
+		CPacManPickups::ClearPMPickUps();
+	}
+}
+
 void
 CPacManPickups::Update()
 {
@@ -197,14 +210,7 @@ CPacManPickups::Update()
 		float dist = Distance(FindPlayerCoors(), CVector(1072.0f, -948.0f, 14.5f));
 		switch (CollectGameState) {
 		case 1:
-			if (dist < 10.0f) {
-				ThingsToCollect -= FindPlayerVehicle()->m_nPacManPickupsCarried;
-				UnloadVehicleOfPlayer();
-			}
-			if (ThingsToCollect <= 0) {
-				CollectGameState = 2;
-				ClearPMPickUps();
-			}
+			DeliverPackages(dist);
 			break;
 		case 2:
 			if (dist > 11.0f)

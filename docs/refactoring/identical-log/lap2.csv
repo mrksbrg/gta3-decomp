@@ -3889,3 +3889,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,IsTouched,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,CPacManPickups::GeneratePMPickUpsForRace,src/control/PacManPickups.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PacManPickups.cpp: CreateThingToCollect is new; CPacManPickups::GeneratePMPickUps differs; CPacManPickups::GeneratePMPickUps is new; CPacManPickups::GeneratePMPickUpsForRace differs and 5 more
 2026-12-28,,P,CPacManPickups::GeneratePMPickUps,src/control/PacManPickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPacManPickups::Update,src/control/PacManPickups.cpp,identical,19.44.35230,d06a7ceb3560,
