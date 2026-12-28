@@ -423,6 +423,23 @@ RecordCollision(CPed *ped, CEntity *collidingEnt, int ourCollidedSpheres, bool b
 	}
 }
 
+static void
+LandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoint, bool collidedWithBoat)
+{
+#ifndef VC_PED_PORTS
+	if (!collidingEnt->IsPed()) {
+#endif
+		StandOnGround(ped, collidingEnt, intersectionPoint, collidedWithBoat);
+		HurtByLanding(ped, collidingEnt);
+		ped->m_vecMoveSpeed.z = 0.0f;
+		ped->bIsStanding = true;
+#ifndef VC_PED_PORTS
+	} else {
+		ped->bOnBoat = false;
+	}
+#endif
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -482,18 +499,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 						intersectionPoint, minDist, false, &m_collPoly);
 				}
 				if (belowTorsoCollided) {
-#ifndef VC_PED_PORTS
-					if (!collidingEnt->IsPed()) {
-#endif
-						StandOnGround(this, collidingEnt, intersectionPoint, collidedWithBoat);
-						HurtByLanding(this, collidingEnt);
-						m_vecMoveSpeed.z = 0.0f;
-						bIsStanding = true;
-#ifndef VC_PED_PORTS
-					} else {
-						bOnBoat = false;
-					}
-#endif
+					LandOnEntity(this, collidingEnt, intersectionPoint, collidedWithBoat);
 				} else {
 					bOnBoat = false;
 				}
