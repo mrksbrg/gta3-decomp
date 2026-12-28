@@ -578,18 +578,6 @@ ForgetSampleBanks(void)
 	}
 }
 
-static void
-ClearPedSlots(void)
-{
-	for ( int32 i = 0; i < MAX_PEDSFX; i++ )
-	{
-		nPedSlotSfx[i]     = NO_SAMPLE;
-		nPedSlotSfxAddr[i] = 0;
-	}
-		
-	nCurrentPedSlot = 0;
-}
-
 bool8
 cSampleManager::Initialise(void)
 {
@@ -633,7 +621,13 @@ cSampleManager::Initialise(void)
 	// pedsfx
 	TRACE("pedsfx");
 	{
-		ClearPedSlots();
+		for ( int32 i = 0; i < MAX_PEDSFX; i++ )
+		{
+			nPedSlotSfx[i]     = NO_SAMPLE;
+			nPedSlotSfxAddr[i] = 0;
+		}
+		
+		nCurrentPedSlot = 0;
 	}
 	
 	// channel volume
