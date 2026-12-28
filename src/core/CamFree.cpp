@@ -163,6 +163,12 @@ GetStickUpDown(CPad *pad)
 	return stickY;
 }
 
+static bool
+IsCarOrFiretruck(uint8 camSetArrPos)
+{
+	return camSetArrPos == 0 || camSetArrPos == 7;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -304,7 +310,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	IgnoreMovementUnlessForward(nextDirectionIsForward, xMovement, yMovement);
 
-	if (camSetArrPos == 0 || camSetArrPos == 7) {
+	if (IsCarOrFiretruck(camSetArrPos)) {
 		// This is not working on cars as SA
 		// Because III/VC doesn't have any buttons tied to LeftStick if you're not in Classic Configuration, using Dodo or using GInput/Pad, so :shrug:
 		AddSteeringToCamMovement(this, pad, car, yMovement);
