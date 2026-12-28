@@ -195,6 +195,24 @@ FleeAlongNodes(CPed *ped)
 	}
 }
 
+static void
+TurnFromEdge(CPed *ped)
+{
+	//CVector forwardPos = GetPosition();
+	CMatrix forwardMat(ped->GetMatrix());
+	forwardMat.GetPosition() += Multiply3x3(forwardMat, CVector(0.0f, 4.0f, 0.0f));
+	CVector forwardPos = forwardMat.GetPosition();
+
+	CEntity *foundEnt;
+	CColPoint foundCol;
+	bool found = CWorld::ProcessVerticalLine(forwardPos, forwardMat.GetPosition().z - 100.0f, foundCol, foundEnt, 1, 0, 0, 0, 1, 0, 0);
+
+	if (!found || Abs(forwardPos.z - forwardMat.GetPosition().z) > 1.0f) {
+		ped->m_fRotationDest += DEGTORAD(112.5f);
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
+	}
+}
+
 void
 CPed::Flee(void)
 {
@@ -242,19 +260,7 @@ CPed::Flee(void)
 	}
 
 	if (CTimer::GetTimeInMilliseconds() & 0x20) {
-		//CVector forwardPos = GetPosition();
-		CMatrix forwardMat(GetMatrix());
-		forwardMat.GetPosition() += Multiply3x3(forwardMat, CVector(0.0f, 4.0f, 0.0f));
-		CVector forwardPos = forwardMat.GetPosition();
-
-		CEntity *foundEnt;
-		CColPoint foundCol;
-		bool found = CWorld::ProcessVerticalLine(forwardPos, forwardMat.GetPosition().z - 100.0f, foundCol, foundEnt, 1, 0, 0, 0, 1, 0, 0);
-
-		if (!found || Abs(forwardPos.z - forwardMat.GetPosition().z) > 1.0f) {
-			m_fRotationDest += DEGTORAD(112.5f);
-			m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
-		}
+		TurnFromEdge(this);
 	}
 
 	if (CTimer::GetTimeInMilliseconds() >= m_collidingThingTimer)
