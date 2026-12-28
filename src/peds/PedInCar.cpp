@@ -218,6 +218,18 @@ LacksRoomToLeaveCar(CPed *ped, CVehicle *veh)
 	return veh && veh->IsCar() && !veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, nil);
 }
 
+static void
+ActAfterExit(CPed *ped, CVehicle *&veh, bool &startedToRun)
+{
+	if (ped->m_nPedType == PEDTYPE_COP)
+		ped->SetIdle();
+	else
+		ped->RestorePreviousState();
+
+	veh = ped->m_pMyVehicle;
+	ChooseWhatToDoOutside(ped, veh, startedToRun);
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -241,13 +253,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 
 	if (ped->m_nPedState == PED_EXIT_CAR) {
-		if (ped->m_nPedType == PEDTYPE_COP)
-			ped->SetIdle();
-		else
-			ped->RestorePreviousState();
-
-		veh = ped->m_pMyVehicle;
-		ChooseWhatToDoOutside(ped, veh, startedToRun);
+		ActAfterExit(ped, veh, startedToRun);
 	}
 #ifdef VC_PED_PORTS
 	else {
@@ -687,6 +693,40 @@ IsLeavingDriverInTheWay(CPed *ped, CPed *driver, CVehicle *veh)
 }
 #endif
 
+static void
+TakeSeat(CPed *ped, CVehicle *veh)
+{
+	if (IsTakingWheel(ped)) {
+		BecomeDriver(ped, veh);
+
+	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		BecomePassenger(ped, veh);
+	}
+}
+
+#if !defined VC_PED_PORTS && !defined FIX_BUGS
+static void
+EnterAsPassenger(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedState == PED_CARJACK) {
+		veh->AddPassenger(ped, 0);
+		ped->SetPedState(PED_DRIVING);
+		ped->RestorePreviousObjective();
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	} else if (veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR) {
+		veh->AutoPilot.m_nCruiseSpeed = 17;
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+MustQuitForDriver(CPed *ped, CPed *driver)
+{
+	return !ped->IsPlayer() && (ped->CharCreatedBy != MISSION_CHAR || driver->IsPlayer());
+}
+#endif
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -703,7 +743,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	CPed *driver = veh->pDriver;
 	if (IsLeavingDriverInTheWay(ped, driver, veh)) {
 
-		if (!ped->IsPlayer() && (ped->CharCreatedBy != MISSION_CHAR || driver->IsPlayer())) {
+		if (MustQuitForDriver(ped, driver)) {
 			ped->QuitEnteringCar();
 			return;
 		}
@@ -737,23 +777,11 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
 #if !defined VC_PED_PORTS && !defined FIX_BUGS
 	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		if (ped->m_nPedState == PED_CARJACK) {
-			veh->AddPassenger(ped, 0);
-			ped->SetPedState(PED_DRIVING);
-			ped->RestorePreviousObjective();
-			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-		} else if (veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR) {
-			veh->AutoPilot.m_nCruiseSpeed = 17;
-		}
+		EnterAsPassenger(ped, veh);
 	}
 #endif
 
-	if (IsTakingWheel(ped)) {
-		BecomeDriver(ped, veh);
-
-	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		BecomePassenger(ped, veh);
-	}
+	TakeSeat(ped, veh);
 
 	FreeCarDoor(ped, veh);
 

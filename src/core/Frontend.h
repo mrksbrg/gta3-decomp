@@ -734,6 +734,9 @@ public:
 	static float fMapCenterX;
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
+	void ZoomMap(const CVector2D &mapCrosshair);
+	void KeepMapOnScreen();
+	void DrawHelpBar();
 #endif
 
 #ifdef NO_ISLAND_LOADING
@@ -785,6 +788,9 @@ public:
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void HoverColumn();
+	void SetStyleOfAction(int i);
+	void DrawActionsHeader();
+	void StartPageWithName();
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
 #ifdef PS2_SAVE_DIALOG
@@ -808,6 +814,8 @@ public:
 	void Process();
 	void CheckIncrease(bool &increase);
 	void OpenSaveSlot(int saveSlot);
+	void DeleteGameOfSlot();
+	void SaveGameOfSlot();
 	void ProcessButtonPresses();
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();

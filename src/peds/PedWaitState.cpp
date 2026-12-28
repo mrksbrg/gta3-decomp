@@ -130,6 +130,30 @@ SetWaitTimer(CPed *ped, void *time)
 		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3000;
 }
 
+static void
+StandStillWithAnim(CPed *ped, uint32 waitTime, AnimationId animId)
+{
+	ped->SetMoveState(PEDMOVE_STILL);
+	ped->SetMoveAnim();
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + waitTime;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animId, 4.0f);
+#ifdef FIX_BUGS
+	animAssoc->SetFinishCallback(CPed::RestoreHeadingRateCB, ped);
+#endif
+}
+
+static void
+StartLookingAtRoad(CPed *ped, void *time)
+{
+	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 8.0f);
+
+	if (time)
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
+	else
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2000,5000);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -152,12 +176,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
 			break;
 		case WAITSTATE_CROSS_ROAD_LOOK:
-			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_ROADCROSS, 8.0f);
-
-			if (time)
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + *(int*)time;
-			else
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2000,5000);
+			StartLookingAtRoad(this, time);
 
 			break;
 		case WAITSTATE_LOOK_PED:
@@ -197,26 +216,12 @@ CPed::SetWaitState(eWaitState state, void *time)
 			animAssoc->SetFinishCallback(FinishedWaitCB, this);
 			break;
 		case WAITSTATE_STUCK:
-			SetMoveState(PEDMOVE_STILL);
-			SetMoveAnim();
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_TIRED);
 
 			GiveUpCarToSeek(this);
 			break;
 		case WAITSTATE_LOOK_ABOUT:
-			SetMoveState(PEDMOVE_STILL);
-			SetMoveAnim();
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_HBHB);
 
 			break;
 		case WAITSTATE_PLAYANIM_COWER:
@@ -249,14 +254,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
 			break;
 		case WAITSTATE_FINISH_FLEE:
-			SetMoveState(PEDMOVE_STILL);
-			SetMoveAnim();
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2500;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StandStillWithAnim(this, 2500, ANIM_STD_IDLE_TIRED);
 			break;
 		default:
 			m_nWaitState = WAITSTATE_FALSE;
@@ -437,6 +435,97 @@ WaitAfterFleeing(CPed *ped)
 	}
 }
 
+static void
+WaitToCrossRoad(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		if (CGeneral::GetRandomNumber() & 1 || !ped->m_nWaitTimer)
+			ped->m_nWaitState = WAITSTATE_FALSE;
+		else
+			ped->SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, nil);
+
+		CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_HBHB);
+		if (animAssoc) {
+			animAssoc->blendDelta = -8.0f;
+			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+	}
+}
+
+static void
+LookUntilTimeIsUp(CPed *ped, AnimationId animId)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), animId);
+		if (animAssoc) {
+			animAssoc->blendDelta = -8.0f;
+			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		}
+	}
+}
+
+static void
+EndWaitWithAnim(CPed *ped, AnimationId mustHaveAnim)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), mustHaveAnim);
+	if (animAssoc) {
+		animAssoc->blendDelta = -4.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+	ped->m_nWaitState = WAITSTATE_FALSE;
+}
+
+static void
+EndBeingThreatened(CPed *ped, CPed *pedWeLook, AnimationId mustHaveAnim)
+{
+	ped->m_nWaitState = WAITSTATE_FALSE;
+	ped->m_nWaitTimer = 0;
+	if (ped->m_pLookTarget && ped->m_pLookTarget->IsPed()) {
+
+		ReactToLookTarget(ped, pedWeLook);
+	}
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), mustHaveAnim);
+	if (animAssoc) {
+		animAssoc->blendDelta = -4.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
+static void
+WaitWhileThreatened(CPed *ped, AnimationId mustHaveAnim)
+{
+	CAnimBlendAssociation *animAssoc;
+	CPed *pedWeLook;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), mustHaveAnim);
+	pedWeLook = (CPed*) ped->m_pLookTarget;
+
+	if (IsStillThreatened(ped)
+		&& animAssoc) {
+
+		ped->TurnBody();
+	} else {
+		EndBeingThreatened(ped, pedWeLook, mustHaveAnim);
+	}
+}
+
+#ifdef VC_PED_PORTS
+static void
+LookAtTaxi(CPed *ped)
+{
+	if (ped->m_pedInObjective) {
+		if (ped->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
+			
+			// VC also calls CleanUpOldReference here for old LookTarget.
+			ped->m_pLookTarget = ped->m_pedInObjective;
+			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+			ped->TurnBody();
+		}
+	}
+}
+#endif
+
 void
 CPed::Wait(void)
 {
@@ -457,29 +546,11 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_CROSS_ROAD:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				if (CGeneral::GetRandomNumber() & 1 || !m_nWaitTimer)
-					m_nWaitState = WAITSTATE_FALSE;
-				else
-					SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, nil);
-
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_HBHB);
-				if (animAssoc) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			WaitToCrossRoad(this);
 			break;
 
 		case WAITSTATE_CROSS_ROAD_LOOK:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				m_nWaitState = WAITSTATE_FALSE;
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
-				if (animAssoc) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			LookUntilTimeIsUp(this, ANIM_STD_ROADCROSS);
 			break;
 
 		case WAITSTATE_DOUBLEBACK:
@@ -543,14 +614,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_LOOK_ABOUT:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				m_nWaitState = WAITSTATE_FALSE;
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_HBHB);
-				if (animAssoc) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			LookUntilTimeIsUp(this, ANIM_STD_IDLE_HBHB);
 			break;
 
 		case WAITSTATE_PLAYANIM_HANDSUP:
@@ -560,26 +624,7 @@ CPed::Wait(void)
 			if (mustHaveAnim == ANIM_STD_NUM)
 				mustHaveAnim = ANIM_STD_HANDSCOWER;
 
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
-			pedWeLook = (CPed*) m_pLookTarget;
-
-			if (IsStillThreatened(this)
-				&& animAssoc) {
-
-				TurnBody();
-			} else {
-				m_nWaitState = WAITSTATE_FALSE;
-				m_nWaitTimer = 0;
-				if (m_pLookTarget && m_pLookTarget->IsPed()) {
-
-					ReactToLookTarget(this, pedWeLook);
-				}
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
-				if (animAssoc) {
-					animAssoc->blendDelta = -4.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-			}
+			WaitWhileThreatened(this, mustHaveAnim);
 			break;
 		case WAITSTATE_PLAYANIM_COWER:
 			mustHaveAnim = ANIM_STD_HANDSCOWER;
@@ -597,24 +642,11 @@ CPed::Wait(void)
 				mustHaveAnim = ANIM_STD_CHAT;
 
 			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
-				if (animAssoc) {
-					animAssoc->blendDelta = -4.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
-				m_nWaitState = WAITSTATE_FALSE;
+				EndWaitWithAnim(this, mustHaveAnim);
 			}
 #ifdef VC_PED_PORTS
 			else if (m_nWaitState == WAITSTATE_PLAYANIM_TAXI) {
-				if (m_pedInObjective) {
-					if (m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
-						
-						// VC also calls CleanUpOldReference here for old LookTarget.
-						m_pLookTarget = m_pedInObjective;
-						m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-						TurnBody();
-					}
-				}
+				LookAtTaxi(this);
 			}
 #endif
 			break;
