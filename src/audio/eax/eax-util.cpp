@@ -243,6 +243,17 @@ static bool IsEnvironmentInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	return true;
 }
 
+static bool AreReflectionsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if ( (lpEAX3LP->lReflections < EAXLISTENER_MINREFLECTIONS) || (lpEAX3LP->lReflections > EAXLISTENER_MAXREFLECTIONS) )
+		return false;
+
+	if ( (lpEAX3LP->flReflectionsDelay < EAXLISTENER_MINREFLECTIONSDELAY) || (lpEAX3LP->flReflectionsDelay > EAXLISTENER_MAXREFLECTIONSDELAY) )
+		return false;
+
+	return true;
+}
+
 /*
 	CheckEAX3LP
 	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
@@ -258,10 +269,7 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!IsDecayInRange(lpEAX3LP))
 		return false;
 
-	if ( (lpEAX3LP->lReflections < EAXLISTENER_MINREFLECTIONS) || (lpEAX3LP->lReflections > EAXLISTENER_MAXREFLECTIONS) )
-		return false;
-
-	if ( (lpEAX3LP->flReflectionsDelay < EAXLISTENER_MINREFLECTIONSDELAY) || (lpEAX3LP->flReflectionsDelay > EAXLISTENER_MAXREFLECTIONSDELAY) )
+	if (!AreReflectionsInRange(lpEAX3LP))
 		return false;
 
 	if ( (lpEAX3LP->lReverb < EAXLISTENER_MINREVERB) || (lpEAX3LP->lReverb > EAXLISTENER_MAXREVERB) )
