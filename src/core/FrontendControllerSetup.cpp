@@ -326,12 +326,18 @@ CMenuManager::DrawActionsHeader()
 	CFont::PrintString(MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X), MENU_Y(CONTSETUP_LIST_TOP), TheText.Get("FET_CCR"));
 }
 
+static bool
+IsMouseOnControlsBackButton(CMenuManager *menu)
+{
+	return menu->m_nMousePosX > MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) - CFont::GetStringWidth(TheText.Get("FEDS_TB"), true)
+		&& menu->m_nMousePosX < MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) && menu->m_nMousePosY > SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM)
+		&& menu->m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM - CONTSETUP_BACK_HEIGHT);
+}
+
 static void
 FindHoveredPart(CMenuManager *menu)
 {
-	if ((menu->m_nMousePosX > MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) - CFont::GetStringWidth(TheText.Get("FEDS_TB"), true)
-		&& menu->m_nMousePosX < MENU_X_RIGHT_ALIGNED(CONTSETUP_BACK_RIGHT) && menu->m_nMousePosY > SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM)
-		&& menu->m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM - CONTSETUP_BACK_HEIGHT)) || menu->m_nCurrExLayer == HOVEROPTION_BACK) {
+	if (IsMouseOnControlsBackButton(menu) || menu->m_nCurrExLayer == HOVEROPTION_BACK) {
 		menu->m_nHoverOption = HOVEROPTION_BACK;
 
 	} else if (menu->IsMouseOnControlsList()) {
