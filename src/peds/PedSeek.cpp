@@ -259,19 +259,16 @@ IsTimeToLookForWay(CPed *ped)
 		&& !((CTimer::GetFrameCounter() + (ped->m_randomSeed % 256) + 17) & 7);
 }
 
-bool
-CPed::Seek(void)
+static void
+LookForWay(CPed *ped, float &distanceToCountItDone)
 {
-	float distanceToCountItDone = m_distanceToCountSeekDone;
-	eMoveState nextMove = PEDMOVE_NONE;
+	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 
-	if (m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-
-		if (IsSeekingOnFoot(this)) {
+		if (IsSeekingOnFoot(ped)) {
 			
-			if (IsTimeToLookForWay(this)) {
+			if (IsTimeToLookForWay(ped)) {
 
-				CEntity *obstacle = CWorld::TestSphereAgainstWorld(m_vecSeekPos, 0.4f, nil,
+				CEntity *obstacle = CWorld::TestSphereAgainstWorld(ped->m_vecSeekPos, 0.4f, nil,
 									false, true, false, false, false, false);
 
 				if (obstacle) {
@@ -280,6 +277,15 @@ CPed::Seek(void)
 			}
 		}
 	}
+}
+
+bool
+CPed::Seek(void)
+{
+	float distanceToCountItDone = m_distanceToCountSeekDone;
+	eMoveState nextMove = PEDMOVE_NONE;
+
+	LookForWay(this, distanceToCountItDone);
 
 	if (!m_pSeekTarget && m_nPedState == PED_SEEK_ENTITY)
 		ClearSeek();
