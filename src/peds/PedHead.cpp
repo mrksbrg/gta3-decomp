@@ -236,31 +236,30 @@ CPed::MoveHeadToLook(void)
 		m_pedIK.m_flags |= CPedIK::LOOKAROUND_HEAD_ONLY;
 	}
 
-	if (m_pLookTarget) {
-
-		ShowMiddleFinger(this);
-
-		lookPos = GetPositionOfLookTarget(this);
-
-		if (!m_pedIK.LookAtPosition(lookPos)) {
-			if (!bKeepTryingToLook) {
-				ClearLookFlag();
-			}
-			return;
-		}
-
-		if (!CanMakeGesture(this))
-			return;
-
-		if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
-			return;
-
-		MakeAngryGesture(this);
-		bShakeFist = false;
-		return;
-	} else {
+	if (!m_pLookTarget) {
 		LookInDirection(this);
+		return;
 	}
+
+	ShowMiddleFinger(this);
+
+	lookPos = GetPositionOfLookTarget(this);
+
+	if (!m_pedIK.LookAtPosition(lookPos)) {
+		if (!bKeepTryingToLook) {
+			ClearLookFlag();
+		}
+		return;
+	}
+
+	if (!CanMakeGesture(this))
+		return;
+
+	if (m_lookTimer - CTimer::GetTimeInMilliseconds() >= 1000)
+		return;
+
+	MakeAngryGesture(this);
+	bShakeFist = false;
 }
 
 void
