@@ -195,17 +195,24 @@ ShowMiddleFinger(CPed *ped)
 }
 
 static void
-MakeAngryGesture(CPed *ped)
+CheckHandForGesture(CPed *ped, bool &notRocketLauncher)
 {
-	bool notRocketLauncher = false;
 	bool notTwoHanded = false;
-	AnimationId animToPlay = ANIM_STD_NUM;
 
 	if (!ped->GetWeapon()->IsType2Handed())
 		notTwoHanded = true;
 
 	if (notTwoHanded && ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER)
 		notRocketLauncher = true;
+}
+
+static void
+MakeAngryGesture(CPed *ped)
+{
+	bool notRocketLauncher = false;
+	AnimationId animToPlay = ANIM_STD_NUM;
+
+	CheckHandForGesture(ped, notRocketLauncher);
 
 	if (ped->IsPlayer() && notRocketLauncher) {
 
