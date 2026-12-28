@@ -18,6 +18,15 @@ WrapToOneTurn(float &initAngle)
 		initAngle -= TWOPI;
 }
 
+static void
+SwapHeightsIfReversed(float &infZ, float &supZ)
+{
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[6];
+		supZ = *(float*)&ScriptParams[3];
+	}
+}
+
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -33,10 +42,7 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 		supX = *(float*)&ScriptParams[4];
 		supY = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[6];
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
-		}
+		SwapHeightsIfReversed(infZ, supZ);
 		side2length = *(float*)&ScriptParams[7];
 		debug = ScriptParams[8];
 	}
