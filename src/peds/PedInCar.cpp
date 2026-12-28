@@ -543,6 +543,41 @@ TakeOutLeavingDriver(CVehicle *veh, CPed *driver)
 }
 #endif
 
+static void
+BecomeDriver(CPed *ped, CVehicle *veh)
+{
+	veh->SetDriver(ped);
+	if (veh->VehicleCreatedBy == PARKED_VEHICLE) {
+		veh->VehicleCreatedBy = RANDOM_VEHICLE;
+		++CCarCtrl::NumRandomCars;
+		--CCarCtrl::NumParkedCars;
+	}
+	if (veh->bIsAmbulanceOnDuty) {
+		veh->bIsAmbulanceOnDuty = false;
+		--CCarCtrl::NumAmbulancesOnDuty;
+	}
+	if (veh->bIsFireTruckOnDuty) {
+		veh->bIsFireTruckOnDuty = false;
+		--CCarCtrl::NumFiretrucksOnDuty;
+	}
+	if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
+		veh->ChangeLawEnforcerState(true);
+
+	if (!veh->bEngineOn) {
+		veh->bEngineOn = true;
+		DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_CAR_ENGINE_START, 1.0f);
+	}
+	if (IsRandomPedStealingCar(ped)) {
+
+		DriveOffInStolenCar(veh);
+	}
+	ped->SetPedState(PED_DRIVING);
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+
+		ForgetFinishedObjective(ped);
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -620,36 +655,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 #endif
 
 	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK) {
-		veh->SetDriver(ped);
-		if (veh->VehicleCreatedBy == PARKED_VEHICLE) {
-			veh->VehicleCreatedBy = RANDOM_VEHICLE;
-			++CCarCtrl::NumRandomCars;
-			--CCarCtrl::NumParkedCars;
-		}
-		if (veh->bIsAmbulanceOnDuty) {
-			veh->bIsAmbulanceOnDuty = false;
-			--CCarCtrl::NumAmbulancesOnDuty;
-		}
-		if (veh->bIsFireTruckOnDuty) {
-			veh->bIsFireTruckOnDuty = false;
-			--CCarCtrl::NumFiretrucksOnDuty;
-		}
-		if (ped->m_nPedType == PEDTYPE_COP && veh->IsLawEnforcementVehicle())
-			veh->ChangeLawEnforcerState(true);
-
-		if (!veh->bEngineOn) {
-			veh->bEngineOn = true;
-			DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_CAR_ENGINE_START, 1.0f);
-		}
-		if (IsRandomPedStealingCar(ped)) {
-
-			DriveOffInStolenCar(veh);
-		}
-		ped->SetPedState(PED_DRIVING);
-		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-
-			ForgetFinishedObjective(ped);
-		}
+		BecomeDriver(ped, veh);
 
 	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
 		BecomePassenger(ped, veh);
