@@ -156,6 +156,17 @@ IsFarAndOutOfSight(float dist, CPed *ped)
 }
 #endif
 
+static bool
+IsPedFarAway(float dist, CPed *ped)
+{
+	return CPopulation::PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
+		|| IsTooFarAway(dist, ped)
+#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+		|| IsFarAndOutOfSight(dist, ped)
+#endif
+		;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -195,12 +206,7 @@ CPopulation::ManagePopulation(void)
 		float dist = (ped->GetPosition() - playerPos).Magnitude2D();
 
 		bool pedIsFarAway = false;
-		if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
-			|| IsTooFarAway(dist, ped)
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-			|| IsFarAndOutOfSight(dist, ped)
-#endif
-			)
+		if (IsPedFarAway(dist, ped))
 			pedIsFarAway = true;
 
 		if (!pedIsFarAway)
