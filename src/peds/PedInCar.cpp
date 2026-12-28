@@ -704,6 +704,21 @@ TakeSeat(CPed *ped, CVehicle *veh)
 	}
 }
 
+#if !defined VC_PED_PORTS && !defined FIX_BUGS
+static void
+EnterAsPassenger(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_nPedState == PED_CARJACK) {
+		veh->AddPassenger(ped, 0);
+		ped->SetPedState(PED_DRIVING);
+		ped->RestorePreviousObjective();
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	} else if (veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR) {
+		veh->AutoPilot.m_nCruiseSpeed = 17;
+	}
+}
+#endif
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -754,14 +769,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	// This shouldn't happen at all. Passengers can't enter with PED_CARJACK. Even though they did, we shouldn't call AddPassenger in here and SetDriver in below.
 #if !defined VC_PED_PORTS && !defined FIX_BUGS
 	else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		if (ped->m_nPedState == PED_CARJACK) {
-			veh->AddPassenger(ped, 0);
-			ped->SetPedState(PED_DRIVING);
-			ped->RestorePreviousObjective();
-			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-		} else if (veh->pDriver && ped->CharCreatedBy == RANDOM_CHAR) {
-			veh->AutoPilot.m_nCruiseSpeed = 17;
-		}
+		EnterAsPassenger(ped, veh);
 	}
 #endif
 
