@@ -518,6 +518,16 @@ SplashPropeller(CVector &jetDir, CVector &propellerWorld, const RwRGBA &splashCo
 #endif
 }
 
+static float
+GetSteerFactor(CBoat *boat)
+{
+	float steerFactor = 1.0f - DotProduct(boat->m_vecMoveSpeed, boat->GetForward());
+	if (boat->GetModelIndex() == MI_GHOST)
+		steerFactor = 1.0f - DotProduct(boat->m_vecMoveSpeed, boat->GetForward())*0.3f;
+	if(steerFactor < 0.0f) steerFactor = 0.0f;
+	return steerFactor;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -600,10 +610,7 @@ CBoat::ProcessControl(void)
 		if(IsUnderWay(this)){
 			LeaveWake(this);
 
-			float steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward());
-			if (GetModelIndex() == MI_GHOST)
-				steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward())*0.3f;
-			if(steerFactor < 0.0f) steerFactor = 0.0f;
+			float steerFactor = GetSteerFactor(this);
 
 			CVector propeller = GetPropellerOffset(this);
 			CVector propellerWorld = GetPosition() + propeller;
