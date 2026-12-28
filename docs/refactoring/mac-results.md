@@ -1,3 +1,10 @@
+**The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
+
+**Round 49 passed** (2026-12-28 06:59), 188 of 188: campaign/mac-05 at 35971132b. Nothing has to be undone.
+
+- **Read by eye, no fault seen:** all 37 steps that were marked not proven, with the one in left-out code and the one with a `return` (0414fd99f). Of 62b2e77c4, too, the order of two calls in one argument list was read: both only work out an angle.
+- **5 of them are not proven:** 89102e830, 9b1a51254, f344097fe, 2f386bb5e, 0414fd99f. The others compile to the same code here, do so when the new function is put back, or rest on replayed lines.
+
 **Round 48 passed** (2026-12-28 06:15), 188 of 188: campaign/mac-05 at f5c945e34. Nothing has to be undone.
 
 - **Read by eye, no fault seen:** all 67 steps that were marked not proven, left-out or `return` and are not undone. Both steps with a `return` are right: db246fdb3 and c9425baab.
@@ -241,6 +248,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-28 06:56 PASSED, round 49: campaign/mac-05 at 35971132b, together with campaign/win-48, as campaign/win-49 at d3f91b321bbb729696974bd4bebf9cff86460fbb, merged with master 0ea8145d51bd6789bd8cb9007b782a5443008c53, 188 of 188, the merged src/ is tree f2c2ebd6fbb4e79081c052c1628da20cb9a287ce
 - 2026-12-28 06:15 PASSED, round 48: campaign/mac-05 at f5c945e34, together with campaign/win-47, as campaign/win-48 at 2fff50297763184d7c134c3b67e7d1f8040ac64f, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree 7680d57747a789811f456431aecf8f042d64761f
 - 2026-12-28 03:24 PASSED, round 44: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241, together with campaign/win-43, as campaign/win-44 at e23f75dfeaf143a4f224f601bf75dfec0659fe47, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree a8c8cd864b4ebc0244e02d60ea3ae755ecb26147
 - 2026-12-28 01:54 NOT READY, round 43: campaign/mac-05 at d33e9b991, joined with campaign/win-42 as e9f9fcb67, passed 188 of 188, but holds the commits to undo above or below this line
@@ -2665,3 +2673,39 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `03b6a8af8a303a450577d617d2b049fb198c378c` | refactor(FrontendProcess): simplify CMenuManager::Process | identical code | passed |
 | `911e515e354b7c58f20ecb3584309a2c2f437abf` | refactor(Ped): simplify CPed::Idle | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2fff50297763184d7c134c3b67e7d1f8040ac64f` | 649 commits | all 188 runs, merged with master only | passed |
+| `0414fd99f2b2d81945472267266d541be4036909` | refactor(CollisionLoad): simplify CCollision::LoadCollisionWhenINeedIt | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9b1a51254470b6c4c29262a938c0574493ba9387` | refactor(PedNearby): simplify CPed::BuildPedLists | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `844b71833145c35ba88f3d52c3f15d823cc25be0` | refactor(PedCar): simplify CPed::SeekCar | not identical, but EnterReachedVehicle put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedCar.cpp: the same with 1 other settings of FIX_BUGS | passed, if its replay does |
+| `feed99dc8786e25f760f4272bb9c778aea42c377` | refactor(PedCar): simplify EnterReachedVehicle | not identical, but ActAtCarDoor put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `e7d95a0c977f8c0da9562e68fc564305c20ef34a` | refactor(PedWaitState): simplify CPed::Wait | not identical, but WaitInSurprise put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedWaitState.cpp: the same with 1 other settings of VC_PED_PORTS | passed, if its replay does |
+| `2cf929387658c437dd0b45bc27f8ef7c012e00c9` | refactor(PedWaitState): simplify CPed::Wait | not identical, but WaitAfterFleeing put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedWaitState.cpp: the same with 1 other settings of VC_PED_PORTS | passed, if its replay does |
+| `86fecdff197c0d5c82d4b0268e630ba7ff74f1a2` | refactor(PedWaitState): simplify CPed::Chat | not identical, but TalkToPartner put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `f344097fe2816488a3e438e1a75aec137dee371c` | refactor(PedWaitState): simplify ReactToLookTarget | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `9cc31450abab4d7cbfebbec0a9907031b8a1299a` | refactor(PedWaitState): simplify ReactToLookTarget | not identical, but BeAfraidOfLookTarget put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedWaitState.cpp: the same with 1 other settings of VC_PED_PORTS | passed, if its replay does |
+| `7d1f5a869211885e2978294347850d01f469bad7` | refactor(PedRender): simplify SprayBlood | not identical, but SetBloodDirection put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `041f4cab71b499c5589700e1baea1f7079fc8392` | refactor(Frontend): simplify CMenuManager::DrawControllerSetupScreen | not identical, but CMenuManager::HoverColumn put back, with /Od /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/core/FrontendControllerSetup.cpp: the same with 3 other settings of FIX_BUGS, PS2_MENU | passed, if its replay does |
+| `2e069d943a584b8a2b838e680890693c019fd248` | refactor(PedIK): simplify CPedIK::RestoreLookAt | identical code | passed |
+| `eb4cc8147326ed97e021652d0f97fe0f8cea67a1` | refactor(CollisionLoad): simplify CCollision::LoadCollisionWhenINeedIt | identical code | passed |
+| `019646db52f6ce55f733279f3c64ee6a71eeb382` | refactor(PedNearby): simplify CPed::CheckAroundForPossibleCollisions | identical code | passed |
+| `38519cd06b57721d7d03816ca38c95133a74e982` | refactor(PedNearby): simplify CPed::CheckAroundForPossibleCollisions | identical code | passed |
+| `cfe062a0d3c1312786e7e99d9135537ab16a3923` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `38b12531c61125db90968525fef1ed2245d146aa` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `0d33bb923c92b95a3009a0b30eb599472ab9e9a8` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `f87a322f35960dc1843e8b6ee90ebeea819d8169` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `f4f021726e7b04d50d73beaacf12636281c2474f` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `3690b9d2c1342c084a4a99b146ce578216bd0b4a` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `ded5ddab7dc216408d124c01b28c22eeccd86ac9` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `63c40de704638f6f9de6f5681ed79c2df2ee968f` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `d1768def9fd9619c0ddd042ac1cfd13e52888326` | refactor(PedInCar): simplify CPed::PedSetOutCarCB | identical code | passed |
+| `3b4b7d8ce602863c9447bfadb94d4b66ae109be8` | refactor(PedInCar): simplify CPed::PedSetOutCarCB | identical code | passed |
+| `a92d2b0a228a2c761c5d5d6da0eb63656b15bcef` | refactor(PedCar): simplify CPed::SeekCar | identical code | passed |
+| `1645aa415c8c0be83b9f78757ab705de0c30f954` | refactor(PedWaitState): simplify CPed::SetWaitState | identical code | passed |
+| `714a0af08e8399e60810ec218b90530c61816597` | refactor(PedWaitState): simplify GiveUpCarToSeek | identical code | passed |
+| `2a55d8c738c24bfd64de16d257f4375967c2185d` | refactor(PedWaitState): simplify CPed::SetWaitState | identical code | passed |
+| `91bd48cd9428bd203e202965dfaca264732ae1fd` | refactor(PedWaitState): simplify ReactToLookTarget | identical code | passed |
+| `39c972d0d347e30c24e7cfb598e2603b42cd7986` | refactor(PedRender): simplify SplashRain | identical code | passed |
+| `cbdb7f98195a5e53aefb4013efa33216b4a7f97d` | refactor(PedRender): simplify CheckRainSplashUp | identical code | passed |
+| `5dd3b93bcb49497e33182022c8f82803e00eda0e` | refactor(PedRender): simplify CheckRainSplashUp | identical code | passed |
+| `70761a18138589a2517476b2f05cc79ef6aeb3ea` | refactor(FrontendControllerSetup): simplify CMenuManager::DrawControllerSetupScreen | identical code | passed |
+| `34df6ea5fe6b85372f7f0d2494103f52bce7e564` | refactor(FrontendControllerSetup): simplify CMenuManager::HoverColumn | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..d3f91b321bbb729696974bd4bebf9cff86460fbb` | 708 commits | all 188 runs, merged with master only | passed |

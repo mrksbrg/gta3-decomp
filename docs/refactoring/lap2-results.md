@@ -1,5 +1,13 @@
 # Results of the checks of lane lap2
 
+**The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
+
+**Round 50 passed** (2026-12-28 07:21), 188 of 188: campaign/lap2-37 at e75ec8576. Nothing has to be undone.
+
+- **The 15 splits are right,** the same compiled code and all calls in the same order: 3e72087ae, c7beb63c0, 2da041a83, eb0b1ba95, b7a0499c2, e0be5ea68, e5c8b615f, a35dfcc73, 9b275965d, c66e87aef, 3c296ca1d, 637e64d63, 98e4cf9a4, cb3146743 and 308b497c8.
+- **Both steps with a `return` are right,** the same compiled code: bdc0ba183 and dbd6f5281.
+- **14 steps are not proven.** All are read, no fault seen: c27f15ca9, a12804d2f, f1eaa9c14, 0f487d617, 2290aea94, 37141fb63, 09407b454, 6d81c0064, a2b8ba88d, 955ecd786, 5056048f0, 5fd1fe0d6, 978471394 and 3d389eb51.
+
 **Round 47 passed** (2026-12-28 05:37), 188 of 188: campaign/lap2-36 at e59f8770c. Nothing has to be undone.
 
 - **The split 11a65d3a0 is right:** the same compiled code, all calls in the same order. The new declaration of `FindTimeMessage` is what `Trial: declaration` allows.
@@ -71,6 +79,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 07:21 PASSED, round 50: campaign/lap2-37 at e75ec8576, together with campaign/win-49, as campaign/win-50 at f57f8c30ada9f132d6e84f151fc3cf8bb9eaab2e, merged with master 0ea8145d51bd6789bd8cb9007b782a5443008c53, 188 of 188, the merged src/ is tree f44de0d6bc6cf13380a41af9f05142495d5d1197
 - 2026-12-28 05:34 PASSED, round 47: campaign/lap2-36 at e59f8770c, together with campaign/win-46, as campaign/win-47 at c8993dd5c3ee8e4783eb056302b9d98d992ea2b6, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree b25f36e0c410db918acdf4a1d63507795bb40772
 - 2026-12-28 04:53 PASSED, round 46: campaign/lap2-35 at cea2da1f6, together with campaign/win-45, as campaign/win-46 at b1f379b5faaa4578b01f60f32400c2fed4920086, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree d91f3d8411eb0b43d0983d02898d8adf4b9ab91b
 - 2026-12-28 03:54 PASSED, round 45: campaign/lap2-34 at 6a87be8d3, together with campaign/win-44, as campaign/win-45 at f274c777ea4366958498fd6db1716847324d7237, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree ad0e4c54cd2973f02bf7337887d8d3f2eb9436e0
@@ -414,3 +423,19 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `45472512154f37b8de1a0a051ac2b17987c82f17..b1f379b5faaa4578b01f60f32400c2fed4920086` | 453 commits | all 188 runs, merged with master only | passed |
 | `11a65d3a0b2c2c2e30a765b9c2f0aae73e63c048` | refactor(FluffMessages): split src/renderer/FluffAdverts.cpp, src/renderer/FluffAdverts.h off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..c8993dd5c3ee8e4783eb056302b9d98d992ea2b6` | 499 commits | all 188 runs, merged with master only | passed |
+| `308b497c8b3f4af74fd3a95bf5565b3c6d08326a` | refactor(PickupEffects): split src/control/PickupText.cpp off | identical code | passed |
+| `cb31467432b1941ab122a8a95b8ff532daf4364e` | refactor(Pickup): split src/control/PickupObject.cpp off | identical code | passed |
+| `98e4cf9a4a0d467eb9deb2ad4c02ad9628ec16c9` | refactor(PhysicalSectorList): split src/entities/PhysicalMovable.cpp, src/entities/PhysicalMovable.h off | identical code | passed |
+| `637e64d63adf8535f799612bf81950e959923668` | refactor(PedFightHit): split src/peds/PedFightHitRunning.cpp, src/peds/PedFightHitRunning.h off | identical code | passed |
+| `3c296ca1d56a7a0dab553b9da7e3af919fc4baed` | refactor(Shadows): split src/renderer/ShadowsStore.cpp off | identical code | passed |
+| `c66e87aeff6728eb8f4a5068db2f60ed819202b1` | refactor(Darkel): split src/control/DarkelStart.cpp off | identical code | passed |
+| `9b275965dc8035bbe47e7dda18967a35253060cf` | refactor(PedInvestigate): split src/peds/PedInvestigateEvent.cpp off | identical code | passed |
+| `a35dfcc73e0f9e93996155a01b9c9adab811c22b` | refactor(StreamingLoad): split src/core/StreamingLoadAll.cpp off | identical code | passed |
+| `e5c8b615fdd28c60844a1a62ed35d6fb005ec97e` | refactor(CopAI): split src/peds/CopPatrol.cpp, src/peds/CopPatrol.h off | identical code | passed |
+| `e0be5ea688182004bd3b519cd6f69d9993c3d743` | refactor(PathNodes): split src/control/PathCarCreation.cpp off | identical code | passed |
+| `b7a0499c2a646033bd66fdb26aeb54759e5ab8b8` | refactor(ReplayPlayback): split src/control/ReplayInterpolation.cpp off | identical code | passed |
+| `eb0b1ba953ca99822623af796a17afb875074daf` | refactor(CameraProcess): split src/core/CameraPs2Transition.cpp, src/core/CameraPs2Transition.h off | identical code | passed |
+| `2da041a831da08c5a7e1d16d9d329d6b765d1cb2` | refactor(eax-util): split src/audio/eax/eax-range.cpp off | identical code | passed |
+| `c7beb63c0ad6c660a19b7bf2b71088b67cedb076` | refactor(Pickups): split src/control/PickupGoods.cpp off | identical code | passed |
+| `3e72087ae0872a9f023cc99d86a35998581bd127` | refactor(CamPed): split src/core/CamFollowPed.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..f57f8c30ada9f132d6e84f151fc3cf8bb9eaab2e` | 776 commits | all 188 runs, merged with master only | passed |
