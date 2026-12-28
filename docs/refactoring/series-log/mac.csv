@@ -276,3 +276,4 @@ mac-274,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJ
 mac-275,src/control/TrafficLightsScan.cpp,smell deeply nested loops,2026-12-28 01:35,3413f2fadb,9.38,2,2026-12-28 01:36,28240e6a21,9.68,kept
 mac-276,src/vehicles/CarUpdateParts.cpp,function ProcessDriver,2026-12-28 01:47,80b6e8cf87,9.68,2,2026-12-28 01:52,14227b463b,9.24,undone
 mac-277,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-28 01:52,3193481706,9.43,5,2026-12-28 02:01,e176aad184,10.0,kept
+mac-278,src/control/CarCtrlWeave.cpp,smell too many arguments,2026-12-28 02:03,84d2109fdc,9.68,,,,,open
