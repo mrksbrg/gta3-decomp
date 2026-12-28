@@ -179,17 +179,8 @@ GetPaceToSeek(CPed *ped, float seekPosDist)
 }
 
 static void
-SeekPosAroundObstacle(CPed *ped, float seekPosDist, eMoveState &nextMove)
+SlowDownToTurn(CPed *ped, float neededTurn, float seekPosDist, eMoveState &nextMove)
 {
-	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-		ped->m_actionX, ped->m_actionY,
-		ped->GetPosition().x, ped->GetPosition().y);
-
-	float neededTurn = Abs(ped->m_fRotationDest - ped->m_fRotationCur);
-
-	if (neededTurn > PI)
-		neededTurn = TWOPI - neededTurn;
-
 	if (neededTurn > HALFPI) {
 		if (seekPosDist >= 1.0f) {
 			if (seekPosDist < 2.0f) {
@@ -202,6 +193,21 @@ SeekPosAroundObstacle(CPed *ped, float seekPosDist, eMoveState &nextMove)
 			nextMove = PEDMOVE_STILL;
 		}
 	}
+}
+
+static void
+SeekPosAroundObstacle(CPed *ped, float seekPosDist, eMoveState &nextMove)
+{
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		ped->m_actionX, ped->m_actionY,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	float neededTurn = Abs(ped->m_fRotationDest - ped->m_fRotationCur);
+
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+
+	SlowDownToTurn(ped, neededTurn, seekPosDist, nextMove);
 
 	CVector2D moveDist(ped->GetPosition().x - ped->m_actionX, ped->GetPosition().y - ped->m_actionY);
 	if (moveDist.Magnitude() < 0.5f) {
