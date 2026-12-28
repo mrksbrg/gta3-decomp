@@ -473,6 +473,12 @@ FlattenNormals(CPed *ped, CColPoint *collidingPoints, int ourCollidedSpheres)
 	}
 }
 
+static bool
+HitsStandingThing(CEntity *collidingEnt)
+{
+	return collidingEnt->IsBuilding() || collidingEnt->GetIsStatic();
+}
+
 static void
 RecordCollision(CPed *ped, CEntity *collidingEnt, int ourCollidedSpheres, bool belowTorsoCollided)
 {
@@ -481,7 +487,7 @@ RecordCollision(CPed *ped, CEntity *collidingEnt, int ourCollidedSpheres, bool b
 		if (!collidingEnt->IsBuilding())
 			((CPhysical*)collidingEnt)->AddCollisionRecord(ped);
 
-		if (ourCollidedSpheres > 0 && (collidingEnt->IsBuilding() || collidingEnt->GetIsStatic())) {
+		if (ourCollidedSpheres > 0 && HitsStandingThing(collidingEnt)) {
 			ped->bHasHitWall = true;
 		}
 	}
@@ -585,7 +591,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 
 	int ourCollidedSpheres = CCollision::ProcessColModels(GetMatrix(), *ourCol, collidingEnt->GetMatrix(), *hisCol, collidingPoints, nil, nil);
 	RecordCollision(this, collidingEnt, ourCollidedSpheres, belowTorsoCollided);
-	if (collidingEnt->IsBuilding() || collidingEnt->GetIsStatic()) {
+	if (HitsStandingThing(collidingEnt)) {
 
 		FlattenNormals(this, collidingPoints, ourCollidedSpheres);
 	}
