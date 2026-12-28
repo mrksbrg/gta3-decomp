@@ -188,6 +188,17 @@ SplashInWater(CPed *ped, float pedSpeed)
 #endif
 }
 
+static void
+WadeInWater(CPed *ped)
+{
+	if (ped->m_nSurfaceTouched == SURFACE_WATER) {
+		float pedSpeed = CVector2D(ped->m_vecMoveSpeed).Magnitude();
+		if (IsSplashingNow(pedSpeed)) {
+			SplashInWater(ped, pedSpeed);
+		}
+	}
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -259,10 +270,5 @@ CPed::PlayFootSteps(void)
 		}
 	}
 
-	if (m_nSurfaceTouched == SURFACE_WATER) {
-		float pedSpeed = CVector2D(m_vecMoveSpeed).Magnitude();
-		if (IsSplashingNow(pedSpeed)) {
-			SplashInWater(this, pedSpeed);
-		}
-	}
+	WadeInWater(this);
 }
