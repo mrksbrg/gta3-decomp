@@ -59,20 +59,16 @@ PickWeatherMessage(const char *&message)
 static void
 PickRandomTrafficMessage(const char *&message)
 {
-	switch (CGeneral::GetRandomNumber() % 8)
+	static const char *const aMessages[] = {
+		"DRIVE CAREFULLY . . .   ",
+		"RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ",
+		"CHECK YOUR SPEED . . .  ",
+		"KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ",
+	};
+	int32 choice = CGeneral::GetRandomNumber() % 8;
+
+	switch (choice)
 	{
-	case 0:
-		message = "DRIVE CAREFULLY . . .   ";
-		break;
-	case 1:
-		message = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
-		break;
-	case 2:
-		message = "CHECK YOUR SPEED . . .  ";
-		break;
-	case 3:
-		message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
-		break;
 	case 4:
 		PickWeatherMessage(message);
 		break;
@@ -84,6 +80,9 @@ PickRandomTrafficMessage(const char *&message)
 		break;
 	case 7:
 		message = FindTimeMessage();
+		break;
+	default:
+		message = aMessages[choice];
 		break;
 	}
 }
