@@ -1,7 +1,34 @@
+**The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
+
+**Round 48 passed** (2026-12-28 06:15), 188 of 188: campaign/mac-05 at f5c945e34. Nothing has to be undone.
+
+- **Read by eye, no fault seen:** all 67 steps that were marked not proven, left-out or `return` and are not undone. Both steps with a `return` are right: db246fdb3 and c9425baab.
+- **21 of them are not proven.** The others compile to the same code here, or do so when the new function is put back:
+  - menu: 48c11207f, e194b2622, e3d099032, f0cd24fad, 775abe28d, ef97ca091, e01ade34b, 86d22218e, 6b9d69657
+  - peds: 45b9ff1dd, 8d92dba70, e5574d536, 7dcb3b982, 44d3aa55a, ee4a3a0a9, 4d961887d, 05d10ba30
+  - the rest: c4457bbfc, 653669669, 689e3cb8e, 8f7dee5b3
+
+**How to take `PedProcess.cpp` and `FrontendButtons.cpp` apart** (line numbers of f5c945e34). `CarAI.cpp` went from 3.02 to 9.18 this way: first cut the one function into a list of calls inside the file, then split the file. Not the other way round.
+
+- **`CPed::ProcessControl`** (lines 47 to 1362). Only four locals are used by more than one block: `collidingEnt`, `foundCol`, `foundEnt` and `forceDir`. Take the blocks that need none of them first:
+  1. `PED_DRIVING` (1184 to 1309), the longest case, then `PED_ON_FIRE` (1155 to 1171) and the bleeding (1327 to 1348). The last `break` of a case stays in the case.
+  2. Then the whole `switch` over the state (1086 to 1325) as one function, `ProcessState`.
+  3. The collision with a ped (696 to 722) and with a car. The car has two versions, 400 to 564 with `VC_PED_PORTS` and 566 to 692 without: one helper for each, inside its own `#if`. The first one needs `--trial left-out`.
+  4. The collision with a building (197 to 392) has `break`s in the middle. Leave lines 202 to 214 in the case and take what follows them: 229 to 250 (it walks towards somebody) and 250 to 385 (it meets a wall), with `neededTurn` and, for the second, `oldDestRot` as parameters.
+  5. The block in the air (744 to 940). `foundCol` and `foundEnt` are used nowhere else, and `forceDir` gets its value at the top of the block: **declare all three in the helper, don't hand them over.** Handing on a variable that is not set yet is refused.
+  6. **Then split:** collisions, the air and the states into a file each.
+- **`CMenuManager::ProcessButtonPresses`** (636 to the end). Work from the inside of the `switch` over `option` (863) outwards:
+  1. `MENUACTION_RESTOREDEF` (from 1001 on) as two helpers, one for the display and one for the controls, with their `#if`s inside.
+  2. The case `MENUACTION_CHANGEMENU`: `goBack` goes in as a reference. The case above it falls through into it; keep that.
+  3. The cases `MENUACTION_CFO_SELECT` and `MENUACTION_CFO_DYNAMIC` with their `break` in the middle: only what stands inside the two `if`s.
+  4. **Two cases leave the whole function with `return`:** `MENUACTION_MEMCARDSAVECONFIRM` and `MENUACTION_UNK114`. Moving the whole `switch` out needs `--trial return` and a `bool` that says so. So take that step last, or leave it.
+  5. After that the blocks for the left mouse button (673 to 750), for going back (1126 to 1171, it has two `return`s, too) and for changing a value (1215 to 1296).
+  6. **Then split:** what a chosen entry does into one file, what left and right do into another.
+- **Few games open the menu** (3 to 5 of 188), so most steps in `FrontendButtons.cpp` will be not proven. Prefer blocks that compile to identical code, and keep the steps small.
+
 **Your answers for the batch up to d5e381030** (2026-12-28 03:00):
 
 - **Read by eye, no fault seen:** all steps after d33e9b991. There is no new split among them, and 2738d17e0 is undone.
-- **The four identical ones of campaign/mac-try-311 are steps now,** on campaign/win-drafts-44, made here through `step.py`. **Merge campaign/win-drafts-44 into campaign/mac-05 before you change** `Script5Area.cpp`, `Script5AreaChar.cpp`, `Script5AreaPlayer.cpp` or `Script5LocateCarOnly.cpp` again.
 - **Three functions called `IsOutsideArea`:** `reach.py` knows now that a static function of the same name in another file is another function. So the argument list of the one in `CarCtrlWeave.cpp` can change alone. Take the newest tools first.
 - **`DrawDebugAngledCube`** is in the list of suspected bugs. Don't repair it.
 
@@ -35,9 +62,6 @@
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
-- **Round 44 passed** (2026-12-28 03:24), 188 of 188: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241. Nothing has to be undone. Thirteen of its steps are new on the list of not-proven steps, `not-proven.csv`: 84d2109fd, d3228f72b, 9f9c292fe, d7b0aaa4d, 80b6e8cf8, 334a11572, efa0978b5, 2c2c3cfe3, 5e5c60799, 5c136946a, fdeddaf85, 351bdc4a5 and d9dbff8b2.
-- **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
-- **Round 43** takes campaign/mac-05 at d33e9b991.
 - **Round 44 passed** (2026-12-28 03:24), 188 of 188: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241. Nothing has to be undone. Thirteen of its steps are new on the list of not-proven steps, `not-proven.csv`: 84d2109fd, d3228f72b, 9f9c292fe, d7b0aaa4d, 80b6e8cf8, 334a11572, efa0978b5, 2c2c3cfe3, 5e5c60799, 5c136946a, fdeddaf85, 351bdc4a5 and d9dbff8b2.
 - **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
 - **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
@@ -219,6 +243,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-28 06:15 PASSED, round 48: campaign/mac-05 at f5c945e34, together with campaign/win-47, as campaign/win-48 at 2fff50297763184d7c134c3b67e7d1f8040ac64f, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree 7680d57747a789811f456431aecf8f042d64761f
 - 2026-12-28 03:24 PASSED, round 44: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241, together with campaign/win-43, as campaign/win-44 at e23f75dfeaf143a4f224f601bf75dfec0659fe47, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree a8c8cd864b4ebc0244e02d60ea3ae755ecb26147
 - 2026-12-28 01:54 NOT READY, round 43: campaign/mac-05 at d33e9b991, joined with campaign/win-42 as e9f9fcb67, passed 188 of 188, but holds the commits to undo above or below this line
 - 2026-12-28 01:42 FAILED: undo 2738d17e0d49065b9fa7efe91217278b0e6b40ea, src/audio/AudioLogicPedCommentSetup.cpp:39 is outside functions and no plain declaration: struct CCommentRange
@@ -2578,3 +2603,67 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `d4a19225bc889618d44636dcba178ebba17e8a4e` | refactor(CarUpdateParts): simplify ProcessDriver | identical code | passed |
 | `46f24fb07ef3f2652501c59164e0bf1cbb5625ea` | refactor(AnimViewer): simplify CAnimViewer::Update | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..e23f75dfeaf143a4f224f601bf75dfec0659fe47` | 251 commits | all 188 runs, merged with master only | passed |
+| `45b9ff1ddf7de710bce34b4973d9c323cc0dd8ca` | refactor(PedJump): simplify CPed::FinishLaunchCB | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `895e2c03a69a1c83ecddd1c294623287e6de81a5` | refactor(PedJump): simplify CPed::FinishLaunchCB | not identical, but SetJumpSpeed put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedJump.cpp: the same with 3 other settings of FREE_CAM, VC_PED_PORTS | passed, if its replay does |
+| `55c7f9e2886bd9d69207417335ee820c253f5ff7` | refactor(PedRender): simplify CPed::PreRender | not identical, but HideLostHead put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedRender.cpp: the same with 1 other settings of PED_SKIN | passed, if its replay does |
+| `44d3aa55ad2bded656098ecfaac6b19959cf978d` | refactor(PedRender): simplify CPed::PreRender | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e5574d5368b6e6477ca834e2699fbef833e10163` | refactor(PedFlee): simplify FleeAlongNodes | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `2a83039e8e498bcce77199c4443192ffdad58da2` | refactor(PedHead): simplify CPed::MoveHeadToLook | not identical, but MakeAngryGesture put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `921a5dcf1ef96b1534a3ebd17f0d4fad3b4be850` | refactor(PedFootsteps): simplify CPed::PlayFootSteps | not identical, but runs execute all its 25 changed or added lines | passed, if its replay does |
+| `f45ccdccdb8c51792afe4909122134767553b063` | refactor(PedFootsteps): simplify CPed::PlayFootSteps | not identical, but MakeFootstep put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedFootsteps.cpp: the same with 3 other settings of GTA_PS2_STUFF, PC_PARTICLE | passed, if its replay does |
+| `3299ad739632eb905dd5879c23c36af2051345bc` | refactor(PedFootsteps): simplify MakeFootstep | not identical, but StirUpGround put back, with /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedFootsteps.cpp: the same with 1 other settings of PC_PARTICLE | passed, if its replay does |
+| `7dcb3b982d73dd700ff294ba17f259b9e9fdb875` | refactor(PedWait): simplify CPed::SetMoveAnim | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c9425baabce5c9c61a8ca9d5c70436520e9bccc7` | refactor(PedWait): simplify CPed::SetMoveAnim | not identical, but KeepsTiredAnim put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `48c11207f071d4ccb9bf9e4dd572fd7d3b81d1d9` | refactor(FrontEndControlsPage): simplify CMenuPageAnyMove::GoUpMenuOnPage | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e194b2622e2cc5b28ea5fec3435b46dd82f5c388` | refactor(FrontEndControlsOnOff): simplify CMenuOnOff::Draw | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e3d0990324209a901bd48fd19a54cdd5c224f347` | refactor(FrontEndControlsSlider): simplify CMenuSlider::DrawNormal | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f0cd24fadf836d22b24d5fb3fcbc32b79f4058da` | refactor(FrontEndControlsSlider): simplify CMenuSlider::DrawNormal | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `775abe28db80e7ce038edaff4705b0c911b3bcd0` | refactor(FrontEndControlsSlider): simplify CMenuSlider::Draw | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `ef97ca091f63ff7ac1cea88d8f872a69ab97dedc` | refactor(FrontEndControlsChoice): simplify CMenuMultiChoice::Draw | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `689e3cb8e94760d0a054dd3ec97f168e08fe42c1` | refactor(VisibilityVehicles): simplify CVisibilityPlugins::RenderVehicleHiDetailCB | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `32610b6acd50116f42d0ec0d113ac3730015af36` | refactor(PedWait): simplify CPed::SetMoveAnim | not identical, but StartMoveAnim put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `8f7dee5b368794d1511182555ea4140e5c9d95be` | refactor(RoadBlocks): simplify CRoadBlocks::GenerateRoadBlocks | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `eecf982cdb056342d05f65457aa4a9687d08b9dd` | refactor(RoadBlocks): simplify CRoadBlocks::GenerateRoadBlocks | not identical, but PlaceRoadblock put back, with no other options, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/control/RoadBlocks.cpp: the same with 1 other settings of SQUEEZE_PERFORMANCE | passed, if its replay does |
+| `714950a3aa061c7bd00d6c4488fd3db5518b3cb3` | refactor(PedMove): simplify CPed::CalculateNewVelocity | not identical, but TurnUpperLegs put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed; src/peds/PedMove.cpp: the same with 3 other settings of PED_SKIN, VC_PED_PORTS | passed, if its replay does |
+| `05d10ba300d51217b51c274e6c83fec30ee5922a` | refactor(PedMove): simplify CPed::UpdatePosition | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `4d961887d1d07c9f385d57c55da7083c27619f4e` | refactor(PedMove): simplify CPed::UpdatePosition | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `e01ade34b877e50238c56c9bcb4c5f4069953091` | refactor(FrontendList): simplify CMenuManager::ProcessList | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `86d22218ec26752f5e976a9477f276e9580a2f65` | refactor(FrontendProcess): simplify CMenuManager::SwitchMenuOnAndOff | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `6b9d69657bd45e57fa837d3361e429148986326f` | refactor(FrontendProcess): simplify CMenuManager::SwitchMenuOnAndOff | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `abeab9e23b4abf104cab1700d7f9c02748679900` | refactor(PedCarriedWeapons): simplify CPed::GrantAmmo | identical code | passed |
+| `3b1d97b0cffd826e9611f1d635ab63d746dd9d47` | refactor(PedJump): simplify CPed::FinishLaunchCB | identical code | passed |
+| `9ba8519f296b8fd315514f23b1481a6d1afb0f1a` | refactor(PedRender): simplify CPed::PreRender | identical code | passed |
+| `025b236be66713dca57b94de931a88fd387a71c6` | refactor(PedRender): simplify CPed::PreRender | identical code | passed |
+| `0e72f7a3708cc73660b7c2fc40330aec838520d1` | refactor(PedSeek): simplify LookForWay | identical code | passed |
+| `a88d04bb97f129ee8b4bd7dddcf2021ed04b57eb` | refactor(PedSeek): simplify SlowDownToTurn | identical code | passed |
+| `366a132b97cc160d3e6eb7c726468697f50a216f` | refactor(PedEvade): simplify CPed::SetEvasiveDive | identical code | passed |
+| `ed9ebc1a382a8675174337b4aa90af2f8dfc7431` | refactor(PedEvade): simplify ReportRecklessDriving | identical code | passed |
+| `41fe5e1007270319a7fa8683f96ab08b11210e53` | refactor(PedEvade): simplify CPed::SetEvasiveDive | identical code | passed |
+| `db246fdb34ba6ff4e99eca04fd28190b9bb68002` | refactor(PedEvade): simplify CPed::SetEvasiveDive | identical code | passed |
+| `02b9ee39f15f11a52ca759c8dcb14752b63a2dfa` | refactor(PedFootsteps): simplify CPed::PlayFootSteps | identical code | passed |
+| `d4db561f86112dd1463d30c6296def46aa72fa69` | refactor(PedFootsteps): simplify CPed::PlayFootSteps | identical code | passed |
+| `5cdd782d20272e7747c35d1b7b831f7bccfb5a11` | refactor(PedFootsteps): simplify CPed::PlayFootSteps | identical code | passed |
+| `c046915af1c22df28c13ab2d5425aa2950e067af` | refactor(PedFootsteps): simplify CPed::PlayFootSteps | identical code | passed |
+| `c1d3aa42758458119c43b89158c91fbac69f4ab0` | refactor(PedWait): simplify CPed::PedEvadeCB | identical code | passed |
+| `1b6ba13a9d9e5a442073a300f718918e31822d9e` | refactor(AnimBlendSequence): simplify CAnimBlendSequence::CompressKeyframes | identical code | passed |
+| `c8fbe08e17d5187fbc351d2f31bc375e082426d9` | refactor(FrontEndControlsPage): simplify CMenuLineLister::Draw | identical code | passed |
+| `7d2eb969b051130aa5f77c3bd0154d23e032c826` | refactor(FrontEndControlsPage): simplify WrapScrollPosition | identical code | passed |
+| `20261e960de1c6d354a6ab4c25cf2aafd2fb3448` | refactor(FrontEndControlsSlider): simplify CMenuSlider::DrawTicks | identical code | passed |
+| `3d9c44f1f4b18d4e401718ce2a5909b6d792f2e9` | refactor(PedIK): simplify CPedIK::PointGunInDirection | identical code | passed |
+| `e2fec830427b156b6818e383b8bf6939513d4411` | refactor(FrontEndControlsPage): simplify CMenuPage::GoUpMenuOnPage | identical code | passed |
+| `9d743d955409801f0af61eccf8ce237ea573975e` | refactor(FrontEndControlsPage): simplify CMenuPage::GoDownMenuOnPage | identical code | passed |
+| `a7643abd828e1bcceb4652657c3d3c306807c897` | refactor(VisibilityPlugins): simplify CVisibilityPlugins::RenderFadingEntities | identical code | passed |
+| `d446c3fe779ee2fa74689f7bc16ddc513adc5fd2` | refactor(VisibilityPlugins): simplify CVisibilityPlugins::RenderFadingEntities | identical code | passed |
+| `1c5cffbe85883180805425af2a57391df8e2b6f8` | refactor(RoadBlocks): simplify CRoadBlocks::GenerateRoadBlocks | identical code | passed |
+| `a3054ff02df4cf0ff576dd3cd98cf47edaf1558a` | refactor(PedWander): simplify CPed::WanderPath | identical code | passed |
+| `e277fd96227d60b67240575ad51de3d66c7ace5d` | refactor(PedMove): simplify CPed::CalculateNewVelocity | identical code | passed |
+| `885367d2a7ade7fd6fd46ca6c02c3c3aa4eb5814` | refactor(PedMove): simplify CPed::CalculateNewVelocity | identical code | passed |
+| `ea4aa5148d29046e2756df4193f10841626f0102` | refactor(PedMove): simplify CPed::UpdatePosition | identical code | passed |
+| `82185467e599a9a40b231977af5dea26afcef34e` | refactor(PedMove): simplify CPed::UpdatePosition | identical code | passed |
+| `0f0abace7a4f52a5f4e97c6ffafb37cece18aac1` | refactor(FrontendMap): simplify CMenuManager::PrintMap | identical code | passed |
+| `aa8871666483b79ac467a40c08cef81aba3aeee9` | refactor(FrontendMap): simplify CMenuManager::PrintMap | identical code | passed |
+| `f17274bbbdbff7cfbda41b626cfba1c2d092de13` | refactor(FrontendList): simplify CMenuManager::ProcessList | identical code | passed |
+| `06b0061c52bfeb489b08894e41e76e79c79c6f9c` | refactor(FrontendList): simplify CMenuManager::ProcessList | identical code | passed |
+| `03b6a8af8a303a450577d617d2b049fb198c378c` | refactor(FrontendProcess): simplify CMenuManager::Process | identical code | passed |
+| `911e515e354b7c58f20ecb3584309a2c2f437abf` | refactor(Ped): simplify CPed::Idle | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..2fff50297763184d7c134c3b67e7d1f8040ac64f` | 649 commits | all 188 runs, merged with master only | passed |
