@@ -22,6 +22,14 @@ enum{
 #define FIX_PATHFIND_BUG
 #endif
 
+struct CarControls
+{
+	float *pSwerve;
+	float *pAccel;
+	float *pBrake;
+	bool *pHandbrake;
+};
+
 class CCarCtrl
 {
 public:
@@ -94,7 +102,7 @@ public:
 	static void ReInit(void);
 	static float FindSpeedMultiplier(float, float, float, float);
 	static void SteerAICarWithPhysics(CVehicle*);
-	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, float*, float*, float*, bool*);
+	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, const CarControls&);
 	static void SteerAIBoatWithPhysics(CBoat*);
 	static float FindMaxSteerAngle(CVehicle*);
 	static void SteerAICarWithPhysicsFollowPath(CVehicle*, float*, float*, float*, bool*);

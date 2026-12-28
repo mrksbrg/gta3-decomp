@@ -27,7 +27,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		EndWaitingWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_REVERSE:
-		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
+		SteerAICarWithPhysics_OnlyMission(pVehicle, { &swerve, &accel, &brake, &handbrake });
 		handbrake = false;
 		swerve = -swerve;
 		SetPedalsToReverse(pVehicle, accel, brake);
@@ -74,7 +74,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	default:
-		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
+		SteerAICarWithPhysics_OnlyMission(pVehicle, { &swerve, &accel, &brake, &handbrake });
 		break;
 	}
 	pVehicle->m_fSteerAngle = swerve;
