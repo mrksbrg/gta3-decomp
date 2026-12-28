@@ -26,32 +26,10 @@ CPickup::Remove()
 	m_eType = PICKUP_NONE;
 }
 
-CObject *
-CPickup::GiveUsAPickUpObject(int32 handle)
+static void
+MarkObjectForSale(uint8 type, CObject *object)
 {
-	CObject *object;
-
-	if (handle >= 0) {
-		CPools::MakeSureSlotInObjectPoolIsEmpty(handle);
-		object = new (handle) CObject(m_eModelIndex, false);
-	} else
-		object = new CObject(m_eModelIndex, false);
-
-	if (object == nil) return nil;
-	object->ObjectCreatedBy = MISSION_OBJECT;
-	object->SetPosition(m_vecPos);
-	object->SetOrientation(0.0f, 0.0f, -HALFPI);
-	object->GetMatrix().UpdateRW();
-	object->UpdateRwFrame();
-
-	object->bAffectedByGravity = false;
-	object->bExplosionProof = true;
-	object->bUsesCollision = false;
-	object->bIsPickup = true;
-
-	object->m_nBonusValue = m_eModelIndex == MI_PICKUP_BONUS ? m_nQuantity : 0;
-
-	switch (m_eType)
+	switch (type)
 	{
 	case PICKUP_IN_SHOP:
 		object->bPickupObjWithMessage = true;
@@ -80,6 +58,34 @@ CPickup::GiveUsAPickUpObject(int32 handle)
 	default:
 		break;
 	}
+}
+
+CObject *
+CPickup::GiveUsAPickUpObject(int32 handle)
+{
+	CObject *object;
+
+	if (handle >= 0) {
+		CPools::MakeSureSlotInObjectPoolIsEmpty(handle);
+		object = new (handle) CObject(m_eModelIndex, false);
+	} else
+		object = new CObject(m_eModelIndex, false);
+
+	if (object == nil) return nil;
+	object->ObjectCreatedBy = MISSION_OBJECT;
+	object->SetPosition(m_vecPos);
+	object->SetOrientation(0.0f, 0.0f, -HALFPI);
+	object->GetMatrix().UpdateRW();
+	object->UpdateRwFrame();
+
+	object->bAffectedByGravity = false;
+	object->bExplosionProof = true;
+	object->bUsesCollision = false;
+	object->bIsPickup = true;
+
+	object->m_nBonusValue = m_eModelIndex == MI_PICKUP_BONUS ? m_nQuantity : 0;
+
+	MarkObjectForSale(m_eType, object);
 	return object;
 }
 
