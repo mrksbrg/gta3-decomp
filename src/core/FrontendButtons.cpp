@@ -945,6 +945,80 @@ StartDebugScript(CMenuManager *menu)
 }
 #endif
 
+static void
+ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
+#ifdef FIX_BUGS
+		case MENUACTION_CTRLCONFIG:
+			ChangeControllerConfig(menu, changeValueBy);
+			menu->SaveSettings();
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			break;
+#endif
+		case MENUACTION_RADIO:
+			ChangeRadioStation(menu, changeValueBy);
+			break;
+#ifdef ASPECT_RATIO_SCALE
+		case MENUACTION_WIDESCREEN:
+			ChangeAspectRatio(menu, changeValueBy);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			menu->SaveSettings();
+			break;
+#endif
+		case MENUACTION_SCREENRES:
+			if (menu->m_bGameNotLoaded) {
+				ChangeVideoMode(menu, changeValueBy);
+			}
+			break;
+		case MENUACTION_AUDIOHW:
+			ChangeAudioHardware(menu, changeValueBy);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			break;
+		case MENUACTION_SPEAKERCONF:
+			ChangeSpeakers(menu, changeValueBy);
+			break;
+		case MENUACTION_CTRLMETHOD:
+			menu->m_ControlMethod = !menu->m_ControlMethod;
+			CCamera::m_bUseMouse3rdPerson = !menu->m_ControlMethod;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			menu->SaveSettings();
+			break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case MENUACTION_CFO_SELECT:
+		case MENUACTION_CFO_DYNAMIC:
+			CMenuScreenCustom::CMenuEntry &option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption];
+			if (option.m_Action == MENUACTION_CFO_SELECT) {
+				if (option.m_CFOSelect->disableIfGameLoaded && !menu->m_bGameNotLoaded)
+					break;
+				
+				ChangeShownValue(option, changeValueBy);
+				if (!option.m_CFOSelect->onlyApplyOnEnter) {
+					int8 oldValue = *(int8*)option.m_CFO->value;
+
+					*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
+
+					// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
+					// if (option.m_CFOSelect->save)
+						menu->SaveSettings();
+
+					if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
+						option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
+				}
+			} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
+				option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
+			}
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+
+			break;
+#endif
+	}
+	menu->ProcessOnOffMenuOptions();
+	if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
+		ChangeControlsColumn(menu, changeValueBy);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1331,75 +1405,7 @@ CMenuManager::ProcessButtonPresses(void)
 		changeValueBy--;
 
 	if (changeValueBy != 0) {
-		switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
-#ifdef FIX_BUGS
-			case MENUACTION_CTRLCONFIG:
-				ChangeControllerConfig(this, changeValueBy);
-				SaveSettings();
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				break;
-#endif
-			case MENUACTION_RADIO:
-				ChangeRadioStation(this, changeValueBy);
-				break;
-#ifdef ASPECT_RATIO_SCALE
-			case MENUACTION_WIDESCREEN:
-				ChangeAspectRatio(this, changeValueBy);
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				SaveSettings();
-				break;
-#endif
-			case MENUACTION_SCREENRES:
-				if (m_bGameNotLoaded) {
-					ChangeVideoMode(this, changeValueBy);
-				}
-				break;
-			case MENUACTION_AUDIOHW:
-				ChangeAudioHardware(this, changeValueBy);
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-				break;
-			case MENUACTION_SPEAKERCONF:
-				ChangeSpeakers(this, changeValueBy);
-				break;
-			case MENUACTION_CTRLMETHOD:
-				m_ControlMethod = !m_ControlMethod;
-				CCamera::m_bUseMouse3rdPerson = !m_ControlMethod;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				SaveSettings();
-				break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			case MENUACTION_CFO_SELECT:
-			case MENUACTION_CFO_DYNAMIC:
-				CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-				if (option.m_Action == MENUACTION_CFO_SELECT) {
-					if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
-						break;
-					
-					ChangeShownValue(option, changeValueBy);
-					if (!option.m_CFOSelect->onlyApplyOnEnter) {
-						int8 oldValue = *(int8*)option.m_CFO->value;
-
-						*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
-
-						// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
-						// if (option.m_CFOSelect->save)
-							SaveSettings();
-
-						if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
-							option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
-					}
-				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
-					option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
-				}
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
-				break;
-#endif
-		}
-		ProcessOnOffMenuOptions();
-		if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-			ChangeControlsColumn(this, changeValueBy);
-		}
+		ChangeValueOfOption(this, changeValueBy);
 	}
 }
 
