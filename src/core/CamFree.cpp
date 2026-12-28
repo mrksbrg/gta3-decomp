@@ -93,6 +93,14 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 // Our addition
 #define IS_TRAFFIC_LIGHT(ent) (ent->IsObject() && (IsStreetLight(ent->GetModelIndex())))
 
+static void
+PlaceCamAtWall(CCam *cam, const CColPoint &colPoint, float PedColDist)
+{
+	cam->Source = colPoint.point;
+	if(PedColDist < DEFAULT_NEAR + 0.3f)
+		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+}
+
 // CCam::FixSourceAboveWaterLevel
 // LCS cam hehe
 static void
@@ -109,16 +117,12 @@ KeepCarCamInFrontOfWalls(CCam *cam, const CVector &TargetCoors, float newDistanc
 			// Ped in the way but not clipping through
 			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) || IS_TRAFFIC_LIGHT(entity)){
 				PedColDist = (TargetCoors - colPoint.point).Magnitude();
-				cam->Source = colPoint.point;
-				if(PedColDist < DEFAULT_NEAR + 0.3f)
-					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+				PlaceCamAtWall(cam, colPoint, PedColDist);
 			}else{
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
 		}else{
-			cam->Source = colPoint.point;
-			if(PedColDist < DEFAULT_NEAR + 0.3f)
-				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			PlaceCamAtWall(cam, colPoint, PedColDist);
 		}
 	}
 
