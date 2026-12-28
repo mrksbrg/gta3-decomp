@@ -74,15 +74,21 @@ DrawPercentage(CMenuSlider *menuSlider, const CRGBA &optionHighlight, float x, f
 	}
 }
 
+static bool
+IsSelectedTextColor(const CRGBA &optionHighlight)
+{
+	return optionHighlight.red == SELECTED_TEXT_COLOR_0.red &&
+	       optionHighlight.green == SELECTED_TEXT_COLOR_0.green &&
+	       optionHighlight.blue == SELECTED_TEXT_COLOR_0.blue &&
+	       optionHighlight.alpha == SELECTED_TEXT_COLOR_0.alpha;
+}
+
 void
 CMenuSlider::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
 	if(m_bActive){
 		CRGBA selectionCol = m_colors[0];
-		if(optionHighlight.red == SELECTED_TEXT_COLOR_0.red &&
-		   optionHighlight.green == SELECTED_TEXT_COLOR_0.green &&
-		   optionHighlight.blue == SELECTED_TEXT_COLOR_0.blue &&
-		   optionHighlight.alpha == SELECTED_TEXT_COLOR_0.alpha)
+		if(IsSelectedTextColor(optionHighlight))
 			selectionCol = m_colors[1];
 
 		if(m_style == 1){
