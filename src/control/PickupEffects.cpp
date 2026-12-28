@@ -200,6 +200,34 @@ CPickups::DoCollectableEffects(CEntity *entity)
 	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0xFFF) * DEGTORAD(360.0f / 0x1000));
 }
 
+static void
+SetFontOfPickupMessage(const tPickupMessage &message)
+{
+	CFont::SetPropOn();
+	CFont::SetBackgroundOff();
+
+	const float MAX_SCALE = 1.0f;
+
+	float fScaleY = message.m_dist.y / 100.0f;
+	if (fScaleY > MAX_SCALE) fScaleY = MAX_SCALE;
+
+	float fScaleX = message.m_dist.x / 100.0f;
+	if (fScaleX > MAX_SCALE) fScaleX = MAX_SCALE;
+
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(fScaleX), SCREEN_SCALE_Y(fScaleY));
+#else
+	CFont::SetScale(fScaleX, fScaleY);
+#endif
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(SCREEN_WIDTH);
+	CFont::SetJustifyOff();
+
+	CFont::SetColor(CRGBA(message.m_color.red, message.m_color.green, message.m_color.blue, message.m_color.alpha));
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetFontStyle(FONT_BANK);
+}
+
 void
 CPickups::RenderPickUpText()
 {
@@ -343,29 +371,7 @@ CPickups::RenderPickUpText()
 				break;
 			}
 		}
-		CFont::SetPropOn();
-		CFont::SetBackgroundOff();
-
-		const float MAX_SCALE = 1.0f;
-
-		float fScaleY = aMessages[i].m_dist.y / 100.0f;
-		if (fScaleY > MAX_SCALE) fScaleY = MAX_SCALE;
-
-		float fScaleX = aMessages[i].m_dist.x / 100.0f;
-		if (fScaleX > MAX_SCALE) fScaleX = MAX_SCALE;
-
-#ifdef FIX_BUGS
-		CFont::SetScale(SCREEN_SCALE_X(fScaleX), SCREEN_SCALE_Y(fScaleY));
-#else
-		CFont::SetScale(fScaleX, fScaleY);
-#endif
-		CFont::SetCentreOn();
-		CFont::SetCentreSize(SCREEN_WIDTH);
-		CFont::SetJustifyOff();
-
-		CFont::SetColor(CRGBA(aMessages[i].m_color.red, aMessages[i].m_color.green, aMessages[i].m_color.blue, aMessages[i].m_color.alpha));
-		CFont::SetBackGroundOnlyTextOff();
-		CFont::SetFontStyle(FONT_BANK);
+		SetFontOfPickupMessage(aMessages[i]);
 		CFont::PrintString(aMessages[i].m_pos.x, aMessages[i].m_pos.y, strToPrint);
 	}
 	NumMessages = 0;
