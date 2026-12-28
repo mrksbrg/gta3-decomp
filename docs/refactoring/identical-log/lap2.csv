@@ -4154,3 +4154,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,W,MapIdToButtonId,src/core/ControllerJoyButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/ControllerJoyButtons.cpp:19 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-28,,J,CRunningScript::ProcessCommands500To599,src/control/Script3.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script3.cpp:738 is outside functions and no plain declaration: struct CommandHandler
 2026-12-28,,J,CRunningScript::ProcessCommands600To699,src/control/Script3Commands600.cpp,refused,19.44.35230,d06a7ceb3560,src/control/Script3Commands600.cpp:677 is outside functions and no plain declaration: struct CommandHandler
+2026-12-28,,D,SetCollObjGuardArea,src/control/Script3Commands600.cpp,identical,19.44.35230,d06a7ceb3560,

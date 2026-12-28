@@ -82,21 +82,27 @@ SetCollObjGuardSpot(CRunningScript *script, int32)
 	return 0;
 }
 
-static int8
-SetCollObjGuardArea(CRunningScript *script, int32)
+static float
+FindMiddleOfArea(CVector &pos)
 {
-	script->CollectParameters(&script->m_nIp, 5);
 	float infX = *(float*)&ScriptParams[1];
 	float supX = *(float*)&ScriptParams[3];
 	SwapBoundsIfReversed(infX, supX, 3, 1);
 	float infY = *(float*)&ScriptParams[2];
 	float supY = *(float*)&ScriptParams[4];
 	SwapBoundsIfReversed(infY, supY, 4, 2);
-	CVector pos;
 	pos.x = (infX + supX) / 2;
 	pos.y = (infY + supY) / 2;
 	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
+	return Max(pos.x - infX, pos.y - infY);
+}
+
+static int8
+SetCollObjGuardArea(CRunningScript *script, int32)
+{
+	script->CollectParameters(&script->m_nIp, 5);
+	CVector pos;
+	float radius = FindMiddleOfArea(pos);
 	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GUARD_AREA, pos, radius);
 	return 0;
 }
@@ -238,17 +244,8 @@ static int8
 SetCollObjGotoAreaOnFoot(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 5);
-	float infX = *(float*)&ScriptParams[1];
-	float supX = *(float*)&ScriptParams[3];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	float infY = *(float*)&ScriptParams[2];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infY, supY, 4, 2);
 	CVector pos;
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
+	float radius = FindMiddleOfArea(pos);
 	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
 	return 0;
 }
@@ -274,17 +271,8 @@ static int8
 SetCollObjRunToArea(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 5);
-	float infX = *(float*)&ScriptParams[1];
-	float supX = *(float*)&ScriptParams[3];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	float infY = *(float*)&ScriptParams[2];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infY, supY, 4, 2);
 	CVector pos;
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
+	float radius = FindMiddleOfArea(pos);
 	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_RUN_TO_AREA, pos, radius);
 	return 0;
 }
@@ -521,17 +509,8 @@ static int8
 SetCollObjGotoAreaAnyMeans(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 5);
-	float infX = *(float*)&ScriptParams[1];
-	float supX = *(float*)&ScriptParams[3];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	float infY = *(float*)&ScriptParams[2];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infY, supY, 4, 2);
 	CVector pos;
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
+	float radius = FindMiddleOfArea(pos);
 	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GOTO_AREA_ANY_MEANS, pos, radius);
 	return 0;
 }
