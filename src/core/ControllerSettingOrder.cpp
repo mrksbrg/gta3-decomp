@@ -45,19 +45,19 @@ FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &actio
 	for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++)
 	{
 		int32 setorder = self->m_aSettings[action][k].m_ContSetOrder;
-		if (setorder > i && setorder != 0)
-		{
-			if (init)
-			{
-				if (setorder < self->m_aSettings[action][conttype].m_ContSetOrder)
-					conttype = k;
-			}
-			else
-			{
-				init = true;
-				conttype = k;
-			}
-		}
+		if (!(setorder > i && setorder != 0))
+			continue;
+
+	if (init)
+	{
+		if (setorder < self->m_aSettings[action][conttype].m_ContSetOrder)
+			conttype = k;
+	}
+	else
+	{
+		init = true;
+		conttype = k;
+	}
 	}
 
 	if (init)
