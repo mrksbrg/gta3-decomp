@@ -7,7 +7,7 @@
 
 - **Push batches of about 60 to 100 steps** and name the tip of each in your report. They go before lane win's own work.
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
-- **Round 42** takes campaign/mac-05 at b3a1aefbd.
+- **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 - **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 
 **The four relaxed rules hold for you from now on** (2026-12-27 22:40, the owner's decision), without an end, for steps after 4d70eee0d.
@@ -186,6 +186,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 22:19 PASSED, round 41: campaign/mac-05 at 778db939c3a6c2468747c132260f5bd92d908d61, joined with round 40 as 158ecf1f46062efe2a8fd196798ccd8176e19854, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 794f9de653f16b925803375bbb524ab5ba14571d
 - 2026-12-27 18:19 PASSED: origin/campaign/mac-05 at 71c33399e2b1ef25fb82cbd9f25801eb68a40095, together with campaign/win-39, as 6fb1cbfa200c7e8c52d3a87495b1a06de1eaf4d7, merged with master 2d9d6bfb9d5cb2520ee9a7173964857e3496afe8, 183 of 183, the merged src/ is tree 21d90deb3f3bfe0deed883408d644e361fdc8d8b
 - 2026-12-27 17:50 PASSED, round 39: campaign/mac-05 at 5e71cbd133dc4f5f8f6ecf48b3e6478a9941b0d9, without c3afe5501 and its split 7852bd8f5, joined with round 38 as 37a9ae2c4396eea7e50f2c7d37eb0b2ec3423752, merged with master f7680f34d2f0655d5795e31dbdcc26ce12e447cf, 183 of 183, the merged src/ is tree 1d7db264c034b145d5c9ee4971b91dbfb17fd460
@@ -2460,3 +2461,20 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `76a175735f1f11bad61b097d41c13af7a70ed09b` | refactor(ControllerKeyDown): simplify CControllerConfigManager::GetIsKeyboardKeyDown | identical code | passed |
 | `41499baccc348f46d9ab7605e6023cbcfece2c33` | refactor(ControllerKeyJustDown): simplify CControllerConfigManager::GetIsKeyboardKeyJustDown | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..158ecf1f46062efe2a8fd196798ccd8176e19854` | 456 commits | all 183 runs, merged with master only | passed |
+| `ad8224ebb04384f70651d7c1f1f0f4e7a4181557` | refactor(CarUpdatePhysics): simplify MoveCarByPhysics | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `d166fa2b64e94d41c217f1d57c9b3782b0d3b79a` | refactor(Script5AreaCharStop): simplify RequireCharToStop | identical code | passed |
+| `d69269c6939b7da219bfc1bae2db6176479099d0` | refactor(Script5AreaPlayerStop): simplify RequirePlayerToStop | identical code | passed |
+| `920daa044f98a6ee9865eaf21d092fdf2bdd2641` | refactor(Script5AngledAreaStop): simplify RequirePlayerInAngledAreaToStop | identical code | passed |
+| `326e137d5f82997e239083f6f89be3a6c94bbc38` | refactor(MusicInGameHelpers): simplify CountDownRetuning | identical code | passed |
+| `f323bd16278ad20607a8dd2f5e80237bfda0ce35` | refactor(CarUpdateEdge): simplify TurnAroundAtEdgeX | identical code | passed |
+| `0ab2d7dc3ca0c631c2b46fe2524b3076b0a7dd6c` | refactor(CameraJumpCut): simplify CheckJumpCutToTarget | identical code | passed |
+| `0d687e42690f57a179d7dde022e0e3d14b90364e` | refactor(CameraControlOnFoot): simplify ChangePedZoom | identical code | passed |
+| `760d9be7fd858fe26c44523f247317db8991acf1` | refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessPornCinema | identical code | passed |
+| `ad002209fc4c9f3474f86f8ff333ffc8790f1b03` | refactor(AudioLogicGarageDoors): simplify cAudioManager::QueueMovingGarageSound | identical code | passed |
+| `18f0b34b8046bf25f0a5eee8362a3acd8f834a50` | refactor(ControllerSettingsFile): simplify CControllerConfigManager::LoadSettings | identical code | passed |
+| `95d8e9d6d0c1c168fc6424c28c25b540db1bab80` | refactor(CameraControlOnFoot): simplify ChooseModeWhenAimingAtTarget | identical code | passed |
+| `c6d79fd12c8140162ff0d1b21187d657ef609448` | refactor(StreamUpdate): simplify CStream::Update | identical code | passed |
+| `630e2776f1c0f981932e843e118c9d4dff63ca46` | refactor(FileLoaderCollisionFile): simplify CFileLoader::LoadCollisionFromDatFile | identical code | passed |
+| `45a9a0d570bfa87bb6b7e11cdbac4d40de1fe17c` | refactor(CarUpdate): split src/vehicles/CarUpdatePhysics.cpp, src/vehicles/CarUpdatePhysics.h off | identical code | passed |
+| `128a246661aac9445b60aae00d589ab70d2574ca` | refactor(CarUpdatePhysics): split src/vehicles/CarUpdateFlying.cpp, src/vehicles/CarUpdateFlying.h off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..0204cccc2d76d31ee5d5dbf2ef598fffd9fd4b52` | 34 commits | all 183 runs, merged with 5c6ee59f0e | passed |
