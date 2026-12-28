@@ -93,6 +93,30 @@ FleeAlongOtherPath(CPed *ped, CEntity *obstacle)
 	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode, currentDir, &nextDir);
 }
 
+static void
+StopShootingAtWall(CPed *ped, float &angleToFace)
+{
+	if (ped->m_pedInObjective) {
+		float angleToLookCriminal = CGeneral::GetRadianAngleBetweenPoints(
+			ped->m_pedInObjective->GetPosition().x,
+			ped->m_pedInObjective->GetPosition().y,
+			ped->GetPosition().x,
+			ped->GetPosition().y);
+
+		angleToLookCriminal = CGeneral::LimitRadianAngle(angleToLookCriminal);
+		angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+
+		if (angleToLookCriminal < angleToFace)
+			angleToLookCriminal += TWOPI;
+
+		float neededTurnToCriminal = angleToLookCriminal - angleToFace;
+
+		if (neededTurnToCriminal > DEGTORAD(150.0f) && neededTurnToCriminal < DEGTORAD(210.0f)) {
+			((CCopPed*)ped)->m_bStopAndShootDisabledZone = true;
+		}
+	}
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -210,25 +234,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 
 						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 200;
 						if (m_nPedType == PEDTYPE_COP) {
-							if (m_pedInObjective) {
-								float angleToLookCriminal = CGeneral::GetRadianAngleBetweenPoints(
-									m_pedInObjective->GetPosition().x,
-									m_pedInObjective->GetPosition().y,
-									GetPosition().x,
-									GetPosition().y);
-
-								angleToLookCriminal = CGeneral::LimitRadianAngle(angleToLookCriminal);
-								angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-
-								if (angleToLookCriminal < angleToFace)
-									angleToLookCriminal += TWOPI;
-
-								float neededTurnToCriminal = angleToLookCriminal - angleToFace;
-
-								if (neededTurnToCriminal > DEGTORAD(150.0f) && neededTurnToCriminal < DEGTORAD(210.0f)) {
-									((CCopPed*)this)->m_bStopAndShootDisabledZone = true;
-								}
-							}
+							StopShootingAtWall(this, angleToFace);
 						}
 					}
 					m_fRotationDest = CGeneral::LimitRadianAngle(angleToFace);
