@@ -234,6 +234,21 @@ CMenuManager::ZoomMap(const CVector2D &mapCrosshair)
 }
 
 void
+CMenuManager::KeepMapOnScreen()
+{
+	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
+		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;
+
+	if (fMapCenterX + fMapSize < SCREEN_WIDTH / 2)
+		fMapCenterX = SCREEN_WIDTH / 2 - fMapSize;
+
+	if (fMapCenterY + fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
+		fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - fMapSize;
+	
+	fMapCenterY = Min(fMapCenterY, fMapSize); // To not show beyond north border
+}
+
+void
 CMenuManager::PrintMap(void)
 {
 	CFont::SetJustifyOn();
@@ -282,16 +297,7 @@ CMenuManager::PrintMap(void)
 
 	ZoomMap(mapCrosshair);
 	
-	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
-		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;
-
-	if (fMapCenterX + fMapSize < SCREEN_WIDTH / 2)
-		fMapCenterX = SCREEN_WIDTH / 2 - fMapSize;
-
-	if (fMapCenterY + fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
-		fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - fMapSize;
-	
-	fMapCenterY = Min(fMapCenterY, fMapSize); // To not show beyond north border
+	KeepMapOnScreen();
 
 	bMenuMapActive = false;
 

@@ -735,6 +735,7 @@ public:
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
 	void ZoomMap(const CVector2D &mapCrosshair);
+	void KeepMapOnScreen();
 #endif
 
 #ifdef NO_ISLAND_LOADING
