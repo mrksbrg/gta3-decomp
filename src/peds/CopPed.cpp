@@ -627,6 +627,13 @@ IsCriminalInControl(CPed *nearPed)
 		&& nearPed->IsPedInControl();
 }
 
+static bool
+IsFleeingFromCop(CPed *nearPed)
+{
+	return nearPed->m_fleeFrom && nearPed->m_fleeFrom->IsPed() &&
+		((CPed*)nearPed->m_fleeFrom)->m_nPedType == PEDTYPE_COP;
+}
+
 #ifdef VC_PED_PORTS
 static void
 ChaseNearCriminal(CCopPed *cop)
@@ -639,8 +646,7 @@ ChaseNearCriminal(CCopPed *cop)
 
 					bool anotherCopChasesHim = false;
 					if (nearPed->m_nPedState == PED_FLEE_ENTITY) {
-						if (nearPed->m_fleeFrom && nearPed->m_fleeFrom->IsPed() &&
-							((CPed*)nearPed->m_fleeFrom)->m_nPedType == PEDTYPE_COP) {
+						if (IsFleeingFromCop(nearPed)) {
 							anotherCopChasesHim = true;
 						}
 					}
