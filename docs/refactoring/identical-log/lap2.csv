@@ -3915,3 +3915,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,P,LetFasterPlayerCatchUp,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,ReverseWhenStuck,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CCarAI::AddPoliceCarOccupants,src/control/CarAIOccupants.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CCivilianPed::CivilianAI,src/peds/CivilianAI.cpp src/peds/CivilianPed.cpp,identical,19.44.35230,d06a7ceb3560,
