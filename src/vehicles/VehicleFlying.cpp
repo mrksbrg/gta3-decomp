@@ -167,6 +167,17 @@ FindYawOfPlane(eFlightModel flightModel, float fYaw, float fSteerLR, float fForw
 	return fYawAccel;
 }
 
+static float
+FindLiftOfPlane(eFlightModel flightModel, float fLift, float fForwSpeed)
+{
+	float fLiftAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fLiftAccel = (fRCFormLiftMult - fRCAttackLiftMult * fLift) * SQR(fForwSpeed);
+	else
+		fLiftAccel = (fSeaFormLiftMult - fSeaAttackLiftMult * fLift) * SQR(fForwSpeed);
+	return fLiftAccel;
+}
+
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -215,11 +226,7 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	ApplyTurnForce(fPitchAccel * m_fTurnMass * GetUp() * CTimer::GetTimeStep(), vecTail);
 
 	float fLift = DotProduct(GetMoveSpeed(), GetUp()) / Max(0.01f, GetMoveSpeed().Magnitude()); //accel*angle
-	float fLiftAccel;
-	if (flightModel == FLIGHT_MODEL_RCPLANE)
-		fLiftAccel = (fRCFormLiftMult - fRCAttackLiftMult * fLift) * SQR(fForwSpeed);
-	else
-		fLiftAccel = (fSeaFormLiftMult - fSeaAttackLiftMult * fLift) * SQR(fForwSpeed);
+	float fLiftAccel = FindLiftOfPlane(flightModel, fLift, fForwSpeed);
 	float fLiftImpulse = fLiftAccel * m_fMass * CTimer::GetTimeStep();
 	if (GRAVITY * CTimer::GetTimeStep() * m_fMass < fLiftImpulse) {
 		if (flightModel == FLIGHT_MODEL_RCPLANE && GetPosition().z > 50.0f)
