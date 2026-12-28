@@ -446,6 +446,18 @@ IsConfirmJustReleased(void)
 }
 
 static void
+PressOption(CMenuManager *menu, bool &optionSelected)
+{
+	if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
+		SelectRadioUnderMouse(menu);
+	} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
+		&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
+		menu->m_nCurrOption = menu->m_nOptionMouseHovering;
+		optionSelected = true;
+	}
+}
+
+static void
 ClickOption(CMenuManager *menu, bool &optionSelected)
 {
 	if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
@@ -455,13 +467,7 @@ ClickOption(CMenuManager *menu, bool &optionSelected)
 			optionSelected = true;
 		}
 	} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
-			SelectRadioUnderMouse(menu);
-		} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
-			&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
-			menu->m_nCurrOption = menu->m_nOptionMouseHovering;
-			optionSelected = true;
-		}
+		PressOption(menu, optionSelected);
 	}
 }
 
