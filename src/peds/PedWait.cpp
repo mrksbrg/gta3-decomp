@@ -95,6 +95,20 @@ BlendToIdle(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroup
 	}
 }
 
+static bool
+KeepsTiredAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse)
+{
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED);
+	if (animAssoc)
+		if (ped->m_nWaitState == WAITSTATE_STUCK || ped->m_nWaitState == WAITSTATE_FINISH_FLEE)
+			return true;
+
+	if (animAssoc) {
+		BlendToIdle(ped, animAssoc, animGroupToUse, 4.0f);
+	}
+	return false;
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -124,14 +138,8 @@ CPed::SetMoveAnim(void)
 		}
 	}
 	if (!animAssoc) {
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-		if (animAssoc)
-			if (m_nWaitState == WAITSTATE_STUCK || m_nWaitState == WAITSTATE_FINISH_FLEE)
-				return;
-
-		if (animAssoc) {
-			BlendToIdle(this, animAssoc, animGroupToUse, 4.0f);
-		}
+		if (KeepsTiredAnim(this, animAssoc, animGroupToUse))
+			return;
 	}
 	if (!animAssoc) {
 		m_nStoredMoveState = m_nMoveState;
