@@ -367,6 +367,15 @@ CPickup::ExplodeMine(void)
 	}
 }
 
+static void
+ArmMine(CPickup *pickup, CVehicle *vehicle)
+{
+	if (vehicle != nil && !IsVehicleTouching(vehicle, pickup->m_pObject)) {
+		pickup->m_eType = PICKUP_MINE_ARMED;
+		pickup->m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
+	}
+}
+
 void
 CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 {
@@ -375,10 +384,7 @@ CPickup::UpdateMine(CVehicle *vehicle, bool &result)
 	switch (m_eType)
 	{
 	case PICKUP_MINE_INACTIVE:
-		if (vehicle != nil && !IsVehicleTouching(vehicle, m_pObject)) {
-			m_eType = PICKUP_MINE_ARMED;
-			m_nTimer = CTimer::GetTimeInMilliseconds() + 10000;
-		}
+		ArmMine(this, vehicle);
 		break;
 	case PICKUP_NAUTICAL_MINE_INACTIVE:
 		ArmNauticalMine(waterLevel);
