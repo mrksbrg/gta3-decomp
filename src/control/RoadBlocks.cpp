@@ -132,6 +132,14 @@ StopAutoPilot(CAutomobile *pVehicle)
 	pVehicle->AutoPilot.m_nCruiseSpeed = 0.0f;
 }
 
+static bool
+IsNearRoadblock(const CVector2D &vecDistance)
+{
+	return vecDistance.x > -ROADBLOCKDIST && vecDistance.x < ROADBLOCKDIST &&
+		vecDistance.y > -ROADBLOCKDIST && vecDistance.y < ROADBLOCKDIST &&
+		vecDistance.Magnitude() < ROADBLOCKDIST;
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -146,9 +154,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 	for (; nRoadblockNode < Min(NumRoadBlocks, maxRoadBlocks); nRoadblockNode++) {
 		CTreadable *mapObject = ThePaths.m_mapObjects[RoadBlockObjects[nRoadblockNode]];
 		CVector2D vecDistance = FindPlayerCoors() - mapObject->GetPosition();
-		if (!(vecDistance.x > -ROADBLOCKDIST && vecDistance.x < ROADBLOCKDIST &&
-			vecDistance.y > -ROADBLOCKDIST && vecDistance.y < ROADBLOCKDIST &&
-			vecDistance.Magnitude() < ROADBLOCKDIST)) {
+		if (!IsNearRoadblock(vecDistance)) {
 			InOrOut[nRoadblockNode] = false;
 			continue;
 		}
