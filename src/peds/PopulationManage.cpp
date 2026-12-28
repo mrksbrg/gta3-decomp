@@ -206,6 +206,34 @@ ManageObjects(int frameMod32, const CVector &playerPos)
 	}
 }
 
+static void
+ManagePed(CPed *ped, const CVector &playerPos)
+{
+	if (!IsPedToManage(ped))
+		return;
+
+	FadeOutOldBody(ped);
+
+	if (HasFadedOut(ped)) {
+		CPopulation::RemovePed(ped);
+		return;
+	}
+
+	float dist = (ped->GetPosition() - playerPos).Magnitude2D();
+
+	bool pedIsFarAway = false;
+	if (IsPedFarAway(dist, ped))
+		pedIsFarAway = true;
+
+	if (!pedIsFarAway)
+		return;
+
+	if (IsBodyLeft(ped)) {
+		LeaveBloodOutline(ped);
+	}
+	RemoveOrFadeOut(ped);
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -226,28 +254,6 @@ CPopulation::ManagePopulation(void)
 #endif
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 
-		if (!IsPedToManage(ped))
-			continue;
-
-		FadeOutOldBody(ped);
-
-		if (HasFadedOut(ped)) {
-			RemovePed(ped);
-			continue;
-		}
-
-		float dist = (ped->GetPosition() - playerPos).Magnitude2D();
-
-		bool pedIsFarAway = false;
-		if (IsPedFarAway(dist, ped))
-			pedIsFarAway = true;
-
-		if (!pedIsFarAway)
-			continue;
-
-		if (IsBodyLeft(ped)) {
-			LeaveBloodOutline(ped);
-		}
-		RemoveOrFadeOut(ped);
+		ManagePed(ped, playerPos);
 	}
 }
