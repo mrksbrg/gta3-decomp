@@ -227,29 +227,36 @@ FindProximityFromFront(const AxisOffset &offset, float front, float fullSize, fl
 	return baseProximity;
 }
 
+struct RectExtent
+{
+	float front;
+	float back;
+	float fullSize;
+};
+
 static float
-FindProximityAlongAxis(float distance, float projection, float front, float back, float fullSize, float& fullProximity)
+FindProximityAlongAxis(const AxisOffset &offset, const RectExtent &extent, float& fullProximity)
 {
 	float baseProximity = 0.0f;
 	fullProximity = 1.0f;
-	if (distance > front) {
-		baseProximity = FindProximityFromFront({ distance, projection }, front, fullSize, fullProximity);
+	if (offset.distance > extent.front) {
+		baseProximity = FindProximityFromFront({ offset.distance, offset.projection }, extent.front, extent.fullSize, fullProximity);
 	}
-	else if (distance < -back) {
-		if (projection > 0.0f) {
-			float proximityToEdge = -(distance + back) / projection;
-			baseProximity = FindProximityOfBackEdge(proximityToEdge, projection, fullSize, fullProximity);
+	else if (offset.distance < -extent.back) {
+		if (offset.projection > 0.0f) {
+			float proximityToEdge = -(offset.distance + extent.back) / offset.projection;
+			baseProximity = FindProximityOfBackEdge(proximityToEdge, offset.projection, extent.fullSize, fullProximity);
 		}
 		else {
 			baseProximity = 1.0f;
 			fullProximity = 1.0f;
 		}
 	}
-	else if (projection > 0.0f) {
-		fullProximity = (front - distance) / projection;
+	else if (offset.projection > 0.0f) {
+		fullProximity = (extent.front - offset.distance) / offset.projection;
 	}
-	else if (projection < 0.0f) {
-		fullProximity = -(back + distance) / projection;
+	else if (offset.projection < 0.0f) {
+		fullProximity = -(extent.back + offset.distance) / offset.projection;
 	}
 	return baseProximity;
 }
@@ -261,12 +268,12 @@ FindProximityOfCorner(float testedOffsetX, float testedOffsetY, float projection
 	float fullWidthProximity;
 	float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
 	float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
-	float baseWidthProximity = FindProximityAlongAxis(widthDistance, widthProjection, widthB, widthB, fullWidthB, fullWidthProximity);
+	float baseWidthProximity = FindProximityAlongAxis({ widthDistance, widthProjection }, { widthB, widthB, fullWidthB }, fullWidthProximity);
 	/* Testing length collision */
 	float fullLengthProximity;
 	float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
 	float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
-	float baseLengthProximity = FindProximityAlongAxis(lenDistance, lenProjection, lenB, backLenB, fullLenB, fullLengthProximity);
+	float baseLengthProximity = FindProximityAlongAxis({ lenDistance, lenProjection }, { lenB, backLenB, fullLenB }, fullLengthProximity);
 	float baseProximity = Max(baseWidthProximity, baseLengthProximity);
 	if (baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
 		proximity = Min(proximity, baseProximity);
