@@ -293,6 +293,13 @@ BlockPlayerNearby(CVehicle *pVehicle)
 		CCarAI::MellowOutChaseSpeed(pVehicle);
 }
 
+static bool
+ShouldTakeRoads(CVehicle *pVehicle, float distance)
+{
+	return distance > CCarAI::FindSwitchDistanceFarNormalVehicle(pVehicle) &&
+		!pVehicle->AutoPilot.m_bIgnorePathfinding && (CTimer::GetFrameCounter() & 7) == 0;
+}
+
 static void
 DriveStraightToPlace(CVehicle *pVehicle)
 {
@@ -303,7 +310,7 @@ DriveStraightToPlace(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 	}
-	else if (distance > CCarAI::FindSwitchDistanceFarNormalVehicle(pVehicle) && !pVehicle->AutoPilot.m_bIgnorePathfinding && (CTimer::GetFrameCounter() & 7) == 0){
+	else if (ShouldTakeRoads(pVehicle, distance)){
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 		pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
 			MISSION_GOTOCOORDS_STRAIGHT : MISSION_GOTOCOORDS;
@@ -331,7 +338,7 @@ DriveStraightToExactPlace(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 	}
-	else if (distance > CCarAI::FindSwitchDistanceFarNormalVehicle(pVehicle) && !pVehicle->AutoPilot.m_bIgnorePathfinding && (CTimer::GetFrameCounter() & 7) == 0) {
+	else if (ShouldTakeRoads(pVehicle, distance)) {
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 		pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
 			MISSION_GOTO_COORDS_STRAIGHT_ACCURATE : MISSION_GOTOCOORDS_ACCURATE;
