@@ -45,6 +45,26 @@ IsSeenInFirstPerson(int16 camMode)
 }
 
 void
+CPed::BurnAndFlee(void)
+{
+	if (IsPlayer())
+		return;
+
+	if (CTimer::GetTimeInMilliseconds() <= m_fleeTimer) {
+		if (m_fleeFrom) {
+			ms_vec2DFleePosition = m_fleeFrom->GetPosition();
+		} else {
+			ms_vec2DFleePosition.x = m_fleeFromPosX;
+			ms_vec2DFleePosition.y = m_fleeFromPosY;
+		}
+		Flee();
+	} else {
+		if (m_pFire)
+			m_pFire->Extinguish();
+	}
+}
+
+void
 CPed::ProcessControl(void)
 {
 
@@ -448,21 +468,7 @@ CPed::ProcessControl(void)
 					InvestigateEvent();
 					break;
 				case PED_ON_FIRE:
-					if (IsPlayer())
-						break;
-
-					if (CTimer::GetTimeInMilliseconds() <= m_fleeTimer) {
-						if (m_fleeFrom) {
-							ms_vec2DFleePosition = m_fleeFrom->GetPosition();
-						} else {
-							ms_vec2DFleePosition.x = m_fleeFromPosX;
-							ms_vec2DFleePosition.y = m_fleeFromPosY;
-						}
-						Flee();
-					} else {
-						if (m_pFire)
-							m_pFire->Extinguish();
-					}
+					BurnAndFlee();
 					break;
 				case PED_FALL:
 					Fall();
