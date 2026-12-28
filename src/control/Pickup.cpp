@@ -83,6 +83,12 @@ CPickup::GiveUsAPickUpObject(int32 handle)
 	return object;
 }
 
+static bool
+IsNoTimeForRampage(void)
+{
+	return CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CGame::nastyGame;
+}
+
 bool
 CPickup::CanBePickedUp(CPlayerPed *player)
 {
@@ -90,7 +96,7 @@ CPickup::CanBePickedUp(CPlayerPed *player)
 		(m_pObject->GetModelIndex() == MI_PICKUP_BODYARMOUR && player->m_fArmour > 99.5f)
 		|| (m_pObject->GetModelIndex() == MI_PICKUP_HEALTH && player->m_fHealth > 99.5f)
 		|| (m_pObject->GetModelIndex() == MI_PICKUP_BRIBE && player->m_pWanted->GetWantedLevel() == 0)
-		|| (m_pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY && (CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CGame::nastyGame));
+		|| (m_pObject->GetModelIndex() == MI_PICKUP_KILLFRENZY && (IsNoTimeForRampage()));
 	return !cannotBePickedUp;
 }
 
