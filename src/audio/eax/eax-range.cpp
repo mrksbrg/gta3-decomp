@@ -101,25 +101,34 @@ static bool AreFrequenciesInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	return true;
 }
 
+static bool
+IsAnyRoomValueOutOfRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if (!AreRoomLevelsInRange(lpEAX3LP))
+		return true;
+
+	if (!IsEnvironmentInRange(lpEAX3LP))
+		return true;
+
+	if (!IsDecayInRange(lpEAX3LP))
+		return true;
+
+	if (!AreReflectionsInRange(lpEAX3LP))
+		return true;
+
+	if (!IsReverbInRange(lpEAX3LP))
+		return true;
+
+	return false;
+}
+
 /*
 	CheckEAX3LP
 	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
 */
 bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if (!AreRoomLevelsInRange(lpEAX3LP))
-		return false;
-
-	if (!IsEnvironmentInRange(lpEAX3LP))
-		return false;
-
-	if (!IsDecayInRange(lpEAX3LP))
-		return false;
-
-	if (!AreReflectionsInRange(lpEAX3LP))
-		return false;
-
-	if (!IsReverbInRange(lpEAX3LP))
+	if (IsAnyRoomValueOutOfRange(lpEAX3LP))
 		return false;
 
 	if (!IsEchoInRange(lpEAX3LP))
