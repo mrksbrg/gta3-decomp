@@ -333,6 +333,31 @@ CBulletInfo::StopOutsideMap(void)
 	}
 }
 
+void CBulletInfo::StopInTime(void)
+{
+	if (CTimer::GetTimeInMilliseconds() > m_fTimer) {
+		m_bInUse = false;
+#ifdef SQUEEZE_PERFORMANCE
+		bulletInfoInUse--;
+#endif
+	}
+}
+
+static void
+CountBulletHitOfPlayer(CEntity *pSource, CEntity *pHitEntity)
+{
+	if (IsHitByPlayer(pSource, pHitEntity))
+		CStats::InstantHitsHitByPlayer++;
+}
+
+static void
+PlaySoundIfHeard(eWeaponType weaponType, bool bAddSound, CEntity *pHitEntity)
+{
+	if (IsHeardOnHit(weaponType, bAddSound)) {
+		PlaySoundOfBulletHit(pHitEntity);
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -346,12 +371,7 @@ void CBulletInfo::Update(void)
 		ForgetPedThatIsGone(pBullet->m_pSource);
 		if (!pBullet->m_bInUse)
 			continue;
-		if (CTimer::GetTimeInMilliseconds() > pBullet->m_fTimer) {
-			pBullet->m_bInUse = false;
-#ifdef SQUEEZE_PERFORMANCE
-			bulletInfoInUse--;
-#endif
-		}
+		pBullet->StopInTime();
 		CVector vecOldPos = pBullet->m_vecPosition;
 		CVector vecNewPos = pBullet->m_vecPosition + pBullet->m_vecSpeed * CTimer::GetTimeStep() * 0.5f;
 		CWorld::bIncludeCarTyres = true;
@@ -360,8 +380,7 @@ void CBulletInfo::Update(void)
 		CColPoint point;
 		CEntity* pHitEntity;
 		if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
-			if (IsHitByPlayer(pBullet->m_pSource, pHitEntity))
-				CStats::InstantHitsHitByPlayer++;
+			CountBulletHitOfPlayer(pBullet->m_pSource, pHitEntity);
 			if (pHitEntity->IsPed()) {
 				pBullet->HitBody(pHitEntity, point, vecNewPos, bAddSound);
 			}
@@ -379,9 +398,7 @@ void CBulletInfo::Update(void)
 				vecNewPos = point.point;
 #endif
 			}
-			if (IsHeardOnHit(pBullet->m_eWeaponType, bAddSound)) {
-				PlaySoundOfBulletHit(pHitEntity);
-			}
+			PlaySoundIfHeard(pBullet->m_eWeaponType, bAddSound, pHitEntity);
 			CGlass::WasGlassHitByBullet(pHitEntity, point.point);
 			CWeapon::BlowUpExplosiveThings(pHitEntity);
 		}
