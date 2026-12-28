@@ -334,3 +334,4 @@ mac-332,src/peds/Ped.cpp,smell overall code complexity,2026-12-28 07:24,f41faaba
 mac-333,src/core/FrontendProcess.cpp,smell overall code complexity,2026-12-28 07:30,ffb1aab528,8.52,1,2026-12-28 07:32,8df14867ed,8.93,kept
 mac-334,src/core/FrontendMap.cpp,smell overall code complexity,2026-12-28 07:32,17346af6c0,8.21,4,2026-12-28 07:40,e3c41eeb62,8.67,kept
 mac-335,src/core/Frontend.cpp,smell overall code complexity,2026-12-28 07:40,bd82408ed6,4.22,8,2026-12-28 07:58,e8ce8b993d,3.97,undone
+mac-336,src/core/FrontendControllerSetup.cpp,smell overall code complexity,2026-12-28 07:58,cc2239e836,7.7,,,,,open
