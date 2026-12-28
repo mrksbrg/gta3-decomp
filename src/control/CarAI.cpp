@@ -161,6 +161,12 @@ LeaveJamAfterLongWait(CVehicle *pVehicle)
 	}
 }
 
+static bool
+IsPlayerInFasterCar(CVehicle *pVehicle)
+{
+	return FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude();
+}
+
 static void
 LetFasterPlayerCatchUp(CVehicle *pVehicle)
 {
@@ -170,7 +176,7 @@ LetFasterPlayerCatchUp(CVehicle *pVehicle)
 		case MISSION_RAMPLAYER_CLOSE:
 		case MISSION_BLOCKPLAYER_FARAWAY:
 		case MISSION_BLOCKPLAYER_CLOSE:
-			if (FindPlayerVehicle() && FindPlayerSpeed().Magnitude() > pVehicle->GetMoveSpeed().Magnitude()){
+			if (IsPlayerInFasterCar(pVehicle)){
 				WaitForPlayerBehind(pVehicle);
 			}
 			break;
