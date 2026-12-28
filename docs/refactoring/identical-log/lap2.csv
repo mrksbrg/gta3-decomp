@@ -3977,3 +3977,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CCopPed::ProcessControl,src/peds/CopControl.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is gone
 2026-12-28,,P,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: CPopulation::ManagePopulation differs
+2026-12-28,,E,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: CPopulation::ManagePopulation differs
