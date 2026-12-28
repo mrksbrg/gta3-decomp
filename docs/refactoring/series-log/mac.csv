@@ -302,3 +302,4 @@ mac-300,src/rw/VisibilityPlugins.cpp,smell overall code complexity,2026-12-28 04
 mac-301,src/peds/PedEvade.cpp,smell overall code complexity,2026-12-28 04:23,a73c328a4b,9.24,0,2026-12-28 04:23,6c59547467,9.24,undone
 mac-302,src/collision/CollisionLoad.cpp,function CCollision::LoadCollisionWhenINeedIt,2026-12-28 04:23,2026cf8aa0,9.53,1,2026-12-28 04:24,ab6ea5c69b,9.53,undone
 mac-303,src/control/RoadBlocks.cpp,function CRoadBlocks::GenerateRoadBlocks,2026-12-28 04:25,128c619011,8.82,8,2026-12-28 04:31,eecf982cdb,9.68,kept
+mac-304,src/peds/PedNearby.cpp,smell overall code complexity,2026-12-28 04:32,b8a5231f56,8.75,,,,,open
