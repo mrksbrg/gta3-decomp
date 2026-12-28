@@ -116,6 +116,14 @@ CPickups::GetActualPickupIndex(int32 index)
 	return (uint16)index;
 }
 
+static void
+TakeAwayStar(CPlayerPed *player)
+{
+	int32 level = FindPlayerPed()->m_pWanted->GetWantedLevel() - 1;
+	if (level < 0) level = 0;
+	player->SetWantedLevel(level);
+}
+
 bool
 CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
 {
@@ -145,9 +153,7 @@ CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
 		return true;
 	} else if (modelIndex == MI_PICKUP_BRIBE) {
-		int32 level = FindPlayerPed()->m_pWanted->GetWantedLevel() - 1;
-		if (level < 0) level = 0;
-		player->SetWantedLevel(level);
+		TakeAwayStar(player);
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
 		return true;
 	} else if (modelIndex == MI_PICKUP_KILLFRENZY) {

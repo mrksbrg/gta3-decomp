@@ -3895,3 +3895,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,FindFreeSlot,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,D,HasNoSlotToReuse,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,UpdatePickupCamera,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPickups::GivePlayerGoodiesWithPickUpMI,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
