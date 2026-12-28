@@ -304,4 +304,4 @@ mac-302,src/collision/CollisionLoad.cpp,function CCollision::LoadCollisionWhenIN
 mac-303,src/control/RoadBlocks.cpp,function CRoadBlocks::GenerateRoadBlocks,2026-12-28 04:25,128c619011,8.82,8,2026-12-28 04:31,eecf982cdb,9.68,kept
 mac-304,src/peds/PedNearby.cpp,smell overall code complexity,2026-12-28 04:32,b8a5231f56,8.75,6,2026-12-28 04:37,85ba427910,8.54,undone
 mac-305,src/peds/PedWander.cpp,smell overall code complexity,2026-12-28 04:37,d47771497f,8.23,7,2026-12-28 04:43,8f576856cf,9.84,kept
-mac-306,src/peds/PedMove.cpp,smell overall code complexity,2026-12-28 04:43,9dbdbb1f55,8.38,,,,,open
+mac-306,src/peds/PedMove.cpp,smell overall code complexity,2026-12-28 04:43,9dbdbb1f55,8.38,9,2026-12-28 04:52,78e5d9d8a1,8.67,kept
