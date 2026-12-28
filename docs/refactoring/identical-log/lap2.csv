@@ -4070,3 +4070,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowM16Shot is new
 2026-12-28,,E,CDarkel::DrawStartMessageInTime,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs; MeasureTracksOnDisc is gone
+2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
