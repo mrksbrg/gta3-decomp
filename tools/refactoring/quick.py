@@ -6,11 +6,14 @@
 
 The batch is merged with the newest main branch, as in a round. The coverage map tells which games run the changed
 functions; the fewest that together reach every place that any game reaches are played, and the fixed few beside them.
+A file and all that is split off from it count as one text, so a split by itself chooses no game (whether it is right,
+splits.py and identical.py tell).
 All games are played instead if the map can't place a change (whole_set). A quick check passes nothing: it writes no
 log, and before a pull request a round (gate.py combine) plays all games.
 """
 
 import argparse
+import collections
 import os
 import re
 import subprocess
@@ -27,8 +30,9 @@ import splits  # noqa: E402
 FIXED = 10  # so many games, those that together run the most code of the whole game
 
 # a line that can stand in a header or outside the functions without a change to data or to other code
-HARMLESS = re.compile(r"\s*(#include\s+[\"<][\w./]+[\">]|(class|struct|enum)\s+\w+;|(static\s+|inline\s+|extern\s+)*(const\s+)?[\w:]+[\s*&]+"
-                      r"(\w+::)?\w+\([^()={}]*\)(\s*const)?;)?\s*(//.*)?$")
+OPERATOR = re.compile(r"operator|^(new|delete)$")  # cppscan calls operator new just new
+HARMLESS = re.compile(r"\s*(#include\s+[\"<][\w./]+[\">]|extern\s+(const\s+)?[\w:]+[\s*&]+\w+(\[\w*\])*;|(class|struct|enum)\s+\w+;|(static\s+|inline\s+|extern\s+)*(const\s+)?[\w:]+[\s*&]+"
+                      r"(\w+::)?\w+\([^()={}]*\)(\s*const)?(\s+[A-Z_]+)?;)?\s*(//.*)?$")
 
 
 def fixed_set(cov, count=FIXED):
@@ -55,11 +59,14 @@ def odd_line(before, after):
                 left.remove(line)
             elif not HARMLESS.match(line) and not re.match(r"#\s*(if|el|endif)", line):
                 return line
-    then, now = conditions(before), conditions(after)
-    for name in then:  # an #if that came for a new helper leaves the older functions where they were
-        if name in now and then[name] != now[name]:
-            return "the #if around " + name
     return None
+
+
+def moved_ifs(before, after):
+    """The functions that lost a place between #if lines: another copy may be compiled now, so they count as changed.
+    An #if that came for a new helper leaves the older functions where they were."""
+    then, now = conditions(before), conditions(after)
+    return [n for n in then if n in now and collections.Counter(then[n]) - collections.Counter(now[n])]
 
 
 def conditions(text):
@@ -86,6 +93,7 @@ def place(file, before, after, cov, root):
     if odd:
         return None, "%s changes outside the functions: %s" % (file, odd[:80])
     names, _ = cppscan.changed_functions(before, after)
+    names += [n for n in moved_ifs(before, after) if n not in names]
     had = {f.name for f in cppscan.functions(before.replace("\r\n", "\n"))}
     names = [n for n in names if n in had]  # a new helper runs where the function that calls it runs, and that one changed
     if not names:
@@ -103,20 +111,62 @@ def place(file, before, after, cov, root):
     return (known, None) if known else (None, "%s is not in the map" % file)
 
 
+def one_text(files):
+    """A file with everything that is split off from it as one text. `static` goes before what stands at the edge of a
+    line, and so does the guard of a header: a split takes the one away and brings the other."""
+    text = "\n".join(t.replace("\r\n", "\n") for t in files)
+    return re.sub(r"(?m)^(static[ \t]+|#pragma once[ \t]*$)", "", text)
+
+
+def in_the_build(root, cov):
+    """False if the file had functions when the campaign began and the map has none of them: they stand behind an #if
+    that is off, or belong to another platform. The map leaves out operators, and it knows nothing of variables, so a
+    file with only those (Lists.cpp, TimeStep.cpp) says nothing by not being there."""
+    if root in cov["files"] or not root.endswith((".cpp", ".c")):
+        return True
+    with open(gate.BASE_COMMIT) as f:
+        text = guard.git("show", "%s:%s" % (f.read().split()[0], root)) or ""
+    return all(OPERATOR.search(f.name) for f in cppscan.functions(text.replace("\r\n", "\n")))
+
+
+def place_family(root, before, after, cov):
+    """place() for a file and what is split off from it. before, after: {file: text}"""
+    if root not in before or root not in after:
+        return None, "%s is a new or a deleted file" % root
+    if not in_the_build(root, cov):
+        old, new = (one_text(texts[f] for f in sorted(texts)) for texts in (before, after))
+        odd = odd_line(old, new)
+        if odd or any(OPERATOR.search(n) for n in cppscan.changed_functions(old, new)[0]):
+            return None, "%s is not in the map and changes more than functions" % root
+        return {}, None
+    if set(before) == set(after) == {root}:
+        return place(root, before[root], after[root], cov, root)
+    for f in sorted(set(before) | set(after)):
+        old, new = before.get(f, ""), after.get(f, "")
+        if f.endswith(".h") and old != new and (cppscan.functions(old) or cppscan.functions(new)):
+            return None, "%s is a header with functions" % f
+    return place(root, one_text(before[f] for f in sorted(before)), one_text(after[f] for f in sorted(after)), cov, root)
+
+
 def plan(base, tip, cov=None):
     """(runs, why). `why` tells what made it all games, or is empty."""
     cov = cov or covmap.load()
-    every, chosen = sorted(cov["runs"], key=gate.parse), {}
+    every, chosen, changed = sorted(cov["runs"], key=gate.parse), {}, set()
     for f in (guard.git("diff", "--name-only", "--no-renames", base, tip) or "").split("\n"):
         if not f or f.startswith(("docs/", "tools/", ".github/")) or f.endswith(".md") or gate.is_harness(f):
             continue
         if not f.startswith("src/") or not f.endswith((".cpp", ".c", ".h")):
             return every, "%s is no code of the game" % f
-        before, after = (guard.git("show", "%s:%s" % (c, f)) or "" for c in (base, tip))
-        entries, why = place(f, before, after, cov, splits.root(f, tip))
+        changed.add(f)
+    rows = splits.load(tip)
+    for root in sorted({splits.root(f, tip, rows) for f in changed}):
+        # the whole family, for a function can go from a part that changed into another
+        family = {f for f in changed | set(rows) if splits.root(f, tip, rows) == root} | {root}
+        texts = [{f: t for f in family for t in [guard.git("show", "%s:%s" % (c, f))] if t} for c in (base, tip)]
+        entries, why = place_family(root, texts[0], texts[1], cov)
         if why:
             return every, why
-        chosen.update(((f, k), e) for k, e in entries.items())
+        chosen.update(((root, k), e) for k, e in entries.items())
     runs, _, _ = covmap.pick_runs(list(chosen.values()), at_least=0, at_most=len(every))
     return sorted(set(runs) | set(fixed_set(cov)), key=gate.parse), ""
 

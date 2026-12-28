@@ -33,12 +33,16 @@ class Place(unittest.TestCase):
     def test_what_the_map_cannot_place(self):
         for after, word in ((CODE.replace("int32 gCount;", "int16 gCount;"), "outside"), ("", "new or a deleted"),
                             (CODE + "static int32 table[] = { 1 };\n", "outside"), (CODE + "#define A 1\n", "outside"),
-                            (CODE.replace("void\nCar::Stop", "#ifdef X\nvoid\nCar::Stop") + "#endif\n", "the #if around Car::Stop"),
                             (CODE.replace('#include "common.h"\n', '#pragma pack(1)\n#include "common.h"\n'), "outside")):
             entries, why = self.place(after)
             self.assertIsNone(entries)
             self.assertIn(word, why)
         self.assertIn("not in the map", self.place(CODE.replace("= 0", "= 1"), file="src/Bus.cpp")[1])
+
+    def test_an_if_around_a_function_changes_it(self):
+        self.assertEqual((["Car::Stop@11"], None), self.place(CODE.replace("void\nCar::Stop", "#ifdef X\nvoid\nCar::Stop") + "#endif\n"))
+        two = "#ifdef X\n" + HELPER + "#else\n" + HELPER + "#endif\n"  # one of two copies goes
+        self.assertEqual((["Car::Drive@5", "Car::Stop@11"], None), self.place(CODE + HELPER, before=CODE + two))
 
     def test_an_if_around_a_new_helper(self):
         after = CODE.replace("void\nCar::Drive", "#ifdef X\n" + HELPER + "#endif\nvoid\nCar::Drive").replace("= 0", "= 1")
@@ -62,7 +66,7 @@ class Plan(unittest.TestCase):
     def plan(self, texts):
         def git(*a):
             return "\n".join(texts) if a[0] == "diff" else texts[a[1].split(":")[1]][a[1].startswith("tip")]
-        with mock.patch.object(quick.guard, "git", git), mock.patch.object(quick.splits, "root", lambda f, tip: f), mock.patch.object(quick, "FIXED", 1), \
+        with mock.patch.object(quick.guard, "git", git), mock.patch.object(quick.splits, "load", lambda tip: {}), mock.patch.object(quick, "FIXED", 1), \
                 mock.patch.object(quick, "fixed_set", lambda cov: ["s2_seed1"]):
             return quick.plan("base", "tip", COV)
 
@@ -71,10 +75,55 @@ class Plan(unittest.TestCase):
         self.assertEqual((["s2_seed1"], ""), self.plan({"src/extras/HarnessBoats.cpp": ("", "a")}))
 
     def test_all_games(self):
-        for other in ({"gamefiles/x.txt": ("", "a")}, {"premake5.lua": ("", "a")}, {"src/Bus.cpp": (CODE, CODE.replace("= 0", "= 1"))}):
+        for other in ({"gamefiles/x.txt": ("", "a")}, {"premake5.lua": ("", "a")}, {"src/Bus.cpp": ("", CODE)}):
             runs, why = self.plan(dict({"src/Car.cpp": (CODE, CODE.replace("= 0", "= 1"))}, **other))
             self.assertEqual(["s1_seed1", "s2_seed1", "s10_seed1"], runs)
             self.assertTrue(why)
+
+    def split(self, new, old=CODE, rows=None, header=None):
+        """What a batch plays that leaves `old` in Car.cpp and `new` in CarStop.cpp"""
+        texts = {"src/Car.cpp": (CODE, old), "src/CarStop.cpp": ("", new)}
+        if header:
+            texts["src/CarStop.h"] = ("", header)
+        family = {f: {"original": "src/Car.cpp"} for f in texts if f != "src/Car.cpp"} if rows is None else rows
+
+        def git(*a):
+            return "\n".join(texts) if a[0] == "diff" else texts[a[1].split(":")[1]][a[1].startswith("tip")]
+        with mock.patch.object(quick.guard, "git", git), mock.patch.object(quick.splits, "load", lambda tip: family), \
+                mock.patch.object(quick, "fixed_set", lambda cov: ["s2_seed1"]):
+            return quick.plan("base", "tip", COV)
+
+    def test_a_split_and_what_changed_in_it(self):
+        stop = CODE.index("void\nCar::Stop")
+        rest, moved = CODE[:stop], '#include "common.h"\n\nextern int32 gCount;\n\n' + CODE[stop:]
+        self.assertEqual((["s2_seed1"], ""), self.split(moved, rest))
+        self.assertEqual((["s2_seed1", "s10_seed1"], ""), self.split(moved.replace("= 0", "= 1"), rest))
+        self.assertEqual((["s2_seed1"], ""), self.split(moved, rest, header="#pragma once\n\nextern int32 gCount;\n"))
+        self.assertEqual((["s2_seed1"], ""), self.split(moved, rest.replace("int32 gCount;", "int32 gCount;")))
+        for new, old, more in ((moved, CODE.replace("int32 gCount;", "int16 gCount;")[:stop], {}), (moved + "int32 table[] = { 1 };\n", rest, {}),
+                               (moved, rest, {"rows": {}}), (moved, rest, {"header": "#pragma once\ninline int32 Get(void)\n{\n\treturn 1;\n}\n"})):
+            runs, why = self.split(new, old, **more)
+            self.assertEqual(["s1_seed1", "s2_seed1", "s10_seed1"], runs)
+            self.assertTrue(why)
+
+    def test_static_goes_when_two_files_share(self):
+        self.assertEqual("int32 gCount;\nvoid\nStop(void)\n{\n\tstatic int32 n;\n}\n\n\nint32 k;", quick.one_text(
+            ["static int32 gCount;\r\nstatic void\r\nStop(void)\r\n{\r\n\tstatic int32 n;\r\n}\r\n", "#pragma once\nint32 k;"]))
+
+    def test_a_file_that_the_played_build_leaves_out(self):
+        for text in ("float fScale = 1.0f;\n", "void*\nCNode::operator new(size_t n)\n{\n\treturn Get(n);\n}\n"):
+            with mock.patch.object(quick.guard, "git", lambda *a: text):
+                self.assertTrue(quick.in_the_build("src/Lists.cpp", COV))
+        with mock.patch.object(quick.guard, "git", lambda *a: CODE):
+            self.assertFalse(quick.in_the_build("src/Miles.cpp", COV))
+            changed = {"src/Miles.cpp": CODE.replace("= 0", "= 1")}
+            self.assertEqual(({}, None), quick.place_family("src/Miles.cpp", {"src/Miles.cpp": CODE}, changed, COV))
+            changed = {"src/Miles.cpp": CODE.replace("int32 gCount;", "int32 gCount = 2;")}
+            self.assertIsNone(quick.place_family("src/Miles.cpp", {"src/Miles.cpp": CODE}, changed, COV)[0])
+            self.assertTrue(quick.in_the_build("src/Miles.h", COV))
+            self.assertTrue(quick.in_the_build("src/Car.cpp", COV))
+        with mock.patch.object(quick.guard, "git", lambda *a: ""):
+            self.assertTrue(quick.in_the_build("src/New.cpp", COV))
 
     def test_the_fixed_set(self):
         self.assertEqual(["s2_seed1", "s10_seed1"], quick.fixed_set(COV, 5))
