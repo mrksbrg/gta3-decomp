@@ -37,6 +37,33 @@ IsOffRoadSurface(const CColPoint &colPoint)
 		colPoint.surfaceB != SURFACE_STEEP_CLIFF;
 }
 
+static void
+RaiseCamForClosePed(CCam *cam, CPed *Player, int ClosestPed, const CVector &CamToTarget)
+{
+	float Offset = 0.0f;
+	CPed *Ped = Player->m_nearPeds[ClosestPed];
+	CVector CamToPed = Ped->GetPosition() - TheCamera.GetGameCamPosition();
+	float PedZDist = 0.0f;
+	float dist = CamToPed.Magnitude2D();	// should be same as ClosestPedDist
+	if(dist < 2.1f){
+		// Ped is close to camera, move up
+
+		// Z Distance between player and close ped
+		PedZDist = FindHeightAbovePlayer(Ped, Player);
+
+		float DistScale = (2.1f - dist)/2.1f;
+		if(cam->Mode == CCam::MODE_FOLLOWPED){
+			GetOffsetOverClosePed(PedZDist, Offset, DistScale);
+			if(Abs(CGeneral::GetRadianAngleBetweenPoints(CamToPed.x, CamToPed.y, CamToTarget.x, CamToTarget.y)) > HALFPI)
+				Offset += 0.3f;
+			cam->m_fPedBetweenCameraHeightOffset = Offset + 1.3f;
+			PedZDist = 0.0f;
+		}else if(cam->Mode == CCam::MODE_FIGHT_CAM)
+			cam->m_fPedBetweenCameraHeightOffset = PedZDist + 1.3f + 0.5f;
+	}else
+		cam->m_fPedBetweenCameraHeightOffset = 0.0f;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -87,28 +114,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			}
 
 			if(FoundPed){
-				float Offset = 0.0f;
-				CPed *Ped = Player->m_nearPeds[ClosestPed];
-				CamToPed = Ped->GetPosition() - TheCamera.GetGameCamPosition();
-				PedZDist = 0.0f;
-				float dist = CamToPed.Magnitude2D();	// should be same as ClosestPedDist
-				if(dist < 2.1f){
-					// Ped is close to camera, move up
-
-					// Z Distance between player and close ped
-					PedZDist = FindHeightAbovePlayer(Ped, Player);
-
-					float DistScale = (2.1f - dist)/2.1f;
-					if(Mode == MODE_FOLLOWPED){
-						GetOffsetOverClosePed(PedZDist, Offset, DistScale);
-						if(Abs(CGeneral::GetRadianAngleBetweenPoints(CamToPed.x, CamToPed.y, CamToTarget.x, CamToTarget.y)) > HALFPI)
-							Offset += 0.3f;
-						m_fPedBetweenCameraHeightOffset = Offset + 1.3f;
-						PedZDist = 0.0f;
-					}else if(Mode == MODE_FIGHT_CAM)
-						m_fPedBetweenCameraHeightOffset = PedZDist + 1.3f + 0.5f;
-				}else
-					m_fPedBetweenCameraHeightOffset = 0.0f;
+				RaiseCamForClosePed(this, Player, ClosestPed, CamToTarget);
 			}else{
 				PedZDist = 0.0f;
 				m_fPedBetweenCameraHeightOffset = 0.0f;
