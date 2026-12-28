@@ -203,6 +203,15 @@ EndLeaveCarObjective(CPed *ped)
 #endif
 }
 
+static void
+FallFromJackedBus(CPed *ped)
+{
+	if (ped->bBusJacked) {
+		ped->SetFall(1500, ANIM_STD_HIGHIMPACT_BACK, false);
+		ped->bBusJacked = false;
+	}
+}
+
 void
 CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -260,10 +269,7 @@ CPed::PedSetOutCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	ped->ReplaceWeaponWhenExitingVehicle();
 
 	ped->bOnBoat = false;
-	if (ped->bBusJacked) {
-		ped->SetFall(1500, ANIM_STD_HIGHIMPACT_BACK, false);
-		ped->bBusJacked = false;
-	}
+	FallFromJackedBus(ped);
 	ped->m_nStoredMoveState = PEDMOVE_NONE;
 	if (!ped->IsPlayer()) {
 		WalkOnAfterExit(ped, startedToRun);
