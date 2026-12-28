@@ -193,6 +193,28 @@ HasNoModel(const int32 &modelId)
 	return !CModelInfo::GetModelInfo(modelId)->GetRwObject();
 }
 
+static bool
+IsPoliceModelMissing(const int32 &modelToAdd)
+{
+	// Unused code, ChoosePolicePedOccupation returns COP_STREET. Spawning FBI/SWAT/Army done in somewhere else.
+	if (modelToAdd == COP_STREET) {
+		if (HasNoModel(MI_COP))
+			return true;
+
+	} else if (modelToAdd == COP_FBI) {
+		if (HasNoModel(MI_FBI))
+			return true;
+
+	} else if (modelToAdd == COP_SWAT) {
+		if (HasNoModel(MI_SWAT))
+			return true;
+
+	} else if (modelToAdd == COP_ARMY && HasNoModel(MI_ARMY)) {
+		return true;
+	}
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -240,22 +262,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
 
 		if (pedTypeToAdd == PEDTYPE_COP) {
-			// Unused code, ChoosePolicePedOccupation returns COP_STREET. Spawning FBI/SWAT/Army done in somewhere else.
-			if (modelToAdd == COP_STREET) {
-				if (HasNoModel(MI_COP))
-					return;
-
-			} else if (modelToAdd == COP_FBI) {
-				if (HasNoModel(MI_FBI))
-					return;
-
-			} else if (modelToAdd == COP_SWAT) {
-				if (HasNoModel(MI_SWAT))
-					return;
-
-			} else if (modelToAdd == COP_ARMY && HasNoModel(MI_ARMY)) {
+			if (IsPoliceModelMissing(modelToAdd))
 				return;
-			}
 		} else if (HasNoModel(modelToAdd)) {
 			return;
 		}
