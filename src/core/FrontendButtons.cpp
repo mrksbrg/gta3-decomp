@@ -895,6 +895,23 @@ CMenuManager::CheckDecrease(bool &decrease)
 	}
 }
 
+static void
+LeaveMenuPage(CMenuManager *menu, bool &goBack)
+{
+	if (menu->m_nCurrScreen != MENUPAGE_START_MENU) {
+		if (isPlainTextScreen(menu->m_nCurrScreen)) {
+			if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
+				goBack = true;
+			}
+		} else {
+			if (IsMenuLeft(menu->m_nCurrScreen)) {
+				menu->m_bShowMouse = false;
+				goBack = true;
+			}
+		}
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -957,18 +974,7 @@ CMenuManager::ProcessButtonPresses(void)
 	ConfirmOption(this, optionSelected);
 
 	if (!goDown && !goUp && !optionSelected) {
-		if (m_nCurrScreen != MENUPAGE_START_MENU) {
-			if (isPlainTextScreen(m_nCurrScreen)) {
-				if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
-					goBack = true;
-				}
-			} else {
-				if (IsMenuLeft(m_nCurrScreen)) {
-					m_bShowMouse = false;
-					goBack = true;
-				}
-			}
-		}
+		LeaveMenuPage(this, goBack);
 	}
 
 #ifdef PS2_LIKE_MENU
