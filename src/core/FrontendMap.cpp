@@ -212,6 +212,12 @@ IsZoomingIn(void)
 	return CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetPageUp() || CPad::GetPad(0)->GetRightShoulder1();
 }
 
+static bool
+HasJustEnteredMap(CMenuManager *menu)
+{
+	return menu->m_nMenuFadeAlpha < 255 && menu->fMapCenterX == 0.f && menu->fMapCenterY == 0.f;
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -219,7 +225,7 @@ CMenuManager::PrintMap(void)
 	bMenuMapActive = true;
 	CRadar::InitFrontEndMap();
 
-	if (m_nMenuFadeAlpha < 255 && fMapCenterX == 0.f && fMapCenterY == 0.f) {
+	if (HasJustEnteredMap(this)) {
 		// Just entered. We need to do these transformations in here, because Radar knows whether map is active or not
 		CenterMapOnPlayer();
 	}
