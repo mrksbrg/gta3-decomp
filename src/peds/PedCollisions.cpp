@@ -306,6 +306,18 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 	bHitSomethingLastFrame = true;
 }
 
+static void
+ShakeFistIfUnarmed(CPed *ped)
+{
+	eWeaponType weaponType = ped->GetWeapon()->m_eWeaponType;
+	if (weaponType == WEAPONTYPE_UNARMED
+		|| weaponType == WEAPONTYPE_BASEBALLBAT
+		|| weaponType == WEAPONTYPE_COLT45
+		|| weaponType == WEAPONTYPE_UZI) {
+		ped->bShakeFist = true;
+	}
+}
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -362,13 +374,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 				SetLookFlag(collidingVeh, true);
 				SetLookTimer(1300);
 
-				eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-				if (weaponType == WEAPONTYPE_UNARMED
-					|| weaponType == WEAPONTYPE_BASEBALLBAT
-					|| weaponType == WEAPONTYPE_COLT45
-					|| weaponType == WEAPONTYPE_UZI) {
-					bShakeFist = true;
-				}
+				ShakeFistIfUnarmed(this);
 			} else {
 				SetLookFlag(collidingVeh, true);
 				SetLookTimer(500);
@@ -499,13 +505,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 					SetLookFlag(collidingVeh, true);
 					SetLookTimer(1300);
 
-					eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-					if (weaponType == WEAPONTYPE_UNARMED
-						|| weaponType == WEAPONTYPE_BASEBALLBAT
-						|| weaponType == WEAPONTYPE_COLT45
-						|| weaponType == WEAPONTYPE_UZI) {
-						bShakeFist = true;
-					}
+					ShakeFistIfUnarmed(this);
 				} else {
 					SetLookFlag(collidingVeh, true);
 					SetLookTimer(500);
@@ -624,13 +624,7 @@ CPed::BumpIntoPed(CEntity *collidingEnt)
 						player->AnnoyPlayerPed(false);
 						player->SetLookFlag(this, true);
 						player->SetLookTimer(1300);
-						eWeaponType weapon = player->GetWeapon()->m_eWeaponType;
-						if (weapon == WEAPONTYPE_UNARMED
-							|| weapon == WEAPONTYPE_BASEBALLBAT
-							|| weapon == WEAPONTYPE_COLT45
-							|| weapon == WEAPONTYPE_UZI) {
-							player->bShakeFist = true;
-						}
+						ShakeFistIfUnarmed(player);
 					}
 				}
 			}
