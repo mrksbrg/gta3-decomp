@@ -242,6 +242,14 @@ LetOfficersOutWhenBlocked(CVehicle *pVehicle)
 }
 
 static void
+FollowFromFarAway(CVehicle *pVehicle, eCarMission farMission)
+{
+	pVehicle->AutoPilot.m_nCarMission = farMission;
+	pVehicle->m_bSirenOrAlarm = false;
+	pVehicle->m_nCarHornTimer = 0;
+}
+
+static void
 RamPlayerNearby(CVehicle *pVehicle)
 {
 	if (IsStillNearPlayer(pVehicle)) {
@@ -251,9 +259,7 @@ RamPlayerNearby(CVehicle *pVehicle)
 		LetOfficersOutWhenBlocked(pVehicle);
 	}
 	else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)){
-		pVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
-		pVehicle->m_bSirenOrAlarm = false;
-		pVehicle->m_nCarHornTimer = 0;
+		FollowFromFarAway(pVehicle, MISSION_RAMPLAYER_FARAWAY);
 	}
 	if (IsChaseOver(pVehicle)){
 		GiveUpChase(pVehicle);
@@ -275,9 +281,7 @@ BlockPlayerNearby(CVehicle *pVehicle)
 	if (IsStillNearPlayer(pVehicle)) {
 		LetOfficersOutWhenBlocked(pVehicle);
 	}else if (!CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), true)) {
-		pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKPLAYER_FARAWAY;
-		pVehicle->m_bSirenOrAlarm = false;
-		pVehicle->m_nCarHornTimer = 0;
+		FollowFromFarAway(pVehicle, MISSION_BLOCKPLAYER_FARAWAY);
 	}
 	if (IsChaseOver(pVehicle)) {
 		GiveUpChase(pVehicle);
@@ -395,9 +399,7 @@ BlockCarNearby(CVehicle *pVehicle)
 	if (pVehicle->AutoPilot.m_pTargetCar){
 		if ((pVehicle->AutoPilot.m_pTargetCar->GetPosition() - pVehicle->GetPosition()).Magnitude2D() > CCarAI::FindSwitchDistanceFar(pVehicle) &&
 		  !pVehicle->AutoPilot.m_bIgnorePathfinding){
-			pVehicle->AutoPilot.m_nCarMission = MISSION_BLOCKCAR_FARAWAY;
-			pVehicle->m_bSirenOrAlarm = false;
-			pVehicle->m_nCarHornTimer = 0;
+			FollowFromFarAway(pVehicle, MISSION_BLOCKCAR_FARAWAY);
 			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
 		}
 	}else{
