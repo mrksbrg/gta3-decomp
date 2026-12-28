@@ -512,6 +512,22 @@ WaitWhileThreatened(CPed *ped, AnimationId mustHaveAnim)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static void
+LookAtTaxi(CPed *ped)
+{
+	if (ped->m_pedInObjective) {
+		if (ped->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
+			
+			// VC also calls CleanUpOldReference here for old LookTarget.
+			ped->m_pLookTarget = ped->m_pedInObjective;
+			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+			ped->TurnBody();
+		}
+	}
+}
+#endif
+
 void
 CPed::Wait(void)
 {
@@ -632,15 +648,7 @@ CPed::Wait(void)
 			}
 #ifdef VC_PED_PORTS
 			else if (m_nWaitState == WAITSTATE_PLAYANIM_TAXI) {
-				if (m_pedInObjective) {
-					if (m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
-						
-						// VC also calls CleanUpOldReference here for old LookTarget.
-						m_pLookTarget = m_pedInObjective;
-						m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-						TurnBody();
-					}
-				}
+				LookAtTaxi(this);
 			}
 #endif
 			break;
