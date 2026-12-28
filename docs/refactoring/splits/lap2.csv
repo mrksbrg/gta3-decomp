@@ -252,3 +252,4 @@ src/control/PathCarCreation.cpp,src/control/PathNodes.cpp,e5c8b615fd
 src/control/ReplayInterpolation.cpp,src/control/ReplayPlayback.cpp,e0be5ea688
 src/core/CameraPs2Transition.cpp,src/core/CameraProcess.cpp,09407b4545
 src/core/CameraPs2Transition.h,src/core/CameraProcess.cpp,09407b4545
+src/audio/eax/eax-range.cpp,src/audio/eax/eax-util.cpp,99fac9b5f3
