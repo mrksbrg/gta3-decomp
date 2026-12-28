@@ -148,6 +148,14 @@ KeepTargetOfActiveCam(CCamera *cam)
 		cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
 }
 
+static void
+CheckDeadPlayer(CCamera *cam, int16 &ReqMode)
+{
+	if(PLAYER->GetPedState() == PED_DEAD){
+		ChooseModeOfDeadPlayer(cam, ReqMode);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -189,9 +197,7 @@ CCamera::CamControl(void)
 	ChooseModeOfArrestedPlayer(this, ReqMode);
 
 	// Process dead player
-	if(PLAYER->GetPedState() == PED_DEAD){
-		ChooseModeOfDeadPlayer(this, ReqMode);
-	}
+	CheckDeadPlayer(this, ReqMode);
 
 	// Restore with a jump cut
 	RestoreByJumpCut(this, ReqMode);
