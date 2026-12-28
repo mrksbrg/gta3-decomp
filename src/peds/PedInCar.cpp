@@ -611,6 +611,15 @@ EndGettingIn(CPed *ped, CVehicle *veh)
 		((CPlayerPed*)ped)->ClearAdrenaline();
 }
 
+static void
+FreeCarDoor(CPed *ped, CVehicle *veh)
+{
+	veh->m_nGettingInFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
+
+	if (veh->bIsBus && !veh->m_nGettingInFlags)
+		((CAutomobile*)veh)->SetBusDoorTimer(1000, 1);
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -690,10 +699,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 		BecomePassenger(ped, veh);
 	}
 
-	veh->m_nGettingInFlags &= ~GetCarDoorFlag(ped->m_vehDoor);
-
-	if (veh->bIsBus && !veh->m_nGettingInFlags)
-		((CAutomobile*)veh)->SetBusDoorTimer(1000, 1);
+	FreeCarDoor(ped, veh);
 
 	ForgetObjectiveOfEntering(ped);
 
