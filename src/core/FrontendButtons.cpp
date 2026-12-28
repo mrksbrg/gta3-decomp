@@ -632,6 +632,26 @@ IsConfirmJustReleased(void)
 	return CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp();
 }
 
+static void
+ClickOption(CMenuManager *menu, bool &optionSelected)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
+		if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action == MENUACTION_RESUME &&
+			(menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM)) {
+			menu->m_nCurrOption = menu->m_nOptionMouseHovering;
+			optionSelected = true;
+		}
+	} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
+		if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
+			SelectRadioUnderMouse(menu);
+		} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
+			&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
+			menu->m_nCurrOption = menu->m_nOptionMouseHovering;
+			optionSelected = true;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -670,21 +690,7 @@ CMenuManager::ProcessButtonPresses(void)
 		CheckUpAndDown(this, goUp, goDown);
 
 
-		if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
-			if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action == MENUACTION_RESUME &&
-				(m_nHoverOption == HOVEROPTION_RANDOM_ITEM)) {
-				m_nCurrOption = m_nOptionMouseHovering;
-				optionSelected = true;
-			}
-		} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-			if (m_nHoverOption >= HOVEROPTION_RADIO_0 && m_nHoverOption <= HOVEROPTION_RADIO_9) {
-				SelectRadioUnderMouse(this);
-			} else if (m_nHoverOption == HOVEROPTION_RANDOM_ITEM
-				&& aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
-				m_nCurrOption = m_nOptionMouseHovering;
-				optionSelected = true;
-			}
-		}
+		ClickOption(this, optionSelected);
 
 		if (CPad::GetPad(0)->GetLeftMouse()) {
 			switch (m_nHoverOption) {
