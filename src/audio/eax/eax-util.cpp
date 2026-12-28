@@ -276,6 +276,17 @@ static bool IsEchoInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	return true;
 }
 
+static bool IsModulationInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if ( (lpEAX3LP->flModulationTime < EAXLISTENER_MINMODULATIONTIME) || (lpEAX3LP->flModulationTime > EAXLISTENER_MAXMODULATIONTIME) )
+		return false;
+
+	if ( (lpEAX3LP->flModulationDepth < EAXLISTENER_MINMODULATIONDEPTH) || (lpEAX3LP->flModulationDepth > EAXLISTENER_MAXMODULATIONDEPTH) )
+		return false;
+
+	return true;
+}
+
 /*
 	CheckEAX3LP
 	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
@@ -300,10 +311,7 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!IsEchoInRange(lpEAX3LP))
 		return false;
 
-	if ( (lpEAX3LP->flModulationTime < EAXLISTENER_MINMODULATIONTIME) || (lpEAX3LP->flModulationTime > EAXLISTENER_MAXMODULATIONTIME) )
-		return false;
-
-	if ( (lpEAX3LP->flModulationDepth < EAXLISTENER_MINMODULATIONDEPTH) || (lpEAX3LP->flModulationDepth > EAXLISTENER_MAXMODULATIONDEPTH) )
+	if (!IsModulationInRange(lpEAX3LP))
 		return false;
 
 	if ( (lpEAX3LP->flAirAbsorptionHF < EAXLISTENER_MINAIRABSORPTIONHF) || (lpEAX3LP->flAirAbsorptionHF > EAXLISTENER_MAXAIRABSORPTIONHF) )
