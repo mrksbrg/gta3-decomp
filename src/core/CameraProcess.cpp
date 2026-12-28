@@ -116,6 +116,20 @@ KeepMinDistance(CCamera *camera, CVector &CamSource)
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+static void
+WaitWhenFar(CCamera *camera, bool &setWait)
+{
+	CVector playerDist;
+	playerDist.x = FindPlayerPed()->GetPosition().x - camera->GetPosition().x;
+	playerDist.y = FindPlayerPed()->GetPosition().y - camera->GetPosition().y;
+	playerDist.z = FindPlayerPed()->GetPosition().z - camera->GetPosition().z;
+	if(playerDist.Magnitude() > 17.5f &&
+	   (camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON || camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
+		setWait = true;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -182,13 +196,7 @@ CCamera::Process(void)
 		}
 
 		if(lookingAtPlayerNow && wasLookingAtPlayer){
-			CVector playerDist;
-			playerDist.x = FindPlayerPed()->GetPosition().x - GetPosition().x;
-			playerDist.y = FindPlayerPed()->GetPosition().y - GetPosition().y;
-			playerDist.z = FindPlayerPed()->GetPosition().z - GetPosition().z;
-			if(playerDist.Magnitude() > 17.5f &&
-			   (Cams[ActiveCam].Mode == CCam::MODE_SYPHON || Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
-				setWait = true;
+			WaitWhenFar(this, setWait);
 		}
 		if(setWait)
 			m_bWaitForInterpolToFinish = true;
