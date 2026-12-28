@@ -254,13 +254,15 @@ freeroam,echoes
 # leave out: s133_seed2 s133_seed3
 # s134: what Windows tells the game: every key and every button of a joystick, pressed, held and let go.
 freeroam,input=messages
-# leave out: s134_seed2 s134_seed3
+# Not among the recordings: the original game crashed once in it, and nobody knows why (README.md).
+# leave out: s134_seed1 s134_seed2 s134_seed3
 # s135: the menu for debugging: all its pages, and numbers of every type up to their ends and round them.
 freeroam,input=debugmenu
 # leave out: s135_seed2 s135_seed3
 # s136: the parts that a menu's pages are made of, filled in many ways and used with keys and mouse.
 freeroam,widgets
-# leave out: s136_seed2 s136_seed3
+# Not among the recordings: the original game crashed once in it, and nobody knows why (README.md).
+# leave out: s136_seed1 s136_seed2 s136_seed3
 # s137: what the game answers when asked about letters, keys, places, animations, numbers and the police radio.
 freeroam,car=stinger,questions
 # leave out: s137_seed2 s137_seed3

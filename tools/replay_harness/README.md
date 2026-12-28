@@ -237,6 +237,9 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     keys and buttons that Windows reports; the menu for debugging, with numbers of every type in a menu of the driver's
     own; the parts that a menu's pages are made of; and questions about letters, keys, places, animations, numbers and the
     police radio. What they change is put back. All of 22 planted faults showed;
+    s134 (`input=messages`) and s136 (`widgets`) are not among the recordings: on 2026-12-28 the original game crashed once in
+    each, in frame 308 of a play with delays and in frame 1823. In 360 later plays neither came back. It is a fault of the
+    original, or of the driver in it, and it is not understood;
     `mishaps` (s138): the player drives one car after another, and to each something rare happens: burst tyres, a bomb for the
     next driver, a siren, a fire, a car that jumps or flies, every kind of damage, the edge of the world;
     `sky` (s139): Catalina's helicopter on all of its paths, police helicopters that dodge walls and get shot at, aeroplanes
