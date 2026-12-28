@@ -4128,3 +4128,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,O,CGarages::IsModelIndexADoor,src/control/GaragesDoorModels.cpp src/core/OneOf.h,refused,19.44.35230,d06a7ceb3560,src/core/OneOf.h is new: only a split of one compiled file into itself and new ones can be compared
 2026-12-28,,W,CPickups::ModelForWeapon,src/control/PickupGoods.cpp src/core/ValueTable.h,refused,19.44.35230,d06a7ceb3560,src/core/ValueTable.h is new: only a split of one compiled file into itself and new ones can be compared
 2026-12-28,,W,CPickups::WeaponForModel,src/control/PickupGoods.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/PickupGoods.cpp:76 is outside functions and no plain declaration: static const ValueRow<int32, eWeaponType> WeaponsForModels[] = {"
+2026-12-28,,W,CSurfaceTable::GetAdhesionGroup,src/core/SurfaceTable.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/SurfaceTable.cpp:9 is outside functions and no plain declaration: #include ""ValueTable.h"""
