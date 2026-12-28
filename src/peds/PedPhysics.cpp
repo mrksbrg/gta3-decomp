@@ -233,6 +233,29 @@ IsGroundAboveFeet(CPed *ped, float groundZ, bool onBoat)
 		|| onBoat && 3.12f + groundZ > ped->GetPosition().z;
 }
 
+static void
+StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoint)
+{
+	if (!collidingEnt->IsVehicle() && !collidingEnt->IsObject()) {
+		ped->m_pCurSurface = collidingEnt;
+		collidingEnt->RegisterReference((CEntity**)&ped->m_pCurSurface);
+		ped->bTryingToReachDryLand = false;
+		ped->bOnBoat = false;
+	} else {
+		ped->m_pCurrentPhysSurface = (CPhysical*)collidingEnt;
+		collidingEnt->RegisterReference((CEntity**)&ped->m_pCurrentPhysSurface);
+		ped->m_vecOffsetFromPhysSurface = intersectionPoint.point - collidingEnt->GetPosition();
+		ped->m_pCurSurface = collidingEnt;
+		collidingEnt->RegisterReference((CEntity**)&ped->m_pCurSurface);
+		ped->m_collPoly.valid = false;
+		if (collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat()) {
+			ped->bOnBoat = true;
+		} else {
+			ped->bOnBoat = false;
+		}
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -335,24 +358,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 #endif
 						if (IsGroundAboveFeet(this, intersectionPoint.point.z, collidedWithBoat)) {
 
-							if (!collidingEnt->IsVehicle() && !collidingEnt->IsObject()) {
-								m_pCurSurface = collidingEnt;
-								collidingEnt->RegisterReference((CEntity**)&m_pCurSurface);
-								bTryingToReachDryLand = false;
-								bOnBoat = false;
-							} else {
-								m_pCurrentPhysSurface = (CPhysical*)collidingEnt;
-								collidingEnt->RegisterReference((CEntity**)&m_pCurrentPhysSurface);
-								m_vecOffsetFromPhysSurface = intersectionPoint.point - collidingEnt->GetPosition();
-								m_pCurSurface = collidingEnt;
-								collidingEnt->RegisterReference((CEntity**)&m_pCurSurface);
-								m_collPoly.valid = false;
-								if (collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat()) {
-									bOnBoat = true;
-								} else {
-									bOnBoat = false;
-								}
-							}
+							StandOnEntity(this, collidingEnt, intersectionPoint);
 #ifdef VC_PED_PORTS
 							if (!bSomeVCflag1 || FEET_OFFSET + intersectionPoint.point.z < GetPosition().z) {
 								GetMatrix().GetPosition().z = FEET_OFFSET + intersectionPoint.point.z;
