@@ -132,7 +132,7 @@ def moved_returns(before, after, known=None):
     return out
 
 
-WORD = r"(?<![\w.])(?<!: )(?<!- > )(?<!\. )%s\b"  # in tokens(): a name that stands alone, not a member of something
+WORD = r"(?<![\w.])(?<!: : )(?<!- > )(?<!\. )%s\b"  # in tokens(): a name that stands alone, not a member of something; one after `case X :` does
 
 
 KEYWORDS = "if else for while switch case default return sizeof int bool char short long float double void int8 int16 int32 int64 uint8 uint16 uint32 uint64 bool8 wchar unsigned signed const true false nil NULL this new delete".split()
@@ -169,7 +169,7 @@ def through(first, block, old, cls, known, own):
 
 
 STATEMENT = re.compile(r"(?:(?:for|if|while|switch) \( )?(?:(?:const|static|struct|unsigned|register) )*(?!(?:return|else|delete|new|case|goto|throw|do)\b)"
-                       r"[A-Za-z_]\w*(?: : : \w+)*(?: < [^;]* >)?(?: (?:const|[*&]))* ([A-Za-z_]\w*)(?= (?:[=,\[:]|\()| *$)")
+                       r"[A-Za-z_]\w*(?: : : \w+)*(?: < [^;]* >)?(?: (?:const|\*|&(?! &)(?<!& &)))* ([A-Za-z_]\w*)(?= (?:=(?! =)|[,\[:]|\()| *$)")
 
 
 def declared(code, sure=False):
@@ -270,7 +270,7 @@ def returns_problem(files, base="HEAD", tip=None):
     away = leftout.of(files, base, tip) or [f for f in files if identical.other_home(f, tip)]
     if away:
         return "the rule about blocks with a return is not for code that the played build leaves out: " + "; ".join(away[:3])
-    odd = logic.check(files, base, tip)
+    odd = everybranch.by_logic_alone(files, base, tip, logic.check(files, base, tip))
     if not odd and samewords.has_settings(files, base, tip):
         odd = everybranch.by_logic({f: p for f, p in pairs.items() if f.endswith((".cpp", ".c", ".h"))}, base, tip)
     return "logic.py does not find old and new the same: " + "; ".join(odd[:3]) if odd else ""

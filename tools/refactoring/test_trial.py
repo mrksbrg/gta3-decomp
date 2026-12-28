@@ -262,7 +262,7 @@ class MembersOfThis(unittest.TestCase):
         import names
         self.classes = names.Classes(lambda word: {f: t for f, t in {"src/List.h": self.header, "src/List.cpp": OLD_MEMBER}.items() if word in t})
 
-    header = HEADER
+    header, right = HEADER, ""  # right: what is said to a right step
 
     def why(self, old, new, known=True):
         found = trial.moved_returns(old, new, self.classes if known else None)
@@ -271,6 +271,26 @@ class MembersOfThis(unittest.TestCase):
     def test_the_block(self):
         self.assertEqual(self.why(OLD_MEMBER, NEW_MEMBER), "")
         self.assertEqual(self.why(OLD_MEMBER.replace("m_nBest = index", "this->m_nBest = index"), NEW_MEMBER), "")
+
+    def test_a_case_before_the_pointer(self):
+        old = OLD_MEMBER.replace("\tif(m_nCount > 3){", "\tswitch(index){\n\tcase KIND_A:\n\t\tm_nBest = near;\n\t}\n\tif(m_nCount > 3){").replace("\tint near = 0;\n", "\tint near = 0;\n\tUse(near);\n")
+        new = NEW_MEMBER.replace("\tif(list->m_nCount > 3){", "\tswitch(index){\n\tcase KIND_A:\n\t\tlist->m_nBest = near;\n\t}\n\tif(list->m_nCount > 3){").replace("\tint near = 0;\n", "\tint near = 0;\n\tUse(near);\n")
+        self.assertEqual(self.why(old, new), self.right)
+        for a, b in (("list->m_nBest = near", "other->m_nBest = near"), ("list->m_nBest = near", "m_nBest = near"), ("list->m_nBest = near", "list->m_nLast = near"),
+                     ("list->m_nBest = near", "list->near = near"), ("list->m_nBest = near", "CList::m_nBest = near"), ("KIND_A", "KIND_B")):
+            self.assertIn(a, new)
+            self.assertTrue(self.why(old, new.replace(a, b, 1)), (a, b))
+
+    def test_two_conditions_are_no_declaration(self):
+        for condition in ("near && m_nBest", "near && m_nBest == 2", "(near && m_nBest) || near", "near & m_nBest"):
+            old = OLD_MEMBER.replace("m_nCount > 3", condition)
+            new = NEW_MEMBER.replace("list->m_nCount > 3", condition.replace("m_nBest", "list->m_nBest"))
+            if "&&" in condition:
+                self.assertEqual(self.why(old, new), self.right, condition)
+            self.assertTrue(self.why(old, new.replace("near && list->m_nBest", "near && other->m_nBest").replace("near & list->m_nBest", "near & other->m_nBest")), condition)
+            self.assertTrue(self.why(old, new.replace("list->m_nBest", "m_nBest", 1)), condition)
+        for text, names in (("{ a && b ; }", set()), ("{ if ( a && b == c ) ; }", set()), ("{ T & b = c ; T * d ; T * const e = c ; const T * * f = c ; T g ; T h [ 3 ] ; }", set("bdefgh"))):
+            self.assertEqual(names, trial.declared(trial.tokens(text)), text)
 
     def test_the_names_of_a_class(self):
         text = """enum eKind { KIND_A, KIND_B = LAST };
@@ -314,6 +334,7 @@ class MembersOfThis(unittest.TestCase):
 class UnclearClass(MembersOfThis):
     """A class that cannot be read, with a macro as its base or defined twice, proves nothing"""
     header = HEADER.replace("public CBase", "public Base<int>")
+    right = "its block does not stand in the old CList::Add word by word, with `return;` at the same places"
     test_planted_faults = MembersOfThis.test_planted_faults
 
     def test_the_block(self):

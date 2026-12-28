@@ -133,6 +133,15 @@ def by_logic(both, base, tip):
     return []
 
 
+def by_logic_alone(files, base, tip, odd):
+    """What logic.py has against a step, `odd`, if it only cannot read a function in which the branches of an #if share a bracket: then
+    each combination is compared by itself. A difference that it has found stays, and so does all else."""
+    import samewords
+    if odd and all("cannot be read" in x for x in odd) and samewords.has_settings(files, base, tip):
+        return by_logic({f: ab for f, ab in samewords.texts_of(files, base, tip).items() if f.endswith((".cpp", ".c", ".h"))}, base, tip)
+    return odd
+
+
 MOVES = False  # may a pure move of such lines rest on by_move()? Off until the owner has decided
 
 
