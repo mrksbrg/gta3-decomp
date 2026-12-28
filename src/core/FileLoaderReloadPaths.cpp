@@ -70,13 +70,23 @@ LoadPathLine(char *line, int &id, int &pathType, int &pathIndex)
 	}
 }
 
+enum {
+	NONE,
+	PATH,
+};
+
+static void
+FindPathSection(const char *line, int &section)
+{
+	if (isLine4(line, 'p','a','t','h')) {
+		section = PATH;
+		ThePaths.AllocatePathFindInfoMem(4500);
+	}
+}
+
 void
 CFileLoader::ReloadPaths(const char *filename)
 {
-	enum {
-		NONE,
-		PATH,
-	};
 	char *line;
 	int section = NONE;
 	int id, pathType, pathIndex = -1;
@@ -88,10 +98,7 @@ CFileLoader::ReloadPaths(const char *filename)
 			continue;
 
 		if (section == NONE) {
-			if (isLine4(line, 'p','a','t','h')) {
-				section = PATH;
-				ThePaths.AllocatePathFindInfoMem(4500);
-			}
+			FindPathSection(line, section);
 		} else if (isLine3(line, 'e','n','d')) {
 			section = NONE;
 		} else {
