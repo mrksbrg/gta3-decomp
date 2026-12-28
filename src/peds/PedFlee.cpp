@@ -299,6 +299,12 @@ HasObjectiveToFlee(CPed *ped)
 }
 
 static bool
+IsIdleOrWandering(CPed *ped)
+{
+	return ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_WANDER_PATH;
+}
+
+static bool
 HasFinishedFleeing(CPed *ped)
 {
 	if (CTimer::GetTimeInMilliseconds() > ped->m_fleeTimer && ped->m_fleeTimer) {
@@ -315,7 +321,7 @@ HasFinishedFleeing(CPed *ped)
 			if (HasObjectiveToFlee(ped))
 				ped->RestorePreviousObjective();
 
-			if ((ped->m_nPedState == PED_IDLE || ped->m_nPedState == PED_WANDER_PATH) && CGeneral::GetRandomNumber() & 1) {
+			if (IsIdleOrWandering(ped) && CGeneral::GetRandomNumber() & 1) {
 				ped->SetWaitState(moveState <= PEDMOVE_WALK ? WAITSTATE_CROSS_ROAD_LOOK : WAITSTATE_FINISH_FLEE, nil);
 			}
 			return true;
