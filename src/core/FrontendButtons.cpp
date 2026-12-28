@@ -1041,6 +1041,18 @@ ChangeOptionWithKeys(CMenuManager *menu, bool assumeIncrease)
 	}
 }
 
+static void
+RestoreDefaultSettings(CMenuManager *menu)
+{
+	if (menu->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
+		RestoreSoundSettings(menu);
+	} else if (menu->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
+		RestoreDisplaySettings(menu);
+	} else if ((menu->m_nCurrScreen != MENUPAGE_SKIN_SELECT_OLD) && (menu->m_nCurrScreen == MENUPAGE_CONTROLLER_PC)) {
+		RestoreControls(menu);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1309,13 +1321,7 @@ CMenuManager::ProcessButtonPresses(void)
 					m_bSkinsEnumerated = false;
 					break;
 				case MENUACTION_RESTOREDEF:
-					if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
-						RestoreSoundSettings(this);
-					} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
-						RestoreDisplaySettings(this);
-					} else if ((m_nCurrScreen != MENUPAGE_SKIN_SELECT_OLD) && (m_nCurrScreen == MENUPAGE_CONTROLLER_PC)) {
-						RestoreControls(this);
-					}
+					RestoreDefaultSettings(this);
 					SetHelperText(2);
 					break;
 				case MENUACTION_CTRLMETHOD:
