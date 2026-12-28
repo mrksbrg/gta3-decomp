@@ -232,3 +232,4 @@ src/peds/CopControl.cpp,src/peds/CopPed.cpp,bf43dcaf76
 src/peds/CopAI.cpp,src/peds/CopPed.cpp,dafb55dae2
 src/control/PacManPickups.cpp,src/control/Pickups.cpp,5c0521cb9f
 src/control/PickupEffects.cpp,src/control/Pickups.cpp,59edca5ac0
+src/control/Pickup.cpp,src/control/Pickups.cpp,062e1b531c

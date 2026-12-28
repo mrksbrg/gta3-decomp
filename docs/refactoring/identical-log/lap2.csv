@@ -3885,3 +3885,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,CCopPed::CopAI,src/peds/CopAI.cpp src/peds/CopPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CPacManPickups::Render,src/control/PacManPickups.cpp src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CPickups::DoPickUpEffects,src/control/PickupEffects.cpp src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CPickup::Update,src/control/Pickup.cpp src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
