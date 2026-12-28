@@ -210,12 +210,13 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 			animType = 1;
 	}
 
-	if (CanSeeDanger(reason, animType, neededTurn, vehPressedHorn)) {
-		SetLookFlag(reason, true);
-		ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
-		if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
-			StartEvasiveStep(this, stepAnim, animType, angleToFace);
-		}
+	if (!CanSeeDanger(reason, animType, neededTurn, vehPressedHorn))
+		return;
+
+	SetLookFlag(reason, true);
+	ChooseEvasiveStep(reason, animType, angleToFace, stepAnim);
+	if (!RpAnimBlendClumpGetAssociation(GetClump(), stepAnim)) {
+		StartEvasiveStep(this, stepAnim, animType, angleToFace);
 	}
 }
 
