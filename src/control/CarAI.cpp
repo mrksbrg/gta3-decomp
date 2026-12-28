@@ -290,15 +290,21 @@ WaitOnRoof(CVehicle *pVehicle)
 	}
 }
 
+static void
+NoteThatCarMoves(CVehicle *pVehicle, float flatSpeed)
+{
+	if (flatSpeed > SQR(0.018f)){
+		pVehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
+		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	SetSpeedOfPoliceChase(pVehicle);
 	ActByStatus(pVehicle);
 	float flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
-	if (flatSpeed > SQR(0.018f)){
-		pVehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
-		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-	}
+	NoteThatCarMoves(pVehicle, flatSpeed);
 	ReverseWhenStuck(pVehicle, flatSpeed);
 	LeaveJamAfterLongWait(pVehicle);
 	WaitOnRoof(pVehicle);
