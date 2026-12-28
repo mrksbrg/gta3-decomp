@@ -166,6 +166,30 @@ ChatWithSeeingPed(CPed *ped)
 }
 #endif
 
+static bool
+SolicitNearCar(CPed *ped)
+{
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* veh = (CVehicle*)vehicles[i];
+
+		if (veh->IsVehicleNormal()) {
+			if (veh->IsCar()) {
+				if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
+					ped->SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
+					ped->Say(SOUND_PED_SOLICIT);
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -209,24 +233,8 @@ CPed::ScanForInterestingStuff(void)
 	if (!CGame::noProstitutes && m_nPedType == PEDTYPE_PROSTITUTE && CharCreatedBy != MISSION_CHAR
 		&& m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission()) {
 
-		CVector pos = GetPosition();
-		int16 lastVehicle;
-		CEntity* vehicles[8];
-		CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-		for (int i = 0; i < lastVehicle; i++) {
-			CVehicle* veh = (CVehicle*)vehicles[i];
-
-			if (veh->IsVehicleNormal()) {
-				if (veh->IsCar()) {
-					if ((GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
-						SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
-						Say(SOUND_PED_SOLICIT);
-						return;
-					}
-				}
-			}
-		}
+		if (SolicitNearCar(this))
+			return;
 	}
 	if (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
 		CVector pos = GetPosition();
