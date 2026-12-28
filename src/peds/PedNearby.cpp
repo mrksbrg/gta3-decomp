@@ -99,26 +99,32 @@ TakeNearestPeds(CPed *me)
 		me->m_nearPeds[pedToClear] = nil;
 }
 
+static void
+CollectPedsAround(CPed *me)
+{
+	CVector centre = me->CEntity::GetBoundCentre();
+	CRect rect(centre.x - 20.0f,
+		centre.y - 20.0f,
+		centre.x + 20.0f,
+		centre.y + 20.0f);
+	int xstart = CWorld::GetSectorIndexX(rect.left);
+	int ystart = CWorld::GetSectorIndexY(rect.top);
+	int xend = CWorld::GetSectorIndexX(rect.right);
+	int yend = CWorld::GetSectorIndexY(rect.bottom);
+	gnNumTempPedList = 0;
+
+	for(int y = ystart; y <= yend; y++) {
+		for(int x = xstart; x <= xend; x++) {
+			CollectPedsOfSector(me, x, y);
+		}
+	}
+}
+
 void
 CPed::BuildPedLists(void)
 {
 	if (((CTimer::GetFrameCounter() + m_randomSeed) % 16) == 0) {
-		CVector centre = CEntity::GetBoundCentre();
-		CRect rect(centre.x - 20.0f,
-			centre.y - 20.0f,
-			centre.x + 20.0f,
-			centre.y + 20.0f);
-		int xstart = CWorld::GetSectorIndexX(rect.left);
-		int ystart = CWorld::GetSectorIndexY(rect.top);
-		int xend = CWorld::GetSectorIndexX(rect.right);
-		int yend = CWorld::GetSectorIndexY(rect.bottom);
-		gnNumTempPedList = 0;
-
-		for(int y = ystart; y <= yend; y++) {
-			for(int x = xstart; x <= xend; x++) {
-				CollectPedsOfSector(this, x, y);
-			}
-		}
+		CollectPedsAround(this);
 		gapTempPedList[gnNumTempPedList] = nil;
 		SortPeds(gapTempPedList, 0, gnNumTempPedList - 1);
 		TakeNearestPeds(this);
