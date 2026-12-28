@@ -74,11 +74,17 @@ MoveCrosshair(CMenuManager *menu, CVector2D &crosshair)
 	}
 }
 
+static bool
+IsCrosshairOnMap(const CVector2D &crosshair)
+{
+	return crosshair.y > CMenuManager::fMapCenterY - CMenuManager::fMapSize && crosshair.y < CMenuManager::fMapCenterY + CMenuManager::fMapSize &&
+		crosshair.x > CMenuManager::fMapCenterX - CMenuManager::fMapSize && crosshair.x < CMenuManager::fMapCenterX + CMenuManager::fMapSize;
+}
+
 static void
 PlaceMarker(CVector2D &crosshair)
 {
-	if (crosshair.y > CMenuManager::fMapCenterY - CMenuManager::fMapSize && crosshair.y < CMenuManager::fMapCenterY + CMenuManager::fMapSize &&
-		crosshair.x > CMenuManager::fMapCenterX - CMenuManager::fMapSize && crosshair.x < CMenuManager::fMapCenterX + CMenuManager::fMapSize) {
+	if (IsCrosshairOnMap(crosshair)) {
 
 		float diffX = CMenuManager::fMapCenterX - CMenuManager::fMapSize, diffY = CMenuManager::fMapCenterY - CMenuManager::fMapSize;
 		float x = ((crosshair.x - diffX) / (CMenuManager::fMapSize * 2)) * 4000.0f - 2000.0f;
