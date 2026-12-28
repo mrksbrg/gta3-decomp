@@ -103,6 +103,17 @@ class Texts(unittest.TestCase):
             self.assertIn(a, OLD)
             self.assertTrue(text_problem(OLD.replace(a, b, 1), NEW), (a, b))
 
+    def test_a_break_that_nothing_reaches(self):
+        old = OLD.replace("return CRIME_X;", "return CRIME_X;\n\t\tbreak;").replace("return CRIME_Y;", "return CRIME_Y; break;")
+        self.assertNotEqual(old, OLD)
+        self.assertEqual(text_problem(old, NEW), "")
+        for a, b in FAULTS:
+            self.assertTrue(text_problem(old, NEW.replace(a, b, 1)), (a, b))
+        for a, b in (("return CRIME_Y; break;", "break; return CRIME_Y;"), ("return CRIME_Y; break;", "return CRIME_Y; break; break;"), ("return CRIME_Y; break;", "return CRIME_Y; gBits++; break;"),
+                     ("return CRIME_Y; break;", "gBits = 1; return CRIME_Y; break;"), ("return CRIME_Y; break;", "if(gBits) return CRIME_Y; break;"), ("return CRIME_Y; break;", "return CRIME_Y; continue;")):
+            self.assertIn(a, old)
+            self.assertTrue(text_problem(old.replace(a, b), NEW), b)
+
     def test_a_pointer_that_nothing_else_uses(self):
         old, new = [t.replace("\tw->Clear();\n", "") for t in (OLD, NEW)]
         self.assertIn("nothing else in the function uses that pointer", text_problem(old, new))

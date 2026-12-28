@@ -113,6 +113,8 @@ def read_switch(body):
         value = None
         if part[0] == "return":
             what, value = ("return", None), constant(part[1:])
+            if inside[i:i + 2] == ["break", ";"]:
+                i += 2  # nothing reaches it
         elif part == ["break"]:
             what = None
         else:
