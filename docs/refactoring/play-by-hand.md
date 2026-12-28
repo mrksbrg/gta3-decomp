@@ -21,8 +21,10 @@ and take it back. The full list with commits is in [`not-proven-play.md`](not-pr
 | 11 | Walk and run into people on the pavement. Get into a car, a van, a bus and a low sports car from both sides, and pull drivers out. | People get stuck or walk through each other, the wrong movement plays, or the player stands in the door. |
 | 12 | Hit and shoot somebody who lies on the ground. Shoot the sniper rifle at a wall, a car and a person, and other weapons out of a car. Fight armed police from behind a car. | The body does not twitch, a hit makes no sound, sparks or blood, or the police never duck or never shoot. |
 | 13 | Drive fast into traffic, push one car onto another, steer a boat into people, and park across the pavement. | Things stick inside each other or fly far away, cars do not sound or never slide to a stop, or people walk into the car for good. |
+| 14 | Open the settings pages from the main menu and in a game. Move every slider with the mouse and with the keys, held down too. Change options and leave the page with and without accepting. Restore the defaults on the sound, display and controller pages. Choose a skin, and change a few keys and clear one. | A slider jumps or makes the wrong sound, a value is not kept or not taken back, the defaults are wrong, the wrong skin is shown, or a key does something else afterwards. |
+| 15 | Hit people with a car: slowly and fast, from the front, the side and behind, also police and gang members. Let a car roll into you, and stand between two cars. Walk people into walls, lamp posts and parked cars. | People do not jump aside or fall, fall the wrong way, get up inside the car, stay stuck at an obstacle, or do not get angry. |
 
-Go on to 13 even if time is short: 11 to 13 took over what stood on this page before 27 December, and their steps are still not proven. The mission with an
+14 and 15 are the most useful after the night of 29 December. Go on to 13 even if time is short: 11 to 13 took over what stood on this page before 27 December, and their steps are still not proven. The mission with an
 explosion in it is gone: a test game plays that now, just as the original does.
 
 Some steps cannot be tried on purpose:
