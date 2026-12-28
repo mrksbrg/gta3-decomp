@@ -56,6 +56,28 @@ QueuePedComment(cAudioManager *audio, uint16 sound, float maxDist, tPedComment &
 	}
 }
 
+static bool
+HasNothingToSay(cAudioManager *audio, CPed *ped, uint16 sound, tPedComment &pedComment)
+{
+	switch (sound) {
+	case SOUND_AMMUNATION_WELCOME_1:
+		pedComment.m_nSampleIndex = SFX_AMMU_D;
+		break;
+	case SOUND_AMMUNATION_WELCOME_2:
+		pedComment.m_nSampleIndex = SFX_AMMU_E;
+		break;
+	case SOUND_AMMUNATION_WELCOME_3:
+		pedComment.m_nSampleIndex = SFX_AMMU_F;
+		break;
+	default:
+		pedComment.m_nSampleIndex = audio->GetPedCommentSfx(ped, sound);
+		if (pedComment.m_nSampleIndex == NO_SAMPLE)
+			return true;
+		break;
+	}
+	return false;
+}
+
 void
 cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 {
@@ -64,22 +86,8 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 	tPedComment pedComment;
 
 	if (ped != nil) {
-		switch (sound) {
-		case SOUND_AMMUNATION_WELCOME_1:
-			pedComment.m_nSampleIndex = SFX_AMMU_D;
-			break;
-		case SOUND_AMMUNATION_WELCOME_2:
-			pedComment.m_nSampleIndex = SFX_AMMU_E;
-			break;
-		case SOUND_AMMUNATION_WELCOME_3:
-			pedComment.m_nSampleIndex = SFX_AMMU_F;
-			break;
-		default:
-			pedComment.m_nSampleIndex = GetPedCommentSfx(ped, sound);
-			if (pedComment.m_nSampleIndex == NO_SAMPLE)
-				return;
-			break;
-		}
+		if (HasNothingToSay(this, ped, sound, pedComment))
+			return;
 
 		maxDist = PED_COMMENT_MAX_DIST;
 	} else {
