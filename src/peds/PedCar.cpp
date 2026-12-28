@@ -295,6 +295,12 @@ CPed::SeekCar(void)
 	}
 }
 
+static bool
+IsBetterThanOwnCar(CPed *ped, CVehicle *veh, int bestPriceYet)
+{
+	return veh != ped->m_pMyVehicle && bestPriceYet < veh->pHandling->nMonetaryValue;
+}
+
 void
 CPed::LookForSexyCars(void)
 {
@@ -312,7 +318,7 @@ CPed::LookForSexyCars(void)
 
 		for (int vehId = 0; vehId < lastVehicle; vehId++) {
 			veh = (CVehicle*)vehicles[vehId];
-			if (veh != m_pMyVehicle && bestPriceYet < veh->pHandling->nMonetaryValue) {
+			if (IsBetterThanOwnCar(this, veh, bestPriceYet)) {
 				foundVehId = vehId;
 				bestPriceYet = veh->pHandling->nMonetaryValue;
 			}
