@@ -118,30 +118,36 @@ LeaveCustomOption(CMenuScreenCustom::CMenuEntry &option)
 }
 #endif
 
-void
-CMenuManager::ThingsToDoBeforeGoingBack()
+static void
+RestoreUnsavedSettings(CMenuManager *menu)
 {
-	if ((m_nCurrScreen == MENUPAGE_SKIN_SELECT) && strcmp(m_aSkinName, m_PrefsSkinFile) != 0) {
-		CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
+	if ((menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) && strcmp(menu->m_aSkinName, menu->m_PrefsSkinFile) != 0) {
+		CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	} else if (ScreenHasOption(m_nCurrScreen, "FEA_RSS")) {
+	} else if (ScreenHasOption(menu->m_nCurrScreen, "FEA_RSS")) {
 #else
-	} else if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
+	} else if (menu->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
 #endif
-		if (m_nPrefsAudio3DProviderIndex != -1)
-			m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
+		if (menu->m_nPrefsAudio3DProviderIndex != -1)
+			menu->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
 #ifdef TIDY_UP_PBP
 		DMAudio.StopFrontEndTrack();
 		OutputDebugString("FRONTEND AUDIO TRACK STOPPED");
 #endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	} else if (ScreenHasOption(m_nCurrScreen, "FED_RES")) {
+	} else if (ScreenHasOption(menu->m_nCurrScreen, "FED_RES")) {
 #else
-	} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
+	} else if (menu->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
 #endif
-		m_nDisplayVideoMode = m_nPrefsVideoMode;
+		menu->m_nDisplayVideoMode = menu->m_nPrefsVideoMode;
 	}
+}
+
+void
+CMenuManager::ThingsToDoBeforeGoingBack()
+{
+	RestoreUnsavedSettings(this);
 
 	if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
 		CPlayerSkin::EndFrontendSkinEdit();
