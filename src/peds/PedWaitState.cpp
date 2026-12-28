@@ -385,6 +385,23 @@ WaitInSurprise(CPed *ped)
 	}
 }
 
+static void
+WaitAfterFleeing(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED);
+	if (animAssoc) {
+		if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+			CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 4.0f);
+			int timer = 2000;
+			ped->m_nWaitState = WAITSTATE_FALSE;
+			ped->SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &timer);
+		}
+	} else {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -568,18 +585,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_FINISH_FLEE:
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-			if (animAssoc) {
-				if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-					int timer = 2000;
-					m_nWaitState = WAITSTATE_FALSE;
-					SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &timer);
-				}
-			} else {
-				m_nWaitState = WAITSTATE_FALSE;
-			}
+			WaitAfterFleeing(this);
 			break;
 		default:
 			break;
