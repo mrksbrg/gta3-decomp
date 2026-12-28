@@ -229,3 +229,4 @@ src/control/CarAIDestination.cpp,src/control/CarAI.cpp,b156be7bdc
 src/control/CarAIDestination.h,src/control/CarAI.cpp,b156be7bdc
 src/peds/CopPursuit.cpp,src/peds/CopPed.cpp,b68101dc19
 src/peds/CopControl.cpp,src/peds/CopPed.cpp,bf43dcaf76
+src/peds/CopAI.cpp,src/peds/CopPed.cpp,dafb55dae2
