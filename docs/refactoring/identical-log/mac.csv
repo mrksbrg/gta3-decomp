@@ -8,3 +8,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,CRunningScript::CarInAreaCheckCommand,src/control/Script5Area.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-28,,D,CRunningScript::CharInAreaCheckCommand,src/control/Script5AreaChar.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-28,,D,CRunningScript::PlayerInAreaCheckCommand,src/control/Script5AreaPlayer.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,D,CRunningScript::LocateCarCommand,src/control/Script5LocateCarOnly.cpp,identical,19.44.35215,d06a7ceb3560,
