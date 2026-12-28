@@ -732,30 +732,6 @@ LeaveDynamicOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, in
 }
 #endif
 
-static void
-ShowHelperTextOfPage(CMenuManager *menu)
-{
-	switch (menu->m_nCurrScreen) {
-	case MENUPAGE_CONTROLLER_SETTINGS:
-	case MENUPAGE_SOUND_SETTINGS:
-	case MENUPAGE_DISPLAY_SETTINGS:
-	case MENUPAGE_SKIN_SELECT:
-	case MENUPAGE_CONTROLLER_PC:
-	case MENUPAGE_MOUSE_CONTROLS:
-		menu->DisplayHelperText();
-		break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-	default:
-		if (aScreens[menu->m_nCurrScreen].layout) {
-			if (aScreens[menu->m_nCurrScreen].layout->showLeftRightHelper) {
-				menu->DisplayHelperText();
-			}
-		}
-		break;
-#endif
-	}
-}
-
 void
 CMenuManager::Draw()
 {
@@ -1334,7 +1310,25 @@ CMenuManager::Draw()
 	}
 #endif
 
-	ShowHelperTextOfPage(this);
+	switch (m_nCurrScreen) {
+	case MENUPAGE_CONTROLLER_SETTINGS:
+	case MENUPAGE_SOUND_SETTINGS:
+	case MENUPAGE_DISPLAY_SETTINGS:
+	case MENUPAGE_SKIN_SELECT:
+	case MENUPAGE_CONTROLLER_PC:
+	case MENUPAGE_MOUSE_CONTROLS:
+		DisplayHelperText();
+		break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	default:
+		if (aScreens[m_nCurrScreen].layout) {
+			if (aScreens[m_nCurrScreen].layout->showLeftRightHelper) {
+				DisplayHelperText();
+			}
+		}
+		break;
+#endif
+	}
 
 	DrawPictureOfPage();
 
