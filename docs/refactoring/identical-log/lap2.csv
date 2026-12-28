@@ -3893,3 +3893,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPacManPickups::Update,src/control/PacManPickups.cpp src/control/Pickups.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PacManPickups.cpp: CPacManPickups::Update differs; CPacManPickups::Update is gone
 2026-12-28,,E,FindFreeSlot,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,FindFreeSlot,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,HasNoSlotToReuse,src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,

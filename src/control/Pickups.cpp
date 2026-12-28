@@ -216,17 +216,21 @@ FindFreeSlot(uint8 type, int32 &slot)
 	return bFreeFound;
 }
 
+static void
+FindSlotOfType(const CPickup *aPickUps, uint8 type, int32 &slot)
+{
+	for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
+		if (aPickUps[slot].m_eType == type) break;
+	}
+}
+
 static bool
 HasNoSlotToReuse(const CPickup *aPickUps, int32 &slot)
 {
-	for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
-		if (aPickUps[slot].m_eType == PICKUP_MONEY) break;
-	}
+	FindSlotOfType(aPickUps, PICKUP_MONEY, slot);
 
 	if (slot >= NUMGENERALPICKUPS) {
-		for (slot = 0; slot < NUMGENERALPICKUPS; slot++) {
-			if (aPickUps[slot].m_eType == PICKUP_ONCE_TIMEOUT) break;
-		}
+		FindSlotOfType(aPickUps, PICKUP_ONCE_TIMEOUT, slot);
 
 		if (slot >= NUMGENERALPICKUPS) return true;
 	}
