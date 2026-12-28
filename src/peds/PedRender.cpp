@@ -94,11 +94,17 @@ IsAlmostStandingStill(const CVector &speed)
 	return Abs(speed.x) <= 0.05f && Abs(speed.y) <= 0.05f;
 }
 
+static bool
+IsStandingWithoutFighting(CPed *ped)
+{
+	return !ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT;
+}
+
 static void
 CheckRainSplashUp(CPed *ped, const CVector &speed, bool &doSplashUp)
 {
 	if (IsAlmostStandingStill(speed)) {
-		if (!ped->OnGround() && ped->m_nPedState != PED_ATTACK && ped->m_nPedState != PED_FIGHT) {
+		if (IsStandingWithoutFighting(ped)) {
 			if (!ped->IsPedHeadAbovePos(0.3f) || RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED)) {
 				doSplashUp = false;
 			}
