@@ -156,6 +156,28 @@ FindSpeedTowardsPed(CPed *ped, CVehicle *collidingVeh, CColModel *collidingCol, 
 }
 
 static void
+FallFromCarHit(CPed *ped, CVehicle *collidingVeh, float vehRightVecAndSpeedDotProd)
+{
+	ped->bIsStanding = false;
+	CVector2D collidingEntMoveDir = -collidingVeh->m_vecMoveSpeed;
+	int dir = ped->GetLocalDirection(collidingEntMoveDir);
+	ped->SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
+	CPed *driver = collidingVeh->pDriver;
+
+	float damage;
+	if (driver && driver->IsPlayer()) {
+		damage = vehRightVecAndSpeedDotProd * 1000.0f;
+	} else if (collidingVeh->GetModelIndex() == MI_TRAIN) {
+		damage = 50.0f;
+	} else {
+		damage = 20.0f;
+	}
+
+	ped->InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
+	ped->Say(SOUND_PED_DAMAGE);
+}
+
+static void
 HitPlayerWithCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
 {
 	CColModel *collidingCol = CModelInfo::GetColModel(collidingVeh->GetModelIndex());
@@ -167,23 +189,7 @@ HitPlayerWithCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
 			ped->SetLookTimer(700);
 		}
 	} else {
-		ped->bIsStanding = false;
-		CVector2D collidingEntMoveDir = -collidingVeh->m_vecMoveSpeed;
-		int dir = ped->GetLocalDirection(collidingEntMoveDir);
-		ped->SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
-		CPed *driver = collidingVeh->pDriver;
-
-		float damage;
-		if (driver && driver->IsPlayer()) {
-			damage = vehRightVecAndSpeedDotProd * 1000.0f;
-		} else if (collidingVeh->GetModelIndex() == MI_TRAIN) {
-			damage = 50.0f;
-		} else {
-			damage = 20.0f;
-		}
-
-		ped->InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
-		ped->Say(SOUND_PED_DAMAGE);
+		FallFromCarHit(ped, collidingVeh, vehRightVecAndSpeedDotProd);
 	}
 }
 #endif
