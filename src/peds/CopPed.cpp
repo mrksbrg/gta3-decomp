@@ -882,10 +882,16 @@ FollowSeekTarget(CCopPed *cop, CPlayerPed *player)
 	}
 }
 
+static bool
+IsOnOtherIsland(CCopPed *cop)
+{
+	return cop->m_nZoneLevel > LEVEL_GENERIC && cop->m_nZoneLevel != CCollision::ms_collisionInMemory;
+}
+
 void
 CCopPed::ProcessControl(void)
 {
-	if (m_nZoneLevel > LEVEL_GENERIC && m_nZoneLevel != CCollision::ms_collisionInMemory)
+	if (IsOnOtherIsland(this))
 		return;
 
 	CPed::ProcessControl();
