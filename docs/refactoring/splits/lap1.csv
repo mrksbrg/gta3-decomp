@@ -113,3 +113,4 @@ src/peds/PedPhysics.cpp,src/peds/Ped.cpp,ab6ad66e0a
 src/peds/PedRadio.cpp,src/peds/Ped.cpp,ab6ad66e0a
 src/peds/PedRender.cpp,src/peds/Ped.cpp,ab6ad66e0a
 src/peds/PedThreats.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedCollisions.cpp,src/peds/PedProcess.cpp,d3e993de73
