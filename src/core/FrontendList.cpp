@@ -301,6 +301,17 @@ HasClickedScrollButton(CMenuManager *menu)
 	return menu->m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_UP || (menu->m_nHoverOption == HOVEROPTION_CLICKED_SCROLL_DOWN);
 }
 
+static void
+GoToNextLayerByTab(CMenuManager *menu)
+{
+	if (CPad::GetPad(0)->GetTabJustDown()) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		menu->m_bShowMouse = false;
+		GoToNextLayer(menu);
+		SkipUseSkin(menu);
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -322,12 +333,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	ReleaseButtonsInTime(this, lastTimeClickedScrollButton);
 
-	if (CPad::GetPad(0)->GetTabJustDown()) {
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-		m_bShowMouse = false;
-		GoToNextLayer(this);
-		SkipUseSkin(this);
-	}
+	GoToNextLayerByTab(this);
 
 	bool pressed = false;
 	if (IsUpPressed()) {
