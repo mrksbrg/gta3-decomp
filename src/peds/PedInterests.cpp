@@ -177,14 +177,13 @@ SolicitNearCar(CPed *ped)
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* veh = (CVehicle*)vehicles[i];
 
-		if (veh->IsVehicleNormal()) {
-			if (veh->IsCar()) {
-				if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
-					ped->SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
-					ped->Say(SOUND_PED_SOLICIT);
-					return true;
-				}
-			}
+		if (!veh->IsVehicleNormal() || !veh->IsCar())
+			continue;
+
+		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
+			ped->SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
+			ped->Say(SOUND_PED_SOLICIT);
+			return true;
 		}
 	}
 	return false;
