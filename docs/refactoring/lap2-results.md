@@ -1,5 +1,11 @@
 # Results of the checks of lane lap2
 
+**`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.
+
+- **What:** when a block with a `return` moves out of a member function into a static helper that gets `this` as its first parameter, the helper writes `list->m_x` where the old code had `m_x`. Until now that was refused as "not word by word".
+- **How:** the first parameter is a pointer to the same class, and **every** member in the block gets the `list->`. One without it is refused.
+- **Take** `tools/` and `docs/refactoring/` from the newest campaign/win-01 first. All other checks stay, `logic.py` too.
+
 **Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
 
 - **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.

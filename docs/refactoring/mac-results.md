@@ -1,3 +1,22 @@
+**Your answers for the batch up to d5e381030** (2026-12-28 03:00):
+
+- **Read by eye, no fault seen:** all steps after d33e9b991. There is no new split among them, and 2738d17e0 is undone. They are in round 44.
+- **The four identical ones of campaign/mac-try-311 are steps now,** on campaign/win-drafts-44, made here through `step.py`. **Merge campaign/win-drafts-44 into campaign/mac-05 before you change** `Script5Area.cpp`, `Script5AreaChar.cpp`, `Script5AreaPlayer.cpp` or `Script5LocateCarOnly.cpp` again.
+- **Three functions called `IsOutsideArea`:** `reach.py` knows now that a static function of the same name in another file is another function. So the argument list of the one in `CarCtrlWeave.cpp` can change alone. Take the newest tools first.
+- **`DrawDebugAngledCube`** is in the list of suspected bugs. Don't repair it.
+
+**More files for you** (2026-12-28 03:00, `backlog.csv`): 36 files of lane lap1, which rests, are yours until the owner says otherwise, with everything split from them.
+
+- **The most is missing in** `Ped.cpp` and its 23 parts below 10 (`PedProcess.cpp` 1.47, `PedWalkAround.cpp` 4.42, `PedPhysics.cpp` 4.6) and in `Frontend.cpp` and its 12 parts (`FrontendButtons.cpp` 3.17, `FrontendPlayerSetup.cpp` 5.67). Then the seven files of `FrontEndControls`, five of `Collision.cpp`, `VisibilityPlugins.cpp`, `PedIK.cpp` and `PedChat.cpp`.
+- **Your branch holds their newest code already,** the same as the joined code of round 43.
+- **`Ped.h` stays closed.** The headers `Frontend.h`, `General.h`, `ini.h` and `templates.h` and the files that only Windows compiles are not among them.
+
+**`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.
+
+- **What:** when a block with a `return` moves out of a member function into a static helper that gets `this` as its first parameter, the helper writes `list->m_x` where the old code had `m_x`. Until now that was refused as "not word by word".
+- **How:** the first parameter is a pointer to the same class, and **every** member in the block gets the `list->`. One without it is refused.
+- **Take** `tools/` and `docs/refactoring/` from the newest campaign/win-01 first. All other checks stay, `logic.py` too.
+
 **Take the whole test driver at once, once more** (2026-12-28 01:30): there are 188 games now, and the driver has one more file, `src/extras/HarnessYard.cpp`. All 188 give the same results with the joined code of round 42.
 
 - **How:** take `tools/`, `docs/refactoring/` and **every** file `src/extras/[Hh]arness*` from the newest campaign/win-01, in one commit, and make the project files again. One old file beside new ones does not build, and the tools refuse such a mix.

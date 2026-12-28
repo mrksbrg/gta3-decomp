@@ -113,9 +113,9 @@ def tokens(code):
     return " ".join(re.findall(r"\w+|[^\w\s]", code))
 
 
-def moved_returns(before, after):
+def moved_returns(before, after, known=None):
     """[(new function, why the rule does not cover it or "")] of those that took a `return` along: they have one before their
-    end, and the call decides about a `return` of its caller."""
+    end, and the call decides about a `return` of its caller. `known`: the classes of the old version (names.Classes)"""
     old = {f.name: cppscan.blank(f.text) for f in cppscan.functions(before)}
     now = [(f, cppscan.blank(f.text)) for f in cppscan.functions(after)]
     out = []
@@ -128,12 +128,65 @@ def moved_returns(before, after):
         call = r"\bif\s*\(\s*(!?)\s*(?:\w+(?:\.|->|::))*%s\s*(%s)\s*\)\s*\{?\s*return\b([^;]*);" % (re.escape(f.name.split("::")[-1]), ARGS)
         found = [(g.name, m) for g, text in now if g is not f for m in re.finditer(call, text)]
         if found:
-            out.append((f.name, uncovered(head, body, found, old)))
+            out.append((f.name, uncovered(head, body, found, old, known)))
     return out
 
 
-def uncovered(head, body, calls, old):
-    """The block has to move word by word, with one constant for every `return` in it"""
+WORD = r"(?<![\w.])(?<!: )(?<!- > )(?<!\. )%s\b"  # in tokens(): a name that stands alone, not a member of something
+
+
+KEYWORDS = "if else for while switch case default return sizeof int bool char short long float double void int8 int16 int32 int64 uint8 uint16 uint32 uint64 bool8 wchar unsigned signed const true false nil NULL this new delete".split()
+
+
+def members(bodies):
+    """The names that these class bodies declare, rather too many than too few"""
+    out = set()
+    for text in bodies:
+        last = None
+        while last != text:  # without what stands inside functions: braces of an enum, a union or a struct stay
+            last, text = text, re.sub(r"(\)|\bconst|\belse|\bdo|\boverride)\s*\{[^{}]*\}", r"\1;", re.sub(r"=\s*\{[^{}]*\}", "= 0", text))
+        last = None
+        while last != text:  # without the parameters, whose names and types are no members
+            last, text = text, re.sub(r"\((?!\s*(?:\w+::)*\*)(?=[^()\s])[^()]*\)", "()", text)
+        out |= set(re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:)}])", re.sub(r"=[^;,}]*", "=", text)))
+    return out.difference(KEYWORDS)
+
+
+def through(first, block, old, cls, known, own):
+    """The block with `x` for `first->x`, or None if that could be something else. In the class `cls`, whose members `known` tells,
+    `x` has to be a member and no variable of the old function. No other member may stand alone in the block: there it
+    would be another thing of that name. `own`: what the helper declares itself."""
+    line = known.above(cls) if known else None
+    if not line:
+        return None
+    is_member = members(known.read(c)[1] for c in line).__contains__
+    behind = WORD % re.escape(first) + r" - > (\w+)"
+    names = set(re.findall(behind, block))
+    alone = {m.group(0) for m in re.finditer(WORD % r"[A-Za-z_]\w*", re.sub(behind, " ", block))}
+    if any(not is_member(w) or w in declared(old) for w in names) or any(is_member(w) and w not in own for w in alone - {first}):
+        return None
+    return re.sub(behind, r"\1", block)
+
+
+STATEMENT = re.compile(r"(?:(?:for|if|while|switch) \( )?(?:(?:const|static|struct|unsigned|register) )*(?!(?:return|else|delete|new|case|goto|throw|do)\b)"
+                       r"[A-Za-z_]\w*(?: : : \w+)*(?: < [^;]* >)?(?: (?:const|[*&]))* ([A-Za-z_]\w*)(?= (?:[=,\[:]|\()| *$)")
+
+
+def declared(code, sure=False):
+    """The names that the tokens of a function declare: rather too many, with `a * b` among them, or only the `sure` ones"""
+    head, _, body = code.partition("{")
+    out = set(re.findall(r"([A-Za-z_]\w*)(?: \[[^\]]*\])*(?: = [^,)]*)? (?=[,)])", head))
+    for part in re.split(r"[;{}]", body):
+        m = STATEMENT.match(part.strip())
+        if m and not (sure and re.search(r"[*&]", m.group(0)) and not re.match(r" =", part.strip()[m.end():])):
+            out.add(m.group(1))
+            out |= set() if sure else set(re.findall(r", (?:[*&] )*([A-Za-z_]\w*)", part))
+    return out
+
+
+def uncovered(head, body, calls, old, known=None):
+    """The block has to move word by word, with one constant for every `return` in it. A static helper of a member function may
+    write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through()."""
     values = [v.strip() for v in re.findall(r"\breturn\b([^;]*);", body)]
     if len(calls) != 1:
         return "it is called %d times: only a block that moves has one call" % len(calls)
@@ -148,6 +201,12 @@ def uncovered(head, body, calls, old):
     block = tokens(re.sub(r"\breturn\s+true\s*;", "return %s;" % value, body[:body.rindex("return")]))
     given, taken = m.group(2)[1:-1].split(","), re.findall(r"(\w+)\s*(?=,|$)", head[head.index("(") + 1:head.rindex(")")])
     if len(given) == len(taken) and given[0].strip() == "this" and "this" not in block.split():  # a static helper gets the object as its first parameter
+        there, cls = tokens(old[caller]), caller.split("::")[-2:-1]
+        if known and cls and re.search(r"\(\s*%s\s*\*\s*(?:const\s+)?%s\s*[,)]" % (cls[0], re.escape(taken[0])), head) and " " + re.sub(r"\b%s\b" % re.escape(taken[0]), "this", block) + " " not in " " + there + " ":
+            own = set(taken) | declared("{ " + block, sure=True)
+            short = through(taken[0], block, there, cls[0], known, own)
+            if short is not None and " " + re.sub(r"\b%s\b" % re.escape(taken[0]), "this", short) + " " in " " + re.sub(WORD % "this" + " - > ", "", there) + " ":
+                return ""
         block = re.sub(r"\b%s\b" % re.escape(taken[0]), "this", block)
     if (" " + block + " ") not in " " + tokens(old[caller]) + " ":
         return "its block does not stand in the old %s word by word, with `return%s;` at the same places" % (caller, " " + value if value else "")
@@ -199,9 +258,10 @@ def returns_problem(files, base="HEAD", tip=None):
     import identical
     import leftout
     import logic
+    import names
     import samewords
     pairs = {f: texts(f, base, tip) for f in files}
-    took = [(n, why) for f, p in pairs.items() if f.endswith((".cpp", ".c")) and p[0] for n, why in moved_returns(*p)]
+    took = [(n, why) for f, p in pairs.items() if f.endswith((".cpp", ".c")) and p[0] for n, why in moved_returns(*p, known=names.classes((guard.git("rev-parse", base) or base).strip()))]
     if not took:
         return "no block with a return moves here: leave out --trial return"
     odd = ["%s: %s" % x for x in took if x[1]]
