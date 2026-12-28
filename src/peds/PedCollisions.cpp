@@ -34,6 +34,20 @@
 #include "SaveBuf.h"
 #include "PedInAir.h"
 
+static void
+HitWallWhileRunning(CPed *ped)
+{
+	if ((ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT) && ped->m_vecDamageNormal.z < 0.3f) {
+		CAnimBlendAssociation *runAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUN);
+		if (!runAssoc)
+			runAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNFAST);
+
+		if (runAssoc && runAssoc->blendAmount > 0.9f && runAssoc->IsRunning()) {
+			ped->SetWaitState(WAITSTATE_HITWALL, nil);
+		}
+	}
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -89,15 +103,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 		}
 	} else {
 		if (m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && m_nWaitState == WAITSTATE_FALSE) {
-			if ((m_nStoredMoveState == PEDMOVE_RUN || m_nStoredMoveState == PEDMOVE_SPRINT) && m_vecDamageNormal.z < 0.3f) {
-				CAnimBlendAssociation *runAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUN);
-				if (!runAssoc)
-					runAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNFAST);
-
-				if (runAssoc && runAssoc->blendAmount > 0.9f && runAssoc->IsRunning()) {
-					SetWaitState(WAITSTATE_HITWALL, nil);
-				}
-			}
+			HitWallWhileRunning(this);
 		}
 		if (m_nPedState == PED_FLEE_POS) {
 			CVector2D fleePos = collidingEnt->GetPosition();
