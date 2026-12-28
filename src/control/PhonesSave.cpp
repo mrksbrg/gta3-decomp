@@ -37,6 +37,24 @@ TakeOverPhone(CPhone &phone, const CPhone &phoneToLoad)
 }
 #endif
 
+#ifndef PEDS_REPORT_CRIMES_ON_PHONE
+static void
+LoadEveryPhone(CPhone *phones, uint8 *&buf)
+{
+	for (int i = 0; i < NUMPHONES; i++) {
+#ifdef COMPATIBLE_SAVES
+		LoadPhone(phones[i], buf);
+#else
+		ReadSaveBuf(&phones[i], buf);
+#endif
+		// It's saved as building pool index in save file, convert it to true entity
+		if (phones[i].m_pEntity) {
+			phones[i].m_pEntity = CPools::GetBuildingPool()->GetSlot((uintptr)phones[i].m_pEntity - 1);
+		}
+	}
+}
+#endif
+
 void
 CPhoneInfo::Load(uint8 *buf, uint32 size)
 {
@@ -80,17 +98,7 @@ INITSAVEBUF
 	m_nMax = max;
 	m_nScriptPhonesMax = scriptPhonesMax;
 
-	for (int i = 0; i < NUMPHONES; i++) {
-#ifdef COMPATIBLE_SAVES
-		LoadPhone(m_aPhones[i], buf);
-#else
-		ReadSaveBuf(&m_aPhones[i], buf);
-#endif
-		// It's saved as building pool index in save file, convert it to true entity
-		if (m_aPhones[i].m_pEntity) {
-			m_aPhones[i].m_pEntity = CPools::GetBuildingPool()->GetSlot((uintptr)m_aPhones[i].m_pEntity - 1);
-		}
-	}
+	LoadEveryPhone(m_aPhones, buf);
 #endif
 VALIDATESAVEBUF(size)
 }
