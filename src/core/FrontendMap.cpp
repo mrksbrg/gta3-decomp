@@ -144,17 +144,6 @@ DrawMiddleOfMap(CMenuManager *menuManager, float halfTile)
 }
 
 static void
-DrawCrosshair(const CVector2D &mapCrosshair)
-{
-	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,
-		mapCrosshair.x + MENU_X(1.0f), SCREEN_HEIGHT),
-		CRGBA(0, 0, 0, 150));
-	CSprite2d::DrawRect(CRect(0.0f, mapCrosshair.y + MENU_X(1.0f),
-		SCREEN_WIDTH, mapCrosshair.y - MENU_X(1.0f)),
-		CRGBA(0, 0, 0, 150));
-}
-
-static void
 PlaceMarkerIfPressed(CMenuManager *menu, CVector2D &mapCrosshair)
 {
 	if (menu->m_nMenuFadeAlpha >= 255) {
@@ -255,7 +244,12 @@ CMenuManager::PrintMap(void)
 
 	MoveCrosshair(this, mapCrosshair);
 
-	DrawCrosshair(mapCrosshair);
+	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,
+		mapCrosshair.x + MENU_X(1.0f), SCREEN_HEIGHT),
+		CRGBA(0, 0, 0, 150));
+	CSprite2d::DrawRect(CRect(0.0f, mapCrosshair.y + MENU_X(1.0f),
+		SCREEN_WIDTH, mapCrosshair.y - MENU_X(1.0f)),
+		CRGBA(0, 0, 0, 150));
 
 	// Adding marker
 	PlaceMarkerIfPressed(this, mapCrosshair);
