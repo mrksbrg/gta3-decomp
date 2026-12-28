@@ -120,6 +120,31 @@ GetGroupOfMoveAnim(CPed *ped)
 	return animGroupToUse;
 }
 
+static void
+StartMoveAnim(CPed *ped, CAnimBlendAssociation *&animAssoc, AssocGroupId animGroupToUse)
+{
+	switch (ped->m_nMoveState) {
+		case PEDMOVE_STILL:
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_IDLE, 4.0f);
+			break;
+		case PEDMOVE_WALK:
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_WALK, 1.0f);
+			break;
+		case PEDMOVE_RUN:
+			if (ped->m_nPedState == PED_FLEE_ENTITY) {
+				animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_RUN, 3.0f);
+			} else {
+				animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_RUN, 1.0f);
+			}
+			break;
+		case PEDMOVE_SPRINT:
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), animGroupToUse, ANIM_STD_RUNFAST, 1.0f);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -154,26 +179,7 @@ CPed::SetMoveAnim(void)
 			FadePartialAnims(this);
 		}
 
-		switch (m_nMoveState) {
-			case PEDMOVE_STILL:
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_IDLE, 4.0f);
-				break;
-			case PEDMOVE_WALK:
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_WALK, 1.0f);
-				break;
-			case PEDMOVE_RUN:
-				if (m_nPedState == PED_FLEE_ENTITY) {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_RUN, 3.0f);
-				} else {
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_RUN, 1.0f);
-				}
-				break;
-			case PEDMOVE_SPRINT:
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), animGroupToUse, ANIM_STD_RUNFAST, 1.0f);
-				break;
-			default:
-				break;
-		}
+		StartMoveAnim(this, animAssoc, animGroupToUse);
 
 		if (animAssoc) {
 			SetSpeedOfMoveAnim(this, animAssoc);
