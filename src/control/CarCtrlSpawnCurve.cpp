@@ -114,13 +114,9 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 	CVector directionCurrentLink(directionCurrentLinkX, directionCurrentLinkY, 0.0f);
 	CVector directionNextLink(directionNextLinkX, directionNextLinkY, 0.0f);
 	CCurves::CalcCurvePoint(
-		&positionOnCurrentLinkIncludingLane,
-		&positionOnNextLinkIncludingLane,
-		&directionCurrentLink,
-		&directionNextLink,
-		CCarCtrl::GetPositionAlongCurrentCurve(pVehicle),
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve,
-		&positionIncludingCurve,
-		&directionIncludingCurve
+		{ &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane },
+		{ &directionCurrentLink, &directionNextLink },
+		{ CCarCtrl::GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
+		{ &positionIncludingCurve, &directionIncludingCurve }
 	);
 }
