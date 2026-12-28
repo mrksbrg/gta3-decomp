@@ -536,6 +536,21 @@ FindNameOfGameType(CMenuManager *menu, wchar *&rightText)
 	}
 }
 
+static void
+FindTextOfTargetMenu(CMenuManager *menu, int i, wchar *&rightText)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[i].m_TargetMenu) {
+		case MENUPAGE_MULTIPLAYER_MAP:
+			FindNameOfMap(menu, rightText);
+			break;
+		case MENUPAGE_MULTIPLAYER_MODE:
+			FindNameOfGameType(menu, rightText);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -812,16 +827,7 @@ CMenuManager::Draw()
 
 			switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
 			case MENUACTION_CHANGEMENU: {
-				switch (aScreens[m_nCurrScreen].m_aEntries[i].m_TargetMenu) {
-					case MENUPAGE_MULTIPLAYER_MAP:
-						FindNameOfMap(this, rightText);
-						break;
-					case MENUPAGE_MULTIPLAYER_MODE:
-						FindNameOfGameType(this, rightText);
-						break;
-					default:
-						break;
-				}
+				FindTextOfTargetMenu(this, i, rightText);
 				break;
 			}
 			case MENUACTION_CTRLVIBRATION:
