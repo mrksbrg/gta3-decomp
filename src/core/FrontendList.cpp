@@ -365,6 +365,23 @@ ScrollUpByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 	}
 }
 
+static void
+PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	if (!CPad::GetPad(0)->GetPageUp()) {
+		menu->m_bPressedPgUpOnList = false;
+	} else {
+		menu->m_nCurrExLayer = HOVEROPTION_LIST;
+		if (!menu->m_bPressedPgUpOnList) {
+			menu->m_bPressedPgUpOnList = true;
+			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+			menu->m_bShowMouse = false;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			menu->PageUpList(false);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -393,18 +410,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	ScrollDownByKeys(this, lastTimeClickedScrollButton);
 
 	if (m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
-		if (!CPad::GetPad(0)->GetPageUp()) {
-			m_bPressedPgUpOnList = false;
-		} else {
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			if (!m_bPressedPgUpOnList) {
-				m_bPressedPgUpOnList = true;
-				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-				m_bShowMouse = false;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-				PageUpList(false);
-			}
-		}
+		PageUpByKey(this, lastTimeClickedScrollButton);
 		if (!CPad::GetPad(0)->GetPageDown()) {
 			m_bPressedPgDnOnList = false;
 		} else {
