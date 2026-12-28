@@ -146,8 +146,29 @@ def cs_mcp():
 SAID = []  # [(warning_key, line number)] of the last build
 
 
+HARNESS = re.compile(r"src/extras/[Hh]arness\w*\.(cpp|h)$")  # the test driver
+
+
+def mixed_harness(tree):
+    """What is wrong if the test driver of this tree is put together from an old and a new one, or "". Since its split
+    harness.cpp includes HarnessShared.h, and neither works without the other files."""
+    folder = os.path.join(tree, "src", "extras")
+    path = os.path.join(folder, "harness.cpp")
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        split = '#include "HarnessShared.h"' in f.read()
+    others = [n for n in os.listdir(folder) if re.match(r"Harness\w*\.(cpp|h)$", n)]
+    if split == bool(others) and (not split or "HarnessShared.h" in others):
+        return ""
+    return "src/extras holds a mix of the old and the new test driver: take all files [Hh]arness* of campaign/win-01, or of master, together"
+
+
 def build(tree=REPO, configuration="Release", platform=WIN_PLATFORM, regenerate=False, rebuild=False):
     """Builds re3. Returns (ok, errors, warnings). regenerate: after adding a file."""
+    mixed = mixed_harness(tree)
+    if mixed:
+        return False, [mixed], []
     if WINDOWS:
         if regenerate or not os.path.exists(os.path.join(tree, "build", "re3.sln")):
             subprocess.run([os.path.join(tree, "premake5.exe"), "vs2019", "--with-librw"], cwd=tree, check=True,

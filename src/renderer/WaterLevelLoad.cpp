@@ -23,6 +23,7 @@
 #include <rpworld.h>
 #include "WaterLevel.h"
 #include "MemoryHeap.h"
+#include "WaterLevelTiles.h"
 
 extern bool gbDontRenderWater;
 
@@ -31,12 +32,6 @@ extern bool gbDontRenderWater;
 
 extern RwTexture *gpWaterTex;
 extern RwRaster *gpWaterRaster;
-
-static bool
-IsWaterPointInsideMap(const CVector &worldPos)
-{
-	return (worldPos.x > WORLD_MIN_X && worldPos.x < WORLD_MAX_X) && (worldPos.y > WORLD_MIN_Y && worldPos.y < WORLD_MAX_Y);
-}
 
 static void
 LoadWaterTexture(void)
@@ -53,12 +48,27 @@ LoadWaterTexture(void)
 	CTxdStore::PopCurrentTxd();
 }
 
-static bool
-IsWaterPointBlocked(const CVector &worldPos)
+#ifndef MASTER
+static void
+ReadWaterLevels(int32 hFile)
 {
-	return IsWaterPointInsideMap(worldPos) &&
-	       (!CWaterLevel::WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || CWaterLevel::TestVisibilityForFineWaterBlocks(worldPos));
+	char *line;
+
+	while ((line = CFileLoader::LoadLine(hFile)))
+	{
+#ifdef FIX_BUGS
+		if (*line && *line != ';' && !strstr(line, "* ;end of file"))
+#else
+		if (*line && *line != ';')
+#endif
+		{
+			float z, l, b, r, t;
+			sscanf(line, "%f %f %f %f %f", &z, &l, &b, &r, &t);
+			CWaterLevel::AddWaterLevel(l, b, r, t, z);
+		}
+	}
 }
+#endif
 
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
@@ -95,21 +105,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 		CFileMgr::SetDir("");
 		hFile = CFileMgr::OpenFile(pWaterDat, "r");
 
-		char *line;
-
-		while ((line = CFileLoader::LoadLine(hFile)))
-		{
-#ifdef FIX_BUGS
-			if (*line && *line != ';' && !strstr(line, "* ;end of file"))
-#else
-			if (*line && *line != ';')
-#endif
-			{
-				float z, l, b, r, t;
-				sscanf(line, "%f %f %f %f %f", &z, &l, &b, &r, &t);
-				AddWaterLevel(l, b, r, t, z);
-			}
-		}
+		ReadWaterLevels(hFile);
 
 		CFileMgr::CloseFile(hFile);
 
@@ -122,92 +118,15 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 		}
 
 		// rasterize water rects read from file
-		for (int32 i = 0; i < ms_nNoOfWaterLevels; i++)
-		{
-			int32 l = WATER_HUGE_X(ms_aWaterRects[i].left);
-			int32 r = WATER_HUGE_X(ms_aWaterRects[i].right) + 1.0f;
-			int32 t = WATER_HUGE_Y(ms_aWaterRects[i].top);
-			int32 b = WATER_HUGE_Y(ms_aWaterRects[i].bottom) + 1.0f;
-
-#ifdef FIX_BUGS
-			// water.dat has rects that go out of bounds
-			// which causes memory corruption
-			l = Clamp(l, 0, MAX_SMALL_SECTORS - 1);
-			r = Clamp(r, 0, MAX_SMALL_SECTORS - 1);
-			t = Clamp(t, 0, MAX_SMALL_SECTORS - 1);
-			b = Clamp(b, 0, MAX_SMALL_SECTORS - 1);
-#endif
-
-			for (int32 x = l; x <= r; x++)
-			{
-				for (int32 y = t; y <= b; y++)
-				{
-					aWaterFineBlockList[x][y] = i;
-				}
-			}
-		}
+		MarkTilesOfWaterRects(aWaterFineBlockList, ms_aWaterRects, ms_nNoOfWaterLevels);
 
 		// remove tiles that are obscured by land
-		for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
-		{
-			float worldX = WATER_START_X + x * SMALL_SECTOR_SIZE;
-
-			for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
-			{
-				if (!(aWaterFineBlockList[x][y] >= 0))
-					continue;
-				float worldY = WATER_START_Y + y * SMALL_SECTOR_SIZE;
-
-				int32 i;
-				for (i = 0; i <= 8; i++)
-				{
-					for (int32 j = 0; j <= 8; j++)
-					{
-						CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
-
-						if (IsWaterPointBlocked(worldPos))
-							continue;
-
-						// at least one point in the tile wasn't blocked, so don't remove water
-						i = 1000;
-						break;
-					}
-				}
-
-				if (i < 1000)
-					aWaterFineBlockList[x][y] = NO_WATER;
-			}
-		}
+		RemoveTilesUnderLand(aWaterFineBlockList, ms_aWaterZs);
 
 		RemoveIsolatedWater();
 
 		// calculate coarse tiles from fine tiles
-		for (int32 x = 0; x < MAX_LARGE_SECTORS; x++)
-		{
-			for (int32 y = 0; y < MAX_LARGE_SECTORS; y++)
-			{
-				if (aWaterFineBlockList[x * 2][y * 2] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2][y * 2];
-				}
-				else if (aWaterFineBlockList[x * 2 + 1][y * 2] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2 + 1][y * 2];
-				}
-				else if (aWaterFineBlockList[x * 2][y * 2 + 1] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2][y * 2 + 1];
-				}
-				else if (aWaterFineBlockList[x * 2 + 1][y * 2 + 1] >= 0)
-				{
-					aWaterBlockList[x][y] = aWaterFineBlockList[x * 2 + 1][y * 2 + 1];
-				}
-				else
-				{
-					aWaterBlockList[x][y] = NO_WATER;
-				}
-			}
-		}
+		FindLargeTiles(aWaterBlockList, aWaterFineBlockList);
 
 		hFile = CFileMgr::OpenFileForWriting("data\\waterpro.dat");
 

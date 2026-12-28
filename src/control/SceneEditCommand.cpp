@@ -21,6 +21,69 @@
 #include "World.h"
 #include "SceneEditHelpers.h"
 
+static void
+AddActorToMovie(void)
+{
+	if (CSceneEdit::m_nActor == -1) {
+		if (CSceneEdit::m_nNumActors == CSceneEdit::NUM_ACTORS_IN_MOVIE)
+			return;
+		if (!CStreaming::HasModelLoaded(CSceneEdit::m_nPedmodelId)) {
+			CStreaming::RequestModel(CSceneEdit::m_nPedmodelId, 0);
+#ifdef FIX_BUGS
+			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+			return;
+		}
+		PutNewActorInWorld();
+	}
+	else {
+		PlaceNewActor();
+	}
+}
+
+static void
+AddVehicleToMovie(void)
+{
+	if (CSceneEdit::m_nVehicle == -1) {
+		if (CSceneEdit::m_nNumVehicles == CSceneEdit::NUM_VEHICLES_IN_MOVIE)
+			return;
+		if (!CStreaming::HasModelLoaded(CSceneEdit::m_nVehiclemodelId)) {
+			CStreaming::RequestModel(CSceneEdit::m_nVehiclemodelId, 0);
+#ifdef FIX_BUGS
+			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
+#endif
+			return;
+		}
+		PutNewVehicleInWorld();
+	}
+	else {
+		PlaceNewVehicle();
+	}
+}
+
+static void
+ChooseWhoGoesWhere(void)
+{
+	if (!CSceneEdit::m_bActorSelected) {
+		CSceneEdit::m_bDrawGotoArrow = true;
+		CSceneEdit::SelectActor();
+		if (CSceneEdit::m_nActor == -1)
+			CSceneEdit::m_bCommandActive = true;
+	}
+	else {
+		PlaceGotoPosition();
+	}
+}
+
+static void
+SelectAndMoveVehicle(void)
+{
+	CSceneEdit::SelectVehicle();
+	if (CSceneEdit::m_bCommandActive)
+		return;
+	PlaceMovedVehicle();
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -33,21 +96,7 @@ void CSceneEdit::ProcessCommand(void)
 		m_bCommandActive = false;
 		break;
 	case MOVIE_NEW_ACTOR:
-		if (m_nActor == -1) {
-			if (m_nNumActors == NUM_ACTORS_IN_MOVIE)
-				break;
-			if (!CStreaming::HasModelLoaded(m_nPedmodelId)) {
-				CStreaming::RequestModel(m_nPedmodelId, 0);
-#ifdef FIX_BUGS
-				CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-				break;
-			}
-			PutNewActorInWorld();
-		}
-		else {
-			PlaceNewActor();
-		}
+		AddActorToMovie();
 		break;
 	case MOVIE_MOVE_ACTOR:
 		ProcessMoveActorCommand();
@@ -59,27 +108,10 @@ void CSceneEdit::ProcessCommand(void)
 		ProcessDeleteActorCommand();
 		break;
 	case MOVIE_NEW_VEHICLE:
-		if (m_nVehicle == -1) {
-			if (m_nNumVehicles == NUM_VEHICLES_IN_MOVIE)
-				break;
-			if (!CStreaming::HasModelLoaded(m_nVehiclemodelId)) {
-				CStreaming::RequestModel(m_nVehiclemodelId, 0);
-#ifdef FIX_BUGS
-				CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-				break;
-			}
-			PutNewVehicleInWorld();
-		}
-		else {
-			PlaceNewVehicle();
-		}
+		AddVehicleToMovie();
 		break;
 	case MOVIE_MOVE_VEHICLE:
-		SelectVehicle();
-		if (m_bCommandActive)
-			break;
-		PlaceMovedVehicle();
+		SelectAndMoveVehicle();
 		break;
 	case MOVIE_SELECT_VEHICLE:
 		SelectVehicle();
@@ -92,15 +124,7 @@ void CSceneEdit::ProcessCommand(void)
 		break;
 	case MOVIE_GOTO:
 	case MOVIE_GOTO_WAIT:
-		if (!m_bActorSelected) {
-			m_bDrawGotoArrow = true;
-			SelectActor();
-			if (m_nActor == -1)
-				m_bCommandActive = true;
-		}
-		else {
-			PlaceGotoPosition();
-		}
+		ChooseWhoGoesWhere();
 		break;
 	case MOVIE_GET_IN_CAR:
 		ProcessGetInCommand();

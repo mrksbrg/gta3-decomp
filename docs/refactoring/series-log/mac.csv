@@ -258,3 +258,16 @@ mac-256,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-
 mac-257,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:45,25fe87d182,8.18,1,2026-12-27 22:47,172fd666c6,7.21,undone
 mac-258,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:48,5b29e433fe,8.18,2,2026-12-27 22:50,128a246661,8.53 9.24,kept
 mac-259,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-27 22:51,32fc6639e8,8.53,0,2026-12-27 22:53,70c901ec57,8.53,undone
+mac-260,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-27 23:57,b3a1aefbd0,8.1,0,2026-12-27 23:57,1f4f5b8934,8.1,undone
+mac-261,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-27 23:58,8cb9b921d6,8.1,0,2026-12-27 23:58,dd8424a0cb,8.1,undone
+mac-262,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-27 23:59,63bb78f23e,8.1,1,2026-12-28 00:01,9f83e3dfcb,8.21,kept
+mac-263,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:01,9528832555,8.21,3,2026-12-28 00:04,1b41779cd9,8.41,kept
+mac-264,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:07,06df5ac0c7,8.41,0,2026-12-28 00:07,85bd96cce7,8.41,undone
+mac-265,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,2026-12-28 00:07,869e65ce18,8.6,2,2026-12-28 00:09,5aa62b627a,8.86 9.47,kept
+mac-266,src/renderer/WaterLevelLoad.cpp,function CWaterLevel::Initialise,2026-12-28 00:10,b57e957ffb,8.21,4,2026-12-28 00:13,4659813297,10.0 8.95,kept
+mac-267,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-28 00:14,babe9f97e0,8.53,1,2026-12-28 00:16,e5ee6ee5fb,7.92,undone
+mac-268,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-28 00:16,f66b0f2fc3,8.81,2,2026-12-28 00:17,96653a1113,9.11 9.68,kept
+mac-269,src/vehicles/CarUpdate.cpp,function CAutomobile::ProcessControl,2026-12-28 00:17,bd8886766f,9.11,2,2026-12-28 00:18,bb0fc24a8f,9.16 10.0,kept
+mac-270,src/control/CarCtrlSpawn.cpp,function CCarCtrl::GenerateOneRandomCar,2026-12-28 00:19,43a9dff0ff,8.86,2,2026-12-28 00:20,8dc4c7c9f7,9.07 9.46,kept
+mac-271,src/vehicles/CarUpdatePhysics.cpp,function MoveCarByPhysics,2026-12-28 00:20,85f96d5f0e,8.53,4,2026-12-28 00:25,f67212486e,9.03 10.0,kept
+mac-272,src/control/SceneEditPlay.cpp,function CSceneEdit::PlayBack,2026-12-28 00:30,7b6f003760,9.03,8,2026-12-28 00:37,cc22314fce,9.39 9.38,kept

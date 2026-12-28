@@ -223,7 +223,7 @@ def parts(text):
 def src_texts(tip):
     """{file: text} of src/, of a commit or of the working tree"""
     listed = guard.git("ls-tree", "-r", "--name-only", tip, "src") if tip else guard.git("ls-files", "--cached", "--others", "--exclude-standard", "src")
-    names = [f for f in listed.split("\n") if f.endswith((".cpp", ".h")) and not f.startswith("src/extras/harness")]
+    names = [f for f in listed.split("\n") if f.endswith((".cpp", ".h")) and not machine.HARNESS.match(f)]
     if not tip:
         return {f: open(os.path.join(machine.REPO, f), encoding="latin-1").read() for f in names if os.path.exists(os.path.join(machine.REPO, f))}
     p = subprocess.run(["git", "cat-file", "--batch"], cwd=machine.REPO, input="".join("%s:%s\n" % (tip, f) for f in names).encode(), stdout=subprocess.PIPE, check=True).stdout

@@ -371,6 +371,7 @@ public:
 	bool8 HasAirBrakes(uint32 model); // inlined on PS2
 	bool8 ProcessEngineDamage(cVehicleParams &params);
 	bool8 ProcessCarBombTick(cVehicleParams &params);
+	void ProcessVehicleOneShot(cVehicleParams &params, uint16 i, uint8 &WaveIndex, uint8 &GunIndex);
 	void ProcessVehicleOneShots(cVehicleParams &params);
 	void PlayVehicleOneShot(cVehicleParams &params, uint8 Vol, float maxDist, bool8 bLoop);
 	void PlayNearTrainSound(uint8 Vol);

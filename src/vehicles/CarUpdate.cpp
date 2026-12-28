@@ -25,53 +25,13 @@
 #include "CarUpdateHelpers.h"
 #include "CarUpdateParts.h"
 #include "CarUpdatePhysics.h"
+#include "CarUpdateShake.h"
+#include "CarUpdateFire.h"
 
 CVector vecDAMAGE_ENGINE_POS_SMALL(-0.1f, -0.1f, 0.0f);
 CVector vecDAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 
 #pragma optimize("", off) // that's what R* did
-
-static void
-ShakePad(CAutomobile *car, float suspShake, float surfShake)
-{
-	if((suspShake > 0.0f || surfShake > 0.0f) && car->GetStatus() == STATUS_PLAYER){
-		float speed = car->m_vecMoveSpeed.MagnitudeSqr();
-		if(speed > sq(0.1f)){
-			speed = Sqrt(speed);
-			if(suspShake > 0.0f){
-				uint8 freq = Min(200.0f*suspShake*speed*2000.0f/car->m_fMass + 100.0f, 250.0f);
-				CPad::GetPad(0)->StartShake(20000.0f*CTimer::GetTimeStep()/freq, freq);
-			}else{
-				uint8 freq = Min(200.0f*surfShake*speed*2000.0f/car->m_fMass + 40.0f, 150.0f);
-				CPad::GetPad(0)->StartShake(5000.0f*CTimer::GetTimeStep()/freq, freq);
-			}
-		}
-	}
-}
-
-static void
-BurnIfBadlyDamaged(CAutomobile *car, const CVector &damagePos)
-{
-	if(car->m_fHealth < 250.0f && car->GetStatus() != STATUS_WRECKED){
-		// Car is on fire
-
-		CParticle::AddParticle(PARTICLE_CARFLAME, damagePos,
-			CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.01125f, 0.09f)),
-			nil, 0.9f);
-
-		CVector coors = damagePos;
-		coors.x += CGeneral::GetRandomNumberInRange(-0.5625f, 0.5625f),
-		coors.y += CGeneral::GetRandomNumberInRange(-0.5625f, 0.5625f),
-		coors.z += CGeneral::GetRandomNumberInRange(0.5625f, 2.25f);
-		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, coors, CVector(0.0f, 0.0f, 0.0f));
-
-		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, CVector(0.0f, 0.0f, 0.0f), nil, 0.5f);
-
-		// Blow up car after 5 seconds
-		BurnUntilExplosion(car);
-	}else
-		car->m_fFireBlowUpTimer = 0.0f;
-}
 
 static void
 UseSpecialControls(CAutomobile *car)
@@ -91,6 +51,38 @@ UseSpecialControls(CAutomobile *car)
 	default:
 		car->JumpWhenHornSounds();
 		break;
+	}
+}
+
+static void
+LeaveUpsideDownCar(CAutomobile *car, int i)
+{
+	if(car->pPassengers[i])
+		if(ShouldPassengerLeaveUpsideDownCar(car, i))
+			car->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, car);
+}
+
+static void
+BlowUpRcCarByButton(CAutomobile *car)
+{
+#ifdef FIX_BUGS
+	if (CPad::GetPad(0)->CarGunJustDown()) {
+#else
+	if (CPad::GetPad(0)->WeaponJustDown()) {
+#endif
+		car->BlowUpCar(FindPlayerPed());
+		CRemote::TakeRemoteControlledCarFromPlayer();
+	}
+}
+
+static void
+LeaveUpsideDownCarWithPassengers(CAutomobile *car)
+{
+	int i;
+
+	if(HasPassengersUpsideDown(car)){
+		for(i = 0; i < car->m_nNumMaxPassengers; i++)
+			LeaveUpsideDownCar(car, i);
 	}
 }
 
@@ -130,12 +122,7 @@ CAutomobile::ProcessControl(void)
 	ProcessDriver(this);
 
 	// Process passengers
-	if(HasPassengersUpsideDown(this)){
-		for(i = 0; i < m_nNumMaxPassengers; i++)
-			if(pPassengers[i])
-				if(ShouldPassengerLeaveUpsideDownCar(this, i))
-					pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-	}
+	LeaveUpsideDownCarWithPassengers(this);
 
 	CRubbish::StirUp(this);
 
@@ -153,14 +140,7 @@ CAutomobile::ProcessControl(void)
 	bool playerRemote = false;
 	switch(GetStatus()){
 	case STATUS_PLAYER_REMOTE:
-#ifdef FIX_BUGS
-		if (CPad::GetPad(0)->CarGunJustDown()) {
-#else
-		if (CPad::GetPad(0)->WeaponJustDown()) {
-#endif
-			BlowUpCar(FindPlayerPed());
-			CRemote::TakeRemoteControlledCarFromPlayer();
-		}
+		BlowUpRcCarByButton(this);
 
 		BlowUpRcBanditIfLost(this);
 
@@ -228,22 +208,7 @@ CAutomobile::ProcessControl(void)
 	// Process car on fire
 	// A similar calculation of damagePos is done elsewhere for smoke
 
-	uint8 engineStatus = Damage.GetEngineStatus();
-	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
-
-	MoveToEngine(this, damagePos);
-
-	// move fire forward if in first person
-	MoveFireForwardInFirstPerson(this, damagePos);
-
-	damagePos = GetMatrix()*damagePos;
-	damagePos.z += 0.15f;
-
-	BurnIfBadlyDamaged(this, damagePos);
-
-	// Decrease car health if engine is damaged badly
-	if(engineStatus > ENGINE_STATUS_ON_FIRE && m_fHealth > 250.0f)
-		m_fHealth -= 2.0f;
+	ProcessCarFire(this);
 
 	ProcessDelayedExplosion();
 
@@ -254,20 +219,7 @@ CAutomobile::ProcessControl(void)
 
 	// Find out how much to shake the pad depending on suspension and ground surface
 
-	float suspShake = 0.0f;
-	float surfShake = 0.0f;
-	for(i = 0; i < 4; i++){
-		ShakeBySuspension(this, i, suspShake);
-
-		ShakeBySurface(this, i, surfShake);
-
-		m_aSuspensionSpringRatioPrev[i] = m_aSuspensionSpringRatio[i];
-		m_aSuspensionSpringRatio[i] = 1.0f;
-	}
-
-	// Shake pad
-
-	ShakePad(this, suspShake, surfShake);
+	ShakePadByGround(this);
 
 	bVehicleColProcessed = false;
 

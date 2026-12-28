@@ -75,6 +75,21 @@ TestLineAgainstSpheres(const CColLine &newline, CColModel &model, bool ignoreSee
 }
 
 static bool
+TestLineAgainstTriangles(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
+{
+	int i;
+
+	CCollision::CalculateTrianglePlanes(&model);
+	for(i = 0; i < model.numTriangles; i++){
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
+		if(CCollision::TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
+			return true;
+	}
+
+	return false;
+}
+
+static bool
 TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeThrough)
 {
 	int i;
@@ -88,14 +103,7 @@ TestLineAgainstParts(const CColLine &newline, CColModel &model, bool ignoreSeeTh
 			return true;
 	}
 
-	CCollision::CalculateTrianglePlanes(&model);
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-		if(CCollision::TestLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i]))
-			return true;
-	}
-
-	return false;
+	return TestLineAgainstTriangles(newline, model, ignoreSeeThrough);
 }
 #endif
 

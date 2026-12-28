@@ -63,8 +63,8 @@ cAudioManager::QueueGarageDoorSound(uint32 i, uint8 j, uint8 &iSound)
 	}
 }
 
-void
-cAudioManager::ProcessGarages()
+static void
+ProcessGarage(cAudioManager *audio, uint32 i, uint8 &iSound)
 {
 	CEntity *entity;
 	uint8 state;
@@ -72,6 +72,41 @@ cAudioManager::ProcessGarages()
 	float distSquared;
 	bool8 distCalculated;
 
+	if (CGarages::aGarages[i].m_eGarageType == GARAGE_NONE)
+		return;
+	entity = CGarages::aGarages[i].m_pDoor1;
+	if (entity == nil)
+		return;
+	audio->m_sQueueSample.m_vecPos = entity->GetPosition();
+	distCalculated = FALSE;
+	distSquared = audio->GetDistanceSquared(audio->m_sQueueSample.m_vecPos);
+	if (distSquared < SQR(GARAGES_MAX_DIST)) {
+		state = CGarages::aGarages[i].m_eGarageState;
+		if (IsGarageMoving(state)) {
+			audio->CalculateDistance(distCalculated, distSquared);
+			audio->m_sQueueSample.m_nVolume = audio->ComputeVolume(GARAGES_VOLUME, GARAGES_MAX_DIST, audio->m_sQueueSample.m_fDistance);
+			audio->QueueMovingGarageSound(i, iSound);
+		}
+	}
+	for (j = 0; j < audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_AudioEvents; j++) {
+		switch (audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[j]) {
+		case SOUND_GARAGE_DOOR_CLOSED:
+		case SOUND_GARAGE_DOOR_OPENED:
+			if (distSquared < SQR(GARAGES_MAX_DIST)) {
+				audio->CalculateDistance(distCalculated, distSquared);
+				audio->m_sQueueSample.m_nVolume = audio->ComputeVolume(GARAGES_DOOR_VOLUME, GARAGES_MAX_DIST, audio->m_sQueueSample.m_fDistance);
+				audio->QueueGarageDoorSound(i, j, iSound);
+			}
+			break;
+		default:
+			break;
+		}
+	}
+}
+
+void
+cAudioManager::ProcessGarages()
+{
 	static uint8 iSound = 32;
 
 #ifdef FIX_BUGS
@@ -79,35 +114,6 @@ cAudioManager::ProcessGarages()
 #else
 	for (uint8 i = 0; i < CGarages::NumGarages; i++) {
 #endif
-		if (CGarages::aGarages[i].m_eGarageType == GARAGE_NONE)
-			continue;
-		entity = CGarages::aGarages[i].m_pDoor1;
-		if (entity == nil)
-			continue;
-		m_sQueueSample.m_vecPos = entity->GetPosition();
-		distCalculated = FALSE;
-		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (distSquared < SQR(GARAGES_MAX_DIST)) {
-			state = CGarages::aGarages[i].m_eGarageState;
-			if (IsGarageMoving(state)) {
-				CalculateDistance(distCalculated, distSquared);
-				m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
-				QueueMovingGarageSound(i, iSound);
-			}
-		}
-		for (j = 0; j < m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents; j++) {
-			switch (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[j]) {
-			case SOUND_GARAGE_DOOR_CLOSED:
-			case SOUND_GARAGE_DOOR_OPENED:
-				if (distSquared < SQR(GARAGES_MAX_DIST)) {
-					CalculateDistance(distCalculated, distSquared);
-					m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_DOOR_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
-					QueueGarageDoorSound(i, j, iSound);
-				}
-				break;
-			default:
-				break;
-			}
-		}
+		ProcessGarage(this, i, iSound);
 	}
 }

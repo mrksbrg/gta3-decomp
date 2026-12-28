@@ -481,6 +481,41 @@ IsOutsideInnerBox(float fw, float innerFw, float rg, float innerRg)
 	return fw > innerFw || rg > innerRg;
 }
 
+struct CFoamLimits
+{
+	float outerFw;
+	float outerRg;
+	float outerUp;
+};
+
+static void
+TryToAddFoam(CMatrix *pMatrix, const CInnerBox &inner, const CFoamLimits &outer, int32 &particles)
+{
+	CVector pos;
+	int rnd = CGeneral::GetRandomNumber();
+	pos.x = (int8)(rnd - 128) * inner.fw / 110.0f;
+	pos.y = (int8)((rnd >> 8) - 128) * inner.fw / 110.0f;
+	pos.z = 0.0f;
+	if (DotProduct2D(pos, TheCamera.GetForward()) >= 0)
+		return;
+	// was there any point in adding it here?
+	pos += pMatrix->GetPosition();
+	pos.z = 2.0f;
+	float fw = Abs(DotProduct(pMatrix->GetForward(), pos - pMatrix->GetPosition()));
+	if (fw >= outer.outerFw)
+		return;
+	float rg = Abs(DotProduct(pMatrix->GetRight(), pos - pMatrix->GetPosition()));
+	if (rg >= outer.outerRg)
+		return;
+	float up = Abs(DotProduct(pMatrix->GetUp(), pos - pMatrix->GetPosition()));
+	if (up >= outer.outerUp)
+		return;
+	if (IsOutsideInnerBox(fw, inner.fw, rg, inner.rg) || up > inner.up) {
+		CParticle::AddParticle(PARTICLE_STEAM2, pos, CVector(0.0f, 0.0f, 0.0f), nil, 4.0f, FoamColour, 1, 0, 0, 0);
+		particles--;
+	}
+}
+
 void
 CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, const CInnerBox &inner, int32 particles)
 {
@@ -488,29 +523,7 @@ CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, const CInnerBox 
 	float outerRg = inner.rg + 5.0f;
 	float outerUp = inner.up + 5.0f;
 	for (int attempts = 0; particles > 0 && attempts < 1000; attempts++) {
-		CVector pos;
-		int rnd = CGeneral::GetRandomNumber();
-		pos.x = (int8)(rnd - 128) * inner.fw / 110.0f;
-		pos.y = (int8)((rnd >> 8) - 128) * inner.fw / 110.0f;
-		pos.z = 0.0f;
-		if (DotProduct2D(pos, TheCamera.GetForward()) >= 0)
-			continue;
-		// was there any point in adding it here?
-		pos += pMatrix->GetPosition();
-		pos.z = 2.0f;
-		float fw = Abs(DotProduct(pMatrix->GetForward(), pos - pMatrix->GetPosition()));
-		if (fw >= outerFw)
-			continue;
-		float rg = Abs(DotProduct(pMatrix->GetRight(), pos - pMatrix->GetPosition()));
-		if (rg >= outerRg)
-			continue;
-		float up = Abs(DotProduct(pMatrix->GetUp(), pos - pMatrix->GetPosition()));
-		if (up >= outerUp)
-			continue;
-		if (IsOutsideInnerBox(fw, inner.fw, rg, inner.rg) || up > inner.up) {
-			CParticle::AddParticle(PARTICLE_STEAM2, pos, CVector(0.0f, 0.0f, 0.0f), nil, 4.0f, FoamColour, 1, 0, 0, 0);
-			particles--;
-		}
+		TryToAddFoam(pMatrix, inner, { outerFw, outerRg, outerUp }, particles);
 	}
 }
 

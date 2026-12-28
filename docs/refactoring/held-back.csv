@@ -1,0 +1,548 @@
+file,score,series_kept,series_undone,undone_without_a_step,steps_refused,on_record
+src/core/Frontend_PS2.cpp,1.47,0,0,0,,no series on record
+src/peds/PedProcess.cpp,1.47,0,0,0,,no series on record
+src/save/MemoryCard.cpp,2.21,0,0,0,,no series on record
+src/control/CarAI.cpp,3.02,2,1,1,,some tries undone
+src/skel/glfw/glfw.cpp,3.09,2,3,1,left-out-code:2,refused: left-out code
+src/core/FrontendButtons.cpp,3.17,2,0,0,,"steps kept, nothing refused"
+src/control/Pickups.cpp,3.43,0,0,0,,no series on record
+src/peds/CopPed.cpp,3.86,1,1,1,,some tries undone
+src/core/Frontend.cpp,4.03,3,1,1,,some tries undone
+src/peds/PedWalkAround.cpp,4.42,0,0,0,,no series on record
+src/control/Script6.cpp,4.5,3,3,3,not-the-same-code:2,refused: not the same code
+src/core/FrontendTriggers.h,4.51,0,0,0,,no series on record
+src/peds/PedPhysics.cpp,4.6,0,0,0,,no series on record
+src/skel/win/win.cpp,5.27,3,0,0,,"steps kept, nothing refused"
+src/peds/PedWaitState.cpp,5.51,0,1,0,,some tries undone
+src/peds/CivilianPed.cpp,5.58,1,0,0,,"steps kept, nothing refused"
+src/core/FrontendPlayerSetup.cpp,5.67,1,1,1,,some tries undone
+src/peds/PedInterests.cpp,5.68,0,0,0,,no series on record
+src/peds/PedThreats.cpp,5.72,0,0,0,,no series on record
+src/collision/CollisionModels.cpp,5.77,0,0,0,,no series on record
+src/core/mainPS2.cpp,5.87,0,0,0,,no series on record
+src/core/FrontendBackground.cpp,6.03,0,0,0,,no series on record
+src/extras/ini.h,6.26,0,0,0,,no series on record
+src/peds/PedCar.cpp,6.31,0,0,0,,no series on record
+src/core/CameraProcess.cpp,6.38,3,2,0,,some tries undone
+src/collision/CollisionVertical.cpp,6.42,0,0,0,,no series on record
+src/core/FrontendControllerBound.cpp,6.53,0,0,0,,no series on record
+src/peds/PedDamage.cpp,6.59,14,1,1,,some tries undone
+src/vehicles/CarUpdate.cpp,6.59,4,0,0,,"steps kept, nothing refused"
+src/skel/events.cpp,6.69,3,0,0,not-the-same-code:2,refused: not the same code
+src/vehicles/CarPreRender.cpp,6.7,6,4,3,,some tries undone
+src/skel/win/winVideo.cpp,6.78,0,0,0,,no series on record
+src/control/Darkel.cpp,6.81,0,0,0,,no series on record
+src/core/skyfs.c,6.86,0,0,0,,no series on record
+src/peds/PedInCar.cpp,6.88,0,0,0,,no series on record
+src/peds/PedWait.cpp,6.89,0,0,0,,no series on record
+src/core/FrontendControllerSetup.cpp,7.1,0,0,0,,no series on record
+src/core/CamHeight.cpp,7.14,2,3,0,,some tries undone
+src/audio/sampman_miles.cpp,7.2,7,0,0,,"steps kept, nothing refused"
+src/peds/Ped.cpp,7.26,0,0,0,,no series on record
+src/audio/AudioLogicScriptObject.cpp,7.36,3,0,0,,"steps kept, nothing refused"
+src/control/Script3Commands600.cpp,7.39,2,0,0,not-the-same-code:1,refused: not the same code
+src/core/PoolsSaveVehicles.cpp,7.41,1,0,0,,"steps kept, nothing refused"
+src/control/Script3Commands700.cpp,7.42,3,0,0,not-the-same-code:2,refused: not the same code
+src/control/ScriptCommands0.cpp,7.43,2,0,0,not-the-same-code:1,refused: not the same code
+src/control/ScriptCommands100.cpp,7.44,1,1,0,not-the-same-code:1,refused: not the same code
+src/control/Script4.cpp,7.49,3,3,3,not-the-same-code:2,refused: not the same code
+src/core/main.cpp,7.49,6,0,0,,"steps kept, nothing refused"
+src/control/Script4Commands900.cpp,7.53,2,0,0,,"steps kept, nothing refused"
+src/peds/PedRadio.cpp,7.53,0,0,0,,no series on record
+src/peds/PedHead.cpp,7.54,0,0,0,,no series on record
+src/control/Script3.cpp,7.55,3,1,1,,some tries undone
+src/rw/TexturePools.cpp,7.55,0,0,0,,no series on record
+src/peds/PedFlee.cpp,7.58,0,0,0,,no series on record
+src/rw/MemoryHeap.cpp,7.58,0,0,0,,no series on record
+src/audio/AudioLogicPed.cpp,7.65,1,0,0,not-the-same-code:1,refused: not the same code
+src/core/FrontendController.cpp,7.68,0,0,0,,no series on record
+src/core/FrontendProcess.cpp,7.72,0,0,0,,no series on record
+src/control/Script2Commands400.cpp,7.74,4,0,0,,"steps kept, nothing refused"
+src/rw/RwPS2AlphaTest.cpp,7.74,0,0,0,,no series on record
+src/renderer/FluffMessages.cpp,7.77,0,0,0,,no series on record
+src/core/FrontendList.cpp,7.82,1,0,0,,"steps kept, nothing refused"
+src/audio/SampleManagerStart.cpp,7.86,0,0,0,,no series on record
+src/audio/AudioLogicPedCommentSfx.cpp,7.87,0,0,0,,no series on record
+src/audio/sampman_milesStreams.cpp,7.88,0,0,0,,no series on record
+src/peds/PedFightStrike.cpp,7.89,4,5,3,,some tries undone
+src/extras/custompipes_d3d9.cpp,7.9,0,0,0,,no series on record
+src/renderer/ParticleUpdate.cpp,7.9,2,1,0,not-the-same-code:3,refused: not the same code
+src/control/Script4CarPark.cpp,7.92,0,0,0,,no series on record
+src/fakerw/fake.cpp,7.95,0,0,0,not-the-same-code:1,refused: not the same code
+src/peds/PopulationAdd.cpp,7.95,0,1,0,,some tries undone
+src/vehicles/CarBuoyancy.cpp,7.95,0,1,1,,"every try undone, no step gained"
+src/vehicles/Boat.cpp,7.99,4,2,2,,some tries undone
+src/core/FrontendMap.cpp,8.0,0,0,0,,no series on record
+src/entities/PhysicalSectorList.cpp,8.03,4,1,1,,some tries undone
+src/peds/PedLineUp.cpp,8.03,6,1,1,,some tries undone
+src/control/Script2.cpp,8.04,5,1,1,,some tries undone
+src/skel/win/winInput.cpp,8.04,0,0,0,,no series on record
+src/core/CamFree.cpp,8.05,5,0,0,,"steps kept, nothing refused"
+src/weapons/WeaponInstantHit.cpp,8.05,2,5,2,not-the-same-code:5,refused: not the same code
+src/core/CamProcess.cpp,8.06,0,0,0,,no series on record
+src/entities/PhysicalImpact.cpp,8.06,9,2,2,,some tries undone
+src/skel/realpath.cpp,8.06,0,0,0,,no series on record
+src/control/ScriptCommands200.cpp,8.07,3,0,0,,"steps kept, nothing refused"
+src/audio/sampman_milesMP3List.cpp,8.08,1,0,0,,"steps kept, nothing refused"
+src/peds/PedFootsteps.cpp,8.1,0,0,0,,no series on record
+src/renderer/WaterLevelLoad.cpp,8.1,0,0,0,,no series on record
+src/audio/eax/eax-util.cpp,8.11,0,0,0,,no series on record
+src/core/PadRead.cpp,8.14,1,0,0,left-out-code:1,refused: left-out code
+src/peds/PedSeek.cpp,8.14,0,0,0,,no series on record
+src/audio/AudioActive.cpp,8.15,1,0,0,,"steps kept, nothing refused"
+src/core/FrontEndControlsPage.cpp,8.15,0,0,0,,no series on record
+src/extras/debugmenu.cpp,8.15,2,0,0,,"steps kept, nothing refused"
+src/peds/PedRender.cpp,8.16,0,0,0,,no series on record
+src/collision/CollisionLineModel.cpp,8.17,0,0,0,,no series on record
+src/peds/PedEvade.cpp,8.18,0,0,0,,no series on record
+src/audio/AudioLogicVehicleEngine.cpp,8.19,1,0,0,,"steps kept, nothing refused"
+src/control/Garages.cpp,8.21,5,2,2,not-the-same-code:3,refused: not the same code
+src/audio/oal/stream.cpp,8.23,0,0,0,,no series on record
+src/peds/PedWander.cpp,8.23,0,0,0,,no series on record
+src/renderer/ParticleInitialise.cpp,8.23,0,0,0,,no series on record
+src/core/ZoneCullEntityVisibility.cpp,8.24,0,0,0,,no series on record
+src/core/PadCheats.cpp,8.25,0,0,0,,no series on record
+src/core/ControllerTextKeyboard.cpp,8.26,0,0,0,,no series on record
+src/peds/Ped.h,8.26,0,0,0,,no series on record
+src/renderer/WaterLevelRender.cpp,8.27,2,6,5,not-the-same-code:2,refused: not the same code
+src/skel/win/winMessages.cpp,8.3,0,0,0,,no series on record
+src/audio/PolRadioChannel.cpp,8.33,3,1,0,,some tries undone
+src/core/FrontendInput.cpp,8.33,0,0,0,,no series on record
+src/peds/PopulationManage.cpp,8.34,0,0,0,,no series on record
+src/core/WorldLineOfSightClear.cpp,8.35,0,1,1,,"every try undone, no step gained"
+src/audio/PolRadioSuspect.cpp,8.36,0,0,0,,no series on record
+src/peds/PedIK.cpp,8.36,0,0,0,,no series on record
+src/peds/PedMove.cpp,8.38,0,0,0,,no series on record
+src/core/WorldTestSphere.cpp,8.39,0,0,0,,no series on record
+src/core/FrontEndControlsSlider.cpp,8.41,0,0,0,,no series on record
+src/core/re3.cpp,8.41,0,0,0,,no series on record
+src/peds/PedChat.cpp,8.41,0,1,1,,"every try undone, no step gained"
+src/peds/PedFightHit.cpp,8.41,7,0,0,,"steps kept, nothing refused"
+src/core/FrontendStats.cpp,8.46,0,0,0,,no series on record
+src/peds/PedFight.cpp,8.46,17,4,2,,some tries undone
+src/collision/CollisionVerticalTriangle.cpp,8.48,0,0,0,,no series on record
+src/peds/PedJump.cpp,8.48,0,0,0,,no series on record
+src/control/Script5CollectiveLocate.cpp,8.51,0,0,0,,no series on record
+src/core/RadarMapClip.cpp,8.52,0,0,0,,no series on record
+src/vehicles/HandlingMgr.cpp,8.52,0,0,0,,no series on record
+src/collision/CollisionSphere.cpp,8.54,0,0,0,,no series on record
+src/core/FrontEndControls.cpp,8.54,5,0,0,,"steps kept, nothing refused"
+src/core/GameTidy.cpp,8.54,0,0,0,left-out-code:6,refused: left-out code
+src/core/General.h,8.54,0,0,0,,no series on record
+src/core/PadMenu.cpp,8.54,1,0,0,,"steps kept, nothing refused"
+src/core/RadarSprites.cpp,8.54,0,0,0,,no series on record
+src/core/StreamingDeleteByView.cpp,8.54,1,0,0,,"steps kept, nothing refused"
+src/core/WorldLineOfSightSectors.cpp,8.54,0,0,0,,no series on record
+src/skel/crossplatform.cpp,8.54,0,0,0,,no series on record
+src/audio/AudioLogicFrontEnd.cpp,8.55,0,0,0,,no series on record
+src/modelinfo/ModelIndices.h,8.55,0,0,0,,no series on record
+src/vehicles/VehicleFlying.cpp,8.55,0,0,0,,no series on record
+src/control/CarCtrlSpawn.cpp,8.6,2,0,0,,"steps kept, nothing refused"
+src/core/MenuScreensCustom.cpp,8.61,4,0,0,,"steps kept, nothing refused"
+src/control/ScriptDebug.cpp,8.64,0,0,0,,no series on record
+src/vehicles/CarDoorAnim.cpp,8.64,2,1,0,,some tries undone
+src/vehicles/VehiclePhysics.cpp,8.65,1,0,0,,"steps kept, nothing refused"
+src/renderer/SpecialFXLights.cpp,8.66,2,0,0,,"steps kept, nothing refused"
+src/peds/PedFall.cpp,8.67,1,0,0,,"steps kept, nothing refused"
+src/peds/PopulationPedCount.cpp,8.67,0,0,0,,no series on record
+src/renderer/Clouds.cpp,8.67,1,1,1,not-the-same-code:2,refused: not the same code
+src/core/ControllerKeyDown.cpp,8.7,0,0,0,,no series on record
+src/core/ControllerKeyJustDown.cpp,8.7,0,0,0,,no series on record
+src/core/GameTidyModels.cpp,8.71,0,0,0,,no series on record
+src/audio/AudioLogicVehicleOneShots.cpp,8.72,0,0,0,,no series on record
+src/collision/CollisionLineBox.cpp,8.72,0,0,0,,no series on record
+src/skel/casepath.cpp,8.73,0,0,0,,no series on record
+src/peds/PedNearby.cpp,8.75,0,0,0,,no series on record
+src/peds/PedObjective.cpp,8.77,21,6,5,,some tries undone
+src/collision/CollisionTestLine.cpp,8.79,0,0,0,not-the-same-code:1,refused: not the same code
+src/control/Script5CollectiveLocateChar.cpp,8.8,0,0,0,,no series on record
+src/core/FileLoaderObjectTypes.cpp,8.8,0,0,0,,no series on record
+src/animation/FrameUpdate.cpp,8.81,3,0,0,,"steps kept, nothing refused"
+src/audio/sampman_oal.cpp,8.81,1,0,0,,"steps kept, nothing refused"
+src/collision/CollisionTestLineBox.cpp,8.81,0,0,0,,no series on record
+src/core/ControllerButtons.cpp,8.81,0,0,0,,no series on record
+src/core/FrontEndControlsOnOff.cpp,8.81,0,0,0,,no series on record
+src/core/FrontEndControlsPictured.cpp,8.81,0,0,0,,no series on record
+src/core/PadReconcile.cpp,8.81,0,0,0,,no series on record
+src/core/StreamingDelete.cpp,8.81,3,0,0,,"steps kept, nothing refused"
+src/core/WorldCallOffChase.cpp,8.81,0,1,0,,some tries undone
+src/core/ZoneCullPoints.cpp,8.81,1,0,0,,"steps kept, nothing refused"
+src/entities/PhysicalForces.cpp,8.81,4,0,0,,"steps kept, nothing refused"
+src/math/Quaternion.cpp,8.81,0,0,0,,no series on record
+src/rw/VisibilityVehicles.cpp,8.81,0,0,0,,no series on record
+src/text/MessageNumbers.cpp,8.81,0,0,0,,no series on record
+src/control/RoadBlocks.cpp,8.82,0,0,0,,no series on record
+src/core/ControllerActionType.cpp,8.82,0,0,0,,no series on record
+src/audio/AudioLogicMissionPlay.cpp,8.83,1,0,0,,"steps kept, nothing refused"
+src/rw/RwMatFX.cpp,8.83,0,0,0,,no series on record
+src/peds/PopulationObjects.cpp,8.85,2,0,0,,"steps kept, nothing refused"
+src/audio/AudioLogicGarages.cpp,8.88,0,0,0,,no series on record
+src/control/Replay.cpp,8.88,4,0,0,,"steps kept, nothing refused"
+src/control/SceneEditCommand.cpp,8.88,0,0,0,,no series on record
+src/core/CamPed.cpp,8.88,6,2,1,,some tries undone
+src/peds/PedOnGround.cpp,8.88,0,0,0,,no series on record
+src/core/FileLoaderReloadPaths.cpp,8.9,0,0,0,,no series on record
+src/renderer/ParticleMgr.cpp,8.9,0,0,0,,no series on record
+src/vehicles/CarHydraulics.cpp,8.9,6,0,0,,"steps kept, nothing refused"
+src/objects/ObjectDamage.cpp,8.91,1,5,5,,some tries undone
+src/objects/ParticleObjectAdd.cpp,8.91,2,0,0,,"steps kept, nothing refused"
+src/control/ReplayStart.cpp,8.93,1,0,0,,"steps kept, nothing refused"
+src/entities/PhysicalSectorsAdd.cpp,8.93,0,0,0,,no series on record
+src/control/SceneEditHelpers.cpp,8.95,0,0,0,,no series on record
+src/core/ControllerSettingsFile.cpp,8.95,0,0,0,,no series on record
+src/control/PathNodes.cpp,8.96,8,3,3,,some tries undone
+src/peds/PedSetObjective.cpp,8.97,7,3,1,,some tries undone
+src/audio/AudioLogicScriptOneShot.cpp,9.0,0,0,0,,no series on record
+src/control/CarCtrlPeds.cpp,9.02,1,2,1,,some tries undone
+src/core/StreamingRequest.cpp,9.02,0,0,0,,no series on record
+src/control/SceneEditPlay.cpp,9.03,1,1,1,,some tries undone
+src/core/Radar.cpp,9.03,4,0,0,,"steps kept, nothing refused"
+src/core/mainMemory.cpp,9.04,0,0,0,,no series on record
+src/audio/AudioCollisionRatio.cpp,9.05,0,0,0,,no series on record
+src/control/ReplayPlayback.cpp,9.05,1,0,0,,"steps kept, nothing refused"
+src/core/CamDebugView.cpp,9.05,0,0,0,,no series on record
+src/core/SurfaceTable.cpp,9.05,2,0,0,,"steps kept, nothing refused"
+src/weapons/ExplosionAdd.cpp,9.05,3,1,0,,some tries undone
+src/audio/sampman_milesVolume.cpp,9.07,1,0,0,,"steps kept, nothing refused"
+src/audio/AudioLogicPedTalkGang.cpp,9.09,0,1,0,,some tries undone
+src/audio/sampman_milesPlay.cpp,9.09,0,0,0,,no series on record
+src/control/Phones.cpp,9.09,2,0,0,,"steps kept, nothing refused"
+src/control/Record.cpp,9.09,0,0,0,,no series on record
+src/control/Script4Objects.cpp,9.09,1,0,0,,"steps kept, nothing refused"
+src/control/Script5CollectiveObjective.cpp,9.09,0,0,0,,no series on record
+src/core/WorldLineOfSight.cpp,9.09,0,1,1,,"every try undone, no step gained"
+src/extras/debugmenu.h,9.09,0,0,0,,no series on record
+src/peds/PedAfterExit.cpp,9.09,0,0,0,,no series on record
+src/peds/PedSetEntityObjective.cpp,9.09,1,0,0,,"steps kept, nothing refused"
+src/renderer/GlassPane.cpp,9.09,3,0,0,,"steps kept, nothing refused"
+src/renderer/Sprite.cpp,9.09,1,0,0,,"steps kept, nothing refused"
+src/vehicles/CarBodywork.cpp,9.1,0,0,0,,no series on record
+src/control/Script5Collective.cpp,9.11,2,0,0,,"steps kept, nothing refused"
+src/core/SurfaceTableWet.cpp,9.13,0,0,0,,no series on record
+src/save/GenericGameStorageHelpers.cpp,9.13,0,0,0,,no series on record
+src/core/CameraCutscene.cpp,9.14,0,0,0,,no series on record
+src/rw/VisibilityPlugins.cpp,9.14,1,0,0,left-out-code:1 not-the-same-code:1,refused: not the same code
+src/audio/AudioLogicPedCommentPlay.cpp,9.15,0,0,0,,no series on record
+src/control/CarCtrlSteerMission.cpp,9.15,0,0,0,,no series on record
+src/core/CameraTrainNodes.cpp,9.15,0,0,0,,no series on record
+src/vehicles/Transmission.cpp,9.16,0,0,0,,no series on record
+src/weapons/BulletSniper.cpp,9.16,0,1,1,,"every try undone, no step gained"
+src/collision/CollisionLine.cpp,9.17,0,0,0,,no series on record
+src/save/GenericGameStorage.cpp,9.17,0,0,0,not-the-same-code:3,refused: not the same code
+src/animation/Bones.cpp,9.18,0,0,0,,no series on record
+src/core/WorldLineOfSightClearSectors.cpp,9.19,0,0,0,,no series on record
+src/extras/postfx.cpp,9.19,1,0,0,not-the-same-code:2,refused: not the same code
+src/core/ControllerJoyButtons.cpp,9.2,0,0,0,,no series on record
+src/save/PCSave.cpp,9.22,0,0,0,,no series on record
+src/renderer/Weather.cpp,9.23,2,1,1,,some tries undone
+src/audio/AudioQueueReleasing.cpp,9.24,0,0,0,,no series on record
+src/control/PathSearch.cpp,9.24,4,0,0,,"steps kept, nothing refused"
+src/control/Script5Save.cpp,9.24,0,0,0,,no series on record
+src/core/CamCarHeight.cpp,9.24,0,0,0,,no series on record
+src/core/FrontEndControlsChoice.cpp,9.24,0,0,0,,no series on record
+src/core/FrontendMessages.cpp,9.24,0,0,0,,no series on record
+src/core/GameRestart.cpp,9.24,0,0,0,,no series on record
+src/core/Timer.cpp,9.24,1,0,0,,"steps kept, nothing refused"
+src/control/GaragesControl.cpp,9.26,0,0,0,,no series on record
+src/peds/PedTypeFlags.cpp,9.26,0,0,0,,no series on record
+src/audio/AudioLogic.cpp,9.28,2,0,0,not-the-same-code:4,refused: not the same code
+src/control/GaragesDoorModels.cpp,9.28,0,0,0,,no series on record
+src/core/CdStream_posix.cpp,9.28,0,0,0,,no series on record
+src/peds/PlayerProcessStates.cpp,9.28,0,0,0,,no series on record
+src/control/Script5AreaChar.cpp,9.29,0,0,0,,no series on record
+src/control/Script5CollectiveLocateCar.cpp,9.29,0,0,0,,no series on record
+src/control/Script5CollectiveLocatePlayer.cpp,9.29,0,0,0,,no series on record
+src/control/Script5LocateCarOnly.cpp,9.29,0,0,0,,no series on record
+src/control/Script5LocateChar.cpp,9.29,0,0,0,,no series on record
+src/core/ControllerDefaults.cpp,9.3,0,0,0,,no series on record
+src/control/GaragesSetup.cpp,9.31,0,0,0,,no series on record
+src/core/PadReadPS2.cpp,9.31,0,0,0,,no series on record
+src/audio/AudioLogicPedCommentSetup.cpp,9.32,0,0,0,,no series on record
+src/control/Script5Area.cpp,9.32,2,0,0,,"steps kept, nothing refused"
+src/control/Script5AreaPlayer.cpp,9.32,0,0,0,,no series on record
+src/collision/CollisionDrawColoured.cpp,9.34,0,0,0,,no series on record
+src/collision/TempColModels.cpp,9.35,1,0,0,,"steps kept, nothing refused"
+src/control/Script5Locate.cpp,9.35,3,0,0,,"steps kept, nothing refused"
+src/core/AnimViewer.cpp,9.36,4,0,0,,"steps kept, nothing refused"
+src/core/StreamingConvertObject.cpp,9.36,0,0,0,,no series on record
+src/core/WorldFind.cpp,9.36,0,0,0,,no series on record
+src/vehicles/CarInput.cpp,9.36,2,1,0,,some tries undone
+src/vehicles/VehicleDamage.cpp,9.36,2,0,0,,"steps kept, nothing refused"
+src/weapons/WeaponMelee.cpp,9.36,6,0,0,,"steps kept, nothing refused"
+src/audio/AudioLogicGarageDoors.cpp,9.38,0,0,0,,no series on record
+src/audio/AudioLogicPedTalk.cpp,9.38,1,1,0,,some tries undone
+src/audio/sampman_milesBanks.cpp,9.38,1,0,0,,"steps kept, nothing refused"
+src/collision/CollisionDraw.cpp,9.38,0,0,0,,no series on record
+src/control/CarCtrlSteer.cpp,9.38,1,0,0,not-the-same-code:3,refused: not the same code
+src/control/CarCtrlTraffic.cpp,9.38,3,1,1,not-the-same-code:2,refused: not the same code
+src/control/GaragesTest.cpp,9.38,1,0,0,not-the-same-code:2,refused: not the same code
+src/control/PathLinks.cpp,9.38,13,2,1,,some tries undone
+src/control/PathPrepare.cpp,9.38,1,0,0,,"steps kept, nothing refused"
+src/control/PathSearchNodes.cpp,9.38,0,0,0,,no series on record
+src/control/PathSwitch.cpp,9.38,2,1,1,,some tries undone
+src/control/PathWander.cpp,9.38,4,0,0,,"steps kept, nothing refused"
+src/control/TrafficLightsScan.cpp,9.38,0,0,0,,no series on record
+src/core/Cam.cpp,9.38,7,0,0,,"steps kept, nothing refused"
+src/core/CamLook.cpp,9.38,0,2,0,,some tries undone
+src/core/ControllerSettingOrder.cpp,9.38,0,0,0,,no series on record
+src/core/FileLoaderObjects.cpp,9.38,0,0,0,,no series on record
+src/core/FileLoaderScene.cpp,9.38,1,1,1,,some tries undone
+src/core/Fire.cpp,9.38,8,2,2,,some tries undone
+src/core/FrontEndControlsTwoLines.cpp,9.38,0,0,0,,no series on record
+src/core/Frontend.h,9.38,0,0,0,,no series on record
+src/core/PadCamera.cpp,9.38,1,0,0,,"steps kept, nothing refused"
+src/core/PadCar.cpp,9.38,1,0,0,,"steps kept, nothing refused"
+src/core/PadOnFoot.cpp,9.38,0,0,0,,no series on record
+src/core/StreamingInit.cpp,9.38,0,0,0,,no series on record
+src/core/StreamingLoad.cpp,9.38,4,1,0,,some tries undone
+src/core/WorldFindInCubeSectors.cpp,9.38,0,1,0,,some tries undone
+src/extras/frontendoption.cpp,9.38,0,0,0,,no series on record
+src/peds/PedCarriedWeapons.cpp,9.38,0,0,0,,no series on record
+src/peds/PedInvestigate.cpp,9.38,8,1,1,,some tries undone
+src/peds/PedPhone.cpp,9.38,0,0,0,,no series on record
+src/renderer/FluffDigitalClock.cpp,9.38,0,0,0,,no series on record
+src/renderer/PointLights.cpp,9.38,3,0,0,,"steps kept, nothing refused"
+src/renderer/Shadows.cpp,9.38,0,0,0,,no series on record
+src/renderer/ShadowsStatic.cpp,9.38,2,0,0,,"steps kept, nothing refused"
+src/renderer/Sprite2d.cpp,9.38,1,0,0,,"steps kept, nothing refused"
+src/rw/Lights.cpp,9.38,0,0,0,,no series on record
+src/text/MessageInsertNumber.cpp,9.38,0,0,0,,no series on record
+src/text/MessageText.cpp,9.38,1,0,0,,"steps kept, nothing refused"
+src/vehicles/Cranes.cpp,9.38,1,1,0,,some tries undone
+src/vehicles/PlaneCesna.cpp,9.38,0,1,1,,"every try undone, no step gained"
+src/weapons/ProjectileInfo.cpp,9.38,4,1,1,,some tries undone
+src/control/Script5PadState.cpp,9.39,0,0,0,,no series on record
+src/peds/PedObjectiveTarget.cpp,9.39,0,0,0,,no series on record
+src/peds/PedType.cpp,9.39,1,0,0,,"steps kept, nothing refused"
+src/save/Date.cpp,9.39,0,0,0,,no series on record
+src/weapons/WeaponFire.cpp,9.39,3,2,2,,some tries undone
+src/audio/AudioLogicScriptPlaces.cpp,9.4,0,0,0,,no series on record
+src/audio/MusicManager.cpp,9.4,1,0,0,,"steps kept, nothing refused"
+src/control/Script5AngledArea.cpp,9.4,0,0,0,,no series on record
+src/vehicles/VehicleAccess.cpp,9.4,2,0,0,,"steps kept, nothing refused"
+src/core/CameraControlGarage.cpp,9.41,0,0,0,,no series on record
+src/core/CameraObbe.cpp,9.41,2,0,0,,"steps kept, nothing refused"
+src/core/CamAim.cpp,9.43,4,1,1,,some tries undone
+src/core/CameraControl.cpp,9.43,8,1,0,left-out-code:1 not-the-same-code:1,refused: left-out code
+src/peds/EmergencyPed.cpp,9.43,2,0,0,,"steps kept, nothing refused"
+src/rw/TexRead.cpp,9.43,1,1,1,not-the-same-code:6,refused: not the same code
+src/vehicles/CarGenProcess.cpp,9.43,0,0,0,not-the-same-code:1,refused: not the same code
+src/control/Script5LocateCharNearChar.cpp,9.44,0,0,0,,no series on record
+src/core/CameraObbeTime.cpp,9.44,1,0,0,,"steps kept, nothing refused"
+src/core/Pad.h,9.44,0,0,0,,no series on record
+src/peds/PedFormation.cpp,9.44,2,0,0,,"steps kept, nothing refused"
+src/peds/PopulationAddPed.cpp,9.44,0,0,0,,no series on record
+src/renderer/EntityLights.cpp,9.44,1,1,1,,some tries undone
+src/audio/AudioQueue.cpp,9.45,1,4,3,left-out-code:1,refused: left-out code
+src/core/PadMouseUpdate.cpp,9.45,0,0,0,,no series on record
+src/peds/PedAlignToCar.cpp,9.45,6,3,2,,some tries undone
+src/control/Script5LocatePlayerNearChar.cpp,9.47,0,0,0,,no series on record
+src/control/PhoneCalls.cpp,9.48,0,0,0,,no series on record
+src/control/ReplayRecord.cpp,9.48,1,0,0,,"steps kept, nothing refused"
+src/core/FileLoaderReloadTypes.cpp,9.48,0,0,0,,no series on record
+src/vehicles/CarHeadlights.cpp,9.48,1,0,0,,"steps kept, nothing refused"
+src/control/Script5LocateCharNearCar.cpp,9.5,0,0,0,,no series on record
+src/control/Script5LocateCharNearObject.cpp,9.5,0,0,0,,no series on record
+src/core/CameraTransition.cpp,9.5,3,0,0,,"steps kept, nothing refused"
+src/core/ControllerKeys.cpp,9.5,0,0,0,,no series on record
+src/core/WantedReport.cpp,9.5,0,0,0,,no series on record
+src/peds/PedTypeLoad.cpp,9.51,0,0,0,,no series on record
+src/vehicles/CarTankControl.cpp,9.51,0,0,0,,no series on record
+src/control/Script5LocatePlayerNearCar.cpp,9.52,0,0,0,,no series on record
+src/control/ScriptCoordinates.cpp,9.52,0,0,0,,no series on record
+src/audio/oal/StreamUpdate.cpp,9.53,0,0,0,,no series on record
+src/audio/sampman_milesChannels.cpp,9.53,1,0,0,,"steps kept, nothing refused"
+src/collision/CollisionLoad.cpp,9.53,1,0,0,,"steps kept, nothing refused"
+src/control/PhonesSave.cpp,9.53,0,0,0,,no series on record
+src/core/CameraFollow.cpp,9.53,1,0,0,,"steps kept, nothing refused"
+src/entities/PhysicalWallImpact.cpp,9.53,2,0,0,,"steps kept, nothing refused"
+src/peds/PedAI.cpp,9.53,2,0,0,,"steps kept, nothing refused"
+src/peds/PlayerNextTarget.cpp,9.53,0,0,0,,no series on record
+src/peds/PlayerTarget.cpp,9.53,2,1,1,,some tries undone
+src/peds/PlayerWeaponSwitch.cpp,9.53,0,0,0,,no series on record
+src/renderer/Coronas.cpp,9.53,3,0,0,,"steps kept, nothing refused"
+src/renderer/FluffScrollBar.cpp,9.53,3,1,1,,some tries undone
+src/renderer/ParticleAdd.cpp,9.53,2,0,0,not-the-same-code:1,refused: not the same code
+src/renderer/Renderer.cpp,9.53,3,0,0,not-the-same-code:3,refused: not the same code
+src/vehicles/CarLights.cpp,9.53,1,0,0,,"steps kept, nothing refused"
+src/weapons/BulletInfo.cpp,9.53,5,0,0,,"steps kept, nothing refused"
+src/weapons/WeaponSpread.cpp,9.53,7,2,1,,some tries undone
+src/objects/ParticleObjectSplash.cpp,9.55,0,1,0,,some tries undone
+src/peds/PedKillObjective.cpp,9.55,5,1,0,,some tries undone
+src/peds/PopulationInCar.cpp,9.55,0,0,0,,no series on record
+src/renderer/CreditsPedestrians.cpp,9.57,0,0,0,,no series on record
+src/weapons/ProjectileAdd.cpp,9.57,1,0,0,,"steps kept, nothing refused"
+src/audio/RadioDisplay.cpp,9.58,1,0,0,,"steps kept, nothing refused"
+src/collision/CollisionTestLineTriangle.cpp,9.58,0,0,0,,no series on record
+src/control/Script.cpp,9.58,3,0,0,not-the-same-code:3,refused: not the same code
+src/control/Script.h,9.58,0,0,0,,no series on record
+src/core/ControllerTextCommandKeys.cpp,9.58,0,0,0,,no series on record
+src/peds/PedLeader.cpp,9.58,4,2,1,,some tries undone
+src/peds/PedRestoreObjective.cpp,9.58,1,0,0,,"steps kept, nothing refused"
+src/weapons/ExplosionUpdate.cpp,9.58,5,2,2,,some tries undone
+src/weapons/WeaponInfo.cpp,9.58,2,0,0,,"steps kept, nothing refused"
+src/audio/AudioLogicMission.cpp,9.6,0,0,0,,no series on record
+src/control/Script2CharAsPassenger.cpp,9.6,0,0,0,,no series on record
+src/control/Script5AngledAreaChecks.cpp,9.6,0,0,0,,no series on record
+src/control/Script5AreaCharChecks.cpp,9.6,0,0,0,,no series on record
+src/control/Script5AreaChecks.cpp,9.6,0,0,0,,no series on record
+src/control/Script5LocateJudge.cpp,9.6,0,0,0,,no series on record
+src/control/Script5LocateJudgeChar.cpp,9.6,0,0,0,,no series on record
+src/control/ScriptCommands200Long.cpp,9.6,0,0,0,,no series on record
+src/control/ScriptCreateChar.cpp,9.6,0,0,0,,no series on record
+src/core/EventCrime.cpp,9.6,0,0,0,,no series on record
+src/core/PadMouse.cpp,9.6,0,0,0,,no series on record
+src/core/WantedCrimes.cpp,9.6,0,0,0,,no series on record
+src/vehicles/Heli.cpp,9.6,4,1,1,,some tries undone
+src/audio/AudioCollisionOneShot.cpp,9.63,0,0,0,,no series on record
+src/collision/CollisionTest.cpp,9.63,0,0,0,,no series on record
+src/core/ControllerMenuButtons.cpp,9.63,2,0,0,left-out-code:1,refused: left-out code
+src/core/ControllerReleaseButton.cpp,9.63,0,0,0,,no series on record
+src/objects/ParticleObjectUpdate.cpp,9.63,10,8,5,,some tries undone
+src/peds/PedFightMoves.cpp,9.63,0,0,0,,no series on record
+src/peds/PedForceStoredObjective.cpp,9.63,0,0,0,,no series on record
+src/renderer/SpecialFX.cpp,9.63,2,1,1,not-the-same-code:1,refused: not the same code
+src/animation/AnimNameCompare.cpp,9.66,0,0,0,,no series on record
+src/control/CarCtrlSteerPhysics.cpp,9.66,0,0,0,,no series on record
+src/core/Stats.cpp,9.66,1,0,0,,"steps kept, nothing refused"
+src/skel/skeleton.cpp,9.66,0,0,0,,no series on record
+src/vehicles/CarRender.cpp,9.66,2,1,0,,some tries undone
+src/animation/AnimBlendAssocGroup.cpp,9.68,0,0,0,,no series on record
+src/animation/AnimBlendSequence.cpp,9.68,0,0,0,,no series on record
+src/audio/AudioEntities.cpp,9.68,4,0,0,,"steps kept, nothing refused"
+src/audio/AudioLogicExplosions.cpp,9.68,0,0,0,,no series on record
+src/audio/AudioLogicMissionUpdate.cpp,9.68,0,0,0,,no series on record
+src/audio/RadioStation.cpp,9.68,2,0,0,not-the-same-code:2,refused: not the same code
+src/audio/oal/aldlist.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/audio/sampman_milesLoudness.cpp,9.68,0,0,0,,no series on record
+src/collision/ColPoint.h,9.68,0,0,0,,no series on record
+src/collision/ColTriangle.cpp,9.68,0,0,0,,no series on record
+src/control/CarCtrlChooseModel.cpp,9.68,0,0,0,,no series on record
+src/control/CarCtrlEmergency.cpp,9.68,2,0,0,not-the-same-code:1,refused: not the same code
+src/control/CarCtrlModels.cpp,9.68,1,0,0,,"steps kept, nothing refused"
+src/control/CarCtrlPath.cpp,9.68,2,0,0,not-the-same-code:3,refused: not the same code
+src/control/CarCtrlSteerPedals.cpp,9.68,0,0,0,,no series on record
+src/control/CarCtrlWeave.cpp,9.68,1,1,1,,some tries undone
+src/control/CarCtrlWeaveAngle.cpp,9.68,0,0,0,,no series on record
+src/control/Curves.cpp,9.68,0,1,0,,some tries undone
+src/control/GaragesCrusher.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/control/GaragesDoorPointers.cpp,9.68,0,0,0,,no series on record
+src/control/GaragesHideOut.cpp,9.68,0,0,0,,no series on record
+src/control/PathPedRoute.cpp,9.68,6,0,0,,"steps kept, nothing refused"
+src/control/PathRoadEnds.cpp,9.68,1,0,0,,"steps kept, nothing refused"
+src/control/Remote.cpp,9.68,0,0,0,,no series on record
+src/control/Restart.cpp,9.68,0,0,0,not-the-same-code:1,refused: not the same code
+src/control/Script2Sound.cpp,9.68,0,0,0,,no series on record
+src/control/Script3Commands700Long.cpp,9.68,0,0,0,,no series on record
+src/control/Script3RandomChar.cpp,9.68,0,0,0,,no series on record
+src/control/Script4PedsAndCars.cpp,9.68,1,0,0,,"steps kept, nothing refused"
+src/control/Script5AngledAreaStop.cpp,9.68,0,0,0,,no series on record
+src/control/Script5AreaCharStop.cpp,9.68,0,0,0,,no series on record
+src/control/Script5AreaPlayerStop.cpp,9.68,0,0,0,,no series on record
+src/control/Script5Debug.cpp,9.68,0,0,0,,no series on record
+src/control/Script5DebugDraw.cpp,9.68,0,0,0,,no series on record
+src/control/Script5LocateCar.cpp,9.68,0,0,0,,no series on record
+src/control/ScriptParameters.cpp,9.68,0,0,0,,no series on record
+src/core/CamCar.cpp,9.68,7,1,1,,some tries undone
+src/core/CamFreeHelpers.cpp,9.68,0,0,0,,no series on record
+src/core/CamTopDown.cpp,9.68,4,0,0,,"steps kept, nothing refused"
+src/core/CameraControlHelpers.cpp,9.68,0,0,0,,no series on record
+src/core/CameraControlModes.cpp,9.68,0,0,0,,no series on record
+src/core/CameraControlOnFoot.cpp,9.68,0,0,0,,no series on record
+src/core/CameraFade.cpp,9.68,0,0,0,,no series on record
+src/core/CameraJumpCut.cpp,9.68,0,0,0,,no series on record
+src/core/CameraSound.cpp,9.68,0,0,0,,no series on record
+src/core/CdStream_win.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/core/ControllerButtonsDriving.cpp,9.68,0,0,0,,no series on record
+src/core/ControllerConfigConflicts.cpp,9.68,0,0,0,,no series on record
+src/core/ControllerText.cpp,9.68,0,0,0,,no series on record
+src/core/EventList.cpp,9.68,3,1,1,not-the-same-code:1,refused: not the same code
+src/core/FileLoaderLevel.cpp,9.68,0,0,0,,no series on record
+src/core/FileMgr.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/core/Pad.cpp,9.68,10,2,2,,some tries undone
+src/core/Placeable.cpp,9.68,1,0,0,,"steps kept, nothing refused"
+src/core/PlayerInfo.cpp,9.68,9,1,0,,some tries undone
+src/core/StreamingSectors.cpp,9.68,1,1,0,,some tries undone
+src/core/Wanted.cpp,9.68,4,0,0,,"steps kept, nothing refused"
+src/core/World.cpp,9.68,4,0,0,,"steps kept, nothing refused"
+src/core/WorldFindColliding.cpp,9.68,0,0,0,,no series on record
+src/core/WorldFindInCube.cpp,9.68,0,0,0,,no series on record
+src/core/WorldVerticalLine.cpp,9.68,0,0,0,,no series on record
+src/core/ZoneCullIndices.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/core/Zones.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/core/mainSplash.cpp,9.68,0,0,0,,no series on record
+src/core/obrstr.cpp,9.68,0,0,0,,no series on record
+src/core/re3DebugMenu.cpp,9.68,0,0,0,,no series on record
+src/extras/custompipes.cpp,9.68,2,0,0,not-the-same-code:2,refused: not the same code
+src/extras/screendroplets.cpp,9.68,0,0,0,,no series on record
+src/math/VuVector.cpp,9.68,0,0,0,,no series on record
+src/math/maths.h,9.68,0,0,0,,no series on record
+src/peds/PedCloseCarDoor.cpp,9.68,6,5,4,,some tries undone
+src/peds/PedStartExitCar.cpp,9.68,4,0,0,,"steps kept, nothing refused"
+src/renderer/Credits.cpp,9.68,1,0,0,not-the-same-code:1,refused: not the same code
+src/renderer/FluffClocks.cpp,9.68,0,0,0,,no series on record
+src/renderer/FluffDigitalClockInit.cpp,9.68,0,0,0,,no series on record
+src/renderer/Glass.cpp,9.68,0,2,2,,"every try undone, no step gained"
+src/renderer/HudDraw.cpp,9.68,16,0,0,,"steps kept, nothing refused"
+src/renderer/MBlur.cpp,9.68,0,0,0,not-the-same-code:1,refused: not the same code
+src/renderer/ShadowsEntity.cpp,9.68,1,2,0,not-the-same-code:1,refused: not the same code
+src/renderer/ShadowsPermanent.cpp,9.68,0,0,0,,no series on record
+src/renderer/Skidmarks.cpp,9.68,2,0,0,not-the-same-code:3,refused: not the same code
+src/renderer/Sprite2dVertices.cpp,9.68,0,0,0,,no series on record
+src/renderer/Timecycle.cpp,9.68,0,0,0,,no series on record
+src/renderer/WaterLevel.cpp,9.68,0,0,0,left-out-code:2 not-the-same-code:2,refused: not the same code
+src/renderer/WaterLevelFind.cpp,9.68,0,0,0,,no series on record
+src/rw/NodeName.cpp,9.68,0,0,0,,no series on record
+src/rw/TxdStore.cpp,9.68,0,0,0,,no series on record
+src/save/DatePopulate.cpp,9.68,0,0,0,,no series on record
+src/text/Pager.cpp,9.68,1,0,0,not-the-same-code:2,refused: not the same code
+src/text/Text.cpp,9.68,2,0,0,not-the-same-code:3,refused: not the same code
+src/vehicles/CarGen.cpp,9.68,3,5,5,,some tries undone
+src/vehicles/CarSuspension.cpp,9.68,0,0,0,,no series on record
+src/vehicles/CarUpdateParts.cpp,9.68,0,0,0,,no series on record
+src/vehicles/CarUpdateWheels.cpp,9.68,0,0,0,,no series on record
+src/vehicles/CraneMilitary.cpp,9.68,0,0,0,,no series on record
+src/vehicles/CraneMilitaryCars.cpp,9.68,0,0,0,,no series on record
+src/vehicles/CraneMove.cpp,9.68,0,0,0,,no series on record
+src/vehicles/HeliUpdate.cpp,9.68,1,0,0,,"steps kept, nothing refused"
+src/vehicles/Plane.cpp,9.68,2,0,0,,"steps kept, nothing refused"
+src/vehicles/Train.cpp,9.68,2,1,0,,some tries undone
+src/vehicles/Vehicle.cpp,9.68,1,0,0,,"steps kept, nothing refused"
+src/weapons/Weapon.cpp,9.68,2,4,1,,some tries undone
+src/weapons/WeaponImpact.cpp,9.68,9,0,0,,"steps kept, nothing refused"
+src/weapons/WeaponProjectile.cpp,9.68,4,0,0,,"steps kept, nothing refused"
+src/animation/AnimManager.cpp,9.84,0,0,0,,no series on record
+src/audio/AudioLogicPedComments.cpp,9.84,1,0,0,,"steps kept, nothing refused"
+src/audio/AudioLogicVehicle.cpp,9.84,8,2,2,left-out-code:1 not-the-same-code:1,refused: not the same code
+src/audio/MusicInGameHelpers.cpp,9.84,0,0,0,,no series on record
+src/audio/sampman_milesDisc.cpp,9.84,0,0,0,,no series on record
+src/audio/sampman_milesReverb.cpp,9.84,0,1,0,,some tries undone
+src/collision/CollisionTestVerticalLineBox.cpp,9.84,0,0,0,,no series on record
+src/control/GaragesTouchOthers.cpp,9.84,0,0,0,,no series on record
+src/control/SceneEditChooseCommand.cpp,9.84,0,0,0,,no series on record
+src/control/Script4ParticleEffects.cpp,9.84,0,0,0,,no series on record
+src/control/Script5.cpp,9.84,1,1,0,not-the-same-code:5,refused: not the same code
+src/control/TrafficLightsStop.cpp,9.84,0,0,0,,no series on record
+src/core/CamCarObscured.cpp,9.84,0,0,0,,no series on record
+src/core/CamCarWeeCar.cpp,9.84,0,0,0,,no series on record
+src/core/ControllerConfig.cpp,9.84,1,0,0,,"steps kept, nothing refused"
+src/core/FileLoaderCollisionFile.cpp,9.84,0,0,0,,no series on record
+src/core/FileLoaderMapZones.cpp,9.84,0,0,0,,no series on record
+src/core/FileLoaderModels.cpp,9.84,0,0,0,,no series on record
+src/core/FileLoaderObjectModels.cpp,9.84,0,0,0,,no series on record
+src/core/ZoneCullSubway.cpp,9.84,0,0,0,,no series on record
+src/core/mainRender.cpp,9.84,0,0,0,,no series on record
+src/core/templates.h,9.84,0,0,0,,no series on record
+src/entities/PhysicalSectors.cpp,9.84,3,2,2,,some tries undone
+src/extras/custompipes_gl.cpp,9.84,0,0,0,left-out-code:2,refused: left-out code
+src/modelinfo/VehicleModelInfo.cpp,9.84,1,0,0,not-the-same-code:5,refused: not the same code
+src/peds/PedHitByCar.cpp,9.84,10,0,0,,"steps kept, nothing refused"
+src/renderer/ParticleRender.cpp,9.84,2,2,2,,some tries undone
+src/renderer/RendererEntity.cpp,9.84,1,0,0,,"steps kept, nothing refused"
+src/renderer/RendererVisibility.cpp,9.84,0,0,0,,no series on record
+src/renderer/ShadowsCast.cpp,9.84,3,2,1,,some tries undone
+src/renderer/WaterLevelVisibility.cpp,9.84,0,0,0,,no series on record
+src/rw/ClumpRead.cpp,9.84,2,0,0,not-the-same-code:2,refused: not the same code
+src/vehicles/CarUpdateEdge.cpp,9.84,0,0,0,,no series on record
+src/vehicles/CarUpdateHelpers.cpp,9.84,0,0,0,,no series on record
+src/vehicles/VehicleOccupants.cpp,9.84,2,0,0,,"steps kept, nothing refused"

@@ -26,6 +26,7 @@
 #include "CarUpdateParts.h"
 #include "CarUpdatePhysics.h"
 #include "CarUpdateFlying.h"
+#include "CarUpdateDrive.h"
 
 #pragma optimize("", off) // that's what R* did
 
@@ -150,23 +151,10 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 
 	// Count how many wheels are touching the ground
 
-	car->m_nWheelsOnGround = 0;
-	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
-	car->m_nDriveWheelsOnGround = 0;
-
-	for(i = 0; i < 4; i++){
-		UpdateWheelTimer(car, i);
-	}
+	CountWheelsOnGround(car);
 
 	float traction = FindTraction(car);
-	if(CVehicle::bCheat3)
-		traction *= 4.0f;
-
-	if(FindPlayerVehicle() && FindPlayerVehicle() == car){
-		ActivateBombOfPlayer(car);
-	}else if(situation.strongGrip1 || CVehicle::bCheat3){
-		ImproveGrip(situation.strongGrip2, traction, acceleration);
-	}
+	ImproveGripByCheatOrChase(car, situation, traction, acceleration);
 
 	static float fThrust;
 	static tWheelState WheelState[4];
@@ -246,14 +234,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 		CVector wheelFwd = car->GetForward();
 		CVector wheelRight = car->GetRight();
 
-#ifdef FIX_BUGS
-		// Not sure if this is needed, but brake usually has timestep as a factor
-		if(car->bIsHandbrakeOn)
-			brake = 20000.0f * CTimer::GetTimeStepFix();
-#else
-		if(car->bIsHandbrakeOn)
-			brake = 20000.0f;
-#endif
+		BrakeByHandbrake(car, brake);
 
 		if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] > 0.0f){
 			fThrust = FindRearWheelThrust(car, acceleration);
