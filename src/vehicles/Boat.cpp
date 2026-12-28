@@ -528,6 +528,44 @@ GetSteerFactor(CBoat *boat)
 	return steerFactor;
 }
 
+static void
+DriveWithPropeller(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor, bool onLand)
+{
+	LeaveWake(boat);
+
+	float steerFactor = GetSteerFactor(boat);
+
+	CVector propeller = GetPropellerOffset(boat);
+	CVector propellerWorld = boat->GetPosition() + propeller;
+
+	float steerSin = Sin(-boat->m_fSteerAngle * steerFactor);
+	float steerCos = Cos(-boat->m_fSteerAngle * steerFactor);
+	float waterLevel;
+	CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
+	if(propellerWorld.z-0.5f < waterLevel){
+		float propellerDepth = GetPropellerDepth(waterLevel, propellerWorld);
+		boat->bPropellerInWater = true;
+
+		if(Abs(boat->m_fGasPedal) > 0.05f){
+			CVector force = GetPropellerForce(boat, propellerDepth, steerSin, steerCos);
+			PushWithPropeller(boat, force, propeller, onLand);
+
+			// Spray some particles
+			CVector jetDir = -0.04f * force;
+			if(boat->m_fGasPedal > 0.0f){
+				if(boat->GetStatus() == STATUS_PLAYER){
+					SprayJet(boat, jetDir, splashColor, jetColor);
+				}else if((CTimer::GetFrameCounter() + boat->m_randomSeed) & 1){
+					SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
+				}
+			}
+		}else if(!onLand){
+			SteerWithoutGas(boat, propellerDepth, steerSin, propeller);
+		}
+	}else
+		boat->bPropellerInWater = false;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -608,39 +646,7 @@ CBoat::ProcessControl(void)
 
 		// Handle boat moving forward
 		if(IsUnderWay(this)){
-			LeaveWake(this);
-
-			float steerFactor = GetSteerFactor(this);
-
-			CVector propeller = GetPropellerOffset(this);
-			CVector propellerWorld = GetPosition() + propeller;
-
-			float steerSin = Sin(-m_fSteerAngle * steerFactor);
-			float steerCos = Cos(-m_fSteerAngle * steerFactor);
-			float waterLevel;
-			CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
-			if(propellerWorld.z-0.5f < waterLevel){
-				float propellerDepth = GetPropellerDepth(waterLevel, propellerWorld);
-				bPropellerInWater = true;
-
-				if(Abs(m_fGasPedal) > 0.05f){
-					CVector force = GetPropellerForce(this, propellerDepth, steerSin, steerCos);
-					PushWithPropeller(this, force, propeller, onLand);
-
-					// Spray some particles
-					CVector jetDir = -0.04f * force;
-					if(m_fGasPedal > 0.0f){
-						if(GetStatus() == STATUS_PLAYER){
-							SprayJet(this, jetDir, splashColor, jetColor);
-						}else if((CTimer::GetFrameCounter() + m_randomSeed) & 1){
-							SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
-						}
-					}
-				}else if(!onLand){
-					SteerWithoutGas(this, propellerDepth, steerSin, propeller);
-				}
-			}else
-				bPropellerInWater = false;
+			DriveWithPropeller(this, splashColor, jetColor, onLand);
 		}
 
 		// Slow down or push down boat as it approaches the world limits
