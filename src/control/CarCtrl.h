@@ -98,7 +98,7 @@ public:
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
 	static void WeaveThroughCarsSectorList(CPtrList&, const WeavingCar&, const SearchArea&, const WeaveAngles&);
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
+	static void WeaveThroughPedsSectorList(CPtrList&, const WeavingCar&, const SearchArea&, const WeaveAngles&);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
 	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float*);
 	static void WeaveForObject(CEntity*, CVehicle*, float*, float*);
