@@ -140,6 +140,12 @@ IsNearRoadblock(const CVector2D &vecDistance)
 		vecDistance.Magnitude() < ROADBLOCKDIST;
 }
 
+static bool
+ShouldPlaceRoadblock(void)
+{
+	return FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity;
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -161,7 +167,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 		if (InOrOut[nRoadblockNode])
 			continue;
 		InOrOut[nRoadblockNode] = true;
-		if (!(FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity))
+		if (!ShouldPlaceRoadblock())
 			continue;
 		CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
 		float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
