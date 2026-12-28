@@ -158,6 +158,36 @@ MakeFootstep(CPed *ped, int stepPart)
 	}
 }
 
+static void
+SplashInWater(CPed *ped, float pedSpeed)
+{
+#ifdef PC_PARTICLE
+	float particleSize = pedSpeed * 2.0f;
+
+	if (particleSize < 0.25f)
+		particleSize = 0.25f;
+
+	if (particleSize > 0.75f)
+		particleSize = 0.75f;
+
+	CVector particlePos = ped->GetPosition() + ped->GetForward() * 0.3f;
+	particlePos.z -= 1.2f;
+
+	CVector particleDir = ped->m_vecMoveSpeed * -0.75f;
+
+	particleDir.z = CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
+	CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos, particleDir, nil, 0.8f * particleSize, CRGBA(155,155,185,128), 0, 0, 0, 0);
+
+	particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
+	CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, particlePos, particleDir, nil, particleSize, CRGBA(255,255,255,255), 0, 0, 0, 0);
+#else
+	CVector particlePos = (ped->GetPosition() - 0.3f * ped->GetUp()) + ped->GetForward()*0.3f;
+	CVector particleDir = ped->m_vecMoveSpeed * 0.45f;
+	particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
+	CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos-CVector(0.0f, 0.0f, 1.2f), particleDir, nil, 0.0f, CRGBA(155, 185, 155, 255));
+#endif
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -232,31 +262,7 @@ CPed::PlayFootSteps(void)
 	if (m_nSurfaceTouched == SURFACE_WATER) {
 		float pedSpeed = CVector2D(m_vecMoveSpeed).Magnitude();
 		if (IsSplashingNow(pedSpeed)) {
-#ifdef PC_PARTICLE
-			float particleSize = pedSpeed * 2.0f;
-
-			if (particleSize < 0.25f)
-				particleSize = 0.25f;
-
-			if (particleSize > 0.75f)
-				particleSize = 0.75f;
-
-			CVector particlePos = GetPosition() + GetForward() * 0.3f;
-			particlePos.z -= 1.2f;
-
-			CVector particleDir = m_vecMoveSpeed * -0.75f;
-
-			particleDir.z = CGeneral::GetRandomNumberInRange(0.01f, 0.03f);
-			CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos, particleDir, nil, 0.8f * particleSize, CRGBA(155,155,185,128), 0, 0, 0, 0);
-
-			particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
-			CParticle::AddParticle(PARTICLE_RUBBER_SMOKE, particlePos, particleDir, nil, particleSize, CRGBA(255,255,255,255), 0, 0, 0, 0);
-#else
-			CVector particlePos = (GetPosition() - 0.3f * GetUp()) + GetForward()*0.3f;
-			CVector particleDir = m_vecMoveSpeed * 0.45f;
-			particleDir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.05f);
-			CParticle::AddParticle(PARTICLE_PED_SPLASH, particlePos-CVector(0.0f, 0.0f, 1.2f), particleDir, nil, 0.0f, CRGBA(155, 185, 155, 255));
-#endif
+			SplashInWater(this, pedSpeed);
 		}
 	}
 }
