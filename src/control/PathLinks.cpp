@@ -418,11 +418,27 @@ HasSamePosition(CTreadable *obj1, CTreadable *obj2)
 }
 
 static bool
+HasSameXOfAxes(CTreadable *obj1, CTreadable *obj2)
+{
+	return obj1->GetRight().x == obj2->GetRight().x && obj1->GetForward().x == obj2->GetForward().x && obj1->GetUp().x == obj2->GetUp().x;
+}
+
+static bool
+HasSameYOfAxes(CTreadable *obj1, CTreadable *obj2)
+{
+	return obj1->GetRight().y == obj2->GetRight().y && obj1->GetForward().y == obj2->GetForward().y && obj1->GetUp().y == obj2->GetUp().y;
+}
+
+static bool
+HasSameZOfAxes(CTreadable *obj1, CTreadable *obj2)
+{
+	return obj1->GetRight().z == obj2->GetRight().z && obj1->GetForward().z == obj2->GetForward().z && obj1->GetUp().z == obj2->GetUp().z;
+}
+
+static bool
 HasSameRotation(CTreadable *obj1, CTreadable *obj2)
 {
-	return obj1->GetRight().x == obj2->GetRight().x && obj1->GetForward().x == obj2->GetForward().x && obj1->GetUp().x == obj2->GetUp().x &&
-	       obj1->GetRight().y == obj2->GetRight().y && obj1->GetForward().y == obj2->GetForward().y && obj1->GetUp().y == obj2->GetUp().y &&
-	       obj1->GetRight().z == obj2->GetRight().z && obj1->GetForward().z == obj2->GetForward().z && obj1->GetUp().z == obj2->GetUp().z;
+	return HasSameXOfAxes(obj1, obj2) && HasSameYOfAxes(obj1, obj2) && HasSameZOfAxes(obj1, obj2);
 }
 
 static bool
