@@ -113,11 +113,21 @@ def tokens(code):
     return " ".join(re.findall(r"\w+|[^\w\s]", code))
 
 
+def before_of(old, now):
+    """{function of `now`, by its place there: its old text}. Two functions of one name are told apart by their arguments; one whose
+    arguments changed is known by its name only if there is one of that name, before and after."""
+    key = lambda f: (f.name, tokens(cppscan.blank(f.text).partition("{")[0].partition("(")[2]))  # noqa: E731
+    same, named = {key(f): f for f in old}, collections.Counter(f.name for f in old) + collections.Counter(f.name for f in now)
+    alone = {f.name: f for f in old if named[f.name] == 2 and sum(g.name == f.name for g in now) == 1}
+    return {i: cppscan.blank((same.get(key(f)) or alone[f.name]).text) for i, f in enumerate(now) if key(f) in same or f.name in alone}
+
+
 def moved_returns(before, after, known=None):
     """[(new function, why the rule does not cover it or "")] of those that took a `return` along: they have one before their
     end, and the call decides about a `return` of its caller. `known`: the classes of the old version (names.Classes)"""
-    old = {f.name: cppscan.blank(f.text) for f in cppscan.functions(before)}
-    now = [(f, cppscan.blank(f.text)) for f in cppscan.functions(after)]
+    earlier, later = cppscan.functions(before), cppscan.functions(after)
+    old, was = {f.name for f in earlier}, before_of(earlier, later)
+    now = [(f, cppscan.blank(f.text)) for f in later]
     out = []
     for f, code in now:
         if f.name in old or "{" not in code:
@@ -126,9 +136,9 @@ def moved_returns(before, after, known=None):
         if len(re.findall(r"\breturn\b", body)) < 2 and not re.search(r"\breturn\s*;", body):
             continue
         call = r"\bif\s*\(\s*(!?)\s*(?:\w+(?:\.|->|::))*%s\s*(%s)\s*\)\s*\{?\s*return\b([^;]*);" % (re.escape(f.name.split("::")[-1]), ARGS)
-        found = [(g.name, m) for g, text in now if g is not f for m in re.finditer(call, text)]
+        found = [(g.name, was.get(i), m) for i, (g, text) in enumerate(now) if g is not f for m in re.finditer(call, text)]
         if found:
-            out.append((f.name, uncovered(head, body, found, old, known)))
+            out.append((f.name, uncovered(head, body, found, known)))
     return out
 
 
@@ -184,31 +194,31 @@ def declared(code, sure=False):
     return out
 
 
-def uncovered(head, body, calls, old, known=None):
+def uncovered(head, body, calls, known=None):
     """The block has to move word by word, with one constant for every `return` in it. A static helper of a member function may
-    write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through()."""
+    write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through(). `calls`: caller, its old text, the call."""
     values = [v.strip() for v in re.findall(r"\breturn\b([^;]*);", body)]
     if len(calls) != 1:
         return "it is called %d times: only a block that moves has one call" % len(calls)
-    caller, m = calls[0]
+    caller, was, m = calls[0]
     value = m.group(3).strip()
     if m.group(1) or not re.match(r"\s*(static\s+)?bool\b", head) or not re.search(r"\breturn\s+false\s*;\s*$", body) or set(values[:-1]) != {"true"}:
         return "it has to return true where the block returned and false at its end, and the call reads if(Helper(...)) return <constant>;"
     if value and not re.match(CONSTANT + "$", value):
         return "the call returns `%s`, which is no constant" % value
-    if caller not in old:
+    if was is None:
         return "%s, which calls it, is new" % caller
     block = tokens(re.sub(r"\breturn\s+true\s*;", "return %s;" % value, body[:body.rindex("return")]))
     given, taken = m.group(2)[1:-1].split(","), re.findall(r"(\w+)\s*(?=,|$)", head[head.index("(") + 1:head.rindex(")")])
     if len(given) == len(taken) and given[0].strip() == "this" and "this" not in block.split():  # a static helper gets the object as its first parameter
-        there, cls = tokens(old[caller]), caller.split("::")[-2:-1]
+        there, cls = tokens(was), caller.split("::")[-2:-1]
         if known and cls and re.search(r"\(\s*%s\s*\*\s*(?:const\s+)?%s\s*[,)]" % (cls[0], re.escape(taken[0])), head) and " " + re.sub(r"\b%s\b" % re.escape(taken[0]), "this", block) + " " not in " " + there + " ":
             own = set(taken) | declared("{ " + block, sure=True)
             short = through(taken[0], block, there, cls[0], known, own)
             if short is not None and " " + re.sub(r"\b%s\b" % re.escape(taken[0]), "this", short) + " " in " " + re.sub(WORD % "this" + " - > ", "", there) + " ":
                 return ""
         block = re.sub(r"\b%s\b" % re.escape(taken[0]), "this", block)
-    if (" " + block + " ") not in " " + tokens(old[caller]) + " ":
+    if (" " + block + " ") not in " " + tokens(was) + " ":
         return "its block does not stand in the old %s word by word, with `return%s;` at the same places" % (caller, " " + value if value else "")
     return ""
 

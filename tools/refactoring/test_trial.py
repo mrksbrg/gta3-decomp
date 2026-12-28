@@ -165,6 +165,21 @@ class Returns(unittest.TestCase):
         self.assertEqual(trial.moved_returns(NEW, NEW), [])
         self.assertEqual(trial.moved_returns(OLD, OLD + "static bool\nB(int n)\n{\n\treturn n > 3;\n}\n"), [])
 
+    def test_two_functions_of_one_name(self):
+        other = "\nvoid\nA::Run(int n, float f)\n{\n\tRun(n);\n}\n"
+        for old, new in ((OLD + other, NEW + other), (other + OLD, other + NEW)):  # the other one before it or behind it
+            self.assertEqual(self.why(old, new), "")
+        fault = NEW.replace("k == n", "k != n")
+        self.assertIn("word by word", self.why(OLD + other, fault + other))
+        self.assertIn("word by word", self.why(other + OLD, other + fault))
+        # the block stood in the function with the other arguments: it has changed its place
+        moved = OLD.replace("A::Run(int n)", "A::Run(int n, float f)")
+        self.assertIn("word by word", self.why(moved + "\nvoid\nA::Run(int n)\n{\n\tint k = 0;\n\tLast();\n}\n", NEW + other))
+        self.assertIn("is new", self.why(OLD.replace("int n", "int m") + other, NEW + other))  # nothing tells which one it was
+
+    def test_new_arguments_of_a_single_function(self):
+        self.assertEqual(self.why(OLD, NEW.replace("A::Run(int n)", "A::Run(int n, int unused)")), "")
+
     def problem(self, new, logic=(), away=()):
         import leftout
         import logic as reader
