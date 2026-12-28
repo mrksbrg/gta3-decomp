@@ -1810,3 +1810,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
 2026-12-28,,P,CPed::CalculateNewVelocity,src/peds/PedMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-28,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs; CPed::ProcessControl is gone
