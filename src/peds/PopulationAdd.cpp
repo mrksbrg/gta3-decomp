@@ -86,6 +86,29 @@ CheckDistanceWhenVisible(bool &farEnoughToAdd, const CVector &generatedCoors, co
 	}
 }
 
+static bool
+ChooseGangOrCivilian(const CZoneInfo &zoneInfo, int decisionThreshold, uint32 &pedTypeToAdd, int32 &modelToAdd)
+{
+	int16 density = zoneInfo.copDensity;
+	for (int i = 0; i < NUM_GANGS; i++) {
+		density += zoneInfo.gangDensity[i];
+		if (decisionThreshold < density) {
+			pedTypeToAdd = PEDTYPE_GANG1 + i;
+			break;
+		}
+
+		if (i != NUM_GANGS - 1)
+			continue;
+
+		modelToAdd = CPopulation::ChooseCivilianOccupation(zoneInfo.pedGroup);
+		if (modelToAdd == -1)
+			return true;
+		pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedType;
+
+	}
+	return false;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -119,23 +142,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		pedTypeToAdd = PEDTYPE_COP;
 		modelToAdd = ChoosePolicePedOccupation();
 	} else {
-		int16 density = zoneInfo.copDensity;
-		for (int i = 0; i < NUM_GANGS; i++) {
-			density += zoneInfo.gangDensity[i];
-			if (decisionThreshold < density) {
-				pedTypeToAdd = PEDTYPE_GANG1 + i;
-				break;
-			}
-
-			if (i != NUM_GANGS - 1)
-				continue;
-
-			modelToAdd = ChooseCivilianOccupation(zoneInfo.pedGroup);
-			if (modelToAdd == -1)
-				return;
-			pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedType;
-
-		}
+		if (ChooseGangOrCivilian(zoneInfo, decisionThreshold, pedTypeToAdd, modelToAdd))
+			return;
 	}
 	if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
 		pedTypeToAdd = m_AllRandomPedsThisType;
