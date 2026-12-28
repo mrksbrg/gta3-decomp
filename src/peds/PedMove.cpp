@@ -70,6 +70,12 @@ TurnTowardsDestination(CPed *ped)
 	}
 }
 
+static bool
+IsDiagonalAngle(float angle)
+{
+	return angle > -DEGTORAD(50.0f) && angle < DEGTORAD(50.0f);
+}
+
 void
 CPed::CalculateNewVelocity(void)
 {
@@ -102,7 +108,7 @@ CPed::CalculateNewVelocity(void)
 	}
 
 	// Interestingly this part is responsible for diagonal walking.
-	if (localWalkAngle > -DEGTORAD(50.0f) && localWalkAngle < DEGTORAD(50.0f)) {
+	if (IsDiagonalAngle(localWalkAngle)) {
 		TheCamera.Cams[TheCamera.ActiveCam].m_fPlayerVelocity = pedSpeed;
 		m_moved = CVector2D(-Sin(walkAngle), Cos(walkAngle)) * pedSpeed;
 	}
@@ -123,7 +129,7 @@ CPed::CalculateNewVelocity(void)
 			newUpperLegs.yaw -= PI;
 		}
 
-		if (newUpperLegs.yaw > -DEGTORAD(50.0f) && newUpperLegs.yaw < DEGTORAD(50.0f)) {
+		if (IsDiagonalAngle(newUpperLegs.yaw)) {
 #ifdef PED_SKIN
 			if(IsClumpSkinned(GetClump())){
 /*
