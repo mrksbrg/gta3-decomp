@@ -814,6 +814,7 @@ public:
 	void Process();
 	void CheckIncrease(bool &increase);
 	void OpenSaveSlot(int saveSlot);
+	void DeleteGameOfSlot();
 	void ProcessButtonPresses();
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();

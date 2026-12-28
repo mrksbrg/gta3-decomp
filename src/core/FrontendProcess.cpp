@@ -260,6 +260,24 @@ HasShownErrorLongEnough(CMenuManager *menu)
 }
 
 void
+CMenuManager::DeleteGameOfSlot()
+{
+	if (m_nCurrScreen == MENUPAGE_DELETING) {
+		bool SlotPopulated = false;
+
+		if (PcSaveHelper.DeleteSlot(m_nCurrSaveSlot)) {
+			PcSaveHelper.PopulateSlotInfo();
+			SlotPopulated = true;
+		}
+
+		if (SlotPopulated) 
+			ChangeScreen(MENUPAGE_DELETE_SUCCESS, 0, true, false);
+		else
+			SaveLoadFileError_SetUpErrorScreen();
+	}
+}
+
+void
 CMenuManager::Process(void)
 {
 	m_bMenuStateChanged = false;
@@ -283,19 +301,7 @@ CMenuManager::Process(void)
 		LoadAllTextures();
 
 		// Set save/delete game pages.
-		if (m_nCurrScreen == MENUPAGE_DELETING) {
-			bool SlotPopulated = false;
-
-			if (PcSaveHelper.DeleteSlot(m_nCurrSaveSlot)) {
-				PcSaveHelper.PopulateSlotInfo();
-				SlotPopulated = true;
-			}
-
-			if (SlotPopulated) 
-				ChangeScreen(MENUPAGE_DELETE_SUCCESS, 0, true, false);
-			else
-				SaveLoadFileError_SetUpErrorScreen();
-		}
+		DeleteGameOfSlot();
 		if (m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS) {
 			int8 SaveSlot = PcSaveHelper.SaveSlot(m_nCurrSaveSlot);
 			PcSaveHelper.PopulateSlotInfo();
