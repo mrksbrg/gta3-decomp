@@ -238,6 +238,15 @@ CarryOutMission(CVehicle *pVehicle)
 	}
 }
 
+static void
+ChangeSirenAtTimes(CVehicle *pVehicle)
+{
+	if (pVehicle->m_bSirenOrAlarm){
+		if ((uint8)(pVehicle->m_randomSeed ^ CGeneral::GetRandomNumber()) == 0xAD)
+			pVehicle->m_nCarHornTimer = 45;
+	}
+}
+
 void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer){
@@ -277,10 +286,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 	}
 	LetFasterPlayerCatchUp(pVehicle);
 	WaitNearPlayerToKill(pVehicle);
-	if (pVehicle->m_bSirenOrAlarm){
-		if ((uint8)(pVehicle->m_randomSeed ^ CGeneral::GetRandomNumber()) == 0xAD)
-			pVehicle->m_nCarHornTimer = 45;
-	}
+	ChangeSirenAtTimes(pVehicle);
 }
 
 void CCarAI::CarHasReasonToStop(CVehicle* pVehicle)
