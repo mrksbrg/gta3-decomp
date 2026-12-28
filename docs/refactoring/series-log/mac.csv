@@ -292,3 +292,4 @@ mac-290,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 03:45
 mac-291,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 03:54,4516b404dd,6.89,10,2026-12-28 04:03,77f89a800c,9.32,kept
 mac-292,src/core/FrontEndControlsPage.cpp,smell code duplication,2026-12-28 04:04,1b6ba13a9d,8.15,3,2026-12-28 04:06,7d2eb969b0,8.28,kept
 mac-293,src/core/FrontEndControls.cpp,smell code duplication,2026-12-28 04:06,d0b89fc479,8.54,1,2026-12-28 04:07,095dc43ec5,8.54,undone
+mac-294,src/core/FrontEndControlsSlider.cpp,smell code duplication,2026-12-28 04:07,e194b2622e,8.41,,,,,open
