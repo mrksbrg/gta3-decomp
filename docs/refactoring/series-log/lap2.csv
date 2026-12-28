@@ -814,4 +814,4 @@ lap2-812,src/collision/CollisionModels.cpp,"smell one function does every kind o
 lap2-813,src/core/CamFree.cpp,smell one function moves the free camera behind a car,2026-12-28 01:35,66f0e7b37a,8.05,5,2026-12-28 01:36,f59c3986eb,8.42,kept,8.35
 lap2-814,src/core/PadRead.cpp,smell one function reads every kind of pad,2026-12-28 01:37,cbf9a12aa1,8.14,1,2026-12-28 01:41,9f7e9ca29e,8.14,undone,8.25
 lap2-815,src/core/CameraTransition.cpp,smell one function starts every kind of transition,2026-12-28 01:55,1aaa7b573b,9.5,1,2026-12-28 01:59,c183bcc513,9.2,undone,9.4
-lap2-816,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 02:08,9ea7a4caed,8.54,,,,,open,9.0
+lap2-816,src/core/PadMenu.cpp,"smell the same function stands twice, with and without the fix",2026-12-28 02:08,9ea7a4caed,8.54,2,2026-12-28 02:11,61c1855d49,8.81,undone,9.0
