@@ -4162,3 +4162,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: ManagePed is new; CPopulation::ManagePopulation differs; CPopulation::ManagePopulation is new
 2026-12-28,,E,CRunningScript::CarInAreaCheckCommand,src/control/Script5Area.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CRunningScript::CharInAreaCheckCommand,src/control/Script5AreaChar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CRunningScript::PlayerInAreaCheckCommand,src/control/Script5AreaPlayer.cpp,identical,19.44.35230,d06a7ceb3560,
