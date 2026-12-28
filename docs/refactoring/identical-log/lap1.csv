@@ -1873,3 +1873,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,ChangeVideoMode,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,ChangeAspectRatio,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,ChangeShownValue,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,PlaySoundOfSlider,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
