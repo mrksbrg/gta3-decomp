@@ -202,26 +202,26 @@ CPed::ProcessBuoyancy(void)
 		}
 		bIsInWater = true;
 		ApplyMoveForce(buoyancyImpulse);
-		if (!DyingOrDead()) {
-			if (ReachDryLand(this, buoyancyImpulse, color))
-				return;
-			float speedMult = 0.0f;
-			SlowDownUnderWater(this, buoyancyImpulse, speedMult);
-			if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
-				if (speedMult == 0.0f) {
-					speedMult = pow(0.9f, CTimer::GetTimeStep());
-				}
-				m_vecMoveSpeed.x *= speedMult;
-				m_vecMoveSpeed.y *= speedMult;
-				if (m_vecMoveSpeed.z >= -0.1f) {
-					if (m_vecMoveSpeed.z < -0.04f)
-						m_vecMoveSpeed.z = -0.02f;
-				} else {
-					SplashIntoWater(this, color, nGenerateRaindrops, nGenerateWaterCircles);
-				}
-			}
-		} else
+		if (DyingOrDead())
 			return;
+
+		if (ReachDryLand(this, buoyancyImpulse, color))
+			return;
+		float speedMult = 0.0f;
+		SlowDownUnderWater(this, buoyancyImpulse, speedMult);
+		if (buoyancyImpulse.z / m_fMass > GRAVITY * 0.25f * CTimer::GetTimeStep()) {
+			if (speedMult == 0.0f) {
+				speedMult = pow(0.9f, CTimer::GetTimeStep());
+			}
+			m_vecMoveSpeed.x *= speedMult;
+			m_vecMoveSpeed.y *= speedMult;
+			if (m_vecMoveSpeed.z >= -0.1f) {
+				if (m_vecMoveSpeed.z < -0.04f)
+					m_vecMoveSpeed.z = -0.02f;
+			} else {
+				SplashIntoWater(this, color, nGenerateRaindrops, nGenerateWaterCircles);
+			}
+		}
 	} else
 		bTouchingWater = false;
 
