@@ -306,19 +306,25 @@ CMenuPage::GoUpMenuOnPage(void)
 	SelectPreviousControl(this);
 }
 
+static void
+SelectNextControl(CMenuPage *page)
+{
+	if(page->m_pCurrentControl == nil)
+		return;
+	page->m_pCurrentControl->DeactivateMenu();
+	do{
+		if(page->m_cursor == page->m_numControls-1)
+			page->m_cursor = 0;
+		else
+			page->m_cursor++;
+		page->m_pCurrentControl = page->m_controls[page->m_cursor];
+	}while(!page->m_pCurrentControl->GoFirst());
+}
+
 void
 CMenuPage::GoDownMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == m_numControls-1)
-			m_cursor = 0;
-		else
-			m_cursor++;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoFirst());
+	SelectNextControl(this);
 }
 
 void
@@ -332,16 +338,7 @@ void
 CMenuPage::GoRightMenuOnPage(void)
 {
 	// same as right
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == m_numControls-1)
-			m_cursor = 0;
-		else
-			m_cursor++;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoFirst());
+	SelectNextControl(this);
 }
 
 /*
