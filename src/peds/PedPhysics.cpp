@@ -34,6 +34,31 @@
 #include "Wanted.h"
 #include "SaveBuf.h"
 
+static void
+MakeRaindrops(CPed *ped, uint32 &nGenerateRaindrops)
+{
+	if (nGenerateRaindrops && CTimer::GetTimeInMilliseconds() >= nGenerateRaindrops) {
+		CVector pos = ped->GetPosition();
+		float level = 0.0f;
+		if (CWaterLevel::GetWaterLevel(pos, &level, false))
+			pos.z = level;
+
+		if (pos.z >= 0.0f) {
+#ifdef PC_PARTICLE
+			pos.z += 0.25f;
+#else
+			pos.z += 0.5f;
+#endif
+			nGenerateRaindrops = 0;
+#ifdef PC_PARTICLE
+			CParticleObject::AddObject(POBJECT_SPLASHES_AROUND, pos, CVector(0.0f, 0.0f, 0.0f), 4.5f, 1500, CRGBA(0,0,0,0), true);
+#else
+			CParticleObject::AddObject(POBJECT_SPLASHES_AROUND, pos, CVector(0.0f, 0.0f, 0.0f), 4.5f, 2500, CRGBA(0,0,0,0), true);
+#endif
+		}
+	}
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -164,26 +189,7 @@ CPed::ProcessBuoyancy(void)
 		}
 	}
 
-	if (nGenerateRaindrops && CTimer::GetTimeInMilliseconds() >= nGenerateRaindrops) {
-		CVector pos = GetPosition();
-		float level = 0.0f;
-		if (CWaterLevel::GetWaterLevel(pos, &level, false))
-			pos.z = level;
-
-		if (pos.z >= 0.0f) {
-#ifdef PC_PARTICLE
-			pos.z += 0.25f;
-#else
-			pos.z += 0.5f;
-#endif
-			nGenerateRaindrops = 0;
-#ifdef PC_PARTICLE
-			CParticleObject::AddObject(POBJECT_SPLASHES_AROUND, pos, CVector(0.0f, 0.0f, 0.0f), 4.5f, 1500, CRGBA(0,0,0,0), true);
-#else
-			CParticleObject::AddObject(POBJECT_SPLASHES_AROUND, pos, CVector(0.0f, 0.0f, 0.0f), 4.5f, 2500, CRGBA(0,0,0,0), true);
-#endif
-		}
-	}
+	MakeRaindrops(this, nGenerateRaindrops);
 }
 
 static void
