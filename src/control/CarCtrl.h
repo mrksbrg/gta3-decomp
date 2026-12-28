@@ -22,20 +22,6 @@ enum{
 #define FIX_PATHFIND_BUG
 #endif
 
-struct SearchArea
-{
-	float x_inf;
-	float y_inf;
-	float x_sup;
-	float y_sup;
-};
-
-struct SlowingCar
-{
-	CVehicle *pVehicle;
-	float *pSpeed;
-};
-
 class CCarCtrl
 {
 public:
@@ -85,7 +71,7 @@ public:
 	static bool PickNextNodeAccordingStrategy(CVehicle*);
 	static void DragCarToPoint(CVehicle*, CVector*);
 	static float FindMaximumSpeedForThisCarInTraffic(CVehicle*);
-	static void SlowCarDownForCarsSectorList(CPtrList&, const SlowingCar&, const SearchArea&, float);
+	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
 	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
