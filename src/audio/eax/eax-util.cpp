@@ -265,6 +265,17 @@ static bool IsReverbInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	return true;
 }
 
+static bool IsEchoInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if ( (lpEAX3LP->flEchoTime < EAXLISTENER_MINECHOTIME) || (lpEAX3LP->flEchoTime > EAXLISTENER_MAXECHOTIME) )
+		return false;
+
+	if ( (lpEAX3LP->flEchoDepth < EAXLISTENER_MINECHODEPTH) || (lpEAX3LP->flEchoDepth > EAXLISTENER_MAXECHODEPTH) )
+		return false;
+
+	return true;
+}
+
 /*
 	CheckEAX3LP
 	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
@@ -286,10 +297,7 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!IsReverbInRange(lpEAX3LP))
 		return false;
 
-	if ( (lpEAX3LP->flEchoTime < EAXLISTENER_MINECHOTIME) || (lpEAX3LP->flEchoTime > EAXLISTENER_MAXECHOTIME) )
-		return false;
-
-	if ( (lpEAX3LP->flEchoDepth < EAXLISTENER_MINECHODEPTH) || (lpEAX3LP->flEchoDepth > EAXLISTENER_MAXECHODEPTH) )
+	if (!IsEchoInRange(lpEAX3LP))
 		return false;
 
 	if ( (lpEAX3LP->flModulationTime < EAXLISTENER_MINMODULATIONTIME) || (lpEAX3LP->flModulationTime > EAXLISTENER_MAXMODULATIONTIME) )
