@@ -1807,3 +1807,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,G,ChatWithNearPed,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: CPed::ScanForInterestingStuff differs
 2026-12-28,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorInReach is new; CPed::LookForInterestingNodes differs; CPed::LookForInterestingNodes is gone; CVector::CVector is gone
 2026-12-28,,E,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,C,CPed::ProcessControl,src/peds/Ped.h src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-28,,P,CPed::CalculateNewVelocity,src/peds/PedMove.cpp,identical,19.44.35230,d06a7ceb3560,
