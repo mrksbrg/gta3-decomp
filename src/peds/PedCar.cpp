@@ -164,6 +164,38 @@ SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
 }
 
 static void
+ActAtCarDoor(CPed *ped, CVehicle *vehToSeek)
+{
+	vehToSeek->SetIsStatic(false);
+	if (ped->m_objective == OBJECTIVE_SOLICIT_VEHICLE) {
+		ped->SetSolicit(1000);
+	} else if (ped->m_objective == OBJECTIVE_BUY_ICE_CREAM) {
+		ped->SetBuyIceCream();
+	} else if (vehToSeek->m_nNumGettingIn < vehToSeek->m_nNumMaxPassengers + 1
+		&& vehToSeek->CanPedEnterCar()) {
+
+		switch (vehToSeek->GetStatus()) {
+			case STATUS_PLAYER:
+			case STATUS_SIMPLE:
+			case STATUS_PHYSICS:
+			case STATUS_PLAYER_DISABLED:
+				EnterOrJackCar(ped, vehToSeek);
+				break;
+			case STATUS_ABANDONED:
+				EnterAbandonedCar(ped, vehToSeek);
+				break;
+			case STATUS_WRECKED:
+				ped->SetIdle();
+				break;
+			default:
+				return;
+		}
+	} else {
+		ped->RestorePreviousState();
+	}
+}
+
+static void
 EnterReachedVehicle(CPed *ped, CVehicle *vehToSeek)
 {
 	if (vehToSeek->IsTrain()) {
@@ -171,33 +203,7 @@ EnterReachedVehicle(CPed *ped, CVehicle *vehToSeek)
 	} else {
 		ped->m_fRotationCur = ped->m_fRotationDest;
 		if (!ped->bVehEnterDoorIsBlocked) {
-			vehToSeek->SetIsStatic(false);
-			if (ped->m_objective == OBJECTIVE_SOLICIT_VEHICLE) {
-				ped->SetSolicit(1000);
-			} else if (ped->m_objective == OBJECTIVE_BUY_ICE_CREAM) {
-				ped->SetBuyIceCream();
-			} else if (vehToSeek->m_nNumGettingIn < vehToSeek->m_nNumMaxPassengers + 1
-				&& vehToSeek->CanPedEnterCar()) {
-
-				switch (vehToSeek->GetStatus()) {
-					case STATUS_PLAYER:
-					case STATUS_SIMPLE:
-					case STATUS_PHYSICS:
-					case STATUS_PLAYER_DISABLED:
-						EnterOrJackCar(ped, vehToSeek);
-						break;
-					case STATUS_ABANDONED:
-						EnterAbandonedCar(ped, vehToSeek);
-						break;
-					case STATUS_WRECKED:
-						ped->SetIdle();
-						break;
-					default:
-						return;
-				}
-			} else {
-				ped->RestorePreviousState();
-			}
+			ActAtCarDoor(ped, vehToSeek);
 		} else {
 			ped->SetMoveState(PEDMOVE_STILL);
 		}
