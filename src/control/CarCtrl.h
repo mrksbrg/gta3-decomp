@@ -22,14 +22,6 @@ enum{
 #define FIX_PATHFIND_BUG
 #endif
 
-struct CarControls
-{
-	float *pSwerve;
-	float *pAccel;
-	float *pBrake;
-	bool *pHandbrake;
-};
-
 class CCarCtrl
 {
 public:
@@ -105,7 +97,7 @@ public:
 	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, float*, float*, float*, bool*);
 	static void SteerAIBoatWithPhysics(CBoat*);
 	static float FindMaxSteerAngle(CVehicle*);
-	static void SteerAICarWithPhysicsFollowPath(CVehicle*, const CarControls&);
+	static void SteerAICarWithPhysicsFollowPath(CVehicle*, float*, float*, float*, bool*);
 	static void SteerAICarWithPhysicsHeadingForTarget(CVehicle*, CPhysical*, float, float, float*, float*, float*, bool*);
 	static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
 	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
