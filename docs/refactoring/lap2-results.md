@@ -1,10 +1,17 @@
 # Results of the checks of lane lap2
 
+**Round 46 passed** (2026-12-28 04:53), 188 of 188: campaign/lap2-35 at cea2da1f6. Nothing has to be undone.
+
+- **The seven splits are right:** bf43dcaf7, dafb55dae, 5c0521cb9, 59edca5ac, e768d27d4, c04c7d453 and f534265e2, the same compiled code and all calls in the same order.
+- **d55a53b5e stays** (the block with a `return` in code that the played build leaves out). The relaxed rule for a `return` does not cover it, but Recipe E, point 5, does: the `return` goes to the end of a `void` function, and the compiled code is identical, also with `VC_PED_PORTS` on. Compile such a step with the switch on, too, and write that into the commit.
+- **Eight steps are not proven.** All are read, no fault seen: 52abd0a38, 3fe180793, 23141c05b, 3a50da492, 9218a9ee4, f31aa4489, b2ddee5d8 and bcb9a7784. The first two are identical with `VC_PED_PORTS` on.
+- **`everyswitch.py`** compares new files of the driver with `harness.cpp` now: take the tools from campaign/win-01.
+
 **Round 45 passed** (2026-12-28 03:54), 188 of 188: campaign/lap2-34 at 6a87be8d3. Nothing has to be undone.
 
 - **The five splits of `CarAI.cpp` are right,** 77193124f, 43effe450, d5fd39ca3, b156be7bd and 7cb318b99: the same compiled code, and all calls in the same order.
 - **Seven steps are not proven.** All are read, no fault seen: 6236515e5, 4aede4418, 11b9f1344, a93641754, 6a379426d, cdc0053fb and d8d69f54c.
-- **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check will compare new files of the driver with `harness.cpp`; take the tools again when they come.
+- **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check compares new files of the driver with `harness.cpp` now.
 
 **`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.
 
@@ -57,6 +64,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-28 04:53 PASSED, round 46: campaign/lap2-35 at cea2da1f6, together with campaign/win-45, as campaign/win-46 at b1f379b5faaa4578b01f60f32400c2fed4920086, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree d91f3d8411eb0b43d0983d02898d8adf4b9ab91b
 - 2026-12-28 03:54 PASSED, round 45: campaign/lap2-34 at 6a87be8d3, together with campaign/win-44, as campaign/win-45 at f274c777ea4366958498fd6db1716847324d7237, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree ad0e4c54cd2973f02bf7337887d8d3f2eb9436e0
 - 2026-12-28 00:46 PASSED, round 42: campaign/mac-05 at b3a1aefbd (with master as 0204cccc2d) and campaign/lap2-33 at 5c6ee59f0e, merged together with master 0ea8145d51, 183 of 183, the merged src/ is tree d29b5d1f82d45ded51780536865e06ac3cc626bd
 - 2026-12-27 14:57 PASSED: campaign/mac-05 at d1a83cab8 and campaign/lap2-32 at bd530a88f, merged together with master f7680f34d without b5209ba9c (together c8d2048c5), 183 of 183, the merged src/ is tree a7c6e603997665f4159e5180d338785231dc25b0
@@ -388,3 +396,11 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `b156be7bdcbd1584ce98dccfadab70318ea4aa8c` | refactor(CarAI): split src/control/CarAIChase.cpp, src/control/CarAIChase.h off | identical code | passed |
 | `7cb318b9902b8dcfa39de03df1e64186e5e0fd74` | refactor(CarAI): split src/control/CarAIDestination.cpp, src/control/CarAIDestination.h off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..f274c777ea4366958498fd6db1716847324d7237` | 382 commits | all 188 runs, merged with master only | passed |
+| `bf43dcaf765bf027ae717b1d71d2f574f985f895` | refactor(CopPed): split src/peds/CopPursuit.cpp off | identical code | passed |
+| `dafb55dae28f281c329fe1da98da312ec74a2700` | refactor(CopPed): split src/peds/CopControl.cpp off | identical code | passed |
+| `5c0521cb9f5b6f09e91f11dc552ff4c76434f622` | refactor(CopPed): split src/peds/CopAI.cpp off | identical code | passed |
+| `59edca5ac0f97f9a069dc1e05bf79dc4df1b4a46` | refactor(Pickups): split src/control/PacManPickups.cpp off | identical code | passed |
+| `e768d27d4e62c78a48405c7bd91e698c5ae08512` | refactor(Pickups): split src/control/PickupEffects.cpp off | identical code | passed |
+| `c04c7d4537526d9057fd648279ddb7fcbcb68ed2` | refactor(Pickups): split src/control/Pickup.cpp off | identical code | passed |
+| `f534265e23eecda723a4c99c640aff8c3aa279f2` | refactor(CivilianPed): split src/peds/CivilianAI.cpp off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..b1f379b5faaa4578b01f60f32400c2fed4920086` | 453 commits | all 188 runs, merged with master only | passed |
