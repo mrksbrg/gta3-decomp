@@ -127,6 +127,17 @@ FollowPedAsChosen(CCam *cam, const CVector &CameraTarget, float TargetOrientatio
 		cam->Process_FollowPed(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
 }
 
+static void
+FollowCarAsChosen(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
+{
+#ifdef FREE_CAM
+	if(CCamera::bFreeCam && !CVehicle::bCheat5)
+		cam->Process_FollowCar_SA(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+	else
+#endif
+		cam->Process_Cam_On_A_String(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+}
+
 void
 CCam::Process(void)
 {
@@ -206,12 +217,7 @@ CCam::Process(void)
 		Process_FlyBy(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
 		break;
 	case MODE_CAM_ON_A_STRING:
-#ifdef FREE_CAM
-		if(CCamera::bFreeCam && !CVehicle::bCheat5)
-			Process_FollowCar_SA(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
-		else
-#endif
-			Process_Cam_On_A_String(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
+		FollowCarAsChosen(this, CameraTarget, TargetOrientation, TargetSpeedVar);
 		break;
 	case MODE_REACTION:
 		Process_ReactionCam(CameraTarget, TargetOrientation, SpeedVar, TargetSpeedVar);
