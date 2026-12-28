@@ -820,4 +820,4 @@ lap2-818,src/control/ReplayRecord.cpp,smell one function counts the room for eve
 lap2-819,src/core/CameraProcess.cpp,smell one function moves the camera from one view to the next,2026-12-28 02:44,65814d409c,6.38,2,2026-12-28 02:50,d5c3c207c2,6.03,undone,6.82
 lap2-820,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 02:50,2eb222d647,4.04,8,2026-12-28 02:56,770d5e191c,4.92,kept,4.9
 lap2-821,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 03:02,7cb318b990,7.11,7,2026-12-28 03:05,b480e83f74,7.62,kept,7.55
-lap2-822,src/peds/CopPed.cpp,"smell one function decides everything that a cop does, and many conditions have no name",2026-12-28 03:13,6a87be8d3d,4.33,,,,,open,5.9
+lap2-822,src/peds/CopPed.cpp,"smell one function decides everything that a cop does, and many conditions have no name",2026-12-28 03:13,6a87be8d3d,4.33,17,2026-12-28 03:25,c839095032,6.6,kept,5.9
