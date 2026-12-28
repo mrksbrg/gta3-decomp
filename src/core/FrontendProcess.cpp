@@ -278,6 +278,19 @@ CMenuManager::DeleteGameOfSlot()
 }
 
 void
+CMenuManager::SaveGameOfSlot()
+{
+	if (m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS) {
+		int8 SaveSlot = PcSaveHelper.SaveSlot(m_nCurrSaveSlot);
+		PcSaveHelper.PopulateSlotInfo();
+		if (SaveSlot)
+			ChangeScreen(MENUPAGE_SAVE_SUCCESSFUL, 0, true, false);
+		else
+			SaveLoadFileError_SetUpErrorScreen();
+	}
+}
+
+void
 CMenuManager::Process(void)
 {
 	m_bMenuStateChanged = false;
@@ -302,14 +315,7 @@ CMenuManager::Process(void)
 
 		// Set save/delete game pages.
 		DeleteGameOfSlot();
-		if (m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS) {
-			int8 SaveSlot = PcSaveHelper.SaveSlot(m_nCurrSaveSlot);
-			PcSaveHelper.PopulateSlotInfo();
-			if (SaveSlot)
-				ChangeScreen(MENUPAGE_SAVE_SUCCESSFUL, 0, true, false);
-			else
-				SaveLoadFileError_SetUpErrorScreen();
-		}
+		SaveGameOfSlot();
 		LoadGameOfSlot(this);
 
 		ProcessButtonPresses();
