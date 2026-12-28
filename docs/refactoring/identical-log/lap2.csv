@@ -4045,3 +4045,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,FindTargetOfCatalina,src/vehicles/Heli.cpp src/vehicles/HeliCatalina.cpp src/vehicles/HeliCatalina.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,FindPositionOnPath,src/vehicles/Plane.cpp src/vehicles/PlanePath.cpp src/vehicles/PlanePath.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullHidden.cpp src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,C,CVehicle::FlyingControl,src/vehicles/Vehicle.h src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyingControl differs; CVehicle::FlyingControl is new
