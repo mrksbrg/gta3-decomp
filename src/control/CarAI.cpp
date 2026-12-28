@@ -301,6 +301,14 @@ ShouldTakeRoads(CVehicle *pVehicle, float distance)
 }
 
 static void
+TakeRoads(CVehicle *pVehicle, eCarMission straightMission, eCarMission roadMission)
+{
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
+		straightMission : roadMission;
+}
+
+static void
 DriveStraightToPlace(CVehicle *pVehicle)
 {
 	float distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
@@ -311,9 +319,7 @@ DriveStraightToPlace(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 	}
 	else if (ShouldTakeRoads(pVehicle, distance)){
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
-			MISSION_GOTOCOORDS_STRAIGHT : MISSION_GOTOCOORDS;
+		TakeRoads(pVehicle, MISSION_GOTOCOORDS_STRAIGHT, MISSION_GOTOCOORDS);
 	}
 }
 
@@ -339,9 +345,7 @@ DriveStraightToExactPlace(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 	}
 	else if (ShouldTakeRoads(pVehicle, distance)) {
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		pVehicle->AutoPilot.m_nCarMission = (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, pVehicle->AutoPilot.m_vecDestinationCoors, true)) ?
-			MISSION_GOTO_COORDS_STRAIGHT_ACCURATE : MISSION_GOTOCOORDS_ACCURATE;
+		TakeRoads(pVehicle, MISSION_GOTO_COORDS_STRAIGHT_ACCURATE, MISSION_GOTOCOORDS_ACCURATE);
 	}
 }
 
