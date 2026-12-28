@@ -323,6 +323,23 @@ CPed::LookForSexyPeds(void)
 	m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
 }
 
+static void
+InvestigateAttractor(CPed *ped, C2dEffect *effect, const CVector2D &effectPos, float angleToFace)
+{
+	switch (effect->attractor.type) {
+		case ATTRACTORTYPE_ICECREAM:
+			ped->SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
+			break;
+		case ATTRACTORTYPE_STARE:
+			ped->SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f,
+								CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500),
+								angleToFace);
+			break;
+		default:
+			break;
+	}
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -449,17 +466,6 @@ CPed::LookForInterestingNodes(void)
 	}
 
 	CVector2D effectPos = *objMat * effect->pos;
-	switch (effect->attractor.type) {
-		case ATTRACTORTYPE_ICECREAM:
-			SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
-			break;
-		case ATTRACTORTYPE_STARE:
-			SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f,
-								CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500),
-								angleToFace);
-			break;
-		default:
-			return true;
-	}
+	InvestigateAttractor(this, effect, effectPos, angleToFace);
 	return true;
 }
