@@ -430,6 +430,20 @@ JoinChase(CVehicle *pVehicle)
 }
 
 static void
+ReverseAndHonk(CVehicle *pVehicle)
+{
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+	if (IsOnMission(pVehicle))
+		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1500;
+	else
+		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 750;
+	pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+	if (pVehicle->VehicleCreatedBy == RANDOM_VEHICLE)
+		pVehicle->AutoPilot.m_nDrivingStyle = Max(DRIVINGSTYLE_AVOID_CARS, pVehicle->AutoPilot.m_nDrivingStyle);
+	pVehicle->PlayCarHorn();
+}
+
+static void
 ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 {
 	if (pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
@@ -440,15 +454,7 @@ ReverseWhenStuck(CVehicle *pVehicle, float flatSpeed)
 					if (CTimer::GetTimeInMilliseconds() - pVehicle->m_nLastTimeCollided > 500)
 						pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 					if (flatSpeed < SQR(0.018f) && CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nAntiReverseTimer > 2000){
-						pVehicle->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-						if (IsOnMission(pVehicle))
-							pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1500;
-						else
-							pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 750;
-						pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-						if (pVehicle->VehicleCreatedBy == RANDOM_VEHICLE)
-							pVehicle->AutoPilot.m_nDrivingStyle = Max(DRIVINGSTYLE_AVOID_CARS, pVehicle->AutoPilot.m_nDrivingStyle);
-						pVehicle->PlayCarHorn();
+						ReverseAndHonk(pVehicle);
 					}
 				}
 			}
