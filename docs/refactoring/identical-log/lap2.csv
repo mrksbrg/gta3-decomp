@@ -3997,3 +3997,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,HitRunningPed,src/peds/PedFightHit.cpp src/peds/PedFightHitRunning.cpp src/peds/PedFightHitRunning.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CShadows::StoreShadowToBeRendered,src/renderer/Shadows.cpp src/renderer/ShadowsStore.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CDarkel::StartFrenzy,src/control/Darkel.cpp src/control/DarkelStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp src/core/StreamingLoadAll.cpp,identical,19.44.35230,d06a7ceb3560,
