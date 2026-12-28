@@ -130,6 +130,17 @@ WaitWhenFar(CCamera *camera, bool &setWait)
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+static void
+SetAxesAcross(const CVector &CamFront, CVector &CamUp, CVector &CamRight)
+{
+	CamRight = CrossProduct(CamFront, CamUp);
+	CamRight.Normalise();
+	CamUp = CrossProduct(CamRight, CamFront);
+	CamUp.Normalise();
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -270,10 +281,7 @@ CCamera::Process(void)
 			CamFront.Normalise();
 			CamUp = CVector(0.0f, 0.0f, 1.0f);
 			CamUp.Normalise();
-			CamRight = CrossProduct(CamFront, CamUp);
-			CamRight.Normalise();
-			CamUp = CrossProduct(CamRight, CamFront);
-			CamUp.Normalise();
+			SetAxesAcross(CamFront, CamUp, CamRight);
 		}else{
 			CamFront.x = Cos(Alpha) * Sin(Beta);
 			CamFront.y = Cos(Alpha) * -Cos(Beta);
@@ -281,10 +289,7 @@ CCamera::Process(void)
 			CamFront.Normalise();
 			CamUp = inter*Cams[ActiveCam].Up + (1.0f-inter)*Cams[(ActiveCam+1)%2].Up;
 			CamUp.Normalise();
-			CamRight = CrossProduct(CamFront, CamUp);
-			CamRight.Normalise();
-			CamUp = CrossProduct(CamRight, CamFront);
-			CamUp.Normalise();
+			SetAxesAcross(CamFront, CamUp, CamRight);
 		}
 #else
 		float fractionInter = FindFractionOfTransition(this);
