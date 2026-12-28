@@ -181,17 +181,18 @@ GetPaceToSeek(CPed *ped, float seekPosDist)
 static void
 SlowDownToTurn(CPed *ped, float neededTurn, float seekPosDist, eMoveState &nextMove)
 {
-	if (neededTurn > HALFPI) {
-		if (seekPosDist >= 1.0f) {
-			if (seekPosDist < 2.0f) {
-				if (ped->bIsRunning)
-					nextMove = PEDMOVE_RUN;
-				else
-					nextMove = PEDMOVE_WALK;
-			}
-		} else {
-			nextMove = PEDMOVE_STILL;
+	if (!(neededTurn > HALFPI))
+		return;
+
+	if (seekPosDist >= 1.0f) {
+		if (seekPosDist < 2.0f) {
+			if (ped->bIsRunning)
+				nextMove = PEDMOVE_RUN;
+			else
+				nextMove = PEDMOVE_WALK;
 		}
+	} else {
+		nextMove = PEDMOVE_STILL;
 	}
 }
 
