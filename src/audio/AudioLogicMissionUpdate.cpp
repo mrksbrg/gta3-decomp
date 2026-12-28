@@ -65,11 +65,19 @@ UpdatePoliceMissionAudio(cAudioManager *manager, uint8 &nCheckPlayingDelay)
 	}
 }
 
+#ifdef GTA_PS2
+static bool
+IsMissionChannelFree(cAudioManager *manager)
+{
+	return !SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO) && !manager->m_bIsPaused && !manager->m_bWasPaused;
+}
+#endif
+
 static void
 UpdatePlayingMissionAudio(cAudioManager *manager)
 {
 #ifdef GTA_PS2
-	if (!SampleManager.GetChannelUsedFlag(CHANNEL_MISSION_AUDIO) && !manager->m_bIsPaused && !manager->m_bWasPaused) {
+	if (IsMissionChannelFree(manager)) {
 #else
 	if (HasMissionAudioEnded(manager)) {
 #endif
