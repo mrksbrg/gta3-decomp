@@ -249,6 +249,15 @@ ClickAction(CMenuManager *menu, int i)
 		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
 }
 
+static void
+SelectColumn(CMenuManager *menu, int column)
+{
+	if (menu->m_nSelectedContSetupColumn != column && menu->m_nCurrExLayer == HOVEROPTION_LIST)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+	menu->m_nSelectedContSetupColumn = column;
+}
+
 void
 CMenuManager::HoverColumn()
 {
@@ -257,19 +266,13 @@ CMenuManager::HoverColumn()
 #else
 	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
 #endif
-		if (m_nSelectedContSetupColumn != CONTSETUP_PED_COLUMN && m_nCurrExLayer == HOVEROPTION_LIST)
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-		m_nSelectedContSetupColumn = CONTSETUP_PED_COLUMN;
+		SelectColumn(this, CONTSETUP_PED_COLUMN);
 #ifdef FIX_BUGS
 	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
 #else
 	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
 #endif
-		if (m_nSelectedContSetupColumn != CONTSETUP_VEHICLE_COLUMN && m_nCurrExLayer == HOVEROPTION_LIST)
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-		m_nSelectedContSetupColumn = CONTSETUP_VEHICLE_COLUMN;
+		SelectColumn(this, CONTSETUP_VEHICLE_COLUMN);
 	}
 }
 
