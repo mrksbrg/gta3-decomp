@@ -341,3 +341,5 @@ src/vehicles/CarUpdateDrive.cpp,src/vehicles/CarUpdatePhysics.cpp,420b891ed7
 src/vehicles/CarUpdateDrive.h,src/vehicles/CarUpdatePhysics.cpp,420b891ed7
 src/control/SceneEditPlayCommands.cpp,src/control/SceneEditPlay.cpp,61ab84aa79
 src/control/SceneEditPlayCommands.h,src/control/SceneEditPlay.cpp,61ab84aa79
+src/core/FrontendOptionTexts.cpp,src/core/Frontend.cpp,c7a22cb211
+src/core/FrontendOptionTexts.h,src/core/Frontend.cpp,c7a22cb211
