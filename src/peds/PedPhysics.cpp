@@ -271,6 +271,12 @@ IsGroundAboveFeet(CPed *ped, float groundZ, bool onBoat)
 		|| onBoat && 3.12f + groundZ > ped->GetPosition().z;
 }
 
+static bool
+IsEntityBoat(CEntity *collidingEnt)
+{
+	return collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat();
+}
+
 static void
 StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoint)
 {
@@ -286,7 +292,7 @@ StandOnEntity(CPed *ped, CEntity *collidingEnt, const CColPoint &intersectionPoi
 		ped->m_pCurSurface = collidingEnt;
 		collidingEnt->RegisterReference((CEntity**)&ped->m_pCurSurface);
 		ped->m_collPoly.valid = false;
-		if (collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat()) {
+		if (IsEntityBoat(collidingEnt)) {
 			ped->bOnBoat = true;
 		} else {
 			ped->bOnBoat = false;
@@ -536,7 +542,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 	if (!bUsesCollision)
 		return 0;
 
-	if (collidingEnt->IsVehicle() && ((CVehicle*)collidingEnt)->IsBoat())
+	if (IsEntityBoat(collidingEnt))
 		collidedWithBoat = true;
 
 	// ofc we're not vehicle
