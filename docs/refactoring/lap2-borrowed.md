@@ -30,10 +30,11 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/audio/AudioQueueHelpers.cpp | feddcc183 | new | 10.00 |
 | src/audio/AudioQueueReleasing.cpp | 93d045d11 | new | 9.24 |
 | src/audio/MusicInGameHelpers.cpp | 3691a7b5e | new | 10.00 |
+| src/audio/MusicManager.cpp | 46fd16aff | 9.40 | 10.00 |
 | src/audio/PedCommentQueue.cpp | 1545cc2f8 | new | 10.00 |
 | src/audio/oal/StreamUpdate.cpp | 0f4bb5f05 | new | 9.68 |
 | src/audio/sampman_milesDisc.cpp | 15d92f477 | new | 9.84 |
-| src/audio/sampman_milesLoudness.cpp | 1dc2a1b1a | new | 9.68 |
+| src/audio/sampman_milesLoudness.cpp | 1dc2a1b1a | new | 10.00 |
 | src/audio/sampman_milesMP3List.cpp | be4f95904 | new | 8.08 |
 | src/audio/sampman_milesPlay.cpp | 38f55fb67 | new | 9.09 |
 | src/audio/sampman_milesReverb.cpp | 6e7b83af3 | new | 9.84 |
@@ -44,11 +45,11 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/collision/CollisionTestVerticalLineBox.cpp | 9e66d1c32 | new | 9.84 |
 | src/control/BuildingSwap.cpp | 8e7dc193c | new | 10.00 |
 | src/control/CarAI.cpp | 8c359bffb | 3.02 | 9.18 |
-| src/control/CarAIChase.cpp | b156be7bd | new | 8.81 |
-| src/control/CarAIDestination.cpp | 7cb318b99 | new | 9.09 |
+| src/control/CarAIChase.cpp | b156be7bd | new | 10.00 |
+| src/control/CarAIDestination.cpp | 7cb318b99 | new | 9.38 |
 | src/control/CarAIOccupants.cpp | 77193124f | new | 10.00 |
-| src/control/CarAISiren.cpp | d5fd39ca3 | new | 9.41 |
-| src/control/CarAIWanted.cpp | 43effe450 | new | 9.12 |
+| src/control/CarAISiren.cpp | d5fd39ca3 | new | 9.68 |
+| src/control/CarAIWanted.cpp | 43effe450 | new | 9.41 |
 | src/control/CarCtrlChooseModel.cpp | c2c940c7c | new | 9.68 |
 | src/control/CarCtrlSteerMission.cpp | eed7cdb72 | new | 9.15 |
 | src/control/CarCtrlSteerPedals.cpp | c8cbbb472 | new | 9.68 |
@@ -67,7 +68,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/control/GaragesScript.cpp | eec2f7944 | new | 10.00 |
 | src/control/GaragesTouch.cpp | 21bd7d95b | new | 10.00 |
 | src/control/GaragesTouchOthers.cpp | 9c7604a82 | new | 9.84 |
-| src/control/PacManPickups.cpp | 59edca5ac | new | 9.53 |
+| src/control/PacManPickups.cpp | 59edca5ac | new | 10.00 |
 | src/control/PathRoadEnds.cpp | 29cc3e090 | new | 9.68 |
 | src/control/PathSearchNodes.cpp | ca41ba965 | new | 9.38 |
 | src/control/PhoneCalls.cpp | 84f132daf | new | 9.48 |
@@ -166,7 +167,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/core/CamHeightHelpers.cpp | 05b58b740 | new | 10.00 |
 | src/core/CamHeightRoad.cpp | e161a5dfa | new | 10.00 |
 | src/core/CamPedBinding.cpp | 19bd3d9aa | new | 10.00 |
-| src/core/CamProcess.cpp | 73bf28992 | new | 8.06 |
+| src/core/CamProcess.cpp | 73bf28992 | new | 8.20 |
 | src/core/CameraControl.cpp | ad6fc489f | 3.36 | 9.43 |
 | src/core/CameraControlGarage.cpp | a85b7ac8c | new | 9.41 |
 | src/core/CameraControlHelpers.cpp | 9e5718a10 | new | 9.68 |
@@ -218,8 +219,8 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/core/PadCar.cpp | d9d134c17 | 7.78 | 9.38 |
 | src/core/PadCheats.cpp | 448a19946 | 7.91 | 8.25 |
 | src/core/PadEdit.cpp | 46103c8bf | new | 10.00 |
-| src/core/PadMenu.cpp | 46103c8bf | 8.03 | 8.54 |
-| src/core/PadMouse.cpp | d1a83cab8 | new | 9.60 |
+| src/core/PadMenu.cpp | 46103c8bf | 8.03 | 9.09 |
+| src/core/PadMouse.cpp | d1a83cab8 | new | 9.68 |
 | src/core/PadMouseUpdate.cpp | 9ec98ba2c | new | 9.45 |
 | src/core/PadOnFoot.cpp | ec43b467c | 8.81 | 9.38 |
 | src/core/PadRead.cpp | d1a83cab8 | 5.82 | 8.14 |
@@ -251,7 +252,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/core/WorldArea.cpp | 1d0ecbf3b | 8.03 | 10.00 |
 | src/core/WorldCallOffChase.cpp | 9eb11b688 | new | 8.81 |
 | src/core/WorldExplosion.cpp | ecc5bbafe | 8.90 | 10.00 |
-| src/core/WorldFind.cpp | 20d8cb3d8 | 7.30 | 9.36 |
+| src/core/WorldFind.cpp | 20d8cb3d8 | 7.30 | 9.68 |
 | src/core/WorldFindColliding.cpp | 20d8cb3d8 | new | 9.68 |
 | src/core/WorldFindInCube.cpp | 4faf79572 | 8.28 | 9.68 |
 | src/core/WorldFindInCubeSectors.cpp | 4faf79572 | new | 9.38 |
@@ -307,7 +308,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/modelinfo/ClumpModelFrames.cpp | 5c5fa09f4 | new | 10.00 |
 | src/objects/ParticleObjectSplash.cpp | ac2e746c2 | new | 9.55 |
 | src/peds/CivilianAI.cpp | f534265e2 | new | 7.80 |
-| src/peds/CivilianPed.cpp | 9a10cdee7 | 5.58 | 8.32 |
+| src/peds/CivilianPed.cpp | 9a10cdee7 | 5.58 | 8.72 |
 | src/peds/CopAI.cpp | 5c0521cb9 | new | 9.09 |
 | src/peds/CopControl.cpp | dafb55dae | new | 9.66 |
 | src/peds/CopPed.cpp | 870ca987f | 3.86 | 10.00 |
@@ -331,6 +332,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/renderer/CreditsPedestrians.cpp | 88dc3857f | new | 9.57 |
 | src/renderer/CreditsRockstar.cpp | d31c54673 | new | 10.00 |
 | src/renderer/EntityLights.cpp | 948af85a5 | new | 9.44 |
+| src/renderer/FluffAdverts.cpp | 11a65d3a0 | new | 9.36 |
 | src/renderer/FluffDigitalClock.cpp | f79b28148 | new | 9.38 |
 | src/renderer/FluffDigitalClockInit.cpp | 9559afa85 | new | 9.68 |
 | src/renderer/HudTexts.cpp | 20203b5cd | new | 10.00 |
@@ -339,7 +341,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/renderer/ParticleInitialise.cpp | 2949e2f5f | new | 8.23 |
 | src/renderer/ParticleMotion.cpp | 38ab84930 | new | 10.00 |
 | src/renderer/ParticleRender.cpp | 40e8988bd | 9.24 | 9.84 |
-| src/renderer/ParticleUpdate.cpp | a9f583a1c | 6.36 | 7.90 |
+| src/renderer/ParticleUpdate.cpp | a9f583a1c | 6.36 | 8.19 |
 | src/renderer/Shadows.cpp | 62d52cbb0 | 9.38 | 9.38 |
 | src/renderer/Sprite2dVertices.cpp | 1b673ecc3 | new | 9.68 |
 | src/renderer/WaterLevelFind.cpp | 72295eff6 | new | 9.68 |
@@ -356,7 +358,7 @@ Lent until their own lane goes on. One line per file that lane lap2 has changed,
 | src/text/MessageInsertNumber.cpp | 0882aad69 | new | 9.38 |
 | src/vehicles/CarBodywork.cpp | 5f142b435 | new | 9.10 |
 | src/vehicles/CarGenProcess.cpp | cb047c0b4 | new | 9.43 |
-| src/vehicles/CarHeadlights.cpp | 176720aba | new | 9.48 |
+| src/vehicles/CarHeadlights.cpp | 176720aba | new | 9.53 |
 | src/vehicles/CarLights.cpp | 93af0b964 | new | 9.53 |
 | src/vehicles/CarSuspension.cpp | c89bb0916 | new | 9.68 |
 | src/vehicles/CarTankControl.cpp | b3af6ca7a | new | 9.51 |
