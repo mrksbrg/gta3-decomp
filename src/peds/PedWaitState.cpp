@@ -355,6 +355,22 @@ WaitAtWall(CPed *ped)
 	}
 }
 
+static void
+WaitToTurnAround(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		ped->SetMoveState(PEDMOVE_WALK);
+		ped->m_fRotationCur = ped->m_fRotationCur + PI;
+		if (ped->m_nPedState == PED_INVESTIGATE)
+			ped->ClearInvestigateEvent();
+	}
+
+	if (ped->m_collidingThingTimer > CTimer::GetTimeInMilliseconds()) {
+		ped->m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -409,17 +425,7 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_TURN180:
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				m_nWaitState = WAITSTATE_FALSE;
-				SetMoveState(PEDMOVE_WALK);
-				m_fRotationCur = m_fRotationCur + PI;
-				if (m_nPedState == PED_INVESTIGATE)
-					ClearInvestigateEvent();
-			}
-
-			if (m_collidingThingTimer > CTimer::GetTimeInMilliseconds()) {
-				m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 2500;
-			}
+			WaitToTurnAround(this);
 			break;
 
 		case WAITSTATE_SURPRISE:
