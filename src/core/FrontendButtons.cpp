@@ -105,6 +105,19 @@ extern int hoveredBottomBarOption;
 			m_nMenuFadeAlpha = 0; \
 	} while(0)
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+LeaveCustomOption(CMenuScreenCustom::CMenuEntry &option)
+{
+	if (option.m_Action == MENUACTION_CFO_DYNAMIC)
+		if(option.m_CFODynamic->buttonPressFunc)
+			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
+
+	if (option.m_Action == MENUACTION_CFO_SELECT && option.m_CFOSelect->onlyApplyOnEnter && option.m_CFOSelect->lastSavedValue != option.m_CFOSelect->displayedValue)
+		option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue;
+}
+#endif
+
 void
 CMenuManager::ThingsToDoBeforeGoingBack()
 {
@@ -149,12 +162,7 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
 
-	if (option.m_Action == MENUACTION_CFO_DYNAMIC)
-		if(option.m_CFODynamic->buttonPressFunc)
-			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
-
-	if (option.m_Action == MENUACTION_CFO_SELECT && option.m_CFOSelect->onlyApplyOnEnter && option.m_CFOSelect->lastSavedValue != option.m_CFOSelect->displayedValue)
-		option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue;
+	LeaveCustomOption(option);
 
 	if (aScreens[m_nCurrScreen].returnPrevPageFunc) {
 		aScreens[m_nCurrScreen].returnPrevPageFunc();
