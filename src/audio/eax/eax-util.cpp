@@ -21,6 +21,14 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP);
 *
 \***********************************************************************************************/
 
+static float BlendLogarithmic(float start, float finish, float flInvRatio, float flRatio)
+{
+	if (start == finish)
+		return start;
+	else
+		return (float)exp( (log(start) * flInvRatio) + (log(finish) * flRatio) );
+}
+
 /*
 	EAX3ListenerInterpolate
 	lpStart			- Initial EAX 3 Listener parameters
@@ -62,10 +70,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 	lpResult->ulEnvironment = 26;	// (UNDEFINED environment)
 
 	// Environment Size
-	if (lpStart->flEnvironmentSize == lpFinish->flEnvironmentSize)
-		lpResult->flEnvironmentSize = lpStart->flEnvironmentSize;
-	else
-		lpResult->flEnvironmentSize = (float)exp( (log(lpStart->flEnvironmentSize) * flInvRatio) + (log(lpFinish->flEnvironmentSize) * flRatio) );
+	lpResult->flEnvironmentSize = BlendLogarithmic(lpStart->flEnvironmentSize, lpFinish->flEnvironmentSize, flInvRatio, flRatio);
 	
 	// Environment Diffusion
 	if (lpStart->flEnvironmentDiffusion == lpFinish->flEnvironmentDiffusion)
@@ -92,22 +97,13 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 		lpResult->lRoomLF = (int)( ((float)lpStart->lRoomLF * flInvRatio) + ((float)lpFinish->lRoomLF * flRatio) );
 	
 	// Decay Time
-	if (lpStart->flDecayTime == lpFinish->flDecayTime)
-		lpResult->flDecayTime = lpStart->flDecayTime;
-	else
-		lpResult->flDecayTime = (float)exp( (log(lpStart->flDecayTime) * flInvRatio) + (log(lpFinish->flDecayTime) * flRatio) );
+	lpResult->flDecayTime = BlendLogarithmic(lpStart->flDecayTime, lpFinish->flDecayTime, flInvRatio, flRatio);
 	
 	// Decay HF Ratio
-	if (lpStart->flDecayHFRatio == lpFinish->flDecayHFRatio)
-		lpResult->flDecayHFRatio = lpStart->flDecayHFRatio;
-	else
-		lpResult->flDecayHFRatio = (float)exp( (log(lpStart->flDecayHFRatio) * flInvRatio) + (log(lpFinish->flDecayHFRatio) * flRatio) );
+	lpResult->flDecayHFRatio = BlendLogarithmic(lpStart->flDecayHFRatio, lpFinish->flDecayHFRatio, flInvRatio, flRatio);
 	
 	// Decay LF Ratio
-	if (lpStart->flDecayLFRatio == lpFinish->flDecayLFRatio)
-		lpResult->flDecayLFRatio = lpStart->flDecayLFRatio;
-	else
-		lpResult->flDecayLFRatio = (float)exp( (log(lpStart->flDecayLFRatio) * flInvRatio) + (log(lpFinish->flDecayLFRatio) * flRatio) );
+	lpResult->flDecayLFRatio = BlendLogarithmic(lpStart->flDecayLFRatio, lpFinish->flDecayLFRatio, flInvRatio, flRatio);
 	
 	// Reflections
 	if (lpStart->lReflections == lpFinish->lReflections)
@@ -182,10 +178,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 		lpResult->vReverbPan.z = FinalVector.z + (flInvRatio * (StartVector.z - FinalVector.z));
 	
 	// Echo Time
-	if (lpStart->flEchoTime == lpFinish->flEchoTime)
-		lpResult->flEchoTime = lpStart->flEchoTime;
-	else
-		lpResult->flEchoTime = (float)exp( (log(lpStart->flEchoTime) * flInvRatio) + (log(lpFinish->flEchoTime) * flRatio) );
+	lpResult->flEchoTime = BlendLogarithmic(lpStart->flEchoTime, lpFinish->flEchoTime, flInvRatio, flRatio);
 	
 	// Echo Depth
 	if (lpStart->flEchoDepth == lpFinish->flEchoDepth)
@@ -194,10 +187,7 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 		lpResult->flEchoDepth = (lpStart->flEchoDepth * flInvRatio) + (lpFinish->flEchoDepth * flRatio);
 
 	// Modulation Time
-	if (lpStart->flModulationTime == lpFinish->flModulationTime)
-		lpResult->flModulationTime = lpStart->flModulationTime;
-	else
-		lpResult->flModulationTime = (float)exp( (log(lpStart->flModulationTime) * flInvRatio) + (log(lpFinish->flModulationTime) * flRatio) );
+	lpResult->flModulationTime = BlendLogarithmic(lpStart->flModulationTime, lpFinish->flModulationTime, flInvRatio, flRatio);
 	
 	// Modulation Depth
 	if (lpStart->flModulationDepth == lpFinish->flModulationDepth)
@@ -212,16 +202,10 @@ bool EAX3ListenerInterpolate(LPEAXLISTENERPROPERTIES lpStart, LPEAXLISTENERPROPE
 		lpResult->flAirAbsorptionHF = (lpStart->flAirAbsorptionHF * flInvRatio) + (lpFinish->flAirAbsorptionHF * flRatio);
 	
 	// HF Reference
-	if (lpStart->flHFReference == lpFinish->flHFReference)
-		lpResult->flHFReference = lpStart->flHFReference;
-	else
-		lpResult->flHFReference = (float)exp( (log(lpStart->flHFReference) * flInvRatio) + (log(lpFinish->flHFReference) * flRatio) );
+	lpResult->flHFReference = BlendLogarithmic(lpStart->flHFReference, lpFinish->flHFReference, flInvRatio, flRatio);
 	
 	// LF Reference
-	if (lpStart->flLFReference == lpFinish->flLFReference)
-		lpResult->flLFReference = lpStart->flLFReference;
-	else
-		lpResult->flLFReference = (float)exp( (log(lpStart->flLFReference) * flInvRatio) + (log(lpFinish->flLFReference) * flRatio) );
+	lpResult->flLFReference = BlendLogarithmic(lpStart->flLFReference, lpFinish->flLFReference, flInvRatio, flRatio);
 	
 	// Room Rolloff Factor
 	if (lpStart->flRoomRolloffFactor == lpFinish->flRoomRolloffFactor)
