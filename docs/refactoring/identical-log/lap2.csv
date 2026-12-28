@@ -4019,3 +4019,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPedMedic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,FindsRoomToLeaveCar,src/peds/PedExitCarRoom.cpp src/peds/PedExitCarRoom.h src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,DrawVehicleName,src/renderer/HudDraw.cpp src/renderer/HudNames.cpp src/renderer/HudNames.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,DrawVehicleName,src/renderer/HudNames.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudNames.cpp: DrawVehicleName differs

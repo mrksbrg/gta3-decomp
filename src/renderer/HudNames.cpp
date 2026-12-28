@@ -227,6 +227,30 @@ PrintVehicleName(float fVehicleAlpha)
 	PrintNameAtBottom(CHud::m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
 }
 
+static void
+FadeVehicleName(float &fVehicleAlpha)
+{
+	switch (CHud::m_VehicleState) {
+	case 1:
+		EndVehicleNameInTime();
+		fVehicleAlpha = 255.0f;
+		break;
+	case 2:
+		FadeNameIn(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
+		fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+		break;
+	case 3:
+		FadeNameOut(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
+		fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+		break;
+	case 4:
+		FadeOldVehicleNameOut(fVehicleAlpha);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 DrawVehicleName(void)
 {
@@ -236,25 +260,7 @@ DrawVehicleName(void)
 		StartNewVehicleName();
 
 		if (CHud::m_VehicleState) {
-			switch (CHud::m_VehicleState) {
-			case 1:
-				EndVehicleNameInTime();
-				fVehicleAlpha = 255.0f;
-				break;
-			case 2:
-				FadeNameIn(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
-				fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
-				break;
-			case 3:
-				FadeNameOut(CHud::m_VehicleState, CHud::m_VehicleFadeTimer);
-				fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
-				break;
-			case 4:
-				FadeOldVehicleNameOut(fVehicleAlpha);
-				break;
-			default:
-				break;
-			}
+			FadeVehicleName(fVehicleAlpha);
 
 #ifndef HUD_ENHANCEMENTS
 			if (!CHud::m_Message[0])
