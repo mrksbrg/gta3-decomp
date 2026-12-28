@@ -44,6 +44,20 @@ IsSeenInFirstPerson(int16 camMode)
 }
 
 static void
+TurnToPad(CPed *ped, CPad *pad0)
+{
+	int16 padWalkX = pad0->GetPedWalkLeftRight();
+	int16 padWalkY = pad0->GetPedWalkUpDown();
+	if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
+		ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -padWalkX, padWalkY);
+		ped->m_fRotationDest -= TheCamera.Orientation;
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+		ped->m_fRotationCur = ped->m_fRotationDest;
+		ped->SetHeading(ped->m_fRotationCur);
+	}
+}
+
+static void
 ProcessInTheAir(CPed *ped)
 {
 	CColPoint foundCol;
@@ -172,15 +186,7 @@ ProcessInTheAir(CPed *ped)
 		}
 	} else if ((CTimer::GetFrameCounter() + ped->m_randomSeed % 256 + 3) & 7) {
 		if (ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
-			int16 padWalkX = pad0->GetPedWalkLeftRight();
-			int16 padWalkY = pad0->GetPedWalkUpDown();
-			if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-				ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -padWalkX, padWalkY);
-				ped->m_fRotationDest -= TheCamera.Orientation;
-				ped->m_fRotationDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
-				ped->m_fRotationCur = ped->m_fRotationDest;
-				ped->SetHeading(ped->m_fRotationCur);
-			}
+			TurnToPad(ped, pad0);
 			ped->SetJump();
 			ped->m_nPedStateTimer = 0;
 			ped->m_vecHitLastPos = ped->GetPosition();
@@ -188,15 +194,7 @@ ProcessInTheAir(CPed *ped)
 			// Why? forceDir is unused after ped point.
 			forceDir = CVector(0.0f, 0.0f, 0.0f);
 		} else if (ped->IsPlayer()) {
-			int16 padWalkX = pad0->GetPedWalkLeftRight();
-			int16 padWalkY = pad0->GetPedWalkUpDown();
-			if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-				ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -padWalkX, padWalkY);
-				ped->m_fRotationDest -= TheCamera.Orientation;
-				ped->m_fRotationDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
-				ped->m_fRotationCur = ped->m_fRotationDest;
-				ped->SetHeading(ped->m_fRotationCur);
-			}
+			TurnToPad(ped, pad0);
 			CAnimBlendAssociation *jumpAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_JUMP_GLIDE);
 
 			if (!jumpAssoc)
