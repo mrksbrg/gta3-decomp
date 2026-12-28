@@ -71,12 +71,18 @@ GoIntoFirstPersonInTunnel(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+InterpolateToTopDown(CCamera *cam, bool &switchByJumpCut)
+{
+	if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
+		switchByJumpCut = false;
+}
+
 void
 InterpolateBetweenTopDownModes(CCamera *cam, int16 ReqMode, bool &switchByJumpCut)
 {
 	if(ReqMode == CCam::MODE_TOPDOWN){
-		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
-			switchByJumpCut = false;
+		InterpolateToTopDown(cam, switchByJumpCut);
 	}else if(ReqMode == CCam::MODE_TOP_DOWN_PED){
 		if(cam->Cams[cam->ActiveCam].Mode == CCam::MODE_TOPDOWN || cam->Cams[cam->ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY)
 			switchByJumpCut = false;
