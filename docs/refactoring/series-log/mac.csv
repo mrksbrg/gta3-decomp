@@ -293,4 +293,4 @@ mac-291,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 03:54,4516
 mac-292,src/core/FrontEndControlsPage.cpp,smell code duplication,2026-12-28 04:04,1b6ba13a9d,8.15,3,2026-12-28 04:06,7d2eb969b0,8.28,kept
 mac-293,src/core/FrontEndControls.cpp,smell code duplication,2026-12-28 04:06,d0b89fc479,8.54,1,2026-12-28 04:07,095dc43ec5,8.54,undone
 mac-294,src/core/FrontEndControlsSlider.cpp,smell code duplication,2026-12-28 04:07,e194b2622e,8.41,4,2026-12-28 04:10,775abe28db,9.38,kept
-mac-295,src/rw/VisibilityVehicles.cpp,smell code duplication,2026-12-28 04:12,8e114174d5,8.81,,,,,open
+mac-295,src/rw/VisibilityVehicles.cpp,smell code duplication,2026-12-28 04:12,8e114174d5,8.81,1,2026-12-28 04:14,689e3cb8e9,9.09,kept
