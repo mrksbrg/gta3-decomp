@@ -328,6 +328,12 @@ IsOnTheGround(CPed *ped)
 	return ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_GETUP;
 }
 
+static bool
+WasEnteringCar(CPed *ped)
+{
+	return ped->m_nLastPedState == PED_ENTER_CAR || ped->m_nLastPedState == PED_CARJACK;
+}
+
 void
 CPed::SetDie(AnimationId animId, float delta, float speed)
 {
@@ -357,7 +363,7 @@ CPed::SetDie(AnimationId animId, float delta, float speed)
 	}
 
 	Say(SOUND_PED_DEATH);
-	if (m_nLastPedState == PED_ENTER_CAR || m_nLastPedState == PED_CARJACK)
+	if (WasEnteringCar(this))
 		QuitEnteringCar();
 	if (!bInVehicle)
 		StopNonPartialAnims();
