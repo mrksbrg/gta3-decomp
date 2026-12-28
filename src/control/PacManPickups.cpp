@@ -204,6 +204,17 @@ DeliverPackages(float dist)
 }
 
 void
+CPacManPickups::UpdatePickupsOfFrame()
+{
+#define PACMANPICKUPS_FRAME_SPAN (4)
+	for (uint32 i = (CTimer::GetFrameCounter() % PACMANPICKUPS_FRAME_SPAN) * (NUMPACMANPICKUPS / PACMANPICKUPS_FRAME_SPAN); i < ((CTimer::GetFrameCounter() % PACMANPICKUPS_FRAME_SPAN) + 1) * (NUMPACMANPICKUPS / PACMANPICKUPS_FRAME_SPAN); i++) {
+		if (aPMPickUps[i].m_eType != PACMAN_NONE)
+			aPMPickUps[i].Update();
+	}
+#undef PACMANPICKUPS_FRAME_SPAN
+}
+
+void
 CPacManPickups::Update()
 {
 	if (FindPlayerVehicle()) {
@@ -227,12 +238,7 @@ CPacManPickups::Update()
 		}
 	}
 	if (bPMActive) {
-#define PACMANPICKUPS_FRAME_SPAN (4)
-		for (uint32 i = (CTimer::GetFrameCounter() % PACMANPICKUPS_FRAME_SPAN) * (NUMPACMANPICKUPS / PACMANPICKUPS_FRAME_SPAN); i < ((CTimer::GetFrameCounter() % PACMANPICKUPS_FRAME_SPAN) + 1) * (NUMPACMANPICKUPS / PACMANPICKUPS_FRAME_SPAN); i++) {
-			if (aPMPickUps[i].m_eType != PACMAN_NONE)
-				aPMPickUps[i].Update();
-		}
-#undef PACMANPICKUPS_FRAME_SPAN
+		UpdatePickupsOfFrame();
 	}
 }
 

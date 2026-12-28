@@ -136,6 +136,7 @@ class CPacManPickups
 	static CVector LastPickUpCoors;
 	static int PillsEatenInRace;
 	static bool bPMActive;
+	static void UpdatePickupsOfFrame();
 public:
 	static void Init(void);
 	static void Update(void);
