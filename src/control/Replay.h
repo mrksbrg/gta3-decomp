@@ -301,6 +301,7 @@ public:
 	static void Display(void) REPLAY_STUB;
 	static void TriggerPlayback(const ReplayCameraPlace &place, bool load_scene) REPLAY_STUB;
 	static void StreamAllNecessaryCarsAndPeds(void) REPLAY_STUB;
+	static void StreamCarsAndPedsOfBuffer(int slot) REPLAY_STUB;
 
 #ifndef GTA_REPLAY
 	static bool ShouldStandardCameraBeProcessed(void) { return true; }

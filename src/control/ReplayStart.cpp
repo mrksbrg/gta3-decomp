@@ -192,23 +192,28 @@ void CReplay::PlayReplayFromHD(void)
 	StreamAllNecessaryCarsAndPeds();
 }
 
+void CReplay::StreamCarsAndPedsOfBuffer(int slot)
+{
+	for (size_t offset = 0; Buffers[slot][offset] != REPLAYPACKET_END; offset += FindSizeOfPacket(Buffers[slot][offset])) {
+		switch (Buffers[slot][offset]) {
+		case REPLAYPACKET_VEHICLE:
+			CStreaming::RequestModel(((tVehicleUpdatePacket*)&Buffers[slot][offset])->mi, 0);
+			break;
+		case REPLAYPACKET_PED_HEADER:
+			CStreaming::RequestModel(((tPedHeaderPacket*)&Buffers[slot][offset])->mi, 0);
+			break;
+		default:
+			break;
+		}
+	}
+}
+
 void CReplay::StreamAllNecessaryCarsAndPeds(void)
 {
 	for (int slot = 0; slot < NUM_REPLAYBUFFERS; slot++) {
 		if (BufferStatus[slot] == REPLAYBUFFER_UNUSED)
 			continue;
-		for (size_t offset = 0; Buffers[slot][offset] != REPLAYPACKET_END; offset += FindSizeOfPacket(Buffers[slot][offset])) {
-			switch (Buffers[slot][offset]) {
-			case REPLAYPACKET_VEHICLE:
-				CStreaming::RequestModel(((tVehicleUpdatePacket*)&Buffers[slot][offset])->mi, 0);
-				break;
-			case REPLAYPACKET_PED_HEADER:
-				CStreaming::RequestModel(((tPedHeaderPacket*)&Buffers[slot][offset])->mi, 0);
-				break;
-			default:
-				break;
-			}
-		}
+		StreamCarsAndPedsOfBuffer(slot);
 	}
 	CStreaming::LoadAllRequestedModels(false);
 }
