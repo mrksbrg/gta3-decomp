@@ -285,19 +285,25 @@ CMenuPage::SetShadows(bool bDropShadows, const CRGBA &shadowColor, const CVector
 			m_controls[i]->SetShadows(bDropShadows, shadowColor, shadowOffset);
 }
 
+static void
+SelectPreviousControl(CMenuPage *page)
+{
+	if(page->m_pCurrentControl == nil)
+		return;
+	page->m_pCurrentControl->DeactivateMenu();
+	do{
+		if(page->m_cursor == 0)
+			page->m_cursor = page->m_numControls-1;
+		else
+			page->m_cursor--;
+		page->m_pCurrentControl = page->m_controls[page->m_cursor];
+	}while(!page->m_pCurrentControl->GoLast());
+}
+
 void
 CMenuPage::GoUpMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == 0)
-			m_cursor = m_numControls-1;
-		else
-			m_cursor--;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoLast());
+	SelectPreviousControl(this);
 }
 
 void
@@ -319,16 +325,7 @@ void
 CMenuPage::GoLeftMenuOnPage(void)
 {
 	// same as up
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	do{
-		if(m_cursor == 0)
-			m_cursor = m_numControls-1;
-		else
-			m_cursor--;
-		m_pCurrentControl = m_controls[m_cursor];
-	}while(!m_pCurrentControl->GoLast());
+	SelectPreviousControl(this);
 }
 
 void
