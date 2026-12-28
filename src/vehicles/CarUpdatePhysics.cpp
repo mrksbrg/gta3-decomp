@@ -164,6 +164,21 @@ RollFrontWheel(CAutomobile *car, const AxleForces &axle, const WheelDirections &
 	}
 }
 
+static void
+RollFrontWheelsOnGround(CAutomobile *car, const AxleForces &front)
+{
+	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
+		float s = Sin(car->m_fSteerAngle);
+		float c = Cos(car->m_fSteerAngle);
+		CVector wheelFwd = Multiply3x3(car->GetMatrix(), CVector(-s, c, 0.0f));
+		CVector wheelRight = Multiply3x3(car->GetMatrix(), CVector(c, s, 0.0f));
+
+		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_LEFT);
+
+		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_RIGHT);
+	}
+}
+
 void
 MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 {
@@ -227,16 +242,7 @@ MoveCarByPhysics(CAutomobile *car, float &brake, const CarSituation &situation)
 	// Process front wheels on ground
 
 	AxleForces front = { contactSpeeds, contactPoints, traction, &brake, brakeBiasFront, tractionBiasFront, WheelState, acceleration, &fThrust };
-	if(car->m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || car->m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-		float s = Sin(car->m_fSteerAngle);
-		float c = Cos(car->m_fSteerAngle);
-		CVector wheelFwd = Multiply3x3(car->GetMatrix(), CVector(-s, c, 0.0f));
-		CVector wheelRight = Multiply3x3(car->GetMatrix(), CVector(c, s, 0.0f));
-
-		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_LEFT);
-
-		RollFrontWheel(car, front, { &wheelFwd, &wheelRight }, CARWHEEL_FRONT_RIGHT);
-	}
+	RollFrontWheelsOnGround(car, front);
 
 	// Process front wheels off ground
 
