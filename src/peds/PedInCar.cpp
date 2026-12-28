@@ -631,6 +631,12 @@ PrepareCarForPed(CPed *ped, CVehicle *veh)
 		veh->m_nAlarmState = 15000;
 }
 
+static bool
+IsTakingWheel(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -698,7 +704,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 #endif
 
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK) {
+	if (IsTakingWheel(ped)) {
 		BecomeDriver(ped, veh);
 
 	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
