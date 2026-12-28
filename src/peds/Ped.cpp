@@ -646,20 +646,15 @@ void
 CPed::Idle(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor)) {
+	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor) && (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor))
+		&& m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 
-		if (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor)) {
+		CVector doorPos = GetPositionToOpenCarDoor(veh, m_vehDoor);
+		CVector doorDist = GetPosition() - doorPos;
 
-			if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
-
-				CVector doorPos = GetPositionToOpenCarDoor(veh, m_vehDoor);
-				CVector doorDist = GetPosition() - doorPos;
-
-				if (doorDist.MagnitudeSqr() < sq(0.5f)) {
-					SetMoveState(PEDMOVE_WALK);
-					return;
-				}
-			}
+		if (doorDist.MagnitudeSqr() < sq(0.5f)) {
+			SetMoveState(PEDMOVE_WALK);
+			return;
 		}
 	}
 
