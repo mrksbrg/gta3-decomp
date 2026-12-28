@@ -821,3 +821,4 @@ lap2-819,src/core/CameraProcess.cpp,smell one function moves the camera from one
 lap2-820,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 02:50,2eb222d647,4.04,8,2026-12-28 02:56,770d5e191c,4.92,kept,4.9
 lap2-821,src/control/CarAI.cpp,smell one function decides what every car does,2026-12-28 03:02,7cb318b990,7.11,7,2026-12-28 03:05,b480e83f74,7.62,kept,7.55
 lap2-822,src/peds/CopPed.cpp,"smell one function decides everything that a cop does, and many conditions have no name",2026-12-28 03:13,6a87be8d3d,4.33,17,2026-12-28 03:25,c839095032,6.6,kept,5.9
+lap2-823,src/peds/CopControl.cpp,smell one function does everything a police officer does in a frame,2026-12-28 03:32,e768d27d4e,8.38,,,,,open,9.6
