@@ -225,3 +225,5 @@ src/control/CarAIWanted.cpp,src/control/CarAI.cpp,77193124f3
 src/control/CarAISiren.cpp,src/control/CarAI.cpp,43effe4509
 src/control/CarAIChase.cpp,src/control/CarAI.cpp,d5fd39ca31
 src/control/CarAIChase.h,src/control/CarAI.cpp,d5fd39ca31
+src/control/CarAIDestination.cpp,src/control/CarAI.cpp,b156be7bdc
+src/control/CarAIDestination.h,src/control/CarAI.cpp,b156be7bdc

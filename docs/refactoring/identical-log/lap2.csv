@@ -3855,3 +3855,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,CCarAI::FindPoliceCarSpeedForWantedLevel,src/control/CarAI.cpp src/control/CarAIWanted.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CCarAI::MakeWayForCarWithSiren,src/control/CarAI.cpp src/control/CarAISiren.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,RamPlayerNearby,src/control/CarAI.cpp src/control/CarAIChase.cpp src/control/CarAIChase.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,DriveStraightToPlace,src/control/CarAI.cpp src/control/CarAIDestination.cpp src/control/CarAIDestination.h,identical,19.44.35230,d06a7ceb3560,
