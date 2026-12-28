@@ -3847,3 +3847,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,D,RamPlayerFromFarAway,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: ApproachPlayer is new; CanDriveStraightAtPlayer is gone; CCarAI::UpdateCarAI differs
 2026-12-28,,D,RamPlayerNearby,src/control/CarAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarAI.cpp: CanOfficersGetOut is gone; CountTimeBlocked is gone; IsPlayerNotDrivingOn is gone; LetOfficersOutWhenBlocked is new and 1 more
 2026-12-28,,D,RamPlayerNearby,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,StopAmbulance,src/control/CarAI.cpp,identical,19.44.35230,d06a7ceb3560,

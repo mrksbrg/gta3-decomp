@@ -104,6 +104,15 @@ IsChasingCar(CVehicle *pVehicle)
 }
 
 static void
+DriveOnWithoutSiren(CVehicle *pVehicle)
+{
+	CCarCtrl::JoinCarWithRoadSystem(pVehicle);
+	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	pVehicle->m_bSirenOrAlarm = false;
+	pVehicle->AutoPilot.m_nCruiseSpeed = 17;
+}
+
+static void
 StopAmbulance(CVehicle *pVehicle)
 {
 	float distance = 30.0f;
@@ -111,10 +120,7 @@ StopAmbulance(CVehicle *pVehicle)
 		CCarAI::TellOccupantsToLeaveCar(pVehicle);
 		pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
 	}else{
-		CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		pVehicle->m_bSirenOrAlarm = false;
-		pVehicle->AutoPilot.m_nCruiseSpeed = 17;
+		DriveOnWithoutSiren(pVehicle);
 		if (pVehicle->bIsAmbulanceOnDuty){
 			pVehicle->bIsAmbulanceOnDuty = false;
 			--CCarCtrl::NumAmbulancesOnDuty;
@@ -131,10 +137,7 @@ StopFireTruck(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
 	}
 	else {
-		CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		pVehicle->m_bSirenOrAlarm = false;
-		pVehicle->AutoPilot.m_nCruiseSpeed = 17;
+		DriveOnWithoutSiren(pVehicle);
 		if (pVehicle->bIsFireTruckOnDuty) {
 			pVehicle->bIsFireTruckOnDuty = false;
 			--CCarCtrl::NumFiretrucksOnDuty;
