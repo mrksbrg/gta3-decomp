@@ -693,6 +693,17 @@ IsLeavingDriverInTheWay(CPed *ped, CPed *driver, CVehicle *veh)
 }
 #endif
 
+static void
+TakeSeat(CPed *ped, CVehicle *veh)
+{
+	if (IsTakingWheel(ped)) {
+		BecomeDriver(ped, veh);
+
+	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		BecomePassenger(ped, veh);
+	}
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -754,12 +765,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 #endif
 
-	if (IsTakingWheel(ped)) {
-		BecomeDriver(ped, veh);
-
-	} else if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		BecomePassenger(ped, veh);
-	}
+	TakeSeat(ped, veh);
 
 	FreeCarDoor(ped, veh);
 
