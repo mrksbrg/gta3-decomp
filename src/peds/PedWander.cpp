@@ -131,6 +131,23 @@ TurnAtPathNode(CPed *ped, uint8 randVal)
 	}
 }
 
+static void
+WaitAtPathNode(CPed *ped, CPathNode *previousLastNode)
+{
+	if (ped->m_pLastPathNode == ped->m_pNextPathNode) {
+		ped->m_pNextPathNode = previousLastNode;
+		ped->SetWaitState(WAITSTATE_DOUBLEBACK, nil);
+		ped->Say(SOUND_PED_WAIT_DOUBLEBACK);
+	} else if (ThePaths.TestForPedTrafficLight(ped->m_pLastPathNode, ped->m_pNextPathNode)) {
+		ped->SetWaitState(WAITSTATE_TRAFFIC_LIGHTS, nil);
+	} else if (ThePaths.TestCrossesRoad(ped->m_pLastPathNode, ped->m_pNextPathNode)) {
+		ped->SetWaitState(WAITSTATE_CROSS_ROAD, nil);
+	} else if (ped->m_pNextPathNode == previousLastNode) {
+		ped->SetWaitState(WAITSTATE_DOUBLEBACK, nil);
+		ped->Say(SOUND_PED_WAIT_DOUBLEBACK);
+	}
+}
+
 void
 CPed::WanderPath(void)
 {
@@ -192,18 +209,7 @@ CPed::WanderPath(void)
 	}
 
 	m_nPathDir = dirToSet;
-	if (m_pLastPathNode == m_pNextPathNode) {
-		m_pNextPathNode = previousLastNode;
-		SetWaitState(WAITSTATE_DOUBLEBACK, nil);
-		Say(SOUND_PED_WAIT_DOUBLEBACK);
-	} else if (ThePaths.TestForPedTrafficLight(m_pLastPathNode, m_pNextPathNode)) {
-		SetWaitState(WAITSTATE_TRAFFIC_LIGHTS, nil);
-	} else if (ThePaths.TestCrossesRoad(m_pLastPathNode, m_pNextPathNode)) {
-		SetWaitState(WAITSTATE_CROSS_ROAD, nil);
-	} else if (m_pNextPathNode == previousLastNode) {
-		SetWaitState(WAITSTATE_DOUBLEBACK, nil);
-		Say(SOUND_PED_WAIT_DOUBLEBACK);
-	}
+	WaitAtPathNode(this, previousLastNode);
 }
 
 bool
