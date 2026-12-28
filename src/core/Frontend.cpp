@@ -661,23 +661,29 @@ UpdateSelectOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, in
 }
 #endif
 
+static bool
+IsOptionSelected(CMenuManager *menu, const char *entryName)
+{
+	return !strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, entryName);
+}
+
 static void
 UpdateHelperText(CMenuManager *menu)
 {
 	if (menu->m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
-		if(!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEA_3DH") && menu->m_nHelperTextMsgId == 1)
+		if(IsOptionSelected(menu, "FEA_3DH") && menu->m_nHelperTextMsgId == 1)
 			menu->ResetHelperText();
 	}
 	if (menu->m_nDisplayVideoMode == menu->m_nPrefsVideoMode) {
-		if (!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FED_RES") && menu->m_nHelperTextMsgId == 1)
+		if (IsOptionSelected(menu, "FED_RES") && menu->m_nHelperTextMsgId == 1)
 			menu->ResetHelperText();
 	}
 	if (menu->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-		if (!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEA_3DH"))
+		if (IsOptionSelected(menu, "FEA_3DH"))
 			menu->SetHelperText(1);
 	}
 	if (menu->m_nDisplayVideoMode != menu->m_nPrefsVideoMode) {
-		if (!strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FED_RES"))
+		if (IsOptionSelected(menu, "FED_RES"))
 			menu->SetHelperText(1);
 	}
 	if (menu->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
