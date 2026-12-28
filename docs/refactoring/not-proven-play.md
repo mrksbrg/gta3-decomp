@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 630 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 635 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -449,6 +449,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 20: `CWorld::ShutDown`, `FlushListsOfSector` in `World.cpp`, 63266937a0
 - risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
 - risk 4: `CrossesSideOfBox`, `CrossesBoxYZ` in `CollisionTestLine.cpp`, fbbd234d4d
+- risk 3: `CCollision::LoadCollisionWhenINeedIt`, `MustWaitToLoad` in `CollisionLoad.cpp`, 0414fd99f2
 
 ## 9. Where people and cars go
 
@@ -587,7 +588,28 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 11: `CreateTxdImageForVideoCard`, `ReportMissingTxdImage` in `TexRead.cpp`, a34a5b1312
 - risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
 
-## 14. The player on foot
+## 14. People in the street
+
+Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
+
+- risk 32: `TurnUpperLegs`, `CPed::CalculateNewVelocity`, `FoldAngle` in `PedMove.cpp`, 89102e830e, compared only by eye
+- risk 19: `CPed::CollideWithPed`, `BumpWhileWalking` in `PedCollide.cpp`, c69e86ee4e, compared only by eye
+- risk 19: `CPed::FinishLaunchCB`, `LeaveBloodyFootprints` in `PedJump.cpp`, 45b9ff1ddf, compared only by eye
+- risk 17: `CPed::UpdatePosition`, `MoveWithBoat` in `PedMove.cpp`, 4d961887d1
+- risk 17: `CPed::SetObjective`, `GoesThereAlready` in `PedSetObjective.cpp`, f54e871cec, compared only by eye
+- risk 15: `CPed::CollideWithPed`, `GiveWayOrGoAround` in `PedCollide.cpp`, c0814d79ee, compared only by eye
+- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedInjury.cpp`, cae5f65224
+- risk 15: `FleeAlongNodes`, `FindFleeNode` in `PedFlee.cpp`, e5574d5368, compared only by eye
+- risk 15: `CPed::BuildPedLists`, `CheckIfPedIsFar` in `PedNearby.cpp`, 9b1a512544, compared only by eye
+- risk 10: `ReactToLookTarget`, `FleeFromLookTarget` in `PedWaitState.cpp`, f344097fe2
+- risk 6: `CPed::PreRender`, `SprayBlood` in `PedRender.cpp`, 44d3aa55ad
+- risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
+- risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
+- risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
+- risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
+- risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
+
+## 15. The player on foot
 
 Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
 
@@ -595,14 +617,14 @@ Walk, run until out of breath, jump, aim, shoot, change weapons, look around in 
 - risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
 - risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
 
-## 15. The radar
+## 16. The radar
 
 Drive with a goal on the radar at its edge and above and below you, set a marker, turn on the spot, and look at the map in the menu.
 
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `RadarMarkers.cpp`, d16f0000dc, compared only by eye
 - risk 27: `PlaceCarMarker`, `PlacePedMarker`, `PlaceObjectMarker`, `C3dMarkers::PlaceMarker` in `RadarMarkers.cpp`, a80ba4e9d8, compared only by eye
 
-## 16. Traffic and police cars
+## 17. Traffic and police cars
 
 Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
 
@@ -619,7 +641,7 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
 - risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
 
-## 17. Cranes
+## 18. Cranes
 
 Bring a car to the crane in Portland harbour (emergency vehicles) and to the military crane, and watch the junk yard's crane crush a car.
 
@@ -628,7 +650,7 @@ Bring a car to the crane in Portland harbour (emergency vehicles) and to the mil
 - risk 29: `CCrane::FindParametersForTarget`, `ReachForVehicle`, `CCranes::ActivateCrane` in `Cranes.cpp`, 56aaa938c9, compared only by eye
 - risk 20: `CCrane::Update`, `LookForCarToPickUp` in `CraneUpdate.cpp`, cc7d64e57a
 
-## 18. Helicopters
+## 19. Helicopters
 
 Get three to six stars, let the police helicopter find you with its light and shoot it down. Do the missions with a helicopter (the Catalina ones at the end).
 
@@ -638,7 +660,7 @@ Get three to six stars, let the police helicopter find you with its light and sh
 - risk 16: `CHeli::ProcessControl`, `ChangeTargetOffset` in `Heli.cpp`, dac96be77f
 - risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
 
-## 19. The replay
+## 20. The replay
 
 Press F1 and F3 in a car, in a boat, on foot and while something explodes, and watch it to its end.
 
@@ -651,7 +673,7 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 - risk 1: `CReplay::FindFirstFocusCoordinate`, `CReplay::FindFocusInBuffer` in `ReplayStart.cpp`, 0f67115724
 - risk 0: `CReplay::FindOldestBuffer`, `CReplay::HasReplayData` in `ReplayStart.cpp`, 6778ff2c7b
 
-## 20. How people move
+## 21. How people move
 
 Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
 
@@ -659,7 +681,7 @@ Look at people who walk, run, fight, fall, sit in cars and get up, and at a cuts
 - risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
 - risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
 
-## 21. Weapons
+## 22. Weapons
 
 Shoot every weapon at people, cars, walls, water and glass, from near and far, from a car, and with the sniper rifle. Throw grenades and Molotov cocktails, fire a rocket, and burn things with the flamethrower.
 
@@ -672,13 +694,13 @@ Shoot every weapon at people, cars, walls, water and glass, from near and far, f
 - risk 2: `CExplosion::TestForExplosionInArea`, `CExplosion::IsOverOrOfOtherType` in `Explosion.cpp`, ce3b344055
 - risk 2: `CWeapon::DoBulletImpact`, `HitVictim` in `WeaponImpact.cpp`, a54924375f
 
-## 22. People appear and disappear
+## 23. People appear and disappear
 
 Drive fast through all three islands by day and by night, turn round often, and go into gang territory.
 
 - risk 25: `CPathFind::GeneratePedCreationCoors`, `CPopulation::AddToPopulation` in `PopulationAdd.cpp`, 0be1b5d073, compared only by eye
 
-## 23. Driving and damage
+## 24. Driving and damage
 
 Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, drive into water, over people and into walls until doors, bonnet and bumpers fall off, until it burns and explodes. Lose a wheel, use horn and siren.
 
@@ -693,7 +715,7 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 4: `SpinFrontWheelsInAir`, `SpinFrontWheelInAir` in `CarUpdatePhysics.cpp`, d9dbff8b25
 - risk 3: `ShowBrakeAndReversingLights`, `ShowLights`, `FindBothLights` in `CarLights.cpp`, ff9c6f19b6
 
-## 24. Text and signs on the screen
+## 25. Text and signs on the screen
 
 Look at money, stars, weapon, clock, zone and car names, help texts, long mission texts, the pager and the timers, in two languages. Watch the credits.
 
@@ -703,29 +725,11 @@ Look at money, stars, weapon, clock, zone and car names, help texts, long missio
 - risk 2: `UnicodeToAsciiForSaveLoad`, `CopyAsOneByteText` in `Text.cpp`, d604fd057b
 - risk 1: `IsKeyToken`, `IsJapaneseKeyToken` in `MessageInsert.cpp`, a45ad7675e
 
-## 25. Aeroplanes
+## 26. Aeroplanes
 
 Watch planes start and land at the airport, shoot one down with a rocket, fly the Dodo, and do the mission with the Cessna.
 
 - risk 20: `ExplodeCesna`, `ThrowCesnaDebris` in `Plane.cpp`, eedc999082
-
-## 26. People in the street
-
-Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
-
-- risk 19: `CPed::CollideWithPed`, `BumpWhileWalking` in `PedCollide.cpp`, c69e86ee4e, compared only by eye
-- risk 19: `CPed::FinishLaunchCB`, `LeaveBloodyFootprints` in `PedJump.cpp`, 45b9ff1ddf, compared only by eye
-- risk 17: `CPed::UpdatePosition`, `MoveWithBoat` in `PedMove.cpp`, 4d961887d1
-- risk 17: `CPed::SetObjective`, `GoesThereAlready` in `PedSetObjective.cpp`, f54e871cec, compared only by eye
-- risk 15: `CPed::CollideWithPed`, `GiveWayOrGoAround` in `PedCollide.cpp`, c0814d79ee, compared only by eye
-- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedInjury.cpp`, cae5f65224
-- risk 15: `FleeAlongNodes`, `FindFleeNode` in `PedFlee.cpp`, e5574d5368, compared only by eye
-- risk 6: `CPed::PreRender`, `SprayBlood` in `PedRender.cpp`, 44d3aa55ad
-- risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
-- risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
-- risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
-- risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
-- risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
 
 ## 27. Saving
 
@@ -905,6 +909,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/extras/custompipes_gl.cpp`, 998eb6cef6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/CopPed.cpp`, 3fe180793a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/CopPed.cpp`, 52abd0a387: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedInCar.cpp`, 2f386bb5ec: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, dd92d20072: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/main.cpp`, 9218a9ee49: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioLogicMissionUpdate.cpp`, fdeddaf850: the same in every #if branch, also in those that the played build leaves out (samewords.py)
