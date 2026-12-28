@@ -794,12 +794,10 @@ GetSeatPosition(CPed *ped, CVehicleModelInfo *vehModel)
 	} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
 		seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
 		seatPos.x = -seatPos.x;
+	} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+		seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
 	} else {
-		if (ped->m_pMyVehicle->pPassengers[2] == ped) {
-			seatPos = vehModel->m_positions[CAR_POS_BACKSEAT];
-		} else {
-			seatPos = vehModel->GetFrontSeatPosn();
-		}
+		seatPos = vehModel->GetFrontSeatPosn();
 	}
 	return seatPos;
 }
