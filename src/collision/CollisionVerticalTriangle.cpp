@@ -248,9 +248,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	default:
 		assert(0);
 	}
-	if(CrossProduct2D(vec2-vec1, vect-vec1) < 0.0f) return poly->valid = false;
-	if(CrossProduct2D(vec3-vec1, vect-vec1) > 0.0f) return poly->valid = false;
-	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return poly->valid = false;
+	if(IsOutsideEdges(vec1, vec2, vec3, vect)) return poly->valid = false;
 	point.point = p;
 	return poly->valid = true;
 #endif
