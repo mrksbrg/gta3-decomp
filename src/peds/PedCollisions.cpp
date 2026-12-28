@@ -318,6 +318,28 @@ ShakeFistIfUnarmed(CPed *ped)
 	}
 }
 
+#ifndef VC_PED_PORTS
+static void
+WalkAroundSlowCar(CPed *ped, CVehicle *veh)
+{
+	if (veh->GetStatus() != STATUS_PLAYER || ped->CharCreatedBy == MISSION_CHAR) {
+
+		ped->SetDirectionToWalkAroundObject(veh);
+
+	} else if (CTimer::GetTimeInMilliseconds() >= CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer
+		|| ped->m_nPedStateTimer >= CTimer::GetTimeInMilliseconds()) {
+
+		ped->SetDirectionToWalkAroundObject(veh);
+		CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer = ped->m_nPedStateTimer;
+
+	} else if (ped->m_fleeFrom != veh) {
+		ped->SetFlee(veh, 4000);
+		ped->bUsePedNodeSeek = false;
+		ped->SetMoveState(PEDMOVE_WALK);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -513,21 +535,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 			}
 
 		} else if (!bVehEnterDoorIsBlocked) {
-			if (collidingVeh->GetStatus() != STATUS_PLAYER || CharCreatedBy == MISSION_CHAR) {
-
-				SetDirectionToWalkAroundObject(collidingVeh);
-
-			} else if (CTimer::GetTimeInMilliseconds() >= CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer
-				|| m_nPedStateTimer >= CTimer::GetTimeInMilliseconds()) {
-
-				SetDirectionToWalkAroundObject(collidingVeh);
-				CWorld::Players[CWorld::PlayerInFocus].m_nLastBumpPlayerCarTimer = m_nPedStateTimer;
-
-			} else if (m_fleeFrom != collidingVeh) {
-				SetFlee(collidingVeh, 4000);
-				bUsePedNodeSeek = false;
-				SetMoveState(PEDMOVE_WALK);
-			}
+			WalkAroundSlowCar(this, collidingVeh);
 		}
 	} else {
 		DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, m_fDamageImpulse);
