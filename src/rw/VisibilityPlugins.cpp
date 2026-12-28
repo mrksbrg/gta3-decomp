@@ -36,6 +36,32 @@ float CVisibilityPlugins::ms_pedLod1Dist;
 float CVisibilityPlugins::ms_pedFadeDist;
 
 #ifdef GTA_PS2	// maybe something else?
+#ifdef THIS_IS_COMPATIBLE_WITH_GTA3_RW31
+static void
+DestroyTriangles(RpGeometry *geo)
+{
+	for(int i = 0; i < geo->numTriangles; i++){
+		const RwInt32       matIndex = geo->triangles[i].matIndex;
+		RpMaterial         *mat;
+
+		if(matIndex == -1)
+			continue;
+
+		assert(matIndex < geo->matList.numMaterials);
+
+		mat = _rpMaterialListGetMaterial(&geo->matList, matIndex);
+		assert(mat);
+		assert(0 < (mat->refCount));
+		RpMaterialDestroy(mat);
+	}
+	if(geo->triangles){
+		RwFree(geo->triangles);
+		geo->triangles = nil;
+		geo->numTriangles = 0;
+	}
+}
+#endif
+
 // if wanted, delete the original geometry data after rendering
 // and only keep the instanced data
 bool
@@ -84,25 +110,7 @@ rpDefaultGeometryInstance(RpGeometry *geo, void *atomic, int del)
 	geo->numVertices = 0;
 
 	// triangles
-	for(int i = 0; i < geo->numTriangles; i++){
-		const RwInt32       matIndex = geo->triangles[i].matIndex;
-		RpMaterial         *mat;
-
-		if(matIndex == -1)
-			continue;
-
-		assert(matIndex < geo->matList.numMaterials);
-
-		mat = _rpMaterialListGetMaterial(&geo->matList, matIndex);
-		assert(mat);
-		assert(0 < (mat->refCount));
-		RpMaterialDestroy(mat);
-	}
-	if(geo->triangles){
-		RwFree(geo->triangles);
-		geo->triangles = nil;
-		geo->numTriangles = 0;
-	}
+	DestroyTriangles(geo);
 
 	// tex coords
 	if(geo->texCoords[1]){
