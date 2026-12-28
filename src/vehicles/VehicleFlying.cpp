@@ -156,6 +156,17 @@ FindSideSlipOfPlane(eFlightModel flightModel, float fSideSpeed)
 	return fSideSlipAccel;
 }
 
+static float
+FindYawOfPlane(eFlightModel flightModel, float fYaw, float fSteerLR, float fForwSpeed)
+{
+	float fYawAccel;
+	if (flightModel == FLIGHT_MODEL_RCPLANE)
+		fYawAccel = fRCRudderMult * fYaw * Abs(fYaw) + fRCYawMult * fSteerLR * fForwSpeed;
+	else
+		fYawAccel = fSeaRudderMult * fYaw * Abs(fYaw) + fSeaYawMult * fSteerLR * fForwSpeed;
+	return fYawAccel;
+}
+
 void
 CVehicle::FlyPlane(eFlightModel flightModel)
 {
@@ -177,11 +188,7 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	ApplyMoveForce(m_fMass * GetRight() * fSideSlipAccel * CTimer::GetTimeStep());
 
 	float fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
-	float fYawAccel;
-	if (flightModel == FLIGHT_MODEL_RCPLANE)
-		fYawAccel = fRCRudderMult * fYaw * Abs(fYaw) + fRCYawMult * fSteerLR * fForwSpeed;
-	else
-		fYawAccel = fSeaRudderMult * fYaw * Abs(fYaw) + fSeaYawMult * fSteerLR * fForwSpeed;
+	float fYawAccel = FindYawOfPlane(flightModel, fYaw, fSteerLR, fForwSpeed);
 	ApplyTurnForce(fYawAccel * GetRight() * m_fTurnMass * CTimer::GetTimeStep(), vecTail);
 
 	float fRollAccel = FindRollOfPlane(flightModel, fSteerLR);
