@@ -288,4 +288,4 @@ mac-286,src/peds/PedFlee.cpp,smell overall code complexity,2026-12-28 03:20,e208
 mac-287,src/peds/PedHead.cpp,smell overall code complexity,2026-12-28 03:25,48c5c1891f,7.54,8,2026-12-28 03:32,e69817e582,9.68,kept
 mac-288,src/peds/PedSeek.cpp,smell overall code complexity,2026-12-28 03:32,7fe285502c,8.14,8,2026-12-28 03:39,df5cada35f,9.38,kept
 mac-289,src/peds/PedEvade.cpp,smell overall code complexity,2026-12-28 03:39,2f4fca96ec,8.18,7,2026-12-28 03:45,21fa3f79a7,9.24,kept
-mac-290,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 03:45,8a82b3abcb,8.1,,,,,open
+mac-290,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 03:45,8a82b3abcb,8.1,7,2026-12-28 03:54,3299ad7396,8.95,kept
