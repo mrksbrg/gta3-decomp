@@ -141,6 +141,18 @@ LeaveBloodyFootprints(CPed *ped)
 	}
 }
 
+static void
+HitWallInJump(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+
+	// ANIM_HIT_WALL in VC (which makes more sense)
+	CAnimBlendAssociation *handsCoverAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER, 8.0f);
+	handsCoverAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	handsCoverAssoc->SetFinishCallback(CPed::FinishHitHeadCB, ped);
+	ped->bIsLanding = true;
+}
+
 void
 CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -161,13 +173,7 @@ CPed::FinishLaunchCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 
 	if (obstacle) {
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-
-		// ANIM_HIT_WALL in VC (which makes more sense)
-		CAnimBlendAssociation *handsCoverAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER, 8.0f);
-		handsCoverAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-		handsCoverAssoc->SetFinishCallback(FinishHitHeadCB, ped);
-		ped->bIsLanding = true;
+		HitWallInJump(ped, animAssoc);
 		return;
 	}
 
