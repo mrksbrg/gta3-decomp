@@ -73,6 +73,18 @@ CollectPedsOfSector(CPed *me, int x, int y)
 	}
 }
 
+static void
+RemoveNearPed(CPed *ped, int i)
+{
+	// If we arrive here, the ped we're checking isn't "near", so we should remove it.
+	for (int j = i; j < ARRAY_SIZE(ped->m_nearPeds) - 1; j++) {
+		ped->m_nearPeds[j] = ped->m_nearPeds[j + 1];
+		ped->m_nearPeds[j + 1] = nil;
+	}
+	ped->m_nearPeds[ARRAY_SIZE(ped->m_nearPeds) - 1] = nil;
+	ped->m_numNearPeds--;	
+}
+
 void
 CPed::BuildPedLists(void)
 {
@@ -119,13 +131,7 @@ CPed::BuildPedLists(void)
 			assert(i == ARRAY_SIZE(m_nearPeds) - 1 || m_nearPeds[i] || !m_nearPeds[i+1]); // ensure nil comes after nil
 
 			if (removePed) {
-				// If we arrive here, the ped we're checking isn't "near", so we should remove it.
-				for (int j = i; j < ARRAY_SIZE(m_nearPeds) - 1; j++) {
-					m_nearPeds[j] = m_nearPeds[j + 1];
-					m_nearPeds[j + 1] = nil;
-				}
-				m_nearPeds[ARRAY_SIZE(m_nearPeds) - 1] = nil;
-				m_numNearPeds--;	
+				RemoveNearPed(this, i);
 			} else
 				i++;
 		}
