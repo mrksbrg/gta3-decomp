@@ -828,6 +828,22 @@ SelectCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 }
 #endif
 
+#ifdef ASPECT_RATIO_SCALE
+static void
+ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
+{
+	if (changeValueBy > 0) {
+		menu->m_PrefsUseWideScreen++;
+		if (menu->m_PrefsUseWideScreen > AR_MAX-1)
+			menu->m_PrefsUseWideScreen = 0;
+	} else {
+		menu->m_PrefsUseWideScreen--;
+		if (menu->m_PrefsUseWideScreen < 0)
+			menu->m_PrefsUseWideScreen = AR_MAX-1;
+	}
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1278,15 +1294,7 @@ CMenuManager::ProcessButtonPresses(void)
 				break;
 #ifdef ASPECT_RATIO_SCALE
 			case MENUACTION_WIDESCREEN:
-				if (changeValueBy > 0) {
-					m_PrefsUseWideScreen++;
-					if (m_PrefsUseWideScreen > AR_MAX-1)
-						m_PrefsUseWideScreen = 0;
-				} else {
-					m_PrefsUseWideScreen--;
-					if (m_PrefsUseWideScreen < 0)
-						m_PrefsUseWideScreen = AR_MAX-1;
-				}
+				ChangeAspectRatio(this, changeValueBy);
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 				SaveSettings();
 				break;
