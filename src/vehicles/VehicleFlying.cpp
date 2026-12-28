@@ -168,75 +168,6 @@ CVehicle::FlyPlane(eFlightModel flightModel)
 	ApplyTurnForce(-GetUp() * fResistance * m_fTurnMass, GetRight() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
 }
 
-bool
-CVehicle::FlyHeli(void)
-{
-	CVector vecMoveResistance;
-	ChooseHeliMoveResistance(this, vecMoveResistance);
-	float rmX = Pow(vecMoveResistance.x, CTimer::GetTimeStep());
-	float rmY = Pow(vecMoveResistance.y, CTimer::GetTimeStep());
-	float rmZ = Pow(vecMoveResistance.z, CTimer::GetTimeStep());
-	m_vecMoveSpeed.x *= rmX;
-	m_vecMoveSpeed.y *= rmY;
-	m_vecMoveSpeed.z *= rmZ;
-	if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
-		return false;
-	float fThrust;
-	if (bCheat5)
-		fThrust = CPad::GetPad(0)->GetSteeringUpDown() * fThrustVar / 128.0f + 0.95f;
-	else
-		fThrust = fThrustVar * (CPad::GetPad(0)->GetAccelerate() - 2 * CPad::GetPad(0)->GetBrake()) / 255.0f + 0.95f;
-	fThrust -= fRotorFallOff * DotProduct(m_vecMoveSpeed, GetUp());
-#if GTA_VERSION >= GTA3_PC_11
-	if (fThrust > 0.9f && GetPosition().z > 80.0f)
-		fThrust = 0.9f;
-#endif
-	ApplyMoveForce(GRAVITY * GetUp() * fThrust * m_fMass * CTimer::GetTimeStep());
-
-	if (GetUp().z > 0.0f)
-		ApplyTurnForce(-CVector(GetUp().x, GetUp().y, 0.0f) * fStabiliseVar * m_fTurnMass * CTimer::GetTimeStep(), GetUp());
-
-	float fRoll, fPitch, fYaw;
-	if (bCheat5) {
-		fPitch = CPad::GetPad(0)->GetCarGunUpDown() / 128.0f;
-		fRoll = -CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
-		fYaw = CPad::GetPad(0)->GetCarGunLeftRight() / 128.0f;
-	}
-	else {
-		fPitch = CPad::GetPad(0)->GetSteeringUpDown() / 128.0f;
-		fRoll = CPad::GetPad(0)->GetLookLeft();
-		if (CPad::GetPad(0)->GetLookRight())
-			fRoll = -1.0f;
-		fYaw = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
-	}
-	if (CPad::GetPad(0)->GetHorn()) {
-		fYaw = 0.0f;
-		fPitch = Clamp(10.0f * DotProduct(m_vecMoveSpeed, GetForward()), -200.0f, 1.3f);
-		fRoll = Clamp(10.0f * DotProduct(m_vecMoveSpeed, GetRight()), -200.0f, 1.3f);
-	}
-	ApplyTurnForce(fPitch * GetUp() * fPitchVar * m_fTurnMass * CTimer::GetTimeStep(), GetForward());
-	ApplyTurnForce(fRoll * GetUp() * fRollVar * m_fTurnMass * CTimer::GetTimeStep(), GetRight());
-	ApplyTurnForce(fYaw * GetForward() * fYawVar * m_fTurnMass * CTimer::GetTimeStep(), GetRight());
-
-	CVector vecResistance;
-	if (GetModelIndex() == MI_MIAMI_SPARROW)
-		vecResistance = vecHeliResistance;
-	else
-		vecResistance = vecRCHeliResistance;
-	float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
-	float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
-	float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
-	CVector vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
-	float fResistanceMultiplier = Pow(1.0f / (fSpinSpeedRes * SQR(vecTurnSpeed.z) + 1.0f) * rZ, CTimer::GetTimeStep());
-	float fResistance = vecTurnSpeed.z * fResistanceMultiplier - vecTurnSpeed.z;
-	vecTurnSpeed.x *= rX;
-	vecTurnSpeed.y *= rY;
-	vecTurnSpeed.z *= fResistanceMultiplier;
-	m_vecTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
-	ApplyTurnForce(-GetRight() * fResistance * m_fTurnMass, GetForward() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
-	return true;
-}
-
 void
 CVehicle::FlyingControl(eFlightModel flightModel)
 {
@@ -295,8 +226,71 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		FlyPlane(flightModel);
 		break;
 	case FLIGHT_MODEL_HELI:
-		if (!FlyHeli())
+	{
+		CVector vecMoveResistance;
+		ChooseHeliMoveResistance(this, vecMoveResistance);
+		float rmX = Pow(vecMoveResistance.x, CTimer::GetTimeStep());
+		float rmY = Pow(vecMoveResistance.y, CTimer::GetTimeStep());
+		float rmZ = Pow(vecMoveResistance.z, CTimer::GetTimeStep());
+		m_vecMoveSpeed.x *= rmX;
+		m_vecMoveSpeed.y *= rmY;
+		m_vecMoveSpeed.z *= rmZ;
+		if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
 			return;
+		float fThrust;
+		if (bCheat5)
+			fThrust = CPad::GetPad(0)->GetSteeringUpDown() * fThrustVar / 128.0f + 0.95f;
+		else
+			fThrust = fThrustVar * (CPad::GetPad(0)->GetAccelerate() - 2 * CPad::GetPad(0)->GetBrake()) / 255.0f + 0.95f;
+		fThrust -= fRotorFallOff * DotProduct(m_vecMoveSpeed, GetUp());
+#if GTA_VERSION >= GTA3_PC_11
+		if (fThrust > 0.9f && GetPosition().z > 80.0f)
+			fThrust = 0.9f;
+#endif
+		ApplyMoveForce(GRAVITY * GetUp() * fThrust * m_fMass * CTimer::GetTimeStep());
+
+		if (GetUp().z > 0.0f)
+			ApplyTurnForce(-CVector(GetUp().x, GetUp().y, 0.0f) * fStabiliseVar * m_fTurnMass * CTimer::GetTimeStep(), GetUp());
+
+		float fRoll, fPitch, fYaw;
+		if (bCheat5) {
+			fPitch = CPad::GetPad(0)->GetCarGunUpDown() / 128.0f;
+			fRoll = -CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
+			fYaw = CPad::GetPad(0)->GetCarGunLeftRight() / 128.0f;
+		}
+		else {
+			fPitch = CPad::GetPad(0)->GetSteeringUpDown() / 128.0f;
+			fRoll = CPad::GetPad(0)->GetLookLeft();
+			if (CPad::GetPad(0)->GetLookRight())
+				fRoll = -1.0f;
+			fYaw = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
+		}
+		if (CPad::GetPad(0)->GetHorn()) {
+			fYaw = 0.0f;
+			fPitch = Clamp(10.0f * DotProduct(m_vecMoveSpeed, GetForward()), -200.0f, 1.3f);
+			fRoll = Clamp(10.0f * DotProduct(m_vecMoveSpeed, GetRight()), -200.0f, 1.3f);
+		}
+		ApplyTurnForce(fPitch * GetUp() * fPitchVar * m_fTurnMass * CTimer::GetTimeStep(), GetForward());
+		ApplyTurnForce(fRoll * GetUp() * fRollVar * m_fTurnMass * CTimer::GetTimeStep(), GetRight());
+		ApplyTurnForce(fYaw * GetForward() * fYawVar * m_fTurnMass * CTimer::GetTimeStep(), GetRight());
+
+		CVector vecResistance;
+		if (GetModelIndex() == MI_MIAMI_SPARROW)
+			vecResistance = vecHeliResistance;
+		else
+			vecResistance = vecRCHeliResistance;
+		float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
+		float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
+		float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
+		CVector vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
+		float fResistanceMultiplier = Pow(1.0f / (fSpinSpeedRes * SQR(vecTurnSpeed.z) + 1.0f) * rZ, CTimer::GetTimeStep());
+		float fResistance = vecTurnSpeed.z * fResistanceMultiplier - vecTurnSpeed.z;
+		vecTurnSpeed.x *= rX;
+		vecTurnSpeed.y *= rY;
+		vecTurnSpeed.z *= fResistanceMultiplier;
+		m_vecTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
+		ApplyTurnForce(-GetRight() * fResistance * m_fTurnMass, GetForward() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
 		break;
+	}
 	}
 }
