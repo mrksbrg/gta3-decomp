@@ -297,4 +297,4 @@ mac-295,src/rw/VisibilityVehicles.cpp,smell code duplication,2026-12-28 04:12,8e
 mac-296,src/peds/PedIK.cpp,smell bumpy road ahead,2026-12-28 04:15,f9c77550ce,8.36,3,2026-12-28 04:17,42ea62a0a1,8.5,kept
 mac-297,src/core/FrontEndControlsPage.cpp,smell overall code complexity,2026-12-28 04:17,641e09cde4,8.28,2,2026-12-28 04:18,9d743d9554,8.54,kept
 mac-298,src/peds/PedFootsteps.cpp,smell overall code complexity,2026-12-28 04:18,2dc5e42ba5,8.95,1,2026-12-28 04:19,ca8585acba,9.38,kept
-mac-299,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 04:19,ad04bda48b,9.32,,,,,open
+mac-299,src/peds/PedWait.cpp,smell overall code complexity,2026-12-28 04:19,ad04bda48b,9.32,1,2026-12-28 04:20,32610b6acd,9.48,kept
