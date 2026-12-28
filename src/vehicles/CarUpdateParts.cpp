@@ -25,24 +25,18 @@
 #include "CarUpdateHelpers.h"
 #include "CarUpdateParts.h"
 
-static void
-StartBombOnIgnition(CAutomobile *car)
-{
-	if(!car->bDriverLastFrame && car->m_bombType == CARBOMB_ONIGNITIONACTIVE){
-		// If someone enters the car and there is a bomb, detonate
-		car->m_nBombTimer = 1000;
-		car->m_pBlowUpEntity = car->m_pBombRigger;
-		if(car->m_pBlowUpEntity)
-			car->m_pBlowUpEntity->RegisterReference((CEntity**)&car->m_pBlowUpEntity);
-		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
-	}
-}
-
 void
 ProcessDriver(CAutomobile *car)
 {
 	if(car->pDriver){
-		StartBombOnIgnition(car);
+		if(!car->bDriverLastFrame && car->m_bombType == CARBOMB_ONIGNITIONACTIVE){
+			// If someone enters the car and there is a bomb, detonate
+			car->m_nBombTimer = 1000;
+			car->m_pBlowUpEntity = car->m_pBombRigger;
+			if(car->m_pBlowUpEntity)
+				car->m_pBlowUpEntity->RegisterReference((CEntity**)&car->m_pBlowUpEntity);
+			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_BOMB_TICK, 1.0f);
+		}
 		car->bDriverLastFrame = true;
 
 		if(car->IsUpsideDown() && car->CanPedEnterCar()){
