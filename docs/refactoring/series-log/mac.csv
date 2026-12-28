@@ -294,3 +294,4 @@ mac-292,src/core/FrontEndControlsPage.cpp,smell code duplication,2026-12-28 04:0
 mac-293,src/core/FrontEndControls.cpp,smell code duplication,2026-12-28 04:06,d0b89fc479,8.54,1,2026-12-28 04:07,095dc43ec5,8.54,undone
 mac-294,src/core/FrontEndControlsSlider.cpp,smell code duplication,2026-12-28 04:07,e194b2622e,8.41,4,2026-12-28 04:10,775abe28db,9.38,kept
 mac-295,src/rw/VisibilityVehicles.cpp,smell code duplication,2026-12-28 04:12,8e114174d5,8.81,1,2026-12-28 04:14,689e3cb8e9,9.09,kept
+mac-296,src/peds/PedIK.cpp,smell bumpy road ahead,2026-12-28 04:15,f9c77550ce,8.36,,,,,open
