@@ -59,14 +59,18 @@ SpinFrontWheelsInAir(CAutomobile *car, float acceleration)
 }
 
 static void
+SpinRearWheelInAir(CAutomobile *car, int32 wheel, float acceleration)
+{
+	if(car->m_aWheelTimer[wheel] <= 0.0f){
+		SpinWheelInAir(car, wheel, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
+	}
+}
+
+static void
 SpinRearWheelsInAir(CAutomobile *car, float acceleration)
 {
-	if(car->m_aWheelTimer[CARWHEEL_REAR_LEFT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_REAR_LEFT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
-	if(car->m_aWheelTimer[CARWHEEL_REAR_RIGHT] <= 0.0f){
-		SpinWheelInAir(car, CARWHEEL_REAR_RIGHT, mod_HandlingManager.HasRearWheelDrive(car->pHandling->nIdentifier) && acceleration != 0.0f, acceleration);
-	}
+	SpinRearWheelInAir(car, CARWHEEL_REAR_LEFT, acceleration);
+	SpinRearWheelInAir(car, CARWHEEL_REAR_RIGHT, acceleration);
 }
 
 static float
