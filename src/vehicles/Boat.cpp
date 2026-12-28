@@ -460,6 +460,38 @@ SpraySides(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor)
 #endif
 }
 
+static void
+SprayJet(CBoat *boat, const CVector &jetDir, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+	bool cameraHack = IsSeenFromAbove();
+	CVector sternPos = GetSternOffset(boat);
+
+	CVector jetPos = boat->GetPosition() + sternPos;
+	if(cameraHack)
+		jetPos.z = 1.0f;
+	else
+		jetPos.z = 0.0f;
+
+#ifdef PC_PARTICLE
+	CVector wakePos = boat->GetPosition() + sternPos;
+	wakePos.z -= 0.65f;
+#else
+	CVector wakePos = boat->GetPosition() + sternPos;
+	wakePos.z = -0.3f;
+#endif
+
+	CVector wakeDir = 0.75f * jetDir;
+
+	CParticle::AddParticle(PARTICLE_BOAT_THRUSTJET, jetPos, jetDir, nil, 0.0f, jetColor);
+#ifdef PC_PARTICLE
+	CParticle::AddParticle(PARTICLE_CAR_SPLASH, jetPos, 0.25f * jetDir, nil, 1.0f, splashColor,
+		CGeneral::GetRandomNumberInRange(0, 30),
+		CGeneral::GetRandomNumberInRange(0, 90), 3);
+#endif
+	if(!cameraHack)
+		CParticle::AddParticle(PARTICLE_BOAT_WAKE, wakePos, wakeDir, nil, 0.0f, jetColor);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -566,33 +598,7 @@ CBoat::ProcessControl(void)
 					CVector jetDir = -0.04f * force;
 					if(m_fGasPedal > 0.0f){
 						if(GetStatus() == STATUS_PLAYER){
-							bool cameraHack = IsSeenFromAbove();
-							CVector sternPos = GetSternOffset(this);
-
-							CVector jetPos = GetPosition() + sternPos;
-							if(cameraHack)
-								jetPos.z = 1.0f;
-							else
-								jetPos.z = 0.0f;
-
-#ifdef PC_PARTICLE
-							CVector wakePos = GetPosition() + sternPos;
-							wakePos.z -= 0.65f;
-#else
-							CVector wakePos = GetPosition() + sternPos;
-							wakePos.z = -0.3f;
-#endif
-
-							CVector wakeDir = 0.75f * jetDir;
-
-							CParticle::AddParticle(PARTICLE_BOAT_THRUSTJET, jetPos, jetDir, nil, 0.0f, jetColor);
-#ifdef PC_PARTICLE
-							CParticle::AddParticle(PARTICLE_CAR_SPLASH, jetPos, 0.25f * jetDir, nil, 1.0f, splashColor,
-								CGeneral::GetRandomNumberInRange(0, 30),
-								CGeneral::GetRandomNumberInRange(0, 90), 3);
-#endif
-							if(!cameraHack)
-								CParticle::AddParticle(PARTICLE_BOAT_WAKE, wakePos, wakeDir, nil, 0.0f, jetColor);
+							SprayJet(this, jetDir, splashColor, jetColor);
 						}else if((CTimer::GetFrameCounter() + m_randomSeed) & 1){
 #ifdef PC_PARTICLE
 							jetDir.z = 0.018f;
