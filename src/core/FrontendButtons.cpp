@@ -925,6 +925,26 @@ SelectSkin(CMenuManager *menu, bool &goBack)
 	}
 }
 
+#ifdef USE_DEBUG_SCRIPT_LOADER
+static bool
+StartDebugScript(CMenuManager *menu)
+{
+	if (menu->m_nCurrScreen == MENUPAGE_START_MENU || menu->m_nCurrScreen == MENUPAGE_NEW_GAME || menu->m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD) {
+		if (CPad::GetPad(0)->GetChar('R')) {
+			CTheScripts::ScriptToLoad = 1;
+			menu->DoSettingsBeforeStartingAGame();
+			return true;
+		}
+		if (CPad::GetPad(0)->GetChar('D')) {
+			CTheScripts::ScriptToLoad = 2;
+			menu->DoSettingsBeforeStartingAGame();
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -938,18 +958,8 @@ CMenuManager::ProcessButtonPresses(void)
 	bool assumeIncrease = false;
 
 #ifdef USE_DEBUG_SCRIPT_LOADER
-	if (m_nCurrScreen == MENUPAGE_START_MENU || m_nCurrScreen == MENUPAGE_NEW_GAME || m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD) {
-		if (CPad::GetPad(0)->GetChar('R')) {
-			CTheScripts::ScriptToLoad = 1;
-			DoSettingsBeforeStartingAGame();
-			return;
-		}
-		if (CPad::GetPad(0)->GetChar('D')) {
-			CTheScripts::ScriptToLoad = 2;
-			DoSettingsBeforeStartingAGame();
-			return;
-		}
-	}
+	if (StartDebugScript(this))
+		return;
 #endif
 
 	UpdateMousePosition(this);
