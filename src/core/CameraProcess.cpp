@@ -45,6 +45,23 @@ TakeUpOfTransition(CCamera *camera, CVector &up)
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+static void
+FindCamsAtPlayer(CCamera *camera, bool &lookingAtPlayerNow, bool &wasLookingAtPlayer)
+{
+	if(camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON ||
+	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
+	   camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+		lookingAtPlayerNow = true;
+	if(camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SYPHON ||
+	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED ||
+	   camera->Cams[(camera->ActiveCam+1)%2].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)	// checked twice for some reason
+		wasLookingAtPlayer = true;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -104,16 +121,7 @@ CCamera::Process(void)
 		bool transitionPedMode = false;
 		bool setWait = false;
 		if(Cams[ActiveCam].CamTargetEntity == Cams[(ActiveCam+1)%2].CamTargetEntity){
-			if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
-				lookingAtPlayerNow = true;
-			if(Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SYPHON ||
-			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED ||
-			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)	// checked twice for some reason
-				wasLookingAtPlayer = true;
+			FindCamsAtPlayer(this, lookingAtPlayerNow, wasLookingAtPlayer);
 
 			if(!m_vecDoingSpecialInterPolation &&
 			   (Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED || Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM) &&

@@ -3985,3 +3985,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,S,CPickups::RenderPickUpText,src/control/PickupEffects.cpp src/control/PickupText.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CPickup::GiveUsAPickUpObject,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,S,CPickup::GiveUsAPickUpObject,src/control/Pickup.cpp src/control/PickupObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
