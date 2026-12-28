@@ -616,34 +616,28 @@ AddFaceButtonsToCheat(CPad *pad)
 }
 #endif
 
+#ifdef GTA_PS2_STUFF
+static void
+AddToCheatIfPressed(CPad *pad, bool isPressed, char button)
+{
+	if ( isPressed )
+		pad->AddToCheatString(button);
+}
+#endif
+
 void CPad::DoCheats(int16 unk)
 {
 #ifdef GTA_PS2_STUFF
 	AddFaceButtonsToCheat(this);
 
-	if ( GetDPadUpJustDown() )
-		AddToCheatString('U');
-
-	if ( GetDPadDownJustDown() )
-		AddToCheatString('D');
-
-	if ( GetDPadLeftJustDown() )
-		AddToCheatString('L');
-
-	if ( GetDPadRightJustDown() )
-		AddToCheatString('R');
-
-	if ( GetLeftShoulder1JustDown() )
-		AddToCheatString('1');
-
-	if ( GetLeftShoulder2JustDown() )
-		AddToCheatString('2');
-
-	if ( GetRightShoulder1JustDown() )
-		AddToCheatString('3');
-
-	if ( GetRightShoulder2JustDown() )
-		AddToCheatString('4');
+	AddToCheatIfPressed(this, GetDPadUpJustDown(), 'U');
+	AddToCheatIfPressed(this, GetDPadDownJustDown(), 'D');
+	AddToCheatIfPressed(this, GetDPadLeftJustDown(), 'L');
+	AddToCheatIfPressed(this, GetDPadRightJustDown(), 'R');
+	AddToCheatIfPressed(this, GetLeftShoulder1JustDown(), '1');
+	AddToCheatIfPressed(this, GetLeftShoulder2JustDown(), '2');
+	AddToCheatIfPressed(this, GetRightShoulder1JustDown(), '3');
+	AddToCheatIfPressed(this, GetRightShoulder2JustDown(), '4');
 #endif
 }
 
