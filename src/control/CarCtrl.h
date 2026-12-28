@@ -22,26 +22,6 @@ enum{
 #define FIX_PATHFIND_BUG
 #endif
 
-struct SearchArea
-{
-	float x_inf;
-	float y_inf;
-	float x_sup;
-	float y_sup;
-};
-
-struct WeavingCar
-{
-	CVehicle *pVehicle;
-	CPhysical *pTarget;
-};
-
-struct WeaveAngles
-{
-	float *pAngleToWeaveLeft;
-	float *pAngleToWeaveRight;
-};
-
 class CCarCtrl
 {
 public:
@@ -96,7 +76,7 @@ public:
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
-	static void WeaveThroughCarsSectorList(CPtrList&, const WeavingCar&, const SearchArea&, const WeaveAngles&);
+	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
 	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
