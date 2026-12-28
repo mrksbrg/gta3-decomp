@@ -110,6 +110,21 @@ StartWalking(CPed *ped)
 	}
 }
 
+static void
+TurnAtPathNode(CPed *ped, uint8 randVal)
+{
+	if (randVal <= 90) {
+		if (randVal > 80) {
+			ped->m_nPathDir += 2;
+			ped->m_nPathDir %= 8;
+		}
+	} else {
+		ped->m_nPathDir -= 2;
+		if (ped->m_nPathDir < 0)
+			ped->m_nPathDir += 8;
+	}
+}
+
 void
 CPed::WanderPath(void)
 {
@@ -135,16 +150,7 @@ CPed::WanderPath(void)
 	CPathNode *nodeWeWouldntPrefer = nil;
 	uint8 dirToSet = 9; // means undefined
 	uint8 dirWeWouldntPrefer2 = 9; // means undefined
-	if (randVal <= 90) {
-		if (randVal > 80) {
-			m_nPathDir += 2;
-			m_nPathDir %= 8;
-		}
-	} else {
-		m_nPathDir -= 2;
-		if (m_nPathDir < 0)
-			m_nPathDir += 8;
-	}
+	TurnAtPathNode(this, randVal);
 
 	m_pLastPathNode = m_pNextPathNode;
 	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
