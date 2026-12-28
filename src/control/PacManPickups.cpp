@@ -231,9 +231,9 @@ CPacManPickups::Update()
 }
 
 static CObject *
-CreateBullion(const CVector &pos)
+CreateThingToCollect(int32 modelIndex, const CVector &pos)
 {
-	CObject *obj = new CObject(MI_BULLION, true);
+	CObject *obj = new CObject(modelIndex, true);
 	if (obj != nil) {
 		obj->ObjectCreatedBy = MISSION_OBJECT;
 		obj->SetPosition(pos);
@@ -271,7 +271,7 @@ CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, 
 				newPos.z = 0.7f + colPoint.point.z;
 				aPMPickUps[i].m_eType = type;
 				aPMPickUps[i].m_vecPosn = newPos;
-				CObject *obj = CreateBullion(aPMPickUps[i].m_vecPosn);
+				CObject *obj = CreateThingToCollect(MI_BULLION, aPMPickUps[i].m_vecPosn);
 				aPMPickUps[i].m_pObject = obj;
 				bPickupCreated = true;
 			}
@@ -297,22 +297,7 @@ CPacManPickups::GeneratePMPickUpsForRace(int32 race)
 		aPMPickUps[i].m_eType = PACMAN_RACE;
 		aPMPickUps[i].m_vecPosn = *(pPos++);
 		if (race == 0) {
-			CObject* obj = new CObject(MI_DONKEYMAG, true);
-			if (obj != nil) {
-				obj->ObjectCreatedBy = MISSION_OBJECT;
-
-				obj->SetPosition(aPMPickUps[i].m_vecPosn);
-				obj->SetOrientation(0.0f, 0.0f, -HALFPI);
-				obj->GetMatrix().UpdateRW();
-				obj->UpdateRwFrame();
-
-				obj->bAffectedByGravity = false;
-				obj->bExplosionProof = true;
-				obj->bUsesCollision = false;
-				obj->bIsPickup = false;
-
-				CWorld::Add(obj);
-			}
+			CObject* obj = CreateThingToCollect(MI_DONKEYMAG, aPMPickUps[i].m_vecPosn);
 			aPMPickUps[i].m_pObject = obj;
 		} else
 			aPMPickUps[i].m_pObject = nil;
