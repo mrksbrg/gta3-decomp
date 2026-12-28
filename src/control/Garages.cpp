@@ -100,6 +100,14 @@ NoteIceCreamVan(CGarage *garage, CVehicle *pVehicle)
 }
 
 static void
+NoteCarOfPlayer(CGarage *garage, CVehicle *pVehicle)
+{
+	if (!garage->IsEntityEntirelyOutside(pVehicle, 0.0f))
+		TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = garage;
+	NoteIceCreamVan(garage, pVehicle);
+}
+
+static void
 NoteThatPlayerIsInside(CGarage *garage)
 {
 	if (FindPlayerPed() && !garage->m_bCameraFollowsPlayer) {
@@ -109,9 +117,7 @@ NoteThatPlayerIsInside(CGarage *garage)
 			CGarages::bCamShouldBeOutisde = true;
 		}
 		if (pVehicle) {
-			if (!garage->IsEntityEntirelyOutside(pVehicle, 0.0f))
-				TheCamera.pToGarageWeAreInForHackAvoidFirstPerson = garage;
-			NoteIceCreamVan(garage, pVehicle);
+			NoteCarOfPlayer(garage, pVehicle);
 		}
 	}
 }

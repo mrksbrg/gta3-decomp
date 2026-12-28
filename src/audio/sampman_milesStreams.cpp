@@ -163,6 +163,14 @@ GoToNextMP3(void)
 	_CurMP3Pos = 0;
 }
 
+static void
+PlayStreamOnce(uint8 nStream, uint32 position)
+{
+	AIL_set_stream_loop_count(mp3Stream[nStream], 1);
+	AIL_set_stream_ms_position(mp3Stream[nStream], position);
+	AIL_pause_stream(mp3Stream[nStream], 0);
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -203,9 +211,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					}
 					if ( mp3Stream[nStream] )
 					{
-						AIL_set_stream_loop_count(mp3Stream[nStream], 1);
-						AIL_set_stream_ms_position(mp3Stream[nStream], position);
-						AIL_pause_stream(mp3Stream[nStream], 0);
+						PlayStreamOnce(nStream, position);
 						return TRUE;
 					}
 					return FALSE;
@@ -214,9 +220,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					OpenMP3(filename, e, nStream);
 										
 					if ( mp3Stream[nStream] ) {
-						AIL_set_stream_loop_count(mp3Stream[nStream], 1);
-						AIL_set_stream_ms_position(mp3Stream[nStream], position);
-						AIL_pause_stream(mp3Stream[nStream], 0);
+						PlayStreamOnce(nStream, position);
 						
 						_bIsMp3Active = TRUE;
 				
@@ -250,9 +254,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						}
 						if ( mp3Stream[nStream] )
 						{
-							AIL_set_stream_loop_count(mp3Stream[nStream], 1);
-							AIL_set_stream_ms_position(mp3Stream[nStream], position);
-							AIL_pause_stream(mp3Stream[nStream], 0);
+							PlayStreamOnce(nStream, position);
 							return TRUE;
 						}
 						return FALSE;
@@ -261,9 +263,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				OpenMP3(filename, mp3, nStream);
 
 				if(mp3Stream[nStream]) {
-					AIL_set_stream_loop_count(mp3Stream[nStream], 1);
-					AIL_set_stream_ms_position(mp3Stream[nStream], 0);
-					AIL_pause_stream(mp3Stream[nStream], 0);
+					PlayStreamOnce(nStream, 0);
 #ifdef FIX_BUGS
 					_bIsMp3Active = TRUE;
 #endif
@@ -292,9 +292,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	}
 	if ( mp3Stream[nStream] )
 	{
-		AIL_set_stream_loop_count(mp3Stream[nStream], 1);
-		AIL_set_stream_ms_position(mp3Stream[nStream], position);
-		AIL_pause_stream(mp3Stream[nStream], 0);
+		PlayStreamOnce(nStream, position);
 		return TRUE;
 	}
 	return FALSE;

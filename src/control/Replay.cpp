@@ -229,7 +229,7 @@ void CReplay::Update(void)
 	}
 	else if (Mode == MODE_RECORD){
 		if (CPad::GetPad(0)->GetFJustDown(0))
-			TriggerPlayback(REPLAYCAMMODE_ASSTORED, 0.0f, 0.0f, 0.0f, false);
+			TriggerPlayback({ REPLAYCAMMODE_ASSTORED, 0.0f, 0.0f, 0.0f }, false);
 		if (CPad::GetPad(0)->GetFJustDown(1))
 			SaveReplayToHD();
 		if (CPad::GetPad(0)->GetFJustDown(2))

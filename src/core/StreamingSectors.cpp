@@ -70,6 +70,17 @@ RequestEntitiesOfSector(CSector *sect)
 	CStreaming::ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
 }
 
+// What is streamed: the point from which the distance counts, and the bounds
+struct StreamedArea
+{
+	float x;
+	float y;
+	float xmin;
+	float ymin;
+	float xmax;
+	float ymax;
+};
+
 void
 CStreaming::AddModelsToRequestList(const CVector &pos)
 {
@@ -106,10 +117,10 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 			if(d <= 1){
 				RequestEntitiesOfSector(sect);
 			}else if(d <= 4*4){
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], pos.x, pos.y, xmin, ymin, xmax, ymax);
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], pos.x, pos.y, xmin, ymin, xmax, ymax);
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], pos.x, pos.y, xmin, ymin, xmax, ymax);
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], pos.x, pos.y, xmin, ymin, xmax, ymax);
+				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], { pos.x, pos.y, xmin, ymin, xmax, ymax });
+				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { pos.x, pos.y, xmin, ymin, xmax, ymax });
+				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], { pos.x, pos.y, xmin, ymin, xmax, ymax });
+				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], { pos.x, pos.y, xmin, ymin, xmax, ymax });
 			}
 		}
 	}
@@ -141,17 +152,6 @@ RequestIfNotHidden(CEntity *e)
 		CStreaming::RequestModel(e->GetModelIndex(), 0);
 }
 
-// What is streamed: the point from which the distance counts, and the bounds
-struct StreamedArea
-{
-	float x;
-	float y;
-	float xmin;
-	float ymin;
-	float xmax;
-	float ymax;
-};
-
 static bool
 IsInStreamedArea(const StreamedArea &area, const CVector2D &pos)
 {
@@ -174,7 +174,7 @@ RequestIfNear(CEntity *e, CTimeModelInfo *mi, const StreamedArea &area)
 }
 
 void
-CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
+CStreaming::ProcessEntitiesInSectorList(CPtrList &list, const StreamedArea &area)
 {
 	CPtrNode *node;
 	CEntity *e;
@@ -191,7 +191,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 		CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
 		if (!IsShownAtThisTime(mi))
 			continue;
-		RequestIfNear(e, mi, { x, y, xmin, ymin, xmax, ymax });
+		RequestIfNear(e, mi, area);
 	}
 }
 

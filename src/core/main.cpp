@@ -306,6 +306,56 @@ ProcessFadeAfterLoading(void)
 	TheCamera.ProcessMusicFade();
 }
 
+static void
+FindFadeRect(CRect &rect)
+{
+	if(TheCamera.m_WideScreenOn
+#ifdef CUTSCENE_BORDERS_SWITCH
+		&& CMenuManager::m_PrefsCutsceneBorders
+#endif
+		){
+		// what's this?
+		float y = SCREEN_HEIGHT/2 * TheCamera.m_ScreenReductionPercentage/100.0f;
+		rect.left = 0.0f;
+		rect.right = SCREEN_WIDTH;
+#ifdef FIX_BUGS
+		rect.top = y - SCREEN_SCALE_Y(8.0f);
+		rect.bottom = SCREEN_HEIGHT - y - SCREEN_SCALE_Y(8.0f);
+#else
+		rect.top = y - 8.0f;
+		rect.bottom = SCREEN_HEIGHT - y - 8.0f;
+#endif // FIX_BUGS
+	}else{
+		rect.left = 0.0f;
+		rect.right = SCREEN_WIDTH;
+		rect.top = 0.0f;
+		rect.bottom = SCREEN_HEIGHT;
+	}
+}
+
+static void
+DrawFade()
+{
+	if(CDraw::FadeValue != 0 || CMenuManager::m_PrefsBrightness < 256){
+		CSprite2d *splash = LoadSplash(nil);
+
+		CRGBA fadeColor;
+		CRect rect;
+		int fadeValue = CDraw::FadeValue;
+		float brightness = FindBrightness();
+
+		if(TheCamera.m_FadeTargetIsSplashScreen)
+			fadeValue = 0;
+
+		FindFadeColor(fadeValue, brightness, fadeColor);
+
+		FindFadeRect(rect);
+		CSprite2d::DrawRect(rect, fadeColor);
+
+		DrawFadingSplash(splash, fadeColor);
+	}
+}
+
 void
 DoFade(void)
 {
@@ -341,45 +391,7 @@ DoFade(void)
 		}
 	}
 
-	if(CDraw::FadeValue != 0 || CMenuManager::m_PrefsBrightness < 256){
-		CSprite2d *splash = LoadSplash(nil);
-
-		CRGBA fadeColor;
-		CRect rect;
-		int fadeValue = CDraw::FadeValue;
-		float brightness = FindBrightness();
-
-		if(TheCamera.m_FadeTargetIsSplashScreen)
-			fadeValue = 0;
-
-		FindFadeColor(fadeValue, brightness, fadeColor);
-
-		if(TheCamera.m_WideScreenOn
-#ifdef CUTSCENE_BORDERS_SWITCH
-			&& CMenuManager::m_PrefsCutsceneBorders
-#endif
-			){
-			// what's this?
-			float y = SCREEN_HEIGHT/2 * TheCamera.m_ScreenReductionPercentage/100.0f;
-			rect.left = 0.0f;
-			rect.right = SCREEN_WIDTH;
-#ifdef FIX_BUGS
-			rect.top = y - SCREEN_SCALE_Y(8.0f);
-			rect.bottom = SCREEN_HEIGHT - y - SCREEN_SCALE_Y(8.0f);
-#else
-			rect.top = y - 8.0f;
-			rect.bottom = SCREEN_HEIGHT - y - 8.0f;
-#endif // FIX_BUGS
-		}else{
-			rect.left = 0.0f;
-			rect.right = SCREEN_WIDTH;
-			rect.top = 0.0f;
-			rect.bottom = SCREEN_HEIGHT;
-		}
-		CSprite2d::DrawRect(rect, fadeColor);
-
-		DrawFadingSplash(splash, fadeColor);
-	}
+	DrawFade();
 }
 
 bool
@@ -739,6 +751,73 @@ SetVersionTextStyle(void)
 }
 #endif
 
+static int32
+FindZoneOfPlayer(const CVector &pos)
+{
+	int32 ZoneId = ARRAY_SIZE(ZonePrint)-1; // no zone
+		
+	for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
+	{
+		if ( IsWithinWidthOfZone(pos, i)
+			&& IsWithinHeightOfZone(pos, i) )
+		{
+			ZoneId = i;
+		}
+	}
+	return ZoneId;
+}
+
+static void
+DisplayPosition(bool bDisplayRate)
+{
+	char str[200];
+	wchar ustr[200];
+
+	CVector pos = FindPlayerCoors();
+	int32 ZoneId = FindZoneOfPlayer(pos);
+	
+
+	//NOTE: fps should be 30, but its 29 due to different fp2int conversion 
+	if ( bDisplayRate )
+		sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, F-%d, %s", pos.x, pos.y, pos.z, (int32)FramesPerSecond, ZonePrint[ZoneId].name);
+	else
+		sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, %s", pos.x, pos.y, pos.z, ZonePrint[ZoneId].name);
+		
+	AsciiToUnicode(str, ustr);
+		
+	CFont::SetPropOff();
+	CFont::SetBackgroundOff();
+#ifdef FIX_BUGS
+	CFont::SetScale(SCREEN_SCALE_X(0.7f), SCREEN_SCALE_Y(1.5f));
+#else
+	CFont::SetScale(0.7f, 1.5f);
+#endif
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOff();
+	CFont::SetJustifyOff();
+	CFont::SetBackGroundOnlyTextOff();
+#ifdef FIX_BUGS
+	CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
+#else
+	CFont::SetWrapx(DEFAULT_SCREEN_WIDTH);
+#endif
+	CFont::SetFontStyle(FONT_HEADING);
+		
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_SCALE_X(40.0f+2.0f), SCREEN_SCALE_Y(40.0f+2.0f), ustr);
+#else
+	CFont::PrintString(40.0f+2.0f, 40.0f+2.0f, ustr);
+#endif
+		
+	CFont::SetColor(CRGBA(255, 108, 0, 255));
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_SCALE_X(40.0f), SCREEN_SCALE_Y(40.0f), ustr);
+#else
+	CFont::PrintString(40.0f, 40.0f, ustr);
+#endif
+}
+
 void
 DisplayGameDebugText()
 {
@@ -754,9 +833,6 @@ DisplayGameDebugText()
 	if(gbPrintMemoryUsage)
 		PrintMemoryUsage();
 #endif
-
-	char str[200];
-	wchar ustr[200];
 
 #ifdef DRAW_GAME_VERSION_TEXT
 	wchar ver[200];
@@ -834,57 +910,7 @@ DisplayGameDebugText()
 	
 	if ( bDisplayPosn || bDisplayRate )
 	{
-		CVector pos = FindPlayerCoors();
-		int32 ZoneId = ARRAY_SIZE(ZonePrint)-1; // no zone
-		
-		for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
-		{
-			if ( IsWithinWidthOfZone(pos, i)
-				&& IsWithinHeightOfZone(pos, i) )
-			{
-				ZoneId = i;
-			}
-		}
-
-		//NOTE: fps should be 30, but its 29 due to different fp2int conversion 
-		if ( bDisplayRate )
-			sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, F-%d, %s", pos.x, pos.y, pos.z, (int32)FramesPerSecond, ZonePrint[ZoneId].name);
-		else
-			sprintf(str, "X:%5.1f, Y:%5.1f, Z:%5.1f, %s", pos.x, pos.y, pos.z, ZonePrint[ZoneId].name);
-		
-		AsciiToUnicode(str, ustr);
-		
-		CFont::SetPropOff();
-		CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-		CFont::SetScale(SCREEN_SCALE_X(0.7f), SCREEN_SCALE_Y(1.5f));
-#else
-		CFont::SetScale(0.7f, 1.5f);
-#endif
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyOff();
-		CFont::SetJustifyOff();
-		CFont::SetBackGroundOnlyTextOff();
-#ifdef FIX_BUGS
-		CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
-#else
-		CFont::SetWrapx(DEFAULT_SCREEN_WIDTH);
-#endif
-		CFont::SetFontStyle(FONT_HEADING);
-		
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_SCALE_X(40.0f+2.0f), SCREEN_SCALE_Y(40.0f+2.0f), ustr);
-#else
-		CFont::PrintString(40.0f+2.0f, 40.0f+2.0f, ustr);
-#endif
-		
-		CFont::SetColor(CRGBA(255, 108, 0, 255));
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_SCALE_X(40.0f), SCREEN_SCALE_Y(40.0f), ustr);
-#else
-		CFont::PrintString(40.0f, 40.0f, ustr);
-#endif
+		DisplayPosition(bDisplayRate);
 	}
 }
 #endif
@@ -1003,6 +1029,77 @@ SetFarClipAndFog(void)
 	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
 }
 
+static void
+RenderGame()
+{
+	tbStartTimer(0, "RenderScene");
+	RenderScene();
+	tbEndTimer("RenderScene");
+
+#ifdef EXTENDED_PIPELINES
+	CustomPipes::EnvMapRender();
+#endif
+
+	RenderDebugShit();
+	RenderEffects();
+
+	RenderScreenEffects();
+
+	tbStartTimer(0, "Render2dStuff");
+	Render2dStuff();
+	tbEndTimer("Render2dStuff");
+}
+
+static void
+PrepareFrame()
+{
+	PUSH_MEMID(MEMID_RENDERLIST);
+	tbStartTimer(0, "CnstrRenderList");
+#ifdef NEW_RENDERER
+	if(gbNewRenderer){
+		CWorld::AdvanceCurrentScanCode();	// don't think this is even necessary
+		CRenderer::ClearForFrame();
+	}
+#endif
+	PrepareRenderList();
+
+#ifdef FIX_BUGS
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
+	// This has to be done BEFORE RwCameraBeginUpdate
+	SetFarClipAndFog();
+#endif
+}
+
+#ifndef PS2_SAVE_DIALOG
+static void
+ProcessGame()
+{
+	PUSH_MEMID(MEMID_GAME_PROCESS);
+	CPointLights::InitPerFrame();
+
+	tbStartTimer(0, "CGame::Process");
+	CGame::Process();
+	tbEndTimer("CGame::Process");
+	POP_MEMID();
+
+	tbStartTimer(0, "DMAudio.Service");
+	DMAudio.Service();
+	tbEndTimer("DMAudio.Service");
+}
+#endif
+
+static void
+ClearScreen(void)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
+#else
+	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
+#endif
+	CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
+}
+
 void
 Idle(void *arg)
 {
@@ -1043,17 +1140,7 @@ Idle(void *arg)
 		return;
 #else
 
-	PUSH_MEMID(MEMID_GAME_PROCESS);
-	CPointLights::InitPerFrame();
-
-	tbStartTimer(0, "CGame::Process");
-	CGame::Process();
-	tbEndTimer("CGame::Process");
-	POP_MEMID();
-
-	tbStartTimer(0, "DMAudio.Service");
-	DMAudio.Service();
-	tbEndTimer("DMAudio.Service");
+	ProcessGame();
 #endif
 
 #ifdef REPLAY_HARNESS
@@ -1086,21 +1173,7 @@ Idle(void *arg)
 		CentreMouse();
 #endif
 
-		PUSH_MEMID(MEMID_RENDERLIST);
-		tbStartTimer(0, "CnstrRenderList");
-#ifdef NEW_RENDERER
-		if(gbNewRenderer){
-			CWorld::AdvanceCurrentScanCode();	// don't think this is even necessary
-			CRenderer::ClearForFrame();
-		}
-#endif
-		PrepareRenderList();
-
-#ifdef FIX_BUGS
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
-		// This has to be done BEFORE RwCameraBeginUpdate
-		SetFarClipAndFog();
-#endif
+		PrepareFrame();
 
 		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
 			if(!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
@@ -1119,30 +1192,9 @@ Idle(void *arg)
 		RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
 #endif
 
-		tbStartTimer(0, "RenderScene");
-		RenderScene();
-		tbEndTimer("RenderScene");
-
-#ifdef EXTENDED_PIPELINES
-		CustomPipes::EnvMapRender();
-#endif
-
-		RenderDebugShit();
-		RenderEffects();
-
-		RenderScreenEffects();
-
-		tbStartTimer(0, "Render2dStuff");
-		Render2dStuff();
-		tbEndTimer("Render2dStuff");
+		RenderGame();
 	}else{
-#ifdef ASPECT_RATIO_SCALE
-		CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
-#else
-		CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
-#endif
-		CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-		RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
+		ClearScreen();
 		if(!RsCameraBeginUpdate(Scene.camera))
 			goto popret;
 	}
@@ -1185,13 +1237,7 @@ FrontendIdle(void)
 	if(RsGlobal.quit)
 		return;
 
-#ifdef ASPECT_RATIO_SCALE
-	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
-#else
-	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
-#endif
-	CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
+	ClearScreen();
 	if(!RsCameraBeginUpdate(Scene.camera))
 		return;
 

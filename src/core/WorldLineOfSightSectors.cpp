@@ -97,6 +97,35 @@ MustCheckDeadPeds(const CPtrList &list)
 	return list.first && CWorld::bIncludeDeadPeds && ((CEntity *)list.first->item)->IsPed();
 }
 
+static void
+FindColModelToHit(bool deadPeds, CEntity *e, CColModel *&colmodel)
+{
+	if(e->IsPed()) {
+		if(CanLineHitPed(deadPeds, e)) {
+#ifdef PED_SKIN
+			if(IsClumpSkinned(e->GetClump()))
+				colmodel = ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))->AnimatePedColModelSkinned(e->GetClump());
+			else
+#endif
+			if(((CPed *)e)->UseGroundColModel())
+				colmodel = &CTempColModels::ms_colModelPedGroundHit;
+			else
+#ifdef ANIMATE_PED_COL_MODEL
+				colmodel = CPedModelInfo::AnimatePedColModel(
+				    ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))
+				        ->GetHitColModel(),
+				    RpClumpGetFrame(e->GetClump()));
+#else
+				colmodel =
+				    ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))
+				        ->GetHitColModel();
+#endif
+		} else
+			colmodel = nil;
+	} else if(e->bUsesCollision)
+		colmodel = CModelInfo::GetColModel(e->GetModelIndex());
+}
+
 bool
 CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
                                      CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
@@ -115,30 +144,7 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 			colmodel = nil;
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(e->IsPed()) {
-				if(CanLineHitPed(deadPeds, e)) {
-#ifdef PED_SKIN
-					if(IsClumpSkinned(e->GetClump()))
-						colmodel = ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))->AnimatePedColModelSkinned(e->GetClump());
-					else
-#endif
-					if(((CPed *)e)->UseGroundColModel())
-						colmodel = &CTempColModels::ms_colModelPedGroundHit;
-					else
-#ifdef ANIMATE_PED_COL_MODEL
-						colmodel = CPedModelInfo::AnimatePedColModel(
-						    ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))
-						        ->GetHitColModel(),
-						    RpClumpGetFrame(e->GetClump()));
-#else
-						colmodel =
-						    ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))
-						        ->GetHitColModel();
-#endif
-				} else
-					colmodel = nil;
-			} else if(e->bUsesCollision)
-				colmodel = CModelInfo::GetColModel(e->GetModelIndex());
+			FindColModelToHit(deadPeds, e, colmodel);
 
 			if(colmodel && CCollision::ProcessLineOfSight(line, e->GetMatrix(), *colmodel, point, mindist,
 			                                              ignoreSeeThrough))

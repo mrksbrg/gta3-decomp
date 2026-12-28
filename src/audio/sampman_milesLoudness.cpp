@@ -19,6 +19,14 @@ extern HSAMPLE opened_2dsamples[MAX2DCHANNELS];
 extern H3DSAMPLE opened_samples[MAXCHANNELS];
 #endif
 
+static bool
+IsCutsceneWithNormalMusic(void)
+{
+	return MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD;
+}
+
 #ifdef EXTERNAL_3D_SOUND
 void
 cSampleManager::SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume)
@@ -29,9 +37,7 @@ cSampleManager::SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume)
 	nChannelVolume[nChannel] = vol;
 	
 	// increase the volume for JB.MP3 and S4_BDBD.MP3
-	if (   MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
-		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
-		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD )
+	if (   IsCutsceneWithNormalMusic() )
 	{
 		nChannelVolume[nChannel] >>= 2;
 	}

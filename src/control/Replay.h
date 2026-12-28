@@ -68,6 +68,15 @@ struct CStoredDetailedAnimationState
 #define REPLAY_STUB {}
 #endif
 
+// Which camera shows a replay, and where a fixed one stands
+struct ReplayCameraPlace
+{
+	uint8 cam_mode;
+	float cam_x;
+	float cam_y;
+	float cam_z;
+};
+
 class CReplay
 {
 	enum {
@@ -290,8 +299,9 @@ public:
 	static void FinishPlayback(void) REPLAY_STUB;
 	static void EmptyReplayBuffer(void) REPLAY_STUB;
 	static void Display(void) REPLAY_STUB;
-	static void TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float cam_z, bool load_scene) REPLAY_STUB;
+	static void TriggerPlayback(const ReplayCameraPlace &place, bool load_scene) REPLAY_STUB;
 	static void StreamAllNecessaryCarsAndPeds(void) REPLAY_STUB;
+	static void StreamCarsAndPedsOfBuffer(int slot) REPLAY_STUB;
 
 #ifndef GTA_REPLAY
 	static bool ShouldStandardCameraBeProcessed(void) { return true; }
@@ -334,6 +344,8 @@ private:
 	static void CreateRecordedPed(tPedHeaderPacket *ph);
 	static void PlayBackPedHeader(uint8 *ptr, uint32 offset, CAddressInReplayBuffer *buffer);
 	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
+	static void PlayBackClock(tClockPacket *pc, CAddressInReplayBuffer *buffer);
+	static bool PlayBackEndOfBuffer(CAddressInReplayBuffer *buffer);
 	static void CreateRecordedVehicle(tVehicleUpdatePacket *vp);
 	static void PlayBackVehicle(tVehicleUpdatePacket *vp, float interpolation, CAddressInReplayBuffer *buffer, int &vehicle_min_index);
 	static void PlayBackPed(tPedUpdatePacket *pu, float interpolation, CAddressInReplayBuffer *buffer, int &ped_min_index);

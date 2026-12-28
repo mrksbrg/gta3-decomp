@@ -41,6 +41,7 @@
 
 - **The five splits of `CarAI.cpp` are right,** 77193124f, 43effe450, d5fd39ca3, b156be7bd and 7cb318b99: the same compiled code, and all calls in the same order.
 - **Seven steps are not proven.** All are read, no fault seen: 6236515e5, 4aede4418, 11b9f1344, a93641754, 6a379426d, cdc0053fb and d8d69f54c.
+- **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check will compare new files of the driver with `harness.cpp`; take the tools again when they come.
 - **`everyswitch.py` is red for `HarnessDraws.cpp` and `HarnessTrace.cpp` with `LIBRW` off:** nothing for you to do. The game's own headers have never compiled that way, and the old `harness.cpp` had the same error. The check compares new files of the driver with `harness.cpp` now.
 
 **`list->m_x` in a moved block is allowed now** (2026-12-28 02:40), with `step.py --trial return`.

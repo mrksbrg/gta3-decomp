@@ -35,6 +35,30 @@ LimitMinSector(const CVector &centre, float radius, int &minX)
 	return minY;
 }
 
+static int
+GetLastSectorX(Const CVector &centre, float radius)
+{
+	int maxX = CWorld::GetSectorIndexX(centre.x + radius);
+#ifdef FIX_BUGS
+	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
+#else
+	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X;
+#endif
+	return maxX;
+}
+
+static int
+GetLastSectorY(Const CVector &centre, float radius)
+{
+	int maxY = CWorld::GetSectorIndexY(centre.y + radius);
+#ifdef FIX_BUGS
+	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y - 1;
+#else
+	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
+#endif
+	return maxY;
+}
+
 void
 CWorld::FindObjectsInRange(Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects, int16 lastObject,
                            CEntity **objects, bool checkBuildings, bool checkVehicles, bool checkPeds,
@@ -43,19 +67,9 @@ CWorld::FindObjectsInRange(Const CVector &centre, float radius, bool ignoreZ, in
 	int minX = GetSectorIndexX(centre.x - radius);
 	int minY = LimitMinSector(centre, radius, minX);
 
-	int maxX = GetSectorIndexX(centre.x + radius);
-#ifdef FIX_BUGS
-	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
-#else
-	if(maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X;
-#endif
+	int maxX = GetLastSectorX(centre, radius);
 
-	int maxY = GetSectorIndexY(centre.y + radius);
-#ifdef FIX_BUGS
-	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y - 1;
-#else
-	if(maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
-#endif
+	int maxY = GetLastSectorY(centre, radius);
 
 	AdvanceCurrentScanCode();
 

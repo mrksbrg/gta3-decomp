@@ -85,6 +85,9 @@
 - **The last batch for the morning's pull request** is pushed and reported by about 06:00 (Central Europe).
 - **Round 44 passed** (2026-12-28 03:24), 188 of 188: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241. Nothing has to be undone. Thirteen of its steps are new on the list of not-proven steps, `not-proven.csv`: 84d2109fd, d3228f72b, 9f9c292fe, d7b0aaa4d, 80b6e8cf8, 334a11572, efa0978b5, 2c2c3cfe3, 5e5c60799, 5c136946a, fdeddaf85, 351bdc4a5 and d9dbff8b2.
 - **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
+- **Round 43** takes campaign/mac-05 at d33e9b991.
+- **Round 44 passed** (2026-12-28 03:24), 188 of 188: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241. Nothing has to be undone. Thirteen of its steps are new on the list of not-proven steps, `not-proven.csv`: 84d2109fd, d3228f72b, 9f9c292fe, d7b0aaa4d, 80b6e8cf8, 334a11572, efa0978b5, 2c2c3cfe3, 5e5c60799, 5c136946a, fdeddaf85, 351bdc4a5 and d9dbff8b2.
+- **Round 43 passed** (2026-12-28 01:54), 188 of 188: campaign/mac-05 at d33e9b991. **Undo 2738d17e0** (`AudioLogicPedCommentSetup.cpp`): the struct `CCommentRange` outside a function is not allowed in such a step. No fault was seen in its code, and no later step touches the file. Everything else stays.
 - **Round 42 passed** (2026-12-28 00:46), 183 of 183: campaign/mac-05 at b3a1aefbd and campaign/lap2-33 at 5c6ee59f0. Push the next batch when it is ready.
 - **Your drafts of new recipes V, R and I** (campaign/mac-try-305 to 307) wait for the owner's answer. Until then make no steps of these kinds on campaign/mac-05.
 
