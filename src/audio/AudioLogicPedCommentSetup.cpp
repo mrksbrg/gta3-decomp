@@ -78,6 +78,42 @@ HasNothingToSay(cAudioManager *audio, CPed *ped, uint16 sound, tPedComment &pedC
 	return false;
 }
 
+static bool
+SetupCommentOfNobody(cAudioManager *audio, uint16 sound, float &maxDist, tPedComment &pedComment)
+{
+	switch (sound) {
+#ifdef GTA_PS2
+	case SOUND_PAGER:
+		maxDist = PED_COMMENT_MAX_DIST;
+		pedComment.m_nSampleIndex = SFX_PAGER;
+		break;
+#endif
+	case SOUND_PED_HELI_PLAYER_FOUND:
+		maxDist = PED_COMMENT_POLICE_HELI_MAX_DIST;
+		pedComment.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % 4] % 29 + SFX_POLICE_HELI_1;
+		break;
+	case SOUND_PED_BODYCAST_HIT:
+		if (CTimer::GetTimeInMilliseconds() <= gNextCryTime)
+			return false;
+		maxDist = PED_COMMENT_MAX_DIST;
+		gNextCryTime = CTimer::GetTimeInMilliseconds() + 500;
+		pedComment.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % 4] % 4 + SFX_PLASTER_BLOKE_1;
+		break;
+	case SOUND_INJURED_PED_MALE_OUCH:
+	case SOUND_INJURED_PED_MALE_PRISON:
+		maxDist = PED_COMMENT_MAX_DIST;
+		pedComment.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % 4] % 15 + SFX_GENERIC_MALE_GRUNT_1;
+		break;
+	case SOUND_INJURED_PED_FEMALE:
+		maxDist = PED_COMMENT_MAX_DIST;
+		pedComment.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % 4] % 11 + SFX_GENERIC_FEMALE_GRUNT_1;
+		break;
+	default:
+		return false;
+	}
+	return true;
+}
+
 void
 cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 {
@@ -91,36 +127,8 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 
 		maxDist = PED_COMMENT_MAX_DIST;
 	} else {
-		switch (sound) {
-#ifdef GTA_PS2
-		case SOUND_PAGER:
-			maxDist = PED_COMMENT_MAX_DIST;
-			pedComment.m_nSampleIndex = SFX_PAGER;
-			break;
-#endif
-		case SOUND_PED_HELI_PLAYER_FOUND:
-			maxDist = PED_COMMENT_POLICE_HELI_MAX_DIST;
-			pedComment.m_nSampleIndex = m_anRandomTable[m_sQueueSample.m_nEntityIndex % 4] % 29 + SFX_POLICE_HELI_1;
-			break;
-		case SOUND_PED_BODYCAST_HIT:
-			if (CTimer::GetTimeInMilliseconds() <= gNextCryTime)
-				return;
-			maxDist = PED_COMMENT_MAX_DIST;
-			gNextCryTime = CTimer::GetTimeInMilliseconds() + 500;
-			pedComment.m_nSampleIndex = m_anRandomTable[m_sQueueSample.m_nEntityIndex % 4] % 4 + SFX_PLASTER_BLOKE_1;
-			break;
-		case SOUND_INJURED_PED_MALE_OUCH:
-		case SOUND_INJURED_PED_MALE_PRISON:
-			maxDist = PED_COMMENT_MAX_DIST;
-			pedComment.m_nSampleIndex = m_anRandomTable[m_sQueueSample.m_nEntityIndex % 4] % 15 + SFX_GENERIC_MALE_GRUNT_1;
-			break;
-		case SOUND_INJURED_PED_FEMALE:
-			maxDist = PED_COMMENT_MAX_DIST;
-			pedComment.m_nSampleIndex = m_anRandomTable[m_sQueueSample.m_nEntityIndex % 4] % 11 + SFX_GENERIC_FEMALE_GRUNT_1;
-			break;
-		default:
+		if (!SetupCommentOfNobody(this, sound, maxDist, pedComment))
 			return;
-		}
 	}
 
 	if (params.m_fDistance < SQR(maxDist)) {

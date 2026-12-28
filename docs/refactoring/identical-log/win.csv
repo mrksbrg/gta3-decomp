@@ -93,3 +93,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,G,IsAnyPassengerNeeded,src/vehicles/VehicleAccess.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-28,,P,GeneratesPlaceOnLink,src/control/PathCarCreation.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathCarCreation.cpp: GeneratesPlaceNearNode differs
 2026-12-28,,P,HasSameRotation,src/control/PathLinks.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-28,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: aTempColPoints in IsVehicleInTheWay is new; aTempColPoints in CPopulation::TestSafeForRealObject is gone; CPopulation::ConvertToRealObject differs; IsVehicleInTheWay is new and 1 more
+2026-12-28,,D,CPathFind::DoPathSearch,src/control/PathSearch.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs; CPathFind::DoPathSearch is gone
+2026-12-28,,E,cAudioManager::SetupPedComments,src/audio/AudioLogicPedCommentSetup.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicPedCommentSetup.cpp: cAudioManager::SetupPedComments differs
