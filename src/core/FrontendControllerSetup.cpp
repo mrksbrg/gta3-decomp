@@ -412,6 +412,14 @@ FindActionTexts(CMenuManager *menu, wchar *(&actionTexts)[31])
 	}
 }
 
+static void
+HoverActionInRow(CMenuManager *menu, int action, float top, float bottom)
+{
+	if (menu->m_nMousePosY > top && menu->m_nMousePosY < bottom) {
+		HoverAction(menu, action);
+	}
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -444,9 +452,7 @@ CMenuManager::DrawControllerSetupScreen()
 		if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_LIST_LEFT + 2.0f) &&
 			m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
 
-			if (m_nMousePosY > MENU_Y(i * rowHeight + yStart) && m_nMousePosY < MENU_Y(i * rowHeight + optionYBottom)) {
-					HoverAction(this, i);
-			}
+			HoverActionInRow(this, i, MENU_Y(i * rowHeight + yStart), MENU_Y(i * rowHeight + optionYBottom));
 		}
 		SetStyleOfAction(i);
 

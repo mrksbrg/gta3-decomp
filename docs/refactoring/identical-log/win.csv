@@ -287,3 +287,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35215,d06a7ceb3560,"src/peds/PedInterests.cpp CPed::LookForInterestingNodes: `effect` may be unset where IsNearAttractor() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
 2026-12-29,,P,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35215,d06a7ceb3560,
