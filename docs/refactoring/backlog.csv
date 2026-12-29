@@ -166,7 +166,7 @@ G126,src/extras/ini.h,lap1,3,6.26,761,0.31
 G127,src/weapons/BulletInfo.cpp,lap2,3,6.33,306,0.46
 G128,src/objects/Object.cpp,lap2,3,6.86,419,0.47
 G129,src/audio/oal/aldlist.cpp,lap2,3,7.41,291,0.56
-G130,src/vehicles/CarGen.cpp,lap2,3,7.55,271,0.57
+G130,src/vehicles/CarGen.cpp,win,3,7.55,271,0.57
 G131,src/collision/ColModel.cpp,lap2,3,7.76,190,0.39
 G132,src/extras/custompipes_d3d9.cpp,lap1,3,7.90,728,0.30
 G133,src/rw/TexRead.cpp,win,3,8.01,463,0.40
@@ -259,6 +259,9 @@ G006i,src/core/WorldVerticalLine.cpp,lap2,2,1.03,109,0.66
 G007h,src/vehicles/CarBuoyancy.cpp,win,2,1.07,205,0.68
 G007m,src/vehicles/CarDoorAnim.cpp,win,2,1.07,173,0.68
 G007o,src/vehicles/CarWeapons.cpp,lap2,2,1.07,324,0.68
+G007a,src/vehicles/CarLights.cpp,win,2,1.07,205,0.68
+G007b,src/vehicles/CarHeadlights.cpp,win,2,1.07,205,0.68
+G007c,src/vehicles/CarTankControl.cpp,win,2,1.07,205,0.68
 G008b,src/entities/PhysicalForces.cpp,lap2,2,1.10,430,0.92
 G008e,src/entities/PhysicalImpact.cpp,lap2,2,1.10,419,0.92
 G008f,src/entities/PhysicalSectorList.cpp,lap2,2,1.10,639,0.92
