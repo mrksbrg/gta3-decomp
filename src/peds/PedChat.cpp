@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ValueTable.h"
 #include "OneOf.h"
 #include "Camera.h"
 #include "DMAudio.h"
@@ -98,25 +99,24 @@ IsQuietAtHighSpeed(uint16 audio)
 		audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE;
 }
 
+static const ValueRow<uint16, bool> SoundsAtLowSpeed[] = {
+	{ SOUND_PED_DEATH, true },
+#ifdef VC_PED_PORTS
+	{ SOUND_PED_DAMAGE, true },
+	{ SOUND_PED_HIT, true },
+	{ SOUND_PED_LAND, true },
+#endif
+	{ SOUND_PED_BURNING, true },
+	{ SOUND_PED_FLEE_SPRINT, true },
+	{ SOUND_PED_TAXI_WAIT, true },
+	{ SOUND_PED_EVADE, true },
+	{ SOUND_PED_ANNOYED_DRIVER, true },
+};
+
 static bool
 IsLoudAtLowSpeed(uint16 audio)
 {
-	switch (audio) {
-		case SOUND_PED_DEATH:
-#ifdef VC_PED_PORTS
-		case SOUND_PED_DAMAGE:
-		case SOUND_PED_HIT:
-		case SOUND_PED_LAND:
-#endif
-		case SOUND_PED_BURNING:
-		case SOUND_PED_FLEE_SPRINT:
-		case SOUND_PED_TAXI_WAIT:
-		case SOUND_PED_EVADE:
-		case SOUND_PED_ANNOYED_DRIVER:
-			return true;
-		default:
-			return false;
-	}
+	return FindValue<uint16, bool>(SoundsAtLowSpeed, audio, false);
 }
 
 static bool
