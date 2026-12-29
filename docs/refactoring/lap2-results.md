@@ -8,7 +8,7 @@
 - **Lent, too,** since 2026-12-29 08:32: `control/TrafficLights.cpp`, `renderer/Renderer.cpp`, `core/FileLoader.cpp`, `core/FileLoaderScene.cpp`, `core/ZoneCull.cpp`. `campaign/lap2-39` has not changed them.
 - **Lent, too,** since 2026-12-29 09:25: `vehicles/CarLights.cpp`, `vehicles/CarHeadlights.cpp`, `vehicles/CarTankControl.cpp`, `vehicles/CarGen.cpp`. `campaign/lap2-39` has not changed them; the rest of `Automobile.cpp` stays yours.
 - **Not lent,** because you may have unpushed steps or drafts there: all `Script*` files, scene editing, records, car and police AI, civilians, phones, pickups, wanted, garages, controllers, pads, bones, quaternions, the radio, the police radio, the sound banks, water, exhaust, everything `Physical*`, rain and weather, the cameras, `StreamingRequest`, `CollisionLineModel`, `CollisionVertical`, `CollisionLoad`, `PlaneCesna` and the fights.
-- **Before your next step:** merge the branch of lane win (campaign/win-62 at 5b53822d5 passed round 62; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-63` passed round 63; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
