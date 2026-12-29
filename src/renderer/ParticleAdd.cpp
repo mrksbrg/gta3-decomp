@@ -379,13 +379,7 @@ FindGroundOfParticle(CParticle *pParticle, tParticleSystemData *psystem, CVector
 			return false;
 	}
 	
-	if ( psystem->Flags & ZCHECK_BUMP )
-	{
-		if ( !FindGroundForBump(pParticle, psystem, vecPos) )
-			return false;
-	}
-	
-	return true;
+	return !(psystem->Flags & ZCHECK_BUMP) || FindGroundForBump(pParticle, psystem, vecPos);
 }
 
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
