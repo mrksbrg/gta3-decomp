@@ -268,6 +268,19 @@ TriggerSaveZone_QuitMenu(CMenuMultiChoiceTriggered *widget)
 	}
 }
 
+static void
+ShowAlreadyFormatted(void)
+{
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.AddText(TheText.Get("FES_AFO"), X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(5.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	
+	MenuPageSaveZone_Message.ActivatePage();
+	pActiveMenuPage = &MenuPageSaveZone_Message;
+}
+
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
@@ -277,14 +290,7 @@ TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 		
 		if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
 		{
-			MenuSaveZoneMSG_1.m_numTexts = 0;
-			MenuSaveZoneMSG_1.AddText(TheText.Get("FES_AFO"), X(-80.0f), 0.0f, TEXT_COLOR, 0);
-			
-			MenuSaveZoneMSG_2.m_numOptions = 0;
-			MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(5.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-			
-			MenuPageSaveZone_Message.ActivatePage();
-			pActiveMenuPage = &MenuPageSaveZone_Message;
+			ShowAlreadyFormatted();
 		}
 		else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT)
 		{
@@ -382,14 +388,7 @@ TriggerSaveZone_FormatCardSelect(CMenuMultiChoiceTriggered *widget)
 		if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
 		{
 			// This Memory Card (PS2) is already formatted.
-			MenuSaveZoneMSG_1.m_numTexts = 0;
-			MenuSaveZoneMSG_1.AddText(TheText.Get("FES_AFO"), X(-80.0f), 0.0f, TEXT_COLOR, 0);
-			
-			MenuSaveZoneMSG_2.m_numOptions = 0;
-			MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(5.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-			
-			MenuPageSaveZone_Message.ActivatePage();
-			pActiveMenuPage = &MenuPageSaveZone_Message;
+			ShowAlreadyFormatted();
 		}
 		else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT )
 		{
