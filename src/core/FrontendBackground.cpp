@@ -419,6 +419,17 @@ IsTamedGame(void)
 	return CGame::frenchGame || CGame::germanGame || !CGame::nastyGame;
 }
 
+static void
+DrawFadingPage(CMenuManager *menuManager, eMenuSprites currentSprite)
+{
+	if (menuManager->m_nMenuFadeAlpha > 255){
+		menuManager->m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+	} else {
+		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+		menuManager->m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, menuManager->m_nMenuFadeAlpha));
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -549,12 +560,7 @@ CMenuManager::DrawFrontEndNormal()
 		}
 #endif
 		
-		if (m_nMenuFadeAlpha > 255){
-			m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
-		} else {
-			RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-			m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, m_nMenuFadeAlpha));
-		}
+		DrawFadingPage(this, currentSprite);
 	} else {
 		m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
 		// TODO: what is this? waiting mouse?
