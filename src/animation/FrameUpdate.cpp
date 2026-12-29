@@ -292,18 +292,18 @@ AddNodeMotion3d(CAnimBlendNode **node, float totalBlendAmount, CQuaternion &rot,
 	CVector vec;
 	CQuaternion q;
 
-	if((*node)->sequence){
-		bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-		AddRotation(rot, q);
-		if((*node)->sequence->HasTranslation()){
-			motion.pos += vec;
-			if((*node)->association->HasTranslation()){
-				motion.trans += vec;
-				motion.looped |= nodelooped;
-				if(nodelooped){
-					(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-					motion.end += vec;
-				}
+	if(!(*node)->sequence)
+		return;
+	bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
+	AddRotation(rot, q);
+	if((*node)->sequence->HasTranslation()){
+		motion.pos += vec;
+		if((*node)->association->HasTranslation()){
+			motion.trans += vec;
+			motion.looped |= nodelooped;
+			if(nodelooped){
+				(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
+				motion.end += vec;
 			}
 		}
 	}
