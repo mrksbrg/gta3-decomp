@@ -162,3 +162,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,RenderParticleSystem,src/renderer/ParticleRender.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedOnGround.cpp:57 is outside functions and no plain declaration: struct NearPeds
 2026-12-29,,E,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: aTempColPoints in CPopulation::TestSafeForRealObject is gone; aTempColPoints in TouchesVehicleOfList is new; CPopulation::ConvertToRealObject differs; CPopulation::TestSafeForRealObject differs and 1 more
+2026-12-29,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
