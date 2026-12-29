@@ -377,6 +377,12 @@ HasToLookAhead(CPed *ped, CAnimBlendAssociation *driveByAssoc)
 }
 
 static bool
+HasNotSatDown(CAnimBlendAssociation *sitAssoc)
+{
+	return !sitAssoc || sitAssoc->blendAmount < 1.0f;
+}
+
+static bool
 DriveInCar(CPed *ped)
 {
 	if (!ped->m_pMyVehicle) {
@@ -408,7 +414,7 @@ DriveInCar(CPed *ped)
 	if (ped->m_pMyVehicle->bLowVehicle) {
 		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO);
 
-		if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
+		if (HasNotSatDown(sitAssoc)) {
 			return false;
 		}
 
@@ -418,7 +424,7 @@ DriveInCar(CPed *ped)
 	} else {
 		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
 
-		if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
+		if (HasNotSatDown(sitAssoc)) {
 			return false;
 		}
 
