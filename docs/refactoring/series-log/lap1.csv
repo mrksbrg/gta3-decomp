@@ -265,3 +265,4 @@ lap1-259,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 07:10,44aa
 lap1-260,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 07:19,0a6d388878,7.22,5,2026-12-29 07:28,6d001e47ec,7.33,kept
 lap1-261,src/skel/win/winInput.cpp,function _InputTranslateKey,2026-12-29 07:42,9b681c5632,8.04,0,2026-12-29 07:43,8797eee9ef,8.04,undone
 lap1-262,src/core/FrontendList.cpp,function PageUpByKey,2026-12-29 07:46,712d097b09,9.09,2,2026-12-29 07:49,cfe79a74cc,9.38,kept
+lap1-263,src/core/FrontendList.cpp,function CMenuManager::GoToFirstRowByKey,2026-12-29 07:51,59c326a17f,9.38,,,,,open
