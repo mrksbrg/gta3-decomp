@@ -105,22 +105,22 @@ CMenuManager::PrintSeparator(int &nextX, int yStart, int spacing)
 }
 
 void
-CMenuManager::PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted, int yStart, int spacing)
+CMenuManager::PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted)
 {
 	for (int j = 1; j < 5; j++) {
-		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)action, (eContSetOrder)j);
+		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)row.action, (eContSetOrder)j);
 		if (text)
 			++numTextsPrinted;
 
 		if (text) {
 			// Seperator
 			if (numTextsPrinted > 1) {
-				PrintSeparator(nextX, yStart, spacing);
+				PrintSeparator(nextX, row.yStart, row.spacing);
 			}
-			CFont::PrintString(nextX, MENU_Y(yStart), text);
+			CFont::PrintString(nextX, MENU_Y(row.yStart), text);
 		}
 		if (text)
-			nextX = CFont::GetStringWidth(text, true) + spacing + nextX;
+			nextX = CFont::GetStringWidth(text, true) + row.spacing + nextX;
 	}
 }
 
@@ -146,7 +146,7 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 	for (int i = extraTextStart; i < extraTextStart + numOpts; i++) {
 		int numTextsPrinted = 0;
 		int nextX = xStart;
-		PrintControlsOfAction(i, nextX, numTextsPrinted, yStart, spacing);
+		PrintControlsOfAction({ i, yStart, spacing }, nextX, numTextsPrinted);
 		if (m_nCurrOption == i - extraTextStart && m_bWaitingForNewKeyBind) {
 			static bool waitingTextVisible = false;
 
