@@ -64,3 +64,4 @@ win-121,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication,2026-12-29 12:48,
 win-122,src/core/FrontendInput.cpp,smell Complex Method,2026-12-29 12:55,6293314264,8.33,1,2026-12-29 12:59,1aace7a9b7,8.33,undone
 win-123,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 12:59,b800f2cf98,9.55,0,2026-12-29 13:00,d7d7973ada,9.55,undone
 win-124,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:01,914c822460,9.55,0,2026-12-29 13:01,4db3773771,9.55,undone
+win-125,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:02,f85c5f386e,9.55,,,,,open
