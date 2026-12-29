@@ -336,6 +336,19 @@ FindNextTxd(RwTexDictionary *&txd, int32 &txdIndex)
 			txdIndex = 0;
 	}while(txd == nil);
 }
+
+static void
+TidyUpNextAnimation(int32 &animIndex)
+{
+	CAnimBlendHierarchy *anim;
+	do{
+		anim = CAnimManager::GetAnimation(animIndex);
+		animIndex++;
+		if(animIndex >= NUMANIMATIONS)
+			animIndex = 0;
+	}while(anim == nil);	// always != nil
+	anim->MoveMemory(true);
+}
 #endif
 
 void CGame::ProcessTidyUpMemory(void)
@@ -369,13 +382,6 @@ void CGame::ProcessTidyUpMemory(void)
 	}
 
 	// animations
-	CAnimBlendHierarchy *anim;
-	do{
-		anim = CAnimManager::GetAnimation(animIndex);
-		animIndex++;
-		if(animIndex >= NUMANIMATIONS)
-			animIndex = 0;
-	}while(anim == nil);	// always != nil
-	anim->MoveMemory(true);
+	TidyUpNextAnimation(animIndex);
 #endif
 }
