@@ -286,9 +286,9 @@ CPed::ScanForThreats(void)
 		m_pEventEntity = deadPed;
 		m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
 		return PED_FLAG_DEADPEDS;
-	} else {
-		return FindClosestThreat(this, fearFlags, ourPos, explosionPos);
 	}
+
+	return FindClosestThreat(this, fearFlags, ourPos, explosionPos);
 }
 
 bool
