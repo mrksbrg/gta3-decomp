@@ -2346,6 +2346,27 @@ EndMenu(CMenuManager *menu)
 	CTimer::EndUserPause();
 }
 
+static void
+OpenOrCloseMenu(CMenuManager *menu)
+{
+	if ( menu->m_nStartPauseTimer == 0 && menu->m_nEndPauseTimer == 0 )
+	{
+		menu->m_bMenuActive = !menu->m_bMenuActive;
+
+		if ( !menu->m_bMenuActive )
+		{
+			CloseMenu(menu);
+		}
+		else
+		{
+			OpenMenu(menu);
+		}
+#ifdef GTA_PC
+		menu->m_position.x += CENTER_X(MENU_WIDTH);
+#endif
+	}
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2359,22 +2380,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 	if ( (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete()) )
 	{
-		if ( m_nStartPauseTimer == 0 && m_nEndPauseTimer == 0 )
-		{
-			m_bMenuActive = !m_bMenuActive;
-
-			if ( !m_bMenuActive )
-			{
-				CloseMenu(this);
-			}
-			else
-			{
-				OpenMenu(this);
-			}
-#ifdef GTA_PC
-			m_position.x += CENTER_X(MENU_WIDTH);
-#endif
-		}
+		OpenOrCloseMenu(this);
 	}
 
 	if ( m_bSaveMenuActive && !m_bInSaveZone && !TheMemoryCard._bunk2)
