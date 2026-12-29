@@ -5966,6 +5966,10 @@ class ArgumentStructs(unittest.TestCase):
         for kind, value in (("float", "5"), ("float", "0.1"), ("float", "n"), ("float", "y"), ("float", "SIZE"), ("double", "0.5f"), ("double", "x"), ("uint32", "5"),
                             ("uint32", "n"), ("int64", "n"), ("int32", "5u"), ("int32", "0.5"), ("float", "x*n"), ("CVector", "x")):
             self.assertFalse(fields.keeps(kind, value, seen), (kind, value))
+        seen = "void f(float step)\n{\n\tCVector dir = a - b;\n\tCVector p = o + i*step*dir;\n\tCVector q = o + i/8.0f*dir;\n%s}\n"
+        self.assertTrue(fields.keeps("CVector", "dir", seen % ""))  # a product declares nothing
+        for more in ("\tfloat *dir;\n", "\tfloat dir = 0.0f;\n", "\tuse(1, float *dir);\n", "\tif(x) step *dir;\n"):
+            self.assertFalse(fields.keeps("CVector", "dir", seen % more), more)
 
     def test_an_enum_is_a_plain_field(self):
         import replayed

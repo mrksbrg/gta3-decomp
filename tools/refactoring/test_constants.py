@@ -124,6 +124,8 @@ class Texts(unittest.TestCase):
         new = "static const ValueRow<int, int> T[] = {\n\t{ 1, 2 },\n};\nint\nF(int a)\n{\n\tint x;\n\tx = FindValue<int, int>(T, a, x);\n\treturn x + 1;\n}\n"
         self.assertIn("may be unset", text_problem(old, new))
         self.assertEqual(text_problem(old.replace("int x;", "int x = 0;"), new.replace("int x;", "int x = 0;")), "")
+        old, new = (t.replace("F(int a)", "F(int a, int x)").replace("\tint x;\n", "").replace("x + 1", "x") for t in (old, new))
+        self.assertEqual(text_problem(old, new), "")  # a parameter is set, and `return x;` declares nothing
 
     def test_the_draft(self):
         import draft_valuetable
