@@ -207,12 +207,21 @@ StartSurprise(CPed *ped)
 	animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
 }
 
+static void
+StartDoublingBack(CPed *ped)
+{
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3500;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
+#ifdef FIX_BUGS
+	animAssoc->SetFinishCallback(CPed::RestoreHeadingRateCB, ped);
+#endif
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
 	AnimationId waitAnim = ANIM_STD_NUM;
-	CAnimBlendAssociation *animAssoc;
-
 	if (!IsPedInControl())
 		return;
 
@@ -238,12 +247,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_FACEOFF_GANG:
 			break;
 		case WAITSTATE_DOUBLEBACK:
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3500;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StartDoublingBack(this);
 			break;
 		case WAITSTATE_HITWALL:
 			StartWaitingAtWall(this);
