@@ -90,10 +90,7 @@ CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, 
 void 
 CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
-	wchar outstr[512]; // unused
-	InsertNumberInString(str, n1, n2, n3, n4, n5, n6, outstr);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
 	FillMessage(BriefMessages[0], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
 	AddToPreviousBriefArray(str, n1, n2, n3, n4, n5, n6, nil);
@@ -102,10 +99,7 @@ CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, int32
 void
 CMessages::AddMessageSoonWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
-	wchar outstr[512]; // unused
-	InsertNumberInString(str, n1, n2, n3, n4, n5, n6, outstr);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
 	if (BriefMessages[0].m_pText != nil) {
 		for (int32 i = NUMBRIEFMESSAGES-1; i > 1; i--)
@@ -121,10 +115,7 @@ CMessages::AddMessageSoonWithNumber(wchar *str, uint32 time, uint16 flag, int32 
 void
 CMessages::AddBigMessageWithNumber(wchar *str, uint32 time, uint16 style, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
-	wchar outstr[512]; // unused
-	InsertNumberInString(str, n1, n2, n3, n4, n5, n6, outstr);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
 	FillMessage(BIGMessages[style].m_Stack[0], { str, time, 0, n1, n2, n3, n4, n5, n6, nil });
 }
@@ -132,10 +123,7 @@ CMessages::AddBigMessageWithNumber(wchar *str, uint32 time, uint16 style, int32 
 void
 CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
-	wchar outstr[512]; // unused
-	InsertNumberInString(str, n1, n2, n3, n4, n5, n6, outstr);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
 	int32 i = 0;
 
