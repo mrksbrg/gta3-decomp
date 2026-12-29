@@ -174,6 +174,25 @@ FindRoadOfStart(CPathFind *paths, CVehicle *vehicle, uint8 type, const CVector &
 	return startObj;
 }
 
+struct CPathEnds
+{
+	CTreadable *startObj;
+	uint8 type;
+	int32 startNodeId;
+	int32 targetNodeId;
+};
+
+static bool
+AreGroupsApart(CPathFind *paths, const CPathEnds &ends)
+{
+	if(ends.startNodeId < 0){
+		// why only check node 0?
+		return paths->m_pathNodes[ends.startObj->m_nodeIndices[ends.type][0]].group !=
+		       paths->m_pathNodes[ends.targetNodeId].group;
+	}
+	return paths->m_pathNodes[ends.startNodeId].group != paths->m_pathNodes[ends.targetNodeId].group;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -202,18 +221,9 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 		return;
 	}
 
-	if(startNodeId < 0){
-		// why only check node 0?
-		if(m_pathNodes[startObj->m_nodeIndices[type][0]].group !=
-		   m_pathNodes[targetNodeId].group) {
-			SetNoPathFound(pNumNodes, pDist);
-			return;
-		}
-	}else{
-		if(m_pathNodes[startNodeId].group != m_pathNodes[targetNodeId].group) {
-			SetNoPathFound(pNumNodes, pDist);
-			return;
-		}
+	if(AreGroupsApart(this, { startObj, type, startNodeId, targetNodeId })) {
+		SetNoPathFound(pNumNodes, pDist);
+		return;
 	}
 
 	ClearSearchLists(this, i);

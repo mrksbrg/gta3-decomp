@@ -215,3 +215,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CExplosion::AddExplosion,src/weapons/Explosion.h src/weapons/ExplosionAdd.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,G,IsPoliceModelMissing,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAdd.cpp: CPopulation::AddToPopulation differs
 2026-12-29,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PopulationAdd.cpp:246 is outside functions and no plain declaration: struct CPedGroupToAdd
+2026-12-29,,V,CPathFind::DoPathSearch,src/control/PathSearch.cpp,refused,19.44.35215,d06a7ceb3560,src/control/PathSearch.cpp:177 is outside functions and no plain declaration: struct CPathEnds
