@@ -581,15 +581,21 @@ CollideWith(CPed *ped, CEntity *collidingEnt)
 	}
 }
 
+static bool
+CanBePushed(CPed *ped)
+{
+	return !ped->bIsInTheAir && ped->m_nPedState != PED_JUMP
+#ifdef VC_PED_PORTS
+		&& ped->m_fDamageImpulse > 0.0f
+#endif
+		;
+}
+
 static void
 PushOutOfCollision(CPed *ped)
 {
 	CVector forceDir;
-	if (!ped->bIsInTheAir && ped->m_nPedState != PED_JUMP
-#ifdef VC_PED_PORTS
-		&& ped->m_fDamageImpulse > 0.0f
-#endif
-		) {
+	if (CanBePushed(ped)) {
 
 		forceDir = ped->m_vecDamageNormal;
 		forceDir.z = 0.0f;
