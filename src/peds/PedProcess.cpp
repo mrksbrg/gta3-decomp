@@ -345,6 +345,16 @@ TurnSteeringWheel(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAsso
 	}
 }
 
+static CAnimBlendAssociation *
+GetDriveByAnim(CPed *ped)
+{
+	CAnimBlendAssociation *driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
+
+	if (!driveByAssoc)
+		driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+	return driveByAssoc;
+}
+
 static bool
 ActInState(CPed *ped)
 {
@@ -471,10 +481,7 @@ ActInState(CPed *ped)
 				}
 			}
 
-			CAnimBlendAssociation *driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-
-			if (!driveByAssoc)
-				driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+			CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
 
 			if (ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc) {
 				if (steerAngle == 0.0f || driveByAssoc) {
