@@ -557,6 +557,16 @@ LowerPotentialCenter(CVector &potentialCenter, float &totalRadiusWhenCollided, f
 	}
 }
 
+static bool
+IsGroundOfPed(CPed *ped, CEntity *collidingEnt)
+{
+	return !ped->m_bIsVehicleBeingShifted && !ped->bSkipLineCol
+#ifdef VC_PED_PORTS
+		&& !collidingEnt->IsPed()
+#endif
+		;
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -576,11 +586,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 		collidedWithBoat = true;
 
 	// ofc we're not vehicle
-	if (!m_bIsVehicleBeingShifted && !bSkipLineCol
-#ifdef VC_PED_PORTS
-		&& !collidingEnt->IsPed()
-#endif
-		) {
+	if (IsGroundOfPed(this, collidingEnt)) {
 		StandOnStoredGround(this, gravityEffect, intersectionPoint);
 
 		if (!bStillOnValidPoly) {
