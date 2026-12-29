@@ -117,3 +117,4 @@ win-224,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,202
 win-225,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 18:13,19264fd2a2,2.58,0,2026-12-29 18:15,9abfcc07f7,2.58,undone
 win-226,src/save/MemoryCard.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-29 18:16,f9ef9ede24,2.58,0,2026-12-29 18:16,8acd4f5009,2.58,undone
 win-227,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-29 18:16,a72e8eec19,2.58,1,2026-12-29 18:19,065ed8af5c,2.61,kept
+win-228,src/save/MemoryCard.cpp,function CMemoryCard::PopulateFileTable,2026-12-29 18:20,43d726f7f6,2.61,,,,,open
