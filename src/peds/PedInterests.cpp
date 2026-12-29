@@ -270,6 +270,16 @@ HasTimeToLookAround(CPed *ped)
 	return ped->IsPedInControl() && ped->m_objective == OBJECTIVE_NONE && ped->CharCreatedBy != MISSION_CHAR;
 }
 
+static void
+LookForTrade(CPed *ped)
+{
+	// Parts below aren't there in VC, they're in somewhere else.
+	if (IsLookingForCustomers(ped) && SolicitNearCar(ped))
+		return;
+	if (LikesIceCream(ped) && BuyIceCreamNearby(ped))
+		return;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -287,11 +297,7 @@ CPed::ScanForInterestingStuff(void)
 	if (m_nPedState == PED_WANDER_PATH && ChatWhileWandering(this))
 		return;
 
-	// Parts below aren't there in VC, they're in somewhere else.
-	if (IsLookingForCustomers(this) && SolicitNearCar(this))
-		return;
-	if (LikesIceCream(this) && BuyIceCreamNearby(this))
-		return;
+	LookForTrade(this);
 }
 
 static bool
