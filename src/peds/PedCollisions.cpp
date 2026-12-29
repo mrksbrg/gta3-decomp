@@ -776,6 +776,24 @@ MeetSlowCar(CPed *ped, CVehicle *collidingVeh)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+HitPedWithFastCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr, bool &playerSufferSound)
+{
+	float adjustedImpulse = GetImpulseOfCar(ped);
+	if (ped->m_fMass / 20.0f < adjustedImpulse)
+		DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
+
+	if (ped->IsPlayer()) {
+		playerSufferSound = SufferFromImpulse(ped, adjustedImpulse);
+
+		FaceHittingCar(ped, collidingVeh, collidingVehSpeedSqr);
+	} else {
+		ped->KillPedWithCar(collidingVeh, ped->m_fDamageImpulse);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -791,17 +809,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
 		MeetSlowCar(this, collidingVeh);
 	} else {
-		float adjustedImpulse = GetImpulseOfCar(this);
-		if (m_fMass / 20.0f < adjustedImpulse)
-			DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
-
-		if (IsPlayer()) {
-			playerSufferSound = SufferFromImpulse(this, adjustedImpulse);
-
-			FaceHittingCar(this, collidingVeh, collidingVehSpeedSqr);
-		} else {
-			KillPedWithCar(collidingVeh, m_fDamageImpulse);
-		}
+		HitPedWithFastCar(this, collidingVeh, collidingVehSpeedSqr, playerSufferSound);
 		
 		/* VC specific
 		if (m_pCollidingEntity != collidingEnt)
