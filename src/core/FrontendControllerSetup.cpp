@@ -109,18 +109,16 @@ CMenuManager::PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &nu
 {
 	for (int j = 1; j < 5; j++) {
 		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)row.action, (eContSetOrder)j);
-		if (text)
-			++numTextsPrinted;
+		if (!text)
+			continue;
+		++numTextsPrinted;
 
-		if (text) {
-			// Seperator
-			if (numTextsPrinted > 1) {
-				PrintSeparator(nextX, row.yStart, row.spacing);
-			}
-			CFont::PrintString(nextX, MENU_Y(row.yStart), text);
+		// Seperator
+		if (numTextsPrinted > 1) {
+			PrintSeparator(nextX, row.yStart, row.spacing);
 		}
-		if (text)
-			nextX = CFont::GetStringWidth(text, true) + row.spacing + nextX;
+		CFont::PrintString(nextX, MENU_Y(row.yStart), text);
+		nextX = CFont::GetStringWidth(text, true) + row.spacing + nextX;
 	}
 }
 
