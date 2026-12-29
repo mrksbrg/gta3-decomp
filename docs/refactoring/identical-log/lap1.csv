@@ -1962,3 +1962,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,ForgetObjectiveOfEntering,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,W,KeepsItsObjective,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInCar.cpp:2 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-29,,E,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,O,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedChat.cpp:2 is outside functions and no plain declaration: #include ""OneOf.h"""
