@@ -560,27 +560,33 @@ IsHeldUpByCar(CPed *ped)
 }
 
 static void
+LookAtCarInTheWay(CPed *ped, CVehicle *veh)
+{
+	if (ped->IsPedInControl()
+		&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+		&& !ped->bIsLooking
+		&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
+		&& veh->pDriver) {
+
+		((CPlayerPed*)ped)->AnnoyPlayerPed(false);
+		ped->SetLookFlag(veh, true);
+		ped->SetLookTimer(1300);
+
+		ShakeFistIfUnarmed(ped);
+	} else {
+		ped->SetLookFlag(veh, true);
+		ped->SetLookTimer(500);
+	}
+}
+
+static void
 ReactToStandingCar(CPed *ped, CVehicle *veh)
 {
 	if (IsHeldUpByCar(ped)) {
 
 		if (ped->IsPlayer() && !ped->bIsInTheAir) {
 
-			if (ped->IsPedInControl()
-				&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
-				&& !ped->bIsLooking
-				&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
-				&& veh->pDriver) {
-
-				((CPlayerPed*)ped)->AnnoyPlayerPed(false);
-				ped->SetLookFlag(veh, true);
-				ped->SetLookTimer(1300);
-
-				ShakeFistIfUnarmed(ped);
-			} else {
-				ped->SetLookFlag(veh, true);
-				ped->SetLookTimer(500);
-			}
+			LookAtCarInTheWay(ped, veh);
 		}
 
 	} else if (!ped->bVehEnterDoorIsBlocked) {
