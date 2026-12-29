@@ -857,6 +857,33 @@ OpenConsole(void)
 }
 #endif
 
+static void
+ReadSettingsFiles(void)
+{
+	CFileMgr::SetDirMyDocuments();
+	
+#ifdef LOAD_INI_SETTINGS
+	// At this point InitDefaultControlConfigJoyPad must have set all bindings to default and ms_padButtonsInited to number of detected buttons.
+	// We will load stored bindings below, but let's cache ms_padButtonsInited before LoadINIControllerSettings and LoadSettings clears it,
+	// so we can add new joy bindings **on top of** stored bindings.
+	int connectedPadButtons = ControlsManager.ms_padButtonsInited;
+#endif
+
+	LoadControlSettings();
+	
+	CFileMgr::SetDir("");
+
+#ifdef LOAD_INI_SETTINGS
+	LoadINIControllerSettings();
+	if (connectedPadButtons != 0)
+		ControlsManager.InitDefaultControlConfigJoyPad(connectedPadButtons); // add (connected-saved) amount of new button assignments on top of ours
+
+	// these have 2 purposes: creating .ini at the start, and adding newly introduced settings to old .ini at the start
+	SaveINISettings();
+	SaveINIControllerSettings();
+#endif
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -997,28 +1024,7 @@ WinMain(HINSTANCE instance,
 	UpdateWindow(PSGLOBAL(window));
 	
 	{
-		CFileMgr::SetDirMyDocuments();
-		
-#ifdef LOAD_INI_SETTINGS
-		// At this point InitDefaultControlConfigJoyPad must have set all bindings to default and ms_padButtonsInited to number of detected buttons.
-		// We will load stored bindings below, but let's cache ms_padButtonsInited before LoadINIControllerSettings and LoadSettings clears it,
-		// so we can add new joy bindings **on top of** stored bindings.
-		int connectedPadButtons = ControlsManager.ms_padButtonsInited;
-#endif
-
-		LoadControlSettings();
-		
-		CFileMgr::SetDir("");
-
-#ifdef LOAD_INI_SETTINGS
-		LoadINIControllerSettings();
-		if (connectedPadButtons != 0)
-			ControlsManager.InitDefaultControlConfigJoyPad(connectedPadButtons); // add (connected-saved) amount of new button assignments on top of ours
-
-		// these have 2 purposes: creating .ini at the start, and adding newly introduced settings to old .ini at the start
-		SaveINISettings();
-		SaveINIControllerSettings();
-#endif
+		ReadSettingsFiles();
 	}
 	
 	SetErrorMode(SEM_FAILCRITICALERRORS);
