@@ -238,3 +238,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CCullZones::MarkSubwayAsInvisible,src/core/ZoneCullSubway.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCullZones::MarkSubwayAsInvisible,src/core/ZoneCullSubway.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CFileLoader::LoadMapZones,src/core/FileLoaderMapZones.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CFileLoader::LoadMapZones,src/core/FileLoaderMapZones.cpp,identical,19.44.35215,d06a7ceb3560,
