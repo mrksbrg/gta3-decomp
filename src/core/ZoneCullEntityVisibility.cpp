@@ -120,25 +120,6 @@ IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &
 	return false;
 }
 
-static bool
-IsFaceYZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
-{
-	int y, z;
-	for(y = 1; y < grid.numY-1; y++){	// edge cases already handled
-		CVector pMinX = box.vecMin + y*grid.stepY*box.diry;
-		CVector pMaxX = box.vecMin + y*grid.stepY*box.diry + box.dirx;
-		for(z = 1; z < grid.numZ-1; z++)	// edge cases already handled
-			if(view.dot > 0.0f){
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMinX + z*grid.stepZ*box.dirz, view.entity))
-					return true;
-			}else{
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMaxX + z*grid.stepZ*box.dirz, view.entity))
-					return true;
-			}
-	}
-	return false;
-}
-
 bool
 CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
 {
@@ -186,6 +167,7 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 	float midY = (boundMaxY + boundMinY)/2.0f;
 	float midZ = (boundMaxZ + boundMinZ)/2.0f;
 
+	int y, z;
 	// check both xy planes
 	for(int i = 0; i < NumTestPoints; i++){
 		CVector testPoint = aTestPoints[i];
@@ -206,8 +188,18 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 		if(IsFaceXZVisible({ testPoint, entity, dotY }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
 			return true;
 
-		if(IsFaceYZVisible({ testPoint, entity, dotX }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
-			return true;
+		for(y = 1; y < numY-1; y++){	// edge cases already handled
+			CVector pMinX = vecMin + y*stepY*diry;
+			CVector pMaxX = vecMin + y*stepY*diry + dirx;
+			for(z = 1; z < numZ-1; z++)	// edge cases already handled
+				if(dotX > 0.0f){
+					if(DoThoroughLineTest(testPoint, pMinX + z*stepZ*dirz, entity))
+						return true;
+				}else{
+					if(DoThoroughLineTest(testPoint, pMaxX + z*stepZ*dirz, entity))
+						return true;
+				}
+		}
 	}
 
 	return false;
