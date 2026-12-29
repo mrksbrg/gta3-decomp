@@ -75,13 +75,6 @@ SelectPreviousWeaponIfAllowed(CPlayerPed *player)
 	}
 }
 
-static bool
-IsOutOfAmmo(CPlayerPed *player)
-{
-	return CWeaponInfo::GetWeaponInfo((eWeaponType)player->m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE &&
-	       player->GetWeapon(player->m_currentWeapon).m_nAmmoTotal <= 0;
-}
-
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 {
@@ -94,11 +87,13 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
 		SelectPreviousWeaponIfAllowed(this);
 	// Out of ammo, switch to another weapon
-	} else if (IsOutOfAmmo(this)) {
-		if (IsAimingThroughScope())
-			return;
+	} else if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE) {
+		if (GetWeapon(m_currentWeapon).m_nAmmoTotal <= 0) {
+			if (IsAimingThroughScope())
+				return;
 
-		SelectWeaponToFallBackTo(this);
+			SelectWeaponToFallBackTo(this);
+		}
 	}
 
 switchDetectDone:
