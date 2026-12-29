@@ -726,11 +726,17 @@ SufferFromImpulse(CPed *ped, float adjustedImpulse)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+HasToWaitForCar(CPed *ped, CVehicle *veh)
+{
+	return ped->IsPedInControl() && ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+		&& !ped->bIsLooking && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer && veh->pDriver;
+}
+
 static void
 LookAtCarAhead(CPed *ped, CVehicle *veh)
 {
-	if (ped->IsPedInControl() && ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
-		&& !ped->bIsLooking && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer && veh->pDriver) {
+	if (HasToWaitForCar(ped, veh)) {
 
 		((CPlayerPed*)ped)->AnnoyPlayerPed(false);
 		ped->SetLookFlag(veh, true);
