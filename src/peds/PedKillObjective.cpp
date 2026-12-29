@@ -55,6 +55,12 @@ KillInCar(CPed *ped, const CarAttack &attack)
 	return true;
 }
 
+static bool
+IsTargetSafeInCar(CPed *ped)
+{
+	return ped->m_pedInObjective->bInVehicle && ped->m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -75,7 +81,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	if (GivesUpTarget(this))
 		return true;
 	float distWithTargetSc = distWithTarget.Magnitude();
-	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
+	if (IsTargetSafeInCar(this)) {
 		return KillInCar(this, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
 	}
 	LookAtTarget(this);
