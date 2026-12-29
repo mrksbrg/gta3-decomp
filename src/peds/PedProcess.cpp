@@ -345,21 +345,27 @@ SteerToRightSide(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc
 }
 
 static void
+SteerToLeftSide(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (rDriveAssoc)
+		rDriveAssoc->blendAmount = 0.0f;
+
+	if (lDriveAssoc)
+		lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
+	else if (ped->m_pMyVehicle->bLowVehicle)
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
+	else
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+}
+
+static void
 TurnSteeringWheel(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
 {
 	if (steerAngle <= 0.0f) {
 		SteerToRightSide(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 
 	} else {
-		if (rDriveAssoc)
-			rDriveAssoc->blendAmount = 0.0f;
-
-		if (lDriveAssoc)
-			lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
-		else if (ped->m_pMyVehicle->bLowVehicle)
-			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
-		else
-			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+		SteerToLeftSide(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 	}
 }
 
