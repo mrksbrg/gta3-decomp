@@ -134,3 +134,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:52 is outside functions and no plain declaration: struct CSectorRow
 2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
 2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,

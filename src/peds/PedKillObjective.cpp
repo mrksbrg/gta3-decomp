@@ -31,6 +31,16 @@ IsNotReadyToKill(CPed *ped)
 	return false;
 }
 
+static bool
+GivesUpTarget(CPed *ped)
+{
+	if (FleesFromPlayersCops(ped))
+		return true;
+	if (IsDoneWithTarget(ped))
+		return true;
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -48,9 +58,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 	float wepRange = wepInfo->m_fRange;
 	float maxDistToKeep;
 	maxDistToKeep = GetDistanceToKeep(this, wepRange);
-	if (FleesFromPlayersCops(this))
-		return true;
-	if (IsDoneWithTarget(this))
+	if (GivesUpTarget(this))
 		return true;
 	float distWithTargetSc = distWithTarget.Magnitude();
 	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
