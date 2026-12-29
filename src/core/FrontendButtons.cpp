@@ -711,6 +711,16 @@ IsGoingBackToGame(CMenuManager *menu)
 #endif
 }
 
+static bool
+IsOnFirstSavePage(CMenuManager *menu)
+{
+#ifdef PS2_SAVE_DIALOG
+	return menu->m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT || menu->m_nCurrScreen == MENUPAGE_SAVE;
+#else
+	return menu->m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT;
+#endif
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -818,11 +828,7 @@ CMenuManager::ProcessButtonPresses(void)
 			return;
 #endif
 		}
-#ifdef PS2_SAVE_DIALOG
-		else if (m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT || m_nCurrScreen == MENUPAGE_SAVE) {
-#else
-		else if (m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT) {
-#endif
+		else if (IsOnFirstSavePage(this)) {
 			RequestFrontEndShutDown();
 		}
 		// It's now in ThingsToDoBeforeGoingBack()
