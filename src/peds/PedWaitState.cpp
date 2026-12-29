@@ -154,6 +154,19 @@ StartLookingAtRoad(CPed *ped, void *time)
 		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2000,5000);
 }
 
+static void
+StartWaitingAtWall(CPed *ped)
+{
+	ped->m_headingRate = 2.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 16.0f);
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
+
+	GiveUpCarToSeek(ped);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -193,14 +206,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 #endif
 			break;
 		case WAITSTATE_HITWALL:
-			m_headingRate = 2.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 16.0f);
-			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
-
-			GiveUpCarToSeek(this);
+			StartWaitingAtWall(this);
 			break;
 		case WAITSTATE_TURN180:
 			m_headingRate = 0.0f;
