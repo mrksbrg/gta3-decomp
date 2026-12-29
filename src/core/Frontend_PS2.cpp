@@ -1186,6 +1186,24 @@ ShowBriefs(CMenuManager *menu)
 	}
 }
 
+static void
+ShowRating(void)
+{
+	MenuStats_2.m_numTexts = 0;
+	MenuStats_2.AddText(TheText.Get("CRIMRA"), 0.0f, 0.0f, CRIM_RATING_TEXT_COLOR, 0);
+
+	char rating[16];
+	wchar urating[16];
+	sprintf(rating, "  %d", CStats::FindCriminalRatingNumber());
+	AsciiToUnicode(rating, urating);
+
+	wchar *pStatLine = aStatLines[nStatLinesIndex++];
+	UnicodeStrcpy(pStatLine, CStats::FindCriminalRatingString());
+	UnicodeStrcat(pStatLine, urating);
+
+	MenuStats_2.AddText(pStatLine, MenuStats_1.m_width, 0.0f, CRIM_RATING_TEXT_COLOR, 1);
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1354,19 +1372,7 @@ CMenuManager::InitialiseMenuContents(void)
 
 		#undef STAT_LINE
 
-		MenuStats_2.m_numTexts = 0;
-		MenuStats_2.AddText(TheText.Get("CRIMRA"), 0.0f, 0.0f, CRIM_RATING_TEXT_COLOR, 0);
-
-		char rating[16];
-		wchar urating[16];
-		sprintf(rating, "  %d", CStats::FindCriminalRatingNumber());
-		AsciiToUnicode(rating, urating);
-
-		wchar *pStatLine = aStatLines[nStatLinesIndex++];
-		UnicodeStrcpy(pStatLine, CStats::FindCriminalRatingString());
-		UnicodeStrcat(pStatLine, urating);
-
-		MenuStats_2.AddText(pStatLine, MenuStats_1.m_width, 0.0f, CRIM_RATING_TEXT_COLOR, 1);
+		ShowRating();
 
 		MenuSaveZoneSG_1.SetMenuSelection(1);
 		MenuSaveZoneFC_1.SetMenuSelection(1);
