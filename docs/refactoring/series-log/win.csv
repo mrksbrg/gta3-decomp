@@ -132,3 +132,4 @@ win-347,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-
 win-348,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 20:12,2aa7df422d,9.68,2,2026-12-29 20:16,477fe66127,10.0,kept
 win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
+win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,2026-12-29 20:20,dc6ef026fc,9.68,,,,,open
