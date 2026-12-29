@@ -43,6 +43,44 @@ DrownPed(CAutomobile *car, CPed *ped)
 		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
 }
 
+static void
+SplashIntoWater(CAutomobile *car, const CVector &initialSpeed, const CVector &point)
+{
+#if defined(PC_PARTICLE) || defined (PS2_ALTERNATIVE_CARSPLASH)
+	RwRGBA color;
+	color.red = (0.5f * CTimeCycle::GetDirectionalRed() + CTimeCycle::GetAmbientRed())*0.45f*255;
+	color.green = (0.5f * CTimeCycle::GetDirectionalGreen() + CTimeCycle::GetAmbientGreen())*0.45f*255;
+	color.blue = (0.5f * CTimeCycle::GetDirectionalBlue() + CTimeCycle::GetAmbientBlue())*0.45f*255;
+	color.alpha = CGeneral::GetRandomNumberInRange(0, 32) + 128;
+	CParticleObject::AddObject(POBJECT_CAR_WATER_SPLASH, car->GetPosition(),
+		CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.15f, 0.3f)),
+		0.0f, 75, color, true);
+#else
+	CVector pos = (initialSpeed * 2.0f) + (car->GetPosition() + point);
+	
+	for ( int32 i = 0; i < 360; i += 4 )
+	{
+		float fSin = Sin(float(i));
+		float fCos = Cos(float(i));
+		
+		CVector dir(fSin*0.01f, fCos*0.01f, CGeneral::GetRandomNumberInRange(0.25f, 0.45f));
+		
+		CParticle::AddParticle(PARTICLE_CAR_SPLASH,
+			pos + CVector(fSin*4.5f, fCos*4.5f, 0.0f),
+			dir, NULL, 0.0f, CRGBA(225, 225, 255, 180));
+	
+		for ( int32 j = 0; j < 3; j++ )
+		{
+			float fMul = 1.5f * float(j + 1);
+			
+			CParticle::AddParticle(PARTICLE_CAR_SPLASH,
+				pos + CVector(fSin * fMul, fCos * fMul, 0.0f),
+				dir, NULL, 0.0f, CRGBA(225, 225, 255, 180));                      
+		}
+	}
+#endif
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -80,39 +118,7 @@ CAutomobile::ProcessBuoyancy(void)
 		static uint32 nGenerateWaterCircles = 0;
 
 		if(initialSpeed.z < -0.3f && impulse.z > 0.3f){
-#if defined(PC_PARTICLE) || defined (PS2_ALTERNATIVE_CARSPLASH)
-			RwRGBA color;
-			color.red = (0.5f * CTimeCycle::GetDirectionalRed() + CTimeCycle::GetAmbientRed())*0.45f*255;
-			color.green = (0.5f * CTimeCycle::GetDirectionalGreen() + CTimeCycle::GetAmbientGreen())*0.45f*255;
-			color.blue = (0.5f * CTimeCycle::GetDirectionalBlue() + CTimeCycle::GetAmbientBlue())*0.45f*255;
-			color.alpha = CGeneral::GetRandomNumberInRange(0, 32) + 128;
-			CParticleObject::AddObject(POBJECT_CAR_WATER_SPLASH, GetPosition(),
-				CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.15f, 0.3f)),
-				0.0f, 75, color, true);
-#else
-			CVector pos = (initialSpeed * 2.0f) + (GetPosition() + point);
-	
-			for ( int32 i = 0; i < 360; i += 4 )
-			{
-				float fSin = Sin(float(i));
-				float fCos = Cos(float(i));
-				
-				CVector dir(fSin*0.01f, fCos*0.01f, CGeneral::GetRandomNumberInRange(0.25f, 0.45f));
-				
-				CParticle::AddParticle(PARTICLE_CAR_SPLASH,
-					pos + CVector(fSin*4.5f, fCos*4.5f, 0.0f),
-					dir, NULL, 0.0f, CRGBA(225, 225, 255, 180));
-	
-				for ( int32 j = 0; j < 3; j++ )
-				{
-					float fMul = 1.5f * float(j + 1);
-					
-					CParticle::AddParticle(PARTICLE_CAR_SPLASH,
-						pos + CVector(fSin * fMul, fCos * fMul, 0.0f),
-						dir, NULL, 0.0f, CRGBA(225, 225, 255, 180));                      
-				}
-			}
-#endif
+			SplashIntoWater(this, initialSpeed, point);
 
 			nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
 			nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 60;
