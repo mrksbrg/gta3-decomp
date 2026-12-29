@@ -321,12 +321,11 @@ CPed::SeekCar(void)
 	UpdateEnteringSeekedCar(this, vehToSeek, distToDestSqr);
 
 	// Arrived to the car
-	if (Seek()) {
-		if (!foundBetterPosToSeek) {
-			if (IsAtHeightOf(GetPosition(), dest)) {
-				EnterReachedVehicle(this, vehToSeek);
-			}
-		}
+	if (!Seek())
+		return;
+
+	if (!foundBetterPosToSeek && IsAtHeightOf(GetPosition(), dest)) {
+		EnterReachedVehicle(this, vehToSeek);
 	}
 }
 
