@@ -132,15 +132,21 @@ IsVehicleTooMany(int id)
 		CStreaming::ms_numVehiclesLoaded >= desiredNumVehiclesLoaded;
 }
 
+static bool
+HasNoRoomForVehicle(int id)
+{
+	return IsVehicleTooMany(id) &&
+		!CStreaming::RemoveLoadedVehicle() &&
+		IsVehicleDroppable(id);
+}
+
 static void
 FinishLoadingFile(int32 ch, int i, int id)
 {
 	int cdsize;
 
 	cdsize = CStreaming::ms_aInfoForModel[id].GetCdSize();
-	if(IsVehicleTooMany(id) &&
-	   !CStreaming::RemoveLoadedVehicle() &&
-	   IsVehicleDroppable(id)){
+	if(HasNoRoomForVehicle(id)){
 		DropVehicle(id);
 	}else{
 		CStreaming::MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
