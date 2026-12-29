@@ -289,6 +289,8 @@ def reads(t, types, refs, free):
         elif local(x):
             if "[" in types.get(x, "") and then != "[":
                 continue  # an array is the address of its beginning
+            if before == "&" and (t[i - 2] if i > 1 else "") in ("", "(", "{", ",") and then in ("", ")", "}", ","):
+                continue  # where a variable stands never changes
             memory |= x in refs
             names.add(x)
         elif then == "(":
