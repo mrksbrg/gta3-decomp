@@ -162,6 +162,32 @@ FindObstacleAtCorner(const CMatrix &objMat, CVector &posToCheck, float checkInte
 		true, true, false, true, false, false);
 }
 
+static void
+SetIntervalOfChecks(CPed *ped, float &checkIntervalInTime)
+{
+	if (ped->IsPlayer()) {
+		if (FindPlayerPed()->m_fMoveSpeed <= 0.0f)
+			checkIntervalInTime = 0.0f;
+		else
+			checkIntervalInTime = 2.0f / FindPlayerPed()->m_fMoveSpeed;
+	} else {
+		switch (ped->m_nMoveState) {
+			case PEDMOVE_WALK:
+				checkIntervalInTime = 2.0f;
+				break;
+			case PEDMOVE_RUN:
+				checkIntervalInTime = 0.5f;
+				break;
+			case PEDMOVE_SPRINT:
+				checkIntervalInTime = 0.5f;
+				break;
+			default:
+				checkIntervalInTime = 0.0f;
+				break;
+		}
+	}
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -230,27 +256,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	float objTopRightHeading = Atan2(adjustedColMax.x - adjustedColMin.x, adjustedColMax.y - adjustedColMin.y);
 #endif
 
-	if (IsPlayer()) {
-		if (FindPlayerPed()->m_fMoveSpeed <= 0.0f)
-			checkIntervalInTime = 0.0f;
-		else
-			checkIntervalInTime = 2.0f / FindPlayerPed()->m_fMoveSpeed;
-	} else {
-		switch (m_nMoveState) {
-			case PEDMOVE_WALK:
-				checkIntervalInTime = 2.0f;
-				break;
-			case PEDMOVE_RUN:
-				checkIntervalInTime = 0.5f;
-				break;
-			case PEDMOVE_SPRINT:
-				checkIntervalInTime = 0.5f;
-				break;
-			default:
-				checkIntervalInTime = 0.0f;
-				break;
-		}
-	}
+	SetIntervalOfChecks(this, checkIntervalInTime);
 	if (m_pSeekTarget == obj && obj->IsVehicle()) {
 		if (IsHeadingForCar(this)) {
 			goingToEnterCar = true;
