@@ -661,6 +661,30 @@ ProcessPhysics(CPed *ped)
 #endif
 }
 
+static void
+ReactToCollision(CPed *ped, CEntity *collidingEnt)
+{
+	if (ped->m_panicCounter == 50 && ped->IsPedInControl()) {
+		ped->SetWaitState(WAITSTATE_STUCK, nil);
+		// Leftover
+		/*
+		if (ped->m_nPedType < PEDTYPE_COP) {
+
+		} else {
+
+		}
+		*/
+#ifndef VC_PED_PORTS
+	} else {
+#else
+	} else if (collidingEnt) {
+#endif
+		CollideWith(ped, collidingEnt);
+	}
+	PushOutOfCollision(ped);
+	GoOnInTheAir(ped);
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -700,25 +724,7 @@ CPed::ProcessControl(void)
 			bHitSomethingLastFrame = false;
 			UpdateTimerWithoutCollision(this);
 		} else {
-			if (m_panicCounter == 50 && IsPedInControl()) {
-				SetWaitState(WAITSTATE_STUCK, nil);
-				// Leftover
-				/*
-				if (m_nPedType < PEDTYPE_COP) {
-
-				} else {
-
-				}
-				*/
-#ifndef VC_PED_PORTS
-			} else {
-#else
-			} else if (collidingEnt) {
-#endif
-				CollideWith(this, collidingEnt);
-			}
-			PushOutOfCollision(this);
-			GoOnInTheAir(this);
+			ReactToCollision(this, collidingEnt);
 		}
 
 		if (bIsDucking)
