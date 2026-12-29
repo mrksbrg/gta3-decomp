@@ -120,6 +120,16 @@ KeepTargetInRange(CPlayerPed *player, float weaponRange)
 	}
 }
 
+static void
+EvaluateObjects(CPlayerPed *player, const TargetSearch &search)
+{
+	for (int i = 0; i < ARRAY_SIZE(player->m_nTargettableObjects); i++) {
+		CObject *obj = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
+		if (obj)
+			player->EvaluateTarget(obj, search, false);
+	}
+}
+
 bool
 CPlayerPed::FindWeaponLockOnTarget(void)
 {
@@ -133,11 +143,7 @@ CPlayerPed::FindWeaponLockOnTarget(void)
 	float lastCloseness = -10000.0f;
 	float referenceBeta = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
 	EvaluatePeds(this, { &nextTarget, &lastCloseness, weaponRange, referenceBeta });
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, false);
-	}
+	EvaluateObjects(this, { &nextTarget, &lastCloseness, weaponRange, referenceBeta });
 	if (!nextTarget)
 		return false;
 
