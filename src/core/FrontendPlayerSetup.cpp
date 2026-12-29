@@ -330,6 +330,24 @@ CMenuManager::CheckMouseOnRow(int rowIdx, int rowStartY, int rowEndY)
 }
 
 void
+CMenuManager::DrawRowOfSkinList(int rowIdx, int rowTextY)
+{
+	wchar unicodeTemp[80];
+	AsciiToUnicode(m_pSelectedSkin->skinNameDisplayed, unicodeTemp);
+	CFont::SetRightJustifyOff();
+	CFont::PrintString(MENU_X_LEFT_ALIGNED(PLAYERSETUP_SKIN_COLUMN_LEFT), MENU_Y(rowTextY), unicodeTemp);
+
+	// If not "Default skin" option
+	if (rowIdx != 0) {
+		char dateTemp[32];
+		sprintf(dateTemp, "%s", m_pSelectedSkin->date);
+		AsciiToUnicode(dateTemp, unicodeTemp);
+		CFont::SetRightJustifyOn();
+		CFont::PrintString(MENU_X_RIGHT_ALIGNED(PLAYERSETUP_DATE_COLUMN_RIGHT), MENU_Y(rowTextY), unicodeTemp);
+	}
+}
+
+void
 CMenuManager::DrawPlayerSetupScreen()
 {
 	RESET_FONT_FOR_NEW_PAGE
@@ -367,19 +385,7 @@ CMenuManager::DrawPlayerSetupScreen()
 
 			// Preview skin/change color of row when we focused on another row.
 			SetColorOfRow(this, orderInVisibles);
-			wchar unicodeTemp[80];
-			AsciiToUnicode(m_pSelectedSkin->skinNameDisplayed, unicodeTemp);
-			CFont::SetRightJustifyOff();
-			CFont::PrintString(MENU_X_LEFT_ALIGNED(PLAYERSETUP_SKIN_COLUMN_LEFT), MENU_Y(rowTextY), unicodeTemp);
-
-			// If not "Default skin" option
-			if (rowIdx != 0) {
-				char dateTemp[32];
-				sprintf(dateTemp, "%s", m_pSelectedSkin->date);
-				AsciiToUnicode(dateTemp, unicodeTemp);
-				CFont::SetRightJustifyOn();
-				CFont::PrintString(MENU_X_RIGHT_ALIGNED(PLAYERSETUP_DATE_COLUMN_RIGHT), MENU_Y(rowTextY), unicodeTemp);
-			}
+			DrawRowOfSkinList(rowIdx, rowTextY);
 			++orderInVisibles;
 			rowEndY += PLAYERSETUP_ROW_HEIGHT;
 			rowStartY += PLAYERSETUP_ROW_HEIGHT;
