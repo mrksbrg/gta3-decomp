@@ -82,6 +82,22 @@ SplashIntoWater(CAutomobile *car, const CVector &initialSpeed, const CVector &po
 }
 
 static void
+AddWaterCircles(CVector pos)
+{
+	static RwRGBA black;
+
+	pos.z += 1.0f;
+	for(int i = 0; i < 4; i++){
+		CVector p = pos;
+		p.x += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+		p.y += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW,
+			p, CVector(0.0f, 0.0f, 0.0f),
+			nil, 0.0f, black, 0, 0, 0, 0);
+	}
+}
+
+static void
 MakeWaterCircles(CAutomobile *car, uint32 &nGenerateWaterCircles)
 {
 	if(nGenerateWaterCircles > 0 && nGenerateWaterCircles <= CTimer::GetTimeInMilliseconds()){
@@ -89,18 +105,9 @@ MakeWaterCircles(CAutomobile *car, uint32 &nGenerateWaterCircles)
 		float waterLevel = 0.0f;
 		if(CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &waterLevel, false))
 			pos.z = waterLevel;
-		static RwRGBA black;
 		if(pos.z != 0.0f){
 			nGenerateWaterCircles = 0;
-			pos.z += 1.0f;
-			for(int i = 0; i < 4; i++){
-				CVector p = pos;
-				p.x += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-				p.y += CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-				CParticle::AddParticle(PARTICLE_RAIN_SPLASH_BIGGROW,
-					p, CVector(0.0f, 0.0f, 0.0f),
-					nil, 0.0f, black, 0, 0, 0, 0);
-			}
+			AddWaterCircles(pos);
 		}
 	}
 }
