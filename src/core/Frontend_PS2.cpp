@@ -1782,6 +1782,26 @@ DrawActivePage(CMenuManager *menu)
 	}
 }
 
+static void
+SetWrapWhileClosing(CMenuManager *menu)
+{
+	if ( menu->m_nEndPauseTimer != 0 )
+	{
+		switch ( menu->m_currentPage )
+		{
+			case PAGE_LOAD:
+			case PAGE_BRIEFS:
+			case PAGE_CONTROLS:
+				break;
+
+			default:
+				//CFont::SetWrapx(X(1200.0f)); // -560 ?
+				CFont::SetWrapx(FR(-560.0f)); // -560 ?
+				break;
+		}
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1909,21 +1929,7 @@ CMenuManager::DrawFrontEndNormal(void)
 		CFont::SetCentreSize(FR(40.0f)); // 600.0f
 	}
 
-	if ( m_nEndPauseTimer != 0 )
-	{
-		switch ( m_currentPage )
-		{
-			case PAGE_LOAD:
-			case PAGE_BRIEFS:
-			case PAGE_CONTROLS:
-				break;
-
-			default:
-				//CFont::SetWrapx(X(1200.0f)); // -560 ?
-				CFont::SetWrapx(FR(-560.0f)); // -560 ?
-				break;
-		}
-	}
+	SetWrapWhileClosing(this);
 
 	DrawActivePage(this);
 
