@@ -25,7 +25,7 @@ G014b,src/renderer/ShadowsEntity.cpp,lap2,2,1.84,446,0.91
 G014c,src/renderer/ShadowsPermanent.cpp,lap2,2,1.84,108,0.91
 G014d,src/renderer/ShadowsStatic.cpp,lap2,2,1.84,335,0.91
 G015,src/renderer/Particle.cpp,win,2,2.02,1902,0.85
-G015a,src/renderer/ParticleAdd.cpp,lap2,2,2.02,414,0.85
+G015a,src/renderer/ParticleAdd.cpp,win,2,2.02,414,0.85
 G015b,src/renderer/ParticleRender.cpp,win,2,2.02,390,0.85
 G015c,src/renderer/ParticleUpdate.cpp,win,2,2.02,494,0.85
 G016,src/renderer/WaterLevel.cpp,lap2,2,2.06,1554,0.78
