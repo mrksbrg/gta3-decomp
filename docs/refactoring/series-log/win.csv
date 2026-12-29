@@ -31,3 +31,4 @@ win-051,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-29 06:
 win-052,src/renderer/ParticleAdd.cpp,smell Bumpy Road Ahead,2026-12-29 06:13,207835ff4f,9.53,2,2026-12-29 06:18,73e0c6b80c,9.68,kept
 win-053,src/text/MessageNumbers.cpp,smell Code Duplication,2026-12-29 06:19,daa2c26d89,8.81,5,2026-12-29 06:27,9f7822d2d2,9.38,kept
 win-054,src/core/main.cpp,smell Large Method,2026-12-29 06:27,ef080db492,9.23,2,2026-12-29 06:31,15b5978575,9.29,kept
+win-055,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 07:36,360985043b,8.39,,,,,open
