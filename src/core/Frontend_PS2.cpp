@@ -2095,6 +2095,39 @@ CMenuManager::DrawFrontEndSaveZone(void)
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 }
 
+static void
+ReadWarningInput(CMenuPage &page)
+{
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
+		page.GoLeft();
+	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
+		page.GoRight();
+	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
+		page.GoDown();
+	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
+		page.GoUp();
+	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
+		page.SelectCurrentOptionUnderCursor();
+
+	if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
+		;
+#else
+	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
+		page.GoLeft();
+	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
+		page.GoRight();
+	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
+		page.GoDown();
+	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
+		page.GoUp();
+	if ( CPad::GetPad(0)->GetCrossJustDown() )
+		page.SelectCurrentOptionUnderCursor();
+	if ( CPad::GetPad(0)->GetCircleJustDown() )
+		;
+#endif
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -2150,34 +2183,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 			return;
 #endif
 
-#ifdef GTA_PC
-		if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-			page.GoLeft();
-		if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-			page.GoRight();
-		if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-			page.GoDown();
-		if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-			page.GoUp();
-		if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
-			page.SelectCurrentOptionUnderCursor();
-
-		if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
-			;
-#else
-		if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-			page.GoLeft();
-		if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-			page.GoRight();
-		if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-			page.GoDown();
-		if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-			page.GoUp();
-		if ( CPad::GetPad(0)->GetCrossJustDown() )
-			page.SelectCurrentOptionUnderCursor();
-		if ( CPad::GetPad(0)->GetCircleJustDown() )
-			;
-#endif
+		ReadWarningInput(page);
 
 		static int32 MemCardStatusWaiter = 0;
 
