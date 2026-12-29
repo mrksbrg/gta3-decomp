@@ -251,4 +251,4 @@ lap1-245,src/peds/PedInAir.cpp,function ProcessInTheAir,2026-12-29 05:51,270c758
 lap1-246,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 05:53,efce3e35f4,8.01,1,2026-12-29 05:57,a2f0b9c045,8.01,undone
 lap1-247,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 06:04,b7422bea55,8.17,2,2026-12-29 06:06,0734c2f51e,8.33,kept
 lap1-248,src/peds/PedCar.cpp,function ChooseCorner,2026-12-29 06:06,93af768c93,8.33,4,2026-12-29 06:07,395994474b,8.41,kept
-lap1-249,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 06:13,f520cf4b4c,8.01,,,,,open
+lap1-249,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 06:13,f520cf4b4c,8.01,3,2026-12-29 06:17,dab780f567,8.28,kept
