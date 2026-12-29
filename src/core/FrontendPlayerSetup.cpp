@@ -209,6 +209,27 @@ CMenuManager::IsMouseOnSkinList()
 	    && m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP + 1) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM);
 }
 
+static void
+ReplaceSpecialCharacters(CMenuManager *menu)
+{
+#ifdef FIX_BUGS
+	for (int k = 0; menu->m_pSelectedSkin->skinNameDisplayed[k] != '\0'; ++k) {
+#else
+	for (int k = 0; menu->m_pSelectedSkin->skinNameOriginal[k] != '\0'; ++k) {
+#endif
+		if (!strncmp(&menu->m_pSelectedSkin->skinNameDisplayed[k], "_", 1))
+			strncpy(&menu->m_pSelectedSkin->skinNameDisplayed[k], " ", 1);
+		if (!strncmp(&menu->m_pSelectedSkin->skinNameDisplayed[k], "@", 1))
+			strncpy(&menu->m_pSelectedSkin->skinNameDisplayed[k], " ", 1);
+		if (!strncmp(&menu->m_pSelectedSkin->skinNameDisplayed[k], "{", 1))
+			strncpy(&menu->m_pSelectedSkin->skinNameDisplayed[k], "(", 1);
+		if (!strncmp(&menu->m_pSelectedSkin->skinNameDisplayed[k], "}", 1))
+			strncpy(&menu->m_pSelectedSkin->skinNameDisplayed[k], ")", 1);
+		if (!strncmp(&menu->m_pSelectedSkin->skinNameDisplayed[k], "£", 1))
+			strncpy(&menu->m_pSelectedSkin->skinNameDisplayed[k], "$", 1);
+	}
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -261,22 +282,7 @@ CMenuManager::DrawPlayerSetupScreen()
 			strncpy(m_pSelectedSkin->skinNameDisplayed, nameTemp, 1);
 
 			// Change some chars
-#ifdef FIX_BUGS
-			for (int k = 0; m_pSelectedSkin->skinNameDisplayed[k] != '\0'; ++k) {
-#else
-			for (int k = 0; m_pSelectedSkin->skinNameOriginal[k] != '\0'; ++k) {
-#endif
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[k], "_", 1))
-					strncpy(&m_pSelectedSkin->skinNameDisplayed[k], " ", 1);
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[k], "@", 1))
-					strncpy(&m_pSelectedSkin->skinNameDisplayed[k], " ", 1);
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[k], "{", 1))
-					strncpy(&m_pSelectedSkin->skinNameDisplayed[k], "(", 1);
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[k], "}", 1))
-					strncpy(&m_pSelectedSkin->skinNameDisplayed[k], ")", 1);
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[k], "£", 1))
-					strncpy(&m_pSelectedSkin->skinNameDisplayed[k], "$", 1);
-			}
+			ReplaceSpecialCharacters(this);
 
 			// Make letters after whitespace uppercase
 			CapitalizeWords(m_pSelectedSkin->skinNameDisplayed, nameTemp);
