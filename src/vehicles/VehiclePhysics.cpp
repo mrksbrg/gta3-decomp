@@ -119,6 +119,12 @@ ResetWheelState(tWheelState *wheelState, bool &bAlreadySkidding)
 	*wheelState = WHEEL_STATE_NORMAL;
 }
 
+static float
+FindTractionLoss(CVehicle *veh, bool bAlreadySkidding)
+{
+	return bAlreadySkidding ? 1.0f : veh->pHandling->fTractionLoss;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -190,7 +196,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		SetSlipState(wheelState, bDriving, contactSpeedFwd);
 
 		float l = Sqrt(speedSq);
-		float tractionLoss = bAlreadySkidding ? 1.0f : pHandling->fTractionLoss;
+		float tractionLoss = FindTractionLoss(this, bAlreadySkidding);
 		right *= adhesion * tractionLoss / l;
 		fwd *= adhesion * tractionLoss / l;
 	}
