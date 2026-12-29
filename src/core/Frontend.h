@@ -794,7 +794,6 @@ public:
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void HoverColumn();
-	bool IsMouseOnVehicleColumn();
 	void SetStyleOfAction(int i);
 	void DrawActionsHeader();
 	void StartPageWithName();

@@ -275,16 +275,6 @@ SelectColumn(CMenuManager *menu, int column)
 	menu->m_nSelectedContSetupColumn = column;
 }
 
-bool
-CMenuManager::IsMouseOnVehicleColumn(void)
-{
-#ifdef FIX_BUGS
-	return m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH;
-#else
-	return m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH;
-#endif
-}
-
 void
 CMenuManager::HoverColumn()
 {
@@ -294,7 +284,11 @@ CMenuManager::HoverColumn()
 	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
 #endif
 		SelectColumn(this, CONTSETUP_PED_COLUMN);
-	} else if (IsMouseOnVehicleColumn()) {
+#ifdef FIX_BUGS
+	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
+#else
+	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
+#endif
 		SelectColumn(this, CONTSETUP_VEHICLE_COLUMN);
 	}
 }
