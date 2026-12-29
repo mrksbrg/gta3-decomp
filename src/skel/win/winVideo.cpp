@@ -360,16 +360,14 @@ FindBestFullscreenMode(RwVideoMode &vm)
 
 		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)) {
 			bestWndMode = GcurSelVM;
-		} else {
-			// try the largest one that isn't larger than what we wanted
-			if (IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
+		// try the largest one that isn't larger than what we wanted
+		} else if (IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
 				IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
 				IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth)){
-				bestWidth = vm.width;
-				bestHeight = vm.height;
-				bestDepth = vm.depth;
-				bestFsMode = GcurSelVM;
-			}
+			bestWidth = vm.width;
+			bestHeight = vm.height;
+			bestDepth = vm.depth;
+			bestFsMode = GcurSelVM;
 		}
 	}
 	return bestFsMode;
