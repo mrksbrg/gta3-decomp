@@ -122,4 +122,4 @@ win-337,src/renderer/EntityLights.cpp,function FindLightState,2026-12-29 19:34,0
 win-338,src/core/FrontendOptionValues.cpp,function ChangeValueOfOption,2026-12-29 19:36,2c8558a4c7,9.36,1,2026-12-29 19:38,82e0c58167,9.68,kept
 win-339,src/peds/PopulationAddPed.cpp,function CPopulation::AddPed,2026-12-29 19:39,7a4a98391e,9.5,1,2026-12-29 19:42,4d01a245ca,9.68,kept
 win-340,src/objects/ParticleObjectAdd.cpp,function SetEffectOfType,2026-12-29 19:43,0c200b7dfd,9.07,1,2026-12-29 19:44,eb213c068b,9.38,kept
-win-341,src/peds/PlayerProcessStates.cpp,function ActByState,2026-12-29 19:45,3b34e8e6b3,9.28,,,,,open
+win-341,src/peds/PlayerProcessStates.cpp,function ActByState,2026-12-29 19:45,3b34e8e6b3,9.28,1,2026-12-29 19:46,347dff29a9,9.39,kept
