@@ -115,4 +115,4 @@ win-330,src/audio/AudioLogicPedCommentSfx.cpp,function cAudioManager::GetPedComm
 win-331,src/audio/AudioLogicPedTalkGang.cpp,function cAudioManager::GetDiabloTalkSfx,2026-12-29 19:20,c3a806dd5e,9.09,1,2026-12-29 19:21,620754acab,9.38,kept
 win-332,src/objects/ParticleObjectUpdate.cpp,function EmitParticles,2026-12-29 19:22,1ee75549d7,9.63,1,2026-12-29 19:24,dd6a69d9b6,10.0,kept
 win-333,src/peds/PedChat.cpp,function ChoosePlayerSound,2026-12-29 19:25,b6ed26f0da,9.68,1,2026-12-29 19:26,aee92c0faa,10.0,kept
-win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27,f4a0003258,9.58,,,,,open
+win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27,f4a0003258,9.58,1,2026-12-29 19:29,8948eeab8d,10.0,kept
