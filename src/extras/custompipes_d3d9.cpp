@@ -14,6 +14,16 @@
 #include "World.h"
 #include "custompipes.h"
 
+static void
+SetTextureWithShader(rw::Texture *texture)
+{
+	if(texture){
+		rw::d3d::setTexture(0, texture);
+		rw::d3d::setPixelShader(rw::d3d::default_tex_PS);
+	}else
+		rw::d3d::setPixelShader(rw::d3d::default_PS);
+}
+
 #ifdef EXTENDED_PIPELINES
 
 #ifndef LIBRW
@@ -441,11 +451,7 @@ rimRenderCB(rw::Atomic *atomic, rw::d3d9::InstanceDataHeader *header)
 
 		setMaterial(flags, m->color, m->surfaceProps);
 
-		if(m->texture){
-			d3d::setTexture(0, m->texture);
-			setPixelShader(default_tex_PS);
-		}else
-			setPixelShader(default_PS);
+		SetTextureWithShader(m->texture);
 
 		drawInst(header, inst);
 		inst++;
@@ -647,11 +653,7 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 
 		setMaterial(flags, m->color, m->surfaceProps);
 
-		if(m->texture){
-			d3d::setTexture(0, m->texture);
-			setPixelShader(default_tex_PS);
-		}else
-			setPixelShader(default_PS);
+		SetTextureWithShader(m->texture);
 
 		drawInst(building->instHeader, inst);
 	}
@@ -712,11 +714,7 @@ RenderBlendPass(int pass)
 			color.alpha = (color.alpha * building->fadeAlpha)/255;
 			setMaterial(color, m->surfaceProps);	// always modulate here
 
-			if(m->texture){
-				d3d::setTexture(0, m->texture);
-				setPixelShader(default_tex_PS);
-			}else
-				setPixelShader(default_PS);
+			SetTextureWithShader(m->texture);
 
 			drawInst(building->instHeader, inst);
 		}

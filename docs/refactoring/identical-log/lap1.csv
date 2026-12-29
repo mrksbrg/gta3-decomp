@@ -2092,3 +2092,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPed::CheckForPlayerCrimes,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,R,LookForEnemy,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedThreats.cpp:106 is outside functions and no plain declaration: struct EnemySearch
 2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
