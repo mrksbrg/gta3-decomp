@@ -384,6 +384,29 @@ ChooseRefreshRate(const RwVideoMode &vm)
 	}
 }
 
+#ifdef IMPROVED_VIDEOMODE
+static RwBool
+ChooseVideoModeOfSettings(RwVideoMode &vm)
+{
+	UseDesktopSizeByDefault();
+
+	// Find the videomode that best fits what we got from the settings file
+	RwInt32 bestFsMode = FindBestFullscreenMode(vm);
+
+	if(bestFsMode < 0){
+		MessageBox(nil, "Cannot find desired video mode", "GTA3", MB_OK);
+		return FALSE;
+	}
+	GcurSelVM = bestFsMode;
+
+	FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+
+	FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
+	return TRUE;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -447,21 +470,8 @@ psSelectDevice()
 #else
 	if ( !useDefault )
 	{
-		UseDesktopSizeByDefault();
-
-		// Find the videomode that best fits what we got from the settings file
-		RwInt32 bestFsMode = FindBestFullscreenMode(vm);
-
-		if(bestFsMode < 0){
-			MessageBox(nil, "Cannot find desired video mode", "GTA3", MB_OK);
+		if ( !ChooseVideoModeOfSettings(vm) )
 			return FALSE;
-		}
-		GcurSelVM = bestFsMode;
-
-		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-
-		FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
 	}
 #endif
 
