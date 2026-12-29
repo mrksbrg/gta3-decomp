@@ -330,12 +330,16 @@ def in_words(score):
     return " ".join(repr(x) for x in score) if isinstance(score, list) else repr(score)
 
 
+NUMBERS_FROM = "GTA3_SERIES_FROM"  # two folders of one lane that both open series: the second one counts from here
+
+
 def do_open(file, goal, score, target=None):
     """`file`: one, or several with a space between them, and then a list of scores."""
     rows = load()
     if open_series(rows):
         raise SystemExit("%s is still open: close it first" % open_series(rows)["id"])
     numbers = [int(r["id"].rsplit("-", 1)[1]) for r in rows]
+    numbers.append(int(os.environ.get(NUMBERS_FROM, 1)) - 1)
     row = dict.fromkeys(FIELDS, "")
     row.update(id="%s-%03d" % (machine.LANE, max(numbers + [0]) + 1), file=file, goal=goal, opened=now(),
                start=guard.git("rev-parse", "HEAD").strip()[:10], start_score=in_words(score), result="open")

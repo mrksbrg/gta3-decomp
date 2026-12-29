@@ -1079,6 +1079,16 @@ class Series(unittest.TestCase):
         self.assertEqual(series.scores_of(series.in_words([8.25, 10.0])), [8.25, 10.0])
         self.assertEqual(series.in_words(8.25), "8.25")
 
+    def test_a_second_folder_counts_from_its_own_number(self):
+        rows = [{"id": "win-007", "result": "kept"}, {"id": "win-009", "result": "undone"}]
+        for start, first in ((None, "win-010"), ("5", "win-010"), ("10", "win-010"), ("200", "win-200")):
+            with mock.patch.dict(os.environ, {series.NUMBERS_FROM: start} if start else {}), mock.patch.object(series, "load", lambda: rows), \
+                    mock.patch.object(series, "save"), mock.patch.object(series, "commit"), mock.patch.object(guard, "git", lambda *a: "0" * 40), \
+                    mock.patch.object(machine, "LANE", "win"):
+                if not start:
+                    os.environ.pop(series.NUMBERS_FROM, None)
+                self.assertEqual(first, series.do_open("src/core/Cam.cpp", "smell Many", 8.0)["id"])
+
     def test_the_files_of_a_copied_helper(self):
         text = {"a": Copied.A, "b": Copied.B, "c": "int x;\n"}.get
         ask = lambda name, files: series.not_all_copies(name, files, [["a", "b", "c"]], text)  # noqa: E731
@@ -1746,6 +1756,21 @@ class CallOrder(unittest.TestCase):
             self.assertEqual(why(good.replace(first, first + b)), "", b)
         handed = "int Do(int (*fn)(int))\n{\n\treturn fn(1);\n}\n"
         self.assertTrue(callorder.effects_of({"src/a.cpp": handed}).of("", "Do", "src/a.cpp")[0])
+
+    def test_a_vector_that_a_function_keeps(self):
+        """FindPlayerSpeed() gives one with zeros while a replay runs. Reading it twice is harmless, writing it is not."""
+        import callorder
+        head = "struct CVector { float x, y; CVector(float a, float b) { x = a; y = b; } void Normalise(void) { x = 1.0f; } };\nCVector gSpeed;\nint gN;\nvoid Turn(CVector &v)\n{\n\tv.x = 2.0f;\n}\n"
+        good = "const CVector &Speed(void)\n{\n\tstatic CVector none(0.0f, -1.0f);\n\tif(gN) return none;\n\treturn gSpeed;\n}\n"
+
+        def why(text):
+            return callorder.effects_of({"src/a.cpp": head + text}).clash(("", "Speed"), ("", "Speed"), "src/a.cpp")
+        self.assertEqual(why(good), "")
+        for a, b in (("if(gN)", "none.x = gN; if(gN)"), ("if(gN)", "none = gSpeed; if(gN)"), ("if(gN)", "none.Normalise(); if(gN)"), ("if(gN)", "Turn(none); if(gN)"),
+                     ("if(gN)", "none.x += 1.0f; if(gN)"), ("if(gN)", "CVector *p = &none; p->x = 3.0f; if(gN)"), ("if(gN)", "none(1); if(gN)"),
+                     ("none(0.0f, -1.0f)", "none(Next(), 0.0f)"), ("none(0.0f, -1.0f)", "none(gN++, 0.0f)"), ("static CVector none", "static CThing none")):
+            self.assertEqual(good.count(a), 1)
+            self.assertTrue(why(good.replace(a, b)), b)
 
     def judge(self, before, after, text=None, names=("F",), function="F"):
         import callorder as c
