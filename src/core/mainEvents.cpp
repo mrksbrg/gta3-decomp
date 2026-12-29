@@ -555,6 +555,18 @@ ClearScreen(void)
 	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
 }
 
+static bool
+MustRestart(void)
+{
+	if(IsDemoOver()){
+		WANT_TO_LOAD = false;
+		FrontEndMenuManager.m_bWantToRestart = true;
+		return true;
+	}
+
+	return FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD;
+}
+
 void
 Idle(void *arg)
 {
@@ -603,16 +615,8 @@ Idle(void *arg)
 		CHarness::EndFrame();
 #endif
 
-	if(IsDemoOver()){
-		WANT_TO_LOAD = false;
-		FrontEndMenuManager.m_bWantToRestart = true;
+	if(MustRestart())
 		return;
-	}
-
-	if(FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD)
-	{
-		return;
-	}
 	
 	SetLightsWithTimeOfDayColour(Scene.world);
 
