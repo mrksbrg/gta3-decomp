@@ -72,3 +72,4 @@ win-092,src/core/RadarSprites.cpp,smell Excess Number of Function Arguments,2026
 win-093,src/weapons/WeaponInstantHit.cpp,smell Excess Number of Function Arguments,2026-12-29 13:00,13f5a7cbba,8.05,0,2026-12-29 13:05,90c9b9c99d,8.05,undone
 win-094,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-29 13:06,2b6a78270d,9.38,2,2026-12-29 13:09,ca5124f5d2,9.38,undone
 win-095,src/core/RadarSprites.cpp,smell Excess Number of Function Arguments,2026-12-29 13:10,e1629a224c,8.54,3,2026-12-29 13:21,96125617e8,9.09,kept
+win-096,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-29 13:22,377add268d,9.38,,,,,open
