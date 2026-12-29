@@ -196,6 +196,25 @@ GetBloodPoolSize(uint32 timeSinceDeath)
 	return timeDependentDist;
 }
 
+static void
+DrawBloodPool(CPed *ped, uint32 timeSinceDeath)
+{
+	CVector bloodPos = ped->GetPosition();
+	if (timeSinceDeath - 2000 >= 5000) {
+		if (!ped->m_deadBleeding) {
+			CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
+				0.75f, 0.0f, 0.0f, -0.75f, 255, 255, 0, 0, 4.0f, 40000, 1.0f);
+			ped->m_deadBleeding = true;
+		}
+	} else {
+		CShadows::StoreStaticShadow(
+			(uintptr)ped + 17, SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
+			(timeSinceDeath - 2000) / 5000.0f * 0.75f, 0.0f,
+			0.0f, (timeSinceDeath - 2000) / 5000.0f * -0.75f,
+			255, 255, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -237,20 +256,7 @@ CPed::ProcessControl(void)
 				SpreadBloodToNearPeds(this, timeDependentDist);
 
 				if (remainingBloodyFpTime > 2000) {
-					CVector bloodPos = GetPosition();
-					if (remainingBloodyFpTime - 2000 >= 5000) {
-						if (!m_deadBleeding) {
-							CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
-								0.75f, 0.0f, 0.0f, -0.75f, 255, 255, 0, 0, 4.0f, 40000, 1.0f);
-							m_deadBleeding = true;
-						}
-					} else {
-						CShadows::StoreStaticShadow(
-							(uintptr)this + 17, SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos,
-							(remainingBloodyFpTime - 2000) / 5000.0f * 0.75f, 0.0f,
-							0.0f, (remainingBloodyFpTime - 2000) / 5000.0f * -0.75f,
-							255, 255, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
-					}
+					DrawBloodPool(this, remainingBloodyFpTime);
 				}
 			}
 			if (ServiceTalkingWhenDead())
