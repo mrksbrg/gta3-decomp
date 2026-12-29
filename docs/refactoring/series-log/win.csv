@@ -124,4 +124,4 @@ win-339,src/peds/PopulationAddPed.cpp,function CPopulation::AddPed,2026-12-29 19
 win-340,src/objects/ParticleObjectAdd.cpp,function SetEffectOfType,2026-12-29 19:43,0c200b7dfd,9.07,1,2026-12-29 19:44,eb213c068b,9.38,kept
 win-341,src/peds/PlayerProcessStates.cpp,function ActByState,2026-12-29 19:45,3b34e8e6b3,9.28,1,2026-12-29 19:46,347dff29a9,9.39,kept
 win-342,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:47,636181b951,9.66,0,2026-12-29 19:48,5c1c1ebe49,9.66,undone
-win-343,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:51,795ae5ee48,9.66,,,,,open
+win-343,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:51,795ae5ee48,9.66,1,2026-12-29 19:53,7a66066ec6,10.0,kept
