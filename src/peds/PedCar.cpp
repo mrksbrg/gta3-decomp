@@ -413,6 +413,20 @@ ChooseCornerForRightFrontDoor(const CornersOfCar &corners, CVector &foundPos, bo
 }
 
 static void
+ChooseCornerForLeftFrontDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	if (corners.canHeadToLf) {
+		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+	} else if (corners.canHeadToLr) {
+		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+	} else if (corners.canHeadToRf) {
+		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+	} else if (corners.canHeadToRr) {
+		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+	}
+}
+
+static void
 ChooseCorner(CPed *ped, const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
 	// Only order of conditions are different among enterTypes.
@@ -421,15 +435,7 @@ ChooseCorner(CPed *ped, const CornersOfCar &corners, CVector &foundPos, bool &fo
 	} else if(ped->m_vehDoor == CAR_DOOR_RF) {
 		ChooseCornerForRightFrontDoor(corners, foundPos, foundIt);
 	} else if (ped->m_vehDoor == CAR_DOOR_LF) {
-		if (corners.canHeadToLf) {
-			HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-		} else if (corners.canHeadToLr) {
-			HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-		} else if (corners.canHeadToRf) {
-			HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-		} else if (corners.canHeadToRr) {
-			HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-		}
+		ChooseCornerForLeftFrontDoor(corners, foundPos, foundIt);
 	} else if (ped->m_vehDoor == CAR_DOOR_LR) {
 		if (corners.canHeadToLr) {
 			HeadToCorner(foundPos, foundIt, corners.leftRearPos);
