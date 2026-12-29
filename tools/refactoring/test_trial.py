@@ -528,6 +528,18 @@ class Round(unittest.TestCase):
                 mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch("builtins.print"):
             self.assertEqual(gate.check_texts("mac", ["c" * 40]), [("c" * 40, "trial: no part")])
 
+    def test_left_out_code_is_asked_side_by_side(self):
+        """The checks of steps in code that the played build leaves out take up to a minute each; a refused one goes no further"""
+        with open(gate.__file__, encoding="utf-8") as f:
+            self.assertTrue(re.search(r"slow = each_alone\(left_out, ", f.read()))
+        with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(identical, "message", lambda c: "x\n\nNot-proven: 3 of 3 lines\nLane: win\n"), \
+                mock.patch.object(gate.unplayed, "of_commit", lambda c: [] if c[0] == "c" else ["f"]), \
+                mock.patch.object(gate.unproven, "refused", lambda c: self.assertEqual(c[0], "c")), \
+                mock.patch.object(gate.unplayed, "refused", lambda c, m: "other words" if c[0] == "b" else ""), \
+                mock.patch.object(gate, "inside_if", lambda c: self.assertNotEqual(c[0], "b")), mock.patch.object(gate.unset, "of_commit", lambda c: ""), \
+                mock.patch.object(guard, "git", lambda *a: ""), mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch("builtins.print"):
+            self.assertEqual(gate.check_texts("win", ["a" * 40, "b" * 40, "c" * 40]), [("b" * 40, "other words")])
+
     def test_the_list_for_the_mac(self):
         self.assertIn("trial.allows(trial.LEFT_OUT", open(fromwindows.__file__, encoding="utf-8").read())
 
