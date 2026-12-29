@@ -2366,6 +2366,22 @@ ReadLevelAndLanguage(int32 &level, int32 &lang)
 	ReadDataFromBufferPointer(pBuf, lang);
 }
 
+static bool
+ReadBlock(CMemoryCard *card, int32 file, int32 &size, int32 &lastblocksize)
+{
+	card->ReadFromMemCard(file, &size, sizeof(size));
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	lastblocksize = card->ReadFromMemCard(file, work_buff, align4bytes(size));
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	return true;
+}
+
 int32
 CMemoryCard::CheckDataNotCorrupt(char *filename)
 {
@@ -2403,14 +2419,7 @@ CMemoryCard::CheckDataNotCorrupt(char *filename)
 	{
 		int32 size;
 		
-		ReadFromMemCard(file, &size, sizeof(size));
-		
-		if ( nError != NO_ERR_SUCCESS )
-			return RES_FAILED;
-		
-		lastblocksize = ReadFromMemCard(file, work_buff, align4bytes(size));
-		
-		if ( nError != NO_ERR_SUCCESS )
+		if ( !ReadBlock(this, file, size, lastblocksize) )
 			return RES_FAILED;
 		
 		uint8 sizebuff[4];
