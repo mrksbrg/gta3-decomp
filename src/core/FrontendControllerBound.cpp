@@ -35,6 +35,7 @@
 #include "Messages.h"
 #include "FileLoader.h"
 #include "frontendoption.h"
+#include "ValueTable.h"
 
 const CRGBA LABEL_COLOR(235, 170, 50, 255);
 const CRGBA MENUOPTION_COLOR = LABEL_COLOR;
@@ -187,85 +188,47 @@ FindActionOnFoot(int optionIdx, int controllerAction)
 	return controllerAction;
 }
 
+static const ValueRow<int, int> ActionsInVehicle[] = {
+#ifdef BIND_VEHICLE_FIREWEAPON
+	{ 0, VEHICLE_FIREWEAPON },
+#else
+	{ 0, PED_FIREWEAPON },
+#endif
+	{ 1, -1 },
+	{ 2, -1 },
+	{ 7, -1 },
+	{ 8, -1 },
+	{ 14, -1 },
+	{ 15, -1 },
+	{ 17, -1 },
+	{ 25, -1 },
+	{ 26, -1 },
+	{ 27, -1 },
+	{ 28, -1 },
+	{ 29, -1 },
+	{ 3, VEHICLE_ACCELERATE },
+	{ 4, VEHICLE_BRAKE },
+	{ 5, GO_LEFT },
+	{ 6, GO_RIGHT },
+	{ 9, VEHICLE_ENTER_EXIT },
+	{ 10, VEHICLE_CHANGE_RADIO_STATION },
+	{ 11, VEHICLE_HORN },
+	{ 12, TOGGLE_SUBMISSIONS },
+	{ 13, CAMERA_CHANGE_VIEW_ALL_SITUATIONS },
+	{ 16, VEHICLE_HANDBRAKE },
+	{ 18, VEHICLE_TURRETLEFT },
+	{ 19, VEHICLE_TURRETRIGHT },
+	{ 20, VEHICLE_TURRETUP },
+	{ 21, VEHICLE_TURRETDOWN },
+	{ 22, -2 },
+	{ 23, VEHICLE_LOOKLEFT },
+	{ 24, VEHICLE_LOOKRIGHT },
+};
+
 static int
 FindActionInVehicle(int optionIdx, int controllerAction)
 {
-	switch (optionIdx) {
-		case 0:
-#ifdef BIND_VEHICLE_FIREWEAPON
-			controllerAction = VEHICLE_FIREWEAPON;
-#else
-			controllerAction = PED_FIREWEAPON;
-#endif
-			break;
-		case 1:
-		case 2:
-		case 7:
-		case 8:
-		case 14:
-		case 15:
-		case 17:
-		case 25:
-		case 26:
-		case 27:
-		case 28:
-		case 29:
-			controllerAction = -1;
-			break;
-		case 3:
-			controllerAction = VEHICLE_ACCELERATE;
-			break;
-		case 4:
-			controllerAction = VEHICLE_BRAKE;
-			break;
-		case 5:
-			controllerAction = GO_LEFT;
-			break;
-		case 6:
-			controllerAction = GO_RIGHT;
-			break;
-		case 9:
-			controllerAction = VEHICLE_ENTER_EXIT;
-			break;
-		case 10:
-			controllerAction = VEHICLE_CHANGE_RADIO_STATION;
-			break;
-		case 11:
-			controllerAction = VEHICLE_HORN;
-			break;
-		case 12:
-			controllerAction = TOGGLE_SUBMISSIONS;
-			break;
-		case 13:
-			controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-			break;
-		case 16:
-			controllerAction = VEHICLE_HANDBRAKE;
-			break;
-		case 18:
-			controllerAction = VEHICLE_TURRETLEFT;
-			break;
-		case 19:
-			controllerAction = VEHICLE_TURRETRIGHT;
-			break;
-		case 20:
-			controllerAction = VEHICLE_TURRETUP;
-			break;
-		case 21:
-			controllerAction = VEHICLE_TURRETDOWN;
-			break;
-		case 22:
-			controllerAction = -2;
-			break;
-		case 23:
-			controllerAction = VEHICLE_LOOKLEFT;
-			break;
-		case 24:
-			controllerAction = VEHICLE_LOOKRIGHT;
-			break;
-		default:
-			break;
-	}
+	controllerAction = FindValue<int, int>(ActionsInVehicle, optionIdx, controllerAction);
 	return controllerAction;
 }
 
