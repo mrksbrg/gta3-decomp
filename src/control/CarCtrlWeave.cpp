@@ -61,18 +61,18 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, con
 
 }
 
-void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, const CWeavingBounds& area, const CWeavingAngles& angles)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CObject* pObject = (CObject*)pNode->item;
 		if (IsSkippedWhenWeaving(pObject, nil))
 			continue;
 		pObject->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pObject->GetPosition(), CVector2D(x_inf, y_inf), CVector2D(x_sup, y_sup)) ||
+		if (IsOutsideArea(pObject->GetPosition(), CVector2D(area.x_inf, area.y_inf), CVector2D(area.x_sup, area.y_sup)) ||
 			Abs(pObject->GetPosition().z - pVehicle->GetPosition().z) >= OBJECT_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pObject->GetUp().z > 0.9f)
-			WeaveForObject(pObject, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
+			WeaveForObject(pObject, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 	}
 }
 

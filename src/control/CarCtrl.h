@@ -40,6 +40,15 @@ struct CWeavingArea
 	float y_sup;
 };
 
+// Where a car looks for objects that it has to weave around
+struct CWeavingBounds
+{
+	float x_inf;
+	float y_inf;
+	float x_sup;
+	float y_sup;
+};
+
 struct CWeavingAngles
 {
 	float *pAngleToWeaveLeft;
@@ -104,7 +113,7 @@ public:
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
 	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float*);
+	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, const CWeavingBounds&, const CWeavingAngles&);
 	static void WeaveForObject(CEntity*, CVehicle*, float*, float*);
 #ifdef FIX_PATHFIND_BUG
 	static void PickNextNodeToChaseCar(CVehicle*, float, float, float, CVehicle*);
