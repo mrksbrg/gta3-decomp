@@ -998,6 +998,15 @@ OpenModelViewer(void)
 #endif
 }
 
+static void
+StartLogoMovie(int cmdShow)
+{
+	if ( !startupDeactivate )
+		PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
+	gGameState = GS_LOGO_MPEG;
+	TRACE("gGameState = GS_LOGO_MPEG;");
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1214,10 +1223,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_LOGO_MPEG:
 					{
-						if ( !startupDeactivate )
-							PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-						gGameState = GS_LOGO_MPEG;
-						TRACE("gGameState = GS_LOGO_MPEG;");
+						StartLogoMovie(cmdShow);
 						break;
 					}
 					
