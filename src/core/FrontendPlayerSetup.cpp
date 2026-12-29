@@ -256,6 +256,38 @@ TidyUpSkinName(CMenuManager *menu, char *nameTemp)
 	CapitalizeWords(menu->m_pSelectedSkin->skinNameDisplayed, nameTemp);
 }
 
+static void
+FindSkinFiles(CMenuManager *menu)
+{
+	OutputDebugString("Enumerating skin filenames from skins...");
+	menu->m_pSkinListHead.nextSkin = nil;
+	menu->m_pSelectedSkin = &menu->m_pSkinListHead;
+	menu->m_pSelectedSkin->nextSkin = new tSkinInfo;
+	menu->m_pSelectedSkin = menu->m_pSelectedSkin->nextSkin;
+	menu->m_pSelectedSkin->skinId = 0;
+	strcpy(menu->m_pSelectedSkin->skinNameOriginal, DEFAULT_SKIN_NAME);
+	strcpy(menu->m_pSelectedSkin->skinNameDisplayed, UnicodeToAscii(TheText.Get("FET_DSN")));
+	int nextSkinId = 1;
+	menu->m_pSelectedSkin->nextSkin = nil;
+
+	WIN32_FIND_DATA FindFileData;
+	HANDLE handle = FindFirstFile("skins\\*.bmp", &FindFileData);
+	for (int i = 1; handle != INVALID_HANDLE_VALUE && i; i = FindNextFile(handle, &FindFileData)) {
+		if (strcmp(FindFileData.cFileName, DEFAULT_SKIN_NAME) != 0) {
+			AddSkin(menu, FindFileData, nextSkinId);
+		}
+	}
+	FindClose(handle);
+	menu->m_nSkinsTotal = nextSkinId;
+	char nameTemp[256];
+	for (menu->m_pSelectedSkin = menu->m_pSkinListHead.nextSkin; menu->m_pSelectedSkin; menu->m_pSelectedSkin = menu->m_pSelectedSkin->nextSkin) {
+		// Drop extension
+		TidyUpSkinName(menu, nameTemp);
+	}
+	OutputDebugString("Finished enumerating skin files.");
+	menu->m_bSkinsEnumerated = true;
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -268,33 +300,7 @@ CMenuManager::DrawPlayerSetupScreen()
 	// lstrcpy's changed with strcpy
 
 	if (!m_bSkinsEnumerated) {
-		OutputDebugString("Enumerating skin filenames from skins...");
-		m_pSkinListHead.nextSkin = nil;
-		m_pSelectedSkin = &m_pSkinListHead;
-		m_pSelectedSkin->nextSkin = new tSkinInfo;
-		m_pSelectedSkin = m_pSelectedSkin->nextSkin;
-		m_pSelectedSkin->skinId = 0;
-		strcpy(m_pSelectedSkin->skinNameOriginal, DEFAULT_SKIN_NAME);
-		strcpy(m_pSelectedSkin->skinNameDisplayed, UnicodeToAscii(TheText.Get("FET_DSN")));
-		int nextSkinId = 1;
-		m_pSelectedSkin->nextSkin = nil;
-
-		WIN32_FIND_DATA FindFileData;
-		HANDLE handle = FindFirstFile("skins\\*.bmp", &FindFileData);
-		for (int i = 1; handle != INVALID_HANDLE_VALUE && i; i = FindNextFile(handle, &FindFileData)) {
-			if (strcmp(FindFileData.cFileName, DEFAULT_SKIN_NAME) != 0) {
-				AddSkin(this, FindFileData, nextSkinId);
-			}
-		}
-		FindClose(handle);
-		m_nSkinsTotal = nextSkinId;
-		char nameTemp[256];
-		for (m_pSelectedSkin = m_pSkinListHead.nextSkin; m_pSelectedSkin; m_pSelectedSkin = m_pSelectedSkin->nextSkin) {
-			// Drop extension
-			TidyUpSkinName(this, nameTemp);
-		}
-		OutputDebugString("Finished enumerating skin files.");
-		m_bSkinsEnumerated = true;
+		FindSkinFiles(this);
 	}
 	CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT), MENU_Y(PLAYERSETUP_LIST_TOP),
 		MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM)),
