@@ -472,6 +472,28 @@ CollideWith(CPed *ped, CEntity *collidingEnt)
 	}
 }
 
+static void
+PushOutOfCollision(CPed *ped)
+{
+	CVector forceDir;
+	if (!ped->bIsInTheAir && ped->m_nPedState != PED_JUMP
+#ifdef VC_PED_PORTS
+		&& ped->m_fDamageImpulse > 0.0f
+#endif
+		) {
+
+		forceDir = ped->m_vecDamageNormal;
+		forceDir.z = 0.0f;
+		if (!ped->bIsStanding) {
+			forceDir *= 4.0f;
+		} else {
+			forceDir *= 0.5f;
+		}
+
+		ped->ApplyMoveForce(forceDir);
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -572,23 +594,7 @@ CPed::ProcessControl(void)
 #endif
 				CollideWith(this, collidingEnt);
 			}
-			CVector forceDir;
-			if (!bIsInTheAir && m_nPedState != PED_JUMP
-#ifdef VC_PED_PORTS
-				&& m_fDamageImpulse > 0.0f
-#endif
-				) {
-
-				forceDir = m_vecDamageNormal;
-				forceDir.z = 0.0f;
-				if (!bIsStanding) {
-					forceDir *= 4.0f;
-				} else {
-					forceDir *= 0.5f;
-				}
-
-				ApplyMoveForce(forceDir);
-			}
+			PushOutOfCollision(this);
 			if ((bIsInTheAir && !DyingOrDead())
 #ifdef VC_PED_PORTS
 				|| (!bIsStanding && !bWasStanding && m_nPedState == PED_FALL)
