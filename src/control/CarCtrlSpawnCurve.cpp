@@ -34,6 +34,17 @@ FindPlaceOnCurrentLink(CAutomobile *pVehicle, CCarPathLink *pLink, float forward
 }
 #endif
 
+#ifdef FIX_BUGS
+static CVector
+FindPlaceOnNextLink(CAutomobile *pVehicle, CCarPathLink *pLink, float forwardX, float forwardY)
+{
+	return CVector(
+		pLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * forwardY,
+		pLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * forwardX,
+		0.0f);
+}
+#endif
+
 void
 FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &positionIncludingCurve, CVector &directionIncludingCurve)
 {
@@ -55,10 +66,7 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
 		positionOnCurrentLinkIncludingLane = FindPlaceOnCurrentLink(pVehicle, pCurrentLink, currentPathLinkForwardX, currentPathLinkForwardY);
-		positionOnNextLinkIncludingLane = CVector(
-			pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-			pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-			0.0f);
+		positionOnNextLinkIncludingLane = FindPlaceOnNextLink(pVehicle, pNextLink, nextPathLinkForwardX, nextPathLinkForwardY);
 		directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
@@ -81,10 +89,7 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
 		positionOnCurrentLinkIncludingLane = FindPlaceOnCurrentLink(pVehicle, pCurrentLink, currentPathLinkForwardX, currentPathLinkForwardY);
-		positionOnNextLinkIncludingLane = CVector(
-			pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-			pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-			0.0f);
+		positionOnNextLinkIncludingLane = FindPlaceOnNextLink(pVehicle, pNextLink, nextPathLinkForwardX, nextPathLinkForwardY);
 		directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
