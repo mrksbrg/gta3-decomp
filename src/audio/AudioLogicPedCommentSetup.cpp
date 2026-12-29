@@ -126,9 +126,8 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 			return;
 
 		maxDist = PED_COMMENT_MAX_DIST;
-	} else {
-		if (!SetupCommentOfNobody(this, sound, maxDist, pedComment))
-			return;
+	} else if (!SetupCommentOfNobody(this, sound, maxDist, pedComment)) {
+		return;
 	}
 
 	if (params.m_fDistance < SQR(maxDist)) {
