@@ -37,18 +37,27 @@ struct BoxOfEntity
 };
 
 static bool
+IsColumnInsideZone(CCullZone *zone, const CVector &posY, const CVector &dirz)
+{
+	int z;
+	for(z = 0; z < 9; z++){
+ 				CVector posZ = posY + z/8.0f*dirz;
+		if(zone->PointFallsWithinZone(posZ, 2.0f))
+			return true;
+	}
+	return false;
+}
+
+static bool
 IsBoxInsideZone(CCullZone *zone, const BoxOfEntity &box)
 {
-	int x, y, z;
+	int x, y;
 	for(x = 0; x < 9; x++){
 		CVector posX = box.vecMin + x/8.0f*box.dirx;
 		for(y = 0; y < 9; y++){
 			CVector posY = posX + y/8.0f*box.diry;
-			for(z = 0; z < 9; z++){
- 				CVector posZ = posY + z/8.0f*box.dirz;
-				if(zone->PointFallsWithinZone(posZ, 2.0f))
-					return true;
-			}
+			if(IsColumnInsideZone(zone, posY, box.dirz))
+				return true;
 		}
 	}
 	return false;
