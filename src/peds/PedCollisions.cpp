@@ -429,6 +429,17 @@ GetSpeedOnRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehS
 }
 
 static float
+GetSpeedOnLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist, float vehSpeedSqr)
+{
+	float vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
+
+	if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+		StepAwayFromLeftSide(ped, veh, vehDist);
+	}
+	return vehRightVecAndSpeedDotProd;
+}
+
+static float
 GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
 	CVector colMinVec = collidingCol->boundingBox.min;
@@ -454,11 +465,7 @@ GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehS
 		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
 			vehRightVecAndSpeedDotProd = GetSpeedOnRightSide(ped, veh, vehDist, vehSpeedSqr);
 		} else {
-			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
-
-			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-				StepAwayFromLeftSide(ped, veh, vehDist);
-			}
+			vehRightVecAndSpeedDotProd = GetSpeedOnLeftSide(ped, veh, vehDist, vehSpeedSqr);
 		}
 	} else {
 		vehRightVecAndSpeedDotProd = DotProduct(vehDist, veh->m_vecMoveSpeed);
@@ -613,6 +620,130 @@ CanGetOutOfWay(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+LeaveSlowCar(CPed *ped, CVehicle *veh)
+{
+	if (veh != ped->m_pCurrentPhysSurface || ped->IsPlayer()) {
+		if (!ped->bVehEnterDoorIsBlocked) {
+			GetOutOfWayOfCar(ped, veh);
+		}
+	} else {
+		float angleLeftToCompleteTurn = Abs(ped->m_fRotationCur - ped->m_fRotationDest);
+		if (angleLeftToCompleteTurn < 0.01f && ped->CanPedJumpThis(veh)) {
+			ped->SetJump();
+		}
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+LeaveRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
+{
+	if (DotProduct(veh->GetRight(), ped->GetForward()) < 0.0f
+		&& DotProduct(vehDist, veh->m_vecMoveSpeed) > 0.0f) {
+		ped->SetEvasiveStep(veh, 1);
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+LeaveLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
+{
+	if (DotProduct(veh->GetRight(), ped->GetForward()) > 0.0f
+		&& DotProduct(vehDist, veh->m_vecMoveSpeed) > 0.0f) {
+		ped->SetEvasiveStep(veh, 1);
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static float
+GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
+{
+	CVector colMinVec = collidingCol->boundingBox.min;
+	CVector colMaxVec = collidingCol->boundingBox.max;
+
+	CVector vehColCenterDist = veh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - ped->GetPosition();
+
+	// TLVC = To look vehicle center
+
+	float angleToVehFront = veh->GetForward().Heading();
+	float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
+	angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
+
+	// I don't know why do we use that
+	float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
+
+	CVector vehDist = ped->GetPosition() - veh->GetPosition();
+	vehDist.Normalise();
+
+	float vehRightVecAndSpeedDotProd;
+
+	if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
+		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
+			vehRightVecAndSpeedDotProd = DotProduct(veh->GetRight(), veh->m_vecMoveSpeed);
+
+			// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
+			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+
+				// Car's right faces towards us and isn't coming directly to us
+				LeaveRightSide(ped, veh, vehDist);
+			}
+		} else {
+			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
+
+			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+				LeaveLeftSide(ped, veh, vehDist);
+			}
+		}
+	} else {
+		vehRightVecAndSpeedDotProd = DotProduct(vehDist, veh->m_vecMoveSpeed);
+	}
+	return vehRightVecAndSpeedDotProd;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+SufferFromImpulse(CPed *ped, float adjustedImpulse)
+{
+	bool playerSufferSound = false;
+
+	if (adjustedImpulse > 20.0f)
+		adjustedImpulse = 20.0f;
+
+	if (adjustedImpulse > 5.0f) {
+		if (adjustedImpulse <= 13.0f)
+			playerSufferSound = true;
+		else
+			ped->Say(SOUND_PED_DAMAGE);
+	}
+	return playerSufferSound;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+LookAtCarAhead(CPed *ped, CVehicle *veh)
+{
+	if (ped->IsPedInControl() && ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+		&& !ped->bIsLooking && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer && veh->pDriver) {
+
+		((CPlayerPed*)ped)->AnnoyPlayerPed(false);
+		ped->SetLookFlag(veh, true);
+		ped->SetLookTimer(1300);
+
+		ShakeFistIfUnarmed(ped);
+	} else {
+		ped->SetLookFlag(veh, true);
+		ped->SetLookTimer(500);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -628,30 +759,10 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
 		if (CanGetOutOfWay(this)) {
 
-			if (collidingVeh != m_pCurrentPhysSurface || IsPlayer()) {
-				if (!bVehEnterDoorIsBlocked) {
-					GetOutOfWayOfCar(this, collidingVeh);
-				}
-			} else {
-				float angleLeftToCompleteTurn = Abs(m_fRotationCur - m_fRotationDest);
-				if (angleLeftToCompleteTurn < 0.01f && CanPedJumpThis(collidingVeh)) {
-					SetJump();
-				}
-			}
+			LeaveSlowCar(this, collidingVeh);
 		} else if (IsPlayer() && !bIsInTheAir) {
 
-			if (IsPedInControl() && ((CPlayerPed*)this)->m_fMoveSpeed == 0.0f
-				&& !bIsLooking && CTimer::GetTimeInMilliseconds() > m_lookTimer && collidingVeh->pDriver) {
-
-				((CPlayerPed*)this)->AnnoyPlayerPed(false);
-				SetLookFlag(collidingVeh, true);
-				SetLookTimer(1300);
-
-				ShakeFistIfUnarmed(this);
-			} else {
-				SetLookFlag(collidingVeh, true);
-				SetLookTimer(500);
-			}
+			LookAtCarAhead(this, collidingVeh);
 		}
 	} else {
 		float adjustedImpulse = GetImpulseOfCar(this);
@@ -659,62 +770,10 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 			DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
 
 		if (IsPlayer()) {
-			if (adjustedImpulse > 20.0f)
-				adjustedImpulse = 20.0f;
-
-			if (adjustedImpulse > 5.0f) {
-				if (adjustedImpulse <= 13.0f)
-					playerSufferSound = true;
-				else
-					Say(SOUND_PED_DAMAGE);
-			}
+			playerSufferSound = SufferFromImpulse(this, adjustedImpulse);
 
 			CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
-			CVector colMinVec = collidingCol->boundingBox.min;
-			CVector colMaxVec = collidingCol->boundingBox.max;
-
-			CVector vehColCenterDist = collidingVeh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - GetPosition();
-
-			// TLVC = To look vehicle center
-
-			float angleToVehFront = collidingVeh->GetForward().Heading();
-			float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
-			angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
-
-			// I don't know why do we use that
-			float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
-
-			CVector vehDist = GetPosition() - collidingVeh->GetPosition();
-			vehDist.Normalise();
-
-			float vehRightVecAndSpeedDotProd;
-
-			if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
-				if (angleDiffFromLookingFrontTLVC <= 0.0f) {
-					vehRightVecAndSpeedDotProd = DotProduct(collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
-
-					// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
-					if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-
-						// Car's right faces towards us and isn't coming directly to us
-						if (DotProduct(collidingVeh->GetRight(), GetForward()) < 0.0f
-							&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
-							SetEvasiveStep(collidingVeh, 1);
-						}
-					}
-				} else {
-					vehRightVecAndSpeedDotProd = DotProduct(-1.0f * collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
-
-					if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-						if (DotProduct(collidingVeh->GetRight(), GetForward()) > 0.0f
-							&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
-							SetEvasiveStep(collidingVeh, 1);
-						}
-					}
-				}
-			} else {
-				vehRightVecAndSpeedDotProd = DotProduct(vehDist, collidingVeh->m_vecMoveSpeed);
-			}
+			float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(this, collidingVeh, collidingCol, collidingVehSpeedSqr);
 
 			if (vehRightVecAndSpeedDotProd <= 0.1f) {
 				if (m_nPedState != PED_FIGHT) {

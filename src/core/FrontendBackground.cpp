@@ -252,6 +252,46 @@ SetColourOfTab(int tab)
 }
 
 void
+CMenuManager::DrawBottomBar(void)
+{
+	#define optionWidth		MENU_X(66.0f)
+	#define rawOptionHeight	22.0f
+	#define optionBottom	SCREEN_SCALE_FROM_BOTTOM(20.0f)
+	#define optionTop		SCREEN_SCALE_FROM_BOTTOM(20.0f + rawOptionHeight)
+	#define leftPadding		MENU_X_LEFT_ALIGNED(90.0f)
+	wchar *str;
+	hoveredBottomBarOption = -1;
+	if (curBottomBarOption != -1) {
+
+		// This active tab sprite is needlessly big
+		m_aFrontEndSprites[FE2_TABACTIVE].Draw(CRect(leftPadding - MENU_X(2.0f) + (optionWidth) * curBottomBarOption, optionTop,
+			leftPadding - MENU_X(5.0f) + optionWidth * (curBottomBarOption + 2), optionBottom + MENU_Y(rawOptionHeight - 9.0f)),
+			CRGBA(CRGBA(255, 255, 255, 255)));
+
+		for (int i = 0; i < bbTabCount; i++) {
+			float xStart = leftPadding + optionWidth * i;
+			if (CheckHover(xStart, xStart + optionWidth, optionTop, optionBottom))
+				hoveredBottomBarOption = i;
+
+			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+			CFont::SetScale(MENU_X(0.35f), MENU_Y(0.7f));
+			CFont::SetRightJustifyOff();
+			SetColourOfTab(i);
+
+			str = TheText.Get(bbNames[i].name);
+			
+			CFont::PrintString(xStart + MENU_X(4.0f), SCREEN_SCALE_FROM_BOTTOM(39.0f), str);
+			
+		}
+	}
+	#undef optionBottom
+	#undef optionTop
+	#undef leftPadding
+	#undef optionWidth
+	#undef rawOptionHeight
+}
+
+void
 CMenuManager::DrawFrontEndNormal()
 {
 	CSprite2d::InitPerFrame();
@@ -337,41 +377,7 @@ CMenuManager::DrawFrontEndNormal()
 		}
 	}
 
-	#define optionWidth		MENU_X(66.0f)
-	#define rawOptionHeight	22.0f
-	#define optionBottom	SCREEN_SCALE_FROM_BOTTOM(20.0f)
-	#define optionTop		SCREEN_SCALE_FROM_BOTTOM(20.0f + rawOptionHeight)
-	#define leftPadding		MENU_X_LEFT_ALIGNED(90.0f)
-	wchar *str;
-	hoveredBottomBarOption = -1;
-	if (curBottomBarOption != -1) {
-
-		// This active tab sprite is needlessly big
-		m_aFrontEndSprites[FE2_TABACTIVE].Draw(CRect(leftPadding - MENU_X(2.0f) + (optionWidth) * curBottomBarOption, optionTop,
-			leftPadding - MENU_X(5.0f) + optionWidth * (curBottomBarOption + 2), optionBottom + MENU_Y(rawOptionHeight - 9.0f)),
-			CRGBA(CRGBA(255, 255, 255, 255)));
-
-		for (int i = 0; i < bbTabCount; i++) {
-			float xStart = leftPadding + optionWidth * i;
-			if (CheckHover(xStart, xStart + optionWidth, optionTop, optionBottom))
-				hoveredBottomBarOption = i;
-
-			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-			CFont::SetScale(MENU_X(0.35f), MENU_Y(0.7f));
-			CFont::SetRightJustifyOff();
-			SetColourOfTab(i);
-
-			str = TheText.Get(bbNames[i].name);
-			
-			CFont::PrintString(xStart + MENU_X(4.0f), SCREEN_SCALE_FROM_BOTTOM(39.0f), str);
-			
-		}
-	}
-	#undef optionBottom
-	#undef optionTop
-	#undef leftPadding
-	#undef optionWidth
-	#undef rawOptionHeight
+	DrawBottomBar();
 
 	CFont::DrawFonts();
 

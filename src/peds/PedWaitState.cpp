@@ -526,6 +526,47 @@ LookAtTaxi(CPed *ped)
 }
 #endif
 
+static void
+PlayRandomStuckAnim(CPed *ped)
+{
+	AnimationId animToPlay;
+
+	animToPlay = GetRandomStuckAnim();
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+
+	if (animToPlay == ANIM_STD_TURN180)
+		animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(1500, 5000);
+}
+
+static CAnimBlendAssociation*
+FindStuckAnim(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED);
+
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_TURN180);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_XPRESS_SCRATCH);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_ROADCROSS);
+	return animAssoc;
+}
+
+static void
+EndStuckAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc->IsPartial()) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	} else {
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 4.0f);
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -572,23 +613,10 @@ CPed::Wait(void)
 			if (CTimer::GetTimeInMilliseconds() <= m_nWaitTimer)
 				break;
 
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-
-			if (!animAssoc)
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_TURN180);
-			if (!animAssoc)
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
-			if (!animAssoc)
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
+			animAssoc = FindStuckAnim(this);
 
 			if (animAssoc) {
-				if (animAssoc->IsPartial()) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				} else {
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-				}
+				EndStuckAnim(this, animAssoc);
 
 				if (animAssoc->animId == ANIM_STD_TURN180) {
 					m_fRotationCur = CGeneral::LimitRadianAngle(PI + m_fRotationCur);
@@ -600,16 +628,7 @@ CPed::Wait(void)
 				}
 			}
 
-			AnimationId animToPlay;
-
-			animToPlay = GetRandomStuckAnim();
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
-
-			if (animToPlay == ANIM_STD_TURN180)
-				animAssoc->SetFinishCallback(FinishedWaitCB, this);
-
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(1500, 5000);
+			PlayRandomStuckAnim(this);
 			break;
 
 		case WAITSTATE_LOOK_ABOUT:

@@ -410,6 +410,49 @@ HoldScrollBar(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 	}
 }
 
+static void
+PageDownByKey(CMenuManager *menuManager, uint32 &lastTimeClickedScrollButton)
+{
+	if (!CPad::GetPad(0)->GetPageDown()) {
+		menuManager->m_bPressedPgDnOnList = false;
+	} else {
+		menuManager->m_nCurrExLayer = HOVEROPTION_LIST;
+		if (!menuManager->m_bPressedPgDnOnList) {
+			menuManager->m_bPressedPgDnOnList = true;
+			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+			menuManager->m_bShowMouse = false;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			menuManager->PageDownList(false);
+		}
+	}
+}
+
+void
+CMenuManager::GoToFirstRowByKey(void)
+{
+	if (CPad::GetPad(0)->GetHome()) {
+		LeaveMouseForList(this);
+		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
+			m_nFirstVisibleRowOnList = 0;
+		}
+		m_nSelectedListRow = 0;
+		m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
+	}
+}
+
+void
+CMenuManager::GoToLastRowByKey(void)
+{
+	if (CPad::GetPad(0)->GetEnd()) {
+		LeaveMouseForList(this);
+		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
+			m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
+		}
+		m_nSelectedListRow = m_nTotalListRow - 1;
+		m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -439,34 +482,9 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	if (m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
 		PageUpByKey(this, lastTimeClickedScrollButton);
-		if (!CPad::GetPad(0)->GetPageDown()) {
-			m_bPressedPgDnOnList = false;
-		} else {
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			if (!m_bPressedPgDnOnList) {
-				m_bPressedPgDnOnList = true;
-				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-				m_bShowMouse = false;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-				PageDownList(false);
-			}
-		}
-		if (CPad::GetPad(0)->GetHome()) {
-			LeaveMouseForList(this);
-			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-				m_nFirstVisibleRowOnList = 0;
-			}
-			m_nSelectedListRow = 0;
-			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
-		}
-		if (CPad::GetPad(0)->GetEnd()) {
-			LeaveMouseForList(this);
-			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-				m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
-			}
-			m_nSelectedListRow = m_nTotalListRow - 1;
-			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
-		}
+		PageDownByKey(this, lastTimeClickedScrollButton);
+		GoToFirstRowByKey();
+		GoToLastRowByKey();
 	}
 
 #ifndef TIDY_UP_PBP

@@ -337,6 +337,14 @@ IsFallingInAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+IsFallingWithAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
+{
+	return !ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z;
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -354,7 +362,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 
 		HurtByHardLanding(ped, collidingEnt, speed);
 
-	} else if (!ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z) {
+	} else if (IsFallingWithAnim(ped, fallAnim)) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
 	}
 #else
@@ -549,6 +557,16 @@ LowerPotentialCenter(CVector &potentialCenter, float &totalRadiusWhenCollided, f
 	}
 }
 
+static bool
+IsGroundOfPed(CPed *ped, CEntity *collidingEnt)
+{
+	return !ped->m_bIsVehicleBeingShifted && !ped->bSkipLineCol
+#ifdef VC_PED_PORTS
+		&& !collidingEnt->IsPed()
+#endif
+		;
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -568,11 +586,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 		collidedWithBoat = true;
 
 	// ofc we're not vehicle
-	if (!m_bIsVehicleBeingShifted && !bSkipLineCol
-#ifdef VC_PED_PORTS
-		&& !collidingEnt->IsPed()
-#endif
-		) {
+	if (IsGroundOfPed(this, collidingEnt)) {
 		StandOnStoredGround(this, gravityEffect, intersectionPoint);
 
 		if (!bStillOnValidPoly) {

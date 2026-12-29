@@ -688,6 +688,20 @@ IsNextTabPressed(void)
 #endif
 
 void
+CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
+{
+#ifdef PS2_LIKE_MENU
+	if (!bottomBarActive &&
+		(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
+		bottomBarActive = true;
+	} else
+#endif
+	{
+		ChangeScreen(oldScreen, oldOption, true, true);
+	}
+}
+
+void
 CMenuManager::ProcessButtonPresses(void)
 {
 	if (pEditString || pControlEdit)
@@ -813,15 +827,7 @@ CMenuManager::ProcessButtonPresses(void)
 		if (oldScreen != -1) {
 			ThingsToDoBeforeGoingBack();
 
-#ifdef PS2_LIKE_MENU
-			if (!bottomBarActive &&
-				(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
-				bottomBarActive = true;
-			} else
-#endif
-			{
-				ChangeScreen(oldScreen, oldOption, true, true);
-			}
+			ReturnToScreen(oldScreen, oldOption);
 
 			// We will go back for sure at this point, why process other things?!
 #ifdef FIX_BUGS

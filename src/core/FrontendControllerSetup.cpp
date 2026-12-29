@@ -98,6 +98,46 @@ extern bool DisplayComboButtonErrMsg;
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 
 void
+CMenuManager::PrintSeparator(int &nextX, int yStart, int spacing)
+{
+	CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
+	nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
+}
+
+void
+CMenuManager::PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted, int yStart, int spacing)
+{
+	for (int j = 1; j < 5; j++) {
+		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)action, (eContSetOrder)j);
+		if (text)
+			++numTextsPrinted;
+
+		if (text) {
+			// Seperator
+			if (numTextsPrinted > 1) {
+				PrintSeparator(nextX, yStart, spacing);
+			}
+			CFont::PrintString(nextX, MENU_Y(yStart), text);
+		}
+		if (text)
+			nextX = CFont::GetStringWidth(text, true) + spacing + nextX;
+	}
+}
+
+void
+CMenuManager::PrintComboError(int extraTextStart, int xStart, int yStart)
+{
+	wchar *error = nil;
+	if (DisplayComboButtonErrMsg)
+		error = ControlsManager.GetButtonComboText((e_ControllerAction)(m_nCurrOption + extraTextStart));
+
+	if (error) {
+		CFont::SetColor(CRGBA(233, 22, 159, 255));
+		CFont::PrintString(xStart, MENU_Y(yStart + 10), error);
+	}
+}
+
+void
 CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeight)
 {
 	int extraTextStart = GetStartOptionsCntrlConfigScreens();
@@ -106,29 +146,13 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 	for (int i = extraTextStart; i < extraTextStart + numOpts; i++) {
 		int numTextsPrinted = 0;
 		int nextX = xStart;
-		for (int j = 1; j < 5; j++) {
-			wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)i, (eContSetOrder)j);
-			if (text)
-				++numTextsPrinted;
-
-			if (text) {
-				// Seperator
-				if (numTextsPrinted > 1) {
-					CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
-					nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
-				}
-				CFont::PrintString(nextX, MENU_Y(yStart), text);
-			}
-			if (text)
-				nextX = CFont::GetStringWidth(text, true) + spacing + nextX;
-		}
+		PrintControlsOfAction(i, nextX, numTextsPrinted, yStart, spacing);
 		if (m_nCurrOption == i - extraTextStart && m_bWaitingForNewKeyBind) {
 			static bool waitingTextVisible = false;
 
 			// Seperator
 			if (numTextsPrinted > 0) {
-				CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
-				nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
+				PrintSeparator(nextX, yStart, spacing);
 			}
 			static uint32 lastStateChange = 0;
 			if (CTimer::GetTimeInMillisecondsPauseMode() - lastStateChange > 150) {
@@ -143,14 +167,7 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 		}
 		yStart += lineHeight;
 	}
-	wchar *error = nil;
-	if (DisplayComboButtonErrMsg)
-		error = ControlsManager.GetButtonComboText((e_ControllerAction)(m_nCurrOption + extraTextStart));
-
-	if (error) {
-		CFont::SetColor(CRGBA(233, 22, 159, 255));
-		CFont::PrintString(xStart, MENU_Y(yStart + 10), error);
-	}
+	PrintComboError(extraTextStart, xStart, yStart);
 }
 
 static void
