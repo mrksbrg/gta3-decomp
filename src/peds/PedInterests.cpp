@@ -71,6 +71,12 @@ IsWorthStealing(CVehicle *veh, int bestMonetaryValue)
 }
 
 static bool
+IsCarToSteal(int bestMonetaryValue, int vehicle, CEntity **vehicles)
+{
+	return bestMonetaryValue > 2000 && vehicle != -1 && vehicles[vehicle];
+}
+
+static bool
 StealMostExpensiveCar(CPed *ped)
 {
 	int mostExpensiveVehAround = -1;
@@ -91,7 +97,7 @@ StealMostExpensiveCar(CPed *ped)
 			}
 		}
 	}
-	if (bestMonetaryValue > 2000 && mostExpensiveVehAround != -1 && vehicles[mostExpensiveVehAround]) {
+	if (IsCarToSteal(bestMonetaryValue, mostExpensiveVehAround, vehicles)) {
 		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicles[mostExpensiveVehAround]);
 		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		return true;

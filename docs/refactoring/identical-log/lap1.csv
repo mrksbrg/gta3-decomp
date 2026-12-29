@@ -2033,3 +2033,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,G,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,G,ChatWhileWandering,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,StealMostExpensiveCar,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
