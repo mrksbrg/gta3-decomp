@@ -373,15 +373,6 @@ ScrollUpByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 }
 
 static void
-StartTurningPage(CMenuManager *menu, bool &pressedOnList, uint32 &lastTimeClickedScrollButton)
-{
-	pressedOnList = true;
-	lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-	menu->m_bShowMouse = false;
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-}
-
-static void
 PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 {
 	if (!CPad::GetPad(0)->GetPageUp()) {
@@ -389,7 +380,10 @@ PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 	} else {
 		menu->m_nCurrExLayer = HOVEROPTION_LIST;
 		if (!menu->m_bPressedPgUpOnList) {
-			StartTurningPage(menu, menu->m_bPressedPgUpOnList, lastTimeClickedScrollButton);
+			menu->m_bPressedPgUpOnList = true;
+			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+			menu->m_bShowMouse = false;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 			menu->PageUpList(false);
 		}
 	}
