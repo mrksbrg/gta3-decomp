@@ -1607,6 +1607,49 @@ DrawButtonsOfPage(CMenuManager *menu)
 	}
 }
 
+static void
+DrawControllerButtons(CMenuManager *menu)
+{
+	/* Draw controller buttons */
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(0.35f), Y(0.64f));
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(40.0f)); // 600.0f
+	CFont::SetColor(CRGBA(16, 16, 16, menu->m_someAlpha));
+	switch(menu->m_currentPage)
+	{
+		case PAGE_STATS:
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDSSC1"));
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDSSC2"));
+			break;
+
+		case PAGE_BRIEFS:
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
+			break;
+
+		case PAGE_LOAD:
+		case PAGE_CONTROLS:
+		case PAGE_AUDIO:
+		case PAGE_DISPLAY:
+		case PAGE_LANGUAGE:
+		{
+			DrawButtonsOfPage(menu);
+
+			break;
+		}
+	}
+
+	CFont::DrawFonts();
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1711,44 +1754,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawPageTitle(this);
 
-	/* Draw controller buttons */
-	CFont::SetFontStyle(FONT_BANK);
-	CFont::SetBackgroundOff();
-	CFont::SetScale(X(0.35f), Y(0.64f));
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetRightJustifyOff();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(FR(40.0f)); // 600.0f
-	CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-	switch(m_currentPage)
-	{
-		case PAGE_STATS:
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
-			CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(360.0f), TheText.Get("FEDSSC1"));
-			CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(372.0f), TheText.Get("FEDSSC2"));
-			break;
-
-		case PAGE_BRIEFS:
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
-			break;
-
-		case PAGE_LOAD:
-		case PAGE_CONTROLS:
-		case PAGE_AUDIO:
-		case PAGE_DISPLAY:
-		case PAGE_LANGUAGE:
-		{
-			DrawButtonsOfPage(this);
-
-			break;
-		}
-	}
-
-	CFont::DrawFonts();
+	DrawControllerButtons(this);
 
 	/* Draw tab button texts */
 	CFont::SetFontStyle(FONT_BANK);
