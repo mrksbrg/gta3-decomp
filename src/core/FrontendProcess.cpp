@@ -509,6 +509,14 @@ CMenuManager::SwitchMenuOnAndOff()
 	m_bShutDownFrontEndRequested = false;
 }
 
+#if (!(defined RANDOMSPLASH) && GTA_VERSION < GTA3_PC_11)
+static bool
+IsCensoredGame(void)
+{
+	return CGame::frenchGame || CGame::germanGame || !CGame::nastyGame;
+}
+#endif
+
 void
 CMenuManager::WaitForUserCD()
 {
@@ -516,7 +524,7 @@ CMenuManager::WaitForUserCD()
 	char *splashscreen = nil;
 
 #if (!(defined RANDOMSPLASH) && GTA_VERSION < GTA3_PC_11)
-	if (CGame::frenchGame || CGame::germanGame || !CGame::nastyGame)
+	if (IsCensoredGame())
 		splashscreen = "mainsc2";
 	else
 		splashscreen = "mainsc1";

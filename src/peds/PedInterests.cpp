@@ -45,6 +45,182 @@ IsWorthMugging(CPed *ped)
 		&& ped->m_objective != OBJECTIVE_MUG_CHAR;
 }
 
+static CPed*
+FindCharToMug(CPed *ped)
+{
+	CPed *charToMug = nil;
+	for (int i = 0; i < ped->m_numNearPeds; ++i) {
+		CPed *nearPed = ped->m_nearPeds[i];
+
+		if ((nearPed->GetPosition() - ped->GetPosition()).MagnitudeSqr() > sq(7.0f))
+			break;
+
+		if (IsWorthMugging(nearPed)) {
+			charToMug = nearPed;
+			break;
+		}
+	}
+	return charToMug;
+}
+
+static bool
+IsWorthStealing(CVehicle *veh, int bestMonetaryValue)
+{
+	return veh->m_vecMoveSpeed.Magnitude() <= 0.1f && veh->IsVehicleNormal()
+		&& veh->IsCar() && bestMonetaryValue < veh->pHandling->nMonetaryValue;
+}
+
+static bool
+StealMostExpensiveCar(CPed *ped)
+{
+	int mostExpensiveVehAround = -1;
+	int bestMonetaryValue = 0;
+
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity *vehicles[8];
+	CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* veh = (CVehicle*)vehicles[i];
+
+		if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
+			if (IsWorthStealing(veh, bestMonetaryValue)) {
+				mostExpensiveVehAround = i;
+				bestMonetaryValue = veh->pHandling->nMonetaryValue;
+			}
+		}
+	}
+	if (bestMonetaryValue > 2000 && mostExpensiveVehAround != -1 && vehicles[mostExpensiveVehAround]) {
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicles[mostExpensiveVehAround]);
+		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		return true;
+	}
+	return false;
+}
+
+static bool
+CommitCrime(CPed *ped)
+{
+	if (ped->m_nPedType == PEDTYPE_CRIMINAL && ped->m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
+		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
+		if (CGeneral::GetRandomNumber() % 100 < 10) {
+			if (StealMostExpensiveCar(ped))
+				return true;
+			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		} else if (ped->m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
+			CPed *charToMug = FindCharToMug(ped);
+			if (charToMug)
+				ped->SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
+
+			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+		}
+	}
+	return false;
+}
+
+#ifndef VC_PED_PORTS
+static bool
+ChatWithNearPed(CPed *ped)
+{
+	// += 2 is weird
+	for (int i = 0; i < ped->m_numNearPeds; i += 2) {
+		if (ped->m_nearPeds[i]->m_nPedState != PED_WANDER_PATH || !ped->WillChat(ped->m_nearPeds[i]))
+			continue;
+
+		if (CGeneral::GetRandomNumberInRange(0, 100) >= 100) {
+			ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
+			continue;
+		}
+		if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() >= 1.8f) {
+			ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
+		} else if (ped->CanSeeEntity(ped->m_nearPeds[i])) {
+			int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+			ped->SetChat(ped->m_nearPeds[i], time);
+			ped->m_nearPeds[i]->SetChat(ped, time);
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+ChatWithSeeingPed(CPed *ped)
+{
+	for (int i = 0; i < ped->m_numNearPeds; i ++) {
+		if (ped->m_nearPeds[i] && ped->m_nearPeds[i]->m_nPedState == PED_WANDER_PATH) {
+			if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
+				&& ped->CanSeeEntity(ped->m_nearPeds[i])
+				&& ped->m_nearPeds[i]->CanSeeEntity(ped)
+				&& ped->WillChat(ped->m_nearPeds[i])) {
+
+				int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+				ped->SetChat(ped->m_nearPeds[i], time);
+				ped->m_nearPeds[i]->SetChat(ped, time);
+				return true;
+			}
+		}
+	}
+	return false;
+}
+#endif
+
+static bool
+SolicitNearCar(CPed *ped)
+{
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* veh = (CVehicle*)vehicles[i];
+
+		if (!veh->IsVehicleNormal() || !veh->IsCar())
+			continue;
+
+		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
+			ped->SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
+			ped->Say(SOUND_PED_SOLICIT);
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
+BuyIceCreamNearby(CPed *ped)
+{
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* veh = (CVehicle*)vehicles[i];
+
+		if (veh->GetModelIndex() != MI_MRWHOOP)
+			continue;
+		if (veh->GetStatus() == STATUS_ABANDONED || veh->GetStatus() == STATUS_WRECKED)
+			continue;
+
+		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
+			ped->SetObjective(OBJECTIVE_BUY_ICE_CREAM, veh);
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool
+IsLookingForCustomers(CPed *ped)
+{
+	return !CGame::noProstitutes && ped->m_nPedType == PEDTYPE_PROSTITUTE && ped->CharCreatedBy != MISSION_CHAR
+		&& ped->m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission();
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -62,93 +238,21 @@ CPed::ScanForInterestingStuff(void)
 	if (LookForInterestingNodes())
 		return;
 
-	if (m_nPedType == PEDTYPE_CRIMINAL && m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
-		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
-		if (CGeneral::GetRandomNumber() % 100 < 10) {
-			int mostExpensiveVehAround = -1;
-			int bestMonetaryValue = 0;
-
-			CVector pos = GetPosition();
-			int16 lastVehicle;
-			CEntity *vehicles[8];
-			CWorld::FindObjectsInRange(pos, 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-			for (int i = 0; i < lastVehicle; i++) {
-				CVehicle* veh = (CVehicle*)vehicles[i];
-
-				if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-					if (veh->m_vecMoveSpeed.Magnitude() <= 0.1f && veh->IsVehicleNormal()
-						&& veh->IsCar() && bestMonetaryValue < veh->pHandling->nMonetaryValue) {
-						mostExpensiveVehAround = i;
-						bestMonetaryValue = veh->pHandling->nMonetaryValue;
-					}
-				}
-			}
-			if (bestMonetaryValue > 2000 && mostExpensiveVehAround != -1 && vehicles[mostExpensiveVehAround]) {
-				SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicles[mostExpensiveVehAround]);
-				m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-				return;
-			}
-			m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-		} else if (m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
-			CPed *charToMug = nil;
-			for (int i = 0; i < m_numNearPeds; ++i) {
-				CPed *nearPed = m_nearPeds[i];
-
-				if ((nearPed->GetPosition() - GetPosition()).MagnitudeSqr() > sq(7.0f))
-					break;
-
-				if (IsWorthMugging(nearPed)) {
-					charToMug = nearPed;
-					break;
-				}
-			}
-			if (charToMug)
-				SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
-
-			m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-		}
-	}
+	if (CommitCrime(this))
+		return;
 
 	if (m_nPedState == PED_WANDER_PATH) {
 #ifndef VC_PED_PORTS
 		if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
 
-			// += 2 is weird
-			for (int i = 0; i < m_numNearPeds; i += 2) {
-				if (m_nearPeds[i]->m_nPedState == PED_WANDER_PATH && WillChat(m_nearPeds[i])) {
-					if (CGeneral::GetRandomNumberInRange(0, 100) >= 100)
-						m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
-					else {
-						if ((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() >= 1.8f) {
-							m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
-						} else if (CanSeeEntity(m_nearPeds[i])) {
-							int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-							SetChat(m_nearPeds[i], time);
-							m_nearPeds[i]->SetChat(this, time);
-							return;
-						}
-					}
-				}
-			}
+			if (ChatWithNearPed(this))
+				return;
 		}
 #else
 		if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
 			if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
-				for (int i = 0; i < m_numNearPeds; i ++) {
-					if (m_nearPeds[i] && m_nearPeds[i]->m_nPedState == PED_WANDER_PATH) {
-						if ((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
-							&& CanSeeEntity(m_nearPeds[i])
-							&& m_nearPeds[i]->CanSeeEntity(this)
-							&& WillChat(m_nearPeds[i])) {
-
-							int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-							SetChat(m_nearPeds[i], time);
-							m_nearPeds[i]->SetChat(this, time);
-							return;
-						}
-					}
-				}
+				if (ChatWithSeeingPed(this))
+					return;
 			}
 		} else {
 			m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;
@@ -157,46 +261,14 @@ CPed::ScanForInterestingStuff(void)
 	}
 
 	// Parts below aren't there in VC, they're in somewhere else.
-	if (!CGame::noProstitutes && m_nPedType == PEDTYPE_PROSTITUTE && CharCreatedBy != MISSION_CHAR
-		&& m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission()) {
+	if (IsLookingForCustomers(this)) {
 
-		CVector pos = GetPosition();
-		int16 lastVehicle;
-		CEntity* vehicles[8];
-		CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-		for (int i = 0; i < lastVehicle; i++) {
-			CVehicle* veh = (CVehicle*)vehicles[i];
-
-			if (veh->IsVehicleNormal()) {
-				if (veh->IsCar()) {
-					if ((GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
-						SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
-						Say(SOUND_PED_SOLICIT);
-						return;
-					}
-				}
-			}
-		}
+		if (SolicitNearCar(this))
+			return;
 	}
 	if (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
-		CVector pos = GetPosition();
-		int16 lastVehicle;
-		CEntity* vehicles[8];
-		CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-		for (int i = 0; i < lastVehicle; i++) {
-			CVehicle* veh = (CVehicle*)vehicles[i];
-
-			if (veh->GetModelIndex() == MI_MRWHOOP) {
-				if (veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED) {
-					if ((GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
-						SetObjective(OBJECTIVE_BUY_ICE_CREAM, veh);
-						return;
-					}
-				}
-			}
-		}
+		if (BuyIceCreamNearby(this))
+			return;
 	}
 }
 
@@ -249,6 +321,23 @@ CPed::LookForSexyPeds(void)
 		}
 	}
 	m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
+}
+
+static void
+InvestigateAttractor(CPed *ped, C2dEffect *effect, const CVector2D &effectPos, float angleToFace)
+{
+	switch (effect->attractor.type) {
+		case ATTRACTORTYPE_ICECREAM:
+			ped->SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
+			break;
+		case ATTRACTORTYPE_STARE:
+			ped->SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f,
+								CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500),
+								angleToFace);
+			break;
+		default:
+			break;
+	}
 }
 
 bool
@@ -377,17 +466,6 @@ CPed::LookForInterestingNodes(void)
 	}
 
 	CVector2D effectPos = *objMat * effect->pos;
-	switch (effect->attractor.type) {
-		case ATTRACTORTYPE_ICECREAM:
-			SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
-			break;
-		case ATTRACTORTYPE_STARE:
-			SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f,
-								CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500),
-								angleToFace);
-			break;
-		default:
-			return true;
-	}
+	InvestigateAttractor(this, effect, effectPos, angleToFace);
 	return true;
 }
