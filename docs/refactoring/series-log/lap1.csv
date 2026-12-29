@@ -211,4 +211,4 @@ lap1-205,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-29 00:29,8c2
 lap1-206,src/peds/PedCollisions.cpp,function CPed::CollideWithObject,2026-12-29 00:43,d93dbeb279,3.45,13,2026-12-29 00:53,1b5b9ea108,4.39,kept
 lap1-207,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 00:54,ec9db23578,4.39,11,2026-12-29 01:04,6420a5d3bf,4.46,kept
 lap1-208,src/peds/PedCollisions.cpp,function HitPlayerWithCar,2026-12-29 01:06,a5525277c2,5.48,4,2026-12-29 01:12,589844379e,5.85,kept
-lap1-209,src/peds/PedCollisions.cpp,function ReactToStandingCar,2026-12-29 01:12,f54abafbaf,5.85,,,,,open
+lap1-209,src/peds/PedCollisions.cpp,function ReactToStandingCar,2026-12-29 01:12,f54abafbaf,5.85,2,2026-12-29 01:13,0b6a8fcb30,6.21,kept
