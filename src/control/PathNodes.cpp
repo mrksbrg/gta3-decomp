@@ -74,6 +74,12 @@ CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 	return FindFlatHeading(dir);
 }
 
+static bool
+IsBetterDirection(float angle, float bestDot, bool towards)
+{
+	return towards ? angle > bestDot : angle < bestDot;
+}
+
 float
 CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, float x, float y, bool towards)
 {
@@ -97,16 +103,9 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 		dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink + i)].GetPosition() - m_pathNodes[nodeId].GetPosition();
 		FlattenDirection(dir);
 		float angle = DotProduct2D(dir, targetDir);
-		if(towards){
-			if(angle > bestDot){
-				bestDot = angle;
-				bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			}
-		}else{
-			if(angle < bestDot){
-				bestDot = angle;
-				bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			}
+		if(IsBetterDirection(angle, bestDot, towards)){
+			bestDot = angle;
+			bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
 		}
 	}
 
