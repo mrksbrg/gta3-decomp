@@ -492,6 +492,41 @@ ThrowDownByCar(CPed *ped, CVehicle *veh)
 }
 #endif
 
+#ifndef VC_PED_PORTS
+static void
+ReactToStandingCar(CPed *ped, CVehicle *veh)
+{
+	if (!ped->IsPedInControl()
+		|| ped->IsPlayer()
+		&& ped->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT
+		&& ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
+		&& ped->m_objective != OBJECTIVE_RUN_TO_AREA) {
+
+		if (ped->IsPlayer() && !ped->bIsInTheAir) {
+
+			if (ped->IsPedInControl()
+				&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+				&& !ped->bIsLooking
+				&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
+				&& veh->pDriver) {
+
+				((CPlayerPed*)ped)->AnnoyPlayerPed(false);
+				ped->SetLookFlag(veh, true);
+				ped->SetLookTimer(1300);
+
+				ShakeFistIfUnarmed(ped);
+			} else {
+				ped->SetLookFlag(veh, true);
+				ped->SetLookTimer(500);
+			}
+		}
+
+	} else if (!ped->bVehEnterDoorIsBlocked) {
+		WalkAroundSlowCar(ped, veh);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -620,34 +655,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 		Say(SOUND_PED_HIT);
 #else
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
-		if (!IsPedInControl()
-			|| IsPlayer()
-			&& m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT
-			&& m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
-			&& m_objective != OBJECTIVE_RUN_TO_AREA) {
-
-			if (IsPlayer() && !bIsInTheAir) {
-
-				if (IsPedInControl()
-					&& ((CPlayerPed*)this)->m_fMoveSpeed == 0.0f
-					&& !bIsLooking
-					&& CTimer::GetTimeInMilliseconds() > m_lookTimer
-					&& collidingVeh->pDriver) {
-
-					((CPlayerPed*)this)->AnnoyPlayerPed(false);
-					SetLookFlag(collidingVeh, true);
-					SetLookTimer(1300);
-
-					ShakeFistIfUnarmed(this);
-				} else {
-					SetLookFlag(collidingVeh, true);
-					SetLookTimer(500);
-				}
-			}
-
-		} else if (!bVehEnterDoorIsBlocked) {
-			WalkAroundSlowCar(this, collidingVeh);
-		}
+		ReactToStandingCar(this, collidingVeh);
 	} else {
 		DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, m_fDamageImpulse);
 		if (IsPlayer()) {
