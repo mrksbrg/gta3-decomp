@@ -113,4 +113,4 @@ win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-2
 win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
 win-330,src/audio/AudioLogicPedCommentSfx.cpp,function cAudioManager::GetPedCommentSfx,2026-12-29 19:07,209488a913,7.87,1,2026-12-29 19:19,3f40e7c1c2,9.53,kept
 win-331,src/audio/AudioLogicPedTalkGang.cpp,function cAudioManager::GetDiabloTalkSfx,2026-12-29 19:20,c3a806dd5e,9.09,1,2026-12-29 19:21,620754acab,9.38,kept
-win-332,src/objects/ParticleObjectUpdate.cpp,function EmitParticles,2026-12-29 19:22,1ee75549d7,9.63,,,,,open
+win-332,src/objects/ParticleObjectUpdate.cpp,function EmitParticles,2026-12-29 19:22,1ee75549d7,9.63,1,2026-12-29 19:24,dd6a69d9b6,10.0,kept
