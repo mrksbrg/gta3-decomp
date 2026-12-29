@@ -2325,6 +2325,17 @@ EndTimer(uint32 &timer)
 		timer = 0;
 }
 
+static void
+EnterSaveZone(CMenuManager *menu)
+{
+	menu->m_bSaveMenuActive = false;
+	menu->m_bInSaveZone = true;
+	menu->m_bRenderGameInMenu = true;
+	menu->m_bMenuActive = true;
+	CTimer::StartUserPause();
+	pActiveMenuPage = &MenuPageSaveZone_SaveGame;
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2358,12 +2369,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 	if ( m_bSaveMenuActive && !m_bInSaveZone && !TheMemoryCard._bunk2)
 	{
-		m_bSaveMenuActive = false;
-		m_bInSaveZone = true;
-		m_bRenderGameInMenu = true;
-		m_bMenuActive = true;
-		CTimer::StartUserPause();
-		pActiveMenuPage = &MenuPageSaveZone_SaveGame;
+		EnterSaveZone(this);
 	}
 
 	if ( m_pageState == PAGESTATE_NORMAL && gMusicPlaying )
