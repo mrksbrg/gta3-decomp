@@ -66,4 +66,4 @@ win-086,src/core/re3.cpp,smell Bumpy Road Ahead,2026-12-29 11:33,0d53ca08fc,8.41
 win-087,src/core/re3.cpp,smell Bumpy Road Ahead,2026-12-29 11:35,c21a3abed9,8.41,2,2026-12-29 11:39,a1c7946675,8.54,kept
 win-088,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 11:39,07ed62e49b,6.53,0,2026-12-29 11:42,e5b6154eef,6.53,undone
 win-089,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-29 11:43,ef8108ad19,9.38,5,2026-12-29 11:58,c709a5b8e5,9.68,kept
-win-090,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 11:59,a95e7ef403,9.38,,,,,open
+win-090,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 11:59,a95e7ef403,9.38,5,2026-12-29 12:39,ff46413c1c,9.68,kept
