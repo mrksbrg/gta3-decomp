@@ -28,4 +28,4 @@ win-048,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2
 win-049,src/peds/PedKillObjective.cpp,smell Complex Method,2026-12-29 04:34,2f6ad856d4,9.68,2,2026-12-29 04:34,b4670c2e7d,10.0,kept
 win-050,src/control/PathNodes.cpp,smell Complex Method,2026-12-29 04:37,89c59dd3d5,9.53,2,2026-12-29 04:39,215acd2dde,9.84,kept
 win-051,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-29 06:00,cefe8c70fd,8.35,2,2026-12-29 06:05,3fcf221720,8.48,kept
-win-052,src/renderer/ParticleAdd.cpp,smell Bumpy Road Ahead,2026-12-29 06:13,207835ff4f,9.53,,,,,open
+win-052,src/renderer/ParticleAdd.cpp,smell Bumpy Road Ahead,2026-12-29 06:13,207835ff4f,9.53,2,2026-12-29 06:18,73e0c6b80c,9.68,kept
