@@ -457,15 +457,16 @@ static float
 GetImpulseOfCar(CPed *ped)
 {
 	float adjustedImpulse = ped->m_fDamageImpulse;
-	if (ped->IsPlayer()) {
-		if (ped->bIsStanding) {
-			float forwardVecAndDamageDirDotProd = DotProduct(ped->m_vecAnimMoveDelta.y * ped->GetForward(), ped->m_vecDamageNormal);
-			if (forwardVecAndDamageDirDotProd < 0.0f) {
-				adjustedImpulse = forwardVecAndDamageDirDotProd * ped->m_fMass + ped->m_fDamageImpulse;
-				if (adjustedImpulse < 0.0f)
-					adjustedImpulse = 0.0f;
-			}
-		}
+	if (!ped->IsPlayer())
+		return adjustedImpulse;
+	if (!ped->bIsStanding)
+		return adjustedImpulse;
+
+	float forwardVecAndDamageDirDotProd = DotProduct(ped->m_vecAnimMoveDelta.y * ped->GetForward(), ped->m_vecDamageNormal);
+	if (forwardVecAndDamageDirDotProd < 0.0f) {
+		adjustedImpulse = forwardVecAndDamageDirDotProd * ped->m_fMass + ped->m_fDamageImpulse;
+		if (adjustedImpulse < 0.0f)
+			adjustedImpulse = 0.0f;
 	}
 	return adjustedImpulse;
 }
