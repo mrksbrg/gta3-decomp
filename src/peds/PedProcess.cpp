@@ -215,11 +215,17 @@ DrawBloodPool(CPed *ped, uint32 timeSinceDeath)
 	}
 }
 
+static bool
+HasMoveToMake(CPed *ped)
+{
+	return ped->m_nStoredMoveState == PEDMOVE_WALK || ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT;
+}
+
 static void
 UpdatePanicCounter(CPed *ped)
 {
 	if (!ped->IsPedInControl() || ped->m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= ped->m_fDistanceTravelled
-		|| (ped->m_nStoredMoveState != PEDMOVE_WALK && ped->m_nStoredMoveState != PEDMOVE_RUN && ped->m_nStoredMoveState != PEDMOVE_SPRINT))
+		|| !HasMoveToMake(ped))
 		ped->m_panicCounter = 0;
 	else if (ped->m_panicCounter < 50)
 		++ped->m_panicCounter;

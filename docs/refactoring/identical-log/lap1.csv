@@ -1955,3 +1955,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPed::WanderPath,src/peds/PedWander.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWander.cpp: CPed::WanderPath differs
 2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: ??_C@_0BK@BPNOBONI@CMenuManager?3?3ProcessList@ is gone; ??_C@_0O@FKMBPBNE@HoldScrollBar@ is new; CMenuManager::ProcessList differs
+2026-12-29,,P,UpdatePanicCounter,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
