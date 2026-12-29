@@ -303,3 +303,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CCollision::ProcessSphereTriangle,src/collision/CollisionSphere.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereTriangle differs; ??_C@_0BC@GLEKIEI@DistToClosestEdge@ is new
 2026-12-29,,W,FindActionInVehicle,src/core/FrontendControllerBound.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendControllerBound.cpp:38 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-29,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
+2026-12-29,,D,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35215,d06a7ceb3560,
