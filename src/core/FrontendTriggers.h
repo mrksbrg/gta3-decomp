@@ -346,6 +346,34 @@ ShowFormatCardError(void)
 	ShowError(error);
 }
 
+static void
+FormatCardNow(void)
+{
+	// Formatting Memory Card (PS2) in MEMORY CARD slot 1.  Please do not remove the Memory Card (PS2), reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FEFD_WR"), CRGBA(200, 50, 50, 192));
+	TheMemoryCard.FormatCard(CARD_ONE);
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
+		pActiveMenuPage = &MenuPageSaveZone_SaveGame;
+	else
+	{
+		ShowFormatError();
+	}
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
+	{
+		FillMenuWithMemCardFileListing(&MenuSaveZoneSSL_1, TriggerSaveZone_BackToMainMenuTwoLines, TriggerSaveZone_SaveSlots, nil, 0, 34, 22);
+		pActiveMenuPage = &MenuPageSaveZone_SaveSlots;
+		bMemoryCardSpecialZone = true;
+		bIgnoreTriangleButton = true;
+		pActiveMenuPage->ActivatePage();
+	}
+	else
+	{
+		ShowFormatCardError();
+	}
+}
+
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
@@ -367,29 +395,7 @@ TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 				MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
 			else
 			{
-				// Formatting Memory Card (PS2) in MEMORY CARD slot 1.  Please do not remove the Memory Card (PS2), reset or switch off the console.
-				DisplayMemoryCardAccessMsg(TheText.Get("FEFD_WR"), CRGBA(200, 50, 50, 192));
-				TheMemoryCard.FormatCard(CARD_ONE);
-				
-				if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
-					pActiveMenuPage = &MenuPageSaveZone_SaveGame;
-				else
-				{
-					ShowFormatError();
-				}
-				
-				if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
-				{
-					FillMenuWithMemCardFileListing(&MenuSaveZoneSSL_1, TriggerSaveZone_BackToMainMenuTwoLines, TriggerSaveZone_SaveSlots, nil, 0, 34, 22);
-					pActiveMenuPage = &MenuPageSaveZone_SaveSlots;
-					bMemoryCardSpecialZone = true;
-					bIgnoreTriangleButton = true;
-					pActiveMenuPage->ActivatePage();
-				}
-				else
-				{
-					ShowFormatCardError();
-				}
+				FormatCardNow();
 			}
 		}
 	}
