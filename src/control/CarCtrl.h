@@ -114,7 +114,7 @@ public:
 	static bool PickNextNodeAccordingStrategy(CVehicle*);
 	static void DragCarToPoint(CVehicle*, CVector*);
 	static float FindMaximumSpeedForThisCarInTraffic(CVehicle*);
-	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
+	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, const CSlowingArea&, float);
 	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, const CSlowingArea&, float);
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);

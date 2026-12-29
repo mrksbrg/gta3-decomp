@@ -45,8 +45,8 @@ CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 	for (int y = ystart; y <= yend; y++){
 		for (int x = xstart; x <= xend; x++){
 			CSector* s = CWorld::GetSector(x, y);
-			SlowCarDownForCarsSectorList(s->m_lists[ENTITYLIST_VEHICLES], pVehicle, left, top, right, bottom, &maxSpeed, pVehicle->AutoPilot.m_nCruiseSpeed);
-			SlowCarDownForCarsSectorList(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pVehicle, left, top, right, bottom, &maxSpeed, pVehicle->AutoPilot.m_nCruiseSpeed);
+			SlowCarDownForCarsSectorList(s->m_lists[ENTITYLIST_VEHICLES], pVehicle, { left, top, right, bottom, &maxSpeed }, pVehicle->AutoPilot.m_nCruiseSpeed);
+			SlowCarDownForCarsSectorList(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pVehicle, { left, top, right, bottom, &maxSpeed }, pVehicle->AutoPilot.m_nCruiseSpeed);
 			SlowCarDownForPedsSectorList(s->m_lists[ENTITYLIST_PEDS], pVehicle, { left, top, right, bottom, &maxSpeed }, pVehicle->AutoPilot.m_nCruiseSpeed);
 			SlowCarDownForPedsSectorList(s->m_lists[ENTITYLIST_PEDS_OVERLAP], pVehicle, { left, top, right, bottom, &maxSpeed }, pVehicle->AutoPilot.m_nCruiseSpeed);
 		}
@@ -106,7 +106,7 @@ IsNoOtherCarToCheck(CVehicle* pVehicle, CVehicle* pTestVehicle)
 	return pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle);
 }
 
-void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
+void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, const CSlowingArea& look, float curSpeed)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
@@ -114,10 +114,10 @@ void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector boundCenter = pTestVehicle->GetBoundCentre();
-		if (IsOutsideArea(boundCenter, CVector2D(x_inf, y_inf), CVector2D(x_sup, y_sup)))
+		if (IsOutsideArea(boundCenter, CVector2D(look.x_inf, look.y_inf), CVector2D(look.x_sup, look.y_sup)))
 			continue;
 		if (Abs(boundCenter.z - pVehicle->GetPosition().z) < 5.0f)
-			SlowCarDownForOtherCar(pTestVehicle, pVehicle, pSpeed, curSpeed);
+			SlowCarDownForOtherCar(pTestVehicle, pVehicle, look.pSpeed, curSpeed);
 	}
 }
 
