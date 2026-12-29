@@ -57,6 +57,7 @@ SOMETHING = "something"  # set through a pointer or a reference
 ANY = "a function by its address"  # what such a call does is unknown
 CHANGE = re.compile(r"(\+\+|--)|(?<![=!<>+\-*/%&|^])(=)(?!=)|((?:[-+*/%&|^]|<<|>>)=)(?!=)")
 PATH = r"(?:this\s*->\s*)?[A-Za-z_][\w:]*(?:\s*(?:\.|->)\s*\w+|\s*\[[^\[\]]*\]|\s*\([^()]*\))*"
+KEPT_VECTOR = re.compile(r"\bstatic\s+(?:const\s+)?CVector(?:2D)?\s+(\w+)\s*\([\d\s.,f+-]*\)\s*;")  # `static CVector v(0.0f, 0.0f, 0.0f);` calls nothing named v
 TOO_FAR = 400  # letters before a `=` that are looked at
 
 Body = collections.namedtuple("Body", "owner parameters text macro file")  # file: only for a static function of a .cpp file
@@ -155,8 +156,9 @@ class Effects:
         arguments = set() if b.macro else {x for p in b.parameters.split(",") for x in re.findall(r"(\w+)\s*(?:=.*)?$", p.strip())}
         if re.search(r"\(\s*\*+\s*[\w.>\[\]-]+\s*\)\s*\(", text) and not b.macro or any(not m.group(1) and m.group(2) in arguments for m in CALL.finditer(text)):
             sets.add(ANY)
+        kept = {m.start(1) for m in KEPT_VECTOR.finditer(text)}
         for m in CALL.finditer(text):
-            if m.group(2) not in NO_CALL and m.group(2) not in QUIET and m.group(2) not in local:
+            if m.group(2) not in NO_CALL and m.group(2) not in QUIET and m.group(2) not in local and m.start(2) not in kept:
                 calls.add((m.group(1) or "", m.group(2)))
         reads = {w for w in re.findall(r"\b[A-Za-z_]\w*\b(?!\s*\()", text)} - local - given - {"this", "return", "if", "else", "const", "nil", "for", "while"}
         return sets, reads, calls
