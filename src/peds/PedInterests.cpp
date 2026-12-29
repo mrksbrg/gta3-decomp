@@ -269,21 +269,14 @@ CPed::ScanForInterestingStuff(void)
 	if (CommitCrime(this))
 		return;
 
-	if (m_nPedState == PED_WANDER_PATH) {
-		if (ChatWhileWandering(this))
-			return;
-	}
+	if (m_nPedState == PED_WANDER_PATH && ChatWhileWandering(this))
+		return;
 
 	// Parts below aren't there in VC, they're in somewhere else.
-	if (IsLookingForCustomers(this)) {
-
-		if (SolicitNearCar(this))
-			return;
-	}
-	if (LikesIceCream(this)) {
-		if (BuyIceCreamNearby(this))
-			return;
-	}
+	if (IsLookingForCustomers(this) && SolicitNearCar(this))
+		return;
+	if (LikesIceCream(this) && BuyIceCreamNearby(this))
+		return;
 }
 
 static bool
