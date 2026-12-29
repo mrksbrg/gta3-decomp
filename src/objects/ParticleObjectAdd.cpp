@@ -137,6 +137,15 @@ MakeSplashesAround(CParticleObject *pobj)
 }
 
 static void
+MakeGunFlash(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
+	SetEffectRate(pobj, 1, 1, 0);
+	pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
+	pobj->m_vecTarget.Normalise();
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -264,10 +273,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		case POBJECT_CATALINAS_GUNFLASH:
 		case POBJECT_CATALINAS_SHOTGUNFLASH:
 		{
-			pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
-			SetEffectRate(pobj, 1, 1, 0);
-			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
-			pobj->m_vecTarget.Normalise();
+			MakeGunFlash(pobj);
 			break;
 		}
 	}
