@@ -464,6 +464,18 @@ CMenuManager::IsMouseBelowScrollBar(float scrollbarHeight)
 		&& m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM + PLAYERSETUP_SCROLLBUTTON_HEIGHT + 1);
 }
 
+bool
+CMenuManager::IsMouseAboveScrollBar(void)
+{
+	return IsMouseInScrollBarColumn(this)
+		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)
+#ifdef FIX_BUGS
+		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin);
+#else
+		&& m_nMousePosY < MENU_Y(SCROLLBAR_MAX_HEIGHT / m_nTotalListRow + PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin);
+#endif
+}
+
 void
 CMenuManager::FindHoverOption(float scrollbarHeight)
 {
@@ -482,13 +494,7 @@ CMenuManager::FindHoverOption(float scrollbarHeight)
 	} else if (IsMouseOnArrowDown(this)) {
 		HoverOverArrow(this, HOVEROPTION_OVER_SCROLL_DOWN);
 
-	} else if (IsMouseInScrollBarColumn(this)
-			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)
-#ifdef FIX_BUGS
-			&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin)) {
-#else
-			&& m_nMousePosY < MENU_Y(SCROLLBAR_MAX_HEIGHT / m_nTotalListRow + PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin)) {
-#endif
+	} else if (IsMouseAboveScrollBar()) {
 		m_nHoverOption = HOVEROPTION_PAGEUP;
 
 	} else if (IsMouseBelowScrollBar(scrollbarHeight)) {
