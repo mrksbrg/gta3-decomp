@@ -329,4 +329,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CCarCtrl::GenerateOneRandomCar,src/control/CarCtrlSpawn.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlSpawn.cpp: CCarCtrl::GenerateOneRandomCar differs
 2026-12-29,,E,CCarCtrl::GenerateOneRandomCar,src/control/CarCtrlSpawn.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCarCtrl::GenerateOneRandomCar,src/control/CarCtrlSpawn.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlSpawn.cpp: CCarCtrl::GenerateOneRandomCar differs
-2026-12-29,,E,CCarCtrl::GenerateOneRandomCar,src/control/CarCtrlSpawn.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlSpawn.cpp: CCarCtrl::GenerateOneRandomCar differs
