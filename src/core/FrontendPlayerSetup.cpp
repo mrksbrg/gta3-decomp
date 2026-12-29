@@ -230,6 +230,32 @@ ReplaceSpecialCharacters(CMenuManager *menu)
 	}
 }
 
+static void
+TidyUpSkinName(CMenuManager *menu, char *nameTemp)
+{
+	int oldLength = (int)strlen(menu->m_pSelectedSkin->skinNameDisplayed);
+	menu->m_pSelectedSkin->skinNameDisplayed[oldLength - 4] = '\0';
+	menu->m_pSelectedSkin->skinNameOriginal[oldLength - 4] = '\0';
+
+	// Fill to 40 bytes-39 chars, idk why. This is done in sepearate function in game.
+	strncpy(nameTemp, menu->m_pSelectedSkin->skinNameDisplayed, 39); // game doesn't do that, but in our day strncpy to same string is forbidden
+	strncpy(menu->m_pSelectedSkin->skinNameDisplayed, nameTemp, 39);
+	if (oldLength - 4 > 39)
+		menu->m_pSelectedSkin->skinNameDisplayed[39] = '\0';
+
+	// Make string lowercase, except first letter
+	strlwr(menu->m_pSelectedSkin->skinNameDisplayed);
+	strncpy(nameTemp, menu->m_pSelectedSkin->skinNameDisplayed, 1);
+	strupr(nameTemp);
+	strncpy(menu->m_pSelectedSkin->skinNameDisplayed, nameTemp, 1);
+
+	// Change some chars
+	ReplaceSpecialCharacters(menu);
+
+	// Make letters after whitespace uppercase
+	CapitalizeWords(menu->m_pSelectedSkin->skinNameDisplayed, nameTemp);
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -265,27 +291,7 @@ CMenuManager::DrawPlayerSetupScreen()
 		char nameTemp[256];
 		for (m_pSelectedSkin = m_pSkinListHead.nextSkin; m_pSelectedSkin; m_pSelectedSkin = m_pSelectedSkin->nextSkin) {
 			// Drop extension
-			int oldLength = (int)strlen(m_pSelectedSkin->skinNameDisplayed);
-			m_pSelectedSkin->skinNameDisplayed[oldLength - 4] = '\0';
-			m_pSelectedSkin->skinNameOriginal[oldLength - 4] = '\0';
-
-			// Fill to 40 bytes-39 chars, idk why. This is done in sepearate function in game.
-			strncpy(nameTemp, m_pSelectedSkin->skinNameDisplayed, 39); // game doesn't do that, but in our day strncpy to same string is forbidden
-			strncpy(m_pSelectedSkin->skinNameDisplayed, nameTemp, 39);
-			if (oldLength - 4 > 39)
-				m_pSelectedSkin->skinNameDisplayed[39] = '\0';
-
-			// Make string lowercase, except first letter
-			strlwr(m_pSelectedSkin->skinNameDisplayed);
-			strncpy(nameTemp, m_pSelectedSkin->skinNameDisplayed, 1);
-			strupr(nameTemp);
-			strncpy(m_pSelectedSkin->skinNameDisplayed, nameTemp, 1);
-
-			// Change some chars
-			ReplaceSpecialCharacters(this);
-
-			// Make letters after whitespace uppercase
-			CapitalizeWords(m_pSelectedSkin->skinNameDisplayed, nameTemp);
+			TidyUpSkinName(this, nameTemp);
 		}
 		OutputDebugString("Finished enumerating skin files.");
 		m_bSkinsEnumerated = true;
