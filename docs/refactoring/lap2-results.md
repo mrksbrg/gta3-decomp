@@ -15,6 +15,13 @@
 - **Before your next step:** merge the branch of lane win (`campaign/win-65` passed round 65; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
+**Recipe L may also hold functions, for every lane** (2026-12-29 19:10, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **New:** a value of a row may be the function that the old case calls, several loops may stand one behind the other, and cases that fit no table stay in a smaller `switch` behind them.
+- **How:** `PLAYBOOK.md`, Recipe L, *With functions*. The check writes `Recipe L (with functions)` into the message of each such step, so that they are easy to find and to undo.
+- **What the check does not prove** is the same as for Recipe L: the statements are compared, not run. Every step plays all test games.
+- **Planted faults,** again on the newest tools: 559 of 559 refused by the comparison of the texts, 6 of 6 by the compiler. Without the Windows compiler, the kind of each function is checked before the round.
+
 **A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
 
 - **L:** a `switch` whose cases do the same with several other constants each, or a chain of name comparisons, becomes a table with one row per label and a loop that looks for the row. First tries: 13 functions, in lane win.
