@@ -444,6 +444,14 @@ HoverOverArrow(CMenuManager *menu, int option)
 		menu->m_nHoverOption = option;
 }
 
+bool
+CMenuManager::IsMouseOnArrowUp(void)
+{
+	return IsMouseInScrollBarColumn(this)
+		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
+		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3);
+}
+
 void
 CMenuManager::FindHoverOption(float scrollbarHeight)
 {
@@ -456,9 +464,7 @@ CMenuManager::FindHoverOption(float scrollbarHeight)
 		|| m_nCurrExLayer == HOVEROPTION_USESKIN) {
 		HoverOverButton(this, HOVEROPTION_USESKIN);
 
-	} else if (IsMouseInScrollBarColumn(this)
-		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
-		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)) {
+	} else if (IsMouseOnArrowUp()) {
 		HoverOverArrow(this, HOVEROPTION_OVER_SCROLL_UP);
 
 	} else if (IsMouseOnArrowDown(this)) {
