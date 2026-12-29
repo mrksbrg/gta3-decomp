@@ -243,6 +243,12 @@ ChatWhileWandering(CPed *ped)
 	return false;
 }
 
+static bool
+LikesIceCream(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -274,7 +280,7 @@ CPed::ScanForInterestingStuff(void)
 		if (SolicitNearCar(this))
 			return;
 	}
-	if (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
+	if (LikesIceCream(this)) {
 		if (BuyIceCreamNearby(this))
 			return;
 	}
