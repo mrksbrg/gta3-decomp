@@ -393,6 +393,23 @@ ClickScrollButtons(CMenuManager *menu)
 	}
 }
 
+static void
+HoldScrollBar(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	if (!CPad::GetPad(0)->GetLeftMouse()) {
+		holdingScrollBar = false;
+		return;
+	}
+
+	if ((menu->m_nHoverOption == HOVEROPTION_HOLDING_SCROLLBAR) || holdingScrollBar) {
+		holdingScrollBar = true;
+		// TODO: This part is a bit hard to reverse. Not much code tho
+		assert(0 && "Holding scrollbar isn't done yet");
+	} else {
+		ScrollByHoveredButton(menu, lastTimeClickedScrollButton);
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -463,18 +480,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	ClickScrollButtons(this);
 
-	if (!CPad::GetPad(0)->GetLeftMouse()) {
-		holdingScrollBar = false;
-		return;
-	}
-
-	if ((m_nHoverOption == HOVEROPTION_HOLDING_SCROLLBAR) || holdingScrollBar) {
-		holdingScrollBar = true;
-		// TODO: This part is a bit hard to reverse. Not much code tho
-		assert(0 && "Holding scrollbar isn't done yet");
-	} else {
-		ScrollByHoveredButton(this, lastTimeClickedScrollButton);
-	}
+	HoldScrollBar(this, lastTimeClickedScrollButton);
 }
 
 // ------ Functions not in the game/inlined ends
