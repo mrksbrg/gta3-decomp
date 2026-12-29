@@ -291,5 +291,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,V,cAudioManager::ProcessPlayersVehicleEngine,src/audio/AudioLogicVehicleEngine.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicVehicleEngine.cpp:687 is outside functions and no plain declaration: struct CruisingEngine
 2026-12-29,,E,CPools::LoadVehiclePool,src/core/PoolsSaveVehicles.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CPools::SaveVehiclePool,src/core/PoolsSaveVehicles.cpp,identical,19.44.35215,d06a7ceb3560,
+<<<<<<< HEAD
 2026-12-29,,E,CAutomobile::TankControl,src/vehicles/CarTankControl.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarTankControl.cpp: CAutomobile::TankControl differs
 2026-12-29,,E,CAutomobile::TankControl,src/vehicles/CarTankControl.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarTankControl.cpp: CAutomobile::TankControl differs
+=======
+>>>>>>> parent of 19ec87e6c (refactor(CarTankControl): simplify CAutomobile::TankControl)
