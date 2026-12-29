@@ -365,6 +365,12 @@ LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
 
 // returns true when the ped is to be removed
 static bool
+HasToLookAhead(CPed *ped, CAnimBlendAssociation *driveByAssoc)
+{
+	return ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc;
+}
+
+static bool
 DriveInCar(CPed *ped)
 {
 	if (!ped->m_pMyVehicle) {
@@ -422,7 +428,7 @@ DriveInCar(CPed *ped)
 
 	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
 
-	if (ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc) {
+	if (HasToLookAhead(ped, driveByAssoc)) {
 		if (steerAngle == 0.0f || driveByAssoc) {
 			if (lDriveAssoc)
 				lDriveAssoc->blendAmount = 0.0f;
