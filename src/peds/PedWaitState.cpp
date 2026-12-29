@@ -232,6 +232,14 @@ StartWaitingToCross(CPed *ped)
 	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
 }
 
+static void
+StartBeingStuck(CPed *ped)
+{
+	StandStillWithAnim(ped, 5000, ANIM_STD_IDLE_TIRED);
+
+	GiveUpCarToSeek(ped);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -271,9 +279,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			StartSurprise(this);
 			break;
 		case WAITSTATE_STUCK:
-			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_TIRED);
-
-			GiveUpCarToSeek(this);
+			StartBeingStuck(this);
 			break;
 		case WAITSTATE_LOOK_ABOUT:
 			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_HBHB);
