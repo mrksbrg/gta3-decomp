@@ -831,6 +831,16 @@ MoveLivingPed(CPed *ped)
 	StartFallIfInTheAir(ped);
 }
 
+static void
+Bleed(CPed *ped)
+{
+	if (ped->bPedIsBleeding) {
+		if (CGame::nastyGame) {
+			LeaveBloodTrail(ped);
+		}
+	}
+}
+
 static bool
 UpdateLivingPed(CPed *ped)
 {
@@ -857,11 +867,7 @@ UpdateLivingPed(CPed *ped)
 	if (ActInState(ped))
 		return true;
 	ped->SetMoveAnim();
-	if (ped->bPedIsBleeding) {
-		if (CGame::nastyGame) {
-			LeaveBloodTrail(ped);
-		}
-	}
+	Bleed(ped);
 	ped->ServiceTalking();
 	if (ped->bInVehicle && !ped->m_pMyVehicle)
 		ped->bInVehicle = false;
