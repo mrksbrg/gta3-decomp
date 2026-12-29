@@ -92,17 +92,23 @@ ChangeRadioStation(CMenuManager *menu, int changeValueBy)
 }
 
 static void
+GoToNextVideoMode(CMenuManager *menu, RwChar **videoMods)
+{
+	do {
+		++menu->m_nDisplayVideoMode;
+
+		if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
+			menu->m_nDisplayVideoMode = 0;
+	} while (!videoMods[menu->m_nDisplayVideoMode]);
+}
+
+static void
 ChangeVideoMode(CMenuManager *menu, int changeValueBy)
 {
 	RwChar** videoMods = _psGetVideoModeList();
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 	if (changeValueBy > 0) {
-		do {
-			++menu->m_nDisplayVideoMode;
-
-			if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
-				menu->m_nDisplayVideoMode = 0;
-		} while (!videoMods[menu->m_nDisplayVideoMode]);
+		GoToNextVideoMode(menu, videoMods);
 	} else {
 		do {
 			--menu->m_nDisplayVideoMode;
@@ -171,12 +177,18 @@ ChangeControllerConfig(CMenuManager *menu, int changeValueBy)
 
 #ifdef ASPECT_RATIO_SCALE
 static void
+GoToNextAspectRatio(CMenuManager *menu)
+{
+	menu->m_PrefsUseWideScreen++;
+	if (menu->m_PrefsUseWideScreen > AR_MAX-1)
+		menu->m_PrefsUseWideScreen = 0;
+}
+
+static void
 ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
 {
 	if (changeValueBy > 0) {
-		menu->m_PrefsUseWideScreen++;
-		if (menu->m_PrefsUseWideScreen > AR_MAX-1)
-			menu->m_PrefsUseWideScreen = 0;
+		GoToNextAspectRatio(menu);
 	} else {
 		menu->m_PrefsUseWideScreen--;
 		if (menu->m_PrefsUseWideScreen < 0)
@@ -187,12 +199,18 @@ ChangeAspectRatio(CMenuManager *menu, int changeValueBy)
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 static void
+GoToNextShownValue(CMenuScreenCustom::CMenuEntry &option)
+{
+	option.m_CFOSelect->displayedValue++;
+	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
+		option.m_CFOSelect->displayedValue = 0;
+}
+
+static void
 ChangeShownValue(CMenuScreenCustom::CMenuEntry &option, int changeValueBy)
 {
 	if (changeValueBy > 0) {
-		option.m_CFOSelect->displayedValue++;
-		if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
-			option.m_CFOSelect->displayedValue = 0;
+		GoToNextShownValue(option);
 	} else {
 		option.m_CFOSelect->displayedValue--;
 		if (option.m_CFOSelect->displayedValue < 0)
@@ -222,6 +240,12 @@ MoveSliderWithKeys(CMenuManager *menu)
 	}
 }
 
+static bool
+IsWheelDownOnOptions(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetMouseWheelDownJustDown() && menu->m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS;
+}
+
 void
 CMenuManager::CheckDecrease(bool &decrease)
 {
@@ -232,7 +256,7 @@ CMenuManager::CheckDecrease(bool &decrease)
 #ifdef SCROLLABLE_PAGES
 		!SCREEN_HAS_AUTO_SCROLLBAR &&
 #endif
-		CPad::GetPad(0)->GetMouseWheelDownJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
+		IsWheelDownOnOptions(this)) {
 		decrease = true;
 		CheckSliderMovement(-1);
 		m_bShowMouse = true;

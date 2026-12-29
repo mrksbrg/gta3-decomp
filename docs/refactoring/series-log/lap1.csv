@@ -207,3 +207,9 @@ lap1-201,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresse
 lap1-202,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:54,5764f4b5f7,3.64,3,2026-12-29 00:01,108748c980,4.23 7.3,kept
 lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoingBack,2026-12-29 00:02,88c0958c80,4.23,2,2026-12-29 00:05,ce84c47b49,4.36,kept
 lap1-204,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 00:05,e77a8f685e,4.36,2,2026-12-29 00:08,9b8c3058a3,4.45,kept
+lap1-205,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-29 00:29,8c2280d2e6,2.63,4,2026-12-29 00:41,2149821fd2,2.75 9.38,kept
+lap1-206,src/peds/PedCollisions.cpp,function CPed::CollideWithObject,2026-12-29 00:43,d93dbeb279,3.45,13,2026-12-29 00:53,1b5b9ea108,4.39,kept
+lap1-207,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 00:54,ec9db23578,4.39,11,2026-12-29 01:04,6420a5d3bf,4.46,kept
+lap1-208,src/peds/PedCollisions.cpp,function HitPlayerWithCar,2026-12-29 01:06,a5525277c2,5.48,4,2026-12-29 01:12,589844379e,5.85,kept
+lap1-209,src/peds/PedCollisions.cpp,function ReactToStandingCar,2026-12-29 01:12,f54abafbaf,5.85,2,2026-12-29 01:13,0b6a8fcb30,6.21,kept
+lap1-210,src/peds/PedProcess.cpp,function CPed::ProcessControl,2026-12-29 01:15,912749c246,2.75,17,2026-12-29 01:28,27cd84a882,3.07,kept

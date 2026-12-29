@@ -374,6 +374,12 @@ HasPlainOptionSound(int option)
 	       ;
 }
 
+static bool
+IsWheelUpOnOptions(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetMouseWheelUpJustDown() && menu->m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS;
+}
+
 void
 CMenuManager::CheckIncrease(bool &increase)
 {
@@ -384,7 +390,7 @@ CMenuManager::CheckIncrease(bool &increase)
 #ifdef SCROLLABLE_PAGES
 		!SCREEN_HAS_AUTO_SCROLLBAR &&
 #endif
-		CPad::GetPad(0)->GetMouseWheelUpJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
+		IsWheelUpOnOptions(this)) {
 		increase = true;
 		CheckSliderMovement(1);
 		m_bShowMouse = true;
@@ -530,15 +536,21 @@ ScrollLongPage(CMenuManager *menu, bool &goUp, bool &goDown)
 }
 #endif
 
+static bool
+IsPictureSlider(int option)
+{
+	return option == MENUACTION_BRIGHTNESS || option == MENUACTION_DRAWDIST
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		|| option == MENUACTION_CFO_SLIDER
+#endif
+		;
+}
+
 static void
 PlaySoundOfSlider(CMenuManager *menu)
 {
 	int option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
-	if (option == MENUACTION_BRIGHTNESS || option == MENUACTION_DRAWDIST
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		|| option == MENUACTION_CFO_SLIDER
-#endif
-		)
+	if (IsPictureSlider(option))
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 	else if (option == MENUACTION_SFXVOLUME)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_AUDIO_TEST, 0);
