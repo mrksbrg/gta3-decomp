@@ -238,3 +238,4 @@ lap1-232,src/core/FrontendMap.cpp,function CMenuManager::ZoomMap,2026-12-29 04:2
 lap1-233,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 04:24,46ecacccc6,5.72,12,2026-12-29 04:35,1f43dfef89,5.88,kept
 lap1-234,src/extras/custompipes_d3d9.cpp,function AtomicFirstPass,2026-12-29 04:40,21cc168cb0,7.9,3,2026-12-29 04:40,7ff902d884,8.41,kept
 lap1-235,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 04:41,0dacd108c0,6.78,9,2026-12-29 04:51,a3d2337c25,7.17,kept
+lap1-236,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:56,080eca6470,8.95,,,,,open
