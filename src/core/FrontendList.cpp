@@ -312,8 +312,8 @@ GoToNextLayerByTab(CMenuManager *menu)
 	}
 }
 
-static bool
-IsDownKeyOrWheelPressed(CMenuManager *menu)
+static void
+ScrollDownByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 {
 	bool pressed;
 	pressed = false;
@@ -324,13 +324,6 @@ IsDownKeyOrWheelPressed(CMenuManager *menu)
 		menu->m_bShowMouse = true;
 		pressed = true;
 	}
-	return pressed;
-}
-
-static void
-ScrollDownByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
-{
-	bool pressed = IsDownKeyOrWheelPressed(menu);
 
 	// Down
 	if (pressed) {
