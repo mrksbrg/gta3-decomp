@@ -628,6 +628,12 @@ SetMatrixAndLight(BuildingInst *building)
 		setAmbient(black);
 }
 
+static bool
+IsMeshToBlend(rw::d3d9::InstanceData *inst, rw::Material *m)
+{
+	return inst->vertexAlpha || m->color.alpha != 255 || IsTextureTransparent(m->texture);
+}
+
 // Render all opaque meshes and put atomics that needs blending
 // into the deferred list.
 void
@@ -656,8 +662,7 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 	for(rw::uint32 i = 0; i < building->instHeader->numMeshes; i++, inst++){
 		Material *m = inst->material;
 
-		if(inst->vertexAlpha || m->color.alpha != 255 ||
-		   IsTextureTransparent(m->texture)){
+		if(IsMeshToBlend(inst, m)){
 			defer = true;
 			continue;
 		}
