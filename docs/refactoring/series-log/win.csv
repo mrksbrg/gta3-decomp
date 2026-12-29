@@ -53,4 +53,4 @@ win-073,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:42,
 win-074,src/audio/AudioLogicPedCommentSetup.cpp,smell Bumpy Road Ahead,2026-12-29 08:52,d6c68f435f,9.53,2,2026-12-29 08:53,bc8aee0b92,9.68,kept
 win-075,src/renderer/RendererVisibility.cpp,smell Bumpy Road Ahead,2026-12-29 08:53,137fbb7e8b,9.84,2,2026-12-29 08:54,d943397319,10.0,kept
 win-076,src/extras/debugmenu.cpp,smell Bumpy Road Ahead,2026-12-29 08:57,3c5f71f4cb,8.28,3,2026-12-29 08:58,f14b6570d7,8.41,kept
-win-077,src/vehicles/CarGenProcess.cpp,smell Complex Method,2026-12-29 09:25,8c91b2ccb0,9.43,,,,,open
+win-077,src/vehicles/CarGenProcess.cpp,smell Complex Method,2026-12-29 09:25,8c91b2ccb0,9.43,2,2026-12-29 09:29,613bd70d18,9.53,kept
