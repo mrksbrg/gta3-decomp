@@ -30,6 +30,13 @@ struct CarControls
 	bool *pHandbrake;
 };
 
+struct BoatControls
+{
+	float *pSwerve;
+	float *pAccel;
+	float *pBrake;
+};
+
 class CCarCtrl
 {
 public:
@@ -109,7 +116,7 @@ public:
 	static void SteerAICarWithPhysicsHeadingForTarget(CVehicle*, CPhysical*, const CVector2D&, const CarControls&);
 	static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
 	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
-	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, float, float, float*, float*, float*);
+	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, const CVector2D&, const BoatControls&);
 	static bool ThisRoadObjectCouldMove(int16);
 	static void ClearInterestingVehicleList();
 	static void FindLinksToGoWithTheseNodes(CVehicle*);
