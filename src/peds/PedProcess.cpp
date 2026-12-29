@@ -891,16 +891,22 @@ HasComeToRest(CPed *ped)
 }
 
 static void
+UpdateDyingPed(CPed *ped)
+{
+	if (HasComeToRest(ped)) {
+		ped->SetDead();
+	}
+	ped->m_pCurrentPhysSurface = nil;
+}
+
+static void
 UpdateLivingOrDyingPed(CPed *ped)
 {
 	if (ped->m_nPedState != PED_DIE || ped->bIsPedDieAnimPlaying) {
 		if (UpdateLivingPed(ped))
 			return;
 	} else {
-		if (HasComeToRest(ped)) {
-			ped->SetDead();
-		}
-		ped->m_pCurrentPhysSurface = nil;
+		UpdateDyingPed(ped);
 	}
 }
 
