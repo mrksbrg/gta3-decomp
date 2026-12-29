@@ -1702,15 +1702,6 @@ RememberSavedName(void)
 	strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
 }
 
-static void
-SavePlace(uint8 *&buf)
-{
-	WriteDataToBufferPointer(buf, CGame::currLevel);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
-}
-
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1766,7 +1757,10 @@ CMemoryCard::SaveGame(void)
 	}
 	
 	WriteDataToBufferPointer(buf, saveSize);
-	SavePlace(buf);
+	WriteDataToBufferPointer(buf, CGame::currLevel);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
 	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
 	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
 	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
