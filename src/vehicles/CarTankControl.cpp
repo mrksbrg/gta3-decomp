@@ -58,6 +58,15 @@ AddFlashesOfTankShot(CAutomobile *car, const CVector &point1, const CVector &sho
 	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.15f, black, 0, 0, 0, lifeSpan);
 }
 
+static void
+TurnTurret(float &angle)
+{
+#ifdef FREE_CAM
+	if(!CCamera::bFreeCam)
+#endif
+		angle -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -75,10 +84,7 @@ CAutomobile::TankControl(void)
 
 	// Rotate turret
 	float prevAngle = m_fCarGunLR;
-#ifdef FREE_CAM
-	if(!CCamera::bFreeCam)
-#endif
-		m_fCarGunLR -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
+	TurnTurret(m_fCarGunLR);
 
 	KeepAngleInFullTurn(m_fCarGunLR);
 	if(m_fCarGunLR != prevAngle)
