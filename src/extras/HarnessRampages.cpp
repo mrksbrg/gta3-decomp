@@ -19,6 +19,7 @@ enum { RAMPAGE_FRAMES = 170, KILL_EVERY = 7, NUM_VICTIMS = 3 };
 struct Rampage
 {
 	int32 weapon;
+	int32 otherWeapon; // counts as well
 	int32 time; // milliseconds, below 0: no limit
 	int32 kills;
 	int32 model;
@@ -27,15 +28,15 @@ struct Rampage
 	bool headshot;
 };
 static const Rampage aRampages[] = {
-	{ WEAPONTYPE_COLT45, 60000, 8, -1, "PAGE_00", true, false },
-	{ WEAPONTYPE_UZI, 3000, 90, MI_MALE01, "PAGEB1", true, false },
-	{ WEAPONTYPE_UZI_DRIVEBY, 14000, 90, MI_COP, "PAGEB1", true, true },
-	{ WEAPONTYPE_ROCKETLAUNCHER, -1, 5, -2, "PAGE_00", false, false },
-	{ WEAPONTYPE_RAMMEDBYCAR, 4000, 90, MI_P_MAN1, "PAGE_00", false, false },
-	{ WEAPONTYPE_RUNOVERBYCAR, 60000, 6, MI_COP, "PAGEB1", true, false },
-	{ WEAPONTYPE_MOLOTOV, 60000, 3, MI_MALE01, "PAGEB1", false, true },
-	{ WEAPONTYPE_GRENADE, 60000, 4, MI_KURUMA, "PAGE_00", true, false },
-	{ WEAPONTYPE_BASEBALLBAT, 1000, 90, -1, "PAGEB1", false, false },
+	{ WEAPONTYPE_COLT45, WEAPONTYPE_EXPLOSION, 60000, 8, -1, "PAGE_00", true, false },
+	{ WEAPONTYPE_UZI, WEAPONTYPE_UZI_DRIVEBY, 3000, 90, MI_MALE01, "PAGEB1", true, false },
+	{ WEAPONTYPE_UZI_DRIVEBY, WEAPONTYPE_EXPLOSION, 14000, 90, MI_COP, "PAGEB1", true, true },
+	{ WEAPONTYPE_ROCKETLAUNCHER, WEAPONTYPE_EXPLOSION, -1, 5, -2, "PAGE_00", false, false },
+	{ WEAPONTYPE_RAMMEDBYCAR, WEAPONTYPE_RUNOVERBYCAR, 4000, 90, MI_P_MAN1, "PAGE_00", false, false },
+	{ WEAPONTYPE_RUNOVERBYCAR, WEAPONTYPE_RAMMEDBYCAR, 60000, 6, MI_COP, "PAGEB1", true, false },
+	{ WEAPONTYPE_MOLOTOV, WEAPONTYPE_FLAMETHROWER, 60000, 3, MI_MALE01, "PAGEB1", false, true },
+	{ WEAPONTYPE_GRENADE, WEAPONTYPE_EXPLOSION, 60000, 4, MI_KURUMA, "PAGE_00", true, false },
+	{ WEAPONTYPE_BASEBALLBAT, WEAPONTYPE_EXPLOSION, 1000, 90, -1, "PAGEB1", false, false },
 };
 
 static const int32 aVictimModels[NUM_VICTIMS] = { MI_MALE01, MI_COP, MI_P_MAN1 };
@@ -67,17 +68,11 @@ StartRampage(const Rampage &rampage)
 		rampage.model < 0 ? rampage.model : MI_GANG01, MI_GANG02, MI_P_MAN1, rampage.standard, rampage.headshot);
 }
 
-// what counts for a rampage as well as its own weapon
-static eWeaponType
-OtherWeaponOf(int32 weapon)
+static int32
+WeaponOfKill(int32 turn)
 {
-	switch(weapon){
-	case WEAPONTYPE_UZI: return WEAPONTYPE_UZI_DRIVEBY;
-	case WEAPONTYPE_RUNOVERBYCAR: return WEAPONTYPE_RAMMEDBYCAR;
-	case WEAPONTYPE_RAMMEDBYCAR: return WEAPONTYPE_RUNOVERBYCAR;
-	case WEAPONTYPE_MOLOTOV: return WEAPONTYPE_FLAMETHROWER;
-	default: return WEAPONTYPE_EXPLOSION;
-	}
+	const Rampage &rampage = aRampages[ViewFrame() / RAMPAGE_FRAMES % ARRAY_SIZE(aRampages)];
+	return turn & 1 ? rampage.otherWeapon : turn * 3 % (WEAPONTYPE_UNIDENTIFIED + 1);
 }
 
 // A kill with each weapon in turn, or with one that counts, and in between a car that is blown up.
@@ -88,8 +83,7 @@ ReportKill(int32 turn)
 	if(turn % 5 == 4 && gBlownCar)
 		CDarkel::RegisterCarBlownUpByPlayer(gBlownCar);
 	else if(victim)
-		CDarkel::RegisterKillByPlayer(victim, turn & 1 ? OtherWeaponOf(aRampages[ViewFrame() / RAMPAGE_FRAMES % ARRAY_SIZE(aRampages)].weapon) :
-			(eWeaponType)(turn * 3 % (WEAPONTYPE_UNIDENTIFIED + 1)), turn % 4 == 1);
+		CDarkel::RegisterKillByPlayer(victim, (eWeaponType)WeaponOfKill(turn), turn % 4 == 1);
 	if(turn % 6 == 5 && victim)
 		CDarkel::RegisterKillNotByPlayer(victim, WEAPONTYPE_FALL);
 }
