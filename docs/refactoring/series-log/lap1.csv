@@ -217,4 +217,4 @@ lap1-211,src/peds/PedProcess.cpp,function CPed::ProcessControl,2026-12-29 01:28,
 lap1-212,src/peds/PedWander.cpp,function CPed::WanderPath,2026-12-29 01:47,89d3787aa3,9.84,0,2026-12-29 01:48,8a94ae3d8d,9.84,undone
 lap1-213,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 01:52,69880139e3,8.73,2,2026-12-29 01:55,60ba8332bb,8.9,kept
 lap1-214,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 01:58,4c4d43fccb,9.68,1,2026-12-29 01:59,73d3e1beac,9.68,undone
-lap1-215,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 02:01,18d963c71e,9.68,,,,,open
+lap1-215,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 02:01,18d963c71e,9.68,2,2026-12-29 02:02,e0f37e7b7b,10.0,kept
