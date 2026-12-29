@@ -42,3 +42,5 @@ Some steps cannot be tried on purpose:
 - In `TexRead.cpp`, the steps that write the picture file only run on the very first start, or after a change of the graphics card.
 - Lines for people who make the game (`Debug.cpp`, `PathDisplay.cpp`) are switched off.
 - About 40 more changes stand in code that this build leaves out. They have their own section at the end of `not-proven-play.md`.
+- The menu and the memory card of the PlayStation 2 version (`Frontend_PS2.cpp`, `FrontendTriggers.h`, `MemoryCard.cpp`) are left out, too: 71 steps
+  by round 66. They compile, but nobody can play them in this build.
