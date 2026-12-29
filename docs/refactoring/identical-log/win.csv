@@ -469,3 +469,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,X,ChoosePlayerSound,src/peds/PedChat.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
 2026-12-29,,X,FollowObjectiveOfLeader,src/peds/PedLeader.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedLeader.cpp: ActWithLeader differs
 2026-12-29,,X,DestroyGameCreatedEntity,src/audio/AudioEntities.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioEntities.cpp: cAudioManager::DestroyAllGameCreatedEntities differs
+2026-12-29,,X,FindLightState,src/renderer/EntityLights.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: FindLightState is gone; FindStateOfFlicker is new; CEntity::ProcessLightsForEntity differs

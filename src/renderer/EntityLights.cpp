@@ -182,16 +182,24 @@ IsNightOrWet(void)
 }
 
 static void
-FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
+FindStateOfBridgeLight(const LightSource &source, bool &lightOn)
 {
 	switch(source.effect->light.lightType){
-	case LIGHT_ON:
-		lightOn = true;
-		break;
-	case LIGHT_ON_NIGHT:
-		if(IsNight())
+	case LIGHT_BRIDGE_FLASH1:
+		if(IsBridgeFlash1On())
 			lightOn = true;
 		break;
+	case LIGHT_BRIDGE_FLASH2:
+		if(IsBridgeFlash2On())
+			lightOn = true;
+		break;
+	}
+}
+
+static void
+FindStateOfFlicker(const LightSource &source, bool &lightOn, bool &lightFlickering)
+{
+	switch(source.effect->light.lightType){
 	case LIGHT_FLICKER:
 		UpdateFlicker(source.entity->m_randomSeed, lightOn, lightFlickering);
 		break;
@@ -200,6 +208,24 @@ FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 			UpdateFlicker(source.entity->m_randomSeed, lightOn, lightFlickering);
 		}
 		break;
+	case LIGHT_RANDOM_FLICKER:
+		FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
+		break;
+	case LIGHT_RANDOM_FLICKER_NIGHT:
+		if(IsNight()){
+			FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
+		}
+		break;
+	default:
+		FindStateOfBridgeLight(source, lightOn);
+		break;
+	}
+}
+
+static void
+FindStateOfFlash(const LightSource &source, bool &lightOn, bool &lightFlickering)
+{
+	switch(source.effect->light.lightType){
 	case LIGHT_FLASH1:
 		FlashLight(source.flashTimer1, 0x200, lightOn);
 		break;
@@ -218,21 +244,25 @@ FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
 	case LIGHT_FLASH3_NIGHT:
 		FlashLightAtNight(source.flashTimer3, 0x800, lightOn);
 		break;
-	case LIGHT_RANDOM_FLICKER:
-		FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
+	default:
+		FindStateOfFlicker(source, lightOn, lightFlickering);
 		break;
-	case LIGHT_RANDOM_FLICKER_NIGHT:
-		if(IsNight()){
-			FlickerAtRandom(source.entity->m_randomSeed, lightOn, lightFlickering);
-		}
+	}
+}
+
+static void
+FindLightState(const LightSource &source, bool &lightOn, bool &lightFlickering)
+{
+	switch(source.effect->light.lightType){
+	case LIGHT_ON:
+		lightOn = true;
 		break;
-	case LIGHT_BRIDGE_FLASH1:
-		if(IsBridgeFlash1On())
+	case LIGHT_ON_NIGHT:
+		if(IsNight())
 			lightOn = true;
 		break;
-	case LIGHT_BRIDGE_FLASH2:
-		if(IsBridgeFlash2On())
-			lightOn = true;
+	default:
+		FindStateOfFlash(source, lightOn, lightFlickering);
 		break;
 	}
 }
