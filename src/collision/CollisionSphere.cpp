@@ -180,22 +180,6 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	return false;
 }
 
-#ifndef VU_COLLISION
-static void
-SetPointOnTriangle(const CColSphere &sphere, const CColTriangle &tri, const CVector &p, CColPoint &point)
-{
-	point.point = p;
-	point.normal = sphere.center - p;
-	point.normal.Normalise();
-#ifndef VU_COLLISION
-	point.surfaceA = sphere.surface;
-	point.pieceA = sphere.piece;
-	point.surfaceB = tri.surface;
-	point.pieceB = 0;
-#endif
-}
-#endif
-
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -289,7 +273,15 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	if(dist >= sphere.radius || dist*dist >= mindistsq)
 		return false;
 
-	SetPointOnTriangle(sphere, tri, p, point);
+	point.point = p;
+	point.normal = sphere.center - p;
+	point.normal.Normalise();
+#ifndef VU_COLLISION
+	point.surfaceA = sphere.surface;
+	point.pieceA = sphere.piece;
+	point.surfaceB = tri.surface;
+	point.pieceB = 0;
+#endif
 	point.depth = sphere.radius - dist;
 	mindistsq = dist*dist;
 	return true;
