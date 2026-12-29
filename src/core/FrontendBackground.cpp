@@ -442,6 +442,21 @@ ChooseMousePointer(CMenuManager *menuManager)
 	}
 }
 
+static void
+AdvanceMenuFade(CMenuManager *menuManager)
+{
+#ifdef FIX_BUGS
+	menuManager->m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
+#else
+	static uint32 LastFade = 0;
+
+	if(CTimer::GetTimeInMillisecondsPauseMode() - LastFade > 10){
+		menuManager->m_nMenuFadeAlpha += 20;
+		LastFade = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+#endif
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -561,16 +576,7 @@ CMenuManager::DrawFrontEndNormal()
 	if (m_nMenuFadeAlpha < 255) {
 
 		// Famous transparent menu bug
-#ifdef FIX_BUGS
-		m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
-#else
-		static uint32 LastFade = 0;
-
-		if(CTimer::GetTimeInMillisecondsPauseMode() - LastFade > 10){
-			m_nMenuFadeAlpha += 20;
-			LastFade = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-#endif
+		AdvanceMenuFade(this);
 		
 		DrawFadingPage(this, currentSprite);
 	} else {
