@@ -90,6 +90,14 @@ MakeSlowSteam(CParticleObject *pobj)
 }
 
 static void
+MakeDryIce(CParticleObject *pobj, tParticleType particleType)
+{
+	pobj->m_ParticleType     = particleType;
+	SetEffectRate(pobj, 1, 1, 0);
+	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -179,17 +187,13 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_DRY_ICE:
 		{
-			pobj->m_ParticleType     = PARTICLE_SMOKE;
-			SetEffectRate(pobj, 1, 1, 0);
-			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+			MakeDryIce(pobj, PARTICLE_SMOKE);
 			break;
 		}
 		
 		case POBJECT_DRY_ICE_SLOWMOTION:
 		{
-			pobj->m_ParticleType     = PARTICLE_SMOKE_SLOWMOTION;
-			SetEffectRate(pobj, 1, 1, 0);
-			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+			MakeDryIce(pobj, PARTICLE_SMOKE_SLOWMOTION);
 			break;
 		}
 		

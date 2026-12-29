@@ -429,3 +429,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,L,CCranes::DoesMilitaryCraneHaveThisOneAlready,src/vehicles/CraneMilitaryCars.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CraneMilitaryCars.cpp: aMilitaryCars in CCranes::DoesMilitaryCraneHaveThisOneAlready is new; CCranes::DoesMilitaryCraneHaveThisOneAlready differs
 2026-12-29,,W,GetCrimeForEvent,src/core/EventCrime.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/EventCrime.cpp:12 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-29,,D,SetEffectOfType,src/objects/ParticleObjectAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,D,SetEffectOfType,src/objects/ParticleObjectAdd.cpp,identical,19.44.35215,d06a7ceb3560,
