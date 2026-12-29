@@ -788,6 +788,9 @@ public:
 	void Draw();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
+	void PrintComboError(int extraTextStart, int xStart, int yStart);
+	void PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted, int yStart, int spacing);
+	void PrintSeparator(int &nextX, int yStart, int spacing);
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void HoverColumn();
@@ -797,6 +800,7 @@ public:
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
 	void DrawHelpForButtons();
+	void DrawBottomBar();
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
@@ -833,6 +837,7 @@ public:
 	void DeleteGameOfSlot();
 	void SaveGameOfSlot();
 	void ProcessButtonPresses();
+	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
@@ -861,6 +866,9 @@ public:
 	void PageDownList(bool);
 	int8 GetPreviousPageOption();
 	void ProcessList(bool &goBack, bool &optionSelected);
+	void ShowRowsOfListFrom(int32 row);
+	void GoToLastRowByKey();
+	void GoToFirstRowByKey();
 #ifdef GAMEPAD_MENU
 	void LoadController(int8 type);
 #endif

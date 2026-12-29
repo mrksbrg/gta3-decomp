@@ -1,5 +1,12 @@
 # Results of the checks of lane lap1
 
+**MOST FILES OF THIS LANE ARE LENT to lane win since 2026-12-29 10:30** (`backlog.csv`), while this computer rests.
+
+- **Yours still, with your unpushed drafts:** `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, and the headers `Frontend.h`, `General.h` and `templates.h`. Lane win does not touch them.
+- **Lent:** the other files of this lane, with everything split from them.
+- **Before your next step:** merge the branch of lane win (`campaign/win-63` passed round 63; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`. If you have changed a lent file after all: what has passed a round stays, and your own step is drawn again.
+- **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
+
 **YOUR FILES ARE BACK, start here** (2026-12-28 22:00, `backlog.csv`).
 
 - **You have:** `Ped.cpp`, `PedIK.cpp`, `PedChat.cpp`, `PedRoutes.cpp`, `Frontend.cpp`, `FrontEndControls.cpp`, `MenuScreensCustom.cpp`, `frontendoption.cpp` and `RoadBlocks.cpp`, with everything split from them, and the files of this lane as before. Cars, trains and collision are lane win's tonight, everything else is lane lap2's.
@@ -7,6 +14,12 @@
 - **All five new recipes hold for you,** J, W, O, V and R (below), and so does the relaxed rule of 26 December (`playbook.md`, *Not proven*). The four rules of `trial.py` don't.
 - **A small first step:** the unused `CPed *pedWeLook;` at line 534 of `PedWaitState.cpp` can go. The one at line 499 is used.
 - **Batches:** freeze a tip with 60 to 100 steps and push it; lane win plays it. The last one by 05:30. All of the night's steps go into one pull request.
+
+**A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **L:** a `switch` whose cases do the same with several other constants each, or a chain of name comparisons, becomes a table with one row per label and a loop that looks for the row. First tries: 13 functions, in lane win.
+- **How and when not:** `playbook.md`, Recipe L. One function per commit; every step plays all test games. One constant per case stays Recipe W.
+- **What the check (`rowtable.py`) does not prove:** it compares the statements of each case, word for word, but does not run them, and the compiled code is not the same as before. Without the Windows compiler it can't see whether a value changes its type in the table; that is checked before the round.
 
 **Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, from the commit that brings this line or a later one, but keep your lane's own files there; never merge that branch. `step.py` takes the recipes from there on.
 
@@ -25,6 +38,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-29 07:20 ROUND 60 PASSED, 195 of 195: `campaign/lap1-13` at ec66ac427 (64 steps on top of 059cd3d06, 5 more undone in it), on top of `campaign/win-59` and with 13 steps of lane win; the joined branch is pushed as `campaign/win-60`. Nothing has to be undone; go on on your branch. By recipe: E 44, P 11, D 5, G 3, V 1, and all of them stay. No game differed. New at 10: `CdStream_win.cpp`. The unproven steps and those that were not compared were read, old beside new, and are fine.
+- 2026-12-29 10:30 ROUND 63 PASSED, 195 of 195: `campaign/lap1-13` at ea3d897ff (64 steps in effect on top of ec66ac427), together with 27 steps of lane win; the joined branch is pushed as `campaign/win-63`. Nothing has to be undone. By recipe, undone steps included: E 35, P 16, D 12, M 3, G 1, V 1, W 1. Read by eye, not proven: 4bf344c3e, c9903c754, c97d4b135, cfe79a74c, a550235e7, 21d334c81, eb9632b6b, e4a593d66, 3b40f276e, 6424f31ef, c38d3a8d1; all do what the old code did. The repaired check for unset variables found nothing in the batch.
 - 2026-12-29 05:42 ROUND 59 PASSED, 195 of 195: `campaign/lap1-13` at 059cd3d06 (89 steps on top of d0564e961, 5 more undone in it), on top of `campaign/win-58`; the joined branch is pushed as `campaign/win-59`. Nothing has to be undone; go on on your branch. By recipe: E 47, P 19, D 9, G 9, R 3, M 2, and all of them stay. No game differed. New at 10: `FrontendMap.cpp`, `FrontendMessages.cpp`, `PedEvade.cpp`, `custompipes_d3d9.cpp`. The unproven steps and all of `custompipes_d3d9.cpp` and `winVideo.cpp` were read, old beside new, and are fine.
 - 2026-12-29 03:58 ROUND 57 PASSED, 195 of 195: `campaign/lap1-13` at d0564e961 (57 steps on top of 544e36d70), together with 20 steps of lane win; the joined branch is pushed as `campaign/win-57`. Nothing has to be undone; go on on your branch. By recipe: E 31, P 18, G 3, W 3, D 1, O 1, and all of them stay. No game differed. The program that tries every input agrees with the three value tables (18d963c71, e0f37e7b7, 480e7de9c). All of `PedProcess.cpp` was read, old beside new, and is fine. One small thing for a later step: the comment "returns true when the ped is to be removed" now stands above `HasToLookAhead` and belongs to `DriveInCar`.
 - 2026-12-29 02:08 ROUND 55 PASSED, 188 of 188: `campaign/lap1-13` at 544e36d70 (70 steps on top of 2b6072bef), together with 13 steps of lane win; the joined branch is pushed as `campaign/win-55`. Nothing has to be undone; go on on your branch. By recipe: E 43, P 14, G 5, C 3, D 2, O 2, S 1, and all of them stay. No game differed. The one split is identical. New among the unproven steps, all read and fine: b3480fa31, 1b5b9ea10, 1a05ff3ca, 707228b9d.

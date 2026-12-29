@@ -63,13 +63,13 @@ struct ClosestThreat
 	CPed *ped;
 };
 
-#ifndef VC_PED_PORTS
 static bool
 IsNoThreatTo(CPed *ped, CPed *nearPed)
 {
 	return ped->CharCreatedBy == RANDOM_CHAR && nearPed->CharCreatedBy == MISSION_CHAR && !nearPed->IsPlayer();
 }
 
+#ifndef VC_PED_PORTS
 static void
 LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
@@ -103,26 +103,39 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsAliveAndFeared(CPed *nearPed, uint32 flags, int fearFlags)
+{
+	return (flags & fearFlags) && nearPed->m_fHealth > 0.0f;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+IsTimeToLookForEnemies(CPed *ped)
+{
+	return (CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4;
+}
+#endif
+
+#ifdef VC_PED_PORTS
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
 	bool weSawOurEnemy = false;
 	bool weMaySeeOurEnemy = false;
 	float closestEnemyDist = 60.0f;
-	if (!((CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4))
+	if (!IsTimeToLookForEnemies(ped))
 		return;
 
 	for (int i = 0; i < ped->m_numNearPeds; ++i) {
-		if (ped->CharCreatedBy == RANDOM_CHAR && ped->m_nearPeds[i]->CharCreatedBy == MISSION_CHAR && !ped->m_nearPeds[i]->IsPlayer()) {
-				continue;
-		}
+		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
+			continue;
 
 		// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
 		threat.flags = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
 
-		if (!(threat.flags & fearFlags))
-			continue;
-		if (!(ped->m_nearPeds[i]->m_fHealth > 0.0f))
+		if (!IsAliveAndFeared(ped->m_nearPeds[i], threat.flags, fearFlags))
 			continue;
 
 		// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
@@ -262,6 +275,19 @@ IsDeadPedInReach(CPed *deadPed, const CVector &ourPos)
 		;
 }
 
+static bool
+IsFrightenedByShot(CPed *ped, int fearFlags, CPed *&shooter)
+{
+	return (fearFlags & PED_FLAG_GUN) && (shooter = ped->CheckForGunShots()) && IsFrightenedBy(ped, shooter);
+}
+
+static bool
+NoticesDeadPed(CPed *ped, int fearFlags, const CVector &ourPos, CPed *&deadPed)
+{
+	return fearFlags & PED_FLAG_DEADPEDS && ped->CharCreatedBy != MISSION_CHAR
+		&& (deadPed = ped->CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos);
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
@@ -274,7 +300,7 @@ CPed::ScanForThreats(void)
 	}
 	
 	CPed *shooter = nil;
-	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && IsFrightenedBy(this, shooter)) {
+	if (IsFrightenedByShot(this, fearFlags, shooter)) {
 		if (!IsGangMember()) {
 			SetThreat(this, shooter);
 			return PED_FLAG_GUN;
@@ -287,8 +313,7 @@ CPed::ScanForThreats(void)
 	}
 
 	CPed *deadPed;
-	if (fearFlags & PED_FLAG_DEADPEDS && CharCreatedBy != MISSION_CHAR
-		&& (deadPed = CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos)) {
+	if (NoticesDeadPed(this, fearFlags, ourPos, deadPed)) {
 		m_pEventEntity = deadPed;
 		m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
 		return PED_FLAG_DEADPEDS;
@@ -372,7 +397,32 @@ CPed::CheckForDeadPeds(void)
 }
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+IsHandledInGame(eEventType type)
+{
+	return type == EVENT_DEAD_PED || type == EVENT_GUNSHOT || type == EVENT_EXPLOSION;
+}
+
 // returns event id, parameter is optional
+static bool
+IsCrimeToReport(const CEvent &event, CPed *victim, int32 victimRef, CPlayerPed *player)
+{
+	if (event.type == EVENT_NULL || event.type > EVENT_CAR_SET_ON_FIRE)
+		return false;
+
+	// those are already handled in game, also DEAD_PED isn't registered alone, most of the time there is SHOOT_PED etc.
+	if (IsHandledInGame(event.type))
+		return false;
+
+	if (victim && event.entityRef != victimRef)
+		return false;
+
+	if (event.criminal != player)
+		return false;
+
+	return true;
+}
+
 static int
 FindClosestCrime(CPed *ped, CPed *victim)
 {
@@ -384,17 +434,7 @@ FindClosestCrime(CPed *ped, CPed *victim)
 	int event = -1;
 
 	for (i = 0; i < NUMEVENTS; i++) {
-		if (gaEvent[i].type == EVENT_NULL || gaEvent[i].type > EVENT_CAR_SET_ON_FIRE)
-			continue;
-
-		// those are already handled in game, also DEAD_PED isn't registered alone, most of the time there is SHOOT_PED etc.
-		if (gaEvent[i].type == EVENT_DEAD_PED || gaEvent[i].type == EVENT_GUNSHOT || gaEvent[i].type == EVENT_EXPLOSION)
-			continue;
-
-		if (victim && gaEvent[i].entityRef != victimRef)
-			continue;
-
-		if (gaEvent[i].criminal != player)
+		if (!IsCrimeToReport(gaEvent[i], victim, victimRef, player))
 			continue;
 
 		dist = (ped->GetPosition() - gaEvent[i].posn).Magnitude();

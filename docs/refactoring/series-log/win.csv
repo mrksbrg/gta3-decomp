@@ -27,3 +27,33 @@ win-050,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2
 win-048,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 04:01,918fb0a402,9.38,3,2026-12-29 04:14,625804ea27,9.38,undone
 win-049,src/peds/PedKillObjective.cpp,smell Complex Method,2026-12-29 04:34,2f6ad856d4,9.68,2,2026-12-29 04:34,b4670c2e7d,10.0,kept
 win-050,src/control/PathNodes.cpp,smell Complex Method,2026-12-29 04:37,89c59dd3d5,9.53,2,2026-12-29 04:39,215acd2dde,9.84,kept
+win-051,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-29 06:00,cefe8c70fd,8.35,2,2026-12-29 06:05,3fcf221720,8.48,kept
+win-052,src/renderer/ParticleAdd.cpp,smell Bumpy Road Ahead,2026-12-29 06:13,207835ff4f,9.53,2,2026-12-29 06:18,73e0c6b80c,9.68,kept
+win-053,src/text/MessageNumbers.cpp,smell Code Duplication,2026-12-29 06:19,daa2c26d89,8.81,5,2026-12-29 06:27,9f7822d2d2,9.38,kept
+win-054,src/core/main.cpp,smell Large Method,2026-12-29 06:27,ef080db492,9.23,2,2026-12-29 06:31,15b5978575,9.29,kept
+win-055,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 07:36,360985043b,8.39,0,2026-12-29 07:40,9c7b564bc9,8.39,undone
+win-056,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-29 07:43,28ddc1478b,8.91,0,2026-12-29 07:47,afc4eb2751,8.91,undone
+win-057,src/renderer/ParticleUpdate.cpp,smell Complex Method,2026-12-29 07:48,8e78f1d55a,8.22,0,2026-12-29 07:49,9463139cc0,8.22,undone
+win-058,src/vehicles/CarBuoyancy.cpp,smell Complex Method,2026-12-29 07:52,9f14a7ffe9,8.25,0,2026-12-29 07:52,790d5daa0d,8.25,undone
+win-059,src/core/WorldLineOfSightClear.cpp,smell Complex Method,2026-12-29 07:53,aea491d381,8.48,0,2026-12-29 07:56,bdecc8e99c,8.48,undone
+win-060,src/vehicles/CarBuoyancy.cpp,smell Complex Method,2026-12-29 08:00,02f6b9599a,8.25,0,2026-12-29 08:01,4e5cb2b385,8.25,undone
+win-061,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 08:02,3038f1e816,8.39,0,2026-12-29 08:02,d2018e421b,8.39,undone
+win-062,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:25,3ec75b0b0a,9.84,0,2026-12-29 08:25,0b937262bd,9.84,undone
+win-063,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:26,da20326e2d,9.84,0,2026-12-29 08:26,9c73f30aea,9.84,undone
+win-064,src/control/TrafficLightsStop.cpp,smell Bumpy Road Ahead,2026-12-29 08:27,9fa8fc2c48,9.84,0,2026-12-29 08:27,a62e783411,9.84,undone
+win-065,src/vehicles/VehiclePhysics.cpp,smell Complex Method,2026-12-29 08:27,80741ff0dd,8.81,3,2026-12-29 08:31,f98a8d4a76,9.38,kept
+win-066,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:31,45ccdb4b21,9.84,0,2026-12-29 08:31,4439cf9e4d,9.84,undone
+win-067,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:32,44472f533b,9.84,1,2026-12-29 08:33,a2c625b89f,9.84,undone
+win-068,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:34,71bbda2734,9.84,0,2026-12-29 08:34,93e866946a,9.84,undone
+win-069,src/control/TrafficLightsStop.cpp,smell Bumpy Road Ahead,2026-12-29 08:35,d3c274fc0b,9.84,2,2026-12-29 08:37,39349eca1a,10.0,kept
+win-070,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:38,959e6d9bd3,9.84,0,2026-12-29 08:39,0b9c51fba6,9.84,undone
+win-071,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:40,0b8fa29237,9.84,2,2026-12-29 08:41,671ff796ec,10.0,kept
+win-072,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:41,8e7f05bf66,9.84,2,2026-12-29 08:42,d6960446e3,10.0,kept
+win-073,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:42,795d1557b3,9.84,2,2026-12-29 08:48,845a063a78,10.0,kept
+win-074,src/audio/AudioLogicPedCommentSetup.cpp,smell Bumpy Road Ahead,2026-12-29 08:52,d6c68f435f,9.53,2,2026-12-29 08:53,bc8aee0b92,9.68,kept
+win-075,src/renderer/RendererVisibility.cpp,smell Bumpy Road Ahead,2026-12-29 08:53,137fbb7e8b,9.84,2,2026-12-29 08:54,d943397319,10.0,kept
+win-076,src/extras/debugmenu.cpp,smell Bumpy Road Ahead,2026-12-29 08:57,3c5f71f4cb,8.28,3,2026-12-29 08:58,f14b6570d7,8.41,kept
+win-077,src/vehicles/CarGenProcess.cpp,smell Complex Method,2026-12-29 09:25,8c91b2ccb0,9.43,2,2026-12-29 09:29,613bd70d18,9.53,kept
+win-078,src/vehicles/CarTankControl.cpp,smell Complex Method,2026-12-29 09:29,2363058e08,9.51,3,2026-12-29 09:35,ef75a9e855,9.68,kept
+win-079,src/core/mainMemory.cpp,smell Complex Method,2026-12-29 09:35,9701ef57a0,9.14,2,2026-12-29 09:38,993a3f6ae7,9.44,kept
+win-080,src/collision/CollisionDraw.cpp,smell Large Method,2026-12-29 09:40,f8e000039b,9.38,6,2026-12-29 09:46,b80c1b71fc,10.0,kept

@@ -132,6 +132,19 @@ StoreBox(const CVector *verts, int r, int g, int b)
 	RenderBuffer::StopStoring();
 }
 
+static void
+FindCornersOfBox(const CMatrix &mat, const CVector &min, const CVector &max, CVector *verts)
+{
+	verts[0] = mat * CVector(min.x, min.y, min.z);
+	verts[1] = mat * CVector(min.x, min.y, max.z);
+	verts[2] = mat * CVector(min.x, max.y, min.z);
+	verts[3] = mat * CVector(min.x, max.y, max.z);
+	verts[4] = mat * CVector(max.x, min.y, min.z);
+	verts[5] = mat * CVector(max.x, min.y, max.z);
+	verts[6] = mat * CVector(max.x, max.y, min.z);
+	verts[7] = mat * CVector(max.x, max.y, max.z);
+}
+
 void
 CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel, int32 id)
 {
@@ -197,14 +210,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 		min = colModel.boxes[i].min;
 		max = colModel.boxes[i].max;
 
-		verts[0] = mat * CVector(min.x, min.y, min.z);
-		verts[1] = mat * CVector(min.x, min.y, max.z);
-		verts[2] = mat * CVector(min.x, max.y, min.z);
-		verts[3] = mat * CVector(min.x, max.y, max.z);
-		verts[4] = mat * CVector(max.x, min.y, min.z);
-		verts[5] = mat * CVector(max.x, min.y, max.z);
-		verts[6] = mat * CVector(max.x, max.y, min.z);
-		verts[7] = mat * CVector(max.x, max.y, max.z);
+		FindCornersOfBox(mat, min, max, verts);
 
 		s = colModel.boxes[i].surface;
 		SetColourOfSurface(s, r, g, b);

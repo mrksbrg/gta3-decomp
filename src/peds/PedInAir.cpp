@@ -92,6 +92,41 @@ SlideOffSlope(CPed *ped, CVector &forceDir)
 }
 
 static void
+FallOnBack(CPed *ped, const CVector &direction)
+{
+	ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(direction.x, direction.y, 0.0f, 0.0f);
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+	ped->m_fRotationDest = ped->m_fRotationCur;
+	ped->SetHeading(ped->m_fRotationCur);
+
+	if (ped->m_nPedState != PED_FALL && !ped->bIsPedDieAnimPlaying) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
+	}
+	ped->bIsInTheAir = false;
+}
+
+#ifdef VC_PED_PORTS
+static int16
+GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOtherDirZ)
+{
+	int16 flyDir = 0;
+	float feetZ = ped->GetPosition().z - FEET_OFFSET;
+#ifdef FIX_BUGS
+	if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
+		flyDir = 1;
+	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
+		flyDir = 2;
+#else
+	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
+		flyDir = 1;
+	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
+		flyDir = 2;
+#endif
+	return flyDir;
+}
+#endif
+
+static void
 BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
 	CVector offsetToCheck;
@@ -127,19 +162,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 		obstacleForFlyingOtherDirZ = 501.0f;
 	}
 #ifdef VC_PED_PORTS
-	int16 flyDir = 0;
-	float feetZ = ped->GetPosition().z - FEET_OFFSET;
-#ifdef FIX_BUGS
-	if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
-		flyDir = 1;
-	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
-		flyDir = 2;
-#else
-	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
-		flyDir = 1;
-	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
-		flyDir = 2;
-#endif
+	int16 flyDir = GetFlyDirection(ped, obstacleForFlyingZ, obstacleForFlyingOtherDirZ);
 
 	if (flyDir > 0 && !ped->bSomeVCflag1) {
 		ped->GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
@@ -163,15 +186,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 #endif
 	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
 
-	ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(offsetToCheck.x, offsetToCheck.y, 0.0f, 0.0f);
-	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
-	ped->m_fRotationDest = ped->m_fRotationCur;
-	ped->SetHeading(ped->m_fRotationCur);
-
-	if (ped->m_nPedState != PED_FALL && !ped->bIsPedDieAnimPlaying) {
-		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
-	}
-	ped->bIsInTheAir = false;
+	FallOnBack(ped, offsetToCheck);
 }
 
 static void
@@ -199,6 +214,47 @@ LandOnGround(CPed *ped, CColPoint &foundCol, CEntity *&foundEnt)
 	}
 }
 
+static bool
+IsStillFlying(CPed *ped, const CVector &forceDir, float adjustedTs)
+{
+	return (ped->m_nPedStateTimer <= 50.0f / (4.0f * adjustedTs) || ped->m_nPedStateTimer * 0.01f <= forceDir.MagnitudeSqr())
+		&& (ped->m_nCollisionRecords <= 1 || ped->m_nPedStateTimer <= 50.0f / (2.0f * adjustedTs) || ped->m_nPedStateTimer * 1.0f / 250.0f <= Abs(forceDir.z));
+}
+
+static bool
+IsStuckAtBuilding(CPed *ped, const CVector &forceDir, float adjustedTs)
+{
+	return ped->m_nCollisionRecords == 1 && ped->m_aCollisionRecords[0] != nil && ped->m_aCollisionRecords[0]->IsBuilding()
+		&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z);
+}
+
+static bool
+IsJumpWanted(CPed *ped, CPad *pad0)
+{
+	return ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown();
+}
+
+static void
+JumpOrLand(CPed *ped, CPad *pad0, CVector &forceDir)
+{
+	if (IsJumpWanted(ped, pad0)) {
+		TurnToPad(ped, pad0);
+		ped->SetJump();
+		ped->m_nPedStateTimer = 0;
+		ped->m_vecHitLastPos = ped->GetPosition();
+
+		// Why? forceDir is unused after ped point.
+		forceDir = CVector(0.0f, 0.0f, 0.0f);
+	} else if (ped->IsPlayer()) {
+		TurnToPad(ped, pad0);
+		StopGliding(ped);
+		if (ped->m_nPedState == PED_JUMP)
+			ped->m_nPedState = PED_IDLE;
+	} else {
+		StopGliding(ped);
+	}
+}
+
 void
 ProcessInTheAir(CPed *ped)
 {
@@ -220,32 +276,15 @@ ProcessInTheAir(CPed *ped)
 	float adjustedTs = Max(CTimer::GetTimeStep(), 0.01f);
 
 	CPad *pad0 = CPad::GetPad(0);
-	if ((ped->m_nPedStateTimer <= 50.0f / (4.0f * adjustedTs) || ped->m_nPedStateTimer * 0.01f <= forceDir.MagnitudeSqr())
-		&& (ped->m_nCollisionRecords <= 1 || ped->m_nPedStateTimer <= 50.0f / (2.0f * adjustedTs) || ped->m_nPedStateTimer * 1.0f / 250.0f <= Abs(forceDir.z))) {
+	if (IsStillFlying(ped, forceDir, adjustedTs)) {
 
-		if (ped->m_nCollisionRecords == 1 && ped->m_aCollisionRecords[0] != nil && ped->m_aCollisionRecords[0]->IsBuilding()
-			&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z)) {
+		if (IsStuckAtBuilding(ped, forceDir, adjustedTs)) {
 			BounceOffBuilding(ped, forceDir, foundEnt);
 		} else if (ped->m_vecDamageNormal.z > 0.4f) {
 SlideOffSlope(ped, forceDir);
 		}
 	} else if ((CTimer::GetFrameCounter() + ped->m_randomSeed % 256 + 3) & 7) {
-		if (ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
-			TurnToPad(ped, pad0);
-			ped->SetJump();
-			ped->m_nPedStateTimer = 0;
-			ped->m_vecHitLastPos = ped->GetPosition();
-
-			// Why? forceDir is unused after ped point.
-			forceDir = CVector(0.0f, 0.0f, 0.0f);
-		} else if (ped->IsPlayer()) {
-			TurnToPad(ped, pad0);
-			StopGliding(ped);
-			if (ped->m_nPedState == PED_JUMP)
-				ped->m_nPedState = PED_IDLE;
-		} else {
-			StopGliding(ped);
-		}
+		JumpOrLand(ped, pad0, forceDir);
 	} else {
 		LandOnGround(ped, foundCol, foundEnt);
 	}

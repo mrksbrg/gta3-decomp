@@ -165,14 +165,20 @@ ChatWithNearPed(CPed *ped)
 
 #ifdef VC_PED_PORTS
 static bool
+IsCloseAndReadyToChat(CPed *ped, int i)
+{
+	return (ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
+		&& ped->CanSeeEntity(ped->m_nearPeds[i])
+		&& ped->m_nearPeds[i]->CanSeeEntity(ped)
+		&& ped->WillChat(ped->m_nearPeds[i]);
+}
+
+static bool
 ChatWithSeeingPed(CPed *ped)
 {
 	for (int i = 0; i < ped->m_numNearPeds; i ++) {
 		if (ped->m_nearPeds[i] && ped->m_nearPeds[i]->m_nPedState == PED_WANDER_PATH) {
-			if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
-				&& ped->CanSeeEntity(ped->m_nearPeds[i])
-				&& ped->m_nearPeds[i]->CanSeeEntity(ped)
-				&& ped->WillChat(ped->m_nearPeds[i])) {
+			if (IsCloseAndReadyToChat(ped, i)) {
 
 				int time = CGeneral::GetRandomNumber() % 4000 + 10000;
 				ped->SetChat(ped->m_nearPeds[i], time);
@@ -375,6 +381,12 @@ GetFirstSector(int sector)
 	return sector;
 }
 
+static bool
+IsTooEarlyToLookForNodes(CPed *ped)
+{
+	return (CTimer::GetFrameCounter() + (ped->m_randomSeed % 256)) & 7 || CTimer::GetTimeInMilliseconds() <= ped->m_chatTimer;
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -384,7 +396,7 @@ CPed::LookForInterestingNodes(void)
 	C2dEffect *effect;
 	CMatrix *objMat;
 
-	if ((CTimer::GetFrameCounter() + (m_randomSeed % 256)) & 7 || CTimer::GetTimeInMilliseconds() <= m_chatTimer) {
+	if (IsTooEarlyToLookForNodes(this)) {
 		return false;
 	}
 	bool found = false;

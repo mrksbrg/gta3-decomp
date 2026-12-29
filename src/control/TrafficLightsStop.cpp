@@ -48,35 +48,32 @@ MustStopForLightAt(int node, int32 routeNode, bool alwaysStop)
 	return type && IsLightOnRoute(node, type, routeNode) && IsStopNeeded(type, alwaysStop);
 }
 
+static float
+FindDistanceAlongLink(CVehicle *vehicle, CCarPathLink &link)
+{
+	return DotProduct2D(CVector2D(vehicle->GetPosition()) - link.GetPosition(), link.GetDirection());
+}
+
 bool
 CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 {
 	int node;
 
 	node = vehicle->AutoPilot.m_nNextPathNodeInfo;
-	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nNextRouteNode, alwaysStop)){
-		float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-				ThePaths.m_carPathLinks[node].GetDirection());
-		if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nNextDirection, 8.0f))
-			return true;
-	}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nNextRouteNode, alwaysStop) &&
+	   IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nNextDirection, 8.0f))
+		return true;
 
 	node = vehicle->AutoPilot.m_nCurrentPathNodeInfo;
-	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nCurrentRouteNode, alwaysStop)){
-		float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-				ThePaths.m_carPathLinks[node].GetDirection());
-		if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
-			return true;
-	}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nCurrentRouteNode, alwaysStop) &&
+	   IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
+		return true;
 
 	if(vehicle->GetStatus() == STATUS_PHYSICS){
 		node = vehicle->AutoPilot.m_nPreviousPathNodeInfo;
-		if(MustStopForLightAt(node, vehicle->AutoPilot.m_nPrevRouteNode, alwaysStop)){
-			float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-					ThePaths.m_carPathLinks[node].GetDirection());
-			if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
-				return true;
-		}
+		if(MustStopForLightAt(node, vehicle->AutoPilot.m_nPrevRouteNode, alwaysStop) &&
+		   IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
+			return true;
 	}
 
 	return false;

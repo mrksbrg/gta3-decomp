@@ -6,6 +6,7 @@
 #ifndef PS2_MENU
 #include "crossplatform.h"
 #include "platform.h"
+#include "ValueTable.h"
 #include "Frontend.h"
 #include "Font.h"
 #include "Pad.h"
@@ -176,47 +177,32 @@ CMenuManager::DrawFrontEndSaveZone()
 #endif
 
 #ifdef PS2_LIKE_MENU
+static const ValueRow<int32, eFrontendSprites> IconsOfPages[] = {
+	{ MENUPAGE_STATS, FE_ICONSTATS },
+	{ MENUPAGE_START_MENU, FE_ICONSTATS },
+	{ MENUPAGE_PAUSE_MENU, FE_ICONSTATS },
+	{ MENUPAGE_EXIT, FE_ICONSTATS },
+	{ MENUPAGE_LANGUAGE_SETTINGS, FE_ICONLANGUAGE },
+	{ MENUPAGE_CHOOSE_LOAD_SLOT, FE_ICONSAVE },
+	{ MENUPAGE_CHOOSE_DELETE_SLOT, FE_ICONSAVE },
+	{ MENUPAGE_NEW_GAME_RELOAD, FE_ICONSAVE },
+	{ MENUPAGE_LOAD_SLOT_CONFIRM, FE_ICONSAVE },
+	{ MENUPAGE_DELETE_SLOT_CONFIRM, FE_ICONSAVE },
+	{ MENUPAGE_DISPLAY_SETTINGS, FE_ICONDISPLAY },
+	{ MENUPAGE_SOUND_SETTINGS, FE_ICONAUDIO },
+	{ MENUPAGE_CONTROLLER_PC, FE_ICONCONTROLS },
+	{ MENUPAGE_OPTIONS, FE_ICONCONTROLS },
+	{ MENUPAGE_CONTROLLER_SETTINGS, FE_ICONCONTROLS },
+	{ MENUPAGE_KEYBOARD_CONTROLS, FE_ICONCONTROLS },
+	{ MENUPAGE_MOUSE_CONTROLS, FE_ICONCONTROLS },
+};
+
 static eFrontendSprites
 GetIconOfPage(CMenuManager *menuManager)
 {
-	eFrontendSprites currentSprite;
-	switch (menuManager->m_nCurrScreen) {
-		case MENUPAGE_STATS:
-		case MENUPAGE_START_MENU:
-		case MENUPAGE_PAUSE_MENU:
-		case MENUPAGE_EXIT:
-			currentSprite = FE_ICONSTATS;
-			break;
-		case MENUPAGE_LANGUAGE_SETTINGS:
-			currentSprite = FE_ICONLANGUAGE;
-			break;
-		case MENUPAGE_CHOOSE_LOAD_SLOT:
-		case MENUPAGE_CHOOSE_DELETE_SLOT:
-		case MENUPAGE_NEW_GAME_RELOAD:
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-		case MENUPAGE_DELETE_SLOT_CONFIRM:
-			currentSprite = FE_ICONSAVE;
-			break;
-		case MENUPAGE_DISPLAY_SETTINGS:
-			currentSprite = FE_ICONDISPLAY;
-			break;
-		case MENUPAGE_SOUND_SETTINGS:
-			currentSprite = FE_ICONAUDIO;
-			break;
-		case MENUPAGE_CONTROLLER_PC:
-		case MENUPAGE_OPTIONS:
-		case MENUPAGE_CONTROLLER_SETTINGS:
-		case MENUPAGE_KEYBOARD_CONTROLS:
-		case MENUPAGE_MOUSE_CONTROLS:
-			currentSprite = FE_ICONCONTROLS;
-			break;
-		default:
-			/*case MENUPAGE_NEW_GAME: */
-			/*case MENUPAGE_BRIEFS: */
-			currentSprite = FE_ICONBRIEF;
-			break;
-	}
-	return currentSprite;
+	/*case MENUPAGE_NEW_GAME: */
+	/*case MENUPAGE_BRIEFS: */
+	return FindValue(IconsOfPages, menuManager->m_nCurrScreen, FE_ICONBRIEF);
 }
 
 void
@@ -249,6 +235,46 @@ SetColourOfTab(int tab)
 		else
 			CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 110));
 	}
+}
+
+void
+CMenuManager::DrawBottomBar(void)
+{
+	#define optionWidth		MENU_X(66.0f)
+	#define rawOptionHeight	22.0f
+	#define optionBottom	SCREEN_SCALE_FROM_BOTTOM(20.0f)
+	#define optionTop		SCREEN_SCALE_FROM_BOTTOM(20.0f + rawOptionHeight)
+	#define leftPadding		MENU_X_LEFT_ALIGNED(90.0f)
+	wchar *str;
+	hoveredBottomBarOption = -1;
+	if (curBottomBarOption != -1) {
+
+		// This active tab sprite is needlessly big
+		m_aFrontEndSprites[FE2_TABACTIVE].Draw(CRect(leftPadding - MENU_X(2.0f) + (optionWidth) * curBottomBarOption, optionTop,
+			leftPadding - MENU_X(5.0f) + optionWidth * (curBottomBarOption + 2), optionBottom + MENU_Y(rawOptionHeight - 9.0f)),
+			CRGBA(CRGBA(255, 255, 255, 255)));
+
+		for (int i = 0; i < bbTabCount; i++) {
+			float xStart = leftPadding + optionWidth * i;
+			if (CheckHover(xStart, xStart + optionWidth, optionTop, optionBottom))
+				hoveredBottomBarOption = i;
+
+			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+			CFont::SetScale(MENU_X(0.35f), MENU_Y(0.7f));
+			CFont::SetRightJustifyOff();
+			SetColourOfTab(i);
+
+			str = TheText.Get(bbNames[i].name);
+			
+			CFont::PrintString(xStart + MENU_X(4.0f), SCREEN_SCALE_FROM_BOTTOM(39.0f), str);
+			
+		}
+	}
+	#undef optionBottom
+	#undef optionTop
+	#undef leftPadding
+	#undef optionWidth
+	#undef rawOptionHeight
 }
 
 void
@@ -337,41 +363,7 @@ CMenuManager::DrawFrontEndNormal()
 		}
 	}
 
-	#define optionWidth		MENU_X(66.0f)
-	#define rawOptionHeight	22.0f
-	#define optionBottom	SCREEN_SCALE_FROM_BOTTOM(20.0f)
-	#define optionTop		SCREEN_SCALE_FROM_BOTTOM(20.0f + rawOptionHeight)
-	#define leftPadding		MENU_X_LEFT_ALIGNED(90.0f)
-	wchar *str;
-	hoveredBottomBarOption = -1;
-	if (curBottomBarOption != -1) {
-
-		// This active tab sprite is needlessly big
-		m_aFrontEndSprites[FE2_TABACTIVE].Draw(CRect(leftPadding - MENU_X(2.0f) + (optionWidth) * curBottomBarOption, optionTop,
-			leftPadding - MENU_X(5.0f) + optionWidth * (curBottomBarOption + 2), optionBottom + MENU_Y(rawOptionHeight - 9.0f)),
-			CRGBA(CRGBA(255, 255, 255, 255)));
-
-		for (int i = 0; i < bbTabCount; i++) {
-			float xStart = leftPadding + optionWidth * i;
-			if (CheckHover(xStart, xStart + optionWidth, optionTop, optionBottom))
-				hoveredBottomBarOption = i;
-
-			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-			CFont::SetScale(MENU_X(0.35f), MENU_Y(0.7f));
-			CFont::SetRightJustifyOff();
-			SetColourOfTab(i);
-
-			str = TheText.Get(bbNames[i].name);
-			
-			CFont::PrintString(xStart + MENU_X(4.0f), SCREEN_SCALE_FROM_BOTTOM(39.0f), str);
-			
-		}
-	}
-	#undef optionBottom
-	#undef optionTop
-	#undef leftPadding
-	#undef optionWidth
-	#undef rawOptionHeight
+	DrawBottomBar();
 
 	CFont::DrawFonts();
 

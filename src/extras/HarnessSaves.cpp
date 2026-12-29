@@ -167,60 +167,64 @@ LoadSlot(int32 slot)
 	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 }
 
+static void
+SaveAs(const char *what, int32 slot)
+{
+	StepOut();
+	NoteSave(what, PcSaveHelper.SaveSlot(slot), slot);
+}
+
+static void
+TryBadSaves(void)
+{
+	std::vector<uint8> data = ReadSlot(0);
+	if(data.size() > 60000){
+		WriteSlot(1, data, 50000); // cut off
+		data[40000] ^= 0x55;
+		WriteSlot(2, data, data.size()); // broken
+	}
+	PcSaveHelper.PopulateSlotInfo();
+	for(int32 i = 1; i <= SLOT_COUNT; i++)
+		gSavesHash = gSavesHash*31 + Slots[i];
+	LoadSlot(1);
+	LoadSlot(2);
+	LoadSlot(5); // empty
+}
+
+static void
+StartNewGame(void)
+{
+	DMAudio.Service();
+	FrontEndMenuManager.m_bWantToRestart = true;
+}
+
+static void
+DeleteSave(void)
+{
+	NoteSave("delete", PcSaveHelper.DeleteSlot(3), 3);
+	LoadSlot(3);
+	LoadSlot(0);
+}
+
 void
 NextSave(void)
 {
+	static const struct { int32 frame; void (*act)(void); } acts[] = {
+		{ 150, []() { FillWorld(0); } },
+		{ 400, []() { SaveAs("save", 0); } },
+		{ 410, TryBadSaves },
+		{ 800, []() { LoadSlot(0); } },
+		{ 830, []() { SaveAs("save after loading", 3); } },
+		{ 1500, StartNewGame },
+		{ 1700, []() { FillWorld(1); } },
+		{ 1900, []() { SaveAs("save over the first", 0); } },
+		{ 2100, []() { LoadSlot(3); } }, // that of the earlier game
+		{ 2500, DeleteSave }
+	};
 	CheckSavesFolder();
-	switch(gFrame){
-	case 150:
-		FillWorld(0);
-		break;
-	case 400:
-		StepOut();
-		NoteSave("save", PcSaveHelper.SaveSlot(0), 0);
-		break;
-	case 410: {
-		std::vector<uint8> data = ReadSlot(0);
-		if(data.size() > 60000){
-			WriteSlot(1, data, 50000); // cut off
-			data[40000] ^= 0x55;
-			WriteSlot(2, data, data.size()); // broken
-		}
-		PcSaveHelper.PopulateSlotInfo();
-		for(int32 i = 1; i <= SLOT_COUNT; i++)
-			gSavesHash = gSavesHash*31 + Slots[i];
-		LoadSlot(1);
-		LoadSlot(2);
-		LoadSlot(5); // empty
-		break;
-	}
-	case 800:
-		LoadSlot(0);
-		break;
-	case 830:
-		StepOut();
-		NoteSave("save after loading", PcSaveHelper.SaveSlot(3), 3);
-		break;
-	case 1500: // a new game
-		DMAudio.Service();
-		FrontEndMenuManager.m_bWantToRestart = true;
-		break;
-	case 1700:
-		FillWorld(1);
-		break;
-	case 1900:
-		StepOut();
-		NoteSave("save over the first", PcSaveHelper.SaveSlot(0), 0);
-		break;
-	case 2100:
-		LoadSlot(3); // that of the earlier game
-		break;
-	case 2500:
-		NoteSave("delete", PcSaveHelper.DeleteSlot(3), 3);
-		LoadSlot(3);
-		LoadSlot(0);
-		break;
-	}
+	for(const auto &act : acts)
+		if(gFrame == act.frame)
+			act.act();
 }
 
 } // namespace harness

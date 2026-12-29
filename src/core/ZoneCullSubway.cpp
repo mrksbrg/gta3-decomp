@@ -27,12 +27,11 @@ IsSubwayEntity(CEntity *e)
 	return e && e->bIsSubway;
 }
 
-void
-CCullZones::MarkSubwayAsInvisible(bool visible)
+static void
+MarkSubwayBuildings(bool visible)
 {
 	int i, n;
 	CEntity *e;
-	CVehicle *v;
 
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
@@ -40,6 +39,13 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 		if(IsSubwayEntity(e))
 			e->bIsVisible = visible;
 	}
+}
+
+static void
+MarkSubwayTreadables(bool visible)
+{
+	int i, n;
+	CEntity *e;
 
 	n = CPools::GetTreadablePool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
@@ -47,6 +53,17 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 		if(e && e->bIsSubway)
 			e->bIsVisible = visible;
 	}
+}
+
+void
+CCullZones::MarkSubwayAsInvisible(bool visible)
+{
+	int i, n;
+	CVehicle *v;
+
+	MarkSubwayBuildings(visible);
+
+	MarkSubwayTreadables(visible);
 
 	n = CPools::GetVehiclePool()->GetSize()-1;
 	for(i = n; i >= 0; i--){

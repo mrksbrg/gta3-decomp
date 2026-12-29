@@ -241,6 +241,62 @@ ReleaseKey(const LPARAM &lParam, const WPARAM &wParam)
 		_InputTranslateShiftKeyUpDown(&ks);
 }
 
+static void
+SetNewWindowSize(HWND window, LPARAM lParam)
+{
+	RECT			   *newPos = (LPRECT) lParam;
+	RECT				rect;
+
+	/* redraw window */
+
+	RedrawPlayingGame();
+
+	/* Manually resize window */
+	rect.left = rect.top = 0;
+	rect.bottom = newPos->bottom - newPos->top;
+	rect.right = newPos->right - newPos->left;
+
+	SetWindowPos(window, HWND_TOP, rect.left, rect.top,
+				 (rect.right - rect.left),
+				 (rect.bottom - rect.top), SWP_NOMOVE);
+}
+
+static void
+HandleActivation(WPARAM wParam, HWND window)
+{
+	switch ( gGameState )
+	{
+		case GS_LOGO_MPEG:
+		case GS_INTRO_MPEG:
+		{
+			ASSERT(pMC != nil);
+			
+			PauseOrResumeMovie(wParam, window);
+			
+			break;
+		}
+		
+		case GS_START_UP:
+		{
+			if ( !(BOOL)wParam && PSGLOBAL(fullScreen) ) // losing activation
+				startupDeactivate = TRUE;
+			
+			break;
+		}
+	}
+}
+
+static void
+HandleRemovedDevice(LPARAM lParam)
+{
+	PDEV_BROADCAST_HDR pDev = (PDEV_BROADCAST_HDR)lParam;
+	
+	if (pDev->dbch_devicetype != DBT_DEVTYP_VOLUME)
+		return;
+
+	OnAudioDriveRemoved(pDev);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -277,39 +333,13 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			 * as this can be disabled by the user, then if there is not enough 
 			 * memory things don't work.
 			 */
-			RECT			   *newPos = (LPRECT) lParam;
-			RECT				rect;
-
-			/* redraw window */
-
-			RedrawPlayingGame();
-
-			/* Manually resize window */
-			rect.left = rect.top = 0;
-			rect.bottom = newPos->bottom - newPos->top;
-			rect.right = newPos->right - newPos->left;
-
-			SetWindowPos(window, HWND_TOP, rect.left, rect.top,
-						 (rect.right - rect.left),
-						 (rect.bottom - rect.top), SWP_NOMOVE);
+			SetNewWindowSize(window, lParam);
 
 			return 0L;
 		}
 
 		case WM_LBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-
 		case WM_RBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-		
 		case WM_MBUTTONDOWN:
 		{
 			SetCapture(window);
@@ -318,6 +348,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_MOUSEWHEEL:
+		case WM_TIMER:
 		{
 			return 0L;
 		}
@@ -337,19 +368,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_LBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-
 		case WM_RBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-		
 		case WM_MBUTTONUP:
 		{
 			ReleaseCapture();
@@ -380,13 +399,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_SYSKEYDOWN:
 		{
-			RsKeyCodes ks;
-			
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYDOWN, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			PressKey(lParam, wParam);
 
 #ifdef FIX_BUGS
 			break;
@@ -397,13 +410,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_SYSKEYUP:
 		{
-			RsKeyCodes ks;
-
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYUP, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			ReleaseKey(lParam, wParam);
 
 #ifdef FIX_BUGS
 			break;
@@ -418,35 +425,11 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			if ( CHarness::IsActive() )
 				return 0L; // focus changes are the user's, not the run's: no pad clearing
 #endif
-			switch ( gGameState )
-			{
-				case GS_LOGO_MPEG:
-				case GS_INTRO_MPEG:
-				{
-					ASSERT(pMC != nil);
-					
-					PauseOrResumeMovie(wParam, window);
-					
-					break;
-				}
-				
-				case GS_START_UP:
-				{
-					if ( !(BOOL)wParam && PSGLOBAL(fullScreen) ) // losing activation
-						startupDeactivate = TRUE;
-					
-					break;
-				}
-			}
+			HandleActivation(wParam, window);
 			
 			CPad::GetPad(0)->Clear(false);
 			CPad::GetPad(1)->Clear(false);
 			
-			return 0L;
-		}
-		
-		case WM_TIMER:
-		{
 			return 0L;
 		}
 		
@@ -477,12 +460,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		{
 			if( wParam == DBT_DEVICEREMOVECOMPLETE )
 			{
-				PDEV_BROADCAST_HDR pDev = (PDEV_BROADCAST_HDR)lParam;
-				
-				if (pDev->dbch_devicetype != DBT_DEVTYP_VOLUME)
-					break;
-
-				OnAudioDriveRemoved(pDev);
+				HandleRemovedDevice(lParam);
 			}
 			
 			break;

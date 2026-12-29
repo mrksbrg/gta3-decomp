@@ -101,14 +101,8 @@ CFileLoader::ReloadPaths(const char *filename)
 			FindPathSection(line, section);
 		} else if (isLine3(line, 'e','n','d')) {
 			section = NONE;
-		} else {
-			switch (section) {
-				case PATH:
-					LoadPathLine(line, id, pathType, pathIndex);
-					break;
-				default:
-					break;
-			}
+		} else if (section == PATH) {
+			LoadPathLine(line, id, pathType, pathIndex);
 		}
 	}
 	CFileMgr::CloseFile(fd);

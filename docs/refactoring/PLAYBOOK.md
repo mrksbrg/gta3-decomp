@@ -83,6 +83,9 @@ Each bump is a missing function.
    changes by that one declaration only, so size and layout of the class stay, and every file
    that includes it has the same preprocessed text apart from that line. Take a name that occurs nowhere else under
    `src/` or `vendor/`. It counts as a new helper in every check (`members.py`).
+   Code that stands under an `#if` inside the function may move with it: then the declaration, the new function and
+   every call of it stand under exactly the same `#if`, and the header changes by three lines, `#ifdef X`, the
+   declaration and `#endif`. In a header where the campaign has put such a block already, the line may join it.
 3. Pass every variable it reads as a parameter. Return the single value it produces.
 4. A block may write at most **two** outer variables that the function uses afterwards: both
    passed by reference, or one returned and one by reference. A buffer that the caller hands over
@@ -556,6 +559,44 @@ or the new code would read a field behind a pointer for every input, where the o
 **every** value of the input, up to 2^32, and shows that it notices each row if its label or its constant is wrong.
 **A lane without that compiler** has only the first half before its commit; the round runs the program and undoes the step if it differs. A function that the played
 build leaves out has only the comparison of the texts, on every computer, and the commit says so.
+
+---
+
+## Recipe L - Row Table
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 29 December 2026.
+
+**Use when:** each case of a `switch`, or each line of a chain of name comparisons, does the same with other constants, and there is more than one of them per case.
+One constant per case: Recipe W.
+
+**How:** a struct with the label first, one row per label, constants copied word for word, and a loop that looks for the row:
+
+```cpp
+static const tWetSurface aWetSurfaces[] = {
+	{ SURFACE_TARMAC, 0.25f },
+	{ SURFACE_GRASS, 0.4f },
+};
+...
+	for(const tWetSurface &surface : aWetSurfaces)
+		if(surface.surfaceType == surfaceType)
+			return 1.0f - CWeather::WetRoads*surface.slipperiness;
+
+	return 1.0f;
+```
+
+The code behind the loop is the old `default`. Names keep their order. A table of texts by number may stand in front of a smaller switch
+(`message = aMessages[choice]`), if the number comes from `CGeneral::GetRandomNumber() % N`.
+
+**Not when** a case runs on into the next one, is left from its middle or holds a `goto`, or a value is no constant.
+
+**The check:** `rowtable.py` writes down for each label what the old code runs up to the end of the function, and what the new code runs with the constants of that
+row; they have to be the same, word for word, also for everything else, for every way to choose the `#if` lines. On Windows the compiler also confirms that the table
+is made of constants and that no constant changes its type or value on its way. **What it does not prove:** it does not run the code, and the compiled code is another one than before, so every step plays all
+test games and stands in the list for playing by hand if no game runs its lines. Without the Windows compiler, and for a file that the Windows build leaves
+out, only the texts are compared: types and values that the table could change are checked before the round.
+
+**Planted faults** (29 December 2026): two values of a row swapped, a row left out, rows exchanged, a value of another row, a wrong value for everything else,
+names in another order, and a value that the old code left alone in one case, planted in 13 drafted steps: 2153 of 2153 refused by the comparison of the texts.
 
 ---
 
@@ -1190,3 +1231,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-28 18:57 | win | Recipes J (*Command Table*), W (*Value Table*) and O (*One of These*), each with a check of its own (`commandtable.py`, `constants.py`, `oneof.py`), which `step.py` and every round ask through `own.py`. For all lanes. In `new-recipes.md` J is called H, a letter that was taken. | The owner's decision of 28 December 2026. Drafts of J and W on 19 files and of O on 14 played the same in 188 of 188 games. The checks refuse all planted faults, and one draft of W that would read a field more often than before. |
 | 2026-12-28 20:12 | win | Recipes V (*Shared Values*) and R (*Results in a Struct*), for all lanes. Their check is `taken.py` with `logic.py`, asked by `step.py` and every round in addition to all else. `logic.py` also looks into functions that take a variable by a reference: do they only read it, or give it a new value first? | The owner's decision of 28 December 2026. Both drafts of lane mac pass, one of them after point 4 of Recipe R. 25 planted faults are refused: fields unset, swapped, read too early, or changed and not brought back. |
 | 2026-12-29 02:30 | win | Seven more runs, 195 in all: s133 (`echoes`), s135 (`input=debugmenu`), s137 (`questions`), s138 (`mishaps`), s139 (`sky`), s140 and s141 (`garagekinds`); the state file has three more columns (`streaming`, `sounds`, `fades`). All 55 planted faults showed. The original was recorded anew, each game twice and once with delays, and the game with every step up to round 55 plays the seven new ones the same. s134 (`input=messages`) and s136 (`widgets`) stay out: the original game itself crashed once in each and not again in 360 plays, a fault that nobody understands yet. So a crash in a menu or with a joystick need not be a step's fault: play the original, too, before blaming one. **After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too**: the new recordings need the new driver. |
+| 2026-12-29 06:49 | win | `members.py`: a new member function may be declared under an `#if`, if the code it took stood under that `#if`: declaration, definition and every call under exactly the same one (Recipes C and E). | Asked for by lane lap1: steps in `FrontendButtons.cpp` and `FrontendBackground.cpp`. Tested with another, a missing and a reversed condition at each of the three places. |  |

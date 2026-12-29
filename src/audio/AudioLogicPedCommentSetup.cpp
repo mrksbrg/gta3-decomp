@@ -126,21 +126,21 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 			return;
 
 		maxDist = PED_COMMENT_MAX_DIST;
-	} else {
-		if (!SetupCommentOfNobody(this, sound, maxDist, pedComment))
-			return;
+	} else if (!SetupCommentOfNobody(this, sound, maxDist, pedComment)) {
+		return;
 	}
 
-	if (params.m_fDistance < SQR(maxDist)) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		if (sound != SOUND_PAGER) {
-			QueuePedComment(this, sound, maxDist, pedComment);
-		}
-#ifdef GTA_PS2
-		else {
-			m_sQueueSample.m_nVolume = MAX_VOLUME;
-			pedComment.m_nLoadingTimeout = 40;
-		}
-#endif
+	if (!(params.m_fDistance < SQR(maxDist)))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	if (sound != SOUND_PAGER) {
+		QueuePedComment(this, sound, maxDist, pedComment);
 	}
+#ifdef GTA_PS2
+	else {
+		m_sQueueSample.m_nVolume = MAX_VOLUME;
+		pedComment.m_nLoadingTimeout = 40;
+	}
+#endif
 }

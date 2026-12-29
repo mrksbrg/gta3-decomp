@@ -142,30 +142,36 @@ IsPedNotDrawnHere(CEntity *e)
 	return false;
 }
 
+static bool
+IsEntityNotDrawn(CEntity *e)
+{
+#ifndef MASTER
+	if(gbShowCollisionPolys){
+		if(!e->IsVehicle()){
+			CCollision::DrawColModel_Coloured(e->GetMatrix(), *CModelInfo::GetColModel(e->GetModelIndex()), e->GetModelIndex());
+			return true;
+		}
+	}else if(e->IsBuilding()){
+		return IsBuildingSwitchedOff(e);
+	}else
+#endif
+	if(e->IsPed()){
+		return IsPedNotDrawnHere(e);
+	}
+#ifndef MASTER
+	else if(IsObjectOrVehicleSwitchedOff(e))
+		return true;
+#endif
+	return false;
+}
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
 	bool resetLights;
 
-#ifndef MASTER
-	if(gbShowCollisionPolys){
-		if(!e->IsVehicle()){
-			CCollision::DrawColModel_Coloured(e->GetMatrix(), *CModelInfo::GetColModel(e->GetModelIndex()), e->GetModelIndex());
-			return;
-		}
-	}else if(e->IsBuilding()){
-		if(IsBuildingSwitchedOff(e))
-			return;
-	}else
-#endif
-	if(e->IsPed()){
-		if(IsPedNotDrawnHere(e))
-			return;
-	}
-#ifndef MASTER
-	else if(IsObjectOrVehicleSwitchedOff(e))
+	if(IsEntityNotDrawn(e))
 		return;
-#endif
 
 	PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());
 

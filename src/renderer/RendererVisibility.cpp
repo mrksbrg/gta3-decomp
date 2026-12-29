@@ -219,21 +219,18 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		if(CClock::GetIsTimeInRange(ti->GetTimeOn(), ti->GetTimeOff())){
 			// don't fade in, or between time objects
 			ShowAtFullAlpha(ti, other);
-		}else{
+		}else if(CANTIMECULL){
 			// Hide if possible
-			if(CANTIMECULL)
-				return VIS_INVISIBLE;
+			return VIS_INVISIBLE;
+		}else{
 			// can't cull, so we'll try to draw this one, but don't request
 			// it since what we really want is the other one.
 			request = false;
 		}
-	}else{
-		if (mi->GetModelType() != MITYPE_SIMPLE) {
-			return SetupClumpVisibility(ent);
-		}
-		if(IsTemporaryObject(ent)){
-			return SetupTemporaryObject(ent);
-		}
+	}else if (mi->GetModelType() != MITYPE_SIMPLE) {
+		return SetupClumpVisibility(ent);
+	}else if(IsTemporaryObject(ent)){
+		return SetupTemporaryObject(ent);
 	}
 
 	// Simple ModelInfo

@@ -331,29 +331,41 @@ HasNoSteeringAnim(CPed *ped)
 }
 
 static void
+SteerToRightSide(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (lDriveAssoc)
+		lDriveAssoc->blendAmount = 0.0f;
+
+	if (rDriveAssoc)
+		rDriveAssoc->blendAmount = Clamp(steerAngle * -100.0f / 61.0f, 0.0f, 1.0f);
+	else if (ped->m_pMyVehicle->bLowVehicle)
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT_LO);
+	else
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT);
+}
+
+static void
+SteerToLeftSide(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (rDriveAssoc)
+		rDriveAssoc->blendAmount = 0.0f;
+
+	if (lDriveAssoc)
+		lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
+	else if (ped->m_pMyVehicle->bLowVehicle)
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
+	else
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+}
+
+static void
 TurnSteeringWheel(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
 {
 	if (steerAngle <= 0.0f) {
-		if (lDriveAssoc)
-			lDriveAssoc->blendAmount = 0.0f;
-
-		if (rDriveAssoc)
-			rDriveAssoc->blendAmount = Clamp(steerAngle * -100.0f / 61.0f, 0.0f, 1.0f);
-		else if (ped->m_pMyVehicle->bLowVehicle)
-			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT_LO);
-		else
-			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT);
+		SteerToRightSide(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 
 	} else {
-		if (rDriveAssoc)
-			rDriveAssoc->blendAmount = 0.0f;
-
-		if (lDriveAssoc)
-			lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
-		else if (ped->m_pMyVehicle->bLowVehicle)
-			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
-		else
-			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+		SteerToLeftSide(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 	}
 }
 
@@ -367,10 +379,16 @@ GetDriveByAnim(CPed *ped)
 	return driveByAssoc;
 }
 
+static bool
+CanLookBehindInCar(CAnimBlendAssociation *lbAssoc)
+{
+	return !IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f);
+}
+
 static void
 LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
 {
-	if (!IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
+	if (CanLookBehindInCar(lbAssoc)) {
 		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
 	}
 }
@@ -388,6 +406,24 @@ HasNotSatDown(CAnimBlendAssociation *sitAssoc)
 }
 
 // returns true when the ped is to be removed
+static void
+HoldSteeringWheelStraight(CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (lDriveAssoc)
+		lDriveAssoc->blendAmount = 0.0f;
+	if (rDriveAssoc)
+		rDriveAssoc->blendAmount = 0.0f;
+}
+
+static void
+StopLookingBehind(CAnimBlendAssociation *lbAssoc)
+{
+	if (lbAssoc &&
+		IsLookingLeftInCar()) {
+		lbAssoc->blendDelta = -1000.0f;
+	}
+}
+
 static bool
 DriveInCar(CPed *ped)
 {
@@ -438,21 +474,14 @@ DriveInCar(CPed *ped)
 		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
 		lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
 
-		if (lbAssoc &&
-			IsLookingLeftInCar()) {
-			lbAssoc->blendDelta = -1000.0f;
-		}
+		StopLookingBehind(lbAssoc);
 	}
 
 	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
 
 	if (HasToLookAhead(ped, driveByAssoc)) {
 		if (steerAngle == 0.0f || driveByAssoc) {
-			if (lDriveAssoc)
-				lDriveAssoc->blendAmount = 0.0f;
-			if (rDriveAssoc)
-				rDriveAssoc->blendAmount = 0.0f;
-
+			HoldSteeringWheelStraight(lDriveAssoc, rDriveAssoc);
 		} else {
 			TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 		}
@@ -570,15 +599,21 @@ CollideWith(CPed *ped, CEntity *collidingEnt)
 	}
 }
 
+static bool
+CanBePushed(CPed *ped)
+{
+	return !ped->bIsInTheAir && ped->m_nPedState != PED_JUMP
+#ifdef VC_PED_PORTS
+		&& ped->m_fDamageImpulse > 0.0f
+#endif
+		;
+}
+
 static void
 PushOutOfCollision(CPed *ped)
 {
 	CVector forceDir;
-	if (!ped->bIsInTheAir && ped->m_nPedState != PED_JUMP
-#ifdef VC_PED_PORTS
-		&& ped->m_fDamageImpulse > 0.0f
-#endif
-		) {
+	if (CanBePushed(ped)) {
 
 		forceDir = ped->m_vecDamageNormal;
 		forceDir.z = 0.0f;
@@ -944,15 +979,21 @@ IsOnOtherIsland(CPed *ped)
 	return ped->m_nZoneLevel > LEVEL_GENERIC && ped->m_nZoneLevel != CCollision::ms_collisionInMemory;
 }
 
+static bool
+HasNoCollision(CPed *ped, CEntity *collidingEnt)
+{
+#ifndef VC_PED_PORTS
+	return !ped->bUsesCollision || ped->m_fDamageImpulse <= 0.0f || ped->m_nPedState == PED_DIE || !collidingEnt;
+#else
+	return !ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && (!ped->IsPlayer() || !ped->bIsStuck)) || ped->m_nPedState == PED_DIE;
+#endif
+}
+
 static void
 CheckForCollision(CPed *ped)
 {
 	CEntity *collidingEnt = ped->m_pDamageEntity;
-#ifndef VC_PED_PORTS
-	if (!ped->bUsesCollision || ped->m_fDamageImpulse <= 0.0f || ped->m_nPedState == PED_DIE || !collidingEnt) {
-#else
-	if (!ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && (!ped->IsPlayer() || !ped->bIsStuck)) || ped->m_nPedState == PED_DIE) {
-#endif
+	if (HasNoCollision(ped, collidingEnt)) {
 		ped->bHitSomethingLastFrame = false;
 		UpdateTimerWithoutCollision(ped);
 	} else {

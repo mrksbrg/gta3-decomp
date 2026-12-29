@@ -404,6 +404,17 @@ SetVersionTextStyle(void)
 	CFont::SetBackGroundOnlyTextOff();
 	CFont::SetColor(CRGBA(255, 108, 0, 255));
 }
+
+static void
+PrintVersionText(wchar *ver)
+{
+	SetVersionTextStyle();
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_SCALE_X(10.0f), SCREEN_SCALE_Y(10.0f), ver);
+#else
+	CFont::PrintString(10.0f, 10.0f, ver);
+#endif
+}
 #endif
 
 static int32
@@ -473,6 +484,31 @@ DisplayPosition(bool bDisplayRate)
 #endif
 }
 
+static void
+DisplayPositionIfWanted(bool bDisplayPosn, bool bDisplayRate)
+{
+	if ( bDisplayPosn || bDisplayRate )
+	{
+		DisplayPosition(bDisplayRate);
+	}
+}
+
+static void
+CountFramesPerSecond(void)
+{
+	FrameSamples++;
+#ifdef FIX_BUGS
+	// this is inaccurate with over 1000 fps
+	static uint32 PreviousTimeInMillisecondsPauseMode = 0;
+	FramesPerSecondCounter += (CTimer::GetTimeInMillisecondsPauseMode() - PreviousTimeInMillisecondsPauseMode) / 1000.0f; // convert to seconds
+	PreviousTimeInMillisecondsPauseMode = CTimer::GetTimeInMillisecondsPauseMode();
+	FramesPerSecond = FrameSamples / FramesPerSecondCounter;
+#else
+	FramesPerSecondCounter += 1000.0f / CTimer::GetTimeStepNonClippedInMilliseconds();	
+	FramesPerSecond = FramesPerSecondCounter / FrameSamples;
+#endif
+}
+
 void
 DisplayGameDebugText()
 {
@@ -538,35 +574,17 @@ DisplayGameDebugText()
 	CFont::SetScale(SCREEN_SCALE_X(0.5f), SCREEN_SCALE_Y(0.5f));
 #endif
 
-	SetVersionTextStyle();
-#ifdef FIX_BUGS
-	CFont::PrintString(SCREEN_SCALE_X(10.0f), SCREEN_SCALE_Y(10.0f), ver);
-#else
-	CFont::PrintString(10.0f, 10.0f, ver);
-#endif
+	PrintVersionText(ver);
 	}
 #endif // #ifdef DRAW_GAME_VERSION_TEXT
 
-	FrameSamples++;
-#ifdef FIX_BUGS
-	// this is inaccurate with over 1000 fps
-	static uint32 PreviousTimeInMillisecondsPauseMode = 0;
-	FramesPerSecondCounter += (CTimer::GetTimeInMillisecondsPauseMode() - PreviousTimeInMillisecondsPauseMode) / 1000.0f; // convert to seconds
-	PreviousTimeInMillisecondsPauseMode = CTimer::GetTimeInMillisecondsPauseMode();
-	FramesPerSecond = FrameSamples / FramesPerSecondCounter;
-#else
-	FramesPerSecondCounter += 1000.0f / CTimer::GetTimeStepNonClippedInMilliseconds();	
-	FramesPerSecond = FramesPerSecondCounter / FrameSamples;
-#endif
+	CountFramesPerSecond();
 	
 	ResetFrameCounter();
   
 	ToggleDebugDisplays(bDisplayPosn, bDisplayRate);
 	
-	if ( bDisplayPosn || bDisplayRate )
-	{
-		DisplayPosition(bDisplayRate);
-	}
+	DisplayPositionIfWanted(bDisplayPosn, bDisplayRate);
 }
 #endif
 

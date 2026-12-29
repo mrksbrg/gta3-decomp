@@ -53,6 +53,7 @@ public:
 	static uint8 GetExplosionType(uint8 id);
 	static CVector *GetExplosionPosition(uint8 id);
 	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
+	static int FindFreeExplosion(void);
 	static void Update();
 	void SpreadAndFade(RwRGBA &color);
 	void HurtAfterDelay();

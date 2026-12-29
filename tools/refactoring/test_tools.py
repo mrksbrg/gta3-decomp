@@ -2225,6 +2225,54 @@ class Members(unittest.TestCase):
             found = self.look(**kw)
             self.assertIn(why, found if isinstance(found, str) else "accepted %s" % found, kw)
 
+    def test_a_helper_whose_code_stood_under_an_if(self):
+        """Declaration, definition and every call under exactly the same #if."""
+        old = self.OLD.replace(self.BODY, "#ifdef PADS\n" + self.BODY + "#endif\n")
+        new = self.NEW.replace(self.HELPER, "#ifdef PADS\n" + self.HELPER + "#endif\n").replace("\tDrawRow();\n", "#ifdef PADS\n\tDrawRow();\n#endif\n")
+        put = lambda first, last="#endif\n", more="", was=self.HEAD: was.replace(self.LINE, self.LINE + first + "\tvoid DrawRow();\n" + more + last)  # noqa: E731
+        good, ok = put("#ifdef PADS\n"), [("CMenu", "DrawRow", 13)]
+        self.assertEqual(self.look(head=good, old=old, new=new), ok)
+        self.assertEqual(self.look(head=put("#if defined(PADS)\n"), old=old, new=new), ok, "the same in other words")
+        for why, kw in (
+                ("give it exactly the same", dict(head=put("#ifdef OTHER\n"))),
+                ("give it exactly the same", dict(head=put("", ""))),
+                ("give it exactly the same", dict(head=put("#ifndef PADS\n"))),
+                ("give it exactly the same", dict(head=put("#if defined(PADS) || defined(MORE)\n"))),
+                ("nothing else", dict(head=put("#ifdef PADS\n#ifdef MORE\n", "#endif\n#endif\n"))),
+                # the definition
+                ("exactly those of all its calls", dict(new=new.replace("#ifdef PADS\n" + self.HELPER, "#ifdef OTHER\n" + self.HELPER))),
+                ("exactly those of all its calls", dict(new=new.replace("#ifdef PADS\n" + self.HELPER, "#ifndef PADS\n" + self.HELPER))),
+                ("under other #if conditions", dict(new=new.replace("#ifdef PADS\n" + self.HELPER + "#endif\n", self.HELPER))),
+                # the calls
+                ("exactly those of all its calls", dict(new=new.replace("#ifdef PADS\n\tDrawRow();\n#endif\n", "\tDrawRow();\n"))),
+                ("exactly those of all its calls", dict(new=new.replace("#ifdef PADS\n\tDrawRow", "#ifndef PADS\n\tDrawRow"))),
+                ("exactly those of all its calls", dict(new=new.replace("#ifdef PADS\n\tDrawRow();\n", "#ifdef PADS\n\tDrawRow();\n#else\n\tDrawRow();\n"))),
+                ("exactly those of all its calls", dict(new=new.replace("\tGo();", "\tDrawRow();\n\tGo();"))),
+                # the header changes by nothing else
+                ("nothing else", dict(head=put("#ifdef PADS\n", more="\tint m_nMore;\n"))),
+                ("nothing else", dict(head=put("#ifdef PADS\n", more="\tvoid DrawAll();\n"))),
+                ("nothing else", dict(head=put("#ifdef PADS\n", "#else\n\tint m_nMore;\n#endif\n"))),
+                ("nothing else", dict(head=good.replace("int m_nRow", "long m_nRow"))),
+                ("may not be virtual", dict(head=good.replace("\tvoid DrawRow", "\tvirtual void DrawRow"))),
+                ("next to the function", dict(head=self.HEAD.replace("\tint Fade(int a);\n", "\tint Fade(int a);\n#ifdef PADS\n\tvoid DrawRow();\n#endif\n")))):
+            found = self.look(**dict(dict(head=good, old=old, new=new), **kw))
+            self.assertIn(why, found if isinstance(found, str) else "accepted %s" % found, kw)
+        # code under no #if gets no #if in the header
+        self.assertIn("under other #if", self.look(head=good))
+        # a block that is there already
+        was = self.HEAD.replace(self.LINE, self.LINE + "#ifdef PADS\n\tvoid First();\n#endif\n")
+        inside = was.replace("\tvoid First();\n", "\tvoid First();\n\tvoid DrawRow();\n")
+        ends = was.replace("\tvoid First();\n#endif\n", "\tvoid First();\n#endif\n#ifdef PADS\n\tvoid DrawRow();\n#endif\n")
+        for head in (inside, ends):
+            self.assertIn("next to the function", self.look(was=was, head=head, old=old, new=new), "nobody says that First() is a helper")
+            got = self.in_another_lane(head, was, new=new, old=old)
+            self.assertEqual((got["C"], got["E"]), (None, None), head)
+        got = self.in_another_lane(good, new=new, old=old)
+        self.assertEqual((got["C"], got["E"]), (None, None))
+        self.assertIn("is win's", got["D"])
+        for head in (put("#ifdef PADS\n", was=was), put("#ifdef OTHER\n"), put("", ""), put("#ifndef PADS\n"), was.replace("\tvoid First();\n", "\tvoid DrawRow();\n\tvoid First();\n")):
+            self.assertIn("is win's", self.in_another_lane(head, was if "First" in head else None, new=new, old=old)["E"] or "accepted", head)
+
     def test_private_where_the_class_has_private_functions(self):
         was = self.HEAD.replace("\tint Fade(int a);\n", "private:\n\tint m_nSecret;\n\tint Fade(int a);\npublic:\n")
         self.assertIn("so the helper is private", self.look(was=was))
@@ -2249,11 +2297,11 @@ class Members(unittest.TestCase):
         for word in ("m_open", "m_flag", "m_own"):
             self.assertIn("make it a static function", self.look(new=new.replace("m_type", word), was=child % "CTop", others={"src/v/Top.h": top}), word)
 
-    def in_another_lane(self, head, was=None, function="CMenu::Draw", new=None):
+    def in_another_lane(self, head, was=None, function="CMenu::Draw", new=None, old=None):
         """step.py's scope, with the header another lane's."""
         import step
         was = was or self.HEAD
-        texts = {"src/v/Menu.cpp": (self.OLD, new or self.NEW), "src/v/Menu.h": (was, head)}
+        texts = {"src/v/Menu.cpp": (old or self.OLD, new or self.NEW), "src/v/Menu.h": (was, head)}
         members.SEEN.clear()
         with mock.patch.object(step, "owners", lambda: {"src/v/Menu.cpp": "lap1", "src/v/Menu.h": "win"}), mock.patch.object(machine, "LANE", "lap1"), \
                 mock.patch.object(guard, "before_after", lambda f, base="HEAD": texts[f]), mock.patch.object(splits, "text_of", lambda f, tip=None: texts[f][1]), \

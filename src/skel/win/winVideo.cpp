@@ -131,6 +131,21 @@ HasMemoryForVideoMode(const RwVideoMode &vm)
 		|| (_dwMemTotalVideo - vm.depth * vm.height * vm.width / 8) > (12 * 1024 * 1024);
 }
 
+static bool
+IsSmallestVideoMode(const RwVideoMode &vm)
+{
+	return vm.width == 640
+		&& vm.height == 480;
+}
+
+static bool
+IsOfferedVideoMode(const RwVideoMode &vm)
+{
+	return IsVideoModeLargeEnough(vm)
+		&& IsSmallestVideoMode(vm)
+		|| HasMemoryForVideoMode(vm)/*12 MB*/;
+}
+
 RwChar **_psGetVideoModeList()
 {
 	RwInt32 numModes;
@@ -153,10 +168,7 @@ RwChar **_psGetVideoModeList()
 		
 		if ( vm.flags & rwVIDEOMODEEXCLUSIVE )
 		{
-			if (   IsVideoModeLargeEnough(vm)
-				&& (vm.width == 640
-				&& vm.height == 480) 
-				|| HasMemoryForVideoMode(vm)/*12 MB*/ )
+			if ( IsOfferedVideoMode(vm) )
 			{
 				_VMList[i] = (RwChar*)RwCalloc(100, sizeof(RwChar));
 				rwsprintf(_VMList[i],"%lu X %lu X %lu", vm.width, vm.height, vm.depth);
@@ -348,6 +360,14 @@ IsBetterFit(RwInt32 value, RwInt32 best, RwInt32 wanted)
 	return value >= best && value <= wanted;
 }
 
+static bool
+IsBetterMode(const RwVideoMode &vm, RwInt32 bestWidth, RwInt32 bestHeight, RwInt32 bestDepth)
+{
+	return IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
+		IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
+		IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth);
+}
+
 static RwInt32
 FindBestFullscreenMode(RwVideoMode &vm)
 {
@@ -361,9 +381,7 @@ FindBestFullscreenMode(RwVideoMode &vm)
 		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)) {
 			bestWndMode = GcurSelVM;
 		// try the largest one that isn't larger than what we wanted
-		} else if (IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
-				IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
-				IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth)){
+		} else if (IsBetterMode(vm, bestWidth, bestHeight, bestDepth)){
 			bestWidth = vm.width;
 			bestHeight = vm.height;
 			bestDepth = vm.depth;
@@ -431,6 +449,29 @@ TakeSizeOfWindow(RECT &rect)
 	RsGlobal.maximumHeight = rect.bottom;
 	RsGlobal.width = rect.right;
 	RsGlobal.height = rect.bottom;
+}
+#endif
+
+static void
+TakeSizeOfScreen(const RwVideoMode &vm)
+{
+	RsGlobal.maximumWidth = vm.width;
+	RsGlobal.maximumHeight = vm.height;
+	RsGlobal.width = vm.width;
+	RsGlobal.height = vm.height;
+}
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+KeepChosenVideoMode(const RwVideoMode &vm)
+{
+	if (FrontEndMenuManager.m_nPrefsWindowed)
+		GcurSelVM = bestWndMode;
+
+	// Now GcurSelVM is 0 but vm has sizes(and fullscreen flag) of the video mode we want, that's why we changed the rwVIDEOMODEEXCLUSIVE conditions below
+	FrontEndMenuManager.m_nPrefsWidth = vm.width;
+	FrontEndMenuManager.m_nPrefsHeight = vm.height;
+	FrontEndMenuManager.m_nPrefsDepth = vm.depth;
 }
 #endif
 
@@ -505,13 +546,7 @@ psSelectDevice()
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
 #ifdef IMPROVED_VIDEOMODE
-	if (FrontEndMenuManager.m_nPrefsWindowed)
-		GcurSelVM = bestWndMode;
-
-	// Now GcurSelVM is 0 but vm has sizes(and fullscreen flag) of the video mode we want, that's why we changed the rwVIDEOMODEEXCLUSIVE conditions below
-	FrontEndMenuManager.m_nPrefsWidth = vm.width;
-	FrontEndMenuManager.m_nPrefsHeight = vm.height;
-	FrontEndMenuManager.m_nPrefsDepth = vm.depth;
+	KeepChosenVideoMode(vm);
 #endif
 
 #ifndef PS2_MENU
@@ -540,10 +575,7 @@ psSelectDevice()
 	if (vm.flags & rwVIDEOMODEEXCLUSIVE)
 #endif
 	{
-		RsGlobal.maximumWidth = vm.width;
-		RsGlobal.maximumHeight = vm.height;
-		RsGlobal.width = vm.width;
-		RsGlobal.height = vm.height;
+		TakeSizeOfScreen(vm);
 		
 		PSGLOBAL(fullScreen) = TRUE;
 
