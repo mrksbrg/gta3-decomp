@@ -526,6 +526,21 @@ LookAtTaxi(CPed *ped)
 }
 #endif
 
+static void
+PlayRandomStuckAnim(CPed *ped)
+{
+	AnimationId animToPlay;
+
+	animToPlay = GetRandomStuckAnim();
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+
+	if (animToPlay == ANIM_STD_TURN180)
+		animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(1500, 5000);
+}
+
 void
 CPed::Wait(void)
 {
@@ -600,16 +615,7 @@ CPed::Wait(void)
 				}
 			}
 
-			AnimationId animToPlay;
-
-			animToPlay = GetRandomStuckAnim();
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
-
-			if (animToPlay == ANIM_STD_TURN180)
-				animAssoc->SetFinishCallback(FinishedWaitCB, this);
-
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(1500, 5000);
+			PlayRandomStuckAnim(this);
 			break;
 
 		case WAITSTATE_LOOK_ABOUT:
