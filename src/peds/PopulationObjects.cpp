@@ -133,6 +133,12 @@ GetLastSectorX(CDummyObject *dummy, float radius)
 	return maxX;
 }
 
+static bool
+IsTouchedForFirstTime(CVehicle *veh, const CVUVECTOR &colCentre, const float &colRadius)
+{
+	return veh->m_scanCode != CWorld::GetCurrentScanCode() && veh->GetIsTouching(colCentre, colRadius);
+}
+
 bool
 CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 {
@@ -163,23 +169,19 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 
 			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode; ptrNode = ptrNode->next) {
 				CVehicle *veh = (CVehicle*)ptrNode->item;
-				if (veh->m_scanCode != CWorld::GetCurrentScanCode()) {
-					if (veh->GetIsTouching(colCentre, colRadius)) {
-						veh->m_scanCode = CWorld::GetCurrentScanCode();
-						if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
-							return false;
-					}
+				if (IsTouchedForFirstTime(veh, colCentre, colRadius)) {
+					veh->m_scanCode = CWorld::GetCurrentScanCode();
+					if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
+						return false;
 				}
 			}
 
 			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP].first; ptrNode; ptrNode = ptrNode->next) {
 				CVehicle *veh = (CVehicle*)ptrNode->item;
-				if (veh->m_scanCode != CWorld::GetCurrentScanCode()) {
-					if (veh->GetIsTouching(colCentre, colRadius)) {
-						veh->m_scanCode = CWorld::GetCurrentScanCode();
-						if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
-							return false;
-					}
+				if (IsTouchedForFirstTime(veh, colCentre, colRadius)) {
+					veh->m_scanCode = CWorld::GetCurrentScanCode();
+					if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
+						return false;
 				}
 			}
 		}
