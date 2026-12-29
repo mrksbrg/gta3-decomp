@@ -98,6 +98,16 @@ MakeDryIce(CParticleObject *pobj, tParticleType particleType)
 }
 
 static void
+OpenHydrant(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
+	SetEffectRate(pobj, 4, 1, 0);
+	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
+	pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
+	CAudioHydrant::Add(pobj);
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -135,11 +145,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_FIRE_HYDRANT:
 		{
-			pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
-			SetEffectRate(pobj, 4, 1, 0);
-			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
-			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
-			CAudioHydrant::Add(pobj);
+			OpenHydrant(pobj);
 			break;
 		}
 		
