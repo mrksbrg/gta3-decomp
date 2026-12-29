@@ -78,6 +78,14 @@ GiveGangWeapon(CCivilianPed *ped, ePedType pedType)
 	ped->SetCurrentWeapon(weapon);
 }
 
+static void
+PlacePed(CPed *ped, const CVector &coors)
+{
+	ped->SetPosition(coors);
+	ped->SetOrientation(0.0f, 0.0f, 0.0f);
+	CWorld::Add(ped);
+}
+
 CPed*
 CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 {
@@ -86,9 +94,7 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		case PEDTYPE_CIVFEMALE:
 		{
 			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			if (ms_bGivePedsWeapons) {
 				eWeaponType weapon = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_UNARMED, WEAPONTYPE_DETONATOR);
 				if (weapon != WEAPONTYPE_UNARMED) {
@@ -100,9 +106,7 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		case PEDTYPE_COP:
 		{
 			CCopPed *ped = new CCopPed((eCopType)miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			return ped;
 		}
 		case PEDTYPE_GANG1:
@@ -116,9 +120,7 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		case PEDTYPE_GANG9:
 		{
 			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 
 			GiveGangWeapon(ped, pedType);
 			return ped;
@@ -126,26 +128,20 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		case PEDTYPE_EMERGENCY:
 		{
 			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_EMERGENCY);
-		    ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			return ped;
 		}
 		case PEDTYPE_FIREMAN:
 		{
 			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_FIREMAN);
-		    ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			return ped;
 		}
 		case PEDTYPE_CRIMINAL:
 		case PEDTYPE_PROSTITUTE:
 		{
 			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			return ped;
 		}
 		default:
