@@ -701,6 +701,75 @@ CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
 	}
 }
 
+static bool
+IsGoingBackToGame(CMenuManager *menu)
+{
+#ifdef PS2_LIKE_MENU
+	return menu->m_nCurrScreen == MENUPAGE_PAUSE_MENU || bottomBarActive;
+#else
+	return menu->m_nCurrScreen == MENUPAGE_PAUSE_MENU;
+#endif
+}
+
+static bool
+IsOnFirstSavePage(CMenuManager *menu)
+{
+#ifdef PS2_SAVE_DIALOG
+	return menu->m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT || menu->m_nCurrScreen == MENUPAGE_SAVE;
+#else
+	return menu->m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT;
+#endif
+}
+
+static int
+GetPreviousPage(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded ? aScreens[menu->m_nCurrScreen].m_PreviousPage[1] : aScreens[menu->m_nCurrScreen].m_PreviousPage[0];
+}
+
+#ifdef PS2_LIKE_MENU
+static int
+GetOptionAfterHiddenBackButton(CMenuManager *menu, bool goUp)
+{
+	return goUp ? menu->m_nCurrOption - 1 : (aScreens[menu->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
+}
+#endif
+
+// returns true when nothing is left to process
+static bool
+GoBackToPreviousPage(CMenuManager *menu)
+{
+	menu->ResetHelperText();
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+	if (IsGoingBackToGame(menu)) {
+		LeavePauseMenu(menu);
+
+		// We're already resuming, we don't need further processing.
+#if defined(FIX_BUGS) || defined(PS2_LIKE_MENU)
+		return true;
+#endif
+	}
+	else if (IsOnFirstSavePage(menu)) {
+		menu->RequestFrontEndShutDown();
+	}
+	// It's now in ThingsToDoBeforeGoingBack()
+
+	int oldScreen = GetPreviousPage(menu);
+	int oldOption = menu->GetPreviousPageOption();
+
+	if (oldScreen != -1) {
+		menu->ThingsToDoBeforeGoingBack();
+
+		menu->ReturnToScreen(oldScreen, oldOption);
+
+		// We will go back for sure at this point, why process other things?!
+#ifdef FIX_BUGS
+		return true;
+#endif
+	}
+	return false;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -785,7 +854,7 @@ CMenuManager::ProcessButtonPresses(void)
 	// Hide back button
 #ifdef PS2_LIKE_MENU
 	if ((goUp || goDown) && IsOnHiddenBackButton(this))
-		m_nCurrOption = goUp ? m_nCurrOption - 1 : (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
+		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
 #endif
 
 	if (optionSelected) {
@@ -797,44 +866,8 @@ CMenuManager::ProcessButtonPresses(void)
 		ProcessOnOffMenuOptions();
 	}
 
-	if (goBack) {
-		ResetHelperText();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-#ifdef PS2_LIKE_MENU
-		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU || bottomBarActive) {
-#else
-		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU) {
-#endif
-			LeavePauseMenu(this);
-
-			// We're already resuming, we don't need further processing.
-#if defined(FIX_BUGS) || defined(PS2_LIKE_MENU)
-			return;
-#endif
-		}
-#ifdef PS2_SAVE_DIALOG
-		else if (m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT || m_nCurrScreen == MENUPAGE_SAVE) {
-#else
-		else if (m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT) {
-#endif
-			RequestFrontEndShutDown();
-		}
-		// It's now in ThingsToDoBeforeGoingBack()
-
-		int oldScreen = !m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0];
-		int oldOption = GetPreviousPageOption();
-
-		if (oldScreen != -1) {
-			ThingsToDoBeforeGoingBack();
-
-			ReturnToScreen(oldScreen, oldOption);
-
-			// We will go back for sure at this point, why process other things?!
-#ifdef FIX_BUGS
-			return;
-#endif
-		}
-	}
+	if (goBack && GoBackToPreviousPage(this))
+		return;
 
 #ifdef PS2_LIKE_MENU
 	if (bottomBarActive)

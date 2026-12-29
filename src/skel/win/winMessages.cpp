@@ -339,19 +339,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_LBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-
 		case WM_RBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-		
 		case WM_MBUTTONDOWN:
 		{
 			SetCapture(window);
@@ -360,6 +348,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_MOUSEWHEEL:
+		case WM_TIMER:
 		{
 			return 0L;
 		}
@@ -379,19 +368,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_LBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-
 		case WM_RBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-		
 		case WM_MBUTTONUP:
 		{
 			ReleaseCapture();
@@ -453,11 +430,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			CPad::GetPad(0)->Clear(false);
 			CPad::GetPad(1)->Clear(false);
 			
-			return 0L;
-		}
-		
-		case WM_TIMER:
-		{
 			return 0L;
 		}
 		

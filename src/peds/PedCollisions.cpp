@@ -224,26 +224,24 @@ FindWayAlongObstacle(CPed *ped, float oldDestRot)
 		999999.9f, false, false);
 	float angleToFace;
 
-	if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && ped->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-		if (ped->m_nPedState != PED_SEEK_POS && ped->m_nPedState != PED_SEEK_CAR) {
-			angleToFace = GetAngleToPathNode(ped, posToHead, closestNodeId);
-		} else {
-			angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				ThePaths.m_pathNodes[closestNodeId].GetX(),
-				ThePaths.m_pathNodes[closestNodeId].GetY(),
-				ped->GetPosition().x,
-				ped->GetPosition().y);
-
-			CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - ped->GetPosition();
-			CVector2D distToSeekPos = ped->m_vecSeekPos - ped->GetPosition();
-
-			if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
-				ped->m_fRotationCur = ped->m_fRotationDest;
-				return true;
-			}
-		}
-	} else {
+	if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
 		angleToFace = TurnAwayFromDamage(ped);
+	} else if (ped->m_nPedState != PED_SEEK_POS && ped->m_nPedState != PED_SEEK_CAR) {
+		angleToFace = GetAngleToPathNode(ped, posToHead, closestNodeId);
+	} else {
+		angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			ThePaths.m_pathNodes[closestNodeId].GetX(),
+			ThePaths.m_pathNodes[closestNodeId].GetY(),
+			ped->GetPosition().x,
+			ped->GetPosition().y);
+
+		CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - ped->GetPosition();
+		CVector2D distToSeekPos = ped->m_vecSeekPos - ped->GetPosition();
+
+		if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
+			ped->m_fRotationCur = ped->m_fRotationDest;
+			return true;
+		}
 	}
 	TurnAlongWall(ped, angleToFace, oldDestRot);
 	return false;
@@ -622,6 +620,15 @@ CanGetOutOfWay(CPed *ped)
 
 #ifdef VC_PED_PORTS
 static void
+JumpWhenTurned(CPed *ped, CVehicle *veh)
+{
+	float angleLeftToCompleteTurn = Abs(ped->m_fRotationCur - ped->m_fRotationDest);
+	if (angleLeftToCompleteTurn < 0.01f && ped->CanPedJumpThis(veh)) {
+		ped->SetJump();
+	}
+}
+
+static void
 LeaveSlowCar(CPed *ped, CVehicle *veh)
 {
 	if (veh != ped->m_pCurrentPhysSurface || ped->IsPlayer()) {
@@ -629,10 +636,7 @@ LeaveSlowCar(CPed *ped, CVehicle *veh)
 			GetOutOfWayOfCar(ped, veh);
 		}
 	} else {
-		float angleLeftToCompleteTurn = Abs(ped->m_fRotationCur - ped->m_fRotationDest);
-		if (angleLeftToCompleteTurn < 0.01f && ped->CanPedJumpThis(veh)) {
-			ped->SetJump();
-		}
+		JumpWhenTurned(ped, veh);
 	}
 }
 #endif
@@ -726,11 +730,17 @@ SufferFromImpulse(CPed *ped, float adjustedImpulse)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+HasToWaitForCar(CPed *ped, CVehicle *veh)
+{
+	return ped->IsPedInControl() && ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+		&& !ped->bIsLooking && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer && veh->pDriver;
+}
+
 static void
 LookAtCarAhead(CPed *ped, CVehicle *veh)
 {
-	if (ped->IsPedInControl() && ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
-		&& !ped->bIsLooking && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer && veh->pDriver) {
+	if (HasToWaitForCar(ped, veh)) {
 
 		((CPlayerPed*)ped)->AnnoyPlayerPed(false);
 		ped->SetLookFlag(veh, true);
@@ -740,6 +750,56 @@ LookAtCarAhead(CPed *ped, CVehicle *veh)
 	} else {
 		ped->SetLookFlag(veh, true);
 		ped->SetLookTimer(500);
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+FaceHittingCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
+{
+	CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
+	float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(ped, collidingVeh, collidingCol, collidingVehSpeedSqr);
+
+	if (vehRightVecAndSpeedDotProd <= 0.1f) {
+		if (ped->m_nPedState != PED_FIGHT) {
+			ped->SetLookFlag(collidingVeh, true);
+			ped->SetLookTimer(700);
+		}
+	} else {
+		ThrowDownByCar(ped, collidingVeh);
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+MeetSlowCar(CPed *ped, CVehicle *collidingVeh)
+{
+	if (CanGetOutOfWay(ped)) {
+
+		LeaveSlowCar(ped, collidingVeh);
+	} else if (ped->IsPlayer() && !ped->bIsInTheAir) {
+
+		LookAtCarAhead(ped, collidingVeh);
+	}
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static void
+HitPedWithFastCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr, bool &playerSufferSound)
+{
+	float adjustedImpulse = GetImpulseOfCar(ped);
+	if (ped->m_fMass / 20.0f < adjustedImpulse)
+		DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
+
+	if (ped->IsPlayer()) {
+		playerSufferSound = SufferFromImpulse(ped, adjustedImpulse);
+
+		FaceHittingCar(ped, collidingVeh, collidingVehSpeedSqr);
+	} else {
+		ped->KillPedWithCar(collidingVeh, ped->m_fDamageImpulse);
 	}
 }
 #endif
@@ -757,35 +817,9 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 	bool playerSufferSound = false;
 
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
-		if (CanGetOutOfWay(this)) {
-
-			LeaveSlowCar(this, collidingVeh);
-		} else if (IsPlayer() && !bIsInTheAir) {
-
-			LookAtCarAhead(this, collidingVeh);
-		}
+		MeetSlowCar(this, collidingVeh);
 	} else {
-		float adjustedImpulse = GetImpulseOfCar(this);
-		if (m_fMass / 20.0f < adjustedImpulse)
-			DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
-
-		if (IsPlayer()) {
-			playerSufferSound = SufferFromImpulse(this, adjustedImpulse);
-
-			CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
-			float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(this, collidingVeh, collidingCol, collidingVehSpeedSqr);
-
-			if (vehRightVecAndSpeedDotProd <= 0.1f) {
-				if (m_nPedState != PED_FIGHT) {
-					SetLookFlag(collidingVeh, true);
-					SetLookTimer(700);
-				}
-			} else {
-				ThrowDownByCar(this, collidingVeh);
-			}
-		} else {
-			KillPedWithCar(collidingVeh, m_fDamageImpulse);
-		}
+		HitPedWithFastCar(this, collidingVeh, collidingVehSpeedSqr, playerSufferSound);
 		
 		/* VC specific
 		if (m_pCollidingEntity != collidingEnt)

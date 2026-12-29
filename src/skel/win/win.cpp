@@ -961,6 +961,52 @@ StartIntroMovie(int cmdShow)
 	PlayTitles(cmdShow);
 }
 
+// only with the menu of the PS2
+static void
+ShowMemoryCardMenus(void)
+{
+#ifdef PS2_MENU
+	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
+	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
+		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
+	{
+		LoadingScreen(nil, nil, "loadsc0");
+		
+		TheText.Unload();
+		TheText.Load();
+		
+		CFont::Initialise();
+		
+		FrontEndMenuManager.DrawMemoryCardStartUpMenus();
+	}
+#endif
+}
+
+static void
+OpenModelViewer(void)
+{
+#ifndef MASTER
+	if (gbModelViewer) {
+		// This is TheModelViewer in LCS, but not compiled on III Mobile.
+		LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
+		CAnimViewer::Initialise();
+		CTimer::Update();
+#ifndef PS2_MENU
+		FrontEndMenuManager.m_bGameNotLoaded = false;
+#endif
+	}
+#endif
+}
+
+static void
+StartLogoMovie(int cmdShow)
+{
+	if ( !startupDeactivate )
+		PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
+	gGameState = GS_LOGO_MPEG;
+	TRACE("gGameState = GS_LOGO_MPEG;");
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1107,33 +1153,9 @@ WinMain(HINSTANCE instance,
 	SetErrorMode(SEM_FAILCRITICALERRORS);
 
 			
-#ifdef PS2_MENU
-	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
-	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
-		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
-	{
-		LoadingScreen(nil, nil, "loadsc0");
-		
-		TheText.Unload();
-		TheText.Load();
-		
-		CFont::Initialise();
-		
-		FrontEndMenuManager.DrawMemoryCardStartUpMenus();
-	}
-#endif
+	ShowMemoryCardMenus();
 
-#ifndef MASTER
-	if (gbModelViewer) {
-		// This is TheModelViewer in LCS, but not compiled on III Mobile.
-		LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
-		CAnimViewer::Initialise();
-		CTimer::Update();
-#ifndef PS2_MENU
-		FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-	}
-#endif
+	OpenModelViewer();
 
 	while ( TRUE )
 	{
@@ -1201,10 +1223,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_LOGO_MPEG:
 					{
-						if ( !startupDeactivate )
-							PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-						gGameState = GS_LOGO_MPEG;
-						TRACE("gGameState = GS_LOGO_MPEG;");
+						StartLogoMovie(cmdShow);
 						break;
 					}
 					

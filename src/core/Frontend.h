@@ -866,6 +866,7 @@ public:
 	void PageDownList(bool);
 	int8 GetPreviousPageOption();
 	void ProcessList(bool &goBack, bool &optionSelected);
+	void ShowRowsOfListFrom(int32 row);
 	void GoToLastRowByKey();
 	void GoToFirstRowByKey();
 #ifdef GAMEPAD_MENU

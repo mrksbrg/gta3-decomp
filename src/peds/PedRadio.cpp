@@ -79,20 +79,28 @@ ChooseRadioStation(CPed *ped, const uint8 (*stations)[4], uint8 category)
 	}
 }
 
+#ifdef GTA_PC
+static void
+FindStationOrOwnMusic(CPed *ped, const uint8 (*stations)[4], uint8 category, uint8 &orderInCat)
+{
+	if (CGeneral::GetRandomNumber() & 15) {
+		for (orderInCat = 0; orderInCat < 4; orderInCat++) {
+			if (ped->m_pMyVehicle->m_nRadioStation == stations[category][orderInCat])
+				break;
+		}
+	} else {
+		ped->m_pMyVehicle->m_nRadioStation = USERTRACK;
+	}
+}
+#endif
+
 static uint8
 FindRadioStation(CPed *ped, const uint8 (*stations)[4], uint8 category)
 {
 	uint8 orderInCat = 0; // BUG: this wasn't initialized
 #ifdef GTA_PC
 	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (CGeneral::GetRandomNumber() & 15) {
-			for (orderInCat = 0; orderInCat < 4; orderInCat++) {
-				if (ped->m_pMyVehicle->m_nRadioStation == stations[category][orderInCat])
-					break;
-			}
-		} else {
-			ped->m_pMyVehicle->m_nRadioStation = USERTRACK;
-		}
+		FindStationOrOwnMusic(ped, stations, category, orderInCat);
 	} else
 #endif
 	{
