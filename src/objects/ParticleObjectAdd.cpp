@@ -83,6 +83,69 @@ MakeFire(CParticleObject *pobj, int8 creationChance)
 }
 
 static void
+MakeSlowSteam(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
+	SetEffectRate(pobj, 1, 1, 8);
+}
+
+static void
+MakeDryIce(CParticleObject *pobj, tParticleType particleType)
+{
+	pobj->m_ParticleType     = particleType;
+	SetEffectRate(pobj, 1, 1, 0);
+	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+}
+
+static void
+OpenHydrant(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
+	SetEffectRate(pobj, 4, 1, 0);
+	pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
+	pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
+	CAudioHydrant::Add(pobj);
+}
+
+static void
+MakeWaterSplash(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_CAR_SPLASH;
+	pobj->m_nNumEffectCycles = 0;
+#ifdef PC_PARTICLE
+	pobj->m_nSkipFrames      = 1;
+#else
+	pobj->m_nSkipFrames      = 3;
+#endif
+	pobj->m_nCreationChance  = 0;
+#ifdef SCREEN_DROPLETS
+	ScreenDroplets::RegisterSplash(pobj);
+#endif
+}
+
+static void
+MakeSplashesAround(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_SPLASH;
+#ifdef PC_PARTICLE
+	pobj->m_nNumEffectCycles = 15;
+#else
+	pobj->m_nNumEffectCycles = 30;
+#endif
+	pobj->m_nSkipFrames      = 2;
+	pobj->m_nCreationChance  = 0;
+}
+
+static void
+MakeGunFlash(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
+	SetEffectRate(pobj, 1, 1, 0);
+	pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
+	pobj->m_vecTarget.Normalise();
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -95,8 +158,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_PAVEMENT_STEAM_SLOWMOTION:
 		{
-			pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-			SetEffectRate(pobj, 1, 1, 8);
+			MakeSlowSteam(pobj);
 			break;
 		}
 		
@@ -108,8 +170,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_WALL_STEAM_SLOWMOTION:
 		{
-			pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-			SetEffectRate(pobj, 1, 1, 8);
+			MakeSlowSteam(pobj);
 			break;
 		}
 		
@@ -122,41 +183,20 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_FIRE_HYDRANT:
 		{
-			pobj->m_ParticleType     = PARTICLE_WATER_HYDRANT;
-			SetEffectRate(pobj, 4, 1, 0);
-			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.3f);
-			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds() + 5000;
-			CAudioHydrant::Add(pobj);
+			OpenHydrant(pobj);
 			break;
 		}
 		
 		case POBJECT_CAR_WATER_SPLASH:
 		case POBJECT_PED_WATER_SPLASH:
 		{
-			pobj->m_ParticleType     = PARTICLE_CAR_SPLASH;
-			pobj->m_nNumEffectCycles = 0;
-#ifdef PC_PARTICLE
-			pobj->m_nSkipFrames      = 1;
-#else
-			pobj->m_nSkipFrames      = 3;
-#endif
-			pobj->m_nCreationChance  = 0;
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::RegisterSplash(pobj);
-#endif
+			MakeWaterSplash(pobj);
 			break;
 		}
 		
 		case POBJECT_SPLASHES_AROUND:
 		{
-			pobj->m_ParticleType     = PARTICLE_SPLASH;
-#ifdef PC_PARTICLE
-			pobj->m_nNumEffectCycles = 15;
-#else
-			pobj->m_nNumEffectCycles = 30;
-#endif
-			pobj->m_nSkipFrames      = 2;
-			pobj->m_nCreationChance  = 0;
+			MakeSplashesAround(pobj);
 			break;
 		}
 		
@@ -174,17 +214,13 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_DRY_ICE:
 		{
-			pobj->m_ParticleType     = PARTICLE_SMOKE;
-			SetEffectRate(pobj, 1, 1, 0);
-			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+			MakeDryIce(pobj, PARTICLE_SMOKE);
 			break;
 		}
 		
 		case POBJECT_DRY_ICE_SLOWMOTION:
 		{
-			pobj->m_ParticleType     = PARTICLE_SMOKE_SLOWMOTION;
-			SetEffectRate(pobj, 1, 1, 0);
-			pobj->m_vecTarget        = CVector(0.0f, 0.0f, 0.0f);
+			MakeDryIce(pobj, PARTICLE_SMOKE_SLOWMOTION);
 			break;
 		}
 		
@@ -237,10 +273,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		case POBJECT_CATALINAS_GUNFLASH:
 		case POBJECT_CATALINAS_SHOTGUNFLASH:
 		{
-			pobj->m_ParticleType     = PARTICLE_GUNFLASH_NOANIM;
-			SetEffectRate(pobj, 1, 1, 0);
-			pobj->m_nRemoveTimer     = CTimer::GetTimeInMilliseconds();
-			pobj->m_vecTarget.Normalise();
+			MakeGunFlash(pobj);
 			break;
 		}
 	}

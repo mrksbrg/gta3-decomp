@@ -19,27 +19,41 @@
 #include "PlayerPed.h"
 #include "World.h"
 
+static bool
+StaysOutOfCar(eObjective objective)
+{
+	return objective != OBJECTIVE_ENTER_CAR_AS_DRIVER && objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+}
+
 void
 CPed::ForceStoredObjective(eObjective objective)
 {
-	if (objective != OBJECTIVE_ENTER_CAR_AS_DRIVER && objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+	struct tObjectiveNotStored
+	{
+		eObjective objective;
+	};
+
+	static const tObjectiveNotStored aObjectivesNotStored[] = {
+		{ OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE },
+		{ OBJECTIVE_KILL_CHAR_ON_FOOT },
+		{ OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE },
+		{ OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS },
+		{ OBJECTIVE_GOTO_CHAR_ON_FOOT },
+		{ OBJECTIVE_ENTER_CAR_AS_PASSENGER },
+		{ OBJECTIVE_ENTER_CAR_AS_DRIVER },
+		{ OBJECTIVE_GOTO_AREA_ON_FOOT },
+		{ OBJECTIVE_RUN_TO_AREA },
+	};
+
+	if (StaysOutOfCar(objective)) {
 		m_prevObjective = m_objective;
 		return;
 	}
 
-	switch (m_objective)
-	{
-		case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
-		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-		case OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE:
-		case OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS:
-		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
-		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-		case OBJECTIVE_GOTO_AREA_ON_FOOT:
-		case OBJECTIVE_RUN_TO_AREA:
+	for (const tObjectiveNotStored &notStored : aObjectivesNotStored) {
+		if (notStored.objective == m_objective)
 			return;
-		default:
-			m_prevObjective = m_objective;
 	}
+
+	m_prevObjective = m_objective;
 }
