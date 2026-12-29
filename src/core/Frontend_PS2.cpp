@@ -1115,6 +1115,38 @@ CMenuManager::InitialiseChangedLanguageSettings(void)
 	}
 }
 
+static void
+ShowSettings(void)
+{
+	switch ( CPad::GetPad(0)->GetMode() )
+	{
+		case 3: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_4; break;
+		case 2: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_3; break;
+		case 1: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_2; break;
+		case 0: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_1; break;
+	}
+
+	MenuControls_1.SetMenuSelection(CMenuManager::m_PrefsControllerConfig);
+	MenuControls_5.SetMenuSelection(CMenuManager::m_PrefsUseVibration);
+
+	MenuAudio_1.SetMenuSelection(CMenuManager::m_PrefsMusicVolume / 127.0f * 100.0f + 0.5f);
+	MenuAudio_2.SetMenuSelection(CMenuManager::m_PrefsSfxVolume   / 127.0f * 100.0f + 0.5f);
+	MenuAudio_3.SetMenuSelection(CMenuManager::m_PrefsRadioStation);
+	MenuAudio_4.SetMenuSelection(CMenuManager::m_PrefsStereoMono);
+
+	MenuDisplay_1.SetMenuSelection(CMenuManager::m_PrefsBrightness / 512.0f * 100.0f + 0.5f);
+#ifdef PS2
+	CMenuManager::m_PrefsShowTrails = BlurOn;
+#else
+	CMenuManager::m_PrefsShowTrails = CMBlur::BlurOn;
+#endif
+	MenuDisplay_2.SetMenuSelection(CMenuManager::m_PrefsShowTrails);
+	MenuDisplay_3.SetMenuSelection(CMenuManager::m_PrefsShowSubtitles);
+	MenuDisplay_4.SetMenuSelection(CMenuManager::m_PrefsUseWideScreen);
+
+	MenuLanguage_1.SetMenuSelection(CMenuManager::m_PrefsLanguage);
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1124,33 +1156,7 @@ CMenuManager::InitialiseMenuContents(void)
 
 		m_pageState = PAGESTATE_NORMAL;
 
-		switch ( CPad::GetPad(0)->GetMode() )
-		{
-			case 3: m_PrefsControllerConfig = CONFIG_4; break;
-			case 2: m_PrefsControllerConfig = CONFIG_3; break;
-			case 1: m_PrefsControllerConfig = CONFIG_2; break;
-			case 0: m_PrefsControllerConfig = CONFIG_1; break;
-		}
-
-		MenuControls_1.SetMenuSelection(m_PrefsControllerConfig);
-		MenuControls_5.SetMenuSelection(m_PrefsUseVibration);
-
-		MenuAudio_1.SetMenuSelection(m_PrefsMusicVolume / 127.0f * 100.0f + 0.5f);
-		MenuAudio_2.SetMenuSelection(m_PrefsSfxVolume   / 127.0f * 100.0f + 0.5f);
-		MenuAudio_3.SetMenuSelection(m_PrefsRadioStation);
-		MenuAudio_4.SetMenuSelection(m_PrefsStereoMono);
-
-		MenuDisplay_1.SetMenuSelection(m_PrefsBrightness / 512.0f * 100.0f + 0.5f);
-#ifdef PS2
-		m_PrefsShowTrails = BlurOn;
-#else
-		m_PrefsShowTrails = CMBlur::BlurOn;
-#endif
-		MenuDisplay_2.SetMenuSelection(m_PrefsShowTrails);
-		MenuDisplay_3.SetMenuSelection(m_PrefsShowSubtitles);
-		MenuDisplay_4.SetMenuSelection(m_PrefsUseWideScreen);
-
-		MenuLanguage_1.SetMenuSelection(m_PrefsLanguage);
+		ShowSettings();
 
 		FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
 		FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
