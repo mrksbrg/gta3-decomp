@@ -67,6 +67,14 @@ SelectNextWeaponIfAllowed(CPlayerPed *player)
 	}
 }
 
+static void
+SelectPreviousWeaponIfAllowed(CPlayerPed *player)
+{
+	if (IsNotAimingThroughScope()) {
+		SelectPreviousWeapon(player);
+	}
+}
+
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 {
@@ -77,10 +85,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 		SelectNextWeaponIfAllowed(this);
 	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
-		if (IsNotAimingThroughScope()) {
-
-			SelectPreviousWeapon(this);
-		}
+		SelectPreviousWeaponIfAllowed(this);
 	// Out of ammo, switch to another weapon
 	} else if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE) {
 		if (GetWeapon(m_currentWeapon).m_nAmmoTotal <= 0) {
