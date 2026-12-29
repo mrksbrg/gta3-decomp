@@ -61,14 +61,20 @@ IsTargetSafeInCar(CPed *ped)
 	return ped->m_pedInObjective->bInVehicle && ped->m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR;
 }
 
+static void
+LookForNoPoliceZone(CPed *ped, bool &killPlayerInNoPoliceZone)
+{
+	if (ped->m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
+		killPlayerInNoPoliceZone = true;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
 	bool killPlayerInNoPoliceZone = false;
 	if (CannotStartToKill(this))
 		return true;
-	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
-		killPlayerInNoPoliceZone = true;
+	LookForNoPoliceZone(this, killPlayerInNoPoliceZone);
 
 	if (TakesCoverFromTarget(this, killPlayerInNoPoliceZone))
 		return true;
