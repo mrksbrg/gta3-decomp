@@ -88,6 +88,13 @@ CMenuManager::GetNumOptionsCntrlConfigScreens(void)
 	return number;
 }
 
+static bool
+IsSelectedColumn(CMenuManager *menu, int8 column)
+{
+	return column == CONTSETUP_PED_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN ||
+		column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN;
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -379,8 +386,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 			}
 		}
 
-		if (column == CONTSETUP_PED_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN ||
-			column == CONTSETUP_VEHICLE_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
+		if (IsSelectedColumn(this, column)) {
 
 			if (optionIdx == m_nSelectedListRow && controllerAction != -1 && controllerAction != -2) {
 				m_CurrCntrlAction = controllerAction; 
