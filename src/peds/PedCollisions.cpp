@@ -559,14 +559,20 @@ IsHeldUpByCar(CPed *ped)
 		&& !IsOneOf(ped->m_objective, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_RUN_TO_AREA);
 }
 
-static void
-LookAtCarInTheWay(CPed *ped, CVehicle *veh)
+static bool
+IsAnnoyedByDriver(CPed *ped, CVehicle *veh)
 {
-	if (ped->IsPedInControl()
+	return ped->IsPedInControl()
 		&& ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
 		&& !ped->bIsLooking
 		&& CTimer::GetTimeInMilliseconds() > ped->m_lookTimer
-		&& veh->pDriver) {
+		&& veh->pDriver;
+}
+
+static void
+LookAtCarInTheWay(CPed *ped, CVehicle *veh)
+{
+	if (IsAnnoyedByDriver(ped, veh)) {
 
 		((CPlayerPed*)ped)->AnnoyPlayerPed(false);
 		ped->SetLookFlag(veh, true);
