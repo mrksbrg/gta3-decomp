@@ -2456,6 +2456,24 @@ CMemoryCard::GetLevelToLoad(void)
 	return m_LevelToLoad;
 }
 
+static bool
+HasFile(int32 cardID, const char *name)
+{
+	bool entryExist = false;
+	if ( TheMemoryCard.PopulateFileTable(cardID) == CMemoryCard::NO_ERR_SUCCESS )
+	{
+		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
+		{
+			if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
+			{
+				entryExist = true;
+				break;
+			}
+		}
+	}
+	return entryExist;
+}
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
@@ -2512,79 +2530,25 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 		return false;
 	
 #if defined(PS2)
-	bool entryExist;
-	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp("icon.sys", (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(CARD_ONE, "icon.sys") )
 		err = RES_FAILED;
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp(icon_one, (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(CARD_ONE, icon_one) )
 		err = RES_FAILED;
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp(icon_two, (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(CARD_ONE, icon_two) )
 		err = RES_FAILED;
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp(icon_three, (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(CARD_ONE, icon_three) )
 		err = RES_FAILED;
 	
 	if ( nError != NO_ERR_SUCCESS )
@@ -2616,24 +2580,6 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	DeleteEverythingInGameRoot(CARD_ONE);
 	
 	return false;
-}
-
-static bool
-HasFile(int32 cardID, const char *name)
-{
-	bool entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == CMemoryCard::NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	return entryExist;
 }
 
 bool
