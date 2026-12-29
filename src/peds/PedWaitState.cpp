@@ -247,6 +247,13 @@ EndWaitState(CPed *ped)
 	ped->RestoreHeadingRate();
 }
 
+static void
+TakeAnimIfNone(AnimationId &anim, AnimationId otherwise)
+{
+	if (anim == ANIM_STD_NUM)
+		anim = otherwise;
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -295,21 +302,17 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_PLAYANIM_COWER:
 			waitAnim = ANIM_STD_HANDSCOWER;
 		case WAITSTATE_PLAYANIM_HANDSUP:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_HANDSUP;
+			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSUP);
 		case WAITSTATE_PLAYANIM_HANDSCOWER:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_HANDSCOWER;
+			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSCOWER);
 			StartThreatenedAnim(this, waitAnim, time);
 			break;
 		case WAITSTATE_PLAYANIM_DUCK:
 			waitAnim = ANIM_STD_DUCK_DOWN;
 		case WAITSTATE_PLAYANIM_TAXI:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_HAILTAXI;
+			TakeAnimIfNone(waitAnim, ANIM_STD_HAILTAXI);
 		case WAITSTATE_PLAYANIM_CHAT:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_CHAT;
+			TakeAnimIfNone(waitAnim, ANIM_STD_CHAT);
 			StartWaitAnim(this, waitAnim, time);
 			break;
 		case WAITSTATE_FINISH_FLEE:
@@ -705,8 +708,7 @@ CPed::Wait(void)
 			mustHaveAnim = ANIM_STD_HANDSUP;
 			
 		case WAITSTATE_PLAYANIM_HANDSCOWER:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_HANDSCOWER;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HANDSCOWER);
 
 			WaitWhileThreatened(this, mustHaveAnim);
 			break;
@@ -714,16 +716,13 @@ CPed::Wait(void)
 			mustHaveAnim = ANIM_STD_HANDSCOWER;
 
 		case WAITSTATE_PLAYANIM_DUCK:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_DUCK_DOWN;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_DUCK_DOWN);
 
 		case WAITSTATE_PLAYANIM_TAXI:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_HAILTAXI;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HAILTAXI);
 
 		case WAITSTATE_PLAYANIM_CHAT:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_CHAT;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_CHAT);
 
 			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
 				EndWaitWithAnim(this, mustHaveAnim);
