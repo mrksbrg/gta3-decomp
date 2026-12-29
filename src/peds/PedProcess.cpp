@@ -181,6 +181,21 @@ SpreadBloodToNearPeds(CPed *ped, float bloodPoolSize)
 	}
 }
 
+static float
+GetBloodPoolSize(uint32 timeSinceDeath)
+{
+	float timeDependentDist;
+	if (timeSinceDeath >= 2000) {
+		if (timeSinceDeath <= 7000)
+			timeDependentDist = (timeSinceDeath - 2000) / 5000.0f * 0.75f;
+		else
+			timeDependentDist = 0.75f;
+	} else {
+		timeDependentDist = 0.0f;
+	}
+	return timeDependentDist;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -217,14 +232,7 @@ CPed::ProcessControl(void)
 #endif
 				uint32 remainingBloodyFpTime = CTimer::GetTimeInMilliseconds() - m_bloodyFootprintCountOrDeathTime;
 				float timeDependentDist;
-				if (remainingBloodyFpTime >= 2000) {
-					if (remainingBloodyFpTime <= 7000)
-						timeDependentDist = (remainingBloodyFpTime - 2000) / 5000.0f * 0.75f;
-					else
-						timeDependentDist = 0.75f;
-				} else {
-					timeDependentDist = 0.0f;
-				}
+				timeDependentDist = GetBloodPoolSize(remainingBloodyFpTime);
 
 				SpreadBloodToNearPeds(this, timeDependentDist);
 
