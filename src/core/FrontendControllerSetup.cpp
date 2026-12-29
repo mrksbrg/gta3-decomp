@@ -275,19 +275,25 @@ SelectColumn(CMenuManager *menu, int column)
 	menu->m_nSelectedContSetupColumn = column;
 }
 
+static bool
+IsMouseBetween(CMenuManager *menu, float left, float right)
+{
+	return menu->m_nMousePosX > left && menu->m_nMousePosX < right;
+}
+
 void
 CMenuManager::HoverColumn()
 {
 #ifdef FIX_BUGS
-	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
+	if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(0.0f), MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH))) {
 #else
-	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
+	if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(0.0f), MENU_X_LEFT_ALIGNED(370.0f))) {
 #endif
 		SelectColumn(this, CONTSETUP_PED_COLUMN);
 #ifdef FIX_BUGS
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
+	} else if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH), SCREEN_WIDTH)) {
 #else
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
+	} else if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(370.0f), SCREEN_WIDTH)) {
 #endif
 		SelectColumn(this, CONTSETUP_VEHICLE_COLUMN);
 	}
