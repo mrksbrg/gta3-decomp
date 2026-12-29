@@ -1436,6 +1436,20 @@ SlideOut(CMenuManager *menu)
 	}
 }
 
+static void
+DrawSplash(void)
+{
+	/* Draw splash */
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+	CSprite2d *splash = LoadSplash(nil);
+	if(splash)
+		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
+	else
+		// doesn't exist!!
+		CHud::Sprites[19].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERMIPNEAREST);
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1466,15 +1480,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	float posX, posY;
 
-	/* Draw splash */
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-	CSprite2d *splash = LoadSplash(nil);
-	if(splash)
-		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-	else
-		// doesn't exist!!
-		CHud::Sprites[19].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERMIPNEAREST);
+	DrawSplash();
 
 	/* Draw main panel */
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
