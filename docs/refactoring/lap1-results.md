@@ -2,9 +2,9 @@
 
 **MOST FILES OF THIS LANE ARE LENT to lane win since 2026-12-29 10:30** (`backlog.csv`), while this computer rests.
 
-- **Yours still, with your unpushed drafts:** `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, and the headers `Frontend.h`, `General.h` and `templates.h`. Lane win does not touch them.
+- **Yours still, with your unpushed drafts:** `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, and the headers `Frontend.h`, `General.h` and `templates.h`. Lane win does not touch them. One slip: 8d71004f5 (round 64) changed `Frontend.h`. `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **Lent:** the other files of this lane, with everything split from them.
-- **Before your next step:** merge the branch of lane win (`campaign/win-63` passed round 63; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`. If you have changed a lent file after all: what has passed a round stays, and your own step is drawn again.
+- **Before your next step:** merge the branch of lane win (`campaign/win-64` passed round 64; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`. If you have changed a lent file after all: what has passed a round stays, and your own step is drawn again.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 
 **YOUR FILES ARE BACK, start here** (2026-12-28 22:00, `backlog.csv`).

@@ -29,8 +29,9 @@ and take it back. The full list with commits is in [`not-proven-play.md`](not-pr
 | 19 | Get into and out of parked and moving cars from both sides, with somebody at the wheel and with the way to the door blocked. Listen to the radio while people get in. | People walk into the car or stand still beside it, the wrong door opens, nobody gets out, or the radio does not follow. |
 | 20 | Type with every key in the game window: Shift, Ctrl, Alt, the number pad, the function keys. Click and turn the wheel of the mouse. Switch to another program while a key is held. | A key does nothing, does what another one should, or stays down. |
 | 21 | Read the moving signs and the news in the streets for a few minutes, at different hours: traffic, shops, used cars, films. Drive on wet and dry ground, and hit walls, cars and fences. | A sign stays empty, shows half a text or the same one all the time; the car slips where it should hold; a crash is silent or sounds wrong. |
+| 22 | Open the page with the keys of the controls, move over every row in both columns, change some keys and clear one. Then look at the map marks on the radar, throw grenades and fire bottles, blow up cars, change weapons and aim at several people in turn with the lock. | A row shows the wrong key or none, the highlight sits in the wrong column, the question marks do not blink; a mark is missing or has the wrong size; an explosion does no harm or too much, or comes at the wrong time; the lock picks nobody or the wrong one. |
 
-14, 15, 17, 11 and 21 are the most useful after the night of 29 December. Go on to 13 even if time is short: 11 to 13 took over what stood on this page before 27 December, and their steps are still not proven. The mission with an
+14, 15, 17, 22 and 21 are the most useful after the night of 29 December. Go on to 13 even if time is short: 11 to 13 took over what stood on this page before 27 December, and their steps are still not proven. The mission with an
 explosion in it is gone: a test game plays that now, just as the original does.
 
 Some steps cannot be tried on purpose:
