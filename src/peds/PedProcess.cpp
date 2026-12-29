@@ -126,6 +126,19 @@ LeaveBloodTrail(CPed *ped)
 	}
 }
 
+static void
+StartWanderingOnFoot(CPed *ped)
+{
+	if (ped->IsPedInControl()) {
+		ped->ClearAll();
+		ped->SetWanderPath(ped->m_nPathDir);
+		ped->bStartWanderPathOnFoot = false;
+	} else if (ped->m_nPedState == PED_DRIVING) {
+		ped->bWanderPathAfterExitingCar = true;
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -321,14 +334,7 @@ CPed::ProcessControl(void)
 			Duck();
 
 		if (bStartWanderPathOnFoot) {
-			if (IsPedInControl()) {
-				ClearAll();
-				SetWanderPath(m_nPathDir);
-				bStartWanderPathOnFoot = false;
-			} else if (m_nPedState == PED_DRIVING) {
-				bWanderPathAfterExitingCar = true;
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-			}
+			StartWanderingOnFoot(this);
 		}
 
 		if (!bIsStanding && m_vecMoveSpeed.z > 0.25f) {
