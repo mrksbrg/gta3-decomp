@@ -304,8 +304,17 @@ ScreenDroplets::Clear(void)
 	ms_numDrops = 0;
 }
 
+struct tNewDrop
+{
+	float x;
+	float y;
+	float size;
+	float lifetime;
+	bool fades;
+};
+
 ScreenDroplets::ScreenDrop*
-ScreenDroplets::NewDrop(float x, float y, float size, float lifetime, bool fades, int r, int g, int b)
+ScreenDroplets::NewDrop(const tNewDrop &start, int r, int g, int b)
 {
 	ScreenDrop *drop;
 	int i;
@@ -316,18 +325,18 @@ ScreenDroplets::NewDrop(float x, float y, float size, float lifetime, bool fades
 	return nil;
 found:
 	ms_numDrops++;
-	drop->x = x;
-	drop->y = y;
-	drop->size = size;
-	drop->magnification = (MAXSIZE - size + 1.0f) / (MAXSIZE - MINSIZE + 1.0f);
-	drop->fades = fades;
+	drop->x = start.x;
+	drop->y = start.y;
+	drop->size = start.size;
+	drop->magnification = (MAXSIZE - start.size + 1.0f) / (MAXSIZE - MINSIZE + 1.0f);
+	drop->fades = start.fades;
 	drop->active = true;
 	drop->color.r = r;
 	drop->color.g = g;
 	drop->color.b = b;
 	drop->color.a = 255;
 	drop->time = 0.0f;
-	drop->lifetime = lifetime;
+	drop->lifetime = start.lifetime;
 	return drop;
 }
 
@@ -360,7 +369,7 @@ ScreenDroplets::FillScreen(int n)
 			x = CGeneral::GetRandomNumber() % (int)SCREEN_WIDTH;
 			y = CGeneral::GetRandomNumber() % (int)SCREEN_HEIGHT;
 			size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
-			NewDrop(x, y, size, 2000.0f, true);
+			NewDrop({ x, y, size, 2000.0f, true });
 		}
 	}
 }
@@ -379,9 +388,9 @@ ScreenDroplets::FillScreenMoving(float amount, bool isBlood)
 			size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
 			drop = nil;
 			if(isBlood)
-				drop = NewDrop(x, y, size, 2000.0f, true, 255, 0, 0);
+				drop = NewDrop({ x, y, size, 2000.0f, true }, 255, 0, 0);
 			else
-				drop = NewDrop(x, y, size, 2000.0f, true);
+				drop = NewDrop({ x, y, size, 2000.0f, true });
 			if(drop)
 				SetMoving(drop);
 		}
@@ -477,7 +486,7 @@ SplashDrops(int *ndrops)
 				float x = CGeneral::GetRandomNumber() % (int)SCREEN_WIDTH;
 				float y = CGeneral::GetRandomNumber() % (int)SCREEN_HEIGHT;
 				float size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
-				ScreenDroplets::NewDrop(x, y, size, 10000.0f, false);
+				ScreenDroplets::NewDrop({ x, y, size, 10000.0f, false });
 			}
 	}
 }
@@ -510,7 +519,7 @@ ScreenDroplets::NewTrace(ScreenDroplets::ScreenDropMoving *moving)
 {
 	if(ms_numDrops < MAXDROPS){
 		moving->dist = 0.0f;
-		NewDrop(moving->drop->x, moving->drop->y, MINSIZE, 500.0f, true,
+		NewDrop({ moving->drop->x, moving->drop->y, MINSIZE, 500.0f, true },
 			moving->drop->color.r, moving->drop->color.g, moving->drop->color.b);
 	}
 }
