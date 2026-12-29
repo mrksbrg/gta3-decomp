@@ -631,6 +631,36 @@ PostponeOnRestingSurface(CPed *ped)
 	return false;
 }
 
+static void
+ProcessPhysics(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (ped->IsPlayer() || !ped->bIsStanding || ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f
+		|| (ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL)
+		|| ped->m_vecAnimMoveDelta.x != 0.0f || ped->m_vecAnimMoveDelta.y != 0.0f
+		|| ped->m_nPedState == PED_JUMP
+		|| ped->bIsInTheAir
+		|| ped->m_pCurrentPhysSurface) {
+
+		ped->CPhysical::ProcessControl();
+	} else {
+		ped->bHasContacted = false;
+		ped->bIsInSafePosition = false;
+		ped->bWasPostponed = false;
+		ped->bHasHitWall = false;
+		ped->m_nCollisionRecords = 0;
+		ped->bHasCollided = false;
+		ped->m_nDamagePieceType = 0;
+		ped->m_fDamageImpulse = 0.0f;
+		ped->m_pDamageEntity = nil;
+		ped->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+		ped->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+	}
+#else
+	ped->CPhysical::ProcessControl();
+#endif
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -703,31 +733,7 @@ CPed::ProcessControl(void)
 
 			m_vecMoveSpeed *= airResistance;
 		}
-#ifdef VC_PED_PORTS
-		if (IsPlayer() || !bIsStanding || m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f
-			|| (m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL)
-			|| m_vecAnimMoveDelta.x != 0.0f || m_vecAnimMoveDelta.y != 0.0f
-			|| m_nPedState == PED_JUMP
-			|| bIsInTheAir
-			|| m_pCurrentPhysSurface) {
-
-			CPhysical::ProcessControl();
-		} else {
-			bHasContacted = false;
-			bIsInSafePosition = false;
-			bWasPostponed = false;
-			bHasHitWall = false;
-			m_nCollisionRecords = 0;
-			bHasCollided = false;
-			m_nDamagePieceType = 0;
-			m_fDamageImpulse = 0.0f;
-			m_pDamageEntity = nil;
-			m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-			m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		}
-#else
-		CPhysical::ProcessControl();
-#endif
+		ProcessPhysics(this);
 		if (m_nPedState != PED_DIE || bIsPedDieAnimPlaying) {
 			if (m_nPedState != PED_DEAD) {
 				CalculateNewVelocity();
