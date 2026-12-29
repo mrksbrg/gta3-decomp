@@ -218,13 +218,19 @@ DrawBottomOfMap(CMenuManager *menu, float halfTile)
 }
 
 void
+CMenuManager::ZoomOutOfMap(const CVector2D &mapCrosshair)
+{
+	if (CPad::GetPad(0)->GetMouseWheelDown())
+		ZOOM(mapCrosshair.x, mapCrosshair.y, false);
+	else
+		ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
+}
+
+void
 CMenuManager::ZoomMap(const CVector2D &mapCrosshair)
 {
 	if (IsZoomingOut()) {
-		if (CPad::GetPad(0)->GetMouseWheelDown())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
+		ZoomOutOfMap(mapCrosshair);
 	} else if (IsZoomingIn()) {
 		if (CPad::GetPad(0)->GetMouseWheelUp())
 			ZOOM(mapCrosshair.x, mapCrosshair.y, true);

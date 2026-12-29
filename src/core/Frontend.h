@@ -735,6 +735,7 @@ public:
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
 	void ZoomMap(const CVector2D &mapCrosshair);
+	void ZoomOutOfMap(const CVector2D &mapCrosshair);
 	void KeepMapOnScreen();
 	void DrawHelpBar();
 #endif
