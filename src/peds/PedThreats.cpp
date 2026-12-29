@@ -371,6 +371,12 @@ CPed::CheckForDeadPeds(void)
 }
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+IsHandledInGame(eEventType type)
+{
+	return type == EVENT_DEAD_PED || type == EVENT_GUNSHOT || type == EVENT_EXPLOSION;
+}
+
 // returns event id, parameter is optional
 static int
 FindClosestCrime(CPed *ped, CPed *victim)
@@ -387,7 +393,7 @@ FindClosestCrime(CPed *ped, CPed *victim)
 			continue;
 
 		// those are already handled in game, also DEAD_PED isn't registered alone, most of the time there is SHOOT_PED etc.
-		if (gaEvent[i].type == EVENT_DEAD_PED || gaEvent[i].type == EVENT_GUNSHOT || gaEvent[i].type == EVENT_EXPLOSION)
+		if (IsHandledInGame(gaEvent[i].type))
 			continue;
 
 		if (victim && gaEvent[i].entityRef != victimRef)
