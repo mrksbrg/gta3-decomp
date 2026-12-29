@@ -87,6 +87,14 @@ IsObjectiveRepeated(CPed *ped, eObjective newObj, void *entity)
 	return false;
 }
 
+static bool
+KeepsObjective(CPed *ped, eObjective newObj, void *entity)
+{
+	if (ped->m_objective == newObj)
+		return IsObjectiveRepeated(ped, newObj, entity);
+	return LeavesCarOnFoot(ped, newObj);
+}
+
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
@@ -103,13 +111,8 @@ CPed::SetObjective(eObjective newObj, void *entity)
 		return;
 
 	SetObjectiveTimer(0);
-	if (m_objective == newObj) {
-		if (IsObjectiveRepeated(this, newObj, entity))
-			return;
-	} else {
-		if (LeavesCarOnFoot(this, newObj))
-			return;
-	}
+	if (KeepsObjective(this, newObj, entity))
+		return;
 
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();
