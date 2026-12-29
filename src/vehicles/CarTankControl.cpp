@@ -40,6 +40,24 @@ AddTrailOfTankShot(const CVector &point1, const CVector &point2, int n, const Rw
 	}
 }
 
+static void
+AddFlashesOfTankShot(CAutomobile *car, const CVector &point1, const CVector &shotDir, const RwRGBA &black)
+{
+	CVector flashPos = point1;
+	CVector nullDir(0.0f, 0.0f, 0.0f);
+	int lifeSpan = 250;
+	if(car->m_vecMoveSpeed.Magnitude() > 0.08f){
+		lifeSpan = 125;
+		flashPos.x += 5.0f*car->m_vecMoveSpeed.x;
+		flashPos.y += 5.0f*car->m_vecMoveSpeed.y;
+	}
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.4f, black, 0, 0, 0, lifeSpan);
+	flashPos += 0.3f*shotDir;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.2f, black, 0, 0, 0, lifeSpan);
+	flashPos += 0.1f*shotDir;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.15f, black, 0, 0, 0, lifeSpan);
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -114,19 +132,7 @@ CAutomobile::TankControl(void)
 		}
 
 		// And some gun flashes near the gun
-		CVector flashPos = point1;
-		CVector nullDir(0.0f, 0.0f, 0.0f);
-		int lifeSpan = 250;
-		if(m_vecMoveSpeed.Magnitude() > 0.08f){
-			lifeSpan = 125;
-			flashPos.x += 5.0f*m_vecMoveSpeed.x;
-			flashPos.y += 5.0f*m_vecMoveSpeed.y;
-		}
-		CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.4f, black, 0, 0, 0, lifeSpan);
-		flashPos += 0.3f*shotDir;
-		CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.2f, black, 0, 0, 0, lifeSpan);
-		flashPos += 0.1f*shotDir;
-		CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.15f, black, 0, 0, 0, lifeSpan);
+		AddFlashesOfTankShot(this, point1, shotDir, black);
 	}
 
 	// Actually update turret node
