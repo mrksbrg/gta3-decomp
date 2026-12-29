@@ -770,6 +770,34 @@ SetUpSaveZoneMessages(void)
 }
 
 static void
+SetUpFormatPages(void)
+{
+	/* Format card */
+
+	MenuSaveZoneFC_1.m_numOptions = 0;
+	MenuSaveZoneFC_1.SetPosition(X(200.0f), Y(100.0f));
+	MenuSaveZoneFC_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
+	MenuSaveZoneFC_1.AddTitle(TheText.Get("FESZ_FM"), X(-100.0f), 0.0f, false);
+	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_NO"), X(40.0f), Y(95.0f), TriggerSaveZone_BackToMainMenu, false, false);
+	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_YES"), X(40.0f), Y(75.0f), TriggerSaveZone_FormatCardSelect, false, false);
+	MenuSaveZoneFC_1.m_defaultCancel = TriggerSaveZone_FormatCardSelect;
+	MenuPageSaveZone_FormatCard.AddMenu(&MenuSaveZoneFC_1);
+	MenuPageSaveZone_FormatCard.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPageSaveZone_FormatCard.ActivatePage();
+
+	/* Format error */
+
+	MenuSaveZoneEF_1.m_numOptions = 0;
+	MenuSaveZoneEF_1.SetPosition(X(200.0f), Y(100.0f));
+	MenuSaveZoneEF_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
+	MenuSaveZoneEF_1.AddTitle(TheText.Get("FESZ_FF"), X(-40.0f), 0.0f, false);
+	MenuSaveZoneEF_1.AddOption(TheText.Get("FESZ_OK"), X(70.0f), Y(20.0f), TriggerSaveZone_FormatFailedOK, false, false);
+	MenuPageSaveZone_ErrorFormat.AddMenu(&MenuSaveZoneEF_1);
+	MenuPageSaveZone_ErrorFormat.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPageSaveZone_ErrorFormat.ActivatePage();
+}
+
+static void
 SetUpSaveZone(void)
 {
 	CVector2D saveGameTextScale2(X(0.49f), Y(0.7f));
@@ -820,29 +848,7 @@ SetUpSaveZone(void)
 
 	SetUpSaveZoneMessages();
 
-	/* Format card */
-
-	MenuSaveZoneFC_1.m_numOptions = 0;
-	MenuSaveZoneFC_1.SetPosition(X(200.0f), Y(100.0f));
-	MenuSaveZoneFC_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
-	MenuSaveZoneFC_1.AddTitle(TheText.Get("FESZ_FM"), X(-100.0f), 0.0f, false);
-	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_NO"), X(40.0f), Y(95.0f), TriggerSaveZone_BackToMainMenu, false, false);
-	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_YES"), X(40.0f), Y(75.0f), TriggerSaveZone_FormatCardSelect, false, false);
-	MenuSaveZoneFC_1.m_defaultCancel = TriggerSaveZone_FormatCardSelect;
-	MenuPageSaveZone_FormatCard.AddMenu(&MenuSaveZoneFC_1);
-	MenuPageSaveZone_FormatCard.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPageSaveZone_FormatCard.ActivatePage();
-
-	/* Format error */
-
-	MenuSaveZoneEF_1.m_numOptions = 0;
-	MenuSaveZoneEF_1.SetPosition(X(200.0f), Y(100.0f));
-	MenuSaveZoneEF_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
-	MenuSaveZoneEF_1.AddTitle(TheText.Get("FESZ_FF"), X(-40.0f), 0.0f, false);
-	MenuSaveZoneEF_1.AddOption(TheText.Get("FESZ_OK"), X(70.0f), Y(20.0f), TriggerSaveZone_FormatFailedOK, false, false);
-	MenuPageSaveZone_ErrorFormat.AddMenu(&MenuSaveZoneEF_1);
-	MenuPageSaveZone_ErrorFormat.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPageSaveZone_ErrorFormat.ActivatePage();
+	SetUpFormatPages();
 }
 
 void
