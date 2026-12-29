@@ -146,6 +146,12 @@ IsBackDoor(uint32 door)
 	return door == CAR_DOOR_LR || door == CAR_DOOR_RR;
 }
 
+static bool
+IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
+{
+	return entityOnCorner == 1 || entityOnCorner && !entityOnOther1 && !entityOnOther2;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -415,15 +421,15 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 							m_walkAroundType = 0;
 						} else {
 							if (CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) >= 0.0f) {
-								if (entityOnBottomRightOfObj == 1 || entityOnBottomRightOfObj && !entityOnTopLeftOfObj && !entityOnTopRightOfObj) {
+								if (IsBlockedAt(entityOnBottomRightOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
 									m_walkAroundType = 1;
-								} else if (entityOnBottomLeftOfObj == 1 || entityOnBottomLeftOfObj && !entityOnTopLeftOfObj && !entityOnTopRightOfObj) {
+								} else if (IsBlockedAt(entityOnBottomLeftOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
 									m_walkAroundType = 1;
 								}
 							} else {
-								if (entityOnTopRightOfObj == 1 || entityOnTopRightOfObj && !entityOnBottomRightOfObj && !entityOnBottomLeftOfObj) {
+								if (IsBlockedAt(entityOnTopRightOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
 									m_walkAroundType = 4;
-								} else if (entityOnTopLeftOfObj == 1 || entityOnTopLeftOfObj && !entityOnBottomRightOfObj && !entityOnBottomLeftOfObj) {
+								} else if (IsBlockedAt(entityOnTopLeftOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
 									m_walkAroundType = 4;
 								}
 							}
@@ -433,15 +439,15 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 							m_walkAroundType = 0;
 						} else {
 							if (CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) <= 0.0f) {
-								if (entityOnBottomLeftOfObj == 1 || entityOnBottomLeftOfObj && !entityOnTopLeftOfObj && !entityOnTopRightOfObj) {
+								if (IsBlockedAt(entityOnBottomLeftOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
 									m_walkAroundType = 2;
-								} else if (entityOnBottomRightOfObj == 1 || entityOnBottomRightOfObj && !entityOnTopLeftOfObj && !entityOnTopRightOfObj) {
+								} else if (IsBlockedAt(entityOnBottomRightOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
 									m_walkAroundType = 2;
 								}
 							} else {
-								if (entityOnTopLeftOfObj == 1 || entityOnTopLeftOfObj && !entityOnBottomRightOfObj && !entityOnBottomLeftOfObj) {
+								if (IsBlockedAt(entityOnTopLeftOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
 									m_walkAroundType = 3;
-								} else if (entityOnTopRightOfObj == 1 || entityOnTopRightOfObj && !entityOnBottomRightOfObj && !entityOnBottomLeftOfObj) {
+								} else if (IsBlockedAt(entityOnTopRightOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
 									m_walkAroundType = 3;
 								}
 							}
@@ -449,18 +455,18 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 					}
 				} else if (goingToEnterCar && IsLeftDoor(m_vehDoor)
 					|| CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) < 0.0f) {
-					if (entityOnTopLeftOfObj == 1 || entityOnTopLeftOfObj && !entityOnTopRightOfObj && !entityOnBottomRightOfObj) {
+					if (IsBlockedAt(entityOnTopLeftOfObj, entityOnTopRightOfObj, entityOnBottomRightOfObj)) {
 						m_walkAroundType = 3;
 					}
-				} else if (entityOnTopRightOfObj == 1 || entityOnTopRightOfObj && !entityOnTopLeftOfObj && !entityOnBottomLeftOfObj) {
+				} else if (IsBlockedAt(entityOnTopRightOfObj, entityOnTopLeftOfObj, entityOnBottomLeftOfObj)) {
 					m_walkAroundType = 4;
 				}
 			} else if (goingToEnterCar && IsLeftDoor(m_vehDoor)
 				|| CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
-				if (entityOnBottomLeftOfObj == 1 || entityOnBottomLeftOfObj && !entityOnTopRightOfObj && !entityOnBottomRightOfObj) {
+				if (IsBlockedAt(entityOnBottomLeftOfObj, entityOnTopRightOfObj, entityOnBottomRightOfObj)) {
 					m_walkAroundType = 2;
 				}
-			} else if (entityOnBottomRightOfObj == 1 || entityOnBottomRightOfObj && !entityOnTopLeftOfObj && !entityOnBottomLeftOfObj) {
+			} else if (IsBlockedAt(entityOnBottomRightOfObj, entityOnTopLeftOfObj, entityOnBottomLeftOfObj)) {
 				m_walkAroundType = 1;
 			} else {
 				m_walkAroundType = 0;
