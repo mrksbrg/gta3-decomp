@@ -88,10 +88,10 @@ CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 }
 
 static bool
-IsOutsideArea(const CVector& position, const CVector2D& inf, const CVector2D& sup)
+IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
 {
-	return position.x < inf.x || position.x > sup.x ||
-		position.y < inf.y || position.y > sup.y;
+	return position.x < x_inf || position.x > x_sup ||
+		position.y < y_inf || position.y > y_sup;
 }
 
 static bool
@@ -114,7 +114,7 @@ void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector boundCenter = pTestVehicle->GetBoundCentre();
-		if (IsOutsideArea(boundCenter, CVector2D(x_inf, y_inf), CVector2D(x_sup, y_sup)))
+		if (IsOutsideArea(boundCenter, x_inf, y_inf, x_sup, y_sup))
 			continue;
 		if (Abs(boundCenter.z - pVehicle->GetPosition().z) < 5.0f)
 			SlowCarDownForOtherCar(pTestVehicle, pVehicle, pSpeed, curSpeed);
