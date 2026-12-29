@@ -193,6 +193,53 @@ CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 	}
 }
 
+static void
+SaveMissionVehicle(uint8 *&buf, CVehicle *pVehicle)
+{
+	bool bHasPassenger = HasPassenger(pVehicle);
+#ifdef MISSION_REPLAY
+	bool bForceSaving = IsCarOfQuickSave(pVehicle);
+#endif
+#if defined FIX_BUGS && defined MISSION_REPLAY
+	if (IsVehicleEmpty(pVehicle, bHasPassenger) || bForceSaving) {
+#else
+	if (!pVehicle->pDriver && !bHasPassenger) {
+#endif
+#ifdef COMPATIBLE_SAVES
+#ifdef MISSION_REPLAY
+		if (IsCarOrBoat(pVehicle) && IsKeptInSave(pVehicle, bForceSaving)) {
+#else
+		if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
+#endif
+			SaveVehicle(buf, pVehicle);
+		}
+#else
+#ifdef MISSION_REPLAY
+		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving)) {
+#else
+		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
+#endif
+			WriteSaveBuf(buf, pVehicle->m_vehType);
+			WriteSaveBuf(buf, pVehicle->GetModelIndex());
+			WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
+			memcpy(buf, pVehicle, sizeof(CAutomobile));
+			SkipSaveBuf(buf, sizeof(CAutomobile));
+		}
+#ifdef MISSION_REPLAY
+		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving)) {
+#else
+		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
+#endif
+			WriteSaveBuf(buf, pVehicle->m_vehType);
+			WriteSaveBuf(buf, pVehicle->GetModelIndex());
+			WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
+			memcpy(buf, pVehicle, sizeof(CBoat));
+			SkipSaveBuf(buf, sizeof(CBoat));
+		}
+#endif
+	}
+}
+
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -208,48 +255,7 @@ INITSAVEBUF
 		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = HasPassenger(pVehicle);
-#ifdef MISSION_REPLAY
-		bool bForceSaving = IsCarOfQuickSave(pVehicle);
-#endif
-#if defined FIX_BUGS && defined MISSION_REPLAY
-		if (IsVehicleEmpty(pVehicle, bHasPassenger) || bForceSaving) {
-#else
-		if (!pVehicle->pDriver && !bHasPassenger) {
-#endif
-#ifdef COMPATIBLE_SAVES
-#ifdef MISSION_REPLAY
-			if (IsCarOrBoat(pVehicle) && IsKeptInSave(pVehicle, bForceSaving)) {
-#else
-			if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-#endif
-				SaveVehicle(buf, pVehicle);
-			}
-#else
-#ifdef MISSION_REPLAY
-			if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving)) {
-#else
-			if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-#endif
-				WriteSaveBuf(buf, pVehicle->m_vehType);
-				WriteSaveBuf(buf, pVehicle->GetModelIndex());
-				WriteSaveBuf(buf, GetVehicleRef(pVehicle));
-				memcpy(buf, pVehicle, sizeof(CAutomobile));
-				SkipSaveBuf(buf, sizeof(CAutomobile));
-			}
-#ifdef MISSION_REPLAY
-			if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving)) {
-#else
-			if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-#endif
-				WriteSaveBuf(buf, pVehicle->m_vehType);
-				WriteSaveBuf(buf, pVehicle->GetModelIndex());
-				WriteSaveBuf(buf, GetVehicleRef(pVehicle));
-				memcpy(buf, pVehicle, sizeof(CBoat));
-				SkipSaveBuf(buf, sizeof(CBoat));
-			}
-#endif
-		}
+		SaveMissionVehicle(buf, pVehicle);
 	}
 VALIDATESAVEBUF(*size)
 }
