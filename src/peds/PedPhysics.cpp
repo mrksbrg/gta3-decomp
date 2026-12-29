@@ -611,6 +611,47 @@ HasLostDeck(CPed *ped, bool collidedWithBoat, bool belowTorsoCollided)
 	return collidedWithBoat && ped->bWasStanding && !belowTorsoCollided;
 }
 
+// What a ped looks for ground on another thing with
+struct GroundSearch
+{
+	CPed *ped;
+	CEntity *collidingEnt;
+	CColModel *hisCol;
+	bool collidedWithBoat;
+};
+
+static void
+FindGroundOnEntity(const GroundSearch &search, float gravityEffect, CColPoint &intersectionPoint, bool &belowTorsoCollided)
+{
+	CColLine ourLine;
+	CVector potentialCenter = search.ped->GetPosition();
+	potentialCenter.z = search.ped->GetPosition().z - 0.52f;
+
+	// 0.52f should be a ped's approx. radius
+	float totalRadiusWhenCollided = search.collidingEnt->GetBoundRadius() + 0.52f - gravityEffect;
+	if (search.ped->bWasStanding) {
+		LowerPotentialCenter(potentialCenter, totalRadiusWhenCollided, gravityEffect, search.collidedWithBoat);
+	}
+	if (sq(totalRadiusWhenCollided) > (potentialCenter - search.collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
+		SetLineToGround(search.ped, ourLine, gravityEffect);
+		float minDist = 1.0f;
+		belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, search.collidingEnt->GetMatrix(), *search.hisCol,
+			intersectionPoint, minDist, false, &search.ped->m_collPoly);
+
+		if (HasLostDeck(search.ped, search.collidedWithBoat, belowTorsoCollided)) {
+			ourLine.p0.z = ourLine.p1.z;
+			ourLine.p1.z = ourLine.p1.z + gravityEffect;
+			belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, search.collidingEnt->GetMatrix(), *search.hisCol,
+				intersectionPoint, minDist, false, &search.ped->m_collPoly);
+		}
+		if (belowTorsoCollided) {
+			LandOnEntity(search.ped, search.collidingEnt, intersectionPoint, search.collidedWithBoat);
+		} else {
+			search.ped->bOnBoat = false;
+		}
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -618,7 +659,6 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 	bool belowTorsoCollided = false;
 	float gravityEffect = -0.15f * CTimer::GetTimeStep();
 	CColPoint intersectionPoint;
-	CColLine ourLine;
 
 	CColModel *ourCol = CModelInfo::GetColModel(GetModelIndex());
 	CColModel *hisCol = CModelInfo::GetColModel(collidingEnt->GetModelIndex());
@@ -634,32 +674,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 		StandOnStoredGround(this, gravityEffect, intersectionPoint);
 
 		if (!bStillOnValidPoly) {
-			CVector potentialCenter = GetPosition();
-			potentialCenter.z = GetPosition().z - 0.52f;
-
-			// 0.52f should be a ped's approx. radius
-			float totalRadiusWhenCollided = collidingEnt->GetBoundRadius() + 0.52f - gravityEffect;
-			if (bWasStanding) {
-				LowerPotentialCenter(potentialCenter, totalRadiusWhenCollided, gravityEffect, collidedWithBoat);
-			}
-			if (sq(totalRadiusWhenCollided) > (potentialCenter - collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
-				SetLineToGround(this, ourLine, gravityEffect);
-				float minDist = 1.0f;
-				belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
-					intersectionPoint, minDist, false, &m_collPoly);
-
-				if (HasLostDeck(this, collidedWithBoat, belowTorsoCollided)) {
-					ourLine.p0.z = ourLine.p1.z;
-					ourLine.p1.z = ourLine.p1.z + gravityEffect;
-					belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
-						intersectionPoint, minDist, false, &m_collPoly);
-				}
-				if (belowTorsoCollided) {
-					LandOnEntity(this, collidingEnt, intersectionPoint, collidedWithBoat);
-				} else {
-					bOnBoat = false;
-				}
-			}
+			FindGroundOnEntity({ this, collidingEnt, hisCol, collidedWithBoat }, gravityEffect, intersectionPoint, belowTorsoCollided);
 		}
 	}
 
