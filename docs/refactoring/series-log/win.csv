@@ -114,4 +114,4 @@ win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,
 win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
 win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,1,2026-12-29 20:22,f960f4fe32,1.87,kept
-win-263,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-29 20:23,caa45da980,1.87,,,,,open
+win-263,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-29 20:23,caa45da980,1.87,3,2026-12-29 20:28,eb02afee4f,2.07,kept
