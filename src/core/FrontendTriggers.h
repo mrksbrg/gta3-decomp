@@ -984,6 +984,23 @@ StartLoadedGame(void)
 	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 }
 
+static void
+ShowLoadError(void)
+{
+	// Load Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.AddText(TheText.Get("FES_LOE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
+	
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(25.0f), TriggerSave_BackToMainMenu, 0, 0);
+	
+	pMenuSave = &MenuPageSaveZone_Message;
+	pMenuSave->ActivatePage();
+	
+	bMemoryCardSpecialZone = false;
+	bIgnoreTriangleButton = true;
+}
+
 void
 TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -1006,18 +1023,7 @@ TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 			}
 			else
 			{
-				// Load Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FES_LOE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(25.0f), TriggerSave_BackToMainMenu, 0, 0);
-				
-				pMenuSave = &MenuPageSaveZone_Message;
-				pMenuSave->ActivatePage();
-				
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton = true;
+				ShowLoadError();
 			}
 		}
 	}
