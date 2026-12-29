@@ -496,3 +496,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CMemoryCard::CheckDataNotCorrupt,src/save/MemoryCard.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CMemoryCard::CheckDataNotCorrupt,src/save/MemoryCard.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CMemoryCard::CheckDataNotCorrupt,src/save/MemoryCard.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,L,SetSaveDate,src/save/MemoryCard.cpp,refused,19.44.35215,d06a7ceb3560,src/save/MemoryCard.cpp:2656 is outside functions and no plain declaration: struct tMonthName

@@ -2653,6 +2653,27 @@ ClearSlot(CMemoryCard *card, int32 i)
 	UnicodeStrcpy(card->SlotSaveDate[i], TheText.Get("DEFDT"));
 }
 
+struct tMonthName
+{
+	int32 month;
+	const char *key;
+};
+
+static const tMonthName aMonthNames[] = {
+	{ 1, "JAN" },
+	{ 2, "FEB" },
+	{ 3, "MAR" },
+	{ 4, "APR" },
+	{ 5, "MAY" },
+	{ 6, "JUN" },
+	{ 7, "JUL" },
+	{ 8, "AUG" },
+	{ 9, "SEP" },
+	{ 10, "OCT" },
+	{ 11, "NOV" },
+	{ 12, "DEC" },
+};
+
 static void
 SetSaveDate(CMemoryCard *card, int32 slot, int32 entry)
 {
@@ -2672,21 +2693,12 @@ SetSaveDate(CMemoryCard *card, int32 slot, int32 entry)
 		slotdate[j] = '\0';
 	
 	char *monthstr;
-	switch ( month )
-	{
-		case  1: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JAN")); break;
-		case  2: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("FEB")); break;
-		case  3: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAR")); break;
-		case  4: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("APR")); break;
-		case  5: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAY")); break;
-		case  6: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUN")); break;
-		case  7: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUL")); break;
-		case  8: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("AUG")); break;
-		case  9: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("SEP")); break;
-		case 10: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("OCT")); break;
-		case 11: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("NOV")); break;
-		case 12: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("DEC")); break;
-	}
+	for ( const tMonthName &name : aMonthNames )
+		if ( name.month == month )
+		{
+			monthstr = UnicodeToAsciiForMemoryCard(TheText.Get(name.key));
+			break;
+		}
 	
 	sprintf(slotdate, "%02d %s %04d %02d:%02d:%02d", day, monthstr, year, hour, min, sec);
 	AsciiToUnicode(slotdate, card->SlotSaveDate[slot]);
