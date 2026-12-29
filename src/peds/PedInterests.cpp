@@ -221,6 +221,28 @@ IsLookingForCustomers(CPed *ped)
 		&& ped->m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission();
 }
 
+static bool
+ChatWhileWandering(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	if (CTimer::GetTimeInMilliseconds() > ped->m_chatTimer) {
+
+		if (ChatWithNearPed(ped))
+			return true;
+	}
+#else
+	if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
+		if (CTimer::GetTimeInMilliseconds() > ped->m_chatTimer) {
+			if (ChatWithSeeingPed(ped))
+				return true;
+		}
+	} else {
+		ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;
+	}
+#endif
+	return false;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
@@ -242,22 +264,8 @@ CPed::ScanForInterestingStuff(void)
 		return;
 
 	if (m_nPedState == PED_WANDER_PATH) {
-#ifndef VC_PED_PORTS
-		if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
-
-			if (ChatWithNearPed(this))
-				return;
-		}
-#else
-		if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
-			if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
-				if (ChatWithSeeingPed(this))
-					return;
-			}
-		} else {
-			m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;
-		}
-#endif
+		if (ChatWhileWandering(this))
+			return;
 	}
 
 	// Parts below aren't there in VC, they're in somewhere else.
