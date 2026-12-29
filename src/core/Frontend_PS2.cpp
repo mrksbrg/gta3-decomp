@@ -475,42 +475,9 @@ SetUpBriefs(void)
 	MenuPage_Briefs.ActivatePage();
 }
 
-void
-CMenuManager::InitialiseMenusOnce(void)
+static void
+SetUpControls(CMenuManager *menu)
 {
-	if(m_bInitialised)
-		return;
-	m_bInitialised = true;
-
-	InitialiseChangedLanguageSettings();
-
-	// Normal menu
-	MenuPage_Stats.Initialise();
-	MenuPage_Briefs.Initialise();
-	MenuPage_SaveBasic.Initialise();
-	MenuPage_SaveNewGame.Initialise();
-	MenuPage_SaveLoadGame.Initialise();
-	MenuPage_SaveDeleteGame.Initialise();
-	MenuPage_Controls.Initialise();
-	MenuPage_Audio.Initialise();
-	MenuPage_Display.Initialise();
-	MenuPage_Language.Initialise();
-
-	// Save menu
-	MenuPageSaveZone_SaveGame.Initialise();
-	MenuPageSaveZone_SaveSlots.Initialise();
-	MenuPageSaveZone_SavedSuccessfully.Initialise();
-	MenuPageSaveZone_Message.Initialise();
-	MenuPageSaveZone_QuestionYesNo.Initialise();
-	MenuPageSaveZone_FormatCard.Initialise();
-	MenuPageSaveZone_ErrorFormat.Initialise();
-
-	SetUpStats();
-
-	SetUpLoadAndDelete();
-
-	SetUpBriefs();
-
 	CVector2D defaultTextScale2(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 	CVector2D defaultTextScale3(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 	CVector2D CONTR_DESCR_NEW_TEXTSCALE_scaled(X(CONTR_DESCR_NEW_TEXTSCALE.x), Y(CONTR_DESCR_NEW_TEXTSCALE.y));
@@ -521,10 +488,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_3.m_numTexts = 0;
 	MenuControls_3.m_numSprites = 0;
 	MenuControls_3.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_3.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_3.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_3.AddPicture(&m_sprites[FE_ARROWS1],
+	MenuControls_3.AddPicture(&menu->m_sprites[FE_ARROWS1],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_3.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, CMenuManager::m_PrefsControllerConfig);
@@ -535,10 +502,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_6.m_numTexts = 0;
 	MenuControls_6.m_numSprites = 0;
 	MenuControls_6.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_6.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_6.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_6.AddPicture(&m_sprites[FE_ARROWS3],
+	MenuControls_6.AddPicture(&menu->m_sprites[FE_ARROWS3],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_6.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerOnFoot(&MenuControls_6, CMenuManager::CONFIG_2);
@@ -548,10 +515,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_4.m_numTexts = 0;
 	MenuControls_4.m_numSprites = 0;
 	MenuControls_4.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_4.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_4.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_4.AddPicture(&m_sprites[FE_ARROWS2],
+	MenuControls_4.AddPicture(&menu->m_sprites[FE_ARROWS2],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_4.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerInCar(&MenuControls_4, CMenuManager::m_PrefsControllerConfig);
@@ -561,10 +528,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_7.m_numTexts = 0;
 	MenuControls_7.m_numSprites = 0;
 	MenuControls_7.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_7.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_7.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_7.AddPicture(&m_sprites[FE_ARROWS4],
+	MenuControls_7.AddPicture(&menu->m_sprites[FE_ARROWS4],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_7.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerInCar(&MenuControls_7, CMenuManager::CONFIG_2);
@@ -604,7 +571,45 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPage_Controls.AddMenu(&MenuControls_5);
 	MenuPage_Controls.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Controls.ActivatePage();
+}
 
+void
+CMenuManager::InitialiseMenusOnce(void)
+{
+	if(m_bInitialised)
+		return;
+	m_bInitialised = true;
+
+	InitialiseChangedLanguageSettings();
+
+	// Normal menu
+	MenuPage_Stats.Initialise();
+	MenuPage_Briefs.Initialise();
+	MenuPage_SaveBasic.Initialise();
+	MenuPage_SaveNewGame.Initialise();
+	MenuPage_SaveLoadGame.Initialise();
+	MenuPage_SaveDeleteGame.Initialise();
+	MenuPage_Controls.Initialise();
+	MenuPage_Audio.Initialise();
+	MenuPage_Display.Initialise();
+	MenuPage_Language.Initialise();
+
+	// Save menu
+	MenuPageSaveZone_SaveGame.Initialise();
+	MenuPageSaveZone_SaveSlots.Initialise();
+	MenuPageSaveZone_SavedSuccessfully.Initialise();
+	MenuPageSaveZone_Message.Initialise();
+	MenuPageSaveZone_QuestionYesNo.Initialise();
+	MenuPageSaveZone_FormatCard.Initialise();
+	MenuPageSaveZone_ErrorFormat.Initialise();
+
+	SetUpStats();
+
+	SetUpLoadAndDelete();
+
+	SetUpBriefs();
+
+	SetUpControls(this);
 
 	/* Audio */
 
