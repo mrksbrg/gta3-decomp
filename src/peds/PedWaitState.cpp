@@ -198,6 +198,15 @@ StartWaitAnim(CPed *ped, AnimationId waitAnim, void *time)
 	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
 }
 
+static void
+StartSurprise(CPed *ped)
+{
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 4.0f);
+	animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -243,10 +252,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			StartToTurnAround(this);
 			break;
 		case WAITSTATE_SURPRISE:
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 4.0f);
-			animAssoc->SetFinishCallback(FinishedWaitCB, this);
+			StartSurprise(this);
 			break;
 		case WAITSTATE_STUCK:
 			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_TIRED);
