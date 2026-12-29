@@ -2549,6 +2549,15 @@ CMenuManager::ProcessControllerInput(void)
 }
 
 
+template<class T> static void
+PlaySoundOfOptions(T &menu)
+{
+	if ( menu.m_numOptions < 2 )
+		;
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2559,12 +2568,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 			pActiveMenuPage->GoLeft();
 
 			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
+				PlaySoundOfOptions(MenuSaveZoneSSL_1);
 			else
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		}
@@ -2627,19 +2631,9 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 					else
 					{
 						if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-						{
-							if ( MenuSaveDG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
+							PlaySoundOfOptions(MenuSaveDG_2);
 						else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-						{
-							if ( MenuSaveLG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
+							PlaySoundOfOptions(MenuSaveLG_2);
 						else
 							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 					}
@@ -2661,12 +2655,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 			pActiveMenuPage->GoRight();
 
 			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
+				PlaySoundOfOptions(MenuSaveZoneSSL_1);
 			else
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		}
@@ -2729,19 +2718,9 @@ CMenuManager::ProcessDPadRightJustDown(void)
 					else
 					{
 						if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-						{
-							if ( MenuSaveDG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
+							PlaySoundOfOptions(MenuSaveDG_2);
 						else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-						{
-							if ( MenuSaveLG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
+							PlaySoundOfOptions(MenuSaveLG_2);
 						else
 							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 					}
@@ -2763,12 +2742,7 @@ CMenuManager::ProcessDPadUpJustDown(void)
 			pActiveMenuPage->GoUp();
 
 			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
+				PlaySoundOfOptions(MenuSaveZoneSSL_1);
 			else
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		}
@@ -2796,19 +2770,9 @@ CMenuManager::ProcessDPadUpJustDown(void)
 					pActiveMenuPage->GoUp();
 
 					if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-					{
-						if ( MenuSaveDG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
+						PlaySoundOfOptions(MenuSaveDG_2);
 					else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-					{
-						if ( MenuSaveLG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
+						PlaySoundOfOptions(MenuSaveLG_2);
 					else
 						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 				}
@@ -2829,12 +2793,7 @@ CMenuManager::ProcessDPadDownJustDown(void)
 			pActiveMenuPage->GoDown();
 
 			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
+				PlaySoundOfOptions(MenuSaveZoneSSL_1);
 			else
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		}
@@ -2863,19 +2822,9 @@ CMenuManager::ProcessDPadDownJustDown(void)
 					pActiveMenuPage->GoDown();
 
 					if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-					{
-						if ( MenuSaveDG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
+						PlaySoundOfOptions(MenuSaveDG_2);
 					else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-					{
-						if ( MenuSaveLG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
+						PlaySoundOfOptions(MenuSaveLG_2);
 					else
 						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 				}
