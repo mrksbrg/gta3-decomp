@@ -238,19 +238,6 @@ DrawHelpForButtons(CMenuManager *menuManager)
 	}
 }
 
-static void
-SetColourOfTab(int tab)
-{
-	if (hoveredBottomBarOption == tab && hoveredBottomBarOption != curBottomBarOption)
-		CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, 255));
-	else {
-		if(bottomBarActive || curBottomBarOption == tab)
-			CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 255));
-		else
-			CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 110));
-	}
-}
-
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -359,7 +346,14 @@ CMenuManager::DrawFrontEndNormal()
 			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 			CFont::SetScale(MENU_X(0.35f), MENU_Y(0.7f));
 			CFont::SetRightJustifyOff();
-			SetColourOfTab(i);
+			if (hoveredBottomBarOption == i && hoveredBottomBarOption != curBottomBarOption)
+				CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, 255));
+			else {
+				if(bottomBarActive || curBottomBarOption == i)
+					CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 255));
+				else
+					CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 110));
+			}
 
 			str = TheText.Get(bbNames[i].name);
 			
