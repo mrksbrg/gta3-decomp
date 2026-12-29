@@ -162,16 +162,11 @@ IsAlreadyGuarding(CPed *ped, const CVector &dest, float safeDist)
 static bool
 GoesThereAtThatDistance(CPed *ped, eObjective newObj, const CVector &dest, float safeDist)
 {
-	if (ped->m_objective == newObj) {
-		if (LeadsToArea(newObj)) {
-			if (IsAlreadyGoingTo(ped, dest, safeDist))
-				return true;
-		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (IsAlreadyGuarding(ped, dest, safeDist))
-				return true;
-		}
-	}
-	return false;
+	if (ped->m_objective != newObj)
+		return false;
+	if (LeadsToArea(newObj))
+		return IsAlreadyGoingTo(ped, dest, safeDist);
+	return newObj == OBJECTIVE_GUARD_SPOT && IsAlreadyGuarding(ped, dest, safeDist);
 }
 
 static void
