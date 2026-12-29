@@ -18,6 +18,15 @@
 extern int32 NumTestPoints;
 extern CVector aTestPoints[100];
 
+static void
+AddExtraHeight(float extraDist, float boundMinZ, float &boundMaxZ)
+{
+	if(boundMaxZ-boundMinZ + extraDist < 0.5f)
+		boundMaxZ = boundMinZ + 0.5f;
+	else
+		boundMaxZ += extraDist;
+}
+
 bool
 CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
 {
@@ -38,10 +47,7 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 		boundMinZ = Min(boundMinZ, colmodel->boundingBox.min.z);
 	}
 
-	if(boundMaxZ-boundMinZ + extraDist < 0.5f)
-		boundMaxZ = boundMinZ + 0.5f;
-	else
-		boundMaxZ += extraDist;
+	AddExtraHeight(extraDist, boundMinZ, boundMaxZ);
 
 	CVector vecMin = entity->GetMatrix() * CVector(boundMinX, boundMinY, boundMinZ);
 	CVector vecMaxX = entity->GetMatrix() * CVector(boundMaxX, boundMinY, boundMinZ);
