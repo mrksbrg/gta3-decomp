@@ -183,7 +183,7 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 	return speedStyleMultiplier;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarControls& controls)
+void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	CVector2D forward = pVehicle->GetForward();
 	forward.NormaliseSafe();
@@ -202,7 +202,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
 		if (PickNextNodeAccordingStrategy(pVehicle)) {
 			if (GoStraightAtEndOfPath(pVehicle)){
-				ReleaseControls(controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+				ReleaseControls(pSwerve, pAccel, pBrake, pHandbrake);
 				return;
 			}
 		}
@@ -246,9 +246,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, scalarDistanceToNextNode, tmpWideMultiplier);
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	SetPedalsToReachSpeed(speed, currentForwardSpeed, controls.pAccel, controls.pBrake);
-	*controls.pSwerve = steerAngle;
-	*controls.pHandbrake = false;
+	SetPedalsToReachSpeed(speed, currentForwardSpeed, pAccel, pBrake);
+	*pSwerve = steerAngle;
+	*pHandbrake = false;
 }
 
 static void

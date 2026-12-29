@@ -58,7 +58,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarCo
 	case MISSION_GOTOCOORDS_ACCURATE:
 	case MISSION_RAMCAR_FARAWAY:
 	case MISSION_BLOCKCAR_FARAWAY:
-		SteerAICarWithPhysicsFollowPath(pVehicle, { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
+		SteerAICarWithPhysicsFollowPath(pVehicle, controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
 		return;
 	case MISSION_RAMPLAYER_CLOSE:
 	{
