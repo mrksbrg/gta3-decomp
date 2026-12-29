@@ -580,48 +580,9 @@ SetUpControls(CMenuManager *menu)
 }
 
 static void
-SetUpAudio(CMenuManager *menu)
+SetUpRadioStations(CMenuManager *menu)
 {
-	/* Audio */
-
-	CVector2D audioOutputScale(X(0.49f), Y(0.63f));
-	CVector2D defaultTextScale4(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
-
 	FEC_MOVETAB movetab;
-	MenuAudio_1.SetPosition(X(70.0f), Y(80.0f));
-	MenuAudio_1.SetColors(TEXT_COLOR, TEXT_COLOR, SLIDER_LEFT_COLOR, SLIDER_RIGHT_COLOR);
-	MenuAudio_1.AddTitle(TheText.Get("FEA_MUS"), 0.0f, 0.0f);
-	MenuAudio_1.AddTickBox(X(15.0f), Y(20.0f), X(150.0f), Y(5.0f), Y(45.0f), TriggerAudio_MusicVolume, TriggerAudio_MusicVolumeAlways);
-	movetab.right = 1;
-	movetab.left = 2;
-	movetab.down = 3;
-	movetab.up = 3;
-	MenuPage_Audio.AddMenu(&MenuAudio_1, &movetab);
-
-	MenuAudio_4.m_numOptions = 0;
-	MenuAudio_4.SetPosition(X(280.0f), Y(80.0f));
-	MenuAudio_4.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
-	MenuAudio_4.SetNewOldTextScale(true, audioOutputScale, defaultTextScale4, false);
-	MenuAudio_4.AddTitle(TheText.Get("FEA_OUT"), X(AUDIO_OUTPUT_POS.x), Y(AUDIO_OUTPUT_POS.y), false);
-	MenuAudio_4.AddOption(TheText.Get("FEA_ST"), X(-15.0f), Y(30.0f), TriggerAudio_StereoMono, false, false);
-	MenuAudio_4.AddOption(TheText.Get("FEA_MNO"), X(55.0f), Y(30.0f), TriggerAudio_StereoMono, false, false);
-	movetab.right = 2;
-	movetab.left = 0;
-	movetab.down = 3;
-	movetab.up = 3;
-	MenuPage_Audio.AddMenu(&MenuAudio_4, &movetab);
-	MenuAudio_4.m_bTwoState = true;
-
-	MenuAudio_2.SetPosition(X(410.0f), Y(80.0f));
-	MenuAudio_2.SetColors(TEXT_COLOR, TEXT_COLOR, SLIDER_LEFT_COLOR, SLIDER_RIGHT_COLOR);
-	MenuAudio_2.AddTitle(TheText.Get("FEA_SFX"), 0.0f, 0.0f);
-	MenuAudio_2.AddTickBox(X(5.0f), Y(20.0f), X(150.0f), Y(5.0f), Y(45.0f), TriggerAudio_SfxVolume, TriggerAudio_SfxVolumeAlways);
-	movetab.right = 0;
-	movetab.left = 1;
-	movetab.down = 3;
-	movetab.up = 3;
-	MenuPage_Audio.AddMenu(&MenuAudio_2, &movetab);
-
 	MenuAudio_3.m_numOptions = 0;
 	MenuAudio_3.SetPosition(X(50.0f), Y(170.0f));
 	MenuAudio_3.SetColors(TITLE_TEXT_COLOR, CRGBA(64, 64, 64, 255), CRGBA(250, 250, 250, 255));
@@ -687,6 +648,52 @@ SetUpAudio(CMenuManager *menu)
 	movetab.down = 1;
 	movetab.up = 1;
 	MenuPage_Audio.AddMenu(&MenuAudio_3, &movetab);
+}
+
+static void
+SetUpAudio(CMenuManager *menu)
+{
+	/* Audio */
+
+	CVector2D audioOutputScale(X(0.49f), Y(0.63f));
+	CVector2D defaultTextScale4(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
+
+	FEC_MOVETAB movetab;
+	MenuAudio_1.SetPosition(X(70.0f), Y(80.0f));
+	MenuAudio_1.SetColors(TEXT_COLOR, TEXT_COLOR, SLIDER_LEFT_COLOR, SLIDER_RIGHT_COLOR);
+	MenuAudio_1.AddTitle(TheText.Get("FEA_MUS"), 0.0f, 0.0f);
+	MenuAudio_1.AddTickBox(X(15.0f), Y(20.0f), X(150.0f), Y(5.0f), Y(45.0f), TriggerAudio_MusicVolume, TriggerAudio_MusicVolumeAlways);
+	movetab.right = 1;
+	movetab.left = 2;
+	movetab.down = 3;
+	movetab.up = 3;
+	MenuPage_Audio.AddMenu(&MenuAudio_1, &movetab);
+
+	MenuAudio_4.m_numOptions = 0;
+	MenuAudio_4.SetPosition(X(280.0f), Y(80.0f));
+	MenuAudio_4.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
+	MenuAudio_4.SetNewOldTextScale(true, audioOutputScale, defaultTextScale4, false);
+	MenuAudio_4.AddTitle(TheText.Get("FEA_OUT"), X(AUDIO_OUTPUT_POS.x), Y(AUDIO_OUTPUT_POS.y), false);
+	MenuAudio_4.AddOption(TheText.Get("FEA_ST"), X(-15.0f), Y(30.0f), TriggerAudio_StereoMono, false, false);
+	MenuAudio_4.AddOption(TheText.Get("FEA_MNO"), X(55.0f), Y(30.0f), TriggerAudio_StereoMono, false, false);
+	movetab.right = 2;
+	movetab.left = 0;
+	movetab.down = 3;
+	movetab.up = 3;
+	MenuPage_Audio.AddMenu(&MenuAudio_4, &movetab);
+	MenuAudio_4.m_bTwoState = true;
+
+	MenuAudio_2.SetPosition(X(410.0f), Y(80.0f));
+	MenuAudio_2.SetColors(TEXT_COLOR, TEXT_COLOR, SLIDER_LEFT_COLOR, SLIDER_RIGHT_COLOR);
+	MenuAudio_2.AddTitle(TheText.Get("FEA_SFX"), 0.0f, 0.0f);
+	MenuAudio_2.AddTickBox(X(5.0f), Y(20.0f), X(150.0f), Y(5.0f), Y(45.0f), TriggerAudio_SfxVolume, TriggerAudio_SfxVolumeAlways);
+	movetab.right = 0;
+	movetab.left = 1;
+	movetab.down = 3;
+	movetab.up = 3;
+	MenuPage_Audio.AddMenu(&MenuAudio_2, &movetab);
+
+	SetUpRadioStations(menu);
 	MenuPage_Audio.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Audio.ActivatePage();
 }
