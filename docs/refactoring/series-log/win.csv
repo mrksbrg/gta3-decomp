@@ -113,4 +113,4 @@ win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-2
 win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
 win-222,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 17:41,07363b6699,2.21,0,2026-12-29 17:41,136904ef86,2.21,undone
 win-223,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 17:42,d3f6204b3f,2.21,0,2026-12-29 17:42,22d1264a29,2.21,undone
-win-224,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 17:57,47db6635f6,2.21,,,,,open
+win-224,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 17:57,47db6635f6,2.21,3,2026-12-29 18:13,ca3306f4f3,2.58,kept
