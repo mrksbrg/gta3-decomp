@@ -2108,3 +2108,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/custompipes_d3d9.cpp: WorldRender::AtomicFirstPass differs
 2026-12-29,,D,RenderBlendPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,FadeHelperText,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,

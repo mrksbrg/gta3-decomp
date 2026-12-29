@@ -57,11 +57,17 @@ ChangesWithArrowKeys(int action)
 	return action != MENUACTION_CHANGEMENU && action != MENUACTION_KEYBOARDCTRLS && action != MENUACTION_RESTOREDEF;
 }
 
+static bool
+IsHelperTextFading(CMenuManager *menu)
+{
+	return menu->m_nHelperTextMsgId != 0 && menu->m_nHelperTextMsgId != 1;
+}
+
 static void
 FadeHelperText(CMenuManager *menu, int32 &alpha)
 {
 	static uint32 LastFlash = 0;
-	if (menu->m_nHelperTextMsgId != 0 && menu->m_nHelperTextMsgId != 1) {
+	if (IsHelperTextFading(menu)) {
 
 		// FIX: High fps bug
 #ifndef FIX_BUGS
