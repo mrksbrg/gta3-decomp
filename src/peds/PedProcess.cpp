@@ -543,6 +543,18 @@ UpdateGunAndHead(CPed *ped)
 	}
 }
 
+static void
+TurnAfterAnim(CPed *ped)
+{
+	if (ped->bUpdateAnimHeading) {
+		if (ped->m_nPedState != PED_GETUP && ped->m_nPedState != PED_FALL) {
+			ped->m_fRotationCur -= HALFPI;
+			ped->m_fRotationDest = ped->m_fRotationCur;
+			ped->bUpdateAnimHeading = false;
+		}
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -711,13 +723,7 @@ CPed::ProcessControl(void)
 			if (bIsInTheAir)
 				InTheAir();
 
-			if (bUpdateAnimHeading) {
-				if (m_nPedState != PED_GETUP && m_nPedState != PED_FALL) {
-					m_fRotationCur -= HALFPI;
-					m_fRotationDest = m_fRotationCur;
-					bUpdateAnimHeading = false;
-				}
-			}
+			TurnAfterAnim(this);
 
 			if (m_nWaitState != WAITSTATE_FALSE)
 				Wait();
