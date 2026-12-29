@@ -255,4 +255,4 @@ lap1-249,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControl
 lap1-250,src/peds/PedProcess.cpp,function TurnSteeringWheel,2026-12-29 06:25,8e9bc8a023,7.9,2,2026-12-29 06:30,90bed629c2,8.03,kept
 lap1-251,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 06:33,c2382ea3a2,8.41,3,2026-12-29 06:37,6b0983459f,8.81,kept
 lap1-252,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 06:38,6956807677,6.91,6,2026-12-29 06:40,d349426d20,7.49,kept
-lap1-253,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-29 06:44,ec66ac427b,8.61,,,,,open
+lap1-253,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-29 06:44,ec66ac427b,8.61,0,2026-12-29 06:45,3229532deb,8.61,undone
