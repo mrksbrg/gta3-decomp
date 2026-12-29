@@ -359,6 +359,16 @@ StepAwayWithHandsUp(CPed *ped, CPhysical *reason, float angleToFace)
 	return false;
 }
 
+static void
+DiveAway(CPed *ped, float angleToFace)
+{
+	ped->m_fRotationCur = angleToFace;
+	ped->ClearLookFlag();
+	ped->ClearAimFlag();
+	ped->SetStoredState();
+	StartDive(ped);
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -409,11 +419,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		if (StepAwayWithHandsUp(this, reason, angleToFace))
 			return;
 	} else {
-		m_fRotationCur = angleToFace;
-		ClearLookFlag();
-		ClearAimFlag();
-		SetStoredState();
-		StartDive(this);
+		DiveAway(this, angleToFace);
 	}
 
 	ReportRecklessDriving(this, reason, veh);
