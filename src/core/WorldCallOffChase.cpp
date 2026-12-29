@@ -118,6 +118,13 @@ CallOffChaseOfVehicle(CVehicle *pVehicle, const CChaseArea &area)
 		StopVehicleAtArea(pVehicle, area);
 }
 
+static bool
+IsChasingInArea(CVehicle *pVehicle, const CVector &vehiclePos, const CChaseArea &searched, uint8 carMission)
+{
+	return pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, searched) &&
+		IsPoliceCarInChase(carMission, pVehicle);
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, const CChaseArea &area, const CChaseArea &searched)
 {
@@ -127,8 +134,7 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, const CChaseArea &
 			pVehicle->m_scanCode = GetCurrentScanCode();
 			const CVector &vehiclePos = pVehicle->GetPosition();
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
-			if(pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, searched) &&
-			   IsPoliceCarInChase(carMission, pVehicle)) {
+			if(IsChasingInArea(pVehicle, vehiclePos, searched, carMission)) {
 				CallOffChaseOfVehicle(pVehicle, area);
 			}
 		}
