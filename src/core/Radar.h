@@ -197,7 +197,7 @@ public:
 	static void SetRadarMarkerState(int32 i, bool flag);
 	static void ShowRadarMarker(CVector pos, uint32 color, float radius);
 	static void ShowRadarTrace(const CVector2D &position, uint32 size, const CTraceColour &colour);
-	static void ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode);
+	static void ShowRadarTraceWithHeight(const CVector2D &position, uint32 size, const CTraceColour &colour, uint8 mode);
 	static void Shutdown();
 	static void StreamRadarSections(const CVector &posn);
 	static void StreamRadarSections(int32 x, int32 y);
