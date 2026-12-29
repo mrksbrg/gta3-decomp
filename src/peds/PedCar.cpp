@@ -279,6 +279,12 @@ IsCarOutOfReach(CPed *ped, CVehicle *vehToSeek)
 #endif
 }
 
+static bool
+IsNoDoorFound(const CVector &dest)
+{
+	return dest.x == 0.0f && dest.y == 0.0f;
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -296,7 +302,7 @@ CPed::SeekCar(void)
 			return;
 	}
 
-	if (dest.x == 0.0f && dest.y == 0.0f) {
+	if (IsNoDoorFound(dest)) {
 		if (IsCarOutOfReach(this, vehToSeek)) {
 			GiveUpSeekingCar(this, vehToSeek);
 			return;
