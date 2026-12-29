@@ -822,6 +822,20 @@ HasComeToRest(CPed *ped)
 		|| ped->bIsInWater || !ped->bUsesCollision;
 }
 
+static void
+UpdateLivingOrDyingPed(CPed *ped)
+{
+	if (ped->m_nPedState != PED_DIE || ped->bIsPedDieAnimPlaying) {
+		if (UpdateLivingPed(ped))
+			return;
+	} else {
+		if (HasComeToRest(ped)) {
+			ped->SetDead();
+		}
+		ped->m_pCurrentPhysSurface = nil;
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -879,13 +893,5 @@ CPed::ProcessControl(void)
 		m_vecMoveSpeed *= airResistance;
 	}
 	ProcessPhysics(this);
-	if (m_nPedState != PED_DIE || bIsPedDieAnimPlaying) {
-		if (UpdateLivingPed(this))
-			return;
-	} else {
-		if (HasComeToRest(this)) {
-			SetDead();
-		}
-		m_pCurrentPhysSurface = nil;
-	}
+	UpdateLivingOrDyingPed(this);
 }
