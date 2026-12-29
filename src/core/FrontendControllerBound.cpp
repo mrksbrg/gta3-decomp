@@ -95,6 +95,98 @@ IsSelectedColumn(CMenuManager *menu, int8 column)
 		column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN;
 }
 
+static int
+FindActionOnFoot(int optionIdx, int controllerAction)
+{
+	switch (optionIdx) {
+		case 0:
+			controllerAction = PED_FIREWEAPON;
+			break;
+		case 1:
+			controllerAction = PED_CYCLE_WEAPON_RIGHT;
+			break;
+		case 2:
+			controllerAction = PED_CYCLE_WEAPON_LEFT;
+			break;
+		case 3:
+			controllerAction = GO_FORWARD;
+			break;
+		case 4:
+			controllerAction = GO_BACK;
+			break;
+		case 5:
+			controllerAction = GO_LEFT;
+			break;
+		case 6:
+			controllerAction = GO_RIGHT;
+			break;
+		case 7:
+			controllerAction = PED_SNIPER_ZOOM_IN;
+			break;
+		case 8:
+			controllerAction = PED_SNIPER_ZOOM_OUT;
+			break;
+		case 9:
+			controllerAction = VEHICLE_ENTER_EXIT;
+			break;
+		case 10:
+		case 11:
+		case 12:
+		case 16:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+			controllerAction = -1;
+			break;
+		case 13:
+			controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
+			break;
+		case 14:
+			controllerAction = PED_JUMPING;
+			break;
+		case 15:
+			controllerAction = PED_SPRINT;
+			break;
+		case 17:
+			controllerAction = PED_LOCK_TARGET;
+			break;
+		case 22:
+			controllerAction = PED_LOOKBEHIND;
+			break;
+		case 23:
+			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
+				controllerAction = -1;
+			else
+				controllerAction = PED_1RST_PERSON_LOOK_LEFT;
+			break;
+		case 24:
+			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
+				controllerAction = -1;
+			else
+				controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
+			break;
+		case 25:
+			controllerAction = PED_1RST_PERSON_LOOK_UP;
+			break;
+		case 26:
+			controllerAction = PED_1RST_PERSON_LOOK_DOWN;
+			break;
+		case 27:
+			controllerAction = PED_CYCLE_TARGET_LEFT;
+			break;
+		case 28:
+			controllerAction = PED_CYCLE_TARGET_RIGHT;
+			break;
+		case 29:
+			controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
+			break;
+		default:
+			break;
+	}
+	return controllerAction;
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -123,92 +215,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, FadeIn(LIST_OPTION_COLOR.a)));
 
 		if (column == CONTSETUP_PED_COLUMN) {
-			switch (optionIdx) {
-				case 0:
-					controllerAction = PED_FIREWEAPON;
-					break;
-				case 1:
-					controllerAction = PED_CYCLE_WEAPON_RIGHT;
-					break;
-				case 2:
-					controllerAction = PED_CYCLE_WEAPON_LEFT;
-					break;
-				case 3:
-					controllerAction = GO_FORWARD;
-					break;
-				case 4:
-					controllerAction = GO_BACK;
-					break;
-				case 5:
-					controllerAction = GO_LEFT;
-					break;
-				case 6:
-					controllerAction = GO_RIGHT;
-					break;
-				case 7:
-					controllerAction = PED_SNIPER_ZOOM_IN;
-					break;
-				case 8:
-					controllerAction = PED_SNIPER_ZOOM_OUT;
-					break;
-				case 9:
-					controllerAction = VEHICLE_ENTER_EXIT;
-					break;
-				case 10:
-				case 11:
-				case 12:
-				case 16:
-				case 18:
-				case 19:
-				case 20:
-				case 21:
-					controllerAction = -1;
-					break;
-				case 13:
-					controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-					break;
-				case 14:
-					controllerAction = PED_JUMPING;
-					break;
-				case 15:
-					controllerAction = PED_SPRINT;
-					break;
-				case 17:
-					controllerAction = PED_LOCK_TARGET;
-					break;
-				case 22:
-					controllerAction = PED_LOOKBEHIND;
-					break;
-				case 23:
-					if (m_ControlMethod == CONTROL_STANDARD)
-						controllerAction = -1;
-					else
-						controllerAction = PED_1RST_PERSON_LOOK_LEFT;
-					break;
-				case 24:
-					if (m_ControlMethod == CONTROL_STANDARD)
-						controllerAction = -1;
-					else
-						controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
-					break;
-				case 25:
-					controllerAction = PED_1RST_PERSON_LOOK_UP;
-					break;
-				case 26:
-					controllerAction = PED_1RST_PERSON_LOOK_DOWN;
-					break;
-				case 27:
-					controllerAction = PED_CYCLE_TARGET_LEFT;
-					break;
-				case 28:
-					controllerAction = PED_CYCLE_TARGET_RIGHT;
-					break;
-				case 29:
-					controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
-					break;
-				default:
-					break;
-			}
+			controllerAction = FindActionOnFoot(optionIdx, controllerAction);
 		} else if (column == CONTSETUP_VEHICLE_COLUMN) {
 			switch (optionIdx) {
 				case 0:
