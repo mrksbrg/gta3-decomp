@@ -797,6 +797,7 @@ public:
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
 	void DrawHelpForButtons();
+	void DrawBottomBar();
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
