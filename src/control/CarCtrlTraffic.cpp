@@ -248,19 +248,36 @@ FindProximityAlongAxis(float distance, float projection, float front, float back
 	return baseProximity;
 }
 
+struct tMovingCorner
+{
+	float testedOffsetX;
+	float testedOffsetY;
+	float projectionX;
+	float projectionY;
+};
+
+struct tSizeOfRect
+{
+	float widthB;
+	float fullWidthB;
+	float lenB;
+	float backLenB;
+	float fullLenB;
+};
+
 static float
-FindProximityOfCorner(float testedOffsetX, float testedOffsetY, float projectionX, float projectionY, CVector* pForwardA, float widthB, float fullWidthB, float lenB, float backLenB, float fullLenB, float proximity)
+FindProximityOfCorner(const tMovingCorner& corner, CVector* pForwardA, const tSizeOfRect& size, float proximity)
 {
 	/* Testing width collision */
 	float fullWidthProximity;
-	float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
-	float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
-	float baseWidthProximity = FindProximityAlongAxis(widthDistance, widthProjection, widthB, widthB, fullWidthB, fullWidthProximity);
+	float widthDistance = corner.testedOffsetX * pForwardA->y - corner.testedOffsetY * pForwardA->x;
+	float widthProjection = corner.projectionX * pForwardA->y - corner.projectionY * pForwardA->x;
+	float baseWidthProximity = FindProximityAlongAxis(widthDistance, widthProjection, size.widthB, size.widthB, size.fullWidthB, fullWidthProximity);
 	/* Testing length collision */
 	float fullLengthProximity;
-	float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
-	float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
-	float baseLengthProximity = FindProximityAlongAxis(lenDistance, lenProjection, lenB, backLenB, fullLenB, fullLengthProximity);
+	float lenDistance = corner.testedOffsetX * pForwardA->x + corner.testedOffsetY * pForwardA->y;
+	float lenProjection = corner.projectionX * pForwardA->x + corner.projectionY * pForwardA->y;
+	float baseLengthProximity = FindProximityAlongAxis(lenDistance, lenProjection, size.lenB, size.backLenB, size.fullLenB, fullLengthProximity);
 	float baseProximity = Max(baseWidthProximity, baseLengthProximity);
 	if (baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
 		proximity = Min(proximity, baseProximity);
@@ -302,7 +319,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 		default:
 			break;
 		}
-		proximity = FindProximityOfCorner(testedOffsetX, testedOffsetY, projectionX, projectionY, pForwardA, widthB, fullWidthB, lenB, backLenB, fullLenB, proximity);
+		proximity = FindProximityOfCorner({ testedOffsetX, testedOffsetY, projectionX, projectionY }, pForwardA, { widthB, fullWidthB, lenB, backLenB, fullLenB }, proximity);
 	}
 	return proximity;
 }
