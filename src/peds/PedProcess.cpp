@@ -355,6 +355,14 @@ GetDriveByAnim(CPed *ped)
 	return driveByAssoc;
 }
 
+static void
+LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
+{
+	if (!IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
+	}
+}
+
 static bool
 ActInState(CPed *ped)
 {
@@ -498,9 +506,7 @@ ActInState(CPed *ped)
 					lbAssoc->blendDelta = -4.0f;
 			} else {
 
-				if (!IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
-					CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
-				}
+				LookBehindInCar(ped, lbAssoc);
 			}
 			break;
 		}
