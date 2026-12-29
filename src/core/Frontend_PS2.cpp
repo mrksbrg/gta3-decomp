@@ -2567,6 +2567,17 @@ PlaySoundInSaveZone(void)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 }
 
+static void
+PlaySoundOnSavePages(void)
+{
+	if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
+		PlaySoundOfOptions(MenuSaveDG_2);
+	else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
+		PlaySoundOfOptions(MenuSaveLG_2);
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2636,12 +2647,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 					}
 					else
 					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-							PlaySoundOfOptions(MenuSaveDG_2);
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-							PlaySoundOfOptions(MenuSaveLG_2);
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+						PlaySoundOnSavePages();
 					}
 				}
 
@@ -2720,12 +2726,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 					}
 					else
 					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-							PlaySoundOfOptions(MenuSaveDG_2);
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-							PlaySoundOfOptions(MenuSaveLG_2);
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+						PlaySoundOnSavePages();
 					}
 				}
 
@@ -2769,12 +2770,7 @@ CMenuManager::ProcessDPadUpJustDown(void)
 				{
 					pActiveMenuPage->GoUp();
 
-					if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-						PlaySoundOfOptions(MenuSaveDG_2);
-					else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-						PlaySoundOfOptions(MenuSaveLG_2);
-					else
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+					PlaySoundOnSavePages();
 				}
 
 				break;
@@ -2818,12 +2814,7 @@ CMenuManager::ProcessDPadDownJustDown(void)
 				{
 					pActiveMenuPage->GoDown();
 
-					if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-						PlaySoundOfOptions(MenuSaveDG_2);
-					else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-						PlaySoundOfOptions(MenuSaveLG_2);
-					else
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+					PlaySoundOnSavePages();
 				}
 				break;
 			}
