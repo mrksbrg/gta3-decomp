@@ -1595,7 +1595,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
     If something is, the start values that starts.py allows to move are taken out of both versions, and it looks again."""
     import replayed
     if tip is None:  # the working tree may have changed since the last time
-        for x in (bodies, only_reads_it, fills, ownrefs.private):
+        for x in (bodies, only_reads_it, fills, ownrefs.private, ownrefs.bodies):
             x.cache_clear()
     first = {} if lines is not None else None
     if structs:

@@ -197,6 +197,20 @@ class Judge(unittest.TestCase):
             no, _, read = self.ask(NEW.replace(was, now, 1))
             self.assertTrue(no or read, (was, now))
 
+    def test_a_struct_whose_fields_were_followed(self):
+        """Recipe V and R: what own.py has compared field by field needs no second look at the words, and what it refuses stays refused"""
+        import own
+        wrong = NEW.replace("if(m_a)", "if(!m_a)")
+        self.assertTrue(any(self.ask(wrong)[::2]))
+        for recipe in own.ALSO:
+            with mock.patch.object(own, "proof", lambda *a: ([], "every field followed")):
+                no, why, read = self.ask(wrong, recipe=recipe)
+                self.assertEqual(([], []), (no, read))
+                self.assertIn("every field followed", why)
+            with mock.patch.object(own, "proof", lambda *a: (["another value"], "")):
+                self.assertEqual((["another value"], "", []), self.ask(recipe=recipe))
+            self.assertTrue(self.ask(wrong, recipe=recipe)[0])  # the real one finds no struct
+
     def test_a_jump_that_became_something_else(self):
         old = OLD.replace("m_c = 2;", "goto end;").replace("Stop();", "Stop();\nend:\n\tm_d = 1;")
         said = ["%s: `goto end` became something else, so it needs identical code" % FILE]
