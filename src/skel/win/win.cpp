@@ -885,15 +885,6 @@ ReadSettingsFiles(void)
 }
 
 static void
-StartLogoMovie(int cmdShow)
-{
-	if ( !startupDeactivate )
-		PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-	gGameState = GS_LOGO_MPEG;
-	TRACE("gGameState = GS_LOGO_MPEG;");
-}
-
-static void
 StartGameEngine(void)
 {
 #ifdef NO_MOVIES
@@ -1210,7 +1201,10 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_LOGO_MPEG:
 					{
-						StartLogoMovie(cmdShow);
+						if ( !startupDeactivate )
+							PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
+						gGameState = GS_LOGO_MPEG;
+						TRACE("gGameState = GS_LOGO_MPEG;");
 						break;
 					}
 					
