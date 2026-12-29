@@ -270,6 +270,26 @@ ApplyModifier(const char *tok)
 		gKeyWalk = gUseKeys = true;
 		return true;
 	}
+	if(strcmp(tok, "input=messages") == 0){
+		gMessages = gUseKeys = true;
+		return true;
+	}
+	if(strcmp(tok, "input=debugmenu") == 0){
+		StartDebugMenu();
+		return true;
+	}
+	if(strcmp(tok, "questions") == 0){
+		gQuestions = true;
+		return true;
+	}
+	if(strcmp(tok, "widgets") == 0){
+		gWidgets = true;
+		return true;
+	}
+	if(strcmp(tok, "echoes") == 0){
+		gEchoes = true;
+		return true;
+	}
 	if(strcmp(tok, "icons") == 0){
 		gIcons = true;
 		return true;
@@ -541,6 +561,18 @@ ApplyModifier(const char *tok)
 	if(strcmp(tok, "figures") == 0 || strcmp(tok, "medics") == 0){
 		(tok[0] == 'f' ? gFigures : gMedics) = true;
 		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "garagekinds") == 0){
+		gGarageKinds = true;
+		return true;
+	}
+	if(strcmp(tok, "sky") == 0){
+		gSky = true;
+		return true;
+	}
+	if(strcmp(tok, "mishaps") == 0){
+		gMishaps = true;
 		return true;
 	}
 	if(strcmp(tok, "pursuit") == 0){
