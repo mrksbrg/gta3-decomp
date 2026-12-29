@@ -2367,6 +2367,16 @@ OpenOrCloseMenu(CMenuManager *menu)
 	}
 }
 
+static void
+StopMusicOnNormalPage(CMenuManager *menu)
+{
+	if ( menu->m_pageState == PAGESTATE_NORMAL && gMusicPlaying )
+	{
+		DMAudio.StopFrontEndTrack();
+		gMusicPlaying = false;
+	}
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2388,11 +2398,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 		EnterSaveZone(this);
 	}
 
-	if ( m_pageState == PAGESTATE_NORMAL && gMusicPlaying )
-	{
-		DMAudio.StopFrontEndTrack();
-		gMusicPlaying = false;
-	}
+	StopMusicOnNormalPage(this);
 
 	if ( m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nChangePageTimer )
 	{
