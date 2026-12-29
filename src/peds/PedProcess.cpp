@@ -149,6 +149,20 @@ StopIdleBigGunAnim(CPed *ped)
 	}
 }
 
+static void
+LookAtDeadPed(CPed *player, CPed *deadPed)
+{
+	if (!player->bIsLooking && player->m_nPedState != PED_ATTACK) {
+		int16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+		if (!IsSeenInFirstPerson(camMode)
+			&& !TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn()) {
+
+			player->SetLookFlag(deadPed, true);
+			player->SetLookTimer(500);
+		}
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -202,15 +216,7 @@ CPed::ProcessControl(void)
 							nearPed->m_bloodyFootprintCountOrDeathTime = 200;
 							nearPed->bDoBloodyFootprints = true;
 							if (nearPed->IsPlayer()) {
-								if (!nearPed->bIsLooking && nearPed->m_nPedState != PED_ATTACK) {
-									int16 camMode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-									if (!IsSeenInFirstPerson(camMode)
-										&& !TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn()) {
-
-										nearPed->SetLookFlag(this, true);
-										nearPed->SetLookTimer(500);
-									}
-								}
+								LookAtDeadPed(nearPed, this);
 							}
 						}
 					}
