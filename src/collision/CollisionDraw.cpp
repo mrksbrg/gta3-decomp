@@ -111,6 +111,19 @@ DrawEdgesBetweenSides(CVector *verts)
 	DrawEdge(verts, 3, 7, 0xFF0000FF);
 }
 
+static void
+FindCornersOfBox(const CMatrix &mat, const CVector &min, const CVector &max, CVector *verts)
+{
+	verts[0] = mat * CVector(min.x, min.y, min.z);
+	verts[1] = mat * CVector(min.x, min.y, max.z);
+	verts[2] = mat * CVector(min.x, max.y, min.z);
+	verts[3] = mat * CVector(min.x, max.y, max.z);
+	verts[4] = mat * CVector(max.x, min.y, min.z);
+	verts[5] = mat * CVector(max.x, min.y, max.z);
+	verts[6] = mat * CVector(max.x, max.y, min.z);
+	verts[7] = mat * CVector(max.x, max.y, max.z);
+}
+
 void
 CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 {
@@ -129,14 +142,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	min = colModel.boundingBox.min;
 	max = colModel.boundingBox.max;
 
-	verts[0] = mat * CVector(min.x, min.y, min.z);
-	verts[1] = mat * CVector(min.x, min.y, max.z);
-	verts[2] = mat * CVector(min.x, max.y, min.z);
-	verts[3] = mat * CVector(min.x, max.y, max.z);
-	verts[4] = mat * CVector(max.x, min.y, min.z);
-	verts[5] = mat * CVector(max.x, min.y, max.z);
-	verts[6] = mat * CVector(max.x, max.y, min.z);
-	verts[7] = mat * CVector(max.x, max.y, max.z);
+	FindCornersOfBox(mat, min, max, verts);
 
 	DrawEdge(verts, 0, 1, 0xFF0000FF);
 	DrawEdge(verts, 1, 3, 0xFF0000FF);
@@ -196,14 +202,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 		min = colModel.boxes[i].min;
 		max = colModel.boxes[i].max;
 
-		verts[0] = mat * CVector(min.x, min.y, min.z);
-		verts[1] = mat * CVector(min.x, min.y, max.z);
-		verts[2] = mat * CVector(min.x, max.y, min.z);
-		verts[3] = mat * CVector(min.x, max.y, max.z);
-		verts[4] = mat * CVector(max.x, min.y, min.z);
-		verts[5] = mat * CVector(max.x, min.y, max.z);
-		verts[6] = mat * CVector(max.x, max.y, min.z);
-		verts[7] = mat * CVector(max.x, max.y, max.z);
+		FindCornersOfBox(mat, min, max, verts);
 
 		DrawLeftSideOfBox(verts);
 
