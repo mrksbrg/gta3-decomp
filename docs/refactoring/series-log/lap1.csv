@@ -273,4 +273,4 @@ lap1-267,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEnd,202
 lap1-268,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:43,3d5eb33503,7.32,2,2026-12-29 08:45,b2dd9bb800,7.32,undone
 lap1-269,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:48,6424f31ef4,6.21,0,2026-12-29 08:48,0a1498bad9,6.21,undone
 lap1-270,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,c8b87aa68d,6.95,0,2026-12-29 08:51,6250c3e3c5,6.95,undone
-lap1-271,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,ec7e772ba3,6.95,,,,,open
+lap1-271,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,ec7e772ba3,6.95,2,2026-12-29 08:52,64013fb41c,6.99,kept
