@@ -417,6 +417,12 @@ IsThereEnoughTraffic(CPlayerInfo *pPlayer)
 		AreAllAllowedCarsInUse();
 }
 
+static int16
+CountLanesTowards(CCarPathLink *pPathLink, int32 nextNodeId)
+{
+	return pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -463,7 +469,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CPathNode* pNextNode = &ThePaths.m_pathNodes[nextNodeId];
 	int16 connectionId = FindConnection(pCurNode, nextNodeId);
 	CCarPathLink* pPathLink = &ThePaths.m_carPathLinks[connectionId];
-	int16 lanesOnCurrentRoad = pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
+	int16 lanesOnCurrentRoad = CountLanesTowards(pPathLink, nextNodeId);
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carModel);
 	if (IsClosedToCar(lanesOnCurrentRoad, pModelInfo))
 		/* Not spawning vehicle if road is one way and intended direction is opposide to that way. */
