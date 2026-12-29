@@ -20,7 +20,7 @@ GenNext(void)
 	return (uint32)((gGen.s * 0x2545F4914F6CDD1DULL) >> 32);
 }
 
-static int32
+int32
 GenRange(int32 lo, int32 hi)
 {
 	return lo + (int32)(GenNext() % (uint32)(hi - lo + 1));
@@ -597,6 +597,18 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 	}
 	if(gKeyWalk){
 		GenKeyWalkFrame(mouse);
+		return;
+	}
+	if(gMessages)
+		return;
+	if(gDebugMenu){
+		GenDebugMenuFrame(mouse);
+		return;
+	}
+	if(gSky || gGarageKinds)
+		return;
+	if(gMishaps){
+		SteerMishap(pad);
 		return;
 	}
 	if(gTour){

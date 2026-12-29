@@ -206,6 +206,15 @@ ManageObjects(int frameMod32, const CVector &playerPos)
 	}
 }
 
+static void
+RemoveFarPed(CPed *ped)
+{
+	if (IsBodyLeft(ped)) {
+		LeaveBloodOutline(ped);
+	}
+	RemoveOrFadeOut(ped);
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -238,16 +247,8 @@ CPopulation::ManagePopulation(void)
 
 		float dist = (ped->GetPosition() - playerPos).Magnitude2D();
 
-		bool pedIsFarAway = false;
-		if (IsPedFarAway(dist, ped))
-			pedIsFarAway = true;
-
-		if (!pedIsFarAway)
-			continue;
-
-		if (IsBodyLeft(ped)) {
-			LeaveBloodOutline(ped);
+		if (IsPedFarAway(dist, ped)) {
+			RemoveFarPed(ped);
 		}
-		RemoveOrFadeOut(ped);
 	}
 }

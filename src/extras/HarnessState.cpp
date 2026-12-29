@@ -118,6 +118,7 @@ enum eStateKind
 	STATE_GARAGES, STATE_CRANES, STATE_CARGENS, STATE_PHONES, STATE_ROADS, STATE_DARKEL, STATE_STATS, STATE_ZONES, STATE_POPULATION,
 	STATE_PEDS, STATE_POLICE, STATE_VEHICLES, STATE_OBJECTS, STATE_BUILDINGS, STATE_WEATHER, STATE_COLOURS, STATE_PLAYER,
 	STATE_MESSAGES, STATE_CAMERA, STATE_BLIPS, STATE_EVENTS,
+	STATE_STREAMING, STATE_SOUNDS, STATE_FADES,
 	NUM_STATE_KINDS
 };
 extern const char *const gStateNames[NUM_STATE_KINDS] = {
@@ -125,7 +126,8 @@ extern const char *const gStateNames[NUM_STATE_KINDS] = {
 	"pickups", "projectiles", "shots", "fires", "explosions", "effects",
 	"garages", "cranes", "cargens", "phones", "roads", "darkel", "stats", "zones", "population",
 	"peds", "police", "vehicles", "objects", "buildings", "weather", "colours", "player",
-	"messages", "camera", "blips", "events"
+	"messages", "camera", "blips", "events",
+	"streaming", "sounds", "fades"
 };
 
 // The hash of one kind. Every value has a name, which only the fields file shows. Eight bytes are mixed at
@@ -1226,12 +1228,80 @@ StateOfEvents(StateHasher &hs)
 	}
 }
 
+// Which models and textures are loaded or asked for, in the order of the lists. Not the time of a load: the driver waits for it.
+static void
+StateOfStreaming(StateHasher &hs)
+{
+	for(int32 i = 0; i < NUMSTREAMINFO; i++){
+		const CStreamingInfo &s = CStreaming::ms_aInfoForModel[i];
+		if(s.m_loadState == STREAMSTATE_NOTLOADED && s.m_flags == 0)
+			continue;
+		hs.Slot(i);
+		PUT(s, m_loadState); PUT(s, m_flags);
+	}
+	const CStreamingInfo *lists[2][2] = { { &CStreaming::ms_startLoadedList, &CStreaming::ms_endLoadedList },
+		{ &CStreaming::ms_startRequestedList, &CStreaming::ms_endRequestedList } };
+	for(int32 k = 0; k < 2; k++){
+		hs.Slot(NUMSTREAMINFO + k);
+		for(const CStreamingInfo *s = lists[k][0]->m_next; s && s != lists[k][1]; s = s->m_next)
+			hs.Add("list", (int32)(s - CStreaming::ms_aInfoForModel));
+	}
+#define S(field) PUTS(CStreaming, field);
+	S(ms_disableStreaming) S(ms_bLoadingBigModel) S(ms_numModelsRequested) S(ms_oldSectorX) S(ms_oldSectorY) S(ms_numVehiclesLoaded)
+	S(ms_vehiclesLoaded) S(ms_lastVehicleDeleted) S(ms_numPriorityRequests) S(ms_hasLoadedLODs) S(ms_currentPedGrp) S(ms_lastCullZone)
+	S(ms_loadedGangs) S(ms_loadedGangCars) S(ms_currentPedLoading)
+#undef S
+}
+
+// What the game asks the sound card for. The sounds that play stand in the array of their channels.
+static void
+StateOfSounds(StateHasher &hs)
+{
+	for(int32 i = 0; i < NUM_CHANNELS_GENERIC; i++){
+		const tSound &s = AudioManager.m_asActiveSamples[i];
+		if(s.m_nEntityIndex < 0)
+			continue;
+		hs.Slot(i);
+		PUT(s, m_nCounter); PUT(s, m_nSampleIndex); PUT(s, m_nBankIndex); PUT(s, m_bIs2D); PUT(s, m_nPriority); PUT(s, m_nFrequency);
+		PUT(s, m_nVolume); PUT(s, m_fDistance); PUT(s, m_nLoopCount); PUT(s, m_fSpeedMultiplier); PUT(s, m_MaxDistance); PUT(s, m_bStatic);
+		PUT(s, m_bReverb); PUT(s, m_nPan); PUT(s, m_nFinalPriority); PUT(s, m_nVolumeChange);
+		if(!s.m_bIs2D)
+			PUT(s, m_vecPos);
+#ifndef GTA_PS2
+		PUT(s, m_nLoopStart); PUT(s, m_nLoopEnd);
+#endif
+#ifdef EXTERNAL_3D_SOUND
+		PUT(s, m_nEmittingVolume);
+#endif
+	}
+}
+
+// What the column of the camera does not have: it was recorded before.
+static void
+StateOfFades(StateHasher &hs)
+{
+	const CCamera &c = TheCamera;
+#define S(field) PUT(c, field);
+	S(m_bMusicFading) S(m_bIgnoreFadingStuffForMusic) S(m_fFLOATingFadeMusic) S(m_fTimeToFadeOut) S(m_fTimeToFadeMusic)
+	S(m_iMusicFadingDirection) S(m_uiFadeTimeStartedMusic) S(SoundDistUp) S(SoundDistLeft) S(SoundDistRight)
+	S(SoundDistUpAsRead) S(SoundDistLeftAsRead) S(SoundDistRightAsRead)
+	S(SoundDistUpAsReadOld) S(SoundDistLeftAsReadOld) S(SoundDistRightAsReadOld)
+#undef S
+	for(int32 i = 0; i < 3; i++){
+		const CCam &cam = c.Cams[i];
+		hs.Slot(i);
+		PUT(cam, FOV); PUT(cam, FOVSpeed); PUT(cam, m_fCloseInPedHeightOffset); PUT(cam, m_fCloseInCarHeightOffset);
+		PUT(cam, m_fPedBetweenCameraHeightOffset);
+	}
+}
+
 static void (*const gStateOf[NUM_STATE_KINDS])(StateHasher &hs) = {
 	StateOfShadows, StateOfSkidmarks, StateOfParticles, StateOfRubbish, StateOfGlass, StateOfCoronas, StateOfLights, StateOfMarkers,
 	StateOfPickups, StateOfProjectiles, StateOfShots, StateOfFires, StateOfExplosions, StateOfEffects,
 	StateOfGarages, StateOfCranes, StateOfCarGens, StateOfPhones, StateOfRoads, StateOfDarkel, StateOfStats, StateOfZones, StateOfPopulation,
 	StateOfPeds, StateOfPolice, StateOfVehicles, StateOfObjects, StateOfBuildings, StateOfWeather, StateOfColours, StateOfPlayer,
-	StateOfMessages, StateOfCamera, StateOfBlips, StateOfEvents
+	StateOfMessages, StateOfCamera, StateOfBlips, StateOfEvents,
+	StateOfStreaming, StateOfSounds, StateOfFades
 };
 
 // what these commands may change

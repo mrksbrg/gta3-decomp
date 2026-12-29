@@ -351,10 +351,12 @@ CHarness::InjectInput(void)
 	memset(&CPad::OldKeyState, 0, sizeof(CPad::OldKeyState));
 	memset(&CPad::NewKeyState, 0, sizeof(CPad::NewKeyState));
 	memset(&CPad::TempKeyState, 0, sizeof(CPad::TempKeyState));
+	if(gMessages)
+		SendMessages();
 	if(gUseKeys){
 		CPad::OldKeyState = gKeysBefore;
 		CPad::NewKeyState = gKeysBefore = gKeys;
-		if(gKeyWalk){ // as CPad::UpdatePads does for the real keyboard and mouse
+		if(gKeyWalk || gMessages){ // as CPad::UpdatePads does for the real keyboard and mouse
 			ControlsManager.ClearSimButtonPressCheckers();
 			ControlsManager.AffectPadFromKeyBoard();
 			ControlsManager.AffectPadFromMouse();
@@ -479,6 +481,12 @@ CHarness::EndFrame(void)
 			UpdateFinds();
 		if(gPursuit)
 			UpdatePursuit();
+		if(gGarageKinds)
+			UpdateGarageKinds();
+		if(gSky)
+			UpdateSky();
+		if(gMishaps)
+			UpdateMishaps();
 		if(gFigures)
 			UpdateFigures();
 		if(gMedics)
@@ -540,7 +548,15 @@ CHarness::EndFrame(void)
 	uint64 vehicles = HashVehicles(nVehicles);
 	uint64 objects = HashObjects(nObjects);
 	uint64 player = HashPlayer();
-	if(gProbe)
+	if(gDebugMenu)
+		HashNumbers();
+	if(gEchoes)
+		MixEchoes();
+	if(gWidgets)
+		UpdateWidgets();
+	if(gQuestions)
+		AskQuestions();
+	if(gProbe || gMessages || gDebugMenu || gEchoes || gWidgets || gQuestions)
 		player ^= gAnswers;
 	player ^= gSavesHash;
 	uint64 script = HashScript();

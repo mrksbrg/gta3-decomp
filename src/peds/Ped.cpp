@@ -678,12 +678,47 @@ IsNotReadyForArmedIdle(CPed *ped, CAnimBlendAssociation *unarmedIdleAssoc)
 		|| !unarmedIdleAssoc || unarmedIdleAssoc->blendAmount <= 0.95f || ped->m_nWaitState != WAITSTATE_FALSE || CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer;
 }
 
+static bool
+IsLeavingCarAtDoor(CPed *ped, CVehicle *veh)
+{
+	return IsVehicleBeingLeftAtDoor(veh, ped->m_vehDoor) && (veh->m_nGettingOutFlags & GetCarDoorFlag(ped->m_vehDoor))
+		&& ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
+}
+
+static bool
+ChangeArmedIdle(CPed *ped, CAnimBlendAssociation *armedIdleAssoc, CAnimBlendAssociation *unarmedIdleAssoc)
+{
+	int waitTime;
+
+	if (ped->m_nMoveState == PEDMOVE_STILL) {
+
+		eWeaponType curWeapon = ped->GetWeapon()->m_eWeaponType;
+		if (IsArmedIdleWanted(ped, armedIdleAssoc, curWeapon)) {
+
+			if (IsNotReadyForArmedIdle(ped, unarmedIdleAssoc)) {
+
+				ped->m_moved = CVector2D(0.0f, 0.0f);
+				return true;
+			}
+			CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_BIGGUN, 3.0f);
+			waitTime = CGeneral::GetRandomNumberInRange(4000, 7500);
+		} else {
+			armedIdleAssoc->blendDelta = -2.0f;
+			armedIdleAssoc->flags |= ASSOC_DELETEFADEDOUT;
+			waitTime = CGeneral::GetRandomNumberInRange(3000, 8500);
+		}
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + waitTime;
+	} else {
+		StopArmedIdle(ped, armedIdleAssoc);
+	}
+	return false;
+}
+
 void
 CPed::Idle(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (IsVehicleBeingLeftAtDoor(veh, m_vehDoor) && (veh->m_nGettingOutFlags & GetCarDoorFlag(m_vehDoor))
-		&& m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+	if (IsLeavingCarAtDoor(this, veh)) {
 
 		CVector doorPos = GetPositionToOpenCarDoor(veh, m_vehDoor);
 		CVector doorDist = GetPosition() - doorPos;
@@ -696,29 +731,8 @@ CPed::Idle(void)
 
 	CAnimBlendAssociation *armedIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
 	CAnimBlendAssociation *unarmedIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
-	int waitTime;
-
-	if (m_nMoveState == PEDMOVE_STILL) {
-
-		eWeaponType curWeapon = GetWeapon()->m_eWeaponType;
-		if (IsArmedIdleWanted(this, armedIdleAssoc, curWeapon)) {
-
-			if (IsNotReadyForArmedIdle(this, unarmedIdleAssoc)) {
-
-				m_moved = CVector2D(0.0f, 0.0f);
-				return;
-			}
-			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_BIGGUN, 3.0f);
-			waitTime = CGeneral::GetRandomNumberInRange(4000, 7500);
-		} else {
-			armedIdleAssoc->blendDelta = -2.0f;
-			armedIdleAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			waitTime = CGeneral::GetRandomNumberInRange(3000, 8500);
-		}
-		m_nWaitTimer = CTimer::GetTimeInMilliseconds() + waitTime;
-	} else {
-		StopArmedIdle(this, armedIdleAssoc);
-	}
+	if (ChangeArmedIdle(this, armedIdleAssoc, unarmedIdleAssoc))
+		return;
 	m_moved = CVector2D(0.0f, 0.0f);
 }
 

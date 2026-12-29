@@ -21,40 +21,87 @@
 #include "World.h"
 #include "PedKillTactics.h"
 
+static bool
+IsNotReadyToKill(CPed *ped)
+{
+	if (WaitsAfterLeavingCar(ped))
+		return true;
+	if (LeavesPlayerAlone(ped))
+		return true;
+	return false;
+}
+
+static bool
+GivesUpTarget(CPed *ped)
+{
+	if (FleesFromPlayersCops(ped))
+		return true;
+	if (IsDoneWithTarget(ped))
+		return true;
+	return false;
+}
+
+static bool
+KillInCar(CPed *ped, const CarAttack &attack)
+{
+	CVehicle *vehOfTarget = ped->m_pedInObjective->m_pMyVehicle;
+	if (IsCarOfTargetOutOfReach(ped, vehOfTarget)) {
+		ped->SetIdle();
+		return false;
+	}
+	ped->SetLookFlag(vehOfTarget, false);
+	AttackCarUnlessTaken(ped, vehOfTarget, attack);
+	ped->SetMoveAnim();
+	return true;
+}
+
+static bool
+IsTargetSafeInCar(CPed *ped)
+{
+	return ped->m_pedInObjective->bInVehicle && ped->m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR;
+}
+
+static void
+LookForNoPoliceZone(CPed *ped, bool &killPlayerInNoPoliceZone)
+{
+	if (ped->m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
+		killPlayerInNoPoliceZone = true;
+}
+
+static bool
+IsKeptFromKilling(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	return TakesCoverFromTarget(ped, killPlayerInNoPoliceZone) || IsNotReadyToKill(ped);
+}
+
+static void
+FaceOrHitTarget(CPed *ped, CWeaponInfo *wepInfo, float wepRange, float distWithTargetSc)
+{
+	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
+		HitTargetWithGun(ped);
+	}
+	TurnToTarget(ped);
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
 	bool killPlayerInNoPoliceZone = false;
 	if (CannotStartToKill(this))
 		return true;
-	if (m_pedInObjective->IsPlayer() && CCullZones::NoPolice())
-		killPlayerInNoPoliceZone = true;
+	LookForNoPoliceZone(this, killPlayerInNoPoliceZone);
 
-	if (TakesCoverFromTarget(this, killPlayerInNoPoliceZone))
-		return true;
-	if (WaitsAfterLeavingCar(this))
-		return true;
-	if (LeavesPlayerAlone(this))
+	if (IsKeptFromKilling(this, killPlayerInNoPoliceZone))
 		return true;
 	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	float wepRange = wepInfo->m_fRange;
 	float maxDistToKeep;
 	maxDistToKeep = GetDistanceToKeep(this, wepRange);
-	if (FleesFromPlayersCops(this))
-		return true;
-	if (IsDoneWithTarget(this))
+	if (GivesUpTarget(this))
 		return true;
 	float distWithTargetSc = distWithTarget.Magnitude();
-	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
-		CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
-		if (IsCarOfTargetOutOfReach(this, vehOfTarget)) {
-			SetIdle();
-			return false;
-		}
-		SetLookFlag(vehOfTarget, false);
-		AttackCarUnlessTaken(this, vehOfTarget, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
-		SetMoveAnim();
-		return true;
+	if (IsTargetSafeInCar(this)) {
+		return KillInCar(this, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
 	}
 	LookAtTarget(this);
 	if (ArrestsPlayer(this, distWithTargetSc))
@@ -65,11 +112,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		return true;
 
 
-	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
-
-		HitTargetWithGun(this);
-	}
-	TurnToTarget(this);
+	FaceOrHitTarget(this, wepInfo, wepRange, distWithTargetSc);
 
 	
 	SetMoveAnim();

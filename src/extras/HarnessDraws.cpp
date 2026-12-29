@@ -80,6 +80,14 @@ HashDrawState(Hasher &hash, char kind)
 	gCallsState++;
 }
 
+// The menu for debugging prints its text past the game's own functions for drawing, so only here its letters can be seen.
+static void
+HashMenuShapes(void *verts, int32 n)
+{
+	if(gDebugMenu)
+		gDrawHash.Bytes(verts, (size_t)n * sizeof(RwIm2DVertex));
+}
+
 static void
 Draw2DLine(void *verts, int32 n, int32 a, int32 b)
 {
@@ -98,6 +106,7 @@ static void
 Draw2DPrimitive(rw::PrimitiveType type, void *verts, int32 n)
 {
 	HashDrawState(gState2D, '2');
+	HashMenuShapes(verts, n);
 	gRealDevice.im2DRenderPrimitive(type, verts, n);
 }
 
@@ -105,6 +114,7 @@ static void
 Draw2DIndexed(rw::PrimitiveType type, void *verts, int32 n, void *indices, int32 numIndices)
 {
 	HashDrawState(gState2D, '2');
+	HashMenuShapes(verts, n);
 	gRealDevice.im2DRenderIndexedPrimitive(type, verts, n, indices, numIndices);
 }
 
@@ -164,7 +174,50 @@ Draw3DIndexed(rw::PrimitiveType type, void *indices, int32 numIndices)
 	gRealDevice.im3DRenderIndexedPrimitive(type, indices, numIndices);
 }
 
+static void
+HeldLine(void*, int32, int32, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
+static void
+HeldTriangle(void*, int32, int32, int32, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
+static void
+HeldPrimitive(rw::PrimitiveType, void*, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
+static void
+HeldIndexed(rw::PrimitiveType, void*, int32, void*, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
 #endif
+
+// While it is held, what is drawn in 2D goes into the hashes, but not to the screen: there is no camera to draw with.
+void
+HoldDrawing(bool hold)
+{
+#ifdef LIBRW
+	static rw::Device before;
+	rw::Device &device = rw::engine->device;
+	if(!hold){
+		device = before;
+		return;
+	}
+	before = device;
+	device.im2DRenderLine = HeldLine;
+	device.im2DRenderTriangle = HeldTriangle;
+	device.im2DRenderPrimitive = HeldPrimitive;
+	device.im2DRenderIndexedPrimitive = HeldIndexed;
+#endif
+}
 
 void
 OpenDraws(void)

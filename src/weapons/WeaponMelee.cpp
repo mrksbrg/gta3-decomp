@@ -142,19 +142,28 @@ SeekVictim(CPed *shooterPed, CPed *victimPed)
 	shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
 }
 
-static void
-InflictMeleeDamage(CWeapon *weapon, CWeaponInfo *info, CPed *shooterPed, CPed *victimPed, bool isBat, bool anim2Playing, int32 localDir)
+// What a ped is hit with, and from where
+struct MeleeBlow
 {
-	if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
-		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
+	CWeaponInfo *info;
+	bool isBat;
+	bool anim2Playing;
+	int32 localDir;
+};
+
+static void
+InflictMeleeDamage(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &blow)
+{
+	if ( shooterPed->IsPlayer() && IsSecondBatSwing(blow.isBat, blow.anim2Playing) )
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, blow.localDir);
 	else if ( IsOnAdrenaline(shooterPed) )
-		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
 	else
 	{
-		if ( IsHitByBat(victimPed, isBat) ) // wtf, it's not fair
-			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+		if ( IsHitByBat(victimPed, blow.isBat) ) // wtf, it's not fair
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
 		else
-			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
 	}
 }
 
@@ -168,16 +177,24 @@ DefendFromMelee(CPed *victimPed, int32 localDir, bool isBat)
 	victimPed->StartFightDefend(localDir, hitLevel, 10);
 }
 
+// Where a melee weapon reaches from, and where the ped is
+struct MeleeReach
+{
+	CVector victimPedPos;
+	CVector fireSource;
+	CWeaponInfo *info;
+};
+
 static void
-FindSphereHit(CColModel *victimPedCol, const CVector &victimPedPos, const CVector &fireSource, CWeaponInfo *info, CVector &collisionDist, bool &collided)
+FindSphereHit(CColModel *victimPedCol, const MeleeReach &reach, CVector &collisionDist, bool &collided)
 {
 	int32 s = 0;
 	while ( s < victimPedCol->numSpheres )
 	{
 		CColSphere *sphere = &victimPedCol->spheres[s];
-		collisionDist = victimPedPos+sphere->center-fireSource;
+		collisionDist = reach.victimPedPos+sphere->center-reach.fireSource;
 
-		if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
+		if ( SQR(sphere->radius + reach.info->m_fRadius) > collisionDist.MagnitudeSqr() )
 		{
 			collided = true;
 			break;
@@ -202,15 +219,6 @@ IsPlayingSecondAttack(CEntity *shooter, CWeaponInfo *info)
 	return anim2Playing;
 }
 
-// What a ped is hit with, and from where
-struct MeleeBlow
-{
-	CWeaponInfo *info;
-	bool isBat;
-	bool anim2Playing;
-	int32 localDir;
-};
-
 static void
 HurtVictim(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &blow)
 {
@@ -221,7 +229,7 @@ HurtVictim(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &
 
 	if ( !victimPed->DyingOrDead() )
 	{
-		InflictMeleeDamage(weapon, blow.info, shooterPed, victimPed, blow.isBat, blow.anim2Playing, blow.localDir);
+		InflictMeleeDamage(weapon, shooterPed, victimPed, { blow.info, blow.isBat, blow.anim2Playing, blow.localDir });
 	}
 }
 
@@ -256,6 +264,12 @@ KnockDownVictim(CPed *shooterPed, CPed *victimPed, CVector2D &posOffset, const M
 		victimPed->bIsStanding = false;
 		victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
 	}
+}
+
+static bool
+IsMissed(CPed *victimPed, bool collided)
+{
+	return IsPlayerGettingUp(victimPed) || !collided;
 }
 
 bool
@@ -295,12 +309,9 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 		CVector collisionDist;
 
-		FindSphereHit(victimPedCol, victimPedPos, fireSource, info, collisionDist, collided);
+		FindSphereHit(victimPedCol, { victimPedPos, fireSource, info }, collisionDist, collided);
 
-		if ( IsPlayerGettingUp(victimPed) )
-			continue;
-
-		if ( !collided )
+		if ( IsMissed(victimPed, collided) )
 			continue;
 
 		float victimPedHealth = victimPed->m_fHealth;

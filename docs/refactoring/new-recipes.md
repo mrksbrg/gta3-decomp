@@ -1,6 +1,8 @@
 # Candidates for new recipes
 
-Status: proposals, 2026-12-28. None of them is in force: `step.py` refuses them, and the owner decides which ones are adopted.
+Status, 2026-12-28 18:57: the owner has adopted H, W with K, O, V and R for all lanes. B and I are not adopted.
+**In force:** H, which is **Recipe J** in the playbook because H was taken, W (with K), O, V and R.
+The text below is that of the proposals. What holds is in [`playbook.md`](playbook.md).
 "Points" are Code Health points of single files, added up, counted again on the joined code after round 43 (campaign/win-43, 34ece9e7d). The drafts of lane win are on campaign/win-try, which is never merged; they were built and played together on 2026-12-28 with the 188 games.
 
 ## What holds the files below 10 down
@@ -71,7 +73,7 @@ Two functions that the played build leaves out have only the comparison of the t
 
 **What keeps the behaviour the same:** the value is a variable or a field, not something that changes when it is read. The chain may not stand beside an `&&` without brackets of its own.
 
-**What a check needs:** write the call out again and compare it with the old text. No such tool is finished yet; about an hour with its tests.
+**The check:** `python tools/refactoring/oneof.py COMMIT` writes the call out again and compares it with the old text.
 
 **What no game runs:** `FrontendBackground.cpp` 10 of 10 places, `CivilianPed.cpp` 7 of 7, `PedProcess.cpp` 5 of 74.
 

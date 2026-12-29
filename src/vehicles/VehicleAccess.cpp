@@ -18,6 +18,7 @@
 #include "Fire.h"
 #include "Darkel.h"
 #include "SaveBuf.h"
+#include "ValueTable.h"
 
 static bool
 CanLeaveLeftRear(CVehicle *vehicle)
@@ -125,29 +126,28 @@ HasNoLoneDriver(CVehicle *vehicle)
 	return !vehicle->pDriver || vehicle->m_nNumPassengers != 0 || vehicle->GetStatus() == STATUS_WRECKED;
 }
 
+static const ValueRow<int32, bool> NormalityOfModels[] = {
+	{ MI_FIRETRUCK, false },
+	{ MI_AMBULAN, false },
+	{ MI_TAXI, false },
+	{ MI_POLICE, false },
+	{ MI_ENFORCER, false },
+	{ MI_BUS, false },
+	{ MI_RHINO, false },
+	{ MI_BARRACKS, false },
+	{ MI_DODO, false },
+	{ MI_COACH, false },
+	{ MI_CABBIE, false },
+	{ MI_RCBANDIT, false },
+	{ MI_BORGNINE, false },
+};
+
 bool
 CVehicle::IsVehicleNormal(void)
 {
 	if (HasNoLoneDriver(this))
 		return false;
-	switch (GetModelIndex()){
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_TAXI:
-	case MI_POLICE:
-	case MI_ENFORCER:
-	case MI_BUS:
-	case MI_RHINO:
-	case MI_BARRACKS:
-	case MI_DODO:
-	case MI_COACH:
-	case MI_CABBIE:
-	case MI_RCBANDIT:
-	case MI_BORGNINE:
-		return false;
-	default:
-		return true;
-	}
+	return FindValue<int32, bool>(NormalityOfModels, GetModelIndex(), true);
 }
 
 static bool
@@ -176,15 +176,11 @@ IsAnyPassengerNeeded(CVehicle *vehicle)
 
 	for(i = 0; i < ARRAY_SIZE(vehicle->pPassengers); i++){
 		// Same check as above
-		if(vehicle->pPassengers[i]){
-			if(IsNeededInCar(vehicle->pPassengers[i]))
-				return true;
-		}
+		if(vehicle->pPassengers[i] && IsNeededInCar(vehicle->pPassengers[i]))
+			return true;
 		// and then again... probably because something was inlined
-		if(vehicle->pPassengers[i]){
-			if(IsNotDrivingOrDead(vehicle->pPassengers[i]))
-				return true;
-		}
+		if(vehicle->pPassengers[i] && IsNotDrivingOrDead(vehicle->pPassengers[i]))
+			return true;
 	}
 	return false;
 }

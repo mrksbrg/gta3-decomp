@@ -49,15 +49,19 @@ HoldWithHandbrake(CVehicle *veh, float &brake)
 }
 
 static void
+KeepBelow(float limit, float &force)
+{
+	if(force > limit)
+		force = limit;
+}
+
+static void
 KeepWithinLimit(float limit, float &force)
 {
-	if(force > 0.0f){
-		if(force > limit)
-			force = limit;
-	}else{
-		if(force < -limit)
-			force = -limit;
-	}
+	if(force > 0.0f)
+		KeepBelow(limit, force);
+	else if(force < -limit)
+		force = -limit;
 }
 
 static void
@@ -99,6 +103,14 @@ PullAtBurstTyre(uint16 wheelStatus, float &right, float contactSpeedFwd)
 	}
 }
 
+static void
+LowerAdhesion(CVehicle *veh, bool bAlreadySkidding, float &adhesion)
+{
+	adhesion *= CTimer::GetTimeStep();
+	if(bAlreadySkidding)
+		adhesion *= veh->pHandling->fTractionLoss;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -128,9 +140,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		bAlreadySkidding = true;
 	*wheelState = WHEEL_STATE_NORMAL;
 
-	adhesion *= CTimer::GetTimeStep();
-	if(bAlreadySkidding)
-		adhesion *= pHandling->fTractionLoss;
+	LowerAdhesion(this, bAlreadySkidding, adhesion);
 
 	// moving sideways
 	if(contactSpeedRight != 0.0f){

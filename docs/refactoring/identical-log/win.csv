@@ -52,3 +52,145 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CCollision::TestLineTriangle,src/collision/CollisionTestLineTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionTestLineTriangle.cpp: IsPointOutsideTriangle is new; CCollision::TestLineTriangle differs; CCollision::TestLineTriangle is gone; ??_C@_0BH@LHHJILFD@IsPointOutsideTriangle@ is new and 1 more
+2026-12-28,,E,CCollision::TestLineTriangle,src/collision/CollisionTestLineTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionTestLineTriangle.cpp: IsPointOutsideTriangle is new; CCollision::TestLineTriangle differs; CCollision::TestLineTriangle is gone; ??_C@_0BH@LHHJILFD@IsPointOutsideTriangle@ is new and 1 more
+2026-12-28,,E,CCollision::TestLineTriangle,src/collision/CollisionTestLineTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionTestLineTriangle.cpp: IsPointOutsideTriangle is new; CCollision::TestLineTriangle differs; CCollision::TestLineTriangle is gone; ??_C@_0BH@LHHJILFD@IsPointOutsideTriangle@ is new and 1 more
+2026-12-28,,E,CCollision::ProcessLineTriangle,src/collision/CollisionLine.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionLine.cpp: IsPointOutsideOfTriangle is new; CCollision::ProcessLineTriangle differs; ??_C@_0BJ@PPFEHLMI@IsPointOutsideOfTriangle@ is new; ??_C@_0CA@CKKHLGBL@CCollision?3?3ProcessLineTriangle@ is gone
+2026-12-28,,E,CCollision::ProcessLineTriangle,src/collision/CollisionLine.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionLine.cpp: CCollision::ProcessLineTriangle differs
+2026-12-28,,E,CCollision::ProcessLineTriangle,src/collision/CollisionLine.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionLine.cpp: IsPointOutsideOfTriangle is new; CCollision::ProcessLineTriangle differs; ??_C@_0BJ@PPFEHLMI@IsPointOutsideOfTriangle@ is new; ??_C@_0CA@CKKHLGBL@CCollision?3?3ProcessLineTriangle@ is gone
+2026-12-28,,P,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionVerticalTriangle.cpp: CCollision::ProcessVerticalLineTriangle differs
+2026-12-28,,E,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionVerticalTriangle.cpp: CCollision::ProcessVerticalLineTriangle differs
+2026-12-28,,D,CCollision::IsStoredPolyStillValidVerticalLine,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionVerticalTriangle.cpp: CCollision::IsStoredPolyStillValidVerticalLine differs
+2026-12-28,,V,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35215,d06a7ceb3560,src/collision/CollisionVerticalTriangle.cpp:47 is outside functions and no plain declaration: struct TriangleCorners
+2026-12-28,,D,CCollision::IsStoredPolyStillValidVerticalLine,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionVerticalTriangle.cpp: IsProjectedOutside is new; CCollision::IsStoredPolyStillValidVerticalLine differs; CCollision::IsStoredPolyStillValidVerticalLine is gone; CCollision::ProcessVerticalLineTriangle differs and 2 more
+2026-12-28,,E,CFileLoader::ReloadPaths,src/core/FileLoaderReloadPaths.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,cAudioManager::ProcessActiveQueues,src/audio/AudioActive.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioActive.cpp:245 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef EXTERNAL_3D_SOUND. Other settings do not prove it either: src/audio/AudioActive.cpp does not compile with GTA_VERSION GTA3_PS2_160 before the change, so that setting proves nothing"
+2026-12-28,,V,CPathFind::NewGenerateCarCreationCoors,src/control/PathCarCreation.cpp,refused,19.44.35215,d06a7ceb3560,src/control/PathCarCreation.cpp:82 is outside functions and no plain declaration: struct SpawnNode
+2026-12-28,,E,cAudioManager::SetupPedComments,src/audio/AudioLogicPedCommentSetup.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioLogicPedCommentSetup.cpp:52 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if defined(EXTERNAL_3D_SOUND) && defined(FIX_BUGS). Other settings do not prove it either: src/audio/AudioLogicPedCommentSetup.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
+2026-12-28,,E,cAudioManager::SetupPedComments,src/audio/AudioLogicPedCommentSetup.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPed::SetObjective,src/peds/PedSetEntityObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowM16Shot is new
+2026-12-28,,E,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionDrawColoured.cpp: CCollision::DrawColModel_Coloured differs; StoreBox is new
+2026-12-28,,E,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionDrawColoured.cpp: CCollision::DrawColModel_Coloured differs; StoreBox is new
+2026-12-28,,W,CSurfaceTable::GetAdhesionGroup,src/core/SurfaceTable.cpp src/core/ValueTable.h,refused,19.44.35215,d06a7ceb3560,src/core/ValueTable.h is new: only a split of one compiled file into itself and new ones can be compared
+2026-12-28,,W,cAudioManager::MissionScriptAudioUsesPoliceChannel,src/audio/AudioLogicMission.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioLogicMission.cpp:8 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-28,,W,SetMaxDistanceOfPedComment,src/audio/AudioLogicPedCommentPlay.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioLogicPedCommentPlay.cpp:14 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-28,,W,CVehicle::UsesSiren,src/vehicles/Vehicle.cpp,refused,19.44.35215,d06a7ceb3560,"src/vehicles/Vehicle.cpp:22 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-28,,W,CVehicle::IsVehicleNormal,src/vehicles/VehicleAccess.cpp,refused,19.44.35215,d06a7ceb3560,"src/vehicles/VehicleAccess.cpp:21 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-28,,E,FixGarages,src/save/GenericGameStorageHelpers.cpp,refused,19.44.35215,d06a7ceb3560,src/save/GenericGameStorageHelpers.cpp:106 is outside functions and no plain declaration: else
+2026-12-28,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
+2026-12-28,,O,ShakeBySurface,src/core/OneOf.h src/vehicles/CarUpdateWheels.cpp,refused,19.44.35215,d06a7ceb3560,src/core/OneOf.h is new: only a split of one compiled file into itself and new ones can be compared
+2026-12-28,,V,CCollision::TestSphereTriangle,src/collision/CollisionTest.cpp,refused,19.44.35215,d06a7ceb3560,src/collision/CollisionTest.cpp:49 is outside functions and no plain declaration: #ifndef VU_COLLISION
+2026-12-28,,D,CCollision::TestLineOfSight,src/collision/CollisionTestLine.cpp,refused,19.44.35215,d06a7ceb3560,"src/collision/CollisionTestLine.cpp:127 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;. Other settings do not prove it either: src/collision/CollisionTestLine.cpp does not compile with VU_COLLISION on before the change, so that setting proves nothing"
+2026-12-28,,V,CCollision::TestSphereTriangle,src/collision/CollisionTest.cpp,refused,19.44.35215,d06a7ceb3560,src/collision/CollisionTest.cpp:49 is outside functions and no plain declaration: struct TriangleVertices
+2026-12-28,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs
+2026-12-28,,D,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: DrownPed is new; CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new
+2026-12-28,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: black in SplashRaindropsAround is new; black in CAutomobile::ProcessBuoyancy is gone; CAutomobile::ProcessBuoyancy differs
+2026-12-28,,V,CCollision::TestSphereTriangle,src/collision/CollisionTest.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/collision/CollisionTest.cpp: CCollision::TestSphereTriangle differs; ??_C@_0BD@ILMIEALM@FindDistanceToEdge@ is new
+2026-12-28,,D,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: DrownPed is new; CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new
+2026-12-28,,G,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: CPopulation::ManagePopulation differs; CPopulation::ManagePopulation is new; RemoveFarPed is new
+2026-12-28,,G,IsAnyPassengerNeeded,src/vehicles/VehicleAccess.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,P,GeneratesPlaceOnLink,src/control/PathCarCreation.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathCarCreation.cpp: GeneratesPlaceNearNode differs
+2026-12-28,,P,HasSameRotation,src/control/PathLinks.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-28,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: aTempColPoints in IsVehicleInTheWay is new; aTempColPoints in CPopulation::TestSafeForRealObject is gone; CPopulation::ConvertToRealObject differs; IsVehicleInTheWay is new and 1 more
+2026-12-28,,D,CPathFind::DoPathSearch,src/control/PathSearch.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs; CPathFind::DoPathSearch is gone
+2026-12-28,,E,cAudioManager::SetupPedComments,src/audio/AudioLogicPedCommentSetup.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicPedCommentSetup.cpp: cAudioManager::SetupPedComments differs
+2026-12-28,,E,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:52 is outside functions and no plain declaration: struct CSectorRow
+2026-12-28,,E,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:52 is outside functions and no plain declaration: struct CSightPath
+2026-12-28,,E,CFileLoader::ReloadPaths,src/core/FileLoaderReloadPaths.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CFileLoader::ReloadPaths,src/core/FileLoaderReloadPaths.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAdd.cpp: CPopulation::AddToPopulation differs
+2026-12-28,,P,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,P,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,D,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAdd.cpp: CPopulation::AddToPopulation differs; CPopulation::AddToPopulation is new
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,G,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,E,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-28,,P,IsPoliceModelMissing,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAdd.cpp: CPopulation::AddToPopulation differs
+2026-12-29,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearchNodes.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathSearchNodes.cpp: CPathFind::FindNodeClosestToCoors differs
+2026-12-29,,E,cAudioManager::ProcessPornCinema,src/audio/AudioLogicScriptPlaces.cpp src/audio/AudioManager.h,refused,19.44.35215,d06a7ceb3560,"src/audio/AudioLogicScriptPlaces.cpp:72 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: src/audio/AudioLogicScriptPlaces.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
+2026-12-29,,D,CWeapon::Fire,src/weapons/WeaponFire.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponFire.cpp: CWeapon::Fire differs
+2026-12-29,,P,CWeapon::Fire,src/weapons/WeaponFire.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponFire.cpp: CWeapon::Fire differs
+2026-12-29,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs
+2026-12-29,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: black in MakeWaterCircles is new; black in CAutomobile::ProcessBuoyancy is gone; MakeWaterCircles is new; CAutomobile::ProcessBuoyancy differs
+2026-12-29,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: DrownPed is gone; CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; SplashFromPuddles is new
+2026-12-29,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: DrownPed is gone; CAutomobile::ProcessBuoyancy differs
+2026-12-29,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,D,RenderMoon,src/renderer/Clouds.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/Clouds.cpp: CClouds::Render differs
+2026-12-29,,D,RenderRainbowStripe,src/renderer/Clouds.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/Clouds.cpp: CClouds::Render differs
+2026-12-29,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-29,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CFileLoader::ReloadObjectTypes,src/core/FileLoaderReloadTypes.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CFileLoader::ReloadObjectTypes,src/core/FileLoaderReloadTypes.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:52 is outside functions and no plain declaration: struct CSectorRow
+2026-12-29,,E,DriveWithPropeller,src/vehicles/Boat.cpp,refused,19.44.35215,d06a7ceb3560,src/vehicles/Boat.cpp:531 is outside functions and no plain declaration: struct BoatSprayColors
+2026-12-29,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,G,GoesThereAtThatDistance,src/peds/PedSetObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedSetObjective.cpp: CPed::SetObjective differs
+2026-12-29,,G,GoesThereAlready,src/peds/PedSetObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedSetObjective.cpp: CPed::SetObjective differs
+2026-12-29,,E,CStats::FindCriminalRatingString,src/core/Stats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/Stats.cpp: CStats::FindCriminalRatingString differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/objects/ObjectDamage.cpp:55 is outside functions and no plain declaration: }
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/objects/ObjectDamage.cpp:55 is outside functions and no plain declaration: }
+2026-12-29,,G,CanCatchFire,src/core/Fire.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,D,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: CPopulation::AddPed differs; PlacePed is new
+2026-12-29,,E,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: CPopulation::AddPed differs; CGeneral::GetRandomNumberInRange is gone; __real@41400000 is new
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,R,FrameUpdateCallBackWith3dVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35215,d06a7ceb3560,src/animation/FrameUpdate.cpp:281 is outside functions and no plain declaration: struct ExtractedMotion3d
+2026-12-29,,D,FrameUpdateCallBackWith3dVelocityExtractionSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: AddNodeMotion3d is new; FrameUpdateCallBackWith3dVelocityExtractionNonSkinned differs; FrameUpdateCallBackWith3dVelocityExtractionNonSkinned is new; FrameUpdateCallBackWith3dVelocityExtractionSkinned differs and 1 more
+2026-12-29,,E,CDate::operator>,src/save/Date.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CreateTxdImageForVideoCard,src/rw/TexRead.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/rw/TexRead.cpp: CreateTxdImageForVideoCard differs
+2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: ClipShadowAtEdge differs
+2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
+2026-12-29,,G,EvaluatePeds,src/peds/PlayerTarget.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: ClipShadowAtEdge differs
+2026-12-29,,E,RenderParticleSystem,src/renderer/ParticleRender.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedOnGround.cpp:57 is outside functions and no plain declaration: struct NearPeds
+2026-12-29,,E,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,DriveWithPropeller,src/vehicles/Boat.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: DriveWithPropeller differs; SprayParticles is new
+2026-12-29,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,G,AddNodeMotion3d,src/animation/FrameUpdate.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
+2026-12-29,,P,FindNodeComingFrom,src/control/PathWander.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,BurnEntity,src/core/Fire.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFire::ProcessFire differs
+2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: aTempColPoints in CPopulation::TestSafeForRealObject is gone; aTempColPoints in TouchesVehicleOfList is new; CPopulation::ConvertToRealObject differs; CPopulation::TestSafeForRealObject differs and 1 more
+2026-12-29,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerNextTarget.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,KeepWithinLimit,src/vehicles/VehiclePhysics.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedKillObjective.cpp: CPed::KillOnFoot differs; CPed::KillOnFoot is new
+2026-12-29,,D,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-29,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/CarCtrlPath.cpp CCarCtrl::PickNextNodeRandomly: `goingAgainstOneWayRoad` may be unset where IsPickedNodeAllowed() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeRandomly differs
+2026-12-29,,P,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
+2026-12-29,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs
+2026-12-29,,E,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerNextTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerNextTarget.cpp: CPlayerPed::FindNextWeaponLockOnTarget differs
+2026-12-29,,E,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerNextTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerNextTarget.cpp: CPlayerPed::FindNextWeaponLockOnTarget differs
+2026-12-29,,P,CPed::SetObjective,src/peds/PedSetEntityObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
+2026-12-29,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: DriveThroughWater is new; CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new
+2026-12-29,,P,ProcessGarage,src/audio/AudioLogicGarages.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,ProcessGarage,src/audio/AudioLogicGarages.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,IsDoneAfterStatus,src/vehicles/CarUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarUpdate.cpp: IsDoneAfterStatus differs; StopWithoutDriver is new
+2026-12-29,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponMelee.cpp: CWeapon::FireMelee differs
+2026-12-29,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponMelee.cpp: CWeapon::FireMelee differs

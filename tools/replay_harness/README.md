@@ -232,6 +232,22 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `finds`: things to pick up of 29 kinds, first on foot, then from a car, among them mines and packages in the water;
     `pursuit`: cars with each of 33 missions, near and far, with and without the police after the player;
     `figures`: every line of the statistics and every name for the player's rank, for many figures;
+    `echoes`, `input=messages`, `input=debugmenu`, `widgets`, `questions` (s133 to s137, since 2026-12-28): the driver calls code
+    that no game reaches by itself, and only the answers go into the player's hash: the rooms of a sound card with EAX; the
+    keys and buttons that Windows reports; the menu for debugging, with numbers of every type in a menu of the driver's
+    own; the parts that a menu's pages are made of; and questions about letters, keys, places, animations, numbers and the
+    police radio. What they change is put back. All of 22 planted faults showed;
+    s134 (`input=messages`) and s136 (`widgets`) are not among the recordings: on 2026-12-28 the original game crashed once in
+    each, in frame 308 of a play with delays and in frame 1823. In 360 later plays neither came back. It is a fault of the
+    original, or of the driver in it, and it is not understood;
+    `mishaps` (s138): the player drives one car after another, and to each something rare happens: burst tyres, a bomb for the
+    next driver, a siren, a fire, a car that jumps or flies, every kind of damage, the edge of the world;
+    `sky` (s139): Catalina's helicopter on all of its paths, police helicopters that dodge walls and get shot at, aeroplanes
+    that land or are hit. None gets as far as Catalina's last explosion: there the game reads colours from beyond the end
+    of a table, and what stands there is not the same in every build;
+    `garagekinds` (s140, s141): a real garage becomes one of every type in every state, with its door shut, half open and
+    open, with and without a car and a ped inside, and is asked all the questions that the game has about garages. All of 33
+    planted faults showed in these four;
     `medics`: people who are hurt, medics, an ambulance. Not in scenarios.txt: 1 of 5 plays with delays goes another way,
     in the original too; the random numbers and the sound differ first. The cause is not known;
     `voices`: each frame asks for what one kind of ped, or a special character, says to an event; the player and a ped nearby
@@ -272,7 +288,7 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
   refuses a build that wrote none. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
   (atomics) are not covered.
 - `-harness-state`: also writes `<trace>.state.csv`, the third file: what no column of the trace
-  holds. It has one hash per frame for each of 35 kinds of things, so that a difference names its
+  holds. It has one hash per frame for each of 38 kinds of things, so that a difference names its
   kind. See "The third file" below. `gate.py` asks for it and compares it if the computer has the
   original's (`state_baseline_dir`); a round refuses to start without them. The mutation tests
   never ask for it, so that all their scores are measured alike.
@@ -322,6 +338,9 @@ file of drawings, and the run that has such a pedestrian draws hardly anything i
 | `weather`, `colours` | rain, fog, lightning, stored weather; the colours and shadows of the time of day |
 | `player` | the player's counters, wasted or busted, restart points |
 | `messages`, `camera`, `blips`, `events` | texts that wait, the camera's stored modes and fades, radar blips, events and accidents |
+| `streaming` | since 2026-12-28: which models and textures are loaded or asked for, in the order of the lists |
+| `sounds` | since 2026-12-28: what the game asks the sound card for, channel by channel |
+| `fades` | since 2026-12-28: how the camera fades the music, where it listens for sounds, and the heights of its three views |
 
 Only entries in use count. A pointer counts as the pool and the slot that it points to, and is never
 followed, because it may point to something that is gone. The numbers that the game makes from addresses

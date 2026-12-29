@@ -126,10 +126,24 @@ CanPlayerCatchFire(CFire *fire)
 }
 
 static bool
-BurnEntity(CFire *fire, CPed *ped, CVehicle *veh)
+BurnVehicle(CFire *fire, CVehicle *veh)
 {
 	float fDamageVehicle;
 
+	if (veh->m_pCarFire != fire) {
+		fire->Extinguish();
+		return true;
+	}
+	if (!fire->m_bIsScriptFire) {
+		fDamageVehicle = 1.2f * CTimer::GetTimeStep();
+		veh->InflictDamage((CVehicle *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER, fDamageVehicle);
+	}
+	return false;
+}
+
+static bool
+BurnEntity(CFire *fire, CPed *ped, CVehicle *veh)
+{
 	if (fire->m_pEntity) {
 		fire->m_vecPos = fire->m_pEntity->GetPosition();
 
@@ -142,14 +156,7 @@ BurnEntity(CFire *fire, CPed *ped, CVehicle *veh)
 				fire->m_vecPos.z -= 1.0f;
 			BurnPed(fire, ped);
 		} else if (fire->m_pEntity->IsVehicle()) {
-			if (veh->m_pCarFire != fire) {
-				fire->Extinguish();
-				return true;
-			}
-			if (!fire->m_bIsScriptFire) {
-				fDamageVehicle = 1.2f * CTimer::GetTimeStep();
-				veh->InflictDamage((CVehicle *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER, fDamageVehicle);
-			}
+			return BurnVehicle(fire, veh);
 		}
 	}
 	return false;
@@ -266,10 +273,7 @@ CanCatchFire(CEntity *entityOnFire)
 	CVehicle *veh = (CVehicle *)entityOnFire;
 
 	if (entityOnFire->IsPed()) {
-		if (ped->m_pFire)
-			return false;
-		if (!ped->IsPedInControl())
-			return false;
+		return !ped->m_pFire && ped->IsPedInControl();
 	} else if (entityOnFire->IsVehicle()) {
 		if (veh->m_pCarFire)
 			return false;

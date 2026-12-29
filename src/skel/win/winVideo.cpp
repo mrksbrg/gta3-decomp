@@ -319,6 +319,121 @@ ChooseSubSystem()
 	return TRUE;
 }
 
+#ifdef IMPROVED_VIDEOMODE
+static bool
+IsVideoModeMissing(void)
+{
+	return FrontEndMenuManager.m_nPrefsWidth == 0 ||
+		FrontEndMenuManager.m_nPrefsHeight == 0 ||
+		FrontEndMenuManager.m_nPrefsDepth == 0;
+}
+
+static void
+UseDesktopSizeByDefault(void)
+{
+	if(IsVideoModeMissing()){
+		// Defaults if nothing specified
+		FrontEndMenuManager.m_nPrefsWidth = GetSystemMetrics(SM_CXSCREEN);
+		FrontEndMenuManager.m_nPrefsHeight = GetSystemMetrics(SM_CYSCREEN);
+		FrontEndMenuManager.m_nPrefsDepth = 32;
+		FrontEndMenuManager.m_nPrefsWindowed = 0;
+	}
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static bool
+IsBetterFit(RwInt32 value, RwInt32 best, RwInt32 wanted)
+{
+	return value >= best && value <= wanted;
+}
+
+static RwInt32
+FindBestFullscreenMode(RwVideoMode &vm)
+{
+	RwInt32 bestFsMode = -1;
+	RwInt32 bestWidth = -1;
+	RwInt32 bestHeight = -1;
+	RwInt32 bestDepth = -1;
+	for (GcurSelVM = 0; GcurSelVM < RwEngineGetNumVideoModes(); GcurSelVM++) {
+		RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+
+		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)) {
+			bestWndMode = GcurSelVM;
+		// try the largest one that isn't larger than what we wanted
+		} else if (IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
+				IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
+				IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth)){
+			bestWidth = vm.width;
+			bestHeight = vm.height;
+			bestDepth = vm.depth;
+			bestFsMode = GcurSelVM;
+		}
+	}
+	return bestFsMode;
+}
+#endif
+
+static void
+ChooseRefreshRate(const RwVideoMode &vm)
+{
+	debug("%dx%dx%d", vm.width, vm.height, vm.depth);
+	
+	UINT refresh = GetBestRefreshRate(vm.width, vm.height, vm.depth);
+	
+	if ( refresh != (UINT)-1 )
+	{
+		debug("refresh %d", refresh);
+		RwD3D8EngineSetRefreshRate((RwUInt32)refresh);
+	}
+}
+
+#ifdef IMPROVED_VIDEOMODE
+static RwBool
+ChooseVideoModeOfSettings(RwVideoMode &vm)
+{
+	UseDesktopSizeByDefault();
+
+	// Find the videomode that best fits what we got from the settings file
+	RwInt32 bestFsMode = FindBestFullscreenMode(vm);
+
+	if(bestFsMode < 0){
+		MessageBox(nil, "Cannot find desired video mode", "GTA3", MB_OK);
+		return FALSE;
+	}
+	GcurSelVM = bestFsMode;
+
+	FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+
+	FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
+	return TRUE;
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+GetRectOfWindow(RECT &rect)
+{
+	rect.left = rect.top = 0;
+	rect.right = FrontEndMenuManager.m_nPrefsWidth;
+	rect.bottom = FrontEndMenuManager.m_nPrefsHeight;
+	AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+TakeSizeOfWindow(RECT &rect)
+{
+	GetClientRect(PSGLOBAL(window), &rect);
+	RsGlobal.maximumWidth = rect.right;
+	RsGlobal.maximumHeight = rect.bottom;
+	RsGlobal.width = rect.right;
+	RsGlobal.height = rect.bottom;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -382,49 +497,8 @@ psSelectDevice()
 #else
 	if ( !useDefault )
 	{
-		if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
-			FrontEndMenuManager.m_nPrefsHeight == 0 ||
-			FrontEndMenuManager.m_nPrefsDepth == 0){
-			// Defaults if nothing specified
-			FrontEndMenuManager.m_nPrefsWidth = GetSystemMetrics(SM_CXSCREEN);
-			FrontEndMenuManager.m_nPrefsHeight = GetSystemMetrics(SM_CYSCREEN);
-			FrontEndMenuManager.m_nPrefsDepth = 32;
-			FrontEndMenuManager.m_nPrefsWindowed = 0;
-		}
-
-		// Find the videomode that best fits what we got from the settings file
-		RwInt32 bestFsMode = -1;
-		RwInt32 bestWidth = -1;
-		RwInt32 bestHeight = -1;
-		RwInt32 bestDepth = -1;
-		for (GcurSelVM = 0; GcurSelVM < RwEngineGetNumVideoModes(); GcurSelVM++) {
-			RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-
-			if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)) {
-				bestWndMode = GcurSelVM;
-			} else {
-				// try the largest one that isn't larger than what we wanted
-				if (vm.width >= bestWidth && vm.width <= FrontEndMenuManager.m_nPrefsWidth &&
-					vm.height >= bestHeight && vm.height <= FrontEndMenuManager.m_nPrefsHeight &&
-					vm.depth >= bestDepth && vm.depth <= FrontEndMenuManager.m_nPrefsDepth){
-					bestWidth = vm.width;
-					bestHeight = vm.height;
-					bestDepth = vm.depth;
-					bestFsMode = GcurSelVM;
-				}
-			}
-		}
-
-		if(bestFsMode < 0){
-			MessageBox(nil, "Cannot find desired video mode", "GTA3", MB_OK);
+		if ( !ChooseVideoModeOfSettings(vm) )
 			return FALSE;
-		}
-		GcurSelVM = bestFsMode;
-
-		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-
-		FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
 	}
 #endif
 
@@ -457,15 +531,7 @@ psSelectDevice()
 	if (vm.flags & rwVIDEOMODEEXCLUSIVE)
 #endif
 	{
-		debug("%dx%dx%d", vm.width, vm.height, vm.depth);
-		
-		UINT refresh = GetBestRefreshRate(vm.width, vm.height, vm.depth);
-		
-		if ( refresh != (UINT)-1 )
-		{
-			debug("refresh %d", refresh);
-			RwD3D8EngineSetRefreshRate((RwUInt32)refresh);
-		}
+		ChooseRefreshRate(vm);
 	}
 	
 #ifdef IMPROVED_VIDEOMODE
@@ -488,10 +554,7 @@ psSelectDevice()
 					SWP_FRAMECHANGED);
 	}else{
 		RECT rect;
-		rect.left = rect.top = 0;
-		rect.right = FrontEndMenuManager.m_nPrefsWidth;
-		rect.bottom = FrontEndMenuManager.m_nPrefsHeight;
-		AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+		GetRectOfWindow(rect);
 
 		// center it
 		int spaceX = GetSystemMetrics(SM_CXSCREEN) - (rect.right-rect.left);
@@ -508,11 +571,7 @@ psSelectDevice()
 			(rect.bottom - rect.top), swpFlags);
 
 		// Have to get actual size because the window perhaps didn't fit
-		GetClientRect(PSGLOBAL(window), &rect);
-		RsGlobal.maximumWidth = rect.right;
-		RsGlobal.maximumHeight = rect.bottom;
-		RsGlobal.width = rect.right;
-		RsGlobal.height = rect.bottom;
+		TakeSizeOfWindow(rect);
 		
 		PSGLOBAL(fullScreen) = FALSE;
 #endif

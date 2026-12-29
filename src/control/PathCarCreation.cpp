@@ -58,6 +58,14 @@ StorePlace(const CreationPlace &place, const LinkedNodes &link, const CVector &p
 }
 
 static bool
+IsOnWantedSide(const SpawnView &view, float dot)
+{
+	if(view.forward)
+		return dot > view.angleLimit;
+	return dot <= view.angleLimit;
+}
+
+static bool
 GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView &view, const CreationPlace &place)
 {
 	// nodes are on different sides of spawn distance
@@ -65,15 +73,36 @@ GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView 
 	*place.pPositionBetweenNodes = f2;
 	CVector pos = GetPositionBetween(paths, link.node1, link.node2, f2);
 	float dot = GetDotWithDirection(CVector2D(pos.x - view.x, pos.y - view.y), CVector2D(view.dirX, view.dirY));
-	if(view.forward){
-		if(dot > view.angleLimit){
-			StorePlace(place, link, pos);
-			return true;
-		}
-	}else{
-		if(dot <= view.angleLimit){
-			StorePlace(place, link, pos);
-			return true;
+	if(IsOnWantedSide(view, dot)){
+		StorePlace(place, link, pos);
+		return true;
+	}
+	return false;
+}
+
+struct SpawnNode
+{
+	int node1;
+	float d1;
+	bool ignoreDisabled;
+};
+
+static bool
+GeneratesPlaceNearNode(CPathFind *paths, const SpawnNode &from, const SpawnView &view, const CreationPlace &place)
+{
+	int j;
+	int node2;
+	float dist2, d2;
+
+	for(j = 0; j < paths->m_pathNodes[from.node1].numLinks; j++){
+		node2 = paths->ConnectedNode(paths->m_pathNodes[from.node1].firstLink + j);
+		if(IsClosedForCars(paths->m_pathNodes[node2], from.ignoreDisabled))
+			continue;
+		dist2 = Distance2D(paths->m_pathNodes[node2].GetPosition(), view.x, view.y);
+		d2 = dist2 - view.spawnDist;
+		if(AreOnDifferentSides(from.d1, d2)){
+			if(GeneratesPlaceOnLink(paths, { from.node1, node2, from.d1, d2 }, view, place))
+				return true;
 		}
 	}
 	return false;
@@ -82,9 +111,9 @@ GeneratesPlaceOnLink(CPathFind *paths, const LinkedNodes &link, const SpawnView 
 bool
 CPathFind::NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlace &place, bool ignoreDisabled)
 {
-	int i, j;
-	int node1, node2;
-	float dist1, dist2, d1, d2;
+	int i;
+	int node1;
+	float dist1, d1;
 
 	if(m_numCarPathNodes == 0)
 		return false;
@@ -98,17 +127,8 @@ CPathFind::NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlac
 			continue;
 
 		d1 = dist1 - view.spawnDist;
-		for(j = 0; j < m_pathNodes[node1].numLinks; j++){
-			node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
-			if(IsClosedForCars(m_pathNodes[node2], ignoreDisabled))
-				continue;
-			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), view.x, view.y);
-			d2 = dist2 - view.spawnDist;
-			if(AreOnDifferentSides(d1, d2)){
-				if(GeneratesPlaceOnLink(this, { node1, node2, d1, d2 }, view, place))
-					return true;
-			}
-		}
+		if(GeneratesPlaceNearNode(this, { node1, d1, ignoreDisabled }, view, place))
+			return true;
 	}
 	return false;
 }

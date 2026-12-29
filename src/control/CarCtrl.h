@@ -22,6 +22,49 @@ enum{
 #define FIX_PATHFIND_BUG
 #endif
 
+struct CarControls
+{
+	float *pSwerve;
+	float *pAccel;
+	float *pBrake;
+	bool *pHandbrake;
+};
+
+// Where a car looks for what is in its way, and the speed that this leaves it
+struct CSlowingArea
+{
+	float x_inf;
+	float y_inf;
+	float x_sup;
+	float y_sup;
+	float *pSpeed;
+};
+
+// Where a car looks for what it has to weave around, and what it follows
+struct CWeavingArea
+{
+	CPhysical *pTarget;
+	float x_inf;
+	float y_inf;
+	float x_sup;
+	float y_sup;
+};
+
+// Where a car looks for objects that it has to weave around
+struct CWeavingBounds
+{
+	float x_inf;
+	float y_inf;
+	float x_sup;
+	float y_sup;
+};
+
+struct CWeavingAngles
+{
+	float *pAngleToWeaveLeft;
+	float *pAngleToWeaveRight;
+};
+
 class CCarCtrl
 {
 public:
@@ -72,15 +115,15 @@ public:
 	static void DragCarToPoint(CVehicle*, CVector*);
 	static float FindMaximumSpeedForThisCarInTraffic(CVehicle*);
 	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
-	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
+	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, const CSlowingArea&, float);
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
-	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
+	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
+	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float*);
+	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, const CWeavingBounds&, const CWeavingAngles&);
 	static void WeaveForObject(CEntity*, CVehicle*, float*, float*);
 #ifdef FIX_PATHFIND_BUG
 	static void PickNextNodeToChaseCar(CVehicle*, float, float, float, CVehicle*);
@@ -94,7 +137,7 @@ public:
 	static void ReInit(void);
 	static float FindSpeedMultiplier(float, float, float, float);
 	static void SteerAICarWithPhysics(CVehicle*);
-	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, float*, float*, float*, bool*);
+	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, const CarControls&);
 	static void SteerAIBoatWithPhysics(CBoat*);
 	static float FindMaxSteerAngle(CVehicle*);
 	static void SteerAICarWithPhysicsFollowPath(CVehicle*, float*, float*, float*, bool*);

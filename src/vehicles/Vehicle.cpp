@@ -19,6 +19,7 @@
 #include "Fire.h"
 #include "Darkel.h"
 #include "SaveBuf.h"
+#include "ValueTable.h"
 
 bool CVehicle::bWheelsOnlyCheat;
 bool CVehicle::bAllDodosCheat;
@@ -208,21 +209,20 @@ CVehicle::IsLawEnforcementVehicle(void)
 	}
 }
 
+static const ValueRow<uint32, bool> ModelsWithSiren[] = {
+	{ MI_FIRETRUCK, true },
+	{ MI_AMBULAN, true },
+	{ MI_FBICAR, true },
+	{ MI_MRWHOOP, true },
+	{ MI_POLICE, true },
+	{ MI_ENFORCER, true },
+	{ MI_PREDATOR, true },
+};
+
 bool
 CVehicle::UsesSiren(uint32 id)
 {
-	switch(id){
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_FBICAR:
-	case MI_MRWHOOP:
-	case MI_POLICE:
-	case MI_ENFORCER:
-	case MI_PREDATOR:
-		return true;
-	default:
-		return false;
-	}
+	return FindValue<uint32, bool>(ModelsWithSiren, id, false);
 }
 
 bool

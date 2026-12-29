@@ -277,17 +277,47 @@ SetVelocity3d(const CVector &trans, const CVector &cur, const CVector &end, bool
 		*gpAnimBlendClump->velocity3d += end;
 }
 
+// What the nodes of an animation add up to
+struct ExtractedMotion3d
+{
+	CVector pos;
+	CVector trans;
+	CVector end;
+	bool looped;
+};
+
+static void
+AddNodeMotion3d(CAnimBlendNode **node, float totalBlendAmount, CQuaternion &rot, ExtractedMotion3d &motion)
+{
+	CVector vec;
+	CQuaternion q;
+
+	if(!(*node)->sequence)
+		return;
+	bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
+	AddRotation(rot, q);
+	if((*node)->sequence->HasTranslation()){
+		motion.pos += vec;
+		if((*node)->association->HasTranslation()){
+			motion.trans += vec;
+			motion.looped |= nodelooped;
+			if(nodelooped){
+				(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
+				motion.end += vec;
+			}
+		}
+	}
+}
+
 // original code uses do loops?
 void
 FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
-	CVector vec, pos(0.0f, 0.0f, 0.0f);
-	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
+	CVector vec;
+	CQuaternion rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlendAmount = 0.0f;
-	CVector trans(0.0f, 0.0f, 0.0f);
 	CVector cur(0.0f, 0.0f, 0.0f);
-	CVector end(0.0f, 0.0f, 0.0f);
-	bool looped = false;
+	ExtractedMotion3d motion = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), false };
 	RwMatrix *mat = RwFrameGetMatrix(frame->frame);
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
@@ -298,31 +328,17 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 		AddCurrentTranslation(*node, totalBlendAmount, vec, cur);
 
 	for(node = updateData->nodes; *node; node++){
-		if((*node)->sequence){
-			bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-			AddRotation(rot, q);
-			if((*node)->sequence->HasTranslation()){
-				pos += vec;
-				if((*node)->association->HasTranslation()){
-					trans += vec;
-					looped |= nodelooped;
-					if(nodelooped){
-						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						end += vec;
-					}
-				}
-			}
-		}
+		AddNodeMotion3d(node, totalBlendAmount, rot, motion);
 		++*node;
 	}
 
 	ApplyRotation(frame, mat, rot);
 
 	if(CanTranslate(frame)){
-		SetVelocity3d(trans, cur, end, looped);
-		mat->pos.x = (pos - trans).x + frame->resetPos.x;
-		mat->pos.y = (pos - trans).y + frame->resetPos.y;
-		mat->pos.z = (pos - trans).z + frame->resetPos.z;
+		SetVelocity3d(motion.trans, cur, motion.end, motion.looped);
+		mat->pos.x = (motion.pos - motion.trans).x + frame->resetPos.x;
+		mat->pos.y = (motion.pos - motion.trans).y + frame->resetPos.y;
+		mat->pos.z = (motion.pos - motion.trans).z + frame->resetPos.z;
 	}
 	RwMatrixUpdate(mat);
 }
@@ -486,13 +502,11 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 void
 FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, void *arg)
 {
-	CVector vec, pos(0.0f, 0.0f, 0.0f);
-	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
+	CVector vec;
+	CQuaternion rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlendAmount = 0.0f;
-	CVector trans(0.0f, 0.0f, 0.0f);
 	CVector cur(0.0f, 0.0f, 0.0f);
-	CVector end(0.0f, 0.0f, 0.0f);
-	bool looped = false;
+	ExtractedMotion3d motion = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), false };
 	RpHAnimStdInterpFrame *xform = frame->hanimFrame;
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
@@ -503,31 +517,17 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 		AddCurrentTranslation(*node, totalBlendAmount, vec, cur);
 
 	for(node = updateData->nodes; *node; node++){
-		if((*node)->sequence){
-			bool nodelooped = (*node)->Update(vec, q, 1.0f-totalBlendAmount);
-			AddRotation(rot, q);
-			if((*node)->sequence->HasTranslation()){
-				pos += vec;
-				if((*node)->association->HasTranslation()){
-					trans += vec;
-					looped |= nodelooped;
-					if(nodelooped){
-						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						end += vec;
-					}
-				}
-			}
-		}
+		AddNodeMotion3d(node, totalBlendAmount, rot, motion);
 		++*node;
 	}
 
 	ApplyRotationSkinned(frame, xform, rot);
 
 	if(CanTranslate(frame)){
-		SetVelocity3d(trans, cur, end, looped);
-		xform->t.x = (pos - trans).x + frame->resetPos.x;
-		xform->t.y = (pos - trans).y + frame->resetPos.y;
-		xform->t.z = (pos - trans).z + frame->resetPos.z;
+		SetVelocity3d(motion.trans, cur, motion.end, motion.looped);
+		xform->t.x = (motion.pos - motion.trans).x + frame->resetPos.x;
+		xform->t.y = (motion.pos - motion.trans).y + frame->resetPos.y;
+		xform->t.z = (motion.pos - motion.trans).z + frame->resetPos.z;
 	}
 }
 

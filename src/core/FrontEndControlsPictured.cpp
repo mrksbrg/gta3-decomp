@@ -53,6 +53,16 @@ DrawSpritesOfOptions(CMenuMultiChoicePictured *menu, const CRGBA &selectedColor,
 		DrawSpriteOfOption(menu, i, selectedColor, color, x, y);
 }
 
+static void
+DrawSpriteOfChosenOption(CMenuMultiChoicePictured *menu, int option, const CRGBA &optionHighlight, float x, float y)
+{
+	if(menu->m_bHasSprite[option])
+	{
+		uint8 color = Max(Max(optionHighlight.r, optionHighlight.g), optionHighlight.b);
+		menu->m_sprites[option].Draw(CRGBA(color, color, color, optionHighlight.a), menu->m_position.x+x, menu->m_position.y+y);
+	}
+}
+
 void
 CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -70,11 +80,7 @@ CMenuMultiChoicePictured::Draw(const CRGBA &optionHighlight, const CRGBA &titleH
 	}else{
 		for(i = 0; i < m_numOptions; i++)
 			if(i == m_cursor){
-				if(m_bHasSprite[i])
-				{
-					uint8 color = Max(Max(optionHighlight.r, optionHighlight.g), optionHighlight.b);
-					m_sprites[i].Draw(CRGBA(color, color, color, optionHighlight.a), m_position.x+x, m_position.y+y);
-				}
+				DrawSpriteOfChosenOption(this, i, optionHighlight, x, y);
 			}else{
 				DrawSpriteOfOption(this, i, selectedColor, color, x, y);
 			}

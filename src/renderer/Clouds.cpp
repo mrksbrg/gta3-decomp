@@ -221,13 +221,70 @@ RenderLowCloudsOfWeather(const RwV3d &campos)
 }
 
 static void
-RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
+HighlightFluffyClouds(const RwV3d &campos, const CCloudRotation &rotation, const bool *bCloudOnScreen, const float &hilight)
 {
-	int i;
 	RwV3d worldpos;
 	RwV3d screenpos;
 	float szx;
 	float szy;
+
+	for(int i = 0; i < 37; i++){
+		PlaceFluffyCloud(i, campos, rotation, worldpos);
+		if(bCloudOnScreen[i] && CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
+			// BUG: this is stupid....would have to do this for each cloud individually
+			if(hilight > 0.0f){
+				CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(screenpos.x, screenpos.y, screenpos.z,
+					szx*30.0f, szy*30.0f,
+					200*hilight, 0, 0, 255, 1.0f/screenpos.z,
+					1.7f - CGeneral::GetATanOfXY(screenpos.x-CCoronas::SunScreenX, screenpos.y-CCoronas::SunScreenY) + CClouds::ms_cameraRoll, 255);
+			}
+		}
+	}
+}
+
+static bool
+RenderFluffyCloud(RwV3d &worldpos, int fluffyalpha, float &hilight)
+{
+	RwV3d screenpos;
+	float szx;
+	float szy;
+
+	if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
+		float sundist = Sqrt(sq(screenpos.x-CCoronas::SunScreenX) + sq(screenpos.y-CCoronas::SunScreenY));
+		int tr = CTimeCycle::GetFluffyCloudsTopRed();
+		int tg = CTimeCycle::GetFluffyCloudsTopGreen();
+		int tb = CTimeCycle::GetFluffyCloudsTopBlue();
+		int br = CTimeCycle::GetFluffyCloudsBottomRed();
+		int bg = CTimeCycle::GetFluffyCloudsBottomGreen();
+		int bb = CTimeCycle::GetFluffyCloudsBottomBlue();
+		if(sundist < SCREEN_WIDTH/2){
+			hilight = (1.0f - Max(CWeather::Foggyness, CWeather::CloudCoverage)) * (1.0f - sundist/(SCREEN_WIDTH/2));
+			tr = tr*(1.0f-hilight) + 255*hilight;
+			tg = tg*(1.0f-hilight) + 190*hilight;
+			tb = tb*(1.0f-hilight) + 190*hilight;
+			br = br*(1.0f-hilight) + 255*hilight;
+			bg = bg*(1.0f-hilight) + 190*hilight;
+			bb = bb*(1.0f-hilight) + 190*hilight;
+			if(sundist < SCREEN_WIDTH/10)
+				CCoronas::SunBlockedByClouds = true;
+		}else
+			hilight = 0.0f;
+		CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(screenpos.x, screenpos.y, screenpos.z,
+			szx*55.0f, szy*55.0f,
+			tr, tg, tb, br, bg, bb, 0.0f, -1.0f,
+			1.0f/screenpos.z,
+			(uint16)CClouds::IndividualRotation/65336.0f * 6.28f + CClouds::ms_cameraRoll,
+			fluffyalpha);
+		return true;
+	}
+	return false;
+}
+
+static void
+RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
+{
+	int i;
+	RwV3d worldpos;
 	RenderStars(starintens, campos);
 
 	RenderLowCloudsOfWeather(campos);
@@ -246,32 +303,7 @@ RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 		for(i = 0; i < 37; i++){
 			PlaceFluffyCloud(i, campos, { rot_sin, rot_cos }, worldpos);
 
-			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
-				float sundist = Sqrt(sq(screenpos.x-CCoronas::SunScreenX) + sq(screenpos.y-CCoronas::SunScreenY));
-				int tr = CTimeCycle::GetFluffyCloudsTopRed();
-				int tg = CTimeCycle::GetFluffyCloudsTopGreen();
-				int tb = CTimeCycle::GetFluffyCloudsTopBlue();
-				int br = CTimeCycle::GetFluffyCloudsBottomRed();
-				int bg = CTimeCycle::GetFluffyCloudsBottomGreen();
-				int bb = CTimeCycle::GetFluffyCloudsBottomBlue();
-				if(sundist < SCREEN_WIDTH/2){
-					hilight = (1.0f - Max(CWeather::Foggyness, CWeather::CloudCoverage)) * (1.0f - sundist/(SCREEN_WIDTH/2));
-					tr = tr*(1.0f-hilight) + 255*hilight;
-					tg = tg*(1.0f-hilight) + 190*hilight;
-					tb = tb*(1.0f-hilight) + 190*hilight;
-					br = br*(1.0f-hilight) + 255*hilight;
-					bg = bg*(1.0f-hilight) + 190*hilight;
-					bb = bb*(1.0f-hilight) + 190*hilight;
-					if(sundist < SCREEN_WIDTH/10)
-						CCoronas::SunBlockedByClouds = true;
-				}else
-					hilight = 0.0f;
-				CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(screenpos.x, screenpos.y, screenpos.z,
-					szx*55.0f, szy*55.0f,
-					tr, tg, tb, br, bg, bb, 0.0f, -1.0f,
-					1.0f/screenpos.z,
-					(uint16)CClouds::IndividualRotation/65336.0f * 6.28f + CClouds::ms_cameraRoll,
-					fluffyalpha);
+			if(RenderFluffyCloud(worldpos, fluffyalpha, hilight)){
 				bCloudOnScreen[i] = true;
 			}else
 				bCloudOnScreen[i] = false;
@@ -283,18 +315,7 @@ RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[3]));
 
-		for(i = 0; i < 37; i++){
-			PlaceFluffyCloud(i, campos, { rot_sin, rot_cos }, worldpos);
-			if(bCloudOnScreen[i] && CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
-				// BUG: this is stupid....would have to do this for each cloud individually
-				if(hilight > 0.0f){
-					CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(screenpos.x, screenpos.y, screenpos.z,
-						szx*30.0f, szy*30.0f,
-						200*hilight, 0, 0, 255, 1.0f/screenpos.z,
-						1.7f - CGeneral::GetATanOfXY(screenpos.x-CCoronas::SunScreenX, screenpos.y-CCoronas::SunScreenY) + CClouds::ms_cameraRoll, 255);
-				}
-			}
-		}
+		HighlightFluffyClouds(campos, { rot_sin, rot_cos }, bCloudOnScreen, hilight);
 		CSprite::FlushSpriteBuffer();
 	}
 }

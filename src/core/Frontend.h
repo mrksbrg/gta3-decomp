@@ -735,6 +735,8 @@ public:
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
 	void ZoomMap(const CVector2D &mapCrosshair);
+	void ZoomIntoMap(const CVector2D &mapCrosshair);
+	void ZoomOutOfMap(const CVector2D &mapCrosshair);
 	void KeepMapOnScreen();
 	void DrawHelpBar();
 #endif
@@ -778,6 +780,7 @@ public:
 	void CheckSliderMovement(int);
 	int CostructStatLine(int);
 	void DisplayHelperText();
+	void DisplayHelpForArrowKeys();
 	int DisplaySlider(float, float, float, float, float, float);
 	void DoSettingsBeforeStartingAGame();
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
@@ -793,12 +796,25 @@ public:
 	void StartPageWithName();
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
+	void DrawHelpForButtons();
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
 	bool IsMouseOnUseSkin();
 	bool IsMouseOnSkinList();
 	void DrawPlayerSetupScreen();
+	bool IsMouseOnScrollBar(float scrollbarHeight);
+	bool IsMouseAboveScrollBar();
+	bool IsMouseBelowScrollBar(float scrollbarHeight);
+	bool IsMouseOnArrowUp();
+	void DrawUseSkinButton();
+	void FindHoverOption(float scrollbarHeight);
+	void DrawApplyButton();
+	void DrawScrollUpButton();
+	void DrawScrollbarOfSkins(float scrollbarHeight);
+	void DrawRowOfSkinList(int rowIdx, int rowTextY);
+	void CheckMouseOnRow(int rowIdx, int rowStartY, int rowEndY);
+	void DrawHeaderOfSkinList();
 	int FadeIn(int alpha);
 	void FilterOutColorMarkersFromString(wchar*, CRGBA &);
 	int GetStartOptionsCntrlConfigScreens();
@@ -817,6 +833,8 @@ public:
 	void DeleteGameOfSlot();
 	void SaveGameOfSlot();
 	void ProcessButtonPresses();
+	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();
 	static void RequestFrontEndStartUp();

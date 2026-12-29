@@ -64,6 +64,8 @@ def hooked(config, names, versions):
     choice = "".join("#%s defined(VERSION_%s)\n#define GTA_VERSION %s\n" % ("elif" if i else "if", v, v) for i, v in enumerate(versions))
     if versions:
         config = config[:m.start()] + choice + "#else\n" + m.group(0) + "\n#endif" + config[m.end():]
+        # `#if defined(X) && GTA_VERSION < V` with an #error: this version goes without X, or no file would be read any further
+        config = re.sub(r"(?m)^([ \t]*#[ \t]*if[ \t]+defined\((\w+)\)[ \t]*&&[ \t]*GTA_VERSION[ \t]*<[^\n]*\n)[ \t]*#[ \t]*error\b[^\n]*", r"\1#undef \2", config)
     on = "".join("#if defined(ON_%s) && !defined(%s)\n#define %s\n#endif\n" % (n, n, n) for n in names)
     off = "".join("#ifdef OFF_%s\n#undef %s\n#endif\n" % (n, n) for n in names)  # those of the command line
     config = config.replace(switches.END, switches.END + "\n" + on, 1)

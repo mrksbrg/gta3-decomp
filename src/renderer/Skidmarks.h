@@ -19,6 +19,13 @@ public:
 	CVector m_side[SKIDMARK_LENGTH];
 };
 
+// What a wheel drives through
+struct CSkidmarkDirt
+{
+	bool *isMuddy;
+	bool *isBloody;
+};
+
 class CSkidmarks
 {
 	static CSkidmark aSkidmarks[NUMSKIDMARKS];
@@ -29,7 +36,7 @@ public:
 	static void Clear(void);
 	static void Update(void);
 	static void Render(void);
-	static void RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody);
+	static void RegisterOne(uintptr id, CVector pos, const CVector2D &dir, const CSkidmarkDirt &dirt);
 };
 
 #endif // __GTA_SKIDMARKS_H__

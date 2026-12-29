@@ -31,46 +31,10 @@ IsOutsideTriangle(const CVector2D &vec1, const CVector2D &vec2, const CVector2D 
 	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return true;
 	return false;
 }
-#endif
 
-bool
-CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
+static bool
+IsPointOutsideTriangle(const CVector &p, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
 {
-#ifdef VU_COLLISION
-	// not used in favour of optimized loops
-	VuTriangle vutri;
-	verts[tri.a].Unpack(vutri.v0);
-	verts[tri.b].Unpack(vutri.v1);
-	verts[tri.c].Unpack(vutri.v2);
-	plane.Unpack(vutri.plane);
-
-	LineToTriangleCollisionCompressed(*(CVuVector*)&line.p0, *(CVuVector*)&line.p1, vutri);
-
-	if(GetVUresult())
-		return true;
-	return false;
-#else
-	float t;
-	CVector normal;
-	plane.GetNormal(normal);
-
-	// if points are on the same side, no collision
-	if(plane.CalcPoint(line.p0) * plane.CalcPoint(line.p1) > 0.0f)
-		return false;
-
-	float p0dist = DotProduct(line.p1 - line.p0, normal);
-
-#ifdef FIX_BUGS
-	// line lines in the plane, assume no collision
-	if (p0dist == 0.0f)
-		return false;
-#endif
-
-	// intersection parameter on line
-	t = -plane.CalcPoint(line.p0) / p0dist;
-	// find point of intersection
-	CVector p = line.p0 + (line.p1-line.p0)*t;
-
 	const CVector &va = verts[tri.a].Get();
 	const CVector &vb = verts[tri.b].Get();
 	const CVector &vc = verts[tri.c].Get();
@@ -127,7 +91,49 @@ CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts
 	//     1
 	// We can use the "2d cross product" to check on which side
 	// a vector is of another. Test is true if point is inside of all edges.
-	if(IsOutsideTriangle(vec1, vec2, vec3, vect)) return false;
+	return IsOutsideTriangle(vec1, vec2, vec3, vect);
+}
+#endif
+
+bool
+CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane)
+{
+#ifdef VU_COLLISION
+	// not used in favour of optimized loops
+	VuTriangle vutri;
+	verts[tri.a].Unpack(vutri.v0);
+	verts[tri.b].Unpack(vutri.v1);
+	verts[tri.c].Unpack(vutri.v2);
+	plane.Unpack(vutri.plane);
+
+	LineToTriangleCollisionCompressed(*(CVuVector*)&line.p0, *(CVuVector*)&line.p1, vutri);
+
+	if(GetVUresult())
+		return true;
+	return false;
+#else
+	float t;
+	CVector normal;
+	plane.GetNormal(normal);
+
+	// if points are on the same side, no collision
+	if(plane.CalcPoint(line.p0) * plane.CalcPoint(line.p1) > 0.0f)
+		return false;
+
+	float p0dist = DotProduct(line.p1 - line.p0, normal);
+
+#ifdef FIX_BUGS
+	// line lines in the plane, assume no collision
+	if (p0dist == 0.0f)
+		return false;
+#endif
+
+	// intersection parameter on line
+	t = -plane.CalcPoint(line.p0) / p0dist;
+	// find point of intersection
+	CVector p = line.p0 + (line.p1-line.p0)*t;
+
+	if(IsPointOutsideTriangle(p, verts, tri, plane)) return false;
 	return true;
 #endif
 }
