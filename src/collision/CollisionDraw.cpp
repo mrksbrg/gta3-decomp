@@ -105,22 +105,10 @@ DrawLine(const CMatrix &mat, const CColModel &colModel, int i, CVector *verts)
 static void
 DrawEdgesBetweenSides(CVector *verts)
 {
-	CLines::RenderLineWithClipping(
-		{ verts[0].x, verts[0].y, verts[0].z },
-		{ verts[4].x, verts[4].y, verts[4].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[1].x, verts[1].y, verts[1].z },
-		{ verts[5].x, verts[5].y, verts[5].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[2].x, verts[2].y, verts[2].z },
-		{ verts[6].x, verts[6].y, verts[6].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[3].x, verts[3].y, verts[3].z },
-		{ verts[7].x, verts[7].y, verts[7].z },
-		0xFF0000FF, 0xFF0000FF);
+	DrawEdge(verts, 0, 4, 0xFF0000FF);
+	DrawEdge(verts, 1, 5, 0xFF0000FF);
+	DrawEdge(verts, 2, 6, 0xFF0000FF);
+	DrawEdge(verts, 3, 7, 0xFF0000FF);
 }
 
 void
