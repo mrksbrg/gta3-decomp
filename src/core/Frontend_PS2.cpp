@@ -1147,6 +1147,45 @@ ShowSettings(void)
 	MenuLanguage_1.SetMenuSelection(CMenuManager::m_PrefsLanguage);
 }
 
+static void
+ShowBriefs(CMenuManager *menu)
+{
+	MenuBriefs_1.m_numTexts = 0;
+	MenuBriefs_1.AddText(TheText.Get("FEB_PMB"), 0.0f, 0.0f, TITLE_TEXT_COLOR, 0); // Previous Mission Briefs:
+
+	static wchar StringsToDisplay[NUMPREVIOUSBRIEFS][256];
+
+	CRGBA newColor;
+	//int32 brierY = 36; // pal
+	int32 brierY = 32;
+
+	for ( int32 i = NUMPREVIOUSBRIEFS-1; i >= 0; i-- )
+	{
+		tPreviousBrief &brief = CMessages::PreviousBriefs[i];
+		if (brief.m_pText)
+		{
+			CMessages::InsertNumberInString(brief.m_pText,
+				brief.m_nNumber[0], brief.m_nNumber[1],
+				brief.m_nNumber[2], brief.m_nNumber[3],
+				brief.m_nNumber[4], brief.m_nNumber[5], StringsToDisplay[i]);
+			CMessages::InsertStringInString(StringsToDisplay[i], brief.m_pString);
+
+			newColor = TEXT_COLOR;
+			menu->FilterOutColorMarkersFromString(StringsToDisplay[i], newColor);
+
+			if (newColor != TEXT_COLOR)
+			{
+				newColor.r /= 2;
+				newColor.g /= 2;
+				newColor.b /= 2;
+			}
+			MenuBriefs_1.AddText(StringsToDisplay[i], 0.0f, Y((float)brierY), newColor, 0);
+			//brierY += 54; // PAL
+			brierY += 48;
+		}
+	}
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1161,40 +1200,7 @@ CMenuManager::InitialiseMenuContents(void)
 		FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
 		FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 
-		MenuBriefs_1.m_numTexts = 0;
-		MenuBriefs_1.AddText(TheText.Get("FEB_PMB"), 0.0f, 0.0f, TITLE_TEXT_COLOR, 0); // Previous Mission Briefs:
-
-		static wchar StringsToDisplay[NUMPREVIOUSBRIEFS][256];
-
-		CRGBA newColor;
-		//int32 brierY = 36; // pal
-		int32 brierY = 32;
-
-		for ( int32 i = NUMPREVIOUSBRIEFS-1; i >= 0; i-- )
-		{
-			tPreviousBrief &brief = CMessages::PreviousBriefs[i];
-			if (brief.m_pText)
-			{
-				CMessages::InsertNumberInString(brief.m_pText,
-					brief.m_nNumber[0], brief.m_nNumber[1],
-					brief.m_nNumber[2], brief.m_nNumber[3],
-					brief.m_nNumber[4], brief.m_nNumber[5], StringsToDisplay[i]);
-				CMessages::InsertStringInString(StringsToDisplay[i], brief.m_pString);
-
-				newColor = TEXT_COLOR;
-				FilterOutColorMarkersFromString(StringsToDisplay[i], newColor);
-
-				if (newColor != TEXT_COLOR)
-				{
-					newColor.r /= 2;
-					newColor.g /= 2;
-					newColor.b /= 2;
-				}
-				MenuBriefs_1.AddText(StringsToDisplay[i], 0.0f, Y((float)brierY), newColor, 0);
-				//brierY += 54; // PAL
-				brierY += 48;
-			}
-		}
+		ShowBriefs(this);
 
 		MenuStats_1.m_scrollPosition = 0.0f;
 		MenuStats_1.ResetNumberOfTextLines();
