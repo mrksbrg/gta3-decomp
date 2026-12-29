@@ -267,6 +267,13 @@ IsFrightenedByShot(CPed *ped, int fearFlags, CPed *&shooter)
 	return (fearFlags & PED_FLAG_GUN) && (shooter = ped->CheckForGunShots()) && IsFrightenedBy(ped, shooter);
 }
 
+static bool
+NoticesDeadPed(CPed *ped, int fearFlags, const CVector &ourPos, CPed *&deadPed)
+{
+	return fearFlags & PED_FLAG_DEADPEDS && ped->CharCreatedBy != MISSION_CHAR
+		&& (deadPed = ped->CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos);
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
@@ -292,8 +299,7 @@ CPed::ScanForThreats(void)
 	}
 
 	CPed *deadPed;
-	if (fearFlags & PED_FLAG_DEADPEDS && CharCreatedBy != MISSION_CHAR
-		&& (deadPed = CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos)) {
+	if (NoticesDeadPed(this, fearFlags, ourPos, deadPed)) {
 		m_pEventEntity = deadPed;
 		m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
 		return PED_FLAG_DEADPEDS;
