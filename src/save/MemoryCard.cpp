@@ -1728,6 +1728,22 @@ SaveWeather(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
 }
 
+static void
+SavePreferences(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsUseVibration);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsStereoMono);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsRadioStation);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsBrightness);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsShowTrails);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsShowSubtitles);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsLanguage);
+	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1796,17 +1812,7 @@ CMemoryCard::SaveGame(void)
 	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
 	SaveTimeSteps(buf);
 	SaveWeather(buf);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsUseVibration);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsStereoMono);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsRadioStation);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsBrightness);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsShowTrails);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsShowSubtitles);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsLanguage);
-	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
+	SavePreferences(buf);
 	WriteDataToBufferPointer(buf, CPad::GetPad(0)->Mode);
 #ifdef PS2
 	WriteDataToBufferPointer(buf, BlurOn);
