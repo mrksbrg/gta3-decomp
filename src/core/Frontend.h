@@ -837,6 +837,7 @@ public:
 	void DeleteGameOfSlot();
 	void SaveGameOfSlot();
 	void ProcessButtonPresses();
+	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
