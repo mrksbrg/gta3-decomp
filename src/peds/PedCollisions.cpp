@@ -396,10 +396,9 @@ KnockDownByCar(CPed *ped, CVehicle *veh, float speedTowardsPed)
 #endif
 
 #ifndef VC_PED_PORTS
-static void
-HitPlayerWithCar(CPed *ped, CVehicle *veh, float vehSpeedSqr)
+static float
+GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
-	CColModel *collidingCol = CModelInfo::GetColModel(veh->GetModelIndex());
 	CVector colMinVec = collidingCol->boundingBox.min;
 	CVector colMaxVec = collidingCol->boundingBox.max;
 
@@ -445,6 +444,14 @@ HitPlayerWithCar(CPed *ped, CVehicle *veh, float vehSpeedSqr)
 	} else {
 		vehRightVecAndSpeedDotProd = DotProduct(vehDist, veh->m_vecMoveSpeed);
 	}
+	return vehRightVecAndSpeedDotProd;
+}
+
+static void
+HitPlayerWithCar(CPed *ped, CVehicle *veh, float vehSpeedSqr)
+{
+	CColModel *collidingCol = CModelInfo::GetColModel(veh->GetModelIndex());
+	float vehRightVecAndSpeedDotProd = GetSpeedTowardsPed(ped, veh, collidingCol, vehSpeedSqr);
 
 	if (vehRightVecAndSpeedDotProd <= 0.1f) {
 		if (ped->m_nPedState != PED_FIGHT) {
