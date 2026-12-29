@@ -721,6 +721,12 @@ IsOnFirstSavePage(CMenuManager *menu)
 #endif
 }
 
+static int
+GetPreviousPage(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded ? aScreens[menu->m_nCurrScreen].m_PreviousPage[1] : aScreens[menu->m_nCurrScreen].m_PreviousPage[0];
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -833,7 +839,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 		// It's now in ThingsToDoBeforeGoingBack()
 
-		int oldScreen = !m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0];
+		int oldScreen = GetPreviousPage(this);
 		int oldOption = GetPreviousPageOption();
 
 		if (oldScreen != -1) {
