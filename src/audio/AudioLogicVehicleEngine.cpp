@@ -684,6 +684,24 @@ PlaceAccelChannel(cAudioManager *manager, uint32 channel, const CVector &pos)
 #endif
 }
 
+struct CruisingEngine
+{
+	uint32 nCruising;
+	int freqModifier;
+	uint32 soundOffset;
+	uint8 engineSoundType;
+};
+
+static void
+PlayCruisingEngine(cAudioManager *manager, const CruisingEngine &engine)
+{
+	int32 freq;
+
+	freq = 27 * engine.nCruising + engine.freqModifier + 22050;
+	freq = LowerFreqForTruck(freq, engine.engineSoundType);
+	manager->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, CPlayerCarSound(freq, (engine.soundOffset + SFX_CAR_AFTER_ACCEL_1), engine.engineSoundType, 64), TRUE);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -752,9 +770,7 @@ PlayCruising:
 				nCruising = 0;
 			} else {
 				UpdateCruising(params, automobile, accelerateState, nCruising);
-				freq = 27 * nCruising + freqModifier + 22050;
-				freq = LowerFreqForTruck(freq, engineSoundType);
-				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, CPlayerCarSound(freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64), TRUE);
+				PlayCruisingEngine(this, { nCruising, freqModifier, soundOffset, engineSoundType });
 			}
 		} else {
 			if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
