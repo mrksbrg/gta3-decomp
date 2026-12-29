@@ -1,0 +1,219 @@
+#!/usr/bin/env python
+"""python tools/refactoring/test_splitswitch.py"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import splitswitch  # noqa: E402
+
+OLD = """#include "common.h"
+
+static int other;
+
+void
+CMenu::Act(int option, bool &back)
+{
+	int count = 0;
+	int late;
+	static int last = 0;
+	switch (option) {
+		case A:
+			m_a = 1;
+			break;
+		case B:
+			back = true;
+			break;
+#ifdef EXTRA
+		case C:
+#endif
+		case D:
+			Set(count);
+			late = 2;
+			last = 3;
+			break;
+		default:
+			m_b = 4;
+			break;
+	}
+	Show();
+}
+
+static bool
+IsIt(CPed *ped, int what)
+{
+	switch (what) {
+		case A:
+			if (ped->a)
+				return true;
+			break;
+		case B:
+			ped->b = 1;
+			// fall through
+		case C:
+			return true;
+	}
+	return false;
+}
+"""
+ACT = OLD.replace("""#ifdef EXTRA
+		case C:
+#endif
+		case D:
+			Set(count);
+			late = 2;
+			last = 3;
+			break;
+		default:
+			m_b = 4;
+			break;
+""", """		default:
+			ActMore(this, option, late, last, count);
+			break;
+""").replace("void\nCMenu::Act", """static void
+ActMore(CMenu *menu, int option, int &late, int &last, int count)
+{
+	switch (option) {
+#ifdef EXTRA
+		case C:
+#endif
+		case D:
+			menu->Set(count);
+			late = 2;
+			last = 3;
+			break;
+		default:
+			menu->m_b = 4;
+			break;
+	}
+}
+
+void
+CMenu::Act""")
+ISIT = OLD.replace("""		case B:
+			ped->b = 1;
+			// fall through
+		case C:
+			return true;
+	}
+	return false;
+}
+""", """		default:
+			return IsOther(ped, what);
+	}
+	return false;
+}
+""").replace("static bool\nIsIt", """static bool
+IsOther(CPed *ped, int what)
+{
+	switch (what) {
+		case B:
+			ped->b = 1;
+			// fall through
+		case C:
+			return true;
+	}
+	return false;
+}
+
+static bool
+IsIt""")
+
+
+def said(new, old=OLD):
+    try:
+        splitswitch.check_texts(old, new, lambda cls: {"m_a", "m_b", "Set", "Show"}, lambda function, k: function == "Set")
+        return ""
+    except splitswitch.Refused as e:
+        return str(e)
+
+
+class Test(unittest.TestCase):
+    def wrong(self, new, why, old=OLD):
+        self.assertNotIn(new, (ACT, ISIT, old))
+        self.assertIn(why, said(new, old))
+
+    def test_both_forms(self):
+        self.assertEqual(said(ACT), "")
+        self.assertEqual(said(ISIT), "")
+
+    def test_a_case(self):
+        self.wrong(ACT.replace("late = 2", "late = 5"), "a case is not the old one")
+        self.wrong(ISIT.replace("			ped->b = 1;\n", ""), "a case is not the old one")
+        self.wrong(ISIT.replace("			ped->b = 1;\n", "			ped->b = 1;\n			break;\n"), "a case is not the old one")
+        self.wrong(ACT.replace("		case D:", "		case A:"), "a value has two cases")
+
+    def test_default(self):
+        self.wrong(ACT.replace("menu->m_b = 4", "menu->m_b = 5"), "every other value")
+        self.wrong(ACT.replace("ActMore(this, option, late, last, count);\n			break;", "ActMore(this, option, late, last, count);\n			return;"), "does more than to call")
+        self.wrong(ISIT.replace("			return IsOther(ped, what);", "			ped->b = 1;\n			return IsOther(ped, what);"), "nothing calls IsOther")
+
+    def test_what_follows(self):
+        self.wrong(ISIT.replace("	return false;\n}\n\nstatic bool\nIsIt", "	return true;\n}\n\nstatic bool\nIsIt"), "does not end with the same return")
+        self.wrong(ACT.replace("last = 3;\n			break", "last = 3;\n			return"), "but the function goes on")
+        self.wrong(ACT.replace("	Show();", "	Show(1);"), "something else in the function has changed")
+
+    def test_variables(self):
+        self.wrong(ACT.replace("int &last", "int last"), "last could change here")
+        self.wrong(ACT.replace("int &late", "int late"), "late may have no value yet")
+        self.wrong(ACT.replace("this, option", "this, count"), "another name or type")
+        self.wrong(ACT.replace("int count)\n", "float count)\n"), "another name or type")
+        self.wrong(ACT.replace(", late, last, count)", ", late, last)").replace("int &last, int count)", "int &last)"), "count is a variable of the function")
+        self.wrong(ACT.replace("CMenu *menu", "CPed *menu"), "`this` arrives as something else")
+
+    def test_a_reference(self):
+        old = OLD.replace("			late = 2;\n", "			back = false;\n")
+        new = ACT.replace("			late = 2;\n", "			back = false;\n").replace("int &late", "bool &back").replace("late, last", "back, last")
+        self.assertEqual(said(new, old), "")
+        self.wrong(new.replace("bool &back, int &last", "bool back, int &last"), "back could change here", old)
+
+    def test_three_functions(self):
+        """The one in the middle only hands `back` on: a copy would lose what the last one writes"""
+        old = OLD.replace("			late = 2;\n", "			back = false;\n")
+        new = ACT.replace("			late = 2;\n", "			back = false;\n").replace("int &late", "bool &back").replace("late, last", "back, last")
+        middle = """static void
+ActFirst(CMenu *menu, int option, bool &back, int &last, int count)
+{
+	switch (option) {
+		case B:
+			back = true;
+			break;
+		default:
+			ActMore(menu, option, back, last, count);
+			break;
+	}
+}
+
+"""
+        new = new.replace("		case B:\n			back = true;\n			break;\n		default:\n			ActMore(this", "		default:\n			ActFirst(this").replace("void\nCMenu::Act", middle + "void\nCMenu::Act")
+        self.assertEqual(said(new, old), "")
+        self.wrong(new.replace("option, bool &back, int &last, int count)\n{\n	switch (option) {\n		case B", "option, bool back, int &last, int count)\n{\n	switch (option) {\n		case B"), "back could change", old)
+        a, b = (t.replace("			back = true;\n", "			Show();\n") for t in (old, new))
+        b = b.replace("ActFirst(CMenu *menu, int option, bool &back", "ActFirst(CMenu *menu, int option, bool back").replace("		case B:\n			Show();", "		case B:\n			menu->Show();")
+        self.wrong(b, "further on", a)
+
+    def test_members(self):
+        self.wrong(ACT.replace("menu->m_b", "m_b"), "m_b is a member")
+        self.wrong(ACT.replace("menu->m_b", "menu->count"), "no member")
+
+    def test_the_value(self):
+        self.wrong(ISIT.replace("switch (what) {\n		case B", "switch (other) {\n		case B"), "looks at another value")
+        a, b = OLD.replace("switch (what)", "switch (Next(what))"), ISIT.replace("switch (what)", "switch (Next(what))")
+        self.wrong(b, "no plain name or field", a)
+
+    def test_the_rest_of_the_file(self):
+        self.wrong(ACT.replace("static int other;", "static int other = 1;"), "something else in the file")
+        self.wrong(ACT.replace("static void\nActMore", "void\nActMore"), "is not static")
+        self.wrong(ACT.replace("ActMore", "Show"), "was there already")
+
+    def test_conditions(self):
+        self.wrong(ACT.replace("#ifdef EXTRA\n		case C:\n#endif\n", "		case C:\n"), "other #if conditions")
+        self.wrong(ACT.replace("#ifdef EXTRA\n		case C:\n#endif\n		case D:", "		case C:\n#ifdef EXTRA\n		case D:\n#endif"), "a case is not the old one")
+        self.wrong(ACT.replace("static void\nActMore", "#ifdef OTHER\nstatic void\nActMore").replace("}\n\nvoid\nCMenu", "}\n#endif\n\nvoid\nCMenu"), "same #if lines")
+
+    def test_goto(self):
+        self.wrong(ACT.replace("			last = 3;\n", "			goto out;\n"), "goto", OLD.replace("			last = 3;\n", "			goto out;\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

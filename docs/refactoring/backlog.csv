@@ -349,3 +349,4 @@ G168a,src/renderer/GlassPane.cpp,win,4,6.03,388,0.12
 G011a,src/core/StreamingInit.cpp,win,2,1.21,2832,0.69
 G011b,src/core/StreamingLoad.cpp,win,2,1.21,2832,0.69
 G176a,src/audio/eax/eax-range.cpp,win,4,7.78,706,0.00
+G019a,src/audio/AudioEntities.cpp,win,2,2.41,1285,0.92

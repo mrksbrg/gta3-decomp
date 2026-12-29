@@ -12,6 +12,9 @@ The check of Recipe L, in force since 29 December 2026 by the owner's decision. 
             return;     // or break;
         }
 
+A value may also be a function that the old case calls: `return (this->*row.getSfx)(sound);` for `return GetCopTalkSfx(sound);`, with a typedef
+for the kind of function, and several such loops may stand in front of a smaller switch, which keeps the other cases. Such a step is marked MARK in its message.
+
 The texts: for each label the statements that the old code runs from the switch to the end of the function are written down,
 and those of the new code with the constants of that row in the place of row.sample and so on. They have to be the same, word
 for word; also those for everything else. That is done for each way to choose the #if lines, and nothing else in the file may
@@ -37,11 +40,14 @@ import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 RECIPE = "L"
+FUNCTIONS = True  # may a row name a function, and a second loop or a smaller switch stand behind the loop? Off: only constants
+MARK = "Recipe L (with functions)"  # in the message of each such step, so that they are easy to find and to undo
+PURE = {"GetModelIndex"}  # only gives back a field, so it may be asked again: CEntity
 RANDOM = ["CGeneral", "::", "GetRandomNumber", "(", ")", "%"]  # never negative
 
 Old = collections.namedtuple("Old", "before selector names paths otherwise")
-Table = collections.namedtuple("Table", "name kind fields types rows local")
-Pair = collections.namedtuple("Pair", "name table selector names constants")
+Table = collections.namedtuple("Table", "name kind fields types rows local calls")  # calls: {field: class of the function, or ""}
+Pair = collections.namedtuple("Pair", "name table selector names constants several")  # several: more than one loop, or a switch behind it
 
 
 def statement_end(t, i):
@@ -193,8 +199,15 @@ def rows_at(t, at):
 
 def take_tables(t, known, local):
     """({name: Table}, the tokens without the new tables and the new structs). `known`: the names that the old text has"""
-    t, kinds, tables, i = list(t), {}, {}, 0
+    t, kinds, tables, i, calls = list(t), {}, {}, 0, {}
     while i < len(t):
+        if FUNCTIONS and known and t[i] == "typedef":
+            text = " ".join(t[i:t.index(";", i) + 1])
+            m = re.match(r"typedef (?:const )?\w+(?: \*)? \( (?:(\w+) :: )?\* (\w+) \) \( [\w :*&,]*\) ;$", text)
+            if m and m.group(2) not in known:
+                calls[m.group(2)] = m.group(1) or ""
+                del t[i:t.index(";", i) + 1]
+                continue
         if t[i] == "struct" and t[i + 2:i + 3] == ["{"] and t[i + 1] not in known:
             end = closing(t, i + 2)
             inside = t[i + 3:end]
@@ -230,12 +243,14 @@ def take_tables(t, known, local):
                 rows = rows_at(t, eq + 1)
                 if fields is not None and any(len(r) != len(fields) for r in rows):
                     raise Refused("a row of %s has another number of values than the struct has fields" % head[-3])
-                tables[head[-3]] = Table(head[-3], kind, list(fields or []), fields, rows, local)
+                tables[head[-3]] = Table(head[-3], kind, list(fields or []), fields, rows, local, {f: calls[k] for f, k in (fields or {}).items() if k in calls})
                 del t[i:closing(t, eq + 1) + 2]
                 continue
         i += 1
     if known and [k for k in kinds if k not in [x.kind for x in tables.values()]]:
         raise Refused("a new struct without a table")
+    if [k for k in calls if not any(k in (x.types or {}).values() for x in tables.values())]:
+        raise Refused("a new typedef without a table")
     return tables, t
 
 
@@ -251,8 +266,9 @@ def checked_constant(c):
     return c
 
 
-def filled(t, row, values, whole):
-    """These tokens with the constants of a row for row.field; `whole` gets the fields that are more than handed on"""
+def filled(t, row, values, whole, calls=None, inside=""):
+    """These tokens with the constants of a row for row.field; `whole` gets the fields that are more than handed on.
+    `calls`: the fields that hold a function, `inside`: the class of the function that has the loop"""
     out, i = [], 0
     while i < len(t):
         if t[i] != row:
@@ -263,6 +279,20 @@ def filled(t, row, values, whole):
             raise Refused("the row is used other than by its fields")
         field, c = t[i + 2], values[t[i + 2]]
         behind = t[i + 3:i + 4]
+        if field in (calls or {}):
+            of = calls[field]
+            if of:
+                if of != inside or c[:1] != ["&"] or c[1:3] != [of, "::"] or len(c) != 4:
+                    raise Refused("%s is no function of the class whose function calls it" % " ".join(c))
+                if out[-4:] != ["(", "this", "->", "*"] or t[i + 3:i + 5] != [")", "("]:
+                    raise Refused("the function of a row is not only called")
+                del out[-4:]
+                i += 1  # its bracket
+            elif len(c) != 1 or not re.match(r"[A-Za-z_]\w*$", c[0]) or behind != ["("] or out[-1:] and out[-1] in (".", "->", "::", "&", "*"):
+                raise Refused("the function of a row is not only called")
+            out.append(c[-1])
+            i += 3
+            continue
         if out[-2:] == ["if", "("] and behind == [")"] and (c == ["nil"] or c[0] == "&"):
             end = statement_end(t, i + 4)
             if t[end:end + 1] == ["else"]:
@@ -287,7 +317,28 @@ def filled(t, row, values, whole):
     return out
 
 
-def loop_paths(new, before, selector, names, tables, seen_before):
+def loops(new, before, selector, names, tables, seen_before, inside):
+    """([Table], paths, path of everything else, [fields only handed on]) of one loop, or with FUNCTIONS of several and the smaller switch behind them"""
+    table, paths, rest, whole = loop_paths(new, before, selector, names, tables, seen_before, inside)
+    if not FUNCTIONS or names or rest[:1] not in (["for"], ["switch"]):
+        return [table], paths, rest, [whole]
+    found, wholes = [table], [whole]
+    if rest[0] == "for":
+        others, more, rest, others_whole = loops(rest, [], selector, names, {k: x for k, x in tables.items() if k != table.name}, seen_before, inside)
+        found, wholes = found + others, wholes + others_whole
+    else:
+        asked, more, rest = paths_of(rest, 0)
+        if asked != selector:
+            raise Refused("the switch behind the loop asks for something else")
+    if set(more) & set(paths):
+        raise Refused("%s is found twice" % sorted(set(more) & set(paths))[0])
+    if any(p[-1:] != [";"] or "return" not in [s[0] for s in statements(p)] for p in paths.values()):
+        raise Refused("a row that is found does not leave the function")
+    paths.update(more)
+    return found, paths, rest, wholes
+
+
+def loop_paths(new, before, selector, names, tables, seen_before, inside=""):
     """(Table, {key: path}, path of everything else, {field: only handed on}) of the code with the loop"""
     t = new[len(before):]
     if t[:3] != ["for", "(", "const"]:
@@ -298,6 +349,7 @@ def loop_paths(new, before, selector, names, tables, seen_before):
         raise Refused("the loop can't be read: " + " ".join(head))
     table, row = tables[head[4]], head[2]
     end = statement_end(t, 0)
+    of_class = inside
     inside, rest = commandtable.without_block(t[close + 1:end]), t[end:]
     if inside[:2] != ["if", "("] or statement_end(inside, 0) != len(inside) or "else" in inside:
         raise Refused("the loop does more than to look for a row")
@@ -312,6 +364,8 @@ def loop_paths(new, before, selector, names, tables, seen_before):
     last = statements(found)[-1]
     if last == ["break", ";"]:
         found = found[:-2] + rest
+        if FUNCTIONS and rest[:1] in (["for"], ["switch"]):
+            raise Refused("a row that is found does not leave the function")
     elif last[0] != "return":
         raise Refused("the loop goes on behind the row that was found")
     if any(w in ("break", "continue", "goto") for w in found):
@@ -324,7 +378,7 @@ def loop_paths(new, before, selector, names, tables, seen_before):
         k = " ".join(checked_constant(r[0]))
         if k in paths:
             raise Refused("%s is in the table twice" % k)
-        paths[k] = finished(filled(found, row, dict(zip(table.fields, [checked_constant(c) for c in r])), whole))
+        paths[k] = finished(filled(found, row, dict(zip(table.fields, [checked_constant(c) for c in r])), whole, table.calls, of_class))
     return table, paths, finished(rest), whole
 
 
@@ -398,29 +452,32 @@ def pairs(old, new):
             raise Refused("%s has another head" % name)
         body, new_body = commandtable.body_of(a), commandtable.body_of(b)
         own, new_body = take_tables(new_body, set(rest) | set(a), True)
-        tables = dict(own) if "::" in name else dict(everywhere, **own)  # a member could mean other names than the file does
+        # a member could mean other names than the file does: with FUNCTIONS the compiler compares them, see questions()
+        tables = dict(own) if "::" in name and not FUNCTIONS else dict(everywhere, **own)
         was = read_old(body)
-        if any(not re.match(r"\w+$|->$|\.$|::$", w) for w in was.selector) and was.selector[:6] != RANDOM:
+        plain = was.selector[:-2] if FUNCTIONS and was.selector[-2:] == ["(", ")"] and was.selector[-3] in PURE else was.selector
+        if any(not re.match(r"\w+$|->$|\.$|::$", w) for w in plain) and was.selector[:6] != RANDOM:
             raise Refused("the input is no plain name")
         if new_body[:len(was.before)] != was.before:
             raise Refused("something else in the function has changed")
         if new_body[len(was.before):][:1] == ["for"]:
-            table, paths, otherwise, whole = loop_paths(new_body, was.before, was.selector, was.names, tables, set(a))
+            smaller = "switch" in new_body[len(was.before):]
+            these, paths, otherwise, wholes = loops(new_body, was.before, was.selector, was.names, tables, set(a), name.rpartition("::")[0])
             same_paths(name, was, paths, otherwise)
         else:
             table, paths = index_paths(new_body, was.before, was.selector, tables)
-            whole = {}
+            these, wholes, smaller = [table], [{}], False
             if len(was.paths) != len(paths):
                 raise Refused("a number that had no case has one now")
             same_paths(name, was, paths, was.otherwise)
-        words = {w for r in table.rows for c in r for w in c if re.match(r"[A-Za-z_]", w)}
+        words = {w for table in these for r in table.rows for c in r for w in (c[-1:] if c[:1] == ["&"] and c[1] == name.rpartition("::")[0] else c) if re.match(r"[A-Za-z_]", w)}
         hidden = words & (set(a[:start]) | set(was.before))
         if hidden:
             raise Refused("%s: the name %s means something else in the function" % (name, sorted(hidden)[0]))
-        if [x for x in own if x != table.name]:
+        if [x for x in own if x not in [table.name for table in these]]:
             raise Refused("a new table that nothing uses")
-        used.add(table.name)
-        out.append(Pair(name, table, " ".join(was.selector), was.names, whole))
+        used.update(table.name for table in these)
+        out += [Pair(name, table, " ".join(was.selector), was.names, whole, len(these) > 1 or smaller) for table, whole in zip(these, wholes)]
     if not out:
         raise Refused("no function has changed")
     if [x for x in shared if x not in used]:
@@ -429,7 +486,7 @@ def pairs(old, new):
 
 
 def check_texts(old, new):
-    """The names of the changed functions; Refused if they do not do the same for each way to choose the #if lines"""
+    """(the names of the changed functions, [MARK] if it needs FUNCTIONS); Refused if they do not do the same for each way to choose the #if lines"""
     found = commandtable.conditions(old)
     if set(found) != set(commandtable.conditions(new)):
         raise Refused("other #if conditions than before")
@@ -438,17 +495,21 @@ def check_texts(old, new):
     lines = [[re.sub(r"\s+", " ", l.strip()) for l in t.split("\n") if re.match(r"\s*#\s*(define|undef|pragma|include)\b", l)] for t in (old, new)]
     if lines[0] != lines[1]:
         raise Refused("another #include, #define or #pragma")
-    names, ways = [], 0
+    names, marks, ways = [], [], 0
     for values in itertools.product((False, True), repeat=len(found)):
         truth = dict(zip(found, values))
         a, b = commandtable.chosen(old, truth), commandtable.chosen(new, truth)
         if split(cppscan.blank(a, True)) == split(cppscan.blank(b, True)):
             continue
         ways += 1
-        names += [p.name for p in pairs(a, b) if p.name not in names]
+        for p in pairs(a, b):
+            if p.name not in names:
+                names.append(p.name)
+            if (p.table.calls or p.several) and MARK not in marks:
+                marks.append(MARK)
     if not ways:
         raise Refused("nothing has changed")
-    return names
+    return names, marks
 
 
 # ---------------------------------------------------------------------------
@@ -481,6 +542,9 @@ def questions(p):
         if i == 0:
             out.append("static_assert(RowSame<%s, %s>::yes, \"ROWS the input is compared in another type\");" % (kind, bare % ("decltype((%s))" % p.selector)))
         for c in sorted({" ".join(r[i]) for r in p.table.rows}):
+            if f in p.table.calls:  # a function with a second form of its name has no decltype
+                out.append("static_assert(RowSame<%s, decltype(%s)>::yes, \"ROWS %s is another kind of function than %s\");" % (kind, c if c[0] == "&" else "&" + c, f, c.replace("& ", "")))
+                continue
             if c == "nil" and "*" in p.table.types[f]:
                 continue
             own = bare % ("decltype((%s))" % c)
@@ -491,6 +555,9 @@ def questions(p):
                     out.append("static_assert((long long)(%s)(%s) == (long long)(%s) && ((%s)(%s) < (%s)1) == ((%s) < 1), \"ROWS %s can not hold %s\");" % (kind, c, c, kind, c, kind, c, f, c))
             else:
                 out.append("static_assert(RowSame<%s, %s>::yes, \"ROWS %s has another type than %s\");" % (kind, own, f, c.replace('"', "")))
+    if "::" in p.name and not p.table.local:  # the names have to mean the same inside the function as at the table
+        out += ["static_assert(%s[%d].%s == rowTable[%d].%s, \"ROWS row %d means something else in the function\");" % (p.table.name, n, f, n, f, n + 1) for n in range(len(p.table.rows))
+                for f in p.table.fields if p.table.types[f] != "const char *"]
     return " ".join(out)
 
 
@@ -512,7 +579,9 @@ def played(rel, old, new, root, cc=None):
                 m = re.compile(r"\bfor\s*\(\s*const\s+%s\s*&\s*\w+\s*:\s*%s\s*\)" % (p.table.kind, p.table.name)).search(blank, start)
             else:
                 m = re.compile(r"\bint32\s+\w+\s*=\s*CGeneral").search(blank, start)
-            text = text[:m.start()] + questions(p) + " " + text[m.start():]
+            text = text[:m.start()] + "{ %s } " % questions(p) + text[m.start():]
+            if "::" in p.name and not p.table.local:
+                text = re.sub(r"\bstatic\s+const(\s+%s\s+%s\s*\[)" % (p.table.kind, p.table.name), r"static constexpr\1", text, 1)
         path = os.path.join(folder, "rows.cpp")
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(ASKED + text)
@@ -537,7 +606,8 @@ def check(both, root=None, cc=None):
         try:
             if not a or not b or not f.endswith(".cpp"):
                 raise Refused("only .cpp files that were there may change")
-            said = "%s: each row gives the statements of the old case, word for word" % ", ".join(check_texts(a, b))
+            names, marks = check_texts(a, b)
+            said = "%s%s: each row gives the statements of the old case, word for word" % ("".join(m + ", " for m in marks), ", ".join(names))
             problems = []
             if root:
                 try:
