@@ -240,6 +240,12 @@ CanWalkAroundObstacle(CEntity *obstacle, CColModel *collidingCol)
 }
 
 static bool
+IsFleeingIntoObstacle(CPed *ped, float neededTurn)
+{
+	return ped->m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || ped->m_panicCounter > 10);
+}
+
+static bool
 GoOnAfterCollision(CPed *ped, CEntity *obstacle, float neededTurn, float oldDestRot)
 {
 	if (ped->m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && ped->m_nWaitState == WAITSTATE_FALSE) {
@@ -249,7 +255,7 @@ GoOnAfterCollision(CPed *ped, CEntity *obstacle, float neededTurn, float oldDest
 		FleeFromObstacle(ped, obstacle);
 		return false;
 	}
-	if (ped->m_nPedState == PED_FLEE_ENTITY && (neededTurn < DEGTORAD(25.0f) || ped->m_panicCounter > 10)) {
+	if (IsFleeingIntoObstacle(ped, neededTurn)) {
 		FleeAlongOtherPath(ped, obstacle);
 		return false;
 	}
