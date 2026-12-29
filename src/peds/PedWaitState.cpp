@@ -240,6 +240,13 @@ StartBeingStuck(CPed *ped)
 	GiveUpCarToSeek(ped);
 }
 
+static void
+EndWaitState(CPed *ped)
+{
+	ped->m_nWaitState = WAITSTATE_FALSE;
+	ped->RestoreHeadingRate();
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -309,8 +316,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			StandStillWithAnim(this, 2500, ANIM_STD_IDLE_TIRED);
 			break;
 		default:
-			m_nWaitState = WAITSTATE_FALSE;
-			RestoreHeadingRate();
+			EndWaitState(this);
 			return;
 	}
 	m_nWaitState = state;
@@ -652,8 +658,7 @@ CPed::Wait(void)
 {
 	AnimationId mustHaveAnim = ANIM_STD_NUM;
 	if (DyingOrDead()) {
-		m_nWaitState = WAITSTATE_FALSE;
-		RestoreHeadingRate();
+		EndWaitState(this);
 		return;
 	}
 
