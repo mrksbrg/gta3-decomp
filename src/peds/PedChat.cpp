@@ -177,12 +177,13 @@ CPed::Say(uint16 audio)
 			return;
 	}
 
-	if (audio < m_queuedSound) {
-		if (IsNewSound(this, audio)
-			|| CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
-				+ m_lastSoundStart
-				+ (uint32) CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
-			m_queuedSound = audio;
-		}
+	if (audio >= m_queuedSound)
+		return;
+
+	if (IsNewSound(this, audio)
+		|| CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
+			+ m_lastSoundStart
+			+ (uint32) CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
+		m_queuedSound = audio;
 	}
 }
