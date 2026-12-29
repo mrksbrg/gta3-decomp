@@ -299,6 +299,18 @@ ChangeCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option, in
 }
 #endif
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+ChangeChosenCustomOption(CMenuManager *menu, int changeValueBy)
+{
+	CMenuScreenCustom::CMenuEntry &option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption];
+	if (!ChangeCustomOption(menu, option, changeValueBy))
+		return;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+
+}
+#endif
+
 static void
 ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 {
@@ -341,11 +353,7 @@ ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 		case MENUACTION_CFO_SELECT:
 		case MENUACTION_CFO_DYNAMIC:
-			CMenuScreenCustom::CMenuEntry &option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption];
-			if (!ChangeCustomOption(menu, option, changeValueBy))
-				break;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
+			ChangeChosenCustomOption(menu, changeValueBy);
 			break;
 #endif
 	}
