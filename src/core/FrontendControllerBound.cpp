@@ -35,6 +35,7 @@
 #include "Messages.h"
 #include "FileLoader.h"
 #include "frontendoption.h"
+#include "ValueTable.h"
 
 const CRGBA LABEL_COLOR(235, 170, 50, 255);
 const CRGBA MENUOPTION_COLOR = LABEL_COLOR;
@@ -88,6 +89,231 @@ CMenuManager::GetNumOptionsCntrlConfigScreens(void)
 	return number;
 }
 
+static bool
+IsSelectedColumn(CMenuManager *menu, int8 column)
+{
+	return column == CONTSETUP_PED_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN ||
+		column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN;
+}
+
+static int
+FindActionOnFoot(int optionIdx, int controllerAction)
+{
+	switch (optionIdx) {
+		case 0:
+			controllerAction = PED_FIREWEAPON;
+			break;
+		case 1:
+			controllerAction = PED_CYCLE_WEAPON_RIGHT;
+			break;
+		case 2:
+			controllerAction = PED_CYCLE_WEAPON_LEFT;
+			break;
+		case 3:
+			controllerAction = GO_FORWARD;
+			break;
+		case 4:
+			controllerAction = GO_BACK;
+			break;
+		case 5:
+			controllerAction = GO_LEFT;
+			break;
+		case 6:
+			controllerAction = GO_RIGHT;
+			break;
+		case 7:
+			controllerAction = PED_SNIPER_ZOOM_IN;
+			break;
+		case 8:
+			controllerAction = PED_SNIPER_ZOOM_OUT;
+			break;
+		case 9:
+			controllerAction = VEHICLE_ENTER_EXIT;
+			break;
+		case 10:
+		case 11:
+		case 12:
+		case 16:
+		case 18:
+		case 19:
+		case 20:
+		case 21:
+			controllerAction = -1;
+			break;
+		case 13:
+			controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
+			break;
+		case 14:
+			controllerAction = PED_JUMPING;
+			break;
+		case 15:
+			controllerAction = PED_SPRINT;
+			break;
+		case 17:
+			controllerAction = PED_LOCK_TARGET;
+			break;
+		case 22:
+			controllerAction = PED_LOOKBEHIND;
+			break;
+		case 23:
+			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
+				controllerAction = -1;
+			else
+				controllerAction = PED_1RST_PERSON_LOOK_LEFT;
+			break;
+		case 24:
+			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
+				controllerAction = -1;
+			else
+				controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
+			break;
+		case 25:
+			controllerAction = PED_1RST_PERSON_LOOK_UP;
+			break;
+		case 26:
+			controllerAction = PED_1RST_PERSON_LOOK_DOWN;
+			break;
+		case 27:
+			controllerAction = PED_CYCLE_TARGET_LEFT;
+			break;
+		case 28:
+			controllerAction = PED_CYCLE_TARGET_RIGHT;
+			break;
+		case 29:
+			controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
+			break;
+		default:
+			break;
+	}
+	return controllerAction;
+}
+
+static const ValueRow<int, int> ActionsInVehicle[] = {
+#ifdef BIND_VEHICLE_FIREWEAPON
+	{ 0, VEHICLE_FIREWEAPON },
+#else
+	{ 0, PED_FIREWEAPON },
+#endif
+	{ 1, -1 },
+	{ 2, -1 },
+	{ 7, -1 },
+	{ 8, -1 },
+	{ 14, -1 },
+	{ 15, -1 },
+	{ 17, -1 },
+	{ 25, -1 },
+	{ 26, -1 },
+	{ 27, -1 },
+	{ 28, -1 },
+	{ 29, -1 },
+	{ 3, VEHICLE_ACCELERATE },
+	{ 4, VEHICLE_BRAKE },
+	{ 5, GO_LEFT },
+	{ 6, GO_RIGHT },
+	{ 9, VEHICLE_ENTER_EXIT },
+	{ 10, VEHICLE_CHANGE_RADIO_STATION },
+	{ 11, VEHICLE_HORN },
+	{ 12, TOGGLE_SUBMISSIONS },
+	{ 13, CAMERA_CHANGE_VIEW_ALL_SITUATIONS },
+	{ 16, VEHICLE_HANDBRAKE },
+	{ 18, VEHICLE_TURRETLEFT },
+	{ 19, VEHICLE_TURRETRIGHT },
+	{ 20, VEHICLE_TURRETUP },
+	{ 21, VEHICLE_TURRETDOWN },
+	{ 22, -2 },
+	{ 23, VEHICLE_LOOKLEFT },
+	{ 24, VEHICLE_LOOKRIGHT },
+};
+
+static int
+FindActionInVehicle(int optionIdx, int controllerAction)
+{
+	controllerAction = FindValue<int, int>(ActionsInVehicle, optionIdx, controllerAction);
+	return controllerAction;
+}
+
+static bool
+CanBeChanged(int controllerAction)
+{
+	return controllerAction != -1 && controllerAction != -2;
+}
+
+static int
+FindActionOfRow(int8 column, int optionIdx, int controllerAction)
+{
+	if (column == CONTSETUP_PED_COLUMN) {
+		controllerAction = FindActionOnFoot(optionIdx, controllerAction);
+	} else if (column == CONTSETUP_VEHICLE_COLUMN) {
+		controllerAction = FindActionInVehicle(optionIdx, controllerAction);
+	}
+	return controllerAction;
+}
+
+static void
+PrintInGrey(CMenuManager *menu, int nextX, int nextY, const char *key)
+{
+	CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
+	CFont::PrintString(nextX, nextY, TheText.Get(key));
+}
+
+static void
+PrintUnboundInWhite(CMenuManager *menu, int nextX, int nextY)
+{
+	CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+	CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
+}
+
+struct tBindingRow
+{
+	int optionIdx;
+	int x;
+	int y;
+};
+
+static void
+PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
+{
+	if (menu->m_nSelectedListRow != row.optionIdx) {
+		PrintUnboundInWhite(menu, row.x, row.y);
+	} else if (menu->m_bWaitingForNewKeyBind) {
+		if (column != menu->m_nSelectedContSetupColumn) {
+			PrintUnboundInWhite(menu, row.x, row.y);
+		}
+	} else {
+		if (column != menu->m_nSelectedContSetupColumn) {
+			CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+		}
+		CFont::PrintString(row.x, row.y, TheText.Get("FEC_UNB")); // unbound
+	}
+}
+
+struct tWaitingTextPlace
+{
+	int y;
+	int margin;
+	int bindingsBefore;
+};
+
+static void
+FlashWaitingText(CMenuManager *menu, int &nextX, const tWaitingTextPlace &place)
+{
+	static bool showWaitingText = false;
+	if (place.bindingsBefore > 0) {
+		wchar *seperator = TheText.Get("FEC_IBT");
+		CFont::PrintString(nextX, place.y, seperator);
+		nextX += CFont::GetStringWidth(seperator, true) + place.margin;
+	}
+	static uint32 lastWaitingTextFlash = 0;
+	if (CTimer::GetTimeInMillisecondsPauseMode() - lastWaitingTextFlash > 150) {
+		showWaitingText = !showWaitingText;
+		lastWaitingTextFlash = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+	if (showWaitingText) {
+		CFont::SetColor(CRGBA(55, 55, 55, menu->FadeIn(255)));
+		CFont::PrintString(nextX, place.y, TheText.Get("FEC_QUE")); // "???"
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -115,171 +341,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		int contSetOrder = SETORDER_1;
 		CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, FadeIn(LIST_OPTION_COLOR.a)));
 
-		if (column == CONTSETUP_PED_COLUMN) {
-			switch (optionIdx) {
-				case 0:
-					controllerAction = PED_FIREWEAPON;
-					break;
-				case 1:
-					controllerAction = PED_CYCLE_WEAPON_RIGHT;
-					break;
-				case 2:
-					controllerAction = PED_CYCLE_WEAPON_LEFT;
-					break;
-				case 3:
-					controllerAction = GO_FORWARD;
-					break;
-				case 4:
-					controllerAction = GO_BACK;
-					break;
-				case 5:
-					controllerAction = GO_LEFT;
-					break;
-				case 6:
-					controllerAction = GO_RIGHT;
-					break;
-				case 7:
-					controllerAction = PED_SNIPER_ZOOM_IN;
-					break;
-				case 8:
-					controllerAction = PED_SNIPER_ZOOM_OUT;
-					break;
-				case 9:
-					controllerAction = VEHICLE_ENTER_EXIT;
-					break;
-				case 10:
-				case 11:
-				case 12:
-				case 16:
-				case 18:
-				case 19:
-				case 20:
-				case 21:
-					controllerAction = -1;
-					break;
-				case 13:
-					controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-					break;
-				case 14:
-					controllerAction = PED_JUMPING;
-					break;
-				case 15:
-					controllerAction = PED_SPRINT;
-					break;
-				case 17:
-					controllerAction = PED_LOCK_TARGET;
-					break;
-				case 22:
-					controllerAction = PED_LOOKBEHIND;
-					break;
-				case 23:
-					if (m_ControlMethod == CONTROL_STANDARD)
-						controllerAction = -1;
-					else
-						controllerAction = PED_1RST_PERSON_LOOK_LEFT;
-					break;
-				case 24:
-					if (m_ControlMethod == CONTROL_STANDARD)
-						controllerAction = -1;
-					else
-						controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
-					break;
-				case 25:
-					controllerAction = PED_1RST_PERSON_LOOK_UP;
-					break;
-				case 26:
-					controllerAction = PED_1RST_PERSON_LOOK_DOWN;
-					break;
-				case 27:
-					controllerAction = PED_CYCLE_TARGET_LEFT;
-					break;
-				case 28:
-					controllerAction = PED_CYCLE_TARGET_RIGHT;
-					break;
-				case 29:
-					controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
-					break;
-				default:
-					break;
-			}
-		} else if (column == CONTSETUP_VEHICLE_COLUMN) {
-			switch (optionIdx) {
-				case 0:
-#ifdef BIND_VEHICLE_FIREWEAPON
- 					controllerAction = VEHICLE_FIREWEAPON;
-#else
- 					controllerAction = PED_FIREWEAPON;
-#endif
-					break;
-				case 1:
-				case 2:
-				case 7:
-				case 8:
-				case 14:
-				case 15:
-				case 17:
-				case 25:
-				case 26:
-				case 27:
-				case 28:
-				case 29:
-					controllerAction = -1;
-					break;
-				case 3:
-					controllerAction = VEHICLE_ACCELERATE;
-					break;
-				case 4:
-					controllerAction = VEHICLE_BRAKE;
-					break;
-				case 5:
-					controllerAction = GO_LEFT;
-					break;
-				case 6:
-					controllerAction = GO_RIGHT;
-					break;
-				case 9:
-					controllerAction = VEHICLE_ENTER_EXIT;
-					break;
-				case 10:
-					controllerAction = VEHICLE_CHANGE_RADIO_STATION;
-					break;
-				case 11:
-					controllerAction = VEHICLE_HORN;
-					break;
-				case 12:
-					controllerAction = TOGGLE_SUBMISSIONS;
-					break;
-				case 13:
-					controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-					break;
-				case 16:
-					controllerAction = VEHICLE_HANDBRAKE;
-					break;
-				case 18:
-					controllerAction = VEHICLE_TURRETLEFT;
-					break;
-				case 19:
-					controllerAction = VEHICLE_TURRETRIGHT;
-					break;
-				case 20:
-					controllerAction = VEHICLE_TURRETUP;
-					break;
-				case 21:
-					controllerAction = VEHICLE_TURRETDOWN;
-					break;
-				case 22:
-					controllerAction = -2;
-					break;
-				case 23:
-					controllerAction = VEHICLE_LOOKLEFT;
-					break;
-				case 24:
-					controllerAction = VEHICLE_LOOKRIGHT;
-					break;
-				default:
-					break;
-			}
-		}
+		controllerAction = FindActionOfRow(column, optionIdx, controllerAction);
 		int bindingWhite = 155;
 
 		// Highlight selected column(and make its text black)
@@ -357,49 +419,19 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 			}
 		}
 		if (controllerAction == -1) {
-			CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
-			CFont::PrintString(nextX, nextY, TheText.Get("FEC_NUS")); // not used
+			PrintInGrey(this, nextX, nextY, "FEC_NUS"); // not used
 		} else if (controllerAction == -2) {
-			CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
-			CFont::PrintString(nextX, nextY, TheText.Get("FEC_CMP")); // combo: l+r
+			PrintInGrey(this, nextX, nextY, "FEC_CMP"); // combo: l+r
 		} else if (bindingsForThisOpt == 0) {
-			if (m_nSelectedListRow != optionIdx) {
-				CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-				CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
-			} else if (m_bWaitingForNewKeyBind) {
-				if (column != m_nSelectedContSetupColumn) {
-					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-					CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
-				}
-			} else {
-				if (column != m_nSelectedContSetupColumn) {
-					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-				}
-				CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
-			}
+			PrintUnbound(this, column, { optionIdx, nextX, nextY });
 		}
 
-		if (column == CONTSETUP_PED_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN ||
-			column == CONTSETUP_VEHICLE_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
+		if (IsSelectedColumn(this, column)) {
 
-			if (optionIdx == m_nSelectedListRow && controllerAction != -1 && controllerAction != -2) {
+			if (optionIdx == m_nSelectedListRow && CanBeChanged(controllerAction)) {
 				m_CurrCntrlAction = controllerAction; 
 				if (m_bWaitingForNewKeyBind) {
-					static bool showWaitingText = false;
-					if (bindingsForThisOpt > 0) {
-						wchar *seperator = TheText.Get("FEC_IBT");
-						CFont::PrintString(nextX, nextY, seperator);
-						nextX += CFont::GetStringWidth(seperator, true) + bindingMargin;
-					}
-					static uint32 lastWaitingTextFlash = 0;
-					if (CTimer::GetTimeInMillisecondsPauseMode() - lastWaitingTextFlash > 150) {
-						showWaitingText = !showWaitingText;
-						lastWaitingTextFlash = CTimer::GetTimeInMillisecondsPauseMode();
-					}
-					if (showWaitingText) {
-						CFont::SetColor(CRGBA(55, 55, 55, FadeIn(255)));
-						CFont::PrintString(nextX, nextY, TheText.Get("FEC_QUE")); // "???"
-					}
+					FlashWaitingText(this, nextX, { nextY, bindingMargin, bindingsForThisOpt });
 					SET_FONT_FOR_HELPER_TEXT
 					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
 					if (m_bKeyChangeNotProcessed) {
