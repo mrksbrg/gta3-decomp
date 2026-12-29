@@ -136,7 +136,9 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         return [], why, jumps
     import logic
     import samewords
-    unclear = jumps + everybranch.by_logic_alone(files, base, tip, logic.check(files, base, tip))
+    # of a step of Recipe V or R, own.proof() has asked logic.py with every field as a variable of its own, in every #if branch, and nothing
+    # was left open. Here a field of a struct would only be another word than the old variable
+    unclear = jumps + ([] if recipe in own.ALSO else everybranch.by_logic_alone(files, base, tip, logic.check(files, base, tip)))
     if trial.allows(trial.RETURN, tip):
         odd = trial.returns_problem(files, base, tip)  # logic.py in every #if branch; nobody's reading replaces it
         return ([odd] if odd else []), "" if odd else why, []
