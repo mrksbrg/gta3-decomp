@@ -82,6 +82,12 @@ CheckForCancel(CPed *ped, int vehAnim, bool &cancelJack)
 #endif
 
 #ifdef CANCELLABLE_CAR_ENTER
+static bool
+IsAtEndOfQuickJack(CPed *ped, int vehAnim)
+{
+	return vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f;
+}
+
 static void
 CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 {
@@ -92,7 +98,7 @@ CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 	if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
 		CheckForCancel(ped, vehAnim, cancelJack);
 	}
-	if (cancelJack && vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f) {
+	if (cancelJack && IsAtEndOfQuickJack(ped, vehAnim)) {
 		cancelJack = false;
 		ped->QuitEnteringCar();
 		ped->RestorePreviousObjective();
