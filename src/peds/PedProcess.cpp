@@ -763,57 +763,58 @@ CPed::ProcessControl(void)
 	bIsInWater = false;
 	ProcessBuoyancy();
 
-	if (m_nPedState != PED_ARRESTED) {
-		if (m_nPedState == PED_DEAD) {
-			UpdateDeadPed(this);
-			return;
-		}
+	if (m_nPedState == PED_ARRESTED)
+		return;
 
-		bWasStanding = false;
-		if (PostponeOnRestingSurface(this))
-			return;
+	if (m_nPedState == PED_DEAD) {
+		UpdateDeadPed(this);
+		return;
+	}
 
-		UpdatePanicCounter(this);
+	bWasStanding = false;
+	if (PostponeOnRestingSurface(this))
+		return;
 
-		if (m_fHealth <= 1.0f && m_nPedState <= PED_STATES_NO_AI && !bIsInTheAir && !bIsLanding)
-			SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+	UpdatePanicCounter(this);
 
-		bCollidedWithMyVehicle = false;
+	if (m_fHealth <= 1.0f && m_nPedState <= PED_STATES_NO_AI && !bIsInTheAir && !bIsLanding)
+		SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
 
-		CEntity *collidingEnt = m_pDamageEntity;
+	bCollidedWithMyVehicle = false;
+
+	CEntity *collidingEnt = m_pDamageEntity;
 #ifndef VC_PED_PORTS
-		if (!bUsesCollision || m_fDamageImpulse <= 0.0f || m_nPedState == PED_DIE || !collidingEnt) {
+	if (!bUsesCollision || m_fDamageImpulse <= 0.0f || m_nPedState == PED_DIE || !collidingEnt) {
 #else
-		if (!bUsesCollision || ((!collidingEnt || m_fDamageImpulse <= 0.0f) && (!IsPlayer() || !bIsStuck)) || m_nPedState == PED_DIE) {
+	if (!bUsesCollision || ((!collidingEnt || m_fDamageImpulse <= 0.0f) && (!IsPlayer() || !bIsStuck)) || m_nPedState == PED_DIE) {
 #endif
-			bHitSomethingLastFrame = false;
-			UpdateTimerWithoutCollision(this);
-		} else {
-			ReactToCollision(this, collidingEnt);
-		}
+		bHitSomethingLastFrame = false;
+		UpdateTimerWithoutCollision(this);
+	} else {
+		ReactToCollision(this, collidingEnt);
+	}
 
-		if (bIsDucking)
-			Duck();
+	if (bIsDucking)
+		Duck();
 
-		if (bStartWanderPathOnFoot) {
-			StartWanderingOnFoot(this);
-		}
+	if (bStartWanderPathOnFoot) {
+		StartWanderingOnFoot(this);
+	}
 
-		if (!bIsStanding && m_vecMoveSpeed.z > 0.25f) {
-			float airResistance = Pow(0.95f, CTimer::GetTimeStep());
+	if (!bIsStanding && m_vecMoveSpeed.z > 0.25f) {
+		float airResistance = Pow(0.95f, CTimer::GetTimeStep());
 
-			m_vecMoveSpeed *= airResistance;
+		m_vecMoveSpeed *= airResistance;
+	}
+	ProcessPhysics(this);
+	if (m_nPedState != PED_DIE || bIsPedDieAnimPlaying) {
+		if (UpdateLivingPed(this))
+			return;
+	} else {
+		if (bIsStanding && (!m_pCurrentPhysSurface || IsPlayer())
+			|| bIsInWater || !bUsesCollision) {
+			SetDead();
 		}
-		ProcessPhysics(this);
-		if (m_nPedState != PED_DIE || bIsPedDieAnimPlaying) {
-			if (UpdateLivingPed(this))
-				return;
-		} else {
-			if (bIsStanding && (!m_pCurrentPhysSurface || IsPlayer())
-				|| bIsInWater || !bUsesCollision) {
-				SetDead();
-			}
-			m_pCurrentPhysSurface = nil;
-		}
+		m_pCurrentPhysSurface = nil;
 	}
 }
