@@ -56,62 +56,35 @@ DrawTriangles(const CMatrix &mat, const CColModel &colModel, CVector *verts)
 }
 
 static void
-DrawLeftSideOfBox(const CVector *verts)
+DrawEdge(const CVector *verts, int from, int to, uint32 colour)
 {
 	CLines::RenderLineWithClipping(
-		{ verts[0].x, verts[0].y, verts[0].z },
-		{ verts[1].x, verts[1].y, verts[1].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[1].x, verts[1].y, verts[1].z },
-		{ verts[3].x, verts[3].y, verts[3].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[3].x, verts[3].y, verts[3].z },
-		{ verts[2].x, verts[2].y, verts[2].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[2].x, verts[2].y, verts[2].z },
-		{ verts[0].x, verts[0].y, verts[0].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
+		{ verts[from].x, verts[from].y, verts[from].z },
+		{ verts[to].x, verts[to].y, verts[to].z },
+		colour, colour);
+}
+
+static void
+DrawLeftSideOfBox(const CVector *verts)
+{
+	DrawEdge(verts, 0, 1, 0xFFFFFFFF);
+	DrawEdge(verts, 1, 3, 0xFFFFFFFF);
+	DrawEdge(verts, 3, 2, 0xFFFFFFFF);
+	DrawEdge(verts, 2, 0, 0xFFFFFFFF);
 }
 
 static void
 DrawOtherEdgesOfBox(const CVector *verts)
 {
-	CLines::RenderLineWithClipping(
-		{ verts[4].x, verts[4].y, verts[4].z },
-		{ verts[5].x, verts[5].y, verts[5].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[5].x, verts[5].y, verts[5].z },
-		{ verts[7].x, verts[7].y, verts[7].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[7].x, verts[7].y, verts[7].z },
-		{ verts[6].x, verts[6].y, verts[6].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[6].x, verts[6].y, verts[6].z },
-		{ verts[4].x, verts[4].y, verts[4].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
+	DrawEdge(verts, 4, 5, 0xFFFFFFFF);
+	DrawEdge(verts, 5, 7, 0xFFFFFFFF);
+	DrawEdge(verts, 7, 6, 0xFFFFFFFF);
+	DrawEdge(verts, 6, 4, 0xFFFFFFFF);
 
-	CLines::RenderLineWithClipping(
-		{ verts[0].x, verts[0].y, verts[0].z },
-		{ verts[4].x, verts[4].y, verts[4].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[1].x, verts[1].y, verts[1].z },
-		{ verts[5].x, verts[5].y, verts[5].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[2].x, verts[2].y, verts[2].z },
-		{ verts[6].x, verts[6].y, verts[6].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
-	CLines::RenderLineWithClipping(
-		{ verts[3].x, verts[3].y, verts[3].z },
-		{ verts[7].x, verts[7].y, verts[7].z },
-		0xFFFFFFFF, 0xFFFFFFFF);
+	DrawEdge(verts, 0, 4, 0xFFFFFFFF);
+	DrawEdge(verts, 1, 5, 0xFFFFFFFF);
+	DrawEdge(verts, 2, 6, 0xFFFFFFFF);
+	DrawEdge(verts, 3, 7, 0xFFFFFFFF);
 }
 
 static void
@@ -132,22 +105,60 @@ DrawLine(const CMatrix &mat, const CColModel &colModel, int i, CVector *verts)
 static void
 DrawEdgesBetweenSides(CVector *verts)
 {
+	DrawEdge(verts, 0, 4, 0xFF0000FF);
+	DrawEdge(verts, 1, 5, 0xFF0000FF);
+	DrawEdge(verts, 2, 6, 0xFF0000FF);
+	DrawEdge(verts, 3, 7, 0xFF0000FF);
+}
+
+static void
+FindCornersOfBox(const CMatrix &mat, const CVector &min, const CVector &max, CVector *verts)
+{
+	verts[0] = mat * CVector(min.x, min.y, min.z);
+	verts[1] = mat * CVector(min.x, min.y, max.z);
+	verts[2] = mat * CVector(min.x, max.y, min.z);
+	verts[3] = mat * CVector(min.x, max.y, max.z);
+	verts[4] = mat * CVector(max.x, min.y, min.z);
+	verts[5] = mat * CVector(max.x, min.y, max.z);
+	verts[6] = mat * CVector(max.x, max.y, min.z);
+	verts[7] = mat * CVector(max.x, max.y, max.z);
+}
+
+static void
+DrawSphereAsDiamond(const CVector &c, float r)
+{
 	CLines::RenderLineWithClipping(
-		{ verts[0].x, verts[0].y, verts[0].z },
-		{ verts[4].x, verts[4].y, verts[4].z },
-		0xFF0000FF, 0xFF0000FF);
+		{ c.x,   c.y,   c.z-r },
+		{ c.x-r, c.y-r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
 	CLines::RenderLineWithClipping(
-		{ verts[1].x, verts[1].y, verts[1].z },
-		{ verts[5].x, verts[5].y, verts[5].z },
-		0xFF0000FF, 0xFF0000FF);
+		{ c.x,   c.y,   c.z-r },
+		{ c.x-r, c.y+r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
 	CLines::RenderLineWithClipping(
-		{ verts[2].x, verts[2].y, verts[2].z },
-		{ verts[6].x, verts[6].y, verts[6].z },
-		0xFF0000FF, 0xFF0000FF);
+		{ c.x,   c.y,   c.z-r },
+		{ c.x+r, c.y-r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
 	CLines::RenderLineWithClipping(
-		{ verts[3].x, verts[3].y, verts[3].z },
-		{ verts[7].x, verts[7].y, verts[7].z },
-		0xFF0000FF, 0xFF0000FF);
+		{ c.x,   c.y,   c.z-r },
+		{ c.x+r, c.y+r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x-r, c.y-r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x-r, c.y+r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x+r, c.y-r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x+r, c.y+r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
 }
 
 void
@@ -168,48 +179,17 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	min = colModel.boundingBox.min;
 	max = colModel.boundingBox.max;
 
-	verts[0] = mat * CVector(min.x, min.y, min.z);
-	verts[1] = mat * CVector(min.x, min.y, max.z);
-	verts[2] = mat * CVector(min.x, max.y, min.z);
-	verts[3] = mat * CVector(min.x, max.y, max.z);
-	verts[4] = mat * CVector(max.x, min.y, min.z);
-	verts[5] = mat * CVector(max.x, min.y, max.z);
-	verts[6] = mat * CVector(max.x, max.y, min.z);
-	verts[7] = mat * CVector(max.x, max.y, max.z);
+	FindCornersOfBox(mat, min, max, verts);
 
-	CLines::RenderLineWithClipping(
-		{ verts[0].x, verts[0].y, verts[0].z },
-		{ verts[1].x, verts[1].y, verts[1].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[1].x, verts[1].y, verts[1].z },
-		{ verts[3].x, verts[3].y, verts[3].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[3].x, verts[3].y, verts[3].z },
-		{ verts[2].x, verts[2].y, verts[2].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[2].x, verts[2].y, verts[2].z },
-		{ verts[0].x, verts[0].y, verts[0].z },
-		0xFF0000FF, 0xFF0000FF);
+	DrawEdge(verts, 0, 1, 0xFF0000FF);
+	DrawEdge(verts, 1, 3, 0xFF0000FF);
+	DrawEdge(verts, 3, 2, 0xFF0000FF);
+	DrawEdge(verts, 2, 0, 0xFF0000FF);
 
-	CLines::RenderLineWithClipping(
-		{ verts[4].x, verts[4].y, verts[4].z },
-		{ verts[5].x, verts[5].y, verts[5].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[5].x, verts[5].y, verts[5].z },
-		{ verts[7].x, verts[7].y, verts[7].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[7].x, verts[7].y, verts[7].z },
-		{ verts[6].x, verts[6].y, verts[6].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[6].x, verts[6].y, verts[6].z },
-		{ verts[4].x, verts[4].y, verts[4].z },
-		0xFF0000FF, 0xFF0000FF);
+	DrawEdge(verts, 4, 5, 0xFF0000FF);
+	DrawEdge(verts, 5, 7, 0xFF0000FF);
+	DrawEdge(verts, 7, 6, 0xFF0000FF);
+	DrawEdge(verts, 6, 4, 0xFF0000FF);
 
 	DrawEdgesBetweenSides(verts);
 
@@ -217,38 +197,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 		c = mat * colModel.spheres[i].center;
 		r = colModel.spheres[i].radius;
 
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x-r, c.y-r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x-r, c.y+r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x+r, c.y-r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x+r, c.y+r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x-r, c.y-r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x-r, c.y+r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x+r, c.y-r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x+r, c.y+r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
+		DrawSphereAsDiamond(c, r);
 	}
 
 	for(i = 0; i < colModel.numLines; i++){
@@ -259,14 +208,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 		min = colModel.boxes[i].min;
 		max = colModel.boxes[i].max;
 
-		verts[0] = mat * CVector(min.x, min.y, min.z);
-		verts[1] = mat * CVector(min.x, min.y, max.z);
-		verts[2] = mat * CVector(min.x, max.y, min.z);
-		verts[3] = mat * CVector(min.x, max.y, max.z);
-		verts[4] = mat * CVector(max.x, min.y, min.z);
-		verts[5] = mat * CVector(max.x, min.y, max.z);
-		verts[6] = mat * CVector(max.x, max.y, min.z);
-		verts[7] = mat * CVector(max.x, max.y, max.z);
+		FindCornersOfBox(mat, min, max, verts);
 
 		DrawLeftSideOfBox(verts);
 
