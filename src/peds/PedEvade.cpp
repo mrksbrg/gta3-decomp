@@ -276,14 +276,20 @@ IsDrivenByPlayer(CVehicle *veh)
 }
 
 static void
+RegisterRecklessDriving(CPed *ped, CVehicle *veh)
+{
+	if (IsDrivenByPlayer(veh)) {
+		CWanted *wanted = FindPlayerPed()->m_pWanted;
+		wanted->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, ped->GetPosition(), (uintptr)ped, false);
+		wanted->RegisterCrime_Immediately(CRIME_SPEEDING, ped->GetPosition(), (uintptr)ped, false);
+	}
+}
+
+static void
 ReportRecklessDriving(CPed *ped, CPhysical *reason, CVehicle *veh)
 {
 	if (reason->IsVehicle() && ped->m_nPedType == PEDTYPE_COP) {
-		if (IsDrivenByPlayer(veh)) {
-			CWanted *wanted = FindPlayerPed()->m_pWanted;
-			wanted->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, ped->GetPosition(), (uintptr)ped, false);
-			wanted->RegisterCrime_Immediately(CRIME_SPEEDING, ped->GetPosition(), (uintptr)ped, false);
-		}
+		RegisterRecklessDriving(ped, veh);
 	}
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 	else if (reason->IsVehicle()) {
