@@ -846,11 +846,17 @@ SlowDownInTheAir(CPed *ped)
 	}
 }
 
+static bool
+IsOnOtherIsland(CPed *ped)
+{
+	return ped->m_nZoneLevel > LEVEL_GENERIC && ped->m_nZoneLevel != CCollision::ms_collisionInMemory;
+}
+
 void
 CPed::ProcessControl(void)
 {
 
-	if (m_nZoneLevel > LEVEL_GENERIC && m_nZoneLevel != CCollision::ms_collisionInMemory)
+	if (IsOnOtherIsland(this))
 		return;
 
 	FadeInOrOut(this);
