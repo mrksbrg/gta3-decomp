@@ -230,3 +230,4 @@ lap1-224,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 03:24,
 lap1-225,src/peds/PedInterests.cpp,function ChatWithSeeingPed,2026-12-29 03:30,a30e71770a,6.11,1,2026-12-29 03:30,43f90f4115,6.11,undone
 lap1-226,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-29 03:31,1d5fba6a4e,6.11,4,2026-12-29 03:32,65595ccf9f,6.41,kept
 lap1-227,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-29 03:35,4862e1847f,6.71,0,2026-12-29 03:35,95d3861366,6.71,undone
+lap1-228,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 03:38,fa5440f8d8,6.03,,,,,open
