@@ -253,6 +253,27 @@ FindDoorOfPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
 	return false;
 }
 
+static bool
+SeekDoorAsPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (ped->m_carJackTimer > CTimer::GetTimeInMilliseconds()) {
+		ped->SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	if (vehToSeek->GetModelIndex() == MI_COACH) {
+		ped->GetNearestDoor(vehToSeek, dest);
+	} else {
+		if (vehToSeek->IsTrain()) {
+			if (FindDoorOfTrain(ped, vehToSeek, dest))
+				return true;
+		} else {
+			if (FindDoorOfPassenger(ped, vehToSeek, dest))
+				return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -266,21 +287,8 @@ CPed::SeekCar(void)
 	if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
 		FindDoorToOpen(this, vehToSeek, dest);
 	} else {
-		if (m_carJackTimer > CTimer::GetTimeInMilliseconds()) {
-			SetMoveState(PEDMOVE_STILL);
+		if (SeekDoorAsPassenger(this, vehToSeek, dest))
 			return;
-		}
-		if (vehToSeek->GetModelIndex() == MI_COACH) {
-			GetNearestDoor(vehToSeek, dest);
-		} else {
-			if (vehToSeek->IsTrain()) {
-				if (FindDoorOfTrain(this, vehToSeek, dest))
-					return;
-			} else {
-				if (FindDoorOfPassenger(this, vehToSeek, dest))
-					return;
-			}
-		}
 	}
 
 	if (dest.x == 0.0f && dest.y == 0.0f) {
