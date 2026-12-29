@@ -893,6 +893,37 @@ StartLogoMovie(int cmdShow)
 	TRACE("gGameState = GS_LOGO_MPEG;");
 }
 
+static void
+StartGameEngine(void)
+{
+#ifdef NO_MOVIES
+	if (!gbNoMovies)
+#endif
+	CloseClip();
+#ifndef FIX_BUGS
+	CoUninitialize();
+#endif
+	
+#ifdef FIX_BUGS
+	// draw one frame because otherwise we'll end up looking at black screen for a while if vsync is on
+	RsCameraShowRaster(Scene.camera);
+#endif
+
+#ifdef PS2_MENU
+	extern char version_name[64];
+	if ( CGame::frenchGame || CGame::germanGame )
+		LoadingScreen(NULL, version_name, "loadsc24");
+	else
+		LoadingScreen(NULL, version_name, "loadsc0");
+	
+	printf("Into TheGame!!!\n");
+#else				
+	LoadingScreen(nil, nil, "loadsc0");
+#endif
+	if ( !CGame::InitialiseOnceAfterRW() )
+		RsGlobal.quit = TRUE;
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1196,32 +1227,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_ONCE:
 					{
-#ifdef NO_MOVIES
-						if (!gbNoMovies)
-#endif
-						CloseClip();
-#ifndef FIX_BUGS
-						CoUninitialize();
-#endif
-						
-#ifdef FIX_BUGS
-						// draw one frame because otherwise we'll end up looking at black screen for a while if vsync is on
-						RsCameraShowRaster(Scene.camera);
-#endif
-
-#ifdef PS2_MENU
-						extern char version_name[64];
-						if ( CGame::frenchGame || CGame::germanGame )
-							LoadingScreen(NULL, version_name, "loadsc24");
-						else
-							LoadingScreen(NULL, version_name, "loadsc0");
-						
-						printf("Into TheGame!!!\n");
-#else				
-						LoadingScreen(nil, nil, "loadsc0");
-#endif
-						if ( !CGame::InitialiseOnceAfterRW() )
-							RsGlobal.quit = TRUE;
+						StartGameEngine();
 				
 #ifdef PS2_MENU
 						gGameState = GS_INIT_PLAYING_GAME;
