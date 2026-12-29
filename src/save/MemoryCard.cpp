@@ -362,6 +362,14 @@ LoadPlace(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
 }
 
+static void
+LoadTimeSteps(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -412,9 +420,7 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
+	LoadTimeSteps(buf);
 	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
 	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
 	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
