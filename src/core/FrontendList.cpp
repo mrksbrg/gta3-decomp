@@ -366,6 +366,14 @@ ScrollUpByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 }
 
 static void
+LeaveMouseForPage(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+	menu->m_bShowMouse = false;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
+static void
 PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 {
 	if (!CPad::GetPad(0)->GetPageUp()) {
@@ -374,9 +382,7 @@ PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 		menu->m_nCurrExLayer = HOVEROPTION_LIST;
 		if (!menu->m_bPressedPgUpOnList) {
 			menu->m_bPressedPgUpOnList = true;
-			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-			menu->m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			LeaveMouseForPage(menu, lastTimeClickedScrollButton);
 			menu->PageUpList(false);
 		}
 	}
@@ -419,9 +425,7 @@ PageDownByKey(CMenuManager *menuManager, uint32 &lastTimeClickedScrollButton)
 		menuManager->m_nCurrExLayer = HOVEROPTION_LIST;
 		if (!menuManager->m_bPressedPgDnOnList) {
 			menuManager->m_bPressedPgDnOnList = true;
-			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-			menuManager->m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			LeaveMouseForPage(menuManager, lastTimeClickedScrollButton);
 			menuManager->PageDownList(false);
 		}
 	}
