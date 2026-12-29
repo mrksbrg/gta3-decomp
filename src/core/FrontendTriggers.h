@@ -1308,6 +1308,25 @@ FlashSelected(void)
 	}
 }
 
+static void
+FlashHighlighted(void)
+{
+	static uint32 delayTime = 0;
+	static bool bAddVal = true;
+	
+	if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
+	{
+		delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
+		
+		if ( bAddVal )
+			rgbaATC = TITLE_TEXT_COLOR;
+		else
+			rgbaATC = MENU_SELECTED_COLOR;
+		
+		bAddVal = !bAddVal;
+	}
+}
+
 void
 SetRandomActiveTextlineColor(uint8 bText)
 {
@@ -1340,20 +1359,7 @@ SetRandomActiveTextlineColor(uint8 bText)
 		
 		if ( bHighlignted )
 		{
-			static uint32 delayTime = 0;
-			static bool bAddVal = true;
-			
-			if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
-			{
-				delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
-				
-				if ( bAddVal )
-					rgbaATC = TITLE_TEXT_COLOR;
-				else
-					rgbaATC = MENU_SELECTED_COLOR;
-				
-				bAddVal = !bAddVal;
-			}
+			FlashHighlighted();
 		}
 	}
 }
