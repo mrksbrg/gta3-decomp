@@ -65,13 +65,29 @@ extern int hoveredBottomBarOption;
 #define MENU_Y(y) StretchY(y)
 #endif
 
-#ifdef PS2_LIKE_MENU
+#ifndef PS2_LIKE_MENU
 static void
-OpenFirstTab(CMenuManager *menuManager)
+OpenFirstPage(CMenuManager *menuManager)
 {
-	#define setBbItem(a, b, c) strcpy(a.name, b); a.screenId = c;
 	if (menuManager->m_nCurrScreen == MENUPAGE_NONE) {
 		if (menuManager->m_bGameNotLoaded) {
+			menuManager->m_nCurrScreen = MENUPAGE_START_MENU;
+		} else {
+			menuManager->m_nCurrScreen = MENUPAGE_PAUSE_MENU;
+		}
+	}
+}
+#endif
+
+void
+CMenuManager::DrawFrontEnd()
+{
+	CFont::SetAlphaFade(255.0f);
+
+#ifdef PS2_LIKE_MENU
+	#define setBbItem(a, b, c) strcpy(a.name, b); a.screenId = c;
+	if (m_nCurrScreen == MENUPAGE_NONE) {
+		if (m_bGameNotLoaded) {
 			if (bbTabCount != 6) {
 				setBbItem(bbNames[0], "FEB_SAV",MENUPAGE_NEW_GAME)
 				setBbItem(bbNames[1], "FEB_CON",MENUPAGE_CONTROLLER_PC)
@@ -94,35 +110,11 @@ OpenFirstTab(CMenuManager *menuManager)
 				bbTabCount = 8;
 			}
 		}
-		menuManager->m_nCurrScreen = bbNames[0].screenId;
+		m_nCurrScreen = bbNames[0].screenId;
 		bottomBarActive = true;
 		curBottomBarOption = 0;
 	}
 	#undef setBbItem
-}
-#endif
-
-#ifndef PS2_LIKE_MENU
-static void
-OpenFirstPage(CMenuManager *menuManager)
-{
-	if (menuManager->m_nCurrScreen == MENUPAGE_NONE) {
-		if (menuManager->m_bGameNotLoaded) {
-			menuManager->m_nCurrScreen = MENUPAGE_START_MENU;
-		} else {
-			menuManager->m_nCurrScreen = MENUPAGE_PAUSE_MENU;
-		}
-	}
-}
-#endif
-
-void
-CMenuManager::DrawFrontEnd()
-{
-	CFont::SetAlphaFade(255.0f);
-
-#ifdef PS2_LIKE_MENU
-	OpenFirstTab(this);
 #else
 	OpenFirstPage(this);
 #endif
