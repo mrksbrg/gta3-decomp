@@ -77,6 +77,31 @@ Two functions that the played build leaves out have only the comparison of the t
 
 **What no game runs:** `FrontendBackground.cpp` 10 of 10 places, `CivilianPed.cpp` 7 of 7, `PedProcess.cpp` 5 of 74.
 
+## X: a switch over several functions
+
+A draft of 29 December 2026, not in force. It needs the owner's decision.
+
+**Need:** 122 functions in 112 files are too complex mainly because of a `switch` with many cases. Moving the statements of a case out does not help, because every label counts.
+
+**How:** some cases stay. The others go to a new static function with the same `switch`, and `default:` hands the value on: `default: return IsOther(ped, what);`, or `default: DoOther(menu, option); break;`.
+Cases go in groups that belong together, and the new function gets the name of the group. The old `default` stands in the last function.
+
+**What keeps the behaviour the same:** every value runs the same statements as before. Only the way there is another one: the value may be looked at in two or three functions, one after the other.
+
+**The check:** `python tools/refactoring/splitswitch.py COMMIT` compares the cases of all these functions with the old ones, word for word, for each way to choose the `#if` lines. It also looks at what follows the
+switch, at the variables that are handed on, and at the rest of the file. It needs no compiler.
+
+**Planted faults:** 11,287 in 13 drafted steps. 11,229 are refused. The other 58 change nothing: 48 leave out the last `break` of a switch, 10 hand on a copy of a value that nobody writes. The first tries had found
+two gaps, both closed: a `static` variable handed on as a copy, and a copy in the middle of three functions.
+
+**What it brings:** less than the number of files suggests. A file has to stay at a mean complexity of 4, and new functions with up to eight cases raise the mean. Of 14 drafts, 10 raise the score:
+`PedChat.cpp`, `AudioEntities.cpp`, `ParticleObjectUpdate.cpp` and `PedLeader.cpp` reach 10, six more go up by 0.2 to 0.3. Four go down (`HeliCatalina.cpp`, `CarBodywork.cpp`, `PedSetEntityObjective.cpp`,
+`PedObjectiveTarget.cpp`), and step.py refuses a step that does not raise the score.
+
+**What it does not prove:** the compiled code is another one than before, so it needs the relaxed rule: every step plays all test games and stands in the list for playing by hand if no game runs its lines.
+
+**Not when** the value is a call, a case is left with `goto` or `continue`, or the `switch` does not stand by itself in the function.
+
 ## The drafts of lane mac
 
 They were read, not built here, but for K. No fault was seen in any of them. The work below is a guess, for lane win with its tools, tests and planted faults included.
