@@ -261,3 +261,4 @@ lap1-255,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObjec
 lap1-256,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:04,ddacd595de,4.67,0,2026-12-29 07:04,cf80e9b5df,4.67,undone
 lap1-257,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:05,2e4156e0a2,4.67,0,2026-12-29 07:07,7f8d10a719,4.67,undone
 lap1-258,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 07:07,2999b9b2f4,7.49,3,2026-12-29 07:08,f8493f43d1,8.41,kept
+lap1-259,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 07:10,44aa80b308,7.28,,,,,open
