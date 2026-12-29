@@ -163,6 +163,24 @@ LookAtDeadPed(CPed *player, CPed *deadPed)
 	}
 }
 
+static void
+SpreadBloodToNearPeds(CPed *ped, float bloodPoolSize)
+{
+	for (int i = 0; i < ped->m_numNearPeds; ++i) {
+		CPed *nearPed = ped->m_nearPeds[i];
+		if (!nearPed->DyingOrDead()) {
+			CVector dist = nearPed->GetPosition() - ped->GetPosition();
+			if (dist.MagnitudeSqr() < sq(bloodPoolSize)) {
+				nearPed->m_bloodyFootprintCountOrDeathTime = 200;
+				nearPed->bDoBloodyFootprints = true;
+				if (nearPed->IsPlayer()) {
+					LookAtDeadPed(nearPed, ped);
+				}
+			}
+		}
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -208,19 +226,7 @@ CPed::ProcessControl(void)
 					timeDependentDist = 0.0f;
 				}
 
-				for (int i = 0; i < m_numNearPeds; ++i) {
-					CPed *nearPed = m_nearPeds[i];
-					if (!nearPed->DyingOrDead()) {
-						CVector dist = nearPed->GetPosition() - GetPosition();
-						if (dist.MagnitudeSqr() < sq(timeDependentDist)) {
-							nearPed->m_bloodyFootprintCountOrDeathTime = 200;
-							nearPed->bDoBloodyFootprints = true;
-							if (nearPed->IsPlayer()) {
-								LookAtDeadPed(nearPed, this);
-							}
-						}
-					}
-				}
+				SpreadBloodToNearPeds(this, timeDependentDist);
 
 				if (remainingBloodyFpTime > 2000) {
 					CVector bloodPos = GetPosition();
