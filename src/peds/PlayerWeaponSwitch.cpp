@@ -59,14 +59,6 @@ SelectWeaponToFallBackTo(CPlayerPed *player)
 }
 
 // I think R* also used goto in here.
-static void
-SelectNextWeaponIfAllowed(CPlayerPed *player)
-{
-	if (IsNotInFirstPersonWeaponMode()) {
-		SelectNextWeapon(player);
-	}
-}
-
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 {
@@ -75,7 +67,10 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 	if (SwitchesToNextWeapon(this, padUsed)) {
 
-		SelectNextWeaponIfAllowed(this);
+		if (IsNotInFirstPersonWeaponMode()) {
+
+			SelectNextWeapon(this);
+		}
 	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
 		if (IsNotAimingThroughScope()) {
 
