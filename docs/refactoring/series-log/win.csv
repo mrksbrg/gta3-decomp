@@ -11,4 +11,4 @@ win-008,src/control/CarCtrlSteerMission.cpp,smell Excess Number of Function Argu
 win-009,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:30,04b27923d2,9.68,3,2026-12-28 23:42,ae1e204ef3,9.68,undone
 win-021,src/peds/PopulationAdd.cpp,function CPopulation::AddToPopulation,2026-12-28 23:27,926fc25726,7.95,14,2026-12-28 23:41,0aab93f6ed,8.98,kept
 win-041,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-29 00:16,61015660da,8.19,1,2026-12-29 01:02,2346dc1e16,8.22,kept
-win-042,src/weapons/WeaponMelee.cpp,smell Excess Number of Function Arguments,2026-12-29 01:08,b409f7a364,9.36,,,,,open
+win-042,src/weapons/WeaponMelee.cpp,smell Excess Number of Function Arguments,2026-12-29 01:08,b409f7a364,9.36,1,2026-12-29 01:11,6c24db1e21,9.36,undone
