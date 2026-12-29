@@ -428,23 +428,26 @@ CMenuManager::DrawApplyButton(void)
 	CFont::PrintString(MENU_X_LEFT_ALIGNED(20.0f), MENU_Y(220.0f), TheText.Get("FET_APL"));
 }
 
+static void
+HoverOverButton(CMenuManager *menu, int option)
+{
+	if (menu->m_nHoverOption != option)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+	menu->m_nHoverOption = option;
+}
+
 void
 CMenuManager::FindHoverOption(float scrollbarHeight)
 {
 	if ((IsMouseOnBackButton(this))
 		|| m_nCurrExLayer == HOVEROPTION_BACK) {
-		if (m_nHoverOption != HOVEROPTION_BACK)
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-		m_nHoverOption = HOVEROPTION_BACK;
+		HoverOverButton(this, HOVEROPTION_BACK);
 
 	} else if ((strcmp(m_aSkinName, m_PrefsSkinFile) != 0
 		&& IsMouseOnUseSkin())
 		|| m_nCurrExLayer == HOVEROPTION_USESKIN) {
-		if (m_nHoverOption != HOVEROPTION_USESKIN)
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-		m_nHoverOption = HOVEROPTION_USESKIN;
+		HoverOverButton(this, HOVEROPTION_USESKIN);
 
 	} else if (IsMouseInScrollBarColumn(this)
 		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
