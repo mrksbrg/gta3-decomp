@@ -98,13 +98,6 @@ extern bool DisplayComboButtonErrMsg;
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 
 void
-CMenuManager::PrintSeparator(int &nextX, int yStart, int spacing)
-{
-	CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
-	nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
-}
-
-void
 CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeight)
 {
 	int extraTextStart = GetStartOptionsCntrlConfigScreens();
@@ -121,7 +114,8 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 			if (text) {
 				// Seperator
 				if (numTextsPrinted > 1) {
-					PrintSeparator(nextX, yStart, spacing);
+					CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
+					nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
 				}
 				CFont::PrintString(nextX, MENU_Y(yStart), text);
 			}
@@ -133,7 +127,8 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 
 			// Seperator
 			if (numTextsPrinted > 0) {
-				PrintSeparator(nextX, yStart, spacing);
+				CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
+				nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
 			}
 			static uint32 lastStateChange = 0;
 			if (CTimer::GetTimeInMillisecondsPauseMode() - lastStateChange > 150) {
