@@ -13,7 +13,9 @@ change what any other file compiles to if
     call can mean another function than before, and it hides or overrides nothing in the class, its
     base classes and the classes derived from it;
   - it is defined in a .cpp file of the same step, under the #if conditions of the function it
-    came from, and only called there.
+    came from, and only called there. Code that stands under an #if inside that function may move
+    with it: then the declaration, the definition and every call stand under exactly the same #if,
+    and the header changes by three lines, `#if...`, the declaration and `#endif`.
 
 The other checks then look at the .cpp files alone, where it is a new helper like any other.
 """
@@ -159,6 +161,27 @@ def added_here(lines, original):
     return lambda n: 0 < n <= len(lines) and lines[n - 1].strip() not in there and bool(DECLARATION.match(cppscan.blank(lines[n - 1])))
 
 
+IF, ENDIF = re.compile(r"[ \t]*#[ \t]*if(def|ndef)?\b.*[^\\]$"), re.compile(r"[ \t]*#[ \t]*endif\b")
+
+
+def alone_in_if(lines, line):
+    """Does this line stand alone between an #if and its #endif?"""
+    return 1 < line < len(lines) and bool(IF.match(lines[line - 2]) and ENDIF.match(lines[line]))
+
+
+def with_their_ifs(lines, added):
+    """line number -> is this line one for which `added` holds, or the #if or #endif around nothing but such lines?"""
+    around = set()
+    for n in range(1, len(lines) + 1):
+        if IF.match(lines[n - 1]):
+            end = n + 1
+            while added(end):
+                end += 1
+            if end > n + 1 and end <= len(lines) and ENDIF.match(lines[end - 1]):
+                around |= {n, end}
+    return lambda n: n in around or added(n)
+
+
 def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=None):
     """[Member] of a step. `texts`: {file: (before, after)}, `source`: header -> its text before the campaign.
     Raises Refused."""
@@ -174,10 +197,11 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
         if any(n == "virtual" for _, n in new):
             raise Refused("%s:%d: a new member function may not be virtual" % (name, new[0][0]))
         more, only = added_lines(before, after)
-        if len(new) != 1 or len(more) != 1 or not only:
-            raise Refused("%s may change by the declaration of the one new member function and nothing else" % name)
         line, fn = new[0]
         lines = after.split("\n")
+        own_if = alone_in_if(lines, line) and lines[:line - 2] + lines[line + 1:] == before.split("\n")
+        if len(new) != 1 or not own_if and (len(more) != 1 or not only):
+            raise Refused("%s may change by the declaration of the one new member function and nothing else" % name)
         if line > 1 and lines[line - 2].rstrip().endswith("\\") or lines[line - 1].rstrip().endswith("\\"):
             raise Refused("%s:%d stands in a macro" % (name, line))
         cls, opened = enclosing_class(after, line)
@@ -199,11 +223,11 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
         if len(homes) != 1:
             raise Refused("%s has to be defined once, in a changed .cpp file" % full)
         home, mine, cond = homes[0]
-        users = []
+        users, calls = [], []
         for f, (b, a) in texts.items():
             if f == h:
                 continue
-            code, called = cppscan.blank(a), 0
+            code, at = cppscan.blank(a), splits.around(a)
             for x, c in splits.conditions(a):
                 if x is mine or x.name == full:
                     continue
@@ -212,11 +236,18 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
             for m in re.finditer(r"\b%s\b" % fn, code):
                 if not re.match(r"\s*\(", code[m.end():]):
                     raise Refused("%s: %s may only be called, its address is not to be taken" % (os.path.basename(f), fn))
+                n = code.count("\n", 0, m.start()) + 1
+                if f != home or not mine.start <= n <= mine.end:
+                    calls.append(at[n])
         users = [u for u in users if any(u[1].name == x.name for x in splits.functions(texts[u[0]][0]))]
         if not users or any(f != home for f, _, _ in users):
             raise Refused("%s has to be called by a function of %s that was there before" % (full, os.path.basename(home)))
-        if any(c != cond for _, _, c in users):
-            raise Refused("%s has to stand under the same #if conditions as the function it came from" % full)
+        if len({c for _, _, c in users}) != 1:
+            raise Refused("%s has to stand under the same #if conditions as the function it came from, and these are not the same" % full)
+        whole = users[0][2]
+        inner = cond[len(whole):] if cond[:len(whole)] == whole else None  # the #ifs inside that function which the code stood under
+        if inner is None or inner and any(c != cond for c in calls):
+            raise Refused("%s has to stand under the same #if conditions as the function it came from, or under exactly those of all its calls" % full)
         inside, around = sections(after, cls, opened), splits.around(after)
         access = {n: a for n, _, a in inside}
         if line not in access:
@@ -226,12 +257,13 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
                    and re.search(r"~?\b%s\s*\(" % re.escape(u.name.split("::")[-1].lstrip("~")), l)]
         if not origins:
             raise Refused("%s is not called by a member function of %s: pass a pointer to a static function" % (full, cls[1]))
-        if around[line] not in [around[n] for n, _ in origins]:
-            raise Refused("%s:%d is under other #if conditions than the function it came from" % (name, line))
+        if around[line] not in [around[n] + inner for n, _ in origins]:
+            raise Refused("%s:%d is under other #if conditions than %s" % (name, line, "%s and its calls: give it exactly the same" % full if inner else "the function it came from"))
         if any(a == "private" for _, _, a in functions):
             if access[line] != "private":
                 raise Refused("%s:%d: the class has private functions, so the helper is private" % (name, line))
         earlier = added_here(lines, source(h) or "") if source else lambda n: False  # helpers that stand there already
+        earlier = with_their_ifs(lines, lambda n, was=earlier: n == line or was(n))
         if access[line] != "private" and not any(all(not lines[k - 1].strip() or earlier(k) for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
             raise Refused("%s:%d: declare it next to the function it came from" % (name, line))
         if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()]), protected_above(after, cls[1], find, tip)):
@@ -282,14 +314,15 @@ def misplaced(member, before, after, original, function):
     inside = [(n, l, a) for n, l, a in sections(after, cls, opened) if n != member.line]
     if any(a == "private" and "(" in l for _, l, a in inside):
         return None  # then it is private, wherever the function stands that it was taken from
-    added = added_here(lines, original)
+    added = with_their_ifs(lines, added_here(lines, original))
+    after_it = member.line + (2 if ENDIF.match(lines[member.line]) else 1)
     ends = []
     for n, l, _ in inside:
         if re.search(r"~?\b%s\s*\(" % re.escape(function.split("::")[-1].lstrip("~")), l):
             while n + 1 != member.line and added(n + 1):
                 n += 1
             ends.append(n + 1)
-    if member.line not in ends or added(member.line + 1):
+    if member.line not in ends or added(after_it):
         return "%s:%d: declare it directly after %s, or after the last function that was added there" % (name, member.line, function)
     return None
 
