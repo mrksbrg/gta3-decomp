@@ -242,6 +242,13 @@ IsFrightenedBy(CPed *ped, CPed *shooter)
 	return ped->m_nPedType != shooter->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
 }
 
+static void
+SetThreat(CPed *ped, CPed *threat)
+{
+	ped->m_threatEntity = threat;
+	ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
@@ -256,14 +263,12 @@ CPed::ScanForThreats(void)
 	CPed *shooter = nil;
 	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && IsFrightenedBy(this, shooter)) {
 		if (!IsGangMember()) {
-			m_threatEntity = shooter;
-			m_threatEntity->RegisterReference((CEntity **) &m_threatEntity);
+			SetThreat(this, shooter);
 			return PED_FLAG_GUN;
 		}
 
 		if (CPedType::GetFlag(shooter->m_nPedType) & fearFlags) {
-			m_threatEntity = shooter;
-			m_threatEntity->RegisterReference((CEntity **) &m_threatEntity);
+			SetThreat(this, shooter);
 			return CPedType::GetFlag(shooter->m_nPedType);
 		}
 	}
