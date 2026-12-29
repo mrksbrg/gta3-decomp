@@ -104,6 +104,28 @@ CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 }
 #endif
 
+static void
+LeaveBloodTrail(CPed *ped)
+{
+	if (!(CTimer::GetFrameCounter() & 3)) {
+		CVector cameraDist = ped->GetPosition() - TheCamera.GetPosition();
+		if (cameraDist.MagnitudeSqr() < sq(50.0f)) {
+
+			float length = (CGeneral::GetRandomNumber() & 127) * 0.0015f + 0.15f;
+			float bloodOffsetX = ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+			float bloodOffsetY = ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
+			CVector bloodPos(
+				bloodOffsetX,
+				bloodOffsetY,
+				1.0f);
+			bloodPos += ped->GetPosition();
+
+			CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos, length, 0.0f,
+				0.0f, -length, 255, 255, 0, 0, 4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
+		}
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -623,23 +645,7 @@ CPed::ProcessControl(void)
 			SetMoveAnim();
 			if (bPedIsBleeding) {
 				if (CGame::nastyGame) {
-					if (!(CTimer::GetFrameCounter() & 3)) {
-						CVector cameraDist = GetPosition() - TheCamera.GetPosition();
-						if (cameraDist.MagnitudeSqr() < sq(50.0f)) {
-
-							float length = (CGeneral::GetRandomNumber() & 127) * 0.0015f + 0.15f;
-							float bloodOffsetX = ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
-							float bloodOffsetY = ((CGeneral::GetRandomNumber() & 127) - 64) * 0.007f;
-							CVector bloodPos(
-								bloodOffsetX,
-								bloodOffsetY,
-								1.0f);
-							bloodPos += GetPosition();
-
-							CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpBloodPoolTex, &bloodPos, length, 0.0f,
-								0.0f, -length, 255, 255, 0, 0, 4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
-						}
-					}
+					LeaveBloodTrail(this);
 				}
 			}
 			ServiceTalking();
