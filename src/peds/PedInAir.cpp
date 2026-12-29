@@ -92,6 +92,20 @@ SlideOffSlope(CPed *ped, CVector &forceDir)
 }
 
 static void
+FallOnBack(CPed *ped, const CVector &direction)
+{
+	ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(direction.x, direction.y, 0.0f, 0.0f);
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+	ped->m_fRotationDest = ped->m_fRotationCur;
+	ped->SetHeading(ped->m_fRotationCur);
+
+	if (ped->m_nPedState != PED_FALL && !ped->bIsPedDieAnimPlaying) {
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
+	}
+	ped->bIsInTheAir = false;
+}
+
+static void
 BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
 	CVector offsetToCheck;
@@ -163,15 +177,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 #endif
 	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
 
-	ped->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(offsetToCheck.x, offsetToCheck.y, 0.0f, 0.0f);
-	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
-	ped->m_fRotationDest = ped->m_fRotationCur;
-	ped->SetHeading(ped->m_fRotationCur);
-
-	if (ped->m_nPedState != PED_FALL && !ped->bIsPedDieAnimPlaying) {
-		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, true);
-	}
-	ped->bIsInTheAir = false;
+	FallOnBack(ped, offsetToCheck);
 }
 
 static void
