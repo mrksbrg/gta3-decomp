@@ -793,6 +793,7 @@ public:
 	void StartPageWithName();
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
+	void DrawHelpForButtons();
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
