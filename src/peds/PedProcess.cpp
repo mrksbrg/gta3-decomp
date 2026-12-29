@@ -526,6 +526,23 @@ UpdateCancelCarEntry(CPed *ped)
 }
 #endif
 
+static void
+UpdateGunAndHead(CPed *ped)
+{
+	if (!ped->bIsAimingGun) {
+		if (ped->bIsRestoringGun)
+			ped->RestoreGunPosition();
+	} else {
+		ped->AimGun();
+	}
+
+	if (ped->bIsLooking) {
+		ped->MoveHeadToLook();
+	} else if (ped->bIsRestoringLook) {
+		ped->RestoreHeadPosition();
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -689,18 +706,7 @@ CPed::ProcessControl(void)
 			}
 #endif
 			ProcessObjective();
-			if (!bIsAimingGun) {
-				if (bIsRestoringGun)
-					RestoreGunPosition();
-			} else {
-				AimGun();
-			}
-
-			if (bIsLooking) {
-				MoveHeadToLook();
-			} else if (bIsRestoringLook) {
-				RestoreHeadPosition();
-			}
+			UpdateGunAndHead(this);
 
 			if (bIsInTheAir)
 				InTheAir();
