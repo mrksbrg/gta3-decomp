@@ -256,6 +256,20 @@ UpdateTimerWithoutCollision(CPed *ped)
 
 #ifdef CAR_AIRBREAK
 static void
+FlySidewaysOrUp(CPed *ped, CPad *pad)
+{
+	int16 lr = pad->GetSteeringLeftRight();
+	if (lr < 0) {
+		//m_pMyVehicle->ApplyTurnForce(20.0f * -GetRight(), GetForward());
+		ped->m_pMyVehicle->ApplyMoveForce(-ped->GetRight() * 30.0f);
+	} else if (lr > 0) {
+		ped->m_pMyVehicle->ApplyMoveForce(ped->GetRight() * 30.0f);
+	} else {
+		ped->m_pMyVehicle->ApplyMoveForce(0.0f, 0.0f, 50.0f);
+	}
+}
+
+static void
 FlyWithCar(CPed *ped, CPad *pad)
 {
 	if (!pad->ArePlayerControlsDisabled()) {
@@ -270,15 +284,7 @@ FlyWithCar(CPed *ped, CPad *pad)
 			} else if (pad->GetBrake()) {
 				ped->m_pMyVehicle->ApplyMoveForce(-ped->GetForward() * 30.0f);
 			} else {
-				int16 lr = pad->GetSteeringLeftRight();
-				if (lr < 0) {
-					//m_pMyVehicle->ApplyTurnForce(20.0f * -GetRight(), GetForward());
-					ped->m_pMyVehicle->ApplyMoveForce(-ped->GetRight() * 30.0f);
-				} else if (lr > 0) {
-					ped->m_pMyVehicle->ApplyMoveForce(ped->GetRight() * 30.0f);
-				} else {
-					ped->m_pMyVehicle->ApplyMoveForce(0.0f, 0.0f, 50.0f);
-				}
+				FlySidewaysOrUp(ped, pad);
 			}
 		}
 	}
