@@ -79,6 +79,31 @@ ChooseRadioStation(CPed *ped, const uint8 (*stations)[4], uint8 category)
 	}
 }
 
+static uint8
+FindRadioStation(CPed *ped, const uint8 (*stations)[4], uint8 category)
+{
+	uint8 orderInCat = 0; // BUG: this wasn't initialized
+#ifdef GTA_PC
+	if (DMAudio.IsMP3RadioChannelAvailable()) {
+		if (CGeneral::GetRandomNumber() & 15) {
+			for (orderInCat = 0; orderInCat < 4; orderInCat++) {
+				if (ped->m_pMyVehicle->m_nRadioStation == stations[category][orderInCat])
+					break;
+			}
+		} else {
+			ped->m_pMyVehicle->m_nRadioStation = USERTRACK;
+		}
+	} else
+#endif
+	{
+		for (orderInCat = 0; orderInCat < 4; orderInCat++) {
+			if (ped->m_pMyVehicle->m_nRadioStation == stations[category][orderInCat])
+				break;
+		}
+	}
+	return orderInCat;
+}
+
 void
 CPed::SetRadioStation(void)
 {
@@ -100,24 +125,7 @@ CPed::SetRadioStation(void)
 		return;
 
 	uint8 category = GetPedRadioCategory(GetModelIndex());
-#ifdef GTA_PC
-	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (CGeneral::GetRandomNumber() & 15) {
-			for (orderInCat = 0; orderInCat < 4; orderInCat++) {
-				if (m_pMyVehicle->m_nRadioStation == radiosPerRadioCategories[category][orderInCat])
-					break;
-			}
-		} else {
-			m_pMyVehicle->m_nRadioStation = USERTRACK;
-		}
-	} else
-#endif
-	{
-		for (orderInCat = 0; orderInCat < 4; orderInCat++) {
-			if (m_pMyVehicle->m_nRadioStation == radiosPerRadioCategories[category][orderInCat])
-				break;
-		}
-	}
+	orderInCat = FindRadioStation(this, radiosPerRadioCategories, category);
 	if (orderInCat == 4) {
 		ChooseRadioStation(this, radiosPerRadioCategories, category);
 	}
