@@ -270,3 +270,4 @@ lap1-264,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-29 07:58,
 lap1-265,src/skel/win/win.cpp,function WinMain,2026-12-29 08:19,bb966958fe,5.44,4,2026-12-29 08:28,f5e45e93a5,5.5,kept
 lap1-266,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:30,3b40f276ec,7.32,0,2026-12-29 08:31,6e9975cd27,7.32,undone
 lap1-267,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEnd,2026-12-29 08:32,f878e7dbb2,7.32,1,2026-12-29 08:34,716145004d,7.32,undone
+lap1-268,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:43,3d5eb33503,7.32,,,,,open
