@@ -60,23 +60,20 @@ CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 	int node;
 
 	node = vehicle->AutoPilot.m_nNextPathNodeInfo;
-	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nNextRouteNode, alwaysStop)){
-		if(IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nNextDirection, 8.0f))
-			return true;
-	}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nNextRouteNode, alwaysStop) &&
+	   IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nNextDirection, 8.0f))
+		return true;
 
 	node = vehicle->AutoPilot.m_nCurrentPathNodeInfo;
-	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nCurrentRouteNode, alwaysStop)){
-		if(IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
-			return true;
-	}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nCurrentRouteNode, alwaysStop) &&
+	   IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
+		return true;
 
 	if(vehicle->GetStatus() == STATUS_PHYSICS){
 		node = vehicle->AutoPilot.m_nPreviousPathNodeInfo;
-		if(MustStopForLightAt(node, vehicle->AutoPilot.m_nPrevRouteNode, alwaysStop)){
-			if(IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
-				return true;
-		}
+		if(MustStopForLightAt(node, vehicle->AutoPilot.m_nPrevRouteNode, alwaysStop) &&
+		   IsJustBeforeLight(FindDistanceAlongLink(vehicle, ThePaths.m_carPathLinks[node]), vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
+			return true;
 	}
 
 	return false;
