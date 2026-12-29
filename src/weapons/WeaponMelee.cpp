@@ -142,19 +142,28 @@ SeekVictim(CPed *shooterPed, CPed *victimPed)
 	shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
 }
 
-static void
-InflictMeleeDamage(CWeapon *weapon, CWeaponInfo *info, CPed *shooterPed, CPed *victimPed, bool isBat, bool anim2Playing, int32 localDir)
+// What a ped is hit with, and from where
+struct MeleeBlow
 {
-	if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
-		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
+	CWeaponInfo *info;
+	bool isBat;
+	bool anim2Playing;
+	int32 localDir;
+};
+
+static void
+InflictMeleeDamage(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &blow)
+{
+	if ( shooterPed->IsPlayer() && IsSecondBatSwing(blow.isBat, blow.anim2Playing) )
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, blow.localDir);
 	else if ( IsOnAdrenaline(shooterPed) )
-		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
 	else
 	{
-		if ( IsHitByBat(victimPed, isBat) ) // wtf, it's not fair
-			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+		if ( IsHitByBat(victimPed, blow.isBat) ) // wtf, it's not fair
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
 		else
-			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      blow.info->m_nDamage, PEDPIECE_TORSO, blow.localDir);
 	}
 }
 
@@ -202,15 +211,6 @@ IsPlayingSecondAttack(CEntity *shooter, CWeaponInfo *info)
 	return anim2Playing;
 }
 
-// What a ped is hit with, and from where
-struct MeleeBlow
-{
-	CWeaponInfo *info;
-	bool isBat;
-	bool anim2Playing;
-	int32 localDir;
-};
-
 static void
 HurtVictim(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &blow)
 {
@@ -221,7 +221,7 @@ HurtVictim(CWeapon *weapon, CPed *shooterPed, CPed *victimPed, const MeleeBlow &
 
 	if ( !victimPed->DyingOrDead() )
 	{
-		InflictMeleeDamage(weapon, blow.info, shooterPed, victimPed, blow.isBat, blow.anim2Playing, blow.localDir);
+		InflictMeleeDamage(weapon, shooterPed, victimPed, { blow.info, blow.isBat, blow.anim2Playing, blow.localDir });
 	}
 }
 
