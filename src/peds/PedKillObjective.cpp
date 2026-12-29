@@ -41,6 +41,20 @@ GivesUpTarget(CPed *ped)
 	return false;
 }
 
+static bool
+KillInCar(CPed *ped, const CarAttack &attack)
+{
+	CVehicle *vehOfTarget = ped->m_pedInObjective->m_pMyVehicle;
+	if (IsCarOfTargetOutOfReach(ped, vehOfTarget)) {
+		ped->SetIdle();
+		return false;
+	}
+	ped->SetLookFlag(vehOfTarget, false);
+	AttackCarUnlessTaken(ped, vehOfTarget, attack);
+	ped->SetMoveAnim();
+	return true;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -62,15 +76,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		return true;
 	float distWithTargetSc = distWithTarget.Magnitude();
 	if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
-		CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
-		if (IsCarOfTargetOutOfReach(this, vehOfTarget)) {
-			SetIdle();
-			return false;
-		}
-		SetLookFlag(vehOfTarget, false);
-		AttackCarUnlessTaken(this, vehOfTarget, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
-		SetMoveAnim();
-		return true;
+		return KillInCar(this, { wepInfo, wepRange, distWithTargetSc, killPlayerInNoPoliceZone });
 	}
 	LookAtTarget(this);
 	if (ArrestsPlayer(this, distWithTargetSc))
