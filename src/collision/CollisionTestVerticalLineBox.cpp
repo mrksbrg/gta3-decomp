@@ -32,17 +32,22 @@ IsVerticalLineBesideBox(const CColLine &line, const CColBox &box)
 	return false;
 }
 
+static bool
+IsBetweenTopAndBottom(float low, float high, const CColBox &box)
+{
+	if(low > box.max.z) return false;
+	if(high < box.min.z) return false;
+	return true;
+}
+
 bool
 CCollision::TestVerticalLineBox(const CColLine &line, const CColBox &box)
 {
 	if(IsVerticalLineBesideBox(line, box))
 		return false;
 	if(line.p0.z < line.p1.z){
-		if(line.p0.z > box.max.z) return false;
-		if(line.p1.z < box.min.z) return false;
+		return IsBetweenTopAndBottom(line.p0.z, line.p1.z, box);
 	}else{
-		if(line.p1.z > box.max.z) return false;
-		if(line.p0.z < box.min.z) return false;
+		return IsBetweenTopAndBottom(line.p1.z, line.p0.z, box);
 	}
-	return true;
 }
