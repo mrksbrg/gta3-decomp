@@ -1758,6 +1758,30 @@ ChooseActivePage(CMenuManager *menu)
 	}
 }
 
+static void
+DrawActivePage(CMenuManager *menu)
+{
+	if(pActiveMenuPage)
+	{
+		pActiveMenuPage->SetAlpha(menu->m_fade);
+
+		switch ( menu->m_pageState )
+		{
+			case PAGESTATE_NORMAL:
+				pActiveMenuPage->DrawNormal(menu->m_position.x, menu->m_position.y);
+				break;
+
+			case PAGESTATE_HIGHLIGHTED:
+				pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+				break;
+
+			case PAGESTATE_SELECTED:
+				pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+				break;
+		}
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1901,25 +1925,7 @@ CMenuManager::DrawFrontEndNormal(void)
 		}
 	}
 
-	if(pActiveMenuPage)
-	{
-		pActiveMenuPage->SetAlpha(m_fade);
-
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				pActiveMenuPage->DrawNormal(m_position.x, m_position.y);
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-				pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, m_fade), m_position.x, m_position.y);
-				break;
-
-			case PAGESTATE_SELECTED:
-				pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, m_fade), m_position.x, m_position.y);
-				break;
-		}
-	}
+	DrawActivePage(this);
 
 	CFont::DrawFonts();
 	CFont::DrawFonts();
