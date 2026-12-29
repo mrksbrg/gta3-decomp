@@ -1936,3 +1936,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: cancelJack in CPed::ProcessControl is gone; cancelJack in UpdateCancelCarEntry is new; CPed::ProcessControl is new; CPed::ProcessControl differs and 1 more
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl is gone; CPed::ProcessControl differs; SpreadBloodOfDeadPed is new

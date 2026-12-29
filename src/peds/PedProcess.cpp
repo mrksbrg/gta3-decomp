@@ -555,6 +555,20 @@ TurnAfterAnim(CPed *ped)
 	}
 }
 
+static void
+SpreadBloodOfDeadPed(CPed *ped)
+{
+	uint32 remainingBloodyFpTime = CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime;
+	float timeDependentDist;
+	timeDependentDist = GetBloodPoolSize(remainingBloodyFpTime);
+
+	SpreadBloodToNearPeds(ped, timeDependentDist);
+
+	if (remainingBloodyFpTime > 2000) {
+		DrawBloodPool(ped, remainingBloodyFpTime);
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -589,15 +603,7 @@ CPed::ProcessControl(void)
 #else
 			if (CGame::nastyGame && !bIsInWater) {
 #endif
-				uint32 remainingBloodyFpTime = CTimer::GetTimeInMilliseconds() - m_bloodyFootprintCountOrDeathTime;
-				float timeDependentDist;
-				timeDependentDist = GetBloodPoolSize(remainingBloodyFpTime);
-
-				SpreadBloodToNearPeds(this, timeDependentDist);
-
-				if (remainingBloodyFpTime > 2000) {
-					DrawBloodPool(this, remainingBloodyFpTime);
-				}
+				SpreadBloodOfDeadPed(this);
 			}
 			if (ServiceTalkingWhenDead())
 				ServiceTalking();
