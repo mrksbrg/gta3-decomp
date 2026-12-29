@@ -168,24 +168,16 @@ DefendFromMelee(CPed *victimPed, int32 localDir, bool isBat)
 	victimPed->StartFightDefend(localDir, hitLevel, 10);
 }
 
-// Where a melee weapon reaches from, and where the ped is
-struct MeleeReach
-{
-	CVector victimPedPos;
-	CVector fireSource;
-	CWeaponInfo *info;
-};
-
 static void
-FindSphereHit(CColModel *victimPedCol, const MeleeReach &reach, CVector &collisionDist, bool &collided)
+FindSphereHit(CColModel *victimPedCol, const CVector &victimPedPos, const CVector &fireSource, CWeaponInfo *info, CVector &collisionDist, bool &collided)
 {
 	int32 s = 0;
 	while ( s < victimPedCol->numSpheres )
 	{
 		CColSphere *sphere = &victimPedCol->spheres[s];
-		collisionDist = reach.victimPedPos+sphere->center-reach.fireSource;
+		collisionDist = victimPedPos+sphere->center-fireSource;
 
-		if ( SQR(sphere->radius + reach.info->m_fRadius) > collisionDist.MagnitudeSqr() )
+		if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
 		{
 			collided = true;
 			break;
@@ -303,7 +295,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 		CVector collisionDist;
 
-		FindSphereHit(victimPedCol, { victimPedPos, fireSource, info }, collisionDist, collided);
+		FindSphereHit(victimPedCol, victimPedPos, fireSource, info, collisionDist, collided);
 
 		if ( IsPlayerGettingUp(victimPed) )
 			continue;
