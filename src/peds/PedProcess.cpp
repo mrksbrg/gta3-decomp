@@ -61,6 +61,26 @@ IsOpeningCarDoor(int vehAnim)
 }
 #endif
 
+#ifdef CANCELLABLE_CAR_ENTER
+static void
+CheckForCancel(CPed *ped, int vehAnim, bool &cancelJack)
+{
+	if (IsOpeningCarDoor(vehAnim)) {
+
+		if (!ped->m_pMyVehicle->pDriver) {
+			cancelJack = false;
+			ped->bCancelEnteringCar = true;
+		} else
+			cancelJack = true;
+	} else if (vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f) {
+		cancelJack = true;
+	} else if (IsPullingOutPed(vehAnim)) {
+		ped->bCancelEnteringCar = true;
+		cancelJack = false;
+	}
+}
+#endif
+
 void
 CPed::ProcessControl(void)
 {
@@ -365,19 +385,7 @@ CPed::ProcessControl(void)
 						int16 padWalkX = pad->GetPedWalkLeftRight();
 						int16 padWalkY = pad->GetPedWalkUpDown();
 						if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-							if (IsOpeningCarDoor(vehAnim)) {
-
-								if (!m_pMyVehicle->pDriver) {
-									cancelJack = false;
-									bCancelEnteringCar = true;
-								} else
-									cancelJack = true;
-							} else if (vehAnim == ANIM_STD_QUICKJACK && m_pVehicleAnim->GetTimeLeft() > 0.75f) {
-								cancelJack = true;
-							} else if (IsPullingOutPed(vehAnim)) {
-								bCancelEnteringCar = true;
-								cancelJack = false;
-							}
+							CheckForCancel(this, vehAnim, cancelJack);
 						}
 						if (cancelJack && vehAnim == ANIM_STD_QUICKJACK && m_pVehicleAnim->GetTimeLeft() > 0.75f && m_pVehicleAnim->GetTimeLeft() < 0.78f) {
 							cancelJack = false;
