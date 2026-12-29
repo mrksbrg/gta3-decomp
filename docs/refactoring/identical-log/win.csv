@@ -318,3 +318,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CRadar::GetRadarTraceColour,src/core/RadarSprites.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CRadar::GetRadarTraceColour differs
 2026-12-29,,V,FindPlaceOnCurve,src/control/CarCtrlSpawnCurve.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,P,CExplosion::AddExplosion,src/weapons/ExplosionAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/ExplosionAdd.cpp: CExplosion::AddExplosion differs; CExplosion::AddExplosion is gone
+2026-12-29,,E,CExplosion::AddExplosion,src/weapons/Explosion.h src/weapons/ExplosionAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/ExplosionAdd.cpp: CExplosion::AddExplosion differs; CExplosion::AddExplosion is new
