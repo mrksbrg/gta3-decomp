@@ -304,6 +304,17 @@ GoToCar(CPed *ped, CVehicle *vehToSeek, CVector &dest)
 	}
 }
 
+// returns true when the ped has nothing more to seek
+static bool
+SeekDoor(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		FindDoorToOpen(ped, vehToSeek, dest);
+		return false;
+	}
+	return SeekDoorAsPassenger(ped, vehToSeek, dest);
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -314,12 +325,8 @@ CPed::SeekCar(void)
 		return;
 	}
 
-	if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		FindDoorToOpen(this, vehToSeek, dest);
-	} else {
-		if (SeekDoorAsPassenger(this, vehToSeek, dest))
-			return;
-	}
+	if (SeekDoor(this, vehToSeek, dest))
+		return;
 
 	if (IsNoDoorFound(dest)) {
 		if (IsCarOutOfReach(this, vehToSeek)) {
