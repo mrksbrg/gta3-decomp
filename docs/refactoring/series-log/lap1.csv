@@ -259,4 +259,4 @@ lap1-253,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-29 0
 lap1-254,src/core/FrontEndControlsPage.cpp,function SelectPreviousControl,2026-12-29 06:46,f9fe86e4f5,9.09,1,2026-12-29 06:47,1061772b91,9.38,kept
 lap1-255,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 06:47,a3865d74cf,4.42,8,2026-12-29 07:04,f2feca2ee0,4.67,kept
 lap1-256,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:04,ddacd595de,4.67,0,2026-12-29 07:04,cf80e9b5df,4.67,undone
-lap1-257,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:05,2e4156e0a2,4.67,,,,,open
+lap1-257,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:05,2e4156e0a2,4.67,0,2026-12-29 07:07,7f8d10a719,4.67,undone
