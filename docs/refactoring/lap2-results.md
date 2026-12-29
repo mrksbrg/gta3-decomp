@@ -7,7 +7,7 @@
 - **Lent, too,** since 2026-12-29 06:02: `renderer/ParticleAdd.cpp`, `text/MessageNumbers.cpp`, `core/main.cpp`. `campaign/lap2-39` has not changed them.
 - **Lent, too,** since 2026-12-29 08:32: `control/TrafficLights.cpp`, `renderer/Renderer.cpp`, `core/FileLoader.cpp`, `core/FileLoaderScene.cpp`, `core/ZoneCull.cpp`. `campaign/lap2-39` has not changed them.
 - **Not lent,** because you may have unpushed steps or drafts there: all `Script*` files, scene editing, records, car and police AI, civilians, phones, pickups, wanted, garages, controllers, pads, bones, quaternions, the radio, the police radio, the sound banks, water, exhaust, everything `Physical*`, rain and weather, the cameras, `StreamingRequest`, `CollisionLineModel`, `CollisionVertical`, `CollisionLoad`, `PlaneCesna` and the fights.
-- **Before your next step:** merge the branch of lane win (campaign/win-61 at 53c3ea055 passed round 61; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (campaign/win-62 at 5b53822d5 passed round 62; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, from the commit that brings this line or a later one, but keep your lane's own files there; never merge that branch. `step.py` takes the recipes from there on.
