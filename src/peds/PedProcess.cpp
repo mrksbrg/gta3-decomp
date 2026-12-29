@@ -44,6 +44,14 @@ IsSeenInFirstPerson(int16 camMode)
 		|| camMode == CCam::MODE_HELICANNON_1STPERSON;
 }
 
+#ifdef CANCELLABLE_CAR_ENTER
+static bool
+IsPullingOutPed(int vehAnim)
+{
+	return vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_RHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_RHS;
+}
+#endif
+
 void
 CPed::ProcessControl(void)
 {
@@ -358,7 +366,7 @@ CPed::ProcessControl(void)
 									cancelJack = true;
 							} else if (vehAnim == ANIM_STD_QUICKJACK && m_pVehicleAnim->GetTimeLeft() > 0.75f) {
 								cancelJack = true;
-							} else if (vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_RHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_RHS) {
+							} else if (IsPullingOutPed(vehAnim)) {
 								bCancelEnteringCar = true;
 								cancelJack = false;
 							}
@@ -368,7 +376,7 @@ CPed::ProcessControl(void)
 							QuitEnteringCar();
 							RestorePreviousObjective();
 						}
-						if (cancelJack && (vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_LHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_LO_RHS || vehAnim == ANIM_STD_CAR_PULL_OUT_PED_RHS)) {
+						if (cancelJack && (IsPullingOutPed(vehAnim))) {
 							cancelJack = false;
 							bCancelEnteringCar = true;
 						}
