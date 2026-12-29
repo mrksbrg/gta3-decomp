@@ -138,6 +138,14 @@ IsSmallestVideoMode(const RwVideoMode &vm)
 		&& vm.height == 480;
 }
 
+static bool
+IsOfferedVideoMode(const RwVideoMode &vm)
+{
+	return IsVideoModeLargeEnough(vm)
+		&& IsSmallestVideoMode(vm)
+		|| HasMemoryForVideoMode(vm)/*12 MB*/;
+}
+
 RwChar **_psGetVideoModeList()
 {
 	RwInt32 numModes;
@@ -160,9 +168,7 @@ RwChar **_psGetVideoModeList()
 		
 		if ( vm.flags & rwVIDEOMODEEXCLUSIVE )
 		{
-			if (   IsVideoModeLargeEnough(vm)
-				&& IsSmallestVideoMode(vm)
-				|| HasMemoryForVideoMode(vm)/*12 MB*/ )
+			if ( IsOfferedVideoMode(vm) )
 			{
 				_VMList[i] = (RwChar*)RwCalloc(100, sizeof(RwChar));
 				rwsprintf(_VMList[i],"%lu X %lu X %lu", vm.width, vm.height, vm.depth);
