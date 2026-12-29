@@ -222,3 +222,4 @@ lap1-216,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 02:03,a1e
 lap1-217,src/peds/PedChat.cpp,function CPed::Say,2026-12-29 02:06,789ecdc45c,8.81,4,2026-12-29 02:08,86c2cddebe,8.95,kept
 lap1-218,src/core/FrontendMap.cpp,function CMenuManager::PrintMap,2026-12-29 02:09,0238522fa9,8.67,0,2026-12-29 02:09,972039a5c4,8.67,undone
 lap1-219,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 02:10,369a8d7554,8.9,1,2026-12-29 02:13,c70370e9a5,8.9,undone
+lap1-220,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 02:16,4dae41c339,6.53,,,,,open
