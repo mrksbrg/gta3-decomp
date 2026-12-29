@@ -2782,21 +2782,21 @@ IsRoomForSaveMissing(CMemoryCard *card, int32 cardID)
 static bool
 NeedsRoomForSave(CMemoryCard *card, int32 cardID)
 {
-	if ( TheMemoryCard.ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir) != CMemoryCard::ERR_NONE )
+	if ( TheMemoryCard.ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir) == CMemoryCard::ERR_NONE )
+		return false;
+	
+	if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, card->MostRecentFile) == true )
 	{
-		if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, card->MostRecentFile) == true )
-		{
-			if ( TheMemoryCard.CheckDataNotCorrupt(card->MostRecentFile) == CMemoryCard::RES_FAILED )
-			{
-				if ( IsRoomForSaveMissing(card, cardID) )
-					return true;
-			}
-		}
-		else
+		if ( TheMemoryCard.CheckDataNotCorrupt(card->MostRecentFile) == CMemoryCard::RES_FAILED )
 		{
 			if ( IsRoomForSaveMissing(card, cardID) )
 				return true;
 		}
+	}
+	else
+	{
+		if ( IsRoomForSaveMissing(card, cardID) )
+			return true;
 	}
 	
 	return false;
