@@ -211,32 +211,6 @@ IsPlaneTooFar(float planedist, float distsq, float radius, float mindistsq)
 }
 #endif
 
-// On which side of the three lines of a triangle a point lies
-struct SidesInside
-{
-	int insideAB;
-	int insideAC;
-	int insideBC;
-};
-
-struct CornersOfTriangle
-{
-	const CVector *va;
-	const CVector *vb;
-	const CVector *vc;
-};
-
-#ifndef VU_COLLISION
-static void
-SetClosestCorner(const SidesInside &sides, const CornersOfTriangle &corners, CVector &p)
-{
-	if(sides.insideAB) p = *corners.vc;
-	else if(sides.insideAC) p = *corners.vb;
-	else if(sides.insideBC) p = *corners.va;
-	else assert(0);
-}
-#endif
-
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -304,7 +278,10 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	switch(testcase){
 	case 1:
 		// closest to a vertex
-		SetClosestCorner({ insideAB, insideAC, insideBC }, { &va, &vb, &vc }, p);
+		if(insideAB) p = vc;
+		else if(insideAC) p = vb;
+		else if(insideBC) p = va;
+		else assert(0);
 		dist = (sphere.center - p).Magnitude();
 		break;
 	case 2:
