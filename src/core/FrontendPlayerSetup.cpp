@@ -437,6 +437,13 @@ HoverOverButton(CMenuManager *menu, int option)
 	menu->m_nHoverOption = option;
 }
 
+static void
+HoverOverArrow(CMenuManager *menu, int option)
+{
+	if (menu->m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && menu->m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
+		menu->m_nHoverOption = option;
+}
+
 void
 CMenuManager::FindHoverOption(float scrollbarHeight)
 {
@@ -452,12 +459,10 @@ CMenuManager::FindHoverOption(float scrollbarHeight)
 	} else if (IsMouseInScrollBarColumn(this)
 		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
 		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)) {
-		if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
-			m_nHoverOption = HOVEROPTION_OVER_SCROLL_UP;
+		HoverOverArrow(this, HOVEROPTION_OVER_SCROLL_UP);
 
 	} else if (IsMouseOnArrowDown(this)) {
-		if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
-			m_nHoverOption = HOVEROPTION_OVER_SCROLL_DOWN;
+		HoverOverArrow(this, HOVEROPTION_OVER_SCROLL_DOWN);
 
 	} else if (IsMouseInScrollBarColumn(this)
 			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)
