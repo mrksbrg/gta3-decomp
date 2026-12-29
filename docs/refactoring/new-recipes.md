@@ -102,6 +102,47 @@ two gaps, both closed: a `static` variable handed on as a copy, and a copy in th
 
 **Not when** the value is a call, a case is left with `goto` or `continue`, or the `switch` does not stand by itself in the function.
 
+### Do the cases form a group?
+
+Read on 29 December 2026, for the case that a split is only wanted where the moved cases belong together and the new function gets a name that says so. "Drafted" means that its score was measured.
+
+| File, function | Moved cases | Name | A group? |
+|---|---|---|---|
+| `PopulationAddPed.cpp`, `AddPed` (drafted, up) | nine gangs; ambulance, fire brigade and others | `AddGangPed`, `AddPedWithJob` | the gangs yes; the second one takes in criminals, too, so only with those left where they are |
+| `ParticleObjectAdd.cpp`, `SetEffectOfType` (drafted, up) | water; fire, smoke and flashes | `SetEffectOfWater`, `SetEffectOfFire` | yes |
+| `ParticleObjectUpdate.cpp`, `EmitParticles` (drafted, 10) | three splashes, two gun flashes | `EmitSplash`, `EmitGunflash` | yes, if they are two functions; the draft has one |
+| `EntityLights.cpp`, `FindLightState` (drafted, up) | six flashing lights; random and bridge lights | `FindStateOfFlash`, none | the first yes, the second no |
+| `PedChat.cpp`, `ChoosePlayerSound` (drafted, 10) | shot, pulled out of a car, defending | `ChooseSoundOfHitPlayer` | yes: all three become the sound of a hit |
+| `PedLeader.cpp`, `FollowObjectiveOfLeader` (drafted, 10) | objectives with a person or a car; guard and taxi | `FollowLeaderToTarget`, none | the first yes, the second no |
+| `FrontendProcess.cpp`, `SaveLoadFileError_SetUpErrorScreen` (drafted, 10, refused by the check) | the three failed deletions | `ShowErrorAfterDeleting` | yes; the draft also moves the damaged file, which does not belong there |
+| `AudioEntities.cpp`, `DestroyGameCreatedEntity` (drafted, 10) | script object and default | none | no |
+| `FrontendOptionValues.cpp`, `ChangeValueOfOption` (drafted, up) | sound card, speakers, control method, own options | none | no; radio, sound card and speakers would be one, but do not stand together |
+| `AudioLogicPedTalkGang.cpp`, `GetDiabloTalkSfx` (drafted, up) | half of the sounds | none | no; Recipe T does it, too |
+| `PedSetEntityObjective.cpp`, `IsObjectiveRepeated` (drafted, down) | objectives with a car | `IsRepeatedWithCar` | yes, but the score falls |
+| `PedObjectiveTarget.cpp`, `SetTargetOfObjective` (drafted, down) | persons; cars | `SetPedOfObjective`, `SetCarOfObjective` | yes, but the score falls |
+| `CarBodywork.cpp`, `DamageHitPiece` (drafted, down) | doors; wings | `DamageHitDoor`, `DamageHitWing` | yes, but the score falls |
+| `HeliCatalina.cpp`, `FindTargetOfCatalina` (drafted, down) | numbers of points on a path | none | no |
+| `PlayerProcessStates.cpp`, `ActByState` | getting in and out of cars and trains; fighting and aiming; fleeing and seeking | `ActWithVehicle`, `ActInFight`, `ActOnTheWay` | yes |
+| `PopulationInCar.cpp`, `AddPedInCar` | police and army; taxis | `AddOfficerInCar`, `AddTaxiDriver` | yes |
+| `ExplosionUpdate.cpp`, `DoEffectsOfType` | cars and helicopter | `DoEffectsOfVehicle` | yes, but the helicopter does not stand beside the cars |
+| `Text.cpp`, `GetTextFileName` | Polish, Russian, Japanese | `GetFileNameOfAddedLanguage` | yes: the original game does not have them |
+| `CarUpdate.cpp`, `IsDoneAfterStatus` | abandoned, wrecked, disabled | `BrakeByStatus` | yes: all three let go of the pedals and brake |
+| `postfx.cpp`, `Render` | four kinds of blur in the opening film | `RenderIntroBlur` | to be read again: the function has two switches |
+| `EmergencyPedMedic.cpp`, `MedicAI` | the four steps of first aid | `GiveFirstAid` | yes |
+| `skeleton.cpp`, `RsEventHandler` | start and end of the graphics | `HandleGraphicsEvent` | yes, but they do not stand together |
+| `PedInvestigateEvent.cpp`, `InvestigateEvent` | fire and explosion; ice cream and stall | none | no: too small |
+| `PedFormation.cpp`, two functions | places in front; places behind | `ChooseOffsetInFront` | yes; Recipe W or L fits better |
+| `CarCtrlChooseModel.cpp`, `ChooseCarModel` | seven classes that all do the same | none | no; a table does it (Recipe W) |
+| `RadarSprites.cpp`, `GetRadarTraceColour` | colours | none | no |
+| `AudioLogicScriptPlaces.cpp`, `ProcessPornCinema` | one film each | none | no; a row table fits better |
+
+The functions without a draft were judged by the names of their cases, not by every line. The other candidates are in files that lane win may not borrow (scripts, camera, garages, pick-ups, radio, chases, fights) and were not judged.
+
+**So:** with that condition, 5 of the 10 drafts that raise the score stay as they are or with a small change (`PopulationAddPed`, `ParticleObjectAdd`, `ParticleObjectUpdate`, `PedChat`, `FrontendProcess`). Two more would keep one of their two
+functions (`EntityLights`, `PedLeader`) and have to be scored again. Of the files without a draft, 7 look good: `PlayerProcessStates`, `PopulationInCar`, `ExplosionUpdate`, `Text`, `CarUpdate`, `EmergencyPedMedic`, `skeleton`. None of them has been scored.
+
+**Seen since:** `_InputTranslateKey` in `winInput.cpp` (55): keys that exist twice on a keyboard ask `SetKeyOrPadKey`, all others give one constant. The first group can go to a function `TranslateDoubledKey`, and Recipe W can take the rest.
+
 ## The drafts of lane mac
 
 They were read, not built here, but for K. No fault was seen in any of them. The work below is a guess, for lane win with its tools, tests and planted faults included.
