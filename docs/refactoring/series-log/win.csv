@@ -118,4 +118,4 @@ win-333,src/peds/PedChat.cpp,function ChoosePlayerSound,2026-12-29 19:25,b6ed26f
 win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27,f4a0003258,9.58,1,2026-12-29 19:29,8948eeab8d,10.0,kept
 win-335,src/audio/AudioEntities.cpp,function DestroyGameCreatedEntity,2026-12-29 19:30,8859d0431b,9.68,1,2026-12-29 19:31,25979a622b,10.0,kept
 win-336,src/weapons/ExplosionUpdate.cpp,function CExplosion::DoEffectsOfType,2026-12-29 19:32,01beda10bc,9.66,0,2026-12-29 19:33,9f0959f31c,9.66,undone
-win-337,src/renderer/EntityLights.cpp,function FindLightState,2026-12-29 19:34,00839d7121,9.44,,,,,open
+win-337,src/renderer/EntityLights.cpp,function FindLightState,2026-12-29 19:34,00839d7121,9.44,1,2026-12-29 19:35,fc45ddbcea,9.68,kept
