@@ -61,3 +61,4 @@ win-081,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch
 win-082,src/vehicles/CarGenProcess.cpp,function CCarGenerator::DoInternalProcessing,2026-12-29 11:14,cbb1fd425a,9.53,0,2026-12-29 11:15,ecb7476767,9.53,undone
 win-083,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch,2026-12-29 11:23,fedc449998,9.53,3,2026-12-29 11:25,9228fe4eeb,9.38,undone
 win-084,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 11:27,a0a1302d73,9.68,0,2026-12-29 11:30,951f999276,9.68,undone
+win-085,src/peds/PlayerWeaponSwitch.cpp,smell Bumpy Road Ahead,2026-12-29 11:30,68869b62e6,9.53,,,,,open
