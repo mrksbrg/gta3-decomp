@@ -469,3 +469,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 		|| time.Day   != 0
 		|| time.Month != 0
 		|| time.Year  != 0`, and that is not certainly of its type"
+2026-12-29,,D,CMemoryCard::FindMostRecentFileName,src/save/MemoryCard.cpp,refused,19.44.35215,d06a7ceb3560,"src/save/MemoryCard.cpp:2058 is a preprocessor line or switched off in this build, so the comparison cannot see the change: template<class T> static void. Other settings do not prove it either: not the same code in src/save/MemoryCard.cpp with PS2_MENU on: CMemoryCard::FindMostRecentFileName differs; nor by its text: SetDate takes time as `T`, and that is not certainly the type of `Cards[CARD_ONE].table[entry]._Modify` in CMemoryCard::FindMostRecentFileName"

@@ -2055,6 +2055,17 @@ IsTimeSet(const T &time)
 		|| time.Year  != 0;
 }
 
+template<class T> static void
+SetDate(CDate &date, const T &time)
+{
+	date.m_nSecond = time.Sec;
+	date.m_nMinute = time.Min;
+	date.m_nHour   = time.Hour; 
+	date.m_nDay    = time.Day;
+	date.m_nMonth  = time.Month;
+	date.m_nYear   = time.Year;
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -2084,12 +2095,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 							
 			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Modify.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Modify.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Modify.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Modify.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Modify.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Modify.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed
@@ -2101,12 +2107,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			else
 			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Create.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Create.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Create.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Create.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Create.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Create.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed
@@ -2215,12 +2216,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 							
 			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Modify.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Modify.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Modify.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Modify.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Modify.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Modify.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
@@ -2231,12 +2227,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			else
 			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Create.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Create.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Create.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Create.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Create.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Create.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
