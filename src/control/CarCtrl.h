@@ -30,6 +30,14 @@ struct CarControls
 	bool *pHandbrake;
 };
 
+// Where the steering of a boat puts what it wants the boat to do
+struct BoatControls
+{
+	float *pSwerve;
+	float *pAccel;
+	float *pBrake;
+};
+
 // Where a car looks for what is in its way, and the speed that this leaves it
 struct CSlowingArea
 {
@@ -144,7 +152,7 @@ public:
 	static void SteerAICarWithPhysicsHeadingForTarget(CVehicle*, CPhysical*, const CVector2D&, const CarControls&);
 	static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle*, const CVector2D&, const CVector2D&, const CarControls&);
 	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
-	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, float, float, float*, float*, float*);
+	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, const CVector2D&, const BoatControls&);
 	static bool ThisRoadObjectCouldMove(int16);
 	static void ClearInterestingVehicleList();
 	static void FindLinksToGoWithTheseNodes(CVehicle*);
