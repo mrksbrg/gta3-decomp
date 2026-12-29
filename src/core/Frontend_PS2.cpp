@@ -1500,6 +1500,30 @@ DrawOverwrittenTabs(CMenuManager *menu)
 	}
 }
 
+static void
+DrawPanelShadows(CMenuManager *menu)
+{
+	/* Shadow of panel on top of tab buttons */
+	CRGBA panelShadow(96, 96, 96, menu->m_someAlpha*0.375f);
+	CSprite2d::DrawRect(CRect_SZ(menu->m_position.x+X(87.0f), menu->m_position.y+Y(408.0f), X(464.0f), Y(3.0f)), panelShadow);
+	/* Draw second shadow - seems unused */
+	if ( menu->m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() < menu->m_nChangePageTimer )
+	{
+		float posX = 0.0f;
+		switch(menu->field_18)
+		{
+		case PAGE_STATS: posX = 88.0f; break;
+		case PAGE_LOAD: posX = 286.0f; break;	// actually controls
+		case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
+		case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
+		case PAGE_AUDIO: posX = 352.0f; break;
+		case PAGE_DISPLAY: posX = 418.0f; break;
+		case PAGE_LANGUAGE: posX = 484.0f; break;
+		}
+		CSprite2d::DrawRect(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(411.0f), X(65.0f), Y(3.0f)), panelShadow);
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1600,25 +1624,7 @@ CMenuManager::DrawFrontEndNormal(void)
 	DrawOverwrittenTabs(this);
 // stats, load, briefs, controls, audio, display, language
 
-	/* Shadow of panel on top of tab buttons */
-	CRGBA panelShadow(96, 96, 96, m_someAlpha*0.375f);
-	CSprite2d::DrawRect(CRect_SZ(m_position.x+X(87.0f), m_position.y+Y(408.0f), X(464.0f), Y(3.0f)), panelShadow);
-	/* Draw second shadow - seems unused */
-	if ( m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() < m_nChangePageTimer )
-	{
-		posX = 0.0f;
-		switch(field_18)
-		{
-		case PAGE_STATS: posX = 88.0f; break;
-		case PAGE_LOAD: posX = 286.0f; break;	// actually controls
-		case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
-		case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
-		case PAGE_AUDIO: posX = 352.0f; break;
-		case PAGE_DISPLAY: posX = 418.0f; break;
-		case PAGE_LANGUAGE: posX = 484.0f; break;
-		}
-		CSprite2d::DrawRect(CRect_SZ(m_position.x+X(posX), m_position.y+Y(411.0f), X(65.0f), Y(3.0f)), panelShadow);
-	}
+	DrawPanelShadows(this);
 
 	/* Active tab */
 	posX = 0.0f;
