@@ -24,15 +24,22 @@ CanUseSelectedWeapon(CPlayerPed *player)
 	return player->HasWeapon(player->m_nSelectedWepSlot) && player->GetWeapon(player->m_nSelectedWepSlot).HasWeaponAmmoToBeUsed();
 }
 
-static void
-SelectNextWeapon(CPlayerPed *player)
+static bool
+FindNextUsableWeapon(CPlayerPed *player)
 {
 	for (player->m_nSelectedWepSlot = player->m_currentWeapon + 1; player->m_nSelectedWepSlot < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; ++player->m_nSelectedWepSlot) {
 		if (CanUseSelectedWeapon(player)) {
-			return;
+			return true;
 		}
 	}
-	player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
+	return false;
+}
+
+static void
+SelectNextWeapon(CPlayerPed *player)
+{
+	if (!FindNextUsableWeapon(player))
+		player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
 }
 
 static void
