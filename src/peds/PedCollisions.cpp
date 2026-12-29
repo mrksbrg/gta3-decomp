@@ -396,6 +396,15 @@ KnockDownByCar(CPed *ped, CVehicle *veh, float speedTowardsPed)
 #endif
 
 #ifndef VC_PED_PORTS
+static void
+StepAwayFromRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
+{
+	if (DotProduct(veh->GetRight(), ped->GetForward()) < 0.0f
+		&& DotProduct(vehDist, veh->m_vecMoveSpeed) > 0.0f) {
+		ped->SetEvasiveStep(veh, 1);
+	}
+}
+
 static float
 GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
 {
@@ -426,10 +435,7 @@ GetSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehS
 			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
 
 				// Car's right faces towards us and isn't coming directly to us
-				if (DotProduct(veh->GetRight(), ped->GetForward()) < 0.0f
-					&& DotProduct(vehDist, veh->m_vecMoveSpeed) > 0.0f) {
-					ped->SetEvasiveStep(veh, 1);
-				}
+				StepAwayFromRightSide(ped, veh, vehDist);
 			}
 		} else {
 			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
