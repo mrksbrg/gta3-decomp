@@ -62,3 +62,4 @@ win-170,src/core/FrontEndControlsPage.cpp,smell Code Duplication,2026-12-29 13:0
 win-172,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:17,c5f657654f,9.84,1,2026-12-29 13:23,ae18c55e92,9.84,undone
 win-174,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:25,021d9e3407,9.84,1,2026-12-29 13:27,5c6b74f34e,9.84,undone
 win-175,src/core/FrontEndControls.cpp,smell Code Duplication,2026-12-29 13:27,504eed3530,8.54,2,2026-12-29 13:31,88d353be59,8.81,kept
+win-176,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:32,b35c27569f,9.84,,,,,open
