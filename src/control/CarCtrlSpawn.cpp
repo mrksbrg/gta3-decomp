@@ -423,6 +423,20 @@ CountLanesTowards(CCarPathLink *pPathLink, int32 nextNodeId)
 	return pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
 }
 
+static bool
+CanCarAppearAt(const CVector &spawnPosition, const CVector &vecTargetPos)
+{
+	int16 colliding;
+	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
+	if (colliding)
+		/* If something is already present in spawn position, do not create vehicle*/
+		return false;
+	if (!ThePaths.TestCoorsCloseness(vecTargetPos, false, spawnPosition))
+		/* Testing if spawn position can reach target position via valid path. */
+		return false;
+	return true;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -457,13 +471,7 @@ CCarCtrl::GenerateOneRandomCar()
 		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest }, { &spawnPosition, &curNodeId, &nextNodeId,
 		&positionBetweenNodes }, IsCopChasingPlayer(carClass, pWanted)))
 		return;
-	int16 colliding;
-	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
-	if (colliding)
-		/* If something is already present in spawn position, do not create vehicle*/
-		return;
-	if (!ThePaths.TestCoorsCloseness(vecTargetPos, false, spawnPosition))
-		/* Testing if spawn position can reach target position via valid path. */
+	if (!CanCarAppearAt(spawnPosition, vecTargetPos))
 		return;
 	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNodeId];
 	CPathNode* pNextNode = &ThePaths.m_pathNodes[nextNodeId];
