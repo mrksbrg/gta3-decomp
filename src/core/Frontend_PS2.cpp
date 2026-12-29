@@ -2909,6 +2909,40 @@ EnterPage(CMenuManager *menu)
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 }
 
+static void
+SelectControl(CMenuManager *menu)
+{
+	menu->m_pageState = PAGESTATE_SELECTED;
+	menu->DoHackingMenusAtPageBrowse();
+	if ( pActiveMenuPage )
+	{
+		if ( pActiveMenuPage->IsActiveMenuTwoState())
+		{
+			menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+			pActiveMenuPage->ActiveMenuTwoState_SelectNextPosition();
+		}
+	}
+
+	switch ( menu->m_currentPage )
+	{
+		case PAGE_AUDIO:
+		{
+			if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_4 )
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+
+			break;
+		}
+
+		default:
+		{
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			DMAudio.StopFrontEndTrack();
+			gMusicPlaying = false;
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadCrossJustDown(void)
 {
@@ -2933,36 +2967,9 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 
 				case PAGESTATE_HIGHLIGHTED:
 				{
-					m_pageState = PAGESTATE_SELECTED;
-					DoHackingMenusAtPageBrowse();
-					if ( pActiveMenuPage )
-					{
-						if ( pActiveMenuPage->IsActiveMenuTwoState())
-						{
-							m_pageState = PAGESTATE_HIGHLIGHTED;
-							pActiveMenuPage->ActiveMenuTwoState_SelectNextPosition();
-						}
-					}
-
-					switch ( m_currentPage )
-					{
-						case PAGE_AUDIO:
-						{
-							if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_4 )
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
-							break;
-						}
-
-						default:
-						{
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-							DMAudio.StopFrontEndTrack();
-							gMusicPlaying = false;
-							break;
-						}
-					}
-					break;
+					SelectControl(this);
+					break
+;
 				}
 
 				case PAGESTATE_SELECTED:
