@@ -2425,6 +2425,24 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 	}
 }
 
+static void
+KeepGoingLeft(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoLeftStill();
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -2439,21 +2457,7 @@ CMenuManager::ProcessControllerInput(void)
 #else
 	if ( CPad::GetPad(0)->GetDPadLeft() )
 #endif
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-			case PAGESTATE_HIGHLIGHTED:
-				break;
-
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoLeftStill();
-				break;
-			}
-		}
-	}
+		KeepGoingLeft(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadRight() || CPad::GetPad(0)->GetRight() )
