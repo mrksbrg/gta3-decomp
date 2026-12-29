@@ -967,6 +967,23 @@ TriggerSave_DeleteGameSelect(CMenuMultiChoiceTriggered *widget)
 	bIgnoreTriangleButton  = true;
 }
 
+static void
+StartLoadedGame(void)
+{
+	FrontEndMenuManager.m_bWantToRestart = true;
+	FrontEndMenuManager.AnaliseMenuContents();
+	FrontEndMenuManager.m_bMenuActive = false;
+	FrontEndMenuManager.m_bInSaveZone = false;
+	
+	CTimer::EndUserPause();
+	
+	TheMemoryCard.m_bWantToLoad = true;
+	
+	DMAudio.SetEffectsFadeVol(0);
+	DMAudio.SetMusicFadeVol(0);
+	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+}
+
 void
 TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -985,18 +1002,7 @@ TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 			
 			if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
 			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				FrontEndMenuManager.AnaliseMenuContents();
-				FrontEndMenuManager.m_bMenuActive = false;
-				FrontEndMenuManager.m_bInSaveZone = false;
-				
-				CTimer::EndUserPause();
-				
-				TheMemoryCard.m_bWantToLoad = true;
-				
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-				DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+				StartLoadedGame();
 			}
 			else
 			{
