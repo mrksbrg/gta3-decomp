@@ -35,3 +35,4 @@ win-055,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 07:36,36098
 win-056,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-29 07:43,28ddc1478b,8.91,0,2026-12-29 07:47,afc4eb2751,8.91,undone
 win-057,src/renderer/ParticleUpdate.cpp,smell Complex Method,2026-12-29 07:48,8e78f1d55a,8.22,0,2026-12-29 07:49,9463139cc0,8.22,undone
 win-058,src/vehicles/CarBuoyancy.cpp,smell Complex Method,2026-12-29 07:52,9f14a7ffe9,8.25,0,2026-12-29 07:52,790d5daa0d,8.25,undone
+win-059,src/core/WorldLineOfSightClear.cpp,smell Complex Method,2026-12-29 07:53,aea491d381,8.48,,,,,open
