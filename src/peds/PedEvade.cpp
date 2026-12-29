@@ -381,6 +381,17 @@ EvadeOnFeetOrDive(CPed *ped, CPhysical *reason, float angleToFace, bool handsUp)
 	return false;
 }
 
+static void
+ChooseRandomDive(CPhysical *reason, CVehicle *veh, float &angleToFace)
+{
+	if (reason) {
+		// Simple version of my bug fix below. Doesn't calculate "danger zone", selects jump direction randomly.
+		// Also doesn't include random hands up, sound etc. Only used on player ped and peds running from gun shots.
+
+		angleToFace = GetRandomDiveDirection(veh);
+	}
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -397,12 +408,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 	}
 
 	if (onlyRandomJump) {
-		if (reason) {
-			// Simple version of my bug fix below. Doesn't calculate "danger zone", selects jump direction randomly.
-			// Also doesn't include random hands up, sound etc. Only used on player ped and peds running from gun shots.
-
-			angleToFace = GetRandomDiveDirection(veh);
-		}
+		ChooseRandomDive(reason, veh, angleToFace);
 	} else {
 		if (IsPlayer()) {
 			LetPlayerEvade((CPlayerPed*)this, reason);
