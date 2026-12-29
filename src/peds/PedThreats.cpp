@@ -173,15 +173,9 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 }
 #endif
 
-static uint32
-FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+static void
+LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
-	ClosestThreat threat = { 60.0f, 0, nil };
-#ifndef VC_PED_PORTS
-	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
-#else
-	LookForEnemy(ped, fearFlags, ourPos, threat);
-#endif
 	int16 lastVehicle;
 	CEntity* vehicles[8];
 	CWorld::FindObjectsInRange(ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
@@ -210,6 +204,18 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 			}
 		}
 	}
+}
+
+static uint32
+FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+{
+	ClosestThreat threat = { 60.0f, 0, nil };
+#ifndef VC_PED_PORTS
+	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
+#else
+	LookForEnemy(ped, fearFlags, ourPos, threat);
+#endif
+	LookForDriverToFear(ped, fearFlags, ourPos, explosionPos, threat);
 	ped->m_threatEntity = threat.ped;
 	if (ped->m_threatEntity)
 		ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);
