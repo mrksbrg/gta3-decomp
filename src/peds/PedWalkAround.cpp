@@ -128,6 +128,18 @@ IsRightDoor(uint32 door)
 	return door == CAR_DOOR_RF || door == CAR_DOOR_RR;
 }
 
+static void
+TurnAfterHit(CPed *ped, float oldRotDest, float dirToSet)
+{
+	if (ped->m_fRotationDest != ped->m_fRotationCur && ped->bHitSomethingLastFrame) {
+		if (ped->m_fRotationDest == oldRotDest) {
+			ped->m_fRotationDest = oldRotDest;
+		} else {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
+		}
+	}
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -632,13 +644,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	localPosToHead -= GetPosition();
 	m_fRotationDest = CGeneral::LimitRadianAngle(localPosToHead.Heading());
 
-	if (m_fRotationDest != m_fRotationCur && bHitSomethingLastFrame) {
-		if (m_fRotationDest == oldRotDest) {
-			m_fRotationDest = oldRotDest;
-		} else {
-			m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
-		}
-	}
+	TurnAfterHit(this, oldRotDest, dirToSet);
 
 	float dist = localPosToHead.Magnitude2D();
 	if (dist < 0.5f)
