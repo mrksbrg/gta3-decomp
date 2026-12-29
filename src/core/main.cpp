@@ -473,6 +473,15 @@ DisplayPosition(bool bDisplayRate)
 #endif
 }
 
+static void
+DisplayPositionIfWanted(bool bDisplayPosn, bool bDisplayRate)
+{
+	if ( bDisplayPosn || bDisplayRate )
+	{
+		DisplayPosition(bDisplayRate);
+	}
+}
+
 void
 DisplayGameDebugText()
 {
@@ -563,10 +572,7 @@ DisplayGameDebugText()
   
 	ToggleDebugDisplays(bDisplayPosn, bDisplayRate);
 	
-	if ( bDisplayPosn || bDisplayRate )
-	{
-		DisplayPosition(bDisplayRate);
-	}
+	DisplayPositionIfWanted(bDisplayPosn, bDisplayRate);
 }
 #endif
 
