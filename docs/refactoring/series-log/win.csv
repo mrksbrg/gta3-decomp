@@ -138,7 +138,7 @@ win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
 win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,1,2026-12-29 20:22,f960f4fe32,1.87,kept
 win-263,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-29 20:23,caa45da980,1.87,3,2026-12-29 20:28,eb02afee4f,2.07,kept
-win-264,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 20:29,11affe12d0,2.07,,,,,open
+win-264,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 20:29,11affe12d0,2.07,1,2026-12-29 23:36,52b6844271,2.08,kept
 win-300,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-29 18:38,e08bed22be,4.51,6,2026-12-29 19:50,67f5c440f1,5.25,kept
 win-301,src/core/FrontendTriggers.h,function TriggerSaveZone_DeleteSaveGame,2026-12-29 19:51,2b032e2c01,5.25,4,2026-12-29 19:57,4fc7c93a71,5.39,kept
 win-302,src/core/FrontendTriggers.h,function TriggerSave_DeleteGameDeleteGame,2026-12-29 19:58,65c684f347,5.39,1,2026-12-29 19:59,3324da6841,5.39,undone
