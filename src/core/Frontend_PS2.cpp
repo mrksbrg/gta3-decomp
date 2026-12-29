@@ -2558,6 +2558,15 @@ PlaySoundOfOptions(T &menu)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 }
 
+static void
+PlaySoundInSaveZone(void)
+{
+	if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
+		PlaySoundOfOptions(MenuSaveZoneSSL_1);
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2567,10 +2576,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 		{
 			pActiveMenuPage->GoLeft();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-				PlaySoundOfOptions(MenuSaveZoneSSL_1);
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2654,10 +2660,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 		{
 			pActiveMenuPage->GoRight();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-				PlaySoundOfOptions(MenuSaveZoneSSL_1);
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2741,10 +2744,7 @@ CMenuManager::ProcessDPadUpJustDown(void)
 		{
 			pActiveMenuPage->GoUp();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-				PlaySoundOfOptions(MenuSaveZoneSSL_1);
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2792,10 +2792,7 @@ CMenuManager::ProcessDPadDownJustDown(void)
 		{
 			pActiveMenuPage->GoDown();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-				PlaySoundOfOptions(MenuSaveZoneSSL_1);
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
