@@ -235,3 +235,4 @@ lap1-229,src/core/FrontendMessages.cpp,function CMenuManager::DisplayHelperText,
 lap1-230,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:08,26fcf6ef03,8.95,0,2026-12-29 04:11,2edb2b910c,8.95,undone
 lap1-231,src/peds/PedEvade.cpp,function CPed::SetEvasiveDive,2026-12-29 04:12,5cbf84e41f,9.53,4,2026-12-29 04:14,3ec5d0346b,10.0,kept
 lap1-232,src/core/FrontendMap.cpp,function CMenuManager::ZoomMap,2026-12-29 04:20,d340d7198c,8.67,2,2026-12-29 04:23,fa448b5e10,9.38,kept
+lap1-233,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 04:24,46ecacccc6,5.72,,,,,open
