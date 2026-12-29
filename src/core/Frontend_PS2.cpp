@@ -685,6 +685,43 @@ SetUpAudio(CMenuManager *menu)
 	MenuPage_Audio.ActivatePage();
 }
 
+static void
+SetUpDisplay(void)
+{
+	/* Display */
+
+	MenuDisplay_1.SetPosition(X(240.0f), Y(140.0f));
+	MenuDisplay_1.SetColors(TEXT_COLOR, TEXT_COLOR, SLIDER_LEFT_COLOR, SLIDER_RIGHT_COLOR);
+	MenuDisplay_1.m_style = 0;	// ticks
+	MenuDisplay_1.AddTitle(TheText.Get("FED_BRI"), X(DISPLAY_BRIGHTNESS_POS.x), Y(DISPLAY_BRIGHTNESS_POS.y));
+	MenuDisplay_1.AddTickBox(X(-30.0f), Y(20.0f), X(200.0f), Y(40.0f), Y(40.0f));
+	MenuPage_Display.AddMenu(&MenuDisplay_1);
+	MenuDisplay_2.SetPosition(X(290.0f), Y(240.0f));
+	MenuDisplay_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
+	MenuDisplay_2.AddTitle(TheText.Get("FED_TRA"), false, 0.0f, 0.0f, true);
+#ifdef GTA_PC
+	MenuDisplay_2.SetOptionPosition(X(40.0f), 0.0f, TriggerDisplay_Trails, false);
+#else
+	MenuDisplay_2.SetOptionPosition(X(40.0f), 0.0f, false);
+#endif
+	MenuDisplay_2.m_bTwoState = true;
+	MenuPage_Display.AddMenu(&MenuDisplay_2);
+	MenuDisplay_3.SetPosition(X(290.0f), Y(260.0f));
+	MenuDisplay_3.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
+	MenuDisplay_3.AddTitle(TheText.Get("FED_SUB"), false, 0.0f, 0.0f, true);
+	MenuDisplay_3.SetOptionPosition(X(40.0f), 0.0f, false);
+	MenuDisplay_3.m_bTwoState = true;
+	MenuPage_Display.AddMenu(&MenuDisplay_3);
+	MenuDisplay_4.SetPosition(X(290.0f), Y(280.0f));
+	MenuDisplay_4.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
+	MenuDisplay_4.AddTitle(TheText.Get("FED_WIS"), false, 0.0f, 0.0f, true);
+	MenuDisplay_4.SetOptionPosition(X(40.0f), 0.0f, false);
+	MenuDisplay_4.m_bTwoState = true;
+	MenuPage_Display.AddMenu(&MenuDisplay_4);
+	MenuPage_Display.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPage_Display.ActivatePage();
+}
+
 void
 CMenuManager::InitialiseMenusOnce(void)
 {
@@ -725,39 +762,7 @@ CMenuManager::InitialiseMenusOnce(void)
 
 	SetUpAudio(this);
 
-	/* Display */
-
-	MenuDisplay_1.SetPosition(X(240.0f), Y(140.0f));
-	MenuDisplay_1.SetColors(TEXT_COLOR, TEXT_COLOR, SLIDER_LEFT_COLOR, SLIDER_RIGHT_COLOR);
-	MenuDisplay_1.m_style = 0;	// ticks
-	MenuDisplay_1.AddTitle(TheText.Get("FED_BRI"), X(DISPLAY_BRIGHTNESS_POS.x), Y(DISPLAY_BRIGHTNESS_POS.y));
-	MenuDisplay_1.AddTickBox(X(-30.0f), Y(20.0f), X(200.0f), Y(40.0f), Y(40.0f));
-	MenuPage_Display.AddMenu(&MenuDisplay_1);
-	MenuDisplay_2.SetPosition(X(290.0f), Y(240.0f));
-	MenuDisplay_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
-	MenuDisplay_2.AddTitle(TheText.Get("FED_TRA"), false, 0.0f, 0.0f, true);
-#ifdef GTA_PC
-	MenuDisplay_2.SetOptionPosition(X(40.0f), 0.0f, TriggerDisplay_Trails, false);
-#else
-	MenuDisplay_2.SetOptionPosition(X(40.0f), 0.0f, false);
-#endif
-	MenuDisplay_2.m_bTwoState = true;
-	MenuPage_Display.AddMenu(&MenuDisplay_2);
-	MenuDisplay_3.SetPosition(X(290.0f), Y(260.0f));
-	MenuDisplay_3.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
-	MenuDisplay_3.AddTitle(TheText.Get("FED_SUB"), false, 0.0f, 0.0f, true);
-	MenuDisplay_3.SetOptionPosition(X(40.0f), 0.0f, false);
-	MenuDisplay_3.m_bTwoState = true;
-	MenuPage_Display.AddMenu(&MenuDisplay_3);
-	MenuDisplay_4.SetPosition(X(290.0f), Y(280.0f));
-	MenuDisplay_4.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
-	MenuDisplay_4.AddTitle(TheText.Get("FED_WIS"), false, 0.0f, 0.0f, true);
-	MenuDisplay_4.SetOptionPosition(X(40.0f), 0.0f, false);
-	MenuDisplay_4.m_bTwoState = true;
-	MenuPage_Display.AddMenu(&MenuDisplay_4);
-	MenuPage_Display.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPage_Display.ActivatePage();
-
+	SetUpDisplay();
 
 	/* Language */
 	MenuLanguage_1.m_numOptions = 0;
