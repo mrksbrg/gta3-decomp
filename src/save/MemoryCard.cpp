@@ -2628,6 +2628,45 @@ ClearSlot(CMemoryCard *card, int32 i)
 	UnicodeStrcpy(card->SlotSaveDate[i], TheText.Get("DEFDT"));
 }
 
+static void
+SetSaveDate(CMemoryCard *card, int32 slot, int32 entry)
+{
+	char slotdate[30];
+	
+	int32 sec   = card->Cards[CARD_ONE].table[entry]._Create.Sec;
+	int32 month = card->Cards[CARD_ONE].table[entry]._Create.Month;
+	int32 year  = card->Cards[CARD_ONE].table[entry]._Create.Year;
+	int32 min   = card->Cards[CARD_ONE].table[entry]._Create.Min;
+	int32 hour  = card->Cards[CARD_ONE].table[entry]._Create.Hour;
+	int32 day   = card->Cards[CARD_ONE].table[entry]._Create.Day;
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(card->SlotSaveDate[slot]); j++ )
+		card->SlotSaveDate[slot][j] = L'\0';
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(slotdate); j++ )
+		slotdate[j] = '\0';
+	
+	char *monthstr;
+	switch ( month )
+	{
+		case  1: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JAN")); break;
+		case  2: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("FEB")); break;
+		case  3: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAR")); break;
+		case  4: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("APR")); break;
+		case  5: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAY")); break;
+		case  6: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUN")); break;
+		case  7: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUL")); break;
+		case  8: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("AUG")); break;
+		case  9: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("SEP")); break;
+		case 10: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("OCT")); break;
+		case 11: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("NOV")); break;
+		case 12: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("DEC")); break;
+	}
+	
+	sprintf(slotdate, "%02d %s %04d %02d:%02d:%02d", day, monthstr, year, hour, min, sec);
+	AsciiToUnicode(slotdate, card->SlotSaveDate[slot]);
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -2663,7 +2702,6 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 			{
 				char slotnum[30];
 				char slotname[30];
-				char slotdate[30];
 						
 				if (
 #if defined(PS2)
@@ -2694,38 +2732,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 							Slots[slot] = SLOT_PRESENT;							
 							AsciiToUnicode(entryname, SlotFileName[slot]);
 							
-							int32 sec   = Cards[CARD_ONE].table[entry]._Create.Sec;
-							int32 month = Cards[CARD_ONE].table[entry]._Create.Month;
-							int32 year  = Cards[CARD_ONE].table[entry]._Create.Year;
-							int32 min   = Cards[CARD_ONE].table[entry]._Create.Min;
-							int32 hour  = Cards[CARD_ONE].table[entry]._Create.Hour;
-							int32 day   = Cards[CARD_ONE].table[entry]._Create.Day;
-							
-							for ( int32 j = 0; j < ARRAY_SIZE(SlotSaveDate[slot]); j++ )
-								SlotSaveDate[slot][j] = L'\0';
-							
-							for ( int32 j = 0; j < ARRAY_SIZE(slotdate); j++ )
-								slotdate[j] = '\0';
-							
-							char *monthstr;
-							switch ( month )
-							{
-								case  1: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JAN")); break;
-								case  2: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("FEB")); break;
-								case  3: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAR")); break;
-								case  4: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("APR")); break;
-								case  5: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAY")); break;
-								case  6: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUN")); break;
-								case  7: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUL")); break;
-								case  8: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("AUG")); break;
-								case  9: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("SEP")); break;
-								case 10: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("OCT")); break;
-								case 11: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("NOV")); break;
-								case 12: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("DEC")); break;
-							}
-							
-							sprintf(slotdate, "%02d %s %04d %02d:%02d:%02d", day, monthstr, year, hour, min, sec);
-							AsciiToUnicode(slotdate, SlotSaveDate[slot]);
+							SetSaveDate(this, slot, entry);
 						}
 					}
 				}
