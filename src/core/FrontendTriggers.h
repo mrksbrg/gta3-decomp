@@ -668,6 +668,15 @@ TriggerControls_ContrDisplay(CMenuMultiChoiceTriggeredAlways *widget)
 	}
 }
 
+static void
+ShowControllerConfig(int32 conf)
+{
+	InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
+	InitialiseTextsInMenuControllerInCar(&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
+	
+	ShowControllerPicture(conf);
+}
+
 void
 TriggerControls_DrawHNContrConfig(CMenuMultiChoiceTriggeredAlways *widget)
 {
@@ -675,10 +684,7 @@ TriggerControls_DrawHNContrConfig(CMenuMultiChoiceTriggeredAlways *widget)
 	{
 		int32 conf = widget->GetMenuSelection();
 		
-		InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
-		InitialiseTextsInMenuControllerInCar (&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
-		
-		ShowControllerPicture(conf);
+		ShowControllerConfig(conf);
 	}
 }
 
@@ -691,10 +697,7 @@ TriggerControls_DrawContrConfig(CMenuMultiChoiceTriggeredAlways *widget)
 		if ( widget->m_cursor != -1 )
 			conf = widget->m_cursor;
 		
-		InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
-		InitialiseTextsInMenuControllerInCar(&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
-		
-		ShowControllerPicture(conf);
+		ShowControllerConfig(conf);
 	}
 }
 
@@ -705,10 +708,7 @@ TriggerControls_ContrConfig(CMenuMultiChoiceTriggered *widget)
 	{
 		int32 conf = widget->GetMenuSelection();
 		
-		InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
-		InitialiseTextsInMenuControllerInCar(&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
-		
-		ShowControllerPicture(conf);
+		ShowControllerConfig(conf);
 	}
 }
 
