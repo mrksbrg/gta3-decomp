@@ -35,10 +35,16 @@
 #include "SaveBuf.h"
 #include "PedInAir.h"
 
+static bool
+IsRunningAgainstWall(CPed *ped)
+{
+	return (ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT) && ped->m_vecDamageNormal.z < 0.3f;
+}
+
 static void
 HitWallWhileRunning(CPed *ped)
 {
-	if ((ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT) && ped->m_vecDamageNormal.z < 0.3f) {
+	if (IsRunningAgainstWall(ped)) {
 		CAnimBlendAssociation *runAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUN);
 		if (!runAssoc)
 			runAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNFAST);

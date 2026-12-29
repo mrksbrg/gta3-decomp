@@ -1903,3 +1903,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CPed::CollideWithObject,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::CollideWithObject,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,GoOnAfterCollision,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,HitWallWhileRunning,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
