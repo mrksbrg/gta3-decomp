@@ -758,6 +758,12 @@ UpdateLivingPed(CPed *ped)
 	return false;
 }
 
+static bool
+HasToDie(CPed *ped)
+{
+	return ped->m_fHealth <= 1.0f && ped->m_nPedState <= PED_STATES_NO_AI && !ped->bIsInTheAir && !ped->bIsLanding;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -785,7 +791,7 @@ CPed::ProcessControl(void)
 
 	UpdatePanicCounter(this);
 
-	if (m_fHealth <= 1.0f && m_nPedState <= PED_STATES_NO_AI && !bIsInTheAir && !bIsLanding)
+	if (HasToDie(this))
 		SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
 
 	bCollidedWithMyVehicle = false;
