@@ -112,3 +112,4 @@ win-180,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments
 win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-29 16:31,778f46c639,9.68,0,2026-12-29 16:32,b6036dfd80,9.68,undone
 win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
 win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
+win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,,,,,open
