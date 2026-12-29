@@ -341,6 +341,28 @@ CdStreamGetLastPosn(void)
 }
 
 // wait for channel to finish reading
+static void
+WaitForSectorsToRead(CdReadInfo *pChannel)
+{
+	if ( pChannel->nSectorsToRead != 0 )
+	{
+		pChannel->bLocked = true;
+
+		ASSERT( pChannel->pDoneSemaphore != nil );
+
+		// Deadlock fix 1
+#ifdef FIX_BUGS
+		// This is while loop on Posix streamer, for spurious wakeups
+		if (pChannel->bLocked && pChannel->nSectorsToRead != 0){
+			WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
+		}
+		pChannel->bLocked = false;
+#else
+		WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
+#endif
+	}
+}
+
 int32
 CdStreamSync(int32 channel)
 {
@@ -350,23 +372,7 @@ CdStreamSync(int32 channel)
 	
 	if ( _gbCdStreamAsync )
 	{
-		if ( pChannel->nSectorsToRead != 0 )
-		{
-			pChannel->bLocked = true;
-
-			ASSERT( pChannel->pDoneSemaphore != nil );
-
-			// Deadlock fix 1
-#ifdef FIX_BUGS
-			// This is while loop on Posix streamer, for spurious wakeups
-			if (pChannel->bLocked && pChannel->nSectorsToRead != 0){
-				WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
-			}
-			pChannel->bLocked = false;
-#else
-			WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
-#endif
-		}
+		WaitForSectorsToRead(pChannel);
 
 		pChannel->bReading = false;
 		
