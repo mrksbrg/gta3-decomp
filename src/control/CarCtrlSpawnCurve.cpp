@@ -23,6 +23,28 @@
 #include "CarCtrlSpawnClasses.h"
 #include "CarCtrlSpawnCurve.h"
 
+// Which way a car leaves one link and enters the next
+struct DirectionsOfLinks
+{
+	float directionCurrentLinkX;
+	float directionCurrentLinkY;
+	float directionNextLinkX;
+	float directionNextLinkY;
+};
+
+static void
+FindPlaceBetweenLinks(CAutomobile *pVehicle, const CCurvePoints &points, const DirectionsOfLinks &directions, const CCurveResult &result)
+{
+	CVector directionCurrentLink(directions.directionCurrentLinkX, directions.directionCurrentLinkY, 0.0f);
+	CVector directionNextLink(directions.directionNextLinkX, directions.directionNextLinkY, 0.0f);
+	CCurves::CalcCurvePoint(
+		points,
+		{ &directionCurrentLink, &directionNextLink },
+		{ CCarCtrl::GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
+		result
+	);
+}
+
 void
 FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &positionIncludingCurve, CVector &directionIncludingCurve)
 {
@@ -111,12 +133,5 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 	pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
 		(0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve;
 #endif
-	CVector directionCurrentLink(directionCurrentLinkX, directionCurrentLinkY, 0.0f);
-	CVector directionNextLink(directionNextLinkX, directionNextLinkY, 0.0f);
-	CCurves::CalcCurvePoint(
-		{ &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane },
-		{ &directionCurrentLink, &directionNextLink },
-		{ CCarCtrl::GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
-		{ &positionIncludingCurve, &directionIncludingCurve }
-	);
+	FindPlaceBetweenLinks(pVehicle, { &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane }, { directionCurrentLinkX, directionCurrentLinkY, directionNextLinkX, directionNextLinkY }, { &positionIncludingCurve, &directionIncludingCurve });
 }
