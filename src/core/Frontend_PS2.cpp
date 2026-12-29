@@ -1580,6 +1580,33 @@ DrawPageTitle(CMenuManager *menu)
 	CFont::DrawFonts();
 }
 
+static void
+DrawButtonsOfPage(CMenuManager *menu)
+{
+	CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDS_SE"));
+	CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_BA"));
+	CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(384.0f), TheText.Get("FEDS_ST"));
+
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_AM")); // <>-CHANGE MENU
+			break;
+
+		case PAGESTATE_HIGHLIGHTED:
+		case PAGESTATE_SELECTED:
+		{
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(360.0f+3.5f), TheText.Get("FEA_UP")); // ;
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(384.0f-3.5f), TheText.Get("FEA_DO")); // =
+			CFont::PrintString(menu->m_position.x+X(242.0f-10.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEA_LE")); // <
+			CFont::PrintString(menu->m_position.x+X(242.0f+11.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEA_RI")); // >
+			CFont::PrintString(menu->m_position.x+X(242.0f+20.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDSAS3")); // - CHANGE SELECTION
+
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1715,28 +1742,7 @@ CMenuManager::DrawFrontEndNormal(void)
 		case PAGE_DISPLAY:
 		case PAGE_LANGUAGE:
 		{
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(360.0f), TheText.Get("FEDS_SE"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_BA"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(384.0f), TheText.Get("FEDS_ST"));
-
-			switch ( m_pageState )
-			{
-				case PAGESTATE_NORMAL:
-					CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_AM")); // <>-CHANGE MENU
-					break;
-
-				case PAGESTATE_HIGHLIGHTED:
-				case PAGESTATE_SELECTED:
-				{
-					CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(360.0f+3.5f), TheText.Get("FEA_UP")); // ;
-					CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(384.0f-3.5f), TheText.Get("FEA_DO")); // =
-					CFont::PrintString(m_position.x+X(242.0f-10.0f), m_position.y+Y(372.0f), TheText.Get("FEA_LE")); // <
-					CFont::PrintString(m_position.x+X(242.0f+11.0f), m_position.y+Y(372.0f), TheText.Get("FEA_RI")); // >
-					CFont::PrintString(m_position.x+X(242.0f+20.0f), m_position.y+Y(372.0f), TheText.Get("FEDSAS3")); // - CHANGE SELECTION
-
-					break;
-				}
-			}
+			DrawButtonsOfPage(this);
 
 			break;
 		}
