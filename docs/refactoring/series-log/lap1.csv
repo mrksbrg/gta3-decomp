@@ -266,3 +266,4 @@ lap1-260,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresse
 lap1-261,src/skel/win/winInput.cpp,function _InputTranslateKey,2026-12-29 07:42,9b681c5632,8.04,0,2026-12-29 07:43,8797eee9ef,8.04,undone
 lap1-262,src/core/FrontendList.cpp,function PageUpByKey,2026-12-29 07:46,712d097b09,9.09,2,2026-12-29 07:49,cfe79a74cc,9.38,kept
 lap1-263,src/core/FrontendList.cpp,function CMenuManager::GoToFirstRowByKey,2026-12-29 07:51,59c326a17f,9.38,2,2026-12-29 07:54,a550235e79,10.0,kept
+lap1-264,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-29 07:58,4349a9f391,8.04,,,,,open
