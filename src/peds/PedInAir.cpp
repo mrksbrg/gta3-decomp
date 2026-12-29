@@ -213,10 +213,16 @@ IsStuckAtBuilding(CPed *ped, const CVector &forceDir, float adjustedTs)
 		&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z);
 }
 
+static bool
+IsJumpWanted(CPed *ped, CPad *pad0)
+{
+	return ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown();
+}
+
 static void
 JumpOrLand(CPed *ped, CPad *pad0, CVector &forceDir)
 {
-	if (ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
+	if (IsJumpWanted(ped, pad0)) {
 		TurnToPad(ped, pad0);
 		ped->SetJump();
 		ped->m_nPedStateTimer = 0;
