@@ -337,6 +337,14 @@ IsFallingInAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+IsFallingWithAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
+{
+	return !ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z;
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -354,7 +362,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 
 		HurtByHardLanding(ped, collidingEnt, speed);
 
-	} else if (!ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z) {
+	} else if (IsFallingWithAnim(ped, fallAnim)) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
 	}
 #else
