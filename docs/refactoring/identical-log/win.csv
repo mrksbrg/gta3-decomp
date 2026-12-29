@@ -256,3 +256,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,ProcessActiveEntry,src/extras/debugmenu.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
 2026-12-29,,L,CPedType::FindPedFlag,src/peds/PedTypeFlags.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedTypeFlags.cpp: CPedType::FindPedFlag differs; aPedFlagNames in CPedType::FindPedFlag is new
+2026-12-29,,L,CPedType::FindPedType,src/peds/PedType.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::FindPedType differs; aPedTypeNames in CPedType::FindPedType is new
