@@ -170,16 +170,11 @@ IsHeardByCamera(CPed *ped, uint16 audio)
 static bool
 KeepsSilent(CPed *ped, uint16 &audio)
 {
-	if (ped->IsPlayer()) {
+	// Ofc this part isn't in VC.
+	if (ped->IsPlayer())
+		return !ChoosePlayerSound(audio);
 
-		// Ofc this part isn't in VC.
-		if (!ChoosePlayerSound(audio))
-			return true;
-	} else {
-		if (!IsHeardByCamera(ped, audio))
-			return true;
-	}
-	return false;
+	return !IsHeardByCamera(ped, audio);
 }
 
 void
