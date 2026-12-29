@@ -167,6 +167,16 @@ StartWaitingAtWall(CPed *ped)
 	GiveUpCarToSeek(ped);
 }
 
+static void
+StartToTurnAround(CPed *ped)
+{
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_TURN180, 4.0f);
+	animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+	animAssoc->SetDeleteCallback(CPed::RestoreHeadingRateCB, ped);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -209,11 +219,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			StartWaitingAtWall(this);
 			break;
 		case WAITSTATE_TURN180:
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_TURN180, 4.0f);
-			animAssoc->SetFinishCallback(FinishedWaitCB, this);
-			animAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
+			StartToTurnAround(this);
 			break;
 		case WAITSTATE_SURPRISE:
 			m_headingRate = 0.0f;
