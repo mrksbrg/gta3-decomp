@@ -294,3 +294,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CAutomobile::TankControl,src/vehicles/CarTankControl.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarTankControl.cpp: CAutomobile::TankControl differs
 2026-12-29,,E,CAutomobile::TankControl,src/vehicles/CarTankControl.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarTankControl.cpp: CAutomobile::TankControl differs
 2026-12-29,,V,cAudioManager::ProcessPlayersVehicleEngine,src/audio/AudioLogicVehicleEngine.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicVehicleEngine.cpp:705 is outside functions and no plain declaration: struct RevvingEngine
+2026-12-29,,E,SelectNextControl,src/core/FrontEndControlsPage.cpp,identical,19.44.35215,d06a7ceb3560,

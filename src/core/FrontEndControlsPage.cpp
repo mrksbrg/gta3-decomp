@@ -307,16 +307,22 @@ CMenuPage::GoUpMenuOnPage(void)
 }
 
 static void
+MoveCursorToNext(CMenuPage *page)
+{
+	if(page->m_cursor == page->m_numControls-1)
+		page->m_cursor = 0;
+	else
+		page->m_cursor++;
+}
+
+static void
 SelectNextControl(CMenuPage *page)
 {
 	if(page->m_pCurrentControl == nil)
 		return;
 	page->m_pCurrentControl->DeactivateMenu();
 	do{
-		if(page->m_cursor == page->m_numControls-1)
-			page->m_cursor = 0;
-		else
-			page->m_cursor++;
+		MoveCursorToNext(page);
 		page->m_pCurrentControl = page->m_controls[page->m_cursor];
 	}while(!page->m_pCurrentControl->GoFirst());
 }
