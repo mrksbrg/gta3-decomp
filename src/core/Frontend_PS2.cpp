@@ -1524,6 +1524,25 @@ DrawPanelShadows(CMenuManager *menu)
 	}
 }
 
+static void
+DrawActiveTab(CMenuManager *menu)
+{
+	/* Active tab */
+	float posX = 0.0f;
+	switch(menu->m_currentPage)
+	{
+	case PAGE_STATS: posX = 88.0f; break;
+	case PAGE_LOAD: posX = 154.0f; break;
+	case PAGE_BRIEFS: posX = 220.0f; break;
+	case PAGE_CONTROLS: posX = 286.0f; break;
+	case PAGE_AUDIO: posX = 352.0f; break;
+	case PAGE_DISPLAY: posX = 418.0f; break;
+	case PAGE_LANGUAGE: posX = 484.0f; break;
+	}
+	// PAL has 465 for 407 here - and actually 406 seems right
+	menu->m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, menu->m_someAlpha));
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1626,20 +1645,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawPanelShadows(this);
 
-	/* Active tab */
-	posX = 0.0f;
-	switch(m_currentPage)
-	{
-	case PAGE_STATS: posX = 88.0f; break;
-	case PAGE_LOAD: posX = 154.0f; break;
-	case PAGE_BRIEFS: posX = 220.0f; break;
-	case PAGE_CONTROLS: posX = 286.0f; break;
-	case PAGE_AUDIO: posX = 352.0f; break;
-	case PAGE_DISPLAY: posX = 418.0f; break;
-	case PAGE_LANGUAGE: posX = 484.0f; break;
-	}
-	// PAL has 465 for 407 here - and actually 406 seems right
-	m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(m_position.x+X(posX), m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, m_someAlpha));
+	DrawActiveTab(this);
 
 	/* Draw page title */
 	posX = m_position.x + X(592.0f);
