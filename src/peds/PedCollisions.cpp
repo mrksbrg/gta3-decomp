@@ -224,26 +224,24 @@ FindWayAlongObstacle(CPed *ped, float oldDestRot)
 		999999.9f, false, false);
 	float angleToFace;
 
-	if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && ped->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
-		if (ped->m_nPedState != PED_SEEK_POS && ped->m_nPedState != PED_SEEK_CAR) {
-			angleToFace = GetAngleToPathNode(ped, posToHead, closestNodeId);
-		} else {
-			angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				ThePaths.m_pathNodes[closestNodeId].GetX(),
-				ThePaths.m_pathNodes[closestNodeId].GetY(),
-				ped->GetPosition().x,
-				ped->GetPosition().y);
-
-			CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - ped->GetPosition();
-			CVector2D distToSeekPos = ped->m_vecSeekPos - ped->GetPosition();
-
-			if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
-				ped->m_fRotationCur = ped->m_fRotationDest;
-				return true;
-			}
-		}
-	} else {
+	if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
 		angleToFace = TurnAwayFromDamage(ped);
+	} else if (ped->m_nPedState != PED_SEEK_POS && ped->m_nPedState != PED_SEEK_CAR) {
+		angleToFace = GetAngleToPathNode(ped, posToHead, closestNodeId);
+	} else {
+		angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			ThePaths.m_pathNodes[closestNodeId].GetX(),
+			ThePaths.m_pathNodes[closestNodeId].GetY(),
+			ped->GetPosition().x,
+			ped->GetPosition().y);
+
+		CVector2D distToNode = ThePaths.m_pathNodes[closestNodeId].GetPosition() - ped->GetPosition();
+		CVector2D distToSeekPos = ped->m_vecSeekPos - ped->GetPosition();
+
+		if (DotProduct2D(distToNode, distToSeekPos) < 0.0f) {
+			ped->m_fRotationCur = ped->m_fRotationDest;
+			return true;
+		}
 	}
 	TurnAlongWall(ped, angleToFace, oldDestRot);
 	return false;
