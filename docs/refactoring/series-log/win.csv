@@ -122,3 +122,4 @@ win-229,src/save/MemoryCard.cpp,function CMemoryCard::CreateMemCardFileReadWrite
 win-230,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 18:33,eacaa2194e,2.61,1,2026-12-29 18:36,ac2ff854d3,2.61,undone
 win-231,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 18:36,b7a4e9dbd3,2.61,1,2026-12-29 18:39,7b2c6d9f3b,2.73,kept
 win-232,src/save/MemoryCard.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-29 18:39,502e776d33,2.73,3,2026-12-29 18:51,7890cbf8f9,2.86,kept
+win-233,src/save/MemoryCard.cpp,function CMemoryCard::CheckCardStateAtGameStartUp,2026-12-29 18:52,50407c8a06,2.86,,,,,open
