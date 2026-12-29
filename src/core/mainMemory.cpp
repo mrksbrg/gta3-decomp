@@ -123,6 +123,17 @@ PreAllocateFrames(void **tmp)
 		RwFrameDestroy((RwFrame*)tmp[i]);
 }
 
+static void
+PreAllocateGeometries(void **tmp)
+{
+	int i;
+
+	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
+		tmp[i] = RpGeometryCreate(0, 0, 0);
+	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
+		RpGeometryDestroy((RpGeometry*)tmp[i]);
+}
+
 void
 PreAllocateRwObjects(void)
 {
@@ -136,10 +147,7 @@ PreAllocateRwObjects(void)
 
 	PreAllocateFrames(tmp);
 
-	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
-		tmp[i] = RpGeometryCreate(0, 0, 0);
-	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
-		RpGeometryDestroy((RpGeometry*)tmp[i]);
+	PreAllocateGeometries(tmp);
 
 	for(i = 0; i < NUM_PREALLOC_TEXDICTS; i++)
 		tmp[i] = RwTexDictionaryCreate();
