@@ -111,4 +111,4 @@ win-179,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments
 win-180,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-29 15:52,dbb89a53e5,8.81,5,2026-12-29 16:16,fc02f73db0,9.09,kept
 win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-29 16:31,778f46c639,9.68,0,2026-12-29 16:32,b6036dfd80,9.68,undone
 win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
-win-300,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-29 18:38,e08bed22be,4.51,,,,,open
+win-300,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-29 18:38,e08bed22be,4.51,6,2026-12-29 19:50,67f5c440f1,5.25,kept
