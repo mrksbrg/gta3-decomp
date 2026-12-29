@@ -64,3 +64,4 @@ win-174,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:
 win-175,src/core/FrontEndControls.cpp,smell Code Duplication,2026-12-29 13:27,504eed3530,8.54,2,2026-12-29 13:31,88d353be59,8.81,kept
 win-176,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:32,b35c27569f,9.84,2,2026-12-29 13:40,9db9249b5f,10.0,kept
 win-177,src/peds/PlayerTarget.cpp,smell Bumpy Road Ahead,2026-12-29 14:07,af245cb7a2,9.84,2,2026-12-29 14:13,cf2bc81100,9.38,undone
+win-178,src/peds/PlayerTarget.cpp,smell Bumpy Road Ahead,2026-12-29 14:20,053aa3866d,9.84,,,,,open
