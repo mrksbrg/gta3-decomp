@@ -241,6 +241,26 @@ ReleaseKey(const LPARAM &lParam, const WPARAM &wParam)
 		_InputTranslateShiftKeyUpDown(&ks);
 }
 
+static void
+SetNewWindowSize(HWND window, LPARAM lParam)
+{
+	RECT			   *newPos = (LPRECT) lParam;
+	RECT				rect;
+
+	/* redraw window */
+
+	RedrawPlayingGame();
+
+	/* Manually resize window */
+	rect.left = rect.top = 0;
+	rect.bottom = newPos->bottom - newPos->top;
+	rect.right = newPos->right - newPos->left;
+
+	SetWindowPos(window, HWND_TOP, rect.left, rect.top,
+				 (rect.right - rect.left),
+				 (rect.bottom - rect.top), SWP_NOMOVE);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -277,21 +297,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			 * as this can be disabled by the user, then if there is not enough 
 			 * memory things don't work.
 			 */
-			RECT			   *newPos = (LPRECT) lParam;
-			RECT				rect;
-
-			/* redraw window */
-
-			RedrawPlayingGame();
-
-			/* Manually resize window */
-			rect.left = rect.top = 0;
-			rect.bottom = newPos->bottom - newPos->top;
-			rect.right = newPos->right - newPos->left;
-
-			SetWindowPos(window, HWND_TOP, rect.left, rect.top,
-						 (rect.right - rect.left),
-						 (rect.bottom - rect.top), SWP_NOMOVE);
+			SetNewWindowSize(window, lParam);
 
 			return 0L;
 		}
