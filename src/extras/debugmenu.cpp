@@ -912,6 +912,15 @@ GoBackToParentMenu(void)
 }
 
 static void
+ProcessInputOfVars(void)
+{
+	if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
+		((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
+	if(IsVarSelectedAwayFromMouse())
+		((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
+}
+
+static void
 ProcessActiveEntry(void)
 {
 	if(KEYJUSTDOWN(rsENTER)){
@@ -919,10 +928,7 @@ ProcessActiveEntry(void)
 	}else if(KEYJUSTDOWN(rsBACKSP)){
 		GoBackToParentMenu();
 	}else{
-		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
-			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
-		if(IsVarSelectedAwayFromMouse())
-			((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
+		ProcessInputOfVars();
 	}
 }
 
