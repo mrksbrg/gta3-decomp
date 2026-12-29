@@ -318,6 +318,33 @@ HasNoSteeringAnim(CPed *ped)
 	return ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE || !ped->m_pMyVehicle->pDriver->IsPlayer();
 }
 
+static void
+TurnSteeringWheel(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (steerAngle <= 0.0f) {
+		if (lDriveAssoc)
+			lDriveAssoc->blendAmount = 0.0f;
+
+		if (rDriveAssoc)
+			rDriveAssoc->blendAmount = Clamp(steerAngle * -100.0f / 61.0f, 0.0f, 1.0f);
+		else if (ped->m_pMyVehicle->bLowVehicle)
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT_LO);
+		else
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT);
+
+	} else {
+		if (rDriveAssoc)
+			rDriveAssoc->blendAmount = 0.0f;
+
+		if (lDriveAssoc)
+			lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
+		else if (ped->m_pMyVehicle->bLowVehicle)
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
+		else
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+	}
+}
+
 static bool
 ActInState(CPed *ped)
 {
@@ -456,27 +483,8 @@ ActInState(CPed *ped)
 					if (rDriveAssoc)
 						rDriveAssoc->blendAmount = 0.0f;
 
-				} else if (steerAngle <= 0.0f) {
-					if (lDriveAssoc)
-						lDriveAssoc->blendAmount = 0.0f;
-
-					if (rDriveAssoc)
-						rDriveAssoc->blendAmount = Clamp(steerAngle * -100.0f / 61.0f, 0.0f, 1.0f);
-					else if (ped->m_pMyVehicle->bLowVehicle)
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT_LO);
-					else
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT);
-
 				} else {
-					if (rDriveAssoc)
-						rDriveAssoc->blendAmount = 0.0f;
-
-					if (lDriveAssoc)
-						lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
-					else if (ped->m_pMyVehicle->bLowVehicle)
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
-					else
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+					TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 				}
 
 				if (lbAssoc)
