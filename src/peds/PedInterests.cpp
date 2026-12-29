@@ -340,6 +340,13 @@ InvestigateAttractor(CPed *ped, C2dEffect *effect, const CVector2D &effectPos, f
 	}
 }
 
+static int
+GetFirstSector(int sector)
+{
+	if (sector < 0) sector = 0;
+	return sector;
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -355,10 +362,8 @@ CPed::LookForInterestingNodes(void)
 	bool found = false;
 	uint8 randVal = CGeneral::GetRandomNumber() % 256;
 
-	int minX = CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST);
-	if (minX < 0) minX = 0;
-	int minY = CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST);
-	if (minY < 0) minY = 0;
+	int minX = GetFirstSector(CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
+	int minY = GetFirstSector(CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
 	int maxX = CWorld::GetSectorIndexX(GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
 #ifdef FIX_BUGS
 	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
