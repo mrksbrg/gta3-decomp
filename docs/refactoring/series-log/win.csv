@@ -128,3 +128,4 @@ win-343,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_Se
 win-344,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 19:54,e4b7458e2b,9.68,1,2026-12-29 19:58,6e70983439,9.68,undone
 win-345,src/save/PCSave.cpp,function C_PcSave::PopulateSlotInfo,2026-12-29 19:58,3e028d5b12,9.22,2,2026-12-29 20:04,8e7933db6d,8.85,undone
 win-346,src/core/StreamingConvertObject.cpp,function CStreaming::ConvertBufferToObject,2026-12-29 20:04,355347cd31,9.36,0,2026-12-29 20:09,537b46c759,9.36,undone
+win-347,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-12-29 20:10,2b46297812,8.25,,,,,open
