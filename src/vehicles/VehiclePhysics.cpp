@@ -125,6 +125,14 @@ FindTractionLoss(CVehicle *veh, bool bAlreadySkidding)
 	return bAlreadySkidding ? 1.0f : veh->pHandling->fTractionLoss;
 }
 
+static void
+CutThrustWhenBraking(float brake, bool &bBraking, float &thrust)
+{
+	bBraking = brake != 0.0f;
+	if(bBraking)
+		thrust = 0.0f;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -142,9 +150,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 	float fwd = 0.0f;
 	float right = 0.0f;
 
-	bBraking = brake != 0.0f;
-	if(bBraking)
-		thrust = 0.0f;
+	CutThrustWhenBraking(brake, bBraking, thrust);
 	bDriving = thrust != 0.0f;
 
 	float contactSpeedFwd = DotProduct(wheelContactSpeed, wheelFwd);
