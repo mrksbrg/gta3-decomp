@@ -9,7 +9,8 @@ namespace harness {
 
 // "rampages": one rampage after another starts, for every weapon, with one model or any to hit, with and without a limit
 // in time, with the messages of the game itself or those of a script. Kills are reported to it that count and some that do
-// not, so it is passed or fails. The pad shakes as it does near a blast or a train.
+// not, so it is passed or fails. The pad shakes as it does near a blast or a train. The player stands still: a shot with
+// the mouse camera and no target reads an unset variable of the game (suspected-bugs.md), so plays would differ.
 
 bool gRampages;
 
@@ -66,7 +67,20 @@ StartRampage(const Rampage &rampage)
 		rampage.model < 0 ? rampage.model : MI_GANG01, MI_GANG02, MI_P_MAN1, rampage.standard, rampage.headshot);
 }
 
-// A kill with each weapon in turn, and in between a car that is blown up.
+// what counts for a rampage as well as its own weapon
+static eWeaponType
+OtherWeaponOf(int32 weapon)
+{
+	switch(weapon){
+	case WEAPONTYPE_UZI: return WEAPONTYPE_UZI_DRIVEBY;
+	case WEAPONTYPE_RUNOVERBYCAR: return WEAPONTYPE_RAMMEDBYCAR;
+	case WEAPONTYPE_RAMMEDBYCAR: return WEAPONTYPE_RUNOVERBYCAR;
+	case WEAPONTYPE_MOLOTOV: return WEAPONTYPE_FLAMETHROWER;
+	default: return WEAPONTYPE_EXPLOSION;
+	}
+}
+
+// A kill with each weapon in turn, or with one that counts, and in between a car that is blown up.
 static void
 ReportKill(int32 turn)
 {
@@ -74,7 +88,8 @@ ReportKill(int32 turn)
 	if(turn % 5 == 4 && gBlownCar)
 		CDarkel::RegisterCarBlownUpByPlayer(gBlownCar);
 	else if(victim)
-		CDarkel::RegisterKillByPlayer(victim, (eWeaponType)(turn * 3 % (WEAPONTYPE_UNIDENTIFIED + 1)), turn % 4 == 1);
+		CDarkel::RegisterKillByPlayer(victim, turn & 1 ? OtherWeaponOf(aRampages[ViewFrame() / RAMPAGE_FRAMES % ARRAY_SIZE(aRampages)].weapon) :
+			(eWeaponType)(turn * 3 % (WEAPONTYPE_UNIDENTIFIED + 1)), turn % 4 == 1);
 	if(turn % 6 == 5 && victim)
 		CDarkel::RegisterKillNotByPlayer(victim, WEAPONTYPE_FALL);
 }
@@ -90,7 +105,10 @@ ShakePad(int32 turn)
 	switch(turn % 3){
 	case 0: pad->StartShake(60 + turn % 5 * 20, turn % 4 * 50); break;
 	case 1: pad->StartShake_Distance(80, turn % 4 * 60, eye.x + away, eye.y, eye.z); break;
-	case 2: pad->StartShake_Train(eye.x, eye.y - away); break;
+	case 2:
+		pad->StartShake(turn % 2 ? 50 : 120, 90);
+		pad->StartShake_Train(eye.x, eye.y - away);
+		break;
 	}
 	CMenuManager::m_PrefsUseVibration = wanted;
 }
@@ -109,7 +127,8 @@ HashRampage(CPlayerPed *player)
 	gYardHash.I32(CStats::PeopleKilledByOthers);
 	gYardHash.I32(CStats::PedsKilledOfThisType[PEDTYPE_CRIMINAL]);
 	gYardHash.I32(player->m_nSelectedWepSlot);
-	gYardHash.I32(player->GetWeapon()->m_nAmmoTotal);
+	for(int32 i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++)
+		gYardHash.I32(player->GetWeapon(i).m_nAmmoTotal);
 	gYardHash.I32(CPad::GetPad(0)->ShakeDur);
 	gYardHash.I32(CPad::GetPad(0)->ShakeFreq);
 }
@@ -130,6 +149,8 @@ UpdateRampages(void)
 		ReportKill(ViewFrame() / KILL_EVERY);
 	if(frame % KILL_EVERY == 3)
 		ShakePad(ViewFrame() / KILL_EVERY);
+	if(turn % 9 == 2 && frame == 90)
+		CDarkel::ResetOnPlayerDeath();
 	if(turn % 5 == 4 && frame == RAMPAGE_FRAMES - 1)
 		CDarkel::ResetModelsKilledByPlayer();
 	HashRampage(player);

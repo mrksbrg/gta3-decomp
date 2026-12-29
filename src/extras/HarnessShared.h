@@ -445,6 +445,7 @@ void UpdateWidgets(void);
 extern bool gTexts;
 void UpdateTexts(void);
 void HoldDrawing(bool hold);
+void ForgetPictures(void);
 extern bool gMessages;
 void SendMessages(void);
 extern bool gDebugMenu;

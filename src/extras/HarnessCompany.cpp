@@ -76,24 +76,49 @@ FindSoftGround(CPlayerPed *player)
 static void
 RemoveRide(CPlayerPed *player)
 {
+	StepOut();
+	player->Teleport(gOnRoad);
 	if(gCompanion)
 		CPopulation::RemovePed(gCompanion);
-	if(gRideCar && player->m_pMyVehicle != gRideCar){
+	if(gRideCar){
 		CWorld::Remove(gRideCar);
 		delete gRideCar;
 	}
+}
+
+static CVehicle*
+SpawnCarNear(int32 model, const CVector &pos)
+{
+	CVehicle *car = SpawnParkedCar(model, pos);
+	for(int32 i = 0; i < 24 && car == nil; i++){
+		float angle = i % 8 * (TWOPI/8.0f), dist = 4.0f + 3.0f*(i / 8);
+		car = SpawnParkedCar(model, pos + CVector(dist*Cos(angle), dist*Sin(angle), 0.0f));
+	}
+	return car;
+}
+
+static CPed*
+SpawnCompanion(CPlayerPed *player)
+{
+	CPed *ped = nil;
+	for(int32 i = 0; i < 12 && ped == nil; i++)
+		ped = SpawnPed(PEDTYPE_PROSTITUTE, MI_PROSTITUTE, PlaceAround(player, 4.0f + i / 6 * 3.0f, 1.0f + i));
+	return ped;
 }
 
 static void
 StartRide(CPlayerPed *player, const Ride &ride)
 {
 	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
-	Remember(gRideCar, SpawnParkedCar(ride.car, ride.offRoad ? gOffRoad : gOnRoad));
-	Remember(gCompanion, SpawnPed(PEDTYPE_PROSTITUTE, MI_PROSTITUTE, PlaceAround(player, 5.0f, 1.0f)));
+	Remember(gRideCar, SpawnCarNear(ride.car, ride.offRoad ? gOffRoad : gOnRoad));
+	Remember(gCompanion, SpawnCompanion(player));
 	if(gRideCar == nil || gCompanion == nil)
 		return;
 	if(ride.isDriver)
+	{
+		player->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, gRideCar);
 		player->WarpPedIntoCar(gRideCar);
+	}
 	else
 		gRideCar->SetUpDriver();
 	if(gRideCar->AddPassenger(gCompanion)){

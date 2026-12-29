@@ -197,6 +197,16 @@ HeldIndexed(rw::PrimitiveType, void*, int32, void*, int32)
 
 #endif
 
+// after pictures were loaded in the middle of a frame: a new one may lie where another one was
+void
+ForgetPictures(void)
+{
+#ifdef LIBRW
+	gRasterNames.clear();
+	gRasterNamesNew = false;
+#endif
+}
+
 // While it is held, what is drawn in 2D goes into the hashes, but not to the screen: there is no camera to draw with.
 void
 HoldDrawing(bool hold)

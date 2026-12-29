@@ -70,6 +70,9 @@ PutMark(wchar *text)
 static wchar
 TextSign(void)
 {
+	static const wchar punctuation[] = { ',', '>', '!', 0x99, '?', ':' }; // where a Japanese line may not begin
+	if(AreLettersJapanese() && OneIn(8))
+		return punctuation[GenRange(0, ARRAY_SIZE(punctuation) - 1)];
 	if(!OneIn(5))
 		return GenRange('a', 'z');
 	return OneIn(2) ? GenRange(33, 125) : GenRange(127, 220);
@@ -140,9 +143,19 @@ HashText(const wchar *text)
 		gTextHash.U32(text[i]);
 }
 
+// The game does not check whether its table of widths goes that far.
+static bool
+HasWidth(wchar letter)
+{
+	return letter < 193 || AreLettersJapanese() && (CFont::Details.style == FONT_JAPANESE || CFont::Details.style == FONT_PAGER);
+}
+
 static void
 MeasureText(float x, float y, wchar *text)
 {
+	for(int32 i = 0; i < 8 && text[i] >= ' '; i++)
+		if(HasWidth(text[i] - ' '))
+			gTextHash.F(CFont::GetCharacterWidth(text[i] - ' '));
 	gTextHash.F(CFont::GetStringWidth(text, false));
 	gTextHash.F(CFont::GetStringWidth(text, true));
 	gTextHash.I32(CFont::GetNumberLines(x, y, text));
@@ -192,8 +205,12 @@ UpdateTexts(void)
 	HoldDrawing(true);
 	CFont::DrawFonts(); // what the game still had to print
 	if(gFrame % LETTERS_FRAMES == 0){
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil); // the pictures in use are about to go
 		LoadLetters(gFrame / LETTERS_FRAMES);
 		LoadButtonPictures(gFrame / LETTERS_FRAMES);
+		CSprite2d::InitPerFrame(); // it still holds the old pictures
+		CFont::InitPerFrame();
+		ForgetPictures();
 	}
 	for(int32 i = 0; i < TEXTS_A_FRAME; i++)
 		MeasureAndPrint();

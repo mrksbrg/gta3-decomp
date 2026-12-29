@@ -19,12 +19,16 @@ static const uint8 aSights[] = {
 	CCam::MODE_ROCKETLAUNCHER_RUNABOUT, CCam::MODE_SNIPER_RUNABOUT, CCam::MODE_1STPERSON_RUNABOUT
 };
 
+static int32 gAimTurn;
+
 static void
 StartSight(int32 turn)
 {
 	int32 mode = aSights[turn % ARRAY_SIZE(aSights)];
 	DebugCamMode = mode;
-	TheCamera.PlayerWeaponMode.Mode = mode;
+	TheCamera.PlayerWeaponMode.Mode = mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ? CCam::MODE_SYPHON : mode;
+	TheCamera.Cams[TheCamera.ActiveCam].ResetStatics = true;
+	gAimTurn = turn;
 	CPad::GetPad(0)->Mode = turn / 2 % 4;
 	TurnPlayer(DEGTORAD(70.0f)*turn);
 }
@@ -34,7 +38,7 @@ static void
 MoveAim(int32 frame)
 {
 	CVector pos = FindPlayerCoors();
-	float angle = DEGTORAD(3.0f)*frame;
+	float angle = DEGTORAD(3.0f)*frame + DEGTORAD(100.0f)*gAimTurn;
 	TheCamera.m_cvecAimingTargetCoors = pos + CVector(9.0f*Cos(angle), 9.0f*Sin(angle), 2.0f*Sin(angle*0.7f));
 }
 
@@ -58,6 +62,10 @@ UpdateSights(void)
 	int32 frame = ViewFrame();
 	if(frame < 0 || LivingPlayer() == nil)
 		return;
+	if(frame == 0){
+		ControlsManager.SetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN, rsMOUSEWHEELUPBUTTON);
+		ControlsManager.SetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT, rsMOUSEWHEELDOWNBUTTON);
+	}
 	if(frame % SIGHT_FRAMES == 0)
 		StartSight(frame / SIGHT_FRAMES);
 	MoveAim(frame);
@@ -78,10 +86,19 @@ MoveMouse(CControllerState&, CMouseControllerState &mouse, int32 turn)
 }
 
 static void
-TurnWheel(CControllerState&, CMouseControllerState &mouse, int32 turn)
+LookDown(CControllerState&, CMouseControllerState &mouse, int32)
+{
+	mouse.y = -150.0f;
+}
+
+// The game also asks the buttons for the zoom when the wheel turns.
+static void
+TurnWheel(CControllerState &pad, CMouseControllerState &mouse, int32 turn)
 {
 	mouse.WHEELUP = turn % 3 != 0;
 	mouse.WHEELDN = !mouse.WHEELUP;
+	pad.Square = mouse.WHEELUP ? 255 : 0;
+	pad.Cross = mouse.WHEELDN ? 255 : 0;
 }
 
 static void
@@ -110,7 +127,7 @@ PushCross(CControllerState &pad, CMouseControllerState&, int32 turn)
 void
 GenSightsFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
-	static void (*const ways[])(CControllerState &pad, CMouseControllerState &mouse, int32 turn) = { MoveMouse, PressZoom, PushSticks, TurnWheel, PushCross };
+	static void (*const ways[])(CControllerState &pad, CMouseControllerState &mouse, int32 turn) = { MoveMouse, PressZoom, PushSticks, TurnWheel, PushCross, LookDown, TurnWheel };
 	int32 frame = ViewFrame();
 	if(frame >= 0)
 		ways[frame / SIGHT_WAY_FRAMES % ARRAY_SIZE(ways)](pad, mouse, frame / 3);
