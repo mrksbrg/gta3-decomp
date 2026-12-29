@@ -218,6 +218,13 @@ StartDoublingBack(CPed *ped)
 #endif
 }
 
+static void
+StartWaitingForLights(CPed *ped)
+{
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -230,8 +237,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 
 	switch (state) {
 		case WAITSTATE_TRAFFIC_LIGHTS:
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
-			SetMoveState(PEDMOVE_STILL);
+			StartWaitingForLights(this);
 			break;
 		case WAITSTATE_CROSS_ROAD:
 			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 1000;
