@@ -1019,37 +1019,6 @@ UseSizesForGerman(void)
 	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
 }
 
-static void
-UseSizesForItalian(void)
-{
-	MENU_TEXT_SIZE_X = 0.574f;
-	MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
-
-	BUTTONTAB_TEXT_SIZE_X = 0.32f;
-	BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
-
-	BUTTONTAB_TEXT_X_SCALES[0] = 0.86f;
-	PANEL_TEXT_X_SCALES[1] = 0.9f;
-
-	CONTR_DESCR_NEW_TEXTSCALE.x = 0.385f;
-	CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
-
-	CONFIGS_NEW_TEXTSCALE.x = 0.42f;
-	CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
-
-	AUDIO_OUTPUT_POS.x = 10.0f;
-	AUDIO_OUTPUT_POS.y = 0.0f;
-
-	AUDIO_RSTATION_POS.x = 194.0f;
-	AUDIO_RSTATION_POS.y = 0.0f;
-
-	DISPLAY_BRIGHTNESS_POS.x = 10.0f;
-	DISPLAY_BRIGHTNESS_POS.y = 0.0f;
-
-	MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
-	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
-}
-
 void
 CMenuManager::InitialiseChangedLanguageSettings(void)
 {
@@ -1099,7 +1068,32 @@ CMenuManager::InitialiseChangedLanguageSettings(void)
 
 			case LANGUAGE_ITALIAN:
 			{
-				UseSizesForItalian();
+				MENU_TEXT_SIZE_X = 0.574f;
+				MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
+
+				BUTTONTAB_TEXT_SIZE_X = 0.32f;
+				BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
+
+				BUTTONTAB_TEXT_X_SCALES[0] = 0.86f;
+				PANEL_TEXT_X_SCALES[1] = 0.9f;
+
+				CONTR_DESCR_NEW_TEXTSCALE.x = 0.385f;
+				CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
+
+				CONFIGS_NEW_TEXTSCALE.x = 0.42f;
+				CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
+
+				AUDIO_OUTPUT_POS.x = 10.0f;
+				AUDIO_OUTPUT_POS.y = 0.0f;
+
+				AUDIO_RSTATION_POS.x = 194.0f;
+				AUDIO_RSTATION_POS.y = 0.0f;
+
+				DISPLAY_BRIGHTNESS_POS.x = 10.0f;
+				DISPLAY_BRIGHTNESS_POS.y = 0.0f;
+
+				MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
+				MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
 
 				break;
 			}
