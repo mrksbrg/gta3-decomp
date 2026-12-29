@@ -268,12 +268,9 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 {
 	CBaseModelInfo *collidingModel = CModelInfo::GetModelInfo(collidingEnt->GetModelIndex());
 	CColModel *collidingCol = collidingModel->GetColModel();
-	if (CanWalkAroundObstacle(collidingEnt, collidingCol)) {
-
-		if (!IsPlayer()) {
-			SetDirectionToWalkAroundObject(collidingEnt);
-			return;
-		}
+	if (CanWalkAroundObstacle(collidingEnt, collidingCol) && !IsPlayer()) {
+		SetDirectionToWalkAroundObject(collidingEnt);
+		return;
 	}
 	if (IsPlayer()) {
 		bHitSomethingLastFrame = true;
@@ -296,9 +293,8 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 	if (IsWalkingToSomebody(this)) {
 
 		MeetObstacleOnWayToTarget(this, collidingEnt, neededTurn);
-	} else {
-		if (GoOnAfterCollision(this, collidingEnt, neededTurn, oldDestRot))
-			return;
+	} else if (GoOnAfterCollision(this, collidingEnt, neededTurn, oldDestRot)) {
+		return;
 	}
 
 	if (m_nPedState != PED_WANDER_PATH && m_nPedState != PED_FLEE_ENTITY)
