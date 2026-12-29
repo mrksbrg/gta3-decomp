@@ -2057,3 +2057,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,CMenuManager::DisplayHelperText,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::DisplayHelperText,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,FadeHelperText,src/core/FrontendMessages.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendMessages.cpp:67 is behind an #if and in another function now: #ifndef FIX_BUGS. Other settings do not prove it either: not the same code in src/core/FrontendMessages.cpp with FIX_BUGS off: LastFlash in AdvanceHelperTextFade is new; LastFlash in FadeHelperText is gone; CMenuManager::DisplayHelperText differs; nor by its text: src/core/FrontendMessages.cpp FadeHelperText: did `do static static uint32 LastFlash = 0`, now `test menu -> m_nHelperTextMsgId == 0`"
+2026-12-29,,E,CMenuManager::DisplayHelperText,src/core/Frontend.h src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,

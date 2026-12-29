@@ -80,6 +80,16 @@ FadeHelperText(CMenuManager *menu, int32 &alpha)
 }
 
 void
+CMenuManager::DisplayHelpForArrowKeys(void)
+{
+	int action = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
+	if (ChangesWithArrowKeys(action)) {
+		CFont::SetColor(CRGBA(255, 255, 255, 255));
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(HELPER_TEXT_LEFT_MARGIN), SCREEN_SCALE_FROM_BOTTOM(HELPER_TEXT_BOTTOM_MARGIN), TheText.Get("FET_MIG"));
+	}
+}
+
+void
 CMenuManager::DisplayHelperText()
 {
 	// there was a unused static bool
@@ -91,14 +101,8 @@ CMenuManager::DisplayHelperText()
 	// TODO: name this cases?
 	switch (m_nHelperTextMsgId) {
 		case 0:
-		{
-			int action = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			if (ChangesWithArrowKeys(action)) {
-				CFont::SetColor(CRGBA(255, 255, 255, 255));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(HELPER_TEXT_LEFT_MARGIN), SCREEN_SCALE_FROM_BOTTOM(HELPER_TEXT_BOTTOM_MARGIN), TheText.Get("FET_MIG"));
-			}
+			DisplayHelpForArrowKeys();
 			break;
-		}
 		case 1:
 			CFont::SetColor(CRGBA(255, 255, 255, 255));
 			CFont::PrintString(MENU_X_LEFT_ALIGNED(HELPER_TEXT_LEFT_MARGIN), SCREEN_SCALE_FROM_BOTTOM(HELPER_TEXT_BOTTOM_MARGIN), TheText.Get("FET_APP"));
