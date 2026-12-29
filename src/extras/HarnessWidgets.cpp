@@ -259,38 +259,24 @@ WidgetPage(int32 round)
 	return round % 2 ? gMovePage.Get() : gPage.Get();
 }
 
-static void
-BuildWidgets(int32 round)
+enum { NUM_WIDGETS = 8 };
+
+// the way from this widget to the others on the page
+static FEC_MOVETAB
+MovesOnPage(int32 first, int32 num)
 {
-	BuildPicture();
-	BuildChoice();
-	BuildPictured();
-	BuildTwoLines();
-	BuildOnOff();
-	BuildSlider();
-	BuildLines();
-	gDummy.New();
-	CMenuBase *widgets[] = { gPicture.Get(), gChoice.Get(), gPictured.Get(), gTwoLines.Get(), gOnOff.Get(), gSlider.Get(), gLines.Get(), gDummy.Get() };
-	gPage.New();
-	gMovePage.New();
-	int32 first = GenRange(0, ARRAY_SIZE(widgets) - 1), num = GenRange(0, 9) == 0 ? 12 : GenRange(3, 8);
-	for(int32 i = 0; i < num; i++){
-		CMenuBase *widget = widgets[(first + i) % ARRAY_SIZE(widgets)];
-		float x = WidgetPos();
-		widget->SetPosition(x, WidgetPos());
-		widget->m_bTwoState = Half();
-		if(round % 2){
-			FEC_MOVETAB moves = WidgetMoves(Min(num, (int32)NUM_PAGE_WIDGETS));
-			// a picture cannot be active, so nothing leads there directly
-			int8 *way[] = { &moves.right, &moves.left, &moves.down, &moves.up };
-			for(int32 n = 0; n < ARRAY_SIZE(way); n++)
-				if(*way[n] >= 0 && (first + *way[n]) % ARRAY_SIZE(widgets) == 0)
-					*way[n] = -1;
-			gWidgetHash.U32(gMovePage.Get()->AddMenu(widget, &moves));
-		}else
-			gWidgetHash.U32(gPage.Get()->AddMenu(widget));
-	}
-	CMenuPage *page = WidgetPage(round);
+	FEC_MOVETAB moves = WidgetMoves(Min(num, (int32)NUM_PAGE_WIDGETS));
+	// a picture cannot be active, so nothing leads there directly
+	int8 *way[] = { &moves.right, &moves.left, &moves.down, &moves.up };
+	for(int32 n = 0; n < ARRAY_SIZE(way); n++)
+		if(*way[n] >= 0 && (first + *way[n]) % NUM_WIDGETS == 0)
+			*way[n] = -1;
+	return moves;
+}
+
+static void
+SetUpPage(CMenuPage *page)
+{
 	if(Often()){
 		bool drop = Often();
 		CRGBA colour = WidgetColour();
@@ -302,30 +288,67 @@ BuildWidgets(int32 round)
 }
 
 static void
+PutWidgetsOnPage(int32 round)
+{
+	CMenuBase *widgets[NUM_WIDGETS] = { gPicture.Get(), gChoice.Get(), gPictured.Get(), gTwoLines.Get(), gOnOff.Get(), gSlider.Get(), gLines.Get(), gDummy.Get() };
+	int32 first = GenRange(0, NUM_WIDGETS - 1), num = GenRange(0, 9) == 0 ? 12 : GenRange(3, 8);
+	for(int32 i = 0; i < num; i++){
+		CMenuBase *widget = widgets[(first + i) % NUM_WIDGETS];
+		float x = WidgetPos();
+		widget->SetPosition(x, WidgetPos());
+		widget->m_bTwoState = Half();
+		if(round % 2){
+			FEC_MOVETAB moves = MovesOnPage(first, num);
+			gWidgetHash.U32(gMovePage.Get()->AddMenu(widget, &moves));
+		}else
+			gWidgetHash.U32(gPage.Get()->AddMenu(widget));
+	}
+}
+
+static void
+BuildWidgets(int32 round)
+{
+	BuildPicture();
+	BuildChoice();
+	BuildPictured();
+	BuildTwoLines();
+	BuildOnOff();
+	BuildSlider();
+	BuildLines();
+	gDummy.New();
+	gPage.New();
+	gMovePage.New();
+	PutWidgetsOnPage(round);
+	SetUpPage(WidgetPage(round));
+}
+
+static void (*const aPageMoves[])(CMenuPage *page) = {
+	[](CMenuPage *page) { page->GoPrev(); },
+	[](CMenuPage *page) { page->GoNext(); },
+	[](CMenuPage *page) { page->GoLeft(); },
+	[](CMenuPage *page) { page->GoRight(); },
+	[](CMenuPage *page) { page->GoUp(); },
+	[](CMenuPage *page) { page->GoDown(); },
+	[](CMenuPage *page) { page->GoLeftStill(); },
+	[](CMenuPage *page) { page->GoRightStill(); },
+	[](CMenuPage *page) { page->GoUpStill(); },
+	[](CMenuPage *page) { page->GoDownStill(); },
+	[](CMenuPage *page) { page->SelectDefaultCancelAction(); },
+	[](CMenuPage *page) { page->SelectCurrentOptionUnderCursor(); },
+	[](CMenuPage *page) { page->GoUpMenuOnPage(); },
+	[](CMenuPage *page) { page->GoDownMenuOnPage(); },
+	[](CMenuPage *page) { page->GoLeftMenuOnPage(); },
+	[](CMenuPage *page) { page->GoRightMenuOnPage(); },
+	[](CMenuPage *page) { page->ActiveMenuTwoState_SelectNextPosition(); },
+	[](CMenuPage *page) { page->m_pCurrentControl->SetMenuSelection(GenRange(0, 40)); },
+	[](CMenuPage *page) { page->m_pCurrentControl->ActivateMenu(Half()); },
+	[](CMenuPage *page) { page->m_pCurrentControl->GoLast(); },
+};
+
+static void
 MoveOnPage(CMenuPage *page)
 {
-	switch(GenRange(0, 19)){
-	case 0: page->GoPrev(); break;
-	case 1: page->GoNext(); break;
-	case 2: page->GoLeft(); break;
-	case 3: page->GoRight(); break;
-	case 4: page->GoUp(); break;
-	case 5: page->GoDown(); break;
-	case 6: page->GoLeftStill(); break;
-	case 7: page->GoRightStill(); break;
-	case 8: page->GoUpStill(); break;
-	case 9: page->GoDownStill(); break;
-	case 10: page->SelectDefaultCancelAction(); break;
-	case 11: page->SelectCurrentOptionUnderCursor(); break;
-	case 12: page->GoUpMenuOnPage(); break;
-	case 13: page->GoDownMenuOnPage(); break;
-	case 14: page->GoLeftMenuOnPage(); break;
-	case 15: page->GoRightMenuOnPage(); break;
-	case 16: page->ActiveMenuTwoState_SelectNextPosition(); break;
-	case 17: page->m_pCurrentControl->SetMenuSelection(GenRange(0, 40)); break;
-	case 18: page->m_pCurrentControl->ActivateMenu(Half()); break;
-	case 19: page->m_pCurrentControl->GoLast(); break;
-	}
+	aPageMoves[GenRange(0, ARRAY_SIZE(aPageMoves) - 1)](page);
 }
 
 static void

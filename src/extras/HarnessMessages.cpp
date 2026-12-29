@@ -58,6 +58,18 @@ SendPadButton(int32 i)
 	RsPadEventHandler(down ? rsPADBUTTONDOWN : rsPADBUTTONUP, &status);
 }
 
+static void
+SendNext(int32 frame)
+{
+	int32 keys = KEY_CODES * KEY_WAYS * KEY_FRAMES, i = frame % (keys + 16 * PAD_WAYS * PAD_FRAMES);
+	if(i >= keys){
+		SendPadButton(i - keys);
+		return;
+	}
+	CPad::m_bMapPadOneToPadTwo = i / KEY_FRAMES % KEY_WAYS == 1 || i / KEY_FRAMES / KEY_WAYS % 2 == 1;
+	SendKey(FIRST_KEY + i / KEY_FRAMES / KEY_WAYS, i / KEY_FRAMES % KEY_WAYS, i % KEY_FRAMES == 0);
+}
+
 void
 SendMessages(void)
 {
@@ -66,14 +78,8 @@ SendMessages(void)
 	gAnswers = 1469598103934665603ULL;
 	if(FrontEndMenuManager.m_bMenuActive && frame % 8 == 0) // Esc opened it
 		FrontEndMenuManager.RequestFrontEndShutDown();
-	if(frame >= 0){
-		int32 keys = KEY_CODES * KEY_WAYS * KEY_FRAMES, i = frame % (keys + 16 * PAD_WAYS * PAD_FRAMES);
-		if(i < keys){
-			CPad::m_bMapPadOneToPadTwo = i / KEY_FRAMES % KEY_WAYS == 1 || i / KEY_FRAMES / KEY_WAYS % 2 == 1;
-			SendKey(FIRST_KEY + i / KEY_FRAMES / KEY_WAYS, i / KEY_FRAMES % KEY_WAYS, i % KEY_FRAMES == 0);
-		}else
-			SendPadButton(i - keys);
-	}
+	if(frame >= 0)
+		SendNext(frame);
 	gKeys = CPad::TempKeyState;
 	AddAnswer(&gKeys, sizeof(gKeys));
 	for(int32 i = 0; i < 2; i++){
@@ -96,19 +102,27 @@ static struct
 
 static void CountCall(void) { aNumbers[0].calls++; }
 
+struct NumberRange
+{
+	int32 step, min, max;
+};
+
 static void
 AddNumbers(const char *page, int32 n, bool wrap, const char **names)
 {
+	static const NumberRange plain[] = { { 60, -128, 127 }, { 9000, -32768, 32767 }, { 30, 0, 100 }, { 30, 0, 100 },
+		{ 70, 0, 255 }, { 20000, 0, 65535 }, { 30, 0, 100 }, { 30, 0, 100 } };
+	static const NumberRange named[] = { { 1, 0, 3 }, { 1, 0, 3 }, { 1, 0, 3 }, { 1, 0, 3 }, { 1, 0, 3 }, { 1, 0, 3 }, { 1, 0, 3 }, { 1, 0, 3 } };
+	const NumberRange *r = names ? named : plain;
 	MenuEntry *e[10];
-	int32 most = names ? 3 : 100;
-	e[0] = DebugMenuAddInt8(page, "int8", &aNumbers[n].i8, CountCall, names ? 1 : 60, names ? 0 : -128, names ? most : 127, names);
-	e[1] = DebugMenuAddInt16(page, "int16", &aNumbers[n].i16, nil, names ? 1 : 9000, names ? 0 : -32768, names ? most : 32767, names);
-	e[2] = DebugMenuAddInt32(page, "int32", &aNumbers[n].i32, CountCall, names ? 1 : 30, 0, most, names);
-	e[3] = DebugMenuAddInt64(page, "int64", &aNumbers[n].i64, nil, names ? 1 : 30, 0, most, names);
-	e[4] = DebugMenuAddUInt8(page, "uint8", &aNumbers[n].u8, CountCall, names ? 1 : 70, 0, names ? most : 255, names);
-	e[5] = DebugMenuAddUInt16(page, "uint16", &aNumbers[n].u16, nil, names ? 1 : 20000, 0, names ? most : 65535, names);
-	e[6] = DebugMenuAddUInt32(page, "uint32", &aNumbers[n].u32, CountCall, names ? 1 : 30, 0, most, names);
-	e[7] = DebugMenuAddUInt64(page, "uint64", &aNumbers[n].u64, nil, names ? 1 : 30, 0, most, names);
+	e[0] = DebugMenuAddInt8(page, "int8", &aNumbers[n].i8, CountCall, r[0].step, r[0].min, r[0].max, names);
+	e[1] = DebugMenuAddInt16(page, "int16", &aNumbers[n].i16, nil, r[1].step, r[1].min, r[1].max, names);
+	e[2] = DebugMenuAddInt32(page, "int32", &aNumbers[n].i32, CountCall, r[2].step, r[2].min, r[2].max, names);
+	e[3] = DebugMenuAddInt64(page, "int64", &aNumbers[n].i64, nil, r[3].step, r[3].min, r[3].max, names);
+	e[4] = DebugMenuAddUInt8(page, "uint8", &aNumbers[n].u8, CountCall, r[4].step, r[4].min, r[4].max, names);
+	e[5] = DebugMenuAddUInt16(page, "uint16", &aNumbers[n].u16, nil, r[5].step, r[5].min, r[5].max, names);
+	e[6] = DebugMenuAddUInt32(page, "uint32", &aNumbers[n].u32, CountCall, r[6].step, r[6].min, r[6].max, names);
+	e[7] = DebugMenuAddUInt64(page, "uint64", &aNumbers[n].u64, nil, r[7].step, r[7].min, r[7].max, names);
 	e[8] = DebugMenuAddFloat32(page, "float32", &aNumbers[n].f32, CountCall, 0.75f, -1.0f, 2.0f);
 	e[9] = DebugMenuAddFloat64(page, "float64", &aNumbers[n].f64, nil, 0.75, -1.0, 2.0);
 	for(int32 i = 0; i < ARRAY_SIZE(e); i++)
@@ -128,20 +142,9 @@ StartDebugMenu(void)
 }
 
 static void
-TapInMenu(CMouseControllerState &mouse)
+TapSeldom(CMouseControllerState &mouse, int32 what)
 {
-	int32 what = GenRange(0, 19);
-	if(what < 4)
-		gKeys.DOWN = 255;
-	else if(what < 7)
-		gKeys.UP = 255;
-	else if(what < 10)
-		gKeys.RIGHT = 255;
-	else if(what < 13)
-		gKeys.LEFT = 255;
-	else if(what < 15)
-		gKeys.ENTER = 255;
-	else if(what == 15)
+	if(what == 15)
 		(GenRange(0, 1) ? gKeys.PGUP : gKeys.PGDN) = 255;
 	else if(what == 16)
 		(GenRange(0, 1) ? mouse.WHEELUP : mouse.WHEELDN) = true;
@@ -151,6 +154,18 @@ TapInMenu(CMouseControllerState &mouse)
 		mouse.x = GenRange(-120, 120);
 		mouse.y = GenRange(-90, 90);
 	}
+}
+
+static void
+TapInMenu(CMouseControllerState &mouse)
+{
+	static int16 *const keys[] = { &gKeys.DOWN, &gKeys.DOWN, &gKeys.DOWN, &gKeys.DOWN, &gKeys.UP, &gKeys.UP, &gKeys.UP,
+		&gKeys.RIGHT, &gKeys.RIGHT, &gKeys.RIGHT, &gKeys.LEFT, &gKeys.LEFT, &gKeys.LEFT, &gKeys.ENTER, &gKeys.ENTER };
+	int32 what = GenRange(0, 19);
+	if(what < ARRAY_SIZE(keys))
+		*keys[what] = 255;
+	else
+		TapSeldom(mouse, what);
 	if(GenRange(0, 5) == 0)
 		gKeys.LSHIFT = 255;
 }
@@ -193,6 +208,17 @@ GoToNumbers(int32 step, int32 page)
 		gKeys.DOWN = 255;
 }
 
+static void
+GoThroughMenu(CMouseControllerState &mouse, int32 step, int32 round)
+{
+	if(step >= MENU_WAY)
+		TapInMenu(mouse);
+	else if(round % 2)
+		GoToNumbers(step, round / 2 % 3);
+	else
+		GoToMenuPage(step, round / 2 % 8);
+}
+
 void
 GenDebugMenuFrame(CMouseControllerState &mouse)
 {
@@ -216,13 +242,7 @@ GenDebugMenuFrame(CMouseControllerState &mouse)
 	}
 	if(frame % MENU_TAP != 0)
 		return;
-	int32 step = tap % MENU_TAPS, round = tap / MENU_TAPS;
-	if(step >= MENU_WAY)
-		TapInMenu(mouse);
-	else if(round % 2)
-		GoToNumbers(step, round / 2 % 3);
-	else
-		GoToMenuPage(step, round / 2 % 8);
+	GoThroughMenu(mouse, tap % MENU_TAPS, tap / MENU_TAPS);
 }
 
 void
