@@ -204,3 +204,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CMessages::AddMessageWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/text/MessageNumbers.cpp: CMessages::AddMessageWithNumber differs
 2026-12-29,,V,CMessages::AddMessageWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,src/text/MessageNumbers.cpp:25 is outside functions and no plain declaration: struct CNewMessage
 2026-12-29,,D,CMessages::AddMessageJumpQWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/text/MessageNumbers.cpp: CMessages::AddBigMessageWithNumber differs; CMessages::AddBigMessageWithNumberQ differs; CMessages::AddMessageJumpQWithNumber differs
+2026-12-29,,V,CMessages::AddMessageWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,src/text/MessageNumbers.cpp:55 is outside functions and no plain declaration: struct CTextNumbers

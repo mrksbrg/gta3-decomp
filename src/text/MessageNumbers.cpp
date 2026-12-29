@@ -52,13 +52,29 @@ FillMessage(tMessage &message, const CNewMessage &text)
 	message.m_pString = text.string;
 }
 
+struct CTextNumbers
+{
+	int32 n1;
+	int32 n2;
+	int32 n3;
+	int32 n4;
+	int32 n5;
+	int32 n6;
+};
+
+static void
+FormatTextWithNumbers(wchar *str, const CTextNumbers &numbers)
+{
+	wchar outstr[512]; // unused
+	CMessages::InsertNumberInString(str, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, outstr);
+	CMessages::InsertPlayerControlKeysInString(outstr);
+	CMessages::GetWideStringLength(outstr);
+}
+
 void
 CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
-	wchar outstr[512]; // unused
-	InsertNumberInString(str, n1, n2, n3, n4, n5, n6, outstr);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
 	uint16 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
