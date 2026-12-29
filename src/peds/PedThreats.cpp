@@ -252,6 +252,16 @@ SetThreat(CPed *ped, CPed *threat)
 	ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);
 }
 
+static bool
+IsDeadPedInReach(CPed *deadPed, const CVector &ourPos)
+{
+	return (deadPed->GetPosition() - ourPos).MagnitudeSqr() < sq(20.0f)
+#ifdef FIX_BUGS
+		&& !deadPed->bIsInWater
+#endif
+		;
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
@@ -278,11 +288,7 @@ CPed::ScanForThreats(void)
 
 	CPed *deadPed;
 	if (fearFlags & PED_FLAG_DEADPEDS && CharCreatedBy != MISSION_CHAR
-		&& (deadPed = CheckForDeadPeds()) != nil && (deadPed->GetPosition() - ourPos).MagnitudeSqr() < sq(20.0f)
-#ifdef FIX_BUGS
-		&& !deadPed->bIsInWater
-#endif
-		) {
+		&& (deadPed = CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos)) {
 		m_pEventEntity = deadPed;
 		m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
 		return PED_FLAG_DEADPEDS;
