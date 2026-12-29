@@ -231,12 +231,12 @@ SlowCarDownForPed(CPed *pPed, CVehicle *pVehicle, const CLookForPeds &look, floa
 	BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, look.curSpeed);
 }
 
-void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
+void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, const CSlowingArea& area, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
 	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CPed* pPed = (CPed*)pNode->item;
-		SlowCarDownForPed(pPed, pVehicle, { x_inf, y_inf, x_sup, y_sup, frontOffset, frontSafe, curSpeed }, pSpeed);
+		SlowCarDownForPed(pPed, pVehicle, { area.x_inf, area.y_inf, area.x_sup, area.y_sup, frontOffset, frontSafe, curSpeed }, area.pSpeed);
 	}
 }

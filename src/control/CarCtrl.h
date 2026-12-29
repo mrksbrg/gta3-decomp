@@ -30,6 +30,16 @@ struct CarControls
 	bool *pHandbrake;
 };
 
+// Where a car looks for what is in its way, and the speed that this leaves it
+struct CSlowingArea
+{
+	float x_inf;
+	float y_inf;
+	float x_sup;
+	float y_sup;
+	float *pSpeed;
+};
+
 class CCarCtrl
 {
 public:
@@ -80,7 +90,7 @@ public:
 	static void DragCarToPoint(CVehicle*, CVector*);
 	static float FindMaximumSpeedForThisCarInTraffic(CVehicle*);
 	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
-	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
+	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, const CSlowingArea&, float);
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
