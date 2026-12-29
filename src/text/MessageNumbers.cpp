@@ -22,6 +22,36 @@ RememberFirstMessage(void)
 		CMessages::BriefMessages[0].m_pString);
 }
 
+struct CNewMessage
+{
+	wchar *str;
+	uint32 time;
+	uint16 flag;
+	int32 n1;
+	int32 n2;
+	int32 n3;
+	int32 n4;
+	int32 n5;
+	int32 n6;
+	wchar *string;
+};
+
+static void
+FillMessage(tMessage &message, const CNewMessage &text)
+{
+	message.m_pText = text.str;
+	message.m_nFlag = text.flag;
+	message.m_nTime = text.time;
+	message.m_nStartTime = CTimer::GetTimeInMilliseconds();
+	message.m_nNumber[0] = text.n1;
+	message.m_nNumber[1] = text.n2;
+	message.m_nNumber[2] = text.n3;
+	message.m_nNumber[3] = text.n4;
+	message.m_nNumber[4] = text.n5;
+	message.m_nNumber[5] = text.n6;
+	message.m_pString = text.string;
+}
+
 void
 CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
@@ -36,17 +66,7 @@ CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, 
 
 	if (i >= NUMBRIEFMESSAGES) return;
 
-	BriefMessages[i].m_pText = str;
-	BriefMessages[i].m_nFlag = flag;
-	BriefMessages[i].m_nTime = time;
-	BriefMessages[i].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BriefMessages[i].m_nNumber[0] = n1;
-	BriefMessages[i].m_nNumber[1] = n2;
-	BriefMessages[i].m_nNumber[2] = n3;
-	BriefMessages[i].m_nNumber[3] = n4;
-	BriefMessages[i].m_nNumber[4] = n5;
-	BriefMessages[i].m_nNumber[5] = n6;
-	BriefMessages[i].m_pString = nil;
+	FillMessage(BriefMessages[i], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
 	if (i == 0)
 		RememberFirstMessage();
 }

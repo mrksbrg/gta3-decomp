@@ -201,3 +201,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,FindGroundOfParticle,src/renderer/ParticleAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleAdd.cpp: LastTestCoors in FindFirstGround is new; LastTestCoors in FindGroundOfParticle is gone; LastTestGroundZ in FindFirstGround is new; LastTestGroundZ in FindGroundOfParticle is gone and 3 more
 2026-12-29,,P,FindGroundOfParticle,src/renderer/ParticleAdd.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,D,CMessages::AddMessageWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/text/MessageNumbers.cpp: CMessages::AddMessageWithNumber differs; CMessages::AddMessageWithString differs; RememberFirstMessage is new
+2026-12-29,,D,CMessages::AddMessageWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/text/MessageNumbers.cpp: CMessages::AddMessageWithNumber differs
+2026-12-29,,V,CMessages::AddMessageWithNumber,src/text/MessageNumbers.cpp,refused,19.44.35215,d06a7ceb3560,src/text/MessageNumbers.cpp:25 is outside functions and no plain declaration: struct CNewMessage
