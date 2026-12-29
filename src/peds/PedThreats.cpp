@@ -56,12 +56,6 @@ CPed::OurPedCanSeeThisOne(CEntity *target)
 	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), colpoint, ent, true, false, false, false, false, false);
 }
 
-static bool
-IsFrightenedBy(CPed *ped, CPed *shooter)
-{
-	return ped->m_nPedType != shooter->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
-}
-
 uint32
 CPed::ScanForThreats(void)
 {
@@ -75,7 +69,7 @@ CPed::ScanForThreats(void)
 	}
 	
 	CPed *shooter = nil;
-	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && IsFrightenedBy(this, shooter)) {
+	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && (m_nPedType != shooter->m_nPedType || m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE)) {
 		if (!IsGangMember()) {
 			m_threatEntity = shooter;
 			m_threatEntity->RegisterReference((CEntity **) &m_threatEntity);
