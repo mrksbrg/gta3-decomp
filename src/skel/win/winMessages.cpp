@@ -339,19 +339,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_LBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-
 		case WM_RBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-		
 		case WM_MBUTTONDOWN:
 		{
 			SetCapture(window);
