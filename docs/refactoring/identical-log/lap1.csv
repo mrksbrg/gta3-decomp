@@ -2268,3 +2268,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp CMenuManager::DrawFrontEndNormal: `previousSprite` may be unset where DrawOldPage() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
 2026-12-29,,E,CMenuManager::DrawFrontEnd,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
