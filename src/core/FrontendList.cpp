@@ -434,6 +434,13 @@ PageDownByKey(CMenuManager *menuManager, uint32 &lastTimeClickedScrollButton)
 	}
 }
 
+static void
+SelectRowOfList(CMenuManager *menu, int32 row)
+{
+	menu->m_nSelectedListRow = row;
+	menu->m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / menu->m_nTotalListRow) * menu->m_nFirstVisibleRowOnList;
+}
+
 void
 CMenuManager::GoToFirstRowByKey(void)
 {
@@ -442,8 +449,7 @@ CMenuManager::GoToFirstRowByKey(void)
 		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
 			m_nFirstVisibleRowOnList = 0;
 		}
-		m_nSelectedListRow = 0;
-		m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
+		SelectRowOfList(this, 0);
 	}
 }
 
@@ -455,8 +461,7 @@ CMenuManager::GoToLastRowByKey(void)
 		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
 			m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
 		}
-		m_nSelectedListRow = m_nTotalListRow - 1;
-		m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
+		SelectRowOfList(this, m_nTotalListRow - 1);
 	}
 }
 
