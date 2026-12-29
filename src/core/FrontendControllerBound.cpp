@@ -269,6 +269,12 @@ FindActionInVehicle(int optionIdx, int controllerAction)
 	return controllerAction;
 }
 
+static bool
+CanBeChanged(int controllerAction)
+{
+	return controllerAction != -1 && controllerAction != -2;
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -402,7 +408,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 
 		if (IsSelectedColumn(this, column)) {
 
-			if (optionIdx == m_nSelectedListRow && controllerAction != -1 && controllerAction != -2) {
+			if (optionIdx == m_nSelectedListRow && CanBeChanged(controllerAction)) {
 				m_CurrCntrlAction = controllerAction; 
 				if (m_bWaitingForNewKeyBind) {
 					static bool showWaitingText = false;
