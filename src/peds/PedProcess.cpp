@@ -307,6 +307,12 @@ HoldHandsUp(CPed *ped)
 }
 
 static bool
+IsPassengerOrInBoat(CPed *ped)
+{
+	return ped->m_pMyVehicle->pDriver != ped || ped->m_pMyVehicle->IsBoat();
+}
+
+static bool
 ActInState(CPed *ped)
 {
 	switch (ped->m_nPedState) {
@@ -385,7 +391,7 @@ ActInState(CPed *ped)
 				return true;
 			}
 
-			if (ped->m_pMyVehicle->pDriver != ped || ped->m_pMyVehicle->IsBoat()) {
+			if (IsPassengerOrInBoat(ped)) {
 				ped->LookForSexyPeds();
 				ped->LookForSexyCars();
 				break;
