@@ -43,8 +43,8 @@ void CCarCtrl::SteerAIBoatWithPhysics(CBoat* pBoat)
 {
 	if (pBoat->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS_ASTHECROWSWIMS){
 		SteerAIBoatWithPhysicsHeadingForTarget(pBoat,
-			CVector2D(pBoat->AutoPilot.m_vecDestinationCoors.x, pBoat->AutoPilot.m_vecDestinationCoors.y),
-			{ &pBoat->m_fSteeringLeftRight, &pBoat->m_fAccelerate, &pBoat->m_fBrake });
+			pBoat->AutoPilot.m_vecDestinationCoors.x, pBoat->AutoPilot.m_vecDestinationCoors.y,
+			&pBoat->m_fSteeringLeftRight, &pBoat->m_fAccelerate, &pBoat->m_fBrake);
 	}else if (pBoat->AutoPilot.m_nCarMission == MISSION_NONE){
 		pBoat->m_fSteeringLeftRight = 0.0f;
 		pBoat->m_fAccelerate = 0.0f;
@@ -374,11 +374,11 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 	}
 }
 
-void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, const CVector2D& target, const BoatControls& controls)
+void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake)
 {
 	CVector2D forward(pBoat->GetForward());
 	forward.NormaliseSafe();
-	CVector2D distanceToTarget = CVector2D(target.x, target.y) - pBoat->GetPosition();
+	CVector2D distanceToTarget = CVector2D(targetX, targetY) - pBoat->GetPosition();
 	float angleToTarget = CGeneral::GetATanOfXY(distanceToTarget.x, distanceToTarget.y);
 	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
 	float angleDiff = LimitRadianAngle(angleToTarget - angleForward);
@@ -387,11 +387,11 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, const CVecto
 	float speedDiff = pBoat->AutoPilot.m_nCruiseSpeed - currentSpeed * 60.0f;
 	if (speedDiff > 0.0f){
 		float accRemaining = speedDiff / pBoat->AutoPilot.m_nCruiseSpeed;
-		*controls.pAccel = (accRemaining > 0.25f) ? 1.0f : 1.0f - (0.25f - accRemaining) * 4.0f;
+		*pAccel = (accRemaining > 0.25f) ? 1.0f : 1.0f - (0.25f - accRemaining) * 4.0f;
 	}else
-		*controls.pAccel = (speedDiff < -5.0f) ? -0.2f : -0.1f;
-	*controls.pBrake = 0.0f;
-	*controls.pSwerve = angleDiff;
+		*pAccel = (speedDiff < -5.0f) ? -0.2f : -0.1f;
+	*pBrake = 0.0f;
+	*pSwerve = angleDiff;
 }
 
 void CCarCtrl::SwitchVehicleToRealPhysics(CVehicle* pVehicle)
