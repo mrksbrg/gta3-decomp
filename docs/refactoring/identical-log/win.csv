@@ -246,3 +246,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CDate::operator<,src/save/Date.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/save/Date.cpp: ??MCDate@@QEAA_NAEBV0@@Z differs
 2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
 2026-12-29,,G,cAudioManager::SetupPedComments,src/audio/AudioLogicPedCommentSetup.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,G,cAudioManager::SetupPedComments,src/audio/AudioLogicPedCommentSetup.cpp,identical,19.44.35215,d06a7ceb3560,
