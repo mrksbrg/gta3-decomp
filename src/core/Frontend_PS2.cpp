@@ -722,66 +722,9 @@ SetUpDisplay(void)
 	MenuPage_Display.ActivatePage();
 }
 
-void
-CMenuManager::InitialiseMenusOnce(void)
+static void
+SetUpSaveZone(void)
 {
-	if(m_bInitialised)
-		return;
-	m_bInitialised = true;
-
-	InitialiseChangedLanguageSettings();
-
-	// Normal menu
-	MenuPage_Stats.Initialise();
-	MenuPage_Briefs.Initialise();
-	MenuPage_SaveBasic.Initialise();
-	MenuPage_SaveNewGame.Initialise();
-	MenuPage_SaveLoadGame.Initialise();
-	MenuPage_SaveDeleteGame.Initialise();
-	MenuPage_Controls.Initialise();
-	MenuPage_Audio.Initialise();
-	MenuPage_Display.Initialise();
-	MenuPage_Language.Initialise();
-
-	// Save menu
-	MenuPageSaveZone_SaveGame.Initialise();
-	MenuPageSaveZone_SaveSlots.Initialise();
-	MenuPageSaveZone_SavedSuccessfully.Initialise();
-	MenuPageSaveZone_Message.Initialise();
-	MenuPageSaveZone_QuestionYesNo.Initialise();
-	MenuPageSaveZone_FormatCard.Initialise();
-	MenuPageSaveZone_ErrorFormat.Initialise();
-
-	SetUpStats();
-
-	SetUpLoadAndDelete();
-
-	SetUpBriefs();
-
-	SetUpControls(this);
-
-	SetUpAudio(this);
-
-	SetUpDisplay();
-
-	/* Language */
-	MenuLanguage_1.m_numOptions = 0;
-	MenuLanguage_1.SetPosition(X(288.0f), Y(160.0f));
-	MenuLanguage_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_ENG"), 0.0f, 0.0f, TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_FRE"), 0.0f, Y(20.0f), TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_GER"), 0.0f, Y(40.0f), TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_ITA"), 0.0f, Y(60.0f), TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_SPA"), 0.0f, Y(80.0f), TriggerLanguage_Language, false, false);
-	MenuPage_Language.AddMenu(&MenuLanguage_1);
-	MenuPage_Language.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPage_Language.ActivatePage();
-
-
-	/*
-	 * Save zone menu
-	 */
-
 	CVector2D saveGameTextScale2(X(0.49f), Y(0.7f));
 	CVector2D defaultTextScale5(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 
@@ -881,6 +824,69 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPageSaveZone_ErrorFormat.AddMenu(&MenuSaveZoneEF_1);
 	MenuPageSaveZone_ErrorFormat.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPageSaveZone_ErrorFormat.ActivatePage();
+}
+
+void
+CMenuManager::InitialiseMenusOnce(void)
+{
+	if(m_bInitialised)
+		return;
+	m_bInitialised = true;
+
+	InitialiseChangedLanguageSettings();
+
+	// Normal menu
+	MenuPage_Stats.Initialise();
+	MenuPage_Briefs.Initialise();
+	MenuPage_SaveBasic.Initialise();
+	MenuPage_SaveNewGame.Initialise();
+	MenuPage_SaveLoadGame.Initialise();
+	MenuPage_SaveDeleteGame.Initialise();
+	MenuPage_Controls.Initialise();
+	MenuPage_Audio.Initialise();
+	MenuPage_Display.Initialise();
+	MenuPage_Language.Initialise();
+
+	// Save menu
+	MenuPageSaveZone_SaveGame.Initialise();
+	MenuPageSaveZone_SaveSlots.Initialise();
+	MenuPageSaveZone_SavedSuccessfully.Initialise();
+	MenuPageSaveZone_Message.Initialise();
+	MenuPageSaveZone_QuestionYesNo.Initialise();
+	MenuPageSaveZone_FormatCard.Initialise();
+	MenuPageSaveZone_ErrorFormat.Initialise();
+
+	SetUpStats();
+
+	SetUpLoadAndDelete();
+
+	SetUpBriefs();
+
+	SetUpControls(this);
+
+	SetUpAudio(this);
+
+	SetUpDisplay();
+
+	/* Language */
+	MenuLanguage_1.m_numOptions = 0;
+	MenuLanguage_1.SetPosition(X(288.0f), Y(160.0f));
+	MenuLanguage_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_ENG"), 0.0f, 0.0f, TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_FRE"), 0.0f, Y(20.0f), TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_GER"), 0.0f, Y(40.0f), TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_ITA"), 0.0f, Y(60.0f), TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_SPA"), 0.0f, Y(80.0f), TriggerLanguage_Language, false, false);
+	MenuPage_Language.AddMenu(&MenuLanguage_1);
+	MenuPage_Language.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPage_Language.ActivatePage();
+
+
+	/*
+	 * Save zone menu
+	 */
+
+	SetUpSaveZone();
 
 	pActiveMenuPage = &MenuPage_Stats;
 	pActiveMenuPage->ActivatePage();
