@@ -133,6 +133,19 @@ HashRampage(CPlayerPed *player)
 	gYardHash.I32(CPad::GetPad(0)->ShakeFreq);
 }
 
+static void
+GoOnWithRampage(int32 turn, int32 frame)
+{
+	if(frame % KILL_EVERY == KILL_EVERY - 1)
+		ReportKill(ViewFrame() / KILL_EVERY);
+	if(frame % KILL_EVERY == 3)
+		ShakePad(ViewFrame() / KILL_EVERY);
+	if(turn % 9 == 2 && frame == 90)
+		CDarkel::ResetOnPlayerDeath();
+	if(turn % 5 == 4 && frame == RAMPAGE_FRAMES - 1)
+		CDarkel::ResetModelsKilledByPlayer();
+}
+
 void
 UpdateRampages(void)
 {
@@ -145,14 +158,7 @@ UpdateRampages(void)
 	player->m_fHealth = 100.0f;
 	if(frame == 0)
 		StartRampage(aRampages[turn % ARRAY_SIZE(aRampages)]);
-	if(frame % KILL_EVERY == KILL_EVERY - 1)
-		ReportKill(ViewFrame() / KILL_EVERY);
-	if(frame % KILL_EVERY == 3)
-		ShakePad(ViewFrame() / KILL_EVERY);
-	if(turn % 9 == 2 && frame == 90)
-		CDarkel::ResetOnPlayerDeath();
-	if(turn % 5 == 4 && frame == RAMPAGE_FRAMES - 1)
-		CDarkel::ResetModelsKilledByPlayer();
+	GoOnWithRampage(turn, frame);
 	HashRampage(player);
 }
 
