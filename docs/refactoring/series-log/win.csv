@@ -14,4 +14,4 @@ win-031,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-
 win-041,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-29 00:16,61015660da,8.19,1,2026-12-29 01:02,2346dc1e16,8.22,kept
 win-042,src/weapons/WeaponMelee.cpp,smell Excess Number of Function Arguments,2026-12-29 01:08,b409f7a364,9.36,1,2026-12-29 01:11,6c24db1e21,9.36,undone
 win-043,src/weapons/WeaponMelee.cpp,smell Excess Number of Function Arguments,2026-12-29 01:13,288402d824,9.36,2,2026-12-29 01:16,a7d735fde4,9.66,kept
-win-044,src/peds/PopulationAddPed.cpp,smell Complex Method,2026-12-29 02:57,c47e80e6a4,9.44,,,,,open
+win-044,src/peds/PopulationAddPed.cpp,smell Complex Method,2026-12-29 02:57,c47e80e6a4,9.44,0,2026-12-29 02:57,a600a6f4d9,9.44,undone
