@@ -2226,3 +2226,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: GoBackToPreviousPage is new; CMenuManager::ProcessButtonPresses differs
 2026-12-29,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPhysics.cpp: FindGroundOnEntity is new; CPed::ProcessEntityCollision differs
+2026-12-29,,P,HurtByHardLanding,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,

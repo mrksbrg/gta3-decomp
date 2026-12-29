@@ -315,6 +315,14 @@ IsMovingSideways(CPed *ped)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsSlidingOnLanding(CPed *ped)
+{
+	return ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f;
+}
+#endif
+
+#ifdef VC_PED_PORTS
 static void
 HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
 {
@@ -324,7 +332,7 @@ HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
 		damage += (-0.25f - ped->m_vecMoveSpeed.z) * 150.0f;
 
 	uint8 dir = 2; // from backward
-	if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
+	if (IsSlidingOnLanding(ped)) {
 		CVector2D offset = -ped->m_vecMoveSpeed;
 		dir = ped->GetLocalDirection(offset);
 	}
