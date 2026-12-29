@@ -53,18 +53,27 @@ StepOrDiveAway(CPed* pPed, CVehicle* pVehicle, bool isStepEnough)
 		pPed->SetEvasiveDive(pVehicle, 0);
 }
 
+// How near a car is to a ped who gets out of its way
+struct CEvadedCar
+{
+	float dotVelocity;
+	float distanceUntilHit;
+	float sideLength;
+	float sidewaysDistance;
+};
+
 static void
-MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanceUntilHit, float sideLength, float sidewaysDistance)
+MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, const CEvadedCar& car)
 {
 	if (pVehicle->GetModelIndex() == MI_RCBANDIT){
-		if (dotVelocity * GAME_SPEED_TO_METERS_PER_SECOND / 2 > distanceUntilHit)
+		if (car.dotVelocity * GAME_SPEED_TO_METERS_PER_SECOND / 2 > car.distanceUntilHit)
 			pPed->SetEvasiveStep(pVehicle, 0);
 	}
-	else if (dotVelocity > 0.3f) {
-		StepOrDiveAway(pPed, pVehicle, sideLength + 0.1f < sidewaysDistance);
+	else if (car.dotVelocity > 0.3f) {
+		StepOrDiveAway(pPed, pVehicle, car.sideLength + 0.1f < car.sidewaysDistance);
 	}
-	else if (dotVelocity > 0.1f) {
-		StepOrDiveAway(pPed, pVehicle, sideLength - 0.5f < sidewaysDistance);
+	else if (car.dotVelocity > 0.1f) {
+		StepOrDiveAway(pPed, pVehicle, car.sideLength - 0.5f < car.sidewaysDistance);
 	}
 }
 
@@ -127,7 +136,7 @@ MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, const CCarNearPed& car)
 		return;
 	if (car.distanceUntilHit < car.movementTowardsPedPerSecond){
 		/* Very close. Time to evade. */
-		MakePedEvadeCar(pPed, pVehicle, car.dotVelocity, car.distanceUntilHit, car.sideLength, car.sidewaysDistance);
+		MakePedEvadeCar(pPed, pVehicle, { car.dotVelocity, car.distanceUntilHit, car.sideLength, car.sidewaysDistance });
 	}else if (MayPedFleeFromCar(pPed, pVehicle)){
 		/* Relatively safe but annoying. */
 		MakePedFleeFromCar(pPed, pVehicle);
