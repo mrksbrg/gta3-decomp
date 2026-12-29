@@ -788,6 +788,7 @@ public:
 	void Draw();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
+	void PrintSeparator(int &nextX, int yStart, int spacing);
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void HoverColumn();
