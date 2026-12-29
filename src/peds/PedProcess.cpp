@@ -598,15 +598,11 @@ UpdateDeadPed(CPed *ped)
 #endif
 }
 
-void
-CPed::ProcessControl(void)
+static void
+FadeInOrOut(CPed *ped)
 {
-
-	if (m_nZoneLevel > LEVEL_GENERIC && m_nZoneLevel != CCollision::ms_collisionInMemory)
-		return;
-
-	int alpha = CVisibilityPlugins::GetClumpAlpha(GetClump());
-	if (!bFadeOut) {
+	int alpha = CVisibilityPlugins::GetClumpAlpha(ped->GetClump());
+	if (!ped->bFadeOut) {
 		if (alpha < 255) {
 			alpha += 16;
 			if (alpha > 255)
@@ -618,7 +614,17 @@ CPed::ProcessControl(void)
 			alpha = 0;
 	}
 
-	CVisibilityPlugins::SetClumpAlpha(GetClump(), alpha);
+	CVisibilityPlugins::SetClumpAlpha(ped->GetClump(), alpha);
+}
+
+void
+CPed::ProcessControl(void)
+{
+
+	if (m_nZoneLevel > LEVEL_GENERIC && m_nZoneLevel != CCollision::ms_collisionInMemory)
+		return;
+
+	FadeInOrOut(this);
 	bIsShooting = false;
 	BuildPedLists();
 	bIsInWater = false;
