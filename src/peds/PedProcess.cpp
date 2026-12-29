@@ -313,6 +313,12 @@ IsPassengerOrInBoat(CPed *ped)
 }
 
 static bool
+HasNoSteeringAnim(CPed *ped)
+{
+	return ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE || !ped->m_pMyVehicle->pDriver->IsPlayer();
+}
+
+static bool
 ActInState(CPed *ped)
 {
 	switch (ped->m_nPedState) {
@@ -397,7 +403,7 @@ ActInState(CPed *ped)
 				break;
 			}
 
-			if (ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE || !ped->m_pMyVehicle->pDriver->IsPlayer()) {
+			if (HasNoSteeringAnim(ped)) {
 				break;
 			}
 
