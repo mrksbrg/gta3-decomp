@@ -243,6 +243,13 @@ CExplosion::SetStrength(CExplosion &explosion, float radius, float power, float 
 	explosion.m_fPropagationRate = 0.5f;
 }
 
+static bool
+MayBreakIntoPieces(eExplosionType type)
+{
+	return type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE ||
+		type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -331,7 +338,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	}
 
 	if (HurtsNow(explosion.m_fPower, explosion.m_nParticlesExpireTime))
-		CWorld::TriggerExplosion(pos, { explosion.m_fRadius, explosion.m_fPower, culprit, (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE || type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB) });
+		CWorld::TriggerExplosion(pos, { explosion.m_fRadius, explosion.m_fPower, culprit, MayBreakIntoPieces(type) });
 
 	ShakeCameraAndPad(pos);
 	return true;
