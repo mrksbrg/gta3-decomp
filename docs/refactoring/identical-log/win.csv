@@ -336,3 +336,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CMenuManager::PrintControlsOfAction,src/core/FrontendControllerSetup.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullEntityVisibility.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ZoneCullEntityVisibility.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
 2026-12-29,,E,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullEntityVisibility.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ZoneCullEntityVisibility.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
+2026-12-29,,V,IsFaceXYVisible,src/core/ZoneCullEntityVisibility.cpp,refused,19.44.35215,d06a7ceb3560,src/core/ZoneCullEntityVisibility.cpp:86 is outside functions and no plain declaration: struct RowOnFace

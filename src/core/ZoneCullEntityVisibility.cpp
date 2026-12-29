@@ -82,21 +82,39 @@ struct ViewOfBox
 	float dot;
 };
 
+// Points in a row on two opposite faces of the box
+struct RowOnFace
+{
+	int first;
+	CVector pMin;
+	CVector pMax;
+	float step;
+	CVector dir;
+};
+
+static bool
+IsRowVisible(const ViewOfBox &view, const RowOnFace &row, int end)
+{
+	for(int i = row.first; i < end; i++)
+		if(view.dot > 0.0f){
+			if(CCullZone::DoThoroughLineTest(view.testPoint, row.pMin + i*row.step*row.dir, view.entity))
+				return true;
+		}else{
+			if(CCullZone::DoThoroughLineTest(view.testPoint, row.pMax + i*row.step*row.dir, view.entity))
+				return true;
+		}
+	return false;
+}
+
 static bool
 IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int x, y;
+	int x;
 	for(x = 0; x < grid.numX; x++){
 		CVector pMinZ = box.vecMin + x*grid.stepX*box.dirx;
 		CVector pMaxZ = box.vecMin + x*grid.stepX*box.dirx + box.dirz;
-		for(y = 0; y < grid.numY; y++)
-			if(view.dot > 0.0f){
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMinZ + y*grid.stepY*box.diry, view.entity))
-					return true;
-			}else{
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMaxZ + y*grid.stepY*box.diry, view.entity))
-					return true;
-			}
+		if(IsRowVisible(view, { 0, pMinZ, pMaxZ, grid.stepY, box.diry }, grid.numY))
+			return true;
 	}
 	return false;
 }
