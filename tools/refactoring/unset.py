@@ -448,6 +448,10 @@ def by_value(text, name, takers):
         if m.group(1) in ("if", "for", "while", "switch", "return", "sizeof", "assert"):
             continue
         for i, piece in enumerate(reach.pieces(text, text.find("{") + m.end())):
+            if piece.strip().startswith("{"):  # a struct written in the call: each of its values is copied
+                inner = reach.pieces(piece, piece.find("{") + 1)
+                out[m.group(1)] += sum(bool(re.match(r"\s*(\([\w\s:*]+\)\s*)?%s\s*$" % re.escape(name), p)) for p in inner)
+                continue
             if re.match(r"\s*(\([\w\s:*]+\)\s*)?%s\s*$" % re.escape(name), piece):
                 f = takers.get(m.group(1))
                 try:
