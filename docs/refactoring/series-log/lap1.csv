@@ -228,3 +228,4 @@ lap1-222,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:37,35e7013a80
 lap1-223,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-29 02:45,d0564e961a,5.67,17,2026-12-29 03:20,1de30fbaab,8.19,kept
 lap1-224,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 03:24,fc6aaebff5,5.72,2,2026-12-29 03:28,a1ab0d8224,5.72,undone
 lap1-225,src/peds/PedInterests.cpp,function ChatWithSeeingPed,2026-12-29 03:30,a30e71770a,6.11,1,2026-12-29 03:30,43f90f4115,6.11,undone
+lap1-226,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-29 03:31,1d5fba6a4e,6.11,,,,,open
