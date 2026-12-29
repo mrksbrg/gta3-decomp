@@ -2461,6 +2461,33 @@ KeepGoingRight(CMenuManager *menu)
 	}
 }
 
+static void
+KeepGoingUp(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		{
+			if ( menu->m_currentPage == PAGE_STATS )
+			{
+				if ( pActiveMenuPage )
+					pActiveMenuPage->GoUpStill();
+			}
+			break;
+		}
+
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoUpStill();
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -2503,30 +2530,7 @@ CMenuManager::ProcessControllerInput(void)
 #else
 	if ( CPad::GetPad(0)->GetDPadUp() )
 #endif
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-			{
-				if ( m_currentPage == PAGE_STATS )
-				{
-					if ( pActiveMenuPage )
-						pActiveMenuPage->GoUpStill();
-				}
-				break;
-			}
-
-			case PAGESTATE_HIGHLIGHTED:
-				break;
-
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoUpStill();
-				break;
-			}
-		}
-	}
+		KeepGoingUp(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadDown() || CPad::GetPad(0)->GetDown() )
