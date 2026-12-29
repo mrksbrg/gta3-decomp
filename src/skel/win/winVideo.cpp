@@ -411,6 +411,17 @@ ChooseVideoModeOfSettings(RwVideoMode &vm)
 }
 #endif
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+GetRectOfWindow(RECT &rect)
+{
+	rect.left = rect.top = 0;
+	rect.right = FrontEndMenuManager.m_nPrefsWidth;
+	rect.bottom = FrontEndMenuManager.m_nPrefsHeight;
+	AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -531,10 +542,7 @@ psSelectDevice()
 					SWP_FRAMECHANGED);
 	}else{
 		RECT rect;
-		rect.left = rect.top = 0;
-		rect.right = FrontEndMenuManager.m_nPrefsWidth;
-		rect.bottom = FrontEndMenuManager.m_nPrefsHeight;
-		AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+		GetRectOfWindow(rect);
 
 		// center it
 		int spaceX = GetSystemMetrics(SM_CXSCREEN) - (rect.right-rect.left);
