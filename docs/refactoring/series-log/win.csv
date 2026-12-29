@@ -58,4 +58,4 @@ win-078,src/vehicles/CarTankControl.cpp,smell Complex Method,2026-12-29 09:29,23
 win-079,src/core/mainMemory.cpp,smell Complex Method,2026-12-29 09:35,9701ef57a0,9.14,2,2026-12-29 09:38,993a3f6ae7,9.44,kept
 win-080,src/collision/CollisionDraw.cpp,smell Large Method,2026-12-29 09:40,f8e000039b,9.38,6,2026-12-29 09:46,b80c1b71fc,10.0,kept
 win-081,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch,2026-12-29 11:11,1a8116f751,9.53,0,2026-12-29 11:11,df9d58238f,9.53,undone
-win-082,src/vehicles/CarGenProcess.cpp,function CCarGenerator::DoInternalProcessing,2026-12-29 11:14,cbb1fd425a,9.53,,,,,open
+win-082,src/vehicles/CarGenProcess.cpp,function CCarGenerator::DoInternalProcessing,2026-12-29 11:14,cbb1fd425a,9.53,0,2026-12-29 11:15,ecb7476767,9.53,undone
