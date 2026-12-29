@@ -136,3 +136,15 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,G,GoesThereAtThatDistance,src/peds/PedSetObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedSetObjective.cpp: CPed::SetObjective differs
 2026-12-29,,G,GoesThereAlready,src/peds/PedSetObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedSetObjective.cpp: CPed::SetObjective differs
+2026-12-29,,E,CStats::FindCriminalRatingString,src/core/Stats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/Stats.cpp: CStats::FindCriminalRatingString differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/objects/ObjectDamage.cpp:55 is outside functions and no plain declaration: }
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/objects/ObjectDamage.cpp:55 is outside functions and no plain declaration: }
+2026-12-29,,G,CanCatchFire,src/core/Fire.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,D,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: CPopulation::AddPed differs; PlacePed is new
+2026-12-29,,E,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: CPopulation::AddPed differs; CGeneral::GetRandomNumberInRange is gone; __real@41400000 is new
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,R,FrameUpdateCallBackWith3dVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35215,d06a7ceb3560,src/animation/FrameUpdate.cpp:281 is outside functions and no plain declaration: struct ExtractedMotion3d
+2026-12-29,,D,FrameUpdateCallBackWith3dVelocityExtractionSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: AddNodeMotion3d is new; FrameUpdateCallBackWith3dVelocityExtractionNonSkinned differs; FrameUpdateCallBackWith3dVelocityExtractionNonSkinned is new; FrameUpdateCallBackWith3dVelocityExtractionSkinned differs and 1 more
+2026-12-29,,E,CDate::operator>,src/save/Date.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CreateTxdImageForVideoCard,src/rw/TexRead.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/rw/TexRead.cpp: CreateTxdImageForVideoCard differs

@@ -266,10 +266,7 @@ CanCatchFire(CEntity *entityOnFire)
 	CVehicle *veh = (CVehicle *)entityOnFire;
 
 	if (entityOnFire->IsPed()) {
-		if (ped->m_pFire)
-			return false;
-		if (!ped->IsPedInControl())
-			return false;
+		return !ped->m_pFire && ped->IsPedInControl();
 	} else if (entityOnFire->IsVehicle()) {
 		if (veh->m_pCarFire)
 			return false;
