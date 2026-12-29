@@ -457,6 +457,20 @@ AdvanceMenuFade(CMenuManager *menuManager)
 #endif
 }
 
+#ifdef RED_DELETE_BACKGROUND
+static void
+DrawRedOnDeletePages(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_CHOOSE_DELETE_SLOT || menuManager->m_nCurrScreen == MENUPAGE_DELETE_SLOT_CONFIRM) {
+		CSprite2d::Draw2DPolygon(0.0f, 0.0f,
+				SCREEN_WIDTH, 0.0f,
+				0.0f, SCREEN_HEIGHT,
+				SCREEN_WIDTH, SCREEN_HEIGHT,
+				CRGBA(150, 0, 0, 80));
+	}
+}
+#endif
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -586,13 +600,7 @@ CMenuManager::DrawFrontEndNormal()
 	}
 
 #ifdef RED_DELETE_BACKGROUND
-	if (m_nCurrScreen == MENUPAGE_CHOOSE_DELETE_SLOT || m_nCurrScreen == MENUPAGE_DELETE_SLOT_CONFIRM) {
-		CSprite2d::Draw2DPolygon(0.0f, 0.0f,
-				SCREEN_WIDTH, 0.0f,
-				0.0f, SCREEN_HEIGHT,
-				SCREEN_WIDTH, SCREEN_HEIGHT,
-				CRGBA(150, 0, 0, 80));
-	}
+	DrawRedOnDeletePages(this);
 #endif
 
 	// GTA LOGO
