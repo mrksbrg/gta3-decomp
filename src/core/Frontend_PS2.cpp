@@ -2137,6 +2137,28 @@ DrawFirstSplash(void)
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
 }
 
+static void
+DrawSelectText(void)
+{
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetScale(X(0.4f), Y(0.64f)); // 0.731429
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(60.0f)); // 580.0f
+	CFont::SetColor(TEXT_COLOR);
+
+
+	CPlaceableShText text;
+	text.SetPosition(X(240.0f), Y(378.0f), false); // 432.000000
+	text.SetColor(TEXT_COLOR);
+	text.m_text = TheText.Get("FEDS_SE"); // / button - SELECT
+	text.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	text.Draw(0.0f, 0.0f);
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -2255,23 +2277,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 		MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
 		CFont::DrawFonts();
 
-		CFont::SetFontStyle(FONT_BANK);
-		CFont::SetScale(X(0.4f), Y(0.64f)); // 0.731429
-		CFont::SetPropOn();
-		CFont::SetCentreOff();
-		CFont::SetJustifyOn();
-		CFont::SetRightJustifyOff();
-		CFont::SetBackGroundOnlyTextOn();
-		CFont::SetWrapx(FR(60.0f)); // 580.0f
-		CFont::SetColor(TEXT_COLOR);
-
-
-		CPlaceableShText text;
-		text.SetPosition(X(240.0f), Y(378.0f), false); // 432.000000
-		text.SetColor(TEXT_COLOR);
-		text.m_text = TheText.Get("FEDS_SE"); // / button - SELECT
-		text.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-		text.Draw(0.0f, 0.0f);
+		DrawSelectText();
 
 		CFont::DrawFonts();
 		DisplayWarningControllerMsg();
