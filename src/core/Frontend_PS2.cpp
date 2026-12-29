@@ -2288,6 +2288,36 @@ CloseMenu(CMenuManager *menu)
 	}
 }
 
+static void
+OpenMenu(CMenuManager *menu)
+{
+	DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
+
+	if ( DMAudio.GetRadioInCar() < 9 )
+		CMenuManager::m_PrefsRadioStation = DMAudio.GetRadioInCar();
+	else
+		CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % 9;
+
+	CTimer::StartUserPause();
+	CPad::StopPadsShaking();
+	menu->m_nStartPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
+	menu->m_nSlidingDir = CGeneral::GetRandomNumber() & (CMenuManager::SLIDE_MAX-1);
+
+	switch ( menu->m_nSlidingDir )
+	{
+		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
+		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
+		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+		default:              menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+	}
+
+	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS )
+	{
+		SlideUpOrDown(menu);
+	}
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2311,31 +2341,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 			}
 			else
 			{
-				DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
-
-				if ( DMAudio.GetRadioInCar() < 9 )
-					m_PrefsRadioStation = DMAudio.GetRadioInCar();
-				else
-					m_PrefsRadioStation = CGeneral::GetRandomNumber() % 9;
-
-				CTimer::StartUserPause();
-				CPad::StopPadsShaking();
-				m_nStartPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
-				m_nSlidingDir = CGeneral::GetRandomNumber() & (SLIDE_MAX-1);
-
-				switch ( m_nSlidingDir )
-				{
-					case SLIDE_TO_RIGHT:  m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-					case SLIDE_TO_LEFT:   m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-					case SLIDE_TO_BOTTOM: m_position.y = Y(MENU_SLIDE_Y);         break;
-					case SLIDE_TO_TOP:    m_position.y = Y(MENU_SLIDE_Y);         break;
-					default:              m_position.y = Y(MENU_SLIDE_Y);         break;
-				}
-
-				if ( m_currentPage == PAGE_CONTROLS || m_currentPage == PAGE_BRIEFS )
-				{
-					SlideUpOrDown(this);
-				}
+				OpenMenu(this);
 			}
 #ifdef GTA_PC
 			m_position.x += CENTER_X(MENU_WIDTH);
