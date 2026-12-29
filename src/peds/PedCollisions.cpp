@@ -622,6 +622,15 @@ CanGetOutOfWay(CPed *ped)
 
 #ifdef VC_PED_PORTS
 static void
+JumpWhenTurned(CPed *ped, CVehicle *veh)
+{
+	float angleLeftToCompleteTurn = Abs(ped->m_fRotationCur - ped->m_fRotationDest);
+	if (angleLeftToCompleteTurn < 0.01f && ped->CanPedJumpThis(veh)) {
+		ped->SetJump();
+	}
+}
+
+static void
 LeaveSlowCar(CPed *ped, CVehicle *veh)
 {
 	if (veh != ped->m_pCurrentPhysSurface || ped->IsPlayer()) {
@@ -629,10 +638,7 @@ LeaveSlowCar(CPed *ped, CVehicle *veh)
 			GetOutOfWayOfCar(ped, veh);
 		}
 	} else {
-		float angleLeftToCompleteTurn = Abs(ped->m_fRotationCur - ped->m_fRotationDest);
-		if (angleLeftToCompleteTurn < 0.01f && ped->CanPedJumpThis(veh)) {
-			ped->SetJump();
-		}
+		JumpWhenTurned(ped, veh);
 	}
 }
 #endif
