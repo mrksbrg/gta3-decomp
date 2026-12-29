@@ -811,142 +811,233 @@ OpSide(const CVector &middle, bool height)
 }
 
 static void
+OpPoint(const CVector &pos, bool flat)
+{
+	OpFloat(pos.x);
+	OpFloat(pos.y);
+	if(!flat)
+		OpFloat(OpBit(3) ? -100.0f : pos.z);
+}
+
+static void
 OpWherever(const char *tok)
 {
-	if(strcmp(tok, "@A") == 0)
-		OpArea(OpPlace('1'), 5.0f, false);
-	else if(strcmp(tok, "@R") == 0)
-		OpSide(OpPlace('2'), false);
-	else if(strcmp(tok, "@b") == 0)
-		OpArea(OpPlace('1'), 5.0f, true);
-	else if(strcmp(tok, "@far") == 0)
-		OpArea(OpPlace('f'), 8.0f, true);
-	else if(strcmp(tok, "@a") == 0 || strcmp(tok, "@a3") == 0)
-		OpSide(OpPlace('1'), tok[2] == '3');
-	else{
-		CVector pos = OpPlace(tok[1]);
-		OpFloat(pos.x);
-		OpFloat(pos.y);
-		if(strstr(tok, "xy") == nil)
-			OpFloat(OpBit(3) ? -100.0f : pos.z);
+	enum { SIDE = 0 };
+	static const struct { const char *name; char place; float half; bool height; } areas[] = {
+		{ "@A", '1', 5.0f, false }, { "@b", '1', 5.0f, true }, { "@far", 'f', 8.0f, true },
+		{ "@R", '2', SIDE, false }, { "@a", '1', SIDE, false }, { "@a3", '1', SIDE, true }
+	};
+	for(const auto &area : areas){
+		if(strcmp(tok, area.name) != 0)
+			continue;
+		if(area.half == SIDE)
+			OpSide(OpPlace(area.place), area.height);
+		else
+			OpArea(OpPlace(area.place), area.half, area.height);
+		return;
 	}
+	OpPoint(OpPlace(tok[1]), strstr(tok, "xy") != nil);
 }
 
 static int32
 OpModel(char letter)
 {
-	switch(letter){
-	case 'M': return MI_MALE01;
-	case 'C': return MI_COP;
-	case 'D': return MI_MEDIC;
-	case 'V': return MI_KURUMA;
-	case 'B': return MI_SPEEDER;
-	case 'O': return MI_TRAFFICCONE;
-	case 'W': return MI_MRWHOOP;
-	case 'K': return MI_AK47;
-	case 'Z': return MI_SPECIAL01;
-	default: return CGame::currLevel;
+	static const struct { char letter; int32 model; } models[] = {
+		{ 'M', MI_MALE01 }, { 'C', MI_COP }, { 'D', MI_MEDIC }, { 'V', MI_KURUMA }, { 'B', MI_SPEEDER }, { 'O', MI_TRAFFICCONE },
+		{ 'W', MI_MRWHOOP }, { 'K', MI_AK47 }, { 'Z', MI_SPECIAL01 }
+	};
+	for(const auto &m : models)
+		if(m.letter == letter)
+			return m.model;
+	return CGame::currLevel;
+}
+
+struct OpToken
+{
+	const char *text;
+	int32 way; // of writing a number
+};
+
+// 'M is a model, 'NAME a name
+static void
+OpQuoted(const OpToken &tok)
+{
+	if(tok.text[2] == '\0'){
+		OpInt(OpModel(tok.text[1]), tok.way);
+		return;
+	}
+	char key[KEY_LENGTH_IN_SCRIPT + 1] = "";
+	strncpy(key, tok.text + 1, KEY_LENGTH_IN_SCRIPT);
+	OpBytes(key, KEY_LENGTH_IN_SCRIPT);
+}
+
+static void
+OpNumber(const OpToken &tok)
+{
+	if(strcmp(tok.text, ".") == 0)
+		OpKind(ARGUMENT_END);
+	else if(strchr(tok.text, '.'))
+		OpFloat(atof(tok.text));
+	else
+		OpInt(atoi(tok.text), tok.way);
+}
+
+static void
+OpValue(const OpToken &tok)
+{
+	switch(tok.text[0]){
+	case 'L':
+	case 'G': OpVariable(tok.text[0], atoi(tok.text + 1)); break;
+	case 'P': OpInt(CWorld::PlayerInFocus, tok.way); break;
+	case 'm': OpInt(OpBit(1), tok.way); break;
+	case 'S': OpInt(OP_STUB, tok.way); break;
+	default: OpNumber(tok); break;
 	}
 }
 
 static void
-OpArgument(const char *tok, int32 way)
+OpArgument(OpToken tok)
 {
 	static const char things[] = "pqvwo";
-	if(tok[0] == '>')
-		tok++;
-	const char *thing = strchr(things, tok[0]);
-	if(tok[0] == '@')
-		OpWherever(tok);
-	else if(tok[0] == '\'' && tok[2] == '\0')
-		OpInt(OpModel(tok[1]), way);
-	else if(tok[0] == '\''){
-		char key[KEY_LENGTH_IN_SCRIPT + 1] = "";
-		strncpy(key, tok + 1, KEY_LENGTH_IN_SCRIPT);
-		OpBytes(key, KEY_LENGTH_IN_SCRIPT);
-	}else if(thing)
-		OpInt(gOpHandles[thing - things], way);
-	else if(tok[0] == 'L' || tok[0] == 'G')
-		OpVariable(tok[0], atoi(tok + 1));
-	else if(tok[0] == 'P')
-		OpInt(CWorld::PlayerInFocus, way);
-	else if(tok[0] == 'm')
-		OpInt(OpBit(1), way);
-	else if(tok[0] == 'S')
-		OpInt(OP_STUB, way);
-	else if(strcmp(tok, ".") == 0)
-		OpKind(ARGUMENT_END);
-	else if(strchr(tok, '.'))
-		OpFloat(atof(tok));
+	if(tok.text[0] == '>')
+		tok.text++;
+	const char *thing = strchr(things, tok.text[0]);
+	if(thing)
+		OpInt(gOpHandles[thing - things], tok.way);
+	else if(tok.text[0] == '@')
+		OpWherever(tok.text);
+	else if(tok.text[0] == '\'')
+		OpQuoted(tok);
 	else
-		OpInt(atoi(tok), way);
+		OpValue(tok);
+}
+
+static bool
+IsOpSomebodyInside(char who)
+{
+	if(who == 'h')
+		return CHeli::FindPointerToCatalinasHeli() != nil;
+	if(who == 'c')
+		return FindPlayerPed()->bInVehicle;
+	return OpPed(0) && OpPed(0)->bInVehicle;
 }
 
 bool
 IsOpWanted(const char *tok)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(tok[0] == '/')
-		return gOpRound % atoi(tok + 1) == 0;
-	if(tok[0] == '!')
-		return gOpRound < atoi(tok + 1);
-	if(tok[0] == '=')
-		return gOpRound == atoi(tok + 1);
-	if(tok[0] == '+')
-		return tok[1] == 'h' ? CHeli::FindPointerToCatalinasHeli() != nil : tok[1] == 'c' ? player->bInVehicle : OpPed(0) && OpPed(0)->bInVehicle;
-	return tok[1] != '\0' || IsOpThingThere(tok[0]);
+	switch(tok[0]){
+	case '/': return gOpRound % atoi(tok + 1) == 0;
+	case '!': return gOpRound < atoi(tok + 1);
+	case '=': return gOpRound == atoi(tok + 1);
+	case '+': return IsOpSomebodyInside(tok[1]);
+	default: return tok[1] != '\0' || IsOpThingThere(tok[0]);
+	}
+}
+
+static void
+HashOpPed(CPed *ped)
+{
+	if(ped == nil)
+		return;
+	gOpHash.I32(ped->m_objective);
+	gOpHash.I32(ped->m_nPedState);
+	gOpHash.I32(ped->bScriptObjectiveCompleted);
+	gOpHash.F(ped->m_fHealth);
+	gOpHash.I32(ped->m_nWaitState);
+}
+
+static void
+HashOpCar(CVehicle *car)
+{
+	if(car == nil)
+		return;
+	gOpHash.I32(car->GetStatus());
+	gOpHash.I32(car->AutoPilot.m_nCarMission);
+	gOpHash.I32(car->AutoPilot.m_nTempAction);
+	gOpHash.F(car->m_fHealth);
+	gOpHash.I32(car->m_nDoorLock);
 }
 
 static void
 HashOpThings(void)
 {
 	for(int32 i = 0; i < 2; i++){
-		CPed *ped = OpPed(i);
-		CVehicle *car = OpCar(i);
-		if(ped){
-			gOpHash.I32(ped->m_objective);
-			gOpHash.I32(ped->m_nPedState);
-			gOpHash.I32(ped->bScriptObjectiveCompleted);
-			gOpHash.F(ped->m_fHealth);
-			gOpHash.I32(ped->m_nWaitState);
-		}
-		if(car){
-			gOpHash.I32(car->GetStatus());
-			gOpHash.I32(car->AutoPilot.m_nCarMission);
-			gOpHash.I32(car->AutoPilot.m_nTempAction);
-			gOpHash.F(car->m_fHealth);
-			gOpHash.I32(car->m_nDoorLock);
-		}
+		HashOpPed(OpPed(i));
+		HashOpCar(OpCar(i));
 	}
+}
+
+// false if this round leaves the command out
+static bool
+WriteOpcode(int32 command, const char *args, int32 way)
+{
+	uint16 word = command | (way + gOpRound & 1 ? 0x8000 : 0);
+	char text[128];
+	strncpy(text, args, sizeof(text) - 1);
+	text[sizeof(text) - 1] = '\0';
+	gOpEnd = OP_CODE;
+	OpBytes(&word, sizeof(word));
+	for(char *tok = strtok(text, " "); tok; tok = strtok(nil, " ")){
+		if(!IsOpWanted(tok))
+			return false;
+		if(strchr("/+!=", tok[0]) == nil)
+			OpArgument({ tok, way++ });
+	}
+	return true;
+}
+
+static void
+FillOpVariables(int32 *globals, int32 *locals)
+{
+	static const float floats[] = { 7.25f, -2.5f };
+	int32 odd = gOpRound & 1;
+	globals[0] = locals[0] = odd ? -70 : 7;
+	globals[1] = locals[1] = 3;
+	for(int32 i = 0; i < 2; i++){
+		memcpy(&globals[2 + i], &floats[i ^ odd], sizeof(float));
+		locals[2 + i] = globals[2 + i];
+	}
+}
+
+static void
+HashOpResult(const int32 *globals)
+{
+	gOpHash.U32(gOpScript.m_nIp);
+	gOpHash.I32(gOpScript.m_bCondResult);
+	gOpHash.I32(gOpScript.m_nAndOrState);
+	gOpHash.Bytes(gOpScript.m_anLocalVariables, OP_LOCALS*sizeof(int32));
+	gOpHash.Bytes(globals, OP_GLOBALS*sizeof(int32));
+	gOpHash.Bytes(ScriptParams, sizeof(ScriptParams));
+	HashOpThings();
+}
+
+struct OpCall
+{
+	int32 command;
+	const char *args;
+};
+
+static void
+CheckOpEnd(const OpCall &call)
+{
+	if(gOpScript.m_nIp == gOpEnd)
+		return;
+	gOpWrong++;
+	if(gTrace && gOpRound < 2)
+		fprintf(gTrace, "# opcode %d (%s): the script moved %d, not %d\n", call.command, call.args, gOpScript.m_nIp - OP_CODE, gOpEnd - OP_CODE);
 }
 
 // writes the command and its arguments, runs it, and looks at what it did
 void
 RunOpcode(int32 command, const char *args, int32 way)
 {
+	if(!WriteOpcode(command, args, way)){
+		gOpSkipped++;
+		return;
+	}
 	int32 saved[OP_GLOBALS], *globals = (int32*)&CTheScripts::ScriptSpace[OpGlobal(0)];
-	uint16 word = command | (way + gOpRound & 1 ? 0x8000 : 0);
-	char text[128], *tok;
-	strncpy(text, args, sizeof(text) - 1);
-	text[sizeof(text) - 1] = '\0';
-	gOpEnd = OP_CODE;
-	OpBytes(&word, sizeof(word));
-	for(tok = strtok(text, " "); tok; tok = strtok(nil, " ")){
-		if(!IsOpWanted(tok)){
-			gOpSkipped++;
-			return;
-		}
-		if(strchr("/+!=", tok[0]) == nil)
-			OpArgument(tok, way++);
-	}
 	memcpy(saved, globals, sizeof(saved));
-	static const float floats[] = { 7.25f, -2.5f };
-	int32 *locals = gOpScript.m_anLocalVariables;
-	for(int32 i = 0; i < 2; i++){
-		globals[i] = locals[i] = i ? 3 : gOpRound & 1 ? -70 : 7;
-		memcpy(&globals[2 + i], &floats[i ^ (gOpRound & 1)], sizeof(float));
-		locals[2 + i] = globals[2 + i];
-	}
+	FillOpVariables(globals, gOpScript.m_anLocalVariables);
 	memset(ScriptParams, 0, sizeof(ScriptParams));
 	// the places for texts and pictures of one frame are few
 	CTheScripts::NumberOfIntroTextLinesThisFrame = 0;
@@ -955,18 +1046,8 @@ RunOpcode(int32 command, const char *args, int32 way)
 	gOpNow = args;
 	gOpNowCommand = command;
 	gOpHash.I32(gOpScript.ProcessOneCommand());
-	gOpHash.U32(gOpScript.m_nIp);
-	gOpHash.I32(gOpScript.m_bCondResult);
-	gOpHash.I32(gOpScript.m_nAndOrState);
-	gOpHash.Bytes(locals, OP_LOCALS*sizeof(int32));
-	gOpHash.Bytes(globals, sizeof(saved));
-	gOpHash.Bytes(ScriptParams, sizeof(ScriptParams));
-	HashOpThings();
-	if(gOpScript.m_nIp != gOpEnd){
-		gOpWrong++;
-		if(gTrace && gOpRound < 2)
-			fprintf(gTrace, "# opcode %d (%s): the script moved %d, not %d\n", command, args, gOpScript.m_nIp - OP_CODE, gOpEnd - OP_CODE);
-	}
+	HashOpResult(globals);
+	CheckOpEnd({ command, args });
 	memcpy(globals, saved, sizeof(saved));
 	gOpNow = nil;
 }
@@ -981,34 +1062,60 @@ MakeOpThing(int32 command, const char *args)
 }
 
 static void
+RemoveOpCar(int32 i, const char *args)
+{
+	if(OpCar(i) && OpCar(i)->pDriver == nil)
+		RunOpcode(COMMAND_DELETE_CAR, args, 0);
+}
+
+static void
 RemoveOpThings(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player->bInVehicle)
+	if(FindPlayerPed()->bInVehicle)
 		RunOpcode(COMMAND_WARP_PLAYER_FROM_CAR_TO_COORD, "P @2", 0);
 	RunOpcode(COMMAND_DELETE_CHAR, "p", 0);
 	RunOpcode(COMMAND_DELETE_CHAR, "q", 0);
-	if(OpCar(0) && OpCar(0)->pDriver == nil)
-		RunOpcode(COMMAND_DELETE_CAR, "v", 0);
-	if(OpCar(1) && OpCar(1)->pDriver == nil)
-		RunOpcode(COMMAND_DELETE_CAR, "w", 0);
+	RemoveOpCar(0, "v");
+	RemoveOpCar(1, "w");
 	RunOpcode(COMMAND_DELETE_OBJECT, "o", 0);
+}
+
+static void
+LoadOpModels(void)
+{
+	for(const char *letter = "MCDVBO"; *letter; letter++)
+		CStreaming::RequestModel(OpModel(*letter), STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+}
+
+static void
+InitOpScript(void)
+{
+	gOpScript.Init();
+	uint16 stub = COMMAND_TERMINATE_THIS_SCRIPT;
+	memcpy(&CTheScripts::ScriptSpace[OP_STUB], &stub, sizeof(stub));
+}
+
+static void
+WriteOpThings(int32 round)
+{
+	if(gTrace == nil)
+		return;
+	fprintf(gTrace, "# opcodes %d: there is", round);
+	for(const char *letter = "pqvwo"; *letter; letter++)
+		if(IsOpThingThere(*letter))
+			fprintf(gTrace, " %c", *letter);
+	fprintf(gTrace, "\n");
 }
 
 void
 StartOpRound(CPlayerPed *player, int32 round)
 {
-	static const char letters[] = "MCDVBO";
-	for(int32 i = 0; letters[i]; i++)
-		CStreaming::RequestModel(OpModel(letters[i]), STREAMFLAGS_DONT_REMOVE);
-	CStreaming::LoadAllRequestedModels(false);
+	LoadOpModels();
 	if(round)
 		RemoveOpThings();
-	else{
-		gOpScript.Init();
-		uint16 stub = COMMAND_TERMINATE_THIS_SCRIPT;
-		memcpy(&CTheScripts::ScriptSpace[OP_STUB], &stub, sizeof(stub));
-	}
+	else
+		InitOpScript();
 	gOpRound = round;
 	gOpBase = player->GetPosition();
 	player->m_pWanted->SetWantedLevel(0);
@@ -1017,22 +1124,27 @@ StartOpRound(CPlayerPed *player, int32 round)
 	gOpHandles[0] = OpBit(1) ? MakeOpThing(COMMAND_CREATE_CHAR_INSIDE_CAR, "v 4 'M >L15") : MakeOpThing(COMMAND_CREATE_CHAR, "4 'M @1 >L15");
 	gOpHandles[1] = MakeOpThing(COMMAND_CREATE_CHAR, "4 'M @2 >L15");
 	gOpHandles[4] = MakeOpThing(COMMAND_CREATE_OBJECT, "'O @3 >L15");
-	if(gTrace)
-		fprintf(gTrace, "# opcodes %d: there is%s%s%s%s%s\n", round, OpPed(0) ? " p" : "", OpPed(1) ? " q" : "", OpCar(0) ? " v" : "", OpCar(1) ? " w" : "",
-			IsOpThingThere('o') ? " o" : "");
+	WriteOpThings(round);
 	if(OpBit(0) && OpCar(1))
 		RunOpcode(COMMAND_WARP_PLAYER_INTO_CAR, "P w", 0);
+}
+
+static void
+PushOpCars(void)
+{
+	for(int32 i = 0; i < 2; i++)
+		if(OpCar(i))
+			OpCar(i)->SetMoveSpeed(0.05f, 0.05f, 0.0f);
 }
 
 void
 UpdateOpcodes(void)
 {
 	enum { OP_FRAMES = ARRAY_SIZE(aOpCalls)/OP_CALLS + 2 };
-	int32 frame = ViewFrame();
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->DyingOrDead())
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil)
 		return;
-	int32 step = frame % OP_FRAMES;
+	int32 frame = ViewFrame(), step = frame % OP_FRAMES;
 	player->m_fHealth = 100.0f;
 	if(step == 0){
 		if(gTrace)
@@ -1041,10 +1153,10 @@ UpdateOpcodes(void)
 		return;
 	}
 	gOpBase = player->GetPosition();
-	for(int32 i = 0; i < 2; i++)
-		if(OpCar(i) && gOpRound % 3 == 2)
-			OpCar(i)->SetMoveSpeed(0.05f, 0.05f, 0.0f);
-	for(int32 i = (step - 1)*OP_CALLS; i < step*OP_CALLS && i < ARRAY_SIZE(aOpCalls); i++)
+	if(gOpRound % 3 == 2)
+		PushOpCars();
+	int32 end = Min(step*OP_CALLS, (int32)ARRAY_SIZE(aOpCalls));
+	for(int32 i = (step - 1)*OP_CALLS; i < end; i++)
 		RunOpcode(aOpCalls[i].command, aOpCalls[i].args, i);
 }
 

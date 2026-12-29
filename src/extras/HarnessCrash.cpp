@@ -107,10 +107,9 @@ static int WINAPI
 NoMessageBox(HWND, LPCSTR text, LPCSTR title, UINT)
 {
 	char line[600];
-	int32 n = 0;
-	for(const char *c = text ? text : ""; *c && n < (int32)sizeof(line) - 1; c++)
-		line[n++] = *c == '\n' || *c == '\r' ? ' ' : *c;
-	line[n] = '\0';
+	snprintf(line, sizeof(line), "%s", text ? text : "");
+	for(char *c = line; (c = strpbrk(c, "\r\n")) != nil; )
+		*c = ' ';
 	FILE *f = fopen("harness_crash.txt", "w");
 	FILE *files[] = { gTrace, f };
 	for(int32 i = 0; i < 2; i++)

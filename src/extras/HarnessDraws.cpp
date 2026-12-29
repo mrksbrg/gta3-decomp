@@ -32,26 +32,38 @@ AddRasterName(RwTexture *texture, void*)
 	return texture;
 }
 
+static void
+FindRasterNames(void)
+{
+	gRasterNames.clear();
+	for(gTxdSlot = 0; gTxdSlot < TXDSTORESIZE; gTxdSlot++){
+		TxdDef *def = CTxdStore::GetSlot(gTxdSlot);
+		if(def && def->texDict)
+			RwTexDictionaryForAllTextures(def->texDict, AddRasterName, nil);
+	}
+	std::sort(gRasterNames.begin(), gRasterNames.end());
+	gRasterNamesNew = true;
+}
+
+static const RasterName*
+FindRasterName(RwRaster *raster)
+{
+	std::vector<RasterName>::iterator it = std::lower_bound(gRasterNames.begin(), gRasterNames.end(), RasterName(raster, ""));
+	return it != gRasterNames.end() && it->first == raster ? &*it : nil;
+}
+
 static std::string
 NameOfRaster(RwRaster *raster)
 {
 	if(raster == nil)
 		return "none";
-	for(int32 pass = 0; pass < 2; pass++){
-		std::vector<RasterName>::iterator it = std::lower_bound(gRasterNames.begin(), gRasterNames.end(), RasterName(raster, ""));
-		if(it != gRasterNames.end() && it->first == raster)
-			return it->second;
-		if(gRasterNamesNew)
-			break;
-		gRasterNames.clear();
-		for(gTxdSlot = 0; gTxdSlot < TXDSTORESIZE; gTxdSlot++){
-			TxdDef *def = CTxdStore::GetSlot(gTxdSlot);
-			if(def && def->texDict)
-				RwTexDictionaryForAllTextures(def->texDict, AddRasterName, nil);
-		}
-		std::sort(gRasterNames.begin(), gRasterNames.end());
-		gRasterNamesNew = true;
+	const RasterName *known = FindRasterName(raster);
+	if(known == nil && !gRasterNamesNew){
+		FindRasterNames();
+		known = FindRasterName(raster);
 	}
+	if(known)
+		return known->second;
 	char name[64]; // not from a texture dictionary, for example a copy of the screen
 	snprintf(name, sizeof(name), "%dx%dx%d", RwRasterGetWidth(raster), RwRasterGetHeight(raster), RwRasterGetDepth(raster));
 	return name;
@@ -96,26 +108,11 @@ Draw2DLine(void *verts, int32 n, int32 a, int32 b)
 }
 
 static void
-Draw2DTriangle(void *verts, int32 n, int32 a, int32 b, int32 c)
-{
-	HashDrawState(gState2D, '2');
-	gRealDevice.im2DRenderTriangle(verts, n, a, b, c);
-}
-
-static void
 Draw2DPrimitive(rw::PrimitiveType type, void *verts, int32 n)
 {
 	HashDrawState(gState2D, '2');
 	HashMenuShapes(verts, n);
 	gRealDevice.im2DRenderPrimitive(type, verts, n);
-}
-
-static void
-Draw2DIndexed(rw::PrimitiveType type, void *verts, int32 n, void *indices, int32 numIndices)
-{
-	HashDrawState(gState2D, '2');
-	HashMenuShapes(verts, n);
-	gRealDevice.im2DRenderIndexedPrimitive(type, verts, n, indices, numIndices);
 }
 
 static void
@@ -231,9 +228,16 @@ OpenDraws(void)
 	rw::Device &device = rw::engine->device;
 	gRealDevice = device;
 	device.im2DRenderLine = Draw2DLine;
-	device.im2DRenderTriangle = Draw2DTriangle;
+	device.im2DRenderTriangle = [](void *verts, int32 n, int32 a, int32 b, int32 c) {
+		HashDrawState(gState2D, '2');
+		gRealDevice.im2DRenderTriangle(verts, n, a, b, c);
+	};
 	device.im2DRenderPrimitive = Draw2DPrimitive;
-	device.im2DRenderIndexedPrimitive = Draw2DIndexed;
+	device.im2DRenderIndexedPrimitive = [](rw::PrimitiveType type, void *verts, int32 n, void *indices, int32 numIndices) {
+		HashDrawState(gState2D, '2');
+		HashMenuShapes(verts, n);
+		gRealDevice.im2DRenderIndexedPrimitive(type, verts, n, indices, numIndices);
+	};
 	device.im3DTransform = Transform3D;
 	device.im3DRenderPrimitive = Draw3DPrimitive;
 	device.im3DRenderIndexedPrimitive = Draw3DIndexed;

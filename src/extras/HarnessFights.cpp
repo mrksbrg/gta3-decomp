@@ -11,9 +11,7 @@ namespace harness {
 CPed*
 AddPedAt(const CVector &pos)
 {
-	CStreaming::RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);
-	CStreaming::LoadAllRequestedModels(false);
-	if(!CStreaming::HasModelLoaded(MI_MALE01) || CPools::GetPedPool()->GetNoOfUsedSpaces() > CPools::GetPedPool()->GetSize() - 10)
+	if(!LoadModel(MI_MALE01) || !HasRoomForPeds())
 		return nil;
 	return CPopulation::AddPed(PEDTYPE_CIVMALE, MI_MALE01, pos);
 }
@@ -403,6 +401,14 @@ KeepDriverAngry(CVehicle *car)
 		car->pDriver->m_objective = OBJECTIVE_KILL_CHAR_ANY_MEANS;
 }
 
+// the bullets fly into the sky
+static void
+LiftAway(CPed *victim, CPed *ped)
+{
+	victim->Teleport(ped->GetPosition() + ped->GetForward() + CVector(0.0f, 0.0f, 2.0f));
+	victim->bUsesCollision = false;
+}
+
 // What the game would change again in the next frames.
 static void
 KeepPeds(CPed *ped, CPed *victim, int32 what, CVehicle *car)
@@ -427,10 +433,7 @@ KeepPeds(CPed *ped, CPed *victim, int32 what, CVehicle *car)
 	case ATTACK_FRIEND_DRIVES:
 		KeepDriverAngry(car);
 		break;
-	case ATTACK_NO_HIT:
-		victim->Teleport(ped->GetPosition() + ped->GetForward() + CVector(0.0f, 0.0f, 2.0f)); // the bullets fly into the sky
-		victim->bUsesCollision = false;
-		break;
+	case ATTACK_NO_HIT: LiftAway(victim, ped); break;
 	}
 }
 
@@ -625,23 +628,29 @@ HurtPed(CPlayerPed *player, int32 turn)
 		fprintf(gTrace, "# wound %d by %d at %d at frame %d: %s\n", what, blow.method, blow.piece, gFrame, ok ? "ok" : "no room");
 }
 
+static void
+SmashNextObject(CPlayerPed *player)
+{
+	static int32 smashed;
+	const Smash &smash = aSmashes[smashed++ % ARRAY_SIZE(aSmashes)];
+	bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 7.0f, -0.4f));
+	if(ok)
+		gSmashed->ObjectDamage(smashed % 5 == 0 ? 40.0f : 820.0f);
+}
+
 void
 UpdateWounds(void)
 {
 	enum { WOUND_FRAMES = 12 };
-	static int32 turn, smashed;
+	static int32 turn;
 	HashWounds();
 	CPlayerPed *player = PlayerOnFoot();
 	if(player == nil)
 		return;
 	if(gFrame % WOUND_FRAMES == 0)
 		HurtPed(player, turn++);
-	else if(gFrame % WOUND_FRAMES == WOUND_FRAMES/2){
-		const Smash &smash = aSmashes[smashed++ % ARRAY_SIZE(aSmashes)];
-		bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 7.0f, -0.4f));
-		if(ok)
-			gSmashed->ObjectDamage(smashed % 5 == 0 ? 40.0f : 820.0f);
-	}
+	else if(gFrame % WOUND_FRAMES == WOUND_FRAMES/2)
+		SmashNextObject(player);
 }
 
 // "pill": every 200 frames the player takes an adrenaline pill and walks, runs or sprints with it until it ends, and
@@ -682,6 +691,14 @@ LayPedDown(void)
 }
 
 static void
+WriteBatAttack(CPlayerPed *player, int32 attack)
+{
+	if(gTrace)
+		fprintf(gTrace, "# pill, attack %d at frame %d: player %d, ped %d, health %.1f, near %d\n", attack, gFrame, player->m_nPedState, gFloorPeds[0]->m_nPedState,
+			gFloorPeds[0]->m_fHealth, player->m_numNearPeds);
+}
+
+static void
 HitPedOnGround(CPlayerPed *player, int32 frame)
 {
 	enum { LIES_AT = 2, ATTACK_AT = 60, ATTACK_EVERY = 35 };
@@ -697,9 +714,7 @@ HitPedOnGround(CPlayerPed *player, int32 frame)
 	player->m_attackTimer = 0;
 	ScenarioWeapon("bat");
 	player->SetAttack(gFloorPeds[0]);
-	if(gTrace)
-		fprintf(gTrace, "# pill, attack %d at frame %d: player %d, ped %d, health %.1f, near %d\n", attack, gFrame, player->m_nPedState, gFloorPeds[0]->m_nPedState,
-			gFloorPeds[0]->m_fHealth, player->m_numNearPeds);
+	WriteBatAttack(player, attack);
 }
 
 static void

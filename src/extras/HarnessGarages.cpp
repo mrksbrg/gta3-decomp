@@ -12,32 +12,62 @@ namespace harness {
 bool gInGarages;
 static std::vector<CVector> gGaragePlaces;
 
+static bool
+IsDoorOfThisIsland(CEntity *door)
+{
+	if(door == nil || !CGarages::IsModelIndexADoor(door->GetModelIndex()))
+		return false;
+	CVector pos = door->GetPosition();
+	return CTheZones::GetLevelFromPosition(&pos) == CGame::currLevel;
+}
+
+static bool
+IsGarageCloseTo(const CVector &pos)
+{
+	for(size_t i = 0; i < gGaragePlaces.size(); i++)
+		if((gGaragePlaces[i] - pos).Magnitude2D() < 25.0f)
+			return true;
+	return false;
+}
+
+// is there a floor and a low roof 5 m from the door on this side?
+static bool
+IsRoomAt(CVector &in, float doorHeight)
+{
+	bool ground, roof;
+	float z = CWorld::FindGroundZFor3DCoord(in.x, in.y, doorHeight, &ground);
+	float top = CWorld::FindRoofZFor3DCoord(in.x, in.y, z + 1.0f, &roof);
+	in.z = z;
+	bool isLow = doorHeight - z <= 5.0f && top - z <= 12.0f;
+	return ground && roof && isLow;
+}
+
+static bool
+AddGarageBeside(CEntity *door, int32 k, uint8 type)
+{
+	CVector pos = door->GetPosition();
+	CVector in = k & 1 ? door->GetRight() : door->GetForward();
+	in = pos + in*(k & 2 ? -5.0f : 5.0f);
+	if(!IsRoomAt(in, pos.z))
+		return false;
+	CGarages::AddOne(CVector(in.x - 5.0f, in.y - 5.0f, in.z - 0.5f), CVector(in.x + 5.0f, in.y + 5.0f, in.z + 5.0f), type, -1);
+	in.z += 1.0f;
+	gGaragePlaces.push_back(in);
+	return true;
+}
+
 static void
 AddGarageBehind(CEntity *door)
 {
 	static const uint8 types[] = { GARAGE_RESPRAY, GARAGE_BOMBSHOP1, GARAGE_COLLECTCARS_1, GARAGE_HIDEOUT_ONE, GARAGE_BOMBSHOP2, GARAGE_MISSION_KEEPCAR };
 	uint32 no = (uint32)gGaragePlaces.size();
-	if(door == nil || no >= ARRAY_SIZE(types) || !CGarages::IsModelIndexADoor(door->GetModelIndex()))
+	if(no >= ARRAY_SIZE(types) || !IsDoorOfThisIsland(door))
 		return;
-	CVector pos = door->GetPosition();
-	if(CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+	if(IsGarageCloseTo(door->GetPosition()))
 		return;
-	for(uint32 i = 0; i < no; i++)
-		if((gGaragePlaces[i] - pos).Magnitude2D() < 25.0f)
+	for(int32 k = 0; k < 4; k++)
+		if(AddGarageBeside(door, k, types[no]))
 			return;
-	for(int32 k = 0; k < 4; k++){
-		CVector in = k & 1 ? door->GetRight() : door->GetForward();
-		in = pos + in*(k & 2 ? -5.0f : 5.0f);
-		bool ground, roof;
-		float z = CWorld::FindGroundZFor3DCoord(in.x, in.y, pos.z, &ground);
-		float top = CWorld::FindRoofZFor3DCoord(in.x, in.y, z + 1.0f, &roof);
-		if(!ground || !roof || pos.z - z > 5.0f || top - z > 12.0f)
-			continue;
-		CGarages::AddOne(CVector(in.x - 5.0f, in.y - 5.0f, z - 0.5f), CVector(in.x + 5.0f, in.y + 5.0f, z + 5.0f), types[no], -1);
-		in.z = z + 1.0f;
-		gGaragePlaces.push_back(in);
-		return;
-	}
 }
 
 static void
@@ -53,24 +83,30 @@ AddGarages(void)
 		fprintf(gTrace, "# garages: %d added\n", (int32)gGaragePlaces.size());
 }
 
+static bool
+FindRoadNear(CVector &pos)
+{
+	int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 400.0f, false, false);
+	if(node < 0)
+		return false;
+	pos = ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+	return true;
+}
+
 void
 UpdateGarages(void)
 {
 	CEntity *ent = FindPlayerEntity();
 	int32 frame = ViewFrame();
-	if(frame < 0 || frame % 120 != 0 || ent == nil)
+	if(!IsTurnOfView(frame, 120) || ent == nil)
 		return;
 	if(frame == 0)
 		AddGarages();
 	if(gGaragePlaces.empty())
 		return;
 	CVector pos = gGaragePlaces[frame / 240 % gGaragePlaces.size()];
-	if(frame % 240 != 0){
-		int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 400.0f, false, false);
-		if(node < 0)
-			return;
-		pos = ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f);
-	}
+	if(frame % 240 != 0 && !FindRoadNear(pos))
+		return;
 	CWorld::Players[CWorld::PlayerInFocus].m_nMoney = 5000;
 	CStreaming::LoadScene(pos);
 	ent->Teleport(pos);
@@ -83,9 +119,9 @@ void
 StepOut(void)
 {
 	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || !player->bInVehicle || player->m_pMyVehicle == nil)
+	CVehicle *car = player && player->bInVehicle ? player->m_pMyVehicle : nil;
+	if(car == nil)
 		return;
-	CVehicle *car = player->m_pMyVehicle;
 	if(car->pDriver == player){
 		car->RemoveDriver();
 		car->SetStatus(STATUS_ABANDONED);
@@ -141,25 +177,53 @@ static CVector gDeliverIn, gDeliverOut; // the middle of the garage, and from th
 static int32 gDeliverGarage = -1;
 static CVehicle *gScrapCar;
 
+static void
+HashGarage(const CGarage &garage)
+{
+	gDeliverHash.I32(garage.m_eGarageType);
+	gDeliverHash.I32(garage.m_eGarageState);
+	gDeliverHash.I32(garage.m_pTarget != nil);
+	gDeliverHash.I32(garage.m_bResprayHappened);
+	gDeliverHash.F(garage.m_fDoorPos);
+	gDeliverHash.I32(garage.m_nTimeToStartAction);
+	if(garage.m_pDoor1)
+		gDeliverHash.F(garage.m_pDoor1->GetPosition().z);
+	if(garage.m_pDoor2)
+		gDeliverHash.F(garage.m_pDoor2->GetUp().z);
+}
+
+static void
+HashPaidPlayer(void)
+{
+	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
+	gDeliverHash.I32(info.m_nMoney);
+	gDeliverHash.I32(CPad::GetPad(0)->DisablePlayerControls);
+	if(info.m_pPed){
+		gDeliverHash.F(info.m_pPed->m_fHealth);
+		gDeliverHash.I32(info.m_pPed->m_pWanted->m_bIgnoredByCops);
+		gDeliverHash.I32(info.m_pPed->m_pWanted->GetWantedLevel());
+	}
+}
+
+static void
+HashDeliveredCar(CAutomobile *car)
+{
+	gDeliverHash.F(car->m_fHealth);
+	gDeliverHash.F(car->GetUp().z);
+	gDeliverHash.I32(car->m_currentColour1);
+	gDeliverHash.I32(car->m_currentColour2);
+	gDeliverHash.I32(car->m_bombType);
+	gDeliverHash.F(car->m_fFireBlowUpTimer);
+}
+
 // Nothing else in the trace says what garages do and what the player gets for it.
 static void
 HashDeliveries(void)
 {
-	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
-	for(uint32 i = 0; i < CGarages::NumGarages; i++){
-		const CGarage &garage = CGarages::aGarages[i];
-		gDeliverHash.I32(garage.m_eGarageType);
-		gDeliverHash.I32(garage.m_eGarageState);
-		gDeliverHash.I32(garage.m_pTarget != nil);
-		gDeliverHash.I32(garage.m_bResprayHappened);
-		gDeliverHash.F(garage.m_fDoorPos);
-		gDeliverHash.I32(garage.m_nTimeToStartAction);
-		if(garage.m_pDoor1)
-			gDeliverHash.F(garage.m_pDoor1->GetPosition().z);
-		if(garage.m_pDoor2)
-			gDeliverHash.F(garage.m_pDoor2->GetUp().z);
-	}
-	for(int32 i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
+	uint32 i;
+	for(i = 0; i < CGarages::NumGarages; i++)
+		HashGarage(CGarages::aGarages[i]);
+	for(i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
 		gDeliverHash.I32(CGarages::CarTypesCollected[i]);
 	gDeliverHash.I32(CGarages::PoliceCarsCollected);
 	gDeliverHash.I32(CGarages::BankVansCollected);
@@ -171,22 +235,9 @@ HashDeliveries(void)
 	gDeliverHash.I32(CGarages::MessageEndTime);
 	gDeliverHash.I32(CStats::CarsCrushed);
 	gDeliverHash.I32(CStats::KgsOfExplosivesUsed);
-	gDeliverHash.I32(info.m_nMoney);
-	gDeliverHash.I32(CPad::GetPad(0)->DisablePlayerControls);
-	if(info.m_pPed){
-		gDeliverHash.F(info.m_pPed->m_fHealth);
-		gDeliverHash.I32(info.m_pPed->m_pWanted->m_bIgnoredByCops);
-		gDeliverHash.I32(info.m_pPed->m_pWanted->GetWantedLevel());
-	}
-	CVehicle *car = gErrandCar;
-	if(car && car->IsCar()){
-		gDeliverHash.F(car->m_fHealth);
-		gDeliverHash.F(car->GetUp().z);
-		gDeliverHash.I32(car->m_currentColour1);
-		gDeliverHash.I32(car->m_currentColour2);
-		gDeliverHash.I32(((CAutomobile*)car)->m_bombType);
-		gDeliverHash.F(((CAutomobile*)car)->m_fFireBlowUpTimer);
-	}
+	HashPaidPlayer();
+	if(gErrandCar && gErrandCar->IsCar())
+		HashDeliveredCar((CAutomobile*)gErrandCar);
 	gDeliverHash.I32(gScrapCar != nil);
 }
 
@@ -230,19 +281,26 @@ DriveFarAway(void)
 }
 
 static void
-PrepareDelivery(const Delivery &job, CPlayerPed *player, CAutomobile *car)
+PrepareDeliveredCar(int32 what, CAutomobile *car)
 {
-	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
-	CGarages::RespraysAreFree = CGarages::BombsAreFree = false;
-	CGarages::PoliceCarsCollected = 0;
-	info.m_nMoney = 5000;
-	switch(job.what){
-	case DELIVER_POOR: info.m_nMoney = 500; break;
-	case DELIVER_WANTED: player->m_pWanted->SetWantedLevel(2); break;
-	case DELIVER_ROOF: car->m_fHealth = 600.0f; break;
-	case DELIVER_FREE: car->m_fHealth = 600.0f; CGarages::RespraysAreFree = true; break;
+	switch(what){
+	case DELIVER_ROOF:
+	case DELIVER_FREE: car->m_fHealth = 600.0f; break;
 	case DELIVER_BOMBED: car->m_bombType = CARBOMB_TIMED; break;
 	case DELIVER_MISSION_CAR: car->VehicleCreatedBy = MISSION_VEHICLE; break;
+	}
+}
+
+static void
+PrepareDelivery(const Delivery &job, CPlayerPed *player, CAutomobile *car)
+{
+	CGarages::BombsAreFree = false;
+	CGarages::RespraysAreFree = job.what == DELIVER_FREE;
+	CGarages::PoliceCarsCollected = 0;
+	CWorld::Players[CWorld::PlayerInFocus].m_nMoney = job.what == DELIVER_POOR ? 500 : 5000;
+	PrepareDeliveredCar(job.what, car);
+	switch(job.what){
+	case DELIVER_WANTED: player->m_pWanted->SetWantedLevel(2); break;
 	case DELIVER_CRUSHED: player->m_fHealth = 1000.0f; break; // so that being crushed does not kill
 	case DELIVER_LAST:
 		CGarages::PoliceCarsCollected = 10;
@@ -250,6 +308,18 @@ PrepareDelivery(const Delivery &job, CPlayerPed *player, CAutomobile *car)
 		break;
 	}
 	CPad::GetPad(0)->Mode = job.what == DELIVER_PAD3 ? 3 : 0;
+}
+
+static bool
+KeepsCar(const Delivery &job)
+{
+	return job.type == GARAGE_MISSION_KEEPCAR || job.type == GARAGE_MISSION_KEEPCAR_REMAINCLOSED;
+}
+
+static CVector
+MiddleOfCrusher(void)
+{
+	return CVector((CRUSHER_GARAGE_X1 + CRUSHER_GARAGE_X2)/2.0f, (CRUSHER_GARAGE_Y1 + CRUSHER_GARAGE_Y2)/2.0f, 0.0f);
 }
 
 static bool
@@ -269,7 +339,7 @@ StartDelivery(const Delivery &job, CPlayerPed *player)
 	CGarage &garage = CGarages::aGarages[gDeliverGarage];
 	if(job.type == GARAGE_CRUSHER){
 		PrepareDelivery(job, player, nil);
-		CVector pos((CRUSHER_GARAGE_X1 + CRUSHER_GARAGE_X2)/2.0f, (CRUSHER_GARAGE_Y1 + CRUSHER_GARAGE_Y2)/2.0f, 0.0f);
+		CVector pos = MiddleOfCrusher();
 		CStreaming::LoadScene(pos);
 		MovePlayerTo(pos);
 		return true;
@@ -284,7 +354,7 @@ StartDelivery(const Delivery &job, CPlayerPed *player)
 	PrepareDelivery(job, player, (CAutomobile*)car);
 	CGarages::ChangeGarageType(gDeliverGarage, job.type, job.model);
 	garage.m_fDoorPos = 0.0f;
-	bool isMission = job.type == GARAGE_MISSION || job.type == GARAGE_MISSION_KEEPCAR || job.type == GARAGE_MISSION_KEEPCAR_REMAINCLOSED;
+	bool isMission = job.type == GARAGE_MISSION || KeepsCar(job);
 	CGarages::SetTargetCarForMissonGarage(gDeliverGarage, isMission ? car : nil);
 	if(IsOpenAtFirst(job.type)){
 		garage.m_eGarageState = GS_OPENED;
@@ -295,14 +365,22 @@ StartDelivery(const Delivery &job, CPlayerPed *player)
 	return true;
 }
 
+static bool
+IsWaiting(const CGarage &garage, uint8 type)
+{
+	if(garage.m_eGarageState == GS_CLOSEDCONTAINSCAR)
+		return true;
+	return garage.m_eGarageState == GS_FULLYCLOSED && IsOpenAtFirst(type);
+}
+
 // The game waits two seconds before the door opens again.
 static void
 ShortenWait(const Delivery &job, CGarage &garage)
 {
 	static int32 waited;
-	bool waits = garage.m_eGarageState == GS_CLOSEDCONTAINSCAR || garage.m_eGarageState == GS_FULLYCLOSED && IsOpenAtFirst(job.type);
-	waited = waits ? waited + 1 : 0;
-	if(waited == 2 && job.what == DELIVER_ROOF && gErrandCar)
+	waited = IsWaiting(garage, job.type) ? waited + 1 : 0;
+	bool turns = waited == 2 && job.what == DELIVER_ROOF;
+	if(turns && gErrandCar)
 		gErrandCar->SetOrientation(0.0f, PI, 0.0f);
 	if(waited == 6)
 		garage.m_nTimeToStartAction = CTimer::GetTimeInMilliseconds();
@@ -320,12 +398,61 @@ BurnDeliveredCar(CAutomobile *car, int32 frame)
 }
 
 static void
-GoOnWithDelivery(const Delivery &job, CPlayerPed *player, int32 frame)
+ComeOrDriveAway(const Delivery &job)
 {
-	CGarage &garage = CGarages::aGarages[gDeliverGarage];
-	bool keeps = job.type == GARAGE_MISSION_KEEPCAR || job.type == GARAGE_MISSION_KEEPCAR_REMAINCLOSED;
-	ShortenWait(job, garage);
-	if(job.type == GARAGE_CRUSHER || job.what == DELIVER_NEAR || job.what == DELIVER_MISSION_CAR)
+	if(job.what != DELIVER_LEAVE){
+		MovePlayerTo(gDeliverIn);
+		return;
+	}
+	if(job.type == GARAGE_COLLECTSPECIFICCARS)
+		StepOut(); // this kind waits for a player on foot
+	DriveFarAway();
+}
+
+static void
+WalkOff(const Delivery &job)
+{
+	if(KeepsCar(job) || job.what == DELIVER_LEAVE)
+		return;
+	StepOut();
+	MovePlayerTo(gDeliverIn + gDeliverOut*14.0f);
+}
+
+static void
+LoseCar(const Delivery &job)
+{
+	if(job.what != DELIVER_LOSE)
+		return;
+	CGarages::SetTargetCarForMissonGarage(gDeliverGarage, nil); // first: the garage would keep the pointer
+	if(!KeepsCar(job))
+		RemoveErrandCar();
+}
+
+static void
+VisitGarage(const Delivery &job, int32 frame)
+{
+	switch(frame){
+	case DELIVER_IN: ComeOrDriveAway(job); break;
+	case DELIVER_OUT: WalkOff(job); break;
+	case DELIVER_LOST: LoseCar(job); break;
+	case DELIVER_OFF:
+		if(KeepsCar(job))
+			DriveFarAway();
+		break;
+	}
+}
+
+static bool
+StaysOutside(const Delivery &job)
+{
+	return job.type == GARAGE_CRUSHER || job.what == DELIVER_NEAR || job.what == DELIVER_MISSION_CAR;
+}
+
+static void
+GoOnWithDelivery(const Delivery &job, int32 frame)
+{
+	ShortenWait(job, CGarages::aGarages[gDeliverGarage]);
+	if(StaysOutside(job))
 		return;
 	if(IsOpenAtFirst(job.type)){
 		if(frame == job.frames - 5)
@@ -334,87 +461,93 @@ GoOnWithDelivery(const Delivery &job, CPlayerPed *player, int32 frame)
 	}
 	if(job.what == DELIVER_BURNING && gErrandCar)
 		BurnDeliveredCar((CAutomobile*)gErrandCar, frame);
-	if(frame == DELIVER_IN){
-		if(job.what != DELIVER_LEAVE)
-			MovePlayerTo(gDeliverIn);
-		else{
-			if(job.type == GARAGE_COLLECTSPECIFICCARS)
-				StepOut(); // this kind waits for a player on foot
-			DriveFarAway();
-		}
-	}
-	if(frame == DELIVER_OUT && !keeps && job.what != DELIVER_LEAVE){
-		StepOut();
-		MovePlayerTo(gDeliverIn + gDeliverOut*14.0f);
-	}
-	if(frame == DELIVER_LOST && job.what == DELIVER_LOSE){
-		CGarages::SetTargetCarForMissonGarage(gDeliverGarage, nil); // first: the garage would keep the pointer
-		if(!keeps)
-			RemoveErrandCar();
-	}
-	if(frame == DELIVER_OFF && keeps)
-		DriveFarAway();
+	VisitGarage(job, frame);
 }
 
 static void
-FeedCrusher(int32 frame)
+GiveCrusherCar(int32 model, float health)
 {
-	enum { FIRST_CAR = 5, SECOND_CAR = 850, SECOND_CAR_GONE = 900, THIRD_CAR = 1100, CRUSHER_CYCLE = 1950 };
-	frame %= CRUSHER_CYCLE;
-	if(frame == SECOND_CAR_GONE && gScrapCar){
-		CWorld::Remove(gScrapCar);
-		delete gScrapCar;
-	}
-	if(frame != FIRST_CAR && frame != SECOND_CAR && frame != THIRD_CAR || gScrapCar)
+	if(gScrapCar)
 		return;
-	CVector pos((CRUSHER_GARAGE_X1 + CRUSHER_GARAGE_X2)/2.0f, (CRUSHER_GARAGE_Y1 + CRUSHER_GARAGE_Y2)/2.0f, 0.0f);
-	gScrapCar = SpawnParkedCar(frame == FIRST_CAR ? MI_KURUMA : MI_SENTINEL, pos);
+	gScrapCar = SpawnParkedCar(model, MiddleOfCrusher());
 	if(gTrace)
 		fprintf(gTrace, "# crusher gets a car at frame %d: %s\n", gFrame, gScrapCar ? "ok" : "no room");
 	if(gScrapCar == nil)
 		return;
 	gScrapCar->RegisterReference((CEntity**)&gScrapCar);
 	gScrapCar->VehicleCreatedBy = MISSION_VEHICLE; // stays, however far the player is
-	gScrapCar->m_fHealth = frame == FIRST_CAR ? 1000.0f : 600.0f;
+	gScrapCar->m_fHealth = health;
+}
+
+static void
+FeedCrusher(int32 frame)
+{
+	enum { FIRST_CAR = 5, SECOND_CAR = 850, SECOND_CAR_GONE = 900, THIRD_CAR = 1100, CRUSHER_CYCLE = 1950 };
+	switch(frame % CRUSHER_CYCLE){
+	case FIRST_CAR: GiveCrusherCar(MI_KURUMA, 1000.0f); break;
+	case SECOND_CAR:
+	case THIRD_CAR: GiveCrusherCar(MI_SENTINEL, 600.0f); break;
+	case SECOND_CAR_GONE: RemoveCar(gScrapCar); break;
+	}
+}
+
+// a model with a single colour: the car keeps the one it has
+static void
+SetOneColour(const Delivery &job, bool on)
+{
+	static int32 numColours;
+	if(job.what != DELIVER_ONE_COLOUR)
+		return;
+	CVehicleModelInfo *info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(job.model);
+	if(on)
+		numColours = info->m_numColours;
+	info->m_numColours = on ? 1 : numColours;
+}
+
+static void
+EndDelivery(const Delivery &job, int32 no, CPlayerPed *player)
+{
+	SetOneColour(job, false);
+	if(gTrace)
+		fprintf(gTrace, "# delivery %d ends at frame %d: state %d, money %d, health %.1f, message %.8s\n", no, gFrame,
+			CGarages::aGarages[gDeliverGarage].m_eGarageState, CWorld::Players[CWorld::PlayerInFocus].m_nMoney,
+			player->m_fHealth, CGarages::MessageIDString);
+}
+
+static void
+Deliver(CPlayerPed *player, int32 frame)
+{
+	static int32 no, start;
+	if(frame == start + aDeliveries[no % ARRAY_SIZE(aDeliveries)].frames){
+		EndDelivery(aDeliveries[no % ARRAY_SIZE(aDeliveries)], no, player);
+		start = frame;
+		no++;
+	}
+	const Delivery &job = aDeliveries[no % ARRAY_SIZE(aDeliveries)];
+	if(frame != start){
+		GoOnWithDelivery(job, frame - start);
+		return;
+	}
+	SetOneColour(job, true);
+	bool ok = StartDelivery(job, player);
+	if(gTrace)
+		fprintf(gTrace, "# delivery %d of model %d to garage of type %d at frame %d: %s\n", no, job.model, job.type, gFrame, ok ? "ok" : "no room");
 }
 
 void
 UpdateDeliveries(void)
 {
-	static int32 no, start;
 	int32 frame = ViewFrame();
 	CPlayerPed *player = FindPlayerPed();
 	HashDeliveries();
-	if(frame < 0 || player == nil || frame == 0 && !FindDeliveryGarage() || gDeliverGarage < 0)
+	if(frame < 0 || player == nil)
+		return;
+	if(frame == 0 && !FindDeliveryGarage())
+		return;
+	if(gDeliverGarage < 0)
 		return;
 	FeedCrusher(frame);
-	const Delivery *job = &aDeliveries[no % ARRAY_SIZE(aDeliveries)];
-	// a model with a single colour: the car keeps the one it has
-	static int32 numColours;
-	CVehicleModelInfo *info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(job->model);
-	if(frame == start + job->frames){
-		if(job->what == DELIVER_ONE_COLOUR)
-			info->m_numColours = numColours;
-		if(gTrace)
-			fprintf(gTrace, "# delivery %d ends at frame %d: state %d, money %d, health %.1f, message %.8s\n", no, gFrame,
-				CGarages::aGarages[gDeliverGarage].m_eGarageState, CWorld::Players[CWorld::PlayerInFocus].m_nMoney,
-				player->m_fHealth, CGarages::MessageIDString);
-		start = frame;
-		no++;
-		job = &aDeliveries[no % ARRAY_SIZE(aDeliveries)];
-	}
-	if(frame != start){
-		GoOnWithDelivery(*job, player, frame - start);
-		return;
-	}
-	if(job->what == DELIVER_ONE_COLOUR){
-		info = (CVehicleModelInfo*)CModelInfo::GetModelInfo(job->model);
-		numColours = info->m_numColours;
-		info->m_numColours = 1;
-	}
-	bool ok = StartDelivery(*job, player);
-	if(gTrace)
-		fprintf(gTrace, "# delivery %d of model %d to garage of type %d at frame %d: %s\n", no, job->model, job->type, gFrame, ok ? "ok" : "no room");
+	Deliver(player, frame);
 }
 
 } // namespace harness

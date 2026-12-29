@@ -51,14 +51,34 @@ PressButtons(CControllerState &state, int32 held)
 		state.*buttons[i] = held >> i & 1 ? 255 : 0;
 }
 
+// `turn` below 0: all of them, at random
 static void
 MoveSticks(CControllerState &state, int32 turn)
 {
 	static int16 CControllerState::*const sticks[PAD_STICKS] = { &CControllerState::LeftStickX, &CControllerState::LeftStickY,
 		&CControllerState::RightStickX, &CControllerState::RightStickY };
 	static const int16 ways[] = { 0, 60, -60, 128, -128, 100, -100, 20, -20 };
-	for(int32 i = 0; i < PAD_STICKS; i++)
-		state.*sticks[i] = ways[turn < 0 ? RollPadDice(ARRAY_SIZE(ways)) : turn % PAD_STICKS == i ? turn / PAD_STICKS % ARRAY_SIZE(ways) : 0];
+	for(int32 i = 0; i < PAD_STICKS; i++){
+		int32 way = 0;
+		if(turn < 0)
+			way = RollPadDice(ARRAY_SIZE(ways));
+		else if(turn % PAD_STICKS == i)
+			way = turn / PAD_STICKS % ARRAY_SIZE(ways);
+		state.*sticks[i] = ways[way];
+	}
+}
+
+enum { TAP, HOLD, RELEASE, PRESS_MORE, CHANGE_MORE, NUM_PRESSES };
+
+static void
+HoldPad(CPad *pad, int32 turn, int32 one)
+{
+	int32 what = turn / PAD_BUTTONS % NUM_PRESSES;
+	int32 some = one | 1 << RollPadDice(PAD_BUTTONS) | 1 << RollPadDice(PAD_BUTTONS);
+	const int32 now[NUM_PRESSES] = { one, one, 0, some, some };
+	const int32 old[NUM_PRESSES] = { 0, one, one, 0, what == CHANGE_MORE ? 1 << RollPadDice(PAD_BUTTONS) : 0 };
+	PressButtons(pad->NewState, now[what]);
+	PressButtons(pad->OldState, old[what]);
 }
 
 void
@@ -74,10 +94,7 @@ UpdateButtons(void)
 	CPad::IsAffectedByController = frame / 4 % 8 != 7;
 	for(int32 i = 0; i < PADS_A_FRAME; i++){
 		int32 turn = frame / 4 * PADS_A_FRAME + i;
-		int32 one = 1 << i % PAD_BUTTONS, some = one | 1 << RollPadDice(PAD_BUTTONS) | 1 << RollPadDice(PAD_BUTTONS);
-		int32 what = turn / PAD_BUTTONS % 5;
-		PressButtons(pad->NewState, what == 0 || what == 1 ? one : what == 2 ? 0 : some);
-		PressButtons(pad->OldState, what == 1 || what == 2 ? one : what == 4 ? 1 << RollPadDice(PAD_BUTTONS) : 0);
+		HoldPad(pad, turn, 1 << i % PAD_BUTTONS);
 		MoveSticks(pad->NewState, i & 1 ? -1 : turn / 2);
 		pad->DisablePlayerControls = i % 20 == 19 ? PLAYERCONTROL_PHONE : PLAYERCONTROL_ENABLED;
 		HashPadAnswers(pad);
