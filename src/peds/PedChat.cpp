@@ -120,12 +120,21 @@ IsLoudAtLowSpeed(uint16 audio)
 }
 
 static bool
+IsHeardAtTopSpeed(uint16 audio)
+{
+#ifdef VC_PED_PORTS
+	if (!IsOneOf(audio, SOUND_PED_DAMAGE, SOUND_PED_HIT, SOUND_PED_LAND))
+#endif
+		return false;
+
+	return true;
+}
+
+static bool
 IsHeardAtCameraSpeed(uint16 audio)
 {
 	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
-#ifdef VC_PED_PORTS
-		if (!IsOneOf(audio, SOUND_PED_DAMAGE, SOUND_PED_HIT, SOUND_PED_LAND))
-#endif
+		if (!IsHeardAtTopSpeed(audio))
 			return false;
 
 	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
