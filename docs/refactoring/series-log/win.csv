@@ -66,4 +66,4 @@ win-123,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 12:59,b8
 win-124,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:01,914c822460,9.55,0,2026-12-29 13:01,4db3773771,9.55,undone
 win-125,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:02,f85c5f386e,9.55,0,2026-12-29 13:03,5f968db8e2,9.55,undone
 win-130,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:04,121f9efdc7,9.07,7,2026-12-29 13:14,c17a731c03,9.02,undone
-win-132,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:15,f6b38bdd39,9.07,,,,,open
+win-132,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:15,f6b38bdd39,9.07,6,2026-12-29 13:27,01bfc9ede4,9.18,kept
