@@ -473,6 +473,31 @@ DisplayPosition(bool bDisplayRate)
 #endif
 }
 
+static void
+DisplayPositionIfWanted(bool bDisplayPosn, bool bDisplayRate)
+{
+	if ( bDisplayPosn || bDisplayRate )
+	{
+		DisplayPosition(bDisplayRate);
+	}
+}
+
+static void
+CountFramesPerSecond(void)
+{
+	FrameSamples++;
+#ifdef FIX_BUGS
+	// this is inaccurate with over 1000 fps
+	static uint32 PreviousTimeInMillisecondsPauseMode = 0;
+	FramesPerSecondCounter += (CTimer::GetTimeInMillisecondsPauseMode() - PreviousTimeInMillisecondsPauseMode) / 1000.0f; // convert to seconds
+	PreviousTimeInMillisecondsPauseMode = CTimer::GetTimeInMillisecondsPauseMode();
+	FramesPerSecond = FrameSamples / FramesPerSecondCounter;
+#else
+	FramesPerSecondCounter += 1000.0f / CTimer::GetTimeStepNonClippedInMilliseconds();	
+	FramesPerSecond = FramesPerSecondCounter / FrameSamples;
+#endif
+}
+
 void
 DisplayGameDebugText()
 {
@@ -547,26 +572,13 @@ DisplayGameDebugText()
 	}
 #endif // #ifdef DRAW_GAME_VERSION_TEXT
 
-	FrameSamples++;
-#ifdef FIX_BUGS
-	// this is inaccurate with over 1000 fps
-	static uint32 PreviousTimeInMillisecondsPauseMode = 0;
-	FramesPerSecondCounter += (CTimer::GetTimeInMillisecondsPauseMode() - PreviousTimeInMillisecondsPauseMode) / 1000.0f; // convert to seconds
-	PreviousTimeInMillisecondsPauseMode = CTimer::GetTimeInMillisecondsPauseMode();
-	FramesPerSecond = FrameSamples / FramesPerSecondCounter;
-#else
-	FramesPerSecondCounter += 1000.0f / CTimer::GetTimeStepNonClippedInMilliseconds();	
-	FramesPerSecond = FramesPerSecondCounter / FrameSamples;
-#endif
+	CountFramesPerSecond();
 	
 	ResetFrameCounter();
   
 	ToggleDebugDisplays(bDisplayPosn, bDisplayRate);
 	
-	if ( bDisplayPosn || bDisplayRate )
-	{
-		DisplayPosition(bDisplayRate);
-	}
+	DisplayPositionIfWanted(bDisplayPosn, bDisplayRate);
 }
 #endif
 

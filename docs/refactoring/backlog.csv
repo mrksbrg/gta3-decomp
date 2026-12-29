@@ -25,7 +25,7 @@ G014b,src/renderer/ShadowsEntity.cpp,lap2,2,1.84,446,0.91
 G014c,src/renderer/ShadowsPermanent.cpp,lap2,2,1.84,108,0.91
 G014d,src/renderer/ShadowsStatic.cpp,lap2,2,1.84,335,0.91
 G015,src/renderer/Particle.cpp,win,2,2.02,1902,0.85
-G015a,src/renderer/ParticleAdd.cpp,lap2,2,2.02,414,0.85
+G015a,src/renderer/ParticleAdd.cpp,win,2,2.02,414,0.85
 G015b,src/renderer/ParticleRender.cpp,win,2,2.02,390,0.85
 G015c,src/renderer/ParticleUpdate.cpp,win,2,2.02,494,0.85
 G016,src/renderer/WaterLevel.cpp,lap2,2,2.06,1554,0.78
@@ -143,7 +143,7 @@ G111a,src/peds/PopulationAdd.cpp,win,3,2.37,236,0.60
 G111d,src/peds/PopulationInCar.cpp,lap2,3,2.37,161,0.60
 G111g,src/peds/PopulationAddPed.cpp,win,3,2.37,155,0.60
 G112,src/control/CarAI.cpp,lap2,3,2.49,666,0.59
-G113,src/core/main.cpp,lap2,3,2.66,2504,0.52
+G113,src/core/main.cpp,win,3,2.66,2504,0.52
 G114,src/vehicles/Vehicle.cpp,win,3,2.67,1385,0.54
 G115,src/control/Script.cpp,lap2,3,2.77,3016,0.34
 G116,src/control/Pickups.cpp,lap2,3,2.80,1584,0.31
@@ -153,7 +153,7 @@ G117b,src/audio/PolRadioSuspect.cpp,lap2,3,3.54,324,0.58
 G118,src/vehicles/Heli.cpp,lap2,3,3.56,1070,0.45
 G118a,src/vehicles/HeliRender.cpp,lap2,3,3.56,262,0.45
 G119,src/text/Messages.cpp,lap2,3,3.58,817,0.42
-G119a,src/text/MessageNumbers.cpp,lap2,3,3.58,220,0.42
+G119a,src/text/MessageNumbers.cpp,win,3,3.58,220,0.42
 G119b,src/text/MessageText.cpp,lap2,3,3.58,128,0.42
 G119c,src/text/MessageInsert.cpp,lap2,3,3.58,161,0.42
 G120,src/objects/ParticleObject.cpp,lap2,3,4.14,1365,0.40
