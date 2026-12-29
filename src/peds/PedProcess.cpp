@@ -631,13 +631,21 @@ PostponeOnRestingSurface(CPed *ped)
 	return false;
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsMovingOnGround(CPed *ped)
+{
+	return ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f
+		|| (ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL)
+		|| ped->m_vecAnimMoveDelta.x != 0.0f || ped->m_vecAnimMoveDelta.y != 0.0f;
+}
+#endif
+
 static void
 ProcessPhysics(CPed *ped)
 {
 #ifdef VC_PED_PORTS
-	if (ped->IsPlayer() || !ped->bIsStanding || ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f
-		|| (ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL)
-		|| ped->m_vecAnimMoveDelta.x != 0.0f || ped->m_vecAnimMoveDelta.y != 0.0f
+	if (ped->IsPlayer() || !ped->bIsStanding || IsMovingOnGround(ped)
 		|| ped->m_nPedState == PED_JUMP
 		|| ped->bIsInTheAir
 		|| ped->m_pCurrentPhysSurface) {
