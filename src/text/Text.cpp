@@ -18,44 +18,41 @@ CText::CText(void)
 	memset(WideErrorString, 0, sizeof(WideErrorString));
 }
 
+struct tTextFile
+{
+	int32 language;
+	const char *name;
+};
+
+static const tTextFile aTextFiles[] = {
+#ifdef GTA_PS2
+#ifdef GTA_PAL
+	{ CMenuManager::LANGUAGE_AMERICAN, "ENGLISH.GXT" },
+#else
+	{ CMenuManager::LANGUAGE_AMERICAN, "AMERICAN.GXT" },
+#endif
+#else
+	{ CMenuManager::LANGUAGE_AMERICAN, "AMERICAN.GXT" },
+#endif
+	{ CMenuManager::LANGUAGE_FRENCH, "FRENCH.GXT" },
+	{ CMenuManager::LANGUAGE_GERMAN, "GERMAN.GXT" },
+	{ CMenuManager::LANGUAGE_ITALIAN, "ITALIAN.GXT" },
+	{ CMenuManager::LANGUAGE_SPANISH, "SPANISH.GXT" },
+#ifdef MORE_LANGUAGES
+	{ CMenuManager::LANGUAGE_POLISH, "POLISH.GXT" },
+	{ CMenuManager::LANGUAGE_RUSSIAN, "RUSSIAN.GXT" },
+	{ CMenuManager::LANGUAGE_JAPANESE, "JAPANESE.GXT" },
+#endif
+	};
+
 static void
 GetTextFileName(char *filename)
 {
-	switch(CMenuManager::m_PrefsLanguage){
-	case CMenuManager::LANGUAGE_AMERICAN:
-#ifdef GTA_PS2
-#ifdef GTA_PAL
-		sprintf(filename, "ENGLISH.GXT");
-#else
-		sprintf(filename, "AMERICAN.GXT");
-#endif
-#else
-		sprintf(filename, "AMERICAN.GXT");
-#endif
-		break;
-	case CMenuManager::LANGUAGE_FRENCH:
-		sprintf(filename, "FRENCH.GXT");
-		break;
-	case CMenuManager::LANGUAGE_GERMAN:
-		sprintf(filename, "GERMAN.GXT");
-		break;
-	case CMenuManager::LANGUAGE_ITALIAN:
-		sprintf(filename, "ITALIAN.GXT");
-		break;
-	case CMenuManager::LANGUAGE_SPANISH:
-		sprintf(filename, "SPANISH.GXT");
-		break;
-#ifdef MORE_LANGUAGES
-	case CMenuManager::LANGUAGE_POLISH:
-		sprintf(filename, "POLISH.GXT");
-		break;
-	case CMenuManager::LANGUAGE_RUSSIAN:
-		sprintf(filename, "RUSSIAN.GXT");
-		break;
-	case CMenuManager::LANGUAGE_JAPANESE:
-		sprintf(filename, "JAPANESE.GXT");
-		break;
-#endif
+	for(const tTextFile &file : aTextFiles){
+		if(file.language == CMenuManager::m_PrefsLanguage){
+			sprintf(filename, file.name);
+			return;
+		}
 	}
 }
 
