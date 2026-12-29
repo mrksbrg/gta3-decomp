@@ -2943,6 +2943,33 @@ SelectControl(CMenuManager *menu)
 	}
 }
 
+static void
+SelectOption(CMenuManager *menu)
+{
+	if ( pActiveMenuPage )
+	{
+		pActiveMenuPage->SelectCurrentOptionUnderCursor();
+
+		switch ( menu->m_currentPage )
+		{
+			case PAGE_AUDIO:
+			{
+				if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_3 )
+					menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+				break;
+			}
+
+			case PAGE_LOAD:
+			case PAGE_LANGUAGE:
+				break;
+
+			default:
+				menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+				break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadCrossJustDown(void)
 {
@@ -2974,28 +3001,7 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 
 				case PAGESTATE_SELECTED:
 				{
-					if ( pActiveMenuPage )
-					{
-						pActiveMenuPage->SelectCurrentOptionUnderCursor();
-
-						switch ( m_currentPage )
-						{
-							case PAGE_AUDIO:
-							{
-								if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_3 )
-									m_pageState = PAGESTATE_HIGHLIGHTED;
-								break;
-							}
-
-							case PAGE_LOAD:
-							case PAGE_LANGUAGE:
-								break;
-
-							default:
-								m_pageState = PAGESTATE_HIGHLIGHTED;
-								break;
-						}
-					}
+					SelectOption(this);
 
 					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 					break;
