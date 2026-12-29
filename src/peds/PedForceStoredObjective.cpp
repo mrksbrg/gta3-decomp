@@ -19,10 +19,16 @@
 #include "PlayerPed.h"
 #include "World.h"
 
+static bool
+StaysOutOfCar(eObjective objective)
+{
+	return objective != OBJECTIVE_ENTER_CAR_AS_DRIVER && objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+}
+
 void
 CPed::ForceStoredObjective(eObjective objective)
 {
-	if (objective != OBJECTIVE_ENTER_CAR_AS_DRIVER && objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+	if (StaysOutOfCar(objective)) {
 		m_prevObjective = m_objective;
 		return;
 	}
