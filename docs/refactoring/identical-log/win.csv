@@ -301,6 +301,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:72 is outside functions and no plain declaration: struct CSectorRow
 2026-12-29,,E,CWorld::GetIsLineOfSightSectorClear,src/core/WorldLineOfSightClearSectors.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CWorld::GetIsLineOfSightSectorClear,src/core/WorldLineOfSightClearSectors.cpp,identical,19.44.35215,d06a7ceb3560,
+<<<<<<< HEAD
 2026-12-29,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35215,d06a7ceb3560,"src/peds/PedInterests.cpp CPed::LookForInterestingNodes: `effect` may be unset where IsAttractorChosen() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
 2026-12-29,,P,CMenuManager::HoverColumn,src/core/FrontendControllerSetup.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: HoverAction differs; HoverAction is new; CMenuManager::HoverColumn differs; CMenuManager::HoverColumn is new
 2026-12-29,,G,CMenuManager::PrintControlsOfAction,src/core/FrontendControllerSetup.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerScreenExtraText differs; CMenuManager::PrintControlsOfAction differs
@@ -319,3 +320,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,Idle,src/core/mainEvents.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,D,AppEventHandler,src/core/mainEvents.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,Idle,src/core/mainEvents.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/mainEvents.cpp:549 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef ASPECT_RATIO_SCALE. Other settings do not prove it either: 127 combinations of ASPECT_RATIO_SCALE, FIX_BUGS, GTA_PC, PS2_MENU, PS2_SAVE_DIALOG, REPLAY_HARNESS, RW_GL3: more than 64"
+=======
+>>>>>>> parent of 105dd2f4a (List the message of WinMain as read by hand)
