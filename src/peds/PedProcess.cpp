@@ -617,6 +617,20 @@ FadeInOrOut(CPed *ped)
 	CVisibilityPlugins::SetClumpAlpha(ped->GetClump(), alpha);
 }
 
+static bool
+PostponeOnRestingSurface(CPed *ped)
+{
+	if (ped->bIsStanding) {
+		if (!CWorld::bForceProcessControl) {
+			if (ped->m_pCurrentPhysSurface && ped->m_pCurrentPhysSurface->bIsInSafePosition) {
+				ped->bWasPostponed = true;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -637,14 +651,8 @@ CPed::ProcessControl(void)
 		}
 
 		bWasStanding = false;
-		if (bIsStanding) {
-			if (!CWorld::bForceProcessControl) {
-				if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->bIsInSafePosition) {
-					bWasPostponed = true;
-					return;
-				}
-			}
-		}
+		if (PostponeOnRestingSurface(this))
+			return;
 
 		UpdatePanicCounter(this);
 
