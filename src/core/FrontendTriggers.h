@@ -490,6 +490,22 @@ ShowDeleteError(void)
 	ShowError(error);
 }
 
+static void
+SaveToSlot(void)
+{
+	TheMemoryCard.SaveSlot(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
+	{
+		// Game saved successfully!
+		ShowSaved();
+	}
+	else
+	{
+		ShowSaveError();
+	}
+}
+
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -513,17 +529,7 @@ TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 			}
 			else
 			{
-				TheMemoryCard.SaveSlot(MemoryCardSlotSelected);
-				
-				if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
-				{
-					// Game saved successfully!
-					ShowSaved();
-				}
-				else
-				{
-					ShowSaveError();
-				}
+				SaveToSlot();
 			}
 		}
 	}
@@ -542,17 +548,7 @@ TriggerSaveZone_SaveGame(CMenuMultiChoiceTriggered *widget)
 		{
 			DisplayMemoryCardAccessMsg(TheText.Get("FESZ_WR"), CRGBA(200, 50, 50, 192));
 			
-			TheMemoryCard.SaveSlot(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
-			{
-				// Game saved successfully!
-				ShowSaved();
-			}
-			else
-			{
-				ShowSaveError();
-			}
+			SaveToSlot();
 		}
 	}
 }
