@@ -336,6 +336,12 @@ UseDesktopSizeByDefault(void)
 #endif
 
 #ifdef IMPROVED_VIDEOMODE
+static bool
+IsBetterFit(RwInt32 value, RwInt32 best, RwInt32 wanted)
+{
+	return value >= best && value <= wanted;
+}
+
 static RwInt32
 FindBestFullscreenMode(RwVideoMode &vm)
 {
@@ -350,9 +356,9 @@ FindBestFullscreenMode(RwVideoMode &vm)
 			bestWndMode = GcurSelVM;
 		} else {
 			// try the largest one that isn't larger than what we wanted
-			if (vm.width >= bestWidth && vm.width <= FrontEndMenuManager.m_nPrefsWidth &&
-				vm.height >= bestHeight && vm.height <= FrontEndMenuManager.m_nPrefsHeight &&
-				vm.depth >= bestDepth && vm.depth <= FrontEndMenuManager.m_nPrefsDepth){
+			if (IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
+				IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
+				IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth)){
 				bestWidth = vm.width;
 				bestHeight = vm.height;
 				bestDepth = vm.depth;
