@@ -192,6 +192,14 @@ RemoveUnusedIslands(void)
 	CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
 	CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
 }
+
+static void
+RemoveBigBuildingsOfAllIslands(void)
+{
+	CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
+	CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
+	CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+}
 #endif
 
 void CGame::DrasticTidyUpMemory(bool flushDraw)
@@ -213,9 +221,7 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 	}
 
 	if(IsMemoryTight()){
-		CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
-		CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
-		CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+		RemoveBigBuildingsOfAllIslands();
 		TidyUpMemory(true, flushDraw);
 	}
 
