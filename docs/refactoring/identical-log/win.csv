@@ -235,3 +235,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CTrafficLights::ShouldCarStopForLight,src/control/TrafficLightsStop.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/TrafficLightsStop.cpp: CTrafficLights::ShouldCarStopForLight differs
 2026-12-29,,G,CTrafficLights::ShouldCarStopForLight,src/control/TrafficLightsStop.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CRenderer::RenderOneNonRoad,src/renderer/RendererEntity.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/RendererEntity.cpp: CRenderer::RenderOneNonRoad differs
+2026-12-29,,E,CCullZones::MarkSubwayAsInvisible,src/core/ZoneCullSubway.cpp,identical,19.44.35215,d06a7ceb3560,
