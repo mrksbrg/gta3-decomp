@@ -2122,3 +2122,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,MainWndProc,src/skel/win/winMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,D,MainWndProc,src/skel/win/winMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,D,MainWndProc,src/skel/win/winMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,MainWndProc,src/skel/win/winMessages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/winMessages.cpp: ??_C@_0BB@PFIPEAGO@HandleActivation@ is new; ??_C@_0M@OBJOCAHE@MainWndProc@ is gone; MainWndProc differs

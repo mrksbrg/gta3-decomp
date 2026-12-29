@@ -261,6 +261,31 @@ SetNewWindowSize(HWND window, LPARAM lParam)
 				 (rect.bottom - rect.top), SWP_NOMOVE);
 }
 
+static void
+HandleActivation(WPARAM wParam, HWND window)
+{
+	switch ( gGameState )
+	{
+		case GS_LOGO_MPEG:
+		case GS_INTRO_MPEG:
+		{
+			ASSERT(pMC != nil);
+			
+			PauseOrResumeMovie(wParam, window);
+			
+			break;
+		}
+		
+		case GS_START_UP:
+		{
+			if ( !(BOOL)wParam && PSGLOBAL(fullScreen) ) // losing activation
+				startupDeactivate = TRUE;
+			
+			break;
+		}
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -412,26 +437,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			if ( CHarness::IsActive() )
 				return 0L; // focus changes are the user's, not the run's: no pad clearing
 #endif
-			switch ( gGameState )
-			{
-				case GS_LOGO_MPEG:
-				case GS_INTRO_MPEG:
-				{
-					ASSERT(pMC != nil);
-					
-					PauseOrResumeMovie(wParam, window);
-					
-					break;
-				}
-				
-				case GS_START_UP:
-				{
-					if ( !(BOOL)wParam && PSGLOBAL(fullScreen) ) // losing activation
-						startupDeactivate = TRUE;
-					
-					break;
-				}
-			}
+			HandleActivation(wParam, window);
 			
 			CPad::GetPad(0)->Clear(false);
 			CPad::GetPad(1)->Clear(false);
