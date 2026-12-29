@@ -61,3 +61,4 @@ win-160,src/vehicles/CarTankControl.cpp,smell Complex Method,2026-12-29 12:56,dd
 win-170,src/core/FrontEndControlsPage.cpp,smell Code Duplication,2026-12-29 13:04,0b3e304f4e,9.09,2,2026-12-29 13:05,1bf8f2e1d3,10.0,kept
 win-172,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:17,c5f657654f,9.84,1,2026-12-29 13:23,ae18c55e92,9.84,undone
 win-174,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:25,021d9e3407,9.84,1,2026-12-29 13:27,5c6b74f34e,9.84,undone
+win-175,src/core/FrontEndControls.cpp,smell Code Duplication,2026-12-29 13:27,504eed3530,8.54,,,,,open
