@@ -64,6 +64,20 @@ extern int hoveredBottomBarOption;
 #define MENU_Y(y) StretchY(y)
 #endif
 
+#ifndef PS2_LIKE_MENU
+static void
+OpenFirstPage(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_NONE) {
+		if (menuManager->m_bGameNotLoaded) {
+			menuManager->m_nCurrScreen = MENUPAGE_START_MENU;
+		} else {
+			menuManager->m_nCurrScreen = MENUPAGE_PAUSE_MENU;
+		}
+	}
+}
+#endif
+
 void
 CMenuManager::DrawFrontEnd()
 {
@@ -101,13 +115,7 @@ CMenuManager::DrawFrontEnd()
 	}
 	#undef setBbItem
 #else
-	if (m_nCurrScreen == MENUPAGE_NONE) {
-		if (m_bGameNotLoaded) {
-			m_nCurrScreen = MENUPAGE_START_MENU;
-		} else {
-			m_nCurrScreen = MENUPAGE_PAUSE_MENU;
-		}
-	}
+	OpenFirstPage(this);
 #endif
 
 	if (m_nCurrOption == 0 && aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)
