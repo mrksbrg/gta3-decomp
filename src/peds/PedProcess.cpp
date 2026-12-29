@@ -622,16 +622,23 @@ UpdateDeadPed(CPed *ped)
 #endif
 }
 
+static int
+GetAlphaOfAppearingPed(int alpha)
+{
+	if (alpha < 255) {
+		alpha += 16;
+		if (alpha > 255)
+			alpha = 255;
+	}
+	return alpha;
+}
+
 static void
 FadeInOrOut(CPed *ped)
 {
 	int alpha = CVisibilityPlugins::GetClumpAlpha(ped->GetClump());
 	if (!ped->bFadeOut) {
-		if (alpha < 255) {
-			alpha += 16;
-			if (alpha > 255)
-				alpha = 255;
-		}
+		alpha = GetAlphaOfAppearingPed(alpha);
 	} else {
 		alpha -= 8;
 		if (alpha < 0)
