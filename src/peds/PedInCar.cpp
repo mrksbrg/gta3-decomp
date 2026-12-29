@@ -614,8 +614,8 @@ BecomeDriver(CPed *ped, CVehicle *veh)
 	}
 }
 
-static void
-ForgetObjectiveOfEntering(CPed *ped)
+static bool
+KeepsItsObjective(CPed *ped)
 {
 	switch (ped->m_objective) {
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
@@ -625,10 +625,17 @@ ForgetObjectiveOfEntering(CPed *ped)
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
 		case OBJECTIVE_RUN_TO_AREA:
-			break;
+			return true;
 		default:
-			ped->SetObjective(OBJECTIVE_NONE);
+			return false;
 	}
+}
+
+static void
+ForgetObjectiveOfEntering(CPed *ped)
+{
+	if (!KeepsItsObjective(ped))
+		ped->SetObjective(OBJECTIVE_NONE);
 }
 
 static void
