@@ -2377,6 +2377,17 @@ StopMusicOnNormalPage(CMenuManager *menu)
 	}
 }
 
+static void
+ChangePageInTime(CMenuManager *menu)
+{
+	if ( menu->m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= menu->m_nChangePageTimer )
+	{
+		menu->m_nChangePageTimer = 0;
+		pMenuSave = &MenuPage_SaveBasic;
+		menu->m_currentPage = menu->m_newPage;
+	}
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2400,12 +2411,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 	StopMusicOnNormalPage(this);
 
-	if ( m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nChangePageTimer )
-	{
-		m_nChangePageTimer = 0;
-		pMenuSave = &MenuPage_SaveBasic;
-		m_currentPage = m_newPage;
-	}
+	ChangePageInTime(this);
 
 	EndTimer(m_nPageLeftTimer);
 
