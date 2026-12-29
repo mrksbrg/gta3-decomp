@@ -135,18 +135,12 @@ IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &
 static bool
 IsFaceYZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int y, z;
+	int y;
 	for(y = 1; y < grid.numY-1; y++){	// edge cases already handled
 		CVector pMinX = box.vecMin + y*grid.stepY*box.diry;
 		CVector pMaxX = box.vecMin + y*grid.stepY*box.diry + box.dirx;
-		for(z = 1; z < grid.numZ-1; z++)	// edge cases already handled
-			if(view.dot > 0.0f){
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMinX + z*grid.stepZ*box.dirz, view.entity))
-					return true;
-			}else{
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMaxX + z*grid.stepZ*box.dirz, view.entity))
-					return true;
-			}
+		if(IsRowVisible(view, { 1, pMinX, pMaxX, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
+			return true;
 	}
 	return false;
 }
