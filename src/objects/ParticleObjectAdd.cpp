@@ -108,6 +108,22 @@ OpenHydrant(CParticleObject *pobj)
 }
 
 static void
+MakeWaterSplash(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_CAR_SPLASH;
+	pobj->m_nNumEffectCycles = 0;
+#ifdef PC_PARTICLE
+	pobj->m_nSkipFrames      = 1;
+#else
+	pobj->m_nSkipFrames      = 3;
+#endif
+	pobj->m_nCreationChance  = 0;
+#ifdef SCREEN_DROPLETS
+	ScreenDroplets::RegisterSplash(pobj);
+#endif
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -152,17 +168,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		case POBJECT_CAR_WATER_SPLASH:
 		case POBJECT_PED_WATER_SPLASH:
 		{
-			pobj->m_ParticleType     = PARTICLE_CAR_SPLASH;
-			pobj->m_nNumEffectCycles = 0;
-#ifdef PC_PARTICLE
-			pobj->m_nSkipFrames      = 1;
-#else
-			pobj->m_nSkipFrames      = 3;
-#endif
-			pobj->m_nCreationChance  = 0;
-#ifdef SCREEN_DROPLETS
-			ScreenDroplets::RegisterSplash(pobj);
-#endif
+			MakeWaterSplash(pobj);
 			break;
 		}
 		
