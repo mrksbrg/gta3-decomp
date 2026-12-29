@@ -280,6 +280,7 @@ struct FlagWord
 static const FlagWord aFlagWords[] = {
 	{ "questions", &gQuestions, false },
 	{ "widgets", &gWidgets, false },
+	{ "texts", &gTexts, false },
 	{ "echoes", &gEchoes, false },
 	{ "icons", &gIcons, false },
 	{ "probe", &gProbe, false },
@@ -307,6 +308,7 @@ static const FlagWord aFlagWords[] = {
 	{ "memory", &gMemory, false },
 	{ "floor", &gFloor, false },
 	{ "cams", &gCams, false },
+	{ "sights", &gSights, true },
 	{ "brawl", &gBrawl, false },
 	{ "signs", &gSigns, false },
 	{ "scrape", &gScrape, true },

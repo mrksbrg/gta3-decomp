@@ -540,6 +540,7 @@ static const struct { const bool *flag; void (*update)(void); } aUpdates[] = {
 	{ &gCredits, UpdateCredits },
 	{ &gObbe, UpdateObbe },
 	{ &gCams, UpdateCams },
+	{ &gSights, UpdateSights },
 	{ nil, HashWatchedPed },
 	{ &gRollDoor, UpdateRollDoor },
 	{ &gOpenDoors, UpdateOpenDoors },
@@ -611,6 +612,7 @@ HashAnswers(void)
 		{ &gDebugMenu, HashNumbers },
 		{ &gEchoes, MixEchoes },
 		{ &gWidgets, UpdateWidgets },
+		{ &gTexts, UpdateTexts },
 		{ &gQuestions, AskQuestions }
 	};
 	bool asked = gProbe || gMessages;

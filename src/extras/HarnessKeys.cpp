@@ -877,6 +877,7 @@ FindOtherInput(void)
 		{ &gSky, GenNothing },
 		{ &gGarageKinds, GenNothing },
 		{ &gMishaps, GenMishapFrame },
+		{ &gSights, GenSightsFrame },
 		{ &gTour, GenTourFrame },
 		{ &gMenuRare, GenRarePagesFrame }
 	};
