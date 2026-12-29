@@ -292,3 +292,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
 2026-12-29,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGenProcess.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarGenProcess.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-29,,E,LoadNamedFile,src/core/FileLoaderLevel.cpp,identical,19.44.35215,d06a7ceb3560,
