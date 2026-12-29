@@ -379,6 +379,22 @@ LoadWeather(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
 }
 
+static void
+LoadPreferences(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseVibration);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsStereoMono);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsRadioStation);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsBrightness);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowTrails);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowSubtitles);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsLanguage);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -431,17 +447,7 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
 	LoadTimeSteps(buf);
 	LoadWeather(buf);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseVibration);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsStereoMono);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsRadioStation);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsBrightness);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowTrails);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowSubtitles);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsLanguage);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
+	LoadPreferences(buf);
 	ReadDataFromBufferPointer(buf, CPad::GetPad(0)->Mode);
 #ifdef PS2
 	ReadDataFromBufferPointer(buf, BlurOn);
