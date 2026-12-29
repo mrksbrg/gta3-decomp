@@ -1719,15 +1719,6 @@ SaveTimeSteps(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
 }
 
-static void
-SaveWeather(uint8 *&buf)
-{
-	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
-}
-
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1795,7 +1786,10 @@ CMemoryCard::SaveGame(void)
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
 	SaveTimeSteps(buf);
-	SaveWeather(buf);
+	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
 	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
 	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
 	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
