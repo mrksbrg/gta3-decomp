@@ -287,6 +287,33 @@ PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 	}
 }
 
+struct tWaitingTextPlace
+{
+	int y;
+	int margin;
+	int bindingsBefore;
+};
+
+static void
+FlashWaitingText(CMenuManager *menu, int &nextX, const tWaitingTextPlace &place)
+{
+	static bool showWaitingText = false;
+	if (place.bindingsBefore > 0) {
+		wchar *seperator = TheText.Get("FEC_IBT");
+		CFont::PrintString(nextX, place.y, seperator);
+		nextX += CFont::GetStringWidth(seperator, true) + place.margin;
+	}
+	static uint32 lastWaitingTextFlash = 0;
+	if (CTimer::GetTimeInMillisecondsPauseMode() - lastWaitingTextFlash > 150) {
+		showWaitingText = !showWaitingText;
+		lastWaitingTextFlash = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+	if (showWaitingText) {
+		CFont::SetColor(CRGBA(55, 55, 55, menu->FadeIn(255)));
+		CFont::PrintString(nextX, place.y, TheText.Get("FEC_QUE")); // "???"
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -404,21 +431,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 			if (optionIdx == m_nSelectedListRow && CanBeChanged(controllerAction)) {
 				m_CurrCntrlAction = controllerAction; 
 				if (m_bWaitingForNewKeyBind) {
-					static bool showWaitingText = false;
-					if (bindingsForThisOpt > 0) {
-						wchar *seperator = TheText.Get("FEC_IBT");
-						CFont::PrintString(nextX, nextY, seperator);
-						nextX += CFont::GetStringWidth(seperator, true) + bindingMargin;
-					}
-					static uint32 lastWaitingTextFlash = 0;
-					if (CTimer::GetTimeInMillisecondsPauseMode() - lastWaitingTextFlash > 150) {
-						showWaitingText = !showWaitingText;
-						lastWaitingTextFlash = CTimer::GetTimeInMillisecondsPauseMode();
-					}
-					if (showWaitingText) {
-						CFont::SetColor(CRGBA(55, 55, 55, FadeIn(255)));
-						CFont::PrintString(nextX, nextY, TheText.Get("FEC_QUE")); // "???"
-					}
+					FlashWaitingText(this, nextX, { nextY, bindingMargin, bindingsForThisOpt });
 					SET_FONT_FOR_HELPER_TEXT
 					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
 					if (m_bKeyChangeNotProcessed) {
