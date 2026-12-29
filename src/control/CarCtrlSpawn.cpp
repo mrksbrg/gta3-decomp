@@ -560,11 +560,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	if (IsNearOtherObjects(pVehicle, area.testForCollision)){
-		delete pVehicle;
-		return;
-	}
-	if (IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
+	if (IsNearOtherObjects(pVehicle, area.testForCollision) || IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
 		delete pVehicle;
 		return;
 	}
