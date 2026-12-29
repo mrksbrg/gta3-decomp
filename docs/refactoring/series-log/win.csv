@@ -60,3 +60,4 @@ win-080,src/collision/CollisionDraw.cpp,smell Large Method,2026-12-29 09:40,f8e0
 win-081,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch,2026-12-29 11:11,1a8116f751,9.53,0,2026-12-29 11:11,df9d58238f,9.53,undone
 win-082,src/vehicles/CarGenProcess.cpp,function CCarGenerator::DoInternalProcessing,2026-12-29 11:14,cbb1fd425a,9.53,0,2026-12-29 11:15,ecb7476767,9.53,undone
 win-120,src/audio/AudioLogicPedTalkGang.cpp,smell Complex Method,2026-12-29 12:40,cb7a125c65,9.09,1,2026-12-29 12:47,7e887aeb52,8.81,undone
+win-121,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication,2026-12-29 12:48,4bc2bedcc2,9.38,,,,,open
