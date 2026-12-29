@@ -473,6 +473,18 @@ SetDirectionOfCar(CAutomobile *pVehicle, int32 curNodeId, int32 nextNodeId)
 	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
 }
 
+static bool
+StandsOnGround(CAutomobile *pVehicle, CVector &finalPosition)
+{
+	float groundZ = FindGroundZForCar(finalPosition);
+	if (IsGroundTooFar(groundZ, finalPosition)) {
+		/* Failed to find ground or too far from expected position. */
+		return false;
+	}
+	PutCarOnGround(pVehicle, finalPosition, groundZ);
+	return true;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -543,13 +555,10 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector vectorBetweenNodes = pCurNode->GetPosition() - pNextNode->GetPosition();
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
 	finalPosition.z = FindHeightBetweenNodes(pCurNode, pNextNode, positionBetweenNodes);
-	float groundZ = FindGroundZForCar(finalPosition);
-	if (IsGroundTooFar(groundZ, finalPosition)) {
-		/* Failed to find ground or too far from expected position. */
+	if (!StandsOnGround(pVehicle, finalPosition)) {
 		delete pVehicle;
 		return;
 	}
-	PutCarOnGround(pVehicle, finalPosition, groundZ);
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
