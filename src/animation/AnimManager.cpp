@@ -742,31 +742,51 @@ FadeOutSameKind(bool isPartial, CAnimBlendAssociation *anim, float delta, int &r
 	}
 }
 
+struct tWantedAnim
+{
+	AnimationId animId;
+	bool isMovement;
+	bool isPartial;
+	float delta;
+};
+
+struct tRunningAnims
+{
+	CAnimBlendAssociation *found;
+	CAnimBlendAssociation *movementAnim;
+	int removePrevAnim;
+};
+
+static void
+LookAtRunningAnims(CAnimBlendClumpData *clumpData, const tWantedAnim &wanted, tRunningAnims &running)
+{
+	for(CAnimBlendLink *link = clumpData->link.next; link; link = link->next){
+		CAnimBlendAssociation *anim = CAnimBlendAssociation::FromLink(link);
+		if(wanted.isMovement && anim->IsMovement())
+			running.movementAnim = anim;
+		if(anim->animId == wanted.animId)
+			running.found = anim;
+		else{
+			FadeOutSameKind(wanted.isPartial, anim, wanted.delta, running.removePrevAnim);
+		}
+	}
+}
+
 CAnimBlendAssociation*
 CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, float delta)
 {
-	int removePrevAnim = 0;
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
 	CAnimBlendAssociation *anim = GetAnimAssociation(groupId, animId);
 	bool isMovement = anim->IsMovement();
 	bool isPartial = anim->IsPartial();
-	CAnimBlendLink *link;
-	CAnimBlendAssociation *found = nil, *movementAnim = nil;
-	for(link = clumpData->link.next; link; link = link->next){
-		anim = CAnimBlendAssociation::FromLink(link);
-		if(isMovement && anim->IsMovement())
-			movementAnim = anim;
-		if(anim->animId == animId)
-			found = anim;
-		else{
-			FadeOutSameKind(isPartial, anim, delta, removePrevAnim);
-		}
-	}
+	tRunningAnims running = { nil, nil, 0 };
+	LookAtRunningAnims(clumpData, { animId, isMovement, isPartial, delta }, running);
+	CAnimBlendAssociation *found = running.found;
 	if(found){
 		FadeInRunningAnimation(found, delta);
 	}else{
-		found = AddAnimationAndSync(clump, movementAnim, groupId, animId);
-		if(!removePrevAnim && !isPartial){
+		found = AddAnimationAndSync(clump, running.movementAnim, groupId, animId);
+		if(!running.removePrevAnim && !isPartial){
 			found->blendAmount = 1.0f;
 			return found;
 		}
