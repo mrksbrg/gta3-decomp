@@ -20,4 +20,4 @@ win-046,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-29
 win-047,src/rw/TexRead.cpp,smell Complex Method,2026-12-29 03:21,656cee928c,9.43,1,2026-12-29 03:22,c513db1d2f,9.43,undone
 win-044,src/renderer/ShadowsCast.cpp,smell Bumpy Road Ahead,2026-12-29 03:11,4bd0ae867c,9.84,2,2026-12-29 03:14,2f2fd80051,10.0,kept
 win-048,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-29 04:02,1d2d0d9b07,9.68,3,2026-12-29 04:11,a70e67e463,9.68,undone
-win-049,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-29 04:11,8fdfb4f176,9.38,,,,,open
+win-049,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-29 04:11,8fdfb4f176,9.38,0,2026-12-29 04:19,4ac3ab8d5f,9.38,undone
