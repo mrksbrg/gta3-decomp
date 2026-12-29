@@ -757,8 +757,8 @@ StartFallIfInTheAir(CPed *ped)
 #endif
 }
 
-static bool
-UpdateLivingPed(CPed *ped)
+static void
+MoveLivingPed(CPed *ped)
 {
 	if (ped->m_nPedState != PED_DEAD) {
 		ped->CalculateNewVelocity();
@@ -767,6 +767,12 @@ UpdateLivingPed(CPed *ped)
 	ped->UpdatePosition();
 	ped->PlayFootSteps();
 	StartFallIfInTheAir(ped);
+}
+
+static bool
+UpdateLivingPed(CPed *ped)
+{
+	MoveLivingPed(ped);
 	ped->ProcessObjective();
 	UpdateGunAndHead(ped);
 
