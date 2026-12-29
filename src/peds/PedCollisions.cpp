@@ -659,6 +659,53 @@ LeaveLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static float
+GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float vehSpeedSqr)
+{
+	CVector colMinVec = collidingCol->boundingBox.min;
+	CVector colMaxVec = collidingCol->boundingBox.max;
+
+	CVector vehColCenterDist = veh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - ped->GetPosition();
+
+	// TLVC = To look vehicle center
+
+	float angleToVehFront = veh->GetForward().Heading();
+	float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
+	angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
+
+	// I don't know why do we use that
+	float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
+
+	CVector vehDist = ped->GetPosition() - veh->GetPosition();
+	vehDist.Normalise();
+
+	float vehRightVecAndSpeedDotProd;
+
+	if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
+		if (angleDiffFromLookingFrontTLVC <= 0.0f) {
+			vehRightVecAndSpeedDotProd = DotProduct(veh->GetRight(), veh->m_vecMoveSpeed);
+
+			// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
+			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+
+				// Car's right faces towards us and isn't coming directly to us
+				LeaveRightSide(ped, veh, vehDist);
+			}
+		} else {
+			vehRightVecAndSpeedDotProd = DotProduct(-1.0f * veh->GetRight(), veh->m_vecMoveSpeed);
+
+			if (vehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
+				LeaveLeftSide(ped, veh, vehDist);
+			}
+		}
+	} else {
+		vehRightVecAndSpeedDotProd = DotProduct(vehDist, veh->m_vecMoveSpeed);
+	}
+	return vehRightVecAndSpeedDotProd;
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -707,45 +754,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 			}
 
 			CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
-			CVector colMinVec = collidingCol->boundingBox.min;
-			CVector colMaxVec = collidingCol->boundingBox.max;
-
-			CVector vehColCenterDist = collidingVeh->GetMatrix() * ((colMinVec + colMaxVec) * 0.5f) - GetPosition();
-
-			// TLVC = To look vehicle center
-
-			float angleToVehFront = collidingVeh->GetForward().Heading();
-			float angleDiffFromLookingFrontTLVC = angleToVehFront - vehColCenterDist.Heading();
-			angleDiffFromLookingFrontTLVC = CGeneral::LimitRadianAngle(angleDiffFromLookingFrontTLVC);
-
-			// I don't know why do we use that
-			float vehTopRightHeading = Atan2(colMaxVec.x - colMinVec.x, colMaxVec.y - colMinVec.y);
-
-			CVector vehDist = GetPosition() - collidingVeh->GetPosition();
-			vehDist.Normalise();
-
-			float vehRightVecAndSpeedDotProd;
-
-			if (Abs(angleDiffFromLookingFrontTLVC) >= vehTopRightHeading && Abs(angleDiffFromLookingFrontTLVC) < PI - vehTopRightHeading) {
-				if (angleDiffFromLookingFrontTLVC <= 0.0f) {
-					vehRightVecAndSpeedDotProd = DotProduct(collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
-
-					// vehRightVecAndSpeedDotProd < 0.1f = Vehicle being overturned or spinning to it's right?
-					if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-
-						// Car's right faces towards us and isn't coming directly to us
-						LeaveRightSide(this, collidingVeh, vehDist);
-					}
-				} else {
-					vehRightVecAndSpeedDotProd = DotProduct(-1.0f * collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
-
-					if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-						LeaveLeftSide(this, collidingVeh, vehDist);
-					}
-				}
-			} else {
-				vehRightVecAndSpeedDotProd = DotProduct(vehDist, collidingVeh->m_vecMoveSpeed);
-			}
+			float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(this, collidingVeh, collidingCol, collidingVehSpeedSqr);
 
 			if (vehRightVecAndSpeedDotProd <= 0.1f) {
 				if (m_nPedState != PED_FIGHT) {
