@@ -49,15 +49,19 @@ HoldWithHandbrake(CVehicle *veh, float &brake)
 }
 
 static void
+KeepBelow(float limit, float &force)
+{
+	if(force > limit)
+		force = limit;
+}
+
+static void
 KeepWithinLimit(float limit, float &force)
 {
-	if(force > 0.0f){
-		if(force > limit)
-			force = limit;
-	}else{
-		if(force < -limit)
-			force = -limit;
-	}
+	if(force > 0.0f)
+		KeepBelow(limit, force);
+	else if(force < -limit)
+		force = -limit;
 }
 
 static void
