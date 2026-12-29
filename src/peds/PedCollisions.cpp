@@ -725,6 +725,25 @@ SufferFromImpulse(CPed *ped, float adjustedImpulse)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+LookAtCarAhead(CPed *ped, CVehicle *veh)
+{
+	if (ped->IsPedInControl() && ((CPlayerPed*)ped)->m_fMoveSpeed == 0.0f
+		&& !ped->bIsLooking && CTimer::GetTimeInMilliseconds() > ped->m_lookTimer && veh->pDriver) {
+
+		((CPlayerPed*)ped)->AnnoyPlayerPed(false);
+		ped->SetLookFlag(veh, true);
+		ped->SetLookTimer(1300);
+
+		ShakeFistIfUnarmed(ped);
+	} else {
+		ped->SetLookFlag(veh, true);
+		ped->SetLookTimer(500);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -743,18 +762,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 			LeaveSlowCar(this, collidingVeh);
 		} else if (IsPlayer() && !bIsInTheAir) {
 
-			if (IsPedInControl() && ((CPlayerPed*)this)->m_fMoveSpeed == 0.0f
-				&& !bIsLooking && CTimer::GetTimeInMilliseconds() > m_lookTimer && collidingVeh->pDriver) {
-
-				((CPlayerPed*)this)->AnnoyPlayerPed(false);
-				SetLookFlag(collidingVeh, true);
-				SetLookTimer(1300);
-
-				ShakeFistIfUnarmed(this);
-			} else {
-				SetLookFlag(collidingVeh, true);
-				SetLookTimer(500);
-			}
+			LookAtCarAhead(this, collidingVeh);
 		}
 	} else {
 		float adjustedImpulse = GetImpulseOfCar(this);
