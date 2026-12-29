@@ -2120,3 +2120,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
 2026-12-29,,P,_psGetVideoModeList,src/skel/win/winVideo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/winVideo.cpp: _psGetVideoModeList differs
 2026-12-29,,E,MainWndProc,src/skel/win/winMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,MainWndProc,src/skel/win/winMessages.cpp,identical,19.44.35230,d06a7ceb3560,

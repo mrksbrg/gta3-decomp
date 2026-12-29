@@ -386,13 +386,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_SYSKEYDOWN:
 		{
-			RsKeyCodes ks;
-			
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYDOWN, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			PressKey(lParam, wParam);
 
 #ifdef FIX_BUGS
 			break;
