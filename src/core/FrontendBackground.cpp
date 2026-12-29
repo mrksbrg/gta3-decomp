@@ -471,6 +471,22 @@ DrawRedOnDeletePages(CMenuManager *menuManager)
 }
 #endif
 
+static void
+DrawCurrentPage(CMenuManager *menuManager, eMenuSprites currentSprite)
+{
+	if (menuManager->m_nMenuFadeAlpha < 255) {
+
+		// Famous transparent menu bug
+		AdvanceMenuFade(menuManager);
+		
+		DrawFadingPage(menuManager, currentSprite);
+	} else {
+		menuManager->m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+		// TODO: what is this? waiting mouse?
+		ChooseMousePointer(menuManager);
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -587,17 +603,7 @@ CMenuManager::DrawFrontEndNormal()
 #endif
 	}
 
-	if (m_nMenuFadeAlpha < 255) {
-
-		// Famous transparent menu bug
-		AdvanceMenuFade(this);
-		
-		DrawFadingPage(this, currentSprite);
-	} else {
-		m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
-		// TODO: what is this? waiting mouse?
-		ChooseMousePointer(this);
-	}
+	DrawCurrentPage(this, currentSprite);
 
 #ifdef RED_DELETE_BACKGROUND
 	DrawRedOnDeletePages(this);
