@@ -147,10 +147,10 @@ BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, floa
 }
 
 static bool
-IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+IsOutsideArea(const CVector& position, const CVector2D& inf, const CVector2D& sup)
 {
-	return position.x < x_inf || position.x > x_sup ||
-		position.y < y_inf || position.y > y_sup;
+	return position.x < inf.x || position.x > sup.x ||
+		position.y < inf.y || position.y > sup.y;
 }
 
 static bool
@@ -186,7 +186,7 @@ SlowCarDownForPed(CPed *pPed, CVehicle *pVehicle, const CLookForPeds &look, floa
 		return;
 	pPed->m_scanCode = CWorld::GetCurrentScanCode();
 	CVector vecPedPos = pPed->GetPosition();
-	if (IsOutsideArea(vecPedPos, look.x_inf, look.y_inf, look.x_sup, look.y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
+	if (IsOutsideArea(vecPedPos, CVector2D(look.x_inf, look.y_inf), CVector2D(look.x_sup, look.y_sup)) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 		return;
 	CVector vecToPed = vecPedPos - pVehicle->GetPosition();
 	float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
