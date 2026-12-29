@@ -76,3 +76,4 @@ win-096,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,202
 win-097,src/peds/PedInterests.cpp,smell Code Duplication,2026-12-29 13:28,375a3e65b0,7.52,0,2026-12-29 13:36,61747dde7e,7.52,undone
 win-098,src/core/RadarSprites.cpp,smell Complex Method,2026-12-29 14:16,bca723fff0,9.09,0,2026-12-29 14:21,1dcef5d885,9.09,undone
 win-099,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-29 14:23,98e30cddb6,9.08,1,2026-12-29 14:28,9f77458b82,9.08,undone
+win-100,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 14:32,9aceb8aba3,9.48,,,,,open
