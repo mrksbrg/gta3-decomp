@@ -2228,3 +2228,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPhysics.cpp: FindGroundOnEntity is new; CPed::ProcessEntityCollision differs
 2026-12-29,,P,HurtByHardLanding,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ChatWithSeeingPed,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInterests.cpp:168 is a preprocessor line or switched off in this build, so the comparison cannot see the change: IsCloseAndReadyToChat(CPed *ped, CPed *nearPed). Other settings do not prove it either: not the same code in src/peds/PedInterests.cpp with VC_PED_PORTS on: CPed::ScanForInterestingStuff differs; nor by its text: IsCloseAndReadyToChat takes nearPed as `CPed *`, and that is not certainly the type of `ped->m_nearPeds[i]` in ChatWithSeeingPed"
+2026-12-29,,P,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,

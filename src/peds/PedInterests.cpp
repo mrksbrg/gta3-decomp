@@ -375,6 +375,12 @@ GetFirstSector(int sector)
 	return sector;
 }
 
+static bool
+IsTooEarlyToLookForNodes(CPed *ped)
+{
+	return (CTimer::GetFrameCounter() + (ped->m_randomSeed % 256)) & 7 || CTimer::GetTimeInMilliseconds() <= ped->m_chatTimer;
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -384,7 +390,7 @@ CPed::LookForInterestingNodes(void)
 	C2dEffect *effect;
 	CMatrix *objMat;
 
-	if ((CTimer::GetFrameCounter() + (m_randomSeed % 256)) & 7 || CTimer::GetTimeInMilliseconds() <= m_chatTimer) {
+	if (IsTooEarlyToLookForNodes(this)) {
 		return false;
 	}
 	bool found = false;
