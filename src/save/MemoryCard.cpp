@@ -1711,6 +1711,14 @@ SavePlace(uint8 *&buf)
 	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
 }
 
+static void
+SaveTimeSteps(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1777,9 +1785,7 @@ CMemoryCard::SaveGame(void)
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStep);
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
+	SaveTimeSteps(buf);
 	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
 	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
 	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
