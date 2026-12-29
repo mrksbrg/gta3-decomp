@@ -152,13 +152,11 @@ IsEntityNotDrawn(CEntity *e)
 			return true;
 		}
 	}else if(e->IsBuilding()){
-		if(IsBuildingSwitchedOff(e))
-			return true;
+		return IsBuildingSwitchedOff(e);
 	}else
 #endif
 	if(e->IsPed()){
-		if(IsPedNotDrawnHere(e))
-			return true;
+		return IsPedNotDrawnHere(e);
 	}
 #ifndef MASTER
 	else if(IsObjectOrVehicleSwitchedOff(e))
