@@ -56,12 +56,159 @@ CPed::OurPedCanSeeThisOne(CEntity *target)
 	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), colpoint, ent, true, false, false, false, false, false);
 }
 
+static uint32
+FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+{
+	float closestPedDist = 60.0f;
+	uint32 flagsOfNearPed = 0;
+
+	CPed *pedToFearFrom = nil;
+#ifndef VC_PED_PORTS
+	for (int i = 0; i < ped->m_numNearPeds; i++) {
+		if (ped->CharCreatedBy != RANDOM_CHAR || ped->m_nearPeds[i]->CharCreatedBy != MISSION_CHAR || ped->m_nearPeds[i]->IsPlayer()) {
+			CPed *nearPed = ped->m_nearPeds[i];
+
+			// BUG: WTF Rockstar?! Putting this here will result in returning the flags of farthest ped to us, since m_nearPeds is sorted by distance.
+			// Fixed at the bottom of the function.
+			flagsOfNearPed = CPedType::GetFlag(nearPed->m_nPedType);
+
+			if (flagsOfNearPed & fearFlags) {
+				if (nearPed->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
+					// FIX: Taken from VC
+#ifdef FIX_BUGS
+					float nearPedDistSqr = (nearPed->GetPosition() - ourPos).MagnitudeSqr2D();
+#else
+					float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+#endif
+					if (sq(closestPedDist) > nearPedDistSqr) {
+						closestPedDist = Sqrt(nearPedDistSqr);
+						pedToFearFrom = ped->m_nearPeds[i];
+					}
+				}
+			}
+		}
+	}
+#else
+	bool weSawOurEnemy = false;
+	bool weMaySeeOurEnemy = false;
+	float closestEnemyDist = 60.0f;
+	if ((CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4) {
+
+		for (int i = 0; i < ped->m_numNearPeds; ++i) {
+			if (ped->CharCreatedBy == RANDOM_CHAR && ped->m_nearPeds[i]->CharCreatedBy == MISSION_CHAR && !ped->m_nearPeds[i]->IsPlayer()) {
+					continue;
+			}
+
+			// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
+			flagsOfNearPed = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
+
+			if (flagsOfNearPed & fearFlags) {
+				if (ped->m_nearPeds[i]->m_fHealth > 0.0f) {
+
+					// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
+					if (ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
+						if (ped->m_nearPeds[i]->m_nPedState == PED_ATTACK) {
+							if (ped->m_nearPeds[i]->m_pedInObjective == ped) {
+
+								float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+								if (sq(closestEnemyDist) > enemyDistSqr) {
+									float enemyDist = Sqrt(enemyDistSqr);
+									weSawOurEnemy = true;
+									closestPedDist = enemyDist;
+									closestEnemyDist = enemyDist;
+									pedToFearFrom = ped->m_nearPeds[i];
+								}
+							}
+						} else {
+							float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+							if (sq(closestPedDist) > nearPedDistSqr && !weSawOurEnemy) {
+								closestPedDist = Sqrt(nearPedDistSqr);
+								pedToFearFrom = ped->m_nearPeds[i];
+							}
+						}
+					} else if (!weSawOurEnemy) {
+						CPed *nearPed = ped->m_nearPeds[i];
+						if (nearPed->m_nPedState == PED_ATTACK) {
+							CColPoint foundCol;
+							CEntity *foundEnt;
+
+							// We don't see him yet but he's behind a ped, vehicle or object
+							// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
+							if (!CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
+								true, false, false, false, false, false, false)) {
+
+								if (nearPed->m_pedInObjective == ped) {
+									float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+									if (sq(closestEnemyDist) > enemyDistSqr) {
+										float enemyDist = Sqrt(enemyDistSqr);
+										weMaySeeOurEnemy = true;
+										closestPedDist = enemyDist;
+										closestEnemyDist = enemyDist;
+										pedToFearFrom = ped->m_nearPeds[i];
+									}
+								} else if (!nearPed->GetWeapon()->IsTypeMelee() && !weMaySeeOurEnemy) {
+									float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+									if (sq(closestPedDist) > nearPedDistSqr) {
+										weMaySeeOurEnemy = true;
+										closestPedDist = Sqrt(nearPedDistSqr);
+										pedToFearFrom = ped->m_nearPeds[i];
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+#endif
+	int16 lastVehicle;
+	CEntity* vehicles[8];
+	CWorld::FindObjectsInRange(ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CVehicle* foundVeh = nil;
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle* nearVeh = (CVehicle*)vehicles[i];
+
+		CPed *driver = nearVeh->pDriver;
+		if (driver) {
+
+			// BUG: Same bug as above. Fixed at the bottom of function.
+			flagsOfNearPed = CPedType::GetFlag(driver->m_nPedType);
+			if (flagsOfNearPed & fearFlags) {
+				if (driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver)) {
+					// FIX: Taken from VC
+#ifdef FIX_BUGS
+					float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
+#else
+					float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+#endif
+					if (sq(closestPedDist) > driverDistSqr) {
+						closestPedDist = Sqrt(driverDistSqr);
+						pedToFearFrom = nearVeh->pDriver;
+					}
+				}
+			}
+		}
+	}
+	ped->m_threatEntity = pedToFearFrom;
+	if (ped->m_threatEntity)
+		ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);
+
+#ifdef FIX_BUGS
+	if (pedToFearFrom)
+		flagsOfNearPed = CPedType::GetFlag(((CPed*)ped->m_threatEntity)->m_nPedType);
+	else
+		flagsOfNearPed = 0;
+#endif
+
+	return flagsOfNearPed;
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
 	int fearFlags = m_fearFlags;
 	CVector ourPos = GetPosition();
-	float closestPedDist = 60.0f;
 	CVector2D explosionPos = GetPosition();
 	if (fearFlags & PED_FLAG_EXPLOSION && CheckForExplosions(explosionPos)) {
 		m_eventOrThreat = explosionPos;
@@ -94,148 +241,7 @@ CPed::ScanForThreats(void)
 		m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
 		return PED_FLAG_DEADPEDS;
 	} else {
-		uint32 flagsOfNearPed = 0;
-
-		CPed *pedToFearFrom = nil;
-#ifndef VC_PED_PORTS
-		for (int i = 0; i < m_numNearPeds; i++) {
-			if (CharCreatedBy != RANDOM_CHAR || m_nearPeds[i]->CharCreatedBy != MISSION_CHAR || m_nearPeds[i]->IsPlayer()) {
-				CPed *nearPed = m_nearPeds[i];
-
-				// BUG: WTF Rockstar?! Putting this here will result in returning the flags of farthest ped to us, since m_nearPeds is sorted by distance.
-				// Fixed at the bottom of the function.
-				flagsOfNearPed = CPedType::GetFlag(nearPed->m_nPedType);
-
-				if (flagsOfNearPed & fearFlags) {
-					if (nearPed->m_fHealth > 0.0f && OurPedCanSeeThisOne(m_nearPeds[i])) {
-						// FIX: Taken from VC
-#ifdef FIX_BUGS
-						float nearPedDistSqr = (nearPed->GetPosition() - ourPos).MagnitudeSqr2D();
-#else
-						float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
-#endif
-						if (sq(closestPedDist) > nearPedDistSqr) {
-							closestPedDist = Sqrt(nearPedDistSqr);
-							pedToFearFrom = m_nearPeds[i];
-						}
-					}
-				}
-			}
-		}
-#else
-		bool weSawOurEnemy = false;
-		bool weMaySeeOurEnemy = false;
-		float closestEnemyDist = 60.0f;
-		if ((CTimer::GetFrameCounter() + (uint8)m_randomSeed + 16) & 4) {
-
-			for (int i = 0; i < m_numNearPeds; ++i) {
-				if (CharCreatedBy == RANDOM_CHAR && m_nearPeds[i]->CharCreatedBy == MISSION_CHAR && !m_nearPeds[i]->IsPlayer()) {
-						continue;
-				}
-
-				// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
-				flagsOfNearPed = CPedType::GetFlag(m_nearPeds[i]->m_nPedType);
-
-				if (flagsOfNearPed & fearFlags) {
-					if (m_nearPeds[i]->m_fHealth > 0.0f) {
-
-						// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-						if (OurPedCanSeeThisOne(m_nearPeds[i])) {
-							if (m_nearPeds[i]->m_nPedState == PED_ATTACK) {
-								if (m_nearPeds[i]->m_pedInObjective == this) {
-
-									float enemyDistSqr = (m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-									if (sq(closestEnemyDist) > enemyDistSqr) {
-										float enemyDist = Sqrt(enemyDistSqr);
-										weSawOurEnemy = true;
-										closestPedDist = enemyDist;
-										closestEnemyDist = enemyDist;
-										pedToFearFrom = m_nearPeds[i];
-									}
-								}
-							} else {
-								float nearPedDistSqr = (m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-								if (sq(closestPedDist) > nearPedDistSqr && !weSawOurEnemy) {
-									closestPedDist = Sqrt(nearPedDistSqr);
-									pedToFearFrom = m_nearPeds[i];
-								}
-							}
-						} else if (!weSawOurEnemy) {
-							CPed *nearPed = m_nearPeds[i];
-							if (nearPed->m_nPedState == PED_ATTACK) {
-								CColPoint foundCol;
-								CEntity *foundEnt;
-
-								// We don't see him yet but he's behind a ped, vehicle or object
-								// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-								if (!CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
-									true, false, false, false, false, false, false)) {
-
-									if (nearPed->m_pedInObjective == this) {
-										float enemyDistSqr = (m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-										if (sq(closestEnemyDist) > enemyDistSqr) {
-											float enemyDist = Sqrt(enemyDistSqr);
-											weMaySeeOurEnemy = true;
-											closestPedDist = enemyDist;
-											closestEnemyDist = enemyDist;
-											pedToFearFrom = m_nearPeds[i];
-										}
-									} else if (!nearPed->GetWeapon()->IsTypeMelee() && !weMaySeeOurEnemy) {
-										float nearPedDistSqr = (m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-										if (sq(closestPedDist) > nearPedDistSqr) {
-											weMaySeeOurEnemy = true;
-											closestPedDist = Sqrt(nearPedDistSqr);
-											pedToFearFrom = m_nearPeds[i];
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-#endif
-		int16 lastVehicle;
-		CEntity* vehicles[8];
-		CWorld::FindObjectsInRange(ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-		CVehicle* foundVeh = nil;
-		for (int i = 0; i < lastVehicle; i++) {
-			CVehicle* nearVeh = (CVehicle*)vehicles[i];
-
-			CPed *driver = nearVeh->pDriver;
-			if (driver) {
-
-				// BUG: Same bug as above. Fixed at the bottom of function.
-				flagsOfNearPed = CPedType::GetFlag(driver->m_nPedType);
-				if (flagsOfNearPed & fearFlags) {
-					if (driver->m_fHealth > 0.0f && OurPedCanSeeThisOne(nearVeh->pDriver)) {
-						// FIX: Taken from VC
-#ifdef FIX_BUGS
-						float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
-#else
-						float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
-#endif
-						if (sq(closestPedDist) > driverDistSqr) {
-							closestPedDist = Sqrt(driverDistSqr);
-							pedToFearFrom = nearVeh->pDriver;
-						}
-					}
-				}
-			}
-		}
-		m_threatEntity = pedToFearFrom;
-		if (m_threatEntity)
-			m_threatEntity->RegisterReference((CEntity **) &m_threatEntity);
-
-#ifdef FIX_BUGS
-		if (pedToFearFrom)
-			flagsOfNearPed = CPedType::GetFlag(((CPed*)m_threatEntity)->m_nPedType);
-		else
-			flagsOfNearPed = 0;
-#endif
-
-		return flagsOfNearPed;
+		return FindClosestThreat(this, fearFlags, ourPos, explosionPos);
 	}
 }
 

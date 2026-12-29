@@ -2074,3 +2074,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,PrintStatValues,src/core/FrontendStats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendStats.cpp: CMenuManager::ConstructStatLine differs; CMenuManager::ConstructStatLine is new
 2026-12-29,,E,CMenuManager::ZoomMap,src/core/Frontend.h src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::ZoomMap,src/core/Frontend.h src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: FindClosestThreat is new; CPed::ScanForThreats differs; CPed::ScanForThreats is gone
