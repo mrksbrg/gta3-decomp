@@ -370,6 +370,15 @@ LoadTimeSteps(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
 }
 
+static void
+LoadWeather(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -421,10 +430,7 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
 	LoadTimeSteps(buf);
-	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
+	LoadWeather(buf);
 	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
 	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
 	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
