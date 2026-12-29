@@ -263,6 +263,22 @@ IsWalkingToSomebody(CPed *ped)
 		(ped->m_objective == OBJECTIVE_GOTO_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT);
 }
 
+static float
+GetTurnFromDamage(CPed *ped)
+{
+	float angleToFaceWhenHit = CGeneral::GetRadianAngleBetweenPoints(
+		ped->GetPosition().x,
+		ped->GetPosition().y,
+		ped->m_vecDamageNormal.x + ped->GetPosition().x,
+		ped->m_vecDamageNormal.y + ped->GetPosition().y);
+
+	float neededTurn = Abs(ped->m_fRotationCur - angleToFaceWhenHit);
+
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+	return neededTurn;
+}
+
 void
 CPed::CollideWithObject(CEntity *collidingEnt)
 {
@@ -277,16 +293,7 @@ CPed::CollideWithObject(CEntity *collidingEnt)
 		return;
 	}
 
-	float angleToFaceWhenHit = CGeneral::GetRadianAngleBetweenPoints(
-		GetPosition().x,
-		GetPosition().y,
-		m_vecDamageNormal.x + GetPosition().x,
-		m_vecDamageNormal.y + GetPosition().y);
-
-	float neededTurn = Abs(m_fRotationCur - angleToFaceWhenHit);
-
-	if (neededTurn > PI)
-		neededTurn = TWOPI - neededTurn;
+	float neededTurn = GetTurnFromDamage(this);
 
 	float oldDestRot = CGeneral::LimitRadianAngle(m_fRotationDest);
 

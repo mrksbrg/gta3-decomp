@@ -1901,3 +1901,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,O,ShakeFistIfUnarmed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCollisions.cpp:2 is outside functions and no plain declaration: #include ""OneOf.h"""
 2026-12-29,,O,ReactToStandingCar,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,G,CPed::CollideWithObject,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::CollideWithObject,src/peds/PedCollisions.cpp,identical,19.44.35230,d06a7ceb3560,
