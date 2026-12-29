@@ -397,6 +397,12 @@ WriteTxdDirectory(CDirectory *pDir, int32 slot)
 	return true;
 }
 
+static bool
+IsTxdInCdImage(int32 i)
+{
+	return CTxdStore::GetSlot(i) != nil && CStreaming::IsObjectInCdImage(i + STREAM_OFFSET_TXD);
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -437,7 +443,7 @@ CreateTxdImageForVideoCard()
 	for (i = 0; i < TXDSTORESIZE; i++) {
 		ConvertingTexturesScreen(i, TXDSTORESIZE, "CVT_MSG");
 
-		if (!(CTxdStore::GetSlot(i) != nil && CStreaming::IsObjectInCdImage(i + STREAM_OFFSET_TXD)))
+		if (!(IsTxdInCdImage(i)))
 			continue;
 
 #ifdef FIX_BUGS
