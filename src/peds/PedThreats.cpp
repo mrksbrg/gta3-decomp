@@ -367,8 +367,8 @@ CPed::CheckForDeadPeds(void)
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 // returns event id, parameter is optional
-int32
-CPed::CheckForPlayerCrimes(CPed *victim)
+static int
+FindClosestCrime(CPed *ped, CPed *victim)
 {
 	int i;
 	float dist;
@@ -391,12 +391,19 @@ CPed::CheckForPlayerCrimes(CPed *victim)
 		if (gaEvent[i].criminal != player)
 			continue;
 
-		dist = (GetPosition() - gaEvent[i].posn).Magnitude();
+		dist = (ped->GetPosition() - gaEvent[i].posn).Magnitude();
 		if (dist < mindist) {
 			mindist = dist;
 			event = i;
 		}
 	}
+	return event;
+}
+
+int32
+CPed::CheckForPlayerCrimes(CPed *victim)
+{
+	int event = FindClosestCrime(this, victim);
 
 	if (event != -1) {
 		if (victim) {

@@ -2088,3 +2088,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: CPed::ScanForThreats differs
 2026-12-29,,E,LookForDriverToFear,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: FindClosestThreat differs; FindClosestThreat is new
+2026-12-29,,E,CPed::CheckForPlayerCrimes,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
