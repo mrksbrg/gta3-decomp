@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 750 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 753 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -27,6 +27,7 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 16: `CGame::Initialise`, `InitWorldAndParticles` in `GameStart.cpp`, 570c5ce0c5
 - risk 15: `Idle`, `FrontendIdle`, `ClearScreen` in `main.cpp`, b2ddee5d8f
 - risk 12: `CGame::Initialise`, `InitPickupsCloudsAndEffects` in `GameStart.cpp`, 092fc3f786
+- risk 12: `DisplayGameDebugText`, `PrintVersionText` in `main.cpp`, 4ca11deebf
 - risk 11: `CPlayerInfo::FindClosestCarSectorList`, `CPlayerInfo::EvaluateCarPosition` in `PlayerInfo.cpp`, dfe3b2348b
 - risk 9: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInRow` in `StreamingDelete.cpp`, 4835e9311b
 - risk 8: `CGame::Initialise`, `InitClockAndCarGenerators` in `GameStart.cpp`, 3eabe96c01
@@ -484,6 +485,7 @@ Follow a car and somebody on foot for a few minutes on each island. Let a missio
 - risk 25: `CPathFind::GeneratePedCreationCoors`, `CPopulation::AddToPopulation` in `PathNodes.cpp`, 0be1b5d073, compared only by eye
 - risk 23: `CSceneEdit::PlayBack`, `PlayNewActor` in `SceneEditPlay.cpp`, e11d1bf2e4, compared only by eye
 - risk 17: `CSceneEdit::ProcessCommand`, `AddActorToMovie` in `SceneEditCommand.cpp`, bac186f361, compared only by eye
+- risk 5: `CPathFind::DoPathSearch`, `AreGroupsApart` in `PathSearch.cpp`, 58d6a73154
 - risk 2: `CPathFind::NewGenerateCarCreationCoors`, `GeneratesPlaceNearNode` in `PathCarCreation.cpp`, eb83cd4afd
 - risk 1: `CPathFind::NewGenerateCarCreationCoors`, `GeneratesPlaceOnLink` in `PathNodes.cpp`, f91ad9850f
 - risk 1: `CPedPath::AddBlockade`, `BlockNodeUnderEntity` in `PathPedRoute.cpp`, 1b9525a2f8
@@ -810,6 +812,7 @@ Look at people who walk, run, fight, fall, sit in cars and get up, and at a cuts
 Drive fast through all three islands by day and by night, turn round often, and go into gang territory.
 
 - risk 25: `CPathFind::GeneratePedCreationCoors`, `CPopulation::AddToPopulation` in `PopulationAdd.cpp`, 0be1b5d073, compared only by eye
+- risk 15: `IsPoliceModelMissing` in `PopulationAdd.cpp`, 6473f37d6b
 - risk 4: `CPopulation::ManagePopulation`, `IsPedFarAway` in `PopulationManage.cpp`, f1eaa9c140
 - risk 1: `CPopulation::AddToPopulation`, `ChoosePed` in `PopulationAdd.cpp`, 840c58539a
 
@@ -1025,6 +1028,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/peds/CivilianAI.cpp`, 0f487d6174: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 36f395b31d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 092fc3f786: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/main.cpp`, 4ca11deebf: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainMemory.cpp`, 6a379426da: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainMemory.cpp`, cdc0053fba: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioQueue.cpp`, 2c2c3cfe3b: the same in every #if branch, also in those that the played build leaves out (samewords.py)

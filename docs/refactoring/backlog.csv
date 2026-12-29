@@ -1,6 +1,6 @@
 task,file,owner,phase,baseline,loc,line_coverage
 G001,src/renderer/Sprite.cpp,lap2,1,3.71,603,1.00
-G002,src/control/TrafficLights.cpp,lap2,1,3.96,330,0.99
+G002,src/control/TrafficLights.cpp,win,1,3.96,330,0.99
 G003,src/renderer/Coronas.cpp,lap2,1,3.82,779,0.86
 G004,src/peds/Ped.cpp,lap1,2,1.00,8563,0.74
 G005,src/peds/PedFight.cpp,lap2,2,1.02,3267,0.69
@@ -29,7 +29,7 @@ G015a,src/renderer/ParticleAdd.cpp,win,2,2.02,414,0.85
 G015b,src/renderer/ParticleRender.cpp,win,2,2.02,390,0.85
 G015c,src/renderer/ParticleUpdate.cpp,win,2,2.02,494,0.85
 G016,src/renderer/WaterLevel.cpp,lap2,2,2.06,1554,0.78
-G017,src/renderer/Renderer.cpp,lap2,2,2.20,1845,0.68
+G017,src/renderer/Renderer.cpp,win,2,2.20,1845,0.68
 G018,src/audio/MusicManager.cpp,lap2,2,2.39,1054,0.67
 G018a,src/audio/MusicInGame.cpp,lap2,2,2.39,371,0.67
 G018b,src/audio/RadioStation.cpp,lap2,2,2.39,236,0.67
@@ -40,7 +40,7 @@ G019d,src/audio/AudioActive.cpp,win,2,2.41,332,0.92
 G019e,src/audio/AudioReflections.cpp,lap2,2,2.41,127,0.92
 G020,src/core/Radar.cpp,win,2,2.50,1568,0.66
 G020c,src/core/RadarMap.cpp,win,2,2.50,476,0.66
-G021,src/core/FileLoader.cpp,lap2,2,3.13,1858,0.75
+G021,src/core/FileLoader.cpp,win,2,3.13,1858,0.75
 G022,src/audio/sampman_oal.cpp,mac,2,3.16,2054,0.63
 G023,src/core/Game.cpp,lap2,2,4.15,1475,0.70
 G023a,src/core/GameStart.cpp,lap2,2,4.15,812,0.70
@@ -186,7 +186,7 @@ G146,src/weapons/WeaponEffects.cpp,lap2,3,9.68,104,0.49
 G147,src/core/Frontend.cpp,lap1,4,1.03,6806,0.21
 G148,src/control/Garages.cpp,lap2,4,1.10,2548,0.26
 G149,src/control/Script5.cpp,lap2,4,1.71,2606,0.18
-G150,src/core/ZoneCull.cpp,lap2,4,1.75,1589,0.20
+G150,src/core/ZoneCull.cpp,win,4,1.75,1589,0.20
 G151,src/control/Script4.cpp,lap2,4,2.43,2178,0.19
 G151a,src/control/Script4Commands900.cpp,lap2,4,2.43,945,0.19
 G151b,src/control/Script4World.cpp,lap2,4,2.43,176,0.19
