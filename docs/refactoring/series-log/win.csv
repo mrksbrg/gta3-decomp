@@ -50,3 +50,4 @@ win-070,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:38,
 win-071,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:40,0b8fa29237,9.84,2,2026-12-29 08:41,671ff796ec,10.0,kept
 win-072,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:41,8e7f05bf66,9.84,2,2026-12-29 08:42,d6960446e3,10.0,kept
 win-073,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:42,795d1557b3,9.84,2,2026-12-29 08:48,845a063a78,10.0,kept
+win-074,src/audio/AudioLogicPedCommentSetup.cpp,smell Bumpy Road Ahead,2026-12-29 08:52,d6c68f435f,9.53,,,,,open
