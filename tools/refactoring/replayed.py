@@ -1346,7 +1346,7 @@ def directives(text):
 
 
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
-FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
+FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|bool8|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
                    r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
