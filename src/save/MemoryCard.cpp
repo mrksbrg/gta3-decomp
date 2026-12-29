@@ -2779,6 +2779,29 @@ IsRoomForSaveMissing(CMemoryCard *card, int32 cardID)
 	return card->Cards[card->CurrentCard].free < 200;
 }
 
+static bool
+NeedsRoomForSave(CMemoryCard *card, int32 cardID)
+{
+	if ( TheMemoryCard.ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir) != CMemoryCard::ERR_NONE )
+	{
+		if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, card->MostRecentFile) == true )
+		{
+			if ( TheMemoryCard.CheckDataNotCorrupt(card->MostRecentFile) == CMemoryCard::RES_FAILED )
+			{
+				if ( IsRoomForSaveMissing(card, cardID) )
+					return true;
+			}
+		}
+		else
+		{
+			if ( IsRoomForSaveMissing(card, cardID) )
+				return true;
+		}
+	}
+	
+	return false;
+}
+
 int32
 CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 {
@@ -2811,22 +2834,8 @@ CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 	
 	if ( nError == NO_ERR_SUCCESS )
 	{
-		if ( TheMemoryCard.ChangeDirectory(CARD_ONE, Cards[CARD_ONE].dir) != ERR_NONE )
-		{
-			if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, MostRecentFile) == true )
-			{
-				if ( TheMemoryCard.CheckDataNotCorrupt(MostRecentFile) == RES_FAILED )
-				{
-					if ( IsRoomForSaveMissing(this, cardID) )
-						return MCSTATE_NEED_200KB;
-				}
-			}
-			else
-			{
-				if ( IsRoomForSaveMissing(this, cardID) )
-					return MCSTATE_NEED_200KB;
-			}
-		}
+		if ( NeedsRoomForSave(this, cardID) )
+			return MCSTATE_NEED_200KB;
 	}
 	
 	if ( TheMemoryCard.CheckCardInserted(CARD_ONE) != NO_ERR_SUCCESS )
