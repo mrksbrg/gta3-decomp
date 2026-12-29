@@ -452,6 +452,26 @@ ActInState(CPed *ped)
 	return false;
 }
 
+static void
+CollideWith(CPed *ped, CEntity *collidingEnt)
+{
+	switch (collidingEnt->GetType())
+	{
+	case ENTITY_TYPE_BUILDING:
+	case ENTITY_TYPE_OBJECT:
+		ped->CollideWithObject(collidingEnt);
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		ped->CollideWithVehicle(collidingEnt);
+		break;
+	case ENTITY_TYPE_PED:
+		ped->BumpIntoPed(collidingEnt);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -550,21 +570,7 @@ CPed::ProcessControl(void)
 #else
 			} else if (collidingEnt) {
 #endif
-				switch (collidingEnt->GetType())
-				{
-				case ENTITY_TYPE_BUILDING:
-				case ENTITY_TYPE_OBJECT:
-					CollideWithObject(collidingEnt);
-					break;
-				case ENTITY_TYPE_VEHICLE:
-					CollideWithVehicle(collidingEnt);
-					break;
-				case ENTITY_TYPE_PED:
-					BumpIntoPed(collidingEnt);
-					break;
-				default:
-					break;
-				}
+				CollideWith(this, collidingEnt);
 			}
 			CVector forceDir;
 			if (!bIsInTheAir && m_nPedState != PED_JUMP
