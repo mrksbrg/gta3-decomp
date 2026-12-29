@@ -120,4 +120,4 @@ win-227,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-29 18:16,
 win-228,src/save/MemoryCard.cpp,function CMemoryCard::PopulateFileTable,2026-12-29 18:20,43d726f7f6,2.61,0,2026-12-29 18:21,6e5dae7d1b,2.61,undone
 win-229,src/save/MemoryCard.cpp,function CMemoryCard::CreateMemCardFileReadWrite,2026-12-29 18:22,3a5ad97dc9,2.61,0,2026-12-29 18:22,59287a1f97,2.61,undone
 win-230,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 18:33,eacaa2194e,2.61,1,2026-12-29 18:36,ac2ff854d3,2.61,undone
-win-231,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 18:36,b7a4e9dbd3,2.61,,,,,open
+win-231,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 18:36,b7a4e9dbd3,2.61,1,2026-12-29 18:39,7b2c6d9f3b,2.73,kept
