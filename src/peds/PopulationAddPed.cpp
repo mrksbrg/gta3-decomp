@@ -86,6 +86,17 @@ PlacePed(CPed *ped, const CVector &coors)
 	CWorld::Add(ped);
 }
 
+static void
+GiveRandomWeapon(CCivilianPed *ped)
+{
+	if (CPopulation::ms_bGivePedsWeapons) {
+		eWeaponType weapon = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_UNARMED, WEAPONTYPE_DETONATOR);
+		if (weapon != WEAPONTYPE_UNARMED) {
+			ped->SetCurrentWeapon(ped->GiveWeapon(weapon, 25001));
+		}
+	}
+}
+
 CPed*
 CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 {
@@ -95,12 +106,7 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		{
 			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
 			PlacePed(ped, coors);
-			if (ms_bGivePedsWeapons) {
-				eWeaponType weapon = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_UNARMED, WEAPONTYPE_DETONATOR);
-				if (weapon != WEAPONTYPE_UNARMED) {
-					ped->SetCurrentWeapon(ped->GiveWeapon(weapon, 25001));
-				}
-			}
+			GiveRandomWeapon(ped);
 			return ped;
 		}
 		case PEDTYPE_COP:
