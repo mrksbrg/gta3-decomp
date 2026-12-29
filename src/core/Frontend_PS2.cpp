@@ -2159,6 +2159,40 @@ DrawSelectText(void)
 	text.Draw(0.0f, 0.0f);
 }
 
+static void
+UpdateWarning(CMenuMultiChoiceTriggered &MCMenu)
+{
+	switch ( TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE) )
+	{
+		case CMemoryCard::MCSTATE_NEED_200KB:
+		{
+			// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 200KB is needed to save this application data. Do you wish to start? (YES or NO)
+			MCMenu.AddTitle(TheText.Get("MCGNSP"), 0.0f, 0.0f, 0);
+			break;
+		}
+
+		case CMemoryCard::MCSTATE_NEED_500KB:
+		{
+			// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 500KB is needed to save this application data. Do you wish to start? (YES or NO)
+			MCMenu.AddTitle(TheText.Get("MCDNSP"), 0.0f, 0.0f, 0);
+			break;
+		}
+
+		case CMemoryCard::MCSTATE_NOCARD:
+		{
+			// There is no Memory Card (PS2) in MEMORY CARD slot 1. Do you wish to start? (YES or NO)
+			MCMenu.AddTitle(TheText.Get("MCSTNS"), 0.0f, 0.0f, 0);
+			break;
+		}
+
+		case CMemoryCard::MCSTATE_OK:
+		{
+			bMemoryCardStartUpMenus_ExitNow = true;
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -2224,35 +2258,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 		{
 			MemCardStatusWaiter = 0;
 
-			switch ( TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE) )
-			{
-				case CMemoryCard::MCSTATE_NEED_200KB:
-				{
-					// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 200KB is needed to save this application data. Do you wish to start? (YES or NO)
-					MCMenu.AddTitle(TheText.Get("MCGNSP"), 0.0f, 0.0f, 0);
-					break;
-				}
-
-				case CMemoryCard::MCSTATE_NEED_500KB:
-				{
-					// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 500KB is needed to save this application data. Do you wish to start? (YES or NO)
-					MCMenu.AddTitle(TheText.Get("MCDNSP"), 0.0f, 0.0f, 0);
-					break;
-				}
-
-				case CMemoryCard::MCSTATE_NOCARD:
-				{
-					// There is no Memory Card (PS2) in MEMORY CARD slot 1. Do you wish to start? (YES or NO)
-					MCMenu.AddTitle(TheText.Get("MCSTNS"), 0.0f, 0.0f, 0);
-					break;
-				}
-
-				case CMemoryCard::MCSTATE_OK:
-				{
-					bMemoryCardStartUpMenus_ExitNow = true;
-					break;
-				}
-			}
+			UpdateWarning(MCMenu);
 		}
 
 		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
