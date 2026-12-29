@@ -31,22 +31,37 @@ struct CSectorColumn
 };
 
 static bool
-IsColumnClear(const CSectorColumn &column, const CColLine &line, const CSightChecks &checks)
+IsColumnClearUpwards(const CSectorColumn &column, const CColLine &line, const CSightChecks &checks)
 {
 	int y;
 
-	if(column.y1 < column.y2) {
-		for(y = column.y1; y <= column.y2; y++)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
-			                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
-				return false;
-	} else {
-		for(y = column.y1; y >= column.y2; y--)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
-			                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
-				return false;
-	}
+	for(y = column.y1; y <= column.y2; y++)
+		if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
+		                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
+			return false;
+
 	return true;
+}
+
+static bool
+IsColumnClearDownwards(const CSectorColumn &column, const CColLine &line, const CSightChecks &checks)
+{
+	int y;
+
+	for(y = column.y1; y >= column.y2; y--)
+		if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
+		                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
+			return false;
+
+	return true;
+}
+
+static bool
+IsColumnClear(const CSectorColumn &column, const CColLine &line, const CSightChecks &checks)
+{
+	if(column.y1 < column.y2)
+		return IsColumnClearUpwards(column, line, checks);
+	return IsColumnClearDownwards(column, line, checks);
 }
 
 bool
