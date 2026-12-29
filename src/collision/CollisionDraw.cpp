@@ -138,39 +138,15 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	verts[6] = mat * CVector(max.x, max.y, min.z);
 	verts[7] = mat * CVector(max.x, max.y, max.z);
 
-	CLines::RenderLineWithClipping(
-		{ verts[0].x, verts[0].y, verts[0].z },
-		{ verts[1].x, verts[1].y, verts[1].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[1].x, verts[1].y, verts[1].z },
-		{ verts[3].x, verts[3].y, verts[3].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[3].x, verts[3].y, verts[3].z },
-		{ verts[2].x, verts[2].y, verts[2].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[2].x, verts[2].y, verts[2].z },
-		{ verts[0].x, verts[0].y, verts[0].z },
-		0xFF0000FF, 0xFF0000FF);
+	DrawEdge(verts, 0, 1, 0xFF0000FF);
+	DrawEdge(verts, 1, 3, 0xFF0000FF);
+	DrawEdge(verts, 3, 2, 0xFF0000FF);
+	DrawEdge(verts, 2, 0, 0xFF0000FF);
 
-	CLines::RenderLineWithClipping(
-		{ verts[4].x, verts[4].y, verts[4].z },
-		{ verts[5].x, verts[5].y, verts[5].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[5].x, verts[5].y, verts[5].z },
-		{ verts[7].x, verts[7].y, verts[7].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[7].x, verts[7].y, verts[7].z },
-		{ verts[6].x, verts[6].y, verts[6].z },
-		0xFF0000FF, 0xFF0000FF);
-	CLines::RenderLineWithClipping(
-		{ verts[6].x, verts[6].y, verts[6].z },
-		{ verts[4].x, verts[4].y, verts[4].z },
-		0xFF0000FF, 0xFF0000FF);
+	DrawEdge(verts, 4, 5, 0xFF0000FF);
+	DrawEdge(verts, 5, 7, 0xFF0000FF);
+	DrawEdge(verts, 7, 6, 0xFF0000FF);
+	DrawEdge(verts, 6, 4, 0xFF0000FF);
 
 	DrawEdgesBetweenSides(verts);
 
