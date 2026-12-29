@@ -430,6 +430,18 @@ DrawFadingPage(CMenuManager *menuManager, eMenuSprites currentSprite)
 	}
 }
 
+static void
+ChooseMousePointer(CMenuManager *menuManager)
+{
+	if(menuManager->field_518 == 4){
+		if(IsOnNumberedOption(menuManager->m_nHoverOption))
+
+			menuManager->field_518 = 2;
+		else
+			menuManager->field_518 = 1;
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -564,13 +576,7 @@ CMenuManager::DrawFrontEndNormal()
 	} else {
 		m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
 		// TODO: what is this? waiting mouse?
-		if(field_518 == 4){
-			if(IsOnNumberedOption(m_nHoverOption))
-
-				field_518 = 2;
-			else
-				field_518 = 1;
-		}
+		ChooseMousePointer(this);
 	}
 
 #ifdef RED_DELETE_BACKGROUND
