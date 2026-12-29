@@ -26,6 +26,20 @@ KeepAngleInFullTurn(float &angle)
 		angle -= TWOPI;
 }
 
+static void
+AddTrailOfTankShot(const CVector &point1, const CVector &point2, int n, const RwRGBA &black)
+{
+	int i;
+
+	for(i = 0; i < n; i++){
+		float f = (float)i/n;
+		CParticle::AddParticle(PARTICLE_HELI_DUST,
+			point1 + f*(point2 - point1),
+			CVector(0.0f, 0.0f, 0.0f),
+			nil, 0.1f, black);
+	}
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -87,13 +101,7 @@ CAutomobile::TankControl(void)
 		float shotDist = (point2 - point1).Magnitude();
 		int n = shotDist/4.0f;
 		RwRGBA black = { 0, 0, 0, 0 };
-		for(i = 0; i < n; i++){
-			float f = (float)i/n;
-			CParticle::AddParticle(PARTICLE_HELI_DUST,
-				point1 + f*(point2 - point1),
-				CVector(0.0f, 0.0f, 0.0f),
-				nil, 0.1f, black);
-		}
+		AddTrailOfTankShot(point1, point2, n, black);
 
 		// More particles
 		CVector shotDir = point2 - point1;
