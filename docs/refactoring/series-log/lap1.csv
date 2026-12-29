@@ -209,4 +209,4 @@ lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoi
 lap1-204,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 00:05,e77a8f685e,4.36,2,2026-12-29 00:08,9b8c3058a3,4.45,kept
 lap1-205,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-29 00:29,8c2280d2e6,2.63,4,2026-12-29 00:41,2149821fd2,2.75 9.38,kept
 lap1-206,src/peds/PedCollisions.cpp,function CPed::CollideWithObject,2026-12-29 00:43,d93dbeb279,3.45,13,2026-12-29 00:53,1b5b9ea108,4.39,kept
-lap1-207,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 00:54,ec9db23578,4.39,,,,,open
+lap1-207,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 00:54,ec9db23578,4.39,11,2026-12-29 01:04,6420a5d3bf,4.46,kept
