@@ -161,6 +161,12 @@ ChoosePlayerSound(uint16 &audio)
 	return true;
 }
 
+static bool
+IsHeardByCamera(CPed *ped, uint16 audio)
+{
+	return !(TheCamera.GetPosition().z + 3.0f < ped->GetPosition().z) && IsHeardAtCameraSpeed(audio);
+}
+
 void
 CPed::Say(uint16 audio)
 {
@@ -170,10 +176,7 @@ CPed::Say(uint16 audio)
 		if (!ChoosePlayerSound(audio))
 			return;
 	} else {
-		if (TheCamera.GetPosition().z + 3.0f < GetPosition().z)
-			return;
-
-		if (!IsHeardAtCameraSpeed(audio))
+		if (!IsHeardByCamera(this, audio))
 			return;
 	}
 
