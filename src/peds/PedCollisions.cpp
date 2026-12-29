@@ -525,12 +525,18 @@ ThrowDownByCar(CPed *ped, CVehicle *veh)
 #endif
 
 #ifndef VC_PED_PORTS
+static bool
+IsHeldUpByCar(CPed *ped)
+{
+	return !ped->IsPedInControl()
+		|| ped->IsPlayer()
+		&& !IsOneOf(ped->m_objective, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_RUN_TO_AREA);
+}
+
 static void
 ReactToStandingCar(CPed *ped, CVehicle *veh)
 {
-	if (!ped->IsPedInControl()
-		|| ped->IsPlayer()
-		&& !IsOneOf(ped->m_objective, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_RUN_TO_AREA)) {
+	if (IsHeldUpByCar(ped)) {
 
 		if (ped->IsPlayer() && !ped->bIsInTheAir) {
 
