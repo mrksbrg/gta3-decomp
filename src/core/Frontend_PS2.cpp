@@ -2240,6 +2240,20 @@ CMenuManager::Process(void)
 	}
 }
 
+static void
+SlideUpOrDown(CMenuManager *menu)
+{
+	menu->m_nSlidingDir = CGeneral::GetRandomNumber() & (CMenuManager::SLIDE_MAX-1);
+
+	switch ( menu->m_nSlidingDir ) //menu->m_nSlidingDir &= ~1;
+	{
+		case CMenuManager::SLIDE_TO_LEFT:  menu->m_nSlidingDir = CMenuManager::SLIDE_TO_TOP;    break;
+		case CMenuManager::SLIDE_TO_RIGHT: menu->m_nSlidingDir = CMenuManager::SLIDE_TO_BOTTOM; break;
+	}
+
+	menu->m_position.y = Y(MENU_SLIDE_Y); // 571.428589f
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2271,15 +2285,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 				if ( m_currentPage == PAGE_CONTROLS || m_currentPage == PAGE_BRIEFS || m_currentPage == PAGE_LOAD )
 				{
-					m_nSlidingDir = CGeneral::GetRandomNumber() & (SLIDE_MAX-1);
-
-					switch ( m_nSlidingDir ) //m_nSlidingDir &= ~1;
-					{
-						case SLIDE_TO_LEFT:  m_nSlidingDir = SLIDE_TO_TOP;    break;
-						case SLIDE_TO_RIGHT: m_nSlidingDir = SLIDE_TO_BOTTOM; break;
-					}
-
-					m_position.y = Y(MENU_SLIDE_Y); // 571.428589f;
+					SlideUpOrDown(this);
 				}
 			}
 			else
@@ -2307,15 +2313,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 				if ( m_currentPage == PAGE_CONTROLS || m_currentPage == PAGE_BRIEFS )
 				{
-					m_nSlidingDir = CGeneral::GetRandomNumber() & (SLIDE_MAX-1);
-
-					switch ( m_nSlidingDir ) //m_nSlidingDir &= ~1;
-					{
-						case SLIDE_TO_LEFT:  m_nSlidingDir = SLIDE_TO_TOP;    break;
-						case SLIDE_TO_RIGHT: m_nSlidingDir = SLIDE_TO_BOTTOM; break;
-					}
-
-					m_position.y = Y(MENU_SLIDE_Y); //571.428589f
+					SlideUpOrDown(this);
 				}
 			}
 #ifdef GTA_PC
