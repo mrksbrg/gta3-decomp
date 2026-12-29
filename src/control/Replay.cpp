@@ -219,7 +219,7 @@ CReplay::UseKeysWhileRecording(void)
 		PlayReplayFromHD();
 #ifdef USE_BETA_REPLAY_MODE
 	if (CPad::GetPad(0)->GetFJustDown(3))
-		TriggerPlaybackLastCoupleOfSeconds(5000, REPLAYCAMMODE_TOPDOWN, 0.0f, 0.0f, 0.0f, 4);
+		TriggerPlaybackLastCoupleOfSeconds(5000, { REPLAYCAMMODE_TOPDOWN, 0.0f, 0.0f, 0.0f }, 4);
 #endif
 }
 
