@@ -138,3 +138,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CanCatchFire,src/core/Fire.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,D,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: CPopulation::AddPed differs; PlacePed is new
 2026-12-29,,E,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: CPopulation::AddPed differs; CGeneral::GetRandomNumberInRange is gone; __real@41400000 is new
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
