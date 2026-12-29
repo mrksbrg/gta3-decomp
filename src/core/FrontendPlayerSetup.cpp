@@ -314,6 +314,22 @@ CMenuManager::DrawHeaderOfSkinList(void)
 }
 
 void
+CMenuManager::CheckMouseOnRow(int rowIdx, int rowStartY, int rowEndY)
+{
+	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT) && m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT)) {
+		if (m_nMousePosY > MENU_Y(rowStartY) && m_nMousePosY < MENU_Y(rowEndY)) {
+			m_nOptionMouseHovering = rowIdx;
+			if (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY) {
+				m_nCurrExLayer = HOVEROPTION_LIST;
+			}
+			if (m_nHoverOption == HOVEROPTION_SKIN) {
+				ClickRow(this, rowIdx);
+			}
+		}
+	}
+}
+
+void
 CMenuManager::DrawPlayerSetupScreen()
 {
 	RESET_FONT_FOR_NEW_PAGE
@@ -347,17 +363,7 @@ CMenuManager::DrawPlayerSetupScreen()
 		for (int rowIdx = m_nFirstVisibleRowOnList; 
 			rowIdx < m_nFirstVisibleRowOnList + MAX_VISIBLE_LIST_ROW && m_pSelectedSkin; ) {
 
-			if (m_nMousePosX > MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT) && m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT)) {
-				if (m_nMousePosY > MENU_Y(rowStartY) && m_nMousePosY < MENU_Y(rowEndY)) {
-					m_nOptionMouseHovering = rowIdx;
-					if (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY) {
-						m_nCurrExLayer = HOVEROPTION_LIST;
-					}
-					if (m_nHoverOption == HOVEROPTION_SKIN) {
-						ClickRow(this, rowIdx);
-					}
-				}
-			}
+			CheckMouseOnRow(rowIdx, rowStartY, rowEndY);
 
 			// Preview skin/change color of row when we focused on another row.
 			SetColorOfRow(this, orderInVisibles);
