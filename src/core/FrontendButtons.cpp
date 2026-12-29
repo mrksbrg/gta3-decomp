@@ -727,6 +727,14 @@ GetPreviousPage(CMenuManager *menu)
 	return !menu->m_bGameNotLoaded ? aScreens[menu->m_nCurrScreen].m_PreviousPage[1] : aScreens[menu->m_nCurrScreen].m_PreviousPage[0];
 }
 
+#ifdef PS2_LIKE_MENU
+static int
+GetOptionAfterHiddenBackButton(CMenuManager *menu, bool goUp)
+{
+	return goUp ? menu->m_nCurrOption - 1 : (aScreens[menu->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -811,7 +819,7 @@ CMenuManager::ProcessButtonPresses(void)
 	// Hide back button
 #ifdef PS2_LIKE_MENU
 	if ((goUp || goDown) && IsOnHiddenBackButton(this))
-		m_nCurrOption = goUp ? m_nCurrOption - 1 : (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
+		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
 #endif
 
 	if (optionSelected) {
