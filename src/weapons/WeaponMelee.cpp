@@ -266,6 +266,12 @@ KnockDownVictim(CPed *shooterPed, CPed *victimPed, CVector2D &posOffset, const M
 	}
 }
 
+static bool
+IsMissed(CPed *victimPed, bool collided)
+{
+	return IsPlayerGettingUp(victimPed) || !collided;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -305,10 +311,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 		FindSphereHit(victimPedCol, { victimPedPos, fireSource, info }, collisionDist, collided);
 
-		if ( IsPlayerGettingUp(victimPed) )
-			continue;
-
-		if ( !collided )
+		if ( IsMissed(victimPed, collided) )
 			continue;
 
 		float victimPedHealth = victimPed->m_fHealth;
