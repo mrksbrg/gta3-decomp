@@ -8,6 +8,20 @@
 #include "ControllerConfig.h"
 #include "Font.h"
 
+static void
+RememberFirstMessage(void)
+{
+	CMessages::AddToPreviousBriefArray(
+		CMessages::BriefMessages[0].m_pText,
+		CMessages::BriefMessages[0].m_nNumber[0],
+		CMessages::BriefMessages[0].m_nNumber[1],
+		CMessages::BriefMessages[0].m_nNumber[2],
+		CMessages::BriefMessages[0].m_nNumber[3],
+		CMessages::BriefMessages[0].m_nNumber[4],
+		CMessages::BriefMessages[0].m_nNumber[5],
+		CMessages::BriefMessages[0].m_pString);
+}
+
 void
 CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
@@ -34,15 +48,7 @@ CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, 
 	BriefMessages[i].m_nNumber[5] = n6;
 	BriefMessages[i].m_pString = nil;
 	if (i == 0)
-		AddToPreviousBriefArray(
-			BriefMessages[0].m_pText,
-			BriefMessages[0].m_nNumber[0],
-			BriefMessages[0].m_nNumber[1],
-			BriefMessages[0].m_nNumber[2],
-			BriefMessages[0].m_nNumber[3],
-			BriefMessages[0].m_nNumber[4],
-			BriefMessages[0].m_nNumber[5],
-			BriefMessages[0].m_pString);
+		RememberFirstMessage();
 }
 
 void 
@@ -188,15 +194,7 @@ CMessages::AddMessageWithString(wchar *text, uint32 time, uint16 flag, wchar *st
 	BriefMessages[i].m_nNumber[5] = -1;
 	BriefMessages[i].m_pString = str;
 	if (i == 0)
-		AddToPreviousBriefArray(
-			BriefMessages[0].m_pText,
-			BriefMessages[0].m_nNumber[0],
-			BriefMessages[0].m_nNumber[1],
-			BriefMessages[0].m_nNumber[2],
-			BriefMessages[0].m_nNumber[3],
-			BriefMessages[0].m_nNumber[4],
-			BriefMessages[0].m_nNumber[5],
-			BriefMessages[0].m_pString);
+		RememberFirstMessage();
 }
 
 void
