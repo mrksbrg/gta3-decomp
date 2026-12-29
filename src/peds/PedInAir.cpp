@@ -105,6 +105,27 @@ FallOnBack(CPed *ped, const CVector &direction)
 	ped->bIsInTheAir = false;
 }
 
+#ifdef VC_PED_PORTS
+static int16
+GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOtherDirZ)
+{
+	int16 flyDir = 0;
+	float feetZ = ped->GetPosition().z - FEET_OFFSET;
+#ifdef FIX_BUGS
+	if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
+		flyDir = 1;
+	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
+		flyDir = 2;
+#else
+	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
+		flyDir = 1;
+	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
+		flyDir = 2;
+#endif
+	return flyDir;
+}
+#endif
+
 static void
 BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
@@ -141,19 +162,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 		obstacleForFlyingOtherDirZ = 501.0f;
 	}
 #ifdef VC_PED_PORTS
-	int16 flyDir = 0;
-	float feetZ = ped->GetPosition().z - FEET_OFFSET;
-#ifdef FIX_BUGS
-	if (obstacleForFlyingZ > feetZ && obstacleForFlyingZ < 500.0f)
-		flyDir = 1;
-	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
-		flyDir = 2;
-#else
-	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
-		flyDir = 1;
-	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
-		flyDir = 2;
-#endif
+	int16 flyDir = GetFlyDirection(ped, obstacleForFlyingZ, obstacleForFlyingOtherDirZ);
 
 	if (flyDir > 0 && !ped->bSomeVCflag1) {
 		ped->GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
