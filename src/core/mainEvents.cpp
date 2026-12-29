@@ -555,6 +555,18 @@ ClearScreen(void)
 	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
 }
 
+static bool
+MustRestart(void)
+{
+	if(IsDemoOver()){
+		WANT_TO_LOAD = false;
+		FrontEndMenuManager.m_bWantToRestart = true;
+		return true;
+	}
+
+	return FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD;
+}
+
 void
 Idle(void *arg)
 {
@@ -603,16 +615,8 @@ Idle(void *arg)
 		CHarness::EndFrame();
 #endif
 
-	if(IsDemoOver()){
-		WANT_TO_LOAD = false;
-		FrontEndMenuManager.m_bWantToRestart = true;
+	if(MustRestart())
 		return;
-	}
-
-	if(FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD)
-	{
-		return;
-	}
 	
 	SetLightsWithTimeOfDayColour(Scene.world);
 
@@ -704,6 +708,12 @@ FrontendIdle(void)
 	DoRWStuffEndOfFrame();
 }
 
+static RsEventStatus
+FindEventStatus(RwBool succeeded)
+{
+	return succeeded ? rsEVENTPROCESSED : rsEVENTERROR;
+}
+
 RsEventStatus
 AppEventHandler(RsEvent event, void *param)
 {
@@ -712,7 +722,7 @@ AppEventHandler(RsEvent event, void *param)
 		case rsINITIALIZE:
 		{
 			CGame::InitialiseOnceBeforeRW();
-			return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
+			return FindEventStatus(RsInitialize());
 		}
 
 		case rsCAMERASIZE:
@@ -726,7 +736,7 @@ AppEventHandler(RsEvent event, void *param)
 
 		case rsRWINITIALIZE:
 		{
-			return Initialise3D(param) ? rsEVENTPROCESSED : rsEVENTERROR;
+			return FindEventStatus(Initialise3D(param));
 		}
 
 		case rsRWTERMINATE:
@@ -745,7 +755,7 @@ AppEventHandler(RsEvent event, void *param)
 
 		case rsPLUGINATTACH:
 		{
-			return PluginAttach() ? rsEVENTPROCESSED : rsEVENTERROR;
+			return FindEventStatus(PluginAttach());
 		}
 
 		case rsINPUTDEVICEATTACH:

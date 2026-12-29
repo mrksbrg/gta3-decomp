@@ -592,6 +592,14 @@ struct CMenuScreenCustom
 extern CMenuScreenCustom aScreens[MENUPAGES];
 #endif
 
+// The row with the buttons of an action
+struct CRowOfAction
+{
+	int action;
+	int yStart;
+	int spacing;
+};
+
 class CMenuManager
 {
 public:
@@ -789,7 +797,7 @@ public:
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
 	void PrintComboError(int extraTextStart, int xStart, int yStart);
-	void PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted, int yStart, int spacing);
+	void PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted);
 	void PrintSeparator(int &nextX, int yStart, int spacing);
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();

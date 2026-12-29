@@ -77,3 +77,17 @@ win-097,src/peds/PedInterests.cpp,smell Code Duplication,2026-12-29 13:28,375a3e
 win-098,src/core/RadarSprites.cpp,smell Complex Method,2026-12-29 14:16,bca723fff0,9.09,0,2026-12-29 14:21,1dcef5d885,9.09,undone
 win-099,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-29 14:23,98e30cddb6,9.08,1,2026-12-29 14:28,9f77458b82,9.08,undone
 win-100,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 14:32,9aceb8aba3,9.48,2,2026-12-29 14:35,d9a8d2e234,9.55,kept
+win-120,src/audio/AudioLogicPedTalkGang.cpp,smell Complex Method,2026-12-29 12:40,cb7a125c65,9.09,1,2026-12-29 12:47,7e887aeb52,8.81,undone
+win-121,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication,2026-12-29 12:48,4bc2bedcc2,9.38,0,2026-12-29 12:54,1d02ab25fd,9.38,undone
+win-122,src/core/FrontendInput.cpp,smell Complex Method,2026-12-29 12:55,6293314264,8.33,1,2026-12-29 12:59,1aace7a9b7,8.33,undone
+win-123,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 12:59,b800f2cf98,9.55,0,2026-12-29 13:00,d7d7973ada,9.55,undone
+win-124,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:01,914c822460,9.55,0,2026-12-29 13:01,4db3773771,9.55,undone
+win-125,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:02,f85c5f386e,9.55,0,2026-12-29 13:03,5f968db8e2,9.55,undone
+win-130,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:04,121f9efdc7,9.07,7,2026-12-29 13:14,c17a731c03,9.02,undone
+win-132,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:15,f6b38bdd39,9.07,6,2026-12-29 13:27,01bfc9ede4,9.18,kept
+win-133,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 13:27,c9ff3c3da1,8.24,1,2026-12-29 13:31,2ab4064a0c,8.26,kept
+win-136,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-29 13:38,89f534a7df,9.24,2,2026-12-29 13:42,1387e2fdcc,8.03,undone
+win-138,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-29 13:43,54e1926038,9.24,2,2026-12-29 13:49,a4f6089d80,8.03,undone
+win-139,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 13:50,c58c25c5d7,8.26,3,2026-12-29 14:06,f4a6689833,8.29,kept
+win-140,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 14:07,8c3fc1275e,8.29,2,2026-12-29 14:13,a2164f7e40,7.66,undone
+win-141,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 14:19,6b3527d859,8.29,5,2026-12-29 14:33,45eeebfb3c,9.24,kept
