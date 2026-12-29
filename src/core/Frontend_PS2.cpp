@@ -2872,6 +2872,43 @@ CMenuManager::ProcessDPadTriangleJustDown(void)
 	}
 }
 
+static void
+EnterPage(CMenuManager *menu)
+{
+	menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+	if ( pActiveMenuPage )
+	{
+		if ( pActiveMenuPage->m_numControls == 1 )
+			menu->m_pageState = PAGESTATE_SELECTED;
+	}
+
+	switch ( menu->m_currentPage )
+	{
+		case PAGE_AUDIO:
+		{
+			if (   pActiveMenuPage->m_pCurrentControl == &MenuAudio_1
+				|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_2
+				|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_3
+				|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_4 )
+			{
+				if ( !gMusicPlaying )
+				{
+					DMAudio.PlayFrontEndTrack(CMenuManager::m_PrefsRadioStation, TRUE);
+					gMusicPlaying = true;
+				}
+			}
+			else
+			{
+				DMAudio.StopFrontEndTrack();
+				gMusicPlaying = false;
+			}
+			break;
+		}
+	}
+
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+}
+
 void
 CMenuManager::ProcessDPadCrossJustDown(void)
 {
@@ -2890,38 +2927,7 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 			{
 				case PAGESTATE_NORMAL:
 				{
-					m_pageState = PAGESTATE_HIGHLIGHTED;
-					if ( pActiveMenuPage )
-					{
-						if ( pActiveMenuPage->m_numControls == 1 )
-							m_pageState = PAGESTATE_SELECTED;
-					}
-
-					switch ( m_currentPage )
-					{
-						case PAGE_AUDIO:
-						{
-							if (   pActiveMenuPage->m_pCurrentControl == &MenuAudio_1
-								|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_2
-								|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_3
-								|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_4 )
-							{
-								if ( !gMusicPlaying )
-								{
-									DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-									gMusicPlaying = true;
-								}
-							}
-							else
-							{
-								DMAudio.StopFrontEndTrack();
-								gMusicPlaying = false;
-							}
-							break;
-						}
-					}
-
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+					EnterPage(this);
 					break;
 				}
 
