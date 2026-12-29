@@ -388,6 +388,15 @@ HasNotSatDown(CAnimBlendAssociation *sitAssoc)
 }
 
 // returns true when the ped is to be removed
+static void
+HoldSteeringWheelStraight(CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (lDriveAssoc)
+		lDriveAssoc->blendAmount = 0.0f;
+	if (rDriveAssoc)
+		rDriveAssoc->blendAmount = 0.0f;
+}
+
 static bool
 DriveInCar(CPed *ped)
 {
@@ -448,11 +457,7 @@ DriveInCar(CPed *ped)
 
 	if (HasToLookAhead(ped, driveByAssoc)) {
 		if (steerAngle == 0.0f || driveByAssoc) {
-			if (lDriveAssoc)
-				lDriveAssoc->blendAmount = 0.0f;
-			if (rDriveAssoc)
-				rDriveAssoc->blendAmount = 0.0f;
-
+			HoldSteeringWheelStraight(lDriveAssoc, rDriveAssoc);
 		} else {
 			TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
 		}
