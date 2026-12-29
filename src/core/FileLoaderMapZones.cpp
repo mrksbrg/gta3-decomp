@@ -52,6 +52,12 @@ LoadMapZone(char *line, char *name)
 		CTheZones::CreateMapZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
 }
 
+static void
+FindZoneSection(char *line, int zone, int &section)
+{
+	if(isLine4(line, 'z','o','n','e')) section = zone;
+}
+
 void
 CFileLoader::LoadMapZones(const char *filename)
 {
@@ -76,7 +82,7 @@ CFileLoader::LoadMapZones(const char *filename)
 			continue;
 
 		if(section == NONE){
-			if(isLine4(line, 'z','o','n','e')) section = ZONE;
+			FindZoneSection(line, ZONE, section);
 		}else if(isLine3(line, 'e','n','d')){
 			section = NONE;
 		}else switch(section){
