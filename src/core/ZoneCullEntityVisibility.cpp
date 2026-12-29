@@ -93,16 +93,19 @@ struct RowOnFace
 };
 
 static bool
+IsPointInRowVisible(const ViewOfBox &view, const RowOnFace &row, int i)
+{
+	if(view.dot > 0.0f)
+		return CCullZone::DoThoroughLineTest(view.testPoint, row.pMin + i*row.step*row.dir, view.entity);
+	return CCullZone::DoThoroughLineTest(view.testPoint, row.pMax + i*row.step*row.dir, view.entity);
+}
+
+static bool
 IsRowVisible(const ViewOfBox &view, const RowOnFace &row, int end)
 {
 	for(int i = row.first; i < end; i++)
-		if(view.dot > 0.0f){
-			if(CCullZone::DoThoroughLineTest(view.testPoint, row.pMin + i*row.step*row.dir, view.entity))
-				return true;
-		}else{
-			if(CCullZone::DoThoroughLineTest(view.testPoint, row.pMax + i*row.step*row.dir, view.entity))
-				return true;
-		}
+		if(IsPointInRowVisible(view, row, i))
+			return true;
 	return false;
 }
 
