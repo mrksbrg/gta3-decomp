@@ -363,6 +363,28 @@ CMenuManager::UnloadTextures(void)
 	m_bTexturesLoaded = false;
 }
 
+static void
+SetUpStats(void)
+{
+	/* Stats */
+
+	MenuStats_1.ResetNumberOfTextLines();
+	MenuStats_1.SetPosition(X(75.0f), Y(70.0f));
+	MenuStats_1.m_width = X(480.0f);
+	MenuStats_1.m_height = Y(274.0f);
+	MenuStats_1.field_10E8 = 0;	// unknown
+	MenuStats_1.m_lineSpacing = Y(20.0f);
+	MenuStats_1.m_scrollSpeed = 1.0f;
+	MenuStats_1.SetLinesColor(SCROLL_TEXT_COLOR);
+	MenuStats_1.ResetNumberOfTextLines();
+	MenuPage_Stats.AddMenu(&MenuStats_1);
+	MenuStats_2.SetPosition(X(75.0f), Y(50.0f));
+	MenuStats_2.SetTextsColor(CRIM_RATING_TEXT_COLOR);
+	MenuPage_Stats.AddMenu(&MenuStats_2);
+	MenuPage_Stats.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPage_Stats.ActivatePage();
+}
+
 void
 CMenuManager::InitialiseMenusOnce(void)
 {
@@ -393,24 +415,7 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPageSaveZone_FormatCard.Initialise();
 	MenuPageSaveZone_ErrorFormat.Initialise();
 
-	/* Stats */
-
-	MenuStats_1.ResetNumberOfTextLines();
-	MenuStats_1.SetPosition(X(75.0f), Y(70.0f));
-	MenuStats_1.m_width = X(480.0f);
-	MenuStats_1.m_height = Y(274.0f);
-	MenuStats_1.field_10E8 = 0;	// unknown
-	MenuStats_1.m_lineSpacing = Y(20.0f);
-	MenuStats_1.m_scrollSpeed = 1.0f;
-	MenuStats_1.SetLinesColor(SCROLL_TEXT_COLOR);
-	MenuStats_1.ResetNumberOfTextLines();
-	MenuPage_Stats.AddMenu(&MenuStats_1);
-	MenuStats_2.SetPosition(X(75.0f), Y(50.0f));
-	MenuStats_2.SetTextsColor(CRIM_RATING_TEXT_COLOR);
-	MenuPage_Stats.AddMenu(&MenuStats_2);
-	MenuPage_Stats.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPage_Stats.ActivatePage();
-
+	SetUpStats();
 
 	CVector2D saveGameTextScale(X(0.49f), Y(0.7f));
 	CVector2D defaultTextScale(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
