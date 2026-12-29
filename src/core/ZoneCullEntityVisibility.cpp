@@ -27,6 +27,33 @@ AddExtraHeight(float extraDist, float boundMinZ, float &boundMaxZ)
 		boundMaxZ += extraDist;
 }
 
+// One corner of the box around an entity, and its three edges from there
+struct BoxOfEntity
+{
+	CVector vecMin;
+	CVector dirx;
+	CVector diry;
+	CVector dirz;
+};
+
+static bool
+IsBoxInsideZone(CCullZone *zone, const BoxOfEntity &box)
+{
+	int x, y, z;
+	for(x = 0; x < 9; x++){
+		CVector posX = box.vecMin + x/8.0f*box.dirx;
+		for(y = 0; y < 9; y++){
+			CVector posY = posX + y/8.0f*box.diry;
+			for(z = 0; z < 9; z++){
+ 				CVector posZ = posY + z/8.0f*box.dirz;
+				if(zone->PointFallsWithinZone(posZ, 2.0f))
+					return true;
+			}
+		}
+	}
+	return false;
+}
+
 bool
 CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
 {
@@ -58,18 +85,8 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 	CVector dirz = vecMaxZ - vecMin;
 
 	// If building intersects zone at all, it's visible
-	int x, y, z;
-	for(x = 0; x < 9; x++){
-		CVector posX = vecMin + x/8.0f*dirx;
-		for(y = 0; y < 9; y++){
-			CVector posY = posX + y/8.0f*diry;
-			for(z = 0; z < 9; z++){
- 				CVector posZ = posY + z/8.0f*dirz;
-				if(PointFallsWithinZone(posZ, 2.0f))
-					return true;
-			}
-		}
-	}
+	if(IsBoxInsideZone(this, { vecMin, dirx, diry, dirz }))
+		return true;
 
 	float distToZone = CalcDistToCullZone(entity->GetPosition().x, entity->GetPosition().y)/15.0f;
 	distToZone = Max(distToZone, 7.0f);
@@ -84,6 +101,7 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 	float midY = (boundMaxY + boundMinY)/2.0f;
 	float midZ = (boundMaxZ + boundMinZ)/2.0f;
 
+	int x, y, z;
 	// check both xy planes
 	for(int i = 0; i < NumTestPoints; i++){
 		CVector testPoint = aTestPoints[i];
