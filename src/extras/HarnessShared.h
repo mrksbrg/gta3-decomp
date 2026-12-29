@@ -257,6 +257,37 @@ extern int32 gScenarioFrame;
 extern int8 gIslands;
 extern FILE *gTrace;
 extern int32 gFrame;
+
+// the player, if on foot; with a number only in every such frame
+inline CPlayerPed*
+PlayerOnFoot(int32 every = 1)
+{
+	CPlayerPed *player = FindPlayerPed();
+	return player && !player->bInVehicle && gFrame % every == 0 ? player : nil;
+}
+
+inline void
+SetMoving(CPhysical *body)
+{
+	if(body->GetIsStatic()){
+		body->SetIsStatic(false);
+		body->AddToMovingList();
+	}
+}
+
+inline void
+WriteTurn(const char *what, int32 turn, bool ok)
+{
+	if(gTrace)
+		fprintf(gTrace, "# %s %d at frame %d: %s\n", what, turn, gFrame, ok ? "ok" : "no room");
+}
+
+inline bool
+IsTurnOfView(int32 frame, int32 every)
+{
+	return frame >= 0 && frame % every == 0;
+}
+
 int32 EntityRef(CEntity *e);
 uint64 HashPeds(int32 &count);
 uint64 HashVehicles(int32 &count);
