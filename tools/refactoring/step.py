@@ -123,6 +123,14 @@ def only_calls(f):
     return splits.names(before) == splits.names(after) and not reach.changed_signatures(before, after)
 
 
+def unseen(recipe, texts):
+    """Why the checks for each function would have nothing to look at: they found none that changed. That is so where the
+    functions stand indented, inside a class or a namespace (cppscan.functions reads those that begin in column 0)."""
+    if recipe not in ("D", "S", "A", "M") or any(cppscan.changed_functions(before, after)[0] for before, after in texts):
+        return None
+    return "recipe %s changes functions, but the checks see none that changed: do they stand indented, inside a class or a namespace?" % recipe
+
+
 def check_scope(recipe, function, files):
     known = recipes()
     if recipe not in known:
@@ -140,7 +148,7 @@ def check_scope(recipe, function, files):
     if foreign:
         return "; ".join(why + [""]) + "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
-        return None
+        return unseen(recipe, [guard.before_after(f) for f in files])
     touched = set()
     for f in files:
         before, after = guard.before_after(f)
