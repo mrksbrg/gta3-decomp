@@ -320,12 +320,18 @@ ChooseSubSystem()
 }
 
 #ifdef IMPROVED_VIDEOMODE
+static bool
+IsVideoModeMissing(void)
+{
+	return FrontEndMenuManager.m_nPrefsWidth == 0 ||
+		FrontEndMenuManager.m_nPrefsHeight == 0 ||
+		FrontEndMenuManager.m_nPrefsDepth == 0;
+}
+
 static void
 UseDesktopSizeByDefault(void)
 {
-	if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
-		FrontEndMenuManager.m_nPrefsHeight == 0 ||
-		FrontEndMenuManager.m_nPrefsDepth == 0){
+	if(IsVideoModeMissing()){
 		// Defaults if nothing specified
 		FrontEndMenuManager.m_nPrefsWidth = GetSystemMetrics(SM_CXSCREEN);
 		FrontEndMenuManager.m_nPrefsHeight = GetSystemMetrics(SM_CYSCREEN);
