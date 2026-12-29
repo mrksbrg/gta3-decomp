@@ -490,6 +490,14 @@ CMenuManager::IsMouseOnScrollBar(float scrollbarHeight)
 #endif
 }
 
+static bool
+IsUseSkinChosen(CMenuManager *menu)
+{
+	return (strcmp(menu->m_aSkinName, menu->m_PrefsSkinFile) != 0
+		&& menu->IsMouseOnUseSkin())
+		|| menu->m_nCurrExLayer == HOVEROPTION_USESKIN;
+}
+
 void
 CMenuManager::FindHoverOption(float scrollbarHeight)
 {
@@ -497,9 +505,7 @@ CMenuManager::FindHoverOption(float scrollbarHeight)
 		|| m_nCurrExLayer == HOVEROPTION_BACK) {
 		HoverOverButton(this, HOVEROPTION_BACK);
 
-	} else if ((strcmp(m_aSkinName, m_PrefsSkinFile) != 0
-		&& IsMouseOnUseSkin())
-		|| m_nCurrExLayer == HOVEROPTION_USESKIN) {
+	} else if (IsUseSkinChosen(this)) {
 		HoverOverButton(this, HOVEROPTION_USESKIN);
 
 	} else if (IsMouseOnArrowUp()) {
