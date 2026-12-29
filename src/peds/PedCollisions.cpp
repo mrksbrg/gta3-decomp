@@ -706,6 +706,25 @@ GetCarSpeedTowardsPed(CPed *ped, CVehicle *veh, CColModel *collidingCol, float v
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+SufferFromImpulse(CPed *ped, float adjustedImpulse)
+{
+	bool playerSufferSound = false;
+
+	if (adjustedImpulse > 20.0f)
+		adjustedImpulse = 20.0f;
+
+	if (adjustedImpulse > 5.0f) {
+		if (adjustedImpulse <= 13.0f)
+			playerSufferSound = true;
+		else
+			ped->Say(SOUND_PED_DAMAGE);
+	}
+	return playerSufferSound;
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -743,15 +762,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 			DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
 
 		if (IsPlayer()) {
-			if (adjustedImpulse > 20.0f)
-				adjustedImpulse = 20.0f;
-
-			if (adjustedImpulse > 5.0f) {
-				if (adjustedImpulse <= 13.0f)
-					playerSufferSound = true;
-				else
-					Say(SOUND_PED_DAMAGE);
-			}
+			playerSufferSound = SufferFromImpulse(this, adjustedImpulse);
 
 			CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
 			float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(this, collidingVeh, collidingCol, collidingVehSpeedSqr);
