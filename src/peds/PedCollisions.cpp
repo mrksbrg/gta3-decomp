@@ -471,6 +471,27 @@ GetImpulseOfCar(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+ThrowDownByCar(CPed *ped, CVehicle *veh)
+{
+	ped->bIsStanding = false;
+	CVector2D collidingEntMoveDir = -veh->m_vecMoveSpeed;
+	int dir = ped->GetLocalDirection(collidingEntMoveDir);
+	ped->SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
+
+	float damage;
+	if (veh->m_modelIndex == MI_TRAIN) {
+		damage = 50.0f;
+	} else {
+		damage = 20.0f;
+	}
+
+	ped->InflictDamage(veh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
+	ped->Say(SOUND_PED_DAMAGE);
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -584,20 +605,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 					SetLookTimer(700);
 				}
 			} else {
-				bIsStanding = false;
-				CVector2D collidingEntMoveDir = -collidingVeh->m_vecMoveSpeed;
-				int dir = GetLocalDirection(collidingEntMoveDir);
-				SetFall(1000, (AnimationId)(dir + ANIM_STD_HIGHIMPACT_FRONT), false);
-
-				float damage;
-				if (collidingVeh->m_modelIndex == MI_TRAIN) {
-					damage = 50.0f;
-				} else {
-					damage = 20.0f;
-				}
-
-				InflictDamage(collidingVeh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
-				Say(SOUND_PED_DAMAGE);
+				ThrowDownByCar(this, collidingVeh);
 			}
 		} else {
 			KillPedWithCar(collidingVeh, m_fDamageImpulse);
