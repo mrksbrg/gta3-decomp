@@ -2336,6 +2336,16 @@ EnterSaveZone(CMenuManager *menu)
 	pActiveMenuPage = &MenuPageSaveZone_SaveGame;
 }
 
+static void
+EndMenu(CMenuManager *menu)
+{
+	menu->m_nEndPauseTimer = 0;
+	menu->m_bMenuActive = false;
+	menu->m_bMenuActive = false;
+	menu->m_bInSaveZone = false;
+	CTimer::EndUserPause();
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2393,11 +2403,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 	if ( m_nEndPauseTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nEndPauseTimer )
 	{
-		m_nEndPauseTimer = 0;
-		m_bMenuActive = false;
-		m_bMenuActive = false;
-		m_bInSaveZone = false;
-		CTimer::EndUserPause();
+		EndMenu(this);
 	}
 }
 
