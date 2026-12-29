@@ -799,6 +799,7 @@ public:
 	bool IsMouseOnUseSkin();
 	bool IsMouseOnSkinList();
 	void DrawPlayerSetupScreen();
+	void DrawApplyButton();
 	void DrawScrollUpButton();
 	void DrawScrollbarOfSkins(float scrollbarHeight);
 	void DrawRowOfSkinList(int rowIdx, int rowTextY);

@@ -405,6 +405,30 @@ CMenuManager::DrawScrollUpButton(void)
 }
 
 void
+CMenuManager::DrawApplyButton(void)
+{
+	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+	switch (m_PrefsLanguage) {
+		case LANGUAGE_FRENCH:
+			CFont::SetScale(MENU_X(1.1f), MENU_Y(1.9f));
+			break;
+		case LANGUAGE_GERMAN:
+			CFont::SetScale(MENU_X(0.85f), MENU_Y(1.9f));
+			break;
+		case LANGUAGE_ITALIAN:
+		case LANGUAGE_SPANISH:
+			CFont::SetScale(MENU_X(1.4f), MENU_Y(1.9f));
+			break;
+		default:
+			CFont::SetScale(MENU_X(1.9f), MENU_Y(1.9f));
+			break;
+	}
+	CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(120)));
+	CFont::SetRightJustifyOff();
+	CFont::PrintString(MENU_X_LEFT_ALIGNED(20.0f), MENU_Y(220.0f), TheText.Get("FET_APL"));
+}
+
+void
 CMenuManager::DrawPlayerSetupScreen()
 {
 	RESET_FONT_FOR_NEW_PAGE
@@ -488,25 +512,7 @@ CMenuManager::DrawPlayerSetupScreen()
 
 		// Big apply button
 		if (strcmp(m_aSkinName, m_PrefsSkinFile) != 0) {
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			switch (m_PrefsLanguage) {
-				case LANGUAGE_FRENCH:
-					CFont::SetScale(MENU_X(1.1f), MENU_Y(1.9f));
-					break;
-				case LANGUAGE_GERMAN:
-					CFont::SetScale(MENU_X(0.85f), MENU_Y(1.9f));
-					break;
-				case LANGUAGE_ITALIAN:
-				case LANGUAGE_SPANISH:
-					CFont::SetScale(MENU_X(1.4f), MENU_Y(1.9f));
-					break;
-				default:
-					CFont::SetScale(MENU_X(1.9f), MENU_Y(1.9f));
-					break;
-			}
-			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(120)));
-			CFont::SetRightJustifyOff();
-			CFont::PrintString(MENU_X_LEFT_ALIGNED(20.0f), MENU_Y(220.0f), TheText.Get("FET_APL"));
+			DrawApplyButton();
 		}
 		CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
 
