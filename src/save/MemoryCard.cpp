@@ -2802,6 +2802,26 @@ NeedsRoomForSave(CMemoryCard *card, int32 cardID)
 	return false;
 }
 
+static int32
+StateWithoutGameDirectory(CMemoryCard *card, int32 cardID)
+{
+	if ( card->nError == CMemoryCard::ERR_NONE )
+		return CMemoryCard::MCSTATE_NOCARD;
+	
+	card->DeleteEverythingInGameRoot(cardID);
+	if ( card->nError == CMemoryCard::ERR_NONE )
+		return CMemoryCard::MCSTATE_NOCARD;
+	
+	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	if ( card->nError == CMemoryCard::ERR_NONE )
+		return CMemoryCard::MCSTATE_NOCARD;
+	
+	if ( card->Cards[card->CurrentCard].free < 500 )
+		return CMemoryCard::MCSTATE_NEED_500KB;
+	
+	return CMemoryCard::MCSTATE_OK;
+}
+
 int32
 CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 {
@@ -2812,23 +2832,7 @@ CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 		return MCSTATE_NOCARD;
 	
 	if ( !CheckGameDirectoryThere(cardID) )
-	{
-		if ( nError == ERR_NONE )
-			return MCSTATE_NOCARD;
-		
-		DeleteEverythingInGameRoot(cardID);
-		if ( nError == ERR_NONE )
-			return MCSTATE_NOCARD;
-		
-		TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-		if ( nError == ERR_NONE )
-			return MCSTATE_NOCARD;
-		
-		if ( Cards[CurrentCard].free < 500 )
-			return MCSTATE_NEED_500KB;
-		
-		return MCSTATE_OK;
-	}
+		return StateWithoutGameDirectory(this, cardID);
 	
 	TheMemoryCard.CheckCardInserted(CARD_ONE);
 	
