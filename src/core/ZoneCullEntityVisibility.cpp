@@ -101,25 +101,6 @@ IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &
 	return false;
 }
 
-static bool
-IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
-{
-	int x, z;
-	for(x = 0; x < grid.numX; x++){
-		CVector pMinY = box.vecMin + x*grid.stepX*box.dirx;
-		CVector pMaxY = box.vecMin + x*grid.stepX*box.dirx + box.diry;
-		for(z = 1; z < grid.numZ-1; z++)	// edge cases already handled
-			if(view.dot > 0.0f){
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMinY + z*grid.stepZ*box.dirz, view.entity))
-					return true;
-			}else{
-				if(CCullZone::DoThoroughLineTest(view.testPoint, pMaxY + z*grid.stepZ*box.dirz, view.entity))
-					return true;
-			}
-	}
-	return false;
-}
-
 bool
 CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
 {
@@ -167,7 +148,7 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 	float midY = (boundMaxY + boundMinY)/2.0f;
 	float midZ = (boundMaxZ + boundMinZ)/2.0f;
 
-	int y, z;
+	int x, y, z;
 	// check both xy planes
 	for(int i = 0; i < NumTestPoints; i++){
 		CVector testPoint = aTestPoints[i];
@@ -185,8 +166,18 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 		if(IsFaceXYVisible({ testPoint, entity, dotZ }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
 			return true;
 
-		if(IsFaceXZVisible({ testPoint, entity, dotY }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
-			return true;
+		for(x = 0; x < numX; x++){
+			CVector pMinY = vecMin + x*stepX*dirx;
+			CVector pMaxY = vecMin + x*stepX*dirx + diry;
+			for(z = 1; z < numZ-1; z++)	// edge cases already handled
+				if(dotY > 0.0f){
+					if(DoThoroughLineTest(testPoint, pMinY + z*stepZ*dirz, entity))
+						return true;
+				}else{
+					if(DoThoroughLineTest(testPoint, pMaxY + z*stepZ*dirz, entity))
+						return true;
+				}
+		}
 
 		for(y = 1; y < numY-1; y++){	// edge cases already handled
 			CVector pMinX = vecMin + y*stepY*diry;
