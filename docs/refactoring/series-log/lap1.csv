@@ -247,4 +247,4 @@ lap1-241,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 05:36,5
 lap1-242,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:37,fe5aedb586,6.82,4,2026-12-29 05:38,5d030fd557,7.78,kept
 lap1-243,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 05:49,f64504b2e5,8.15,0,2026-12-29 05:49,ea8017e98e,8.15,undone
 lap1-244,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:50,302fba7163,8.15,1,2026-12-29 05:50,0fcb382684,8.17,kept
-lap1-245,src/peds/PedInAir.cpp,function ProcessInTheAir,2026-12-29 05:51,270c7586fd,7.95,,,,,open
+lap1-245,src/peds/PedInAir.cpp,function ProcessInTheAir,2026-12-29 05:51,270c7586fd,7.95,3,2026-12-29 05:52,e9271ba2e4,8.59,kept
