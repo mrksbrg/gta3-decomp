@@ -206,6 +206,13 @@ IsStillFlying(CPed *ped, const CVector &forceDir, float adjustedTs)
 		&& (ped->m_nCollisionRecords <= 1 || ped->m_nPedStateTimer <= 50.0f / (2.0f * adjustedTs) || ped->m_nPedStateTimer * 1.0f / 250.0f <= Abs(forceDir.z));
 }
 
+static bool
+IsStuckAtBuilding(CPed *ped, const CVector &forceDir, float adjustedTs)
+{
+	return ped->m_nCollisionRecords == 1 && ped->m_aCollisionRecords[0] != nil && ped->m_aCollisionRecords[0]->IsBuilding()
+		&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z);
+}
+
 void
 ProcessInTheAir(CPed *ped)
 {
@@ -229,8 +236,7 @@ ProcessInTheAir(CPed *ped)
 	CPad *pad0 = CPad::GetPad(0);
 	if (IsStillFlying(ped, forceDir, adjustedTs)) {
 
-		if (ped->m_nCollisionRecords == 1 && ped->m_aCollisionRecords[0] != nil && ped->m_aCollisionRecords[0]->IsBuilding()
-			&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z)) {
+		if (IsStuckAtBuilding(ped, forceDir, adjustedTs)) {
 			BounceOffBuilding(ped, forceDir, foundEnt);
 		} else if (ped->m_vecDamageNormal.z > 0.4f) {
 SlideOffSlope(ped, forceDir);

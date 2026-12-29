@@ -2152,3 +2152,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,SeekDoorAsPassenger,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCar.cpp: CPed::SeekCar differs
 2026-12-29,,P,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,ProcessInTheAir,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ProcessInTheAir,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
