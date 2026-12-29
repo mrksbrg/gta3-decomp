@@ -1391,6 +1391,30 @@ UpdateFileLists(void)
 	}
 }
 
+static void
+SlideIn(CMenuManager *menu)
+{
+	if ( menu->m_nStartPauseTimer != 0 && menu->m_nStartPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
+	{
+		float slide = float(menu->m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 800.0f;
+		float alpha = 1.0f;
+
+		if ((menu->m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) <= 1600)
+			alpha = float(menu->m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 400.0f;
+
+		menu->m_someAlpha = 255 - Clamp(alpha, 0.0f, 1.0f) * 255.0f;
+
+		switch ( menu->m_nSlidingDir )
+		{
+			case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   slide * X(MENU_SLIDE_X);  break;
+			case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
+			case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x = -(slide * X(MENU_SLIDE_X)); break;
+			case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+			default:              menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+		}
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1408,25 +1432,7 @@ CMenuManager::DrawFrontEndNormal(void)
 	m_position.x = 0.0f;
 	m_position.y = 0.0f;
 
-	if ( m_nStartPauseTimer != 0 && m_nStartPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
-	{
-		float slide = float(m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 800.0f;
-		float alpha = 1.0f;
-
-		if ((m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) <= 1600)
-			alpha = float(m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 400.0f;
-
-		m_someAlpha = 255 - Clamp(alpha, 0.0f, 1.0f) * 255.0f;
-
-		switch ( m_nSlidingDir )
-		{
-			case SLIDE_TO_RIGHT:  m_position.x =   slide * X(MENU_SLIDE_X);  break;
-			case SLIDE_TO_TOP:    m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
-			case SLIDE_TO_LEFT:   m_position.x = -(slide * X(MENU_SLIDE_X)); break;
-			case SLIDE_TO_BOTTOM: m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-			default:              m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-		}
-	}
+	SlideIn(this);
 
 	if ( m_nEndPauseTimer != 0 && m_nEndPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
 	{
