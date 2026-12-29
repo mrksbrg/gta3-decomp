@@ -383,6 +383,14 @@ HurtByFastLanding(CPed *ped, CEntity *collidingEnt, float speedSqr)
 }
 #endif
 
+#ifndef VC_PED_PORTS
+static bool
+IsLandingFast(CPed *ped, float &speedSqr)
+{
+	return !ped->bWasStanding && (ped->m_vecMoveSpeed.z < -0.25f || (speedSqr = ped->m_vecMoveSpeed.MagnitudeSqr()) > sq(0.5f));
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -406,7 +414,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 #else
 	float speedSqr = 0.0f;
 	CAnimBlendAssociation *fallAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL);
-	if (!ped->bWasStanding && (ped->m_vecMoveSpeed.z < -0.25f || (speedSqr = ped->m_vecMoveSpeed.MagnitudeSqr()) > sq(0.5f))) {
+	if (IsLandingFast(ped, speedSqr)) {
 		HurtByFastLanding(ped, collidingEnt, speedSqr);
 
 	} else if (IsFallingInAnim(ped, fallAnim)) {
