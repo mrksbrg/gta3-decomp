@@ -63,6 +63,22 @@ TurnsToSteam(CParticle *particle, tParticleSystemData *psystem, CVector &moveSte
 	return false;
 }
 
+static bool
+RisesAsSteam(CParticle *particle, tParticleSystemData *psystem, CVector &moveStep, bool &bRemoveParticle)
+{
+	if ( psystem->m_fGravitationalAcceleration < 0.0f )
+	{
+		PushParticleUp(particle, psystem);
+	}
+	else
+	{
+		if ( TurnsToSteam(particle, psystem, moveStep, bRemoveParticle) )
+			return true;
+	}
+
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -163,15 +179,8 @@ void CParticle::Update()
 			}
 			else
 			{
-				if ( psystem->m_fGravitationalAcceleration < 0.0f )
-				{
-					PushParticleUp(particle, psystem);
-				}
-				else
-				{
-					if ( TurnsToSteam(particle, psystem, moveStep, bRemoveParticle) )
-						continue;
-				}
+				if ( RisesAsSteam(particle, psystem, moveStep, bRemoveParticle) )
+					continue;
 			}
 
 			FadeParticleToBlack(particle, psystem);
