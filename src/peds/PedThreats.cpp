@@ -192,23 +192,24 @@ LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVect
 		CVehicle* nearVeh = (CVehicle*)vehicles[i];
 
 		CPed *driver = nearVeh->pDriver;
-		if (driver) {
+		if (!driver)
+			continue;
 
-			// BUG: Same bug as above. Fixed at the bottom of function.
-			threat.flags = CPedType::GetFlag(driver->m_nPedType);
-			if (threat.flags & fearFlags) {
-				if (driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver)) {
-					// FIX: Taken from VC
+		// BUG: Same bug as above. Fixed at the bottom of function.
+		threat.flags = CPedType::GetFlag(driver->m_nPedType);
+		if (!(threat.flags & fearFlags))
+			continue;
+
+		if (driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver)) {
+			// FIX: Taken from VC
 #ifdef FIX_BUGS
-					float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
+			float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
 #else
-					float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+			float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-					if (sq(threat.dist) > driverDistSqr) {
-						threat.dist = Sqrt(driverDistSqr);
-						threat.ped = nearVeh->pDriver;
-					}
-				}
+			if (sq(threat.dist) > driverDistSqr) {
+				threat.dist = Sqrt(driverDistSqr);
+				threat.ped = nearVeh->pDriver;
 			}
 		}
 	}
