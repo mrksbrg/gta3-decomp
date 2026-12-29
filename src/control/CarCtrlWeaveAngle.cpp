@@ -77,10 +77,10 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 					{ pTarget, left, top, right, bottom }, { &angleToWeaveLeft, &angleToWeaveRight });
 				WeaveThroughCarsSectorList(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pVehicle,
 					{ pTarget, left, top, right, bottom }, { &angleToWeaveLeft, &angleToWeaveRight });
-				WeaveThroughPedsSectorList(s->m_lists[ENTITYLIST_PEDS], pVehicle,
-					{ pTarget, left, top, right, bottom }, { &angleToWeaveLeft, &angleToWeaveRight });
-				WeaveThroughPedsSectorList(s->m_lists[ENTITYLIST_PEDS_OVERLAP], pVehicle,
-					{ pTarget, left, top, right, bottom }, { &angleToWeaveLeft, &angleToWeaveRight });
+				WeaveThroughPedsSectorList(s->m_lists[ENTITYLIST_PEDS], pVehicle, pTarget,
+					left, top, right, bottom, &angleToWeaveLeft, &angleToWeaveRight);
+				WeaveThroughPedsSectorList(s->m_lists[ENTITYLIST_PEDS_OVERLAP], pVehicle, pTarget,
+					left, top, right, bottom, &angleToWeaveLeft, &angleToWeaveRight);
 				WeaveThroughObjectsSectorList(s->m_lists[ENTITYLIST_OBJECTS], pVehicle,
 					left, top, right, bottom, &angleToWeaveLeft, &angleToWeaveRight);
 				WeaveThroughObjectsSectorList(s->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pVehicle,
