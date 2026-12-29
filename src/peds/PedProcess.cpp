@@ -836,6 +836,16 @@ UpdateLivingOrDyingPed(CPed *ped)
 	}
 }
 
+static void
+SlowDownInTheAir(CPed *ped)
+{
+	if (!ped->bIsStanding && ped->m_vecMoveSpeed.z > 0.25f) {
+		float airResistance = Pow(0.95f, CTimer::GetTimeStep());
+
+		ped->m_vecMoveSpeed *= airResistance;
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -887,11 +897,7 @@ CPed::ProcessControl(void)
 		StartWanderingOnFoot(this);
 	}
 
-	if (!bIsStanding && m_vecMoveSpeed.z > 0.25f) {
-		float airResistance = Pow(0.95f, CTimer::GetTimeStep());
-
-		m_vecMoveSpeed *= airResistance;
-	}
+	SlowDownInTheAir(this);
 	ProcessPhysics(this);
 	UpdateLivingOrDyingPed(this);
 }
