@@ -187,6 +187,88 @@ FindActionOnFoot(int optionIdx, int controllerAction)
 	return controllerAction;
 }
 
+static int
+FindActionInVehicle(int optionIdx, int controllerAction)
+{
+	switch (optionIdx) {
+		case 0:
+#ifdef BIND_VEHICLE_FIREWEAPON
+			controllerAction = VEHICLE_FIREWEAPON;
+#else
+			controllerAction = PED_FIREWEAPON;
+#endif
+			break;
+		case 1:
+		case 2:
+		case 7:
+		case 8:
+		case 14:
+		case 15:
+		case 17:
+		case 25:
+		case 26:
+		case 27:
+		case 28:
+		case 29:
+			controllerAction = -1;
+			break;
+		case 3:
+			controllerAction = VEHICLE_ACCELERATE;
+			break;
+		case 4:
+			controllerAction = VEHICLE_BRAKE;
+			break;
+		case 5:
+			controllerAction = GO_LEFT;
+			break;
+		case 6:
+			controllerAction = GO_RIGHT;
+			break;
+		case 9:
+			controllerAction = VEHICLE_ENTER_EXIT;
+			break;
+		case 10:
+			controllerAction = VEHICLE_CHANGE_RADIO_STATION;
+			break;
+		case 11:
+			controllerAction = VEHICLE_HORN;
+			break;
+		case 12:
+			controllerAction = TOGGLE_SUBMISSIONS;
+			break;
+		case 13:
+			controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
+			break;
+		case 16:
+			controllerAction = VEHICLE_HANDBRAKE;
+			break;
+		case 18:
+			controllerAction = VEHICLE_TURRETLEFT;
+			break;
+		case 19:
+			controllerAction = VEHICLE_TURRETRIGHT;
+			break;
+		case 20:
+			controllerAction = VEHICLE_TURRETUP;
+			break;
+		case 21:
+			controllerAction = VEHICLE_TURRETDOWN;
+			break;
+		case 22:
+			controllerAction = -2;
+			break;
+		case 23:
+			controllerAction = VEHICLE_LOOKLEFT;
+			break;
+		case 24:
+			controllerAction = VEHICLE_LOOKRIGHT;
+			break;
+		default:
+			break;
+	}
+	return controllerAction;
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -217,82 +299,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		if (column == CONTSETUP_PED_COLUMN) {
 			controllerAction = FindActionOnFoot(optionIdx, controllerAction);
 		} else if (column == CONTSETUP_VEHICLE_COLUMN) {
-			switch (optionIdx) {
-				case 0:
-#ifdef BIND_VEHICLE_FIREWEAPON
- 					controllerAction = VEHICLE_FIREWEAPON;
-#else
- 					controllerAction = PED_FIREWEAPON;
-#endif
-					break;
-				case 1:
-				case 2:
-				case 7:
-				case 8:
-				case 14:
-				case 15:
-				case 17:
-				case 25:
-				case 26:
-				case 27:
-				case 28:
-				case 29:
-					controllerAction = -1;
-					break;
-				case 3:
-					controllerAction = VEHICLE_ACCELERATE;
-					break;
-				case 4:
-					controllerAction = VEHICLE_BRAKE;
-					break;
-				case 5:
-					controllerAction = GO_LEFT;
-					break;
-				case 6:
-					controllerAction = GO_RIGHT;
-					break;
-				case 9:
-					controllerAction = VEHICLE_ENTER_EXIT;
-					break;
-				case 10:
-					controllerAction = VEHICLE_CHANGE_RADIO_STATION;
-					break;
-				case 11:
-					controllerAction = VEHICLE_HORN;
-					break;
-				case 12:
-					controllerAction = TOGGLE_SUBMISSIONS;
-					break;
-				case 13:
-					controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-					break;
-				case 16:
-					controllerAction = VEHICLE_HANDBRAKE;
-					break;
-				case 18:
-					controllerAction = VEHICLE_TURRETLEFT;
-					break;
-				case 19:
-					controllerAction = VEHICLE_TURRETRIGHT;
-					break;
-				case 20:
-					controllerAction = VEHICLE_TURRETUP;
-					break;
-				case 21:
-					controllerAction = VEHICLE_TURRETDOWN;
-					break;
-				case 22:
-					controllerAction = -2;
-					break;
-				case 23:
-					controllerAction = VEHICLE_LOOKLEFT;
-					break;
-				case 24:
-					controllerAction = VEHICLE_LOOKRIGHT;
-					break;
-				default:
-					break;
-			}
+			controllerAction = FindActionInVehicle(optionIdx, controllerAction);
 		}
 		int bindingWhite = 155;
 
