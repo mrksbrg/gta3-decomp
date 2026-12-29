@@ -133,4 +133,4 @@ win-348,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-1
 win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
 win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,2026-12-29 20:20,dc6ef026fc,9.68,1,2026-12-29 20:21,7fce7e1821,10.0,kept
-win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,,,,,open
+win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,3,2026-12-29 23:36,22f5d20b57,1.85,kept
