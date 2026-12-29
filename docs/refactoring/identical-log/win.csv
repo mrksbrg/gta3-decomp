@@ -471,3 +471,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,X,DestroyGameCreatedEntity,src/audio/AudioEntities.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioEntities.cpp: cAudioManager::DestroyAllGameCreatedEntities differs
 2026-12-29,,X,FindLightState,src/renderer/EntityLights.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/EntityLights.cpp: FindLightState is gone; FindStateOfFlicker is new; CEntity::ProcessLightsForEntity differs
 2026-12-29,,X,ChangeValueOfOption,src/core/FrontendOptionValues.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendOptionValues.cpp: ChangeValueOfOption differs; ChangeValueOfSound is new
+2026-12-29,,X,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: AddGangPed is new; CPopulation::AddPed differs; CPopulation::AddPed is gone
