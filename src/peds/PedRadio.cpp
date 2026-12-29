@@ -63,6 +63,22 @@ IsNotAICarDriver(CPed *ped)
 	return ped->IsPlayer() || !ped->m_pMyVehicle || ped->m_pMyVehicle->pDriver != ped;
 }
 
+static void
+ChooseRadioStation(CPed *ped, const uint8 (*stations)[4], uint8 category)
+{
+#ifdef GTA_PC
+	if (DMAudio.IsMP3RadioChannelAvailable()) {
+		if (CGeneral::GetRandomNumber() & 15)
+			ped->m_pMyVehicle->m_nRadioStation = stations[category][CGeneral::GetRandomNumber() & 3];
+		else
+			ped->m_pMyVehicle->m_nRadioStation = USERTRACK;
+	} else
+#endif
+	{
+		ped->m_pMyVehicle->m_nRadioStation = stations[category][CGeneral::GetRandomNumber() & 3];
+	}
+}
+
 void
 CPed::SetRadioStation(void)
 {
@@ -103,16 +119,6 @@ CPed::SetRadioStation(void)
 		}
 	}
 	if (orderInCat == 4) {
-#ifdef GTA_PC
-		if (DMAudio.IsMP3RadioChannelAvailable()) {
-			if (CGeneral::GetRandomNumber() & 15)
-				m_pMyVehicle->m_nRadioStation = radiosPerRadioCategories[category][CGeneral::GetRandomNumber() & 3];
-			else
-				m_pMyVehicle->m_nRadioStation = USERTRACK;
-		} else
-#endif
-		{
-			m_pMyVehicle->m_nRadioStation = radiosPerRadioCategories[category][CGeneral::GetRandomNumber() & 3];
-		}
+		ChooseRadioStation(this, radiosPerRadioCategories, category);
 	}
 }
