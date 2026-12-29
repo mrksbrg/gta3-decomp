@@ -291,3 +291,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::TestSafeForRealObject differs
 2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
+2026-12-29,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGenProcess.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarGenProcess.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
