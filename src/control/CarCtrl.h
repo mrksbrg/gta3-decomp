@@ -30,22 +30,6 @@ struct CarControls
 	bool *pHandbrake;
 };
 
-// Where a car looks for what it has to weave around, and what it follows
-struct CWeavingArea
-{
-	CPhysical *pTarget;
-	float x_inf;
-	float y_inf;
-	float x_sup;
-	float y_sup;
-};
-
-struct CWeavingAngles
-{
-	float *pAngleToWeaveLeft;
-	float *pAngleToWeaveRight;
-};
-
 class CCarCtrl
 {
 public:
@@ -100,7 +84,7 @@ public:
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
 	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
-	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
+	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
 	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
