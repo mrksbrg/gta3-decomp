@@ -367,10 +367,16 @@ GetDriveByAnim(CPed *ped)
 	return driveByAssoc;
 }
 
+static bool
+CanLookBehindInCar(CAnimBlendAssociation *lbAssoc)
+{
+	return !IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f);
+}
+
 static void
 LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
 {
-	if (!IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
+	if (CanLookBehindInCar(lbAssoc)) {
 		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
 	}
 }
