@@ -1958,3 +1958,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,UpdatePanicCounter,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,GoOnInTheAir,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
 2026-12-29,,E,ForgetObjectiveOfEntering,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,W,CPed::GetPedRadioCategory,src/core/ValueTable.h src/peds/PedRadioCategory.cpp,refused,19.44.35230,d06a7ceb3560,src/core/ValueTable.h is new: only a split of one compiled file into itself and new ones can be compared
