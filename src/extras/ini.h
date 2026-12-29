@@ -490,15 +490,6 @@ namespace mINI
 		}
 	};
 
-	inline void addKeyValue(std::string key, std::string value, bool prettyPrint, std::vector<std::string>& lines)
-	{
-		INIStringUtil::replace(key, "=", "\\=");
-		INIStringUtil::trim(value);
-		lines.emplace_back(
-			key + ((prettyPrint) ? " = " : "=") + value
-		);
-	}
-
 	class INIWriter
 	{
 	private:
@@ -613,7 +604,12 @@ namespace mINI
 							{
 								continue;
 							}
-							addKeyValue(key, it.second, prettyPrint, linesToAdd);
+							auto value = it.second;
+							INIStringUtil::replace(key, "=", "\\=");
+							INIStringUtil::trim(value);
+							linesToAdd.emplace_back(
+								key + ((prettyPrint) ? " = " : "=") + value
+							);
 						}
 					}
 					if (!linesToAdd.empty())
@@ -646,7 +642,13 @@ namespace mINI
 				auto const& collection = it.second;
 				for (auto const& it2 : collection)
 				{
-					addKeyValue(it2.first, it2.second, prettyPrint, output);
+					auto key = it2.first;
+					auto value = it2.second;
+					INIStringUtil::replace(key, "=", "\\=");
+					INIStringUtil::trim(value);
+					output.emplace_back(
+						key + ((prettyPrint) ? " = " : "=") + value
+					);
 				}
 			}
 			return output;
