@@ -2515,14 +2515,20 @@ KeepGoingDown(CMenuManager *menu)
 	}
 }
 
-void
-CMenuManager::ProcessControllerInput(void)
+static void
+StopPadShakingInTime(void)
 {
 	if ( TimeToStopPadShaking != 0 && TimeToStopPadShaking < CTimer::GetTimeInMillisecondsPauseMode() )
 	{
 		CPad::StopPadsShaking();
 		TimeToStopPadShaking = 0;
 	}
+}
+
+void
+CMenuManager::ProcessControllerInput(void)
+{
+	StopPadShakingInTime();
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeft() || CPad::GetPad(0)->GetLeft() )
