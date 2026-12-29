@@ -433,6 +433,19 @@ TriggerSaveZone_FormatCardSelect(CMenuMultiChoiceTriggered *widget)
 	}
 }
 
+static void
+ShowSaved(void)
+{
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.AddText(TheText.Get("FESZ_L1"), X(-20.0f), YF(10.0f), TEXT_COLOR, 0);
+	
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(110.0f), 0.0f, TriggerSaveZone_QuitMenu, 0, 0);
+	
+	MenuPageSaveZone_Message.ActivatePage();
+	pActiveMenuPage = &MenuPageSaveZone_Message;
+}
+
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -469,14 +482,7 @@ TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 				if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
 				{
 					// Game saved successfully!
-					MenuSaveZoneMSG_1.m_numTexts = 0;
-					MenuSaveZoneMSG_1.AddText(TheText.Get("FESZ_L1"), X(-20.0f), YF(10.0f), TEXT_COLOR, 0);
-					
-					MenuSaveZoneMSG_2.m_numOptions = 0;
-					MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(110.0f), 0.0f, TriggerSaveZone_QuitMenu, 0, 0);
-					
-					MenuPageSaveZone_Message.ActivatePage();
-					pActiveMenuPage = &MenuPageSaveZone_Message;
+					ShowSaved();
 				}
 				else
 				{
@@ -529,14 +535,7 @@ TriggerSaveZone_SaveGame(CMenuMultiChoiceTriggered *widget)
 			if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
 			{
 				// Game saved successfully!
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FESZ_L1"), X(-20.0f), YF(10.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(110.0f), 0.0f, TriggerSaveZone_QuitMenu, 0, 0);
-				
-				MenuPageSaveZone_Message.ActivatePage();
-				pActiveMenuPage = &MenuPageSaveZone_Message;
+				ShowSaved();
 			}
 			else
 			{
