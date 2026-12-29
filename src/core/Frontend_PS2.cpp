@@ -2578,6 +2578,31 @@ PlaySoundOnSavePages(void)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 }
 
+static void
+PlaySoundOfPage(CMenuManager *menu)
+{
+	if ( menu->m_currentPage == PAGE_AUDIO)
+	{
+		if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
+			;
+		else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
+			;
+		else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+	}
+	else if ( menu->m_currentPage == PAGE_DISPLAY)
+	{
+		if ( pActiveMenuPage->m_pCurrentControl == &MenuDisplay_1 )
+			;
+		else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+	}
+	else
+	{
+		PlaySoundOnSavePages();
+	}
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2629,26 +2654,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 				{
 					pActiveMenuPage->GoLeft();
 
-					if ( m_currentPage == PAGE_AUDIO)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
-							;
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else if ( m_currentPage == PAGE_DISPLAY)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuDisplay_1 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else
-					{
-						PlaySoundOnSavePages();
-					}
+					PlaySoundOfPage(this);
 				}
 
 				break;
@@ -2708,26 +2714,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 				{
 					pActiveMenuPage->GoRight();
 
-					if ( m_currentPage == PAGE_AUDIO)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
-							;
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else if ( m_currentPage == PAGE_DISPLAY)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuDisplay_1 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else
-					{
-						PlaySoundOnSavePages();
-					}
+					PlaySoundOfPage(this);
 				}
 
 				break;
