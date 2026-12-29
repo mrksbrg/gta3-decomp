@@ -1470,6 +1470,36 @@ DrawMainPanel(CMenuManager *menu)
 		panelColor);
 }
 
+static void
+DrawOverwrittenTabs(CMenuManager *menu)
+{
+	/* Overwrite tab buttons if entered page */
+	bool bOverwriteTab = false;
+
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+			bOverwriteTab = true;
+			break;
+	}
+
+	if( bOverwriteTab )
+	{
+		CRGBA shadow(41, 101, 102, menu->m_someAlpha);
+		CRGBA green(40, 48, 57, menu->m_someAlpha);
+		CSprite2d::DrawRect(
+			CRect_SZ(menu->m_position.x+X(82.0f), menu->m_position.y+Y(408.0f), X(476.0f), Y(18.0f)),
+			shadow);
+		CSprite2d::DrawRect(
+			CRect_SZ(menu->m_position.x+X(82.0f), menu->m_position.y+Y(408.0f), X(476.0f), Y(5.0f)),
+			green);
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1567,31 +1597,7 @@ CMenuManager::DrawFrontEndNormal(void)
 		CRect_SZ(m_position.x+X(iconX), m_position.y+Y(iconY), X(iconWidth), Y(iconHeight)),
 		iconColor);
 
-	/* Overwrite tab buttons if entered page */
-	bool bOverwriteTab = false;
-
-	switch ( m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		case PAGESTATE_HIGHLIGHTED:
-			break;
-
-		case PAGESTATE_SELECTED:
-			bOverwriteTab = true;
-			break;
-	}
-
-	if( bOverwriteTab )
-	{
-		CRGBA shadow(41, 101, 102, m_someAlpha);
-		CRGBA green(40, 48, 57, m_someAlpha);
-		CSprite2d::DrawRect(
-			CRect_SZ(m_position.x+X(82.0f), m_position.y+Y(408.0f), X(476.0f), Y(18.0f)),
-			shadow);
-		CSprite2d::DrawRect(
-			CRect_SZ(m_position.x+X(82.0f), m_position.y+Y(408.0f), X(476.0f), Y(5.0f)),
-			green);
-	}
+	DrawOverwrittenTabs(this);
 // stats, load, briefs, controls, audio, display, language
 
 	/* Shadow of panel on top of tab buttons */
