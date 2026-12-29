@@ -476,6 +476,20 @@ ShowSaveError(void)
 	pActiveMenuPage = &MenuPageSaveZone_Message;
 }
 
+static void
+ShowDeleteError(void)
+{
+	TheMemoryCard.PopulateErrorMessage();
+	
+	wchar *error = TheText.Get("FES_DEE"); // Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+	
+	// switch missing
+	
+	if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
+	
+	ShowError(error);
+}
+
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -495,15 +509,7 @@ TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 			
 			if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS )
 			{
-				TheMemoryCard.PopulateErrorMessage();
-				
-				wchar *error = TheText.Get("FES_DEE"); // Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				
-				// switch missing
-				
-				if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
-				
-				ShowError(error);
+				ShowDeleteError();
 			}
 			else
 			{
