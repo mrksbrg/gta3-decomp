@@ -58,6 +58,16 @@ AddFlashesOfTankShot(CAutomobile *car, const CVector &point1, const CVector &sho
 	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.15f, black, 0, 0, 0, lifeSpan);
 }
 
+static void
+StopShotAtTarget(CVector &point1, CVector &point2)
+{
+	CColPoint colpoint;
+	CEntity *entity = nil;
+	CWorld::ProcessLineOfSight(point1, point2, colpoint, entity, true, true, true, true, true, true, false);
+	if(entity)
+		point2 = colpoint.point - 0.04f*(colpoint.point - point1);
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -107,11 +117,7 @@ CAutomobile::TankControl(void)
 		m_vecMoveSpeed.z += 0.05f;
 
 		CWeapon::DoTankDoomAiming(FindPlayerVehicle(), FindPlayerPed(), &point1, &point2);
-		CColPoint colpoint;
-		CEntity *entity = nil;
-		CWorld::ProcessLineOfSight(point1, point2, colpoint, entity, true, true, true, true, true, true, false);
-		if(entity)
-			point2 = colpoint.point - 0.04f*(colpoint.point - point1);
+		StopShotAtTarget(point1, point2);
 
 		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_TANK_GRENADE, point2, 0);
 
