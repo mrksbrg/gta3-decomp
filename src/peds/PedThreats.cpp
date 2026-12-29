@@ -74,26 +74,28 @@ static void
 LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
 	for (int i = 0; i < ped->m_numNearPeds; i++) {
-		if (!IsNoThreatTo(ped, ped->m_nearPeds[i])) {
-			CPed *nearPed = ped->m_nearPeds[i];
+		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
+			continue;
 
-			// BUG: WTF Rockstar?! Putting this here will result in returning the flags of farthest ped to us, since m_nearPeds is sorted by distance.
-			// Fixed at the bottom of the function.
-			threat.flags = CPedType::GetFlag(nearPed->m_nPedType);
+		CPed *nearPed = ped->m_nearPeds[i];
 
-			if (threat.flags & fearFlags) {
-				if (nearPed->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
-					// FIX: Taken from VC
+		// BUG: WTF Rockstar?! Putting this here will result in returning the flags of farthest ped to us, since m_nearPeds is sorted by distance.
+		// Fixed at the bottom of the function.
+		threat.flags = CPedType::GetFlag(nearPed->m_nPedType);
+
+		if (!(threat.flags & fearFlags))
+			continue;
+
+		if (nearPed->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
+			// FIX: Taken from VC
 #ifdef FIX_BUGS
-					float nearPedDistSqr = (nearPed->GetPosition() - ourPos).MagnitudeSqr2D();
+			float nearPedDistSqr = (nearPed->GetPosition() - ourPos).MagnitudeSqr2D();
 #else
-					float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+			float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-					if (sq(threat.dist) > nearPedDistSqr) {
-						threat.dist = Sqrt(nearPedDistSqr);
-						threat.ped = ped->m_nearPeds[i];
-					}
-				}
+			if (sq(threat.dist) > nearPedDistSqr) {
+				threat.dist = Sqrt(nearPedDistSqr);
+				threat.ped = ped->m_nearPeds[i];
 			}
 		}
 	}
