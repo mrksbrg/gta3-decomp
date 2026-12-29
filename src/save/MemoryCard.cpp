@@ -2772,6 +2772,13 @@ CMemoryCard::GetDateAndTimeOfSavedGame(int32 slotID)
 	return SlotSaveDate[slotID];
 }
 
+static bool
+IsRoomForSaveMissing(CMemoryCard *card, int32 cardID)
+{
+	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	return card->Cards[card->CurrentCard].free < 200;
+}
+
 int32
 CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 {
@@ -2810,15 +2817,13 @@ CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 			{
 				if ( TheMemoryCard.CheckDataNotCorrupt(MostRecentFile) == RES_FAILED )
 				{
-					TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-					if ( Cards[CurrentCard].free < 200 )
+					if ( IsRoomForSaveMissing(this, cardID) )
 						return MCSTATE_NEED_200KB;
 				}
 			}
 			else
 			{
-				TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-				if ( Cards[CurrentCard].free < 200 )
+				if ( IsRoomForSaveMissing(this, cardID) )
 					return MCSTATE_NEED_200KB;
 			}
 		}
