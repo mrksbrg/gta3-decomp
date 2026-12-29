@@ -508,6 +508,24 @@ GoOnInTheAir(CPed *ped)
 	}
 }
 
+#ifdef CANCELLABLE_CAR_ENTER
+static void
+UpdateCancelCarEntry(CPed *ped)
+{
+	static bool cancelJack = false;
+	if (ped->IsPlayer()) {
+		if (ped->EnteringCar() && ped->m_pVehicleAnim) {
+			CPad *pad = CPad::GetPad(0);
+
+			if (!pad->ArePlayerControlsDisabled()) {
+				CancelCarJack(ped, pad, cancelJack);
+			}
+		} else
+			cancelJack = false;
+	}
+}
+#endif
+
 void
 CPed::ProcessControl(void)
 {
@@ -703,17 +721,7 @@ CPed::ProcessControl(void)
 			}
 
 #ifdef CANCELLABLE_CAR_ENTER
-			static bool cancelJack = false;
-			if (IsPlayer()) {
-				if (EnteringCar() && m_pVehicleAnim) {
-					CPad *pad = CPad::GetPad(0);
-
-					if (!pad->ArePlayerControlsDisabled()) {
-						CancelCarJack(this, pad, cancelJack);
-					}
-				} else
-					cancelJack = false;
-			}
+			UpdateCancelCarEntry(this);
 #endif
 
 			if (ActInState(this))
