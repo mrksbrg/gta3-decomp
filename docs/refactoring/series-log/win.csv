@@ -47,3 +47,4 @@ win-067,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:32,4447
 win-068,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:34,71bbda2734,9.84,0,2026-12-29 08:34,93e866946a,9.84,undone
 win-069,src/control/TrafficLightsStop.cpp,smell Bumpy Road Ahead,2026-12-29 08:35,d3c274fc0b,9.84,2,2026-12-29 08:37,39349eca1a,10.0,kept
 win-070,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:38,959e6d9bd3,9.84,0,2026-12-29 08:39,0b9c51fba6,9.84,undone
+win-071,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:40,0b8fa29237,9.84,,,,,open
