@@ -1747,6 +1747,21 @@ class CallOrder(unittest.TestCase):
         handed = "int Do(int (*fn)(int))\n{\n\treturn fn(1);\n}\n"
         self.assertTrue(callorder.effects_of({"src/a.cpp": handed}).of("", "Do", "src/a.cpp")[0])
 
+    def test_a_vector_that_a_function_keeps(self):
+        """FindPlayerSpeed() gives one with zeros while a replay runs. Reading it twice is harmless, writing it is not."""
+        import callorder
+        head = "struct CVector { float x, y; CVector(float a, float b) { x = a; y = b; } void Normalise(void) { x = 1.0f; } };\nCVector gSpeed;\nint gN;\nvoid Turn(CVector &v)\n{\n\tv.x = 2.0f;\n}\n"
+        good = "const CVector &Speed(void)\n{\n\tstatic CVector none(0.0f, -1.0f);\n\tif(gN) return none;\n\treturn gSpeed;\n}\n"
+
+        def why(text):
+            return callorder.effects_of({"src/a.cpp": head + text}).clash(("", "Speed"), ("", "Speed"), "src/a.cpp")
+        self.assertEqual(why(good), "")
+        for a, b in (("if(gN)", "none.x = gN; if(gN)"), ("if(gN)", "none = gSpeed; if(gN)"), ("if(gN)", "none.Normalise(); if(gN)"), ("if(gN)", "Turn(none); if(gN)"),
+                     ("if(gN)", "none.x += 1.0f; if(gN)"), ("if(gN)", "CVector *p = &none; p->x = 3.0f; if(gN)"), ("if(gN)", "none(1); if(gN)"),
+                     ("none(0.0f, -1.0f)", "none(Next(), 0.0f)"), ("none(0.0f, -1.0f)", "none(gN++, 0.0f)"), ("static CVector none", "static CThing none")):
+            self.assertEqual(good.count(a), 1)
+            self.assertTrue(why(good.replace(a, b)), b)
+
     def judge(self, before, after, text=None, names=("F",), function="F"):
         import callorder as c
         line = "Use(Next(), Deep());"
