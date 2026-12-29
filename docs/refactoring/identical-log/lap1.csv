@@ -2075,3 +2075,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CMenuManager::ZoomMap,src/core/Frontend.h src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::ZoomMap,src/core/Frontend.h src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: FindClosestThreat is new; CPed::ScanForThreats differs; CPed::ScanForThreats is gone
+2026-12-29,,R,FindClosestThreat,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedThreats.cpp:59 is outside functions and no plain declaration: struct ClosestThreat
+2026-12-29,,R,FindClosestThreat,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,

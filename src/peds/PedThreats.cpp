@@ -94,13 +94,10 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 }
 #endif
 
-static uint32
-FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+#ifdef VC_PED_PORTS
+static void
+LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
-	ClosestThreat threat = { 60.0f, 0, nil };
-#ifndef VC_PED_PORTS
-	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
-#else
 	bool weSawOurEnemy = false;
 	bool weMaySeeOurEnemy = false;
 	float closestEnemyDist = 60.0f;
@@ -173,6 +170,17 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 			}
 		}
 	}
+}
+#endif
+
+static uint32
+FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+{
+	ClosestThreat threat = { 60.0f, 0, nil };
+#ifndef VC_PED_PORTS
+	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
+#else
+	LookForEnemy(ped, fearFlags, ourPos, threat);
 #endif
 	int16 lastVehicle;
 	CEntity* vehicles[8];
