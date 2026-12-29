@@ -2474,6 +2474,15 @@ HasFile(int32 cardID, const char *name)
 	return entryExist;
 }
 
+static bool
+LookForIcon(CMemoryCard *card, const char *name, int32 &err)
+{
+	if ( !HasFile(CARD_ONE, name) )
+		err = CMemoryCard::RES_FAILED;
+	
+	return card->nError == CMemoryCard::NO_ERR_SUCCESS;
+}
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
@@ -2520,28 +2529,16 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 		return false;
 	
 #if defined(PS2)
-	if ( !HasFile(CARD_ONE, "icon.sys") )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, "icon.sys", err) )
 		return false;
 	
-	if ( !HasFile(CARD_ONE, icon_one) )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, icon_one, err) )
 		return false;
 	
-	if ( !HasFile(CARD_ONE, icon_two) )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, icon_two, err) )
 		return false;
 	
-	if ( !HasFile(CARD_ONE, icon_three) )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, icon_three, err) )
 		return false;
 	
 	if ( err != RES_SUCCESS )
