@@ -2618,6 +2618,24 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	return false;
 }
 
+static bool
+HasFile(int32 cardID, const char *name)
+{
+	bool entryExist = false;
+	if ( TheMemoryCard.PopulateFileTable(cardID) == CMemoryCard::NO_ERR_SUCCESS )
+	{
+		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
+		{
+			if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
+			{
+				entryExist = true;
+				break;
+			}
+		}
+	}
+	return entryExist;
+}
+
 bool
 CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 {
@@ -2636,72 +2654,17 @@ CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
 		return false;
 	
-
-	bool entryExist;
-	
 #if defined(PS2)
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp("icon.sys", (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, "icon.sys") )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(icon_one, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, icon_one) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(icon_two, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, icon_two) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(icon_three, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, icon_three) )
 		return false;
 #endif
 	
@@ -2710,20 +2673,7 @@ CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 	strncpy(buff, Cards[cardID].dir+1, sizeof(buff) - 1);
 
 
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(buff, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, buff) )
 		return false;
 	
 	printf("Game directory present");
