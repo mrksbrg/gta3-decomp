@@ -372,6 +372,65 @@ HeadToCorner(CVector &foundPos, bool &foundIt, const CVector &corner)
 	foundIt = true;
 }
 
+struct CornersOfCar
+{
+	CVector leftRearPos;
+	CVector rightRearPos;
+	CVector leftFrontPos;
+	CVector rightFrontPos;
+	bool canHeadToLr;
+	bool canHeadToRr;
+	bool canHeadToLf;
+	bool canHeadToRf;
+};
+
+static void
+ChooseCorner(CPed *ped, const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	// Only order of conditions are different among enterTypes.
+	if (ped->m_vehDoor == CAR_DOOR_RR) {
+		if (corners.canHeadToRr) {
+			HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+		} else if (corners.canHeadToRf) {
+			HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+		} else if (corners.canHeadToLr) {
+			HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+		} else if (corners.canHeadToLf) {
+			HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+		}
+	} else if(ped->m_vehDoor == CAR_DOOR_RF) {
+		if (corners.canHeadToRf) {
+			HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+		} else if (corners.canHeadToRr) {
+			HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+		} else if (corners.canHeadToLf) {
+			HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+		} else if (corners.canHeadToLr) {
+			HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+		}
+	} else if (ped->m_vehDoor == CAR_DOOR_LF) {
+		if (corners.canHeadToLf) {
+			HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+		} else if (corners.canHeadToLr) {
+			HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+		} else if (corners.canHeadToRf) {
+			HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+		} else if (corners.canHeadToRr) {
+			HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+		}
+	} else if (ped->m_vehDoor == CAR_DOOR_LR) {
+		if (corners.canHeadToLr) {
+			HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+		} else if (corners.canHeadToLf) {
+			HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+		} else if (corners.canHeadToRr) {
+			HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+		} else if (corners.canHeadToRf) {
+			HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+		}
+	}
+}
+
 bool
 CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 {
@@ -433,48 +492,7 @@ CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 
 		bool canHeadToRf = NTVF_RF <= 0.0f || NTVF_RF >= HALFPI;
 
-		// Only order of conditions are different among enterTypes.
-		if (m_vehDoor == CAR_DOOR_RR) {
-			if (canHeadToRr) {
-				HeadToCorner(foundPos, foundIt, rightRearPos);
-			} else if (canHeadToRf) {
-				HeadToCorner(foundPos, foundIt, rightFrontPos);
-			} else if (canHeadToLr) {
-				HeadToCorner(foundPos, foundIt, leftRearPos);
-			} else if (canHeadToLf) {
-				HeadToCorner(foundPos, foundIt, leftFrontPos);
-			}
-		} else if(m_vehDoor == CAR_DOOR_RF) {
-			if (canHeadToRf) {
-				HeadToCorner(foundPos, foundIt, rightFrontPos);
-			} else if (canHeadToRr) {
-				HeadToCorner(foundPos, foundIt, rightRearPos);
-			} else if (canHeadToLf) {
-				HeadToCorner(foundPos, foundIt, leftFrontPos);
-			} else if (canHeadToLr) {
-				HeadToCorner(foundPos, foundIt, leftRearPos);
-			}
-		} else if (m_vehDoor == CAR_DOOR_LF) {
-			if (canHeadToLf) {
-				HeadToCorner(foundPos, foundIt, leftFrontPos);
-			} else if (canHeadToLr) {
-				HeadToCorner(foundPos, foundIt, leftRearPos);
-			} else if (canHeadToRf) {
-				HeadToCorner(foundPos, foundIt, rightFrontPos);
-			} else if (canHeadToRr) {
-				HeadToCorner(foundPos, foundIt, rightRearPos);
-			}
-		} else if (m_vehDoor == CAR_DOOR_LR) {
-			if (canHeadToLr) {
-				HeadToCorner(foundPos, foundIt, leftRearPos);
-			} else if (canHeadToLf) {
-				HeadToCorner(foundPos, foundIt, leftFrontPos);
-			} else if (canHeadToRr) {
-				HeadToCorner(foundPos, foundIt, rightRearPos);
-			} else if (canHeadToRf) {
-				HeadToCorner(foundPos, foundIt, rightFrontPos);
-			}
-		}
+		ChooseCorner(this, { leftRearPos, rightRearPos, leftFrontPos, rightFrontPos, canHeadToLr, canHeadToRr, canHeadToLf, canHeadToRf }, foundPos, foundIt);
 	}
 	if (!foundIt)
 		return false;
