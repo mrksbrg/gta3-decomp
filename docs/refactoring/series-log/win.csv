@@ -134,3 +134,8 @@ win-241,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-1
 win-242,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-12-29 20:08,352929023c,3.16,1,2026-12-29 20:10,489da739f5,3.17,kept
 win-243,src/save/MemoryCard.cpp,function SetSaveDate,2026-12-29 20:11,c68a0b53c1,3.17,1,2026-12-29 20:12,82370e5dcb,3.28,kept
 win-244,src/save/MemoryCard.cpp,function CMemoryCard::LoadSavedGame,2026-12-29 20:13,02d2b4ef73,3.28,,,,,open
+win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
+win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
+win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,1,2026-12-29 20:22,f960f4fe32,1.87,kept
+win-263,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-29 20:23,caa45da980,1.87,3,2026-12-29 20:28,eb02afee4f,2.07,kept
+win-264,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 20:29,11affe12d0,2.07,,,,,open
