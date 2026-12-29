@@ -119,4 +119,4 @@ win-304,src/core/FrontendTriggers.h,function TriggerControls_ContrDisplay,2026-1
 win-305,src/core/FrontendTriggers.h,function TriggerControls_DrawHNContrConfig,2026-12-29 20:06,0662a1b5d4,5.47,1,2026-12-29 20:08,4947ac81b8,5.79,kept
 win-306,src/core/FrontendTriggers.h,function DisplayWarningControllerMsg,2026-12-29 20:08,84b87955ff,5.79,0,2026-12-29 20:09,35598c0fb7,5.79,undone
 win-307,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerInCar,2026-12-29 20:10,ab916b871f,5.79,4,2026-12-29 20:16,570856643d,5.9,kept
-win-308,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerOnFoot,2026-12-29 20:17,17afd72131,5.9,,,,,open
+win-308,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerOnFoot,2026-12-29 20:17,17afd72131,5.9,4,2026-12-29 20:23,e485eb2e71,5.82,undone
