@@ -176,14 +176,20 @@ CreateVehiclePipe(void)
 	vehiclePipe = pipe;
 }
 
+static void
+DestroyPipeShaders(void *&vertexShader, void *&pixelShader)
+{
+	rw::d3d::destroyVertexShader(vertexShader);
+	vertexShader = nil;
+
+	rw::d3d::destroyPixelShader(pixelShader);
+	pixelShader = nil;
+}
+
 void
 DestroyVehiclePipe(void)
 {
-	rw::d3d::destroyVertexShader(neoVehicle_VS);
-	neoVehicle_VS = nil;
-
-	rw::d3d::destroyPixelShader(neoVehicle_PS);
-	neoVehicle_PS = nil;
+	DestroyPipeShaders(neoVehicle_VS, neoVehicle_PS);
 
 	((rw::d3d9::ObjPipeline*)vehiclePipe)->destroy();
 	vehiclePipe = nil;
@@ -289,10 +295,7 @@ CreateWorldPipe(void)
 void
 DestroyWorldPipe(void)
 {
-	rw::d3d::destroyVertexShader(neoWorld_VS);
-	neoWorld_VS = nil;
-	rw::d3d::destroyPixelShader(neoWorldIII_PS);
-	neoWorldIII_PS = nil;
+	DestroyPipeShaders(neoWorld_VS, neoWorldIII_PS);
 
 
 	((rw::d3d9::ObjPipeline*)worldPipe)->destroy();
@@ -376,11 +379,7 @@ CreateGlossPipe(void)
 void
 DestroyGlossPipe(void)
 {
-	rw::d3d::destroyVertexShader(neoGloss_VS);
-	neoGloss_VS = nil;
-
-	rw::d3d::destroyPixelShader(neoGloss_PS);
-	neoGloss_PS = nil;
+	DestroyPipeShaders(neoGloss_VS, neoGloss_PS);
 
 	((rw::d3d9::ObjPipeline*)glossPipe)->destroy();
 	glossPipe = nil;
