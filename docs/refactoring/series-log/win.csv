@@ -39,4 +39,4 @@ win-059,src/core/WorldLineOfSightClear.cpp,smell Complex Method,2026-12-29 07:53
 win-060,src/vehicles/CarBuoyancy.cpp,smell Complex Method,2026-12-29 08:00,02f6b9599a,8.25,0,2026-12-29 08:01,4e5cb2b385,8.25,undone
 win-061,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 08:02,3038f1e816,8.39,0,2026-12-29 08:02,d2018e421b,8.39,undone
 win-062,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:25,3ec75b0b0a,9.84,0,2026-12-29 08:25,0b937262bd,9.84,undone
-win-063,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:26,da20326e2d,9.84,,,,,open
+win-063,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:26,da20326e2d,9.84,0,2026-12-29 08:26,9c73f30aea,9.84,undone
