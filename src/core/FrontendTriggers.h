@@ -281,6 +281,19 @@ ShowAlreadyFormatted(void)
 	pActiveMenuPage = &MenuPageSaveZone_Message;
 }
 
+static void
+ShowCardError(void)
+{
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.AddText(TheMemoryCard.GetErrorMessage(), X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	
+	MenuPageSaveZone_Message.ActivatePage();
+	pActiveMenuPage = &MenuPageSaveZone_Message;
+}
+
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
@@ -294,14 +307,7 @@ TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 		}
 		else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT)
 		{
-			MenuSaveZoneMSG_1.m_numTexts = 0;
-			MenuSaveZoneMSG_1.AddText(TheMemoryCard.GetErrorMessage(), X(-80.0f), 0.0f, TEXT_COLOR, 0);
-			
-			MenuSaveZoneMSG_2.m_numOptions = 0;
-			MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-			
-			MenuPageSaveZone_Message.ActivatePage();
-			pActiveMenuPage = &MenuPageSaveZone_Message;
+			ShowCardError();
 		}
 		else
 		{
@@ -392,14 +398,7 @@ TriggerSaveZone_FormatCardSelect(CMenuMultiChoiceTriggered *widget)
 		}
 		else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT )
 		{
-			MenuSaveZoneMSG_1.m_numTexts = 0;
-			MenuSaveZoneMSG_1.AddText(TheMemoryCard.GetErrorMessage(), X(-80.0f), 0.0f, TEXT_COLOR, 0);
-			
-			MenuSaveZoneMSG_2.m_numOptions = 0;
-			MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-			
-			MenuPageSaveZone_Message.ActivatePage();
-			pActiveMenuPage = &MenuPageSaveZone_Message;
+			ShowCardError();
 		}
 		else
 		{
