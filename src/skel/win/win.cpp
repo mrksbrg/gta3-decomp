@@ -956,6 +956,20 @@ InitPlayingGame(void)
 #endif
 }
 
+static void
+StartIntroMovie(int cmdShow)
+{
+#ifdef NO_MOVIES
+	if (!gbNoMovies)
+#endif
+	CloseClip();
+#ifndef FIX_BUGS
+	CoUninitialize();
+#endif
+	
+	PlayTitles(cmdShow);
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1222,15 +1236,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_INTRO_MPEG:
 					{
-#ifdef NO_MOVIES
-						if (!gbNoMovies)
-#endif
-						CloseClip();
-#ifndef FIX_BUGS
-						CoUninitialize();
-#endif
-						
-						PlayTitles(cmdShow);
+						StartIntroMovie(cmdShow);
 						
 						gGameState = GS_INTRO_MPEG;
 						TRACE("gGameState = GS_INTRO_MPEG;");
