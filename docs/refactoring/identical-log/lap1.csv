@@ -2274,3 +2274,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,FindClosestCrime,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedThreats.cpp:381 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: not the same code in src/peds/PedThreats.cpp with PEDS_REPORT_CRIMES_ON_PHONE on: FindClosestCrime differs; nor by its text: IsCrimeToReport takes event as `CEvent`, and that is not certainly the type of `gaEvent[i]` in FindClosestCrime"
 2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,LookForEnemy,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,

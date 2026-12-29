@@ -103,6 +103,14 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsAliveAndFeared(CPed *nearPed, uint32 flags, int fearFlags)
+{
+	return (flags & fearFlags) && nearPed->m_fHealth > 0.0f;
+}
+#endif
+
+#ifdef VC_PED_PORTS
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
@@ -119,9 +127,7 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 		// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
 		threat.flags = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
 
-		if (!(threat.flags & fearFlags))
-			continue;
-		if (!(ped->m_nearPeds[i]->m_fHealth > 0.0f))
+		if (!IsAliveAndFeared(ped->m_nearPeds[i], threat.flags, fearFlags))
 			continue;
 
 		// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
