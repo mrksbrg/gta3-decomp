@@ -987,38 +987,6 @@ UseSizesForFrench(void)
 	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
 }
 
-static void
-UseSizesForGerman(void)
-{
-	CGame::germanGame = true;
-	if ( CMenuManager::m_PrefsAllowNastyGame )
-		CGame::nastyGame = false;
-
-	MENU_TEXT_SIZE_X = 0.546f;
-	MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
-
-	BUTTONTAB_TEXT_SIZE_X = 0.32f;
-	BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
-
-	CONTR_DESCR_NEW_TEXTSCALE.x = 0.35f;
-	CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
-
-	CONFIGS_NEW_TEXTSCALE.x = 0.434f;
-	CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
-
-	AUDIO_OUTPUT_POS.x = -15.0f;
-	AUDIO_OUTPUT_POS.y = 0.0f;
-
-	AUDIO_RSTATION_POS.x = 154.0f;
-	AUDIO_RSTATION_POS.y = 0.0f;
-
-	DISPLAY_BRIGHTNESS_POS.x = 20.0f;
-	DISPLAY_BRIGHTNESS_POS.y = 0.0f;
-
-	MEMCARD_ACCESS_MSG_SIZE_X = 0.7f;
-	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
-}
-
 void
 CMenuManager::InitialiseChangedLanguageSettings(void)
 {
@@ -1061,7 +1029,33 @@ CMenuManager::InitialiseChangedLanguageSettings(void)
 
 			case LANGUAGE_GERMAN:
 			{
-				UseSizesForGerman();
+				CGame::germanGame = true;
+				if ( m_PrefsAllowNastyGame )
+					CGame::nastyGame = false;
+
+				MENU_TEXT_SIZE_X = 0.546f;
+				MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
+
+				BUTTONTAB_TEXT_SIZE_X = 0.32f;
+				BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
+
+				CONTR_DESCR_NEW_TEXTSCALE.x = 0.35f;
+				CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
+
+				CONFIGS_NEW_TEXTSCALE.x = 0.434f;
+				CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
+
+				AUDIO_OUTPUT_POS.x = -15.0f;
+				AUDIO_OUTPUT_POS.y = 0.0f;
+
+				AUDIO_RSTATION_POS.x = 154.0f;
+				AUDIO_RSTATION_POS.y = 0.0f;
+
+				DISPLAY_BRIGHTNESS_POS.x = 20.0f;
+				DISPLAY_BRIGHTNESS_POS.y = 0.0f;
+
+				MEMCARD_ACCESS_MSG_SIZE_X = 0.7f;
+				MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
 
 				break;
 			}
