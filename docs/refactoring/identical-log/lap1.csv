@@ -1933,3 +1933,71 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: cancelJack in CPed::ProcessControl is gone; cancelJack in UpdateCancelCarEntry is new; CPed::ProcessControl is new; CPed::ProcessControl differs and 1 more
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl is gone; CPed::ProcessControl differs; SpreadBloodOfDeadPed is new
+2026-12-29,,P,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs; CPed::ProcessControl is new; UpdateLivingPed is new
+2026-12-29,,G,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ProcessPhysics,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs; CPed::ProcessControl is gone
+2026-12-29,,P,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-29,,E,CPed::BurnAndFlee,src/peds/PedProcessStates.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::AimAtEntity,src/peds/PedProcessStates.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::WanderPath,src/peds/PedWander.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWander.cpp: CPed::WanderPath differs
+2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: ??_C@_0BK@BPNOBONI@CMenuManager?3?3ProcessList@ is gone; ??_C@_0O@FKMBPBNE@HoldScrollBar@ is new; CMenuManager::ProcessList differs
+2026-12-29,,P,UpdatePanicCounter,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,GoOnInTheAir,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-29,,E,ForgetObjectiveOfEntering,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,W,CPed::GetPedRadioCategory,src/core/ValueTable.h src/peds/PedRadioCategory.cpp,refused,19.44.35230,d06a7ceb3560,src/core/ValueTable.h is new: only a split of one compiled file into itself and new ones can be compared
+2026-12-29,,E,ForgetObjectiveOfEntering,src/peds/PedInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,W,KeepsItsObjective,src/peds/PedInCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInCar.cpp:2 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-29,,E,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,O,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedChat.cpp:2 is outside functions and no plain declaration: #include ""OneOf.h"""
+2026-12-29,,W,IsLoudAtLowSpeed,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedChat.cpp:2 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-29,,G,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
+2026-12-29,,G,CPed::Say,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::Say,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
+2026-12-29,,E,CPed::Say,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,KeepsSilent,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
+2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
+2026-12-29,,D,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: lastWaitingTextFlash in CMenuManager::DrawControllerBound is gone; lastWaitingTextFlash in FlashQuestionMarks is new; CMenuManager::DrawControllerBound differs
+2026-12-29,,P,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
+2026-12-29,,P,ProcessPhysics,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,StartFallIfInTheAir,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CancelCarJack,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,UpdatePanicCounter,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,FadeInOrOut,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-29,,E,UpdateLivingPed,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::ProcessControl,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,PushOutOfCollision,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CPed::ProcessControl differs
+2026-12-29,,E,ActInState,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ActInState,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ActInState,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,ActInState,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: ActInState differs
+2026-12-29,,P,ActInState,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ActInState,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,ActInState,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,ActInState,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: ActInState differs
+2026-12-29,,E,ActInState,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: ActInState differs
+2026-12-29,,E,ActInState,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: ActInState differs; DriveInCar is new
+2026-12-29,,E,DriveInCar,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: DriveInCar differs
+2026-12-29,,P,DriveInCar,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,UpdateLivingPed,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,UpdateLivingOrDyingPed,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CheckForCollision is new; CPed::ProcessControl differs; CPed::ProcessControl is new
+2026-12-29,,E,FlyWithCar,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,DriveInCar,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,

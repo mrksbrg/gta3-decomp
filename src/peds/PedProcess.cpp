@@ -82,6 +82,12 @@ CheckForCancel(CPed *ped, int vehAnim, bool &cancelJack)
 #endif
 
 #ifdef CANCELLABLE_CAR_ENTER
+static bool
+IsAtEndOfQuickJack(CPed *ped, int vehAnim)
+{
+	return vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f;
+}
+
 static void
 CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 {
@@ -92,7 +98,7 @@ CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 	if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
 		CheckForCancel(ped, vehAnim, cancelJack);
 	}
-	if (cancelJack && vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f) {
+	if (cancelJack && IsAtEndOfQuickJack(ped, vehAnim)) {
 		cancelJack = false;
 		ped->QuitEnteringCar();
 		ped->RestorePreviousObjective();
@@ -215,11 +221,23 @@ DrawBloodPool(CPed *ped, uint32 timeSinceDeath)
 	}
 }
 
+static bool
+HasMoveToMake(CPed *ped)
+{
+	return ped->m_nStoredMoveState == PEDMOVE_WALK || ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT;
+}
+
+static bool
+IsMovingOrNotTrying(CPed *ped)
+{
+	return !ped->IsPedInControl() || ped->m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= ped->m_fDistanceTravelled
+		|| !HasMoveToMake(ped);
+}
+
 static void
 UpdatePanicCounter(CPed *ped)
 {
-	if (!ped->IsPedInControl() || ped->m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= ped->m_fDistanceTravelled
-		|| (ped->m_nStoredMoveState != PEDMOVE_WALK && ped->m_nStoredMoveState != PEDMOVE_RUN && ped->m_nStoredMoveState != PEDMOVE_SPRINT))
+	if (IsMovingOrNotTrying(ped))
 		ped->m_panicCounter = 0;
 	else if (ped->m_panicCounter < 50)
 		++ped->m_panicCounter;
@@ -234,6 +252,212 @@ UpdateTimerWithoutCollision(CPed *ped)
 	} else if (ped->m_nPedStateTimer < 1001) {
 		ped->m_nPedStateTimer = 0;
 	}
+}
+
+#ifdef CAR_AIRBREAK
+static void
+FlySidewaysOrUp(CPed *ped, CPad *pad)
+{
+	int16 lr = pad->GetSteeringLeftRight();
+	if (lr < 0) {
+		//m_pMyVehicle->ApplyTurnForce(20.0f * -GetRight(), GetForward());
+		ped->m_pMyVehicle->ApplyMoveForce(-ped->GetRight() * 30.0f);
+	} else if (lr > 0) {
+		ped->m_pMyVehicle->ApplyMoveForce(ped->GetRight() * 30.0f);
+	} else {
+		ped->m_pMyVehicle->ApplyMoveForce(0.0f, 0.0f, 50.0f);
+	}
+}
+
+static void
+FlyWithCar(CPed *ped, CPad *pad)
+{
+	if (!pad->ArePlayerControlsDisabled()) {
+		if (pad->GetHorn()) {
+			float c = Cos(ped->m_fRotationCur);
+			float s = Sin(ped->m_fRotationCur);
+			ped->m_pMyVehicle->GetRight() = CVector(1.0f, 0.0f, 0.0f);
+			ped->m_pMyVehicle->GetForward() = CVector(0.0f, 1.0f, 0.0f);
+			ped->m_pMyVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+			if (pad->GetAccelerate()) {
+				ped->m_pMyVehicle->ApplyMoveForce(ped->GetForward() * 30.0f);
+			} else if (pad->GetBrake()) {
+				ped->m_pMyVehicle->ApplyMoveForce(-ped->GetForward() * 30.0f);
+			} else {
+				FlySidewaysOrUp(ped, pad);
+			}
+		}
+	}
+}
+#endif
+
+static bool
+IsLookingLeftInCar(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON
+		&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT;
+}
+
+static void
+HoldHandsUp(CPed *ped)
+{
+	if (ped->m_pedStats->m_temper <= 50) {
+		if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSCOWER)) {
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER);
+			ped->Say(SOUND_PED_HANDS_COWER);
+		}
+	} else if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSUP)) {
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP);
+		ped->Say(SOUND_PED_HANDS_UP);
+	}
+}
+
+static bool
+IsPassengerOrInBoat(CPed *ped)
+{
+	return ped->m_pMyVehicle->pDriver != ped || ped->m_pMyVehicle->IsBoat();
+}
+
+static bool
+HasNoSteeringAnim(CPed *ped)
+{
+	return ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE || !ped->m_pMyVehicle->pDriver->IsPlayer();
+}
+
+static void
+TurnSteeringWheel(CPed *ped, float steerAngle, CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
+{
+	if (steerAngle <= 0.0f) {
+		if (lDriveAssoc)
+			lDriveAssoc->blendAmount = 0.0f;
+
+		if (rDriveAssoc)
+			rDriveAssoc->blendAmount = Clamp(steerAngle * -100.0f / 61.0f, 0.0f, 1.0f);
+		else if (ped->m_pMyVehicle->bLowVehicle)
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT_LO);
+		else
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT);
+
+	} else {
+		if (rDriveAssoc)
+			rDriveAssoc->blendAmount = 0.0f;
+
+		if (lDriveAssoc)
+			lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
+		else if (ped->m_pMyVehicle->bLowVehicle)
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
+		else
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
+	}
+}
+
+static CAnimBlendAssociation *
+GetDriveByAnim(CPed *ped)
+{
+	CAnimBlendAssociation *driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
+
+	if (!driveByAssoc)
+		driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+	return driveByAssoc;
+}
+
+static void
+LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
+{
+	if (!IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
+	}
+}
+
+// returns true when the ped is to be removed
+static bool
+HasToLookAhead(CPed *ped, CAnimBlendAssociation *driveByAssoc)
+{
+	return ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc;
+}
+
+static bool
+HasNotSatDown(CAnimBlendAssociation *sitAssoc)
+{
+	return !sitAssoc || sitAssoc->blendAmount < 1.0f;
+}
+
+static bool
+DriveInCar(CPed *ped)
+{
+	if (!ped->m_pMyVehicle) {
+		ped->bInVehicle = false;
+		ped->FlagToDestroyWhenNextProcessed();
+		return true;
+	}
+
+	if (IsPassengerOrInBoat(ped)) {
+		ped->LookForSexyPeds();
+		ped->LookForSexyCars();
+		return false;
+	}
+
+	if (HasNoSteeringAnim(ped)) {
+		return false;
+	}
+
+	CPad* pad = CPad::GetPad(0);
+
+#ifdef CAR_AIRBREAK
+	FlyWithCar(ped, pad);
+#endif
+	float steerAngle = ped->m_pMyVehicle->m_fSteerAngle;
+	CAnimBlendAssociation *lDriveAssoc;
+	CAnimBlendAssociation *rDriveAssoc;
+	CAnimBlendAssociation *lbAssoc;
+	CAnimBlendAssociation *sitAssoc;
+	if (ped->m_pMyVehicle->bLowVehicle) {
+		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO);
+
+		if (HasNotSatDown(sitAssoc)) {
+			return false;
+		}
+
+		lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
+		lbAssoc = nil;
+		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
+	} else {
+		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
+
+		if (HasNotSatDown(sitAssoc)) {
+			return false;
+		}
+
+		lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
+		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
+		lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
+
+		if (lbAssoc &&
+			IsLookingLeftInCar()) {
+			lbAssoc->blendDelta = -1000.0f;
+		}
+	}
+
+	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
+
+	if (HasToLookAhead(ped, driveByAssoc)) {
+		if (steerAngle == 0.0f || driveByAssoc) {
+			if (lDriveAssoc)
+				lDriveAssoc->blendAmount = 0.0f;
+			if (rDriveAssoc)
+				rDriveAssoc->blendAmount = 0.0f;
+
+		} else {
+			TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
+		}
+
+		if (lbAssoc)
+			lbAssoc->blendDelta = -4.0f;
+	} else {
+
+		LookBehindInCar(ped, lbAssoc);
+	}
+	return false;
 }
 
 static bool
@@ -308,144 +532,12 @@ ActInState(CPed *ped)
 			ped->ExitTrain();
 			break;
 		case PED_DRIVING:
-		{
-			if (!ped->m_pMyVehicle) {
-				ped->bInVehicle = false;
-				ped->FlagToDestroyWhenNextProcessed();
-				return true;
-			}
-
-			if (ped->m_pMyVehicle->pDriver != ped || ped->m_pMyVehicle->IsBoat()) {
-				ped->LookForSexyPeds();
-				ped->LookForSexyCars();
-				break;
-			}
-
-			if (ped->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE || !ped->m_pMyVehicle->pDriver->IsPlayer()) {
-				break;
-			}
-
-			CPad* pad = CPad::GetPad(0);
-
-#ifdef CAR_AIRBREAK
-			if (!pad->ArePlayerControlsDisabled()) {
-				if (pad->GetHorn()) {
-					float c = Cos(ped->m_fRotationCur);
-					float s = Sin(ped->m_fRotationCur);
-					ped->m_pMyVehicle->GetRight() = CVector(1.0f, 0.0f, 0.0f);
-					ped->m_pMyVehicle->GetForward() = CVector(0.0f, 1.0f, 0.0f);
-					ped->m_pMyVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
-					if (pad->GetAccelerate()) {
-						ped->m_pMyVehicle->ApplyMoveForce(ped->GetForward() * 30.0f);
-					} else if (pad->GetBrake()) {
-						ped->m_pMyVehicle->ApplyMoveForce(-ped->GetForward() * 30.0f);
-					} else {
-						int16 lr = pad->GetSteeringLeftRight();
-						if (lr < 0) {
-							//m_pMyVehicle->ApplyTurnForce(20.0f * -GetRight(), GetForward());
-							ped->m_pMyVehicle->ApplyMoveForce(-ped->GetRight() * 30.0f);
-						} else if (lr > 0) {
-							ped->m_pMyVehicle->ApplyMoveForce(ped->GetRight() * 30.0f);
-						} else {
-							ped->m_pMyVehicle->ApplyMoveForce(0.0f, 0.0f, 50.0f);
-						}
-					}
-				}
-			}
-#endif
-			float steerAngle = ped->m_pMyVehicle->m_fSteerAngle;
-			CAnimBlendAssociation *lDriveAssoc;
-			CAnimBlendAssociation *rDriveAssoc;
-			CAnimBlendAssociation *lbAssoc;
-			CAnimBlendAssociation *sitAssoc;
-			if (ped->m_pMyVehicle->bLowVehicle) {
-				sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO);
-
-				if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
-					break;
-				}
-
-				lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
-				lbAssoc = nil;
-				rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
-			} else {
-				sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
-
-				if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
-					break;
-				}
-
-				lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
-				rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
-				lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
-
-				if (lbAssoc &&
-					TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON
-					&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT) {
-					lbAssoc->blendDelta = -1000.0f;
-				}
-			}
-
-			CAnimBlendAssociation *driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-
-			if (!driveByAssoc)
-				driveByAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-
-			if (ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc) {
-				if (steerAngle == 0.0f || driveByAssoc) {
-					if (lDriveAssoc)
-						lDriveAssoc->blendAmount = 0.0f;
-					if (rDriveAssoc)
-						rDriveAssoc->blendAmount = 0.0f;
-
-				} else if (steerAngle <= 0.0f) {
-					if (lDriveAssoc)
-						lDriveAssoc->blendAmount = 0.0f;
-
-					if (rDriveAssoc)
-						rDriveAssoc->blendAmount = Clamp(steerAngle * -100.0f / 61.0f, 0.0f, 1.0f);
-					else if (ped->m_pMyVehicle->bLowVehicle)
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT_LO);
-					else
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_RIGHT);
-
-				} else {
-					if (rDriveAssoc)
-						rDriveAssoc->blendAmount = 0.0f;
-
-					if (lDriveAssoc)
-						lDriveAssoc->blendAmount = Clamp(steerAngle * 100.0f / 61.0f, 0.0f, 1.0f);
-					else if (ped->m_pMyVehicle->bLowVehicle)
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT_LO);
-					else
-						CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVE_LEFT);
-				}
-
-				if (lbAssoc)
-					lbAssoc->blendDelta = -4.0f;
-			} else {
-
-				if ((TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON
-					|| TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking != LOOKING_LEFT)
-					&& (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
-					CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
-				}
-			}
-			break;
-		}
+			return DriveInCar(ped);
 		case PED_DIE:
 			ped->Die();
 			break;
 		case PED_HANDS_UP:
-			if (ped->m_pedStats->m_temper <= 50) {
-				if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSCOWER)) {
-					CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER);
-					ped->Say(SOUND_PED_HANDS_COWER);
-				}
-			} else if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSUP)) {
-				CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP);
-				ped->Say(SOUND_PED_HANDS_UP);
-			}
+			HoldHandsUp(ped);
 			break;
 		default: break;
 	}
@@ -494,17 +586,371 @@ PushOutOfCollision(CPed *ped)
 	}
 }
 
+static bool
+IsFallingOrInTheAir(CPed *ped)
+{
+	return (ped->bIsInTheAir && !ped->DyingOrDead())
+#ifdef VC_PED_PORTS
+		|| (!ped->bIsStanding && !ped->bWasStanding && ped->m_nPedState == PED_FALL)
+#endif
+		;
+}
+
 static void
 GoOnInTheAir(CPed *ped)
 {
-	if ((ped->bIsInTheAir && !ped->DyingOrDead())
-#ifdef VC_PED_PORTS
-		|| (!ped->bIsStanding && !ped->bWasStanding && ped->m_nPedState == PED_FALL)
-#endif		
-	) {
+	if (IsFallingOrInTheAir(ped)) {
 		ProcessInTheAir(ped);
 	} else if (ped->m_nPedStateTimer < 1001) {
 		ped->m_nPedStateTimer = 0;
+	}
+}
+
+#ifdef CANCELLABLE_CAR_ENTER
+static void
+UpdateCancelCarEntry(CPed *ped)
+{
+	static bool cancelJack = false;
+	if (ped->IsPlayer()) {
+		if (ped->EnteringCar() && ped->m_pVehicleAnim) {
+			CPad *pad = CPad::GetPad(0);
+
+			if (!pad->ArePlayerControlsDisabled()) {
+				CancelCarJack(ped, pad, cancelJack);
+			}
+		} else
+			cancelJack = false;
+	}
+}
+#endif
+
+static void
+UpdateGunAndHead(CPed *ped)
+{
+	if (!ped->bIsAimingGun) {
+		if (ped->bIsRestoringGun)
+			ped->RestoreGunPosition();
+	} else {
+		ped->AimGun();
+	}
+
+	if (ped->bIsLooking) {
+		ped->MoveHeadToLook();
+	} else if (ped->bIsRestoringLook) {
+		ped->RestoreHeadPosition();
+	}
+}
+
+static void
+TurnAfterAnim(CPed *ped)
+{
+	if (ped->bUpdateAnimHeading) {
+		if (ped->m_nPedState != PED_GETUP && ped->m_nPedState != PED_FALL) {
+			ped->m_fRotationCur -= HALFPI;
+			ped->m_fRotationDest = ped->m_fRotationCur;
+			ped->bUpdateAnimHeading = false;
+		}
+	}
+}
+
+static void
+SpreadBloodOfDeadPed(CPed *ped)
+{
+	uint32 remainingBloodyFpTime = CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime;
+	float timeDependentDist;
+	timeDependentDist = GetBloodPoolSize(remainingBloodyFpTime);
+
+	SpreadBloodToNearPeds(ped, timeDependentDist);
+
+	if (remainingBloodyFpTime > 2000) {
+		DrawBloodPool(ped, remainingBloodyFpTime);
+	}
+}
+
+static bool
+LeavesBloodWhenDead(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	return CGame::nastyGame;
+#else
+	return CGame::nastyGame && !ped->bIsInWater;
+#endif
+}
+
+static void
+UpdateDeadPed(CPed *ped)
+{
+	ped->DeadPedMakesTyresBloody();
+	if (LeavesBloodWhenDead(ped)) {
+		SpreadBloodOfDeadPed(ped);
+	}
+	if (ped->ServiceTalkingWhenDead())
+		ped->ServiceTalking();
+
+#ifdef VC_PED_PORTS
+	if (ped->bIsInWater) {
+		ped->bIsStanding = false;
+		ped->bWasStanding = false;
+		ped->CPhysical::ProcessControl();
+	}
+#endif
+}
+
+static int
+GetAlphaOfAppearingPed(int alpha)
+{
+	if (alpha < 255) {
+		alpha += 16;
+		if (alpha > 255)
+			alpha = 255;
+	}
+	return alpha;
+}
+
+static void
+FadeInOrOut(CPed *ped)
+{
+	int alpha = CVisibilityPlugins::GetClumpAlpha(ped->GetClump());
+	if (!ped->bFadeOut) {
+		alpha = GetAlphaOfAppearingPed(alpha);
+	} else {
+		alpha -= 8;
+		if (alpha < 0)
+			alpha = 0;
+	}
+
+	CVisibilityPlugins::SetClumpAlpha(ped->GetClump(), alpha);
+}
+
+static bool
+PostponeOnRestingSurface(CPed *ped)
+{
+	if (ped->bIsStanding) {
+		if (!CWorld::bForceProcessControl) {
+			if (ped->m_pCurrentPhysSurface && ped->m_pCurrentPhysSurface->bIsInSafePosition) {
+				ped->bWasPostponed = true;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+#ifdef VC_PED_PORTS
+static bool
+IsMovingOnGround(CPed *ped)
+{
+	return ped->m_vecMoveSpeed.x != 0.0f || ped->m_vecMoveSpeed.y != 0.0f || ped->m_vecMoveSpeed.z != 0.0f
+		|| (ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL)
+		|| ped->m_vecAnimMoveDelta.x != 0.0f || ped->m_vecAnimMoveDelta.y != 0.0f;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+NeedsPhysics(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->bIsStanding || IsMovingOnGround(ped)
+		|| ped->m_nPedState == PED_JUMP
+		|| ped->bIsInTheAir
+		|| ped->m_pCurrentPhysSurface;
+}
+#endif
+
+static void
+ProcessPhysics(CPed *ped)
+{
+#ifdef VC_PED_PORTS
+	if (NeedsPhysics(ped)) {
+
+		ped->CPhysical::ProcessControl();
+	} else {
+		ped->bHasContacted = false;
+		ped->bIsInSafePosition = false;
+		ped->bWasPostponed = false;
+		ped->bHasHitWall = false;
+		ped->m_nCollisionRecords = 0;
+		ped->bHasCollided = false;
+		ped->m_nDamagePieceType = 0;
+		ped->m_fDamageImpulse = 0.0f;
+		ped->m_pDamageEntity = nil;
+		ped->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+		ped->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+	}
+#else
+	ped->CPhysical::ProcessControl();
+#endif
+}
+
+static void
+ReactToCollision(CPed *ped, CEntity *collidingEnt)
+{
+	if (ped->m_panicCounter == 50 && ped->IsPedInControl()) {
+		ped->SetWaitState(WAITSTATE_STUCK, nil);
+		// Leftover
+		/*
+		if (ped->m_nPedType < PEDTYPE_COP) {
+
+		} else {
+
+		}
+		*/
+#ifndef VC_PED_PORTS
+	} else {
+#else
+	} else if (collidingEnt) {
+#endif
+		CollideWith(ped, collidingEnt);
+	}
+	PushOutOfCollision(ped);
+	GoOnInTheAir(ped);
+}
+
+static bool
+HasLostGround(CPed *ped)
+{
+	return ped->IsPedInControl() && !ped->bIsStanding && !ped->m_pDamageEntity && ped->CheckIfInTheAir();
+}
+
+static void
+StartFallIfInTheAir(CPed *ped)
+{
+	if (HasLostGround(ped)) {
+		ped->SetInTheAir();
+#ifdef VC_PED_PORTS
+		ped->bSomeVCflag1 = false;
+#endif
+	}
+#ifdef VC_PED_PORTS
+	if (ped->bSomeVCflag1) {
+		CVector posToCheck = ped->GetPosition();
+		posToCheck.z += 0.9f;
+		if (!CWorld::TestSphereAgainstWorld(posToCheck, 0.2f, ped, true, true, false, true, false, false))
+			ped->bSomeVCflag1 = false;
+	}
+#endif
+}
+
+static void
+MoveLivingPed(CPed *ped)
+{
+	if (ped->m_nPedState != PED_DEAD) {
+		ped->CalculateNewVelocity();
+		ped->CalculateNewOrientation();
+	}
+	ped->UpdatePosition();
+	ped->PlayFootSteps();
+	StartFallIfInTheAir(ped);
+}
+
+static void
+Bleed(CPed *ped)
+{
+	if (ped->bPedIsBleeding) {
+		if (CGame::nastyGame) {
+			LeaveBloodTrail(ped);
+		}
+	}
+}
+
+static bool
+UpdateLivingPed(CPed *ped)
+{
+	MoveLivingPed(ped);
+	ped->ProcessObjective();
+	UpdateGunAndHead(ped);
+
+	if (ped->bIsInTheAir)
+		ped->InTheAir();
+
+	TurnAfterAnim(ped);
+
+	if (ped->m_nWaitState != WAITSTATE_FALSE)
+		ped->Wait();
+
+	if (ped->m_nPedState != PED_IDLE) {
+		StopIdleBigGunAnim(ped);
+	}
+
+#ifdef CANCELLABLE_CAR_ENTER
+	UpdateCancelCarEntry(ped);
+#endif
+
+	if (ActInState(ped))
+		return true;
+	ped->SetMoveAnim();
+	Bleed(ped);
+	ped->ServiceTalking();
+	if (ped->bInVehicle && !ped->m_pMyVehicle)
+		ped->bInVehicle = false;
+#ifndef VC_PED_PORTS
+	ped->m_pCurrentPhysSurface = nil;
+#endif
+	return false;
+}
+
+static bool
+HasToDie(CPed *ped)
+{
+	return ped->m_fHealth <= 1.0f && ped->m_nPedState <= PED_STATES_NO_AI && !ped->bIsInTheAir && !ped->bIsLanding;
+}
+
+static bool
+HasComeToRest(CPed *ped)
+{
+	return ped->bIsStanding && (!ped->m_pCurrentPhysSurface || ped->IsPlayer())
+		|| ped->bIsInWater || !ped->bUsesCollision;
+}
+
+static void
+UpdateDyingPed(CPed *ped)
+{
+	if (HasComeToRest(ped)) {
+		ped->SetDead();
+	}
+	ped->m_pCurrentPhysSurface = nil;
+}
+
+static void
+UpdateLivingOrDyingPed(CPed *ped)
+{
+	if (ped->m_nPedState != PED_DIE || ped->bIsPedDieAnimPlaying) {
+		if (UpdateLivingPed(ped))
+			return;
+	} else {
+		UpdateDyingPed(ped);
+	}
+}
+
+static void
+SlowDownInTheAir(CPed *ped)
+{
+	if (!ped->bIsStanding && ped->m_vecMoveSpeed.z > 0.25f) {
+		float airResistance = Pow(0.95f, CTimer::GetTimeStep());
+
+		ped->m_vecMoveSpeed *= airResistance;
+	}
+}
+
+static bool
+IsOnOtherIsland(CPed *ped)
+{
+	return ped->m_nZoneLevel > LEVEL_GENERIC && ped->m_nZoneLevel != CCollision::ms_collisionInMemory;
+}
+
+static void
+CheckForCollision(CPed *ped)
+{
+	CEntity *collidingEnt = ped->m_pDamageEntity;
+#ifndef VC_PED_PORTS
+	if (!ped->bUsesCollision || ped->m_fDamageImpulse <= 0.0f || ped->m_nPedState == PED_DIE || !collidingEnt) {
+#else
+	if (!ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && (!ped->IsPlayer() || !ped->bIsStuck)) || ped->m_nPedState == PED_DIE) {
+#endif
+		ped->bHitSomethingLastFrame = false;
+		UpdateTimerWithoutCollision(ped);
+	} else {
+		ReactToCollision(ped, collidingEnt);
 	}
 }
 
@@ -512,230 +958,44 @@ void
 CPed::ProcessControl(void)
 {
 
-	if (m_nZoneLevel > LEVEL_GENERIC && m_nZoneLevel != CCollision::ms_collisionInMemory)
+	if (IsOnOtherIsland(this))
 		return;
 
-	int alpha = CVisibilityPlugins::GetClumpAlpha(GetClump());
-	if (!bFadeOut) {
-		if (alpha < 255) {
-			alpha += 16;
-			if (alpha > 255)
-				alpha = 255;
-		}
-	} else {
-		alpha -= 8;
-		if (alpha < 0)
-			alpha = 0;
-	}
-
-	CVisibilityPlugins::SetClumpAlpha(GetClump(), alpha);
+	FadeInOrOut(this);
 	bIsShooting = false;
 	BuildPedLists();
 	bIsInWater = false;
 	ProcessBuoyancy();
 
-	if (m_nPedState != PED_ARRESTED) {
-		if (m_nPedState == PED_DEAD) {
-			DeadPedMakesTyresBloody();
-#ifndef VC_PED_PORTS
-			if (CGame::nastyGame) {
-#else
-			if (CGame::nastyGame && !bIsInWater) {
-#endif
-				uint32 remainingBloodyFpTime = CTimer::GetTimeInMilliseconds() - m_bloodyFootprintCountOrDeathTime;
-				float timeDependentDist;
-				timeDependentDist = GetBloodPoolSize(remainingBloodyFpTime);
+	if (m_nPedState == PED_ARRESTED)
+		return;
 
-				SpreadBloodToNearPeds(this, timeDependentDist);
-
-				if (remainingBloodyFpTime > 2000) {
-					DrawBloodPool(this, remainingBloodyFpTime);
-				}
-			}
-			if (ServiceTalkingWhenDead())
-				ServiceTalking();
-
-#ifdef VC_PED_PORTS
-			if (bIsInWater) {
-				bIsStanding = false;
-				bWasStanding = false;
-				CPhysical::ProcessControl();
-			}
-#endif
-			return;
-		}
-
-		bWasStanding = false;
-		if (bIsStanding) {
-			if (!CWorld::bForceProcessControl) {
-				if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->bIsInSafePosition) {
-					bWasPostponed = true;
-					return;
-				}
-			}
-		}
-
-		UpdatePanicCounter(this);
-
-		if (m_fHealth <= 1.0f && m_nPedState <= PED_STATES_NO_AI && !bIsInTheAir && !bIsLanding)
-			SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-
-		bCollidedWithMyVehicle = false;
-
-		CEntity *collidingEnt = m_pDamageEntity;
-#ifndef VC_PED_PORTS
-		if (!bUsesCollision || m_fDamageImpulse <= 0.0f || m_nPedState == PED_DIE || !collidingEnt) {
-#else
-		if (!bUsesCollision || ((!collidingEnt || m_fDamageImpulse <= 0.0f) && (!IsPlayer() || !bIsStuck)) || m_nPedState == PED_DIE) {
-#endif
-			bHitSomethingLastFrame = false;
-			UpdateTimerWithoutCollision(this);
-		} else {
-			if (m_panicCounter == 50 && IsPedInControl()) {
-				SetWaitState(WAITSTATE_STUCK, nil);
-				// Leftover
-				/*
-				if (m_nPedType < PEDTYPE_COP) {
-
-				} else {
-
-				}
-				*/
-#ifndef VC_PED_PORTS
-			} else {
-#else
-			} else if (collidingEnt) {
-#endif
-				CollideWith(this, collidingEnt);
-			}
-			PushOutOfCollision(this);
-			GoOnInTheAir(this);
-		}
-
-		if (bIsDucking)
-			Duck();
-
-		if (bStartWanderPathOnFoot) {
-			StartWanderingOnFoot(this);
-		}
-
-		if (!bIsStanding && m_vecMoveSpeed.z > 0.25f) {
-			float airResistance = Pow(0.95f, CTimer::GetTimeStep());
-
-			m_vecMoveSpeed *= airResistance;
-		}
-#ifdef VC_PED_PORTS
-		if (IsPlayer() || !bIsStanding || m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0f
-			|| (m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL)
-			|| m_vecAnimMoveDelta.x != 0.0f || m_vecAnimMoveDelta.y != 0.0f
-			|| m_nPedState == PED_JUMP
-			|| bIsInTheAir
-			|| m_pCurrentPhysSurface) {
-
-			CPhysical::ProcessControl();
-		} else {
-			bHasContacted = false;
-			bIsInSafePosition = false;
-			bWasPostponed = false;
-			bHasHitWall = false;
-			m_nCollisionRecords = 0;
-			bHasCollided = false;
-			m_nDamagePieceType = 0;
-			m_fDamageImpulse = 0.0f;
-			m_pDamageEntity = nil;
-			m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-			m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-		}
-#else
-		CPhysical::ProcessControl();
-#endif
-		if (m_nPedState != PED_DIE || bIsPedDieAnimPlaying) {
-			if (m_nPedState != PED_DEAD) {
-				CalculateNewVelocity();
-				CalculateNewOrientation();
-			}
-			UpdatePosition();
-			PlayFootSteps();
-			if (IsPedInControl() && !bIsStanding && !m_pDamageEntity && CheckIfInTheAir()) {
-				SetInTheAir();
-#ifdef VC_PED_PORTS
-				bSomeVCflag1 = false;
-#endif
-			}
-#ifdef VC_PED_PORTS
-			if (bSomeVCflag1) {
-				CVector posToCheck = GetPosition();
-				posToCheck.z += 0.9f;
-				if (!CWorld::TestSphereAgainstWorld(posToCheck, 0.2f, this, true, true, false, true, false, false))
-					bSomeVCflag1 = false;
-			}
-#endif
-			ProcessObjective();
-			if (!bIsAimingGun) {
-				if (bIsRestoringGun)
-					RestoreGunPosition();
-			} else {
-				AimGun();
-			}
-
-			if (bIsLooking) {
-				MoveHeadToLook();
-			} else if (bIsRestoringLook) {
-				RestoreHeadPosition();
-			}
-
-			if (bIsInTheAir)
-				InTheAir();
-
-			if (bUpdateAnimHeading) {
-				if (m_nPedState != PED_GETUP && m_nPedState != PED_FALL) {
-					m_fRotationCur -= HALFPI;
-					m_fRotationDest = m_fRotationCur;
-					bUpdateAnimHeading = false;
-				}
-			}
-
-			if (m_nWaitState != WAITSTATE_FALSE)
-				Wait();
-
-			if (m_nPedState != PED_IDLE) {
-				StopIdleBigGunAnim(this);
-			}
-
-#ifdef CANCELLABLE_CAR_ENTER
-			static bool cancelJack = false;
-			if (IsPlayer()) {
-				if (EnteringCar() && m_pVehicleAnim) {
-					CPad *pad = CPad::GetPad(0);
-
-					if (!pad->ArePlayerControlsDisabled()) {
-						CancelCarJack(this, pad, cancelJack);
-					}
-				} else
-					cancelJack = false;
-			}
-#endif
-
-			if (ActInState(this))
-				return;
-			SetMoveAnim();
-			if (bPedIsBleeding) {
-				if (CGame::nastyGame) {
-					LeaveBloodTrail(this);
-				}
-			}
-			ServiceTalking();
-			if (bInVehicle && !m_pMyVehicle)
-				bInVehicle = false;
-#ifndef VC_PED_PORTS
-			m_pCurrentPhysSurface = nil;
-#endif
-		} else {
-			if (bIsStanding && (!m_pCurrentPhysSurface || IsPlayer())
-				|| bIsInWater || !bUsesCollision) {
-				SetDead();
-			}
-			m_pCurrentPhysSurface = nil;
-		}
+	if (m_nPedState == PED_DEAD) {
+		UpdateDeadPed(this);
+		return;
 	}
+
+	bWasStanding = false;
+	if (PostponeOnRestingSurface(this))
+		return;
+
+	UpdatePanicCounter(this);
+
+	if (HasToDie(this))
+		SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+
+	bCollidedWithMyVehicle = false;
+
+	CheckForCollision(this);
+
+	if (bIsDucking)
+		Duck();
+
+	if (bStartWanderPathOnFoot) {
+		StartWanderingOnFoot(this);
+	}
+
+	SlowDownInTheAir(this);
+	ProcessPhysics(this);
+	UpdateLivingOrDyingPed(this);
 }

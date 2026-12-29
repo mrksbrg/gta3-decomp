@@ -34,6 +34,17 @@
 #include "SaveBuf.h"
 #include "PedInAir.h"
 
+static void
+UpdateFleePosition(CPed *ped)
+{
+	if (ped->m_fleeFrom) {
+		CPed::ms_vec2DFleePosition = ped->m_fleeFrom->GetPosition();
+	} else {
+		CPed::ms_vec2DFleePosition.x = ped->m_fleeFromPosX;
+		CPed::ms_vec2DFleePosition.y = ped->m_fleeFromPosY;
+	}
+}
+
 void
 CPed::BurnAndFlee(void)
 {
@@ -41,12 +52,7 @@ CPed::BurnAndFlee(void)
 		return;
 
 	if (CTimer::GetTimeInMilliseconds() <= m_fleeTimer) {
-		if (m_fleeFrom) {
-			ms_vec2DFleePosition = m_fleeFrom->GetPosition();
-		} else {
-			ms_vec2DFleePosition.x = m_fleeFromPosX;
-			ms_vec2DFleePosition.y = m_fleeFromPosY;
-		}
+		UpdateFleePosition(this);
 		Flee();
 	} else {
 		if (m_pFire)
@@ -54,13 +60,21 @@ CPed::BurnAndFlee(void)
 	}
 }
 
+static bool
+IsPointingGunAtPed(CPed *ped)
+{
+	bool isPointingAtPed = ped->m_pPointGunAt && ped->m_pPointGunAt->IsPed();
+#ifdef FIX_BUGS
+	return isPointingAtPed && !ped->GetWeapon()->IsTypeMelee();
+#else
+	return isPointingAtPed;
+#endif
+}
+
 void
 CPed::AimAtEntity(void)
 {
-	if (m_pPointGunAt && m_pPointGunAt->IsPed()
-#ifdef FIX_BUGS
-        && !GetWeapon()->IsTypeMelee()
-#endif
+	if (IsPointingGunAtPed(this)
 		&& ((CPed*)m_pPointGunAt)->CanSeeEntity(this, CAN_SEE_ENTITY_ANGLE_THRESHOLD * 2)) {
 		((CPed*)m_pPointGunAt)->ReactToPointGun(this);
 	}
