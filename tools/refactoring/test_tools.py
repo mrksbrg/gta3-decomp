@@ -6920,6 +6920,42 @@ CAutomobile::PreRender(void)
                           ("a parameter that changes", step(body=lambda t: t.replace("Flash();", "n++;")))):
             self.assertFalse(self.lines(new, old=old, then=old, function="ShowSiren"), what)
 
+    def test_an_address_in_a_call(self):
+        """`curNode` of GenerateOneEmergencyServicesCar: its address goes into the call that sets it, and nowhere else."""
+        import unset
+        for body in ("Find(&a);", "if(paths.Find({ x, &a, 5 }, { &b, &a }, false)) Go(a);", "while(x && y < 5){ if(P.F({ 1 }, { &s, &a })) C(s); }"):
+            self.assertFalse(unset.has_another_name("{ int a; %s }" % body, "a"), body)
+        for body in ("int *p = &a;", "int &r = a;", "Place p = { &a, 5 };", "Place p(&a);", "const Place p(x, &a);", "if(x) Place p(&a);", "Place p { &a };", "p = &a;", "x.p = &a;", "q[0] = { &a };",
+                     "int *p = Find(&a);", "p = Find({ &a });", "return Find(&a);", "Find(&a + 1);", "Find(b, (int*)&a);", "auto p = new Place(&a);", "p = b ? &a : 0;", "Place p = Place(&a);"):
+            self.assertTrue(unset.has_another_name("{ int a; %s }" % body, "a"), body)
+        old = """bool
+CGen::Park(void)
+{
+	bool created = false;
+	int node;
+	while(!created && m_tries++ < 5)
+		if(Find({ 1, m_x }, { &m_place, &node }))
+			created = true;
+	if(!created)
+		return false;
+	Place(node);
+	float z = 0.0f;
+	if(Look(z))
+		z += 1.0f;
+	Put(z);
+	return true;
+}
+"""
+        moved = "\tfloat z = 0.0f;\n\tif(Look(z))\n\t\tz += 1.0f;\n"
+        def go(old, change=lambda t: t):  # noqa: E306
+            new = "static float\nFindZ(void)\n{\n%s\treturn z;\n}\n\n" % moved + change(old.replace(moved, "\tfloat z = FindZ();\n"))
+            return self.lines(new, listed=("node",), then=old, old=old, warned=("node",), row="CGen::Park", function="CGen::Park")
+        self.assertTrue(go(old))
+        # that `created` means what it meant is the question of logic.py
+        self.assertFalse(go(old, lambda t: t.replace("{ &m_place, &node }", "{ &node, &m_place }")))
+        self.assertFalse(go(old, lambda t: t.replace("if(!created)", "if(m_tries >= 9)")))
+        self.assertFalse(go(old.replace("\tint node;\n", "\tint node;\n\tint *also = &node;\n")))
+
     FIGHT = """bool
 CPed::Strike(CVector &node)
 {
