@@ -227,15 +227,21 @@ CMenuManager::ZoomOutOfMap(const CVector2D &mapCrosshair)
 }
 
 void
+CMenuManager::ZoomIntoMap(const CVector2D &mapCrosshair)
+{
+	if (CPad::GetPad(0)->GetMouseWheelUp())
+		ZOOM(mapCrosshair.x, mapCrosshair.y, true);
+	else
+		ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
+}
+
+void
 CMenuManager::ZoomMap(const CVector2D &mapCrosshair)
 {
 	if (IsZoomingOut()) {
 		ZoomOutOfMap(mapCrosshair);
 	} else if (IsZoomingIn()) {
-		if (CPad::GetPad(0)->GetMouseWheelUp())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
+		ZoomIntoMap(mapCrosshair);
 	}
 }
 
