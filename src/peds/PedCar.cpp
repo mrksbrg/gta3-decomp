@@ -237,6 +237,22 @@ FindDoorOfTrain(CPed *ped, CVehicle *vehToSeek, CVector &dest)
 	return false;
 }
 
+static bool
+FindDoorOfPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (!ped->GetNearestPassengerDoor(vehToSeek, dest)) {
+		if (vehToSeek->m_nNumPassengers == vehToSeek->m_nNumMaxPassengers) {
+			RestoreObjectiveAndState(ped);
+		} else {
+			ped->SetMoveState(PEDMOVE_STILL);
+		}
+		ped->bVehEnterDoorIsBlocked = true;
+		return true;
+	}
+	ped->bVehEnterDoorIsBlocked = false;
+	return false;
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -261,16 +277,8 @@ CPed::SeekCar(void)
 				if (FindDoorOfTrain(this, vehToSeek, dest))
 					return;
 			} else {
-				if (!GetNearestPassengerDoor(vehToSeek, dest)) {
-					if (vehToSeek->m_nNumPassengers == vehToSeek->m_nNumMaxPassengers) {
-						RestoreObjectiveAndState(this);
-					} else {
-						SetMoveState(PEDMOVE_STILL);
-					}
-					bVehEnterDoorIsBlocked = true;
+				if (FindDoorOfPassenger(this, vehToSeek, dest))
 					return;
-				}
-				bVehEnterDoorIsBlocked = false;
 			}
 		}
 	}
