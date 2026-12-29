@@ -68,6 +68,18 @@ PaintInChosenColours(CVehicle *vehicle, const int16 &color1, const int16 &color2
 	}
 }
 
+static void
+CountUse(uint16 &usesRemaining)
+{
+#ifdef FIX_BUGS
+	if (usesRemaining < UINT16_MAX)
+		--usesRemaining;
+#else
+	if (usesRemaining < ~0)
+		--usesRemaining;
+#endif
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
@@ -126,13 +138,7 @@ void CCarGenerator::DoInternalProcessing()
 			m_nVehicleHandle = CPools::GetVehiclePool()->GetIndex(pCar);
 		}
 	}
-#ifdef FIX_BUGS
-	if (m_nUsesRemaining < UINT16_MAX)
-		--m_nUsesRemaining;
-#else
-	if (m_nUsesRemaining < ~0)
-		--m_nUsesRemaining;
-#endif
+	CountUse(m_nUsesRemaining);
 	m_nTimer = CalcNextGen();
 	StopCountingIfUsedUp(m_nUsesRemaining);
 }
