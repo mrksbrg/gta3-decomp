@@ -440,13 +440,6 @@ SetFirstStatus(CAutomobile *pVehicle, int carClass)
 	}
 }
 
-static bool
-IsThereEnoughTraffic(CPlayerInfo *pPlayer)
-{
-	return CCarCtrl::NumRandomCars >= pPlayer->m_nTrafficMultiplier * CCarCtrl::CarDensityMultiplier * CIniFile::CarNumberMultiplier ||
-		AreAllAllowedCarsInUse();
-}
-
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -457,7 +450,9 @@ CCarCtrl::GenerateOneRandomCar()
 	CZoneInfo zone;
 	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
 	SetTrafficMultiplier(pPlayer, zone);
-	if (IsThereEnoughTraffic(pPlayer))
+	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
+		return;
+	if (AreAllAllowedCarsInUse())
 		return;
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
