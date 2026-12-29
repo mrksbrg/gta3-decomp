@@ -2128,6 +2128,15 @@ ReadWarningInput(CMenuPage &page)
 #endif
 }
 
+static void
+DrawFirstSplash(void)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+	CSprite2d *splash = LoadSplash("splash1");
+	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -2227,10 +2236,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
 		CFont::InitPerFrame();
 
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-		CSprite2d *splash = LoadSplash("splash1");
-		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+		DrawFirstSplash();
 
 		SetRandomActiveTextlineColor(1);
 
@@ -2284,10 +2290,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 #endif
 		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
 
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-		CSprite2d *splash = LoadSplash("splash1");
-		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+		DrawFirstSplash();
 
 		DoRWStuffEndOfFrame();
 	}
