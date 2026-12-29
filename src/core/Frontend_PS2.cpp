@@ -2525,24 +2525,30 @@ StopPadShakingInTime(void)
 	}
 }
 
-void
-CMenuManager::ProcessControllerInput(void)
+static void
+ReadLeftAndRightHeld(CMenuManager *menu)
 {
-	StopPadShakingInTime();
-
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeft() || CPad::GetPad(0)->GetLeft() )
 #else
 	if ( CPad::GetPad(0)->GetDPadLeft() )
 #endif
-		KeepGoingLeft(this);
+		KeepGoingLeft(menu);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadRight() || CPad::GetPad(0)->GetRight() )
 #else
 	if ( CPad::GetPad(0)->GetDPadRight() )
 #endif
-		KeepGoingRight(this);
+		KeepGoingRight(menu);
+}
+
+void
+CMenuManager::ProcessControllerInput(void)
+{
+	StopPadShakingInTime();
+
+	ReadLeftAndRightHeld(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeftJustDown() || CPad::GetPad(0)->GetLeftJustDown() )
