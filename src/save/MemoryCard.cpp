@@ -2357,6 +2357,15 @@ CMemoryCard::DeleteEverythingInGameRoot(int32 cardID)
 	return true;
 }
 
+static void
+ReadLevelAndLanguage(int32 &level, int32 &lang)
+{
+	uint8 *pBuf = work_buff + sizeof(uint32);
+	ReadDataFromBufferPointer(pBuf, level);
+	pBuf += sizeof(uint32) * 29;
+	ReadDataFromBufferPointer(pBuf, lang);
+}
+
 int32
 CMemoryCard::CheckDataNotCorrupt(char *filename)
 {
@@ -2419,10 +2428,7 @@ CMemoryCard::CheckDataNotCorrupt(char *filename)
 		
 		if ( blocknum == 0 )
 		{
-			uint8 *pBuf = work_buff + sizeof(uint32);
-			ReadDataFromBufferPointer(pBuf, level);
-			pBuf += sizeof(uint32) * 29;
-			ReadDataFromBufferPointer(pBuf, lang);
+			ReadLevelAndLanguage(level, lang);
 		}
 		
 		blocknum++;
