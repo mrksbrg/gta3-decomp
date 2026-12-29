@@ -95,7 +95,7 @@ switch, at the variables that are handed on, and at the rest of the file. It nee
 two gaps, both closed: a `static` variable handed on as a copy, and a copy in the middle of three functions.
 
 **What it brings:** less than the number of files suggests. A file has to stay at a mean complexity of 4, and new functions with up to eight cases raise the mean. Of 14 drafts, 10 raise the score:
-`PedChat.cpp`, `AudioEntities.cpp`, `ParticleObjectUpdate.cpp` and `PedLeader.cpp` reach 10, six more go up by 0.2 to 0.3. Four go down (`HeliCatalina.cpp`, `CarBodywork.cpp`, `PedSetEntityObjective.cpp`,
+`PedChat.cpp`, `AudioEntities.cpp`, `ParticleObjectUpdate.cpp` and `PedLeader.cpp` reach 10, five more go up by 0.2 to 0.3. `FrontendProcess.cpp` would reach 10 too, but the check refuses it so far: it calls a macro. Four go down (`HeliCatalina.cpp`, `CarBodywork.cpp`, `PedSetEntityObjective.cpp`,
 `PedObjectiveTarget.cpp`), and step.py refuses a step that does not raise the score.
 
 **What it does not prove:** the compiled code is another one than before, so it needs the relaxed rule: every step plays all test games and stands in the list for playing by hand if no game runs its lines.
