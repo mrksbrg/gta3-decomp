@@ -263,6 +263,30 @@ PrintUnboundInWhite(CMenuManager *menu, int nextX, int nextY)
 	CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
 }
 
+struct tBindingRow
+{
+	int optionIdx;
+	int x;
+	int y;
+};
+
+static void
+PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
+{
+	if (menu->m_nSelectedListRow != row.optionIdx) {
+		PrintUnboundInWhite(menu, row.x, row.y);
+	} else if (menu->m_bWaitingForNewKeyBind) {
+		if (column != menu->m_nSelectedContSetupColumn) {
+			PrintUnboundInWhite(menu, row.x, row.y);
+		}
+	} else {
+		if (column != menu->m_nSelectedContSetupColumn) {
+			CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+		}
+		CFont::PrintString(row.x, row.y, TheText.Get("FEC_UNB")); // unbound
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -372,18 +396,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		} else if (controllerAction == -2) {
 			PrintInGrey(this, nextX, nextY, "FEC_CMP"); // combo: l+r
 		} else if (bindingsForThisOpt == 0) {
-			if (m_nSelectedListRow != optionIdx) {
-				PrintUnboundInWhite(this, nextX, nextY);
-			} else if (m_bWaitingForNewKeyBind) {
-				if (column != m_nSelectedContSetupColumn) {
-					PrintUnboundInWhite(this, nextX, nextY);
-				}
-			} else {
-				if (column != m_nSelectedContSetupColumn) {
-					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-				}
-				CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
-			}
+			PrintUnbound(this, column, { optionIdx, nextX, nextY });
 		}
 
 		if (IsSelectedColumn(this, column)) {
