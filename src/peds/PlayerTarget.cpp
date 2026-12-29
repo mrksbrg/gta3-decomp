@@ -101,11 +101,9 @@ EvaluatePeds(CPlayerPed *player, const TargetSearch &search)
 		if (!pedToCheck)
 			continue;
 
-		if (pedToCheck != FindPlayerPed()) {
-			if (CanBeTarget(player, pedToCheck)) {
+		if (pedToCheck != FindPlayerPed() && CanBeTarget(player, pedToCheck)) {
 
-				player->EvaluateTarget(pedToCheck, search, player->IsThisPedAttackingPlayer(pedToCheck));
-			}
+			player->EvaluateTarget(pedToCheck, search, player->IsThisPedAttackingPlayer(pedToCheck));
 		}
 	}
 }
