@@ -152,6 +152,16 @@ IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
 	return entityOnCorner == 1 || entityOnCorner && !entityOnOther1 && !entityOnOther2;
 }
 
+static CEntity *
+FindObstacleAtCorner(const CMatrix &objMat, CVector &posToCheck, float checkIntervalInDist, CEntity *obj)
+{
+	posToCheck.z = 0.0f;
+	posToCheck = objMat * posToCheck;
+	posToCheck.z += 0.6f;
+	return CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
+		true, true, false, true, false, false);
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -277,11 +287,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			// Top left of obj
 			posToCheck.x = adjustedColMin.x + adjustedCheckInterval;
 			posToCheck.y = adjustedColMax.y - adjustedCheckInterval;
-			posToCheck.z = 0.0f;
-			posToCheck = objMat * posToCheck;
-			posToCheck.z += 0.6f;
-			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
-				true, true, false, true, false, false);
+			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
 				entityOnTopLeftOfObj = GetObstacleKind(obstacle);
 			}
@@ -308,11 +314,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			// Top right of obj
 			posToCheck.x = adjustedColMax.x - adjustedCheckInterval;
 			posToCheck.y = adjustedColMax.y - adjustedCheckInterval;
-			posToCheck.z = 0.0f;
-			posToCheck = objMat * posToCheck;
-			posToCheck.z += 0.6f;
-			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
-				true, true, false, true, false, false);
+			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
 				entityOnTopRightOfObj = GetObstacleKind(obstacle);
 			}
@@ -341,11 +343,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			// Bottom right of obj
 			posToCheck.x = adjustedColMax.x - adjustedCheckInterval;
 			posToCheck.y = adjustedColMin.y + adjustedCheckInterval;
-			posToCheck.z = 0.0f;
-			posToCheck = objMat * posToCheck;
-			posToCheck.z += 0.6f;
-			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
-				true, true, false, true, false, false);
+			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
 				entityOnBottomRightOfObj = GetObstacleKind(obstacle);
 			}
@@ -373,11 +371,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			// Bottom left of obj
 			posToCheck.x = adjustedColMin.x + adjustedCheckInterval;
 			posToCheck.y = adjustedColMin.y + adjustedCheckInterval;
-			posToCheck.z = 0.0f;
-			posToCheck = objMat * posToCheck;
-			posToCheck.z += 0.6f;
-			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
-				true, true, false, true, false, false);
+			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
 				entityOnBottomLeftOfObj = GetObstacleKind(obstacle);
 			}
