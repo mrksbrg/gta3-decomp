@@ -926,6 +926,22 @@ IsOnOtherIsland(CPed *ped)
 	return ped->m_nZoneLevel > LEVEL_GENERIC && ped->m_nZoneLevel != CCollision::ms_collisionInMemory;
 }
 
+static void
+CheckForCollision(CPed *ped)
+{
+	CEntity *collidingEnt = ped->m_pDamageEntity;
+#ifndef VC_PED_PORTS
+	if (!ped->bUsesCollision || ped->m_fDamageImpulse <= 0.0f || ped->m_nPedState == PED_DIE || !collidingEnt) {
+#else
+	if (!ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && (!ped->IsPlayer() || !ped->bIsStuck)) || ped->m_nPedState == PED_DIE) {
+#endif
+		ped->bHitSomethingLastFrame = false;
+		UpdateTimerWithoutCollision(ped);
+	} else {
+		ReactToCollision(ped, collidingEnt);
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -958,17 +974,7 @@ CPed::ProcessControl(void)
 
 	bCollidedWithMyVehicle = false;
 
-	CEntity *collidingEnt = m_pDamageEntity;
-#ifndef VC_PED_PORTS
-	if (!bUsesCollision || m_fDamageImpulse <= 0.0f || m_nPedState == PED_DIE || !collidingEnt) {
-#else
-	if (!bUsesCollision || ((!collidingEnt || m_fDamageImpulse <= 0.0f) && (!IsPlayer() || !bIsStuck)) || m_nPedState == PED_DIE) {
-#endif
-		bHitSomethingLastFrame = false;
-		UpdateTimerWithoutCollision(this);
-	} else {
-		ReactToCollision(this, collidingEnt);
-	}
+	CheckForCollision(this);
 
 	if (bIsDucking)
 		Duck();

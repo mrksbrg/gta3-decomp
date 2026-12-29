@@ -1998,3 +1998,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,DriveInCar,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,UpdateLivingPed,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,UpdateLivingOrDyingPed,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CheckForCollision is new; CPed::ProcessControl differs; CPed::ProcessControl is new
