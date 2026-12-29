@@ -744,6 +744,24 @@ LookAtCarAhead(CPed *ped, CVehicle *veh)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+FaceHittingCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
+{
+	CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
+	float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(ped, collidingVeh, collidingCol, collidingVehSpeedSqr);
+
+	if (vehRightVecAndSpeedDotProd <= 0.1f) {
+		if (ped->m_nPedState != PED_FIGHT) {
+			ped->SetLookFlag(collidingVeh, true);
+			ped->SetLookTimer(700);
+		}
+	} else {
+		ThrowDownByCar(ped, collidingVeh);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -772,17 +790,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 		if (IsPlayer()) {
 			playerSufferSound = SufferFromImpulse(this, adjustedImpulse);
 
-			CColModel* collidingCol = CModelInfo::GetModelInfo(collidingVeh->m_modelIndex)->GetColModel();
-			float vehRightVecAndSpeedDotProd = GetCarSpeedTowardsPed(this, collidingVeh, collidingCol, collidingVehSpeedSqr);
-
-			if (vehRightVecAndSpeedDotProd <= 0.1f) {
-				if (m_nPedState != PED_FIGHT) {
-					SetLookFlag(collidingVeh, true);
-					SetLookTimer(700);
-				}
-			} else {
-				ThrowDownByCar(this, collidingVeh);
-			}
+			FaceHittingCar(this, collidingVeh, collidingVehSpeedSqr);
 		} else {
 			KillPedWithCar(collidingVeh, m_fDamageImpulse);
 		}
