@@ -59,6 +59,15 @@ HasChosenColours(const int16 &color1, const int16 &color2)
 	return color1 != -1 && color2;
 }
 
+static void
+PaintInChosenColours(CVehicle *vehicle, const int16 &color1, const int16 &color2)
+{
+	if (HasChosenColours(color1, color2)) {
+		vehicle->m_currentColour1 = color1;
+		vehicle->m_currentColour2 = color2;
+	}
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
@@ -85,10 +94,7 @@ void CCarGenerator::DoInternalProcessing()
 			pBoat->m_nAlarmState = -1;
 		if (CGeneral::GetRandomNumberInRange(0, 100) < m_nDoorlock)
 			pBoat->m_nDoorLock = CARLOCK_LOCKED;
-		if (HasChosenColours(m_nColor1, m_nColor2)){
-			pBoat->m_currentColour1 = m_nColor1;
-			pBoat->m_currentColour2 = m_nColor2;
-		}
+		PaintInChosenColours(pBoat, m_nColor1, m_nColor2);
 		m_nVehicleHandle = CPools::GetVehiclePool()->GetIndex(pBoat);
 	}else{
 		bool groundFound;
@@ -116,10 +122,7 @@ void CCarGenerator::DoInternalProcessing()
 				pCar->m_nAlarmState = -1;
 			if (CGeneral::GetRandomNumberInRange(0, 100) < m_nDoorlock)
 				pCar->m_nDoorLock = CARLOCK_LOCKED;
-			if (HasChosenColours(m_nColor1, m_nColor2)) {
-				pCar->m_currentColour1 = m_nColor1;
-				pCar->m_currentColour2 = m_nColor2;
-			}
+			PaintInChosenColours(pCar, m_nColor1, m_nColor2);
 			m_nVehicleHandle = CPools::GetVehiclePool()->GetIndex(pCar);
 		}
 	}
