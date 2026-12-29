@@ -81,6 +81,29 @@ CheckForCancel(CPed *ped, int vehAnim, bool &cancelJack)
 }
 #endif
 
+#ifdef CANCELLABLE_CAR_ENTER
+static void
+CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
+{
+	int vehAnim = ped->m_pVehicleAnim->animId;
+
+	int16 padWalkX = pad->GetPedWalkLeftRight();
+	int16 padWalkY = pad->GetPedWalkUpDown();
+	if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
+		CheckForCancel(ped, vehAnim, cancelJack);
+	}
+	if (cancelJack && vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f) {
+		cancelJack = false;
+		ped->QuitEnteringCar();
+		ped->RestorePreviousObjective();
+	}
+	if (cancelJack && (IsPullingOutPed(vehAnim))) {
+		cancelJack = false;
+		ped->bCancelEnteringCar = true;
+	}
+}
+#endif
+
 void
 CPed::ProcessControl(void)
 {
@@ -380,22 +403,7 @@ CPed::ProcessControl(void)
 					CPad *pad = CPad::GetPad(0);
 
 					if (!pad->ArePlayerControlsDisabled()) {
-						int vehAnim = m_pVehicleAnim->animId;
-
-						int16 padWalkX = pad->GetPedWalkLeftRight();
-						int16 padWalkY = pad->GetPedWalkUpDown();
-						if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
-							CheckForCancel(this, vehAnim, cancelJack);
-						}
-						if (cancelJack && vehAnim == ANIM_STD_QUICKJACK && m_pVehicleAnim->GetTimeLeft() > 0.75f && m_pVehicleAnim->GetTimeLeft() < 0.78f) {
-							cancelJack = false;
-							QuitEnteringCar();
-							RestorePreviousObjective();
-						}
-						if (cancelJack && (IsPullingOutPed(vehAnim))) {
-							cancelJack = false;
-							bCancelEnteringCar = true;
-						}
+						CancelCarJack(this, pad, cancelJack);
 					}
 				} else
 					cancelJack = false;
