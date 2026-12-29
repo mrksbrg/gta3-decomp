@@ -1374,12 +1374,9 @@ CMenuManager::DrawFrontEnd(void)
 	DisplayWarningControllerMsg();
 }
 
-void
-CMenuManager::DrawFrontEndNormal(void)
+static void
+UpdateFileLists(void)
 {
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-
 	if ( bMemoryCardSpecialZone )
 	{
 		static uint8 counter = 0;
@@ -1392,6 +1389,426 @@ CMenuManager::DrawFrontEndNormal(void)
 			FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 		}
 	}
+}
+
+static void
+SlideIn(CMenuManager *menu)
+{
+	if ( menu->m_nStartPauseTimer != 0 && menu->m_nStartPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
+	{
+		float slide = float(menu->m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 800.0f;
+		float alpha = 1.0f;
+
+		if ((menu->m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) <= 1600)
+			alpha = float(menu->m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 400.0f;
+
+		menu->m_someAlpha = 255 - Clamp(alpha, 0.0f, 1.0f) * 255.0f;
+
+		switch ( menu->m_nSlidingDir )
+		{
+			case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   slide * X(MENU_SLIDE_X);  break;
+			case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
+			case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x = -(slide * X(MENU_SLIDE_X)); break;
+			case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+			default:              menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+		}
+	}
+}
+
+static void
+SlideOut(CMenuManager *menu)
+{
+	if ( menu->m_nEndPauseTimer != 0 && menu->m_nEndPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
+	{
+		float slide = float(menu->m_nEndPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 800.0f;
+		float alpha = float((int32)(menu->m_nEndPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) + -266) / 533.0f;
+
+		menu->m_someAlpha = Clamp(alpha, 0.0f, 1.0f) * 255.0f;
+
+		switch ( menu->m_nSlidingDir )
+		{
+			case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y =   (1.0f - slide) * Y(MENU_SLIDE_Y);  break;
+			case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   (1.0f - slide) * X(MENU_SLIDE_X);  break;
+			case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x =   (1.0f - slide) * X(MENU_SLIDE_X);  break;
+			case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y = -((1.0f - slide) * Y(MENU_SLIDE_Y)); break;
+			default:              menu->m_position.y = -((1.0f - slide) * Y(MENU_SLIDE_Y)); break;
+		}
+	}
+}
+
+static void
+DrawSplash(void)
+{
+	/* Draw splash */
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+	CSprite2d *splash = LoadSplash(nil);
+	if(splash)
+		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
+	else
+		// doesn't exist!!
+		CHud::Sprites[19].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERMIPNEAREST);
+}
+
+static void
+DrawMainPanel(CMenuManager *menu)
+{
+	/* Draw main panel */
+	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+	CRGBA panelColor(255, 255, 255, menu->m_someAlpha);
+	menu->m_sprites[FE2_MAINPANEL_UL].Draw(
+		CRect(menu->m_position.x, menu->m_position.y, menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y+MENU_HEIGHT/2.0f),
+		panelColor);
+	menu->m_sprites[FE2_MAINPANEL_UR].Draw(
+		CRect(menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y, menu->m_position.x+MENU_WIDTH, menu->m_position.y+MENU_HEIGHT/2.0f),
+		panelColor);
+	menu->m_sprites[FE2_MAINPANEL_DL].Draw(
+		CRect(menu->m_position.x, menu->m_position.y+MENU_HEIGHT/2.0f, menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y+MENU_HEIGHT),
+		panelColor);
+	menu->m_sprites[FE2_MAINPANEL_DR].Draw(
+		CRect(menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y+MENU_HEIGHT/2.0f, menu->m_position.x+MENU_WIDTH, menu->m_position.y+MENU_HEIGHT),
+		panelColor);
+}
+
+static void
+DrawOverwrittenTabs(CMenuManager *menu)
+{
+	/* Overwrite tab buttons if entered page */
+	bool bOverwriteTab = false;
+
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+			bOverwriteTab = true;
+			break;
+	}
+
+	if( bOverwriteTab )
+	{
+		CRGBA shadow(41, 101, 102, menu->m_someAlpha);
+		CRGBA green(40, 48, 57, menu->m_someAlpha);
+		CSprite2d::DrawRect(
+			CRect_SZ(menu->m_position.x+X(82.0f), menu->m_position.y+Y(408.0f), X(476.0f), Y(18.0f)),
+			shadow);
+		CSprite2d::DrawRect(
+			CRect_SZ(menu->m_position.x+X(82.0f), menu->m_position.y+Y(408.0f), X(476.0f), Y(5.0f)),
+			green);
+	}
+}
+
+static void
+DrawPanelShadows(CMenuManager *menu)
+{
+	/* Shadow of panel on top of tab buttons */
+	CRGBA panelShadow(96, 96, 96, menu->m_someAlpha*0.375f);
+	CSprite2d::DrawRect(CRect_SZ(menu->m_position.x+X(87.0f), menu->m_position.y+Y(408.0f), X(464.0f), Y(3.0f)), panelShadow);
+	/* Draw second shadow - seems unused */
+	if ( menu->m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() < menu->m_nChangePageTimer )
+	{
+		float posX = 0.0f;
+		switch(menu->field_18)
+		{
+		case PAGE_STATS: posX = 88.0f; break;
+		case PAGE_LOAD: posX = 286.0f; break;	// actually controls
+		case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
+		case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
+		case PAGE_AUDIO: posX = 352.0f; break;
+		case PAGE_DISPLAY: posX = 418.0f; break;
+		case PAGE_LANGUAGE: posX = 484.0f; break;
+		}
+		CSprite2d::DrawRect(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(411.0f), X(65.0f), Y(3.0f)), panelShadow);
+	}
+}
+
+static void
+DrawActiveTab(CMenuManager *menu)
+{
+	/* Active tab */
+	float posX = 0.0f;
+	switch(menu->m_currentPage)
+	{
+	case PAGE_STATS: posX = 88.0f; break;
+	case PAGE_LOAD: posX = 154.0f; break;
+	case PAGE_BRIEFS: posX = 220.0f; break;
+	case PAGE_CONTROLS: posX = 286.0f; break;
+	case PAGE_AUDIO: posX = 352.0f; break;
+	case PAGE_DISPLAY: posX = 418.0f; break;
+	case PAGE_LANGUAGE: posX = 484.0f; break;
+	}
+	// PAL has 465 for 407 here - and actually 406 seems right
+	menu->m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, menu->m_someAlpha));
+}
+
+static void
+DrawPageTitle(CMenuManager *menu)
+{
+	/* Draw page title */
+	float posX = menu->m_position.x + X(592.0f);
+	float posY = menu->m_position.y + Y(376.0f);
+	CRGBA fontCol1(255, 193, 71, menu->m_someAlpha);
+	CRGBA fontCol2(0, 0, 0, menu->m_someAlpha);
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(PANEL_TEXT_SIZE_X), Y(PANEL_TEXT_SIZE_Y));
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetRightJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(40.0f)); // 600.0f
+	const char *key = nil;
+	switch(menu->m_currentPage)
+	{
+	case PAGE_STATS:    key = "FEP_STA"; break;
+	case PAGE_LOAD:     key = "FEP_SAV"; break;
+	case PAGE_BRIEFS:   key = "FEP_BRI"; break;
+	case PAGE_CONTROLS: key = "FEP_CON"; break;
+	case PAGE_AUDIO:    key = "FEP_AUD"; break;
+	case PAGE_DISPLAY:  key = "FEP_DIS"; break;
+	case PAGE_LANGUAGE: key = "FEP_LAN"; break;
+	}
+	CFont::SetScale(X(PANEL_TEXT_SIZE_X*PANEL_TEXT_X_SCALES[menu->m_currentPage]), Y(PANEL_TEXT_SIZE_Y));
+	CFont::SetColor(fontCol1);
+	CFont::PrintString(posX, posY, TheText.Get(key));
+	CFont::SetColor(fontCol2);
+	CFont::PrintString(posX-X(1.0f), posY-Y(1.0f), TheText.Get(key));
+	CFont::DrawFonts();
+}
+
+static void
+DrawButtonsOfPage(CMenuManager *menu)
+{
+	CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDS_SE"));
+	CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_BA"));
+	CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(384.0f), TheText.Get("FEDS_ST"));
+
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_AM")); // <>-CHANGE MENU
+			break;
+
+		case PAGESTATE_HIGHLIGHTED:
+		case PAGESTATE_SELECTED:
+		{
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(360.0f+3.5f), TheText.Get("FEA_UP")); // ;
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(384.0f-3.5f), TheText.Get("FEA_DO")); // =
+			CFont::PrintString(menu->m_position.x+X(242.0f-10.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEA_LE")); // <
+			CFont::PrintString(menu->m_position.x+X(242.0f+11.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEA_RI")); // >
+			CFont::PrintString(menu->m_position.x+X(242.0f+20.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDSAS3")); // - CHANGE SELECTION
+
+			break;
+		}
+	}
+}
+
+static void
+DrawControllerButtons(CMenuManager *menu)
+{
+	/* Draw controller buttons */
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(0.35f), Y(0.64f));
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(40.0f)); // 600.0f
+	CFont::SetColor(CRGBA(16, 16, 16, menu->m_someAlpha));
+	switch(menu->m_currentPage)
+	{
+		case PAGE_STATS:
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDSSC1"));
+			CFont::PrintString(menu->m_position.x+X(242.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDSSC2"));
+			break;
+
+		case PAGE_BRIEFS:
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
+			CFont::PrintString(menu->m_position.x+X(52.0f), menu->m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
+			break;
+
+		case PAGE_LOAD:
+		case PAGE_CONTROLS:
+		case PAGE_AUDIO:
+		case PAGE_DISPLAY:
+		case PAGE_LANGUAGE:
+		{
+			DrawButtonsOfPage(menu);
+
+			break;
+		}
+	}
+
+	CFont::DrawFonts();
+}
+
+static void
+DrawAllTabTexts(CMenuManager *menu)
+{
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_STATS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(92.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_STA"));
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LOAD]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(158.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_SAV"));
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_BRIEFS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(224.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_BRI"));
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_CONTROLS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(290.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_CON"));
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_AUDIO]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(356.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_AUD"));
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_DISPLAY]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(422.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_DIS"));
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LANGUAGE]), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::PrintString(menu->m_position.x+X(488.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
+}
+
+static void
+DrawCurrentTabText(CMenuManager *menu)
+{
+	switch(menu->m_currentPage)
+	{
+	// PAL has 466 for 408...probably rounded?
+	case PAGE_STATS:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_STATS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(92.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_STA"));
+		break;
+	case PAGE_LOAD:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LOAD]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(158.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_SAV"));
+		break;
+	case PAGE_BRIEFS:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_BRIEFS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(224.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_BRI"));
+		break;
+	case PAGE_CONTROLS:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_CONTROLS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(290.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_CON"));
+		break;
+	case PAGE_AUDIO:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_AUDIO]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(356.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_AUD"));
+		break;
+	case PAGE_DISPLAY:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_DISPLAY]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(422.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_DIS"));
+		break;
+	case PAGE_LANGUAGE:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LANGUAGE]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(488.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
+		break;
+	}
+}
+
+static void
+DrawTabTexts(CMenuManager *menu)
+{
+	/* Draw tab button texts */
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::SetPropOn();
+	CFont::SetCentreOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(40.0f)); // 600.0f
+
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		{
+			CFont::SetColor(CRGBA(16, 16, 16, menu->m_someAlpha));
+			DrawAllTabTexts(menu);
+
+			break;
+		}
+
+		case PAGESTATE_HIGHLIGHTED:
+		case PAGESTATE_SELECTED:
+		{
+			CFont::SetColor(CRGBA(16, 16, 16, menu->m_someAlpha));
+			DrawCurrentTabText(menu);
+
+			break;
+		}
+	}
+
+	CFont::DrawFonts();
+}
+
+static void
+ChooseActivePage(CMenuManager *menu)
+{
+	pActiveMenuPage = nil;
+	switch(menu->m_currentPage)
+	{
+		case PAGE_STATS:	pActiveMenuPage = &MenuPage_Stats; break;
+		case PAGE_LOAD:	    pActiveMenuPage = pMenuSave; break;
+		case PAGE_BRIEFS:	pActiveMenuPage = &MenuPage_Briefs; break;
+		case PAGE_CONTROLS:	pActiveMenuPage = &MenuPage_Controls; break;
+		case PAGE_AUDIO:	pActiveMenuPage = &MenuPage_Audio; break;
+		case PAGE_DISPLAY:	pActiveMenuPage = &MenuPage_Display; break;
+		case PAGE_LANGUAGE:	pActiveMenuPage = &MenuPage_Language; break;
+	}
+}
+
+static void
+DrawActivePage(CMenuManager *menu)
+{
+	if(pActiveMenuPage)
+	{
+		pActiveMenuPage->SetAlpha(menu->m_fade);
+
+		switch ( menu->m_pageState )
+		{
+			case PAGESTATE_NORMAL:
+				pActiveMenuPage->DrawNormal(menu->m_position.x, menu->m_position.y);
+				break;
+
+			case PAGESTATE_HIGHLIGHTED:
+				pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+				break;
+
+			case PAGESTATE_SELECTED:
+				pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+				break;
+		}
+	}
+}
+
+static void
+SetWrapWhileClosing(CMenuManager *menu)
+{
+	if ( menu->m_nEndPauseTimer != 0 )
+	{
+		switch ( menu->m_currentPage )
+		{
+			case PAGE_LOAD:
+			case PAGE_BRIEFS:
+			case PAGE_CONTROLS:
+				break;
+
+			default:
+				//CFont::SetWrapx(X(1200.0f)); // -560 ?
+				CFont::SetWrapx(FR(-560.0f)); // -560 ?
+				break;
+		}
+	}
+}
+
+void
+CMenuManager::DrawFrontEndNormal(void)
+{
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+
+	UpdateFileLists();
 
 	m_fade = 255;
 	if ( m_nChangePageTimer != 0 && m_nChangePageTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
@@ -1402,42 +1819,9 @@ CMenuManager::DrawFrontEndNormal(void)
 	m_position.x = 0.0f;
 	m_position.y = 0.0f;
 
-	if ( m_nStartPauseTimer != 0 && m_nStartPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
-	{
-		float slide = float(m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 800.0f;
-		float alpha = 1.0f;
+	SlideIn(this);
 
-		if ((m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) <= 1600)
-			alpha = float(m_nStartPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 400.0f;
-
-		m_someAlpha = 255 - Clamp(alpha, 0.0f, 1.0f) * 255.0f;
-
-		switch ( m_nSlidingDir )
-		{
-			case SLIDE_TO_RIGHT:  m_position.x =   slide * X(MENU_SLIDE_X);  break;
-			case SLIDE_TO_TOP:    m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
-			case SLIDE_TO_LEFT:   m_position.x = -(slide * X(MENU_SLIDE_X)); break;
-			case SLIDE_TO_BOTTOM: m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-			default:              m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-		}
-	}
-
-	if ( m_nEndPauseTimer != 0 && m_nEndPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
-	{
-		float slide = float(m_nEndPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) / 800.0f;
-		float alpha = float((int32)(m_nEndPauseTimer - CTimer::GetTimeInMillisecondsPauseMode()) + -266) / 533.0f;
-
-		m_someAlpha = Clamp(alpha, 0.0f, 1.0f) * 255.0f;
-
-		switch ( m_nSlidingDir )
-		{
-			case SLIDE_TO_TOP:    m_position.y =   (1.0f - slide) * Y(MENU_SLIDE_Y);  break;
-			case SLIDE_TO_RIGHT:  m_position.x =   (1.0f - slide) * X(MENU_SLIDE_X);  break;
-			case SLIDE_TO_LEFT:   m_position.x =   (1.0f - slide) * X(MENU_SLIDE_X);  break;
-			case SLIDE_TO_BOTTOM: m_position.y = -((1.0f - slide) * Y(MENU_SLIDE_Y)); break;
-			default:              m_position.y = -((1.0f - slide) * Y(MENU_SLIDE_Y)); break;
-		}
-	}
+	SlideOut(this);
 	
 #ifdef GTA_PC
 	m_position.x += CENTER_X(MENU_WIDTH);
@@ -1446,33 +1830,9 @@ CMenuManager::DrawFrontEndNormal(void)
 	if ( m_someAlpha < 255 )
 		m_fade = m_someAlpha;
 
-	float posX, posY;
+	DrawSplash();
 
-	/* Draw splash */
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-	CSprite2d *splash = LoadSplash(nil);
-	if(splash)
-		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-	else
-		// doesn't exist!!
-		CHud::Sprites[19].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERMIPNEAREST);
-
-	/* Draw main panel */
-	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-	CRGBA panelColor(255, 255, 255, m_someAlpha);
-	m_sprites[FE2_MAINPANEL_UL].Draw(
-		CRect(m_position.x, m_position.y, m_position.x+MENU_WIDTH/2.0f, m_position.y+MENU_HEIGHT/2.0f),
-		panelColor);
-	m_sprites[FE2_MAINPANEL_UR].Draw(
-		CRect(m_position.x+MENU_WIDTH/2.0f, m_position.y, m_position.x+MENU_WIDTH, m_position.y+MENU_HEIGHT/2.0f),
-		panelColor);
-	m_sprites[FE2_MAINPANEL_DL].Draw(
-		CRect(m_position.x, m_position.y+MENU_HEIGHT/2.0f, m_position.x+MENU_WIDTH/2.0f, m_position.y+MENU_HEIGHT),
-		panelColor);
-	m_sprites[FE2_MAINPANEL_DR].Draw(
-		CRect(m_position.x+MENU_WIDTH/2.0f, m_position.y+MENU_HEIGHT/2.0f, m_position.x+MENU_WIDTH, m_position.y+MENU_HEIGHT),
-		panelColor);
+	DrawMainPanel(this);
 
 	/* Draw icon backdrop */
 	CRGBA iconColor(255, 255, 255, m_fade*0.75f);
@@ -1537,248 +1897,20 @@ CMenuManager::DrawFrontEndNormal(void)
 		CRect_SZ(m_position.x+X(iconX), m_position.y+Y(iconY), X(iconWidth), Y(iconHeight)),
 		iconColor);
 
-	/* Overwrite tab buttons if entered page */
-	bool bOverwriteTab = false;
-
-	switch ( m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		case PAGESTATE_HIGHLIGHTED:
-			break;
-
-		case PAGESTATE_SELECTED:
-			bOverwriteTab = true;
-			break;
-	}
-
-	if( bOverwriteTab )
-	{
-		CRGBA shadow(41, 101, 102, m_someAlpha);
-		CRGBA green(40, 48, 57, m_someAlpha);
-		CSprite2d::DrawRect(
-			CRect_SZ(m_position.x+X(82.0f), m_position.y+Y(408.0f), X(476.0f), Y(18.0f)),
-			shadow);
-		CSprite2d::DrawRect(
-			CRect_SZ(m_position.x+X(82.0f), m_position.y+Y(408.0f), X(476.0f), Y(5.0f)),
-			green);
-	}
+	DrawOverwrittenTabs(this);
 // stats, load, briefs, controls, audio, display, language
 
-	/* Shadow of panel on top of tab buttons */
-	CRGBA panelShadow(96, 96, 96, m_someAlpha*0.375f);
-	CSprite2d::DrawRect(CRect_SZ(m_position.x+X(87.0f), m_position.y+Y(408.0f), X(464.0f), Y(3.0f)), panelShadow);
-	/* Draw second shadow - seems unused */
-	if ( m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() < m_nChangePageTimer )
-	{
-		posX = 0.0f;
-		switch(field_18)
-		{
-		case PAGE_STATS: posX = 88.0f; break;
-		case PAGE_LOAD: posX = 286.0f; break;	// actually controls
-		case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
-		case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
-		case PAGE_AUDIO: posX = 352.0f; break;
-		case PAGE_DISPLAY: posX = 418.0f; break;
-		case PAGE_LANGUAGE: posX = 484.0f; break;
-		}
-		CSprite2d::DrawRect(CRect_SZ(m_position.x+X(posX), m_position.y+Y(411.0f), X(65.0f), Y(3.0f)), panelShadow);
-	}
+	DrawPanelShadows(this);
 
-	/* Active tab */
-	posX = 0.0f;
-	switch(m_currentPage)
-	{
-	case PAGE_STATS: posX = 88.0f; break;
-	case PAGE_LOAD: posX = 154.0f; break;
-	case PAGE_BRIEFS: posX = 220.0f; break;
-	case PAGE_CONTROLS: posX = 286.0f; break;
-	case PAGE_AUDIO: posX = 352.0f; break;
-	case PAGE_DISPLAY: posX = 418.0f; break;
-	case PAGE_LANGUAGE: posX = 484.0f; break;
-	}
-	// PAL has 465 for 407 here - and actually 406 seems right
-	m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(m_position.x+X(posX), m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, m_someAlpha));
+	DrawActiveTab(this);
 
-	/* Draw page title */
-	posX = m_position.x + X(592.0f);
-	posY = m_position.y + Y(376.0f);
-	CRGBA fontCol1(255, 193, 71, m_someAlpha);
-	CRGBA fontCol2(0, 0, 0, m_someAlpha);
-	CFont::SetFontStyle(FONT_HEADING);
-	CFont::SetBackgroundOff();
-	CFont::SetScale(X(PANEL_TEXT_SIZE_X), Y(PANEL_TEXT_SIZE_Y));
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetRightJustifyWrap(0.0f);
-	CFont::SetRightJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(FR(40.0f)); // 600.0f
-	const char *key = nil;
-	switch(m_currentPage)
-	{
-	case PAGE_STATS:    key = "FEP_STA"; break;
-	case PAGE_LOAD:     key = "FEP_SAV"; break;
-	case PAGE_BRIEFS:   key = "FEP_BRI"; break;
-	case PAGE_CONTROLS: key = "FEP_CON"; break;
-	case PAGE_AUDIO:    key = "FEP_AUD"; break;
-	case PAGE_DISPLAY:  key = "FEP_DIS"; break;
-	case PAGE_LANGUAGE: key = "FEP_LAN"; break;
-	}
-	CFont::SetScale(X(PANEL_TEXT_SIZE_X*PANEL_TEXT_X_SCALES[m_currentPage]), Y(PANEL_TEXT_SIZE_Y));
-	CFont::SetColor(fontCol1);
-	CFont::PrintString(posX, posY, TheText.Get(key));
-	CFont::SetColor(fontCol2);
-	CFont::PrintString(posX-X(1.0f), posY-Y(1.0f), TheText.Get(key));
-	CFont::DrawFonts();
+	DrawPageTitle(this);
 
-	/* Draw controller buttons */
-	CFont::SetFontStyle(FONT_BANK);
-	CFont::SetBackgroundOff();
-	CFont::SetScale(X(0.35f), Y(0.64f));
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetRightJustifyOff();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(FR(40.0f)); // 600.0f
-	CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-	switch(m_currentPage)
-	{
-		case PAGE_STATS:
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
-			CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(360.0f), TheText.Get("FEDSSC1"));
-			CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(372.0f), TheText.Get("FEDSSC2"));
-			break;
+	DrawControllerButtons(this);
 
-		case PAGE_BRIEFS:
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(360.0f), TheText.Get("FEDS_ST"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_AM"));
-			break;
+	DrawTabTexts(this);
 
-		case PAGE_LOAD:
-		case PAGE_CONTROLS:
-		case PAGE_AUDIO:
-		case PAGE_DISPLAY:
-		case PAGE_LANGUAGE:
-		{
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(360.0f), TheText.Get("FEDS_SE"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_BA"));
-			CFont::PrintString(m_position.x+X(52.0f), m_position.y+Y(384.0f), TheText.Get("FEDS_ST"));
-
-			switch ( m_pageState )
-			{
-				case PAGESTATE_NORMAL:
-					CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(372.0f), TheText.Get("FEDS_AM")); // <>-CHANGE MENU
-					break;
-
-				case PAGESTATE_HIGHLIGHTED:
-				case PAGESTATE_SELECTED:
-				{
-					CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(360.0f+3.5f), TheText.Get("FEA_UP")); // ;
-					CFont::PrintString(m_position.x+X(242.0f), m_position.y+Y(384.0f-3.5f), TheText.Get("FEA_DO")); // =
-					CFont::PrintString(m_position.x+X(242.0f-10.0f), m_position.y+Y(372.0f), TheText.Get("FEA_LE")); // <
-					CFont::PrintString(m_position.x+X(242.0f+11.0f), m_position.y+Y(372.0f), TheText.Get("FEA_RI")); // >
-					CFont::PrintString(m_position.x+X(242.0f+20.0f), m_position.y+Y(372.0f), TheText.Get("FEDSAS3")); // - CHANGE SELECTION
-
-					break;
-				}
-			}
-
-			break;
-		}
-	}
-
-	CFont::DrawFonts();
-
-	/* Draw tab button texts */
-	CFont::SetFontStyle(FONT_BANK);
-	CFont::SetBackgroundOff();
-	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X), Y(BUTTONTAB_TEXT_SIZE_Y));
-	CFont::SetPropOn();
-	CFont::SetCentreOn();
-	CFont::SetRightJustifyOff();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(FR(40.0f)); // 600.0f
-
-	switch ( m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		{
-			CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_STATS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(92.0f), m_position.y+Y(408.0f), TheText.Get("FEB_STA"));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LOAD]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(158.0f), m_position.y+Y(408.0f), TheText.Get("FEB_SAV"));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_BRIEFS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(224.0f), m_position.y+Y(408.0f), TheText.Get("FEB_BRI"));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_CONTROLS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(290.0f), m_position.y+Y(408.0f), TheText.Get("FEB_CON"));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_AUDIO]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(356.0f), m_position.y+Y(408.0f), TheText.Get("FEB_AUD"));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_DISPLAY]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(422.0f), m_position.y+Y(408.0f), TheText.Get("FEB_DIS"));
-			CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LANGUAGE]), Y(BUTTONTAB_TEXT_SIZE_Y));
-			CFont::PrintString(m_position.x+X(488.0f), m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
-
-			break;
-		}
-
-		case PAGESTATE_HIGHLIGHTED:
-		case PAGESTATE_SELECTED:
-		{
-			CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-			switch(m_currentPage)
-			{
-			// PAL has 466 for 408...probably rounded?
-			case PAGE_STATS:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_STATS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(92.0f), m_position.y+Y(408.0f), TheText.Get("FEB_STA"));
-				break;
-			case PAGE_LOAD:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LOAD]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(158.0f), m_position.y+Y(408.0f), TheText.Get("FEB_SAV"));
-				break;
-			case PAGE_BRIEFS:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_BRIEFS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(224.0f), m_position.y+Y(408.0f), TheText.Get("FEB_BRI"));
-				break;
-			case PAGE_CONTROLS:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_CONTROLS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(290.0f), m_position.y+Y(408.0f), TheText.Get("FEB_CON"));
-				break;
-			case PAGE_AUDIO:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_AUDIO]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(356.0f), m_position.y+Y(408.0f), TheText.Get("FEB_AUD"));
-				break;
-			case PAGE_DISPLAY:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_DISPLAY]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(422.0f), m_position.y+Y(408.0f), TheText.Get("FEB_DIS"));
-				break;
-			case PAGE_LANGUAGE:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LANGUAGE]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(488.0f), m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
-				break;
-			}
-
-			break;
-		}
-	}
-
-	CFont::DrawFonts();
-
-	pActiveMenuPage = nil;
-	switch(m_currentPage)
-	{
-		case PAGE_STATS:	pActiveMenuPage = &MenuPage_Stats; break;
-		case PAGE_LOAD:	    pActiveMenuPage = pMenuSave; break;
-		case PAGE_BRIEFS:	pActiveMenuPage = &MenuPage_Briefs; break;
-		case PAGE_CONTROLS:	pActiveMenuPage = &MenuPage_Controls; break;
-		case PAGE_AUDIO:	pActiveMenuPage = &MenuPage_Audio; break;
-		case PAGE_DISPLAY:	pActiveMenuPage = &MenuPage_Display; break;
-		case PAGE_LANGUAGE:	pActiveMenuPage = &MenuPage_Language; break;
-	}
+	ChooseActivePage(this);
 
 	CFont::SetFontStyle(FONT_BANK);
 	CFont::SetBackgroundOff();
@@ -1797,41 +1929,9 @@ CMenuManager::DrawFrontEndNormal(void)
 		CFont::SetCentreSize(FR(40.0f)); // 600.0f
 	}
 
-	if ( m_nEndPauseTimer != 0 )
-	{
-		switch ( m_currentPage )
-		{
-			case PAGE_LOAD:
-			case PAGE_BRIEFS:
-			case PAGE_CONTROLS:
-				break;
+	SetWrapWhileClosing(this);
 
-			default:
-				//CFont::SetWrapx(X(1200.0f)); // -560 ?
-				CFont::SetWrapx(FR(-560.0f)); // -560 ?
-				break;
-		}
-	}
-
-	if(pActiveMenuPage)
-	{
-		pActiveMenuPage->SetAlpha(m_fade);
-
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				pActiveMenuPage->DrawNormal(m_position.x, m_position.y);
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-				pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, m_fade), m_position.x, m_position.y);
-				break;
-
-			case PAGESTATE_SELECTED:
-				pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, m_fade), m_position.x, m_position.y);
-				break;
-		}
-	}
+	DrawActivePage(this);
 
 	CFont::DrawFonts();
 	CFont::DrawFonts();
@@ -2449,6 +2549,60 @@ CMenuManager::ProcessControllerInput(void)
 }
 
 
+template<class T> static void
+PlaySoundOfOptions(T &menu)
+{
+	if ( menu.m_numOptions < 2 )
+		;
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
+static void
+PlaySoundInSaveZone(void)
+{
+	if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
+		PlaySoundOfOptions(MenuSaveZoneSSL_1);
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
+static void
+PlaySoundOnSavePages(void)
+{
+	if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
+		PlaySoundOfOptions(MenuSaveDG_2);
+	else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
+		PlaySoundOfOptions(MenuSaveLG_2);
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
+static void
+PlaySoundOfPage(CMenuManager *menu)
+{
+	if ( menu->m_currentPage == PAGE_AUDIO)
+	{
+		if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
+			;
+		else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
+			;
+		else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+	}
+	else if ( menu->m_currentPage == PAGE_DISPLAY)
+	{
+		if ( pActiveMenuPage->m_pCurrentControl == &MenuDisplay_1 )
+			;
+		else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+	}
+	else
+	{
+		PlaySoundOnSavePages();
+	}
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2458,15 +2612,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 		{
 			pActiveMenuPage->GoLeft();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2508,41 +2654,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 				{
 					pActiveMenuPage->GoLeft();
 
-					if ( m_currentPage == PAGE_AUDIO)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
-							;
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else if ( m_currentPage == PAGE_DISPLAY)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuDisplay_1 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-						{
-							if ( MenuSaveDG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-						{
-							if ( MenuSaveLG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
+					PlaySoundOfPage(this);
 				}
 
 				break;
@@ -2560,15 +2672,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 		{
 			pActiveMenuPage->GoRight();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2610,41 +2714,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 				{
 					pActiveMenuPage->GoRight();
 
-					if ( m_currentPage == PAGE_AUDIO)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
-							;
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else if ( m_currentPage == PAGE_DISPLAY)
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuDisplay_1 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else
-					{
-						if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-						{
-							if ( MenuSaveDG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
-						else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-						{
-							if ( MenuSaveLG_2.m_numOptions < 2 )
-								;
-							else
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-						}
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
+					PlaySoundOfPage(this);
 				}
 
 				break;
@@ -2662,15 +2732,7 @@ CMenuManager::ProcessDPadUpJustDown(void)
 		{
 			pActiveMenuPage->GoUp();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2695,22 +2757,7 @@ CMenuManager::ProcessDPadUpJustDown(void)
 				{
 					pActiveMenuPage->GoUp();
 
-					if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-					{
-						if ( MenuSaveDG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-					{
-						if ( MenuSaveLG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+					PlaySoundOnSavePages();
 				}
 
 				break;
@@ -2728,15 +2775,7 @@ CMenuManager::ProcessDPadDownJustDown(void)
 		{
 			pActiveMenuPage->GoDown();
 
-			if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveZoneSSL_1 )
-			{
-				if ( MenuSaveZoneSSL_1.m_numOptions < 2 )
-					;
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			}
-			else
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			PlaySoundInSaveZone();
 		}
 	}
 	else
@@ -2762,22 +2801,7 @@ CMenuManager::ProcessDPadDownJustDown(void)
 				{
 					pActiveMenuPage->GoDown();
 
-					if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 )
-					{
-						if ( MenuSaveDG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-					{
-						if ( MenuSaveLG_2.m_numOptions < 2 )
-							;
-						else
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					}
-					else
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+					PlaySoundOnSavePages();
 				}
 				break;
 			}
