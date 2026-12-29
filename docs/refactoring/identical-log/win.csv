@@ -289,3 +289,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,FindActionOnFoot,src/core/FrontendControllerBound.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
 2026-12-29,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs; FindActionOfRow is new
 2026-12-29,,P,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,D,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35215,d06a7ceb3560,
