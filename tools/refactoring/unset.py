@@ -423,6 +423,37 @@ def as_it_was_read(rel, function, name, versions):
     return False
 
 
+def has_another_name(body, name):
+    """May the function reach the variable by another name too? Not if its address only goes into calls, `Find(&node)` or `Find({ &node, 5 })`:
+    then nothing in this function names what has it, and the call itself is a part of what was read."""
+    if re.search(r"(?<!&)&\s*\w+\s*=[^;]*\b%s\b" % re.escape(name), body):
+        return True  # a reference
+    address = r"(?<!&)&\s*%s\b" % re.escape(name)
+    for s in re.split(r";", body):
+        for m in re.finditer(address, s):
+            before = s[:m.start()].rstrip()
+            if before[-1:] not in ("(", ",", "{") or not re.match(r"\s*[,)}]", s[m.end():]):
+                return True
+            depth, call = 0, None
+            for i in range(len(before) - 1, -1, -1):  # out of the braces, to the bracket of the call
+                if before[i] in ")}":
+                    depth += 1
+                elif before[i] in "({" and depth:
+                    depth -= 1
+                elif before[i] == "(":
+                    call = before[:i]
+                    break
+                elif before[i] == "{" and not re.search(r"[(,{]\s*$", before[:i]):
+                    return True  # `Place place = { &node }`, or no call at all
+            if call is None or re.search(r"(?:^|[{}:)])\s*(?:const\s+)?[A-Za-z_][\w:<>]*[\s*&]+\w+\s*$|[=,]\s*$|\bnew\s+[\w:]+\s*$", call):
+                return True  # `Place place(&node)`
+            if not re.search(r"\w\s*$", call):
+                return True
+            if re.search(r"(?<![=!<>])=(?!=)|\breturn\b", re.split(r"[{}]", call)[-1]):
+                return True  # what comes out of the call may be the address
+    return False
+
+
 def checked_lines(cc, old, new, rel, function, fs, gs):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
@@ -455,8 +486,8 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
         if len(now) != 1 or before not in has:
             return False
         text = cppscan.blank(now[0].text)
-        if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text[text.find("{"):]) or word.search(text[:text.find("{")]):
-            return False  # it has another name, or comes from outside
+        if has_another_name(text[text.find("{"):], v) or word.search(text[:text.find("{")]):
+            return False  # or it comes from outside
         if not as_it_was_read(rel, before, v, [(fs, before), (gs, now[0].name)]):
             return False
     return True
