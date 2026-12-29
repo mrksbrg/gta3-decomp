@@ -45,6 +45,7 @@ class CExplosion
 	float m_fPower;
 	bool m_bIsBoat;
 	float m_fZshift;
+	static void SetStrength(CExplosion &explosion, float radius, float power, float stopTime);
 public:
 	static void Initialise();
 	static void Shutdown();
