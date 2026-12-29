@@ -107,3 +107,7 @@ win-201,src/core/mainMemory.cpp,smell Large Method,2026-12-29 16:34,fe7baa30f4,9
 win-203,src/core/GameTidy.cpp,smell Overall Code Complexity,2026-12-29 16:50,7d26851fb0,8.54,3,2026-12-29 16:55,53eba9b2c9,9.09,kept
 win-220,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-29 15:58,42e6e70e80,5.97,0,2026-12-29 16:03,15d79088e6,5.97,undone
 win-221,src/extras/ini.h,smell Complex Method,2026-12-29 16:40,752ebadf9d,6.26,1,2026-12-29 16:41,7ae0fa9478,6.3,kept
+win-179,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-29 15:31,0f751f3d2d,8.81,3,2026-12-29 15:51,518c3e9b93,8.81,undone
+win-180,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-29 15:52,dbb89a53e5,8.81,5,2026-12-29 16:16,fc02f73db0,9.09,kept
+win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-29 16:31,778f46c639,9.68,0,2026-12-29 16:32,b6036dfd80,9.68,undone
+win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
