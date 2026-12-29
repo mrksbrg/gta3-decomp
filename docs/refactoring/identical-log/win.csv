@@ -422,3 +422,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CPlayerPed::EvaluateTarget,src/peds/PlayerTarget.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,L,CheckFormation,src/peds/PedFormation.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedFormation.cpp:28 is outside functions and no plain declaration: struct tKnownFormation
 2026-12-29,,L,ChooseFormationOffset,src/peds/PedFormation.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedFormation.cpp:65 is outside functions and no plain declaration: struct tFormationOffset
+2026-12-29,,L,CPed::SetStoredObjective,src/peds/PedRestoreObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedRestoreObjective.cpp: aObjectivesNotStored in CPed::SetStoredObjective is new; CPed::SetStoredObjective differs
