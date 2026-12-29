@@ -232,4 +232,4 @@ lap1-226,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-1
 lap1-227,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-29 03:35,4862e1847f,6.71,0,2026-12-29 03:35,95d3861366,6.71,undone
 lap1-228,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 03:38,fa5440f8d8,6.03,10,2026-12-29 03:52,8e979349fc,6.66,kept
 lap1-229,src/core/FrontendMessages.cpp,function CMenuManager::DisplayHelperText,2026-12-29 04:02,aef73bb67e,9.24,3,2026-12-29 04:07,2fa5ced181,9.38,kept
-lap1-230,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:08,26fcf6ef03,8.95,,,,,open
+lap1-230,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:08,26fcf6ef03,8.95,0,2026-12-29 04:11,2edb2b910c,8.95,undone
