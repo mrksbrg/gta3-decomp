@@ -618,6 +618,19 @@ MoveThroughWater(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor,
 	}
 }
 
+static void
+HurtByCollision(CBoat *boat)
+{
+	float collisionDamage = boat->pHandling->fCollisionDamageMultiplier * boat->m_fDamageImpulse;
+#ifdef FIX_BUGS
+	if (IsDamagedByCollision(boat, collisionDamage) && !boat->bCollisionProof) {
+#else
+	if(collisionDamage > 25.0f && boat->GetStatus() != STATUS_WRECKED && boat->m_fHealth >= 150.0f){
+#endif
+		TakeCollisionDamage(boat, collisionDamage);
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -668,14 +681,7 @@ CBoat::ProcessControl(void)
 	default: break;
 	}
 
-	float collisionDamage = pHandling->fCollisionDamageMultiplier * m_fDamageImpulse;
-#ifdef FIX_BUGS
-	if (IsDamagedByCollision(this, collisionDamage) && !bCollisionProof) {
-#else
-	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
-#endif
-		TakeCollisionDamage(this, collisionDamage);
-	}
+	HurtByCollision(this);
 
 	// Damage particles
 	if(ShowsDamage(this)){
