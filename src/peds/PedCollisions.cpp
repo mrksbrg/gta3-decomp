@@ -753,20 +753,22 @@ void
 CPed::BumpIntoPed(CEntity *collidingEnt)
 {
 	CollideWithPed((CPed*)collidingEnt);
-	if (((CPed*)collidingEnt)->IsPlayer()) {
-		CPlayerPed *player = ((CPlayerPed*)collidingEnt);
-		Say(SOUND_PED_CHAT);
-		if (m_nMoveState > PEDMOVE_STILL && player->IsPedInControl()) {
-			if (player->m_fMoveSpeed < 1.0f) {
-				if (!player->bIsLooking) {
-					if (CTimer::GetTimeInMilliseconds() > player->m_lookTimer) {
-						player->AnnoyPlayerPed(false);
-						player->SetLookFlag(this, true);
-						player->SetLookTimer(1300);
-						ShakeFistIfUnarmed(player);
-					}
-				}
-			}
-		}
+	if (!((CPed*)collidingEnt)->IsPlayer())
+		return;
+
+	CPlayerPed *player = ((CPlayerPed*)collidingEnt);
+	Say(SOUND_PED_CHAT);
+	if (m_nMoveState <= PEDMOVE_STILL || !player->IsPedInControl())
+		return;
+	if (player->m_fMoveSpeed >= 1.0f)
+		return;
+	if (player->bIsLooking)
+		return;
+
+	if (CTimer::GetTimeInMilliseconds() > player->m_lookTimer) {
+		player->AnnoyPlayerPed(false);
+		player->SetLookFlag(this, true);
+		player->SetLookTimer(1300);
+		ShakeFistIfUnarmed(player);
 	}
 }
