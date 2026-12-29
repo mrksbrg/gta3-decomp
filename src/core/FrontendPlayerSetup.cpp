@@ -429,6 +429,71 @@ CMenuManager::DrawApplyButton(void)
 }
 
 void
+CMenuManager::FindHoverOption(float scrollbarHeight)
+{
+	if ((IsMouseOnBackButton(this))
+		|| m_nCurrExLayer == HOVEROPTION_BACK) {
+		if (m_nHoverOption != HOVEROPTION_BACK)
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+		m_nHoverOption = HOVEROPTION_BACK;
+
+	} else if ((strcmp(m_aSkinName, m_PrefsSkinFile) != 0
+		&& IsMouseOnUseSkin())
+		|| m_nCurrExLayer == HOVEROPTION_USESKIN) {
+		if (m_nHoverOption != HOVEROPTION_USESKIN)
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+		m_nHoverOption = HOVEROPTION_USESKIN;
+
+	} else if (IsMouseInScrollBarColumn(this)
+		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
+		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)) {
+		if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
+			m_nHoverOption = HOVEROPTION_OVER_SCROLL_UP;
+
+	} else if (IsMouseOnArrowDown(this)) {
+		if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
+			m_nHoverOption = HOVEROPTION_OVER_SCROLL_DOWN;
+
+	} else if (IsMouseInScrollBarColumn(this)
+			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)
+#ifdef FIX_BUGS
+			&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin)) {
+#else
+			&& m_nMousePosY < MENU_Y(SCROLLBAR_MAX_HEIGHT / m_nTotalListRow + PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin)) {
+#endif
+		m_nHoverOption = HOVEROPTION_PAGEUP;
+
+	} else if (IsMouseInScrollBarColumn(this)
+#ifdef FIX_BUGS
+		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 8 + m_nScrollbarTopMargin + scrollbarHeight)
+#else
+		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin + scrollbarHeight - SCROLLBAR_MAX_HEIGHT / m_nTotalListRow)
+#endif
+		&& m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM + PLAYERSETUP_SCROLLBUTTON_HEIGHT + 1)) {
+		m_nHoverOption = HOVEROPTION_PAGEDOWN;
+
+	} else if (m_nMousePosX > MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 4)
+		&& m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH)
+#ifdef FIX_BUGS
+		&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin)
+		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 8 + m_nScrollbarTopMargin + scrollbarHeight)) {
+#else
+		&& m_nMousePosY > MENU_Y(SCROLLBAR_MAX_HEIGHT / m_nTotalListRow + PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin)
+		&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin + scrollbarHeight - SCROLLBAR_MAX_HEIGHT / m_nTotalListRow)) {
+#endif
+		m_nHoverOption = HOVEROPTION_HOLDING_SCROLLBAR;
+
+	} else if (IsMouseOnSkinList()) {
+		m_nHoverOption = HOVEROPTION_LIST;
+
+	} else {
+		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+	}
+}
+
+void
 CMenuManager::DrawPlayerSetupScreen()
 {
 	RESET_FONT_FOR_NEW_PAGE
@@ -518,66 +583,7 @@ CMenuManager::DrawPlayerSetupScreen()
 
 		CFont::SetScale(MENU_X(SMALLTEXT_X_SCALE), MENU_Y(SMALLTEXT_Y_SCALE));
 
-		if ((IsMouseOnBackButton(this))
-			|| m_nCurrExLayer == HOVEROPTION_BACK) {
-			if (m_nHoverOption != HOVEROPTION_BACK)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-			m_nHoverOption = HOVEROPTION_BACK;
-
-		} else if ((strcmp(m_aSkinName, m_PrefsSkinFile) != 0
-			&& IsMouseOnUseSkin())
-			|| m_nCurrExLayer == HOVEROPTION_USESKIN) {
-			if (m_nHoverOption != HOVEROPTION_USESKIN)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-			m_nHoverOption = HOVEROPTION_USESKIN;
-
-		} else if (IsMouseInScrollBarColumn(this)
-			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
-			&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)) {
-			if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
-				m_nHoverOption = HOVEROPTION_OVER_SCROLL_UP;
-
-		} else if (IsMouseOnArrowDown(this)) {
-			if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
-				m_nHoverOption = HOVEROPTION_OVER_SCROLL_DOWN;
-
-		} else if (IsMouseInScrollBarColumn(this)
-				&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)
-#ifdef FIX_BUGS
-				&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin)) {
-#else
-				&& m_nMousePosY < MENU_Y(SCROLLBAR_MAX_HEIGHT / m_nTotalListRow + PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin)) {
-#endif
-			m_nHoverOption = HOVEROPTION_PAGEUP;
-
-		} else if (IsMouseInScrollBarColumn(this)
-#ifdef FIX_BUGS
-			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 8 + m_nScrollbarTopMargin + scrollbarHeight)
-#else
-			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin + scrollbarHeight - SCROLLBAR_MAX_HEIGHT / m_nTotalListRow)
-#endif
-			&& m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM + PLAYERSETUP_SCROLLBUTTON_HEIGHT + 1)) {
-			m_nHoverOption = HOVEROPTION_PAGEDOWN;
-
-		} else if (m_nMousePosX > MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 4)
-			&& m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH)
-#ifdef FIX_BUGS
-			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin)
-			&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 8 + m_nScrollbarTopMargin + scrollbarHeight)) {
-#else
-			&& m_nMousePosY > MENU_Y(SCROLLBAR_MAX_HEIGHT / m_nTotalListRow + PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin)
-			&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3 + m_nScrollbarTopMargin + scrollbarHeight - SCROLLBAR_MAX_HEIGHT / m_nTotalListRow)) {
-#endif
-			m_nHoverOption = HOVEROPTION_HOLDING_SCROLLBAR;
-
-		} else if (IsMouseOnSkinList()) {
-			m_nHoverOption = HOVEROPTION_LIST;
-
-		} else {
-			m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-		}
+		FindHoverOption(scrollbarHeight);
 	}
 	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
 	CFont::SetScale(MENU_X(SMALLTEXT_X_SCALE), MENU_Y(SMALLTEXT_Y_SCALE));

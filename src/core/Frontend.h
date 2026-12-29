@@ -799,6 +799,7 @@ public:
 	bool IsMouseOnUseSkin();
 	bool IsMouseOnSkinList();
 	void DrawPlayerSetupScreen();
+	void FindHoverOption(float scrollbarHeight);
 	void DrawApplyButton();
 	void DrawScrollUpButton();
 	void DrawScrollbarOfSkins(float scrollbarHeight);
