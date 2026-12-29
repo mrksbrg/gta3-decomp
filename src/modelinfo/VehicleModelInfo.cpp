@@ -329,6 +329,15 @@ SetLowDetailRendererOfBigVehicle(RpAtomic *atomic, bool alpha)
 		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleLowDetailCB_BigVehicle);
 }
 
+static void
+SetVeryLowDetailRendererOfBigVehicle(RpAtomic *atomic, char *name)
+{
+	if(strstr(name, "_vlo"))
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
+	else
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+}
+
 RpAtomic*
 CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *atomic, void *data)
 {
@@ -342,10 +351,8 @@ CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *atomic, void *data)
 		SetHiDetailRendererOfBigVehicle(atomic, alpha);
 	}else if(strstr(name, "_lo")){
 		SetLowDetailRendererOfBigVehicle(atomic, alpha);
-	}else if(strstr(name, "_vlo"))
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
-	else
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+	}else
+		SetVeryLowDetailRendererOfBigVehicle(atomic, name);
 	HideDamagedAtomicCB(atomic, nil);
 	return atomic;
 }
@@ -364,10 +371,8 @@ CVehicleModelInfo::SetAtomicRendererCB_Train(RpAtomic *atomic, void *data)
 			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderTrainHiDetailAlphaCB);
 		else
 			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderTrainHiDetailCB);
-	}else if(strstr(name, "_vlo"))
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
-	else
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+	}else
+		SetVeryLowDetailRendererOfBigVehicle(atomic, name);
 	HideDamagedAtomicCB(atomic, nil);
 	return atomic;
 }
@@ -388,10 +393,8 @@ CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic *atomic, void *data)
 		RpClumpRemoveAtomic(clump, atomic);
 		RpAtomicDestroy(atomic);
 		return atomic;		// BUG: not done by gta
-	}else if(strstr(name, "_vlo"))
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
-	else
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+	}else
+		SetVeryLowDetailRendererOfBigVehicle(atomic, name);
 	HideDamagedAtomicCB(atomic, nil);
 	return atomic;
 }
