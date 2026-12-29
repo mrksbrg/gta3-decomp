@@ -2269,6 +2269,25 @@ SlideUpOrDown(CMenuManager *menu)
 	menu->m_position.y = Y(MENU_SLIDE_Y); // 571.428589f
 }
 
+static void
+CloseMenu(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	gMusicPlaying = false;
+	bMemoryCardSpecialZone = false;
+	bIgnoreTriangleButton = false;
+
+	menu->m_bMenuActive = true;
+
+	menu->m_nEndPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
+
+	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS || menu->m_currentPage == PAGE_LOAD )
+	{
+		SlideUpOrDown(menu);
+	}
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2288,20 +2307,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 			if ( !m_bMenuActive )
 			{
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
-				DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-				gMusicPlaying = false;
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton = false;
-
-				m_bMenuActive = true;
-
-				m_nEndPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
-
-				if ( m_currentPage == PAGE_CONTROLS || m_currentPage == PAGE_BRIEFS || m_currentPage == PAGE_LOAD )
-				{
-					SlideUpOrDown(this);
-				}
+				CloseMenu(this);
 			}
 			else
 			{
