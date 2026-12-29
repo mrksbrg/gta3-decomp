@@ -713,10 +713,16 @@ ReactToCollision(CPed *ped, CEntity *collidingEnt)
 	GoOnInTheAir(ped);
 }
 
+static bool
+HasLostGround(CPed *ped)
+{
+	return ped->IsPedInControl() && !ped->bIsStanding && !ped->m_pDamageEntity && ped->CheckIfInTheAir();
+}
+
 static void
 StartFallIfInTheAir(CPed *ped)
 {
-	if (ped->IsPedInControl() && !ped->bIsStanding && !ped->m_pDamageEntity && ped->CheckIfInTheAir()) {
+	if (HasLostGround(ped)) {
 		ped->SetInTheAir();
 #ifdef VC_PED_PORTS
 		ped->bSomeVCflag1 = false;
