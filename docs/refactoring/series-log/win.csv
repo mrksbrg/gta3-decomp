@@ -57,3 +57,4 @@ win-077,src/vehicles/CarGenProcess.cpp,smell Complex Method,2026-12-29 09:25,8c9
 win-078,src/vehicles/CarTankControl.cpp,smell Complex Method,2026-12-29 09:29,2363058e08,9.51,3,2026-12-29 09:35,ef75a9e855,9.68,kept
 win-079,src/core/mainMemory.cpp,smell Complex Method,2026-12-29 09:35,9701ef57a0,9.14,2,2026-12-29 09:38,993a3f6ae7,9.44,kept
 win-080,src/collision/CollisionDraw.cpp,smell Large Method,2026-12-29 09:40,f8e000039b,9.38,6,2026-12-29 09:46,b80c1b71fc,10.0,kept
+win-140,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-29 12:57,87a27ddc0e,6.53,,,,,open
