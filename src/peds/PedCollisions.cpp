@@ -762,6 +762,20 @@ FaceHittingCar(CPed *ped, CVehicle *collidingVeh, float collidingVehSpeedSqr)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+MeetSlowCar(CPed *ped, CVehicle *collidingVeh)
+{
+	if (CanGetOutOfWay(ped)) {
+
+		LeaveSlowCar(ped, collidingVeh);
+	} else if (ped->IsPlayer() && !ped->bIsInTheAir) {
+
+		LookAtCarAhead(ped, collidingVeh);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -775,13 +789,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 	bool playerSufferSound = false;
 
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
-		if (CanGetOutOfWay(this)) {
-
-			LeaveSlowCar(this, collidingVeh);
-		} else if (IsPlayer() && !bIsInTheAir) {
-
-			LookAtCarAhead(this, collidingVeh);
-		}
+		MeetSlowCar(this, collidingVeh);
 	} else {
 		float adjustedImpulse = GetImpulseOfCar(this);
 		if (m_fMass / 20.0f < adjustedImpulse)
