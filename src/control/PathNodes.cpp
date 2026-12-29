@@ -229,6 +229,16 @@ PutPlaceOnGround(const CVector &pos, const CreationPlace &place)
 	return true;
 }
 
+static bool
+IsMovedIntoDistance(CVector &pos, CMatrix *camMatrix, PedSpawnView &view)
+{
+	MoveABit(pos);
+	float dist = Distance2D(pos, view.x, view.y);
+
+	ChooseSpawnDistances(pos, camMatrix, view);
+	return IsBetween(dist, view.minDist, view.maxDist);
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
@@ -248,11 +258,7 @@ CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &plac
 			if(!(IsInSpawnRange(pos, view)))
 				continue;
 
-			MoveABit(pos);
-			float dist = Distance2D(pos, view.x, view.y);
-
-			ChooseSpawnDistances(pos, camMatrix, view);
-			if(!IsBetween(dist, view.minDist, view.maxDist))
+			if(!IsMovedIntoDistance(pos, camMatrix, view))
 				continue;
 
 			*place.pNode1 = node1;
