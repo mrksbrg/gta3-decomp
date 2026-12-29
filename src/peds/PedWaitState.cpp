@@ -567,12 +567,38 @@ EndStuckAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
 	}
 }
 
+// returns true when the ped has turned around
+static bool
+WaitWhileStuck(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer)
+		return false;
+
+	animAssoc = FindStuckAnim(ped);
+
+	if (animAssoc) {
+		EndStuckAnim(ped, animAssoc);
+
+		if (animAssoc->animId == ANIM_STD_TURN180) {
+			ped->m_fRotationCur = CGeneral::LimitRadianAngle(PI + ped->m_fRotationCur);
+			ped->m_nWaitState = WAITSTATE_FALSE;
+			ped->SetMoveState(PEDMOVE_WALK);
+			ped->m_nStoredMoveState = PEDMOVE_NONE;
+			ped->m_panicCounter = 0;
+			return true;
+		}
+	}
+
+	PlayRandomStuckAnim(ped);
+	return false;
+}
+
 void
 CPed::Wait(void)
 {
 	AnimationId mustHaveAnim = ANIM_STD_NUM;
-	CAnimBlendAssociation *animAssoc;
-
 	if (DyingOrDead()) {
 		m_nWaitState = WAITSTATE_FALSE;
 		RestoreHeadingRate();
@@ -610,25 +636,8 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_STUCK:
-			if (CTimer::GetTimeInMilliseconds() <= m_nWaitTimer)
-				break;
-
-			animAssoc = FindStuckAnim(this);
-
-			if (animAssoc) {
-				EndStuckAnim(this, animAssoc);
-
-				if (animAssoc->animId == ANIM_STD_TURN180) {
-					m_fRotationCur = CGeneral::LimitRadianAngle(PI + m_fRotationCur);
-					m_nWaitState = WAITSTATE_FALSE;
-					SetMoveState(PEDMOVE_WALK);
-					m_nStoredMoveState = PEDMOVE_NONE;
-					m_panicCounter = 0;
-					return;
-				}
-			}
-
-			PlayRandomStuckAnim(this);
+			if (WaitWhileStuck(this))
+				return;
 			break;
 
 		case WAITSTATE_LOOK_ABOUT:
