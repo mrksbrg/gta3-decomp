@@ -54,19 +54,21 @@ CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CCol
 	return false;
 }
 
+static float
+DistToCloserSide(float dist, float center, float min, float max)
+{
+	return dist > 0.0f ?
+		max - center :
+		center - min;
+}
+
 static void
 SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist, CColPoint &point)
 {
 	// find absolute distance to the closer side in each dimension
-	float dx = dist.x > 0.0f ?
-		box.max.x - sph.center.x :
-		sph.center.x - box.min.x;
-	float dy = dist.y > 0.0f ?
-		box.max.y - sph.center.y :
-		sph.center.y - box.min.y;
-	float dz = dist.z > 0.0f ?
-		box.max.z - sph.center.z :
-		sph.center.z - box.min.z;
+	float dx = DistToCloserSide(dist.x, sph.center.x, box.min.x, box.max.x);
+	float dy = DistToCloserSide(dist.y, sph.center.y, box.min.y, box.max.y);
+	float dz = DistToCloserSide(dist.z, sph.center.z, box.min.z, box.max.z);
 	// collision depth is maximum of that:
 	if(dx > dy && dx > dz)
 		point.depth = dx;
