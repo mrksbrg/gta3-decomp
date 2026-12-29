@@ -364,6 +364,20 @@ FindBestFullscreenMode(RwVideoMode &vm)
 }
 #endif
 
+static void
+ChooseRefreshRate(const RwVideoMode &vm)
+{
+	debug("%dx%dx%d", vm.width, vm.height, vm.depth);
+	
+	UINT refresh = GetBestRefreshRate(vm.width, vm.height, vm.depth);
+	
+	if ( refresh != (UINT)-1 )
+	{
+		debug("refresh %d", refresh);
+		RwD3D8EngineSetRefreshRate((RwUInt32)refresh);
+	}
+}
+
 RwBool
 psSelectDevice()
 {
@@ -474,15 +488,7 @@ psSelectDevice()
 	if (vm.flags & rwVIDEOMODEEXCLUSIVE)
 #endif
 	{
-		debug("%dx%dx%d", vm.width, vm.height, vm.depth);
-		
-		UINT refresh = GetBestRefreshRate(vm.width, vm.height, vm.depth);
-		
-		if ( refresh != (UINT)-1 )
-		{
-			debug("refresh %d", refresh);
-			RwD3D8EngineSetRefreshRate((RwUInt32)refresh);
-		}
+		ChooseRefreshRate(vm);
 	}
 	
 #ifdef IMPROVED_VIDEOMODE
