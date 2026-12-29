@@ -54,6 +54,44 @@ IsBoxInsideZone(CCullZone *zone, const BoxOfEntity &box)
 	return false;
 }
 
+// The points on the box that are looked at
+struct GridOnBox
+{
+	int numX;
+	int numY;
+	int numZ;
+	float stepX;
+	float stepY;
+	float stepZ;
+};
+
+// From where the box is looked at; dot says which of two opposite faces is the near one
+struct ViewOfBox
+{
+	CVector testPoint;
+	CEntity *entity;
+	float dot;
+};
+
+static bool
+IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+{
+	int x, y;
+	for(x = 0; x < grid.numX; x++){
+		CVector pMinZ = box.vecMin + x*grid.stepX*box.dirx;
+		CVector pMaxZ = box.vecMin + x*grid.stepX*box.dirx + box.dirz;
+		for(y = 0; y < grid.numY; y++)
+			if(view.dot > 0.0f){
+				if(CCullZone::DoThoroughLineTest(view.testPoint, pMinZ + y*grid.stepY*box.diry, view.entity))
+					return true;
+			}else{
+				if(CCullZone::DoThoroughLineTest(view.testPoint, pMaxZ + y*grid.stepY*box.diry, view.entity))
+					return true;
+			}
+	}
+	return false;
+}
+
 bool
 CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
 {
@@ -116,18 +154,8 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 		float dotY = DotProduct(ray, diry);
 		float dotZ = DotProduct(ray, dirz);
 
-		for(x = 0; x < numX; x++){
-			CVector pMinZ = vecMin + x*stepX*dirx;
-			CVector pMaxZ = vecMin + x*stepX*dirx + dirz;
-			for(y = 0; y < numY; y++)
-				if(dotZ > 0.0f){
-					if(DoThoroughLineTest(testPoint, pMinZ + y*stepY*diry, entity))
-						return true;
-				}else{
-					if(DoThoroughLineTest(testPoint, pMaxZ + y*stepY*diry, entity))
-						return true;
-				}
-		}
+		if(IsFaceXYVisible({ testPoint, entity, dotZ }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
+			return true;
 
 		for(x = 0; x < numX; x++){
 			CVector pMinY = vecMin + x*stepX*dirx;
