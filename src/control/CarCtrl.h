@@ -151,7 +151,7 @@ public:
 	static void SteerAICarWithPhysicsFollowPath(CVehicle*, const CarControls&);
 	static void SteerAICarWithPhysicsHeadingForTarget(CVehicle*, CPhysical*, const CVector2D&, const CarControls&);
 	static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle*, const CVector2D&, const CVector2D&, const CarControls&);
-	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
+	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, const CVector2D&, const CVector2D&, const CarControls&);
 	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, const CVector2D&, const BoatControls&);
 	static bool ThisRoadObjectCouldMove(int16);
 	static void ClearInterestingVehicleList();

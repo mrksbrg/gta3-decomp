@@ -347,20 +347,20 @@ StopIfTargetStopped(CVehicle *pVehicle, float targetSpeedX, float targetSpeedY)
 	}
 }
 
-void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, const CVector2D &target, const CVector2D &targetSpeed, const CarControls &controls)
 {
-	*pSwerve = 0.0f;
-	*pAccel = 0.0f;
-	*pBrake = 1.0f;
-	*pHandbrake = true;
-	float distanceToTargetSqr = (CVector2D(targetX, targetY) - pVehicle->GetPosition()).MagnitudeSqr();
+	*controls.pSwerve = 0.0f;
+	*controls.pAccel = 0.0f;
+	*controls.pBrake = 1.0f;
+	*controls.pHandbrake = true;
+	float distanceToTargetSqr = (CVector2D(target.x, target.y) - pVehicle->GetPosition()).MagnitudeSqr();
 	if (distanceToTargetSqr > SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
 		pVehicle->AutoPilot.m_nCarMission = (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP) ?
 			MISSION_BLOCKCAR_CLOSE : MISSION_BLOCKPLAYER_CLOSE;
 		return;
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
-		StopIfTargetStopped(pVehicle, targetSpeedX, targetSpeedY);
+		StopIfTargetStopped(pVehicle, targetSpeed.x, targetSpeed.y);
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 #ifdef FIX_BUGS

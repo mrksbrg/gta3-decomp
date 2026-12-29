@@ -71,8 +71,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarCo
 		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, CVector2D(FindPlayerCoors().x, FindPlayerCoors().y), CVector2D(FindPlayerSpeed().x, FindPlayerSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, FindPlayerCoors().x, FindPlayerCoors().y,
-			FindPlayerSpeed().x, FindPlayerSpeed().y, controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, CVector2D(FindPlayerCoors().x, FindPlayerCoors().y), CVector2D(FindPlayerSpeed().x, FindPlayerSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_GOTOCOORDS_STRAIGHT:
 	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
@@ -92,12 +91,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarCo
 		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y,
-			controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	default:
 		return;
