@@ -170,6 +170,28 @@ PCMCInit()
 	sprintf(path, "%s\\%s", PCCardsPath, PCCardDir[CARD_TWO]);
 	_psCreateFolder(path);
 }
+
+static void
+AddFoundFile(CMemoryCardInfo &card, int32 num, const WIN32_FIND_DATA &fd)
+{
+	SYSTEMTIME st;
+	FileTimeToSystemTime(&fd.ftCreationTime, &st);
+	card.table[num]._Create.Sec = st.wSecond;
+	card.table[num]._Create.Min = st.wMinute;
+	card.table[num]._Create.Hour = st.wHour;
+	card.table[num]._Create.Day = st.wDay;
+	card.table[num]._Create.Month = st.wMonth;
+	card.table[num]._Create.Year = st.wYear;
+	FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
+	card.table[num]._Modify.Sec = st.wSecond;
+	card.table[num]._Modify.Min = st.wMinute;
+	card.table[num]._Modify.Hour = st.wHour;
+	card.table[num]._Modify.Day = st.wDay;
+	card.table[num]._Modify.Month = st.wMonth;
+	card.table[num]._Modify.Year = st.wYear;
+	card.table[num].FileSizeByte = fd.nFileSizeLow;
+	strncpy((char *)card.table[num].EntryName, fd.cFileName, sizeof(card.table[num].EntryName) - 1);
+}
 #endif
 
 CMemoryCardInfo::CMemoryCardInfo(void)
@@ -746,13 +768,7 @@ CMemoryCard::PopulateFileTable(int32 cardID)
 	}
 	do
 	{
-		SYSTEMTIME st;
-		FileTimeToSystemTime(&fd.ftCreationTime, &st);
-		Cards[cardID].table[num]._Create.Sec = st.wSecond;Cards[cardID].table[num]._Create.Min = st.wMinute;Cards[cardID].table[num]._Create.Hour = st.wHour;Cards[cardID].table[num]._Create.Day = st.wDay;Cards[cardID].table[num]._Create.Month = st.wMonth;Cards[cardID].table[num]._Create.Year = st.wYear;
-		FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
-		Cards[cardID].table[num]._Modify.Sec = st.wSecond;Cards[cardID].table[num]._Modify.Min = st.wMinute;Cards[cardID].table[num]._Modify.Hour = st.wHour;Cards[cardID].table[num]._Modify.Day = st.wDay;Cards[cardID].table[num]._Modify.Month = st.wMonth;Cards[cardID].table[num]._Modify.Year = st.wYear;
-		Cards[cardID].table[num].FileSizeByte = fd.nFileSizeLow;
-		strncpy((char *)Cards[cardID].table[num].EntryName, fd.cFileName, sizeof(Cards[cardID].table[num].EntryName) - 1);
+		AddFoundFile(Cards[cardID], num, fd);
 		num++;
 	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
 	FindClose(hFind);
@@ -1982,13 +1998,7 @@ CMemoryCard::LookForRootDirectory(int32 cardID)
 	}
 	do
 	{
-		SYSTEMTIME st;
-		FileTimeToSystemTime(&fd.ftCreationTime, &st);
-		Cards[cardID].table[num]._Create.Sec = st.wSecond;Cards[cardID].table[num]._Create.Min = st.wMinute;Cards[cardID].table[num]._Create.Hour = st.wHour;Cards[cardID].table[num]._Create.Day = st.wDay;Cards[cardID].table[num]._Create.Month = st.wMonth;Cards[cardID].table[num]._Create.Year = st.wYear;
-		FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
-		Cards[cardID].table[num]._Modify.Sec = st.wSecond;Cards[cardID].table[num]._Modify.Min = st.wMinute;Cards[cardID].table[num]._Modify.Hour = st.wHour;Cards[cardID].table[num]._Modify.Day = st.wDay;Cards[cardID].table[num]._Modify.Month = st.wMonth;Cards[cardID].table[num]._Modify.Year = st.wYear;
-		Cards[cardID].table[num].FileSizeByte = fd.nFileSizeLow;
-		strncpy((char *)Cards[cardID].table[num].EntryName, fd.cFileName, sizeof(Cards[cardID].table[num].EntryName) - 1);
+		AddFoundFile(Cards[cardID], num, fd);
 		num++;
 	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
 	FindClose(hFind);
@@ -2195,13 +2205,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 	}
 	do
 	{
-		SYSTEMTIME st;
-		FileTimeToSystemTime(&fd.ftCreationTime, &st);
-		Cards[cardID].table[num]._Create.Sec = st.wSecond;Cards[cardID].table[num]._Create.Min = st.wMinute;Cards[cardID].table[num]._Create.Hour = st.wHour;Cards[cardID].table[num]._Create.Day = st.wDay;Cards[cardID].table[num]._Create.Month = st.wMonth;Cards[cardID].table[num]._Create.Year = st.wYear;
-		FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
-		Cards[cardID].table[num]._Modify.Sec = st.wSecond;Cards[cardID].table[num]._Modify.Min = st.wMinute;Cards[cardID].table[num]._Modify.Hour = st.wHour;Cards[cardID].table[num]._Modify.Day = st.wDay;Cards[cardID].table[num]._Modify.Month = st.wMonth;Cards[cardID].table[num]._Modify.Year = st.wYear;
-		Cards[cardID].table[num].FileSizeByte = fd.nFileSizeLow;
-		strncpy((char *)Cards[cardID].table[num].EntryName, fd.cFileName, sizeof(Cards[cardID].table[num].EntryName) - 1);
+		AddFoundFile(Cards[cardID], num, fd);
 		num++;
 	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
 	FindClose(hFind);
