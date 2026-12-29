@@ -267,3 +267,4 @@ lap1-261,src/skel/win/winInput.cpp,function _InputTranslateKey,2026-12-29 07:42,
 lap1-262,src/core/FrontendList.cpp,function PageUpByKey,2026-12-29 07:46,712d097b09,9.09,2,2026-12-29 07:49,cfe79a74cc,9.38,kept
 lap1-263,src/core/FrontendList.cpp,function CMenuManager::GoToFirstRowByKey,2026-12-29 07:51,59c326a17f,9.38,2,2026-12-29 07:54,a550235e79,10.0,kept
 lap1-264,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-29 07:58,4349a9f391,8.04,11,2026-12-29 08:18,21d334c813,8.75,kept
+lap1-265,src/skel/win/win.cpp,function WinMain,2026-12-29 08:19,bb966958fe,5.44,,,,,open
