@@ -648,6 +648,17 @@ LeaveRightSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+LeaveLeftSide(CPed *ped, CVehicle *veh, const CVector &vehDist)
+{
+	if (DotProduct(veh->GetRight(), ped->GetForward()) > 0.0f
+		&& DotProduct(vehDist, veh->m_vecMoveSpeed) > 0.0f) {
+		ped->SetEvasiveStep(veh, 1);
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -729,10 +740,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 					vehRightVecAndSpeedDotProd = DotProduct(-1.0f * collidingVeh->GetRight(), collidingVeh->m_vecMoveSpeed);
 
 					if (collidingVehSpeedSqr > 1.0f / 100.0f && vehRightVecAndSpeedDotProd < 0.1f) {
-						if (DotProduct(collidingVeh->GetRight(), GetForward()) > 0.0f
-							&& DotProduct(vehDist, collidingVeh->m_vecMoveSpeed) > 0.0f) {
-							SetEvasiveStep(collidingVeh, 1);
-						}
+						LeaveLeftSide(this, collidingVeh, vehDist);
 					}
 				}
 			} else {
