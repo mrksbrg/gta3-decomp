@@ -215,6 +215,16 @@ DrawBloodPool(CPed *ped, uint32 timeSinceDeath)
 	}
 }
 
+static void
+UpdatePanicCounter(CPed *ped)
+{
+	if (!ped->IsPedInControl() || ped->m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= ped->m_fDistanceTravelled
+		|| (ped->m_nStoredMoveState != PEDMOVE_WALK && ped->m_nStoredMoveState != PEDMOVE_RUN && ped->m_nStoredMoveState != PEDMOVE_SPRINT))
+		ped->m_panicCounter = 0;
+	else if (ped->m_panicCounter < 50)
+		++ped->m_panicCounter;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -282,11 +292,7 @@ CPed::ProcessControl(void)
 			}
 		}
 
-		if (!IsPedInControl() || m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= m_fDistanceTravelled
-			|| (m_nStoredMoveState != PEDMOVE_WALK && m_nStoredMoveState != PEDMOVE_RUN && m_nStoredMoveState != PEDMOVE_SPRINT))
-			m_panicCounter = 0;
-		else if (m_panicCounter < 50)
-			++m_panicCounter;
+		UpdatePanicCounter(this);
 
 		if (m_fHealth <= 1.0f && m_nPedState <= PED_STATES_NO_AI && !bIsInTheAir && !bIsLanding)
 			SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
