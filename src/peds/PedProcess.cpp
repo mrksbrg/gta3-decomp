@@ -292,6 +292,20 @@ IsLookingLeftInCar(void)
 		&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT;
 }
 
+static void
+HoldHandsUp(CPed *ped)
+{
+	if (ped->m_pedStats->m_temper <= 50) {
+		if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSCOWER)) {
+			CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER);
+			ped->Say(SOUND_PED_HANDS_COWER);
+		}
+	} else if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSUP)) {
+		CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP);
+		ped->Say(SOUND_PED_HANDS_UP);
+	}
+}
+
 static bool
 ActInState(CPed *ped)
 {
@@ -467,15 +481,7 @@ ActInState(CPed *ped)
 			ped->Die();
 			break;
 		case PED_HANDS_UP:
-			if (ped->m_pedStats->m_temper <= 50) {
-				if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSCOWER)) {
-					CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER);
-					ped->Say(SOUND_PED_HANDS_COWER);
-				}
-			} else if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSUP)) {
-				CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP);
-				ped->Say(SOUND_PED_HANDS_UP);
-			}
+			HoldHandsUp(ped);
 			break;
 		default: break;
 	}
