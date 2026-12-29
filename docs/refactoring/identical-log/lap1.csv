@@ -2183,3 +2183,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,TurnSteeringWheel,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: DriveInCar differs
 2026-12-29,,E,GetSpeedTowardsPed,src/peds/PedCollisions.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollisions.cpp: GetSpeedTowardsPed differs
 2026-12-29,,G,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SeekCar,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCar.cpp: GoToCar is new; CPed::SeekCar differs; CPed::SeekCar is gone

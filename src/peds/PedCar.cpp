@@ -285,6 +285,25 @@ IsNoDoorFound(const CVector &dest)
 	return dest.x == 0.0f && dest.y == 0.0f;
 }
 
+static void
+GoToCar(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	bool foundBetterPosToSeek = ped->PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
+	ped->m_vecSeekPos = dest;
+	float distToDestSqr = (ped->m_vecSeekPos - ped->GetPosition()).MagnitudeSqr();
+	SetPaceToCar(ped, vehToSeek, distToDestSqr);
+
+	UpdateEnteringSeekedCar(ped, vehToSeek, distToDestSqr);
+
+	// Arrived to the car
+	if (!ped->Seek())
+		return;
+
+	if (!foundBetterPosToSeek && IsAtHeightOf(ped->GetPosition(), dest)) {
+		EnterReachedVehicle(ped, vehToSeek);
+	}
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -313,20 +332,7 @@ CPed::SeekCar(void)
 			return;
 		}
 	}
-	bool foundBetterPosToSeek = PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
-	m_vecSeekPos = dest;
-	float distToDestSqr = (m_vecSeekPos - GetPosition()).MagnitudeSqr();
-	SetPaceToCar(this, vehToSeek, distToDestSqr);
-
-	UpdateEnteringSeekedCar(this, vehToSeek, distToDestSqr);
-
-	// Arrived to the car
-	if (!Seek())
-		return;
-
-	if (!foundBetterPosToSeek && IsAtHeightOf(GetPosition(), dest)) {
-		EnterReachedVehicle(this, vehToSeek);
-	}
+	GoToCar(this, vehToSeek, dest);
 }
 
 static bool
