@@ -334,3 +334,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,V,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullEntityVisibility.cpp,refused,19.44.35215,d06a7ceb3560,src/core/ZoneCullEntityVisibility.cpp:58 is outside functions and no plain declaration: struct GridOnBox
 2026-12-29,,E,IsBoxInsideZone,src/core/ZoneCullEntityVisibility.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,G,CMenuManager::PrintControlsOfAction,src/core/FrontendControllerSetup.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullEntityVisibility.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ZoneCullEntityVisibility.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
