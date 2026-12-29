@@ -555,6 +555,18 @@ FindStuckAnim(CPed *ped)
 	return animAssoc;
 }
 
+static void
+EndStuckAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc->IsPartial()) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	} else {
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 4.0f);
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -604,13 +616,7 @@ CPed::Wait(void)
 			animAssoc = FindStuckAnim(this);
 
 			if (animAssoc) {
-				if (animAssoc->IsPartial()) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				} else {
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-				}
+				EndStuckAnim(this, animAssoc);
 
 				if (animAssoc->animId == ANIM_STD_TURN180) {
 					m_fRotationCur = CGeneral::LimitRadianAngle(PI + m_fRotationCur);
