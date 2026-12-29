@@ -282,28 +282,16 @@ IsOutOfAction(CPlayerPed *player)
 	return false;
 }
 
-bool
-ActByState(CPlayerPed *player, CPad *padUsed)
+static bool
+ActOnTheWay(CPlayerPed *player, CPad *padUsed)
 {
 	switch (player->m_nPedState) {
-		case PED_NONE:
-		case PED_IDLE:
-		case PED_FLEE_POS:
-		case PED_FLEE_ENTITY:
-		case PED_ATTACK:
-		case PED_FIGHT:
-		case PED_AIM_GUN:
-			MoveAndAttackOnFoot(player, padUsed);
-			break;
 		case PED_SEEK_ENTITY:
 			player->m_vecSeekPos = player->m_pSeekTarget->GetPosition();
 
 			// fall through
 		case PED_SEEK_POS:
 			WalkToSeekPos(player);
-			break;
-		case PED_SNIPER_MODE:
-			ControlFirstPersonWeapon(player, padUsed);
 			break;
 		case PED_SEEK_CAR:
 		case PED_SEEK_IN_BOAT:
@@ -316,6 +304,38 @@ ActByState(CPlayerPed *player, CPad *padUsed)
 
 			// This has been added later it seems
 			return false;
+		default:
+			break;
+	}
+	return true;
+}
+
+static bool
+ActInFight(CPlayerPed *player, CPad *padUsed)
+{
+	switch (player->m_nPedState) {
+		case PED_NONE:
+		case PED_IDLE:
+		case PED_FLEE_POS:
+		case PED_FLEE_ENTITY:
+		case PED_ATTACK:
+		case PED_FIGHT:
+		case PED_AIM_GUN:
+			MoveAndAttackOnFoot(player, padUsed);
+			break;
+		default:
+			return ActOnTheWay(player, padUsed);
+	}
+	return true;
+}
+
+bool
+ActByState(CPlayerPed *player, CPad *padUsed)
+{
+	switch (player->m_nPedState) {
+		case PED_SNIPER_MODE:
+			ControlFirstPersonWeapon(player, padUsed);
+			break;
 		case PED_FALL:
 		case PED_GETUP:
 		case PED_ENTER_TRAIN:
@@ -331,7 +351,7 @@ ActByState(CPlayerPed *player, CPad *padUsed)
 			BeDraggedWhenArrested(player);
 			break;
 		default:
-			break;
+			return ActInFight(player, padUsed);
 	}
 	return true;
 }

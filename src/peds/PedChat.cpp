@@ -146,6 +146,21 @@ IsHeardAtCameraSpeed(uint16 audio)
 }
 
 static bool
+ChooseSoundOfHitPlayer(uint16 &audio)
+{
+	switch (audio) {
+		case SOUND_PED_BULLET_HIT:
+		case SOUND_PED_CAR_JACKED:
+		case SOUND_PED_DEFEND:
+			audio = SOUND_PED_HIT;
+			break;
+		default:
+			return false;
+	}
+	return true;
+}
+
+static bool
 ChoosePlayerSound(uint16 &audio)
 {
 	switch (audio) {
@@ -156,13 +171,8 @@ ChoosePlayerSound(uint16 &audio)
 		case SOUND_PED_HIT:
 		case SOUND_PED_LAND:
 			break;
-		case SOUND_PED_BULLET_HIT:
-		case SOUND_PED_CAR_JACKED:
-		case SOUND_PED_DEFEND:
-			audio = SOUND_PED_HIT;
-			break;
 		default:
-			return false;
+			return ChooseSoundOfHitPlayer(audio);
 	}
 	return true;
 }

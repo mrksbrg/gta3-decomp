@@ -149,3 +149,26 @@ win-306,src/core/FrontendTriggers.h,function DisplayWarningControllerMsg,2026-12
 win-307,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerInCar,2026-12-29 20:10,ab916b871f,5.79,4,2026-12-29 20:16,570856643d,5.9,kept
 win-308,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerOnFoot,2026-12-29 20:17,17afd72131,5.9,4,2026-12-29 20:23,e485eb2e71,5.82,undone
 win-309,src/core/FrontendTriggers.h,function SetRandomActiveTextlineColor,2026-12-29 20:24,228c8ebdff,5.9,2,2026-12-29 20:27,b4b54e5f9e,6.2,kept
+win-330,src/audio/AudioLogicPedCommentSfx.cpp,function cAudioManager::GetPedCommentSfx,2026-12-29 19:07,209488a913,7.87,1,2026-12-29 19:19,3f40e7c1c2,9.53,kept
+win-331,src/audio/AudioLogicPedTalkGang.cpp,function cAudioManager::GetDiabloTalkSfx,2026-12-29 19:20,c3a806dd5e,9.09,1,2026-12-29 19:21,620754acab,9.38,kept
+win-332,src/objects/ParticleObjectUpdate.cpp,function EmitParticles,2026-12-29 19:22,1ee75549d7,9.63,1,2026-12-29 19:24,dd6a69d9b6,10.0,kept
+win-333,src/peds/PedChat.cpp,function ChoosePlayerSound,2026-12-29 19:25,b6ed26f0da,9.68,1,2026-12-29 19:26,aee92c0faa,10.0,kept
+win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27,f4a0003258,9.58,1,2026-12-29 19:29,8948eeab8d,10.0,kept
+win-335,src/audio/AudioEntities.cpp,function DestroyGameCreatedEntity,2026-12-29 19:30,8859d0431b,9.68,1,2026-12-29 19:31,25979a622b,10.0,kept
+win-336,src/weapons/ExplosionUpdate.cpp,function CExplosion::DoEffectsOfType,2026-12-29 19:32,01beda10bc,9.66,0,2026-12-29 19:33,9f0959f31c,9.66,undone
+win-337,src/renderer/EntityLights.cpp,function FindLightState,2026-12-29 19:34,00839d7121,9.44,1,2026-12-29 19:35,fc45ddbcea,9.68,kept
+win-338,src/core/FrontendOptionValues.cpp,function ChangeValueOfOption,2026-12-29 19:36,2c8558a4c7,9.36,1,2026-12-29 19:38,82e0c58167,9.68,kept
+win-339,src/peds/PopulationAddPed.cpp,function CPopulation::AddPed,2026-12-29 19:39,7a4a98391e,9.5,1,2026-12-29 19:42,4d01a245ca,9.68,kept
+win-340,src/objects/ParticleObjectAdd.cpp,function SetEffectOfType,2026-12-29 19:43,0c200b7dfd,9.07,1,2026-12-29 19:44,eb213c068b,9.38,kept
+win-341,src/peds/PlayerProcessStates.cpp,function ActByState,2026-12-29 19:45,3b34e8e6b3,9.28,1,2026-12-29 19:46,347dff29a9,9.39,kept
+win-342,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:47,636181b951,9.66,0,2026-12-29 19:48,5c1c1ebe49,9.66,undone
+win-343,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:51,795ae5ee48,9.66,1,2026-12-29 19:53,7a66066ec6,10.0,kept
+win-344,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 19:54,e4b7458e2b,9.68,1,2026-12-29 19:58,6e70983439,9.68,undone
+win-345,src/save/PCSave.cpp,function C_PcSave::PopulateSlotInfo,2026-12-29 19:58,3e028d5b12,9.22,2,2026-12-29 20:04,8e7933db6d,8.85,undone
+win-346,src/core/StreamingConvertObject.cpp,function CStreaming::ConvertBufferToObject,2026-12-29 20:04,355347cd31,9.36,0,2026-12-29 20:09,537b46c759,9.36,undone
+win-347,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-12-29 20:10,2b46297812,8.25,0,2026-12-29 20:11,419865e288,8.25,undone
+win-348,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 20:12,2aa7df422d,9.68,2,2026-12-29 20:16,477fe66127,10.0,kept
+win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
+win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
+win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,2026-12-29 20:20,dc6ef026fc,9.68,1,2026-12-29 20:21,7fce7e1821,10.0,kept
+win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,,,,,open

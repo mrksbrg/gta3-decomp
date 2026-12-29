@@ -146,7 +146,7 @@ MakeGunFlash(CParticleObject *pobj)
 }
 
 static void
-SetEffectOfType(CParticleObject *pobj, uint16 type)
+SetEffectOfSteam(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
 	{
@@ -174,32 +174,14 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 			break;
 		}
 		
-		case POBJECT_DARK_SMOKE:
-		{
-			MakeSteam(pobj);
-			pobj->m_Color            = CRGBA(16, 16, 16, 255);
-			break;
-		}
-		
-		case POBJECT_FIRE_HYDRANT:
-		{
-			OpenHydrant(pobj);
-			break;
-		}
-		
-		case POBJECT_CAR_WATER_SPLASH:
-		case POBJECT_PED_WATER_SPLASH:
-		{
-			MakeWaterSplash(pobj);
-			break;
-		}
-		
-		case POBJECT_SPLASHES_AROUND:
-		{
-			MakeSplashesAround(pobj);
-			break;
-		}
-		
+	}
+}
+
+static void
+SetEffectOfFire(CParticleObject *pobj, uint16 type)
+{
+	switch ( type )
+	{
 		case POBJECT_SMALL_FIRE:
 		{
 			MakeFire(pobj, 2);
@@ -209,18 +191,6 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		case POBJECT_BIG_FIRE:
 		{
 			MakeFire(pobj, 4);
-			break;
-		}
-		
-		case POBJECT_DRY_ICE:
-		{
-			MakeDryIce(pobj, PARTICLE_SMOKE);
-			break;
-		}
-		
-		case POBJECT_DRY_ICE_SLOWMOTION:
-		{
-			MakeDryIce(pobj, PARTICLE_SMOKE_SLOWMOTION);
 			break;
 		}
 		
@@ -235,14 +205,6 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 #endif
 			pobj->m_nCreationChance  = 2;
 			pobj->m_fRandVal         = 0.01f;
-			break;
-		}
-		
-		case POBJECT_SMOKE_TRAIL:
-		{
-			pobj->m_ParticleType     = PARTICLE_FIREBALL_SMOKE;
-			SetEffectRate(pobj, 1, 1, 2);
-			pobj->m_fRandVal         = 0.02f;
 			break;
 		}
 		
@@ -262,6 +224,74 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 			break;
 		}
 		
+		default:
+			SetEffectOfSteam(pobj, type);
+			break;
+	}
+}
+
+static void
+SetEffectOfWater(CParticleObject *pobj, uint16 type)
+{
+	switch ( type )
+	{
+		case POBJECT_FIRE_HYDRANT:
+		{
+			OpenHydrant(pobj);
+			break;
+		}
+		
+		case POBJECT_CAR_WATER_SPLASH:
+		case POBJECT_PED_WATER_SPLASH:
+		{
+			MakeWaterSplash(pobj);
+			break;
+		}
+		
+		case POBJECT_SPLASHES_AROUND:
+		{
+			MakeSplashesAround(pobj);
+			break;
+		}
+		
+		default:
+			SetEffectOfFire(pobj, type);
+			break;
+	}
+}
+
+static void
+SetEffectOfType(CParticleObject *pobj, uint16 type)
+{
+	switch ( type )
+	{
+		case POBJECT_DARK_SMOKE:
+		{
+			MakeSteam(pobj);
+			pobj->m_Color            = CRGBA(16, 16, 16, 255);
+			break;
+		}
+		
+		case POBJECT_DRY_ICE:
+		{
+			MakeDryIce(pobj, PARTICLE_SMOKE);
+			break;
+		}
+		
+		case POBJECT_DRY_ICE_SLOWMOTION:
+		{
+			MakeDryIce(pobj, PARTICLE_SMOKE_SLOWMOTION);
+			break;
+		}
+		
+		case POBJECT_SMOKE_TRAIL:
+		{
+			pobj->m_ParticleType     = PARTICLE_FIREBALL_SMOKE;
+			SetEffectRate(pobj, 1, 1, 2);
+			pobj->m_fRandVal         = 0.02f;
+			break;
+		}
+		
 		case POBJECT_EXPLOSION_ONCE:
 		{
 			pobj->m_ParticleType     = PARTICLE_EXPLOSION_LARGE;
@@ -276,6 +306,9 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 			MakeGunFlash(pobj);
 			break;
 		}
+		default:
+			SetEffectOfWater(pobj, type);
+			break;
 	}
 }
 
