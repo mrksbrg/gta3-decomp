@@ -92,6 +92,14 @@ ChooseFoundPed(const NearPeds &found, CPed *&currentPed, PedOnGroundState &state
 	}
 }
 
+static void
+RememberPedInReach(bool inReach, CPed *currentPed, PedState currentPedState, NearPeds &found)
+{
+	if (inReach) {
+		RememberPedOnGround(currentPed, currentPedState, found);
+	}
+}
+
 PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -120,9 +128,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		currentPedState = currentPed->m_nPedState;
 
 		if (currentPed->OnGroundOrGettingUp()) {
-			if (LiesInReach(angleDiff, distance)) {
-				RememberPedOnGround(currentPed, currentPedState, found);
-			}
+			RememberPedInReach(LiesInReach(angleDiff, distance), currentPed, currentPedState, found);
 		} else if (IsInReachOfKick(angleDiff, distance)) {
 
 			// Either this condition or below one was probably returning 4 early in development. See Fight().
