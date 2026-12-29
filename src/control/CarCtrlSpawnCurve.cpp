@@ -45,6 +45,19 @@ FindPlaceBetweenLinks(CAutomobile *pVehicle, const CCurvePoints &points, const D
 	);
 }
 
+#ifdef FIX_BUGS
+static void
+SetTimeForCurve(CAutomobile *pVehicle, CVector *positionOnCurrentLink, CVector *positionOnNextLink, const DirectionsOfLinks &directions)
+{
+	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+		positionOnCurrentLink,
+		positionOnNextLink,
+		CVector2D(directions.directionCurrentLinkX, directions.directionCurrentLinkY),
+		CVector2D(directions.directionNextLinkX, directions.directionNextLinkY)
+	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+}
+#endif
+
 void
 FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &positionIncludingCurve, CVector &directionIncludingCurve)
 {
@@ -78,12 +91,7 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
 		directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 		/* We want to make a path between two links that may not have the same forward directions a curve. */
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
-			&positionOnCurrentLinkIncludingLane,
-			&positionOnNextLinkIncludingLane,
-			CVector2D(directionCurrentLinkX, directionCurrentLinkY),
-			CVector2D(directionNextLinkX, directionNextLinkY)
-		) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+		SetTimeForCurve(pVehicle, &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane, { directionCurrentLinkX, directionCurrentLinkY, directionNextLinkX, directionNextLinkY });
 		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
 			(uint32)((0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 	}
