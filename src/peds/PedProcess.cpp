@@ -653,14 +653,22 @@ IsMovingOnGround(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+NeedsPhysics(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->bIsStanding || IsMovingOnGround(ped)
+		|| ped->m_nPedState == PED_JUMP
+		|| ped->bIsInTheAir
+		|| ped->m_pCurrentPhysSurface;
+}
+#endif
+
 static void
 ProcessPhysics(CPed *ped)
 {
 #ifdef VC_PED_PORTS
-	if (ped->IsPlayer() || !ped->bIsStanding || IsMovingOnGround(ped)
-		|| ped->m_nPedState == PED_JUMP
-		|| ped->bIsInTheAir
-		|| ped->m_pCurrentPhysSurface) {
+	if (NeedsPhysics(ped)) {
 
 		ped->CPhysical::ProcessControl();
 	} else {
