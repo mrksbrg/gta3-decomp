@@ -579,6 +579,25 @@ LeavesBloodWhenDead(CPed *ped)
 #endif
 }
 
+static void
+UpdateDeadPed(CPed *ped)
+{
+	ped->DeadPedMakesTyresBloody();
+	if (LeavesBloodWhenDead(ped)) {
+		SpreadBloodOfDeadPed(ped);
+	}
+	if (ped->ServiceTalkingWhenDead())
+		ped->ServiceTalking();
+
+#ifdef VC_PED_PORTS
+	if (ped->bIsInWater) {
+		ped->bIsStanding = false;
+		ped->bWasStanding = false;
+		ped->CPhysical::ProcessControl();
+	}
+#endif
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -607,20 +626,7 @@ CPed::ProcessControl(void)
 
 	if (m_nPedState != PED_ARRESTED) {
 		if (m_nPedState == PED_DEAD) {
-			DeadPedMakesTyresBloody();
-			if (LeavesBloodWhenDead(this)) {
-				SpreadBloodOfDeadPed(this);
-			}
-			if (ServiceTalkingWhenDead())
-				ServiceTalking();
-
-#ifdef VC_PED_PORTS
-			if (bIsInWater) {
-				bIsStanding = false;
-				bWasStanding = false;
-				CPhysical::ProcessControl();
-			}
-#endif
+			UpdateDeadPed(this);
 			return;
 		}
 
