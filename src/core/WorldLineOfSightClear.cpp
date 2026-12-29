@@ -23,6 +23,13 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+IsSectorClear(int x, int y, const CColLine &line, const CSightChecks &checks)
+{
+	return CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
+	                                           checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects);
+}
+
 struct CSectorColumn
 {
 	int x;
@@ -36,8 +43,7 @@ IsColumnClearUpwards(const CSectorColumn &column, const CColLine &line, const CS
 	int y;
 
 	for(y = column.y1; y <= column.y2; y++)
-		if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
-		                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
+		if(!IsSectorClear(column.x, y, line, checks))
 			return false;
 
 	return true;
@@ -49,8 +55,7 @@ IsColumnClearDownwards(const CSectorColumn &column, const CColLine &line, const 
 	int y;
 
 	for(y = column.y1; y >= column.y2; y--)
-		if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(column.x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
-		                                        checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects))
+		if(!IsSectorClear(column.x, y, line, checks))
 			return false;
 
 	return true;
