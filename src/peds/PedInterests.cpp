@@ -249,16 +249,16 @@ LikesIceCream(CPed *ped)
 	return ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
 }
 
+static bool
+HasTimeToLookAround(CPed *ped)
+{
+	return ped->IsPedInControl() && ped->m_objective == OBJECTIVE_NONE && ped->CharCreatedBy != MISSION_CHAR;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
-	if (!IsPedInControl())
-		return;
-
-	if (m_objective != OBJECTIVE_NONE)
-		return;
-
-	if (CharCreatedBy == MISSION_CHAR)
+	if (!HasTimeToLookAround(this))
 		return;
 
 	LookForSexyPeds();
