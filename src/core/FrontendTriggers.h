@@ -446,6 +446,36 @@ ShowSaved(void)
 	pActiveMenuPage = &MenuPageSaveZone_Message;
 }
 
+static void
+ShowSaveError(void)
+{
+	TheMemoryCard.PopulateErrorMessage();
+	
+	wchar *error = TheText.Get("FESZ_SR"); // Save Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+	
+	switch ( TheMemoryCard.GetError() )
+	{
+		case CMemoryCard::ERR_WRITEFULLDEVICE:
+		case CMemoryCard::ERR_DIRFULLDEVICE:
+		case CMemoryCard::ERR_SAVEFAILED:
+		{
+			error = TheMemoryCard.GetErrorMessage();
+			break;
+		}
+	}
+	
+	if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
+	
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(120.0f), YF(30.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	
+	MenuPageSaveZone_Message.ActivatePage();
+	pActiveMenuPage = &MenuPageSaveZone_Message;
+}
+
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -486,31 +516,7 @@ TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 				}
 				else
 				{
-					TheMemoryCard.PopulateErrorMessage();
-					
-					wchar *error = TheText.Get("FESZ_SR"); // Save Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-					
-					switch ( TheMemoryCard.GetError() )
-					{
-						case CMemoryCard::ERR_WRITEFULLDEVICE:
-						case CMemoryCard::ERR_DIRFULLDEVICE:
-						case CMemoryCard::ERR_SAVEFAILED:
-						{
-							error = TheMemoryCard.GetErrorMessage();
-							break;
-						}
-					}
-					
-					if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
-					
-					MenuSaveZoneMSG_1.m_numTexts = 0;
-					MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
-					
-					MenuSaveZoneMSG_2.m_numOptions = 0;
-					MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(120.0f), YF(30.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-					
-					MenuPageSaveZone_Message.ActivatePage();
-					pActiveMenuPage = &MenuPageSaveZone_Message;
+					ShowSaveError();
 				}
 			}
 		}
@@ -539,31 +545,7 @@ TriggerSaveZone_SaveGame(CMenuMultiChoiceTriggered *widget)
 			}
 			else
 			{
-				TheMemoryCard.PopulateErrorMessage();
-				
-				wchar *error = TheText.Get("FESZ_SR"); // Save Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				
-				switch ( TheMemoryCard.GetError() )
-				{
-					case CMemoryCard::ERR_WRITEFULLDEVICE:
-					case CMemoryCard::ERR_DIRFULLDEVICE:
-					case CMemoryCard::ERR_SAVEFAILED:
-					{
-						error = TheMemoryCard.GetErrorMessage();
-						break;
-					}
-				}
-				
-				if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
-				
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(120.0f), YF(30.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-				
-				MenuPageSaveZone_Message.ActivatePage();
-				pActiveMenuPage = &MenuPageSaveZone_Message;
+				ShowSaveError();
 			}
 		}
 	}
