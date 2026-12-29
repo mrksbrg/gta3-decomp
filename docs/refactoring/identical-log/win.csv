@@ -292,3 +292,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
 2026-12-29,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGenProcess.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarGenProcess.cpp: CCarGenerator::DoInternalProcessing differs; __real@42c80000 is new
+2026-12-29,,P,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is gone
+2026-12-29,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/ProjectileAdd.cpp: CProjectileInfo::AddProjectile differs
+2026-12-29,,G,CMessages::AddToPreviousBriefArray,src/text/MessageText.cpp,identical,19.44.35215,d06a7ceb3560,

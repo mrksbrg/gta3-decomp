@@ -108,8 +108,9 @@ CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, in
 {
 	int32 i = 0;
 	for (i = 0; i < NUMPREVIOUSBRIEFS && PreviousBriefs[i].m_pText != nil; i++) {
-		if (HasSameFirstNumbers(n1, n2, n3, i)
-			&& HasSameMiddleNumbers(n4, n5, i)
+		if (!HasSameFirstNumbers(n1, n2, n3, i))
+			continue;
+		if (HasSameMiddleNumbers(n4, n5, i)
 			&& HasSameTextAndLastNumber(text, n6, string, i))
 			return;
 	}
