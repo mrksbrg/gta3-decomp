@@ -319,3 +319,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,Idle,src/core/mainEvents.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,D,AppEventHandler,src/core/mainEvents.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,Idle,src/core/mainEvents.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/mainEvents.cpp:549 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef ASPECT_RATIO_SCALE. Other settings do not prove it either: 127 combinations of ASPECT_RATIO_SCALE, FIX_BUGS, GTA_PC, PS2_MENU, PS2_SAVE_DIALOG, REPLAY_HARNESS, RW_GL3: more than 64"
+2026-12-29,,G,cAudioManager::GetCopTalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicPedTalk.cpp: cAudioManager::GetCopTalkSfx differs
+2026-12-29,,G,cAudioManager::GetSwatTalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicPedTalk.cpp: cAudioManager::GetSwatTalkSfx differs
+2026-12-29,,G,cAudioManager::GetFBITalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicPedTalk.cpp: cAudioManager::GetFBITalkSfx differs
+2026-12-29,,G,cAudioManager::GetArmyTalkSfx,src/audio/AudioLogicPedTalk.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/AudioLogicPedTalk.cpp: cAudioManager::GetArmyTalkSfx differs
