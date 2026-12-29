@@ -139,6 +139,16 @@ StartWanderingOnFoot(CPed *ped)
 	}
 }
 
+static void
+StopIdleBigGunAnim(CPed *ped)
+{
+	CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_BIGGUN);
+	if(idleAssoc) {
+		idleAssoc->blendDelta = -8.0f;
+		idleAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -417,11 +427,7 @@ CPed::ProcessControl(void)
 				Wait();
 
 			if (m_nPedState != PED_IDLE) {
-				CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
-				if(idleAssoc) {
-					idleAssoc->blendDelta = -8.0f;
-					idleAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				}
+				StopIdleBigGunAnim(this);
 			}
 
 #ifdef CANCELLABLE_CAR_ENTER
