@@ -442,13 +442,19 @@ SelectRowOfList(CMenuManager *menu, int32 row)
 }
 
 void
+CMenuManager::ShowRowsOfListFrom(int32 row)
+{
+	if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
+		m_nFirstVisibleRowOnList = row;
+	}
+}
+
+void
 CMenuManager::GoToFirstRowByKey(void)
 {
 	if (CPad::GetPad(0)->GetHome()) {
 		LeaveMouseForList(this);
-		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-			m_nFirstVisibleRowOnList = 0;
-		}
+		ShowRowsOfListFrom(0);
 		SelectRowOfList(this, 0);
 	}
 }
@@ -458,9 +464,7 @@ CMenuManager::GoToLastRowByKey(void)
 {
 	if (CPad::GetPad(0)->GetEnd()) {
 		LeaveMouseForList(this);
-		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-			m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
-		}
+		ShowRowsOfListFrom(m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN);
 		SelectRowOfList(this, m_nTotalListRow - 1);
 	}
 }
