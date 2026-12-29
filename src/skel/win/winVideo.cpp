@@ -360,6 +360,14 @@ IsBetterFit(RwInt32 value, RwInt32 best, RwInt32 wanted)
 	return value >= best && value <= wanted;
 }
 
+static bool
+IsBetterMode(const RwVideoMode &vm, RwInt32 bestWidth, RwInt32 bestHeight, RwInt32 bestDepth)
+{
+	return IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
+		IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
+		IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth);
+}
+
 static RwInt32
 FindBestFullscreenMode(RwVideoMode &vm)
 {
@@ -373,9 +381,7 @@ FindBestFullscreenMode(RwVideoMode &vm)
 		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)) {
 			bestWndMode = GcurSelVM;
 		// try the largest one that isn't larger than what we wanted
-		} else if (IsBetterFit(vm.width, bestWidth, FrontEndMenuManager.m_nPrefsWidth) &&
-				IsBetterFit(vm.height, bestHeight, FrontEndMenuManager.m_nPrefsHeight) &&
-				IsBetterFit(vm.depth, bestDepth, FrontEndMenuManager.m_nPrefsDepth)){
+		} else if (IsBetterMode(vm, bestWidth, bestHeight, bestDepth)){
 			bestWidth = vm.width;
 			bestHeight = vm.height;
 			bestDepth = vm.depth;
