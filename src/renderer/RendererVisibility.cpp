@@ -227,13 +227,10 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			// it since what we really want is the other one.
 			request = false;
 		}
-	}else{
-		if (mi->GetModelType() != MITYPE_SIMPLE) {
-			return SetupClumpVisibility(ent);
-		}
-		if(IsTemporaryObject(ent)){
-			return SetupTemporaryObject(ent);
-		}
+	}else if (mi->GetModelType() != MITYPE_SIMPLE) {
+		return SetupClumpVisibility(ent);
+	}else if(IsTemporaryObject(ent)){
+		return SetupTemporaryObject(ent);
 	}
 
 	// Simple ModelInfo
