@@ -363,6 +363,85 @@ LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
 	}
 }
 
+// returns true when the ped is to be removed
+static bool
+DriveInCar(CPed *ped)
+{
+	if (!ped->m_pMyVehicle) {
+		ped->bInVehicle = false;
+		ped->FlagToDestroyWhenNextProcessed();
+		return true;
+	}
+
+	if (IsPassengerOrInBoat(ped)) {
+		ped->LookForSexyPeds();
+		ped->LookForSexyCars();
+		return false;
+	}
+
+	if (HasNoSteeringAnim(ped)) {
+		return false;
+	}
+
+	CPad* pad = CPad::GetPad(0);
+
+#ifdef CAR_AIRBREAK
+	FlyWithCar(ped, pad);
+#endif
+	float steerAngle = ped->m_pMyVehicle->m_fSteerAngle;
+	CAnimBlendAssociation *lDriveAssoc;
+	CAnimBlendAssociation *rDriveAssoc;
+	CAnimBlendAssociation *lbAssoc;
+	CAnimBlendAssociation *sitAssoc;
+	if (ped->m_pMyVehicle->bLowVehicle) {
+		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO);
+
+		if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
+			return false;
+		}
+
+		lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
+		lbAssoc = nil;
+		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
+	} else {
+		sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
+
+		if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
+			return false;
+		}
+
+		lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
+		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
+		lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
+
+		if (lbAssoc &&
+			IsLookingLeftInCar()) {
+			lbAssoc->blendDelta = -1000.0f;
+		}
+	}
+
+	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
+
+	if (ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc) {
+		if (steerAngle == 0.0f || driveByAssoc) {
+			if (lDriveAssoc)
+				lDriveAssoc->blendAmount = 0.0f;
+			if (rDriveAssoc)
+				rDriveAssoc->blendAmount = 0.0f;
+
+		} else {
+			TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
+		}
+
+		if (lbAssoc)
+			lbAssoc->blendDelta = -4.0f;
+	} else {
+
+		LookBehindInCar(ped, lbAssoc);
+	}
+	return false;
+}
+
 static bool
 ActInState(CPed *ped)
 {
@@ -435,81 +514,7 @@ ActInState(CPed *ped)
 			ped->ExitTrain();
 			break;
 		case PED_DRIVING:
-		{
-			if (!ped->m_pMyVehicle) {
-				ped->bInVehicle = false;
-				ped->FlagToDestroyWhenNextProcessed();
-				return true;
-			}
-
-			if (IsPassengerOrInBoat(ped)) {
-				ped->LookForSexyPeds();
-				ped->LookForSexyCars();
-				break;
-			}
-
-			if (HasNoSteeringAnim(ped)) {
-				break;
-			}
-
-			CPad* pad = CPad::GetPad(0);
-
-#ifdef CAR_AIRBREAK
-			FlyWithCar(ped, pad);
-#endif
-			float steerAngle = ped->m_pMyVehicle->m_fSteerAngle;
-			CAnimBlendAssociation *lDriveAssoc;
-			CAnimBlendAssociation *rDriveAssoc;
-			CAnimBlendAssociation *lbAssoc;
-			CAnimBlendAssociation *sitAssoc;
-			if (ped->m_pMyVehicle->bLowVehicle) {
-				sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO);
-
-				if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
-					break;
-				}
-
-				lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
-				lbAssoc = nil;
-				rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
-			} else {
-				sitAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
-
-				if (!sitAssoc || sitAssoc->blendAmount < 1.0f) {
-					break;
-				}
-
-				lDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
-				rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
-				lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
-
-				if (lbAssoc &&
-					IsLookingLeftInCar()) {
-					lbAssoc->blendDelta = -1000.0f;
-				}
-			}
-
-			CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
-
-			if (ped->m_pMyVehicle->bLowVehicle || ped->m_pMyVehicle->m_fGasPedal >= 0.0f || driveByAssoc) {
-				if (steerAngle == 0.0f || driveByAssoc) {
-					if (lDriveAssoc)
-						lDriveAssoc->blendAmount = 0.0f;
-					if (rDriveAssoc)
-						rDriveAssoc->blendAmount = 0.0f;
-
-				} else {
-					TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
-				}
-
-				if (lbAssoc)
-					lbAssoc->blendDelta = -4.0f;
-			} else {
-
-				LookBehindInCar(ped, lbAssoc);
-			}
-			break;
-		}
+			return DriveInCar(ped);
 		case PED_DIE:
 			ped->Die();
 			break;
