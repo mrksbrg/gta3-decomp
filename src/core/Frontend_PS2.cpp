@@ -2543,6 +2543,24 @@ ReadLeftAndRightHeld(CMenuManager *menu)
 		KeepGoingRight(menu);
 }
 
+static void
+ReadLeftAndRightPressed(CMenuManager *menu)
+{
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetDPadLeftJustDown() || CPad::GetPad(0)->GetLeftJustDown() )
+#else
+	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
+#endif
+		menu->ProcessDPadLeftJustDown();
+
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetDPadRightJustDown() || CPad::GetPad(0)->GetRightJustDown() )
+#else
+	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
+#endif
+		menu->ProcessDPadRightJustDown();
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -2550,19 +2568,7 @@ CMenuManager::ProcessControllerInput(void)
 
 	ReadLeftAndRightHeld(this);
 
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadLeftJustDown() || CPad::GetPad(0)->GetLeftJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-#endif
-		ProcessDPadLeftJustDown();
-
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadRightJustDown() || CPad::GetPad(0)->GetRightJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-#endif
-		ProcessDPadRightJustDown();
+	ReadLeftAndRightPressed(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadUp() || CPad::GetPad(0)->GetUp() )
