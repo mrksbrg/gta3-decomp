@@ -421,3 +421,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs; CPlayerPed::FindWeaponLockOnTarget is gone
 2026-12-29,,D,CPlayerPed::EvaluateTarget,src/peds/PlayerTarget.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-29,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs; ThrowRedAndWhiteDebris is new
