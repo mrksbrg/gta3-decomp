@@ -1450,6 +1450,26 @@ DrawSplash(void)
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERMIPNEAREST);
 }
 
+static void
+DrawMainPanel(CMenuManager *menu)
+{
+	/* Draw main panel */
+	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+	CRGBA panelColor(255, 255, 255, menu->m_someAlpha);
+	menu->m_sprites[FE2_MAINPANEL_UL].Draw(
+		CRect(menu->m_position.x, menu->m_position.y, menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y+MENU_HEIGHT/2.0f),
+		panelColor);
+	menu->m_sprites[FE2_MAINPANEL_UR].Draw(
+		CRect(menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y, menu->m_position.x+MENU_WIDTH, menu->m_position.y+MENU_HEIGHT/2.0f),
+		panelColor);
+	menu->m_sprites[FE2_MAINPANEL_DL].Draw(
+		CRect(menu->m_position.x, menu->m_position.y+MENU_HEIGHT/2.0f, menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y+MENU_HEIGHT),
+		panelColor);
+	menu->m_sprites[FE2_MAINPANEL_DR].Draw(
+		CRect(menu->m_position.x+MENU_WIDTH/2.0f, menu->m_position.y+MENU_HEIGHT/2.0f, menu->m_position.x+MENU_WIDTH, menu->m_position.y+MENU_HEIGHT),
+		panelColor);
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1482,21 +1502,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawSplash();
 
-	/* Draw main panel */
-	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-	CRGBA panelColor(255, 255, 255, m_someAlpha);
-	m_sprites[FE2_MAINPANEL_UL].Draw(
-		CRect(m_position.x, m_position.y, m_position.x+MENU_WIDTH/2.0f, m_position.y+MENU_HEIGHT/2.0f),
-		panelColor);
-	m_sprites[FE2_MAINPANEL_UR].Draw(
-		CRect(m_position.x+MENU_WIDTH/2.0f, m_position.y, m_position.x+MENU_WIDTH, m_position.y+MENU_HEIGHT/2.0f),
-		panelColor);
-	m_sprites[FE2_MAINPANEL_DL].Draw(
-		CRect(m_position.x, m_position.y+MENU_HEIGHT/2.0f, m_position.x+MENU_WIDTH/2.0f, m_position.y+MENU_HEIGHT),
-		panelColor);
-	m_sprites[FE2_MAINPANEL_DR].Draw(
-		CRect(m_position.x+MENU_WIDTH/2.0f, m_position.y+MENU_HEIGHT/2.0f, m_position.x+MENU_WIDTH, m_position.y+MENU_HEIGHT),
-		panelColor);
+	DrawMainPanel(this);
 
 	/* Draw icon backdrop */
 	CRGBA iconColor(255, 255, 255, m_fade*0.75f);
