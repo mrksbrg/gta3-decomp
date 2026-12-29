@@ -61,11 +61,17 @@ HitWallWhileRunning(CPed *ped)
 	}
 }
 
+static bool
+IsPlayerBehindObstacle(CPed *ped, float neededTurn)
+{
+	return ped->m_pedInObjective->IsPlayer()
+		&& (neededTurn < DEGTORAD(20.0f) || ped->m_panicCounter > 10);
+}
+
 static void
 MeetObstacleOnWayToTarget(CPed *ped, CEntity *obstacle, float neededTurn)
 {
-	if (ped->m_pedInObjective->IsPlayer()
-		&& (neededTurn < DEGTORAD(20.0f) || ped->m_panicCounter > 10)) {
+	if (IsPlayerBehindObstacle(ped, neededTurn)) {
 		if (ped->CanPedJumpThis(obstacle)) {
 			ped->SetJump();
 		} else if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT) {
