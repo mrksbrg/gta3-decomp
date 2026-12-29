@@ -177,6 +177,16 @@ StartToTurnAround(CPed *ped)
 	animAssoc->SetDeleteCallback(CPed::RestoreHeadingRateCB, ped);
 }
 
+static void
+StartThreatenedAnim(CPed *ped, AnimationId waitAnim, void *time)
+{
+	ped->m_headingRate = 0.0f;
+	SetWaitTimer(ped, time);
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
+	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -244,11 +254,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_PLAYANIM_HANDSCOWER:
 			if (waitAnim == ANIM_STD_NUM)
 				waitAnim = ANIM_STD_HANDSCOWER;
-			m_headingRate = 0.0f;
-			SetWaitTimer(this, time);
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
-			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
+			StartThreatenedAnim(this, waitAnim, time);
 			break;
 		case WAITSTATE_PLAYANIM_DUCK:
 			waitAnim = ANIM_STD_DUCK_DOWN;
