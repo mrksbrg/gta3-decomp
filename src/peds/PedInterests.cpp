@@ -232,10 +232,7 @@ ChatWhileWandering(CPed *ped)
 	}
 #else
 	if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
-		if (CTimer::GetTimeInMilliseconds() > ped->m_chatTimer) {
-			if (ChatWithSeeingPed(ped))
-				return true;
-		}
+		return CTimer::GetTimeInMilliseconds() > ped->m_chatTimer && ChatWithSeeingPed(ped);
 	} else {
 		ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;
 	}
