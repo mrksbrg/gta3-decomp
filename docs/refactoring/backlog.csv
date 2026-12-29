@@ -26,7 +26,7 @@ G014c,src/renderer/ShadowsPermanent.cpp,lap2,2,1.84,108,0.91
 G014d,src/renderer/ShadowsStatic.cpp,lap2,2,1.84,335,0.91
 G015,src/renderer/Particle.cpp,win,2,2.02,1902,0.85
 G015a,src/renderer/ParticleAdd.cpp,lap2,2,2.02,414,0.85
-G015b,src/renderer/ParticleRender.cpp,lap2,2,2.02,390,0.85
+G015b,src/renderer/ParticleRender.cpp,win,2,2.02,390,0.85
 G015c,src/renderer/ParticleUpdate.cpp,win,2,2.02,494,0.85
 G016,src/renderer/WaterLevel.cpp,lap2,2,2.06,1554,0.78
 G017,src/renderer/Renderer.cpp,lap2,2,2.20,1845,0.68
@@ -97,7 +97,7 @@ G068,src/animation/AnimBlendNode.cpp,lap2,2,8.67,160,0.97
 G069,src/core/FileMgr.cpp,lap2,2,8.67,476,0.78
 G070,src/animation/RpAnimBlend.cpp,lap2,2,8.81,469,0.85
 G071,src/modelinfo/PedModelInfo.cpp,lap2,2,8.81,380,0.64
-G072,src/rw/ClumpRead.cpp,lap2,2,8.81,224,0.63
+G072,src/rw/ClumpRead.cpp,win,2,8.81,224,0.63
 G073,src/animation/AnimBlendAssocGroup.cpp,lap2,2,8.93,174,0.93
 G074,src/collision/TempColModels.cpp,win,2,9.02,297,1.00
 G075,src/core/User.cpp,lap2,2,9.09,127,0.90
@@ -107,7 +107,7 @@ G078,src/modelinfo/ClumpModelInfo.cpp,lap2,2,9.24,212,0.90
 G079,src/objects/CutsceneHead.cpp,lap2,2,9.24,268,0.70
 G080,src/core/Frontend.h,lap1,2,9.38,842,0.97
 G081,src/modelinfo/ModelInfo.cpp,lap2,2,9.38,254,0.89
-G082,src/rw/Lights.cpp,lap2,2,9.38,475,0.74
+G082,src/rw/Lights.cpp,win,2,9.38,475,0.74
 G083,src/control/Bridge.cpp,lap2,2,9.43,149,0.63
 G084,src/skel/skeleton.cpp,mac,2,9.44,439,0.63
 G085,src/weapons/WeaponInfo.cpp,lap2,2,9.46,189,0.98
@@ -159,7 +159,7 @@ G119c,src/text/MessageInsert.cpp,lap2,3,3.58,161,0.42
 G120,src/objects/ParticleObject.cpp,lap2,3,4.14,1365,0.40
 G121,src/core/re3.cpp,win,3,4.26,1242,0.59
 G122,src/peds/CivilianPed.cpp,lap2,3,4.34,467,0.47
-G123,src/animation/FrameUpdate.cpp,lap2,3,4.36,445,0.48
+G123,src/animation/FrameUpdate.cpp,win,3,4.36,445,0.48
 G124,src/weapons/Explosion.cpp,lap2,3,4.58,465,0.59
 G125,src/weapons/ProjectileInfo.cpp,lap2,3,6.11,342,0.59
 G126,src/extras/ini.h,lap1,3,6.26,761,0.31
@@ -169,7 +169,7 @@ G129,src/audio/oal/aldlist.cpp,lap2,3,7.41,291,0.56
 G130,src/vehicles/CarGen.cpp,lap2,3,7.55,271,0.57
 G131,src/collision/ColModel.cpp,lap2,3,7.76,190,0.39
 G132,src/extras/custompipes_d3d9.cpp,lap1,3,7.90,728,0.30
-G133,src/rw/TexRead.cpp,lap2,3,8.01,463,0.40
+G133,src/rw/TexRead.cpp,win,3,8.01,463,0.40
 G134,src/text/Text.cpp,lap2,3,8.10,339,0.50
 G135,src/weapons/ShotInfo.cpp,lap2,3,8.41,149,0.35
 G136,src/control/Restart.cpp,lap2,3,8.59,249,0.35
@@ -223,7 +223,7 @@ G175,src/control/Record.cpp,lap2,4,7.48,529,0.12
 G176,src/audio/eax/eax-util.cpp,lap2,4,7.78,706,0.00
 G177,src/control/RoadBlocks.cpp,lap1,4,7.78,197,0.21
 G178,src/save/PCSave.cpp,lap2,4,8.52,166,0.19
-G179,src/save/Date.cpp,lap2,4,8.55,91,0.12
+G179,src/save/Date.cpp,win,4,8.55,91,0.12
 G180,src/renderer/MBlur.cpp,lap2,4,8.77,383,0.10
 G181,src/core/Stats.cpp,win,4,8.99,420,0.20
 G182,src/core/obrstr.cpp,lap2,4,9.09,119,0.00
@@ -248,7 +248,7 @@ G200,src/rw/RwPS2AlphaTest.cpp,none,-,7.74,247,
 G201,src/rw/RwMatFX.cpp,none,-,8.83,312,
 G005d,src/peds/PedFightHit.cpp,lap2,2,1.02,458,0.69
 G005h,src/peds/PedFightStrike.cpp,lap2,2,1.02,298,0.69
-G005m,src/peds/PedOnGround.cpp,lap2,2,1.02,125,0.69
+G005m,src/peds/PedOnGround.cpp,win,2,1.02,125,0.69
 G006a,src/core/WorldArea.cpp,lap2,2,1.03,329,0.66
 G006c,src/core/WorldFind.cpp,lap2,2,1.03,300,0.66
 G006d,src/core/WorldLineOfSight.cpp,lap2,2,1.03,241,0.66
@@ -306,7 +306,7 @@ G105g,src/weapons/WeaponProjectile.cpp,lap2,3,1.28,216,0.39
 G108c,src/core/PadCheats.cpp,lap2,3,2.26,660,0.42
 G108f,src/core/PadRead.cpp,lap2,3,2.26,591,0.42
 G120a,src/objects/ParticleObjectAdd.cpp,lap2,3,4.14,283,0.40
-G124b,src/weapons/ExplosionAdd.cpp,lap2,3,4.58,349,0.59
+G124b,src/weapons/ExplosionAdd.cpp,win,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,lap2,3,6.33,76,0.46
 G128a,src/objects/ObjectDamage.cpp,win,3,6.86,158,0.47
 G148g,src/control/GaragesDoors.cpp,lap2,4,1.10,357,0.26
