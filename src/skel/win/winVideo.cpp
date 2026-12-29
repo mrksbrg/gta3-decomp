@@ -319,6 +319,22 @@ ChooseSubSystem()
 	return TRUE;
 }
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+UseDesktopSizeByDefault(void)
+{
+	if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
+		FrontEndMenuManager.m_nPrefsHeight == 0 ||
+		FrontEndMenuManager.m_nPrefsDepth == 0){
+		// Defaults if nothing specified
+		FrontEndMenuManager.m_nPrefsWidth = GetSystemMetrics(SM_CXSCREEN);
+		FrontEndMenuManager.m_nPrefsHeight = GetSystemMetrics(SM_CYSCREEN);
+		FrontEndMenuManager.m_nPrefsDepth = 32;
+		FrontEndMenuManager.m_nPrefsWindowed = 0;
+	}
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -382,15 +398,7 @@ psSelectDevice()
 #else
 	if ( !useDefault )
 	{
-		if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
-			FrontEndMenuManager.m_nPrefsHeight == 0 ||
-			FrontEndMenuManager.m_nPrefsDepth == 0){
-			// Defaults if nothing specified
-			FrontEndMenuManager.m_nPrefsWidth = GetSystemMetrics(SM_CXSCREEN);
-			FrontEndMenuManager.m_nPrefsHeight = GetSystemMetrics(SM_CYSCREEN);
-			FrontEndMenuManager.m_nPrefsDepth = 32;
-			FrontEndMenuManager.m_nPrefsWindowed = 0;
-		}
+		UseDesktopSizeByDefault();
 
 		// Find the videomode that best fits what we got from the settings file
 		RwInt32 bestFsMode = -1;
