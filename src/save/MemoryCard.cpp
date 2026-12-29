@@ -1635,6 +1635,21 @@ CopySizeAndPreparePointer(uint8 *&buf, uint8 *&postbuf, uint8 *&postbuf2, uint32
 	postbuf = postbuf2;
 }
 
+static void
+WaitAMoment(void)
+{
+	CTimer::Update();
+	uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
+	
+	while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
+	{
+		for ( int32 i = 0; i < 1000; i++ )
+			powf(3.33f, 3.444f);
+		
+		CTimer::Update();
+	}
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1665,34 +1680,14 @@ CMemoryCard::SaveGame(void)
 	
 	if ( Cards[CurrentCard].free < 200 )
 	{
-		CTimer::Update();
-		uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
-		
-		while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
-		{
-			for ( int32 i = 0; i < 1000; i++ )
-				powf(3.33f, 3.444f);
-			
-			CTimer::Update();
-		}
-			
+		WaitAMoment();
 		nError = ERR_SAVEFAILED;
 		return false;
 	}
 	
 	if ( Cards[CurrentCard].free < minfree )
 	{
-		CTimer::Update();
-		uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
-		
-		while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
-		{
-			for ( int32 i = 0; i < 1000; i++ )
-				powf(3.33f, 3.444f);
-			
-			CTimer::Update();
-		}
-			
+		WaitAMoment();
 		nError = ERR_SAVEFAILED;
 		return false;
 	}
