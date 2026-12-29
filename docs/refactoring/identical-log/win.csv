@@ -423,3 +423,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,R,CPed::WanderPath,src/peds/PedWander.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedWander.cpp:152 is outside functions and no plain declaration: struct WanderChoice
 2026-12-29,,P,CWorld::CallOffChaseForAreaSectorListPeds,src/core/WorldCallOffChase.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,P,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/WorldCallOffChase.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,L,CCranes::RegisterCarForMilitaryCrane,src/vehicles/CraneMilitary.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CraneMilitary.cpp: aMilitaryCars in CCranes::RegisterCarForMilitaryCrane is new; CCranes::RegisterCarForMilitaryCrane differs
