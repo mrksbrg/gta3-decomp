@@ -286,22 +286,16 @@ CMenuPage::SetShadows(bool bDropShadows, const CRGBA &shadowColor, const CVector
 }
 
 static void
-MoveCursorToPreviousControl(CMenuPage *page)
-{
-	if(page->m_cursor == 0)
-		page->m_cursor = page->m_numControls-1;
-	else
-		page->m_cursor--;
-}
-
-static void
 SelectPreviousControl(CMenuPage *page)
 {
 	if(page->m_pCurrentControl == nil)
 		return;
 	page->m_pCurrentControl->DeactivateMenu();
 	do{
-		MoveCursorToPreviousControl(page);
+		if(page->m_cursor == 0)
+			page->m_cursor = page->m_numControls-1;
+		else
+			page->m_cursor--;
 		page->m_pCurrentControl = page->m_controls[page->m_cursor];
 	}while(!page->m_pCurrentControl->GoLast());
 }
