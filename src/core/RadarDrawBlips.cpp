@@ -324,7 +324,7 @@ void CRadar::DrawBlips()
 #endif
 			float angle = GetRadarCentreAngle();
 
-			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle, 255);
+			DrawRotatingRadarSprite(&CentreSprite, CVector2D(out.x, out.y), angle, 255);
 
 			DrawNorthSprite(in, out);
 #ifdef MENU_MAP
