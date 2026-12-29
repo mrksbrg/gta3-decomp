@@ -1742,6 +1742,22 @@ DrawTabTexts(CMenuManager *menu)
 	CFont::DrawFonts();
 }
 
+static void
+ChooseActivePage(CMenuManager *menu)
+{
+	pActiveMenuPage = nil;
+	switch(menu->m_currentPage)
+	{
+		case PAGE_STATS:	pActiveMenuPage = &MenuPage_Stats; break;
+		case PAGE_LOAD:	    pActiveMenuPage = pMenuSave; break;
+		case PAGE_BRIEFS:	pActiveMenuPage = &MenuPage_Briefs; break;
+		case PAGE_CONTROLS:	pActiveMenuPage = &MenuPage_Controls; break;
+		case PAGE_AUDIO:	pActiveMenuPage = &MenuPage_Audio; break;
+		case PAGE_DISPLAY:	pActiveMenuPage = &MenuPage_Display; break;
+		case PAGE_LANGUAGE:	pActiveMenuPage = &MenuPage_Language; break;
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1850,17 +1866,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawTabTexts(this);
 
-	pActiveMenuPage = nil;
-	switch(m_currentPage)
-	{
-		case PAGE_STATS:	pActiveMenuPage = &MenuPage_Stats; break;
-		case PAGE_LOAD:	    pActiveMenuPage = pMenuSave; break;
-		case PAGE_BRIEFS:	pActiveMenuPage = &MenuPage_Briefs; break;
-		case PAGE_CONTROLS:	pActiveMenuPage = &MenuPage_Controls; break;
-		case PAGE_AUDIO:	pActiveMenuPage = &MenuPage_Audio; break;
-		case PAGE_DISPLAY:	pActiveMenuPage = &MenuPage_Display; break;
-		case PAGE_LANGUAGE:	pActiveMenuPage = &MenuPage_Language; break;
-	}
+	ChooseActivePage(this);
 
 	CFont::SetFontStyle(FONT_BANK);
 	CFont::SetBackgroundOff();
