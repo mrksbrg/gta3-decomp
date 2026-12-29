@@ -2486,17 +2486,7 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	
 	if ( Cards[CurrentCard].free < 500 )
 	{
-		CTimer::Update();
-		uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
-		
-		while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
-		{
-			for ( int32 i = 0; i < 1000; i++ )
-				powf(3.33f, 3.444f);
-			
-			CTimer::Update();
-		}
-			
+		WaitAMoment();
 		nError = ERR_DIRFULLDEVICE;
 		return false;
 	}
