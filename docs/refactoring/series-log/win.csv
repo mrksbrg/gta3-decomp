@@ -43,4 +43,4 @@ win-063,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:26,
 win-064,src/control/TrafficLightsStop.cpp,smell Bumpy Road Ahead,2026-12-29 08:27,9fa8fc2c48,9.84,0,2026-12-29 08:27,a62e783411,9.84,undone
 win-065,src/vehicles/VehiclePhysics.cpp,smell Complex Method,2026-12-29 08:27,80741ff0dd,8.81,3,2026-12-29 08:31,f98a8d4a76,9.38,kept
 win-066,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:31,45ccdb4b21,9.84,0,2026-12-29 08:31,4439cf9e4d,9.84,undone
-win-067,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:32,44472f533b,9.84,,,,,open
+win-067,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:32,44472f533b,9.84,1,2026-12-29 08:33,a2c625b89f,9.84,undone
