@@ -982,6 +982,22 @@ ShowMemoryCardMenus(void)
 #endif
 }
 
+static void
+OpenModelViewer(void)
+{
+#ifndef MASTER
+	if (gbModelViewer) {
+		// This is TheModelViewer in LCS, but not compiled on III Mobile.
+		LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
+		CAnimViewer::Initialise();
+		CTimer::Update();
+#ifndef PS2_MENU
+		FrontEndMenuManager.m_bGameNotLoaded = false;
+#endif
+	}
+#endif
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1130,17 +1146,7 @@ WinMain(HINSTANCE instance,
 			
 	ShowMemoryCardMenus();
 
-#ifndef MASTER
-	if (gbModelViewer) {
-		// This is TheModelViewer in LCS, but not compiled on III Mobile.
-		LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
-		CAnimViewer::Initialise();
-		CTimer::Update();
-#ifndef PS2_MENU
-		FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-	}
-#endif
+	OpenModelViewer();
 
 	while ( TRUE )
 	{
