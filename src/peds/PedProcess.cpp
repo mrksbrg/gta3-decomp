@@ -569,6 +569,16 @@ SpreadBloodOfDeadPed(CPed *ped)
 	}
 }
 
+static bool
+LeavesBloodWhenDead(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	return CGame::nastyGame;
+#else
+	return CGame::nastyGame && !ped->bIsInWater;
+#endif
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -598,11 +608,7 @@ CPed::ProcessControl(void)
 	if (m_nPedState != PED_ARRESTED) {
 		if (m_nPedState == PED_DEAD) {
 			DeadPedMakesTyresBloody();
-#ifndef VC_PED_PORTS
-			if (CGame::nastyGame) {
-#else
-			if (CGame::nastyGame && !bIsInWater) {
-#endif
+			if (LeavesBloodWhenDead(this)) {
 				SpreadBloodOfDeadPed(this);
 			}
 			if (ServiceTalkingWhenDead())
