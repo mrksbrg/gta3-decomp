@@ -199,6 +199,13 @@ LandOnGround(CPed *ped, CColPoint &foundCol, CEntity *&foundEnt)
 	}
 }
 
+static bool
+IsStillFlying(CPed *ped, const CVector &forceDir, float adjustedTs)
+{
+	return (ped->m_nPedStateTimer <= 50.0f / (4.0f * adjustedTs) || ped->m_nPedStateTimer * 0.01f <= forceDir.MagnitudeSqr())
+		&& (ped->m_nCollisionRecords <= 1 || ped->m_nPedStateTimer <= 50.0f / (2.0f * adjustedTs) || ped->m_nPedStateTimer * 1.0f / 250.0f <= Abs(forceDir.z));
+}
+
 void
 ProcessInTheAir(CPed *ped)
 {
@@ -220,8 +227,7 @@ ProcessInTheAir(CPed *ped)
 	float adjustedTs = Max(CTimer::GetTimeStep(), 0.01f);
 
 	CPad *pad0 = CPad::GetPad(0);
-	if ((ped->m_nPedStateTimer <= 50.0f / (4.0f * adjustedTs) || ped->m_nPedStateTimer * 0.01f <= forceDir.MagnitudeSqr())
-		&& (ped->m_nCollisionRecords <= 1 || ped->m_nPedStateTimer <= 50.0f / (2.0f * adjustedTs) || ped->m_nPedStateTimer * 1.0f / 250.0f <= Abs(forceDir.z))) {
+	if (IsStillFlying(ped, forceDir, adjustedTs)) {
 
 		if (ped->m_nCollisionRecords == 1 && ped->m_aCollisionRecords[0] != nil && ped->m_aCollisionRecords[0]->IsBuilding()
 			&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z)) {
