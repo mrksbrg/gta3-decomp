@@ -21,6 +21,16 @@
 #include "World.h"
 #include "PedKillTactics.h"
 
+static bool
+IsNotReadyToKill(CPed *ped)
+{
+	if (WaitsAfterLeavingCar(ped))
+		return true;
+	if (LeavesPlayerAlone(ped))
+		return true;
+	return false;
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -32,9 +42,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 
 	if (TakesCoverFromTarget(this, killPlayerInNoPoliceZone))
 		return true;
-	if (WaitsAfterLeavingCar(this))
-		return true;
-	if (LeavesPlayerAlone(this))
+	if (IsNotReadyToKill(this))
 		return true;
 	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	float wepRange = wepInfo->m_fRange;
