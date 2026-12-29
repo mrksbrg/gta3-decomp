@@ -67,6 +67,17 @@ struct CWeavingBounds
 	float y_sup;
 };
 
+// Two cars, how fast the one nears the other, and where they point to
+struct CMovingRects
+{
+	CVehicle *pVehicleA;
+	CVehicle *pVehicleB;
+	float projectionX;
+	float projectionY;
+	CVector *pForwardA;
+	CVector *pForwardB;
+};
+
 struct CWeavingAngles
 {
 	float *pAngleToWeaveLeft;
@@ -125,7 +136,7 @@ public:
 	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, const CSlowingArea&, float);
 	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, const CSlowingArea&, float);
 	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
-	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
+	static float TestCollisionBetween2MovingRects(const CMovingRects &rects, uint8 id);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
 	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
 	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);

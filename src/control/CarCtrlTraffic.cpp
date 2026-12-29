@@ -168,8 +168,8 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	float speedOtherY = GAME_SPEED_TO_CARAI_SPEED * pOtherVehicle->GetMoveSpeed().y;
 	float projectionX = speedOtherX - forwardA.x * curSpeed;
 	float projectionY = speedOtherY - forwardA.y * curSpeed;
-	float proximityA = TestCollisionBetween2MovingRects(pOtherVehicle, pVehicle, projectionX, projectionY, &forwardA, &forwardB, 0);
-	float proximityB = TestCollisionBetween2MovingRects(pVehicle, pOtherVehicle, -projectionX, -projectionY, &forwardB, &forwardA, 1);
+	float proximityA = TestCollisionBetween2MovingRects({ pOtherVehicle, pVehicle, projectionX, projectionY, &forwardA, &forwardB }, 0);
+	float proximityB = TestCollisionBetween2MovingRects({ pVehicle, pOtherVehicle, -projectionX, -projectionY, &forwardB, &forwardA }, 1);
 	float minProximity = Min(proximityA, proximityB);
 	if (minProximity >= 0.0f && minProximity < 1.0f){
 		minProximity = Max(0.0f, (minProximity - 0.2f) * 1.25f);
@@ -301,15 +301,15 @@ FindProximityOfCorner(const tMovingCorner& corner, CVector* pForwardA, const tSi
 	return proximity;
 }
 
-float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, float projectionX, float projectionY, CVector* pForwardA, CVector* pForwardB, uint8 id)
+float CCarCtrl::TestCollisionBetween2MovingRects(const CMovingRects &rects, uint8 id)
 {
-	CVector2D vecBToA = pVehicleA->GetPosition() - pVehicleB->GetPosition();
-	float lenB = pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.y;
-	float widthB = pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.x;
-	float backLenB = -pVehicleB->GetModelInfo()->GetColModel()->boundingBox.min.y;
-	float lenA = pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.y;
-	float widthA = pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.x;
-	float backLenA = -pVehicleA->GetModelInfo()->GetColModel()->boundingBox.min.y;
+	CVector2D vecBToA = rects.pVehicleA->GetPosition() - rects.pVehicleB->GetPosition();
+	float lenB = rects.pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.y;
+	float widthB = rects.pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.x;
+	float backLenB = -rects.pVehicleB->GetModelInfo()->GetColModel()->boundingBox.min.y;
+	float lenA = rects.pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.y;
+	float widthA = rects.pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.x;
+	float backLenA = -rects.pVehicleA->GetModelInfo()->GetColModel()->boundingBox.min.y;
 	float proximity = 1.0f;
 	float fullWidthB = 2.0f * widthB;
 	float fullLenB = lenB + backLenB;
@@ -318,25 +318,25 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 		float testedOffsetY;
 		switch (i) {
 		case 0: /* Front right corner */
-			testedOffsetX = vecBToA.x + widthA * pForwardB->y + lenA * pForwardB->x;
-			testedOffsetY = vecBToA.y + lenA * pForwardB->y - widthA * pForwardB->x;
+			testedOffsetX = vecBToA.x + widthA * rects.pForwardB->y + lenA * rects.pForwardB->x;
+			testedOffsetY = vecBToA.y + lenA * rects.pForwardB->y - widthA * rects.pForwardB->x;
 			break;
 		case 1: /* Front left corner */
-			testedOffsetX = vecBToA.x + -widthA * pForwardB->x + lenA * pForwardB->x;
-			testedOffsetY = vecBToA.y + lenA * pForwardB->y + widthA * pForwardB->x;
+			testedOffsetX = vecBToA.x + -widthA * rects.pForwardB->x + lenA * rects.pForwardB->x;
+			testedOffsetY = vecBToA.y + lenA * rects.pForwardB->y + widthA * rects.pForwardB->x;
 			break;
 		case 2: /* Rear right corner */
-			testedOffsetX = vecBToA.x + widthA * pForwardB->y - backLenA * pForwardB->x;
-			testedOffsetY = vecBToA.y - backLenA * pForwardB->y - widthA * pForwardB->x;
+			testedOffsetX = vecBToA.x + widthA * rects.pForwardB->y - backLenA * rects.pForwardB->x;
+			testedOffsetY = vecBToA.y - backLenA * rects.pForwardB->y - widthA * rects.pForwardB->x;
 			break;
 		case 3: /* Rear left corner */
-			testedOffsetX = vecBToA.x - widthA * pForwardB->y - backLenA * pForwardB->x;
-			testedOffsetY = vecBToA.y - backLenA * pForwardB->y + widthA * pForwardB->x;
+			testedOffsetX = vecBToA.x - widthA * rects.pForwardB->y - backLenA * rects.pForwardB->x;
+			testedOffsetY = vecBToA.y - backLenA * rects.pForwardB->y + widthA * rects.pForwardB->x;
 			break;
 		default:
 			break;
 		}
-		proximity = FindProximityOfCorner({ testedOffsetX, testedOffsetY, projectionX, projectionY }, pForwardA, { widthB, fullWidthB, lenB, backLenB, fullLenB }, proximity);
+		proximity = FindProximityOfCorner({ testedOffsetX, testedOffsetY, rects.projectionX, rects.projectionY }, rects.pForwardA, { widthB, fullWidthB, lenB, backLenB, fullLenB }, proximity);
 	}
 	return proximity;
 }
