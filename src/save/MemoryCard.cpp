@@ -2066,6 +2066,17 @@ SetDate(CDate &date, const T &time)
 	date.m_nYear   = time.Year;
 }
 
+static bool
+IsDateSet(const CDate &date)
+{
+	return date.m_nSecond != 0
+		|| date.m_nMinute != 0
+		|| date.m_nHour   != 0
+		|| date.m_nDay    != 0
+		|| date.m_nMonth  != 0
+		|| date.m_nYear   != 0;
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -2148,12 +2159,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			}
 		}
 		
-		if (   date2.m_nSecond != 0
-			|| date2.m_nMinute != 0
-			|| date2.m_nHour   != 0
-			|| date2.m_nDay    != 0
-			|| date2.m_nMonth  != 0
-			|| date2.m_nYear   != 0 )
+		if ( IsDateSet(date2) )
 		{
 			return true;
 		}
@@ -2267,12 +2273,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			}
 		}
 		
-		if (   date2.m_nSecond != 0
-			|| date2.m_nMinute != 0
-			|| date2.m_nHour   != 0
-			|| date2.m_nDay    != 0
-			|| date2.m_nMonth  != 0
-			|| date2.m_nYear   != 0 )
+		if ( IsDateSet(date2) )
 		{
 			return true;
 		}
