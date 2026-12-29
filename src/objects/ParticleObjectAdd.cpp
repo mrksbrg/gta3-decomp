@@ -83,6 +83,13 @@ MakeFire(CParticleObject *pobj, int8 creationChance)
 }
 
 static void
+MakeSlowSteam(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
+	SetEffectRate(pobj, 1, 1, 8);
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -95,8 +102,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_PAVEMENT_STEAM_SLOWMOTION:
 		{
-			pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-			SetEffectRate(pobj, 1, 1, 8);
+			MakeSlowSteam(pobj);
 			break;
 		}
 		
@@ -108,8 +114,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_WALL_STEAM_SLOWMOTION:
 		{
-			pobj->m_ParticleType     = PARTICLE_STEAM_NY_SLOWMOTION;
-			SetEffectRate(pobj, 1, 1, 8);
+			MakeSlowSteam(pobj);
 			break;
 		}
 		
