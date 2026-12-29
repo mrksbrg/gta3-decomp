@@ -1,4 +1,5 @@
 #include "common.h"
+#include "OneOf.h"
 #include "main.h"
 #include "Pools.h"
 #include "Particle.h"
@@ -310,10 +311,7 @@ static void
 ShakeFistIfUnarmed(CPed *ped)
 {
 	eWeaponType weaponType = ped->GetWeapon()->m_eWeaponType;
-	if (weaponType == WEAPONTYPE_UNARMED
-		|| weaponType == WEAPONTYPE_BASEBALLBAT
-		|| weaponType == WEAPONTYPE_COLT45
-		|| weaponType == WEAPONTYPE_UZI) {
+	if (IsOneOf(weaponType, WEAPONTYPE_UNARMED, WEAPONTYPE_BASEBALLBAT, WEAPONTYPE_COLT45, WEAPONTYPE_UZI)) {
 		ped->bShakeFist = true;
 	}
 }
