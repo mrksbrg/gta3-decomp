@@ -168,3 +168,19 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
 2026-12-29,,P,FindNodeComingFrom,src/control/PathWander.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,BurnEntity,src/core/Fire.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFire::ProcessFire differs
+2026-12-29,,D,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: aTempColPoints in CPopulation::TestSafeForRealObject is gone; aTempColPoints in TouchesVehicleOfList is new; CPopulation::ConvertToRealObject differs; CPopulation::TestSafeForRealObject differs and 1 more
+2026-12-29,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerNextTarget.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,KeepWithinLimit,src/vehicles/VehiclePhysics.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedKillObjective.cpp: CPed::KillOnFoot differs; CPed::KillOnFoot is new
+2026-12-29,,D,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+2026-12-29,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/CarCtrlPath.cpp CCarCtrl::PickNextNodeRandomly: `goingAgainstOneWayRoad` may be unset where IsPickedNodeAllowed() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeRandomly differs
+2026-12-29,,P,CCarCtrl::GenerateOneEmergencyServicesCar,src/control/CarCtrlEmergency.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/CarCtrlEmergency.cpp: CCarCtrl::GenerateOneEmergencyServicesCar differs
+2026-12-29,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::GeneratePedCreationCoors differs

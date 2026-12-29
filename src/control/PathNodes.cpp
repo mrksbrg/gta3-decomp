@@ -74,6 +74,12 @@ CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 	return FindFlatHeading(dir);
 }
 
+static bool
+IsBetterDirection(float angle, float bestDot, bool towards)
+{
+	return towards ? angle > bestDot : angle < bestDot;
+}
+
 float
 CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, float x, float y, bool towards)
 {
@@ -97,16 +103,9 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 		dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink + i)].GetPosition() - m_pathNodes[nodeId].GetPosition();
 		FlattenDirection(dir);
 		float angle = DotProduct2D(dir, targetDir);
-		if(towards){
-			if(angle > bestDot){
-				bestDot = angle;
-				bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			}
-		}else{
-			if(angle < bestDot){
-				bestDot = angle;
-				bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			}
+		if(IsBetterDirection(angle, bestDot, towards)){
+			bestDot = angle;
+			bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
 		}
 	}
 
@@ -229,6 +228,22 @@ PutPlaceOnGround(const CVector &pos, const CreationPlace &place)
 	return true;
 }
 
+static bool
+IsMovedIntoDistance(CVector &pos, CMatrix *camMatrix, PedSpawnView &view)
+{
+	MoveABit(pos);
+	float dist = Distance2D(pos, view.x, view.y);
+
+	ChooseSpawnDistances(pos, camMatrix, view);
+	return IsBetween(dist, view.minDist, view.maxDist);
+}
+
+static bool
+IsPlaceForPed(CVector &pos, CMatrix *camMatrix, PedSpawnView &view)
+{
+	return IsInSpawnRange(pos, view) && IsMovedIntoDistance(pos, camMatrix, view);
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix)
 {
@@ -245,14 +260,7 @@ CPathFind::GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &plac
 				continue;
 
 			CVector pos = PickPositionBetween(this, node1, node2, place.pPositionBetweenNodes);
-			if(!(IsInSpawnRange(pos, view)))
-				continue;
-
-			MoveABit(pos);
-			float dist = Distance2D(pos, view.x, view.y);
-
-			ChooseSpawnDistances(pos, camMatrix, view);
-			if(!IsBetween(dist, view.minDist, view.maxDist))
+			if(!IsPlaceForPed(pos, camMatrix, view))
 				continue;
 
 			*place.pNode1 = node1;

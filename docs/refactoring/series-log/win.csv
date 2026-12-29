@@ -24,3 +24,6 @@ win-049,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,20
 win-048,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-29 04:02,1d2d0d9b07,9.68,3,2026-12-29 04:11,a70e67e463,9.68,undone
 win-049,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-29 04:11,8fdfb4f176,9.38,0,2026-12-29 04:19,4ac3ab8d5f,9.38,undone
 win-050,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-29 04:24,ef332243e0,9.68,4,2026-12-29 04:39,44cf4c048b,10.0,kept
+win-048,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 04:01,918fb0a402,9.38,3,2026-12-29 04:14,625804ea27,9.38,undone
+win-049,src/peds/PedKillObjective.cpp,smell Complex Method,2026-12-29 04:34,2f6ad856d4,9.68,2,2026-12-29 04:34,b4670c2e7d,10.0,kept
+win-050,src/control/PathNodes.cpp,smell Complex Method,2026-12-29 04:37,89c59dd3d5,9.53,2,2026-12-29 04:39,215acd2dde,9.84,kept
