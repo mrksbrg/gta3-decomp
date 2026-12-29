@@ -220,6 +220,20 @@ RememberEntity(CEntity *&reference, CEntity *entity)
 		entity->RegisterReference(&reference);
 }
 
+int
+CExplosion::FindFreeExplosion(void)
+{
+	int n = 0;
+#ifdef FIX_BUGS
+	while (n < ARRAY_SIZE(gaExplosion) && gaExplosion[n].m_nIteration != 0)
+#else
+	// array overrun is UB
+	while (gaExplosion[n].m_nIteration != 0 && n < ARRAY_SIZE(gaExplosion))
+#endif
+		n++;
+	return n;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -237,14 +251,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	CShadows::AddPermanentShadow(SHADOWTEX_CAR, gpShadowHeliTex, &pPosn, 8.0f, 0.0f, 0.0f, -8.0f, 200, 0, 0, 0, 10.0f, 1, 30000.0f);
 #endif
 
-	int n = 0;
-#ifdef FIX_BUGS
-	while (n < ARRAY_SIZE(gaExplosion) && gaExplosion[n].m_nIteration != 0)
-#else
-	// array overrun is UB
-	while (gaExplosion[n].m_nIteration != 0 && n < ARRAY_SIZE(gaExplosion))
-#endif
-		n++;
+	int n = FindFreeExplosion();
 	if (n == ARRAY_SIZE(gaExplosion))
 		return false;
 
