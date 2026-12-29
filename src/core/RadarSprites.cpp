@@ -204,13 +204,13 @@ IsRadarTraceHidden(void)
 	       ;
 }
 
-void CRadar::ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha)
+void CRadar::ShowRadarTrace(const CVector2D &position, uint32 size, const CTraceColour &colour)
 {
 	if (IsRadarTraceHidden())
 		return;
 
-	CSprite2d::DrawRect(CRect(x - SCREEN_SCALE_X(size + 1.0f), y - SCREEN_SCALE_Y(size + 1.0f), SCREEN_SCALE_X(size + 1.0f) + x, SCREEN_SCALE_Y(size + 1.0f) + y), CRGBA(0, 0, 0, alpha));
-	CSprite2d::DrawRect(CRect(x - SCREEN_SCALE_X(size), y - SCREEN_SCALE_Y(size), SCREEN_SCALE_X(size) + x, SCREEN_SCALE_Y(size) + y), CRGBA(red, green, blue, alpha));
+	CSprite2d::DrawRect(CRect(position.x - SCREEN_SCALE_X(size + 1.0f), position.y - SCREEN_SCALE_Y(size + 1.0f), SCREEN_SCALE_X(size + 1.0f) + position.x, SCREEN_SCALE_Y(size + 1.0f) + position.y), CRGBA(0, 0, 0, colour.alpha));
+	CSprite2d::DrawRect(CRect(position.x - SCREEN_SCALE_X(size), position.y - SCREEN_SCALE_Y(size), SCREEN_SCALE_X(size) + position.x, SCREEN_SCALE_Y(size) + position.y), CRGBA(colour.red, colour.green, colour.blue, colour.alpha));
 }
 
 void CRadar::ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode)
