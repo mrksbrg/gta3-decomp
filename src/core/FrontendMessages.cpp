@@ -57,29 +57,35 @@ ChangesWithArrowKeys(int action)
 	return action != MENUACTION_CHANGEMENU && action != MENUACTION_KEYBOARDCTRLS && action != MENUACTION_RESTOREDEF;
 }
 
-void
-CMenuManager::DisplayHelperText()
+static void
+FadeHelperText(CMenuManager *menu, int32 &alpha)
 {
-	// there was a unused static bool
 	static uint32 LastFlash = 0;
-	int32 alpha;
-
-	if (m_nHelperTextMsgId != 0 && m_nHelperTextMsgId != 1) {
+	if (menu->m_nHelperTextMsgId != 0 && menu->m_nHelperTextMsgId != 1) {
 
 		// FIX: High fps bug
 #ifndef FIX_BUGS
 		if (CTimer::GetTimeInMillisecondsPauseMode() - LastFlash > 10) {
 			LastFlash = CTimer::GetTimeInMillisecondsPauseMode();
-			m_nHelperTextAlpha -= 2;
+			menu->m_nHelperTextAlpha -= 2;
 		}
 #else
-		m_nHelperTextAlpha -= 2 * CTimer::GetLogicalFramesPassed();
+		menu->m_nHelperTextAlpha -= 2 * CTimer::GetLogicalFramesPassed();
 #endif
-		if (m_nHelperTextAlpha < 1)
-			ResetHelperText();
+		if (menu->m_nHelperTextAlpha < 1)
+			menu->ResetHelperText();
 
-		alpha = m_nHelperTextAlpha > 255 ? 255 : m_nHelperTextAlpha;
+		alpha = menu->m_nHelperTextAlpha > 255 ? 255 : menu->m_nHelperTextAlpha;
 	}
+}
+
+void
+CMenuManager::DisplayHelperText()
+{
+	// there was a unused static bool
+	int32 alpha;
+
+	FadeHelperText(this, alpha);
 
 	SET_FONT_FOR_HELPER_TEXT
 	// TODO: name this cases?
