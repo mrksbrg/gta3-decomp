@@ -321,6 +321,31 @@ ShowFormatError(void)
 	ShowError(error);
 }
 
+static void
+ShowFormatCardError(void)
+{
+	TheMemoryCard.PopulateErrorMessage();
+	
+	// Format Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+	wchar *error = TheText.Get("FESZ_FF");
+	
+	switch ( TheMemoryCard.GetError() )
+	{
+		case CMemoryCard::ERR_WRITEFULLDEVICE:
+		case CMemoryCard::ERR_DIRFULLDEVICE:
+		case CMemoryCard::ERR_SAVEFAILED:
+		{
+			error = TheMemoryCard.GetErrorMessage();
+			break;
+		}
+	}
+	
+	// Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
+	if ( !error ) error = TheText.Get("FES_GME");
+	
+	ShowError(error);
+}
+
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
@@ -363,26 +388,7 @@ TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 				}
 				else
 				{
-					TheMemoryCard.PopulateErrorMessage();
-					
-					// Format Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-					wchar *error = TheText.Get("FESZ_FF");
-					
-					switch ( TheMemoryCard.GetError() )
-					{
-						case CMemoryCard::ERR_WRITEFULLDEVICE:
-						case CMemoryCard::ERR_DIRFULLDEVICE:
-						case CMemoryCard::ERR_SAVEFAILED:
-						{
-							error = TheMemoryCard.GetErrorMessage();
-							break;
-						}
-					}
-					
-					// Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
-					if ( !error ) error = TheText.Get("FES_GME");
-					
-					ShowError(error);
+					ShowFormatCardError();
 				}
 			}
 		}
