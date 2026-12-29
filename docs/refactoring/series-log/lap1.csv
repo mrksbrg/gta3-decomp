@@ -240,3 +240,4 @@ lap1-234,src/extras/custompipes_d3d9.cpp,function AtomicFirstPass,2026-12-29 04:
 lap1-235,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 04:41,0dacd108c0,6.78,9,2026-12-29 04:51,a3d2337c25,7.17,kept
 lap1-236,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:56,080eca6470,8.95,0,2026-12-29 04:58,f94cd42e80,8.95,undone
 lap1-237,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 05:01,059cd3d062,8.9,3,2026-12-29 05:08,59f25a21eb,9.09,kept
+lap1-238,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 05:09,5b6a9b0d95,8.95,,,,,open
