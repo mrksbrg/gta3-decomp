@@ -73,8 +73,8 @@ LeaveSkidmark(CAutomobile *car, int i)
 {
 	if(car->m_aWheelTimer[i] > 0.0f)
 		CSkidmarks::RegisterOne((uintptr)car + i, car->m_aWheelColPoints[i].point,
-			car->GetForward().x, car->GetForward().y,
-			&car->m_aWheelSkidmarkMuddy[i], &car->m_aWheelSkidmarkBloody[i]);
+			CVector2D(car->GetForward().x, car->GetForward().y),
+			{ &car->m_aWheelSkidmarkMuddy[i], &car->m_aWheelSkidmarkBloody[i] });
 }
 
 static void
@@ -194,8 +194,8 @@ SmokeFromMiddleWheel(CAutomobile *car, int wheel, int id, const CVector &offset)
 		if(car->m_aWheelTimer[wheel] > 0.0f)
 			CSkidmarks::RegisterOne((uintptr)car + id,
 				car->m_aWheelColPoints[wheel].point + offset,
-				car->GetForward().x, car->GetForward().y,
-				&car->m_aWheelSkidmarkMuddy[wheel], &car->m_aWheelSkidmarkBloody[wheel]);
+				CVector2D(car->GetForward().x, car->GetForward().y),
+				{ &car->m_aWheelSkidmarkMuddy[wheel], &car->m_aWheelSkidmarkBloody[wheel] });
 		break;
 	default: break;
 	}
