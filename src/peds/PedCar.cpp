@@ -274,6 +274,16 @@ SeekDoorAsPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
 	return false;
 }
 
+static bool
+IsCarOutOfReach(CPed *ped, CVehicle *vehToSeek)
+{
+#ifdef FIX_BUGS
+	return (!ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver || !vehToSeek->CanPedOpenLocks(ped);
+#else
+	return (!ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver;
+#endif
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -292,11 +302,7 @@ CPed::SeekCar(void)
 	}
 
 	if (dest.x == 0.0f && dest.y == 0.0f) {
-#ifdef FIX_BUGS
-		if ((!IsPlayer() && CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver || !vehToSeek->CanPedOpenLocks(this)) {
-#else
-		if ((!IsPlayer() && CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver) {
-#endif
+		if (IsCarOutOfReach(this, vehToSeek)) {
 			GiveUpSeekingCar(this, vehToSeek);
 			return;
 		}

@@ -2148,3 +2148,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,HurtByLanding,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,HurtByLanding,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedPhysics.cpp:349 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: not the same code in src/peds/PedPhysics.cpp with VC_PED_PORTS on: HurtByLanding differs; HurtByLanding is new; nor by its text: src/peds/PedPhysics.cpp HurtByLanding: did `do upperSpeedLimit = 0.33f`, now `do speed = ped -> m_vecMoveSpeed . Magnitude2D ( )`"
 2026-12-29,,P,CPed::ProcessEntityCollision,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::SeekCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
