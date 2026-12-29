@@ -353,6 +353,15 @@ CMemoryCard::RestoreForStartLoad(void)
 	return RES_SUCCESS;
 }
 
+static void
+LoadPlace(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CGame::currLevel);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -392,10 +401,7 @@ CMemoryCard::LoadSavedGame(void)
 	LoadSaveDataBlock();
 	
 	ReadDataFromBufferPointer(buf, saveSize);
-	ReadDataFromBufferPointer(buf, CGame::currLevel);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
+	LoadPlace(buf);
 	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
 	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
 	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
