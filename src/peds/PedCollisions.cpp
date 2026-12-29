@@ -41,6 +41,12 @@ IsRunningAgainstWall(CPed *ped)
 	return (ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT) && ped->m_vecDamageNormal.z < 0.3f;
 }
 
+static bool
+IsFullyBlended(CAnimBlendAssociation *assoc)
+{
+	return assoc && assoc->blendAmount > 0.9f && assoc->IsRunning();
+}
+
 static void
 HitWallWhileRunning(CPed *ped)
 {
@@ -49,7 +55,7 @@ HitWallWhileRunning(CPed *ped)
 		if (!runAssoc)
 			runAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNFAST);
 
-		if (runAssoc && runAssoc->blendAmount > 0.9f && runAssoc->IsRunning()) {
+		if (IsFullyBlended(runAssoc)) {
 			ped->SetWaitState(WAITSTATE_HITWALL, nil);
 		}
 	}
