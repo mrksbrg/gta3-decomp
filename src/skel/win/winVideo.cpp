@@ -440,6 +440,15 @@ TakeSizeOfWindow(RECT &rect)
 }
 #endif
 
+static void
+TakeSizeOfScreen(const RwVideoMode &vm)
+{
+	RsGlobal.maximumWidth = vm.width;
+	RsGlobal.maximumHeight = vm.height;
+	RsGlobal.width = vm.width;
+	RsGlobal.height = vm.height;
+}
+
 RwBool
 psSelectDevice()
 {
@@ -546,10 +555,7 @@ psSelectDevice()
 	if (vm.flags & rwVIDEOMODEEXCLUSIVE)
 #endif
 	{
-		RsGlobal.maximumWidth = vm.width;
-		RsGlobal.maximumHeight = vm.height;
-		RsGlobal.width = vm.width;
-		RsGlobal.height = vm.height;
+		TakeSizeOfScreen(vm);
 		
 		PSGLOBAL(fullScreen) = TRUE;
 
