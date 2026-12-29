@@ -2096,3 +2096,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,D,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
