@@ -1669,6 +1669,43 @@ DrawAllTabTexts(CMenuManager *menu)
 	CFont::PrintString(menu->m_position.x+X(488.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
 }
 
+static void
+DrawCurrentTabText(CMenuManager *menu)
+{
+	switch(menu->m_currentPage)
+	{
+	// PAL has 466 for 408...probably rounded?
+	case PAGE_STATS:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_STATS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(92.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_STA"));
+		break;
+	case PAGE_LOAD:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LOAD]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(158.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_SAV"));
+		break;
+	case PAGE_BRIEFS:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_BRIEFS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(224.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_BRI"));
+		break;
+	case PAGE_CONTROLS:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_CONTROLS]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(290.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_CON"));
+		break;
+	case PAGE_AUDIO:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_AUDIO]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(356.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_AUD"));
+		break;
+	case PAGE_DISPLAY:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_DISPLAY]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(422.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_DIS"));
+		break;
+	case PAGE_LANGUAGE:
+		CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LANGUAGE]), Y(BUTTONTAB_TEXT_SIZE_Y));
+		CFont::PrintString(menu->m_position.x+X(488.0f), menu->m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
+		break;
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1799,38 +1836,7 @@ CMenuManager::DrawFrontEndNormal(void)
 		case PAGESTATE_SELECTED:
 		{
 			CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-			switch(m_currentPage)
-			{
-			// PAL has 466 for 408...probably rounded?
-			case PAGE_STATS:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_STATS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(92.0f), m_position.y+Y(408.0f), TheText.Get("FEB_STA"));
-				break;
-			case PAGE_LOAD:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LOAD]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(158.0f), m_position.y+Y(408.0f), TheText.Get("FEB_SAV"));
-				break;
-			case PAGE_BRIEFS:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_BRIEFS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(224.0f), m_position.y+Y(408.0f), TheText.Get("FEB_BRI"));
-				break;
-			case PAGE_CONTROLS:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_CONTROLS]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(290.0f), m_position.y+Y(408.0f), TheText.Get("FEB_CON"));
-				break;
-			case PAGE_AUDIO:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_AUDIO]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(356.0f), m_position.y+Y(408.0f), TheText.Get("FEB_AUD"));
-				break;
-			case PAGE_DISPLAY:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_DISPLAY]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(422.0f), m_position.y+Y(408.0f), TheText.Get("FEB_DIS"));
-				break;
-			case PAGE_LANGUAGE:
-				CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X*BUTTONTAB_TEXT_X_SCALES[PAGE_LANGUAGE]), Y(BUTTONTAB_TEXT_SIZE_Y));
-				CFont::PrintString(m_position.x+X(488.0f), m_position.y+Y(408.0f), TheText.Get("FEB_LAN"));
-				break;
-			}
+			DrawCurrentTabText(this);
 
 			break;
 		}
