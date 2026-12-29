@@ -29,10 +29,18 @@ IsBetween(float value, float min, float max)
 	return value > min && value < max;
 }
 
-static bool
-IsInArea(const CVector &position, float x1, float y1, float x2, float y2)
+struct CChaseArea
 {
-	return IsBetween(position.x, x1, x2) && IsBetween(position.y, y1, y2);
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+};
+
+static bool
+IsInArea(const CVector &position, const CChaseArea &area)
+{
+	return IsBetween(position.x, area.x1, area.x2) && IsBetween(position.y, area.y1, area.y2);
 }
 
 void
@@ -121,7 +129,7 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 			pVehicle->m_scanCode = GetCurrentScanCode();
 			const CVector &vehiclePos = pVehicle->GetPosition();
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
-			if(pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, fStartX, fStartY, fEndX, fEndY) &&
+			if(pVehicle != FindPlayerVehicle() && IsInArea(vehiclePos, { fStartX, fStartY, fEndX, fEndY }) &&
 			   IsPoliceCarInChase(carMission, pVehicle)) {
 				CallOffChaseOfVehicle(pVehicle, x1, y1, x2, y2);
 			}
@@ -169,7 +177,7 @@ CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, fl
 		const CVector &pedPos = pPed->GetPosition();
 		if(pPed->m_scanCode != GetCurrentScanCode()) {
 			pPed->m_scanCode = GetCurrentScanCode();
-			if(IsNotWithPlayer(pPed) && IsInArea(pedPos, x1, y1, x2, y2) &&
+			if(IsNotWithPlayer(pPed) && IsInArea(pedPos, { x1, y1, x2, y2 }) &&
 			   IsPedChasingPlayer(pPed)) {
 				StopChaseOfPed(pPed);
 			}
