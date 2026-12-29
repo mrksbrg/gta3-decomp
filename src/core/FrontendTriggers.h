@@ -1289,6 +1289,25 @@ TriggerSave_BackToMainMenuTwoLines(CMenuMultiChoiceTwoLinesTriggered *widget)
 	bIgnoreTriangleButton = false;
 }
 
+static void
+FlashSelected(void)
+{
+	static uint32 delayTime = 0;
+	static bool bAddVal = true;
+	
+	if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
+	{
+		delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
+		
+		if ( bAddVal )
+			rgbaATC = TEXT_COLOR;
+		else
+			rgbaATC = SELECTED_TEXT_COLOR;
+		
+		bAddVal = !bAddVal;
+	}
+}
+
 void
 SetRandomActiveTextlineColor(uint8 bText)
 {
@@ -1316,20 +1335,7 @@ SetRandomActiveTextlineColor(uint8 bText)
 		
 		if ( bSelected || bText )
 		{
-			static uint32 delayTime = 0;
-			static bool bAddVal = true;
-			
-			if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
-			{
-				delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
-				
-				if ( bAddVal )
-					rgbaATC = TEXT_COLOR;
-				else
-					rgbaATC = SELECTED_TEXT_COLOR;
-				
-				bAddVal = !bAddVal;
-			}
+			FlashSelected();
 		}
 		
 		if ( bHighlignted )
