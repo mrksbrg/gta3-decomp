@@ -124,6 +124,19 @@ MakeWaterSplash(CParticleObject *pobj)
 }
 
 static void
+MakeSplashesAround(CParticleObject *pobj)
+{
+	pobj->m_ParticleType     = PARTICLE_SPLASH;
+#ifdef PC_PARTICLE
+	pobj->m_nNumEffectCycles = 15;
+#else
+	pobj->m_nNumEffectCycles = 30;
+#endif
+	pobj->m_nSkipFrames      = 2;
+	pobj->m_nCreationChance  = 0;
+}
+
+static void
 SetEffectOfType(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
@@ -174,14 +187,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 		
 		case POBJECT_SPLASHES_AROUND:
 		{
-			pobj->m_ParticleType     = PARTICLE_SPLASH;
-#ifdef PC_PARTICLE
-			pobj->m_nNumEffectCycles = 15;
-#else
-			pobj->m_nNumEffectCycles = 30;
-#endif
-			pobj->m_nSkipFrames      = 2;
-			pobj->m_nCreationChance  = 0;
+			MakeSplashesAround(pobj);
 			break;
 		}
 		
