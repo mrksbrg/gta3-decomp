@@ -225,6 +225,13 @@ StartWaitingForLights(CPed *ped)
 	ped->SetMoveState(PEDMOVE_STILL);
 }
 
+static void
+StartWaitingToCross(CPed *ped)
+{
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -240,8 +247,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 			StartWaitingForLights(this);
 			break;
 		case WAITSTATE_CROSS_ROAD:
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 1000;
-			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
+			StartWaitingToCross(this);
 			break;
 		case WAITSTATE_CROSS_ROAD_LOOK:
 			StartLookingAtRoad(this, time);
