@@ -2262,3 +2262,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/win.cpp: WinMain differs; ??_C@_0P@IBECGBK@StartLogoMovie@ is new
 2026-12-29,,D,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/win.cpp: SkipMovieOnInput is new; WinMain differs
 2026-12-29,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,W,GetIconOfPage,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp:9 is outside functions and no plain declaration: #include ""ValueTable.h"""

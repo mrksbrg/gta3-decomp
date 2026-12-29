@@ -6,6 +6,7 @@
 #ifndef PS2_MENU
 #include "crossplatform.h"
 #include "platform.h"
+#include "ValueTable.h"
 #include "Frontend.h"
 #include "Font.h"
 #include "Pad.h"
@@ -176,47 +177,32 @@ CMenuManager::DrawFrontEndSaveZone()
 #endif
 
 #ifdef PS2_LIKE_MENU
+static const ValueRow<int32, eFrontendSprites> IconsOfPages[] = {
+	{ MENUPAGE_STATS, FE_ICONSTATS },
+	{ MENUPAGE_START_MENU, FE_ICONSTATS },
+	{ MENUPAGE_PAUSE_MENU, FE_ICONSTATS },
+	{ MENUPAGE_EXIT, FE_ICONSTATS },
+	{ MENUPAGE_LANGUAGE_SETTINGS, FE_ICONLANGUAGE },
+	{ MENUPAGE_CHOOSE_LOAD_SLOT, FE_ICONSAVE },
+	{ MENUPAGE_CHOOSE_DELETE_SLOT, FE_ICONSAVE },
+	{ MENUPAGE_NEW_GAME_RELOAD, FE_ICONSAVE },
+	{ MENUPAGE_LOAD_SLOT_CONFIRM, FE_ICONSAVE },
+	{ MENUPAGE_DELETE_SLOT_CONFIRM, FE_ICONSAVE },
+	{ MENUPAGE_DISPLAY_SETTINGS, FE_ICONDISPLAY },
+	{ MENUPAGE_SOUND_SETTINGS, FE_ICONAUDIO },
+	{ MENUPAGE_CONTROLLER_PC, FE_ICONCONTROLS },
+	{ MENUPAGE_OPTIONS, FE_ICONCONTROLS },
+	{ MENUPAGE_CONTROLLER_SETTINGS, FE_ICONCONTROLS },
+	{ MENUPAGE_KEYBOARD_CONTROLS, FE_ICONCONTROLS },
+	{ MENUPAGE_MOUSE_CONTROLS, FE_ICONCONTROLS },
+};
+
 static eFrontendSprites
 GetIconOfPage(CMenuManager *menuManager)
 {
-	eFrontendSprites currentSprite;
-	switch (menuManager->m_nCurrScreen) {
-		case MENUPAGE_STATS:
-		case MENUPAGE_START_MENU:
-		case MENUPAGE_PAUSE_MENU:
-		case MENUPAGE_EXIT:
-			currentSprite = FE_ICONSTATS;
-			break;
-		case MENUPAGE_LANGUAGE_SETTINGS:
-			currentSprite = FE_ICONLANGUAGE;
-			break;
-		case MENUPAGE_CHOOSE_LOAD_SLOT:
-		case MENUPAGE_CHOOSE_DELETE_SLOT:
-		case MENUPAGE_NEW_GAME_RELOAD:
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-		case MENUPAGE_DELETE_SLOT_CONFIRM:
-			currentSprite = FE_ICONSAVE;
-			break;
-		case MENUPAGE_DISPLAY_SETTINGS:
-			currentSprite = FE_ICONDISPLAY;
-			break;
-		case MENUPAGE_SOUND_SETTINGS:
-			currentSprite = FE_ICONAUDIO;
-			break;
-		case MENUPAGE_CONTROLLER_PC:
-		case MENUPAGE_OPTIONS:
-		case MENUPAGE_CONTROLLER_SETTINGS:
-		case MENUPAGE_KEYBOARD_CONTROLS:
-		case MENUPAGE_MOUSE_CONTROLS:
-			currentSprite = FE_ICONCONTROLS;
-			break;
-		default:
-			/*case MENUPAGE_NEW_GAME: */
-			/*case MENUPAGE_BRIEFS: */
-			currentSprite = FE_ICONBRIEF;
-			break;
-	}
-	return currentSprite;
+	/*case MENUPAGE_NEW_GAME: */
+	/*case MENUPAGE_BRIEFS: */
+	return FindValue(IconsOfPages, menuManager->m_nCurrScreen, FE_ICONBRIEF);
 }
 
 void
