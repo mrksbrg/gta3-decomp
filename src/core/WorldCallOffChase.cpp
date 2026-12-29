@@ -70,13 +70,13 @@ CWorld::CallOffChaseForArea(float x1, float y1, float x2, float y2)
 }
 
 static void
-StopVehicleAtArea(CVehicle *pVehicle, float x1, float y1, float x2, float y2)
+StopVehicleAtArea(CVehicle *pVehicle, const CChaseArea &area)
 {
-	if(pVehicle->GetPosition().x <= (x1 + x2) * 0.5f)
+	if(pVehicle->GetPosition().x <= (area.x1 + area.x2) * 0.5f)
 		pVehicle->m_vecMoveSpeed.x = Min(pVehicle->m_vecMoveSpeed.x, 0.0f);
 	else
 		pVehicle->m_vecMoveSpeed.x = Max(pVehicle->m_vecMoveSpeed.x, 0.0f);
-	if(pVehicle->GetPosition().y <= (y1 + y2) * 0.5f)
+	if(pVehicle->GetPosition().y <= (area.y1 + area.y2) * 0.5f)
 		pVehicle->m_vecMoveSpeed.y = Min(pVehicle->m_vecMoveSpeed.y, 0.0f);
 	else
 		pVehicle->m_vecMoveSpeed.y = Max(pVehicle->m_vecMoveSpeed.y, 0.0f);
@@ -116,7 +116,7 @@ CallOffChaseOfVehicle(CVehicle *pVehicle, float x1, float y1, float x2, float y2
 		// Maybe break the loop when bInsideSphere is set to true?
 	}
 	if(bInsideSphere)
-		StopVehicleAtArea(pVehicle, x1, y1, x2, y2);
+		StopVehicleAtArea(pVehicle, { x1, y1, x2, y2 });
 }
 
 void
