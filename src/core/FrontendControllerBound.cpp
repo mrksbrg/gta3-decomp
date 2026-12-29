@@ -88,13 +88,6 @@ CMenuManager::GetNumOptionsCntrlConfigScreens(void)
 	return number;
 }
 
-static void
-PrintGreyText(CMenuManager *menu, int nextX, int nextY, const char *key)
-{
-	CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
-	CFont::PrintString(nextX, nextY, TheText.Get(key));
-}
-
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -364,9 +357,11 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 			}
 		}
 		if (controllerAction == -1) {
-			PrintGreyText(this, nextX, nextY, "FEC_NUS"); // not used
+			CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
+			CFont::PrintString(nextX, nextY, TheText.Get("FEC_NUS")); // not used
 		} else if (controllerAction == -2) {
-			PrintGreyText(this, nextX, nextY, "FEC_CMP"); // combo: l+r
+			CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
+			CFont::PrintString(nextX, nextY, TheText.Get("FEC_CMP")); // combo: l+r
 		} else if (bindingsForThisOpt == 0) {
 			if (m_nSelectedListRow != optionIdx) {
 				CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
