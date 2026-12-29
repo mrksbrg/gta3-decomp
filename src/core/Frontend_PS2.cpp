@@ -2318,6 +2318,13 @@ OpenMenu(CMenuManager *menu)
 	}
 }
 
+static void
+EndTimer(uint32 &timer)
+{
+	if ( timer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= timer )
+		timer = 0;
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2372,14 +2379,11 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 		m_currentPage = m_newPage;
 	}
 
-	if ( m_nPageLeftTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nPageLeftTimer )
-		m_nPageLeftTimer = 0;
+	EndTimer(m_nPageLeftTimer);
 
-	if ( m_nPageRightTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nPageRightTimer )
-		m_nPageRightTimer = 0;
+	EndTimer(m_nPageRightTimer);
 
-	if ( m_nStartPauseTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nStartPauseTimer )
-		m_nStartPauseTimer = 0;
+	EndTimer(m_nStartPauseTimer);
 
 	if ( m_nEndPauseTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nEndPauseTimer )
 	{
