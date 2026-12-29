@@ -338,13 +338,33 @@ IsTooSurprisedToEvade(float neededTurn, bool &handsUp)
 	return (CGeneral::GetRandomNumber() & 7) != 0;
 }
 
+static bool
+StepAwayWithHandsUp(CPed *ped, CPhysical *reason, float angleToFace)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	ped->m_fRotationCur = angleToFace;
+	ped->ClearLookFlag();
+	ped->ClearAimFlag();
+	ped->SetLookFlag(reason, true);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSUP);
+	if (animAssoc)
+		return true;
+
+	animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP, 8.0f);
+	animAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+	animAssoc->SetFinishCallback(CPed::PedEvadeCB, ped);
+	ped->SetStoredState();
+	ped->SetPedState(PED_STEP_AWAY);
+	return false;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
 	if (!IsPedInControl() || !bRespondsToThreats)
 		return;
 
-	CAnimBlendAssociation *animAssoc;
 	float angleToFace, neededTurn;
 	bool handsUp = false;
 
@@ -386,19 +406,8 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 	}
 
 	if (IsStayingOnFeet(this, handsUp)) {
-		m_fRotationCur = angleToFace;
-		ClearLookFlag();
-		ClearAimFlag();
-		SetLookFlag(reason, true);
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HANDSUP);
-		if (animAssoc)
+		if (StepAwayWithHandsUp(this, reason, angleToFace))
 			return;
-
-		animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP, 8.0f);
-		animAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-		animAssoc->SetFinishCallback(PedEvadeCB, this);
-		SetStoredState();
-		SetPedState(PED_STEP_AWAY);
 	} else {
 		m_fRotationCur = angleToFace;
 		ClearLookFlag();
