@@ -708,6 +708,12 @@ FrontendIdle(void)
 	DoRWStuffEndOfFrame();
 }
 
+static RsEventStatus
+FindEventStatus(RwBool succeeded)
+{
+	return succeeded ? rsEVENTPROCESSED : rsEVENTERROR;
+}
+
 RsEventStatus
 AppEventHandler(RsEvent event, void *param)
 {
@@ -716,7 +722,7 @@ AppEventHandler(RsEvent event, void *param)
 		case rsINITIALIZE:
 		{
 			CGame::InitialiseOnceBeforeRW();
-			return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
+			return FindEventStatus(RsInitialize());
 		}
 
 		case rsCAMERASIZE:
@@ -730,7 +736,7 @@ AppEventHandler(RsEvent event, void *param)
 
 		case rsRWINITIALIZE:
 		{
-			return Initialise3D(param) ? rsEVENTPROCESSED : rsEVENTERROR;
+			return FindEventStatus(Initialise3D(param));
 		}
 
 		case rsRWTERMINATE:
@@ -749,7 +755,7 @@ AppEventHandler(RsEvent event, void *param)
 
 		case rsPLUGINATTACH:
 		{
-			return PluginAttach() ? rsEVENTPROCESSED : rsEVENTERROR;
+			return FindEventStatus(PluginAttach());
 		}
 
 		case rsINPUTDEVICEATTACH:
