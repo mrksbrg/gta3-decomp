@@ -130,3 +130,4 @@ win-237,src/save/MemoryCard.cpp,function Ascii2Sjis,2026-12-29 19:42,00b910b74c,
 win-238,src/save/MemoryCard.cpp,function CMemoryCard::CreateIconFiles,2026-12-29 19:43,1f356262d0,3.14,0,2026-12-29 19:43,6ab0c2710e,3.14,undone
 win-239,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 19:44,0fd543d7c9,3.14,2,2026-12-29 19:55,0f7beca23c,3.13,undone
 win-240,src/save/MemoryCard.cpp,function CMemoryCard::PopulateFileTable,2026-12-29 19:56,3f0be03466,3.14,1,2026-12-29 20:01,65c0494e98,3.15,kept
+win-241,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-12-29 20:02,df69fb5a62,3.15,,,,,open
