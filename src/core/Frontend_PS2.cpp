@@ -456,6 +456,25 @@ SetUpLoadAndDelete(void)
 	MenuPage_SaveDeleteGame.ActivatePage();
 }
 
+static void
+SetUpBriefs(void)
+{
+	CVector2D briefsTextScale(X(0.525f), Y(0.7f));
+	CVector2D defaultTextScale1(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
+
+	/* Briefs */
+
+	MenuBriefs_1.m_numTexts = 0;
+	MenuBriefs_1.SetPosition(X(60.0f), Y(60.0f));
+	MenuBriefs_1.SetTextsColor(TEXT_COLOR);
+	MenuBriefs_1.SetNewOldTextScale(true, briefsTextScale, defaultTextScale1);
+	MenuBriefs_1.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x), X(600.0f));
+	MenuPage_Briefs.AddMenu(&MenuBriefs_1);
+	MenuPage_Briefs.AddMenu(&MenuBriefs_2);
+	MenuPage_Briefs.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPage_Briefs.ActivatePage();
+}
+
 void
 CMenuManager::InitialiseMenusOnce(void)
 {
@@ -490,21 +509,7 @@ CMenuManager::InitialiseMenusOnce(void)
 
 	SetUpLoadAndDelete();
 
-	CVector2D briefsTextScale(X(0.525f), Y(0.7f));
-	CVector2D defaultTextScale1(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
-
-	/* Briefs */
-
-	MenuBriefs_1.m_numTexts = 0;
-	MenuBriefs_1.SetPosition(X(60.0f), Y(60.0f));
-	MenuBriefs_1.SetTextsColor(TEXT_COLOR);
-	MenuBriefs_1.SetNewOldTextScale(true, briefsTextScale, defaultTextScale1);
-	MenuBriefs_1.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x), X(600.0f));
-	MenuPage_Briefs.AddMenu(&MenuBriefs_1);
-	MenuPage_Briefs.AddMenu(&MenuBriefs_2);
-	MenuPage_Briefs.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPage_Briefs.ActivatePage();
-
+	SetUpBriefs();
 
 	CVector2D defaultTextScale2(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 	CVector2D defaultTextScale3(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
