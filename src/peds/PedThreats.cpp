@@ -109,67 +109,67 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 	bool weSawOurEnemy = false;
 	bool weMaySeeOurEnemy = false;
 	float closestEnemyDist = 60.0f;
-	if ((CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4) {
+	if (!((CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4))
+		return;
 
-		for (int i = 0; i < ped->m_numNearPeds; ++i) {
-			if (ped->CharCreatedBy == RANDOM_CHAR && ped->m_nearPeds[i]->CharCreatedBy == MISSION_CHAR && !ped->m_nearPeds[i]->IsPlayer()) {
-					continue;
-			}
+	for (int i = 0; i < ped->m_numNearPeds; ++i) {
+		if (ped->CharCreatedBy == RANDOM_CHAR && ped->m_nearPeds[i]->CharCreatedBy == MISSION_CHAR && !ped->m_nearPeds[i]->IsPlayer()) {
+				continue;
+		}
 
-			// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
-			threat.flags = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
+		// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
+		threat.flags = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
 
-			if (threat.flags & fearFlags) {
-				if (ped->m_nearPeds[i]->m_fHealth > 0.0f) {
+		if (threat.flags & fearFlags) {
+			if (ped->m_nearPeds[i]->m_fHealth > 0.0f) {
 
-					// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-					if (ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
-						if (ped->m_nearPeds[i]->m_nPedState == PED_ATTACK) {
-							if (ped->m_nearPeds[i]->m_pedInObjective == ped) {
+				// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
+				if (ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
+					if (ped->m_nearPeds[i]->m_nPedState == PED_ATTACK) {
+						if (ped->m_nearPeds[i]->m_pedInObjective == ped) {
 
+							float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+							if (sq(closestEnemyDist) > enemyDistSqr) {
+								float enemyDist = Sqrt(enemyDistSqr);
+								weSawOurEnemy = true;
+								threat.dist = enemyDist;
+								closestEnemyDist = enemyDist;
+								threat.ped = ped->m_nearPeds[i];
+							}
+						}
+					} else {
+						float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+						if (sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy) {
+							threat.dist = Sqrt(nearPedDistSqr);
+							threat.ped = ped->m_nearPeds[i];
+						}
+					}
+				} else if (!weSawOurEnemy) {
+					CPed *nearPed = ped->m_nearPeds[i];
+					if (nearPed->m_nPedState == PED_ATTACK) {
+						CColPoint foundCol;
+						CEntity *foundEnt;
+
+						// We don't see him yet but he's behind a ped, vehicle or object
+						// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
+						if (!CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
+							true, false, false, false, false, false, false)) {
+
+							if (nearPed->m_pedInObjective == ped) {
 								float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
 								if (sq(closestEnemyDist) > enemyDistSqr) {
 									float enemyDist = Sqrt(enemyDistSqr);
-									weSawOurEnemy = true;
+									weMaySeeOurEnemy = true;
 									threat.dist = enemyDist;
 									closestEnemyDist = enemyDist;
 									threat.ped = ped->m_nearPeds[i];
 								}
-							}
-						} else {
-							float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-							if (sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy) {
-								threat.dist = Sqrt(nearPedDistSqr);
-								threat.ped = ped->m_nearPeds[i];
-							}
-						}
-					} else if (!weSawOurEnemy) {
-						CPed *nearPed = ped->m_nearPeds[i];
-						if (nearPed->m_nPedState == PED_ATTACK) {
-							CColPoint foundCol;
-							CEntity *foundEnt;
-
-							// We don't see him yet but he's behind a ped, vehicle or object
-							// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-							if (!CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
-								true, false, false, false, false, false, false)) {
-
-								if (nearPed->m_pedInObjective == ped) {
-									float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-									if (sq(closestEnemyDist) > enemyDistSqr) {
-										float enemyDist = Sqrt(enemyDistSqr);
-										weMaySeeOurEnemy = true;
-										threat.dist = enemyDist;
-										closestEnemyDist = enemyDist;
-										threat.ped = ped->m_nearPeds[i];
-									}
-								} else if (!nearPed->GetWeapon()->IsTypeMelee() && !weMaySeeOurEnemy) {
-									float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-									if (sq(threat.dist) > nearPedDistSqr) {
-										weMaySeeOurEnemy = true;
-										threat.dist = Sqrt(nearPedDistSqr);
-										threat.ped = ped->m_nearPeds[i];
-									}
+							} else if (!nearPed->GetWeapon()->IsTypeMelee() && !weMaySeeOurEnemy) {
+								float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
+								if (sq(threat.dist) > nearPedDistSqr) {
+									weMaySeeOurEnemy = true;
+									threat.dist = Sqrt(nearPedDistSqr);
+									threat.ped = ped->m_nearPeds[i];
 								}
 							}
 						}
