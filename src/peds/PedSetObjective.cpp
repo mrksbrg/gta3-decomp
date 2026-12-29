@@ -293,16 +293,11 @@ GuardSpot(CPed *ped, const CVector &dest)
 static bool
 GoesThereAlready(CPed *ped, eObjective newObj, const CVector &dest)
 {
-	if (ped->m_objective == newObj) {
-		if (LeadsToArea(newObj)) {
-			if (ped->m_nextRoutePointPos == dest)
-				return true;
-		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
-			if (ped->m_vecSeekPosEx == dest)
-				return true;
-		}
-	}
-	return false;
+	if (ped->m_objective != newObj)
+		return false;
+	if (LeadsToArea(newObj))
+		return ped->m_nextRoutePointPos == dest;
+	return newObj == OBJECTIVE_GUARD_SPOT && ped->m_vecSeekPosEx == dest;
 }
 
 void
