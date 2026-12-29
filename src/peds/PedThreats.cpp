@@ -236,6 +236,12 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 	return threat.flags;
 }
 
+static bool
+IsFrightenedBy(CPed *ped, CPed *shooter)
+{
+	return ped->m_nPedType != shooter->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
@@ -248,7 +254,7 @@ CPed::ScanForThreats(void)
 	}
 	
 	CPed *shooter = nil;
-	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && (m_nPedType != shooter->m_nPedType || m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE)) {
+	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && IsFrightenedBy(this, shooter)) {
 		if (!IsGangMember()) {
 			m_threatEntity = shooter;
 			m_threatEntity->RegisterReference((CEntity **) &m_threatEntity);
