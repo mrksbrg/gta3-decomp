@@ -638,27 +638,33 @@ TriggerControls_Vibrations(CMenuOnOffTriggered *widget)
 	}
 }
 
+static void
+ShowControllerPicture(int32 conf)
+{
+	int32 i = MenuControls_2.GetMenuSelection();
+	if ( i == 1 )
+	{
+		if ( conf == CMenuManager::CONFIG_2 )
+			MenuPage_Controls.m_controls[0] = &MenuControls_7;
+		else
+			MenuPage_Controls.m_controls[0] = &MenuControls_4;
+	}
+	else if ( i == 0 )
+	{
+		if ( conf == CMenuManager::CONFIG_2 )
+			MenuPage_Controls.m_controls[0] = &MenuControls_6;
+		else
+			MenuPage_Controls.m_controls[0] = &MenuControls_3;
+	}
+}
+
 void
 TriggerControls_ContrDisplay(CMenuMultiChoiceTriggeredAlways *widget)
 {
 	if ( widget )
 	{
 		int32 conf = MenuControls_1.GetMenuSelection();
-		int32 i  = MenuControls_2.GetMenuSelection();
-		if ( i == 1 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_7;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_4;
-		}
-		else if ( i == 0 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_6;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_3;
-		}
+		ShowControllerPicture(conf);
 	}
 }
 
@@ -672,21 +678,7 @@ TriggerControls_DrawHNContrConfig(CMenuMultiChoiceTriggeredAlways *widget)
 		InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
 		InitialiseTextsInMenuControllerInCar (&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
 		
-		int32 i = MenuControls_2.GetMenuSelection();
-		if ( i == 1 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_7;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_4;
-		}
-		else if ( i == 0 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_6;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_3;
-		}
+		ShowControllerPicture(conf);
 	}
 }
 
@@ -702,21 +694,7 @@ TriggerControls_DrawContrConfig(CMenuMultiChoiceTriggeredAlways *widget)
 		InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
 		InitialiseTextsInMenuControllerInCar(&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
 		
-		int32 i = MenuControls_2.GetMenuSelection();
-		if ( i == 1 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_7;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_4;
-		}
-		else if ( i == 0 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_6;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_3;
-		}
+		ShowControllerPicture(conf);
 	}
 }
 
@@ -730,21 +708,7 @@ TriggerControls_ContrConfig(CMenuMultiChoiceTriggered *widget)
 		InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, (CMenuManager::CONTRCONFIG)conf);
 		InitialiseTextsInMenuControllerInCar(&MenuControls_4, (CMenuManager::CONTRCONFIG)conf);
 		
-		int32 i = MenuControls_2.GetMenuSelection();
-		if ( i == 1 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_7;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_4;
-		}
-		else if ( i == 0 )
-		{
-			if ( conf == CMenuManager::CONFIG_2 )
-				MenuPage_Controls.m_controls[0] = &MenuControls_6;
-			else
-				MenuPage_Controls.m_controls[0] = &MenuControls_3;
-		}
+		ShowControllerPicture(conf);
 	}
 }
 
