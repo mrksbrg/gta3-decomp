@@ -286,6 +286,17 @@ HandleActivation(WPARAM wParam, HWND window)
 	}
 }
 
+static void
+HandleRemovedDevice(LPARAM lParam)
+{
+	PDEV_BROADCAST_HDR pDev = (PDEV_BROADCAST_HDR)lParam;
+	
+	if (pDev->dbch_devicetype != DBT_DEVTYP_VOLUME)
+		return;
+
+	OnAudioDriveRemoved(pDev);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -477,12 +488,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		{
 			if( wParam == DBT_DEVICEREMOVECOMPLETE )
 			{
-				PDEV_BROADCAST_HDR pDev = (PDEV_BROADCAST_HDR)lParam;
-				
-				if (pDev->dbch_devicetype != DBT_DEVTYP_VOLUME)
-					break;
-
-				OnAudioDriveRemoved(pDev);
+				HandleRemovedDevice(lParam);
 			}
 			
 			break;
