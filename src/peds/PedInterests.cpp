@@ -133,11 +133,17 @@ CommitCrime(CPed *ped)
 
 #ifndef VC_PED_PORTS
 static bool
+IsReadyToChat(CPed *ped, CPed *nearPed)
+{
+	return nearPed->m_nPedState == PED_WANDER_PATH && ped->WillChat(nearPed);
+}
+
+static bool
 ChatWithNearPed(CPed *ped)
 {
 	// += 2 is weird
 	for (int i = 0; i < ped->m_numNearPeds; i += 2) {
-		if (ped->m_nearPeds[i]->m_nPedState != PED_WANDER_PATH || !ped->WillChat(ped->m_nearPeds[i]))
+		if (!IsReadyToChat(ped, ped->m_nearPeds[i]))
 			continue;
 
 		if (CGeneral::GetRandomNumberInRange(0, 100) >= 100) {
