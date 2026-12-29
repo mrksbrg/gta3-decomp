@@ -400,6 +400,24 @@ FindClosestCrime(CPed *ped, CPed *victim)
 	return event;
 }
 
+static void
+SetVictimOfCrime(CPed *ped, int event)
+{
+	switch (gaEvent[event].entityType) {
+	case EVENT_ENTITY_PED:
+		ped->m_victimOfPlayerCrime = CPools::GetPed(gaEvent[event].entityRef);
+		break;
+	case EVENT_ENTITY_VEHICLE:
+		ped->m_victimOfPlayerCrime = CPools::GetVehicle(gaEvent[event].entityRef);
+		break;
+	case EVENT_ENTITY_OBJECT:
+		ped->m_victimOfPlayerCrime = CPools::GetObject(gaEvent[event].entityRef);
+		break;
+	default:
+		break;
+	}
+}
+
 int32
 CPed::CheckForPlayerCrimes(CPed *victim)
 {
@@ -409,19 +427,7 @@ CPed::CheckForPlayerCrimes(CPed *victim)
 		if (victim) {
 			m_victimOfPlayerCrime = victim;
 		} else {
-			switch (gaEvent[event].entityType) {
-			case EVENT_ENTITY_PED:
-				m_victimOfPlayerCrime = CPools::GetPed(gaEvent[event].entityRef);
-				break;
-			case EVENT_ENTITY_VEHICLE:
-				m_victimOfPlayerCrime = CPools::GetVehicle(gaEvent[event].entityRef);
-				break;
-			case EVENT_ENTITY_OBJECT:
-				m_victimOfPlayerCrime = CPools::GetObject(gaEvent[event].entityRef);
-				break;
-			default:
-				break;
-			}
+			SetVictimOfCrime(this, event);
 		}
 	}
 
