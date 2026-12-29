@@ -500,14 +500,20 @@ PushOutOfCollision(CPed *ped)
 	}
 }
 
+static bool
+IsFallingOrInTheAir(CPed *ped)
+{
+	return (ped->bIsInTheAir && !ped->DyingOrDead())
+#ifdef VC_PED_PORTS
+		|| (!ped->bIsStanding && !ped->bWasStanding && ped->m_nPedState == PED_FALL)
+#endif
+		;
+}
+
 static void
 GoOnInTheAir(CPed *ped)
 {
-	if ((ped->bIsInTheAir && !ped->DyingOrDead())
-#ifdef VC_PED_PORTS
-		|| (!ped->bIsStanding && !ped->bWasStanding && ped->m_nPedState == PED_FALL)
-#endif		
-	) {
+	if (IsFallingOrInTheAir(ped)) {
 		ProcessInTheAir(ped);
 	} else if (ped->m_nPedStateTimer < 1001) {
 		ped->m_nPedStateTimer = 0;
