@@ -139,24 +139,10 @@ IsTouchedForFirstTime(CVehicle *veh, const CVUVECTOR &colCentre, const float &co
 	return veh->m_scanCode != CWorld::GetCurrentScanCode() && veh->GetIsTouching(colCentre, colRadius);
 }
 
-static bool
-TouchesAnyVehicle(CPtrList &list, CDummyObject *dummy, CColModel *dummyCol, const CVUVECTOR &colCentre, const float &colRadius, CColPoint *aTempColPoints)
-{
-	CPtrNode *ptrNode;
-	for (ptrNode = list.first; ptrNode; ptrNode = ptrNode->next) {
-		CVehicle *veh = (CVehicle*)ptrNode->item;
-		if (IsTouchedForFirstTime(veh, colCentre, colRadius)) {
-			veh->m_scanCode = CWorld::GetCurrentScanCode();
-			if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
-				return true;
-		}
-	}
-	return false;
-}
-
 bool
 CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 {
+	CPtrNode *ptrNode;
 	CColModel *dummyCol = dummy->GetColModel();
 
 	float radius = dummyCol->boundingSphere.radius;
@@ -181,11 +167,23 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 		for (int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = CWorld::GetSector(curX, curY);
 
-			if (TouchesAnyVehicle(sector->m_lists[ENTITYLIST_VEHICLES], dummy, dummyCol, colCentre, colRadius, aTempColPoints))
-				return false;
+			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode; ptrNode = ptrNode->next) {
+				CVehicle *veh = (CVehicle*)ptrNode->item;
+				if (IsTouchedForFirstTime(veh, colCentre, colRadius)) {
+					veh->m_scanCode = CWorld::GetCurrentScanCode();
+					if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
+						return false;
+				}
+			}
 
-			if (TouchesAnyVehicle(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], dummy, dummyCol, colCentre, colRadius, aTempColPoints))
-				return false;
+			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP].first; ptrNode; ptrNode = ptrNode->next) {
+				CVehicle *veh = (CVehicle*)ptrNode->item;
+				if (IsTouchedForFirstTime(veh, colCentre, colRadius)) {
+					veh->m_scanCode = CWorld::GetCurrentScanCode();
+					if (CCollision::ProcessColModels(dummy->GetMatrix(), *dummyCol, veh->GetMatrix(), *veh->GetColModel(), aTempColPoints, nil, nil) > 0)
+						return false;
+				}
+			}
 		}
 	}
 	return true;
