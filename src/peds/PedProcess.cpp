@@ -415,6 +415,15 @@ HoldSteeringWheelStraight(CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociat
 		rDriveAssoc->blendAmount = 0.0f;
 }
 
+static void
+StopLookingBehind(CAnimBlendAssociation *lbAssoc)
+{
+	if (lbAssoc &&
+		IsLookingLeftInCar()) {
+		lbAssoc->blendDelta = -1000.0f;
+	}
+}
+
 static bool
 DriveInCar(CPed *ped)
 {
@@ -465,10 +474,7 @@ DriveInCar(CPed *ped)
 		rDriveAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
 		lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
 
-		if (lbAssoc &&
-			IsLookingLeftInCar()) {
-			lbAssoc->blendDelta = -1000.0f;
-		}
+		StopLookingBehind(lbAssoc);
 	}
 
 	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
