@@ -2382,6 +2382,23 @@ ReadBlock(CMemoryCard *card, int32 file, int32 &size, int32 &lastblocksize)
 	return true;
 }
 
+static void
+AddToCheckSum(int32 size, int32 lastblocksize, int32 &bytes_processed)
+{
+	uint8 sizebuff[4];
+	memcpy(sizebuff, &size, sizeof(size));
+	
+	for ( int32 i = 0; i < ARRAY_SIZE(sizebuff); i++ )
+		CheckSum += sizebuff[i];
+	
+	uint8 *pWork_buf = work_buff;
+	for ( int32 i = 0; i < lastblocksize; i++ )
+	{
+		CheckSum += *pWork_buf++;
+		bytes_processed++;
+	}
+}
+
 int32
 CMemoryCard::CheckDataNotCorrupt(char *filename)
 {
@@ -2422,18 +2439,7 @@ CMemoryCard::CheckDataNotCorrupt(char *filename)
 		if ( !ReadBlock(this, file, size, lastblocksize) )
 			return RES_FAILED;
 		
-		uint8 sizebuff[4];
-		memcpy(sizebuff, &size, sizeof(size));
-		
-		for ( int32 i = 0; i < ARRAY_SIZE(sizebuff); i++ )
-			CheckSum += sizebuff[i];
-		
-		uint8 *pWork_buf = work_buff;
-		for ( int32 i = 0; i < lastblocksize; i++ )
-		{
-			CheckSum += *pWork_buf++;
-			bytes_processed++;
-		}
+		AddToCheckSum(size, lastblocksize, bytes_processed);
 		
 		if ( blocknum == 0 )
 		{
