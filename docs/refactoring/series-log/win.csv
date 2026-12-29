@@ -126,4 +126,4 @@ win-233,src/save/MemoryCard.cpp,function CMemoryCard::CheckCardStateAtGameStartU
 win-234,src/save/MemoryCard.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-29 19:09,c4ab2681bc,3.03,2,2026-12-29 19:26,871280db85,3.14,kept
 win-235,src/save/MemoryCard.cpp,function CMemoryCard::LoadIconFiles,2026-12-29 19:27,db9a12f831,3.14,0,2026-12-29 19:30,c78aebad6f,3.14,undone
 win-236,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-12-29 19:31,09c81e9c26,3.14,0,2026-12-29 19:41,c3f7896745,3.14,undone
-win-237,src/save/MemoryCard.cpp,function Ascii2Sjis,2026-12-29 19:42,00b910b74c,3.14,,,,,open
+win-237,src/save/MemoryCard.cpp,function Ascii2Sjis,2026-12-29 19:42,00b910b74c,3.14,0,2026-12-29 19:42,1a1a119397,3.14,undone
