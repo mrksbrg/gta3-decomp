@@ -295,3 +295,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is gone
 2026-12-29,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/ProjectileAdd.cpp: CProjectileInfo::AddProjectile differs
 2026-12-29,,G,CMessages::AddToPreviousBriefArray,src/text/MessageText.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,V,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponSpread.cpp: CWeapon::FireShotgun differs
