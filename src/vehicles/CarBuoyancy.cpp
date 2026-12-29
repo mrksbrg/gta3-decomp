@@ -124,6 +124,19 @@ DrownOccupants(CAutomobile *car)
 		}
 }
 
+static void
+FloatOrSink(CAutomobile *car, float impulseRatio)
+{
+	if(impulseRatio > 0.5f){
+		car->bIsInWater = true;
+		if(car->m_vecMoveSpeed.z < -0.1f)
+			car->m_vecMoveSpeed.z = -0.1f;
+
+		DrownOccupants(car);
+	}else
+		car->bIsInWater = false;
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -142,14 +155,7 @@ CAutomobile::ProcessBuoyancy(void)
 		m_vecMoveSpeed *= waterResistance;
 		m_vecTurnSpeed *= waterResistance;
 
-		if(impulseRatio > 0.5f){
-			bIsInWater = true;
-			if(m_vecMoveSpeed.z < -0.1f)
-				m_vecMoveSpeed.z = -0.1f;
-
-			DrownOccupants(this);
-		}else
-			bIsInWater = false;
+		FloatOrSink(this, impulseRatio);
 
 		static uint32 nGenerateRaindrops = 0;
 		static uint32 nGenerateWaterCircles = 0;
