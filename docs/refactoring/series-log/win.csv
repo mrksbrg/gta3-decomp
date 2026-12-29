@@ -71,3 +71,4 @@ win-133,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",20
 win-136,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-29 13:38,89f534a7df,9.24,2,2026-12-29 13:42,1387e2fdcc,8.03,undone
 win-138,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-29 13:43,54e1926038,9.24,2,2026-12-29 13:49,a4f6089d80,8.03,undone
 win-139,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 13:50,c58c25c5d7,8.26,3,2026-12-29 14:06,f4a6689833,8.29,kept
+win-140,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 14:07,8c3fc1275e,8.29,,,,,open
