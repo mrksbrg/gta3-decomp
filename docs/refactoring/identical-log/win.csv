@@ -148,3 +148,17 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,FrameUpdateCallBackWith3dVelocityExtractionSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: AddNodeMotion3d is new; FrameUpdateCallBackWith3dVelocityExtractionNonSkinned differs; FrameUpdateCallBackWith3dVelocityExtractionNonSkinned is new; FrameUpdateCallBackWith3dVelocityExtractionSkinned differs and 1 more
 2026-12-29,,E,CDate::operator>,src/save/Date.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CreateTxdImageForVideoCard,src/rw/TexRead.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/rw/TexRead.cpp: CreateTxdImageForVideoCard differs
+2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: ClipShadowAtEdge differs
+2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
+2026-12-29,,G,EvaluatePeds,src/peds/PlayerTarget.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: ClipShadowAtEdge differs
+2026-12-29,,E,RenderParticleSystem,src/renderer/ParticleRender.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedOnGround.cpp:57 is outside functions and no plain declaration: struct NearPeds
+2026-12-29,,E,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
