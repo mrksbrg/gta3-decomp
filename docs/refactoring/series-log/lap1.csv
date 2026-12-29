@@ -243,4 +243,4 @@ lap1-237,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29
 lap1-238,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 05:09,5b6a9b0d95,8.95,2,2026-12-29 05:11,9d91068271,9.68,kept
 lap1-239,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 05:13,2c96eadb57,8.3,5,2026-12-29 05:18,12405e6308,8.63,kept
 lap1-240,src/skel/win/win.cpp,function WinMain,2026-12-29 05:18,c83d58b256,5.27,2,2026-12-29 05:28,30c7cbc941,5.31,kept
-lap1-241,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 05:36,5030370abe,8.95,,,,,open
+lap1-241,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 05:36,5030370abe,8.95,2,2026-12-29 05:36,5a828ef333,9.24,kept
