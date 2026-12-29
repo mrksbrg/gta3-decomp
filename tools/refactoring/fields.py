@@ -84,7 +84,8 @@ def keeps(kind, value, seen):
         return True  # an enum too: only its own values fit in
     if not re.fullmatch(r"\w+", value):
         return False
-    declared = {" ".join(m.group(1).split()) for m in re.finditer(r"\b((?:unsigned\s+)?\w+)\s*[*&]*\s*\b%s\s*(?=[=;,()\[])" % re.escape(value), seen)}
+    declared = {" ".join(m.group(1).split()) for m in re.finditer(r"(?<!\w)((?:unsigned\s+)?[A-Za-z_]\w*)\s*[*&]*\s*\b%s\s*(?=[=;,()\[])" % re.escape(value), seen)
+                if seen[:m.start()].rstrip()[-1:] not in tuple("+-*/%=!|?.^~")}  # `x*step*dir;` is no `step *dir;`
     return {SAME.get(d, d) for d in declared - {"return", "else", "case"}} == {kind}
 
 
