@@ -176,7 +176,6 @@ IsDoneAfterStatus(CAutomobile *car)
 	case STATUS_PLAYER_DISABLED:
 		ReleaseControlsAndBrake(car, 1.0f, true);
 		break;
-	default: break;
 	}
 	return false;
 }

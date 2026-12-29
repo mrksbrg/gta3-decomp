@@ -25,6 +25,22 @@ SetTextStyle(const CShadowInfo &shadow)
 	}
 }
 
+static void
+ResetTextStyle(const CShadowInfo &shadow)
+{
+	if(shadow.m_bDropShadow)
+		CFont::SetDropShadowPosition(0);
+	if(shadow.m_bRightJustify)
+		CFont::SetRightJustifyOff();
+}
+
+static void
+PrintInColor(const CPlaceableText &text, const CRGBA &color, float x, float y)
+{
+	CFont::SetColor(color);
+	CFont::PrintString(x+text.m_position.x, y+text.m_position.y, text.m_text);
+}
+
 void
 CPlaceableShText::Draw(float x, float y)
 {
@@ -32,12 +48,8 @@ CPlaceableShText::Draw(float x, float y)
 		return;
 
 	SetTextStyle(*this);
-	CFont::SetColor(m_color);
-	CFont::PrintString(x+m_position.x, y+m_position.y, m_text);
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	PrintInColor(*this, m_color, x, y);
+	ResetTextStyle(*this);
 }
 
 void
@@ -47,12 +59,8 @@ CPlaceableShText::Draw(const CRGBA &color, float x, float y)
 		return;
 
 	SetTextStyle(*this);
-	CFont::SetColor(color);
-	CFont::PrintString(x+m_position.x, y+m_position.y, m_text);
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	PrintInColor(*this, color, x, y);
+	ResetTextStyle(*this);
 }
 
 void
@@ -64,18 +72,13 @@ CPlaceableShTextTwoLines::Draw(float x, float y)
 	SetTextStyle(*this);
 
 	if(m_line1.m_text){
-		CFont::SetColor(m_line1.m_color);
-		CFont::PrintString(x+m_line1.m_position.x, y+m_line1.m_position.y, m_line1.m_text);
+		PrintInColor(m_line1, m_line1.m_color, x, y);
 	}
 	if(m_line2.m_text){
-		CFont::SetColor(m_line2.m_color);
-		CFont::PrintString(x+m_line2.m_position.x, y+m_line2.m_position.y, m_line2.m_text);
+		PrintInColor(m_line2, m_line2.m_color, x, y);
 	}
 
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	ResetTextStyle(*this);
 }
 
 void
@@ -87,18 +90,13 @@ CPlaceableShTextTwoLines::Draw(const CRGBA &color, float x, float y)
 	SetTextStyle(*this);
 
 	if(m_line1.m_text){
-		CFont::SetColor(color);
-		CFont::PrintString(x+m_line1.m_position.x, y+m_line1.m_position.y, m_line1.m_text);
+		PrintInColor(m_line1, color, x, y);
 	}
 	if(m_line2.m_text){
-		CFont::SetColor(color);
-		CFont::PrintString(x+m_line2.m_position.x, y+m_line2.m_position.y, m_line2.m_text);
+		PrintInColor(m_line2, color, x, y);
 	}
 
-	if(m_bDropShadow)
-		CFont::SetDropShadowPosition(0);
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOff();
+	ResetTextStyle(*this);
 }
 
 void

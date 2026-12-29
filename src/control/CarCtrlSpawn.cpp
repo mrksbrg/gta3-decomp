@@ -410,6 +410,51 @@ FindHeightBetweenNodes(CPathNode *pCurNode, CPathNode *pNextNode, float position
 		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
 }
 
+static bool
+IsThereEnoughTraffic(CPlayerInfo *pPlayer)
+{
+	return CCarCtrl::NumRandomCars >= pPlayer->m_nTrafficMultiplier * CCarCtrl::CarDensityMultiplier * CIniFile::CarNumberMultiplier ||
+		AreAllAllowedCarsInUse();
+}
+
+static int16
+CountLanesTowards(CCarPathLink *pPathLink, int32 nextNodeId)
+{
+	return pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
+}
+
+static bool
+CanCarAppearAt(const CVector &spawnPosition, const CVector &vecTargetPos)
+{
+	int16 colliding;
+	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
+	if (colliding)
+		/* If something is already present in spawn position, do not create vehicle*/
+		return false;
+	if (!ThePaths.TestCoorsCloseness(vecTargetPos, false, spawnPosition))
+		/* Testing if spawn position can reach target position via valid path. */
+		return false;
+	return true;
+}
+
+static void
+SetDirectionOfCar(CAutomobile *pVehicle, int32 curNodeId, int32 nextNodeId)
+{
+	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
+}
+
+static bool
+StandsOnGround(CAutomobile *pVehicle, CVector &finalPosition)
+{
+	float groundZ = FindGroundZForCar(finalPosition);
+	if (IsGroundTooFar(groundZ, finalPosition)) {
+		/* Failed to find ground or too far from expected position. */
+		return false;
+	}
+	PutCarOnGround(pVehicle, finalPosition, groundZ);
+	return true;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -420,9 +465,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CZoneInfo zone;
 	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
 	SetTrafficMultiplier(pPlayer, zone);
-	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
-		return;
-	if (AreAllAllowedCarsInUse())
+	if (IsThereEnoughTraffic(pPlayer))
 		return;
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
@@ -446,19 +489,13 @@ CCarCtrl::GenerateOneRandomCar()
 		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest }, { &spawnPosition, &curNodeId, &nextNodeId,
 		&positionBetweenNodes }, IsCopChasingPlayer(carClass, pWanted)))
 		return;
-	int16 colliding;
-	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
-	if (colliding)
-		/* If something is already present in spawn position, do not create vehicle*/
-		return;
-	if (!ThePaths.TestCoorsCloseness(vecTargetPos, false, spawnPosition))
-		/* Testing if spawn position can reach target position via valid path. */
+	if (!CanCarAppearAt(spawnPosition, vecTargetPos))
 		return;
 	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNodeId];
 	CPathNode* pNextNode = &ThePaths.m_pathNodes[nextNodeId];
 	int16 connectionId = FindConnection(pCurNode, nextNodeId);
 	CCarPathLink* pPathLink = &ThePaths.m_carPathLinks[connectionId];
-	int16 lanesOnCurrentRoad = pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
+	int16 lanesOnCurrentRoad = CountLanesTowards(pPathLink, nextNodeId);
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carModel);
 	if (IsClosedToCar(lanesOnCurrentRoad, pModelInfo))
 		/* Not spawning vehicle if road is one way and intended direction is opposide to that way. */
@@ -472,7 +509,7 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
 	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
 	positionBetweenNodes = FitCarBetweenNodes(pVehicle, distanceBetweenNodes, positionBetweenNodes);
-	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
+	SetDirectionOfCar(pVehicle, curNodeId, nextNodeId);
 	if (pCurNode->numLinks == 1){
 		/* Do not create vehicle if there is nowhere to go. */
 		delete pVehicle;
@@ -488,13 +525,10 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector vectorBetweenNodes = pCurNode->GetPosition() - pNextNode->GetPosition();
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
 	finalPosition.z = FindHeightBetweenNodes(pCurNode, pNextNode, positionBetweenNodes);
-	float groundZ = FindGroundZForCar(finalPosition);
-	if (IsGroundTooFar(groundZ, finalPosition)) {
-		/* Failed to find ground or too far from expected position. */
+	if (!StandsOnGround(pVehicle, finalPosition)) {
 		delete pVehicle;
 		return;
 	}
-	PutCarOnGround(pVehicle, finalPosition, groundZ);
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
@@ -529,11 +563,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	if (IsNearOtherObjects(pVehicle, area.testForCollision)){
-		delete pVehicle;
-		return;
-	}
-	if (IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
+	if (IsNearOtherObjects(pVehicle, area.testForCollision) || IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
 		delete pVehicle;
 		return;
 	}

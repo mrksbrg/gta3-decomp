@@ -23,6 +23,17 @@ struct tPreviousBrief
 	wchar *m_pString;
 };
 
+// The numbers that stand in the text of a message
+struct CBriefNumbers
+{
+	int32 n1;
+	int32 n2;
+	int32 n3;
+	int32 n4;
+	int32 n5;
+	int32 n6;
+};
+
 #define NUMBRIEFMESSAGES 8
 #define NUMBIGMESSAGES 6
 #define NUMPREVIOUSBRIEFS 5
@@ -48,7 +59,7 @@ public:
 	static void ClearSmallMessagesOnly(void);
 	static void AddBigMessage(wchar *key, uint32 time, uint16 pos);
 	static void AddBigMessageQ(wchar *key, uint32 time, uint16 pos);
-	static void AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string);
+	static void AddToPreviousBriefArray(wchar *text, const CBriefNumbers &numbers, wchar *string);
 	static void InsertNumberInString(wchar *src, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *dst);
 	static void InsertStringInString(wchar *str1, wchar *str2);
 	static void InsertPlayerControlKeysInString(wchar *src);

@@ -250,6 +250,15 @@ CMenuPage::DrawNormal(float x, float y)
 			m_controls[i]->DrawNormal(x, y);
 }
 
+static void
+MoveCursorToNext(CMenuPage *page)
+{
+	if(page->m_cursor == page->m_numControls-1)
+		page->m_cursor = 0;
+	else
+		page->m_cursor++;
+}
+
 void
 CMenuPage::ActivatePage(void)
 {
@@ -260,10 +269,7 @@ CMenuPage::ActivatePage(void)
 		m_pCurrentControl = m_controls[m_cursor];
 		if(m_pCurrentControl->GoFirst())
 			return;
-		if(m_cursor == m_numControls-1)
-			m_cursor = 0;
-		else
-			m_cursor++;
+		MoveCursorToNext(this);
 	}
 }
 
@@ -313,10 +319,7 @@ SelectNextControl(CMenuPage *page)
 		return;
 	page->m_pCurrentControl->DeactivateMenu();
 	do{
-		if(page->m_cursor == page->m_numControls-1)
-			page->m_cursor = 0;
-		else
-			page->m_cursor++;
+		MoveCursorToNext(page);
 		page->m_pCurrentControl = page->m_controls[page->m_cursor];
 	}while(!page->m_pCurrentControl->GoFirst());
 }
