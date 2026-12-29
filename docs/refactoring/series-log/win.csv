@@ -114,3 +114,4 @@ win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,
 win-300,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-29 18:38,e08bed22be,4.51,6,2026-12-29 19:50,67f5c440f1,5.25,kept
 win-301,src/core/FrontendTriggers.h,function TriggerSaveZone_DeleteSaveGame,2026-12-29 19:51,2b032e2c01,5.25,4,2026-12-29 19:57,4fc7c93a71,5.39,kept
 win-302,src/core/FrontendTriggers.h,function TriggerSave_DeleteGameDeleteGame,2026-12-29 19:58,65c684f347,5.39,1,2026-12-29 19:59,3324da6841,5.39,undone
+win-303,src/core/FrontendTriggers.h,function TriggerSave_LoadGameLoadGame,2026-12-29 20:00,4bfcb3a8d2,5.39,,,,,open
