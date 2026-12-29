@@ -2155,3 +2155,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,ProcessInTheAir,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,ProcessInTheAir,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,D,CMenuManager::DrawControllerScreenExtraText,src/core/Frontend.h src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawControllerScreenExtraText,src/core/Frontend.h src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerScreenExtraText differs
