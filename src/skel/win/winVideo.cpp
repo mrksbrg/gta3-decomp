@@ -422,6 +422,18 @@ GetRectOfWindow(RECT &rect)
 }
 #endif
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+TakeSizeOfWindow(RECT &rect)
+{
+	GetClientRect(PSGLOBAL(window), &rect);
+	RsGlobal.maximumWidth = rect.right;
+	RsGlobal.maximumHeight = rect.bottom;
+	RsGlobal.width = rect.right;
+	RsGlobal.height = rect.bottom;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -559,11 +571,7 @@ psSelectDevice()
 			(rect.bottom - rect.top), swpFlags);
 
 		// Have to get actual size because the window perhaps didn't fit
-		GetClientRect(PSGLOBAL(window), &rect);
-		RsGlobal.maximumWidth = rect.right;
-		RsGlobal.maximumHeight = rect.bottom;
-		RsGlobal.width = rect.right;
-		RsGlobal.height = rect.bottom;
+		TakeSizeOfWindow(rect);
 		
 		PSGLOBAL(fullScreen) = FALSE;
 #endif
