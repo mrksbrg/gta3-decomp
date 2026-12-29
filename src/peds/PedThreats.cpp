@@ -378,6 +378,25 @@ IsHandledInGame(eEventType type)
 }
 
 // returns event id, parameter is optional
+static bool
+IsCrimeToReport(const CEvent &event, CPed *victim, int32 victimRef, CPlayerPed *player)
+{
+	if (event.type == EVENT_NULL || event.type > EVENT_CAR_SET_ON_FIRE)
+		return false;
+
+	// those are already handled in game, also DEAD_PED isn't registered alone, most of the time there is SHOOT_PED etc.
+	if (IsHandledInGame(event.type))
+		return false;
+
+	if (victim && event.entityRef != victimRef)
+		return false;
+
+	if (event.criminal != player)
+		return false;
+
+	return true;
+}
+
 static int
 FindClosestCrime(CPed *ped, CPed *victim)
 {
@@ -389,17 +408,7 @@ FindClosestCrime(CPed *ped, CPed *victim)
 	int event = -1;
 
 	for (i = 0; i < NUMEVENTS; i++) {
-		if (gaEvent[i].type == EVENT_NULL || gaEvent[i].type > EVENT_CAR_SET_ON_FIRE)
-			continue;
-
-		// those are already handled in game, also DEAD_PED isn't registered alone, most of the time there is SHOOT_PED etc.
-		if (IsHandledInGame(gaEvent[i].type))
-			continue;
-
-		if (victim && gaEvent[i].entityRef != victimRef)
-			continue;
-
-		if (gaEvent[i].criminal != player)
+		if (!IsCrimeToReport(gaEvent[i], victim, victimRef, player))
 			continue;
 
 		dist = (ped->GetPosition() - gaEvent[i].posn).Magnitude();
