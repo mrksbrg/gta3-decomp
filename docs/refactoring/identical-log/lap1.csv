@@ -2220,3 +2220,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,HurtByLanding,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::ProcessBuoyancy,src/peds/PedPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,HurtByLanding,src/peds/PedPhysics.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPhysics.cpp: LandOnEntity differs; LandOnEntity is gone
+2026-12-29,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,

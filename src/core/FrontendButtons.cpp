@@ -701,6 +701,16 @@ CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
 	}
 }
 
+static bool
+IsGoingBackToGame(CMenuManager *menu)
+{
+#ifdef PS2_LIKE_MENU
+	return menu->m_nCurrScreen == MENUPAGE_PAUSE_MENU || bottomBarActive;
+#else
+	return menu->m_nCurrScreen == MENUPAGE_PAUSE_MENU;
+#endif
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -800,11 +810,7 @@ CMenuManager::ProcessButtonPresses(void)
 	if (goBack) {
 		ResetHelperText();
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-#ifdef PS2_LIKE_MENU
-		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU || bottomBarActive) {
-#else
-		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU) {
-#endif
+		if (IsGoingBackToGame(this)) {
 			LeavePauseMenu(this);
 
 			// We're already resuming, we don't need further processing.
