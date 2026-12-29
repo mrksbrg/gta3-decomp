@@ -167,6 +167,15 @@ ReadFrameList(RwStream *stream, RwUInt32 &version)
 	return true;
 }
 
+static bool
+ReadShortClumpInfo(RwStream *stream, RwUInt32 size)
+{
+	assert(size == 4);
+	if(RwStreamRead(stream, &gClumpInfo, 4) != 4)
+		return false;
+	return true;
+}
+
 bool
 RpClumpGtaStreamRead1(RwStream *stream)
 {
@@ -178,11 +187,8 @@ RpClumpGtaStreamRead1(RwStream *stream)
 		assert(size == 12);
 		if(RwStreamRead(stream, &gClumpInfo, 12) != 12)
 			return false;
-	}else{
-		assert(size == 4);
-		if(RwStreamRead(stream, &gClumpInfo, 4) != 4)
-			return false;
-	}
+	}else if(!ReadShortClumpInfo(stream, size))
+		return false;
 
 	if(!ReadFrameList(stream, version))
 		return false;
