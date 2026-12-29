@@ -45,17 +45,22 @@ static CPed *gVictims[NUM_VICTIMS];
 static CVehicle *gBlownCar;
 
 static void
+MakeVictim(CPlayerPed *player, int32 i)
+{
+	CPed *ped = SpawnPed(aVictimModels[i] == MI_COP ? PEDTYPE_COP : PEDTYPE_CIVMALE, aVictimModels[i], PlaceAround(player, 6.0f, 2.0f*i));
+	gVictims[i] = ped;
+	if(ped == nil)
+		return;
+	ped->CharCreatedBy = MISSION_CHAR; // so it stays
+	ped->bChrisCriminal = i == 2;
+	ped->RegisterReference((CEntity**)&gVictims[i]);
+}
+
+static void
 MakeVictims(CPlayerPed *player)
 {
-	for(int32 i = 0; i < NUM_VICTIMS; i++){
-		CPed *ped = SpawnPed(aVictimModels[i] == MI_COP ? PEDTYPE_COP : PEDTYPE_CIVMALE, aVictimModels[i], PlaceAround(player, 6.0f, 2.0f*i));
-		gVictims[i] = ped;
-		if(ped == nil)
-			continue;
-		ped->CharCreatedBy = MISSION_CHAR; // so it stays
-		ped->bChrisCriminal = i == 2;
-		ped->RegisterReference((CEntity**)&gVictims[i]);
-	}
+	for(int32 i = 0; i < NUM_VICTIMS; i++)
+		MakeVictim(player, i);
 	gBlownCar = SpawnParkedCar(MI_KURUMA, PlaceAround(player, 9.0f, 1.0f));
 	if(gBlownCar)
 		gBlownCar->RegisterReference((CEntity**)&gBlownCar);
