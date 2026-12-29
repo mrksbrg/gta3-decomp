@@ -127,3 +127,4 @@ win-342,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_Se
 win-343,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:51,795ae5ee48,9.66,1,2026-12-29 19:53,7a66066ec6,10.0,kept
 win-344,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 19:54,e4b7458e2b,9.68,1,2026-12-29 19:58,6e70983439,9.68,undone
 win-345,src/save/PCSave.cpp,function C_PcSave::PopulateSlotInfo,2026-12-29 19:58,3e028d5b12,9.22,2,2026-12-29 20:04,8e7933db6d,8.85,undone
+win-346,src/core/StreamingConvertObject.cpp,function CStreaming::ConvertBufferToObject,2026-12-29 20:04,355347cd31,9.36,,,,,open
