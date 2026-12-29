@@ -65,3 +65,4 @@ win-122,src/core/FrontendInput.cpp,smell Complex Method,2026-12-29 12:55,6293314
 win-123,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 12:59,b800f2cf98,9.55,0,2026-12-29 13:00,d7d7973ada,9.55,undone
 win-124,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:01,914c822460,9.55,0,2026-12-29 13:01,4db3773771,9.55,undone
 win-125,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:02,f85c5f386e,9.55,0,2026-12-29 13:03,5f968db8e2,9.55,undone
+win-130,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:04,121f9efdc7,9.07,,,,,open
