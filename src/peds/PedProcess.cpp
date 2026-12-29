@@ -286,6 +286,13 @@ FlyWithCar(CPed *ped, CPad *pad)
 #endif
 
 static bool
+IsLookingLeftInCar(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON
+		&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT;
+}
+
+static bool
 ActInState(CPed *ped)
 {
 	switch (ped->m_nPedState) {
@@ -406,8 +413,7 @@ ActInState(CPed *ped)
 				lbAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_LOOKBEHIND);
 
 				if (lbAssoc &&
-					TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON
-					&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT) {
+					IsLookingLeftInCar()) {
 					lbAssoc->blendDelta = -1000.0f;
 				}
 			}
