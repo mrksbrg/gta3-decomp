@@ -64,3 +64,4 @@ win-084,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-1
 win-085,src/peds/PlayerWeaponSwitch.cpp,smell Bumpy Road Ahead,2026-12-29 11:30,68869b62e6,9.53,4,2026-12-29 11:32,fefd85f8c9,10.0,kept
 win-086,src/core/re3.cpp,smell Bumpy Road Ahead,2026-12-29 11:33,0d53ca08fc,8.41,0,2026-12-29 11:33,25c1bb08b7,8.41,undone
 win-087,src/core/re3.cpp,smell Bumpy Road Ahead,2026-12-29 11:35,c21a3abed9,8.41,2,2026-12-29 11:39,a1c7946675,8.54,kept
+win-088,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 11:39,07ed62e49b,6.53,,,,,open
