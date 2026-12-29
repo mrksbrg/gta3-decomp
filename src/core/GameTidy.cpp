@@ -178,6 +178,12 @@ MoveTextureMemoryCB(RwTexture *texture, void *pData)
 #endif
 	return texture;
 }
+
+static bool
+IsMemoryTight(void)
+{
+	return gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro;
+}
 #endif
 
 void CGame::DrasticTidyUpMemory(bool flushDraw)
@@ -187,20 +193,20 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 
 	TidyUpMemory(true, flushDraw);
 
-	if(gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro){
+	if(IsMemoryTight()){
 		CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
 		CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
 		CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
 		TidyUpMemory(true, flushDraw);
 	}
 
-	if(gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro){
+	if(IsMemoryTight()){
 		CModelInfo::RemoveColModelsFromOtherLevels(LEVEL_GENERIC);
 		TidyUpMemory(true, flushDraw);
 		removedCol = true;
 	}
 
-	if(gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro){
+	if(IsMemoryTight()){
 		CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
 		CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
 		CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
