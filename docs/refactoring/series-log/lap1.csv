@@ -225,3 +225,17 @@ lap1-219,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29
 lap1-220,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 02:16,4dae41c339,6.53,1,2026-12-29 02:21,3f55c43b12,6.53,undone
 lap1-221,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:28,7bb29aab64,5.76,8,2026-12-29 02:36,0ffc242ef9,6.19,kept
 lap1-222,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:37,35e7013a80,6.19,2,2026-12-29 02:41,a9d530590d,6.4,kept
+lap1-223,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-29 02:45,d0564e961a,5.67,17,2026-12-29 03:20,1de30fbaab,8.19,kept
+lap1-224,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 03:24,fc6aaebff5,5.72,2,2026-12-29 03:28,a1ab0d8224,5.72,undone
+lap1-225,src/peds/PedInterests.cpp,function ChatWithSeeingPed,2026-12-29 03:30,a30e71770a,6.11,1,2026-12-29 03:30,43f90f4115,6.11,undone
+lap1-226,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-29 03:31,1d5fba6a4e,6.11,4,2026-12-29 03:32,65595ccf9f,6.41,kept
+lap1-227,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-29 03:35,4862e1847f,6.71,0,2026-12-29 03:35,95d3861366,6.71,undone
+lap1-228,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 03:38,fa5440f8d8,6.03,10,2026-12-29 03:52,8e979349fc,6.66,kept
+lap1-229,src/core/FrontendMessages.cpp,function CMenuManager::DisplayHelperText,2026-12-29 04:02,aef73bb67e,9.24,3,2026-12-29 04:07,2fa5ced181,9.38,kept
+lap1-230,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:08,26fcf6ef03,8.95,0,2026-12-29 04:11,2edb2b910c,8.95,undone
+lap1-231,src/peds/PedEvade.cpp,function CPed::SetEvasiveDive,2026-12-29 04:12,5cbf84e41f,9.53,4,2026-12-29 04:14,3ec5d0346b,10.0,kept
+lap1-232,src/core/FrontendMap.cpp,function CMenuManager::ZoomMap,2026-12-29 04:20,d340d7198c,8.67,2,2026-12-29 04:23,fa448b5e10,9.38,kept
+lap1-233,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 04:24,46ecacccc6,5.72,12,2026-12-29 04:35,1f43dfef89,5.88,kept
+lap1-234,src/extras/custompipes_d3d9.cpp,function AtomicFirstPass,2026-12-29 04:40,21cc168cb0,7.9,3,2026-12-29 04:40,7ff902d884,8.41,kept
+lap1-235,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 04:41,0dacd108c0,6.78,9,2026-12-29 04:51,a3d2337c25,7.17,kept
+lap1-236,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:56,080eca6470,8.95,0,2026-12-29 04:58,f94cd42e80,8.95,undone

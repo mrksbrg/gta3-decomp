@@ -2001,3 +2001,113 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPed::ProcessControl,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: CheckForCollision is new; CPed::ProcessControl differs; CPed::ProcessControl is new
 2026-12-29,,E,FlyWithCar,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,D,DriveInCar,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is new; TidyUpSkinName is new
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is new; FindSkinFiles is new
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is gone
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is gone
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendPlayerSetup.cpp:410 is in a function that changed, and the code of this build may have moved past it: #ifdef FIX_BUGS. Other settings do not prove it either: not the same code in src/core/FrontendPlayerSetup.cpp with FIX_BUGS off: CMenuManager::DrawRowOfSkinList is new; nor by its text: src/core/FrontendPlayerSetup.cpp CMenuManager::DrawPlayerSetupScreen: did `do rowTextY += PLAYERSETUP_ROW_HEIGHT`, now `do rowTextY += PLAYERSETUP_ROW_HEIGHT`"
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is new
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is gone
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-29,,D,CMenuManager::FindHoverOption,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,CMenuManager::FindHoverOption,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CMenuManager::FindHoverOption,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CMenuManager::FindHoverOption,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CMenuManager::FindHoverOption,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CMenuManager::FindHoverOption,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; DrawScrollDownButton is new
+2026-12-29,,P,CMenuManager::FindHoverOption,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,SpreadBloodToNearPeds,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,CMenuPageAnyMove::GoUpMenuOnPage,src/core/FrontEndControlsPage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsPage.cpp: CMenuPageAnyMove::GoDownMenuOnPage differs; CMenuPageAnyMove::GoRightMenuOnPage differs
+2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: CPed::ScanForThreats differs
+2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: CPed::ScanForThreats differs
+2026-12-29,,D,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInterests.cpp CPed::LookForInterestingNodes: `effect` may be unset where IsAttractor() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-29,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,ChatWithSeeingPed,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,ChatWhileWandering,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,StealMostExpensiveCar,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CommitCrime,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,ChatWithNearPed,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ScanForInterestingStuff,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: LookForTrade is new; CPed::ScanForInterestingStuff differs; CPed::ScanForInterestingStuff is gone
+2026-12-29,,P,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp GetPreviousSprite: `previousSprite` may be unset where it is returned, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp CMenuManager::DrawFrontEndNormal: `previousSprite` may be unset where DrawPreviousPage() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/Frontend.h src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendBackground.cpp: CMenuManager::DrawFrontEndNormal differs; CMenuManager::DrawFrontEndNormal is gone
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp:493 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS. Other settings do not prove it either: config.h does not define RED_DELETE_BACKGROUND"
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/Frontend.h src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendBackground.cpp: CMenuManager::DrawFrontEndNormal differs; CMenuManager::DrawFrontEndNormal is new
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEnd,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/Frontend.h src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-29,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CMenuManager::DisplayHelperText,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::DisplayHelperText,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,FadeHelperText,src/core/FrontendMessages.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendMessages.cpp:67 is behind an #if and in another function now: #ifndef FIX_BUGS. Other settings do not prove it either: not the same code in src/core/FrontendMessages.cpp with FIX_BUGS off: LastFlash in AdvanceHelperTextFade is new; LastFlash in FadeHelperText is gone; CMenuManager::DisplayHelperText differs; nor by its text: src/core/FrontendMessages.cpp FadeHelperText: did `do static static uint32 LastFlash = 0`, now `test menu -> m_nHelperTextMsgId == 0`"
+2026-12-29,,E,CMenuManager::DisplayHelperText,src/core/Frontend.h src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs; CPed::SetRadioStation is new
+2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs; CPed::SetRadioStation is gone
+2026-12-29,,G,IsTooSurprisedToEvade,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,ReportRecklessDriving,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedEvade.cpp: CEntity::GetClump is gone; CPed::SetEvasiveDive differs
+2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,IsHeardAtCameraSpeed,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
+2026-12-29,,E,CMenuManager::FindHoverOption,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::FindHoverOption differs; FindHoverOptionOnList is new
+2026-12-29,,E,CMenuMultiChoicePictured::Draw,src/core/FrontEndControlsPictured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,ChangeValueOfOption,src/core/FrontendOptionValues.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,PrintStatValues,src/core/FrontendStats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendStats.cpp: CMenuManager::ConstructStatLine differs; CMenuManager::ConstructStatLine is new
+2026-12-29,,E,CMenuManager::ZoomMap,src/core/Frontend.h src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CMenuManager::ZoomMap,src/core/Frontend.h src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: FindClosestThreat is new; CPed::ScanForThreats differs; CPed::ScanForThreats is gone
+2026-12-29,,R,FindClosestThreat,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedThreats.cpp:59 is outside functions and no plain declaration: struct ClosestThreat
+2026-12-29,,R,FindClosestThreat,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,R,FindClosestThreat,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,LookForPedToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,LookForPedToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,LookForDriverToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,LookForEnemy,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,LookForEnemy,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::ScanForThreats,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: CPed::ScanForThreats differs
+2026-12-29,,E,LookForDriverToFear,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedThreats.cpp: FindClosestThreat differs; FindClosestThreat is new
+2026-12-29,,E,CPed::CheckForPlayerCrimes,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::CheckForPlayerCrimes,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,R,LookForEnemy,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedThreats.cpp:106 is outside functions and no plain declaration: struct EnemySearch
+2026-12-29,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,D,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/winVideo.cpp:393 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef IMPROVED_VIDEOMODE. Other settings do not prove it either: 255 combinations of DEFAULT_NATIVE_RESOLUTION, IMPROVED_VIDEOMODE, MULTISAMPLING, PS2_MENU, REPLAY_HARNESS, RWLIBS, RW_D3D9, __MWERKS__: more than 64"
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/winVideo.cpp:411 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef IMPROVED_VIDEOMODE. Other settings do not prove it either: 255 combinations of DEFAULT_NATIVE_RESOLUTION, IMPROVED_VIDEOMODE, MULTISAMPLING, PS2_MENU, REPLAY_HARNESS, RWLIBS, RW_D3D9, __MWERKS__: more than 64"
+2026-12-29,,P,FindBestFullscreenMode,src/skel/win/winVideo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/skel/win/winVideo.cpp: psSelectDevice differs
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,UseDesktopSizeByDefault,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,G,FindBestFullscreenMode,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,psSelectDevice,src/skel/win/winVideo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,AtomicFirstPass,src/extras/custompipes_d3d9.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/custompipes_d3d9.cpp: WorldRender::AtomicFirstPass differs
+2026-12-29,,D,RenderBlendPass,src/extras/custompipes_d3d9.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,P,FadeHelperText,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs
+2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs; CPed::SetRadioStation is gone

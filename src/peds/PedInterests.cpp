@@ -71,6 +71,12 @@ IsWorthStealing(CVehicle *veh, int bestMonetaryValue)
 }
 
 static bool
+IsCarToSteal(int bestMonetaryValue, int vehicle, CEntity **vehicles)
+{
+	return bestMonetaryValue > 2000 && vehicle != -1 && vehicles[vehicle];
+}
+
+static bool
 StealMostExpensiveCar(CPed *ped)
 {
 	int mostExpensiveVehAround = -1;
@@ -91,12 +97,22 @@ StealMostExpensiveCar(CPed *ped)
 			}
 		}
 	}
-	if (bestMonetaryValue > 2000 && mostExpensiveVehAround != -1 && vehicles[mostExpensiveVehAround]) {
+	if (IsCarToSteal(bestMonetaryValue, mostExpensiveVehAround, vehicles)) {
 		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, vehicles[mostExpensiveVehAround]);
 		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		return true;
 	}
 	return false;
+}
+
+static void
+MugSomeone(CPed *ped)
+{
+	CPed *charToMug = FindCharToMug(ped);
+	if (charToMug)
+		ped->SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
+
+	ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 }
 
 static bool
@@ -109,11 +125,7 @@ CommitCrime(CPed *ped)
 				return true;
 			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		} else if (ped->m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
-			CPed *charToMug = FindCharToMug(ped);
-			if (charToMug)
-				ped->SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
-
-			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+			MugSomeone(ped);
 		}
 	}
 	return false;
@@ -121,11 +133,17 @@ CommitCrime(CPed *ped)
 
 #ifndef VC_PED_PORTS
 static bool
+IsReadyToChat(CPed *ped, CPed *nearPed)
+{
+	return nearPed->m_nPedState == PED_WANDER_PATH && ped->WillChat(nearPed);
+}
+
+static bool
 ChatWithNearPed(CPed *ped)
 {
 	// += 2 is weird
 	for (int i = 0; i < ped->m_numNearPeds; i += 2) {
-		if (ped->m_nearPeds[i]->m_nPedState != PED_WANDER_PATH || !ped->WillChat(ped->m_nearPeds[i]))
+		if (!IsReadyToChat(ped, ped->m_nearPeds[i]))
 			continue;
 
 		if (CGeneral::GetRandomNumberInRange(0, 100) >= 100) {
@@ -221,16 +239,51 @@ IsLookingForCustomers(CPed *ped)
 		&& ped->m_objectiveTimer < CTimer::GetTimeInMilliseconds() && !CTheScripts::IsPlayerOnAMission();
 }
 
+static bool
+ChatWhileWandering(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	if (CTimer::GetTimeInMilliseconds() > ped->m_chatTimer) {
+
+		if (ChatWithNearPed(ped))
+			return true;
+	}
+#else
+	if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
+		return CTimer::GetTimeInMilliseconds() > ped->m_chatTimer && ChatWithSeeingPed(ped);
+	} else {
+		ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;
+	}
+#endif
+	return false;
+}
+
+static bool
+LikesIceCream(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
+}
+
+static bool
+HasTimeToLookAround(CPed *ped)
+{
+	return ped->IsPedInControl() && ped->m_objective == OBJECTIVE_NONE && ped->CharCreatedBy != MISSION_CHAR;
+}
+
+static void
+LookForTrade(CPed *ped)
+{
+	// Parts below aren't there in VC, they're in somewhere else.
+	if (IsLookingForCustomers(ped) && SolicitNearCar(ped))
+		return;
+	if (LikesIceCream(ped) && BuyIceCreamNearby(ped))
+		return;
+}
+
 void
 CPed::ScanForInterestingStuff(void)
 {
-	if (!IsPedInControl())
-		return;
-
-	if (m_objective != OBJECTIVE_NONE)
-		return;
-
-	if (CharCreatedBy == MISSION_CHAR)
+	if (!HasTimeToLookAround(this))
 		return;
 
 	LookForSexyPeds();
@@ -241,35 +294,10 @@ CPed::ScanForInterestingStuff(void)
 	if (CommitCrime(this))
 		return;
 
-	if (m_nPedState == PED_WANDER_PATH) {
-#ifndef VC_PED_PORTS
-		if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
+	if (m_nPedState == PED_WANDER_PATH && ChatWhileWandering(this))
+		return;
 
-			if (ChatWithNearPed(this))
-				return;
-		}
-#else
-		if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f) {
-			if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
-				if (ChatWithSeeingPed(this))
-					return;
-			}
-		} else {
-			m_chatTimer = CTimer::GetTimeInMilliseconds() + 200;
-		}
-#endif
-	}
-
-	// Parts below aren't there in VC, they're in somewhere else.
-	if (IsLookingForCustomers(this)) {
-
-		if (SolicitNearCar(this))
-			return;
-	}
-	if (m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
-		if (BuyIceCreamNearby(this))
-			return;
-	}
+	LookForTrade(this);
 }
 
 static bool
@@ -340,6 +368,13 @@ InvestigateAttractor(CPed *ped, C2dEffect *effect, const CVector2D &effectPos, f
 	}
 }
 
+static int
+GetFirstSector(int sector)
+{
+	if (sector < 0) sector = 0;
+	return sector;
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -355,10 +390,8 @@ CPed::LookForInterestingNodes(void)
 	bool found = false;
 	uint8 randVal = CGeneral::GetRandomNumber() % 256;
 
-	int minX = CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST);
-	if (minX < 0) minX = 0;
-	int minY = CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST);
-	if (minY < 0) minY = 0;
+	int minX = GetFirstSector(CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
+	int minY = GetFirstSector(CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
 	int maxX = CWorld::GetSectorIndexX(GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
 #ifdef FIX_BUGS
 	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;

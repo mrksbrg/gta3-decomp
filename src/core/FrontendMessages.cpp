@@ -51,42 +51,64 @@
 	CFont::SetScale(MENU_X(SMALLESTTEXT_X_SCALE), MENU_Y(SMALLESTTEXT_Y_SCALE)); \
 	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
 
-void
-CMenuManager::DisplayHelperText()
+static bool
+ChangesWithArrowKeys(int action)
 {
-	// there was a unused static bool
-	static uint32 LastFlash = 0;
-	int32 alpha;
+	return action != MENUACTION_CHANGEMENU && action != MENUACTION_KEYBOARDCTRLS && action != MENUACTION_RESTOREDEF;
+}
 
-	if (m_nHelperTextMsgId != 0 && m_nHelperTextMsgId != 1) {
+static bool
+IsHelperTextFading(CMenuManager *menu)
+{
+	return menu->m_nHelperTextMsgId != 0 && menu->m_nHelperTextMsgId != 1;
+}
+
+static void
+FadeHelperText(CMenuManager *menu, int32 &alpha)
+{
+	static uint32 LastFlash = 0;
+	if (IsHelperTextFading(menu)) {
 
 		// FIX: High fps bug
 #ifndef FIX_BUGS
 		if (CTimer::GetTimeInMillisecondsPauseMode() - LastFlash > 10) {
 			LastFlash = CTimer::GetTimeInMillisecondsPauseMode();
-			m_nHelperTextAlpha -= 2;
+			menu->m_nHelperTextAlpha -= 2;
 		}
 #else
-		m_nHelperTextAlpha -= 2 * CTimer::GetLogicalFramesPassed();
+		menu->m_nHelperTextAlpha -= 2 * CTimer::GetLogicalFramesPassed();
 #endif
-		if (m_nHelperTextAlpha < 1)
-			ResetHelperText();
+		if (menu->m_nHelperTextAlpha < 1)
+			menu->ResetHelperText();
 
-		alpha = m_nHelperTextAlpha > 255 ? 255 : m_nHelperTextAlpha;
+		alpha = menu->m_nHelperTextAlpha > 255 ? 255 : menu->m_nHelperTextAlpha;
 	}
+}
+
+void
+CMenuManager::DisplayHelpForArrowKeys(void)
+{
+	int action = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
+	if (ChangesWithArrowKeys(action)) {
+		CFont::SetColor(CRGBA(255, 255, 255, 255));
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(HELPER_TEXT_LEFT_MARGIN), SCREEN_SCALE_FROM_BOTTOM(HELPER_TEXT_BOTTOM_MARGIN), TheText.Get("FET_MIG"));
+	}
+}
+
+void
+CMenuManager::DisplayHelperText()
+{
+	// there was a unused static bool
+	int32 alpha;
+
+	FadeHelperText(this, alpha);
 
 	SET_FONT_FOR_HELPER_TEXT
 	// TODO: name this cases?
 	switch (m_nHelperTextMsgId) {
 		case 0:
-		{
-			int action = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			if (action != MENUACTION_CHANGEMENU && action != MENUACTION_KEYBOARDCTRLS && action != MENUACTION_RESTOREDEF) {
-				CFont::SetColor(CRGBA(255, 255, 255, 255));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(HELPER_TEXT_LEFT_MARGIN), SCREEN_SCALE_FROM_BOTTOM(HELPER_TEXT_BOTTOM_MARGIN), TheText.Get("FET_MIG"));
-			}
+			DisplayHelpForArrowKeys();
 			break;
-		}
 		case 1:
 			CFont::SetColor(CRGBA(255, 255, 255, 255));
 			CFont::PrintString(MENU_X_LEFT_ALIGNED(HELPER_TEXT_LEFT_MARGIN), SCREEN_SCALE_FROM_BOTTOM(HELPER_TEXT_BOTTOM_MARGIN), TheText.Get("FET_APP"));

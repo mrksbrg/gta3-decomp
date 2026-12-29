@@ -64,6 +64,20 @@ extern int hoveredBottomBarOption;
 #define MENU_Y(y) StretchY(y)
 #endif
 
+#ifndef PS2_LIKE_MENU
+static void
+OpenFirstPage(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_NONE) {
+		if (menuManager->m_bGameNotLoaded) {
+			menuManager->m_nCurrScreen = MENUPAGE_START_MENU;
+		} else {
+			menuManager->m_nCurrScreen = MENUPAGE_PAUSE_MENU;
+		}
+	}
+}
+#endif
+
 void
 CMenuManager::DrawFrontEnd()
 {
@@ -101,13 +115,7 @@ CMenuManager::DrawFrontEnd()
 	}
 	#undef setBbItem
 #else
-	if (m_nCurrScreen == MENUPAGE_NONE) {
-		if (m_bGameNotLoaded) {
-			m_nCurrScreen = MENUPAGE_START_MENU;
-		} else {
-			m_nCurrScreen = MENUPAGE_PAUSE_MENU;
-		}
-	}
+	OpenFirstPage(this);
 #endif
 
 	if (m_nCurrOption == 0 && aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)
@@ -168,32 +176,11 @@ CMenuManager::DrawFrontEndSaveZone()
 #endif
 
 #ifdef PS2_LIKE_MENU
-void
-CMenuManager::DrawFrontEndNormal()
+static eFrontendSprites
+GetIconOfPage(CMenuManager *menuManager)
 {
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-
-	if (!m_bGameNotLoaded) {
-		CSprite2d *bg = LoadSplash(nil);
-		bg->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(48, 48, 48, 255));
-	} else {
-		CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255));
-	}
-
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	m_aFrontEndSprites[FE2_MAINPANEL_UL].Draw(CRect(MENU_X_LEFT_ALIGNED(0.0f), 0.0f, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2), CRGBA(255, 255, 255, 255));
-	m_aFrontEndSprites[FE2_MAINPANEL_UR].Draw(CRect(SCREEN_WIDTH / 2, 0.0f, MENU_X_RIGHT_ALIGNED(0.0f), SCREEN_HEIGHT / 2), CRGBA(255, 255, 255, 255));
-	m_aFrontEndSprites[FE2_MAINPANEL_DL].Draw(CRect(MENU_X_LEFT_ALIGNED(0.0f), SCREEN_HEIGHT / 2, SCREEN_WIDTH / 2, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
-	m_aFrontEndSprites[FE2_MAINPANEL_DR].Draw(CRect(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, MENU_X_RIGHT_ALIGNED(0.0f), SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
-
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 	eFrontendSprites currentSprite;
-	switch (m_nCurrScreen) {
+	switch (menuManager->m_nCurrScreen) {
 		case MENUPAGE_STATS:
 		case MENUPAGE_START_MENU:
 		case MENUPAGE_PAUSE_MENU:
@@ -229,6 +216,66 @@ CMenuManager::DrawFrontEndNormal()
 			currentSprite = FE_ICONBRIEF;
 			break;
 	}
+	return currentSprite;
+}
+
+void
+CMenuManager::DrawHelpForButtons(void)
+{
+	CFont::PrintString(MENU_X_LEFT_ALIGNED(52.0f), MENU_Y(360.0f), TheText.Get("FEDS_SE"));
+	CFont::PrintString(MENU_X_LEFT_ALIGNED(52.0f), MENU_Y(372.0f), TheText.Get("FEDS_BA"));
+	if (!m_bGameNotLoaded)
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(52.0f), MENU_Y(384.0f), TheText.Get("FEDS_ST"));
+
+	if (bottomBarActive)
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f), MENU_Y(372.0f), TheText.Get("FEDS_AM")); // <>-CHANGE MENU
+	else if (m_nCurrScreen != MENUPAGE_STATS && m_nCurrScreen != MENUPAGE_BRIEFS) {
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f), MENU_Y(360.0f + 3.5f), TheText.Get("FEA_UP")); // ;
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f), MENU_Y(384.0f - 3.5f), TheText.Get("FEA_DO")); // =
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f - 10.0f), MENU_Y(372.0f), TheText.Get("FEA_LE")); // <
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f + 11.0f), MENU_Y(372.0f), TheText.Get("FEA_RI")); // >
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f + 20.0f), MENU_Y(372.0f), TheText.Get("FEDSAS3")); // - CHANGE SELECTION
+	}
+}
+
+static void
+SetColourOfTab(int tab)
+{
+	if (hoveredBottomBarOption == tab && hoveredBottomBarOption != curBottomBarOption)
+		CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, 255));
+	else {
+		if(bottomBarActive || curBottomBarOption == tab)
+			CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 255));
+		else
+			CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 110));
+	}
+}
+
+void
+CMenuManager::DrawFrontEndNormal()
+{
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+
+	if (!m_bGameNotLoaded) {
+		CSprite2d *bg = LoadSplash(nil);
+		bg->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(48, 48, 48, 255));
+	} else {
+		CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255));
+	}
+
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	m_aFrontEndSprites[FE2_MAINPANEL_UL].Draw(CRect(MENU_X_LEFT_ALIGNED(0.0f), 0.0f, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2), CRGBA(255, 255, 255, 255));
+	m_aFrontEndSprites[FE2_MAINPANEL_UR].Draw(CRect(SCREEN_WIDTH / 2, 0.0f, MENU_X_RIGHT_ALIGNED(0.0f), SCREEN_HEIGHT / 2), CRGBA(255, 255, 255, 255));
+	m_aFrontEndSprites[FE2_MAINPANEL_DL].Draw(CRect(MENU_X_LEFT_ALIGNED(0.0f), SCREEN_HEIGHT / 2, SCREEN_WIDTH / 2, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+	m_aFrontEndSprites[FE2_MAINPANEL_DR].Draw(CRect(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, MENU_X_RIGHT_ALIGNED(0.0f), SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+	eFrontendSprites currentSprite = GetIconOfPage(this);
 
 	static float fadeAlpha = 0.0f;
 
@@ -284,20 +331,7 @@ CMenuManager::DrawFrontEndNormal()
 
 		default:
 		{
-			CFont::PrintString(MENU_X_LEFT_ALIGNED(52.0f), MENU_Y(360.0f), TheText.Get("FEDS_SE"));
-			CFont::PrintString(MENU_X_LEFT_ALIGNED(52.0f), MENU_Y(372.0f), TheText.Get("FEDS_BA"));
-			if (!m_bGameNotLoaded)
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(52.0f), MENU_Y(384.0f), TheText.Get("FEDS_ST"));
-
-			if (bottomBarActive)
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f), MENU_Y(372.0f), TheText.Get("FEDS_AM")); // <>-CHANGE MENU
-			else if (m_nCurrScreen != MENUPAGE_STATS && m_nCurrScreen != MENUPAGE_BRIEFS) {
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f), MENU_Y(360.0f + 3.5f), TheText.Get("FEA_UP")); // ;
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f), MENU_Y(384.0f - 3.5f), TheText.Get("FEA_DO")); // =
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f - 10.0f), MENU_Y(372.0f), TheText.Get("FEA_LE")); // <
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f + 11.0f), MENU_Y(372.0f), TheText.Get("FEA_RI")); // >
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(242.0f + 20.0f), MENU_Y(372.0f), TheText.Get("FEDSAS3")); // - CHANGE SELECTION
-			}
+			DrawHelpForButtons();
 
 			break;
 		}
@@ -325,14 +359,7 @@ CMenuManager::DrawFrontEndNormal()
 			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 			CFont::SetScale(MENU_X(0.35f), MENU_Y(0.7f));
 			CFont::SetRightJustifyOff();
-			if (hoveredBottomBarOption == i && hoveredBottomBarOption != curBottomBarOption)
-				CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, 255));
-			else {
-				if(bottomBarActive || curBottomBarOption == i)
-					CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 255));
-				else
-					CFont::SetColor(CRGBA(HEADER_COLOR.r, HEADER_COLOR.g, HEADER_COLOR.b, 110));
-			}
+			SetColourOfTab(i);
 
 			str = TheText.Get(bbNames[i].name);
 			
@@ -403,6 +430,87 @@ DrawMouseCursor(CMenuManager *menuManager, CRect &mouse, CRect &shad)
 		menuManager->m_aMenuSprites[MENUSPRITE_MOUSE].Draw(shad, CRGBA(100, 100, 100, 50));
 		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 		menuManager->m_aMenuSprites[MENUSPRITE_MOUSE].Draw(mouse, CRGBA(255, 255, 255, 255));
+	}
+}
+
+static bool
+IsOnNumberedOption(int hoverOption)
+{
+	return hoverOption == HOVEROPTION_3 || hoverOption == HOVEROPTION_4 ||
+		hoverOption == HOVEROPTION_5 || hoverOption == HOVEROPTION_6 || hoverOption == HOVEROPTION_7;
+}
+
+static bool
+IsTamedGame(void)
+{
+	return CGame::frenchGame || CGame::germanGame || !CGame::nastyGame;
+}
+
+static void
+DrawFadingPage(CMenuManager *menuManager, eMenuSprites currentSprite)
+{
+	if (menuManager->m_nMenuFadeAlpha > 255){
+		menuManager->m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+	} else {
+		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+		menuManager->m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, menuManager->m_nMenuFadeAlpha));
+	}
+}
+
+static void
+ChooseMousePointer(CMenuManager *menuManager)
+{
+	if(menuManager->field_518 == 4){
+		if(IsOnNumberedOption(menuManager->m_nHoverOption))
+
+			menuManager->field_518 = 2;
+		else
+			menuManager->field_518 = 1;
+	}
+}
+
+static void
+AdvanceMenuFade(CMenuManager *menuManager)
+{
+#ifdef FIX_BUGS
+	menuManager->m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
+#else
+	static uint32 LastFade = 0;
+
+	if(CTimer::GetTimeInMillisecondsPauseMode() - LastFade > 10){
+		menuManager->m_nMenuFadeAlpha += 20;
+		LastFade = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+#endif
+}
+
+#ifdef RED_DELETE_BACKGROUND
+static void
+DrawRedOnDeletePages(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_CHOOSE_DELETE_SLOT || menuManager->m_nCurrScreen == MENUPAGE_DELETE_SLOT_CONFIRM) {
+		CSprite2d::Draw2DPolygon(0.0f, 0.0f,
+				SCREEN_WIDTH, 0.0f,
+				0.0f, SCREEN_HEIGHT,
+				SCREEN_WIDTH, SCREEN_HEIGHT,
+				CRGBA(150, 0, 0, 80));
+	}
+}
+#endif
+
+static void
+DrawCurrentPage(CMenuManager *menuManager, eMenuSprites currentSprite)
+{
+	if (menuManager->m_nMenuFadeAlpha < 255) {
+
+		// Famous transparent menu bug
+		AdvanceMenuFade(menuManager);
+		
+		DrawFadingPage(menuManager, currentSprite);
+	} else {
+		menuManager->m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
+		// TODO: what is this? waiting mouse?
+		ChooseMousePointer(menuManager);
 	}
 }
 
@@ -522,54 +630,17 @@ CMenuManager::DrawFrontEndNormal()
 #endif
 	}
 
-	if (m_nMenuFadeAlpha < 255) {
-
-		// Famous transparent menu bug
-#ifdef FIX_BUGS
-		m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
-#else
-		static uint32 LastFade = 0;
-
-		if(CTimer::GetTimeInMillisecondsPauseMode() - LastFade > 10){
-			m_nMenuFadeAlpha += 20;
-			LastFade = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-#endif
-		
-		if (m_nMenuFadeAlpha > 255){
-			m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
-		} else {
-			RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-			m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, m_nMenuFadeAlpha));
-		}
-	} else {
-		m_aMenuSprites[currentSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
-		// TODO: what is this? waiting mouse?
-		if(field_518 == 4){
-			if(m_nHoverOption == HOVEROPTION_3 || m_nHoverOption == HOVEROPTION_4 ||
-				m_nHoverOption == HOVEROPTION_5 || m_nHoverOption == HOVEROPTION_6 || m_nHoverOption == HOVEROPTION_7)
-
-				field_518 = 2;
-			else
-				field_518 = 1;
-		}
-	}
+	DrawCurrentPage(this, currentSprite);
 
 #ifdef RED_DELETE_BACKGROUND
-	if (m_nCurrScreen == MENUPAGE_CHOOSE_DELETE_SLOT || m_nCurrScreen == MENUPAGE_DELETE_SLOT_CONFIRM) {
-		CSprite2d::Draw2DPolygon(0.0f, 0.0f,
-				SCREEN_WIDTH, 0.0f,
-				0.0f, SCREEN_HEIGHT,
-				SCREEN_WIDTH, SCREEN_HEIGHT,
-				CRGBA(150, 0, 0, 80));
-	}
+	DrawRedOnDeletePages(this);
 #endif
 
 	// GTA LOGO
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 	if (m_nCurrScreen == MENUPAGE_START_MENU || m_nCurrScreen == MENUPAGE_PAUSE_MENU) {
-		if (CGame::frenchGame || CGame::germanGame || !CGame::nastyGame)
+		if (IsTamedGame())
 			m_aMenuSprites[MENUSPRITE_GTA3LOGO].Draw(CRect(MENU_X_LEFT_ALIGNED(205.0f), MENU_Y(70.0f), MENU_X_LEFT_ALIGNED(435.0f), MENU_Y(180.0f)), CRGBA(255, 255, 255, FadeIn(255)));
 		else
 			m_aMenuSprites[MENUSPRITE_GTALOGO].Draw(CRect(MENU_X_LEFT_ALIGNED(225.0f), MENU_Y(40.0f), MENU_X_LEFT_ALIGNED(415.0f), MENU_Y(210.0f)), CRGBA(255, 255, 255, FadeIn(255)));

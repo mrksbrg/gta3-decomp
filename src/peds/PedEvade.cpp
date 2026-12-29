@@ -276,14 +276,20 @@ IsDrivenByPlayer(CVehicle *veh)
 }
 
 static void
+RegisterRecklessDriving(CPed *ped, CVehicle *veh)
+{
+	if (IsDrivenByPlayer(veh)) {
+		CWanted *wanted = FindPlayerPed()->m_pWanted;
+		wanted->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, ped->GetPosition(), (uintptr)ped, false);
+		wanted->RegisterCrime_Immediately(CRIME_SPEEDING, ped->GetPosition(), (uintptr)ped, false);
+	}
+}
+
+static void
 ReportRecklessDriving(CPed *ped, CPhysical *reason, CVehicle *veh)
 {
 	if (reason->IsVehicle() && ped->m_nPedType == PEDTYPE_COP) {
-		if (IsDrivenByPlayer(veh)) {
-			CWanted *wanted = FindPlayerPed()->m_pWanted;
-			wanted->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, ped->GetPosition(), (uintptr)ped, false);
-			wanted->RegisterCrime_Immediately(CRIME_SPEEDING, ped->GetPosition(), (uintptr)ped, false);
-		}
+		RegisterRecklessDriving(ped, veh);
 	}
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 	else if (reason->IsVehicle()) {
@@ -327,11 +333,63 @@ IsTooSurprisedToEvade(float neededTurn, bool &handsUp)
 	if (neededTurn <= 0.5f*PI) {
 		if (CGeneral::GetRandomNumber() & 1)
 			handsUp = true;
-	} else {
-		if (CGeneral::GetRandomNumber() & 7)
+		return false;
+	}
+	return (CGeneral::GetRandomNumber() & 7) != 0;
+}
+
+static bool
+StepAwayWithHandsUp(CPed *ped, CPhysical *reason, float angleToFace)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	ped->m_fRotationCur = angleToFace;
+	ped->ClearLookFlag();
+	ped->ClearAimFlag();
+	ped->SetLookFlag(reason, true);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HANDSUP);
+	if (animAssoc)
+		return true;
+
+	animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP, 8.0f);
+	animAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
+	animAssoc->SetFinishCallback(CPed::PedEvadeCB, ped);
+	ped->SetStoredState();
+	ped->SetPedState(PED_STEP_AWAY);
+	return false;
+}
+
+static void
+DiveAway(CPed *ped, float angleToFace)
+{
+	ped->m_fRotationCur = angleToFace;
+	ped->ClearLookFlag();
+	ped->ClearAimFlag();
+	ped->SetStoredState();
+	StartDive(ped);
+}
+
+static bool
+EvadeOnFeetOrDive(CPed *ped, CPhysical *reason, float angleToFace, bool handsUp)
+{
+	if (IsStayingOnFeet(ped, handsUp)) {
+		if (StepAwayWithHandsUp(ped, reason, angleToFace))
 			return true;
+	} else {
+		DiveAway(ped, angleToFace);
 	}
 	return false;
+}
+
+static void
+ChooseRandomDive(CPhysical *reason, CVehicle *veh, float &angleToFace)
+{
+	if (reason) {
+		// Simple version of my bug fix below. Doesn't calculate "danger zone", selects jump direction randomly.
+		// Also doesn't include random hands up, sound etc. Only used on player ped and peds running from gun shots.
+
+		angleToFace = GetRandomDiveDirection(veh);
+	}
 }
 
 void
@@ -340,7 +398,6 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 	if (!IsPedInControl() || !bRespondsToThreats)
 		return;
 
-	CAnimBlendAssociation *animAssoc;
 	float angleToFace, neededTurn;
 	bool handsUp = false;
 
@@ -351,12 +408,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 	}
 
 	if (onlyRandomJump) {
-		if (reason) {
-			// Simple version of my bug fix below. Doesn't calculate "danger zone", selects jump direction randomly.
-			// Also doesn't include random hands up, sound etc. Only used on player ped and peds running from gun shots.
-
-			angleToFace = GetRandomDiveDirection(veh);
-		}
+		ChooseRandomDive(reason, veh, angleToFace);
 	} else {
 		if (IsPlayer()) {
 			LetPlayerEvade((CPlayerPed*)this, reason);
@@ -381,27 +433,8 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		Say(SOUND_PED_EVADE);
 	}
 
-	if (IsStayingOnFeet(this, handsUp)) {
-		m_fRotationCur = angleToFace;
-		ClearLookFlag();
-		ClearAimFlag();
-		SetLookFlag(reason, true);
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HANDSUP);
-		if (animAssoc)
-			return;
-
-		animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSUP, 8.0f);
-		animAssoc->flags &= ~ASSOC_DELETEFADEDOUT;
-		animAssoc->SetFinishCallback(PedEvadeCB, this);
-		SetStoredState();
-		SetPedState(PED_STEP_AWAY);
-	} else {
-		m_fRotationCur = angleToFace;
-		ClearLookFlag();
-		ClearAimFlag();
-		SetStoredState();
-		StartDive(this);
-	}
+	if (EvadeOnFeetOrDive(this, reason, angleToFace, handsUp))
+		return;
 
 	ReportRecklessDriving(this, reason, veh);
 }
