@@ -898,11 +898,17 @@ IsSubmenuSelected(void)
 }
 
 static void
+OpenSelectedSubmenu(void)
+{
+	if(IsSubmenuSelected())
+		activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
+}
+
+static void
 ProcessActiveEntry(void)
 {
 	if(KEYJUSTDOWN(rsENTER)){
-		if(IsSubmenuSelected())
-			activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
+		OpenSelectedSubmenu();
 	}else if(KEYJUSTDOWN(rsBACKSP)){
 		if(activeMenu->parent)
 			activeMenu = activeMenu->parent;
