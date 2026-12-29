@@ -1079,6 +1079,16 @@ class Series(unittest.TestCase):
         self.assertEqual(series.scores_of(series.in_words([8.25, 10.0])), [8.25, 10.0])
         self.assertEqual(series.in_words(8.25), "8.25")
 
+    def test_a_second_folder_counts_from_its_own_number(self):
+        rows = [{"id": "win-007", "result": "kept"}, {"id": "win-009", "result": "undone"}]
+        for start, first in ((None, "win-010"), ("5", "win-010"), ("10", "win-010"), ("200", "win-200")):
+            with mock.patch.dict(os.environ, {series.NUMBERS_FROM: start} if start else {}), mock.patch.object(series, "load", lambda: rows), \
+                    mock.patch.object(series, "save"), mock.patch.object(series, "commit"), mock.patch.object(guard, "git", lambda *a: "0" * 40), \
+                    mock.patch.object(machine, "LANE", "win"):
+                if not start:
+                    os.environ.pop(series.NUMBERS_FROM, None)
+                self.assertEqual(first, series.do_open("src/core/Cam.cpp", "smell Many", 8.0)["id"])
+
     def test_the_files_of_a_copied_helper(self):
         text = {"a": Copied.A, "b": Copied.B, "c": "int x;\n"}.get
         ask = lambda name, files: series.not_all_copies(name, files, [["a", "b", "c"]], text)  # noqa: E731
