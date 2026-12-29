@@ -1374,12 +1374,9 @@ CMenuManager::DrawFrontEnd(void)
 	DisplayWarningControllerMsg();
 }
 
-void
-CMenuManager::DrawFrontEndNormal(void)
+static void
+UpdateFileLists(void)
 {
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-
 	if ( bMemoryCardSpecialZone )
 	{
 		static uint8 counter = 0;
@@ -1392,6 +1389,15 @@ CMenuManager::DrawFrontEndNormal(void)
 			FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 		}
 	}
+}
+
+void
+CMenuManager::DrawFrontEndNormal(void)
+{
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+
+	UpdateFileLists();
 
 	m_fade = 255;
 	if ( m_nChangePageTimer != 0 && m_nChangePageTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
