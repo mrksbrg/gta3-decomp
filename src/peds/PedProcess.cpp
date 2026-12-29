@@ -764,6 +764,13 @@ HasToDie(CPed *ped)
 	return ped->m_fHealth <= 1.0f && ped->m_nPedState <= PED_STATES_NO_AI && !ped->bIsInTheAir && !ped->bIsLanding;
 }
 
+static bool
+HasComeToRest(CPed *ped)
+{
+	return ped->bIsStanding && (!ped->m_pCurrentPhysSurface || ped->IsPlayer())
+		|| ped->bIsInWater || !ped->bUsesCollision;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -825,8 +832,7 @@ CPed::ProcessControl(void)
 		if (UpdateLivingPed(this))
 			return;
 	} else {
-		if (bIsStanding && (!m_pCurrentPhysSurface || IsPlayer())
-			|| bIsInWater || !bUsesCollision) {
+		if (HasComeToRest(this)) {
 			SetDead();
 		}
 		m_pCurrentPhysSurface = nil;
