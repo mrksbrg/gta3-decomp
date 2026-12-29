@@ -108,19 +108,31 @@ IsPedEvading(CPed* pPed)
 	return pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY;
 }
 
+// How a car comes near a ped
+struct CCarNearPed
+{
+	float dotDirection;
+	float dotVelocity;
+	float distanceUntilHit;
+	float movementTowardsPedPerSecond;
+	float sideLength;
+	float sidewaysDistance;
+	float frontSafe;
+};
+
 static void
-MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
+MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, const CCarNearPed& car)
 {
 	if (IsPedEvading(pPed))
 		return;
-	if (distanceUntilHit < movementTowardsPedPerSecond){
+	if (car.distanceUntilHit < car.movementTowardsPedPerSecond){
 		/* Very close. Time to evade. */
-		MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
+		MakePedEvadeCar(pPed, pVehicle, car.dotVelocity, car.distanceUntilHit, car.sideLength, car.sidewaysDistance);
 	}else if (MayPedFleeFromCar(pPed, pVehicle)){
 		/* Relatively safe but annoying. */
 		MakePedFleeFromCar(pPed, pVehicle);
 	}else{
-		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
+		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, car.dotDirection, car.frontSafe);
 	}
 }
 
@@ -204,7 +216,7 @@ SlowCarDownForPed(CPed *pPed, CVehicle *pVehicle, const CLookForPeds &look, floa
 		/* If car is far enough taking side into account, don't care */
 		return;
 	if (pPed->IsPed()){ /* ...how can it not be? */
-		MakePedReactToCar(pPed, pVehicle, dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, look.frontSafe);
+		MakePedReactToCar(pPed, pVehicle, { dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, look.frontSafe });
 	}
 	/* Ped stuff done. Now vehicle stuff. */
 	BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, look.curSpeed);
