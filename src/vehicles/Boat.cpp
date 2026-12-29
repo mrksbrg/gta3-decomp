@@ -636,6 +636,40 @@ HurtByCollision(CBoat *boat)
 	}
 }
 
+static bool
+IsControlledByStatus(CBoat *boat)
+{
+	switch(boat->GetStatus()){
+	case STATUS_PLAYER:
+		ControlDrivenBoat(boat);
+		break;
+	case STATUS_SIMPLE:
+		boat->m_bIsAnchored = false;
+		boat->m_fOrientation = INVALID_ORIENTATION;
+		boat->CPhysical::ProcessControl();
+		boat->bBoatInWater = true;
+		boat->bPropellerInWater = true;
+		boat->bIsInWater = true;
+		return true;
+	case STATUS_PHYSICS:
+		boat->m_bIsAnchored = false;
+		boat->m_fOrientation = INVALID_ORIENTATION;
+		CCarCtrl::SteerAIBoatWithPhysics(boat);
+		break;
+	case STATUS_ABANDONED:
+	case STATUS_WRECKED:
+		DriftWithoutDriver(boat);
+		if(IsFarFromPlayer(boat)){
+			boat->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			boat->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+			return true;
+		}
+		break;
+	default: break;
+	}
+	return false;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -657,34 +691,8 @@ CBoat::ProcessControl(void)
 
 	ProcessCarAlarm();
 
-	switch(GetStatus()){
-	case STATUS_PLAYER:
-		ControlDrivenBoat(this);
-		break;
-	case STATUS_SIMPLE:
-		m_bIsAnchored = false;
-		m_fOrientation = INVALID_ORIENTATION;
-		CPhysical::ProcessControl();
-		bBoatInWater = true;
-		bPropellerInWater = true;
-		bIsInWater = true;
+	if(IsControlledByStatus(this))
 		return;
-	case STATUS_PHYSICS:
-		m_bIsAnchored = false;
-		m_fOrientation = INVALID_ORIENTATION;
-		CCarCtrl::SteerAIBoatWithPhysics(this);
-		break;
-	case STATUS_ABANDONED:
-	case STATUS_WRECKED:
-		DriftWithoutDriver(this);
-		if(IsFarFromPlayer(this)){
-			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-			return;
-		}
-		break;
-	default: break;
-	}
 
 	HurtByCollision(this);
 
