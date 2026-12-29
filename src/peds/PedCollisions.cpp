@@ -264,9 +264,15 @@ IsFleeingIntoObstacle(CPed *ped, float neededTurn)
 }
 
 static bool
+IsHittingWallHeadOn(CPed *ped, float neededTurn)
+{
+	return ped->m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && ped->m_nWaitState == WAITSTATE_FALSE;
+}
+
+static bool
 GoOnAfterCollision(CPed *ped, CEntity *obstacle, float neededTurn, float oldDestRot)
 {
-	if (ped->m_nPedType != PEDTYPE_COP && neededTurn < DEGTORAD(15.0f) && ped->m_nWaitState == WAITSTATE_FALSE) {
+	if (IsHittingWallHeadOn(ped, neededTurn)) {
 		HitWallWhileRunning(ped);
 	}
 	if (ped->m_nPedState == PED_FLEE_POS) {
