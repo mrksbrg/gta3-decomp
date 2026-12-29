@@ -63,31 +63,53 @@ MoveHeli(CHeli *heli, const CVector &pos)
 	heli->SetMoveSpeed(0.0f, 0.0f, 0.0f);
 }
 
+// one step along her paths every STEP_FRAMES
+static void
+FollowPath(int32 frame, CHeli *heli)
+{
+	if(frame % STEP_FRAMES != 0)
+		return;
+	const PathStep &step = aPathSteps[frame / STEP_FRAMES];
+	if(step.state != SAME_STATE)
+		heli->m_pathState = step.state;
+	MoveHeli(heli, CVector(step.x, step.y, step.z));
+}
+
+static void
+DropBombs(int32 frame, CHeli *heli, CPlayerPed *player)
+{
+	CVector place = frame < SEA_FROM ? gSkyHome : gSea + CVector(0.0f, 0.0f, 15.0f);
+	if(frame % STEP_FRAMES == 0)
+		player->Teleport(place);
+	MoveHeli(heli, place + CVector(5.0f, 5.0f, 25.0f));
+}
+
+static void
+EndCatalina(int32 frame, CPlayerPed *player)
+{
+	if(frame == AWAY_FROM){
+		player->Teleport(gSkyHome);
+		CHeli::MakeCatalinaHeliFlyAway();
+	}else if(frame == CATALINA_ENDS)
+		CHeli::RemoveCatalinaHeli();
+}
+
 static void
 FlyCatalina(int32 frame, CPlayerPed *player)
 {
+	enum { PATHS_END = PATHS_FROM + ARRAY_SIZE(aPathSteps)*STEP_FRAMES };
+	static_assert(PATHS_END <= BOMBS_FROM, "she drops bombs after the paths");
 	if(frame == 0)
 		CHeli::StartCatalinaFlyBy();
 	CHeli *heli = CHeli::FindPointerToCatalinasHeli();
 	if(heli == nil || frame < PATHS_FROM)
 		return;
-	int32 step = (frame - PATHS_FROM) / STEP_FRAMES;
-	if(step < ARRAY_SIZE(aPathSteps)){
-		if((frame - PATHS_FROM) % STEP_FRAMES != 0)
-			return;
-		if(aPathSteps[step].state != SAME_STATE)
-			heli->m_pathState = aPathSteps[step].state;
-		MoveHeli(heli, CVector(aPathSteps[step].x, aPathSteps[step].y, aPathSteps[step].z));
-	}else if(frame >= BOMBS_FROM && frame < AWAY_FROM){
-		CVector place = frame < SEA_FROM ? gSkyHome : gSea + CVector(0.0f, 0.0f, 15.0f);
-		if(frame % STEP_FRAMES == 0)
-			player->Teleport(place);
-		MoveHeli(heli, place + CVector(5.0f, 5.0f, 25.0f));
-	}else if(frame == AWAY_FROM){
-		player->Teleport(gSkyHome);
-		CHeli::MakeCatalinaHeliFlyAway();
-	}else if(frame == CATALINA_ENDS)
-		CHeli::RemoveCatalinaHeli();
+	if(frame < PATHS_END)
+		FollowPath(frame - PATHS_FROM, heli);
+	else if(frame >= AWAY_FROM)
+		EndCatalina(frame, player);
+	else if(frame >= BOMBS_FROM)
+		DropBombs(frame, heli, player);
 }
 
 // where a helicopter that looks to its right, or to its left, sees a wall
@@ -151,7 +173,8 @@ static void
 LoseParts(int32 frame, CHeli *heli)
 {
 	int32 part = (frame - FIRST_BLAST) / 8;
-	if(frame % 8 != FIRST_BLAST % 8 || part < HELI_CHASSIS || part >= NUM_HELI_NODES)
+	bool exists = part >= HELI_CHASSIS && part < NUM_HELI_NODES;
+	if(frame % 8 != FIRST_BLAST % 8 || !exists)
 		return;
 	CObject *object = heli->SpawnFlyingComponent(part);
 	gYardHash.I32(object != nil);
@@ -167,6 +190,27 @@ SendHeliAway(CHeli *heli)
 }
 
 static void
+FlyPoliceHeli(int32 frame, CHeli *heli, CPlayerPed *player)
+{
+	if(frame < SHOTS_FROM){
+		DodgeWalls(frame, heli);
+		return;
+	}
+	if(frame < FIRST_BLAST)
+		ShootAtHeli(frame, heli, player);
+	KeepShotHeli(frame, heli);
+	LoseParts(frame, heli);
+}
+
+static void
+SendPoliceAway(void)
+{
+	for(int32 i = HELI_RANDOM0; i <= HELI_RANDOM1; i++)
+		if(CHeli::pHelis[i])
+			SendHeliAway(CHeli::pHelis[i]);
+}
+
+static void
 FlyPolice(int32 frame, CPlayerPed *player)
 {
 	static const int32 levels[] = { 6, 5, 4 }; // long enough for its next shot
@@ -176,36 +220,34 @@ FlyPolice(int32 frame, CPlayerPed *player)
 		player->SetWantedLevel(level);
 	if(frame == WALLS_FROM)
 		CHeli::TestForNewRandomHelisTimer = 0;
-	for(int32 i = HELI_RANDOM0; i <= HELI_RANDOM1; i++){
-		CHeli *heli = CHeli::pHelis[i];
-		if(heli == nil)
-			continue;
-		if(!on)
-			SendHeliAway(heli);
-		else if(i == HELI_RANDOM1)
-			continue; // it does what the game wants
-		else if(frame < SHOTS_FROM)
-			DodgeWalls(frame, heli);
-		else{
-			if(frame < FIRST_BLAST)
-				ShootAtHeli(frame, heli, player);
-			KeepShotHeli(frame, heli);
-			LoseParts(frame, heli);
-		}
-	}
+	if(!on)
+		SendPoliceAway();
+	else if(CHeli::pHelis[HELI_RANDOM0]) // the other one does what the game wants
+		FlyPoliceHeli(frame, CHeli::pHelis[HELI_RANDOM0], player);
+}
+
+struct PlaneKind
+{
+	int32 model;
+	bool drugRun, dropOff;
+};
+
+static bool
+IsPlaneOfKind(CVehicle *veh, const PlaneKind &kind)
+{
+	if(veh == nil || !veh->IsPlane())
+		return false;
+	CPlane *plane = (CPlane*)veh;
+	return plane->GetModelIndex() == kind.model && plane->m_bIsDrugRunCesna == kind.drugRun && plane->m_bIsDropOffCesna == kind.dropOff;
 }
 
 static CPlane*
-FindPlane(int32 model, bool drugRun, bool dropOff)
+FindPlane(const PlaneKind &kind)
 {
-	for(int32 i = CPools::GetVehiclePool()->GetSize() - 1; i >= 0; i--){
-		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
-		if(veh == nil || !veh->IsPlane() || veh->GetModelIndex() != model)
-			continue;
-		CPlane *plane = (CPlane*)veh;
-		if(plane->m_bIsDrugRunCesna == drugRun && plane->m_bIsDropOffCesna == dropOff)
-			return plane;
-	}
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	for(int32 i = pool->GetSize() - 1; i >= 0; i--)
+		if(IsPlaneOfKind(pool->GetSlot(i), kind))
+			return (CPlane*)pool->GetSlot(i);
 	return nil;
 }
 
@@ -222,95 +264,124 @@ HitPlane(CPlane *plane)
 static void
 HitBigPlane(void)
 {
-	CPlane *plane = FindPlane(MI_AIRTRAIN, false, false);
+	CPlane *plane = FindPlane({ MI_AIRTRAIN, false, false });
 	if(plane == nil)
 		return;
 	plane->m_bHasBeenHit = true;
 	plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
 }
 
+enum { ONE_BIG_PLANE = 150, NUM_BIG_PLANES = 3 };
+
+// frames since the first plane's turn: is it the turn of one of them?
+static bool
+IsTurnOfBigPlane(int32 frame)
+{
+	return frame >= 0 && frame < ONE_BIG_PLANE*NUM_BIG_PLANES;
+}
+
 // The big aeroplanes need minutes to the airport: the places where they land and take off come to them instead.
 static void
 LandBigPlane(int32 frame)
 {
-	enum { LAND = 100, TAKE_OFF = 600, ONE = 150, NUM_PLANES = 3 };
+	enum { LAND = 100, TAKE_OFF = 600 };
 	static float land, takeOff;
 	if(frame == LAND){
 		land = LandingPoint;
 		takeOff = TakeOffPoint;
 	}
 	int32 landing = frame - LAND, takingOff = frame - TAKE_OFF; // each place goes past one plane after the other
-	if(landing >= 0 && landing < ONE*NUM_PLANES)
-		LandingPoint = PlanePathPosition[landing / ONE] + 220.0f - 2.0f*(landing % ONE);
-	if(takingOff >= 0 && takingOff < ONE*NUM_PLANES)
-		TakeOffPoint = PlanePathPosition[takingOff / ONE] + 90.0f - 1.5f*(takingOff % ONE);
-	if(landing == ONE*NUM_PLANES)
+	if(IsTurnOfBigPlane(landing))
+		LandingPoint = PlanePathPosition[landing / ONE_BIG_PLANE] + 220.0f - 2.0f*(landing % ONE_BIG_PLANE);
+	if(IsTurnOfBigPlane(takingOff))
+		TakeOffPoint = PlanePathPosition[takingOff / ONE_BIG_PLANE] + 90.0f - 1.5f*(takingOff % ONE_BIG_PLANE);
+	if(landing == ONE_BIG_PLANE*NUM_BIG_PLANES)
 		LandingPoint = land;
-	if(takingOff == ONE*NUM_PLANES)
+	if(takingOff == ONE_BIG_PLANE*NUM_BIG_PLANES)
 		TakeOffPoint = takeOff;
+}
+
+static bool
+IsBigPlane(CVehicle *veh)
+{
+	return veh && veh->IsPlane() && veh->GetModelIndex() == MI_AIRTRAIN;
 }
 
 static void
 HashBigPlanes(void)
 {
-	for(int32 i = CPools::GetVehiclePool()->GetSize() - 1; i >= 0; i--){
-		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
-		if(veh && veh->IsPlane() && veh->GetModelIndex() == MI_AIRTRAIN)
-			gYardHash.Mat(veh->GetMatrix());
-	}
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	for(int32 i = pool->GetSize() - 1; i >= 0; i--)
+		if(IsBigPlane(pool->GetSlot(i)))
+			gYardHash.Mat(pool->GetSlot(i)->GetMatrix());
 }
+
+enum { RUN_TIME = 128072, DROP_TIME = 521288 };
+static const PlaneKind aSmallPlanes[] = { { MI_DEADDODO, true, false }, { MI_DEADDODO, false, true }, { MI_DEADDODO, false, false } };
+
+// at these frames
+static const struct { int32 frame; void (*act)(void); } aPlaneActs[] = {
+	{ 50, CPlane::CreateIncomingCesna },
+	{ 60, CPlane::CreateDropOffCesna },
+	{ 300, []() { HitPlane(FindPlane(aSmallPlanes[0])); } },
+	{ 400, []() { HitPlane(FindPlane(aSmallPlanes[1])); } },
+	{ 500, CPlane::CreateIncomingCesna },
+	{ 510, CPlane::CreateDropOffCesna },
+	{ 850, []() { CesnaMissionStartTime -= RUN_TIME; } }, // lands
+	{ 900, []() { DropOffCesnaMissionStartTime -= DROP_TIME; } },
+	{ 1000, HitBigPlane },
+	{ 1150, []() { HitPlane(FindPlane(aSmallPlanes[2])); } }
+};
 
 static void
 FlyPlanes(int32 frame)
 {
-	enum { RUN = 50, DROP = 60, HIT_RUN = 300, HIT_DROP = 400, RUN2 = 500, DROP2 = 510, LAND_RUN = 850, LAND_DROP = 900, HIT_BIG = 1000, HIT_SMALL = 1150 };
-	enum { RUN_TIME = 128072, DROP_TIME = 521288, JUMPS = 6 };
-	switch(frame){
-	case RUN: case RUN2: CPlane::CreateIncomingCesna(); break;
-	case DROP: case DROP2: CPlane::CreateDropOffCesna(); break;
-	case HIT_RUN: HitPlane(FindPlane(MI_DEADDODO, true, false)); break;
-	case HIT_DROP: HitPlane(FindPlane(MI_DEADDODO, false, true)); break;
-	case HIT_SMALL: HitPlane(FindPlane(MI_DEADDODO, false, false)); break;
-	case HIT_BIG: HitBigPlane(); break;
-	case LAND_RUN: CesnaMissionStartTime -= RUN_TIME; break;
-	case LAND_DROP: DropOffCesnaMissionStartTime -= DROP_TIME; break;
-	default:
-		if(frame > RUN2 && frame < LAND_RUN && frame % 50 == 25){ // further along the way, a piece at a time
-			CesnaMissionStartTime -= RUN_TIME / (JUMPS + 2);
-			DropOffCesnaMissionStartTime -= DROP_TIME / (JUMPS + 2);
-		}
-		break;
+	enum { RUN2 = 500, LAND_RUN = 850, JUMPS = 6 };
+	for(const auto &a : aPlaneActs)
+		if(a.frame == frame)
+			a.act();
+	bool onTheWay = frame > RUN2 && frame < LAND_RUN;
+	if(onTheWay && frame % 50 == 25){ // further along the way, a piece at a time
+		CesnaMissionStartTime -= RUN_TIME / (JUMPS + 2);
+		DropOffCesnaMissionStartTime -= DROP_TIME / (JUMPS + 2);
 	}
+}
+
+static void
+HashHeli(CHeli *heli)
+{
+	gYardHash.I32(heli != nil);
+	if(heli == nil)
+		return;
+	gYardHash.Mat(heli->GetMatrix());
+	gYardHash.Vec(heli->m_vecMoveSpeed);
+	gYardHash.I32(heli->m_heliStatus);
+	gYardHash.I32(heli->m_pathState);
+	gYardHash.F(heli->m_fTargetZ);
+	gYardHash.F(heli->m_fTargetOffset);
+	gYardHash.F(heli->m_fAngularSpeed);
+	gYardHash.I32(heli->m_bTestRight);
+	gYardHash.I32(heli->m_nBulletDamage);
+}
+
+static void
+HashSmallPlane(CPlane *plane)
+{
+	gYardHash.I32(plane != nil);
+	if(plane == nil)
+		return;
+	gYardHash.Mat(plane->GetMatrix());
+	gYardHash.I32(plane->m_nCurPathNode);
+	gYardHash.I32(plane->bRenderScorched);
 }
 
 static void
 HashSky(void)
 {
-	for(int32 i = 0; i < NUM_HELIS; i++){
-		CHeli *heli = CHeli::pHelis[i];
-		gYardHash.I32(heli != nil);
-		if(heli == nil)
-			continue;
-		gYardHash.Mat(heli->GetMatrix());
-		gYardHash.Vec(heli->m_vecMoveSpeed);
-		gYardHash.I32(heli->m_heliStatus);
-		gYardHash.I32(heli->m_pathState);
-		gYardHash.F(heli->m_fTargetZ);
-		gYardHash.F(heli->m_fTargetOffset);
-		gYardHash.F(heli->m_fAngularSpeed);
-		gYardHash.I32(heli->m_bTestRight);
-		gYardHash.I32(heli->m_nBulletDamage);
-	}
-	static const bool kinds[][2] = { { true, false }, { false, true }, { false, false } };
-	for(int32 i = 0; i < ARRAY_SIZE(kinds); i++){
-		CPlane *plane = FindPlane(MI_DEADDODO, kinds[i][0], kinds[i][1]);
-		gYardHash.I32(plane != nil);
-		if(plane){
-			gYardHash.Mat(plane->GetMatrix());
-			gYardHash.I32(plane->m_nCurPathNode);
-			gYardHash.I32(plane->bRenderScorched);
-		}
-	}
+	for(int32 i = 0; i < NUM_HELIS; i++)
+		HashHeli(CHeli::pHelis[i]);
+	for(const PlaneKind &kind : aSmallPlanes)
+		HashSmallPlane(FindPlane(kind));
 	gYardHash.I32(CPlane::HasCesnaLanded());
 	gYardHash.I32(CPlane::HasCesnaBeenDestroyed());
 	gYardHash.I32(CPlane::HasDropOffCesnaBeenShotDown());

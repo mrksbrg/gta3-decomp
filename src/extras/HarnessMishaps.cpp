@@ -95,31 +95,43 @@ FindRoomForMishap(int32 model, int32 turn)
 }
 
 static void
+BurstTyres(CAutomobile *car, int32 which)
+{
+	for(int32 i = 0; i < 4; i++)
+		if(which & 1 << i)
+			car->BurstTyre(CAR_PIECE_WHEEL_LF + i); // the pieces are in another order than the wheels
+}
+
+static void
+ThrowUp(CAutomobile *car, float height)
+{
+	car->SetPosition(car->GetPosition() + CVector(0.0f, 0.0f, height));
+	car->SetMoveSpeed(car->GetForward()*0.6f);
+}
+
+static void
 PrepareMishap(const Mishap &mishap, int32 turn)
 {
+	static const int32 models[] = { MI_KURUMA, MI_POLICE };
+	int32 late = turn >> 4 & 1;
 	CAutomobile *car = (CAutomobile*)gMishapCar;
 	switch(mishap.what){
 	case TYRES:
-		for(int32 i = 0; i < 4; i++)
-			if(mishap.detail & 1 << i)
-				car->BurstTyre(CAR_PIECE_WHEEL_LF + i); // the pieces are in another order than the wheels
+		BurstTyres(car, mishap.detail);
 		break;
 	case BOMB:
 		car->m_bombType = mishap.detail;
 		car->bCanBeDamaged = false; // it goes off, and the car stays whole
 		break;
-	case FIRE:
-		car->bCanBeDamaged = false;
-		break;
+	case FIRE: car->bCanBeDamaged = false; break;
 	case FLIES:
-		car->SetPosition(car->GetPosition() + CVector(0.0f, 0.0f, turn & 16 ? 90.0f : 30.0f));
-		car->SetMoveSpeed(car->GetForward()*0.6f);
+		ThrowUp(car, late ? 90.0f : 30.0f);
 		break;
 	case JUMPS:
 		CVehicle::bCheat3 = true;
 		break;
 	case DAMAGE:
-		KeepMishapCar(gHitCar, FindRoomForMishap(turn & 16 ? MI_POLICE : MI_KURUMA, turn + 9));
+		KeepMishapCar(gHitCar, FindRoomForMishap(models[late], turn + 9));
 		break;
 	}
 }
@@ -144,8 +156,11 @@ PutAtEdge(int32 no)
 {
 	int32 side = no % 4;
 	float out = side & 1 ? -1.0f : 1.0f, along = no % 8 < 4 ? 0.6f : -0.6f;
-	CVector pos(side < 2 ? 1895.0f*out : 300.0f, side < 2 ? 300.0f : 1895.0f*out, 60.0f);
-	CVector ahead(side < 2 ? out : along, side < 2 ? along : out, 0.0f);
+	CVector pos(1895.0f*out, 300.0f, 60.0f), ahead(out, along, 0.0f);
+	if(side >= 2){
+		pos = CVector(300.0f, 1895.0f*out, 60.0f);
+		ahead = CVector(along, out, 0.0f);
+	}
 	gMishapCar->SetPosition(pos);
 	gMishapCar->SetHeading(CGeneral::LimitRadianAngle(Atan2(-ahead.x, ahead.y)));
 	gMishapCar->SetMoveSpeed(ahead*0.9f);
@@ -199,6 +214,15 @@ GoOnWithMishap(const Mishap &mishap, int32 frame, CPlayerPed *player)
 }
 
 static void
+HashHitCar(void)
+{
+	gYardHash.F(gHitCar->m_fHealth);
+	gYardHash.I32(gHitCar->GetStatus());
+	gYardHash.I32(gHitCar->m_nLastWeaponDamage);
+	gYardHash.I32(((CAutomobile*)gHitCar)->Damage.GetEngineStatus());
+}
+
+static void
 HashMishap(void)
 {
 	gYardHash.I32(gMishapCar->GetStatus());
@@ -213,35 +237,62 @@ HashMishap(void)
 		gYardHash.F(((CAutomobile*)gMishapCar)->m_aSuspensionSpringRatio[i]);
 		gYardHash.F(((CAutomobile*)gMishapCar)->m_aWheelSpeed[i]);
 	}
-	if(gHitCar){
-		gYardHash.F(gHitCar->m_fHealth);
-		gYardHash.I32(gHitCar->GetStatus());
-		gYardHash.I32(gHitCar->m_nLastWeaponDamage);
-		gYardHash.I32(((CAutomobile*)gHitCar)->Damage.GetEngineStatus());
-	}
+	if(gHitCar)
+		HashHitCar();
 	gYardHash.I32(FindPlayerPed()->m_pWanted->m_nChaos);
 }
 
 void
 UpdateMishaps(void)
 {
-	int32 frame = ViewFrame(), turn = frame / MISHAP_FRAMES;
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->DyingOrDead())
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil)
 		return;
-	if(frame == 0)
+	int32 turn = ViewFrame() / MISHAP_FRAMES, frame = ViewFrame() % MISHAP_FRAMES;
+	if(ViewFrame() == 0)
 		gHome = player->GetPosition();
 	const Mishap &mishap = aMishaps[turn % ARRAY_SIZE(aMishaps)];
 	player->m_fHealth = 100.0f;
-	if(frame % MISHAP_FRAMES == 0){
+	if(frame == 0){
 		bool ok = StartMishap(mishap, turn, player);
 		if(gTrace)
 			fprintf(gTrace, "# mishap %d at frame %d: %s\n", turn, gFrame, ok ? "ok" : "no room");
 	}
 	if(gMishapCar == nil)
 		return;
-	GoOnWithMishap(mishap, frame % MISHAP_FRAMES, player);
+	GoOnWithMishap(mishap, frame, player);
 	HashMishap();
+}
+
+static int16
+Pressed(bool on)
+{
+	return on ? 255 : 0;
+}
+
+static int16
+Swing(int32 step) // middle, right, left
+{
+	static const int16 ways[] = { 0, 128, -128 };
+	return ways[step % 3];
+}
+
+static void
+SteerFlight(CControllerState &pad, int32 i, bool flies)
+{
+	pad.RightStickX = (i / 7 % 3 - 1)*128;
+	pad.RightStickY = (i / 11 % 3 - 1)*128;
+	pad.LeftShoulder2 = Pressed(flies && i / 10 % 4 == 1);
+	pad.RightShoulder2 = Pressed(flies && i / 10 % 4 == 3);
+}
+
+static void
+SoundHorn(CControllerState &pad, int32 i, bool lifts) // short and long
+{
+	int32 length = i / 32 % 2 ? 1 : 5;
+	if(lifts)
+		length = 6;
+	pad.LeftShock = Pressed(i > 8 && i % 16 < length);
 }
 
 void
@@ -251,17 +302,16 @@ SteerMishap(CControllerState &pad)
 	if(frame < 0)
 		return;
 	int32 what = aMishaps[frame / MISHAP_FRAMES % ARRAY_SIZE(aMishaps)].what, i = frame % MISHAP_FRAMES;
-	bool lifts = what == LIFTS;
-	pad.Cross = i % 60 < 45 && !lifts ? 255 : 0;
-	pad.Square = i % 60 >= 50 ? 255 : 0;
-	pad.LeftStickX = i / 12 % 3 == 0 ? 0 : i / 12 % 3 == 1 ? 128 : -128;
-	pad.LeftStickY = i / 18 % 3 == 0 ? 0 : i / 18 % 3 == 1 ? 128 : -128;
-	pad.RightStickX = lifts || what == FLIES ? (i / 7 % 3 - 1)*128 : 0;
-	pad.RightStickY = lifts || what == FLIES ? (i / 11 % 3 - 1)*128 : 0;
-	pad.LeftShoulder2 = what == FLIES && i / 10 % 4 == 1 ? 255 : 0;
-	pad.RightShoulder2 = what == FLIES && i / 10 % 4 == 3 ? 255 : 0;
-	pad.LeftShock = i % 16 < (lifts ? 6 : i / 32 % 2 ? 1 : 5) && i > 8 ? 255 : 0; // the horn, short and long
-	pad.Circle = i == 20 || lifts && i % 30 == 25 ? 255 : 0;
+	bool lifts = what == LIFTS, flies = what == FLIES;
+	pad.Cross = Pressed(!lifts && i % 60 < 45);
+	pad.Square = Pressed(i % 60 >= 50);
+	pad.LeftStickX = Swing(i / 12);
+	pad.LeftStickY = Swing(i / 18);
+	pad.RightStickX = pad.RightStickY = pad.LeftShoulder2 = pad.RightShoulder2 = 0;
+	if(lifts || flies)
+		SteerFlight(pad, i, flies);
+	SoundHorn(pad, i, lifts);
+	pad.Circle = Pressed(i == 20 || lifts && i % 30 == 25);
 }
 
 } // namespace harness

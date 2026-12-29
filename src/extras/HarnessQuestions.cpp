@@ -65,6 +65,30 @@ MakeQuestionText(wchar *text, int32 parts)
 	text[n] = '\0';
 }
 
+#ifdef MORE_LANGUAGES
+static void
+AskJapaneseFont(wchar *text)
+{
+	gQuestionHash.F(CFont::GetStringWidth_Jap(text));
+	for(int32 i = 0; i < 8; i++){
+		wchar sign = GenRange(0, 3) == 0 ? GenRange(0x90, 0x130) : GenRange(32, 126);
+		gQuestionHash.U32(CFont::IsAnsiCharacter(&sign));
+		gQuestionHash.U32(CFont::IsJapanesePunctuation(&sign));
+	}
+}
+#endif
+
+// the game never finds the end of a line that is too short for one of its words
+static float
+WidestWord(wchar *text)
+{
+	float widest = 20.0f;
+	for(int32 i = 0; text[i]; i++)
+		if(i == 0 || text[i-1] == ' ')
+			widest = Max(widest, CFont::GetStringWidth(&text[i], false) + 20.0f);
+	return widest;
+}
+
 static void
 AskFont(void)
 {
@@ -83,18 +107,9 @@ AskFont(void)
 	gQuestionHash.F(CFont::GetStringWidth(text, false));
 	gQuestionHash.F(CFont::GetStringWidth(text, true));
 #ifdef MORE_LANGUAGES
-	gQuestionHash.F(CFont::GetStringWidth_Jap(text));
-	for(int32 i = 0; i < 8; i++){
-		wchar sign = GenRange(0, 3) == 0 ? GenRange(0x90, 0x130) : GenRange(32, 126);
-		gQuestionHash.U32(CFont::IsAnsiCharacter(&sign));
-		gQuestionHash.U32(CFont::IsJapanesePunctuation(&sign));
-	}
+	AskJapaneseFont(text);
 #endif
-	// the game never finds the end of a line that is too short for one of its words
-	float widest = 20.0f;
-	for(int32 i = 0; text[i]; i++)
-		if(i == 0 || text[i-1] == ' ')
-			widest = Max(widest, CFont::GetStringWidth(&text[i], false) + 20.0f);
+	float widest = WidestWord(text);
 	float x = (float)GenRange(100, 500), y = (float)GenRange(0, 300);
 	CFont::Details.wrapX = x + widest + GenRange(0, 300);
 	CFont::Details.centreSize = widest + GenRange(0, 300);

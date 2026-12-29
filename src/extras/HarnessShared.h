@@ -266,6 +266,41 @@ PlayerOnFoot(int32 every = 1)
 	return player && !player->bInVehicle && gFrame % every == 0 ? player : nil;
 }
 
+int32 ViewFrame(void); // how many frames ago the scenario began
+
+// the player, if alive and past the first frames
+inline CPlayerPed*
+LivingPlayer(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	return player && ViewFrame() >= 0 && !player->DyingOrDead() ? player : nil;
+}
+
+// one of the game's models that stays in memory; false if it cannot be loaded
+inline bool
+LoadModel(int32 model)
+{
+	CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	return CStreaming::HasModelLoaded(model);
+}
+
+inline bool
+HasRoomForPeds(void)
+{
+	return CPools::GetPedPool()->GetNoOfUsedSpaces() <= CPools::GetPedPool()->GetSize() - 10;
+}
+
+// a car that the driver made; its reference makes the pointer nil
+inline void
+RemoveCar(CVehicle *car)
+{
+	if(car){
+		CWorld::Remove(car);
+		delete car;
+	}
+}
+
 inline void
 SetMoving(CPhysical *body)
 {
@@ -280,6 +315,21 @@ WriteTurn(const char *what, int32 turn, bool ok)
 {
 	if(gTrace)
 		fprintf(gTrace, "# %s %d at frame %d: %s\n", what, turn, gFrame, ok ? "ok" : "no room");
+}
+
+// the tools refuse a trace with this line
+inline void
+SceneFailed(const char *why)
+{
+	if(gTrace)
+		fprintf(gTrace, "# scene: FAILED, %s\n", why);
+}
+
+inline void
+WriteNoRoom(const char *what, int32 turn)
+{
+	if(gTrace)
+		fprintf(gTrace, "# %s %d at frame %d: no room\n", what, turn, gFrame);
 }
 
 inline bool
@@ -302,7 +352,15 @@ extern int32 gDrawCalls;
 extern int32 gStackDrawFrame;
 extern int32 gStackDrawCall;
 #ifdef LIBRW
-void HarnessDraw2D(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices);
+struct Draw2D // what the hook is told
+{
+	int primType;
+	const void *vertices;
+	int numVertices, vertexSize;
+	const void *indices;
+	int numIndices;
+};
+void HarnessDraw2D(const Draw2D &draw);
 #endif
 extern int32 gAudioRequests;
 uint64 HashCamera(void);
@@ -396,7 +454,6 @@ void ProbeKeys(void);
 extern bool gCheats;
 void TypeCheats(void);
 extern bool gViews;
-int32 ViewFrame(void);
 extern bool gAmbulance;
 extern bool gAskForCall;
 extern bool gOnCall;
