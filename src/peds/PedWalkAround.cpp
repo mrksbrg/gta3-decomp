@@ -106,6 +106,16 @@ IsHeadingForCar(CPed *ped)
 			|| ped->m_objective == OBJECTIVE_SOLICIT_VEHICLE;
 }
 
+static int
+GetObstacleKind(CEntity *obstacle)
+{
+	if (obstacle->IsBuilding())
+		return 1;
+	if (obstacle->IsVehicle())
+		return 2;
+	return 3;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -237,13 +247,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
 				true, true, false, true, false, false);
 			if (obstacle) {
-				if (obstacle->IsBuilding()) {
-					entityOnTopLeftOfObj = 1;
-				} else if (obstacle->IsVehicle()) {
-					entityOnTopLeftOfObj = 2;
-				} else {
-					entityOnTopLeftOfObj = 3;
-				}
+				entityOnTopLeftOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -274,13 +278,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
 				true, true, false, true, false, false);
 			if (obstacle) {
-				if (obstacle->IsBuilding()) {
-					entityOnTopRightOfObj = 1;
-				} else if (obstacle->IsVehicle()) {
-					entityOnTopRightOfObj = 2;
-				} else {
-					entityOnTopRightOfObj = 3;
-				}
+				entityOnTopRightOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -313,13 +311,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
 				true, true, false, true, false, false);
 			if (obstacle) {
-				if (obstacle->IsBuilding()) {
-					entityOnBottomRightOfObj = 1;
-				} else if (obstacle->IsVehicle()) {
-					entityOnBottomRightOfObj = 2;
-				} else {
-					entityOnBottomRightOfObj = 3;
-				}
+				entityOnBottomRightOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -351,13 +343,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			obstacle = CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
 				true, true, false, true, false, false);
 			if (obstacle) {
-				if (obstacle->IsBuilding()) {
-					entityOnBottomLeftOfObj = 1;
-				} else if (obstacle->IsVehicle()) {
-					entityOnBottomLeftOfObj = 2;
-				} else {
-					entityOnBottomLeftOfObj = 3;
-				}
+				entityOnBottomLeftOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
