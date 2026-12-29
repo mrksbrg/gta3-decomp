@@ -602,6 +602,19 @@ IsTextureTransparent(RwTexture *tex)
 	return PLUGINOFFSET(rw::d3d::D3dRaster, tex->raster, rw::d3d::nativeRasterOffset)->hasAlpha;
 }
 
+static void
+SetVerticesOfBuilding(BuildingInst *building)
+{
+	using namespace rw;
+	using namespace rw::d3d;
+	using namespace rw::d3d9;
+
+	rw::SetRenderState(rw::CULLMODE, building->cullMode);
+	setStreamSource(0, building->instHeader->vertexStream[0].vertexBuffer, 0, building->instHeader->vertexStream[0].stride);
+	setIndices(building->instHeader->indexBuffer);
+	setVertexDeclaration(building->instHeader->vertexDeclaration);
+}
+
 // Render all opaque meshes and put atomics that needs blending
 // into the deferred list.
 void
@@ -638,10 +651,7 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 
 		// alright we're rendering this atomic
 		if(!setupDone){
-			rw::SetRenderState(rw::CULLMODE, building->cullMode);
-			setStreamSource(0, building->instHeader->vertexStream[0].vertexBuffer, 0, building->instHeader->vertexStream[0].stride);
-			setIndices(building->instHeader->indexBuffer);
-			setVertexDeclaration(building->instHeader->vertexDeclaration);
+			SetVerticesOfBuilding(building);
 			setVertexShader(default_amb_VS);
 			d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
 			if(building->lighting)
@@ -694,10 +704,7 @@ RenderBlendPass(int pass)
 	for(i = 0; i < numBlendInsts[pass]; i++){
 		BuildingInst *building = &blendInsts[pass][i];
 
-		rw::SetRenderState(rw::CULLMODE, building->cullMode);
-		setStreamSource(0, building->instHeader->vertexStream[0].vertexBuffer, 0, building->instHeader->vertexStream[0].stride);
-		setIndices(building->instHeader->indexBuffer);
-		setVertexDeclaration(building->instHeader->vertexDeclaration);
+		SetVerticesOfBuilding(building);
 		d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
 		if(building->lighting)
 			setAmbient(pAmbient->color);
