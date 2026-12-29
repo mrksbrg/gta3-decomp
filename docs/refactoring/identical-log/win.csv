@@ -316,3 +316,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CReplay::RecordThisFrame,src/control/Replay.h src/control/ReplayRecord.cpp,refused,19.44.35215,d06a7ceb3560,src/control/ReplayRecord.cpp:104 is outside functions and no plain declaration: #ifdef FIX_REPLAY_BUGS
 2026-12-29,,E,CReplay::RecordThisFrame,src/control/Replay.h src/control/ReplayRecord.cpp,refused,19.44.35215,d06a7ceb3560,src/control/ReplayRecord.cpp:104 is outside functions and no plain declaration: #ifdef FIX_REPLAY_BUGS
 2026-12-29,,G,CRadar::GetRadarTraceColour,src/core/RadarSprites.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CRadar::GetRadarTraceColour differs
+2026-12-29,,P,CExplosion::AddExplosion,src/weapons/ExplosionAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/ExplosionAdd.cpp: CExplosion::AddExplosion differs; CExplosion::AddExplosion is gone
