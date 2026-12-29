@@ -382,6 +382,17 @@ PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 	}
 }
 
+static void
+ClickScrollButtons(CMenuManager *menu)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
+		PressHoveredScrollButton(menu);
+	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
+		&& (HasClickedScrollButton(menu))) {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -450,12 +461,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	ClickOnPage(this, goBack);
 
-	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		PressHoveredScrollButton(this);
-	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
-		&& (HasClickedScrollButton(this))) {
-		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-	}
+	ClickScrollButtons(this);
 
 	if (!CPad::GetPad(0)->GetLeftMouse()) {
 		holdingScrollBar = false;
