@@ -254,6 +254,37 @@ UpdateTimerWithoutCollision(CPed *ped)
 	}
 }
 
+#ifdef CAR_AIRBREAK
+static void
+FlyWithCar(CPed *ped, CPad *pad)
+{
+	if (!pad->ArePlayerControlsDisabled()) {
+		if (pad->GetHorn()) {
+			float c = Cos(ped->m_fRotationCur);
+			float s = Sin(ped->m_fRotationCur);
+			ped->m_pMyVehicle->GetRight() = CVector(1.0f, 0.0f, 0.0f);
+			ped->m_pMyVehicle->GetForward() = CVector(0.0f, 1.0f, 0.0f);
+			ped->m_pMyVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+			if (pad->GetAccelerate()) {
+				ped->m_pMyVehicle->ApplyMoveForce(ped->GetForward() * 30.0f);
+			} else if (pad->GetBrake()) {
+				ped->m_pMyVehicle->ApplyMoveForce(-ped->GetForward() * 30.0f);
+			} else {
+				int16 lr = pad->GetSteeringLeftRight();
+				if (lr < 0) {
+					//m_pMyVehicle->ApplyTurnForce(20.0f * -GetRight(), GetForward());
+					ped->m_pMyVehicle->ApplyMoveForce(-ped->GetRight() * 30.0f);
+				} else if (lr > 0) {
+					ped->m_pMyVehicle->ApplyMoveForce(ped->GetRight() * 30.0f);
+				} else {
+					ped->m_pMyVehicle->ApplyMoveForce(0.0f, 0.0f, 50.0f);
+				}
+			}
+		}
+	}
+}
+#endif
+
 static bool
 ActInState(CPed *ped)
 {
@@ -346,30 +377,7 @@ ActInState(CPed *ped)
 			CPad* pad = CPad::GetPad(0);
 
 #ifdef CAR_AIRBREAK
-			if (!pad->ArePlayerControlsDisabled()) {
-				if (pad->GetHorn()) {
-					float c = Cos(ped->m_fRotationCur);
-					float s = Sin(ped->m_fRotationCur);
-					ped->m_pMyVehicle->GetRight() = CVector(1.0f, 0.0f, 0.0f);
-					ped->m_pMyVehicle->GetForward() = CVector(0.0f, 1.0f, 0.0f);
-					ped->m_pMyVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
-					if (pad->GetAccelerate()) {
-						ped->m_pMyVehicle->ApplyMoveForce(ped->GetForward() * 30.0f);
-					} else if (pad->GetBrake()) {
-						ped->m_pMyVehicle->ApplyMoveForce(-ped->GetForward() * 30.0f);
-					} else {
-						int16 lr = pad->GetSteeringLeftRight();
-						if (lr < 0) {
-							//m_pMyVehicle->ApplyTurnForce(20.0f * -GetRight(), GetForward());
-							ped->m_pMyVehicle->ApplyMoveForce(-ped->GetRight() * 30.0f);
-						} else if (lr > 0) {
-							ped->m_pMyVehicle->ApplyMoveForce(ped->GetRight() * 30.0f);
-						} else {
-							ped->m_pMyVehicle->ApplyMoveForce(0.0f, 0.0f, 50.0f);
-						}
-					}
-				}
-			}
+			FlyWithCar(ped, pad);
 #endif
 			float steerAngle = ped->m_pMyVehicle->m_fSteerAngle;
 			CAnimBlendAssociation *lDriveAssoc;
