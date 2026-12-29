@@ -589,6 +589,12 @@ IsGroundOfPed(CPed *ped, CEntity *collidingEnt)
 		;
 }
 
+static bool
+HasLostDeck(CPed *ped, bool collidedWithBoat, bool belowTorsoCollided)
+{
+	return collidedWithBoat && ped->bWasStanding && !belowTorsoCollided;
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -626,7 +632,7 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 				belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
 					intersectionPoint, minDist, false, &m_collPoly);
 
-				if (collidedWithBoat && bWasStanding && !belowTorsoCollided) {
+				if (HasLostDeck(this, collidedWithBoat, belowTorsoCollided)) {
 					ourLine.p0.z = ourLine.p1.z;
 					ourLine.p1.z = ourLine.p1.z + gravityEffect;
 					belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
