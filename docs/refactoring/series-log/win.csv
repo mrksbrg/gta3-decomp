@@ -113,4 +113,4 @@ win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-2
 win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
 win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
-win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,,,,,open
+win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,1,2026-12-29 20:22,f960f4fe32,1.87,kept
