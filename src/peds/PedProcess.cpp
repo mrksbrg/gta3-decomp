@@ -704,6 +704,52 @@ StartFallIfInTheAir(CPed *ped)
 #endif
 }
 
+static bool
+UpdateLivingPed(CPed *ped)
+{
+	if (ped->m_nPedState != PED_DEAD) {
+		ped->CalculateNewVelocity();
+		ped->CalculateNewOrientation();
+	}
+	ped->UpdatePosition();
+	ped->PlayFootSteps();
+	StartFallIfInTheAir(ped);
+	ped->ProcessObjective();
+	UpdateGunAndHead(ped);
+
+	if (ped->bIsInTheAir)
+		ped->InTheAir();
+
+	TurnAfterAnim(ped);
+
+	if (ped->m_nWaitState != WAITSTATE_FALSE)
+		ped->Wait();
+
+	if (ped->m_nPedState != PED_IDLE) {
+		StopIdleBigGunAnim(ped);
+	}
+
+#ifdef CANCELLABLE_CAR_ENTER
+	UpdateCancelCarEntry(ped);
+#endif
+
+	if (ActInState(ped))
+		return true;
+	ped->SetMoveAnim();
+	if (ped->bPedIsBleeding) {
+		if (CGame::nastyGame) {
+			LeaveBloodTrail(ped);
+		}
+	}
+	ped->ServiceTalking();
+	if (ped->bInVehicle && !ped->m_pMyVehicle)
+		ped->bInVehicle = false;
+#ifndef VC_PED_PORTS
+	ped->m_pCurrentPhysSurface = nil;
+#endif
+	return false;
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -760,46 +806,8 @@ CPed::ProcessControl(void)
 		}
 		ProcessPhysics(this);
 		if (m_nPedState != PED_DIE || bIsPedDieAnimPlaying) {
-			if (m_nPedState != PED_DEAD) {
-				CalculateNewVelocity();
-				CalculateNewOrientation();
-			}
-			UpdatePosition();
-			PlayFootSteps();
-			StartFallIfInTheAir(this);
-			ProcessObjective();
-			UpdateGunAndHead(this);
-
-			if (bIsInTheAir)
-				InTheAir();
-
-			TurnAfterAnim(this);
-
-			if (m_nWaitState != WAITSTATE_FALSE)
-				Wait();
-
-			if (m_nPedState != PED_IDLE) {
-				StopIdleBigGunAnim(this);
-			}
-
-#ifdef CANCELLABLE_CAR_ENTER
-			UpdateCancelCarEntry(this);
-#endif
-
-			if (ActInState(this))
+			if (UpdateLivingPed(this))
 				return;
-			SetMoveAnim();
-			if (bPedIsBleeding) {
-				if (CGame::nastyGame) {
-					LeaveBloodTrail(this);
-				}
-			}
-			ServiceTalking();
-			if (bInVehicle && !m_pMyVehicle)
-				bInVehicle = false;
-#ifndef VC_PED_PORTS
-			m_pCurrentPhysSurface = nil;
-#endif
 		} else {
 			if (bIsStanding && (!m_pCurrentPhysSurface || IsPlayer())
 				|| bIsInWater || !bUsesCollision) {
