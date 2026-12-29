@@ -457,9 +457,7 @@ ActInState(CPed *ped)
 					lbAssoc->blendDelta = -4.0f;
 			} else {
 
-				if ((TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON
-					|| TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking != LOOKING_LEFT)
-					&& (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
+				if (!IsLookingLeftInCar() && (!lbAssoc || lbAssoc->blendAmount < 1.0f)) {
 					CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_LOOKBEHIND, 4.0f);
 				}
 			}
