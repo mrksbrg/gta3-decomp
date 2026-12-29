@@ -359,6 +359,22 @@ IsLandingTooFast(CPed *ped, float speed, float upperSpeedLimit, float lowerSpeed
 }
 #endif
 
+#ifndef VC_PED_PORTS
+static void
+HurtByFastLanding(CPed *ped, CEntity *collidingEnt, float speedSqr)
+{
+	if (speedSqr == 0.0f)
+		speedSqr = sq(ped->m_vecMoveSpeed.z);
+
+	uint8 dir = 2; // from backward
+	if (IsMovingSideways(ped)) {
+		CVector2D offset = -ped->m_vecMoveSpeed;
+		dir = ped->GetLocalDirection(offset);
+	}
+	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), PEDPIECE_TORSO, dir);
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -383,15 +399,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 	float speedSqr = 0.0f;
 	CAnimBlendAssociation *fallAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL);
 	if (!ped->bWasStanding && (ped->m_vecMoveSpeed.z < -0.25f || (speedSqr = ped->m_vecMoveSpeed.MagnitudeSqr()) > sq(0.5f))) {
-		if (speedSqr == 0.0f)
-			speedSqr = sq(ped->m_vecMoveSpeed.z);
-
-		uint8 dir = 2; // from backward
-		if (IsMovingSideways(ped)) {
-			CVector2D offset = -ped->m_vecMoveSpeed;
-			dir = ped->GetLocalDirection(offset);
-		}
-		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), PEDPIECE_TORSO, dir);
+		HurtByFastLanding(ped, collidingEnt, speedSqr);
 
 	} else if (IsFallingInAnim(ped, fallAnim)) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
