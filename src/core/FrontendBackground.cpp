@@ -413,6 +413,12 @@ IsOnNumberedOption(int hoverOption)
 		hoverOption == HOVEROPTION_5 || hoverOption == HOVEROPTION_6 || hoverOption == HOVEROPTION_7;
 }
 
+static bool
+IsTamedGame(void)
+{
+	return CGame::frenchGame || CGame::germanGame || !CGame::nastyGame;
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -575,7 +581,7 @@ CMenuManager::DrawFrontEndNormal()
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 	if (m_nCurrScreen == MENUPAGE_START_MENU || m_nCurrScreen == MENUPAGE_PAUSE_MENU) {
-		if (CGame::frenchGame || CGame::germanGame || !CGame::nastyGame)
+		if (IsTamedGame())
 			m_aMenuSprites[MENUSPRITE_GTA3LOGO].Draw(CRect(MENU_X_LEFT_ALIGNED(205.0f), MENU_Y(70.0f), MENU_X_LEFT_ALIGNED(435.0f), MENU_Y(180.0f)), CRGBA(255, 255, 255, FadeIn(255)));
 		else
 			m_aMenuSprites[MENUSPRITE_GTALOGO].Draw(CRect(MENU_X_LEFT_ALIGNED(225.0f), MENU_Y(40.0f), MENU_X_LEFT_ALIGNED(415.0f), MENU_Y(210.0f)), CRGBA(255, 255, 255, FadeIn(255)));
