@@ -1969,3 +1969,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,P,CPed::Say,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
 2026-12-29,,E,CPed::Say,src/peds/PedChat.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,G,KeepsSilent,src/peds/PedChat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CPed::Say differs
+2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
