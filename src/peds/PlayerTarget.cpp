@@ -36,6 +36,15 @@ CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
 	return false;
 }
 
+static void
+KeepIfCloser(CEntity *candidate, float closeness, const TargetSearch &search)
+{
+	if (closeness > *search.lastCloseness) {
+		*search.targetPtr = candidate;
+		*search.lastCloseness = closeness;
+	}
+}
+
 void
 CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, const TargetSearch &search, bool lookToLeft)
 {
@@ -56,10 +65,7 @@ CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, const TargetSearch &s
 				closeness = angleBetweenUs > 0.0f ? -100000.0f : -Abs(angleBetweenUs);
 			}
 
-			if (closeness > *search.lastCloseness) {
-				*search.targetPtr = candidate;
-				*search.lastCloseness = closeness;
-			}
+			KeepIfCloser(candidate, closeness, search);
 		}
 	}
 }
@@ -79,10 +85,7 @@ CPlayerPed::EvaluateTarget(CEntity *candidate, const TargetSearch &search, bool 
 				closeness += 5.0f;
 			}
 
-			if (closeness > *search.lastCloseness) {
-				*search.targetPtr = candidate;
-				*search.lastCloseness = closeness;
-			}
+			KeepIfCloser(candidate, closeness, search);
 		}
 	}
 }
