@@ -270,6 +270,114 @@ class RowTable(unittest.TestCase):
         self.refused(COUNT, COUNT_NEW, "everything else", ("Play(0, 0.0f)", "Play(1, 0.0f)"))
 
 
+VOICES = """enum { COP = 1, NURSE, FAN, BOSS };
+struct Ped { short model; short GetModelIndex(void) const { return model; } };
+struct Voices {
+	int Cop(int sound);
+	int Nurse(int sound);
+	int Fan(int sound, int model);
+	int Boss(int model, int sound);
+	int Other(int sound);
+	int Get(Ped *ped, int sound);
+};
+"""
+CALLS = VOICES + """
+int
+Voices::Get(Ped *ped, int sound)
+{
+	switch(ped->GetModelIndex()) {
+	case COP:
+		return Cop(sound);
+	case NURSE:
+		return Nurse(sound);
+	case FAN:
+		return Fan(sound, ped->GetModelIndex());
+	case BOSS:
+		return Boss(ped->GetModelIndex(), sound);
+	default:
+		return Other(sound);
+	}
+}
+"""
+CALLS_NEW = VOICES + """
+typedef int (Voices::*GetVoice)(int sound);
+typedef int (Voices::*GetVoiceOfModel)(int sound, int model);
+
+struct VoiceRow
+{
+	short model;
+	GetVoice get;
+};
+
+struct ModelRow
+{
+	short model;
+	GetVoiceOfModel get;
+};
+
+static const VoiceRow aVoices[] = {
+	{ COP, &Voices::Cop },
+	{ NURSE, &Voices::Nurse },
+};
+
+static const ModelRow aModels[] = {
+	{ FAN, &Voices::Fan },
+};
+
+int
+Voices::Get(Ped *ped, int sound)
+{
+	for(const VoiceRow &row : aVoices)
+		if(row.model == ped->GetModelIndex())
+			return (this->*row.get)(sound);
+
+	for(const ModelRow &other : aModels)
+		if(other.model == ped->GetModelIndex())
+			return (this->*other.get)(sound, ped->GetModelIndex());
+
+	switch(ped->GetModelIndex()) {
+	case BOSS:
+		return Boss(ped->GetModelIndex(), sound);
+	default:
+		return Other(sound);
+	}
+}
+"""
+
+
+class Functions(unittest.TestCase):
+    """Rows that name a function"""
+    def setUp(self):
+        self.was, rowtable.FUNCTIONS = rowtable.FUNCTIONS, True
+
+    def tearDown(self):
+        rowtable.FUNCTIONS = self.was
+
+    def test_the_same(self):
+        self.assertEqual(said(CALLS, CALLS_NEW), "")
+
+    def test_marked(self):
+        text = lambda old, new: rowtable.check({"src/core/a.cpp": (old, new)})[0][2]  # noqa: E731
+        self.assertIn(rowtable.MARK, text(CALLS, CALLS_NEW))
+        self.assertNotIn(rowtable.MARK, text(OLD, NEW))
+        self.assertNotIn(rowtable.MARK, text(TEXTS, TEXTS_NEW))
+
+    def test_off(self):
+        rowtable.FUNCTIONS = False
+        self.assertNotEqual(said(CALLS, CALLS_NEW), "")
+
+    def test_planted_faults(self):
+        for a, b in (("COP, &Voices::Cop", "COP, &Voices::Nurse"), ("	{ NURSE, &Voices::Nurse },\n", ""), ("{ FAN, ", "{ BOSS, "), ("&Voices::Fan", "&Others::Fan"),
+                     ("	case BOSS:\n", "	case COP:\n	case BOSS:\n"), ("return Other(sound);", "return Cop(sound);"), ("row.get)(sound)", "row.get)(sound + 1)"),
+                     ("(this->*row", "(ped->*row"), ("row.model == ped", "row.model != ped"), ("return (this->*row.get)(sound);", "(this->*row.get)(sound);"),
+                     ("typedef int (Voices::*GetVoice)", "typedef int Unused;\ntypedef int (Voices::*GetVoice)")):
+            self.assertEqual(CALLS_NEW.count(a) > 0, True, a)
+            self.assertNotEqual(said(CALLS, CALLS_NEW.replace(a, b, 1)), "", b)
+
+    def test_an_input_that_may_change_something(self):
+        self.assertNotEqual(said(CALLS.replace("GetModelIndex", "TakeModel"), CALLS_NEW.replace("GetModelIndex", "TakeModel")), "")
+
+
 @unittest.skipUnless(machine.WINDOWS and os.path.isdir(os.path.join(machine.REPO, "build", "obj")), "needs the compiler and a build")
 class RowTableCompiled(unittest.TestCase):
     def of(self, old, new):
@@ -290,6 +398,17 @@ class RowTableCompiled(unittest.TestCase):
         new = NAMES_NEW.replace("return n.value", "return gCount % n.value")
         self.assertEqual(self.of(old, new), "")
         self.assertIn("value has another type", self.of(old, new.replace("int value;", "unsigned value;")))
+
+    def test_functions(self):
+        self.assertEqual(self.of(CALLS, CALLS_NEW), "")
+        self.assertIn("another type", self.of(CALLS, CALLS_NEW.replace("	short model;\n	GetVoice get", "	int model;\n	GetVoice get")))
+        for old in (CALLS.replace("int Cop(int sound);", "unsigned Cop(int sound);"), CALLS.replace("int Fan(int sound, int model);", "int Fan(int sound, short model);")):
+            head = old[:old.index("int\nVoices::Get(")]
+            self.assertIn("another kind of function", self.of(old, head + CALLS_NEW[len(VOICES):]))
+
+    def test_a_name_that_the_class_has_too(self):
+        own_cop = ("struct Voices {", "struct Voices {\n	enum { COP = 7 };")
+        self.assertRegex(self.of(CALLS.replace(*own_cop), CALLS_NEW.replace(*own_cop)), "something else in the function|another type")
 
     def test_a_variable_in_the_table(self):
         self.assertIn("compiler refuses", self.of(OLD.replace("Play(4,", "Play(gCount,"), NEW.replace("20, 4,", "20, gCount,")))
