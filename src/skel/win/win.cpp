@@ -1007,6 +1007,22 @@ StartLogoMovie(int cmdShow)
 	TRACE("gGameState = GS_LOGO_MPEG;");
 }
 
+// returns false for the message to quit
+static bool
+PassOnMessage(const MSG &message)
+{
+	if( message.message == WM_QUIT )
+	{
+		return false;
+	}
+	else
+	{
+		TranslateMessage(&message);
+		DispatchMessage(&message);
+	}
+	return true;
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1190,15 +1206,8 @@ WinMain(HINSTANCE instance,
 		{
 			if( PeekMessage(&message, nil, 0U, 0U, PM_REMOVE|PM_NOYIELD) )
 			{
-				if( message.message == WM_QUIT )
-				{
+				if( !PassOnMessage(message) )
 					break;
-				}
-				else
-				{
-					TranslateMessage(&message);
-					DispatchMessage(&message);
-				}
 			}
 #ifndef MASTER
 			else if (gbModelViewer) {
