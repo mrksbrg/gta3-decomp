@@ -81,6 +81,16 @@ class Own(unittest.TestCase):
                 self.assertNotEqual([], asked(r, old, wrong, own.problems, r, [FILE]), (r, a, b))
             self.assertNotEqual([], asked(r, old, wrong, everybranch.check, [FILE], "HEAD", None, r)[0])
 
+    def test_unseen(self):
+        """A function inside a class or a namespace stands indented: the checks do not find it, so its step is refused."""
+        old, new = "void\nDraw(void)\n{\n\tone();\n\ttwo();\n}\n", "void\nDraw(void)\n{\n\tboth();\n}\n"
+        inside = lambda t: "namespace n\n{\n\tclass C\n\t{\n\t\t" + t.replace("\n", "\n\t\t") + "\n\t};\n}\n"
+        for r in "DSAM":
+            self.assertIsNone(step.unseen(r, [(old, new)]))
+            self.assertIn("see none that changed", step.unseen(r, [(inside(old), inside(new))]))
+            self.assertIsNone(step.unseen(r, [(inside(old), inside(new)), (old, new)]))
+        self.assertIsNone(step.unseen("N", [(inside(old), inside(new))]))
+
     def test_judge(self):
         with mock.patch("leftout.of", lambda *a: []), mock.patch("unplayed.of", lambda *a: []), mock.patch("unused.of", lambda *a: []):
             for r, (old, new, faults) in CASES.items():
