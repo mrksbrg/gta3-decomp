@@ -273,7 +273,7 @@ G012h,src/peds/PlayerProcess.cpp,lap2,2,1.21,574,0.66
 G021a,src/core/FileLoaderModels.cpp,lap2,2,3.13,301,0.75
 G021b,src/core/FileLoaderObjects.cpp,win,2,3.13,1004,0.75
 G021c,src/core/FileLoaderReload.cpp,win,2,3.13,214,0.75
-G021d,src/core/FileLoaderScene.cpp,lap2,2,3.13,305,0.75
+G021d,src/core/FileLoaderScene.cpp,win,2,3.13,305,0.75
 G026a,src/vehicles/BoatWake.cpp,lap2,2,4.60,137,0.69
 G026b,src/vehicles/BoatExplosion.cpp,lap2,2,4.60,139,0.69
 G026c,src/vehicles/BoatInput.cpp,lap2,2,4.60,31,0.69
