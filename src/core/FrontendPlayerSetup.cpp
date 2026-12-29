@@ -289,24 +289,8 @@ FindSkinFiles(CMenuManager *menu)
 }
 
 void
-CMenuManager::DrawPlayerSetupScreen()
+CMenuManager::DrawHeaderOfSkinList(void)
 {
-	RESET_FONT_FOR_NEW_PAGE
-
-	SET_FONT_FOR_MENU_HEADER
-
-	CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get("FET_PS"));
-
-	// lstrcpy's changed with strcpy
-
-	if (!m_bSkinsEnumerated) {
-		FindSkinFiles(this);
-	}
-	CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT), MENU_Y(PLAYERSETUP_LIST_TOP),
-		MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM)),
-		CRGBA(LIST_BACKGROUND_COLOR.r, LIST_BACKGROUND_COLOR.g, LIST_BACKGROUND_COLOR.b, FadeIn(LIST_BACKGROUND_COLOR.a)));
-
-	// Header (Skin - Date)
 	if (m_nCurrExLayer == HOVEROPTION_LIST) {
 		CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
 	} else {
@@ -327,6 +311,28 @@ CMenuManager::DrawPlayerSetupScreen()
 	}
 	CFont::SetRightJustifyOff();
 	CFont::PrintString(MENU_X_LEFT_ALIGNED(PLAYERSETUP_SKIN_COLUMN_LEFT), MENU_Y(PLAYERSETUP_LIST_TOP), TheText.Get("FES_SKN"));
+}
+
+void
+CMenuManager::DrawPlayerSetupScreen()
+{
+	RESET_FONT_FOR_NEW_PAGE
+
+	SET_FONT_FOR_MENU_HEADER
+
+	CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get("FET_PS"));
+
+	// lstrcpy's changed with strcpy
+
+	if (!m_bSkinsEnumerated) {
+		FindSkinFiles(this);
+	}
+	CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT), MENU_Y(PLAYERSETUP_LIST_TOP),
+		MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM)),
+		CRGBA(LIST_BACKGROUND_COLOR.r, LIST_BACKGROUND_COLOR.g, LIST_BACKGROUND_COLOR.b, FadeIn(LIST_BACKGROUND_COLOR.a)));
+
+	// Header (Skin - Date)
+	DrawHeaderOfSkinList();
 
 	// Skin list
 	SET_FONT_FOR_LIST_ITEM
