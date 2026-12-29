@@ -11,9 +11,17 @@
 - **Lent, too,** since 2026-12-29 13:50, with everything split from them: `text/Messages.cpp`, `text/Pager.cpp`. `campaign/lap2-39` has not changed them.
 - **Lent, too,** since 2026-12-29 16:26: `text/Text.cpp`, and of the splits only `core/StreamingInit.cpp`, `core/StreamingLoad.cpp` and `audio/eax/eax-range.cpp`. `campaign/lap2-39` has not changed them; the rest of `Streaming.cpp` and `eax-util.cpp` stays yours.
 - **Lent, too,** since 2026-12-29 16:31: `extras/screendroplets.cpp`. `campaign/lap2-39` has not changed it.
+- **Lent, too,** since 2026-12-29 19:20: of the splits of `audio/AudioManager.cpp` only `audio/AudioEntities.cpp`. `campaign/lap2-39` has not changed it.
 - **Not lent,** because you may have unpushed steps or drafts there: all `Script*` files, scene editing, records, car and police AI, civilians, phones, pickups, wanted, garages, controllers, pads, bones, quaternions, the radio, the police radio, the sound banks, water, exhaust, everything `Physical*`, rain and weather, the cameras, `StreamingRequest`, `CollisionLineModel`, `CollisionVertical`, `CollisionLoad`, `PlaneCesna` and the fights.
 - **Before your next step:** merge the branch of lane win (`campaign/win-65` passed round 65; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
+
+**A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **X:** a `switch` with many cases is split over several functions: some cases stay, and `default:` hands the value on to a new static function with the others. It may be used wherever it raises the score, also where the cases form no group.
+- **How and when not:** `PLAYBOOK.md`, Recipe X. One function per commit. Name the new function after what its cases do, and choose the cases so that this is possible, wherever they allow it. If the cases differ only in constants or in the function they call, a table (W, L, T) is shorter.
+- **What the check (`splitswitch.py`) does not prove:** it compares the cases word for word, but does not run them, and the compiled code is another one than before. Every step plays all test games and counts as not proven where no game runs all changed lines.
+- **Planted faults,** again on the newest tools: 10,593 of 10,651 refused; the other 58 change nothing.
 
 **Recipe L may also hold functions, for every lane** (2026-12-29 19:10, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
 

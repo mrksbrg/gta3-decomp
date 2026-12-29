@@ -616,6 +616,53 @@ another object, another question, another default). 6 of 6 were refused by the c
 
 ---
 
+## Recipe X - Split Switch
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 29 December 2026: wherever it raises the score, also where the moved cases form no group.
+
+**Use when:** a function is too complex mainly because its `switch` has many cases. Moving out what a case does doesn't help there, because every label counts.
+Look first whether the cases differ only in constants or in the function they call: then a table is shorter (Recipes W, L and T).
+
+**How:** some cases stay. The others go to a new static function in front of the old one, with the same `switch`, and `default:` hands the value on:
+
+```cpp
+static bool
+FollowLeaderToTarget(CPed *ped, eObjective objective)
+{
+	switch(objective) {
+	case OBJECTIVE_KILL_CHAR_ON_FOOT:
+		...
+		return true;
+	default:
+		return false;	// the old default
+	}
+}
+...
+	switch(objective) {
+	case OBJECTIVE_WAIT_ON_FOOT:
+		...
+		return true;
+	default:
+		return FollowLeaderToTarget(ped, objective);
+	}
+```
+
+or `default: DoOther(menu, option); break;` where the cases give nothing back. The new function may hand on to a third one in the same way.
+Copy the cases word for word and keep cases that run on into each other together. The old `default` stands in the last function.
+**Name the new function after what its cases do**, and choose the cases so that this is possible, wherever they allow it. One function per commit.
+
+**Not when** the value is a call, a case is left with `goto` or `continue`, a macro stands in the function that the check can't read, the `switch` doesn't stand by itself in the function,
+or the score doesn't rise: new functions with up to eight cases raise the mean complexity of the file, which has to stay at 4.
+
+**The check:** `splitswitch.py` compares the cases of all these functions with the old ones, word for word, for each way to choose the `#if` lines. It also looks at what stands in front of the
+switch and behind it, at the variables that are handed on (by reference if a moved case may change one, or if it may have no value yet), and at the rest of the file. It needs no compiler.
+**What it does not prove:** it does not run the code, and the compiled code is another one than before. So every step plays all test games and stands in the list for playing by hand if no game runs its lines.
+
+**Planted faults** (29 December 2026, again on the newest tools before it was switched on): a line left out, doubled or exchanged, a label moved to another place, another name, number or operator, and another way out of a case, planted in 13 drafted steps:
+10,593 of 10,651 refused. The other 58 change nothing: 48 leave out the last `break` of a `switch`, 10 hand on a copy of a value that nobody writes.
+
+---
+
 ## Recipe O - One of These
 
 It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 28 December 2026.
@@ -1250,3 +1297,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-29 06:49 | win | `members.py`: a new member function may be declared under an `#if`, if the code it took stood under that `#if`: declaration, definition and every call under exactly the same one (Recipes C and E). | Asked for by lane lap1: steps in `FrontendButtons.cpp` and `FrontendBackground.cpp`. Tested with another, a missing and a reversed condition at each of the three places. |  |
 | 2026-12-29 17:10 | win | The driver calls the menu controls (`AddText`, `AddPicture`, `AddOption`, `AddTitle` with a selected mark, `AddTickBox`) and `Init` of the scroll bars and clocks in both forms: the old one, and one with structs. | The driver called these functions, so none of them could get fewer arguments. The new forms are written in `HarnessWidgets.cpp` and `HarnessHits.cpp` above their first use, as for `DoBulletImpact`; a step that packs these arguments has to take just that form. The driver draws its random numbers in the same order as before. |
 | 2026-12-29 19:10 | win | Recipe L, *With functions*: a row of a table may hold the function that a case calls, several loops may follow each other, and a smaller `switch` may stay behind them (`rowtable.py`). For all lanes. Each such step is marked `Recipe L (with functions)`. | The owner's decision of 29 December 2026. 565 planted faults refused, all tool tests passed on the newest tools. |  |
+| 2026-12-29 19:25 | win | Recipe X (*Split Switch*), with a check of its own (`splitswitch.py`), which `step.py` and every round ask through `own.py`. For all lanes, wherever it raises the score. | The owner's decision of 29 December 2026. 13 drafts; 10,593 of 10,651 planted faults refused, the other 58 change nothing. |  |
