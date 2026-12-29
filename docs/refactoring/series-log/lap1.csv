@@ -245,4 +245,4 @@ lap1-239,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 05:13,2c96
 lap1-240,src/skel/win/win.cpp,function WinMain,2026-12-29 05:18,c83d58b256,5.27,2,2026-12-29 05:28,30c7cbc941,5.31,kept
 lap1-241,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 05:36,5030370abe,8.95,2,2026-12-29 05:36,5a828ef333,9.24,kept
 lap1-242,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:37,fe5aedb586,6.82,4,2026-12-29 05:38,5d030fd557,7.78,kept
-lap1-243,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 05:49,f64504b2e5,8.15,,,,,open
+lap1-243,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 05:49,f64504b2e5,8.15,0,2026-12-29 05:49,ea8017e98e,8.15,undone
