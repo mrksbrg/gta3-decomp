@@ -68,6 +68,12 @@ LookForNoPoliceZone(CPed *ped, bool &killPlayerInNoPoliceZone)
 		killPlayerInNoPoliceZone = true;
 }
 
+static bool
+IsKeptFromKilling(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	return TakesCoverFromTarget(ped, killPlayerInNoPoliceZone) || IsNotReadyToKill(ped);
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -76,9 +82,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		return true;
 	LookForNoPoliceZone(this, killPlayerInNoPoliceZone);
 
-	if (TakesCoverFromTarget(this, killPlayerInNoPoliceZone))
-		return true;
-	if (IsNotReadyToKill(this))
+	if (IsKeptFromKilling(this, killPlayerInNoPoliceZone))
 		return true;
 	CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	float wepRange = wepInfo->m_fRange;

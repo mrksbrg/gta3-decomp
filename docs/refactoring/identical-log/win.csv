@@ -172,3 +172,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
 2026-12-29,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/CarCtrlPath.cpp CCarCtrl::PickNextNodeRandomly: `goingAgainstOneWayRoad` may be unset where IsPickedNodeAllowed() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
 2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,P,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
