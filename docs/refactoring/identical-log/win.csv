@@ -258,3 +258,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGenProcess.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarGenProcess.cpp: ArmAndLockByChance is new; CCarGenerator::DoInternalProcessing differs; CGeneral::GetRandomNumberInRange is gone; __real@42c80000 is new
 2026-12-29,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGenProcess.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGenProcess.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,CAutomobile::TankControl,src/vehicles/CarTankControl.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarTankControl.cpp: CAutomobile::TankControl differs

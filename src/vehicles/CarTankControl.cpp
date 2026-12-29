@@ -17,6 +17,15 @@
 #include "Automobile.h"
 #include "HandlingMgr.h"
 
+static void
+KeepAngleInFullTurn(float &angle)
+{
+	if(angle < 0.0f)
+		angle += TWOPI;
+	if(angle > TWOPI)
+		angle -= TWOPI;
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -39,10 +48,7 @@ CAutomobile::TankControl(void)
 #endif
 		m_fCarGunLR -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
 
-	if(m_fCarGunLR < 0.0f)
-		m_fCarGunLR += TWOPI;
-	if(m_fCarGunLR > TWOPI)
-		m_fCarGunLR -= TWOPI;
+	KeepAngleInFullTurn(m_fCarGunLR);
 	if(m_fCarGunLR != prevAngle)
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_TANK_TURRET_ROTATE, Abs(m_fCarGunLR - prevAngle));
 
