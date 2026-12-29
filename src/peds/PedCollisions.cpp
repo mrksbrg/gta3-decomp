@@ -497,9 +497,7 @@ ReactToStandingCar(CPed *ped, CVehicle *veh)
 {
 	if (!ped->IsPedInControl()
 		|| ped->IsPlayer()
-		&& ped->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT
-		&& ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
-		&& ped->m_objective != OBJECTIVE_RUN_TO_AREA) {
+		&& !IsOneOf(ped->m_objective, OBJECTIVE_GOTO_AREA_ON_FOOT, OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_RUN_TO_AREA)) {
 
 		if (ped->IsPlayer() && !ped->bIsInTheAir) {
 
