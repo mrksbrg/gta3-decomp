@@ -213,6 +213,27 @@ IsStuckAtBuilding(CPed *ped, const CVector &forceDir, float adjustedTs)
 		&& ped->m_nPedStateTimer > 50.0f / (2.0f * adjustedTs) && ped->m_nPedStateTimer * 1.0f / 250.0f > Abs(forceDir.z);
 }
 
+static void
+JumpOrLand(CPed *ped, CPad *pad0, CVector &forceDir)
+{
+	if (ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
+		TurnToPad(ped, pad0);
+		ped->SetJump();
+		ped->m_nPedStateTimer = 0;
+		ped->m_vecHitLastPos = ped->GetPosition();
+
+		// Why? forceDir is unused after ped point.
+		forceDir = CVector(0.0f, 0.0f, 0.0f);
+	} else if (ped->IsPlayer()) {
+		TurnToPad(ped, pad0);
+		StopGliding(ped);
+		if (ped->m_nPedState == PED_JUMP)
+			ped->m_nPedState = PED_IDLE;
+	} else {
+		StopGliding(ped);
+	}
+}
+
 void
 ProcessInTheAir(CPed *ped)
 {
@@ -242,22 +263,7 @@ ProcessInTheAir(CPed *ped)
 SlideOffSlope(ped, forceDir);
 		}
 	} else if ((CTimer::GetFrameCounter() + ped->m_randomSeed % 256 + 3) & 7) {
-		if (ped->IsPlayer() && ped->m_nPedState != PED_JUMP && pad0->JumpJustDown()) {
-			TurnToPad(ped, pad0);
-			ped->SetJump();
-			ped->m_nPedStateTimer = 0;
-			ped->m_vecHitLastPos = ped->GetPosition();
-
-			// Why? forceDir is unused after ped point.
-			forceDir = CVector(0.0f, 0.0f, 0.0f);
-		} else if (ped->IsPlayer()) {
-			TurnToPad(ped, pad0);
-			StopGliding(ped);
-			if (ped->m_nPedState == PED_JUMP)
-				ped->m_nPedState = PED_IDLE;
-		} else {
-			StopGliding(ped);
-		}
+		JumpOrLand(ped, pad0, forceDir);
 	} else {
 		LandOnGround(ped, foundCol, foundEnt);
 	}
