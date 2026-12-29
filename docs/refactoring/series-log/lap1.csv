@@ -224,4 +224,4 @@ lap1-218,src/core/FrontendMap.cpp,function CMenuManager::PrintMap,2026-12-29 02:
 lap1-219,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 02:10,369a8d7554,8.9,1,2026-12-29 02:13,c70370e9a5,8.9,undone
 lap1-220,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 02:16,4dae41c339,6.53,1,2026-12-29 02:21,3f55c43b12,6.53,undone
 lap1-221,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:28,7bb29aab64,5.76,8,2026-12-29 02:36,0ffc242ef9,6.19,kept
-lap1-222,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:37,35e7013a80,6.19,,,,,open
+lap1-222,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:37,35e7013a80,6.19,2,2026-12-29 02:41,a9d530590d,6.4,kept
