@@ -2614,23 +2614,27 @@ CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 	return true;
 }
 
+static void
+ClearSlot(CMemoryCard *card, int32 i)
+{
+	card->Slots[i] = CMemoryCard::SLOT_NOTPRESENT;
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(card->SlotFileName[i]); j++ )
+		card->SlotFileName[i][j] = L'\0';
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(card->SlotSaveDate[i]); j++ )
+		card->SlotSaveDate[i][j] = L'\0';
+	
+	UnicodeStrcpy(card->SlotSaveDate[i], TheText.Get("DEFDT"));
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
 	CTimer::Stop();
 	
 	for ( int32 i = 0; i < MAX_SLOTS; i++ )
-	{
-		Slots[i] = SLOT_NOTPRESENT;
-		
-		for ( int32 j = 0; j < ARRAY_SIZE(SlotFileName[i]); j++ )
-			SlotFileName[i][j] = L'\0';
-		
-		for ( int32 j = 0; j < ARRAY_SIZE(SlotSaveDate[i]); j++ )
-			SlotSaveDate[i][j] = L'\0';
-		
-		UnicodeStrcpy(SlotSaveDate[i], TheText.Get("DEFDT"));
-	}
+		ClearSlot(this, i);
 	
 	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
 	
