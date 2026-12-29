@@ -116,3 +116,4 @@ win-301,src/core/FrontendTriggers.h,function TriggerSaveZone_DeleteSaveGame,2026
 win-302,src/core/FrontendTriggers.h,function TriggerSave_DeleteGameDeleteGame,2026-12-29 19:58,65c684f347,5.39,1,2026-12-29 19:59,3324da6841,5.39,undone
 win-303,src/core/FrontendTriggers.h,function TriggerSave_LoadGameLoadGame,2026-12-29 20:00,4bfcb3a8d2,5.39,2,2026-12-29 20:03,a7d3fe616e,5.24,undone
 win-304,src/core/FrontendTriggers.h,function TriggerControls_ContrDisplay,2026-12-29 20:04,5a0fb757bf,5.39,1,2026-12-29 20:05,3493accde8,5.47,kept
+win-305,src/core/FrontendTriggers.h,function TriggerControls_DrawHNContrConfig,2026-12-29 20:06,0662a1b5d4,5.47,,,,,open
