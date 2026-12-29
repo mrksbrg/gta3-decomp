@@ -1543,6 +1543,43 @@ DrawActiveTab(CMenuManager *menu)
 	menu->m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, menu->m_someAlpha));
 }
 
+static void
+DrawPageTitle(CMenuManager *menu)
+{
+	/* Draw page title */
+	float posX = menu->m_position.x + X(592.0f);
+	float posY = menu->m_position.y + Y(376.0f);
+	CRGBA fontCol1(255, 193, 71, menu->m_someAlpha);
+	CRGBA fontCol2(0, 0, 0, menu->m_someAlpha);
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(PANEL_TEXT_SIZE_X), Y(PANEL_TEXT_SIZE_Y));
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetRightJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(40.0f)); // 600.0f
+	const char *key = nil;
+	switch(menu->m_currentPage)
+	{
+	case PAGE_STATS:    key = "FEP_STA"; break;
+	case PAGE_LOAD:     key = "FEP_SAV"; break;
+	case PAGE_BRIEFS:   key = "FEP_BRI"; break;
+	case PAGE_CONTROLS: key = "FEP_CON"; break;
+	case PAGE_AUDIO:    key = "FEP_AUD"; break;
+	case PAGE_DISPLAY:  key = "FEP_DIS"; break;
+	case PAGE_LANGUAGE: key = "FEP_LAN"; break;
+	}
+	CFont::SetScale(X(PANEL_TEXT_SIZE_X*PANEL_TEXT_X_SCALES[menu->m_currentPage]), Y(PANEL_TEXT_SIZE_Y));
+	CFont::SetColor(fontCol1);
+	CFont::PrintString(posX, posY, TheText.Get(key));
+	CFont::SetColor(fontCol2);
+	CFont::PrintString(posX-X(1.0f), posY-Y(1.0f), TheText.Get(key));
+	CFont::DrawFonts();
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1570,8 +1607,6 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	if ( m_someAlpha < 255 )
 		m_fade = m_someAlpha;
-
-	float posX, posY;
 
 	DrawSplash();
 
@@ -1647,38 +1682,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawActiveTab(this);
 
-	/* Draw page title */
-	posX = m_position.x + X(592.0f);
-	posY = m_position.y + Y(376.0f);
-	CRGBA fontCol1(255, 193, 71, m_someAlpha);
-	CRGBA fontCol2(0, 0, 0, m_someAlpha);
-	CFont::SetFontStyle(FONT_HEADING);
-	CFont::SetBackgroundOff();
-	CFont::SetScale(X(PANEL_TEXT_SIZE_X), Y(PANEL_TEXT_SIZE_Y));
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetRightJustifyWrap(0.0f);
-	CFont::SetRightJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(FR(40.0f)); // 600.0f
-	const char *key = nil;
-	switch(m_currentPage)
-	{
-	case PAGE_STATS:    key = "FEP_STA"; break;
-	case PAGE_LOAD:     key = "FEP_SAV"; break;
-	case PAGE_BRIEFS:   key = "FEP_BRI"; break;
-	case PAGE_CONTROLS: key = "FEP_CON"; break;
-	case PAGE_AUDIO:    key = "FEP_AUD"; break;
-	case PAGE_DISPLAY:  key = "FEP_DIS"; break;
-	case PAGE_LANGUAGE: key = "FEP_LAN"; break;
-	}
-	CFont::SetScale(X(PANEL_TEXT_SIZE_X*PANEL_TEXT_X_SCALES[m_currentPage]), Y(PANEL_TEXT_SIZE_Y));
-	CFont::SetColor(fontCol1);
-	CFont::PrintString(posX, posY, TheText.Get(key));
-	CFont::SetColor(fontCol2);
-	CFont::PrintString(posX-X(1.0f), posY-Y(1.0f), TheText.Get(key));
-	CFont::DrawFonts();
+	DrawPageTitle(this);
 
 	/* Draw controller buttons */
 	CFont::SetFontStyle(FONT_BANK);
