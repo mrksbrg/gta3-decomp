@@ -143,3 +143,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,EvaluatePeds,src/peds/PlayerTarget.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
 2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: ClipShadowAtEdge differs
+2026-12-29,,E,RenderParticleSystem,src/renderer/ParticleRender.cpp,identical,19.44.35215,d06a7ceb3560,
