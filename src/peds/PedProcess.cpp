@@ -225,6 +225,17 @@ UpdatePanicCounter(CPed *ped)
 		++ped->m_panicCounter;
 }
 
+static void
+UpdateTimerWithoutCollision(CPed *ped)
+{
+	if (ped->m_nPedStateTimer <= 500 && ped->bIsInTheAir) {
+		if (ped->m_nPedStateTimer)
+			ped->m_nPedStateTimer--;
+	} else if (ped->m_nPedStateTimer < 1001) {
+		ped->m_nPedStateTimer = 0;
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -306,12 +317,7 @@ CPed::ProcessControl(void)
 		if (!bUsesCollision || ((!collidingEnt || m_fDamageImpulse <= 0.0f) && (!IsPlayer() || !bIsStuck)) || m_nPedState == PED_DIE) {
 #endif
 			bHitSomethingLastFrame = false;
-			if (m_nPedStateTimer <= 500 && bIsInTheAir) {
-				if (m_nPedStateTimer)
-					m_nPedStateTimer--;
-			} else if (m_nPedStateTimer < 1001) {
-				m_nPedStateTimer = 0;
-			}
+			UpdateTimerWithoutCollision(this);
 		} else {
 			if (m_panicCounter == 50 && IsPedInControl()) {
 				SetWaitState(WAITSTATE_STUCK, nil);
