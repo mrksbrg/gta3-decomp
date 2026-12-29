@@ -327,11 +327,9 @@ IsTooSurprisedToEvade(float neededTurn, bool &handsUp)
 	if (neededTurn <= 0.5f*PI) {
 		if (CGeneral::GetRandomNumber() & 1)
 			handsUp = true;
-	} else {
-		if (CGeneral::GetRandomNumber() & 7)
-			return true;
+		return false;
 	}
-	return false;
+	return (CGeneral::GetRandomNumber() & 7) != 0;
 }
 
 void

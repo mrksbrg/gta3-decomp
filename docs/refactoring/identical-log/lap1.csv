@@ -2061,3 +2061,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CMenuManager::DisplayHelperText,src/core/Frontend.h src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs; CPed::SetRadioStation is new
 2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs; CPed::SetRadioStation is gone
+2026-12-29,,G,IsTooSurprisedToEvade,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
