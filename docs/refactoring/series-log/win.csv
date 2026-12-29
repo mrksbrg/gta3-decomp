@@ -74,4 +74,4 @@ win-094,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,202
 win-095,src/core/RadarSprites.cpp,smell Excess Number of Function Arguments,2026-12-29 13:10,e1629a224c,8.54,3,2026-12-29 13:21,96125617e8,9.09,kept
 win-096,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-29 13:22,377add268d,9.38,2,2026-12-29 13:27,38596470a2,9.38,undone
 win-097,src/peds/PedInterests.cpp,smell Code Duplication,2026-12-29 13:28,375a3e65b0,7.52,0,2026-12-29 13:36,61747dde7e,7.52,undone
-win-098,src/core/RadarSprites.cpp,smell Complex Method,2026-12-29 14:16,bca723fff0,9.09,,,,,open
+win-098,src/core/RadarSprites.cpp,smell Complex Method,2026-12-29 14:16,bca723fff0,9.09,0,2026-12-29 14:21,1dcef5d885,9.09,undone
