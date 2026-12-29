@@ -345,6 +345,14 @@ IsFallingWithAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+IsLandingTooFast(CPed *ped, float speed, float upperSpeedLimit, float lowerSpeedLimit)
+{
+	return !ped->bWasStanding && ((speed > upperSpeedLimit /* ||!ped->bPushedAlongByCar*/) || (ped->m_vecMoveSpeed.z < lowerSpeedLimit));
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -357,7 +365,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 		lowerSpeedLimit *= 1.5f;
 	}
 	CAnimBlendAssociation *fallAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL);
-	if (!ped->bWasStanding && ((speed > upperSpeedLimit /* ||!ped->bPushedAlongByCar*/) || (ped->m_vecMoveSpeed.z < lowerSpeedLimit))
+	if (IsLandingTooFast(ped, speed, upperSpeedLimit, lowerSpeedLimit)
 		&& ped->m_pCollidingEntity != collidingEnt) {
 
 		HurtByHardLanding(ped, collidingEnt, speed);
