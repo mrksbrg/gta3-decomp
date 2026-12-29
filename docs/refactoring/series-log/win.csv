@@ -172,3 +172,4 @@ win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
 win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,2026-12-29 20:20,dc6ef026fc,9.68,1,2026-12-29 20:21,7fce7e1821,10.0,kept
 win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,3,2026-12-29 23:36,22f5d20b57,1.85,kept
+win-370,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-29 23:40,d42ea41059,3.31,,,,,open
