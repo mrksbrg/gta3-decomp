@@ -252,4 +252,4 @@ lap1-246,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControl
 lap1-247,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 06:04,b7422bea55,8.17,2,2026-12-29 06:06,0734c2f51e,8.33,kept
 lap1-248,src/peds/PedCar.cpp,function ChooseCorner,2026-12-29 06:06,93af768c93,8.33,4,2026-12-29 06:07,395994474b,8.41,kept
 lap1-249,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 06:13,f520cf4b4c,8.01,3,2026-12-29 06:17,dab780f567,8.28,kept
-lap1-250,src/peds/PedProcess.cpp,function TurnSteeringWheel,2026-12-29 06:25,8e9bc8a023,7.9,,,,,open
+lap1-250,src/peds/PedProcess.cpp,function TurnSteeringWheel,2026-12-29 06:25,8e9bc8a023,7.9,2,2026-12-29 06:30,90bed629c2,8.03,kept
