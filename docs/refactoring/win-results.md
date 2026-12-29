@@ -22,6 +22,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-29 07:36 THE TEST DRIVER IS AT 10 in every file (f23662aaa, four commits): long functions became small ones, and long chains became tables in the old order. Only `src/extras/harness*` changed. All 195 games, played with the new driver on the game code of the campaign branch, gave the recorded traces. Copy the whole driver before the next push.
 - 2026-12-29 07:14 PASSED: campaign/win-60 at 61aaa0cd0630c62be020404af5d1bbb9f83a1736, merged with master 4c341cb04b00ed23e46621cac64c44ede6dcc86d, 195 of 195, the merged src/ is tree 4cfacce04e36bb3da1b3d23b8eaad4900c25cdf6
 - 2026-12-29 05:38 PASSED: campaign/win-59 at 826758edf153d7b22c23d2c11b168af5835973a7, merged with master 4c341cb04b00ed23e46621cac64c44ede6dcc86d, 195 of 195, the merged src/ is tree 0d984a1e3e69024368d254bb15f98a1ae0495536
 - 2026-12-29 05:11 PASSED: campaign/win-58 at 9e3fd2548cda3c5da02203df866700a2615d835f, merged with master 4c341cb04b00ed23e46621cac64c44ede6dcc86d, 195 of 195, the merged src/ is tree d82d311da8b6841d29e1a1469b90657432e75214
