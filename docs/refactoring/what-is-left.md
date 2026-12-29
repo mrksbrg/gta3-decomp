@@ -2,19 +2,20 @@
 
 State: 2026-12-29 17:00, commit `bea36f683` (round 65). 1049 files of `src/` have a score, 615 of them 10. The other 434 miss 420.8 points together (10 minus the score, summed over the files).
 
-Each file stands once, under what holds back most of it. Lane win sorted 223 files by hand, its own and those it may borrow, from the scores' findings and from the steps that were refused, so a file may need a second thing as well. The points are what is missing today, not a promise: a yes seldom brings all of them.
+Each file stands once, under what holds back most of it. Lane win sorted 226 files by hand, its own and those it may borrow, from the scores' findings and from the steps that were refused, so a file may need a second thing as well. The points are what is missing today, not a promise: a yes seldom brings all of them.
 
 | what holds back | files | missing points | what would help |
 |---|---:|---:|---|
 | Files of lane lap2, which rests and may have drafts there | 179 | 164.5 | That lane goes on, or lane win may take these too |
 | One hard function is left. Drafts were refused, did not raise the score, or were not found yet | 58 | 51.7 | Nothing we know; more drafts, or a new recipe |
 | A long `switch`: Recipe X (a switch over several functions) | 40 | 37.6 | Yes or no to Recipe X |
-| Files that belong to nobody: the PS2 menu, the memory card and a few of the PS2 and Direct3D layer. The played build has most of them left out | 8 | 33.2 | Whether they are part of the goal, and who takes them |
 | Functions with 5 or more arguments. Not started, or refused because of what is handed over (a reference, a value the function changes) or because of who calls it | 51 | 24.9 | For `const T &` handed over as a value: yes or no to the wider Recipe A. The others: more drafts |
 | Files of lane lap1, with drafts that are not pushed | 12 | 24.4 | That lane goes on, or gives its drafts back |
+| The PS2 menu and the memory card. No game plays them, but they compile with PS2_MENU; lane win works on them since 2026-12-29 | 3 | 21.8 | Steps in left-out code, not proven |
 | Files of lane mac, most of them not compiled on Windows | 12 | 21.8 | That lane goes on |
 | No known run gets to the lines, or the played build leaves them out | 7 | 13.8 | New test games; for left-out code, whether it may go |
 | Too many plain numbers as arguments, but each function has fewer than 5 | 31 | 12.3 | A new recipe: a struct for 2 to 4 values that belong together |
+| Files that do not compile here, so only our text checks would notice a mistake: MemoryHeap.cpp stops at a size check (`HeapBlockDesc` must have 16 bytes), skyfs.c at an `#error`, TexturePools.cpp because `d3d8.h` is missing, RwPS2AlphaTest.cpp and RwMatFX.cpp at names of another RenderWare. Tried with the one setting turned that leaves each file out | 5 | 11.4 | Whether they are part of the goal without a compiler |
 | The checks can't read the code: calls like `clocks[0].Init(…)`, where two classes have a function of one name; arguments with a default value; functions written inside a class; a case that runs on into `default` | 11 | 8.8 | Whether the checks may be widened to read these |
 | Twins that Recipe M can't join | 9 | 8.1 | Nothing we know |
 | The start and the window of the game on Windows. No run compares them | 3 | 8.1 | Trying the start by hand after each step |
@@ -43,10 +44,6 @@ Neither is in use; both wait for the owner.
 
 `core/FrontendControllerBound.cpp` 6.90, `audio/AudioLogicScriptObject.cpp` 7.36, `audio/AudioLogicPed.cpp` 7.65, `skel/win/winInput.cpp` 8.04, `core/FrontendOptionActions.cpp` 8.13, `core/FrontendInput.cpp` 8.33, `vehicles/HandlingMgr.cpp` 8.52, `audio/AudioLogicFrontEnd.cpp` 8.55, `core/FrontendStats.cpp` 8.59, `peds/PedObjective.cpp` 8.77, `audio/AudioLogicVehicleOneShots.cpp` 8.87, `renderer/ParticleMgr.cpp` 8.90, `objects/ObjectDamage.cpp` 8.91, `audio/AudioLogicScriptOneShot.cpp` 9.00, `objects/ParticleObjectAdd.cpp` 9.07, `control/CarCtrlSpawn.cpp` 9.18, `peds/PedSetObjective.cpp` 9.26, `audio/AudioLogic.cpp` 9.28, `peds/PlayerProcessStates.cpp` 9.28, `core/FrontendOptionValues.cpp` 9.36, `vehicles/VehicleInflictDamage.cpp` 9.36, `control/ReplayInterpolation.cpp` 9.38, `peds/PedObjectiveTarget.cpp` 9.39, `weapons/WeaponFire.cpp` 9.39, `control/CarCtrlSteerMission.cpp` 9.44, `peds/PedSetEntityObjective.cpp` 9.44, `renderer/EntityLights.cpp` 9.44, `control/CarCtrlSpawnClasses.cpp` 9.47, `control/ReplayRecord.cpp` 9.48, `peds/PopulationAddPed.cpp` 9.50, `renderer/ParticleInitialise.cpp` 9.51, `peds/PopulationInCar.cpp` 9.55, `control/Script.h` 9.58, `peds/PedLeader.cpp` 9.58, `vehicles/HeliCatalina.cpp` 9.60, `objects/ParticleObjectUpdate.cpp` 9.63, `control/CarCtrlSteerPhysics.cpp` 9.66, `core/FrontendProcess.cpp` 9.66, `audio/AudioEntities.cpp` 9.68, `audio/AudioLogicExplosions.cpp` 9.68
 
-**Files that belong to nobody** (8 files, 33.2 points)
-
-`core/Frontend_PS2.cpp` 1.47, `save/MemoryCard.cpp` 2.21, `core/FrontendTriggers.h` 4.51, `core/skyfs.c` 6.86, `rw/TexturePools.cpp` 7.55, `rw/MemoryHeap.cpp` 7.58, `rw/RwPS2AlphaTest.cpp` 7.74, `rw/RwMatFX.cpp` 8.83
-
 **Functions with 5 or more arguments** (51 files, 24.9 points)
 
 `fakerw/fake.cpp` 7.95, `renderer/SpecialFXLights.cpp` 8.66, `core/WorldLineOfSight.cpp` 9.09, `extras/debugmenu.h` 9.09, `renderer/Sprite.cpp` 9.09, `extras/postfx.cpp` 9.19, `core/WorldLineOfSightClearSectors.cpp` 9.24, `collision/CollisionVerticalTriangle.cpp` 9.36, `control/PathSearch.cpp` 9.38, `core/WorldFindInCubeSectors.cpp` 9.38, `extras/frontendoption.cpp` 9.38, `renderer/Clouds.cpp` 9.38, `renderer/ShadowsStatic.cpp` 9.38, `renderer/Sprite2d.cpp` 9.38, `text/MessageInsertNumber.cpp` 9.38, `vehicles/Cranes.cpp` 9.38, `vehicles/VehiclePhysics.cpp` 9.38, `renderer/Renderer.cpp` 9.53, `audio/eax/eax-interpolate.cpp` 9.68, `collision/ColPoint.h` 9.68, `collision/ColTriangle.cpp` 9.68, `collision/CollisionLine.cpp` 9.68, `control/DarkelStart.cpp` 9.68, `control/PathWander.cpp` 9.68, `control/Remote.cpp` 9.68, `core/EventList.cpp` 9.68, `core/Placeable.cpp` 9.68, `core/WorldFind.cpp` 9.68, `core/WorldFindColliding.cpp` 9.68, `core/WorldFindInCube.cpp` 9.68, `core/WorldLineOfSightSectors.cpp` 9.68, `core/WorldVerticalLine.cpp` 9.68, `core/Zones.cpp` 9.68, `core/main.cpp` 9.68, `core/obrstr.cpp` 9.68, `extras/screendroplets.cpp` 9.68, `math/VuVector.cpp` 9.68, `renderer/Glass.cpp` 9.68, `renderer/MBlur.cpp` 9.68, `renderer/ShadowsEntity.cpp` 9.68, `renderer/ShadowsPermanent.cpp` 9.68, `renderer/ShadowsStore.cpp` 9.68, `renderer/Sprite2dVertices.cpp` 9.68, `rw/NodeName.cpp` 9.68, `save/DatePopulate.cpp` 9.68, `text/Pager.cpp` 9.68, `vehicles/Boat.cpp` 9.68, `weapons/Weapon.cpp` 9.68, `weapons/WeaponImpact.cpp` 9.68, `weapons/WeaponProjectile.cpp` 9.68, `weapons/WeaponSpread.cpp` 9.68
@@ -54,6 +51,10 @@ Neither is in use; both wait for the owner.
 **Files of lane lap1, with drafts that are not pushed** (12 files, 24.4 points)
 
 `core/Frontend.cpp` 4.31, `peds/PedWalkAround.cpp` 4.67, `peds/PedThreats.cpp` 6.99, `core/FrontendButtons.cpp` 7.33, `peds/PedProcess.cpp` 8.07, `core/General.h` 8.54, `peds/PedWaitState.cpp` 8.75, `peds/PedCar.cpp` 8.81, `peds/PedInAir.cpp` 9.09, `core/Frontend.h` 9.38, `core/templates.h` 9.84, `peds/PedCollisions.cpp` 9.84
+
+**The PS2 menu and the memory card** (3 files, 21.8 points)
+
+`core/Frontend_PS2.cpp` 1.47, `save/MemoryCard.cpp` 2.21, `core/FrontendTriggers.h` 4.51
 
 **Files of lane mac, most of them not compiled on Windows** (12 files, 21.8 points)
 
@@ -66,6 +67,10 @@ Neither is in use; both wait for the owner.
 **Too many plain numbers as arguments, but each function has fewer than 5** (31 files, 12.3 points)
 
 `core/re3.cpp` 8.54, `peds/PopulationAdd.cpp` 9.36, `core/FileLoaderObjects.cpp` 9.38, `core/FileLoaderScene.cpp` 9.38, `renderer/FluffMessages.cpp` 9.38, `audio/oal/aldlist.cpp` 9.68, `control/CarCtrlSteer.cpp` 9.68, `control/CarCtrlSteerPedals.cpp` 9.68, `control/CarCtrlWeaveAngle.cpp` 9.68, `control/PathLinks.cpp` 9.68, `control/PathPrepare.cpp` 9.68, `control/PathRoadEnds.cpp` 9.68, `control/PathSwitch.cpp` 9.68, `control/Restart.cpp` 9.68, `core/AnimViewer.cpp` 9.68, `core/FileMgr.cpp` 9.68, `core/FrontendControllerSetup.cpp` 9.68, `core/FrontendPlayerSetup.cpp` 9.68, `core/WorldCallOffChase.cpp` 9.68, `core/ZoneCullHidden.cpp` 9.68, `core/mainSplash.cpp` 9.68, `core/re3DebugMenu.cpp` 9.68, `extras/custompipes.cpp` 9.68, `math/maths.h` 9.68, `peds/PedIK.cpp` 9.68, `rw/TxdStore.cpp` 9.68, `vehicles/CarSuspension.cpp` 9.68, `vehicles/CraneMove.cpp` 9.68, `vehicles/HeliUpdate.cpp` 9.68, `vehicles/Train.cpp` 9.68, `weapons/ProjectileInfo.cpp` 9.68
+
+**Files that do not compile here, so only our text checks would notice a mistake** (5 files, 11.4 points)
+
+`core/skyfs.c` 6.86, `rw/TexturePools.cpp` 7.55, `rw/MemoryHeap.cpp` 7.58, `rw/RwPS2AlphaTest.cpp` 7.74, `rw/RwMatFX.cpp` 8.83
 
 **The checks can't read the code** (11 files, 8.8 points)
 
