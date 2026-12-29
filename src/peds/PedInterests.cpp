@@ -150,17 +150,17 @@ static bool
 ChatWithSeeingPed(CPed *ped)
 {
 	for (int i = 0; i < ped->m_numNearPeds; i ++) {
-		if (!(ped->m_nearPeds[i] && ped->m_nearPeds[i]->m_nPedState == PED_WANDER_PATH))
-			continue;
-		if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
-			&& ped->CanSeeEntity(ped->m_nearPeds[i])
-			&& ped->m_nearPeds[i]->CanSeeEntity(ped)
-			&& ped->WillChat(ped->m_nearPeds[i])) {
+		if (ped->m_nearPeds[i] && ped->m_nearPeds[i]->m_nPedState == PED_WANDER_PATH) {
+			if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() < 1.8f
+				&& ped->CanSeeEntity(ped->m_nearPeds[i])
+				&& ped->m_nearPeds[i]->CanSeeEntity(ped)
+				&& ped->WillChat(ped->m_nearPeds[i])) {
 
-			int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-			ped->SetChat(ped->m_nearPeds[i], time);
-			ped->m_nearPeds[i]->SetChat(ped, time);
-			return true;
+				int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+				ped->SetChat(ped->m_nearPeds[i], time);
+				ped->m_nearPeds[i]->SetChat(ped, time);
+				return true;
+			}
 		}
 	}
 	return false;
