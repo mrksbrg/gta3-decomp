@@ -4,6 +4,12 @@
 - **Lane win has:** `CarCtrl.cpp`, `CarUpdate.cpp`, `Train.cpp`, `HandlingMgr.cpp`, `VehicleModelInfo.cpp`, `Collision.cpp`, `CollisionLine.cpp`, `CollisionTestLine.cpp`, `CollisionVerticalTriangle.cpp` and `TempColModels.cpp`, with everything split from them.
 - **This lane keeps** only what is built on its own machine: `src/skel`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `stream.cpp` and `ModelIndices.h`. They wait, too.
 
+**A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **L:** a `switch` whose cases do the same with several other constants each, or a chain of name comparisons, becomes a table with one row per label and a loop that looks for the row. First tries: 13 functions, in lane win.
+- **How and when not:** `playbook.md`, Recipe L. One function per commit; every step plays all test games. One constant per case stays Recipe W.
+- **What the check (`rowtable.py`) does not prove:** it compares the statements of each case, word for word, but does not run them, and the compiled code is not the same as before. Without the Windows compiler it can't see whether a value changes its type in the table; that is checked before the round.
+
 **Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, from the commit that brings this line or a later one, but keep your lane's own files there; never merge that branch. `step.py` takes the recipes from there on.
 
 - **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
