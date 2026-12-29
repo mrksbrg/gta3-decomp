@@ -2113,3 +2113,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPed::SetRadioStation,src/peds/PedRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedRadio.cpp: CPed::SetRadioStation differs; CPed::SetRadioStation is gone
 2026-12-29,,E,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CMenuManager::ProcessList,src/core/Frontend.h src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: CMenuManager::ProcessList differs; CMenuManager::ProcessList is new
+2026-12-29,,E,CMenuManager::ProcessList,src/core/Frontend.h src/core/FrontendList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendList.cpp: CMenuManager::ProcessList differs; CMenuManager::ProcessList is gone

@@ -441,6 +441,19 @@ CMenuManager::GoToFirstRowByKey(void)
 }
 
 void
+CMenuManager::GoToLastRowByKey(void)
+{
+	if (CPad::GetPad(0)->GetEnd()) {
+		LeaveMouseForList(this);
+		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
+			m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
+		}
+		m_nSelectedListRow = m_nTotalListRow - 1;
+		m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
+	}
+}
+
+void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
 	CountRows(this);
@@ -471,14 +484,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 		PageUpByKey(this, lastTimeClickedScrollButton);
 		PageDownByKey(this, lastTimeClickedScrollButton);
 		GoToFirstRowByKey();
-		if (CPad::GetPad(0)->GetEnd()) {
-			LeaveMouseForList(this);
-			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-				m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
-			}
-			m_nSelectedListRow = m_nTotalListRow - 1;
-			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
-		}
+		GoToLastRowByKey();
 	}
 
 #ifndef TIDY_UP_PBP
