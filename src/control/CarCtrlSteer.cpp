@@ -290,16 +290,16 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysic
 	*controls.pSwerve = steerAngle;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, const CVector2D &target, const CVector2D &targetSpeed, const CarControls &controls)
 {
-	CVector2D targetPos(targetX, targetY);
-	CVector2D offset(targetSpeedX, targetSpeedY);
+	CVector2D targetPos(target.x, target.y);
+	CVector2D offset(targetSpeed.x, targetSpeed.y);
 	float trajectoryLen = offset.Magnitude();
 	if (trajectoryLen > MAX_SPEED_TO_ACCOUNT_IN_INTERCEPTING)
 		offset *= MAX_SPEED_TO_ACCOUNT_IN_INTERCEPTING / trajectoryLen;
 	targetPos += offset * GAME_SPEED_TO_CARAI_SPEED;
 	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-	SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil, CVector2D(targetPos.x, targetPos.y), { pSwerve, pAccel, pBrake, pHandbrake });
+	SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil, CVector2D(targetPos.x, targetPos.y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 	if ((targetPos - pVehicle->GetPosition()).MagnitudeSqr() < SQR(DISTANCE_TO_SWITCH_FROM_BLOCK_TO_STOP))
 		pVehicle->AutoPilot.m_nCarMission = (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_CLOSE) ?
 			MISSION_BLOCKCAR_HANDBRAKESTOP : MISSION_BLOCKPLAYER_HANDBRAKESTOP;
