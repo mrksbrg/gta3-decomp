@@ -1081,6 +1081,17 @@ def living(first):
     return live
 
 
+def masks(t, i):
+    """Is the `&` at t[i] the operator of `flags & mask`, not the one that takes an address? Only where a value stands directly
+    before it: a local variable, a member, a number, a constant in capitals or a `]`. Behind a `)`, as in `(int*)&x`, nobody knows."""
+    if i < 1:
+        return False
+    x, before = t[i - 1], t[i - 2] if i > 1 else ""
+    if x == "]":
+        return before != "["  # delete[] &x
+    return local(x) or x[0].isdigit() or before in (".", "->") and word(x) or bool(re.fullmatch(r"[A-Z][A-Z0-9]*_[A-Z0-9_]+", x))
+
+
 def may_set(t, i, harmless=frozenset(), types=None):
     """May a statement set the variable at t[i]? `x = 1`, `x++`, `&x`, `x.f()`, `x[i] = 1`, and `f(x)`, unless f is one
     of the `harmless` functions, which take no reference. `*x = 1`, `x[i] = 1` and `&x->y` set no pointer x; `types` tells it from an array."""
@@ -1095,7 +1106,7 @@ def may_set(t, i, harmless=frozenset(), types=None):
         else:
             e += 2
     left, right = t[i - 1] if i else "", t[e] if e < len(t) else ""
-    if right in ("=", "++", "--") or re.fullmatch(r"[-+*/%&|^]=|<<=|>>=", right) or left in ("++", "--", "&"):
+    if right in ("=", "++", "--") or re.fullmatch(r"[-+*/%&|^]=|<<=|>>=", right) or left in ("++", "--") or left == "&" and not masks(t, i - 1):
         return True
     if left not in ("(", ",", "{") or right not in (")", ",", "}"):
         return False
