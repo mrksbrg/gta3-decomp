@@ -620,6 +620,23 @@ CanGetOutOfWay(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+LeaveSlowCar(CPed *ped, CVehicle *veh)
+{
+	if (veh != ped->m_pCurrentPhysSurface || ped->IsPlayer()) {
+		if (!ped->bVehEnterDoorIsBlocked) {
+			GetOutOfWayOfCar(ped, veh);
+		}
+	} else {
+		float angleLeftToCompleteTurn = Abs(ped->m_fRotationCur - ped->m_fRotationDest);
+		if (angleLeftToCompleteTurn < 0.01f && ped->CanPedJumpThis(veh)) {
+			ped->SetJump();
+		}
+	}
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -635,16 +652,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
 		if (CanGetOutOfWay(this)) {
 
-			if (collidingVeh != m_pCurrentPhysSurface || IsPlayer()) {
-				if (!bVehEnterDoorIsBlocked) {
-					GetOutOfWayOfCar(this, collidingVeh);
-				}
-			} else {
-				float angleLeftToCompleteTurn = Abs(m_fRotationCur - m_fRotationDest);
-				if (angleLeftToCompleteTurn < 0.01f && CanPedJumpThis(collidingVeh)) {
-					SetJump();
-				}
-			}
+			LeaveSlowCar(this, collidingVeh);
 		} else if (IsPlayer() && !bIsInTheAir) {
 
 			if (IsPedInControl() && ((CPlayerPed*)this)->m_fMoveSpeed == 0.0f
