@@ -21,4 +21,4 @@ win-047,src/rw/TexRead.cpp,smell Complex Method,2026-12-29 03:21,656cee928c,9.43
 win-044,src/renderer/ShadowsCast.cpp,smell Bumpy Road Ahead,2026-12-29 03:11,4bd0ae867c,9.84,2,2026-12-29 03:14,2f2fd80051,10.0,kept
 win-048,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 04:01,918fb0a402,9.38,3,2026-12-29 04:14,625804ea27,9.38,undone
 win-049,src/peds/PedKillObjective.cpp,smell Complex Method,2026-12-29 04:34,2f6ad856d4,9.68,2,2026-12-29 04:34,b4670c2e7d,10.0,kept
-win-050,src/control/PathNodes.cpp,smell Complex Method,2026-12-29 04:37,89c59dd3d5,9.53,,,,,open
+win-050,src/control/PathNodes.cpp,smell Complex Method,2026-12-29 04:37,89c59dd3d5,9.53,2,2026-12-29 04:39,215acd2dde,9.84,kept
