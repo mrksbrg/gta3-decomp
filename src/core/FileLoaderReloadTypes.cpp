@@ -35,15 +35,40 @@ IsLineSkipped(const char *line)
 	return *line == '\0' || *line == '#';
 }
 
+enum {
+	NONE,
+	OBJS,
+	TOBJ,
+	TWODFX
+};
+
+static void
+FindSection(const char *line, int &section)
+{
+	if (isLine4(line, 'o','b','j','s')) section = OBJS;
+	else if (isLine4(line, 't','o','b','j')) section = TOBJ;
+	else if (isLine4(line, '2','d','f','x')) section = TWODFX;
+}
+
+static void
+ReloadLine(char *line, int section)
+{
+	switch (section) {
+		case OBJS:
+		case TOBJ:
+			CFileLoader::ReloadObject(line);
+			break;
+		case TWODFX:
+			CFileLoader::Load2dEffect(line);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CFileLoader::ReloadObjectTypes(const char *filename)
 {
-	enum {
-		NONE,
-		OBJS,
-		TOBJ,
-		TWODFX
-	};
 	char *line;
 	int section = NONE;
 	CModelInfo::ReInit2dEffects();
@@ -57,23 +82,11 @@ CFileLoader::ReloadObjectTypes(const char *filename)
 			continue;
 
 		if (section == NONE) {
-			if (isLine4(line, 'o','b','j','s')) section = OBJS;
-			else if (isLine4(line, 't','o','b','j')) section = TOBJ;
-			else if (isLine4(line, '2','d','f','x')) section = TWODFX;
+			FindSection(line, section);
 		} else if (isLine3(line, 'e','n','d')) {
 			section = NONE;
 		} else {
-			switch (section) {
-				case OBJS:
-				case TOBJ:
-					ReloadObject(line);
-					break;
-				case TWODFX:
-					Load2dEffect(line);
-					break;
-				default:
-					break;
-			}
+			ReloadLine(line, section);
 		}
 	}
 	CFileMgr::CloseFile(fd);
