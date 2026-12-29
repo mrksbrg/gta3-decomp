@@ -615,6 +615,20 @@ SetVerticesOfBuilding(BuildingInst *building)
 	setVertexDeclaration(building->instHeader->vertexDeclaration);
 }
 
+static void
+SetMatrixAndLight(BuildingInst *building)
+{
+	using namespace rw;
+	using namespace rw::d3d;
+	using namespace rw::d3d9;
+
+	d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
+	if(building->lighting)
+		setAmbient(pAmbient->color);
+	else
+		setAmbient(black);
+}
+
 // Render all opaque meshes and put atomics that needs blending
 // into the deferred list.
 void
@@ -653,11 +667,7 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 		if(!setupDone){
 			SetVerticesOfBuilding(building);
 			setVertexShader(default_amb_VS);
-			d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
-			if(building->lighting)
-				setAmbient(pAmbient->color);
-			else
-				setAmbient(black);
+			SetMatrixAndLight(building);
 			setupDone = true;
 		}
 
@@ -705,11 +715,7 @@ RenderBlendPass(int pass)
 		BuildingInst *building = &blendInsts[pass][i];
 
 		SetVerticesOfBuilding(building);
-		d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
-		if(building->lighting)
-			setAmbient(pAmbient->color);
-		else
-			setAmbient(black);
+		SetMatrixAndLight(building);
 
 		InstanceData *inst = building->instHeader->inst;
 		for(rw::uint32 j = 0; j < building->instHeader->numMeshes; j++, inst++){
