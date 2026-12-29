@@ -227,11 +227,17 @@ HasMoveToMake(CPed *ped)
 	return ped->m_nStoredMoveState == PEDMOVE_WALK || ped->m_nStoredMoveState == PEDMOVE_RUN || ped->m_nStoredMoveState == PEDMOVE_SPRINT;
 }
 
+static bool
+IsMovingOrNotTrying(CPed *ped)
+{
+	return !ped->IsPedInControl() || ped->m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= ped->m_fDistanceTravelled
+		|| !HasMoveToMake(ped);
+}
+
 static void
 UpdatePanicCounter(CPed *ped)
 {
-	if (!ped->IsPedInControl() || ped->m_nWaitState != WAITSTATE_FALSE || 0.01f * CTimer::GetTimeStep() <= ped->m_fDistanceTravelled
-		|| !HasMoveToMake(ped))
+	if (IsMovingOrNotTrying(ped))
 		ped->m_panicCounter = 0;
 	else if (ped->m_panicCounter < 50)
 		++ped->m_panicCounter;
