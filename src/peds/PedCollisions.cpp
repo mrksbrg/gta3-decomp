@@ -601,6 +601,18 @@ ReactToStandingCar(CPed *ped, CVehicle *veh)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+CanGetOutOfWay(CPed *ped)
+{
+	return ped->IsPedInControl()
+		&& (!ped->IsPlayer()
+		|| ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT
+		|| ped->m_objective == OBJECTIVE_RUN_TO_AREA
+		|| ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER);
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -614,11 +626,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 	bool playerSufferSound = false;
 
 	if (collidingVehSpeedSqr <= 1.0f / 400.0f) {
-		if (IsPedInControl()
-			&& (!IsPlayer()
-				|| m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT
-				|| m_objective == OBJECTIVE_RUN_TO_AREA
-				|| m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER)) {
+		if (CanGetOutOfWay(this)) {
 
 			if (collidingVeh != m_pCurrentPhysSurface || IsPlayer()) {
 				if (!bVehEnterDoorIsBlocked) {
