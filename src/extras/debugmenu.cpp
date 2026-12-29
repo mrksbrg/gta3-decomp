@@ -905,13 +905,19 @@ OpenSelectedSubmenu(void)
 }
 
 static void
+GoBackToParentMenu(void)
+{
+	if(activeMenu->parent)
+		activeMenu = activeMenu->parent;
+}
+
+static void
 ProcessActiveEntry(void)
 {
 	if(KEYJUSTDOWN(rsENTER)){
 		OpenSelectedSubmenu();
 	}else if(KEYJUSTDOWN(rsBACKSP)){
-		if(activeMenu->parent)
-			activeMenu = activeMenu->parent;
+		GoBackToParentMenu();
 	}else{
 		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
 			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);

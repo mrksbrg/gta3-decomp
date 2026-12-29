@@ -252,3 +252,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,G,CFileLoader::ReloadPaths,src/core/FileLoaderReloadPaths.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,V,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PopulationObjects.cpp:136 is outside functions and no plain declaration: struct DummyBounds
 2026-12-29,,E,ProcessActiveEntry,src/extras/debugmenu.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,E,ProcessActiveEntry,src/extras/debugmenu.cpp,identical,19.44.35215,d06a7ceb3560,
