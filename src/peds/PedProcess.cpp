@@ -685,6 +685,25 @@ ReactToCollision(CPed *ped, CEntity *collidingEnt)
 	GoOnInTheAir(ped);
 }
 
+static void
+StartFallIfInTheAir(CPed *ped)
+{
+	if (ped->IsPedInControl() && !ped->bIsStanding && !ped->m_pDamageEntity && ped->CheckIfInTheAir()) {
+		ped->SetInTheAir();
+#ifdef VC_PED_PORTS
+		ped->bSomeVCflag1 = false;
+#endif
+	}
+#ifdef VC_PED_PORTS
+	if (ped->bSomeVCflag1) {
+		CVector posToCheck = ped->GetPosition();
+		posToCheck.z += 0.9f;
+		if (!CWorld::TestSphereAgainstWorld(posToCheck, 0.2f, ped, true, true, false, true, false, false))
+			ped->bSomeVCflag1 = false;
+	}
+#endif
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -747,20 +766,7 @@ CPed::ProcessControl(void)
 			}
 			UpdatePosition();
 			PlayFootSteps();
-			if (IsPedInControl() && !bIsStanding && !m_pDamageEntity && CheckIfInTheAir()) {
-				SetInTheAir();
-#ifdef VC_PED_PORTS
-				bSomeVCflag1 = false;
-#endif
-			}
-#ifdef VC_PED_PORTS
-			if (bSomeVCflag1) {
-				CVector posToCheck = GetPosition();
-				posToCheck.z += 0.9f;
-				if (!CWorld::TestSphereAgainstWorld(posToCheck, 0.2f, this, true, true, false, true, false, false))
-					bSomeVCflag1 = false;
-			}
-#endif
+			StartFallIfInTheAir(this);
 			ProcessObjective();
 			UpdateGunAndHead(this);
 
