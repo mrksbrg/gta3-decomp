@@ -262,16 +262,11 @@ SeekDoorAsPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
 	}
 	if (vehToSeek->GetModelIndex() == MI_COACH) {
 		ped->GetNearestDoor(vehToSeek, dest);
-	} else {
-		if (vehToSeek->IsTrain()) {
-			if (FindDoorOfTrain(ped, vehToSeek, dest))
-				return true;
-		} else {
-			if (FindDoorOfPassenger(ped, vehToSeek, dest))
-				return true;
-		}
+		return false;
 	}
-	return false;
+	if (vehToSeek->IsTrain())
+		return FindDoorOfTrain(ped, vehToSeek, dest);
+	return FindDoorOfPassenger(ped, vehToSeek, dest);
 }
 
 static bool
