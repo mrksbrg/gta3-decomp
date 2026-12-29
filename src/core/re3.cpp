@@ -171,13 +171,7 @@ CustomFrontendOptionsPopulate(void)
 	FrontendOptionSetCursor(MENUPAGE_LANGUAGE_SETTINGS, 5, false);
 	AddLanguageIfFound("text/polish.gxt", "models/fonts_p.txd", "FEL_POL", LangPolSelect);
 
-	if (fd = CFileMgr::OpenFile("text/russian.gxt","r")) {
-		if (fd2 = CFileMgr::OpenFile("models/fonts_r.txd","r")) {
-			FrontendOptionAddDynamic("FEL_RUS", nil, nil, LangRusSelect, nil, nil);
-			CFileMgr::CloseFile(fd2);
-		}
-		CFileMgr::CloseFile(fd);
-	}
+	AddLanguageIfFound("text/russian.gxt", "models/fonts_r.txd", "FEL_RUS", LangRusSelect);
 
 	if (fd = CFileMgr::OpenFile("text/japanese.gxt","r")) {
 		if (fd2 = CFileMgr::OpenFile("models/fonts_j.txd","r")) {
