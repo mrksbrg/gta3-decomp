@@ -36,6 +36,7 @@ off on the shared branch, whatever the lane had.
 
 import argparse
 import collections
+import concurrent.futures
 import csv
 import functools
 import glob
@@ -325,8 +326,10 @@ def collect(tips):
         gone = guard.reverted(first + ".." + tip) if found else set()
         for c in found:
             if c not in gone and c not in out and c not in since and c not in now_replayed():
-                out[c] = row_of(c, tip)
-    return sorted(out.values(), key=lambda r: (-int(r["risk"]), r["file"], r["commit"]))
+                out[c] = tip
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:  # each row waits for several calls of git
+        rows = list(pool.map(row_of, out, out.values()))
+    return sorted(rows, key=lambda r: (-int(r["risk"]), r["file"], r["commit"]))
 
 
 def places():
