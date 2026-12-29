@@ -369,6 +369,18 @@ DiveAway(CPed *ped, float angleToFace)
 	StartDive(ped);
 }
 
+static bool
+EvadeOnFeetOrDive(CPed *ped, CPhysical *reason, float angleToFace, bool handsUp)
+{
+	if (IsStayingOnFeet(ped, handsUp)) {
+		if (StepAwayWithHandsUp(ped, reason, angleToFace))
+			return true;
+	} else {
+		DiveAway(ped, angleToFace);
+	}
+	return false;
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -415,12 +427,8 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 		Say(SOUND_PED_EVADE);
 	}
 
-	if (IsStayingOnFeet(this, handsUp)) {
-		if (StepAwayWithHandsUp(this, reason, angleToFace))
-			return;
-	} else {
-		DiveAway(this, angleToFace);
-	}
+	if (EvadeOnFeetOrDive(this, reason, angleToFace, handsUp))
+		return;
 
 	ReportRecklessDriving(this, reason, veh);
 }

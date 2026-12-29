@@ -2065,3 +2065,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,ReportRecklessDriving,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedEvade.cpp: CEntity::GetClump is gone; CPed::SetEvasiveDive differs
 2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-29,,E,CPed::SetEvasiveDive,src/peds/PedEvade.cpp,identical,19.44.35230,d06a7ceb3560,
