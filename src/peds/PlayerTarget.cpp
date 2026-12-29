@@ -108,26 +108,21 @@ EvaluatePeds(CPlayerPed *player, const TargetSearch &search)
 	}
 }
 
-static bool
-KeepTargetInRange(CPlayerPed *player, float weaponRange)
-{
-	CVector distVec = player->m_pPointGunAt->GetPosition() - player->GetPosition();
-	if (distVec.Magnitude2D() > weaponRange) {
-		player->SetWeaponLockOnTarget(nil);
-		return false;
-	} else {
-		return true;
-	}
-}
-
 bool
 CPlayerPed::FindWeaponLockOnTarget(void)
 {
 	CEntity *nextTarget = nil;
 	float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
 
-	if (m_pPointGunAt)
-		return KeepTargetInRange(this, weaponRange);
+	if (m_pPointGunAt) {
+		CVector distVec = m_pPointGunAt->GetPosition() - GetPosition();
+		if (distVec.Magnitude2D() > weaponRange) {
+			SetWeaponLockOnTarget(nil);
+			return false;
+		} else {
+			return true;
+		}
+	}
 
 	// nextTarget = nil; // duplicate
 	float lastCloseness = -10000.0f;
