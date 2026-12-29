@@ -115,4 +115,4 @@ win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
 win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,1,2026-12-29 20:22,f960f4fe32,1.87,kept
 win-263,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-29 20:23,caa45da980,1.87,3,2026-12-29 20:28,eb02afee4f,2.07,kept
-win-264,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 20:29,11affe12d0,2.07,,,,,open
+win-264,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 20:29,11affe12d0,2.07,1,2026-12-29 23:36,52b6844271,2.08,kept
