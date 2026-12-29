@@ -873,6 +873,23 @@ TriggerSave_NewGameSelectYes(CMenuMultiChoiceTriggered *widget)
 	bIgnoreTriangleButton = true;
 }
 
+static void
+ShowDeleteGameError(void)
+{
+	// Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.AddText(TheText.Get("FES_DEE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
+	
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSave_BackToMainMenu, 0, 0);
+	
+	MenuPageSaveZone_Message.ActivatePage();
+	pMenuSave = &MenuPageSaveZone_Message;
+	
+	bMemoryCardSpecialZone = false;
+	bIgnoreTriangleButton  = true;
+}
+
 void
 TriggerSave_DeleteGameDeleteGame(CMenuMultiChoiceTriggered *widget)
 {
@@ -892,18 +909,7 @@ TriggerSave_DeleteGameDeleteGame(CMenuMultiChoiceTriggered *widget)
 			
 			if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS)
 			{
-				// Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FES_DEE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSave_BackToMainMenu, 0, 0);
-				
-				MenuPageSaveZone_Message.ActivatePage();
-				pMenuSave = &MenuPageSaveZone_Message;
-				
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton  = true;
+				ShowDeleteGameError();
 			}
 			else
 			{
