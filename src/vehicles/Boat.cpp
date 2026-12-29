@@ -529,6 +529,16 @@ GetSteerFactor(CBoat *boat)
 }
 
 static void
+SprayParticles(CBoat *boat, CVector &jetDir, CVector &propellerWorld, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+	if(boat->GetStatus() == STATUS_PLAYER){
+		SprayJet(boat, jetDir, splashColor, jetColor);
+	}else if((CTimer::GetFrameCounter() + boat->m_randomSeed) & 1){
+		SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
+	}
+}
+
+static void
 DriveWithPropeller(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor, bool onLand)
 {
 	LeaveWake(boat);
@@ -552,13 +562,8 @@ DriveWithPropeller(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColo
 
 			// Spray some particles
 			CVector jetDir = -0.04f * force;
-			if(boat->m_fGasPedal > 0.0f){
-				if(boat->GetStatus() == STATUS_PLAYER){
-					SprayJet(boat, jetDir, splashColor, jetColor);
-				}else if((CTimer::GetFrameCounter() + boat->m_randomSeed) & 1){
-					SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
-				}
-			}
+			if(boat->m_fGasPedal > 0.0f)
+				SprayParticles(boat, jetDir, propellerWorld, splashColor, jetColor);
 		}else if(!onLand){
 			SteerWithoutGas(boat, propellerDepth, steerSin, propeller);
 		}
