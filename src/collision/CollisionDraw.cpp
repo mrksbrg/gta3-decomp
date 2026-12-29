@@ -124,6 +124,43 @@ FindCornersOfBox(const CMatrix &mat, const CVector &min, const CVector &max, CVe
 	verts[7] = mat * CVector(max.x, max.y, max.z);
 }
 
+static void
+DrawSphereAsDiamond(const CVector &c, float r)
+{
+	CLines::RenderLineWithClipping(
+		{ c.x,   c.y,   c.z-r },
+		{ c.x-r, c.y-r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x,   c.y,   c.z-r },
+		{ c.x-r, c.y+r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x,   c.y,   c.z-r },
+		{ c.x+r, c.y-r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x,   c.y,   c.z-r },
+		{ c.x+r, c.y+r, c.z },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x-r, c.y-r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x-r, c.y+r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x+r, c.y-r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+	CLines::RenderLineWithClipping(
+		{ c.x+r, c.y+r, c.z },
+		{ c.x,   c.y,   c.z+r },
+		0xFF00FFFF, 0xFF00FFFF);
+}
+
 void
 CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 {
@@ -160,38 +197,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 		c = mat * colModel.spheres[i].center;
 		r = colModel.spheres[i].radius;
 
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x-r, c.y-r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x-r, c.y+r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x+r, c.y-r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x,   c.y,   c.z-r },
-			{ c.x+r, c.y+r, c.z },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x-r, c.y-r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x-r, c.y+r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x+r, c.y-r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
-		CLines::RenderLineWithClipping(
-			{ c.x+r, c.y+r, c.z },
-			{ c.x,   c.y,   c.z+r },
-			0xFF00FFFF, 0xFF00FFFF);
+		DrawSphereAsDiamond(c, r);
 	}
 
 	for(i = 0; i < colModel.numLines; i++){
