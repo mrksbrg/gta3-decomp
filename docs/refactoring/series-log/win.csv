@@ -61,3 +61,4 @@ win-081,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch
 win-082,src/vehicles/CarGenProcess.cpp,function CCarGenerator::DoInternalProcessing,2026-12-29 11:14,cbb1fd425a,9.53,0,2026-12-29 11:15,ecb7476767,9.53,undone
 win-120,src/audio/AudioLogicPedTalkGang.cpp,smell Complex Method,2026-12-29 12:40,cb7a125c65,9.09,1,2026-12-29 12:47,7e887aeb52,8.81,undone
 win-121,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication,2026-12-29 12:48,4bc2bedcc2,9.38,0,2026-12-29 12:54,1d02ab25fd,9.38,undone
+win-122,src/core/FrontendInput.cpp,smell Complex Method,2026-12-29 12:55,6293314264,8.33,,,,,open
