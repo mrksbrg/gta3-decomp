@@ -307,6 +307,20 @@ ShowError(wchar *error)
 	pActiveMenuPage = &MenuPageSaveZone_Message;
 }
 
+static void
+ShowFormatError(void)
+{
+	TheMemoryCard.PopulateErrorMessage();
+	
+	wchar *error = TheText.Get("FESZ_FF"); // Format Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+	
+	// missing switch
+	
+	if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
+	
+	ShowError(error);
+}
+
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
@@ -336,15 +350,7 @@ TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 					pActiveMenuPage = &MenuPageSaveZone_SaveGame;
 				else
 				{
-					TheMemoryCard.PopulateErrorMessage();
-					
-					wchar *error = TheText.Get("FESZ_FF"); // Format Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-					
-					// missing switch
-					
-					if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
-					
-					ShowError(error);
+					ShowFormatError();
 				}
 				
 				if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS )
