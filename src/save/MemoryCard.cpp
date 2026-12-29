@@ -2072,13 +2072,6 @@ IsDateSet(const CDate &date)
 		|| date.m_nYear   != 0;
 }
 
-static bool
-IsSaveFile(const CMemoryCardInfo &card, int32 entry)
-{
-	return card.table[entry].FileSizeByte != 0
-		&& card.table[entry].FileSizeByte >= SAVE_FILE_SIZE;
-}
-
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -2226,7 +2219,8 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			{
 				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
 				
-				if ( IsSaveFile(Cards[CARD_ONE], entry) )
+				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
+					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
 				{
 					found = true;
 				}
@@ -2236,7 +2230,8 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			{
 				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
 				
-				if ( IsSaveFile(Cards[CARD_ONE], entry) )
+				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
+					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
 				{
 					found = true;
 				}
