@@ -261,6 +261,12 @@ IsDeadPedInReach(CPed *deadPed, const CVector &ourPos)
 		;
 }
 
+static bool
+IsFrightenedByShot(CPed *ped, int fearFlags, CPed *&shooter)
+{
+	return (fearFlags & PED_FLAG_GUN) && (shooter = ped->CheckForGunShots()) && IsFrightenedBy(ped, shooter);
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
@@ -273,7 +279,7 @@ CPed::ScanForThreats(void)
 	}
 	
 	CPed *shooter = nil;
-	if ((fearFlags & PED_FLAG_GUN) && (shooter = CheckForGunShots()) && IsFrightenedBy(this, shooter)) {
+	if (IsFrightenedByShot(this, fearFlags, shooter)) {
 		if (!IsGangMember()) {
 			SetThreat(this, shooter);
 			return PED_FLAG_GUN;
