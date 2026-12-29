@@ -365,6 +365,13 @@ CPed::LookForSexyCars(void)
 	}
 }
 
+static void
+HeadToCorner(CVector &foundPos, bool &foundIt, const CVector &corner)
+{
+	foundPos = corner;
+	foundIt = true;
+}
+
 bool
 CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 {
@@ -429,59 +436,43 @@ CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 		// Only order of conditions are different among enterTypes.
 		if (m_vehDoor == CAR_DOOR_RR) {
 			if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightRearPos);
 			} else if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightFrontPos);
 			} else if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftRearPos);
 			} else if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftFrontPos);
 			}
 		} else if(m_vehDoor == CAR_DOOR_RF) {
 			if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightFrontPos);
 			} else if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightRearPos);
 			} else if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftFrontPos);
 			} else if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftRearPos);
 			}
 		} else if (m_vehDoor == CAR_DOOR_LF) {
 			if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftFrontPos);
 			} else if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftRearPos);
 			} else if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightFrontPos);
 			} else if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightRearPos);
 			}
 		} else if (m_vehDoor == CAR_DOOR_LR) {
 			if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftRearPos);
 			} else if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, leftFrontPos);
 			} else if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightRearPos);
 			} else if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
+				HeadToCorner(foundPos, foundIt, rightFrontPos);
 			}
 		}
 	}
