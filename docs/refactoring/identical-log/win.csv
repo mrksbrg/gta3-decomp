@@ -422,3 +422,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs; CPlayerPed::FindWeaponLockOnTarget is gone
 2026-12-29,,D,CPlayerPed::EvaluateTarget,src/peds/PlayerTarget.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,R,CPed::WanderPath,src/peds/PedWander.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedWander.cpp:152 is outside functions and no plain declaration: struct WanderChoice
+2026-12-29,,R,CPed::WanderPath,src/peds/PedWander.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedWander.cpp:152 is outside functions and no plain declaration: struct WanderChoice
