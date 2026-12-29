@@ -67,6 +67,13 @@ TurnTurret(float &angle)
 		angle -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
 }
 
+static void
+StopShotAtHit(CEntity *entity, const CColPoint &colpoint, const CVector &point1, CVector &point2)
+{
+	if(entity)
+		point2 = colpoint.point - 0.04f*(colpoint.point - point1);
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -116,8 +123,7 @@ CAutomobile::TankControl(void)
 		CColPoint colpoint;
 		CEntity *entity = nil;
 		CWorld::ProcessLineOfSight(point1, point2, colpoint, entity, true, true, true, true, true, true, false);
-		if(entity)
-			point2 = colpoint.point - 0.04f*(colpoint.point - point1);
+		StopShotAtHit(entity, colpoint, point1, point2);
 
 		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_TANK_GRENADE, point2, 0);
 
