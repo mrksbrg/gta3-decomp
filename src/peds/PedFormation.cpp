@@ -62,38 +62,35 @@ CPed::SetFormation(eFormation type)
 	m_pedFormation = type;
 }
 
+struct tFormationOffset
+{
+	eFormation formation;
+	float x;
+	float y;
+};
+
+static const tFormationOffset aFormationOffsets[] = {
+	{ FORMATION_REAR, 0.0f, -1.5f },
+	{ FORMATION_REAR_LEFT, -1.5f, -1.5f },
+	{ FORMATION_REAR_RIGHT, 1.5f, -1.5f },
+	{ FORMATION_FRONT_LEFT, -1.5f, 1.5f },
+	{ FORMATION_FRONT_RIGHT, 1.5f, 1.5f },
+	{ FORMATION_LEFT, -1.5f, 0.0f },
+	{ FORMATION_RIGHT, 1.5f, 0.0f },
+	{ FORMATION_FRONT, 0.0f, 1.5f },
+};
+
 static void
 ChooseFormationOffset(CPed *ped, CVector &formationOffset)
 {
-	switch (ped->m_pedFormation) {
-		case FORMATION_REAR:
-			formationOffset = CVector(0.0f, -1.5f, 0.0f);
-			break;
-		case FORMATION_REAR_LEFT:
-			formationOffset = CVector(-1.5f, -1.5f, 0.0f);
-			break;
-		case FORMATION_REAR_RIGHT:
-			formationOffset = CVector(1.5f, -1.5f, 0.0f);
-			break;
-		case FORMATION_FRONT_LEFT:
-			formationOffset = CVector(-1.5f, 1.5f, 0.0f);
-			break;
-		case FORMATION_FRONT_RIGHT:
-			formationOffset = CVector(1.5f, 1.5f, 0.0f);
-			break;
-		case FORMATION_LEFT:
-			formationOffset = CVector(-1.5f, 0.0f, 0.0f);
-			break;
-		case FORMATION_RIGHT:
-			formationOffset = CVector(1.5f, 0.0f, 0.0f);
-			break;
-		case FORMATION_FRONT:
-			formationOffset = CVector(0.0f, 1.5f, 0.0f);
-			break;
-		default:
-			formationOffset = CVector(0.0f, 0.0f, 0.0f);
-			break;
+	for (const tFormationOffset &offset : aFormationOffsets) {
+		if (offset.formation == ped->m_pedFormation) {
+			formationOffset = CVector(offset.x, offset.y, 0.0f);
+			return;
+		}
 	}
+
+	formationOffset = CVector(0.0f, 0.0f, 0.0f);
 }
 
 CVector
