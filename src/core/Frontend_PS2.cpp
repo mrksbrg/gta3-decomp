@@ -385,38 +385,9 @@ SetUpStats(void)
 	MenuPage_Stats.ActivatePage();
 }
 
-void
-CMenuManager::InitialiseMenusOnce(void)
+static void
+SetUpLoadAndDelete(void)
 {
-	if(m_bInitialised)
-		return;
-	m_bInitialised = true;
-
-	InitialiseChangedLanguageSettings();
-
-	// Normal menu
-	MenuPage_Stats.Initialise();
-	MenuPage_Briefs.Initialise();
-	MenuPage_SaveBasic.Initialise();
-	MenuPage_SaveNewGame.Initialise();
-	MenuPage_SaveLoadGame.Initialise();
-	MenuPage_SaveDeleteGame.Initialise();
-	MenuPage_Controls.Initialise();
-	MenuPage_Audio.Initialise();
-	MenuPage_Display.Initialise();
-	MenuPage_Language.Initialise();
-
-	// Save menu
-	MenuPageSaveZone_SaveGame.Initialise();
-	MenuPageSaveZone_SaveSlots.Initialise();
-	MenuPageSaveZone_SavedSuccessfully.Initialise();
-	MenuPageSaveZone_Message.Initialise();
-	MenuPageSaveZone_QuestionYesNo.Initialise();
-	MenuPageSaveZone_FormatCard.Initialise();
-	MenuPageSaveZone_ErrorFormat.Initialise();
-
-	SetUpStats();
-
 	CVector2D saveGameTextScale(X(0.49f), Y(0.7f));
 	CVector2D defaultTextScale(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 
@@ -483,7 +454,41 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPage_SaveDeleteGame.AddMenu(&MenuSaveDG_2);
 	MenuPage_SaveDeleteGame.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_SaveDeleteGame.ActivatePage();
+}
 
+void
+CMenuManager::InitialiseMenusOnce(void)
+{
+	if(m_bInitialised)
+		return;
+	m_bInitialised = true;
+
+	InitialiseChangedLanguageSettings();
+
+	// Normal menu
+	MenuPage_Stats.Initialise();
+	MenuPage_Briefs.Initialise();
+	MenuPage_SaveBasic.Initialise();
+	MenuPage_SaveNewGame.Initialise();
+	MenuPage_SaveLoadGame.Initialise();
+	MenuPage_SaveDeleteGame.Initialise();
+	MenuPage_Controls.Initialise();
+	MenuPage_Audio.Initialise();
+	MenuPage_Display.Initialise();
+	MenuPage_Language.Initialise();
+
+	// Save menu
+	MenuPageSaveZone_SaveGame.Initialise();
+	MenuPageSaveZone_SaveSlots.Initialise();
+	MenuPageSaveZone_SavedSuccessfully.Initialise();
+	MenuPageSaveZone_Message.Initialise();
+	MenuPageSaveZone_QuestionYesNo.Initialise();
+	MenuPageSaveZone_FormatCard.Initialise();
+	MenuPageSaveZone_ErrorFormat.Initialise();
+
+	SetUpStats();
+
+	SetUpLoadAndDelete();
 
 	CVector2D briefsTextScale(X(0.525f), Y(0.7f));
 	CVector2D defaultTextScale1(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
