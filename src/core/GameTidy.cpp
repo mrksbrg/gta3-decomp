@@ -184,14 +184,6 @@ IsMemoryTight(void)
 {
 	return gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro;
 }
-
-static void
-RemoveUnusedIslands(void)
-{
-	CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
-	CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
-	CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
-}
 #endif
 
 void CGame::DrasticTidyUpMemory(bool flushDraw)
@@ -202,7 +194,9 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 	TidyUpMemory(true, flushDraw);
 
 	if(IsMemoryTight()){
-		RemoveUnusedIslands();
+		CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
+		CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
 		TidyUpMemory(true, flushDraw);
 	}
 
