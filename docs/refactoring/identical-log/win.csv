@@ -465,3 +465,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,SetEffectOfType,src/objects/ParticleObjectAdd.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,L,cAudioManager::GetPedCommentSfx,src/audio/AudioLogicPedCommentSfx.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPedCommentSfx.cpp:17 is outside functions and no plain declaration: struct tVoiceOfModel
 2026-12-29,,L,cAudioManager::GetDiabloTalkSfx,src/audio/AudioLogicPedTalkGang.cpp,refused,19.44.35215,d06a7ceb3560,src/audio/AudioLogicPedTalkGang.cpp:63 is outside functions and no plain declaration: };
+2026-12-29,,X,EmitParticles,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ParticleObjectUpdate.cpp: EmitFlash is new; EmitParticles differs; EmitParticles is new
