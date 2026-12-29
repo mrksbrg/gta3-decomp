@@ -131,6 +131,17 @@ ShowSaveDate(int i, const SYSTEMTIME &saveDateTime)
 	AsciiToUnicode(date, SlotSaveDate[i]);
 }
 
+static void
+TakeNameOfSlot(int i, const char *header, const wchar (&fileName)[24])
+{
+	if (strncmp(header, TopLineEmptyFile, sizeof(TopLineEmptyFile)-1) != 0) {
+		Slots[i + 1] = SLOT_OK;
+		memcpy(SlotFileName[i], &fileName, sizeof(fileName));
+		
+		SlotFileName[i][24] = '\0';
+	}
+}
+
 void
 C_PcSave::PopulateSlotInfo()
 {
@@ -150,12 +161,7 @@ C_PcSave::PopulateSlotInfo()
 		int file = CFileMgr::OpenFile(savename, "rb");
 		if (file != 0) {
 			CFileMgr::Read(file, (char*)&header, sizeof(header));
-			if (strncmp((char*)&header, TopLineEmptyFile, sizeof(TopLineEmptyFile)-1) != 0) {
-				Slots[i + 1] = SLOT_OK;
-				memcpy(SlotFileName[i], &header.FileName, sizeof(header.FileName));
-				
-				SlotFileName[i][24] = '\0';
-			}
+			TakeNameOfSlot(i, (char*)&header, header.FileName);
 			CFileMgr::CloseFile(file);
 		}
 		if(!(Slots[i + 1] == SLOT_OK))
