@@ -105,6 +105,18 @@ MakeWaterCircles(CAutomobile *car, uint32 &nGenerateWaterCircles)
 	}
 }
 
+static void
+DrownOccupants(CAutomobile *car)
+{
+	if(car->pDriver){
+		DrownPed(car, car->pDriver);
+	}
+	for(int i = 0; i < car->m_nNumMaxPassengers; i++)
+		if(car->pPassengers[i]){
+			DrownPed(car, car->pPassengers[i]);
+		}
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -128,13 +140,7 @@ CAutomobile::ProcessBuoyancy(void)
 			if(m_vecMoveSpeed.z < -0.1f)
 				m_vecMoveSpeed.z = -0.1f;
 
-			if(pDriver){
-				DrownPed(this, pDriver);
-			}
-			for(i = 0; i < m_nNumMaxPassengers; i++)
-				if(pPassengers[i]){
-					DrownPed(this, pPassengers[i]);
-				}
+			DrownOccupants(this);
 		}else
 			bIsInWater = false;
 
