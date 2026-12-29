@@ -125,6 +125,19 @@ CMenuManager::PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted
 }
 
 void
+CMenuManager::PrintComboError(int extraTextStart, int xStart, int yStart)
+{
+	wchar *error = nil;
+	if (DisplayComboButtonErrMsg)
+		error = ControlsManager.GetButtonComboText((e_ControllerAction)(m_nCurrOption + extraTextStart));
+
+	if (error) {
+		CFont::SetColor(CRGBA(233, 22, 159, 255));
+		CFont::PrintString(xStart, MENU_Y(yStart + 10), error);
+	}
+}
+
+void
 CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeight)
 {
 	int extraTextStart = GetStartOptionsCntrlConfigScreens();
@@ -154,14 +167,7 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 		}
 		yStart += lineHeight;
 	}
-	wchar *error = nil;
-	if (DisplayComboButtonErrMsg)
-		error = ControlsManager.GetButtonComboText((e_ControllerAction)(m_nCurrOption + extraTextStart));
-
-	if (error) {
-		CFont::SetColor(CRGBA(233, 22, 159, 255));
-		CFont::PrintString(xStart, MENU_Y(yStart + 10), error);
-	}
+	PrintComboError(extraTextStart, xStart, yStart);
 }
 
 static void

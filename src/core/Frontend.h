@@ -788,6 +788,7 @@ public:
 	void Draw();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
+	void PrintComboError(int extraTextStart, int xStart, int yStart);
 	void PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted, int yStart, int spacing);
 	void PrintSeparator(int &nextX, int yStart, int spacing);
 	bool IsMouseOnControlsList();
