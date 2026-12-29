@@ -367,19 +367,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_LBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-
 		case WM_RBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-		
 		case WM_MBUTTONUP:
 		{
 			ReleaseCapture();
