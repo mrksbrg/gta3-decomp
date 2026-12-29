@@ -105,6 +105,16 @@ StealMostExpensiveCar(CPed *ped)
 	return false;
 }
 
+static void
+MugSomeone(CPed *ped)
+{
+	CPed *charToMug = FindCharToMug(ped);
+	if (charToMug)
+		ped->SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
+
+	ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+}
+
 static bool
 CommitCrime(CPed *ped)
 {
@@ -115,11 +125,7 @@ CommitCrime(CPed *ped)
 				return true;
 			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
 		} else if (ped->m_objective != OBJECTIVE_MUG_CHAR && !(CGeneral::GetRandomNumber() & 7)) {
-			CPed *charToMug = FindCharToMug(ped);
-			if (charToMug)
-				ped->SetObjective(OBJECTIVE_MUG_CHAR, charToMug);
-
-			ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+			MugSomeone(ped);
 		}
 	}
 	return false;
