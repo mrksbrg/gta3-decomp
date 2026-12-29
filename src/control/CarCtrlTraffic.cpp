@@ -208,15 +208,22 @@ struct CAxisSpan
 	float fullSize;
 };
 
+// How far a car reaches along an axis to the front
+struct CAxisFront
+{
+	float front;
+	float fullSize;
+};
+
 static float
-FindProximityFromFront(float distance, float projection, float front, float fullSize, float& fullProximity)
+FindProximityFromFront(float distance, float projection, const CAxisFront& axis, float& fullProximity)
 {
 	float baseProximity;
 	if (projection < 0.0f) {
-		float proximityToEdge = -(distance - front) / projection;
+		float proximityToEdge = -(distance - axis.front) / projection;
 		if (proximityToEdge < 1.0f) {
 			baseProximity = proximityToEdge;
-			fullProximity = Min(1.0f, proximityToEdge - fullSize / projection);
+			fullProximity = Min(1.0f, proximityToEdge - axis.fullSize / projection);
 		}
 		else {
 			baseProximity = 1.0f;
@@ -235,7 +242,7 @@ FindProximityAlongAxis(float distance, float projection, const CAxisSpan& span, 
 	float baseProximity = 0.0f;
 	fullProximity = 1.0f;
 	if (distance > span.front) {
-		baseProximity = FindProximityFromFront(distance, projection, span.front, span.fullSize, fullProximity);
+		baseProximity = FindProximityFromFront(distance, projection, { span.front, span.fullSize }, fullProximity);
 	}
 	else if (distance < -span.back) {
 		if (projection > 0.0f) {
