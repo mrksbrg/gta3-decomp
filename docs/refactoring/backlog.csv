@@ -20,7 +20,7 @@ G013g,src/collision/CollisionModels.cpp,win,2,1.47,500,0.62
 G013i,src/collision/CollisionVerticalTriangle.cpp,win,2,1.47,236,0.62
 G013j,src/collision/CollisionLineModel.cpp,lap2,2,1.47,154,0.62
 G014,src/renderer/Shadows.cpp,lap2,2,1.84,1785,0.91
-G014a,src/renderer/ShadowsCast.cpp,lap2,2,1.84,592,0.91
+G014a,src/renderer/ShadowsCast.cpp,win,2,1.84,592,0.91
 G014b,src/renderer/ShadowsEntity.cpp,lap2,2,1.84,446,0.91
 G014c,src/renderer/ShadowsPermanent.cpp,lap2,2,1.84,108,0.91
 G014d,src/renderer/ShadowsStatic.cpp,lap2,2,1.84,335,0.91
@@ -47,7 +47,7 @@ G023a,src/core/GameStart.cpp,lap2,2,4.15,812,0.70
 G023b,src/core/GameTidy.cpp,win,2,4.15,451,0.70
 G024,src/core/PlayerInfo.cpp,lap2,2,4.22,662,0.75
 G025,src/vehicles/Plane.cpp,lap2,2,4.43,975,0.68
-G026,src/vehicles/Boat.cpp,lap2,2,4.60,952,0.69
+G026,src/vehicles/Boat.cpp,win,2,4.60,952,0.69
 G027,src/renderer/SpecialFX.cpp,win,2,4.71,1194,0.78
 G028,src/extras/harness.cpp,none,-,5.14,1285,0.74
 G029,src/modelinfo/VehicleModelInfo.cpp,win,2,5.19,1124,0.93
@@ -75,7 +75,7 @@ G046,src/renderer/WaterCannon.cpp,lap2,2,7.43,307,0.89
 G047,src/vehicles/Transmission.cpp,lap2,2,7.44,138,0.93
 G048,src/control/GameLogic.cpp,lap2,2,7.66,320,0.78
 G049,src/rw/RwHelper.cpp,lap2,2,7.69,737,0.71
-G050,src/renderer/Skidmarks.cpp,lap2,2,7.71,262,0.89
+G050,src/renderer/Skidmarks.cpp,win,2,7.71,262,0.89
 G051,src/core/Accident.cpp,lap2,2,7.72,128,0.61
 G052,src/core/EventList.cpp,lap2,2,7.87,237,0.86
 G053,src/fakerw/fake.cpp,win,2,7.89,1018,0.68
@@ -141,7 +141,7 @@ G110,src/peds/CopPed.cpp,lap2,3,2.36,736,0.60
 G111,src/peds/Population.cpp,win,3,2.37,1174,0.60
 G111a,src/peds/PopulationAdd.cpp,win,3,2.37,236,0.60
 G111d,src/peds/PopulationInCar.cpp,lap2,3,2.37,161,0.60
-G111g,src/peds/PopulationAddPed.cpp,lap2,3,2.37,155,0.60
+G111g,src/peds/PopulationAddPed.cpp,win,3,2.37,155,0.60
 G112,src/control/CarAI.cpp,lap2,3,2.49,666,0.59
 G113,src/core/main.cpp,lap2,3,2.66,2504,0.52
 G114,src/vehicles/Vehicle.cpp,win,3,2.67,1385,0.54
@@ -208,14 +208,14 @@ G161,src/renderer/Fluff.cpp,lap2,4,4.79,870,0.22
 G162,src/peds/EmergencyPed.cpp,lap2,4,4.81,417,0.00
 G163,src/core/Pools.cpp,lap2,4,5.18,586,0.14
 G163a,src/core/PoolsSave.cpp,win,4,5.18,519,0.14
-G164,src/core/Fire.cpp,lap2,4,5.41,440,0.11
+G164,src/core/Fire.cpp,win,4,5.41,440,0.11
 G165,src/control/Darkel.cpp,lap2,4,5.62,448,0.16
 G166,src/save/GenericGameStorage.cpp,win,4,5.64,1174,0.02
 G167,src/core/AnimViewer.cpp,lap2,4,5.99,422,0.00
 G168,src/renderer/Glass.cpp,lap2,4,6.03,719,0.12
 G169,src/skel/crossplatform.cpp,mac,4,6.08,425,0.00
 G170,src/control/Phones.cpp,lap2,4,6.40,497,0.28
-G171,src/renderer/Credits.cpp,lap2,4,7.09,518,0.02
+G171,src/renderer/Credits.cpp,win,4,7.09,518,0.02
 G172,src/core/MenuScreensCustom.cpp,lap1,4,7.29,936,0.00
 G173,src/text/Pager.cpp,lap2,4,7.32,184,0.15
 G174,src/control/ScriptDebug.cpp,lap2,4,7.39,1441,0.06
@@ -225,7 +225,7 @@ G177,src/control/RoadBlocks.cpp,lap1,4,7.78,197,0.21
 G178,src/save/PCSave.cpp,lap2,4,8.52,166,0.19
 G179,src/save/Date.cpp,lap2,4,8.55,91,0.12
 G180,src/renderer/MBlur.cpp,lap2,4,8.77,383,0.10
-G181,src/core/Stats.cpp,lap2,4,8.99,420,0.20
+G181,src/core/Stats.cpp,win,4,8.99,420,0.20
 G182,src/core/obrstr.cpp,lap2,4,9.09,119,0.00
 G183,src/animation/Bones.cpp,lap2,4,9.18,52,0.00
 G184,src/renderer/Antennas.cpp,lap2,4,9.38,129,0.27
@@ -267,7 +267,7 @@ G008h,src/entities/PhysicalWallImpact.cpp,lap2,2,1.10,93,0.92
 G009i,src/control/PathSearch.cpp,win,2,1.16,366,0.71
 G011a,src/core/StreamingConvert.cpp,lap2,2,1.21,375,0.69
 G012a,src/peds/PlayerControl.cpp,lap2,2,1.21,369,0.66
-G012d,src/peds/PlayerTarget.cpp,lap2,2,1.21,186,0.66
+G012d,src/peds/PlayerTarget.cpp,win,2,1.21,186,0.66
 G012e,src/peds/PlayerFirstPerson.cpp,lap2,2,1.21,129,0.66
 G012h,src/peds/PlayerProcess.cpp,lap2,2,1.21,574,0.66
 G021a,src/core/FileLoaderModels.cpp,lap2,2,3.13,301,0.75
@@ -280,11 +280,11 @@ G026c,src/vehicles/BoatInput.cpp,lap2,2,4.60,31,0.69
 G026d,src/vehicles/BoatRender.cpp,lap2,2,4.60,110,0.69
 G026e,src/vehicles/BoatSetup.cpp,lap2,2,4.60,121,0.69
 G041a,src/peds/PedStats.cpp,lap2,2,6.70,127,0.92
-G101aa,src/peds/PedKillObjective.cpp,lap2,3,1.00,748,0.52
+G101aa,src/peds/PedKillObjective.cpp,win,3,1.00,748,0.52
 G101ab,src/peds/PedLeaveCarObjective.cpp,lap2,3,1.00,76,0.52
 G101ac,src/peds/PedMugObjective.cpp,lap2,3,1.00,169,0.52
 G101e,src/peds/PedObjective.cpp,lap2,3,1.00,885,0.52
-G101g,src/peds/PedSetObjective.cpp,lap2,3,1.00,332,0.52
+G101g,src/peds/PedSetObjective.cpp,win,3,1.00,332,0.52
 G101m,src/peds/PedLineUp.cpp,win,3,1.00,516,0.52
 G101p,src/peds/PedRestoreObjective.cpp,lap2,3,1.00,140,0.52
 G101q,src/peds/PedRoute.cpp,lap2,3,1.00,74,0.52
@@ -308,7 +308,7 @@ G108f,src/core/PadRead.cpp,lap2,3,2.26,591,0.42
 G120a,src/objects/ParticleObjectAdd.cpp,lap2,3,4.14,283,0.40
 G124b,src/weapons/ExplosionAdd.cpp,lap2,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,lap2,3,6.33,76,0.46
-G128a,src/objects/ObjectDamage.cpp,lap2,3,6.86,158,0.47
+G128a,src/objects/ObjectDamage.cpp,win,3,6.86,158,0.47
 G148g,src/control/GaragesDoors.cpp,lap2,4,1.10,357,0.26
 G148i,src/control/GaragesTest.cpp,lap2,4,1.10,377,0.26
 G148n,src/control/GaragesControl.cpp,lap2,4,1.10,145,0.26
