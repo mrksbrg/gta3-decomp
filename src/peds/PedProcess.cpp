@@ -494,6 +494,20 @@ PushOutOfCollision(CPed *ped)
 	}
 }
 
+static void
+GoOnInTheAir(CPed *ped)
+{
+	if ((ped->bIsInTheAir && !ped->DyingOrDead())
+#ifdef VC_PED_PORTS
+		|| (!ped->bIsStanding && !ped->bWasStanding && ped->m_nPedState == PED_FALL)
+#endif		
+	) {
+		ProcessInTheAir(ped);
+	} else if (ped->m_nPedStateTimer < 1001) {
+		ped->m_nPedStateTimer = 0;
+	}
+}
+
 void
 CPed::ProcessControl(void)
 {
@@ -595,15 +609,7 @@ CPed::ProcessControl(void)
 				CollideWith(this, collidingEnt);
 			}
 			PushOutOfCollision(this);
-			if ((bIsInTheAir && !DyingOrDead())
-#ifdef VC_PED_PORTS
-				|| (!bIsStanding && !bWasStanding && m_nPedState == PED_FALL)
-#endif		
-			) {
-				ProcessInTheAir(this);
-			} else if (m_nPedStateTimer < 1001) {
-				m_nPedStateTimer = 0;
-			}
+			GoOnInTheAir(this);
 		}
 
 		if (bIsDucking)
