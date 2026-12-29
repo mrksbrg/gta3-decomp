@@ -174,7 +174,7 @@ G130,src/vehicles/CarGen.cpp,win,3,7.55,271,0.57
 G131,src/collision/ColModel.cpp,lap2,3,7.76,190,0.39
 G132,src/extras/custompipes_d3d9.cpp,win,3,7.90,728,0.30
 G133,src/rw/TexRead.cpp,win,3,8.01,463,0.40
-G134,src/text/Text.cpp,lap2,3,8.10,339,0.50
+G134,src/text/Text.cpp,win,3,8.10,339,0.50
 G135,src/weapons/ShotInfo.cpp,lap2,3,8.41,149,0.35
 G136,src/control/Restart.cpp,lap2,3,8.59,249,0.35
 G137,src/math/Quaternion.cpp,lap2,3,8.81,298,0.50
@@ -346,3 +346,6 @@ G156d,src/control/Script3Places.cpp,lap2,4,3.86,244,0.21
 G161a,src/renderer/FluffClocks.cpp,win,4,4.79,234,0.22
 G161d,src/renderer/FluffMessages.cpp,win,4,4.79,377,0.22
 G168a,src/renderer/GlassPane.cpp,win,4,6.03,388,0.12
+G011a,src/core/StreamingInit.cpp,win,2,1.21,2832,0.69
+G011b,src/core/StreamingLoad.cpp,win,2,1.21,2832,0.69
+G176a,src/audio/eax/eax-range.cpp,win,4,7.78,706,0.00
