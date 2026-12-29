@@ -197,21 +197,14 @@ static bool
 IsPoliceModelMissing(const int32 &modelToAdd)
 {
 	// Unused code, ChoosePolicePedOccupation returns COP_STREET. Spawning FBI/SWAT/Army done in somewhere else.
-	if (modelToAdd == COP_STREET) {
-		if (HasNoModel(MI_COP))
-			return true;
-
-	} else if (modelToAdd == COP_FBI) {
-		if (HasNoModel(MI_FBI))
-			return true;
-
-	} else if (modelToAdd == COP_SWAT) {
-		if (HasNoModel(MI_SWAT))
-			return true;
-
-	} else if (modelToAdd == COP_ARMY && HasNoModel(MI_ARMY)) {
-		return true;
-	}
+	if (modelToAdd == COP_STREET)
+		return HasNoModel(MI_COP);
+	if (modelToAdd == COP_FBI)
+		return HasNoModel(MI_FBI);
+	if (modelToAdd == COP_SWAT)
+		return HasNoModel(MI_SWAT);
+	if (modelToAdd == COP_ARMY)
+		return HasNoModel(MI_ARMY);
 	return false;
 }
 

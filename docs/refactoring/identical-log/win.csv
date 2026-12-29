@@ -213,3 +213,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,RpClumpGtaStreamRead1,src/rw/ClumpRead.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/rw/ClumpRead.cpp: ??_C@_0BD@HAGODGGN@ReadShortClumpInfo@ is new; RpClumpGtaStreamRead1 differs
 2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CExplosion::AddExplosion,src/weapons/Explosion.h src/weapons/ExplosionAdd.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,G,IsPoliceModelMissing,src/peds/PopulationAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PopulationAdd.cpp: CPopulation::AddToPopulation differs
