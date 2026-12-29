@@ -248,4 +248,4 @@ lap1-242,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:37,fe5aedb586,
 lap1-243,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 05:49,f64504b2e5,8.15,0,2026-12-29 05:49,ea8017e98e,8.15,undone
 lap1-244,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:50,302fba7163,8.15,1,2026-12-29 05:50,0fcb382684,8.17,kept
 lap1-245,src/peds/PedInAir.cpp,function ProcessInTheAir,2026-12-29 05:51,270c7586fd,7.95,3,2026-12-29 05:52,e9271ba2e4,8.59,kept
-lap1-246,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 05:53,efce3e35f4,8.01,,,,,open
+lap1-246,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 05:53,efce3e35f4,8.01,1,2026-12-29 05:57,a2f0b9c045,8.01,undone
