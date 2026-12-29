@@ -74,6 +74,24 @@ RememberPedOnGround(CPed *currentPed, PedState currentPedState, NearPeds &found)
 	}
 }
 
+static void
+ChooseFoundPed(const NearPeds &found, CPed *&currentPed, PedOnGroundState &stateToReturn)
+{
+	if (found.foundOnTheFloor) {
+		currentPed = found.pedOnTheFloor;
+		stateToReturn = PED_ON_THE_FLOOR;
+	} else if (found.foundDead) {
+		currentPed = found.deadPed;
+		stateToReturn = PED_DEAD_ON_THE_FLOOR;
+	} else if (found.foundBelow) {
+		currentPed = found.pedBelow;
+		stateToReturn = PED_IN_FRONT_OF_ATTACKER;
+	} else {
+		currentPed = nil;
+		stateToReturn = NO_PED;
+	}
+}
+
 PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -116,19 +134,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		}
 	}
 
-	if (found.foundOnTheFloor) {
-		currentPed = found.pedOnTheFloor;
-		stateToReturn = PED_ON_THE_FLOOR;
-	} else if (found.foundDead) {
-		currentPed = found.deadPed;
-		stateToReturn = PED_DEAD_ON_THE_FLOOR;
-	} else if (found.foundBelow) {
-		currentPed = found.pedBelow;
-		stateToReturn = PED_IN_FRONT_OF_ATTACKER;
-	} else {
-		currentPed = nil;
-		stateToReturn = NO_PED;
-	}
+	ChooseFoundPed(found, currentPed, stateToReturn);
 
 	if (pedOnGround)
 		*pedOnGround = currentPed;
