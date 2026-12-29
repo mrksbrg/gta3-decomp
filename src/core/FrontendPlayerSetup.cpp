@@ -498,6 +498,26 @@ IsUseSkinChosen(CMenuManager *menu)
 		|| menu->m_nCurrExLayer == HOVEROPTION_USESKIN;
 }
 
+static void
+FindHoverOptionOnList(CMenuManager *menu, float scrollbarHeight)
+{
+	if (menu->IsMouseAboveScrollBar()) {
+		menu->m_nHoverOption = HOVEROPTION_PAGEUP;
+
+	} else if (menu->IsMouseBelowScrollBar(scrollbarHeight)) {
+		menu->m_nHoverOption = HOVEROPTION_PAGEDOWN;
+
+	} else if (menu->IsMouseOnScrollBar(scrollbarHeight)) {
+		menu->m_nHoverOption = HOVEROPTION_HOLDING_SCROLLBAR;
+
+	} else if (menu->IsMouseOnSkinList()) {
+		menu->m_nHoverOption = HOVEROPTION_LIST;
+
+	} else {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+	}
+}
+
 void
 CMenuManager::FindHoverOption(float scrollbarHeight)
 {
@@ -514,20 +534,8 @@ CMenuManager::FindHoverOption(float scrollbarHeight)
 	} else if (IsMouseOnArrowDown(this)) {
 		HoverOverArrow(this, HOVEROPTION_OVER_SCROLL_DOWN);
 
-	} else if (IsMouseAboveScrollBar()) {
-		m_nHoverOption = HOVEROPTION_PAGEUP;
-
-	} else if (IsMouseBelowScrollBar(scrollbarHeight)) {
-		m_nHoverOption = HOVEROPTION_PAGEDOWN;
-
-	} else if (IsMouseOnScrollBar(scrollbarHeight)) {
-		m_nHoverOption = HOVEROPTION_HOLDING_SCROLLBAR;
-
-	} else if (IsMouseOnSkinList()) {
-		m_nHoverOption = HOVEROPTION_LIST;
-
 	} else {
-		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		FindHoverOptionOnList(this, scrollbarHeight);
 	}
 }
 
