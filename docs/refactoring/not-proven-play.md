@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 714 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 722 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -576,6 +576,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
 - risk 3: `ChatWithNearPed` in `PedInterests.cpp`, d843d1b1d4
 - risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
+- risk 1: `KeepsSilent` in `PedChat.cpp`, 86c2cddebe
 - risk 1: `CPed::ScanForInterestingStuff`, `IsWorthStealing` in `PedInterests.cpp`, ea07e9f47c
 - risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
@@ -583,6 +584,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
 - risk 0: `GoOnAfterCollision` in `PedCollisions.cpp`, 1b5b9ea108
 - risk 0: `HitPlayerWithCar`, `GetSpeedTowardsPed` in `PedCollisions.cpp`, 707228b9d1
+- risk 0: `FindValue`, `CPed::GetPedRadioCategory` in `PedRadioCategory.cpp`, 18d963c71e
 
 ## 13. The camera
 
@@ -710,6 +712,7 @@ Walk, run until out of breath, jump, aim, shoot, change weapons, look around in 
 - risk 31: `CPlayerPed::EvaluateNeighbouringTarget`, `CPlayerPed::FindNextWeaponLockOnTarget` in `PlayerTarget.cpp`, 75479b96ec, compared only by eye
 - risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
 - risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
+- risk 21: `CPlayerPed::FindWeaponLockOnTarget`, `EvaluatePeds` in `PlayerTarget.cpp`, 9f71eda97b, compared only by eye
 
 ## 18. The radar
 
@@ -774,8 +777,10 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
 
 - risk 28: `FrameUpdateCallBackWithVelocityExtractionSkinned`, `AddCurrentTranslations` in `FrameUpdate.cpp`, fba6650ab1, compared only by eye
+- risk 23: `FrameUpdateCallBackWith3dVelocityExtractionSkinned` in `FrameUpdate.cpp`, 3c27f2f253
 - risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
 - risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
+- risk 4: `FrameUpdateCallBackWith3dVelocityExtractionNonSkinned`, `AddNodeMotion3d` in `FrameUpdate.cpp`, 072b567277
 
 ## 24. People appear and disappear
 
@@ -816,6 +821,7 @@ Get in on both sides, steal cars with a driver and with passengers, get out whil
 
 - risk 17: `CPed::PedAnimAlignCB`, `StartOpeningDoor` in `PedAlignToCar.cpp`, e9971085be, compared only by eye
 - risk 5: `CPed::PedAnimDoorCloseCB`, `SitDownOrMoveOver` in `PedCloseCarDoor.cpp`, 14a9973a2e
+- risk 0: `KeepsItsObjective` in `PedInCar.cpp`, e0f37e7b7b
 
 ## 29. Fighting on foot
 
@@ -1017,3 +1023,5 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/peds/PopulationManage.cpp`, f1eaa9c140: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadMenu.cpp`, 404cd54153: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/PadMenu.cpp`, f253cf9e9b: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/peds/PedChat.cpp`, 480e7de9c1: the same in every #if branch, also in those that the played build leaves out (constants.py)
+- `src/peds/PedChat.cpp`, b2cd9d3b4d: the same in every #if branch, also in those that the played build leaves out (oneof.py)
