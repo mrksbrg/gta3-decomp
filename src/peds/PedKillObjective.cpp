@@ -74,6 +74,15 @@ IsKeptFromKilling(CPed *ped, bool killPlayerInNoPoliceZone)
 	return TakesCoverFromTarget(ped, killPlayerInNoPoliceZone) || IsNotReadyToKill(ped);
 }
 
+static void
+FaceOrHitTarget(CPed *ped, CWeaponInfo *wepInfo, float wepRange, float distWithTargetSc)
+{
+	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
+		HitTargetWithGun(ped);
+	}
+	TurnToTarget(ped);
+}
+
 bool
 CPed::KillOnFoot(const CVector &distWithTarget)
 {
@@ -103,11 +112,7 @@ CPed::KillOnFoot(const CVector &distWithTarget)
 		return true;
 
 
-	if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
-
-		HitTargetWithGun(this);
-	}
-	TurnToTarget(this);
+	FaceOrHitTarget(this, wepInfo, wepRange, distWithTargetSc);
 
 	
 	SetMoveAnim();
