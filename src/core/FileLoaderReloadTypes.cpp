@@ -50,6 +50,22 @@ FindSection(const char *line, int &section)
 	else if (isLine4(line, '2','d','f','x')) section = TWODFX;
 }
 
+static void
+ReloadLine(char *line, int section)
+{
+	switch (section) {
+		case OBJS:
+		case TOBJ:
+			CFileLoader::ReloadObject(line);
+			break;
+		case TWODFX:
+			CFileLoader::Load2dEffect(line);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CFileLoader::ReloadObjectTypes(const char *filename)
 {
@@ -70,17 +86,7 @@ CFileLoader::ReloadObjectTypes(const char *filename)
 		} else if (isLine3(line, 'e','n','d')) {
 			section = NONE;
 		} else {
-			switch (section) {
-				case OBJS:
-				case TOBJ:
-					ReloadObject(line);
-					break;
-				case TWODFX:
-					Load2dEffect(line);
-					break;
-				default:
-					break;
-			}
+			ReloadLine(line, section);
 		}
 	}
 	CFileMgr::CloseFile(fd);
