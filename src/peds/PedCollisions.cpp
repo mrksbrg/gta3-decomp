@@ -452,6 +452,25 @@ GetOutOfWayOfCar(CPed *ped, CVehicle *veh)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static float
+GetImpulseOfCar(CPed *ped)
+{
+	float adjustedImpulse = ped->m_fDamageImpulse;
+	if (ped->IsPlayer()) {
+		if (ped->bIsStanding) {
+			float forwardVecAndDamageDirDotProd = DotProduct(ped->m_vecAnimMoveDelta.y * ped->GetForward(), ped->m_vecDamageNormal);
+			if (forwardVecAndDamageDirDotProd < 0.0f) {
+				adjustedImpulse = forwardVecAndDamageDirDotProd * ped->m_fMass + ped->m_fDamageImpulse;
+				if (adjustedImpulse < 0.0f)
+					adjustedImpulse = 0.0f;
+			}
+		}
+	}
+	return adjustedImpulse;
+}
+#endif
+
 void
 CPed::CollideWithVehicle(CEntity *collidingEnt)
 {
@@ -497,17 +516,7 @@ CPed::CollideWithVehicle(CEntity *collidingEnt)
 			}
 		}
 	} else {
-		float adjustedImpulse = m_fDamageImpulse;
-		if (IsPlayer()) {
-			if (bIsStanding) {
-				float forwardVecAndDamageDirDotProd = DotProduct(m_vecAnimMoveDelta.y * GetForward(), m_vecDamageNormal);
-				if (forwardVecAndDamageDirDotProd < 0.0f) {
-					adjustedImpulse = forwardVecAndDamageDirDotProd * m_fMass + m_fDamageImpulse;
-					if (adjustedImpulse < 0.0f)
-						adjustedImpulse = 0.0f;
-				}
-			}
-		}
+		float adjustedImpulse = GetImpulseOfCar(this);
 		if (m_fMass / 20.0f < adjustedImpulse)
 			DMAudio.PlayOneShot(collidingVeh->m_audioEntityId, SOUND_CAR_PED_COLLISION, adjustedImpulse);
 
