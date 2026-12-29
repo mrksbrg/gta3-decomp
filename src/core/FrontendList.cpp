@@ -428,6 +428,19 @@ PageDownByKey(CMenuManager *menuManager, uint32 &lastTimeClickedScrollButton)
 }
 
 void
+CMenuManager::GoToFirstRowByKey(void)
+{
+	if (CPad::GetPad(0)->GetHome()) {
+		LeaveMouseForList(this);
+		if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
+			m_nFirstVisibleRowOnList = 0;
+		}
+		m_nSelectedListRow = 0;
+		m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
+	}
+}
+
+void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
 	CountRows(this);
@@ -457,14 +470,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	if (m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
 		PageUpByKey(this, lastTimeClickedScrollButton);
 		PageDownByKey(this, lastTimeClickedScrollButton);
-		if (CPad::GetPad(0)->GetHome()) {
-			LeaveMouseForList(this);
-			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-				m_nFirstVisibleRowOnList = 0;
-			}
-			m_nSelectedListRow = 0;
-			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
-		}
+		GoToFirstRowByKey();
 		if (CPad::GetPad(0)->GetEnd()) {
 			LeaveMouseForList(this);
 			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
