@@ -144,7 +144,7 @@ ShowBlipTrace(int blipId, const CVector2D &out, uint32 color, const CVector &bli
 {
 #ifdef TRIANGULAR_BLIPS
 	uint8 mode = GetBlipMode(blipPos);
-	CRadar::ShowRadarTraceWithHeight(out.x, out.y, CRadar::ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255, mode);
+	CRadar::ShowRadarTraceWithHeight(CVector2D(out.x, out.y), CRadar::ms_RadarTrace[blipId].m_wScale, { (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255 }, mode);
 #else
 	CRadar::ShowRadarTrace(out.x, out.y, CRadar::ms_RadarTrace[blipId].m_wScale, (uint8)(color >> 24), (uint8)(color >> 16), (uint8)(color >> 8), 255);
 #endif
