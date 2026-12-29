@@ -187,6 +187,17 @@ StartThreatenedAnim(CPed *ped, AnimationId waitAnim, void *time)
 	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
 }
 
+static void
+StartWaitAnim(CPed *ped, AnimationId waitAnim, void *time)
+{
+	SetWaitTimer(ped, time);
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
+	animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -264,12 +275,7 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_PLAYANIM_CHAT:
 			if (waitAnim == ANIM_STD_NUM)
 				waitAnim = ANIM_STD_CHAT;
-			SetWaitTimer(this, time);
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
-			animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
+			StartWaitAnim(this, waitAnim, time);
 			break;
 		case WAITSTATE_FINISH_FLEE:
 			StandStillWithAnim(this, 2500, ANIM_STD_IDLE_TIRED);
