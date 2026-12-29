@@ -99,6 +99,14 @@ PullAtBurstTyre(uint16 wheelStatus, float &right, float contactSpeedFwd)
 	}
 }
 
+static void
+LowerAdhesion(CVehicle *veh, bool bAlreadySkidding, float &adhesion)
+{
+	adhesion *= CTimer::GetTimeStep();
+	if(bAlreadySkidding)
+		adhesion *= veh->pHandling->fTractionLoss;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -128,9 +136,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		bAlreadySkidding = true;
 	*wheelState = WHEEL_STATE_NORMAL;
 
-	adhesion *= CTimer::GetTimeStep();
-	if(bAlreadySkidding)
-		adhesion *= pHandling->fTractionLoss;
+	LowerAdhesion(this, bAlreadySkidding, adhesion);
 
 	// moving sideways
 	if(contactSpeedRight != 0.0f){
