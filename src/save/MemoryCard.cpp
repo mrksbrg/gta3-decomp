@@ -395,6 +395,17 @@ LoadPreferences(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
 }
 
+static void
+LoadDate(uint8 *&buf, CDate &date)
+{
+	ReadDataFromBufferPointer(buf, date.m_nSecond);
+	ReadDataFromBufferPointer(buf, date.m_nMinute);
+	ReadDataFromBufferPointer(buf, date.m_nHour);
+	ReadDataFromBufferPointer(buf, date.m_nDay);
+	ReadDataFromBufferPointer(buf, date.m_nMonth);
+	ReadDataFromBufferPointer(buf, date.m_nYear);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -454,12 +465,7 @@ CMemoryCard::LoadSavedGame(void)
 #else
 	ReadDataFromBufferPointer(buf, CMBlur::BlurOn);
 #endif
-	ReadDataFromBufferPointer(buf, date.m_nSecond);
-	ReadDataFromBufferPointer(buf, date.m_nMinute);
-	ReadDataFromBufferPointer(buf, date.m_nHour);
-	ReadDataFromBufferPointer(buf, date.m_nDay);
-	ReadDataFromBufferPointer(buf, date.m_nMonth);
-	ReadDataFromBufferPointer(buf, date.m_nYear);
+	LoadDate(buf, date);
 	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
 	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
 	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
