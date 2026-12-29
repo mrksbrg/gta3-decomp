@@ -1696,12 +1696,6 @@ WaitAMoment(void)
 	}
 }
 
-static void
-RememberSavedName(void)
-{
-	strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
-}
-
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1752,7 +1746,7 @@ CMemoryCard::SaveGame(void)
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
-		RememberSavedName();
+		strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
 		return false;
 	}
 	
@@ -1807,7 +1801,7 @@ CMemoryCard::SaveGame(void)
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
-		RememberSavedName();
+		strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
 		return false;
 	}
 	
@@ -1927,13 +1921,13 @@ CMemoryCard::SaveGame(void)
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
-		RememberSavedName();
+		strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
 		DoHackRoundSTUPIDSonyDateTimeStuff(CARD_ONE, ValidSaveName);
 		return false;
 	}
 	
 	DoHackRoundSTUPIDSonyDateTimeStuff(CARD_ONE, ValidSaveName);
-	RememberSavedName();
+	strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
 	return true;
 }
 
