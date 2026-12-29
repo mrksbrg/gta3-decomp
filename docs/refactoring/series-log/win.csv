@@ -119,4 +119,4 @@ win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27
 win-335,src/audio/AudioEntities.cpp,function DestroyGameCreatedEntity,2026-12-29 19:30,8859d0431b,9.68,1,2026-12-29 19:31,25979a622b,10.0,kept
 win-336,src/weapons/ExplosionUpdate.cpp,function CExplosion::DoEffectsOfType,2026-12-29 19:32,01beda10bc,9.66,0,2026-12-29 19:33,9f0959f31c,9.66,undone
 win-337,src/renderer/EntityLights.cpp,function FindLightState,2026-12-29 19:34,00839d7121,9.44,1,2026-12-29 19:35,fc45ddbcea,9.68,kept
-win-338,src/core/FrontendOptionValues.cpp,function ChangeValueOfOption,2026-12-29 19:36,2c8558a4c7,9.36,,,,,open
+win-338,src/core/FrontendOptionValues.cpp,function ChangeValueOfOption,2026-12-29 19:36,2c8558a4c7,9.36,1,2026-12-29 19:38,82e0c58167,9.68,kept
