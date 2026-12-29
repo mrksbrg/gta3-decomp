@@ -467,6 +467,12 @@ CanCarAppearAt(const CVector &spawnPosition, const CVector &vecTargetPos)
 	return true;
 }
 
+static void
+SetDirectionOfCar(CAutomobile *pVehicle, int32 curNodeId, int32 nextNodeId)
+{
+	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -521,7 +527,7 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
 	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
 	positionBetweenNodes = FitCarBetweenNodes(pVehicle, distanceBetweenNodes, positionBetweenNodes);
-	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
+	SetDirectionOfCar(pVehicle, curNodeId, nextNodeId);
 	if (pCurNode->numLinks == 1){
 		/* Do not create vehicle if there is nowhere to go. */
 		delete pVehicle;
