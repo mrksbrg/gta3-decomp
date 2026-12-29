@@ -334,6 +334,27 @@ AddInnerCorner(CVector *List, CVector *Texture, const ShadowCorner &corner, int3
 	}
 }
 
+static void
+AddCornerOnWayOut(CVector *List, CVector *Texture, const ShadowCorner &corner, int32 &numVerts)
+{
+	switch ( corner.vertType3 )
+	{
+		case 1:
+		{
+			float prevcp = CrossProduct2D(CVector2D(List[corner.in-1]) - corner.start, corner.dist);
+
+			float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(corner.cp));
+			float Compl = 1.0f - Scale;
+
+			int32 out = numVerts++ + corner.firstOut;
+
+			MixShadowVertices(List, Texture, { out, corner.in, Compl, Scale });
+			
+			break;
+		}
+	}
+}
+
 // Keeps the part of the shadow on the inner side of an edge of the triangle
 static int32
 ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 numVertsIn)
@@ -356,22 +377,7 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 		}
 		else
 		{
-			switch ( vertType3 )
-			{
-				case 1:
-				{
-					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-					float Compl = 1.0f - Scale;
-
-					int32 out = numVerts++ + edge.firstOut;
-
-					MixShadowVertices(List, Texture, { out, in, Compl, Scale });
-					
-					break;
-				}
-			}
+			AddCornerOnWayOut(List, Texture, { in, cp, vertType3, start, dist, edge.firstOut }, numVerts);
 
 			vertType3 = 2;
 		}
