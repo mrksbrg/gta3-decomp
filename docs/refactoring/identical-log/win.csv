@@ -135,3 +135,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
 2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-29,,E,CPed::KillOnFoot,src/peds/PedKillObjective.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,R,CheckForPedsOnGroundToAttack,src/peds/PedOnGround.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/ShadowsCast.cpp:293 is outside functions and no plain declaration: struct ShadowCorner
+2026-12-29,,V,ClipShadowAtEdge,src/renderer/ShadowsCast.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/ShadowsCast.cpp: ClipShadowAtEdge differs
+2026-12-29,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CPlayerPed::FindWeaponLockOnTarget differs
