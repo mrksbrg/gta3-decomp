@@ -199,6 +199,16 @@ SlowDownSideways(CPed *ped, float speedMult)
 	ped->m_vecMoveSpeed.y *= speedMult;
 }
 
+static float
+GetBuoyancyLevel(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	return (ped->m_nPedState == PED_DEAD ? 1.5f : 1.3f);
+#else
+	return (ped->m_nPedState == PED_DEAD ? 1.8f : 1.1f);
+#endif
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -215,11 +225,7 @@ CPed::ProcessBuoyancy(void)
 	CVector buoyancyPoint;
 	CVector buoyancyImpulse;
 
-#ifndef VC_PED_PORTS
-	float buoyancyLevel = (m_nPedState == PED_DEAD ? 1.5f : 1.3f);
-#else
-	float buoyancyLevel = (m_nPedState == PED_DEAD ? 1.8f : 1.1f);
-#endif
+	float buoyancyLevel = GetBuoyancyLevel(this);
 
 	if (mod_Buoyancy.ProcessBuoyancy(this, GRAVITY * m_fMass * buoyancyLevel, &buoyancyPoint, &buoyancyImpulse)) {
 		bTouchingWater = true;
