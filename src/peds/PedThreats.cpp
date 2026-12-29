@@ -56,23 +56,26 @@ CPed::OurPedCanSeeThisOne(CEntity *target)
 	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), colpoint, ent, true, false, false, false, false, false);
 }
 
-static uint32
-FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+struct ClosestThreat
 {
-	float closestPedDist = 60.0f;
-	uint32 flagsOfNearPed = 0;
+	float dist;
+	uint32 flags;
+	CPed *ped;
+};
 
-	CPed *pedToFearFrom = nil;
 #ifndef VC_PED_PORTS
+static void
+LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
+{
 	for (int i = 0; i < ped->m_numNearPeds; i++) {
 		if (ped->CharCreatedBy != RANDOM_CHAR || ped->m_nearPeds[i]->CharCreatedBy != MISSION_CHAR || ped->m_nearPeds[i]->IsPlayer()) {
 			CPed *nearPed = ped->m_nearPeds[i];
 
 			// BUG: WTF Rockstar?! Putting this here will result in returning the flags of farthest ped to us, since m_nearPeds is sorted by distance.
 			// Fixed at the bottom of the function.
-			flagsOfNearPed = CPedType::GetFlag(nearPed->m_nPedType);
+			threat.flags = CPedType::GetFlag(nearPed->m_nPedType);
 
-			if (flagsOfNearPed & fearFlags) {
+			if (threat.flags & fearFlags) {
 				if (nearPed->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
 					// FIX: Taken from VC
 #ifdef FIX_BUGS
@@ -80,14 +83,23 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 #else
 					float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-					if (sq(closestPedDist) > nearPedDistSqr) {
-						closestPedDist = Sqrt(nearPedDistSqr);
-						pedToFearFrom = ped->m_nearPeds[i];
+					if (sq(threat.dist) > nearPedDistSqr) {
+						threat.dist = Sqrt(nearPedDistSqr);
+						threat.ped = ped->m_nearPeds[i];
 					}
 				}
 			}
 		}
 	}
+}
+#endif
+
+static uint32
+FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos)
+{
+	ClosestThreat threat = { 60.0f, 0, nil };
+#ifndef VC_PED_PORTS
+	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
 #else
 	bool weSawOurEnemy = false;
 	bool weMaySeeOurEnemy = false;
@@ -100,9 +112,9 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 			}
 
 			// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
-			flagsOfNearPed = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
+			threat.flags = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
 
-			if (flagsOfNearPed & fearFlags) {
+			if (threat.flags & fearFlags) {
 				if (ped->m_nearPeds[i]->m_fHealth > 0.0f) {
 
 					// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
@@ -114,16 +126,16 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 								if (sq(closestEnemyDist) > enemyDistSqr) {
 									float enemyDist = Sqrt(enemyDistSqr);
 									weSawOurEnemy = true;
-									closestPedDist = enemyDist;
+									threat.dist = enemyDist;
 									closestEnemyDist = enemyDist;
-									pedToFearFrom = ped->m_nearPeds[i];
+									threat.ped = ped->m_nearPeds[i];
 								}
 							}
 						} else {
 							float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-							if (sq(closestPedDist) > nearPedDistSqr && !weSawOurEnemy) {
-								closestPedDist = Sqrt(nearPedDistSqr);
-								pedToFearFrom = ped->m_nearPeds[i];
+							if (sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy) {
+								threat.dist = Sqrt(nearPedDistSqr);
+								threat.ped = ped->m_nearPeds[i];
 							}
 						}
 					} else if (!weSawOurEnemy) {
@@ -142,16 +154,16 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 									if (sq(closestEnemyDist) > enemyDistSqr) {
 										float enemyDist = Sqrt(enemyDistSqr);
 										weMaySeeOurEnemy = true;
-										closestPedDist = enemyDist;
+										threat.dist = enemyDist;
 										closestEnemyDist = enemyDist;
-										pedToFearFrom = ped->m_nearPeds[i];
+										threat.ped = ped->m_nearPeds[i];
 									}
 								} else if (!nearPed->GetWeapon()->IsTypeMelee() && !weMaySeeOurEnemy) {
 									float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-									if (sq(closestPedDist) > nearPedDistSqr) {
+									if (sq(threat.dist) > nearPedDistSqr) {
 										weMaySeeOurEnemy = true;
-										closestPedDist = Sqrt(nearPedDistSqr);
-										pedToFearFrom = ped->m_nearPeds[i];
+										threat.dist = Sqrt(nearPedDistSqr);
+										threat.ped = ped->m_nearPeds[i];
 									}
 								}
 							}
@@ -173,8 +185,8 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 		if (driver) {
 
 			// BUG: Same bug as above. Fixed at the bottom of function.
-			flagsOfNearPed = CPedType::GetFlag(driver->m_nPedType);
-			if (flagsOfNearPed & fearFlags) {
+			threat.flags = CPedType::GetFlag(driver->m_nPedType);
+			if (threat.flags & fearFlags) {
 				if (driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver)) {
 					// FIX: Taken from VC
 #ifdef FIX_BUGS
@@ -182,26 +194,26 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 #else
 					float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-					if (sq(closestPedDist) > driverDistSqr) {
-						closestPedDist = Sqrt(driverDistSqr);
-						pedToFearFrom = nearVeh->pDriver;
+					if (sq(threat.dist) > driverDistSqr) {
+						threat.dist = Sqrt(driverDistSqr);
+						threat.ped = nearVeh->pDriver;
 					}
 				}
 			}
 		}
 	}
-	ped->m_threatEntity = pedToFearFrom;
+	ped->m_threatEntity = threat.ped;
 	if (ped->m_threatEntity)
 		ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);
 
 #ifdef FIX_BUGS
-	if (pedToFearFrom)
-		flagsOfNearPed = CPedType::GetFlag(((CPed*)ped->m_threatEntity)->m_nPedType);
+	if (threat.ped)
+		threat.flags = CPedType::GetFlag(((CPed*)ped->m_threatEntity)->m_nPedType);
 	else
-		flagsOfNearPed = 0;
+		threat.flags = 0;
 #endif
 
-	return flagsOfNearPed;
+	return threat.flags;
 }
 
 uint32
