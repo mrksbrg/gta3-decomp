@@ -375,7 +375,6 @@ LookBehindInCar(CPed *ped, CAnimBlendAssociation *lbAssoc)
 	}
 }
 
-// returns true when the ped is to be removed
 static bool
 HasToLookAhead(CPed *ped, CAnimBlendAssociation *driveByAssoc)
 {
@@ -388,6 +387,7 @@ HasNotSatDown(CAnimBlendAssociation *sitAssoc)
 	return !sitAssoc || sitAssoc->blendAmount < 1.0f;
 }
 
+// returns true when the ped is to be removed
 static bool
 DriveInCar(CPed *ped)
 {
