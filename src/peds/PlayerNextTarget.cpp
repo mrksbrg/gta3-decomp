@@ -29,6 +29,16 @@ IsOtherTarget(CPlayerPed *player, CPed *pedToCheck, CEntity *previousTarget)
 	return pedToCheck && pedToCheck != FindPlayerPed() && pedToCheck != previousTarget && CanBeTarget(player, pedToCheck);
 }
 
+static void
+EvaluateNeighbouringObjects(CPlayerPed *player, const TargetSearch &search, bool lookToLeft)
+{
+	for (int i = 0; i < ARRAY_SIZE(player->m_nTargettableObjects); i++) {
+		CObject *obj = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
+		if (obj)
+			player->EvaluateNeighbouringTarget(obj, search, lookToLeft);
+	}
+}
+
 bool
 CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
 {
@@ -51,11 +61,7 @@ CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
 				weaponRange, referenceBeta }, lookToLeft);
 		}
 	}
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateNeighbouringTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, lookToLeft);
-	}
+	EvaluateNeighbouringObjects(this, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, lookToLeft);
 	if (!nextTarget)
 		return false;
 
