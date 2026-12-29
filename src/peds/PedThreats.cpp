@@ -63,13 +63,13 @@ struct ClosestThreat
 	CPed *ped;
 };
 
-#ifndef VC_PED_PORTS
 static bool
 IsNoThreatTo(CPed *ped, CPed *nearPed)
 {
 	return ped->CharCreatedBy == RANDOM_CHAR && nearPed->CharCreatedBy == MISSION_CHAR && !nearPed->IsPlayer();
 }
 
+#ifndef VC_PED_PORTS
 static void
 LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
@@ -113,9 +113,8 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 		return;
 
 	for (int i = 0; i < ped->m_numNearPeds; ++i) {
-		if (ped->CharCreatedBy == RANDOM_CHAR && ped->m_nearPeds[i]->CharCreatedBy == MISSION_CHAR && !ped->m_nearPeds[i]->IsPlayer()) {
-				continue;
-		}
+		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
+			continue;
 
 		// BUG: Explained at the same occurence of this bug above. Fixed at the bottom of the function.
 		threat.flags = CPedType::GetFlag(ped->m_nearPeds[i]->m_nPedType);
