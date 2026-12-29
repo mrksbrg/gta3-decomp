@@ -111,13 +111,21 @@ IsAliveAndFeared(CPed *nearPed, uint32 flags, int fearFlags)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsTimeToLookForEnemies(CPed *ped)
+{
+	return (CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4;
+}
+#endif
+
+#ifdef VC_PED_PORTS
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
 	bool weSawOurEnemy = false;
 	bool weMaySeeOurEnemy = false;
 	float closestEnemyDist = 60.0f;
-	if (!((CTimer::GetFrameCounter() + (uint8)ped->m_randomSeed + 16) & 4))
+	if (!IsTimeToLookForEnemies(ped))
 		return;
 
 	for (int i = 0; i < ped->m_numNearPeds; ++i) {
