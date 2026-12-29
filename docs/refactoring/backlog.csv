@@ -156,7 +156,7 @@ G117a,src/audio/PolRadioChannel.cpp,lap2,3,3.54,230,0.58
 G117b,src/audio/PolRadioSuspect.cpp,lap2,3,3.54,324,0.58
 G118,src/vehicles/Heli.cpp,lap2,3,3.56,1070,0.45
 G118a,src/vehicles/HeliRender.cpp,lap2,3,3.56,262,0.45
-G119,src/text/Messages.cpp,lap2,3,3.58,817,0.42
+G119,src/text/Messages.cpp,win,3,3.58,817,0.42
 G119a,src/text/MessageNumbers.cpp,win,3,3.58,220,0.42
 G119b,src/text/MessageText.cpp,win,3,3.58,128,0.42
 G119c,src/text/MessageInsert.cpp,win,3,3.58,161,0.42
@@ -238,7 +238,7 @@ G169,src/skel/crossplatform.cpp,mac,4,6.08,425,0.00
 G170,src/control/Phones.cpp,lap2,4,6.40,497,0.28
 G171,src/renderer/Credits.cpp,win,4,7.09,518,0.02
 G172,src/core/MenuScreensCustom.cpp,win,4,7.29,936,0.00
-G173,src/text/Pager.cpp,lap2,4,7.32,184,0.15
+G173,src/text/Pager.cpp,win,4,7.32,184,0.15
 G174,src/control/ScriptDebug.cpp,lap2,4,7.39,1441,0.06
 G175,src/control/Record.cpp,lap2,4,7.48,529,0.12
 G176,src/audio/eax/eax-util.cpp,lap2,4,7.78,706,0.00

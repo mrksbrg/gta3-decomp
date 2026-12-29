@@ -67,12 +67,12 @@ RememberFirstBriefMessage()
 	if (CMessages::BriefMessages[0].m_pText != nil)
 		CMessages::AddToPreviousBriefArray(
 			CMessages::BriefMessages[0].m_pText,
-			CMessages::BriefMessages[0].m_nNumber[0],
+			{ CMessages::BriefMessages[0].m_nNumber[0],
 			CMessages::BriefMessages[0].m_nNumber[1],
 			CMessages::BriefMessages[0].m_nNumber[2],
 			CMessages::BriefMessages[0].m_nNumber[3],
 			CMessages::BriefMessages[0].m_nNumber[4],
-			CMessages::BriefMessages[0].m_nNumber[5],
+			CMessages::BriefMessages[0].m_nNumber[5] },
 			CMessages::BriefMessages[0].m_pString);
 }
 
