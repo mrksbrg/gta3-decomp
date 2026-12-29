@@ -559,10 +559,30 @@ FindPictureOfPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
 	}
 }
 
-static void
-FindPictureOfPage(CMenuManager *menuManager, eMenuSprites &currentSprite, eMenuSprites &previousSprite)
+void
+CMenuManager::DrawFrontEndNormal()
 {
-	switch (menuManager->m_nCurrScreen) {
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+
+	LoadSplash(nil);
+	
+	eMenuSprites previousSprite;
+	if (m_nMenuFadeAlpha < 255) {
+		FindPictureOfPageBefore(this, previousSprite);
+		
+		if (m_nPrevScreen == m_nCurrScreen)
+			CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255 - m_nMenuFadeAlpha));
+		else
+			m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - m_nMenuFadeAlpha));
+	}
+
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+
+	eMenuSprites currentSprite = MENUSPRITE_MAINMENU; // actually uninitialized
+	switch (m_nCurrScreen) {
 		case MENUPAGE_STATS:
 		case MENUPAGE_START_MENU:
 		case MENUPAGE_PAUSE_MENU:
@@ -600,39 +620,13 @@ FindPictureOfPage(CMenuManager *menuManager, eMenuSprites &currentSprite, eMenuS
 			break;
 #ifdef CUSTOM_FRONTEND_OPTIONS
 		default:
-			CCustomScreenLayout *custom = aScreens[menuManager->m_nCurrScreen].layout;
+			CCustomScreenLayout *custom = aScreens[m_nCurrScreen].layout;
 			if (custom) {
 				previousSprite = custom->sprite;
 			}
 			break;
 #endif
 	}
-}
-
-void
-CMenuManager::DrawFrontEndNormal()
-{
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-
-	LoadSplash(nil);
-	
-	eMenuSprites previousSprite;
-	if (m_nMenuFadeAlpha < 255) {
-		FindPictureOfPageBefore(this, previousSprite);
-		
-		if (m_nPrevScreen == m_nCurrScreen)
-			CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255 - m_nMenuFadeAlpha));
-		else
-			m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - m_nMenuFadeAlpha));
-	}
-
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-
-	eMenuSprites currentSprite = MENUSPRITE_MAINMENU; // actually uninitialized
-	FindPictureOfPage(this, currentSprite, previousSprite);
 
 	DrawCurrentPage(this, currentSprite);
 
