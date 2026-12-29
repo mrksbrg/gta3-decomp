@@ -25,23 +25,31 @@
 #include "Zones.h"
 #include "Cranes.h"
 
+struct tKnownFormation
+{
+	eFormation formation;
+};
+
+static const tKnownFormation aKnownFormations[] = {
+	{ FORMATION_REAR },
+	{ FORMATION_REAR_LEFT },
+	{ FORMATION_REAR_RIGHT },
+	{ FORMATION_FRONT_LEFT },
+	{ FORMATION_FRONT_RIGHT },
+	{ FORMATION_LEFT },
+	{ FORMATION_RIGHT },
+	{ FORMATION_FRONT },
+};
+
 static void
 CheckFormation(CPed *ped)
 {
-	switch (ped->m_pedFormation) {
-		case FORMATION_REAR:
-		case FORMATION_REAR_LEFT:
-		case FORMATION_REAR_RIGHT:
-		case FORMATION_FRONT_LEFT:
-		case FORMATION_FRONT_RIGHT:
-		case FORMATION_LEFT:
-		case FORMATION_RIGHT:
-		case FORMATION_FRONT:
-			break;
-		default:
-			Error("Unknown formation type, PedAI.cpp");
-			break;
+	for (const tKnownFormation &known : aKnownFormations) {
+		if (known.formation == ped->m_pedFormation)
+			return;
 	}
+
+	Error("Unknown formation type, PedAI.cpp");
 }
 
 void
