@@ -1706,6 +1706,42 @@ DrawCurrentTabText(CMenuManager *menu)
 	}
 }
 
+static void
+DrawTabTexts(CMenuManager *menu)
+{
+	/* Draw tab button texts */
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X), Y(BUTTONTAB_TEXT_SIZE_Y));
+	CFont::SetPropOn();
+	CFont::SetCentreOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(40.0f)); // 600.0f
+
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		{
+			CFont::SetColor(CRGBA(16, 16, 16, menu->m_someAlpha));
+			DrawAllTabTexts(menu);
+
+			break;
+		}
+
+		case PAGESTATE_HIGHLIGHTED:
+		case PAGESTATE_SELECTED:
+		{
+			CFont::SetColor(CRGBA(16, 16, 16, menu->m_someAlpha));
+			DrawCurrentTabText(menu);
+
+			break;
+		}
+	}
+
+	CFont::DrawFonts();
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1812,37 +1848,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawControllerButtons(this);
 
-	/* Draw tab button texts */
-	CFont::SetFontStyle(FONT_BANK);
-	CFont::SetBackgroundOff();
-	CFont::SetScale(X(BUTTONTAB_TEXT_SIZE_X), Y(BUTTONTAB_TEXT_SIZE_Y));
-	CFont::SetPropOn();
-	CFont::SetCentreOn();
-	CFont::SetRightJustifyOff();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(FR(40.0f)); // 600.0f
-
-	switch ( m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		{
-			CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-			DrawAllTabTexts(this);
-
-			break;
-		}
-
-		case PAGESTATE_HIGHLIGHTED:
-		case PAGESTATE_SELECTED:
-		{
-			CFont::SetColor(CRGBA(16, 16, 16, m_someAlpha));
-			DrawCurrentTabText(this);
-
-			break;
-		}
-	}
-
-	CFont::DrawFonts();
+	DrawTabTexts(this);
 
 	pActiveMenuPage = nil;
 	switch(m_currentPage)
