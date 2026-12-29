@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 706 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 714 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -124,6 +124,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
 - risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
+- risk 8: `cAudioManager::ProcessPornCinema`, `cAudioManager::QueuePornCinemaSamples` in `AudioLogicScriptPlaces.cpp`, 637fa92865
 - risk 8: `cMusicManager::ServiceGameMode`, `CountDownRetuning` in `MusicInGame.cpp`, b2df932dab
 - risk 7: `cPedComments::Process`, `SetReverbOfPedComment` in `AudioLogicPedCommentPlay.cpp`, 4a4e1cb5bd
 - risk 7: `cAudioManager::ProcessPlayersVehicleEngine`, `PlaceAccelChannel` in `AudioLogicVehicleEngine.cpp`, 0d8b8f590e
@@ -537,6 +538,7 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 10: `EditModifierKeys` in `PadEdit.cpp`, 2df7e7b7ec
 - risk 10: `EditArrowKeys` in `PadEdit.cpp`, 99023064c9
 - risk 10: `EditShiftAndCtrlKeys` in `PadEdit.cpp`, ba4c357c90
+- risk 9: `CMenuManager::DoActionOfOption`, `HasUsableSlot` in `FrontendOptionActions.cpp`, b3480fa317
 - risk 8: `CMenuManager::ThingsToDoBeforeGoingBack`, `RestoreUnsavedSettings` in `FrontendButtons.cpp`, ce84c47b49
 - risk 5: `CControllerConfigManager::LoadSettings`, `IsSkippedAction` in `ControllerConfig.cpp`, 1d13d12461
 - risk 5: `CMenuManager::SwitchMenuOnAndOff`, `CloseMenu` in `FrontendProcess.cpp`, 86d22218ec
@@ -578,6 +580,9 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
 - risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
+- risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
+- risk 0: `GoOnAfterCollision` in `PedCollisions.cpp`, 1b5b9ea108
+- risk 0: `HitPlayerWithCar`, `GetSpeedTowardsPed` in `PedCollisions.cpp`, 707228b9d1
 
 ## 13. The camera
 
@@ -655,7 +660,50 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 11: `CreateTxdImageForVideoCard`, `ReportMissingTxdImage` in `TexRead.cpp`, a34a5b1312
 - risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
 
-## 15. The player on foot
+## 15. Driving and damage
+
+Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, drive into water, over people and into walls until doors, bonnet and bumpers fall off, until it burns and explodes. Lose a wheel, use horn and siren.
+
+- risk 33: `CAutomobile::ProcessBuoyancy`, `SplashIntoWater` in `CarBuoyancy.cpp`, ad1bc3c2ac, compared only by eye
+- risk 24: `CAutomobile::ProcessBuoyancy`, `DrownPed` in `CarBuoyancy.cpp`, 85e325199d, compared only by eye
+- risk 23: `CAutomobile::ProcessControl`, `CAutomobile::JumpWhenHornSounds` in `CarUpdate.cpp`, db23a7025f
+- risk 23: `CVehicle::FlyingControl`, `CVehicle::FlyPlane` in `VehicleFlying.cpp`, 2f301b3061
+- risk 15: `CAutomobile::PreRender`, `SmokeFromMiddleWheel` in `CarPreRender.cpp`, 3d1620de19
+- risk 12: `MoveCarByPhysics`, `RollFrontWheelsOnGround` in `CarUpdatePhysics.cpp`, efa0978b51
+- risk 11: `ShakeBySurface`, `ShakeAtLeast` in `CarUpdateWheels.cpp`, e141a0d28f
+- risk 11: `CVehicle::FlyingControl`, `CVehicle::FlyDodoPlane` in `VehicleFlying.cpp`, 5f7d0f2136
+- risk 8: `MoveCarByPhysics`, `ControlFlying` in `CarUpdatePhysics.cpp`, ad8224ebb0
+- risk 8: `CVehicle::FlyPlane`, `FindRollOfPlane` in `VehicleFlying.cpp`, 1a1eb87978
+- risk 8: `CVehicle::FlyPlane`, `LimitLift` in `VehicleFlying.cpp`, c0aacb5b38
+- risk 7: `CAutomobile::PreRender`, `ShowLights` in `CarPreRender.cpp`, 12f2bf1e0d
+- risk 4: `CAutomobile::ProcessBuoyancy`, `DrownOccupants` in `CarBuoyancy.cpp`, 2504da616a
+- risk 4: `CAutomobile::JumpWhenHornSounds`, `ShouldJumpWithHorn` in `CarUpdateCheat.cpp`, c57f9b61ad
+- risk 4: `SpinRearWheelsInAir`, `SpinRearWheelInAir` in `CarUpdatePhysics.cpp`, 351bdc4a54
+- risk 4: `SpinFrontWheelsInAir`, `SpinFrontWheelInAir` in `CarUpdatePhysics.cpp`, d9dbff8b25
+- risk 4: `CVehicle::RemovePassenger`, `RemovePassengerFromSeats` in `VehicleOccupants.cpp`, c27f15ca97
+- risk 3: `ShowBrakeAndReversingLights`, `ShowLights`, `FindBothLights` in `CarLights.cpp`, ff9c6f19b6
+- risk 2: `CVehicle::FlyPlane`, `FindYawOfPlane` in `VehicleFlying.cpp`, 1497cc087c
+- risk 2: `CVehicle::FlyPlane`, `FindLiftOfPlane` in `VehicleFlying.cpp`, acbb7943b5
+- risk 1: `FindPedalOfPlane`, `IsFastEnoughToFly` in `VehicleFlying.cpp`, 7207124297
+- risk 0: `IsOneOf`, `ShakeBySurface` in `CarUpdateWheels.cpp`, 17eb76af32
+- risk 0: `CVehicle::UsesSiren` in `Vehicle.cpp`, 19911dea89
+- risk 0: `CVehicle::IsVehicleNormal` in `VehicleAccess.cpp`, 1660e6c3f8
+
+## 16. Weapons
+
+Shoot every weapon at people, cars, walls, water and glass, from near and far, from a car, and with the sniper rifle. Throw grenades and Molotov cocktails, fire a rocket, and burn things with the flamethrower.
+
+- risk 31: `InflictMeleeDamage`, `HurtVictim` in `WeaponMelee.cpp`, d5bb605814, compared only by eye
+- risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionAdd.cpp`, c328cb3127, compared only by eye
+- risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionUpdate.cpp`, c328cb3127, compared only by eye
+- risk 16: `CBulletInfo::Update`, `PlaySoundOfBulletHit` in `BulletInfo.cpp`, 879a3a1aa9
+- risk 14: `CWeapon::FireInstantHitFromCar`, `PlaySoundOfHit` in `WeaponCar.cpp`, d59f220ec7
+- risk 13: `CWeapon::FireMelee`, `KnockDownVictim` in `WeaponMelee.cpp`, e0f1729c38
+- risk 2: `CExplosion::TestForExplosionInArea`, `IsOutsideOfMapArea` in `Explosion.cpp`, a1972fec67
+- risk 2: `CExplosion::TestForExplosionInArea`, `CExplosion::IsOverOrOfOtherType` in `Explosion.cpp`, ce3b344055
+- risk 2: `CWeapon::DoBulletImpact`, `HitVictim` in `WeaponImpact.cpp`, a54924375f
+
+## 17. The player on foot
 
 Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
 
@@ -663,14 +711,14 @@ Walk, run until out of breath, jump, aim, shoot, change weapons, look around in 
 - risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
 - risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
 
-## 16. The radar
+## 18. The radar
 
 Drive with a goal on the radar at its edge and above and below you, set a marker, turn on the spot, and look at the map in the menu.
 
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `RadarMarkers.cpp`, d16f0000dc, compared only by eye
 - risk 27: `PlaceCarMarker`, `PlacePedMarker`, `PlaceObjectMarker`, `C3dMarkers::PlaceMarker` in `RadarMarkers.cpp`, a80ba4e9d8, compared only by eye
 
-## 17. Traffic and police cars
+## 19. Traffic and police cars
 
 Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
 
@@ -689,7 +737,7 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
 - risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
 
-## 18. Cranes
+## 20. Cranes
 
 Bring a car to the crane in Portland harbour (emergency vehicles) and to the military crane, and watch the junk yard's crane crush a car.
 
@@ -698,7 +746,7 @@ Bring a car to the crane in Portland harbour (emergency vehicles) and to the mil
 - risk 29: `CCrane::FindParametersForTarget`, `ReachForVehicle`, `CCranes::ActivateCrane` in `Cranes.cpp`, 56aaa938c9, compared only by eye
 - risk 20: `CCrane::Update`, `LookForCarToPickUp` in `CraneUpdate.cpp`, cc7d64e57a
 
-## 19. Helicopters
+## 21. Helicopters
 
 Get three to six stars, let the police helicopter find you with its light and shoot it down. Do the missions with a helicopter (the Catalina ones at the end).
 
@@ -708,7 +756,7 @@ Get three to six stars, let the police helicopter find you with its light and sh
 - risk 16: `CHeli::ProcessControl`, `ChangeTargetOffset` in `Heli.cpp`, dac96be77f
 - risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
 
-## 20. The replay
+## 22. The replay
 
 Press F1 and F3 in a car, in a boat, on foot and while something explodes, and watch it to its end.
 
@@ -721,7 +769,7 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 - risk 1: `CReplay::FindFirstFocusCoordinate`, `CReplay::FindFocusInBuffer` in `ReplayStart.cpp`, 0f67115724
 - risk 0: `CReplay::FindOldestBuffer`, `CReplay::HasReplayData` in `ReplayStart.cpp`, 6778ff2c7b
 
-## 21. How people move
+## 23. How people move
 
 Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
 
@@ -729,53 +777,13 @@ Look at people who walk, run, fight, fall, sit in cars and get up, and at a cuts
 - risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
 - risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
 
-## 22. Weapons
-
-Shoot every weapon at people, cars, walls, water and glass, from near and far, from a car, and with the sniper rifle. Throw grenades and Molotov cocktails, fire a rocket, and burn things with the flamethrower.
-
-- risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionAdd.cpp`, c328cb3127, compared only by eye
-- risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionUpdate.cpp`, c328cb3127, compared only by eye
-- risk 16: `CBulletInfo::Update`, `PlaySoundOfBulletHit` in `BulletInfo.cpp`, 879a3a1aa9
-- risk 14: `CWeapon::FireInstantHitFromCar`, `PlaySoundOfHit` in `WeaponCar.cpp`, d59f220ec7
-- risk 13: `CWeapon::FireMelee`, `KnockDownVictim` in `WeaponMelee.cpp`, e0f1729c38
-- risk 2: `CExplosion::TestForExplosionInArea`, `IsOutsideOfMapArea` in `Explosion.cpp`, a1972fec67
-- risk 2: `CExplosion::TestForExplosionInArea`, `CExplosion::IsOverOrOfOtherType` in `Explosion.cpp`, ce3b344055
-- risk 2: `CWeapon::DoBulletImpact`, `HitVictim` in `WeaponImpact.cpp`, a54924375f
-
-## 23. People appear and disappear
+## 24. People appear and disappear
 
 Drive fast through all three islands by day and by night, turn round often, and go into gang territory.
 
 - risk 25: `CPathFind::GeneratePedCreationCoors`, `CPopulation::AddToPopulation` in `PopulationAdd.cpp`, 0be1b5d073, compared only by eye
 - risk 4: `CPopulation::ManagePopulation`, `IsPedFarAway` in `PopulationManage.cpp`, f1eaa9c140
 - risk 1: `CPopulation::AddToPopulation`, `ChoosePed` in `PopulationAdd.cpp`, 840c58539a
-
-## 24. Driving and damage
-
-Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, drive into water, over people and into walls until doors, bonnet and bumpers fall off, until it burns and explodes. Lose a wheel, use horn and siren.
-
-- risk 24: `CAutomobile::ProcessBuoyancy`, `DrownPed` in `CarBuoyancy.cpp`, 85e325199d, compared only by eye
-- risk 23: `CAutomobile::ProcessControl`, `CAutomobile::JumpWhenHornSounds` in `CarUpdate.cpp`, db23a7025f
-- risk 23: `CVehicle::FlyingControl`, `CVehicle::FlyPlane` in `VehicleFlying.cpp`, 2f301b3061
-- risk 15: `CAutomobile::PreRender`, `SmokeFromMiddleWheel` in `CarPreRender.cpp`, 3d1620de19
-- risk 12: `MoveCarByPhysics`, `RollFrontWheelsOnGround` in `CarUpdatePhysics.cpp`, efa0978b51
-- risk 11: `ShakeBySurface`, `ShakeAtLeast` in `CarUpdateWheels.cpp`, e141a0d28f
-- risk 11: `CVehicle::FlyingControl`, `CVehicle::FlyDodoPlane` in `VehicleFlying.cpp`, 5f7d0f2136
-- risk 8: `MoveCarByPhysics`, `ControlFlying` in `CarUpdatePhysics.cpp`, ad8224ebb0
-- risk 8: `CVehicle::FlyPlane`, `FindRollOfPlane` in `VehicleFlying.cpp`, 1a1eb87978
-- risk 8: `CVehicle::FlyPlane`, `LimitLift` in `VehicleFlying.cpp`, c0aacb5b38
-- risk 7: `CAutomobile::PreRender`, `ShowLights` in `CarPreRender.cpp`, 12f2bf1e0d
-- risk 4: `CAutomobile::JumpWhenHornSounds`, `ShouldJumpWithHorn` in `CarUpdateCheat.cpp`, c57f9b61ad
-- risk 4: `SpinRearWheelsInAir`, `SpinRearWheelInAir` in `CarUpdatePhysics.cpp`, 351bdc4a54
-- risk 4: `SpinFrontWheelsInAir`, `SpinFrontWheelInAir` in `CarUpdatePhysics.cpp`, d9dbff8b25
-- risk 4: `CVehicle::RemovePassenger`, `RemovePassengerFromSeats` in `VehicleOccupants.cpp`, c27f15ca97
-- risk 3: `ShowBrakeAndReversingLights`, `ShowLights`, `FindBothLights` in `CarLights.cpp`, ff9c6f19b6
-- risk 2: `CVehicle::FlyPlane`, `FindYawOfPlane` in `VehicleFlying.cpp`, 1497cc087c
-- risk 2: `CVehicle::FlyPlane`, `FindLiftOfPlane` in `VehicleFlying.cpp`, acbb7943b5
-- risk 1: `FindPedalOfPlane`, `IsFastEnoughToFly` in `VehicleFlying.cpp`, 7207124297
-- risk 0: `IsOneOf`, `ShakeBySurface` in `CarUpdateWheels.cpp`, 17eb76af32
-- risk 0: `CVehicle::UsesSiren` in `Vehicle.cpp`, 19911dea89
-- risk 0: `CVehicle::IsVehicleNormal` in `VehicleAccess.cpp`, 1660e6c3f8
 
 ## 25. Text and signs on the screen
 
@@ -897,6 +905,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/CdStream_posix.cpp`, b3a1aefbd0: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 4dfc226df6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 9e5e5ebd79: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/vehicles/CarBuoyancy.cpp`, ad1bc3c2ac: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/sampman_miles.cpp`, 3d389eb517: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadMenu.cpp`, aff428f79d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadMenu.cpp`, f65d090880: the same in every #if branch, also in those that the played build leaves out (samewords.py)

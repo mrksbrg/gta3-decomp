@@ -22,6 +22,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-29 02:08 ROUND 55 PASSED, 188 of 188: 13 steps of lane win (E 11, A 2) on top of `campaign/win-54`, together with 70 of lane lap1; pushed as `campaign/win-55`. All 13 stay. New among the unproven steps: ad1bc3c2a, 2504da616 and 637fa9286, read by eye, and d5bb60581, whose words are the same (`logic.py`). Refused and left out: two in `Clouds.cpp` (scratch variables that the caller no longer hands over), two in `ParticleUpdate.cpp` and `CarBuoyancy.cpp` (the order of random numbers is not shown to stay), and several that brought no better score.
+- 2026-12-29 02:03 PASSED: campaign/lap1-13 at 544e36d70f and campaign/win-55 at 7b4362f34a, merged together with master 4c341cb04b, 188 of 188, the merged src/ is tree e62c3636bd5e13f1bf0cd0846dab126b4e56d03b
 - 2026-12-29 00:05 PASSED, round 53: campaign/win-53 at 61015660da29c09745aeb35a5a2db41a03ad5a91, merged with master 4c341cb04b00ed23e46621cac64c44ede6dcc86d, 188 of 188, the merged src/ is tree 38358482069e6b5977368b57caed06f8333f0ce1
 - 2026-12-25 11:40 PASSED TOGETHER: campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, campaign/mac-05 at c8659825fd6a971d87b274948fe6b8a26a4e9b83, campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17 and campaign/lap2-18 at 874db64eec33a6863e0e4e23adf7d48440f19a76, merged in this order with master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree 49ea6e94bdf9904462bb54d35608931c92d9da11. On the way, not played by itself: lap1-08 + mac-05 is tree b70739ab95828068c7ee0b1a9fb16eec56162b64, + win-02 is tree e2d480126ef9cc151d3d36883992e13aa3f471df. A merge of master into one of these branches needs no new round if its src/ holds nothing but these parts.
 - 2026-12-25 10:54 PASSED: campaign/win-02 at 45472512154f37b8de1a0a051ac2b17987c82f17, merged with campaign/lap1-08 at 7a4464beac849e9b0deae3d5b55a86523760c1de, which holds master 2401cf291b3e69df4e92ab766e6fff88bf363844, 142 of 142, the merged src/ is tree cc8754935121664eca5bb07f707167667d766468. It changes nothing on campaign/win-01, where the revert 016c392d stays
@@ -39,3 +41,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 |---|---|---|---|
 | `ec8bc39282a601906d978033084cf6ae71412738` | refactor(EmergencyPed): simplify CEmergencyPed::MedicAI | identical code, and the replay of 040e3381..6990df7f | passed: a run that differed once was blamed on it by mistake, see odd-runs.csv |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..61015660da29c09745aeb35a5a2db41a03ad5a91` | 140 commits | all 188 runs, merged with master only | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..7b4362f34acda1fd1575b179fd48d380132a35ba` | 217 commits | all 188 runs, merged with 544e36d70f | passed |
