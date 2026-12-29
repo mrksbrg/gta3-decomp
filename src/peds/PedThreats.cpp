@@ -64,11 +64,17 @@ struct ClosestThreat
 };
 
 #ifndef VC_PED_PORTS
+static bool
+IsNoThreatTo(CPed *ped, CPed *nearPed)
+{
+	return ped->CharCreatedBy == RANDOM_CHAR && nearPed->CharCreatedBy == MISSION_CHAR && !nearPed->IsPlayer();
+}
+
 static void
 LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
 	for (int i = 0; i < ped->m_numNearPeds; i++) {
-		if (ped->CharCreatedBy != RANDOM_CHAR || ped->m_nearPeds[i]->CharCreatedBy != MISSION_CHAR || ped->m_nearPeds[i]->IsPlayer()) {
+		if (!IsNoThreatTo(ped, ped->m_nearPeds[i])) {
 			CPed *nearPed = ped->m_nearPeds[i];
 
 			// BUG: WTF Rockstar?! Putting this here will result in returning the flags of farthest ped to us, since m_nearPeds is sorted by distance.
