@@ -216,6 +216,13 @@ EnterReachedVehicle(CPed *ped, CVehicle *vehToSeek)
 	}
 }
 
+static void
+RestoreObjectiveAndState(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -238,20 +245,17 @@ CPed::SeekCar(void)
 		} else {
 			if (vehToSeek->IsTrain()) {
 				if (vehToSeek->GetStatus() != STATUS_TRAIN_NOT_MOVING) {
-					RestorePreviousObjective();
-					RestorePreviousState();
+					RestoreObjectiveAndState(this);
 					return;
 				}
 				if (!GetNearestTrainDoor(vehToSeek, dest)) {
-					RestorePreviousObjective();
-					RestorePreviousState();
+					RestoreObjectiveAndState(this);
 					return;
 				}
 			} else {
 				if (!GetNearestPassengerDoor(vehToSeek, dest)) {
 					if (vehToSeek->m_nNumPassengers == vehToSeek->m_nNumMaxPassengers) {
-						RestorePreviousObjective();
-						RestorePreviousState();
+						RestoreObjectiveAndState(this);
 					} else {
 						SetMoveState(PEDMOVE_STILL);
 					}
