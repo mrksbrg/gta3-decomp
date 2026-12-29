@@ -573,44 +573,9 @@ SetUpControls(CMenuManager *menu)
 	MenuPage_Controls.ActivatePage();
 }
 
-void
-CMenuManager::InitialiseMenusOnce(void)
+static void
+SetUpAudio(CMenuManager *menu)
 {
-	if(m_bInitialised)
-		return;
-	m_bInitialised = true;
-
-	InitialiseChangedLanguageSettings();
-
-	// Normal menu
-	MenuPage_Stats.Initialise();
-	MenuPage_Briefs.Initialise();
-	MenuPage_SaveBasic.Initialise();
-	MenuPage_SaveNewGame.Initialise();
-	MenuPage_SaveLoadGame.Initialise();
-	MenuPage_SaveDeleteGame.Initialise();
-	MenuPage_Controls.Initialise();
-	MenuPage_Audio.Initialise();
-	MenuPage_Display.Initialise();
-	MenuPage_Language.Initialise();
-
-	// Save menu
-	MenuPageSaveZone_SaveGame.Initialise();
-	MenuPageSaveZone_SaveSlots.Initialise();
-	MenuPageSaveZone_SavedSuccessfully.Initialise();
-	MenuPageSaveZone_Message.Initialise();
-	MenuPageSaveZone_QuestionYesNo.Initialise();
-	MenuPageSaveZone_FormatCard.Initialise();
-	MenuPageSaveZone_ErrorFormat.Initialise();
-
-	SetUpStats();
-
-	SetUpLoadAndDelete();
-
-	SetUpBriefs();
-
-	SetUpControls(this);
-
 	/* Audio */
 
 	CVector2D audioOutputScale(X(0.49f), Y(0.63f));
@@ -660,56 +625,56 @@ CMenuManager::InitialiseMenusOnce(void)
 	movetab.left = 4;
 	movetab.down = 5;
 	movetab.up = 5;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO1], &movetab, 0.0f, Y(18.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO1], &movetab, 0.0f, Y(18.0f),
 		CVector2D(X(96.0f), YF(72.0f)), TriggerAudio_RadioStation, false);
 	movetab.right = 2;
 	movetab.left = 0;
 	movetab.down = 6;
 	movetab.up = 6;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO2], &movetab, X(106.0f), Y(20.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO2], &movetab, X(106.0f), Y(20.0f),
 		CVector2D(X(79.2f), YF(81.0f)), TriggerAudio_RadioStation, false);
 	movetab.right = 3;
 	movetab.left = 1;
 	movetab.down = 7;
 	movetab.up = 7;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO5], &movetab, X(210.0f), Y(20.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO5], &movetab, X(210.0f), Y(20.0f),
 		CVector2D(X(86.4f), YF(72.0f)), TriggerAudio_RadioStation, false);
 	movetab.right = 4;
 	movetab.left = 2;
 	movetab.down = 8;
 	movetab.up = 8;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO7], &movetab, X(324.0f), Y(5.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO7], &movetab, X(324.0f), Y(5.0f),
 		CVector2D(X(115.2f), YF(102.0f)), TriggerAudio_RadioStation, false);
 	movetab.right = 0;
 	movetab.left = 3;
 	movetab.down = 8;
 	movetab.up = 8;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO8], &movetab, X(446.0f), Y(5.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO8], &movetab, X(446.0f), Y(5.0f),
 		CVector2D(X(102.96f), YF(101.4f)), TriggerAudio_RadioStation, false);
 	// second row
 	movetab.right = 6;
 	movetab.left = 8;
 	movetab.down = 0;
 	movetab.up = 0;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO3], &movetab, X(60.0f), Y(96.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO3], &movetab, X(60.0f), Y(96.0f),
 		CVector2D(X(87.36f), YF(85.8f)), TriggerAudio_RadioStation, false);
 	movetab.right = 7;
 	movetab.left = 5;
 	movetab.down = 1;
 	movetab.up = 1;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO4], &movetab, X(130.0f), Y(72.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO4], &movetab, X(130.0f), Y(72.0f),
 		CVector2D(X(129.6f), YF(129.0f)), TriggerAudio_RadioStation, false);
 	movetab.right = 8;
 	movetab.left = 6;
 	movetab.down = 2;
 	movetab.up = 2;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO6], &movetab, X(284.0f), Y(108.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO6], &movetab, X(284.0f), Y(108.0f),
 		CVector2D(X(60.0f), YF(60.0f)), TriggerAudio_RadioStation, false);
 	movetab.right = 5;
 	movetab.left = 7;
 	movetab.down = 3;
 	movetab.up = 3;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO9], &movetab, X(404.0f), Y(85.0f),
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO9], &movetab, X(404.0f), Y(85.0f),
 		CVector2D(X(81.12f), YF(101.4f)), TriggerAudio_RadioStation, false);
 	movetab.right = 2;
 	movetab.left = 0;
@@ -718,7 +683,47 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPage_Audio.AddMenu(&MenuAudio_3, &movetab);
 	MenuPage_Audio.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Audio.ActivatePage();
+}
 
+void
+CMenuManager::InitialiseMenusOnce(void)
+{
+	if(m_bInitialised)
+		return;
+	m_bInitialised = true;
+
+	InitialiseChangedLanguageSettings();
+
+	// Normal menu
+	MenuPage_Stats.Initialise();
+	MenuPage_Briefs.Initialise();
+	MenuPage_SaveBasic.Initialise();
+	MenuPage_SaveNewGame.Initialise();
+	MenuPage_SaveLoadGame.Initialise();
+	MenuPage_SaveDeleteGame.Initialise();
+	MenuPage_Controls.Initialise();
+	MenuPage_Audio.Initialise();
+	MenuPage_Display.Initialise();
+	MenuPage_Language.Initialise();
+
+	// Save menu
+	MenuPageSaveZone_SaveGame.Initialise();
+	MenuPageSaveZone_SaveSlots.Initialise();
+	MenuPageSaveZone_SavedSuccessfully.Initialise();
+	MenuPageSaveZone_Message.Initialise();
+	MenuPageSaveZone_QuestionYesNo.Initialise();
+	MenuPageSaveZone_FormatCard.Initialise();
+	MenuPageSaveZone_ErrorFormat.Initialise();
+
+	SetUpStats();
+
+	SetUpLoadAndDelete();
+
+	SetUpBriefs();
+
+	SetUpControls(this);
+
+	SetUpAudio(this);
 
 	/* Display */
 
