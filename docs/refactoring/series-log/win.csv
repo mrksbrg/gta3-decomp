@@ -116,4 +116,4 @@ win-331,src/audio/AudioLogicPedTalkGang.cpp,function cAudioManager::GetDiabloTal
 win-332,src/objects/ParticleObjectUpdate.cpp,function EmitParticles,2026-12-29 19:22,1ee75549d7,9.63,1,2026-12-29 19:24,dd6a69d9b6,10.0,kept
 win-333,src/peds/PedChat.cpp,function ChoosePlayerSound,2026-12-29 19:25,b6ed26f0da,9.68,1,2026-12-29 19:26,aee92c0faa,10.0,kept
 win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27,f4a0003258,9.58,1,2026-12-29 19:29,8948eeab8d,10.0,kept
-win-335,src/audio/AudioEntities.cpp,function DestroyGameCreatedEntity,2026-12-29 19:30,8859d0431b,9.68,,,,,open
+win-335,src/audio/AudioEntities.cpp,function DestroyGameCreatedEntity,2026-12-29 19:30,8859d0431b,9.68,1,2026-12-29 19:31,25979a622b,10.0,kept
