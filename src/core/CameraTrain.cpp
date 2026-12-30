@@ -36,12 +36,12 @@
 static void
 CheckTrainCamNode(CCamera *camera, CTrain *target, bool &found, uint32 &node)
 {
-	if(target->IsWithinArea(camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
+	if(target->IsWithinArea({ camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
 	                        camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.y,
 	                        camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.z,
 	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.x,
 	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.y,
-	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.z)){
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.z })){
 		camera->m_iCurrentTrainCamNode = node;
 		found = true;
 	}

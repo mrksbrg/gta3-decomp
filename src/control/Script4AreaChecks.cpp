@@ -76,6 +76,6 @@ int8 CRunningScript::IsSniperBulletInArea()
 	SwapBoundsIfReversed(infX, supX, 3, 0);
 	SwapBoundsIfReversed(infY, supY, 4, 1);
 	SwapBoundsIfReversed(infZ, supZ, 5, 2);
-	UpdateCompareFlag(CBulletInfo::TestForSniperBullet(infX, supX, infY, supY, infZ, supZ));
+	UpdateCompareFlag(CBulletInfo::TestForSniperBullet({ infX, supX, infY, supY, infZ, supZ }));
 	return 0;
 }

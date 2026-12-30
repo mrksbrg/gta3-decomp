@@ -42,13 +42,13 @@ CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2)
 }
 
 bool
-CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2)
+CPlaceable::IsWithinArea(PlaceableArea area)
 {
-	SortPair(x1, x2);
-	SortPair(y1, y2);
-	SortPair(z1, z2);
+	SortPair(area.x1, area.x2);
+	SortPair(area.y1, area.y2);
+	SortPair(area.z1, area.z2);
 
-	return x1 <= GetPosition().x && GetPosition().x <= x2 &&
-	       y1 <= GetPosition().y && GetPosition().y <= y2 &&
-	       z1 <= GetPosition().z && GetPosition().z <= z2;
+	return area.x1 <= GetPosition().x && GetPosition().x <= area.x2 &&
+	       area.y1 <= GetPosition().y && GetPosition().y <= area.y2 &&
+	       area.z1 <= GetPosition().z && GetPosition().z <= area.z2;
 }

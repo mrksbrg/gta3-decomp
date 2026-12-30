@@ -66,8 +66,8 @@ CPed::SetWanderPath(int8 pathStateDest)
 	if (pathStateDest == 0)
 		pathStateDest = CGeneral::GetRandomNumberInRange(1, 7);
 
-	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-		m_nPathDir, &nextPathState);
+	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), { &m_pLastPathNode, &m_pNextPathNode },
+		{ (uint8)m_nPathDir, &nextPathState });
 
 	// Circular loop until we find a node for current m_nPathDir
 	while (!m_pNextPathNode) {
@@ -79,8 +79,8 @@ CPed::SetWanderPath(int8 pathStateDest)
 			SetIdle();
 			return false;
 		}
-		ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-			m_nPathDir, &nextPathState);
+		ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), { &m_pLastPathNode, &m_pNextPathNode },
+			{ (uint8)m_nPathDir, &nextPathState });
 	}
 
 	// We did it, save next path state and return true
@@ -159,8 +159,8 @@ struct WanderChoice
 static void
 TryDirection(CPed *ped, uint8 dirWeWouldntPrefer, WanderChoice &choice)
 {
-	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode,
-		ped->m_nPathDir, &choice.dirToSet);
+	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), { &ped->m_pLastPathNode, &ped->m_pNextPathNode },
+		{ (uint8)ped->m_nPathDir, &choice.dirToSet });
 	if (ped->m_pNextPathNode && choice.dirToSet == dirWeWouldntPrefer) {
 		choice.nodeWeWouldntPrefer = ped->m_pNextPathNode;
 		choice.dirWeWouldntPrefer2 = choice.dirToSet;
@@ -194,8 +194,8 @@ CPed::WanderPath(void)
 	TurnAtPathNode(this, randVal);
 
 	m_pLastPathNode = m_pNextPathNode;
-	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-		m_nPathDir, &choice.dirToSet);
+	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), { &m_pLastPathNode, &m_pNextPathNode },
+		{ (uint8)m_nPathDir, &choice.dirToSet });
 
 	uint8 tryCount = 0;
 

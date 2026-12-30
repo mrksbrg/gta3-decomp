@@ -24,7 +24,7 @@ int8 CRunningScript::IsCarDeadInArea3D()
 	float y2 = *(float*)&ScriptParams[5];
 	float z2 = *(float*)&ScriptParams[6];
 	UpdateCompareFlag(pVehicle->GetStatus() == STATUS_WRECKED &&
-		pVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
+		pVehicle->IsWithinArea({ x1, y1, z1, x2, y2, z2 }));
 	if (ScriptParams[7])
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
 	if (CTheScripts::DbgFlag)

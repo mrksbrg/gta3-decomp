@@ -196,6 +196,18 @@ ActFirst(CMenu *menu, int option, bool &back, int &last, int count)
         self.wrong(ACT.replace("menu->m_b", "m_b"), "m_b is a member")
         self.wrong(ACT.replace("menu->m_b", "menu->count"), "no member")
 
+    def test_a_type_behind_const(self):
+        """In `const CVector &at = ...` CVector is no variable, so a case may name it. In `float * const at` the last word is one."""
+        front = "	const CVector &at = GetPosition();\n	int count = 0;"
+        old = OLD.replace("	int count = 0;", front).replace("m_b = 4;", "{ CVector here(1); Go(here); }")
+        new = ACT.replace("	int count = 0;", front).replace("menu->m_b = 4;", "{ CVector here(1); Go(here); }")
+        self.assertEqual("", said(new, old))
+        for front in ("	float * const limit = g_limit;\n	int count = 0;", "	float const limit = g_limit;\n	int count = 0;", "	const float limit = 3;\n	int count = 0;", "	const tLimit limit(3);\n	int count = 0;",
+                      "	float * const limit = g_limit, other;\n	int count = 0;"):
+            old = OLD.replace("	int count = 0;", front).replace("m_b = 4;", "Go(limit);")
+            new = ACT.replace("	int count = 0;", front).replace("menu->m_b = 4;", "Go(limit);")
+            self.assertIn("limit is a variable of the function", said(new, old), front)
+
     def test_a_static_member(self):
         """`Set(1)` in a member function of CMenu is `CMenu::Set(1)` in the static function"""
         old = OLD.replace("m_b = 4;", "Set(4);")
