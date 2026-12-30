@@ -578,6 +578,15 @@ FindSpriteOfPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
 	
 }
 
+static void
+DrawPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
+{
+	if (menuManager->m_nPrevScreen == menuManager->m_nCurrScreen)
+		CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255 - menuManager->m_nMenuFadeAlpha));
+	else
+		menuManager->m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - menuManager->m_nMenuFadeAlpha));
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -590,10 +599,7 @@ CMenuManager::DrawFrontEndNormal()
 	eMenuSprites previousSprite;
 	if (m_nMenuFadeAlpha < 255) {
 		FindSpriteOfPageBefore(this, previousSprite);
-		if (m_nPrevScreen == m_nCurrScreen)
-			CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255 - m_nMenuFadeAlpha));
-		else
-			m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - m_nMenuFadeAlpha));
+		DrawPageBefore(this, previousSprite);
 	}
 
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
