@@ -30,9 +30,9 @@ GrowForLowWheels(CColModel *colModel, float minz)
 }
 
 static void
-PlayCreak(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio)
+PlayCreak(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
 {
-	float f = (move.maxDelta + move.limitDiff)/2.0f/move.limitDiff;
+	float f = (maxDelta + limitDiff)/2.0f/limitDiff;
 	f = Clamp(f, 0.0f, 1.0f);
 	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_3, f);
 	if(f < 0.4f || f > 0.6f)
@@ -204,7 +204,7 @@ void
 CreakWhenMoved(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio)
 {
 	if(move.limitDiff != 0.0f && Abs(move.maxDelta/move.limitDiff) > 0.01f){
-		PlayCreak(car, { move.maxDelta, move.limitDiff }, setPrevRatio);
+		PlayCreak(car, move.maxDelta, move.limitDiff, setPrevRatio);
 	}
 }
 
