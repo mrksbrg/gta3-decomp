@@ -112,6 +112,17 @@ ScenarioFlip(void)
 }
 
 // Selects a weapon the player owns, as the SET_CURRENT_PLAYER_WEAPON script command does.
+static bool
+SelectWeapon(CPlayerPed *player, eWeaponType type)
+{
+	for(int32 i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++)
+		if(player->m_weapons[i].m_eWeaponType == type){
+			player->m_nSelectedWepSlot = i;
+			return true;
+		}
+	return false; // not owned: put "armed" first
+}
+
 bool
 ScenarioWeapon(const char *name)
 {
@@ -124,16 +135,9 @@ ScenarioWeapon(const char *name)
 	CPlayerPed *player = FindPlayerPed();
 	if(player == nil)
 		return false;
-	for(int32 n = 0; n < ARRAY_SIZE(names); n++){
-		if(strcmp(name, names[n].name) != 0)
-			continue;
-		for(int32 i = 0; i < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; i++)
-			if(player->m_weapons[i].m_eWeaponType == names[n].type){
-				player->m_nSelectedWepSlot = i;
-				return true;
-			}
-		return false; // not owned: put "armed" first
-	}
+	for(int32 n = 0; n < ARRAY_SIZE(names); n++)
+		if(strcmp(name, names[n].name) == 0)
+			return SelectWeapon(player, names[n].type);
 	return false;
 }
 
@@ -189,13 +193,9 @@ ScenarioArm(void)
 		player->m_nSelectedWepSlot = player->GiveWeapon(weapons[i], 500);
 }
 
-// Something of every kind that a save holds.
-void
-FillWorld(int32 round)
+static void
+FillCars(CPlayerPed *player, int32 round)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil)
-		return;
 	const int32 cars[] = { MI_IDAHO, MI_TAXI, MI_POLICE, MI_STINGER };
 	for(int32 i = 0; i < 4; i++){
 		CVehicle *car = SpawnParkedCar(cars[i], PlaceAround(player, 10.0f + 4.0f*i, 0.9f*i + round));
@@ -210,18 +210,20 @@ FillWorld(int32 round)
 		}
 		car->VehicleCreatedBy = MISSION_VEHICLE; // only these are saved
 	}
+}
+
+static void
+FillPickups(CPlayerPed *player, int32 round)
+{
 	CPickups::GenerateNewOne_WeaponType(PlaceAround(player, 12.0f, 3.0f), WEAPONTYPE_UZI, PICKUP_ON_STREET, 30);
 	CPickups::GenerateNewOne(PlaceAround(player, 16.0f, 3.5f), MI_PICKUP_HEALTH, PICKUP_ONCE, 0);
 	CPickups::GenerateNewOne(PlaceAround(player, 9.0f, 4.2f), MI_MONEY, PICKUP_MONEY, 250);
 	CPickups::AddToCollectedPickupsArray(7 + round);
-	CTheCarGenerators::CreateCarGenerator(player->GetPosition().x + 30.0f, player->GetPosition().y + 5.0f, player->GetPosition().z,
-		90.0f, MI_BANSHEE, 1, 2, 1, 20, 10, 100, 2000);
-	CVector steam = PlaceAround(player, 7.0f, 5.0f);
-	CParticleObject::AddObject(POBJECT_PAVEMENT_STEAM, steam, false);
-	CParticleObject::AddObject(POBJECT_SMALL_FIRE, steam + CVector(2.0f, 0.0f, 0.0f), false);
-	CRestart::AddHospitalRestartPoint(PlaceAround(player, 40.0f, 1.0f), 45.0f);
-	CRestart::AddPoliceRestartPoint(PlaceAround(player, 40.0f, 2.0f), 90.0f);
-	CRestart::OverrideNextRestart(player->GetPosition(), 180.0f);
+}
+
+static void
+FillGangsAndPhones(int32 round)
+{
 	for(int16 gang = 0; gang < NUM_GANGS; gang++)
 		CGangs::SetGangWeapons(gang, (gang + round) % 2 ? WEAPONTYPE_COLT45 : WEAPONTYPE_UZI, WEAPONTYPE_BASEBALLBAT);
 	CGangs::SetGangPedModelOverride(1, round % 2);
@@ -230,492 +232,552 @@ FillWorld(int32 round)
 		gPhoneInfo.SetPhoneMessage_JustOnce(0, text, text, nil, nil, nil, nil);
 		gPhoneInfo.SetPhoneMessage_Repeatedly(1, text, nil, nil, nil, nil, nil);
 	}
+}
+
+static void
+FillRadar(CPlayerPed *player)
+{
 	for(int32 i = 0; i < 6; i++){ // places only: a mark on a person is saved, but the person is not
 		int32 blip = CRadar::SetCoordBlip(i % 2 ? BLIP_COORD : BLIP_CONTACT_POINT, PlaceAround(player, 20.0f + 15.0f*i, i*1.1f), i % 7, BLIP_DISPLAY_BOTH);
 		CRadar::ChangeBlipScale(blip, 1 + i % 3);
 		if(i > 3)
 			CRadar::SetBlipSprite(blip, i);
 	}
+}
+
+// Something of every kind that a save holds.
+void
+FillWorld(int32 round)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil)
+		return;
+	FillCars(player, round);
+	FillPickups(player, round);
+	CTheCarGenerators::CreateCarGenerator(player->GetPosition().x + 30.0f, player->GetPosition().y + 5.0f, player->GetPosition().z,
+		90.0f, MI_BANSHEE, 1, 2, 1, 20, 10, 100, 2000);
+	CVector steam = PlaceAround(player, 7.0f, 5.0f);
+	CParticleObject::AddObject(POBJECT_PAVEMENT_STEAM, steam, false);
+	CParticleObject::AddObject(POBJECT_SMALL_FIRE, steam + CVector(2.0f, 0.0f, 0.0f), false);
+	CRestart::AddHospitalRestartPoint(PlaceAround(player, 40.0f, 1.0f), 45.0f);
+	CRestart::AddPoliceRestartPoint(PlaceAround(player, 40.0f, 2.0f), 90.0f);
+	CRestart::OverrideNextRestart(player->GetPosition(), 180.0f);
+	FillGangsAndPhones(round);
+	FillRadar(player);
 	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 1234;
 	player->GiveWeapon(WEAPONTYPE_SHOTGUN, 40);
 	player->SetWantedLevel(1);
 }
 
+// ---------------------------------------------------------------------------
+// The words of a scenario
+// ---------------------------------------------------------------------------
+
+// What only turns something on. With `stays` the input neither gets into cars nor out of them.
+struct FlagWord
+{ const char *name; bool *flag; bool stays; };
+
+static const FlagWord aFlagWords[] = {
+	{ "questions", &gQuestions, false },
+	{ "widgets", &gWidgets, false },
+	{ "echoes", &gEchoes, false },
+	{ "icons", &gIcons, false },
+	{ "probe", &gProbe, false },
+	{ "hud", &gHud, false },
+	{ "cheats", &gCheats, false },
+	{ "peds", &gPeds, false },
+	{ "followers", &gFollowers, false },
+	{ "gang", &gGang, false },
+	{ "blasts", &gBlasts, false },
+	{ "escort", &gEscort, false },
+	{ "train", &gTrain, false },
+	{ "chase", &gChase, true },
+	{ "phone", &gPhones, false },
+	{ "firemen", &gFiremen, false },
+	{ "fate", &gFate, false },
+	{ "route", &gRoute, false },
+	{ "views", &gViews, false },
+	{ "roofs", &gRoofs, false },
+	{ "garage", &gInGarages, false },
+	{ "zones", &gZones, false },
+	{ "cubes", &gCubes, false },
+	{ "seats", &gSeats, false },
+	{ "credits", &gCredits, false },
+	{ "scene", &gScene, false },
+	{ "memory", &gMemory, false },
+	{ "floor", &gFloor, false },
+	{ "cams", &gCams, false },
+	{ "brawl", &gBrawl, false },
+	{ "signs", &gSigns, false },
+	{ "scrape", &gScrape, true },
+	{ "errand", &gErrand, true },
+	{ "attack", &gAttack, true },
+	{ "dents", &gDents, true },
+	{ "wounds", &gWounds, true },
+	{ "ram", &gRamming, true },
+	{ "buttons", &gButtons, false },
+	{ "opcodes", &gOpcodes, true },
+	{ "commands", &gCommands, true },
+	{ "voices", &gVoices, true },
+	{ "places", &gPlaces, true },
+	{ "words", &gWords, true },
+	{ "drift", &gDrift, true },
+	{ "beside", &gBeside, true },
+	{ "alight", &gAlight, true },
+	{ "figures", &gFigures, true },
+	{ "medics", &gMedics, true },
+	{ "garagekinds", &gGarageKinds, false },
+	{ "sky", &gSky, false },
+	{ "mishaps", &gMishaps, false },
+	{ "pursuit", &gPursuit, true },
+	{ "cranes", &gCranes, true },
+	{ "finds", &gFinds, true },
+	{ "boxes", &gBoxes, true },
+	{ "pill", &gPill, true },
+	{ "lamps", &gLamps, true },
+	{ "nudge", &gNudge, true },
+	{ "deliver", &gDeliver, true },
+	{ "onlook", &gOnlook, true },
+	{ "follow", &gFollow, true },
+	{ "effects", &gEffects, false },
+	{ "glass", &gGlass, true },
+	{ "rolldoor", &gRollDoor, true },
+	{ "opendoors", &gOpenDoors, true },
+	{ "shots", &gShots, true },
+	{ "rub", &gRub, true },
+	{ "meet", &gMeet, true },
+	{ "adrenaline", &gStrikes, true },
+	{ "runover", &gRunOver, true },
+	{ "smash", &gSmash, true },
+	{ "bullets", &gBullets, true },
+	{ "roadblocks", &gRoadBlocks, true },
+	{ "obbe", &gObbe, false },
+	{ "helis", &gHelis, false },
+	{ "planes", &gPlanes, false },
+	{ "ambulance", &gAmbulance, false },
+	{ "colpolys", &gbShowCollisionPolys, false } // the collision shapes instead of the models, as in the debug menu
+};
+
+static bool
+ApplyFlagWord(const char *tok)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(aFlagWords); i++){
+		const FlagWord &word = aFlagWords[i];
+		if(strcmp(tok, word.name) != 0)
+			continue;
+		*word.flag = true;
+		if(word.stays)
+			aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	return false;
+}
+
+static bool
+OpenMenu(bool &how)
+{
+	how = true;
+	FrontEndMenuManager.RequestFrontEndStartUp();
+	return true;
+}
+
+static bool
+WordMenu(void)
+{
+	return OpenMenu(gMenuMode);
+}
+
+static bool
+WordMenuTour(void)
+{
+	gUseKeys = true;
+	return OpenMenu(gTour);
+}
+
+static bool
+WordMenuRare(void)
+{
+	return OpenMenu(gMenuRare);
+}
+
+static bool
+WordMenuKeys(void)
+{
+	gUseKeys = true;
+	return OpenMenu(gMenuKeys);
+}
+
+static bool
+WordInputKeys(void)
+{
+	gKeyWalk = gUseKeys = true;
+	return true;
+}
+
+static bool
+WordInputMessages(void)
+{
+	gMessages = gUseKeys = true;
+	return true;
+}
+
+static bool
+WordInputDebugMenu(void)
+{
+	StartDebugMenu();
+	return true;
+}
+
+static bool
+WordInputLook(void)
+{
+	aActionWeights[ACT_LOOK] = 6;
+	aActionWeights[ACT_LOOK_BEHIND] = 4;
+	return true;
+}
+
+static bool
+WordInputAim(void)
+{
+	aActionWeights[ACT_AIM] = 12;
+	return true;
+}
+
+static bool
+WordInputStick(void)
+{
+	aActionWeights[ACT_STICK] = 10;
+	return true;
+}
+
+static bool
+WordInputDriveby(void)
+{
+	aActionWeights[ACT_DRIVEBY] = 12;
+	aActionWeights[ACT_ENTER_EXIT] = 0;
+	return true;
+}
+
+static bool
+WordArmed(void)
+{
+	ScenarioArm();
+	return FindPlayerPed() != nil;
+}
+
+// classic (pad-style) controls: the camera follows without the mouse
+static bool
+WordClassicControls(void)
+{
+	CMenuManager::m_ControlMethod = CONTROL_CLASSIC;
+	TheCamera.m_bUseMouse3rdPerson = false;
+	return true;
+}
+
+#ifdef FREE_CAM
+// re3's rotatable camera (the San Andreas style follow cameras)
+static bool
+WordFreeCam(void)
+{
+	TheCamera.bFreeCam = true;
+	return true;
+}
+#endif
+
+static bool
+StartRemote(int32 back)
+{
+	gRemote = true;
+	gRemoteBack = back;
+	gRemoteSince = gFrame;
+	return GiveRemoteCar();
+}
+
+static bool
+WordRemote(void)
+{
+	return StartRemote(0);
+}
+
+static bool
+WordRemoteBack(void)
+{
+	return StartRemote(250);
+}
+
+// the plane of the script command START_DRUG_RUN
+static bool
+WordCesna(void)
+{
+	CPlane::CreateIncomingCesna();
+	return true;
+}
+
+// and of START_DRUG_DROP_OFF
+static bool
+WordCesnaDrop(void)
+{
+	CPlane::CreateDropOffCesna();
+	return true;
+}
+
+static bool
+WordAtTheStart(void)
+{
+	return true; // applied at CGame::Initialise, or before
+}
+
+static bool
+WordIslands(void)
+{
+	return gIslands >= 0; // set at the start
+}
+
+static bool
+WordHold(void)
+{
+	if(FindPlayerPed() == nil)
+		return false;
+	gHold = true;
+	gHoldSlot = FindPlayerPed()->m_nSelectedWepSlot;
+	return true;
+}
+
+static bool
+WordFatePassenger(void)
+{
+	gFate = gFatePassenger = true;
+	return true;
+}
+
+static bool
+WordWallLeft(void)
+{
+	gWallSide = 1.0f;
+	return true;
+}
+
+static bool
+WordWallRight(void)
+{
+	gWallSide = -1.0f;
+	return true;
+}
+
+static bool
+WordPortland(void)
+{
+	return ScenarioTeleport(CVector(905.0f, -686.0f, 20.0f));
+}
+
+static bool
+WordStaunton(void)
+{
+	return ScenarioTeleport(CVector(400.0f, -700.0f, 20.0f));
+}
+
+static bool
+WordShoreside(void)
+{
+	return ScenarioTeleport(CVector(-1110.0f, -88.0f, 20.0f));
+}
+
+static bool
+WordActs(const char *name)
+{
+	static const struct { const char *name; const eObjective *acts; int32 num; } acts[] = {
+		{ "crime", aCrimeActs, ARRAY_SIZE(aCrimeActs) },
+		{ "walk", aWalkActs, ARRAY_SIZE(aWalkActs) },
+		{ "car", aCarActs, ARRAY_SIZE(aCarActs) }
+	};
+	for(int32 i = 0; i < ARRAY_SIZE(acts); i++)
+		if(strcmp(name, acts[i].name) == 0){
+			gActs = acts[i].acts;
+			gNumActs = acts[i].num;
+			return true;
+		}
+	return false;
+}
+
+static bool
+WordPad(const char *mode)
+{
+	gPadMode = atoi(mode);
+	CPad::GetPad(0)->Mode = gPadMode;
+	return gPadMode > 0 && gPadMode < 4;
+}
+
+struct NumberWord
+{ const char *name; int32 value; };
+
+static bool
+FindNumber(const NumberWord *words, int32 num, const char *name, int32 &value)
+{
+	for(int32 i = 0; i < num; i++)
+		if(strcmp(name, words[i].name) == 0){
+			value = words[i].value;
+			return true;
+		}
+	return false;
+}
+
+static bool
+WordCarView(const char *name)
+{
+	static const NumberWord views[] = { { "cinema", CAM_ZOOM_CINEMATIC }, { "far", CAM_ZOOM_3 }, { "top", CAM_ZOOM_TOPDOWN } };
+	int32 view;
+	if(!FindNumber(views, ARRAY_SIZE(views), name, view))
+		return false;
+	TheCamera.CarZoomIndicator = view;
+	return true;
+}
+
+static bool
+WordWeather(const char *name)
+{
+	static const NumberWord weathers[] = { { "sunny", WEATHER_SUNNY }, { "cloudy", WEATHER_CLOUDY }, { "rain", WEATHER_RAINY }, { "fog", WEATHER_FOGGY } };
+	int32 type;
+	if(!FindNumber(weathers, ARRAY_SIZE(weathers), name, type))
+		return false;
+	CWeather::ForceWeatherNow((int16)type);
+	return true;
+}
+
+static bool
+WordWanted(const char *level)
+{
+	if(FindPlayerPed() == nil)
+		return false;
+	FindPlayerPed()->SetWantedLevel(atoi(level));
+	return true;
+}
+
+static bool
+WordHour(const char *hour)
+{
+	CClock::SetGameClock(atoi(hour), 0);
+	return true;
+}
+
+static bool
+WordAt(const char *place)
+{
+	float x, y;
+	return sscanf(place, "%f:%f", &x, &y) == 2 && ScenarioTeleport(CVector(x, y, 20.0f));
+}
+
+// what needs a function
+struct ScenarioWord
+{ const char *name; bool (*apply)(void); };
+
+static const ScenarioWord aWords[] = {
+	{ "freeroam", WordAtTheStart },
+	{ "ini=empty", WordAtTheStart },
+	{ "islands=medium", WordIslands },
+	{ "islands=high", WordIslands },
+	{ "menu", WordMenu },
+	{ "menu=tour", WordMenuTour },
+	{ "menu=rare", WordMenuRare },
+	{ "menu=keys", WordMenuKeys },
+	{ "input=keys", WordInputKeys },
+	{ "input=messages", WordInputMessages },
+	{ "input=debugmenu", WordInputDebugMenu },
+	{ "input=look", WordInputLook },
+	{ "input=aim", WordInputAim },
+	{ "input=stick", WordInputStick },
+	{ "input=driveby", WordInputDriveby },
+	{ "saves", StartSaves },
+	{ "armed", WordArmed },
+	{ "inwater", ScenarioInWater },
+	{ "flip", ScenarioFlip },
+	{ "controls=classic", WordClassicControls },
+#ifdef FREE_CAM
+	{ "freecam", WordFreeCam },
+#endif
+	{ "remote", WordRemote },
+	{ "remote=back", WordRemoteBack },
+	{ "cesna", WordCesna },
+	{ "cesna=drop", WordCesnaDrop },
+	{ "hold", WordHold },
+	{ "fate=passenger", WordFatePassenger },
+	{ "wall=left", WordWallLeft },
+	{ "wall=right", WordWallRight },
+	{ "at=portland", WordPortland },
+	{ "at=staunton", WordStaunton },
+	{ "at=shoreside", WordShoreside }
+};
+
+// words that go on: the function gets the rest
+struct ScenarioBeginning
+{ const char *name; bool (*apply)(const char *rest); };
+
+static const ScenarioBeginning aBeginnings[] = {
+	{ "weapon=", ScenarioWeapon },
+	{ "acts=", WordActs },
+	{ "pad=", WordPad },
+	{ "carview=", WordCarView },
+	{ "wanted=", WordWanted },
+	{ "car=", ScenarioCar },
+	{ "boat=", ScenarioBoat },
+	{ "hour=", WordHour },
+	{ "weather=", WordWeather },
+	{ "at=", WordAt }
+};
+
+static bool
+ApplyBeginning(const char *tok)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(aBeginnings); i++){
+		size_t length = strlen(aBeginnings[i].name);
+		if(strncmp(tok, aBeginnings[i].name, length) == 0)
+			return aBeginnings[i].apply(tok + length);
+	}
+	return false;
+}
+
 static bool
 ApplyModifier(const char *tok)
 {
-	if(strcmp(tok, "freeroam") == 0)
-		return true; // applied at CGame::Initialise
-	if(strcmp(tok, "menu") == 0){
-		gMenuMode = true;
-		FrontEndMenuManager.RequestFrontEndStartUp();
-		return true;
-	}
-	if(strcmp(tok, "menu=tour") == 0){
-		gTour = gUseKeys = true;
-		FrontEndMenuManager.RequestFrontEndStartUp();
-		return true;
-	}
-	if(strcmp(tok, "menu=rare") == 0){
-		gMenuRare = true;
-		FrontEndMenuManager.RequestFrontEndStartUp();
-		return true;
-	}
-	if(strcmp(tok, "menu=keys") == 0){
-		gMenuKeys = gUseKeys = true;
-		FrontEndMenuManager.RequestFrontEndStartUp();
-		return true;
-	}
-	if(strcmp(tok, "input=keys") == 0){
-		gKeyWalk = gUseKeys = true;
-		return true;
-	}
-	if(strcmp(tok, "icons") == 0){
-		gIcons = true;
-		return true;
-	}
-	if(strcmp(tok, "saves") == 0)
-		return StartSaves();
-	if(strcmp(tok, "probe") == 0){
-		gProbe = true;
-		return true;
-	}
-	if(strcmp(tok, "hud") == 0){
-		gHud = true;
-		return true;
-	}
-	if(strcmp(tok, "cheats") == 0){
-		gCheats = true;
-		return true;
-	}
-	if(strcmp(tok, "armed") == 0){
-		ScenarioArm();
-		return FindPlayerPed() != nil;
-	}
-	if(strncmp(tok, "weapon=", 7) == 0)
-		return ScenarioWeapon(tok + 7);
-	if(strcmp(tok, "inwater") == 0)
-		return ScenarioInWater();
-	if(strcmp(tok, "flip") == 0)
-		return ScenarioFlip();
-	if(strcmp(tok, "controls=classic") == 0){
-		// classic (pad-style) controls: the camera follows without the mouse
-		CMenuManager::m_ControlMethod = CONTROL_CLASSIC;
-		TheCamera.m_bUseMouse3rdPerson = false;
-		return true;
-	}
-#ifdef FREE_CAM
-	if(strcmp(tok, "freecam") == 0){
-		// re3's rotatable camera (the San Andreas style follow cameras)
-		TheCamera.bFreeCam = true;
-		return true;
-	}
-#endif
-	if(strcmp(tok, "remote") == 0 || strcmp(tok, "remote=back") == 0){
-		gRemote = true;
-		gRemoteBack = tok[6] ? 250 : 0;
-		gRemoteSince = gFrame;
-		return GiveRemoteCar();
-	}
-	if(strcmp(tok, "peds") == 0){
-		gPeds = true;
-		return true;
-	}
-	if(strcmp(tok, "followers") == 0){
-		gFollowers = true;
-		return true;
-	}
-	if(strcmp(tok, "gang") == 0){
-		gGang = true;
-		return true;
-	}
-	if(strcmp(tok, "acts=crime") == 0){
-		gActs = aCrimeActs;
-		gNumActs = ARRAY_SIZE(aCrimeActs);
-		return true;
-	}
-	if(strcmp(tok, "acts=walk") == 0){
-		gActs = aWalkActs;
-		gNumActs = ARRAY_SIZE(aWalkActs);
-		return true;
-	}
-	if(strcmp(tok, "acts=car") == 0){
-		gActs = aCarActs;
-		gNumActs = ARRAY_SIZE(aCarActs);
-		return true;
-	}
-	if(strcmp(tok, "blasts") == 0){
-		gBlasts = true;
-		return true;
-	}
-	if(strcmp(tok, "escort") == 0){
-		gEscort = true;
-		return true;
-	}
-	if(strcmp(tok, "cesna") == 0){ // the plane of the script command START_DRUG_RUN
-		CPlane::CreateIncomingCesna();
-		return true;
-	}
-	if(strcmp(tok, "cesna=drop") == 0){ // and of START_DRUG_DROP_OFF
-		CPlane::CreateDropOffCesna();
-		return true;
-	}
-	if(strcmp(tok, "train") == 0){
-		gTrain = true;
-		return true;
-	}
-	if(strcmp(tok, "input=look") == 0){
-		aActionWeights[ACT_LOOK] = 6;
-		aActionWeights[ACT_LOOK_BEHIND] = 4;
-		return true;
-	}
-	if(strcmp(tok, "input=aim") == 0){
-		aActionWeights[ACT_AIM] = 12;
-		return true;
-	}
-	if(strcmp(tok, "input=stick") == 0){
-		aActionWeights[ACT_STICK] = 10;
-		return true;
-	}
-	if(strcmp(tok, "input=driveby") == 0){
-		aActionWeights[ACT_DRIVEBY] = 12;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strncmp(tok, "pad=", 4) == 0){
-		gPadMode = atoi(tok + 4);
-		CPad::GetPad(0)->Mode = gPadMode;
-		return gPadMode > 0 && gPadMode < 4;
-	}
-	if(strcmp(tok, "wall=left") == 0 || strcmp(tok, "wall=right") == 0){
-		gWallSide = strcmp(tok + 5, "left") == 0 ? 1.0f : -1.0f;
-		return true;
-	}
-	if(strcmp(tok, "chase") == 0){
-		gChase = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "ini=empty") == 0) // done at the start
-		return true;
-	if(strcmp(tok, "islands=medium") == 0 || strcmp(tok, "islands=high") == 0) // set at the start
-		return gIslands >= 0;
-	if(strcmp(tok, "hold") == 0){
-		if(FindPlayerPed() == nil)
-			return false;
-		gHold = true;
-		gHoldSlot = FindPlayerPed()->m_nSelectedWepSlot;
-		return true;
-	}
-	if(strcmp(tok, "fate=passenger") == 0){
-		gFate = gFatePassenger = true;
-		return true;
-	}
-	if(strcmp(tok, "phone") == 0){
-		gPhones = true;
-		return true;
-	}
-	if(strcmp(tok, "firemen") == 0){
-		gFiremen = true;
-		return true;
-	}
-	if(strcmp(tok, "fate") == 0){
-		gFate = true;
-		return true;
-	}
-	if(strcmp(tok, "route") == 0){
-		gRoute = true;
-		return true;
-	}
-	if(strcmp(tok, "views") == 0){
-		gViews = true;
-		return true;
-	}
-	if(strcmp(tok, "roofs") == 0){
-		gRoofs = true;
-		return true;
-	}
-	if(strcmp(tok, "garage") == 0){
-		gInGarages = true;
-		return true;
-	}
-	if(strcmp(tok, "zones") == 0){
-		gZones = true;
-		return true;
-	}
-	if(strcmp(tok, "cubes") == 0){
-		gCubes = true;
-		return true;
-	}
-	if(strcmp(tok, "seats") == 0){
-		gSeats = true;
-		return true;
-	}
-	if(strcmp(tok, "credits") == 0){
-		gCredits = true;
-		return true;
-	}
-	if(strcmp(tok, "scene") == 0){
-		gScene = true;
-		return true;
-	}
-	if(strcmp(tok, "memory") == 0){
-		gMemory = true;
-		return true;
-	}
-	if(strcmp(tok, "floor") == 0){
-		gFloor = true;
-		return true;
-	}
-	if(strcmp(tok, "cams") == 0){
-		gCams = true;
-		return true;
-	}
-	if(strcmp(tok, "colpolys") == 0){
-		// the collision shapes instead of the models, as in the debug menu
-		gbShowCollisionPolys = true;
-		return true;
-	}
-	if(strcmp(tok, "brawl") == 0){
-		gBrawl = true;
-		return true;
-	}
-	if(strcmp(tok, "signs") == 0){
-		gSigns = true;
-		return true;
-	}
-	if(strcmp(tok, "scrape") == 0){
-		gScrape = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "errand") == 0 || strcmp(tok, "attack") == 0){
-		(tok[0] == 'e' ? gErrand : gAttack) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "dents") == 0 || strcmp(tok, "wounds") == 0){
-		(tok[0] == 'd' ? gDents : gWounds) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "ram") == 0){
-		gRamming = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "buttons") == 0){
-		gButtons = true;
-		return true;
-	}
-	if(strcmp(tok, "opcodes") == 0 || strcmp(tok, "commands") == 0){
-		(tok[0] == 'o' ? gOpcodes : gCommands) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "voices") == 0 || strcmp(tok, "places") == 0){
-		(tok[0] == 'v' ? gVoices : gPlaces) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "words") == 0){
-		gWords = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "drift") == 0){
-		gDrift = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "beside") == 0){
-		gBeside = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "alight") == 0){
-		gAlight = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "figures") == 0 || strcmp(tok, "medics") == 0){
-		(tok[0] == 'f' ? gFigures : gMedics) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "pursuit") == 0){
-		gPursuit = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "cranes") == 0 || strcmp(tok, "finds") == 0){
-		(tok[0] == 'c' ? gCranes : gFinds) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "boxes") == 0){
-		gBoxes = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "pill") == 0){
-		gPill = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "lamps") == 0){
-		gLamps = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "nudge") == 0){
-		gNudge = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "deliver") == 0){
-		gDeliver = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "onlook") == 0 || strcmp(tok, "follow") == 0){
-		(tok[0] == 'o' ? gOnlook : gFollow) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "effects") == 0){
-		gEffects = true;
-		return true;
-	}
-	if(strcmp(tok, "glass") == 0){
-		gGlass = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "rolldoor") == 0){
-		gRollDoor = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "opendoors") == 0){
-		gOpenDoors = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "shots") == 0){
-		gShots = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "rub") == 0 || strcmp(tok, "meet") == 0){
-		(tok[0] == 'r' ? gRub : gMeet) = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "adrenaline") == 0){
-		gStrikes = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "runover") == 0){
-		gRunOver = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "smash") == 0){
-		gSmash = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "bullets") == 0){
-		gBullets = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "roadblocks") == 0){
-		gRoadBlocks = true;
-		aActionWeights[ACT_ENTER_EXIT] = 0;
-		return true;
-	}
-	if(strcmp(tok, "obbe") == 0){
-		gObbe = true;
-		return true;
-	}
-	if(strcmp(tok, "helis") == 0){
-		gHelis = true;
-		return true;
-	}
-	if(strcmp(tok, "planes") == 0){
-		gPlanes = true;
-		return true;
-	}
-	if(strcmp(tok, "ambulance") == 0){
-		gAmbulance = true;
-		return true;
-	}
-	if(strcmp(tok, "carview=cinema") == 0){
-		TheCamera.CarZoomIndicator = CAM_ZOOM_CINEMATIC;
-		return true;
-	}
-	if(strcmp(tok, "carview=far") == 0 || strcmp(tok, "carview=top") == 0){
-		TheCamera.CarZoomIndicator = strcmp(tok + 8, "far") == 0 ? CAM_ZOOM_3 : CAM_ZOOM_TOPDOWN;
-		return true;
-	}
-	if(strncmp(tok, "wanted=", 7) == 0){
-		if(FindPlayerPed() == nil)
-			return false;
-		FindPlayerPed()->SetWantedLevel(atoi(tok + 7));
-		return true;
-	}
-	if(strncmp(tok, "car=", 4) == 0)
-		return ScenarioCar(tok + 4);
-	if(strncmp(tok, "boat=", 5) == 0)
-		return ScenarioBoat(tok + 5);
-	if(strncmp(tok, "hour=", 5) == 0){
-		CClock::SetGameClock(atoi(tok + 5), 0);
-		return true;
-	}
-	if(strncmp(tok, "weather=", 8) == 0){
-		const char *w = tok + 8;
-		int16 type = strcmp(w, "sunny") == 0 ? WEATHER_SUNNY : strcmp(w, "cloudy") == 0 ? WEATHER_CLOUDY :
-			strcmp(w, "rain") == 0 ? WEATHER_RAINY : strcmp(w, "fog") == 0 ? WEATHER_FOGGY : -1;
-		if(type < 0)
-			return false;
-		CWeather::ForceWeatherNow(type);
-		return true;
-	}
-	if(strcmp(tok, "at=portland") == 0)
-		return ScenarioTeleport(CVector(905.0f, -686.0f, 20.0f));
-	if(strcmp(tok, "at=staunton") == 0)
-		return ScenarioTeleport(CVector(400.0f, -700.0f, 20.0f));
-	if(strcmp(tok, "at=shoreside") == 0)
-		return ScenarioTeleport(CVector(-1110.0f, -88.0f, 20.0f));
-	if(strncmp(tok, "at=", 3) == 0){
-		float x, y;
-		return sscanf(tok + 3, "%f:%f", &x, &y) == 2 && ScenarioTeleport(CVector(x, y, 20.0f));
+	if(ApplyFlagWord(tok))
+		return true;
+	for(int32 i = 0; i < ARRAY_SIZE(aWords); i++)
+		if(strcmp(tok, aWords[i].name) == 0)
+			return aWords[i].apply();
+	return ApplyBeginning(tok);
+}
+
+static int32
+SplitScenario(char *text, char **toks, int32 max)
+{
+	int32 n = 0;
+	for(char *tok = strtok(text, ","); tok && n < max; tok = strtok(nil, ","))
+		toks[n++] = tok;
+	return n;
+}
+
+static void
+ApplyWords(char **toks, int32 n, bool teleports)
+{
+	for(int32 i = 0; i < n; i++){
+		bool isTeleport = strncmp(toks[i], "at=", 3) == 0;
+		if(isTeleport != teleports)
+			continue;
+		bool ok = ApplyModifier(toks[i]);
+		if(gTrace)
+			fprintf(gTrace, "# scenario frame %d: %s %s\n", gFrame, toks[i], ok ? "ok" : "FAILED");
 	}
-	return false;
 }
 
 void
 ApplyScenario(void)
 {
-	// teleport first, so the car is spawned and the weapons given at the destination
 	char buf[256];
 	strcpy(buf, gScenario);
 	char *toks[16];
-	int32 n = 0;
-	for(char *tok = strtok(buf, ","); tok && n < 16; tok = strtok(nil, ","))
-		toks[n++] = tok;
-	for(int32 pass = 0; pass < 2; pass++)
-		for(int32 i = 0; i < n; i++){
-			bool isTeleport = strncmp(toks[i], "at=", 3) == 0;
-			if(isTeleport != (pass == 0))
-				continue;
-			bool ok = ApplyModifier(toks[i]);
-			if(gTrace)
-				fprintf(gTrace, "# scenario frame %d: %s %s\n", gFrame, toks[i], ok ? "ok" : "FAILED");
-		}
+	int32 n = SplitScenario(buf, toks, ARRAY_SIZE(toks));
+	// teleport first, so the car is spawned and the weapons given at the destination
+	ApplyWords(toks, n, true);
+	ApplyWords(toks, n, false);
 	if(gTrace){
 		CVector pos = FindPlayerCoors();
 		fprintf(gTrace, "# scenario frame %d: player at %.1f,%.1f,%.1f level %d in vehicle %d\n", gFrame,

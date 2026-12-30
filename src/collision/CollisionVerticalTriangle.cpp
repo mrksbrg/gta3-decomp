@@ -22,6 +22,83 @@
 #include "Collision.h"
 #include "Frontend.h"
 
+#ifndef VU_COLLISION
+static bool
+IsBelowAll(float f, float a, float b, float c)
+{
+	return f < a && f < b && f < c;
+}
+
+static bool
+IsAboveAll(float f, float a, float b, float c)
+{
+	return f > a && f > b && f > c;
+}
+
+static bool
+IsOutsideEdges(const CVector2D &vec1, const CVector2D &vec2, const CVector2D &vec3, const CVector2D &vect)
+{
+	if(CrossProduct2D(vec2-vec1, vect-vec1) < 0.0f) return true;
+	if(CrossProduct2D(vec3-vec1, vect-vec1) > 0.0f) return true;
+	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return true;
+	return false;
+}
+
+struct TriangleCorners
+{
+	CVector va;
+	CVector vb;
+	CVector vc;
+};
+
+static bool
+IsProjectedOutside(const CVector &p, const TriangleCorners &corners, uint8 dir)
+{
+	CVector2D vec1, vec2, vec3, vect;
+	switch(dir){
+	case DIR_X_POS:
+		vec1.x = corners.va.y; vec1.y = corners.va.z;
+		vec2.x = corners.vc.y; vec2.y = corners.vc.z;
+		vec3.x = corners.vb.y; vec3.y = corners.vb.z;
+		vect.x = p.y; vect.y = p.z;
+		break;
+	case DIR_X_NEG:
+		vec1.x = corners.va.y; vec1.y = corners.va.z;
+		vec2.x = corners.vb.y; vec2.y = corners.vb.z;
+		vec3.x = corners.vc.y; vec3.y = corners.vc.z;
+		vect.x = p.y; vect.y = p.z;
+		break;
+	case DIR_Y_POS:
+		vec1.x = corners.va.z; vec1.y = corners.va.x;
+		vec2.x = corners.vc.z; vec2.y = corners.vc.x;
+		vec3.x = corners.vb.z; vec3.y = corners.vb.x;
+		vect.x = p.z; vect.y = p.x;
+		break;
+	case DIR_Y_NEG:
+		vec1.x = corners.va.z; vec1.y = corners.va.x;
+		vec2.x = corners.vb.z; vec2.y = corners.vb.x;
+		vec3.x = corners.vc.z; vec3.y = corners.vc.x;
+		vect.x = p.z; vect.y = p.x;
+		break;
+	case DIR_Z_POS:
+		vec1.x = corners.va.x; vec1.y = corners.va.y;
+		vec2.x = corners.vc.x; vec2.y = corners.vc.y;
+		vec3.x = corners.vb.x; vec3.y = corners.vb.y;
+		vect.x = p.x; vect.y = p.y;
+		break;
+	case DIR_Z_NEG:
+		vec1.x = corners.va.x; vec1.y = corners.va.y;
+		vec2.x = corners.vb.x; vec2.y = corners.vb.y;
+		vec3.x = corners.vc.x; vec3.y = corners.vc.y;
+		vect.x = p.x; vect.y = p.y;
+		break;
+	default:
+		assert(0);
+	}
+	return IsOutsideEdges(vec1, vec2, vec3, vect);
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -47,10 +124,10 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CVector &vc = verts[tri.c].Get();
 
 	// early out bound rect test
-	if(p0.x < va.x && p0.x < vb.x && p0.x < vc.x) return false;
-	if(p0.x > va.x && p0.x > vb.x && p0.x > vc.x) return false;
-	if(p0.y < va.y && p0.y < vb.y && p0.y < vc.y) return false;
-	if(p0.y > va.y && p0.y > vb.y && p0.y > vc.y) return false;
+	if(IsBelowAll(p0.x, va.x, vb.x, vc.x)) return false;
+	if(IsAboveAll(p0.x, va.x, vb.x, vc.x)) return false;
+	if(IsBelowAll(p0.y, va.y, vb.y, vc.y)) return false;
+	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return false;
 
 	plane.GetNormal(normal);
 	// if points are on the same side, no collision
@@ -65,50 +142,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 		return false;
 	CVector p(p0.x, p0.y, p0.z + h*t);
 
-	CVector2D vec1, vec2, vec3, vect;
-	switch(plane.dir){
-	case DIR_X_POS:
-		vec1.x = va.y; vec1.y = va.z;
-		vec2.x = vc.y; vec2.y = vc.z;
-		vec3.x = vb.y; vec3.y = vb.z;
-		vect.x = p.y; vect.y = p.z;
-		break;
-	case DIR_X_NEG:
-		vec1.x = va.y; vec1.y = va.z;
-		vec2.x = vb.y; vec2.y = vb.z;
-		vec3.x = vc.y; vec3.y = vc.z;
-		vect.x = p.y; vect.y = p.z;
-		break;
-	case DIR_Y_POS:
-		vec1.x = va.z; vec1.y = va.x;
-		vec2.x = vc.z; vec2.y = vc.x;
-		vec3.x = vb.z; vec3.y = vb.x;
-		vect.x = p.z; vect.y = p.x;
-		break;
-	case DIR_Y_NEG:
-		vec1.x = va.z; vec1.y = va.x;
-		vec2.x = vb.z; vec2.y = vb.x;
-		vec3.x = vc.z; vec3.y = vc.x;
-		vect.x = p.z; vect.y = p.x;
-		break;
-	case DIR_Z_POS:
-		vec1.x = va.x; vec1.y = va.y;
-		vec2.x = vc.x; vec2.y = vc.y;
-		vec3.x = vb.x; vec3.y = vb.y;
-		vect.x = p.x; vect.y = p.y;
-		break;
-	case DIR_Z_NEG:
-		vec1.x = va.x; vec1.y = va.y;
-		vec2.x = vb.x; vec2.y = vb.y;
-		vec3.x = vc.x; vec3.y = vc.y;
-		vect.x = p.x; vect.y = p.y;
-		break;
-	default:
-		assert(0);
-	}
-	if(CrossProduct2D(vec2-vec1, vect-vec1) < 0.0f) return false;
-	if(CrossProduct2D(vec3-vec1, vect-vec1) > 0.0f) return false;
-	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return false;
+	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return false;
 	if(t >= mindist) return false;
 	point.point = p;
 	point.normal = normal;
@@ -186,50 +220,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	// find point of intersection
 	CVector p = p0 + (p1-p0)*t;
 
-	CVector2D vec1, vec2, vec3, vect;
-	switch(plane.dir){
-	case DIR_X_POS:
-		vec1.x = va.y; vec1.y = va.z;
-		vec2.x = vc.y; vec2.y = vc.z;
-		vec3.x = vb.y; vec3.y = vb.z;
-		vect.x = p.y; vect.y = p.z;
-		break;
-	case DIR_X_NEG:
-		vec1.x = va.y; vec1.y = va.z;
-		vec2.x = vb.y; vec2.y = vb.z;
-		vec3.x = vc.y; vec3.y = vc.z;
-		vect.x = p.y; vect.y = p.z;
-		break;
-	case DIR_Y_POS:
-		vec1.x = va.z; vec1.y = va.x;
-		vec2.x = vc.z; vec2.y = vc.x;
-		vec3.x = vb.z; vec3.y = vb.x;
-		vect.x = p.z; vect.y = p.x;
-		break;
-	case DIR_Y_NEG:
-		vec1.x = va.z; vec1.y = va.x;
-		vec2.x = vb.z; vec2.y = vb.x;
-		vec3.x = vc.z; vec3.y = vc.x;
-		vect.x = p.z; vect.y = p.x;
-		break;
-	case DIR_Z_POS:
-		vec1.x = va.x; vec1.y = va.y;
-		vec2.x = vc.x; vec2.y = vc.y;
-		vec3.x = vb.x; vec3.y = vb.y;
-		vect.x = p.x; vect.y = p.y;
-		break;
-	case DIR_Z_NEG:
-		vec1.x = va.x; vec1.y = va.y;
-		vec2.x = vb.x; vec2.y = vb.y;
-		vec3.x = vc.x; vec3.y = vc.y;
-		vect.x = p.x; vect.y = p.y;
-		break;
-	default:
-		assert(0);
-	}
-	if(CrossProduct2D(vec2-vec1, vect-vec1) < 0.0f) return poly->valid = false;
-	if(CrossProduct2D(vec3-vec1, vect-vec1) > 0.0f) return poly->valid = false;
-	if(CrossProduct2D(vec3-vec2, vect-vec2) < 0.0f) return poly->valid = false;
+	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return poly->valid = false;
 	point.point = p;
 	return poly->valid = true;
 #endif

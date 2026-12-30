@@ -53,18 +53,27 @@ StepOrDiveAway(CPed* pPed, CVehicle* pVehicle, bool isStepEnough)
 		pPed->SetEvasiveDive(pVehicle, 0);
 }
 
+// How near a car is to a ped who gets out of its way
+struct CEvadedCar
+{
+	float dotVelocity;
+	float distanceUntilHit;
+	float sideLength;
+	float sidewaysDistance;
+};
+
 static void
-MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanceUntilHit, float sideLength, float sidewaysDistance)
+MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, const CEvadedCar& car)
 {
 	if (pVehicle->GetModelIndex() == MI_RCBANDIT){
-		if (dotVelocity * GAME_SPEED_TO_METERS_PER_SECOND / 2 > distanceUntilHit)
+		if (car.dotVelocity * GAME_SPEED_TO_METERS_PER_SECOND / 2 > car.distanceUntilHit)
 			pPed->SetEvasiveStep(pVehicle, 0);
 	}
-	else if (dotVelocity > 0.3f) {
-		StepOrDiveAway(pPed, pVehicle, sideLength + 0.1f < sidewaysDistance);
+	else if (car.dotVelocity > 0.3f) {
+		StepOrDiveAway(pPed, pVehicle, car.sideLength + 0.1f < car.sidewaysDistance);
 	}
-	else if (dotVelocity > 0.1f) {
-		StepOrDiveAway(pPed, pVehicle, sideLength - 0.5f < sidewaysDistance);
+	else if (car.dotVelocity > 0.1f) {
+		StepOrDiveAway(pPed, pVehicle, car.sideLength - 0.5f < car.sidewaysDistance);
 	}
 }
 
@@ -108,19 +117,31 @@ IsPedEvading(CPed* pPed)
 	return pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY;
 }
 
+// How a car comes near a ped
+struct CCarNearPed
+{
+	float dotDirection;
+	float dotVelocity;
+	float distanceUntilHit;
+	float movementTowardsPedPerSecond;
+	float sideLength;
+	float sidewaysDistance;
+	float frontSafe;
+};
+
 static void
-MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
+MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, const CCarNearPed& car)
 {
 	if (IsPedEvading(pPed))
 		return;
-	if (distanceUntilHit < movementTowardsPedPerSecond){
+	if (car.distanceUntilHit < car.movementTowardsPedPerSecond){
 		/* Very close. Time to evade. */
-		MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
+		MakePedEvadeCar(pPed, pVehicle, { car.dotVelocity, car.distanceUntilHit, car.sideLength, car.sidewaysDistance });
 	}else if (MayPedFleeFromCar(pPed, pVehicle)){
 		/* Relatively safe but annoying. */
 		MakePedFleeFromCar(pPed, pVehicle);
 	}else{
-		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
+		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, car.dotDirection, car.frontSafe);
 	}
 }
 
@@ -147,10 +168,10 @@ BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, floa
 }
 
 static bool
-IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+IsOutsideArea(const CVector& position, const CVector2D& inf, const CVector2D& sup)
 {
-	return position.x < x_inf || position.x > x_sup ||
-		position.y < y_inf || position.y > y_sup;
+	return position.x < inf.x || position.x > sup.x ||
+		position.y < inf.y || position.y > sup.y;
 }
 
 static bool
@@ -186,7 +207,7 @@ SlowCarDownForPed(CPed *pPed, CVehicle *pVehicle, const CLookForPeds &look, floa
 		return;
 	pPed->m_scanCode = CWorld::GetCurrentScanCode();
 	CVector vecPedPos = pPed->GetPosition();
-	if (IsOutsideArea(vecPedPos, look.x_inf, look.y_inf, look.x_sup, look.y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
+	if (IsOutsideArea(vecPedPos, CVector2D(look.x_inf, look.y_inf), CVector2D(look.x_sup, look.y_sup)) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 		return;
 	CVector vecToPed = vecPedPos - pVehicle->GetPosition();
 	float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
@@ -204,18 +225,18 @@ SlowCarDownForPed(CPed *pPed, CVehicle *pVehicle, const CLookForPeds &look, floa
 		/* If car is far enough taking side into account, don't care */
 		return;
 	if (pPed->IsPed()){ /* ...how can it not be? */
-		MakePedReactToCar(pPed, pVehicle, dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, look.frontSafe);
+		MakePedReactToCar(pPed, pVehicle, { dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, look.frontSafe });
 	}
 	/* Ped stuff done. Now vehicle stuff. */
 	BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, look.curSpeed);
 }
 
-void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
+void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, const CSlowingArea& area, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
 	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CPed* pPed = (CPed*)pNode->item;
-		SlowCarDownForPed(pPed, pVehicle, { x_inf, y_inf, x_sup, y_sup, frontOffset, frontSafe, curSpeed }, pSpeed);
+		SlowCarDownForPed(pPed, pVehicle, { area.x_inf, area.y_inf, area.x_sup, area.y_sup, frontOffset, frontSafe, curSpeed }, area.pSpeed);
 	}
 }

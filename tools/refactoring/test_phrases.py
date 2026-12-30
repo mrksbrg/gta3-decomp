@@ -92,7 +92,7 @@ class TheRule(unittest.TestCase):
     def test_only_under_the_relaxed_rule(self):
         self.assertIn(phrases.RECIPE, unproven.RECIPES)
         with open(os.path.join(guard.REPO, "tools", "refactoring", "step.py"), encoding="utf-8") as f:
-            self.assertIn("phrases.check(phrases.texts(files)) if may_be_unproven else", f.read())
+            self.assertIn("own.problems(a.recipe, files) if may_be_unproven else", f.read())
 
     def test_judge(self):
         both = {FILE: (BEFORE, AFTER)}

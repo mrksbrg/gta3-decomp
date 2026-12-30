@@ -1,4 +1,5 @@
 src/anim.cpp C4244: 'argument': conversion from '__int64' to 'rw::int32', possible loss of data
+src/audio/AudioActive.cpp C4101: 'vol': unreferenced local variable
 src/audio/oal/aldlist.h C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
 src/audio/oal/channel.cpp C4267: 'argument': conversion from 'size_t' to 'ALsizei', possible loss of data
 src/audio/oal/stream.cpp C4267: 'argument': conversion from 'size_t' to 'int32', possible loss of data
@@ -29,6 +30,7 @@ src/lodepng/lodepng.cpp C4267: '=': conversion from 'size_t' to 'unsigned int', 
 src/lodepng/lodepng.cpp C4267: '=': conversion from 'size_t' to 'unsigned short', possible loss of data
 src/lodepng/lodepng.cpp C4267: 'argument': conversion from 'size_t' to 'unsigned int', possible loss of data
 src/lodepng/lodepng.cpp C4334: '<<': result of 32-bit shift implicitly converted to 64 bits (was 64-bit shift intended?)
+src/peds/PedWaitState.cpp C4101: 'pedWeLook': unreferenced local variable
 src/png.cpp C4267: 'argument': conversion from 'size_t' to 'rw::uint32', possible loss of data
 src/ps2/ps2.cpp C4244: '=': conversion from 'rw::float32' to 'rw::uint8', possible loss of data
 src/ps2/ps2.cpp C4244: 'initializing': conversion from '__int64' to 'rw::int32', possible loss of data

@@ -90,41 +90,31 @@ ChooseSurfaces(const cAudioCollision &col, int32 i, uint16 &s1, uint16 &s2)
 static void
 PickCollisionSampleVariant(cAudioManager *manager)
 {
-	switch(manager->m_sQueueSample.m_nSampleIndex) {
-	case SFX_COL_TARMAC_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[3] % 5;
-		break;
-	case SFX_COL_CAR_PANEL_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[0] % 6;
-		break;
-	case SFX_COL_LAMP_POST_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[1] % 2;
-		break;
-	case SFX_COL_METAL_CHAIN_FENCE_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[3] % 4;
-		break;
-	case SFX_COL_PED_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[4] % 5;
-		break;
-	case SFX_COL_WOOD_CRATES_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[4] % 4;
-		break;
-	case SFX_COL_WOOD_BENCH_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[1] % 4;
-		break;
-	case SFX_COL_VEG_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[2] % 5;
-		break;
-	case SFX_COL_NEWS_VENDOR_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[2] % 3;
-		break;
-	case SFX_COL_CAR_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[1] % 5;
-		break;
-	case SFX_COL_CARDBOARD_1:
-		manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[3] % 2;
-		break;
-	default: break;
+	struct tCollisionSampleVariants
+	{
+		uint32 sample;
+		int32 randomIndex;
+		int32 numVariants;
+	};
+	static const tCollisionSampleVariants aCollisionSampleVariants[] = {
+		{ SFX_COL_TARMAC_1, 3, 5 },
+		{ SFX_COL_CAR_PANEL_1, 0, 6 },
+		{ SFX_COL_LAMP_POST_1, 1, 2 },
+		{ SFX_COL_METAL_CHAIN_FENCE_1, 3, 4 },
+		{ SFX_COL_PED_1, 4, 5 },
+		{ SFX_COL_WOOD_CRATES_1, 4, 4 },
+		{ SFX_COL_WOOD_BENCH_1, 1, 4 },
+		{ SFX_COL_VEG_1, 2, 5 },
+		{ SFX_COL_NEWS_VENDOR_1, 2, 3 },
+		{ SFX_COL_CAR_1, 1, 5 },
+		{ SFX_COL_CARDBOARD_1, 3, 2 },
+	};
+
+	for(const tCollisionSampleVariants &variants : aCollisionSampleVariants) {
+		if(variants.sample == manager->m_sQueueSample.m_nSampleIndex) {
+			manager->m_sQueueSample.m_nSampleIndex += manager->m_anRandomTable[variants.randomIndex] % variants.numVariants;
+			return;
+		}
 	}
 }
 

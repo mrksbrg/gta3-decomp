@@ -289,6 +289,8 @@ def reads(t, types, refs, free):
         elif local(x):
             if "[" in types.get(x, "") and then != "[":
                 continue  # an array is the address of its beginning
+            if before == "&" and (t[i - 2] if i > 1 else "") in ("", "(", "{", ",") and then in ("", ")", "}", ","):
+                continue  # where a variable stands never changes
             memory |= x in refs
             names.add(x)
         elif then == "(":
@@ -497,7 +499,7 @@ def skipped(graph, free, may_set):
         return x
     rooted = lambda d: tuple(tuple(root(x) for x in p) if isinstance(p, tuple) else p for p in d)  # noqa: E731
     flat = lambda d: [x for p in d[1:] for x in (p if isinstance(p, tuple) else (p,))]  # noqa: E731
-    of_memory = lambda d: d[0] == "call" or reads(flat(d), graph.types, graph.refs, free)[0]  # noqa: E731
+    of_memory = lambda d: d[0] == "call" or reads(flat(d), graph.types, graph.shared, free)[0]  # noqa: E731
     found = {}
 
     def facts(n):  # (what it evaluates, the variables it sets, does it write to memory)
@@ -508,7 +510,7 @@ def skipped(graph, free, may_set):
                 t = fill(n.t, graph.macros)
                 put_in = len(t) > 1 and local(t[0]) and t[1] == "="
                 sets = {root(x) for k, x in enumerate(t) if local(x) and (put_in and not k or may_set(t, k))}
-                found[id(n)] = frozenset(rooted(d) for d in dangers(certain(list(t)), free)), sets, bool(stores(t, graph.types, graph.refs, free))
+                found[id(n)] = frozenset(rooted(d) for d in dangers(certain(list(t)), free)), sets, bool(stores(t, graph.types, graph.shared, free))
         return found[id(n)]
 
     def kept(ds, n):
@@ -639,7 +641,7 @@ def late(graph, free, may_set, source=None):
 
     def writes(n):
         if id(n) not in wrote:
-            wrote[id(n)] = [] if n.kind in ("copy", "pass") else stored(text(n), graph.types, graph.refs, free)
+            wrote[id(n)] = [] if n.kind in ("copy", "pass") else stored(text(n), graph.types, graph.shared, free)
         return wrote[id(n)]
 
     def text(n):
@@ -665,11 +667,11 @@ def late(graph, free, may_set, source=None):
                 put_in = len(t) > 1 and local(t[0]) and t[1] == "="
                 uses = [k for k, x in enumerate(t) if has(x) or x in names and not (put_in and not k)]
                 if uses:
-                    by = dirty or what.memory and beside(t, uses, graph.types, graph.refs, free)
+                    by = dirty or what.memory and beside(t, uses, graph.types, graph.shared, free)
                     if by:
                         out.setdefault((id(n), what.helper, what.parameter), (what.text, by))
                 if not dirty:
-                    dirty = what.memory and next((by for by, place in writes(n) if not apart(place, what, graph.types, graph.refs, source)), "") or \
+                    dirty = what.memory and next((by for by, place in writes(n) if not apart(place, what, graph.types, graph.shared, source)), "") or \
                         next((x.split("#")[0] for k, x in enumerate(t) if x in what.locals and may_set(t, k)), "")
                 names -= {x for k, x in enumerate(t) if x in names and may_set(t, k)}
             todo += [(m, dirty, names, copied) for m in after(n)]

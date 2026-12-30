@@ -173,6 +173,40 @@ struct PathTables
 	int numDetached;
 };
 
+// Which of the twelve nodes of an object it is
+struct TileNode
+{
+	int16 id;
+	int16 node;
+	TileNode(int16 id, int16 node) : id(id), node(node) {}
+};
+
+// What kind of node it is, and to which one the way leads
+struct NodeLink
+{
+	int8 type;
+	int8 next;
+	NodeLink(int8 type, int8 next) : type(type), next(next) {}
+};
+
+// Where a node lies within its object, and how wide the way is there
+struct NodePlace
+{
+	int16 x;
+	int16 y;
+	int16 z;
+	int16 width;
+	NodePlace(int16 x, int16 y, int16 z, int16 width) : x(x), y(y), z(z), width(width) {}
+};
+
+// How many lanes lead each way
+struct NodeLanes
+{
+	int8 numLeft;
+	int8 numRight;
+	NodeLanes(int8 numLeft, int8 numRight) : numLeft(numLeft), numRight(numRight) {}
+};
+
 // The place of a node within its object, in sixteenths of a metre, and the number of the object
 struct PlaceInObject
 {
@@ -271,8 +305,8 @@ public:
 	void Init(void);
 	void AllocatePathFindInfoMem(int16 numPathGroups);
 	void RegisterMapObject(CTreadable *mapObject);
-	void StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, bool crossing);
-	void StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, int8 numLeft, int8 numRight);
+	void StoreNodeInfoPed(const TileNode &tileNode, const NodeLink &link, const NodePlace &place, bool crossing);
+	void StoreNodeInfoCar(const TileNode &tileNode, const NodeLink &link, const NodePlace &place, const NodeLanes &lanes);
 	void CalcNodeCoors(const PlaceInObject &place, CVector *out);
 	bool LoadPathFindData(void);
 	void PreparePathData(void);

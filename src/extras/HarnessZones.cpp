@@ -62,10 +62,12 @@ static int32
 FindNeighbourZone(int32 zone)
 {
 	int32 best = -1;
-	float bestDist = 0.0f;
+	float bestDist = FLT_MAX;
 	for(int32 i = 0; i < gSavedZones.numZones; i++){
+		if(i == zone || !IsSmallZoneHere(gSavedZones.zones[i]))
+			continue;
 		float dist = (gSavedZones.zones[i].position - gSavedZones.zones[zone].position).Magnitude();
-		if(i != zone && IsSmallZoneHere(gSavedZones.zones[i]) && (best < 0 || dist < bestDist)){
+		if(dist < bestDist){
 			best = i;
 			bestDist = dist;
 		}
@@ -134,46 +136,31 @@ UpdateZones(void)
 // "cubes": every 10 frames the world is searched in cubes at and beside the player, as the script commands
 // IS_AREA_OCCUPIED and IS_POINT_OBSCURED_BY_A_MISSION_ENTITY do. For the second, every other person, car
 // and object counts as made by a script, but only during the search. Nothing else in the game changes.
-static void
-MarkEveryOther(std::vector<uint8> &created)
+static uint8 &CreatedBy(CPed *ped) { return ped->CharCreatedBy; }
+static uint8 &CreatedBy(CVehicle *veh) { return veh->VehicleCreatedBy; }
+static uint8 &CreatedBy(CObject *object) { return (uint8&)object->ObjectCreatedBy; }
+
+template<class Pool> static void
+MarkEveryOther(Pool *pool, uint8 mission, uint8 other, std::vector<uint8> &created)
 {
-	created.clear();
-	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
-		CPed *ped = CPools::GetPedPool()->GetSlot(i);
-		if(ped == nil)
+	for(int32 i = 0; i < pool->GetSize(); i++){
+		auto *thing = pool->GetSlot(i);
+		if(thing == nil)
 			continue;
-		created.push_back(ped->CharCreatedBy);
-		ped->CharCreatedBy = i & 1 ? MISSION_CHAR : RANDOM_CHAR;
-	}
-	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
-		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
-		if(veh == nil)
-			continue;
-		created.push_back(veh->VehicleCreatedBy);
-		veh->VehicleCreatedBy = i & 1 ? MISSION_VEHICLE : RANDOM_VEHICLE;
-	}
-	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
-		CObject *object = CPools::GetObjectPool()->GetSlot(i);
-		if(object == nil)
-			continue;
-		created.push_back(object->ObjectCreatedBy);
-		object->ObjectCreatedBy = i & 1 ? MISSION_OBJECT : GAME_OBJECT;
+		created.push_back(CreatedBy(thing));
+		CreatedBy(thing) = i & 1 ? mission : other;
 	}
 }
 
-static void
-UnmarkAll(const std::vector<uint8> &created)
+// back from the last one to the first
+template<class Pool> static void
+UnmarkAll(Pool *pool, std::vector<uint8> &created)
 {
-	size_t n = 0;
-	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++)
-		if(CPools::GetPedPool()->GetSlot(i))
-			CPools::GetPedPool()->GetSlot(i)->CharCreatedBy = created[n++];
-	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++)
-		if(CPools::GetVehiclePool()->GetSlot(i))
-			CPools::GetVehiclePool()->GetSlot(i)->VehicleCreatedBy = created[n++];
-	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++)
-		if(CPools::GetObjectPool()->GetSlot(i))
-			CPools::GetObjectPool()->GetSlot(i)->ObjectCreatedBy = created[n++];
+	for(int32 i = pool->GetSize() - 1; i >= 0; i--)
+		if(auto *thing = pool->GetSlot(i)){
+			CreatedBy(thing) = created.back();
+			created.pop_back();
+		}
 }
 
 static void
@@ -186,45 +173,80 @@ HashFound(CEntity **found, int16 num)
 	}
 }
 
-void
-UpdateCubes(void)
+struct Cube
 {
-	enum { MAX_FOUND = 32 };
+	CVector from, to;
+};
+
+enum { MAX_FOUND = 32 };
+
+static Cube
+CubeOfRound(int32 round)
+{
 	static const float sizes[] = { 2.0f, 8.0f, 25.0f, 70.0f };
-	static int32 round, foundAny, foundMission;
-	if(gFrame % 10 != 0 || FindPlayerPed() == nil)
-		return;
-	CEntity *found[MAX_FOUND];
-	int16 num;
 	float size = sizes[round % ARRAY_SIZE(sizes)];
 	float angle = DEGTORAD(45.0f)*(round / ARRAY_SIZE(sizes));
 	CVector half(size, size, round % 3 == 0 ? 1.0f : size);
 	CVector pos = FindPlayerCoors();
 	if(round & 1)
 		pos += CVector(1.5f*size*Cos(angle), 1.5f*size*Sin(angle), round % 5 - 2.0f);
+	return { pos - half, pos + half };
+}
 
-	for(int32 kind = 0; kind < 6; kind++){ // one kind at a time, then all of them
-		bool all = kind == 5;
-		CWorld::FindObjectsIntersectingCube(pos - half, pos + half, &num, MAX_FOUND, found,
-			all || kind == 0, all || kind == 1, all || kind == 2, all || kind == 3, all || kind == 4);
-		HashFound(found, num);
-		foundAny += num;
+struct Findings
+{
+	CEntity **found; // nil: only count
+	int16 max, num;
+};
+
+static void
+FindInCube(const Cube &cube, int32 kinds, Findings &f)
+{
+	CWorld::FindObjectsIntersectingCube(cube.from, cube.to, &f.num, f.max, f.found,
+		(kinds & 1) != 0, (kinds & 2) != 0, (kinds & 4) != 0, (kinds & 8) != 0, (kinds & 16) != 0);
+}
+
+static void
+FindMissionThingsInCube(const Cube &cube, int32 kinds, Findings &f)
+{
+	CWorld::FindMissionEntitiesIntersectingCube(cube.from, cube.to, &f.num, f.max, f.found,
+		(kinds & 1) != 0, (kinds & 2) != 0, (kinds & 4) != 0);
+}
+
+// one kind at a time, then all of them, then again without a list, as scripts do; how many it was in all
+static int32
+SearchCube(const Cube &cube, int32 numKinds, void (*find)(const Cube &cube, int32 kinds, Findings &f))
+{
+	CEntity *found[MAX_FOUND];
+	Findings list = { found, MAX_FOUND, 0 }, count = { nil, 2, 0 };
+	int32 sum = 0, all = (1 << numKinds) - 1;
+	for(int32 kind = 0; kind <= numKinds; kind++){
+		find(cube, kind == numKinds ? all : 1 << kind, list);
+		HashFound(found, list.num);
+		sum += list.num;
 	}
-	CWorld::FindObjectsIntersectingCube(pos - half, pos + half, &num, 2, nil, true, true, true, true, true); // as scripts do
-	gCubeHash.I32(num);
+	find(cube, all, count);
+	gCubeHash.I32(count.num);
+	return sum;
+}
+
+void
+UpdateCubes(void)
+{
+	static int32 round, foundAny, foundMission;
+	if(gFrame % 10 != 0 || FindPlayerPed() == nil)
+		return;
+	Cube cube = CubeOfRound(round);
+	foundAny += SearchCube(cube, 5, FindInCube);
 
 	std::vector<uint8> created;
-	MarkEveryOther(created);
-	for(int32 kind = 0; kind < 4; kind++){
-		bool all = kind == 3;
-		CWorld::FindMissionEntitiesIntersectingCube(pos - half, pos + half, &num, MAX_FOUND, found,
-			all || kind == 0, all || kind == 1, all || kind == 2);
-		HashFound(found, num);
-		foundMission += num;
-	}
-	CWorld::FindMissionEntitiesIntersectingCube(pos - half, pos + half, &num, 2, nil, true, true, true);
-	gCubeHash.I32(num);
-	UnmarkAll(created);
+	MarkEveryOther(CPools::GetPedPool(), MISSION_CHAR, RANDOM_CHAR, created);
+	MarkEveryOther(CPools::GetVehiclePool(), MISSION_VEHICLE, RANDOM_VEHICLE, created);
+	MarkEveryOther(CPools::GetObjectPool(), MISSION_OBJECT, GAME_OBJECT, created);
+	foundMission += SearchCube(cube, 3, FindMissionThingsInCube);
+	UnmarkAll(CPools::GetObjectPool(), created);
+	UnmarkAll(CPools::GetVehiclePool(), created);
+	UnmarkAll(CPools::GetPedPool(), created);
 
 	round++;
 	if(gTrace && round % 50 == 0)

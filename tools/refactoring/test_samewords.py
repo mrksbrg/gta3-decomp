@@ -121,6 +121,17 @@ class SameWords(unittest.TestCase):
         self.swap(GUARDED, ("x <= 0.0f || y >= 7.0f", "x > 0.0f && y < 7.0f"), ("x <= 0.0f ||", "x <= 0.0f &&"), ("x <= 0.0f", "x < 0.0f"), ("continue", "break"),
                   ("\t\t\tcontinue;\n\t\tAdd(SFX_END);", "\t\t\tAdd(SFX_END);\n\t\tcontinue;"))
 
+    def test_a_macro_without_a_semicolon(self):
+        old = "void\nCMenu::Draw(int a)\n{\n\tRESET_FONT\n\tif (a == ONE)\n\t\tPrint(a);\n\tRESET_FONT\n\tswitch (a) {\n\tcase TWO: Use(a); break;\n\t}\n}\n"
+        new = ("static void\nStart(int a)\n{\n\tRESET_FONT\n\tif (a == ONE)\n\t\tPrint(a);\n}\n\nvoid\nCMenu::Draw(int a)\n{\n\tStart(a);\n"
+               "\tRESET_FONT\n\tswitch (a) {\n\tcase TWO: Use(a); break;\n\t}\n}\n")
+        self.assertEqual([], ask(new, old))
+        for a, b in (("RESET_FONT", "RESET_ALL"), ("RESET_FONT\n\tif", "if"), ("ONE", "TWO"), ("a == ONE", "a != ONE"), ("\tRESET_FONT\n\tswitch", "\tswitch"), ("\tRESET_FONT\n\tif (a == ONE)", "\tif (a == ONE) RESET_FONT")):
+            self.assertIn(a, new)
+            self.assertTrue(ask(new.replace(a, b, 1), old), (a, b))
+        words = [samewords.Word(w, 1) for w in "{ RESET_FONT if ( a ) b ; RESET_FONT return ; T k ; U * m = c ; }".split()]
+        self.assertEqual({"k", "m"}, samewords.own_names(words))
+
     def test_a_pointer_for_the_value(self):
         old = "void\nCPed::Go(void)\n{\n\tm_a.x = 1.0f;\n\tm_a.y = 2.0f;\n}\n"
         new = "static void\nSetBoth(CVector *v)\n{\n\tv->x = 1.0f;\n\tv->y = 2.0f;\n}\n\nvoid\nCPed::Go(void)\n{\n\tSetBoth(&m_a);\n}\n"

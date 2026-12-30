@@ -251,6 +251,61 @@ PayForRide(CCivilianPed *civilian)
 	}
 }
 
+static void
+ActByPedState(CCivilianPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_WANDER_RANGE:
+		case PED_WANDER_PATH:
+			if (ped->IsVisible())
+				ped->ScanForInterestingStuff();
+			break;
+		case PED_SEEK_ENTITY:
+			if (!ped->m_pSeekTarget) {
+				ped->RestorePreviousState();
+				break;
+			}
+			ped->m_vecSeekPos = ped->m_pSeekTarget->GetPosition();
+
+			// fall through
+		case PED_SEEK_POS:
+			if (ped->Seek()) {
+				ArriveAtSeekPosition(ped);
+			}
+			break;
+		case PED_FACE_PHONE:
+			if (ped->FacePhone())
+				ped->SetPedState(PED_MAKE_CALL);
+			break;
+		case PED_MAKE_CALL:
+			if (ped->MakePhonecall())
+				ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+			break;
+		case PED_MUG:
+			ped->Mug();
+			break;
+		case PED_SOLICIT:
+			ped->Solicit();
+			break;
+		case PED_UNKNOWN:
+		{
+			StandWithNearPeds(ped);
+			break;
+		}
+		case PED_DRIVING:
+			if (ped->m_nPedType != PEDTYPE_PROSTITUTE)
+				break;
+
+			if (CWorld::Players[CWorld::PlayerInFocus].m_pHooker != ped)
+				break;
+
+			PayForRide(ped);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CCivilianPed::ProcessControl(void)
 {
@@ -266,56 +321,7 @@ CCivilianPed::ProcessControl(void)
 		return;
 
 	GetWeapon()->Update(m_audioEntityId);
-	switch (m_nPedState) {
-		case PED_WANDER_RANGE:
-		case PED_WANDER_PATH:
-			if (IsVisible())
-				ScanForInterestingStuff();
-			break;
-		case PED_SEEK_ENTITY:
-			if (!m_pSeekTarget) {
-				RestorePreviousState();
-				break;
-			}
-			m_vecSeekPos = m_pSeekTarget->GetPosition();
-
-			// fall through
-		case PED_SEEK_POS:
-			if (Seek()) {
-				ArriveAtSeekPosition(this);
-			}
-			break;
-		case PED_FACE_PHONE:
-			if (FacePhone())
-				SetPedState(PED_MAKE_CALL);
-			break;
-		case PED_MAKE_CALL:
-			if (MakePhonecall())
-				SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			break;
-		case PED_MUG:
-			Mug();
-			break;
-		case PED_SOLICIT:
-			Solicit();
-			break;
-		case PED_UNKNOWN:
-		{
-			StandWithNearPeds(this);
-			break;
-		}
-		case PED_DRIVING:
-			if (m_nPedType != PEDTYPE_PROSTITUTE)
-				break;
-
-			if (CWorld::Players[CWorld::PlayerInFocus].m_pHooker != this)
-				break;
-
-			PayForRide(this);
-			break;
-		default:
-			break;
-	}
+	ActByPedState(this);
 	if (IsPedInControl())
 		CivilianAI();
 

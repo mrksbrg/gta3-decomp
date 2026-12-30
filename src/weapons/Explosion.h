@@ -45,6 +45,8 @@ class CExplosion
 	float m_fPower;
 	bool m_bIsBoat;
 	float m_fZshift;
+	static void BurnExplodedCar(CExplosion &explosion, int32 someTime, RwRGBA &color);
+	static void SetStrength(CExplosion &explosion, float radius, float power, float stopTime);
 public:
 	static void Initialise();
 	static void Shutdown();
@@ -53,6 +55,7 @@ public:
 	static uint8 GetExplosionType(uint8 id);
 	static CVector *GetExplosionPosition(uint8 id);
 	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
+	static int FindFreeExplosion(void);
 	static void Update();
 	void SpreadAndFade(RwRGBA &color);
 	void HurtAfterDelay();

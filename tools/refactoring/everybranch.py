@@ -8,7 +8,7 @@ No game runs a line that the played build leaves out, and nobody who plays gets 
 (GTA_PS2), the owner allows such a step as not proven, if one of these finds old and new the same with nothing left out:
 
   * Recipe A: argmap.py, every argument is in its old place. It reads the whole text, with all branches
-  * Recipe T: phrases.py, row for row. It reads the whole text, too
+  * Recipes T, J, W and O: their own checks (own.py), word for word. They read the whole text, too
   * the others: samewords.py, every word is the old one in the old order. An #if is a word for it, so nothing can go from one branch to another
   * or logic.py, once for every combination of the conditions around and in the changed functions: each text without the lines that this
     combination leaves out. Nothing may have changed outside functions, and no function may be gone
@@ -108,11 +108,12 @@ def builds(names, table):
         yield {**rest, **{("", n): v for n, v in zip(names, values)}}
 
 
-def by_logic(both, base, tip):
-    """[what is not the same in some combination]; `both`: {file: (before, after)}"""
+def by_logic(both, base, tip, around=None):
+    """[what is not the same in some combination]; `both`: {file: (before, after)}. `around`: the same without what may be new outside
+    the functions, such as the struct of Recipe V"""
     import logic
     import samewords
-    out = samewords.outside(both)
+    out = samewords.outside(around or both)
     if out:
         return out
     names = set().union(*[conditions(t) for t in both.values()])
@@ -127,10 +128,19 @@ def by_logic(both, base, tip):
         done.add(key)
         count = [collections.Counter(f.name for pair in texts.values() for f in splits.functions(pair[k])) for k in (0, 1)]
         gone = sorted((count[0] - count[1]).elements())
-        odd = ["%s is gone" % n for n in gone] or logic.check(list(both), base, tip, texts_of=texts)
+        odd = ["%s is gone" % n for n in gone] or logic.check(list(both), base, tip, texts_of=texts, structs=around is not None)
         if odd:
             return ["with %s: %s" % (", ".join("%s %s" % (n, "true" if known["", n] else "false") for n in sorted(names)) or "no condition", x) for x in odd[:4]]
     return []
+
+
+def by_logic_alone(files, base, tip, odd):
+    """What logic.py has against a step, `odd`, if it only cannot read a function in which the branches of an #if share a bracket: then
+    each combination is compared by itself. A difference that it has found stays, and so does all else."""
+    import samewords
+    if odd and all("cannot be read" in x for x in odd) and samewords.has_settings(files, base, tip):
+        return by_logic({f: ab for f, ab in samewords.texts_of(files, base, tip).items() if f.endswith((".cpp", ".c", ".h"))}, base, tip)
+    return odd
 
 
 MOVES = False  # may a pure move of such lines rest on by_move()? Off until the owner has decided
@@ -243,7 +253,7 @@ def by_move(files, base, tip):
 def check(files, base="HEAD", tip=None, recipe="E"):
     """-> ([why it is not known to be the same], "which check says so")"""
     import argmap
-    import phrases
+    import own
     import samewords
     files = [f for f in files if f.endswith((".cpp", ".c", ".h"))]
     if recipe == "S":
@@ -252,9 +262,9 @@ def check(files, base="HEAD", tip=None, recipe="E"):
     if recipe == "A":
         bad, _ = argmap.check(files, base, tip)
         return bad, "" if bad else "argmap.py"
-    if recipe == phrases.RECIPE:
-        bad = phrases.check(phrases.texts(files, base, tip))
-        return bad, "" if bad else "phrases.py"
+    if recipe in own.RECIPES:
+        bad = own.problems(recipe, files, base, tip)
+        return bad, "" if bad else own.RECIPES[recipe]
     both = {f: tuple(t.replace("\r\n", "\n") for t in ab) for f, ab in samewords.texts_of(files, base, tip).items()}
     words = samewords.compare(both) + samewords.outside(both)
     if not words:

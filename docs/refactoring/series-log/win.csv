@@ -2,3 +2,173 @@ id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 win-001,src/renderer/Coronas.cpp,function CCoronas::Render,2026-12-23 14:31,1e9c8a8e2b,5.39,3,2026-12-23 14:32,7cc967d561,5.45,kept
 win-002,src/renderer/Sprite.cpp,smell Code Duplication,2026-12-23 16:15,a4738c182b,8.54,2,2026-12-23 16:21,c5cea46749,9.09,kept
 win-003,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-23 16:23,a836d32e30,4.94,6,2026-12-23 16:24,ec8bc39282,5.64,kept
+win-030,src/peds/PopulationManage.cpp,function CPopulation::ManagePopulation,2026-12-28 23:27,926fc25726,9.68,2,2026-12-28 23:29,428d18baf5,10.0,kept
+win-004,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-28 22:30,58fe815018,9.38,4,2026-12-28 23:01,c705c6b928,9.38,undone
+win-005,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-28 23:01,86e9fb146e,9.38,2,2026-12-28 23:11,2c40ca949b,9.38,undone
+win-006,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:11,442ef7e1ef,9.68,1,2026-12-28 23:17,afccd9bb48,9.68,undone
+win-007,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-28 23:17,b8cb266987,9.38,2,2026-12-28 23:26,ffe8bf4053,9.38,undone
+win-008,src/control/CarCtrlSteerMission.cpp,smell Excess Number of Function Arguments,2026-12-28 23:26,cb3ea50459,9.15,0,2026-12-28 23:29,9cdc30cb19,9.15,undone
+win-009,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-28 23:30,04b27923d2,9.68,3,2026-12-28 23:42,ae1e204ef3,9.68,undone
+win-021,src/peds/PopulationAdd.cpp,function CPopulation::AddToPopulation,2026-12-28 23:27,926fc25726,7.95,14,2026-12-28 23:41,0aab93f6ed,8.98,kept
+win-031,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-12-29 00:16,61015660da,8.12,5,2026-12-29 01:09,e50f3615bf,8.25,kept
+win-041,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-29 00:16,61015660da,8.19,1,2026-12-29 01:02,2346dc1e16,8.22,kept
+win-042,src/weapons/WeaponMelee.cpp,smell Excess Number of Function Arguments,2026-12-29 01:08,b409f7a364,9.36,1,2026-12-29 01:11,6c24db1e21,9.36,undone
+win-043,src/weapons/WeaponMelee.cpp,smell Excess Number of Function Arguments,2026-12-29 01:13,288402d824,9.36,2,2026-12-29 01:16,a7d735fde4,9.66,kept
+win-044,src/peds/PopulationAddPed.cpp,smell Complex Method,2026-12-29 02:57,c47e80e6a4,9.44,0,2026-12-29 02:57,a600a6f4d9,9.44,undone
+win-045,src/peds/PopulationAddPed.cpp,smell Complex Method,2026-12-29 03:05,46db0eb854,9.44,2,2026-12-29 03:10,f6cc159a4e,9.5,kept
+win-046,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-29 03:15,8242bc0686,8.81,2,2026-12-29 03:18,3c27f2f253,9.09,kept
+win-047,src/rw/TexRead.cpp,smell Complex Method,2026-12-29 03:21,656cee928c,9.43,1,2026-12-29 03:22,c513db1d2f,9.43,undone
+win-044,src/renderer/ShadowsCast.cpp,smell Bumpy Road Ahead,2026-12-29 03:11,4bd0ae867c,9.84,2,2026-12-29 03:14,2f2fd80051,10.0,kept
+win-048,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-29 03:58,0c09beb05d,9.38,3,2026-12-29 04:11,25a6fb107c,9.38,undone
+win-049,src/control/CarCtrlPeds.cpp,smell Excess Number of Function Arguments,2026-12-29 04:12,92479dbbcc,9.38,4,2026-12-29 04:34,bcf207651b,10.0,kept
+win-048,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-29 04:02,1d2d0d9b07,9.68,3,2026-12-29 04:11,a70e67e463,9.68,undone
+win-049,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-29 04:11,8fdfb4f176,9.38,0,2026-12-29 04:19,4ac3ab8d5f,9.38,undone
+win-050,src/control/CarCtrlWeave.cpp,smell Excess Number of Function Arguments,2026-12-29 04:24,ef332243e0,9.68,4,2026-12-29 04:39,44cf4c048b,10.0,kept
+win-048,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 04:01,918fb0a402,9.38,3,2026-12-29 04:14,625804ea27,9.38,undone
+win-049,src/peds/PedKillObjective.cpp,smell Complex Method,2026-12-29 04:34,2f6ad856d4,9.68,2,2026-12-29 04:34,b4670c2e7d,10.0,kept
+win-050,src/control/PathNodes.cpp,smell Complex Method,2026-12-29 04:37,89c59dd3d5,9.53,2,2026-12-29 04:39,215acd2dde,9.84,kept
+win-051,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-29 06:00,cefe8c70fd,8.35,2,2026-12-29 06:05,3fcf221720,8.48,kept
+win-052,src/renderer/ParticleAdd.cpp,smell Bumpy Road Ahead,2026-12-29 06:13,207835ff4f,9.53,2,2026-12-29 06:18,73e0c6b80c,9.68,kept
+win-053,src/text/MessageNumbers.cpp,smell Code Duplication,2026-12-29 06:19,daa2c26d89,8.81,5,2026-12-29 06:27,9f7822d2d2,9.38,kept
+win-054,src/core/main.cpp,smell Large Method,2026-12-29 06:27,ef080db492,9.23,2,2026-12-29 06:31,15b5978575,9.29,kept
+win-055,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 07:36,360985043b,8.39,0,2026-12-29 07:40,9c7b564bc9,8.39,undone
+win-056,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-29 07:43,28ddc1478b,8.91,0,2026-12-29 07:47,afc4eb2751,8.91,undone
+win-057,src/renderer/ParticleUpdate.cpp,smell Complex Method,2026-12-29 07:48,8e78f1d55a,8.22,0,2026-12-29 07:49,9463139cc0,8.22,undone
+win-058,src/vehicles/CarBuoyancy.cpp,smell Complex Method,2026-12-29 07:52,9f14a7ffe9,8.25,0,2026-12-29 07:52,790d5daa0d,8.25,undone
+win-059,src/core/WorldLineOfSightClear.cpp,smell Complex Method,2026-12-29 07:53,aea491d381,8.48,0,2026-12-29 07:56,bdecc8e99c,8.48,undone
+win-060,src/vehicles/CarBuoyancy.cpp,smell Complex Method,2026-12-29 08:00,02f6b9599a,8.25,0,2026-12-29 08:01,4e5cb2b385,8.25,undone
+win-061,src/core/WorldTestSphere.cpp,smell Complex Method,2026-12-29 08:02,3038f1e816,8.39,0,2026-12-29 08:02,d2018e421b,8.39,undone
+win-062,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:25,3ec75b0b0a,9.84,0,2026-12-29 08:25,0b937262bd,9.84,undone
+win-063,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:26,da20326e2d,9.84,0,2026-12-29 08:26,9c73f30aea,9.84,undone
+win-064,src/control/TrafficLightsStop.cpp,smell Bumpy Road Ahead,2026-12-29 08:27,9fa8fc2c48,9.84,0,2026-12-29 08:27,a62e783411,9.84,undone
+win-065,src/vehicles/VehiclePhysics.cpp,smell Complex Method,2026-12-29 08:27,80741ff0dd,8.81,3,2026-12-29 08:31,f98a8d4a76,9.38,kept
+win-066,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:31,45ccdb4b21,9.84,0,2026-12-29 08:31,4439cf9e4d,9.84,undone
+win-067,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:32,44472f533b,9.84,1,2026-12-29 08:33,a2c625b89f,9.84,undone
+win-068,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:34,71bbda2734,9.84,0,2026-12-29 08:34,93e866946a,9.84,undone
+win-069,src/control/TrafficLightsStop.cpp,smell Bumpy Road Ahead,2026-12-29 08:35,d3c274fc0b,9.84,2,2026-12-29 08:37,39349eca1a,10.0,kept
+win-070,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:38,959e6d9bd3,9.84,0,2026-12-29 08:39,0b9c51fba6,9.84,undone
+win-071,src/core/ZoneCullSubway.cpp,smell Bumpy Road Ahead,2026-12-29 08:40,0b8fa29237,9.84,2,2026-12-29 08:41,671ff796ec,10.0,kept
+win-072,src/core/FileLoaderMapZones.cpp,smell Bumpy Road Ahead,2026-12-29 08:41,8e7f05bf66,9.84,2,2026-12-29 08:42,d6960446e3,10.0,kept
+win-073,src/renderer/RendererEntity.cpp,smell Bumpy Road Ahead,2026-12-29 08:42,795d1557b3,9.84,2,2026-12-29 08:48,845a063a78,10.0,kept
+win-074,src/audio/AudioLogicPedCommentSetup.cpp,smell Bumpy Road Ahead,2026-12-29 08:52,d6c68f435f,9.53,2,2026-12-29 08:53,bc8aee0b92,9.68,kept
+win-075,src/renderer/RendererVisibility.cpp,smell Bumpy Road Ahead,2026-12-29 08:53,137fbb7e8b,9.84,2,2026-12-29 08:54,d943397319,10.0,kept
+win-076,src/extras/debugmenu.cpp,smell Bumpy Road Ahead,2026-12-29 08:57,3c5f71f4cb,8.28,3,2026-12-29 08:58,f14b6570d7,8.41,kept
+win-077,src/vehicles/CarGenProcess.cpp,smell Complex Method,2026-12-29 09:25,8c91b2ccb0,9.43,2,2026-12-29 09:29,613bd70d18,9.53,kept
+win-078,src/vehicles/CarTankControl.cpp,smell Complex Method,2026-12-29 09:29,2363058e08,9.51,3,2026-12-29 09:35,ef75a9e855,9.68,kept
+win-079,src/core/mainMemory.cpp,smell Complex Method,2026-12-29 09:35,9701ef57a0,9.14,2,2026-12-29 09:38,993a3f6ae7,9.44,kept
+win-080,src/collision/CollisionDraw.cpp,smell Large Method,2026-12-29 09:40,f8e000039b,9.38,6,2026-12-29 09:46,b80c1b71fc,10.0,kept
+win-081,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch,2026-12-29 11:11,1a8116f751,9.53,0,2026-12-29 11:11,df9d58238f,9.53,undone
+win-082,src/vehicles/CarGenProcess.cpp,function CCarGenerator::DoInternalProcessing,2026-12-29 11:14,cbb1fd425a,9.53,0,2026-12-29 11:15,ecb7476767,9.53,undone
+win-083,src/peds/PlayerWeaponSwitch.cpp,function CPlayerPed::ProcessWeaponSwitch,2026-12-29 11:23,fedc449998,9.53,3,2026-12-29 11:25,9228fe4eeb,9.38,undone
+win-084,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 11:27,a0a1302d73,9.68,0,2026-12-29 11:30,951f999276,9.68,undone
+win-085,src/peds/PlayerWeaponSwitch.cpp,smell Bumpy Road Ahead,2026-12-29 11:30,68869b62e6,9.53,4,2026-12-29 11:32,fefd85f8c9,10.0,kept
+win-086,src/core/re3.cpp,smell Bumpy Road Ahead,2026-12-29 11:33,0d53ca08fc,8.41,0,2026-12-29 11:33,25c1bb08b7,8.41,undone
+win-087,src/core/re3.cpp,smell Bumpy Road Ahead,2026-12-29 11:35,c21a3abed9,8.41,2,2026-12-29 11:39,a1c7946675,8.54,kept
+win-088,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 11:39,07ed62e49b,6.53,0,2026-12-29 11:42,e5b6154eef,6.53,undone
+win-089,src/control/CarCtrlTraffic.cpp,smell Excess Number of Function Arguments,2026-12-29 11:43,ef8108ad19,9.38,5,2026-12-29 11:58,c709a5b8e5,9.68,kept
+win-090,src/control/CarCtrlSteer.cpp,smell Excess Number of Function Arguments,2026-12-29 11:59,a95e7ef403,9.38,5,2026-12-29 12:39,ff46413c1c,9.68,kept
+win-091,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-29 12:40,dc4da47e35,9.38,2,2026-12-29 12:46,ae33f6fdff,9.38,undone
+win-092,src/core/RadarSprites.cpp,smell Excess Number of Function Arguments,2026-12-29 12:47,70dd85b08d,8.54,2,2026-12-29 12:59,c4ef8e5576,8.54,undone
+win-093,src/weapons/WeaponInstantHit.cpp,smell Excess Number of Function Arguments,2026-12-29 13:00,13f5a7cbba,8.05,0,2026-12-29 13:05,90c9b9c99d,8.05,undone
+win-094,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-29 13:06,2b6a78270d,9.38,2,2026-12-29 13:09,ca5124f5d2,9.38,undone
+win-095,src/core/RadarSprites.cpp,smell Excess Number of Function Arguments,2026-12-29 13:10,e1629a224c,8.54,3,2026-12-29 13:21,96125617e8,9.09,kept
+win-096,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-29 13:22,377add268d,9.38,2,2026-12-29 13:27,38596470a2,9.38,undone
+win-097,src/peds/PedInterests.cpp,smell Code Duplication,2026-12-29 13:28,375a3e65b0,7.52,0,2026-12-29 13:36,61747dde7e,7.52,undone
+win-098,src/core/RadarSprites.cpp,smell Complex Method,2026-12-29 14:16,bca723fff0,9.09,0,2026-12-29 14:21,1dcef5d885,9.09,undone
+win-099,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-29 14:23,98e30cddb6,9.08,1,2026-12-29 14:28,9f77458b82,9.08,undone
+win-100,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 14:32,9aceb8aba3,9.48,2,2026-12-29 14:35,d9a8d2e234,9.55,kept
+win-120,src/audio/AudioLogicPedTalkGang.cpp,smell Complex Method,2026-12-29 12:40,cb7a125c65,9.09,1,2026-12-29 12:47,7e887aeb52,8.81,undone
+win-121,src/audio/AudioLogicPedTalk.cpp,smell Code Duplication,2026-12-29 12:48,4bc2bedcc2,9.38,0,2026-12-29 12:54,1d02ab25fd,9.38,undone
+win-122,src/core/FrontendInput.cpp,smell Complex Method,2026-12-29 12:55,6293314264,8.33,1,2026-12-29 12:59,1aace7a9b7,8.33,undone
+win-123,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 12:59,b800f2cf98,9.55,0,2026-12-29 13:00,d7d7973ada,9.55,undone
+win-124,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:01,914c822460,9.55,0,2026-12-29 13:01,4db3773771,9.55,undone
+win-125,src/control/CarCtrlSpawnCurve.cpp,smell Large Method,2026-12-29 13:02,f85c5f386e,9.55,0,2026-12-29 13:03,5f968db8e2,9.55,undone
+win-130,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:04,121f9efdc7,9.07,7,2026-12-29 13:14,c17a731c03,9.02,undone
+win-132,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-29 13:15,f6b38bdd39,9.07,6,2026-12-29 13:27,01bfc9ede4,9.18,kept
+win-133,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 13:27,c9ff3c3da1,8.24,1,2026-12-29 13:31,2ab4064a0c,8.26,kept
+win-136,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-29 13:38,89f534a7df,9.24,2,2026-12-29 13:42,1387e2fdcc,8.03,undone
+win-138,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-29 13:43,54e1926038,9.24,2,2026-12-29 13:49,a4f6089d80,8.03,undone
+win-139,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 13:50,c58c25c5d7,8.26,3,2026-12-29 14:06,f4a6689833,8.29,kept
+win-140,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 14:07,8c3fc1275e,8.29,2,2026-12-29 14:13,a2164f7e40,7.66,undone
+win-141,src/core/ZoneCullEntityVisibility.cpp,"smell Deep, Nested Complexity",2026-12-29 14:19,6b3527d859,8.29,5,2026-12-29 14:33,45eeebfb3c,9.24,kept
+win-140,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-29 12:57,87a27ddc0e,6.53,6,2026-12-29 13:17,ad0dc3042e,6.56,kept
+win-142,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-29 13:23,e79ad82ef1,8.54,7,2026-12-29 14:13,b4ffa29530,8.54,undone
+win-143,src/core/FrontendControllerBound.cpp,smell Large Method,2026-12-29 14:14,c283c8c6c6,6.56,6,2026-12-29 14:38,cafa24b4d7,6.9,kept
+win-160,src/vehicles/CarTankControl.cpp,smell Complex Method,2026-12-29 12:56,dd79d0608c,9.68,1,2026-12-29 13:01,7bd902ac74,9.68,undone
+win-170,src/core/FrontEndControlsPage.cpp,smell Code Duplication,2026-12-29 13:04,0b3e304f4e,9.09,2,2026-12-29 13:05,1bf8f2e1d3,10.0,kept
+win-172,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:17,c5f657654f,9.84,1,2026-12-29 13:23,ae18c55e92,9.84,undone
+win-174,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:25,021d9e3407,9.84,1,2026-12-29 13:27,5c6b74f34e,9.84,undone
+win-175,src/core/FrontEndControls.cpp,smell Code Duplication,2026-12-29 13:27,504eed3530,8.54,2,2026-12-29 13:31,88d353be59,8.81,kept
+win-176,src/modelinfo/VehicleModelInfo.cpp,smell Bumpy Road Ahead,2026-12-29 13:32,b35c27569f,9.84,2,2026-12-29 13:40,9db9249b5f,10.0,kept
+win-177,src/peds/PlayerTarget.cpp,smell Bumpy Road Ahead,2026-12-29 14:07,af245cb7a2,9.84,2,2026-12-29 14:13,cf2bc81100,9.38,undone
+win-178,src/peds/PlayerTarget.cpp,smell Bumpy Road Ahead,2026-12-29 14:20,053aa3866d,9.84,3,2026-12-29 14:28,7c167b2985,10.0,kept
+win-200,src/core/GameTidy.cpp,smell Overall Code Complexity,2026-12-29 15:51,5e75b7008c,8.54,4,2026-12-29 16:04,e0a149e791,9.09,kept
+win-201,src/core/mainMemory.cpp,smell Large Method,2026-12-29 16:34,fe7baa30f4,9.44,1,2026-12-29 16:38,7488dbddcd,9.55,kept
+win-203,src/core/GameTidy.cpp,smell Overall Code Complexity,2026-12-29 16:50,7d26851fb0,8.54,3,2026-12-29 16:55,53eba9b2c9,9.09,kept
+win-220,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-29 15:58,42e6e70e80,5.97,0,2026-12-29 16:03,15d79088e6,5.97,undone
+win-221,src/extras/ini.h,smell Complex Method,2026-12-29 16:40,752ebadf9d,6.26,1,2026-12-29 16:41,7ae0fa9478,6.3,kept
+win-179,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-29 15:31,0f751f3d2d,8.81,3,2026-12-29 15:51,518c3e9b93,8.81,undone
+win-180,src/core/WorldCallOffChase.cpp,smell Excess Number of Function Arguments,2026-12-29 15:52,dbb89a53e5,8.81,5,2026-12-29 16:16,fc02f73db0,9.09,kept
+win-181,src/extras/screendroplets.cpp,function ScreenDroplets::NewDrop,2026-12-29 16:31,778f46c639,9.68,0,2026-12-29 16:32,b6036dfd80,9.68,undone
+win-182,src/extras/screendroplets.cpp,smell Excess Number of Function Arguments,2026-12-29 16:34,951a0de5c6,9.68,1,2026-12-29 16:36,cc4e37cbc8,9.68,undone
+win-222,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 17:41,07363b6699,2.21,0,2026-12-29 17:41,136904ef86,2.21,undone
+win-223,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 17:42,d3f6204b3f,2.21,0,2026-12-29 17:42,22d1264a29,2.21,undone
+win-224,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 17:57,47db6635f6,2.21,3,2026-12-29 18:13,ca3306f4f3,2.58,kept
+win-225,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 18:13,19264fd2a2,2.58,0,2026-12-29 18:15,9abfcc07f7,2.58,undone
+win-226,src/save/MemoryCard.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-29 18:16,f9ef9ede24,2.58,0,2026-12-29 18:16,8acd4f5009,2.58,undone
+win-227,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-29 18:16,a72e8eec19,2.58,1,2026-12-29 18:19,065ed8af5c,2.61,kept
+win-228,src/save/MemoryCard.cpp,function CMemoryCard::PopulateFileTable,2026-12-29 18:20,43d726f7f6,2.61,0,2026-12-29 18:21,6e5dae7d1b,2.61,undone
+win-229,src/save/MemoryCard.cpp,function CMemoryCard::CreateMemCardFileReadWrite,2026-12-29 18:22,3a5ad97dc9,2.61,0,2026-12-29 18:22,59287a1f97,2.61,undone
+win-230,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 18:33,eacaa2194e,2.61,1,2026-12-29 18:36,ac2ff854d3,2.61,undone
+win-231,src/save/MemoryCard.cpp,function CMemoryCard::CheckGameDirectoryThere,2026-12-29 18:36,b7a4e9dbd3,2.61,1,2026-12-29 18:39,7b2c6d9f3b,2.73,kept
+win-232,src/save/MemoryCard.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-29 18:39,502e776d33,2.73,3,2026-12-29 18:51,7890cbf8f9,2.86,kept
+win-233,src/save/MemoryCard.cpp,function CMemoryCard::CheckCardStateAtGameStartUp,2026-12-29 18:52,50407c8a06,2.86,4,2026-12-29 19:08,5efbf7d34c,3.03,kept
+win-234,src/save/MemoryCard.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-29 19:09,c4ab2681bc,3.03,2,2026-12-29 19:26,871280db85,3.14,kept
+win-235,src/save/MemoryCard.cpp,function CMemoryCard::LoadIconFiles,2026-12-29 19:27,db9a12f831,3.14,0,2026-12-29 19:30,c78aebad6f,3.14,undone
+win-236,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-12-29 19:31,09c81e9c26,3.14,0,2026-12-29 19:41,c3f7896745,3.14,undone
+win-237,src/save/MemoryCard.cpp,function Ascii2Sjis,2026-12-29 19:42,00b910b74c,3.14,0,2026-12-29 19:42,1a1a119397,3.14,undone
+win-238,src/save/MemoryCard.cpp,function CMemoryCard::CreateIconFiles,2026-12-29 19:43,1f356262d0,3.14,0,2026-12-29 19:43,6ab0c2710e,3.14,undone
+win-239,src/save/MemoryCard.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-29 19:44,0fd543d7c9,3.14,2,2026-12-29 19:55,0f7beca23c,3.13,undone
+win-240,src/save/MemoryCard.cpp,function CMemoryCard::PopulateFileTable,2026-12-29 19:56,3f0be03466,3.14,1,2026-12-29 20:01,65c0494e98,3.15,kept
+win-241,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-12-29 20:02,df69fb5a62,3.15,2,2026-12-29 20:07,a57fc42c0a,3.16,kept
+win-242,src/save/MemoryCard.cpp,function CMemoryCard::CheckDataNotCorrupt,2026-12-29 20:08,352929023c,3.16,1,2026-12-29 20:10,489da739f5,3.17,kept
+win-243,src/save/MemoryCard.cpp,function SetSaveDate,2026-12-29 20:11,c68a0b53c1,3.17,1,2026-12-29 20:12,82370e5dcb,3.28,kept
+win-244,src/save/MemoryCard.cpp,function CMemoryCard::LoadSavedGame,2026-12-29 20:13,02d2b4ef73,3.28,5,2026-12-29 23:36,d4152d11f2,3.31,kept
+win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
+win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
+win-262,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-29 20:20,b4bd55d192,1.81,1,2026-12-29 20:22,f960f4fe32,1.87,kept
+win-263,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-29 20:23,caa45da980,1.87,3,2026-12-29 20:28,eb02afee4f,2.07,kept
+win-264,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 20:29,11affe12d0,2.07,1,2026-12-29 23:36,52b6844271,2.08,kept
+win-300,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-29 18:38,e08bed22be,4.51,6,2026-12-29 19:50,67f5c440f1,5.25,kept
+win-301,src/core/FrontendTriggers.h,function TriggerSaveZone_DeleteSaveGame,2026-12-29 19:51,2b032e2c01,5.25,4,2026-12-29 19:57,4fc7c93a71,5.39,kept
+win-302,src/core/FrontendTriggers.h,function TriggerSave_DeleteGameDeleteGame,2026-12-29 19:58,65c684f347,5.39,1,2026-12-29 19:59,3324da6841,5.39,undone
+win-303,src/core/FrontendTriggers.h,function TriggerSave_LoadGameLoadGame,2026-12-29 20:00,4bfcb3a8d2,5.39,2,2026-12-29 20:03,a7d3fe616e,5.24,undone
+win-304,src/core/FrontendTriggers.h,function TriggerControls_ContrDisplay,2026-12-29 20:04,5a0fb757bf,5.39,1,2026-12-29 20:05,3493accde8,5.47,kept
+win-305,src/core/FrontendTriggers.h,function TriggerControls_DrawHNContrConfig,2026-12-29 20:06,0662a1b5d4,5.47,1,2026-12-29 20:08,4947ac81b8,5.79,kept
+win-306,src/core/FrontendTriggers.h,function DisplayWarningControllerMsg,2026-12-29 20:08,84b87955ff,5.79,0,2026-12-29 20:09,35598c0fb7,5.79,undone
+win-307,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerInCar,2026-12-29 20:10,ab916b871f,5.79,4,2026-12-29 20:16,570856643d,5.9,kept
+win-308,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerOnFoot,2026-12-29 20:17,17afd72131,5.9,4,2026-12-29 20:23,e485eb2e71,5.82,undone
+win-309,src/core/FrontendTriggers.h,function SetRandomActiveTextlineColor,2026-12-29 20:24,228c8ebdff,5.9,2,2026-12-29 20:27,b4b54e5f9e,6.2,kept
+win-330,src/audio/AudioLogicPedCommentSfx.cpp,function cAudioManager::GetPedCommentSfx,2026-12-29 19:07,209488a913,7.87,1,2026-12-29 19:19,3f40e7c1c2,9.53,kept
+win-331,src/audio/AudioLogicPedTalkGang.cpp,function cAudioManager::GetDiabloTalkSfx,2026-12-29 19:20,c3a806dd5e,9.09,1,2026-12-29 19:21,620754acab,9.38,kept
+win-332,src/objects/ParticleObjectUpdate.cpp,function EmitParticles,2026-12-29 19:22,1ee75549d7,9.63,1,2026-12-29 19:24,dd6a69d9b6,10.0,kept
+win-333,src/peds/PedChat.cpp,function ChoosePlayerSound,2026-12-29 19:25,b6ed26f0da,9.68,1,2026-12-29 19:26,aee92c0faa,10.0,kept
+win-334,src/peds/PedLeader.cpp,function FollowObjectiveOfLeader,2026-12-29 19:27,f4a0003258,9.58,1,2026-12-29 19:29,8948eeab8d,10.0,kept
+win-335,src/audio/AudioEntities.cpp,function DestroyGameCreatedEntity,2026-12-29 19:30,8859d0431b,9.68,1,2026-12-29 19:31,25979a622b,10.0,kept
+win-336,src/weapons/ExplosionUpdate.cpp,function CExplosion::DoEffectsOfType,2026-12-29 19:32,01beda10bc,9.66,0,2026-12-29 19:33,9f0959f31c,9.66,undone
+win-337,src/renderer/EntityLights.cpp,function FindLightState,2026-12-29 19:34,00839d7121,9.44,1,2026-12-29 19:35,fc45ddbcea,9.68,kept
+win-338,src/core/FrontendOptionValues.cpp,function ChangeValueOfOption,2026-12-29 19:36,2c8558a4c7,9.36,1,2026-12-29 19:38,82e0c58167,9.68,kept
+win-339,src/peds/PopulationAddPed.cpp,function CPopulation::AddPed,2026-12-29 19:39,7a4a98391e,9.5,1,2026-12-29 19:42,4d01a245ca,9.68,kept
+win-340,src/objects/ParticleObjectAdd.cpp,function SetEffectOfType,2026-12-29 19:43,0c200b7dfd,9.07,1,2026-12-29 19:44,eb213c068b,9.38,kept
+win-341,src/peds/PlayerProcessStates.cpp,function ActByState,2026-12-29 19:45,3b34e8e6b3,9.28,1,2026-12-29 19:46,347dff29a9,9.39,kept
+win-342,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:47,636181b951,9.66,0,2026-12-29 19:48,5c1c1ebe49,9.66,undone
+win-343,src/core/FrontendProcess.cpp,function CMenuManager::SaveLoadFileError_SetUpErrorScreen,2026-12-29 19:51,795ae5ee48,9.66,1,2026-12-29 19:53,7a66066ec6,10.0,kept
+win-344,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 19:54,e4b7458e2b,9.68,1,2026-12-29 19:58,6e70983439,9.68,undone
+win-345,src/save/PCSave.cpp,function C_PcSave::PopulateSlotInfo,2026-12-29 19:58,3e028d5b12,9.22,2,2026-12-29 20:04,8e7933db6d,8.85,undone
+win-346,src/core/StreamingConvertObject.cpp,function CStreaming::ConvertBufferToObject,2026-12-29 20:04,355347cd31,9.36,0,2026-12-29 20:09,537b46c759,9.36,undone
+win-347,src/vehicles/CarBuoyancy.cpp,function CAutomobile::ProcessBuoyancy,2026-12-29 20:10,2b46297812,8.25,0,2026-12-29 20:11,419865e288,8.25,undone
+win-348,src/vehicles/CarTankControl.cpp,function CAutomobile::TankControl,2026-12-29 20:12,2aa7df422d,9.68,2,2026-12-29 20:16,477fe66127,10.0,kept
+win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 18:37,293988c579,1.47,17,2026-12-29 20:12,a637dd0fa0,1.52,kept
+win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
+win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,2026-12-29 20:20,dc6ef026fc,9.68,1,2026-12-29 20:21,7fce7e1821,10.0,kept
+win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,3,2026-12-29 23:36,22f5d20b57,1.85,kept

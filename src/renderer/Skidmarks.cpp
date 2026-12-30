@@ -281,10 +281,10 @@ FindFreeSkidmark(CSkidmark *skidmarks)
 }
 
 void
-CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
+CSkidmarks::RegisterOne(uintptr id, CVector pos, const CVector2D &dir, const CSkidmarkDirt &dirt)
 {
 	int i;
-	CVector2D fwd(fwdX, fwdY);
+	CVector2D fwd(dir.x, dir.y);
 
 	if(CReplay::IsPlayingBack())
 		return;
@@ -295,7 +295,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 	if(i < NUMSKIDMARKS){
 		// Continue this one
 
-		if(aSkidmarks[i].m_isBloody != *isBloody){
+		if(aSkidmarks[i].m_isBloody != *dirt.isBloody){
 			// Blood-status changed, end this one
 			aSkidmarks[i].m_state = 2;
 			aSkidmarks[i].m_fadeStart = CTimer::GetTimeInMilliseconds() + 10000;
@@ -317,7 +317,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 			aSkidmarks[i].m_state = 2;
 			aSkidmarks[i].m_fadeStart = CTimer::GetTimeInMilliseconds() + 10000;
 			aSkidmarks[i].m_fadeEnd = CTimer::GetTimeInMilliseconds() + 20000;
-			*isBloody = false;	// stpo blood marks at end
+			*dirt.isBloody = false;	// stpo blood marks at end
 			return;
 		}
 		aSkidmarks[i].m_last++;
@@ -327,7 +327,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 		SetSideOfLastPoint(aSkidmarks[i], fwd);
 
 		if(aSkidmarks[i].m_last > 8)
-			*isBloody = false;	// stop blood marks after 8
+			*dirt.isBloody = false;	// stop blood marks after 8
 		return;
 	}
 
@@ -336,8 +336,8 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 	if(i < NUMSKIDMARKS){
 		// Found a free slot
 		StartSkidmark(aSkidmarks[i], id, pos);
-		aSkidmarks[i].m_isBloody = *isBloody;
-		aSkidmarks[i].m_isMuddy = *isMuddy;
+		aSkidmarks[i].m_isBloody = *dirt.isBloody;
+		aSkidmarks[i].m_isMuddy = *dirt.isMuddy;
 	}else
-		*isBloody = false;	// stop blood marks if no space
+		*dirt.isBloody = false;	// stop blood marks if no space
 }

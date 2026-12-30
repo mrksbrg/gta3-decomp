@@ -83,6 +83,9 @@ Each bump is a missing function.
    changes by that one declaration only, so size and layout of the class stay, and every file
    that includes it has the same preprocessed text apart from that line. Take a name that occurs nowhere else under
    `src/` or `vendor/`. It counts as a new helper in every check (`members.py`).
+   Code that stands under an `#if` inside the function may move with it: then the declaration, the new function and
+   every call of it stand under exactly the same `#if`, and the header changes by three lines, `#ifdef X`, the
+   declaration and `#endif`. In a header where the campaign has put such a block already, the line may join it.
 3. Pass every variable it reads as a parameter. Return the single value it produces.
 4. A block may write at most **two** outer variables that the function uses afterwards: both
    passed by reference, or one returned and one by reference. A buffer that the caller hands over
@@ -498,6 +501,261 @@ commit of a file brings the struct and the two functions.
 
 **The check:** `phrases.py --text FILE` compares the rows on any computer. On Windows a program also calls old and new with every
 sound, model and random number, and shows that it notices each row if its sound, sample or number is wrong.
+
+---
+
+## Recipe J - Command Table
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 28 December 2026.
+
+**Use when:** a function of `src/control/Script*.cpp` is one `switch (command)` over many script commands.
+
+**How:** the whole function in one commit. The exact form is at the top of `tools/refactoring/commandtable.py`.
+
+1. Each case becomes a static function, `static int8 IsCharInControl(CRunningScript *script, int32)`. Its statements move word by word; a member of the
+   script gets `script->` in front. Labels that shared their statements share the function.
+2. A table pairs each label with its function, in the order of the old cases. Lines under an `#if` keep their `#if`, in the function and in the table.
+3. One static function looks the command up and runs it. An unknown command does what `default` and the lines behind the switch did.
+4. The old member function only calls that one.
+
+`python tools/refactoring/draft_commandtable.py FILE` writes a first draft. Read it like any other step; names may be better.
+
+Two such functions in one file (`Script6.cpp`) go in one step: a table for each, and one search that gets the table. An `#if` that begins in one switch and ends
+in the next stands between the two tables.
+
+**Not when** a case runs on into the next one, or a new function would get a name that the file already uses.
+A single case that is too long: Recipe C or E, before or afterwards. Cases that are almost the same show as *Code Duplication* now: Recipe D, afterwards.
+
+**The check:** `commandtable.py` puts the cases together again from the new file and compares them with the old switch, word by word, for every way to choose the
+`#if` lines. No label may be missing, new or there twice. It works on every computer, and a round asks it again.
+**What it proves:** the same statements in the same order for each command. **What it doesn't:** the time that the search through the table takes.
+
+---
+
+## Recipe W - Value Table
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 28 December 2026.
+
+**Use when:** a `switch` does nothing but return a constant in each case, or give one variable a constant. Phrases of people on foot: Recipe T.
+
+**How:** one row per case label, constants copied word for word, and `FindValue` of `src/core/ValueTable.h` in the place of the switch. The first step of a
+lane brings that header, with exactly the text that `constants.py` has (`HELPER_TEXT`).
+
+```cpp
+static const ValueRow<eWeaponType, int32> ModelsForWeapons[] = {
+	{ WEAPONTYPE_BASEBALLBAT, MI_BASEBALL_BAT },
+	{ WEAPONTYPE_COLT45, MI_COLT },
+};
+...
+	return FindValue<eWeaponType, int32>(ModelsForWeapons, weaponType, 0);
+```
+
+`draft_valuetable.py` writes a first draft. The last value is the old `default`. Without a default the variable keeps its value: `x = FindValue<int32, int32>(Table, key, x)`.
+
+**Not when** a case does anything else or runs on; the variable may be unset; the table would hold a variable, which a switch reads each time and a table only once;
+or the new code would read a field behind a pointer for every input, where the old code touched it only in some cases (`ChooseRaster` in `ParticleInitialise.cpp`).
+
+**The check:** `constants.py` compares labels and constants word for word, for every way to choose the `#if` lines. On Windows a program also calls old and new with
+**every** value of the input, up to 2^32, and shows that it notices each row if its label or its constant is wrong.
+**A lane without that compiler** has only the first half before its commit; the round runs the program and undoes the step if it differs. A function that the played
+build leaves out has only the comparison of the texts, on every computer, and the commit says so.
+
+---
+
+## Recipe L - Row Table
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 29 December 2026.
+
+**Use when:** each case of a `switch`, or each line of a chain of name comparisons, does the same with other constants, and there is more than one of them per case.
+One constant per case: Recipe W.
+
+**How:** a struct with the label first, one row per label, constants copied word for word, and a loop that looks for the row:
+
+```cpp
+static const tWetSurface aWetSurfaces[] = {
+	{ SURFACE_TARMAC, 0.25f },
+	{ SURFACE_GRASS, 0.4f },
+};
+...
+	for(const tWetSurface &surface : aWetSurfaces)
+		if(surface.surfaceType == surfaceType)
+			return 1.0f - CWeather::WetRoads*surface.slipperiness;
+
+	return 1.0f;
+```
+
+The code behind the loop is the old `default`. Names keep their order. A table of texts by number may stand in front of a smaller switch
+(`message = aMessages[choice]`), if the number comes from `CGeneral::GetRandomNumber() % N`.
+
+**With functions** (for every lane, by the owner's decision of 29 December 2026): a value of a row may also be the function that the old case calls.
+
+```cpp
+typedef uint32 (cAudioManager::*GetSfxFunction)(uint16 sound);
+...
+	for(const tVoiceOfModel &voice : aVoicesOfModels)
+		if(voice.model == ped->GetModelIndex())
+			return (this->*voice.getSfx)(sound);
+```
+
+Functions with other parameters get a typedef, a struct and a table of their own, with a loop behind the first one. Cases that fit no table stay in a smaller `switch` behind the loops.
+As soon as something stands behind a loop, each row that is found has to leave the function. The field of the input has the type of the input itself. One function per commit; the check writes
+`Recipe L (with functions)` into the message, so that `git log --grep "(with functions)"` finds these steps.
+
+**Not when** a case runs on into the next one, is left from its middle or holds a `goto`, or a value is no constant.
+
+**The check:** `rowtable.py` writes down for each label what the old code runs up to the end of the function, and what the new code runs with the constants of that
+row; they have to be the same, word for word, also for everything else, for every way to choose the `#if` lines. On Windows the compiler also confirms that the table
+is made of constants and that no constant changes its type or value on its way. **What it does not prove:** it does not run the code, and the compiled code is another one than before, so every step plays all
+test games and stands in the list for playing by hand if no game runs its lines. Without the Windows compiler, and for a file that the Windows build leaves
+out, only the texts are compared: types and values that the table could change are checked before the round.
+
+**Planted faults** (29 December 2026): two values of a row swapped, a row left out, rows exchanged, a value of another row, a wrong value for everything else,
+names in another order, and a value that the old code left alone in one case, planted in 13 drafted steps: 2153 of 2153 refused by the comparison of the texts.
+With functions, planted in one drafted step: 559 of 559 refused by the comparison of the texts (rows left out, doubled or exchanged, a function of another row or class, other arguments,
+another object, another question, another default). 6 of 6 were refused by the compiler: another whole type for the input (3), and a function type with another result or other parameters (3).
+
+---
+
+## Recipe X - Split Switch
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 29 December 2026: wherever it raises the score, also where the moved cases form no group.
+
+**Use when:** a function is too complex mainly because its `switch` has many cases. Moving out what a case does doesn't help there, because every label counts.
+Look first whether the cases differ only in constants or in the function they call: then a table is shorter (Recipes W, L and T).
+
+**How:** some cases stay. The others go to a new static function in front of the old one, with the same `switch`, and `default:` hands the value on:
+
+```cpp
+static bool
+FollowLeaderToTarget(CPed *ped, eObjective objective)
+{
+	switch(objective) {
+	case OBJECTIVE_KILL_CHAR_ON_FOOT:
+		...
+		return true;
+	default:
+		return false;	// the old default
+	}
+}
+...
+	switch(objective) {
+	case OBJECTIVE_WAIT_ON_FOOT:
+		...
+		return true;
+	default:
+		return FollowLeaderToTarget(ped, objective);
+	}
+```
+
+or `default: DoOther(menu, option); break;` where the cases give nothing back. The new function may hand on to a third one in the same way.
+Copy the cases word for word and keep cases that run on into each other together. The old `default` stands in the last function.
+**Name the new function after what its cases do**, and choose the cases so that this is possible, wherever they allow it. One function per commit.
+
+**Not when** the value is a call, a case is left with `goto` or `continue`, a macro stands in the function that the check can't read, the `switch` doesn't stand by itself in the function,
+or the score doesn't rise: new functions with up to eight cases raise the mean complexity of the file, which has to stay at 4.
+
+**The check:** `splitswitch.py` compares the cases of all these functions with the old ones, word for word, for each way to choose the `#if` lines. It also looks at what stands in front of the
+switch and behind it, at the variables that are handed on (by reference if a moved case may change one, or if it may have no value yet), and at the rest of the file. It needs no compiler.
+**What it does not prove:** it does not run the code, and the compiled code is another one than before. So every step plays all test games and stands in the list for playing by hand if no game runs its lines.
+
+**Planted faults** (29 December 2026, again on the newest tools before it was switched on): a line left out, doubled or exchanged, a label moved to another place, another name, number or operator, and another way out of a case, planted in 13 drafted steps:
+10,593 of 10,651 refused. The other 58 change nothing: 48 leave out the last `break` of a `switch`, 10 hand on a copy of a value that nobody writes.
+
+---
+
+## Recipe O - One of These
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 28 December 2026.
+
+**Use when:** *Complex Conditional* or *Complex Method*, and one value is compared with three or more constants in a chain.
+
+**How:** `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`, and `id != A && id != B && id != C` becomes `!IsOneOf(id, A, B, C)`. The constants keep their
+order. All chains of one function in one commit. The file includes `src/core/OneOf.h`; the first step of a lane brings it, with exactly the text that `oneof.py` has
+(`HELPER_TEXT`). `common.h` stays as it is.
+
+**Not when**
+
+- the value is more than a variable or a field: a call, a cast, `*p`, `a[i++]`;
+- a constant is a field, a call, a text or a number with a point, or a macro without brackets around its value;
+- the chain stands beside an `&&` (for `==`) without brackets of its own: `a == A || a == B || a == C && ready` compares `ready` with the last one only.
+
+A chain with an `#if` in the middle: only the part on one side of it.
+
+**The check:** `oneof.py` writes every call out again. Then the whole file must have its old words in the old order, the lines of every `#if` included; only brackets
+that change nothing may come or go. It works on every computer. **What it proves:** the same comparisons of the same constants in the same place.
+**What it doesn't:** which `==` the compiler takes for the two types. Between numbers, enums and pointers there is only one.
+
+---
+
+## Recipe V - Shared Values
+
+For every lane, by the owner's decision of 28 December 2026.
+
+**Use when:** a block that belongs in a function of its own needs so many values that the function would get more than four arguments
+(*Excess Number of Function Arguments*), and **three or more** of them belong together. Often the block stands there several times.
+
+**How:** Recipe E or D, and the values that belong together go through one small struct.
+
+```cpp
+struct WheelForces
+{
+	CVector wheelFwd;
+	CVector wheelRight;
+	float traction;
+	float brake;
+};
+
+static void
+ProcessWheelOnGround(CAutomobile *car, int wheel, float thrust, const WheelForces &forces)
+...
+	ProcessWheelOnGround(car, CARWHEEL_FRONT_LEFT, fThrust, { wheelFwd, wheelRight, traction, brake });
+```
+
+1. The struct has plain fields only: numbers, enums, pointers, `CVector` and the like. **No reference**, no array, no constructor, no function.
+2. Name it after what the values are together, not after the function that gets it. One line above it may say what that is.
+3. The function takes it as `const Name &` or by value. Write the values in the call, `{ a, b, c }`, in the order of the fields and one for each. Each value has the
+   type of its field.
+4. An object that the function changes (`car`) stays an argument of its own.
+5. The struct, the new function and its calls are in one `.cpp` file and in one commit.
+
+The same block in another function too: this step for the first function, then Recipe D for each of the others, which knows the struct. If the score only rises
+with the last one, open a series.
+
+**Not when** the function writes one of the values for its caller (that is Recipe R), or a value is a text in quotes.
+
+---
+
+## Recipe R - Results in a Struct
+
+For every lane, by the owner's decision of 28 December 2026.
+
+**Use when:** a block that belongs in a function of its own has **three or more** results. Up to two are Recipe E, point 4.
+
+**How:** Recipe E or D, and the results are the fields of one small struct, which the function gets as `Name &`.
+
+```cpp
+struct ExtractedMotion3d
+{
+	CVector pos;
+	CVector trans;
+	bool looped;
+};
+...
+	ExtractedMotion3d motion = { CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f), false };
+	...
+		AddNodeMotion3d(node, totalBlendAmount, rot, motion);
+```
+
+1. The struct is as in Recipe V, points 1, 2 and 5. The same block in another function: as there.
+2. The variable gets a value for **every** field where it is declared: the start values of the old variables. If an old variable has none, this recipe is not for it.
+3. From there on it is read and written field by field, `motion.pos`, or handed whole to a function that takes this struct. No copy of the whole, no `&motion`, no array of them.
+4. What the old code read again each time, the new function reads again, too: hand over `node` and write `(*node)->Update(...)`, if the old code did, not `*node`.
+
+**The check for V and R:** `taken.py` writes every field as a variable of its own, in the function that has the struct and in those that get it. Then `logic.py` puts the
+new function back into its calls and compares it with the old code, statement by statement, for every way to choose the `#if` lines. Nothing may be left open. All
+that `step.py` asks of Recipe E comes on top. It works on every computer, takes up to a minute, and a round asks it again.
+**What it proves:** the same statements with the same values in the same order, and that every field has a value before it is read.
+**What it doesn't:** that the machine code is the same. If it isn't, the step is played, and it stands in the list *Not proven* if no run executes all of it.
 
 ---
 
@@ -1033,3 +1291,10 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-27 22:40 | win | The four relaxed rules hold from now on for lane mac (after 4d70eee0d) and lane lap2 (after 158ecf1f4): no last round, no end time, no greatest number of steps. All checks of the trial stay. Decided by the project owner, 2026-12-27. | Round 41: 60 steps tried, 56 kept, no fault found by the tools or by 183 runs. The runs can't see code that the build leaves out, and no long series was tried. The change of `trial.py` was read, but the tools' own tests have not run on it yet. |
 | 2026-12-28 01:20 | win | Five more runs, 188 in all: s128 (`cranes`), s129 (`finds`: things to pick up), s130 and s131 (`pursuit`: the missions of cars, the player on foot and in a car) and s132 (`figures`: the statistics). BASE is a new commit: the original with the longer driver. Every lane takes the whole driver again. Between two rounds `quick.py` plays only the runs that reach a change, plus ten that together reach most code; a round before a pull request still plays all. | The runs reach about 590 places that no other run reached. The 183 older recordings still hold: the original with the new driver plays them the same, and so does the joined code of round 42. |
 | 2026-12-28 02:40 | win | `--trial return`: a static helper that gets the object as its first parameter may write `list->m_x` where the member function had `m_x` (`trial.py`). Each such name has to be a member of the class and no variable of the old function; a member that stands without `list->` is refused. `logic.py` still has to find old and new the same. | Wish of lane mac. 26 planted faults refused, among them a call that loses its `list->` while a free function has the same name. Tried on `cPedComments::Add`: both checks accept the right one. |
+| 2026-12-28 18:57 | win | Recipes J (*Command Table*), W (*Value Table*) and O (*One of These*), each with a check of its own (`commandtable.py`, `constants.py`, `oneof.py`), which `step.py` and every round ask through `own.py`. For all lanes. In `new-recipes.md` J is called H, a letter that was taken. | The owner's decision of 28 December 2026. Drafts of J and W on 19 files and of O on 14 played the same in 188 of 188 games. The checks refuse all planted faults, and one draft of W that would read a field more often than before. |
+| 2026-12-28 20:12 | win | Recipes V (*Shared Values*) and R (*Results in a Struct*), for all lanes. Their check is `taken.py` with `logic.py`, asked by `step.py` and every round in addition to all else. `logic.py` also looks into functions that take a variable by a reference: do they only read it, or give it a new value first? | The owner's decision of 28 December 2026. Both drafts of lane mac pass, one of them after point 4 of Recipe R. 25 planted faults are refused: fields unset, swapped, read too early, or changed and not brought back. |
+| 2026-12-29 02:30 | win | Seven more runs, 195 in all: s133 (`echoes`), s135 (`input=debugmenu`), s137 (`questions`), s138 (`mishaps`), s139 (`sky`), s140 and s141 (`garagekinds`); the state file has three more columns (`streaming`, `sounds`, `fades`). All 55 planted faults showed. The original was recorded anew, each game twice and once with delays, and the game with every step up to round 55 plays the seven new ones the same. s134 (`input=messages`) and s136 (`widgets`) stay out: the original game itself crashed once in each and not again in 360 plays, a fault that nobody understands yet. So a crash in a menu or with a joystick need not be a step's fault: play the original, too, before blaming one. **After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too**: the new recordings need the new driver. |
+| 2026-12-29 06:49 | win | `members.py`: a new member function may be declared under an `#if`, if the code it took stood under that `#if`: declaration, definition and every call under exactly the same one (Recipes C and E). | Asked for by lane lap1: steps in `FrontendButtons.cpp` and `FrontendBackground.cpp`. Tested with another, a missing and a reversed condition at each of the three places. |  |
+| 2026-12-29 17:10 | win | The driver calls the menu controls (`AddText`, `AddPicture`, `AddOption`, `AddTitle` with a selected mark, `AddTickBox`) and `Init` of the scroll bars and clocks in both forms: the old one, and one with structs. | The driver called these functions, so none of them could get fewer arguments. The new forms are written in `HarnessWidgets.cpp` and `HarnessHits.cpp` above their first use, as for `DoBulletImpact`; a step that packs these arguments has to take just that form. The driver draws its random numbers in the same order as before. |
+| 2026-12-29 19:10 | win | Recipe L, *With functions*: a row of a table may hold the function that a case calls, several loops may follow each other, and a smaller `switch` may stay behind them (`rowtable.py`). For all lanes. Each such step is marked `Recipe L (with functions)`. | The owner's decision of 29 December 2026. 565 planted faults refused, all tool tests passed on the newest tools. |  |
+| 2026-12-29 19:25 | win | Recipe X (*Split Switch*), with a check of its own (`splitswitch.py`), which `step.py` and every round ask through `own.py`. For all lanes, wherever it raises the score. | The owner's decision of 29 December 2026. 13 drafts; 10,593 of 10,651 planted faults refused, the other 58 change nothing. |  |

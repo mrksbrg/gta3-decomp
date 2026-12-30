@@ -106,66 +106,54 @@ IsSaveSlot(int saveSlot)
 static void
 FindNameOfMap(CMenuManager *menu, wchar *&rightText)
 {
-	switch (menu->m_SelectedMap) {
-		case 0:
-			rightText = TheText.Get("FEM_MA0");
+	struct tMapName
+	{
+		int32 number;
+		const char *key;
+	};
+	static const tMapName aMapNames[] = {
+		{ 0, "FEM_MA0" },
+		{ 1, "FEM_MA1" },
+		{ 2, "FEM_MA2" },
+		{ 3, "FEM_MA3" },
+		{ 4, "FEM_MA4" },
+		{ 5, "FEM_MA5" },
+		{ 6, "FEM_MA6" },
+		{ 7, "FEM_MA7" },
+	};
+
+	for (const tMapName &map : aMapNames) {
+		if (map.number == menu->m_SelectedMap) {
+			rightText = TheText.Get(map.key);
 			break;
-		case 1:
-			rightText = TheText.Get("FEM_MA1");
-			break;
-		case 2:
-			rightText = TheText.Get("FEM_MA2");
-			break;
-		case 3:
-			rightText = TheText.Get("FEM_MA3");
-			break;
-		case 4:
-			rightText = TheText.Get("FEM_MA4");
-			break;
-		case 5:
-			rightText = TheText.Get("FEM_MA5");
-			break;
-		case 6:
-			rightText = TheText.Get("FEM_MA6");
-			break;
-		case 7:
-			rightText = TheText.Get("FEM_MA7");
-			break;
-		default:
-			break;
+		}
 	}
 }
 
 static void
 FindNameOfGameType(CMenuManager *menu, wchar *&rightText)
 {
-	switch (menu->m_SelectedGameType) {
-		case 0:
-			rightText = TheText.Get("FEN_TY0");
+	struct tGameTypeName
+	{
+		int32 number;
+		const char *key;
+	};
+	static const tGameTypeName aGameTypeNames[] = {
+		{ 0, "FEN_TY0" },
+		{ 1, "FEN_TY1" },
+		{ 2, "FEN_TY2" },
+		{ 3, "FEN_TY3" },
+		{ 4, "FEN_TY4" },
+		{ 5, "FEN_TY5" },
+		{ 6, "FEN_TY6" },
+		{ 7, "FEN_TY7" },
+	};
+
+	for (const tGameTypeName &gameType : aGameTypeNames) {
+		if (gameType.number == menu->m_SelectedGameType) {
+			rightText = TheText.Get(gameType.key);
 			break;
-		case 1:
-			rightText = TheText.Get("FEN_TY1");
-			break;
-		case 2:
-			rightText = TheText.Get("FEN_TY2");
-			break;
-		case 3:
-			rightText = TheText.Get("FEN_TY3");
-			break;
-		case 4:
-			rightText = TheText.Get("FEN_TY4");
-			break;
-		case 5:
-			rightText = TheText.Get("FEN_TY5");
-			break;
-		case 6:
-			rightText = TheText.Get("FEN_TY6");
-			break;
-		case 7:
-			rightText = TheText.Get("FEN_TY7");
-			break;
-		default:
-			break;
+		}
 	}
 }
 

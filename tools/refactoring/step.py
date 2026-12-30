@@ -61,6 +61,7 @@ sys.path.insert(0, HERE)
 import copied  # noqa: E402
 import copies  # noqa: E402
 import cases  # noqa: E402
+import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
@@ -78,7 +79,7 @@ import members  # noqa: E402
 import order  # noqa: E402
 import outputs  # noqa: E402
 import reach  # noqa: E402
-import phrases  # noqa: E402
+import own  # noqa: E402
 import ready  # noqa: E402
 import putback  # noqa: E402
 import replayed  # noqa: E402
@@ -122,6 +123,14 @@ def only_calls(f):
     return splits.names(before) == splits.names(after) and not reach.changed_signatures(before, after)
 
 
+def unseen(recipe, texts):
+    """Why the checks for each function would have nothing to look at: they found none that changed. That is so where the
+    functions stand indented, inside a class or a namespace (cppscan.functions reads those that begin in column 0)."""
+    if recipe not in ("D", "S", "A", "M") or any(cppscan.changed_functions(before, after)[0] for before, after in texts):
+        return None
+    return "recipe %s changes functions, but the checks see none that changed: do they stand indented, inside a class or a namespace?" % recipe
+
+
 def check_scope(recipe, function, files):
     known = recipes()
     if recipe not in known:
@@ -139,14 +148,14 @@ def check_scope(recipe, function, files):
     if foreign:
         return "; ".join(why + [""]) + "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
-        return None
+        return unseen(recipe, [guard.before_after(f) for f in files])
     touched = set()
     for f in files:
         before, after = guard.before_after(f)
         existing = {x.name for x in cppscan.functions(before.replace("\r\n", "\n"))}
         names, _ = cppscan.changed_functions(before, after)
         touched |= {n for n in names if n in existing}
-    if touched != {function}:
+    if touched != {function} and not (recipe == "J" and len(files) == 1 and function in touched and touched <= commandtable.tied(guard.before_after(files[0])[0], function)):
         return "recipe %s is for one function, --function %s, but these changed: %s" % (
             recipe, function, ", ".join(sorted(touched)) or "none")
     return None
@@ -234,9 +243,14 @@ def main():
         except cases.Refused as e:
             say("case", "FAIL: %s" % e)
             return 1
-    if a.recipe == phrases.RECIPE:
-        problems = phrases.check(phrases.texts(files)) if may_be_unproven else ["this recipe needs the owner's word first (unproven.py)"]
-        say("table", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, the rows say what the cases said, word for word")
+    if a.recipe in own.RECIPES:
+        problems = own.problems(a.recipe, files) if may_be_unproven else ["this recipe needs the owner's word first (unproven.py)"]
+        say("table", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, the table says what the cases said, word for word")
+        if problems:
+            return 1
+    if a.recipe in own.ALSO:
+        problems = own.problems(a.recipe, files)
+        say("struct", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, every field followed as a variable of its own")
         if problems:
             return 1
     if a.trial:
@@ -307,8 +321,8 @@ def main():
         unready, low = [(files[0], a.function, "no run is known to execute all its lines")], []
     if low and not unready and may_be_unproven:
         unready, low = [(low[0][0], a.function, "the replay notices only %.1f%% of the tested faults in this file" % (100 * low[0][1]))], []
-    if a.recipe == phrases.RECIPE:
-        unready, low = [(files[0], a.function, "a table instead of a switch")], []
+    if a.recipe in own.RECIPES:
+        unready, low = [(files[0], a.function, own.WHAT[a.recipe])], []
     if block:
         unready, low = [(files[0], a.function, "no run can execute what never was compiled")], []
     if a.recipe == "A":  # a caller may do with a test of its changed calls
@@ -316,7 +330,7 @@ def main():
         for u in [u for u, why in reasons.items() if why is None]:
             say("calls", "ok, %s: every fault in its changed calls was noticed" % u[1])
         unready = [u[:2] + (u[2] + "; " + reasons[u] if reasons.get(u) else u[2],) for u in unready if reasons.get(u, "") is not None]
-    lines_ok, unread = False if trial.RETURN in kinds else None, []  # does "replayed lines" hold? Looked up once, when needed
+    lines_ok, unread = False if trial.RETURN in kinds or a.recipe in own.RECIPES else None, []  # does "replayed lines" hold? Looked up once, when needed
     empty = unused.of(files) if a.recipe == "E" else []
     if empty:  # nothing but the same compiled code counts for it, and the score may stay as it is
         say("unused", "ok, " + "; ".join(empty))
@@ -344,7 +358,7 @@ def main():
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
         return 1
 
-    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE, phrases.RECIPE):
+    if a.recipe not in ("S", shared.RECIPE, dead.RECIPE) and a.recipe not in own.RECIPES:
         many = ["%s: %s" % (f, p) for f in files for p in outputs.problems(*guard.before_after(f), recipe=a.recipe)]
         if many:
             say("outputs", "FAIL: " + "; ".join(many[:5]))
@@ -366,7 +380,7 @@ def main():
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
         sensitive = "random numbers"
 
-    ok, lines = (True, []) if block or a.recipe == phrases.RECIPE else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
+    ok, lines = (True, []) if block or a.recipe in own.RECIPES else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or a.recipe in own.ALSO or bool(together))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
@@ -492,7 +506,7 @@ def main():
                     back = back or look(cc, "HEAD", tip, a.recipe)
                 except identical.Refused as e:
                     print("nor in another way: %s" % str(e)[:300])
-        if reason and unready and not back and may_be_unproven and (a.recipe == phrases.RECIPE or not by_lines() and not other_order()):
+        if reason and unready and not back and may_be_unproven and (a.recipe in own.RECIPES or not by_lines() and not other_order()):
             loose = True
         elif reason and unready and not back and (not by_lines() or other_order()):
             if replayed.SWITCH and not block:
@@ -512,7 +526,8 @@ def main():
             evidence += "\nNot-compared: " + detail.split(settings.NOT_COMPARED, 1)[1]
             print("Read the block behind the #if yourself: the compiler could not compare it.")
 
-    if not evidence and not lines_ok:  # neither of the two checks looked at a helper inside an #if
+    # neither of the two checks looked at a helper inside an #if. A recipe with a check of its own has compared it in every branch
+    if not evidence and not lines_ok and a.recipe not in own.RECIPES:
         why, there = wrapped.in_files(files)
         if why:
             say("settings", "FAIL: " + why)

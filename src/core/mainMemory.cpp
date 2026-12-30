@@ -112,6 +112,28 @@ PreAllocateClumps(void **tmp)
 		RpClumpDestroy((RpClump*)tmp[i]);
 }
 
+static void
+PreAllocateFrames(void **tmp)
+{
+	int i;
+
+	for(i = 0; i < NUM_PREALLOC_FRAMES; i++)
+		tmp[i] = RwFrameCreate();
+	for(i = 0; i < NUM_PREALLOC_FRAMES; i++)
+		RwFrameDestroy((RwFrame*)tmp[i]);
+}
+
+static void
+PreAllocateGeometries(void **tmp)
+{
+	int i;
+
+	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
+		tmp[i] = RpGeometryCreate(0, 0, 0);
+	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
+		RpGeometryDestroy((RpGeometry*)tmp[i]);
+}
+
 void
 PreAllocateRwObjects(void)
 {
@@ -123,15 +145,9 @@ PreAllocateRwObjects(void)
 
 	PreAllocateClumps(tmp);
 
-	for(i = 0; i < NUM_PREALLOC_FRAMES; i++)
-		tmp[i] = RwFrameCreate();
-	for(i = 0; i < NUM_PREALLOC_FRAMES; i++)
-		RwFrameDestroy((RwFrame*)tmp[i]);
+	PreAllocateFrames(tmp);
 
-	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
-		tmp[i] = RpGeometryCreate(0, 0, 0);
-	for(i = 0; i < NUM_PREALLOC_GEOMETRIES; i++)
-		RpGeometryDestroy((RpGeometry*)tmp[i]);
+	PreAllocateGeometries(tmp);
 
 	for(i = 0; i < NUM_PREALLOC_TEXDICTS; i++)
 		tmp[i] = RwTexDictionaryCreate();
@@ -181,6 +197,44 @@ SetMemoryUsageFont(void)
 	CFont::SetDropShadowPosition(0);
 }
 
+static void
+PrintUsageOfPools(void)
+{
+	float y;
+
+	y = 132.0f;
+	AsciiToUnicode("Pools usage:", gUString);
+	CFont::PrintString(400.0f, y, gUString);
+	y += 12.0f;
+
+	sprintf(gString, "PtrNode: %d/%d", CPools::GetPtrNodePool()->GetNoOfUsedSpaces(), CPools::GetPtrNodePool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "EntryInfoNode: %d/%d", CPools::GetEntryInfoNodePool()->GetNoOfUsedSpaces(), CPools::GetEntryInfoNodePool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "Ped: %d/%d", CPools::GetPedPool()->GetNoOfUsedSpaces(), CPools::GetPedPool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "Vehicle: %d/%d", CPools::GetVehiclePool()->GetNoOfUsedSpaces(), CPools::GetVehiclePool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "Building: %d/%d", CPools::GetBuildingPool()->GetNoOfUsedSpaces(), CPools::GetBuildingPool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "Treadable: %d/%d", CPools::GetTreadablePool()->GetNoOfUsedSpaces(), CPools::GetTreadablePool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "Object: %d/%d", CPools::GetObjectPool()->GetNoOfUsedSpaces(), CPools::GetObjectPool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "Dummy: %d/%d", CPools::GetDummyPool()->GetNoOfUsedSpaces(), CPools::GetDummyPool()->GetSize());
+	y = PrintPoolUsage(y);
+
+	sprintf(gString, "AudioScriptObjects: %d/%d", CPools::GetAudioScriptObjectPool()->GetNoOfUsedSpaces(), CPools::GetAudioScriptObjectPool()->GetSize());
+	y = PrintPoolUsage(y);
+}
+
 void
 PrintMemoryUsage(void)
 {
@@ -192,9 +246,9 @@ return;
 //	CFont::SetFontStyle(FONT_PAGER);
 	SetMemoryUsageFont();
 
+#ifdef USE_CUSTOM_ALLOCATOR
 	float y;
 
-#ifdef USE_CUSTOM_ALLOCATOR
 	y = 24.0f;
 	sprintf(gString, "Total: %d blocks, %d bytes", gMainHeap.m_totalBlocksUsed, gMainHeap.m_totalMemUsed);
 	AsciiToUnicode(gString, gUString);
@@ -282,37 +336,7 @@ return;
 	y += 12.0f;
 #endif
 
-	y = 132.0f;
-	AsciiToUnicode("Pools usage:", gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
-
-	sprintf(gString, "PtrNode: %d/%d", CPools::GetPtrNodePool()->GetNoOfUsedSpaces(), CPools::GetPtrNodePool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "EntryInfoNode: %d/%d", CPools::GetEntryInfoNodePool()->GetNoOfUsedSpaces(), CPools::GetEntryInfoNodePool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "Ped: %d/%d", CPools::GetPedPool()->GetNoOfUsedSpaces(), CPools::GetPedPool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "Vehicle: %d/%d", CPools::GetVehiclePool()->GetNoOfUsedSpaces(), CPools::GetVehiclePool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "Building: %d/%d", CPools::GetBuildingPool()->GetNoOfUsedSpaces(), CPools::GetBuildingPool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "Treadable: %d/%d", CPools::GetTreadablePool()->GetNoOfUsedSpaces(), CPools::GetTreadablePool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "Object: %d/%d", CPools::GetObjectPool()->GetNoOfUsedSpaces(), CPools::GetObjectPool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "Dummy: %d/%d", CPools::GetDummyPool()->GetNoOfUsedSpaces(), CPools::GetDummyPool()->GetSize());
-	y = PrintPoolUsage(y);
-
-	sprintf(gString, "AudioScriptObjects: %d/%d", CPools::GetAudioScriptObjectPool()->GetNoOfUsedSpaces(), CPools::GetAudioScriptObjectPool()->GetSize());
-	y = PrintPoolUsage(y);
+	PrintUsageOfPools();
 }
 
 #endif

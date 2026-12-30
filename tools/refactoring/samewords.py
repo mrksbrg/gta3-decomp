@@ -39,6 +39,7 @@ IDLE = {"const", "static", "inline", "if", "else"}  # say nothing here
 OPEN, CLOSE = {"(", "[", "{"}, {")", "]", "}"}
 LAYOUT = {"(", ")", "{", "}", ";", ","}
 OTHER = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
+KEYWORDS = JUMPS | LOOPS | {"if", "else", "new", "delete", "throw", "sizeof", "this", "true", "false", "nil", "NULL"}  # no variable has such a name
 SAME = {"unsigned int": "uint32", "int": "int32", "float32": "float", "uint": "uint32"}
 Helper = collections.namedtuple("Helper", "name parameters body static")
 Word = collections.namedtuple("Word", "text line")
@@ -253,6 +254,8 @@ def declaration(t):
         if not m:
             return None
         out.append((kind(x[:n] + m.group(1).split()) + m.group(3), m.group(2), None))
+    if KEYWORDS & (set(x[:n]) | {name for _, name, _ in out}):
+        return None  # a macro without a `;` stands before the next statement
     return out
 
 
@@ -266,7 +269,7 @@ def own_names(t):
     for i, w in enumerate(t):
         if i and t[i - 1].text in (";", "{", "}", ":") or i > 1 and t[i - 1].text == "(" and t[i - 2].text == "for":
             x = i
-            while x < len(t) and (is_name(t[x].text) or t[x].text in ("*", "&", "::")):
+            while x < len(t) and (is_name(t[x].text) and t[x].text not in KEYWORDS or t[x].text in ("*", "&", "::")):
                 x += 1
             if x > i + 1 and x < len(t) and t[x].text in ("=", "[", ";", "(", ",") and is_name(t[x - 1].text) and is_name(t[x - 2].text) | (t[x - 2].text in ("*", "&")) \
                     and w.text not in JUMPS | LOOPS | {"if", "else", "delete", "new", "throw"} and (t[x].text != "(" or is_name(t[x - 2].text)):

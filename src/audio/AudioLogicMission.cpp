@@ -5,6 +5,7 @@
 
 #include "General.h"
 #include "sampman.h"
+#include "ValueTable.h"
 
 bool8 g_bMissionAudioLoadFailed;
 
@@ -65,26 +66,25 @@ FindMissionAudioSfx(const char *name)
 	return NO_SAMPLE;
 }
 
+static const ValueRow<uint32, bool8> PoliceChannelSamples[] = {
+	{ SFX_MISSION_J6_D, TRUE },
+	{ SFX_MISSION_T4_A, TRUE },
+	{ SFX_MISSION_S1_H, TRUE },
+	{ SFX_MISSION_S3_B, TRUE },
+	{ SFX_MISSION_EL3_A, TRUE },
+	{ SFX_MISSION_A3_A, TRUE },
+	{ SFX_MISSION_A5_A, TRUE },
+	{ SFX_MISSION_K1_A, TRUE },
+	{ SFX_MISSION_R1_A, TRUE },
+	{ SFX_MISSION_R5_A, TRUE },
+	{ SFX_MISSION_LO2_A, TRUE },
+	{ SFX_MISSION_LO6_A, TRUE },
+};
+
 bool8
 cAudioManager::MissionScriptAudioUsesPoliceChannel(uint32 soundMission)
 {
-	switch (soundMission) {
-	case SFX_MISSION_J6_D:
-	case SFX_MISSION_T4_A:
-	case SFX_MISSION_S1_H:
-	case SFX_MISSION_S3_B:
-	case SFX_MISSION_EL3_A:
-	case SFX_MISSION_A3_A:
-	case SFX_MISSION_A5_A:
-	case SFX_MISSION_K1_A:
-	case SFX_MISSION_R1_A:
-	case SFX_MISSION_R5_A:
-	case SFX_MISSION_LO2_A:
-	case SFX_MISSION_LO6_A:
-		return TRUE;
-	default:
-		return FALSE;
-	}
+	return FindValue<uint32, bool8>(PoliceChannelSamples, soundMission, FALSE);
 }
 
 void

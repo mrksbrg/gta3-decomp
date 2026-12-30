@@ -592,6 +592,14 @@ struct CMenuScreenCustom
 extern CMenuScreenCustom aScreens[MENUPAGES];
 #endif
 
+// The row with the buttons of an action
+struct CRowOfAction
+{
+	int action;
+	int yStart;
+	int spacing;
+};
+
 class CMenuManager
 {
 public:
@@ -735,6 +743,8 @@ public:
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
 	void ZoomMap(const CVector2D &mapCrosshair);
+	void ZoomIntoMap(const CVector2D &mapCrosshair);
+	void ZoomOutOfMap(const CVector2D &mapCrosshair);
 	void KeepMapOnScreen();
 	void DrawHelpBar();
 #endif
@@ -778,6 +788,7 @@ public:
 	void CheckSliderMovement(int);
 	int CostructStatLine(int);
 	void DisplayHelperText();
+	void DisplayHelpForArrowKeys();
 	int DisplaySlider(float, float, float, float, float, float);
 	void DoSettingsBeforeStartingAGame();
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
@@ -785,6 +796,9 @@ public:
 	void Draw();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
+	void PrintComboError(int extraTextStart, int xStart, int yStart);
+	void PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted);
+	void PrintSeparator(int &nextX, int yStart, int spacing);
 	bool IsMouseOnControlsList();
 	void DrawControllerSetupScreen();
 	void HoverColumn();
@@ -793,12 +807,26 @@ public:
 	void StartPageWithName();
 	void DrawFrontEnd();
 	void DrawFrontEndNormal();
+	void DrawHelpForButtons();
+	void DrawBottomBar();
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
 	bool IsMouseOnUseSkin();
 	bool IsMouseOnSkinList();
 	void DrawPlayerSetupScreen();
+	bool IsMouseOnScrollBar(float scrollbarHeight);
+	bool IsMouseAboveScrollBar();
+	bool IsMouseBelowScrollBar(float scrollbarHeight);
+	bool IsMouseOnArrowUp();
+	void DrawUseSkinButton();
+	void FindHoverOption(float scrollbarHeight);
+	void DrawApplyButton();
+	void DrawScrollUpButton();
+	void DrawScrollbarOfSkins(float scrollbarHeight);
+	void DrawRowOfSkinList(int rowIdx, int rowTextY);
+	void CheckMouseOnRow(int rowIdx, int rowStartY, int rowEndY);
+	void DrawHeaderOfSkinList();
 	int FadeIn(int alpha);
 	void FilterOutColorMarkersFromString(wchar*, CRGBA &);
 	int GetStartOptionsCntrlConfigScreens();
@@ -817,6 +845,9 @@ public:
 	void DeleteGameOfSlot();
 	void SaveGameOfSlot();
 	void ProcessButtonPresses();
+	void ReturnToScreen(int oldScreen, int oldOption);
+	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();
 	static void RequestFrontEndStartUp();
@@ -843,6 +874,9 @@ public:
 	void PageDownList(bool);
 	int8 GetPreviousPageOption();
 	void ProcessList(bool &goBack, bool &optionSelected);
+	void ShowRowsOfListFrom(int32 row);
+	void GoToLastRowByKey();
+	void GoToFirstRowByKey();
 #ifdef GAMEPAD_MENU
 	void LoadController(int8 type);
 #endif

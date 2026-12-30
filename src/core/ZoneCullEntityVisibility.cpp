@@ -18,6 +18,136 @@
 extern int32 NumTestPoints;
 extern CVector aTestPoints[100];
 
+static void
+AddExtraHeight(float extraDist, float boundMinZ, float &boundMaxZ)
+{
+	if(boundMaxZ-boundMinZ + extraDist < 0.5f)
+		boundMaxZ = boundMinZ + 0.5f;
+	else
+		boundMaxZ += extraDist;
+}
+
+// One corner of the box around an entity, and its three edges from there
+struct BoxOfEntity
+{
+	CVector vecMin;
+	CVector dirx;
+	CVector diry;
+	CVector dirz;
+};
+
+static bool
+IsColumnInsideZone(CCullZone *zone, const CVector &posY, const CVector &dirz)
+{
+	int z;
+	for(z = 0; z < 9; z++){
+ 				CVector posZ = posY + z/8.0f*dirz;
+		if(zone->PointFallsWithinZone(posZ, 2.0f))
+			return true;
+	}
+	return false;
+}
+
+static bool
+IsBoxInsideZone(CCullZone *zone, const BoxOfEntity &box)
+{
+	int x, y;
+	for(x = 0; x < 9; x++){
+		CVector posX = box.vecMin + x/8.0f*box.dirx;
+		for(y = 0; y < 9; y++){
+			CVector posY = posX + y/8.0f*box.diry;
+			if(IsColumnInsideZone(zone, posY, box.dirz))
+				return true;
+		}
+	}
+	return false;
+}
+
+// The points on the box that are looked at
+struct GridOnBox
+{
+	int numX;
+	int numY;
+	int numZ;
+	float stepX;
+	float stepY;
+	float stepZ;
+};
+
+// From where the box is looked at; dot says which of two opposite faces is the near one
+struct ViewOfBox
+{
+	CVector testPoint;
+	CEntity *entity;
+	float dot;
+};
+
+// Points in a row on two opposite faces of the box
+struct RowOnFace
+{
+	int first;
+	CVector pMin;
+	CVector pMax;
+	float step;
+	CVector dir;
+};
+
+static bool
+IsPointInRowVisible(const ViewOfBox &view, const RowOnFace &row, int i)
+{
+	if(view.dot > 0.0f)
+		return CCullZone::DoThoroughLineTest(view.testPoint, row.pMin + i*row.step*row.dir, view.entity);
+	return CCullZone::DoThoroughLineTest(view.testPoint, row.pMax + i*row.step*row.dir, view.entity);
+}
+
+static bool
+IsRowVisible(const ViewOfBox &view, const RowOnFace &row, int end)
+{
+	for(int i = row.first; i < end; i++)
+		if(IsPointInRowVisible(view, row, i))
+			return true;
+	return false;
+}
+
+static bool
+IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+{
+	int x;
+	for(x = 0; x < grid.numX; x++){
+		CVector pMinZ = box.vecMin + x*grid.stepX*box.dirx;
+		CVector pMaxZ = box.vecMin + x*grid.stepX*box.dirx + box.dirz;
+		if(IsRowVisible(view, { 0, pMinZ, pMaxZ, grid.stepY, box.diry }, grid.numY))
+			return true;
+	}
+	return false;
+}
+
+static bool
+IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+{
+	int x;
+	for(x = 0; x < grid.numX; x++){
+		CVector pMinY = box.vecMin + x*grid.stepX*box.dirx;
+		CVector pMaxY = box.vecMin + x*grid.stepX*box.dirx + box.diry;
+		if(IsRowVisible(view, { 1, pMinY, pMaxY, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
+			return true;
+	}
+	return false;
+}
+
+static bool
+IsFaceYZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+{
+	int y;
+	for(y = 1; y < grid.numY-1; y++){	// edge cases already handled
+		CVector pMinX = box.vecMin + y*grid.stepY*box.diry;
+		CVector pMaxX = box.vecMin + y*grid.stepY*box.diry + box.dirx;
+		if(IsRowVisible(view, { 1, pMinX, pMaxX, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
+			return true;
+	}
+	return false;
+}
+
 bool
 CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
 {
@@ -38,10 +168,7 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 		boundMinZ = Min(boundMinZ, colmodel->boundingBox.min.z);
 	}
 
-	if(boundMaxZ-boundMinZ + extraDist < 0.5f)
-		boundMaxZ = boundMinZ + 0.5f;
-	else
-		boundMaxZ += extraDist;
+	AddExtraHeight(extraDist, boundMinZ, boundMaxZ);
 
 	CVector vecMin = entity->GetMatrix() * CVector(boundMinX, boundMinY, boundMinZ);
 	CVector vecMaxX = entity->GetMatrix() * CVector(boundMaxX, boundMinY, boundMinZ);
@@ -52,18 +179,8 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 	CVector dirz = vecMaxZ - vecMin;
 
 	// If building intersects zone at all, it's visible
-	int x, y, z;
-	for(x = 0; x < 9; x++){
-		CVector posX = vecMin + x/8.0f*dirx;
-		for(y = 0; y < 9; y++){
-			CVector posY = posX + y/8.0f*diry;
-			for(z = 0; z < 9; z++){
- 				CVector posZ = posY + z/8.0f*dirz;
-				if(PointFallsWithinZone(posZ, 2.0f))
-					return true;
-			}
-		}
-	}
+	if(IsBoxInsideZone(this, { vecMin, dirx, diry, dirz }))
+		return true;
 
 	float distToZone = CalcDistToCullZone(entity->GetPosition().x, entity->GetPosition().y)/15.0f;
 	distToZone = Max(distToZone, 7.0f);
@@ -92,44 +209,14 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 		float dotY = DotProduct(ray, diry);
 		float dotZ = DotProduct(ray, dirz);
 
-		for(x = 0; x < numX; x++){
-			CVector pMinZ = vecMin + x*stepX*dirx;
-			CVector pMaxZ = vecMin + x*stepX*dirx + dirz;
-			for(y = 0; y < numY; y++)
-				if(dotZ > 0.0f){
-					if(DoThoroughLineTest(testPoint, pMinZ + y*stepY*diry, entity))
-						return true;
-				}else{
-					if(DoThoroughLineTest(testPoint, pMaxZ + y*stepY*diry, entity))
-						return true;
-				}
-		}
+		if(IsFaceXYVisible({ testPoint, entity, dotZ }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
+			return true;
 
-		for(x = 0; x < numX; x++){
-			CVector pMinY = vecMin + x*stepX*dirx;
-			CVector pMaxY = vecMin + x*stepX*dirx + diry;
-			for(z = 1; z < numZ-1; z++)	// edge cases already handled
-				if(dotY > 0.0f){
-					if(DoThoroughLineTest(testPoint, pMinY + z*stepZ*dirz, entity))
-						return true;
-				}else{
-					if(DoThoroughLineTest(testPoint, pMaxY + z*stepZ*dirz, entity))
-						return true;
-				}
-		}
+		if(IsFaceXZVisible({ testPoint, entity, dotY }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
+			return true;
 
-		for(y = 1; y < numY-1; y++){	// edge cases already handled
-			CVector pMinX = vecMin + y*stepY*diry;
-			CVector pMaxX = vecMin + y*stepY*diry + dirx;
-			for(z = 1; z < numZ-1; z++)	// edge cases already handled
-				if(dotX > 0.0f){
-					if(DoThoroughLineTest(testPoint, pMinX + z*stepZ*dirz, entity))
-						return true;
-				}else{
-					if(DoThoroughLineTest(testPoint, pMaxX + z*stepZ*dirz, entity))
-						return true;
-				}
-		}
+		if(IsFaceYZVisible({ testPoint, entity, dotX }, { vecMin, dirx, diry, dirz }, { numX, numY, numZ, stepX, stepY, stepZ }))
+			return true;
 	}
 
 	return false;

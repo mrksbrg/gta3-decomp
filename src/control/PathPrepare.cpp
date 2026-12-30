@@ -59,50 +59,50 @@ WarnAboutSamePedNodes(int16 id, int16 x, int16 y, int j)
 }
 
 void
-CPathFind::StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, bool crossing)
+CPathFind::StoreNodeInfoPed(const TileNode &tileNode, const NodeLink &link, const NodePlace &place, bool crossing)
 {
 	int i, j;
 
-	i = id*12 + node;
-	InfoForTilePeds[i].type = type;
-	InfoForTilePeds[i].next = next;
-	InfoForTilePeds[i].x = x;
-	InfoForTilePeds[i].y = y;
-	InfoForTilePeds[i].z = z;
+	i = tileNode.id*12 + tileNode.node;
+	InfoForTilePeds[i].type = link.type;
+	InfoForTilePeds[i].next = link.next;
+	InfoForTilePeds[i].x = place.x;
+	InfoForTilePeds[i].y = place.y;
+	InfoForTilePeds[i].z = place.z;
 	InfoForTilePeds[i].numLeftLanes = 0;
 	InfoForTilePeds[i].numRightLanes = 0;
 	InfoForTilePeds[i].crossing = crossing;
 
-	if(type)
-		for(i = 0; i < node; i++){
-			j = id*12 + i;
-			WarnAboutSamePedNodes(id, x, y, j);
+	if(link.type)
+		for(i = 0; i < tileNode.node; i++){
+			j = tileNode.id*12 + i;
+			WarnAboutSamePedNodes(tileNode.id, place.x, place.y, j);
 		}
 }
 
 void
-CPathFind::StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, int8 numLeft, int8 numRight)
+CPathFind::StoreNodeInfoCar(const TileNode &tileNode, const NodeLink &link, const NodePlace &place, const NodeLanes &lanes)
 {
 	int i, j;
 
-	i = id*12 + node;
-	InfoForTileCars[i].type = type;
-	InfoForTileCars[i].next = next;
-	InfoForTileCars[i].x = x;
-	InfoForTileCars[i].y = y;
-	InfoForTileCars[i].z = z;
-	InfoForTileCars[i].numLeftLanes = numLeft;
-	InfoForTileCars[i].numRightLanes = numRight;
+	i = tileNode.id*12 + tileNode.node;
+	InfoForTileCars[i].type = link.type;
+	InfoForTileCars[i].next = link.next;
+	InfoForTileCars[i].x = place.x;
+	InfoForTileCars[i].y = place.y;
+	InfoForTileCars[i].z = place.z;
+	InfoForTileCars[i].numLeftLanes = lanes.numLeft;
+	InfoForTileCars[i].numRightLanes = lanes.numRight;
 
 
-	if(type)
-		for(i = 0; i < node; i++){
-			j = id*12 + i;
-			if(x == InfoForTileCars[j].x && y == InfoForTileCars[j].y){
+	if(link.type)
+		for(i = 0; i < tileNode.node; i++){
+			j = tileNode.id*12 + i;
+			if(place.x == InfoForTileCars[j].x && place.y == InfoForTileCars[j].y){
 				printf("^^^^^^^^^^^^^ AARON IS TOO CHICKEN TO EAT MEAT!\n");
 				printf("Several car nodes on one road segment have identical coordinates (%d==%d && %d==%d)\n",
-					x, InfoForTileCars[j].x, y, InfoForTileCars[j].y);
-				printf("Modelindex of cullprit: %d\n\n", id);
+					place.x, InfoForTileCars[j].x, place.y, InfoForTileCars[j].y);
+				printf("Modelindex of cullprit: %d\n\n", tileNode.id);
 			}
 		}
 }

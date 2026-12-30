@@ -78,33 +78,57 @@ GiveGangWeapon(CCivilianPed *ped, ePedType pedType)
 	ped->SetCurrentWeapon(weapon);
 }
 
-CPed*
-CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
+static void
+PlacePed(CPed *ped, const CVector &coors)
+{
+	ped->SetPosition(coors);
+	ped->SetOrientation(0.0f, 0.0f, 0.0f);
+	CWorld::Add(ped);
+}
+
+static void
+GiveRandomWeapon(CCivilianPed *ped)
+{
+	if (CPopulation::ms_bGivePedsWeapons) {
+		eWeaponType weapon = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_UNARMED, WEAPONTYPE_DETONATOR);
+		if (weapon != WEAPONTYPE_UNARMED) {
+			ped->SetCurrentWeapon(ped->GiveWeapon(weapon, 25001));
+		}
+	}
+}
+
+static CPed*
+AddPedWithJob(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 {
 	switch (pedType) {
-		case PEDTYPE_CIVMALE:
-		case PEDTYPE_CIVFEMALE:
-		{
-			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			if (ms_bGivePedsWeapons) {
-				eWeaponType weapon = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_UNARMED, WEAPONTYPE_DETONATOR);
-				if (weapon != WEAPONTYPE_UNARMED) {
-					ped->SetCurrentWeapon(ped->GiveWeapon(weapon, 25001));
-				}
-			}
-			return ped;
-		}
 		case PEDTYPE_COP:
 		{
 			CCopPed *ped = new CCopPed((eCopType)miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			return ped;
 		}
+		case PEDTYPE_EMERGENCY:
+		{
+			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_EMERGENCY);
+			PlacePed(ped, coors);
+			return ped;
+		}
+		case PEDTYPE_FIREMAN:
+		{
+			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_FIREMAN);
+			PlacePed(ped, coors);
+			return ped;
+		}
+		default:
+			Error("Unknown ped type, AddPed, Population.cpp");
+			return nil;
+	}
+}
+
+static CPed*
+AddGangPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
+{
+	switch (pedType) {
 		case PEDTYPE_GANG1:
 		case PEDTYPE_GANG2:
 		case PEDTYPE_GANG3:
@@ -116,40 +140,36 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		case PEDTYPE_GANG9:
 		{
 			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 
 			GiveGangWeapon(ped, pedType);
 			return ped;
 		}
-		case PEDTYPE_EMERGENCY:
+		default:
+			return AddPedWithJob(pedType, miOrCopType, coors);
+	}
+}
+
+CPed*
+CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
+{
+	switch (pedType) {
+		case PEDTYPE_CIVMALE:
+		case PEDTYPE_CIVFEMALE:
 		{
-			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_EMERGENCY);
-		    ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			return ped;
-		}
-		case PEDTYPE_FIREMAN:
-		{
-			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_FIREMAN);
-		    ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
+			PlacePed(ped, coors);
+			GiveRandomWeapon(ped);
 			return ped;
 		}
 		case PEDTYPE_CRIMINAL:
 		case PEDTYPE_PROSTITUTE:
 		{
 			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
+			PlacePed(ped, coors);
 			return ped;
 		}
 		default:
-			Error("Unknown ped type, AddPed, Population.cpp");
-			return nil;
+			return AddGangPed(pedType, miOrCopType, coors);
 	}
 }

@@ -1,0 +1,344 @@
+#!/usr/bin/env python
+"""Recipes V and R: a struct of plain values, read as the variables that its fields are.
+
+    python tools/refactoring/taken.py V|R [COMMIT]      # is the struct of a step of the kind that the recipe allows?
+
+    struct Motion { CVector pos; bool looped; };                 static void Add(Node *node, CVector &motion__pos, bool &motion__looped) { ... motion__pos ... }
+    static void Add(Node *node, Motion &motion) { motion.pos }   ->
+    Motion motion = { CVector(0.0f, 0.0f, 0.0f), false };        CVector motion__pos(0.0f, 0.0f, 0.0f); bool motion__looped = false;
+    Add(*node, motion);                                          Add(*node, motion__pos, motion__looped);
+
+logic.py knows the second form, and compares it with the old code: every field is a variable of its own there, with its own value, also
+through the reference. apart() writes it, in both versions of a step, and only if nothing else is done with the struct:
+
+  * it has plain fields only: no reference, no array, no function, no constructor;
+  * a variable of it is made with all its fields between braces, so none is unset, and it is declared once in its function;
+  * after that it is only read or written field by field, `motion.pos`, or handed whole to a function that takes this struct;
+  * such a function is there once, and everything that says its name is its head, a declaration or a call with all arguments;
+  * no call gets the same variable twice.
+
+A function that takes the struct as `Motion &` works on the variables of the caller; `const Motion &` and `Motion` give it copies: it cannot
+write the first, and what it writes into the second stays with it. A call may also write the struct there and then, `{ a, b }`: that
+one logic.py takes apart itself. In every other case the text stays as it is, and logic.py cannot follow the step, which is then refused.
+"""
+import collections
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cppscan  # noqa: E402
+import fields  # noqa: E402
+import packed  # noqa: E402
+import splits  # noqa: E402
+import unset  # noqa: E402
+
+VALUES, RESULTS = "V", "R"
+RECIPES = {VALUES: "shared values", RESULTS: "results"}
+LEAST = 3  # fields; with fewer the variables themselves are the arguments
+NAME = r"[A-Za-z_]\w*"
+Taker = collections.namedtuple("Taker", "short count places")  # places: {number of the parameter: (its name, "in" or "out")}
+
+
+class Left(Exception):
+    """The struct stays as it is, and why"""
+
+
+def defined(texts):
+    """{struct: [(type, field)]} of the plain ones without a constructor that these texts define once"""
+    return {n: own for n, (own, order) in packed.structs(list(texts.values())).items() if order is None}
+
+
+def seen_as(text):
+    """The text without comments and strings, every sign where it was. Where both ways of an #if open the same block with a head of
+    their own (unset.py's TWINS), only the first bracket stays, or no function after it would have an end."""
+    seen = cppscan.blank(text)
+    for m in unset.TWINS.finditer(seen):
+        at = m.end(3)
+        seen = seen[:at] + " " + seen[at + 1:]
+    return seen
+
+
+def whole(a, b):
+    return lambda m: a <= m.start() < b
+
+
+def line_starts(text):
+    return [0] + [m.end() for m in re.finditer("\n", text)]
+
+
+def spans(text, seen):
+    """[(function, start, where its body begins, end)]"""
+    starts, out = line_starts(text), []
+    for g in splits.functions(text):
+        a = starts[g.start - 1]
+        b = seen.index("{", a + (re.search(r"\)[^(){};]*\{", seen[a:]) or re.search(r"\{", seen[a:])).start())
+        out.append((g, a, b, fields.closing(seen, b) + 1))
+    return out
+
+
+def takers(name, seen, where):
+    """{short name: Taker} of the functions in one text whose head has a parameter of this struct"""
+    out = {}
+    for g, a, b, _ in where:
+        head = seen[a:b]
+        if not re.search(r"\b%s\b" % name, head):
+            continue
+        short = g.name.split("::")[-1]
+        m = re.search(r"\b%s\s*\(" % re.escape(short), head)
+        if not m or short in out:
+            raise Left("%s is there twice" % short)
+        first, last = a + m.end(), fields.closing(seen, a + m.end() - 1)
+        places = {}
+        ps = fields.arguments(seen, first, last)
+        for i, (x, y) in enumerate(ps):
+            if re.search(r"\b%s\b" % name, seen[x:y]):
+                p = re.fullmatch(r"\s*(const\s+)?%s\s*(&)?\s*(%s)\s*" % (name, NAME), seen[x:y])
+                if not p:
+                    raise Left("%s takes a %s as `%s`" % (short, name, seen[x:y].strip()))
+                places[i] = (p.group(3), "out" if p.group(2) and not p.group(1) else "in")
+        if not places or re.search(r"\b%s\b" % name, seen[a:first]):
+            raise Left("%s returns a %s" % (short, name))
+        out[short] = Taker(short, len(ps), places)
+    return out
+
+
+def made(name, own, seen, text, at):
+    """(end, variable, its values as text) of the declaration with braces that starts with the struct's name at `at`"""
+    m = re.compile(r"%s\s+(%s)\s*=\s*\{" % (name, NAME)).match(seen, at)
+    before = re.sub(r"\bconst\s*$", "", seen[:at]).rstrip()[-1:]
+    if not m or before not in ("{", "}", ";"):
+        raise Left("a %s is made in another way than `%s x = { ... };`" % (name, name))
+    end = fields.closing(seen, m.end() - 1)
+    stop = re.compile(r"\s*;").match(seen, end + 1)
+    given = fields.arguments(seen, m.end(), end)
+    if not stop or len(given) != len(own) or not all(text[x:y].strip() for x, y in given) or any(re.match(r"\s*[{.]", seen[x:y]) for x, y in given):
+        raise Left("a %s does not get a value for each of its %d fields" % (name, len(own)))
+    if "#" in seen[at:end]:
+        raise Left("an #if among the values of a %s" % name)
+    return stop.end(), m.group(1), [text[x:y].strip() for x, y in given]
+
+
+def declaration(kind, var, value):
+    """`CVector x(1.0f, 2.0f, 3.0f);` for the value `CVector(1.0f, 2.0f, 3.0f)`, as the old code says it"""
+    m = re.match(r"%s\s*\(" % re.escape(kind), value)
+    if m and fields.closing(value, m.end() - 1) == len(value) - 1:
+        return "%s %s%s;" % (kind, var, value[m.end() - 1:])
+    return "%s %s = %s;" % (kind, var, value)
+
+
+def one(name, own, texts):
+    """{file: text} without this struct; raises Left"""
+    seen = {f: seen_as(t) for f, t in texts.items()}
+    where = {f: spans(texts[f], seen[f]) for f in texts}
+    known = {}
+    for f in texts:
+        for short, t in takers(name, seen[f], where[f]).items():
+            if short in known:
+                raise Left("%s is there twice" % short)
+            known[short] = t
+    out = {}
+    for f, text in texts.items():
+        code, changes, fine = seen[f], [], set()  # fine: the places of the struct's name that are read
+        if re.search(r"(?m)^[ \t]*#.*\b%s\b" % name, code):
+            raise Left("%s in a macro" % name)
+        definition = re.search(r"\bstruct\s+%s\s*(?=\{)" % name, code)
+        if definition:
+            end = fields.closing(code, definition.end())
+            fine.add(re.compile(r"\b%s\b" % name).search(code, definition.start()).start())
+            changes.append((definition.start(), re.compile(r"\s*;").match(code, end + 1).end(), ""))
+        for g, a, b, e in where[f]:
+            variables = {}  # name: is it const, or a parameter that is
+            t = known.get(g.name.split("::")[-1])
+            if t and re.search(r"\b%s\b" % name, code[a:b]):
+                variables.update({p: how for p, how in t.places.values()})
+                if len(variables) != len(t.places):
+                    raise Left("two parameters of one name")
+            for m in re.finditer(r"\b%s\b" % name, code[b:e]):
+                at = b + m.start()
+                after = re.match(r"\s*\{", code[at + len(name):])
+                if after:  # `Name{ a, b }` as an argument: logic.py reads it like `{ a, b }`
+                    raise Left("write `{ ... }`, without the name in front")
+                stop, var, values = made(name, own, code, text, at)
+                if var in variables:
+                    raise Left("%s is declared twice" % var)
+                variables[var] = "own"
+                fine.add(at)
+                lines = " ".join(declaration(kind, "%s__%s" % (var, n), v) for (kind, n), v in zip(own, values))
+                changes.append((re.search(r"(?:\bconst\s*)?$", code[:at]).start(), stop, lines))
+            handed = set()
+            for c in re.finditer(r"\b(%s)\s*\(" % "|".join(map(re.escape, known)), code[b:e]) if known else ():
+                t, first = known[c.group(1)], b + c.end()
+                given = fields.arguments(code, first, fields.closing(code, first - 1))
+                if len(given) != t.count:
+                    raise Left("%s is called with %d arguments" % (t.short, len(given)))
+                twice = collections.Counter()
+                for i, (p, how) in t.places.items():
+                    x, y = given[i]
+                    var = code[x:y].strip()
+                    if var not in variables:
+                        if how == "in" and re.fullmatch(r"\{.*\}", var, re.S):
+                            values = fields.arguments(code, x + code[x:y].index("{") + 1, x + code[x:y].rindex("}"))
+                            full = [text[u:v].strip() for u, v in values]
+                            if len(full) != len(own) or not all(q and packed.only_value(code[u:v]) and fits(kind, q, code)
+                                                                for q, (u, v), (kind, _) in zip(full, values, own)):
+                                raise Left("%s does not get a plain value of the right type for each field of %s" % (t.short, name))
+                            changes.append((x + code[x:y].index("{"), x + code[x:y].rindex("}") + 1, ", ".join(full)))
+                            continue
+                        raise Left("%s gets `%s` for a %s" % (t.short, var, name))
+                    if variables[var] == "in" and how == "out":
+                        raise Left("%s could write into a copy" % t.short)
+                    twice[var] += 1
+                    at = x + code[x:y].index(var)
+                    handed.add(at)
+                    changes.append((at, at + len(var), ", ".join("%s__%s" % (var, n) for _, n in own)))
+                if any(n > 1 for n in twice.values()):
+                    raise Left("%s gets one %s twice" % (t.short, name))
+            for var in variables:
+                if re.search(r"\b%s__" % var, code):
+                    raise Left("the name %s__ is in use" % var)
+                for m in re.finditer(r"(?<![\w.])(?<!->)(?<!::)\b%s\b" % re.escape(var), code[b:e]):
+                    at = b + m.start()
+                    if at in handed or any(x <= at < y for x, y, new in changes if new.startswith(tuple(k + " " for k, _ in own)) and code[x:y].rstrip().endswith(";")):
+                        if at not in handed and code[at + len(var):].lstrip()[:1] != "=":
+                            raise Left("%s is read while it is made" % var)
+                        continue
+                    n = re.match(r"\.(%s)\b(?!\s*\()" % NAME, code[at + len(var):])
+                    if not n or n.group(1) not in [x for _, x in own]:
+                        raise Left("%s is used as a whole, or in another way than field by field" % var)
+                    changes.append((at, at + len(var) + 1, var + "__"))
+        # the heads and declarations of the functions that take it
+        for m in re.finditer(r"\b(%s)\b" % "|".join(map(re.escape, known)), code) if known else ():
+            t = known[m.group(1)]
+            inside = next(((g, a, b, e) for g, a, b, e in where[f] if b <= m.start() < e), None)
+            p = re.match(r"\s*\(", code[m.end():])
+            if not p:
+                raise Left("%s is named without a call" % t.short)
+            if inside:
+                continue
+            first = m.end() + p.end()
+            ps = fields.arguments(code, first, fields.closing(code, first - 1))
+            if len(ps) != t.count:
+                raise Left("another %s" % t.short)
+            for i, (_, how) in t.places.items():
+                x, y = ps[i]
+                q = re.fullmatch(r"\s*(const\s+)?%s\s*(&)?\s*(%s)?\s*" % (name, NAME), code[x:y])
+                if not q or ("out" if q.group(2) and not q.group(1) else "in") != how:
+                    raise Left("%s is declared in another way" % t.short)
+                fine.add(x + re.search(r"\b%s\b" % name, code[x:y]).start())
+                here = q.group(3) or "field"
+                changes.append((x, y, " " * (i > 0) + ", ".join("%s %s%s__%s" % (kind, "&" * (how == "out"), here, n) for kind, n in own)))
+        rest = [m.start() for m in re.finditer(r"\b%s\b" % name, code) if m.start() not in fine]
+        if rest:
+            raise Left("a %s is used in another way, line %d" % (name, code.count("\n", 0, rest[0]) + 1))
+        flat = sorted(set(changes))
+        if any(x[1] > y[0] for x, y in zip(flat, flat[1:])):
+            raise Left("a call within a call")
+        for x, y, new in reversed(flat):
+            text = fields.in_place(text, x, y, new)
+        out[f] = text
+    return out
+
+
+def fits(kind, value, seen):
+    """Is this value of the field's own type, so that everything calculated with it stays the same?"""
+    m = re.fullmatch(r"&(\w+)\[\w+\]", value)
+    if m and "*" in kind:  # the address of one of an array
+        return bool(re.search(r"\b%s\s+%s\s*\[" % (re.escape(kind.replace("const ", "").split("*")[0].strip()), re.escape(m.group(1))), seen))
+    return fields.keeps(kind, value, seen)  # a text in quotes: packed.py asks that nobody compares its address, and takes it apart
+
+
+def apart(texts, only=None):
+    """({file: text}, {struct: why it stays}) with every such struct taken apart. `only`: these structs, if they can be"""
+    left = {}
+    for name, own in sorted(defined(texts).items()):
+        if only is not None and name not in only:
+            continue
+        try:
+            texts = one(name, own, texts)
+        except Left as e:
+            left[name] = str(e)
+        except (ValueError, IndexError, AttributeError) as e:
+            left[name] = "cannot be read: %r" % e
+    return texts, left
+
+
+def without_definitions(both):
+    """The texts without the definitions of the plain structs that a step brings and uses"""
+    out = {}
+    new = set(defined({f: b for f, (_, b) in both.items()})) & used(both)
+    new = {n for n in new if not any(re.search(r"\b%s\b" % n, a) for a, _ in both.values())}
+    for f, (a, b) in both.items():
+        seen = seen_as(b)
+        for m in sorted((m for n in new for m in re.finditer(r"\bstruct\s+%s\s*\{" % n, seen)), key=lambda m: -m.start()):
+            end = re.compile(r"\s*;").match(seen, fields.closing(seen, m.end() - 1) + 1).end()
+            b = fields.in_place(b, m.start(), end, "")
+        out[f] = a, b
+    return out
+
+
+def used(both):
+    """The structs, new or old, that the changed functions of a step name"""
+    out = set()
+    for a, b in both.values():
+        fs = [collections.Counter(g.text for g in splits.functions(t or "")) for t in (a, b)]
+        for g in list((fs[0] - fs[1])) + list((fs[1] - fs[0])):
+            out |= set(re.findall(r"\b%s\b" % NAME, cppscan.blank(g)))
+    return out
+
+
+def both_apart(both):
+    """({file: (before, after)}, {struct: why it stays}) with the structs that a step uses taken apart, before and after"""
+    both = {f: tuple((t or "").replace("\r\n", "\n") for t in ab) for f, ab in both.items()}
+    names = used(both)
+    (a, _), (b, left) = [apart({f: ab[i] for f, ab in both.items()}, names) for i in (0, 1)]
+    return {f: (a[f], b[f]) for f in both}, left
+
+
+def kinds(texts, names):
+    """{struct: {"in", "out"}} how functions take it"""
+    out = collections.defaultdict(set)
+    for f, text in texts.items():
+        seen = seen_as(text)
+        for name in names:
+            if re.search(r"\b%s\b" % name, seen):
+                for t in takers(name, seen, spans(text, seen)).values():
+                    out[name] |= {how for _, how in t.places.values()}
+    return out
+
+
+def problems(recipe, both):
+    """[why the struct of this step is not what the recipe allows]"""
+    both = {f: tuple((t or "").replace("\r\n", "\n") for t in ab) for f, ab in both.items()}
+    after = {f: b for f, (_, b) in both.items()}
+    own = {n: x for n, x in defined(after).items() if n in used(both)}
+    try:
+        how = kinds(after, own)
+    except (Left, ValueError, IndexError) as e:
+        return [str(e)]
+    want = "out" if recipe == RESULTS else "in"
+    mine = [n for n in own if want in how[n]]
+    if not mine:
+        return ["no plain struct of this file goes %s" % ("as `Name &` to a function that writes its fields" if recipe == RESULTS else "to a function by value or as `const Name &`")]
+    out = ["%s has %d fields, the recipe is for %d or more" % (n, len(own[n]), LEAST) for n in mine if len(own[n]) < LEAST]
+    if recipe == VALUES:
+        out += ["%s is written by a function, too: that is Recipe R" % n for n in mine if "out" in how[n]]
+    out += ["%s stands in %s, not in a .cpp file" % (n, f) for n in mine for f, b in after.items() if f.endswith(".h") and re.search(r"\bstruct\s+%s\s*\{" % n, cppscan.blank(b))]
+    left = both_apart(both)[1]
+    return out + ["%s: %s" % (n, left[n]) for n in mine if n in left]
+
+
+def main(argv):
+    import trial
+    if not argv or argv[0] not in RECIPES:
+        print(__doc__)
+        return 2
+    tip = argv[1] if len(argv) > 1 else None
+    base = tip + "^" if tip else "HEAD"
+    found = problems(argv[0], {f: trial.texts(f, base, tip) for f in trial.files_of(base, tip)})
+    print("\n".join("REFUSED, " + p for p in found) or "every field is a variable of its own for logic.py")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

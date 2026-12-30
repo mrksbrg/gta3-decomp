@@ -11,9 +11,7 @@ namespace harness {
 CPed*
 AddPedAt(const CVector &pos)
 {
-	CStreaming::RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);
-	CStreaming::LoadAllRequestedModels(false);
-	if(!CStreaming::HasModelLoaded(MI_MALE01) || CPools::GetPedPool()->GetNoOfUsedSpaces() > CPools::GetPedPool()->GetSize() - 10)
+	if(!LoadModel(MI_MALE01) || !HasRoomForPeds())
 		return nil;
 	return CPopulation::AddPed(PEDTYPE_CIVMALE, MI_MALE01, pos);
 }
@@ -22,61 +20,90 @@ AddPedAt(const CVector &pos)
 // near the player, and a ped beside or behind it gets in, as the driver or as a passenger.
 bool gOpenDoors;
 
+static CVehicle*
+SpawnCarNearby(CPlayerPed *player, int32 model)
+{
+	CVehicle *car = nil;
+	for(int32 i = 0; i < 24 && car == nil; i++)
+		car = SpawnParkedCar(model, PlaceAround(player, 7.0f + i/8*5.0f, i*HALFPI/2.0f));
+	return car;
+}
+
+static const int32 aDoorComponents[] = { CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR };
+
+static void
+OpenAllDoors(CVehicle *car)
+{
+	static const eDoors doors[] = { DOOR_FRONT_LEFT, DOOR_FRONT_RIGHT, DOOR_REAR_LEFT, DOOR_REAR_RIGHT };
+	for(int32 i = 0; i < ARRAY_SIZE(doors); i++)
+		if(((CAutomobile*)car)->m_aCarNodes[aDoorComponents[i]])
+			car->OpenDoor(aDoorComponents[i], doors[i], 1.0f);
+		else // the left side of a bus
+			((CAutomobile*)car)->Damage.SetDoorStatus(doors[i], DOOR_STATUS_MISSING);
+}
+
+static CPed*
+AddPedAtDoor(CVehicle *car, int32 side, int32 behind)
+{
+	CVector pos = CPed::GetPositionToOpenCarDoor(car, aDoorComponents[2*behind + side]);
+	CPed *ped = AddPedAt(pos + car->GetRight()*(side ? 0.4f : -0.4f));
+	if(ped){
+		ped->CharCreatedBy = MISSION_CHAR;
+		ped->SetObjective(side + behind > 0 ? OBJECTIVE_ENTER_CAR_AS_PASSENGER : OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+	}
+	return ped;
+}
+
+// says how it went
+static const char*
+LetPedEnter(CVehicle *car, int32 round)
+{
+	int32 side = round & 1;
+	int32 behind = round >> 1 & 1;
+	behind |= car->bIsVan;
+	OpenAllDoors(car);
+	if(car->bIsBus)
+		behind = 0;
+	return AddPedAtDoor(car, side, behind) ? "ok" : "no room for the ped";
+}
+
 void
 UpdateOpenDoors(void)
 {
 	static const int32 models[] = { MI_PONY, MI_BUS, MI_RUMPO, MI_CHEETAH, MI_COACH, MI_TAXI };
-	static const int32 components[] = { CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR };
-	static const eDoors doors[] = { DOOR_FRONT_LEFT, DOOR_FRONT_RIGHT, DOOR_REAR_LEFT, DOOR_REAR_RIGHT };
 	static int32 no;
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % 120 != 0)
+	CPlayerPed *player = PlayerOnFoot(120);
+	if(player == nil)
 		return;
 	int32 turn = no++;
 	static CVehicle *car;
 	if(car) // makes room, and the game removes it there
 		car->Teleport(car->GetPosition() + CVector(0.0f, 0.0f, 200.0f));
-	car = nil;
-	for(int32 i = 0; i < 24 && car == nil; i++)
-		car = SpawnParkedCar(models[turn % ARRAY_SIZE(models)], PlaceAround(player, 7.0f + i/8*5.0f, i*HALFPI/2.0f));
-	CPed *ped = nil;
-	int32 side = turn / ARRAY_SIZE(models) & 1;
-	int32 behind = turn / (2*ARRAY_SIZE(models)) & 1;
+	car = SpawnCarNearby(player, models[turn % ARRAY_SIZE(models)]);
+	const char *result = "no room";
 	if(car){
-		behind |= car->bIsVan;
 		car->RegisterReference((CEntity**)&car);
-		for(int32 i = 0; i < ARRAY_SIZE(doors); i++)
-			if(((CAutomobile*)car)->m_aCarNodes[components[i]])
-				car->OpenDoor(components[i], doors[i], 1.0f);
-			else // the left side of a bus
-				((CAutomobile*)car)->Damage.SetDoorStatus(doors[i], DOOR_STATUS_MISSING);
-		if(car->bIsBus)
-			behind = 0;
-		CVector pos = CPed::GetPositionToOpenCarDoor(car, components[2*behind + side]);
-		ped = AddPedAt(pos + car->GetRight()*(side ? 0.4f : -0.4f));
-	}
-	if(ped){
-		ped->CharCreatedBy = MISSION_CHAR;
-		ped->SetObjective(side || behind ? OBJECTIVE_ENTER_CAR_AS_PASSENGER : OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+		result = LetPedEnter(car, turn / ARRAY_SIZE(models));
 	}
 	if(gTrace)
-		fprintf(gTrace, "# open doors %d at frame %d: %s\n", turn, gFrame, ped ? "ok" : car ? "no room for the ped" : "no room");
+		fprintf(gTrace, "# open doors %d at frame %d: %s\n", turn, gFrame, result);
 }
 
 void
 UpdateRollDoor(void)
 {
 	CVehicle *veh = FindPlayerVehicle();
-	if(gFrame % ROLL_CYCLE != 5 || veh == nil || !veh->IsCar() || veh->pDriver != FindPlayerPed())
+	if(gFrame % ROLL_CYCLE != 5 || veh == nil)
 		return;
-	((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+	if(veh->IsCar() && veh->pDriver == FindPlayerPed())
+		((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
 }
 
 void
 UpdateStrikes(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % STRIKE_CYCLE != 0)
+	CPlayerPed *player = PlayerOnFoot(STRIKE_CYCLE);
+	if(player == nil)
 		return;
 	player->SetCurrentWeapon(WEAPONTYPE_UNARMED);
 	// every other time without, so that both kinds of hits are there
@@ -95,92 +122,185 @@ UpdateStrikes(void)
 // they stand there, lie on the ground or are dead.
 static CPed *gBrawlers[3]; // the attacker, then the others
 
+enum { STANDS, LIES, IS_DEAD };
+enum { PRESSES, STEPS, ENDS, STOPS };
+
+struct BrawlRound
+{
+	int32 stat;
+	bool ordered;
+	int32 does;
+	struct { int32 state; float dist, angle; } others[2];
+};
+
+static const BrawlRound aBrawls[] = {
+	{ PEDSTAT_OLDSHOPPER, true, PRESSES, { { STANDS, 1.2f, 0.0f } } },
+	{ PEDSTAT_OLDSHOPPER, true, PRESSES, { { STANDS, 2.4f, 0.0f } } },
+	{ PEDSTAT_GEEK_GUY, true, PRESSES, { { STANDS, 1.0f, 0.0f } } },
+	{ PEDSTAT_GEEK_GUY, true, PRESSES, { { STANDS, 2.0f, 0.0f } } },
+	{ PEDSTAT_GANG2, true, PRESSES, { { STANDS, 3.6f, 0.0f } } },
+	{ PEDSTAT_GANG2, true, PRESSES, { { LIES, 1.0f, 0.0f } } },
+	{ PEDSTAT_GANG2, true, PRESSES, { { LIES, 1.8f, 0.0f } } },
+	{ PEDSTAT_GANG2, false, PRESSES, { { LIES, 1.0f, 0.2f } } },
+	{ PEDSTAT_GANG2, false, PRESSES, { { IS_DEAD, 1.0f, 0.3f }, { LIES, 1.1f, -0.3f } } },
+	{ PEDSTAT_GANG2, false, PRESSES, { { STANDS, 1.85f, 0.0f } } },
+	{ PEDSTAT_OLDSHOPPER, false, PRESSES, { { STANDS, 1.0f, 0.0f } } },
+	{ PEDSTAT_GEEK_GUY, false, PRESSES, { { STANDS, 1.0f, 0.0f } } },
+	{ PEDSTAT_GANG1, false, STEPS, { { STANDS, 1.2f, 0.0f } } },
+	{ PEDSTAT_GANG1, true, ENDS, { { STANDS, 1.2f, 0.0f } } },
+	{ PEDSTAT_GANG1, true, STOPS, { { STANDS, 1.2f, 0.0f } } }
+};
+
+static void
+RemoveBrawlers(void)
+{
+	WatchPed(nil);
+	for(int32 i = 0; i < ARRAY_SIZE(gBrawlers); i++)
+		if(gBrawlers[i] && !gBrawlers[i]->bInVehicle)
+			CPopulation::RemovePed(gBrawlers[i]);
+}
+
+static CPed*
+SpawnBrawler(CPlayerPed *player, int32 i)
+{
+	gBrawlers[i] = nil;
+	for(int32 k = 0; k < 8 && gBrawlers[i] == nil; k++)
+		gBrawlers[i] = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 4.0f, i*2.0f + k*0.8f));
+	if(gBrawlers[i]){
+		gBrawlers[i]->RegisterReference((CEntity**)&gBrawlers[i]);
+		gBrawlers[i]->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	}
+	return gBrawlers[i];
+}
+
+static void
+SpawnVictim(CPlayerPed *player, const BrawlRound &round, int32 i)
+{
+	gBrawlers[i] = nil;
+	if(round.others[i-1].dist == 0.0f)
+		return;
+	CPed *ped = SpawnBrawler(player, i);
+	if(ped == nil)
+		return;
+	if(round.others[i-1].state == LIES)
+		ped->SetFall(20000, ANIM_STD_KO_FRONT, true);
+	else if(round.others[i-1].state == IS_DEAD)
+		ped->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+}
+
+static void
+HoldVictims(CPed *attacker, const BrawlRound &round)
+{
+	for(int32 i = 1; i < ARRAY_SIZE(gBrawlers); i++)
+		if(gBrawlers[i]){
+			gBrawlers[i]->SetPosition(PlaceAround(attacker, round.others[i-1].dist, round.others[i-1].angle));
+			gBrawlers[i]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		}
+}
+
+static CPed*
+FindPedToWatch(const BrawlRound &round)
+{
+	for(int32 i = 2; i > 0; i--)
+		if(round.others[i-1].state == LIES)
+			return gBrawlers[i];
+	return gBrawlers[0];
+}
+
+static void
+StartBrawl(CPed *attacker, const BrawlRound &round)
+{
+	WatchPed(FindPedToWatch(round));
+	attacker->m_pedStats = CPedStats::ms_apPedStats[round.stat];
+	attacker->ClearObjective();
+	if(round.ordered && gBrawlers[1]){ // only the ped: with the whole order he would go after it
+		attacker->m_pedInObjective = gBrawlers[1];
+		gBrawlers[1]->RegisterReference((CEntity**)&attacker->m_pedInObjective);
+	}
+	attacker->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+	attacker->m_attackTimer = 0;
+	attacker->StartFightAttack(200);
+}
+
+static void
+ContinueBrawl(CPed *attacker, int32 does, int32 at)
+{
+	switch(does){
+	case PRESSES: attacker->StartFightAttack(at & 1 ? 100 : 200); break;
+	case STEPS: attacker->m_takeAStepAfterAttack = attacker->m_curFightMove != FIGHTMOVE_SHUFFLE_F; break;
+	case ENDS: attacker->m_curFightMove = FIGHTMOVE_IDLE2NORM; break;
+	case STOPS: attacker->m_curFightMove = FIGHTMOVE_NULL; break;
+	}
+}
+
+static bool
+IsTimeToPress(int32 age, int32 does)
+{
+	enum { PRESS_AFTER = 8, LAST_PRESS = 35 };
+	return age >= PRESS_AFTER && (age <= LAST_PRESS || does == STEPS);
+}
+
+enum { BRAWL_START = 25, BRAWL_LAST_START = 45 };
+static int32 gBrawlStarted; // the frame of the round, or -1
+
+static bool
+CanBrawl(CPed *attacker, int32 at)
+{
+	if(attacker == nil || at < BRAWL_START)
+		return false;
+	return gBrawlStarted >= 0 || at <= BRAWL_LAST_START && attacker->IsPedInControl();
+}
+
+static void
+Brawl(CPed *attacker, int32 no, int32 at)
+{
+	const BrawlRound &round = aBrawls[no];
+	HoldVictims(attacker, round);
+	if(gBrawlStarted < 0){
+		gBrawlStarted = at;
+		StartBrawl(attacker, round);
+	}else if(attacker->m_nPedState == PED_FIGHT && IsTimeToPress(at - gBrawlStarted, round.does))
+		ContinueBrawl(attacker, round.does, at);
+	if(gTrace && (at - gBrawlStarted) % 10 == 0)
+		fprintf(gTrace, "# brawl %d at frame %d: near %d, state %d, move %d\n", no, gFrame, attacker->m_numNearPeds,
+			attacker->m_nPedState, attacker->m_curFightMove);
+}
+
+static void
+SpawnBrawlers(CPlayerPed *player, const BrawlRound &round)
+{
+	gBrawlStarted = -1;
+	RemoveBrawlers();
+	SpawnBrawler(player, 0);
+	for(int32 i = 1; i < ARRAY_SIZE(gBrawlers); i++)
+		SpawnVictim(player, round, i);
+}
+
+static void
+ReportNoAttacker(CPed *attacker, int32 no)
+{
+	if(gTrace && gBrawlStarted < 0)
+		fprintf(gTrace, "# brawl %d at frame %d: no attacker, state %d\n", no, gFrame, attacker ? attacker->m_nPedState : -1);
+}
+
 void
 UpdateBrawl(void)
 {
-	enum { EVERY = 100, START = 25, LAST_START = 45, PRESS_AFTER = 8, LAST_PRESS = 35 };
-	enum { STANDS, LIES, IS_DEAD };
-	enum { PRESSES, STEPS, ENDS, STOPS };
-	static const struct { int32 stat; bool ordered; int32 does; struct { int32 state; float dist, angle; } others[2]; } rounds[] = {
-		{ PEDSTAT_OLDSHOPPER, true, PRESSES, { { STANDS, 1.2f, 0.0f } } },
-		{ PEDSTAT_OLDSHOPPER, true, PRESSES, { { STANDS, 2.4f, 0.0f } } },
-		{ PEDSTAT_GEEK_GUY, true, PRESSES, { { STANDS, 1.0f, 0.0f } } },
-		{ PEDSTAT_GEEK_GUY, true, PRESSES, { { STANDS, 2.0f, 0.0f } } },
-		{ PEDSTAT_GANG2, true, PRESSES, { { STANDS, 3.6f, 0.0f } } },
-		{ PEDSTAT_GANG2, true, PRESSES, { { LIES, 1.0f, 0.0f } } },
-		{ PEDSTAT_GANG2, true, PRESSES, { { LIES, 1.8f, 0.0f } } },
-		{ PEDSTAT_GANG2, false, PRESSES, { { LIES, 1.0f, 0.2f } } },
-		{ PEDSTAT_GANG2, false, PRESSES, { { IS_DEAD, 1.0f, 0.3f }, { LIES, 1.1f, -0.3f } } },
-		{ PEDSTAT_GANG2, false, PRESSES, { { STANDS, 1.85f, 0.0f } } },
-		{ PEDSTAT_OLDSHOPPER, false, PRESSES, { { STANDS, 1.0f, 0.0f } } },
-		{ PEDSTAT_GEEK_GUY, false, PRESSES, { { STANDS, 1.0f, 0.0f } } },
-		{ PEDSTAT_GANG1, false, STEPS, { { STANDS, 1.2f, 0.0f } } },
-		{ PEDSTAT_GANG1, true, ENDS, { { STANDS, 1.2f, 0.0f } } },
-		{ PEDSTAT_GANG1, true, STOPS, { { STANDS, 1.2f, 0.0f } } }
-	};
-	static int32 started;
-	CPlayerPed *player = FindPlayerPed();
+	enum { EVERY = 100 };
+	CPlayerPed *player = PlayerOnFoot();
 	int32 frame = gFrame - gScenarioFrame - 1;
-	if(frame < 0 || player == nil || player->bInVehicle)
+	if(frame < 0 || player == nil)
 		return;
-	int32 no = frame / EVERY % ARRAY_SIZE(rounds), at = frame % EVERY;
+	int32 no = frame / EVERY % ARRAY_SIZE(aBrawls), at = frame % EVERY;
 	if(at == 0){
-		started = -1;
-		WatchPed(nil);
-		for(int32 i = 0; i < ARRAY_SIZE(gBrawlers); i++)
-			if(gBrawlers[i] && !gBrawlers[i]->bInVehicle)
-				CPopulation::RemovePed(gBrawlers[i]);
-		for(int32 i = 0; i < ARRAY_SIZE(gBrawlers); i++){
-			gBrawlers[i] = nil;
-			if(i > 0 && rounds[no].others[i-1].dist == 0.0f)
-				continue;
-			for(int32 k = 0; k < 8 && gBrawlers[i] == nil; k++)
-				gBrawlers[i] = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 4.0f, i*2.0f + k*0.8f));
-			if(gBrawlers[i] == nil)
-				continue;
-			gBrawlers[i]->RegisterReference((CEntity**)&gBrawlers[i]);
-			gBrawlers[i]->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-			if(i > 0 && rounds[no].others[i-1].state == LIES)
-				gBrawlers[i]->SetFall(20000, ANIM_STD_KO_FRONT, true);
-			else if(i > 0 && rounds[no].others[i-1].state == IS_DEAD)
-				gBrawlers[i]->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-		}
+		SpawnBrawlers(player, aBrawls[no]);
 		return;
 	}
 	CPed *attacker = gBrawlers[0];
-	if(gTrace && at == LAST_START && started < 0)
-		fprintf(gTrace, "# brawl %d at frame %d: no attacker, state %d\n", no, gFrame, attacker ? attacker->m_nPedState : -1);
-	if(attacker == nil || at < START || started < 0 && (at > LAST_START || !attacker->IsPedInControl()))
-		return;
-	for(int32 i = 1; i < ARRAY_SIZE(gBrawlers); i++)
-		if(gBrawlers[i]){
-			gBrawlers[i]->SetPosition(PlaceAround(attacker, rounds[no].others[i-1].dist, rounds[no].others[i-1].angle));
-			gBrawlers[i]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		}
-	if(started < 0){
-		started = at;
-		WatchPed(rounds[no].others[1].state == LIES ? gBrawlers[2] : rounds[no].others[0].state == LIES ? gBrawlers[1] : attacker);
-		attacker->m_pedStats = CPedStats::ms_apPedStats[rounds[no].stat];
-		attacker->ClearObjective();
-		if(rounds[no].ordered && gBrawlers[1]){ // only the ped: with the whole order he would go after it
-			attacker->m_pedInObjective = gBrawlers[1];
-			gBrawlers[1]->RegisterReference((CEntity**)&attacker->m_pedInObjective);
-		}
-		attacker->SetCurrentWeapon(WEAPONTYPE_UNARMED);
-		attacker->m_attackTimer = 0;
-		attacker->StartFightAttack(200);
-	}else if(attacker->m_nPedState == PED_FIGHT && at - started >= PRESS_AFTER &&
-	   (at - started <= LAST_PRESS || rounds[no].does == STEPS)){
-		switch(rounds[no].does){
-		case PRESSES: attacker->StartFightAttack(at & 1 ? 100 : 200); break;
-		case STEPS: attacker->m_takeAStepAfterAttack = attacker->m_curFightMove != FIGHTMOVE_SHUFFLE_F; break;
-		case ENDS: attacker->m_curFightMove = FIGHTMOVE_IDLE2NORM; break;
-		case STOPS: attacker->m_curFightMove = FIGHTMOVE_NULL; break;
-		}
-	}
-	if(gTrace && (at - started) % 10 == 0)
-		fprintf(gTrace, "# brawl %d at frame %d: near %d, state %d, move %d\n", no, gFrame, attacker->m_numNearPeds,
-			attacker->m_nPedState, attacker->m_curFightMove);
+	if(at == BRAWL_LAST_START)
+		ReportNoAttacker(attacker, no);
+	if(CanBrawl(attacker, at))
+		Brawl(attacker, no, at);
 }
 
 // "attack": every 45 frames a ped attacks somebody in a situation of its own: the player where no police may come, a
@@ -189,20 +309,46 @@ UpdateBrawl(void)
 enum { ATTACK_NO_POLICE, ATTACK_NO_HEALTH, ATTACK_BACK_SEAT, ATTACK_ON_ROOF, ATTACK_DUCKING, ATTACK_OBJECT, ATTACK_NO_HIT,
 	ATTACK_FRIEND_DRIVES, NUM_ATTACKS };
 
+static CPed*
+AddMissionPed(const CVector &pos)
+{
+	CPed *ped = AddStandingPed(pos);
+	if(ped)
+		ped->CharCreatedBy = MISSION_CHAR;
+	return ped;
+}
+
+// somebody whose friend already drives the car he wants
 static void
-StartAttack(int32 what, int32 round, const CVector &pos, CVehicle *car)
+StartFriendDrives(int32 round, const CVector &pos, CVehicle *car)
+{
+	CPed *friendInCar = AddMissionPed(pos + CVector(0.0f, 3.0f, 0.0f));
+	if(friendInCar == nil)
+		return;
+	SeatPed(friendInCar, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
+	friendInCar->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+	CPed *ped = AddMissionPed(car->GetPosition() + CVector(round == 1 ? -24.0f : 24.0f, 0.0f, 0.0f));
+	if(ped == nil)
+		return;
+	KeepPed(gFollower, ped);
+	WatchPed(ped);
+	ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
+	ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
+}
+
+static void
+StartNoPolice(CPed *ped, int32 round)
+{
+	if(round == 1)
+		ped->m_nPedType = PEDTYPE_COP;
+	ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, FindPlayerPed());
+}
+
+static void
+PlaceVictim(CPed *ped, int32 what, const CVector &pos, CVehicle *car)
 {
 	static const Smash bin = { "wastebin", 0, false };
-	CPed *ped = gFollower;
-	CPed *friendInCar;
-	if(what != ATTACK_BACK_SEAT)
-		ped->SetCurrentWeapon(ped->GiveWeapon(round == 1 ? WEAPONTYPE_UZI : WEAPONTYPE_COLT45, 200));
 	switch(what){
-	case ATTACK_NO_POLICE:
-		if(round == 1)
-			ped->m_nPedType = PEDTYPE_COP;
-		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, FindPlayerPed());
-		return;
 	case ATTACK_BACK_SEAT:
 		AddPassengers(car, pos, 1);
 		SeatPed(gLeader, car, OBJECTIVE_ENTER_CAR_AS_PASSENGER);
@@ -217,37 +363,56 @@ StartAttack(int32 what, int32 round, const CVector &pos, CVehicle *car)
 	case ATTACK_OBJECT:
 		PlaceObjectToSmash(bin, pos);
 		break;
-	case ATTACK_FRIEND_DRIVES:
-		friendInCar = AddStandingPed(pos + CVector(0.0f, 3.0f, 0.0f));
-		if(friendInCar == nil)
-			return;
-		friendInCar->CharCreatedBy = MISSION_CHAR;
-		SeatPed(friendInCar, car, OBJECTIVE_ENTER_CAR_AS_DRIVER);
-		friendInCar->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
-		ped = AddStandingPed(car->GetPosition() + CVector(round == 1 ? -24.0f : 24.0f, 0.0f, 0.0f));
-		if(ped == nil)
-			return;
-		KeepPed(gFollower, ped);
-		WatchPed(ped);
-		ped->CharCreatedBy = MISSION_CHAR;
-		ped->SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, gLeader);
-		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car);
-		return;
 	}
-	ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, gLeader);
 }
 
-// What the game would change again in the next frames.
 static void
-KeepAttack(int32 what, CVehicle *car)
+StartAttack(int32 what, int32 round, const CVector &pos, CVehicle *car)
 {
 	CPed *ped = gFollower;
-	CPed *victim = gLeader;
-	if(ped == nil || victim == nil)
+	if(what != ATTACK_BACK_SEAT)
+		ped->SetCurrentWeapon(ped->GiveWeapon(round == 1 ? WEAPONTYPE_UZI : WEAPONTYPE_COLT45, 200));
+	switch(what){
+	case ATTACK_NO_POLICE: StartNoPolice(ped, round); break;
+	case ATTACK_FRIEND_DRIVES: StartFriendDrives(round, pos, car); break;
+	default:
+		PlaceVictim(ped, what, pos, car);
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, gLeader);
+		break;
+	}
+}
+
+static void
+HoldObjectBetween(CPed *ped, CPed *victim)
+{
+	if(gSmashed == nil)
 		return;
 	CVector head = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
 	CVector dir = victim->GetPosition() - head;
 	dir.Normalise();
+	gSmashed->SetPosition(head + dir*0.8f);
+	gSmashed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+}
+
+static void
+KeepDriverAngry(CVehicle *car)
+{
+	if(car && car->pDriver)
+		car->pDriver->m_objective = OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
+// the bullets fly into the sky
+static void
+LiftAway(CPed *victim, CPed *ped)
+{
+	victim->Teleport(ped->GetPosition() + ped->GetForward() + CVector(0.0f, 0.0f, 2.0f));
+	victim->bUsesCollision = false;
+}
+
+// What the game would change again in the next frames.
+static void
+KeepPeds(CPed *ped, CPed *victim, int32 what, CVehicle *car)
+{
 	switch(what){
 	case ATTACK_NO_POLICE:
 		CCullZones::CurrentFlags_Player |= ATTRZONE_NOPOLICE;
@@ -263,20 +428,50 @@ KeepAttack(int32 what, CVehicle *car)
 		ped->m_attackTimer = 0;
 		break;
 	case ATTACK_OBJECT:
-		if(gSmashed){
-			gSmashed->SetPosition(head + dir*0.8f);
-			gSmashed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		}
+		HoldObjectBetween(ped, victim);
 		break;
 	case ATTACK_FRIEND_DRIVES:
-		if(car && car->pDriver)
-			car->pDriver->m_objective = OBJECTIVE_KILL_CHAR_ANY_MEANS;
+		KeepDriverAngry(car);
 		break;
-	case ATTACK_NO_HIT:
-		victim->Teleport(ped->GetPosition() + ped->GetForward() + CVector(0.0f, 0.0f, 2.0f)); // the bullets fly into the sky
-		victim->bUsesCollision = false;
-		break;
+	case ATTACK_NO_HIT: LiftAway(victim, ped); break;
 	}
+}
+
+static void
+KeepAttack(int32 what, CVehicle *car)
+{
+	if(gFollower && gLeader)
+		KeepPeds(gFollower, gLeader, what, car);
+}
+
+static bool
+AttackNeedsCar(int32 what)
+{
+	return what == ATTACK_BACK_SEAT || what == ATTACK_ON_ROOF || what == ATTACK_FRIEND_DRIVES;
+}
+
+// false if there is no room
+static bool
+SetUpAttack(CPlayerPed *player, int32 what, int32 round)
+{
+	RemoveFollowPeds();
+	RemoveErrandCar();
+	bool needsCar = AttackNeedsCar(what);
+	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
+	CVector pos = PlaceAround(player, 5.0f, 0.3f);
+	KeepPed(gLeader, AddStandingPed(pos + CVector(what == ATTACK_NO_HIT ? 2.0f : 6.0f, 0.0f, 0.0f)));
+	KeepPed(gFollower, AddStandingPed(pos));
+	bool ok = gLeader && gFollower && (car != nil) == needsCar;
+	WriteTurn("attack", what, ok);
+	if(!ok)
+		return false;
+	gLeader->CharCreatedBy = MISSION_CHAR;
+	gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+	gFollower->CharCreatedBy = MISSION_CHAR;
+	WatchPed(gFollower);
+	StartAttack(what, round, pos, car);
+	KeepAttack(what, car);
+	return true;
 }
 
 void
@@ -284,38 +479,21 @@ UpdateAttack(void)
 {
 	enum { ATTACK_FRAMES = 45, ATTACK_RETRY = 5, ATTACK_TRIES = 10 };
 	static int32 turn, tries, start;
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle)
+	CPlayerPed *player = PlayerOnFoot();
+	if(player == nil)
 		return;
-	if(start != 0 && tries == 0)
+	bool goesOn = start != 0 && tries == 0;
+	if(goesOn)
 		KeepAttack(turn % NUM_ATTACKS, gErrandCar);
 	if(gFrame - start < (tries ? ATTACK_RETRY : ATTACK_FRAMES))
 		return;
-	if(start != 0 && tries == 0)
+	if(goesOn)
 		turn++;
-	int32 what = turn % NUM_ATTACKS;
 	start = gFrame;
-	RemoveFollowPeds();
-	RemoveErrandCar();
-	bool needsCar = what == ATTACK_BACK_SEAT || what == ATTACK_ON_ROOF || what == ATTACK_FRIEND_DRIVES;
-	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
-	CVector pos = PlaceAround(player, 5.0f, 0.3f);
-	KeepPed(gLeader, AddStandingPed(pos + CVector(what == ATTACK_NO_HIT ? 2.0f : 6.0f, 0.0f, 0.0f)));
-	KeepPed(gFollower, AddStandingPed(pos));
-	bool ok = gLeader && gFollower && (car || !needsCar);
-	if(gTrace)
-		fprintf(gTrace, "# attack %d at frame %d: %s\n", what, gFrame, ok ? "ok" : "no room");
-	if(!ok){
+	if(SetUpAttack(player, turn % NUM_ATTACKS, turn / NUM_ATTACKS % 3))
+		tries = 0;
+	else
 		tries = (tries + 1) % ATTACK_TRIES;
-		return;
-	}
-	tries = 0;
-	gLeader->CharCreatedBy = MISSION_CHAR;
-	gLeader->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-	gFollower->CharCreatedBy = MISSION_CHAR;
-	WatchPed(gFollower);
-	StartAttack(what, turn / NUM_ATTACKS % 3, pos, car);
-	KeepAttack(what, car);
 }
 
 // "wounds": every 12 frames a ped is hurt in another way: by each kind of weapon, at each part of the body and from each
@@ -377,6 +555,59 @@ HashWounds(void)
 	gWoundHash.I32(CObject::nBodyCastHealth);
 }
 
+struct Blow
+{
+	eWeaponType method;
+	float damage;
+	ePedPieceTypes piece;
+};
+
+static float
+DamageOfWound(int32 what, int32 turn)
+{
+	switch(what){
+	case WOUND_LIGHT: return 10.0f;
+	case WOUND_ARMOUR: return 50.0f + turn % 3 * 60.0f;
+	default: return 500.0f;
+	}
+}
+
+static void
+StrikePedAndPlayer(CPlayerPed *player, const Blow &blow, int32 turn)
+{
+	CEntity *attackers[] = { player, gLeader, nil };
+	gWoundHash.I32(gFollower->InflictDamage(attackers[turn % 3], blow.method, blow.damage, blow.piece, turn / 7 % 4));
+	HashWounds(); // before the next blow hides it
+	gWoundHash.I32(gFollower->InflictDamage(player, WEAPONTYPE_COLT45, 1.0f, PEDPIECE_TORSO, 0)); // often dead by now
+	bool canBeDamaged = player->m_bCanBeDamaged;
+	player->m_bCanBeDamaged = false;
+	gWoundHash.I32(player->InflictDamage(gLeader, blow.method, blow.damage, blow.piece, 0));
+	player->m_bCanBeDamaged = canBeDamaged;
+}
+
+// false if there is no room
+static bool
+WoundPed(CPlayerPed *player, const Blow &blow, int32 turn)
+{
+	int32 what = turn % NUM_WOUNDS;
+	bool needsCar = what == WOUND_DRIVER || what == WOUND_PASSENGER;
+	CVector pos = PlaceAround(player, 5.0f, 0.3f);
+	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
+	KeepPed(gFollower, AddStandingPed(pos));
+	KeepPed(gLeader, AddStandingPed(pos + CVector(3.0f, 0.0f, 0.0f)));
+	if(gFollower == nil || gLeader == nil)
+		return false;
+	if(needsCar && car == nil)
+		return false;
+	gFollower->CharCreatedBy = MISSION_CHAR;
+	gLeader->CharCreatedBy = MISSION_CHAR;
+	gLeader->SetMoveSpeed(0.2f, 0.1f, 0.0f); // the speed of what hits the ped
+	WatchPed(gFollower);
+	PrepareWound(gFollower, what, car, pos);
+	StrikePedAndPlayer(player, blow, turn);
+	return true;
+}
+
 static void
 HurtPed(CPlayerPed *player, int32 turn)
 {
@@ -385,54 +616,41 @@ HurtPed(CPlayerPed *player, int32 turn)
 		WEAPONTYPE_EXPLOSION, WEAPONTYPE_MOLOTOV, WEAPONTYPE_COLT45, WEAPONTYPE_RUNOVERBYCAR, WEAPONTYPE_FLAMETHROWER,
 		WEAPONTYPE_SNIPERRIFLE, WEAPONTYPE_DROWNING, WEAPONTYPE_FALL };
 	int32 what = turn % NUM_WOUNDS;
-	bool needsCar = what == WOUND_DRIVER || what == WOUND_PASSENGER;
+	Blow blow;
+	blow.method = methods[turn % ARRAY_SIZE(methods)];
+	blow.damage = DamageOfWound(what, turn);
+	blow.piece = (ePedPieceTypes)(turn % (PEDPIECE_HEAD + 1));
 	RemoveWoundedPeds();
 	RemoveErrandCar();
-	CVector pos = PlaceAround(player, 5.0f, 0.3f);
-	CVehicle *car = needsCar ? FindRoomForFourDoors(player) : nil;
-	KeepPed(gFollower, AddStandingPed(pos));
-	KeepPed(gLeader, AddStandingPed(pos + CVector(3.0f, 0.0f, 0.0f)));
-	bool ok = gFollower && gLeader && (car || !needsCar);
-	eWeaponType method = methods[turn % ARRAY_SIZE(methods)];
-	ePedPieceTypes piece = (ePedPieceTypes)(turn % (PEDPIECE_HEAD + 1));
-	if(ok){
-		CEntity *attackers[] = { player, gLeader, nil };
-		gFollower->CharCreatedBy = MISSION_CHAR;
-		gLeader->CharCreatedBy = MISSION_CHAR;
-		gLeader->SetMoveSpeed(0.2f, 0.1f, 0.0f); // the speed of what hits the ped
-		WatchPed(gFollower);
-		PrepareWound(gFollower, what, car, pos);
-		float damage = what == WOUND_LIGHT ? 10.0f : what == WOUND_ARMOUR ? 50.0f + turn % 3 * 60.0f : 500.0f;
-		gWoundHash.I32(gFollower->InflictDamage(attackers[turn % 3], method, damage, piece, turn / 7 % 4));
-		HashWounds(); // before the next blow hides it
-		gWoundHash.I32(gFollower->InflictDamage(player, WEAPONTYPE_COLT45, 1.0f, PEDPIECE_TORSO, 0)); // often dead by now
-		bool canBeDamaged = player->m_bCanBeDamaged;
-		player->m_bCanBeDamaged = false;
-		gWoundHash.I32(player->InflictDamage(gLeader, method, damage, piece, 0));
-		player->m_bCanBeDamaged = canBeDamaged;
-	}
+	bool ok = WoundPed(player, blow, turn);
 	player->m_pWanted->SetWantedLevel(0);
 	if(gTrace)
-		fprintf(gTrace, "# wound %d by %d at %d at frame %d: %s\n", what, method, piece, gFrame, ok ? "ok" : "no room");
+		fprintf(gTrace, "# wound %d by %d at %d at frame %d: %s\n", what, blow.method, blow.piece, gFrame, ok ? "ok" : "no room");
+}
+
+static void
+SmashNextObject(CPlayerPed *player)
+{
+	static int32 smashed;
+	const Smash &smash = aSmashes[smashed++ % ARRAY_SIZE(aSmashes)];
+	bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 7.0f, -0.4f));
+	if(ok)
+		gSmashed->ObjectDamage(smashed % 5 == 0 ? 40.0f : 820.0f);
 }
 
 void
 UpdateWounds(void)
 {
 	enum { WOUND_FRAMES = 12 };
-	static int32 turn, smashed;
+	static int32 turn;
 	HashWounds();
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle)
+	CPlayerPed *player = PlayerOnFoot();
+	if(player == nil)
 		return;
 	if(gFrame % WOUND_FRAMES == 0)
 		HurtPed(player, turn++);
-	else if(gFrame % WOUND_FRAMES == WOUND_FRAMES/2){
-		const Smash &smash = aSmashes[smashed++ % ARRAY_SIZE(aSmashes)];
-		bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 7.0f, -0.4f));
-		if(ok)
-			gSmashed->ObjectDamage(smashed % 5 == 0 ? 40.0f : 820.0f);
-	}
+	else if(gFrame % WOUND_FRAMES == WOUND_FRAMES/2)
+		SmashNextObject(player);
 }
 
 // "pill": every 200 frames the player takes an adrenaline pill and walks, runs or sprints with it until it ends, and
@@ -463,17 +681,32 @@ HashPill(CPlayerPed *player)
 }
 
 static void
+LayPedDown(void)
+{
+	CPed *ped = PlaceFloorPed(0, PEDTYPE_CIVMALE, MI_MALE01, 0.0f);
+	if(ped == nil)
+		return;
+	ped->SetFall(20000, ANIM_STD_KO_FRONT, true);
+	ped->m_fHealth = 2.0f;
+}
+
+static void
+WriteBatAttack(CPlayerPed *player, int32 attack)
+{
+	if(gTrace)
+		fprintf(gTrace, "# pill, attack %d at frame %d: player %d, ped %d, health %.1f, near %d\n", attack, gFrame, player->m_nPedState, gFloorPeds[0]->m_nPedState,
+			gFloorPeds[0]->m_fHealth, player->m_numNearPeds);
+}
+
+static void
 HitPedOnGround(CPlayerPed *player, int32 frame)
 {
 	enum { LIES_AT = 2, ATTACK_AT = 60, ATTACK_EVERY = 35 };
-	if(frame == LIES_AT){
-		CPed *ped = PlaceFloorPed(0, PEDTYPE_CIVMALE, MI_MALE01, 0.0f);
-		if(ped == nil)
-			return;
-		ped->SetFall(20000, ANIM_STD_KO_FRONT, true);
-		ped->m_fHealth = 2.0f;
-	}
-	if(frame < ATTACK_AT || (frame - ATTACK_AT) % ATTACK_EVERY != 0 || gFloorPeds[0] == nil || gFloorPeds[0]->DyingOrDead())
+	if(frame == LIES_AT)
+		LayPedDown();
+	if(frame < ATTACK_AT || (frame - ATTACK_AT) % ATTACK_EVERY != 0)
+		return;
+	if(gFloorPeds[0] == nil || gFloorPeds[0]->DyingOrDead())
 		return;
 	int32 attack = (frame - ATTACK_AT) / ATTACK_EVERY;
 	gFloorPeds[0]->SetPosition(PlaceAround(player, 0.5f + 0.25f*attack, 0.0f));
@@ -481,35 +714,44 @@ HitPedOnGround(CPlayerPed *player, int32 frame)
 	player->m_attackTimer = 0;
 	ScenarioWeapon("bat");
 	player->SetAttack(gFloorPeds[0]);
-	if(gTrace)
-		fprintf(gTrace, "# pill, attack %d at frame %d: player %d, ped %d, health %.1f, near %d\n", attack, gFrame, player->m_nPedState, gFloorPeds[0]->m_nPedState,
-			gFloorPeds[0]->m_fHealth, player->m_numNearPeds);
+	WriteBatAttack(player, attack);
+}
+
+static void
+StartPill(CPlayerPed *player, int32 part)
+{
+	if(gFloorPeds[0])
+		CPopulation::RemovePed(gFloorPeds[0]);
+	player->m_fHealth = 100.0f;
+	if(part != PILL_BAT){
+		player->m_bAdrenalineActive = true; // as CPickup::Update does
+		player->m_nAdrenalineTime = CTimer::GetTimeInMilliseconds() + 800;
+	}
+}
+
+static void
+WritePill(CPlayerPed *player, int32 part)
+{
+	fprintf(gTrace, "# pill at frame %d: part %d, active %d, scale %.2f, move %d, ped %d\n", gFrame, part, player->m_bAdrenalineActive,
+		CTimer::GetTimeScale(), player->m_nMoveState, gFloorPeds[0] ? gFloorPeds[0]->m_nPedState : -1);
 }
 
 void
 UpdatePill(void)
 {
-	CPlayerPed *player = FindPlayerPed();
+	CPlayerPed *player = PlayerOnFoot();
 	int32 frame = ViewFrame();
-	if(frame < 0 || player == nil || player->bInVehicle)
+	if(frame < 0 || player == nil)
 		return;
 	int32 part = frame / PILL_CYCLE % PILL_PARTS;
 	frame %= PILL_CYCLE;
-	if(frame == 0){
-		if(gFloorPeds[0])
-			CPopulation::RemovePed(gFloorPeds[0]);
-		player->m_fHealth = 100.0f;
-		if(part != PILL_BAT){
-			player->m_bAdrenalineActive = true; // as CPickup::Update does
-			player->m_nAdrenalineTime = CTimer::GetTimeInMilliseconds() + 800;
-		}
-	}
+	if(frame == 0)
+		StartPill(player, part);
 	if(part == PILL_BAT)
 		HitPedOnGround(player, frame);
 	HashPill(player);
 	if(gTrace && frame % 50 == 30)
-		fprintf(gTrace, "# pill at frame %d: part %d, active %d, scale %.2f, move %d, ped %d\n", gFrame, part, player->m_bAdrenalineActive,
-			CTimer::GetTimeScale(), player->m_nMoveState, gFloorPeds[0] ? gFloorPeds[0]->m_nPedState : -1);
+		WritePill(player, part);
 }
 
 } // namespace harness

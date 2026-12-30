@@ -32,26 +32,38 @@ AddRasterName(RwTexture *texture, void*)
 	return texture;
 }
 
+static void
+FindRasterNames(void)
+{
+	gRasterNames.clear();
+	for(gTxdSlot = 0; gTxdSlot < TXDSTORESIZE; gTxdSlot++){
+		TxdDef *def = CTxdStore::GetSlot(gTxdSlot);
+		if(def && def->texDict)
+			RwTexDictionaryForAllTextures(def->texDict, AddRasterName, nil);
+	}
+	std::sort(gRasterNames.begin(), gRasterNames.end());
+	gRasterNamesNew = true;
+}
+
+static const RasterName*
+FindRasterName(RwRaster *raster)
+{
+	std::vector<RasterName>::iterator it = std::lower_bound(gRasterNames.begin(), gRasterNames.end(), RasterName(raster, ""));
+	return it != gRasterNames.end() && it->first == raster ? &*it : nil;
+}
+
 static std::string
 NameOfRaster(RwRaster *raster)
 {
 	if(raster == nil)
 		return "none";
-	for(int32 pass = 0; pass < 2; pass++){
-		std::vector<RasterName>::iterator it = std::lower_bound(gRasterNames.begin(), gRasterNames.end(), RasterName(raster, ""));
-		if(it != gRasterNames.end() && it->first == raster)
-			return it->second;
-		if(gRasterNamesNew)
-			break;
-		gRasterNames.clear();
-		for(gTxdSlot = 0; gTxdSlot < TXDSTORESIZE; gTxdSlot++){
-			TxdDef *def = CTxdStore::GetSlot(gTxdSlot);
-			if(def && def->texDict)
-				RwTexDictionaryForAllTextures(def->texDict, AddRasterName, nil);
-		}
-		std::sort(gRasterNames.begin(), gRasterNames.end());
-		gRasterNamesNew = true;
+	const RasterName *known = FindRasterName(raster);
+	if(known == nil && !gRasterNamesNew){
+		FindRasterNames();
+		known = FindRasterName(raster);
 	}
+	if(known)
+		return known->second;
 	char name[64]; // not from a texture dictionary, for example a copy of the screen
 	snprintf(name, sizeof(name), "%dx%dx%d", RwRasterGetWidth(raster), RwRasterGetHeight(raster), RwRasterGetDepth(raster));
 	return name;
@@ -80,6 +92,14 @@ HashDrawState(Hasher &hash, char kind)
 	gCallsState++;
 }
 
+// The menu for debugging prints its text past the game's own functions for drawing, so only here its letters can be seen.
+static void
+HashMenuShapes(void *verts, int32 n)
+{
+	if(gDebugMenu)
+		gDrawHash.Bytes(verts, (size_t)n * sizeof(RwIm2DVertex));
+}
+
 static void
 Draw2DLine(void *verts, int32 n, int32 a, int32 b)
 {
@@ -88,24 +108,11 @@ Draw2DLine(void *verts, int32 n, int32 a, int32 b)
 }
 
 static void
-Draw2DTriangle(void *verts, int32 n, int32 a, int32 b, int32 c)
-{
-	HashDrawState(gState2D, '2');
-	gRealDevice.im2DRenderTriangle(verts, n, a, b, c);
-}
-
-static void
 Draw2DPrimitive(rw::PrimitiveType type, void *verts, int32 n)
 {
 	HashDrawState(gState2D, '2');
+	HashMenuShapes(verts, n);
 	gRealDevice.im2DRenderPrimitive(type, verts, n);
-}
-
-static void
-Draw2DIndexed(rw::PrimitiveType type, void *verts, int32 n, void *indices, int32 numIndices)
-{
-	HashDrawState(gState2D, '2');
-	gRealDevice.im2DRenderIndexedPrimitive(type, verts, n, indices, numIndices);
 }
 
 static void
@@ -164,7 +171,50 @@ Draw3DIndexed(rw::PrimitiveType type, void *indices, int32 numIndices)
 	gRealDevice.im3DRenderIndexedPrimitive(type, indices, numIndices);
 }
 
+static void
+HeldLine(void*, int32, int32, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
+static void
+HeldTriangle(void*, int32, int32, int32, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
+static void
+HeldPrimitive(rw::PrimitiveType, void*, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
+static void
+HeldIndexed(rw::PrimitiveType, void*, int32, void*, int32)
+{
+	HashDrawState(gState2D, '2');
+}
+
 #endif
+
+// While it is held, what is drawn in 2D goes into the hashes, but not to the screen: there is no camera to draw with.
+void
+HoldDrawing(bool hold)
+{
+#ifdef LIBRW
+	static rw::Device before;
+	rw::Device &device = rw::engine->device;
+	if(!hold){
+		device = before;
+		return;
+	}
+	before = device;
+	device.im2DRenderLine = HeldLine;
+	device.im2DRenderTriangle = HeldTriangle;
+	device.im2DRenderPrimitive = HeldPrimitive;
+	device.im2DRenderIndexedPrimitive = HeldIndexed;
+#endif
+}
 
 void
 OpenDraws(void)
@@ -178,9 +228,16 @@ OpenDraws(void)
 	rw::Device &device = rw::engine->device;
 	gRealDevice = device;
 	device.im2DRenderLine = Draw2DLine;
-	device.im2DRenderTriangle = Draw2DTriangle;
+	device.im2DRenderTriangle = [](void *verts, int32 n, int32 a, int32 b, int32 c) {
+		HashDrawState(gState2D, '2');
+		gRealDevice.im2DRenderTriangle(verts, n, a, b, c);
+	};
 	device.im2DRenderPrimitive = Draw2DPrimitive;
-	device.im2DRenderIndexedPrimitive = Draw2DIndexed;
+	device.im2DRenderIndexedPrimitive = [](rw::PrimitiveType type, void *verts, int32 n, void *indices, int32 numIndices) {
+		HashDrawState(gState2D, '2');
+		HashMenuShapes(verts, n);
+		gRealDevice.im2DRenderIndexedPrimitive(type, verts, n, indices, numIndices);
+	};
 	device.im3DTransform = Transform3D;
 	device.im3DRenderPrimitive = Draw3DPrimitive;
 	device.im3DRenderIndexedPrimitive = Draw3DIndexed;

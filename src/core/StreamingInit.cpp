@@ -338,14 +338,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 		TrimEntryName(direntry, dot);
 
 		if(!CGeneral::faststrcmp(dot+1, "DFF") || !CGeneral::faststrcmp(dot+1, "dff")){
-			if(CModelInfo::GetModelInfo(direntry.name, &modelId)){
-				if(ms_aInfoForModel[modelId].GetCdPosnAndSize(posn, size)){
-					debug("%s appears more than once in %s\n", direntry.name, dirname);
-					lastID = -1;
-				}else{
-					AddToCdChain(modelId, direntry, imgSelector, lastID);
-				}
-			}else{
+			if(!CModelInfo::GetModelInfo(direntry.name, &modelId)){
 #ifdef FIX_BUGS
 				// remember which cdimage this came from
 				ms_pExtraObjectsDir->AddItem(direntry, n);
@@ -353,6 +346,11 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 				ms_pExtraObjectsDir->AddItem(direntry);
 #endif
 				lastID = -1;
+			}else if(ms_aInfoForModel[modelId].GetCdPosnAndSize(posn, size)){
+				debug("%s appears more than once in %s\n", direntry.name, dirname);
+				lastID = -1;
+			}else{
+				AddToCdChain(modelId, direntry, imgSelector, lastID);
 			}
 		}else if(IsTxdExtension(dot)){
 			AddTxdToCdChain(direntry, dirname, imgSelector, lastID);

@@ -209,6 +209,16 @@ FindHighestCriminalRatingString(int rating)
 	return TheText.Get("RATNG15");
 }
 
+static wchar *
+FindHighCriminalRatingString(int rating)
+{
+	if (rating < 1000) return TheText.Get("RATNG8");
+	if (rating < 1400) return TheText.Get("RATNG9");
+	if (rating < 1900) return TheText.Get("RATNG10");
+	if (rating < 2500) return TheText.Get("RATNG11");
+	return FindHighestCriminalRatingString(rating);
+}
+
 wchar *CStats::FindCriminalRatingString()
 {
 	int rating = FindCriminalRatingNumber();
@@ -220,11 +230,7 @@ wchar *CStats::FindCriminalRatingString()
 	if (rating < 250) return TheText.Get("RATNG5");
 	if (rating < 450) return TheText.Get("RATNG6");
 	if (rating < 700) return TheText.Get("RATNG7");
-	if (rating < 1000) return TheText.Get("RATNG8");
-	if (rating < 1400) return TheText.Get("RATNG9");
-	if (rating < 1900) return TheText.Get("RATNG10");
-	if (rating < 2500) return TheText.Get("RATNG11");
-	return FindHighestCriminalRatingString(rating);
+	return FindHighCriminalRatingString(rating);
 }
 
 int32 CStats::FindCriminalRatingNumber()

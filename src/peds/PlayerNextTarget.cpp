@@ -23,6 +23,22 @@ CanBeTarget(CPlayerPed *player, CPed *pedToCheck)
 	return !pedToCheck->DyingOrDead() && !pedToCheck->bInVehicle && pedToCheck->m_leader != FindPlayerPed() && player->OurPedCanSeeThisOne(pedToCheck);
 }
 
+static bool
+IsOtherTarget(CPlayerPed *player, CPed *pedToCheck, CEntity *previousTarget)
+{
+	return pedToCheck && pedToCheck != FindPlayerPed() && pedToCheck != previousTarget && CanBeTarget(player, pedToCheck);
+}
+
+static void
+EvaluateNeighbouringObjects(CPlayerPed *player, const TargetSearch &search, bool lookToLeft)
+{
+	for (int i = 0; i < ARRAY_SIZE(player->m_nTargettableObjects); i++) {
+		CObject *obj = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
+		if (obj)
+			player->EvaluateNeighbouringTarget(obj, search, lookToLeft);
+	}
+}
+
 bool
 CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
 {
@@ -40,22 +56,12 @@ CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
 
 	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
 		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
-		if (!pedToCheck)
-			continue;
-
-		if (pedToCheck != FindPlayerPed() && pedToCheck != previousTarget) {
-			if (CanBeTarget(this, pedToCheck)) {
-
-				EvaluateNeighbouringTarget(pedToCheck, { &nextTarget, &lastCloseness,
-					weaponRange, referenceBeta }, lookToLeft);
-			}
+		if (IsOtherTarget(this, pedToCheck, previousTarget)) {
+			EvaluateNeighbouringTarget(pedToCheck, { &nextTarget, &lastCloseness,
+				weaponRange, referenceBeta }, lookToLeft);
 		}
 	}
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateNeighbouringTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, lookToLeft);
-	}
+	EvaluateNeighbouringObjects(this, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, lookToLeft);
 	if (!nextTarget)
 		return false;
 

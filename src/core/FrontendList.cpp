@@ -312,6 +312,21 @@ GoToNextLayerByTab(CMenuManager *menu)
 	}
 }
 
+static bool
+IsNewPressOnList(CMenuManager *menu, bool pressed, bool &pressedOnList)
+{
+	if (!pressed) {
+		pressedOnList = false;
+		return false;
+	}
+	menu->m_nCurrExLayer = HOVEROPTION_LIST;
+	if (pressedOnList)
+		return false;
+
+	pressedOnList = true;
+	return true;
+}
+
 static void
 ScrollDownByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 {
@@ -366,19 +381,91 @@ ScrollUpByKeys(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 }
 
 static void
+LeaveMouseForPage(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
+	menu->m_bShowMouse = false;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
+static void
 PageUpByKey(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
 {
-	if (!CPad::GetPad(0)->GetPageUp()) {
-		menu->m_bPressedPgUpOnList = false;
+	if (IsNewPressOnList(menu, CPad::GetPad(0)->GetPageUp(), menu->m_bPressedPgUpOnList)) {
+		LeaveMouseForPage(menu, lastTimeClickedScrollButton);
+		menu->PageUpList(false);
+	}
+}
+
+static void
+ClickScrollButtons(CMenuManager *menu)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
+		PressHoveredScrollButton(menu);
+	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
+		&& (HasClickedScrollButton(menu))) {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+	}
+}
+
+static void
+HoldScrollBar(CMenuManager *menu, uint32 &lastTimeClickedScrollButton)
+{
+	if (!CPad::GetPad(0)->GetLeftMouse()) {
+		holdingScrollBar = false;
+		return;
+	}
+
+	if ((menu->m_nHoverOption == HOVEROPTION_HOLDING_SCROLLBAR) || holdingScrollBar) {
+		holdingScrollBar = true;
+		// TODO: This part is a bit hard to reverse. Not much code tho
+		assert(0 && "Holding scrollbar isn't done yet");
 	} else {
-		menu->m_nCurrExLayer = HOVEROPTION_LIST;
-		if (!menu->m_bPressedPgUpOnList) {
-			menu->m_bPressedPgUpOnList = true;
-			lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-			menu->m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			menu->PageUpList(false);
-		}
+		ScrollByHoveredButton(menu, lastTimeClickedScrollButton);
+	}
+}
+
+static void
+PageDownByKey(CMenuManager *menuManager, uint32 &lastTimeClickedScrollButton)
+{
+	if (IsNewPressOnList(menuManager, CPad::GetPad(0)->GetPageDown(), menuManager->m_bPressedPgDnOnList)) {
+		LeaveMouseForPage(menuManager, lastTimeClickedScrollButton);
+		menuManager->PageDownList(false);
+	}
+}
+
+static void
+SelectRowOfList(CMenuManager *menu, int32 row)
+{
+	menu->m_nSelectedListRow = row;
+	menu->m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / menu->m_nTotalListRow) * menu->m_nFirstVisibleRowOnList;
+}
+
+void
+CMenuManager::ShowRowsOfListFrom(int32 row)
+{
+	if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
+		m_nFirstVisibleRowOnList = row;
+	}
+}
+
+void
+CMenuManager::GoToFirstRowByKey(void)
+{
+	if (CPad::GetPad(0)->GetHome()) {
+		LeaveMouseForList(this);
+		ShowRowsOfListFrom(0);
+		SelectRowOfList(this, 0);
+	}
+}
+
+void
+CMenuManager::GoToLastRowByKey(void)
+{
+	if (CPad::GetPad(0)->GetEnd()) {
+		LeaveMouseForList(this);
+		ShowRowsOfListFrom(m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN);
+		SelectRowOfList(this, m_nTotalListRow - 1);
 	}
 }
 
@@ -411,34 +498,9 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	if (m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
 		PageUpByKey(this, lastTimeClickedScrollButton);
-		if (!CPad::GetPad(0)->GetPageDown()) {
-			m_bPressedPgDnOnList = false;
-		} else {
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			if (!m_bPressedPgDnOnList) {
-				m_bPressedPgDnOnList = true;
-				lastTimeClickedScrollButton = CTimer::GetTimeInMillisecondsPauseMode();
-				m_bShowMouse = false;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-				PageDownList(false);
-			}
-		}
-		if (CPad::GetPad(0)->GetHome()) {
-			LeaveMouseForList(this);
-			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-				m_nFirstVisibleRowOnList = 0;
-			}
-			m_nSelectedListRow = 0;
-			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
-		}
-		if (CPad::GetPad(0)->GetEnd()) {
-			LeaveMouseForList(this);
-			if (m_nTotalListRow >= MAX_VISIBLE_OPTION_ON_SCREEN) {
-				m_nFirstVisibleRowOnList = m_nTotalListRow - MAX_VISIBLE_OPTION_ON_SCREEN;
-			}
-			m_nSelectedListRow = m_nTotalListRow - 1;
-			m_nScrollbarTopMargin = (SCROLLBAR_MAX_HEIGHT / m_nTotalListRow) * m_nFirstVisibleRowOnList;
-		}
+		PageDownByKey(this, lastTimeClickedScrollButton);
+		GoToFirstRowByKey();
+		GoToLastRowByKey();
 	}
 
 #ifndef TIDY_UP_PBP
@@ -450,25 +512,9 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 
 	ClickOnPage(this, goBack);
 
-	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		PressHoveredScrollButton(this);
-	} else if ((CPad::GetPad(0)->GetLeftMouseJustUp())
-		&& (HasClickedScrollButton(this))) {
-		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-	}
+	ClickScrollButtons(this);
 
-	if (!CPad::GetPad(0)->GetLeftMouse()) {
-		holdingScrollBar = false;
-		return;
-	}
-
-	if ((m_nHoverOption == HOVEROPTION_HOLDING_SCROLLBAR) || holdingScrollBar) {
-		holdingScrollBar = true;
-		// TODO: This part is a bit hard to reverse. Not much code tho
-		assert(0 && "Holding scrollbar isn't done yet");
-	} else {
-		ScrollByHoveredButton(this, lastTimeClickedScrollButton);
-	}
+	HoldScrollBar(this, lastTimeClickedScrollButton);
 }
 
 // ------ Functions not in the game/inlined ends

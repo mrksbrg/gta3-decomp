@@ -1,0 +1,104 @@
+"""Which reference parameters of a function are certainly a variable of their own, `brake` in `Move(CAutomobile *car, float &brake)`?
+
+A write through a pointer, or in a function that is called, could change what such a parameter refers to, if it were a field or a global
+variable. If every call in src/ gives it a plain local number of the caller, whose address nobody keeps, it could not; the caller may
+itself have got it so. early.py
+asks this before it says that a value is read too early.
+"""
+import functools
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cppscan  # noqa: E402
+import fields  # noqa: E402
+import splits  # noqa: E402
+import starts  # noqa: E402
+
+NUMBERS = r"(?:float|bool|bool8|u?int(?:8|16|32)|int|uint)"
+
+
+def texts(name, tip):
+    """[text] of the files in src/ that say this name"""
+    import guard
+    files = (guard.git("grep", "-l", "-w", name, *([tip] if tip else []), "--", "src") or "").split("\n")
+    for f in [x.split(":", 1)[-1] for x in files if x]:
+        t = guard.git("show", "%s:%s" % (tip, f)) if tip else open(os.path.join(guard.REPO, f), encoding="utf-8", errors="surrogateescape", newline="").read()
+        yield (t or "").replace("\r\n", "\n")
+
+
+@functools.lru_cache(None)
+def bodies(find, name, tip):
+    """starts.bodies(), asked once for each function: a step with hundreds of calls asks again at each of them"""
+    return find(name, tip)
+
+
+def handed_on(caller, name, var, tip):
+    """Is it a reference that this function got itself, always to such a variable, and does nobody keep its address here?"""
+    code = cppscan.blank(caller)
+    head, body = code[:code.index("{")], starts.body(code)
+    if len(re.findall(r"\b%s\b" % var, head)) != 1 or not re.search(r"[(,]\s*%s\s*&\s*%s\s*[,)]" % (NUMBERS, var), head) or re.search(r"\[[&=\w\s,]*\]\s*(?:\([^)]*\))?\s*\{", body):
+        return False
+    if re.search(r"\b\w+[ \t]+[&*]*%s[ \t]*[=;,(\[{]" % var, re.sub(r"\breturn\b", "", body)) or re.search(r"&\s*%s\b" % var, re.sub(r"&&", "  ", body)):
+        return False  # another variable of this name, or its address
+    if starts.keeps_address(body, var, {}, lambda f, i: False, find=lambda f: bodies(starts.bodies, f, tip)):
+        return False
+    if name in asked:
+        return False  # they call each other
+    asked.append(name)
+    try:
+        return var in private(name, tip)
+    finally:
+        asked.pop()
+
+
+asked = []  # the functions whose callers are being looked at
+
+
+def own_local(caller, var, tip):
+    """Is it a plain number, declared once in this function, neither static nor a reference, whose address nobody keeps?"""
+    code = cppscan.blank(caller)
+    head, body = code[:code.index("{")], starts.body(code)
+    if re.search(r"\b%s\b" % var, head) or re.search(r"\[[&=\w\s,]*\]\s*(?:\([^)]*\))?\s*\{", body):
+        return False
+    made = re.findall(r"(?:^|[;{}])[ \t\n]*((?:\w+[ \t]+)*?)(%s)[ \t]+(?:\w+(?:[ \t]*=[^,;(){}]*)?[ \t]*,[ \t]*)*%s[ \t]*[=;,]" % (NUMBERS, var), body)
+    if len(made) != 1 or made[0][0].strip() or len(re.findall(r"\b\w+[ \t]+[&*]*%s[ \t]*[=;,(\[{]" % var, body)) > 1 or re.search(r"&\s*%s\b" % var, re.sub(r"&&", "  ", body)):
+        return False
+    return not starts.keeps_address(body, var, {}, lambda f, i: False, find=lambda f: bodies(starts.bodies, f, tip))
+
+
+@functools.lru_cache(None)
+def private(name, tip=None):
+    """The names of the parameters of the one function of this name that are such a reference"""
+    short, found, heads, count, named, calls = name.split("::")[-1], None, 0, None, [], 0
+    for text in texts(short, tip):
+        seen = cppscan.blank(text)
+        if re.search(r"(?m)^[ \t]*#.*\b%s\b" % short, seen):
+            return frozenset()  # in a macro
+        try:
+            gs = splits.functions(text)
+        except (ValueError, IndexError):
+            return frozenset()
+        starts_ = [0] + [m.end() for m in re.finditer("\n", text)]
+        where = [(g, starts_[g.start - 1], starts_[g.start - 1] + len(g.text)) for g in gs]
+        for m in re.finditer(r"\b%s\b" % short, seen):
+            p = re.match(r"\s*\(", seen[m.end():])
+            if not p:
+                return frozenset()  # its address is taken
+            a = m.end() + p.end()
+            given = [seen[x:y].strip() for x, y in fields.arguments(seen, a, fields.closing(seen, a - 1))]
+            g = next((w for w in where if w[1] <= m.start() < w[2]), None)
+            inside = g and m.start() > g[1] + cppscan.blank(g[0].text).index("{")
+            if not inside:  # its head, or a declaration
+                heads += bool(g)
+                named = [(re.findall(r"\w+", x) or [""])[-1] for x in given] if g else named
+                refs = {i for i, x in enumerate(given) if re.fullmatch(r"%s\s*&\s*\w*" % NUMBERS, x)}
+                if count not in (None, len(given)) or heads > 1:
+                    return frozenset()  # there are two
+                count = len(given)
+            else:
+                calls += 1
+                refs = {i for i, x in enumerate(given) if re.fullmatch(r"[A-Za-z_]\w*", x) and given.count(x) == 1 and (own_local(g[0].text, x, tip) or handed_on(g[0].text, g[0].name, x, tip))}
+            found = refs if found is None else found & refs
+    return frozenset(named[i] for i in found or ()) if heads == 1 and calls else frozenset()

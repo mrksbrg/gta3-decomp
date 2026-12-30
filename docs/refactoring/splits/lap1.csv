@@ -113,3 +113,9 @@ src/peds/PedPhysics.cpp,src/peds/Ped.cpp,ab6ad66e0a
 src/peds/PedRadio.cpp,src/peds/Ped.cpp,ab6ad66e0a
 src/peds/PedRender.cpp,src/peds/Ped.cpp,ab6ad66e0a
 src/peds/PedThreats.cpp,src/peds/Ped.cpp,ab6ad66e0a
+src/peds/PedCollisions.cpp,src/peds/PedProcess.cpp,d3e993de73
+src/core/FrontendOptionValues.cpp,src/core/FrontendButtons.cpp,f0406c0fbc
+src/core/FrontendOptionValues.h,src/core/FrontendButtons.cpp,f0406c0fbc
+src/core/FrontendOptionActions.cpp,src/core/FrontendButtons.cpp,6f2da59975
+src/core/FrontendOptionActions.h,src/core/FrontendButtons.cpp,6f2da59975
+src/peds/PedProcessStates.cpp,src/peds/PedProcess.cpp,945e85cf82

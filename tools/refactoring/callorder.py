@@ -22,7 +22,7 @@ played build does it, and the listing of the compiler says in which order the ca
   - it cannot be seen, because the compiler put one of the two into its caller, or the expression itself changed, or a
     variable stands beside a call that may set it: a note for a person to read, if the step changes that function.
 
-This is a search by names, not a proof: it does not follow function pointers. What a function sets through a pointer or a
+This is a search by names, not a proof: a call of a function by its address counts as one that may set anything such a call sets. What a function sets through a pointer or a
 reference counts only against another function that does so too, and against a variable that the call hands over so. If
 a header changes, the files that include it are not looked at.
 """
@@ -54,8 +54,10 @@ QUIET = set("sqrt sqrtf sin sinf cos cosf tan tanf atan atan2 atan2f asin acos f
 RANDOM = re.compile(randoms.CALL + r"$")
 DRAWN = "a random number"
 SOMETHING = "something"  # set through a pointer or a reference
+ANY = "a function by its address"  # what such a call does is unknown
 CHANGE = re.compile(r"(\+\+|--)|(?<![=!<>+\-*/%&|^])(=)(?!=)|((?:[-+*/%&|^]|<<|>>)=)(?!=)")
 PATH = r"(?:this\s*->\s*)?[A-Za-z_][\w:]*(?:\s*(?:\.|->)\s*\w+|\s*\[[^\[\]]*\]|\s*\([^()]*\))*"
+KEPT_VECTOR = re.compile(r"\bstatic\s+(?:const\s+)?CVector(?:2D)?\s+(\w+)\s*\([\d\s.,f+-]*\)\s*;")  # `static CVector v(0.0f, 0.0f, 0.0f);` calls nothing named v
 TOO_FAR = 400  # letters before a `=` that are looked at
 
 Body = collections.namedtuple("Body", "owner parameters text macro file")  # file: only for a static function of a .cpp file
@@ -118,15 +120,17 @@ class Effects:
         return self.own[key]
 
     def one(self, name, b):
-        text, local, given, sets, calls = b.text, set(), set(), set(), set()
+        text, local, given, sets, calls, pointers, new = b.text, set(), set(), set(), set(), set(), set()
         for p in b.parameters.split(","):
             m = re.search(r"(\w+)\s*(\[.*\])?\s*(?:=.*)?$", p.strip())
             if m:
                 (given if "&" in p and "const" not in p or "*" in p or m.group(2) else local).add(m.group(1))
         if not b.macro:
-            for m in re.finditer(r"[;{}(]\s*(static\s+)?(?:const\s+)?(?:unsigned\s+)?(?!(?:return|delete|else|new|goto|case)\b)[A-Za-z_][\w:]*"
+            for m in re.finditer(r"[;{}(]\s*(static\s+)?(?:const\s+)?(?:unsigned\s+)?(?!(?:return|delete|else|new|goto|case|do|throw|sizeof)\b)[A-Za-z_][\w:]*"
                                  r"(\s*[*&]+\s*|\s+)(?=(\w+)\s*[=;(,\[)])([^;{}]*)", text):
                 if not m.group(1):
+                    new.add(m.start(3))  # `T *p = q` gives p a value and sets nothing through it
+                    pointers.update(re.findall(r",\s*\*[*\s]*(\w+)\s*(?=[,=\[;]|$)", m.group(4)) + ([m.group(3)] if "*" in m.group(2) else []))
                     for w in [m.group(3)] + re.findall(r",\s*\**\s*(\w+)\s*(?=[,=\[;]|$)", m.group(4)):
                         (given if "&" in m.group(2) else local).add(w)
         maker = not b.macro and (b.owner == name or not b.owner and name in self.classes)  # it sets the members of a new object
@@ -137,15 +141,24 @@ class Effects:
             if not at:
                 sets.add(SOMETHING)
                 continue
+            if not behind and max(0, m.start() - TOO_FAR) + at.start(2) in new and re.match(r"\w+$", at.group(2)):
+                continue
             words = re.findall(r"\w+", re.sub(r"\[.*?\]|\(.*?\)", "", at.group(2)))
             words = words[1:] if words[0] == "this" and len(words) > 1 else words
+            if words[0] in pointers and re.match(r"\w+\s*\[", at.group(2)):
+                sets.add(SOMETHING if len(words) == 1 else words[-1])
+                continue
             if words[0] in local and not at.group(1) and "->" not in at.group(2) or maker and not at.group(1) and at.group(2).count("->") <= at.group(2).count("this"):
                 continue
             sets.add(SOMETHING if at.group(1) or words[0] in given and len(words) == 1 else words[-2] if len(words) > 1 and words[-1] in tuple("xyzrgba") else words[-1])
         if re.search(r"\b(?:new|delete)\b", text):
             sets.add("the memory")
+        arguments = set() if b.macro else {x for p in b.parameters.split(",") for x in re.findall(r"(\w+)\s*(?:=.*)?$", p.strip())}
+        if re.search(r"\(\s*\*+\s*[\w.>\[\]-]+\s*\)\s*\(", text) and not b.macro or any(not m.group(1) and m.group(2) in arguments for m in CALL.finditer(text)):
+            sets.add(ANY)
+        kept = {m.start(1) for m in KEPT_VECTOR.finditer(text)}
         for m in CALL.finditer(text):
-            if m.group(2) not in NO_CALL and m.group(2) not in QUIET and m.group(2) not in local:
+            if m.group(2) not in NO_CALL and m.group(2) not in QUIET and m.group(2) not in local and m.start(2) not in kept:
                 calls.add((m.group(1) or "", m.group(2)))
         reads = {w for w in re.findall(r"\b[A-Za-z_]\w*\b(?!\s*\()", text)} - local - given - {"this", "return", "if", "else", "const", "nil", "for", "while"}
         return sets, reads, calls

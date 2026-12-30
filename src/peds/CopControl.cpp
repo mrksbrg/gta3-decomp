@@ -289,6 +289,38 @@ AvoidWhileMoving(CCopPed *cop)
 		cop->Avoid();
 }
 
+static bool
+EndsPursuitOrArrests(CCopPed *cop)
+{
+	if (cop->m_nPedState == PED_DEAD) {
+		cop->ClearPursuit();
+		cop->m_objective = OBJECTIVE_NONE;
+		return true;
+	}
+	if (cop->m_nPedState == PED_DIE)
+		return true;
+
+	if (cop->m_nPedState == PED_ARREST_PLAYER) {
+		cop->ArrestPlayer();
+		return true;
+	}
+	return false;
+}
+
+static bool
+ArrestsCaughtPlayer(CCopPed *cop, CPlayerPed *player)
+{
+	if (IsPlayerCaught(player)) {
+		if (cop->m_fDistanceToTarget < 5.0f) {
+			cop->SetArrestPlayer(player);
+			return true;
+		}
+		if (cop->IsPedInControl())
+			cop->SetIdle();
+	}
+	return false;
+}
+
 void
 CCopPed::ProcessControl(void)
 {
@@ -299,18 +331,8 @@ CCopPed::ProcessControl(void)
 	if (bWasPostponed)
 		return;
 
-	if (m_nPedState == PED_DEAD) {
-		ClearPursuit();
-		m_objective = OBJECTIVE_NONE;
+	if (EndsPursuitOrArrests(this))
 		return;
-	}
-	if (m_nPedState == PED_DIE)
-		return;
-
-	if (m_nPedState == PED_ARREST_PLAYER) {
-		ArrestPlayer();
-		return;
-	}
 	GetWeapon()->Update(m_audioEntityId);
 	AvoidWhileMoving(this);
 
@@ -318,14 +340,8 @@ CCopPed::ProcessControl(void)
 	CPlayerPed *player = FindPlayerPed();
 
 	m_fDistanceToTarget = (playerOrHisVeh->GetPosition() - GetPosition()).Magnitude();
-	if (IsPlayerCaught(player)) {
-		if (m_fDistanceToTarget < 5.0f) {
-			SetArrestPlayer(player);
-			return;
-		}
-		if (IsPedInControl())
-			SetIdle();
-	}
+	if (ArrestsCaughtPlayer(this, player))
+		return;
 	if (m_bIsInPursuit) {
 		ShoutAtPlayer(this, player);
 	}

@@ -76,12 +76,18 @@ PutPlayerAtPhone(CPlayerPed *player, const CPhone &phone, float dist)
 }
 
 static void
+LeaveCar(CPlayerPed *player)
+{
+	player->m_pMyVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	player->SetObjective(OBJECTIVE_LEAVE_CAR, player->m_pMyVehicle);
+}
+
+static void
 StartPhoneRound(CPlayerPed *player)
 {
 	int32 kind = (gPhoneRound + 1) % NUM_RINGS;
 	if(player->bInVehicle){
-		player->m_pMyVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		player->SetObjective(OBJECTIVE_LEAVE_CAR, player->m_pMyVehicle);
+		LeaveCar(player);
 		return; // and the rest when the player is out
 	}
 	gPhoneId = GrabNextPhone();
@@ -98,41 +104,79 @@ StartPhoneRound(CPlayerPed *player)
 		fprintf(gTrace, "# phone: frame %d phone %d kind %d\n", gFrame, gPhoneId, kind);
 }
 
+static bool
+IsPlayerCalling(void)
+{
+	return CPhoneInfo::bPickingUpPhone || CPhoneInfo::bDisplayingPhoneMessage;
+}
+
+static void
+NoteCall(void)
+{
+	static bool wasPicking;
+	bool begins = CPhoneInfo::bPickingUpPhone && !wasPicking;
+	if(begins && gTrace)
+		fprintf(gTrace, "# phone: call %d in frame %d\n", ++gPhoneCalls, gFrame);
+	wasPicking = CPhoneInfo::bPickingUpPhone;
+}
+
+static void
+GoToRingingPhone(CPlayerPed *player, int32 age)
+{
+	const CPhone &phone = gPhoneInfo.m_aPhones[gPhoneId];
+	bool rings = phone.m_nState >= PHONE_STATE_ONETIME_MESSAGE_SET && phone.m_nState <= PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
+	if(age < PHONE_BEHIND || !rings)
+		return;
+	if(!player->bInVehicle && player->IsPedInControl())
+		PutPlayerAtPhone(player, phone, age < PHONE_PICKUP ? -0.7f : 0.6f + 0.1f*(gPhoneRound % 3));
+}
+
+static void
+ShortenPhoneWait(void)
+{
+	for(int32 i = 0; i < gPhoneInfo.m_nScriptPhonesMax; i++)
+		if(gPhoneInfo.m_aPhones[i].m_nState == PHONE_STATE_REPEATED_MESSAGE_STARTED)
+			gPhoneInfo.m_aPhones[i].m_repeatedMessagePickupStart -= 1000;
+}
+
+static void
+StopTalking(CPlayerPed *player)
+{
+	CAnimBlendAssociation *talk = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
+	if(talk == nil || gPhoneRound != RING_ONCE)
+		return;
+	if(CTimer::GetTimeInMilliseconds() + 400 > CPhoneInfo::PhoneEnableControlsTimer){
+		talk->blendDelta = -8.0f;
+		talk->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
+static void
+GoOnWithPhone(CPlayerPed *player, int32 age)
+{
+	bool calling = IsPlayerCalling();
+	if(!calling)
+		GoToRingingPhone(player, age);
+	if(age >= PHONE_AGAIN && !calling)
+		ShortenPhoneWait();
+	StopTalking(player);
+}
+
 void
 UpdatePhones(void)
 {
 	static int32 start = -PHONE_ROUND;
-	static bool wasPicking;
 	CPlayerPed *player = FindPlayerPed();
 	if(player == nil || player->DyingOrDead())
 		return;
-	if(CPhoneInfo::bPickingUpPhone && !wasPicking && gTrace)
-		fprintf(gTrace, "# phone: call %d in frame %d\n", ++gPhoneCalls, gFrame);
-	wasPicking = CPhoneInfo::bPickingUpPhone;
-	bool calling = CPhoneInfo::bPickingUpPhone || CPhoneInfo::bDisplayingPhoneMessage;
-	if(gFrame >= start + PHONE_ROUND && !calling){
+	NoteCall();
+	if(gFrame >= start + PHONE_ROUND && !IsPlayerCalling()){
 		int32 before = gPhoneRound;
 		StartPhoneRound(player);
 		if(gPhoneRound != before)
 			start = gFrame;
-		return;
-	}
-	if(gPhoneId < 0)
-		return;
-	CPhone &phone = gPhoneInfo.m_aPhones[gPhoneId];
-	int32 age = gFrame - start;
-	bool rings = phone.m_nState >= PHONE_STATE_ONETIME_MESSAGE_SET && phone.m_nState <= PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE;
-	if(age >= PHONE_BEHIND && rings && !calling && !player->bInVehicle && player->IsPedInControl())
-		PutPlayerAtPhone(player, phone, age < PHONE_PICKUP ? -0.7f : 0.6f + 0.1f*(gPhoneRound % 3));
-	if(age >= PHONE_AGAIN && !calling)
-		for(int32 i = 0; i < gPhoneInfo.m_nScriptPhonesMax; i++)
-			if(gPhoneInfo.m_aPhones[i].m_nState == PHONE_STATE_REPEATED_MESSAGE_STARTED)
-				gPhoneInfo.m_aPhones[i].m_repeatedMessagePickupStart -= 1000;
-	CAnimBlendAssociation *talk = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_PHONE_TALK);
-	if(talk && gPhoneRound == RING_ONCE && CTimer::GetTimeInMilliseconds() + 400 > CPhoneInfo::PhoneEnableControlsTimer){
-		talk->blendDelta = -8.0f;
-		talk->flags |= ASSOC_DELETEFADEDOUT;
-	}
+	}else if(gPhoneId >= 0)
+		GoOnWithPhone(player, gFrame - start);
 }
 
 // "firemen": every 600 frames a fire truck with its two men stands near the player and two fires, and the men get out
@@ -148,6 +192,17 @@ GetFireman(int32 i)
 	return ped && ped->m_nPedType == PEDTYPE_FIREMAN ? (CEmergencyPed*)ped : nil;
 }
 
+static void
+HashFires(Hasher &hs)
+{
+	for(int32 i = 0; i < NUM_FIRES; i++){
+		const CFire &fire = gFireManager.m_aFires[i];
+		hs.U32(fire.m_bIsOngoing);
+		hs.U32(fire.m_nFiremenPuttingOut);
+		hs.U32(fire.m_nExtinguishTime);
+	}
+}
+
 void
 HashFiremen(Hasher &hs)
 {
@@ -161,12 +216,7 @@ HashFiremen(Hasher &hs)
 		if(man->m_nEmergencyPedState != EMERGENCY_PED_READY)
 			hs.I32(man->m_pAttendedFire ? man->m_pAttendedFire - gFireManager.m_aFires : -1);
 	}
-	for(int32 i = 0; i < NUM_FIRES; i++){
-		const CFire &fire = gFireManager.m_aFires[i];
-		hs.U32(fire.m_bIsOngoing);
-		hs.U32(fire.m_nFiremenPuttingOut);
-		hs.U32(fire.m_nExtinguishTime);
-	}
+	HashFires(hs);
 }
 
 static void
@@ -179,47 +229,74 @@ StartFireAt(CVector pos)
 	gFireManager.StartFire(pos, 1.0f, false);
 }
 
-void
-UpdateFiremen(void)
+static CVector gFirePlace;
+static int32 gFireRound;
+static int32 gFiremenRunning; // how many times one was seen running in this round
+
+// false if there is no room for the truck
+static bool
+StartFireRound(CPlayerPed *player, float angle)
 {
-	static int32 next = 50, round, running;
-	static CVector place;
-	static uint32 seen;
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil)
+	LoadModel(MI_FIREMAN);
+	CVector truckPos = PlaceAround(player, 14.0f, angle);
+	CVehicle *truck = SpawnParkedCar(MI_FIRETRUCK, truckPos);
+	if(truck == nil)
+		return false;
+	CCarAI::AddFiretruckOccupants(truck);
+	CCarAI::TellOccupantsToLeaveCar(truck);
+	gFirePlace = truck->GetPosition() + CVector(0.0f, 14.0f, 0.0f);
+	StartFireAt(gFirePlace);
+	if(gFireRound % 4 != 3)
+		StartFireAt(gFirePlace + CVector(4.0f, 0.0f, 0.0f));
+	gFiremenRunning = 0;
+	gFireRound++;
+	return true;
+}
+
+static void
+ChangeFireFor(CEmergencyPed *man)
+{
+	bool runs = man->m_nEmergencyPedState == EMERGENCY_PED_DETERMINE_NEXT_STATE && man->m_nPedState == PED_SEEK_POS;
+	if(!runs || ++gFiremenRunning != FIRE_CHANGE)
 		return;
-	if(gFrame >= next){
-		CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::LoadAllRequestedModels(false);
-		CVector truckPos = PlaceAround(player, 14.0f, 0.5f*(gFrame - next));
-		CVehicle *truck = SpawnParkedCar(MI_FIRETRUCK, truckPos);
-		if(truck == nil)
-			return; // no room for it: another place in the next frame
-		CCarAI::AddFiretruckOccupants(truck);
-		CCarAI::TellOccupantsToLeaveCar(truck);
-		place = truck->GetPosition() + CVector(0.0f, 14.0f, 0.0f);
-		StartFireAt(place);
-		if(round % 4 != 3)
-			StartFireAt(place + CVector(4.0f, 0.0f, 0.0f));
-		running = 0;
-		round++;
-		next = gFrame + FIRE_ROUND;
-		if(gTrace)
-			fprintf(gTrace, "# firemen: frame %d fire %d, states seen %x\n", gFrame, round, seen);
-		seen = 0;
-	}
+	if(gFireRound % 3 == 0)
+		gFireManager.ExtinguishPoint(gFirePlace, 10.0f);
+	else if(gFireRound % 3 == 2)
+		StartFireAt(man->GetPosition() + CVector(6.0f, 0.0f, 0.0f));
+}
+
+// the states they are in
+static uint32
+WatchFiremen(void)
+{
+	uint32 seen = 0;
 	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
 		CEmergencyPed *man = GetFireman(i);
 		if(man == nil)
 			continue;
 		seen |= man->m_nEmergencyPedState;
-		if(man->m_nEmergencyPedState != EMERGENCY_PED_DETERMINE_NEXT_STATE || man->m_nPedState != PED_SEEK_POS || ++running != FIRE_CHANGE)
-			continue;
-		if(round % 3 == 0)
-			gFireManager.ExtinguishPoint(place, 10.0f);
-		else if(round % 3 == 2)
-			StartFireAt(man->GetPosition() + CVector(6.0f, 0.0f, 0.0f));
+		ChangeFireFor(man);
 	}
+	return seen;
+}
+
+void
+UpdateFiremen(void)
+{
+	static int32 next = 50;
+	static uint32 seen;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil)
+		return;
+	if(gFrame >= next){
+		if(!StartFireRound(player, 0.5f*(gFrame - next)))
+			return; // another place in the next frame
+		next = gFrame + FIRE_ROUND;
+		if(gTrace)
+			fprintf(gTrace, "# firemen: frame %d fire %d, states seen %x\n", gFrame, gFireRound, seen);
+		seen = 0;
+	}
+	seen |= WatchFiremen();
 }
 
 // "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
@@ -233,8 +310,7 @@ static void
 PlaceObbePoliceCar(CVehicle *veh)
 {
 	if(gObbePoliceCar == nil){
-		CStreaming::RequestModel(MI_POLICE, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::LoadAllRequestedModels(false);
+		LoadModel(MI_POLICE);
 		gObbePoliceCar = new CAutomobile(MI_POLICE, MISSION_VEHICLE);
 		gObbePoliceCar->SetStatus(STATUS_ABANDONED);
 		gObbePoliceCar->bIsLawEnforcer = true;
@@ -247,46 +323,50 @@ PlaceObbePoliceCar(CVehicle *veh)
 	FindPlayerPed()->SetWantedLevel(1);
 }
 
-void
-UpdateObbe(void)
+enum { OBBE_MODES = 14, OBBE_FRAMES = 60 };
+
+static void
+StartObbeMode(CVehicle *veh, int32 mode, bool belowGround)
 {
-	enum { NUM_MODES = 14, EVERY = 60, FAR_BEHIND = 40, TOO_CLOSE = 45, BELOW = 50, TIME_UP = 55 };
 	enum { COPCAR = 7, COPCAR_WHEEL = 8 };
-	static bool started;
-	CPlayerPed *player = FindPlayerPed();
-	int32 frame = gFrame - gScenarioFrame - 1;
-	if(frame < 0 || player == nil || !player->bInVehicle)
-		return;
-	CVehicle *veh = player->m_pMyVehicle;
-	int32 mode = frame / EVERY % NUM_MODES;
-	int32 step = frame % EVERY;
-	int32 now = CTimer::GetTimeInMilliseconds();
-	veh->bBulletProof = veh->bFireProof = veh->bCollisionProof = veh->bMeleeProof = veh->bExplosionProof = true;
-	veh->m_nDoorLock = CARLOCK_LOCKED_PLAYER_INSIDE;
-	if(step == 0){
-		if(mode == COPCAR || mode == COPCAR_WHEEL)
-			PlaceObbePoliceCar(veh);
-		// Every other time from below the ground, where the game looks for a roof instead.
-		CVector pos = veh->GetPosition();
-		if(frame / (EVERY*NUM_MODES) & 1)
-			veh->SetPosition(pos - CVector(0.0f, 0.0f, 9.0f));
-		started = TheCamera.TryToStartNewCamMode(mode);
-		veh->SetPosition(pos);
-		gObbeHash.I32(started);
-		gObbeHash.I32(TheCamera.WhoIsInControlOfTheCamera);
-		gObbeHash.Vec(TheCamera.m_vecFixedModeSource);
-		if(gTrace)
-			fprintf(gTrace, "# obbe: frame %d, position %d: %s\n", gFrame, mode, started ? "yes" : "no");
-		return;
-	}
-	if(step == FAR_BEHIND){
+	if(mode == COPCAR || mode == COPCAR_WHEEL)
+		PlaceObbePoliceCar(veh);
+	// Every other time from below the ground, where the game looks for a roof instead.
+	CVector pos = veh->GetPosition();
+	if(belowGround)
+		veh->SetPosition(pos - CVector(0.0f, 0.0f, 9.0f));
+	bool started = TheCamera.TryToStartNewCamMode(mode);
+	veh->SetPosition(pos);
+	gObbeHash.I32(started);
+	gObbeHash.I32(TheCamera.WhoIsInControlOfTheCamera);
+	gObbeHash.Vec(TheCamera.m_vecFixedModeSource);
+	if(gTrace)
+		fprintf(gTrace, "# obbe: frame %d, position %d: %s\n", gFrame, mode, started ? "yes" : "no");
+}
+
+static void
+MoveObbeCamera(CVehicle *veh, int32 step)
+{
+	enum { FAR_BEHIND = 40, TOO_CLOSE = 45, BELOW = 50 };
+	switch(step){
+	case FAR_BEHIND:
 		veh->SetMoveSpeed(0.4f*veh->GetForward());
 		TheCamera.m_vecFixedModeSource = veh->GetPosition() - 32.0f*veh->GetForward() + CVector(0.0f, 0.0f, 4.0f);
-	}
-	if(step == TOO_CLOSE)
+		break;
+	case TOO_CLOSE:
 		TheCamera.m_vecFixedModeSource = veh->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
-	if(step == BELOW)
+		break;
+	case BELOW:
 		TheCamera.m_vecFixedModeSource = veh->GetPosition() - CVector(0.0f, 0.0f, 10.0f);
+		break;
+	}
+}
+
+static void
+AskIfObbeIsOver(int32 mode, int32 step)
+{
+	enum { TIME_UP = 55 };
+	int32 now = CTimer::GetTimeInMilliseconds();
 	bool over = TheCamera.IsItTimeForNewcam(mode, step >= TIME_UP ? now - 6000 : now);
 	gObbeHash.I32(over);
 	if(gTrace && step % 5 == 0)
@@ -294,17 +374,47 @@ UpdateObbe(void)
 }
 
 void
-UpdateRoadBlocks(void)
+UpdateObbe(void)
 {
-	enum { BLOCK_FRAMES = 60, BLOCK_STEP = 7 };
 	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || !player->bInVehicle || CRoadBlocks::NumRoadBlocks == 0 || gFrame % BLOCK_FRAMES != 0)
+	int32 frame = ViewFrame();
+	if(frame < 0 || player == nil)
 		return;
-	static const int32 wanted[] = { 3, 4, 5, 6 };
+	if(!player->bInVehicle)
+		return;
+	CVehicle *veh = player->m_pMyVehicle;
+	int32 mode = frame / OBBE_FRAMES % OBBE_MODES;
+	int32 step = frame % OBBE_FRAMES;
+	veh->bBulletProof = veh->bFireProof = veh->bCollisionProof = veh->bMeleeProof = veh->bExplosionProof = true;
+	veh->m_nDoorLock = CARLOCK_LOCKED_PLAYER_INSIDE;
+	if(step == 0){
+		StartObbeMode(veh, mode, frame / (OBBE_FRAMES*OBBE_MODES) & 1);
+		return;
+	}
+	MoveObbeCamera(veh, step);
+	AskIfObbeIsOver(mode, step);
+}
+
+static void
+LoadRoadBlockModels(void)
+{
 	static const int32 models[] = { MI_ENFORCER, MI_SWAT, MI_FBICAR, MI_FBI, MI_BARRACKS, MI_ARMY };
 	for(int32 i = 0; i < ARRAY_SIZE(models); i++)
 		CStreaming::RequestModel(models[i], STREAMFLAGS_DONT_REMOVE);
 	CStreaming::LoadAllRequestedModels(false);
+}
+
+void
+UpdateRoadBlocks(void)
+{
+	enum { BLOCK_FRAMES = 60, BLOCK_STEP = 7 };
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || !player->bInVehicle)
+		return;
+	if(CRoadBlocks::NumRoadBlocks == 0 || gFrame % BLOCK_FRAMES != 0)
+		return;
+	static const int32 wanted[] = { 3, 4, 5, 6 };
+	LoadRoadBlockModels();
 	player->SetWantedLevel(wanted[gRoadBlockNo / 2 % ARRAY_SIZE(wanted)]);
 	player->m_pWanted->m_RoadblockDensity = 128; // the game's own values are a chance of 1 in 10
 	player->m_fHealth = 100.0f;
@@ -336,7 +446,8 @@ PlayerIsFree(void)
 static void
 FailMission(CRunningScript *s)
 {
-	if(!s->m_bDeatharrestEnabled || s->m_bDeatharrestExecuted || s->m_nStackPointer == 0)
+	bool canFail = s->m_bDeatharrestEnabled && s->m_nStackPointer != 0;
+	if(!canFail || !PlayerIsFree())
 		return;
 	s->m_nStackPointer = 0;
 	s->m_nIp = s->m_anStack[0];
@@ -345,6 +456,21 @@ FailMission(CRunningScript *s)
 	*(int32*)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] = 0;
 	if(gTrace)
 		fprintf(gTrace, "# ambulance: %.8s ends in frame %d\n", s->m_abScriptName, gFrame);
+}
+
+static CPed*
+WaitingPatient(CVehicle *veh, const sRadarTrace &blip)
+{
+	if(blip.m_eBlipType != BLIP_CHAR || veh->m_nNumPassengers >= veh->m_nNumMaxPassengers)
+		return nil;
+	CPed *patient = CPools::GetPedPool()->GetAt(blip.m_nEntityHandle);
+	return patient && !patient->bInVehicle ? patient : nil;
+}
+
+static bool
+IsHospital(const sRadarTrace &blip)
+{
+	return blip.m_eBlipType == BLIP_COORD && blip.m_eRadarSprite == RADAR_SPRITE_NONE;
 }
 
 // Patients first, while there is a seat for them, then the hospital.
@@ -356,14 +482,12 @@ FindNextCall(CVehicle *veh, CVector &pos)
 		const sRadarTrace &blip = CRadar::ms_RadarTrace[i];
 		if(!blip.m_bInUse)
 			continue;
-		if(blip.m_eBlipType == BLIP_CHAR && veh->m_nNumPassengers < veh->m_nNumMaxPassengers){
-			CPed *patient = CPools::GetPedPool()->GetAt(blip.m_nEntityHandle);
-			if(patient && !patient->bInVehicle){
-				pos = patient->GetPosition();
-				return true;
-			}
+		CPed *patient = WaitingPatient(veh, blip);
+		if(patient){
+			pos = patient->GetPosition();
+			return true;
 		}
-		if(blip.m_eBlipType == BLIP_COORD && blip.m_eRadarSprite == RADAR_SPRITE_NONE){
+		if(IsHospital(blip)){
 			pos = blip.m_vecPos;
 			found = true;
 		}
@@ -372,45 +496,41 @@ FindNextCall(CVehicle *veh, CVector &pos)
 }
 
 static void
-AskForAmbulanceMission(void)
+StartCalls(void)
 {
-	CRunningScript *mission = RunningMission();
-	gAskForCall = mission == nil && FindPlayerVehicle();
-	if(mission && strcmp(mission->m_abScriptName, "ambulan") == 0){
-		gOnCall = true;
-		gCallAge = 0;
-		if(gTrace)
-			fprintf(gTrace, "# ambulance: starts in frame %d\n", gFrame);
-		return;
-	}
-	if(mission && !mission->m_bDeatharrestExecuted){
-		if(gFrame % 10 == 0 && PlayerIsFree())
-			FailMission(mission);
-		return;
-	}
-	// At once: the clean-up leaves the player on foot at the place where the story mission starts again.
+	gOnCall = true;
+	gCallAge = 0;
+	if(gTrace)
+		fprintf(gTrace, "# ambulance: starts in frame %d\n", gFrame);
+}
+
+// At once: the clean-up leaves the player on foot at the place where the story mission starts again.
+static void
+GiveAmbulance(void)
+{
 	CPlayerPed *player = FindPlayerPed();
 	if(!player->bInVehicle && !player->DyingOrDead())
 		ScenarioCar("ambulan");
 }
 
-void
-UpdateAmbulance(void)
+static void
+AskForAmbulanceMission(void)
 {
-	CVehicle *veh = FindPlayerVehicle();
-	if(!gOnCall){
-		AskForAmbulanceMission();
-		return;
-	}
-	gAskForCall = false;
-	if(RunningMission() == nil || veh == nil){
-		gOnCall = false;
-		if(gTrace)
-			fprintf(gTrace, "# ambulance: over in frame %d\n", gFrame);
-		return;
-	}
-	if(++gCallAge < AMBULANCE_WAIT + AMBULANCE_DRIVE)
-		return;
+	CRunningScript *mission = RunningMission();
+	gAskForCall = mission == nil && FindPlayerVehicle();
+	if(mission == nil)
+		GiveAmbulance();
+	else if(strcmp(mission->m_abScriptName, "ambulan") == 0)
+		StartCalls();
+	else if(mission->m_bDeatharrestExecuted)
+		GiveAmbulance();
+	else if(gFrame % 10 == 0)
+		FailMission(mission);
+}
+
+static void
+DriveToNextCall(CVehicle *veh)
+{
 	CVector pos;
 	if(!FindNextCall(veh, pos))
 		return;
@@ -422,9 +542,53 @@ UpdateAmbulance(void)
 		fprintf(gTrace, "# ambulance: frame %d at %.1f,%.1f,%.1f with %d\n", gFrame, pos.x, pos.y, pos.z, veh->m_nNumPassengers);
 }
 
+static void
+EndCalls(void)
+{
+	gOnCall = false;
+	if(gTrace)
+		fprintf(gTrace, "# ambulance: over in frame %d\n", gFrame);
+}
+
+void
+UpdateAmbulance(void)
+{
+	CVehicle *veh = FindPlayerVehicle();
+	if(!gOnCall){
+		AskForAmbulanceMission();
+		return;
+	}
+	gAskForCall = false;
+	if(RunningMission() == nil || veh == nil)
+		EndCalls();
+	else if(++gCallAge >= AMBULANCE_WAIT + AMBULANCE_DRIVE)
+		DriveToNextCall(veh);
+}
+
 // "escort": a boat with a driver follows the player's boat, as BOAT_GOTO_COORDS makes it.
 bool gEscort;
 static CBoat *gEscortBoat;
+
+static bool
+MakeEscortBoat(const CVector &place)
+{
+	CVector spot;
+	if(!LoadModel(MI_PREDATOR) || !FindDeepWater(place, spot))
+		return false;
+	CBoat *boat = new CBoat(MI_PREDATOR, MISSION_VEHICLE);
+	boat->SetPosition(spot + CVector(0.0f, 0.0f, 1.0f));
+	boat->SetOrientation(0.0f, 0.0f, 0.0f);
+	boat->SetStatus(STATUS_PHYSICS);
+	CWorld::Add(boat);
+	boat->SetUpDriver();
+	boat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
+	boat->AutoPilot.m_nCruiseSpeed = 20;
+	boat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+	boat->bEngineOn = true;
+	gEscortBoat = boat;
+	boat->RegisterReference((CEntity**)&gEscortBoat);
+	return true;
+}
 
 void
 UpdateEscort(void)
@@ -432,25 +596,8 @@ UpdateEscort(void)
 	CVehicle *own = FindPlayerVehicle();
 	if(own == nil || !own->IsBoat())
 		return;
-	if(gEscortBoat == nil){
-		CStreaming::RequestModel(MI_PREDATOR, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::LoadAllRequestedModels(false);
-		CVector spot;
-		if(!CStreaming::HasModelLoaded(MI_PREDATOR) || !FindDeepWater(own->GetPosition() + CVector(40.0f, 0.0f, 0.0f), spot))
-			return;
-		CBoat *boat = new CBoat(MI_PREDATOR, MISSION_VEHICLE);
-		boat->SetPosition(spot + CVector(0.0f, 0.0f, 1.0f));
-		boat->SetOrientation(0.0f, 0.0f, 0.0f);
-		boat->SetStatus(STATUS_PHYSICS);
-		CWorld::Add(boat);
-		boat->SetUpDriver();
-		boat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
-		boat->AutoPilot.m_nCruiseSpeed = 20;
-		boat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-		boat->bEngineOn = true;
-		gEscortBoat = boat;
-		boat->RegisterReference((CEntity**)&gEscortBoat);
-	}
+	if(gEscortBoat == nil && !MakeEscortBoat(own->GetPosition() + CVector(40.0f, 0.0f, 0.0f)))
+		return;
 	gEscortBoat->AutoPilot.m_vecDestinationCoors = own->GetPosition();
 }
 

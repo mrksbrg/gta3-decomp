@@ -20,24 +20,32 @@ GenNext(void)
 	return (uint32)((gGen.s * 0x2545F4914F6CDD1DULL) >> 32);
 }
 
-static int32
+int32
 GenRange(int32 lo, int32 hi)
 {
 	return lo + (int32)(GenNext() % (uint32)(hi - lo + 1));
 }
 
+// one of the actions, the more often the more it weighs
+static int32
+GenAction(const int32 *weights, int32 num)
+{
+	int32 total = 0;
+	for(int32 i = 0; i < num; i++)
+		total += weights[i];
+	int32 r = GenRange(0, total - 1);
+	int32 action = 0;
+	while(r >= weights[action]){
+		r -= weights[action];
+		action++;
+	}
+	return action;
+}
+
 static void
 GenNewSegment(void)
 {
-	int32 total = 0;
-	for(int32 i = 0; i < NUM_ACTIONS; i++)
-		total += aActionWeights[i];
-	int32 r = GenRange(0, total - 1);
-	gGen.action = 0;
-	while(r >= aActionWeights[gGen.action]){
-		r -= aActionWeights[gGen.action];
-		gGen.action++;
-	}
+	gGen.action = GenAction(aActionWeights, NUM_ACTIONS);
 	gGen.remaining = GenRange(10, 120);
 	gGen.age = 0;
 	gGen.stickX = (int16)GenRange(-128, 128);
@@ -58,18 +66,24 @@ enum eHarnessMenuAction
 static const int32 aMenuActionWeights[NUM_MENU_ACTIONS] = { 2, 3, 3, 2, 2, 3, 2, 1, 1 };
 
 static void
+PressMenuButton(CControllerState &pad, int32 action)
+{
+	switch(action){
+	case MACT_UP: pad.DPadUp = 255; break;
+	case MACT_DOWN: pad.DPadDown = 255; break;
+	case MACT_LEFT: pad.DPadLeft = 255; break;
+	case MACT_RIGHT: pad.DPadRight = 255; break;
+	case MACT_SELECT: pad.Cross = 255; break;
+	case MACT_BACK: pad.Triangle = 255; break;
+	case MACT_BACK2: pad.Circle = 255; break;
+	}
+}
+
+static void
 GenMenuFrame(CControllerState &pad)
 {
 	if(gGen.remaining <= 0){
-		int32 total = 0;
-		for(int32 i = 0; i < NUM_MENU_ACTIONS; i++)
-			total += aMenuActionWeights[i];
-		int32 r = GenRange(0, total - 1);
-		gGen.action = 0;
-		while(r >= aMenuActionWeights[gGen.action]){
-			r -= aMenuActionWeights[gGen.action];
-			gGen.action++;
-		}
+		gGen.action = GenAction(aMenuActionWeights, NUM_MENU_ACTIONS);
 		gGen.remaining = GenRange(3, 20);
 		gGen.age = 0;
 	}
@@ -78,16 +92,10 @@ GenMenuFrame(CControllerState &pad)
 	gGen.age++;
 	if(!tap)
 		return;
-	switch(gGen.action){
-	case MACT_UP: pad.DPadUp = 255; break;
-	case MACT_DOWN: pad.DPadDown = 255; break;
-	case MACT_LEFT: pad.DPadLeft = 255; break;
-	case MACT_RIGHT: pad.DPadRight = 255; break;
-	case MACT_SELECT: pad.Cross = 255; break;
-	case MACT_BACK: pad.Triangle = 255; break;
-	case MACT_BACK2: pad.Circle = 255; break;
-	case MACT_START: pad.Start = 255; break;
-	}
+	if(gGen.action == MACT_START)
+		pad.Start = 255;
+	else
+		PressMenuButton(pad, gGen.action);
 }
 
 // "menu=tour": every page of the menu that can be opened without a memory card or another player,
@@ -106,6 +114,7 @@ static const int16 aTourPages[] = {
 	MENUPAGE_DELETE_FAILED, MENUPAGE_KEYBOARD_CONTROLS, MENUPAGE_SKIN_SELECT
 };
 enum { TOUR_FRAMES = 110 }; // on each page
+enum { TOUR_KEYS = 9, TOUR_KEYS_AFTER_BIND = 12, TOUR_NUM5 = 16, TOUR_MOUSE = 17 }; // the first number of each kind
 
 static void
 OpenTourPage(int32 page)
@@ -133,63 +142,120 @@ OpenTourPage(int32 page)
 	menu.m_nMenuFadeAlpha = 0;
 }
 
-static void
-GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
+// the menu needs some frames to open; if it is closed, it is asked for again
+static bool
+IsMenuOpen(int32 frame)
 {
-	CMenuManager &menu = FrontEndMenuManager;
-	gKeys.Clear();
-	int32 frame = gFrame - gScenarioFrame - 20; // the menu needs some frames to open
 	if(frame < 0)
-		return;
-	if(!menu.m_bMenuActive){
-		if(frame % 10 == 0)
-			menu.RequestFrontEndStartUp();
-		return;
-	}
-	if(frame % TOUR_FRAMES == 0){
-		OpenTourPage(aTourPages[(frame / TOUR_FRAMES) % ARRAY_SIZE(aTourPages)]);
-		return;
-	}
-	if(frame % 4 != 0)
-		return; // a press needs a release
-	int32 page = menu.m_nCurrScreen;
-	bool choose = page != MENUPAGE_EXIT && page != MENUPAGE_NEW_GAME_RELOAD && page != MENUPAGE_MISSION_RETRY &&
-		page != MENUPAGE_START_MENU && page != MENUPAGE_LOADING_IN_PROGRESS;
-	int32 what = GenRange(0, 23);
-	if(menu.m_bWaitingForNewKeyBind && what < 12)
-		what = 12 + what / 2;
+		return false;
+	if(FrontEndMenuManager.m_bMenuActive)
+		return true;
+	if(frame % 10 == 0)
+		FrontEndMenuManager.RequestFrontEndStartUp();
+	return false;
+}
+
+// not on the pages that would end the game or start another one
+static bool
+MayChooseOn(int32 page)
+{
+	static const int32 pages[] = { MENUPAGE_EXIT, MENUPAGE_NEW_GAME_RELOAD, MENUPAGE_MISSION_RETRY, MENUPAGE_START_MENU, MENUPAGE_LOADING_IN_PROGRESS };
+	for(int32 i = 0; i < ARRAY_SIZE(pages); i++)
+		if(page == pages[i])
+			return false;
+	return true;
+}
+
+static void
+PressTourButton(CControllerState &pad, int32 what, bool choose)
+{
+	static int16 CControllerState::*const buttons[TOUR_KEYS] = { &CControllerState::DPadDown, &CControllerState::DPadDown, &CControllerState::DPadDown,
+		&CControllerState::DPadUp, &CControllerState::DPadRight, &CControllerState::DPadRight, &CControllerState::DPadLeft,
+		&CControllerState::Cross, &CControllerState::Cross };
+	if(buttons[what] != &CControllerState::Cross || choose)
+		pad.*buttons[what] = 255;
+}
+
+static void
+PressFunctionKey(void)
+{
+	int32 f = GenRange(0, 11);
+	if(f != 11) // not F12: it saves a picture in the game's folder
+		gKeys.F[f] = 255;
+}
+
+static void
+PressEnter(bool choose)
+{
+	if(choose)
+		gKeys.ENTER = 255;
+}
+
+static void
+PressTourKey(int32 what, bool choose)
+{
 	switch(what){
-	case 0: case 1: case 2: pad.DPadDown = 255; break;
-	case 3: pad.DPadUp = 255; break;
-	case 4: case 5: pad.DPadRight = 255; break;
-	case 6: pad.DPadLeft = 255; break;
-	case 7: case 8: if(choose) pad.Cross = 255; break;
 	case 9: gKeys.TAB = 255; break;
 	case 10: gKeys.PGDN = 255; break;
 	case 11: gKeys.PGUP = 255; break;
-	case 12: if(choose) gKeys.ENTER = 255; break;
+	case 12: PressEnter(choose); break;
 	case 13: gKeys.BACKSP = 255; break;
 	case 14: gKeys.VK_KEYS['A' + GenRange(0, 25)] = 255; break;
-	case 15: { // not F12: it saves a picture in the game's folder
-		int32 f = GenRange(0, 11);
-		if(f != 11)
-			gKeys.F[f] = 255;
-		break;
+	case 15: PressFunctionKey(); break;
 	}
-	case 16: gKeys.NUM5 = 255; break;
+}
+
+// the mouse moves first and clicks the next time
+static void
+ClickOrMove(CMouseControllerState &mouse, bool choose)
+{
+	if(GenRange(0, 2) == 0 && choose){
+		mouse.LMB = true;
+		return;
+	}
+	FrontEndMenuManager.m_nMouseTempPosX = GenRange(0, RsGlobal.maximumWidth - 1);
+	FrontEndMenuManager.m_nMouseTempPosY = GenRange(0, RsGlobal.maximumHeight - 1);
+}
+
+static void
+UseTourMouse(CMouseControllerState &mouse, int32 what, bool choose)
+{
+	switch(what){
 	case 17: mouse.WHEELDN = true; break;
 	case 18: mouse.WHEELUP = true; break;
 	case 19: mouse.RMB = true; break;
-	default:
-		// the mouse moves first and clicks the next time
-		if(GenRange(0, 2) == 0 && choose)
-			mouse.LMB = true;
-		else{
-			menu.m_nMouseTempPosX = GenRange(0, RsGlobal.maximumWidth - 1);
-			menu.m_nMouseTempPosY = GenRange(0, RsGlobal.maximumHeight - 1);
-		}
-		break;
+	default: ClickOrMove(mouse, choose); break;
 	}
+}
+
+static void
+TourPage(CControllerState &pad, CMouseControllerState &mouse)
+{
+	bool choose = MayChooseOn(FrontEndMenuManager.m_nCurrScreen);
+	int32 what = GenRange(0, 23);
+	if(FrontEndMenuManager.m_bWaitingForNewKeyBind && what < TOUR_KEYS_AFTER_BIND)
+		what = TOUR_KEYS_AFTER_BIND + what / 2;
+	if(what < TOUR_KEYS)
+		PressTourButton(pad, what, choose);
+	else if(what < TOUR_NUM5)
+		PressTourKey(what, choose);
+	else if(what < TOUR_MOUSE)
+		gKeys.NUM5 = 255;
+	else
+		UseTourMouse(mouse, what, choose);
+}
+
+static void
+GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
+{
+	gKeys.Clear();
+	int32 frame = gFrame - gScenarioFrame - 20;
+	if(!IsMenuOpen(frame))
+		return;
+	if(frame % TOUR_FRAMES == 0)
+		OpenTourPage(aTourPages[(frame / TOUR_FRAMES) % ARRAY_SIZE(aTourPages)]);
+	else if(frame % 4 == 0) // a press needs a release
+		TourPage(pad, mouse);
 }
 
 // "menu=rare": first the pages that nobody can open any more, or only for a moment, then two pages with rows that
@@ -284,52 +350,40 @@ SetRareValues(int32 n)
 }
 
 static void
-GenRareFrame(CControllerState &pad)
+OpenRarePage(int32 page, bool beforeGame)
 {
-	CMenuManager &menu = FrontEndMenuManager;
-	int32 frame = gFrame - gScenarioFrame - 20; // the menu needs some frames to open
-	if(frame < 0)
-		return;
-	if(!menu.m_bMenuActive){
-		if(frame % 10 == 0)
-			menu.RequestFrontEndStartUp();
-		return;
-	}
-	if(frame < RARE_PAGES_END){
-		int32 page = aRarePages[frame / RARE_PAGE_FRAMES % ARRAY_SIZE(aRarePages)];
-		if(frame % RARE_PAGE_FRAMES == 0){
-			OpenTourPage(page);
-			menu.m_bGameNotLoaded = frame >= RARE_PAGES_END / 2;
-			menu.m_nCurrSaveSlot = 0;
-			if(page == MENUPAGE_SAVE_OVERWRITE_CONFIRM)
-				PcSaveHelper.PopulateSlotInfo(); // as the menu's own entry does
-		}else if(frame % 6 == 3)
-			pad.DPadDown = 255;
-		// as while a key is awaited, but none is read
-		if(page >= MENUPAGE_CONTROLLER_PC_OLD1 && page <= MENUPAGE_CONTROLLER_DEBUG && frame % RARE_PAGE_FRAMES >= 12)
-			menu.m_bWaitingForNewKeyBind = menu.m_bStartWaitingForKeyBind = true;
-		return;
-	}
-	menu.m_bGameNotLoaded = false;
-	frame -= RARE_PAGES_END;
-	if(frame % RARE_ROWS_FRAMES == 0 || menu.m_nCurrScreen != RARE_ROWS_PAGE){
-		OpenRareRows(frame / RARE_ROWS_FRAMES % ARRAY_SIZE(aRareRows));
-		return;
-	}
-	// first the values are set, then every row gets left, right and cross
-	frame %= RARE_ROWS_FRAMES;
-	if(frame < RARE_VALUE_FRAMES){
-		if(frame % 5 == 0)
-			SetRareValues(frame / 5);
-		return;
-	}
-	frame -= RARE_VALUE_FRAMES;
-	int32 row = frame / 16;
-	if(aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action == MENUACTION_NOTHING)
-		return;
-	menu.m_nCurrOption = row;
-	int32 action = aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action;
-	switch(frame % 16){
+	OpenTourPage(page);
+	FrontEndMenuManager.m_bGameNotLoaded = beforeGame;
+	FrontEndMenuManager.m_nCurrSaveSlot = 0;
+	if(page == MENUPAGE_SAVE_OVERWRITE_CONFIRM)
+		PcSaveHelper.PopulateSlotInfo(); // as the menu's own entry does
+}
+
+static void
+ShowRarePage(CControllerState &pad, int32 frame)
+{
+	int32 page = aRarePages[frame / RARE_PAGE_FRAMES % ARRAY_SIZE(aRarePages)];
+	int32 step = frame % RARE_PAGE_FRAMES;
+	if(step == 0)
+		OpenRarePage(page, frame >= RARE_PAGES_END / 2);
+	else if(frame % 6 == 3)
+		pad.DPadDown = 255;
+	// as while a key is awaited, but none is read
+	bool ofController = page >= MENUPAGE_CONTROLLER_PC_OLD1 && page <= MENUPAGE_CONTROLLER_DEBUG;
+	if(ofController && step >= 12)
+		FrontEndMenuManager.m_bWaitingForNewKeyBind = FrontEndMenuManager.m_bStartWaitingForKeyBind = true;
+}
+
+static bool
+MayCrossRareRow(int32 action) // the resolution stays, and the pages of the first rows are empty
+{
+	return action != MENUACTION_CHANGEMENU && action != MENUACTION_SCREENRES;
+}
+
+static void
+UseRareRow(CControllerState &pad, int32 step, int32 action)
+{
+	switch(step){
 	case 2: // from the first value to the last
 		CMenuManager::m_PrefsRadioStation = HEAD_RADIO;
 		CMenuManager::m_PrefsUseWideScreen = AR_AUTO;
@@ -340,11 +394,48 @@ GenRareFrame(CControllerState &pad)
 		CMenuManager::m_PrefsUseWideScreen = AR_MAX - 1;
 		break;
 	case 8: pad.DPadRight = 255; break;
-	case 12: // the resolution stays, and the pages of the first rows are empty
-		if(action != MENUACTION_CHANGEMENU && action != MENUACTION_SCREENRES)
+	case 12:
+		if(MayCrossRareRow(action))
 			pad.Cross = 255;
 		break;
 	}
+}
+
+// first the values are set, then every row gets left, right and cross
+static void
+UseRareRows(CControllerState &pad, int32 frame)
+{
+	if(frame < RARE_VALUE_FRAMES){
+		if(frame % 5 == 0)
+			SetRareValues(frame / 5);
+		return;
+	}
+	frame -= RARE_VALUE_FRAMES;
+	int32 row = frame / 16;
+	int32 action = aScreens[RARE_ROWS_PAGE].m_aEntries[row].m_Action;
+	if(action == MENUACTION_NOTHING)
+		return;
+	FrontEndMenuManager.m_nCurrOption = row;
+	UseRareRow(pad, frame % 16, action);
+}
+
+static void
+GenRareFrame(CControllerState &pad)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	int32 frame = gFrame - gScenarioFrame - 20;
+	if(!IsMenuOpen(frame))
+		return;
+	if(frame < RARE_PAGES_END){
+		ShowRarePage(pad, frame);
+		return;
+	}
+	menu.m_bGameNotLoaded = false;
+	frame -= RARE_PAGES_END;
+	if(frame % RARE_ROWS_FRAMES == 0 || menu.m_nCurrScreen != RARE_ROWS_PAGE)
+		OpenRareRows(frame / RARE_ROWS_FRAMES % ARRAY_SIZE(aRareRows));
+	else
+		UseRareRows(pad, frame % RARE_ROWS_FRAMES);
 }
 
 // "menu=keys": binds every key and every mouse button in turn on the keyboard page.
@@ -368,30 +459,23 @@ WalkKey(int32 i, bool &button)
 }
 
 static void
-HoldKey(int32 key, bool button, CMouseControllerState &mouse)
+HoldMouseButton(int32 key, CMouseControllerState &mouse)
+{
+	switch(key){
+	case rsMOUSELEFTBUTTON: mouse.LMB = true; break;
+	case rsMOUSMIDDLEBUTTON: mouse.MMB = true; break;
+	case rsMOUSERIGHTBUTTON: mouse.RMB = true; break;
+	case rsMOUSEWHEELUPBUTTON: mouse.WHEELUP = true; break;
+	case rsMOUSEWHEELDOWNBUTTON: mouse.WHEELDN = true; break;
+	case rsMOUSEX1BUTTON: mouse.MXB1 = true; break;
+	case rsMOUSEX2BUTTON: mouse.MXB2 = true; break;
+	}
+}
+
+static void
+HoldNamedKey(int32 key)
 {
 	CKeyboardState &k = gKeys;
-	if(button){
-		switch(key){
-		case rsMOUSELEFTBUTTON: mouse.LMB = true; break;
-		case rsMOUSMIDDLEBUTTON: mouse.MMB = true; break;
-		case rsMOUSERIGHTBUTTON: mouse.RMB = true; break;
-		case rsMOUSEWHEELUPBUTTON: mouse.WHEELUP = true; break;
-		case rsMOUSEWHEELDOWNBUTTON: mouse.WHEELDN = true; break;
-		case rsMOUSEX1BUTTON: mouse.MXB1 = true; break;
-		case rsMOUSEX2BUTTON: mouse.MXB2 = true; break;
-		}
-		return;
-	}
-	if(key < 255){
-		k.VK_KEYS[key] = 255;
-		return;
-	}
-	if(key >= rsF1 && key <= rsF12){
-		if(key != rsF12) // it saves a picture in the game's folder
-			k.F[key - rsF1] = 255;
-		return;
-	}
 	const struct { int32 key; int16 *state; } named[] = {
 		{ rsESC, &k.ESC }, { rsINS, &k.INS }, { rsDEL, &k.DEL }, { rsHOME, &k.HOME }, { rsEND, &k.END },
 		{ rsPGUP, &k.PGUP }, { rsPGDN, &k.PGDN }, { rsUP, &k.UP }, { rsDOWN, &k.DOWN }, { rsLEFT, &k.LEFT },
@@ -407,6 +491,19 @@ HoldKey(int32 key, bool button, CMouseControllerState &mouse)
 	for(int32 i = 0; i < ARRAY_SIZE(named); i++)
 		if(named[i].key == key)
 			*named[i].state = 255;
+}
+
+static void
+HoldKey(int32 key, bool button, CMouseControllerState &mouse)
+{
+	if(button)
+		HoldMouseButton(key, mouse);
+	else if(key < 255)
+		gKeys.VK_KEYS[key] = 255;
+	else if(key >= rsF1 && key < rsF12)
+		gKeys.F[key - rsF1] = 255;
+	else if(key != rsF12) // it saves a picture in the game's folder
+		HoldNamedKey(key);
 }
 
 // "probe": asks in every frame for every key and mouse button whether it is down and whether it has just
@@ -434,13 +531,8 @@ GenMenuKeysFrame(CControllerState &pad, CMouseControllerState &mouse)
 	CMenuManager &menu = FrontEndMenuManager;
 	gKeys.Clear();
 	int32 frame = gFrame - gScenarioFrame - 20;
-	if(frame < 0)
+	if(!IsMenuOpen(frame))
 		return;
-	if(!menu.m_bMenuActive){
-		if(frame % 10 == 0)
-			menu.RequestFrontEndStartUp();
-		return;
-	}
 	int32 t = frame % 12, i = frame / 12;
 	bool button;
 	if(t == 0){
@@ -456,26 +548,32 @@ GenMenuKeysFrame(CControllerState &pad, CMouseControllerState &mouse)
 }
 
 static void
+BindWalkKey(int32 i, int32 key, bool button)
+{
+	int32 action = i * 7 % MAX_CONTROLLERACTIONS;
+	if(action == TAKE_SCREEN_SHOT)
+		action = PED_FIREWEAPON; // no pictures on the disk
+	ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)action, key,
+		button ? MOUSE : i & 1 ? OPTIONAL_EXTRA : KEYBOARD);
+}
+
+static void
 GenKeyWalkFrame(CMouseControllerState &mouse)
 {
 	gKeys.Clear();
 	int32 frame = gFrame - gScenarioFrame - 1;
 	if(frame < 0)
 		return;
+	int32 t = frame % 8, i = frame / 8;
 	if(FrontEndMenuManager.m_bMenuActive){ // Esc opened it
-		if(frame % 8 == 0)
+		if(t == 0)
 			FrontEndMenuManager.RequestFrontEndShutDown();
 		return;
 	}
-	int32 t = frame % 8, i = frame / 8;
 	bool button;
 	int32 key = WalkKey(i, button);
-	int32 action = i * 7 % MAX_CONTROLLERACTIONS;
-	if(action == TAKE_SCREEN_SHOT)
-		action = PED_FIREWEAPON; // no pictures on the disk
 	if(t == 0)
-		ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)action, key,
-			button ? MOUSE : i & 1 ? OPTIONAL_EXTRA : KEYBOARD);
+		BindWalkKey(i, key, button);
 	else if(t < 7)
 		HoldKey(key, button, mouse);
 }
@@ -520,7 +618,8 @@ static void
 HoldLookBehind(CControllerState &pad, CMouseControllerState &mouse)
 {
 	int32 frame = ViewFrame() % VIEW_CYCLE;
-	if(!gViews || frame < 0 || frame >= VIEW_LOOKS*VIEW_LOOK_FRAMES)
+	bool looks = frame >= 0 && frame < VIEW_LOOKS*VIEW_LOOK_FRAMES;
+	if(!gViews || !looks)
 		return;
 	pad.Clear();
 	mouse.Clear();
@@ -556,7 +655,8 @@ static void
 HoldForDoorOrStrike(CControllerState &pad, CMouseControllerState &mouse)
 {
 	bool waits = gRollDoor && gFrame % ROLL_CYCLE < ROLL_WAIT;
-	if(!waits && !gStrikes && !gBrawl)
+	bool fights = gStrikes || gBrawl;
+	if(!waits && !fights)
 		return;
 	pad.Clear();
 	mouse.Clear();
@@ -580,130 +680,228 @@ HoldForPill(CControllerState &pad, CMouseControllerState &mouse)
 		pad.Cross = 255;
 }
 
+static bool
+IsTap(void) // the first two frames of an action
+{
+	return gGen.age <= 2;
+}
+
+static void
+ActIdle(CControllerState&, CMouseControllerState&)
+{
+}
+
+static void
+ActMove(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickX = gGen.stickX;
+	pad.LeftStickY = gGen.stickY;
+}
+
+static void
+ActSprint(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickX = gGen.stickX / 4;
+	pad.LeftStickY = -128;
+	pad.Cross = 255;
+}
+
+static void
+ActCamera(CControllerState &, CMouseControllerState &mouse)
+{
+	mouse.x = gGen.mouseX;
+	mouse.y = gGen.mouseY;
+}
+
+static void
+ActEnterExit(CControllerState &pad, CMouseControllerState &)
+{
+	if(IsTap())
+		pad.Triangle = 255;
+}
+
+static void
+ActFire(CControllerState &pad, CMouseControllerState &mouse)
+{
+	pad.LeftStickX = gGen.stickX / 2;
+	pad.Circle = 255;
+	mouse.LMB = true;
+}
+
+static void
+ActJumpBrake(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickY = gGen.stickY;
+	pad.Square = IsTap() ? 255 : 0;
+}
+
+static void
+ActTarget(CControllerState &pad, CMouseControllerState &)
+{
+	pad.RightShoulder1 = 255;
+	pad.Circle = (gGen.age & 8) ? 255 : 0;
+}
+
+static void
+ActReverse(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickX = gGen.stickX;
+	pad.LeftStickY = 128;
+	pad.Square = 255;
+}
+
+static void
+ActWeapon(CControllerState &, CMouseControllerState &mouse)
+{
+	if(IsTap())
+		mouse.WHEELUP = true;
+}
+
+static void
+ActCameraMode(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickX = gGen.stickX;
+	pad.LeftStickY = gGen.stickY;
+	if(IsTap())
+		pad.Select = 255;
+}
+
+static void
+ActLook(CControllerState &pad, CMouseControllerState &)
+{
+	// the stick value picks the variant, so it stays fixed for the whole segment
+	pad.LeftStickY = gGen.stickY;
+	if(gGen.stickX < -64)
+		pad.LeftShoulder2 = 255;
+	else if(gGen.stickX < 0)
+		pad.RightShoulder2 = 255;
+	else if(gGen.stickX < 64){
+		pad.LeftShoulder2 = 255;
+		pad.RightShoulder2 = 255;
+	}else
+		pad.LeftShock = 255;
+}
+
+static void
+ActLookBehind(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickX = gGen.stickX / 2;
+	pad.LeftStickY = gGen.stickY;
+	pad.RightShock = 255;
+}
+
+static void
+ActAim(CControllerState &pad, CMouseControllerState &mouse)
+{
+	pad.RightShoulder1 = gGen.age % 48 < 44 ? 255 : 0; // the game looks for a target when it is pressed
+	pad.LeftShoulder2 = gGen.age % 48 == 20 ? 255 : 0; // next target to the left, right
+	pad.RightShoulder2 = gGen.age % 48 == 36 ? 255 : 0;
+	mouse.x = gGen.mouseX / 2.0f;
+	mouse.y = gGen.mouseY;
+	pad.Square = (gGen.age / 16) % 4 == 1 ? 255 : 0; // zoom in
+	pad.Cross = (gGen.age / 16) % 4 == 3 ? 255 : 0; // zoom out
+	pad.Circle = (gGen.age & 31) == 30 ? 255 : 0;
+}
+
+static void
+ActStick(CControllerState &pad, CMouseControllerState &)
+{
+	pad.RightStickX = FarOut(gGen.stickX);
+	pad.RightStickY = FarOut(gGen.stickY + 64);
+}
+
+static void
+ActDriveBy(CControllerState &pad, CMouseControllerState &)
+{
+	pad.LeftStickX = gGen.stickX / 4;
+	pad.Cross = 255;
+	if((gGen.age / 25 + (gGen.stickX < 0)) & 1)
+		pad.LeftShoulder2 = 255;
+	else
+		pad.RightShoulder2 = 255;
+	pad.Circle = gGen.age % 25 > 4 ? 255 : 0;
+}
+
+// in the order of ACT_IDLE and so on
+typedef void (*InputFunction)(CControllerState &pad, CMouseControllerState &mouse);
+static const InputFunction aActions[NUM_ACTIONS] = { ActIdle, ActMove, ActSprint, ActCamera, ActEnterExit, ActFire, ActJumpBrake, ActTarget, ActReverse, ActWeapon, ActCameraMode,
+	ActLook, ActLookBehind, ActAim, ActStick, ActDriveBy };
+
+static void
+GenNothing(CControllerState&, CMouseControllerState&)
+{
+}
+
+static void
+GenMishapFrame(CControllerState &pad, CMouseControllerState&)
+{
+	SteerMishap(pad);
+}
+
+static void
+GenWalkFrame(CControllerState&, CMouseControllerState &mouse)
+{
+	GenKeyWalkFrame(mouse);
+}
+
+static void
+GenDebugFrame(CControllerState&, CMouseControllerState &mouse)
+{
+	GenDebugMenuFrame(mouse);
+}
+
+static void
+GenOnlyMenuFrame(CControllerState &pad, CMouseControllerState&)
+{
+	GenMenuFrame(pad);
+}
+
+static void
+GenRarePagesFrame(CControllerState &pad, CMouseControllerState&)
+{
+	GenRareFrame(pad);
+}
+
+// what the words of a scenario put in the place of the random actions
+static InputFunction
+FindOtherInput(void)
+{
+	static const struct { const bool *flag; InputFunction input; } others[] = {
+		{ &gIdle, GenNothing },
+		{ &gScene, GenNothing },
+		{ &gMenuMode, GenOnlyMenuFrame },
+		{ &gMenuKeys, GenMenuKeysFrame },
+		{ &gKeyWalk, GenWalkFrame },
+		{ &gMessages, GenNothing },
+		{ &gDebugMenu, GenDebugFrame },
+		{ &gSky, GenNothing },
+		{ &gGarageKinds, GenNothing },
+		{ &gMishaps, GenMishapFrame },
+		{ &gTour, GenTourFrame },
+		{ &gMenuRare, GenRarePagesFrame }
+	};
+	for(int32 i = 0; i < ARRAY_SIZE(others); i++)
+		if(*others[i].flag)
+			return others[i].input;
+	return nil;
+}
+
 void
 GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
 	pad.Clear();
 	mouse.Clear();
-	if(gIdle || gScene)
-		return;
-	if(gMenuMode){
-		GenMenuFrame(pad);
-		return;
-	}
-	if(gMenuKeys){
-		GenMenuKeysFrame(pad, mouse);
-		return;
-	}
-	if(gKeyWalk){
-		GenKeyWalkFrame(mouse);
-		return;
-	}
-	if(gTour){
-		GenTourFrame(pad, mouse);
-		return;
-	}
-	if(gMenuRare){
-		GenRareFrame(pad);
+	InputFunction other = FindOtherInput();
+	if(other){
+		other(pad, mouse);
 		return;
 	}
 
 	if(gGen.remaining <= 0)
 		GenNewSegment();
 	gGen.remaining--;
-	bool tap = gGen.age < 2;
 	gGen.age++;
-
-	switch(gGen.action){
-	case ACT_IDLE:
-		break;
-	case ACT_MOVE:
-		pad.LeftStickX = gGen.stickX;
-		pad.LeftStickY = gGen.stickY;
-		break;
-	case ACT_SPRINT:
-		pad.LeftStickX = gGen.stickX / 4;
-		pad.LeftStickY = -128;
-		pad.Cross = 255;
-		break;
-	case ACT_CAMERA:
-		mouse.x = gGen.mouseX;
-		mouse.y = gGen.mouseY;
-		break;
-	case ACT_ENTER_EXIT:
-		if(tap)
-			pad.Triangle = 255;
-		break;
-	case ACT_FIRE:
-		pad.LeftStickX = gGen.stickX / 2;
-		pad.Circle = 255;
-		mouse.LMB = true;
-		break;
-	case ACT_JUMP_BRAKE:
-		pad.LeftStickY = gGen.stickY;
-		pad.Square = tap ? 255 : 0;
-		break;
-	case ACT_TARGET:
-		pad.RightShoulder1 = 255;
-		pad.Circle = (gGen.age & 8) ? 255 : 0;
-		break;
-	case ACT_REVERSE:
-		pad.LeftStickX = gGen.stickX;
-		pad.LeftStickY = 128;
-		pad.Square = 255;
-		break;
-	case ACT_WEAPON:
-		if(tap)
-			mouse.WHEELUP = true;
-		break;
-	case ACT_CAMERA_MODE:
-		pad.LeftStickX = gGen.stickX;
-		pad.LeftStickY = gGen.stickY;
-		if(tap)
-			pad.Select = 255;
-		break;
-	case ACT_LOOK:
-		// the stick value picks the variant, so it stays fixed for the whole segment
-		pad.LeftStickY = gGen.stickY;
-		if(gGen.stickX < -64)
-			pad.LeftShoulder2 = 255;
-		else if(gGen.stickX < 0)
-			pad.RightShoulder2 = 255;
-		else if(gGen.stickX < 64){
-			pad.LeftShoulder2 = 255;
-			pad.RightShoulder2 = 255;
-		}else
-			pad.LeftShock = 255;
-		break;
-	case ACT_LOOK_BEHIND:
-		pad.LeftStickX = gGen.stickX / 2;
-		pad.LeftStickY = gGen.stickY;
-		pad.RightShock = 255;
-		break;
-	case ACT_AIM:
-		pad.RightShoulder1 = gGen.age % 48 < 44 ? 255 : 0; // the game looks for a target when it is pressed
-		pad.LeftShoulder2 = gGen.age % 48 == 20 ? 255 : 0; // next target to the left, right
-		pad.RightShoulder2 = gGen.age % 48 == 36 ? 255 : 0;
-		mouse.x = gGen.mouseX / 2.0f;
-		mouse.y = gGen.mouseY;
-		pad.Square = (gGen.age / 16) % 4 == 1 ? 255 : 0; // zoom in
-		pad.Cross = (gGen.age / 16) % 4 == 3 ? 255 : 0; // zoom out
-		pad.Circle = (gGen.age & 31) == 30 ? 255 : 0;
-		break;
-	case ACT_STICK:
-		pad.RightStickX = FarOut(gGen.stickX);
-		pad.RightStickY = FarOut(gGen.stickY + 64);
-		break;
-	case ACT_DRIVEBY:
-		pad.LeftStickX = gGen.stickX / 4;
-		pad.Cross = 255;
-		if((gGen.age / 25 + (gGen.stickX < 0)) & 1)
-			pad.LeftShoulder2 = 255;
-		else
-			pad.RightShoulder2 = 255;
-		pad.Circle = gGen.age % 25 > 4 ? 255 : 0;
-		break;
-	}
+	aActions[gGen.action](pad, mouse);
 	HoldLookBehind(pad, mouse);
 	HoldAmbulance(pad, mouse);
 	HoldForDoorOrStrike(pad, mouse);

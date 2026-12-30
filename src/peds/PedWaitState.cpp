@@ -154,12 +154,110 @@ StartLookingAtRoad(CPed *ped, void *time)
 		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2000,5000);
 }
 
+static void
+StartWaitingAtWall(CPed *ped)
+{
+	ped->m_headingRate = 2.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 16.0f);
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
+
+	GiveUpCarToSeek(ped);
+}
+
+static void
+StartToTurnAround(CPed *ped)
+{
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_TURN180, 4.0f);
+	animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+	animAssoc->SetDeleteCallback(CPed::RestoreHeadingRateCB, ped);
+}
+
+static void
+StartThreatenedAnim(CPed *ped, AnimationId waitAnim, void *time)
+{
+	ped->m_headingRate = 0.0f;
+	SetWaitTimer(ped, time);
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
+	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
+}
+
+static void
+StartWaitAnim(CPed *ped, AnimationId waitAnim, void *time)
+{
+	SetWaitTimer(ped, time);
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
+	animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	animAssoc->SetDeleteCallback(CPed::FinishedWaitCB, ped);
+}
+
+static void
+StartSurprise(CPed *ped)
+{
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 4.0f);
+	animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+}
+
+static void
+StartDoublingBack(CPed *ped)
+{
+	ped->m_headingRate = 0.0f;
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3500;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
+#ifdef FIX_BUGS
+	animAssoc->SetFinishCallback(CPed::RestoreHeadingRateCB, ped);
+#endif
+}
+
+static void
+StartWaitingForLights(CPed *ped)
+{
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
+static void
+StartWaitingToCross(CPed *ped)
+{
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
+}
+
+static void
+StartBeingStuck(CPed *ped)
+{
+	StandStillWithAnim(ped, 5000, ANIM_STD_IDLE_TIRED);
+
+	GiveUpCarToSeek(ped);
+}
+
+static void
+EndWaitState(CPed *ped)
+{
+	ped->m_nWaitState = WAITSTATE_FALSE;
+	ped->RestoreHeadingRate();
+}
+
+static void
+TakeAnimIfNone(AnimationId &anim, AnimationId otherwise)
+{
+	if (anim == ANIM_STD_NUM)
+		anim = otherwise;
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
 	AnimationId waitAnim = ANIM_STD_NUM;
-	CAnimBlendAssociation *animAssoc;
-
 	if (!IsPedInControl())
 		return;
 
@@ -168,12 +266,10 @@ CPed::SetWaitState(eWaitState state, void *time)
 
 	switch (state) {
 		case WAITSTATE_TRAFFIC_LIGHTS:
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 500;
-			SetMoveState(PEDMOVE_STILL);
+			StartWaitingForLights(this);
 			break;
 		case WAITSTATE_CROSS_ROAD:
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 1000;
-			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
+			StartWaitingToCross(this);
 			break;
 		case WAITSTATE_CROSS_ROAD_LOOK:
 			StartLookingAtRoad(this, time);
@@ -185,40 +281,19 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_FACEOFF_GANG:
 			break;
 		case WAITSTATE_DOUBLEBACK:
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 3500;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_HBHB, 4.0f);
-#ifdef FIX_BUGS
-			animAssoc->SetFinishCallback(RestoreHeadingRateCB, this);
-#endif
+			StartDoublingBack(this);
 			break;
 		case WAITSTATE_HITWALL:
-			m_headingRate = 2.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 16.0f);
-			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
-
-			GiveUpCarToSeek(this);
+			StartWaitingAtWall(this);
 			break;
 		case WAITSTATE_TURN180:
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 5000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_TURN180, 4.0f);
-			animAssoc->SetFinishCallback(FinishedWaitCB, this);
-			animAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
+			StartToTurnAround(this);
 			break;
 		case WAITSTATE_SURPRISE:
-			m_headingRate = 0.0f;
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_WALL, 4.0f);
-			animAssoc->SetFinishCallback(FinishedWaitCB, this);
+			StartSurprise(this);
 			break;
 		case WAITSTATE_STUCK:
-			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_TIRED);
-
-			GiveUpCarToSeek(this);
+			StartBeingStuck(this);
 			break;
 		case WAITSTATE_LOOK_ABOUT:
 			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_HBHB);
@@ -227,38 +302,24 @@ CPed::SetWaitState(eWaitState state, void *time)
 		case WAITSTATE_PLAYANIM_COWER:
 			waitAnim = ANIM_STD_HANDSCOWER;
 		case WAITSTATE_PLAYANIM_HANDSUP:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_HANDSUP;
+			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSUP);
 		case WAITSTATE_PLAYANIM_HANDSCOWER:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_HANDSCOWER;
-			m_headingRate = 0.0f;
-			SetWaitTimer(this, time);
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
-			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
+			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSCOWER);
+			StartThreatenedAnim(this, waitAnim, time);
 			break;
 		case WAITSTATE_PLAYANIM_DUCK:
 			waitAnim = ANIM_STD_DUCK_DOWN;
 		case WAITSTATE_PLAYANIM_TAXI:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_HAILTAXI;
+			TakeAnimIfNone(waitAnim, ANIM_STD_HAILTAXI);
 		case WAITSTATE_PLAYANIM_CHAT:
-			if (waitAnim == ANIM_STD_NUM)
-				waitAnim = ANIM_STD_CHAT;
-			SetWaitTimer(this, time);
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, waitAnim, 4.0f);
-			animAssoc->flags &= ~ASSOC_FADEOUTWHENDONE;
-			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			animAssoc->SetDeleteCallback(FinishedWaitCB, this);
+			TakeAnimIfNone(waitAnim, ANIM_STD_CHAT);
+			StartWaitAnim(this, waitAnim, time);
 			break;
 		case WAITSTATE_FINISH_FLEE:
 			StandStillWithAnim(this, 2500, ANIM_STD_IDLE_TIRED);
 			break;
 		default:
-			m_nWaitState = WAITSTATE_FALSE;
-			RestoreHeadingRate();
+			EndWaitState(this);
 			return;
 	}
 	m_nWaitState = state;
@@ -526,16 +587,81 @@ LookAtTaxi(CPed *ped)
 }
 #endif
 
+static void
+PlayRandomStuckAnim(CPed *ped)
+{
+	AnimationId animToPlay;
+
+	animToPlay = GetRandomStuckAnim();
+
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
+
+	if (animToPlay == ANIM_STD_TURN180)
+		animAssoc->SetFinishCallback(CPed::FinishedWaitCB, ped);
+
+	ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(1500, 5000);
+}
+
+static CAnimBlendAssociation*
+FindStuckAnim(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE_TIRED);
+
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_TURN180);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_XPRESS_SCRATCH);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_ROADCROSS);
+	return animAssoc;
+}
+
+static void
+EndStuckAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc->IsPartial()) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	} else {
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 4.0f);
+	}
+}
+
+// returns true when the ped has turned around
+static bool
+WaitWhileStuck(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_nWaitTimer)
+		return false;
+
+	animAssoc = FindStuckAnim(ped);
+
+	if (animAssoc) {
+		EndStuckAnim(ped, animAssoc);
+
+		if (animAssoc->animId == ANIM_STD_TURN180) {
+			ped->m_fRotationCur = CGeneral::LimitRadianAngle(PI + ped->m_fRotationCur);
+			ped->m_nWaitState = WAITSTATE_FALSE;
+			ped->SetMoveState(PEDMOVE_WALK);
+			ped->m_nStoredMoveState = PEDMOVE_NONE;
+			ped->m_panicCounter = 0;
+			return true;
+		}
+	}
+
+	PlayRandomStuckAnim(ped);
+	return false;
+}
+
 void
 CPed::Wait(void)
 {
 	AnimationId mustHaveAnim = ANIM_STD_NUM;
-	CAnimBlendAssociation *animAssoc;
-	CPed *pedWeLook;
-
 	if (DyingOrDead()) {
-		m_nWaitState = WAITSTATE_FALSE;
-		RestoreHeadingRate();
+		EndWaitState(this);
 		return;
 	}
 
@@ -570,47 +696,8 @@ CPed::Wait(void)
 			break;
 
 		case WAITSTATE_STUCK:
-			if (CTimer::GetTimeInMilliseconds() <= m_nWaitTimer)
-				break;
-
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-
-			if (!animAssoc)
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_TURN180);
-			if (!animAssoc)
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
-			if (!animAssoc)
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
-
-			if (animAssoc) {
-				if (animAssoc->IsPartial()) {
-					animAssoc->blendDelta = -8.0f;
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				} else {
-					animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-					CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
-				}
-
-				if (animAssoc->animId == ANIM_STD_TURN180) {
-					m_fRotationCur = CGeneral::LimitRadianAngle(PI + m_fRotationCur);
-					m_nWaitState = WAITSTATE_FALSE;
-					SetMoveState(PEDMOVE_WALK);
-					m_nStoredMoveState = PEDMOVE_NONE;
-					m_panicCounter = 0;
-					return;
-				}
-			}
-
-			AnimationId animToPlay;
-
-			animToPlay = GetRandomStuckAnim();
-
-			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
-
-			if (animToPlay == ANIM_STD_TURN180)
-				animAssoc->SetFinishCallback(FinishedWaitCB, this);
-
-			m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(1500, 5000);
+			if (WaitWhileStuck(this))
+				return;
 			break;
 
 		case WAITSTATE_LOOK_ABOUT:
@@ -621,8 +708,7 @@ CPed::Wait(void)
 			mustHaveAnim = ANIM_STD_HANDSUP;
 			
 		case WAITSTATE_PLAYANIM_HANDSCOWER:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_HANDSCOWER;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HANDSCOWER);
 
 			WaitWhileThreatened(this, mustHaveAnim);
 			break;
@@ -630,16 +716,13 @@ CPed::Wait(void)
 			mustHaveAnim = ANIM_STD_HANDSCOWER;
 
 		case WAITSTATE_PLAYANIM_DUCK:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_DUCK_DOWN;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_DUCK_DOWN);
 
 		case WAITSTATE_PLAYANIM_TAXI:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_HAILTAXI;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HAILTAXI);
 
 		case WAITSTATE_PLAYANIM_CHAT:
-			if (mustHaveAnim == ANIM_STD_NUM)
-				mustHaveAnim = ANIM_STD_CHAT;
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_CHAT);
 
 			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
 				EndWaitWithAnim(this, mustHaveAnim);

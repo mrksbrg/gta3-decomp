@@ -38,6 +38,52 @@ static uint8 fakeSPR[16*1024];
 #endif
 #endif
 
+#ifndef VU_COLLISION
+static void
+TransformSpheres(const CColModel &model, const CMatrix &matrix, CColSphere *spheres)
+{
+	for(int i = 0; i < model.numSpheres; i++){
+		CColSphere &s = model.spheres[i];
+		spheres[i].Set(s.radius, matrix * s.center, s.surface, s.piece);
+	}
+}
+#endif
+
+#ifndef VU_COLLISION
+static void
+TransformLines(const CColModel &model, const CMatrix &matrix, CColLine *lines)
+{
+	for(int i = 0; i < model.numLines; i++)
+		lines[i].Set(matrix * model.lines[i].p0, matrix * model.lines[i].p1);
+}
+#endif
+
+#ifndef VU_COLLISION
+static void
+FindBoxesInSphere(CColModel &modelB, const CColSphere &bsphereAB, int *aBoxIndicesB, int &numBoxesB)
+{
+	for(int i = 0; i < modelB.numBoxes; i++)
+		if(CCollision::TestSphereBox(bsphereAB, modelB.boxes[i]))
+			aBoxIndicesB[numBoxesB++] = i;
+}
+#endif
+
+#ifndef VU_COLLISION
+static void
+FindTrianglesInSphere(CColModel &modelB, const CColSphere &bsphereAB, int *aTriangleIndicesB, int &numTrianglesB)
+{
+	for(int i = 0; i < modelB.numTriangles; i++)
+		if(CCollision::TestSphereTriangle(bsphereAB, modelB.vertices, modelB.triangles[i], modelB.trianglePlanes[i]))
+			aTriangleIndicesB[numTrianglesB++] = i;
+}
+#endif
+
+static bool
+HasNoVolumeNearby(int numSpheresB, int numBoxesB, int numTrianglesB)
+{
+	return numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0;
+}
+
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -145,7 +191,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			aTriangleIndicesB[numTrianglesB++] = i-1;
 	}
 	// No collision
-	if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0)
+	if(HasNoVolumeNearby(numSpheresB, numBoxesB, numTrianglesB))
 		return 0;
 
 	// We now have the collision volumes in A and B that are worth processing.
@@ -385,12 +431,8 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	matBA *= matrixB;
 
 	// transform modelA's spheres and lines to B space
-	for(i = 0; i < modelA.numSpheres; i++){
-		CColSphere &s = modelA.spheres[i];
-		aSpheresA[i].Set(s.radius, matAB * s.center, s.surface, s.piece);
-	}
-	for(i = 0; i < modelA.numLines; i++)
-		aLinesA[i].Set(matAB * modelA.lines[i].p0, matAB * modelA.lines[i].p1);
+	TransformSpheres(modelA, matAB, aSpheresA);
+	TransformLines(modelA, matAB, aLinesA);
 
 	// Test them against model B's bounding volumes
 	int numSpheresA = 0;
@@ -415,18 +457,14 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 		if(TestSphereBox(s, modelA.boundingBox))
 			aSphereIndicesB[numSpheresB++] = i;
 	}
-	for(i = 0; i < modelB.numBoxes; i++)
-		if(TestSphereBox(bsphereAB, modelB.boxes[i]))
-			aBoxIndicesB[numBoxesB++] = i;
+	FindBoxesInSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
-	for(i = 0; i < modelB.numTriangles; i++)
-		if(TestSphereTriangle(bsphereAB, modelB.vertices, modelB.triangles[i], modelB.trianglePlanes[i]))
-			aTriangleIndicesB[numTrianglesB++] = i;
+	FindTrianglesInSphere(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
 	assert(numSpheresB <= MAXNUMSPHERES);
 	assert(numBoxesB <= MAXNUMBOXES);
 	assert(numTrianglesB <= MAXNUMTRIS);
 	// No collision
-	if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0)
+	if(HasNoVolumeNearby(numSpheresB, numBoxesB, numTrianglesB))
 		return 0;
 
 	// We now have the collision volumes in A and B that are worth processing.

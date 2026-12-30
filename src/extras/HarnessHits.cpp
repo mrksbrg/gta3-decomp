@@ -27,10 +27,7 @@ ThrowCar(CVector pos, CVector speed, float heading, float pitch)
 	gRam->SetOrientation(pitch, 0.0f, heading);
 	gRam->SetStatus(STATUS_ABANDONED);
 	gRam->m_fHealth = 1000.0f;
-	if(gRam->GetIsStatic()){
-		gRam->SetIsStatic(false);
-		gRam->AddToMovingList();
-	}
+	SetMoving(gRam);
 	gRam->SetMoveSpeed(speed);
 	return true;
 }
@@ -41,6 +38,12 @@ HeadingOf(const CVector &dir)
 	return Atan2(-dir.x, dir.y);
 }
 
+static bool
+IsTrainThatMoves(CVehicle *veh)
+{
+	return veh->IsTrain() && veh->GetStatus() == STATUS_TRAIN_MOVING && ((CTrain*)veh)->m_bIsFirstWagon;
+}
+
 static CVehicle*
 FindMovingTrain(void)
 {
@@ -49,7 +52,7 @@ FindMovingTrain(void)
 	float best = 100000.0f;
 	for(int32 i = 0; i < pool->GetSize(); i++){
 		CVehicle *veh = pool->GetSlot(i);
-		if(veh == nil || !veh->IsTrain() || veh->GetStatus() != STATUS_TRAIN_MOVING || !((CTrain*)veh)->m_bIsFirstWagon)
+		if(veh == nil || !IsTrainThatMoves(veh))
 			continue;
 		float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
 		if(dist < best){
@@ -78,27 +81,23 @@ HitPedWithTrain(void)
 	return ped != nil;
 }
 
-static bool
-HitPedWithCar(CPlayerPed *player, int32 kind)
+static CPed*
+AddPedInFront(CPlayerPed *player)
 {
-	if(gRam) // out of the way of the next ped
-		gRam->Teleport(PlaceAround(player, 25.0f, PI) + CVector(0.0f, 0.0f, 5.0f));
 	CPed *ped = nil;
 	for(int32 i = 0; i < 12 && ped == nil; i++)
 		ped = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 7.0f + i%3*2.0f, (i&1 ? -0.3f : 0.3f)*(i/2)));
-	if(ped == nil)
-		return false;
+	return ped;
+}
+
+static bool
+ThrowCarAt(CPed *ped, CPlayerPed *player, int32 kind)
+{
 	CVector fwd = player->GetForward();
 	CVector right = player->GetRight();
 	CVector size = CModelInfo::GetColModel(MI_TAXI)->boundingBox.max;
 	float heading = HeadingOf(fwd);
-	WatchPed(ped);
 	CVector pos = ped->GetPosition() - CVector(0.0f, 0.0f, 0.3f);
-	if(kind == 1 || kind == 2){
-		// faces the side of the car, or turns its back to it: only then does the game look at the arm
-		ped->m_fRotationCur = ped->m_fRotationDest = HeadingOf(gRunOverNo & 1 ? right : -1.0f*right);
-		ped->SetHeading(ped->m_fRotationCur);
-	}
 	switch(kind){
 	case 0: return ThrowCar(pos - fwd*(size.y + 0.9f) + CVector(0.0f, 0.0f, 0.3f), fwd*0.6f, heading, 0.25f);
 	case 1: return ThrowCar(pos - right*(size.x + 0.7f), fwd*0.1f + right*0.7f, heading, 0.0f);
@@ -107,18 +106,35 @@ HitPedWithCar(CPlayerPed *player, int32 kind)
 	}
 }
 
+static bool
+HitPedWithCar(CPlayerPed *player, int32 kind)
+{
+	if(gRam) // out of the way of the next ped
+		gRam->Teleport(PlaceAround(player, 25.0f, PI) + CVector(0.0f, 0.0f, 5.0f));
+	CPed *ped = AddPedInFront(player);
+	if(ped == nil)
+		return false;
+	WatchPed(ped);
+	if(kind == 1 || kind == 2){
+		// faces the side of the car, or turns its back to it: only then does the game look at the arm
+		CVector right = player->GetRight();
+		ped->m_fRotationCur = ped->m_fRotationDest = HeadingOf(gRunOverNo & 1 ? right : -1.0f*right);
+		ped->SetHeading(ped->m_fRotationCur);
+	}
+	return ThrowCarAt(ped, player, kind);
+}
+
 void
 UpdateRunOver(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || !player->IsPedInControl() || gFrame % 60 != 0)
+	CPlayerPed *player = PlayerOnFoot(60);
+	if(player == nil || !player->IsPedInControl())
 		return;
 	// more from the sides: which arm is hit shows in one of four deaths only
 	static const int32 kinds[] = { 0, 1, 2, 4, 1, 2, 3, 1, 2, 4 };
 	int32 kind = kinds[gRunOverNo++ % ARRAY_SIZE(kinds)];
 	bool ok = kind == 4 ? HitPedWithTrain() : HitPedWithCar(player, kind);
-	if(gTrace)
-		fprintf(gTrace, "# runover %d at frame %d: %s\n", kind, gFrame, ok ? "ok" : "no room");
+	WriteTurn("runover", kind, ok);
 }
 
 extern const Smash aSmashes[] = {
@@ -157,21 +173,26 @@ PlaceObjectToSmash(const Smash &smash, CVector pos)
 	return true;
 }
 
+static bool
+ThrowCarAtSmashed(CPlayerPed *player)
+{
+	CVector right = player->GetRight();
+	float gap = CModelInfo::GetColModel(MI_TAXI)->boundingBox.max.y + 1.5f;
+	CVector pos = gSmashed->GetPosition() - right*gap;
+	pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, nil) + 0.8f;
+	return ThrowCar(pos, right*0.7f, HeadingOf(right), 0.0f);
+}
+
 void
 UpdateSmash(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || !player->IsPedInControl() || gFrame % 40 != 0)
+	CPlayerPed *player = PlayerOnFoot(40);
+	if(player == nil || !player->IsPedInControl())
 		return;
 	const Smash &smash = aSmashes[gSmashNo++ % ARRAY_SIZE(aSmashes)];
 	bool ok = smash.again ? gSmashed != nil : PlaceObjectToSmash(smash, PlaceAround(player, 9.0f, 0.0f));
-	if(ok){
-		CVector right = player->GetRight();
-		float gap = CModelInfo::GetColModel(MI_TAXI)->boundingBox.max.y + 1.5f;
-		CVector pos = gSmashed->GetPosition() - right*gap;
-		pos.z = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, nil) + 0.8f;
-		ok = ThrowCar(pos, right*0.7f, HeadingOf(right), 0.0f);
-	}
+	if(ok)
+		ok = ThrowCarAtSmashed(player);
 	if(gTrace)
 		fprintf(gTrace, "# smash %s %d at frame %d: %s\n", smash.name, smash.effect, gFrame, ok ? "ok" : "no room");
 }
@@ -194,27 +215,37 @@ ShootAt(CPlayerPed *player, CEntity *target)
 	CBulletInfo::AddBullet(player, WEAPONTYPE_SNIPERRIFLE, from, dir*8.0f);
 }
 
+static CEntity*
+SpawnShotPed(CPlayerPed *player)
+{
+	gShotPed = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 6.0f, 0.0f));
+	if(gShotPed)
+		gShotPed->RegisterReference((CEntity**)&gShotPed);
+	WatchPed(gShotPed);
+	return gShotPed;
+}
+
+static CEntity*
+FindBulletTarget(CPlayerPed *player)
+{
+	switch(gFrame / 40 % 4){
+	case 0: return SpawnShotPed(player);
+	case 1: return SpawnParkedCar(MI_IDAHO, PlaceAround(player, 9.0f, 0.4f));
+	case 3: return gShotPed; // dead by now
+	default:
+		if(PlaceObjectToSmash(aSmashes[gFrame / 160 % 2 ? 2 : ARRAY_SIZE(aSmashes) - 1], PlaceAround(player, 5.0f, -0.4f)))
+			return gSmashed;
+		return nil;
+	}
+}
+
 void
 UpdateBullets(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % 40 != 0)
+	CPlayerPed *player = PlayerOnFoot(40);
+	if(player == nil)
 		return;
-	CEntity *target = nil;
-	switch(gFrame / 40 % 4){
-	case 0:
-		target = gShotPed = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 6.0f, 0.0f));
-		if(gShotPed)
-			gShotPed->RegisterReference((CEntity**)&gShotPed);
-		WatchPed(gShotPed);
-		break;
-	case 1: target = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 9.0f, 0.4f)); break;
-	case 3: target = gShotPed; break; // dead by now
-	case 2:
-		if(PlaceObjectToSmash(aSmashes[gFrame / 160 % 2 ? 2 : ARRAY_SIZE(aSmashes) - 1], PlaceAround(player, 5.0f, -0.4f)))
-			target = gSmashed;
-		break;
-	}
+	CEntity *target = FindBulletTarget(player);
 	if(target)
 		ShootAt(player, target);
 }
@@ -244,189 +275,272 @@ ShootWith(eWeaponType type, CEntity *target, const CVector &offset)
 	return fired;
 }
 
+static void
+SpawnGunman(CPlayerPed *player)
+{
+	// of another type than the dead ped: bullets do nothing between two peds of the same type
+	gGunman = SpawnPed(PEDTYPE_CRIMINAL, MI_MALE01, PlaceAround(player, 4.0f, HALFPI));
+	if(gGunman){
+		gGunman->CharCreatedBy = MISSION_CHAR;
+		gGunman->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
+		gGunman->RegisterReference((CEntity**)&gGunman);
+	}
+}
+
+static void
+SpawnDeadPed(CPlayerPed *player, int32 cycle)
+{
+	gDeadPed = nil;
+	for(int32 i = 0; i < 8 && gDeadPed == nil; i++)
+		gDeadPed = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 5.0f + i/4*2.0f, i*HALFPI + 0.5f));
+	WatchPed(gDeadPed);
+	if(gDeadPed){
+		gDeadPed->RegisterReference((CEntity**)&gDeadPed);
+		// a pistol lets it fall on its face, a shotgun from the front on its back
+		gDeadPed->InflictDamage(gGunman, cycle & 1 ? WEAPONTYPE_SHOTGUN : WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
+	}
+}
+
+static void
+WriteShot(const char *what, bool fired)
+{
+	if(gTrace)
+		fprintf(gTrace, "# shot at %s at frame %d: %d\n", what, gFrame, fired);
+}
+
+static void
+ShootDeadPed(void)
+{
+	const char *what = gDeadPed->Dead() ? "the dead ped" : "the dying ped";
+	WriteShot(what, ShootWith(WEAPONTYPE_COLT45, gDeadPed, CVector(1.0f, 0.5f, 2.0f)));
+}
+
+static void
+ShootObject(CPlayerPed *player)
+{
+	if(PlaceObjectToSmash(aSmashes[2], PlaceAround(player, 6.0f, 0.0f)) && gSmashed)
+		WriteShot("an object", ShootWith(WEAPONTYPE_SHOTGUN, gSmashed, CVector(2.0f, 1.0f, 0.0f)));
+}
+
+static bool
+IsTimeForShot(int32 step)
+{
+	enum { SHOTS_FROM = 120 };
+	return step >= SHOTS_FROM && step % 20 == 0;
+}
+
+enum { SHOTS_CYCLE = 200, SHOTS_OBJECT = 40 };
+
+static void
+LetGunmanShoot(CPlayerPed *player, int32 step)
+{
+	if(step == 0)
+		SpawnDeadPed(player, gFrame / SHOTS_CYCLE);
+	else if(step == SHOTS_OBJECT)
+		ShootObject(player);
+	else if(IsTimeForShot(step) && gDeadPed)
+		ShootDeadPed();
+}
+
 void
 UpdateShots(void)
 {
-	enum { CYCLE = 200, SHOTS_FROM = 120, OBJECT = 40 };
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle)
+	CPlayerPed *player = PlayerOnFoot();
+	if(player == nil)
 		return;
-	int32 step = gFrame % CYCLE;
-	if(gGunman == nil && step == 0){
-		// of another type than the dead ped: bullets do nothing between two peds of the same type
-		gGunman = SpawnPed(PEDTYPE_CRIMINAL, MI_MALE01, PlaceAround(player, 4.0f, HALFPI));
-		if(gGunman){
-			gGunman->CharCreatedBy = MISSION_CHAR;
-			gGunman->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-			gGunman->RegisterReference((CEntity**)&gGunman);
-		}
-	}
-	if(gGunman == nil)
-		return;
-	const char *what = nil;
-	bool fired = false;
-	if(step == 0){
-		gDeadPed = nil;
-		for(int32 i = 0; i < 8 && gDeadPed == nil; i++)
-			gDeadPed = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 5.0f + i/4*2.0f, i*HALFPI + 0.5f));
-		WatchPed(gDeadPed);
-		if(gDeadPed){
-			gDeadPed->RegisterReference((CEntity**)&gDeadPed);
-			// a pistol lets it fall on its face, a shotgun from the front on its back
-			gDeadPed->InflictDamage(gGunman, gFrame / CYCLE & 1 ? WEAPONTYPE_SHOTGUN : WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
-		}
-	}else if(step >= SHOTS_FROM && step % 20 == 0 && gDeadPed){
-		what = gDeadPed->Dead() ? "the dead ped" : "the dying ped";
-		fired = ShootWith(WEAPONTYPE_COLT45, gDeadPed, CVector(1.0f, 0.5f, 2.0f));
-	}else if(step == OBJECT){
-		if(PlaceObjectToSmash(aSmashes[2], PlaceAround(player, 6.0f, 0.0f)) && gSmashed){
-			what = "an object";
-			fired = ShootWith(WEAPONTYPE_SHOTGUN, gSmashed, CVector(2.0f, 1.0f, 0.0f));
-		}
-	}
-	if(gTrace && what)
-		fprintf(gTrace, "# shot at %s at frame %d: %d\n", what, gFrame, fired);
+	int32 step = gFrame % SHOTS_CYCLE;
+	if(step == 0 && gGunman == nil)
+		SpawnGunman(player);
+	if(gGunman)
+		LetGunmanShoot(player, step);
 }
 
 // "rub": loose objects are thrown past a ped, so that they scrape along it, and a ped is pushed along
 // loose objects. "meet": two mission peds walk towards each other, or one towards one that stands.
 bool gRub, gMeet, gSigns, gEffects, gGlass, gOnlook, gFollow, gScrape, gErrand, gAttack;
 
+static bool
+RubAlong(CPlayerPed *player, CPed *ped, int32 turn)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	CVector fwd = player->GetForward();
+	CVector right = player->GetRight();
+	float side = turn & 1 ? 0.35f : -0.35f;
+	if(!PlaceObjectToSmash(bin, ped->GetPosition() - fwd*1.5f + right*side) || gSmashed == nil)
+		return false;
+	SetMoving(gSmashed);
+	if(turn & 2)
+		ped->SetMoveSpeed(-0.3f*fwd);
+	else
+		gSmashed->SetMoveSpeed(0.4f*fwd + CVector(0.0f, 0.0f, 0.05f));
+	return true;
+}
+
 void
 UpdateRub(void)
 {
-	static const Smash bin = { "wastebin", 0, false };
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % 40 != 0)
+	CPlayerPed *player = PlayerOnFoot(40);
+	if(player == nil)
 		return;
 	int32 turn = gFrame / 40;
 	CPed *ped = AddPedAt(PlaceAround(player, 5.0f, (turn & 3)*HALFPI));
-	bool ok = false;
-	if(ped){
-		CVector fwd = player->GetForward();
-		CVector right = player->GetRight();
-		float side = turn & 1 ? 0.35f : -0.35f;
-		ok = PlaceObjectToSmash(bin, ped->GetPosition() - fwd*1.5f + right*side) && gSmashed;
-		if(ok){
-			if(((CObject*)gSmashed)->GetIsStatic()){
-				((CObject*)gSmashed)->SetIsStatic(false);
-				((CObject*)gSmashed)->AddToMovingList();
-			}
-			if(turn & 2)
-				ped->SetMoveSpeed(-0.3f*fwd);
-			else
-				((CObject*)gSmashed)->SetMoveSpeed(0.4f*fwd + CVector(0.0f, 0.0f, 0.05f));
-		}
-	}
-	if(gTrace)
-		fprintf(gTrace, "# rub %d at frame %d: %s\n", turn & 3, gFrame, ok ? "ok" : "no room");
+	WriteTurn("rub", turn & 3, ped && RubAlong(player, ped, turn));
+}
+
+static void
+LetPedsMeet(CPed *a, CPed *b, const CVector &along, bool bothWalk)
+{
+	a->CharCreatedBy = b->CharCreatedBy = MISSION_CHAR;
+	a->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, a->GetPosition() + along*8.0f);
+	if(bothWalk)
+		b->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, b->GetPosition() - along*8.0f);
+	else
+		b->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
 }
 
 void
 UpdateMeet(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % 120 != 0)
+	CPlayerPed *player = PlayerOnFoot(120);
+	if(player == nil)
 		return;
 	int32 turn = gFrame / 120;
 	CVector mid = PlaceAround(player, 6.0f, (turn & 3)*HALFPI);
 	CVector along = player->GetRight()*1.5f;
 	CPed *a = AddPedAt(mid - along);
 	CPed *b = AddPedAt(mid + along);
-	if(a && b){
-		a->CharCreatedBy = b->CharCreatedBy = MISSION_CHAR;
-		a->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, a->GetPosition() + along*8.0f);
-		if(turn & 1)
-			b->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, b->GetPosition() - along*8.0f);
-		else
-			b->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-	}
-	if(gTrace)
-		fprintf(gTrace, "# meet %d at frame %d: %s\n", turn & 1, gFrame, a && b ? "ok" : "no room");
+	bool ok = a && b;
+	if(ok)
+		LetPedsMeet(a, b, along, turn & 1);
+	WriteTurn("meet", turn & 1, ok);
 }
 
 // "scrape": every 30 frames, in the first 1080 frames, the friction between two peds, a ped and an object,
 // or an object and a ped, when the first moves past the second: with a loose and with a tight limit, and
 // when the second is the faster one.
+struct ScrapePair
+{
+	CPhysical *a, *b;
+};
+
+static ScrapePair
+FindScrapePair(CPlayerPed *player, CPhysical *ped, const CVector &pos, int32 pair)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	CVector beside = pos + player->GetRight()*1.2f;
+	if(pair == 0)
+		return { ped, AddPedAt(beside) };
+	if(ped == nil || !PlaceObjectToSmash(bin, beside))
+		return { nil, nil };
+	SetMoving(gSmashed);
+	if(pair == 1)
+		return { ped, gSmashed };
+	return { gSmashed, ped };
+}
+
+static bool
+Scrape(const ScrapePair &pair, const CVector &fwd, int32 turn)
+{
+	static const float speeds[][2] = { { 0.2f, 0.0f }, { 0.2f, -0.1f }, { 0.05f, 0.2f } };
+	static const float limits[] = { 1000.0f, 0.5f };
+	const float *speed = speeds[turn / 3 % ARRAY_SIZE(speeds)];
+	CPhysical *a = pair.a, *b = pair.b;
+	a->SetMoveSpeed(fwd*speed[0]);
+	b->SetMoveSpeed(fwd*speed[1]);
+	CColPoint point;
+	point.point = (a->GetPosition() + b->GetPosition())*0.5f;
+	point.normal = a->GetPosition() - b->GetPosition();
+	point.normal.Normalise();
+	return a->ApplyFriction(b, limits[turn / 9 % ARRAY_SIZE(limits)], point);
+}
+
 void
 UpdateScrape(void)
 {
-	static const Smash bin = { "wastebin", 0, false };
-	static const float speeds[][2] = { { 0.2f, 0.0f }, { 0.2f, -0.1f }, { 0.05f, 0.2f } };
-	static const float limits[] = { 1000.0f, 0.5f };
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % 30 != 0 || gFrame >= 1080)
+	CPlayerPed *player = PlayerOnFoot(30);
+	if(player == nil || gFrame >= 1080)
 		return;
 	int32 turn = gFrame / 30;
-	int32 pair = turn % 3;
-	const float *speed = speeds[turn / 3 % ARRAY_SIZE(speeds)];
-	float limit = limits[turn / 9 % ARRAY_SIZE(limits)];
-	CVector right = player->GetRight();
-	CVector fwd = player->GetForward();
 	CVector pos = PlaceAround(player, 5.0f, (turn & 3)*HALFPI);
-	CPhysical *a = nil, *b = nil;
-	CPhysical *ped = AddPedAt(pos);
-	if(pair == 0){
-		a = ped;
-		b = AddPedAt(pos + right*1.2f);
-	}else if(ped && PlaceObjectToSmash(bin, pos + right*1.2f) && gSmashed){
-		if(gSmashed->GetIsStatic()){
-			gSmashed->SetIsStatic(false);
-			gSmashed->AddToMovingList();
-		}
-		a = pair == 1 ? ped : gSmashed;
-		b = pair == 1 ? gSmashed : ped;
-	}
+	CPed *ped = AddPedAt(pos);
+	ScrapePair pair = FindScrapePair(player, ped, pos, turn % 3);
+	bool ok = pair.a && pair.b;
 	bool rubbed = false;
-	if(a && b){
-		WatchPed((CPed*)ped);
-		a->SetMoveSpeed(fwd*speed[0]);
-		b->SetMoveSpeed(fwd*speed[1]);
-		CColPoint point;
-		point.point = (a->GetPosition() + b->GetPosition())*0.5f;
-		point.normal = a->GetPosition() - b->GetPosition();
-		point.normal.Normalise();
-		rubbed = a->ApplyFriction(b, limit, point);
+	if(ok){
+		WatchPed(ped);
+		rubbed = Scrape(pair, player->GetForward(), turn);
 	}
 	if(gTrace)
-		fprintf(gTrace, "# scrape %d at frame %d: %s %d\n", turn % 18, gFrame, a && b ? "ok" : "no room", rubbed);
+		fprintf(gTrace, "# scrape %d at frame %d: %s %d\n", turn % 18, gFrame, ok ? "ok" : "no room", rubbed);
 }
 
 // "signs": the signs with running text and the clocks of the city stand in front of the camera, near and
 // far. A sign picks its first message after 16 frames, at random.
-void
-UpdateSigns(void)
+struct SignView
 {
-	enum { SIGN_FRAMES = 60, NUM_SIGNS = 11, NUM_KINDS = 7, NUM_TOWER = 2, NUM_DIGITAL = 3 };
-	if(gFrame % SIGN_FRAMES != 0)
-		return;
+	CVector cam, fwd, right;
+};
+
+static SignView
+FindSignView(void)
+{
+	SignView view;
+	view.fwd = TheCamera.GetForward();
+	view.right = CrossProduct(view.fwd, CVector(0.0f, 0.0f, 1.0f));
+	view.right.Normalise();
+	view.cam = TheCamera.GetPosition();
+	return view;
+}
+
+static void
+ChangeCityForSigns(int32 turn)
+{
 	static const int16 weathers[] = { WEATHER_SUNNY, WEATHER_FOGGY, WEATHER_RAINY };
-	int32 turn = gFrame / SIGN_FRAMES;
 	CWeather::ForceWeatherNow(weathers[turn / 5 % ARRAY_SIZE(weathers)]);
 	CClock::SetGameClock((uint8)(turn * 5 % 24), (uint8)(turn * 7 % 60));
 	CStats::IndustrialPassed = turn / 3 % 3 >= 1;
 	CStats::CommercialPassed = turn / 3 % 3 == 2;
 	CMenuManager::m_PrefsLanguage = turn / 4 & 1 ? CMenuManager::LANGUAGE_FRENCH : CMenuManager::LANGUAGE_AMERICAN;
-	CVector fwd = TheCamera.GetForward();
-	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-	right.Normalise();
-	CVector cam = TheCamera.GetPosition();
-	int32 i;
-	for(i = 0; i < NUM_SIGNS; i++){
-		// the last four keep their text, so that some messages run to their end
-		if(i >= NUM_KINDS && turn % 12 != 0)
-			continue;
+}
+
+static void
+PlaceScrollBars(const SignView &view, int32 turn)
+{
+	enum { NUM_SIGNS = 11, NUM_KINDS = 7 };
+	// the last four keep their text, so that some messages run to their end
+	int32 num = turn % 12 == 0 ? NUM_SIGNS : NUM_KINDS;
+	for(int32 i = 0; i < num; i++){
 		float dist = (turn + i) % 5 == 4 ? 85.0f : 12.0f + i;
-		CVector pos = cam + fwd*dist - right*(dist*0.4f) + CVector(0.0f, 0.0f, (i - 5)*0.8f);
-		aScrollBars[i].Init(pos, (uint8)(i % NUM_KINDS), right.x*dist*0.02f, right.y*dist*0.02f, dist*0.01f,
+		CVector pos = view.cam + view.fwd*dist - view.right*(dist*0.4f) + CVector(0.0f, 0.0f, (i - 5)*0.8f);
+		aScrollBars[i].Init(pos, (uint8)(i % NUM_KINDS), view.right.x*dist*0.02f, view.right.y*dist*0.02f, dist*0.01f,
 			(uint8)(255 - 20*i), (uint8)(20*i), 128, 0.3f);
 	}
+}
+
+static void
+PlaceClocks(const SignView &view, int32 turn)
+{
+	enum { NUM_TOWER = 2, NUM_DIGITAL = 3 };
+	int32 i;
 	for(i = 0; i < NUM_TOWER; i++)
-		aTowerClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 70.0f : 10.0f) + right*(i*2.0f - 1.0f),
-			right.x, right.y, 200, (uint8)(100*i), 0, 80.0f, 2.0f);
+		aTowerClocks[i].Init(view.cam + view.fwd*((turn + i) % 3 == 2 ? 70.0f : 10.0f) + view.right*(i*2.0f - 1.0f),
+			view.right.x, view.right.y, 200, (uint8)(100*i), 0, 80.0f, 2.0f);
 	for(i = 0; i < NUM_DIGITAL; i++)
-		aDigitalClocks[i].Init(cam + fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + right*(i*4.0f - 6.0f),
-			right.x, right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f);
+		aDigitalClocks[i].Init(view.cam + view.fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + view.right*(i*4.0f - 6.0f),
+			view.right.x, view.right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f);
+}
+
+void
+UpdateSigns(void)
+{
+	enum { SIGN_FRAMES = 60 };
+	if(gFrame % SIGN_FRAMES != 0)
+		return;
+	int32 turn = gFrame / SIGN_FRAMES;
+	ChangeCityForSigns(turn);
+	SignView view = FindSignView();
+	PlaceScrollBars(view, turn);
+	PlaceClocks(view, turn);
 }
 
 // "dents": a parked car gets a blow on each of its pieces, first a light and then a hard one, then the next car comes:
@@ -467,28 +581,35 @@ HashDents(void)
 		gDentHash.I32(damage.GetPanelStatus(i));
 }
 
+// true if a car came
+static bool
+NextCarToDent(CPlayerPed *player, int32 round)
+{
+	static const int32 models[] = { MI_KURUMA, MI_BFINJECT, MI_SECURICA, MI_TAXI };
+	RemoveErrandCar();
+	CAutomobile *next = (CAutomobile*)FindRoomForCar(player, models[round % ARRAY_SIZE(models)]);
+	WriteTurn("dents", round, next != nil);
+	if(next == nil)
+		return false;
+	next->bMoreResistantToDamage = round / ARRAY_SIZE(models) % 2 == 1;
+	if(next->GetModelIndex() == MI_BFINJECT)
+		next->m_fHealth = 620.0f;
+	return true;
+}
+
 void
 UpdateDents(void)
 {
 	enum { DENT_FRAMES = 3, NUM_BLOWS = 3*(CAR_PIECE_WINDSCREEN - CAR_PIECE_BONNET + 1) };
-	static const int32 models[] = { MI_KURUMA, MI_BFINJECT, MI_SECURICA, MI_TAXI };
 	static int32 round, blow;
 	HashDents();
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle || gFrame % DENT_FRAMES != 0)
+	CPlayerPed *player = PlayerOnFoot(DENT_FRAMES);
+	if(player == nil)
 		return;
 	if(gErrandCar == nil || blow == NUM_BLOWS){
-		RemoveErrandCar();
 		blow = 0;
-		CAutomobile *next = (CAutomobile*)FindRoomForCar(player, models[round % ARRAY_SIZE(models)]);
-		if(gTrace)
-			fprintf(gTrace, "# dents %d at frame %d: %s\n", round, gFrame, next ? "ok" : "no room");
-		if(next == nil)
-			return;
-		next->bMoreResistantToDamage = round / ARRAY_SIZE(models) % 2 == 1;
-		if(next->GetModelIndex() == MI_BFINJECT)
-			next->m_fHealth = 620.0f;
-		round++;
+		if(NextCarToDent(player, round))
+			round++;
 		return;
 	}
 	DentCar((CAutomobile*)gErrandCar, blow++, round - 1);
@@ -534,6 +655,56 @@ FindNudgeCar(int32 i, CPlayerPed *player)
 	return gNudgeCars[i];
 }
 
+// what the first car bumps into: an object, or the second car
+static CPhysical*
+PlaceBumped(int32 turn, CVehicle *a, CPhysical *car)
+{
+	static const Smash bin = { "wastebin", 0, false };
+	CVector pos = a->GetPosition();
+	CVector fwd = a->GetForward();
+	if((turn & 4) == 0){
+		car->Teleport(pos + fwd*(turn & 8 ? 4.6f : 4.0f) + a->GetRight()*0.4f);
+		return car;
+	}
+	if(!PlaceObjectToSmash(bin, pos + fwd*2.4f) || gSmashed == nil)
+		return nil;
+	if(turn & 8)
+		SetMoving(gSmashed);
+	return gSmashed;
+}
+
+static void
+StartBump(int32 turn, CVehicle *a, CPhysical *b)
+{
+	a->m_fHealth = 1000.0f;
+	a->SetStatus(STATUS_SIMPLE);
+	a->SetMoveSpeed(a->GetForward()*(turn & 16 ? 0.02f : 0.3f) + a->GetRight()*(turn / 4 % 3 == 0 ? 0.25f : 0.0f));
+	a->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	if(b != gSmashed){
+		b->SetStatus(turn & 32 ? STATUS_SIMPLE : STATUS_ABANDONED);
+		b->SetMoveSpeed(a->GetRight()*(turn / 4 % 3 == 1 ? 0.25f : 0.0f));
+		b->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+	}
+}
+
+static void
+SetBumpFriction(CPhysical *body, int32 i, bool contacted)
+{
+	body->m_vecMoveFriction = CVector(0.01f + i, 0.02f, 0.03f);
+	body->m_vecTurnFriction = CVector(0.04f + i, 0.05f, 0.06f);
+	body->m_fDamageImpulse = 0.0f;
+	body->bHasContacted = contacted;
+}
+
+static void
+RestAfterBump(CPhysical *body)
+{
+	body->m_vecMoveFriction = body->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	body->bHasContacted = false;
+	body->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	body->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+}
+
 static bool
 BumpInto(int32 turn, CPlayerPed *player)
 {
@@ -543,46 +714,18 @@ BumpInto(int32 turn, CPlayerPed *player)
 		return false;
 	a->Teleport(gNudgeHomes[0]);
 	a->SetOrientation(0.0f, 0.0f, 0.0f);
-	CVector pos = a->GetPosition();
-	CVector fwd = a->GetForward();
-	if(turn & 4){
-		static const Smash bin = { "wastebin", 0, false };
-		if(!PlaceObjectToSmash(bin, pos + fwd*2.4f) || gSmashed == nil)
-			return false;
-		b = gSmashed;
-		if(b->GetIsStatic() && turn & 8){
-			b->SetIsStatic(false);
-			b->AddToMovingList();
-		}
-	}else
-		b->Teleport(pos + fwd*(turn & 8 ? 4.6f : 4.0f) + a->GetRight()*0.4f);
-	a->m_fHealth = 1000.0f;
-	a->SetStatus(STATUS_SIMPLE);
-	a->SetMoveSpeed(fwd*(turn & 16 ? 0.02f : 0.3f) + a->GetRight()*(turn / 4 % 3 == 0 ? 0.25f : 0.0f));
-	a->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-	if(b != gSmashed){
-		b->SetStatus(turn & 32 ? STATUS_SIMPLE : STATUS_ABANDONED);
-		b->SetMoveSpeed(a->GetRight()*(turn / 4 % 3 == 1 ? 0.25f : 0.0f));
-		b->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-	}
-	for(int32 i = 0; i < 2; i++){
-		CPhysical *body = i ? b : a;
-		body->m_vecMoveFriction = CVector(0.01f + i, 0.02f, 0.03f);
-		body->m_vecTurnFriction = CVector(0.04f + i, 0.05f, 0.06f);
-		body->m_fDamageImpulse = 0.0f;
-		body->bHasContacted = turn >> i & 1;
-	}
+	b = PlaceBumped(turn, a, b);
+	if(b == nil)
+		return false;
+	StartBump(turn, a, b);
+	SetBumpFriction(a, 0, turn & 1);
+	SetBumpFriction(b, 1, turn >> 1 & 1);
 	bool bumped = a->CheckCollision_SimpleCar();
 	gNudgeHash.I32(bumped);
 	HashNudged(a);
 	HashNudged(b);
-	for(int32 i = 0; i < 2; i++){
-		CPhysical *body = i ? b : a;
-		body->m_vecMoveFriction = body->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		body->bHasContacted = false;
-		body->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		body->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-	}
+	RestAfterBump(a);
+	RestAfterBump(b);
 	a->SetStatus(STATUS_ABANDONED);
 	if(b != gSmashed){
 		b->SetStatus(STATUS_ABANDONED);
@@ -643,326 +786,12 @@ UpdateNudges(void)
 	static const char *const names[NUM_KINDS] = { "bump", "small pane", "order" };
 	int32 frame = ViewFrame();
 	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || frame % NUDGE_FRAMES != 0)
+	if(!IsTurnOfView(frame, NUDGE_FRAMES) || player == nil)
 		return;
 	int32 turn = frame / NUDGE_FRAMES;
 	bool ok = kinds[turn % NUM_KINDS](turn / NUM_KINDS, player);
 	if(gTrace)
 		fprintf(gTrace, "# %s %d at frame %d: %s\n", names[turn % NUM_KINDS], turn / NUM_KINDS, gFrame, ok ? "ok" : "no");
-}
-
-// "ram": every 4 frames one thing hits another one: a car, a pedestrian or a box runs into a pane, a hydrant, a cone,
-// a box that breaks, another car or another pedestrian, softly or hard, standing still or moving, stuck, heavy,
-// too heavy to move, or after it has hit a wall. In between a heavy gun or a shotgun hits a pedestrian, and a car
-// that comes from any side runs one over, a gang member too, with the player at the wheel.
-static CVehicle *gRamCars[2];
-
-static CVehicle*
-FindRamCar(int32 i, CPlayerPed *player)
-{
-	static const int32 models[] = { MI_KURUMA, MI_TAXI };
-	for(int32 j = 0; j < 24 && gRamCars[i] == nil; j++){
-		gRamCars[i] = SpawnParkedCar(models[i], PlaceAround(player, 10.0f + j/8*4.0f, j*TWOPI/8.0f + i));
-		if(gRamCars[i] == nil)
-			continue;
-		gRamCars[i]->RegisterReference((CEntity**)&gRamCars[i]);
-		gRamCars[i]->VehicleCreatedBy = MISSION_VEHICLE; // stays, however far the player is
-	}
-	return gRamCars[i];
-}
-
-static void
-HashRammed(CPhysical *a)
-{
-	const CVector *vectors[] = { &a->m_vecMoveSpeed, &a->m_vecTurnSpeed, &a->m_vecMoveFriction, &a->m_vecTurnFriction };
-	for(uint32 i = 0; i < ARRAY_SIZE(vectors); i++){
-		gRamHash.F(vectors[i]->x);
-		gRamHash.F(vectors[i]->y);
-		gRamHash.F(vectors[i]->z);
-	}
-	gRamHash.I32(a->GetIsStatic());
-	gRamHash.I32(a->bIsInSafePosition);
-	gRamHash.I32(a->bUsesCollision);
-	gRamHash.I32(a->bIsVisible);
-	gRamHash.I32(a->m_movingListNode != nil);
-	if(a->IsObject())
-		gRamHash.I32(((CObject*)a)->bHasBeenDamaged);
-}
-
-// How hard a thing is to move, by the digits of `way`; put back afterwards.
-struct RamState
-{
-	CPhysical *body;
-	uint32 heavy, infinite, stuck, wall;
-
-	RamState(CPhysical *b, int32 way) : body(b)
-	{
-		heavy = b->bIsHeavy;
-		infinite = b->bInfiniteMass;
-		stuck = b->bIsStuck;
-		wall = b->bHasHitWall;
-		b->bIsHeavy = way % 4 == 1;
-		b->bInfiniteMass = way % 5 == 2;
-		b->bIsStuck = way % 6 == 3;
-		b->bHasHitWall = way % 3 == 1;
-	}
-	void
-	Restore(void)
-	{
-		body->bIsHeavy = heavy;
-		body->bInfiniteMass = infinite;
-		body->bIsStuck = stuck;
-		body->bHasHitWall = wall;
-		body->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		body->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		body->m_vecMoveFriction = body->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-	}
-};
-
-static CPhysical*
-FindRammed(int32 what, CPlayerPed *player, CVector pos)
-{
-	static const Smash things[] = { { "glassfx1", 0, false }, { "fire_hydrant", 0, false }, { "trafficcone", 0, false },
-		{ "woodenbox", DAMAGE_EFFECT_SMASH_COMPLETELY, false }, { "wastebin", 0, false }, { "glassfx3", 0, false } };
-	if(what < (int32)ARRAY_SIZE(things))
-		return PlaceObjectToSmash(things[what], pos) ? gSmashed : nil;
-	if(what == ARRAY_SIZE(things))
-		return FindRamCar(1, player);
-	return AddPedAt(pos);
-}
-
-static bool
-RamInto(int32 turn, CPlayerPed *player)
-{
-	enum { NUM_RAMMERS = 4, NUM_RAMMED = 8 };
-	static const float speeds[] = { 0.004f, 0.05f, 0.3f, 0.9f };
-	CPhysical *a = nil;
-	switch(turn % NUM_RAMMERS){
-	case 0: a = FindRamCar(0, player); break;
-	case 1: a = AddPedAt(PlaceAround(player, 5.0f, turn*0.7f)); break;
-	case 2: a = FindRammed(4, player, PlaceAround(player, 6.0f, turn*0.7f)); break;
-	default: a = player; break;
-	}
-	if(a == nil)
-		return false;
-	CVector ahead(-Sin(turn*0.4f), Cos(turn*0.4f), 0.0f);
-	CPhysical *b = FindRammed(turn / NUM_RAMMERS % NUM_RAMMED, player, a->GetPosition() + ahead*2.0f);
-	if(b == nil || a == b)
-		return false;
-	int32 way = turn / (NUM_RAMMERS*NUM_RAMMED);
-	CObject *hit = b->IsObject() ? (CObject*)b : nil;
-	uint8 statusB = b->GetStatus();
-	if(hit && way % 3 == 1)
-		hit->m_fUprootLimit = 0.0f; // comes off at a touch
-	if(b->GetIsStatic() && way % 7 == 6 && !IsGlass(b->GetModelIndex())){
-		b->SetIsStatic(false);
-		if(b->m_movingListNode == nil)
-			b->AddToMovingList();
-	}else if(hit == nil && way % 2 && b->IsVehicle())
-		b->SetStatus(way % 4 == 1 ? STATUS_WRECKED : STATUS_PLAYER);
-	RamState stateA(a, way), stateB(b, way / 2 + 1);
-	CVector aSpeed = a->m_vecMoveSpeed;
-	a->SetMoveSpeed(ahead*speeds[(way + turn) % ARRAY_SIZE(speeds)]);
-	if(!b->GetIsStatic())
-		b->SetMoveSpeed(ahead*(way % 2 ? 0.02f : -0.1f));
-	if(a->IsPed() && way % 5 == 4)
-		((CPed*)a)->m_pCurrentPhysSurface = b;
-	if(b->IsPed() && way % 5 == 4)
-		((CPed*)b)->m_pCurrentPhysSurface = a;
-	CWorld::bNoMoreCollisionTorque = way % 4 == 2;
-
-	CColPoint point;
-	point.point = a->GetPosition() + ahead*1.0f + CVector(0.1f, 0.0f, 0.2f);
-	point.normal = ahead*-1.0f;
-	if(way % 3 == 2){
-		point.normal = CVector(-0.6f*ahead.x, -0.6f*ahead.y, way % 2 ? 0.8f : -0.8f);
-		a->m_vecMoveSpeed.z = way % 2 ? -0.1f : 0.1f;
-	}
-	point.surfaceA = point.surfaceB = SURFACE_TARMAC;
-	point.pieceA = point.pieceB = 0;
-	point.depth = 0.0f;
-	float impulseA = -1.0f, impulseB = -1.0f;
-	bool pushed = a->ApplyCollision(b, point, impulseA, impulseB);
-	gRamHash.I32(pushed);
-	gRamHash.F(impulseA);
-	gRamHash.F(impulseB);
-	HashRammed(a);
-	HashRammed(b);
-	for(CParticleObject *spray = CParticleObject::pCloseListHead; spray; spray = spray->m_pNext)
-		if(spray->m_Type == POBJECT_FIRE_HYDRANT && spray->m_nRemoveTimer > CTimer::GetTimeInMilliseconds() + 200){
-			gRamHash.F(spray->GetPosition().z);
-			spray->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + 200; // or they all go on to spray
-		}
-
-	CWorld::bNoMoreCollisionTorque = false;
-	if(a->IsPed())
-		((CPed*)a)->m_pCurrentPhysSurface = nil;
-	if(b->IsPed())
-		((CPed*)b)->m_pCurrentPhysSurface = nil;
-	stateA.Restore();
-	stateB.Restore();
-	if(hit && !hit->GetIsStatic() && hit->m_movingListNode){
-		hit->RemoveFromMovingList(); // it is taken away with the next hit
-		hit->SetIsStatic(true);
-	}
-	if(hit == nil)
-		b->SetStatus(statusB);
-	a->SetMoveSpeed(aSpeed);
-	return pushed;
-}
-
-// The function may take all that belongs to the shot in one struct: then this file stays as it is.
-template<class Gun> static auto
-HitBy(Gun &gun, CEntity *shooter, CEntity *victim, CVector *source, CVector *target, CColPoint *point, CVector2D ahead, int)
-	-> decltype(gun.DoBulletImpact(shooter, victim, source, target, point, ahead))
-{
-	return gun.DoBulletImpact(shooter, victim, source, target, point, ahead);
-}
-
-template<class Gun> static auto
-HitBy(Gun &gun, CEntity *shooter, CEntity *victim, CVector *source, CVector *target, CColPoint *point, CVector2D ahead, long)
-	-> decltype(gun.DoBulletImpact(victim, { shooter, source, target, point, ahead }))
-{
-	return gun.DoBulletImpact(victim, { shooter, source, target, point, ahead });
-}
-
-static bool
-ShootWithHeavyGun(int32 turn, CPlayerPed *player)
-{
-	CPed *ped = AddPedAt(PlaceAround(player, 6.0f, turn*0.9f));
-	if(ped == nil)
-		return false;
-	WatchPed(ped);
-	CWeapon gun;
-	gun.Initialise(turn % 3 == 2 ? WEAPONTYPE_SHOTGUN : turn % 3 == 1 ? WEAPONTYPE_COLT45 : WEAPONTYPE_HELICANNON, 100);
-	CVector there = ped->GetPosition();
-	CVector source = there + CVector(5.0f*Sin(turn*1.1f), 5.0f*Cos(turn*1.1f), 0.5f);
-	CColPoint point;
-	point.point = there + CVector(0.0f, 0.0f, 0.3f);
-	point.normal = CVector(0.0f, 0.0f, 1.0f);
-	point.surfaceA = point.surfaceB = SURFACE_TARMAC;
-	point.pieceA = 0;
-	point.pieceB = turn % 7;
-	point.depth = 0.0f;
-	CVector2D ahead(there.x - source.x, there.y - source.y);
-	ahead.Normalise();
-	bool lies = turn % 8 == 7;
-	if(lies)
-		ped->SetFall(5000, ANIM_STD_HIGHIMPACT_FRONT, true);
-	HitBy(gun, player, ped, &source, &there, &point, ahead, 0);
-	gRamHash.F(ped->m_fHealth);
-	gRamHash.I32(ped->m_nPedState);
-	gRamHash.I32(ped->bIsStanding);
-	gRamHash.F(ped->m_vecMoveSpeed.x);
-	gRamHash.F(ped->m_vecMoveSpeed.z);
-	return true;
-}
-
-static bool
-RunOneOver(int32 turn, CPlayerPed *player)
-{
-	CVehicle *car = FindRamCar(0, player);
-	if(car == nil)
-		return false;
-	CVector away = turn & 1 ? car->GetForward()*3.0f : car->GetForward()*(turn & 2 ? 2.2f : -2.2f) + car->GetRight()*(turn & 4 ? 1.4f : -1.4f);
-	CPed *ped = AddPedAt(car->GetPosition() + away);
-	if(ped == nil)
-		return false;
-	WatchPed(ped);
-	((CAutomobile*)car)->Fix();
-	car->m_fHealth = 1000.0f;
-	if(turn % 3 == 0)
-		ped->m_nPedType = PEDTYPE_GANG1;
-	CPed *driver = car->pDriver;
-	if(turn % 4 < 3)
-		car->pDriver = player;
-	bool inCar = player->bInVehicle;
-	CVehicle *myCar = player->m_pMyVehicle;
-	if(turn % 6 < 3 && !inCar){
-		player->bInVehicle = true;
-		player->m_pMyVehicle = car;
-	}
-	car->SetMoveSpeed(car->GetForward()*(turn % 10 == 9 ? -0.5f : 0.2f + turn % 5*0.4f));
-	ped->KillPedWithCar(car, turn % 9 == 8 ? 8.0f : 15.0f);
-	player->bInVehicle = inCar;
-	player->m_pMyVehicle = myCar;
-	car->pDriver = driver;
-	gRamHash.F(ped->m_fHealth);
-	gRamHash.F(ped->m_vecMoveSpeed.x);
-	gRamHash.F(ped->m_vecMoveSpeed.z);
-	gRamHash.F(car->m_vecMoveSpeed.x);
-	gRamHash.I32(((CAutomobile*)car)->Damage.GetDoorStatus(DOOR_BONNET));
-	gRamHash.I32(CPad::GetPad(0)->ShakeDur);
-	gRamHash.I32(CPad::GetPad(0)->ShakeFreq);
-	car->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-	return true;
-}
-
-void
-UpdateRams(void)
-{
-	enum { RAM_FRAMES = 4, NUM_KINDS = 6 };
-	int32 frame = ViewFrame();
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->bInVehicle || frame % RAM_FRAMES != 0)
-		return;
-	int32 turn = frame / RAM_FRAMES, no = turn / NUM_KINDS;
-	bool ok;
-	switch(turn % NUM_KINDS){
-	case 4: ok = ShootWithHeavyGun(no, player); break;
-	case 5: ok = RunOneOver(no, player); break;
-	default: ok = RamInto(no*4 + turn % NUM_KINDS, player); break;
-	}
-	if(gTrace)
-		fprintf(gTrace, "# ram %d %d at frame %d: %s\n", turn % NUM_KINDS, no, gFrame, ok ? "ok" : "no");
-}
-
-// A hydrant is torn loose twice: it sprays at the first hit, and not again at the second.
-bool
-HitHydrantTwice(CPlayerPed *player)
-{
-	static const Smash hydrant = { "fire_hydrant", 0, false };
-	CPhysical *car = player->bInVehicle ? player->m_pMyVehicle : FindRamCar(0, player);
-	if(car == nil || !PlaceObjectToSmash(hydrant, PlaceAround(player, 9.0f, 0.0f)))
-		return false;
-	CObject *object = gSmashed;
-	object->m_fUprootLimit = 0.0f;
-	CVector speed = car->m_vecMoveSpeed, turnSpeed = car->m_vecTurnSpeed;
-	CVector friction = car->m_vecMoveFriction, turnFriction = car->m_vecTurnFriction;
-	for(int32 i = 0; i < 2; i++){
-		CColPoint point;
-		point.point = car->GetPosition();
-		point.normal = CVector(1.0f, 0.0f, 0.0f);
-		point.surfaceA = point.surfaceB = SURFACE_TARMAC;
-		point.pieceA = point.pieceB = 0;
-		point.depth = 0.0f;
-		car->SetMoveSpeed(-0.2f, 0.0f, 0.0f);
-		car->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		float impulseA = -1.0f, impulseB = -1.0f;
-		gWordsHash.I32(car->ApplyCollision(object, point, impulseA, impulseB));
-		gWordsHash.F(impulseA);
-		gWordsHash.I32(object->GetIsStatic());
-		gWordsHash.I32(object->bHasBeenDamaged);
-		int32 sprays = 0;
-		for(CParticleObject *spray = CParticleObject::pCloseListHead; spray; spray = spray->m_pNext)
-			sprays += spray->m_Type == POBJECT_FIRE_HYDRANT;
-		gWordsHash.I32(sprays);
-		if(gTrace)
-			fprintf(gTrace, "# hydrant hit %d at frame %d: %d spray\n", i + 1, gFrame, sprays);
-		if(object->m_movingListNode)
-			object->RemoveFromMovingList();
-		object->SetIsStatic(true);
-		object->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		object->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-	}
-	for(CParticleObject *spray = CParticleObject::pCloseListHead; spray; spray = spray->m_pNext)
-		if(spray->m_Type == POBJECT_FIRE_HYDRANT)
-			spray->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + 200;
-	car->SetMoveSpeed(speed);
-	car->m_vecTurnSpeed = turnSpeed;
-	car->m_vecMoveFriction = friction;
-	car->m_vecTurnFriction = turnFriction;
-	return true;
 }
 
 } // namespace harness

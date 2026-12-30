@@ -16,16 +16,24 @@ enum { BOX_SIDES = 6, BOX_FRAMES = 200 };
 static uint8 gRoadsBefore[NUM_PATHNODES];
 
 static void
-HashRoads(void)
+HashBridgeLights(void)
 {
-	for(int32 i = 0; i < ThePaths.m_numPathNodes; i++)
-		if(ThePaths.m_pathNodes[i].bDisabled || ThePaths.m_pathNodes[i].bBetweenLevels)
-			gBoxHash.I32(i << 2 | ThePaths.m_pathNodes[i].bDisabled << 1 | ThePaths.m_pathNodes[i].bBetweenLevels);
 	int32 lights = 0;
 	for(int32 i = 0; i < ThePaths.m_numCarPathLinks; i++)
 		if(ThePaths.m_carPathLinks[i].bBridgeLights)
 			lights = lights*31 + i;
 	gBoxHash.I32(lights);
+}
+
+static void
+HashRoads(void)
+{
+	for(int32 i = 0; i < ThePaths.m_numPathNodes; i++){
+		const CPathNode &node = ThePaths.m_pathNodes[i];
+		if(node.bDisabled || node.bBetweenLevels)
+			gBoxHash.I32(i << 2 | node.bDisabled << 1 | node.bBetweenLevels);
+	}
+	HashBridgeLights();
 }
 
 static void
@@ -67,6 +75,13 @@ AskAboutBox(int32 command, int32 type, const CVector &pos, int32 away)
 }
 
 static void
+AskAroundBox(int32 command, int32 type, const CVector &pos)
+{
+	for(int32 away = 0; away <= BOX_SIDES; away++)
+		AskAboutBox(command, type, pos, away);
+}
+
+static void
 AskAboutZone(int32 type, const char *zone)
 {
 	char key[KEY_LENGTH_IN_SCRIPT + 1] = "";
@@ -75,6 +90,15 @@ AskAboutZone(int32 type, const char *zone)
 	OpInt(type, 0);
 	OpBytes(key, KEY_LENGTH_IN_SCRIPT);
 	RunBoxCommand(COMMAND_IS_EXPLOSION_IN_ZONE);
+}
+
+static void
+SwitchRoadsAroundBox(int32 command, const CVector &pos)
+{
+	for(int32 away = 0; away <= BOX_SIDES; away++){
+		AskAboutBox(command, -1, pos, away);
+		HashRoads();
+	}
 }
 
 static void
@@ -89,18 +113,8 @@ SwitchRoadsInBoxes(int32 turn)
 	CVector pos = ThePaths.m_pathNodes[node].GetPosition();
 	for(int32 i = 0; i < ThePaths.m_numPathNodes; i++)
 		gRoadsBefore[i] = ThePaths.m_pathNodes[i].bDisabled | ThePaths.m_pathNodes[i].bBetweenLevels << 1;
-	for(int32 away = 0; away <= BOX_SIDES; away++){
-		AskAboutBox(commands[peds][0], -1, pos, away);
-		HashRoads();
-	}
-	for(int32 away = 0; away <= BOX_SIDES; away++){
-		AskAboutBox(commands[peds][1], -1, pos, away);
-		HashRoads();
-	}
-	for(int32 away = 0; away <= BOX_SIDES; away++){
-		AskAboutBox(commands[peds][2], -1, pos, away);
-		HashRoads();
-	}
+	for(int32 i = 0; i < 3; i++)
+		SwitchRoadsAroundBox(commands[peds][i], pos);
 	for(int32 i = 0; i < ThePaths.m_numPathNodes; i++){
 		ThePaths.m_pathNodes[i].bDisabled = gRoadsBefore[i] & 1;
 		ThePaths.m_pathNodes[i].bBetweenLevels = gRoadsBefore[i] >> 1;
@@ -122,8 +136,7 @@ FindExplosionInBoxes(int32 id, int32 turn)
 {
 	int32 type = CExplosion::GetExplosionType(id);
 	CVector pos = *CExplosion::GetExplosionPosition(id);
-	for(int32 away = 0; away <= BOX_SIDES; away++)
-		AskAboutBox(COMMAND_IS_EXPLOSION_IN_AREA, type, pos, away);
+	AskAroundBox(COMMAND_IS_EXPLOSION_IN_AREA, type, pos);
 	bool found = gOpScript.m_bCondResult;
 	AskAboutBox(COMMAND_IS_EXPLOSION_IN_AREA, type + 1, pos, BOX_SIDES);
 	AskAboutZone(type, turn & 1 ? "IND_ZON" : "COM_ZON");
@@ -131,22 +144,28 @@ FindExplosionInBoxes(int32 id, int32 turn)
 		fprintf(gTrace, "# boxes at frame %d: explosion %d found %d, in the zone %d\n", gFrame, type, found, gOpScript.m_bCondResult);
 }
 
+static void
+FindGrenadeInBoxes(int32 no, bool destroy)
+{
+	CVector pos = CProjectileInfo::ms_apProjectile[no]->GetPosition();
+	AskAroundBox(COMMAND_IS_PROJECTILE_IN_AREA, -1, pos);
+	if(!destroy)
+		return;
+	for(int32 away = 0; away <= BOX_SIDES && gaProjectileInfo[no].m_bInUse; away++){
+		AskAboutBox(COMMAND_DESTROY_PROJECTILES_IN_AREA, -1, pos, away);
+		gBoxHash.I32(gaProjectileInfo[no].m_bInUse);
+	}
+}
+
 static int32
 FindGrenadesInBoxes(bool destroy)
 {
 	int32 found = 0;
-	for(int32 i = 0; i < NUM_PROJECTILES; i++){
-		if(!gaProjectileInfo[i].m_bInUse || CProjectileInfo::ms_apProjectile[i] == nil)
-			continue;
-		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
-		for(int32 away = 0; away <= BOX_SIDES; away++)
-			AskAboutBox(COMMAND_IS_PROJECTILE_IN_AREA, -1, pos, away);
-		for(int32 away = 0; away <= BOX_SIDES && destroy && gaProjectileInfo[i].m_bInUse; away++){
-			AskAboutBox(COMMAND_DESTROY_PROJECTILES_IN_AREA, -1, pos, away);
-			gBoxHash.I32(gaProjectileInfo[i].m_bInUse);
+	for(int32 i = 0; i < NUM_PROJECTILES; i++)
+		if(gaProjectileInfo[i].m_bInUse && CProjectileInfo::ms_apProjectile[i]){
+			FindGrenadeInBoxes(i, destroy);
+			found++;
 		}
-		found++;
-	}
 	return found;
 }
 
@@ -163,29 +182,39 @@ HashTarget(CPlayerPed *player, bool found)
 }
 
 static void
+PlaceTargetPed(int32 i, const CVector &pos)
+{
+	if(gFloorPeds[i])
+		CPopulation::RemovePed(gFloorPeds[i]);
+	gFloorPeds[i] = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, pos);
+	if(gFloorPeds[i])
+		gFloorPeds[i]->RegisterReference((CEntity**)&gFloorPeds[i]);
+}
+
+static void
+PlaceTargetThing(CPlayerPed *player, int32 i, const CVector &pos)
+{
+	CObject *old = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
+	if(old){
+		old->SetPosition(pos);
+		return;
+	}
+	gOpBase = pos - CVector(6.0f, 3.0f, 0.0f);
+	gOpHandles[4] = MakeOpThing(COMMAND_CREATE_OBJECT, "'O @2 >L15");
+	RunOpcode(COMMAND_MAKE_OBJECT_TARGETTABLE, "o", 0);
+}
+
+static void
 PlaceTargets(CPlayerPed *player, int32 turn)
 {
 	static const struct { float dist, angle; } peds[] = { { 6.0f, 0.5f }, { 9.0f, -0.6f }, { 12.0f, 1.6f }, { 4.0f, 3.0f } };
 	static const struct { float dist, angle; } things[] = { { 7.0f, 0.1f }, { 10.0f, -1.3f }, { 45.0f, 0.0f } };
-	for(int32 i = 0; i < ARRAY_SIZE(peds); i++){
-		if(gFloorPeds[i])
-			CPopulation::RemovePed(gFloorPeds[i]);
-		gFloorPeds[i] = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, peds[i].dist, peds[i].angle + turn*0.4f));
-		if(gFloorPeds[i])
-			gFloorPeds[i]->RegisterReference((CEntity**)&gFloorPeds[i]);
-	}
+	for(int32 i = 0; i < ARRAY_SIZE(peds); i++)
+		PlaceTargetPed(i, PlaceAround(player, peds[i].dist, peds[i].angle + turn*0.4f));
 	if(gFloorPeds[2])
 		gFloorPeds[2]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, player);
-	for(int32 i = 0; i < ARRAY_SIZE(things); i++){
-		CObject *old = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
-		if(old)
-			old->SetPosition(PlaceAround(player, things[i].dist, things[i].angle));
-		else{
-			gOpBase = PlaceAround(player, things[i].dist, things[i].angle) - CVector(6.0f, 3.0f, 0.0f);
-			gOpHandles[4] = MakeOpThing(COMMAND_CREATE_OBJECT, "'O @2 >L15");
-			RunOpcode(COMMAND_MAKE_OBJECT_TARGETTABLE, "o", 0);
-		}
-	}
+	for(int32 i = 0; i < ARRAY_SIZE(things); i++)
+		PlaceTargetThing(player, i, PlaceAround(player, things[i].dist, things[i].angle));
 }
 
 static void
@@ -270,52 +299,85 @@ RubAllKinds(CPlayerPed *player, int32 way)
 	RubTogether(one, other, way);
 }
 
-void
-UpdateBoxes(void)
+static int32 gBoxExplosion;
+
+static void
+StartBoxTurn(CPlayerPed *player, int32 turn)
 {
 	// the bridge comes down, is down, is about to go up, and is up
 	static const uint32 bridgeTimes[] = { 8000, 38500, 58000, 63000 };
-	static const eExplosionType kinds[] = { EXPLOSION_GRENADE, EXPLOSION_MOLOTOV, EXPLOSION_ROCKET };
-	CPlayerPed *player = FindPlayerPed();
-	int32 frame = ViewFrame(), turn = frame / BOX_FRAMES;
-	if(frame < 0 || player == nil || player->bInVehicle || player->DyingOrDead())
-		return;
-	if(frame == 0){
-		gOpScript.Init();
-		CStats::CommercialPassed = true;
-	}
-	player->m_fHealth = 100.0f;
-	frame %= BOX_FRAMES;
-	if(frame == 0){
-		CBridge::TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds() - bridgeTimes[turn % ARRAY_SIZE(bridgeTimes)];
-		PlaceTargets(player, turn);
-	}else if(frame % 10 == 5)
-		SwitchRoadsInBoxes(ViewFrame() / 10);
+	CBridge::TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds() - bridgeTimes[turn % ARRAY_SIZE(bridgeTimes)];
+	PlaceTargets(player, turn);
+	gBoxExplosion = -1;
+}
+
+static void
+TryTargets(CPlayerPed *player, int32 frame, int32 turn)
+{
+	bool rubs = frame > 40 && frame < 60 && frame % 3 == 0;
 	if(frame == 20 || frame == 60)
 		LockOnTargets(player, turn + frame / 60);
-	if(frame > 40 && frame < 60 && frame % 3 == 0)
-		RubAllKinds(player, frame / 3);
-	if(frame == 30)
+	else if(frame == 30)
 		OrderTwice(gFloorPeds[0], turn);
-	static int32 explosion;
-	if(frame == 0)
-		explosion = -1;
+	else if(rubs)
+		RubAllKinds(player, frame / 3);
+}
+
+static void
+TryExplosion(CPlayerPed *player, int32 frame, int32 turn)
+{
+	static const eExplosionType kinds[] = { EXPLOSION_GRENADE, EXPLOSION_MOLOTOV, EXPLOSION_ROCKET };
 	if(frame == 80){
 		CVector pos = PlaceAround(player, 30.0f, turn*0.7f);
 		if(turn % 4 == 3)
 			pos = CVector(1000.0f, 500.0f, 20.0f); // just north of the first island
 		CExplosion::AddExplosion(nil, player, kinds[turn % ARRAY_SIZE(kinds)], pos, 0);
-		explosion = ExplosionNear(pos);
+		gBoxExplosion = ExplosionNear(pos);
 	}
-	if(explosion >= 0 && frame % 5 == 0)
-		FindExplosionInBoxes(explosion, turn);
-	if(frame == 120){
+	if(gBoxExplosion >= 0 && frame % 5 == 0)
+		FindExplosionInBoxes(gBoxExplosion, turn);
+}
+
+static void
+WriteGrenades(int32 frame, int32 grenades)
+{
+	bool told = frame == 86 || frame == 126 || frame == 156;
+	if(gTrace && told)
+		fprintf(gTrace, "# boxes at frame %d: %d grenades, bridge %d\n", gFrame, grenades, CBridge::State);
+}
+
+static void
+TryGrenades(CPlayerPed *player, int32 frame, bool destroy)
+{
+	enum { THROW = 120, DESTROY = 150 };
+	if(frame == THROW){
 		ScenarioWeapon("grenade");
 		CProjectileInfo::AddProjectile(player, WEAPONTYPE_GRENADE, player->GetPosition() + CVector(0.0f, 0.0f, 1.0f), 0.5f);
 	}
-	int32 grenades = frame > 120 && frame % 5 == 1 ? FindGrenadesInBoxes(frame > 150 && turn & 1) : 0;
-	if(gTrace && (frame == 86 || frame == 126 || frame == 156))
-		fprintf(gTrace, "# boxes at frame %d: %d grenades, bridge %d\n", gFrame, grenades, CBridge::State);
+	bool looks = frame > THROW && frame % 5 == 1;
+	int32 grenades = looks ? FindGrenadesInBoxes(destroy && frame > DESTROY) : 0;
+	WriteGrenades(frame, grenades);
+}
+
+void
+UpdateBoxes(void)
+{
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil || player->bInVehicle)
+		return;
+	if(ViewFrame() == 0){
+		gOpScript.Init();
+		CStats::CommercialPassed = true;
+	}
+	player->m_fHealth = 100.0f;
+	int32 turn = ViewFrame() / BOX_FRAMES, frame = ViewFrame() % BOX_FRAMES;
+	if(frame == 0)
+		StartBoxTurn(player, turn);
+	else if(frame % 10 == 5)
+		SwitchRoadsInBoxes(ViewFrame() / 10);
+	TryTargets(player, frame, turn);
+	TryExplosion(player, frame, turn);
+	TryGrenades(player, frame, turn & 1);
 }
 
 } // namespace harness

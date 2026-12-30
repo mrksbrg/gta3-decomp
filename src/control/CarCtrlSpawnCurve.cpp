@@ -23,6 +23,63 @@
 #include "CarCtrlSpawnClasses.h"
 #include "CarCtrlSpawnCurve.h"
 
+#ifdef FIX_BUGS
+static CVector
+FindPlaceOnCurrentLink(CAutomobile *pVehicle, CCarPathLink *pLink, float forwardX, float forwardY)
+{
+	return CVector(
+		pLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * forwardY,
+		pLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * forwardX,
+		0.0f);
+}
+#endif
+
+#ifdef FIX_BUGS
+static CVector
+FindPlaceOnNextLink(CAutomobile *pVehicle, CCarPathLink *pLink, float forwardX, float forwardY)
+{
+	return CVector(
+		pLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * forwardY,
+		pLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * forwardX,
+		0.0f);
+}
+#endif
+
+// Which way a car leaves one link and enters the next
+struct DirectionsOfLinks
+{
+	float directionCurrentLinkX;
+	float directionCurrentLinkY;
+	float directionNextLinkX;
+	float directionNextLinkY;
+};
+
+static void
+FindPlaceBetweenLinks(CAutomobile *pVehicle, const CCurvePoints &points, const DirectionsOfLinks &directions, const CCurveResult &result)
+{
+	CVector directionCurrentLink(directions.directionCurrentLinkX, directions.directionCurrentLinkY, 0.0f);
+	CVector directionNextLink(directions.directionNextLinkX, directions.directionNextLinkY, 0.0f);
+	CCurves::CalcCurvePoint(
+		points,
+		{ &directionCurrentLink, &directionNextLink },
+		{ CCarCtrl::GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
+		result
+	);
+}
+
+#ifdef FIX_BUGS
+static void
+SetTimeForCurve(CAutomobile *pVehicle, CVector *positionOnCurrentLink, CVector *positionOnNextLink, const DirectionsOfLinks &directions)
+{
+	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+		positionOnCurrentLink,
+		positionOnNextLink,
+		CVector2D(directions.directionCurrentLinkX, directions.directionCurrentLinkY),
+		CVector2D(directions.directionNextLinkX, directions.directionNextLinkY)
+	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+}
+#endif
+
 void
 FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &positionIncludingCurve, CVector &directionIncludingCurve)
 {
@@ -43,25 +100,14 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 	if (positionBetweenNodes < 0.5f) {
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-		positionOnCurrentLinkIncludingLane = CVector(
-			pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
-			pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
-			0.0f);
-		positionOnNextLinkIncludingLane = CVector(
-			pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-			pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-			0.0f);
+		positionOnCurrentLinkIncludingLane = FindPlaceOnCurrentLink(pVehicle, pCurrentLink, currentPathLinkForwardX, currentPathLinkForwardY);
+		positionOnNextLinkIncludingLane = FindPlaceOnNextLink(pVehicle, pNextLink, nextPathLinkForwardX, nextPathLinkForwardY);
 		directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
 		directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 		/* We want to make a path between two links that may not have the same forward directions a curve. */
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
-			&positionOnCurrentLinkIncludingLane,
-			&positionOnNextLinkIncludingLane,
-			CVector2D(directionCurrentLinkX, directionCurrentLinkY),
-			CVector2D(directionNextLinkX, directionNextLinkY)
-		) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+		SetTimeForCurve(pVehicle, &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane, { directionCurrentLinkX, directionCurrentLinkY, directionNextLinkX, directionNextLinkY });
 		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
 			(uint32)((0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 	}
@@ -72,14 +118,8 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-		positionOnCurrentLinkIncludingLane = CVector(
-			pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
-			pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
-			0.0f);
-		positionOnNextLinkIncludingLane = CVector(
-			pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-			pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
-			0.0f);
+		positionOnCurrentLinkIncludingLane = FindPlaceOnCurrentLink(pVehicle, pCurrentLink, currentPathLinkForwardX, currentPathLinkForwardY);
+		positionOnNextLinkIncludingLane = FindPlaceOnNextLink(pVehicle, pNextLink, nextPathLinkForwardX, nextPathLinkForwardY);
 		directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
 		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
@@ -111,12 +151,5 @@ FindPlaceOnCurve(CAutomobile *pVehicle, float positionBetweenNodes, CVector &pos
 	pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
 		(0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve;
 #endif
-	CVector directionCurrentLink(directionCurrentLinkX, directionCurrentLinkY, 0.0f);
-	CVector directionNextLink(directionNextLinkX, directionNextLinkY, 0.0f);
-	CCurves::CalcCurvePoint(
-		{ &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane },
-		{ &directionCurrentLink, &directionNextLink },
-		{ CCarCtrl::GetPositionAlongCurrentCurve(pVehicle), pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve },
-		{ &positionIncludingCurve, &directionIncludingCurve }
-	);
+	FindPlaceBetweenLinks(pVehicle, { &positionOnCurrentLinkIncludingLane, &positionOnNextLinkIncludingLane }, { directionCurrentLinkX, directionCurrentLinkY, directionNextLinkX, directionNextLinkY }, { &positionIncludingCurve, &directionIncludingCurve });
 }

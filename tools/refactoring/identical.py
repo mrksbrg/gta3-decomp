@@ -1072,6 +1072,24 @@ def check_split(cc, old, new, files, texts, base, tip):
         count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", drawn + note + other)
 
 
+def readers_of(headers, names, texts):
+    """The files among `names` that could include one of these headers, themselves or through another file: judged by the last part of
+    the path and whatever the #if lines say, so rather one too many. `texts`: {file: text} of all files. One that includes a macro counts as one that does"""
+    last = lambda path: re.split(r"[/\\\\]", path)[-1].lower()
+    asks = {}  # {last part of the path: those of the files that it includes}; files with one name are taken together
+    for f, text in texts.items():
+        found = asks.setdefault(last(f), set())
+        for rest in re.findall(r"(?m)^[ \t]*#[ \t]*(?:include|import)\b[ \t]*(.*)", text.replace("\\\n", " ")):
+            m = re.match(r"[\"<]([^\">]+)[\">]", rest)
+            found.add(last(m.group(1)) if m else None)
+    reach = {last(h) for h in headers} | {None}
+    while True:
+        more = {n for n, found in asks.items() if n not in reach and found & reach}
+        if not more:
+            return [f for f in names if last(f) in reach]
+        reach |= more
+
+
 def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     """Raises Refused if the change of these files is not proven identical. Returns a summary.
     `skip`: files of a split, which check_split() compares. `seen_as`: (file, text) -> the text without
@@ -1115,7 +1133,9 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     other = with_other_options(cc, old, new, units)
     if headers:
         names = (guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src"))
-        units = [f for f in names.split() if cc.compiles(f) and f not in skip]
+        every = {side: {f: read(root, f) or "" for f in names.split() if f.endswith((".cpp", ".c", ".h", ".inc", ".hpp"))} for side, root in enumerate((old, new))}
+        near = set(readers_of(headers, names.split(), every[0])) | set(readers_of(headers, names.split(), every[1]))
+        units = [f for f in names.split() if cc.compiles(f) and f not in skip and f in near]
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
         raw = {side: dict(zip(units, pool.map(lambda f, r=root: preprocess(cc, r, f), units)))
                for side, root in enumerate((old, new))}

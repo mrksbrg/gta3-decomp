@@ -35,6 +35,9 @@
 #include "Messages.h"
 #include "FileLoader.h"
 #include "frontendoption.h"
+#include "FrontendOptionValues.h"
+#include "FrontendOptionActions.h"
+#include "OneOf.h"
 
 extern int GetOptionCount(int screen);
 extern char *pEditString;
@@ -103,30 +106,55 @@ extern int hoveredBottomBarOption;
 			m_nMenuFadeAlpha = 0; \
 	} while(0)
 
-void
-CMenuManager::ThingsToDoBeforeGoingBack()
-{
-	if ((m_nCurrScreen == MENUPAGE_SKIN_SELECT) && strcmp(m_aSkinName, m_PrefsSkinFile) != 0) {
-		CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	} else if (ScreenHasOption(m_nCurrScreen, "FEA_RSS")) {
-#else
-	} else if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
+static bool
+HasUnappliedChoice(const CMenuScreenCustom::CMenuEntry &option)
+{
+	return option.m_Action == MENUACTION_CFO_SELECT && option.m_CFOSelect->onlyApplyOnEnter && option.m_CFOSelect->lastSavedValue != option.m_CFOSelect->displayedValue;
+}
+
+static void
+LeaveCustomOption(CMenuScreenCustom::CMenuEntry &option)
+{
+	if (option.m_Action == MENUACTION_CFO_DYNAMIC)
+		if(option.m_CFODynamic->buttonPressFunc)
+			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
+
+	if (HasUnappliedChoice(option))
+		option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue;
+}
 #endif
-		if (m_nPrefsAudio3DProviderIndex != -1)
-			m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
+
+static void
+RestoreUnsavedSettings(CMenuManager *menu)
+{
+	if ((menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) && strcmp(menu->m_aSkinName, menu->m_PrefsSkinFile) != 0) {
+		CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	} else if (ScreenHasOption(menu->m_nCurrScreen, "FEA_RSS")) {
+#else
+	} else if (menu->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
+#endif
+		if (menu->m_nPrefsAudio3DProviderIndex != -1)
+			menu->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
 #ifdef TIDY_UP_PBP
 		DMAudio.StopFrontEndTrack();
 		OutputDebugString("FRONTEND AUDIO TRACK STOPPED");
 #endif
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
-	} else if (ScreenHasOption(m_nCurrScreen, "FED_RES")) {
+	} else if (ScreenHasOption(menu->m_nCurrScreen, "FED_RES")) {
 #else
-	} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
+	} else if (menu->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
 #endif
-		m_nDisplayVideoMode = m_nPrefsVideoMode;
+		menu->m_nDisplayVideoMode = menu->m_nPrefsVideoMode;
 	}
+}
+
+void
+CMenuManager::ThingsToDoBeforeGoingBack()
+{
+	RestoreUnsavedSettings(this);
 
 	if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
 		CPlayerSkin::EndFrontendSkinEdit();
@@ -147,12 +175,7 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
 
-	if (option.m_Action == MENUACTION_CFO_DYNAMIC)
-		if(option.m_CFODynamic->buttonPressFunc)
-			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
-
-	if (option.m_Action == MENUACTION_CFO_SELECT && option.m_CFOSelect->onlyApplyOnEnter && option.m_CFOSelect->lastSavedValue != option.m_CFOSelect->displayedValue)
-		option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue;
+	LeaveCustomOption(option);
 
 	if (aScreens[m_nCurrScreen].returnPrevPageFunc) {
 		aScreens[m_nCurrScreen].returnPrevPageFunc();
@@ -222,12 +245,18 @@ CMenuManager::PickNewPlayerColour()
 }
 
 static bool
+IsMouseWheelMoved(void)
+{
+	return CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown();
+}
+
+static bool
 IsChangeInputReleased(void)
 {
 	return CPad::GetPad(0)->GetLeftMouseJustUp() || CPad::GetPad(0)->GetLeftJustUp() || CPad::GetPad(0)->GetRightJustUp()
 	       || CPad::GetPad(0)->GetDPadLeftJustUp() || CPad::GetPad(0)->GetDPadRightJustUp()
 	       || CPad::GetPad(0)->GetAnaloguePadLeftJustUp() || CPad::GetPad(0)->GetAnaloguePadRightJustUp()
-	       || CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown();
+	       || IsMouseWheelMoved();
 }
 
 static bool
@@ -249,114 +278,15 @@ IsRightJustPressed(void)
 }
 
 static bool
-IsLeftJustPressed(void)
+HasMouseLeftOldPos(CMenuManager *menu)
 {
-	return CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown();
-}
-
-static void
-RestoreSoundSettings(CMenuManager *menu)
-{
-	menu->m_PrefsSfxVolume = 102;
-	menu->m_PrefsSpeakers = 0;
-	menu->m_PrefsMusicVolume = 102;
-	menu->m_PrefsStereoMono = 0;
-	menu->m_PrefsRadioStation = HEAD_RADIO;
-	DMAudio.SetMusicMasterVolume(102);
-	DMAudio.SetEffectsMasterVolume(menu->m_PrefsSfxVolume);
-	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
-	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
-	menu->SaveSettings();
-}
-
-static void
-PickInListScreen(CMenuManager *menu, bool &goBack)
-{
-	switch (menu->m_nCurrExLayer) {
-		default:
-			goBack = true;
-			break;
-		case HOVEROPTION_LIST:
-			if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-				menu->m_bWaitingForNewKeyBind = true;
-				menu->m_bStartWaitingForKeyBind = true;
-				pControlEdit = &menu->m_KeyPressedCode;
-			}
-			if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-				strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
-				CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
-				menu->m_nCurrExLayer = HOVEROPTION_BACK;
-				menu->SaveSettings();
-			}
-			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			break;
-		case HOVEROPTION_USESKIN:
-			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
-			CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
-			menu->m_nCurrExLayer = HOVEROPTION_BACK;
-			menu->SaveSettings();
-			break;
-	}
-}
-
-static void
-ChangeRadioStation(CMenuManager *menu, int changeValueBy)
-{
-	menu->m_PrefsRadioStation += changeValueBy;
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-	if (DMAudio.IsMP3RadioChannelAvailable()) {
-		if (menu->m_PrefsRadioStation < HEAD_RADIO)
-			menu->m_PrefsRadioStation = USERTRACK;
-		if (menu->m_PrefsRadioStation > USERTRACK)
-			menu->m_PrefsRadioStation = HEAD_RADIO;
-	} else {
-		if (menu->m_PrefsRadioStation < HEAD_RADIO)
-			menu->m_PrefsRadioStation = CHATTERBOX;
-		if (menu->m_PrefsRadioStation > CHATTERBOX)
-			menu->m_PrefsRadioStation = HEAD_RADIO;
-	}
-	menu->SaveSettings();
-	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
-	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
-	OutputDebugString("FRONTEND RADIO STATION CHANGED");
-}
-
-static void
-ChangeVideoMode(CMenuManager *menu, int changeValueBy)
-{
-	RwChar** videoMods = _psGetVideoModeList();
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-	if (changeValueBy > 0) {
-		do {
-			++menu->m_nDisplayVideoMode;
-
-			if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
-				menu->m_nDisplayVideoMode = 0;
-		} while (!videoMods[menu->m_nDisplayVideoMode]);
-	} else {
-		do {
-			--menu->m_nDisplayVideoMode;
-
-			if (menu->m_nDisplayVideoMode < 0)
-				menu->m_nDisplayVideoMode = _psGetNumVideModes() - 1;
-		} while (!videoMods[menu->m_nDisplayVideoMode]);
-	}
-}
-
-static void
-ChangeLanguage(CMenuManager *menu, int32 language)
-{
-	menu->m_PrefsLanguage = language;
-	menu->m_bFrontEnd_ReloadObrTxtGxt = true;
-	menu->InitialiseChangedLanguageSettings();
-	menu->SaveSettings();
+	return menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY;
 }
 
 static void
 UpdateMousePosition(CMenuManager *menu)
 {
-	if (!menu->m_bShowMouse && (menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY)) {
+	if (!menu->m_bShowMouse && (HasMouseLeftOldPos(menu))) {
 		menu->m_bShowMouse = true;
 	}
 
@@ -369,32 +299,6 @@ UpdateMousePosition(CMenuManager *menu)
 	if (menu->m_nMousePosX > SCREEN_WIDTH) menu->m_nMousePosX = SCREEN_WIDTH;
 	if (menu->m_nMousePosY < 0) menu->m_nMousePosY = 0;
 	if (menu->m_nMousePosY > SCREEN_HEIGHT) menu->m_nMousePosY = SCREEN_HEIGHT;
-}
-
-static void
-SelectAudioHardware(CMenuManager *menu)
-{
-	int selectedProvider = menu->m_nPrefsAudio3DProviderIndex;
-	if (selectedProvider != -1) {
-		menu->m_nPrefsAudio3DProviderIndex = DMAudio.SetCurrent3DProvider(menu->m_nPrefsAudio3DProviderIndex);
-		if (selectedProvider == menu->m_nPrefsAudio3DProviderIndex) {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			menu->SetHelperText(0);
-		} else {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-			menu->SetHelperText(4);
-		}
-		menu->SaveSettings();
-	}
-}
-
-static void
-ChangeAudioHardware(CMenuManager *menu, int changeValueBy)
-{
-	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
-		menu->m_nPrefsAudio3DProviderIndex += changeValueBy;
-		menu->m_nPrefsAudio3DProviderIndex = Clamp(menu->m_nPrefsAudio3DProviderIndex, 0, DMAudio.GetNum3DProvidersAvailable() - 1);
-	}
 }
 
 static void
@@ -458,46 +362,12 @@ PlaySoundOfSaveCheck(CMenuManager *menu)
 	}
 }
 
-static void
-WaitForNewKey(CMenuManager *menu)
-{
-	menu->m_CurrCntrlAction = menu->GetStartOptionsCntrlConfigScreens() + menu->m_nCurrOption;
-	menu->m_bKeyIsOK = true;
-	menu->m_bWaitingForNewKeyBind = true;
-	menu->m_bStartWaitingForKeyBind = true;
-	pControlEdit = &menu->m_KeyPressedCode;
-}
-
-static void
-ApplyVideoMode(CMenuManager *menu)
-{
-	if (menu->m_nDisplayVideoMode != menu->m_nPrefsVideoMode) {
-		menu->m_nPrefsVideoMode = menu->m_nDisplayVideoMode;
-		_psSelectScreenVM(menu->m_nPrefsVideoMode);
-		menu->SetHelperText(0);
-		menu->SaveSettings();
-	}
-}
-
-static void
-ChangeSpeakers(CMenuManager *menu, int changeValueBy)
-{
-	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
-		menu->m_PrefsSpeakers -= changeValueBy;
-		menu->m_PrefsSpeakers = Clamp(menu->m_PrefsSpeakers, 0, 2);
-		DMAudio.SetSpeakerConfig(menu->m_PrefsSpeakers);
-		menu->SaveSettings();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-	}
-}
-
 static bool
 HasPlainOptionSound(int option)
 {
-	return option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
-	       && option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
-	       && option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
-	       && option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
+	return !IsOneOf(option, MENUACTION_CHANGEMENU, MENUACTION_BRIGHTNESS, MENUACTION_DRAWDIST,
+		MENUACTION_MUSICVOLUME, MENUACTION_SFXVOLUME, MENUACTION_CHECKSAVE, MENUACTION_UNK24,
+		MENUACTION_MOUSESENS, MENUACTION_SCREENRES)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	       && option != MENUACTION_CFO_SLIDER
 #endif
@@ -505,15 +375,9 @@ HasPlainOptionSound(int option)
 }
 
 static bool
-IsLeftHeld(void)
+IsWheelUpOnOptions(CMenuManager *menu)
 {
-	return CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft();
-}
-
-static bool
-IsRightHeld(void)
-{
-	return CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->GetDPadRight();
+	return CPad::GetPad(0)->GetMouseWheelUpJustDown() && menu->m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS;
 }
 
 void
@@ -526,7 +390,7 @@ CMenuManager::CheckIncrease(bool &increase)
 #ifdef SCROLLABLE_PAGES
 		!SCREEN_HAS_AUTO_SCROLLBAR &&
 #endif
-		CPad::GetPad(0)->GetMouseWheelUpJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
+		IsWheelUpOnOptions(this)) {
 		increase = true;
 		CheckSliderMovement(1);
 		m_bShowMouse = true;
@@ -552,29 +416,6 @@ PlaySoundOfMenuChange(CMenuManager *menu)
 }
 
 static void
-ChangeControlsColumn(CMenuManager *menu, int changeValueBy)
-{
-	if (changeValueBy < 1) {
-		menu->m_nSelectedContSetupColumn = CONTSETUP_PED_COLUMN;
-	} else {
-		menu->m_nSelectedContSetupColumn = CONTSETUP_VEHICLE_COLUMN;
-	}
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-}
-
-#ifdef FIX_BUGS
-static void
-ChangeControllerConfig(CMenuManager *menu, int changeValueBy)
-{
-	CPad::GetPad(0)->Mode += changeValueBy;
-	if (CPad::GetPad(0)->Mode > 3)
-		CPad::GetPad(0)->Mode = 0;
-	else if (CPad::GetPad(0)->Mode < 0)
-		CPad::GetPad(0)->Mode = 3;
-}
-#endif
-
-static void
 LeavePauseMenu(CMenuManager *menu)
 {
 	if (!menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged) {
@@ -584,16 +425,6 @@ LeavePauseMenu(CMenuManager *menu)
 		menu->RequestFrontEndShutDown();
 	}
 }
-
-#ifdef CUSTOM_FRONTEND_OPTIONS
-static void
-ShowNextValue(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
-{
-	option.m_CFOSelect->displayedValue++;
-	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
-		option.m_CFOSelect->displayedValue = 0;
-}
-#endif
 
 void
 CMenuManager::OpenSaveSlot(int saveSlot)
@@ -632,6 +463,313 @@ IsConfirmJustReleased(void)
 	return CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp();
 }
 
+static void
+PressOption(CMenuManager *menu, bool &optionSelected)
+{
+	if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
+		SelectRadioUnderMouse(menu);
+	} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
+		&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
+		menu->m_nCurrOption = menu->m_nOptionMouseHovering;
+		optionSelected = true;
+	}
+}
+
+static void
+ClickOption(CMenuManager *menu, bool &optionSelected)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
+		if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action == MENUACTION_RESUME &&
+			(menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM)) {
+			menu->m_nCurrOption = menu->m_nOptionMouseHovering;
+			optionSelected = true;
+		}
+	} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
+		PressOption(menu, optionSelected);
+	}
+}
+
+static void
+DragSlider(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_INCREASE_BRIGHTNESS:
+		case HOVEROPTION_INCREASE_DRAWDIST:
+		case HOVEROPTION_INCREASE_MUSICVOLUME:
+		case HOVEROPTION_INCREASE_SFXVOLUME:
+		case HOVEROPTION_INCREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_INCREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(1);
+			break;
+		case HOVEROPTION_DECREASE_BRIGHTNESS:
+		case HOVEROPTION_DECREASE_DRAWDIST:
+		case HOVEROPTION_DECREASE_MUSICVOLUME:
+		case HOVEROPTION_DECREASE_SFXVOLUME:
+		case HOVEROPTION_DECREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_DECREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(-1);
+			break;
+	}
+}
+
+#ifdef SCROLLABLE_PAGES
+static void
+ScrollLongPage(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	if (menu->m_nTotalListRow > MAX_VISIBLE_OPTION) {
+		bool temp = false;
+		
+		menu->m_nSelectedListRow = menu->m_nCurrOption;
+		
+		// ignore detected back/select states, it's our screen's job
+		menu->ProcessList(temp, temp);
+		
+		// and ignore our screen's goUp/Down, now it's ProcessList's job
+		goUp = false;
+		goDown = false;
+		menu->m_nCurrOption = menu->m_nSelectedListRow;
+	}
+}
+#endif
+
+static bool
+IsPictureSlider(int option)
+{
+	return option == MENUACTION_BRIGHTNESS || option == MENUACTION_DRAWDIST
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		|| option == MENUACTION_CFO_SLIDER
+#endif
+		;
+}
+
+static void
+PlaySoundOfSlider(CMenuManager *menu)
+{
+	int option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
+	if (IsPictureSlider(option))
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	else if (option == MENUACTION_SFXVOLUME)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_AUDIO_TEST, 0);
+	else if (option == MENUACTION_MOUSESENS)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+}
+
+static bool
+IsConfirmedOnPress(CMenuManager *menu)
+{
+	return IsConfirmJustPressed() ||
+		(isPlainTextScreen(menu->m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown());
+}
+
+static void
+ConfirmOption(CMenuManager *menu, bool &optionSelected)
+{
+	if (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
+		if (IsConfirmedOnPress(menu)) {
+
+			if (!isPlainTextScreen(menu->m_nCurrScreen))
+				menu->m_bShowMouse = false;
+
+			optionSelected = true;
+		}
+	} else if (IsConfirmJustReleased()) {
+		menu->m_bShowMouse = false;
+		optionSelected = true;
+	}
+}
+
+static void
+LeaveMenuPage(CMenuManager *menu, bool &goBack)
+{
+	if (menu->m_nCurrScreen == MENUPAGE_START_MENU)
+		return;
+
+	if (isPlainTextScreen(menu->m_nCurrScreen)) {
+		if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
+			goBack = true;
+		}
+	} else if (IsMenuLeft(menu->m_nCurrScreen)) {
+		menu->m_bShowMouse = false;
+		goBack = true;
+	}
+}
+
+#ifdef USE_DEBUG_SCRIPT_LOADER
+static bool
+IsBeforeNewGame(CMenuManager *menu)
+{
+	return menu->m_nCurrScreen == MENUPAGE_START_MENU || menu->m_nCurrScreen == MENUPAGE_NEW_GAME || menu->m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD;
+}
+
+static bool
+StartDebugScript(CMenuManager *menu)
+{
+	if (IsBeforeNewGame(menu)) {
+		if (CPad::GetPad(0)->GetChar('R')) {
+			CTheScripts::ScriptToLoad = 1;
+			menu->DoSettingsBeforeStartingAGame();
+			return true;
+		}
+		if (CPad::GetPad(0)->GetChar('D')) {
+			CTheScripts::ScriptToLoad = 2;
+			menu->DoSettingsBeforeStartingAGame();
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
+static void
+PlaySoundOfOption(CMenuManager *menu, int option)
+{
+	if ((option == MENUACTION_CHANGEMENU) || (option == MENUACTION_POPULATESLOTS_CHANGEMENU)) {
+		PlaySoundOfMenuChange(menu);
+	} else if (option == MENUACTION_CHECKSAVE) {
+		PlaySoundOfSaveCheck(menu);
+	} else if (HasPlainOptionSound(option)) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	}
+}
+
+static void
+ProcessMouseOnOptions(CMenuManager *menu, bool &goUp, bool &goDown, bool &optionSelected)
+{
+	CheckUpAndDown(menu, goUp, goDown);
+
+
+	ClickOption(menu, optionSelected);
+
+	if (CPad::GetPad(0)->GetLeftMouse()) {
+		DragSlider(menu);
+	}
+	
+#ifdef SCROLLABLE_PAGES
+	ScrollLongPage(menu, goUp, goDown);
+	
+	// Prevent sound on scroll. Mouse wheel is now belongs to us!
+	if (!IsWheelScrolling(menu))
+#endif
+
+	if (IsChangeInputReleased()) {
+		PlaySoundOfSlider(menu);
+
+	}
+}
+
+#ifdef PS2_LIKE_MENU
+static bool
+IsOnHiddenBackButton(CMenuManager *menu)
+{
+	return menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME && strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, "FEDS_TB") == 0;
+}
+#endif
+
+#ifdef PS2_LIKE_MENU
+static bool
+IsPreviousTabPressed(void)
+{
+	return CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown()
+		|| CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
+}
+#endif
+
+#ifdef PS2_LIKE_MENU
+static bool
+IsNextTabPressed(void)
+{
+	return CPad::GetPad(0)->GetRightJustDown() || CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown()
+		|| CPad::GetPad(0)->GetDownJustDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown();
+}
+#endif
+
+void
+CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
+{
+#ifdef PS2_LIKE_MENU
+	if (!bottomBarActive &&
+		(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
+		bottomBarActive = true;
+	} else
+#endif
+	{
+		ChangeScreen(oldScreen, oldOption, true, true);
+	}
+}
+
+static bool
+IsGoingBackToGame(CMenuManager *menu)
+{
+#ifdef PS2_LIKE_MENU
+	return menu->m_nCurrScreen == MENUPAGE_PAUSE_MENU || bottomBarActive;
+#else
+	return menu->m_nCurrScreen == MENUPAGE_PAUSE_MENU;
+#endif
+}
+
+static bool
+IsOnFirstSavePage(CMenuManager *menu)
+{
+#ifdef PS2_SAVE_DIALOG
+	return menu->m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT || menu->m_nCurrScreen == MENUPAGE_SAVE;
+#else
+	return menu->m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT;
+#endif
+}
+
+static int
+GetPreviousPage(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded ? aScreens[menu->m_nCurrScreen].m_PreviousPage[1] : aScreens[menu->m_nCurrScreen].m_PreviousPage[0];
+}
+
+#ifdef PS2_LIKE_MENU
+static int
+GetOptionAfterHiddenBackButton(CMenuManager *menu, bool goUp)
+{
+	return goUp ? menu->m_nCurrOption - 1 : (aScreens[menu->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
+}
+#endif
+
+// returns true when nothing is left to process
+static bool
+GoBackToPreviousPage(CMenuManager *menu)
+{
+	menu->ResetHelperText();
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+	if (IsGoingBackToGame(menu)) {
+		LeavePauseMenu(menu);
+
+		// We're already resuming, we don't need further processing.
+#if defined(FIX_BUGS) || defined(PS2_LIKE_MENU)
+		return true;
+#endif
+	}
+	else if (IsOnFirstSavePage(menu)) {
+		menu->RequestFrontEndShutDown();
+	}
+	// It's now in ThingsToDoBeforeGoingBack()
+
+	int oldScreen = GetPreviousPage(menu);
+	int oldOption = menu->GetPreviousPageOption();
+
+	if (oldScreen != -1) {
+		menu->ThingsToDoBeforeGoingBack();
+
+		menu->ReturnToScreen(oldScreen, oldOption);
+
+		// We will go back for sure at this point, why process other things?!
+#ifdef FIX_BUGS
+		return true;
+#endif
+	}
+	return false;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -645,18 +783,8 @@ CMenuManager::ProcessButtonPresses(void)
 	bool assumeIncrease = false;
 
 #ifdef USE_DEBUG_SCRIPT_LOADER
-	if (m_nCurrScreen == MENUPAGE_START_MENU || m_nCurrScreen == MENUPAGE_NEW_GAME || m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD) {
-		if (CPad::GetPad(0)->GetChar('R')) {
-			CTheScripts::ScriptToLoad = 1;
-			DoSettingsBeforeStartingAGame();
-			return;
-		}
-		if (CPad::GetPad(0)->GetChar('D')) {
-			CTheScripts::ScriptToLoad = 2;
-			DoSettingsBeforeStartingAGame();
-			return;
-		}
-	}
+	if (StartDebugScript(this))
+		return;
 #endif
 
 	UpdateMousePosition(this);
@@ -667,116 +795,15 @@ CMenuManager::ProcessButtonPresses(void)
 
 	} else if (isPlainTextScreen(m_nCurrScreen)) {
 	} else {
-		CheckUpAndDown(this, goUp, goDown);
-
-
-		if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
-			if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action == MENUACTION_RESUME &&
-				(m_nHoverOption == HOVEROPTION_RANDOM_ITEM)) {
-				m_nCurrOption = m_nOptionMouseHovering;
-				optionSelected = true;
-			}
-		} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-			if (m_nHoverOption >= HOVEROPTION_RADIO_0 && m_nHoverOption <= HOVEROPTION_RADIO_9) {
-				SelectRadioUnderMouse(this);
-			} else if (m_nHoverOption == HOVEROPTION_RANDOM_ITEM
-				&& aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
-				m_nCurrOption = m_nOptionMouseHovering;
-				optionSelected = true;
-			}
-		}
-
-		if (CPad::GetPad(0)->GetLeftMouse()) {
-			switch (m_nHoverOption) {
-				case HOVEROPTION_INCREASE_BRIGHTNESS:
-				case HOVEROPTION_INCREASE_DRAWDIST:
-				case HOVEROPTION_INCREASE_MUSICVOLUME:
-				case HOVEROPTION_INCREASE_SFXVOLUME:
-				case HOVEROPTION_INCREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case HOVEROPTION_INCREASE_CFO_SLIDER:
-#endif
-					CheckSliderMovement(1);
-					break;
-				case HOVEROPTION_DECREASE_BRIGHTNESS:
-				case HOVEROPTION_DECREASE_DRAWDIST:
-				case HOVEROPTION_DECREASE_MUSICVOLUME:
-				case HOVEROPTION_DECREASE_SFXVOLUME:
-				case HOVEROPTION_DECREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case HOVEROPTION_DECREASE_CFO_SLIDER:
-#endif
-					CheckSliderMovement(-1);
-					break;
-			}
-		}
-		
-#ifdef SCROLLABLE_PAGES
-		if (m_nTotalListRow > MAX_VISIBLE_OPTION) {
-			bool temp = false;
-			
-			m_nSelectedListRow = m_nCurrOption;
-			
-			// ignore detected back/select states, it's our screen's job
-			ProcessList(temp, temp);
-			
-			// and ignore our screen's goUp/Down, now it's ProcessList's job
-			goUp = false;
-			goDown = false;
-			m_nCurrOption = m_nSelectedListRow;
-		}
-		
-		// Prevent sound on scroll. Mouse wheel is now belongs to us!
-		if (!IsWheelScrolling(this))
-#endif
-
-		if (IsChangeInputReleased()) {
-			int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			if (option == MENUACTION_BRIGHTNESS || option == MENUACTION_DRAWDIST
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				|| option == MENUACTION_CFO_SLIDER
-#endif
-				)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			else if (option == MENUACTION_SFXVOLUME)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_AUDIO_TEST, 0);
-			else if (option == MENUACTION_MOUSESENS)
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
-		}
+		ProcessMouseOnOptions(this, goUp, goDown, optionSelected);
 		
 	}
 
 	// Centralized enter/back (except some conditions)
-	if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
-		if (IsConfirmJustPressed() ||
-			(isPlainTextScreen(m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown())) {
-
-			if (!isPlainTextScreen(m_nCurrScreen))
-				m_bShowMouse = false;
-
-			optionSelected = true;
-		}
-	} else {
-		if (IsConfirmJustReleased()) {
-			m_bShowMouse = false;
-			optionSelected = true;
-		}
-	}
+	ConfirmOption(this, optionSelected);
 
 	if (!goDown && !goUp && !optionSelected) {
-		if (m_nCurrScreen != MENUPAGE_START_MENU) {
-			if (isPlainTextScreen(m_nCurrScreen)) {
-				if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
-					goBack = true;
-				}
-			} else {
-				if (IsMenuLeft(m_nCurrScreen)) {
-					m_bShowMouse = false;
-					goBack = true;
-				}
-			}
-		}
+		LeaveMenuPage(this, goBack);
 	}
 
 #ifdef PS2_LIKE_MENU
@@ -797,16 +824,14 @@ CMenuManager::ProcessButtonPresses(void)
 				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
 
 			return;
-		} else if (CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown()
-			|| CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown()) {
+		} else if (IsPreviousTabPressed()) {
 
 			m_bShowMouse = false;
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 			curBottomBarOption = ((curBottomBarOption + bbTabCount) - 1) % bbTabCount;
 			ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, true);
 			return;
-		} else if (CPad::GetPad(0)->GetRightJustDown() || CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown()
-			|| CPad::GetPad(0)->GetDownJustDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown()) {
+		} else if (IsNextTabPressed()) {
 
 			m_bShowMouse = false;
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
@@ -828,477 +853,28 @@ CMenuManager::ProcessButtonPresses(void)
 
 	// Hide back button
 #ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME && strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0)
-		m_nCurrOption = goUp ? m_nCurrOption - 1 : (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL);
+	if ((goUp || goDown) && IsOnHiddenBackButton(this))
+		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
 #endif
 
 	if (optionSelected) {
 		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-		if ((option == MENUACTION_CHANGEMENU) || (option == MENUACTION_POPULATESLOTS_CHANGEMENU)) {
-			PlaySoundOfMenuChange(this);
-		} else if (option == MENUACTION_CHECKSAVE) {
-			PlaySoundOfSaveCheck(this);
-		} else if (HasPlainOptionSound(option)) {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		}
+		PlaySoundOfOption(this, option);
 
-		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
-			PickInListScreen(this, goBack);
-		} else if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu == MENUPAGE_NEW_GAME_RELOAD && m_bGameNotLoaded) {
-			DoSettingsBeforeStartingAGame();
-/*		} else if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-			// .. either empty or there was some outer if. :shrug: pointless anyway, keyboard_controls is handled in first if.
-*/
-		} else if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-			if (m_nSkinsTotal > 0) {
-				m_pSelectedSkin = m_pSkinListHead.nextSkin;
-				strcpy(m_PrefsSkinFile, m_aSkinName);
-				CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-				SaveSettings();
-			} else {
-				goBack = true;
-			}
-		} else if (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
-			option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-			switch (option) {
-				case MENUACTION_RADIO:
-					assumeIncrease = true;
-					break;
-				case MENUACTION_LANG_ENG:
-					ChangeLanguage(this, LANGUAGE_AMERICAN);
-					break;
-				case MENUACTION_LANG_FRE:
-					ChangeLanguage(this, LANGUAGE_FRENCH);
-					break;
-				case MENUACTION_LANG_GER:
-					ChangeLanguage(this, LANGUAGE_GERMAN);
-					break;
-				case MENUACTION_LANG_ITA:
-					ChangeLanguage(this, LANGUAGE_ITALIAN);
-					break;
-				case MENUACTION_LANG_SPA:
-					ChangeLanguage(this, LANGUAGE_SPANISH);
-					break;
-				case MENUACTION_POPULATESLOTS_CHANGEMENU:
-					PcSaveHelper.PopulateSlotInfo();
-
-					// fall through
-				case MENUACTION_CHANGEMENU:
-				{
-					bool changeMenu = true;
-					int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
-
-					// This should be unused.
-					if (saveSlot >= 2 && saveSlot <= 9) {
-						m_nCurrSaveSlot = saveSlot - 2;
-						switch (m_nCurrScreen) {
-						case MENUPAGE_CHOOSE_LOAD_SLOT:
-							if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY)
-								changeMenu = false;
-
-							break;
-						case MENUPAGE_CHOOSE_DELETE_SLOT:
-							if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
-								changeMenu = false;
-
-							break;
-						}
-					}
-					if (changeMenu) {
-						if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
-							goBack = true;
-							break;
-						} else {
-							ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-						}
-					}
-					break;
-				}
-				case MENUACTION_CHECKSAVE:
-				{
-					int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
-
-					OpenSaveSlot(saveSlot);
-					break;
-				}
-				case MENUACTION_NEWGAME:
-					DoSettingsBeforeStartingAGame();
-					break;
-				case MENUACTION_RELOADIDE:
-					CFileLoader::ReloadObjectTypes("GTA3.IDE");
-					break;
-				case MENUACTION_RELOADIPL:
-					CGame::ReloadIPLs();
-					break;
-				case MENUACTION_SHOWCULL:
-					gbShowCullZoneDebugStuff = !gbShowCullZoneDebugStuff;
-					break;
-				case MENUACTION_MEMCARDSAVECONFIRM:
-					return;
-				case MENUACTION_RESUME_FROM_SAVEZONE:
-					RequestFrontEndShutDown();
-					break;
-				case MENUACTION_MPMAP_LIBERTY:
-				case MENUACTION_MPMAP_REDLIGHT:
-				case MENUACTION_MPMAP_CHINATOWN:
-				case MENUACTION_MPMAP_TOWER:
-				case MENUACTION_MPMAP_SEWER:
-				case MENUACTION_MPMAP_INDUSTPARK:
-				case MENUACTION_MPMAP_DOCKS:
-				case MENUACTION_MPMAP_STAUNTON:
-					m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
-					SaveSettings();
-					ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-					break;
-				case MENUACTION_MPMAP_DEATHMATCH1:
-				case MENUACTION_MPMAP_DEATHMATCH2:
-				case MENUACTION_MPMAP_TEAMDEATH1:
-				case MENUACTION_MPMAP_TEAMDEATH2:
-				case MENUACTION_MPMAP_STASH:
-				case MENUACTION_MPMAP_CAPTURE:
-				case MENUACTION_MPMAP_RATRACE:
-				case MENUACTION_MPMAP_DOMINATION:
-					m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
-					SaveSettings();
-					ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-					break;
-				case MENUACTION_KEYBOARDCTRLS:
-					ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
-					m_nSelectedListRow = 0;
-					m_nCurrExLayer = HOVEROPTION_LIST;
-					break;
-				case MENUACTION_GETKEY:
-					WaitForNewKey(this);
-					break;
-				case MENUACTION_CANCELGAME:
-					DMAudio.Service();
-					RsEventHandler(rsQUITAPP, nil);
-					break;
-				case MENUACTION_RESUME:
-					goBack = true;
-					break;
-				case MENUACTION_DONTCANCEL:
-					ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
-						GetPreviousPageOption(), true, true);
-					break;
-				case MENUACTION_SCREENRES:
-					ApplyVideoMode(this);
-				    break;
-				case MENUACTION_AUDIOHW:
-				{
-					SelectAudioHardware(this);
-					break;
-				}
-				case MENUACTION_SPEAKERCONF:
-					assumeIncrease = true;
-					break;
-				case MENUACTION_PLAYERSETUP:
-					CPlayerSkin::BeginFrontendSkinEdit();
-					ChangeScreen(MENUPAGE_SKIN_SELECT, 0, true, true);
-					m_nCurrExLayer = HOVEROPTION_LIST;
-					m_bSkinsEnumerated = false;
-					break;
-				case MENUACTION_RESTOREDEF:
-					if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
-						RestoreSoundSettings(this);
-					} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
-						m_PrefsFrameLimiter = true;
-						m_PrefsBrightness = 256;
-						m_PrefsVsyncDisp = true;
-						m_PrefsLOD = 1.2f;
-						m_PrefsVsync = true;
-						CRenderer::ms_lodDistScale = 1.2f;
-#ifdef ASPECT_RATIO_SCALE
-						m_PrefsUseWideScreen = AR_AUTO;
-#else
-						m_PrefsUseWideScreen = false;
-#endif
-						m_PrefsShowSubtitles = true;
-						m_nDisplayVideoMode = m_nPrefsVideoMode;
-#if GTA_VERSION >= GTA3_PC_11
-						if (_dwOperatingSystemVersion == OS_WIN98) {
-							CMBlur::BlurOn = false;
-							CMBlur::MotionBlurClose();
-						} else {
-							CMBlur::BlurOn = true;
-							CMBlur::MotionBlurOpen(Scene.camera);
-						}
-#else
-						CMBlur::BlurOn = true;
-#endif
-#ifdef CUSTOM_FRONTEND_OPTIONS
-						extern void RestoreDefGraphics(int8);
-						extern void RestoreDefDisplay(int8);
-
-						RestoreDefGraphics(FEOPTION_ACTION_SELECT);
-						RestoreDefDisplay(FEOPTION_ACTION_SELECT);
-#endif
-						SaveSettings();
-					} else if ((m_nCurrScreen != MENUPAGE_SKIN_SELECT_OLD) && (m_nCurrScreen == MENUPAGE_CONTROLLER_PC)) {
-						ControlsManager.MakeControllerActionsBlank();
-						ControlsManager.InitDefaultControlConfiguration();
-						ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
-#if !defined RW_GL3
-						if (AllValidWinJoys.m_aJoys[JOYSTICK1].m_bInitialised) {
-							DIDEVCAPS devCaps;
-							devCaps.dwSize = sizeof(DIDEVCAPS);
-							PSGLOBAL(joy1)->GetCapabilities(&devCaps);
-							ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
-						}
-#else
-						if (PSGLOBAL(joy1id) != -1 && glfwJoystickPresent(PSGLOBAL(joy1id))) {
-							int count;
-							glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
-							ControlsManager.InitDefaultControlConfigJoyPad(count);
-						}
-#endif
-						m_ControlMethod = CONTROL_STANDARD;
-#ifdef FIX_BUGS
-						MousePointerStateHelper.bInvertVertically = true;
-						TheCamera.m_fMouseAccelVertical = 0.003f;
-#else
-						MousePointerStateHelper.bInvertVertically = false;
-#endif
-						TheCamera.m_fMouseAccelHorzntl = 0.0025f;
-						CVehicle::m_bDisableMouseSteering = true;
-						TheCamera.m_bHeadBob = false;
-						SaveSettings();
-#ifdef LOAD_INI_SETTINGS
-						SaveINIControllerSettings();
-#endif
-					}
-					SetHelperText(2);
-					break;
-				case MENUACTION_CTRLMETHOD:
-					assumeIncrease = true;
-					break;
-				case MENUACTION_LOADRADIO:
-					ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
-					DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-					OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
-					break;
-#ifdef MISSION_REPLAY
-				case MENUACTION_REJECT_RETRY:
-					doingMissionRetry = false;
-					AllowMissionReplay = 0;
-					RequestFrontEndShutDown();
-					break;
-				case MENUACTION_UNK114:
-					doingMissionRetry = false;
-					RequestFrontEndShutDown();
-					RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
-					return;
-#endif
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case MENUACTION_CFO_SELECT:
-				case MENUACTION_CFO_DYNAMIC:
-					CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-					if (option.m_Action == MENUACTION_CFO_SELECT) {
-						if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
-							break;
-
-						if (!option.m_CFOSelect->onlyApplyOnEnter) {
-							ShowNextValue(this, option);
-						}
-						int8 oldValue = *(int8*)option.m_CFO->value;
-
-						*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
-
-						// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
-						// if (option.m_CFOSelect->save)
-							SaveSettings();
-
-						if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
-							option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
-
-					} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-						if (option.m_CFODynamic->buttonPressFunc)
-							option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_SELECT);
-					}
-
-					break;
-#endif
-			}
-		}
+		if (SelectOptionOfScreen(this, option, goBack, assumeIncrease))
+			return;
 		ProcessOnOffMenuOptions();
 	}
 
-	if (goBack) {
-		ResetHelperText();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-#ifdef PS2_LIKE_MENU
-		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU || bottomBarActive) {
-#else
-		if (m_nCurrScreen == MENUPAGE_PAUSE_MENU) {
-#endif
-			LeavePauseMenu(this);
-
-			// We're already resuming, we don't need further processing.
-#if defined(FIX_BUGS) || defined(PS2_LIKE_MENU)
-			return;
-#endif
-		}
-#ifdef PS2_SAVE_DIALOG
-		else if (m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT || m_nCurrScreen == MENUPAGE_SAVE) {
-#else
-		else if (m_nCurrScreen == MENUPAGE_CHOOSE_SAVE_SLOT) {
-#endif
-			RequestFrontEndShutDown();
-		}
-		// It's now in ThingsToDoBeforeGoingBack()
-
-		int oldScreen = !m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0];
-		int oldOption = GetPreviousPageOption();
-
-		if (oldScreen != -1) {
-			ThingsToDoBeforeGoingBack();
-
-#ifdef PS2_LIKE_MENU
-			if (!bottomBarActive &&
-				(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
-				bottomBarActive = true;
-			} else
-#endif
-			{
-				ChangeScreen(oldScreen, oldOption, true, true);
-			}
-
-			// We will go back for sure at this point, why process other things?!
-#ifdef FIX_BUGS
-			return;
-#endif
-		}
-	}
+	if (goBack && GoBackToPreviousPage(this))
+		return;
 
 #ifdef PS2_LIKE_MENU
 	if (bottomBarActive)
 		return;
 #endif
 
-	int changeValueBy = 0;
-	bool decrease = false;
-	bool increase = assumeIncrease;
-	if (IsLeftHeld()) {
-		static uint32 lastSliderDecrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
-			CheckSliderMovement(-1);
-			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-	} else if (IsRightHeld()) {
-		static uint32 lastSliderIncrease = 0;
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
-			CheckSliderMovement(1);
-			lastSliderIncrease = CTimer::GetTimeInMillisecondsPauseMode();
-		}
-	}
-
-	CheckIncrease(increase);
-
-	if (IsLeftJustPressed()) {
-		m_bShowMouse = false;
-		decrease = true;
-	} else if (
-#ifdef SCROLLABLE_PAGES
-		!SCREEN_HAS_AUTO_SCROLLBAR &&
-#endif
-		CPad::GetPad(0)->GetMouseWheelDownJustDown() && m_nCurrScreen != MENUPAGE_KEYBOARD_CONTROLS) {
-		decrease = true;
-		CheckSliderMovement(-1);
-		m_bShowMouse = true;
-	}
-
-	if (increase)
-		changeValueBy++;
-	else if (decrease)
-		changeValueBy--;
-
-	if (changeValueBy != 0) {
-		switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
-#ifdef FIX_BUGS
-			case MENUACTION_CTRLCONFIG:
-				ChangeControllerConfig(this, changeValueBy);
-				SaveSettings();
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				break;
-#endif
-			case MENUACTION_RADIO:
-				ChangeRadioStation(this, changeValueBy);
-				break;
-#ifdef ASPECT_RATIO_SCALE
-			case MENUACTION_WIDESCREEN:
-				if (changeValueBy > 0) {
-					m_PrefsUseWideScreen++;
-					if (m_PrefsUseWideScreen > AR_MAX-1)
-						m_PrefsUseWideScreen = 0;
-				} else {
-					m_PrefsUseWideScreen--;
-					if (m_PrefsUseWideScreen < 0)
-						m_PrefsUseWideScreen = AR_MAX-1;
-				}
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				SaveSettings();
-				break;
-#endif
-			case MENUACTION_SCREENRES:
-				if (m_bGameNotLoaded) {
-					ChangeVideoMode(this, changeValueBy);
-				}
-				break;
-			case MENUACTION_AUDIOHW:
-				ChangeAudioHardware(this, changeValueBy);
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-				break;
-			case MENUACTION_SPEAKERCONF:
-				ChangeSpeakers(this, changeValueBy);
-				break;
-			case MENUACTION_CTRLMETHOD:
-				m_ControlMethod = !m_ControlMethod;
-				CCamera::m_bUseMouse3rdPerson = !m_ControlMethod;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				SaveSettings();
-				break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			case MENUACTION_CFO_SELECT:
-			case MENUACTION_CFO_DYNAMIC:
-				CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-				if (option.m_Action == MENUACTION_CFO_SELECT) {
-					if (option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded)
-						break;
-					
-					if (changeValueBy > 0) {
-						option.m_CFOSelect->displayedValue++;
-						if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts)
-							option.m_CFOSelect->displayedValue = 0;
-					} else {
-						option.m_CFOSelect->displayedValue--;
-						if (option.m_CFOSelect->displayedValue < 0)
-							option.m_CFOSelect->displayedValue = option.m_CFOSelect->numRightTexts - 1;
-					}
-					if (!option.m_CFOSelect->onlyApplyOnEnter) {
-						int8 oldValue = *(int8*)option.m_CFO->value;
-
-						*(int8*)option.m_CFO->value = option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue;
-
-						// Now everything is saved in .ini, and LOAD_INI_SETTINGS is fundamental for CFO
-						// if (option.m_CFOSelect->save)
-							SaveSettings();
-
-						if (option.m_CFOSelect->displayedValue != oldValue && option.m_CFOSelect->changeFunc)
-							option.m_CFOSelect->changeFunc(oldValue, option.m_CFOSelect->displayedValue);
-					}
-				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC && option.m_CFODynamic->buttonPressFunc) {
-					option.m_CFODynamic->buttonPressFunc(changeValueBy > 0 ? FEOPTION_ACTION_RIGHT : FEOPTION_ACTION_LEFT);
-				}
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
-				break;
-#endif
-		}
-		ProcessOnOffMenuOptions();
-		if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-			ChangeControlsColumn(this, changeValueBy);
-		}
-	}
+	ChangeOptionWithKeys(this, assumeIncrease);
 }
 
 #undef GetBackJustUp

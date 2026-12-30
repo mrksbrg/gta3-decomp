@@ -78,6 +78,73 @@ SetColourOfSurface(int s, int &r, int &g, int &b)
 	}
 }
 
+static void
+StoreBox(const CVector *verts, int r, int g, int b)
+{
+	RwImVertexIndex *iptr;
+	RwIm3DVertex *vptr;
+
+	RenderBuffer::StartStoring(36, 8, &iptr, &vptr);
+	RwIm3DVertexSetRGBA(&vptr[0], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[1], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[2], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[3], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[4], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[5], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[6], r, g, b, 255);
+	RwIm3DVertexSetRGBA(&vptr[7], r, g, b, 255);
+	RwIm3DVertexSetU(&vptr[0], 0.0f);
+	RwIm3DVertexSetV(&vptr[0], 0.0f);
+	RwIm3DVertexSetU(&vptr[1], 0.0f);
+	RwIm3DVertexSetV(&vptr[1], 1.0f);
+	RwIm3DVertexSetU(&vptr[2], 1.0f);
+	RwIm3DVertexSetV(&vptr[2], 1.0f);
+	RwIm3DVertexSetU(&vptr[3], 0.0f);
+	RwIm3DVertexSetV(&vptr[3], 0.0f);
+	RwIm3DVertexSetU(&vptr[4], 0.0f);
+	RwIm3DVertexSetV(&vptr[4], 1.0f);
+	RwIm3DVertexSetU(&vptr[5], 1.0f);
+	RwIm3DVertexSetV(&vptr[5], 1.0f);
+	RwIm3DVertexSetU(&vptr[6], 0.0f);
+	RwIm3DVertexSetV(&vptr[6], 1.0f);
+	RwIm3DVertexSetU(&vptr[7], 1.0f);
+	RwIm3DVertexSetV(&vptr[7], 1.0f);
+	RwIm3DVertexSetPos(&vptr[0], verts[0].x, verts[0].y, verts[0].z);
+	RwIm3DVertexSetPos(&vptr[1], verts[1].x, verts[1].y, verts[1].z);
+	RwIm3DVertexSetPos(&vptr[2], verts[2].x, verts[2].y, verts[2].z);
+	RwIm3DVertexSetPos(&vptr[3], verts[3].x, verts[3].y, verts[3].z);
+	RwIm3DVertexSetPos(&vptr[4], verts[4].x, verts[4].y, verts[4].z);
+	RwIm3DVertexSetPos(&vptr[5], verts[5].x, verts[5].y, verts[5].z);
+	RwIm3DVertexSetPos(&vptr[6], verts[6].x, verts[6].y, verts[6].z);
+	RwIm3DVertexSetPos(&vptr[7], verts[7].x, verts[7].y, verts[7].z);
+	iptr[0] = 0; iptr[1] = 1; iptr[2] = 2;
+	iptr[3] = 1; iptr[4] = 3; iptr[5] = 2;
+	iptr[6] = 1; iptr[7] = 5; iptr[8] = 7;
+	iptr[9] = 1; iptr[10] = 7; iptr[11] = 3;
+	iptr[12] = 2; iptr[13] = 3; iptr[14] = 7;
+	iptr[15] = 2; iptr[16] = 7; iptr[17] = 6;
+	iptr[18] = 0; iptr[19] = 5; iptr[20] = 1;
+	iptr[21] = 0; iptr[22] = 4; iptr[23] = 5;
+	iptr[24] = 0; iptr[25] = 2; iptr[26] = 4;
+	iptr[27] = 2; iptr[28] = 6; iptr[29] = 4;
+	iptr[30] = 4; iptr[31] = 6; iptr[32] = 7;
+	iptr[33] = 4; iptr[34] = 7; iptr[35] = 5;
+	RenderBuffer::StopStoring();
+}
+
+static void
+FindCornersOfBox(const CMatrix &mat, const CVector &min, const CVector &max, CVector *verts)
+{
+	verts[0] = mat * CVector(min.x, min.y, min.z);
+	verts[1] = mat * CVector(min.x, min.y, max.z);
+	verts[2] = mat * CVector(min.x, max.y, min.z);
+	verts[3] = mat * CVector(min.x, max.y, max.z);
+	verts[4] = mat * CVector(max.x, min.y, min.z);
+	verts[5] = mat * CVector(max.x, min.y, max.z);
+	verts[6] = mat * CVector(max.x, max.y, min.z);
+	verts[7] = mat * CVector(max.x, max.y, max.z);
+}
+
 void
 CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel, int32 id)
 {
@@ -143,66 +210,14 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 		min = colModel.boxes[i].min;
 		max = colModel.boxes[i].max;
 
-		verts[0] = mat * CVector(min.x, min.y, min.z);
-		verts[1] = mat * CVector(min.x, min.y, max.z);
-		verts[2] = mat * CVector(min.x, max.y, min.z);
-		verts[3] = mat * CVector(min.x, max.y, max.z);
-		verts[4] = mat * CVector(max.x, min.y, min.z);
-		verts[5] = mat * CVector(max.x, min.y, max.z);
-		verts[6] = mat * CVector(max.x, max.y, min.z);
-		verts[7] = mat * CVector(max.x, max.y, max.z);
+		FindCornersOfBox(mat, min, max, verts);
 
 		s = colModel.boxes[i].surface;
 		SetColourOfSurface(s, r, g, b);
 
 		FlickerIfSeeThrough(s, r, g, b);
 
-		RenderBuffer::StartStoring(36, 8, &iptr, &vptr);
-		RwIm3DVertexSetRGBA(&vptr[0], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[1], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[2], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[3], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[4], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[5], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[6], r, g, b, 255);
-		RwIm3DVertexSetRGBA(&vptr[7], r, g, b, 255);
-		RwIm3DVertexSetU(&vptr[0], 0.0f);
-		RwIm3DVertexSetV(&vptr[0], 0.0f);
-		RwIm3DVertexSetU(&vptr[1], 0.0f);
-		RwIm3DVertexSetV(&vptr[1], 1.0f);
-		RwIm3DVertexSetU(&vptr[2], 1.0f);
-		RwIm3DVertexSetV(&vptr[2], 1.0f);
-		RwIm3DVertexSetU(&vptr[3], 0.0f);
-		RwIm3DVertexSetV(&vptr[3], 0.0f);
-		RwIm3DVertexSetU(&vptr[4], 0.0f);
-		RwIm3DVertexSetV(&vptr[4], 1.0f);
-		RwIm3DVertexSetU(&vptr[5], 1.0f);
-		RwIm3DVertexSetV(&vptr[5], 1.0f);
-		RwIm3DVertexSetU(&vptr[6], 0.0f);
-		RwIm3DVertexSetV(&vptr[6], 1.0f);
-		RwIm3DVertexSetU(&vptr[7], 1.0f);
-		RwIm3DVertexSetV(&vptr[7], 1.0f);
-		RwIm3DVertexSetPos(&vptr[0], verts[0].x, verts[0].y, verts[0].z);
-		RwIm3DVertexSetPos(&vptr[1], verts[1].x, verts[1].y, verts[1].z);
-		RwIm3DVertexSetPos(&vptr[2], verts[2].x, verts[2].y, verts[2].z);
-		RwIm3DVertexSetPos(&vptr[3], verts[3].x, verts[3].y, verts[3].z);
-		RwIm3DVertexSetPos(&vptr[4], verts[4].x, verts[4].y, verts[4].z);
-		RwIm3DVertexSetPos(&vptr[5], verts[5].x, verts[5].y, verts[5].z);
-		RwIm3DVertexSetPos(&vptr[6], verts[6].x, verts[6].y, verts[6].z);
-		RwIm3DVertexSetPos(&vptr[7], verts[7].x, verts[7].y, verts[7].z);
-		iptr[0] = 0; iptr[1] = 1; iptr[2] = 2;
-		iptr[3] = 1; iptr[4] = 3; iptr[5] = 2;
-		iptr[6] = 1; iptr[7] = 5; iptr[8] = 7;
-		iptr[9] = 1; iptr[10] = 7; iptr[11] = 3;
-		iptr[12] = 2; iptr[13] = 3; iptr[14] = 7;
-		iptr[15] = 2; iptr[16] = 7; iptr[17] = 6;
-		iptr[18] = 0; iptr[19] = 5; iptr[20] = 1;
-		iptr[21] = 0; iptr[22] = 4; iptr[23] = 5;
-		iptr[24] = 0; iptr[25] = 2; iptr[26] = 4;
-		iptr[27] = 2; iptr[28] = 6; iptr[29] = 4;
-		iptr[30] = 4; iptr[31] = 6; iptr[32] = 7;
-		iptr[33] = 4; iptr[34] = 7; iptr[35] = 5;
-		RenderBuffer::StopStoring();
+		StoreBox(verts, r, g, b);
 	}
  
 	RenderBuffer::RenderStuffInBuffer();

@@ -33,6 +33,7 @@
 #include "MemoryCard.h"
 #include "Camera.h"
 #include "CameraProcessSteps.h"
+#include "CameraPs2Transition.h"
 
 #ifndef PS2_CAM_TRANSITION
 static void
@@ -42,6 +43,34 @@ TakeUpOfTransition(CCamera *camera, CVector &up)
 		up = CVector(0.0f, 0.0f, 1.0f);
 	else
 		up = camera->m_vecUpWhenInterPol;
+}
+#endif
+
+#ifndef PS2_CAM_TRANSITION
+struct OrbitAroundPlayer
+{
+	float beta;
+	float minDist;
+};
+
+static void
+CircleAroundPlayer(CCamera *camera, CVector &CamSource, const CVector &Target, const OrbitAroundPlayer &orbit)
+{
+	float dist = (CamSource - Target).Magnitude2D();
+	if(dist < orbit.minDist){
+		if(dist > 0.0f){
+			CamSource.x = Target.x + orbit.minDist*Cos(orbit.beta);
+			CamSource.y = Target.y + orbit.minDist*Sin(orbit.beta);
+		}else{
+			// can only be 0.0 now...
+			float beta = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y);
+			CamSource.x = Target.x + orbit.minDist*Cos(beta);
+			CamSource.y = Target.y + orbit.minDist*Sin(beta);
+		}
+	}else{
+		CamSource.x = Target.x + dist*Cos(orbit.beta);
+		CamSource.y = Target.y + dist*Sin(orbit.beta);
+	}
 }
 #endif
 
@@ -104,31 +133,14 @@ CCamera::Process(void)
 		bool transitionPedMode = false;
 		bool setWait = false;
 		if(Cams[ActiveCam].CamTargetEntity == Cams[(ActiveCam+1)%2].CamTargetEntity){
-			if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
-				lookingAtPlayerNow = true;
-			if(Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SYPHON ||
-			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED ||
-			   Cams[(ActiveCam+1)%2].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)	// checked twice for some reason
-				wasLookingAtPlayer = true;
+			FindCamsAtPlayer(this, lookingAtPlayerNow, wasLookingAtPlayer);
 
-			if(!m_vecDoingSpecialInterPolation &&
-			   (Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED || Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM) &&
-			   (Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FOLLOWPED || Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FIGHT_CAM))
+			if(IsPedBeforeAndAfter(this))
 				transitionPedMode = true;
 		}
 
 		if(lookingAtPlayerNow && wasLookingAtPlayer){
-			CVector playerDist;
-			playerDist.x = FindPlayerPed()->GetPosition().x - GetPosition().x;
-			playerDist.y = FindPlayerPed()->GetPosition().y - GetPosition().y;
-			playerDist.z = FindPlayerPed()->GetPosition().z - GetPosition().z;
-			if(playerDist.Magnitude() > 17.5f &&
-			   (Cams[ActiveCam].Mode == CCam::MODE_SYPHON || Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT))
-				setWait = true;
+			WaitWhenFar(this, setWait);
 		}
 		if(setWait)
 			m_bWaitForInterpolToFinish = true;
@@ -161,38 +173,16 @@ CCamera::Process(void)
 		float DeltaBeta = Beta_active - Beta_other;
 		float Alpha = inter*Alpha_active + (1.0f-inter)*Alpha_other;
 
-		if(m_uiTransitionJUSTStarted){
-			while(DeltaBeta > PI) DeltaBeta -= TWOPI;
-			while(DeltaBeta <= -PI) DeltaBeta += TWOPI;
-			m_uiTransitionJUSTStarted = false;
-		}else{
-			if(DeltaBeta < m_fOldBetaDiff)
-				while(Abs(DeltaBeta - m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
-			else
-				while(Abs(DeltaBeta - m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
-		}
+		TurnTheShortWay(this, DeltaBeta);
 		m_fOldBetaDiff = DeltaBeta;
 		float Beta = inter*DeltaBeta + Beta_other;
 
 		CVector FudgedTargetCoors;
 		if(lookingAtPlayerNow && wasLookingAtPlayer){
 			// BUG? how is this interpolation ever used when values are overwritten below?
-			float PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-			float MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
-			if(PlayerDist < MinDist){
-				CamSource.x = pTargetEntity->GetPosition().x - MinDist*Cos(Beta - HALFPI);
-				CamSource.y = pTargetEntity->GetPosition().y - MinDist*Sin(Beta - HALFPI);
-			}else{
-				CamSource.x = pTargetEntity->GetPosition().x - PlayerDist*Cos(Beta - HALFPI);
-				CamSource.y = pTargetEntity->GetPosition().y - PlayerDist*Sin(Beta - HALFPI);
-			}
+			KeepAwayFromPlayer(this, CamSource, Beta);
 
-			CColPoint colpoint;
-			CEntity *entity = nil;
-			if(CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), CamSource, colpoint, entity, true, false, false, true, false, true, true)){
-				CamSource = colpoint.point;
-				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-			}
+			PullOutOfWall(this, CamSource);
 
 			CamFront = pTargetEntity->GetPosition() - CamSource;
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
@@ -210,22 +200,12 @@ CCamera::Process(void)
 		if(transitionPedMode){
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
 			PreviousFudgedTargetCoors = FudgedTargetCoors;
-			CVector CamToTarget = pTargetEntity->GetPosition() - CamSource;
-			float tmpBeta = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
-			float PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-			float MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
-			if(PlayerDist < MinDist){
-				CamSource.x = pTargetEntity->GetPosition().x - MinDist*Cos(tmpBeta - HALFPI);
-				CamSource.y = pTargetEntity->GetPosition().y - MinDist*Sin(tmpBeta - HALFPI);
-			}
+			KeepMinDistance(this, CamSource);
 			CamFront = FudgedTargetCoors - CamSource;
 			CamFront.Normalise();
 			CamUp = CVector(0.0f, 0.0f, 1.0f);
 			CamUp.Normalise();
-			CamRight = CrossProduct(CamFront, CamUp);
-			CamRight.Normalise();
-			CamUp = CrossProduct(CamRight, CamFront);
-			CamUp.Normalise();
+			SetAxesAcross(CamFront, CamUp, CamRight);
 		}else{
 			CamFront.x = Cos(Alpha) * Sin(Beta);
 			CamFront.y = Cos(Alpha) * -Cos(Beta);
@@ -233,10 +213,7 @@ CCamera::Process(void)
 			CamFront.Normalise();
 			CamUp = inter*Cams[ActiveCam].Up + (1.0f-inter)*Cams[(ActiveCam+1)%2].Up;
 			CamUp.Normalise();
-			CamRight = CrossProduct(CamFront, CamUp);
-			CamRight.Normalise();
-			CamUp = CrossProduct(CamRight, CamFront);
-			CamUp.Normalise();
+			SetAxesAcross(CamFront, CamUp, CamRight);
 		}
 #else
 		float fractionInter = FindFractionOfTransition(this);
@@ -277,21 +254,7 @@ CCamera::Process(void)
 				Target.x = FindPlayerPed()->GetPosition().x;
 				Target.y = FindPlayerPed()->GetPosition().y;
 
-				float dist = (CamSource - Target).Magnitude2D();
-				if(dist < PlayerMinDist){
-					if(dist > 0.0f){
-						CamSource.x = Target.x + PlayerMinDist*Cos(interpBeta);
-						CamSource.y = Target.y + PlayerMinDist*Sin(interpBeta);
-					}else{
-						// can only be 0.0 now...
-						float beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
-						CamSource.x = Target.x + PlayerMinDist*Cos(beta);
-						CamSource.y = Target.y + PlayerMinDist*Sin(beta);
-					}
-				}else{
-					CamSource.x = Target.x + dist*Cos(interpBeta);
-					CamSource.y = Target.y + dist*Sin(interpBeta);
-				}
+				CircleAroundPlayer(this, CamSource, Target, { interpBeta, PlayerMinDist });
 			}
 
 			CamFront = Target - CamSource;

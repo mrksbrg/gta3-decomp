@@ -37,13 +37,19 @@
 #include "frontendoption.h"
 
 static void
+PrintTwoStatValues(bool itsFloat, void *stat, void *stat2)
+{
+	if (itsFloat) 
+		sprintf(gString2, "  %.2f %s %.2f", *(float*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(float*)stat2);
+	else 
+		sprintf(gString2, "  %d %s %d", *(int*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(int*)stat2);
+}
+
+static void
 PrintStatValues(bool itsFloat, void *stat, void *stat2)
 {
 	if (stat2) {
-		if (itsFloat) 
-			sprintf(gString2, "  %.2f %s %.2f", *(float*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(float*)stat2);
-		else 
-			sprintf(gString2, "  %d %s %d", *(int*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(int*)stat2);
+		PrintTwoStatValues(itsFloat, stat, stat2);
 	} else if (stat) {
 		if (itsFloat)
 			sprintf(gString2, "  %.2f", *(float*)stat);

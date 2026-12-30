@@ -142,6 +142,44 @@ ClearRoadForSiren(CAutomobile *car)
 		CCarAI::MakeWayForCarWithSiren(car);
 }
 
+static bool
+IsDoneAfterStatus(CAutomobile *car)
+{
+	bool playerRemote = false;
+	switch(car->GetStatus()){
+	case STATUS_PLAYER_REMOTE:
+		CheckRemoteCar(car, playerRemote);
+		// fall through
+	case STATUS_PLAYER:
+		ProcessPlayerControl(car, playerRemote);
+		break;
+
+	case STATUS_SIMPLE:
+		ProcessSimpleCar(car);
+		// that's all we do for simple vehicles
+		return true;
+
+	case STATUS_PHYSICS:
+		CCarAI::UpdateCarAI(car);
+		CCarCtrl::SteerAICarWithPhysics(car);
+		car->PlayHornIfNecessary();
+		break;
+
+	case STATUS_ABANDONED:
+		ReleaseControlsAndBrake(car, 0.2f, false);
+		break;
+
+	case STATUS_WRECKED:
+		ReleaseControlsAndBrake(car, 0.05f, true);
+		break;
+
+	case STATUS_PLAYER_DISABLED:
+		ReleaseControlsAndBrake(car, 1.0f, true);
+		break;
+	}
+	return false;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -188,39 +226,8 @@ CAutomobile::ProcessControl(void)
 
 	// Process depending on status
 
-	bool playerRemote = false;
-	switch(GetStatus()){
-	case STATUS_PLAYER_REMOTE:
-		CheckRemoteCar(this, playerRemote);
-		// fall through
-	case STATUS_PLAYER:
-		ProcessPlayerControl(this, playerRemote);
-		break;
-
-	case STATUS_SIMPLE:
-		ProcessSimpleCar(this);
-		// that's all we do for simple vehicles
+	if(IsDoneAfterStatus(this))
 		return;
-
-	case STATUS_PHYSICS:
-		CCarAI::UpdateCarAI(this);
-		CCarCtrl::SteerAICarWithPhysics(this);
-		PlayHornIfNecessary();
-		break;
-
-	case STATUS_ABANDONED:
-		ReleaseControlsAndBrake(this, 0.2f, false);
-		break;
-
-	case STATUS_WRECKED:
-		ReleaseControlsAndBrake(this, 0.05f, true);
-		break;
-
-	case STATUS_PLAYER_DISABLED:
-		ReleaseControlsAndBrake(this, 1.0f, true);
-		break;
-	default: break;
-	}
 
 	// what's going on here?
 	SlowTurningBelowSeaLevel(this);

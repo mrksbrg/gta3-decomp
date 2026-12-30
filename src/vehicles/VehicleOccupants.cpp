@@ -164,24 +164,25 @@ ForgetPassenger(CVehicle *vehicle, int i)
 	vehicle->m_nNumPassengers--;
 }
 
+static void
+RemovePassengerFromSeats(CVehicle *vehicle, CPed *p, int numSeats)
+{
+	for (int i = 0; i < numSeats; i++){
+		if (vehicle->pPassengers[i] == p){
+			ForgetPassenger(vehicle, i);
+			return;
+		}
+	}
+}
+
 void
 CVehicle::RemovePassenger(CPed *p)
 {
 	if (IsTrain()){
-		for (int i = 0; i < ARRAY_SIZE(pPassengers); i++){
-			if (pPassengers[i] == p) {
-				ForgetPassenger(this, i);
-				return;
-			}
-		}
+		RemovePassengerFromSeats(this, p, ARRAY_SIZE(pPassengers));
 		return;
 	}
-	for (int i = 0; i < m_nNumMaxPassengers; i++){
-		if (pPassengers[i] == p){
-			ForgetPassenger(this, i);
-			return;
-		}
-	}
+	RemovePassengerFromSeats(this, p, m_nNumMaxPassengers);
 }
 
 void

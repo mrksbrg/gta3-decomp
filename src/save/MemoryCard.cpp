@@ -170,6 +170,28 @@ PCMCInit()
 	sprintf(path, "%s\\%s", PCCardsPath, PCCardDir[CARD_TWO]);
 	_psCreateFolder(path);
 }
+
+static void
+AddFoundFile(CMemoryCardInfo &card, int32 num, const WIN32_FIND_DATA &fd)
+{
+	SYSTEMTIME st;
+	FileTimeToSystemTime(&fd.ftCreationTime, &st);
+	card.table[num]._Create.Sec = st.wSecond;
+	card.table[num]._Create.Min = st.wMinute;
+	card.table[num]._Create.Hour = st.wHour;
+	card.table[num]._Create.Day = st.wDay;
+	card.table[num]._Create.Month = st.wMonth;
+	card.table[num]._Create.Year = st.wYear;
+	FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
+	card.table[num]._Modify.Sec = st.wSecond;
+	card.table[num]._Modify.Min = st.wMinute;
+	card.table[num]._Modify.Hour = st.wHour;
+	card.table[num]._Modify.Day = st.wDay;
+	card.table[num]._Modify.Month = st.wMonth;
+	card.table[num]._Modify.Year = st.wYear;
+	card.table[num].FileSizeByte = fd.nFileSizeLow;
+	strncpy((char *)card.table[num].EntryName, fd.cFileName, sizeof(card.table[num].EntryName) - 1);
+}
 #endif
 
 CMemoryCardInfo::CMemoryCardInfo(void)
@@ -331,6 +353,59 @@ CMemoryCard::RestoreForStartLoad(void)
 	return RES_SUCCESS;
 }
 
+static void
+LoadPlace(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CGame::currLevel);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
+	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
+}
+
+static void
+LoadTimeSteps(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
+}
+
+static void
+LoadWeather(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
+}
+
+static void
+LoadPreferences(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseVibration);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsStereoMono);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsRadioStation);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsBrightness);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowTrails);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowSubtitles);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsLanguage);
+	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
+}
+
+static void
+LoadDate(uint8 *&buf, CDate &date)
+{
+	ReadDataFromBufferPointer(buf, date.m_nSecond);
+	ReadDataFromBufferPointer(buf, date.m_nMinute);
+	ReadDataFromBufferPointer(buf, date.m_nHour);
+	ReadDataFromBufferPointer(buf, date.m_nDay);
+	ReadDataFromBufferPointer(buf, date.m_nMonth);
+	ReadDataFromBufferPointer(buf, date.m_nYear);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -370,10 +445,7 @@ CMemoryCard::LoadSavedGame(void)
 	LoadSaveDataBlock();
 	
 	ReadDataFromBufferPointer(buf, saveSize);
-	ReadDataFromBufferPointer(buf, CGame::currLevel);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().x);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().y);
-	ReadDataFromBufferPointer(buf, TheCamera.GetMatrix().GetPosition().z);
+	LoadPlace(buf);
 	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
 	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
 	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
@@ -384,36 +456,16 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
-	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseVibration);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsStereoMono);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsRadioStation);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsBrightness);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowTrails);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsShowSubtitles);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsLanguage);
-	ReadDataFromBufferPointer(buf, CMenuManager::m_PrefsUseWideScreen);
+	LoadTimeSteps(buf);
+	LoadWeather(buf);
+	LoadPreferences(buf);
 	ReadDataFromBufferPointer(buf, CPad::GetPad(0)->Mode);
 #ifdef PS2
 	ReadDataFromBufferPointer(buf, BlurOn);
 #else
 	ReadDataFromBufferPointer(buf, CMBlur::BlurOn);
 #endif
-	ReadDataFromBufferPointer(buf, date.m_nSecond);
-	ReadDataFromBufferPointer(buf, date.m_nMinute);
-	ReadDataFromBufferPointer(buf, date.m_nHour);
-	ReadDataFromBufferPointer(buf, date.m_nDay);
-	ReadDataFromBufferPointer(buf, date.m_nMonth);
-	ReadDataFromBufferPointer(buf, date.m_nYear);
+	LoadDate(buf, date);
 	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
 	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
 	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
@@ -746,13 +798,7 @@ CMemoryCard::PopulateFileTable(int32 cardID)
 	}
 	do
 	{
-		SYSTEMTIME st;
-		FileTimeToSystemTime(&fd.ftCreationTime, &st);
-		Cards[cardID].table[num]._Create.Sec = st.wSecond;Cards[cardID].table[num]._Create.Min = st.wMinute;Cards[cardID].table[num]._Create.Hour = st.wHour;Cards[cardID].table[num]._Create.Day = st.wDay;Cards[cardID].table[num]._Create.Month = st.wMonth;Cards[cardID].table[num]._Create.Year = st.wYear;
-		FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
-		Cards[cardID].table[num]._Modify.Sec = st.wSecond;Cards[cardID].table[num]._Modify.Min = st.wMinute;Cards[cardID].table[num]._Modify.Hour = st.wHour;Cards[cardID].table[num]._Modify.Day = st.wDay;Cards[cardID].table[num]._Modify.Month = st.wMonth;Cards[cardID].table[num]._Modify.Year = st.wYear;
-		Cards[cardID].table[num].FileSizeByte = fd.nFileSizeLow;
-		strncpy((char *)Cards[cardID].table[num].EntryName, fd.cFileName, sizeof(Cards[cardID].table[num].EntryName) - 1);
+		AddFoundFile(Cards[cardID], num, fd);
 		num++;
 	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
 	FindClose(hFind);
@@ -1635,6 +1681,21 @@ CopySizeAndPreparePointer(uint8 *&buf, uint8 *&postbuf, uint8 *&postbuf2, uint32
 	postbuf = postbuf2;
 }
 
+static void
+WaitAMoment(void)
+{
+	CTimer::Update();
+	uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
+	
+	while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
+	{
+		for ( int32 i = 0; i < 1000; i++ )
+			powf(3.33f, 3.444f);
+		
+		CTimer::Update();
+	}
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1665,34 +1726,14 @@ CMemoryCard::SaveGame(void)
 	
 	if ( Cards[CurrentCard].free < 200 )
 	{
-		CTimer::Update();
-		uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
-		
-		while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
-		{
-			for ( int32 i = 0; i < 1000; i++ )
-				powf(3.33f, 3.444f);
-			
-			CTimer::Update();
-		}
-			
+		WaitAMoment();
 		nError = ERR_SAVEFAILED;
 		return false;
 	}
 	
 	if ( Cards[CurrentCard].free < minfree )
 	{
-		CTimer::Update();
-		uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
-		
-		while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
-		{
-			for ( int32 i = 0; i < 1000; i++ )
-				powf(3.33f, 3.444f);
-			
-			CTimer::Update();
-		}
-			
+		WaitAMoment();
 		nError = ERR_SAVEFAILED;
 		return false;
 	}
@@ -1987,13 +2028,7 @@ CMemoryCard::LookForRootDirectory(int32 cardID)
 	}
 	do
 	{
-		SYSTEMTIME st;
-		FileTimeToSystemTime(&fd.ftCreationTime, &st);
-		Cards[cardID].table[num]._Create.Sec = st.wSecond;Cards[cardID].table[num]._Create.Min = st.wMinute;Cards[cardID].table[num]._Create.Hour = st.wHour;Cards[cardID].table[num]._Create.Day = st.wDay;Cards[cardID].table[num]._Create.Month = st.wMonth;Cards[cardID].table[num]._Create.Year = st.wYear;
-		FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
-		Cards[cardID].table[num]._Modify.Sec = st.wSecond;Cards[cardID].table[num]._Modify.Min = st.wMinute;Cards[cardID].table[num]._Modify.Hour = st.wHour;Cards[cardID].table[num]._Modify.Day = st.wDay;Cards[cardID].table[num]._Modify.Month = st.wMonth;Cards[cardID].table[num]._Modify.Year = st.wYear;
-		Cards[cardID].table[num].FileSizeByte = fd.nFileSizeLow;
-		strncpy((char *)Cards[cardID].table[num].EntryName, fd.cFileName, sizeof(Cards[cardID].table[num].EntryName) - 1);
+		AddFoundFile(Cards[cardID], num, fd);
 		num++;
 	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
 	FindClose(hFind);
@@ -2044,6 +2079,39 @@ CMemoryCard::FillFirstFileWithGuff(int32 cardID)
 	return RES_SUCCESS;
 }
 
+template<class T> static bool
+IsTimeSet(const T &time)
+{
+	return time.Sec   != 0
+		|| time.Min   != 0
+		|| time.Hour  != 0
+		|| time.Day   != 0
+		|| time.Month != 0
+		|| time.Year  != 0;
+}
+
+template<class T> static void
+SetDate(CDate &date, const T &time)
+{
+	date.m_nSecond = time.Sec;
+	date.m_nMinute = time.Min;
+	date.m_nHour   = time.Hour; 
+	date.m_nDay    = time.Day;
+	date.m_nMonth  = time.Month;
+	date.m_nYear   = time.Year;
+}
+
+static bool
+IsDateSet(const CDate &date)
+{
+	return date.m_nSecond != 0
+		|| date.m_nMinute != 0
+		|| date.m_nHour   != 0
+		|| date.m_nDay    != 0
+		|| date.m_nMonth  != 0
+		|| date.m_nYear   != 0;
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -2071,19 +2139,9 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		{
 			bool found = false;
 							
-			if (   Cards[CARD_ONE].table[entry]._Modify.Sec   != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Min   != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Hour  != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Day   != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Month != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Year  != 0 )
+			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Modify.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Modify.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Modify.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Modify.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Modify.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Modify.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed
@@ -2093,19 +2151,9 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				}
 			}
 			else
-			if (   Cards[CARD_ONE].table[entry]._Create.Sec   != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Min   != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Hour  != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Day   != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Month != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Year  != 0 )
+			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Create.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Create.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Create.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Create.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Create.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Create.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed
@@ -2146,12 +2194,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			}
 		}
 		
-		if (   date2.m_nSecond != 0
-			|| date2.m_nMinute != 0
-			|| date2.m_nHour   != 0
-			|| date2.m_nDay    != 0
-			|| date2.m_nMonth  != 0
-			|| date2.m_nYear   != 0 )
+		if ( IsDateSet(date2) )
 		{
 			return true;
 		}
@@ -2192,13 +2235,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 	}
 	do
 	{
-		SYSTEMTIME st;
-		FileTimeToSystemTime(&fd.ftCreationTime, &st);
-		Cards[cardID].table[num]._Create.Sec = st.wSecond;Cards[cardID].table[num]._Create.Min = st.wMinute;Cards[cardID].table[num]._Create.Hour = st.wHour;Cards[cardID].table[num]._Create.Day = st.wDay;Cards[cardID].table[num]._Create.Month = st.wMonth;Cards[cardID].table[num]._Create.Year = st.wYear;
-		FileTimeToSystemTime(&fd.ftLastWriteTime, &st);
-		Cards[cardID].table[num]._Modify.Sec = st.wSecond;Cards[cardID].table[num]._Modify.Min = st.wMinute;Cards[cardID].table[num]._Modify.Hour = st.wHour;Cards[cardID].table[num]._Modify.Day = st.wDay;Cards[cardID].table[num]._Modify.Month = st.wMonth;Cards[cardID].table[num]._Modify.Year = st.wYear;
-		Cards[cardID].table[num].FileSizeByte = fd.nFileSizeLow;
-		strncpy((char *)Cards[cardID].table[num].EntryName, fd.cFileName, sizeof(Cards[cardID].table[num].EntryName) - 1);
+		AddFoundFile(Cards[cardID], num, fd);
 		num++;
 	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
 	FindClose(hFind);
@@ -2212,19 +2249,9 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		{
 			bool found = false;
 							
-			if (   Cards[CARD_ONE].table[entry]._Modify.Sec   != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Min   != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Hour  != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Day   != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Month != 0
-				|| Cards[CARD_ONE].table[entry]._Modify.Year  != 0 )
+			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Modify.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Modify.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Modify.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Modify.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Modify.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Modify.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
@@ -2233,19 +2260,9 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 				}
 			}
 			else
-			if (   Cards[CARD_ONE].table[entry]._Create.Sec   != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Min   != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Hour  != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Day   != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Month != 0
-				|| Cards[CARD_ONE].table[entry]._Create.Year  != 0 )
+			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
 			{
-				date1.m_nSecond = Cards[CARD_ONE].table[entry]._Create.Sec;
-				date1.m_nMinute = Cards[CARD_ONE].table[entry]._Create.Min;
-				date1.m_nHour   = Cards[CARD_ONE].table[entry]._Create.Hour; 
-				date1.m_nDay    = Cards[CARD_ONE].table[entry]._Create.Day;
-				date1.m_nMonth  = Cards[CARD_ONE].table[entry]._Create.Month;
-				date1.m_nYear   = Cards[CARD_ONE].table[entry]._Create.Year;
+				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
 				
 				if ( Cards[CARD_ONE].table[entry].FileSizeByte != 0
 					&& Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
@@ -2285,12 +2302,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 			}
 		}
 		
-		if (   date2.m_nSecond != 0
-			|| date2.m_nMinute != 0
-			|| date2.m_nHour   != 0
-			|| date2.m_nDay    != 0
-			|| date2.m_nMonth  != 0
-			|| date2.m_nYear   != 0 )
+		if ( IsDateSet(date2) )
 		{
 			return true;
 		}
@@ -2375,6 +2387,48 @@ CMemoryCard::DeleteEverythingInGameRoot(int32 cardID)
 	return true;
 }
 
+static void
+ReadLevelAndLanguage(int32 &level, int32 &lang)
+{
+	uint8 *pBuf = work_buff + sizeof(uint32);
+	ReadDataFromBufferPointer(pBuf, level);
+	pBuf += sizeof(uint32) * 29;
+	ReadDataFromBufferPointer(pBuf, lang);
+}
+
+static bool
+ReadBlock(CMemoryCard *card, int32 file, int32 &size, int32 &lastblocksize)
+{
+	card->ReadFromMemCard(file, &size, sizeof(size));
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	lastblocksize = card->ReadFromMemCard(file, work_buff, align4bytes(size));
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	return true;
+}
+
+static void
+AddToCheckSum(int32 size, int32 lastblocksize, int32 &bytes_processed)
+{
+	uint8 sizebuff[4];
+	memcpy(sizebuff, &size, sizeof(size));
+	
+	for ( int32 i = 0; i < ARRAY_SIZE(sizebuff); i++ )
+		CheckSum += sizebuff[i];
+	
+	uint8 *pWork_buf = work_buff;
+	for ( int32 i = 0; i < lastblocksize; i++ )
+	{
+		CheckSum += *pWork_buf++;
+		bytes_processed++;
+	}
+}
+
 int32
 CMemoryCard::CheckDataNotCorrupt(char *filename)
 {
@@ -2412,35 +2466,14 @@ CMemoryCard::CheckDataNotCorrupt(char *filename)
 	{
 		int32 size;
 		
-		ReadFromMemCard(file, &size, sizeof(size));
-		
-		if ( nError != NO_ERR_SUCCESS )
+		if ( !ReadBlock(this, file, size, lastblocksize) )
 			return RES_FAILED;
 		
-		lastblocksize = ReadFromMemCard(file, work_buff, align4bytes(size));
-		
-		if ( nError != NO_ERR_SUCCESS )
-			return RES_FAILED;
-		
-		uint8 sizebuff[4];
-		memcpy(sizebuff, &size, sizeof(size));
-		
-		for ( int32 i = 0; i < ARRAY_SIZE(sizebuff); i++ )
-			CheckSum += sizebuff[i];
-		
-		uint8 *pWork_buf = work_buff;
-		for ( int32 i = 0; i < lastblocksize; i++ )
-		{
-			CheckSum += *pWork_buf++;
-			bytes_processed++;
-		}
+		AddToCheckSum(size, lastblocksize, bytes_processed);
 		
 		if ( blocknum == 0 )
 		{
-			uint8 *pBuf = work_buff + sizeof(uint32);
-			ReadDataFromBufferPointer(pBuf, level);
-			pBuf += sizeof(uint32) * 29;
-			ReadDataFromBufferPointer(pBuf, lang);
+			ReadLevelAndLanguage(level, lang);
 		}
 		
 		blocknum++;
@@ -2478,6 +2511,33 @@ CMemoryCard::GetLevelToLoad(void)
 	return m_LevelToLoad;
 }
 
+static bool
+HasFile(int32 cardID, const char *name)
+{
+	bool entryExist = false;
+	if ( TheMemoryCard.PopulateFileTable(cardID) == CMemoryCard::NO_ERR_SUCCESS )
+	{
+		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
+		{
+			if ( !strcmp(name, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
+			{
+				entryExist = true;
+				break;
+			}
+		}
+	}
+	return entryExist;
+}
+
+static bool
+LookForIcon(CMemoryCard *card, const char *name, int32 &err)
+{
+	if ( !HasFile(CARD_ONE, name) )
+		err = CMemoryCard::RES_FAILED;
+	
+	return card->nError == CMemoryCard::NO_ERR_SUCCESS;
+}
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
@@ -2490,17 +2550,7 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 	
 	if ( Cards[CurrentCard].free < 500 )
 	{
-		CTimer::Update();
-		uint32 startTime = CTimer::GetTimeInMillisecondsPauseMode();
-		
-		while ( CTimer::GetTimeInMillisecondsPauseMode()-startTime < 1250 )
-		{
-			for ( int32 i = 0; i < 1000; i++ )
-				powf(3.33f, 3.444f);
-			
-			CTimer::Update();
-		}
-			
+		WaitAMoment();
 		nError = ERR_DIRFULLDEVICE;
 		return false;
 	}
@@ -2534,82 +2584,16 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 		return false;
 	
 #if defined(PS2)
-	bool entryExist;
-	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp("icon.sys", (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, "icon.sys", err) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp(icon_one, (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, icon_one, err) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp(icon_two, (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, icon_two, err) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(CARD_ONE) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[CARD_ONE].table); i++ )
-		{
-			if ( !strcmp(icon_three, (char *)TheMemoryCard.Cards[CARD_ONE].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
-		err = RES_FAILED;
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !LookForIcon(this, icon_three, err) )
 		return false;
 	
 	if ( err != RES_SUCCESS )
@@ -2658,72 +2642,17 @@ CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 	if ( TheMemoryCard.nError != NO_ERR_SUCCESS )
 		return false;
 	
-
-	bool entryExist;
-	
 #if defined(PS2)
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp("icon.sys", (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, "icon.sys") )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(icon_one, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, icon_one) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(icon_two, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, icon_two) )
 		return false;
 	
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(icon_three, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, icon_three) )
 		return false;
 #endif
 	
@@ -2732,25 +2661,77 @@ CMemoryCard::CheckGameDirectoryThere(int32 cardID)
 	strncpy(buff, Cards[cardID].dir+1, sizeof(buff) - 1);
 
 
-	entryExist = false;
-	if ( TheMemoryCard.PopulateFileTable(cardID) == NO_ERR_SUCCESS )
-	{
-		for ( int32 i = 0; i < ARRAY_SIZE(TheMemoryCard.Cards[cardID].table); i++ )
-		{
-			if ( !strcmp(buff, (char *)TheMemoryCard.Cards[cardID].table[i].EntryName) )
-			{
-				entryExist = true;
-				break;
-			}
-		}
-	}
-	
-	if ( !entryExist )
+	if ( !HasFile(cardID, buff) )
 		return false;
 	
 	printf("Game directory present");
 	
 	return true;
+}
+
+static void
+ClearSlot(CMemoryCard *card, int32 i)
+{
+	card->Slots[i] = CMemoryCard::SLOT_NOTPRESENT;
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(card->SlotFileName[i]); j++ )
+		card->SlotFileName[i][j] = L'\0';
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(card->SlotSaveDate[i]); j++ )
+		card->SlotSaveDate[i][j] = L'\0';
+	
+	UnicodeStrcpy(card->SlotSaveDate[i], TheText.Get("DEFDT"));
+}
+
+struct tMonthName
+{
+	int32 month;
+	const char *key;
+};
+
+static const tMonthName aMonthNames[] = {
+	{ 1, "JAN" },
+	{ 2, "FEB" },
+	{ 3, "MAR" },
+	{ 4, "APR" },
+	{ 5, "MAY" },
+	{ 6, "JUN" },
+	{ 7, "JUL" },
+	{ 8, "AUG" },
+	{ 9, "SEP" },
+	{ 10, "OCT" },
+	{ 11, "NOV" },
+	{ 12, "DEC" },
+};
+
+static void
+SetSaveDate(CMemoryCard *card, int32 slot, int32 entry)
+{
+	char slotdate[30];
+	
+	int32 sec   = card->Cards[CARD_ONE].table[entry]._Create.Sec;
+	int32 month = card->Cards[CARD_ONE].table[entry]._Create.Month;
+	int32 year  = card->Cards[CARD_ONE].table[entry]._Create.Year;
+	int32 min   = card->Cards[CARD_ONE].table[entry]._Create.Min;
+	int32 hour  = card->Cards[CARD_ONE].table[entry]._Create.Hour;
+	int32 day   = card->Cards[CARD_ONE].table[entry]._Create.Day;
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(card->SlotSaveDate[slot]); j++ )
+		card->SlotSaveDate[slot][j] = L'\0';
+	
+	for ( int32 j = 0; j < ARRAY_SIZE(slotdate); j++ )
+		slotdate[j] = '\0';
+	
+	char *monthstr;
+	for ( const tMonthName &name : aMonthNames )
+		if ( name.month == month )
+		{
+			monthstr = UnicodeToAsciiForMemoryCard(TheText.Get(name.key));
+			break;
+		}
+	
+	sprintf(slotdate, "%02d %s %04d %02d:%02d:%02d", day, monthstr, year, hour, min, sec);
+	AsciiToUnicode(slotdate, card->SlotSaveDate[slot]);
 }
 
 void
@@ -2759,17 +2740,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 	CTimer::Stop();
 	
 	for ( int32 i = 0; i < MAX_SLOTS; i++ )
-	{
-		Slots[i] = SLOT_NOTPRESENT;
-		
-		for ( int32 j = 0; j < ARRAY_SIZE(SlotFileName[i]); j++ )
-			SlotFileName[i][j] = L'\0';
-		
-		for ( int32 j = 0; j < ARRAY_SIZE(SlotSaveDate[i]); j++ )
-			SlotSaveDate[i][j] = L'\0';
-		
-		UnicodeStrcpy(SlotSaveDate[i], TheText.Get("DEFDT"));
-	}
+		ClearSlot(this, i);
 	
 	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
 	
@@ -2798,7 +2769,6 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 			{
 				char slotnum[30];
 				char slotname[30];
-				char slotdate[30];
 						
 				if (
 #if defined(PS2)
@@ -2829,38 +2799,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 							Slots[slot] = SLOT_PRESENT;							
 							AsciiToUnicode(entryname, SlotFileName[slot]);
 							
-							int32 sec   = Cards[CARD_ONE].table[entry]._Create.Sec;
-							int32 month = Cards[CARD_ONE].table[entry]._Create.Month;
-							int32 year  = Cards[CARD_ONE].table[entry]._Create.Year;
-							int32 min   = Cards[CARD_ONE].table[entry]._Create.Min;
-							int32 hour  = Cards[CARD_ONE].table[entry]._Create.Hour;
-							int32 day   = Cards[CARD_ONE].table[entry]._Create.Day;
-							
-							for ( int32 j = 0; j < ARRAY_SIZE(SlotSaveDate[slot]); j++ )
-								SlotSaveDate[slot][j] = L'\0';
-							
-							for ( int32 j = 0; j < ARRAY_SIZE(slotdate); j++ )
-								slotdate[j] = '\0';
-							
-							char *monthstr;
-							switch ( month )
-							{
-								case  1: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JAN")); break;
-								case  2: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("FEB")); break;
-								case  3: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAR")); break;
-								case  4: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("APR")); break;
-								case  5: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("MAY")); break;
-								case  6: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUN")); break;
-								case  7: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("JUL")); break;
-								case  8: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("AUG")); break;
-								case  9: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("SEP")); break;
-								case 10: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("OCT")); break;
-								case 11: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("NOV")); break;
-								case 12: monthstr = UnicodeToAsciiForMemoryCard(TheText.Get("DEC")); break;
-							}
-							
-							sprintf(slotdate, "%02d %s %04d %02d:%02d:%02d", day, monthstr, year, hour, min, sec);
-							AsciiToUnicode(slotdate, SlotSaveDate[slot]);
+							SetSaveDate(this, slot, entry);
 						}
 					}
 				}
@@ -2911,6 +2850,56 @@ CMemoryCard::GetDateAndTimeOfSavedGame(int32 slotID)
 	return SlotSaveDate[slotID];
 }
 
+static bool
+IsRoomForSaveMissing(CMemoryCard *card, int32 cardID)
+{
+	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	return card->Cards[card->CurrentCard].free < 200;
+}
+
+static bool
+NeedsRoomForSave(CMemoryCard *card, int32 cardID)
+{
+	if ( TheMemoryCard.ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir) == CMemoryCard::ERR_NONE )
+		return false;
+	
+	if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, card->MostRecentFile) == true )
+	{
+		if ( TheMemoryCard.CheckDataNotCorrupt(card->MostRecentFile) == CMemoryCard::RES_FAILED )
+		{
+			if ( IsRoomForSaveMissing(card, cardID) )
+				return true;
+		}
+	}
+	else
+	{
+		if ( IsRoomForSaveMissing(card, cardID) )
+			return true;
+	}
+	
+	return false;
+}
+
+static int32
+StateWithoutGameDirectory(CMemoryCard *card, int32 cardID)
+{
+	if ( card->nError == CMemoryCard::ERR_NONE )
+		return CMemoryCard::MCSTATE_NOCARD;
+	
+	card->DeleteEverythingInGameRoot(cardID);
+	if ( card->nError == CMemoryCard::ERR_NONE )
+		return CMemoryCard::MCSTATE_NOCARD;
+	
+	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
+	if ( card->nError == CMemoryCard::ERR_NONE )
+		return CMemoryCard::MCSTATE_NOCARD;
+	
+	if ( card->Cards[card->CurrentCard].free < 500 )
+		return CMemoryCard::MCSTATE_NEED_500KB;
+	
+	return CMemoryCard::MCSTATE_OK;
+}
+
 int32
 CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 {
@@ -2921,46 +2910,14 @@ CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
 		return MCSTATE_NOCARD;
 	
 	if ( !CheckGameDirectoryThere(cardID) )
-	{
-		if ( nError == ERR_NONE )
-			return MCSTATE_NOCARD;
-		
-		DeleteEverythingInGameRoot(cardID);
-		if ( nError == ERR_NONE )
-			return MCSTATE_NOCARD;
-		
-		TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-		if ( nError == ERR_NONE )
-			return MCSTATE_NOCARD;
-		
-		if ( Cards[CurrentCard].free < 500 )
-			return MCSTATE_NEED_500KB;
-		
-		return MCSTATE_OK;
-	}
+		return StateWithoutGameDirectory(this, cardID);
 	
 	TheMemoryCard.CheckCardInserted(CARD_ONE);
 	
 	if ( nError == NO_ERR_SUCCESS )
 	{
-		if ( TheMemoryCard.ChangeDirectory(CARD_ONE, Cards[CARD_ONE].dir) != ERR_NONE )
-		{
-			if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, MostRecentFile) == true )
-			{
-				if ( TheMemoryCard.CheckDataNotCorrupt(MostRecentFile) == RES_FAILED )
-				{
-					TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-					if ( Cards[CurrentCard].free < 200 )
-						return MCSTATE_NEED_200KB;
-				}
-			}
-			else
-			{
-				TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-				if ( Cards[CurrentCard].free < 200 )
-					return MCSTATE_NEED_200KB;
-			}
-		}
+		if ( NeedsRoomForSave(this, cardID) )
+			return MCSTATE_NEED_200KB;
 	}
 	
 	if ( TheMemoryCard.CheckCardInserted(CARD_ONE) != NO_ERR_SUCCESS )

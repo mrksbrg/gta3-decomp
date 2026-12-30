@@ -1,0 +1,114 @@
+#!/usr/bin/env python
+"""The recipes that have a check of their own, which reads the whole change: one place that knows them all.
+
+    python tools/refactoring/own.py RECIPE [COMMIT]     # the working tree, or a commit
+
+  T  phrases.py       a switch that only chooses a phrase becomes a table
+  J  commandtable.py  a switch over the script commands becomes a table with one function per command
+  W  constants.py     a switch that only gives constants becomes a table of values
+  O  oneof.py         a chain of comparisons with constants becomes IsOneOf()
+  L  rowtable.py      a switch whose cases differ in constants or in the function they call becomes a table with rows
+  X  splitswitch.py   a switch with many cases is split over several functions
+
+Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
+
+  V, R  taken.py      three or more values, or results, go through a small struct: every field is followed as a variable of its own
+
+Other tools compare a step by its lines or its logic, and none of them can follow a switch into a table. So step.py, everybranch.py
+and unproven.py ask here. problems() compares the texts, for every way to choose the #if lines, on any computer. proof() also runs
+the check's program, if it has one and this computer has the compiler; a round on Windows asks it again for every such step.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import commandtable  # noqa: E402
+import constants  # noqa: E402
+import guard  # noqa: E402
+import machine  # noqa: E402
+import oneof  # noqa: E402
+import phrases  # noqa: E402
+import rowtable  # noqa: E402
+import splitswitch  # noqa: E402
+import taken  # noqa: E402
+import trial  # noqa: E402
+
+RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py", splitswitch.RECIPE: "splitswitch.py"}
+WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a table with one function per command instead of a switch", constants.RECIPE: "a table of values instead of a switch", oneof.RECIPE: "IsOneOf() instead of a chain of comparisons",
+        rowtable.RECIPE: "a table with several values per row instead of a switch", splitswitch.RECIPE: "a switch split over several functions"}
+
+ALSO = {taken.VALUES: "a struct for values that go together", taken.RESULTS: "a struct for the results of a block"}
+
+
+def fields_followed(recipe, files, base, tip):
+    """([problems], what was compared): the struct is of the kind that the recipe allows, and with each field as a variable of its own
+    logic.py finds the same statements, with the same values, in every way to choose the #if lines"""
+    import everybranch
+    both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
+    bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both))
+    return bad, "" if bad else "every field followed as a variable of its own, through every call and every #if branch"
+
+
+def of_texts(found, files):
+    """([problems], what was compared) of the (file, problem, what was compared) of a check"""
+    if not files:
+        return ["nothing has changed"], ""
+    return ["%s: %s" % (f, why) for f, why, _ in found if why], "; ".join(s for _, why, s in found if s and not why)
+
+
+def compared(recipe, files, base, tip, root=None):
+    if recipe in ALSO:
+        return fields_followed(recipe, files, base, tip)
+    both = {f: trial.texts(f, base, tip) for f in files}
+    if recipe == constants.RECIPE:
+        return of_texts(constants.check(both, root), files)
+    if recipe == rowtable.RECIPE:
+        return of_texts(rowtable.check(both, root), files)
+    if recipe == splitswitch.RECIPE:
+        return of_texts(splitswitch.check(both, base), files)
+    if recipe == oneof.RECIPE:
+        return of_texts(oneof.check(both, tip), files)
+    return of_texts(commandtable.of_step(both, base), files)
+
+
+def problems(recipe, files, base="HEAD", tip=None):
+    """[why the texts of old and new are not the same]"""
+    if recipe == phrases.RECIPE:
+        return phrases.check(phrases.texts(files, base, tip))
+    return compared(recipe, files, base, tip)[0]
+
+
+def proof(recipe, files, base="HEAD", tip=None):
+    """([problems], "what shows that old and new are the same")"""
+    import identical
+    if recipe == phrases.RECIPE:
+        both = phrases.texts(files, base, tip)
+        bad = phrases.check(both)
+        if bad or not machine.WINDOWS:
+            return bad, "" if bad else WHAT[recipe] + ", the texts are the same row for row"
+        try:
+            bad, ran = phrases.played(both, identical.snapshot(tip) if tip else guard.REPO)
+        except RuntimeError as e:
+            return [str(e)], ""
+        return bad, "" if bad else WHAT[recipe] + ": " + ran
+    if recipe in ALSO:
+        bad, said = fields_followed(recipe, files, base, tip)
+        return bad, "" if bad else ALSO[recipe] + ": " + said
+    root = (identical.snapshot(tip) if tip else guard.REPO) if recipe in (constants.RECIPE, rowtable.RECIPE) and machine.WINDOWS else None
+    bad, said = compared(recipe, files, base, tip, root)
+    return bad, "" if bad else WHAT[recipe] + ": " + said
+
+
+def main(argv):
+    if not argv or argv[0] not in {**RECIPES, **ALSO}:
+        print(__doc__)
+        return 2
+    tip = argv[1] if len(argv) > 1 else None
+    base = tip + "^" if tip else "HEAD"
+    bad, said = proof(argv[0], trial.files_of(base, tip), base, tip)
+    print("\n".join("REFUSED, " + b for b in bad) or said)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

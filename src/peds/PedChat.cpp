@@ -1,4 +1,6 @@
 #include "common.h"
+#include "ValueTable.h"
+#include "OneOf.h"
 #include "Camera.h"
 #include "DMAudio.h"
 #include "General.h"
@@ -97,36 +99,63 @@ IsQuietAtHighSpeed(uint16 audio)
 		audio != SOUND_PED_TAXI_WAIT && audio != SOUND_PED_EVADE;
 }
 
+static const ValueRow<uint16, bool> SoundsAtLowSpeed[] = {
+	{ SOUND_PED_DEATH, true },
+#ifdef VC_PED_PORTS
+	{ SOUND_PED_DAMAGE, true },
+	{ SOUND_PED_HIT, true },
+	{ SOUND_PED_LAND, true },
+#endif
+	{ SOUND_PED_BURNING, true },
+	{ SOUND_PED_FLEE_SPRINT, true },
+	{ SOUND_PED_TAXI_WAIT, true },
+	{ SOUND_PED_EVADE, true },
+	{ SOUND_PED_ANNOYED_DRIVER, true },
+};
+
+static bool
+IsLoudAtLowSpeed(uint16 audio)
+{
+	return FindValue<uint16, bool>(SoundsAtLowSpeed, audio, false);
+}
+
+static bool
+IsHeardAtTopSpeed(uint16 audio)
+{
+#ifdef VC_PED_PORTS
+	if (!IsOneOf(audio, SOUND_PED_DAMAGE, SOUND_PED_HIT, SOUND_PED_LAND))
+#endif
+		return false;
+
+	return true;
+}
+
 static bool
 IsHeardAtCameraSpeed(uint16 audio)
 {
-	if (TheCamera.m_CameraAverageSpeed > 1.65f) {
-#ifdef VC_PED_PORTS
-		if (audio != SOUND_PED_DAMAGE && audio != SOUND_PED_HIT && audio != SOUND_PED_LAND)
-#endif
-			return false;
+	if (TheCamera.m_CameraAverageSpeed > 1.65f)
+		return IsHeardAtTopSpeed(audio);
 
-	} else if (TheCamera.m_CameraAverageSpeed > 1.25f) {
-		if (IsQuietAtHighSpeed(audio))
-			return false;
+	if (TheCamera.m_CameraAverageSpeed > 1.25f)
+		return !IsQuietAtHighSpeed(audio);
 
-	} else if (TheCamera.m_CameraAverageSpeed > 0.9f) {
-		switch (audio) {
-			case SOUND_PED_DEATH:
-#ifdef VC_PED_PORTS
-			case SOUND_PED_DAMAGE:
-			case SOUND_PED_HIT:
-			case SOUND_PED_LAND:
-#endif
-			case SOUND_PED_BURNING:
-			case SOUND_PED_FLEE_SPRINT:
-			case SOUND_PED_TAXI_WAIT:
-			case SOUND_PED_EVADE:
-			case SOUND_PED_ANNOYED_DRIVER:
-				break;
-			default:
-				return false;
-		}
+	if (TheCamera.m_CameraAverageSpeed > 0.9f)
+		return IsLoudAtLowSpeed(audio);
+
+	return true;
+}
+
+static bool
+ChooseSoundOfHitPlayer(uint16 &audio)
+{
+	switch (audio) {
+		case SOUND_PED_BULLET_HIT:
+		case SOUND_PED_CAR_JACKED:
+		case SOUND_PED_DEFEND:
+			audio = SOUND_PED_HIT;
+			break;
+		default:
+			return false;
 	}
 	return true;
 }
@@ -142,39 +171,41 @@ ChoosePlayerSound(uint16 &audio)
 		case SOUND_PED_HIT:
 		case SOUND_PED_LAND:
 			break;
-		case SOUND_PED_BULLET_HIT:
-		case SOUND_PED_CAR_JACKED:
-		case SOUND_PED_DEFEND:
-			audio = SOUND_PED_HIT;
-			break;
 		default:
-			return false;
+			return ChooseSoundOfHitPlayer(audio);
 	}
 	return true;
+}
+
+static bool
+IsHeardByCamera(CPed *ped, uint16 audio)
+{
+	return !(TheCamera.GetPosition().z + 3.0f < ped->GetPosition().z) && IsHeardAtCameraSpeed(audio);
+}
+
+static bool
+KeepsSilent(CPed *ped, uint16 &audio)
+{
+	// Ofc this part isn't in VC.
+	if (ped->IsPlayer())
+		return !ChoosePlayerSound(audio);
+
+	return !IsHeardByCamera(ped, audio);
 }
 
 void
 CPed::Say(uint16 audio)
 {
-	if (IsPlayer()) {
+	if (KeepsSilent(this, audio))
+		return;
 
-		// Ofc this part isn't in VC.
-		if (!ChoosePlayerSound(audio))
-			return;
-	} else {
-		if (TheCamera.GetPosition().z + 3.0f < GetPosition().z)
-			return;
+	if (audio >= m_queuedSound)
+		return;
 
-		if (!IsHeardAtCameraSpeed(audio))
-			return;
-	}
-
-	if (audio < m_queuedSound) {
-		if (IsNewSound(this, audio)
-			|| CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
-				+ m_lastSoundStart
-				+ (uint32) CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
-			m_queuedSound = audio;
-		}
+	if (IsNewSound(this, audio)
+		|| CommentWaitTime[audio - SOUND_PED_DEATH].m_nOverrideMaxRandomDelayTime
+			+ m_lastSoundStart
+			+ (uint32) CGeneral::GetRandomNumberInRange(0, CommentWaitTime[audio - SOUND_PED_DEATH].m_nMaxRandomDelayTime) <= CTimer::GetTimeInMilliseconds()) {
+		m_queuedSound = audio;
 	}
 }

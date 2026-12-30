@@ -139,8 +139,12 @@ class Tools(Folder):
 
         def run(cmd, **k):
             return real([sys.executable, self.script] + cmd[1:], **k)
+        started = gate.subprocess.Popen
+
+        def start(cmd, *a, **k):  # the gate starts its games with Popen, the others with run()
+            return started([sys.executable, self.script] + cmd[1:] if cmd[0].endswith(".exe") and os.path.dirname(cmd[0]) == self.game else cmd, *a, **k)
         for p in (mock.patch.object(gate.machine, "GAME_DIR", self.game), mock.patch.object(gate.machine, "STATE", self.top),
-                  mock.patch.object(gate.subprocess, "run", run)):
+                  mock.patch.object(gate.subprocess, "run", run), mock.patch.object(gate.subprocess, "Popen", start)):
             p.start()
             self.addCleanup(p.stop)
         self.exe = os.path.join(self.game, "gta3.exe")

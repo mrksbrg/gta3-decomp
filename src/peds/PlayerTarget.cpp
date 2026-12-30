@@ -36,6 +36,15 @@ CPlayerPed::DoesTargetHaveToBeBroken(CVector target, CWeapon *weaponUsed)
 	return false;
 }
 
+static void
+KeepIfCloser(CEntity *candidate, float closeness, const TargetSearch &search)
+{
+	if (closeness > *search.lastCloseness) {
+		*search.targetPtr = candidate;
+		*search.lastCloseness = closeness;
+	}
+}
+
 void
 CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, const TargetSearch &search, bool lookToLeft)
 {
@@ -56,10 +65,7 @@ CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, const TargetSearch &s
 				closeness = angleBetweenUs > 0.0f ? -100000.0f : -Abs(angleBetweenUs);
 			}
 
-			if (closeness > *search.lastCloseness) {
-				*search.targetPtr = candidate;
-				*search.lastCloseness = closeness;
-			}
+			KeepIfCloser(candidate, closeness, search);
 		}
 	}
 }
@@ -79,10 +85,7 @@ CPlayerPed::EvaluateTarget(CEntity *candidate, const TargetSearch &search, bool 
 				closeness += 5.0f;
 			}
 
-			if (closeness > *search.lastCloseness) {
-				*search.targetPtr = candidate;
-				*search.lastCloseness = closeness;
-			}
+			KeepIfCloser(candidate, closeness, search);
 		}
 	}
 }
@@ -93,43 +96,57 @@ CanBeTarget(CPlayerPed *player, CPed *pedToCheck)
 	return !pedToCheck->DyingOrDead() && !pedToCheck->bInVehicle && pedToCheck->m_leader != FindPlayerPed() && player->OurPedCanSeeThisOne(pedToCheck);
 }
 
+static void
+EvaluatePeds(CPlayerPed *player, const TargetSearch &search)
+{
+	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
+		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
+		if (!pedToCheck)
+			continue;
+
+		if (pedToCheck != FindPlayerPed() && CanBeTarget(player, pedToCheck)) {
+
+			player->EvaluateTarget(pedToCheck, search, player->IsThisPedAttackingPlayer(pedToCheck));
+		}
+	}
+}
+
+static bool
+KeepTargetInRange(CPlayerPed *player, float weaponRange)
+{
+	CVector distVec = player->m_pPointGunAt->GetPosition() - player->GetPosition();
+	if (distVec.Magnitude2D() > weaponRange) {
+		player->SetWeaponLockOnTarget(nil);
+		return false;
+	} else {
+		return true;
+	}
+}
+
+static void
+EvaluateObjects(CPlayerPed *player, const TargetSearch &search)
+{
+	for (int i = 0; i < ARRAY_SIZE(player->m_nTargettableObjects); i++) {
+		CObject *obj = CPools::GetObjectPool()->GetAt(player->m_nTargettableObjects[i]);
+		if (obj)
+			player->EvaluateTarget(obj, search, false);
+	}
+}
+
 bool
 CPlayerPed::FindWeaponLockOnTarget(void)
 {
 	CEntity *nextTarget = nil;
 	float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
 
-	if (m_pPointGunAt) {
-		CVector distVec = m_pPointGunAt->GetPosition() - GetPosition();
-		if (distVec.Magnitude2D() > weaponRange) {
-			SetWeaponLockOnTarget(nil);
-			return false;
-		} else {
-			return true;
-		}
-	}
+	if (m_pPointGunAt)
+		return KeepTargetInRange(this, weaponRange);
 
 	// nextTarget = nil; // duplicate
 	float lastCloseness = -10000.0f;
 	float referenceBeta = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
-	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
-		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
-		if (!pedToCheck)
-			continue;
-
-		if (pedToCheck != FindPlayerPed()) {
-			if (CanBeTarget(this, pedToCheck)) {
-
-				EvaluateTarget(pedToCheck, { &nextTarget, &lastCloseness,
-					weaponRange, referenceBeta }, IsThisPedAttackingPlayer(pedToCheck));
-			}
-		}
-	}
-	for (int i = 0; i < ARRAY_SIZE(m_nTargettableObjects); i++) {
-		CObject *obj = CPools::GetObjectPool()->GetAt(m_nTargettableObjects[i]);
-		if (obj)
-			EvaluateTarget(obj, { &nextTarget, &lastCloseness, weaponRange, referenceBeta }, false);
-	}
+	EvaluatePeds(this, { &nextTarget, &lastCloseness, weaponRange, referenceBeta });
+	EvaluateObjects(this, { &nextTarget, &lastCloseness, weaponRange, referenceBeta });
 	if (!nextTarget)
 		return false;
 

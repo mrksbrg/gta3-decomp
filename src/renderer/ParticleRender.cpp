@@ -371,6 +371,18 @@ IsParticleSmallEnough(bool particleBanned, float w, float h)
 }
 #endif
 
+static bool
+IsParticleVisible(CParticle *particle)
+{
+	bool canDraw = true;
+#ifdef PC_PARTICLE
+
+	if ( particle->m_nAlpha == 0 )
+		canDraw = false;
+#endif
+	return canDraw;
+}
+
 static void
 RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 {
@@ -397,12 +409,7 @@ RenderParticleSystem(int32 i, uint32 &flags, RwRaster *&prevFrame)
 	
 	while ( particle != nil )
 	{
-		bool canDraw = true;
-#ifdef PC_PARTICLE
-
-		if ( particle->m_nAlpha == 0 )
-			canDraw = false;
-#endif
+		bool canDraw = IsParticleVisible(particle);
 		ShowCurrentFrame(canDraw, { psystem, frames }, particle, prevFrame);
 		
 		canDraw = DrawIfTop2D(psystem, particle, canDraw);

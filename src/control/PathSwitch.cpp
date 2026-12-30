@@ -52,14 +52,6 @@ IsInRange(float x, float min, float max)
 	return min <= x && x <= max;
 }
 
-static bool
-IsInArea(const CVector &pos, float x1, float x2, float y1, float y2, float z1, float z2)
-{
-	return IsInRange(pos.x, x1, x2) &&
-		   IsInRange(pos.y, y1, y2) &&
-		   IsInRange(pos.z, z1, z2);
-}
-
 // The box in the world in which roads are switched on or off
 struct SwitchedArea
 {
@@ -71,11 +63,19 @@ struct SwitchedArea
 	float z2;
 };
 
+static bool
+IsInArea(const CVector &pos, const SwitchedArea &area)
+{
+	return IsInRange(pos.x, area.x1, area.x2) &&
+		   IsInRange(pos.y, area.y1, area.y2) &&
+		   IsInRange(pos.z, area.z1, area.z2);
+}
+
 static void
 SwitchNodeInArea(CPathFind *paths, int i, const SwitchedArea &area, bool disable)
 {
 	CVector pos = paths->m_pathNodes[i].GetPosition();
-	if(IsInArea(pos, area.x1, area.x2, area.y1, area.y2, area.z1, area.z2) &&
+	if(IsInArea(pos, area) &&
 		disable != paths->m_pathNodes[i].bDisabled)
 		paths->SwitchOffNodeAndNeighbours(i, disable);
 }

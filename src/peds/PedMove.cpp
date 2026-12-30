@@ -139,6 +139,16 @@ TurnUpperLegs(CPed *ped, float localWalkAngle)
 	}
 }
 
+static bool
+MayTurnUpperLegs(CPed *ped, CAnimBlendAssociation *idleAssoc, CAnimBlendAssociation *fightAssoc)
+{
+#ifdef VC_PED_PORTS
+	return (!idleAssoc || idleAssoc->blendAmount < 0.5f) && !fightAssoc && !ped->bIsDucking;
+#else
+	return (!idleAssoc || idleAssoc->blendAmount < 0.5f) && !fightAssoc;
+#endif
+}
+
 void
 CPed::CalculateNewVelocity(void)
 {
@@ -170,11 +180,7 @@ CPed::CalculateNewVelocity(void)
 
 	CAnimBlendAssociation *idleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE);
 	CAnimBlendAssociation *fightAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FIGHT_IDLE);
-#ifdef VC_PED_PORTS
-	if ((!idleAssoc || idleAssoc->blendAmount < 0.5f) && !fightAssoc && !bIsDucking) {
-#else
-	if ((!idleAssoc || idleAssoc->blendAmount < 0.5f) && !fightAssoc) {
-#endif
+	if (MayTurnUpperLegs(this, idleAssoc, fightAssoc)) {
 		TurnUpperLegs(this, localWalkAngle);
 	}
 }

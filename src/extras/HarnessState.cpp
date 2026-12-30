@@ -3,7 +3,7 @@
 
 #ifdef REPLAY_HARNESS
 
-#include "HarnessShared.h"
+#include "HarnessState.h"
 
 namespace harness {
 
@@ -13,13 +13,6 @@ namespace harness {
 // tools/replay_harness/README.md. -harness-state=FROM:TO also writes, for these frames, every field by
 // its name to <trace>.fields.txt.
 FILE *gState, *gFields;
-
-// Reads what is private in the game's classes without a change to them: access is not checked where a
-// template is instantiated explicitly.
-template<class Tag, class T, T member> struct Opened { friend T Open(Tag) { return member; } };
-#define OPEN(tag, type, member) \
-	struct tag { friend type Open(tag); }; \
-	template struct Opened<tag, type, member>;
 
 typedef CPlayerPed *PedEntries;		OPEN(PedPoolBase, PedEntries CPedPool::*, &CPedPool::m_entries)
 typedef CAutomobile *VehicleEntries;	OPEN(VehiclePoolBase, VehicleEntries CVehiclePool::*, &CVehiclePool::m_entries)
@@ -118,6 +111,7 @@ enum eStateKind
 	STATE_GARAGES, STATE_CRANES, STATE_CARGENS, STATE_PHONES, STATE_ROADS, STATE_DARKEL, STATE_STATS, STATE_ZONES, STATE_POPULATION,
 	STATE_PEDS, STATE_POLICE, STATE_VEHICLES, STATE_OBJECTS, STATE_BUILDINGS, STATE_WEATHER, STATE_COLOURS, STATE_PLAYER,
 	STATE_MESSAGES, STATE_CAMERA, STATE_BLIPS, STATE_EVENTS,
+	STATE_STREAMING, STATE_SOUNDS, STATE_FADES,
 	NUM_STATE_KINDS
 };
 extern const char *const gStateNames[NUM_STATE_KINDS] = {
@@ -125,108 +119,65 @@ extern const char *const gStateNames[NUM_STATE_KINDS] = {
 	"pickups", "projectiles", "shots", "fires", "explosions", "effects",
 	"garages", "cranes", "cargens", "phones", "roads", "darkel", "stats", "zones", "population",
 	"peds", "police", "vehicles", "objects", "buildings", "weather", "colours", "player",
-	"messages", "camera", "blips", "events"
+	"messages", "camera", "blips", "events",
+	"streaming", "sounds", "fades"
 };
 
-// The hash of one kind. Every value has a name, which only the fields file shows. Eight bytes are mixed at
-// once: this reads some hundred kilobytes a frame, and Hasher takes them one by one.
-struct StateHasher
+int32
+AccidentIndex(const CAccident *accident)
 {
-	uint64 h;
-	const char *kind;
-	int32 slot;
-	bool names;
-	StateHasher(const char *k) : h(0xcbf29ce484222325ULL), kind(k), slot(-1) {
-		names = gFields && gFrame >= gFieldsFrom && gFrame <= gFieldsTo;
-	}
-	void Mix(uint64 v) { h = (h ^ v) * 0x9E3779B97F4A7C15ULL; h ^= h >> 32; }
-	void Bytes(const char *name, const void *p, size_t n) {
-		const uint8 *b = (const uint8*)p;
-		uint64 v = 0;
-		for(; n >= 8; n -= 8, b += 8){
-			memcpy(&v, b, 8);
-			Mix(v);
-			if(names)
-				fprintf(gFields, "%d %s %d %s %016llx\n", gFrame, kind, slot, name, (unsigned long long)v);
-		}
-		if(n){
-			v = 0;
-			memcpy(&v, b, n);
-			Mix(v);
-			if(names)
-				fprintf(gFields, "%d %s %d %s %llx\n", gFrame, kind, slot, name, (unsigned long long)v);
-		}
-	}
-	template<class T> void Add(const char *name, T v) {
-		static_assert(std::is_arithmetic<T>::value || std::is_enum<T>::value, "not a plain value");
-		uint64 bits = 0;
-		memcpy(&bits, &v, sizeof(T));
-		Mix(bits);
-		if(names){
-			if(std::is_floating_point<T>::value)
-				fprintf(gFields, "%d %s %d %s %.9g\n", gFrame, kind, slot, name, (double)v);
-			else
-				fprintf(gFields, "%d %s %d %s %lld\n", gFrame, kind, slot, name, (long long)v);
-		}
-	}
-	void Add(const char *name, const CVector &v) { Add(name, v.x); Add(name, v.y); Add(name, v.z); }
-	void Add(const char *name, const CVector2D &v) { Add(name, v.x); Add(name, v.y); }
-	void Add(const char *name, const CRGBA &c) { Add(name, (uint32)(c.r | c.g << 8 | c.b << 16 | (uint32)c.a << 24)); }
-	void Add(const char *name, const CMatrix &m) {
-		Add(name, m.GetRight()); Add(name, m.GetForward()); Add(name, m.GetUp()); Add(name, m.GetPosition());
-	}
-	template<class T, size_t N> void Add(const char *name, T (&v)[N]) { for(size_t i = 0; i < N; i++) Add(name, v[i]); }
-	void Slot(int32 i) { slot = i; Mix((uint32)i); }
-	void Text(const char *name, const wchar *s) {
-		uint32 sum = 0;
-		if(s)
-			for(int32 i = 0; i < 64 && s[i]; i++)
-				sum = sum * 31 + s[i] + 1;
-		Add(name, sum);
-	}
-	void Ref(const char *name, const void *p) { Add(name, SlotOf((uintptr)p, false)); }
-	// The game makes numbers for lights, shadows, marks and crimes from the address of a thing, in 32 bits.
-	void Id(const char *name, uint32 id) { Add(name, SlotOf(id, true)); }
+	const CAccident *first = gAccidentManager.*Open(AccidentsOf());
+	return accident == nil ? -1 : accident >= first && accident < first + NUM_ACCIDENTS ? (int32)(accident - first) : -2;
+}
 
-	static bool InPool(uint64 &ref, uintptr p, bool only32, int32 number, const void *base, size_t size, size_t count) {
-		uintptr offset = only32 ? (uint32)((uint32)p - (uint32)(uintptr)base) : p - (uintptr)base;
-		if(base == nil || offset >= size * count)
-			return false;
-		ref = (uint64)number << 48 | (uint64)(offset / size) << 16 | offset % size;
-		return true;
+// The address is only compared, never read: it may be of something that is gone. With only32 it is its last 32 bits.
+struct SlotFinder
+{
+	uintptr p;
+	bool only32;
+	bool found;
+	uint64 best;
+	SlotFinder(uintptr address, bool last32) : p(address), only32(last32), found(false), best(0) {}
+
+	// The last 32 bits of an address can lie in two of these by chance, about once in a hundred plays. Then the one
+	// whose thing begins closest before the number is meant, because the game adds only small numbers to an address.
+	bool IsDone(void) const { return found && !only32; }
+	void Take(int32 number, uintptr slot, uintptr inside) {
+		if(found && inside >= (best & 0xffff))
+			return;
+		best = (uint64)number << 48 | (uint64)slot << 16 | inside;
+		found = true;
 	}
-	// The address is only compared, never read: it may be of something that is gone.
-	static uint64 SlotOf(uintptr p, bool only32) {
-		if(p == 0)
-			return 0;
-		uint64 ref;
-#define IN_POOL(number, pool, opened) \
-		InPool(ref, p, only32, number, pool->*Open(opened), pool->GetMaxEntrySize(), pool->GetSize())
-		// The last 32 bits of an address can lie in two of these by chance, about once in a hundred plays. Then the one
-		// whose thing begins closest before the number is meant, because the game adds only small numbers to an address.
-		uint64 best = 0;
-		bool found = false;
-#define TRY(in) if((in) && (!found || (ref & 0xffff) < (best & 0xffff))){ best = ref; found = true; if(!only32) return best; }
-		TRY(IN_POOL(1, CPools::GetPedPool(), PedPoolBase()))
-		TRY(IN_POOL(2, CPools::GetVehiclePool(), VehiclePoolBase()))
-		TRY(IN_POOL(3, CPools::GetObjectPool(), ObjectPoolBase()))
-		TRY(IN_POOL(4, CPools::GetBuildingPool(), BuildingPoolBase()))
-		TRY(IN_POOL(5, CPools::GetTreadablePool(), TreadablePoolBase()))
-		TRY(IN_POOL(6, CPools::GetDummyPool(), DummyPoolBase()))
-		TRY(InPool(ref, p, only32, 7, gFireManager.m_aFires, sizeof(CFire), NUM_FIRES))
-		TRY(InPool(ref, p, only32, 8, ThePaths.m_pathNodes, sizeof(CPathNode), NUM_PATHNODES))
-		if(found)
-			return best;
-#undef TRY
-#undef IN_POOL
-		return only32 && p < 0x10000 ? p : ~0ULL; // a number that is no address, or something else
+	void Try(int32 number, const void *base, size_t size, size_t count) {
+		if(IsDone() || base == nil)
+			return;
+		uintptr offset = only32 ? (uint32)((uint32)p - (uint32)(uintptr)base) : p - (uintptr)base;
+		if(offset < size * count)
+			Take(number, offset / size, offset % size);
+	}
+	template<class Pool, class Entries> void TryPool(int32 number, Pool *pool, Entries Pool::*entries) {
+		Try(number, pool->*entries, pool->GetMaxEntrySize(), pool->GetSize());
 	}
 };
 
-#define PUT(from, field) hs.Add(#field, from.field)
-#define PUTP(from, field) hs.Add(#field, from->field)
-#define PUTREF(from, field) hs.Ref(#field, from->field)
-#define PUTS(owner, field) hs.Add(#field, owner::field)
+uint64
+SlotOf(uintptr p, bool only32)
+{
+	if(p == 0)
+		return 0;
+	SlotFinder slot(p, only32);
+	slot.TryPool(1, CPools::GetPedPool(), Open(PedPoolBase()));
+	slot.TryPool(2, CPools::GetVehiclePool(), Open(VehiclePoolBase()));
+	slot.TryPool(3, CPools::GetObjectPool(), Open(ObjectPoolBase()));
+	slot.TryPool(4, CPools::GetBuildingPool(), Open(BuildingPoolBase()));
+	slot.TryPool(5, CPools::GetTreadablePool(), Open(TreadablePoolBase()));
+	slot.TryPool(6, CPools::GetDummyPool(), Open(DummyPoolBase()));
+	slot.Try(7, gFireManager.m_aFires, sizeof(CFire), NUM_FIRES);
+	slot.Try(8, ThePaths.m_pathNodes, sizeof(CPathNode), NUM_PATHNODES);
+	if(slot.found)
+		return slot.best;
+	return only32 && p < 0x10000 ? p : ~0ULL; // a number that is no address, or something else
+}
 
 static int32
 ShadowTexture(const RwTexture *texture)
@@ -243,7 +194,7 @@ ShadowTexture(const RwTexture *texture)
 // Everything that a shadow, a light or a text has in common with those of the last frame that was drawn is
 // still in the array, although the game has set the number of entries back to 0: so all entries count.
 static void
-StateOfShadows(StateHasher &hs)
+StateOfStoredShadows(StateHasher &hs)
 {
 	for(int32 i = 0; i < MAX_STOREDSHADOWS; i++){
 		const CStoredShadow &s = CShadows::asShadowsStored[i];
@@ -255,6 +206,11 @@ StateOfShadows(StateHasher &hs)
 		hs.Add("bDrawOnWater", (uint8)s.m_nFlags.bDrawOnWater);
 		hs.Add("m_pTexture", ShadowTexture(s.m_pTexture));
 	}
+}
+
+static void
+StateOfStaticShadows(StateHasher &hs)
+{
 	for(int32 i = 0; i < MAX_STATICSHADOWS; i++){
 		const CStaticShadow &s = CShadows::aStaticShadows[i];
 		if(s.m_nId == 0)
@@ -270,6 +226,11 @@ StateOfShadows(StateHasher &hs)
 		hs.Add("static.m_bTemp", s.m_bTemp);
 		hs.Add("static.m_pTexture", ShadowTexture(s.m_pTexture));
 	}
+}
+
+static void
+StateOfPermanentShadows(StateHasher &hs)
+{
 	for(int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++){
 		const CPermanentShadow &s = CShadows::aPermanentShadows[i];
 		if(s.m_nType == SHADOWTYPE_NONE)
@@ -282,6 +243,24 @@ StateOfShadows(StateHasher &hs)
 		hs.Add("permanent.m_nGreen", s.m_nGreen); hs.Add("permanent.m_nBlue", s.m_nBlue);
 		hs.Add("permanent.m_nTimeCreated", s.m_nTimeCreated); hs.Add("permanent.m_nLifeTime", s.m_nLifeTime);
 		hs.Add("permanent.m_pTexture", ShadowTexture(s.m_pTexture));
+	}
+}
+
+static void
+StateOfShadows(StateHasher &hs)
+{
+	StateOfStoredShadows(hs);
+	StateOfStaticShadows(hs);
+	StateOfPermanentShadows(hs);
+}
+
+static void
+StateOfSkidmarkPoints(StateHasher &hs, const CSkidmark &s)
+{
+	for(int32 j = 0; j <= s.m_last && j < SKIDMARK_LENGTH; j++){
+		hs.Add("m_pos", s.m_pos[j]);
+		if(j > 0)
+			hs.Add("m_side", s.m_side[j]);
 	}
 }
 
@@ -299,11 +278,7 @@ StateOfSkidmarks(StateHasher &hs)
 			PUT(s, m_fadeStart);
 			PUT(s, m_fadeEnd);
 		}
-		for(int32 j = 0; j <= s.m_last && j < SKIDMARK_LENGTH; j++){
-			hs.Add("m_pos", s.m_pos[j]);
-			if(j > 0)
-				hs.Add("m_side", s.m_side[j]);
-		}
+		StateOfSkidmarkPoints(hs, s);
 	}
 }
 
@@ -355,6 +330,26 @@ StateOfGlass(StateHasher &hs)
 	}
 }
 
+static int32
+CoronaTexture(const CRegisteredCorona &c)
+{
+	int32 texture = -1;
+	for(int32 t = 0; t < 9; t++)
+		if(c.texture == gpCoronaTexture[t])
+			texture = t;
+	return texture;
+}
+
+static void
+StateOfCoronaTrail(StateHasher &hs, const CRegisteredCorona &c)
+{
+	for(int32 j = 0; j < 6; j++)
+		if(c.hasValue[j]){
+			hs.Add("prevX", c.prevX[j]); hs.Add("prevY", c.prevY[j]);
+			hs.Add("prevRed", c.prevRed[j]); hs.Add("prevGreen", c.prevGreen[j]); hs.Add("prevBlue", c.prevBlue[j]);
+		}
+}
+
 static void
 StateOfCoronas(StateHasher &hs)
 {
@@ -366,25 +361,17 @@ StateOfCoronas(StateHasher &hs)
 			continue;
 		hs.Slot(i);
 		hs.Id("id", c.id);
-		int32 texture = -1;
-		for(int32 t = 0; t < 9; t++)
-			if(c.texture == gpCoronaTexture[t])
-				texture = t;
-		hs.Add("texture", texture);
+		hs.Add("texture", CoronaTexture(c));
 		PUT(c, lastLOScheck); PUT(c, red); PUT(c, green); PUT(c, blue); PUT(c, alpha); PUT(c, fadeAlpha); PUT(c, coors); PUT(c, size);
 		PUT(c, someAngle); PUT(c, registeredThisFrame); PUT(c, drawDist); PUT(c, flareType); PUT(c, reflection);
 		PUT(c, renderReflection); PUT(c, heightAboveRoad);
 		hs.Add("flags", (uint32)(c.LOScheck | c.offScreen << 1 | c.firstUpdate << 2 | c.drawStreak << 3 | c.sightClear << 4));
-		for(int32 j = 0; j < 6; j++)
-			if(c.hasValue[j]){
-				hs.Add("prevX", c.prevX[j]); hs.Add("prevY", c.prevY[j]);
-				hs.Add("prevRed", c.prevRed[j]); hs.Add("prevGreen", c.prevGreen[j]); hs.Add("prevBlue", c.prevBlue[j]);
-			}
+		StateOfCoronaTrail(hs, c);
 	}
 }
 
 static void
-StateOfLights(StateHasher &hs)
+StateOfPointLights(StateHasher &hs)
 {
 	for(int32 i = 0; i < NUMPOINTLIGHTS; i++){
 		const CRegisteredPointLight &l = CPointLights::aLights[i];
@@ -392,17 +379,42 @@ StateOfLights(StateHasher &hs)
 		PUT(l, coors); PUT(l, dir); PUT(l, radius); PUT(l, red); PUT(l, green); PUT(l, blue); PUT(l, type); PUT(l, fogType);
 		PUT(l, castExtraShadows);
 	}
+}
+
+static void
+StateOfBrightLights(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMBRIGHTLIGHTS; i++){
 		const CBrightLight &l = (*Open(BrightLightsOf()))[i];
 		hs.Slot(100 + i);
 		PUT(l, m_pos); PUT(l, m_up); PUT(l, m_side); PUT(l, m_front); PUT(l, m_camDist); PUT(l, m_type); PUT(l, m_red); PUT(l, m_green);
 		PUT(l, m_blue);
 	}
+}
+
+static void
+StateOfShinyTexts(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMSHINYTEXTS; i++){
 		const CShinyText &t = (*Open(ShinyTextsOf()))[i];
 		hs.Slot(200 + i);
 		PUT(t, m_verts); PUT(t, m_texCoords); PUT(t, m_camDist); PUT(t, m_type); PUT(t, m_red); PUT(t, m_green); PUT(t, m_blue);
 	}
+}
+
+static void
+StateOfStreakEnds(StateHasher &hs, const CRegisteredMotionBlurStreak &s)
+{
+	for(int32 j = 0; j < 3; j++)
+		if(s.m_isValid[j]){
+			hs.Add("m_pos1", s.m_pos1[j]);
+			hs.Add("m_pos2", s.m_pos2[j]);
+		}
+}
+
+static void
+StateOfStreaks(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMMBLURSTREAKS; i++){
 		const CRegisteredMotionBlurStreak &s = (*Open(StreaksOf()))[i];
 		if(s.m_id == 0)
@@ -410,12 +422,13 @@ StateOfLights(StateHasher &hs)
 		hs.Slot(300 + i);
 		hs.Id("m_id", (uint32)s.m_id);
 		PUT(s, m_red); PUT(s, m_green); PUT(s, m_blue); PUT(s, m_isValid);
-		for(int32 j = 0; j < 3; j++)
-			if(s.m_isValid[j]){
-				hs.Add("m_pos1", s.m_pos1[j]);
-				hs.Add("m_pos2", s.m_pos2[j]);
-			}
+		StateOfStreakEnds(hs, s);
 	}
+}
+
+static void
+StateOfAntennas(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMANTENNAS; i++){
 		const CAntenna &a = (*Open(AntennasOf()))[i];
 		if(!a.active)
@@ -427,7 +440,17 @@ StateOfLights(StateHasher &hs)
 }
 
 static void
-StateOfMarkers(StateHasher &hs)
+StateOfLights(StateHasher &hs)
+{
+	StateOfPointLights(hs);
+	StateOfBrightLights(hs);
+	StateOfShinyTexts(hs);
+	StateOfStreaks(hs);
+	StateOfAntennas(hs);
+}
+
+static void
+StateOf3dMarkers(StateHasher &hs)
 {
 	for(int32 i = 0; i < NUM3DMARKERS; i++){
 		const C3dMarker &m = C3dMarkers::m_aMarkerArray[i];
@@ -439,6 +462,21 @@ StateOfMarkers(StateHasher &hs)
 		PUT(m, m_fStdSize); PUT(m, m_fSize); PUT(m, m_fBrightness); PUT(m, m_fCameraRange);
 		hs.Bytes("m_Color", &m.m_Color, 4);
 	}
+}
+
+static void
+StateOfWaterSegments(StateHasher &hs, const CWaterCannon &w)
+{
+	for(int32 j = 0; j < CWaterCannon::NUM_SEGMENTPOINTS; j++)
+		if(w.m_abUsed[j]){
+			hs.Add("m_avecPos", w.m_avecPos[j]);
+			hs.Add("m_avecVelocity", w.m_avecVelocity[j]);
+		}
+}
+
+static void
+StateOfWaterCannons(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUM_WATERCANNONS; i++){
 		const CWaterCannon &w = CWaterCannons::aCannons[i];
 		if(w.m_nId == 0)
@@ -446,12 +484,13 @@ StateOfMarkers(StateHasher &hs)
 		hs.Slot(100 + i);
 		hs.Id("cannon.m_nId", w.m_nId);
 		PUT(w, m_nCur); PUT(w, m_nTimeCreated); PUT(w, m_abUsed);
-		for(int32 j = 0; j < CWaterCannon::NUM_SEGMENTPOINTS; j++)
-			if(w.m_abUsed[j]){
-				hs.Add("m_avecPos", w.m_avecPos[j]);
-				hs.Add("m_avecVelocity", w.m_avecVelocity[j]);
-			}
+		StateOfWaterSegments(hs, w);
 	}
+}
+
+static void
+StateOfMoneyMessages(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMMONEYMESSAGES; i++){
 		const CMoneyMessage &m = (*Open(MoneyOf()))[i];
 		if(m.*Open(MoneyTime()) == 0)
@@ -463,12 +502,16 @@ StateOfMarkers(StateHasher &hs)
 }
 
 static void
-StateOfPickups(StateHasher &hs)
+StateOfMarkers(StateHasher &hs)
 {
-	PUTS(CPickups, bPickUpcamActivated); PUTS(CPickups, StaticCamCoors); PUTS(CPickups, StaticCamStartTime);
-	hs.Ref("pPlayerVehicle", CPickups::pPlayerVehicle);
-	hs.Add("aPickUpsCollected", *Open(CollectedOf()));
-	hs.Add("CollectedPickUpIndex", *Open(CollectedIndex()));
+	StateOf3dMarkers(hs);
+	StateOfWaterCannons(hs);
+	StateOfMoneyMessages(hs);
+}
+
+static void
+StateOfPickupsInUse(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMPICKUPS; i++){
 		const CPickup &p = CPickups::aPickUps[i];
 		if(p.m_eType == PICKUP_NONE)
@@ -477,8 +520,11 @@ StateOfPickups(StateHasher &hs)
 		PUT(p, m_eType); PUT(p, m_bRemoved); PUT(p, m_nQuantity); PUT(p, m_nTimer); PUT(p, m_eModelIndex); PUT(p, m_nIndex); PUT(p, m_vecPos);
 		hs.Ref("m_pObject", p.m_pObject);
 	}
-	hs.Add("PillsEatenInRace", *Open(PillsEaten()));
-	hs.Add("bPMActive", *Open(PacManActive()));
+}
+
+static void
+StateOfPacManPickups(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMPACMANPICKUPS; i++){
 		const CPacManPickup &p = (*Open(PacMansOf()))[i];
 		if(p.m_eType == 0)
@@ -487,6 +533,19 @@ StateOfPickups(StateHasher &hs)
 		hs.Add("pacman.m_eType", p.m_eType); hs.Add("pacman.m_vecPosn", p.m_vecPosn);
 		hs.Ref("pacman.m_pObject", p.m_pObject);
 	}
+}
+
+static void
+StateOfPickups(StateHasher &hs)
+{
+	PUTS(CPickups, bPickUpcamActivated); PUTS(CPickups, StaticCamCoors); PUTS(CPickups, StaticCamStartTime);
+	hs.Ref("pPlayerVehicle", CPickups::pPlayerVehicle);
+	hs.Add("aPickUpsCollected", *Open(CollectedOf()));
+	hs.Add("CollectedPickUpIndex", *Open(CollectedIndex()));
+	StateOfPickupsInUse(hs);
+	hs.Add("PillsEatenInRace", *Open(PillsEaten()));
+	hs.Add("bPMActive", *Open(PacManActive()));
+	StateOfPacManPickups(hs);
 }
 
 static void
@@ -504,7 +563,7 @@ StateOfProjectiles(StateHasher &hs)
 }
 
 static void
-StateOfShots(StateHasher &hs)
+StateOfBullets(StateHasher &hs)
 {
 	for(int32 i = 0; i < CBulletInfo::NUM_BULLETS; i++){
 		const CBulletInfo &b = gaBulletInfo[i];
@@ -515,6 +574,11 @@ StateOfShots(StateHasher &hs)
 		hs.Add("m_fTimer", b.*Open(BulletTimer())); hs.Add("m_vecPosition", b.*Open(BulletPos()));
 		hs.Add("m_vecSpeed", b.*Open(BulletSpeed())); hs.Add("m_nDamage", b.*Open(BulletDamage()));
 	}
+}
+
+static void
+StateOfShotInfos(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMSHOTINFOS; i++){
 		const CShotInfo &s = gaShotInfo[i];
 		if(!s.m_inUse)
@@ -523,6 +587,13 @@ StateOfShots(StateHasher &hs)
 		PUT(s, m_weapon); PUT(s, m_startPos); PUT(s, m_areaAffected); PUT(s, m_radius); PUT(s, m_timeout);
 		hs.Ref("m_sourceEntity", s.m_sourceEntity);
 	}
+}
+
+static void
+StateOfShots(StateHasher &hs)
+{
+	StateOfBullets(hs);
+	StateOfShotInfos(hs);
 }
 
 static void
@@ -703,6 +774,27 @@ StateOfStats(StateHasher &hs)
 }
 
 static void
+StateOfZoneInfos(StateHasher &hs)
+{
+	for(int32 i = 0; i < *Open(ZoneInfoCount()); i++){
+		const CZoneInfo &z = (*Open(ZoneInfosOf()))[i];
+		hs.Slot(i);
+		PUT(z, carDensity); PUT(z, carThreshold); PUT(z, copThreshold); PUT(z, gangThreshold); PUT(z, pedDensity); PUT(z, copDensity);
+		PUT(z, gangDensity); PUT(z, pedGroup);
+	}
+}
+
+static void
+StateOfGangs(StateHasher &hs)
+{
+	for(int32 i = 0; i < NUM_GANGS; i++){
+		const CGangInfo &g = (*Open(GangsOf()))[i];
+		hs.Slot(i);
+		PUT(g, m_nVehicleMI); PUT(g, m_nPedModelOverride); PUT(g, m_Weapon1); PUT(g, m_Weapon2);
+	}
+}
+
+static void
 StateOfZones(StateHasher &hs)
 {
 	const CZone *first = *Open(ZonesOf()), *current = *Open(PlayersZone());
@@ -713,17 +805,8 @@ StateOfZones(StateHasher &hs)
 		hs.Add("zoneinfoDay", first[i].zoneinfoDay);
 		hs.Add("zoneinfoNight", first[i].zoneinfoNight);
 	}
-	for(int32 i = 0; i < *Open(ZoneInfoCount()); i++){
-		const CZoneInfo &z = (*Open(ZoneInfosOf()))[i];
-		hs.Slot(i);
-		PUT(z, carDensity); PUT(z, carThreshold); PUT(z, copThreshold); PUT(z, gangThreshold); PUT(z, pedDensity); PUT(z, copDensity);
-		PUT(z, gangDensity); PUT(z, pedGroup);
-	}
-	for(int32 i = 0; i < NUM_GANGS; i++){
-		const CGangInfo &g = (*Open(GangsOf()))[i];
-		hs.Slot(i);
-		PUT(g, m_nVehicleMI); PUT(g, m_nPedModelOverride); PUT(g, m_Weapon1); PUT(g, m_Weapon2);
-	}
+	StateOfZoneInfos(hs);
+	StateOfGangs(hs);
 }
 
 static void
@@ -743,338 +826,6 @@ StateOfPopulation(StateHasher &hs)
 #undef S
 	for(int32 i = 0; i < MAX_CARS_TO_KEEP; i++)
 		hs.Ref("apCarsToKeep", apCarsToKeep[i]);
-}
-
-// What the trace's columns leave out of a thing that moves
-static void
-StateOfPhysical(StateHasher &hs, CPhysical *e)
-{
-	hs.Add("entity flags 1", (uint32)(e->bUsesCollision | e->bCollisionProcessed << 1 | e->bIsStatic << 2 | e->bHasContacted << 3 |
-		e->bPedPhysics << 4 | e->bIsStuck << 5 | e->bIsInSafePosition << 6 | e->bUseCollisionRecords << 7 | e->bWasPostponed << 8 |
-		e->bExplosionProof << 9 | e->bIsVisible << 10 | e->bHasCollided << 11 | e->bRenderScorched << 12 | e->bHasBlip << 13 |
-		e->bIsBIGBuilding << 14 | e->bRenderDamaged << 15));
-	hs.Add("entity flags 2", (uint32)(e->bBulletProof | e->bFireProof << 1 | e->bCollisionProof << 2 | e->bMeleeProof << 3 |
-		e->bOnlyDamagedByPlayer << 4 | e->bStreamingDontDelete << 5 | e->bZoneCulled << 6 | e->bZoneCulled2 << 7 |
-		e->bRemoveFromWorld << 8 | e->bHasHitWall << 9 | e->bImBeingRendered << 10 | e->bTouchingWater << 11 | e->bIsSubway << 12 |
-		e->bDrawLast << 13 | e->bNoBrightHeadLights << 14 | e->bDoNotRender << 15 | e->bDistanceFade << 16));
-	hs.Add("physical flags", (uint32)(e->bIsHeavy | e->bAffectedByGravity << 1 | e->bInfiniteMass << 2 | e->bIsInWater << 3 |
-		e->bHitByTrain << 4 | e->bSkipLineCol << 5));
-	PUTP(e, m_randomSeed); PUTP(e, m_audioEntityId); PUTP(e, m_nLastTimeCollided); PUTP(e, m_vecMoveFriction);
-	PUTP(e, m_vecTurnFriction); PUTP(e, m_vecMoveSpeedAvg); PUTP(e, m_vecTurnSpeedAvg); PUTP(e, m_fMass); PUTP(e, m_fTurnMass);
-	PUTP(e, m_fForceMultiplier); PUTP(e, m_fAirResistance); PUTP(e, m_fElasticity); PUTP(e, m_vecCentreOfMass);
-	PUTP(e, m_nStaticFrames); PUTP(e, m_nCollisionRecords); PUTP(e, m_bIsVehicleBeingShifted); PUTP(e, m_fDistanceTravelled);
-	PUTP(e, m_fDamageImpulse); PUTP(e, m_vecDamageNormal); PUTP(e, m_nDamagePieceType); PUTP(e, m_nSurfaceTouched); PUTP(e, m_nZoneLevel);
-	PUTREF(e, m_pDamageEntity);
-	if(!e->IsPed())
-		PUTP(e, m_fBuoyancy);
-	if(e->IsObject())
-		PUTP(e, m_level);
-	for(int32 i = 0; i < e->m_nCollisionRecords && i < PHYSICAL_MAX_COLLISIONRECORDS; i++)
-		hs.Ref("m_aCollisionRecords", e->m_aCollisionRecords[i]);
-}
-
-static void
-StateOfCollPoly(StateHasher &hs, const char *name, const CStoredCollPoly &poly)
-{
-	hs.Add("poly.valid", poly.valid);
-	if(poly.valid)
-		for(int32 i = 0; i < 3; i++)
-			hs.Add(name, (const CVector&)poly.verts[i]);
-}
-
-static int32
-AccidentIndex(const CAccident *accident)
-{
-	const CAccident *first = gAccidentManager.*Open(AccidentsOf());
-	return accident == nil ? -1 : accident >= first && accident < first + NUM_ACCIDENTS ? (int32)(accident - first) : -2;
-}
-
-static uint32
-PedFlags(CPed *p, int32 part)
-{
-	uint32 f = 0;
-#define B(flag) f = f << 1 | p->flag;
-	if(part == 0){
-		B(bIsStanding) B(bWasStanding) B(bIsAttacking) B(bIsPointingGunAt) B(bKeepTryingToLook) B(bIsRestoringLook) B(bIsAimingGun)
-		B(bIsRestoringGun) B(bCanPointGunAtTarget) B(bIsTalking) B(bIsInTheAir) B(bIsLanding) B(bIsRunning) B(bHitSomethingLastFrame)
-		B(bVehEnterDoorIsBlocked) B(bCanPedEnterSeekedCar) B(bRespondsToThreats) B(bRenderPedInCar) B(bChangedSeat)
-		B(bUpdateAnimHeading) B(bBodyPartJustCameOff) B(bIsShooting) B(bFindNewNodeAfterStateRestore) B(bHasACamera)
-		B(bGonnaInvestigateEvent) B(bPedIsBleeding) B(bStopAndShoot) B(bIsPedDieAnimPlaying) B(bUsePedNodeSeek)
-		B(bObjectiveCompleted) B(bScriptObjectiveCompleted)
-	}else if(part == 1){
-		B(bKindaStayInSamePlace) B(bBeingChasedByPolice) B(bNotAllowedToDuck) B(bCrouchWhenShooting) B(bIsDucking)
-		B(bGetUpAnimStarted) B(bDoBloodyFootprints) B(bFleeAfterExitingCar) B(bWanderPathAfterExitingCar) B(bIsLeader)
-		B(bDontDragMeOutCar) B(m_ped_flagF8) B(bWillBeQuickJacked) B(bCancelEnteringCar) B(bObstacleShowedUpDuringKillObjective)
-		B(bDuckAndCover) B(bStillOnValidPoly) B(bAllowMedicsToReviveMe) B(bResetWalkAnims) B(bStartWanderPathOnFoot) B(bOnBoat)
-		B(bBusJacked) B(bGonnaKillTheCarJacker) B(bFadeOut) B(bKnockedUpIntoAir) B(bHitSteepSlope) B(bCullExtraFarAway)
-		B(bClearObjective) B(bTryingToReachDryLand) B(bCollidedWithMyVehicle) B(bRichFromMugging)
-	}else{
-		B(bChrisCriminal) B(bShakeFist) B(bNoCriticalHits) B(bVehExitWillBeInstant) B(bHasAlreadyBeenRecorded) B(bFallenDown)
-		B(bDontAcceptIKLookAts) B(m_ped_flagI80)
-	}
-#undef B
-	return f;
-}
-
-static void
-StateOfPeds(StateHasher &hs)
-{
-	CPedPool *pool = CPools::GetPedPool();
-	for(int32 i = 0; i < pool->GetSize(); i++){
-		CPed *p = pool->GetSlot(i);
-		if(p == nil)
-			continue;
-		hs.Slot(i);
-		StateOfPhysical(hs, p);
-		StateOfCollPoly(hs, "m_collPoly", p->m_collPoly);
-		hs.Add("ped flags 1", PedFlags(p, 0)); hs.Add("ped flags 2", PedFlags(p, 1)); hs.Add("ped flags 3", PedFlags(p, 2));
-		PUTP(p, m_fCollisionSpeed); PUTP(p, CharCreatedBy); PUTP(p, m_prevObjective); PUTREF(p, m_pedInObjective);
-		PUTREF(p, m_carInObjective); PUTP(p, m_nextRoutePointPos); PUTREF(p, m_leader); PUTP(p, m_pedFormation); PUTP(p, m_fearFlags);
-		PUTREF(p, m_threatEntity); PUTP(p, m_eventOrThreat); PUTP(p, m_eventType); PUTREF(p, m_pEventEntity); PUTP(p, m_fAngleToEvent);
-		hs.Add("m_pWeaponModel", p->m_pWeaponModel != nil); hs.Add("m_pVehicleAnim", p->m_pVehicleAnim != nil);
-		PUTP(p, m_vecAnimMoveDelta); PUTP(p, m_vecOffsetSeek);
-		const CPedIK &ik = p->m_pedIK;
-		hs.Add("m_pedIK.m_headOrient", ik.m_headOrient.yaw); hs.Add("m_pedIK.m_headOrient", ik.m_headOrient.pitch);
-		hs.Add("m_pedIK.m_torsoOrient", ik.m_torsoOrient.yaw); hs.Add("m_pedIK.m_torsoOrient", ik.m_torsoOrient.pitch);
-		hs.Add("m_pedIK.m_upperArmOrient", ik.m_upperArmOrient.yaw); hs.Add("m_pedIK.m_upperArmOrient", ik.m_upperArmOrient.pitch);
-		hs.Add("m_pedIK.m_lowerArmOrient", ik.m_lowerArmOrient.yaw); hs.Add("m_pedIK.m_lowerArmOrient", ik.m_lowerArmOrient.pitch);
-		hs.Add("m_pedIK.m_flags", ik.m_flags);
-		PUTP(p, m_actionX); PUTP(p, m_actionY); PUTP(p, m_nPedStateTimer); PUTP(p, m_nLastPedState); PUTP(p, m_nStoredMoveState);
-		PUTP(p, m_nPrevMoveState); PUTP(p, m_nWaitState); PUTP(p, m_nWaitTimer); PUTP(p, m_nPathNodes); PUTP(p, m_nCurPathNode); PUTP(p, m_nPathDir);
-		for(int32 j = 0; j < p->m_nPathNodes && j < 10; j++)
-			hs.Add("m_stPathNodeStates", p->m_stPathNodeStates[j]);
-		PUTREF(p, m_pLastPathNode); PUTREF(p, m_pNextPathNode);
-		PUTP(p, m_routeLastPoint); PUTP(p, m_routeStartPoint); PUTP(p, m_routePointsPassed); PUTP(p, m_routeType); PUTP(p, m_routePointsBeingPassed);
-		PUTP(p, m_moved); PUTP(p, m_headingRate); PUTP(p, m_vehDoor); PUTP(p, m_walkAroundType); PUTREF(p, m_pCurrentPhysSurface);
-		PUTP(p, m_vecOffsetFromPhysSurface); PUTREF(p, m_pCurSurface); PUTP(p, m_distanceToCountSeekDone); PUTP(p, bRunningToPhone);
-		PUTP(p, m_phoneId);
-		PUTP(p, m_phoneTalkTimer); hs.Add("m_lastAccident", AccidentIndex(p->m_lastAccident)); PUTP(p, m_nPedType);
-		hs.Add("m_pedStats", p->m_pedStats ? (int32)p->m_pedStats->m_type : -1);
-		PUTP(p, m_fleeFromPosX); PUTP(p, m_fleeFromPosY); PUTREF(p, m_fleeFrom); PUTP(p, m_fleeTimer); PUTREF(p, m_collidingEntityWhileFleeing);
-		PUTP(p, m_collidingThingTimer); PUTREF(p, m_pCollidingEntity);
-		for(int32 w = 0; w < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; w++){
-			const CWeapon &weapon = p->m_weapons[w];
-			hs.Add("m_weapons.m_eWeaponType", weapon.m_eWeaponType); hs.Add("m_weapons.m_eWeaponState", weapon.m_eWeaponState);
-			hs.Add("m_weapons.m_nAmmoInClip", weapon.m_nAmmoInClip); hs.Add("m_weapons.m_nAmmoTotal", weapon.m_nAmmoTotal);
-			hs.Add("m_weapons.m_nTimer", weapon.m_nTimer); hs.Add("m_weapons.m_bAddRotOffset", weapon.m_bAddRotOffset);
-		}
-		PUTP(p, m_storedWeapon); PUTP(p, m_currentWeapon); PUTP(p, m_maxWeaponTypeAllowed); PUTP(p, m_wepSkills); PUTP(p, m_wepAccuracy);
-		PUTREF(p, m_pPointGunAt); PUTP(p, m_vecHitLastPos); PUTP(p, m_curFightMove); PUTP(p, m_fightButtonPressure); PUTP(p, m_fightState);
-		PUTP(p, m_takeAStepAfterAttack); PUTREF(p, m_pFire); PUTP(p, m_wepModelID); PUTP(p, m_leaveCarTimer); PUTP(p, m_getUpTimer);
-		PUTP(p, m_lookTimer); PUTP(p, m_chatTimer); PUTP(p, m_attackTimer); PUTP(p, m_shootTimer); PUTP(p, m_carJackTimer);
-		PUTP(p, m_objectiveTimer); PUTP(p, m_duckTimer); PUTP(p, m_duckAndCoverTimer); PUTP(p, m_bloodyFootprintCountOrDeathTime);
-		PUTP(p, m_panicCounter); PUTP(p, m_deadBleeding); PUTP(p, m_bodyPartBleeding); PUTP(p, m_numNearPeds);
-		for(int32 j = 0; j < p->m_numNearPeds && j < 10; j++)
-			hs.Ref("m_nearPeds", p->m_nearPeds[j]);
-		PUTP(p, m_lastWepDam); PUTP(p, m_lastSoundStart); PUTP(p, m_soundStart); PUTP(p, m_lastQueuedSound); PUTP(p, m_queuedSound);
-		PUTP(p, m_vecSeekPosEx); PUTP(p, m_distanceToCountSeekDoneEx);
-
-		if(p->IsPlayer()){
-			CPlayerPed *q = (CPlayerPed*)p;
-			PUTREF(q, m_pArrestingCop); PUTP(q, m_fMoveSpeed); PUTP(q, m_fCurrentStamina); PUTP(q, m_fMaxStamina); PUTP(q, m_fStaminaProgress);
-			PUTP(q, m_nSelectedWepSlot); PUTP(q, m_bSpeedTimerFlag); PUTP(q, m_nEvadeAmount); PUTP(q, m_nSpeedTimer); PUTP(q, m_nHitAnimDelayTimer);
-			PUTP(q, m_fAttackButtonCounter); PUTP(q, m_bHaveTargetSelected); PUTREF(q, m_pEvadingFrom); PUTP(q, m_nTargettableObjects);
-			PUTP(q, m_bAdrenalineActive); PUTP(q, m_bHasLockOnTarget); PUTP(q, m_nAdrenalineTime); PUTP(q, m_bCanBeDamaged); PUTP(q, m_vecSafePos);
-			for(int32 j = 0; j < 6; j++)
-				hs.Ref("m_pPedAtSafePos", q->m_pPedAtSafePos[j]);
-			PUTP(q, m_fWalkAngle); PUTP(q, m_fFPSMoveHeading);
-		}else if(p->m_nPedType == PEDTYPE_COP){
-			CCopPed *q = (CCopPed*)p;
-			PUTP(q, m_nRoadblockNode); PUTP(q, m_fDistanceToTarget); PUTP(q, m_bIsInPursuit); PUTP(q, m_bIsDisabledCop); PUTP(q, m_bBeatingSuspect);
-			PUTP(q, m_bStopAndShootDisabledZone); PUTP(q, m_bZoneDisabled); PUTP(q, m_nCopType);
-		}else if(p->m_nPedType == PEDTYPE_EMERGENCY || p->m_nPedType == PEDTYPE_FIREMAN){
-			CEmergencyPed *q = (CEmergencyPed*)p;
-			PUTREF(q, m_pRevivedPed); PUTP(q, m_nEmergencyPedState); hs.Add("m_pAttendedAccident", AccidentIndex(q->m_pAttendedAccident));
-			PUTREF(q, m_pAttendedFire); PUTP(q, m_bStartedToCPR);
-		}
-	}
-}
-
-static void
-StateOfWanted(StateHasher &hs, const CWanted &w)
-{
-	PUT(w, m_nLastUpdateTime); PUT(w, m_nLastWantedLevelChange); PUT(w, m_fCrimeSensitivity); PUT(w, m_CurrentCops); PUT(w, m_MaxCops);
-	PUT(w, m_MaximumLawEnforcerVehicles); PUT(w, m_CopsBeatingSuspect); PUT(w, m_RoadblockDensity);
-	hs.Add("wanted flags", (uint32)(w.m_bIgnoredByCops | w.m_bIgnoredByEveryone << 1 | w.m_bSwatRequired << 2 | w.m_bFbiRequired << 3 |
-		w.m_bArmyRequired << 4));
-	for(int32 i = 0; i < 16; i++){
-		const CCrimeBeingQd &c = w.m_aCrimes[i];
-		if(c.m_nType == CRIME_NONE)
-			continue;
-		hs.Slot(i);
-		hs.Add("m_aCrimes.m_nType", c.m_nType); hs.Id("m_aCrimes.m_nId", (uint32)c.m_nId); hs.Add("m_aCrimes.m_nTime", c.m_nTime);
-		hs.Add("m_aCrimes.m_vecPosn", c.m_vecPosn); hs.Add("m_aCrimes.m_bReported", c.m_bReported);
-		hs.Add("m_aCrimes.m_bPoliceDoesntCare", c.m_bPoliceDoesntCare);
-	}
-	for(int32 i = 0; i < 10; i++)
-		hs.Ref("m_pCops", w.m_pCops[i]);
-}
-
-static void
-StateOfPolice(StateHasher &hs)
-{
-	PUTS(CWanted, MaximumWantedLevel); PUTS(CWanted, nMaximumWantedLevel);
-	CPlayerPed *player = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
-	if(player && player->m_pWanted)
-		StateOfWanted(hs, *player->m_pWanted);
-}
-
-static void
-StateOfDoor(StateHasher &hs, const CDoor &d)
-{
-	hs.Add("Doors.m_fMaxAngle", d.m_fMaxAngle); hs.Add("Doors.m_fMinAngle", d.m_fMinAngle); hs.Add("Doors.m_nDirn", d.m_nDirn);
-	hs.Add("Doors.m_nAxis", d.m_nAxis); hs.Add("Doors.m_nDoorState", d.m_nDoorState); hs.Add("Doors.m_fPrevAngle", d.m_fPrevAngle);
-	hs.Add("Doors.m_fAngVel", d.m_fAngVel); hs.Add("Doors.m_vecSpeed", d.m_vecSpeed);
-}
-
-static void
-StateOfCar(StateHasher &hs, CAutomobile *c)
-{
-	const CDamageManager &d = c->Damage;
-	hs.Add("Damage.m_fWheelDamageEffect", d.m_fWheelDamageEffect); hs.Add("Damage.m_engineStatus", d.m_engineStatus);
-	hs.Add("Damage.m_wheelStatus", d.m_wheelStatus); hs.Add("Damage.m_doorStatus", d.m_doorStatus);
-	hs.Add("Damage.m_lightStatus", d.m_lightStatus); hs.Add("Damage.m_panelStatus", d.m_panelStatus);
-	for(int32 i = 0; i < 6; i++)
-		StateOfDoor(hs, c->Doors[i]);
-	PUTP(c, m_aSuspensionSpringRatioPrev); PUTP(c, m_aWheelTimer); PUTP(c, m_aWheelSkidmarkMuddy); PUTP(c, m_aWheelSkidmarkBloody);
-	PUTP(c, m_aWheelPosition);
-	hs.Add("car kind", (uint32)(c->bIsVan | c->bIsBus << 1 | c->bIsBig << 2 | c->bLowVehicle << 3));
-	hs.Add("car flags", (uint32)(c->m_bombType | c->bTaxiLight << 3 | c->bDriverLastFrame << 4 | c->bFixedColour << 5 |
-		c->bBigWheels << 6 | c->bWaterTight << 7 | c->bNotDamagedUpsideDown << 8 | c->bMoreResistantToDamage << 9));
-	PUTREF(c, m_pBombRigger); PUTP(c, m_hydraulicState); PUTP(c, m_nBusDoorTimerEnd); PUTP(c, m_nBusDoorTimerStart);
-	PUTP(c, m_aSuspensionSpringLength); PUTP(c, m_aSuspensionLineLength); PUTP(c, m_fHeightAboveRoad); PUTP(c, m_fTraction);
-	PUTP(c, m_fVelocityChangeForAudio); PUTP(c, m_randomValues); PUTP(c, m_fFireBlowUpTimer);
-	for(int32 i = 0; i < 4; i++)
-		hs.Ref("m_aGroundPhysical", c->m_aGroundPhysical[i]);
-	PUTP(c, m_aGroundOffset); PUTREF(c, m_pSetOnFireEntity); PUTP(c, m_weaponDoorTimerLeft); PUTP(c, m_weaponDoorTimerRight);
-	PUTP(c, m_fCarGunLR); PUTP(c, m_fCarGunUD); PUTP(c, m_fPropellerRotation); PUTP(c, m_nWheelsOnGround); PUTP(c, m_nDriveWheelsOnGround);
-	PUTP(c, m_nDriveWheelsOnGroundPrev); PUTP(c, m_fGasPedalAudio); PUTP(c, m_aWheelState);
-}
-
-static void
-StateOfBoat(StateHasher &hs, CBoat *b)
-{
-	PUTP(b, m_fThrustZ); PUTP(b, m_fThrustY); PUTP(b, m_vecMoveRes); PUTP(b, m_vecTurnRes); PUTP(b, m_fMovingRotation);
-	hs.Add("boat flags", (uint32)(b->bBoatInWater | b->bPropellerInWater << 1)); PUTP(b, m_bIsAnchored); PUTP(b, m_fOrientation);
-	PUTP(b, m_fDamage); PUTREF(b, m_pSetOnFireEntity); PUTP(b, m_fAccelerate); PUTP(b, m_fBrake); PUTP(b, m_fSteeringLeftRight);
-	PUTP(b, m_nPadID); PUTP(b, m_fVolumeUnderWater); PUTP(b, m_vecBuoyancePoint); PUTP(b, m_fPrevVolumeUnderWater);
-	PUTP(b, m_nDeltaVolumeUnderWater); PUTP(b, m_nNumWakePoints);
-	for(int32 i = 0; i < b->m_nNumWakePoints && i < 32; i++){
-		hs.Add("m_avec2dWakePoints", b->m_avec2dWakePoints[i]);
-		hs.Add("m_afWakePointLifeTime", b->m_afWakePointLifeTime[i]);
-	}
-}
-
-static void
-StateOfVehicles(StateHasher &hs)
-{
-	CVehiclePool *pool = CPools::GetVehiclePool();
-	for(int32 i = 0; i < pool->GetSize(); i++){
-		CVehicle *v = pool->GetSlot(i);
-		if(v == nil)
-			continue;
-		hs.Slot(i);
-		StateOfPhysical(hs, v);
-		const CAutoPilot &a = v->AutoPilot;
-		PUT(a, m_nTimeEnteredCurve); PUT(a, m_nTimeToSpendOnCurrentCurve); PUT(a, m_nCurrentPathNodeInfo); PUT(a, m_nNextPathNodeInfo);
-		PUT(a, m_nPreviousPathNodeInfo); PUT(a, m_nAntiReverseTimer); PUT(a, m_nTimeToStartMission); PUT(a, m_nPreviousDirection);
-		PUT(a, m_nCurrentDirection); PUT(a, m_nNextDirection); PUT(a, m_nTempAction); PUT(a, m_nTimeTempAction);
-		hs.Add("AutoPilot flags", (uint32)(a.m_bSlowedDownBecauseOfCars | a.m_bSlowedDownBecauseOfPeds << 1 | a.m_bStayInCurrentLevel << 2 |
-			a.m_bStayInFastLane << 3 | a.m_bIgnorePathfinding << 4));
-		PUT(a, m_vecDestinationCoors); PUT(a, m_nPathFindNodesCount); hs.Ref("m_pTargetCar", a.m_pTargetCar);
-		for(int32 j = 0; j < a.m_nPathFindNodesCount && j < NUM_PATH_NODES_IN_AUTOPILOT; j++)
-			hs.Ref("m_aPathFindNodesInfo", a.m_aPathFindNodesInfo[j]);
-		PUTP(v, m_currentColour1); PUTP(v, m_currentColour2); PUTP(v, m_aExtras); PUTP(v, m_nAlarmState);
-		PUTREF(v, pDriver); PUTP(v, m_nNumPassengers); PUTP(v, m_nNumGettingIn); PUTP(v, m_nGettingInFlags); PUTP(v, m_nGettingOutFlags);
-		PUTP(v, m_nNumMaxPassengers);
-		for(int32 j = 0; j < 8; j++)
-			hs.Ref("pPassengers", v->pPassengers[j]);
-		PUTREF(v, m_pCurGroundEntity); PUTREF(v, m_pCarFire); PUTP(v, VehicleCreatedBy);
-		hs.Add("vehicle flags", (uint32)(v->bIsLawEnforcer | v->bIsAmbulanceOnDuty << 1 | v->bIsFireTruckOnDuty << 2 | v->bIsLocked << 3 |
-			v->bEngineOn << 4 | v->bIsHandbrakeOn << 5 | v->bLightsOn << 6 | v->bFreebies << 7 | v->bComedyControls << 12 | v->bWarnedPeds << 13 | v->bCraneMessageDone << 14 |
-			v->bExtendedRange << 15 | v->bTakeLessDamage << 16 | v->bIsDamaged << 17 | v->bHasBeenOwnedByPlayer << 18 | v->bFadeOut << 19 |
-			v->bIsBeingCarJacked << 20 | v->bCreateRoadBlockPeds << 21 | v->bCanBeDamaged << 22 | v->bUsingSpecialColModel << 23 |
-			v->bOccupantsHaveBeenGenerated << 24 | v->bGunSwitchedOff << 25 | v->bVehicleColProcessed << 26 | v->bIsCarParkVehicle << 27 |
-			v->bHasAlreadyBeenRecorded << 28));
-		PUTP(v, m_numPedsUseItAsCover); PUTP(v, m_nAmmoInClip); PUTP(v, m_nPacManPickupsCarried); PUTP(v, m_nRoadblockType);
-		PUTP(v, m_nRoadblockNode); PUTP(v, m_fChangeGearTime); PUTP(v, m_nGunFiringTime); PUTP(v, m_nTimeOfDeath); PUTP(v, m_nTimeBlocked);
-		PUTP(v, m_nBombTimer); PUTREF(v, m_pBlowUpEntity); PUTP(v, m_fMapObjectHeightAhead); PUTP(v, m_fMapObjectHeightBehind);
-		PUTP(v, m_nDoorLock); PUTP(v, m_nLastWeaponDamage); PUTP(v, m_nRadioStation); PUTP(v, m_bRainAudioCounter); PUTP(v, m_bRainSamplesCounter);
-		PUTP(v, m_nCarHornTimer); PUTP(v, m_nCarHornPattern); PUTP(v, m_bSirenOrAlarm); PUTP(v, m_comedyControlState); PUTP(v, m_fSteerInput);
-		PUTP(v, m_vehType);
-		StateOfCollPoly(hs, "m_aCollPolys", v->m_aCollPolys[0]);
-		StateOfCollPoly(hs, "m_aCollPolys", v->m_aCollPolys[1]);
-		if(v->IsCar())
-			StateOfCar(hs, (CAutomobile*)v);
-		else if(v->IsBoat())
-			StateOfBoat(hs, (CBoat*)v);
-		else if(v->IsHeli()){
-			CHeli *q = (CHeli*)v;
-			PUTP(q, m_heliStatus); PUTP(q, m_fSearchLightX); PUTP(q, m_fSearchLightY); PUTP(q, m_nExplosionTimer); PUTP(q, m_fRotation);
-			PUTP(q, m_fAngularSpeed); PUTP(q, m_fTargetZ); PUTP(q, m_fSearchLightIntensity); PUTP(q, m_nHeliId); PUTP(q, m_heliType);
-			PUTP(q, m_pathState); PUTP(q, m_aSearchLightHistoryX); PUTP(q, m_aSearchLightHistoryY); PUTP(q, m_nSearchLightTimer);
-			PUTP(q, m_nShootTimer); PUTP(q, m_nLastShotTime); PUTP(q, m_nBulletDamage); PUTP(q, m_fRotorRotation); PUTP(q, m_fHeliDustZ);
-			PUTP(q, m_nPoliceShoutTimer); PUTP(q, m_fTargetOffset); PUTP(q, m_bTestRight);
-		}else if(v->IsPlane()){
-			CPlane *q = (CPlane*)v;
-			PUTP(q, m_nPlaneId); PUTP(q, m_isFarAway); PUTP(q, m_nCurPathNode); PUTP(q, m_fSpeed); PUTP(q, m_nFrameWhenHit); PUTP(q, m_bHasBeenHit);
-			PUTP(q, m_bIsDrugRunCesna); PUTP(q, m_bIsDropOffCesna);
-		}else if(v->IsTrain()){
-			CTrain *q = (CTrain*)v;
-			PUTP(q, m_fWagonPosition); PUTP(q, m_nWagonId); PUTP(q, m_isFarAway); PUTP(q, m_nCurTrackNode); PUTP(q, m_nWagonGroup); PUTP(q, m_fSpeed);
-			PUTP(q, m_bProcessDoor); PUTP(q, m_bTrainStopping); PUTP(q, m_bIsFirstWagon); PUTP(q, m_bIsLastWagon); PUTP(q, m_nTrackId);
-			PUTP(q, m_nDoorTimer); PUTP(q, m_nDoorState);
-			for(int32 j = 0; j < 2; j++){
-				const CTrainDoor &d = q->Doors[j];
-				hs.Add("train door", d.m_fClosedPosn); hs.Add("train door", d.m_fOpenPosn); hs.Add("train door", d.m_nDirn);
-				hs.Add("train door", d.m_nDoorState); hs.Add("train door", d.m_nAxis); hs.Add("train door", d.m_fPosn);
-				hs.Add("train door", d.m_fPrevPosn);
-			}
-		}
-	}
-}
-
-static void
-StateOfObjects(StateHasher &hs)
-{
-	PUTS(CObject, nNoTempObjects);
-	CObjectPool *pool = CPools::GetObjectPool();
-	for(int32 i = 0; i < pool->GetSize(); i++){
-		CObject *o = pool->GetSlot(i);
-		if(o == nil)
-			continue;
-		hs.Slot(i);
-		StateOfPhysical(hs, o);
-		PUTP(o, m_objectMatrix); PUTP(o, m_fUprootLimit); PUTP(o, ObjectCreatedBy);
-		hs.Add("object flags", (uint32)((o->bIsPickup & 1) | (o->bPickupObjWithMessage & 1) << 1 | (o->bOutOfStock & 1) << 2 |
-			(o->bGlassCracked & 1) << 3 | (o->bGlassBroken & 1) << 4 | (o->bHasBeenDamaged & 1) << 5 | (o->bUseVehicleColours & 1) << 6));
-		PUTP(o, m_nBonusValue); PUTP(o, m_fCollisionDamageMultiplier); PUTP(o, m_nCollisionDamageEffect);
-		PUTP(o, m_nSpecialCollisionResponseCases); PUTP(o, m_bCameraToAvoidThisObject); PUTP(o, m_nEndOfLifeTime); PUTP(o, m_nRefModelIndex);
-		PUTREF(o, m_pCurSurface); PUTREF(o, m_pCollidingEntity); PUTP(o, m_colour1); PUTP(o, m_colour2);
-	}
-}
-
-template<class Pool> static void
-StateOfFixed(StateHasher &hs, Pool *pool, int32 from)
-{
-	uint64 bits = 0;
-	for(int32 i = 0; i < pool->GetSize(); i++){
-		CEntity *e = pool->GetSlot(i);
-		bits = bits << 16 | (e ? (uint16)(e->GetModelIndex() << 4 | e->bUsesCollision << 3 | e->bIsVisible << 2 | e->bRenderDamaged << 1 | 1) : 0);
-		if(i % 4 == 3 || i == pool->GetSize() - 1){
-			hs.slot = from + i;
-			hs.Add("model,bUsesCollision,bIsVisible,bRenderDamaged", bits);
-			bits = 0;
-		}
-	}
-}
-
-static void
-StateOfBuildings(StateHasher &hs)
-{
-	StateOfFixed(hs, CPools::GetBuildingPool(), 0);
-	StateOfFixed(hs, CPools::GetTreadablePool(), 10000);
-	StateOfFixed(hs, CPools::GetDummyPool(), 20000);
 }
 
 static void
@@ -1140,17 +891,27 @@ StateOfMessage(StateHasher &hs, const tMessage &m)
 }
 
 static void
-StateOfMessages(StateHasher &hs)
+StateOfBriefMessages(StateHasher &hs)
 {
 	for(int32 i = 0; i < NUMBRIEFMESSAGES; i++){
 		hs.Slot(i);
 		StateOfMessage(hs, CMessages::BriefMessages[i]);
 	}
+}
+
+static void
+StateOfBigMessages(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMBIGMESSAGES; i++)
 		for(int32 j = 0; j < 4; j++){
 			hs.Slot(100 + i*10 + j);
 			StateOfMessage(hs, CMessages::BIGMessages[i].m_Stack[j]);
 		}
+}
+
+static void
+StateOfPreviousBriefs(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUMPREVIOUSBRIEFS; i++){
 		const tPreviousBrief &b = CMessages::PreviousBriefs[i];
 		hs.Slot(200 + i);
@@ -1160,6 +921,14 @@ StateOfMessages(StateHasher &hs)
 			hs.Text("brief.m_pString", b.m_pString);
 		}
 	}
+}
+
+static void
+StateOfMessages(StateHasher &hs)
+{
+	StateOfBriefMessages(hs);
+	StateOfBigMessages(hs);
+	StateOfPreviousBriefs(hs);
 }
 
 static void
@@ -1205,9 +974,8 @@ StateOfBlips(StateHasher &hs)
 }
 
 static void
-StateOfEvents(StateHasher &hs)
+StateOfEventList(StateHasher &hs)
 {
-	hs.Add("ms_nFirstFreeSlotIndex", *Open(FirstFreeEvent()));
 	for(int32 i = 0; i < NUMEVENTS; i++){
 		const CEvent &e = gaEvent[i];
 		if(e.type == EVENT_NULL)
@@ -1216,13 +984,104 @@ StateOfEvents(StateHasher &hs)
 		PUT(e, type); PUT(e, entityType); PUT(e, entityRef); PUT(e, posn); PUT(e, timeout); PUT(e, state);
 		hs.Ref("criminal", e.criminal);
 	}
-	const CAccident *accidents = gAccidentManager.*Open(AccidentsOf());
+}
+
+static void
+StateOfAccidents(StateHasher &hs)
+{
 	for(int32 i = 0; i < NUM_ACCIDENTS; i++){
-		const CAccident &a = accidents[i];
+		const CAccident &a = (gAccidentManager.*Open(AccidentsOf()))[i];
 		if(a.m_pVictim == nil)
 			continue;
 		hs.Slot(100 + i);
 		hs.Ref("m_pVictim", a.m_pVictim); PUT(a, m_nMedicsAttending); PUT(a, m_nMedicsPerformingCPR);
+	}
+}
+
+static void
+StateOfEvents(StateHasher &hs)
+{
+	hs.Add("ms_nFirstFreeSlotIndex", *Open(FirstFreeEvent()));
+	StateOfEventList(hs);
+	StateOfAccidents(hs);
+}
+
+static void
+StateOfModelsLoaded(StateHasher &hs)
+{
+	for(int32 i = 0; i < NUMSTREAMINFO; i++){
+		const CStreamingInfo &s = CStreaming::ms_aInfoForModel[i];
+		if(s.m_loadState == STREAMSTATE_NOTLOADED && s.m_flags == 0)
+			continue;
+		hs.Slot(i);
+		PUT(s, m_loadState); PUT(s, m_flags);
+	}
+}
+
+static void
+StateOfStreamingLists(StateHasher &hs)
+{
+	const CStreamingInfo *lists[2][2] = { { &CStreaming::ms_startLoadedList, &CStreaming::ms_endLoadedList },
+		{ &CStreaming::ms_startRequestedList, &CStreaming::ms_endRequestedList } };
+	for(int32 k = 0; k < 2; k++){
+		hs.Slot(NUMSTREAMINFO + k);
+		for(const CStreamingInfo *s = lists[k][0]->m_next; s && s != lists[k][1]; s = s->m_next)
+			hs.Add("list", (int32)(s - CStreaming::ms_aInfoForModel));
+	}
+}
+
+// Which models and textures are loaded or asked for, in the order of the lists. Not the time of a load: the driver waits for it.
+static void
+StateOfStreaming(StateHasher &hs)
+{
+	StateOfModelsLoaded(hs);
+	StateOfStreamingLists(hs);
+#define S(field) PUTS(CStreaming, field);
+	S(ms_disableStreaming) S(ms_bLoadingBigModel) S(ms_numModelsRequested) S(ms_oldSectorX) S(ms_oldSectorY) S(ms_numVehiclesLoaded)
+	S(ms_vehiclesLoaded) S(ms_lastVehicleDeleted) S(ms_numPriorityRequests) S(ms_hasLoadedLODs) S(ms_currentPedGrp) S(ms_lastCullZone)
+	S(ms_loadedGangs) S(ms_loadedGangCars) S(ms_currentPedLoading)
+#undef S
+}
+
+// What the game asks the sound card for. The sounds that play stand in the array of their channels.
+static void
+StateOfSounds(StateHasher &hs)
+{
+	for(int32 i = 0; i < NUM_CHANNELS_GENERIC; i++){
+		const tSound &s = AudioManager.m_asActiveSamples[i];
+		if(s.m_nEntityIndex < 0)
+			continue;
+		hs.Slot(i);
+		PUT(s, m_nCounter); PUT(s, m_nSampleIndex); PUT(s, m_nBankIndex); PUT(s, m_bIs2D); PUT(s, m_nPriority); PUT(s, m_nFrequency);
+		PUT(s, m_nVolume); PUT(s, m_fDistance); PUT(s, m_nLoopCount); PUT(s, m_fSpeedMultiplier); PUT(s, m_MaxDistance); PUT(s, m_bStatic);
+		PUT(s, m_bReverb); PUT(s, m_nPan); PUT(s, m_nFinalPriority); PUT(s, m_nVolumeChange);
+		if(!s.m_bIs2D)
+			PUT(s, m_vecPos);
+#ifndef GTA_PS2
+		PUT(s, m_nLoopStart); PUT(s, m_nLoopEnd);
+#endif
+#ifdef EXTERNAL_3D_SOUND
+		PUT(s, m_nEmittingVolume);
+#endif
+	}
+}
+
+// What the column of the camera does not have: it was recorded before.
+static void
+StateOfFades(StateHasher &hs)
+{
+	const CCamera &c = TheCamera;
+#define S(field) PUT(c, field);
+	S(m_bMusicFading) S(m_bIgnoreFadingStuffForMusic) S(m_fFLOATingFadeMusic) S(m_fTimeToFadeOut) S(m_fTimeToFadeMusic)
+	S(m_iMusicFadingDirection) S(m_uiFadeTimeStartedMusic) S(SoundDistUp) S(SoundDistLeft) S(SoundDistRight)
+	S(SoundDistUpAsRead) S(SoundDistLeftAsRead) S(SoundDistRightAsRead)
+	S(SoundDistUpAsReadOld) S(SoundDistLeftAsReadOld) S(SoundDistRightAsReadOld)
+#undef S
+	for(int32 i = 0; i < 3; i++){
+		const CCam &cam = c.Cams[i];
+		hs.Slot(i);
+		PUT(cam, FOV); PUT(cam, FOVSpeed); PUT(cam, m_fCloseInPedHeightOffset); PUT(cam, m_fCloseInCarHeightOffset);
+		PUT(cam, m_fPedBetweenCameraHeightOffset);
 	}
 }
 
@@ -1231,8 +1090,42 @@ static void (*const gStateOf[NUM_STATE_KINDS])(StateHasher &hs) = {
 	StateOfPickups, StateOfProjectiles, StateOfShots, StateOfFires, StateOfExplosions, StateOfEffects,
 	StateOfGarages, StateOfCranes, StateOfCarGens, StateOfPhones, StateOfRoads, StateOfDarkel, StateOfStats, StateOfZones, StateOfPopulation,
 	StateOfPeds, StateOfPolice, StateOfVehicles, StateOfObjects, StateOfBuildings, StateOfWeather, StateOfColours, StateOfPlayer,
-	StateOfMessages, StateOfCamera, StateOfBlips, StateOfEvents
+	StateOfMessages, StateOfCamera, StateOfBlips, StateOfEvents,
+	StateOfStreaming, StateOfSounds, StateOfFades
 };
+
+static void
+HashPedsInWorld(void)
+{
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){ // is it in the world?
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		gOpHash.I32(ped && ped->m_entryInfoList.first);
+	}
+}
+
+static void
+HashIntroText(void)
+{
+	const intro_text_line &line = CTheScripts::IntroTextLines[0];
+	gOpHash.F(line.m_fAtX);
+	gOpHash.F(line.m_fAtY);
+	gOpHash.Bytes(line.m_Text, sizeof(line.m_Text));
+	const intro_text_line &next = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame];
+	const float sizes[] = { next.m_fScaleX, next.m_fScaleY, next.m_fWrapX, next.m_fCenterSize };
+	const int32 looks[] = { next.m_sColor.r, next.m_sColor.g, next.m_sColor.b, next.m_sColor.a, next.m_sBackgroundColor.r,
+		next.m_sBackgroundColor.g, next.m_sBackgroundColor.b, next.m_sBackgroundColor.a, next.m_bJustify, next.m_bCentered,
+		next.m_bBackground, next.m_bBackgroundOnly, next.m_bTextProportional, next.m_nFont };
+	gOpHash.Bytes(sizes, sizeof(sizes));
+	gOpHash.Bytes(looks, sizeof(looks));
+}
+
+static void
+HashClosedPaths(void)
+{
+	for(int32 i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++)
+		if(ThePaths.m_pathNodes[i].bDisabled)
+			gOpHash.I32(i);
+}
 
 // what these commands may change
 void
@@ -1248,10 +1141,7 @@ HashCommandEffects(void)
 		gStateOf[kinds[i]](hs);
 		gOpHash.U64(hs.h);
 	}
-	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){ // is it in the world?
-		CPed *ped = CPools::GetPedPool()->GetSlot(i);
-		gOpHash.I32(ped && ped->m_entryInfoList.first);
-	}
+	HashPedsInWorld();
 	gOpHash.F(player->m_fHealth);
 	gOpHash.I32(CPad::GetPad(0)->bApplyBrakes);
 	gOpHash.I32(CGarages::BombsAreFree);
@@ -1260,23 +1150,20 @@ HashCommandEffects(void)
 	gOpHash.F(CRestart::OverridePosition.z);
 	gOpHash.F(CRestart::OverrideHeading);
 	gOpHash.I32(CClock::ms_Stored_nGameClockHours*60 + CClock::ms_Stored_nGameClockMinutes);
-	const intro_text_line &line = CTheScripts::IntroTextLines[0];
-	gOpHash.F(line.m_fAtX);
-	gOpHash.F(line.m_fAtY);
-	gOpHash.Bytes(line.m_Text, sizeof(line.m_Text));
-	const intro_text_line &next = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame];
-	const float sizes[] = { next.m_fScaleX, next.m_fScaleY, next.m_fWrapX, next.m_fCenterSize };
-	const int32 looks[] = { next.m_sColor.r, next.m_sColor.g, next.m_sColor.b, next.m_sColor.a, next.m_sBackgroundColor.r,
-		next.m_sBackgroundColor.g, next.m_sBackgroundColor.b, next.m_sBackgroundColor.a, next.m_bJustify, next.m_bCentered,
-		next.m_bBackground, next.m_bBackgroundOnly, next.m_bTextProportional, next.m_nFont };
-	gOpHash.Bytes(sizes, sizeof(sizes));
-	gOpHash.Bytes(looks, sizeof(looks));
+	HashIntroText();
 	gOpHash.I32(player->bIsVisible);
 	gOpHash.F(player->m_fArmour);
 	gOpHash.I32(CGarages::RespraysAreFree);
-	for(int32 i = ThePaths.m_numCarPathNodes; i < ThePaths.m_numPathNodes; i++)
-		if(ThePaths.m_pathNodes[i].bDisabled)
-			gOpHash.I32(i);
+	HashClosedPaths();
+}
+
+static void
+WriteStateNames(void)
+{
+	fputs("frame", gState);
+	for(int32 i = 0; i < NUM_STATE_KINDS; i++)
+		fprintf(gState, ",%s", gStateNames[i]);
+	fputc('\n', gState);
 }
 
 void
@@ -1287,12 +1174,8 @@ OpenState(void)
 	char path[280];
 	snprintf(path, sizeof(path), "%s.state.csv", gTracePath);
 	gState = fopen(path, "w");
-	if(gState){
-		fputs("frame", gState);
-		for(int32 i = 0; i < NUM_STATE_KINDS; i++)
-			fprintf(gState, ",%s", gStateNames[i]);
-		fputc('\n', gState);
-	}
+	if(gState)
+		WriteStateNames();
 	if(gFieldsTo >= gFieldsFrom){
 		snprintf(path, sizeof(path), "%s.fields.txt", gTracePath);
 		gFields = fopen(path, "w");

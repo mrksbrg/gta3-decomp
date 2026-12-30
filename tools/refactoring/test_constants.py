@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import constants  # noqa: E402
@@ -72,7 +73,7 @@ SetChaos(Wanted *w, short level)
 """
 # the texts show these
 FAULTS = (("{ EVENT_A, CRIME_X }", "{ EVENT_A, CRIME_Y }"), ("{ EVENT_A, CRIME_X }", "{ EVENT_D, CRIME_X }"), ("\t{ EVENT_C, CRIME_X },\n", ""), ("{ EVENT_C, CRIME_X },", "{ EVENT_C, CRIME_X },\n\t{ EVENT_D, CRIME_X },"),
-          ("{ EVENT_C, CRIME_X },", "{ EVENT_C, CRIME_X },\n\t{ EVENT_C, CRIME_X },"), ("event, CRIME_NONE)", "event, CRIME_X)"), ("0x3C", "60"), ("static int gBits;", "static int gBits = 1;"),
+          ("{ EVENT_C, CRIME_X },", "{ EVENT_C, CRIME_X },\n\t{ EVENT_C, CRIME_X },"), ("event, CRIME_NONE)", "event, CRIME_X)"), ("0x3C", "60"), ("static int gBits;", "static int gBits = 1;"), ("event, CRIME_NONE);", "event, CRIME_X);\n\treturn CRIME_NONE;"),
           ("\tw->Clear();\n\tw->chaos", "\tw->chaos"), ("\tw->chaos = FindValue<short, int>(ChaosOfLevels, level, w->chaos);\n\tw->Clear();", "\tw->Clear();\n\tw->chaos = FindValue<short, int>(ChaosOfLevels, level, w->chaos);"),
           ("(CrimesOfEvents, event", "(ChaosOfLevels, event"), ("static void\nSetChaos", "static int gMore;\nstatic void\nSetChaos"))
 # only the program shows these
@@ -103,6 +104,17 @@ class Texts(unittest.TestCase):
             self.assertIn(a, OLD)
             self.assertTrue(text_problem(OLD.replace(a, b, 1), NEW), (a, b))
 
+    def test_a_break_that_nothing_reaches(self):
+        old = OLD.replace("return CRIME_X;", "return CRIME_X;\n\t\tbreak;").replace("return CRIME_Y;", "return CRIME_Y; break;")
+        self.assertNotEqual(old, OLD)
+        self.assertEqual(text_problem(old, NEW), "")
+        for a, b in FAULTS:
+            self.assertTrue(text_problem(old, NEW.replace(a, b, 1)), (a, b))
+        for a, b in (("return CRIME_Y; break;", "break; return CRIME_Y;"), ("return CRIME_Y; break;", "return CRIME_Y; break; break;"), ("return CRIME_Y; break;", "return CRIME_Y; gBits++; break;"),
+                     ("return CRIME_Y; break;", "gBits = 1; return CRIME_Y; break;"), ("return CRIME_Y; break;", "if(gBits) return CRIME_Y; break;"), ("return CRIME_Y; break;", "return CRIME_Y; continue;")):
+            self.assertIn(a, old)
+            self.assertTrue(text_problem(old.replace(a, b), NEW), b)
+
     def test_a_pointer_that_nothing_else_uses(self):
         old, new = [t.replace("\tw->Clear();\n", "") for t in (OLD, NEW)]
         self.assertIn("nothing else in the function uses that pointer", text_problem(old, new))
@@ -112,6 +124,24 @@ class Texts(unittest.TestCase):
         new = "static const ValueRow<int, int> T[] = {\n\t{ 1, 2 },\n};\nint\nF(int a)\n{\n\tint x;\n\tx = FindValue<int, int>(T, a, x);\n\treturn x + 1;\n}\n"
         self.assertIn("may be unset", text_problem(old, new))
         self.assertEqual(text_problem(old.replace("int x;", "int x = 0;"), new.replace("int x;", "int x = 0;")), "")
+        old, new = (t.replace("F(int a)", "F(int a, int x)").replace("\tint x;\n", "").replace("x + 1", "x") for t in (old, new))
+        self.assertEqual(text_problem(old, new), "")  # a parameter is set, and `return x;` declares nothing
+
+    def test_the_draft(self):
+        import draft_valuetable
+        more = "#ifdef MORE\n\tcase EVENT_D:\n#endif\n\tcase EVENT_B:"
+        for old in (OLD, OLD.replace("\treturn CRIME_NONE;", "\n\treturn CRIME_NONE;"), OLD.replace("\tcase EVENT_B:", more), OLD.replace("\tcase EVENT_A:\n", "\tcase EVENT_A:\n#ifndef MORE\n\tcase EVENT_D:\n#endif\n")):
+            folder = tempfile.mkdtemp()
+            path = os.path.join(folder, "a.cpp")
+            self.addCleanup(__import__("shutil").rmtree, folder, True)
+            with open(path, "w", newline="") as f:
+                f.write(old)
+            with mock.patch("builtins.print"), mock.patch("os.path.exists", lambda p: True):
+                draft_valuetable.convert(path, "CrimeOf", "eEvent", "eCrime", "Crimes")
+            with open(path, newline="") as f:
+                new = f.read()
+            self.assertEqual(new.count("#endif"), old.count("#endif"))
+            self.assertEqual(text_problem(old, new), "")
 
     def test_an_input_that_is_a_call(self):
         old, new = OLD.replace("switch(event)", "switch(Next(event))"), NEW.replace("CrimesOfEvents, event", "CrimesOfEvents, Next(event)")
@@ -172,6 +202,76 @@ class Program(unittest.TestCase):
             except (constants.Refused, RuntimeError) as e:  # a RuntimeError: the program does not even compile
                 problems = [str(e)]
             self.assertTrue(problems, (a, b))
+
+    def test_a_function_that_this_build_leaves_out(self):
+        old, new = [t.replace("eCrime\nCrimeOf", "#ifdef MORE\neCrime\nCrimeOf").replace("static void\nSetChaos", "#endif\nstatic void\nSetChaos") for t in (OLD, NEW)]
+        new = new.replace("static const ValueRow<eEvent", "#ifdef MORE\nstatic const ValueRow<eEvent").replace("#ifdef MORE\neCrime", "eCrime")
+        a, b = new.index("static const ValueRow<short"), new.index("#endif\n")
+        new = new[:a] + "#endif\nstatic void\nSetChaos" + old.split("SetChaos", 1)[1]  # only the first function changes
+        self.assertEqual(text_problem(old, new), "")
+        with self.assertRaises(constants.NotBuilt):
+            self.proven(old, new)
+        root = tempfile.gettempdir()
+        with mock.patch.object(constants, "played", mock.Mock(side_effect=constants.NotBuilt("away"))):
+            (_, problem, said), = constants.check({"src/a.cpp": (old, new)}, root)
+        self.assertEqual((problem, "the played build leaves it out" in said), ("", True))
+        for x, y in (("{ EVENT_A, CRIME_X }", "{ EVENT_A, CRIME_Y }"), ("#ifdef MORE\nstatic const", "#ifdef LESS\nstatic const"), ("event, CRIME_NONE)", "event, CRIME_X)"), ("static int gBits;", "static int gBits = 1;")):
+            self.assertEqual(new.count(x), 1)
+            self.assertTrue(text_problem(old, new.replace(x, y)), y)
+
+    def test_texts(self):
+        old = """#include "types.h"
+static const char*
+NameOf(unsigned char tag)
+{
+	switch(tag){
+	case 1: return "one";
+	case 2: return "two";
+	case 3: return nil;
+	case 4: return "";
+	}
+	return "none";
+}
+"""
+        new = """#include "types.h"
+#include "ValueTable.h"
+static const ValueRow<unsigned char, const char*> NamesOfTags[] = {
+	{ 1, "one" },
+	{ 2, "two" },
+	{ 3, nil },
+	{ 4, "" },
+};
+static const char*
+NameOf(unsigned char tag)
+{
+	return FindValue<unsigned char, const char*>(NamesOfTags, tag, "none");
+}
+"""
+        problems, said = self.proven(old, new)
+        self.assertEqual(problems, [])
+        self.assertIn("each of the 4 rows", said)
+        for a, b in (('"two"', '"tw0"'), ('"two"', '"tw"'), ('"two"', '"two "'), ("{ 3, nil }", '{ 3, "" }'), ('{ 4, "" }', "{ 4, nil }"), ('tag, "none"', 'tag, "None"')):
+            self.assertTrue(text_problem(old, new.replace(a, b)), b)
+        for a, b in ((', tag, "none")', ', tag, "none") + 1'), ("NamesOfTags, tag,", "NamesOfTags, tag == 2 ? 1 : tag,")):  # the texts do not show these
+            self.assertIn(a, new)
+            try:
+                problems = self.proven(old, new.replace(a, b))[0]
+            except constants.Refused as e:
+                problems = [str(e)]
+            self.assertTrue(problems, b)
+
+    def test_a_header_of_another_machine(self):
+        more = '#include "types.h"\n#ifdef GTA_PS2\n#include <not_here.h>\n#else\nstatic int gOther;\n#endif\n'
+        small = [t.replace("enum eEvent {", "enum eEvent : unsigned short {").replace('#include "types.h"\n', more) for t in (OLD, NEW)]
+        self.assertEqual(self.proven(*small)[0], [])
+        with self.assertRaises(RuntimeError):  # one that the played build does include has to be there
+            self.proven(*[t.replace("#ifdef GTA_PS2", "#ifndef GTA_PS2") for t in small])
+        self.assertTrue(self.proven(small[0], small[1].replace("(ChaosOfLevels, level", "(ChaosOfLevels, -level"))[0])
+
+    def test_a_file_with_the_header_of_windows(self):
+        small = [t.replace("enum eEvent {", "enum eEvent : unsigned short {").replace('#include "types.h"\n', '#include "types.h"\n#include <windows.h>\n') for t in (OLD, NEW)]
+        self.assertEqual(self.proven(*small)[0], [])
+        self.assertTrue(self.proven(small[0], small[1].replace("(ChaosOfLevels, level", "(ChaosOfLevels, -level"))[0])
 
     def test_a_variable_in_the_table(self):
         old, new = [t.replace("chaos = 5", "chaos = gSpecial").replace("{ 0, 5 }", "{ 0, gSpecial }").replace("enum eEvent {", "enum eEvent : unsigned short {") for t in (OLD, NEW)]

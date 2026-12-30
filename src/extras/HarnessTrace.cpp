@@ -34,10 +34,16 @@ EntityRef(CEntity *e)
 
 // The animations of a ped or a thing: which, how far, how strong, and whether something follows when they end.
 // Nothing else in the trace shows a wrong one at once (2026-12-25).
+static bool
+HasAnims(RwObject *obj)
+{
+	return obj && RwObjectGetType(obj) == rpCLUMP && RpAnimBlendClumpIsInitialized((RpClump*)obj);
+}
+
 static void
 HashAnims(Hasher &hs, RwObject *obj)
 {
-	if(obj == nil || RwObjectGetType(obj) != rpCLUMP || !RpAnimBlendClumpIsInitialized((RpClump*)obj))
+	if(!HasAnims(obj))
 		return;
 	int32 count = 0;
 	CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation((RpClump*)obj);
@@ -92,6 +98,38 @@ HashPeds(int32 &count)
 	return hs.h;
 }
 
+static void
+HashDriving(Hasher &hs, CVehicle *veh)
+{
+	hs.F(veh->m_fSteerAngle);
+	hs.F(veh->m_fGasPedal);
+	hs.F(veh->m_fBrakePedal);
+	// the traffic AI's plan, which changes before the car's path does (2026-11-22)
+	const CAutoPilot &ap = veh->AutoPilot;
+	hs.I32(ap.m_nCurrentRouteNode);
+	hs.I32(ap.m_nNextRouteNode);
+	hs.I32(ap.m_nPrevRouteNode);
+	hs.I32(ap.m_nCurrentLane);
+	hs.I32(ap.m_nNextLane);
+	hs.U32(ap.m_nDrivingStyle);
+	hs.U32(ap.m_nCarMission);
+	hs.U32(ap.m_nCruiseSpeed);
+	hs.F(ap.m_fMaxTrafficSpeed);
+}
+
+static void
+HashCarParts(Hasher &hs, CAutomobile *car)
+{
+	// wheels, suspension and doors: state the body position does not show
+	for(int32 w = 0; w < 4; w++){
+		hs.F(car->m_aSuspensionSpringRatio[w]);
+		hs.F(car->m_aWheelRotation[w]);
+		hs.F(car->m_aWheelSpeed[w]);
+	}
+	for(int32 d = 0; d < 6; d++)
+		hs.F(car->Doors[d].m_fAngle);
+}
+
 uint64
 HashVehicles(int32 &count)
 {
@@ -109,33 +147,10 @@ HashVehicles(int32 &count)
 		hs.U32(veh->m_nCurrentGear);
 		// Trains and planes never initialise or read the driving controls; hashing
 		// them would hash leftover heap memory.
-		if(veh->IsCar() || veh->IsBoat()){
-			hs.F(veh->m_fSteerAngle);
-			hs.F(veh->m_fGasPedal);
-			hs.F(veh->m_fBrakePedal);
-			// the traffic AI's plan, which changes before the car's path does (2026-11-22)
-			const CAutoPilot &ap = veh->AutoPilot;
-			hs.I32(ap.m_nCurrentRouteNode);
-			hs.I32(ap.m_nNextRouteNode);
-			hs.I32(ap.m_nPrevRouteNode);
-			hs.I32(ap.m_nCurrentLane);
-			hs.I32(ap.m_nNextLane);
-			hs.U32(ap.m_nDrivingStyle);
-			hs.U32(ap.m_nCarMission);
-			hs.U32(ap.m_nCruiseSpeed);
-			hs.F(ap.m_fMaxTrafficSpeed);
-		}
-		if(veh->IsCar()){
-			// wheels, suspension and doors: state the body position does not show
-			CAutomobile *car = (CAutomobile*)veh;
-			for(int32 w = 0; w < 4; w++){
-				hs.F(car->m_aSuspensionSpringRatio[w]);
-				hs.F(car->m_aWheelRotation[w]);
-				hs.F(car->m_aWheelSpeed[w]);
-			}
-			for(int32 d = 0; d < 6; d++)
-				hs.F(car->Doors[d].m_fAngle);
-		}
+		if(veh->IsCar() || veh->IsBoat())
+			HashDriving(hs, veh);
+		if(veh->IsCar())
+			HashCarParts(hs, (CAutomobile*)veh);
 	}
 	return hs.h;
 }
@@ -199,64 +214,81 @@ HashScript(void)
 FILE *gDetail;
 static uint8 *gPrevScriptSpace;
 
-void
-WriteScriptDetail(void)
+static void
+WriteScripts(void)
 {
-	if(gDetail == nil)
-		return;
 	for(CRunningScript *s = CTheScripts::pActiveScripts; s; s = s->next){
 		Hasher locals;
 		locals.Bytes(s->m_anLocalVariables, sizeof(s->m_anLocalVariables));
 		fprintf(gDetail, "%d S %.8s ip=%u wake=%u sp=%u cond=%d locals=%016llx\n", gFrame, s->m_abScriptName,
 			s->m_nIp, s->m_nWakeTime, (uint32)s->m_nStackPointer, s->m_bCondResult ? 1 : 0, (unsigned long long)locals.h);
 	}
-	fprintf(gDetail, "%d M active=%d screen=%d option=%d prev=%d showmouse=%d\n", gFrame,
-		FrontEndMenuManager.m_bMenuActive ? 1 : 0, FrontEndMenuManager.m_nCurrScreen, FrontEndMenuManager.m_nCurrOption,
-		FrontEndMenuManager.m_nPrevScreen, FrontEndMenuManager.m_bShowMouse ? 1 : 0);
-	CVehiclePool *vehPool = CPools::GetVehiclePool();
-	for(int32 i = 0; i < vehPool->GetSize(); i++){
-		CVehicle *veh = vehPool->GetSlot(i);
-		if(veh == nil)
-			continue;
-		Hasher mat;
-		mat.Mat(veh->GetMatrix());
-		const CVector &pos = veh->GetPosition();
-		const CVector &ms = veh->GetMoveSpeed();
-		const CVector &ts = veh->GetTurnSpeed();
-		fprintf(gDetail, "%d V %d model=%d status=%u pos=%a,%a,%a mat=%016llx move=%a,%a,%a turn=%a,%a,%a health=%a gear=%u steer=%a gas=%a brake=%a\n",
-			gFrame, i, veh->GetModelIndex(), (uint32)veh->GetStatus(), pos.x, pos.y, pos.z, (unsigned long long)mat.h,
-			ms.x, ms.y, ms.z, ts.x, ts.y, ts.z, veh->m_fHealth, (uint32)veh->m_nCurrentGear,
-			veh->m_fSteerAngle, veh->m_fGasPedal, veh->m_fBrakePedal);
-	}
-	CPedPool *pedPool = CPools::GetPedPool();
-	for(int32 i = 0; i < pedPool->GetSize(); i++){
-		CPed *ped = pedPool->GetSlot(i);
+}
+
+static void
+WriteVehicle(int32 i, CVehicle *veh)
+{
+	Hasher mat;
+	mat.Mat(veh->GetMatrix());
+	const CVector &pos = veh->GetPosition();
+	const CVector &ms = veh->GetMoveSpeed();
+	const CVector &ts = veh->GetTurnSpeed();
+	fprintf(gDetail, "%d V %d model=%d status=%u pos=%a,%a,%a mat=%016llx move=%a,%a,%a turn=%a,%a,%a health=%a gear=%u steer=%a gas=%a brake=%a\n",
+		gFrame, i, veh->GetModelIndex(), (uint32)veh->GetStatus(), pos.x, pos.y, pos.z, (unsigned long long)mat.h,
+		ms.x, ms.y, ms.z, ts.x, ts.y, ts.z, veh->m_fHealth, (uint32)veh->m_nCurrentGear,
+		veh->m_fSteerAngle, veh->m_fGasPedal, veh->m_fBrakePedal);
+}
+
+static long long
+PathNodeNumber(const CPathNode *node) // an index into ThePaths.m_pathNodes (out of range = not a node)
+{
+	return node ? (long long)(node - ThePaths.m_pathNodes) : -999999LL;
+}
+
+static void
+WritePed(int32 i, CPed *ped)
+{
+	Hasher mat;
+	mat.Mat(ped->GetMatrix());
+	const CVector &pos = ped->GetPosition();
+	const CVector &ms = ped->GetMoveSpeed();
+	fprintf(gDetail, "%d P %d model=%d type=%d state=%d obj=%d pos=%a,%a,%a mat=%016llx move=%a,%a,%a health=%a armour=%a weapon=%d invehicle=%d\n",
+		gFrame, i, ped->GetModelIndex(), (int)ped->m_nPedType, (int)ped->m_nPedState, (int)ped->m_objective,
+		pos.x, pos.y, pos.z, (unsigned long long)mat.h, ms.x, ms.y, ms.z, ped->m_fHealth, ped->m_fArmour,
+		(int)ped->GetWeapon()->m_eWeaponType, ped->bInVehicle ? 1 : 0);
+	fprintf(gDetail, "%d P+ %d seek=%a,%a,%a offseek=%a,%a,%a rot=%a->%a move=%d timer=%u pathnode=%d dir=%d seekdone=%a\n",
+		gFrame, i, ped->m_vecSeekPos.x, ped->m_vecSeekPos.y, ped->m_vecSeekPos.z,
+		ped->m_vecOffsetSeek.x, ped->m_vecOffsetSeek.y, ped->m_vecOffsetSeek.z,
+		ped->m_fRotationCur, ped->m_fRotationDest, (int)ped->m_nMoveState, ped->m_nPedStateTimer,
+		(int)ped->m_nCurPathNode, (int)ped->m_nPathDir, ped->m_distanceToCountSeekDone);
+	fprintf(gDetail, "%d PN %d next=%lld last=%lld\n", gFrame, i, PathNodeNumber(ped->m_pNextPathNode), PathNodeNumber(ped->m_pLastPathNode));
+}
+
+static void
+WriteCop(int32 i, CCopPed *cop)
+{
+	fprintf(gDetail, "%d C %d dist=%a pursuit=%d roadblock=%d beating=%d type=%d\n", gFrame, i,
+		cop->m_fDistanceToTarget, cop->m_bIsInPursuit ? 1 : 0, (int)cop->m_nRoadblockNode,
+		cop->m_bBeatingSuspect ? 1 : 0, (int)cop->m_nCopType);
+}
+
+static void
+WritePeds(void)
+{
+	CPedPool *pool = CPools::GetPedPool();
+	for(int32 i = 0; i < pool->GetSize(); i++){
+		CPed *ped = pool->GetSlot(i);
 		if(ped == nil)
 			continue;
-		Hasher mat;
-		mat.Mat(ped->GetMatrix());
-		const CVector &pos = ped->GetPosition();
-		const CVector &ms = ped->GetMoveSpeed();
-		fprintf(gDetail, "%d P %d model=%d type=%d state=%d obj=%d pos=%a,%a,%a mat=%016llx move=%a,%a,%a health=%a armour=%a weapon=%d invehicle=%d\n",
-			gFrame, i, ped->GetModelIndex(), (int)ped->m_nPedType, (int)ped->m_nPedState, (int)ped->m_objective,
-			pos.x, pos.y, pos.z, (unsigned long long)mat.h, ms.x, ms.y, ms.z, ped->m_fHealth, ped->m_fArmour,
-			(int)ped->GetWeapon()->m_eWeaponType, ped->bInVehicle ? 1 : 0);
-		fprintf(gDetail, "%d P+ %d seek=%a,%a,%a offseek=%a,%a,%a rot=%a->%a move=%d timer=%u pathnode=%d dir=%d seekdone=%a\n",
-			gFrame, i, ped->m_vecSeekPos.x, ped->m_vecSeekPos.y, ped->m_vecSeekPos.z,
-			ped->m_vecOffsetSeek.x, ped->m_vecOffsetSeek.y, ped->m_vecOffsetSeek.z,
-			ped->m_fRotationCur, ped->m_fRotationDest, (int)ped->m_nMoveState, ped->m_nPedStateTimer,
-			(int)ped->m_nCurPathNode, (int)ped->m_nPathDir, ped->m_distanceToCountSeekDone);
-		// path node pointers as indices into ThePaths.m_pathNodes (out of range = not a node)
-		fprintf(gDetail, "%d PN %d next=%lld last=%lld\n", gFrame, i,
-			ped->m_pNextPathNode ? (long long)(ped->m_pNextPathNode - ThePaths.m_pathNodes) : -999999LL,
-			ped->m_pLastPathNode ? (long long)(ped->m_pLastPathNode - ThePaths.m_pathNodes) : -999999LL);
-		if(ped->m_nPedType == PEDTYPE_COP){
-			CCopPed *cop = (CCopPed*)ped;
-			fprintf(gDetail, "%d C %d dist=%a pursuit=%d roadblock=%d beating=%d type=%d\n", gFrame, i,
-				cop->m_fDistanceToTarget, cop->m_bIsInPursuit ? 1 : 0, (int)cop->m_nRoadblockNode,
-				cop->m_bBeatingSuspect ? 1 : 0, (int)cop->m_nCopType);
-		}
+		WritePed(i, ped);
+		if(ped->m_nPedType == PEDTYPE_COP)
+			WriteCop(i, (CCopPed*)ped);
 	}
+}
+
+static void
+WriteChangedVariables(void)
+{
 	if(gPrevScriptSpace == nil){
 		gPrevScriptSpace = new uint8[sizeof(CTheScripts::ScriptSpace)];
 		memcpy(gPrevScriptSpace, CTheScripts::ScriptSpace, sizeof(CTheScripts::ScriptSpace));
@@ -272,6 +304,23 @@ WriteScriptDetail(void)
 	memcpy(gPrevScriptSpace, CTheScripts::ScriptSpace, sizeof(CTheScripts::ScriptSpace));
 }
 
+void
+WriteScriptDetail(void)
+{
+	if(gDetail == nil)
+		return;
+	WriteScripts();
+	fprintf(gDetail, "%d M active=%d screen=%d option=%d prev=%d showmouse=%d\n", gFrame,
+		FrontEndMenuManager.m_bMenuActive ? 1 : 0, FrontEndMenuManager.m_nCurrScreen, FrontEndMenuManager.m_nCurrOption,
+		FrontEndMenuManager.m_nPrevScreen, FrontEndMenuManager.m_bShowMouse ? 1 : 0);
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	for(int32 i = 0; i < pool->GetSize(); i++)
+		if(CVehicle *veh = pool->GetSlot(i))
+			WriteVehicle(i, veh);
+	WritePeds();
+	WriteChangedVariables();
+}
+
 // Audio: every sound request the audio code makes in a frame, in order.
 Hasher gAudioHash;
 
@@ -284,24 +333,31 @@ int32 gStackDrawFrame = -1, gStackDrawCall = -1; // -harness-stack-draw=FRAME:CA
 
 #ifdef LIBRW
 
+static void
+WriteDraw2D(const Draw2D &draw, uint64 hash)
+{
+	// first vertex position and colour make the draw recognisable on screen
+	const float *v = (const float*)draw.vertices;
+	const uint32 *colours = (const uint32*)draw.vertices;
+	const bool hasVertex = draw.numVertices > 0;
+	fprintf(gDetail, "%d D %d prim=%d verts=%d idx=%d hash=%016llx v0=%.1f,%.1f col=%08x\n", gFrame, gDrawCalls,
+		draw.primType, draw.numVertices, draw.numIndices, (unsigned long long)hash,
+		hasVertex ? v[0] : 0.0f, hasVertex ? v[1] : 0.0f, hasVertex ? colours[4] : 0u);
+}
+
 void
-HarnessDraw2D(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices)
+HarnessDraw2D(const Draw2D &draw)
 {
 	Hasher one;
-	one.I32(primType);
-	one.I32(numVertices);
-	one.Bytes(vertices, (size_t)numVertices * vertexSize);
-	one.I32(numIndices);
-	if(indices && numIndices > 0)
-		one.Bytes(indices, (size_t)numIndices * sizeof(uint16));
+	one.I32(draw.primType);
+	one.I32(draw.numVertices);
+	one.Bytes(draw.vertices, (size_t)draw.numVertices * draw.vertexSize);
+	one.I32(draw.numIndices);
+	if(draw.indices && draw.numIndices > 0)
+		one.Bytes(draw.indices, (size_t)draw.numIndices * sizeof(uint16));
 	gDrawHash.U64(one.h);
-	if(gDetail){
-		// first vertex position and colour make the draw recognisable on screen
-		const float *v = (const float*)vertices;
-		fprintf(gDetail, "%d D %d prim=%d verts=%d idx=%d hash=%016llx v0=%.1f,%.1f col=%08x\n", gFrame, gDrawCalls,
-			primType, numVertices, numIndices, (unsigned long long)one.h,
-			numVertices > 0 ? v[0] : 0.0f, numVertices > 0 ? v[1] : 0.0f, numVertices > 0 ? ((const uint32*)vertices)[4] : 0u);
-	}
+	if(gDetail)
+		WriteDraw2D(draw, one.h);
 	if(gFrame == gStackDrawFrame && gDrawCalls == gStackDrawCall)
 		CHarness::ReportStack("draw2d call requested by -harness-stack-draw");
 	gDrawCalls++;
@@ -435,64 +491,81 @@ HashWatchedPed(void)
 Hasher gCamsHash;
 bool gCams;
 
+// What the modifiers add to the hash of the world, if one of them is on. The order is part of the trace.
+struct ModifierHash
+{
+	const bool *on[8];
+	const Hasher *hash;
+};
+static const ModifierHash aModifierHashes[] = {
+	{ { &gObbe }, &gObbeHash },
+	{ { &gRunOver, &gBullets, &gShots, &gBrawl, &gWatching }, &gAnimHash },
+	{ { &gDents }, &gDentHash },
+	{ { &gWounds }, &gWoundHash },
+	{ { &gDeliver }, &gDeliverHash },
+	{ { &gNudge }, &gNudgeHash },
+	{ { &gLamps }, &gLampHash },
+	{ { &gRamming }, &gRamHash },
+	{ { &gBeside }, &gBesideHash },
+	{ { &gPill }, &gPillHash },
+	{ { &gBoxes }, &gBoxHash },
+	{ { &gCranes, &gFinds, &gPursuit, &gMishaps, &gGarageKinds, &gSky, &gFigures, &gMedics }, &gYardHash },
+	{ { &gAlight }, &gAlightHash },
+	{ { &gDrift }, &gDriftHash },
+	{ { &gWords }, &gWordsHash },
+	{ { &gButtons }, &gButtonHash },
+	{ { &gOpcodes, &gCommands }, &gOpHash },
+	{ { &gVoices }, &gVoiceHash },
+	{ { &gCams }, &gCamsHash },
+	{ { &gZones }, &gZoneHash },
+	{ { &gCubes }, &gCubeHash },
+	{ { &gSeats }, &gSeatHash },
+};
+
+static void
+HashCredits(Hasher &hs)
+{
+	hs.I32(CCredits::AreCreditsDone());
+}
+
+struct ModifierState
+{
+	const bool *on;
+	void (*hash)(Hasher &hs);
+};
+static const ModifierState aModifierStates[] = {
+	{ &gPhones, HashPhones },
+	{ &gFiremen, HashFiremen },
+	{ &gFatePassenger, HashSeats },
+	{ &gScene, HashScene },
+	{ &gCredits, HashCredits },
+};
+
+static bool
+IsAnyOn(const ModifierHash &modifier)
+{
+	for(const bool *on : modifier.on)
+		if(on && *on)
+			return true;
+	return false;
+}
+
+static void
+HashModifiers(Hasher &hs)
+{
+	for(const ModifierHash &modifier : aModifierHashes)
+		if(IsAnyOn(modifier))
+			hs.U64(modifier.hash->h);
+}
+
 uint64
 HashWorld(void)
 {
 	Hasher hs;
-	if(gObbe)
-		hs.U64(gObbeHash.h);
-	if(gRunOver || gBullets || gShots || gBrawl || gWatching)
-		hs.U64(gAnimHash.h);
-	if(gDents)
-		hs.U64(gDentHash.h);
-	if(gWounds)
-		hs.U64(gWoundHash.h);
-	if(gDeliver)
-		hs.U64(gDeliverHash.h);
-	if(gNudge)
-		hs.U64(gNudgeHash.h);
-	if(gLamps)
-		hs.U64(gLampHash.h);
-	if(gRamming)
-		hs.U64(gRamHash.h);
-	if(gBeside)
-		hs.U64(gBesideHash.h);
-	if(gPill)
-		hs.U64(gPillHash.h);
-	if(gBoxes)
-		hs.U64(gBoxHash.h);
-	if(gCranes || gFinds || gPursuit || gFigures || gMedics)
-		hs.U64(gYardHash.h);
-	if(gAlight)
-		hs.U64(gAlightHash.h);
-	if(gDrift)
-		hs.U64(gDriftHash.h);
-	if(gWords)
-		hs.U64(gWordsHash.h);
-	if(gButtons)
-		hs.U64(gButtonHash.h);
-	if(gOpcodes || gCommands)
-		hs.U64(gOpHash.h);
-	if(gVoices)
-		hs.U64(gVoiceHash.h);
-	if(gCams)
-		hs.U64(gCamsHash.h);
-	if(gZones)
-		hs.U64(gZoneHash.h);
-	if(gCubes)
-		hs.U64(gCubeHash.h);
-	if(gSeats)
-		hs.U64(gSeatHash.h);
-	if(gPhones)
-		HashPhones(hs);
-	if(gFiremen)
-		HashFiremen(hs);
-	if(gFatePassenger)
-		HashSeats(hs);
-	if(gScene)
-		HashScene(hs);
-	if(gCredits)
-		hs.I32(CCredits::AreCreditsDone());
+	HashModifiers(hs);
+	for(const ModifierState &modifier : aModifierStates)
+		if(*modifier.on)
+			modifier.hash(hs);
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);

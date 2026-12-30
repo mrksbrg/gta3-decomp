@@ -156,13 +156,47 @@ IsFarAndOutOfSight(float dist, CPed *ped)
 }
 #endif
 
-void
-CPopulation::ManagePopulation(void)
+static bool
+IsPedFarAway(float dist, CPed *ped)
 {
-	int frameMod32 = CTimer::GetFrameCounter() & 31;
-	CVector playerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+	return CPopulation::PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
+		|| IsTooFarAway(dist, ped)
+#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+		|| IsFarAndOutOfSight(dist, ped)
+#endif
+		;
+}
 
-	// Why this code is here?! Delete temporary objects when they got too far, and convert others to "dummy" objects. (like lamp posts)
+static void
+LeaveBloodOutline(CPed *ped)
+{
+	CVector pedPos = ped->GetPosition();
+
+	float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
+	switch (CGeneral::GetRandomNumber() % 3) {
+		case 0:
+			CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline1Tex, &pedPos,
+				0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
+				255, 255, 255, 255, 4.0f, 40000, 1.0f);
+			break;
+		case 1:
+			CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline2Tex, &pedPos,
+				0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
+				255, 255, 255, 255, 4.0f, 40000, 1.0f);
+			break;
+		case 2:
+			CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline3Tex, &pedPos,
+				0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
+				255, 255, 255, 255, 4.0f, 40000, 1.0f);
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+ManageObjects(int frameMod32, const CVector &playerPos)
+{
 	int objectPoolSize = CPools::GetObjectPool()->GetSize();
 	for (int i = objectPoolSize * frameMod32 / 32; i < objectPoolSize * (frameMod32 + 1) / 32; i++) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
@@ -170,6 +204,25 @@ CPopulation::ManagePopulation(void)
 			ManageObject(obj, playerPos);
 		}
 	}
+}
+
+static void
+RemoveFarPed(CPed *ped)
+{
+	if (IsBodyLeft(ped)) {
+		LeaveBloodOutline(ped);
+	}
+	RemoveOrFadeOut(ped);
+}
+
+void
+CPopulation::ManagePopulation(void)
+{
+	int frameMod32 = CTimer::GetFrameCounter() & 31;
+	CVector playerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+
+	// Why this code is here?! Delete temporary objects when they got too far, and convert others to "dummy" objects. (like lamp posts)
+	ManageObjects(frameMod32, playerPos);
 
 	// Convert them back to real objects. Dummy objects don't have collisions, so they need to be converted.
 	ManageDummies(frameMod32, playerPos);
@@ -194,42 +247,8 @@ CPopulation::ManagePopulation(void)
 
 		float dist = (ped->GetPosition() - playerPos).Magnitude2D();
 
-		bool pedIsFarAway = false;
-		if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
-			|| IsTooFarAway(dist, ped)
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-			|| IsFarAndOutOfSight(dist, ped)
-#endif
-			)
-			pedIsFarAway = true;
-
-		if (!pedIsFarAway)
-			continue;
-
-		if (IsBodyLeft(ped)) {
-			CVector pedPos = ped->GetPosition();
-
-			float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
-			switch (CGeneral::GetRandomNumber() % 3) {
-				case 0:
-					CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline1Tex, &pedPos,
-						0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
-						255, 255, 255, 255, 4.0f, 40000, 1.0f);
-					break;
-				case 1:
-					CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline2Tex, &pedPos,
-						0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
-						255, 255, 255, 255, 4.0f, 40000, 1.0f);
-					break;
-				case 2:
-					CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline3Tex, &pedPos,
-						0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
-						255, 255, 255, 255, 4.0f, 40000, 1.0f);
-					break;
-				default:
-					break;
-			}
+		if (IsPedFarAway(dist, ped)) {
+			RemoveFarPed(ped);
 		}
-		RemoveOrFadeOut(ped);
 	}
 }

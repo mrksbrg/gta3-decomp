@@ -46,139 +46,225 @@ AddBlip(int32 blip, int32 k)
 }
 
 static void
-SetBlips(int32 round)
+ClearBlips(void)
 {
-	CPlayerPed *player = FindPlayerPed();
 	for(int32 i = 0; i < gNumBlips; i++)
 		CRadar::ClearBlip(gBlips[i]);
 	gNumBlips = 0;
-	eBlipDisplay both = round % 3 == 0 ? BLIP_DISPLAY_BOTH : round % 3 == 1 ? BLIP_DISPLAY_BLIP_ONLY : BLIP_DISPLAY_MARKER_ONLY;
+}
+
+// `k`: the colour, the size and the brightness
+static void
+MarkEntity(eBlipType type, int32 handle, int32 k, eBlipDisplay shown)
+{
+	AddBlip(CRadar::SetEntityBlip(type, handle, k % 7, shown), k);
+}
+
+static CPed*
+AddMarkedPed(CPlayerPed *player)
+{
 	CPed *ped = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 8.0f, 0.4f));
-	if(ped){
+	if(ped)
 		ped->CharCreatedBy = MISSION_CHAR; // stays
-		AddBlip(CRadar::SetEntityBlip(BLIP_CHAR, CPools::GetPedPool()->GetIndex(ped), round % 7, both), round);
-	}
-	CVehicle *car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 14.0f, -0.5f));
+	return ped;
+}
+
+static CVehicle*
+AddMarkedCar(CPlayerPed *player, float dist, int32 k, eBlipDisplay shown)
+{
+	CVehicle *car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, dist, -0.5f));
 	if(car){
-		car->VehicleCreatedBy = MISSION_VEHICLE;
-		AddBlip(CRadar::SetEntityBlip(BLIP_CAR, CPools::GetVehiclePool()->GetIndex(car), (round + 1) % 7, both), round + 1);
+		car->VehicleCreatedBy = MISSION_VEHICLE; // stays
+		MarkEntity(BLIP_CAR, CPools::GetVehiclePool()->GetIndex(car), k, shown);
 	}
-	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
-		CObject *object = CPools::GetObjectPool()->GetSlot(i);
-		if(object){
-			AddBlip(CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(object), (round + 2) % 7, both), round + 2);
-			break;
+	return car;
+}
+
+static void
+MarkFirstObject(int32 k, eBlipDisplay shown)
+{
+	CObjectPool *pool = CPools::GetObjectPool();
+	for(int32 i = 0; i < pool->GetSize(); i++)
+		if(CObject *object = pool->GetSlot(i)){
+			MarkEntity(BLIP_OBJECT, pool->GetIndex(object), k, shown);
+			return;
 		}
-	}
+}
+
+// one of nine places, near, further and far away, and above and below
+static void
+MarkPlace(CPlayerPed *player, int32 i, int32 round, eBlipDisplay shown)
+{
 	const float dist[] = { 15.0f, 60.0f, 400.0f };
-	for(int32 i = 0; i < 9; i++){
-		CVector pos = PlaceAround(player, dist[i % 3], i*0.7f) + CVector(0.0f, 0.0f, (i / 3 - 1)*20.0f);
-		int32 blip = CRadar::SetCoordBlip(i % 2 ? BLIP_COORD : BLIP_CONTACT_POINT, pos, i == 8 ? 0x80FF40FF : i % 7, both);
-		AddBlip(blip, i);
-		if(i % 3 == round % 3) // shops and the people who give missions
-			CRadar::SetBlipSprite(blip, 1 + (round*3 + i) % (RADAR_SPRITE_WEAPON));
-		if(blip != -1 && i == 4)
-			CRadar::ChangeBlipColour(blip, (round + 3) % 7);
+	CVector pos = PlaceAround(player, dist[i % 3], i*0.7f) + CVector(0.0f, 0.0f, (i / 3 - 1)*20.0f);
+	int32 blip = CRadar::SetCoordBlip(i % 2 ? BLIP_COORD : BLIP_CONTACT_POINT, pos, i == 8 ? 0x80FF40FF : i % 7, shown);
+	AddBlip(blip, i);
+	if(i % 3 == round % 3) // shops and the people who give missions
+		CRadar::SetBlipSprite(blip, 1 + (round*3 + i) % (RADAR_SPRITE_WEAPON));
+	if(blip != -1 && i == 4)
+		CRadar::ChangeBlipColour(blip, (round + 3) % 7);
+}
+
+static const eBlipDisplay aShown[] = { BLIP_DISPLAY_BOTH, BLIP_DISPLAY_BLIP_ONLY, BLIP_DISPLAY_MARKER_ONLY };
+
+static void
+SetBlips(int32 round)
+{
+	CPlayerPed *player = FindPlayerPed();
+	ClearBlips();
+	eBlipDisplay shown = aShown[round % 3];
+	CPed *ped = AddMarkedPed(player);
+	if(ped)
+		MarkEntity(BLIP_CHAR, CPools::GetPedPool()->GetIndex(ped), round, shown);
+	AddMarkedCar(player, 14.0f, round + 1, shown);
+	MarkFirstObject(round + 2, shown);
+	for(int32 i = 0; i < 9; i++)
+		MarkPlace(player, i, round, shown);
+}
+
+static void
+SetIntroLine(int32 i, int32 step)
+{
+	intro_text_line &line = CTheScripts::IntroTextLines[i];
+	line.m_fScaleX = 0.5f;
+	line.m_fScaleY = 1.0f;
+	line.m_fWrapX = 600.0f; // a text that starts beyond its edge never ends
+	line.m_bTextBeforeFade = (step + i) % 2 == 0;
+	line.m_bJustify = step % 3 == 0;
+	line.m_bRightJustify = step % 3 == 1;
+	line.m_bCentered = step % 3 == 2;
+	line.m_bBackground = step % 2 == 0;
+	line.m_bBackgroundOnly = step % 4 == 0;
+	line.m_bTextProportional = step % 4 != 1;
+	line.m_sBackgroundColor = CRGBA(20, 40, 60, 128);
+	line.m_nFont = step % 3;
+	line.m_fAtX = 200.0f;
+	line.m_fAtY = 100.0f + 100.0f*i;
+	CMessages::WideStringCopy(line.m_Text, HudText(i ? 13 : 5), 200);
+}
+
+static void
+SetIntroRectangle(int32 i, int32 step)
+{
+	intro_script_rectangle &rect = CTheScripts::IntroRectangles[i];
+	rect.m_bIsUsed = true;
+	rect.m_bBeforeFade = (step + i) % 2 == 0;
+	rect.m_nTextureId = -1;
+	rect.m_sRect = CRect(50.0f + 60*i, 90.0f, 100.0f + 60*i, 50.0f);
+	rect.m_sColor = CRGBA(200, 100, 50, 200);
+}
+
+struct HudStep
+{
+	int32 step;
+	uint16 flag;
+};
+static char gKills[] = "KILLS", gNoName[] = "";
+
+static int32&
+ScriptVariable(int32 offset)
+{
+	return *(int32*)&CTheScripts::ScriptSpace[offset];
+}
+
+// one of these every HUD_STEP frames
+static void (*const aHudActs[])(const HudStep &hud) = {
+	[](const HudStep &hud) {
+		CMessages::AddMessage(HudText(0), 1000, hud.flag);
+		CMessages::AddMessage(HudText(3), 1000, hud.flag);
+		ScriptVariable(HUD_TIMER) = 4000;
+		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, hud.step % 48 ? gNoName : gKills);
+	},
+	[](const HudStep &hud) {
+		CMessages::AddMessageWithNumber(HudText(1), 800, hud.flag, 1, 22, 333, -1, -1, -1);
+		CMessages::AddMessageSoon(HudText(5), 900, hud.flag);
+		CMessages::AddMessageSoonWithNumber(HudText(1), 900, hud.flag, 5, 6, 7, -1, -1, -1);
+	},
+	[](const HudStep &hud) { CMessages::AddMessageJumpQWithNumber(HudText(1), 700, hud.flag, 4, 5, 6, -1, -1, -1); },
+	[](const HudStep &hud) { CMessages::AddMessageWithString(HudText(2), 700, hud.flag, HudText(12)); },
+	[](const HudStep &hud) {
+		CMessages::AddMessageJumpQWithString(HudText(2), 700, hud.flag, HudText(12));
+		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_NUMBER, gKills);
+	},
+	[](const HudStep &hud) { CMessages::AddMessageJumpQ(HudText(4), 900, hud.flag); },
+	[](const HudStep &) { CMessages::AddBigMessageWithNumber(HudText(6), 1500, 0, 5000, -1, -1, -1, -1, -1); },
+	[](const HudStep &) {
+		CMessages::ClearThisPrint(HudText(4));
+		CMessages::ClearThisPrint(HudText(0));
+		CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER);
+	},
+	[](const HudStep &) { CMessages::AddBigMessage(HudText(7), 1200, 2); },
+	[](const HudStep &hud) {
+		CUserDisplay::Pager.AddMessage(HudText(8), 120, 1, 0);
+		CUserDisplay::Pager.AddMessageWithNumber(HudText(9), 3, 9, -1, -1, -1, -1, 120, 2, 0);
+		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_BAR, hud.step % 48 < 24 ? gKills : gNoName);
+	},
+	[](const HudStep &) { CHud::SetHelpMessage(HudText(15), false); },
+	[](const HudStep &) { CHud::SetHelpMessage(HudText(4), true); },
+	[](const HudStep &) { CMessages::AddBigMessage(HudText(13), 1200, 1); },
+	[](const HudStep &) {
+		CMessages::AddBigMessageQ(HudText(0), 500, 1);
+		CMessages::AddBigMessageWithNumberQ(HudText(14), 500, 1, 3, -1, -1, -1, -1, -1);
+	},
+	[](const HudStep &) { CMessages::AddBigMessage(HudText(14), 900, 3); },
+	[](const HudStep &) { CMessages::AddBigMessage(HudText(0), 900, 4); },
+	[](const HudStep &) { CMessages::AddBigMessageWithNumber(HudText(14), 900, 5, 12, -1, -1, -1, -1, -1); },
+	[](const HudStep &) {
+		CMessages::ClearThisBigPrint(HudText(14));
+		CMessages::ClearThisBigPrint(HudText(0));
+	},
+	[](const HudStep &) { CUserDisplay::Pager.AddMessage(HudText(0), 60, 0, 0); },
+	[](const HudStep &) {
+		ScriptVariable(HUD_TIMER) = 90000;
+		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, gKills);
+	},
+	[](const HudStep &) { CDarkel::StartFrenzy(WEAPONTYPE_UZI, 8000, 3, -1, HudText(0), -1, -1, -1, true, false); },
+	[](const HudStep &) {
+		CUserDisplay::OnscnTimer.ClearClock(HUD_TIMER);
+		CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER);
+	},
+	[](const HudStep &) { CMessages::ClearMessages(); },
+	[](const HudStep &) {
+		CDarkel::ResetOnPlayerDeath();
+		CMessages::ClearAllMessagesDisplayedByGame();
+	},
+};
+
+static void
+ShowIntro(int32 step)
+{
+	for(int32 i = 0; i < 2; i++){
+		SetIntroLine(i, step);
+		SetIntroRectangle(i, step);
 	}
+}
+
+static void
+StartHudStep(CPlayerPed *player, int32 step)
+{
+	if(step % 6 == 0)
+		SetBlips(step / 6);
+	CHud::m_ItemToFlash = step % 10;
+	player->m_fHealth = step % 4 == 3 ? 7.0f : 90.0f;
+	player->m_fArmour = step % 3 == 0 ? 0.0f : 55.0f;
+	ScriptVariable(HUD_COUNTER) = step * 7 % 120;
+	aHudActs[step % ARRAY_SIZE(aHudActs)]({ step, (uint16)(step % 3) });
 }
 
 void
 NextHud(void)
 {
-	int32 t = gFrame - gScenarioFrame - 1, step = t / HUD_STEP;
+	int32 t = ViewFrame(), step = t / HUD_STEP;
 	CPlayerPed *player = FindPlayerPed();
 	if(t < 0 || player == nil)
 		return;
 	// a name again and again, as CCurrentVehicle does, and the lines and rectangles of the intro
 	if(step % 6 < 4)
 		CHud::SetVehicleName(HudText(step % 6 < 2 ? 11 : 10));
-	if(step % 5 == 1 || step % 5 == 2){
-		for(int32 i = 0; i < 2; i++){
-			intro_text_line &line = CTheScripts::IntroTextLines[i];
-			line.m_fScaleX = 0.5f;
-			line.m_fScaleY = 1.0f;
-			line.m_fWrapX = 600.0f; // a text that starts beyond its edge never ends
-			line.m_bTextBeforeFade = (step + i) % 2 == 0;
-			line.m_bJustify = step % 3 == 0;
-			line.m_bRightJustify = step % 3 == 1;
-			line.m_bCentered = step % 3 == 2;
-			line.m_bBackground = step % 2 == 0;
-			line.m_bBackgroundOnly = step % 4 == 0;
-			line.m_bTextProportional = step % 4 != 1;
-			line.m_sBackgroundColor = CRGBA(20, 40, 60, 128);
-			line.m_nFont = step % 3;
-			line.m_fAtX = 200.0f;
-			line.m_fAtY = 100.0f + 100.0f*i;
-			CMessages::WideStringCopy(line.m_Text, HudText(i ? 13 : 5), 200);
-			intro_script_rectangle &rect = CTheScripts::IntroRectangles[i];
-			rect.m_bIsUsed = true;
-			rect.m_bBeforeFade = (step + i) % 2 == 0;
-			rect.m_nTextureId = -1;
-			rect.m_sRect = CRect(50.0f + 60*i, 90.0f, 100.0f + 60*i, 50.0f);
-			rect.m_sColor = CRGBA(200, 100, 50, 200);
-		}
-	}
-	if(t % HUD_STEP != 0)
-		return;
-	if(step % 6 == 0)
-		SetBlips(step / 6);
-	CHud::m_ItemToFlash = step % 10;
-	player->m_fHealth = step % 4 == 3 ? 7.0f : 90.0f;
-	player->m_fArmour = step % 3 == 0 ? 0.0f : 55.0f;
-	int32 &timer = *(int32*)&CTheScripts::ScriptSpace[HUD_TIMER];
-	int32 &counter = *(int32*)&CTheScripts::ScriptSpace[HUD_COUNTER];
-	counter = step * 7 % 120;
-	static char name[] = "KILLS", none[] = "";
-	uint16 flag = step % 3;
-	switch(step % 24){
-	case 0:
-		CMessages::AddMessage(HudText(0), 1000, flag);
-		CMessages::AddMessage(HudText(3), 1000, flag);
-		timer = 4000;
-		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, step % 48 ? none : name);
-		break;
-	case 1:
-		CMessages::AddMessageWithNumber(HudText(1), 800, flag, 1, 22, 333, -1, -1, -1);
-		CMessages::AddMessageSoon(HudText(5), 900, flag);
-		CMessages::AddMessageSoonWithNumber(HudText(1), 900, flag, 5, 6, 7, -1, -1, -1);
-		break;
-	case 2: CMessages::AddMessageJumpQWithNumber(HudText(1), 700, flag, 4, 5, 6, -1, -1, -1); break;
-	case 3: CMessages::AddMessageWithString(HudText(2), 700, flag, HudText(12)); break;
-	case 4:
-		CMessages::AddMessageJumpQWithString(HudText(2), 700, flag, HudText(12));
-		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_NUMBER, name);
-		break;
-	case 5: CMessages::AddMessageJumpQ(HudText(4), 900, flag); break;
-	case 6: CMessages::AddBigMessageWithNumber(HudText(6), 1500, 0, 5000, -1, -1, -1, -1, -1); break;
-	case 7:
-		CMessages::ClearThisPrint(HudText(4));
-		CMessages::ClearThisPrint(HudText(0));
-		CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER);
-		break;
-	case 8: CMessages::AddBigMessage(HudText(7), 1200, 2); break;
-	case 9:
-		CUserDisplay::Pager.AddMessage(HudText(8), 120, 1, 0);
-		CUserDisplay::Pager.AddMessageWithNumber(HudText(9), 3, 9, -1, -1, -1, -1, 120, 2, 0);
-		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_BAR, step % 48 < 24 ? name : none);
-		break;
-	case 10: CHud::SetHelpMessage(HudText(15), false); break;
-	case 11: CHud::SetHelpMessage(HudText(4), true); break;
-	case 12: CMessages::AddBigMessage(HudText(13), 1200, 1); break;
-	case 13: CMessages::AddBigMessageQ(HudText(0), 500, 1); CMessages::AddBigMessageWithNumberQ(HudText(14), 500, 1, 3, -1, -1, -1, -1, -1); break;
-	case 14: CMessages::AddBigMessage(HudText(14), 900, 3); break;
-	case 15: CMessages::AddBigMessage(HudText(0), 900, 4); break;
-	case 16: CMessages::AddBigMessageWithNumber(HudText(14), 900, 5, 12, -1, -1, -1, -1, -1); break;
-	case 17: CMessages::ClearThisBigPrint(HudText(14)); CMessages::ClearThisBigPrint(HudText(0)); break;
-	case 18: CUserDisplay::Pager.AddMessage(HudText(0), 60, 0, 0); break;
-	case 19:
-		timer = 90000;
-		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, name);
-		break;
-	case 20: CDarkel::StartFrenzy(WEAPONTYPE_UZI, 8000, 3, -1, HudText(0), -1, -1, -1, true, false); break;
-	case 21: CUserDisplay::OnscnTimer.ClearClock(HUD_TIMER); CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER); break;
-	case 22: CMessages::ClearMessages(); break;
-	case 23: CDarkel::ResetOnPlayerDeath(); CMessages::ClearAllMessagesDisplayedByGame(); break;
-	}
+	if(step % 5 == 1 || step % 5 == 2)
+		ShowIntro(step);
+	if(t % HUD_STEP == 0)
+		StartHudStep(player, step);
 }
 
 // "icons": a car, a person (on foot or in the car) and an object, each marked on the radar with the
@@ -191,42 +277,28 @@ static void
 SetIcons(int32 round)
 {
 	static const int32 aIcons[] = { RADAR_SPRITE_BOMB, RADAR_SPRITE_SAVE, RADAR_SPRITE_SPRAY, RADAR_SPRITE_WEAPON };
-	static const eBlipDisplay aShown[] = { BLIP_DISPLAY_BOTH, BLIP_DISPLAY_BLIP_ONLY, BLIP_DISPLAY_MARKER_ONLY };
 	CPlayerPed *player = FindPlayerPed();
-	for(int32 i = 0; i < gNumBlips; i++)
-		CRadar::ClearBlip(gBlips[i]);
-	gNumBlips = 0;
+	ClearBlips();
 	CTheScripts::DbgFlag = round % 2 == 1;
 	eBlipDisplay shown = aShown[round / 2 % 3];
-	CVehicle *car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 14.0f + round % 3 * 40.0f, -0.5f));
-	if(car){
-		car->VehicleCreatedBy = MISSION_VEHICLE; // stays
-		AddBlip(CRadar::SetEntityBlip(BLIP_CAR, CPools::GetVehiclePool()->GetIndex(car), round % 7, shown), round);
-	}
-	CPed *ped = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 8.0f, 0.4f));
-	if(ped){
-		ped->CharCreatedBy = MISSION_CHAR;
+	CVehicle *car = AddMarkedCar(player, 14.0f + round % 3 * 40.0f, round, shown);
+	if(CPed *ped = AddMarkedPed(player)){
 		if(car && round % 3 == 1)
 			ped->WarpPedIntoCar(car);
-		AddBlip(CRadar::SetEntityBlip(BLIP_CHAR, CPools::GetPedPool()->GetIndex(ped), (round + 1) % 7, shown), round + 1);
+		MarkEntity(BLIP_CHAR, CPools::GetPedPool()->GetIndex(ped), round + 1, shown);
 	}
-	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
-		CObject *object = CPools::GetObjectPool()->GetSlot(i);
-		if(object){
-			AddBlip(CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(object), (round + 2) % 7, shown), round + 2);
-			break;
-		}
-	}
+	MarkFirstObject(round + 2, shown);
 	AddBlip(CRadar::SetCoordBlip(BLIP_COORD, PlaceAround(player, 30.0f, 1.0f), (round + 3) % 7, shown), round + 3);
+	if(round % 9 == 8)
+		return; // and without an icon
 	for(int32 i = 0; i < gNumBlips; i++)
-		if(round % 9 != 8) // and without an icon
-			CRadar::SetBlipSprite(gBlips[i], aIcons[(round + i) % ARRAY_SIZE(aIcons)]);
+		CRadar::SetBlipSprite(gBlips[i], aIcons[(round + i) % ARRAY_SIZE(aIcons)]);
 }
 
 void
 NextIcons(void)
 {
-	int32 t = gFrame - gScenarioFrame - 1;
+	int32 t = ViewFrame();
 	if(t < 0 || FindPlayerPed() == nil)
 		return;
 	if(t % ICON_STEP == 0)
@@ -247,11 +319,83 @@ AddRoute(int16 route, CVector pos)
 		CRouteNode::AddRoutePoint(route, pos + CVector(i & 1 ? 8.0f : 0.0f, i & 2 ? 8.0f : 0.0f, 0.0f));
 }
 
+struct Act
+{
+	eObjective objective;
+	CPed *ped;
+	CPlayerPed *player;
+};
+
+static void
+ActWithCar(const Act &act)
+{
+	bool iceCream = act.objective == OBJECTIVE_BUY_ICE_CREAM;
+	CVehicle *car = SpawnParkedCar(iceCream ? MI_MRWHOOP : MI_IDAHO, PlaceAround(act.player, 12.0f, 0.3f));
+	if(car == nil)
+		return;
+	if(iceCream || act.objective == OBJECTIVE_SOLICIT_VEHICLE)
+		car->SetUpDriver();
+	act.ped->SetObjective(act.objective, car);
+}
+
+static void
+ActInArea(const Act &act)
+{
+	act.ped->SetObjective(act.objective, PlaceAround(act.player, 15.0f, 0.3f), 2.0f);
+}
+
+static void
+ActNearCar(const Act &act)
+{
+	SpawnParkedCar(act.objective == OBJECTIVE_HAIL_TAXI ? MI_TAXI : MI_IDAHO, PlaceAround(act.player, 12.0f, -0.3f));
+	act.ped->SetObjective(act.objective);
+}
+
+static void
+ActWithVictim(const Act &act)
+{
+	CPed *victim = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(act.player, 10.0f, 0.0f));
+	if(victim)
+		act.ped->SetObjective(act.objective, victim);
+}
+
+static void
+ActOnSpot(const Act &act)
+{
+	act.ped->SetObjective(act.objective, act.ped->GetPosition(), 5.0f);
+}
+
+static void
+ActOnRoute(const Act &act)
+{
+	AddRoute(1, act.player->GetPosition());
+	act.ped->SetObjective(act.objective, 1, PEDROUTE_GO_TO_START_WHEN_DONE);
+}
+
+static void
+StartAct(const Act &act)
+{
+	static const struct { eObjective objective; void (*start)(const Act &act); } starts[] = {
+		{ OBJECTIVE_STEAL_ANY_CAR, ActNearCar }, { OBJECTIVE_HAIL_TAXI, ActNearCar },
+		{ OBJECTIVE_MUG_CHAR, ActWithVictim }, { OBJECTIVE_GUARD_SPOT, ActOnSpot },
+		{ OBJECTIVE_GOTO_AREA_ON_FOOT, ActInArea }, { OBJECTIVE_RUN_TO_AREA, ActInArea }, { OBJECTIVE_GOTO_AREA_ANY_MEANS, ActInArea },
+		{ OBJECTIVE_FOLLOW_ROUTE, ActOnRoute },
+		{ OBJECTIVE_ENTER_CAR_AS_DRIVER, ActWithCar }, { OBJECTIVE_ENTER_CAR_AS_PASSENGER, ActWithCar }, { OBJECTIVE_BUY_ICE_CREAM, ActWithCar },
+		{ OBJECTIVE_SOLICIT_VEHICLE, ActWithCar }, { OBJECTIVE_DESTROY_CAR, ActWithCar }, { OBJECTIVE_FLEE_CAR, ActWithCar }
+	};
+	for(const auto &s : starts)
+		if(s.objective == act.objective){
+			s.start(act);
+			return;
+		}
+	act.ped->SetObjective(act.objective, act.player);
+}
+
 void
 NextAct(void)
 {
-	CPlayerPed *player = FindPlayerPed();
-	if(player == nil || player->bInVehicle)
+	CPlayerPed *player = PlayerOnFoot();
+	if(player == nil)
 		return;
 	eObjective act = gActs[gActNo % gNumActs];
 	bool criminal = act == OBJECTIVE_STEAL_ANY_CAR || act == OBJECTIVE_MUG_CHAR;
@@ -260,71 +404,28 @@ NextAct(void)
 	if(ped == nil)
 		return; // no room: the same one again next time
 	gActNo++;
-	CVector there = PlaceAround(player, 15.0f, 0.3f);
-	switch(act){
-	case OBJECTIVE_STEAL_ANY_CAR:
-	case OBJECTIVE_HAIL_TAXI:
-		SpawnParkedCar(act == OBJECTIVE_HAIL_TAXI ? MI_TAXI : MI_IDAHO, PlaceAround(player, 12.0f, -0.3f));
-		ped->SetObjective(act);
-		break;
-	case OBJECTIVE_MUG_CHAR: {
-		CPed *victim = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 10.0f, 0.0f));
-		if(victim){
-			ped->SetObjective(act, victim);
-		}
-		break;
-	}
-	case OBJECTIVE_GUARD_SPOT:
-		ped->SetObjective(act, ped->GetPosition(), 5.0f);
-		break;
-	case OBJECTIVE_GOTO_AREA_ON_FOOT:
-	case OBJECTIVE_RUN_TO_AREA:
-	case OBJECTIVE_GOTO_AREA_ANY_MEANS:
-		ped->SetObjective(act, there, 2.0f);
-		break;
-	case OBJECTIVE_FOLLOW_ROUTE:
-		AddRoute(1, player->GetPosition());
-		ped->SetObjective(act, 1, PEDROUTE_GO_TO_START_WHEN_DONE);
-		break;
-	case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-	case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-	case OBJECTIVE_BUY_ICE_CREAM:
-	case OBJECTIVE_SOLICIT_VEHICLE:
-	case OBJECTIVE_DESTROY_CAR:
-	case OBJECTIVE_FLEE_CAR: {
-		CVehicle *car = SpawnParkedCar(act == OBJECTIVE_BUY_ICE_CREAM ? MI_MRWHOOP : MI_IDAHO, PlaceAround(player, 12.0f, 0.3f));
-		if(car){
-			if(act == OBJECTIVE_BUY_ICE_CREAM || act == OBJECTIVE_SOLICIT_VEHICLE)
-				car->SetUpDriver();
-			ped->SetObjective(act, car);
-		}
-		break;
-	}
-	default:
-		ped->SetObjective(act, player);
-		break;
-	}
+	StartAct({ act, ped, player });
 }
 
 // "words": every 375 frames, in turn as in the English, French, German, Spanish and Italian game: the result of a mission
 // that stays until it fades out, a picture of a script, the names of a place and a car while no message is there, the
 // words for a dead player, and the sight of the gun in a car. In between a hydrant is hit twice.
-void
-UpdateWords(void)
+static void
+SetWordsLanguage(int32 lang)
 {
-	enum { WORDS_FRAMES = 375, NUM_LANGUAGES = 5 };
+	enum { NUM_LANGUAGES = 5 };
 	static const int32 languages[NUM_LANGUAGES] = { CMenuManager::LANGUAGE_AMERICAN, CMenuManager::LANGUAGE_FRENCH, CMenuManager::LANGUAGE_GERMAN,
 		CMenuManager::LANGUAGE_SPANISH, CMenuManager::LANGUAGE_ITALIAN };
-	static const int32 names[] = { 5, 7, 10, 11, 12 };
-	int32 frame = ViewFrame();
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil)
-		return;
-	int32 round = frame / WORDS_FRAMES, step = frame % WORDS_FRAMES, lang = round % NUM_LANGUAGES;
 	// only what the display asks for; the texts stay as they are
+	lang %= NUM_LANGUAGES;
 	CGame::frenchGame = lang == 1;
 	CGame::germanGame = lang == 2;
 	FrontEndMenuManager.m_PrefsLanguage = languages[lang];
+}
+
+static void
+SetWordsPicture(int32 round, int32 step)
+{
 	intro_script_rectangle &rect = CTheScripts::IntroRectangles[0];
 	rect.m_bIsUsed = step >= 20 && step < 60;
 	rect.m_bBeforeFade = true;
@@ -332,27 +433,50 @@ UpdateWords(void)
 	rect.m_sRect = CRect(50.0f + step, 90.0f, 100.0f + 2*step, 50.0f);
 	rect.m_sColor = CRGBA(200, 100, 50, 200);
 	DebugCamMode = step >= 330 && step < 370 ? CCam::MODE_1STPERSON_RUNABOUT : CCam::MODE_NONE;
+}
+
+static void
+ShowWords(int32 round, int32 step)
+{
+	static const int32 names[] = { 5, 7, 10, 11, 12 };
 	switch(step){
 	case 0:
 		CMessages::ClearAllMessagesDisplayedByGame();
 		CMessages::AddBigMessage(HudText(7), 7000, 0);
 		break;
+	case 150: HitHydrantTwice(FindPlayerPed()); break;
 	case 280: CMessages::ClearAllMessagesDisplayedByGame(); break;
 	case 285:
 		CHud::SetZoneName(HudText(names[round % ARRAY_SIZE(names)]));
 		CHud::SetVehicleName(HudText(names[(round + 1) % ARRAY_SIZE(names)]));
 		break;
-	case 150: HitHydrantTwice(player); break;
 	case 320: CMessages::AddBigMessage(HudText(7), 1500, 2); break;
 	default: break;
 	}
-	if(gTrace && (step == 0 || step == 275))
+}
+
+void
+UpdateWords(void)
+{
+	enum { WORDS_FRAMES = 375 };
+	int32 frame = ViewFrame();
+	if(frame < 0 || FindPlayerPed() == nil)
+		return;
+	int32 round = frame / WORDS_FRAMES, step = frame % WORDS_FRAMES;
+	SetWordsLanguage(round);
+	SetWordsPicture(round, step);
+	ShowWords(round, step);
+	bool told = step == 0 || step == 275;
+	if(gTrace && told)
 		fprintf(gTrace, "# words %d %d at frame %d: result %d\n", round, step, gFrame, CHud::m_BigMessage[0][0] != 0);
 }
 
 // "voices": use it with "freeroam". What every kind of ped says to every event: each frame asks the audio code for the
 // samples of one ped model, or of one of the special characters, by the name of the model. The player and a ped nearby
 // make the same sounds in turn, so that the comments also go through the queue.
+enum { NUM_VOICE_MODELS = MI_LAST_PED - MI_COP + 1 };
+static const char *const aSpecialVoices[] = { "eight", "eight2", "frankie", "misty", "ojg", "ojg_p", "cat", "bomber", "s_guard", "chunky", "asuka", "maria", "tony" };
+
 static void
 AskVoices(CPed *ped, int32 model, const char *name)
 {
@@ -374,38 +498,65 @@ AskVoices(CPed *ped, int32 model, const char *name)
 	memcpy(info->GetModelName(), nameBefore, sizeof(nameBefore));
 }
 
-void
-UpdateVoices(void)
+static bool
+CanSpeak(CPed *ped, CPlayerPed *player)
 {
-	static const char *const special[] = { "eight", "eight2", "frankie", "misty", "ojg", "ojg_p", "cat", "bomber", "s_guard", "chunky", "asuka", "maria", "tony" };
+	return ped && !ped->IsPlayer() && !((ped->GetPosition() - player->GetPosition()).Magnitude() > 40.0f);
+}
+
+static CPed*
+FindSpeaker(CPlayerPed *player)
+{
+	CPedPool *pool = CPools::GetPedPool();
+	for(int32 i = pool->GetSize() - 1; i >= 0; i--)
+		if(CanSpeak(pool->GetSlot(i), player))
+			return pool->GetSlot(i);
+	return nil;
+}
+
+static void
+AskVoicesOfStep(CPed *ped, int32 step)
+{
+	if(step < NUM_VOICE_MODELS)
+		AskVoices(ped, MI_COP + step, nil);
+	else
+		AskVoices(ped, MI_SPECIAL01 + step % 4, aSpecialVoices[step - NUM_VOICE_MODELS]);
+}
+
+static void
+MakePedSound(CPed *ped, int32 no)
+{
 	static const uint16 sounds[] = { SOUND_PED_DEATH, SOUND_PED_DAMAGE, SOUND_PED_HIT, SOUND_PED_LAND, SOUND_PED_BULLET_HIT, SOUND_PED_BURNING,
 		SOUND_PED_HANDS_UP, SOUND_PED_CHAT, SOUND_PED_FLEE_SPRINT, SOUND_AMMUNATION_WELCOME_1, SOUND_AMMUNATION_WELCOME_2, SOUND_AMMUNATION_WELCOME_3,
 		SOUND_FALL_LAND, SOUND_FALL_COLLAPSE, SOUND_WEAPON_HIT_PED, SOUND_WEAPON_BAT_ATTACK, SOUND_SPLASH, SOUND_FIGHT_PUNCH_33,
 		SOUND_WEAPON_AK47_BULLET_ECHO, SOUND_WEAPON_FLAMETHROWER_FIRE };
-	enum { NUM_MODELS = MI_LAST_PED - MI_COP + 1, VOICE_FRAMES = NUM_MODELS + ARRAY_SIZE(special) };
+	DMAudio.PlayOneShot(ped->m_audioEntityId, sounds[no % ARRAY_SIZE(sounds)], 60.0f);
+}
+
+static void
+WriteSpeaker(int32 round, CPed *ped)
+{
+	if(gTrace)
+		fprintf(gTrace, "# voices %d at frame %d: %s\n", round, gFrame, ped ? "a ped speaks" : "nobody there");
+}
+
+void
+UpdateVoices(void)
+{
+	enum { VOICE_FRAMES = NUM_VOICE_MODELS + ARRAY_SIZE(aSpecialVoices) };
 	int32 frame = ViewFrame();
 	CPlayerPed *player = FindPlayerPed();
 	if(frame < 0 || player == nil)
 		return;
-	CPed *ped = nil;
-	for(int32 i = CPools::GetPedPool()->GetSize() - 1; i >= 0 && ped == nil; i--){
-		ped = CPools::GetPedPool()->GetSlot(i);
-		if(ped && (ped->IsPlayer() || (ped->GetPosition() - player->GetPosition()).Magnitude() > 40.0f))
-			ped = nil;
-	}
+	CPed *ped = FindSpeaker(player);
 	int32 step = frame % VOICE_FRAMES;
-	if(gTrace && step == 0)
-		fprintf(gTrace, "# voices %d at frame %d: %s\n", frame / VOICE_FRAMES, gFrame, ped ? "a ped speaks" : "nobody there");
+	if(step == 0)
+		WriteSpeaker(frame / VOICE_FRAMES, ped);
 	if(ped == nil)
 		return;
-	if(step < NUM_MODELS)
-		AskVoices(ped, MI_COP + step, nil);
-	else
-		AskVoices(ped, MI_SPECIAL01 + step % 4, special[step - NUM_MODELS]);
-	if(frame % 8 == 0){
-		CPed *speaker = frame % 16 ? (CPed*)player : ped;
-		DMAudio.PlayOneShot(speaker->m_audioEntityId, sounds[frame / 8 % ARRAY_SIZE(sounds)], 60.0f);
-	}
+	AskVoicesOfStep(ped, step);
+	if(frame % 8 == 0)
+		MakePedSound(frame % 16 ? (CPed*)player : ped, frame / 8);
 }
 
 } // namespace harness

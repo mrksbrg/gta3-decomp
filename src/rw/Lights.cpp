@@ -186,7 +186,7 @@ WorldReplaceScorchedLightsWithNormal(RpWorld *world)
 }
 
 void
-AddAnExtraDirectionalLight(RpWorld *world, float dirx, float diry, float dirz, float red, float green, float blue)
+AddAnExtraDirectionalLight(RpWorld *world, const tDirectionalLight &light)
 {
 	float strength;
 	int weakest;
@@ -194,7 +194,7 @@ AddAnExtraDirectionalLight(RpWorld *world, float dirx, float diry, float dirz, f
 	RwRGBAReal color;
 	RwV3d *dir;
 
-	strength = Max(Max(red, green), blue);
+	strength = Max(Max(light.red, light.green), light.blue);
 	n = -1;
 	if(NumExtraDirLightsInWorld < NUMEXTRADIRECTIONALS)
 		n = NumExtraDirLightsInWorld;
@@ -210,14 +210,14 @@ AddAnExtraDirectionalLight(RpWorld *world, float dirx, float diry, float dirz, f
 	if(n < 0)
 		return;
 
-	color.red = red;
-	color.green = green;
-	color.blue = blue;
+	color.red = light.red;
+	color.green = light.green;
+	color.blue = light.blue;
 	RpLightSetColor(pExtraDirectionals[n], &color);
 	dir = RwMatrixGetAt(RwFrameGetMatrix(RpLightGetFrame(pExtraDirectionals[n])));
-	dir->x = -dirx;
-	dir->y = -diry;
-	dir->z = -dirz;
+	dir->x = -light.dirx;
+	dir->y = -light.diry;
+	dir->z = -light.dirz;
 	RwMatrixUpdate(RwFrameGetMatrix(RpLightGetFrame(pExtraDirectionals[n])));
 	RwFrameUpdateObjects(RpLightGetFrame(pExtraDirectionals[n]));
 	RpLightSetFlags(pExtraDirectionals[n], rpLIGHTLIGHTATOMICS);

@@ -288,82 +288,146 @@ static const struct { int32 command; const char *args; } aMoreCalls[] = {
 	{ COMMAND_EXPLODE_PLAYER_HEAD, "=60 P" },
 };
 
+static CPed *OpPedOrPlayer(int32 i) { return i < 2 ? OpPed(i) : FindPlayerPed(); }
+static CVehicle *CarOfVariable5(void) { return CPools::GetVehiclePool()->GetAt(gOpScript.m_anLocalVariables[5]); }
+
+static bool
+CanLook(CPed *ped)
+{
+	return ped && !ped->bInVehicle && ped->CanSetPedState();
+}
+
+static void
+LetPedsLook(void)
+{
+	for(int32 i = 0; i < 3; i++){
+		CPed *ped = OpPedOrPlayer(i);
+		if(!CanLook(ped))
+			continue;
+		ped->SetStoredState();
+		ped->SetPedState((i == 1) == OpBit(1) ? PED_LOOK_HEADING : PED_LOOK_ENTITY);
+		ped->bScriptObjectiveCompleted = true;
+	}
+}
+
+static void
+LetPedsTouch(void)
+{
+	CEntity *object = CPools::GetObjectPool()->GetAt(gOpHandles[4]);
+	if(object == nil)
+		return;
+	for(int32 i = 0; i < 3; i++)
+		if(OpPedOrPlayer(i) && OpBit(i))
+			OpPedOrPlayer(i)->AddCollisionRecord(object);
+}
+
+static void
+MakeCarRandom(void)
+{
+	CVehicle *car = CarOfVariable5();
+	if(car == nil || car->VehicleCreatedBy != MISSION_VEHICLE)
+		return;
+	car->VehicleCreatedBy = RANDOM_VEHICLE;
+	--CCarCtrl::NumMissionCars;
+	++CCarCtrl::NumRandomCars;
+}
+
+static void
+SoundAlarm(void)
+{
+	CVehicle *car = CarOfVariable5();
+	if(car)
+		car->m_bSirenOrAlarm = true;
+}
+
+static void
+FindCraneForScript(void)
+{
+	if(CCranes::NumCranes <= 0)
+		return;
+	CVector pos = CCranes::aCranes[0].m_pCraneEntity->GetPosition();
+	memcpy(&gOpScript.m_anLocalVariables[12], &pos.x, sizeof(float));
+	memcpy(&gOpScript.m_anLocalVariables[13], &pos.y, sizeof(float));
+}
+
+static void
+FindPhoneForScript(void)
+{
+	for(int32 i = gPhoneInfo.m_nMax - 1; i >= gPhoneInfo.m_nScriptPhonesMax; i--){
+		CVector pos = gPhoneInfo.m_aPhones[i].m_vecPos;
+		if(CTheZones::GetLevelFromPosition(&pos) == CGame::currLevel)
+			memcpy(&gOpScript.m_anLocalVariables[6], &pos, 2*sizeof(float));
+	}
+}
+
 static void
 PrepareForCommands(const char *what)
 {
-	CPlayerPed *player = FindPlayerPed();
-	CPed *peds[] = { OpPed(0), OpPed(1), player };
-	CEntity *object = CPools::GetObjectPool()->GetAt(gOpHandles[4]);
-	int32 *locals = gOpScript.m_anLocalVariables;
-	CVehicle *car = CPools::GetVehiclePool()->GetAt(locals[5]);
-	if(strcmp(what, "look") == 0){
-		for(int32 i = 0; i < ARRAY_SIZE(peds); i++)
-			if(peds[i] && !peds[i]->bInVehicle && peds[i]->CanSetPedState()){
-				peds[i]->SetStoredState();
-				peds[i]->SetPedState((i == 1) == OpBit(1) ? PED_LOOK_HEADING : PED_LOOK_ENTITY);
-				peds[i]->bScriptObjectiveCompleted = true;
-			}
-	}else if(strcmp(what, "touch") == 0){
-		for(int32 i = 0; i < ARRAY_SIZE(peds) && object; i++)
-			if(peds[i] && OpBit(i))
-				peds[i]->AddCollisionRecord(object);
-	}else if(strcmp(what, "random L5") == 0 && car && car->VehicleCreatedBy == MISSION_VEHICLE){
-		car->VehicleCreatedBy = RANDOM_VEHICLE;
-		--CCarCtrl::NumMissionCars;
-		++CCarCtrl::NumRandomCars;
-	}else if(strcmp(what, "alarm L5") == 0 && car)
-		car->m_bSirenOrAlarm = true;
-	else if(strcmp(what, "crane") == 0 && CCranes::NumCranes > 0){
-		CVector pos = CCranes::aCranes[0].m_pCraneEntity->GetPosition();
-		memcpy(&locals[12], &pos.x, sizeof(float));
-		memcpy(&locals[13], &pos.y, sizeof(float));
-	}else if(strcmp(what, "phone") == 0){
-		for(int32 i = gPhoneInfo.m_nMax - 1; i >= gPhoneInfo.m_nScriptPhonesMax; i--){
-			CVector pos = gPhoneInfo.m_aPhones[i].m_vecPos;
-			if(CTheZones::GetLevelFromPosition(&pos) == CGame::currLevel)
-				memcpy(&locals[6], &pos, 2*sizeof(float));
-		}
-	}else if(strcmp(what, "nasty") == 0)
-		CGame::nastyGame = true;
-	else if(strcmp(what, "play") == 0)
-		CWorld::Players[CWorld::PlayerInFocus].m_WBState = WBSTATE_PLAYING;
+	static const struct { const char *what; void (*prepare)(void); } things[] = {
+		{ "look", LetPedsLook }, { "touch", LetPedsTouch }, { "random L5", MakeCarRandom }, { "alarm L5", SoundAlarm },
+		{ "crane", FindCraneForScript }, { "phone", FindPhoneForScript },
+		{ "nasty", []() { CGame::nastyGame = true; } },
+		{ "play", []() { CWorld::Players[CWorld::PlayerInFocus].m_WBState = WBSTATE_PLAYING; } }
+	};
+	for(const auto &thing : things)
+		if(strcmp(what, thing.what) == 0)
+			thing.prepare();
+}
+
+// the car goes away, so the player's hand must leave its door
+static void
+LeaveCarDoor(CPlayerPed *player)
+{
+	CAnimBlendAssociation *anim = RpAnimBlendClumpGetFirstAssociation(player->GetClump());
+	for(; anim; anim = RpAnimBlendGetNextAssociation(anim))
+		if(anim->animId == ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS || anim->animId == ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS)
+			anim->callbackType = CAnimBlendAssociation::CB_NONE;
+}
+
+static void
+StartCommandRound(CPlayerPed *player, int32 round)
+{
+	static const int32 models[] = { MI_MRWHOOP, MI_FLOATPACKAGE1, MI_AK47 };
+	if(gTrace)
+		fprintf(gTrace, "# commands %d at frame %d: %d left out, %d moved the script otherwise, %d garages\n", round, gFrame,
+			gOpSkipped, gOpWrong, CGarages::NumGarages);
+	for(int32 i = 0; i < ARRAY_SIZE(models); i++)
+		CStreaming::RequestModel(models[i], STREAMFLAGS_DONT_REMOVE);
+	LeaveCarDoor(player);
+	StartOpRound(player, round);
+}
+
+static void
+RunMoreCall(int32 i)
+{
+	const char *args = aMoreCalls[i].args;
+	if(aMoreCalls[i].command != NO_COMMAND)
+		RunOpcode(aMoreCalls[i].command, args, i);
+	else if(args[0] != '/')
+		PrepareForCommands(args);
+	else if(IsOpWanted(args))
+		PrepareForCommands(strchr(args, ' ') + 1);
 }
 
 void
 UpdateCommands(void)
 {
 	enum { ROUND_FRAMES = ARRAY_SIZE(aMoreCalls)/COMMANDS_A_FRAME + 2 };
-	static const int32 models[] = { MI_MRWHOOP, MI_FLOATPACKAGE1, MI_AK47 };
-	int32 frame = ViewFrame();
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->DyingOrDead())
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil)
 		return;
 	static const bool nastyBefore = CGame::nastyGame;
-	int32 step = frame % ROUND_FRAMES;
+	int32 step = ViewFrame() % ROUND_FRAMES;
 	player->m_fHealth = 100.0f;
 	if(step == 0){
 		CGame::nastyGame = nastyBefore;
-		if(gTrace)
-			fprintf(gTrace, "# commands %d at frame %d: %d left out, %d moved the script otherwise, %d garages\n", frame / ROUND_FRAMES, gFrame,
-				gOpSkipped, gOpWrong, CGarages::NumGarages);
-		for(int32 i = 0; i < ARRAY_SIZE(models); i++)
-			CStreaming::RequestModel(models[i], STREAMFLAGS_DONT_REMOVE);
-		// the car goes away, so the player's hand must leave its door
-		for(CAnimBlendAssociation *anim = RpAnimBlendClumpGetFirstAssociation(player->GetClump()); anim; anim = RpAnimBlendGetNextAssociation(anim))
-			if(anim->animId == ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS || anim->animId == ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS)
-				anim->callbackType = CAnimBlendAssociation::CB_NONE;
-		StartOpRound(player, frame / ROUND_FRAMES);
+		StartCommandRound(player, ViewFrame() / ROUND_FRAMES);
 		return;
 	}
 	gOpBase = player->GetPosition();
-	for(int32 i = (step - 1)*COMMANDS_A_FRAME; i < step*COMMANDS_A_FRAME && i < ARRAY_SIZE(aMoreCalls); i++){
-		const char *args = aMoreCalls[i].args;
-		if(aMoreCalls[i].command != NO_COMMAND)
-			RunOpcode(aMoreCalls[i].command, args, i);
-		else if(args[0] != '/')
-			PrepareForCommands(args);
-		else if(IsOpWanted(args))
-			PrepareForCommands(strchr(args, ' ') + 1);
+	int32 end = Min(step*COMMANDS_A_FRAME, (int32)ARRAY_SIZE(aMoreCalls));
+	for(int32 i = (step - 1)*COMMANDS_A_FRAME; i < end; i++){
+		RunMoreCall(i);
 		HashCommandEffects();
 	}
 }

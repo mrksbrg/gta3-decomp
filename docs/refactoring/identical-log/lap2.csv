@@ -3969,3 +3969,108 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
 2026-12-28,,E,ChoosePositionFromClock,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,P,CRunningScript::CreateRandomChar,src/control/Script4PedsAndCars.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/Script4PedsAndCars.cpp: CRunningScript::CreateRandomChar differs
+2026-12-28,,P,FindDiagonalNode,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: FindDiagonalNode differs
+2026-12-28,,D,CVehicle::RemovePassenger,src/vehicles/VehicleOccupants.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleOccupants.cpp: CVehicle::RemovePassenger differs
+2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
+2026-12-28,,D,cSampleManager::GetCDAudioDriveLetter,src/audio/sampman_milesDisc.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesDisc.cpp: cSampleManager::GetCDAudioDriveLetter differs; cSampleManager::GetCDAudioDriveLetter is new
+2026-12-28,,E,CCopPed::ProcessControl,src/peds/CopControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCopPed::ProcessControl,src/peds/CopControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is gone
+2026-12-28,,P,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: CPopulation::ManagePopulation differs
+2026-12-28,,E,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: CPopulation::ManagePopulation differs
+2026-12-28,,E,CPopulation::ManagePopulation,src/peds/PopulationManage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationManage.cpp: ManageObjects is new; CPopulation::ManagePopulation differs; CPopulation::ManagePopulation is gone
+2026-12-28,,D,EmitPedSplash,src/objects/ParticleObjectSplash.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,ReactToOtherThreat,src/peds/CivilianAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPickups::RenderPickUpText,src/control/PickupEffects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CPickups::RenderPickUpText,src/control/PickupEffects.cpp src/control/PickupText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPickup::GiveUsAPickUpObject,src/control/Pickup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CPickup::GiveUsAPickUpObject,src/control/Pickup.cpp src/control/PickupObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CollideWithMovable,src/entities/PhysicalMovable.cpp src/entities/PhysicalMovable.h src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,HitRunningPed,src/peds/PedFightHit.cpp src/peds/PedFightHitRunning.cpp src/peds/PedFightHitRunning.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CShadows::StoreShadowToBeRendered,src/renderer/Shadows.cpp src/renderer/ShadowsStore.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CDarkel::StartFrenzy,src/control/Darkel.cpp src/control/DarkelStart.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp src/core/StreamingLoadAll.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,GoOnPatrol,src/peds/CopAI.cpp src/peds/CopPatrol.cpp src/peds/CopPatrol.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CReplay::PlayBackThisFrameInterpolation,src/control/ReplayInterpolation.cpp src/control/ReplayPlayback.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,KeepAwayFromPlayer,src/core/CameraProcess.cpp src/core/CameraPs2Transition.cpp src/core/CameraPs2Transition.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CheckEAX3LP,src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CheckEAX3LP,src/audio/eax/eax-range.cpp src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,FindCamsAtPlayer,src/core/CameraPs2Transition.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/CameraPs2Transition.cpp: IsCamAtPlayer leaves nothing in the object file, so the comparison says nothing about it"
+2026-12-28,,P,WaitWhenFar,src/core/CameraPs2Transition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CPickups::GivePlayerGoodiesWithPickUpMI,src/control/PickupGoods.cpp src/control/Pickups.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp src/weapons/BulletInfo.h,refused,19.44.35230,d06a7ceb3560,"src/weapons/BulletInfo.cpp:341 is a preprocessor line or switched off in this build, so the comparison cannot see the change: bulletInfoInUse--;. Other settings do not prove it either: not the same code in src/weapons/BulletInfo.cpp with SQUEEZE_PERFORMANCE on: CBulletInfo::StopInTime is new; nor by its text: src/weapons/BulletInfo.cpp CBulletInfo::Update: did `test CTimer :: GetTimeInMilliseconds ( ) > pBullet -> m_fTimer`, now `do pBullet -> StopInTime ( )`"
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs
+2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: OpenStreamedFile is new; cSampleManager::StartStreamedFile differs
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs
+2026-12-28,,S,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp src/peds/EmergencyPedMedic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,FindsRoomToLeaveCar,src/peds/PedExitCarRoom.cpp src/peds/PedExitCarRoom.h src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,DrawVehicleName,src/renderer/HudDraw.cpp src/renderer/HudNames.cpp src/renderer/HudNames.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,DrawVehicleName,src/renderer/HudNames.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudNames.cpp: DrawVehicleName differs
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp src/weapons/BulletInfo.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs; CBulletInfo::Update is gone
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs; MeasureTracksOnDisc is new
+2026-12-28,,D,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: PlayIfOpened is new; cSampleManager::StartStreamedFile differs; cSampleManager::StartStreamedFile is new
+2026-12-28,,E,CPickups::RenderPickUpText,src/control/PickupText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CGlass::GeneratePanesForWindow,src/renderer/GlassPane.cpp src/renderer/GlassWindow.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp src/vehicles/VehicleInflictDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CReplay::Update,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,CGame::DrasticTidyUpMemory,src/core/GameTidy.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/GameTidy.cpp:184 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing"
+2026-12-28,,E,CGame::ProcessTidyUpMemory,src/core/GameTidy.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/GameTidy.cpp:336 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing"
+2026-12-28,,P,MoveTextureMemoryCB,src/core/GameTidy.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/GameTidy.cpp:122 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PS2. Other settings do not prove it either: src/core/GameTidy.cpp does not compile with GTA_PS2 on, USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing"
+2026-12-28,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: CCam::ProcessSpecialHeightRoutines differs; CCam::ProcessSpecialHeightRoutines is new; RaiseCamForVehicles is new
+2026-12-28,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp src/weapons/BulletInfo.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp src/weapons/BulletInfo.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs; CBulletInfo::Update is gone
+2026-12-28,,P,cSampleManager::SetCurrent3DProvider,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionModels.cpp: CCollision::ProcessColModels differs
+2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,D,CCollision::ProcessColModels,src/collision/CollisionModels.cpp,refused,19.44.35230,d06a7ceb3560,"src/collision/CollisionModels.cpp:188 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0). Other settings do not prove it either: src/collision/CollisionModels.cpp does not compile with VU_COLLISION on before the change, so that setting proves nothing"
+2026-12-28,,S,FindTargetOfCatalina,src/vehicles/Heli.cpp src/vehicles/HeliCatalina.cpp src/vehicles/HeliCatalina.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,FindPositionOnPath,src/vehicles/Plane.cpp src/vehicles/PlanePath.cpp src/vehicles/PlanePath.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullHidden.cpp src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,C,CVehicle::FlyingControl,src/vehicles/Vehicle.h src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyingControl differs; CVehicle::FlyingControl is new
+2026-12-28,,C,CVehicle::FlyingControl,src/vehicles/Vehicle.h src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyingControl differs; CVehicle::FlyingControl is gone
+2026-12-28,,C,CVehicle::FlyingControl,src/vehicles/Vehicle.h src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyingControl is gone; CVehicle::FlyingControl differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,E,CVehicle::FlyHeli,src/vehicles/VehicleFlying.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,P,FindPedalOfPlane,src/vehicles/VehicleFlying.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleFlying.cpp: CVehicle::FlyPlane differs
+2026-12-28,,S,EAX3ListenerInterpolate,src/audio/eax/eax-interpolate.cpp src/audio/eax/eax-util.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,ActByStatus,src/control/CarAI.cpp src/control/CarAIMission.cpp src/control/CarAIMission.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CRunningScript::IsAreaOccupied,src/control/Script4AreaChecks.cpp src/control/Script4Objects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,CRunningScript::Set4RepeatedPhoneMessages,src/control/Script4Objects.cpp src/control/Script4ShortPhoneMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
+2026-12-28,,E,CReplay::UseReplayKeys,src/control/Replay.cpp src/control/Replay.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,S,AppEventHandler,src/core/main.cpp src/core/mainEvents.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:481 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef FINAL. Other settings do not prove it either: 262143 combinations of AUDIO_MSS, AUDIO_OAL, DEBUG, DRAW_GAME_VERSION_TEXT, FINAL, FIX_BUGS, MASTER, RWLIBS, RW_D3D9, RW_GL3, USE_OUR_VERSIONING, _DEBUG, _WIN32, _WIN64, __APPLE__, __FreeBSD__, __LP64__, __linux__: more than 64"
+2026-12-28,,E,CCivilianPed::ProcessControl,src/peds/CivilianPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: ActByPedState is new; CCivilianPed::ProcessControl differs; CCivilianPed::ProcessControl is gone
+2026-12-28,,E,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInstantHit.cpp: CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is new; ShowM16Shot is new
+2026-12-28,,E,CDarkel::DrawStartMessageInTime,src/control/Darkel.cpp src/control/Darkel.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-28,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: cSampleManager::Initialise differs; MeasureTracksOnDisc is gone
+2026-12-28,,E,CPhysical::FindSectorList,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: CPhysical::FindSectorList differs
+2026-12-28,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp:481 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef FINAL. Other settings do not prove it either: 262143 combinations of AUDIO_MSS, AUDIO_OAL, DEBUG, DRAW_GAME_VERSION_TEXT, FINAL, FIX_BUGS, MASTER, RWLIBS, RW_D3D9, RW_GL3, USE_OUR_VERSIONING, _DEBUG, _WIN32, _WIN64, __APPLE__, __FreeBSD__, __LP64__, __linux__: more than 64"
+2026-12-28,,E,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: FindBestTarget is new; CPlayerPed::FindWeaponLockOnTarget differs; CPlayerPed::FindWeaponLockOnTarget is gone
+2026-12-28,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp src/weapons/BulletInfo.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs; CBulletInfo::Update is gone

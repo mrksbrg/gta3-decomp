@@ -42,6 +42,15 @@ static const Fate aPassengerFates[] = {
 	{ FATE_ARREST, true, 5, true, false }
 };
 
+static void
+HashSeatsOf(Hasher &hs, CVehicle *veh)
+{
+	hs.I32(EntityRef(veh->pDriver));
+	hs.I32(veh->m_nNumPassengers);
+	for(int32 j = 0; j < veh->m_nNumMaxPassengers; j++)
+		hs.I32(EntityRef(veh->pPassengers[j]));
+}
+
 void
 HashSeats(Hasher &hs)
 {
@@ -50,10 +59,7 @@ HashSeats(Hasher &hs)
 		if(veh == nil)
 			continue;
 		hs.I32(i);
-		hs.I32(EntityRef(veh->pDriver));
-		hs.I32(veh->m_nNumPassengers);
-		for(int32 j = 0; j < veh->m_nNumMaxPassengers; j++)
-			hs.I32(EntityRef(veh->pPassengers[j]));
+		HashSeatsOf(hs, veh);
 	}
 }
 
@@ -103,43 +109,67 @@ ArrestPlayerNow(CPlayerPed *player)
 	return false;
 }
 
-void
-UpdateFate(void)
+static const Fate&
+NextFate(void)
 {
-	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
-	CPlayerPed *player = FindPlayerPed();
-	if(gFrame % 350 == 50)
-		gFateDue = true;
-	if(!gFateDue || player == nil || info.m_WBState != WBSTATE_PLAYING || !player->IsPedInControl() && !player->InVehicle())
-		return;
+	return gFatePassenger ? aPassengerFates[gFateNo % ARRAY_SIZE(aPassengerFates)] : aFates[gFateNo % ARRAY_SIZE(aFates)];
+}
 
-	const Fate &fate = gFatePassenger ? aPassengerFates[gFateNo % ARRAY_SIZE(aPassengerFates)] : aFates[gFateNo % ARRAY_SIZE(aFates)];
+static bool
+CanMeetFate(CPlayerPed *player)
+{
+	if(player == nil || CWorld::Players[CWorld::PlayerInFocus].m_WBState != WBSTATE_PLAYING)
+		return false;
+	return player->IsPedInControl() || player->InVehicle();
+}
+
+// false if the rest has to wait for the next frame
+static bool
+TakeSeat(CPlayerPed *player, const Fate &fate)
+{
 	if(fate.inCar && !player->bInVehicle){
 		ScenarioCar("taxi");
-		return; // and the rest in the next frame
+		return false;
 	}
 	if(gFatePassenger && player->m_pMyVehicle->pDriver == player){
 		MakePlayerPassenger(player);
-		return;
+		return false;
 	}
-	if(gFateNo == 0)
-		AddRestartPoints();
+	return true;
+}
+
+static void
+KillPlayerNow(CPlayerPed *player)
+{
+	if(gFatePassenger){ // an explosion would take a passenger out of the world
+		player->m_fHealth = 0.0f;
+		player->SetDead();
+	}else if(player->bInVehicle)
+		player->m_pMyVehicle->BlowUpCar(nil);
+	else
+		player->InflictDamage(nil, WEAPONTYPE_FALL, 1000.0f, PEDPIECE_TORSO, 0);
+}
+
+// false if there is no room for the policeman: again in the next frame
+static bool
+MeetFate(CPlayerPed *player, const Fate &fate)
+{
+	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
 	player->m_pWanted->SetWantedLevel(fate.wanted);
 	info.m_nMoney = 5000;
 	info.m_bGetOutOfJailFree = info.m_bGetOutOfHospitalFree = fate.free;
-	if(fate.what == FATE_ARREST){
-		if(!ArrestPlayerNow(player))
-			return; // no room for the policeman: again in the next frame
-	}else if(fate.what == FATE_DEATH){
-		if(gFatePassenger){ // an explosion would take a passenger out of the world
-			player->m_fHealth = 0.0f;
-			player->SetDead();
-		}else if(player->bInVehicle)
-			player->m_pMyVehicle->BlowUpCar(nil);
-		else
-			player->InflictDamage(nil, WEAPONTYPE_FALL, 1000.0f, PEDPIECE_TORSO, 0);
-	}else
+	if(fate.what == FATE_ARREST)
+		return ArrestPlayerNow(player);
+	if(fate.what == FATE_DEATH)
+		KillPlayerNow(player);
+	else
 		info.PlayerFailedCriticalMission();
+	return true;
+}
+
+static void
+EndFate(CPlayerPed *player, const Fate &fate)
+{
 	if(fate.override){
 		CRestart::OverrideNextRestart(player->GetPosition(), 180.0f);
 		CRestart::bFadeInAfterNextDeath = CRestart::bFadeInAfterNextArrest = false;
@@ -148,6 +178,23 @@ UpdateFate(void)
 		fprintf(gTrace, "# fate %d at frame %d\n", gFateNo, gFrame);
 	gFateNo++;
 	gFateDue = false;
+}
+
+void
+UpdateFate(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(gFrame % 350 == 50)
+		gFateDue = true;
+	if(!gFateDue || !CanMeetFate(player))
+		return;
+	const Fate &fate = NextFate();
+	if(!TakeSeat(player, fate))
+		return;
+	if(gFateNo == 0)
+		AddRestartPoints();
+	if(MeetFate(player, fate))
+		EndFate(player, fate);
 }
 
 } // namespace harness

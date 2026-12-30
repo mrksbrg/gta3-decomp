@@ -1,5 +1,49 @@
 # Results of the checks of lane lap2
 
+**36 of your files are lent to lane win for this night**, with everything split from them (2026-12-28 22:44). They hold 88.5 missing points; `campaign/lap2-39` has changed none of them.
+
+- **Which:** `audio/AudioLogic.cpp`, `collision/CollisionModels.cpp`, `control/PathFind.cpp`, `vehicles/Vehicle.cpp`, `peds/Population.cpp`, `core/GameTidy.cpp`, `core/WorldLineOfSightClear.cpp`, `control/Replay.cpp`, `renderer/FluffMessages.cpp`, `core/PoolsSave.cpp`, `vehicles/CarBuoyancy.cpp`, `peds/PopulationAdd.cpp`, `fakerw/fake.cpp`, `core/FileLoaderObjects.cpp`, `peds/PedLineUp.cpp`, `weapons/WeaponInstantHit.cpp`, `core/re3.cpp`, `extras/debugmenu.cpp`, `audio/AudioActive.cpp`, `peds/PedType.cpp`, `core/SurfaceTable.cpp`, `renderer/ParticleUpdate.cpp`, `renderer/Particle.cpp`, `core/ZoneCullTest.cpp`, `save/GenericGameStorage.cpp`, `core/FileLoaderReload.cpp`, `core/WorldTestSphere.cpp`, `weapons/Weapon.cpp`, `core/RadarMap.cpp`, `peds/PedSetEntityObjective.cpp`, `core/Radar.cpp`, `control/PathSearch.cpp`, `vehicles/CarDoorAnim.cpp`, `renderer/SpecialFX.cpp`, `renderer/Clouds.cpp`, `audio/AudioCollisionSound.cpp`.
+- **Lent, too,** since 2026-12-29 02:45, 20 more files with everything split from them: `renderer/PointLights.cpp`, `renderer/ParticleRender.cpp`, `rw/ClumpRead.cpp`, `rw/Lights.cpp`, `animation/FrameUpdate.cpp`, `rw/TexRead.cpp`, `save/Date.cpp`, `peds/PedOnGround.cpp`, `weapons/ExplosionAdd.cpp`, `vehicles/Boat.cpp`, `renderer/Skidmarks.cpp`, `peds/PopulationAddPed.cpp`, `core/Fire.cpp`, `renderer/Credits.cpp`, `peds/PlayerTarget.cpp`, `peds/PedKillObjective.cpp`, `peds/PedSetObjective.cpp`, `objects/ObjectDamage.cpp`, `core/Stats.cpp`, `renderer/ShadowsCast.cpp`. `campaign/lap2-39` has changed none of them beyond what is in campaign/win-55.
+- **Lent, too,** since 2026-12-29 06:02: `renderer/ParticleAdd.cpp`, `text/MessageNumbers.cpp`, `core/main.cpp`. `campaign/lap2-39` has not changed them.
+- **Lent, too,** since 2026-12-29 08:32: `control/TrafficLights.cpp`, `renderer/Renderer.cpp`, `core/FileLoader.cpp`, `core/FileLoaderScene.cpp`, `core/ZoneCull.cpp`. `campaign/lap2-39` has not changed them.
+- **Lent, too,** since 2026-12-29 09:25: `vehicles/CarLights.cpp`, `vehicles/CarHeadlights.cpp`, `vehicles/CarTankControl.cpp`, `vehicles/CarGen.cpp`. `campaign/lap2-39` has not changed them; the rest of `Automobile.cpp` stays yours.
+- **Lent, too,** since 2026-12-29 11:16, 38 more files with everything split from them: `peds/PedAI.cpp`, `peds/PlayerControl.cpp`, `core/FileLoaderModels.cpp`, `animation/AnimManager.cpp`, `core/EventList.cpp`, `core/Timer.cpp`, `save/PCSave.cpp`, `vehicles/Transmission.cpp`, `weapons/BulletSniper.cpp`, `weapons/Explosion.cpp`, `weapons/ProjectileInfo.cpp`, `weapons/WeaponInfo.cpp`, `weapons/WeaponSpread.cpp`, `weapons/WeaponImpact.cpp`, `weapons/WeaponProjectile.cpp`, `extras/postfx.cpp`, `renderer/FluffClocks.cpp`, `renderer/Fluff.cpp`, `renderer/Glass.cpp`, `renderer/GlassPane.cpp`, `text/MessageText.cpp`, `text/MessageInsert.cpp`, `core/WorldLineOfSight.cpp`, `core/WorldFindInCube.cpp`, `core/WorldArea.cpp`, `core/ZoneCullPoints.cpp`, `peds/PedAfterExit.cpp`, `peds/PopulationInCar.cpp`, `peds/PlayerProcess.cpp`, `peds/PedObjective.cpp`, `peds/PedRestoreObjective.cpp`, `objects/ParticleObjectAdd.cpp`, `objects/ParticleObject.cpp`, `renderer/ParticleMgr.cpp`, `vehicles/CranePickUp.cpp`, `core/StreamingConvert.cpp`, `renderer/Coronas.cpp`, `renderer/Hud.cpp`. `campaign/lap2-39` has not changed them.
+- **Lent, too,** since 2026-12-29 13:50, with everything split from them: `text/Messages.cpp`, `text/Pager.cpp`. `campaign/lap2-39` has not changed them.
+- **Lent, too,** since 2026-12-29 16:26: `text/Text.cpp`, and of the splits only `core/StreamingInit.cpp`, `core/StreamingLoad.cpp` and `audio/eax/eax-range.cpp`. `campaign/lap2-39` has not changed them; the rest of `Streaming.cpp` and `eax-util.cpp` stays yours.
+- **Lent, too,** since 2026-12-29 16:31: `extras/screendroplets.cpp`. `campaign/lap2-39` has not changed it.
+- **Not lent,** because you may have unpushed steps or drafts there: all `Script*` files, scene editing, records, car and police AI, civilians, phones, pickups, wanted, garages, controllers, pads, bones, quaternions, the radio, the police radio, the sound banks, water, exhaust, everything `Physical*`, rain and weather, the cameras, `StreamingRequest`, `CollisionLineModel`, `CollisionVertical`, `CollisionLoad`, `PlaneCesna` and the fights.
+- **Before your next step:** merge the branch of lane win (`campaign/win-64` passed round 64; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
+
+**A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **L:** a `switch` whose cases do the same with several other constants each, or a chain of name comparisons, becomes a table with one row per label and a loop that looks for the row. First tries: 13 functions, in lane win.
+- **How and when not:** `playbook.md`, Recipe L. One function per commit; every step plays all test games. One constant per case stays Recipe W.
+- **What the check (`rowtable.py`) does not prove:** it compares the statements of each case, word for word, but does not run them, and the compiled code is not the same as before. Without the Windows compiler it can't see whether a value changes its type in the table; that is checked before the round.
+
+**Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, from the commit that brings this line or a later one, but keep your lane's own files there; never merge that branch. `step.py` takes the recipes from there on.
+
+- **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
+- **W, Value Table:** a `switch` that only gives constants becomes a table of values. `draft_valuetable.py` writes a first draft. First try: `PickupGoods.cpp` 9.02 to 9.36.
+- **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
+- **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
+- **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
+- **V, Shared Values, and R, Results in a Struct, are on, too** (2026-12-28 20:12): three or more values that a block takes (V) or gives back (R) go through a small struct, which only holds plain values. `playbook.md`, Recipes V and R.
+  - The struct stands in the `.cpp` file. A field that is a reference is refused, and so is a text in quotes as a value.
+  - V: write the values in the call, in braces. A struct variable that is filled first is refused if it takes arrays.
+  - What the old code read again each time, hand over as it was: the pointer `node`, not `*node`.
+  - The same block in a second function: Recipe D, with the struct that is there.
+- **The steps with J, W and O in your files are yours to draw.** Three first tries passed `step.py`, on campaign/win-try, to take over with `git cherry-pick -n` or only to read: f2b445e65 (J, `ScriptCommands200.cpp`), c6c3f286f (W, `PickupGoods.cpp`, brings `ValueTable.h`) and 33f7bb882 (O, `GaragesDoorModels.cpp`, brings `OneOf.h`). No games have been played with them. Run `step.py` again for your own commit, and never merge that branch.
+- **The gaps that you found are closed** (2026-12-28 19:32, take the tools from `campaign/win-01` again).
+  - J, `Script3.cpp`, `Script4.cpp`, `Script3Commands600.cpp`: rows under an `#if` that no build here compiles pass now, if row and function stand under the same `#if`.
+  - W: a `break;` right behind a `return X;` is no obstacle. Any other dead line is.
+  - W, `WantedCrimes.cpp`, `CivilianAI.cpp`, `ControllerJoyButtons.cpp`: the texts are compared, and the commit says so. Put the table under the same `#if` as its function.
+  - W, `Bones.cpp`: texts are compared letter by letter, not by address.
+  - W, `RadioStation.cpp`: the program takes the `#include` lines under their own `#if`, and may include `windows.h`.
+  - `draft_valuetable.py` keeps an `#if` around a single label (`ControllerActionType.cpp`). Earlier it lost it, and the check refused the draft.
+  - `Script6.cpp` can go now, as one step for both functions: `draft_commandtable.py` gives each function a table of its own and one search for both. The `#if` between the functions stands between the tables.
+- **`Script6.cpp` and the files named `Script...Commands...` needn't wait any longer.** `Script6.cpp` has to be split before its command table.
+
 **New work for you: 159 files of lane mac below 10, with 130 missing points** (2026-12-28 08:44). They are yours in `backlog.csv`, with everything split from them.
 
 - **Start now.** Your own tip, campaign/lap2-38 at 615dd0b38, holds the newest code of all of them. Take only `campaign/win-01` first, for `backlog.csv`, the maps and the tools.

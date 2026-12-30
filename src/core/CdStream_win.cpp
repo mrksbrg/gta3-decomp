@@ -213,6 +213,16 @@ IsChannelBusy(CdReadInfo *pChannel)
 	return pChannel->nSectorsToRead != 0 || pChannel->bReading;
 }
 
+static int32
+StartOverlappedRead(HANDLE hImage, CdReadInfo *pChannel, void *buffer, uint32 size)
+{
+	if ( !ReadFile(hImage, buffer, size * CDSTREAM_SECTOR_SIZE, NULL, &pChannel->Overlapped)
+				&& GetLastError() != ERROR_IO_PENDING )
+		return STREAM_NONE;
+	else
+		return STREAM_SUCCESS;
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -261,11 +271,7 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		
 		pChannel->Overlapped.Offset = _GET_OFFSET(offset) * CDSTREAM_SECTOR_SIZE;
 		
-		if ( !ReadFile(hImage, buffer, size * CDSTREAM_SECTOR_SIZE, NULL, &pChannel->Overlapped)
-					&& GetLastError() != ERROR_IO_PENDING )
-			return STREAM_NONE;
-		else
-			return STREAM_SUCCESS;
+		return StartOverlappedRead(hImage, pChannel, buffer, size);
 	}
 
 #ifdef BIG_IMG
@@ -335,6 +341,28 @@ CdStreamGetLastPosn(void)
 }
 
 // wait for channel to finish reading
+static void
+WaitForSectorsToRead(CdReadInfo *pChannel)
+{
+	if ( pChannel->nSectorsToRead != 0 )
+	{
+		pChannel->bLocked = true;
+
+		ASSERT( pChannel->pDoneSemaphore != nil );
+
+		// Deadlock fix 1
+#ifdef FIX_BUGS
+		// This is while loop on Posix streamer, for spurious wakeups
+		if (pChannel->bLocked && pChannel->nSectorsToRead != 0){
+			WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
+		}
+		pChannel->bLocked = false;
+#else
+		WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
+#endif
+	}
+}
+
 int32
 CdStreamSync(int32 channel)
 {
@@ -344,23 +372,7 @@ CdStreamSync(int32 channel)
 	
 	if ( _gbCdStreamAsync )
 	{
-		if ( pChannel->nSectorsToRead != 0 )
-		{
-			pChannel->bLocked = true;
-
-			ASSERT( pChannel->pDoneSemaphore != nil );
-
-			// Deadlock fix 1
-#ifdef FIX_BUGS
-			// This is while loop on Posix streamer, for spurious wakeups
-			if (pChannel->bLocked && pChannel->nSectorsToRead != 0){
-				WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
-			}
-			pChannel->bLocked = false;
-#else
-			WaitForSingleObject(pChannel->pDoneSemaphore, INFINITE);
-#endif
-		}
+		WaitForSectorsToRead(pChannel);
 
 		pChannel->bReading = false;
 		

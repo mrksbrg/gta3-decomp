@@ -289,6 +289,72 @@ struct ShadowEdge
 	int32 firstOut;
 };
 
+// A corner of the shadow on its way past an edge
+struct ShadowCorner
+{
+	int32 in;
+	float cp;
+	int16 vertType3;
+	CVector2D start;
+	CVector2D dist;
+	int32 firstOut;
+};
+
+static void
+AddInnerCorner(CVector *List, CVector *Texture, const ShadowCorner &corner, int32 &numVerts)
+{
+	switch ( corner.vertType3 )
+	{
+		case 0:
+		case 1:
+		{
+			int32 out = numVerts++ + corner.firstOut;
+
+			CopyShadowVertex(List, Texture, out, corner.in);
+			
+			break;
+		}
+
+		case 2:
+		{
+			float prevcp = CrossProduct2D(CVector2D(List[corner.in-1]) - corner.start, corner.dist);
+
+			float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(corner.cp));
+			float Compl = 1.0f - Scale;
+
+			int32 out1 = numVerts++ + corner.firstOut;
+			int32 out2 = numVerts++ + corner.firstOut;
+
+			MixShadowVertices(List, Texture, { out1, corner.in, Compl, Scale });
+
+			CopyShadowVertex(List, Texture, out2, corner.in);
+			
+			break;
+		}
+	}
+}
+
+static void
+AddCornerOnWayOut(CVector *List, CVector *Texture, const ShadowCorner &corner, int32 &numVerts)
+{
+	switch ( corner.vertType3 )
+	{
+		case 1:
+		{
+			float prevcp = CrossProduct2D(CVector2D(List[corner.in-1]) - corner.start, corner.dist);
+
+			float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(corner.cp));
+			float Compl = 1.0f - Scale;
+
+			int32 out = numVerts++ + corner.firstOut;
+
+			MixShadowVertices(List, Texture, { out, corner.in, Compl, Scale });
+			
+			break;
+		}
+	}
+}
+
 // Keeps the part of the shadow on the inner side of an edge of the triangle
 static int32
 ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 numVertsIn)
@@ -305,56 +371,13 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 
 		if ( cp > 0.0f )
 		{
-			switch ( vertType3 )
-			{
-				case 0:
-				case 1:
-				{
-					int32 out = numVerts++ + edge.firstOut;
-
-					CopyShadowVertex(List, Texture, out, in);
-					
-					break;
-				}
-
-				case 2:
-				{
-					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-					float Compl = 1.0f - Scale;
-
-					int32 out1 = numVerts++ + edge.firstOut;
-					int32 out2 = numVerts++ + edge.firstOut;
-
-					MixShadowVertices(List, Texture, { out1, in, Compl, Scale });
-
-					CopyShadowVertex(List, Texture, out2, in);
-					
-					break;
-				}
-			}
+			AddInnerCorner(List, Texture, { in, cp, vertType3, start, dist, edge.firstOut }, numVerts);
 
 			vertType3 = 1;
 		}
 		else
 		{
-			switch ( vertType3 )
-			{
-				case 1:
-				{
-					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-					float Compl = 1.0f - Scale;
-
-					int32 out = numVerts++ + edge.firstOut;
-
-					MixShadowVertices(List, Texture, { out, in, Compl, Scale });
-					
-					break;
-				}
-			}
+			AddCornerOnWayOut(List, Texture, { in, cp, vertType3, start, dist, edge.firstOut }, numVerts);
 
 			vertType3 = 2;
 		}

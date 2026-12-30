@@ -39,10 +39,12 @@ import fields  # noqa: E402
 import packed  # noqa: E402
 import guard  # noqa: E402
 import names  # noqa: E402
+import ownrefs  # noqa: E402
 import owned  # noqa: E402
 import reach  # noqa: E402
 import splits  # noqa: E402
 import starts  # noqa: E402
+import taken  # noqa: E402
 
 TOKEN = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|\.?\d(?:[eE][+-]|[\w.])*|[A-Za-z_]\w*|->\*?|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||::|[-+*/%&|^]=|\S')
 KEYWORDS = {"return", "delete", "new", "goto", "else", "case", "default", "break", "continue", "if", "for", "while", "do", "switch", "sizeof", "throw", "typedef", "using", "extern"}
@@ -683,8 +685,9 @@ def sets_it(t, x):
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset(), structs=None):
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset(), structs=None, private=frozenset()):
         self.structs = structs or {}
+        self.shared = set(function.refs) - private  # the references that may refer to a field or a global variable (ownrefs.py)
         self.safe, self.steady = safe, set()  # steady: see paired()
         self.macros = macros or {}  # of the file (early.py)
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
@@ -853,12 +856,13 @@ class Graph:
         body, places, first = fresh(h.body, mark), {}, []
         self.types.update((k + mark, v) for k, v in h.types.items())
         self.refs |= {r + mark for r in h.refs}
+        self.shared |= {r + mark for r in h.refs}
         self.arguments = []
         for (p, kind), g in zip(h.parameters, given):
             if p is None:
                 continue
             p, g = p + mark, [like(x, x, given=True) for x in tidy(g, self.owners)]
-            what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.refs, self.free, self.macros)
+            what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.shared, self.free, self.macros)
             if what:
                 g = [At(x, getattr(x, "at", None), True, getattr(x, "of", ()) + (what.number,)) for x in g]
                 self.arguments.append((what, p))
@@ -1077,10 +1081,21 @@ def living(first):
     return live
 
 
+def masks(t, i):
+    """Is the `&` at t[i] the operator of `flags & mask`, not the one that takes an address? Only where a value stands directly
+    before it: a local variable, a member, a number, a constant in capitals or a `]`. Behind a `)`, as in `(int*)&x`, nobody knows."""
+    if i < 1:
+        return False
+    x, before = t[i - 1], t[i - 2] if i > 1 else ""
+    if x == "]":
+        return before != "["  # delete[] &x
+    return local(x) or x[0].isdigit() or before in (".", "->") and word(x) or bool(re.fullmatch(r"[A-Z][A-Z0-9]*_[A-Z0-9_]+", x))
+
+
 def may_set(t, i, harmless=frozenset(), types=None):
     """May a statement set the variable at t[i]? `x = 1`, `x++`, `&x`, `x.f()`, `x[i] = 1`, and `f(x)`, unless f is one
-    of the `harmless` functions, which take no reference. `*x = 1` and `x[i] = 1` set no pointer x; `types` tells it from an array."""
-    if types is not None and "*" in types.get(t[i], "").split() and "[" not in types[t[i]] and (behind(t, i) or list(t[i + 1:i + 2]) == ["["]):
+    of the `harmless` functions, which take no reference. `*x = 1`, `x[i] = 1` and `&x->y` set no pointer x; `types` tells it from an array."""
+    if types is not None and "*" in types.get(t[i], "").split() and "[" not in types[t[i]] and (behind(t, i) or list(t[i + 1:i + 2]) in (["["], ["->"])):
         return False
     e = i + 1  # behind x.y[i].z
     while e < len(t) and t[e] in (".", "["):
@@ -1091,7 +1106,7 @@ def may_set(t, i, harmless=frozenset(), types=None):
         else:
             e += 2
     left, right = t[i - 1] if i else "", t[e] if e < len(t) else ""
-    if right in ("=", "++", "--") or re.fullmatch(r"[-+*/%&|^]=|<<=|>>=", right) or left in ("++", "--", "&"):
+    if right in ("=", "++", "--") or re.fullmatch(r"[-+*/%&|^]=|<<=|>>=", right) or left in ("++", "--") or left == "&" and not masks(t, i - 1):
         return True
     if left not in ("(", ",", "{") or right not in (")", ",", "}"):
         return False
@@ -1144,6 +1159,117 @@ def harmless(names, tip, texts, seen=frozenset()):
     return out
 
 
+@functools.lru_cache(None)
+def bodies(name, tip, least=0):
+    return starts.bodies(name, tip, least) if least else starts.bodies(name, tip)
+
+
+@functools.lru_cache(None)
+def only_reads_it(name, k, tip, seen=()):
+    """Does every function of that name in src/ only read its parameter number k, although it takes it by a reference that is not const?
+    Then a copy does as well as the variable. Its address may not be kept, and it may be handed on only to such functions, or by value."""
+    codes = bodies(name, tip) if (name, k) not in seen and len(seen) < 4 else []
+    found = 0
+    for code in codes:
+        takes = starts.parameters(code)
+        if len(takes) <= k:
+            continue  # another function of that name
+        found += 1
+        if not re.search(r"[&*\[]", takes[k]):
+            continue  # it gets a copy
+        own = re.findall(r"\w+", takes[k].split("=")[0])
+        if len(own) < 2 or "*" in takes[k] or "[" in takes[k]:
+            return False
+        t = TOKEN.findall(starts.body(code))
+        if any(w in ("asm", "__asm", "goto") for w in t) or starts.keeps_address(starts.body(code), own[-1], {}, lambda f, i: takes_a_value(f, i, tip), find=lambda f: bodies(f, tip)):
+            return False
+        for i, w in enumerate(t):
+            if w != own[-1] or t[i - 1] in (".", "->", "::"):
+                continue
+            whole = t[i + 1:i + 2] != ["."]
+            if whole and (t[i - 1] in ("return", "?", ":", ">>", "<<") or t[i + 1:i + 2] in (["?"], [":"], [">>"], ["<<"])):
+                return False  # somebody may write to what comes out of it
+            if may_set(t, i, Harmless()):
+                call = given_to(t, i)
+                if not call or not (takes_a_value(*call[:2], tip) or only_reads_it(*call[:2], tip, seen + ((name, k),))):
+                    return False
+    return found > 0
+
+
+@functools.lru_cache(None)
+def fills(name, k, count, tip, kind=""):
+    """Does every function of that name in src/ that can take `count` arguments give its parameter number k, a reference, a new value as
+    a whole, before anything else is done with it and before it can return? Then nobody sees what the variable held before the call.
+    `kind`: the type of the variable. One that is no pointer cannot go to a function that takes a pointer there."""
+    found = 0
+    for code in bodies(name, tip, count):
+        takes = starts.parameters(code)
+        if any("=" not in p for p in takes[count:]):
+            continue  # it cannot be the one that is called
+        if "*" in takes[k] and kind and "*" not in kind and "[" not in kind:
+            continue
+        m = re.fullmatch(r"\s*\w+\s*&\s*(\w+)\s*", takes[k])
+        if not m:
+            return False
+        for s in starts.body(code).strip()[1:].split(";"):
+            if re.match(r"\s*%s\s*=(?!=)" % m.group(1), s) and len(re.findall(r"\b%s\b" % m.group(1), s)) == 1:
+                break
+            if re.search(r"[{}:?]|&&|\|\||\b(?:%s|return|goto|if|for|while|do|switch|asm|__asm)\b" % m.group(1), s.replace("::", " ")):
+                return False
+        else:
+            return False
+        found += 1
+    return found > 0
+
+
+def filled(t, i, tip, kind=""):
+    """Is the variable at t[i] one whole argument of a call that only fills it, and in no other place of the statement?"""
+    call = t[i + 1:i + 2] != ["."] and list(t).count(t[i]) == 1 and given_to(list(t), i)
+    return bool(call) and fills(*call, tip, kind)
+
+
+def given_to(t, i):
+    """(function, number of the argument, how many it gets) if t[i], or a field of it, is one whole argument of a call, or None"""
+    e = i + 1
+    while t[e:e + 1] == ["."] and t[e + 2:e + 3] != ["("]:
+        e += 2
+    if t[i - 1] not in ("(", ",") or t[e] not in (")", ","):
+        return None
+    depth, k = 0, i - 1
+    while k >= 0:
+        depth += (t[k] in CLOSE) - (t[k] in OPEN)
+        if depth < 0:
+            break
+        k -= 1
+    if k < 1 or t[k] != "(" or not word(t[k - 1]) or t[k - 1] in KEYWORDS:
+        return None
+    return t[k - 1], len(split(t[k + 1:i], ",")) - 1, len(split(t[k + 1:end_of(t, k)], ","))
+
+
+def looked_into(safe, tip, called=()):
+    """`safe`, without the places of those functions whose bodies show that they only read what they get there. For a function in
+    neither list its bodies say what its places are, if all of them can be read."""
+    out = Harmless(safe)
+    out.places = Looked(getattr(safe, "places", {}), tip, called)
+    return out
+
+
+class Looked(dict):
+    """The places of Harmless, looked into when somebody asks for a function: most are never asked for"""
+
+    def __init__(self, places, tip, called):
+        super().__init__(places)
+        self.tip, self.called, self.known = tip, set(called), {}
+
+    def get(self, name, other=None):
+        if name not in self.known:
+            ks = super().get(name)
+            if ks is None and name in self.called:
+                ks = range(max([len(starts.parameters(c)) for c in bodies(name, self.tip)] or [0])) or None
+            self.known[name] = ks and frozenset(k for k in ks if not only_reads_it(name, k, self.tip))
+        return other if self.known[name] is None else self.known[name]
+
+
 def judged_by(texts, names):
     """(names that may set all they are given, {name: numbers of the parameters it may set}, {name: the names it is a macro for})"""
     risky, places, other = set(), collections.defaultdict(set), collections.defaultdict(set)
@@ -1175,12 +1301,44 @@ def judged_by(texts, names):
     return risky, places, other
 
 
-def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):
+def begins_with(known):
+    """(the function without the start values of its variables, {variable: that value}): those that are set to a constant at the top of the
+    function, before anything names them. compare() then asks for the same start value where two variables are first used. So
+    the order of `CVector pos(0.0f, 0.0f, 0.0f); bool looped = false;` makes no difference. With a label nobody knows what runs once."""
+    if any(s[0] in ("label", "case") for s in statements_in(known.body)):
+        return known, {}
+    out, values, named = [], {}, collections.Counter()
+    for s in known.body:
+        t = s[1] if s[0] == "do" else ()
+        if len(t) > 2 and local(t[0]) and t[1] == "=" and not named[t[0]] and "*" not in t and (known.types.get(t[0]) or "").rstrip(" *") in STARTS and \
+                all(NUMBER.fullmatch(x) or x in TRUE | FALSE | {"nil", "construct", "(", ")", ",", "-", "CVector", "CVector2D", "CQuaternion"} for x in t[2:]):
+            values[t[0]] = tuple(str(x) for x in t[2:])
+        else:
+            out.append(s)
+        named.update(x for x in flat(s) if local(x))
+    return known._replace(body=out), values
+
+
+STARTS = {"bool", "bool8", "char", "int8", "uint8", "int16", "uint16", "short", "int", "uint32", "unsigned", "float", "CVector", "CVector2D", "CQuaternion"}
+NUMBER = re.compile(r"\.?\d[\w.]*(?:[eE][+-]\d+\w*)?")
+
+
+def statements_in(tree):
+    if isinstance(tree, tuple) and tree and isinstance(tree[0], str):
+        yield tree
+    if isinstance(tree, (list, tuple)):
+        for x in tree:
+            if isinstance(x, (list, tuple)):
+                yield from statements_in(x)
+
+
+def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}), renews=lambda t, i, kind: False):
     """None if both graphs do the same, or (what the old one does, what the new one does) at the
     first place where they do not. `pairs`: the parameters that hold the same at the beginning.
     `held` are the variables, with their side, that may hold a value by now. Only two that hold none
     can become a pair at their first use, such as `CVector v; Get(v);`. `ways` gets (old node, new node,
-    the marks on the way to each) for every way, also to a pair that was seen before."""
+    the marks on the way to each) for every way, also to a pair that was seen before. `begin`: see begins_with().
+    `renews`: see filled(); such a variable is a new one from there on."""
     todo, seen = [(a.first, b.first, frozenset(pairs), frozenset([(0, x) for x in a.given] + [(1, x) for x in b.given]))], set()
     reads = living(a.first), living(b.first)
 
@@ -1209,19 +1367,23 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None):
             return None
         put_in = len(s) > 1 and local(s[0]) and local(t[0]) and s[1] == t[1] == "="
         both = set(same)
-        met = set()
+        met, renewed = set(), set()
         for i, (x, y) in enumerate(zip(s, t)):
             if local(x) != local(y) or not local(x) and x != y and not (x in TRUE and y in TRUE or x in FALSE and y in FALSE):
                 return None
             if local(x) and not (put_in and i == 0):
+                if a.types.get(x) == b.types.get(y) and renews(s, i, a.types.get(x) or "") and renews(t, i, b.types.get(y) or ""):
+                    renewed.add((x, y))
+                    continue
                 if (x, y) not in both:
-                    if any(p[0] == x or p[1] == y for p in both) or (0, x) in held or (1, y) in held or a.types.get(x) != b.types.get(y):
+                    if any(p[0] == x or p[1] == y for p in both) or (0, x) in held or (1, y) in held or a.types.get(x) != b.types.get(y) or begin[0].get(x) != begin[1].get(y):
                         return None
                     both.add((x, y))
                 if may_set(s, i, safe, a.types) or may_set(t, i, safe, b.types):
                     met.add((x, y))
-        for x, y in met:
+        for x, y in met | renewed:
             both = {p for p in both if p == (x, y) or p[0] != x and p[1] != y}
+        both |= renewed
         if put_in:
             if a.types.get(s[0]) != b.types.get(t[0]):
                 return None
@@ -1427,20 +1589,37 @@ def takes_a_value(name, k, tip):
     return name in fine or name in fine.places and k not in fine.places[name]
 
 
-def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, beside=None):
+def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, beside=None, structs=False):
     """[what is not certainly the same] in the functions that a step changes; the parameters are those of compared().
+    `structs`: only with the fields of the structs as variables of their own, for a step of Recipe V or R (needs `texts_of`).
     If something is, the start values that starts.py allows to move are taken out of both versions, and it looks again."""
     import replayed
+    if tip is None:  # the working tree may have changed since the last time
+        for x in (bodies, only_reads_it, fills, ownrefs.private, ownrefs.bodies):
+            x.cache_clear()
     first = {} if lines is not None else None
+    if structs:
+        both = taken.both_apart(texts_of)[0]  # start values may stand in another order (Recipe R), or go on into the struct (V)
+        return compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
     out = compared(files, base, tip, texts_of, runs_of, first, beside=beside)
+    if out:  # look into the functions that take a variable by a reference: do they only read it?
+        again = {} if lines is not None else None
+        out = compared(files, base, tip, texts_of, runs_of, again, beside=beside, deep=True)
+        first = first if out else again
     if out:
         given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
         given = {f: tuple(t.replace("\r\n", "\n") if t else t for t in ab) for f, ab in given.items()}
+        fields_apart, left = taken.both_apart(given)
+        if fields_apart != {f: tuple(t or "" for t in ab) for f, ab in given.items()}:
+            again = {} if lines is not None else None
+            said = compared(files, base, tip, fields_apart, runs_of, again, bool(texts_of), beside, deep=True, begin=True)
+            out, first = said, first if said else again
+    if out:
         values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
         less = {f: starts.without(*ab, values, f, functools.lru_cache(None)(lambda name: starts.bodies(name, tip))) for f, ab in given.items()}
         if less != given:
             again = {} if lines is not None else None
-            if not compared(files, base, tip, less, runs_of, again, bool(texts_of), beside):
+            if not compared(files, base, tip, less, runs_of, again, bool(texts_of), beside, deep=True):
                 out, first = [], again
     if lines is not None:
         lines.update(first)
@@ -1460,9 +1639,10 @@ def packed_calls(text, plain, pairs, runs_of):
     return out
 
 
-def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None, beside=None):
+def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, alone=None, beside=None, deep=False, begin=False):
     """[what is not certainly the same] in the functions that a step changes. `texts_of`: {file: (before,
     after)} instead of the commits, and no commits are there to ask if `alone`; `runs_of` and `lines`: see executed(), whose result goes into `lines`.
+    `deep`: see looked_into(). `begin`: see begins_with().
     `beside`: {file: (before, after)} of other files of the step. Only their new structs count, the functions in them are not compared."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
@@ -1500,6 +1680,7 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     called = {w for w in set(more) | set(less) if w not in KEYWORDS}
     safe = harmless(called, tip, [cppscan.blank(g.text) for g in list(old.values()) + list(new.values())])
     safe = in_its_file(called, safe, tip, [(f, given[f][i]) for f in files for i in (0, 1)])
+    safe = looked_into(safe, tip, called) if deep else safe
     pairs, out, cache = [], [], {}
     for k in set(a) & set(b):
         pairs.append((k, k))
@@ -1545,10 +1726,15 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
         else:
             name = lambda x: x.split("#")[0]  # noqa: E731
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
+        values = {}, {}
+        if begin:
+            (f, v), (g, w) = begins_with(f), begins_with(g)
+            values = v, w
+        mine = [frozenset(r for r in q.refs if r.split("#")[0] in ownrefs.private(q.name, base) & ownrefs.private(q.name, tip)) if deep and q.refs else frozenset() for q in (f, g)]
         try:
-            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0], arrays[j[0]][0], safe, plain[0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1], arrays[k[0]][1], safe, plain[1])
+            x, y = [Graph(q, helpers(fs, c, l), owners, macros[l[0]][i], arrays[l[0]][i], safe, plain[i], mine[i]) for i, (q, fs, c, l) in enumerate(((f, old, a, j), (g, new, b, k)))]
             met_by, ways = [], []
-            d = compare(x, y, same, safe, met_by, ways if lines is not None else None)
+            d = compare(x, y, same, safe, met_by, ways if lines is not None else None, values, functools.lru_cache(None)(lambda t, i, kind: filled(t, i, tip, kind)) if deep else lambda t, i, kind: False)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
             return "cannot be compared: %s" % e
         if d:

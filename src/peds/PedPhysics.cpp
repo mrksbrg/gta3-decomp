@@ -199,6 +199,16 @@ SlowDownSideways(CPed *ped, float speedMult)
 	ped->m_vecMoveSpeed.y *= speedMult;
 }
 
+static float
+GetBuoyancyLevel(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	return (ped->m_nPedState == PED_DEAD ? 1.5f : 1.3f);
+#else
+	return (ped->m_nPedState == PED_DEAD ? 1.8f : 1.1f);
+#endif
+}
+
 void
 CPed::ProcessBuoyancy(void)
 {
@@ -215,11 +225,7 @@ CPed::ProcessBuoyancy(void)
 	CVector buoyancyPoint;
 	CVector buoyancyImpulse;
 
-#ifndef VC_PED_PORTS
-	float buoyancyLevel = (m_nPedState == PED_DEAD ? 1.5f : 1.3f);
-#else
-	float buoyancyLevel = (m_nPedState == PED_DEAD ? 1.8f : 1.1f);
-#endif
+	float buoyancyLevel = GetBuoyancyLevel(this);
 
 	if (mod_Buoyancy.ProcessBuoyancy(this, GRAVITY * m_fMass * buoyancyLevel, &buoyancyPoint, &buoyancyImpulse)) {
 		bTouchingWater = true;
@@ -309,6 +315,14 @@ IsMovingSideways(CPed *ped)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsSlidingOnLanding(CPed *ped)
+{
+	return ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f;
+}
+#endif
+
+#ifdef VC_PED_PORTS
 static void
 HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
 {
@@ -318,7 +332,7 @@ HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
 		damage += (-0.25f - ped->m_vecMoveSpeed.z) * 150.0f;
 
 	uint8 dir = 2; // from backward
-	if (ped->m_vecMoveSpeed.x > 0.01f || ped->m_vecMoveSpeed.x < -0.01f || ped->m_vecMoveSpeed.y > 0.01f || ped->m_vecMoveSpeed.y < -0.01f) {
+	if (IsSlidingOnLanding(ped)) {
 		CVector2D offset = -ped->m_vecMoveSpeed;
 		dir = ped->GetLocalDirection(offset);
 	}
@@ -337,6 +351,46 @@ IsFallingInAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+IsFallingWithAnim(CPed *ped, CAnimBlendAssociation *fallAnim)
+{
+	return !ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z;
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+IsLandingTooFast(CPed *ped, float speed, float upperSpeedLimit, float lowerSpeedLimit)
+{
+	return !ped->bWasStanding && ((speed > upperSpeedLimit /* ||!ped->bPushedAlongByCar*/) || (ped->m_vecMoveSpeed.z < lowerSpeedLimit));
+}
+#endif
+
+#ifndef VC_PED_PORTS
+static void
+HurtByFastLanding(CPed *ped, CEntity *collidingEnt, float speedSqr)
+{
+	if (speedSqr == 0.0f)
+		speedSqr = sq(ped->m_vecMoveSpeed.z);
+
+	uint8 dir = 2; // from backward
+	if (IsMovingSideways(ped)) {
+		CVector2D offset = -ped->m_vecMoveSpeed;
+		dir = ped->GetLocalDirection(offset);
+	}
+	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), PEDPIECE_TORSO, dir);
+}
+#endif
+
+#ifndef VC_PED_PORTS
+static bool
+IsLandingFast(CPed *ped, float &speedSqr)
+{
+	return !ped->bWasStanding && (ped->m_vecMoveSpeed.z < -0.25f || (speedSqr = ped->m_vecMoveSpeed.MagnitudeSqr()) > sq(0.5f));
+}
+#endif
+
 static void
 HurtByLanding(CPed *ped, CEntity *collidingEnt)
 {
@@ -349,27 +403,19 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 		lowerSpeedLimit *= 1.5f;
 	}
 	CAnimBlendAssociation *fallAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL);
-	if (!ped->bWasStanding && ((speed > upperSpeedLimit /* ||!ped->bPushedAlongByCar*/) || (ped->m_vecMoveSpeed.z < lowerSpeedLimit))
+	if (IsLandingTooFast(ped, speed, upperSpeedLimit, lowerSpeedLimit)
 		&& ped->m_pCollidingEntity != collidingEnt) {
 
 		HurtByHardLanding(ped, collidingEnt, speed);
 
-	} else if (!ped->bWasStanding && fallAnim && -0.016f * CTimer::GetTimeStep() > ped->m_vecMoveSpeed.z) {
+	} else if (IsFallingWithAnim(ped, fallAnim)) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
 	}
 #else
 	float speedSqr = 0.0f;
 	CAnimBlendAssociation *fallAnim = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_FALL);
-	if (!ped->bWasStanding && (ped->m_vecMoveSpeed.z < -0.25f || (speedSqr = ped->m_vecMoveSpeed.MagnitudeSqr()) > sq(0.5f))) {
-		if (speedSqr == 0.0f)
-			speedSqr = sq(ped->m_vecMoveSpeed.z);
-
-		uint8 dir = 2; // from backward
-		if (IsMovingSideways(ped)) {
-			CVector2D offset = -ped->m_vecMoveSpeed;
-			dir = ped->GetLocalDirection(offset);
-		}
-		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), PEDPIECE_TORSO, dir);
+	if (IsLandingFast(ped, speedSqr)) {
+		HurtByFastLanding(ped, collidingEnt, speedSqr);
 
 	} else if (IsFallingInAnim(ped, fallAnim)) {
 		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
@@ -549,6 +595,63 @@ LowerPotentialCenter(CVector &potentialCenter, float &totalRadiusWhenCollided, f
 	}
 }
 
+static bool
+IsGroundOfPed(CPed *ped, CEntity *collidingEnt)
+{
+	return !ped->m_bIsVehicleBeingShifted && !ped->bSkipLineCol
+#ifdef VC_PED_PORTS
+		&& !collidingEnt->IsPed()
+#endif
+		;
+}
+
+static bool
+HasLostDeck(CPed *ped, bool collidedWithBoat, bool belowTorsoCollided)
+{
+	return collidedWithBoat && ped->bWasStanding && !belowTorsoCollided;
+}
+
+// What a ped looks for ground on another thing with
+struct GroundSearch
+{
+	CPed *ped;
+	CEntity *collidingEnt;
+	CColModel *hisCol;
+	bool collidedWithBoat;
+};
+
+static void
+FindGroundOnEntity(const GroundSearch &search, float gravityEffect, CColPoint &intersectionPoint, bool &belowTorsoCollided)
+{
+	CColLine ourLine;
+	CVector potentialCenter = search.ped->GetPosition();
+	potentialCenter.z = search.ped->GetPosition().z - 0.52f;
+
+	// 0.52f should be a ped's approx. radius
+	float totalRadiusWhenCollided = search.collidingEnt->GetBoundRadius() + 0.52f - gravityEffect;
+	if (search.ped->bWasStanding) {
+		LowerPotentialCenter(potentialCenter, totalRadiusWhenCollided, gravityEffect, search.collidedWithBoat);
+	}
+	if (sq(totalRadiusWhenCollided) > (potentialCenter - search.collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
+		SetLineToGround(search.ped, ourLine, gravityEffect);
+		float minDist = 1.0f;
+		belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, search.collidingEnt->GetMatrix(), *search.hisCol,
+			intersectionPoint, minDist, false, &search.ped->m_collPoly);
+
+		if (HasLostDeck(search.ped, search.collidedWithBoat, belowTorsoCollided)) {
+			ourLine.p0.z = ourLine.p1.z;
+			ourLine.p1.z = ourLine.p1.z + gravityEffect;
+			belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, search.collidingEnt->GetMatrix(), *search.hisCol,
+				intersectionPoint, minDist, false, &search.ped->m_collPoly);
+		}
+		if (belowTorsoCollided) {
+			LandOnEntity(search.ped, search.collidingEnt, intersectionPoint, search.collidedWithBoat);
+		} else {
+			search.ped->bOnBoat = false;
+		}
+	}
+}
+
 int32
 CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 {
@@ -556,7 +659,6 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 	bool belowTorsoCollided = false;
 	float gravityEffect = -0.15f * CTimer::GetTimeStep();
 	CColPoint intersectionPoint;
-	CColLine ourLine;
 
 	CColModel *ourCol = CModelInfo::GetColModel(GetModelIndex());
 	CColModel *hisCol = CModelInfo::GetColModel(collidingEnt->GetModelIndex());
@@ -568,40 +670,11 @@ CPed::ProcessEntityCollision(CEntity *collidingEnt, CColPoint *collidingPoints)
 		collidedWithBoat = true;
 
 	// ofc we're not vehicle
-	if (!m_bIsVehicleBeingShifted && !bSkipLineCol
-#ifdef VC_PED_PORTS
-		&& !collidingEnt->IsPed()
-#endif
-		) {
+	if (IsGroundOfPed(this, collidingEnt)) {
 		StandOnStoredGround(this, gravityEffect, intersectionPoint);
 
 		if (!bStillOnValidPoly) {
-			CVector potentialCenter = GetPosition();
-			potentialCenter.z = GetPosition().z - 0.52f;
-
-			// 0.52f should be a ped's approx. radius
-			float totalRadiusWhenCollided = collidingEnt->GetBoundRadius() + 0.52f - gravityEffect;
-			if (bWasStanding) {
-				LowerPotentialCenter(potentialCenter, totalRadiusWhenCollided, gravityEffect, collidedWithBoat);
-			}
-			if (sq(totalRadiusWhenCollided) > (potentialCenter - collidingEnt->GetBoundCentre()).MagnitudeSqr()) {
-				SetLineToGround(this, ourLine, gravityEffect);
-				float minDist = 1.0f;
-				belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
-					intersectionPoint, minDist, false, &m_collPoly);
-
-				if (collidedWithBoat && bWasStanding && !belowTorsoCollided) {
-					ourLine.p0.z = ourLine.p1.z;
-					ourLine.p1.z = ourLine.p1.z + gravityEffect;
-					belowTorsoCollided = CCollision::ProcessVerticalLine(ourLine, collidingEnt->GetMatrix(), *hisCol,
-						intersectionPoint, minDist, false, &m_collPoly);
-				}
-				if (belowTorsoCollided) {
-					LandOnEntity(this, collidingEnt, intersectionPoint, collidedWithBoat);
-				} else {
-					bOnBoat = false;
-				}
-			}
+			FindGroundOnEntity({ this, collidingEnt, hisCol, collidedWithBoat }, gravityEffect, intersectionPoint, belowTorsoCollided);
 		}
 	}
 

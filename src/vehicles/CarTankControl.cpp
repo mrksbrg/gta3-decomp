@@ -17,6 +17,63 @@
 #include "Automobile.h"
 #include "HandlingMgr.h"
 
+static void
+KeepAngleInFullTurn(float &angle)
+{
+	if(angle < 0.0f)
+		angle += TWOPI;
+	if(angle > TWOPI)
+		angle -= TWOPI;
+}
+
+static void
+AddTrailOfTankShot(const CVector &point1, const CVector &point2, int n, const RwRGBA &black)
+{
+	int i;
+
+	for(i = 0; i < n; i++){
+		float f = (float)i/n;
+		CParticle::AddParticle(PARTICLE_HELI_DUST,
+			point1 + f*(point2 - point1),
+			CVector(0.0f, 0.0f, 0.0f),
+			nil, 0.1f, black);
+	}
+}
+
+static void
+AddFlashesOfTankShot(CAutomobile *car, const CVector &point1, const CVector &shotDir, const RwRGBA &black)
+{
+	CVector flashPos = point1;
+	CVector nullDir(0.0f, 0.0f, 0.0f);
+	int lifeSpan = 250;
+	if(car->m_vecMoveSpeed.Magnitude() > 0.08f){
+		lifeSpan = 125;
+		flashPos.x += 5.0f*car->m_vecMoveSpeed.x;
+		flashPos.y += 5.0f*car->m_vecMoveSpeed.y;
+	}
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.4f, black, 0, 0, 0, lifeSpan);
+	flashPos += 0.3f*shotDir;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.2f, black, 0, 0, 0, lifeSpan);
+	flashPos += 0.1f*shotDir;
+	CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.15f, black, 0, 0, 0, lifeSpan);
+}
+
+static void
+TurnTurret(float &angle)
+{
+#ifdef FREE_CAM
+	if(!CCamera::bFreeCam)
+#endif
+		angle -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
+}
+
+static void
+StopShotAtHit(CEntity *entity, const CColPoint &colpoint, const CVector &point1, CVector &point2)
+{
+	if(entity)
+		point2 = colpoint.point - 0.04f*(colpoint.point - point1);
+}
+
 void
 CAutomobile::TankControl(void)
 {
@@ -34,15 +91,9 @@ CAutomobile::TankControl(void)
 
 	// Rotate turret
 	float prevAngle = m_fCarGunLR;
-#ifdef FREE_CAM
-	if(!CCamera::bFreeCam)
-#endif
-		m_fCarGunLR -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
+	TurnTurret(m_fCarGunLR);
 
-	if(m_fCarGunLR < 0.0f)
-		m_fCarGunLR += TWOPI;
-	if(m_fCarGunLR > TWOPI)
-		m_fCarGunLR -= TWOPI;
+	KeepAngleInFullTurn(m_fCarGunLR);
 	if(m_fCarGunLR != prevAngle)
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_TANK_TURRET_ROTATE, Abs(m_fCarGunLR - prevAngle));
 
@@ -72,8 +123,7 @@ CAutomobile::TankControl(void)
 		CColPoint colpoint;
 		CEntity *entity = nil;
 		CWorld::ProcessLineOfSight(point1, point2, colpoint, entity, true, true, true, true, true, true, false);
-		if(entity)
-			point2 = colpoint.point - 0.04f*(colpoint.point - point1);
+		StopShotAtHit(entity, colpoint, point1, point2);
 
 		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_TANK_GRENADE, point2, 0);
 
@@ -81,13 +131,7 @@ CAutomobile::TankControl(void)
 		float shotDist = (point2 - point1).Magnitude();
 		int n = shotDist/4.0f;
 		RwRGBA black = { 0, 0, 0, 0 };
-		for(i = 0; i < n; i++){
-			float f = (float)i/n;
-			CParticle::AddParticle(PARTICLE_HELI_DUST,
-				point1 + f*(point2 - point1),
-				CVector(0.0f, 0.0f, 0.0f),
-				nil, 0.1f, black);
-		}
+		AddTrailOfTankShot(point1, point2, n, black);
 
 		// More particles
 		CVector shotDir = point2 - point1;
@@ -100,19 +144,7 @@ CAutomobile::TankControl(void)
 		}
 
 		// And some gun flashes near the gun
-		CVector flashPos = point1;
-		CVector nullDir(0.0f, 0.0f, 0.0f);
-		int lifeSpan = 250;
-		if(m_vecMoveSpeed.Magnitude() > 0.08f){
-			lifeSpan = 125;
-			flashPos.x += 5.0f*m_vecMoveSpeed.x;
-			flashPos.y += 5.0f*m_vecMoveSpeed.y;
-		}
-		CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.4f, black, 0, 0, 0, lifeSpan);
-		flashPos += 0.3f*shotDir;
-		CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.2f, black, 0, 0, 0, lifeSpan);
-		flashPos += 0.1f*shotDir;
-		CParticle::AddParticle(PARTICLE_GUNFLASH, flashPos, nullDir, nil, 0.15f, black, 0, 0, 0, lifeSpan);
+		AddFlashesOfTankShot(this, point1, shotDir, black);
 	}
 
 	// Actually update turret node

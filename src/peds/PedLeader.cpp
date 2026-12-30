@@ -276,7 +276,7 @@ WalkWithLeader(CPed *ped)
 }
 
 static void
-FollowObjectiveOfLeader(CPed *ped)
+CopyObjectiveOfLeader(CPed *ped)
 {
 	switch (ped->m_leader->m_objective) {
 		case OBJECTIVE_WAIT_ON_FOOT:
@@ -290,6 +290,17 @@ FollowObjectiveOfLeader(CPed *ped)
 			ped->SetObjective(OBJECTIVE_GUARD_SPOT, ped->m_leader->m_vecSeekPosEx);
 			ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
 			break;
+		default:
+			ped->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, ped->m_leader);
+			ped->SetObjectiveTimer(0);
+			break;
+	}
+}
+
+static void
+FollowLeaderToTarget(CPed *ped)
+{
+	switch (ped->m_leader->m_objective) {
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
 		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
@@ -302,6 +313,16 @@ FollowObjectiveOfLeader(CPed *ped)
 				return;
 			}
 			break;
+		default:
+			CopyObjectiveOfLeader(ped);
+			break;
+	}
+}
+
+static void
+FollowObjectiveOfLeader(CPed *ped)
+{
+	switch (ped->m_leader->m_objective) {
 		case OBJECTIVE_GUARD_ATTACK:
 			return;
 		case OBJECTIVE_HAIL_TAXI:
@@ -309,8 +330,7 @@ FollowObjectiveOfLeader(CPed *ped)
 			ped->SetObjective(OBJECTIVE_NONE);
 			break;
 		default:
-			ped->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, ped->m_leader);
-			ped->SetObjectiveTimer(0);
+			FollowLeaderToTarget(ped);
 			break;
 	}
 }

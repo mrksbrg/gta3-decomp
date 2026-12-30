@@ -44,17 +44,52 @@ FindPathType(const char *pathTypeStr, int &pathType)
 		pathType = 0;
 }
 
+static void
+LoadPathNode(char *line, int id, int pathType, int &pathIndex)
+{
+	if (pathType == 1)
+		CFileLoader::LoadPedPathNode(line, id, pathIndex);
+	else if (pathType == 0)
+		CFileLoader::LoadCarPathNode(line, id, pathIndex);
+	pathIndex++;
+	if (pathIndex == 12)
+		pathIndex = -1;
+}
+
+static void
+LoadPathLine(char *line, int &id, int &pathType, int &pathIndex)
+{
+	char pathTypeStr[20];
+
+	if (pathIndex == -1) {
+		id = CFileLoader::LoadPathHeader(line, pathTypeStr);
+		FindPathType(pathTypeStr, pathType);
+		pathIndex = 0;
+	} else {
+		LoadPathNode(line, id, pathType, pathIndex);
+	}
+}
+
+enum {
+	NONE,
+	PATH,
+};
+
+static void
+FindPathSection(const char *line, int &section)
+{
+	if (isLine4(line, 'p','a','t','h')) {
+		section = PATH;
+		ThePaths.AllocatePathFindInfoMem(4500);
+	}
+}
+
 void
 CFileLoader::ReloadPaths(const char *filename)
 {
-	enum {
-		NONE,
-		PATH,
-	};
 	char *line;
 	int section = NONE;
 	int id, pathType, pathIndex = -1;
-	char pathTypeStr[20];
 	debug("Reloading paths from %s...\n", filename);
 
 	int fd = CFileMgr::OpenFile(filename, "r");
@@ -63,32 +98,11 @@ CFileLoader::ReloadPaths(const char *filename)
 			continue;
 
 		if (section == NONE) {
-			if (isLine4(line, 'p','a','t','h')) {
-				section = PATH;
-				ThePaths.AllocatePathFindInfoMem(4500);
-			}
+			FindPathSection(line, section);
 		} else if (isLine3(line, 'e','n','d')) {
 			section = NONE;
-		} else {
-			switch (section) {
-				case PATH:
-					if (pathIndex == -1) {
-						id = LoadPathHeader(line, pathTypeStr);
-						FindPathType(pathTypeStr, pathType);
-						pathIndex = 0;
-					} else {
-						if (pathType == 1)
-							LoadPedPathNode(line, id, pathIndex);
-						else if (pathType == 0)
-							LoadCarPathNode(line, id, pathIndex);
-						pathIndex++;
-						if (pathIndex == 12)
-							pathIndex = -1;
-					}
-					break;
-				default:
-					break;
-			}
+		} else if (section == PATH) {
+			LoadPathLine(line, id, pathType, pathIndex);
 		}
 	}
 	CFileMgr::CloseFile(fd);

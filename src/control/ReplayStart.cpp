@@ -9,11 +9,11 @@
 #include "Zones.h"
 #include "Camera.h"
 
-void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, uint8 cam_mode, float cam_x, float cam_y, float cam_z, uint32 slomo)
+void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, const ReplayCameraPlace &place, uint32 slomo)
 {
 	if (Mode != MODE_RECORD)
 		return;
-	TriggerPlayback({ cam_mode, cam_x, cam_y, cam_z }, true);
+	TriggerPlayback({ place.cam_mode, place.cam_x, place.cam_y, place.cam_z }, true);
 	SlowMotion = slomo;
 	bAllowLookAroundCam = false;
 	if (!FastForwardToTime(CTimer::GetTimeInMilliseconds() - start))
@@ -242,19 +242,29 @@ void CReplay::FindFirstFocusCoordinate(CVector *coord)
 
 size_t CReplay::FindSizeOfPacket(uint8 type)
 {
-	switch (type) {
-	case REPLAYPACKET_END:			return 4;
-	case REPLAYPACKET_VEHICLE:		return sizeof(tVehicleUpdatePacket);
-	case REPLAYPACKET_PED_HEADER:	return sizeof(tPedHeaderPacket);
-	case REPLAYPACKET_PED_UPDATE:	return sizeof(tPedUpdatePacket);
-	case REPLAYPACKET_GENERAL:		return sizeof(tGeneralPacket);
-	case REPLAYPACKET_CLOCK:		return sizeof(tClockPacket);
-	case REPLAYPACKET_WEATHER:		return sizeof(tWeatherPacket);
-	case REPLAYPACKET_ENDOFFRAME:	return 4;
-	case REPLAYPACKET_TIMER:		return sizeof(tTimerPacket);
-	case REPLAYPACKET_BULLET_TRACES:return sizeof(tBulletTracePacket);
-	default: assert(false); break;
+	struct tPacketSize
+	{
+		uint8 type;
+		size_t size;
+	};
+	static const tPacketSize aPacketSizes[] = {
+		{ REPLAYPACKET_END, 4 },
+		{ REPLAYPACKET_VEHICLE, sizeof(tVehicleUpdatePacket) },
+		{ REPLAYPACKET_PED_HEADER, sizeof(tPedHeaderPacket) },
+		{ REPLAYPACKET_PED_UPDATE, sizeof(tPedUpdatePacket) },
+		{ REPLAYPACKET_GENERAL, sizeof(tGeneralPacket) },
+		{ REPLAYPACKET_CLOCK, sizeof(tClockPacket) },
+		{ REPLAYPACKET_WEATHER, sizeof(tWeatherPacket) },
+		{ REPLAYPACKET_ENDOFFRAME, 4 },
+		{ REPLAYPACKET_TIMER, sizeof(tTimerPacket) },
+		{ REPLAYPACKET_BULLET_TRACES, sizeof(tBulletTracePacket) },
+	};
+
+	for (const tPacketSize &packet : aPacketSizes) {
+		if (packet.type == type)
+			return packet.size;
 	}
+	assert(false);
 	return 0;
 }
 #endif

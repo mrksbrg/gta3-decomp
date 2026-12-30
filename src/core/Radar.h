@@ -119,6 +119,15 @@ VALIDATE_SIZE(sRadarTrace, 0x30);
 #define RADAR_HEIGHT (76.0f)
 #endif
 
+// The colour of a blip that is drawn as a shape
+struct CTraceColour
+{
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	uint8 alpha;
+};
+
 class CRadar
 {
 public:
@@ -172,7 +181,7 @@ public:
 	static void DrawRadarMask();
 	static void DrawRadarSection(int32 x, int32 y);
 	static void DrawRadarSprite(uint16 sprite, float x, float y, uint8 alpha);
-	static void DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float angle, int32 alpha);
+	static void DrawRotatingRadarSprite(CSprite2d* sprite, const CVector2D &position, float angle, int32 alpha);
 	static int32 GetActualBlipArrayIndex(int32 i);
 	static int32 GetNewUniqueBlipIndex(int32 i);
 	static uint32 GetRadarTraceColour(uint32 color, bool bright);
@@ -187,8 +196,8 @@ public:
 	static int32 SetEntityBlip(eBlipType type, int32, int32, eBlipDisplay);
 	static void SetRadarMarkerState(int32 i, bool flag);
 	static void ShowRadarMarker(CVector pos, uint32 color, float radius);
-	static void ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha);
-	static void ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode);
+	static void ShowRadarTrace(const CVector2D &position, uint32 size, const CTraceColour &colour);
+	static void ShowRadarTraceWithHeight(const CVector2D &position, uint32 size, const CTraceColour &colour, uint8 mode);
 	static void Shutdown();
 	static void StreamRadarSections(const CVector &posn);
 	static void StreamRadarSections(int32 x, int32 y);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ValueTable.h"
 #include "main.h"
 #include "Pools.h"
 #include "Particle.h"
@@ -614,21 +615,27 @@ BecomeDriver(CPed *ped, CVehicle *veh)
 	}
 }
 
+static const ValueRow<eObjective, bool> KeptObjectives[] = {
+	{ OBJECTIVE_KILL_CHAR_ON_FOOT, true },
+	{ OBJECTIVE_KILL_CHAR_ANY_MEANS, true },
+	{ OBJECTIVE_LEAVE_CAR, true },
+	{ OBJECTIVE_FOLLOW_CAR_IN_CAR, true },
+	{ OBJECTIVE_GOTO_AREA_ANY_MEANS, true },
+	{ OBJECTIVE_GOTO_AREA_ON_FOOT, true },
+	{ OBJECTIVE_RUN_TO_AREA, true },
+};
+
+static bool
+KeepsItsObjective(CPed *ped)
+{
+	return FindValue<eObjective, bool>(KeptObjectives, ped->m_objective, false);
+}
+
 static void
 ForgetObjectiveOfEntering(CPed *ped)
 {
-	switch (ped->m_objective) {
-		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
-		case OBJECTIVE_LEAVE_CAR:
-		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
-		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
-		case OBJECTIVE_GOTO_AREA_ON_FOOT:
-		case OBJECTIVE_RUN_TO_AREA:
-			break;
-		default:
-			ped->SetObjective(OBJECTIVE_NONE);
-	}
+	if (!KeepsItsObjective(ped))
+		ped->SetObjective(OBJECTIVE_NONE);
 }
 
 static void

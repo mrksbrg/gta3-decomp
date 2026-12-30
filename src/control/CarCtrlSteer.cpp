@@ -43,8 +43,8 @@ void CCarCtrl::SteerAIBoatWithPhysics(CBoat* pBoat)
 {
 	if (pBoat->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS_ASTHECROWSWIMS){
 		SteerAIBoatWithPhysicsHeadingForTarget(pBoat,
-			pBoat->AutoPilot.m_vecDestinationCoors.x, pBoat->AutoPilot.m_vecDestinationCoors.y,
-			&pBoat->m_fSteeringLeftRight, &pBoat->m_fAccelerate, &pBoat->m_fBrake);
+			CVector2D(pBoat->AutoPilot.m_vecDestinationCoors.x, pBoat->AutoPilot.m_vecDestinationCoors.y),
+			{ &pBoat->m_fSteeringLeftRight, &pBoat->m_fAccelerate, &pBoat->m_fBrake });
 	}else if (pBoat->AutoPilot.m_nCarMission == MISSION_NONE){
 		pBoat->m_fSteeringLeftRight = 0.0f;
 		pBoat->m_fAccelerate = 0.0f;
@@ -183,7 +183,7 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 	return speedStyleMultiplier;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarControls &controls)
 {
 	CVector2D forward = pVehicle->GetForward();
 	forward.NormaliseSafe();
@@ -202,7 +202,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
 		if (PickNextNodeAccordingStrategy(pVehicle)) {
 			if (GoStraightAtEndOfPath(pVehicle)){
-				ReleaseControls(pSwerve, pAccel, pBrake, pHandbrake);
+				ReleaseControls(controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
 				return;
 			}
 		}
@@ -246,9 +246,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, scalarDistanceToNextNode, tmpWideMultiplier);
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	SetPedalsToReachSpeed(speed, currentForwardSpeed, pAccel, pBrake);
-	*pSwerve = steerAngle;
-	*pHandbrake = false;
+	SetPedalsToReachSpeed(speed, currentForwardSpeed, controls.pAccel, controls.pBrake);
+	*controls.pSwerve = steerAngle;
+	*controls.pHandbrake = false;
 }
 
 static void
@@ -266,40 +266,40 @@ SetPedalsToHeadForTarget(float speedDiff, float *pAccel, float *pBrake, float cu
 	}
 }
 
-void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, const CVector2D &target, const CarControls &controls)
 {
-	*pHandbrake = false;
+	*controls.pHandbrake = false;
 	CVector2D forward = pVehicle->GetForward();
 	forward.NormaliseSafe();
-	float angleToTarget = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
+	float angleToTarget = CGeneral::GetATanOfXY(target.x - pVehicle->GetPosition().x, target.y - pVehicle->GetPosition().y);
 	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
 	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS)
 		angleToTarget = FindAngleToWeaveThroughTraffic(pVehicle, pTarget, angleToTarget, angleForward);
 	float steerAngle = LimitRadianAngle(angleToTarget - angleForward);
 	if (pVehicle->GetMoveSpeed().Magnitude() > MIN_SPEED_TO_APPLY_HANDBRAKE)
 		if (ABS(steerAngle) > MIN_ANGLE_TO_APPLY_HANDBRAKE)
-			*pHandbrake = true;
+			*controls.pHandbrake = true;
 	float maxAngle = FindMaxSteerAngle(pVehicle);
 	steerAngle = Min(maxAngle, Max(-maxAngle, steerAngle));
-	float speedMultiplier = FindSpeedMultiplier(CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y) - angleForward,
+	float speedMultiplier = FindSpeedMultiplier(CGeneral::GetATanOfXY(target.x - pVehicle->GetPosition().x, target.y - pVehicle->GetPosition().y) - angleForward,
 		MIN_ANGLE_FOR_SPEED_LIMITING, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
 	float speedTarget = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
 	float currentSpeed = pVehicle->GetMoveSpeed().Magnitude() * GAME_SPEED_TO_CARAI_SPEED;
 	float speedDiff = speedTarget - currentSpeed;
-	SetPedalsToHeadForTarget(speedDiff, pAccel, pBrake, currentSpeed);
-	*pSwerve = steerAngle;
+	SetPedalsToHeadForTarget(speedDiff, controls.pAccel, controls.pBrake, currentSpeed);
+	*controls.pSwerve = steerAngle;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, const CVector2D &target, const CVector2D &targetSpeed, const CarControls &controls)
 {
-	CVector2D targetPos(targetX, targetY);
-	CVector2D offset(targetSpeedX, targetSpeedY);
+	CVector2D targetPos(target.x, target.y);
+	CVector2D offset(targetSpeed.x, targetSpeed.y);
 	float trajectoryLen = offset.Magnitude();
 	if (trajectoryLen > MAX_SPEED_TO_ACCOUNT_IN_INTERCEPTING)
 		offset *= MAX_SPEED_TO_ACCOUNT_IN_INTERCEPTING / trajectoryLen;
 	targetPos += offset * GAME_SPEED_TO_CARAI_SPEED;
 	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-	SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil, targetPos.x, targetPos.y, pSwerve, pAccel, pBrake, pHandbrake);
+	SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil, CVector2D(targetPos.x, targetPos.y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 	if ((targetPos - pVehicle->GetPosition()).MagnitudeSqr() < SQR(DISTANCE_TO_SWITCH_FROM_BLOCK_TO_STOP))
 		pVehicle->AutoPilot.m_nCarMission = (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_CLOSE) ?
 			MISSION_BLOCKCAR_HANDBRAKESTOP : MISSION_BLOCKPLAYER_HANDBRAKESTOP;
@@ -347,20 +347,20 @@ StopIfTargetStopped(CVehicle *pVehicle, float targetSpeedX, float targetSpeedY)
 	}
 }
 
-void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, const CVector2D &target, const CVector2D &targetSpeed, const CarControls &controls)
 {
-	*pSwerve = 0.0f;
-	*pAccel = 0.0f;
-	*pBrake = 1.0f;
-	*pHandbrake = true;
-	float distanceToTargetSqr = (CVector2D(targetX, targetY) - pVehicle->GetPosition()).MagnitudeSqr();
+	*controls.pSwerve = 0.0f;
+	*controls.pAccel = 0.0f;
+	*controls.pBrake = 1.0f;
+	*controls.pHandbrake = true;
+	float distanceToTargetSqr = (CVector2D(target.x, target.y) - pVehicle->GetPosition()).MagnitudeSqr();
 	if (distanceToTargetSqr > SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
 		pVehicle->AutoPilot.m_nCarMission = (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP) ?
 			MISSION_BLOCKCAR_CLOSE : MISSION_BLOCKPLAYER_CLOSE;
 		return;
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
-		StopIfTargetStopped(pVehicle, targetSpeedX, targetSpeedY);
+		StopIfTargetStopped(pVehicle, targetSpeed.x, targetSpeed.y);
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 #ifdef FIX_BUGS
@@ -374,11 +374,11 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 	}
 }
 
-void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake)
+void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, const CVector2D &target, const BoatControls &controls)
 {
 	CVector2D forward(pBoat->GetForward());
 	forward.NormaliseSafe();
-	CVector2D distanceToTarget = CVector2D(targetX, targetY) - pBoat->GetPosition();
+	CVector2D distanceToTarget = CVector2D(target.x, target.y) - pBoat->GetPosition();
 	float angleToTarget = CGeneral::GetATanOfXY(distanceToTarget.x, distanceToTarget.y);
 	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
 	float angleDiff = LimitRadianAngle(angleToTarget - angleForward);
@@ -387,11 +387,11 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, float target
 	float speedDiff = pBoat->AutoPilot.m_nCruiseSpeed - currentSpeed * 60.0f;
 	if (speedDiff > 0.0f){
 		float accRemaining = speedDiff / pBoat->AutoPilot.m_nCruiseSpeed;
-		*pAccel = (accRemaining > 0.25f) ? 1.0f : 1.0f - (0.25f - accRemaining) * 4.0f;
+		*controls.pAccel = (accRemaining > 0.25f) ? 1.0f : 1.0f - (0.25f - accRemaining) * 4.0f;
 	}else
-		*pAccel = (speedDiff < -5.0f) ? -0.2f : -0.1f;
-	*pBrake = 0.0f;
-	*pSwerve = angleDiff;
+		*controls.pAccel = (speedDiff < -5.0f) ? -0.2f : -0.1f;
+	*controls.pBrake = 0.0f;
+	*controls.pSwerve = angleDiff;
 }
 
 void CCarCtrl::SwitchVehicleToRealPhysics(CVehicle* pVehicle)

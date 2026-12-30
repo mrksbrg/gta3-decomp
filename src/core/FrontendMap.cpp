@@ -105,20 +105,26 @@ CenterMapOnPlayer(void)
 	CMenuManager::fMapCenterY = (-screenSpacePlayer.y) + SCREEN_HEIGHT / 2;
 }
 
+static bool
+IsTileOnScreen(float left, float top)
+{
+	return SCREEN_WIDTH >= left || SCREEN_HEIGHT >= top;
+}
+
 static void
 DrawTopOfMap(CMenuManager *menuManager, float halfTile)
 {
-	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX - CMenuManager::fMapSize || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - CMenuManager::fMapSize) {
+	if (IsTileOnScreen(CMenuManager::fMapCenterX - CMenuManager::fMapSize, CMenuManager::fMapCenterY - CMenuManager::fMapSize)) {
 		CMenuManager::m_aMapSprites[MAPTOP1].Draw(CRect(CMenuManager::fMapCenterX - CMenuManager::fMapSize, CMenuManager::fMapCenterY - CMenuManager::fMapSize,
 			CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY - halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
 	}
 
-	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX - halfTile || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - CMenuManager::fMapSize) {
+	if (IsTileOnScreen(CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY - CMenuManager::fMapSize)) {
 		CMenuManager::m_aMapSprites[MAPTOP2].Draw(CRect(CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY - CMenuManager::fMapSize,
 			CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY - halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
 	}
 
-	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX + halfTile || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - CMenuManager::fMapSize) {
+	if (IsTileOnScreen(CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY - CMenuManager::fMapSize)) {
 		CMenuManager::m_aMapSprites[MAPTOP3].Draw(CRect(CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY - CMenuManager::fMapSize,
 			CMenuManager::fMapCenterX + CMenuManager::fMapSize, CMenuManager::fMapCenterY - halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
 	}
@@ -127,17 +133,17 @@ DrawTopOfMap(CMenuManager *menuManager, float halfTile)
 static void
 DrawMiddleOfMap(CMenuManager *menuManager, float halfTile)
 {
-	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX - CMenuManager::fMapSize || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - halfTile) {
+	if (IsTileOnScreen(CMenuManager::fMapCenterX - CMenuManager::fMapSize, CMenuManager::fMapCenterY - halfTile)) {
 		CMenuManager::m_aMapSprites[MAPMID1].Draw(CRect(CMenuManager::fMapCenterX - CMenuManager::fMapSize, CMenuManager::fMapCenterY - halfTile,
 			CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY + halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
 	}
 
-	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX - halfTile || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - halfTile) {
+	if (IsTileOnScreen(CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY - halfTile)) {
 		CMenuManager::m_aMapSprites[MAPMID2].Draw(CRect(CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY - halfTile,
 			CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY + halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
 	}
 
-	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX + halfTile || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - halfTile) {
+	if (IsTileOnScreen(CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY - halfTile)) {
 		CMenuManager::m_aMapSprites[MAPMID3].Draw(CRect(CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY - halfTile,
 			CMenuManager::fMapCenterX + CMenuManager::fMapSize, CMenuManager::fMapCenterY + halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
 	}
@@ -201,35 +207,47 @@ HasJustEnteredMap(CMenuManager *menu)
 static void
 DrawBottomOfMap(CMenuManager *menu, float halfTile)
 {
-	if (SCREEN_WIDTH >= menu->fMapCenterX - menu->fMapSize || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+	if (IsTileOnScreen(menu->fMapCenterX - menu->fMapSize, menu->fMapCenterY + halfTile)) {
 		menu->m_aMapSprites[MAPBOT1].Draw(CRect(menu->fMapCenterX - menu->fMapSize, menu->fMapCenterY + halfTile,
 			menu->fMapCenterX - halfTile, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
 	}
 
-	if (SCREEN_WIDTH >= menu->fMapCenterX - halfTile || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+	if (IsTileOnScreen(menu->fMapCenterX - halfTile, menu->fMapCenterY + halfTile)) {
 		menu->m_aMapSprites[MAPBOT2].Draw(CRect(menu->fMapCenterX - halfTile, menu->fMapCenterY + halfTile,
 			menu->fMapCenterX + halfTile, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
 	}
 
-	if (SCREEN_WIDTH >= menu->fMapCenterX + halfTile || SCREEN_HEIGHT >= menu->fMapCenterY + halfTile) {
+	if (IsTileOnScreen(menu->fMapCenterX + halfTile, menu->fMapCenterY + halfTile)) {
 		menu->m_aMapSprites[MAPBOT3].Draw(CRect(menu->fMapCenterX + halfTile, menu->fMapCenterY + halfTile,
 			menu->fMapCenterX + menu->fMapSize, menu->fMapCenterY + menu->fMapSize), CRGBA(255, 255, 255, menu->FadeIn(255)));
 	}
 }
 
 void
+CMenuManager::ZoomOutOfMap(const CVector2D &mapCrosshair)
+{
+	if (CPad::GetPad(0)->GetMouseWheelDown())
+		ZOOM(mapCrosshair.x, mapCrosshair.y, false);
+	else
+		ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
+}
+
+void
+CMenuManager::ZoomIntoMap(const CVector2D &mapCrosshair)
+{
+	if (CPad::GetPad(0)->GetMouseWheelUp())
+		ZOOM(mapCrosshair.x, mapCrosshair.y, true);
+	else
+		ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
+}
+
+void
 CMenuManager::ZoomMap(const CVector2D &mapCrosshair)
 {
 	if (IsZoomingOut()) {
-		if (CPad::GetPad(0)->GetMouseWheelDown())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, false);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, false);
+		ZoomOutOfMap(mapCrosshair);
 	} else if (IsZoomingIn()) {
-		if (CPad::GetPad(0)->GetMouseWheelUp())
-			ZOOM(mapCrosshair.x, mapCrosshair.y, true);
-		else
-			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
+		ZoomIntoMap(mapCrosshair);
 	}
 }
 

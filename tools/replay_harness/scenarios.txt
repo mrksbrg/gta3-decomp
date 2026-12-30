@@ -249,3 +249,32 @@ freeroam,car=kuruma,pursuit
 # s132: all lines of the statistics and all names for the player's rank, for many figures.
 freeroam,figures
 # leave out: s132_seed2 s132_seed3
+# s133: rooms for a sound card with EAX, checked and mixed with each other, with the least, the most and other values.
+freeroam,echoes
+# leave out: s133_seed2 s133_seed3
+# s134: what Windows tells the game: every key and every button of a joystick, pressed, held and let go.
+freeroam,input=messages
+# Not among the recordings: the original game crashed once in it, and nobody knows why (README.md).
+# leave out: s134_seed1 s134_seed2 s134_seed3
+# s135: the menu for debugging: all its pages, and numbers of every type up to their ends and round them.
+freeroam,input=debugmenu
+# leave out: s135_seed2 s135_seed3
+# s136: the parts that a menu's pages are made of, filled in many ways and used with keys and mouse.
+freeroam,widgets
+# Not among the recordings: the original game crashed once in it, and nobody knows why (README.md).
+# leave out: s136_seed1 s136_seed2 s136_seed3
+# s137: what the game answers when asked about letters, keys, places, animations, numbers and the police radio.
+freeroam,car=stinger,questions
+# leave out: s137_seed2 s137_seed3
+# s138: rare things that happen to a car: burst tyres, a bomb, a siren, a fire, jumping and flying, all damage, the edge of the world.
+freeroam,mishaps
+# leave out: s138_seed2 s138_seed3
+# s139: Catalina's helicopter on all its paths, police helicopters, aeroplanes that land or are hit.
+freeroam,sky
+# leave out: s139_seed2 s139_seed3
+# s140: a garage of every type in every state, with its door shut, half open and open.
+freeroam,garagekinds
+# leave out: s140_seed2 s140_seed3
+# s141: the same with the player in an ice-cream van.
+freeroam,car=mrwhoop,garagekinds
+# leave out: s141_seed2 s141_seed3

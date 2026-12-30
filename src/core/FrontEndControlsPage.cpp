@@ -250,6 +250,15 @@ CMenuPage::DrawNormal(float x, float y)
 			m_controls[i]->DrawNormal(x, y);
 }
 
+static void
+MoveCursorToNext(CMenuPage *page)
+{
+	if(page->m_cursor == page->m_numControls-1)
+		page->m_cursor = 0;
+	else
+		page->m_cursor++;
+}
+
 void
 CMenuPage::ActivatePage(void)
 {
@@ -260,10 +269,7 @@ CMenuPage::ActivatePage(void)
 		m_pCurrentControl = m_controls[m_cursor];
 		if(m_pCurrentControl->GoFirst())
 			return;
-		if(m_cursor == m_numControls-1)
-			m_cursor = 0;
-		else
-			m_cursor++;
+		MoveCursorToNext(this);
 	}
 }
 
@@ -313,10 +319,7 @@ SelectNextControl(CMenuPage *page)
 		return;
 	page->m_pCurrentControl->DeactivateMenu();
 	do{
-		if(page->m_cursor == page->m_numControls-1)
-			page->m_cursor = 0;
-		else
-			page->m_cursor++;
+		MoveCursorToNext(page);
 		page->m_pCurrentControl = page->m_controls[page->m_cursor];
 	}while(!page->m_pCurrentControl->GoFirst());
 }
@@ -379,46 +382,40 @@ MoveToLinkedControl(CMenuPageAnyMove *page, int move)
 	return true;
 }
 
+static bool
+MoveAlongTab(CMenuPageAnyMove *page, int8 FEC_MOVETAB::*direction)
+{
+	if(page->m_pCurrentControl == nil)
+		return true;
+	page->m_pCurrentControl->DeactivateMenu();
+	int move = page->m_moveTab[page->m_cursor].*direction;
+	return MoveToLinkedControl(page, move);
+}
+
 void
 CMenuPageAnyMove::GoUpMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	int move = m_moveTab[m_cursor].up;
-	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
+	if(!MoveAlongTab(this, &FEC_MOVETAB::up))	// BUG: no else in original code
 		CMenuPage::GoUpMenuOnPage();
 }
 
 void
 CMenuPageAnyMove::GoDownMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	int move = m_moveTab[m_cursor].down;
-	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
+	if(!MoveAlongTab(this, &FEC_MOVETAB::down))	// BUG: no else in original code
 		CMenuPage::GoDownMenuOnPage();
 }
 
 void
 CMenuPageAnyMove::GoLeftMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	int move = m_moveTab[m_cursor].left;
-	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
+	if(!MoveAlongTab(this, &FEC_MOVETAB::left))	// BUG: no else in original code
 		CMenuPage::GoLeftMenuOnPage();
 }
 
 void
 CMenuPageAnyMove::GoRightMenuOnPage(void)
 {
-	if(m_pCurrentControl == nil)
-		return;
-	m_pCurrentControl->DeactivateMenu();
-	int move = m_moveTab[m_cursor].right;
-	if(!MoveToLinkedControl(this, move))	// BUG: no else in original code
+	if(!MoveAlongTab(this, &FEC_MOVETAB::right))	// BUG: no else in original code
 		CMenuPage::GoRightMenuOnPage();
 }

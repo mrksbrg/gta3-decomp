@@ -45,10 +45,7 @@ static CVector gCranePickup, gCraneDropoff;
 static void
 RemoveCraneCar(void)
 {
-	if(gCraneCar == nil)
-		return;
-	CWorld::Remove(gCraneCar);
-	delete gCraneCar; // its reference makes gCraneCar nil
+	RemoveCar(gCraneCar);
 }
 
 static bool
@@ -61,6 +58,25 @@ FindGroundBelowHook(const CVector &crane, float dist, float angle, CVector &pos)
 	return found && !(CWaterLevel::GetWaterLevelNoWaves(pos.x, pos.y, pos.z, &water) && water > pos.z);
 }
 
+static bool
+AreCranePlaces(const CVector &pos, float dist, float angle)
+{
+	return FindGroundBelowHook(pos, dist, angle, gCranePickup) && FindGroundBelowHook(pos, dist, angle + 0.45f, gCraneDropoff) &&
+		Abs(gCranePickup.z - gCraneDropoff.z) <= 1.0f;
+}
+
+static bool
+HasRoomForCar(void)
+{
+	RemoveCraneCar();
+	gCraneCar = SpawnParkedCar(MI_KURUMA, gCranePickup);
+	if(gCraneCar == nil)
+		return false;
+	gCraneCar->RegisterReference((CEntity**)&gCraneCar);
+	RemoveCraneCar();
+	return true;
+}
+
 // a place to take a car from and one beside it to put it down
 static bool
 FindCranePlaces(int32 crane)
@@ -68,17 +84,8 @@ FindCranePlaces(int32 crane)
 	CVector pos = CCranes::aCranes[crane].m_pCraneEntity->GetPosition();
 	for(int32 i = 0; i < 96; i++){
 		float dist = 14.0f + 4.0f*(i / 32), angle = i % 32 * (TWOPI/32.0f);
-		if(!FindGroundBelowHook(pos, dist, angle, gCranePickup) || !FindGroundBelowHook(pos, dist, angle + 0.45f, gCraneDropoff))
-			continue;
-		if(Abs(gCranePickup.z - gCraneDropoff.z) > 1.0f)
-			continue;
-		RemoveCraneCar();
-		gCraneCar = SpawnParkedCar(MI_KURUMA, gCranePickup);
-		if(gCraneCar == nil)
-			continue;
-		gCraneCar->RegisterReference((CEntity**)&gCraneCar);
-		RemoveCraneCar();
-		return true;
+		if(AreCranePlaces(pos, dist, angle) && HasRoomForCar())
+			return true;
 	}
 	return false;
 }
@@ -121,36 +128,54 @@ StartCraneJob(const CraneJob &job)
 	return true;
 }
 
+// the way to where the car goes takes a minute; only its last part is played
+static void
+SkipWayOfCrane(CCrane &crane)
+{
+	crane.m_fHookAngle = crane.m_fDropoffAngle - 0.03f;
+	crane.m_fHookOffset = crane.m_fDropoffDistance - 0.4f;
+	crane.m_fHookHeight = crane.GetHeightToDropoff() + 0.5f;
+}
+
+// true if it happens now
+static bool
+DisturbCrane(const CCrane &crane, int32 what)
+{
+	bool lifts = crane.m_nCraneState == CCrane::LIFTING_TARGET;
+	CVector at = crane.m_pCraneEntity->GetPosition();
+	switch(what){
+	case CRANE_MOVED:
+		if(crane.m_nCraneState != CCrane::GOING_TOWARDS_TARGET)
+			return false;
+		gCraneCar->SetMoveSpeed(0.1f, 0.0f, 0.0f);
+		return true;
+	case CRANE_DRIVEN:
+		if(lifts)
+			gCraneCar->SetUpDriver();
+		return lifts;
+	case CRANE_STOPS:
+		if(lifts)
+			CCranes::DeActivateCrane(at.x, at.y);
+		return lifts;
+	}
+	return false;
+}
+
 static void
 GoOnWithCraneJob(const CraneJob &job, int32 frame)
 {
 	CCrane &crane = CCranes::aCranes[gCrane];
-	bool lifts = crane.m_nCraneState == CCrane::LIFTING_TARGET;
 	static bool done;
 	static int32 lifted;
 	if(frame == 1){
 		done = false;
 		lifted = 0;
 	}
-	if(job.what == CRANE_TAKES && lifts && ++lifted == 20){
-		// the way to where the car goes takes a minute; only its last part is played
-		crane.m_fHookAngle = crane.m_fDropoffAngle - 0.03f;
-		crane.m_fHookOffset = crane.m_fDropoffDistance - 0.4f;
-		crane.m_fHookHeight = crane.GetHeightToDropoff() + 0.5f;
-	}
-	if(done || gCraneCar == nil)
-		return;
-	if(job.what == CRANE_MOVED && crane.m_nCraneState == CCrane::GOING_TOWARDS_TARGET){
-		gCraneCar->SetMoveSpeed(0.1f, 0.0f, 0.0f);
-		done = true;
-	}else if(job.what == CRANE_DRIVEN && lifts){
-		gCraneCar->SetUpDriver();
-		done = true;
-	}else if(job.what == CRANE_STOPS && lifts){
-		CVector at = crane.m_pCraneEntity->GetPosition();
-		CCranes::DeActivateCrane(at.x, at.y);
-		done = true;
-	}
+	bool takes = job.what == CRANE_TAKES && crane.m_nCraneState == CCrane::LIFTING_TARGET;
+	if(takes && ++lifted == 20)
+		SkipWayOfCrane(crane);
+	if(!done && gCraneCar)
+		done = DisturbCrane(crane, job.what);
 }
 
 static void
@@ -168,36 +193,44 @@ HashCrane(void)
 	gYardHash.I32(CCranes::IsThisCarBeingTargettedByAnyCrane(gCraneCar));
 }
 
+static void
+WriteCraneJobEnd(int32 no, int32 highest)
+{
+	const CCrane &crane = CCranes::aCranes[gCrane];
+	if(gTrace)
+		fprintf(gTrace, "# crane job %d ends at frame %d: state %d at most %d, %d cars, army %x, message %.8s\n", no, gFrame,
+			crane.m_nCraneState, highest, crane.m_nVehiclesCollected, CCranes::CarsCollectedMilitaryCrane, CGarages::MessageIDString);
+}
+
+static void
+DoCraneJob(int32 frame)
+{
+	static int32 no, start, highest;
+	if(frame == start + aCraneJobs[no % ARRAY_SIZE(aCraneJobs)].frames){
+		WriteCraneJobEnd(no, highest);
+		start = frame;
+		no++;
+	}
+	const CraneJob &job = aCraneJobs[no % ARRAY_SIZE(aCraneJobs)];
+	if(frame == start){
+		highest = 0;
+		WriteTurn("crane job", no, StartCraneJob(job));
+	}else
+		GoOnWithCraneJob(job, frame - start);
+	highest = Max(highest, (int32)CCranes::aCranes[gCrane].m_nCraneState);
+	HashCrane();
+}
+
 void
 UpdateCraneJobs(void)
 {
-	static int32 no, start, highest;
 	int32 frame = ViewFrame();
 	if(frame < 0 || FindPlayerPed() == nil)
 		return;
-	if(frame == 0 && !FindCraneToWorkWith() && gTrace)
-		fprintf(gTrace, "# scene: FAILED, no crane has room for a car\n");
-	if(gCrane < 0)
-		return;
-	const CraneJob *job = &aCraneJobs[no % ARRAY_SIZE(aCraneJobs)];
-	if(frame == start + job->frames){
-		if(gTrace)
-			fprintf(gTrace, "# crane job %d ends at frame %d: state %d at most %d, %d cars, army %x, message %.8s\n", no, gFrame,
-				CCranes::aCranes[gCrane].m_nCraneState, highest, CCranes::aCranes[gCrane].m_nVehiclesCollected,
-				CCranes::CarsCollectedMilitaryCrane, CGarages::MessageIDString);
-		start = frame;
-		no++;
-		job = &aCraneJobs[no % ARRAY_SIZE(aCraneJobs)];
-	}
-	if(frame == start){
-		highest = 0;
-		bool ok = StartCraneJob(*job);
-		if(gTrace)
-			fprintf(gTrace, "# crane job %d at frame %d: %s\n", no, gFrame, ok ? "ok" : "no room");
-	}else
-		GoOnWithCraneJob(*job, frame - start);
-	highest = Max(highest, (int32)CCranes::aCranes[gCrane].m_nCraneState);
-	HashCrane();
+	if(frame == 0 && !FindCraneToWorkWith())
+		SceneFailed("no crane has room for a car");
+	if(gCrane >= 0)
+		DoCraneJob(frame);
 }
 
 // ---------------------------------------------------------------------------
@@ -336,46 +369,81 @@ LoadFindModels(void)
 	CStreaming::LoadAllRequestedModels(false);
 }
 
-void
-UpdateFinds(void)
+static void
+KeepWhole(CPlayerPed *player)
 {
-	int32 frame = ViewFrame(), turn = frame / FIND_FRAMES;
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->DyingOrDead())
-		return;
-	if(frame == 0){
-		LoadFindModels();
-		if(!FindDeepWater(player->GetPosition(), gFindSea) && gTrace)
-			fprintf(gTrace, "# scene: FAILED, no deep water near the player\n");
-	}
-	const Find &find = FindOfTurn(turn);
-	if(frame == FIND_FRAMES*NUM_FINDS)
-		ScenarioCar("kuruma"); // the second time in a car
 	CVehicle *vehicle = FindPlayerVehicle();
 	if(vehicle){
 		vehicle->m_fHealth = 1000.0f;
 		vehicle->bExplosionProof = true;
 	}
 	player->bExplosionProof = true;
-	frame %= FIND_FRAMES;
-	if(frame == 0){
+}
+
+static void
+PrepareFinds(CPlayerPed *player)
+{
+	LoadFindModels();
+	if(!FindDeepWater(player->GetPosition(), gFindSea))
+		SceneFailed("no deep water near the player");
+}
+
+static void
+LetFindComeBack(CPickup &pickup)
+{
+	pickup.m_nTimer = 0;
+	pickup.m_vecPos.x += 11.0f; // far enough from the player to come back
+}
+
+static void
+MoveFind(const Find &find, CPlayerPed *player, int32 frame)
+{
+	switch(frame){
+	case 0:
 		CPickups::bPickUpcamActivated = false;
 		PrepareForFind(find, player);
 		PlaceFind(find, PlaceOfFind(find, player, 6.0f));
-	}else if(frame == FIND_TAKEN && !(find.how & FIND_LATE))
-		PlaceFind(find, PlaceOfFind(find, player, 0.0f));
-	else if(frame == FIND_TAKEN && gFindSlot >= 0)
-		CPickups::aPickUps[gFindSlot].m_nTimer = 0;
-	else if(frame == FIND_BACK && gFindSlot >= 0 && find.how & FIND_COMES_BACK){
-		CPickup &pickup = CPickups::aPickUps[gFindSlot];
-		pickup.m_nTimer = 0;
-		pickup.m_vecPos.x += 11.0f; // far enough from the player to come back
+		break;
+	case FIND_TAKEN:
+		if(!(find.how & FIND_LATE))
+			PlaceFind(find, PlaceOfFind(find, player, 0.0f));
+		else if(gFindSlot >= 0)
+			CPickups::aPickUps[gFindSlot].m_nTimer = 0;
+		break;
+	case FIND_BACK:
+		if(gFindSlot >= 0 && find.how & FIND_COMES_BACK)
+			LetFindComeBack(CPickups::aPickUps[gFindSlot]);
+		break;
 	}
-	HashFind(player);
-	if(gTrace && frame == FIND_FRAMES - 1)
+}
+
+static void
+WriteFind(const Find &find, CPlayerPed *player, int32 turn)
+{
+	if(gTrace)
 		fprintf(gTrace, "# find %d of model %d, type %d at frame %d: now type %d, money %d, health %.1f, armour %.1f, message %.8s\n", turn, find.model,
 			find.type, gFrame, gFindSlot < 0 ? -1 : CPickups::aPickUps[gFindSlot].m_eType, CWorld::Players[CWorld::PlayerInFocus].m_nMoney,
 			player->m_fHealth, player->m_fArmour, CGarages::MessageIDString);
+}
+
+void
+UpdateFinds(void)
+{
+	int32 frame = ViewFrame(), turn = frame / FIND_FRAMES;
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil)
+		return;
+	if(frame == 0)
+		PrepareFinds(player);
+	const Find &find = FindOfTurn(turn);
+	if(frame == FIND_FRAMES*NUM_FINDS)
+		ScenarioCar("kuruma"); // the second time in a car
+	KeepWhole(player);
+	frame %= FIND_FRAMES;
+	MoveFind(find, player, frame);
+	HashFind(player);
+	if(frame == FIND_FRAMES - 1)
+		WriteFind(find, player, turn);
 }
 
 // ---------------------------------------------------------------------------
@@ -433,21 +501,33 @@ bool gPursuit;
 static CVehicle *gDutyCar, *gDutyTarget;
 
 static void
-RemoveDutyCar(CVehicle *&car)
+RemovePedsIn(CVehicle *car)
 {
-	if(car == nil)
-		return;
 	for(int32 i = -1; i < car->m_nNumMaxPassengers; i++){
 		CPed *ped = i < 0 ? car->pDriver : car->pPassengers[i];
 		if(ped && !ped->IsPlayer())
 			ped->FlagToDestroyWhenNextProcessed();
 	}
-	if(FindPlayerVehicle() == car || car->m_nNumGettingIn != 0 || car->m_nGettingInFlags != 0 || car->m_nGettingOutFlags != 0){
-		car = nil; // somebody is busy with it
+}
+
+static bool
+IsSomebodyBusyWith(CVehicle *car)
+{
+	int32 atDoors = car->m_nNumGettingIn | car->m_nGettingInFlags | car->m_nGettingOutFlags;
+	return FindPlayerVehicle() == car || atDoors != 0;
+}
+
+static void
+RemoveDutyCar(CVehicle *&car)
+{
+	if(car == nil)
+		return;
+	RemovePedsIn(car);
+	if(IsSomebodyBusyWith(car)){
+		car = nil;
 		return;
 	}
-	CWorld::Remove(car);
-	delete car; // its reference makes the pointer nil
+	RemoveCar(car);
 }
 
 static CVehicle*
@@ -497,10 +577,33 @@ CallToDuty(const Duty &duty, CVehicle *car)
 }
 
 static bool
+IsMissionBetween(const Duty &duty, int32 first, int32 last)
+{
+	return duty.mission >= first && duty.mission <= last;
+}
+
+static void
+SetDutyTarget(const Duty &duty, CVehicle *car, int32 turn)
+{
+	car->AutoPilot.m_pTargetCar = nil;
+	if(!IsMissionBetween(duty, MISSION_RAMCAR_FARAWAY, MISSION_BLOCKCAR_CLOSE) || duty.how & DUTY_NO_TARGET)
+		return;
+	// a police car hunts the player's car, if there is one
+	CVehicle *target = car->bIsLawEnforcer ? FindPlayerVehicle() : nil;
+	if(target == nil){
+		KeepDutyCar(gDutyTarget, FindRoomForDuty(MI_TAXI, 6.0f, turn + 7));
+		target = gDutyTarget;
+	}
+	car->AutoPilot.m_pTargetCar = target;
+	if(target)
+		target->RegisterReference((CEntity**)&car->AutoPilot.m_pTargetCar);
+}
+
+static bool
 StartDuty(const Duty &duty, int32 turn, CPlayerPed *player)
 {
 	PrepareForDuty(duty, player);
-	bool toPlace = duty.mission >= MISSION_GOTOCOORDS && duty.mission <= MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+	bool toPlace = IsMissionBetween(duty, MISSION_GOTOCOORDS, MISSION_GOTO_COORDS_STRAIGHT_ACCURATE);
 	KeepDutyCar(gDutyCar, FindRoomForDuty(duty.model, toPlace ? 12.0f : duty.dist, turn));
 	if(gDutyCar == nil)
 		return false;
@@ -516,18 +619,7 @@ StartDuty(const Duty &duty, int32 turn, CPlayerPed *player)
 	car->AutoPilot.m_nCruiseSpeed = duty.how & DUTY_STOPS ? 0 : 15;
 	car->AutoPilot.m_bIgnorePathfinding = !!(duty.how & DUTY_STRAIGHT);
 	car->AutoPilot.m_vecDestinationCoors = car->GetPosition() + car->GetForward()*duty.dist;
-	if(duty.mission >= MISSION_RAMCAR_FARAWAY && duty.mission <= MISSION_BLOCKCAR_CLOSE && !(duty.how & DUTY_NO_TARGET)){
-		// a police car hunts the player's car, if there is one
-		CVehicle *target = car->bIsLawEnforcer ? FindPlayerVehicle() : nil;
-		if(target == nil){
-			KeepDutyCar(gDutyTarget, FindRoomForDuty(MI_TAXI, 6.0f, turn + 7));
-			target = gDutyTarget;
-		}
-		car->AutoPilot.m_pTargetCar = target;
-		if(target)
-			target->RegisterReference((CEntity**)&car->AutoPilot.m_pTargetCar);
-	}else
-		car->AutoPilot.m_pTargetCar = nil;
+	SetDutyTarget(duty, car, turn);
 	CallToDuty(duty, car);
 	return true;
 }
@@ -548,34 +640,43 @@ HashDuty(void)
 	gYardHash.Vec(gDutyCar->GetPosition());
 }
 
+static void
+LoadDutyPeds(void)
+{
+	CStreaming::RequestModel(MI_COP, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+}
+
+static void
+WriteDuty(const Duty &duty, int32 turn)
+{
+	if(gTrace && gDutyCar)
+		fprintf(gTrace, "# pursuit %d at frame %d: mission %d is %d, action %d, siren %d, %.1f from the player\n", turn, gFrame, duty.mission,
+			gDutyCar->AutoPilot.m_nCarMission, gDutyCar->AutoPilot.m_nTempAction, gDutyCar->m_bSirenOrAlarm,
+			(gDutyCar->GetPosition() - FindPlayerCoors()).Magnitude());
+}
+
 void
 UpdatePursuit(void)
 {
 	int32 frame = ViewFrame(), turn = frame / DUTY_FRAMES;
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->DyingOrDead())
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil)
 		return;
 	player->m_fHealth = 100.0f;
 	if(FindPlayerVehicle())
 		FindPlayerVehicle()->m_fHealth = 1000.0f;
-	if(frame == 0){
-		CStreaming::RequestModel(MI_COP, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::LoadAllRequestedModels(false);
-	}
+	if(frame == 0)
+		LoadDutyPeds();
 	const Duty &duty = aDuties[turn % ARRAY_SIZE(aDuties)];
 	frame %= DUTY_FRAMES;
-	if(frame == 0){
-		bool ok = StartDuty(duty, turn, player);
-		if(gTrace && !ok)
-			fprintf(gTrace, "# pursuit %d at frame %d: no room\n", turn, gFrame);
-	}
+	if(frame == 0 && !StartDuty(duty, turn, player))
+		WriteNoRoom("pursuit", turn);
 	HashDuty();
-	if(gTrace && gDutyCar && frame == DUTY_FRAMES - 1)
-		fprintf(gTrace, "# pursuit %d at frame %d: mission %d is %d, action %d, siren %d, %.1f from the player\n", turn, gFrame, duty.mission,
-			gDutyCar->AutoPilot.m_nCarMission, gDutyCar->AutoPilot.m_nTempAction, gDutyCar->m_bSirenOrAlarm,
-			(gDutyCar->GetPosition() - FindPlayerCoors()).Magnitude());
+	if(frame == DUTY_FRAMES - 1)
+		WriteDuty(duty, turn);
 }
 
 // ---------------------------------------------------------------------------
@@ -668,71 +769,111 @@ RemovePedsOf(CPed **peds, int32 num)
 	}
 }
 
+struct MedicCase { int32 victims, medics; bool ambulance, threat, fire; };
+
+static const MedicCase aMedicCases[] = {
+	{ 1, 3, false, false, false },
+	{ 2, 2, false, false, false },
+	{ 0, 2, true, false, false },
+	{ 0, 2, false, true, false },
+	{ 0, 2, false, true, false },
+	{ 1, 2, false, false, true }
+};
+
+static void
+PlaceVictim(CPlayerPed *player, int32 turn, int32 i)
+{
+	KeepPed(gVictims[i], SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 6.0f + 4.0f*i, turn*1.1f + i)));
+	if(gVictims[i])
+		gVictims[i]->InflictDamage(player, WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
+}
+
+static void
+PlaceAmbulance(int32 turn)
+{
+	for(int32 i = 0; i < 5 && gDutyCar == nil; i++)
+		KeepDutyCar(gDutyCar, FindRoomForDuty(MI_AMBULAN, 9.0f + 5.0f*i, turn));
+}
+
+static void
+PlaceMedic(CPlayerPed *player, int32 turn, int32 i, bool threat)
+{
+	KeepPed(gMedicPeds[i], SpawnPed(PEDTYPE_EMERGENCY, MI_MEDIC, gDutyCar ? gDutyCar->GetPosition() + gDutyCar->GetRight()*(-6.0f - i) :
+		PlaceAround(player, 7.0f + i, turn*1.1f + 0.6f + i*0.4f)));
+	CPed *medic = gMedicPeds[i];
+	if(medic == nil)
+		return;
+	if(threat)
+		medic->m_fearFlags |= PED_FLAG_PLAYER1;
+	if(gDutyCar){
+		medic->m_pMyVehicle = gDutyCar;
+		gDutyCar->RegisterReference((CEntity**)&medic->m_pMyVehicle);
+	}
+}
+
 static void
 PlaceMedics(CPlayerPed *player, int32 turn)
 {
 	// 0 one victim, 1 two victims, 2 an ambulance and nobody hurt, 3 and 4 the player threatens them, 5 a victim who burns
-	int32 what = turn % 6;
+	int32 what = turn % ARRAY_SIZE(aMedicCases);
+	const MedicCase &c = aMedicCases[what];
 	RemovePedsOf(gVictims, ARRAY_SIZE(gVictims));
 	RemovePedsOf(gMedicPeds, ARRAY_SIZE(gMedicPeds));
 	RemoveDutyCar(gDutyCar);
 	ScenarioWeapon(what == 3 ? "bat" : "uzi");
-	for(int32 i = 0; i < (what == 1 ? 2 : what == 0 || what == 5 ? 1 : 0); i++){
-		KeepPed(gVictims[i], SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 6.0f + 4.0f*i, turn*1.1f + i)));
-		if(gVictims[i])
-			gVictims[i]->InflictDamage(player, WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
-	}
-	for(int32 i = 0; what == 2 && i < 5 && gDutyCar == nil; i++)
-		KeepDutyCar(gDutyCar, FindRoomForDuty(MI_AMBULAN, 9.0f + 5.0f*i, turn));
-	for(int32 i = 0; i < (what == 0 ? 3 : 2); i++){
-		KeepPed(gMedicPeds[i], SpawnPed(PEDTYPE_EMERGENCY, MI_MEDIC, gDutyCar ? gDutyCar->GetPosition() + gDutyCar->GetRight()*(-6.0f - i) :
-			PlaceAround(player, 7.0f + i, turn*1.1f + 0.6f + i*0.4f)));
-		CPed *medic = gMedicPeds[i];
-		if(medic == nil)
-			continue;
-		if(what == 3 || what == 4)
-			medic->m_fearFlags |= PED_FLAG_PLAYER1;
-		if(gDutyCar){
-			medic->m_pMyVehicle = gDutyCar;
-			gDutyCar->RegisterReference((CEntity**)&medic->m_pMyVehicle);
-		}
-	}
-	if(what == 5 && gVictims[0])
+	int32 i;
+	for(i = 0; i < c.victims; i++)
+		PlaceVictim(player, turn, i);
+	if(c.ambulance)
+		PlaceAmbulance(turn);
+	for(i = 0; i < c.medics; i++)
+		PlaceMedic(player, turn, i, c.threat);
+	if(c.fire && gVictims[0])
 		gFireManager.StartFire(gVictims[0], player, 0.8f, false);
+}
+
+static void
+ReportVictims(void)
+{
+	for(int32 i = 0; i < ARRAY_SIZE(gVictims); i++)
+		if(gVictims[i])
+			gAccidentManager.ReportAccident(gVictims[i]);
+	if(gTrace)
+		fprintf(gTrace, "# medics at frame %d: ambulance %d, %d accidents, first victim %d, health %.1f\n", gFrame, gDutyCar != nil, gAccidentManager.CountActiveAccidents(),
+			gVictims[0] ? gVictims[0]->m_nPedState : -1, gVictims[0] ? gVictims[0]->m_fHealth : 0.0f);
+}
+
+static void
+HashMedic(int32 i, int32 frame)
+{
+	CEmergencyPed *medic = (CEmergencyPed*)gMedicPeds[i];
+	if(medic == nil)
+		return;
+	gYardHash.I32(medic->m_nPedState);
+	gYardHash.I32(medic->m_nEmergencyPedState);
+	gYardHash.I32(medic->m_objective);
+	gYardHash.Vec(medic->GetPosition());
+	if(gTrace && frame % 60 == 59)
+		fprintf(gTrace, "# medic %d of case %d at frame %d: state %d, %d, objective %d, in a car %d\n", i, frame / MEDIC_FRAMES % (int32)ARRAY_SIZE(aMedicCases), gFrame,
+			medic->m_nPedState, medic->m_nEmergencyPedState, medic->m_objective, medic->bInVehicle);
 }
 
 void
 UpdateMedics(void)
 {
-	int32 frame = ViewFrame(), turn = frame / MEDIC_FRAMES;
-	CPlayerPed *player = FindPlayerPed();
-	if(frame < 0 || player == nil || player->bInVehicle || player->DyingOrDead())
+	int32 frame = ViewFrame(), i;
+	CPlayerPed *player = LivingPlayer();
+	if(player == nil || player->bInVehicle)
 		return;
 	player->m_fHealth = 100.0f;
 	player->SetWantedLevel(0);
 	if(frame % MEDIC_FRAMES == 0)
-		PlaceMedics(player, turn);
-	if(frame % MEDIC_FRAMES == 45){
-		for(int32 i = 0; i < ARRAY_SIZE(gVictims); i++)
-			if(gVictims[i])
-				gAccidentManager.ReportAccident(gVictims[i]);
-		if(gTrace)
-			fprintf(gTrace, "# medics at frame %d: ambulance %d, %d accidents, first victim %d, health %.1f\n", gFrame, gDutyCar != nil, gAccidentManager.CountActiveAccidents(),
-				gVictims[0] ? gVictims[0]->m_nPedState : -1, gVictims[0] ? gVictims[0]->m_fHealth : 0.0f);
-	}
-	for(int32 i = 0; i < ARRAY_SIZE(gMedicPeds); i++){
-		CEmergencyPed *medic = (CEmergencyPed*)gMedicPeds[i];
-		if(medic == nil)
-			continue;
-		gYardHash.I32(medic->m_nPedState);
-		gYardHash.I32(medic->m_nEmergencyPedState);
-		gYardHash.I32(medic->m_objective);
-		gYardHash.Vec(medic->GetPosition());
-		if(gTrace && frame % 60 == 59)
-			fprintf(gTrace, "# medic %d of case %d at frame %d: state %d, %d, objective %d, in a car %d\n", i, turn % 6, gFrame, medic->m_nPedState,
-				medic->m_nEmergencyPedState, medic->m_objective, medic->bInVehicle);
-	}
-	for(int32 i = 0; i < ARRAY_SIZE(gVictims); i++)
+		PlaceMedics(player, frame / MEDIC_FRAMES);
+	if(frame % MEDIC_FRAMES == 45)
+		ReportVictims();
+	for(i = 0; i < ARRAY_SIZE(gMedicPeds); i++)
+		HashMedic(i, frame);
+	for(i = 0; i < ARRAY_SIZE(gVictims); i++)
 		if(gVictims[i])
 			gYardHash.F(gVictims[i]->m_fHealth);
 }

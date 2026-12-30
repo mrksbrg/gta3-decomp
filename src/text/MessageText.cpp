@@ -104,13 +104,14 @@ HasSameMiddleNumbers(int32 n4, int32 n5, int32 i)
 }
 
 void
-CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
+CMessages::AddToPreviousBriefArray(wchar *text, const CBriefNumbers &numbers, wchar *string)
 {
 	int32 i = 0;
 	for (i = 0; i < NUMPREVIOUSBRIEFS && PreviousBriefs[i].m_pText != nil; i++) {
-		if (HasSameFirstNumbers(n1, n2, n3, i)
-			&& HasSameMiddleNumbers(n4, n5, i)
-			&& HasSameTextAndLastNumber(text, n6, string, i))
+		if (!HasSameFirstNumbers(numbers.n1, numbers.n2, numbers.n3, i))
+			continue;
+		if (HasSameMiddleNumbers(numbers.n4, numbers.n5, i)
+			&& HasSameTextAndLastNumber(text, numbers.n6, string, i))
 			return;
 	}
 
@@ -118,11 +119,11 @@ CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, in
 		MovePreviousBriefs(i);
 	}
 	PreviousBriefs[0].m_pText = text;
-	PreviousBriefs[0].m_nNumber[0] = n1;
-	PreviousBriefs[0].m_nNumber[1] = n2;
-	PreviousBriefs[0].m_nNumber[2] = n3;
-	PreviousBriefs[0].m_nNumber[3] = n4;
-	PreviousBriefs[0].m_nNumber[4] = n5;
-	PreviousBriefs[0].m_nNumber[5] = n6;
+	PreviousBriefs[0].m_nNumber[0] = numbers.n1;
+	PreviousBriefs[0].m_nNumber[1] = numbers.n2;
+	PreviousBriefs[0].m_nNumber[2] = numbers.n3;
+	PreviousBriefs[0].m_nNumber[3] = numbers.n4;
+	PreviousBriefs[0].m_nNumber[4] = numbers.n5;
+	PreviousBriefs[0].m_nNumber[5] = numbers.n6;
 	PreviousBriefs[0].m_pString = string;
 }

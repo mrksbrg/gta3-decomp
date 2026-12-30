@@ -141,6 +141,22 @@ SetPedSpheres()
 	CTempColModels::ms_colModelPed1.boundingBox.Set(CVector(-0.35f, -0.35f, -1.0f), CVector(0.35f, 0.35f, 0.9f));
 }
 
+static void
+SetBumperSpheres()
+{
+	SetRadius(s_aBumperSpheres, ARRAY_SIZE(s_aBumperSpheres), 0.15f);
+
+	s_aBumperSpheres[0].center = CVector(0.85f, -0.05f, 0.0f);
+	s_aBumperSpheres[1].center = CVector(0.4f, 0.05f, 0.0f);
+	s_aBumperSpheres[2].center = CVector(-0.4f, 0.05f, 0.0f);
+	s_aBumperSpheres[3].center = CVector(-0.85f, -0.05f, 0.0f);
+
+	SetSurface(s_aBumperSpheres, ARRAY_SIZE(s_aBumperSpheres), SURFACE_CAR_PANEL);
+
+	CTempColModels::ms_colModelBumper1.boundingSphere.Set(2.2f, CVector(0.0f, -0.6f, 0.0f));
+	CTempColModels::ms_colModelBumper1.boundingBox.Set(CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -197,17 +213,7 @@ CTempColModels::Initialise(void)
 
 	// Bumper Spheres
 
-	SetRadius(s_aBumperSpheres, ARRAY_SIZE(s_aBumperSpheres), 0.15f);
-
-	s_aBumperSpheres[0].center = CVector(0.85f, -0.05f, 0.0f);
-	s_aBumperSpheres[1].center = CVector(0.4f, 0.05f, 0.0f);
-	s_aBumperSpheres[2].center = CVector(-0.4f, 0.05f, 0.0f);
-	s_aBumperSpheres[3].center = CVector(-0.85f, -0.05f, 0.0f);
-
-	SetSurface(s_aBumperSpheres, ARRAY_SIZE(s_aBumperSpheres), SURFACE_CAR_PANEL);
-
-	ms_colModelBumper1.boundingSphere.Set(2.2f, CVector(0.0f, -0.6f, 0.0f));
-	ms_colModelBumper1.boundingBox.Set(CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
+	SetBumperSpheres();
 
 	SET_COLMODEL_SPHERES(ms_colModelBumper1, s_aBumperSpheres);
 

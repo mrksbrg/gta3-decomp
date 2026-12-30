@@ -257,6 +257,87 @@ extern int32 gScenarioFrame;
 extern int8 gIslands;
 extern FILE *gTrace;
 extern int32 gFrame;
+
+// the player, if on foot; with a number only in every such frame
+inline CPlayerPed*
+PlayerOnFoot(int32 every = 1)
+{
+	CPlayerPed *player = FindPlayerPed();
+	return player && !player->bInVehicle && gFrame % every == 0 ? player : nil;
+}
+
+int32 ViewFrame(void); // how many frames ago the scenario began
+
+// the player, if alive and past the first frames
+inline CPlayerPed*
+LivingPlayer(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	return player && ViewFrame() >= 0 && !player->DyingOrDead() ? player : nil;
+}
+
+// one of the game's models that stays in memory; false if it cannot be loaded
+inline bool
+LoadModel(int32 model)
+{
+	CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	return CStreaming::HasModelLoaded(model);
+}
+
+inline bool
+HasRoomForPeds(void)
+{
+	return CPools::GetPedPool()->GetNoOfUsedSpaces() <= CPools::GetPedPool()->GetSize() - 10;
+}
+
+// a car that the driver made; its reference makes the pointer nil
+inline void
+RemoveCar(CVehicle *car)
+{
+	if(car){
+		CWorld::Remove(car);
+		delete car;
+	}
+}
+
+inline void
+SetMoving(CPhysical *body)
+{
+	if(body->GetIsStatic()){
+		body->SetIsStatic(false);
+		body->AddToMovingList();
+	}
+}
+
+inline void
+WriteTurn(const char *what, int32 turn, bool ok)
+{
+	if(gTrace)
+		fprintf(gTrace, "# %s %d at frame %d: %s\n", what, turn, gFrame, ok ? "ok" : "no room");
+}
+
+// the tools refuse a trace with this line
+inline void
+SceneFailed(const char *why)
+{
+	if(gTrace)
+		fprintf(gTrace, "# scene: FAILED, %s\n", why);
+}
+
+inline void
+WriteNoRoom(const char *what, int32 turn)
+{
+	if(gTrace)
+		fprintf(gTrace, "# %s %d at frame %d: no room\n", what, turn, gFrame);
+}
+
+inline bool
+IsTurnOfView(int32 frame, int32 every)
+{
+	return frame >= 0 && frame % every == 0;
+}
+
 int32 EntityRef(CEntity *e);
 uint64 HashPeds(int32 &count);
 uint64 HashVehicles(int32 &count);
@@ -271,7 +352,15 @@ extern int32 gDrawCalls;
 extern int32 gStackDrawFrame;
 extern int32 gStackDrawCall;
 #ifdef LIBRW
-void HarnessDraw2D(int primType, const void *vertices, int numVertices, int vertexSize, const void *indices, int numIndices);
+struct Draw2D // what the hook is told
+{
+	int primType;
+	const void *vertices;
+	int numVertices, vertexSize;
+	const void *indices;
+	int numIndices;
+};
+void HarnessDraw2D(const Draw2D &draw);
 #endif
 extern int32 gAudioRequests;
 uint64 HashCamera(void);
@@ -347,11 +436,24 @@ extern bool gMenuKeys;
 extern bool gKeyWalk;
 extern bool gProbe;
 extern uint64 gAnswers;
+extern bool gEchoes;
+void MixEchoes(void);
+extern bool gQuestions;
+void AskQuestions(void);
+extern bool gWidgets;
+void UpdateWidgets(void);
+void HoldDrawing(bool hold);
+extern bool gMessages;
+void SendMessages(void);
+extern bool gDebugMenu;
+void StartDebugMenu(void);
+void GenDebugMenuFrame(CMouseControllerState &mouse);
+void HashNumbers(void);
+int32 GenRange(int32 lo, int32 hi);
 void ProbeKeys(void);
 extern bool gCheats;
 void TypeCheats(void);
 extern bool gViews;
-int32 ViewFrame(void);
 extern bool gAmbulance;
 extern bool gAskForCall;
 extern bool gOnCall;
@@ -526,6 +628,13 @@ extern Hasher gYardHash;
 void UpdateCraneJobs(void);
 void UpdateFinds(void);
 extern bool gPursuit;
+extern bool gGarageKinds;
+void UpdateGarageKinds(void);
+extern bool gSky;
+void UpdateSky(void);
+extern bool gMishaps;
+void UpdateMishaps(void);
+void SteerMishap(CControllerState &pad);
 void UpdatePursuit(void);
 extern bool gFigures;
 extern bool gMedics;

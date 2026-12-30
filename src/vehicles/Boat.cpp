@@ -528,6 +528,148 @@ GetSteerFactor(CBoat *boat)
 	return steerFactor;
 }
 
+static void
+SprayParticles(CBoat *boat, CVector &jetDir, CVector &propellerWorld, const RwRGBA &splashColor, const RwRGBA &jetColor)
+{
+	if(boat->GetStatus() == STATUS_PLAYER){
+		SprayJet(boat, jetDir, splashColor, jetColor);
+	}else if((CTimer::GetFrameCounter() + boat->m_randomSeed) & 1){
+		SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
+	}
+}
+
+static void
+DriveWithPropeller(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor, bool onLand)
+{
+	LeaveWake(boat);
+
+	float steerFactor = GetSteerFactor(boat);
+
+	CVector propeller = GetPropellerOffset(boat);
+	CVector propellerWorld = boat->GetPosition() + propeller;
+
+	float steerSin = Sin(-boat->m_fSteerAngle * steerFactor);
+	float steerCos = Cos(-boat->m_fSteerAngle * steerFactor);
+	float waterLevel;
+	CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
+	if(propellerWorld.z-0.5f < waterLevel){
+		float propellerDepth = GetPropellerDepth(waterLevel, propellerWorld);
+		boat->bPropellerInWater = true;
+
+		if(Abs(boat->m_fGasPedal) > 0.05f){
+			CVector force = GetPropellerForce(boat, propellerDepth, steerSin, steerCos);
+			PushWithPropeller(boat, force, propeller, onLand);
+
+			// Spray some particles
+			CVector jetDir = -0.04f * force;
+			if(boat->m_fGasPedal > 0.0f)
+				SprayParticles(boat, jetDir, propellerWorld, splashColor, jetColor);
+		}else if(!onLand){
+			SteerWithoutGas(boat, propellerDepth, steerSin, propeller);
+		}
+	}else
+		boat->bPropellerInWater = false;
+}
+
+static void
+MoveThroughWater(CBoat *boat, const RwRGBA &splashColor, const RwRGBA &jetColor, bool onLand)
+{
+	CVector buoyanceImpulse(0.0f, 0.0f, 0.0f);
+	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
+	if(mod_Buoyancy.ProcessBuoyancy(boat, boat->pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
+		// Process boat in water
+		SetWhetherInWater(boat, buoyanceImpulse);
+
+		FloatOnWater(boat, buoyanceImpulse, buoyancePoint, onLand);
+
+		if(FloatsUpright(boat, onLand)){
+			LiftWithSpeed(boat, buoyanceImpulse, buoyancePoint);
+		}
+
+		// Handle boat moving forward
+		if(IsUnderWay(boat)){
+			DriveWithPropeller(boat, splashColor, jetColor, onLand);
+		}
+
+		// Slow down or push down boat as it approaches the world limits
+		SlowDownAtWorldLimits(boat);
+
+		SlowDownInWater(boat, onLand);
+
+		// No idea what exactly is going on here besides drag in YZ
+		SlowDownTurning(boat);
+
+		boat->m_nDeltaVolumeUnderWater = (boat->m_fVolumeUnderWater-boat->m_fPrevVolumeUnderWater)*10000;
+
+		// Falling into water
+		if(FloatsUpright(boat, onLand) && boat->m_nDeltaVolumeUnderWater > 200){
+			FallIntoWater(boat, buoyancePoint);
+		}
+
+		// Spray particles on sides of boat
+#ifdef PC_PARTICLE
+		if(boat->m_nDeltaVolumeUnderWater > 75)
+#else
+		if(boat->m_nDeltaVolumeUnderWater > 120)
+#endif
+		{
+			SpraySides(boat, splashColor, jetColor);
+		}
+
+		boat->m_fPrevVolumeUnderWater = boat->m_fVolumeUnderWater;
+	}else{
+		boat->bBoatInWater = false;
+		boat->bIsInWater = false;
+	}
+}
+
+static void
+HurtByCollision(CBoat *boat)
+{
+	float collisionDamage = boat->pHandling->fCollisionDamageMultiplier * boat->m_fDamageImpulse;
+#ifdef FIX_BUGS
+	if (IsDamagedByCollision(boat, collisionDamage) && !boat->bCollisionProof) {
+#else
+	if(collisionDamage > 25.0f && boat->GetStatus() != STATUS_WRECKED && boat->m_fHealth >= 150.0f){
+#endif
+		TakeCollisionDamage(boat, collisionDamage);
+	}
+}
+
+static bool
+IsControlledByStatus(CBoat *boat)
+{
+	switch(boat->GetStatus()){
+	case STATUS_PLAYER:
+		ControlDrivenBoat(boat);
+		break;
+	case STATUS_SIMPLE:
+		boat->m_bIsAnchored = false;
+		boat->m_fOrientation = INVALID_ORIENTATION;
+		boat->CPhysical::ProcessControl();
+		boat->bBoatInWater = true;
+		boat->bPropellerInWater = true;
+		boat->bIsInWater = true;
+		return true;
+	case STATUS_PHYSICS:
+		boat->m_bIsAnchored = false;
+		boat->m_fOrientation = INVALID_ORIENTATION;
+		CCarCtrl::SteerAIBoatWithPhysics(boat);
+		break;
+	case STATUS_ABANDONED:
+	case STATUS_WRECKED:
+		DriftWithoutDriver(boat);
+		if(IsFarFromPlayer(boat)){
+			boat->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			boat->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+			return true;
+		}
+		break;
+	default: break;
+	}
+	return false;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -549,43 +691,10 @@ CBoat::ProcessControl(void)
 
 	ProcessCarAlarm();
 
-	switch(GetStatus()){
-	case STATUS_PLAYER:
-		ControlDrivenBoat(this);
-		break;
-	case STATUS_SIMPLE:
-		m_bIsAnchored = false;
-		m_fOrientation = INVALID_ORIENTATION;
-		CPhysical::ProcessControl();
-		bBoatInWater = true;
-		bPropellerInWater = true;
-		bIsInWater = true;
+	if(IsControlledByStatus(this))
 		return;
-	case STATUS_PHYSICS:
-		m_bIsAnchored = false;
-		m_fOrientation = INVALID_ORIENTATION;
-		CCarCtrl::SteerAIBoatWithPhysics(this);
-		break;
-	case STATUS_ABANDONED:
-	case STATUS_WRECKED:
-		DriftWithoutDriver(this);
-		if(IsFarFromPlayer(this)){
-			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-			return;
-		}
-		break;
-	default: break;
-	}
 
-	float collisionDamage = pHandling->fCollisionDamageMultiplier * m_fDamageImpulse;
-#ifdef FIX_BUGS
-	if (IsDamagedByCollision(this, collisionDamage) && !bCollisionProof) {
-#else
-	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
-#endif
-		TakeCollisionDamage(this, collisionDamage);
-	}
+	HurtByCollision(this);
 
 	// Damage particles
 	if(ShowsDamage(this)){
@@ -594,85 +703,7 @@ CBoat::ProcessControl(void)
 
 	CPhysical::ProcessControl();
 
-	CVector buoyanceImpulse(0.0f, 0.0f, 0.0f);
-	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
-	if(mod_Buoyancy.ProcessBuoyancy(this, pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
-		// Process boat in water
-		SetWhetherInWater(this, buoyanceImpulse);
-
-		FloatOnWater(this, buoyanceImpulse, buoyancePoint, onLand);
-
-		if(FloatsUpright(this, onLand)){
-			LiftWithSpeed(this, buoyanceImpulse, buoyancePoint);
-		}
-
-		// Handle boat moving forward
-		if(IsUnderWay(this)){
-			LeaveWake(this);
-
-			float steerFactor = GetSteerFactor(this);
-
-			CVector propeller = GetPropellerOffset(this);
-			CVector propellerWorld = GetPosition() + propeller;
-
-			float steerSin = Sin(-m_fSteerAngle * steerFactor);
-			float steerCos = Cos(-m_fSteerAngle * steerFactor);
-			float waterLevel;
-			CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
-			if(propellerWorld.z-0.5f < waterLevel){
-				float propellerDepth = GetPropellerDepth(waterLevel, propellerWorld);
-				bPropellerInWater = true;
-
-				if(Abs(m_fGasPedal) > 0.05f){
-					CVector force = GetPropellerForce(this, propellerDepth, steerSin, steerCos);
-					PushWithPropeller(this, force, propeller, onLand);
-
-					// Spray some particles
-					CVector jetDir = -0.04f * force;
-					if(m_fGasPedal > 0.0f){
-						if(GetStatus() == STATUS_PLAYER){
-							SprayJet(this, jetDir, splashColor, jetColor);
-						}else if((CTimer::GetFrameCounter() + m_randomSeed) & 1){
-							SplashPropeller(jetDir, propellerWorld, splashColor, jetColor);
-						}
-					}
-				}else if(!onLand){
-					SteerWithoutGas(this, propellerDepth, steerSin, propeller);
-				}
-			}else
-				bPropellerInWater = false;
-		}
-
-		// Slow down or push down boat as it approaches the world limits
-		SlowDownAtWorldLimits(this);
-
-		SlowDownInWater(this, onLand);
-
-		// No idea what exactly is going on here besides drag in YZ
-		SlowDownTurning(this);
-
-		m_nDeltaVolumeUnderWater = (m_fVolumeUnderWater-m_fPrevVolumeUnderWater)*10000;
-
-		// Falling into water
-		if(FloatsUpright(this, onLand) && m_nDeltaVolumeUnderWater > 200){
-			FallIntoWater(this, buoyancePoint);
-		}
-
-		// Spray particles on sides of boat
-#ifdef PC_PARTICLE
-		if(m_nDeltaVolumeUnderWater > 75)
-#else
-		if(m_nDeltaVolumeUnderWater > 120)
-#endif
-		{
-			SpraySides(this, splashColor, jetColor);
-		}
-
-		m_fPrevVolumeUnderWater = m_fVolumeUnderWater;
-	}else{
-		bBoatInWater = false;
-		bIsInWater = false;
-	}
+	MoveThroughWater(this, splashColor, jetColor, onLand);
 
 	if(m_bIsAnchored){
 		HoldAtAnchor(this);

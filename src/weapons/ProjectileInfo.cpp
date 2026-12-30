@@ -213,6 +213,18 @@ IsInsideArea(const CVector &pos, const ProjectileArea &area)
 	return IsBetween(pos.x, area.x1, area.x2) && IsBetween(pos.y, area.y1, area.y2) && IsBetween(pos.z, area.z1, area.z2);
 }
 
+static void
+RemoveProjectileIfAsked(int i, bool remove)
+{
+	if (remove) {
+#ifdef SQUEEZE_PERFORMANCE
+		projectileInUse--;
+#endif
+
+		DeleteProjectile(i);
+	}
+}
+
 bool
 CProjectileInfo::IsProjectileInRange(const ProjectileArea &area, bool remove)
 {
@@ -229,13 +241,7 @@ CProjectileInfo::IsProjectileInRange(const ProjectileArea &area, bool remove)
 			continue;
 
 		result = true;
-		if (remove) {
-#ifdef SQUEEZE_PERFORMANCE
-			projectileInUse--;
-#endif
-
-			DeleteProjectile(i);
-		}
+		RemoveProjectileIfAsked(i, remove);
 	}
 	return result;
 }

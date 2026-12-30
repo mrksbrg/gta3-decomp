@@ -857,6 +857,156 @@ OpenConsole(void)
 }
 #endif
 
+static void
+ReadSettingsFiles(void)
+{
+	CFileMgr::SetDirMyDocuments();
+	
+#ifdef LOAD_INI_SETTINGS
+	// At this point InitDefaultControlConfigJoyPad must have set all bindings to default and ms_padButtonsInited to number of detected buttons.
+	// We will load stored bindings below, but let's cache ms_padButtonsInited before LoadINIControllerSettings and LoadSettings clears it,
+	// so we can add new joy bindings **on top of** stored bindings.
+	int connectedPadButtons = ControlsManager.ms_padButtonsInited;
+#endif
+
+	LoadControlSettings();
+	
+	CFileMgr::SetDir("");
+
+#ifdef LOAD_INI_SETTINGS
+	LoadINIControllerSettings();
+	if (connectedPadButtons != 0)
+		ControlsManager.InitDefaultControlConfigJoyPad(connectedPadButtons); // add (connected-saved) amount of new button assignments on top of ours
+
+	// these have 2 purposes: creating .ini at the start, and adding newly introduced settings to old .ini at the start
+	SaveINISettings();
+	SaveINIControllerSettings();
+#endif
+}
+
+static void
+StartGameEngine(void)
+{
+#ifdef NO_MOVIES
+	if (!gbNoMovies)
+#endif
+	CloseClip();
+#ifndef FIX_BUGS
+	CoUninitialize();
+#endif
+	
+#ifdef FIX_BUGS
+	// draw one frame because otherwise we'll end up looking at black screen for a while if vsync is on
+	RsCameraShowRaster(Scene.camera);
+#endif
+
+#ifdef PS2_MENU
+	extern char version_name[64];
+	if ( CGame::frenchGame || CGame::germanGame )
+		LoadingScreen(NULL, version_name, "loadsc24");
+	else
+		LoadingScreen(NULL, version_name, "loadsc0");
+	
+	printf("Into TheGame!!!\n");
+#else				
+	LoadingScreen(nil, nil, "loadsc0");
+#endif
+	if ( !CGame::InitialiseOnceAfterRW() )
+		RsGlobal.quit = TRUE;
+}
+
+static void
+InitPlayingGame(void)
+{
+#ifdef PS2_MENU
+	CGame::Initialise("DATA\\GTA3.DAT");
+	
+	//LoadingScreen("Starting Game", NULL, GetRandomSplashScreen());
+
+	if (   TheMemoryCard.CheckCardInserted(CARD_ONE) == CMemoryCard::NO_ERR_SUCCESS
+		&& TheMemoryCard.ChangeDirectory(CARD_ONE, TheMemoryCard.Cards[CARD_ONE].dir)
+		&& TheMemoryCard.FindMostRecentFileName(CARD_ONE, TheMemoryCard.MostRecentFile) == true
+		&& TheMemoryCard.CheckDataNotCorrupt(TheMemoryCard.MostRecentFile))
+	{
+		strcpy(TheMemoryCard.LoadFileName, TheMemoryCard.MostRecentFile);
+		TheMemoryCard.b_FoundRecentSavedGameWantToLoad = true;
+
+		if (CMenuManager::m_PrefsLanguage != TheMemoryCard.GetLanguageToLoad())
+		{
+			CMenuManager::m_PrefsLanguage = TheMemoryCard.GetLanguageToLoad();
+			TheText.Unload();
+			TheText.Load();
+		}
+
+		CGame::currLevel = (eLevelName)TheMemoryCard.GetLevelToLoad();
+	}
+#else
+	InitialiseGame();
+
+	FrontEndMenuManager.m_bGameNotLoaded = false;
+#endif
+}
+
+static void
+StartIntroMovie(int cmdShow)
+{
+#ifdef NO_MOVIES
+	if (!gbNoMovies)
+#endif
+	CloseClip();
+#ifndef FIX_BUGS
+	CoUninitialize();
+#endif
+	
+	PlayTitles(cmdShow);
+}
+
+// only with the menu of the PS2
+static void
+ShowMemoryCardMenus(void)
+{
+#ifdef PS2_MENU
+	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
+	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
+		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
+	{
+		LoadingScreen(nil, nil, "loadsc0");
+		
+		TheText.Unload();
+		TheText.Load();
+		
+		CFont::Initialise();
+		
+		FrontEndMenuManager.DrawMemoryCardStartUpMenus();
+	}
+#endif
+}
+
+static void
+OpenModelViewer(void)
+{
+#ifndef MASTER
+	if (gbModelViewer) {
+		// This is TheModelViewer in LCS, but not compiled on III Mobile.
+		LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
+		CAnimViewer::Initialise();
+		CTimer::Update();
+#ifndef PS2_MENU
+		FrontEndMenuManager.m_bGameNotLoaded = false;
+#endif
+	}
+#endif
+}
+
+static void
+StartLogoMovie(int cmdShow)
+{
+	if ( !startupDeactivate )
+		PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
+	gGameState = GS_LOGO_MPEG;
+	TRACE("gGameState = GS_LOGO_MPEG;");
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -997,60 +1147,15 @@ WinMain(HINSTANCE instance,
 	UpdateWindow(PSGLOBAL(window));
 	
 	{
-		CFileMgr::SetDirMyDocuments();
-		
-#ifdef LOAD_INI_SETTINGS
-		// At this point InitDefaultControlConfigJoyPad must have set all bindings to default and ms_padButtonsInited to number of detected buttons.
-		// We will load stored bindings below, but let's cache ms_padButtonsInited before LoadINIControllerSettings and LoadSettings clears it,
-		// so we can add new joy bindings **on top of** stored bindings.
-		int connectedPadButtons = ControlsManager.ms_padButtonsInited;
-#endif
-
-		LoadControlSettings();
-		
-		CFileMgr::SetDir("");
-
-#ifdef LOAD_INI_SETTINGS
-		LoadINIControllerSettings();
-		if (connectedPadButtons != 0)
-			ControlsManager.InitDefaultControlConfigJoyPad(connectedPadButtons); // add (connected-saved) amount of new button assignments on top of ours
-
-		// these have 2 purposes: creating .ini at the start, and adding newly introduced settings to old .ini at the start
-		SaveINISettings();
-		SaveINIControllerSettings();
-#endif
+		ReadSettingsFiles();
 	}
 	
 	SetErrorMode(SEM_FAILCRITICALERRORS);
 
 			
-#ifdef PS2_MENU
-	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
-	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
-		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
-	{
-		LoadingScreen(nil, nil, "loadsc0");
-		
-		TheText.Unload();
-		TheText.Load();
-		
-		CFont::Initialise();
-		
-		FrontEndMenuManager.DrawMemoryCardStartUpMenus();
-	}
-#endif
+	ShowMemoryCardMenus();
 
-#ifndef MASTER
-	if (gbModelViewer) {
-		// This is TheModelViewer in LCS, but not compiled on III Mobile.
-		LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
-		CAnimViewer::Initialise();
-		CTimer::Update();
-#ifndef PS2_MENU
-		FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-	}
-#endif
+	OpenModelViewer();
 
 	while ( TRUE )
 	{
@@ -1118,10 +1223,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_LOGO_MPEG:
 					{
-						if ( !startupDeactivate )
-							PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-						gGameState = GS_LOGO_MPEG;
-						TRACE("gGameState = GS_LOGO_MPEG;");
+						StartLogoMovie(cmdShow);
 						break;
 					}
 					
@@ -1147,15 +1249,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_INTRO_MPEG:
 					{
-#ifdef NO_MOVIES
-						if (!gbNoMovies)
-#endif
-						CloseClip();
-#ifndef FIX_BUGS
-						CoUninitialize();
-#endif
-						
-						PlayTitles(cmdShow);
+						StartIntroMovie(cmdShow);
 						
 						gGameState = GS_INTRO_MPEG;
 						TRACE("gGameState = GS_INTRO_MPEG;");
@@ -1184,32 +1278,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_ONCE:
 					{
-#ifdef NO_MOVIES
-						if (!gbNoMovies)
-#endif
-						CloseClip();
-#ifndef FIX_BUGS
-						CoUninitialize();
-#endif
-						
-#ifdef FIX_BUGS
-						// draw one frame because otherwise we'll end up looking at black screen for a while if vsync is on
-						RsCameraShowRaster(Scene.camera);
-#endif
-
-#ifdef PS2_MENU
-						extern char version_name[64];
-						if ( CGame::frenchGame || CGame::germanGame )
-							LoadingScreen(NULL, version_name, "loadsc24");
-						else
-							LoadingScreen(NULL, version_name, "loadsc0");
-						
-						printf("Into TheGame!!!\n");
-#else				
-						LoadingScreen(nil, nil, "loadsc0");
-#endif
-						if ( !CGame::InitialiseOnceAfterRW() )
-							RsGlobal.quit = TRUE;
+						StartGameEngine();
 				
 #ifdef PS2_MENU
 						gGameState = GS_INIT_PLAYING_GAME;
@@ -1286,33 +1355,7 @@ WinMain(HINSTANCE instance,
 					
 					case GS_INIT_PLAYING_GAME:
 					{
-#ifdef PS2_MENU
-						CGame::Initialise("DATA\\GTA3.DAT");
-						
-						//LoadingScreen("Starting Game", NULL, GetRandomSplashScreen());
-					
-						if (   TheMemoryCard.CheckCardInserted(CARD_ONE) == CMemoryCard::NO_ERR_SUCCESS
-							&& TheMemoryCard.ChangeDirectory(CARD_ONE, TheMemoryCard.Cards[CARD_ONE].dir)
-							&& TheMemoryCard.FindMostRecentFileName(CARD_ONE, TheMemoryCard.MostRecentFile) == true
-							&& TheMemoryCard.CheckDataNotCorrupt(TheMemoryCard.MostRecentFile))
-						{
-							strcpy(TheMemoryCard.LoadFileName, TheMemoryCard.MostRecentFile);
-							TheMemoryCard.b_FoundRecentSavedGameWantToLoad = true;
-					
-							if (CMenuManager::m_PrefsLanguage != TheMemoryCard.GetLanguageToLoad())
-							{
-								CMenuManager::m_PrefsLanguage = TheMemoryCard.GetLanguageToLoad();
-								TheText.Unload();
-								TheText.Load();
-							}
-					
-							CGame::currLevel = (eLevelName)TheMemoryCard.GetLevelToLoad();
-						}
-#else
-						InitialiseGame();
-
-						FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
+						InitPlayingGame();
 						gGameState = GS_PLAYING_GAME;
 						TRACE("gGameState = GS_PLAYING_GAME;");
 						break;

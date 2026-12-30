@@ -98,6 +98,44 @@ extern bool DisplayComboButtonErrMsg;
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 
 void
+CMenuManager::PrintSeparator(int &nextX, int yStart, int spacing)
+{
+	CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
+	nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
+}
+
+void
+CMenuManager::PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted)
+{
+	for (int j = 1; j < 5; j++) {
+		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)row.action, (eContSetOrder)j);
+		if (!text)
+			continue;
+		++numTextsPrinted;
+
+		// Seperator
+		if (numTextsPrinted > 1) {
+			PrintSeparator(nextX, row.yStart, row.spacing);
+		}
+		CFont::PrintString(nextX, MENU_Y(row.yStart), text);
+		nextX = CFont::GetStringWidth(text, true) + row.spacing + nextX;
+	}
+}
+
+void
+CMenuManager::PrintComboError(int extraTextStart, int xStart, int yStart)
+{
+	wchar *error = nil;
+	if (DisplayComboButtonErrMsg)
+		error = ControlsManager.GetButtonComboText((e_ControllerAction)(m_nCurrOption + extraTextStart));
+
+	if (error) {
+		CFont::SetColor(CRGBA(233, 22, 159, 255));
+		CFont::PrintString(xStart, MENU_Y(yStart + 10), error);
+	}
+}
+
+void
 CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeight)
 {
 	int extraTextStart = GetStartOptionsCntrlConfigScreens();
@@ -106,29 +144,13 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 	for (int i = extraTextStart; i < extraTextStart + numOpts; i++) {
 		int numTextsPrinted = 0;
 		int nextX = xStart;
-		for (int j = 1; j < 5; j++) {
-			wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)i, (eContSetOrder)j);
-			if (text)
-				++numTextsPrinted;
-
-			if (text) {
-				// Seperator
-				if (numTextsPrinted > 1) {
-					CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
-					nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
-				}
-				CFont::PrintString(nextX, MENU_Y(yStart), text);
-			}
-			if (text)
-				nextX = CFont::GetStringWidth(text, true) + spacing + nextX;
-		}
+		PrintControlsOfAction({ i, yStart, spacing }, nextX, numTextsPrinted);
 		if (m_nCurrOption == i - extraTextStart && m_bWaitingForNewKeyBind) {
 			static bool waitingTextVisible = false;
 
 			// Seperator
 			if (numTextsPrinted > 0) {
-				CFont::PrintString(nextX, MENU_Y(yStart), TheText.Get("FEC_IBT"));
-				nextX = CFont::GetStringWidth(TheText.Get("FEC_IBT"), true) + spacing + nextX;
+				PrintSeparator(nextX, yStart, spacing);
 			}
 			static uint32 lastStateChange = 0;
 			if (CTimer::GetTimeInMillisecondsPauseMode() - lastStateChange > 150) {
@@ -143,14 +165,7 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 		}
 		yStart += lineHeight;
 	}
-	wchar *error = nil;
-	if (DisplayComboButtonErrMsg)
-		error = ControlsManager.GetButtonComboText((e_ControllerAction)(m_nCurrOption + extraTextStart));
-
-	if (error) {
-		CFont::SetColor(CRGBA(233, 22, 159, 255));
-		CFont::PrintString(xStart, MENU_Y(yStart + 10), error);
-	}
+	PrintComboError(extraTextStart, xStart, yStart);
 }
 
 static void
@@ -258,19 +273,25 @@ SelectColumn(CMenuManager *menu, int column)
 	menu->m_nSelectedContSetupColumn = column;
 }
 
+static bool
+IsMouseBetween(CMenuManager *menu, float left, float right)
+{
+	return menu->m_nMousePosX > left && menu->m_nMousePosX < right;
+}
+
 void
 CMenuManager::HoverColumn()
 {
 #ifdef FIX_BUGS
-	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
+	if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(0.0f), MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH))) {
 #else
-	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
+	if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(0.0f), MENU_X_LEFT_ALIGNED(370.0f))) {
 #endif
 		SelectColumn(this, CONTSETUP_PED_COLUMN);
 #ifdef FIX_BUGS
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
+	} else if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH), SCREEN_WIDTH)) {
 #else
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
+	} else if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(370.0f), SCREEN_WIDTH)) {
 #endif
 		SelectColumn(this, CONTSETUP_VEHICLE_COLUMN);
 	}
@@ -395,6 +416,14 @@ FindActionTexts(CMenuManager *menu, wchar *(&actionTexts)[31])
 	}
 }
 
+static void
+HoverActionInRow(CMenuManager *menu, int action, float top, float bottom)
+{
+	if (menu->m_nMousePosY > top && menu->m_nMousePosY < bottom) {
+		HoverAction(menu, action);
+	}
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -427,9 +456,7 @@ CMenuManager::DrawControllerSetupScreen()
 		if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_LIST_LEFT + 2.0f) &&
 			m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
 
-			if (m_nMousePosY > MENU_Y(i * rowHeight + yStart) && m_nMousePosY < MENU_Y(i * rowHeight + optionYBottom)) {
-					HoverAction(this, i);
-			}
+			HoverActionInRow(this, i, MENU_Y(i * rowHeight + yStart), MENU_Y(i * rowHeight + optionYBottom));
 		}
 		SetStyleOfAction(i);
 

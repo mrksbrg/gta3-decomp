@@ -216,6 +216,105 @@ EnterReachedVehicle(CPed *ped, CVehicle *vehToSeek)
 	}
 }
 
+static void
+RestoreObjectiveAndState(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->RestorePreviousState();
+}
+
+static bool
+FindDoorOfTrain(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (vehToSeek->GetStatus() != STATUS_TRAIN_NOT_MOVING) {
+		RestoreObjectiveAndState(ped);
+		return true;
+	}
+	if (!ped->GetNearestTrainDoor(vehToSeek, dest)) {
+		RestoreObjectiveAndState(ped);
+		return true;
+	}
+	return false;
+}
+
+static bool
+FindDoorOfPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (!ped->GetNearestPassengerDoor(vehToSeek, dest)) {
+		if (vehToSeek->m_nNumPassengers == vehToSeek->m_nNumMaxPassengers) {
+			RestoreObjectiveAndState(ped);
+		} else {
+			ped->SetMoveState(PEDMOVE_STILL);
+		}
+		ped->bVehEnterDoorIsBlocked = true;
+		return true;
+	}
+	ped->bVehEnterDoorIsBlocked = false;
+	return false;
+}
+
+static bool
+SeekDoorAsPassenger(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (ped->m_carJackTimer > CTimer::GetTimeInMilliseconds()) {
+		ped->SetMoveState(PEDMOVE_STILL);
+		return true;
+	}
+	if (vehToSeek->GetModelIndex() == MI_COACH) {
+		ped->GetNearestDoor(vehToSeek, dest);
+		return false;
+	}
+	if (vehToSeek->IsTrain())
+		return FindDoorOfTrain(ped, vehToSeek, dest);
+	return FindDoorOfPassenger(ped, vehToSeek, dest);
+}
+
+static bool
+IsCarOutOfReach(CPed *ped, CVehicle *vehToSeek)
+{
+#ifdef FIX_BUGS
+	return (!ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver || !vehToSeek->CanPedOpenLocks(ped);
+#else
+	return (!ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver;
+#endif
+}
+
+static bool
+IsNoDoorFound(const CVector &dest)
+{
+	return dest.x == 0.0f && dest.y == 0.0f;
+}
+
+static void
+GoToCar(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	bool foundBetterPosToSeek = ped->PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
+	ped->m_vecSeekPos = dest;
+	float distToDestSqr = (ped->m_vecSeekPos - ped->GetPosition()).MagnitudeSqr();
+	SetPaceToCar(ped, vehToSeek, distToDestSqr);
+
+	UpdateEnteringSeekedCar(ped, vehToSeek, distToDestSqr);
+
+	// Arrived to the car
+	if (!ped->Seek())
+		return;
+
+	if (!foundBetterPosToSeek && IsAtHeightOf(ped->GetPosition(), dest)) {
+		EnterReachedVehicle(ped, vehToSeek);
+	}
+}
+
+// returns true when the ped has nothing more to seek
+static bool
+SeekDoor(CPed *ped, CVehicle *vehToSeek, CVector &dest)
+{
+	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
+		FindDoorToOpen(ped, vehToSeek, dest);
+		return false;
+	}
+	return SeekDoorAsPassenger(ped, vehToSeek, dest);
+}
+
 void
 CPed::SeekCar(void)
 {
@@ -226,49 +325,11 @@ CPed::SeekCar(void)
 		return;
 	}
 
-	if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER) {
-		FindDoorToOpen(this, vehToSeek, dest);
-	} else {
-		if (m_carJackTimer > CTimer::GetTimeInMilliseconds()) {
-			SetMoveState(PEDMOVE_STILL);
-			return;
-		}
-		if (vehToSeek->GetModelIndex() == MI_COACH) {
-			GetNearestDoor(vehToSeek, dest);
-		} else {
-			if (vehToSeek->IsTrain()) {
-				if (vehToSeek->GetStatus() != STATUS_TRAIN_NOT_MOVING) {
-					RestorePreviousObjective();
-					RestorePreviousState();
-					return;
-				}
-				if (!GetNearestTrainDoor(vehToSeek, dest)) {
-					RestorePreviousObjective();
-					RestorePreviousState();
-					return;
-				}
-			} else {
-				if (!GetNearestPassengerDoor(vehToSeek, dest)) {
-					if (vehToSeek->m_nNumPassengers == vehToSeek->m_nNumMaxPassengers) {
-						RestorePreviousObjective();
-						RestorePreviousState();
-					} else {
-						SetMoveState(PEDMOVE_STILL);
-					}
-					bVehEnterDoorIsBlocked = true;
-					return;
-				}
-				bVehEnterDoorIsBlocked = false;
-			}
-		}
-	}
+	if (SeekDoor(this, vehToSeek, dest))
+		return;
 
-	if (dest.x == 0.0f && dest.y == 0.0f) {
-#ifdef FIX_BUGS
-		if ((!IsPlayer() && CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver || !vehToSeek->CanPedOpenLocks(this)) {
-#else
-		if ((!IsPlayer() && CharCreatedBy != MISSION_CHAR) || vehToSeek->VehicleCreatedBy != MISSION_VEHICLE || vehToSeek->pDriver) {
-#endif
+	if (IsNoDoorFound(dest)) {
+		if (IsCarOutOfReach(this, vehToSeek)) {
 			GiveUpSeekingCar(this, vehToSeek);
 			return;
 		}
@@ -278,21 +339,7 @@ CPed::SeekCar(void)
 			return;
 		}
 	}
-	bool foundBetterPosToSeek = PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
-	m_vecSeekPos = dest;
-	float distToDestSqr = (m_vecSeekPos - GetPosition()).MagnitudeSqr();
-	SetPaceToCar(this, vehToSeek, distToDestSqr);
-
-	UpdateEnteringSeekedCar(this, vehToSeek, distToDestSqr);
-
-	// Arrived to the car
-	if (Seek()) {
-		if (!foundBetterPosToSeek) {
-			if (IsAtHeightOf(GetPosition(), dest)) {
-				EnterReachedVehicle(this, vehToSeek);
-			}
-		}
-	}
+	GoToCar(this, vehToSeek, dest);
 }
 
 static bool
@@ -327,6 +374,96 @@ CPed::LookForSexyCars(void)
 			SetLookFlag(vehicles[foundVehId], false);
 
 		m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
+	}
+}
+
+static void
+HeadToCorner(CVector &foundPos, bool &foundIt, const CVector &corner)
+{
+	foundPos = corner;
+	foundIt = true;
+}
+
+struct CornersOfCar
+{
+	CVector leftRearPos;
+	CVector rightRearPos;
+	CVector leftFrontPos;
+	CVector rightFrontPos;
+	bool canHeadToLr;
+	bool canHeadToRr;
+	bool canHeadToLf;
+	bool canHeadToRf;
+};
+
+static void
+ChooseCornerForRightRearDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	if (corners.canHeadToRr) {
+		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+	} else if (corners.canHeadToRf) {
+		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+	} else if (corners.canHeadToLr) {
+		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+	} else if (corners.canHeadToLf) {
+		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+	}
+}
+
+static void
+ChooseCornerForRightFrontDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	if (corners.canHeadToRf) {
+		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+	} else if (corners.canHeadToRr) {
+		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+	} else if (corners.canHeadToLf) {
+		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+	} else if (corners.canHeadToLr) {
+		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+	}
+}
+
+static void
+ChooseCornerForLeftFrontDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	if (corners.canHeadToLf) {
+		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+	} else if (corners.canHeadToLr) {
+		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+	} else if (corners.canHeadToRf) {
+		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+	} else if (corners.canHeadToRr) {
+		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+	}
+}
+
+static void
+ChooseCornerForLeftRearDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	if (corners.canHeadToLr) {
+		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
+	} else if (corners.canHeadToLf) {
+		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
+	} else if (corners.canHeadToRr) {
+		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
+	} else if (corners.canHeadToRf) {
+		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
+	}
+}
+
+static void
+ChooseCorner(CPed *ped, const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
+{
+	// Only order of conditions are different among enterTypes.
+	if (ped->m_vehDoor == CAR_DOOR_RR) {
+		ChooseCornerForRightRearDoor(corners, foundPos, foundIt);
+	} else if(ped->m_vehDoor == CAR_DOOR_RF) {
+		ChooseCornerForRightFrontDoor(corners, foundPos, foundIt);
+	} else if (ped->m_vehDoor == CAR_DOOR_LF) {
+		ChooseCornerForLeftFrontDoor(corners, foundPos, foundIt);
+	} else if (ped->m_vehDoor == CAR_DOOR_LR) {
+		ChooseCornerForLeftRearDoor(corners, foundPos, foundIt);
 	}
 }
 
@@ -391,64 +528,7 @@ CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 
 		bool canHeadToRf = NTVF_RF <= 0.0f || NTVF_RF >= HALFPI;
 
-		// Only order of conditions are different among enterTypes.
-		if (m_vehDoor == CAR_DOOR_RR) {
-			if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
-			} else if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
-			} else if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
-			} else if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
-			}
-		} else if(m_vehDoor == CAR_DOOR_RF) {
-			if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
-			} else if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
-			} else if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
-			} else if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
-			}
-		} else if (m_vehDoor == CAR_DOOR_LF) {
-			if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
-			} else if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
-			} else if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
-			} else if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
-			}
-		} else if (m_vehDoor == CAR_DOOR_LR) {
-			if (canHeadToLr) {
-				foundPos = leftRearPos;
-				foundIt = true;
-			} else if (canHeadToLf) {
-				foundPos = leftFrontPos;
-				foundIt = true;
-			} else if (canHeadToRr) {
-				foundPos = rightRearPos;
-				foundIt = true;
-			} else if (canHeadToRf) {
-				foundPos = rightFrontPos;
-				foundIt = true;
-			}
-		}
+		ChooseCorner(this, { leftRearPos, rightRearPos, leftFrontPos, rightFrontPos, canHeadToLr, canHeadToRr, canHeadToLf, canHeadToRf }, foundPos, foundIt);
 	}
 	if (!foundIt)
 		return false;

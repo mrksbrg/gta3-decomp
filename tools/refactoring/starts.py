@@ -122,9 +122,9 @@ def level(code):
     return "" if around or depth else "\n".join(out)
 
 
-def bodies(name, tip=None):
+def bodies(name, tip=None, least=0):
     """The code of all functions of that name in src/, also of those inside a class, or [] if one of them cannot be read.
-    An #if is no hindrance: what any of its branches does counts."""
+    An #if is no hindrance: what any of its branches does counts. Those with fewer than `least` parameters are left out."""
     import guard
     files = (guard.git("grep", "-l", "-E", r"(^|[^[:alnum:]_])%s[[:space:]]*\(" % name, *([tip] if tip else []), "--", "src") or "").split()
     out = []
@@ -139,6 +139,8 @@ def bodies(name, tip=None):
             before = code[max(0, code.rfind("\n", 0, m.start())):m.start()]
             if re.search(r"\b(if|while|for|switch)\s*\(", before):
                 continue  # a call in a condition
+            if len(parameters(code[m.start():m.end()])) < least:
+                continue  # it is not the one that is called
             depth, e = 0, m.end() - 1
             while e < len(code):
                 depth += (code[e] == "{") - (code[e] == "}")

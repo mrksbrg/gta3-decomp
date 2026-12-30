@@ -8,31 +8,42 @@
 uint32
 CPedType::FindPedFlag(char *type)
 {
-	if(strcmp(type, "PLAYER1") == 0) return PED_FLAG_PLAYER1;
-	if(strcmp(type, "PLAYER2") == 0) return PED_FLAG_PLAYER2;
-	if(strcmp(type, "PLAYER3") == 0) return PED_FLAG_PLAYER3;
-	if(strcmp(type, "PLAYER4") == 0) return PED_FLAG_PLAYER4;
-	if(strcmp(type, "CIVMALE") == 0) return PED_FLAG_CIVMALE;
-	if(strcmp(type, "CIVFEMALE") == 0) return PED_FLAG_CIVFEMALE;
-	if(strcmp(type, "COP") == 0) return PED_FLAG_COP;
-	if(strcmp(type, "GANG1") == 0) return PED_FLAG_GANG1;
-	if(strcmp(type, "GANG2") == 0) return PED_FLAG_GANG2;
-	if(strcmp(type, "GANG3") == 0) return PED_FLAG_GANG3;
-	if(strcmp(type, "GANG4") == 0) return PED_FLAG_GANG4;
-	if(strcmp(type, "GANG5") == 0) return PED_FLAG_GANG5;
-	if(strcmp(type, "GANG6") == 0) return PED_FLAG_GANG6;
-	if(strcmp(type, "GANG7") == 0) return PED_FLAG_GANG7;
-	if(strcmp(type, "GANG8") == 0) return PED_FLAG_GANG8;
-	if(strcmp(type, "GANG9") == 0) return PED_FLAG_GANG9;
-	if(strcmp(type, "EMERGENCY") == 0) return PED_FLAG_EMERGENCY;
-	if(strcmp(type, "FIREMAN") == 0) return PED_FLAG_FIREMAN;
-	if(strcmp(type, "CRIMINAL") == 0) return PED_FLAG_CRIMINAL;
-	if(strcmp(type, "SPECIAL") == 0) return PED_FLAG_SPECIAL;
-	if(strcmp(type, "GUN") == 0) return PED_FLAG_GUN;
-	if(strcmp(type, "COP_CAR") == 0) return PED_FLAG_COP_CAR;
-	if(strcmp(type, "FAST_CAR") == 0) return PED_FLAG_FAST_CAR;
-	if(strcmp(type, "EXPLOSION") == 0) return PED_FLAG_EXPLOSION;
-	if(strcmp(type, "PROSTITUTE") == 0) return PED_FLAG_PROSTITUTE;
-	if(strcmp(type, "DEADPEDS") == 0) return PED_FLAG_DEADPEDS;
+	struct tPedFlagName
+	{
+		const char *name;
+		uint32 flag;
+	};
+	static const tPedFlagName aPedFlagNames[] = {
+		{ "PLAYER1", PED_FLAG_PLAYER1 },
+		{ "PLAYER2", PED_FLAG_PLAYER2 },
+		{ "PLAYER3", PED_FLAG_PLAYER3 },
+		{ "PLAYER4", PED_FLAG_PLAYER4 },
+		{ "CIVMALE", PED_FLAG_CIVMALE },
+		{ "CIVFEMALE", PED_FLAG_CIVFEMALE },
+		{ "COP", PED_FLAG_COP },
+		{ "GANG1", PED_FLAG_GANG1 },
+		{ "GANG2", PED_FLAG_GANG2 },
+		{ "GANG3", PED_FLAG_GANG3 },
+		{ "GANG4", PED_FLAG_GANG4 },
+		{ "GANG5", PED_FLAG_GANG5 },
+		{ "GANG6", PED_FLAG_GANG6 },
+		{ "GANG7", PED_FLAG_GANG7 },
+		{ "GANG8", PED_FLAG_GANG8 },
+		{ "GANG9", PED_FLAG_GANG9 },
+		{ "EMERGENCY", PED_FLAG_EMERGENCY },
+		{ "FIREMAN", PED_FLAG_FIREMAN },
+		{ "CRIMINAL", PED_FLAG_CRIMINAL },
+		{ "SPECIAL", PED_FLAG_SPECIAL },
+		{ "GUN", PED_FLAG_GUN },
+		{ "COP_CAR", PED_FLAG_COP_CAR },
+		{ "FAST_CAR", PED_FLAG_FAST_CAR },
+		{ "EXPLOSION", PED_FLAG_EXPLOSION },
+		{ "PROSTITUTE", PED_FLAG_PROSTITUTE },
+		{ "DEADPEDS", PED_FLAG_DEADPEDS },
+	};
+
+	for(const tPedFlagName &pedFlag : aPedFlagNames)
+		if(strcmp(type, pedFlag.name) == 0)
+			return pedFlag.flag;
 	return 0;
 }

@@ -14,6 +14,16 @@
 #include "World.h"
 #include "custompipes.h"
 
+static void
+SetTextureWithShader(rw::Texture *texture)
+{
+	if(texture){
+		rw::d3d::setTexture(0, texture);
+		rw::d3d::setPixelShader(rw::d3d::default_tex_PS);
+	}else
+		rw::d3d::setPixelShader(rw::d3d::default_PS);
+}
+
 #ifdef EXTENDED_PIPELINES
 
 #ifndef LIBRW
@@ -166,14 +176,20 @@ CreateVehiclePipe(void)
 	vehiclePipe = pipe;
 }
 
+static void
+DestroyPipeShaders(void *&vertexShader, void *&pixelShader)
+{
+	rw::d3d::destroyVertexShader(vertexShader);
+	vertexShader = nil;
+
+	rw::d3d::destroyPixelShader(pixelShader);
+	pixelShader = nil;
+}
+
 void
 DestroyVehiclePipe(void)
 {
-	rw::d3d::destroyVertexShader(neoVehicle_VS);
-	neoVehicle_VS = nil;
-
-	rw::d3d::destroyPixelShader(neoVehicle_PS);
-	neoVehicle_PS = nil;
+	DestroyPipeShaders(neoVehicle_VS, neoVehicle_PS);
 
 	((rw::d3d9::ObjPipeline*)vehiclePipe)->destroy();
 	vehiclePipe = nil;
@@ -279,10 +295,7 @@ CreateWorldPipe(void)
 void
 DestroyWorldPipe(void)
 {
-	rw::d3d::destroyVertexShader(neoWorld_VS);
-	neoWorld_VS = nil;
-	rw::d3d::destroyPixelShader(neoWorldIII_PS);
-	neoWorldIII_PS = nil;
+	DestroyPipeShaders(neoWorld_VS, neoWorldIII_PS);
 
 
 	((rw::d3d9::ObjPipeline*)worldPipe)->destroy();
@@ -366,11 +379,7 @@ CreateGlossPipe(void)
 void
 DestroyGlossPipe(void)
 {
-	rw::d3d::destroyVertexShader(neoGloss_VS);
-	neoGloss_VS = nil;
-
-	rw::d3d::destroyPixelShader(neoGloss_PS);
-	neoGloss_PS = nil;
+	DestroyPipeShaders(neoGloss_VS, neoGloss_PS);
 
 	((rw::d3d9::ObjPipeline*)glossPipe)->destroy();
 	glossPipe = nil;
@@ -441,11 +450,7 @@ rimRenderCB(rw::Atomic *atomic, rw::d3d9::InstanceDataHeader *header)
 
 		setMaterial(flags, m->color, m->surfaceProps);
 
-		if(m->texture){
-			d3d::setTexture(0, m->texture);
-			setPixelShader(default_tex_PS);
-		}else
-			setPixelShader(default_PS);
+		SetTextureWithShader(m->texture);
 
 		drawInst(header, inst);
 		inst++;
@@ -596,6 +601,39 @@ IsTextureTransparent(RwTexture *tex)
 	return PLUGINOFFSET(rw::d3d::D3dRaster, tex->raster, rw::d3d::nativeRasterOffset)->hasAlpha;
 }
 
+static void
+SetVerticesOfBuilding(BuildingInst *building)
+{
+	using namespace rw;
+	using namespace rw::d3d;
+	using namespace rw::d3d9;
+
+	rw::SetRenderState(rw::CULLMODE, building->cullMode);
+	setStreamSource(0, building->instHeader->vertexStream[0].vertexBuffer, 0, building->instHeader->vertexStream[0].stride);
+	setIndices(building->instHeader->indexBuffer);
+	setVertexDeclaration(building->instHeader->vertexDeclaration);
+}
+
+static void
+SetMatrixAndLight(BuildingInst *building)
+{
+	using namespace rw;
+	using namespace rw::d3d;
+	using namespace rw::d3d9;
+
+	d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
+	if(building->lighting)
+		setAmbient(pAmbient->color);
+	else
+		setAmbient(black);
+}
+
+static bool
+IsMeshToBlend(rw::d3d9::InstanceData *inst, rw::Material *m)
+{
+	return inst->vertexAlpha || m->color.alpha != 255 || IsTextureTransparent(m->texture);
+}
+
 // Render all opaque meshes and put atomics that needs blending
 // into the deferred list.
 void
@@ -624,34 +662,22 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 	for(rw::uint32 i = 0; i < building->instHeader->numMeshes; i++, inst++){
 		Material *m = inst->material;
 
-		if(inst->vertexAlpha || m->color.alpha != 255 ||
-		   IsTextureTransparent(m->texture)){
+		if(IsMeshToBlend(inst, m)){
 			defer = true;
 			continue;
 		}
 
 		// alright we're rendering this atomic
 		if(!setupDone){
-			rw::SetRenderState(rw::CULLMODE, building->cullMode);
-			setStreamSource(0, building->instHeader->vertexStream[0].vertexBuffer, 0, building->instHeader->vertexStream[0].stride);
-			setIndices(building->instHeader->indexBuffer);
-			setVertexDeclaration(building->instHeader->vertexDeclaration);
+			SetVerticesOfBuilding(building);
 			setVertexShader(default_amb_VS);
-			d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
-			if(building->lighting)
-				setAmbient(pAmbient->color);
-			else
-				setAmbient(black);
+			SetMatrixAndLight(building);
 			setupDone = true;
 		}
 
 		setMaterial(flags, m->color, m->surfaceProps);
 
-		if(m->texture){
-			d3d::setTexture(0, m->texture);
-			setPixelShader(default_tex_PS);
-		}else
-			setPixelShader(default_PS);
+		SetTextureWithShader(m->texture);
 
 		drawInst(building->instHeader, inst);
 	}
@@ -692,31 +718,20 @@ RenderBlendPass(int pass)
 	for(i = 0; i < numBlendInsts[pass]; i++){
 		BuildingInst *building = &blendInsts[pass][i];
 
-		rw::SetRenderState(rw::CULLMODE, building->cullMode);
-		setStreamSource(0, building->instHeader->vertexStream[0].vertexBuffer, 0, building->instHeader->vertexStream[0].stride);
-		setIndices(building->instHeader->indexBuffer);
-		setVertexDeclaration(building->instHeader->vertexDeclaration);
-		d3ddevice->SetVertexShaderConstantF(VSLOC_combined, (float*)&building->combinedMat, 4);
-		if(building->lighting)
-			setAmbient(pAmbient->color);
-		else
-			setAmbient(black);
+		SetVerticesOfBuilding(building);
+		SetMatrixAndLight(building);
 
 		InstanceData *inst = building->instHeader->inst;
 		for(rw::uint32 j = 0; j < building->instHeader->numMeshes; j++, inst++){
 			Material *m = inst->material;
-			if(!inst->vertexAlpha && m->color.alpha == 255 && !IsTextureTransparent(m->texture) && building->fadeAlpha == 255)
+			if(!IsMeshToBlend(inst, m) && building->fadeAlpha == 255)
 				continue;	// already done this one
 
 			rw::RGBA color = m->color;
 			color.alpha = (color.alpha * building->fadeAlpha)/255;
 			setMaterial(color, m->surfaceProps);	// always modulate here
 
-			if(m->texture){
-				d3d::setTexture(0, m->texture);
-				setPixelShader(default_tex_PS);
-			}else
-				setPixelShader(default_PS);
+			SetTextureWithShader(m->texture);
 
 			drawInst(building->instHeader, inst);
 		}

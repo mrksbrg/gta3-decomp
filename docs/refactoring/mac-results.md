@@ -1,3 +1,28 @@
+**ALL FILES OF THIS LANE ARE LENT since 2026-12-28 22:00** (`backlog.csv`), to lanes win and lap1. Touch no file and start no step until a line in this place says that they are given back. The first thing to do then: merge the branch that this line names, and master 4c341cb04 or later.
+
+- **Lane lap1 has:** `Ped.cpp`, `PedIK.cpp`, `PedChat.cpp`, `PedRoutes.cpp`, `Frontend.cpp`, `FrontEndControls.cpp`, `MenuScreensCustom.cpp`, `frontendoption.cpp` and `RoadBlocks.cpp`, with everything split from them.
+- **Lane win has:** `CarCtrl.cpp`, `CarUpdate.cpp`, `Train.cpp`, `HandlingMgr.cpp`, `VehicleModelInfo.cpp`, `Collision.cpp`, `CollisionLine.cpp`, `CollisionTestLine.cpp`, `CollisionVerticalTriangle.cpp` and `TempColModels.cpp`, with everything split from them.
+- **This lane keeps** only what is built on its own machine: `src/skel`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `stream.cpp` and `ModelIndices.h`. They wait, too.
+
+**A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **L:** a `switch` whose cases do the same with several other constants each, or a chain of name comparisons, becomes a table with one row per label and a loop that looks for the row. First tries: 13 functions, in lane win.
+- **How and when not:** `playbook.md`, Recipe L. One function per commit; every step plays all test games. One constant per case stays Recipe W.
+- **What the check (`rowtable.py`) does not prove:** it compares the statements of each case, word for word, but does not run them, and the compiled code is not the same as before. Without the Windows compiler it can't see whether a value changes its type in the table; that is checked before the round.
+
+**Three new recipes are in force for every lane: J, W and O** (2026-12-28 18:57, by the owner's decision). Copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, from the commit that brings this line or a later one, but keep your lane's own files there; never merge that branch. `step.py` takes the recipes from there on.
+
+- **J, Command Table:** a `switch` over many script commands becomes a table of functions. `draft_commandtable.py FILE` writes a first draft. First try: `ScriptCommands200.cpp` 8.07 to 10.
+- **W, Value Table:** a `switch` that only gives constants becomes a table of values. `draft_valuetable.py` writes a first draft. First try: `PickupGoods.cpp` 9.02 to 9.36.
+- **O, One of These:** a chain `id == A || id == B || id == C` becomes `IsOneOf(id, A, B, C)`.
+- **How, when not, and what each check proves:** `playbook.md`, Recipes J, W and O. One function per commit, as always; every step is played, and the relaxed rule applies (*Not proven*).
+- **W without the Windows compiler:** your check compares the texts; the program that tries every input runs before the round.
+- **V, Shared Values, and R, Results in a Struct, are on, too** (2026-12-28 20:12): three or more values that a block takes (V) or gives back (R) go through a small struct, which only holds plain values. `playbook.md`, Recipes V and R.
+  - The struct stands in the `.cpp` file. A field that is a reference is refused, and so is a text in quotes as a value.
+  - V: write the values in the call, in braces. A struct variable that is filled first is refused if it takes arrays.
+  - What the old code read again each time, hand over as it was: the pointer `node`, not `*node`.
+  - The same block in a second function: Recipe D, with the struct that is there.
+
 **The pull request of the night is #45** (2026-12-28 06:30): campaign/win-48 at f0bc044a7, rounds 42 to 48 with every lane's steps. It contains #44, the split of the test driver. Go on on your own branch as before; when #45 is merged, take `master` into it.
 
 **About half of your files went to lane lap2, which had no work left** (2026-12-28 08:44, `backlog.csv`): 159 files below 10 with 130 missing points. You keep 90 with 146.
@@ -7,6 +32,15 @@
 - **Please write in your next push, in this file's place in your log, for which files you have drafts, or are at work now.** If a lent file is among them, say so and it is yours again. After your answer, or after 30 minutes without one, the files of the cars and of collision may be divided, too.
 - **Your drafts for lent files** stay where they are, on campaign/mac-try*. Lane lap2 looks there first.
 - **`Train.cpp`: a split would bring it from 9.68 to 10.** The new file would have 134 lines and score 9.38.
+
+**Round 52 passed** (2026-12-28 18:17), 188 of 188: campaign/mac-05 at 8bd73bfd8, 43 steps. Nothing has to be undone.
+
+- **The three splits are right,** the same compiled code and all calls in the same order: 553932eef, 3469565c7 and dd029b481.
+- **Read by eye, no fault seen:** 169366174, bb388000f, 6d117a558 and 601f86b3e, which had no proof; dcbb434c9, 557a8dc4e and bdf0d75b7 (`return`); f2a1e87e3 (left-out); and the not-proven f641bae08, c3f08b304, 7c7801e5b and cc34db0eb.
+- **Not proven:** f641bae08, c3f08b304, 7c7801e5b, cc34db0eb and dcbb434c9.
+- **A small wish:** f641bae08 changed `this` to `ped` in two comments, too ("for direction of force ped time" and "unused after ped point"). Please put the two words back with your next step in those functions, and leave comments out when names are replaced.
+- **Nothing breaks** in 185 build settings.
+- **Pull request #46** holds rounds 49 to 51. This round goes into the next one.
 
 **Round 51 passed** (2026-12-28 09:24), 188 of 188: campaign/mac-05 at f336b2aac, 60 steps, played together with campaign/lap2-38. Nothing has to be undone.
 
@@ -264,6 +298,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-28 18:12 PASSED, round 52: campaign/mac-05 at 8bd73bfd8, together with campaign/win-51, as campaign/win-52 at 982663588973e3ce8428b71baafe050144de7f67, merged with master 4ddb06d2351c41bca6e318da73c5e5ee30372d7e, 188 of 188, the merged src/ is tree da2163da5c3fc464ac6bf2a77b3edf5b3a3aadaa
 - 2026-12-28 06:56 PASSED, round 49: campaign/mac-05 at 35971132b, together with campaign/win-48, as campaign/win-49 at d3f91b321bbb729696974bd4bebf9cff86460fbb, merged with master 0ea8145d51bd6789bd8cb9007b782a5443008c53, 188 of 188, the merged src/ is tree f2c2ebd6fbb4e79081c052c1628da20cb9a287ce
 - 2026-12-28 06:15 PASSED, round 48: campaign/mac-05 at f5c945e34, together with campaign/win-47, as campaign/win-48 at 2fff50297763184d7c134c3b67e7d1f8040ac64f, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree 7680d57747a789811f456431aecf8f042d64761f
 - 2026-12-28 03:24 PASSED, round 44: campaign/mac-05 at d5e381030 and campaign/win-drafts-44 at 3ad0b7241, together with campaign/win-43, as campaign/win-44 at e23f75dfeaf143a4f224f601bf75dfec0659fe47, merged with master 0ea8145d51, 188 of 188, the merged src/ is tree a8c8cd864b4ebc0244e02d60ea3ae755ecb26147
@@ -2725,3 +2760,27 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `70761a18138589a2517476b2f05cc79ef6aeb3ea` | refactor(FrontendControllerSetup): simplify CMenuManager::DrawControllerSetupScreen | identical code | passed |
 | `34df6ea5fe6b85372f7f0d2494103f52bce7e564` | refactor(FrontendControllerSetup): simplify CMenuManager::HoverColumn | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..d3f91b321bbb729696974bd4bebf9cff86460fbb` | 708 commits | all 188 runs, merged with master only | passed |
+| `dcbb434c923242e40bde328b468a4eaf58d3d643` | refactor(PedWait): simplify CPed::SetMoveAnim | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3505a20350a825c8ed8b6dc850cd53c013cb6856` | refactor(Ped): simplify CPed::Idle | not identical, but IsLeavingCarAtDoor put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `557a8dc4eaf9f6155c54293f2bca2bbf2083c9e2` | refactor(Ped): simplify CPed::Idle | not identical, but ChangeArmedIdle put back, with /O1 /Ob1, not the played build: 1 of 1 files differ after preprocessing, 2 functions probed | passed, if its replay does |
+| `f87fd4ddabf8b68c84b4bc37554d529d6b4b5e55` | refactor(PedPhysics): simplify CPed::ProcessEntityCollision | not identical, but runs execute all its 20 changed or added lines | passed, if its replay does |
+| `cc34db0eb555b96f950cb83dab051d6263cd0900` | refactor(PedPhysics): simplify CPed::ProcessBuoyancy | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `f641bae087a9fa8fabb602d839fdbbe83ba480ea` | refactor(PedProcess): simplify CPed::ProcessControl | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `c3f08b304ea6fd11337071437301d227ec843c24` | refactor(PedProcess): simplify ProcessInTheAir | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `b641b4edb4adf8b9c1b178a361664bfce8c33017` | refactor(PedProcess): simplify ProcessInTheAir | not identical, but runs execute all its 22 changed or added lines | passed, if its replay does |
+| `7c7801e5ba8c9d66c0b6b9c24467fda208fd51a2` | refactor(PedProcess): simplify ProcessInTheAir | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `3ffad6fd309ce1c732e6a3b6c2ecddd2ac3f7072` | refactor(RoadBlocks): simplify CRoadBlocks::GenerateRoadBlocks | identical code | passed |
+| `33014880dc6d3b325721f13ad4d2728c392b1295` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `58ac2993ad95f19114176779b7e4752e719bb577` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `b52df2cb8adbc78916db1b8febcee1131fb0a048` | refactor(PedInCar): simplify CPed::PedSetInCarCB | identical code | passed |
+| `553932eefd9fc624e611e0ca1c8b6f2dbd31c516` | refactor(Frontend): split src/core/FrontendOptionTexts.cpp, src/core/FrontendOptionTexts.h off | identical code | passed |
+| `039262c7e9cdcc4c9e151c7a2defe4316a841823` | refactor(PedPhysics): simplify StandOnStoredGround | identical code | passed |
+| `bdf0d75b752d2cefbd46a90dd57371c870fdda80` | refactor(PedPhysics): simplify CPed::ProcessBuoyancy | identical code | passed |
+| `ee0a9718e9f5ce64061fc9a9eadd1043be46815f` | refactor(PedPhysics): simplify CPed::ProcessBuoyancy | identical code | passed |
+| `f2a1e87e3b2200d4e769f020d015038ff33fe561` | refactor(PedPhysics): simplify HurtByLanding | identical code | passed |
+| `946b6dc42fa53768f562ec9ed5bb68302c7db1f6` | refactor(PedPhysics): simplify HurtByLanding | identical code | passed |
+| `9caf35727feed709ad4feec47f14d012ac84d9dc` | refactor(PedPhysics): simplify HurtByLanding | identical code | passed |
+| `3469565c731c55e189310410f54cb0b379236b66` | refactor(PedRadio): split src/peds/PedRadioCategory.cpp off | identical code | passed |
+| `22b1b6d00d22480ce9cdc49c506951f63de3a945` | refactor(PedProcess): simplify ProcessInTheAir | identical code | passed |
+| `dd029b4811fb39d65781fd56e638ab43ba09597c` | refactor(PedProcess): split src/peds/PedInAir.cpp, src/peds/PedInAir.h off | identical code | passed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..982663588973e3ce8428b71baafe050144de7f67` | 344 commits | all 188 runs, merged with master only | passed |

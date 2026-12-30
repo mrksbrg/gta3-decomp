@@ -53,18 +53,60 @@ RememberPedInFront(CPed *currentPed, float angleDiff, bool &foundBelow, CPed *&p
 	}
 }
 
+// Whom an attacker finds around, first come first served
+struct NearPeds
+{
+	CPed *pedOnTheFloor;
+	CPed *deadPed;
+	CPed *pedBelow;
+	bool foundDead;
+	bool foundOnTheFloor;
+	bool foundBelow;
+};
+
+static void
+RememberPedOnGround(CPed *currentPed, PedState currentPedState, NearPeds &found)
+{
+	if (currentPedState == PED_DEAD) {
+		RememberFirst(found.foundDead, found.deadPed, currentPed);
+	} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
+		RememberFirst(found.foundOnTheFloor, found.pedOnTheFloor, currentPed);
+	}
+}
+
+static void
+ChooseFoundPed(const NearPeds &found, CPed *&currentPed, PedOnGroundState &stateToReturn)
+{
+	if (found.foundOnTheFloor) {
+		currentPed = found.pedOnTheFloor;
+		stateToReturn = PED_ON_THE_FLOOR;
+	} else if (found.foundDead) {
+		currentPed = found.deadPed;
+		stateToReturn = PED_DEAD_ON_THE_FLOOR;
+	} else if (found.foundBelow) {
+		currentPed = found.pedBelow;
+		stateToReturn = PED_IN_FRONT_OF_ATTACKER;
+	} else {
+		currentPed = nil;
+		stateToReturn = NO_PED;
+	}
+}
+
+static void
+RememberPedInReach(bool inReach, CPed *currentPed, PedState currentPedState, NearPeds &found)
+{
+	if (inReach) {
+		RememberPedOnGround(currentPed, currentPedState, found);
+	}
+}
+
 PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
 	PedOnGroundState stateToReturn;
 	CPed *currentPed = nil;
 	PedState currentPedState;
-	CPed *pedOnTheFloor = nil;
-	CPed *deadPed = nil;
-	CPed *pedBelow = nil;
-	bool foundDead = false;
-	bool foundOnTheFloor = false;
-	bool foundBelow = false;
+	NearPeds found = { nil, nil, nil, false, false, false };
 	float angleDiff;
 	float distance;
 
@@ -86,37 +128,19 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		currentPedState = currentPed->m_nPedState;
 
 		if (currentPed->OnGroundOrGettingUp()) {
-			if (LiesInReach(angleDiff, distance)) {
-				if (currentPedState == PED_DEAD) {
-					RememberFirst(foundDead, deadPed, currentPed);
-				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
-				}
-			}
+			RememberPedInReach(LiesInReach(angleDiff, distance), currentPed, currentPedState, found);
 		} else if (IsInReachOfKick(angleDiff, distance)) {
 
 			// Either this condition or below one was probably returning 4 early in development. See Fight().
-			foundBelow = 1;
-			pedBelow = currentPed;
+			found.foundBelow = 1;
+			found.pedBelow = currentPed;
 			break;
 		} else {
-			RememberPedInFront(currentPed, angleDiff, foundBelow, pedBelow);
+			RememberPedInFront(currentPed, angleDiff, found.foundBelow, found.pedBelow);
 		}
 	}
 
-	if (foundOnTheFloor) {
-		currentPed = pedOnTheFloor;
-		stateToReturn = PED_ON_THE_FLOOR;
-	} else if (foundDead) {
-		currentPed = deadPed;
-		stateToReturn = PED_DEAD_ON_THE_FLOOR;
-	} else if (foundBelow) {
-		currentPed = pedBelow;
-		stateToReturn = PED_IN_FRONT_OF_ATTACKER;
-	} else {
-		currentPed = nil;
-		stateToReturn = NO_PED;
-	}
+	ChooseFoundPed(found, currentPed, stateToReturn);
 
 	if (pedOnGround)
 		*pedOnGround = currentPed;

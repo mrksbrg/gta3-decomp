@@ -56,12 +56,12 @@ RemoveShownBriefMessage(void)
 	if (CMessages::BriefMessages[0].m_pText != nil)
 		CMessages::AddToPreviousBriefArray(
 			CMessages::BriefMessages[0].m_pText,
-			CMessages::BriefMessages[0].m_nNumber[0],
+			{ CMessages::BriefMessages[0].m_nNumber[0],
 			CMessages::BriefMessages[0].m_nNumber[1],
 			CMessages::BriefMessages[0].m_nNumber[2],
 			CMessages::BriefMessages[0].m_nNumber[3],
 			CMessages::BriefMessages[0].m_nNumber[4],
-			CMessages::BriefMessages[0].m_nNumber[5],
+			CMessages::BriefMessages[0].m_nNumber[5] },
 			CMessages::BriefMessages[0].m_pString);
 }
 
@@ -153,12 +153,12 @@ CMessages::AddMessage(wchar *msg, uint32 time, uint16 flag)
 	if (i == 0)
 		AddToPreviousBriefArray(
 			BriefMessages[0].m_pText,
-			BriefMessages[0].m_nNumber[0],
+			{ BriefMessages[0].m_nNumber[0],
 			BriefMessages[0].m_nNumber[1],
 			BriefMessages[0].m_nNumber[2],
 			BriefMessages[0].m_nNumber[3],
 			BriefMessages[0].m_nNumber[4],
-			BriefMessages[0].m_nNumber[5],
+			BriefMessages[0].m_nNumber[5] },
 			BriefMessages[0].m_pString);
 }
 
@@ -176,7 +176,7 @@ CMessages::AddMessageJumpQ(wchar *msg, uint32 time, uint16 flag)
 	BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
 	SetNoNumbers(BriefMessages[0]);
 	BriefMessages[0].m_pString = nil;
-	AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, 0);
+	AddToPreviousBriefArray(msg, { -1, -1, -1, -1, -1, -1 }, 0);
 }
 
 static void
@@ -209,7 +209,7 @@ PutMessageNext(wchar *msg, uint32 time, uint16 flag)
 		CMessages::BriefMessages[0].m_nNumber[4] = -1;
 		CMessages::BriefMessages[0].m_nNumber[5] = -1;
 		CMessages::BriefMessages[0].m_pString = nil;
-		CMessages::AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, nil);
+		CMessages::AddToPreviousBriefArray(msg, { -1, -1, -1, -1, -1, -1 }, nil);
 	}
 }
 

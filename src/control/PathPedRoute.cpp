@@ -157,10 +157,16 @@ SearchStart(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPath
 	return pathNodeIndex;
 }
 
+static bool
+IsReachedFromBelowLeft(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *pPathNode)
+{
+	return HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id;
+}
+
 static void
 FindDiagonalNode(CPedPathNode pathNodes[][40], uint8 nodeIdX, uint8 nodeIdY, CPedPathNode *&pPathNode)
 {
-	if (HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
+	if (IsReachedFromBelowLeft(pathNodes, nodeIdX, nodeIdY, pPathNode))
 		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY - 1];
 	else if (HasNodeAboveLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY + 1].id + 7 == pPathNode->id)
 		pPathNode = &pathNodes[nodeIdX - 1][nodeIdY + 1];

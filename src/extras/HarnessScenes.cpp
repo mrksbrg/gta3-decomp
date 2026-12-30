@@ -199,38 +199,97 @@ NextSceneStep(void)
 
 // The movie runs by itself. A command that takes too long is left out; Triangle after the last one goes back.
 static void
+LeaveOutMovieCommand(void)
+{
+	if(gTrace)
+		fprintf(gTrace, "# scene: command %d of the movie, %d, left out in frame %d\n",
+			CSceneEdit::m_nCurrentMovieCommand, CSceneEdit::m_nCurrentCommand, gFrame);
+	CSceneEdit::m_nCurrentMovieCommand++;
+}
+
+static void
 WatchSceneMovie(CControllerState &pad)
 {
 	if(gScn.played != CSceneEdit::m_nCurrentMovieCommand){
 		gScn.played = CSceneEdit::m_nCurrentMovieCommand;
 		gScn.since = 0;
 	}
-	if(CSceneEdit::m_nCurrentMovieCommand >= CSceneEdit::m_nNumMovieCommands){
-		if(gScn.since == 20)
-			pad.Triangle = 255;
-	}else if(gScn.since == (CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GET_IN_CAR ? 500 : 200)){
-		if(gTrace)
-			fprintf(gTrace, "# scene: command %d of the movie, %d, left out in frame %d\n",
-				CSceneEdit::m_nCurrentMovieCommand, CSceneEdit::m_nCurrentCommand, gFrame);
-		CSceneEdit::m_nCurrentMovieCommand++;
-	}
+	int32 longest = CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GET_IN_CAR ? 500 : 200;
+	bool over = CSceneEdit::m_nCurrentMovieCommand >= CSceneEdit::m_nNumMovieCommands;
+	if(over && gScn.since == 20)
+		pad.Triangle = 255;
+	else if(!over && gScn.since == longest)
+		LeaveOutMovieCommand();
 	gScn.since++;
+}
+
+// the actor gets into a car or out of it
+static bool
+IsActorDone(CPed *actor, char letter)
+{
+	return actor == nil || (letter == 'i') == !!actor->bInVehicle;
 }
 
 static bool
 IsSceneLetterDone(char letter)
 {
 	CPed *actor = CSceneEdit::pActors[CSceneEdit::m_nNumActors > 1 ? 1 : 0];
-	bool done = gScn.since > (letter == 'd' ? 120 : 400) || actor == nil;
-	if(letter == 'i')
-		done = done || actor->bInVehicle;
-	else if(letter == 'o')
-		done = done || !actor->bInVehicle;
-	else if(!CSceneEdit::m_bCommandActive)
-		done = true;
-	else if(done)
+	if(letter != 'd')
+		return gScn.since > 400 || IsActorDone(actor, letter);
+	bool goesOn = gScn.since <= 120 && actor;
+	if(CSceneEdit::m_bCommandActive && goesOn)
+		return false;
+	CSceneEdit::m_bCommandActive = false;
+	return true;
+}
+
+static void
+GoToSceneCommand(int32 command, CControllerState &pad)
+{
+	if(CSceneEdit::m_nCurrentCommand == command){
+		pad.Triangle = 255;
+		gScn.letter = 0;
+		return;
+	}
+	int32 ahead = (command - CSceneEdit::m_nCurrentCommand + CSceneEdit::MOVIE_END) % CSceneEdit::MOVIE_END;
+	(ahead <= CSceneEdit::MOVIE_END / 2 ? pad.DPadDown : pad.DPadUp) = 255;
+	gScn.wait = 2;
+}
+
+static void
+EndSceneStep(void)
+{
+	if(CSceneEdit::m_bCommandActive){
+		if(gTrace)
+			fprintf(gTrace, "# scene: step %d is not over in frame %d\n", gScn.step, gFrame);
 		CSceneEdit::m_bCommandActive = false;
-	return done;
+	}
+	NextSceneStep();
+}
+
+static void
+PressButtonOfLetter(char letter, CControllerState &pad)
+{
+	switch(letter){
+	case 'T': pad.Triangle = 255; break;
+	case 'C': pad.Circle = 255; break;
+	case 'L': pad.LeftShoulder1 = 255; break;
+	case 'R': pad.RightShoulder1 = 255; break;
+	default:
+		if(letter >= '0' && letter <= '7')
+			ScenePlace(letter - '0');
+		break;
+	}
+}
+
+static bool
+IsSceneLetterOver(char letter)
+{
+	gScn.since += 4;
+	if(!IsSceneLetterDone(letter))
+		return false;
+	gScn.since = 0;
+	return true;
 }
 
 static void
@@ -238,74 +297,72 @@ PressSceneButton(CControllerState &pad)
 {
 	const SceneStep &step = gSceneSteps[gScn.step];
 	if(gScn.letter < 0){
-		if(CSceneEdit::m_nCurrentCommand != step.command){
-			int32 ahead = (step.command - CSceneEdit::m_nCurrentCommand + CSceneEdit::MOVIE_END) % CSceneEdit::MOVIE_END;
-			(ahead <= CSceneEdit::MOVIE_END / 2 ? pad.DPadDown : pad.DPadUp) = 255;
-			gScn.wait = 2;
-			return;
-		}
-		pad.Triangle = 255;
-		gScn.letter = 0;
+		GoToSceneCommand(step.command, pad);
 		return;
 	}
 	char letter = step.todo[gScn.letter];
 	if(letter == '\0'){
-		if(CSceneEdit::m_bCommandActive){
-			if(gTrace)
-				fprintf(gTrace, "# scene: step %d is not over in frame %d\n", gScn.step, gFrame);
-			CSceneEdit::m_bCommandActive = false;
-		}
-		NextSceneStep();
+		EndSceneStep();
 		return;
 	}
-	if(letter == 'd' || letter == 'i' || letter == 'o'){
-		gScn.since += 4;
-		if(!IsSceneLetterDone(letter))
-			return;
-		gScn.since = 0;
-	}else if(letter >= '0' && letter <= '7')
-		ScenePlace(letter - '0');
-	else if(letter == 'T')
-		pad.Triangle = 255;
-	else if(letter == 'C')
-		pad.Circle = 255;
-	else if(letter == 'L')
-		pad.LeftShoulder1 = 255;
-	else if(letter == 'R')
-		pad.RightShoulder1 = 255;
+	bool waits = strchr("dio", letter) != nil;
+	if(waits && !IsSceneLetterOver(letter))
+		return;
+	PressButtonOfLetter(letter, pad);
 	gScn.letter++;
+}
+
+static bool
+IsSceneFileCommand(int32 command)
+{
+	return command == CSceneEdit::MOVIE_SAVE_MOVIE || command == CSceneEdit::MOVIE_LOAD_MOVIE || command == CSceneEdit::MOVIE_PLAY_MOVIE;
+}
+
+static bool
+IsSceneGoto(int32 command)
+{
+	return command == CSceneEdit::MOVIE_GOTO || command == CSceneEdit::MOVIE_GOTO_WAIT;
+}
+
+static void
+StartScene(void)
+{
+	gScn.letter = -1;
+	gScn.played = -1;
+	gScn.wait = 10;
+	gScn.origin = FindPlayerCoors();
+	CSceneEdit::ReInitialise();
+}
+
+static void
+EditScene(CControllerState &pad)
+{
+	enum { EVERY = 4 };
+	gScn.played = -1;
+	if(CSceneEdit::m_bCommandActive && IsSceneFileCommand(CSceneEdit::m_nCurrentCommand))
+		SceneFileCommand();
+	// without this "Goto" ends as soon as somebody is selected
+	bool selected = CSceneEdit::m_bActorSelected && CSceneEdit::m_bDrawGotoArrow;
+	if(selected && IsSceneGoto(CSceneEdit::m_nCurrentCommand))
+		CSceneEdit::m_bCommandActive = true;
+	if(--gScn.wait <= 0){
+		gScn.wait = EVERY;
+		PressSceneButton(pad);
+	}
 }
 
 // Before the game logic of a frame, after the pads were read.
 void
 UpdateScene(void)
 {
-	enum { EVERY = 4 };
-	if(!CSceneEdit::m_bEditOn){
-		gScn.letter = -1;
-		gScn.played = -1;
-		gScn.wait = 10;
-		gScn.origin = FindPlayerCoors();
-		CSceneEdit::ReInitialise();
-	}
+	if(!CSceneEdit::m_bEditOn)
+		StartScene();
 	CControllerState pad;
 	pad.Clear();
-	if(!CSceneEdit::m_bRecording)
+	if(CSceneEdit::m_bRecording)
+		EditScene(pad);
+	else
 		WatchSceneMovie(pad);
-	else{
-		gScn.played = -1;
-		if(CSceneEdit::m_bCommandActive && (CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_SAVE_MOVIE ||
-		   CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_LOAD_MOVIE || CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_PLAY_MOVIE))
-			SceneFileCommand();
-		// without this "Goto" ends as soon as somebody is selected
-		if((CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GOTO || CSceneEdit::m_nCurrentCommand == CSceneEdit::MOVIE_GOTO_WAIT) &&
-		   CSceneEdit::m_bActorSelected && CSceneEdit::m_bDrawGotoArrow)
-			CSceneEdit::m_bCommandActive = true;
-		if(--gScn.wait <= 0){
-			gScn.wait = EVERY;
-			PressSceneButton(pad);
-		}
-	}
 	CPad::GetPad(1)->OldState.Clear();
 	CPad::GetPad(1)->NewState = pad;
 }

@@ -36,26 +36,38 @@ AreDummiesClear(bool checkDummies, bool ignoreSeeThrough, const CColLine &line, 
 	return true;
 }
 
+static bool
+AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS], line, ignoreSeeThrough))
+		return false;
+	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line,
+	                                    ignoreSeeThrough))
+		return false;
+	return true;
+}
+
+static bool
+AreVehiclesClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES], line, ignoreSeeThrough))
+		return false;
+	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line,
+	                                    ignoreSeeThrough))
+		return false;
+	return true;
+}
+
 bool
 CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool checkBuildings, bool checkVehicles,
                                     bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
                                     bool ignoreSomeObjects)
 {
-	if(checkBuildings) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line,
-		                                    ignoreSeeThrough))
-			return false;
-	}
+	if(checkBuildings && !AreBuildingsClear(sector, line, ignoreSeeThrough))
+		return false;
 
-	if(checkVehicles) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line,
-		                                    ignoreSeeThrough))
-			return false;
-	}
+	if(checkVehicles && !AreVehiclesClear(sector, line, ignoreSeeThrough))
+		return false;
 
 	if(checkPeds) {
 		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS], line, ignoreSeeThrough))

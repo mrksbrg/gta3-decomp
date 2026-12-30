@@ -178,6 +178,28 @@ MoveTextureMemoryCB(RwTexture *texture, void *pData)
 #endif
 	return texture;
 }
+
+static bool
+IsMemoryTight(void)
+{
+	return gMainHeap.GetLargestFreeBlock() < 200000 && !CGame::playingIntro;
+}
+
+static void
+RemoveUnusedIslands(void)
+{
+	CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
+	CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
+	CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
+}
+
+static void
+RemoveBigBuildingsOfAllIslands(void)
+{
+	CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
+	CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
+	CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+}
 #endif
 
 void CGame::DrasticTidyUpMemory(bool flushDraw)
@@ -187,23 +209,19 @@ void CGame::DrasticTidyUpMemory(bool flushDraw)
 
 	TidyUpMemory(true, flushDraw);
 
-	if(gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro){
-		CStreaming::RemoveIslandsNotUsed(LEVEL_INDUSTRIAL);
-		CStreaming::RemoveIslandsNotUsed(LEVEL_COMMERCIAL);
-		CStreaming::RemoveIslandsNotUsed(LEVEL_SUBURBAN);
+	if(IsMemoryTight()){
+		RemoveUnusedIslands();
 		TidyUpMemory(true, flushDraw);
 	}
 
-	if(gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro){
+	if(IsMemoryTight()){
 		CModelInfo::RemoveColModelsFromOtherLevels(LEVEL_GENERIC);
 		TidyUpMemory(true, flushDraw);
 		removedCol = true;
 	}
 
-	if(gMainHeap.GetLargestFreeBlock() < 200000 && !playingIntro){
-		CStreaming::RemoveBigBuildings(LEVEL_INDUSTRIAL);
-		CStreaming::RemoveBigBuildings(LEVEL_COMMERCIAL);
-		CStreaming::RemoveBigBuildings(LEVEL_SUBURBAN);
+	if(IsMemoryTight()){
+		RemoveBigBuildingsOfAllIslands();
 		TidyUpMemory(true, flushDraw);
 	}
 
@@ -330,6 +348,19 @@ FindNextTxd(RwTexDictionary *&txd, int32 &txdIndex)
 			txdIndex = 0;
 	}while(txd == nil);
 }
+
+static void
+TidyUpNextAnimation(int32 &animIndex)
+{
+	CAnimBlendHierarchy *anim;
+	do{
+		anim = CAnimManager::GetAnimation(animIndex);
+		animIndex++;
+		if(animIndex >= NUMANIMATIONS)
+			animIndex = 0;
+	}while(anim == nil);	// always != nil
+	anim->MoveMemory(true);
+}
 #endif
 
 void CGame::ProcessTidyUpMemory(void)
@@ -363,13 +394,6 @@ void CGame::ProcessTidyUpMemory(void)
 	}
 
 	// animations
-	CAnimBlendHierarchy *anim;
-	do{
-		anim = CAnimManager::GetAnimation(animIndex);
-		animIndex++;
-		if(animIndex >= NUMANIMATIONS)
-			animIndex = 0;
-	}while(anim == nil);	// always != nil
-	anim->MoveMemory(true);
+	TidyUpNextAnimation(animIndex);
 #endif
 }

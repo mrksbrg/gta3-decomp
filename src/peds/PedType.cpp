@@ -43,27 +43,38 @@ CPedType::Shutdown(void)
 ePedType
 CPedType::FindPedType(char *type)
 {
-	if(strcmp(type, "PLAYER1") == 0) return PEDTYPE_PLAYER1;
-	if(strcmp(type, "PLAYER2") == 0) return PEDTYPE_PLAYER2;
-	if(strcmp(type, "PLAYER3") == 0) return PEDTYPE_PLAYER3;
-	if(strcmp(type, "PLAYER4") == 0) return PEDTYPE_PLAYER4;
-	if(strcmp(type, "CIVMALE") == 0) return PEDTYPE_CIVMALE;
-	if(strcmp(type, "CIVFEMALE") == 0) return PEDTYPE_CIVFEMALE;
-	if(strcmp(type, "COP") == 0) return PEDTYPE_COP;
-	if(strcmp(type, "GANG1") == 0) return PEDTYPE_GANG1;
-	if(strcmp(type, "GANG2") == 0) return PEDTYPE_GANG2;
-	if(strcmp(type, "GANG3") == 0) return PEDTYPE_GANG3;
-	if(strcmp(type, "GANG4") == 0) return PEDTYPE_GANG4;
-	if(strcmp(type, "GANG5") == 0) return PEDTYPE_GANG5;
-	if(strcmp(type, "GANG6") == 0) return PEDTYPE_GANG6;
-	if(strcmp(type, "GANG7") == 0) return PEDTYPE_GANG7;
-	if(strcmp(type, "GANG8") == 0) return PEDTYPE_GANG8;
-	if(strcmp(type, "GANG9") == 0) return PEDTYPE_GANG9;
-	if(strcmp(type, "EMERGENCY") == 0) return PEDTYPE_EMERGENCY;
-	if(strcmp(type, "FIREMAN") == 0) return PEDTYPE_FIREMAN;
-	if(strcmp(type, "CRIMINAL") == 0) return PEDTYPE_CRIMINAL;
-	if(strcmp(type, "SPECIAL") == 0) return PEDTYPE_SPECIAL;
-	if(strcmp(type, "PROSTITUTE") == 0) return PEDTYPE_PROSTITUTE;
+	struct tPedTypeName
+	{
+		const char *name;
+		ePedType type;
+	};
+	static const tPedTypeName aPedTypeNames[] = {
+		{ "PLAYER1", PEDTYPE_PLAYER1 },
+		{ "PLAYER2", PEDTYPE_PLAYER2 },
+		{ "PLAYER3", PEDTYPE_PLAYER3 },
+		{ "PLAYER4", PEDTYPE_PLAYER4 },
+		{ "CIVMALE", PEDTYPE_CIVMALE },
+		{ "CIVFEMALE", PEDTYPE_CIVFEMALE },
+		{ "COP", PEDTYPE_COP },
+		{ "GANG1", PEDTYPE_GANG1 },
+		{ "GANG2", PEDTYPE_GANG2 },
+		{ "GANG3", PEDTYPE_GANG3 },
+		{ "GANG4", PEDTYPE_GANG4 },
+		{ "GANG5", PEDTYPE_GANG5 },
+		{ "GANG6", PEDTYPE_GANG6 },
+		{ "GANG7", PEDTYPE_GANG7 },
+		{ "GANG8", PEDTYPE_GANG8 },
+		{ "GANG9", PEDTYPE_GANG9 },
+		{ "EMERGENCY", PEDTYPE_EMERGENCY },
+		{ "FIREMAN", PEDTYPE_FIREMAN },
+		{ "CRIMINAL", PEDTYPE_CRIMINAL },
+		{ "SPECIAL", PEDTYPE_SPECIAL },
+		{ "PROSTITUTE", PEDTYPE_PROSTITUTE },
+	};
+
+	for(const tPedTypeName &pedType : aPedTypeNames)
+		if(strcmp(type, pedType.name) == 0)
+			return pedType.type;
 	Error("Unknown ped type, Pedtype.cpp");
 	return NUM_PEDTYPES;
 }

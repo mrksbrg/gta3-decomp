@@ -18,10 +18,10 @@
 #define PED_WIDTH_TO_WEAVE 0.8f
 
 static bool
-IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+IsOutsideArea(const CVector& position, const CVector2D& inf, const CVector2D& sup)
 {
-	return position.x < x_inf || position.x > x_sup ||
-		position.y < y_inf || position.y > y_sup;
+	return position.x < inf.x || position.x > sup.x ||
+		position.y < inf.y || position.y > sup.y;
 }
 
 static bool
@@ -30,49 +30,49 @@ IsSkippedWhenWeaving(CEntity* pEntity, CPhysical* pTarget)
 	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision || pEntity == pTarget;
 }
 
-void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, const CWeavingArea& area, const CWeavingAngles& angles)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (IsSkippedWhenWeaving(pTestVehicle, pTarget))
+		if (IsSkippedWhenWeaving(pTestVehicle, area.pTarget))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), x_inf, y_inf, x_sup, y_sup) ||
+		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), CVector2D(area.x_inf, area.y_inf), CVector2D(area.x_sup, area.y_sup)) ||
 			Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pTestVehicle != pVehicle)
-			WeaveForOtherCar(pTestVehicle, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
+			WeaveForOtherCar(pTestVehicle, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 	}
 }
 
-void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, const CWeavingArea& area, const CWeavingAngles& angles)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CPed* pPed = (CPed*)pNode->item;
-		if (IsSkippedWhenWeaving(pPed, pTarget))
+		if (IsSkippedWhenWeaving(pPed, area.pTarget))
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pPed->GetPosition(), x_inf, y_inf, x_sup, y_sup) ||
+		if (IsOutsideArea(pPed->GetPosition(), CVector2D(area.x_inf, area.y_inf), CVector2D(area.x_sup, area.y_sup)) ||
 			Abs(pPed->GetPosition().z - pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pPed->m_pCurSurface != pVehicle)
-			WeaveForPed(pPed, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
+			WeaveForPed(pPed, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 	}
 
 }
 
-void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, const CWeavingBounds& area, const CWeavingAngles& angles)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CObject* pObject = (CObject*)pNode->item;
 		if (IsSkippedWhenWeaving(pObject, nil))
 			continue;
 		pObject->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pObject->GetPosition(), x_inf, y_inf, x_sup, y_sup) ||
+		if (IsOutsideArea(pObject->GetPosition(), CVector2D(area.x_inf, area.y_inf), CVector2D(area.x_sup, area.y_sup)) ||
 			Abs(pObject->GetPosition().z - pVehicle->GetPosition().z) >= OBJECT_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pObject->GetUp().z > 0.9f)
-			WeaveForObject(pObject, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
+			WeaveForObject(pObject, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 	}
 }
 

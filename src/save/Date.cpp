@@ -11,6 +11,21 @@ CDate::CDate()
 	m_nMonth = 0;
 }
 
+static bool
+IsLaterInDay(const CDate &left, const CDate &right)
+{
+	if (left.m_nHour > right.m_nHour)
+		return true;
+	if (left.m_nHour != right.m_nHour)
+		return false;
+
+	if (left.m_nMinute > right.m_nMinute)
+		return true;
+	if (left.m_nMinute != right.m_nMinute)
+		return false;
+	return left.m_nSecond > right.m_nSecond;
+}
+
 bool
 CDate::operator>(const CDate &right)
 {
@@ -29,16 +44,7 @@ CDate::operator>(const CDate &right)
 	if (m_nDay != right.m_nDay)
 		return false;
 
-	if (m_nHour > right.m_nHour)
-		return true;
-	if (m_nHour != right.m_nHour)
-		return false;
-
-	if (m_nMinute > right.m_nMinute)
-		return true;
-	if (m_nMinute != right.m_nMinute)
-		return false;
-	return m_nSecond > right.m_nSecond;
+	return IsLaterInDay(*this, right);
 }
 
 bool

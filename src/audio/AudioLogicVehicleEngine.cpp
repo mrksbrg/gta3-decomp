@@ -684,6 +684,54 @@ PlaceAccelChannel(cAudioManager *manager, uint32 channel, const CVector &pos)
 #endif
 }
 
+struct CruisingEngine
+{
+	uint32 nCruising;
+	int freqModifier;
+	uint32 soundOffset;
+	uint8 engineSoundType;
+};
+
+static void
+PlayCruisingEngine(cAudioManager *manager, const CruisingEngine &engine)
+{
+	int32 freq;
+
+	freq = 27 * engine.nCruising + engine.freqModifier + 22050;
+	freq = LowerFreqForTruck(freq, engine.engineSoundType);
+	manager->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, CPlayerCarSound(freq, (engine.soundOffset + SFX_CAR_AFTER_ACCEL_1), engine.engineSoundType, 64), TRUE);
+}
+
+struct RevvingEngine
+{
+	CAutomobile *automobile;
+	bool8 lostTraction;
+	bool8 justLostGrip;
+	int freqModifier;
+	uint8 engineSoundType;
+	bool8 channelUsed;
+};
+
+static void
+PlayRevvingEngine(cAudioManager *manager, const RevvingEngine &engine, float accelerationMultipler, bool8 &bAccelSampleStopped)
+{
+	int freqModifier = engine.freqModifier;
+	int baseFreq;
+	uint8 vol;
+	int32 freq;
+
+	if (HasNoGrip(engine.automobile, engine.lostTraction)) {
+		freqModifier = 0;
+		baseFreq = FindRevvingFreqWithoutGrip(engine.automobile, engine.justLostGrip, vol);
+	} else {
+		baseFreq = FindRevvingFreqWithGrip(engine.automobile, accelerationMultipler, vol);
+	}
+	freq = freqModifier + baseFreq;
+	freq = LowerFreqForTruck(freq, engine.engineSoundType);
+	StopEngineSampleIfPlaying(manager, engine.channelUsed, bAccelSampleStopped);
+	manager->AddPlayerCarSample(vol, CPlayerCarSound(freq, (engine.engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2), TRUE);
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -692,8 +740,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	cTransmission *transmission;
 	float relativeVelocityChange;
 	float accelerationMultipler;
-	int baseFreq;
-	uint8 vol;
 	int32 freq;
 
 	int freqModifier;
@@ -752,23 +798,12 @@ PlayCruising:
 				nCruising = 0;
 			} else {
 				UpdateCruising(params, automobile, accelerateState, nCruising);
-				freq = 27 * nCruising + freqModifier + 22050;
-				freq = LowerFreqForTruck(freq, engineSoundType);
-				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, CPlayerCarSound(freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64), TRUE);
+				PlayCruisingEngine(this, { nCruising, freqModifier, soundOffset, engineSoundType });
 			}
 		} else {
 			if (IsOnlyRevving(params, automobile, { accelerateState, currentGear }, lostTraction)) { // here could be used abs
 				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
-				if (HasNoGrip(automobile, lostTraction)) {
-					freqModifier = 0;
-					baseFreq = FindRevvingFreqWithoutGrip(automobile, justLostGrip, vol);
-				} else {
-					baseFreq = FindRevvingFreqWithGrip(automobile, accelerationMultipler, vol);
-				}
-				freq = freqModifier + baseFreq;
-				freq = LowerFreqForTruck(freq, engineSoundType);
-				StopEngineSampleIfPlaying(this, channelUsed, bAccelSampleStopped);
-				AddPlayerCarSample(vol, CPlayerCarSound(freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_REV_1), SFX_BANK_0, 2), TRUE);
+				PlayRevvingEngine(this, { automobile, lostTraction, justLostGrip, freqModifier, engineSoundType, channelUsed }, accelerationMultipler, bAccelSampleStopped);
 			} else {
 				TranslateEntity(&m_sQueueSample.m_vecPos, &pos);
 #ifndef EXTERNAL_3D_SOUND

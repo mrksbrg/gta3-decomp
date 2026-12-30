@@ -13,15 +13,25 @@
 
 bool CCranes::DoesMilitaryCraneHaveThisOneAlready(uint32 mi)
 {
-	switch (mi) {
-	case MI_FIRETRUCK: return (CarsCollectedMilitaryCrane & 1);
-	case MI_AMBULAN: return (CarsCollectedMilitaryCrane & 2);
-	case MI_ENFORCER: return (CarsCollectedMilitaryCrane & 4);
-	case MI_FBICAR: return (CarsCollectedMilitaryCrane & 8);
-	case MI_RHINO: return (CarsCollectedMilitaryCrane & 0x10);
-	case MI_BARRACKS: return (CarsCollectedMilitaryCrane & 0x20);
-	case MI_POLICE: return (CarsCollectedMilitaryCrane & 0x40);
-	default: break;
+	struct tMilitaryCar
+	{
+		uint32 model;
+		int32 flag;
+	};
+
+	static const tMilitaryCar aMilitaryCars[] = {
+		{ MI_FIRETRUCK, 1 },
+		{ MI_AMBULAN, 2 },
+		{ MI_ENFORCER, 4 },
+		{ MI_FBICAR, 8 },
+		{ MI_RHINO, 0x10 },
+		{ MI_BARRACKS, 0x20 },
+		{ MI_POLICE, 0x40 },
+	};
+
+	for (const tMilitaryCar &car : aMilitaryCars) {
+		if (car.model == mi)
+			return (CarsCollectedMilitaryCrane & car.flag);
 	}
 	return false;
 }

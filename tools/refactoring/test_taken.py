@@ -1,0 +1,262 @@
+"""Tests of the check for Recipes V and R: taken.py, and what logic.py and ownrefs.py learned for it.
+
+    python -m unittest discover -s tools/refactoring -p "test_taken.py"
+"""
+import os
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import logic  # noqa: E402
+import ownrefs  # noqa: E402
+import starts  # noqa: E402
+import taken  # noqa: E402
+
+F = "src/a.cpp"
+OLD = """
+static void Use(float a, float b, bool c);
+
+void
+Move(CEntity *e)
+{
+	float way = 0.0f;
+	float turn = 1.0f;
+	bool done = false;
+	for(int i = 0; i < 4; i++){
+		way += e->m_fSpeed;
+		turn -= way;
+		done |= e->bDone;
+	}
+	Use(way, turn, done);
+}
+"""
+NEW = """
+static void Use(float a, float b, bool c);
+
+struct Motion
+{
+	float way;
+	float turn;
+	bool done;
+};
+
+static void
+AddMotion(CEntity *e, Motion &motion)
+{
+	motion.way += e->m_fSpeed;
+	motion.turn -= motion.way;
+	motion.done |= e->bDone;
+}
+
+void
+Move(CEntity *e)
+{
+	Motion motion = { 0.0f, 1.0f, false };
+	for(int i = 0; i < 4; i++)
+		AddMotion(e, motion);
+	Use(motion.way, motion.turn, motion.done);
+}
+"""
+VOLD = """
+void
+Push(CEntity *e, float gas)
+{
+	float grip = e->m_fGrip;
+	float brake = e->m_fBrake;
+	float bias = 0.5f;
+	e->m_fLeft = grip*bias + gas*brake;
+	e->m_fRight = grip*bias - gas*brake;
+}
+"""
+VNEW = """
+struct Forces
+{
+	float grip;
+	float brake;
+	float bias;
+};
+
+static void
+PushSides(CEntity *e, float gas, const Forces &forces)
+{
+	e->m_fLeft = forces.grip*forces.bias + gas*forces.brake;
+	e->m_fRight = forces.grip*forces.bias - gas*forces.brake;
+}
+
+void
+Push(CEntity *e, float gas)
+{
+	float grip = e->m_fGrip;
+	float brake = e->m_fBrake;
+	float bias = 0.5f;
+	PushSides(e, gas, { grip, brake, bias });
+}
+"""
+
+
+def verdict(recipe, old, new):
+    both = {F: (old, new)}
+    bad = taken.problems(recipe, both)
+    if bad:
+        return bad
+    with mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: []), mock.patch.object(ownrefs, "texts", lambda name, tip: []):
+        return logic.check([F], None, None, texts_of=both, structs=True)
+
+
+class Whole(unittest.TestCase):
+    def test_right_ones(self):
+        self.assertEqual(verdict("R", OLD, NEW), [])
+        self.assertEqual(verdict("V", VOLD, VNEW), [])
+        self.assertEqual(verdict("V", VOLD, VNEW.replace("const Forces &forces", "Forces forces")), [])
+
+    def faults(self, recipe, old, new, *pairs):
+        for a, b in pairs:
+            with self.subTest(b):
+                self.assertEqual(new.count(a), 1, a)
+                self.assertTrue(verdict(recipe, old, new.replace(a, b)))
+
+    def test_faults_in_results(self):
+        self.faults("R", OLD, NEW,
+                    ("{ 0.0f, 1.0f, false }", "{ 0.0f, 1.0f }"),  # a field left unset
+                    (" = { 0.0f, 1.0f, false }", ""),
+                    ("{ 0.0f, 1.0f, false }", "{ 1.0f, 0.0f, false }"),  # two swapped
+                    ("{ 0.0f, 1.0f, false }", "{ 0.0f, 1.0f, true }"),
+                    ("\tfloat way;\n\tfloat turn;", "\tfloat turn;\n\tfloat way;"),
+                    ("Use(motion.way, motion.turn,", "Use(motion.turn, motion.way,"),
+                    ("\tmotion.way += e->m_fSpeed;\n\tmotion.turn -= motion.way;", "\tmotion.turn -= motion.way;\n\tmotion.way += e->m_fSpeed;"),  # read before it is written
+                    ("Motion &motion", "Motion motion"),  # changed and not brought back
+                    ("\tmotion.turn -= motion.way;\n", ""),
+                    ("\tmotion.done |=", "\tmotion.done ="),
+                    ("\t\tAddMotion(e, motion);", "\t\t{ Motion other = { 0.0f, 1.0f, false }; AddMotion(e, other); }"))
+
+    def test_faults_in_values(self):
+        self.faults("V", VOLD, VNEW,
+                    ("{ grip, brake, bias }", "{ brake, grip, bias }"),
+                    ("{ grip, brake, bias }", "{ grip, brake }"),
+                    ("{ grip, brake, bias }", "{ grip, brake, 1 }"),  # another type
+                    ("\tfloat brake;\n\tfloat bias;\n};", "\tfloat bias;\n\tfloat brake;\n};"),
+                    ("gas*forces.brake;\n\te", "gas*forces.bias;\n\te"),
+                    ("\tfloat bias = 0.5f;\n\tPushSides(e, gas, { grip, brake, bias });", "\tfloat bias;\n\tPushSides(e, gas, { grip, brake, bias });\n\tbias = 0.5f;"))
+
+    def test_a_value_that_the_helper_changes(self):
+        old = VOLD.replace("\te->m_fRight", "\tgrip *= 2.0f;\n\te->m_fRight").replace("gas*brake;\n}", "gas*brake;\n\te->m_fGrip = grip;\n}")
+        new = VNEW.replace("const Forces &forces", "Forces forces").replace("\te->m_fRight", "\tforces.grip *= 2.0f;\n\te->m_fRight")
+        new = new.replace("bias });\n}", "bias });\n\te->m_fGrip = grip;\n}")
+        self.assertTrue(verdict("V", old, new))
+
+
+class Kind(unittest.TestCase):
+    def refused(self, recipe, old, new, why):
+        self.assertIn(why, " ".join(taken.problems(recipe, {F: (old, new)})))
+
+    def test_the_struct(self):
+        self.refused("R", OLD, NEW.replace("\tbool done;\n", "\tbool &done;\n"), "no plain struct")
+        self.refused("R", OLD, NEW.replace("\tbool done;\n", "\tbool done;\n\tMotion(void) {}\n"), "")
+        self.refused("V", OLD, NEW, "no plain struct")
+        self.refused("R", VOLD, VNEW, "no plain struct")
+        self.assertTrue(taken.problems("R", {F: (OLD, NEW.replace("\tbool done;\n", "\tbool done[2];\n"))}))
+
+    def test_too_few_fields(self):
+        new = VNEW.replace("\tfloat bias;\n", "", 1).replace("forces.bias", "0.5f").replace("brake, bias }", "brake }")
+        self.refused("V", VOLD, new, "2 fields")
+
+    def test_a_header(self):
+        a, b = NEW.index("struct"), NEW.index("};") + 3
+        both = {F: (OLD, NEW[:a] + NEW[b:]), "src/a.h": ("", NEW[a:b])}
+        self.assertIn("not in a .cpp file", " ".join(taken.problems("R", both)))
+
+    def test_other_uses(self):
+        call = "\t\tAddMotion(e, motion);"
+        for more, why in (("\t\tMotion m = motion;", "another way"), ("\t\tKeep(&motion);", "as a whole"), ("\t\tmotion = motion;", "as a whole")):
+            with self.subTest(more):
+                self.refused("R", OLD, NEW.replace(call, more + "\n" + call), why)
+
+    def test_the_same_twice(self):
+        new = NEW.replace("Motion &motion)", "Motion &motion, Motion &other)").replace("(e, motion)", "(e, motion, motion)")
+        self.refused("R", OLD, new, "twice")
+
+
+class Looking(unittest.TestCase):
+    """What the bodies of other functions say"""
+
+    def with_(self, code, ask, *a):
+        for x in (logic.bodies, logic.only_reads_it, logic.fills):
+            x.cache_clear()
+            self.addCleanup(x.cache_clear)
+        with mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: [code] if name == "Get" else []), mock.patch.object(logic, "takes_a_value", lambda *a: False):
+            return ask(*a)
+
+    def test_fills(self):
+        for body, ok in (("bool b = false; v = CVector(0.0f, 0.0f, 0.0f); if(b) return b; v.x = 1.0f;", True), ("v.x = 1.0f;", False), ("v = v*2.0f;", False),
+                         ("if(ms_on) v = CVector(0.0f, 0.0f, 0.0f);", False), ("return; v = CVector(0.0f, 0.0f, 0.0f);", False), ("Show(v); v = CVector(0.0f, 0.0f, 0.0f);", False),
+                         ("v += CVector(0.0f, 0.0f, 0.0f);", False), ("float f = v.x; v = CVector(f, f, f);", False), ("", False)):
+            with self.subTest(body):
+                self.assertEqual(self.with_("Get(CVector &v)\n{ %s }" % body, logic.fills, "Get", 0, 1, None), ok)
+        self.assertFalse(self.with_("Get(CVector v)\n{ v = CVector(0.0f, 0.0f, 0.0f); }", logic.fills, "Get", 0, 1, None))
+        self.assertFalse(self.with_("", logic.fills, "Other", 0, 1, None))  # nobody knows it
+
+    def test_only_reads(self):
+        for body, ok in (("m_f = v.x;", True), ("v.x = 1.0f;", False), ("v += m_v;", False), ("m_p = &v;", False), ("Set(v);", False), ("CVector &w = v; w.x = 1.0f;", False),
+                         ("v.Normalise();", False), ("return v;", False), ("(m_b ? v : m_v).x = 1.0f;", False), ("m_file >> v;", False), ("return v.x;", True), ("float f = v.x + v.y; f += 1.0f;", True), ("Get(v);", False)):
+            with self.subTest(body):
+                self.assertEqual(self.with_("Get(CVector &v)\n{ %s }" % body, logic.only_reads_it, "Get", 0, None), ok)
+
+
+class Private(unittest.TestCase):
+    HEAD = "void\nMove(CEntity *e, float &brake)\n{\n\tbrake = 1.0f;\n}\n"
+
+    def private(self, *texts):
+        ownrefs.private.cache_clear()
+        self.addCleanup(ownrefs.private.cache_clear)
+        with mock.patch.object(ownrefs, "texts", lambda name, tip: texts), mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: [self.HEAD[5:]] if name == "Move" else []):
+            return set(ownrefs.private("Move"))
+
+    def test_private(self):
+        user = "void\nGo(CEntity *e)\n{\n\t%s\n\tMove(e, %s);\n}\n"
+        self.assertEqual(self.private(self.HEAD, user % ("float brake = 0.0f;", "brake")), {"brake"})
+        for made, given in (("", "e->m_fBrake"), ("static float b;", "b"), ("float &b = e->m_fBrake;", "b"), ("", "ms_fBrake"), ("float b = 0.0f; m_p = &b;", "b"),
+                            ("float b[2];", "b[1]"), ("float b = 0.0f; Keep(&b);", "b")):
+            with self.subTest(made + given):
+                self.assertEqual(self.private(self.HEAD, user % (made, given)), set())
+
+    def test_handed_on(self):
+        middle = "static void\nMiddle(CEntity *e, float &b, float &c)\n{\n\t%s\n}\n"
+        user = "void\nGo(CEntity *e)\n{\n\tfloat x = 0.0f;\n\tfloat y = 0.0f;\n\t%s\n}\n"
+
+        def ask(body, call, more=""):
+            text = {"a": self.HEAD, "b": middle % body, "c": user % call + more}
+            ownrefs.private.cache_clear()
+            self.addCleanup(ownrefs.private.cache_clear)
+            find = lambda name, tip=None, least=0: [t.split("\n", 1)[1] for k, t in (("Move", text["a"]), ("Middle", text["b"])) if name == k]  # noqa: E731
+            with mock.patch.object(ownrefs, "texts", lambda name, tip: [t for t in text.values() if name in t]), mock.patch.object(starts, "bodies", find):
+                return set(ownrefs.private("Move"))
+        self.assertEqual(ask("Move(e, b);", "Middle(e, x, y);"), {"brake"})
+        for body, call, more in (("Move(e, b);", "Middle(e, e->m_f, y);", ""), ("Move(e, b);", "Middle(e, x, x);", ""), ("Move(e, b);", "Middle(e, gBrake, y);", ""), ("Move(e, b);", "", ""),
+                                 ("m_p = &b;\n\tMove(e, b);", "Middle(e, x, y);", ""), ("Keep(&b);\n\tMove(e, b);", "Middle(e, x, y);", ""), ("float &d = b;\n\tMove(e, d);", "Middle(e, x, y);", ""),
+                                 ("Move(e, b);", "Middle(e, x, y);", "void\nMore(void)\n{\n\tMiddle(nil, ms_f, ms_g);\n}\n"), ("Move(e, b);", "Middle(e, x, y);", "void (*p)(CEntity*, float&, float&) = Middle;\n"),
+                                 ("Move(e, b);\n\tMiddle(e, b, c);", "", ""), ("{ float b = 1.0f; m_p = &b; }\n\tMove(e, b);", "Middle(e, x, y);", "")):
+            with self.subTest(body + call + more):
+                self.assertEqual(ask(body, call, more), set())
+        self.assertEqual(ownrefs.asked, [])
+
+    def test_who_knows(self):
+        user = "void\nGo(CEntity *e)\n{\n\tfloat brake = 0.0f;\n\tMove(e, brake);\n}\n"
+        self.assertEqual(self.private(self.HEAD, user), {"brake"})
+        for more in ("void (*move)(CEntity*, float&) = Move;\n", "#define GO Move(e, x)\n", self.HEAD):
+            with self.subTest(more):
+                self.assertEqual(self.private(self.HEAD, user, more), set())
+
+    def test_one_block_with_two_heads(self):
+        both = "#ifdef FIX_BUGS\n\tfor(int i = 0; i < 3; i++){\n#else\n\tfor(int i = 0; i < 4; i++){\n#endif\n"
+        head = "\tfor(int i = 0; i < 4; i++){\n"
+        seen = taken.seen_as(OLD.replace(head, both))
+        self.assertEqual((len(seen), seen.count("{"), seen.count("}")), (len(OLD.replace(head, both)), 2, 2))
+        twin = "\nvoid\nOther(void)\n{\n" + both + "\t\tGo(i);\n\t}\n}\n"
+        self.assertEqual(taken.problems("R", {F: (OLD + twin, NEW + twin)}), taken.problems("R", {F: (OLD, NEW)}))
+        self.assertEqual(taken.both_apart({F: (OLD + twin, NEW + twin)})[1], {})
+        self.assertIn("motion__way", taken.both_apart({F: (OLD + twin, NEW + twin)})[0][F][1])
+
+
+if __name__ == "__main__":
+    unittest.main()

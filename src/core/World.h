@@ -87,6 +87,8 @@ struct CAreaToClear
 	float z2;
 };
 
+struct CChaseArea;
+
 struct CSightChecks
 {
 	bool checkBuildings;
@@ -167,8 +169,8 @@ public:
 	static void ClearCarsFromArea(const CAreaToClear &area);
 	static void ClearPedsFromArea(const CAreaToClear &area);
 	static void CallOffChaseForArea(float x1, float y1, float x2, float y2);
-	static void CallOffChaseForAreaSectorListVehicles(CPtrList& list, float x1, float y1, float x2, float y2, float fStartX, float fStartY, float fEndX, float fEndY);
-	static void CallOffChaseForAreaSectorListPeds(CPtrList& list, float x1, float y1, float x2, float y2);
+	static void CallOffChaseForAreaSectorListVehicles(CPtrList& list, const CChaseArea &area, const CChaseArea &searched);
+	static void CallOffChaseForAreaSectorListPeds(CPtrList& list, const CChaseArea &area);
 
 	static float GetSectorX(float f) { return ((f - WORLD_MIN_X)/SECTOR_SIZE_X); }
 	static float GetSectorY(float f) { return ((f - WORLD_MIN_Y)/SECTOR_SIZE_Y); }

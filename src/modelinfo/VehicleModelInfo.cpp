@@ -329,6 +329,15 @@ SetLowDetailRendererOfBigVehicle(RpAtomic *atomic, bool alpha)
 		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleLowDetailCB_BigVehicle);
 }
 
+static void
+SetVeryLowDetailRendererOfBigVehicle(RpAtomic *atomic, char *name)
+{
+	if(strstr(name, "_vlo"))
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
+	else
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+}
+
 RpAtomic*
 CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *atomic, void *data)
 {
@@ -342,10 +351,8 @@ CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *atomic, void *data)
 		SetHiDetailRendererOfBigVehicle(atomic, alpha);
 	}else if(strstr(name, "_lo")){
 		SetLowDetailRendererOfBigVehicle(atomic, alpha);
-	}else if(strstr(name, "_vlo"))
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
-	else
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+	}else
+		SetVeryLowDetailRendererOfBigVehicle(atomic, name);
 	HideDamagedAtomicCB(atomic, nil);
 	return atomic;
 }
@@ -364,10 +371,8 @@ CVehicleModelInfo::SetAtomicRendererCB_Train(RpAtomic *atomic, void *data)
 			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderTrainHiDetailAlphaCB);
 		else
 			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderTrainHiDetailCB);
-	}else if(strstr(name, "_vlo"))
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
-	else
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+	}else
+		SetVeryLowDetailRendererOfBigVehicle(atomic, name);
 	HideDamagedAtomicCB(atomic, nil);
 	return atomic;
 }
@@ -388,10 +393,8 @@ CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic *atomic, void *data)
 		RpClumpRemoveAtomic(clump, atomic);
 		RpAtomicDestroy(atomic);
 		return atomic;		// BUG: not done by gta
-	}else if(strstr(name, "_vlo"))
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
-	else
-		CVisibilityPlugins::SetAtomicRenderCallback(atomic, nil);
+	}else
+		SetVeryLowDetailRendererOfBigVehicle(atomic, name);
 	HideDamagedAtomicCB(atomic, nil);
 	return atomic;
 }
@@ -709,16 +712,22 @@ CVehicleModelInfo::GetWheelPosn(int32 n, CVector &pos)
 }
 
 
-static int32
-ChooseComponentNotUsedByRules(uint32 rules, int32 numComps)
+static void
+ChooseUnusedComponent(uint32 rules, int32 numComps, int32 &comp)
 {
-	int32 comp = -1;
 	int32 comps[8];
 	int32 n;
 
 	n = GetListOfComponentsNotUsedByRules(rules, numComps, comps);
 	if(n)
 		comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
+}
+
+static int32
+ChooseComponentNotUsedByRules(uint32 rules, int32 numComps)
+{
+	int32 comp = -1;
+	ChooseUnusedComponent(rules, numComps, comp);
 	return comp;
 }
 
@@ -750,8 +759,6 @@ int32
 CVehicleModelInfo::ChooseSecondComponent(void)
 {
 	int32 comp;
-	int32 comps[8];
-	int32 n;
 
 	comp = -1;
 	if(ms_compsToUse[1] == -2){
@@ -759,10 +766,7 @@ CVehicleModelInfo::ChooseSecondComponent(void)
 			comp = ::ChooseComponent(COMPRULE2_RULE(m_compRules), COMPRULE2_COMPS(m_compRules));
 		else if(HasValidFirstRule(m_compRules) &&
 		        CGeneral::GetRandomNumberInRange(0, 3) < 2){
-
-			n = GetListOfComponentsNotUsedByRules(m_compRules, m_numComps, comps);
-			if(n)
-				comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
+			ChooseUnusedComponent(m_compRules, m_numComps, comp);
 		}
 	}else{
 		comp = ms_compsToUse[1];

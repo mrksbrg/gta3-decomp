@@ -70,6 +70,53 @@ FAULTS = {
 }
 
 
+# two conditions, one bracket: no reader of the whole text gets through
+SHARED = OLD.replace("""#ifdef OFF
+	if(a == 3){
+		Turn(a, b);
+		Stop(b);
+	}
+#else
+	Wait(a);
+#endif
+""", """#ifdef OFF
+	if(a == 3 && b){
+#else
+	if(a == 3){
+#endif
+		Turn(a, b);
+		if(b > 2)
+			Stop(b);
+	}
+""")
+SHARED_NEW = "static void\nTurnAndStop(int a, int b)\n{\n\tTurn(a, b);\n\tif(b > 2)\n\t\tStop(b);\n}\n\n" + SHARED.replace("\t\tTurn(a, b);\n\t\tif(b > 2)\n\t\t\tStop(b);\n", "\t\tTurnAndStop(a, b);\n")
+
+
+class SharedBracket(unittest.TestCase):
+    def ask(self, new, old=SHARED):
+        import logic
+        texts = {FILE: (old, new)}
+        with mock.patch.object(samewords, "texts_of", lambda *a: texts), mock.patch.object(leftout, "table", lambda: dict(KNOWN)):
+            return everybranch.by_logic_alone([FILE], "HEAD", None, logic.check([FILE], "HEAD", None, texts_of=texts))
+
+    def test_each_version_by_itself(self):
+        import logic
+        self.assertIn("cannot be read", logic.check([FILE], "HEAD", None, texts_of={FILE: (SHARED, SHARED_NEW)})[0])
+        self.assertEqual([], self.ask(SHARED_NEW))
+        for a, b in (("b > 2", "b > 3"), ("Turn(a, b);", "Turn(b, a);"), ("\t\tTurnAndStop(a, b);", "\t\tTurnAndStop(b, a);"), ("a == 3 && b", "a == 4 && b"), ("a == 3 && b", "a == 3 || b"),
+                     ("if(a == 3){", "if(a == 4){"), ("#ifdef", "#ifndef"), ("\t\tTurnAndStop(a, b);\n", ""), ("\tEnd(b);", "\tEnd(a);"), ("ifdef OFF", "ifdef ALSO_OFF")):
+            self.assertIn(a, SHARED_NEW)
+            self.assertTrue(self.ask(SHARED_NEW.replace(a, b, 1)), (a, b))
+
+    def test_what_logic_py_has_found_stays(self):
+        with mock.patch.object(everybranch, "by_logic", lambda *a: []), mock.patch.object(samewords, "has_settings", lambda *a: True), mock.patch.object(samewords, "texts_of", lambda *a: {}):
+            self.assertEqual([], everybranch.by_logic_alone([FILE], "HEAD", None, ["x: cannot be read: ends early"]))
+            for odd in (["x: another value"], ["x: cannot be read: ends early", "y: another value"]):
+                self.assertEqual(odd, everybranch.by_logic_alone([FILE], "HEAD", None, odd))
+        with mock.patch.object(samewords, "has_settings", lambda *a: False):
+            self.assertEqual(["x: cannot be read"], everybranch.by_logic_alone([FILE], "HEAD", None, ["x: cannot be read"]))
+
+
 def planted(text, fault):
     way = FAULTS[fault]
     if fault == "two calls in the other order":
