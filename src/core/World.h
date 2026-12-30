@@ -111,6 +111,15 @@ struct CThingsToHit
 	bool ignoreSomeObjects;
 };
 
+// A sphere that has to be free, and what does not count in it
+struct CSphereToTest
+{
+	CVector spherePos;
+	float radius;
+	CEntity *entityToIgnore;
+	bool ignoreSomeObjects;
+};
+
 class CWorld
 {
 	static CPtrList ms_bigBuildingsList[NUM_LEVELS];
@@ -159,7 +168,7 @@ public:
 	static bool GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool ignoreSeeThrough, bool ignoreSomeObjects = false);
 	
 	static CEntity *TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things);
-	static CEntity *TestSphereAgainstSectorList(CPtrList&, CVector, float, CEntity*, bool);
+	static CEntity *TestSphereAgainstSectorList(CPtrList &list, const CSphereToTest &sphere);
 	static void FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, const CSearchInRange &search);
 	static void FindObjectsInRange(Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects, int16 lastObject, CEntity **objects, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies);
 	static void FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList& list, const CVector& position, const CSearchInRange &search);
