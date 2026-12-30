@@ -10,7 +10,7 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
               one-function recipes no other existing function changed
               a function with two random-number calls in one expression is replayed at
               once, and refused where that is impossible (order.py, drawn.py)
-              a new helper gives back at most two values, and the calls of a helper made by
+              a new helper gives back at most two values (Recipes E and D: three), and the calls of a helper made by
               Recipe D differ in at most one (outputs.py)
               a split (Recipe S) moves functions and lines unchanged, keeps every static
               and #if condition, and is replayed at once (splits.py)
@@ -143,7 +143,7 @@ def check_scope(recipe, function, files):
         # callers must change with the function, in whose file ever they are
         foreign = [f for f in foreign if not only_calls(f)]
     why = []
-    if recipe in ("C", "E"):  # a class may be another lane's, and get the one line that declares a helper
+    if recipe in ("C", "E", "V", "X"):  # a class may be another lane's, and get the one line that declares a helper, and with V the one that names its struct
         said = {f: members.foreign(f, files, function, guard.git("show", tested.SOURCE + ":" + f) or "") for f in foreign if f.endswith(".h")}
         foreign, why = [f for f in foreign if said.get(f, "no header")], [w for w in said.values() if w]
     if foreign:
@@ -534,7 +534,9 @@ def main():
     # neither of the two checks looked at a helper inside an #if. A recipe with a check of its own has compared it in every branch
     if not evidence and not lines_ok and a.recipe not in own.RECIPES:
         why, there = wrapped.in_files(files)
-        if why:
+        if why and trial.LEFT_OUT in kinds and not trial.same_everywhere(files, recipe=a.recipe):
+            say("settings", "ok, every #if branch says the same as before (the rule for left-out code); no build here compares it: " + why)  # as wrapped.excused() in a round
+        elif why:
             say("settings", "FAIL: " + why)
             return 1
         if there:

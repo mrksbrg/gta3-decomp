@@ -54,7 +54,7 @@ import trial  # noqa: E402
 SWITCH = True
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
-RECIPES = set("EPGDCMSATJWOVRLXF")  # T, J, W, O, L, X and F exist only under this rule
+RECIPES = set("EPGDCMSATJWOVRLXFQK")  # T, J, W, O, L, X, F, Q and K exist only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them

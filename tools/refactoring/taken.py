@@ -49,13 +49,19 @@ def defined(texts):
     return {n: own for n, (own, order) in packed.structs(list(texts.values())).items() if order is None}
 
 
+PLAIN_LINES = r"(?:(?![ \t]*#)[^{}\n]*\n)*?"
+TWINS = re.compile(r"(?m)^[ \t]*#[ \t]*if.*\n%s[ \t]*(for|while|if|switch)\b[^{}\n]*\{[ \t]*\n[ \t]*#[ \t]*else.*\n%s([ \t]*\1\b[^{}\n]*)\{[ \t]*\n[ \t]*#[ \t]*endif.*$" % (PLAIN_LINES, PLAIN_LINES))
+
+
 def seen_as(text):
     """The text without comments and strings, every sign where it was. Where both ways of an #if open the same block with a head of
-    their own (unset.py's TWINS), only the first bracket stays, or no function after it would have an end."""
+    their own (unset.py's TWINS), only the first bracket stays, or no function after it would have an end. In front of the head may stand
+    lines without a bracket: `int first = ...;` in CMenuManager::Draw."""
     seen = cppscan.blank(text)
-    for m in unset.TWINS.finditer(seen):
-        at = m.end(3)
-        seen = seen[:at] + " " + seen[at + 1:]
+    for pattern, head in (unset.TWINS, 3), (TWINS, 2):
+        for m in pattern.finditer(seen):
+            at = m.end(head)
+            seen = seen[:at] + " " + seen[at + 1:]
     return seen
 
 
@@ -296,7 +302,7 @@ def of_one_setting(recipe, texts, names, most):
 
 def without_definitions(both, also=()):
     """The texts without the definitions of the plain structs that a step brings and uses. `also`: names of others that count as such"""
-    out = {}
+    out, both = {}, without_forward(both)
     new = (set(defined({f: b for f, (_, b) in both.items()})) | set(also)) & used(both)
     new = {n for n in new if not any(re.search(r"\b%s\b" % n, a) for a, _ in both.values())}
     for f, (a, b) in both.items():
@@ -306,6 +312,14 @@ def without_definitions(both, also=()):
             b = fields.in_place(b, m.start(), end, "")
         out[f] = a, b
     return out
+
+
+def without_forward(both):
+    """The texts without the lines `struct Name;` of a header that name a struct which a .cpp file of the step brings: such a line says
+    nothing of the fields (members.py has looked at it)"""
+    brought = {m for f, (a, b) in both.items() if f.endswith(".cpp") for m in re.findall(r"\bstruct\s+(\w+)\s*\{", cppscan.blank(b or ""))}
+    brought = {n for n in brought if not any(re.search(r"\b%s\b" % n, a or "") for a, _ in both.values())}
+    return {f: (a, re.sub(r"(?m)^struct (\w+);[ \t]*(?=\r?$)", lambda m: "" if m.group(1) in brought else m.group(0), b)) if f.endswith(".h") and b else (a, b) for f, (a, b) in both.items()}
 
 
 def used(both):
@@ -320,7 +334,7 @@ def used(both):
 
 def both_apart(both):
     """({file: (before, after)}, {struct: why it stays}) with the structs that a step uses taken apart, before and after"""
-    both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in both.items()}
+    both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in without_forward(both).items()}
     names, stays = used(both), {}
     while True:
         (a, before), (b, left) = [apart({f: ab[i] for f, ab in both.items()}, names) for i in (0, 1)]
@@ -353,7 +367,7 @@ def kinds(texts, names):
 
 def problems(recipe, both):
     """[why the struct of this step is not what the recipe allows]"""
-    both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in both.items()}
+    both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in without_forward(both).items()}
     after = {f: b for f, (_, b) in both.items()}
     own = {n: x for n, x in defined(after).items() if n in used(both)}
     try:

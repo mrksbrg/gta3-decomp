@@ -495,6 +495,8 @@ def declares(text):
     flat, old = code, None
     while flat != old:
         flat, old = re.sub(r"\([^(){}]*\)|\{[^(){}]*\}", lambda m: "@" if m.group(0)[0] == "(" else "", flat), flat
+    if not re.search(r"[(){}]", flat):  # `static RwBool ForegroundApp = TRUE;` does not declare TRUE
+        flat = re.sub(r"(?<![=!<>])=[^,;]*", "=", flat)
     return False, set(re.findall(r"(?<![:\w])([A-Za-z_]\w*)\s*(?=[\[=;,@({])", flat))
 
 
@@ -651,6 +653,7 @@ def shared_header(path, text, old, parts, variables=()):
                 return "%s was used before it was declared in the original, line %d" % (sorted(early)[0], o.start)
         if before[k].kind == "define" and includes and before[k].start < includes[-1].start:
             return "%s stands before an #include in the original, which might see it" % first(before[k])
+    amid = {(o.kind, o.text, o.cond) for o in before if o.kind == "other" and "{" not in o.text and includes and o.start < includes[-1].start}
     users, around_all = 0, enclosing(old)  # a file that is one single #if keeps it: around the #include, too
     if any(enclosing(t) != around_all or preamble(t) != preamble(old) for t in parts.values()):
         around_all = ()
@@ -660,7 +663,8 @@ def shared_header(path, text, old, parts, variables=()):
         if not here:
             continue
         users += 1
-        k, code = here[0], [n for n, o in enumerate(its) if o.kind in ("function", "type", "other")]
+        # glfw.cpp defines a variable between its #include lines: what stood there before may stay
+        k, code = here[0], [n for n, o in enumerate(its) if o.kind in ("function", "type", "other") and (o.kind, o.text, o.cond) not in amid]
         top = its[:code[0]] if code else its  # an #include further down, between functions, stays where it is
         if len(here) > 1 or its[k].cond != around_all or k >= len(top) or any(o.kind == "include" for o in top[k + 1:]):
             return "%s has to include %s once, after the other #includes at its top, before all code and under no #if%s" % (

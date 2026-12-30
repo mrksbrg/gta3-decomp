@@ -10,6 +10,8 @@
   L  rowtable.py      a switch whose cases differ in constants or in the function they call becomes a table with rows
   F  filetable.py     a constant table moves from the body of its function to the place in front of it
   X  splitswitch.py   a switch with many cases is split over several functions
+  Q  picknum.py       a switch over 0, 1, 2, ... whose cases only read a value becomes a choice by number
+  K  fixedorder.py    each random number of one statement gets a variable of its own, in the order in which the played build draws them
 
 Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
 
@@ -26,20 +28,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commandtable  # noqa: E402
 import constants  # noqa: E402
 import filetable  # noqa: E402
+import fixedorder  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 import oneof  # noqa: E402
 import phrases  # noqa: E402
+import picknum  # noqa: E402
 import rowtable  # noqa: E402
 import splitswitch  # noqa: E402
 import taken  # noqa: E402
 import trial  # noqa: E402
 
 RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py", splitswitch.RECIPE: "splitswitch.py",
-           filetable.RECIPE: "filetable.py"}
+           filetable.RECIPE: "filetable.py", picknum.RECIPE: "picknum.py", fixedorder.RECIPE: "fixedorder.py"}
 WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a table with one function per command instead of a switch", constants.RECIPE: "a table of values instead of a switch", oneof.RECIPE: "IsOneOf() instead of a chain of comparisons",
         rowtable.RECIPE: "a table with several values per row instead of a switch", splitswitch.RECIPE: "a switch split over several functions",
-        filetable.RECIPE: "a constant table in front of its function"}
+        filetable.RECIPE: "a constant table in front of its function", picknum.RECIPE: "a value chosen by its number instead of a switch",
+        fixedorder.RECIPE: "a variable for each random number of a statement"}
 
 ALSO = {taken.VALUES: "a struct for values that go together", taken.RESULTS: "a struct for the results of a block"}
 
@@ -78,9 +83,13 @@ def compared(recipe, files, base, tip, root=None):
     if recipe == rowtable.RECIPE:
         return of_texts(rowtable.check(both, root), files)
     if recipe == splitswitch.RECIPE:
-        return of_texts(splitswitch.check(both, base), files)
+        return of_texts(splitswitch.check(both, base, tip), files)
     if recipe == filetable.RECIPE:
         return of_texts(filetable.check(both, tip), files)
+    if recipe == fixedorder.RECIPE:
+        return of_texts(fixedorder.check(both), files)
+    if recipe == picknum.RECIPE:
+        return of_texts(picknum.check(both, guard.git("show", "%s:%s" % (base, picknum.PAD))), files)
     if recipe == oneof.RECIPE:
         return of_texts(oneof.check(both, tip), files)
     return of_texts(commandtable.of_step(both, base), files)
@@ -111,6 +120,8 @@ def proof(recipe, files, base="HEAD", tip=None):
         return bad, "" if bad else ALSO[recipe] + ": " + said
     root = (identical.snapshot(tip) if tip else guard.REPO) if recipe in (constants.RECIPE, rowtable.RECIPE) and machine.WINDOWS else None
     bad, said = compared(recipe, files, base, tip, root)
+    if recipe == fixedorder.RECIPE and not bad:  # the text is fine; the order is in the compiled code
+        bad, said = fixedorder.problems(files, base, tip), said + ", and they stand in the order of the played build"
     return bad, "" if bad else WHAT[recipe] + ": " + said
 
 

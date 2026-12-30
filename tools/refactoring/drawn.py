@@ -317,6 +317,7 @@ def drawing(text, names):
 
 def problems(files, base="HEAD", tip=None):
     """[why the order of random numbers is not shown to stay the same], for the files that a step changes."""
+    import fixedorder
     import replayed
     import splits
     out, roots = [], None
@@ -326,6 +327,9 @@ def problems(files, base="HEAD", tip=None):
             continue
         if not f.endswith(".cpp"):
             out.append("%s: an expression with several random calls in a header" % f)
+            continue
+        if fixedorder.is_one(before, after):  # Recipe K: each call gets a variable of its own, in the order of the played build
+            out += fixedorder.problems([f], base, tip)
             continue
         roots = roots or replayed.folders(guard.git("rev-parse", base).strip(), tip)()
         if not roots:

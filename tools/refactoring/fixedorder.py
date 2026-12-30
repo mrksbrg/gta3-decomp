@@ -4,7 +4,8 @@
     python tools/refactoring/fixedorder.py                # the working tree against HEAD
     python tools/refactoring/fixedorder.py COMMIT...      # commits against their parents
 
-NOT SWITCHED ON: a new kind of step, which waits for the owner.
+The check of Recipe K (PLAYBOOK.md), in force since 30 December 2026 by the owner's decision. Only a Windows computer can ask it whole:
+drawn.py hands such a step over to it, and own.py asks the text on any computer.
 
 C++ leaves open which of two calls in `CVector v(random(1), random(2))` runs first. The compiler decides, and may decide
 otherwise once the code around it changes (randoms.py), so nearly every step in such a function is refused (drawn.py).
@@ -38,6 +39,9 @@ import randoms  # noqa: E402
 HARMLESS = {"CVector", "CVector2D", "CRGBA", "RwRGBA", "Min", "Max", "Abs", "Sin", "Cos", "Sqrt", "float", "int", "uint8", "int32", "uint32"}
 KEYWORDS = {"if", "for", "while", "switch", "do", "else", "case", "default", "static", "goto", "return", "const"}
 NUMBER = re.compile(r"(?:\d+\.\d*|\.\d+)(?:[eE][+-]?\d+)?[fF]$|\d+$")
+
+
+RECIPE = "K"
 
 
 class Refused(Exception):
@@ -211,6 +215,28 @@ def compare(old, new, was, now, runs=lambda line: True):
             out.append("line %d: the played build calls them in the order %s, the variables stand in the order %s" % (line, list(e.orders())[0], tuple(order)))
     rest = [e for e in was if not any(e is d for d in done)]
     return out + drawn.compare(rest, now, {e.function for e in was}, runs)
+
+
+def is_one(old, new):
+    """Do these two texts of a file differ by such a step only?"""
+    try:
+        return bool(put_back(old.replace("\r\n", "\n"), new.replace("\r\n", "\n")))
+    except (Refused, IndexError, ValueError):
+        return False
+
+
+def check(both):
+    """[(file, problem or "", what was compared)] of a step, {file: (before, after)}: the texts only, without the order"""
+    out = []
+    for f, (a, b) in sorted(both.items()):
+        try:
+            if not a or not b or not f.endswith(".cpp"):
+                raise Refused("only a .cpp file that was there may change")
+            sites = put_back(a.replace("\r\n", "\n"), b.replace("\r\n", "\n"))
+            out.append((f, "", "%d statement%s, with the variables put back the file has its old words" % (len(sites), "s" * (len(sites) != 1))))
+        except (Refused, ValueError, IndexError) as e:
+            out.append((f, str(e) if isinstance(e, Refused) else "can't be read: %r" % e, ""))
+    return out if len(out) == 1 else out + [("the step", "one file at a time", "")]
 
 
 def problems(files, base="HEAD", tip=None):

@@ -86,12 +86,16 @@ Each bump is a missing function.
    Code that stands under an `#if` inside the function may move with it: then the declaration, the new function and
    every call of it stand under exactly the same `#if`, and the header changes by three lines, `#ifdef X`, the
    declaration and `#endif`. In a header where the campaign has put such a block already, the line may join it.
+   With Recipe V such a member function may take the new struct: the struct stands in the `.cpp` file, and the header gets one line more, `struct Name;`,
+   in front of the class, outside of all brackets and under no `#if`. The header says the name once more only, as `const Name &` among the parameters of the new
+   function, and the name is nowhere else in `src/` or `vendor/`.
 3. Pass every variable it reads as a parameter. Return the single value it produces.
-4. A block may write at most **two** outer variables that the function uses afterwards: both
-   passed by reference, or one returned and one by reference. A buffer that the caller hands over
+4. A block may write at most **three** outer variables that the function uses afterwards (two until 30 December 2026): all
+   passed by reference, or one returned and the others by reference. A variable that some path leaves unset may not be handed on or returned,
+   unless the old code read it there, too. A buffer that the caller hands over
    to be filled counts as one of them. The helper needs one purpose that its name says in full, such
    as `FindNodesOfType(type, firstNode, lastNode)` or `ReadLine(line, bp, buflen)`. If the name would
-   need "and", or says nothing (`Part2`, `DoStuff`), **skip it**. Three or more: **skip it**, and do not
+   need "and", or says nothing (`Part2`, `DoStuff`), **skip it**. Four or more: **skip it**, and do not
    invent an out-parameter struct. The proof is the usual one; `early.py` checks that the two references
    cannot be the same variable, or change something that the helper still reads.
 5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
@@ -371,6 +375,8 @@ static void RenderOneXLUSprite(const CSpriteQuad &quad, const CSpriteShade &shad
 - The function's body changes in names only.
 - Every caller changes in the same commit, in whose file ever it is. `step.py` allows another
   lane's file if only calls change there; tell that lane.
+- A call may have an `#if` between its arguments, as `CarCtrlPath.cpp` has. `argmap.py` compares the step once for each way to choose those lines. Each branch closes the
+  brackets that it opens, and holds no other `#if`.
 - C++ leaves the order of arguments open. None may change a variable, or draw a random number or
   call something with side effects that another argument depends on.
 
@@ -662,6 +668,9 @@ FollowLeaderToTarget(CPed *ped, eObjective objective)
 
 or `default: DoOther(menu, option); break;` where the cases give nothing back. The new function may hand on to a third one in the same way.
 Copy the cases word for word and keep cases that run on into each other together. The old `default` stands in the last function.
+
+If the cases need private members, the new function may be a member of the same class, static if the old one is: one new line in the header, as for Recipe E, point 2 (`members.py`), and `default: DoOther(option);`.
+The value may also be a call without arguments that only reads, such as `switch(car->GetModelIndex())`: the new function asks again, and nothing happens in between.
 **Name the new function after what its cases do**, and choose the cases so that this is possible, wherever they allow it. One function per commit.
 
 **Not when** the value is a call, a case is left with `goto` or `continue`, a macro stands in the function that the check can't read, the `switch` doesn't stand by itself in the function,
@@ -722,6 +731,61 @@ that stands before it, if it has one. Only the indentation changes. Nothing else
 
 ---
 
+## Recipe Q - Pick by Number
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 30 December 2026.
+
+**Use when:** *Complex Method* or *Code Duplication*, and a `switch` over 0, 1, 2, ... does nothing but give back a value that is only read, as the buttons of the pad do for each mode.
+
+```cpp
+static int16
+PickByMode(int16 mode, const int16 (&values)[4])
+{
+	return mode >= 0 && mode < ARRAY_SIZE(values) ? values[mode] : 0;
+}
+```
+
+**How:** the helper goes into the file once, word for word (its names and its number types may differ), in front of the functions and under no `#if`. The `switch` and the `return false;` behind it become
+`return PickByMode(CURMODE, { NewState.Circle, NewState.Circle, NewState.Cross, NewState.RightShoulder1 });`: one value for each number, in their order, a value twice where two cases shared it.
+In a function that gives a `bool`, `!!` may stand in front. One function per commit.
+
+**Not when**
+
+- a number is missing between 0 and the last one, there is a `default`, or something else than 0 or `false` is given back behind the `switch`;
+- a value is more than `NewState.X`, `OldState.X`, a number that the function got by value, `!!` in front of one of them, `IsJustDown(a, b)` of two, `true` or `false`. All values are read now, not only the one that is asked for;
+- the number is anything else than `CURMODE` or a parameter.
+
+**The check:** `picknum.py`, on every computer. **What it proves:** each number has the words of its old case, and to read the others does nothing. **What it doesn't:** it does not run the code.
+
+---
+
+## Recipe K - Keep the Order
+
+It needs the relaxed rule (*Not proven*), **and a Windows computer**. By the owner's decision of 30 December 2026.
+
+**Use when:** one statement draws several random numbers, and a step around it is refused because the compiler would draw them in another order.
+
+**How:** each call gets a variable of its own, right in front of the statement, **in the order in which the played game draws them today**. `fixedorder.py` says it if the order is another one.
+
+```cpp
+float y = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+float x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
+CVector dir(x, y, 0.0f);
+```
+
+After that the language says the order, and the next steps can't change it. Alone it raises no score, so it belongs into a series.
+
+**Not when**
+
+- something in the statement decides whether a call runs: `?`, `&&`, `||`, an `if`;
+- the statement calls anything else that could draw a number;
+- the compiler put the statement at several places with several orders, or the played build leaves it out.
+
+**The check:** `fixedorder.py`. With the variables put back, the file has its old words; the order is read from the machine code. **What it proves:** the same numbers in the same order.
+**What it doesn't:** the order in a build by another compiler. That one was never fixed, and is now the same everywhere.
+
+---
+
 ## Recipe V - Shared Values
 
 For every lane, by the owner's decision of 28 December 2026.
@@ -764,7 +828,7 @@ with the last one, open a series.
 
 For every lane, by the owner's decision of 28 December 2026.
 
-**Use when:** a block that belongs in a function of its own has **three or more** results. Up to two are Recipe E, point 4.
+**Use when:** a block that belongs in a function of its own has **three or more** results. Three may also be Recipe E, point 4.
 
 **How:** Recipe E or D, and the results are the fields of one small struct, which the function gets as `Name &`.
 
@@ -1169,6 +1233,9 @@ Three more, by a second decision of the same day:
 - **A moved `return` in a helper with variables of its own** (`trial.py`, rule *return*): the helper may begin with declarations of plain numbers, such as `float eA, eB;`. Each is declared once in the old function with the same type, the helper always sets it before it reads it, and the old function no longer needs its value after the call.
 - **Recipe F**, a constant table in front of its function (`filetable.py`). For every lane.
 
+And by the decision of that evening: **Recipe Q**, *Pick by Number* (`picknum.py`), for every lane, and **Recipe K**, *Keep the Order* (`fixedorder.py`), for lanes with a Windows computer. Also: Recipe V as a member function with one forward declaration
+(`members.py`), three values given back by a helper of Recipe E or D (`outputs.py`), and Recipe A with an `#if` between the arguments (`argmap.py`).
+
 Three things that the check for tables (`rowtable.py`, Recipe L) could not read before: an empty statement behind a switch (`};`), a case that stands in braces and only sets values, breaks or returns, and the address of a field in a row, `{ rsESC, &CPad::TempKeyState.ESC }` for `*row.state = value;`.
 
 And since the evening of that day, repairs of false refusals: a case that stays in the smaller `switch` behind the loop may be a block with what it declares and with its `break;` or `return` inside; it keeps its braces, and its words have to stay the same (`rowtable.py`). `A->m_fMass*factor;` declares nothing (`fields.py`). `const CVector &pos = ...;` writes nothing, and neither a list of pointers nor, for a `CVector`, a pointer to whole numbers can hit the copy (`heldcopy.py`).
@@ -1379,3 +1446,5 @@ And since the evening of that day, repairs of false refusals: a case that stays 
 | 2026-12-30 21:08 | win | The four relaxed rules (`trial.py`) hold for lanes lap1 and win, too. Recipe A takes a cast in the braces to exactly the type of the field (`argmap.py`). Recipe X takes `CCarCtrl::Steer(...)` in the new static function for `Steer(...)` in the member function (`splitswitch.py`). For all lanes. | The first two: the owner's decision of 30 December 2026. Planted faults: 28 for the cast, 21 for the static member, all refused. Tried on `CPager::AddMessageWithNumber` and on three steps in `CarCtrlSteerMission.cpp`. |
 | 2026-12-30 21:42 | win | Recipe X no longer takes the type in `const CVector &at = ...` for a variable (`splitswitch.py`). | A right step in `ObjectDamage.cpp` was refused (9.66 to 10). Five functions with a real `const` variable that is not handed on stay refused. |
 | 2026-12-30 22:31 | win | Repairs, no new kind of step. `guard.py` reads the history once instead of 860 times: 39 seconds a step become 2, with the same answers. `logic.py` and `taken.py` read a loop over a table, `for(const Row &row : aRows)`; a struct that was there before the step may stay whole. In a round, names are looked up in the commit that is asked about, not in the folder the round stands in (`splits.reading`). `fixedorder.py` is new and switched off: it waits for the owner. For all lanes. | A right step was refused in round 82 (867d61c8e) because of the last one. 425 pairs of commits against `git merge-base`, no difference. 12 planted faults in a loop over a table and 7 around a struct beside it, all refused. |
+| 2026-12-31 00:52 | win | Five wider rules, the owner's decision of 30 December ("All five, from now on"), for all lanes: **Recipe Q**, *Pick by Number* (`picknum.py`); **Recipe K**, *Keep the Order* (`fixedorder.py`, only on Windows); Recipe V as a member function with one line `struct Name;` in the header (`members.py`, `taken.py`); three values given back by a helper of Recipe E or D (`outputs.py`); Recipe A with an `#if` between the arguments (`argmap.py`). | All 979 tests of the tools pass. Wrong versions that the tests plant, all refused: 318 for Recipe Q, 25 for Recipe K, 33 for the line in the header, 19 for the `#if` between arguments, 5 for the third value. Real drafts that pass: `ObjectDamage.cpp` and `CarPreRender.cpp` for K; with the variables of `ObjectDamage.cpp` in another order K is refused. |
+| 2026-12-31 00:52 | win | Repairs, no new kind of step: `taken.py` reads a loop that both ways of an `#if` open, also with a line in front of it (`CMenuManager::Draw`); `argmap.py` knows a `static` function in a table from the member function of the same last name; `rowtable.py` leaves out the braces of a case that only calls functions; `splitswitch.py` takes `CMenuManager::LANGUAGE_FRENCH` for the value of an enum of the class, a new member function of the class for the cases that go, and `car->GetModelIndex()` for the value of a switch; `samewords.py` reads a helper right behind a `case` label; `splits.py` and `everybranch.py` no longer take the value of a variable (`= TRUE`) for a declaration, and leave a variable between the `#include` lines where it was (`glfw.cpp`); `everybranch.py` asks up to 256 ways to choose the `#if` lines; `step.py --trial left-out` asks for a helper under an `#if` what a round asks (`wrapped.excused`). For all lanes. | All 979 tests of the tools pass. Wrong versions in the tests, all refused: 11 for the loop, 10 for the table, 9 for the braces, 79 for Recipe X, 14 for the values of an enum, 68 for `samewords.py`. Real drafts that go through `step.py` from the text to the proof: `ExplosionUpdate.cpp` (9.68 to 10), `ShowSirenOrSign` in `CarPreRender.cpp` (9.04 to 9.28), `CollisionVertical.cpp` (6.52 to 8.24). |
