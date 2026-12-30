@@ -854,4 +854,4 @@ lap2-852,src/vehicles/VehicleFlying.cpp,smell the function for planes chooses be
 lap2-853,src/renderer/MBlur.cpp,smell three functions of the blur take five to seven arguments,2026-12-30 16:38,4c97cb569f,9.68,0,2026-12-30 16:38,7ac957e76f,9.68,undone,10.0
 lap2-854,src/renderer/Clouds.cpp,smell three functions of the sky take five to seven arguments,2026-12-30 16:40,c01afbfa99,9.68,1,2026-12-30 16:48,004bd30db4,9.38,undone,10.0
 lap2-855,src/renderer/ShadowsEntity.cpp,smell two functions for shadows take nine and twelve arguments,2026-12-30 16:50,807156db72,9.68,2,2026-12-30 17:03,b80d2180f8,10.0,kept,10.0
-lap2-856,src/renderer/Clouds.cpp,smell three functions of the sky take five to seven arguments,2026-12-30 17:05,e0f0f33bfd,9.68,,,,,open,10.0
+lap2-856,src/renderer/Clouds.cpp,smell three functions of the sky take five to seven arguments,2026-12-30 17:05,e0f0f33bfd,9.68,1,2026-12-30 17:12,a1f26bfdc8,9.38,undone,10.0
