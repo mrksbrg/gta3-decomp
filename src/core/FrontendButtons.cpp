@@ -151,6 +151,12 @@ RestoreUnsavedSettings(CMenuManager *menu)
 	}
 }
 
+static bool
+IsOnPageWithList(CMenuManager *menu)
+{
+	return (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) || (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS);
+}
+
 void
 CMenuManager::ThingsToDoBeforeGoingBack()
 {
@@ -160,7 +166,7 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 		CPlayerSkin::EndFrontendSkinEdit();
 	}
 
-	if ((m_nCurrScreen == MENUPAGE_SKIN_SELECT) || (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS)) {
+	if (IsOnPageWithList(this)) {
 		m_nTotalListRow = 0;
 	}
 
