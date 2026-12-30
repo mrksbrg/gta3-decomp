@@ -149,13 +149,23 @@ StaggerOrDuck(CPed *ped, uint8 direction)
 	}
 }
 
+static bool
+IsLuckyToStayUp(CPed *ped)
+{
+#ifndef VC_PED_PORTS
+	return (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) && CGeneral::GetRandomNumber() & 7;
+#else
+	return (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7;
+#endif
+}
+
 void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
 #ifndef VC_PED_PORTS
-	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (ped->IsPlayer() || CGeneral::GetRandomNumber() & 3) && CGeneral::GetRandomNumber() & 7) {
+	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || IsLuckyToStayUp(ped)) {
 #else
-	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (ped->IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
+	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || IsLuckyToStayUp(ped)) {
 #endif
 		StaggerOrDuck(ped, direction);
 	} else {
