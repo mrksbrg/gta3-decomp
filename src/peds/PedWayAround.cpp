@@ -171,11 +171,9 @@ HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
 		} else {
 			HeadPastLeftCorner(ped, front, localPosToHead);
 		}
+	} else if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
+		HeadPastRightCorner(ped, front, localPosToHead);
 	} else {
-		if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
-			HeadPastRightCorner(ped, front, localPosToHead);
-		} else {
-			HeadPastLeftCorner(ped, front, localPosToHead);
-		}
+		HeadPastLeftCorner(ped, front, localPosToHead);
 	}
 }
