@@ -175,14 +175,17 @@ CTheZones::CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level)
 }
 
 void
-CTheZones::CreateMapZone(char *name, eZoneType type, ZoneBox box, eLevelName level)
+CTheZones::CreateMapZone(char *name, eZoneType type,
+	                 float minx, float miny, float minz,
+	                 float maxx, float maxy, float maxz,
+	                 eLevelName level)
 {
 	CZone *zone;
 	char *p;
 
-	if(box.minx > box.maxx) SWAPF(box.minx, box.maxx);
-	if(box.miny > box.maxy) SWAPF(box.miny, box.maxy);
-	if(box.minz > box.maxz) SWAPF(box.minz, box.maxz);
+	if(minx > maxx) SWAPF(minx, maxx);
+	if(miny > maxy) SWAPF(miny, maxy);
+	if(minz > maxz) SWAPF(minz, maxz);
 
 	// make upper case
 	for(p = name; *p; p++) if(islower(*p)) *p = toupper(*p);
@@ -192,12 +195,12 @@ CTheZones::CreateMapZone(char *name, eZoneType type, ZoneBox box, eLevelName lev
 	strncpy(zone->name, name, 7);
 	zone->name[7] = '\0';
 	zone->type = type;
-	zone->minx = box.minx;
-	zone->miny = box.miny;
-	zone->minz = box.minz;
-	zone->maxx = box.maxx;
-	zone->maxy = box.maxy;
-	zone->maxz = box.maxz;
+	zone->minx = minx;
+	zone->miny = miny;
+	zone->minz = minz;
+	zone->maxx = maxx;
+	zone->maxy = maxy;
+	zone->maxz = maxz;
 	zone->level = level;
 }
 
