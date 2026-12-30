@@ -1309,6 +1309,35 @@ ShowTimesAndRecords(void)
 		STAT_LINE("FEST_BD", &CStats::TimeTakenDefuseMission, 0, nil);
 }
 
+static void
+ShowHighestScores(void)
+{
+	if (CStats::HighestScores[0] > 0)
+	{
+		STAT_HEADER("FEST_BB");
+		STAT_LINE("FEST_H0", &CStats::HighestScores[0], 0, nil);
+	}
+
+	int32 hs = 0;
+	for ( int32 i = 1; i < 5; i++ )
+		hs += CStats::HighestScores[i];
+
+	if (hs > 0)
+		STAT_HEADER("FEST_GC");
+
+	if (CStats::HighestScores[1] > 0)
+		STAT_LINE("FEST_H1", &CStats::HighestScores[1], 0, nil);
+
+	if (CStats::HighestScores[2] > 0)
+		STAT_LINE("FEST_H2", &CStats::HighestScores[2], 0, nil);
+
+	if (CStats::HighestScores[3] > 0)
+		STAT_LINE("FEST_H3", &CStats::HighestScores[3], 0, nil);
+
+	if (CStats::HighestScores[4] > 0)
+		STAT_LINE("FEST_H4", &CStats::HighestScores[4], 0, nil);
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1367,30 +1396,7 @@ CMenuManager::InitialiseMenuContents(void)
 
 		STAT_LINE("CAR_CRU", &CStats::CarsCrushed, 0, nil);
 
-		if (CStats::HighestScores[0] > 0)
-		{
-			STAT_HEADER("FEST_BB");
-			STAT_LINE("FEST_H0", &CStats::HighestScores[0], 0, nil);
-		}
-
-		int32 hs = 0;
-		for ( int32 i = 1; i < 5; i++ )
-			hs += CStats::HighestScores[i];
-
-		if (hs > 0)
-			STAT_HEADER("FEST_GC");
-
-		if (CStats::HighestScores[1] > 0)
-			STAT_LINE("FEST_H1", &CStats::HighestScores[1], 0, nil);
-
-		if (CStats::HighestScores[2] > 0)
-			STAT_LINE("FEST_H2", &CStats::HighestScores[2], 0, nil);
-
-		if (CStats::HighestScores[3] > 0)
-			STAT_LINE("FEST_H3", &CStats::HighestScores[3], 0, nil);
-
-		if (CStats::HighestScores[4] > 0)
-			STAT_LINE("FEST_H4", &CStats::HighestScores[4], 0, nil);
+		ShowHighestScores();
 
 		STAT_LINE("FESTDFM", &CStats::DistanceTravelledOnFoot, 0, nil);	// float
 		STAT_LINE("FESTDCM", &CStats::DistanceTravelledInVehicle, 0, nil); // float
