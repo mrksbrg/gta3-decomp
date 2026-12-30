@@ -2434,3 +2434,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,V,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:21 is outside functions and no plain declaration: struct tHydraulicsStart
 2026-12-30,,V,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:55 is outside functions and no plain declaration: struct tExtendedHeight
 2026-12-30,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs; CAutomobile::PreRender is new; SmokeFromWheels is new; CAutomobile::PreRender is gone

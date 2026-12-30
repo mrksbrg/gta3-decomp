@@ -462,6 +462,29 @@ ShowSirenOrSign(CAutomobile *car)
 	}
 }
 
+static void
+SmokeFromWheels(CAutomobile *car, float fwdSpeed)
+{
+	int i;
+
+	if(car->GetModelIndex() == MI_DODO){
+		; // nothing
+	}else if(car->GetModelIndex() == MI_RCBANDIT){
+		for(i = 0; i < 4; i++){
+			SmokeFromToyWheel(car, i);
+		}
+	}else{
+		if(car->GetStatus() == STATUS_SIMPLE){
+			PlaceWheelsOfSimpleCar(car);
+		}
+
+		int drawParticles = Abs(fwdSpeed) < 90.0f;
+		if(HasActiveStatus(car)){
+			DriveOnWheels(car, fwdSpeed, drawParticles);
+		}
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -478,22 +501,7 @@ CAutomobile::PreRender(void)
 
 	// Wheel particles
 
-	if(GetModelIndex() == MI_DODO){
-		; // nothing
-	}else if(GetModelIndex() == MI_RCBANDIT){
-		for(i = 0; i < 4; i++){
-			SmokeFromToyWheel(this, i);
-		}
-	}else{
-		if(GetStatus() == STATUS_SIMPLE){
-			PlaceWheelsOfSimpleCar(this);
-		}
-
-		int drawParticles = Abs(fwdSpeed) < 90.0f;
-		if(HasActiveStatus(this)){
-			DriveOnWheels(this, fwdSpeed, drawParticles);
-		}
-	}
+	SmokeFromWheels(this, fwdSpeed);
 
 	if(m_aCarNodes[CAR_WHEEL_RM]){
 		// assume middle wheels are two units before rear ones
