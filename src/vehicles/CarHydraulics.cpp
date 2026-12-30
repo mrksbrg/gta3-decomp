@@ -39,7 +39,7 @@ FitHydraulics(CAutomobile *car, CColModel *specialColModel, const tHydraulicsSta
 	for(i = 0; i < 4; i++){
 		wheelPositions[i] = GetWheelHeight(car, set.normalColModel, i);
 		set.mi->GetWheelPosn(i, pos);
-		PlaceWheelLine(specialColModel->lines[i], pos, set.normalUpperLimit, normalLineLength);
+		PlaceWheelLine(specialColModel->lines[i], pos, { set.normalUpperLimit, normalLineLength });
 		SetSuspensionLength(car, i, { set.normalSpringLength, normalLineLength });
 
 		KeepWheelAtHeight(car, specialColModel, i, wheelPositions[i]);
@@ -70,7 +70,7 @@ SetExtendedHeight(CAutomobile *car, const tExtendedHeight &set, bool &setPrevRat
 	for(i = 0; i < 4; i++){
 		wheelPositions[i] = GetWheelHeight(car, set.specialColModel, i);
 		set.mi->GetWheelPosn(i, pos);
-		PlaceWheelLine(set.specialColModel->lines[i], pos, set.extendedUpperLimit, set.extendedLineLength);
+		PlaceWheelLine(set.specialColModel->lines[i], pos, { set.extendedUpperLimit, set.extendedLineLength });
 		SetSuspensionLength(car, i, { set.extendedSpringLength, set.extendedLineLength });
 
 		KeepWheelAtHeight(car, set.specialColModel, i, wheelPositions[i]);
