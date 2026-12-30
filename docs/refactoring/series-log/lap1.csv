@@ -340,4 +340,4 @@ lap1-334,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-1
 lap1-335,src/core/General.h,smell Code Duplication,2026-12-30 23:44,3516638180,8.54,0,2026-12-30 23:44,a38b6c25c3,8.54,undone
 lap1-336,src/vehicles/CarDoorAnim.cpp,function CAutomobile::ProcessOpenDoor,2026-12-30 23:45,2f5839665e,9.53,0,2026-12-30 23:46,cb888b4169,9.53,undone
 lap1-337,src/peds/PedWayAround.cpp,function HeadPastFront,2026-12-30 23:59,77bf9766c0,7.43,5,2026-12-31 00:02,8b8019d020,8.54,kept
-lap1-338,src/peds/PedWayAround.cpp,smell Code Duplication,2026-12-31 00:03,9d9e408243,8.54,,,,,open
+lap1-338,src/peds/PedWayAround.cpp,smell Code Duplication,2026-12-31 00:03,9d9e408243,8.54,4,2026-12-31 00:04,5b6cdabee5,8.81,kept
