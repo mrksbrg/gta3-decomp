@@ -47,6 +47,15 @@ DecideCharCarByVehicle(int32 command, CPed *pPed, bool &result)
 	}
 }
 
+static bool
+IsCharNearCar2D(const CVector &pos, float X, float Y, const CVector2D &distance)
+{
+	return X - distance.x <= pos.x &&
+		X + distance.x >= pos.x &&
+		Y - distance.y <= pos.y &&
+		Y + distance.y >= pos.y;
+}
+
 void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -73,18 +82,12 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsCharNearCar2D(pos, X, Y, CVector2D(dX, dY)) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsCharNearCar2D(pos, X, Y, CVector2D(dX, dY));
 	}
 	if (in_area) {
 		DecideCharCarByVehicle(command, pPed, result);

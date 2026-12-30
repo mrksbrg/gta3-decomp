@@ -36,6 +36,25 @@
 #include "CameraControlModes.h"
 #include "CameraControlGarage.h"
 
+static void
+FindCenterOfGarage(CCamera *cam, bool stairs, CVector &garageDoorPos1, CVector &garageCenter)
+{
+	if(cam->pToGarageWeAreIn){
+		garageCenter.x = (cam->pToGarageWeAreIn->m_fX1 + cam->pToGarageWeAreIn->m_fX2)/2.0f;
+		garageCenter.y = (cam->pToGarageWeAreIn->m_fY1 + cam->pToGarageWeAreIn->m_fY2)/2.0f;
+		garageCenter.z = 0.0f;
+	}else{
+		garageDoorPos1.z = 0.0f;
+		if(stairs){
+			CAttributeZone *az = CCullZones::FindZoneWithStairsAttributeForPlayer();
+			garageCenter.x = (az->minx + az->maxx)/2.0f;
+			garageCenter.y = (az->miny + az->maxy)/2.0f;
+			garageCenter.z = 0.0f;
+		}else
+			garageCenter = CVector(cam->pTargetEntity->GetPosition().x, cam->pTargetEntity->GetPosition().y, 0.0f);
+	}
+}
+
 void
 FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 {
@@ -77,20 +96,7 @@ FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 		garageDoorPos1 = cam->Cams[cam->ActiveCam].Source;
 	}
 
-	if(cam->pToGarageWeAreIn){
-		garageCenter.x = (cam->pToGarageWeAreIn->m_fX1 + cam->pToGarageWeAreIn->m_fX2)/2.0f;
-		garageCenter.y = (cam->pToGarageWeAreIn->m_fY1 + cam->pToGarageWeAreIn->m_fY2)/2.0f;
-		garageCenter.z = 0.0f;
-	}else{
-		garageDoorPos1.z = 0.0f;
-		if(stairs){
-			CAttributeZone *az = CCullZones::FindZoneWithStairsAttributeForPlayer();
-			garageCenter.x = (az->minx + az->maxx)/2.0f;
-			garageCenter.y = (az->miny + az->maxy)/2.0f;
-			garageCenter.z = 0.0f;
-		}else
-			garageCenter = CVector(cam->pTargetEntity->GetPosition().x, cam->pTargetEntity->GetPosition().y, 0.0f);
-	}
+	FindCenterOfGarage(cam, stairs, garageDoorPos1, garageCenter);
 	if(whichDoor == 1)
 		garageCenterToDoor = garageDoorPos1 - garageCenter;
 	else
