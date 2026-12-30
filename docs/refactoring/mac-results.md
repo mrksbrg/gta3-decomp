@@ -1,10 +1,90 @@
+**MORE FILES FOR YOU, start here** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
+
+- **You have now as well, with everything split from them:** `src/audio` without `sampman_miles*`, `src/renderer`, `src/animation`, `src/entities`, `src/text`, `src/math`, and `src/save` without the `MemoryCard*` files. That includes `src/audio/oal` and `src/audio/eax`.
+- **Not yet yours,** because lane win has steps drafted in them: `audio/PolRadioChannel.cpp`, `renderer/Weather.cpp`, `renderer/ParticleUpdate.cpp` and `entities/PhysicalMovable.cpp`. They follow after their round; leave them alone until a line here says so.
+- **Lane win keeps** `src/core` without your files and those of lane lap1, `src/rw`, `skel/win`, `sampman_miles*`, `src/extras`, the rest of `src/control`, and the files of the PS2.
+- **Your own files:** you keep all of them. `GaragesCrusher.cpp` is at 10, so its two random numbers hold nothing back. In `PedFightHitRunning.cpp` (9.09) the finding is the condition in `HitRunningPed`, which draws no random number itself; leave `IsLuckyToStayUp` as it is.
+- **First:** nothing to merge. These files are the same on `campaign/mac-05` as in the newest round. Take `backlog.csv` and `tools/` from `campaign/win-01`.
+- **Random numbers:** `step.py` refuses a step on your computer in a function with two random draws in one expression. Name such a function in `mac-blockers.md`, and lane win takes it.
+- **The files below 10,** 65 of them, scored on `campaign/win-69`; some may stand higher by now. The last column says what lane win tried. "Steps on" and "extraction" mean tried without success: a check refused it, or the score didn't rise. A recipe that is newer than the try may still work; the same step again will not.
+- **Plain numbers** ("Primitive Obsession"): it goes away when fewer than about 30 % of all arguments in a file are of type `int`, `float`, `bool`, `char` or `short`; `int32`, `uint8` and the like seem not to count. Neighbouring numbers in one struct (Recipe A) bring the share down. Compiled and accepted by the checks today: six files with 1 to 6 such steps each; five go from 9.68 to 10. Use a series, because most single steps don't raise the score.
+- **Recipe A where the function is called with a `const T &`** as a value waits for the owner (`what-is-left.md`), as do the other ideas there.
+
+| File | Score | What holds it back | Tried by lane win |
+|---|---|---|---|
+| `audio/AudioLogicScriptObject.cpp` | 7.36 | complex `ProcessLoopingScriptObject` 109, large `ProcessLoopingScriptObject` 512 | the function has a `goto` |
+| `audio/AudioLogicPed.cpp` | 7.65 | complex `ProcessPedOneShots` 90, large `ProcessPedOneShots` 476 | the function has a `goto` |
+| `entities/PhysicalImpact.cpp` | 8.06 | bumpy `ApplyCollision` 9, nested `ApplyCollision` 6, complex `ApplyCollision` 32, large | one extraction |
+| `audio/AudioActive.cpp` | 8.15 | bumpy `ProcessActiveQueues` 6, nested `ProcessActiveQueues` 6, complex `ProcessActiveQueues` 28 | steps on `ProcessActiveQueues` |
+| `entities/PhysicalSectorList.cpp` | 8.28 | bumpy `ProcessCollisionSectorList` 5, nested `ProcessCollisionSectorList` 6, complex `ProcessCollisionSectorList` | one extraction |
+| `audio/PolRadioSuspect.cpp` | 8.36 | complex `SetupSuspectLastSeenReport` 63, large `SetupSuspectLastSeenReport` 140 | splitting the switch (X): not allowed, it holds more than a switch |
+| `audio/AudioLogicFrontEnd.cpp` | 8.55 | complex `ProcessFrontEnd` 55, large `ProcessFrontEnd` 150 | steps on `ProcessFrontEnd` |
+| `audio/AudioLogicVehicleEngine.cpp` | 8.65 | bumpy `ProcessPlayersVehicleEngine` 4, nested `ProcessPlayersVehicleEngine` 6, complex | the function has a `goto` |
+| `renderer/SpecialFXLights.cpp` | 8.66 | bumpy `Render` 2, complex `Render` 34, large `Render` 121, arguments `RegisterOne` | two extractions from `Render` |
+| `renderer/WaterLevelRender.cpp` | 8.70 | complex `RenderWater` 15, complex `RenderLargeSectors` 10, large `RenderWater` 84, arguments | nothing yet; `RenderWater` is an idea |
+| `entities/PhysicalForces.cpp` | 8.81 | bumpy `ApplyFriction` 4, bumpy `ApplyFriction` 2, complex `ApplyFriction` 11, arguments | two extractions |
+| `math/Quaternion.cpp` | 8.81 | twins `operator=`, twins `operator+=`, twins `operator-=`, twins `Copy` | nothing yet |
+| `audio/AudioLogicVehicleOneShots.cpp` | 8.87 | complex `ProcessVehicleOneShot` 42, large `ProcessVehicleOneShot` 186 | steps on `ProcessVehicleOneShot` |
+| `renderer/ParticleMgr.cpp` | 8.90 | complex `LoadParticleLine` 41, large `LoadParticleLine` 136 | steps on `LoadParticleLine` |
+| `entities/PhysicalSectorsAdd.cpp` | 8.93 | bumpy `Add` 2, nested `Add` 4, complex `Add` 12 | two extractions |
+| `audio/AudioLogicScriptOneShot.cpp` | 9.00 | complex `ProcessOneShotScriptObject` 37, large `ProcessOneShotScriptObject` 166 | steps on `ProcessOneShotScriptObject` |
+| `renderer/Sprite.cpp` | 9.09 | arguments `CalcScreenCoors` 5, arguments `RenderOneXLUSprite` 11, arguments | steps on the long argument lists |
+| `save/GenericGameStorageHelpers.cpp` | 9.13 | bumpy `FixGarages` 3, complex `FixGarages` 11, condition `FixGarages`, large `FixGarages` 76 | steps on `FixGarages` |
+| `save/GenericGameStorage.cpp` | 9.17 | complex `FixSave` 16, large `FixSave` 96, arguments `CopySizeAndPreparePointer` 5 | steps on `FixSave` |
+| `save/PCSave.cpp` | 9.22 | bumpy `PopulateSlotInfo` 2, complex `PopulateSlotInfo` 23 | four extractions from `PopulateSlotInfo` (9.22 to 8.66), one table |
+| `audio/AudioLogic.cpp` | 9.28 | complex `ProcessEntity` 26, large `ProcessEntity` 79 | steps on `ProcessEntity` |
+| `animation/FrameUpdate.cpp` | 9.38 | nested `FrameUpdateCallBackWithVelocityExtractionNonSkinned` 5, nested `FrameUpdateCallBackWithVelocityExtractionSkinned` 5 | nothing yet |
+| `audio/AudioLogicPedTalk.cpp` | 9.38 | twins `GetCopTalkSfx`, twins `GetSwatTalkSfx`, twins `GetFBITalkSfx`, twins `GetArmyTalkSfx` | nothing yet |
+| `audio/AudioLogicPedTalkGang.cpp` | 9.38 | twins `GetMafiaTalkSfx`, twins `GetYardieTalkSfx`, twins `GetColumbianTalkSfx`, twins `GetHoodTalkSfx` | nothing yet |
+| `audio/eax/eax-range.cpp` | 9.38 | whole file complex | nothing yet |
+| `renderer/Clouds.cpp` | 9.38 | arguments `RenderRainbowStripe` 5, arguments `RenderMoon` 5, arguments `DrawHorizonStripe` 6 | nothing yet |
+| `renderer/FluffDigitalClock.cpp` | 9.38 | nested `Render` 5 | two steps, scored only: no gain |
+| `renderer/FluffMessages.cpp` | 9.38 | plain numbers, texts as arguments | nothing yet |
+| `renderer/GlassWindow.cpp` | 9.38 | nested `GeneratePanesForWindow` 4 | values for the panes in structs |
+| `renderer/HudNames.cpp` | 9.38 | twins `StartNewVehicleName`, twins `StartNewZoneName`, twins `DrawVehicleName`, twins `DrawZoneName` | merging the twins |
+| `renderer/PointLights.cpp` | 9.38 | arguments `AddLight` 9, arguments `RenderFogNearLight` 5, plain numbers | nothing yet |
+| `renderer/ShadowsStatic.cpp` | 9.38 | arguments `IsStaticShadowUnchanged` 6, arguments `SetStaticShadowLook` 9, arguments `SetStaticShadowPlace` 6 | steps on the long argument lists |
+| `renderer/Sprite2d.cpp` | 9.38 | arguments `AddSpriteToBank` 11, arguments `Draw` 5, arguments `Draw` 10 | steps on the long argument lists |
+| `text/MessageInsertNumber.cpp` | 9.38 | complex `InsertNumberInString` 10, arguments `InsertNumberInString` 8 | steps on `InsertNumberInString` |
+| `text/MessageNumbers.cpp` | 9.38 | arguments `AddMessageWithNumber` 9, arguments `AddMessageJumpQWithNumber` 9, arguments | nothing yet |
+| `audio/AudioLogicMissionPlay.cpp` | 9.51 | bumpy `ProcessMissionAudio` 2, complex `ProcessMissionAudio` 12 | steps on `ProcessMissionAudio` |
+| `renderer/ParticleInitialise.cpp` | 9.51 | large `ChooseRaster` 87 | nothing yet |
+| `audio/AudioLogicPedCommentSfx.cpp` | 9.53 | bumpy `GetPedCommentSfx` 2, complex `GetPedCommentSfx` 11 | nothing yet |
+| `entities/PhysicalWallImpact.cpp` | 9.53 | bumpy `ApplyCollisionAlt` 2, arguments `ApplyCollisionAlt` 5 | one extraction |
+| `renderer/Coronas.cpp` | 9.53 | bumpy `RegisterCorona` 2, arguments `RegisterCorona` 14, arguments `RegisterCorona` 14 | nothing yet |
+| `renderer/FluffScrollBar.cpp` | 9.53 | bumpy `RenderColumn` 2, arguments `Init` 9 | two extractions |
+| `renderer/Renderer.cpp` | 9.53 | bumpy `RenderWorld` 2, arguments `FindSectorsOfArea` 5 | one extraction from `RenderWorld` |
+| `audio/RadioDisplay.cpp` | 9.58 | complex `FindStationName` 15 | one step on `FindStationName` |
+| `audio/AudioLogicScriptPlaces.cpp` | 9.66 | complex `ProcessPornCinema` 12 | steps on `ProcessPornCinema` |
+| `audio/AudioLogicExplosions.cpp` | 9.68 | complex `SetExplosionSample` 10 | steps on `SetExplosionSample` |
+| `audio/eax/eax-interpolate.cpp` | 9.68 | arguments `EAX3ListenerInterpolate` 5 | nothing yet |
+| `audio/oal/aldlist.cpp` | 9.68 | plain numbers | nothing yet |
+| `math/VuVector.cpp` | 9.68 | arguments `TransformPoints` 5 | nothing yet |
+| `math/maths.h` | 9.68 | plain numbers | nothing yet |
+| `renderer/EntityLights.cpp` | 9.68 | plain numbers | two steps of Recipe A |
+| `renderer/FluffClocks.cpp` | 9.68 | arguments `Init` 8 | nothing yet |
+| `renderer/FluffDigitalClockInit.cpp` | 9.68 | arguments `Init` 8 | nothing yet |
+| `renderer/Glass.cpp` | 9.68 | arguments `WindowRespondsToCollision` 5 | steps on `WindowRespondsToCollision` |
+| `renderer/MBlur.cpp` | 9.68 | arguments `MotionBlurRender` 7, arguments `ChooseBlurColor` 5, arguments `OverlayRender` 5 | steps on the long argument lists |
+| `renderer/ParticleAdd.cpp` | 9.68 | arguments `AddParticle` 9, arguments `AddParticle` 10 | nothing yet |
+| `renderer/ShadowsEntity.cpp` | 9.68 | arguments `StoreCarLightShadow` 12, arguments `RenderIndicatorShadow` 9 | steps on the long argument lists |
+| `renderer/ShadowsPermanent.cpp` | 9.68 | arguments `AddPermanentShadow` 14 | steps on the long argument lists |
+| `renderer/ShadowsStore.cpp` | 9.68 | arguments `StoreShadowToBeRendered` 10, arguments `StoreShadowToBeRendered` 14 | steps on the long argument lists |
+| `renderer/Sprite2dVertices.cpp` | 9.68 | arguments `SetVertices` 6, arguments `SetVertices` 13, arguments `SetVertices` | nothing yet |
+| `renderer/WaterLevelFind.cpp` | 9.68 | arguments `GetWaterLevel` 5 | nothing yet |
+| `save/Date.cpp` | 9.68 | complex `operator<` 11 | one step on `operator<`: the score fell |
+| `save/DatePopulate.cpp` | 9.68 | arguments `PopulateDateFields` 6 | steps on `PopulateDateFields` |
+| `text/Pager.cpp` | 9.68 | arguments `AddMessageWithNumber` 10 | nothing yet |
+| `audio/AudioLogicVehicle.cpp` | 9.84 | bumpy `ProcessSpecial` 2 | steps on `ProcessSpecial` |
+| `renderer/WaterLevelVisibility.cpp` | 9.84 | bumpy `TestVisibilityForFineWaterBlocks` 3 | one extraction |
+
 **DON'T WRITE "IDENTICAL CODE" AS EVIDENCE** (2026-12-30 11:34): this computer can't check it for Windows. Mark such a step as not proven; the round compares the code. Four steps of round 70 were marked so and aren't identical: b2d197226, 672721e0b, 1a140a9b6, ef3294209. They stay, as not proven or as replayed.
 
 **ROUND 70 PASSED WITH YOUR BATCH** (2026-12-30 11:32, `campaign/mac-05` at a1e848b30): 199 of 199 games are the same as the original. All 15 steps that count stay, and 97ae73575 with its undoing. The compiled code was compared, every build setting tried, unset variables looked for and each step read by eye, also the 11 in files that Windows does not build. **What no game shows:** those 11, and the keys in `events.cpp`; `play-by-hand.md` has them.
 
 **`mainEvents.cpp` is repaired:** 9a4e985d6, in `campaign/win-70`. It got `rphanim.h` and `rpskin.h`, as in `main.cpp`. On Windows all 933 changed files were compiled with `VANILLA_DEFINES` and with `PED_SKIN` off, against the original: no other game file lacks an include. `HarnessStateMoving.cpp` does not compile with `PED_SKIN` off, nor `HarnessTexts.cpp` with `MORE_LANGUAGES` off; the next driver round mends both. **Please compile `campaign/win-70` with the extras off** and write here what still fails.
 
-**YOUR FILES ARE BACK, start here** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 28 December.
+**YOUR FILES ARE BACK** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 28 December.
 
 - **You have, with everything split from them:**
   - your own: `src/skel` without `skel/win`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `SampleManagerStart.cpp`, `oal/stream.cpp` and `ModelIndices.h`;
