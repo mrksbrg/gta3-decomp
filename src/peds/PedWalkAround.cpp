@@ -204,6 +204,16 @@ FitBoxToFallenPole(const CVector &objColMin, const CVector &objColMax, CVector2D
 	adjustedColMax.y = 1.2f * objColMax.z;
 }
 
+static void
+LimitDistance(float &dist, float distLimitForTimer)
+{
+	if (dist < 0.5f)
+		dist = 0.5f;
+
+	if (dist > distLimitForTimer)
+		dist = distLimitForTimer;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -666,10 +676,6 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	TurnAfterHit(this, oldRotDest, dirToSet);
 
 	float dist = localPosToHead.Magnitude2D();
-	if (dist < 0.5f)
-		dist = 0.5f;
-
-	if (dist > distLimitForTimer)
-		dist = distLimitForTimer;
+	LimitDistance(dist, distLimitForTimer);
 	m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 280.0f * dist * checkIntervalInTime;
 }
