@@ -230,8 +230,8 @@ ShineWithSiren(CAutomobile *car, CVector &pos, const tSirenLight &light)
 	float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
 	float s = 8.0f*Sin(angle);
 	float c = 8.0f*Cos(angle);
-	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, gpShadowHeadLightsTex,
-		&pos, c, s, s, -c, light.r, light.g, light.b, 8.0f);
+	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, &pos,
+		{ gpShadowHeadLightsTex, c, s, s, -c, light.r, light.g, light.b, 8.0f });
 
 	CPointLights::AddLight(CPointLights::LIGHT_POINT,
 		pos + car->GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,

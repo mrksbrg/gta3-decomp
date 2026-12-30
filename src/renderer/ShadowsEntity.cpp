@@ -91,9 +91,7 @@ IsSpecialCam(void)
 }
 
 void
-CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn,
-							float fFrontX, float fFrontY, float fSideX, float fSideY, uint8 nRed, uint8 nGreen, uint8 nBlue,
-							float fMaxViewAngle)
+CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, CVector *pPosn, CCarLightShadow light)
 {
 	ASSERT(pCar != NULL);
 	ASSERT(pPosn != NULL);
@@ -107,7 +105,7 @@ CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture,
 	if ( fDistToCamSqr < SQR(fDrawDistance) || bSpecialCam )
 	{
 		if ( bSpecialCam || DotProduct2D(CVector2D(TheCamera.CamFrontXNorm, TheCamera.CamFrontYNorm),
-											*pPosn - TheCamera.GetPosition() ) > -fMaxViewAngle )
+											*pPosn - TheCamera.GetPosition() ) > -light.fMaxViewAngle )
 		{
 			float fDistToCam = Sqrt(fDistToCamSqr);
 
@@ -117,15 +115,15 @@ CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture,
 				//fDistToCam == fDrawDistance -> 0
 				float fMult = 1.0f - (3.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/3.0f))) );
 
-				nRed   = (int32)(nRed   * fMult);
-				nGreen = (int32)(nGreen * fMult);
-				nBlue  = (int32)(nBlue  * fMult);
+				light.nRed   = (int32)(light.nRed   * fMult);
+				light.nGreen = (int32)(light.nGreen * fMult);
+				light.nBlue  = (int32)(light.nBlue  * fMult);
 			}
 
-			StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, pTexture, pPosn,
-					fFrontX, fFrontY,
-					fSideX, fSideY,
-					128, nRed, nGreen, nBlue,
+			StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, light.pTexture, pPosn,
+					light.fFrontX, light.fFrontY,
+					light.fSideX, light.fSideY,
+					128, light.nRed, light.nGreen, light.nBlue,
 					6.0f, false, 1.0f);
 
 		}
@@ -442,13 +440,11 @@ CShadows::RenderExtraPlayerShadows(void)
 }
 
 void
-CShadows::RenderIndicatorShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn,
-								float fFrontX, float fFrontY, float fSideX, float fSideY,
-								int16 nIntensity)
+CShadows::RenderIndicatorShadow(uint32 nID, CVector *pPosn, const CIndicatorShadow &shadow)
 {
 	ASSERT(pPosn != NULL);
 
-	C3dMarkers::PlaceMarkerSet(CMarkerName(nID, MARKERTYPE_CYLINDER), *pPosn, Max(fFrontX, -fSideY),
+	C3dMarkers::PlaceMarkerSet(CMarkerName(nID, MARKERTYPE_CYLINDER), *pPosn, Max(shadow.fFrontX, -shadow.fSideY),
 			{ 0, 128, 255, 128,
 			2048, 0.2f, 0 });
 }
