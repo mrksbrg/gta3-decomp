@@ -291,6 +291,14 @@ WaitForNextMessage(bool8 processed, int &cWait)
 	if (!processed) cWait = 30;
 }
 
+static void
+CloseChannelIfNotWanted(uint8 wantedLevel, uint32 sample, bool8 &bChannelOpen, bool8 &processed)
+{
+	if (wantedLevel == 0) {
+		CloseChannelAfterNoise(sample, bChannelOpen, processed);
+	}
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -326,9 +334,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	CrackleIfChannelIsOpen(this, bChannelOpen);
 	if (IsReadyForNextMessage(this)) {
 		sample = m_sPoliceRadioQueue.Remove();
-		if (wantedLevel == 0) {
-			CloseChannelAfterNoise(sample, bChannelOpen, processed);
-		}
+		CloseChannelIfNotWanted(wantedLevel, sample, bChannelOpen, processed);
 		if (sample == TOTAL_AUDIO_SAMPLES) {
 			WaitForNextMessage(processed, cWait);
 		} else {
