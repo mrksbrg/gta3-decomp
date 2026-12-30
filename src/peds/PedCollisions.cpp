@@ -109,7 +109,7 @@ FleeAlongOtherPath(CPed *ped, CEntity *obstacle)
 
 	uint8 currentDir = Floor((PI + ped->m_fRotationCur) / DEGTORAD(45.0f));
 	uint8 nextDir;
-	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode, currentDir, &nextDir);
+	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), { &ped->m_pLastPathNode, &ped->m_pNextPathNode }, { currentDir, &nextDir });
 }
 
 static void

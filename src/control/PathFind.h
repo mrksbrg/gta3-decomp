@@ -280,6 +280,19 @@ struct PedSpawnView
 	float maxDistOffScreen;
 };
 
+// Where somebody comes from who walks around, and where to put the next node
+struct NodesOnWalk
+{
+	CPathNode **lastNode;
+	CPathNode **nextNode;
+};
+
+struct DirectionsOnWalk
+{
+	uint8 curDir;
+	uint8 *nextDir;
+};
+
 class CPathFind
 {
 public:
@@ -336,7 +349,7 @@ public:
 	bool NewGenerateCarCreationCoors(const SpawnView &view, const CreationPlace &place, bool ignoreDisabled = false);
 	bool GeneratePedCreationCoors(PedSpawnView view, const CreationPlace &place, CMatrix *camMatrix);
 	CTreadable *FindRoadObjectClosestToCoors(CVector coors, uint8 type);
-	void FindNextNodeWandering(uint8, CVector, CPathNode**, CPathNode**, uint8, uint8*);
+	void FindNextNodeWandering(uint8 type, CVector coors, const NodesOnWalk &nodes, const DirectionsOnWalk &directions);
 	void DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *numNodes, int16 maxNumNodes, CVehicle *vehicle, float *dist, float distLimit, int32 forcedTargetNode);
 	bool TestCoorsCloseness(CVector target, uint8 type, CVector start);
 	void Save(uint8 *buf, uint32 *size);

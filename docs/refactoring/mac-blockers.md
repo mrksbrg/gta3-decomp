@@ -1,5 +1,15 @@
 # What stops the lowest files of lane mac
 
+**30 December, 22:25: three wishes for the tools, and two more calls in two forms.**
+
+1. **Recipe A and a function of the same last name in a table row.** `argmap.py` refuses a step when any file has a `static` function with the same last name as the
+   member function and names it in a row: `SetZoneCarInfo` and `SetZonePedInfo` in `Script2.cpp`, `AddExplosion` in `Script3.cpp`, `SetMotionBlur` in `Script4.cpp`. The row means the
+   static function, not the member. This holds back `Zones.cpp` (9.68 to 10), `ExplosionAdd.cpp` (9.22 to 9.52) and `CameraFade.cpp` (9.68 to 10); the drafts of the first two are ready.
+2. **Recipe L and a case in braces.** `rowtable.py` compares the braces around a whole case, too. For the function keys in `GetTextOfSpecialKey` (`ControllerTextKeyboard.cpp`, 9.55 to 9.84)
+   it takes only `if (functionKey.key == key) {{ ... }}`. The outer braces of a case declare nothing here and could be left out of the comparison.
+3. **Two more calls for `BOTH_FORMS`**, after the four of 22:00: `CPhoneInfo::SetPhoneMessage_JustOnce` and `_Repeatedly` as `(phoneId, { msg1, ..., msg6 })`
+   (`PhoneMessages.cpp`, 9.68 to 10), called in `HarnessCalls.cpp` and `HarnessPlace.cpp`; and `CDarkel::StartFrenzy` (`DarkelStart.cpp`, 9.68 to 10), called in `HarnessHud.cpp` and `HarnessRampages.cpp`.
+
 **30 December, 22:00: a wish for `HarnessForms.h`, four calls in two forms (1.26 points together, three files to 10).**
 
 The driver calls these four functions of lane mac's files in their old form only, so Recipe A can't pack their arguments. With `BOTH_FORMS` for them, as for `AddExplosion`, lane mac makes the steps in just this form:

@@ -40,9 +40,9 @@ int8 CRunningScript::IsCharInArea3D()
 	float y2 = *(float*)&ScriptParams[5];
 	float z2 = *(float*)&ScriptParams[6];
 	if (vehicle)
-		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
+		UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea({ x1, y1, z1, x2, y2, z2 }));
 	else
-		UpdateCompareFlag(ped->IsWithinArea(x1, y1, z1, x2, y2, z2));
+		UpdateCompareFlag(ped->IsWithinArea({ x1, y1, z1, x2, y2, z2 }));
 	if (ScriptParams[7])
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
 	if (CTheScripts::DbgFlag)
@@ -83,7 +83,7 @@ int8 CRunningScript::IsCarInArea3D()
 	float x2 = *(float*)&ScriptParams[4];
 	float y2 = *(float*)&ScriptParams[5];
 	float z2 = *(float*)&ScriptParams[6];
-	UpdateCompareFlag(vehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
+	UpdateCompareFlag(vehicle->IsWithinArea({ x1, y1, z1, x2, y2, z2 }));
 	if (ScriptParams[7])
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
 	if (CTheScripts::DbgFlag)

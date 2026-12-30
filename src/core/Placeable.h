@@ -1,6 +1,17 @@
 #ifndef __GTA_PLACEABLE_H__
 #define __GTA_PLACEABLE_H__
 
+// Two corners of a box in the world, in any order
+struct PlaceableArea
+{
+	float x1;
+	float y1;
+	float z1;
+	float x2;
+	float y2;
+	float z2;
+};
+
 class CPlaceable
 {
 protected:
@@ -32,7 +43,7 @@ public:
 		m_matrix.Translate(pos);
 	}
 	bool IsWithinArea(float x1, float y1, float x2, float y2);
-	bool IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2);
+	bool IsWithinArea(PlaceableArea area);
 };
 
 VALIDATE_SIZE(CPlaceable, 0x4C);

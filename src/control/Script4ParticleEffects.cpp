@@ -40,7 +40,7 @@ RemoveParticleObjectsInArea(CParticleObject* tmp, const CParticleArea &area)
 {
 	while (tmp) {
 		CParticleObject* next = tmp->m_pNext;
-		if (tmp->IsWithinArea(area.x1, area.y1, area.z1, area.x2, area.y2, area.z2))
+		if (tmp->IsWithinArea({ area.x1, area.y1, area.z1, area.x2, area.y2, area.z2 }))
 			tmp->RemoveObject();
 		tmp = next;
 	}

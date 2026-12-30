@@ -160,9 +160,9 @@ FindFleeNode(CPed *ped, CPathNode *realLastNode, uint8 &curDirectionShouldBe)
 	if (curDirectionShouldBe == 9) {
 		curDirectionShouldBe = CGeneral::GetNodeHeadingFromVector(ped->GetPosition().x - CPed::ms_vec2DFleePosition.x, ped->GetPosition().y - CPed::ms_vec2DFleePosition.y);
 	}
-	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode,
-		curDirectionShouldBe,
-		&nextDirection);
+	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), { &ped->m_pLastPathNode, &ped->m_pNextPathNode },
+		{ curDirectionShouldBe,
+		&nextDirection });
 
 	if (curDirectionShouldBe < nextDirection)
 		curDirectionShouldBe += 8;

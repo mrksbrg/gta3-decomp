@@ -511,3 +511,12 @@ mac-509,src/core/obrstr.cpp,smell Excess Number of Function Arguments,2026-12-30
 mac-510,src/core/Placeable.cpp,smell Excess Number of Function Arguments,2026-12-30 21:53,c8afb22e32,9.68,1,2026-12-30 21:55,c61c18aa5c,10.0,kept
 mac-511,src/weapons/ExplosionAdd.cpp,smell Excess Number of Function Arguments,2026-12-30 21:56,726613c866,9.22,0,2026-12-30 21:56,d17ae95080,9.22,undone
 mac-512,src/control/CarCtrlSteerPhysics.cpp,smell Complex Method,2026-12-30 21:56,d15dbe96f9,9.68,0,2026-12-30 21:56,a86b760692,9.68,undone
+mac-513,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-30 22:01,739b483176,9.68,2,2026-12-30 22:04,19979bd586,9.68,undone
+mac-514,src/control/PathSearchNodes.cpp,smell Excess Number of Function Arguments,2026-12-30 22:04,3c4f153b95,9.38,0,2026-12-30 22:05,f551ca50a0,9.38,undone
+mac-515,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 22:05,febd364e3d,9.25,0,2026-12-30 22:05,94ad8c9f81,9.25,undone
+mac-516,src/core/ControllerTextKeyboard.cpp,smell Excess Number of Function Arguments,2026-12-30 22:06,4d35ad56c1,9.25,1,2026-12-30 22:07,90f3305ab9,9.55,kept
+mac-517,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-30 22:08,a1a44b1685,9.68,3,2026-12-30 22:12,ee3c4d8a5b,10.0,kept
+mac-518,src/control/PathSearchNodes.cpp,smell Excess Number of Function Arguments,2026-12-30 22:12,813d3c7e44,9.38,0,2026-12-30 22:13,e754bb3f97,9.38,undone
+mac-519,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 22:13,59bf48166d,9.55,0,2026-12-30 22:13,d976b7a07c,9.55,undone
+mac-520,src/core/ControllerTextKeyboard.cpp,smell Excess Number of Function Arguments,2026-12-30 22:14,b243d99c5a,9.55,0,2026-12-30 22:14,089d6bd64f,9.55,undone
+mac-521,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-30 22:14,56a8e5d5ea,9.53,0,2026-12-30 22:15,694973e2bb,9.53,undone
