@@ -292,6 +292,24 @@ TryModeForWalker(CCamera *camera, int obbeMode, CVector &camPos)
 	}
 }
 
+static bool
+TryModeForChase(CCamera *camera, int obbeMode, CVector &camPos)
+{
+	switch(obbeMode){
+	case OBBE_COPCAR:
+		if(IsNoChaseToWatch())
+			return false;
+		return WatchChaseBehindPoliceCar(camera);
+	case OBBE_COPCAR_WHEEL:
+		if(IsNoChaseToWatch())
+			return false;
+		return WatchChaseFromPoliceWheel(camera);
+
+	default:
+		return TryModeForWalker(camera, obbeMode, camPos);
+	}
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -329,17 +347,8 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 	case OBBE_ONSTRING:
 		TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
-	case OBBE_COPCAR:
-		if(IsNoChaseToWatch())
-			return false;
-		return WatchChaseBehindPoliceCar(this);
-	case OBBE_COPCAR_WHEEL:
-		if(IsNoChaseToWatch())
-			return false;
-		return WatchChaseFromPoliceWheel(this);
-
 	default:
-		return TryModeForWalker(this, obbeMode, camPos);
+		return TryModeForChase(this, obbeMode, camPos);
 	}
 }
 
