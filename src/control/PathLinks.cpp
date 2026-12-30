@@ -20,18 +20,26 @@ CPathFind::CalcNodeCoors(const PlaceInObject &place, CVector *out)
 
 int32 TempListLength;
 
+// a node, the object it belongs to and its place there
+struct CNodeOfObject
+{
+	int i;
+	int j;
+	int k;
+};
+
 static void
-RemovePedNodeFromMapObject(CPathFind *path, int i, int j, int k)
+RemovePedNodeFromMapObject(CPathFind *path, const CNodeOfObject &node)
 {
 	int l;
 
-	if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] == i){
+	if(path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][node.k] == node.i){
 		// remove this one
-		for(l = k; l < 12-1; l++)
-			path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l] = path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l+1];
-		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][11] = -1;
-	}else if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] > i)
-		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
+		for(l = node.k; l < 12-1; l++)
+			path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][l] = path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][l+1];
+		path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][11] = -1;
+	}else if(path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][node.k] > node.i)
+		path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][node.k]--;
 }
 
 static bool
@@ -157,7 +165,7 @@ RemovePedNodeFromMapObjects(CPathFind *paths, int i)
 int j, k;
 	for(j = 0; j < paths->m_numMapObjects; j++)
 		for(k = 0; k < 12; k++){
-			RemovePedNodeFromMapObject(paths, i, j, k);
+			RemovePedNodeFromMapObject(paths, { i, j, k });
 		}
 }
 
