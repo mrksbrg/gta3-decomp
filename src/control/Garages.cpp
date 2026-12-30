@@ -123,22 +123,28 @@ NoteThatPlayerIsInside(CGarage *garage)
 	}
 }
 
-void CGarage::Update()
+static void
+NoteIfPlayerIsInside(CGarage *self)
 {
-	if (m_eGarageType != GARAGE_CRUSHER) {
-		switch (m_eGarageState) {
+	if (self->m_eGarageType != GARAGE_CRUSHER) {
+		switch (self->m_eGarageState) {
 		case GS_FULLYCLOSED:
 		case GS_OPENED:
 		case GS_CLOSING:
 		case GS_OPENING:
 		case GS_OPENEDCONTAINSCAR:
 		case GS_CLOSEDCONTAINSCAR:
-			NoteThatPlayerIsInside(this);
+			NoteThatPlayerIsInside(self);
 			break;
 		default:
 			break;
 		}
 	}
+}
+
+void CGarage::Update()
+{
+	NoteIfPlayerIsInside(this);
 	if (m_bDeactivated && m_eGarageState == GS_FULLYCLOSED)
 		return;
 	switch (m_eGarageType) {
