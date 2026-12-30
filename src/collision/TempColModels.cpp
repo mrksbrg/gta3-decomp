@@ -157,6 +157,29 @@ SetBumperSpheres()
 	CTempColModels::ms_colModelBumper1.boundingBox.Set(CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
 }
 
+static void
+SetDoorSpheres(void)
+{
+	int i;
+
+	s_aDoorSpheres[0].radius = 0.15f;
+	s_aDoorSpheres[1].radius = 0.15f;
+	s_aDoorSpheres[2].radius = 0.25f;
+
+	s_aDoorSpheres[0].center = CVector(0.0f, -0.25f, -0.35f);
+	s_aDoorSpheres[1].center = CVector(0.0f, -0.95f, -0.35f);
+	s_aDoorSpheres[2].center = CVector(0.0f, -0.6f, 0.25f);
+
+#ifdef FIX_BUGS
+	for (i = 0; i < ARRAY_SIZE(s_aDoorSpheres); i++) {
+#else
+	for (i = 0; i < ARRAY_SIZE(s_aPed2Spheres); i++) {
+#endif
+		s_aDoorSpheres[i].surface = SURFACE_CAR_PANEL;
+		s_aDoorSpheres[i].piece = 0;
+	}
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -189,22 +212,7 @@ CTempColModels::Initialise(void)
 
 	// Door Spheres
 
-	s_aDoorSpheres[0].radius = 0.15f;
-	s_aDoorSpheres[1].radius = 0.15f;
-	s_aDoorSpheres[2].radius = 0.25f;
-
-	s_aDoorSpheres[0].center = CVector(0.0f, -0.25f, -0.35f);
-	s_aDoorSpheres[1].center = CVector(0.0f, -0.95f, -0.35f);
-	s_aDoorSpheres[2].center = CVector(0.0f, -0.6f, 0.25f);
-
-#ifdef FIX_BUGS
-	for (i = 0; i < ARRAY_SIZE(s_aDoorSpheres); i++) {
-#else
-	for (i = 0; i < ARRAY_SIZE(s_aPed2Spheres); i++) {
-#endif
-		s_aDoorSpheres[i].surface = SURFACE_CAR_PANEL;
-		s_aDoorSpheres[i].piece = 0;
-	}
+	SetDoorSpheres();
 
 	ms_colModelDoor1.boundingSphere.Set(1.5f, CVector(0.0f, -0.6f, 0.0f));
 	ms_colModelDoor1.boundingBox.Set(CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
