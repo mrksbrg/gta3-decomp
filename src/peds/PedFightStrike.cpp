@@ -197,29 +197,6 @@ MustSpillBlood(CPed *ped, CPed *nearPed)
 		&& nearPed->GetIsOnScreen();
 }
 
-static CColModel*
-FindHitColModel(CPed *ped, CPed *nearPed)
-{
-	CColModel *ourCol;
-#ifdef PED_SKIN
-	// Have to animate a skinned clump because the initial col model is useless
-	if(IsClumpSkinned(ped->GetClump()))
-		ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->AnimatePedColModelSkinned(ped->GetClump());
-	else
-#endif
-	if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
-		ourCol = &CTempColModels::ms_colModelPedGroundHit;
-	} else {
-#ifdef ANIMATE_PED_COL_MODEL
-		ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->GetHitColModel(),
-		                                           RpClumpGetFrame(ped->GetClump()));
-#else
-		ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(ped->m_modelIndex))->GetHitColModel();
-#endif
-	}
-	return ourCol;
-}
-
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -249,7 +226,23 @@ CPed::FightStrike(CVector &touchedNodePos)
 			// He can beat us
 			if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
 
-				ourCol = FindHitColModel(this, nearPed);
+#ifdef PED_SKIN
+				// Have to animate a skinned clump because the initial col model is useless
+				if(IsClumpSkinned(GetClump()))
+					ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->AnimatePedColModelSkinned(GetClump());
+				else
+#endif
+				if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
+					ourCol = &CTempColModels::ms_colModelPedGroundHit;
+				} else {
+#ifdef ANIMATE_PED_COL_MODEL
+					ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetHitColModel(),
+					                                           RpClumpGetFrame(GetClump()));
+#else
+					ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->GetHitColModel();
+#endif
+				}
+
 				for (int j = 0; j < ourCol->numSpheres; j++) {
 					attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
 					attackDistance -= touchedNodePos;
