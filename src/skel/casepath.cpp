@@ -23,6 +23,15 @@ WarnIfTooLong(char const* path, size_t l, char* out, size_t rl)
     }
 }
 
+static void
+AppendRealName(char* out, size_t &rl, dirent* e, char* c)
+{
+    strcpy(out + rl, e->d_name);
+    int reportedLen = (int)strlen(e->d_name);
+    rl += reportedLen;
+    assert(reportedLen == strlen(c) && "casepath: This is not good at all");
+}
+
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -99,10 +108,7 @@ char* casepath(char const* path, bool checkPathFirst)
         {
             if (strcasecmp(c, e->d_name) == 0)
             {
-                strcpy(out + rl, e->d_name);
-                int reportedLen = (int)strlen(e->d_name);
-                rl += reportedLen;
-                assert(reportedLen == strlen(c) && "casepath: This is not good at all");
+                AppendRealName(out, rl, e, c);
 
                 closedir(d);
                 d = opendir(out);
