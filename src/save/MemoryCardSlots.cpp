@@ -122,6 +122,22 @@ SetSaveDate(CMemoryCard *card, int32 slot, int32 entry)
 	AsciiToUnicode(slotdate, card->SlotSaveDate[slot]);
 }
 
+static bool
+IsNameOfSlot(const char *entryname, int32 slot)
+{
+	char slotnum[30];
+	char slotname[30];
+
+	sprintf(slotnum, "%i ", slot+1);
+	
+	for ( int32 j = 0; j < sizeof(slotname); j++ )
+		slotname[j] = '\0';
+	
+	strncat(slotname, slotnum, sizeof(slotnum)-1);
+	
+	return !strncmp(slotname, entryname, 1);
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -155,9 +171,6 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 		{
 			if ( TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte != 0 )
 			{
-				char slotnum[30];
-				char slotname[30];
-						
 				if (
 #if defined(PS2)
 					TheMemoryCard.Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed &&
@@ -173,14 +186,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 					for ( int32 i = 0; i < ARRAY_SIZE(Cards[cardID].table) && !bFound; i++ )
 #endif
 					{
-						sprintf(slotnum, "%i ", slot+1);
-
-						for ( int32 j = 0; j < sizeof(slotname); j++ )
-							slotname[j] = '\0';
-							
-						strncat(slotname, slotnum, sizeof(slotnum)-1);
-						
-						if ( !strncmp(slotname, entryname, 1) )
+						if ( IsNameOfSlot(entryname, slot) )
 						{
 							bFound = true;
 
@@ -202,14 +208,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 					for ( int32 i = 0; i < ARRAY_SIZE(Cards[cardID].table) && !bFound; i++ ) // again ...
 #endif
 					{
-						sprintf(slotnum, "%i ", slot+1);
-						
-						for ( int32 j = 0; j < sizeof(slotname); j++ )
-							slotname[j] = '\0';
-						
-						strncat(slotname, slotnum, sizeof(slotnum)-1);
-						
-						if ( !strncmp(slotname, entryname, 1) )
+						if ( IsNameOfSlot(entryname, slot) )
 						{							
 							bFound = true;
 
