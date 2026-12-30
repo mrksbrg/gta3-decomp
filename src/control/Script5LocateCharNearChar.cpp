@@ -76,6 +76,13 @@ IsWithinRectangle(const CVector &pos, const AreaBetweenChars &area)
 		area.Y + area.dY >= pos.y;
 }
 
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
 void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -104,8 +111,7 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 	bool in_area;
 	if (b3D) {
 		in_area = IsWithinRectangle(pos, { X, Y, dX, dY }) &&
-			Z - dZ <= pos.z &&
-			Z + dZ >= pos.z;
+			IsWithinHeight(pos, Z, dZ);
 	}
 	else {
 		in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
