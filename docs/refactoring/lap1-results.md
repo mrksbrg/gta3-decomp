@@ -1,6 +1,70 @@
 # Results of the checks of lane lap1
 
-**YOUR FILES ARE BACK, start here** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 29 December and the note of 28 December.
+**MORE FILES FOR YOU, start here** (2026-12-30 11:17, `backlog.csv`). Lane win lends them; the older note below still holds.
+
+- **You have now, with everything split from them:** all of `src/vehicles`, `src/collision`, `src/objects` and `src/weapons`, and the `CarCtrl*` files. That includes `Automobile`, all `CarUpdate*` files and `Train`.
+- **Not yet yours,** because lane win has steps drafted in them: `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `vehicles/CarInput.cpp`, `collision/TempColModels.cpp`, `weapons/WeaponFire.cpp` and `objects/ParticleObjectAdd.cpp`. They follow after their round; leave them alone until a line here says so.
+- **Lane win keeps** audio, core, renderer, rw, save, entities, `skel/win`, the PS2 files and the rest of `src/control` that is no other lane's.
+- **The files below 10,** 53 of them, scored on `campaign/win-69`. The last column says what lane win tried. "Tried" means that a check refused it or that the score didn't rise. A recipe that is newer than the try may still work; the same step again will not.
+- **Plain numbers** ("Primitive Obsession"), measured on all our files: it goes away when fewer than about 30 % of all arguments in a file are of type `int`, `float`, `bool`, `char` or `short`; `int32`, `uint8` and the like seem not to count. Neighbouring numbers in one struct (Recipe A) bring the share down. Scored, not yet compiled: five files with 2 to 6 such steps each went from 9.68 to 10. Use a series, because most single steps don't raise the score.
+
+| File | Score | What holds it back | Tried by lane win |
+|---|---|---|---|
+| `collision/CollisionModels.cpp` | 5.97 | brain method `ProcessColModels`, bumpy `ProcessColModels` 18, nested `ProcessColModels` 5, large | extractions from the loops and helpers for unpacking |
+| `collision/CollisionVertical.cpp` | 6.52 | brain method `ProcessVerticalLine`, bumpy `ProcessVerticalLine` 10, nested `ProcessVerticalLine` 4, large | extractions from the loops |
+| `vehicles/CarPreRender.cpp` | 7.80 | bumpy `PreRender` 4, bumpy `SmokeFromExhaust` 3, whole file complex, complex `PreRender` 25, complex `ShowSiren` 13 | six extractions, two more on 30 December |
+| `weapons/WeaponInstantHit.cpp` | 8.05 | bumpy `FireInstantHit` 6, complex `FireInstantHit` 25, large `FireInstantHit` 218, arguments | steps on `FireInstantHit`; its variable `target` may be read before it is set: steps there need identical code. The known bug there stays |
+| `vehicles/CarBuoyancy.cpp` | 8.25 | bumpy `ProcessBuoyancy` 3, nested `ProcessBuoyancy` 6, whole file complex, complex | steps on `ProcessBuoyancy` |
+| `collision/CollisionLineModel.cpp` | 8.31 | bumpy `ProcessLineOfSight` 9, complex `ProcessLineOfSight` 32, large `ProcessLineOfSight` 104, arguments | extractions from the loops |
+| `vehicles/HandlingMgr.cpp` | 8.52 | whole file complex, complex `SetHandlingField` 34 | steps on `SetHandlingField` |
+| `collision/CollisionSphere.cpp` | 8.54 | bumpy `ProcessSphereTriangle` 2, complex `ProcessSphereBox` 21, complex `ProcessSphereTriangle` 18, large | nothing yet |
+| `vehicles/CarDoorAnim.cpp` | 8.64 | whole file complex, complex `ProcessOpenDoor` 29 | seven steps (extractions, and door, anim and time in one struct): all refused by `splits.py`, "no line of ProcessDoorCloseAnimation is as it was in the original". Leave the file until that is decided |
+| `collision/CollisionLineBox.cpp` | 8.72 | bumpy `ProcessLineBox` 6, complex `ProcessLineBox` 26, large `ProcessLineBox` 92 | nothing yet |
+| `collision/CollisionTestLineBox.cpp` | 8.81 | bumpy `CrossesSideOfBox` 4, bumpy `CrossesZPlaneInBox` 2, whole file complex, complex `CrossesSideOfBox` 11 | steps on both functions |
+| `vehicles/CarHydraulics.cpp` | 8.90 | bumpy `HydraulicControl` 6, complex `HydraulicControl` 14, large `HydraulicControl` 93 | one extraction |
+| `objects/ObjectDamage.cpp` | 8.91 | bumpy `ObjectDamage` 3, complex `ObjectDamage` 21, condition `ObjectDamage`, large `ObjectDamage` | steps on `ObjectDamage` |
+| `vehicles/CarBodywork.cpp` | 9.10 | complex `DamageHitPiece` 22, plain numbers | a table for the four doors and a switch of its own for the wings. New idea, only scored: X for the four wings, then `impulse` and `impulseMult` in one struct in seven functions, 9 steps, 9.10 to 9.17; 29 of 55 arguments are plain numbers |
+| `vehicles/Transmission.cpp` | 9.16 | bumpy `CalculateDriveAcceleration` 3, complex `CalculateDriveAcceleration` 14, arguments `CalculateDriveAcceleration` | steps on `CalculateDriveAcceleration` |
+| `weapons/BulletSniper.cpp` | 9.16 | bumpy `TestForSniperBullet` 3, complex `TestForSniperBullet` 14, arguments `TestForSniperBullet` 6 | steps on `TestForSniperBullet` |
+| `weapons/ExplosionAdd.cpp` | 9.22 | complex `AddExplosion` 14, large `AddExplosion` 86, arguments `AddExplosion` 5 | steps on `AddExplosion` |
+| `collision/CollisionTestLine.cpp` | 9.29 | bumpy `TestLineOfSight` 4, complex `TestLineOfSight` 20 | three steps on the loops |
+| `collision/CollisionVerticalTriangle.cpp` | 9.36 | complex `ProcessVerticalLineTriangle` 12, arguments `ProcessVerticalLineTriangle` 7 | nothing yet |
+| `vehicles/VehicleInflictDamage.cpp` | 9.36 | complex `IsProofAgainst` 23 | steps on `IsProofAgainst` |
+| `vehicles/Cranes.cpp` | 9.38 | arguments `ActivateCrane` 12, plain numbers | 28 of 42 arguments are plain numbers |
+| `vehicles/VehiclePhysics.cpp` | 9.38 | arguments `ProcessWheel` 12, arguments `ProcessBikeWheel` 13, plain numbers | 29 of 60 arguments are plain numbers |
+| `control/CarCtrlSteerMission.cpp` | 9.44 | complex `SteerAICarWithPhysics_OnlyMission` 20 | splitting the switch (X), by three groups of cases |
+| `control/CarCtrlSpawnClasses.cpp` | 9.47 | complex `SetUpCarOfClass` 19 | steps on `SetUpCarOfClass` |
+| `vehicles/CarGenProcess.cpp` | 9.53 | bumpy `DoInternalProcessing` 3, complex `DoInternalProcessing` 11 | `DoInternalProcessing` has a variable (`pCar`) that may be read before it is set: steps there need identical code |
+| `vehicles/CarHeadlights.cpp` | 9.53 | bumpy `ShowHeadLightsFromAhead` 3, complex `ShowHeadLightsFromAhead` 9 | merging the pairs left/right |
+| `vehicles/CarLights.cpp` | 9.53 | bumpy `ShowTailLightsFromBehind` 4, complex `ShowTailLightsFromBehind` 10 | merging the pairs left/right |
+| `weapons/ProjectileAdd.cpp` | 9.57 | complex `AddProjectile` 10, large `AddProjectile` 77 | steps on `AddProjectile` |
+| `weapons/WeaponInfo.cpp` | 9.58 | large `LoadWeaponData` 75 | steps on `LoadWeaponData` |
+| `vehicles/HeliCatalina.cpp` | 9.60 | complex `FindTargetOfCatalina` 14 | one step on `FindTargetOfCatalina` |
+| `control/CarCtrlSteerPhysics.cpp` | 9.66 | complex `SteerAICarWithPhysics` 12 | steps on `SteerAICarWithPhysics` |
+| `weapons/ExplosionUpdate.cpp` | 9.66 | complex `DoEffectsOfType` 12 | splitting the switch (X) |
+| `collision/ColPoint.h` | 9.68 | arguments `Set` 5 | nothing yet |
+| `collision/ColTriangle.cpp` | 9.68 | arguments `Set` 6 | nothing yet |
+| `collision/CollisionLine.cpp` | 9.68 | arguments `ProcessLineTriangle` 6 | nothing yet |
+| `control/CarCtrlChooseModel.cpp` | 9.68 | complex `ChooseCarModel` 9 | steps on `ChooseCarModel` |
+| `control/CarCtrlModels.cpp` | 9.68 | complex `ChooseGangModelByShares` 10 | steps on the choice of the gang model |
+| `control/CarCtrlPath.cpp` | 9.68 | condition `PickNextNodeRandomly` | steps on `PickNextNodeRandomly` |
+| `control/CarCtrlSteerPedals.cpp` | 9.68 | plain numbers | 11 of 16 arguments are plain numbers |
+| `control/CarCtrlWeaveAngle.cpp` | 9.68 | plain numbers | 22 of 37 arguments are plain numbers |
+| `vehicles/Boat.cpp` | 9.68 | arguments `SprayParticles` 5 | steps on `SprayParticles` |
+| `vehicles/CarGen.cpp` | 9.68 | arguments `Setup` 12, arguments `CreateCarGenerator` 12 | nothing yet |
+| `vehicles/CarRender.cpp` | 9.68 | complex `AddWheelDirtAndWater` 10 | two extractions |
+| `vehicles/CarSuspension.cpp` | 9.68 | plain numbers | 32 of 72 arguments are plain numbers |
+| `vehicles/CraneMove.cpp` | 9.68 | plain numbers | 21 of 27 arguments are plain numbers |
+| `vehicles/HeliUpdate.cpp` | 9.68 | plain numbers | 11 of 21 arguments are plain numbers |
+| `vehicles/Train.cpp` | 9.68 | plain numbers | 20 of 46 arguments are plain numbers |
+| `weapons/ProjectileInfo.cpp` | 9.68 | plain numbers | 13 of 27 arguments are plain numbers |
+| `weapons/Weapon.cpp` | 9.68 | arguments `ProcessLineOfSight` 13 | nothing yet |
+| `weapons/WeaponImpact.cpp` | 9.68 | arguments `DoBulletImpact` 6 | steps on `DoBulletImpact` |
+| `weapons/WeaponMelee.cpp` | 9.68 | complex `FireMelee` 10 | steps on `FireMelee` |
+| `weapons/WeaponProjectile.cpp` | 9.68 | arguments `Find3rdPersonCamTargetVectorFromCachedVectors` 7 | nothing yet |
+| `weapons/WeaponSpread.cpp` | 9.68 | arguments `Find3rdPersonCamTargetVectorFromCachedVectors` 7, arguments `AimUpOrDown` 5, arguments `SpreadShot` | steps on the long argument lists |
+
+**YOUR FILES ARE BACK** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 29 December and the note of 28 December.
 
 - **You have, with everything split from them:**
   - all of `src/peds`, except `PedFight*`, `Cop*` and `Civilian*`, which are lane mac's. So also `PedDamage`, `PedInterests`, `PedLineUp`, `PedInvestigate*`, `PedAI`, `PedObjective` and the files of the player;
