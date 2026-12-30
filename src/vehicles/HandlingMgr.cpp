@@ -194,14 +194,27 @@ SetHandlingField(cHandlingDataMgr *manager, tHandlingData *&handling, int field,
 	}
 }
 
+static void
+ReadFields(cHandlingDataMgr *manager, tHandlingData *&handling, char *line)
+{
+	char delim[4];	// not sure
+	char *word;
+	int field;
+
+	field = 0;
+	strcpy(delim, " \t");
+	// FIX: game seems to use a do-while loop here
+	for(word = strtok(line, delim); word; word = strtok(nil, delim)){
+		SetHandlingField(manager, handling, field, word);
+		field++;
+	}
+}
+
 void
 cHandlingDataMgr::LoadHandlingData(void)
 {
 	char *start, *end;
 	char line[201];	// weird value
-	char delim[4];	// not sure
-	char *word;
-	int field;
 	int keepGoing;
 	tHandlingData *handling;
 
@@ -233,13 +246,7 @@ cHandlingDataMgr::LoadHandlingData(void)
 		if(strcmp(line, ";the end") == 0)
 			keepGoing = 0;
 		else if(line[0] != ';'){
-			field = 0;
-			strcpy(delim, " \t");
-			// FIX: game seems to use a do-while loop here
-			for(word = strtok(line, delim); word; word = strtok(nil, delim)){
-				SetHandlingField(this, handling, field, word);
-				field++;
-			}
+			ReadFields(this, handling, line);
 			ConvertDataToGameUnits(handling);
 		}
 	}
