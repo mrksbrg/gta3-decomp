@@ -89,6 +89,13 @@ GetPositionOfPed(CPed *pPed)
 	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 }
 
+static void
+JudgeIfInArea(bool in_area, int32 command, CPed *pPed, bool &result)
+{
+	if (in_area)
+		DecideCharCharByVehicle(command, pPed, result);
+}
+
 void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -122,9 +129,7 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 	else {
 		in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
 	}
-	if (in_area) {
-		DecideCharCharByVehicle(command, pPed, result);
-	}
+	JudgeIfInArea(in_area, command, pPed, result);
 	UpdateCompareFlag(result);
 	if (debug)
 #ifdef FIX_BUGS
