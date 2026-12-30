@@ -240,14 +240,13 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		}
 		DieInVehicle(this, player);
 		return true;
-	} else {
-		DieOnFoot(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
-
-		RegisterDeath(this, { damagedBy, player, method, injury.headShot });
-		LeaveAirWhenDrowned(this, method);
-
-		return true;
 	}
+	DieOnFoot(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
+
+	RegisterDeath(this, { damagedBy, player, method, injury.headShot });
+	LeaveAirWhenDrowned(this, method);
+
+	return true;
 }
 
 uint8
