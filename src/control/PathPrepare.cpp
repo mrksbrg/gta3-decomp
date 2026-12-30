@@ -114,10 +114,17 @@ CPathFind::LoadPathFindData(void)
 	return false;
 }
 
-static void
-SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
+// the size of an object along the ground
+struct CFlatSize
 {
-	if(maxX > maxY)
+	float maxX;
+	float maxY;
+};
+
+static void
+SetEastWestFlag(uint8 &objectFlags, const CFlatSize &size)
+{
+	if(size.maxX > size.maxY)
 		objectFlags |= ObjectEastWest;
 	else
 		objectFlags &= ~ObjectEastWest;
@@ -168,10 +175,17 @@ IsTileInfoAllocated()
 		DetachedNodesCars && DetachedNodesPeds;
 }
 
-static bool
-IsJunction(int numIntern, int numExtern)
+// how many nodes of an object lie inside and at its edge
+struct CNodeCount
 {
-	return numIntern > 1 && numExtern != 2;
+	int numIntern;
+	int numExtern;
+};
+
+static bool
+IsJunction(const CNodeCount &count)
+{
+	return count.numIntern > 1 && count.numExtern != 2;
 }
 
 static void
@@ -186,17 +200,17 @@ ForgetConnections(CPathFind *paths)
 }
 
 static void
-AllowRoadBlock(CPathFind *paths, int i, float maxX, float maxY)
+AllowRoadBlock(CPathFind *paths, int i, const CFlatSize &size)
 {
 	paths->m_objectFlags[i] |= UseInRoadBlock;
-	SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+	SetEastWestFlag(paths->m_objectFlags[i], { size.maxX, size.maxY });
 }
 
 static void
-AllowSomeRoadBlocks(CPathFind *paths, int i, float maxX, float maxY)
+AllowSomeRoadBlocks(CPathFind *paths, int i, const CFlatSize &size)
 {
 	if((i & 7) == 4){		// 1/8 probability
-		AllowRoadBlock(paths, i, maxX, maxY);
+		AllowRoadBlock(paths, i, { size.maxX, size.maxY });
 	}
 }
 
@@ -212,9 +226,9 @@ static void
 ChooseRoadBlocks(CPathFind *paths, int i, const RoadSize &road)
 {
 	if(road.numLanes < 4){
-		AllowSomeRoadBlocks(paths, i, road.maxX, road.maxY);
+		AllowSomeRoadBlocks(paths, i, { road.maxX, road.maxY });
 	}else{
-		AllowRoadBlock(paths, i, road.maxX, road.maxY);
+		AllowRoadBlock(paths, i, { road.maxX, road.maxY });
 	}
 }
 
@@ -251,9 +265,9 @@ MarkRoadsForBlocks(CPathFind *paths)
 }
 
 static void
-ReportIllegalTile(int i, int numIntern, int numExtern)
+ReportIllegalTile(int i, const CNodeCount &count)
 {
-	if(IsJunction(numIntern, numExtern))
+	if(IsJunction({ count.numIntern, count.numExtern }))
 		printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 }
 
@@ -272,7 +286,7 @@ CheckTiles(void)
 			if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
 				numIntern++;
 		}
-		ReportIllegalTile(i, numIntern, numExtern);
+		ReportIllegalTile(i, { numIntern, numExtern });
 	}
 }
 
@@ -311,11 +325,18 @@ CPathFind::PreparePathData(void)
 	printf("Done with PreparePathData\n");
 }
 
-static bool
-IsLinkedNodeNear(CPathNode &node, float x, float y)
+// a position without its height
+struct CGroundPoint
 {
-	return Abs(node.GetX() - x) < 80.0f &&
-		Abs(node.GetY() - y) < 80.0f &&
+	float x;
+	float y;
+};
+
+static bool
+IsLinkedNodeNear(CPathNode &node, const CGroundPoint &point)
+{
+	return Abs(node.GetX() - point.x) < 80.0f &&
+		Abs(node.GetY() - point.y) < 80.0f &&
 		node.numLinks > 0;
 }
 
@@ -335,7 +356,7 @@ CPathFind::CalcRoadDensity(float x, float y)
 	float density = 0.0f;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		if(IsLinkedNodeNear(m_pathNodes[i], x, y)){
+		if(IsLinkedNodeNear(m_pathNodes[i], { x, y })){
 			for(j = 0; j < m_pathNodes[i].numLinks; j++){
 				int next = ConnectedNode(m_pathNodes[i].firstLink + j);
 				float dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();

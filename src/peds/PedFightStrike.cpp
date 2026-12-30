@@ -188,6 +188,15 @@ EndHit(CPed *ped, CPed *nearPed, int damageMult, CVector &attackDistance)
 	CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, ped, 2000);
 }
 
+static bool
+MustSpillBlood(CPed *ped, CPed *nearPed)
+{
+	return CGame::nastyGame
+		&& tFightMoves[ped->m_curFightMove].hitLevel > HITLEVEL_MEDIUM
+		&& nearPed->m_nPedState == PED_DIE
+		&& nearPed->GetIsOnScreen();
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -279,10 +288,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, closestPedPiece, direction);
 		}
 
-		if (CGame::nastyGame
-			&& tFightMoves[m_curFightMove].hitLevel > HITLEVEL_MEDIUM
-			&& nearPed->m_nPedState == PED_DIE
-			&& nearPed->GetIsOnScreen()) {
+		if (MustSpillBlood(this, nearPed)) {
 
 			SpillBlood(bloodPos, attackDistance);
 		}

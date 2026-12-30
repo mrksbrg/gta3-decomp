@@ -690,6 +690,44 @@ IsSniperZoomPressed(void)
 }
 #endif
 
+#ifdef GTA_PC_CONTROLS
+static bool
+ZoomSniperWithWheel(CCam *cam, float &TargetFOV)
+{
+	bool UseMouse = false;
+	int ZoomInButton = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN);
+	int ZoomOutButton = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT);
+	if(IsWheelButton(ZoomInButton, ZoomOutButton)){
+		if(CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetMouseWheelDown()){
+			if(CPad::GetPad(0)->SniperZoomIn()){
+				TargetFOV = cam->FOV - 10.0f;
+				UseMouse = true;
+			}
+			if(CPad::GetPad(0)->SniperZoomOut()){
+				TargetFOV = cam->FOV + 10.0f;
+				UseMouse = true;
+			}
+		}
+	}
+	return UseMouse;
+}
+#endif
+
+static void
+ZoomSniper(CCam *cam, float &TargetFOV)
+{
+#ifdef GTA_PC_CONTROLS
+	bool UseMouse = ZoomSniperWithWheel(cam, TargetFOV);
+	if(IsSniperZoomPressed() && !UseMouse){
+#else
+	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut())){
+#endif
+		ZoomSniperWithButtons(cam, TargetFOV);
+	}else{
+		MoveToTargetZoom(cam, TargetFOV);
+	}
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -735,30 +773,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 
 	FindAimTarget(this, TargetCoors);
 
-#ifdef GTA_PC_CONTROLS
-	UseMouse = false;
-	int ZoomInButton = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN);
-	int ZoomOutButton = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT);
-	if(IsWheelButton(ZoomInButton, ZoomOutButton)){
-		if(CPad::GetPad(0)->GetMouseWheelUp() || CPad::GetPad(0)->GetMouseWheelDown()){
-			if(CPad::GetPad(0)->SniperZoomIn()){
-				TargetFOV = FOV - 10.0f;
-				UseMouse = true;
-			}
-			if(CPad::GetPad(0)->SniperZoomOut()){
-				TargetFOV = FOV + 10.0f;
-				UseMouse = true;
-			}
-		}
-	}
-	if(IsSniperZoomPressed() && !UseMouse){
-#else
-	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut())){
-#endif
-		ZoomSniperWithButtons(this, TargetFOV);
-	}else{
-		MoveToTargetZoom(this, TargetFOV);
-	}
+	ZoomSniper(this, TargetFOV);
 
 	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
 

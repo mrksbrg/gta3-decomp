@@ -79,6 +79,58 @@ RisesAsSteam(CParticle *particle, tParticleSystemData *psystem, CVector &moveSte
 	return false;
 }
 
+static bool
+BumpOnGround(CParticle *particle, tParticleSystemData *psystem, CRGBA &color, bool &bRemoveParticle)
+{
+	if ( particle->m_vecPosition.z < particle->m_fZGround )
+	{
+		switch ( psystem->m_Type )
+		{
+			case PARTICLE_GUNSHELL_FIRST:
+			case PARTICLE_GUNSHELL:
+				{
+					bRemoveParticle = true;
+
+					CParticle::AddParticle(PARTICLE_GUNSHELL_BUMP1,
+								CVector
+								(
+									particle->m_vecPosition.x,
+									particle->m_vecPosition.y,
+									0.05f + particle->m_fZGround
+								),
+								CVector
+								(
+									CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
+									CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
+									CGeneral::GetRandomNumberInRange(0.05f, 0.1f)
+								),
+								nil,
+								particle->m_fSize, color, particle->m_nRotationStep, 0, 0, 0);
+					
+					PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP, particle->m_vecPosition);
+				}
+				break;
+			
+			case PARTICLE_GUNSHELL_BUMP1:
+				{
+					bRemoveParticle = true;
+					
+					BounceGunshellAgain(particle, color);
+				}
+				break;
+				
+			case PARTICLE_GUNSHELL_BUMP2:
+				{
+					bRemoveParticle = true;
+					return true;
+				}
+				break;
+			default: break;
+		}
+	}
+	return false;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -129,52 +181,8 @@ void CParticle::Update()
 				}
 				else if ( psystem->Flags & ZCHECK_BUMP )
 				{
-					if ( particle->m_vecPosition.z < particle->m_fZGround )
-					{
-						switch ( psystem->m_Type )
-						{
-							case PARTICLE_GUNSHELL_FIRST:
-							case PARTICLE_GUNSHELL:
-								{
-									bRemoveParticle = true;
-
-									AddParticle(PARTICLE_GUNSHELL_BUMP1,
-												CVector
-												(
-													particle->m_vecPosition.x,
-													particle->m_vecPosition.y,
-													0.05f + particle->m_fZGround
-												),
-												CVector
-												(
-													CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
-													CGeneral::GetRandomNumberInRange(-0.02f, 0.02f),
-													CGeneral::GetRandomNumberInRange(0.05f, 0.1f)
-												),
-												nil,
-												particle->m_fSize, color, particle->m_nRotationStep, 0, 0, 0);
-									
-									PlayOneShotScriptObject(SCRIPT_SOUND_GUNSHELL_DROP, particle->m_vecPosition);
-								}
-								break;
-							
-							case PARTICLE_GUNSHELL_BUMP1:
-								{
-									bRemoveParticle = true;
-									
-									BounceGunshellAgain(particle, color);
-								}
-								break;
-								
-							case PARTICLE_GUNSHELL_BUMP2:
-								{
-									bRemoveParticle = true;
-									continue;
-								}
-								break;
-							default: break;
-						}
-					}
+					if ( BumpOnGround(particle, psystem, color, bRemoveParticle) )
+						continue;
 				}
 			}
 			else

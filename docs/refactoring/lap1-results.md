@@ -7,8 +7,11 @@
 1. **Merge `master` first** (abaff3231, pull request 51). It holds round 77 with your own last batch. Then take `tools/` from `campaign/win-01`.
 2. **Your files:** all that `backlog.csv` gives lane lap1, among them `Frontend.cpp`, `FrontendControllerBound.cpp`, `CollisionLineBox.cpp` and `PedDamage.cpp`; new are `CarInput.cpp` and `WeaponFire.cpp`. **Not yet:** `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `collision/TempColModels.cpp` and `objects/ParticleObjectAdd.cpp`. Lane win has steps in them that have not been played; you get them after that round.
 3. **The wider checks:** all nine are on, see above. The check that `PedDamage.cpp` needs, Recipes V and R in a function with an `#if`, is **off** as well until a line here says so; it comes next.
+3. **The wider checks:** three are on, all for Recipe L (functions of another class in a table, several loops in one function, cases that run on into an empty `default`). The other six are **off** until a line here says that they are on. The check that `PedDamage.cpp` needs, Recipes V and R in a function with an `#if`, is **off** as well until a line here says so; it comes next.
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
+
+**ROUND 77 PASSED WITH YOUR BATCH** (2026-12-30 15:11, `campaign/lap1-13` at 50163fabe): 199 of 199 games are the same as the original. All 23 steps in effect stay. Not proven, read by hand and right: 42da1286c (Frontend), 6fa198471 (FrontendButtons). 6fa198471 (Recipe X) was compared by `splitswitch.py` as well.
 
 **ROUND 77 PASSED WITH YOUR BATCH** (2026-12-30 15:11, `campaign/lap1-13` at 50163fabe): 199 of 199 games are the same as the original. All 23 steps in effect stay. Not proven, read by hand and right: 42da1286c (Frontend), 6fa198471 (FrontendButtons). 6fa198471 (Recipe X) was compared by `splitswitch.py` as well.
 

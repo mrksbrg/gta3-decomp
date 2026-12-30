@@ -1,9 +1,26 @@
 # What stops the lowest files of lane mac
 
-**30 December, 14:06: nearly out of drafts.** All files lent on 30 December are read, those of 13:28 too. `campaign/mac-05` at 2ce92520a has 44 steps
-that no game has played. What is left below 10 mostly needs one of the nine wider checks (functions of another class in Recipe L, `const T &` as a
-value in Recipe A), calls in files of other lanes or in the driver, or copies that differ in a call or an operator. The lane goes on when one of
-these checks is switched on, or with more files.
+**30 December, 16:15: finished steps in files that went back to lane lap2.** Lane mac made these after dd2f3553f and before the files went back.
+Please leave the three files alone until they have been played; lane mac starts no new step in them:
+
+- `src/core/FileLoaderModels.cpp` (7f5b1b4fc, 9.84 to 10)
+- `src/core/FileLoaderObjectModels.cpp` (3999e2655, 9.84 to 10)
+- `src/renderer/FluffScrollBar.cpp` (c81ed3c33, 9.53 to 9.68)
+
+**30 December, 15:00: the script files, and what opens the rest of them.** Lane mac works through the script files and the files lent since 14:13.
+Four things would open more, largest gain first:
+
+1. **`Z`, `dZ`, `infZ` and `supZ` in the `Locate...Command` and `...AreaCheckCommand` functions** (`Script5Locate*`, `Script5Area*`,
+   `Script5CollectiveLocate`, `Script5AngledArea`). They are listed as unset, so only identical code counts, for every step in these
+   functions, also for one that does not touch the heights. In the four functions read for this (`PlayerInAreaCheckCommand`,
+   `LocateCharCommand`, `LocateCarCommand`, `LocateCharCarCommand`) the heights are set under `b3D` and read only under `b3D`.
+   Entries in `checked-variables.csv` would open: `Script5LocateCar` 9.68 to 10, `Script5LocateCarOnly` 9.45 to 9.63, `Script5Locate` 9.35 to 9.63,
+   `Script5LocateChar` 9.29 to 9.63, `Script5Area`, `Script5AreaChar` and `Script5AreaPlayer` to 9.53, `Script5CollectiveLocate` 8.51 to 9.16. These drafts
+   leave the lines with the heights as they are. The other functions of the list have to be read first.
+2. **Recipe L with pointers to members, for `SetNamedKey`** (`events.cpp`, 7.97): 56 cases that set one field each.
+3. **An empty statement in `rowtable.py`.** `GetRadarTraceColour` (`RadarSprites.cpp`) has a `;` behind its switch, and only that differs from
+   the table: "`; ; return c ;` became `; return c ;`".
+4. **Recipe X with a value that a call gives.** Today the switch moves first to a function that gets the value (Recipe E), which works, but takes two steps.
 
 Written 2026-12-27, last changed at 06:10, largest gain first. "Never run" counts code lines that no known run executes (`covregions-newer.json.gz`).
 The gains are scores of drafts that compile on the Mac; where nothing was drafted, it says so.

@@ -20,18 +20,26 @@ CPathFind::CalcNodeCoors(const PlaceInObject &place, CVector *out)
 
 int32 TempListLength;
 
+// a node, the object it belongs to and its place there
+struct CNodeOfObject
+{
+	int i;
+	int j;
+	int k;
+};
+
 static void
-RemovePedNodeFromMapObject(CPathFind *path, int i, int j, int k)
+RemovePedNodeFromMapObject(CPathFind *path, const CNodeOfObject &node)
 {
 	int l;
 
-	if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] == i){
+	if(path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][node.k] == node.i){
 		// remove this one
-		for(l = k; l < 12-1; l++)
-			path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l] = path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l+1];
-		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][11] = -1;
-	}else if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] > i)
-		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
+		for(l = node.k; l < 12-1; l++)
+			path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][l] = path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][l+1];
+		path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][11] = -1;
+	}else if(path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][node.k] > node.i)
+		path->m_mapObjects[node.j]->m_nodeIndices[PATH_PED][node.k]--;
 }
 
 static bool
@@ -71,16 +79,23 @@ ConnectCarNodeToExternal(CPathFind *paths, CTempNode *tempnodes, int i, int j)
 	}
 }
 
-static bool
-HasDirection(const CCarPathLink &link, float dx, float dy)
+// a direction or a position without its height
+struct CFlatPoint
 {
-	return link.dir.x == dx && link.dir.y == dy;
+	float x;
+	float y;
+};
+
+static bool
+HasDirection(const CCarPathLink &link, const CFlatPoint &dir)
+{
+	return link.dir.x == dir.x && link.dir.y == dir.y;
 }
 
 static bool
-IsAtPosition(const CCarPathLink &link, float posx, float posy)
+IsAtPosition(const CCarPathLink &link, const CFlatPoint &pos)
 {
-	return link.pos.x == posx && link.pos.y == posy;
+	return link.pos.x == pos.x && link.pos.y == pos.y;
 }
 
 static void
@@ -104,8 +119,8 @@ ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 	// IMPROVE: use a goto here
 	// Find existing car path link
 	for(k = 0; k < paths->m_numCarPathLinks; k++){
-		if(HasDirection(paths->m_carPathLinks[k], dx, dy) &&
-		   IsAtPosition(paths->m_carPathLinks[k], posx, posy)){
+		if(HasDirection(paths->m_carPathLinks[k], { dx, dy }) &&
+		   IsAtPosition(paths->m_carPathLinks[k], { posx, posy })){
 			paths->m_carPathConnections[paths->m_numConnections] = k;
 			k = paths->m_numCarPathLinks;
 		}
@@ -150,7 +165,7 @@ RemovePedNodeFromMapObjects(CPathFind *paths, int i)
 int j, k;
 	for(j = 0; j < paths->m_numMapObjects; j++)
 		for(k = 0; k < 12; k++){
-			RemovePedNodeFromMapObject(paths, i, j, k);
+			RemovePedNodeFromMapObject(paths, { i, j, k });
 		}
 }
 

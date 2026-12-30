@@ -20,6 +20,33 @@
 #include "AudioLogicWorldShared.h"
 
 static void
+SetFireOrVehicleExplosionSample(cAudioManager *audio, uint8 type)
+{
+	switch (type) {
+	case EXPLOSION_MOLOTOV:
+		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_MOLOTOV_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_3;
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
+		audio->m_sQueueSample.m_nPriority = 0;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		break;
+	default:
+		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
+#ifdef GTA_PS2
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
+#else
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 38000;
+#endif
+		if (type == EXPLOSION_HELI)
+			audio->m_sQueueSample.m_nFrequency = 8 * audio->m_sQueueSample.m_nFrequency / 10;
+		audio->m_sQueueSample.m_nPriority = 0;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
+		break;
+	}
+}
+
+static void
 SetExplosionSample(cAudioManager *audio, uint8 type)
 {
 	switch (type) {
@@ -45,25 +72,8 @@ SetExplosionSample(cAudioManager *audio, uint8 type)
 		audio->m_sQueueSample.m_nPriority = 0;
 		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 		break;
-	case EXPLOSION_MOLOTOV:
-		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_MOLOTOV_MAX_DIST;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_3;
-		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
-		audio->m_sQueueSample.m_nPriority = 0;
-		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		break;
 	default:
-		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
-#ifdef GTA_PS2
-		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
-#else
-		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 38000;
-#endif
-		if (type == EXPLOSION_HELI)
-			audio->m_sQueueSample.m_nFrequency = 8 * audio->m_sQueueSample.m_nFrequency / 10;
-		audio->m_sQueueSample.m_nPriority = 0;
-		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
+		SetFireOrVehicleExplosionSample(audio, type);
 		break;
 	}
 }

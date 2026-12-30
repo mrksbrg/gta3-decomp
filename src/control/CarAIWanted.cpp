@@ -13,18 +13,32 @@ RamOrBlockPlayer(int32 lowest)
 	return (CGeneral::GetRandomNumber() & 3) >= lowest ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
 }
 
-uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
+static uint8
+FindMissionForHighWantedLevel(int32 level)
 {
-	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel()){
-	case 0:
-	case 1: return MISSION_BLOCKPLAYER_FARAWAY;
-	case 2: return RamOrBlockPlayer(3);
-	case 3: return RamOrBlockPlayer(2);
+	switch (level){
 	case 4: 
 	case 5:
 	case 6: return RamOrBlockPlayer(1);
 	default: return MISSION_BLOCKPLAYER_FARAWAY;
 	}
+}
+
+static uint8
+FindMissionForWantedLevel(int32 level)
+{
+	switch (level){
+	case 0:
+	case 1: return MISSION_BLOCKPLAYER_FARAWAY;
+	case 2: return RamOrBlockPlayer(3);
+	case 3: return RamOrBlockPlayer(2);
+	default: return FindMissionForHighWantedLevel(level);
+	}
+}
+
+uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
+{
+	return FindMissionForWantedLevel(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel());
 }
 
 static void
@@ -38,34 +52,26 @@ SetSpeedForPlayerOnFoot(CVehicle *pVehicle, float distanceToPlayer, uint8 middle
 		pVehicle->AutoPilot.m_nCruiseSpeed = topSpeed;
 }
 
+struct tChaseSpeeds
+{
+	uint8 closeBy;
+	uint8 middle;
+	uint8 top;
+	uint8 middleOnFoot;
+};
+
 static void
-SetSpeedForOneStar(CVehicle *pVehicle, float distanceToPlayer)
+SetSpeedForStars(CVehicle *pVehicle, float distanceToPlayer, const tChaseSpeeds &speeds)
 {
 	if (FindPlayerVehicle()){
 		if (distanceToPlayer < 10.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 15;
+			pVehicle->AutoPilot.m_nCruiseSpeed = speeds.closeBy;
 		else if (distanceToPlayer < 20.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 22;
+			pVehicle->AutoPilot.m_nCruiseSpeed = speeds.middle;
 		else
-			pVehicle->AutoPilot.m_nCruiseSpeed = 25;
+			pVehicle->AutoPilot.m_nCruiseSpeed = speeds.top;
 	}else{
-		SetSpeedForPlayerOnFoot(pVehicle, distanceToPlayer, 13, 25);
-	}
-}
-
-static void
-SetSpeedForTwoStars(CVehicle *pVehicle, float distanceToPlayer)
-{
-	if (FindPlayerVehicle()) {
-		if (distanceToPlayer < 10.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 27;
-		else if (distanceToPlayer < 20.0f)
-			pVehicle->AutoPilot.m_nCruiseSpeed = 30;
-		else
-			pVehicle->AutoPilot.m_nCruiseSpeed = 34;
-	}
-	else {
-		SetSpeedForPlayerOnFoot(pVehicle, distanceToPlayer, 18, 34);
+		SetSpeedForPlayerOnFoot(pVehicle, distanceToPlayer, speeds.middleOnFoot, speeds.top);
 	}
 }
 
@@ -73,9 +79,9 @@ void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
 {
 	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() == 1){
 		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
-		SetSpeedForOneStar(pVehicle, distanceToPlayer);
+		SetSpeedForStars(pVehicle, distanceToPlayer, { 15, 22, 25, 13 });
 	}else if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() == 2){
 		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
-		SetSpeedForTwoStars(pVehicle, distanceToPlayer);
+		SetSpeedForStars(pVehicle, distanceToPlayer, { 27, 30, 34, 18 });
 	}
 }

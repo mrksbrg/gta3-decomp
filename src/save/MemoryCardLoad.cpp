@@ -237,6 +237,26 @@ LoadPeopleAndPlaces(uint8 *&buf, uint32 &size)
 	ReadDataFromBlock(CPedType::Load);
 }
 
+static void
+ReloadTextIfLanguageChanged(int32 oldLang)
+{
+	if ( oldLang != CMenuManager::m_PrefsLanguage )
+	{
+		TheText.Unload();
+		TheText.Load();
+	}
+}
+
+static void
+CompareWithCompileDate(CDate &date)
+{
+	if ( date > CompileDateAndTime )
+		;
+	else
+	if ( date < CompileDateAndTime )
+		;
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -298,11 +318,7 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
 	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
 	
-	if ( date > CompileDateAndTime )
-		;
-	else
-	if ( date < CompileDateAndTime )
-		;
+	CompareWithCompileDate(date);
 	
 	LoadScriptsAndPools(buf, size);
 	
@@ -328,11 +344,7 @@ CMemoryCard::LoadSavedGame(void)
 	if ( nError != NO_ERR_SUCCESS )
 		return RES_FAILED;
 	
-	if ( oldLang != CMenuManager::m_PrefsLanguage )
-	{
-		TheText.Unload();
-		TheText.Load();
-	}
+	ReloadTextIfLanguageChanged(oldLang);
 	
 	JustLoadedDontFadeInYet = true;
 	StillToFadeOut = true;

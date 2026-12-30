@@ -9,6 +9,7 @@
 3. **Not yet:** `core/StreamingRequest.cpp`, `core/WorldLineOfSightClear.cpp`, `core/WorldCallOffChase.cpp`, `control/ReplayRecord.cpp`, `renderer/ParticleUpdate.cpp`, `audio/sampman_miles.cpp`, `audio/sampman_milesChannels.cpp` and `audio/sampman_milesVolume.cpp`. Lane win has steps in them that have not been played; you get them after that round. **So your own steps in `sampman_milesChannels.cpp` have to wait as well:** otherwise two versions of one file would meet.
 4. **Script files stay with lane mac,** `Script5Area`, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea` too. Leave your steps in them out; lane mac may draw them itself.
 5. **Checks:** the relaxed rules of `trial.py` hold in your lane (`--trial`). The nine wider checks are on, see above; three more are off until a line here says that they are on. New recipes since 28 December: L also with functions, X, V, R and H, see `PLAYBOOK.md`.
+5. **Checks:** the relaxed rules of `trial.py` hold in your lane (`--trial`). Of the wider checks three are on, all for Recipe L; the other nine are off until a line here says that they are on. New recipes since 28 December: L also with functions, X, V, R and H, see `PLAYBOOK.md`.
 
 **YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
 

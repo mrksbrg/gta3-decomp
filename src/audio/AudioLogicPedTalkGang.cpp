@@ -29,6 +29,19 @@ PickSample(cAudioManager *manager, const tPedPhrase &phrase, uint32 &lastSfx)
 	return sfx;
 }
 
+struct tVoices
+{
+	uint32 samplesPerVoice;
+	uint32 numVoices;
+};
+
+static uint32
+PickSampleOfVoice(cAudioManager *manager, const tPedPhrase &phrase, const tVoices &voices, uint32 &lastSfx)
+{
+	uint32 sfx = PickSample(manager, phrase, lastSfx);
+	return voices.samplesPerVoice * (manager->m_sQueueSample.m_nEntityIndex % voices.numVoices) + sfx;
+}
+
 static const tPedPhrase aMafiaPhrases[] = {
 	{ SOUND_PED_CAR_JACKING, SFX_MAFIA_MALE_VOICE_1_CARJACKING_1, 2 },
 	{ SOUND_PED_CAR_JACKED, SFX_MAFIA_MALE_VOICE_1_CARJACKED_1, 2 },
@@ -47,8 +60,7 @@ cAudioManager::GetMafiaTalkSfx(uint16 sound)
 	const tPedPhrase *phrase = FindPhrase(aMafiaPhrases, ARRAY_SIZE(aMafiaPhrases), sound);
 	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	uint32 sfx = PickSample(this, *phrase, lastSfx);
-	return (SFX_MAFIA_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_MAFIA_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 3) + sfx;
+	return PickSampleOfVoice(this, *phrase, { SFX_MAFIA_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_MAFIA_MALE_VOICE_1_DRIVER_ABUSE_1, 3 }, lastSfx);
 }
 
 static const tPedPhrase aTriadPhrases[] = {
@@ -163,8 +175,7 @@ cAudioManager::GetYardieTalkSfx(uint16 sound)
 	const tPedPhrase *phrase = FindPhrase(aYardiePhrases, ARRAY_SIZE(aYardiePhrases), sound);
 	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	uint32 sfx = PickSample(this, *phrase, lastSfx);
-	return (SFX_YARDIE_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_YARDIE_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
+	return PickSampleOfVoice(this, *phrase, { SFX_YARDIE_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_YARDIE_MALE_VOICE_1_DRIVER_ABUSE_1, 2 }, lastSfx);
 }
 
 static const tPedPhrase aColumbianPhrases[] = {
@@ -185,8 +196,7 @@ cAudioManager::GetColumbianTalkSfx(uint16 sound)
 	const tPedPhrase *phrase = FindPhrase(aColumbianPhrases, ARRAY_SIZE(aColumbianPhrases), sound);
 	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	uint32 sfx = PickSample(this, *phrase, lastSfx);
-	return (SFX_COLUMBIAN_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_COLUMBIAN_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
+	return PickSampleOfVoice(this, *phrase, { SFX_COLUMBIAN_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_COLUMBIAN_MALE_VOICE_1_DRIVER_ABUSE_1, 2 }, lastSfx);
 }
 
 static const tPedPhrase aHoodPhrases[] = {
@@ -208,8 +218,7 @@ cAudioManager::GetHoodTalkSfx(uint16 sound)
 	const tPedPhrase *phrase = FindPhrase(aHoodPhrases, ARRAY_SIZE(aHoodPhrases), sound);
 	if (phrase == nil)
 		return GetGenericMaleTalkSfx(sound);
-	uint32 sfx = PickSample(this, *phrase, lastSfx);
-	return (SFX_HOOD_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_HOOD_MALE_VOICE_1_DRIVER_ABUSE_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
+	return PickSampleOfVoice(this, *phrase, { SFX_HOOD_MALE_VOICE_2_DRIVER_ABUSE_1 - SFX_HOOD_MALE_VOICE_1_DRIVER_ABUSE_1, 2 }, lastSfx);
 }
 
 static const tPedPhrase aBlackCriminalPhrases[] = {

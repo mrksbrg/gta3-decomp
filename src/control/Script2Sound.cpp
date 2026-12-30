@@ -21,33 +21,30 @@ CreateAudioScriptObject(void)
 	return obj;
 }
 
-int8 CRunningScript::AddOneOffSound()
+struct tFrontEndSoundOfScript
 {
-	CollectParameters(&m_nIp, 4);
-	switch (ScriptParams[3]) {
-	case SCRIPT_SOUND_EVIDENCE_PICKUP:
-		DMAudio.PlayFrontEndSound(SOUND_EVIDENCE_PICKUP, 0);
-		return 0;
-	case SCRIPT_SOUND_UNLOAD_GOLD:
-		DMAudio.PlayFrontEndSound(SOUND_UNLOAD_GOLD, 0);
-		return 0;
-	case SCRIPT_SOUND_PART_MISSION_COMPLETE:
-		DMAudio.PlayFrontEndSound(SOUND_PART_MISSION_COMPLETE, 0);
-		return 0;
-	case SCRIPT_SOUND_RACE_START_3:
-		DMAudio.PlayFrontEndSound(SOUND_RACE_START_3, 0);
-		return 0;
-	case SCRIPT_SOUND_RACE_START_2:
-		DMAudio.PlayFrontEndSound(SOUND_RACE_START_2, 0);
-		return 0;
-	case SCRIPT_SOUND_RACE_START_1:
-		DMAudio.PlayFrontEndSound(SOUND_RACE_START_1, 0);
-		return 0;
-	case SCRIPT_SOUND_RACE_START_GO:
-		DMAudio.PlayFrontEndSound(SOUND_RACE_START_GO, 0);
-		return 0;
-	default:
-		break;
+	int32 scriptSound;
+	uint16 sound;
+};
+
+static const tFrontEndSoundOfScript aFrontEndSoundsOfScript[] = {
+	{ SCRIPT_SOUND_EVIDENCE_PICKUP, SOUND_EVIDENCE_PICKUP },
+	{ SCRIPT_SOUND_UNLOAD_GOLD, SOUND_UNLOAD_GOLD },
+	{ SCRIPT_SOUND_PART_MISSION_COMPLETE, SOUND_PART_MISSION_COMPLETE },
+	{ SCRIPT_SOUND_RACE_START_3, SOUND_RACE_START_3 },
+	{ SCRIPT_SOUND_RACE_START_2, SOUND_RACE_START_2 },
+	{ SCRIPT_SOUND_RACE_START_1, SOUND_RACE_START_1 },
+	{ SCRIPT_SOUND_RACE_START_GO, SOUND_RACE_START_GO },
+};
+
+static int8
+PlayScriptSound(int32 sound)
+{
+	for (const tFrontEndSoundOfScript &row : aFrontEndSoundsOfScript) {
+		if (row.scriptSound == sound) {
+			DMAudio.PlayFrontEndSound(row.sound, 0);
+			return 0;
+		}
 	}
 #ifdef FIX_BUGS
 	/* BUG: if audio is not initialized, this object will not be freed. */
@@ -58,4 +55,10 @@ int8 CRunningScript::AddOneOffSound()
 	obj->AudioEntity = AEHANDLE_NONE;
 	DMAudio.CreateOneShotScriptObject(obj);
 	return 0;
+}
+
+int8 CRunningScript::AddOneOffSound()
+{
+	CollectParameters(&m_nIp, 4);
+	return PlayScriptSound(ScriptParams[3]);
 }

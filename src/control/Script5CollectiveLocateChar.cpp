@@ -89,12 +89,32 @@ DecideByVehicleNearChar(CPed* pPed, int32 command, bool &result)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
+static void
+JudgeIfInArea(bool in_area, CPed* pPed, int32 command, bool &result)
+{
+	if (in_area)
+		DecideByVehicleNearChar(pPed, command, result);
+}
+
+static int16
+GetNumberOfParameters(bool b3D)
+{
+	return b3D ? 6 : 5;
+}
+
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCollectiveCharCommand(command);
-	CollectParameters(pIp, b3D ? 6 : 5);
+	CollectParameters(pIp, GetNumberOfParameters(b3D));
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
 	if (pTarget->bInVehicle) {
@@ -123,25 +143,22 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
-				Z - dZ <= pos.z &&
-				Z + dZ >= pos.z;
+				IsWithinHeight(pos, Z, dZ);
 		}
 		else {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
 		}
 		result = false;
-		if (in_area) {
-			DecideByVehicleNearChar(pPed, command, result);
-		}
+		JudgeIfInArea(in_area, pPed, command, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
-		else
-			CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
-	}
+	if (!CTheScripts::DbgFlag)
+		return;
+	if (b3D)
+		CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
+	else
+		CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
 }
 #endif

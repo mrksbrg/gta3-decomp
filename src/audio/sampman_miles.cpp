@@ -680,6 +680,43 @@ LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 	} while ( ++drive <= 'Z' );
 }
 
+static void
+ForgetPedSfx(void)
+{
+	for ( int32 i = 0; i < MAX_PEDSFX; i++ )
+	{
+		nPedSlotSfx[i]     = NO_SAMPLE;
+		nPedSlotSfxAddr[i] = 0;
+	}
+	
+	nCurrentPedSlot = 0;
+}
+
+static void
+SilenceChannels(void)
+{
+	for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
+		nChannelVolume[i] = 0;
+}
+
+static bool
+OpenDigitalDriver(void)
+{
+	AIL_set_redist_directory( "mss" );
+	
+	AIL_startup();
+	
+	AIL_set_preference(DIG_MIXER_CHANNELS, MAX_DIGITAL_MIXER_CHANNELS);
+	
+	DIG = AIL_open_digital_driver(DIGITALRATE, DIGITALBITS, DIGITALCHANNELS, 0);
+	if ( DIG == NULL )
+	{
+		OutputDebugString(AIL_last_error());
+		return false;
+	}
+	return true;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -716,34 +753,19 @@ cSampleManager::Initialise(void)
 	// pedsfx
 	TRACE("pedsfx");
 	{
-		for ( int32 i = 0; i < MAX_PEDSFX; i++ )
-		{
-			nPedSlotSfx[i]     = NO_SAMPLE;
-			nPedSlotSfxAddr[i] = 0;
-		}
-		
-		nCurrentPedSlot = 0;
+		ForgetPedSfx();
 	}
 	
 	// channel volume
 	TRACE("vol");
 	{
-		for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
-			nChannelVolume[i] = 0;
+		SilenceChannels();
 	}
 	
 	TRACE("mss");
 	{
-		AIL_set_redist_directory( "mss" );
-		
-		AIL_startup();
-		
-		AIL_set_preference(DIG_MIXER_CHANNELS, MAX_DIGITAL_MIXER_CHANNELS);
-		
-		DIG = AIL_open_digital_driver(DIGITALRATE, DIGITALBITS, DIGITALCHANNELS, 0);
-		if ( DIG == NULL )
+		if ( !OpenDigitalDriver() )
 		{
-			OutputDebugString(AIL_last_error());
 			Terminate();
 			return FALSE;
 		}
