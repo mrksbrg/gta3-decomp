@@ -288,4 +288,4 @@ lap1-282,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:55,
 lap1-283,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:58,59cf7cd337,7.68,0,2026-12-30 10:58,5f4f27f209,7.68,undone
 lap1-284,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 10:59,560ce3336f,6.59,1,2026-12-30 11:01,5805631884,6.59,undone
 lap1-285,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 11:01,efb5357bea,7.68,0,2026-12-30 11:02,90a1c1ff86,7.68,undone
-lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,,,,,open
+lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,2,2026-12-30 11:12,adc99b7200,7.57,kept
