@@ -217,6 +217,27 @@ SmokeFromToyWheel(CAutomobile *car, int i)
 	}
 }
 
+struct tSirenLight
+{
+	uint8 r;
+	uint8 g;
+	uint8 b;
+};
+
+static void
+ShineWithSiren(CAutomobile *car, CVector &pos, const tSirenLight &light)
+{
+	float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
+	float s = 8.0f*Sin(angle);
+	float c = 8.0f*Cos(angle);
+	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, gpShadowHeadLightsTex,
+		&pos, c, s, s, -c, light.r, light.g, light.b, 8.0f);
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		pos + car->GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
+		light.r*0.02f, light.g*0.02f, light.b*0.02f, CPointLights::FOG_NONE, true);
+}
+
 static void
 ShowSiren(CAutomobile *car)
 {
@@ -278,15 +299,7 @@ ShowSiren(CAutomobile *car)
 	}
 
 	CVector pos = car->GetPosition();
-	float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
-	float s = 8.0f*Sin(angle);
-	float c = 8.0f*Cos(angle);
-	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, gpShadowHeadLightsTex,
-		&pos, c, s, s, -c, r, g, b, 8.0f);
-
-	CPointLights::AddLight(CPointLights::LIGHT_POINT,
-		pos + car->GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
-		r*0.02f, g*0.02f, b*0.02f, CPointLights::FOG_NONE, true);
+	ShineWithSiren(car, pos, { r, g, b });
 
 	pos1 = car->GetMatrix() * pos1;
 	pos2 = car->GetMatrix() * pos2;
