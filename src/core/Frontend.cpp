@@ -698,6 +698,19 @@ CMenuManager::IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeigh
 }
 
 void
+CMenuManager::DrawNameOfPage(float &nextYToUse)
+{
+	if (aScreens[m_nCurrScreen].m_ScreenName[0] != '\0') {
+		
+		SET_FONT_FOR_MENU_HEADER
+		CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get(aScreens[m_nCurrScreen].m_ScreenName));
+
+		// Weird place to put that.
+		nextYToUse += 24.0f + 10.0f;
+	}
+}
+
+void
 CMenuManager::Draw()
 {
 	CFont::SetBackgroundOff();
@@ -728,14 +741,7 @@ CMenuManager::Draw()
 #ifdef PS2_SAVE_DIALOG
 	if(!m_bRenderGameInMenu)
 #endif
-	if (aScreens[m_nCurrScreen].m_ScreenName[0] != '\0') {
-		
-		SET_FONT_FOR_MENU_HEADER
-		CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get(aScreens[m_nCurrScreen].m_ScreenName));
-
-		// Weird place to put that.
-		nextYToUse += 24.0f + 10.0f;
-	}
+	DrawNameOfPage(nextYToUse);
 
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
