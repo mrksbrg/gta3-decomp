@@ -108,6 +108,22 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 
 ## Tools
 
+- **Splits of `glfw.cpp` (30 December).** Five themes would lift the file from 3.53 to 6.66: gamepads (new file 8.92), the states of the
+  game (8.28), the keyboard (7.81), the video modes (7.22), start-up (9.38). `moved_whole()` in `everybranch.py` refuses every one of them:
+  "TRUE is not declared as it is in the original". The names of `static RwBool ForegroundApp = TRUE;` contain the `TRUE` of its value, so a
+  new file that says `TRUE`, `FALSE` or `false` seems to miss a declaration. Only the names in front of the `=` should count. Two more points:
+  `_dwOperatingSystemVersion` is defined between the `#include` lines, so no header can follow "before all code"; and
+  `_psInitializeVibration` stands once under `#ifdef __SWITCH__` and once under its `#else`, which a header may not declare twice.
+- **Brackets in both halves of an `#if`.** `taken.py` and `copies.py` find the end of a function by counting the brackets of both halves.
+  In `CCollision::ProcessColModels` the two `FIX_BUGS` versions of one call close one bracket too many, so all that follows looks as if
+  it stood outside ("`i` can be read afterwards").
+- **`argmap.py`** refuses a function whose definition leaves a parameter unnamed (`CColTriangle::Set`) or stands inside its struct
+  (`CColPoint::Set`). Each step would take its file from 9.68 to 10.
+- **A value that the `if` around the call sets.** In `if(GetVUresult(pnt, normal, dist)) if(dist < ...)` the helper gets `dist` after the call
+  has set it, but `taken.py` says "before dist can change it". `CollisionVertical.cpp` would rise from 6.52 to 8.24.
+- **Recipe V with a moved `return`.** `trial.py` says "the rule about blocks with a return is not for Recipe V". With it `PhysicalImpact.cpp`
+  would rise from 8.20 to about 8.45: each of the four kinds of hit needs six values and ends with `return true`.
+
 - **A field with an enum type on a Mac (30 December).** `is_enum()` in `replayed.py` asks `git grep -E` for `\s` and `\b`, which git on macOS
   doesn't know, so no enum is ever found and a new struct with such a field is refused ("no plain declaration: struct"). Seen with
   `ChooseNextSetting` in `ControllerSettingOrder.cpp`, Recipe A, 9.68 to 10. `[[:space:]]` and `([^A-Za-z0-9_]|$)` find the enum here.
