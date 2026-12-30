@@ -72,6 +72,13 @@ GetPositionOfPed(CPed *pPed)
 	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 }
 
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -103,8 +110,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinRectangle(pos, { X, Y, dX, dY }) &&
-				Z - dZ <= pos.z &&
-				Z + dZ >= pos.z;
+				IsWithinHeight(pos, Z, dZ);
 		}
 		else {
 			in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
