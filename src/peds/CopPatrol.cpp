@@ -81,17 +81,15 @@ ChaseFirstCriminal(CCopPed *cop)
 {
 	for (int i = 0; i < cop->m_numNearPeds; i++) {
 		CPed *nearPed = cop->m_nearPeds[i];
-		if (nearPed->CharCreatedBy == RANDOM_CHAR) {
-			if (IsCriminalInControl(nearPed)) {
+		if (nearPed->CharCreatedBy == RANDOM_CHAR && IsCriminalInControl(nearPed)) {
 
-				bool anotherCopChasesHim = false;
-				CheckForOtherCop(nearPed, anotherCopChasesHim);
-				if (!anotherCopChasesHim) {
-					cop->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
-					nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, cop);
-					nearPed->bBeingChasedByPolice = true;
-					return;
-				}
+			bool anotherCopChasesHim = false;
+			CheckForOtherCop(nearPed, anotherCopChasesHim);
+			if (!anotherCopChasesHim) {
+				cop->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, nearPed);
+				nearPed->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, cop);
+				nearPed->bBeingChasedByPolice = true;
+				return;
 			}
 		}
 	}
