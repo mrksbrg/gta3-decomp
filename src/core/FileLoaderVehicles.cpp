@@ -143,32 +143,3 @@ CFileLoader::LoadPedObject(const char *line)
 	CModelInfo::GetModelInfo(MI_LOPOLYGUY)->SetColModel(&CTempColModels::ms_colModelPed1);
 }
 
-int
-CFileLoader::LoadPathHeader(const char *line, char *type)
-{
-	int id;
-	char modelname[32];
-
-	sscanf(line, "%s %d %s", type, &id, modelname);
-	return id;
-}
-
-void
-CFileLoader::LoadPedPathNode(const char *line, int id, int node)
-{
-	int type, next, cross;
-	float x, y, z, width;
-
-	sscanf(line, "%d %d %d %f %f %f %f", &type, &next, &cross, &x, &y, &z, &width);
-	ThePaths.StoreNodeInfoPed(TileNode(id, node), NodeLink(type, next), NodePlace(x, y, z, 0), !!cross);
-}
-
-void
-CFileLoader::LoadCarPathNode(const char *line, int id, int node)
-{
-	int type, next, cross, numLeft, numRight;
-	float x, y, z, width;
-
-	sscanf(line, "%d %d %d %f %f %f %f %d %d", &type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight);
-	ThePaths.StoreNodeInfoCar(TileNode(id, node), NodeLink(type, next), NodePlace(x, y, z, 0), NodeLanes(numLeft, numRight));
-}
