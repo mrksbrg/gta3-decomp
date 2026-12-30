@@ -495,6 +495,32 @@ SetUpControllerConfigs(const CVector2D &newScale, const CVector2D &oldScale)
 }
 
 static void
+SetUpVibration(const CVector2D &newScale, const CVector2D &oldScale)
+{
+	MenuControls_5.SetPosition(X(284.0f), Y(330.0f));
+	MenuControls_5.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
+	MenuControls_5.SetNewOldTextScale(true, newScale, oldScale, false);
+	MenuControls_5.AddTitle(TheText.Get("FEC_VIB"), false, 0.0f, 0.0f, true);
+	MenuControls_5.SetOptionPosition(X(15.0f), Y(2.0f), TriggerControls_Vibrations, false);
+	MenuPage_Controls.AddMenu(&MenuControls_5);
+}
+
+static void
+SetUpControllerDisplay(const CVector2D &newScale, const CVector2D &oldScale)
+{
+	MenuControls_2.m_numOptions = 0;
+	MenuControls_2.SetPosition(X(284.0f), Y(310.0f));
+	MenuControls_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
+	MenuControls_2.SetNewOldTextScale(true, newScale, oldScale, false);
+	MenuControls_2.AddTitle(TheText.Get("FEC_CDP"), 0.0f, 0.0f, true);
+	MenuControls_2.AddOption(TheText.Get("FEC_ONF"), X(15.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
+	MenuControls_2.AddOption(TheText.Get("FEC_INC"), X(105.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
+	MenuPage_Controls.AddMenu(&MenuControls_2);
+	MenuControls_2.m_bTwoState = true;
+	MenuControls_2.SetMenuSelection(0);
+}
+
+static void
 SetUpControls(CMenuManager *menu)
 {
 	CVector2D defaultTextScale2(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
@@ -559,23 +585,9 @@ SetUpControls(CMenuManager *menu)
 
 	SetUpControllerConfigs(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 
-	MenuControls_2.m_numOptions = 0;
-	MenuControls_2.SetPosition(X(284.0f), Y(310.0f));
-	MenuControls_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
-	MenuControls_2.SetNewOldTextScale(true, CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3, false);
-	MenuControls_2.AddTitle(TheText.Get("FEC_CDP"), 0.0f, 0.0f, true);
-	MenuControls_2.AddOption(TheText.Get("FEC_ONF"), X(15.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
-	MenuControls_2.AddOption(TheText.Get("FEC_INC"), X(105.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
-	MenuPage_Controls.AddMenu(&MenuControls_2);
-	MenuControls_2.m_bTwoState = true;
-	MenuControls_2.SetMenuSelection(0);
+	SetUpControllerDisplay(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 
-	MenuControls_5.SetPosition(X(284.0f), Y(330.0f));
-	MenuControls_5.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
-	MenuControls_5.SetNewOldTextScale(true, CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3, false);
-	MenuControls_5.AddTitle(TheText.Get("FEC_VIB"), false, 0.0f, 0.0f, true);
-	MenuControls_5.SetOptionPosition(X(15.0f), Y(2.0f), TriggerControls_Vibrations, false);
-	MenuPage_Controls.AddMenu(&MenuControls_5);
+	SetUpVibration(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 	MenuPage_Controls.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Controls.ActivatePage();
 }
@@ -922,6 +934,145 @@ CMenuManager::InitialiseMenusOnce(void)
 	m_bWantToUpdateContent = false;
 }
 
+static void
+ResetTextScales(void)
+{
+	for ( int32 i = 0; i < NUM_PAGES; i++ )
+	{
+		BUTTONTAB_TEXT_X_SCALES[i] = 1.0f;
+		PANEL_TEXT_X_SCALES[i] = 1.0f;
+	}
+}
+
+static void
+UseSizesForAmerican(void)
+{
+	MENU_TEXT_SIZE_X = 0.644f;
+	MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
+
+	BUTTONTAB_TEXT_SIZE_X = 0.35f;
+	BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
+
+	BUTTONTAB_TEXT_X_SCALES[6] = 0.94f;
+
+	CONTR_DESCR_NEW_TEXTSCALE.x = 0.4564f;
+	CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
+
+	CONFIGS_NEW_TEXTSCALE.x = 0.49f;
+	CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
+
+	AUDIO_OUTPUT_POS.x = 0.0f;
+	AUDIO_OUTPUT_POS.y = 0.0f;
+
+	AUDIO_RSTATION_POS.x = 154.0f;
+	AUDIO_RSTATION_POS.y = 0.0f;
+
+	DISPLAY_BRIGHTNESS_POS.x = 0.0f;
+	DISPLAY_BRIGHTNESS_POS.y = 0.0f;
+
+	MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
+	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+}
+
+static void
+UseSizesForFrench(void)
+{
+	CGame::frenchGame = true;
+	if ( CMenuManager::m_PrefsAllowNastyGame )
+		CGame::nastyGame = false;
+
+	MENU_TEXT_SIZE_X = 0.504f;
+	MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
+
+	BUTTONTAB_TEXT_SIZE_X = 0.32f;
+	BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
+
+	BUTTONTAB_TEXT_X_SCALES[0] = 0.84f;
+	BUTTONTAB_TEXT_X_SCALES[3] = 0.84f;
+	PANEL_TEXT_X_SCALES[1] = 0.8f;
+
+	CONTR_DESCR_NEW_TEXTSCALE.x = 0.385f;
+	CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
+
+	CONFIGS_NEW_TEXTSCALE.x = 0.455f;
+	CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
+
+	AUDIO_OUTPUT_POS.x = -15.0f;
+	AUDIO_OUTPUT_POS.y = 0.0f;
+
+	AUDIO_RSTATION_POS.x = 184.0f;
+	AUDIO_RSTATION_POS.y = 0.0f;
+
+	DISPLAY_BRIGHTNESS_POS.x = 20.0f;
+	DISPLAY_BRIGHTNESS_POS.y = 0.0f;
+
+	MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
+	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+}
+
+static void
+UseSizesForGerman(void)
+{
+	CGame::germanGame = true;
+	if ( CMenuManager::m_PrefsAllowNastyGame )
+		CGame::nastyGame = false;
+
+	MENU_TEXT_SIZE_X = 0.546f;
+	MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
+
+	BUTTONTAB_TEXT_SIZE_X = 0.32f;
+	BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
+
+	CONTR_DESCR_NEW_TEXTSCALE.x = 0.35f;
+	CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
+
+	CONFIGS_NEW_TEXTSCALE.x = 0.434f;
+	CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
+
+	AUDIO_OUTPUT_POS.x = -15.0f;
+	AUDIO_OUTPUT_POS.y = 0.0f;
+
+	AUDIO_RSTATION_POS.x = 154.0f;
+	AUDIO_RSTATION_POS.y = 0.0f;
+
+	DISPLAY_BRIGHTNESS_POS.x = 20.0f;
+	DISPLAY_BRIGHTNESS_POS.y = 0.0f;
+
+	MEMCARD_ACCESS_MSG_SIZE_X = 0.7f;
+	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+}
+
+static void
+UseSizesForItalian(void)
+{
+	MENU_TEXT_SIZE_X = 0.574f;
+	MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
+
+	BUTTONTAB_TEXT_SIZE_X = 0.32f;
+	BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
+
+	BUTTONTAB_TEXT_X_SCALES[0] = 0.86f;
+	PANEL_TEXT_X_SCALES[1] = 0.9f;
+
+	CONTR_DESCR_NEW_TEXTSCALE.x = 0.385f;
+	CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
+
+	CONFIGS_NEW_TEXTSCALE.x = 0.42f;
+	CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
+
+	AUDIO_OUTPUT_POS.x = 10.0f;
+	AUDIO_OUTPUT_POS.y = 0.0f;
+
+	AUDIO_RSTATION_POS.x = 194.0f;
+	AUDIO_RSTATION_POS.y = 0.0f;
+
+	DISPLAY_BRIGHTNESS_POS.x = 10.0f;
+	DISPLAY_BRIGHTNESS_POS.y = 0.0f;
+
+	MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
+	MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+}
+
 void
 CMenuManager::InitialiseChangedLanguageSettings(void)
 {
@@ -940,143 +1091,34 @@ CMenuManager::InitialiseChangedLanguageSettings(void)
 		if ( m_PrefsAllowNastyGame )
 			CGame::nastyGame = true;
 
-		for ( int32 i = 0; i < NUM_PAGES; i++ )
-		{
-			BUTTONTAB_TEXT_X_SCALES[i] = 1.0f;
-			PANEL_TEXT_X_SCALES[i] = 1.0f;
-		}
+		ResetTextScales();
 
 		switch ( m_PrefsLanguage )
 		{
 			case LANGUAGE_AMERICAN:
 			{
-				MENU_TEXT_SIZE_X = 0.644f;
-				MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
-
-				BUTTONTAB_TEXT_SIZE_X = 0.35f;
-				BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
-
-				BUTTONTAB_TEXT_X_SCALES[6] = 0.94f;
-
-				CONTR_DESCR_NEW_TEXTSCALE.x = 0.4564f;
-				CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
-
-				CONFIGS_NEW_TEXTSCALE.x = 0.49f;
-				CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
-
-				AUDIO_OUTPUT_POS.x = 0.0f;
-				AUDIO_OUTPUT_POS.y = 0.0f;
-
-				AUDIO_RSTATION_POS.x = 154.0f;
-				AUDIO_RSTATION_POS.y = 0.0f;
-
-				DISPLAY_BRIGHTNESS_POS.x = 0.0f;
-				DISPLAY_BRIGHTNESS_POS.y = 0.0f;
-
-				MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
-				MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+				UseSizesForAmerican();
 
 				break;
 			}
 
 			case LANGUAGE_FRENCH:
 			{
-				CGame::frenchGame = true;
-				if ( m_PrefsAllowNastyGame )
-					CGame::nastyGame = false;
-
-				MENU_TEXT_SIZE_X = 0.504f;
-				MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
-
-				BUTTONTAB_TEXT_SIZE_X = 0.32f;
-				BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
-
-				BUTTONTAB_TEXT_X_SCALES[0] = 0.84f;
-				BUTTONTAB_TEXT_X_SCALES[3] = 0.84f;
-				PANEL_TEXT_X_SCALES[1] = 0.8f;
-
-				CONTR_DESCR_NEW_TEXTSCALE.x = 0.385f;
-				CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
-
-				CONFIGS_NEW_TEXTSCALE.x = 0.455f;
-				CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
-
-				AUDIO_OUTPUT_POS.x = -15.0f;
-				AUDIO_OUTPUT_POS.y = 0.0f;
-
-				AUDIO_RSTATION_POS.x = 184.0f;
-				AUDIO_RSTATION_POS.y = 0.0f;
-
-				DISPLAY_BRIGHTNESS_POS.x = 20.0f;
-				DISPLAY_BRIGHTNESS_POS.y = 0.0f;
-
-				MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
-				MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+				UseSizesForFrench();
 
 				break;
 			}
 
 			case LANGUAGE_GERMAN:
 			{
-				CGame::germanGame = true;
-				if ( m_PrefsAllowNastyGame )
-					CGame::nastyGame = false;
-
-				MENU_TEXT_SIZE_X = 0.546f;
-				MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
-
-				BUTTONTAB_TEXT_SIZE_X = 0.32f;
-				BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
-
-				CONTR_DESCR_NEW_TEXTSCALE.x = 0.35f;
-				CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
-
-				CONFIGS_NEW_TEXTSCALE.x = 0.434f;
-				CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
-
-				AUDIO_OUTPUT_POS.x = -15.0f;
-				AUDIO_OUTPUT_POS.y = 0.0f;
-
-				AUDIO_RSTATION_POS.x = 154.0f;
-				AUDIO_RSTATION_POS.y = 0.0f;
-
-				DISPLAY_BRIGHTNESS_POS.x = 20.0f;
-				DISPLAY_BRIGHTNESS_POS.y = 0.0f;
-
-				MEMCARD_ACCESS_MSG_SIZE_X = 0.7f;
-				MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+				UseSizesForGerman();
 
 				break;
 			}
 
 			case LANGUAGE_ITALIAN:
 			{
-				MENU_TEXT_SIZE_X = 0.574f;
-				MENU_TEXT_SIZE_Y = 0.84f;//0.96f;
-
-				BUTTONTAB_TEXT_SIZE_X = 0.32f;
-				BUTTONTAB_TEXT_SIZE_Y = 0.7f;//0.8f;
-
-				BUTTONTAB_TEXT_X_SCALES[0] = 0.86f;
-				PANEL_TEXT_X_SCALES[1] = 0.9f;
-
-				CONTR_DESCR_NEW_TEXTSCALE.x = 0.385f;
-				CONTR_DESCR_NEW_TEXTSCALE.y = 0.63f;//0.72f;
-
-				CONFIGS_NEW_TEXTSCALE.x = 0.42f;
-				CONFIGS_NEW_TEXTSCALE.y = 0.7f;//0.8f;
-
-				AUDIO_OUTPUT_POS.x = 10.0f;
-				AUDIO_OUTPUT_POS.y = 0.0f;
-
-				AUDIO_RSTATION_POS.x = 194.0f;
-				AUDIO_RSTATION_POS.y = 0.0f;
-
-				DISPLAY_BRIGHTNESS_POS.x = 10.0f;
-				DISPLAY_BRIGHTNESS_POS.y = 0.0f;
-
-				MEMCARD_ACCESS_MSG_SIZE_X = 0.84f;
-				MEMCARD_ACCESS_MSG_SIZE_Y = 1.12f;//1.28f;
+				UseSizesForItalian();
 
 				break;
 			}
@@ -1740,6 +1782,22 @@ DrawWarning(CMenuMultiChoiceTriggered &MCMenu)
 	MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
 }
 
+static void
+DrawSplashForAWhile(void)
+{
+	for ( int32 i = 0; i < 100; i++ )
+	{
+#ifdef GTA_PC
+		HandleExit();
+#endif
+		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+
+		DrawFirstSplash();
+
+		DoRWStuffEndOfFrame();
+	}
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -1830,17 +1888,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 	CTimer::EndUserPause();
 	CTimer::Stop();
 
-	for ( int32 i = 0; i < 100; i++ )
-	{
-#ifdef GTA_PC
-		HandleExit();
-#endif
-		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
-
-		DrawFirstSplash();
-
-		DoRWStuffEndOfFrame();
-	}
+	DrawSplashForAWhile();
 }
 
 void
@@ -2014,18 +2062,30 @@ ChangePageInTime(CMenuManager *menu)
 	}
 }
 
+static bool
+IsStartPressed(CMenuManager *menu)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetStartJustDown() || (menu->m_pageState == PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown());
+#else
+	return CPad::GetPad(0)->GetStartJustDown();
+#endif
+}
+
+static bool
+HasToOpenOrCloseMenu(CMenuManager *menu, uint8 bExit)
+{
+	bool bIsStartPressed = IsStartPressed(menu);
+	bool bIsCreditsOrDraw      = CCredits::AreCreditsDone() || menu->m_bMenuActive;
+	bool bIsDemoOrDraw         = menu->m_bMenuActive || CGame::bDemoMode;
+
+	return (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete());
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
-#ifdef GTA_PC
-	bool bIsStartPressed = CPad::GetPad(0)->GetStartJustDown() || (m_pageState == PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown());
-#else
-	bool bIsStartPressed = CPad::GetPad(0)->GetStartJustDown();
-#endif
-	bool bIsCreditsOrDraw      = CCredits::AreCreditsDone() || m_bMenuActive;
-	bool bIsDemoOrDraw         = m_bMenuActive || CGame::bDemoMode;
-
-	if ( (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete()) )
+	if ( HasToOpenOrCloseMenu(this, bExit) )
 	{
 		OpenOrCloseMenu(this);
 	}
