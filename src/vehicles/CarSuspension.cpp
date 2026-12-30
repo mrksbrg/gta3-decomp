@@ -201,10 +201,10 @@ KeepSpringRatios(CAutomobile *car)
 }
 
 void
-CreakWhenMoved(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
+CreakWhenMoved(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio)
 {
-	if(limitDiff != 0.0f && Abs(maxDelta/limitDiff) > 0.01f){
-		PlayCreak(car, maxDelta, limitDiff, setPrevRatio);
+	if(move.limitDiff != 0.0f && Abs(move.maxDelta/move.limitDiff) > 0.01f){
+		PlayCreak(car, move.maxDelta, move.limitDiff, setPrevRatio);
 	}
 }
 

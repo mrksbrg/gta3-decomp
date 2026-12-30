@@ -19,7 +19,13 @@ struct StickRange
 	float wheelRadius;
 };
 
-void CreakWhenMoved(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio);
+struct SuspensionMove
+{
+	float maxDelta;
+	float limitDiff;
+};
+
+void CreakWhenMoved(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio);
 float GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel);
 void GrowForLowWheels(CColModel *colModel, float minz);
 void KeepSpringRatios(CAutomobile *car);

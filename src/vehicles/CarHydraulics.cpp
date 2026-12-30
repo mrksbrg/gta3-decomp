@@ -181,7 +181,7 @@ CAutomobile::HydraulicControl(void)
 		}
 
 		float limitDiff = extendedLowerLimit - normalLowerLimit;
-		CreakWhenMoved(this, maxDelta, limitDiff, setPrevRatio);
+		CreakWhenMoved(this, { maxDelta, limitDiff }, setPrevRatio);
 	}
 
 	if(setPrevRatio)
