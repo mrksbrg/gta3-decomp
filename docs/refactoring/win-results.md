@@ -60,6 +60,8 @@ git rev-parse HEAD         # the number for BASE on this computer
 
 ## Rounds, newest first
 
+- 2026-12-30 09:07 NOT READY: campaign/win-69 at b6dadb2adc553add20084455633818450fb26a8d passed 199 of 199, but these series are open: win-622
+- 2026-12-30 08:52 FAILED: undo 57c5b4969d89fbe8b3c41fbec3bdb23e644f29df, 5 runs differ, s5_seed1 first: diverged at frame 133. The step moved the same text, but one call takes two random numbers, and the compiler draws them the other way round in the function of its own (the check of the order of calls had printed it as a line to read, and it was overlooked). It is undone in 03d02d660. Two runs hung once in the known wait for the disc thread and passed when repeated: s10_seed2 and s108_seed1. The driver, the 17 steps from lane lap2 and their rules had no part in the fault
 - 2026-12-30 06:29 PASSED: campaign/win-68 at 2c7e015962fdc615786e704731cd3b36701262e1, merged with master 799fb9a6c54394c6892dabd41fa7a996deb700f9, 199 of 199, the merged src/ is tree fe48bf7ef25c9b4ab51dcdbb0337d8a23f07f6aa
 - 2026-12-30 03:41 PASSED: campaign/win-67 at 28017f83e5bba403abee0a985856062f5634a7bc, merged with master 799fb9a6c54394c6892dabd41fa7a996deb700f9, 199 of 199, the merged src/ is tree e05f4b5e615321d514e8bdc9c15b4bedcfbab0d6
 - 2026-12-29 21:28 NOT READY: campaign/win-66 at cf0c74dfb832d6e5c9ce129465f3af9763081f7a passed 195 of 195, but these series are open: win-244, win-264, win-361
@@ -146,3 +148,5 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `9d3df0a0bb83e006d03cf8e3850fbd4f059174cc` | refactor(FrontendPs2Input): split src/core/FrontendPs2Held.cpp, src/core/FrontendPs2Held.h off | identical code | passed |
 | `680688d33077fc34b12f0b82be3b53b605faf3c3` | refactor(FrontendPs2Pages): split src/core/FrontendPs2NextPage.cpp, src/core/FrontendPs2PageSounds.h off | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..2c7e015962fdc615786e704731cd3b36701262e1` | 513 commits | all 199 runs, merged with master only | passed |
+| `57c5b4969d89fbe8b3c41fbec3bdb23e644f29df` | refactor(CarRender): simplify CAutomobile::AddWheelDirtAndWater | replay | failed |
+| `45472512154f37b8de1a0a051ac2b17987c82f17..b6dadb2adc553add20084455633818450fb26a8d` | 570 commits | all 199 runs, merged with master only, without what follows | passed |
