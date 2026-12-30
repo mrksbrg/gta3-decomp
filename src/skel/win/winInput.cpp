@@ -558,15 +558,10 @@ TranslatePlainKey(RsKeyCodes *rs, UINT key)
 }
 
 static void
-TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+TranslateKeyOfTwo(RsKeyCodes *rs, UINT flag, UINT key)
 {
 	switch ( key )
 	{
-		case VK_SHIFT:
-			if ( _dwOperatingSystemVersion == OS_WIN98 )
-				*rs = rsSHIFT;
-			break;
-		
 		case VK_RETURN:
 			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
 			break;
@@ -619,6 +614,22 @@ TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
 			break;
 		
+		default:
+			TranslatePlainKey(rs, key);
+			break;
+	}
+}
+
+static void
+TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+{
+	switch ( key )
+	{
+		case VK_SHIFT:
+			if ( _dwOperatingSystemVersion == OS_WIN98 )
+				*rs = rsSHIFT;
+			break;
+		
 		case VK_F9:	
 		{
 			*rs = rsF9;
@@ -626,7 +637,7 @@ TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 		}
 		
 		default:
-			TranslatePlainKey(rs, key);
+			TranslateKeyOfTwo(rs, flag, key);
 			break;
 	}
 }

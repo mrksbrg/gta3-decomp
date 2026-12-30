@@ -762,3 +762,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,_InputTranslateKey,src/skel/win/winInput.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/winInput.cpp: TranslateKey is new; _InputTranslateKey differs
 2026-12-30,,X,TranslateKey,src/skel/win/winInput.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/winInput.cpp: TranslateKey differs
 2026-12-30,,L,TranslatePlainKey,src/skel/win/winInput.cpp,refused,19.44.35215,d06a7ceb3560,src/skel/win/winInput.cpp:500 is outside functions and no plain declaration: struct tPlainKey
+2026-12-30,,X,TranslateKey,src/skel/win/winInput.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/winInput.cpp: TranslateKey differs
