@@ -305,6 +305,17 @@ PrintKeySeparator(CMenuManager *menu, const tBindingLine &line, int &nextX)
 	nextX += CFont::GetStringWidth(seperator, true) + line.margin;
 }
 
+static void
+MoveBehindKey(wchar *settingText, int bindingMargin, int &nextX)
+{
+#ifdef MORE_LANGUAGES
+	if (CFont::IsJapanese())
+		nextX += CFont::GetStringWidth_Jap(settingText) + bindingMargin;
+	else
+#endif
+		nextX += CFont::GetStringWidth(settingText, true) + bindingMargin;
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -397,12 +408,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 					PrintKeySeparator(this, { nextY, bindingMargin, bindingWhite }, nextX);
 				}
 				CFont::PrintString(nextX, nextY, settingText);
-#ifdef MORE_LANGUAGES
-				if (CFont::IsJapanese())
-					nextX += CFont::GetStringWidth_Jap(settingText) + bindingMargin;
-				else
-#endif
-					nextX += CFont::GetStringWidth(settingText, true) + bindingMargin;
+				MoveBehindKey(settingText, bindingMargin, nextX);
 			}
 		}
 		if (controllerAction == -1) {
