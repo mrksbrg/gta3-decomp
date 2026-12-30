@@ -744,3 +744,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,D,InvestigateDeadPed,src/peds/CivilianAI.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs; CEntity::GetClump is new
 2026-12-30,,P,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
+2026-12-30,,E,CCam::Process,src/core/CamProcess.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/CamProcess.cpp: CCam::Process differs; CCam::Process is gone; ProcessCurrentMode is new
