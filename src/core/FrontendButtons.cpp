@@ -423,10 +423,16 @@ PlaySoundOfMenuChange(CMenuManager *menu)
 	}
 }
 
+static bool
+CanLeavePauseMenu(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged;
+}
+
 static void
 LeavePauseMenu(CMenuManager *menu)
 {
-	if (!menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged) {
+	if (CanLeavePauseMenu(menu)) {
 		if (menu->m_PrefsVsyncDisp != menu->m_PrefsVsync) {
 			menu->m_PrefsVsync = menu->m_PrefsVsyncDisp;
 		}
