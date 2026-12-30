@@ -319,6 +319,40 @@ ShowSiren(CAutomobile *car)
 	}
 }
 
+static void
+DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
+{
+	int i;
+	bool rearSkidding = false;
+	if(IsRearWheelSkidding(car))
+		rearSkidding = true;
+
+	for(i = 0; i < 4; i++){
+		switch(car->m_aWheelState[i]){
+		case WHEEL_STATE_SPINNING:
+			BurnRubber(car, i, drawParticles);
+
+			AddRubberSmoke(car, i);
+
+			LeaveSkidmark(car, i);
+			break;
+
+		case WHEEL_STATE_SKIDDING:
+			if(LeavesMark(i, rearSkidding)){
+				SkidWithWheel(car, i, drawParticles);
+			}
+			break;
+
+		case WHEEL_STATE_FIXED:
+			SkidWithWheel(car, i, drawParticles);
+			break;
+
+		default:
+			RollOnWheel(car, i, fwdSpeed, drawParticles);
+		}
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -348,34 +382,7 @@ CAutomobile::PreRender(void)
 
 		int drawParticles = Abs(fwdSpeed) < 90.0f;
 		if(HasActiveStatus(this)){
-			bool rearSkidding = false;
-			if(IsRearWheelSkidding(this))
-				rearSkidding = true;
-
-			for(i = 0; i < 4; i++){
-				switch(m_aWheelState[i]){
-				case WHEEL_STATE_SPINNING:
-					BurnRubber(this, i, drawParticles);
-
-					AddRubberSmoke(this, i);
-
-					LeaveSkidmark(this, i);
-					break;
-
-				case WHEEL_STATE_SKIDDING:
-					if(LeavesMark(i, rearSkidding)){
-						SkidWithWheel(this, i, drawParticles);
-					}
-					break;
-
-				case WHEEL_STATE_FIXED:
-					SkidWithWheel(this, i, drawParticles);
-					break;
-
-				default:
-					RollOnWheel(this, i, fwdSpeed, drawParticles);
-				}
-			}
+			DriveOnWheels(this, fwdSpeed, drawParticles);
 		}
 	}
 
