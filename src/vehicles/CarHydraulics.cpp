@@ -18,6 +18,40 @@
 #include "HandlingMgr.h"
 #include "CarSuspension.h"
 
+struct tHydraulicsStart
+{
+	CVehicleModelInfo *mi;
+	CColModel *normalColModel;
+	float normalUpperLimit;
+	float normalSpringLength;
+	float extendedLowerLimit;
+	float wheelRadius;
+};
+
+static void
+FitHydraulics(CAutomobile *car, CColModel *specialColModel, const tHydraulicsStart &set)
+{
+	int i;
+	float wheelPositions[4];
+	// Setup suspension
+	float normalLineLength = set.normalSpringLength + set.wheelRadius;
+	CVector pos;
+	for(i = 0; i < 4; i++){
+		wheelPositions[i] = GetWheelHeight(car, set.normalColModel, i);
+		set.mi->GetWheelPosn(i, pos);
+		PlaceWheelLine(specialColModel->lines[i], pos, set.normalUpperLimit, normalLineLength);
+		SetSuspensionLength(car, i, set.normalSpringLength, normalLineLength);
+
+		KeepWheelAtHeight(car, specialColModel, i, wheelPositions[i]);
+	}
+	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+
+	// Adjust col model
+	set.mi->GetWheelPosn(0, pos);
+	float minz = pos.z + set.extendedLowerLimit - set.wheelRadius;
+	GrowForLowWheels(specialColModel, minz);
+}
+
 // Where a wheel was before its line moved
 // Where the line of a wheel starts, and how long it is
 void
@@ -58,23 +92,7 @@ CAutomobile::HydraulicControl(void)
 		StartRaisedOrLowered(this, normalUpperLimit, normalSpringLength, normalLowerLimit);
 
 
-		// Setup suspension
-		float normalLineLength = normalSpringLength + wheelRadius;
-		CVector pos;
-		for(i = 0; i < 4; i++){
-			wheelPositions[i] = GetWheelHeight(this, normalColModel, i);
-			mi->GetWheelPosn(i, pos);
-			PlaceWheelLine(specialColModel->lines[i], pos, normalUpperLimit, normalLineLength);
-			SetSuspensionLength(this, i, normalSpringLength, normalLineLength);
-
-			KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
-		}
-		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-
-		// Adjust col model
-		mi->GetWheelPosn(0, pos);
-		float minz = pos.z + extendedLowerLimit - wheelRadius;
-		GrowForLowWheels(specialColModel, minz);
+		FitHydraulics(this, specialColModel, { mi, normalColModel, normalUpperLimit, normalSpringLength, extendedLowerLimit, wheelRadius });
 		return;
 	}
 
