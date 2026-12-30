@@ -69,6 +69,22 @@ IsColumnClear(const CSectorColumn &column, const CColLine &line, const CSightChe
 	return IsColumnClearDownwards(column, line, checks);
 }
 
+static bool
+IsRowClear(int y, int x1, int x2, const CVector &point1, const CVector &point2, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
+{
+	int x;
+
+	if(x1 < x2) {
+		for(x = x1; x <= x2; x++)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), CColLine(point1, point2), checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects)) return false;
+	} else {
+		for(x = x1; x >= x2; x--)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), CColLine(point1, point2), checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects)) return false;
+	}
+
+	return true;
+}
+
 bool
 CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool checkBuildings, bool checkVehicles,
                               bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
@@ -98,13 +114,8 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 			return false;
 	} else if(ystart == yend) {
 		// Only step in x
-		if(xstart < xend) {
-			for(x = xstart; x <= xend; x++)
-				if(!GetIsLineOfSightSectorClear(*GetSector(x, ystart), LOSARGS)) return false;
-		} else {
-			for(x = xstart; x >= xend; x--)
-				if(!GetIsLineOfSightSectorClear(*GetSector(x, ystart), LOSARGS)) return false;
-		}
+		if(!IsRowClear(ystart, xstart, xend, point1, point2, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects))
+			return false;
 	} else {
 		if(point1.x < point2.x) {
 			// Step from left to right
