@@ -2633,6 +2633,17 @@ ReadRightShoulder(CMenuManager *menu)
 	}
 }
 
+static void
+ReadCross(CMenuManager *menu)
+{
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
+#else
+	if ( CPad::GetPad(0)->GetCrossJustDown() )
+#endif
+		menu->ProcessDPadCrossJustDown();
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -2650,12 +2661,7 @@ CMenuManager::ProcessControllerInput(void)
 
 	ReadRightShoulder(this);
 
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetCrossJustDown() )
-#endif
-		ProcessDPadCrossJustDown();
+	ReadCross(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetTriangleJustDown() || CPad::GetPad(0)->GetBackspaceJustDown() || (m_pageState != PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown()) )
