@@ -2410,3 +2410,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,DragSlider,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: ProcessMouseOnOptions differs
 2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; SplashThroughPuddles is new
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendButtons.cpp:861 is outside functions and no plain declaration: #ifdef PS2_LIKE_MENU
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendButtons.cpp:861 is outside functions and no plain declaration: #ifdef PS2_LIKE_MENU
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs

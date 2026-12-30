@@ -415,6 +415,12 @@ SetColorOfOption(CMenuManager *menu, int i, bool itemsAreSelectable)
 	}
 }
 
+static wchar*
+GetTextOfSwitch(bool isOn)
+{
+	return TheText.Get(isOn ? "FEM_ON" : "FEM_OFF");
+}
+
 void
 CMenuManager::Draw()
 {
@@ -710,16 +716,16 @@ CMenuManager::Draw()
 					rightText = TheText.Get("FEC_INC");
 				break;
 			case MENUACTION_FRAMESYNC:
-				rightText = TheText.Get(m_PrefsVsyncDisp ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsVsyncDisp);
 				break;
 			case MENUACTION_FRAMELIMIT:
-				rightText = TheText.Get(m_PrefsFrameLimiter ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsFrameLimiter);
 				break;
 			case MENUACTION_TRAILS:
-				rightText = TheText.Get(CMBlur::BlurOn ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(CMBlur::BlurOn);
 				break;
 			case MENUACTION_SUBTITLES:
-				rightText = TheText.Get(m_PrefsShowSubtitles ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsShowSubtitles);
 				break;
 			case MENUACTION_WIDESCREEN:
 #ifndef ASPECT_RATIO_SCALE
@@ -765,25 +771,25 @@ CMenuManager::Draw()
 				rightText = TheText.Get(gString);
 				break;
 			case MENUACTION_SETDBGFLAG:
-				rightText = TheText.Get(CTheScripts::IsDebugOn() ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
 				break;
 			case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
-				rightText = TheText.Get(gbBigWhiteDebugLightSwitchedOn ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbBigWhiteDebugLightSwitchedOn);
 				break;
 			case MENUACTION_PEDROADGROUPS:
-				rightText = TheText.Get(gbShowPedRoadGroups ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowPedRoadGroups);
 				break;
 			case MENUACTION_CARROADGROUPS:
-				rightText = TheText.Get(gbShowCarRoadGroups ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowCarRoadGroups);
 				break;
 			case MENUACTION_COLLISIONPOLYS:
-				rightText = TheText.Get(gbShowCollisionPolys ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowCollisionPolys);
 				break;
 			case MENUACTION_SHOWCULL:
-				rightText = TheText.Get(gbShowCullZoneDebugStuff ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowCullZoneDebugStuff);
 				break;
 			case MENUACTION_SHOWHEADBOB:
-				rightText = TheText.Get(TheCamera.m_bHeadBob ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(TheCamera.m_bHeadBob);
 				break;
 			case MENUACTION_INVVERT:
 				rightText = TheText.Get(MousePointerStateHelper.bInvertVertically ? "FEM_OFF" : "FEM_ON");
@@ -816,7 +822,7 @@ CMenuManager::Draw()
 				break;
 			}
 			case MENUACTION_DYNAMICACOUSTIC:
-				rightText = TheText.Get(m_PrefsDMA ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsDMA);
 				break;
 			case MENUACTION_MOUSESTEER:
 				rightText = TheText.Get(CVehicle::m_bDisableMouseSteering ? "FEM_OFF" : "FEM_ON");
