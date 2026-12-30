@@ -367,3 +367,4 @@ mac-365,src/core/ControllerKeys.cpp,function CControllerConfigManager::GetIsMous
 mac-366,src/control/Phones.cpp,function CPhoneInfo::SetPhoneMessage_JustOnce,2026-12-30 11:34,203dd371f3,9.09,1,2026-12-30 11:35,ce99f00ca1,9.38,kept
 mac-367,src/core/PadCheats.cpp,function CPad::AddToPCCheatString,2026-12-30 11:36,6c4cebc885,8.77,2,2026-12-30 11:38,ecf86a926f,8.92,kept
 mac-368,src/core/ControllerSettingOrder.cpp,function FillSettingOrder,2026-12-30 12:13,f14f28d8aa,9.38,1,2026-12-30 12:15,6d58272d81,9.38,undone
+mac-369,src/renderer/Clouds.cpp,smell Primitive Obsession,2026-12-30 12:48,7c32535974,9.38,,,,,open
