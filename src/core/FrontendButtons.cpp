@@ -446,12 +446,18 @@ LeavePauseMenu(CMenuManager *menu)
 	}
 }
 
+static bool
+IsUsableSaveSlot(int slot)
+{
+	return Slots[slot + 1] != SLOT_EMPTY && Slots[slot + 1] != SLOT_CORRUPTED;
+}
+
 void
 CMenuManager::OpenSaveSlot(int saveSlot)
 {
 	if (saveSlot >= 2 && saveSlot <= 9) {
 		m_nCurrSaveSlot = saveSlot - 2;
-		if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY && Slots[m_nCurrSaveSlot + 1] != SLOT_CORRUPTED) {
+		if (IsUsableSaveSlot(m_nCurrSaveSlot)) {
 			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
 		}
 	}
