@@ -208,6 +208,14 @@ IsTooFar(const CColSphere &sphere, float dist, float mindistsq)
 }
 #endif
 
+#ifndef VU_COLLISION
+static bool
+IsOutOfReach(const CColSphere &sphere, float planedist, float distsq, float mindistsq)
+{
+	return Abs(planedist) > sphere.radius || distsq > mindistsq;
+}
+#endif
+
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -240,7 +248,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	// If sphere and plane don't intersect, no collision
 	float planedist = plane.CalcPoint(sphere.center);
 	float distsq = planedist*planedist;
-	if(Abs(planedist) > sphere.radius || distsq > mindistsq)
+	if(IsOutOfReach(sphere, planedist, distsq, mindistsq))
 		return false;
 
 	const CVector &va = verts[tri.a].Get();
