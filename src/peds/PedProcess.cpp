@@ -423,6 +423,28 @@ StopLookingBehind(CAnimBlendAssociation *lbAssoc)
 	}
 }
 
+// The animations of a driver, and how far the wheels are turned
+struct DriverAnims
+{
+	float steerAngle;
+	CAnimBlendAssociation *lDriveAssoc;
+	CAnimBlendAssociation *rDriveAssoc;
+	CAnimBlendAssociation *lbAssoc;
+};
+
+static void
+SteerInCar(CPed *ped, CAnimBlendAssociation *driveByAssoc, const DriverAnims &anims)
+{
+	if (anims.steerAngle == 0.0f || driveByAssoc) {
+		HoldSteeringWheelStraight(anims.lDriveAssoc, anims.rDriveAssoc);
+	} else {
+		TurnSteeringWheel(ped, anims.steerAngle, anims.lDriveAssoc, anims.rDriveAssoc);
+	}
+
+	if (anims.lbAssoc)
+		anims.lbAssoc->blendDelta = -4.0f;
+}
+
 // returns true when the ped is to be removed
 static bool
 DriveInCar(CPed *ped)
@@ -480,14 +502,7 @@ DriveInCar(CPed *ped)
 	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
 
 	if (HasToLookAhead(ped, driveByAssoc)) {
-		if (steerAngle == 0.0f || driveByAssoc) {
-			HoldSteeringWheelStraight(lDriveAssoc, rDriveAssoc);
-		} else {
-			TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
-		}
-
-		if (lbAssoc)
-			lbAssoc->blendDelta = -4.0f;
+		SteerInCar(ped, driveByAssoc, { steerAngle, lDriveAssoc, rDriveAssoc, lbAssoc });
 	} else {
 
 		LookBehindInCar(ped, lbAssoc);

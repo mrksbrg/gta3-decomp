@@ -2287,3 +2287,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAlignToCar.cpp: CPed::PedAnimAlignCB differs
 2026-12-30,,E,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: ??_C@_0BA@IJPPMEIG@FindDoorToClose@ is new; ??_C@_0BJ@PENEDIIJ@CPed?3?3PedAnimDoorCloseCB@ is gone; CPed::PedAnimDoorCloseCB differs
 2026-12-30,,P,HasNoCollision,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,DriveInCar,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedProcess.cpp:427 is outside functions and no plain declaration: struct DriverAnims
