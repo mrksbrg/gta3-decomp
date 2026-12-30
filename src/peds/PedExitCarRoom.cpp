@@ -82,16 +82,21 @@ struct SeatBeside
 };
 
 static void
+FindDriverBeside(CVehicle *veh, SeatBeside &seat)
+{
+	if (IsDriverSeatTaken(veh)) {
+		seat.pedOnIt = veh->pDriver;
+		seat.isTaken = true;
+	} else
+		seat.doorNode = CAR_DOOR_LF;
+}
+
+static void
 FindSeatBeside(CVehicle *veh, SeatBeside &seat)
 {
 	switch (seat.doorNode) {
 		case CAR_DOOR_RF:
-			if (IsDriverSeatTaken(veh)) {
-				seat.pedOnIt = veh->pDriver;
-				seat.isTaken = true;
-			} else
-				seat.doorNode = CAR_DOOR_LF;
-
+			FindDriverBeside(veh, seat);
 			break;
 		case CAR_DOOR_RR:
 			if (IsRearLeftSeatTaken(veh)) {
