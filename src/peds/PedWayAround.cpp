@@ -156,10 +156,16 @@ IsRightDoorReachable(CPed *ped, const FrontOfObject &front)
 	return !IsLeftDoor(ped->m_vehDoor) && (!front.entityOnTopRightOfObj || front.entityOnTopLeftOfObj);
 }
 
+static bool
+IsGoingToFrontOfCar(CPed *ped, const FrontOfObject &front)
+{
+	return front.goingToEnterCar && (!front.goingToEnterCarAndItsVan || !IsBackDoor(ped->m_vehDoor));
+}
+
 void
 HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
 {
-	if (front.goingToEnterCar && (!front.goingToEnterCarAndItsVan || !IsBackDoor(ped->m_vehDoor))) {
+	if (IsGoingToFrontOfCar(ped, front)) {
 		if (IsRightDoorReachable(ped, front)) {
 			HeadPastRightCorner(ped, front, localPosToHead);
 		} else {
