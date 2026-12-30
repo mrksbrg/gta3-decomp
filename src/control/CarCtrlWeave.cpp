@@ -41,7 +41,7 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, con
 			Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pTestVehicle != pVehicle)
-			WeaveForOtherCar(pTestVehicle, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+			WeaveForOtherCar(pTestVehicle, pVehicle, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 	}
 }
 

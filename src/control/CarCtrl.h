@@ -139,7 +139,7 @@ public:
 	static float TestCollisionBetween2MovingRects(const CMovingRects &rects, uint8 id);
 	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
 	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
-	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
+	static void WeaveForOtherCar(CEntity*, CVehicle*, const CWeavingAngles&);
 	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
 	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
 	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, const CWeavingBounds&, const CWeavingAngles&);
