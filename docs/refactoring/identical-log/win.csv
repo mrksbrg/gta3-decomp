@@ -803,3 +803,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CStreaming::RequestModelStream,src/core/StreamingRequest.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/StreamingRequest.cpp: GatherAdjacentFiles is new; CStreaming::RequestModelStream differs; CStreaming::RequestModelStream is gone
 2026-12-30,,E,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CReplay::RecordThisFrame,src/control/ReplayRecord.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CReplay::RecordThisFrame,src/control/ReplayRecord.cpp,identical,19.44.35215,d06a7ceb3560,
