@@ -366,7 +366,7 @@ CWaterLevel::FindHeightOfHugeSector(int32 x, int32 y, float &fZ)
 }
 
 void
-CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, float fHugeSectorMaxRenderDistSqr, RwRGBA const &color)
+CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color)
 {
 	for ( int32 x2 = 2*sector.x; x2 <= 2*sector.x+1; x2++ )
 	{
@@ -386,7 +386,7 @@ CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &ca
 			
 			float fLargeSectorDistToCamSqr = (camPos - vecLargeSectorCentre).MagnitudeSqr();
 			
-			if ( !(fLargeSectorDistToCamSqr < fHugeSectorMaxRenderDistSqr) )
+			if ( !(fLargeSectorDistToCamSqr < distances.fHugeSectorMaxRenderDistSqr) )
 				continue;
 
 			if ( !TheCamera.IsSphereVisible(CVector(vecLargeSectorCentre.x, vecLargeSectorCentre.y, 0.0f), SectorRadius(LARGE_SECTOR_SIZE)) ) //90.879997f,
@@ -406,7 +406,7 @@ CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &ca
 
 			if ( fLargeSectorDistToCamSqr < SQR(176.0f) )
 			{						
-				RenderSmallSectors({ x2, y2 }, camPos, fWavySectorMaxRenderDistSqr, color);
+				RenderSmallSectors({ x2, y2 }, camPos, distances.fWavySectorMaxRenderDistSqr, color);
 			}
 			else
 			{
@@ -520,7 +520,7 @@ CWaterLevel::RenderWater()
 			}
 			else
 			{
-				RenderLargeSectors({ x, y }, camPos, fWavySectorMaxRenderDistSqr, fHugeSectorMaxRenderDistSqr, color);
+				RenderLargeSectors({ x, y }, camPos, { fWavySectorMaxRenderDistSqr, fHugeSectorMaxRenderDistSqr }, color);
 				//
 				
 			}
