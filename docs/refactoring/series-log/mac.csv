@@ -377,4 +377,4 @@ mac-375,src/renderer/ShadowsStatic.cpp,smell Primitive Obsession,2026-12-30 13:0
 mac-376,src/core/CamPed.cpp,smell Primitive Obsession,2026-12-30 13:09,48dbe36092,9.68,3,2026-12-30 13:12,7b05149c11,10.0,kept
 mac-377,src/entities/PhysicalImpact.cpp,function CPhysical::ApplyCollision,2026-12-30 13:12,dcd719a246,8.06,0,2026-12-30 13:12,de555fc74d,8.06,undone
 mac-378,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibilityForFineWaterBlocks,2026-12-30 13:13,f62bd034ef,9.84,0,2026-12-30 13:13,77d1ea2f74,9.84,undone
-mac-379,src/audio/oal/aldlist.cpp,smell Primitive Obsession,2026-12-30 13:15,202f1ae87c,9.68,,,,,open
+mac-379,src/audio/oal/aldlist.cpp,smell Primitive Obsession,2026-12-30 13:15,202f1ae87c,9.68,4,2026-12-30 13:17,fa0ec70139,10.0,kept
