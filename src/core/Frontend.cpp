@@ -631,6 +631,16 @@ HoverOverOption(CMenuManager *menuManager, int rowToCheck)
 	menuManager->m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
 }
 
+static void
+FindTextsOfRow(CMenuManager *menuManager, int i, wchar *&leftText, wchar *&rightText)
+{
+	if (IsSaveSlot(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_SaveSlot)) {
+		GetTextsOfSavedGame(i, leftText, rightText);
+	} else {
+		leftText = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_EntryName);
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -853,11 +863,7 @@ CMenuManager::Draw()
 			wchar *rightText = nil;
 			wchar *leftText;
 
-			if (IsSaveSlot(aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot)) {
-				GetTextsOfSavedGame(i, leftText, rightText);
-			} else {
-				leftText = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName);
-			}
+			FindTextsOfRow(this, i, leftText, rightText);
 
 			switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
 			case MENUACTION_CHANGEMENU: {
