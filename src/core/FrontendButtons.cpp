@@ -843,6 +843,21 @@ IsNothingDone(bool goUp, bool goDown, bool optionSelected)
 	return !goDown && !goUp && !optionSelected;
 }
 
+static void
+MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	MoveDown(menu, goDown);
+	if (goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+		MoveUp(menu);
+	}
+
+	// Hide back button
+#ifdef PS2_LIKE_MENU
+	if ((goUp || goDown) && IsOnHiddenBackButton(menu))
+		menu->m_nCurrOption = GetOptionAfterHiddenBackButton(menu, goUp);
+#endif
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -919,16 +934,7 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 
 	int prevOption = m_nCurrOption;
-	MoveDown(this, goDown);
-	if (goUp && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		MoveUp(this);
-	}
-
-	// Hide back button
-#ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && IsOnHiddenBackButton(this))
-		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
-#endif
+	MoveUpOrDown(this, goUp, goDown);
 
 	if (optionSelected && ChooseOption(this, goBack, assumeIncrease))
 		return;
