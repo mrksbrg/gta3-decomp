@@ -625,3 +625,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,S,CMenuManager::ProcessControllerInput,src/core/FrontendPs2Input.cpp src/core/Frontend_PS2.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMemoryCard::LoadSavedGame,src/save/MemoryCard.cpp src/save/MemoryCardLoad.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMemoryCard::WritetoMemCard,src/save/MemoryCard.cpp src/save/MemoryCardFiles.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,S,CMemoryCard::SaveGame,src/save/MemoryCard.cpp src/save/MemoryCardSave.cpp,identical,19.44.35215,d06a7ceb3560,
