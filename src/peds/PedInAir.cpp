@@ -137,8 +137,10 @@ GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOthe
 #endif
 
 static void
-SetOffsetAcrossForce(CVector &offsetToCheck, const CVector &forceDir)
+BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
+	CVector offsetToCheck;
+
 	offsetToCheck.x = -forceDir.y;
 #ifdef VC_PED_PORTS
 	offsetToCheck.z = 1.0f;
@@ -147,14 +149,6 @@ SetOffsetAcrossForce(CVector &offsetToCheck, const CVector &forceDir)
 #endif
 	offsetToCheck.y = forceDir.x;
 	offsetToCheck.Normalise();
-}
-
-static void
-BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
-{
-	CVector offsetToCheck;
-
-	SetOffsetAcrossForce(offsetToCheck, forceDir);
 
 	CVector posToCheck = ped->GetPosition() + offsetToCheck;
 
