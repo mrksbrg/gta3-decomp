@@ -66,7 +66,7 @@ public:
 	static void AddMessageWithNumber(wchar *key, uint32 time, uint16 pos, const CBriefNumbers &numbers);
 	static void AddMessageJumpQWithNumber(wchar *key, uint32 time, uint16 pos, const CBriefNumbers &numbers);
 	static void AddMessageSoonWithNumber(wchar *key, uint32 time, uint16 pos, const CBriefNumbers &numbers);
-	static void AddBigMessageWithNumber(wchar *key, uint32 time, uint16 pos, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6);
+	static void AddBigMessageWithNumber(wchar *key, uint32 time, uint16 pos, const CBriefNumbers &numbers);
 	static void AddBigMessageWithNumberQ(wchar *key, uint32 time, uint16 pos, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6);
 	static void AddMessageWithString(wchar *text, uint32 time, uint16 flag, wchar *str);
 	static void AddMessageJumpQWithString(wchar *text, uint32 time, uint16 flag, wchar *str);

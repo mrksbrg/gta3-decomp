@@ -375,7 +375,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	{
 		wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
 		CollectParameters(&m_nIp, 3);
-		CMessages::AddBigMessageWithNumber(text, ScriptParams[1], ScriptParams[2] - 1, ScriptParams[0], -1, -1, -1, -1, -1);
+		CMessages::AddBigMessageWithNumber(text, ScriptParams[1], ScriptParams[2] - 1, { ScriptParams[0], -1, -1, -1, -1, -1 });
 		return 0;
 	}
 	case COMMAND_PRINT_WITH_NUMBER:
