@@ -83,7 +83,7 @@ SetCollObjGuardSpot(CRunningScript *script, int32)
 }
 
 static int8
-SetCollObjGuardArea(CRunningScript *script, int32)
+SendCollectiveToArea(CRunningScript *script, eObjective objective)
 {
 	script->CollectParameters(&script->m_nIp, 5);
 	float infX = *(float*)&ScriptParams[1];
@@ -97,8 +97,14 @@ SetCollObjGuardArea(CRunningScript *script, int32)
 	pos.y = (infY + supY) / 2;
 	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 	float radius = Max(pos.x - infX, pos.y - infY);
-	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GUARD_AREA, pos, radius);
+	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], objective, pos, radius);
 	return 0;
+}
+
+static int8
+SetCollObjGuardArea(CRunningScript *script, int32)
+{
+	return SendCollectiveToArea(script, OBJECTIVE_GUARD_AREA);
 }
 
 static int8
@@ -237,20 +243,7 @@ SetCollObjDestroyCar(CRunningScript *script, int32)
 static int8
 SetCollObjGotoAreaOnFoot(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 5);
-	float infX = *(float*)&ScriptParams[1];
-	float supX = *(float*)&ScriptParams[3];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	float infY = *(float*)&ScriptParams[2];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infY, supY, 4, 2);
-	CVector pos;
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
-	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
-	return 0;
+	return SendCollectiveToArea(script, OBJECTIVE_GOTO_AREA_ON_FOOT);
 }
 
 static int8
@@ -273,20 +266,7 @@ SetCollObjGotoCoordOnFoot(CRunningScript *script, int32)
 static int8
 SetCollObjRunToArea(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 5);
-	float infX = *(float*)&ScriptParams[1];
-	float supX = *(float*)&ScriptParams[3];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	float infY = *(float*)&ScriptParams[2];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infY, supY, 4, 2);
-	CVector pos;
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
-	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_RUN_TO_AREA, pos, radius);
-	return 0;
+	return SendCollectiveToArea(script, OBJECTIVE_RUN_TO_AREA);
 }
 
 static int8
@@ -520,20 +500,7 @@ SetCharObjGotoAreaAnyMeans(CRunningScript *script, int32)
 static int8
 SetCollObjGotoAreaAnyMeans(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 5);
-	float infX = *(float*)&ScriptParams[1];
-	float supX = *(float*)&ScriptParams[3];
-	SwapBoundsIfReversed(infX, supX, 3, 1);
-	float infY = *(float*)&ScriptParams[2];
-	float supY = *(float*)&ScriptParams[4];
-	SwapBoundsIfReversed(infY, supY, 4, 2);
-	CVector pos;
-	pos.x = (infX + supX) / 2;
-	pos.y = (infY + supY) / 2;
-	pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	float radius = Max(pos.x - infX, pos.y - infY);
-	CTheScripts::SetObjectiveForAllPedsInCollective(ScriptParams[0], OBJECTIVE_GOTO_AREA_ANY_MEANS, pos, radius);
-	return 0;
+	return SendCollectiveToArea(script, OBJECTIVE_GOTO_AREA_ANY_MEANS);
 }
 
 #endif
