@@ -19,7 +19,7 @@ Each file stands once, under what holds back most of it. Lane win sorted 226 fil
 | The checks can't read the code: calls like `clocks[0].Init(…)`, where two classes have a function of one name; arguments with a default value; functions written inside a class; a case that runs on into `default` | 11 | 8.8 | Whether the checks may be widened to read these |
 | Twins that Recipe M can't join | 9 | 8.1 | Nothing we know |
 | The start and the window of the game on Windows. No run compares them | 3 | 8.1 | Trying the start by hand after each step |
-| The test driver calls the function, so its arguments can't change | 10 | 7.8 | A test driver that takes both forms, in a round of its own |
+| The test driver calls the function, or its callers stand in files of lanes that rest | 10 | 7.8 | The driver takes both forms since 2026-12-30. Only `GlassWindow.cpp` can go on with that; the callers of the others stand in files of lanes lap1 and lap2 too |
 | A `switch` that calls another function in each case: Recipe L with functions | 3 | 1.7 | In use since round 66; little is left to gain with it |
 | **all** | **427** | **411.8** | |
 
