@@ -50,6 +50,25 @@ CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
 	script->CollectParameters(pIp, b3D ? 8 : 6);
 }
 
+struct CheckedPlayerArea
+{
+	float infX;
+	float infY;
+	float supX;
+	float supY;
+};
+
+static void
+DrawDebugArea(bool b3D, const CheckedPlayerArea &area, const float &infZ, const float &supZ)
+{
+	if (!CTheScripts::DbgFlag)
+		return;
+	if (b3D)
+		CTheScripts::DrawDebugCube(area.infX, area.infY, infZ, area.supX, area.supY, supZ);
+	else
+		CTheScripts::DrawDebugSquare(area.infX, area.infY, area.supX, area.supY);
+}
+
 void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -93,10 +112,5 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
-	if (!CTheScripts::DbgFlag)
-		return;
-	if (b3D)
-		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
-	else
-		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
+	DrawDebugArea(b3D, { infX, infY, supX, supY }, infZ, supZ);
 }
