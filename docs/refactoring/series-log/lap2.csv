@@ -852,3 +852,4 @@ lap2-850,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of a
 lap2-851,src/vehicles/VehicleFlying.cpp,smell one function flies every kind of aircraft,2026-12-28 07:25,cafcf5de71,8.55,4,2026-12-28 07:45,1a1eb87978,8.99,kept,8.95
 lap2-852,src/vehicles/VehicleFlying.cpp,smell the function for planes chooses between two kinds of plane at every step,2026-12-28 07:46,5b7d913c66,8.99,8,2026-12-28 07:58,7207124297,10.0,kept,9.9
 lap2-853,src/renderer/MBlur.cpp,smell three functions of the blur take five to seven arguments,2026-12-30 16:38,4c97cb569f,9.68,0,2026-12-30 16:38,7ac957e76f,9.68,undone,10.0
+lap2-854,src/renderer/Clouds.cpp,smell three functions of the sky take five to seven arguments,2026-12-30 16:40,c01afbfa99,9.68,,,,,open,10.0
