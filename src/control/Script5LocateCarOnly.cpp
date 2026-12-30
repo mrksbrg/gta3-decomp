@@ -62,12 +62,18 @@ IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
 		Z + dZ >= pos.z;
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 8 : 6);
+}
+
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCarCommand(command);
-	CollectParameters(pIp, b3D ? 8 : 6);
+	CollectAreaParameters(this, pIp, b3D);
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
 	CVector pos = pVehicle->GetPosition();
