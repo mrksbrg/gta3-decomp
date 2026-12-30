@@ -391,4 +391,4 @@ mac-389,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026
 mac-390,src/control/Script4CarPark.cpp,smell Large Method,2026-12-30 14:28,6d25299caf,8.02,1,2026-12-30 14:29,10454e9b5b,8.04,kept
 mac-391,src/control/Script5Area.cpp,function CRunningScript::CarInAreaCheckCommand,2026-12-30 14:35,5ef4f22a35,9.48,0,2026-12-30 14:35,fdd8482e69,9.48,undone
 mac-392,src/control/Script5AreaChar.cpp,function CRunningScript::CharInAreaCheckCommand,2026-12-30 14:36,ec51630001,9.45,0,2026-12-30 14:36,aa098f810c,9.45,undone
-mac-393,src/control/Script5AreaPlayer.cpp,function CRunningScript::PlayerInAreaCheckCommand,2026-12-30 14:36,04862bf3a6,9.48,,,,,open
+mac-393,src/control/Script5AreaPlayer.cpp,function CRunningScript::PlayerInAreaCheckCommand,2026-12-30 14:36,04862bf3a6,9.48,0,2026-12-30 14:36,65129c2413,9.48,undone
