@@ -80,10 +80,7 @@ public:
 	static void Init(void);
 	static void Update(void);
 	static void CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level);
-	static void CreateMapZone(char *name, eZoneType type,
-	                          float minx, float miny, float minz,
-	                          float maxx, float maxy, float maxz,
-	                          eLevelName level);
+	static void CreateMapZone(char *name, eZoneType type, ZoneBox box, eLevelName level);
 	static CZone *GetZone(uint16 i) { return &ZoneArray[i]; }
 	static CZone *GetAudioZone(uint16 i) { return &ZoneArray[AudioZoneArray[i]]; }
 	static void PostZoneCreation(void);
