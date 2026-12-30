@@ -359,6 +359,15 @@ static void _psInitializeVibration()
 	padInitializeDefault(&SwitchPad);
 }
 
+static void
+SetVibrationValues(CPad *pad)
+{
+	// value conversion based on SDL2 switch port
+	SwitchVibrationValues[0].amp_high = SwitchVibrationValues[0].amp_low = pad->ShakeFreq == 0 ? 0.0f : 320.0f;
+	SwitchVibrationValues[0].freq_low = pad->ShakeFreq == 0.0 ? 160.0f : (float)pad->ShakeFreq * 1.26f;
+	SwitchVibrationValues[0].freq_high = pad->ShakeFreq == 0.0 ? 320.0f : (float)pad->ShakeFreq * 1.26f;
+}
+
 static void _psHandleVibration()
 {
 	padUpdate(&SwitchPad);
@@ -368,10 +377,7 @@ static void _psHandleVibration()
 	if(R_SUCCEEDED(HidInitializationResult[target_device])) {
 		CPad* pad = CPad::GetPad(0);
 
-		// value conversion based on SDL2 switch port
-		SwitchVibrationValues[0].amp_high = SwitchVibrationValues[0].amp_low = pad->ShakeFreq == 0 ? 0.0f : 320.0f;
-		SwitchVibrationValues[0].freq_low = pad->ShakeFreq == 0.0 ? 160.0f : (float)pad->ShakeFreq * 1.26f;
-		SwitchVibrationValues[0].freq_high = pad->ShakeFreq == 0.0 ? 320.0f : (float)pad->ShakeFreq * 1.26f;
+		SetVibrationValues(pad);
 
 		if (pad->ShakeDur < CTimer::GetTimeStepInMilliseconds())
 			pad->ShakeDur = 0;
