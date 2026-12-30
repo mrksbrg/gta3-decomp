@@ -288,10 +288,17 @@ FindEndOfTrackSegment(CTrainNode *trackNodes, int16 numTrackNodes, float totalLe
 	return pos2;
 }
 
-static bool
-IsOutsideTrackSegment(float trackPosition, float pos1, float pos2)
+// A part of a track, from one position to another
+struct PartOfTrack
 {
-	return trackPosition < pos1 || trackPosition > pos2;
+	float start;
+	float end;
+};
+
+static bool
+IsOutsideTrackSegment(float trackPosition, const PartOfTrack &part)
+{
+	return trackPosition < part.start || trackPosition > part.end;
 }
 
 void
@@ -328,7 +335,7 @@ CTrain::ProcessControl(void)
 	int nextTrackNode = m_nCurTrackNode + 1;
 	pos1 = trackNodes[m_nCurTrackNode].t;
 	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNode);
-	while(IsOutsideTrackSegment(trackPositionRear, pos1, pos2)){
+	while(IsOutsideTrackSegment(trackPositionRear, { pos1, pos2 })){
 		m_nCurTrackNode = (m_nCurTrackNode+1) % numTrackNodes;
 		nextTrackNode = m_nCurTrackNode + 1;
 		pos1 = trackNodes[m_nCurTrackNode].t;
@@ -347,7 +354,7 @@ CTrain::ProcessControl(void)
 	int nextTrackNodeFront = curTrackNodeFront + 1;
 	pos1 = trackNodes[curTrackNodeFront].t;
 	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNodeFront);
-	while(IsOutsideTrackSegment(trackPositionFront, pos1, pos2)){
+	while(IsOutsideTrackSegment(trackPositionFront, { pos1, pos2 })){
 		curTrackNodeFront = (curTrackNodeFront+1) % numTrackNodes;
 		nextTrackNodeFront = curTrackNodeFront + 1;
 		pos1 = trackNodes[curTrackNodeFront].t;
