@@ -934,6 +934,16 @@ CMenuManager::InitialiseMenusOnce(void)
 	m_bWantToUpdateContent = false;
 }
 
+static void
+ResetTextScales(void)
+{
+	for ( int32 i = 0; i < NUM_PAGES; i++ )
+	{
+		BUTTONTAB_TEXT_X_SCALES[i] = 1.0f;
+		PANEL_TEXT_X_SCALES[i] = 1.0f;
+	}
+}
+
 void
 CMenuManager::InitialiseChangedLanguageSettings(void)
 {
@@ -952,11 +962,7 @@ CMenuManager::InitialiseChangedLanguageSettings(void)
 		if ( m_PrefsAllowNastyGame )
 			CGame::nastyGame = true;
 
-		for ( int32 i = 0; i < NUM_PAGES; i++ )
-		{
-			BUTTONTAB_TEXT_X_SCALES[i] = 1.0f;
-			PANEL_TEXT_X_SCALES[i] = 1.0f;
-		}
+		ResetTextScales();
 
 		switch ( m_PrefsLanguage )
 		{
