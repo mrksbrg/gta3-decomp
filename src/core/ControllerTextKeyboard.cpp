@@ -40,15 +40,6 @@ GetTextOfCharacter(char c, wchar *ActionText)
 
 #ifdef GTA_PC_CONTROLS
 static wchar *
-WriteNumberOfPadKey(int32 number, wchar *NewStringWithNumber)
-{
-	CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-		number, -1, -1, -1, -1, -1,
-		NewStringWithNumber);
-	return NewStringWithNumber;
-}
-
-static wchar *
 GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, eControllerType type, int32 key, wchar *NewStringWithNumber)
 {
 	switch (key)
@@ -166,31 +157,45 @@ GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, e
 
 		case rsPADEND:
 		{
-			return WriteNumberOfPadKey(1, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				1, -1, -1, -1, -1, -1, NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADDOWN:
 		{
-			return WriteNumberOfPadKey(2, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				2, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADPGDN:
 		{
-			return WriteNumberOfPadKey(3, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				3, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADLEFT:
 		{
-			return WriteNumberOfPadKey(4, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				4, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPAD5:
 		{
-			return WriteNumberOfPadKey(5, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				5, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
@@ -202,31 +207,46 @@ GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, e
 
 		case rsPADRIGHT:
 		{
-			return WriteNumberOfPadKey(6, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				6, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADHOME:
 		{
-			return WriteNumberOfPadKey(7, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				7, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADUP:
 		{
-			return WriteNumberOfPadKey(8, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				8, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADPGUP:
 		{
-			return WriteNumberOfPadKey(9, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				9, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
 		case rsPADINS:
 		{
-			return WriteNumberOfPadKey(0, NewStringWithNumber);
+			CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+				0, -1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
 			break;
 		}
 
