@@ -114,10 +114,17 @@ CPathFind::LoadPathFindData(void)
 	return false;
 }
 
-static void
-SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
+// the size of an object along the ground
+struct CFlatSize
 {
-	if(maxX > maxY)
+	float maxX;
+	float maxY;
+};
+
+static void
+SetEastWestFlag(uint8 &objectFlags, const CFlatSize &size)
+{
+	if(size.maxX > size.maxY)
 		objectFlags |= ObjectEastWest;
 	else
 		objectFlags &= ~ObjectEastWest;
@@ -189,7 +196,7 @@ static void
 AllowRoadBlock(CPathFind *paths, int i, float maxX, float maxY)
 {
 	paths->m_objectFlags[i] |= UseInRoadBlock;
-	SetEastWestFlag(paths->m_objectFlags[i], maxX, maxY);
+	SetEastWestFlag(paths->m_objectFlags[i], { maxX, maxY });
 }
 
 static void
