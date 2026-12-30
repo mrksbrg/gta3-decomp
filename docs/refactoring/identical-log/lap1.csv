@@ -2543,3 +2543,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: IsInReachOfAttractor is new; CPed::LookForInterestingNodes differs; CVector::CVector is gone
 2026-12-30,,P,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedInterests.cpp CPed::LookForInterestingNodes: `effect` may be unset where IsAttractorFor() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
 2026-12-30,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,L,RwRenderStateSet,src/fakerw/fake.cpp,refused,19.44.35230,d06a7ceb3560,src/fakerw/fake.cpp:513 is outside functions and no plain declaration: struct tDeviceState
