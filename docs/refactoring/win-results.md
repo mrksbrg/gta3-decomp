@@ -62,6 +62,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 
 ## Rounds, newest first
 
+- 2026-12-30 12:45 FAILED: undo 3b45ae7517414ac98c61821dbe70b4be919e8333, src/control/PhonesSave.cpp, a helper inside an #if: not the same code in src/control/PhonesSave.cpp with PEDS_REPORT_CRIMES_ON_PHONE on: ??_C@_0BA@PLKEBMKA@LoadScriptPhone@ is new; CPhoneInfo::Load differs
 - 2026-12-30 12:37 PASSED: campaign/win-72 at fbd8ce14362a7da5d9e072d69d3d38ec95506cff, merged with master 50018d48fe96f21e1dbb0d1859f32d7d892450ec, 199 of 199, the merged src/ is tree c334f9cf7cc035f9955c316e874b0ccd6f278fb3
 - 2026-12-30 11:55 PASSED: campaign/win-71 at 848703f6f0e9f8e2ceb4613b0884857fb51d1bd4, merged with master 50018d48fe96f21e1dbb0d1859f32d7d892450ec, 199 of 199, the merged src/ is tree e412bf5e77d7ed9d995052274615026e4ec6872d
 - 2026-12-30 11:31 PASSED: campaign/win-70 at 8c12f5b95d6cbb95b3c4e09b6edf37bf4322cde0, merged with master 50018d48fe96f21e1dbb0d1859f32d7d892450ec, 199 of 199, the merged src/ is tree 9b607e7ea0dfc0836933f38bf688803f6bc8d18c
@@ -192,3 +193,13 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `bef59dae24da8d10f864c00657b8713923274574` | refactor(ControllerText): simplify CControllerConfigManager::GetControllerSettingTextMouse | identical code | passed |
 | `423a382edf8592ba316176c85f5a44956cbbf0d7` | refactor(GaragesTouchOthers): simplify CGarage::IsAnyOtherPedTouchingGarage | identical code | passed |
 | `45472512154f37b8de1a0a051ac2b17987c82f17..fbd8ce14362a7da5d9e072d69d3d38ec95506cff` | 99 commits | all 199 runs, merged with master only | passed |
+| `f14f28d8aa1e99b17a6af511d1a8cf8f8ff87bcd` | refactor(CameraFollow): simplify TurnIfDoorIsFar | not identical, but nothing has to prove it (unproven.py) | passed, if its replay does |
+| `1c1faede32cde0061d60a98194341fed16f04791` | refactor(CamCar): split src/core/CamBoat.cpp off | identical code | passed |
+| `7b2f8bca0c5e91544115c082f8fbde6d464c9b99` | refactor(CamTopDown): split src/core/CamTopDownPed.cpp off | identical code | passed |
+| `7fc895a0b9998e891b2d3be7c29392e1b6c2d8e2` | refactor(Cam): split src/core/CamMotion.cpp off | identical code | passed |
+| `1199710fbe4be87c0ed19c4a4c6c05f2b061020f` | refactor(CamPed): split src/core/CamPedClearView.cpp off | identical code | passed |
+| `f0ddde5047c40e0eef8f0be9b7995a7f8e7bc2f6` | refactor(PedFightHitRunning): split src/peds/PedFightHitByGun.cpp, src/peds/PedFightHitByGun.h off | identical code | passed |
+| `900c66558aae91d30c1a74c1786426c905b1f1b7` | refactor(Phones): split src/control/PhoneMessages.cpp off | identical code | passed |
+| `3285b48a97b3bcc6a1f11dbfbecaa6bebdb82843` | refactor(CarAIWanted): split src/control/CarAIWantedSpeed.cpp off | identical code | passed |
+| `8b9de4ddb3a857be5270905ce2d0d6b40a06ffbb` | refactor(Record): split src/control/RecordChase.cpp off | identical code | passed |
+| `3b45ae7517414ac98c61821dbe70b4be919e8333` | refactor(PhonesSave): simplify CPhoneInfo::Load | text and compiled code | refused: src/control/PhonesSave.cpp, a helper inside an #if: not the same code in src/control/PhonesSave.cpp with PEDS_REPORT_CRIMES_ON_PHONE on: ??_C@_0BA@PLKEBMKA@LoadScriptPhone@ is new; CPhoneInfo::Load differs |

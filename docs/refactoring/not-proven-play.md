@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1100 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1123 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -97,6 +97,8 @@ Collect weapons, health, armour, bribes and hidden packages. Start a rampage and
 - risk 7: `IsFrenzyWeapon`, `IsOtherWayToHitWithCar` in `Darkel.cpp`, c5e0e3b9c6
 - risk 0: `CPickups::ModelForWeapon` in `PickupGoods.cpp`, 0a97adf7d5
 - risk 0: `CPickups::WeaponForModel` in `PickupGoods.cpp`, 23db9145c7
+- risk 0: `MarkObjectForSale`, `MarkUsualPickup` in `PickupObject.cpp`, 4801069ea0
+- risk 0: `MarkUsualPickup` in `PickupObject.cpp`, 6a2db4357e
 
 ## 4. Sound
 
@@ -534,6 +536,8 @@ Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and 
 - risk 43: `CGarage::Update`, `CGarage::UpdatePaintShop` in `Garages.cpp`, f4dd21c46b, compared only by eye
 - risk 41: `ExplainBomb`, `TellHowToArm` in `GaragesPlayer.cpp`, 05e2eeadf1, compared only by eye
 - risk 39: `CGarage::Update`, `CGarage::UpdateGarageForOneModel` in `Garages.cpp`, 9128a8a39e, compared only by eye
+- risk 38: `CheckFirstDoor`, `CheckSecondDoor`, `CheckObjectDoor` in `GaragesDoorPointers.cpp`, 7244feeafe, compared only by eye
+- risk 38: `CheckFirstDoor`, `CheckSecondDoor`, `CheckDummyDoor` in `GaragesDoorPointers.cpp`, 9b1093c004, compared only by eye
 - risk 35: `CGarage::Update`, `CGarage::UpdateGarageForCarList` in `Garages.cpp`, a00d3982f0, compared only by eye
 - risk 29: `CGarage::UpdateGarageThatKeepsCar`, `CGarage::UpdateGarageForMissionCar`, `IsTargetBroughtBack` in `GaragesCars.cpp`, 8077786c37, compared only by eye
 - risk 27: `CGarage::Update`, `CGarage::UpdateGarageThatKeepsCar` in `Garages.cpp`, a3d007e175, compared only by eye
@@ -543,8 +547,15 @@ Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and 
 - risk 23: `CGarage::UpdatePaintShop`, `SprayPaint` in `GaragesPlayer.cpp`, e9b22cd136, compared only by eye
 - risk 23: `CGarage::UpdateGarageToLeave`, `CGarage::UpdateGarageOpenedByScript`, `CGarage::UpdateGarageMovedByScript`, `MoveDoorUp` in `GaragesScript.cpp`, fc56fd45f0
 - risk 19: `CGarage::UpdateGarageToLeave`, `CGarage::UpdateGarageMovedByScript`, `MoveDoorDown` in `GaragesScript.cpp`, c646cfc579
+- risk 4: `CGarages::AddOne`, `SetFirstState` in `GaragesSetup.cpp`, 7887eb8bdb
+- risk 0: `CGarage::Update` in `Garages.cpp`, caa92eae39
 - risk 0: `CGarages::IsCarSprayable` in `Garages.cpp`, d23bb02ced
+- risk 0: `CloseDoorOfUsualGarage` in `GaragesControl.cpp`, 924082fb3e
+- risk 0: `CGarage::PlayerArrestedOrDied`, `CloseDoorOfUsualGarage` in `GaragesControl.cpp`, 9a9832789f
 - risk 0: `CGarages::IsModelIndexADoor` in `GaragesDoorModels.cpp`, ae34e900f0
+- risk 0: `CGarages::CloseHideOutGaragesBeforeSave` in `GaragesHideOut.cpp`, 4da89c4bb9
+- risk 0: `SetFirstState`, `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, 9a230c3b45
+- risk 0: `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, f39ccbd196
 
 ## 11. Menus and keys
 
@@ -583,6 +594,7 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 23: `CMenuSlider::DrawNormal`, `CMenuSlider::DrawHighlighted` in `FrontEndControlsSlider.cpp`, e3d0990324
 - risk 23: `IsJustPushedBelow`, `IsJustPushedAbove`, `IsJustPushedNegative`, `IsJustPushedPositive` in `PadMenu.cpp`, f454ab2065
 - risk 20: `CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp`, `ReleaseButton` in `ControllerMenuButtons.cpp`, 7c08a0c8af
+- risk 20: `CControllerConfigManager::GetWideStringOfCommandKeys`, `FindButtonTexts` in `ControllerTextCommandKeys.cpp`, b6e3b5ca0c
 - risk 20: `CControllerConfigManager::GetControllerSettingTextKeyBoard`, `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, 795b472c04
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawBottomBar` in `FrontendBackground.cpp`, 1c6ae46855
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `GetIconOfPage` in `FrontendBackground.cpp`, 37ac1af786
@@ -633,8 +645,11 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 2: `CMenuManager::ProcessButtonPresses`, `ClickOption` in `FrontendButtons.cpp`, 2ef79ba28e
 - risk 2: `CMenuManager::ProcessButtonPresses`, `PlaySoundOfSlider` in `FrontendButtons.cpp`, f5ce74283d
 - risk 2: `CMenuManager::DrawPlayerSetupScreen`, `TidyUpSkinName` in `FrontendPlayerSetup.cpp`, 15419ae672
+- risk 0: `CControllerConfigManager::GetIsMouseButtonUp`, `IsWheelOrSideButtonUp` in `ControllerKeys.cpp`, 1e36837eb1
+- risk 0: `CControllerConfigManager::GetIsMouseButtonDown`, `IsWheelOrSideButtonDown` in `ControllerKeys.cpp`, 203dd371f3
 - risk 0: `PressPadButton`, `PressStickOrShoulder` in `ControllerMenuButtons.cpp`, 67f4636083
 - risk 0: `ReleaseButton`, `ReleaseStickOrShoulder` in `ControllerReleaseButton.cpp`, fd432bafb6
+- risk 0: `FindTextOfMouseButton` in `ControllerText.cpp`, b64f9d4c99
 - risk 0: `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, 3db07c851f
 - risk 0: `GetTextOfSpecialKey`, `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, ef6fd59d98
 - risk 0: `HasPlainOptionSound`, `IsOneOf` in `FrontendButtons.cpp`, 6e55b76343
@@ -718,6 +733,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
 - risk 1: `CPed::SetDirectionToWalkAroundObject`, `IsBackDoor` in `PedWalkAround.cpp`, c9903c7549
 - risk 0: `ActByPedState`, `UsePhone`, `MeetOtherPeds` in `CivilianPed.cpp`, 005fc6f52b
+- risk 0: `ActByPedState`, `SeekOrMeetOthers` in `CivilianPed.cpp`, f159cbd586
 - risk 0: `CEmergencyPed::MedicAI`, `TreatPatient` in `EmergencyPedMedic.cpp`, a9eb102d16
 - risk 0: `ChoosePlayerSound`, `ChooseSoundOfHitPlayer` in `PedChat.cpp`, aee92c0faa
 - risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
@@ -789,10 +805,15 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 1: `CCamera::CamControl`, `IsTargetInFrontOfPlayer` in `CameraControl.cpp`, 2d8bacd644
 - risk 1: `CCamera::CamControl`, `IsAimingInFirstPerson` in `CameraControl.cpp`, ad6fc489f4
 - risk 1: `CCamera::CamControl`, `MayFixCameraOnDeadTarget` in `CameraControl.cpp`, bb2a6b7564
+- risk 0: `CCamera::TryToStartNewCamMode`, `TryModeAheadOfPlayer` in `CameraObbe.cpp`, 398215cd89
+- risk 0: `CCamera::TryToStartNewCamMode`, `TryModeForChase` in `CameraObbe.cpp`, f09ac3925a
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveDriver` in `CameraObbeTime.cpp`, ada73503aa
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveWalker` in `CameraObbeTime.cpp`, eaffe25305
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveChase` in `CameraObbeTime.cpp`, ffbb6d669f
 - risk 0: `StoreTrainCamValue`, `StoreTrainCamRange` in `CameraTrainNodes.cpp`, 5a6fec10e6
+- risk 0: `StoreTrainCamRange`, `StoreMaxPointInRange` in `CameraTrainNodes.cpp`, ca7ce1d922
+- risk 0: `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, b0cd729933
+- risk 0: `PrepareCamForMode`, `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, fd9469bfce
 
 ## 15. The window and the pictures
 
@@ -1231,6 +1252,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, b514fd2eaa: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/ControllerTextCommandKeys.cpp`, b6e3b5ca0c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 1c6ae46855: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 37ac1af786: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendBackground.cpp`, 4cad25c02c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1453,6 +1475,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/PadMenu.cpp`, f253cf9e9b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCard.cpp`, 5efbf7d34c: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/AudioLogicPedCommentSetup.cpp`, 7fce7e1821: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
+- `src/core/CameraObbe.cpp`, 49e576d348: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
+- `src/core/CameraTransition.cpp`, 06254ace8d: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/core/ControllerActionType.cpp`, 7c3221a549: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/ControllerJoyButtons.cpp`, 1f317f6b5d: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendBackground.cpp`, 3b40f276ec: the same in every #if branch, also in those that the played build leaves out (constants.py)
