@@ -415,6 +415,53 @@ SetColorOfOption(CMenuManager *menu, int i, bool itemsAreSelectable)
 	}
 }
 
+static wchar*
+GetTextOfSwitch(bool isOn)
+{
+	return TheText.Get(isOn ? "FEM_ON" : "FEM_OFF");
+}
+
+#ifdef ASPECT_RATIO_SCALE
+static void
+ShowAspectRatio(const char *name, char *asciiTemp, wchar *unicodeTemp, wchar *&rightText)
+{
+	sprintf(asciiTemp, name);
+	AsciiToUnicode(asciiTemp, unicodeTemp);
+	rightText = unicodeTemp;
+}
+#endif
+
+void
+CMenuManager::SetFontOfBigText(void)
+{
+	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+	CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
+	CFont::SetCentreOn();
+}
+
+void
+CMenuManager::SetFontOfSettings(void)
+{
+	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+	CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = MEDIUMTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = MEDIUMTEXT_Y_SCALE));
+	CFont::SetRightJustifyOff();
+}
+
+void
+CMenuManager::DrawBarOfOption(float nextItemY, float bitAboveNextItemY, float usableLineHeight)
+{
+#ifdef PS2_LIKE_MENU
+	CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(29.0f), MENU_Y(bitAboveNextItemY),
+								MENU_X_RIGHT_ALIGNED(29.0f), MENU_Y(usableLineHeight + nextItemY)),
+								CRGBA(SELECTION_HIGHLIGHTBG_COLOR.r, SELECTION_HIGHLIGHTBG_COLOR.g, SELECTION_HIGHLIGHTBG_COLOR.b, FadeIn(SELECTION_HIGHLIGHTBG_COLOR.a)));
+#else
+	// We keep stretching, because we also stretch background image and we want that bar to be aligned with borders of background
+	CSprite2d::DrawRect(CRect(StretchX(10.0f), MENU_Y(bitAboveNextItemY),
+		SCREEN_STRETCH_FROM_RIGHT(11.0f), MENU_Y(usableLineHeight + nextItemY)),
+		CRGBA(SELECTION_HIGHLIGHTBG_COLOR.r, SELECTION_HIGHLIGHTBG_COLOR.g, SELECTION_HIGHLIGHTBG_COLOR.b, FadeIn(SELECTION_HIGHLIGHTBG_COLOR.a)));
+#endif
+}
+
 void
 CMenuManager::Draw()
 {
@@ -516,18 +563,14 @@ CMenuManager::Draw()
 			columnWidth = 320;
 			headerHeight = 240;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 #ifdef FIX_BUGS
 		case MENUPAGE_CONTROLLER_SETTINGS:
 			columnWidth = 50;
 			headerHeight = -50;
 			lineHeight = 20;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = MEDIUMTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = MEDIUMTEXT_Y_SCALE));
-			CFont::SetRightJustifyOff();
+			SetFontOfSettings();
 			break;
 #endif
 		case MENUPAGE_SOUND_SETTINGS:
@@ -543,9 +586,7 @@ CMenuManager::Draw()
 			columnWidth = 50;
 			headerHeight = 0;
 			lineHeight = 20;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = MEDIUMTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = MEDIUMTEXT_Y_SCALE));
-			CFont::SetRightJustifyOff();
+			SetFontOfSettings();
 			break;
 		case MENUPAGE_CHOOSE_LOAD_SLOT:
 		case MENUPAGE_CHOOSE_DELETE_SLOT:
@@ -565,25 +606,19 @@ CMenuManager::Draw()
 			columnWidth = 320;
 			headerHeight = 60;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 		case MENUPAGE_START_MENU:
 			columnWidth = 320;
 			headerHeight = 140;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 		case MENUPAGE_PAUSE_MENU:
 			columnWidth = 320;
 			headerHeight = 117;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 #ifdef PS2_SAVE_DIALOG
 		case MENUPAGE_SAVE:
@@ -619,9 +654,7 @@ CMenuManager::Draw()
 				columnWidth = 320;
 				headerHeight = 40;
 				lineHeight = 24;
-				CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-				CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-				CFont::SetCentreOn();
+				SetFontOfBigText();
 			}
 			break;
 	}
@@ -710,16 +743,16 @@ CMenuManager::Draw()
 					rightText = TheText.Get("FEC_INC");
 				break;
 			case MENUACTION_FRAMESYNC:
-				rightText = TheText.Get(m_PrefsVsyncDisp ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsVsyncDisp);
 				break;
 			case MENUACTION_FRAMELIMIT:
-				rightText = TheText.Get(m_PrefsFrameLimiter ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsFrameLimiter);
 				break;
 			case MENUACTION_TRAILS:
-				rightText = TheText.Get(CMBlur::BlurOn ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(CMBlur::BlurOn);
 				break;
 			case MENUACTION_SUBTITLES:
-				rightText = TheText.Get(m_PrefsShowSubtitles ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsShowSubtitles);
 				break;
 			case MENUACTION_WIDESCREEN:
 #ifndef ASPECT_RATIO_SCALE
@@ -730,29 +763,19 @@ CMenuManager::Draw()
 					rightText = TheText.Get("FEM_AUT");
 					break;
 				case AR_4_3:
-					sprintf(asciiTemp, "4:3");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("4:3", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_5_4:
-					sprintf(asciiTemp, "5:4");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("5:4", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_16_10:
-					sprintf(asciiTemp, "16:10");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("16:10", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_16_9:
-					sprintf(asciiTemp, "16:9");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("16:9", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_21_9:
-					sprintf(asciiTemp, "21:9");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("21:9", asciiTemp, unicodeTemp, rightText);
 					break;
 				}
 #endif
@@ -765,25 +788,25 @@ CMenuManager::Draw()
 				rightText = TheText.Get(gString);
 				break;
 			case MENUACTION_SETDBGFLAG:
-				rightText = TheText.Get(CTheScripts::IsDebugOn() ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
 				break;
 			case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
-				rightText = TheText.Get(gbBigWhiteDebugLightSwitchedOn ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbBigWhiteDebugLightSwitchedOn);
 				break;
 			case MENUACTION_PEDROADGROUPS:
-				rightText = TheText.Get(gbShowPedRoadGroups ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowPedRoadGroups);
 				break;
 			case MENUACTION_CARROADGROUPS:
-				rightText = TheText.Get(gbShowCarRoadGroups ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowCarRoadGroups);
 				break;
 			case MENUACTION_COLLISIONPOLYS:
-				rightText = TheText.Get(gbShowCollisionPolys ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowCollisionPolys);
 				break;
 			case MENUACTION_SHOWCULL:
-				rightText = TheText.Get(gbShowCullZoneDebugStuff ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(gbShowCullZoneDebugStuff);
 				break;
 			case MENUACTION_SHOWHEADBOB:
-				rightText = TheText.Get(TheCamera.m_bHeadBob ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(TheCamera.m_bHeadBob);
 				break;
 			case MENUACTION_INVVERT:
 				rightText = TheText.Get(MousePointerStateHelper.bInvertVertically ? "FEM_OFF" : "FEM_ON");
@@ -816,7 +839,7 @@ CMenuManager::Draw()
 				break;
 			}
 			case MENUACTION_DYNAMICACOUSTIC:
-				rightText = TheText.Get(m_PrefsDMA ? "FEM_ON" : "FEM_OFF");
+				rightText = GetTextOfSwitch(m_PrefsDMA);
 				break;
 			case MENUACTION_MOUSESTEER:
 				rightText = TheText.Get(CVehicle::m_bDisableMouseSteering ? "FEM_OFF" : "FEM_ON");
@@ -934,16 +957,7 @@ CMenuManager::Draw()
 			if (!m_bRenderGameInMenu)
 #endif
 			if (i == m_nCurrOption && itemsAreSelectable) {
-#ifdef PS2_LIKE_MENU
-				CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(29.0f), MENU_Y(bitAboveNextItemY),
-											MENU_X_RIGHT_ALIGNED(29.0f), MENU_Y(usableLineHeight + nextItemY)),
-											CRGBA(SELECTION_HIGHLIGHTBG_COLOR.r, SELECTION_HIGHLIGHTBG_COLOR.g, SELECTION_HIGHLIGHTBG_COLOR.b, FadeIn(SELECTION_HIGHLIGHTBG_COLOR.a)));
-#else
-				// We keep stretching, because we also stretch background image and we want that bar to be aligned with borders of background
-				CSprite2d::DrawRect(CRect(StretchX(10.0f), MENU_Y(bitAboveNextItemY),
-					SCREEN_STRETCH_FROM_RIGHT(11.0f), MENU_Y(usableLineHeight + nextItemY)),
-					CRGBA(SELECTION_HIGHLIGHTBG_COLOR.r, SELECTION_HIGHLIGHTBG_COLOR.g, SELECTION_HIGHLIGHTBG_COLOR.b, FadeIn(SELECTION_HIGHLIGHTBG_COLOR.a)));
-#endif
+				DrawBarOfOption(nextItemY, bitAboveNextItemY, usableLineHeight);
 			}
 
 			CFont::SetColor(CRGBA(0, 0, 0, FadeIn(90)));

@@ -2406,3 +2406,45 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,L,FindSpriteOfThisPage,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendBackground.cpp: CMenuManager::DrawFrontEndNormal differs; CMenuManager::DrawFrontEndNormal is new
 2026-12-30,,D,CCollision::TestLineBox,src/collision/CollisionTestLineBox.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeRandomly differs
+2026-12-30,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,X,DragSlider,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: ProcessMouseOnOptions differs
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; SplashThroughPuddles is new
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendButtons.cpp:861 is outside functions and no plain declaration: #ifdef PS2_LIKE_MENU
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendButtons.cpp:861 is outside functions and no plain declaration: #ifdef PS2_LIKE_MENU
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:424 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef ASPECT_RATIO_SCALE. Other settings do not prove it either: not the same code in src/core/Frontend.cpp with DRAW_MENU_VERSION_TEXT on: CMenuManager::Draw differs; nor by its text: ShowAspectRatio takes name as `char *`, and that is not certainly the type of `` in CMenuManager::Draw"
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs; CMenuManager::Draw is new
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:291 is outside functions and no plain declaration: struct tBindingLine
+2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:319 is outside functions and no plain declaration: struct tMissingBinding
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: AddRainOnTriangle is new; CAutomobile::PreRender differs
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-30,,E,SmokeFromExhaust,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,ShowSiren,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarPreRender.cpp:220 is outside functions and no plain declaration: struct tSirenLight
+2026-12-30,,E,SmokeFromExhaust,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:21 is outside functions and no plain declaration: struct tHydraulicsStart
+2026-12-30,,V,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:55 is outside functions and no plain declaration: struct tExtendedHeight
+2026-12-30,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs; CAutomobile::PreRender is new; SmokeFromWheels is new; CAutomobile::PreRender is gone
+2026-12-30,,E,SmokeFromWheels,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs; ThrowStripedPieces is new
+2026-12-30,,V,ShowTailLightsFromBehind,src/vehicles/CarLights.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarLights.cpp:194 is outside functions and no plain declaration: struct tTailCorona
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: ChooseOrGoBack is new; CMenuManager::ProcessButtonPresses differs; CMenuManager::ProcessButtonPresses is gone
+2026-12-30,,V,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,src/collision/CollisionSphere.cpp:112 is outside functions and no plain declaration: struct SidesOfBox
+2026-12-30,,E,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereBox differs
+2026-12-30,,P,CCollision::ProcessSphereTriangle,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereTriangle differs
+2026-12-30,,P,SetDepthInsideBox,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereBox differs
+2026-12-30,,P,CCollision::ProcessSphereTriangle,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereTriangle differs
+2026-12-30,,P,CCollision::ProcessSphereSphere,src/collision/CollisionSphere.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CCollision::ProcessSphereTriangle,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,"src/collision/CollisionSphere.cpp:232 is a preprocessor line or switched off in this build, so the comparison cannot see the change: VuTriangle vutri;. Other settings do not prove it either: src/collision/CollisionSphere.cpp does not compile with VU_COLLISION on before the change, so that setting proves nothing"

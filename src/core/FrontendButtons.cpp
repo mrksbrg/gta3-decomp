@@ -522,6 +522,23 @@ ClickOption(CMenuManager *menu, bool &optionSelected)
 }
 
 static void
+DragSliderDown(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_DECREASE_BRIGHTNESS:
+		case HOVEROPTION_DECREASE_DRAWDIST:
+		case HOVEROPTION_DECREASE_MUSICVOLUME:
+		case HOVEROPTION_DECREASE_SFXVOLUME:
+		case HOVEROPTION_DECREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_DECREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(-1);
+			break;
+	}
+}
+
+static void
 DragSlider(CMenuManager *menu)
 {
 	switch (menu->m_nHoverOption) {
@@ -535,15 +552,8 @@ DragSlider(CMenuManager *menu)
 #endif
 			menu->CheckSliderMovement(1);
 			break;
-		case HOVEROPTION_DECREASE_BRIGHTNESS:
-		case HOVEROPTION_DECREASE_DRAWDIST:
-		case HOVEROPTION_DECREASE_MUSICVOLUME:
-		case HOVEROPTION_DECREASE_SFXVOLUME:
-		case HOVEROPTION_DECREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		case HOVEROPTION_DECREASE_CFO_SLIDER:
-#endif
-			menu->CheckSliderMovement(-1);
+		default:
+			DragSliderDown(menu);
 			break;
 	}
 }
@@ -833,6 +843,38 @@ IsNothingDone(bool goUp, bool goDown, bool optionSelected)
 	return !goDown && !goUp && !optionSelected;
 }
 
+static void
+MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	MoveDown(menu, goDown);
+	if (goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+		MoveUp(menu);
+	}
+
+	// Hide back button
+#ifdef PS2_LIKE_MENU
+	if ((goUp || goDown) && IsOnHiddenBackButton(menu))
+		menu->m_nCurrOption = GetOptionAfterHiddenBackButton(menu, goUp);
+#endif
+}
+
+static void
+ChooseOrGoBack(CMenuManager *menu, bool &optionSelected, bool &goBack, bool &assumeIncrease)
+{
+	if (optionSelected && ChooseOption(menu, goBack, assumeIncrease))
+		return;
+
+	if (goBack && GoBackToPreviousPage(menu))
+		return;
+
+#ifdef PS2_LIKE_MENU
+	if (bottomBarActive)
+		return;
+#endif
+
+	ChangeOptionWithKeys(menu, assumeIncrease);
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -909,29 +951,9 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 
 	int prevOption = m_nCurrOption;
-	MoveDown(this, goDown);
-	if (goUp && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		MoveUp(this);
-	}
+	MoveUpOrDown(this, goUp, goDown);
 
-	// Hide back button
-#ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && IsOnHiddenBackButton(this))
-		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
-#endif
-
-	if (optionSelected && ChooseOption(this, goBack, assumeIncrease))
-		return;
-
-	if (goBack && GoBackToPreviousPage(this))
-		return;
-
-#ifdef PS2_LIKE_MENU
-	if (bottomBarActive)
-		return;
-#endif
-
-	ChangeOptionWithKeys(this, assumeIncrease);
+	ChooseOrGoBack(this, optionSelected, goBack, assumeIncrease);
 }
 
 #undef GetBackJustUp
