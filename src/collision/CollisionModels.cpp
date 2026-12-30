@@ -84,18 +84,6 @@ HasNoVolumeNearby(int numSpheresB, int numBoxesB, int numTrianglesB)
 	return numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0;
 }
 
-static void
-MovePointsToWorld(const CMatrix &matrixB, CColPoint *spherepoints, int numCollisions)
-{
-	int i;
-
-	// TODO: both VU0 macros
-	for(i = 0; i < numCollisions; i++){
-		spherepoints[i].point = matrixB * spherepoints[i].point;
-		spherepoints[i].normal = Multiply3x3(matrixB, spherepoints[i].normal);
-	}
-}
-
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -310,7 +298,11 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			spherepoints[numCollisions].depth = -1.0f;
 		}
 	}
-	MovePointsToWorld(matrixB, spherepoints, numCollisions);
+	for(i = 0; i < numCollisions; i++){
+		// TODO: both VU0 macros
+		spherepoints[i].point = matrixB * spherepoints[i].point;
+		spherepoints[i].normal = Multiply3x3(matrixB, spherepoints[i].normal);
+	}
 
 	// And the same thing for the lines in A
 	for(i = 0; i < modelA.numLines; i++){
@@ -504,7 +496,10 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 		if(hasCollided)
 			numCollisions++;
 	}
-	MovePointsToWorld(matrixB, spherepoints, numCollisions);
+	for(i = 0; i < numCollisions; i++){
+		spherepoints[i].point = matrixB * spherepoints[i].point;
+		spherepoints[i].normal = Multiply3x3(matrixB, spherepoints[i].normal);
+	}
 
 	// And the same thing for the lines in A
 	for(i = 0; i < numLinesA; i++){
