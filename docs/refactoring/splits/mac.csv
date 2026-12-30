@@ -367,3 +367,5 @@ src/core/FileLoaderVehicles.cpp,src/core/FileLoaderObjects.cpp,ab5a020d2c
 src/core/FileLoaderPaths.cpp,src/core/FileLoaderVehicles.cpp,1e90b49c98
 src/core/PoolsMissionVehicles.cpp,src/core/PoolsSaveVehicles.cpp,11c1ce3c00
 src/core/PoolsMissionVehicles.h,src/core/PoolsSaveVehicles.cpp,11c1ce3c00
+src/core/CamFreeWalls.cpp,src/core/CamFree.cpp,9d8aba5d5a
+src/core/CamFreeWalls.h,src/core/CamFree.cpp,9d8aba5d5a
