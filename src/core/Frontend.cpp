@@ -641,6 +641,16 @@ FindTextsOfRow(CMenuManager *menuManager, int i, wchar *&leftText, wchar *&right
 	}
 }
 
+static void
+DrawRadioIconsOfRow(CMenuManager *menuManager, int i, float &nextYToUse)
+{
+	if (aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_Action == MENUACTION_RADIO) {
+		menuManager->DrawRadioIcons(nextYToUse);
+
+		nextYToUse += 70.0f;
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1151,11 +1161,7 @@ CMenuManager::Draw()
 			nextYToUse += lineHeight * CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
 
 			// Radio icons
-			if (aScreens[m_nCurrScreen].m_aEntries[i].m_Action == MENUACTION_RADIO) {
-				DrawRadioIcons(nextYToUse);
-
-				nextYToUse += 70.0f;
-			}
+			DrawRadioIconsOfRow(this, i, nextYToUse);
 		}
 	}
 
