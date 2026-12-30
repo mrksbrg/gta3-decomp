@@ -657,3 +657,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,S,CMemoryCard::CheckDataNotCorrupt,src/save/MemoryCardCheck.cpp src/save/MemoryCardFolders.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMemoryCard::CheckGameDirectoryThere,src/save/MemoryCardFolders.cpp src/save/MemoryCardGameFolder.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMemoryCard::LoadIconFiles,src/save/MemoryCard.cpp src/save/MemoryCardIcons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,S,CMemoryCard::PopulateFileTable,src/save/MemoryCard.cpp src/save/MemoryCardFileTable.cpp,identical,19.44.35215,d06a7ceb3560,
