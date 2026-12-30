@@ -2474,3 +2474,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
 2026-12-30,,E,DropUnconfirmedSettings,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:564 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS. Other settings do not prove it either: 1023 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, DRAW_MENU_VERSION_TEXT, FIX_BUGS, MENU_MAP, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, SCROLLABLE_PAGES: more than 64"

@@ -549,6 +549,26 @@ DisplayHelperTextOfCustomPage(CMenuManager *menuManager)
 }
 #endif
 
+static void
+DisplayHelperTextOfPage(CMenuManager *menuManager)
+{
+	switch (menuManager->m_nCurrScreen) {
+	case MENUPAGE_CONTROLLER_SETTINGS:
+	case MENUPAGE_SOUND_SETTINGS:
+	case MENUPAGE_DISPLAY_SETTINGS:
+	case MENUPAGE_SKIN_SELECT:
+	case MENUPAGE_CONTROLLER_PC:
+	case MENUPAGE_MOUSE_CONTROLS:
+		menuManager->DisplayHelperText();
+		break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	default:
+		DisplayHelperTextOfCustomPage(menuManager);
+		break;
+#endif
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1154,21 +1174,7 @@ CMenuManager::Draw()
 	}
 #endif
 
-	switch (m_nCurrScreen) {
-	case MENUPAGE_CONTROLLER_SETTINGS:
-	case MENUPAGE_SOUND_SETTINGS:
-	case MENUPAGE_DISPLAY_SETTINGS:
-	case MENUPAGE_SKIN_SELECT:
-	case MENUPAGE_CONTROLLER_PC:
-	case MENUPAGE_MOUSE_CONTROLS:
-		DisplayHelperText();
-		break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-	default:
-		DisplayHelperTextOfCustomPage(this);
-		break;
-#endif
-	}
+	DisplayHelperTextOfPage(this);
 
 	if (m_nCurrScreen == MENUPAGE_CONTROLLER_SETTINGS)
 		PrintController();
