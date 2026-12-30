@@ -385,6 +385,8 @@ only stores; if the function reads single fields of it (`pos.x`, never `pos` as 
 `CVector2D(a, b)` or `{ a, b }`; and if no argument of the call changes a variable or calls more than `Abs`, `Min`, `Sin`,
 `SCREEN_SCALE_X` and the like. One other argument may call anything if the packed values are numbers and plain variables of the
 caller whose address nobody takes. The fields have the names of the old arguments, or stand in their order, with exactly their types.
+A value in the braces may have a cast to exactly the type of its field, `{ (uint16)ScriptParams[1] }`, since braces don't make a narrower number of a wider one by
+themselves, as the call did. Only for plain numbers, and the cast has to take the whole value: `(float)(a + b)`, not `(float)a + b`.
 Another function may have the same last name (`cDMAudio::ReportCollision`, `cAudioManager::ReportCollision`) if each call says which one
 it means: by its class, by a global object with one `extern` declaration, or by a number of arguments that only one of them has.
 A **new** helper of Recipe C or E may get such a struct, too: `HitObject(victim, { shooter, source, point })`. `logic.py` reads
@@ -1113,10 +1115,10 @@ right: a line that no run executes, a line of `weak-lines.csv`, other machine co
 
 ### Four relaxed rules
 
-For lane mac after 4d70eee0d and for lane lap2 after 158ecf1f4 (campaign/win-41), without an end, by the owner's decision of 27 December 2026. Before that they
-were on trial in round 41. `trial.py` is the switch. What each rule allows is in its head, why in `safeguards.md`. A commit that uses one says so in a line
+For all four lanes, without an end: lane mac after 4d70eee0d and lane lap2 after 158ecf1f4 (campaign/win-41) by the owner's decision of 27 December 2026, lanes
+lap1 and win after 592e4ce53 (campaign/win-80, in `master` since 39be78a61) by the decision of 30 December 2026. Before that they were on trial in round 41. `trial.py` is the switch. What each rule allows is in its head, why in `safeguards.md`. A commit that uses one says so in a line
 `Trial: return`, `declaration`, `left-out` or `long series`, so that the results of each rule can be counted. All other rules hold for these steps, too, and all of
-them for every other step. Structs with a reference field stay refused. The other lanes don't use the four until the owner has decided so for them.
+them for every other step. Structs with a reference field stay refused.
 
 ### Unprotected code
 
@@ -1164,7 +1166,7 @@ By the owner's decision of 30 December 2026, for every lane:
 Three more, by a second decision of the same day:
 
 - **Recipes V and R in a function with an `#if`** (`unproven.py`, `everybranch.py`): the check follows every field through every way to choose the `#if` lines, those under `#if 0` too, and that is enough. `samewords.py` is no longer asked. For every lane.
-- **A moved `return` in a helper with variables of its own** (`trial.py`, rule *return*, so lanes mac and lap2 only): the helper may begin with declarations of plain numbers, such as `float eA, eB;`. Each is declared once in the old function with the same type, the helper always sets it before it reads it, and the old function no longer needs its value after the call.
+- **A moved `return` in a helper with variables of its own** (`trial.py`, rule *return*): the helper may begin with declarations of plain numbers, such as `float eA, eB;`. Each is declared once in the old function with the same type, the helper always sets it before it reads it, and the old function no longer needs its value after the call.
 - **Recipe F**, a constant table in front of its function (`filetable.py`). For every lane.
 
 Three things that the check for tables (`rowtable.py`, Recipe L) could not read before: an empty statement behind a switch (`};`), a case that stands in braces and only sets values, breaks or returns, and the address of a field in a row, `{ rsESC, &CPad::TempKeyState.ESC }` for `*row.state = value;`.
@@ -1374,3 +1376,5 @@ And since the evening of that day, repairs of false refusals: a case that stays 
 | 2026-12-30 16:12 | win | Six more of the nine wider checks, for all lanes, and a new one for the types of numbers: see "What the checks take since 30 December". | The owner's decision of 30 December 2026. Planted faults: 675 for the field of another object, 640 for the declaration in a split, 372 for the copy, 424 for the `#if` in a struct, 144 for the rewritten function, 64 for the types of numbers. |
 | 2026-12-30 17:38 | win | Three more allowances: Recipes V and R in a function with an `#if` rest on their own check, a moved `return` may bring variables of its own (lanes mac and lap2), and Recipe F (*File Table*) with `filetable.py`. | The owner's second decision of 30 December 2026. Planted faults: 2,703 for V and R in 15 steps, 571 and 19 for the table, 456 and 10 for the moved `return`, 300 for the table with addresses of fields; none that changes something passes. |
 | 2026-12-30 18:38 | win | `sameif.py`: a new struct, enum or table stands under the `#if` of all that use it. Three false refusals repaired (`rowtable.py`, `fields.py`, `heldcopy.py`). For all lanes. | One broken setting in 10,580 steps (56137ebc0). 259 planted faults in 895 steps: 239 found, the other 20 are in a namespace of the test driver or never used. |
+| 2026-12-30 21:08 | win | The four relaxed rules (`trial.py`) hold for lanes lap1 and win, too. Recipe A takes a cast in the braces to exactly the type of the field (`argmap.py`). Recipe X takes `CCarCtrl::Steer(...)` in the new static function for `Steer(...)` in the member function (`splitswitch.py`). For all lanes. | The first two: the owner's decision of 30 December 2026. Planted faults: 28 for the cast, 21 for the static member, all refused. Tried on `CPager::AddMessageWithNumber` and on three steps in `CarCtrlSteerMission.cpp`. |
+| 2026-12-30 21:42 | win | Recipe X no longer takes the type in `const CVector &at = ...` for a variable (`splitswitch.py`). | A right step in `ObjectDamage.cpp` was refused (9.66 to 10). Five functions with a real `const` variable that is not handed on stay refused. |

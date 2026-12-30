@@ -77,10 +77,11 @@ class Switch(unittest.TestCase):
             self.assertEqual(("", ""), (trial.closed(), trial.about("later")[1]))
 
     def test_the_real_list(self):
-        self.assertEqual(["lap2", "mac"], sorted(trial.SINCE))
+        self.assertEqual(["lap1", "lap2", "mac", "win"], sorted(trial.SINCE))
         for pairs in trial.SINCE.values():
             self.assertTrue(all(re.match("[0-9a-f]{40}$", c) for pair in pairs for c in pair if c))
             self.assertIsNone(pairs[-1][1])
+        self.assertIn("lanes lap1 and lap2 and mac and win only", trial.lane_problem("other"))
 
     def test_nothing_is_allowed_unasked(self):
         self.assertFalse(any(trial.allows(k) for k in trial.KINDS))

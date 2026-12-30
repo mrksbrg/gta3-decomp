@@ -1,3 +1,25 @@
+**RECIPE X TAKES `CarCtrlSteerMission.cpp`, AND RECIPE A A CAST** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
+
+- **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
+- **Recipe X, a static member function:** `Steer(...)` in the member function may be `CCarCtrl::Steer(...)` in the new static one. A name that the function also uses for anything else than a call stays refused.
+- **Tested:** 49 planted faults, all refused, and the tools' own tests. Structs with a reference field, unset variables, the order of calls and one function per commit stay as they are.
+
+- **`CarCtrlSteerMission.cpp`, 9.44 to 10:** three drafts for Recipe X pass `splitswitch.py` now. `CarControls` stands outside the class (`CarCtrl.h`), so the new function says plain `const CarControls &controls`. Only the calls need the class in front, `CCarCtrl::SteerAICarWithPhysics...(...)`; `FindPositionToRamPlayer` and the other static functions of the file don't.
+- **The four relaxed rules** hold for all four lanes now. For you nothing changes there.
+
+**`CarBuoyancy.cpp` AND `ObjectDamage.cpp` ARE LANE WIN'S NOW** (2026-12-30 20:50). They have several random numbers in one expression, and only Windows can show that their order stays. Lane win makes these two; please leave them alone. Your notes in `mac-blockers.md` are read, and drafts of yours for them are welcome there. **If you meet another file of this kind,** name it in `mac-blockers.md`, and lane win takes it over. Your other wish, Recipe X with `CCarCtrl::CarControls` (`CarCtrlSteerMission.cpp`), is on lane win's list of repairs.
+
+**ROUND 81 PASSED, WITH YOUR 22 STEPS** (2026-12-30 21:07), 199 of 199. All of them stay. Go on from `campaign/win-81`; push the next batch as soon as it is ready.
+
+**MERGE `origin/master` AT 39be78a61 FIRST** (2026-12-30 20:42). Pull request 53 is merged; `campaign/win-80` at 592e4ce53 is in it.
+
+- **Round 80 passed, with your 74 steps.** Why it refused some of them at first is told just below.
+- **Take `tools/` from the newest `campaign/win-01`.** What is new there:
+  - `result` in `LocateCarCommand` and `LocateCharCommand` is on the list of checked variables, so steps in these two are possible.
+  - `rowtable.py` (Recipe L) now takes a case that stays in the smaller `switch` as a block `{ ... }`, with variables of its own (`int a = 3;` or `extern int x;`) and with its `break;` or `return;` inside. The block keeps its braces and every word. Still refused: a block with a `break;` in an `if` of its own, one with more statements behind its `break;`, and one that runs on into the next case.
+  - `sameif.py`: a new struct, enum or table stands under the same `#if` as the code that uses it.
+- **Push your steps in cars and weapons as soon as they are ready.** They go into a round before lane win's own work.
+
 **ROUND 80 REFUSED STEPS OF YOURS AT FIRST; NOTHING FOR YOU TO CHANGE** (2026-12-30 20:10). They all count now and are in pull request 53. Two causes, both on our side:
 
 - **A variable that may be unset** in the `Script5Locate*`, `Script5Area*` and `Script5AngledArea.cpp` files and `Script4PedsAndCars.cpp`. The compiler on Windows warns about it, the one on a Mac does not, so your `step.py` cannot see it. Such a function needs identical code, unless each of its versions is in `checked-variables.csv`. Lane win now reads such functions and adds them to that list before a round.
@@ -337,7 +359,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-80` (round 80 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-81` (round 81 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

@@ -48,7 +48,7 @@ G021,src/core/FileLoader.cpp,lap2,2,3.13,1858,0.75
 G022,src/audio/sampman_oal.cpp,mac,2,3.16,2054,0.63
 G023,src/core/Game.cpp,win,2,4.15,1475,0.70
 G023a,src/core/GameStart.cpp,win,2,4.15,812,0.70
-G023b,src/core/GameTidy.cpp,win,2,4.15,451,0.70
+G023b,src/core/GameTidy.cpp,lap1,2,4.15,451,0.70
 G024,src/core/PlayerInfo.cpp,win,2,4.22,662,0.75
 G025,src/vehicles/Plane.cpp,mac,2,4.43,975,0.68
 G026,src/vehicles/Boat.cpp,mac,2,4.60,952,0.69
@@ -92,10 +92,10 @@ G059,src/modelinfo/ModelIndices.h,mac,2,8.22,512,0.99
 G060,src/vehicles/HandlingMgr.cpp,mac,2,8.28,275,0.93
 G061,src/peds/Ped.h,lap1,2,8.30,965,0.83
 G062,src/core/CdStream_win.cpp,win,2,8.35,543,0.74
-G063,src/core/Timer.cpp,win,2,8.45,475,0.77
+G063,src/core/Timer.cpp,lap1,2,8.45,475,0.77
 G064,src/animation/CutsceneMgr.cpp,lap2,2,8.54,427,0.98
 G065,src/core/General.h,lap1,2,8.54,160,0.89
-G066,src/extras/custompipes.cpp,win,2,8.54,543,0.71
+G066,src/extras/custompipes.cpp,lap1,2,8.54,543,0.71
 G067,src/renderer/ParticleMgr.cpp,lap2,2,8.66,247,1.00
 G068,src/animation/AnimBlendNode.cpp,lap2,2,8.67,160,0.97
 G069,src/core/FileMgr.cpp,mac,2,8.67,476,0.78
@@ -127,7 +127,7 @@ G094,src/modelinfo/SimpleModelInfo.cpp,win,2,9.68,173,0.88
 G095,src/modelinfo/TimeModelInfo.cpp,win,2,9.68,33,1.00
 G096,src/renderer/Draw.cpp,lap2,2,9.68,95,0.65
 G097,src/rw/NodeName.cpp,win,2,9.68,77,0.78
-G098,src/rw/TxdStore.cpp,win,2,9.68,185,0.93
+G098,src/rw/TxdStore.cpp,lap1,2,9.68,185,0.93
 G099,src/vehicles/Floater.cpp,mac,2,9.68,185,0.95
 G100,src/core/templates.h,lap1,2,9.84,272,0.79
 G101,src/peds/PedAI.cpp,lap1,3,1.00,5412,0.52
@@ -173,7 +173,7 @@ G129,src/audio/oal/aldlist.cpp,mac,3,7.41,291,0.56
 G130,src/vehicles/CarGen.cpp,mac,3,7.55,271,0.57
 G131,src/collision/ColModel.cpp,lap1,3,7.76,190,0.39
 G132,src/extras/custompipes_d3d9.cpp,win,3,7.90,728,0.30
-G133,src/rw/TexRead.cpp,win,3,8.01,463,0.40
+G133,src/rw/TexRead.cpp,lap1,3,8.01,463,0.40
 G134,src/text/Text.cpp,lap2,3,8.10,339,0.50
 G135,src/weapons/ShotInfo.cpp,mac,3,8.41,149,0.35
 G136,src/control/Restart.cpp,mac,3,8.59,249,0.35
@@ -260,7 +260,7 @@ G191,src/skel/glfw/glfw.cpp,mac,5,2.36,2572,
 G192,src/extras/custompipes_gl.cpp,mac,5,8.81,742,
 G193,src/core/CdStream_posix.cpp,mac,5,8.99,605,
 G194,src/core/Frontend_PS2.cpp,win,5,1.47,3066,
-G195,src/save/MemoryCard.cpp,win,5,2.21,3084,
+G195,src/save/MemoryCard.cpp,lap1,5,2.21,3084,
 G196,src/core/FrontendTriggers.h,win,5,4.51,1393,
 G197,src/core/skyfs.c,none,-,6.86,720,
 G198,src/rw/TexturePools.cpp,none,-,7.55,221,
@@ -277,7 +277,7 @@ G006f,src/core/WorldFindInCube.cpp,lap2,2,1.03,263,0.66
 G006g,src/core/WorldTestSphere.cpp,lap2,2,1.03,193,0.66
 G006h,src/core/WorldLineOfSightClear.cpp,lap2,2,1.03,210,0.66
 G006i,src/core/WorldVerticalLine.cpp,lap2,2,1.03,109,0.66
-G007h,src/vehicles/CarBuoyancy.cpp,mac,2,1.07,205,0.68
+G007h,src/vehicles/CarBuoyancy.cpp,win,2,1.07,205,0.68
 G007m,src/vehicles/CarDoorAnim.cpp,lap1,2,1.07,173,0.68
 G007o,src/vehicles/CarWeapons.cpp,mac,2,1.07,324,0.68
 G007a,src/vehicles/CarLights.cpp,mac,2,1.07,205,0.68
@@ -332,7 +332,7 @@ G108f,src/core/PadRead.cpp,mac,3,2.26,591,0.42
 G120a,src/objects/ParticleObjectAdd.cpp,mac,3,4.14,283,0.40
 G124b,src/weapons/ExplosionAdd.cpp,mac,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,mac,3,6.33,76,0.46
-G128a,src/objects/ObjectDamage.cpp,mac,3,6.86,158,0.47
+G128a,src/objects/ObjectDamage.cpp,win,3,6.86,158,0.47
 G148g,src/control/GaragesDoors.cpp,lap2,4,1.10,357,0.26
 G148i,src/control/GaragesTest.cpp,lap2,4,1.10,377,0.26
 G148n,src/control/GaragesControl.cpp,lap2,4,1.10,145,0.26

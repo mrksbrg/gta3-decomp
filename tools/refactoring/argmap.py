@@ -390,6 +390,44 @@ def written_out(arg, struct, known, around):
     return values
 
 
+PLAIN_NUMBERS = {"float", "double", "bool", "char", "short", "int", "int8", "int16", "uint8", "uint16", "unsigned int"}  # after like()
+
+
+def is_one_value(t):
+    """`x`, `-x`, `a.b->c[i]`, `F(a)(b)`: words that a cast in front of them takes as a whole"""
+    t = t[1:] if t[:1] == ["-"] else t
+    if not t or not re.match(r"[A-Za-z_0-9.]", t[0]) or t[0] in (".", "sizeof"):
+        return False
+    i = 1
+    while i < len(t):
+        if t[i] in (".", "->", "::") and i + 1 < len(t) and re.match(r"[A-Za-z_]\w*$", t[i + 1]):
+            i += 2
+        elif t[i] in ("(", "["):
+            i = closing(t, i) + 1
+        else:
+            return False
+    return True
+
+
+def without_brackets(t):
+    while len(t) > 2 and t[0] == "(" and closing(t, 0) == len(t) - 1 and len(pieces(t[1:-1])) == 1:
+        t = t[1:-1]
+    return t
+
+
+def without_cast(v, kind):
+    """An argument that goes into a field of the type `kind`, without a cast to just this type. Braces do not turn a wider number
+    into a narrower one by themselves, as a call does, so the cast has to be written there. It does what the call did. By the
+    owner's decision of 30 December 2026. Only for plain numbers, and only if the cast takes the whole argument."""
+    v = without_brackets(v)
+    if " ".join(like(kind)) in PLAIN_NUMBERS and v[:1] == ["("]:
+        end = closing(v, 0)
+        rest = v[end + 1:]
+        if like(" ".join(v[1:end])) == like(kind) and (is_one_value(rest) or without_brackets(rest) != rest):
+            return without_brackets(rest)
+    return v
+
+
 def is_foreign(t, i, c):
     return i > 1 and t[i - 1] == "." and t[i - 2] in c.foreign and t[i - 3:i - 2] not in (["."], ["->"], ["::"])
 
@@ -457,7 +495,8 @@ def unpacked(text, functions, known, maps, notes, takers=()):
         given = pieces(t[i + 2:end])
         if not len(c.new) - c.optional <= len(given) <= len(c.new):
             raise Refused("line %d: %s gets %d arguments, not %d" % (lines[i], c.name, len(given), len(c.new)))
-        return end, [v for x, (_, _, s) in zip(given, c.new) for v in written_out(x, s, known, around)]
+        leaves = iter(c.leaves)
+        return end, [without_cast(v, next(leaves)[0]) if s else (next(leaves), v)[1] for x, (_, _, s) in zip(given, c.new) for v in written_out(x, s, known, around)]
 
     def turn(a, b, around):
         """The words from a to b, with all calls between them written out"""
@@ -610,8 +649,8 @@ def map_of(c, old, new, known, by, takers=()):
     return out
 
 
-def old_words(text, functions):
-    """The old text as unpacked() writes the new one: a declaration by its types only"""
+def old_words(text, functions, maps):
+    """The old text as unpacked() writes the new one: a declaration by its types only, and what goes into a struct now without_cast()"""
     t, by, out, i = [w for w, _ in words(text)], {c.short: c for c in functions}, [], 0
     while i < len(t):
         c = by.get(t[i])
@@ -619,6 +658,13 @@ def old_words(text, functions):
         if found:
             out += declared(t, i, c, found[1])
             i = found[0] + 1
+            continue
+        end = closing(t, i + 1) if c and t[i + 1:i + 2] == ["("] and is_call_of(t, i, c) is not False else 0
+        packed_now = {k for leaf, k in maps[c.name].items() if len(leaf) == 2} if end else ()
+        if end and t[end + 1:end + 2] != ["{"]:
+            given = [without_cast(v, c.old[k][0]) if k in packed_now else v for k, v in enumerate(pieces(t[i + 2:end]))]
+            out += [t[i], "("] + [x for n, v in enumerate(given) for x in ([","] if n else []) + v] + [")"]
+            i = end + 1
             continue
         out.append(t[i])
         i += 1
@@ -796,7 +842,7 @@ def compare(old, new, others, effects):
         for f in bare:
             notes = []
             now = unpacked(bare[f], functions, known, maps, notes, takers[f])
-            then = old_words(was[f], functions)
+            then = old_words(was[f], functions, maps)
             if now != then:
                 k = next((i for i, (a, b) in enumerate(zip(then, now)) if a != b), min(len(then), len(now)))
                 raise Refused("%s: with the arguments back in their old places it is not the old text: `%s` for `%s`" % (f, " ".join(now[max(0, k - 6):k + 6]), " ".join(then[max(0, k - 6):k + 6])))
