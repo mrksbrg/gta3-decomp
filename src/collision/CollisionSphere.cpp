@@ -108,14 +108,6 @@ ProcessSphereInsideBox(const CColSphere &sph, const CColBox &box, CColPoint &poi
 	return false;
 }
 
-static int
-SideOfBox(float center, float min, float max)
-{
-	return center < min ? 1 :
-	       center > max ? 2 :
-	       0;
-}
-
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -134,9 +126,15 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	if(sph.center.z - sph.radius > box.max.z) return false;
 
 	// Now find out where the sphere center lies in relation to all the sides
-	int xpos = SideOfBox(sph.center.x, box.min.x, box.max.x);
-	int ypos = SideOfBox(sph.center.y, box.min.y, box.max.y);
-	int zpos = SideOfBox(sph.center.z, box.min.z, box.max.z);
+	int xpos = sph.center.x < box.min.x ? 1 :
+	           sph.center.x > box.max.x ? 2 :
+	           0;
+	int ypos = sph.center.y < box.min.y ? 1 :
+	           sph.center.y > box.max.y ? 2 :
+	           0;
+	int zpos = sph.center.z < box.min.z ? 1 :
+	           sph.center.z > box.max.z ? 2 :
+	           0;
 
 	if(IsInsideBox(xpos, ypos, zpos)){
 		// sphere is inside the box
