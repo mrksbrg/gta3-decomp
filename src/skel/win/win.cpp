@@ -439,6 +439,31 @@ ShowStartUpError(const char *key)
 				MB_OK);
 }
 
+static void
+FindMemorySizes(void)
+{
+	MEMORYSTATUS memstats;
+	GlobalMemoryStatus(&memstats);
+	
+	_dwMemTotalPhys	   = memstats.dwTotalPhys;
+	_dwMemAvailPhys	   = memstats.dwAvailPhys;
+	_dwMemTotalVirtual = memstats.dwTotalVirtual;
+	_dwMemAvailVirtual = memstats.dwAvailVirtual;
+	
+	_GetVideoMemInfo(&_dwMemTotalVideo, &_dwMemAvailVideo);
+#ifdef FIX_BUGS
+	debug("Physical memory size %lu\n", _dwMemTotalPhys);
+	debug("Available physical memory %lu\n", _dwMemAvailPhys);
+	debug("Video memory size %lu\n", _dwMemTotalVideo);
+	debug("Available video memory %lu\n", _dwMemAvailVideo);
+#else
+	debug("Physical memory size %d\n", _dwMemTotalPhys);
+	debug("Available physical memory %d\n", _dwMemAvailPhys);
+	debug("Video memory size %d\n", _dwMemTotalVideo);
+	debug("Available video memory %d\n", _dwMemAvailVideo);
+#endif
+}
+
 RwBool
 psInitialize(void)
 {
@@ -531,26 +556,7 @@ psInitialize(void)
 		return FALSE;
 	}
 	
-	MEMORYSTATUS memstats;
-	GlobalMemoryStatus(&memstats);
-	
-	_dwMemTotalPhys	   = memstats.dwTotalPhys;
-	_dwMemAvailPhys	   = memstats.dwAvailPhys;
-	_dwMemTotalVirtual = memstats.dwTotalVirtual;
-	_dwMemAvailVirtual = memstats.dwAvailVirtual;
-	
-	_GetVideoMemInfo(&_dwMemTotalVideo, &_dwMemAvailVideo);
-#ifdef FIX_BUGS
-	debug("Physical memory size %lu\n", _dwMemTotalPhys);
-	debug("Available physical memory %lu\n", _dwMemAvailPhys);
-	debug("Video memory size %lu\n", _dwMemTotalVideo);
-	debug("Available video memory %lu\n", _dwMemAvailVideo);
-#else
-	debug("Physical memory size %d\n", _dwMemTotalPhys);
-	debug("Available physical memory %d\n", _dwMemAvailPhys);
-	debug("Video memory size %d\n", _dwMemTotalVideo);
-	debug("Available video memory %d\n", _dwMemAvailVideo);
-#endif
+	FindMemorySizes();
 	
 	if ( _dwMemAvailVideo < (12 * 1024 * 1024) /*12 MB*/ )
 	{
