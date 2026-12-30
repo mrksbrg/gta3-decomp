@@ -433,3 +433,4 @@ mac-431,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::Locat
 mac-432,src/control/Script5AngledArea.cpp,function CRunningScript::PlayerInAngledAreaCheckCommand,2026-12-30 16:48,96ca7b6ae6,9.58,2,2026-12-30 16:50,2272678651,10.0,kept
 mac-433,src/control/Script5AreaPlayer.cpp,function CRunningScript::PlayerInAreaCheckCommand,2026-12-30 16:51,e502b66219,9.66,2,2026-12-30 16:53,540d11d6e0,9.68,kept
 mac-434,src/control/Script5AreaChar.cpp,function CRunningScript::CharInAreaCheckCommand,2026-12-30 16:53,dee6890d54,9.63,3,2026-12-30 16:57,2013c5a869,9.68,kept
+mac-435,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 16:57,6af3b09b17,9.45,,,,,open
