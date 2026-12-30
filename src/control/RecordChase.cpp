@@ -43,6 +43,25 @@ WriteVector(int fid, const CVector &vec)
 	CFileMgr::Write(fid, gString, strlen(gString) - 1);
 }
 
+void CRecordDataForChase::WritePathOfCar(int fid2)
+{
+	for (int i = 0; i < CHASE_SCENE_FRAMES_IN_RECORDING; i++) {
+		// WTF? Was it ever used?
+#ifdef FIX_BUGS
+		CCarStateEachFrame* pState = pBaseMemForCar[CurrentCar];
+#else
+		CCarStateEachFrame* pState = (CCarStateEachFrame*)pChaseCars[CurrentCar];
+#endif
+		CVector right = CVector(pState->rightX, pState->rightY, pState->rightZ) / INT8_MAX;
+		CVector forward = CVector(pState->forwardX, pState->forwardY, pState->forwardZ) / INT8_MAX;
+		CVector up = CrossProduct(right, forward);
+		WriteVector(fid2, pState->pos);
+		WriteVector(fid2, right);
+		WriteVector(fid2, forward);
+		WriteVector(fid2, up);
+	}
+}
+
 void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 {
 	switch (Status) {
@@ -64,21 +83,7 @@ void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 		CFileMgr::SetDir("");
 		sprintf(gString, "car%d.max", CurrentCar);
 		int fid2 = CFileMgr::OpenFileForWriting(gString);
-		for (int i = 0; i < CHASE_SCENE_FRAMES_IN_RECORDING; i++) {
-			// WTF? Was it ever used?
-#ifdef FIX_BUGS
-			CCarStateEachFrame* pState = pBaseMemForCar[CurrentCar];
-#else
-			CCarStateEachFrame* pState = (CCarStateEachFrame*)pChaseCars[CurrentCar];
-#endif
-			CVector right = CVector(pState->rightX, pState->rightY, pState->rightZ) / INT8_MAX;
-			CVector forward = CVector(pState->forwardX, pState->forwardY, pState->forwardZ) / INT8_MAX;
-			CVector up = CrossProduct(right, forward);
-			WriteVector(fid2, pState->pos);
-			WriteVector(fid2, right);
-			WriteVector(fid2, forward);
-			WriteVector(fid2, up);
-		}
+		WritePathOfCar(fid2);
 		CFileMgr::CloseFile(fid2);
 	}
 	case STATE_PLAYBACK:

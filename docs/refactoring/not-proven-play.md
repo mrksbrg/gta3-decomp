@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1126 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1138 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -631,8 +631,11 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawBottomBar` in `FrontendBackground.cpp`, 1c6ae46855
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `GetIconOfPage` in `FrontendBackground.cpp`, 37ac1af786
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceMenuFade` in `FrontendBackground.cpp`, 4cad25c02c
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `DrawPageOfScreen` in `FrontendBackground.cpp`, 51c1fba568
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceFade` in `FrontendBackground.cpp`, 9ad23c7dca
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawHelpForButtons` in `FrontendBackground.cpp`, a518fdf541
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `SetColourOfTab` in `FrontendBackground.cpp`, aef73bb67e
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `IsOnOptionInUse` in `FrontendBackground.cpp`, e2f61ee601
 - risk 20: `CMenuManager::ProcessButtonPresses`, `RestoreDisplaySettings` in `FrontendButtons.cpp`, 064e9ac0c6
 - risk 20: `CMenuManager::ProcessButtonPresses`, `RestoreControls` in `FrontendButtons.cpp`, b74c41d853
 - risk 20: `CMenuManager::ProcessButtonPresses`, `DragSlider` in `FrontendButtons.cpp`, bf6d1c8c24
@@ -684,6 +687,8 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 0: `FindTextOfMouseButton` in `ControllerText.cpp`, b64f9d4c99
 - risk 0: `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, 3db07c851f
 - risk 0: `GetTextOfSpecialKey`, `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, ef6fd59d98
+- risk 0: `FindSpriteOfPageBefore` in `FrontendBackground.cpp`, 371449de50
+- risk 0: `FindSpriteOfThisPage` in `FrontendBackground.cpp`, 6e30642f76
 - risk 0: `HasPlainOptionSound`, `IsOneOf` in `FrontendButtons.cpp`, 6e55b76343
 - risk 0: `FindActionOnFoot`, `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, 98ec62ba2e
 - risk 0: `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, a7ee65a447
@@ -926,8 +931,11 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 2: `CVehicle::FlyPlane`, `FindLiftOfPlane` in `VehicleFlying.cpp`, acbb7943b5
 - risk 1: `FindPedalOfPlane`, `IsFastEnoughToFly` in `VehicleFlying.cpp`, 7207124297
 - risk 0: `IsOneOf`, `ShakeBySurface` in `CarUpdateWheels.cpp`, 17eb76af32
+- risk 0: `SetHandlingField`, `SetBodyField`, `SetSuspensionField`, `SetTransmissionField` in `HandlingMgr.cpp`, 69480c9faa
+- risk 0: `SetWheelField`, `SetTractionField` in `HandlingMgr.cpp`, b9b80d703a
 - risk 0: `CVehicle::UsesSiren` in `Vehicle.cpp`, 19911dea89
 - risk 0: `CVehicle::IsVehicleNormal` in `VehicleAccess.cpp`, 1660e6c3f8
+- risk 0: `IsProofAgainst`, `IsProofAgainstBlast`, `IsProofAgainstBullets` in `VehicleInflictDamage.cpp`, b98dfc219e
 
 ## 19. The radar
 
@@ -1000,7 +1008,9 @@ Get three to six stars, let the police helicopter find you with its light and sh
 - risk 27: `UpdateHeliOfMission`, `CHeli::UpdateHelis` in `HeliUpdate.cpp`, c7f0ca8cf7, compared only by eye
 - risk 20: `CHeli::ProcessControl`, `FindTarget` in `Heli.cpp`, 38e11f87e9
 - risk 16: `CHeli::ProcessControl`, `ChangeTargetOffset` in `Heli.cpp`, dac96be77f
+- risk 12: `FlyToNextDamPoint`, `FlyToNextPathPoint`, `FindTargetOnFlightAway` in `HeliCatalina.cpp`, a8c9cfdc34
 - risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
+- risk 0: `FindTargetOfCatalina`, `FindTargetOnFlightAway`, `LandOrTakeOff` in `HeliCatalina.cpp`, fb402b6ede
 
 ## 25. Glass
 
@@ -1258,8 +1268,11 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/FrontendBackground.cpp`, 1c6ae46855: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 37ac1af786: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendBackground.cpp`, 4cad25c02c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/FrontendBackground.cpp`, 51c1fba568: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/FrontendBackground.cpp`, 9ad23c7dca: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, a518fdf541: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, aef73bb67e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/FrontendBackground.cpp`, e2f61ee601: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 064e9ac0c6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, b74c41d853: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendControllerSetup.cpp`, 929d3232b8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1468,6 +1481,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/peds/PedInCar.cpp`, bf47eeed22: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedPhone.cpp`, ee4a3a0a95: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedProcess.cpp`, 002d0e13e5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedThreats.cpp`, 1a71e8ddcc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedThreats.cpp`, 6424f31ef4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, 9f82e80904: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameStart.cpp`, d9c1b7b5b6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1492,6 +1506,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/peds/PedChat.cpp`, 480e7de9c1: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/peds/PedChat.cpp`, b2cd9d3b4d: the same in every #if branch, also in those that the played build leaves out (oneof.py)
 - `src/peds/PedObjective.cpp`, 0005923351: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
+- `src/peds/PedObjectiveTarget.cpp`, 6edd0e6d4d: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/peds/PedWaitState.cpp`, 5b35eebf22: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/save/MemoryCard.cpp`, 82370e5dcb: the same in every #if branch, also in those that the played build leaves out (rowtable.py)
 - `src/skel/win/winMessages.cpp`, 4990be79aa: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)

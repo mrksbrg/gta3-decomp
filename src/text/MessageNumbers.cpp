@@ -71,10 +71,21 @@ FormatTextWithNumbers(wchar *str, const CTextNumbers &numbers)
 	CMessages::GetWideStringLength(outstr);
 }
 
-void
-CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+static int32
+FindFreeBigMessage(uint16 style)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	int32 i = 0;
+
+	while (i < 4 && CMessages::BIGMessages[style].m_Stack[i].m_pText != nil)
+		i++;
+
+	return i;
+}
+
+void
+CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, const CBriefNumbers &numbers)
+{
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
 	uint16 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
@@ -82,57 +93,54 @@ CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, 
 
 	if (i >= NUMBRIEFMESSAGES) return;
 
-	FillMessage(BriefMessages[i], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
+	FillMessage(BriefMessages[i], { str, time, flag, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
 	if (i == 0)
 		RememberFirstMessage();
 }
 
 void 
-CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
-	FillMessage(BriefMessages[0], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
-	AddToPreviousBriefArray(str, { n1, n2, n3, n4, n5, n6 }, nil);
+	FillMessage(BriefMessages[0], { str, time, flag, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
+	AddToPreviousBriefArray(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 }, nil);
 }
 
 void
-CMessages::AddMessageSoonWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddMessageSoonWithNumber(wchar *str, uint32 time, uint16 flag, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
 	if (BriefMessages[0].m_pText != nil) {
 		for (int32 i = NUMBRIEFMESSAGES-1; i > 1; i--)
 			BriefMessages[i] = BriefMessages[i-1];
 
-		FillMessage(BriefMessages[1], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
+		FillMessage(BriefMessages[1], { str, time, flag, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
 	} else {
-		FillMessage(BriefMessages[0], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
-		AddToPreviousBriefArray(str, { n1, n2, n3, n4, n5, n6 }, nil);
+		FillMessage(BriefMessages[0], { str, time, flag, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
+		AddToPreviousBriefArray(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 }, nil);
 	}
 }
 
 void
-CMessages::AddBigMessageWithNumber(wchar *str, uint32 time, uint16 style, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddBigMessageWithNumber(wchar *str, uint32 time, uint16 style, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
-	FillMessage(BIGMessages[style].m_Stack[0], { str, time, 0, n1, n2, n3, n4, n5, n6, nil });
+	FillMessage(BIGMessages[style].m_Stack[0], { str, time, 0, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
 }
 
 void
-CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
-	int32 i = 0;
-
-	while (i < 4 && BIGMessages[style].m_Stack[i].m_pText != nil)
-		i++;
+	int32 i = FindFreeBigMessage(style);
 
 	if (i >= 4) return;
 
-	FillMessage(BIGMessages[style].m_Stack[i], { str, time, 0, n1, n2, n3, n4, n5, n6, nil });
+	FillMessage(BIGMessages[style].m_Stack[i], { str, time, 0, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
 }
 
 static void
