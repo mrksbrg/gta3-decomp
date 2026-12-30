@@ -89,6 +89,13 @@ DecideByVehicleNearChar(CPed* pPed, int32 command, bool &result)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -123,8 +130,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
-				Z - dZ <= pos.z &&
-				Z + dZ >= pos.z;
+				IsWithinHeight(pos, Z, dZ);
 		}
 		else {
 			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
