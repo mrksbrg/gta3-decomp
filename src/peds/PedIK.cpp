@@ -175,17 +175,10 @@ CPedIK::GetWorldMatrix(RwFrame *source, RwMatrix *destination)
 	return destination;
 }
 
-// The smallest and the largest angle that a limb can turn to
-struct AngleRange
-{
-	float min;
-	float max;
-};
-
 static bool
-IsOutOfRange(float angle, const AngleRange &range)
+IsOutOfRange(float angle, float min, float max)
 {
-	return angle > range.max || angle < range.min;
+	return angle > max || angle < min;
 }
 
 static void
@@ -212,7 +205,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 		result = ANGLES_SET_EXACTLY;
 	}
 
-	if (IsOutOfRange(limb.yaw, { moveInfo.minYaw, moveInfo.maxYaw })) {
+	if (IsOutOfRange(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw)) {
 		limb.yaw = Clamp(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw);
 		result = ANGLES_SET_TO_MAX;
 	}
@@ -226,7 +219,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 	else
 		result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
 
-	if (IsOutOfRange(limb.pitch, { moveInfo.minPitch, moveInfo.maxPitch })) {
+	if (IsOutOfRange(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch)) {
 		limb.pitch = Clamp(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch);
 		result = ANGLES_SET_TO_MAX;
 	}
