@@ -83,6 +83,25 @@ SteerToPlayerOrPoint(CVehicle* pVehicle, const CarControls &controls)
 	}
 }
 
+static void
+SteerToOtherCar(CVehicle* pVehicle, const CarControls &controls)
+{
+	switch (pVehicle->AutoPilot.m_nCarMission) {
+	case MISSION_RAMCAR_CLOSE:
+		CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(pVehicle, pVehicle->AutoPilot.m_pTargetCar, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
+		return;
+	case MISSION_BLOCKCAR_CLOSE:
+		CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
+		return;
+	case MISSION_BLOCKCAR_HANDBRAKESTOP:
+		CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
+		return;
+	default:
+		SteerToPlayerOrPoint(pVehicle, controls);
+		break;
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarControls &controls)
 {
 	for (const tPathMission &row : aPathMissions) {
@@ -106,17 +125,8 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarCo
 		*controls.pHandbrake = true;
 		*controls.pBrake = 0.5f;
 		return;
-	case MISSION_RAMCAR_CLOSE:
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, pVehicle->AutoPilot.m_pTargetCar, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
-		return;
-	case MISSION_BLOCKCAR_CLOSE:
-		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
-		return;
-	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
-		return;
 	default:
-		SteerToPlayerOrPoint(pVehicle, controls);
+		SteerToOtherCar(pVehicle, controls);
 		break;
 	}
 }
