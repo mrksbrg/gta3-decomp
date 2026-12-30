@@ -244,7 +244,7 @@ PrepareCamForPlayerOnFoot(CCamera *camera, int16 newMode)
 }
 
 static void
-PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
+PrepareCamForVehicle(CCamera *camera, int16 newMode, bool &switchFromFixed)
 {
 	switch(newMode){
 	case CCam::MODE_BEHINDCAR:
@@ -263,6 +263,20 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
 		break;
 
+	case CCam::MODE_CAM_ON_A_STRING:
+		FollowVehicle(camera, switchFromFixed);
+		break;
+
+	default:
+		PrepareCamForPlayerOnFoot(camera, newMode);
+		break;
+	}
+}
+
+static void
+PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
+{
+	switch(newMode){
 	case CCam::MODE_SYPHON:
 #ifdef PS2_CAM_TRANSITION
 		camera->Cams[camera->ActiveCam].Beta = camera->Cams[(camera->ActiveCam+1)%2].Beta;
@@ -270,10 +284,6 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 #endif
 		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
 		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
-		break;
-
-	case CCam::MODE_CAM_ON_A_STRING:
-		FollowVehicle(camera, switchFromFixed);
 		break;
 
 	case CCam::MODE_PED_DEAD_BABY:
@@ -299,7 +309,7 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
 		break;
 	default:
-		PrepareCamForPlayerOnFoot(camera, newMode);
+		PrepareCamForVehicle(camera, newMode, switchFromFixed);
 		break;
 	}
 }
