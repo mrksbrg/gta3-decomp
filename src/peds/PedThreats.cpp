@@ -297,13 +297,19 @@ NoticesDeadPed(CPed *ped, int fearFlags, const CVector &ourPos, CPed *&deadPed)
 		&& (deadPed = ped->CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos);
 }
 
+static bool
+IsFrightenedByExplosion(CPed *ped, int fearFlags, CVector2D &explosionPos)
+{
+	return fearFlags & PED_FLAG_EXPLOSION && ped->CheckForExplosions(explosionPos);
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
 	int fearFlags = m_fearFlags;
 	CVector ourPos = GetPosition();
 	CVector2D explosionPos = GetPosition();
-	if (fearFlags & PED_FLAG_EXPLOSION && CheckForExplosions(explosionPos)) {
+	if (IsFrightenedByExplosion(this, fearFlags, explosionPos)) {
 		m_eventOrThreat = explosionPos;
 		return PED_FLAG_EXPLOSION;
 	}
