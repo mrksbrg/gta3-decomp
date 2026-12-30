@@ -269,10 +269,16 @@ TriggerSaveZone_QuitMenu(CMenuMultiChoiceTriggered *widget)
 }
 
 static void
-ShowAlreadyFormatted(void)
+SetTextOfMessage(wchar *text)
 {
 	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(TheText.Get("FES_AFO"), X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	MenuSaveZoneMSG_1.AddText(text, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+}
+
+static void
+ShowAlreadyFormatted(void)
+{
+	SetTextOfMessage(TheText.Get("FES_AFO"));
 	
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(5.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
@@ -284,8 +290,7 @@ ShowAlreadyFormatted(void)
 static void
 ShowCardError(void)
 {
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(TheMemoryCard.GetErrorMessage(), X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	SetTextOfMessage(TheMemoryCard.GetErrorMessage());
 	
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
@@ -297,8 +302,7 @@ ShowCardError(void)
 static void
 ShowError(wchar *error)
 {
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	SetTextOfMessage(error);
 	
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(20.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
@@ -466,8 +470,7 @@ ShowSaveError(void)
 	
 	if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
 	
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	SetTextOfMessage(error);
 	
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(120.0f), YF(30.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
