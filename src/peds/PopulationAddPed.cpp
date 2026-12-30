@@ -126,6 +126,16 @@ AddPedWithJob(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 }
 
 static CPed*
+AddArmedPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
+{
+	CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
+	PlacePed(ped, coors);
+
+	GiveGangWeapon(ped, pedType);
+	return ped;
+}
+
+static CPed*
 AddGangPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 {
 	switch (pedType) {
@@ -138,13 +148,7 @@ AddGangPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 		case PEDTYPE_GANG7:
 		case PEDTYPE_GANG8:
 		case PEDTYPE_GANG9:
-		{
-			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			PlacePed(ped, coors);
-
-			GiveGangWeapon(ped, pedType);
-			return ped;
-		}
+			return AddArmedPed(pedType, miOrCopType, coors);
 		default:
 			return AddPedWithJob(pedType, miOrCopType, coors);
 	}
