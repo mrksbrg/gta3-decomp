@@ -28,26 +28,22 @@ TargetPathNode(CHeli *heli, CVector &target)
 		heli->m_pathState++;
 }
 
-static void
-FlyToNextDamPoint(CHeli *heli, const CVector &target)
+// A part of a path, and how the helicopter flies on at its end
+struct PartOfPath
 {
-	if((target - heli->GetPosition()).Magnitude() < 9.0f){
-		PathPoint++;
-		if(PathPoint >= 6){
-			heli->m_pathState = 10;
-			PathPoint = 0;
-		}
-	}
-}
+	int numPoints;
+	int nextPathState;
+	int nextPathPoint;
+};
 
 static void
-FlyToNextPathPoint(CHeli *heli, const CVector &target, int numPoints, int firstDamPoint)
+FlyToNextPathPoint(CHeli *heli, const CVector &target, const PartOfPath &part)
 {
 	if((target - heli->GetPosition()).Magnitude() < 9.0f){
 		PathPoint++;
-		if(PathPoint >= numPoints){
-			heli->m_pathState = 9;
-			PathPoint = firstDamPoint;
+		if(PathPoint >= part.numPoints){
+			heli->m_pathState = part.nextPathState;
+			PathPoint = part.nextPathPoint;
 		}
 	}
 }
@@ -85,20 +81,20 @@ FindTargetOnFlightAway(CHeli *heli, CVector &target)
 		target.x = DamPathX[PathPoint];
 		target.y = DamPathY[PathPoint];
 		target.z = DamPathZ[PathPoint];
-		FlyToNextDamPoint(heli, target);
+		FlyToNextPathPoint(heli, target, { 6, 10, 0 });
 		break;
 	case 10:
 		target.x = ShortPathX[PathPoint];
 		target.y = ShortPathY[PathPoint];
 		target.z = ShortPathZ[PathPoint];
-		FlyToNextPathPoint(heli, target, 3, 1);
+		FlyToNextPathPoint(heli, target, { 3, 9, 1 });
 		break;
 	// how do we get here?
 	case 11:
 		target.x = LongPathX[PathPoint];
 		target.y = LongPathY[PathPoint];
 		target.z = LongPathZ[PathPoint];
-		FlyToNextPathPoint(heli, target, 7, 0);
+		FlyToNextPathPoint(heli, target, { 7, 9, 0 });
 		break;
 
 
