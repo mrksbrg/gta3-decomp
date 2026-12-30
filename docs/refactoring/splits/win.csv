@@ -15,3 +15,4 @@ src/core/FrontendPs2State.cpp,src/core/Frontend_PS2.cpp,28017f83e5
 src/core/FrontendPs2Buttons.cpp,src/core/FrontendPs2Input.cpp,bd5b8bbfa0
 src/core/FrontendPs2Pages.cpp,src/core/FrontendPs2Input.cpp,d2f5e272de
 src/core/FrontendPs2Sounds.h,src/core/FrontendPs2Input.cpp,d2f5e272de
+src/core/FrontendPs2Options.cpp,src/core/FrontendPs2Input.cpp,d0843d5000

@@ -673,3 +673,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 		|| pActiveMenuPage == &MenuPageSaveZone_SaveSlots
 		|| pActiveMenuPage == &MenuPageSaveZone_SaveGame`, and that is not certainly of its type"
 2026-12-30,,S,CMenuManager::ProcessDPadLeftJustDown,src/core/FrontendPs2Input.cpp src/core/FrontendPs2Pages.cpp src/core/FrontendPs2Sounds.h,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,S,CMenuManager::ProcessDPadUpJustDown,src/core/FrontendPs2Input.cpp src/core/FrontendPs2Options.cpp,identical,19.44.35215,d06a7ceb3560,
