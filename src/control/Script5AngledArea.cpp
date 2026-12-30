@@ -27,6 +27,33 @@ SwapHeightsIfReversed(float &infZ, float &supZ)
 	}
 }
 
+struct AngledAreaPlace
+{
+	float X;
+	float Y;
+	float z;
+	float side1X;
+	float side1Y;
+	float side1Length;
+	float side2X;
+	float side2Y;
+	float side2Length;
+};
+
+static bool
+IsInsideAngledArea(bool b3D, const AngledAreaPlace &place, const float &infZ, const float &supZ)
+{
+	float positionAlongSide1 = place.X * place.side1X / place.side1Length + place.Y * place.side1Y / place.side1Length;
+	bool in_area = false;
+	if (positionAlongSide1 >= 0.0f && positionAlongSide1 <= place.side1Length) {
+		float positionAlongSide2 = place.X * place.side2X / place.side2Length + place.Y * place.side2Y / place.side2Length;
+		if (positionAlongSide2 >= 0.0f && positionAlongSide2 <= place.side2Length) {
+			in_area = !b3D || place.z >= infZ && place.z <= supZ;
+		}
+	}
+	return in_area;
+}
+
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -71,14 +98,7 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 		result = false;
 		float X = pos.x - infX;
 		float Y = pos.y - infY;
-		float positionAlongSide1 = X * side1X / side1Length + Y * side1Y / side1Length;
-		bool in_area = false;
-		if (positionAlongSide1 >= 0.0f && positionAlongSide1 <= side1Length) {
-			float positionAlongSide2 = X * side2X / side2Length + Y * side2Y / side2Length;
-			if (positionAlongSide2 >= 0.0f && positionAlongSide2 <= side2Length) {
-				in_area = !b3D || pos.z >= infZ && pos.z <= supZ;
-			}
-		}
+		bool in_area = IsInsideAngledArea(b3D, { X, Y, pos.z, side1X, side1Y, side1Length, side2X, side2Y, side2Length }, infZ, supZ);
 
 		if (in_area) {
 			JudgePlayerInAngledAreaCommand(command, pPlayerInfo, result);
