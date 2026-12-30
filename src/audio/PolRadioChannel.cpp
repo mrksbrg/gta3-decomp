@@ -261,6 +261,18 @@ ServiceMissionAudio(cAudioManager *manager, uint8 &bMissionAudioPhysicalPlayingS
 	return false;
 }
 
+static void
+ResumePoliceRadio(bool8 wasPaused, uint8 playingStatus, uint32 freq)
+{
+#ifdef GTA_PS2
+	if (wasPaused)
+		SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq);
+#else
+	if (wasPaused && IsMissionAudioPlaying(playingStatus))
+		SampleManager.PauseStream(FALSE, 1);
+#endif
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -279,13 +291,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		return;
 	}
 
-#ifdef GTA_PS2
-	if (m_bWasPaused)
-		SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, PoliceChannelFreq);
-#else
-	if (m_bWasPaused && IsMissionAudioPlaying(bMissionAudioPhysicalPlayingStatus))
-		SampleManager.PauseStream(FALSE, 1);
-#endif
+	ResumePoliceRadio(m_bWasPaused, bMissionAudioPhysicalPlayingStatus, PoliceChannelFreq);
 	if (m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
 	if (cWait) {
 #ifdef FIX_BUGS
