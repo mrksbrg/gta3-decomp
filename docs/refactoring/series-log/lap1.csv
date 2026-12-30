@@ -290,3 +290,4 @@ lap1-284,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 10:59,56
 lap1-285,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 11:01,efb5357bea,7.68,0,2026-12-30 11:02,90a1c1ff86,7.68,undone
 lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,2,2026-12-30 11:12,adc99b7200,7.57,kept
 lap1-287,src/core/FrontendButtons.cpp,function DragSlider,2026-12-30 11:14,80b8d0b370,8.01,1,2026-12-30 11:15,eeb2d416da,8.01,undone
+lap1-288,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 11:19,5cf4fe5882,7.32,,,,,open
