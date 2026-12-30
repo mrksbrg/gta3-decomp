@@ -15,6 +15,14 @@ char *trim(char *s) {
 #endif
 
 #ifndef _WIN32
+static void
+WarnIfTooLong(char const* path, size_t l, char* out, size_t rl)
+{
+    if (rl > l + 2) {
+        printf("\n\ncasepath: Corrected path length is longer then original+2:\n\tOriginal: %s (%zu chars)\n\tCorrected: %s (%zu chars)\n\n", path, l, out, rl);
+    }
+}
+
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -124,9 +132,7 @@ char* casepath(char const* path, bool checkPathFirst)
         out[rl] = '\0';
     }
 
-    if (rl > l + 2) {
-        printf("\n\ncasepath: Corrected path length is longer then original+2:\n\tOriginal: %s (%zu chars)\n\tCorrected: %s (%zu chars)\n\n", path, l, out, rl);
-    }
+    WarnIfTooLong(path, l, out, rl);
     return out;
 }
 #endif
