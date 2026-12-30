@@ -2423,3 +2423,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:319 is outside functions and no plain declaration: struct tMissingBinding
 2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: AddRainOnTriangle is new; CAutomobile::PreRender differs
+2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-30,,E,SmokeFromExhaust,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -354,6 +354,17 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 }
 
 static void
+AddFumesOfTwoPipes(int n, const CVector &pos1, const CVector &pos2, const CVector &dir)
+{
+	int i;
+
+	for(i = 0; i <= n; i++){
+		CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+		CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
+	}
+}
+
+static void
 SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 {
 	int i, n;
@@ -376,10 +387,7 @@ SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 
 		n = 4.0f*car->m_fGasPedal;
 		if(dblExhaust)
-			for(i = 0; i <= n; i++){
-				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
-				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
-			}
+			AddFumesOfTwoPipes(n, pos1, pos2, dir);
 		else
 			for(i = 0; i <= n; i++)
 				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
