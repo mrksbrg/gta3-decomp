@@ -365,3 +365,5 @@ src/vehicles/HeliSpawn.h,src/vehicles/HeliUpdate.cpp,f223df10e2
 src/control/RestartFind.cpp,src/control/Restart.cpp,ec75772a6a
 src/core/FileLoaderVehicles.cpp,src/core/FileLoaderObjects.cpp,ab5a020d2c
 src/core/FileLoaderPaths.cpp,src/core/FileLoaderVehicles.cpp,1e90b49c98
+src/core/PoolsMissionVehicles.cpp,src/core/PoolsSaveVehicles.cpp,11c1ce3c00
+src/core/PoolsMissionVehicles.h,src/core/PoolsSaveVehicles.cpp,11c1ce3c00
