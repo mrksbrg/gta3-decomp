@@ -101,12 +101,18 @@ JudgeIfInArea(bool in_area, CPed* pPed, int32 command, bool &result)
 		DecideByVehicleNearCar(pPed, command, result);
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 6 : 5);
+}
+
 void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCollectiveCarCommand(command);
-	CollectParameters(pIp, b3D ? 6 : 5);
+	CollectAreaParameters(this, pIp, b3D);
 	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
 	X = pTarget->GetPosition().x;
