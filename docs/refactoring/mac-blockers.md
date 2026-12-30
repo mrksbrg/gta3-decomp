@@ -14,6 +14,9 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 
 ## Tools
 
+- **A field with an enum type on a Mac (30 December).** `is_enum()` in `replayed.py` asks `git grep -E` for `\s` and `\b`, which git on macOS
+  doesn't know, so no enum is ever found and a new struct with such a field is refused ("no plain declaration: struct"). Seen with
+  `ChooseNextSetting` in `ControllerSettingOrder.cpp`, Recipe A, 9.68 to 10. `[[:space:]]` and `([^A-Za-z0-9_]|$)` find the enum here.
 - **`identical.py` on a Mac.** `Compiler` reads the compiler and its flags from the Visual Studio build log
   (`re3.tlog/CL.command.1.tlog`), preprocesses with `cl.exe` and compares COFF object files. For `glfw.cpp`, `crossplatform.cpp`,
   `custompipes_gl.cpp` and `CdStream_posix.cpp` it would need: the commands of the Mac build instead, `clang -E` for the text, a
