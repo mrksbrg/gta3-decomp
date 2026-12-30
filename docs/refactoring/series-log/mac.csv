@@ -350,3 +350,4 @@ mac-348,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:27,6
 mac-349,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:06,551da37203,9.66,1,2026-12-30 10:07,97ae73575c,9.68,kept
 mac-350,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:07,88ce4a7372,9.51,2,2026-12-30 10:09,b514fd2eaa,9.53,kept
 mac-351,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:09,dfedb20a13,9.66,2,2026-12-30 10:11,ef32942095,10.0,kept
+mac-352,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:11,f055587588,9.53,,,,,open
