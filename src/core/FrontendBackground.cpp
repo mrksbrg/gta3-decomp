@@ -587,26 +587,10 @@ DrawPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
 		menuManager->m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - menuManager->m_nMenuFadeAlpha));
 }
 
-void
-CMenuManager::DrawFrontEndNormal()
+static void
+FindSpriteOfThisPage(CMenuManager *menuManager, eMenuSprites &currentSprite, eMenuSprites &previousSprite)
 {
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-
-	LoadSplash(nil);
-	
-	eMenuSprites previousSprite;
-	if (m_nMenuFadeAlpha < 255) {
-		FindSpriteOfPageBefore(this, previousSprite);
-		DrawPageBefore(this, previousSprite);
-	}
-
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-
-	eMenuSprites currentSprite = MENUSPRITE_MAINMENU; // actually uninitialized
-	switch (m_nCurrScreen) {
+	switch (menuManager->m_nCurrScreen) {
 		case MENUPAGE_STATS:
 		case MENUPAGE_START_MENU:
 		case MENUPAGE_PAUSE_MENU:
@@ -644,13 +628,35 @@ CMenuManager::DrawFrontEndNormal()
 			break;
 #ifdef CUSTOM_FRONTEND_OPTIONS
 		default:
-			CCustomScreenLayout *custom = aScreens[m_nCurrScreen].layout;
+			CCustomScreenLayout *custom = aScreens[menuManager->m_nCurrScreen].layout;
 			if (custom) {
 				previousSprite = custom->sprite;
 			}
 			break;
 #endif
 	}
+}
+
+void
+CMenuManager::DrawFrontEndNormal()
+{
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+
+	LoadSplash(nil);
+	
+	eMenuSprites previousSprite;
+	if (m_nMenuFadeAlpha < 255) {
+		FindSpriteOfPageBefore(this, previousSprite);
+		DrawPageBefore(this, previousSprite);
+	}
+
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+
+	eMenuSprites currentSprite = MENUSPRITE_MAINMENU; // actually uninitialized
+	FindSpriteOfThisPage(this, currentSprite, previousSprite);
 
 	DrawCurrentPage(this, currentSprite);
 
