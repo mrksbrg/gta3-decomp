@@ -97,7 +97,7 @@ IsSelectedColumn(CMenuManager *menu, int8 column)
 }
 
 static int
-FindActionOnFoot(int optionIdx, int controllerAction)
+FindFixedActionOnFoot(int optionIdx, int &controllerAction)
 {
 	switch (optionIdx) {
 		case 0:
@@ -155,18 +155,6 @@ FindActionOnFoot(int optionIdx, int controllerAction)
 		case 22:
 			controllerAction = PED_LOOKBEHIND;
 			break;
-		case 23:
-			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
-				controllerAction = -1;
-			else
-				controllerAction = PED_1RST_PERSON_LOOK_LEFT;
-			break;
-		case 24:
-			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
-				controllerAction = -1;
-			else
-				controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
-			break;
 		case 25:
 			controllerAction = PED_1RST_PERSON_LOOK_UP;
 			break;
@@ -184,6 +172,28 @@ FindActionOnFoot(int optionIdx, int controllerAction)
 			break;
 		default:
 			break;
+	}
+	return controllerAction;
+}
+
+static int
+FindActionOnFoot(int optionIdx, int controllerAction)
+{
+	switch (optionIdx) {
+		case 23:
+			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
+				controllerAction = -1;
+			else
+				controllerAction = PED_1RST_PERSON_LOOK_LEFT;
+			break;
+		case 24:
+			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
+				controllerAction = -1;
+			else
+				controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
+			break;
+		default:
+			return FindFixedActionOnFoot(optionIdx, controllerAction);
 	}
 	return controllerAction;
 }
