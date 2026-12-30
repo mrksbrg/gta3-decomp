@@ -46,11 +46,11 @@ IsFadingWithDistance(const tFadeDistance &distance)
 }
 
 static float
-FindFadeOfShadow(float fDistToCam, float fDrawDistance)
+FindFadeOfShadow(const tFadeDistance &distance)
 {
 	//fDistToCam == 0             -> 4
 	//fDistToCam == fDrawDistance -> 0
-	return 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))));
+	return 1.0f - (4.0f / distance.fDrawDistance) * (distance.fDistToCam - (distance.fDrawDistance*(1.0f-(1.0f/4.0f))));
 }
 
 static void
@@ -129,7 +129,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 	if ( IsFadingWithDistance({ fDistToCam, fDrawDistance }) )
 	{
-		float fMult = FindFadeOfShadow(fDistToCam, fDrawDistance);
+		float fMult = FindFadeOfShadow({ fDistToCam, fDrawDistance });
 
 		nIntensity = (int32)(nIntensity * fMult);
 		nRed       = (int32)(nRed       * fMult);
