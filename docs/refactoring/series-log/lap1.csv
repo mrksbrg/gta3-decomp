@@ -324,3 +324,4 @@ lap1-318,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:21,3f6433b795,
 lap1-319,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 20:49,54bd613de0,4.56,17,2026-12-30 21:24,2314a123c7,4.71,kept
 lap1-320,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 21:31,3077111a4e,9.23,3,2026-12-30 21:55,5185ce7c00,9.68,kept
 lap1-321,src/core/GameTidyModels.cpp,function MoveRwObjectMemory,2026-12-30 22:03,ef1b3a1a53,8.71,2,2026-12-30 22:05,2f79de645f,8.84,kept
+lap1-322,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 22:06,03cbcff1ce,8.83,,,,,open
