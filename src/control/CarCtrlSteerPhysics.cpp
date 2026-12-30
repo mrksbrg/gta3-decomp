@@ -41,7 +41,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 			row.setPedals(accel, brake, handbrake);
 			EndTempActionWhenTimeIsOver(pVehicle);
 			pVehicle->m_fSteerAngle = swerve;
-			ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
+			ApplyPedalsAndHandbrake(pVehicle, { accel, brake, handbrake });
 			return;
 		}
 	}
@@ -81,5 +81,5 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	}
 	pVehicle->m_fSteerAngle = swerve;
-	ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
+	ApplyPedalsAndHandbrake(pVehicle, { accel, brake, handbrake });
 }
