@@ -47,7 +47,7 @@ CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 	if (!(sequence->type & CAnimBlendSequence::KF_ROT))
 		return looped;
 
-	rot.Slerp(kfB->rotation, kfA->rotation, theta, invSin, t);
+	rot.Slerp(kfB->rotation, kfA->rotation, { theta, invSin, t });
 	rot.Scale(blend);
 
 	return looped;
