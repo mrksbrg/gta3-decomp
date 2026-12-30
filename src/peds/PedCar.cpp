@@ -374,6 +374,12 @@ IsBetterThanOwnCar(CPed *ped, CVehicle *veh, int bestPriceYet)
 	return veh != ped->m_pMyVehicle && bestPriceYet < veh->pHandling->nMonetaryValue;
 }
 
+static bool
+IsTooBusyToLookAtCars(CPed *ped)
+{
+	return !ped->IsPedInControl() && ped->m_nPedState != PED_DRIVING;
+}
+
 void
 CPed::LookForSexyCars(void)
 {
@@ -383,7 +389,7 @@ CPed::LookForSexyCars(void)
 	int bestPriceYet = 0;
 	int16 lastVehicle;
 
-	if (!IsPedInControl() && m_nPedState != PED_DRIVING)
+	if (IsTooBusyToLookAtCars(this))
 		return;
 
 	if (m_lookTimer < CTimer::GetTimeInMilliseconds()) {
