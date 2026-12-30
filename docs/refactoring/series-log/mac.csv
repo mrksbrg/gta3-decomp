@@ -397,4 +397,4 @@ mac-395,src/control/Script5LocatePlayerNearCar.cpp,function CRunningScript::Loca
 mac-396,src/control/Script5Locate.cpp,function CRunningScript::LocatePlayerCommand,2026-12-30 14:38,91e3ef66b7,9.35,0,2026-12-30 14:38,60fad6d2cc,9.35,undone
 mac-397,src/control/Script5LocateChar.cpp,function CRunningScript::LocateCharCommand,2026-12-30 14:38,dfc5e5a612,9.29,0,2026-12-30 14:38,7bc54e98d1,9.29,undone
 mac-398,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::LocateCharCharCommand,2026-12-30 14:39,7969ec4e82,9.44,0,2026-12-30 14:39,c83829c626,9.44,undone
-mac-399,src/control/Script5LocatePlayerNearChar.cpp,function CRunningScript::LocatePlayerCharCommand,2026-12-30 14:39,58802a748f,9.47,,,,,open
+mac-399,src/control/Script5LocatePlayerNearChar.cpp,function CRunningScript::LocatePlayerCharCommand,2026-12-30 14:39,58802a748f,9.47,0,2026-12-30 14:39,f195fa5e9f,9.47,undone
