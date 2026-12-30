@@ -253,4 +253,4 @@ win-590,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 07:3
 win-591,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 07:39,a3547339a5,6.59,0,2026-12-30 07:41,7d7ad3b1e9,6.59,undone
 win-592,src/core/PadCheats.cpp,smell Complex Method,2026-12-30 07:42,b8fc4691fd,8.46,2,2026-12-30 08:05,3699ef89bb,8.77,kept
 win-600,src/control/PickupText.cpp,smell Complex Method,2026-12-30 08:05,afd659e662,8.27,0,2026-12-30 08:07,3292af2ad3,8.27,undone
-win-680,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-30 10:10,a7cf581bbf,6.9,,,,,open
+win-680,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-30 10:10,a7cf581bbf,6.9,3,2026-12-30 10:14,828c42cf8c,7.69,kept
