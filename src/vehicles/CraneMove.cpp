@@ -90,13 +90,19 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 	return bAngleMovementFinished;
 }
 
-static void
-MoveHookOffset(CCrane *crane, float fHookOffsetDelta, float fHookOffsetChangeThisFrame)
+struct HookOffsetMove
 {
-	if (fHookOffsetDelta < 0.0f)
-		crane->m_fHookOffset -= fHookOffsetChangeThisFrame;
+	float fHookOffsetDelta;
+	float fHookOffsetChangeThisFrame;
+};
+
+static void
+MoveHookOffset(CCrane *crane, const HookOffsetMove &move)
+{
+	if (move.fHookOffsetDelta < 0.0f)
+		crane->m_fHookOffset -= move.fHookOffsetChangeThisFrame;
 	else
-		crane->m_fHookOffset += fHookOffsetChangeThisFrame;
+		crane->m_fHookOffset += move.fHookOffsetChangeThisFrame;
 }
 
 bool CCrane::GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier)
@@ -109,7 +115,7 @@ bool CCrane::GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier)
 		m_fHookOffset = target.fDistanceToTarget;
 		bOffsetMovementFinished = true;
 	} else {
-		MoveHookOffset(this, fHookOffsetDelta, fHookOffsetChangeThisFrame);
+		MoveHookOffset(this, { fHookOffsetDelta, fHookOffsetChangeThisFrame });
 		bOffsetMovementFinished = false;
 	}
 	bHeightMovementFinished = GoTowardsHeightTarget(target.fTargetHeight, fSpeedMultiplier);
