@@ -2,7 +2,8 @@
 
 **30 December, 16:20: nine rows of `backlog.csv` stop `backlog.with_splits()`.** The rows of `sampman_milesChannels.cpp` and the eight other
 files split from `sampman_miles.cpp` (new since 7a46baf14) have the file name as their task, not a number such as `G190a`. `with_splits()` then finds no
-parent and stops with `StopIteration`. It only shows on a branch that has the nine files, so not on campaign/win-01 itself. With `G190a` to `G190i` it should work again.
+parent and stops with `StopIteration`. It only shows on a branch that has the nine files, so not on campaign/win-01 itself. They need `G190a` to `G190i`
+and a number in the column `loc` too, which is empty: with the numbers alone it stops one step later (`ValueError`).
 
 **30 December, 16:15: finished steps in files that went back to lane lap2.** Lane mac made these after dd2f3553f and before the files went back.
 Please leave the three files alone until they have been played; lane mac starts no new step in them:
