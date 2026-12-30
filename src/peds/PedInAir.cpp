@@ -162,6 +162,15 @@ SetOffsetAcrossForce(CVector &offsetToCheck, const CVector &forceDir)
 }
 
 static void
+ThrowOffBuilding(CPed *ped, CVector &offsetToCheck, CVector &forceDir)
+{
+	offsetToCheck.z = 1.0f;
+	forceDir = 4.0f * offsetToCheck;
+	forceDir.z = 4.0f;
+	ped->ApplyMoveForce(forceDir);
+}
+
+static void
 BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
 	CVector offsetToCheck;
@@ -199,10 +208,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 	if (obstacleForFlyingZ < obstacleForFlyingOtherDirZ) {
 		offsetToCheck *= -1.0f;
 	}
-	offsetToCheck.z = 1.0f;
-	forceDir = 4.0f * offsetToCheck;
-	forceDir.z = 4.0f;
-	ped->ApplyMoveForce(forceDir);
+	ThrowOffBuilding(ped, offsetToCheck, forceDir);
 
 	// What was that for?? It pushes player inside of collision sometimes and kills him.
 #ifdef FIX_BUGS
