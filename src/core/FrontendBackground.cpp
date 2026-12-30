@@ -568,7 +568,7 @@ FindSpriteOfPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
 			CCustomScreenLayout *custom = aScreens[menuManager->m_nPrevScreen].layout;
 			if (custom) {
 				previousSprite = custom->sprite;
-				break;
+				return;
 			}
 			if (!custom)
 #endif
