@@ -108,6 +108,28 @@ ProcessSphereInsideBox(const CColSphere &sph, const CColBox &box, CColPoint &poi
 	return false;
 }
 
+// On which side of a box the center of a sphere lies, for each axis
+struct SidesOfBox
+{
+	int xpos;
+	int ypos;
+	int zpos;
+};
+
+static void
+FindClosestPointOnBox(const CColSphere &sph, const CColBox &box, const SidesOfBox &sides, CVector &p)
+{
+	p.x = sides.xpos == 1 ? box.min.x :
+	      sides.xpos == 2 ? box.max.x :
+	      sph.center.x;
+	p.y = sides.ypos == 1 ? box.min.y :
+	      sides.ypos == 2 ? box.max.y :
+	      sph.center.y;
+	p.z = sides.zpos == 1 ? box.min.z :
+	      sides.zpos == 2 ? box.max.z :
+	      sph.center.z;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -142,15 +164,7 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	}else{
 		// sphere is outside.
 		// closest point on box:
-		p.x = xpos == 1 ? box.min.x :
-		      xpos == 2 ? box.max.x :
-		      sph.center.x;
-		p.y = ypos == 1 ? box.min.y :
-		      ypos == 2 ? box.max.y :
-		      sph.center.y;
-		p.z = zpos == 1 ? box.min.z :
-		      zpos == 2 ? box.max.z :
-		      sph.center.z;
+		FindClosestPointOnBox(sph, box, { xpos, ypos, zpos }, p);
 
 		dist = sph.center - p;
 		float lensq = dist.MagnitudeSqr();
