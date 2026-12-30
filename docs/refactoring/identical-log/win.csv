@@ -729,3 +729,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,V,CGlass::GeneratePanesForWindow,src/renderer/GlassWindow.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/GlassWindow.cpp:68 is outside functions and no plain declaration: struct PaneGrid
 2026-12-30,,W,EventTypeToCrimeType,src/peds/CivilianAI.cpp,refused,19.44.35215,d06a7ceb3560,"src/peds/CivilianAI.cpp:8 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-30,,W,CPickups::ModelForWeapon,src/control/PickupGoods.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/PickupGoods.cpp:7 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,W,CPickups::WeaponForModel,src/control/PickupGoods.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/PickupGoods.cpp:76 is outside functions and no plain declaration: static const ValueRow<int32, eWeaponType> WeaponsForModels[] = {"
