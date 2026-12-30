@@ -2295,6 +2295,19 @@ CloseMenu(CMenuManager *menu)
 }
 
 static void
+PlaceMenuForSliding(CMenuManager *menu)
+{
+	switch ( menu->m_nSlidingDir )
+	{
+		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
+		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
+		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+		default:              menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+	}
+}
+
+static void
 OpenMenu(CMenuManager *menu)
 {
 	DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
@@ -2309,14 +2322,7 @@ OpenMenu(CMenuManager *menu)
 	menu->m_nStartPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
 	menu->m_nSlidingDir = CGeneral::GetRandomNumber() & (CMenuManager::SLIDE_MAX-1);
 
-	switch ( menu->m_nSlidingDir )
-	{
-		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y = Y(MENU_SLIDE_Y);         break;
-		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = Y(MENU_SLIDE_Y);         break;
-		default:              menu->m_position.y = Y(MENU_SLIDE_Y);         break;
-	}
+	PlaceMenuForSliding(menu);
 
 	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS )
 	{
