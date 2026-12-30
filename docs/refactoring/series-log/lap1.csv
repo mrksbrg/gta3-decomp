@@ -343,3 +343,4 @@ lap1-337,src/peds/PedWayAround.cpp,function HeadPastFront,2026-12-30 23:59,77bf9
 lap1-338,src/peds/PedWayAround.cpp,smell Code Duplication,2026-12-31 00:03,9d9e408243,8.54,4,2026-12-31 00:04,5b6cdabee5,8.81,kept
 lap1-339,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 00:09,ecb5c0f118,8.24,2,2026-12-31 00:13,18bc4e8adc,8.39,kept
 lap1-340,src/peds/PopulationAddPed.cpp,function AddGangPed,2026-12-31 00:13,a1bc3b2c1b,9.68,2,2026-12-31 00:15,7dd4edb539,10.0,kept
+lap1-341,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-31 00:17,a37d73175c,9.52,,,,,open
