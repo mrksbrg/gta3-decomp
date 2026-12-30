@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1138 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1147 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -116,8 +116,12 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 35: `cAudioManager::SetupPedComments`, `SetupCommentOfNobody` in `AudioLogicPedCommentSetup.cpp`, 6e8a9f1db9, compared only by eye
 - risk 35: `cAudioManager::AddReleasingSounds`, `HasFadedOut` in `AudioQueueReleasing.cpp`, b138817569, compared only by eye
 - risk 34: `cAudioManager::ProcessPedOneShots`, `QueueOtherStereoSide` in `AudioLogicPed.cpp`, 558fa7ef9f, compared only by eye
+- risk 31: `IsOlderVersion`, `ALDeviceList::FilterDevicesMinVer` in `aldlist.cpp`, 1c2e22fd5f, compared only by eye
+- risk 31: `IsNewerVersion`, `ALDeviceList::FilterDevicesMaxVer` in `aldlist.cpp`, 896a23354a, compared only by eye
 - risk 30: `EAX3ListenerInterpolate`, `BlendPan` in `eax-util.cpp`, 955ecd786c
 - risk 29: `cAudioManager::AddPlayerCarSample`, `PlayPlayersCesna`, `cAudioManager::ProcessCesna`, `PlayFingerOffAccel` in `AudioLogicVehicleEngine.cpp`, 67f7d6fa0e, compared only by eye
+- risk 29: `ALDeviceList::FilterDevicesMinVer` in `aldlist.cpp`, 4c650705da, compared only by eye
+- risk 29: `ALDeviceList::FilterDevicesMaxVer` in `aldlist.cpp`, fa0ec70139, compared only by eye
 - risk 28: `cAudioManager::ProcessGarages`, `cAudioManager::QueueMovingGarageSound` in `AudioLogicWorld.cpp`, d471e2892f, compared only by eye
 - risk 28: `cAudioManager::AddSampleToRequestedQueue`, `RequestQueueSample` in `AudioQueue.cpp`, 146eecff9a, compared only by eye
 - risk 25: `cAudioManager::ProcessPlayersVehicleEngine`, `PlayCruisingEngine` in `AudioLogicVehicleEngine.cpp`, 0cf8609842, compared only by eye
@@ -241,6 +245,7 @@ Drive round each island by day and by night, in rain and fog. Look at lights, sh
 - risk 6: `CEntity::ProcessLightsForEntity`, `IsNight` in `Coronas.cpp`, 20c110535a
 - risk 4: `IsBuildingSwitchedOff` in `RendererEntity.cpp`, ca1602b61f
 - risk 4: `CRenderer::SetupEntityVisibility`, `SetupLoadedEntity` in `RendererVisibility.cpp`, 9a010ae106
+- risk 4: `CWaterLevel::RenderLargeSectors`, `CWaterLevel::RenderLargeSector` in `WaterLevelRender.cpp`, 4470f1b0c9
 - risk 3: `IsObjectOrVehicleSwitchedOff` in `RendererEntity.cpp`, 8498849a32
 - risk 2: `CRenderer::SetupEntityVisibility`, `SetupFadingEntity` in `RendererVisibility.cpp`, 623792df1e
 - risk 0: `IsTreeModel` in `ModelIndices.h`, 672721e0b1
@@ -897,6 +902,7 @@ Look at money, stars, weapon, clock, zone and car names, help texts, long missio
 - risk 33: `RememberFirstMessage`, `CMessages::AddMessageJumpQWithNumber`, `CMessages::AddMessageSoonWithNumber`, `CMessages::AddMessageJumpQWithString` in `Messages.cpp`, 4aa99b1919, compared only by eye
 - risk 33: `RememberFirstMessage`, `CMessages::AddMessageJumpQWithNumber`, `CMessages::AddMessageSoonWithNumber`, `CMessages::AddMessageJumpQWithString` in `MessagesClear.cpp`, 4aa99b1919, compared only by eye
 - risk 33: `RememberFirstMessage`, `CMessages::AddMessageJumpQWithNumber`, `CMessages::AddMessageSoonWithNumber`, `CMessages::AddMessageJumpQWithString` in `Pager.cpp`, 4aa99b1919, compared only by eye
+- risk 29: `PrintNextNumber`, `CMessages::InsertNumberInString` in `MessageInsertNumber.cpp`, ae8bbdbdad, compared only by eye
 - risk 22: `CText::GetUpperCase`, `FindUpperCase` in `Text.cpp`, d3792988f3
 - risk 15: `CMessages::AddMessageJumpQWithNumber`, `CMessages::AddMessageSoonWithNumber`, `CMessages::AddBigMessageWithNumber`, `CMessages::AddBigMessageWithNumberQ` in `MessageNumbers.cpp`, 86a6afa8dc
 - risk 11: `UnicodeToAsciiForMemoryCard` in `Text.cpp`, 652ff122f5
@@ -989,7 +995,26 @@ Walk, run until out of breath, jump, aim, shoot, change weapons, look around in 
 - risk 18: `CPlayerPed::FindNextWeaponLockOnTarget`, `EvaluateNeighbouringObjects` in `PlayerNextTarget.cpp`, 2518996f9f, compared only by eye
 - risk 0: `ActByState`, `ActOnTheWay`, `ActInFight` in `PlayerProcessStates.cpp`, 347dff29a9
 
-## 23. Cranes
+## 23. How people move
+
+Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
+
+- risk 31: `CAnimBlendNode::Update`, `CQuaternion::Slerp` in `AnimBlendNode.cpp`, 4a68a0a2fb, compared only by eye
+- risk 28: `FrameUpdateCallBackWithVelocityExtractionSkinned`, `AddCurrentTranslations` in `FrameUpdate.cpp`, fba6650ab1, compared only by eye
+- risk 23: `FrameUpdateCallBackWith3dVelocityExtractionSkinned` in `FrameUpdate.cpp`, 3c27f2f253
+- risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
+- risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
+- risk 4: `FrameUpdateCallBackWith3dVelocityExtractionNonSkinned`, `AddNodeMotion3d` in `FrameUpdate.cpp`, 072b567277
+- risk 0: `ConvertBoneTag2BoneName` in `Bones.cpp`, 1086f6e6da
+- risk 0: `ConvertPedNode2BoneTag` in `Bones.cpp`, bb4edc94a5
+
+## 24. How everything moves
+
+Drive, fly and roll over, and look at the camera: a mistake here shows everywhere.
+
+- risk 31: `CAnimBlendNode::Update`, `CQuaternion::Slerp` in `Quaternion.cpp`, 4a68a0a2fb, compared only by eye
+
+## 25. Cranes
 
 Bring a car to the crane in Portland harbour (emergency vehicles) and to the military crane, and watch the junk yard's crane crush a car.
 
@@ -1000,7 +1025,7 @@ Bring a car to the crane in Portland harbour (emergency vehicles) and to the mil
 - risk 0: `CCranes::RegisterCarForMilitaryCrane` in `CraneMilitary.cpp`, 4f9de65bfe
 - risk 0: `CCranes::DoesMilitaryCraneHaveThisOneAlready` in `CraneMilitaryCars.cpp`, 0c20f98c03
 
-## 24. Helicopters
+## 26. Helicopters
 
 Get three to six stars, let the police helicopter find you with its light and shoot it down. Do the missions with a helicopter (the Catalina ones at the end).
 
@@ -1012,26 +1037,15 @@ Get three to six stars, let the police helicopter find you with its light and sh
 - risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
 - risk 0: `FindTargetOfCatalina`, `FindTargetOnFlightAway`, `LandOrTakeOff` in `HeliCatalina.cpp`, fb402b6ede
 
-## 25. Glass
+## 27. Glass
 
 Shoot at, walk and drive through shop windows, from both sides, and look at the pieces.
 
 - risk 29: `CGlass::WindowRespondsToCollision`, `CGlass::GeneratePanesForWindow` in `Glass.cpp`, fb8082d708, compared only by eye
 - risk 29: `CGlass::WindowRespondsToCollision`, `CGlass::GeneratePanesForWindow` in `GlassWindow.cpp`, fb8082d708, compared only by eye
+- risk 19: `CGlass::GeneratePanesForWindow`, `GeneratePanesAt` in `GlassWindow.cpp`, 7dc54fa2de, compared only by eye
 
-## 26. How people move
-
-Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
-
-- risk 28: `FrameUpdateCallBackWithVelocityExtractionSkinned`, `AddCurrentTranslations` in `FrameUpdate.cpp`, fba6650ab1, compared only by eye
-- risk 23: `FrameUpdateCallBackWith3dVelocityExtractionSkinned` in `FrameUpdate.cpp`, 3c27f2f253
-- risk 19: `strcmpIgnoringDigits`, `AreBothDigits` in `AnimNameCompare.cpp`, 80b6e8cf87, compared only by eye
-- risk 15: `FrameUpdateCallBackWithVelocityExtractionNonSkinned`, `AddCurrentTranslation2d` in `FrameUpdate.cpp`, fdf8f46a52, compared only by eye
-- risk 4: `FrameUpdateCallBackWith3dVelocityExtractionNonSkinned`, `AddNodeMotion3d` in `FrameUpdate.cpp`, 072b567277
-- risk 0: `ConvertBoneTag2BoneName` in `Bones.cpp`, 1086f6e6da
-- risk 0: `ConvertPedNode2BoneTag` in `Bones.cpp`, bb4edc94a5
-
-## 27. People appear and disappear
+## 28. People appear and disappear
 
 Drive fast through all three islands by day and by night, turn round often, and go into gang territory.
 
@@ -1043,7 +1057,7 @@ Drive fast through all three islands by day and by night, turn round often, and 
 - risk 0: `DecreasePedCount` in `PopulationPedCount.cpp`, 0a90a54960
 - risk 0: `IncreasePedCount` in `PopulationPedCount.cpp`, 4b9db1db69
 
-## 28. Saving
+## 29. Saving
 
 Save in each of the eight places, load each, load a broken file, and delete one. After loading, look at time, weapons, cars in the garage and missions.
 
@@ -1057,7 +1071,7 @@ Save in each of the eight places, load each, load a broken file, and delete one.
 - risk 10: `GenericSave`, `MakeSaveName` in `GenericGameStorage.cpp`, 43e9957534
 - risk 6: `CheckDataNotCorrupt`, `CompareCheckSumAndCloseFile` in `GenericGameStorage.cpp`, 41275b3bd2
 
-## 29. Getting in and out of cars
+## 30. Getting in and out of cars
 
 Get in on both sides, steal cars with a driver and with passengers, get out while it rolls, on its roof, beside a wall and in water. Take a taxi, a bus, a van with sliding doors and a boat. Let somebody pull you out.
 
@@ -1068,7 +1082,7 @@ Get in on both sides, steal cars with a driver and with passengers, get out whil
 - risk 2: `SeekDoorAsPassenger` in `PedCar.cpp`, f64504b2e5
 - risk 0: `KeepsItsObjective` in `PedInCar.cpp`, e0f37e7b7b
 
-## 30. Fighting on foot
+## 31. Fighting on foot
 
 Hit, kick and shoot people with every weapon, also when they lie on the ground, crouch or run away. Let gangs fight each other. Shoot off a head and an arm, run people over.
 
@@ -1077,20 +1091,20 @@ Hit, kick and shoot people with every weapon, also when they lie on the ground, 
 - risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedDamage.cpp`, cae5f65224
 - risk 0: `FindTouchingNode` in `PedFightMoves.cpp`, 38118b96a2
 
-## 31. Aeroplanes
+## 32. Aeroplanes
 
 Watch planes start and land at the airport, shoot one down with a rocket, fly the Dodo, and do the mission with the Cessna.
 
 - risk 20: `ExplodeCesna`, `ThrowCesnaDebris` in `Plane.cpp`, eedc999082
 
-## 32. People who attack, guard and rob
+## 33. People who attack, guard and rob
 
 Start a fight in gang territory, let a mugger rob somebody and you, do a mission with a guard or an escort, and hide behind a car while you are shot at.
 
 - risk 10: `DucksOnTheSpot`, `DucksOrStaysDucked` in `PedKillObjective.cpp`, ea1183f97c
 - risk 1: `CPed::KillOnFoot`, `TakesCoverFromTarget` in `PedKillObjective.cpp`, d54ebf7312
 
-## 33. Police on foot
+## 34. Police on foot
 
 Get one to six stars on foot. Let the police chase, shoot and arrest you, lose them, and drive past a road block.
 
@@ -1214,6 +1228,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/AudioQueue.cpp`, 146eecff9a: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/glfw/glfw.cpp`, acddc19943: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/renderer/Credits.cpp`, `src/renderer/CreditsCast.cpp`, `src/renderer/CreditsPedestrians.cpp`, `src/renderer/CreditsRockstar.cpp`, 92ef043385: the same in every #if branch, also in those that the played build leaves out (argmap.py)
+- `src/renderer/GlassWindow.cpp`, 8402781ad0: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/control/ScriptDebug.cpp`, c56f5f8e96: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 290cde978b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 96a69fc631: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1366,6 +1381,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/GameTidy.cpp`, a294e083eb: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadRead.cpp`, 446b1aae89: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedThreats.cpp`, c38d3a8d18: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/renderer/GlassWindow.cpp`, 7dc54fa2de: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, b2e568a402: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCardSave.cpp`, dd4fb9e79f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/win/win.cpp`, eb9632b6b4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
