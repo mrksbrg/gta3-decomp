@@ -350,6 +350,22 @@ CWaterLevel::IsWaterInHugeSector(int32 x, int32 y)
 }
 
 void
+CWaterLevel::FindHeightOfHugeSector(int32 x, int32 y, float &fZ)
+{
+	if ( aWaterBlockList[2*x+0][2*y+0] >= 0 )
+		fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+0] ];
+
+	if ( aWaterBlockList[2*x+1][2*y+0] >= 0 )
+		fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+0] ];
+
+	if ( aWaterBlockList[2*x+0][2*y+1] >= 0 )
+		fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+1] ];
+
+	if ( aWaterBlockList[2*x+1][2*y+1] >= 0 )
+		fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+1] ];
+}
+
+void
 CWaterLevel::RenderWater()
 {
 //"Custom" Don't Render Water Toggle
@@ -443,17 +459,7 @@ CWaterLevel::RenderWater()
 			{
 				float fZ;
 
-				if ( aWaterBlockList[2*x+0][2*y+0] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+0] ];
-
-				if ( aWaterBlockList[2*x+1][2*y+0] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+0] ];
-
-				if ( aWaterBlockList[2*x+0][2*y+1] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+0][2*y+1] ];
-
-				if ( aWaterBlockList[2*x+1][2*y+1] >= 0 )
-					fZ = ms_aWaterZs[ aWaterBlockList[2*x+1][2*y+1] ];
+				FindHeightOfHugeSector(x, y, fZ);
 				
 				RenderOneFlatHugeWaterPoly(fX, fY, fZ, color);
 			}
