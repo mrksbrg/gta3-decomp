@@ -487,6 +487,24 @@ UnlockChannel(CdReadInfo *pChannel)
 	}
 }
 
+static void
+RaiseThreadPriority(int32 channel)
+{
+	// Not standard POSIX :shrug:
+#ifdef __linux__
+#ifdef ONE_THREAD_PER_CHANNEL
+	if (gpReadInfo[channel].nThreadStatus == 0){
+		gpReadInfo[channel].nThreadStatus = 1;
+#else
+	if (gCdStreamThreadStatus == 0){
+		gCdStreamThreadStatus = 1;
+#endif
+		pid_t tid = syscall(SYS_gettid);
+		int ret = setpriority(PRIO_PROCESS, tid, getpriority(PRIO_PROCESS, getpid()) + 1);
+	}
+#endif
+}
+
 void *CdStreamThread(void *param)
 {
 	debug("Created cdstream thread\n");
@@ -515,19 +533,7 @@ void *CdStreamThread(void *param)
 
 		pChannel->bReading = true;
 
-		// Not standard POSIX :shrug:
-#ifdef __linux__
-#ifdef ONE_THREAD_PER_CHANNEL
-		if (gpReadInfo[channel].nThreadStatus == 0){
-			gpReadInfo[channel].nThreadStatus = 1;
-#else
-		if (gCdStreamThreadStatus == 0){
-			gCdStreamThreadStatus = 1;
-#endif
-			pid_t tid = syscall(SYS_gettid);
-			int ret = setpriority(PRIO_PROCESS, tid, getpriority(PRIO_PROCESS, getpid()) + 1);
-		}
-#endif
+		RaiseThreadPriority(channel);
 		ReadSectors(pChannel);
 
 #ifndef ONE_THREAD_PER_CHANNEL
