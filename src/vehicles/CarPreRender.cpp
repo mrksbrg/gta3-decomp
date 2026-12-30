@@ -116,16 +116,22 @@ AddRubberSmoke(CAutomobile *car, int i)
 		CVector(0.0f, 0.0f, 0.0f));
 }
 
-static void
-BurnRubber(CAutomobile *car, int i, int drawParticles)
+struct SpinningWheel
 {
-	if(car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles)){
+	int i;
+	int drawParticles;
+};
+
+static void
+BurnRubber(CAutomobile *car, const SpinningWheel &wheel)
+{
+	if(car->AddWheelDirtAndWater(&car->m_aWheelColPoints[wheel.i], wheel.drawParticles)){
 		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			car->m_aWheelColPoints[wheel.i].point + CVector(0.0f, 0.0f, 0.25f),
 			CVector(0.0f, 0.0f, 0.0f));
 
 		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			car->m_aWheelColPoints[wheel.i].point + CVector(0.0f, 0.0f, 0.25f),
 			CVector(0.0f, 0.0f, 0.05f));
 	}
 }
@@ -356,7 +362,7 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 	for(i = 0; i < 4; i++){
 		switch(car->m_aWheelState[i]){
 		case WHEEL_STATE_SPINNING:
-			BurnRubber(car, i, drawParticles);
+			BurnRubber(car, { i, drawParticles });
 
 			AddRubberSmoke(car, i);
 
