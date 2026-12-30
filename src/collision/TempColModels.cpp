@@ -225,6 +225,15 @@ ShapeBodyPart1(void)
 	CTempColModels::ms_colModelBodyPart1.boundingBox.Set(CVector(-0.3f, -0.3f, -0.3f), CVector(1.1f, 0.3f, 0.3f));
 }
 
+static void
+ShapeWheel(void)
+{
+	SetWheelSpheres();
+
+	CTempColModels::ms_colModelWheel1.boundingSphere.Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelWheel1.boundingBox.Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -320,10 +329,7 @@ CTempColModels::Initialise(void)
 
 	// Wheel Spheres
 
-	SetWheelSpheres();
-
-	ms_colModelWheel1.boundingSphere.Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
-	ms_colModelWheel1.boundingBox.Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
+	ShapeWheel();
 
 	SET_COLMODEL_SPHERES(ms_colModelWheel1, s_aWheelSpheres);
 
