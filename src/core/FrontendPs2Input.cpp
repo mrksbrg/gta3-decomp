@@ -231,14 +231,20 @@ ReadUpAndDownHeld(CMenuManager *menu)
 		KeepGoingDown(menu);
 }
 
+static bool
+IsUpPressed(void)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetDPadUpJustDown() || CPad::GetPad(0)->GetUpJustDown();
+#else
+	return CPad::GetPad(0)->GetDPadUpJustDown();
+#endif
+}
+
 static void
 ReadUpAndDownPressed(CMenuManager *menu)
 {
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadUpJustDown() || CPad::GetPad(0)->GetUpJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-#endif
+	if ( IsUpPressed() )
 		menu->ProcessDPadUpJustDown();
 
 #ifdef GTA_PC
