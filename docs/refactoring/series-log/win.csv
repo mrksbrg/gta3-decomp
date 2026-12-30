@@ -215,4 +215,4 @@ win-452,src/core/FrontendPs2Buttons.cpp,function PlayMusicOnAudioControls,2026-1
 win-453,src/core/FrontendPs2State.cpp,function CloseMenu,2026-12-30 04:11,f59d10210a,9.38,1,2026-12-30 04:14,3da59ef81b,9.68,kept
 win-454,src/core/Frontend_PS2.cpp,function CMenuManager::Process,2026-12-30 04:14,3c7780fc96,7.66,1,2026-12-30 04:17,fa42d1818d,7.9,kept
 win-455,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-30 04:18,e8d93f4eff,7.32,8,2026-12-30 04:43,14600d2953,7.78,kept
-win-456,src/core/FrontendPs2Input.cpp,function ReadCross,2026-12-30 04:43,587d3a21a2,7.78,,,,,open
+win-456,src/core/FrontendPs2Input.cpp,function ReadCross,2026-12-30 04:43,587d3a21a2,7.78,1,2026-12-30 04:46,915cf91a9d,8.03,kept
