@@ -201,14 +201,20 @@ ReadLeftAndRightPressed(CMenuManager *menu)
 		menu->ProcessDPadRightJustDown();
 }
 
+static bool
+IsUpHeld(void)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetDPadUp() || CPad::GetPad(0)->GetUp();
+#else
+	return CPad::GetPad(0)->GetDPadUp();
+#endif
+}
+
 static void
 ReadUpAndDownHeld(CMenuManager *menu)
 {
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadUp() || CPad::GetPad(0)->GetUp() )
-#else
-	if ( CPad::GetPad(0)->GetDPadUp() )
-#endif
+	if ( IsUpHeld() )
 		KeepGoingUp(menu);
 
 #ifdef GTA_PC
