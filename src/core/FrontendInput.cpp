@@ -172,17 +172,6 @@ MoveCustomSlider(CMenuScreenCustom::CMenuEntry &option, int value)
 }
 #endif
 
-static void
-MoveDrawDistance(int value)
-{
-	if(value > 0)
-		CMenuManager::m_PrefsLOD += ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
-	else
-		CMenuManager::m_PrefsLOD -= ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
-	CMenuManager::m_PrefsLOD = Clamp(CMenuManager::m_PrefsLOD, 0.8f, 1.8f);
-	CRenderer::ms_lodDistScale = CMenuManager::m_PrefsLOD;
-}
-
 void
 CMenuManager::CheckSliderMovement(int value)
 {
@@ -192,7 +181,12 @@ CMenuManager::CheckSliderMovement(int value)
 		m_PrefsBrightness = Clamp(m_PrefsBrightness, 0, 511);
 		break;
 	case MENUACTION_DRAWDIST:
-		MoveDrawDistance(value);
+		if(value > 0)
+			m_PrefsLOD += ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
+		else
+			m_PrefsLOD -= ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
+		m_PrefsLOD = Clamp(m_PrefsLOD, 0.8f, 1.8f);
+		CRenderer::ms_lodDistScale = m_PrefsLOD;
 		break;
 	case MENUACTION_MUSICVOLUME:
 		m_PrefsMusicVolume += value * (128/MENUSLIDER_LOGICAL_BARS);
