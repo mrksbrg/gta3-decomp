@@ -273,6 +273,38 @@ ResumePoliceRadio(bool8 wasPaused, uint8 playingStatus, uint32 freq)
 #endif
 }
 
+static void
+CloseChannelIfQueueIsEmpty(cAudioManager *manager, bool8 &bChannelOpen)
+{
+	if (manager->m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
+}
+
+static void
+CrackleIfChannelIsOpen(cAudioManager *manager, bool8 bChannelOpen)
+{
+	if (bChannelOpen) manager->DoPoliceRadioCrackle();
+}
+
+static void
+WaitForNextMessage(bool8 processed, int &cWait)
+{
+	if (!processed) cWait = 30;
+}
+
+static void
+CloseChannelIfNotWanted(uint8 wantedLevel, uint32 sample, bool8 &bChannelOpen, bool8 &processed)
+{
+	if (wantedLevel == 0) {
+		CloseChannelAfterNoise(sample, bChannelOpen, processed);
+	}
+}
+
+static void
+ResetPoliceRadioIfProcessed(cAudioManager *manager, bool8 processed)
+{
+	if (processed) manager->ResetPoliceRadio();
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -292,7 +324,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	}
 
 	ResumePoliceRadio(m_bWasPaused, bMissionAudioPhysicalPlayingStatus, PoliceChannelFreq);
-	if (m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
+	CloseChannelIfQueueIsEmpty(this, bChannelOpen);
 	if (cWait) {
 #ifdef FIX_BUGS
 		cWait -= CTimer::GetLogicalFramesPassed();
@@ -301,21 +333,18 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 #endif
 		return;
 	}
-	if (IsMissionAudioWaiting(bChannelOpen)) {
-		if (ServiceMissionAudio(this, bMissionAudioPhysicalPlayingStatus, cWait, PoliceChannelFreq))
-			return;
-	}
-	if (bChannelOpen) DoPoliceRadioCrackle();
+	if (IsMissionAudioWaiting(bChannelOpen) &&
+		ServiceMissionAudio(this, bMissionAudioPhysicalPlayingStatus, cWait, PoliceChannelFreq))
+		return;
+	CrackleIfChannelIsOpen(this, bChannelOpen);
 	if (IsReadyForNextMessage(this)) {
 		sample = m_sPoliceRadioQueue.Remove();
-		if (wantedLevel == 0) {
-			CloseChannelAfterNoise(sample, bChannelOpen, processed);
-		}
+		CloseChannelIfNotWanted(wantedLevel, sample, bChannelOpen, processed);
 		if (sample == TOTAL_AUDIO_SAMPLES) {
-			if (!processed) cWait = 30;
+			WaitForNextMessage(processed, cWait);
 		} else {
 			PlayPoliceMessage(this, sample, bChannelOpen, PoliceChannelFreq);
 		}
-		if (processed) ResetPoliceRadio();
+		ResetPoliceRadioIfProcessed(this, processed);
 	}
 }
