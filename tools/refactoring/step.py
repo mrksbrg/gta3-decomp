@@ -545,6 +545,14 @@ def main():
 
     if may_be_unproven and not machine.WINDOWS and (untested or unready and not by_lines()):
         loose = True  # the compiled code may be the same, but only a Windows computer sees that
+    # the games are no judge of that: no run may execute the line, or notice what the numbers set
+    if random and a.recipe != "S" and not block and not machine.WINDOWS:
+        say("random", "FAIL: one expression draws several random numbers, and only a Windows computer sees their order")
+        return 1
+    if random and not same_code and a.recipe != "S" and not block and other_order():
+        say("random", "FAIL: one expression draws several random numbers, and the compiled code does not show the old order")
+        print("  " + "\n  ".join(other_order()[:10]) + "\nC++ leaves this order to the compiler: revert, or try the step another way")
+        return 1
     read = []
     # a split has the same code without optimisation only: in the smaller file the played build may order its calls otherwise
     if (not same_code or a.recipe == "S") and not block and machine.WINDOWS:

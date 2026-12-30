@@ -1010,6 +1010,10 @@ python tools/refactoring/replayed.py                       # only this check: wh
   stay as it is, in its function. Never split it over two variables. Calls whose order C++ fixes itself
   (`&&`, `||`, `?:`, the comma operator, separate statements or declarations) are no such case. Needs Windows: on
   a Mac such a step is refused, as before. `python tools/refactoring/drawn.py COMMIT` shows it.
+  Since 2026-12-30 there is no other way: if `drawn.py` does not show the old order and the compiled code is not the same, `step.py`
+  refuses the step and `gate.py` refuses the commit, whatever the recipe. A Mac has no compiler for
+  `drawn.py`, so there such a step is always refused. "The games will show it" is no answer: a line that no
+  run executes would keep the fault.
 - **Executed is not used** (since 2026-12-25). A run can execute a line whose result nothing in that run reads: lane
   lap1 met a camera height that is worked out in the runs, but used only with the classic controls. The replay stays
   the same whatever the line does. So ask of every changed line that works out a value: does a line that a known run
@@ -1300,3 +1304,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-29 19:10 | win | Recipe L, *With functions*: a row of a table may hold the function that a case calls, several loops may follow each other, and a smaller `switch` may stay behind them (`rowtable.py`). For all lanes. Each such step is marked `Recipe L (with functions)`. | The owner's decision of 29 December 2026. 565 planted faults refused, all tool tests passed on the newest tools. |  |
 | 2026-12-29 19:25 | win | Recipe X (*Split Switch*), with a check of its own (`splitswitch.py`), which `step.py` and every round ask through `own.py`. For all lanes, wherever it raises the score. | The owner's decision of 29 December 2026. 13 drafts; 10,593 of 10,651 planted faults refused, the other 58 change nothing. |  |
 | 2026-12-30 01:15 | win | Four more runs, 199 in all: s142 (`rampages`), s143 (`company`: a passenger of the trade), s144 (`texts`) and s145 (`sights`: the cameras for aiming). BASE is a new commit: the original with the longer driver. **After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.** | Code that no run reached. 45 of 46 planted faults showed; the other one is named in the driver's README. Each played 12 times with the refactored game and, with the original, twice and once with delays, always the same. The original with the new driver plays the 195 older games as recorded. The game with every step up to round 66 plays all 199 the same as the original. |  |
+| 2026-12-30 09:30 | win | A step that changes or moves an expression with several random numbers is refused unless `drawn.py` shows the old order in the compiled code (`step.py`, `gate.py`); it could wait for the round before. | Round 69: the wheel water of `CAutomobile::AddWheelDirtAndWater` moved word for word into a function of its own (57c5b4969), the compiler drew its two numbers the other way round, and five runs differed. `callorder.py` had only asked a person to read the line. |  |

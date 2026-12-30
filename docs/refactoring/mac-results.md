@@ -1,8 +1,27 @@
-**ALL FILES OF THIS LANE ARE LENT since 2026-12-28 22:00** (`backlog.csv`), to lanes win and lap1. Touch no file and start no step until a line in this place says that they are given back. The first thing to do then: merge the branch that this line names, and master 4c341cb04 or later.
+**YOUR FILES ARE BACK, start here** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 28 December.
 
-- **Lane lap1 has:** `Ped.cpp`, `PedIK.cpp`, `PedChat.cpp`, `PedRoutes.cpp`, `Frontend.cpp`, `FrontEndControls.cpp`, `MenuScreensCustom.cpp`, `frontendoption.cpp` and `RoadBlocks.cpp`, with everything split from them.
-- **Lane win has:** `CarCtrl.cpp`, `CarUpdate.cpp`, `Train.cpp`, `HandlingMgr.cpp`, `VehicleModelInfo.cpp`, `Collision.cpp`, `CollisionLine.cpp`, `CollisionTestLine.cpp`, `CollisionVerticalTriangle.cpp` and `TempColModels.cpp`, with everything split from them.
-- **This lane keeps** only what is built on its own machine: `src/skel`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `stream.cpp` and `ModelIndices.h`. They wait, too.
+- **You have, with everything split from them:**
+  - your own: `src/skel` without `skel/win`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `SampleManagerStart.cpp`, `oal/stream.cpp` and `ModelIndices.h`;
+  - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
+- **Not yet yours:** `core/ControllerTextKeyboard.cpp`, `core/ControllerKeys.cpp`, `core/CameraObbe.cpp`, `control/GaragesHideOut.cpp`, `control/GaragesTouchOthers.cpp` and `peds/CopPatrol.cpp`. Lane win has drafts for them and puts them into round 70. Leave these six alone until the line "round 70 passed" stands here.
+- **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
+- **First:** on `campaign/mac-05`, merge `campaign/win-69` (03d02d660, round 69 passed), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
+- **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
+
+| recipe | checked by you | checked only on Windows, before the games |
+|---|---|---|
+| J, Command Table | the text of each command's function and of the table | nothing more |
+| W, Value Table | labels and constants, word for word | a program calls old and new with every input |
+| O, One of These | the constants and their order | nothing more |
+| V, Shared Values, and R, Results in a Struct | every field, followed like a variable of its own | nothing more |
+| L, Row Table, also with functions | the statements of each row, and the kind of each function | the compiler takes the table as constants of the same types |
+| X, Split Switch | the cases, word for word, for every way to choose the `#if` lines | nothing more |
+
+- **For every recipe** a round on Windows also looks at the order of two calls in one expression, variables that a step hands on unset, the code of each split, and the build settings.
+- **`trial.py`:** the four relaxed rules still hold for you.
+- **Still off until the owner decides:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
+- **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. Your computer needs the new original (below) only if it plays games itself.
 
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
 
