@@ -105,6 +105,7 @@ public:
 
 	void Init(CVector, float, float, uint8, uint8, uint8, float, float);
 	void Update();
+	void RenderCharacter(int c, const char *clockMessage, uint8 r, uint8 g, uint8 b);
 	void Render();
 };
 
