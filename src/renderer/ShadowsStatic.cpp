@@ -11,16 +11,25 @@
 
 extern RwImVertexIndex ShadowIndexList[24];
 
+// The front and the side of a shadow on the ground
+struct tShadowSides
+{
+	float fFrontX;
+	float fFrontY;
+	float fSideX;
+	float fSideY;
+};
+
 static bool
-IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, float fFrontX, float fFrontY, float fSideX, float fSideY)
+IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, const tShadowSides &sides)
 {
 	return Abs(pPosn->x - CShadows::aStaticShadows[nSlot].m_vecPosn.x) < 0.05f
 	       && Abs(pPosn->y - CShadows::aStaticShadows[nSlot].m_vecPosn.y) < 0.05f
 	       && Abs(pPosn->z - CShadows::aStaticShadows[nSlot].m_vecPosn.z) < 2.0f
-	       && fFrontX == CShadows::aStaticShadows[nSlot].m_vecFront.x
-	       && fFrontY == CShadows::aStaticShadows[nSlot].m_vecFront.y
-	       && fSideX  == CShadows::aStaticShadows[nSlot].m_vecSide.x
-	       && fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
+	       && sides.fFrontX == CShadows::aStaticShadows[nSlot].m_vecFront.x
+	       && sides.fFrontY == CShadows::aStaticShadows[nSlot].m_vecFront.y
+	       && sides.fSideX  == CShadows::aStaticShadows[nSlot].m_vecSide.x
+	       && sides.fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
 }
 
 static bool
@@ -157,7 +166,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 		aStaticShadows[nSlot].m_bTemp            = bTempShadow;
 		aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 	}
-	else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
+	else if ( IsStaticShadowUnchanged(pPosn, nSlot, { fFrontX, fFrontY, fSideX, fSideY }) )
 	{
 		aStaticShadows[nSlot].m_bJustCreated     = true;
 		SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
