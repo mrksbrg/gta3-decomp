@@ -337,3 +337,4 @@ lap1-331,src/core/Timer.cpp,function CTimer::Update,2026-12-30 23:26,2d69d3c7b9,
 lap1-332,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-30 23:29,8f14ede5ed,4.9,7,2026-12-30 23:36,5b64f393b0,5.39 7.1,kept
 lap1-333,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-30 23:37,257c9adbd0,7.52,0,2026-12-30 23:39,002c946a94,7.52,undone
 lap1-334,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-30 23:40,f13adb91b6,7.52,1,2026-12-30 23:43,bb2b5a47e1,7.52,undone
+lap1-335,src/core/General.h,smell Code Duplication,2026-12-30 23:44,3516638180,8.54,,,,,open
