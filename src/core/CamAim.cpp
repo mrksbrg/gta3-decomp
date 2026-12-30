@@ -690,10 +690,10 @@ IsSniperZoomPressed(void)
 }
 #endif
 
-static void
-ZoomSniper(CCam *cam, float &TargetFOV)
-{
 #ifdef GTA_PC_CONTROLS
+static bool
+ZoomSniperWithWheel(CCam *cam, float &TargetFOV)
+{
 	bool UseMouse = false;
 	int ZoomInButton = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_IN);
 	int ZoomOutButton = ControlsManager.GetMouseButtonAssociatedWithAction(PED_SNIPER_ZOOM_OUT);
@@ -709,6 +709,15 @@ ZoomSniper(CCam *cam, float &TargetFOV)
 			}
 		}
 	}
+	return UseMouse;
+}
+#endif
+
+static void
+ZoomSniper(CCam *cam, float &TargetFOV)
+{
+#ifdef GTA_PC_CONTROLS
+	bool UseMouse = ZoomSniperWithWheel(cam, TargetFOV);
 	if(IsSniperZoomPressed() && !UseMouse){
 #else
 	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut())){
