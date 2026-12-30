@@ -146,6 +146,15 @@ LoadDate(uint8 *&buf, CDate &date)
 	ReadDataFromBufferPointer(buf, date.m_nYear);
 }
 
+static void
+LoadClock(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
+	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
+	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
+	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -186,10 +195,7 @@ CMemoryCard::LoadSavedGame(void)
 	
 	ReadDataFromBufferPointer(buf, saveSize);
 	LoadPlace(buf);
-	ReadDataFromBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	ReadDataFromBufferPointer(buf, CClock::ms_nLastClockTick);
-	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockHours);
-	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
+	LoadClock(buf);
 	ReadDataFromBufferPointer(buf, CPad::GetPad(0)->Mode);
 	ReadDataFromBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeScale);
