@@ -79,6 +79,13 @@ IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
 		Z + dZ >= pos.z;
 }
 
+static void
+JudgeIfInArea(bool in_area, int32 command, CPed *pPed, bool &result)
+{
+	if (in_area)
+		JudgeLocateCharCommand(command, pPed, result);
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -115,9 +122,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 		else {
 			in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
 		}
-		if (in_area) {
-			JudgeLocateCharCommand(command, pPed, result);
-		}
+		JudgeIfInArea(in_area, command, pPed, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
