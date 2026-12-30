@@ -72,12 +72,18 @@ MustPullSomebodyOut(CPed *ped, CVehicle *veh)
 		IsSeatAtDoorTaken(veh, ped->m_vehDoor);
 }
 
+static bool
+IsAtWrongDoorToDrive(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && ped->m_vehDoor != CAR_DOOR_LF;
+}
+
 static void
 EnterOrJackCar(CPed *ped, CVehicle *veh)
 {
 	if (MustPullSomebodyOut(ped, veh)) {
 		ped->SetCarJack(veh);
-		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && ped->m_vehDoor != CAR_DOOR_LF)
+		if (IsAtWrongDoorToDrive(ped))
 			veh->pDriver->bFleeAfterExitingCar = true;
 	} else {
 		ped->SetEnterCar(veh, ped->m_vehDoor);
