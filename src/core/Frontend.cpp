@@ -754,6 +754,38 @@ CMenuManager::DrawScrollbar(void)
 #endif
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+FindTextOfSelectOption(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i, wchar *&rightText)
+{
+	if (option.m_CFOSelect->onlyApplyOnEnter){
+		if (menuManager->m_nCurrOption != i) {
+			if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
+				menuManager->SetHelperText(3); // Restored original value
+
+			// If that was previously selected option, restore it to default value.
+			// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
+				option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+
+		} else {
+			if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
+				menuManager->SetHelperText(1); // Enter to apply
+			else if (menuManager->m_nHelperTextMsgId == 1)
+				menuManager->ResetHelperText(); // Applied
+		}
+	}
+
+	// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
+	if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
+		option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+
+	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
+		option.m_CFOSelect->displayedValue = 0;
+
+	rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
+}
+#endif
+
 void
 CMenuManager::Draw()
 {
@@ -1090,31 +1122,7 @@ CMenuManager::Draw()
 				if (option.m_Action == MENUACTION_CFO_SELECT) {
 
 					isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded;
-					if (option.m_CFOSelect->onlyApplyOnEnter){
-						if (m_nCurrOption != i) {
-							if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
-								SetHelperText(3); // Restored original value
-
-							// If that was previously selected option, restore it to default value.
-							// if (m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
-								option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
-
-						} else {
-							if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
-								SetHelperText(1); // Enter to apply
-							else if (m_nHelperTextMsgId == 1)
-								ResetHelperText(); // Applied
-						}
-					}
-
-					// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
-					if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
-						option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
-
-					if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
-						option.m_CFOSelect->displayedValue = 0;
-
-					rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
+					FindTextOfSelectOption(this, option, i, rightText);
 
 				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
 					TellOfLostFocus(this, option, i, lastSelectedOpt);
