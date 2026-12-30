@@ -253,6 +253,13 @@ CountLogicalFrames(double &frameTimeLogical, uint32 &framesPassed, double timePa
 	}
 }
 
+static void
+KeepTimeRunning(float &timeStep)
+{
+	if ( timeStep < 0.01f && !CTimer::GetIsPaused() )
+		timeStep = 0.01f;
+}
+
 void CTimer::Update(void)
 {
 	static double frameTimeLogical = 0.0;
@@ -324,8 +331,7 @@ void CTimer::Update(void)
 	frameTimeFraction -= uint32(frameTimeFraction);
 	frameTimeFractionScaled -= uint32(frameTimeFractionScaled);
 	
-	if ( ms_fTimeStep < 0.01f && !GetIsPaused() )
-		ms_fTimeStep = 0.01f;
+	KeepTimeRunning(ms_fTimeStep);
 
 	ms_fTimeStepNonClipped = ms_fTimeStep;
 	
