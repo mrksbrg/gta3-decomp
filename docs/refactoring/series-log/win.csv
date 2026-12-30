@@ -261,4 +261,4 @@ win-683,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-30 13:10,8d1fe4e
 win-684,src/audio/sampman_milesVolume.cpp,smell Complex Method,2026-12-30 13:14,098eb1e64a,9.07,1,2026-12-30 13:17,6dba2f5c0e,9.68,kept
 win-685,src/core/WorldCallOffChase.cpp,smell Primitive Obsession,2026-12-30 13:17,a3ff3287b5,9.68,1,2026-12-30 13:20,b45aaadd2b,10.0,kept
 win-686,src/control/PathRoadEnds.cpp,smell Primitive Obsession,2026-12-30 13:42,fbd1d18385,9.68,2,2026-12-30 13:47,c1b200d577,10.0,kept
-win-687,src/control/PathLinks.cpp,smell Primitive Obsession,2026-12-30 13:50,60437e6ab6,9.68,,,,,open
+win-687,src/control/PathLinks.cpp,smell Primitive Obsession,2026-12-30 13:50,60437e6ab6,9.68,3,2026-12-30 14:18,170107798f,10.0,kept
