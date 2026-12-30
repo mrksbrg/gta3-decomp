@@ -536,3 +536,4 @@ mac-534,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 22:47,
 mac-535,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-30 22:50,b839c93f10,5.97,3,2026-12-30 22:57,6f65c62ea4,5.72,undone
 mac-536,src/entities/PhysicalSectorList.cpp,smell Large Method,2026-12-30 23:01,c0db70ac61,8.28,0,2026-12-30 23:01,8e6ea4f84d,8.28,undone
 mac-537,src/entities/PhysicalImpact.cpp,smell Large Method,2026-12-30 23:01,f9c0f9b52c,8.06,0,2026-12-30 23:02,d08f96eec9,8.06,undone
+mac-538,src/entities/PhysicalImpact.cpp,smell Large Method,2026-12-30 23:08,17186df50e,8.06,,,,,open
