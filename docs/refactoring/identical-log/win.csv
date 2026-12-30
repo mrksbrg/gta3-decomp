@@ -753,3 +753,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPed::InvestigateEvent,src/peds/PedInvestigateEvent.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,X,WatchEvent,src/peds/PedInvestigateEvent.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedInvestigateEvent.cpp: CPed::InvestigateEvent differs; CPed::InvestigateEvent is gone
 2026-12-30,,X,CWanted::ReportCrimeNow,src/core/WantedReport.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/WantedReport.cpp: CWanted::ReportCrimeNow differs
+2026-12-30,,L,AddChaosOfCrime,src/core/WantedReport.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WantedReport.cpp:42 is outside functions and no plain declaration: struct tChaosOfCrime
