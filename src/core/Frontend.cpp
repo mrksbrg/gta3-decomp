@@ -440,6 +440,14 @@ CMenuManager::SetFontOfBigText(void)
 }
 
 void
+CMenuManager::SetFontOfSettings(void)
+{
+	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+	CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = MEDIUMTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = MEDIUMTEXT_Y_SCALE));
+	CFont::SetRightJustifyOff();
+}
+
+void
 CMenuManager::Draw()
 {
 	CFont::SetBackgroundOff();
@@ -547,9 +555,7 @@ CMenuManager::Draw()
 			columnWidth = 50;
 			headerHeight = -50;
 			lineHeight = 20;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = MEDIUMTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = MEDIUMTEXT_Y_SCALE));
-			CFont::SetRightJustifyOff();
+			SetFontOfSettings();
 			break;
 #endif
 		case MENUPAGE_SOUND_SETTINGS:
@@ -565,9 +571,7 @@ CMenuManager::Draw()
 			columnWidth = 50;
 			headerHeight = 0;
 			lineHeight = 20;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = MEDIUMTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = MEDIUMTEXT_Y_SCALE));
-			CFont::SetRightJustifyOff();
+			SetFontOfSettings();
 			break;
 		case MENUPAGE_CHOOSE_LOAD_SLOT:
 		case MENUPAGE_CHOOSE_DELETE_SLOT:
