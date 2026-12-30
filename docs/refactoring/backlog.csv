@@ -66,7 +66,7 @@ G033,src/core/Wanted.cpp,win,2,5.77,492,0.74
 G034,src/rw/VisibilityPlugins.cpp,win,2,5.85,1077,0.72
 G035,src/renderer/Rubbish.cpp,mac,2,5.96,436,1.00
 G036,src/renderer/PointLights.cpp,mac,2,6.10,289,0.97
-G037,src/renderer/Weather.cpp,win,2,6.18,552,0.86
+G037,src/renderer/Weather.cpp,mac,2,6.18,552,0.86
 G038,src/entities/Entity.cpp,mac,2,6.40,804,0.71
 G039,src/extras/postfx.cpp,win,2,6.64,476,0.67
 G040,src/peds/PedIK.cpp,lap1,2,6.67,560,0.77
@@ -357,10 +357,10 @@ G005ad,src/peds/PedInvestigate.cpp,lap1,2,1.02,95,0.69
 G005ae,src/peds/PedPointGun.cpp,lap1,2,1.02,373,0.69
 G005af,src/peds/PedAttack.cpp,lap1,2,1.02,585,0.69
 G005ag,src/peds/PedStartFight.cpp,lap1,2,1.02,157,0.69
-G007aa,src/vehicles/CarInput.cpp,win,2,1.07,220,0.68
+G007aa,src/vehicles/CarInput.cpp,lap1,2,1.07,220,0.68
 G010aa,src/control/CarCtrlSpawn.cpp,win,2,1.21,572,0.84
 G010ab,src/control/CarCtrlSteer.cpp,win,2,1.21,403,0.84
-G105aa,src/weapons/WeaponFire.cpp,win,3,1.28,374,0.39
+G105aa,src/weapons/WeaponFire.cpp,lap1,3,1.28,374,0.39
 G007ab,src/vehicles/CarHydraulics.cpp,lap1,2,1.07,150,0.68
 G010ac,src/control/CarCtrlSteerMission.cpp,lap1,2,1.21,99,0.84
 G010ad,src/control/CarCtrlSteerPhysics.cpp,lap1,2,1.21,82,0.84
