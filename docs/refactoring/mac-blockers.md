@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**31 December: lane mac has nothing left that is accepted and makes the code better.** Since 22:30 it went once more through its files below 10 and the borrowed ones, for splits by theme and for blocks
+that end with a return. The points below still wait, and so do the gaps under "Tools", first of all the one for `glfw.cpp` (3.53 to 6.66). Two notes:
+
+- `CamHeight.cpp` (7.57 to 7.90 and 9.53, peds and vehicles in the way as a file of their own) needs identical code, since `colPoint` may be unset in `CCam::ProcessSpecialHeightRoutines`.
+- Splits of `PadCar.cpp`, `PadOnFoot.cpp`, `PadCamera.cpp`, `CamLook.cpp`, `StreamingDelete.cpp`, `ZoneCullPoints.cpp` and `Script5CollectiveObjective.cpp` would show about 10 for both halves. They only put
+  look-alike functions into two files, where the duplicates are no longer counted, so they are not made.
+
 **30 December, 22:30: lane mac has no step left that the tools accept.** Its files below 10 were gone through once more, the borrowed ones too. What waits, besides the entries below:
 
 1. **Recipe X with a new member function** (one new line in the header, as in Recipe C): `CExplosion::DoEffectsOfType` (`ExplosionUpdate.cpp`, 9.68 to 10, the draft is ready). `splitswitch.py` finds the cases
