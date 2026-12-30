@@ -2982,6 +2982,25 @@ GoBack(CMenuManager *menu, uint8 bExit)
 	}
 }
 
+static void
+GoBackInMenu(CMenuManager *menu)
+{
+	if ( menu->m_bMenuActive || menu->m_bInSaveZone )
+	{
+		if ( bIgnoreTriangleButton )
+		{
+			if ( menu->m_bInSaveZone )
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+			else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+		}
+		else if ( !bIgnoreTriangleButton )
+		{
+			GoBack(menu, true);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadTriangleJustDown(void)
 {
@@ -2989,20 +3008,7 @@ CMenuManager::ProcessDPadTriangleJustDown(void)
 	{
 		pActiveMenuPage->SelectDefaultCancelAction();
 
-		if ( m_bMenuActive || m_bInSaveZone )
-		{
-			if ( bIgnoreTriangleButton )
-			{
-				if ( m_bInSaveZone )
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-				else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-			}
-			else if ( !bIgnoreTriangleButton )
-			{
-				GoBack(this, true);
-			}
-		}
+		GoBackInMenu(this);
 	}
 	else
 	{
