@@ -146,6 +146,111 @@ cAudioManager::RequestLoopingScriptObject(uint8 Vol, float maxDistSquared, bool8
 	}
 }
 
+typedef void (cAudioManager::*ProcessFunction)(uint8 sound);
+
+struct tScriptSoundWithFunction
+{
+	uint8 sound;
+	ProcessFunction process;
+};
+
+static const tScriptSoundWithFunction aScriptSoundsWithFunction[] = {
+	{ SCRIPT_SOUND_PORN_CINEMA_1_S, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_PORN_CINEMA_1_L, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_PORN_CINEMA_2_S, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_PORN_CINEMA_2_L, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_PORN_CINEMA_3_S, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_PORN_CINEMA_3_L, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_MISTY_SEX_S, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_MISTY_SEX_L, &cAudioManager::ProcessPornCinema },
+	{ SCRIPT_SOUND_WORK_SHOP_LOOP_S, &cAudioManager::ProcessWorkShopScriptObject },
+	{ SCRIPT_SOUND_WORK_SHOP_LOOP_L, &cAudioManager::ProcessWorkShopScriptObject },
+	{ SCRIPT_SOUND_SAWMILL_LOOP_S, &cAudioManager::ProcessSawMillScriptObject },
+	{ SCRIPT_SOUND_SAWMILL_LOOP_L, &cAudioManager::ProcessSawMillScriptObject },
+	{ SCRIPT_SOUND_LAUNDERETTE_LOOP_S, &cAudioManager::ProcessLaunderetteScriptObject },
+	{ SCRIPT_SOUND_LAUNDERETTE_LOOP_L, &cAudioManager::ProcessLaunderetteScriptObject },
+	{ SCRIPT_SOUND_SHOP_LOOP_S, &cAudioManager::ProcessShopScriptObject },
+	{ SCRIPT_SOUND_SHOP_LOOP_L, &cAudioManager::ProcessShopScriptObject },
+	{ SCRIPT_SOUND_AIRPORT_LOOP_S, &cAudioManager::ProcessAirportScriptObject },
+	{ SCRIPT_SOUND_AIRPORT_LOOP_L, &cAudioManager::ProcessAirportScriptObject },
+	{ SCRIPT_SOUND_CINEMA_LOOP_S, &cAudioManager::ProcessCinemaScriptObject },
+	{ SCRIPT_SOUND_CINEMA_LOOP_L, &cAudioManager::ProcessCinemaScriptObject },
+	{ SCRIPT_SOUND_DOCKS_LOOP_S, &cAudioManager::ProcessDocksScriptObject },
+	{ SCRIPT_SOUND_DOCKS_LOOP_L, &cAudioManager::ProcessDocksScriptObject },
+	{ SCRIPT_SOUND_HOME_LOOP_S, &cAudioManager::ProcessHomeScriptObject },
+	{ SCRIPT_SOUND_HOME_LOOP_L, &cAudioManager::ProcessHomeScriptObject },
+	{ SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_S, &cAudioManager::ProcessPoliceCellBeatingScriptObject },
+	{ SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_L, &cAudioManager::ProcessPoliceCellBeatingScriptObject },
+};
+
+struct tLoopingScriptSound
+{
+	uint8 sound;
+	int32 maxDistance;
+	uint32 sampleIndex;
+	uint8 bankIndex;
+	uint8 volume;
+	uint32 priority;
+	uint32 framesToPlay;
+};
+
+static const tLoopingScriptSound aLoopingScriptSounds[] = {
+	{ SCRIPT_SOUND_BANK_ALARM_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_BANK_ALARM_1, SFX_BANK_BUILDING_BANK_ALARM, SCRIPT_OBJECT_BANK_ALARM_VOLUME, 2, 3 },
+	{ SCRIPT_SOUND_BANK_ALARM_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_BANK_ALARM_1, SFX_BANK_BUILDING_BANK_ALARM, SCRIPT_OBJECT_BANK_ALARM_VOLUME, 2, 3 },
+	{ SCRIPT_SOUND_POLICE_BALL_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_POLICE_BALL_1, SFX_BANK_BUILDING_POLICE_BALL, SCRIPT_OBJECT_DEFAULT_VOLUME, 2, 3 },
+	{ SCRIPT_SOUND_POLICE_BALL_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_POLICE_BALL_1, SFX_BANK_BUILDING_POLICE_BALL, SCRIPT_OBJECT_DEFAULT_VOLUME, 2, 3 },
+	{ SCRIPT_SOUND_PARTY_1_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_1, SFX_BANK_BUILDING_CLUB_1, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_1_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_1, SFX_BANK_BUILDING_CLUB_1, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_2_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_2, SFX_BANK_BUILDING_CLUB_2, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_2_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_2, SFX_BANK_BUILDING_CLUB_2, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_3_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_3, SFX_BANK_BUILDING_CLUB_3, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_3_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_3, SFX_BANK_BUILDING_CLUB_3, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_4_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_4, SFX_BANK_BUILDING_CLUB_4, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_4_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_4, SFX_BANK_BUILDING_CLUB_4, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_5_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_5, SFX_BANK_BUILDING_CLUB_5, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_5_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_5, SFX_BANK_BUILDING_CLUB_5, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_6_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_6, SFX_BANK_BUILDING_CLUB_6, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_6_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_6, SFX_BANK_BUILDING_CLUB_6, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_7_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_7, SFX_BANK_BUILDING_CLUB_7, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_7_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_7, SFX_BANK_BUILDING_CLUB_7, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_8_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_8, SFX_BANK_BUILDING_CLUB_8, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_8_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_8, SFX_BANK_BUILDING_CLUB_8, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_9_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_9, SFX_BANK_BUILDING_CLUB_9, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_9_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_9, SFX_BANK_BUILDING_CLUB_9, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_10_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_10, SFX_BANK_BUILDING_CLUB_10, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_10_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_10, SFX_BANK_BUILDING_CLUB_10, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_11_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_11, SFX_BANK_BUILDING_CLUB_11, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_11_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_11, SFX_BANK_BUILDING_CLUB_11, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_12_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_12, SFX_BANK_BUILDING_CLUB_12, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_12_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_12, SFX_BANK_BUILDING_CLUB_12, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_13_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_RAGGA, SFX_BANK_BUILDING_CLUB_RAGGA, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_13_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_CLUB_RAGGA, SFX_BANK_BUILDING_CLUB_RAGGA, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_STRIP_CLUB_LOOP_1_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_STRIP_CLUB_1, SFX_BANK_BUILDING_STRIP_CLUB_1, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_STRIP_CLUB_LOOP_1_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_STRIP_CLUB_1, SFX_BANK_BUILDING_STRIP_CLUB_1, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_STRIP_CLUB_LOOP_2_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_STRIP_CLUB_2, SFX_BANK_BUILDING_STRIP_CLUB_2, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_STRIP_CLUB_LOOP_2_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_STRIP_CLUB_2, SFX_BANK_BUILDING_STRIP_CLUB_2, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_PARTY_1_LOOP, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_CLUB_1, SFX_BANK_BUILDING_CLUB_1, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },	// BUG? Shouldn't this be Frankie piano?
+	{ SCRIPT_SOUND_FRANKIE_PIANO, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_PIANO_BAR_1, SFX_BANK_BUILDING_PIANO_BAR, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_DOG_FOOD_FACTORY_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_DOG_FOOD_FACTORY, SFX_BANK_BUILDING_DOG_FOOD_FACTORY, SCRIPT_OBJECT_RESAURANT_VOLUME, 6, 3 },
+	{ SCRIPT_SOUND_DOG_FOOD_FACTORY_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_DOG_FOOD_FACTORY, SFX_BANK_BUILDING_DOG_FOOD_FACTORY, SCRIPT_OBJECT_RESAURANT_VOLUME, 6, 3 },
+	{ SCRIPT_SOUND_CHINATOWN_RESTAURANT_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RESTAURANT_CHINATOWN, SFX_BANK_BUILDING_RESTAURANT_CHINATOWN, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_CHINATOWN_RESTAURANT_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RESTAURANT_CHINATOWN, SFX_BANK_BUILDING_RESTAURANT_CHINATOWN, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_CIPRIANI_RESAURANT_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RESTAURANT_ITALY, SFX_BANK_BUILDING_RESTAURANT_ITALY, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_CIPRIANI_RESAURANT_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RESTAURANT_ITALY, SFX_BANK_BUILDING_RESTAURANT_ITALY, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_47_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RESTAURANT_GENERIC_1, SFX_BANK_BUILDING_RESTAURANT_GENERIC_1, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_46_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RESTAURANT_GENERIC_1, SFX_BANK_BUILDING_RESTAURANT_GENERIC_1, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_MARCO_BISTRO_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RESTAURANT_GENERIC_2, SFX_BANK_BUILDING_RESTAURANT_GENERIC_2, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_MARCO_BISTRO_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RESTAURANT_GENERIC_2, SFX_BANK_BUILDING_RESTAURANT_GENERIC_2, SCRIPT_OBJECT_RESAURANT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_LOOP_INDUSTRIAL_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RAVE_INDUSTRIAL, SFX_BANK_BUILDING_RAVE_INDUSTRIAL, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_LOOP_INDUSTRIAL_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RAVE_INDUSTRIAL, SFX_BANK_BUILDING_RAVE_INDUSTRIAL, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_1_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RAVE_COMMERCIAL, SFX_BANK_BUILDING_RAVE_COMMERCIAL, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_2_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RAVE_COMMERCIAL, SFX_BANK_BUILDING_RAVE_COMMERCIAL, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_1_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RAVE_COMMERCIAL, SFX_BANK_BUILDING_RAVE_COMMERCIAL, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_2_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RAVE_COMMERCIAL, SFX_BANK_BUILDING_RAVE_COMMERCIAL, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_3_LOOP_L, SCRIPT_OBJECT_LONG_MAX_DIST, SFX_RAVE_SUBURBAN, SFX_BANK_BUILDING_RAVE_SUBURBAN, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+	{ SCRIPT_SOUND_RAVE_3_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RAVE_SUBURBAN, SFX_BANK_BUILDING_RAVE_SUBURBAN, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
+};
+
 void
 cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 {
@@ -153,679 +258,31 @@ cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 	float maxDistSquared;
 	bool8 bLoadBank = FALSE;
 
+	for (const tScriptSoundWithFunction &scriptSound : aScriptSoundsWithFunction) {
+		if (scriptSound.sound == sound) {
+			(this->*scriptSound.process)(sound);
+			return;
+		}
+	}
+
+	for (const tLoopingScriptSound &settings : aLoopingScriptSounds) {
+		if (settings.sound == sound) {
+			maxDistSquared = SQR(settings.maxDistance);
+			m_sQueueSample.m_MaxDistance = settings.maxDistance;
+			m_sQueueSample.m_nSampleIndex = settings.sampleIndex;
+			m_sQueueSample.m_nBankIndex = settings.bankIndex;
+			bLoadBank = TRUE;
+			Vol = settings.volume;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(settings.sampleIndex);
+			m_sQueueSample.m_nPriority = settings.priority;
+			m_sQueueSample.m_nFramesToPlay = settings.framesToPlay;
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			RequestLoopingScriptObject(Vol, maxDistSquared, bLoadBank);
+			return;
+		}
+	}
+
 	switch (sound) {
-	case SCRIPT_SOUND_PORN_CINEMA_1_S:
-	case SCRIPT_SOUND_PORN_CINEMA_1_L:
-	case SCRIPT_SOUND_PORN_CINEMA_2_S:
-	case SCRIPT_SOUND_PORN_CINEMA_2_L:
-	case SCRIPT_SOUND_PORN_CINEMA_3_S:
-	case SCRIPT_SOUND_PORN_CINEMA_3_L:
-	case SCRIPT_SOUND_MISTY_SEX_S:
-	case SCRIPT_SOUND_MISTY_SEX_L:
-		ProcessPornCinema(sound);
-		return;
-	case SCRIPT_SOUND_WORK_SHOP_LOOP_S:
-	case SCRIPT_SOUND_WORK_SHOP_LOOP_L:
-		ProcessWorkShopScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_SAWMILL_LOOP_S:
-	case SCRIPT_SOUND_SAWMILL_LOOP_L:
-		ProcessSawMillScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_LAUNDERETTE_LOOP_S:
-	case SCRIPT_SOUND_LAUNDERETTE_LOOP_L:
-		ProcessLaunderetteScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_SHOP_LOOP_S:
-	case SCRIPT_SOUND_SHOP_LOOP_L:
-		ProcessShopScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_AIRPORT_LOOP_S:
-	case SCRIPT_SOUND_AIRPORT_LOOP_L:
-		ProcessAirportScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_CINEMA_LOOP_S:
-	case SCRIPT_SOUND_CINEMA_LOOP_L:
-		ProcessCinemaScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_DOCKS_LOOP_S:
-	case SCRIPT_SOUND_DOCKS_LOOP_L:
-		ProcessDocksScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_HOME_LOOP_S:
-	case SCRIPT_SOUND_HOME_LOOP_L:
-		ProcessHomeScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_S:
-	case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_L:
-		ProcessPoliceCellBeatingScriptObject(sound);
-		return;
-	case SCRIPT_SOUND_BANK_ALARM_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_BANK_ALARM_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_BANK_ALARM;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_BANK_ALARM_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_BANK_ALARM_1);
-		m_sQueueSample.m_nPriority = 2;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_BANK_ALARM_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_BANK_ALARM_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_BANK_ALARM;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_BANK_ALARM_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_BANK_ALARM_1);
-		m_sQueueSample.m_nPriority = 2;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_POLICE_BALL_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BALL_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_POLICE_BALL;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_POLICE_BALL_1);
-		m_sQueueSample.m_nPriority = 2;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_POLICE_BALL_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BALL_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_POLICE_BALL;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_POLICE_BALL_1);
-		m_sQueueSample.m_nPriority = 2;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_1_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_1_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_2_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_2;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_2;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_2);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_2_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_2;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_2;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_2);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_3_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_3;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_3;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_3);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_3_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_3;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_3;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_3);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_4_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_4;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_4;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_4);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_4_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_4;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_4;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_4);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_5_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_5;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_5;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_5);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_5_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_5;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_5;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_5);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_6_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_6;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_6;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_6);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_6_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_6;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_6;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_6);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_7_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_7;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_7;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_7);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_7_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_7;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_7;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_7);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_8_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_8;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_8;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_8);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_8_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_8;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_8;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_8);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_9_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_9;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_9;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_9);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_9_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_9;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_9;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_9);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_10_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_10;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_10;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_10);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_10_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_10;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_10;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_10);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_11_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_11;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_11;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_11);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_11_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_11;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_11;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_11);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_12_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_12;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_12;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_12);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_12_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_12;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_12;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_12);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_13_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_RAGGA;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_RAGGA;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_RAGGA);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_13_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_RAGGA;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_RAGGA;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_RAGGA);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_STRIP_CLUB_LOOP_1_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_STRIP_CLUB_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_STRIP_CLUB_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_STRIP_CLUB_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_STRIP_CLUB_LOOP_1_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_STRIP_CLUB_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_STRIP_CLUB_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_STRIP_CLUB_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_STRIP_CLUB_LOOP_2_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_STRIP_CLUB_2;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_STRIP_CLUB_2;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_STRIP_CLUB_2);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_STRIP_CLUB_LOOP_2_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_STRIP_CLUB_2;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_STRIP_CLUB_2;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_STRIP_CLUB_2);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_PARTY_1_LOOP:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_CLUB_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_CLUB_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CLUB_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_FRANKIE_PIANO:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_PIANO_BAR_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PIANO_BAR;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PIANO_BAR_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_DOG_FOOD_FACTORY_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_DOG_FOOD_FACTORY;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_DOG_FOOD_FACTORY;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_DOG_FOOD_FACTORY);
-		m_sQueueSample.m_nPriority = 6;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_DOG_FOOD_FACTORY_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_DOG_FOOD_FACTORY;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_DOG_FOOD_FACTORY;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_DOG_FOOD_FACTORY);
-		m_sQueueSample.m_nPriority = 6;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_CHINATOWN_RESTAURANT_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_CHINATOWN;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_CHINATOWN;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_CHINATOWN);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_CHINATOWN_RESTAURANT_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_CHINATOWN;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_CHINATOWN;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_CHINATOWN);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_CIPRIANI_RESAURANT_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_ITALY;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_ITALY;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_ITALY);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_CIPRIANI_RESAURANT_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_ITALY;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_ITALY;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_ITALY);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_47_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_GENERIC_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_GENERIC_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_GENERIC_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_46_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_GENERIC_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_GENERIC_1;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_GENERIC_1);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_MARCO_BISTRO_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_GENERIC_2;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_GENERIC_2;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_GENERIC_2);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_MARCO_BISTRO_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_GENERIC_2;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RESTAURANT_GENERIC_2;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_RESAURANT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RESTAURANT_GENERIC_2);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_RAVE_LOOP_INDUSTRIAL_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RAVE_INDUSTRIAL;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_INDUSTRIAL;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_INDUSTRIAL);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_RAVE_LOOP_INDUSTRIAL_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RAVE_INDUSTRIAL;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_INDUSTRIAL;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_INDUSTRIAL);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_RAVE_1_LOOP_L:
-	case SCRIPT_SOUND_RAVE_2_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RAVE_COMMERCIAL;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_COMMERCIAL;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_COMMERCIAL);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_RAVE_1_LOOP_S:
-	case SCRIPT_SOUND_RAVE_2_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RAVE_COMMERCIAL;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_COMMERCIAL;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_COMMERCIAL);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_RAVE_3_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RAVE_SUBURBAN;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_SUBURBAN;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_SUBURBAN);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
-	case SCRIPT_SOUND_RAVE_3_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_RAVE_SUBURBAN;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_RAVE_SUBURBAN;
-		bLoadBank = TRUE;
-		Vol = SCRIPT_OBJECT_DEFAULT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAVE_SUBURBAN);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		break;
 	case SCRIPT_SOUND_PRETEND_FIRE_LOOP:
 		maxDistSquared = SQR(FIRE_DEFAULT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
