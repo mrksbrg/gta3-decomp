@@ -979,13 +979,21 @@ IsOnOtherIsland(CPed *ped)
 	return ped->m_nZoneLevel > LEVEL_GENERIC && ped->m_nZoneLevel != CCollision::ms_collisionInMemory;
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsNoStuckPlayer(CPed *ped)
+{
+	return !ped->IsPlayer() || !ped->bIsStuck;
+}
+#endif
+
 static bool
 HasNoCollision(CPed *ped, CEntity *collidingEnt)
 {
 #ifndef VC_PED_PORTS
 	return !ped->bUsesCollision || ped->m_fDamageImpulse <= 0.0f || ped->m_nPedState == PED_DIE || !collidingEnt;
 #else
-	return !ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && (!ped->IsPlayer() || !ped->bIsStuck)) || ped->m_nPedState == PED_DIE;
+	return !ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && IsNoStuckPlayer(ped)) || ped->m_nPedState == PED_DIE;
 #endif
 }
 
