@@ -32,23 +32,32 @@
 #include "SaveBuf.h"
 
 #ifdef FREE_CAM
+struct CachedAimOfSpread
+{
+	float dist;
+	CVector pos;
+	CVector camSource;
+	CVector camFront;
+	CVector camUp;
+};
+
 static bool
-Find3rdPersonCamTargetVectorFromCachedVectors(float dist, CVector pos, CVector& source, CVector& target, CVector camSource, CVector camFront, CVector camUp)
+Find3rdPersonCamTargetVectorFromCachedVectors(const CachedAimOfSpread &aim, CVector& source, CVector& target)
 {
 	if (CPad::GetPad(0)->GetLookBehindForPed()) {
-		source = pos;
-		target = dist * FindPlayerPed()->GetForward() + source;
+		source = aim.pos;
+		target = aim.dist * FindPlayerPed()->GetForward() + source;
 		return false;
 	} else {
 		float angleX = DEGTORAD((TheCamera.m_f3rdPersonCHairMultX - 0.5f) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV * CDraw::GetAspectRatio());
 		float angleY = DEGTORAD((0.5f - TheCamera.m_f3rdPersonCHairMultY) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV);
-		source = camSource;
-		target = camFront;
-		target += camUp * Tan(angleY);
-		target += CrossProduct(camFront, camUp) * Tan(angleX);
+		source = aim.camSource;
+		target = aim.camFront;
+		target += aim.camUp * Tan(angleY);
+		target += CrossProduct(aim.camFront, aim.camUp) * Tan(angleX);
 		target.Normalise();
-		source += DotProduct(pos - source, target) * target;
-		target = dist * target + source;
+		source += DotProduct(aim.pos - source, target) * target;
+		target = aim.dist * target + source;
 		return true;
 	}
 }
@@ -472,7 +481,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 #ifdef FREE_CAM
 			if (CCamera::bFreeCam) {
 				CPlayerPed* shooterPed = (CPlayerPed*)shooter;
-				Find3rdPersonCamTargetVectorFromCachedVectors(1.0f, *fireSource, source, target, shooterPed->m_cachedCamSource, shooterPed->m_cachedCamFront, shooterPed->m_cachedCamUp);
+				Find3rdPersonCamTargetVectorFromCachedVectors({ 1.0f, *fireSource, shooterPed->m_cachedCamSource, shooterPed->m_cachedCamFront, shooterPed->m_cachedCamUp }, source, target);
 				Left = CrossProduct(shooterPed->m_cachedCamFront, shooterPed->m_cachedCamUp);
 			}
 			else
