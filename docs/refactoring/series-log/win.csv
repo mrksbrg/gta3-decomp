@@ -217,4 +217,4 @@ win-482,src/core/FrontendTriggers.h,function TriggerAudio_SfxVolumeAlways,2026-1
 win-483,src/core/FrontendTriggers.h,function SetRandomActiveTextlineColor,2026-12-30 04:24,b937c41022,6.48,1,2026-12-30 04:25,20f8fc88d9,6.68,kept
 win-484,src/core/FrontendTriggers.h,function TriggerSave_LoadGameLoadGame,2026-12-30 04:26,f4c74c81a1,6.68,1,2026-12-30 04:28,874cb30684,6.78,kept
 win-485,src/core/FrontendTriggers.h,smell Code Duplication,2026-12-30 04:28,2c80bff0fa,6.78,5,2026-12-30 04:36,89be0ec39c,7.42,kept
-win-490,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-30 04:57,b4335135a2,7.42,,,,,open
+win-490,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-30 04:57,b4335135a2,7.42,1,2026-12-30 04:58,08ab9b708a,7.54,kept
