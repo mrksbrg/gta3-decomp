@@ -426,6 +426,18 @@ ReloadOrShowPlaces(CMenuManager *menu, int option)
 	return false;
 }
 
+void
+CMenuManager::OpenTargetPage(bool &goBack)
+{
+	if (HasUsableSlot(this)) {
+		if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
+			goBack = true;
+		} else {
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+		}
+	}
+}
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
@@ -454,14 +466,7 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			// fall through
 		case MENUACTION_CHANGEMENU:
 		{
-			if (HasUsableSlot(this)) {
-				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
-					goBack = true;
-					break;
-				} else {
-					ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-				}
-			}
+			OpenTargetPage(goBack);
 			break;
 		}
 		case MENUACTION_MEMCARDSAVECONFIRM:
