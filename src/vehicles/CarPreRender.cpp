@@ -416,6 +416,14 @@ SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 }
 
 static void
+ShowSirenIfOn(CAutomobile *car)
+{
+	if(car->m_bSirenOrAlarm){
+		ShowSiren(car);
+	}
+}
+
+static void
 ShowSirenOrSign(CAutomobile *car)
 {
 	switch(car->GetModelIndex()){
@@ -423,9 +431,7 @@ ShowSirenOrSign(CAutomobile *car)
 	case MI_AMBULAN:
 	case MI_POLICE:
 	case MI_ENFORCER:
-		if(car->m_bSirenOrAlarm){
-			ShowSiren(car);
-		}
+		ShowSirenIfOn(car);
 		break;
 
 	case MI_FBICAR:
