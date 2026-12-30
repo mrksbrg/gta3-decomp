@@ -379,6 +379,15 @@ ShouldProcessKeyDown(void)
 	return processdown;
 }
 
+static void
+ReleaseKeys(CControllerConfigManager *self, int32 key, int32 extrakey)
+{
+	if (!self->GetIsKeyboardKeyDown((RsKeyCodes)key))
+		self->AffectControllerStateOn_ButtonUp(key, KEYBOARD);
+	else if ( !self->GetIsKeyboardKeyDown((RsKeyCodes)extrakey))
+		self->AffectControllerStateOn_ButtonUp(key, OPTIONAL_EXTRA);
+}
+
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
 	RsKeyCodes kc;
@@ -396,10 +405,7 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 		if (GetIsKeyboardKeyDown((RsKeyCodes)extrakey) && processdown)
 			AffectControllerStateOn_ButtonDown(extrakey, OPTIONAL_EXTRA);
 
-		if (!GetIsKeyboardKeyDown((RsKeyCodes)key))
-			AffectControllerStateOn_ButtonUp(key, KEYBOARD);
-		else if ( !GetIsKeyboardKeyDown((RsKeyCodes)extrakey))
-			AffectControllerStateOn_ButtonUp(key, OPTIONAL_EXTRA);
+		ReleaseKeys(this, key, extrakey);
 	}
 }
 
