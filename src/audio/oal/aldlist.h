@@ -73,7 +73,7 @@ public:
 	unsigned int GetMaxNumSources(unsigned int index);
 	bool IsExtensionSupported(int index, unsigned short ext);
 	int GetDefaultDevice();
-	void FilterDevicesMinVer(int major, int minor);
+	void FilterDevicesMinVer(const ALVersion &version);
 	void FilterDevicesMaxVer(int major, int minor);
 	void FilterDevicesExtension(unsigned short ext);
 	void ResetFilters();
