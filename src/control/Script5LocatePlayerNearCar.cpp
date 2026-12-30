@@ -47,6 +47,18 @@ DecidePlayerCarByVehicle(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 	}
 }
 
+static void
+ReadHeightAndDebug(bool b3D, float &dZ, bool &debug)
+{
+	if (b3D) {
+		dZ = *(float*)&ScriptParams[4];
+		debug = ScriptParams[5];
+	}
+	else {
+		debug = ScriptParams[4];
+	}
+}
+
 void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -62,13 +74,7 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 	Z = pTarget->GetPosition().z;
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
-	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
-		debug = ScriptParams[5];
-	}
-	else {
-		debug = ScriptParams[4];
-	}
+	ReadHeightAndDebug(b3D, dZ, debug);
 	result = false;
 	bool in_area;
 	if (b3D) {
