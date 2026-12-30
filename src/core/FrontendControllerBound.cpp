@@ -425,6 +425,32 @@ ShowBindingHelp(CMenuManager *menu, const tBindingHelp &state, int &nextX)
 	}
 }
 
+struct tHighlightedRow
+{
+	int8 column;
+	int controllerAction;
+	int nextX;
+	int bgY;
+};
+
+static void
+HighlightRow(CMenuManager *menu, const tHighlightedRow &row, int &bindingWhite)
+{
+	if (menu->m_nCurrExLayer == HOVEROPTION_LIST) {
+
+		if (row.column == CONTSETUP_PED_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN) {
+			menu->HighlightOnFoot(row.controllerAction, row.nextX, row.bgY);
+			CFont::SetColor(CRGBA(0, 0, 0, menu->FadeIn(255)));
+			bindingWhite = 0;
+
+		} else if (row.column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
+			menu->HighlightInVehicle(row.controllerAction, row.nextX, row.bgY);
+			CFont::SetColor(CRGBA(0, 0, 0, menu->FadeIn(255)));
+			bindingWhite = 0;
+		}
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -458,19 +484,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		// Highlight selected column(and make its text black)
 		if (m_nSelectedListRow == optionIdx) {
 			int bgY = m_nSelectedListRow * rowHeight + yStart + 1.0f;
-			if (m_nCurrExLayer == HOVEROPTION_LIST) {
-
-				if (column == CONTSETUP_PED_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN) {
-					HighlightOnFoot(controllerAction, nextX, bgY);
-					CFont::SetColor(CRGBA(0, 0, 0, FadeIn(255)));
-					bindingWhite = 0;
-
-				} else if (column == CONTSETUP_VEHICLE_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
-					HighlightInVehicle(controllerAction, nextX, bgY);
-					CFont::SetColor(CRGBA(0, 0, 0, FadeIn(255)));
-					bindingWhite = 0;
-				}
-			}
+			HighlightRow(this, { column, controllerAction, nextX, bgY }, bindingWhite);
 		}
 
 		// Print bindings, including seperator (-) between them
