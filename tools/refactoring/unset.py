@@ -136,7 +136,7 @@ def list_of_checked():
 def was_checked(rel, function, name, texts):
     """Is the variable on the list, and are the lines that name it still those that were read, in each of `texts`?"""
     for r in list_of_checked():
-        if (r["function"], r["variable"]) != (function, name) or not about(r, rel):
+        if (r["function"], r["variable"]) != (function, name) or not about(r, rel) or r.get("scope") == "helpers":
             continue
         then = [f.text for f in cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n")) if f.name == function]
         if len(then) == 1 and touching(then[0], name) and all(touching(t, name) == touching(then[0], name) for t in texts):
@@ -410,16 +410,41 @@ def flat(nodes):
 
 def as_it_was_read(rel, function, name, versions):
     """Is the variable on the list, and is its skeleton() in each of `versions`, (functions of the file, the one that has the
-    variable), still the one that was read? The list's column `scope` says `block` if the reason needs no more than the
-    block that declares the variable."""
+    variable), one that a person has read? A step that changes a condition around the variable needs an entry of its own for the
+    version it makes: the list may have several commits for one variable. The list's column `scope` says `block` if the reason
+    needs no more than the block that declares the variable."""
+    left = list(versions)
     for r in list_of_checked():
-        if r["variable"] != name or not about(r, rel):
+        if r["variable"] != name or not about(r, rel) or not left or r.get("scope") == "helpers":  # that one is for read_with_helpers()
             continue
         then = cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n"))
         block = r.get("scope") == "block"
         read = skeleton(then, r["function"], name, r["function"], block=block)
-        if read and all(skeleton(fs, f, name, r["function"], block=block) == read for fs, f in versions):
-            return True
+        if read:
+            left = [(fs, f) for fs, f in left if skeleton(fs, f, name, r["function"], block=block) != read]
+    return bool(versions) and not left
+
+
+def read_with_helpers(rel, function, name, gs, fresh):
+    """Has a person read this function together with the new helpers that get the variable by reference, and are all these texts still
+    the ones that were read, letter for letter? The list's column `scope` says `helpers` for such an entry, and its commit has the
+    texts. A helper that gets the variable by value is not for this: that reads it, whatever the helper does (begins_to_hand())."""
+    def texts(functions):
+        mine = [f for f in functions if f.name == function]
+        return [mine[0].text] + sorted(f.text for f in functions if f.name in names) if len(mine) == 1 else None
+    word = re.compile(r"\b%s\b" % re.escape(name))
+    names = {g.name for g in fresh if g.name != function and word.search(cppscan.blank(g.text))} | {g.name for g in handed(gs, function, name, fresh)}
+    now = texts(gs)
+    if not names or not now or len(now) != len(names) + 1:
+        return False
+    for g in fresh:
+        head = cppscan.blank(g.text).split("{")[0]
+        if g.name in names and word.search(head) and not re.search(r"&\s*%s\s*[,)]" % re.escape(name), head):
+            return False
+    for r in list_of_checked():
+        if r["variable"] == name and r["function"] == function and r.get("scope") == "helpers" and about(r, rel):
+            if texts(cppscan.functions((guard.git("show", "%s:%s" % (r["commit"], r["file"])) or "").replace("\r\n", "\n"))) == now:
+                return True
     return False
 
 
@@ -477,6 +502,8 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
             if len(callers) != 1:
                 return False
             before, now = callers[0], [g for g in gs if g.name == callers[0] or g in fresh]
+        if function in had and read_with_helpers(rel, function, v, gs, fresh) and as_it_was_read(rel, function, v, [(fs, function)]):
+            continue
         if function in had and listed(rel, function, v) and [g.name for g in gs].count(function) == 1 and handed(gs, function, v, fresh):
             text = cppscan.blank([g for g in gs if g.name == function][0].text)
             if still_decided(fs, gs, function, v, fresh) is None or re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):

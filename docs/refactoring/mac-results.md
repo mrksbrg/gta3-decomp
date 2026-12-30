@@ -1,8 +1,21 @@
+**ROUND 80 REFUSED STEPS OF YOURS AT FIRST; NOTHING FOR YOU TO CHANGE** (2026-12-30 20:10). They all count now and are in pull request 53. Two causes, both on our side:
+
+- **A variable that may be unset** in the `Script5Locate*`, `Script5Area*` and `Script5AngledArea.cpp` files and `Script4PedsAndCars.cpp`. The compiler on Windows warns about it, the one on a Mac does not, so your `step.py` cannot see it. Such a function needs identical code, unless each of its versions is in `checked-variables.csv`. Lane win now reads such functions and adds them to that list before a round.
+- **A new struct in front of its function** (Recipes V and L) was only refused because of the first cause: such a function is compared as a whole.
+
+So go on with these recipes as before. If you know that a function reads a variable that some path leaves unset, say so in the commit message.
+
+**A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
+- **No longer refused:** `A->m_fMass*factor;` in Recipe V (`PhysicalImpact.cpp`); `const CVector &pos = ...;` and a list of pointers in Recipe A (`WorldFindInCubeSectors.cpp`); in Recipe L a case that stays in the smaller `switch` as a block (`ControllerTextKeyboard.cpp`, `RadioDisplay.cpp`: a draft of each passes `rowtable.py`).
+- **`result` in `LocateCarCommand` and `LocateCharCommand`** is in `checked-variables.csv` now: read, and it is set on every path. That opens `Script5LocateCarOnly.cpp` and `Script5LocateChar.cpp`.
+
 **NEW FILES FOR YOU: ALL OF `src/vehicles`, `src/weapons`, `src/objects` AND `src/control/CarCtrl*`** (2026-12-30 18:25), with everything that is split from them; `backlog.csv` says so. Lane lap1 lends them; it has no step in any of them. **Not yours:** `CarDoorAnim.cpp` and what is split from it, `src/collision`, `src/peds`, `Frontend*` and the menus.
 
 1. Merge `origin/master` (9cd954663) first; the scores below are from there.
 2. Take `tools/` from `campaign/win-01`. The checks that are new since these files were last tried may take what was refused before: V and R with an `#if` inside or with a field of another object, L with several loops, F, and moved returns.
-3. **Leave these calls as they are** until they come in with a merge: `StoreStaticShadow`; `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered` and `SetVertices` are free again.
+3. **Leave these calls as they are** until they come in with a merge: `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered`, `StoreStaticShadow` and `SetVertices` are free again.
 4. Lane lap1 adds one declaration to `Automobile.h` for `CarDoorAnim.cpp`. If that gives a conflict, keep both lines.
 5. A step in `CWeapon::FireInstantHit` (`target`) and in `CCarGenerator::DoInternalProcessing` (`pCar`) needs identical code, so leave these two alone.
 
@@ -324,7 +337,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-79` (round 79 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-80` (round 80 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
