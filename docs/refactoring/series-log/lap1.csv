@@ -282,4 +282,4 @@ lap1-276,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-30 10:32,
 lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276e8457,9.38,3,2026-12-30 10:38,5ca60e31a0,9.38,undone
 lap1-278,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:41,c2419d03fe,9.38,4,2026-12-30 10:43,b5b833bac6,10.0,kept
 lap1-279,src/peds/PedObjective.cpp,function CPed::ProcessObjective,2026-12-30 10:46,375953df67,8.77,2,2026-12-30 10:48,0005923351,9.09,kept
-lap1-280,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:49,9358141b11,9.68,,,,,open
+lap1-280,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:49,9358141b11,9.68,1,2026-12-30 10:52,186ec2d716,9.68,undone
