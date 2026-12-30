@@ -195,3 +195,4 @@ win-420,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-1
 win-421,src/core/Frontend_PS2.cpp,function CMenuManager::DrawMemoryCardStartUpMenus,2026-12-30 02:14,895da46a55,5.41,1,2026-12-30 02:18,232381bd44,5.62,kept
 win-422,src/core/Frontend_PS2.cpp,function SetUpControls,2026-12-30 02:18,c1b95296a6,5.62,2,2026-12-30 02:23,0cea6c9fed,5.85,kept
 win-423,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseChangedLanguageSettings,2026-12-30 02:24,b94da3b6f6,5.85,5,2026-12-30 02:35,5b45d6491c,6.79,kept
+win-424,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 02:36,1f8c057574,6.79,,,,,open
