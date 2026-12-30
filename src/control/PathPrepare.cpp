@@ -325,11 +325,18 @@ CPathFind::PreparePathData(void)
 	printf("Done with PreparePathData\n");
 }
 
-static bool
-IsLinkedNodeNear(CPathNode &node, float x, float y)
+// a position without its height
+struct CGroundPoint
 {
-	return Abs(node.GetX() - x) < 80.0f &&
-		Abs(node.GetY() - y) < 80.0f &&
+	float x;
+	float y;
+};
+
+static bool
+IsLinkedNodeNear(CPathNode &node, const CGroundPoint &point)
+{
+	return Abs(node.GetX() - point.x) < 80.0f &&
+		Abs(node.GetY() - point.y) < 80.0f &&
 		node.numLinks > 0;
 }
 
@@ -349,7 +356,7 @@ CPathFind::CalcRoadDensity(float x, float y)
 	float density = 0.0f;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		if(IsLinkedNodeNear(m_pathNodes[i], x, y)){
+		if(IsLinkedNodeNear(m_pathNodes[i], { x, y })){
 			for(j = 0; j < m_pathNodes[i].numLinks; j++){
 				int next = ConnectedNode(m_pathNodes[i].firstLink + j);
 				float dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();
