@@ -90,7 +90,8 @@ def keeps(kind, value, seen):
     if not re.fullmatch(r"\w+", value):
         return False
     declared = {" ".join(m.group(1).split()) for m in re.finditer(r"(?<!\w)((?:unsigned\s+)?[A-Za-z_]\w*)\s*[*&]*\s*\b%s\s*(?=[=;,()\[])" % re.escape(value), seen)
-                if seen[:m.start()].rstrip()[-1:] not in tuple("+-*/%=!|?.^~")}  # `x*step*dir;` is no `step *dir;`
+                if seen[:m.start()].rstrip()[-1:] not in tuple("+-*/%=!|?.^~")  # `x*step*dir;` is no `step *dir;`
+                and not seen[:m.start()].rstrip().endswith("->")}  # nor is `A->mass*dir;` a `mass *dir;`
     return {SAME.get(d, d) for d in declared - {"return", "else", "case"}} == {kind}
 
 

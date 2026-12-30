@@ -120,6 +120,23 @@ def opened(inside, i):
     return inside[:i] + inside[i + 1:end] + inside[end + 1:]
 
 
+def whole_block(inside, i):
+    """(statements, "break" or "return", place behind it) of a case that is one block with its `break;` or `return` inside, or None.
+    The block keeps its braces, so what it declares stays its own, and only a case with the same words is the same."""
+    end = closing(inside, i)
+    parts = statements(inside[i + 1:end])
+    at = next((k for k, s in enumerate(parts) if s == ["break", ";"] or s[0] == "return"), None)
+    if at is None or any(s != ["break", ";"] for s in parts[at + 1:]):  # nothing reaches a `break;` behind a `return`
+        return None
+    end += 1
+    while inside[end:end + 2] == ["break", ";"]:
+        end += 2
+    if end < len(inside) and inside[end] not in ("case", "default"):
+        return None
+    how = parts[at][0]
+    return ["{"] + sum(parts[:at + (how == "return")], []) + ["}"], how, end
+
+
 def read_cases(inside):
     """[(labels, statements, "break", "return" or "end")] of the inside of a switch"""
     out, labels, i = [], [], 0
@@ -134,7 +151,10 @@ def read_cases(inside):
         t, how = [], "end"
         if inside[i] == "{":
             inside = opened(inside, i)
-        while i < len(inside):
+        block = whole_block(inside, i) if inside[i] == "{" else None
+        if block:
+            t, how, i = block
+        while i < len(inside) and not block:
             if inside[i] in ("case", "default"):
                 if RUNS_ON and empty_default(inside, i):
                     how = "break"  # nothing happens there, so it is the same as a `break;` here
