@@ -119,8 +119,14 @@ static const tPadKeyNumber aPadKeyNumbers[] = {
 	{ rsPADINS, 0 },
 };
 
+struct ControllerSetting
+{
+	e_ControllerAction action;
+	eControllerType type;
+};
+
 static wchar *
-GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, eControllerType type, int32 key, wchar *NewStringWithNumber)
+GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &setting, int32 key, wchar *NewStringWithNumber)
 {
 	for (const tPadKeyNumber &row : aPadKeyNumbers)
 		if (row.key == key)
@@ -142,7 +148,7 @@ GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, e
 		case rsF12:
 		{
 			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
-				self->GetControllerKeyAssociatedWithAction(action, type) - rsESC,
+				self->GetControllerKeyAssociatedWithAction(setting.action, setting.type) - rsESC,
 				-1, -1, -1, -1, -1,
 				NewStringWithNumber);
 			return NewStringWithNumber;
@@ -180,7 +186,7 @@ wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAc
 	}
 	else
 	{
-		return GetTextOfSpecialKey(this, action, type, GetControllerKeyAssociatedWithAction(action, type), NewStringWithNumber);
+		return GetTextOfSpecialKey(this, { action, type }, GetControllerKeyAssociatedWithAction(action, type), NewStringWithNumber);
 	}
 
 	return NULL;
