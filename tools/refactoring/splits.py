@@ -204,7 +204,7 @@ CONSTANT = re.compile(r"(?:static )?const (?P<type>[A-Za-z_]\w*) (?P<name>[A-Za-
 @functools.lru_cache(maxsize=None)
 def class_text(name):
     """The definitions of a class or struct in this copy's src/, without comments."""
-    files = (guard.git("grep", "-l", "-w", "-E", r"(class|struct)\s+%s" % name, "--", "src") or "").split()
+    files = (guard.git("grep", "-l", "-w", "-E", r"(class|struct)[[:space:]]+%s" % name, "--", "src") or "").split()
     found = []
     for f in files:
         text = cppscan.blank(text_of(f) or "")

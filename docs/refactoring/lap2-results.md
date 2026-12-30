@@ -1,6 +1,14 @@
 # Results of the checks of lane lap2
 
-**START HERE. YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
+**START HERE** (2026-12-30 16:05):
+
+1. **Base:** `master` at abaff3231 (pull request 51), new branch `campaign/lap2-41`. `campaign/lap2-40` is not played. Take `tools/` and `docs/refactoring/` from `campaign/win-01`.
+2. **Your files** (`backlog.csv`): `src/renderer`, `src/entities`, `src/animation`, `src/text` and `src/math`; `World*`, `Streaming*`, `ZoneCull*` and `FileLoader*` in `src/core`; `Garages*`, `Pickup*`, `Record*` and `Replay*` in `src/control`; `sampman_miles*` in `src/audio`; and everything split from them.
+3. **Not yet:** `core/StreamingRequest.cpp`, `core/WorldLineOfSightClear.cpp`, `core/WorldCallOffChase.cpp`, `control/ReplayRecord.cpp`, `renderer/ParticleUpdate.cpp`, `audio/sampman_miles.cpp`, `audio/sampman_milesChannels.cpp` and `audio/sampman_milesVolume.cpp`. Lane win has steps in them that have not been played; you get them after that round. **So your own steps in `sampman_milesChannels.cpp` have to wait as well:** otherwise two versions of one file would meet.
+4. **Script files stay with lane mac,** `Script5Area`, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea` too. Leave your steps in them out; lane mac may draw them itself.
+5. **Checks:** the relaxed rules of `trial.py` hold in your lane (`--trial`). Of the wider checks three are on, all for Recipe L; the other nine are off until a line here says that they are on. New recipes since 28 December: L also with functions, X, V, R and H, see `PLAYBOOK.md`.
+
+**YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
 
 1. **First push what you have made and not pushed:** the command tables made after cafeeb46f, on a branch of their own (`campaign/lap2-40`, or the next free number), as they are.
 2. **Delete nothing and reset nothing,** no commit, no branch, no uncommitted file.
@@ -47,7 +55,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-75` passed round 75; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-77` passed round 77; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

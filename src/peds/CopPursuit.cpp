@@ -22,6 +22,13 @@ ReturnFromPursuit(CCopPed *cop, CWanted *wanted)
 }
 
 static void
+NoteCopInList(CWanted *wanted, int i, int &biggestCopId)
+{
+	if (wanted->m_pCops[i])
+		biggestCopId = i;
+}
+
+static void
 LeavePursuitList(CCopPed *cop, CWanted *wanted)
 {
 	int ourCopId = 0;
@@ -35,8 +42,7 @@ LeavePursuitList(CCopPed *cop, CWanted *wanted)
 			ourCopId = i;
 			biggestCopId = i;
 		} else {
-			if (wanted->m_pCops[i])
-				biggestCopId = i;
+			NoteCopInList(wanted, i, biggestCopId);
 		}
 	}
 	if (foundMyself && biggestCopId > ourCopId) {

@@ -23,10 +23,17 @@
 #include "WaterLevel.h"
 #include "World.h"
 
-static bool
-IsBetween(float value, float min, float max)
+// what a value may be
+struct CRange
 {
-	return value > min && value < max;
+	float min;
+	float max;
+};
+
+static bool
+IsBetween(float value, const CRange &range)
+{
+	return value > range.min && value < range.max;
 }
 
 struct CChaseArea
@@ -40,7 +47,7 @@ struct CChaseArea
 static bool
 IsInArea(const CVector &position, const CChaseArea &area)
 {
-	return IsBetween(position.x, area.x1, area.x2) && IsBetween(position.y, area.y1, area.y2);
+	return IsBetween(position.x, { area.x1, area.x2 }) && IsBetween(position.y, { area.y1, area.y2 });
 }
 
 void
