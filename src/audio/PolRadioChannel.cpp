@@ -333,10 +333,9 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 #endif
 		return;
 	}
-	if (IsMissionAudioWaiting(bChannelOpen)) {
-		if (ServiceMissionAudio(this, bMissionAudioPhysicalPlayingStatus, cWait, PoliceChannelFreq))
-			return;
-	}
+	if (IsMissionAudioWaiting(bChannelOpen) &&
+		ServiceMissionAudio(this, bMissionAudioPhysicalPlayingStatus, cWait, PoliceChannelFreq))
+		return;
 	CrackleIfChannelIsOpen(this, bChannelOpen);
 	if (IsReadyForNextMessage(this)) {
 		sample = m_sPoliceRadioQueue.Remove();
