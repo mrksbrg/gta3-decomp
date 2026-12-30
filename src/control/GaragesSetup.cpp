@@ -75,7 +75,7 @@ UpdateDoorsOfNewGarage(uint8 type, CGarage *pGarage)
 }
 
 static void
-SetFirstState(CGarage *pGarage, uint8 type)
+SetFirstStateOfUsualGarage(CGarage *pGarage, uint8 type)
 {
 	switch (type) {
 	case GARAGE_MISSION:
@@ -97,6 +97,19 @@ SetFirstState(CGarage *pGarage, uint8 type)
 		pGarage->m_eGarageState = GS_FULLYCLOSED;
 		pGarage->m_fDoorPos = 0.0f;
 		break;
+	case GARAGE_CRUSHER:
+		pGarage->m_eGarageState = GS_OPENED;
+		pGarage->m_fDoorPos = HALFPI;
+		break;
+	default:
+		assert(false);
+	}
+}
+
+static void
+SetFirstState(CGarage *pGarage, uint8 type)
+{
+	switch (type) {
 	case GARAGE_BOMBSHOP1:
 	case GARAGE_BOMBSHOP2:
 	case GARAGE_BOMBSHOP3:
@@ -104,12 +117,9 @@ SetFirstState(CGarage *pGarage, uint8 type)
 		pGarage->m_eGarageState = GS_OPENED;
 		pGarage->m_fDoorPos = pGarage->m_fDoorHeight;
 		break;
-	case GARAGE_CRUSHER:
-		pGarage->m_eGarageState = GS_OPENED;
-		pGarage->m_fDoorPos = HALFPI;
-		break;
 	default:
-		assert(false);
+		SetFirstStateOfUsualGarage(pGarage, type);
+		break;
 	}
 }
 
