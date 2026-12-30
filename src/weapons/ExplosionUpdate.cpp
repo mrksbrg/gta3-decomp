@@ -177,6 +177,14 @@ CExplosion::BurnExplodedCar(CExplosion &explosion, int32 someTime, RwRGBA &color
 }
 
 void
+CExplosion::SpreadBlastAtFirst(CExplosion &explosion, RwRGBA &color)
+{
+	if (explosion.m_nIteration < 5) {
+		SpreadGrenadeBlast(explosion.m_nIteration, explosion.m_vecPosition, color);
+	}
+}
+
+void
 CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color)
 {
 	switch (explosion.m_ExplosionType)
@@ -198,9 +206,7 @@ CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color
 		break;
 	case EXPLOSION_TANK_GRENADE:
 	case EXPLOSION_HELI_BOMB:
-		if (explosion.m_nIteration < 5) {
-			SpreadGrenadeBlast(explosion.m_nIteration, explosion.m_vecPosition, color);
-		}
+		SpreadBlastAtFirst(explosion, color);
 		break;
 	}
 }

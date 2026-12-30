@@ -52,7 +52,7 @@ void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
 		dY = *(float*)&ScriptParams[3];
 		debug = ScriptParams[4];
 	}
-	result = CBulletInfo::TestForSniperBullet(X - dX, X + dX, Y - dY, Y + dY, b3D ? Z - dZ : -1000.0f, b3D ? Z + dZ : 1000.0f);
+	result = CBulletInfo::TestForSniperBullet({ X - dX, X + dX, Y - dY, Y + dY, b3D ? Z - dZ : -1000.0f, b3D ? Z + dZ : 1000.0f });
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));

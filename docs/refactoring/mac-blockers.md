@@ -1,5 +1,13 @@
 # What stops the lowest files of lane mac
 
+**30 December, 21:35: one more file with random numbers for lane win, and two wishes.**
+
+- **`CarPreRender.cpp`** (now 9.04): the antenna of the toy car in `CAutomobile::PreRender` as a function of its own (Recipe E, 9.28 on paper) has several random numbers in one
+  expression, so only Windows can compare it. Lane mac starts nothing new in that function. Its other steps of today, `RollOnWheel`, `SkidWithWheel` and `BurnRubber`, are in the next push.
+- **Recipe A and an `#if` between the arguments** (`PathSearch.cpp`, 9.68 to 10 on paper): two calls of `DoPathSearch` in `CarCtrlPath.cpp` choose one argument with
+  `#ifdef FIX_PATHFIND_BUG` and `#else`. `argmap.py` counts both, so a struct for the other arguments is refused.
+- **`fired` in `CWeapon::Fire`** (`WeaponFire.cpp`, 9.39 to 10 on paper) is on the list of variables that may be unset. If a person finds that it is always set, two more functions are possible there.
+
 **30 December, 20:45: lane mac has work again**, in the borrowed files of `src/vehicles`, `src/weapons`, `src/objects` and `CarCtrl*`. The entry of 18:00 below is out of date;
 its points 1 and 2 are solved, thank you. Two new things:
 

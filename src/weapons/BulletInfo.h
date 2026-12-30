@@ -5,6 +5,16 @@
 
 class CEntity;
 
+struct SniperBulletArea
+{
+	float x1;
+	float x2;
+	float y1;
+	float y2;
+	float z1;
+	float z2;
+};
+
 class CBulletInfo
 {
 	eWeaponType m_eWeaponType;
@@ -29,7 +39,7 @@ public:
 	void StopInBody(class CPed *pPed, const struct CColPoint &point, CVector &vecNewPos);
 	void HitVehicleWithBullet(CEntity *pHitEntity, const struct CColPoint &point, CVector &vecNewPos);
 	void StopInTime(void);
-	static bool TestForSniperBullet(float x1, float x2, float y1, float y2, float z1, float z2);
+	static bool TestForSniperBullet(const SniperBulletArea &area);
 };
 
 #endif // __GTA_BULLETINFO_H__

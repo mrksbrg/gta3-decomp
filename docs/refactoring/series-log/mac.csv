@@ -475,3 +475,33 @@ mac-473,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 19:00,5c5
 mac-474,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 19:01,6b951365a7,8.91,0,2026-12-30 19:02,919dd5f897,8.91,undone
 mac-475,src/vehicles/CarInput.cpp,smell Complex Method,2026-12-30 19:02,6b77530848,9.36,0,2026-12-30 19:02,b4d892e22f,9.36,undone
 mac-476,src/vehicles/CarSuspension.cpp,smell Primitive Obsession,2026-12-30 19:03,3a400161c4,9.68,5,2026-12-30 19:09,866b217fc9,9.68,undone
+mac-477,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 20:41,6deea47055,9.66,1,2026-12-30 20:43,207f1f5c38,9.68,kept
+mac-478,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-30 20:43,6032c03f8f,9.22,0,2026-12-30 20:43,67a756d5cf,9.22,undone
+mac-479,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 20:44,ebc446f4ed,9.68,1,2026-12-30 20:45,035fc15e44,9.68,undone
+mac-480,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 20:45,017104c767,9.44,1,2026-12-30 20:46,5554fcee0a,9.58,kept
+mac-481,src/vehicles/CarSuspension.cpp,smell Primitive Obsession,2026-12-30 20:46,873dd2db40,9.68,7,2026-12-30 20:55,6302f8bf44,10.0,kept
+mac-482,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 20:55,289fd3fe8e,8.76,0,2026-12-30 20:55,50d0c81060,8.76,undone
+mac-483,src/vehicles/CarPreRender.cpp,smell Primitive Obsession,2026-12-30 20:56,f22ad582b7,8.76,3,2026-12-30 20:59,939c0d4315,9.04,kept
+mac-484,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-30 20:59,99086a4056,9.39,0,2026-12-30 20:59,0421c3361b,9.39,undone
+mac-485,src/weapons/WeaponInfo.cpp,smell Large Method,2026-12-30 20:59,ed6a4abdf2,9.58,0,2026-12-30 21:00,3d286bc7db,9.58,undone
+mac-486,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-30 21:00,2a614c80fb,9.16,3,2026-12-30 21:03,aede0dd710,9.68,kept
+mac-487,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:04,56773905cb,9.52,0,2026-12-30 21:04,a52ae8d989,9.52,undone
+mac-488,src/control/CarCtrlSteerPhysics.cpp,smell Complex Method,2026-12-30 21:04,dca45dc424,9.68,1,2026-12-30 21:05,8c75343cb0,9.68,undone
+mac-489,src/vehicles/HeliUpdate.cpp,smell Primitive Obsession,2026-12-30 21:05,4890bd5a7f,9.68,0,2026-12-30 21:05,b3873c5fa2,9.68,undone
+mac-490,src/vehicles/CarHydraulics.cpp,smell Complex Method,2026-12-30 21:06,f7ef0c2199,9.53,3,2026-12-30 21:09,2c5f03a8d6,10.0,kept
+mac-491,src/vehicles/Transmission.cpp,smell Complex Method,2026-12-30 21:09,10107ec09c,9.16,0,2026-12-30 21:09,3039fc9644,9.16,undone
+mac-492,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:10,a2512230fe,9.53,0,2026-12-30 21:10,346b978a85,9.53,undone
+mac-493,src/vehicles/VehiclePhysics.cpp,smell Excess Number of Function Arguments,2026-12-30 21:10,3af36a222a,9.38,0,2026-12-30 21:10,f8eccdc1b2,9.38,undone
+mac-494,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:11,2fd2c09179,9.68,2,2026-12-30 21:13,97ca4c20ec,9.68,undone
+mac-495,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 21:15,d4e313d7be,9.45,4,2026-12-30 21:20,1b6c9e70e4,9.53,kept
+mac-496,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 21:20,40b08110a7,9.29,1,2026-12-30 21:21,834397fe7f,9.29,undone
+mac-497,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-30 21:22,6d427cc971,9.22,0,2026-12-30 21:22,0af3673770,9.22,undone
+mac-498,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 21:22,77a5b4165a,9.68,0,2026-12-30 21:23,907ee456d8,9.68,undone
+mac-499,src/weapons/WeaponInfo.cpp,smell Large Method,2026-12-30 21:23,15cd3c660b,9.58,1,2026-12-30 21:24,d802aeb7b6,10.0,kept
+mac-500,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:24,a5ac1594a4,9.52,0,2026-12-30 21:24,e53ca7db31,9.52,undone
+mac-501,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:25,b58e076e2e,9.53,1,2026-12-30 21:26,efa4a2549b,9.84,kept
+mac-502,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 21:26,944ba76252,9.04,0,2026-12-30 21:27,f06bc202eb,9.04,undone
+mac-503,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:27,9e6e23f656,9.68,2,2026-12-30 21:29,ad601fe7fc,9.68,undone
+mac-504,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 21:30,0852184bbf,9.53,1,2026-12-30 21:31,9e61c990bb,10.0,kept
+mac-505,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 21:31,f5b460d8e7,9.29,7,2026-12-30 21:38,b4d213de64,10.0,kept
+mac-506,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:39,dfa57c11bf,9.52,0,2026-12-30 21:39,f8b30cf4cb,9.52,undone
