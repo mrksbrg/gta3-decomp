@@ -755,3 +755,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,CWanted::ReportCrimeNow,src/core/WantedReport.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/WantedReport.cpp: CWanted::ReportCrimeNow differs
 2026-12-30,,L,AddChaosOfCrime,src/core/WantedReport.cpp,refused,19.44.35215,d06a7ceb3560,src/core/WantedReport.cpp:42 is outside functions and no plain declaration: struct tChaosOfCrime
 2026-12-30,,X,CCamera::IsItTimeForNewcam,src/core/CameraObbeTime.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/CameraObbeTime.cpp: CCamera::IsItTimeForNewcam differs
+2026-12-30,,X,CCamera::IsItTimeForNewcam,src/core/CameraObbeTime.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/CameraObbeTime.cpp: CCamera::IsItTimeForNewcam differs

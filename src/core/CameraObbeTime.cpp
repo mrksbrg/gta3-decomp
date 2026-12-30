@@ -143,6 +143,20 @@ IsTimeToLeaveWalker(CCamera *camera, int32 obbeMode, uint32 t)
 	}
 }
 
+static bool
+IsTimeToLeaveChase(CCamera *camera, int32 obbeMode, uint32 t)
+{
+	switch(obbeMode){
+	case OBBE_COPCAR:
+		return IsCopCarCamOver(t);
+	case OBBE_COPCAR_WHEEL:
+		return IsPoliceWheelCamOver(camera, t);
+
+	default:
+		return IsTimeToLeaveWalker(camera, obbeMode, t);
+	}
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -177,12 +191,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		return HasLostPlayer(this, 28.0f);
 	case OBBE_ONSTRING:
 		return CTimer::GetTimeInMilliseconds() > t+3000;
-	case OBBE_COPCAR:
-		return IsCopCarCamOver(t);
-	case OBBE_COPCAR_WHEEL:
-		return IsPoliceWheelCamOver(this, t);
-
 	default:
-		return IsTimeToLeaveWalker(this, obbeMode, t);
+		return IsTimeToLeaveChase(this, obbeMode, t);
 	}
 }
