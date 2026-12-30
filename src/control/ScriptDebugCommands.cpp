@@ -1210,6 +1210,12 @@ PrintFloat(char *tmp, int value, bool var)
 }
 
 static void
+PrintInt(char *tmp, int value, bool var)
+{
+	sprintf(tmp, var ? " (%d)" : " %d", value);
+}
+
+static void
 LogInput(CRunningScript *script, int32 command, int i)
 {
 	char tmp[16];
@@ -1219,7 +1225,7 @@ LogInput(CRunningScript *script, int32 command, int i)
 	case ARGTYPE_INT:
 	case ARGTYPE_PED_HANDLE:
 	case ARGTYPE_VEHICLE_HANDLE:
-	case ARGTYPE_OBJECT_HANDLE: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, var ? " (%d)" : " %d", value); break;
+	case ARGTYPE_OBJECT_HANDLE: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintInt(tmp, value, var); break;
 	case ARGTYPE_FLOAT: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintFloat(tmp, value, var); break;
 	case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[script->m_nIp]); script->m_nIp += KEY_LENGTH_IN_SCRIPT; break;
 	case ARGTYPE_LABEL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintLabel(tmp, value, var); break;
