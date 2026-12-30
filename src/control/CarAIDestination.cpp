@@ -17,6 +17,15 @@ DriveOnWithoutSiren(CVehicle *pVehicle)
 }
 
 static void
+TakeAmbulanceOffDuty(CVehicle *pVehicle)
+{
+	if (pVehicle->bIsAmbulanceOnDuty){
+		pVehicle->bIsAmbulanceOnDuty = false;
+		--CCarCtrl::NumAmbulancesOnDuty;
+	}
+}
+
+static void
 StopAmbulance(CVehicle *pVehicle)
 {
 	float distance = 30.0f;
@@ -25,10 +34,7 @@ StopAmbulance(CVehicle *pVehicle)
 		pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
 	}else{
 		DriveOnWithoutSiren(pVehicle);
-		if (pVehicle->bIsAmbulanceOnDuty){
-			pVehicle->bIsAmbulanceOnDuty = false;
-			--CCarCtrl::NumAmbulancesOnDuty;
-		}
+		TakeAmbulanceOffDuty(pVehicle);
 	}
 }
 
