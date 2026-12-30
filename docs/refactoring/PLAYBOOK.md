@@ -940,6 +940,10 @@ python tools/refactoring/replayed.py                       # only this check: wh
   operands that changed places. What it cannot settle needs identical code. `python tools/refactoring/logic.py`
   shows the first difference and works on a Mac. 64 older steps that it cannot settle were read by hand:
   `docs/refactoring/read-steps.csv`.
+- **A write that outlives the function** (part of `logic.py` since 2026-12-30). `last = now;` to a `static` variable, a reference
+  parameter or a local whose address somebody holds has to stand at the same place, for the same variable, with the same value.
+  Before, the check took it for a copy that nobody reads any more, and let it vanish. `test_lasting.py` plants such faults for
+  16 kinds of targets. A step written with `tools/` from before that date is judged again before its round.
 - **Values read too early** (`early.py`). A helper reads its arguments once, at the call. If the old text read a member, a global, an array element or
   something behind a pointer or reference later, or anew in each round of a loop, and anything in between can
   write (a store that is not to a plain local variable, or a call that is not known to write nothing), the
