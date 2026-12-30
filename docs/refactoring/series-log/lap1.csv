@@ -300,4 +300,4 @@ lap1-294,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 12:14,03
 lap1-295,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 12:17,f7b7b8a49c,9.68,1,2026-12-30 12:18,6fad2ec211,9.68,undone
 lap1-296,src/collision/CollisionLineBox.cpp,smell Bumpy Road Ahead,2026-12-30 12:19,7e89771072,8.72,0,2026-12-30 12:20,2bde8bde9b,8.72,undone
 lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,0,2026-12-30 12:26,16405bdd99,8.91,undone
-lap1-298,src/vehicles/HandlingMgr.cpp,smell Complex Method,2026-12-30 12:27,792adfdab0,8.81,,,,,open
+lap1-298,src/vehicles/HandlingMgr.cpp,smell Complex Method,2026-12-30 12:27,792adfdab0,8.81,4,2026-12-30 12:29,a14a76ddcc,9.68,kept
