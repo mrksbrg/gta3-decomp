@@ -81,6 +81,12 @@ JudgeIfInArea(bool in_area, int32 command, CPed *pPed, bool &result)
 		DecideCharObjectByVehicle(command, pPed, result);
 }
 
+static float
+GetHeightToHighlight(bool b3D, const float &Z)
+{
+	return b3D ? Z : MAP_Z_LOW_LIMIT;
+}
+
 void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -116,7 +122,7 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 	JudgeIfInArea(in_area, command, pPed, result);
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
