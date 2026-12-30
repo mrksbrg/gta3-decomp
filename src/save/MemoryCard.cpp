@@ -1696,6 +1696,38 @@ WaitAMoment(void)
 	}
 }
 
+static void
+RememberSavedName(void)
+{
+	strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
+}
+
+static void
+SavePlace(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CGame::currLevel);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
+}
+
+static void
+SaveTimeSteps(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
+}
+
+static void
+SaveWeather(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
+	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -1746,15 +1778,12 @@ CMemoryCard::SaveGame(void)
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
-		strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
+		RememberSavedName();
 		return false;
 	}
 	
 	WriteDataToBufferPointer(buf, saveSize);
-	WriteDataToBufferPointer(buf, CGame::currLevel);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
+	SavePlace(buf);
 	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
 	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
 	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
@@ -1765,13 +1794,8 @@ CMemoryCard::SaveGame(void)
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStep);
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	WriteDataToBufferPointer(buf, CTimeStep::ms_fTimeScale);
-	WriteDataToBufferPointer(buf, CWeather::OldWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::NewWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::ForcedWeatherType);
-	WriteDataToBufferPointer(buf, CWeather::InterpolationValue);
+	SaveTimeSteps(buf);
+	SaveWeather(buf);
 	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsMusicVolume);
 	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsSfxVolume);
 	WriteDataToBufferPointer(buf, CMenuManager::m_PrefsControllerConfig);
@@ -1801,7 +1825,7 @@ CMemoryCard::SaveGame(void)
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
-		strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
+		RememberSavedName();
 		return false;
 	}
 	
@@ -1921,13 +1945,13 @@ CMemoryCard::SaveGame(void)
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
-		strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
+		RememberSavedName();
 		DoHackRoundSTUPIDSonyDateTimeStuff(CARD_ONE, ValidSaveName);
 		return false;
 	}
 	
 	DoHackRoundSTUPIDSonyDateTimeStuff(CARD_ONE, ValidSaveName);
-	strncpy(SaveFileNameJustSaved, ValidSaveName, sizeof(SaveFileNameJustSaved) - 1);
+	RememberSavedName();
 	return true;
 }
 
