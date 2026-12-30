@@ -860,6 +860,7 @@ public:
 	void ProcessButtonPresses();
 	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	void OpenTargetPage(bool &goBack);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();

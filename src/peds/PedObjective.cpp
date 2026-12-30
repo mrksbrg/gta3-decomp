@@ -245,23 +245,32 @@ WaitOrPatrol(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 	return true;
 }
 
+// The objectives that leave a ped nothing to do
+struct tIdleObjective
+{
+	eObjective objective;
+};
+
+static const tIdleObjective aIdleObjectives[] = {
+	{ OBJECTIVE_NONE },
+	{ OBJECTIVE_GUARD_AREA },
+	{ OBJECTIVE_FOLLOW_CAR_IN_CAR },
+	{ OBJECTIVE_FIRE_AT_OBJECT_FROM_VEHICLE },
+	{ OBJECTIVE_DESTROY_OBJECT },
+	{ OBJECTIVE_GOTO_AREA_IN_CAR },
+	{ OBJECTIVE_FOLLOW_CAR_ON_FOOT_WITH_OFFSET },
+	{ OBJECTIVE_SET_LEADER },
+};
+
 static bool
 PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 {
-	switch (ped->m_objective) {
-		case OBJECTIVE_NONE:
-		case OBJECTIVE_GUARD_AREA:
-		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
-		case OBJECTIVE_FIRE_AT_OBJECT_FROM_VEHICLE:
-		case OBJECTIVE_DESTROY_OBJECT:
-		case OBJECTIVE_GOTO_AREA_IN_CAR:
-		case OBJECTIVE_FOLLOW_CAR_ON_FOOT_WITH_OFFSET:
-		case OBJECTIVE_SET_LEADER:
-			break;
-		default:
-			return WaitOrPatrol(ped, carOrOurPos, distWithTarget);
+	for (const tIdleObjective &idle : aIdleObjectives) {
+		if (idle.objective == ped->m_objective)
+			return true;
 	}
-	return true;
+
+	return WaitOrPatrol(ped, carOrOurPos, distWithTarget);
 }
 
 void

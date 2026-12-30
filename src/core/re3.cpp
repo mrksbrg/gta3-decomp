@@ -192,7 +192,8 @@ CustomFrontendOptionsPopulate(void)
 mINI::INIFile ini("re3.ini");
 mINI::INIStructure cfg;
 
-bool ReadIniIfExists(const char *cat, const char *key, uint32 *out)
+template<typename T>
+static bool ReadUnsignedIfExists(const char *cat, const char *key, T *out)
 {
 	mINI::INIMap<std::string> section = cfg.get(cat);
 	if (section.has(key)) {
@@ -201,28 +202,21 @@ bool ReadIniIfExists(const char *cat, const char *key, uint32 *out)
 		return true;
 	}
 	return false;
+}
+
+bool ReadIniIfExists(const char *cat, const char *key, uint32 *out)
+{
+	return ReadUnsignedIfExists(cat, key, out);
 }
 
 bool ReadIniIfExists(const char *cat, const char *key, uint8 *out)
 {
-	mINI::INIMap<std::string> section = cfg.get(cat);
-	if (section.has(key)) {
-		char *endPtr;
-		*out = strtoul(section.get(key).c_str(), &endPtr, 0);
-		return true;
-	}
-	return false;
+	return ReadUnsignedIfExists(cat, key, out);
 }
 
 bool ReadIniIfExists(const char *cat, const char *key, bool *out)
 {
-	mINI::INIMap<std::string> section = cfg.get(cat);
-	if (section.has(key)) {
-		char *endPtr;
-		*out = strtoul(section.get(key).c_str(), &endPtr, 0);
-		return true;
-	}
-	return false;
+	return ReadUnsignedIfExists(cat, key, out);
 }
 
 bool ReadIniIfExists(const char *cat, const char *key, int32 *out)

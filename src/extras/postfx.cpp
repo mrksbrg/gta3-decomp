@@ -467,6 +467,15 @@ RenderChosenOverlay(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32
 	}
 }
 
+static void
+EnsureBuffersAreOpen(RwCamera *cam)
+{
+	if(CPostFX::pFrontBuffer == nil)
+		CPostFX::Open(cam);
+	assert(CPostFX::pFrontBuffer);
+	assert(CPostFX::pBackBuffer);
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -505,10 +514,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	}
 
 	PUSH_RENDERGROUP("CPostFX::Render");
-	if(pFrontBuffer == nil)
-		Open(cam);
-	assert(pFrontBuffer);
-	assert(pBackBuffer);
+	EnsureBuffersAreOpen(cam);
 
 	PrepareToRender(cam);
 
