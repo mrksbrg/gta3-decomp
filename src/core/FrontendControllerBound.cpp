@@ -400,6 +400,31 @@ CMenuManager::ExplainFixedAction(void)
 	SET_FONT_FOR_LIST_ITEM
 }
 
+struct tBindingHelp
+{
+	int optionIdx;
+	int action;
+	int y;
+	int margin;
+	int numBindings;
+};
+
+static void
+ShowBindingHelp(CMenuManager *menu, const tBindingHelp &state, int &nextX)
+{
+	if (state.optionIdx == menu->m_nSelectedListRow && CanBeChanged(state.action)) {
+		menu->m_CurrCntrlAction = state.action; 
+		if (menu->m_bWaitingForNewKeyBind) {
+			FlashWaitingText(menu, nextX, { state.y, state.margin, state.numBindings });
+			menu->AskForNewKey();
+		} else {
+			menu->ExplainHowToChange();
+		}
+	} else if (state.optionIdx == menu->m_nSelectedListRow) {
+		menu->ExplainFixedAction();
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -473,17 +498,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 
 		if (IsSelectedColumn(this, column)) {
 
-			if (optionIdx == m_nSelectedListRow && CanBeChanged(controllerAction)) {
-				m_CurrCntrlAction = controllerAction; 
-				if (m_bWaitingForNewKeyBind) {
-					FlashWaitingText(this, nextX, { nextY, bindingMargin, bindingsForThisOpt });
-					AskForNewKey();
-				} else {
-					ExplainHowToChange();
-				}
-			} else if (optionIdx == m_nSelectedListRow) {
-				ExplainFixedAction();
-			}
+			ShowBindingHelp(this, { optionIdx, controllerAction, nextY, bindingMargin, bindingsForThisOpt }, nextX);
 		}
 	}
 }

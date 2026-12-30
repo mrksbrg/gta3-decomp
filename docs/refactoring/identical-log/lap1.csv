@@ -2455,3 +2455,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/Frontend.h src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/Frontend.h src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/Frontend.h src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:403 is outside functions and no plain declaration: struct tBindingHelp
