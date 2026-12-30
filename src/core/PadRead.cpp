@@ -55,6 +55,14 @@ FinishPressureRequest(CPad *pPad, int16 pad)
 		pPad->Phase=80;
 	}
 }
+static void
+FinishSettingMotors(CPad *pPad, int16 pad)
+{
+	if ( scePadGetState(pad, 0) != scePadStateExecCmd )
+	{
+		pPad->Phase = 99;
+	}
+}
 #endif
 
 static void
@@ -157,10 +165,7 @@ void CPad::Update(int16 pad)
 
 
 	case 81:
-		if ( scePadGetState(pad, 0) != scePadStateExecCmd )
-		{
-			Phase = 99;
-		}
+		FinishSettingMotors(this, pad);
 
 		break;
 
