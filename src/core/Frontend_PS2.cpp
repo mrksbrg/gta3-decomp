@@ -1740,6 +1740,22 @@ DrawWarning(CMenuMultiChoiceTriggered &MCMenu)
 	MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
 }
 
+static void
+DrawSplashForAWhile(void)
+{
+	for ( int32 i = 0; i < 100; i++ )
+	{
+#ifdef GTA_PC
+		HandleExit();
+#endif
+		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+
+		DrawFirstSplash();
+
+		DoRWStuffEndOfFrame();
+	}
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -1830,17 +1846,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 	CTimer::EndUserPause();
 	CTimer::Stop();
 
-	for ( int32 i = 0; i < 100; i++ )
-	{
-#ifdef GTA_PC
-		HandleExit();
-#endif
-		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
-
-		DrawFirstSplash();
-
-		DoRWStuffEndOfFrame();
-	}
+	DrawSplashForAWhile();
 }
 
 void
