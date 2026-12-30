@@ -355,3 +355,5 @@ src/peds/PedFightHitByGun.h,src/peds/PedFightHitRunning.cpp,1199710fbe
 src/control/PhoneMessages.cpp,src/control/Phones.cpp,f0ddde5047
 src/control/CarAIWantedSpeed.cpp,src/control/CarAIWanted.cpp,900c66558a
 src/control/RecordChase.cpp,src/control/Record.cpp,3285b48a97
+src/control/Script6Cars.cpp,src/control/Script6.cpp,6b160ac0b7
+src/control/Script6Cars.h,src/control/Script6.cpp,6b160ac0b7
