@@ -180,26 +180,35 @@ IsProofAgainstBlast(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensD
 	return false;
 }
 
+struct tBulletWeapon
+{
+	eWeaponType weaponType;
+};
+
+static const tBulletWeapon aBulletWeapons[] = {
+	{ WEAPONTYPE_COLT45 },
+	{ WEAPONTYPE_UZI },
+	{ WEAPONTYPE_SHOTGUN },
+	{ WEAPONTYPE_AK47 },
+	{ WEAPONTYPE_M16 },
+	{ WEAPONTYPE_SNIPERRIFLE },
+	{ WEAPONTYPE_TOTAL_INVENTORY_WEAPONS },
+	{ WEAPONTYPE_UZI_DRIVEBY },
+};
+
 static bool
 IsProofAgainstBullets(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver)
 {
-	switch (weaponType) {
-	case WEAPONTYPE_COLT45:
-	case WEAPONTYPE_UZI:
-	case WEAPONTYPE_SHOTGUN:
-	case WEAPONTYPE_AK47:
-	case WEAPONTYPE_M16:
-	case WEAPONTYPE_SNIPERRIFLE:
-	case WEAPONTYPE_TOTAL_INVENTORY_WEAPONS:
-	case WEAPONTYPE_UZI_DRIVEBY:
-		if (vehicle->bBulletProof)
-			return true;
-		bFrightensDriver = true;
-		break;
-	default:
-		return IsProofAgainstBlast(vehicle, weaponType, bFrightensDriver);
+	for (const tBulletWeapon &row : aBulletWeapons) {
+		if (row.weaponType == weaponType) {
+			if (vehicle->bBulletProof)
+				return true;
+			bFrightensDriver = true;
+			return false;
+		}
 	}
-	return false;
+
+	return IsProofAgainstBlast(vehicle, weaponType, bFrightensDriver);
 }
 
 static bool
