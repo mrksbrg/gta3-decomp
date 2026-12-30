@@ -99,21 +99,37 @@ CPhoneInfo::IsMessageBeingDisplayed(int phoneId)
 	return pPhoneDisplayingMessages == &m_aPhones[phoneId];
 }
 
+struct tPhoneMessages
+{
+	wchar *msg1;
+	wchar *msg2;
+	wchar *msg3;
+	wchar *msg4;
+	wchar *msg5;
+	wchar *msg6;
+};
+
+static void
+SetMessagesOfPhone(CPhoneInfo *phoneInfo, int phoneId, const tPhoneMessages &messages, PhoneState state)
+{
+	// If there is at least one message, it should be msg1.
+	if (messages.msg1) {
+		phoneInfo->m_aPhones[phoneId].m_apMessages[0] = messages.msg1;
+		phoneInfo->m_aPhones[phoneId].m_apMessages[1] = messages.msg2;
+		phoneInfo->m_aPhones[phoneId].m_apMessages[2] = messages.msg3;
+		phoneInfo->m_aPhones[phoneId].m_apMessages[3] = messages.msg4;
+		phoneInfo->m_aPhones[phoneId].m_apMessages[4] = messages.msg5;
+		phoneInfo->m_aPhones[phoneId].m_apMessages[5] = messages.msg6;
+		phoneInfo->m_aPhones[phoneId].m_nState = state;
+	} else {
+		phoneInfo->m_aPhones[phoneId].m_nState = PHONE_STATE_MESSAGE_REMOVED;
+	}
+}
+
 void
 CPhoneInfo::SetPhoneMessage_JustOnce(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6)
 {
-	// If there is at least one message, it should be msg1.
-	if (msg1) {
-		m_aPhones[phoneId].m_apMessages[0] = msg1;
-		m_aPhones[phoneId].m_apMessages[1] = msg2;
-		m_aPhones[phoneId].m_apMessages[2] = msg3;
-		m_aPhones[phoneId].m_apMessages[3] = msg4;
-		m_aPhones[phoneId].m_apMessages[4] = msg5;
-		m_aPhones[phoneId].m_apMessages[5] = msg6;
-		m_aPhones[phoneId].m_nState = PHONE_STATE_ONETIME_MESSAGE_SET;
-	} else {
-		m_aPhones[phoneId].m_nState = PHONE_STATE_MESSAGE_REMOVED;
-	}
+	SetMessagesOfPhone(this, phoneId, { msg1, msg2, msg3, msg4, msg5, msg6 }, PHONE_STATE_ONETIME_MESSAGE_SET);
 }
 
 void
