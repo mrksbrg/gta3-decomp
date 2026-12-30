@@ -487,3 +487,4 @@ mac-485,src/weapons/WeaponInfo.cpp,smell Large Method,2026-12-30 20:59,ed6a4abdf
 mac-486,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-30 21:00,2a614c80fb,9.16,3,2026-12-30 21:03,aede0dd710,9.68,kept
 mac-487,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:04,56773905cb,9.52,0,2026-12-30 21:04,a52ae8d989,9.52,undone
 mac-488,src/control/CarCtrlSteerPhysics.cpp,smell Complex Method,2026-12-30 21:04,dca45dc424,9.68,1,2026-12-30 21:05,8c75343cb0,9.68,undone
+mac-489,src/vehicles/HeliUpdate.cpp,smell Primitive Obsession,2026-12-30 21:05,4890bd5a7f,9.68,,,,,open
