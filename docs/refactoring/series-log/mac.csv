@@ -423,3 +423,33 @@ mac-421,src/control/Script3Commands700Long.cpp,function FindRandomPedInZone,2026
 mac-422,src/control/Script5DebugDraw.cpp,smell Excess Number of Function Arguments,2026-12-30 15:50,711ba4e04f,9.68,0,2026-12-30 15:51,0cd0050677,9.68,undone
 mac-423,src/control/Script2Sound.cpp,function CRunningScript::AddOneOffSound,2026-12-30 15:51,b6dc3719cf,9.68,2,2026-12-30 15:53,192a3fc441,10.0,kept
 mac-424,src/control/Script3Commands700Long.cpp,function FindRandomPedInZone,2026-12-30 15:53,0cf5ad44bc,9.68,3,2026-12-30 15:56,4aea9a0a38,10.0,kept
+mac-425,src/core/CamMotion.cpp,smell Excess Number of Function Arguments,2026-12-30 16:16,05f3fa0901,9.68,0,2026-12-30 16:16,bc9f5156fe,9.68,undone
+mac-426,src/core/CamMotion.cpp,smell Excess Number of Function Arguments,2026-12-30 16:18,2d5f815d24,9.68,0,2026-12-30 16:18,dfb6a6ac36,9.68,undone
+mac-427,src/control/Script5LocateCar.cpp,function CRunningScript::LocateSniperBulletCommand,2026-12-30 16:28,5ebd17176c,9.68,1,2026-12-30 16:29,a37076eada,10.0,kept
+mac-428,src/control/Script5LocatePlayerNearCar.cpp,function CRunningScript::LocatePlayerCarCommand,2026-12-30 16:30,d45d458fb7,9.52,5,2026-12-30 16:35,c7479bb4c4,10.0,kept
+mac-429,src/control/Script5LocateCharNearCar.cpp,function CRunningScript::LocateCharCarCommand,2026-12-30 16:36,caa490d15f,9.66,5,2026-12-30 16:41,e991d36ed4,10.0,kept
+mac-430,src/control/Script5LocateCharNearObject.cpp,function CRunningScript::LocateCharObjectCommand,2026-12-30 16:41,30a3410887,9.66,5,2026-12-30 16:46,7d9efe1209,10.0,kept
+mac-431,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::LocateCharCharCommand,2026-12-30 16:46,343f7a5f74,9.44,1,2026-12-30 16:48,ca7748cca2,9.47,kept
+mac-432,src/control/Script5AngledArea.cpp,function CRunningScript::PlayerInAngledAreaCheckCommand,2026-12-30 16:48,96ca7b6ae6,9.58,2,2026-12-30 16:50,2272678651,10.0,kept
+mac-433,src/control/Script5AreaPlayer.cpp,function CRunningScript::PlayerInAreaCheckCommand,2026-12-30 16:51,e502b66219,9.66,2,2026-12-30 16:53,540d11d6e0,9.68,kept
+mac-434,src/control/Script5AreaChar.cpp,function CRunningScript::CharInAreaCheckCommand,2026-12-30 16:53,dee6890d54,9.63,3,2026-12-30 16:57,2013c5a869,9.68,kept
+mac-435,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 16:57,6af3b09b17,9.45,0,2026-12-30 16:58,f4e2346b08,9.45,undone
+mac-436,src/control/Script5LocatePlayerNearChar.cpp,smell Complex Method,2026-12-30 16:58,bbe3e355a8,9.47,1,2026-12-30 16:59,b75f4dc26c,9.47,undone
+mac-437,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 16:59,4096beec54,9.29,1,2026-12-30 17:00,6b35b4bb53,9.29,undone
+mac-438,src/control/Script5Locate.cpp,smell Complex Method,2026-12-30 17:00,e86273b3ad,9.35,1,2026-12-30 17:02,41ef92e6a3,9.35,undone
+mac-439,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::LocateCharCharCommand,2026-12-30 17:02,bee8909684,9.47,0,2026-12-30 17:03,b766974d7a,9.47,undone
+mac-440,src/core/PadReconcile.cpp,function CPad::ReconcileTwoControllersInput,2026-12-30 17:04,a134b82c74,8.81,0,2026-12-30 17:04,0a295d2b79,8.81,undone
+mac-441,src/control/Script5Area.cpp,function CRunningScript::CarInAreaCheckCommand,2026-12-30 17:04,e06d33fb3b,9.66,1,2026-12-30 17:05,efd2a3247e,9.68,kept
+mac-442,src/control/Script5CollectiveLocateChar.cpp,function CRunningScript::LocateCollectiveCharCommand,2026-12-30 17:06,1150f235d1,9.31,1,2026-12-30 17:07,146b71864c,9.6,kept
+mac-443,src/control/Script5CollectiveLocate.cpp,function CRunningScript::LocateCollectiveCommand,2026-12-30 17:07,eecd4d5c34,8.51,4,2026-12-30 17:10,752cbaf343,8.6,kept
+mac-444,src/control/Script5CollectiveLocateCar.cpp,function CRunningScript::LocateCollectiveCarCommand,2026-12-30 17:10,8cb23719d4,9.44,5,2026-12-30 17:14,ebfb82ee83,9.63,kept
+mac-445,src/control/Script5CollectiveLocatePlayer.cpp,function CRunningScript::LocateCollectivePlayerCommand,2026-12-30 17:15,c6ba02184a,9.44,5,2026-12-30 17:19,a55d02d00d,9.63,kept
+mac-446,src/control/Script5AreaPlayer.cpp,function CRunningScript::PlayerInAreaCheckCommand,2026-12-30 17:19,dd2b0796d2,9.68,1,2026-12-30 17:20,3c8952b023,10.0,kept
+mac-447,src/control/Script5AreaChar.cpp,function CRunningScript::CharInAreaCheckCommand,2026-12-30 17:21,5d214ecac0,9.68,1,2026-12-30 17:22,27edf8aef1,10.0,kept
+mac-448,src/control/Script5LocatePlayerNearChar.cpp,smell Complex Method,2026-12-30 17:22,08b514da99,9.47,5,2026-12-30 17:26,5cbe4950e0,10.0,kept
+mac-449,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::LocateCharCharCommand,2026-12-30 17:27,0a6389727e,9.47,5,2026-12-30 17:32,e5dabba14e,10.0,kept
+mac-450,src/control/Script5Locate.cpp,smell Complex Method,2026-12-30 17:32,5cebcc140d,9.35,5,2026-12-30 17:37,49c01ac756,10.0,kept
+mac-451,src/core/RadarSprites.cpp,"smell Deep, Nested Complexity",2026-12-30 17:43,1cd094f1d5,9.09,0,2026-12-30 17:43,cb2e052944,9.09,undone
+mac-452,src/control/Script5CollectiveLocate.cpp,function CRunningScript::LocateCollectiveCommand,2026-12-30 17:56,15b6032146,9.16,2,2026-12-30 17:58,2789514ff2,9.38,kept
+mac-453,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-30 18:02,366480017e,9.48,0,2026-12-30 18:02,25bfae7b90,9.48,undone
+mac-454,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-30 18:03,76206f703d,9.48,6,2026-12-30 18:10,15d8b48ed1,10.0,kept

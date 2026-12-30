@@ -66,14 +66,14 @@ CastLightsOnRoad(CAutomobile *car, const CVector &headLightPos, const CVector &t
 	pos += CVector(f*fwd.x, f*fwd.y, 2.0f);
 
 	if(HasHeadLight(car))
-		CShadows::StoreCarLightShadow(car, (uintptr)car + 22, gpShadowHeadLightsTex, &pos,
-			7.0f*fwd.x, 7.0f*fwd.y, 7.0f*fwd.y, -7.0f*fwd.x, 45, 45, 45, 7.0f);
+		CShadows::StoreCarLightShadow(car, (uintptr)car + 22, &pos,
+			{ gpShadowHeadLightsTex, 7.0f*fwd.x, 7.0f*fwd.y, 7.0f*fwd.y, -7.0f*fwd.x, 45, 45, 45, 7.0f });
 
 	f = (tailLightPos.y - 2.5f) - (headLightPos.y + 6.0f);
 	pos += CVector(f*fwd.x, f*fwd.y, 0.0f);
 	if(HasTailLight(car))
-		CShadows::StoreCarLightShadow(car, (uintptr)car + 25, gpShadowExplosionTex, &pos,
-			3.0f, 0.0f, 0.0f, -3.0f, 35, 0, 0, 4.0f);
+		CShadows::StoreCarLightShadow(car, (uintptr)car + 25, &pos,
+			{ gpShadowExplosionTex, 3.0f, 0.0f, 0.0f, -3.0f, 35, 0, 0, 4.0f });
 }
 
 bool

@@ -5,6 +5,7 @@
 #include "Pools.h"
 #include "World.h"
 #include "main.h"
+#include "ValueTable.h"
 
 #ifdef GTA_SCRIPT_COLLECTIVE
 static void
@@ -35,24 +36,19 @@ IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distan
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static const ValueRow<int32, bool> CommandsIn2D[] = {
+	{ COMMAND_LOCATE_COLL_ANY_MEANS_2D, false },
+	{ COMMAND_LOCATE_COLL_ON_FOOT_2D, false },
+	{ COMMAND_LOCATE_COLL_IN_CAR_2D, false },
+	{ COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D, false },
+	{ COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D, false },
+	{ COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D, false },
+};
+
 static bool
 Is3DLocateCollectiveCommand(int32 command)
 {
-	bool b3D;
-	switch (command) {
-	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
-	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
-	case COMMAND_LOCATE_COLL_IN_CAR_2D:
-	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
-	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
-	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-		b3D = false;
-		break;
-	default:
-		b3D = true;
-		break;
-	}
-	return b3D;
+	return FindValue<int32, bool>(CommandsIn2D, command, true);
 }
 #endif
 
@@ -108,12 +104,80 @@ DecideByStopCommand(CPed* pPed, int32 command, bool& result, bool& decided)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
+static void
+JudgeIfInArea(bool in_area, CPed* pPed, int32 command, bool &result)
+{
+	if (in_area)
+		DecideByVehicleOfMember(pPed, command, result);
+}
+
+static float
+GetHeightToHighlight(bool b3D, const float &Z)
+{
+	return b3D ? Z : MAP_Z_LOW_LIMIT;
+}
+
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 8 : 6);
+}
+
+struct MemberPlace
+{
+	CVector pos;
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static bool
+IsMemberInArea(bool b3D, const MemberPlace &place, const float &Z, const float &dZ)
+{
+	bool in_area;
+	if (b3D) {
+		in_area = IsWithinDistance2D(place.pos, place.X, place.Y, CVector2D(place.dX, place.dY)) &&
+			IsWithinHeight(place.pos, Z, dZ);
+	}
+	else {
+		in_area = IsWithinDistance2D(place.pos, place.X, place.Y, CVector2D(place.dX, place.dY));
+	}
+	return in_area;
+}
+
+struct AreaForCollective
+{
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static void
+DrawDebugArea(bool b3D, const AreaForCollective &area, const float &Z, const float &dZ)
+{
+	if (CTheScripts::DbgFlag) {
+		if (b3D)
+			CTheScripts::DrawDebugCube(area.X - area.dX, area.Y - area.dY, Z - dZ, area.X + area.dX, area.Y + area.dY, Z + dZ);
+		else
+			CTheScripts::DrawDebugSquare(area.X - area.dX, area.Y - area.dY, area.X + area.dX, area.Y + area.dY);
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCollectiveCommand(command);
-	CollectParameters(pIp, b3D ? 8 : 6);
+	CollectAreaParameters(this, pIp, b3D);
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
 	if (b3D) {
@@ -140,30 +204,15 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		CVector pos = GetPositionOfMember(pPed);
 		DecideByStopCommand(pPed, command, result, decided);
 		if (!decided) {
-			bool in_area;
-			if (b3D) {
-				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
-					Z - dZ <= pos.z &&
-					Z + dZ >= pos.z;
-			}
-			else {
-				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
-			}
+			bool in_area = IsMemberInArea(b3D, { pos, X, Y, dX, dY }, Z, dZ);
 			result = false;
-			if (in_area) {
-				DecideByVehicleOfMember(pPed, command, result);
-			}
+			JudgeIfInArea(in_area, pPed, command, result);
 		}
 	}
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
-		else
-			CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
-	}
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));
+	DrawDebugArea(b3D, { X, Y, dX, dY }, Z, dZ);
 }
 #endif
 
