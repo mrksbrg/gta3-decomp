@@ -51,6 +51,7 @@
 | `core/FileLoaderObjectModels.cpp` | 9.84 | bumpy `MatchModelName` 2 | steps on `MatchModelName` |
 
 **MORE FILES FOR YOU, your table of 12:22** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
+**MORE FILES FOR YOU, start here** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
 
 - **You have now as well, with everything split from them:** `src/audio` without `sampman_miles*`, `src/renderer`, `src/animation`, `src/entities`, `src/text`, `src/math`, and `src/save` without the `MemoryCard*` files. That includes `src/audio/oal` and `src/audio/eax`.
 - **Not yet yours,** because lane win has steps drafted in them: `audio/PolRadioChannel.cpp`, `renderer/Weather.cpp`, `renderer/ParticleUpdate.cpp` and `entities/PhysicalMovable.cpp`. They follow after their round; leave them alone until a line here says so.

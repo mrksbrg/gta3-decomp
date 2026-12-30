@@ -97,6 +97,57 @@ IsProjectedOutside(const CVector &p, const TriangleCorners &corners, uint8 dir)
 	}
 	return IsOutsideEdges(vec1, vec2, vec3, vect);
 }
+
+static bool
+IsOutsideRectOfTriangle(const CVector &p0, const CVector &va, const CVector &vb, const CVector &vc)
+{
+	if(IsBelowAll(p0.x, va.x, vb.x, vc.x)) return true;
+	if(IsAboveAll(p0.x, va.x, vb.x, vc.x)) return true;
+	if(IsBelowAll(p0.y, va.y, vb.y, vc.y)) return true;
+	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return true;
+	return false;
+}
+
+static void
+StoreTriangle(CStoredCollPoly *poly, const CVector &va, const CVector &vb, const CVector &vc)
+{
+	if(poly){
+		poly->verts[0] = va;
+		poly->verts[1] = vb;
+		poly->verts[2] = vc;
+		poly->valid = true;
+	}
+}
+
+static bool
+IsLineOnOneSide(const CVector &p0, const CVector &p1, const CColTrianglePlane &plane)
+{
+	return plane.CalcPoint(p0) * plane.CalcPoint(p1) > 0.0f;
+}
+
+static CVector
+FindPointOnPlane(const CVector &p0, const CVector &p1, const CColTrianglePlane &plane)
+{
+	float t;
+
+	// intersection parameter on line
+	CVector normal;
+	plane.GetNormal(normal);
+	t = -plane.CalcPoint(p0) / DotProduct(p1 - p0, normal);
+	// find point of intersection
+	return p0 + (p1-p0)*t;
+}
+
+static void
+SetPointOfHit(CColPoint &point, const CVector &p, const CVector &normal, const CColTriangle &tri)
+{
+	point.point = p;
+	point.normal = normal;
+	point.surfaceA = 0;
+	point.pieceA = 0;
+	point.surfaceB = tri.surface;
+	point.pieceB = 0;
+}
 #endif
 
 bool
@@ -124,14 +175,11 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CVector &vc = verts[tri.c].Get();
 
 	// early out bound rect test
-	if(IsBelowAll(p0.x, va.x, vb.x, vc.x)) return false;
-	if(IsAboveAll(p0.x, va.x, vb.x, vc.x)) return false;
-	if(IsBelowAll(p0.y, va.y, vb.y, vc.y)) return false;
-	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return false;
+	if(IsOutsideRectOfTriangle(p0, va, vb, vc)) return false;
 
 	plane.GetNormal(normal);
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(p0) * plane.CalcPoint(line.p1) > 0.0f)
+	if(IsLineOnOneSide(p0, line.p1, plane))
 		return false;
 
 	// intersection parameter on line
@@ -144,18 +192,8 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 
 	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return false;
 	if(t >= mindist) return false;
-	point.point = p;
-	point.normal = normal;
-	point.surfaceA = 0;
-	point.pieceA = 0;
-	point.surfaceB = tri.surface;
-	point.pieceB = 0;
-	if(poly){
-		poly->verts[0] = va;
-		poly->verts[1] = vb;
-		poly->verts[2] = vc;
-		poly->valid = true;
-	}
+	SetPointOfHit(point, p, normal, tri);
+	StoreTriangle(poly, va, vb, vc);
 	mindist = t;
 	return true;
 #endif
@@ -192,8 +230,6 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	point.point = pnt;
 	return true;
 #else
-	float t;
-
 	if(!poly->valid)
 		return false;
 
@@ -210,15 +246,10 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	// The rest is pretty much CCollision::ProcessLineTriangle
 
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(p0) * plane.CalcPoint(p1) > 0.0f)
+	if(IsLineOnOneSide(p0, p1, plane))
 		return poly->valid = false;
 
-	// intersection parameter on line
-	CVector normal;
-	plane.GetNormal(normal);
-	t = -plane.CalcPoint(p0) / DotProduct(p1 - p0, normal);
-	// find point of intersection
-	CVector p = p0 + (p1-p0)*t;
+	CVector p = FindPointOnPlane(p0, p1, plane);
 
 	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return poly->valid = false;
 	point.point = p;

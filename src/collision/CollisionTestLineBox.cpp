@@ -23,19 +23,11 @@
 #include "Frontend.h"
 
 static bool
-IsLineStartInBox(const CColLine &line, const CColBox &box)
+IsPointInsideBox(const CVector &p, const CColBox &box)
 {
-	return line.p0.x > box.min.x && line.p0.x < box.max.x &&
-		line.p0.y > box.min.y && line.p0.y < box.max.y &&
-		line.p0.z > box.min.z && line.p0.z < box.max.z;
-}
-
-static bool
-IsLineEndInBox(const CColLine &line, const CColBox &box)
-{
-	return line.p1.x > box.min.x && line.p1.x < box.max.x &&
-		line.p1.y > box.min.y && line.p1.y < box.max.y &&
-		line.p1.z > box.min.z && line.p1.z < box.max.z;
+	return p.x > box.min.x && p.x < box.max.x &&
+		p.y > box.min.y && p.y < box.max.y &&
+		p.z > box.min.z && p.z < box.max.z;
 }
 
 static bool
@@ -135,9 +127,9 @@ bool
 CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 {
 	// If either line point is in the box, we have a collision
-	if(IsLineStartInBox(line, box))
+	if(IsPointInsideBox(line.p0, box))
 		return true;
-	if(IsLineEndInBox(line, box))
+	if(IsPointInsideBox(line.p1, box))
 		return true;
 
 	if(CrossesSideOfBox(line, box))

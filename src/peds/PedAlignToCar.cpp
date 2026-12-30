@@ -161,6 +161,23 @@ StartOpeningDoor(CPed *ped, CVehicle *veh, const eDoors &enterDoor, const CarToO
 	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
 }
 
+static bool
+CanGoOnEntering(CPed *ped)
+{
+	if (!ped->IsNotInWreckedVehicle())
+		return false;
+
+	if (!ped->EnteringCar()) {
+		QuitUnlessDriving(ped);
+		return false;
+	}
+	if (ped->m_fHealth == 0.0f) {
+		ped->QuitEnteringCar();
+		return false;
+	}
+	return true;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -169,19 +186,8 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 	CVehicle *veh = ped->m_pMyVehicle;
 	StopAnim(animAssoc);
 
-	if (!ped->IsNotInWreckedVehicle())
+	if (!CanGoOnEntering(ped))
 		return;
-
-	if (!ped->EnteringCar()) {
-		QuitUnlessDriving(ped);
-
-
-		return;
-	}
-	if (ped->m_fHealth == 0.0f) {
-		ped->QuitEnteringCar();
-		return;
-	}
 	bool itsVan = !!veh->bIsVan;
 	bool itsBus = !!veh->bIsBus;
 #ifdef FIX_BUGS

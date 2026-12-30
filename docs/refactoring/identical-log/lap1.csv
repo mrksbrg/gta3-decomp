@@ -2329,3 +2329,80 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,DragSlider,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,LookForDriverToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,D,LookForPedToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::CheckCodesForControls differs
+2026-12-30,,E,CMenuManager::CheckSliderMovement,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckSliderMovement,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,X,SetHandlingField,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; SetHandlingField is gone; SetWheelField is new
+2026-12-30,,X,IsProofAgainst,src/vehicles/VehicleInflictDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleInflictDamage.cpp: CVehicle::InflictDamage differs
+2026-12-30,,X,FindTargetOfCatalina,src/vehicles/HeliCatalina.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HeliCatalina.cpp: FindTargetOfCatalina differs; FindTargetOfCatalina is gone; FindTargetOnFlightAway is new; FlyToNextPathPoint is gone
+2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:46 is outside functions and no plain declaration: struct Injury
+2026-12-30,,E,ChooseGangModelByShares,src/control/CarCtrlModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs; ScatterRedAndWhitePieces is new
+2026-12-30,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,X,SetWheelField,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; SetHandlingField is new; SetTractionField is new; SetWheelField is gone
+2026-12-30,,E,cHandlingDataMgr::LoadHandlingData,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; ReadFields is new; SetHandlingField is gone
+2026-12-30,,E,cHandlingDataMgr::ConvertDataToGameUnits,src/vehicles/HandlingMgr.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,cHandlingDataMgr::ConvertDataToGameUnits,src/vehicles/HandlingMgr.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,X,SetTargetOfObjective,src/peds/PedObjectiveTarget.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjectiveTarget.cpp: SetTargetOfObjective differs
+2026-12-30,,D,SetPedToAttack,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,SetCarOfObjective,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,SetCarInObjective,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,WaitForTurnToLeaveBus,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,SetPaceToCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,FindDoorToOpen,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,EnterAbandonedCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,EnterOrJackCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CPed::LookForSexyCars,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CPed::LookForSexyCars,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,PressOption,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,LeaveMenuPage,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,LeavePauseMenu,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::ThingsToDoBeforeGoingBack,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::OpenSaveSlot,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,LookForDriverToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CPed::CheckForDeadPeds,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CPed::CheckForExplosions,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CPed::CheckForExplosions,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,LookForEnemy,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedThreats.cpp, line 171 uses IsNextToFear under other #if conditions than line 129 defines it"
+2026-12-30,,P,LookForEnemy,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CancelCarJack,src/peds/PedProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAlignToCar.cpp:164 is outside functions and no plain declaration: static AnimationId
+2026-12-30,,E,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionVerticalTriangle.cpp: CCollision::ProcessVerticalLineTriangle differs
+2026-12-30,,E,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionVerticalTriangle.cpp: CCollision::ProcessVerticalLineTriangle differs
+2026-12-30,,E,CCollision::IsStoredPolyStillValidVerticalLine,src/collision/CollisionVerticalTriangle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVerticalTriangle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp FindSpriteOfPageBefore: `previousSprite` may be unset where it is returned, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp CMenuManager::DrawFrontEndNormal: `previousSprite` may be unset where DrawPageBefore() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/CarCtrlPath.cpp CCarCtrl::PickNextNodeRandomly: `goingAgainstOneWayRoad` may be unset where IsPickedWayOpen() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-30,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/ProjectileAdd.cpp:103 is outside functions and no plain declaration: struct RocketLaunch
+2026-12-30,,P,CheckKeyForControls,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::CheckCodesForControls differs; CMenuManager::CheckCodesForControls is gone
+2026-12-30,,D,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::CheckCodesForControls differs
+2026-12-30,,E,CMenuManager::CheckSliderMovement,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckSliderMovement,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckSliderMovement,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CMenuManager::ProcessOnOffMenuOptions,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::ProcessOnOffMenuOptions differs; CMenuManager::ProcessOnOffMenuOptions is gone; SaveChangedSetting is new; SwitchControllerOption is new and 1 more
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,G,FindSpriteOfPageBefore,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,L,FindSpriteOfPageBefore,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendBackground.cpp:527 is outside functions and no plain declaration: struct tSpriteOfPage
+2026-12-30,,L,FindSpriteOfThisPage,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendBackground.cpp: CMenuManager::DrawFrontEndNormal differs; CMenuManager::DrawFrontEndNormal is new
+2026-12-30,,D,CCollision::TestLineBox,src/collision/CollisionTestLineBox.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeRandomly differs
