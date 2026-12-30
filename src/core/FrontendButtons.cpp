@@ -596,6 +596,12 @@ ConfirmOption(CMenuManager *menu, bool &optionSelected)
 	}
 }
 
+static bool
+IsTextPageLeft(void)
+{
+	return CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp();
+}
+
 static void
 LeaveMenuPage(CMenuManager *menu, bool &goBack)
 {
@@ -603,7 +609,7 @@ LeaveMenuPage(CMenuManager *menu, bool &goBack)
 		return;
 
 	if (isPlainTextScreen(menu->m_nCurrScreen)) {
-		if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
+		if (IsTextPageLeft()) {
 			goBack = true;
 		}
 	} else if (IsMenuLeft(menu->m_nCurrScreen)) {
