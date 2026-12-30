@@ -438,9 +438,59 @@ CMenuManager::OpenTargetPage(bool &goBack)
 	}
 }
 
+// The options that choose a map
+struct tMapOption
+{
+	int option;
+};
+
+static const tMapOption aMapOptions[] = {
+	{ MENUACTION_MPMAP_LIBERTY },
+	{ MENUACTION_MPMAP_REDLIGHT },
+	{ MENUACTION_MPMAP_CHINATOWN },
+	{ MENUACTION_MPMAP_TOWER },
+	{ MENUACTION_MPMAP_SEWER },
+	{ MENUACTION_MPMAP_INDUSTPARK },
+	{ MENUACTION_MPMAP_DOCKS },
+	{ MENUACTION_MPMAP_STAUNTON },
+};
+
+// The options that choose a type of game
+struct tGameTypeOption
+{
+	int option;
+};
+
+static const tGameTypeOption aGameTypeOptions[] = {
+	{ MENUACTION_MPMAP_DEATHMATCH1 },
+	{ MENUACTION_MPMAP_DEATHMATCH2 },
+	{ MENUACTION_MPMAP_TEAMDEATH1 },
+	{ MENUACTION_MPMAP_TEAMDEATH2 },
+	{ MENUACTION_MPMAP_STASH },
+	{ MENUACTION_MPMAP_CAPTURE },
+	{ MENUACTION_MPMAP_RATRACE },
+	{ MENUACTION_MPMAP_DOMINATION },
+};
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
+	for (const tMapOption &map : aMapOptions)
+		if (map.option == option) {
+			m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
+			SaveSettings();
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+			return false;
+		}
+
+	for (const tGameTypeOption &gameType : aGameTypeOptions)
+		if (gameType.option == option) {
+			m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
+			SaveSettings();
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+			return false;
+		}
+
 	switch (option) {
 		case MENUACTION_RADIO:
 			assumeIncrease = true;
@@ -471,30 +521,6 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 		}
 		case MENUACTION_MEMCARDSAVECONFIRM:
 			return true;
-		case MENUACTION_MPMAP_LIBERTY:
-		case MENUACTION_MPMAP_REDLIGHT:
-		case MENUACTION_MPMAP_CHINATOWN:
-		case MENUACTION_MPMAP_TOWER:
-		case MENUACTION_MPMAP_SEWER:
-		case MENUACTION_MPMAP_INDUSTPARK:
-		case MENUACTION_MPMAP_DOCKS:
-		case MENUACTION_MPMAP_STAUNTON:
-			m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
-			SaveSettings();
-			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-			break;
-		case MENUACTION_MPMAP_DEATHMATCH1:
-		case MENUACTION_MPMAP_DEATHMATCH2:
-		case MENUACTION_MPMAP_TEAMDEATH1:
-		case MENUACTION_MPMAP_TEAMDEATH2:
-		case MENUACTION_MPMAP_STASH:
-		case MENUACTION_MPMAP_CAPTURE:
-		case MENUACTION_MPMAP_RATRACE:
-		case MENUACTION_MPMAP_DOMINATION:
-			m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
-			SaveSettings();
-			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-			break;
 		case MENUACTION_KEYBOARDCTRLS:
 			ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
 			m_nSelectedListRow = 0;

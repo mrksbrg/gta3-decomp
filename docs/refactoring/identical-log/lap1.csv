@@ -2563,3 +2563,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,D,ChooseWayFromLeft,src/peds/PedWayAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWayAround.cpp: ChooseWayAround differs
 2026-12-31,,E,CMenuManager::DoActionOfOption,src/core/Frontend.h src/core/FrontendOptionActions.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendOptionActions.cpp: CMenuManager::DoActionOfOption differs
+2026-12-31,,L,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendOptionActions.cpp:442 is outside functions and no plain declaration: struct tMapOption
