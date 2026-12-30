@@ -545,6 +545,26 @@ TryCheatsForWeather(const char *KeyBoardCheatString)
 		FastWeatherCheat();
 }
 
+static void
+TryCheatsForCars(const char *KeyBoardCheatString)
+{
+	// "ANICESETOFWHEELS"
+	if ( !_CHEATCMP("SLEEHWFOTESECINA") )
+		OnlyRenderWheelsCheat();
+
+	// "CHITTYCHITTYBB"
+	if ( !_CHEATCMP("BBYTTIHCYTTIHC") )
+		ChittyChittyBangBangCheat();
+
+	// "CORNERSLIKEMAD"
+	if ( !_CHEATCMP("DAMEKILSRENROC") )
+		StrongGripCheat();
+
+	// "NASTYLIMBSCHEAT"
+	if ( !_CHEATCMP("TAEHCSBMILYTSAN") )
+		NastyLimbsCheat();
+}
+
 void CPad::AddToPCCheatString(char c)
 {
 	for ( int32 i = ARRAY_SIZE(KeyBoardCheatString) - 2; i >= 0; i-- )
@@ -568,21 +588,7 @@ void CPad::AddToPCCheatString(char c)
 
 	TryCheatsForWeather(KeyBoardCheatString);
 
-	// "ANICESETOFWHEELS"
-	if ( !_CHEATCMP("SLEEHWFOTESECINA") )
-		OnlyRenderWheelsCheat();
-
-	// "CHITTYCHITTYBB"
-	if ( !_CHEATCMP("BBYTTIHCYTTIHC") )
-		ChittyChittyBangBangCheat();
-
-	// "CORNERSLIKEMAD"
-	if ( !_CHEATCMP("DAMEKILSRENROC") )
-		StrongGripCheat();
-
-	// "NASTYLIMBSCHEAT"
-	if ( !_CHEATCMP("TAEHCSBMILYTSAN") )
-		NastyLimbsCheat();
+	TryCheatsForCars(KeyBoardCheatString);
 
 #ifdef KANGAROO_CHEAT
 	// "KANGAROO"
