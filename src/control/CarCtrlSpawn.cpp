@@ -456,7 +456,7 @@ StandsOnGround(CAutomobile *pVehicle, CVector &finalPosition)
 }
 
 static void
-SetStatusOfNewCar(CAutomobile *pVehicle, int carClass)
+SetStatusOfPlainCar(CAutomobile *pVehicle, int carClass)
 {
 	switch (carClass) {
 	case CCarCtrl::POOR:
@@ -477,10 +477,20 @@ SetStatusOfNewCar(CAutomobile *pVehicle, int carClass)
 	case CCarCtrl::GANG9:
 		pVehicle->SetStatus(STATUS_SIMPLE);
 		break;
+	default:
+		break;
+	}
+}
+
+static void
+SetStatusOfNewCar(CAutomobile *pVehicle, int carClass)
+{
+	switch (carClass) {
 	case CCarCtrl::COPS:
 		SetPoliceCarOnDuty(pVehicle);
 		break;
 	default:
+		SetStatusOfPlainCar(pVehicle, carClass);
 		break;
 	}
 }
