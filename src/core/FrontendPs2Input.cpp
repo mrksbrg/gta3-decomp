@@ -151,23 +151,17 @@ IsLeftHeld(void)
 #endif
 }
 
-static bool
-IsRightHeld(void)
-{
-#ifdef GTA_PC
-	return CPad::GetPad(0)->GetDPadRight() || CPad::GetPad(0)->GetRight();
-#else
-	return CPad::GetPad(0)->GetDPadRight();
-#endif
-}
-
 static void
 ReadLeftAndRightHeld(CMenuManager *menu)
 {
 	if ( IsLeftHeld() )
 		KeepGoingLeft(menu);
 
-	if ( IsRightHeld() )
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetDPadRight() || CPad::GetPad(0)->GetRight() )
+#else
+	if ( CPad::GetPad(0)->GetDPadRight() )
+#endif
 		KeepGoingRight(menu);
 }
 
