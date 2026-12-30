@@ -205,4 +205,4 @@ win-423,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseChangedLangua
 win-424,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 02:36,1f8c057574,6.79,2,2026-12-30 02:41,7ecc5de713,7.21,kept
 win-430,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-30 02:27,928e5b5d6a,6.16,0,2026-12-30 02:27,c40facd4a1,6.16,undone
 win-431,src/save/MemoryCardFolders.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-30 02:28,d98e7f4a0f,6.16,1,2026-12-30 02:35,94db5a5207,6.33,kept
-win-440,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 02:43,465f621b8d,7.96,,,,,open
+win-440,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 02:43,465f621b8d,7.96,3,2026-12-30 02:53,d24655291a,8.24,kept
