@@ -451,16 +451,10 @@ HighlightRow(CMenuManager *menu, const tHighlightedRow &row, int &bindingWhite)
 	}
 }
 
-void
-CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
+static void
+FindHeightOfRow(CMenuManager *menu, float &rowHeight)
 {
-	int controllerAction = PED_FIREWEAPON;
-	// GetStartOptionsCntrlConfigScreens();
-	int numOptions = GetNumOptionsCntrlConfigScreens();
-	int nextY = MENU_Y(yStart);
-	int bindingMargin = MENU_X(3.0f);
-	float rowHeight;
-	switch (m_ControlMethod) {
+	switch (menu->m_ControlMethod) {
 		case CONTROL_STANDARD:
 			rowHeight = CONTSETUP_STANDARD_ROW_HEIGHT;
 			break;
@@ -470,6 +464,18 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		default:
 			break;
 	}
+}
+
+void
+CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
+{
+	int controllerAction = PED_FIREWEAPON;
+	// GetStartOptionsCntrlConfigScreens();
+	int numOptions = GetNumOptionsCntrlConfigScreens();
+	int nextY = MENU_Y(yStart);
+	int bindingMargin = MENU_X(3.0f);
+	float rowHeight;
+	FindHeightOfRow(this, rowHeight);
 
 	// MENU_Y(rowHeight * 0.0f + yStart);
 	for (int optionIdx = 0; optionIdx < numOptions; nextY = MENU_Y(++optionIdx * rowHeight + yStart)) {
