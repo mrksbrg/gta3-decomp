@@ -2072,14 +2072,20 @@ IsStartPressed(CMenuManager *menu)
 #endif
 }
 
+static bool
+HasToOpenOrCloseMenu(CMenuManager *menu, uint8 bExit)
+{
+	bool bIsStartPressed = IsStartPressed(menu);
+	bool bIsCreditsOrDraw      = CCredits::AreCreditsDone() || menu->m_bMenuActive;
+	bool bIsDemoOrDraw         = menu->m_bMenuActive || CGame::bDemoMode;
+
+	return (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete());
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
-	bool bIsStartPressed = IsStartPressed(this);
-	bool bIsCreditsOrDraw      = CCredits::AreCreditsDone() || m_bMenuActive;
-	bool bIsDemoOrDraw         = m_bMenuActive || CGame::bDemoMode;
-
-	if ( (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete()) )
+	if ( HasToOpenOrCloseMenu(this, bExit) )
 	{
 		OpenOrCloseMenu(this);
 	}
