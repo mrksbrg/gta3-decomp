@@ -259,6 +259,39 @@ WatchFromWheel(CCamera *camera)
 	return true;
 }
 
+static bool
+TryModeForWalker(CCamera *camera, int obbeMode, CVector &camPos)
+{
+	switch(obbeMode){
+	case OBBE_9:
+		FindCamPosAheadOfWalker(camPos, 15.0f, 0.0f);
+
+		PutCamAboveGround(camPos, 0.5f);
+		return WatchPlayerIfInSight(camera, camPos);
+	case OBBE_10:
+		FindCamPosAheadOfWalker(camPos, 5.0f, 0.5f);
+
+		return WatchPlayerIfInSight(camera, camPos);
+	case OBBE_11:
+		FindCamPosAheadOfWalker(camPos, 20.0f, 20.0f);
+
+		return WatchPlayerIfInSight(camera, camPos);
+	case OBBE_12:
+		FindCamPosAheadOfWalker(camPos, 5.0f, 10.5f);
+
+		return WatchPlayerIfInSight(camera, camPos);
+	case OBBE_13:
+#ifdef FIX_BUGS
+		camera->TakeControl(FindPlayerEntity(), CCam::MODE_TOP_DOWN_PED, JUMP_CUT, CAMCONTROL_OBBE);
+#else
+		camera->TakeControl(FindPlayerEntity(), CCam::MODE_TOPDOWN, JUMP_CUT, CAMCONTROL_OBBE);
+#endif
+		return true;
+	default:
+		return false;
+	}
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -305,32 +338,8 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 			return false;
 		return WatchChaseFromPoliceWheel(this);
 
-	case OBBE_9:
-		FindCamPosAheadOfWalker(camPos, 15.0f, 0.0f);
-
-		PutCamAboveGround(camPos, 0.5f);
-		return WatchPlayerIfInSight(this, camPos);
-	case OBBE_10:
-		FindCamPosAheadOfWalker(camPos, 5.0f, 0.5f);
-
-		return WatchPlayerIfInSight(this, camPos);
-	case OBBE_11:
-		FindCamPosAheadOfWalker(camPos, 20.0f, 20.0f);
-
-		return WatchPlayerIfInSight(this, camPos);
-	case OBBE_12:
-		FindCamPosAheadOfWalker(camPos, 5.0f, 10.5f);
-
-		return WatchPlayerIfInSight(this, camPos);
-	case OBBE_13:
-#ifdef FIX_BUGS
-		TakeControl(FindPlayerEntity(), CCam::MODE_TOP_DOWN_PED, JUMP_CUT, CAMCONTROL_OBBE);
-#else
-		TakeControl(FindPlayerEntity(), CCam::MODE_TOPDOWN, JUMP_CUT, CAMCONTROL_OBBE);
-#endif
-		return true;
 	default:
-		return false;
+		return TryModeForWalker(this, obbeMode, camPos);
 	}
 }
 
