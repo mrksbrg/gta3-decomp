@@ -130,6 +130,29 @@ CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
 	script->CollectParameters(pIp, b3D ? 8 : 6);
 }
 
+struct MemberPlace
+{
+	CVector pos;
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static bool
+IsMemberInArea(bool b3D, const MemberPlace &place, const float &Z, const float &dZ)
+{
+	bool in_area;
+	if (b3D) {
+		in_area = IsWithinDistance2D(place.pos, place.X, place.Y, CVector2D(place.dX, place.dY)) &&
+			IsWithinHeight(place.pos, Z, dZ);
+	}
+	else {
+		in_area = IsWithinDistance2D(place.pos, place.X, place.Y, CVector2D(place.dX, place.dY));
+	}
+	return in_area;
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -162,14 +185,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		CVector pos = GetPositionOfMember(pPed);
 		DecideByStopCommand(pPed, command, result, decided);
 		if (!decided) {
-			bool in_area;
-			if (b3D) {
-				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
-					IsWithinHeight(pos, Z, dZ);
-			}
-			else {
-				in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
-			}
+			bool in_area = IsMemberInArea(b3D, { pos, X, Y, dX, dY }, Z, dZ);
 			result = false;
 			JudgeIfInArea(in_area, pPed, command, result);
 		}
