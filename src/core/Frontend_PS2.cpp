@@ -1699,9 +1699,8 @@ CMenuManager::DrawFrontEndSaveZone(void)
 }
 
 static void
-ReadWarningInput(CMenuPage &page)
+ReadDirections(CMenuPage &page)
 {
-#ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
 		page.GoLeft();
 	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
@@ -1710,20 +1709,20 @@ ReadWarningInput(CMenuPage &page)
 		page.GoDown();
 	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
 		page.GoUp();
+}
+
+static void
+ReadWarningInput(CMenuPage &page)
+{
+#ifdef GTA_PC
+	ReadDirections(page);
 	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
 		page.SelectCurrentOptionUnderCursor();
 
 	if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
 		;
 #else
-	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-		page.GoLeft();
-	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-		page.GoRight();
-	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-		page.GoDown();
-	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-		page.GoUp();
+	ReadDirections(page);
 	if ( CPad::GetPad(0)->GetCrossJustDown() )
 		page.SelectCurrentOptionUnderCursor();
 	if ( CPad::GetPad(0)->GetCircleJustDown() )
