@@ -108,12 +108,18 @@ ChooseWayFromBack(CPed *ped, const PedAtObject &side)
 	}
 }
 
+static bool
+IsAtRightSide(const PedAtObject &side)
+{
+	return (side.angleDiffBtwObjCenterAndForward <= 0.0f || side.objUpsideDown) && (side.angleDiffBtwObjCenterAndForward < 0.0f || !side.objUpsideDown);
+}
+
 void
 ChooseWayAround(CPed *ped, const PedAtObject &side)
 {
 	if (Abs(side.angleDiffBtwObjCenterAndForward) >= side.objTopRightHeading) {
 		if (PI - side.objTopRightHeading >= Abs(side.angleDiffBtwObjCenterAndForward)) {
-			if ((side.angleDiffBtwObjCenterAndForward <= 0.0f || side.objUpsideDown) && (side.angleDiffBtwObjCenterAndForward < 0.0f || !side.objUpsideDown)) {
+			if (IsAtRightSide(side)) {
 				ChooseWayFromRight(ped, side);
 			} else {
 				ChooseWayFromLeft(ped, side);
