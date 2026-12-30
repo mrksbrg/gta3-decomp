@@ -228,3 +228,4 @@ win-455,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-30 04:18,e8
 win-456,src/core/FrontendPs2Input.cpp,function ReadCross,2026-12-30 04:43,587d3a21a2,7.78,1,2026-12-30 04:46,915cf91a9d,8.03,kept
 win-457,src/core/FrontendPs2State.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 04:47,c7f2580c26,9.68,1,2026-12-30 04:49,669b3ea6ef,10.0,kept
 win-458,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndSaveZone,2026-12-30 04:50,95bd3d6911,7.9,1,2026-12-30 04:53,b93d097569,8.15,kept
+win-500,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 05:07,680688d330,8.61,,,,,open
