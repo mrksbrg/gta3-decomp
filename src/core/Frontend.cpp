@@ -569,34 +569,40 @@ DisplayHelperTextOfPage(CMenuManager *menuManager)
 	}
 }
 
+static void
+FindTextOfLabel(CMenuManager *menuManager, wchar *&str)
+{
+	switch (menuManager->m_nCurrScreen) {
+	case MENUPAGE_LOAD_SLOT_CONFIRM:
+		if (menuManager->m_bGameNotLoaded)
+			str = TheText.Get("FES_LCG");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
+		if (Slots[menuManager->m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+			str = TheText.Get("FESZ_QZ");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	case MENUPAGE_EXIT:
+		if (menuManager->m_bGameNotLoaded)
+			str = TheText.Get("FEQ_SRW");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	default:
+		str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	}
+}
+
 void
 CMenuManager::PrintLabel(void)
 {
 	wchar *str;
 	if (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL) {
-		switch (m_nCurrScreen) {
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-			if (m_bGameNotLoaded)
-				str = TheText.Get("FES_LCG");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
-			if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
-				str = TheText.Get("FESZ_QZ");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		case MENUPAGE_EXIT:
-			if (m_bGameNotLoaded)
-				str = TheText.Get("FEQ_SRW");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		default:
-			str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		}
+		FindTextOfLabel(this, str);
 
 #ifdef FIX_BUGS
 		// Label is wrapped from right by StretchX(40)px, but wrapped from left by 40px. And this is only place R* didn't use StretchX in here.
@@ -698,13 +704,102 @@ CMenuManager::IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeigh
 }
 
 void
-CMenuManager::Draw()
+CMenuManager::DrawNameOfPage(float &nextYToUse)
 {
-	CFont::SetBackgroundOff();
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
+	if (aScreens[m_nCurrScreen].m_ScreenName[0] != '\0') {
+		
+		SET_FONT_FOR_MENU_HEADER
+		CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get(aScreens[m_nCurrScreen].m_ScreenName));
+
+		// Weird place to put that.
+		nextYToUse += 24.0f + 10.0f;
+	}
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+TellOfLostFocus(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i, const int &lastSelectedOpt)
+{
+	if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i) {
+		if(option.m_CFODynamic->buttonPressFunc)
+			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
+	}
+}
+#endif
+
+void
+CMenuManager::DrawScrollbar(void)
+{
+#ifdef SCROLLABLE_PAGES
+	#define SCROLLBAR_BOTTOM_Y 125.0f // only for background, scrollbar's itself is calculated
+	#define SCROLLBAR_RIGHT_X 36.0f
+	#define SCROLLBAR_WIDTH 9.5f
+	#define SCROLLBAR_TOP_Y 64
+
+	if (SCREEN_HAS_AUTO_SCROLLBAR) {
+		// Scrollbar background
+		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2), MENU_Y(SCROLLBAR_TOP_Y),
+			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2 - SCROLLBAR_WIDTH), SCREEN_SCALE_FROM_BOTTOM(SCROLLBAR_BOTTOM_Y)), CRGBA(100, 100, 66, FadeIn(205)));
+		
+		float scrollbarHeight = SCROLLBAR_MAX_HEIGHT / (m_nTotalListRow / (float) MAX_VISIBLE_OPTION);
+		float scrollbarBottom, scrollbarTop;
+
+		scrollbarBottom = MENU_Y(SCROLLBAR_TOP_Y - 8 + m_nScrollbarTopMargin + scrollbarHeight);
+		scrollbarTop = MENU_Y(SCROLLBAR_TOP_Y + m_nScrollbarTopMargin);
+		// Scrollbar shadow
+		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
+			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 1 - SCROLLBAR_WIDTH), scrollbarBottom + MENU_Y(1.0f)),
+			CRGBA(50, 50, 50, FadeIn(255)));
+
+		// Scrollbar
+		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
+			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - SCROLLBAR_WIDTH), scrollbarBottom),
+			CRGBA(SCROLLBAR_COLOR.r, SCROLLBAR_COLOR.g, SCROLLBAR_COLOR.b, FadeIn(255)));
+			
+	}
+#endif
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+KeepValueUntilEntered(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i)
+{
+	if (menuManager->m_nCurrOption != i) {
+		if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
+			menuManager->SetHelperText(3); // Restored original value
+		// If that was previously selected option, restore it to default value.
+		// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
+			option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+	} else {
+		if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
+			menuManager->SetHelperText(1); // Enter to apply
+		else if (menuManager->m_nHelperTextMsgId == 1)
+			menuManager->ResetHelperText(); // Applied
+	}
+}
+
+static void
+FindTextOfSelectOption(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i, wchar *&rightText)
+{
+	if (option.m_CFOSelect->onlyApplyOnEnter){
+		KeepValueUntilEntered(menuManager, option, i);
+	}
+
+
+	// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
+	if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
+		option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+
+	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
+		option.m_CFOSelect->displayedValue = 0;
+
+	rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
+}
+#endif
+
+void
+CMenuManager::PrintVersionOfMenu(void)
+{
 #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT)
 	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
 	CFont::SetRightJustifyOn();
@@ -716,6 +811,27 @@ CMenuManager::Draw()
 	AsciiToUnicode(gString, gUString);
 	CFont::PrintString(SCREEN_WIDTH / 10, SCREEN_HEIGHT / 45, gUString);
 #endif
+}
+
+static void
+SetCentreSizeOfMenu(void)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+#else
+	CFont::SetCentreSize(SCREEN_WIDTH);
+#endif
+}
+
+void
+CMenuManager::Draw()
+{
+	CFont::SetBackgroundOff();
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	PrintVersionOfMenu();
 	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
 	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
 
@@ -728,14 +844,7 @@ CMenuManager::Draw()
 #ifdef PS2_SAVE_DIALOG
 	if(!m_bRenderGameInMenu)
 #endif
-	if (aScreens[m_nCurrScreen].m_ScreenName[0] != '\0') {
-		
-		SET_FONT_FOR_MENU_HEADER
-		CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get(aScreens[m_nCurrScreen].m_ScreenName));
-
-		// Weird place to put that.
-		nextYToUse += 24.0f + 10.0f;
-	}
+	DrawNameOfPage(nextYToUse);
 
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
@@ -746,11 +855,7 @@ CMenuManager::Draw()
 	PrintLabel();
 
 	// Not a bug, we just want HFoV+ on menu
-#ifdef ASPECT_RATIO_SCALE
-	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-#else
-	CFont::SetCentreSize(SCREEN_WIDTH);
-#endif
+	SetCentreSizeOfMenu();
 
 #ifdef PS2_LIKE_MENU
 	bool itemsAreSelectable = !bottomBarActive;
@@ -1040,37 +1145,10 @@ CMenuManager::Draw()
 				if (option.m_Action == MENUACTION_CFO_SELECT) {
 
 					isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded;
-					if (option.m_CFOSelect->onlyApplyOnEnter){
-						if (m_nCurrOption != i) {
-							if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
-								SetHelperText(3); // Restored original value
-
-							// If that was previously selected option, restore it to default value.
-							// if (m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
-								option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
-
-						} else {
-							if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
-								SetHelperText(1); // Enter to apply
-							else if (m_nHelperTextMsgId == 1)
-								ResetHelperText(); // Applied
-						}
-					}
-
-					// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
-					if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
-						option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
-
-					if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
-						option.m_CFOSelect->displayedValue = 0;
-
-					rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
+					FindTextOfSelectOption(this, option, i, rightText);
 
 				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-					if (m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i) {
-						if(option.m_CFODynamic->buttonPressFunc)
-							option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
-					}
+					TellOfLostFocus(this, option, i, lastSelectedOpt);
 
 					if (option.m_CFODynamic->drawFunc) {
 						rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, m_nCurrOption == i);
@@ -1200,34 +1278,7 @@ CMenuManager::Draw()
 	lastSelectedOpt = m_nCurrOption;
 #endif
 
-#ifdef SCROLLABLE_PAGES
-	#define SCROLLBAR_BOTTOM_Y 125.0f // only for background, scrollbar's itself is calculated
-	#define SCROLLBAR_RIGHT_X 36.0f
-	#define SCROLLBAR_WIDTH 9.5f
-	#define SCROLLBAR_TOP_Y 64
-
-	if (SCREEN_HAS_AUTO_SCROLLBAR) {
-		// Scrollbar background
-		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2), MENU_Y(SCROLLBAR_TOP_Y),
-			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2 - SCROLLBAR_WIDTH), SCREEN_SCALE_FROM_BOTTOM(SCROLLBAR_BOTTOM_Y)), CRGBA(100, 100, 66, FadeIn(205)));
-		
-		float scrollbarHeight = SCROLLBAR_MAX_HEIGHT / (m_nTotalListRow / (float) MAX_VISIBLE_OPTION);
-		float scrollbarBottom, scrollbarTop;
-
-		scrollbarBottom = MENU_Y(SCROLLBAR_TOP_Y - 8 + m_nScrollbarTopMargin + scrollbarHeight);
-		scrollbarTop = MENU_Y(SCROLLBAR_TOP_Y + m_nScrollbarTopMargin);
-		// Scrollbar shadow
-		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
-			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 1 - SCROLLBAR_WIDTH), scrollbarBottom + MENU_Y(1.0f)),
-			CRGBA(50, 50, 50, FadeIn(255)));
-
-		// Scrollbar
-		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
-			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - SCROLLBAR_WIDTH), scrollbarBottom),
-			CRGBA(SCROLLBAR_COLOR.r, SCROLLBAR_COLOR.g, SCROLLBAR_COLOR.b, FadeIn(255)));
-			
-	}
-#endif
+	DrawScrollbar();
 
 	DisplayHelperTextOfPage(this);
 
