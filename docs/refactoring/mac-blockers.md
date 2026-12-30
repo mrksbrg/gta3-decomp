@@ -1,6 +1,6 @@
 # What stops the lowest files of lane mac
 
-**30 December, 18:20: lane mac has no safe step left in its files, apart from what waits below.** All 90 files below 10 were reviewed again with the tools of 9cdb16837.
+**30 December, 18:00: lane mac has no safe step left in its files, apart from what waits below.** All 90 files below 10 were reviewed again with the tools of 9cdb16837.
 Three things would open more, largest gain first:
 
 1. **`result` in `LocateCarCommand` and `LocateCharCommand`**, see the next entry: 9.45 and 9.29 to 10.
