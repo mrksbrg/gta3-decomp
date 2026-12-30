@@ -26,6 +26,18 @@ public:
 
 extern char gString[256];
 
+struct tChaseCarPlace
+{
+	CVector pos;
+	float angle;
+};
+
+struct tChaseCarColours
+{
+	uint8 colour1;
+	uint8 colour2;
+};
+
 class CRecordDataForChase
 {
 	enum {
@@ -63,7 +75,7 @@ public:
 	static void RestoreInfoForCar(CAutomobile*, CCarStateEachFrame*, bool);
 	static void ProcessControlCars(void);
 	static bool ShouldThisPadBeLeftAlone(uint8 pad);
-	static void GiveUsACar(int32, CVector, float, CAutomobile**, uint8, uint8);
+	static void GiveUsACar(int32, const tChaseCarPlace&, CAutomobile**, const tChaseCarColours&);
 	static void StartChaseScene(float);
 	static void CleanUpChaseScene(void);
 	static void SetUpCarsForChaseScene(void);
