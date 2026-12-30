@@ -66,12 +66,18 @@ GetHeightToHighlight(bool b3D, const float &Z)
 	return b3D ? Z : MAP_Z_LOW_LIMIT;
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 6 : 5);
+}
+
 void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocatePlayerCharCommand(command);
-	CollectParameters(pIp, b3D ? 6 : 5);
+	CollectAreaParameters(this, pIp, b3D);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
