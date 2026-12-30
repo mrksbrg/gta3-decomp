@@ -698,6 +698,28 @@ that change nothing may come or go. It works on every computer. **What it proves
 
 ---
 
+## Recipe F - File Table
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 30 December 2026.
+
+**Use when:** *Large Method*, and a constant table makes the function long.
+
+**How:** `static const Row aRows[] = { ... };` goes from the body of its function to the place right in front of it, word for word, with the `struct Row { ... };`
+that stands before it, if it has one. Only the indentation changes. Nothing else in the file does.
+
+**Not when**
+
+- a value in the table is one that the program has to compute: a variable, a call, a field. A table in a function is filled in when the function first runs, one in
+  front of it when the game starts. Numbers, texts, constants, arrays and `&name` are fine;
+- the function is a member of a class, or has a parameter or a variable with a name that the table uses;
+- the name of the table or of its struct stands anywhere else in the file, or in a header;
+- the table is not `static const`, stands under an `#if` of the function, or in a block of its own. An `#if` within the table moves with it.
+
+**The check:** `filetable.py` compares the file word for word, on every computer. **What it proves:** the function sees the same table.
+**What it doesn't:** nothing; the table is data that nobody can change.
+
+---
+
 ## Recipe V - Shared Values
 
 For every lane, by the owner's decision of 28 December 2026.
@@ -1139,6 +1161,14 @@ By the owner's decision of 30 December 2026, for every lane:
 - **Recipes V and R: a struct with an `#if` inside** (`taken.py`). Everything is asked once for each way to choose the lines. The recipe wants its three fields in one setting, not in all.
 - **A function in a split-off file that was written anew from its first to its last line** (`splits.py`, `was_known`), if its commits show that it had lines of the original since it came.
 
+Three more, by a second decision of the same day:
+
+- **Recipes V and R in a function with an `#if`** (`unproven.py`, `everybranch.py`): the check follows every field through every way to choose the `#if` lines, those under `#if 0` too, and that is enough. `samewords.py` is no longer asked. For every lane.
+- **A moved `return` in a helper with variables of its own** (`trial.py`, rule *return*, so lanes mac and lap2 only): the helper may begin with declarations of plain numbers, such as `float eA, eB;`. Each is declared once in the old function with the same type, the helper always sets it before it reads it, and the old function no longer needs its value after the call.
+- **Recipe F**, a constant table in front of its function (`filetable.py`). For every lane.
+
+Three things that the check for tables (`rowtable.py`, Recipe L) could not read before: an empty statement behind a switch (`};`), a case that stands in braces and only sets values, breaks or returns, and the address of a field in a row, `{ rsESC, &CPad::TempKeyState.ESC }` for `*row.state = value;`.
+
 **Stricter: a number may not change its type on the way into a new function** (`numbertypes.py`, asked by `logic.py`). The game switches off the compiler's warnings about that (`common.h`). `float` as `int`, `uint32` as `int32`, `int32` as `uint8` and `CVector` as `CVector2D` are refused; a `bool` for a number is fine where the function only asks whether it is zero. Where nobody can tell the type, the step passes, and `narrowed.py TIP --base COMMIT` asks the compiler before a round (Windows).
 
 ## Catalogue changes
@@ -1336,3 +1366,4 @@ By the owner's decision of 30 December 2026, for every lane:
 | 2026-12-30 11:42 | win | `logic.py`: a truth value copied from another local variable is a copy, as with numbers, not a test; start values are also compared by first use in a function with a `switch`; and a copy of a reference is read where it stands, so nothing that may change the object can come between. New tests: `test_truths.py`. | The first two misread steps in `PedDamage.cpp` that the rules allow. The third was a gap: `int then = now; f();` passed for `f(); int then = now;` with a reference `now` that `f` may change. All 9435 kept steps were looked at again: 3022 change a file in which a reference is copied, and none of them passed by this gap. |
 | 2026-12-30 14:29 | win | Recipe L takes three more kinds of tables (`rowtable.py`, with `classes.py`): functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default`. For all lanes. Three searches that git on a Mac did not understand are repaired (`replayed.is_enum`, `splits.class_text`, `dead.py`); `test_patterns.py` watches over them. | The owner's decision of 30 December 2026. 4,383 planted faults: every one that changes something is refused. |
 | 2026-12-30 16:12 | win | Six more of the nine wider checks, for all lanes, and a new one for the types of numbers: see "What the checks take since 30 December". | The owner's decision of 30 December 2026. Planted faults: 675 for the field of another object, 640 for the declaration in a split, 372 for the copy, 424 for the `#if` in a struct, 144 for the rewritten function, 64 for the types of numbers. |
+| 2026-12-30 17:38 | win | Three more allowances: Recipes V and R in a function with an `#if` rest on their own check, a moved `return` may bring variables of its own (lanes mac and lap2), and Recipe F (*File Table*) with `filetable.py`. | The owner's second decision of 30 December 2026. Planted faults: 2,703 for V and R in 15 steps, 571 and 19 for the table, 456 and 10 for the moved `return`, 300 for the table with addresses of fields; none that changes something passes. |

@@ -194,6 +194,80 @@ def declared(code, sure=False):
     return out
 
 
+OWN_VARIABLES = True  # may the block bring variables that only it needs? The owner's decision of 2026-12-30
+NUMBER = r"(?:(?:unsigned|signed) )?(?:float|double|bool|char|short|int|long|u?int(?:8|16|32|64)|bool8)"
+OWN = re.compile(r"(%s) (\w+(?: , \w+)*) ; " % NUMBER)
+
+
+def unset_reads(code, names):
+    """[those of `names` that these tokens may read before they have set them]. Set means: by a plain assignment that stands for
+    itself, in this block or in one around it. What cannot be told counts as read."""
+    t, scopes, odd, i = code.split(), [set()], [], 0
+    if set(t) & {"goto", "case", "default"}:
+        return sorted(names)
+    pending = None  # a name whose assignment has not ended
+    while i < len(t):
+        w = t[i]
+        if w == "{":
+            scopes.append(set())
+        elif w == "}":
+            if len(scopes) > 1:
+                scopes.pop()
+            else:
+                scopes = [set()]  # we leave the block in which we began; what it has set may not be set on another way to here
+        elif w == ";" and pending:
+            scopes[-1].add(pending)
+            pending = None
+        elif w in names and not any(w in s for s in scopes) and not (i and t[i - 1] in (".", ">") and (t[i - 1] == "." or t[i - 2:i - 1] == ["-"])):
+            alone = i == 0 or t[i - 1] in (";", "{", "}")
+            if alone and t[i + 1:i + 2] == ["="] and t[i + 2:i + 3] != ["="] and not pending:
+                pending = w
+            else:
+                odd.append(w)
+        i += 1
+    return sorted(set(odd))
+
+
+def own_variables(block, was, now):
+    """(the block without the declarations of its own variables, why they may not be its own or ""). `was`: the old function, `now`: the
+    new one behind the call and the text before it. A variable is the block's own if the block always sets it before it reads it, and
+    if nobody reads after the call what the block has set."""
+    names, rest = [], block + " "
+    while OWN.match(rest):
+        m = OWN.match(rest)
+        kind, some = m.groups()
+        for n in some.split(" , "):
+            names.append(n)
+            its = re.findall(r"(?<!\w)(%s) (?:[^;(){}]*? , )?%s (?=[;,=])" % (NUMBER, n), was)
+            typed = [w for w in re.findall(r"(?:^|[;{}(,] )(?:const |static )*([A-Za-z_]\w*) (?:[*&] )?%s (?=[;,=()\[])" % n, was) if w not in ("return", "else")]  # another one of this name
+            if its != [kind] or any(w not in kind.split() for w in typed):
+                return block, "`%s %s` is not declared once in the old function" % (kind, n)
+            if re.search(r"(?<!& )& %s\b" % n, was) or re.search(r"& \w+ = %s\b" % n, was):
+                return block, "somebody has the address of %s" % n
+        rest = rest[m.end():]
+    if not names:
+        return block, ""
+    if len(set(names)) != len(names) or set(names) & declared("{ " + rest):
+        return block, "a variable twice"
+    odd = unset_reads(rest, set(names))
+    if odd:
+        return block, "the block may read %s before it sets it" % odd[0]
+    before, behind = now
+    depth, opened = 0, []
+    for m in re.finditer(r"[{}]|\b(?:for|while|do)\b", before):
+        if m.group() == "{":
+            depth += 1
+        elif m.group() == "}":
+            depth -= 1
+            opened = [d for d in opened if d < depth]
+        else:
+            opened.append(depth)
+    if opened and any(re.search(WORD % n, before + " " + behind) for n in names):
+        return block, "the call may stand in a loop, and the old function goes on using " + ", ".join(names)
+    odd = unset_reads(behind, set(names))
+    return (block, "the function may still need %s after the call" % odd[0]) if odd else (rest.strip(), "")
+
+
 def uncovered(head, body, calls, known=None):
     """The block has to move word by word, with one constant for every `return` in it. A static helper of a member function may
     write `p->m_x` for its `m_x`, p being a pointer to the same class that it gets for `this`: through(). `calls`: caller, its old text, the call."""
@@ -209,6 +283,10 @@ def uncovered(head, body, calls, known=None):
     if was is None:
         return "%s, which calls it, is new" % caller
     block = tokens(re.sub(r"\breturn\s+true\s*;", "return %s;" % value, body[:body.rindex("return")]))
+    if OWN_VARIABLES and OWN.match(block + " ") and " " + block + " " not in " " + tokens(was) + " ":
+        block, why = own_variables(block, tokens(was), (tokens(m.string[:m.start()]), tokens(m.string[m.end():])))
+        if why:
+            return "its own variables: " + why
     given, taken = m.group(2)[1:-1].split(","), re.findall(r"(\w+)\s*(?=,|$)", head[head.index("(") + 1:head.rindex(")")])
     if len(given) == len(taken) and given[0].strip() == "this" and "this" not in block.split():  # a static helper gets the object as its first parameter
         there, cls = tokens(was), caller.split("::")[-2:-1]
