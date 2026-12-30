@@ -2459,3 +2459,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,L,CAutomobile::ProcessOpenDoor,src/vehicles/CarDoorAnim.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarDoorAnim.cpp:113 is outside functions and no plain declaration: struct tOpeningAnim
 2026-12-30,,V,ChooseCornerForRightRearDoor,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCar.cpp:438 is outside functions and no plain declaration: struct CornersInOrder
 2026-12-30,,V,ChooseCornerForRightFrontDoor,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,ChooseCornerForLeftFrontDoor,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCar.cpp: CPed::PossiblyFindBetterPosToSeekCar differs; CPed::PossiblyFindBetterPosToSeekCar is new; ChooseCorner is new
