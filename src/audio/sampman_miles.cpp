@@ -692,6 +692,13 @@ ForgetPedSfx(void)
 	nCurrentPedSlot = 0;
 }
 
+static void
+SilenceChannels(void)
+{
+	for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
+		nChannelVolume[i] = 0;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -734,8 +741,7 @@ cSampleManager::Initialise(void)
 	// channel volume
 	TRACE("vol");
 	{
-		for ( int32 i = 0; i < MAXCHANNELS+MAX2DCHANNELS; i++ )
-			nChannelVolume[i] = 0;
+		SilenceChannels();
 	}
 	
 	TRACE("mss");
