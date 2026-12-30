@@ -660,6 +660,27 @@ CMenuManager::ProcessDPadTriangleJustDown(void)
 }
 
 static void
+PlayMusicOnAudioControls(void)
+{
+	if (   pActiveMenuPage->m_pCurrentControl == &MenuAudio_1
+		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_2
+		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_3
+		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_4 )
+	{
+		if ( !gMusicPlaying )
+		{
+			DMAudio.PlayFrontEndTrack(CMenuManager::m_PrefsRadioStation, TRUE);
+			gMusicPlaying = true;
+		}
+	}
+	else
+	{
+		DMAudio.StopFrontEndTrack();
+		gMusicPlaying = false;
+	}
+}
+
+static void
 EnterPage(CMenuManager *menu)
 {
 	menu->m_pageState = PAGESTATE_HIGHLIGHTED;
@@ -673,22 +694,7 @@ EnterPage(CMenuManager *menu)
 	{
 		case PAGE_AUDIO:
 		{
-			if (   pActiveMenuPage->m_pCurrentControl == &MenuAudio_1
-				|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_2
-				|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_3
-				|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_4 )
-			{
-				if ( !gMusicPlaying )
-				{
-					DMAudio.PlayFrontEndTrack(CMenuManager::m_PrefsRadioStation, TRUE);
-					gMusicPlaying = true;
-				}
-			}
-			else
-			{
-				DMAudio.StopFrontEndTrack();
-				gMusicPlaying = false;
-			}
+			PlayMusicOnAudioControls();
 			break;
 		}
 	}
