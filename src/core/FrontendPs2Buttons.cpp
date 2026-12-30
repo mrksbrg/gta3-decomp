@@ -106,13 +106,19 @@ CMenuManager::ProcessDPadTriangleJustDown(void)
 	}
 }
 
+static bool
+IsOnAudioControl(void)
+{
+	return pActiveMenuPage->m_pCurrentControl == &MenuAudio_1
+		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_2
+		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_3
+		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_4;
+}
+
 static void
 PlayMusicOnAudioControls(void)
 {
-	if (   pActiveMenuPage->m_pCurrentControl == &MenuAudio_1
-		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_2
-		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_3
-		|| pActiveMenuPage->m_pCurrentControl == &MenuAudio_4 )
+	if (   IsOnAudioControl() )
 	{
 		if ( !gMusicPlaying )
 		{

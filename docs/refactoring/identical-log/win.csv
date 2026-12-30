@@ -656,3 +656,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,S,CMenuManager::WorkOutMenuState,src/core/FrontendPs2State.cpp src/core/Frontend_PS2.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMenuManager::ProcessDPadCrossJustDown,src/core/FrontendPs2Buttons.cpp src/core/FrontendPs2Input.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::ProcessControllerInput,src/core/FrontendPs2Input.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Input.cpp:263 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: PS2_MENU does not stay as set with GTA_PC off: another line changes it again"
+2026-12-30,,E,PlayMusicOnAudioControls,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
