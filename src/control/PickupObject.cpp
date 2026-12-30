@@ -2,33 +2,37 @@
 #include "Pickups.h"
 #include "Pools.h"
 
+struct tPickupMarks
+{
+	uint8 type;
+	bool withMessage;
+	bool outOfStock;
+};
+
+static const tPickupMarks aPickupMarks[] = {
+	{ PICKUP_IN_SHOP, true, false },
+	{ PICKUP_ON_STREET, false, false },
+	{ PICKUP_ONCE, false, false },
+	{ PICKUP_ONCE_TIMEOUT, false, false },
+	{ PICKUP_COLLECTABLE1, false, false },
+	{ PICKUP_MONEY, false, false },
+	{ PICKUP_MINE_INACTIVE, false, false },
+	{ PICKUP_MINE_ARMED, false, false },
+	{ PICKUP_NAUTICAL_MINE_INACTIVE, false, false },
+	{ PICKUP_NAUTICAL_MINE_ARMED, false, false },
+	{ PICKUP_FLOATINGPACKAGE, false, false },
+	{ PICKUP_ON_STREET_SLOW, false, false },
+};
+
 static void
 MarkUsualPickup(uint8 type, CObject *object)
 {
-	switch (type)
-	{
-	case PICKUP_IN_SHOP:
-		object->bPickupObjWithMessage = true;
-		object->bOutOfStock = false;
-		break;
-	case PICKUP_ON_STREET:
-	case PICKUP_ONCE:
-	case PICKUP_ONCE_TIMEOUT:
-	case PICKUP_COLLECTABLE1:
-	case PICKUP_MONEY:
-	case PICKUP_MINE_INACTIVE:
-	case PICKUP_MINE_ARMED:
-	case PICKUP_NAUTICAL_MINE_INACTIVE:
-	case PICKUP_NAUTICAL_MINE_ARMED:
-	case PICKUP_FLOATINGPACKAGE:
-	case PICKUP_ON_STREET_SLOW:
-		object->bPickupObjWithMessage = false;
-		object->bOutOfStock = false;
-		break;
-	case PICKUP_FLOATINGPACKAGE_FLOATING:
-	default:
-		break;
-	}
+	for (const tPickupMarks &row : aPickupMarks)
+		if (row.type == type) {
+			object->bPickupObjWithMessage = row.withMessage;
+			object->bOutOfStock = row.outOfStock;
+			return;
+		}
 }
 
 static void
