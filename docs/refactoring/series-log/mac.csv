@@ -369,3 +369,4 @@ mac-367,src/core/PadCheats.cpp,function CPad::AddToPCCheatString,2026-12-30 11:3
 mac-368,src/core/ControllerSettingOrder.cpp,function FillSettingOrder,2026-12-30 12:13,f14f28d8aa,9.38,1,2026-12-30 12:15,6d58272d81,9.38,undone
 mac-369,src/renderer/Clouds.cpp,smell Primitive Obsession,2026-12-30 12:48,7c32535974,9.38,2,2026-12-30 12:50,22d3b5560d,9.68,kept
 mac-370,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-30 12:51,db52f3632b,9.38,1,2026-12-30 12:52,e840363d06,9.38,undone
+mac-371,src/audio/eax/eax-range.cpp,smell Overall Code Complexity,2026-12-30 12:52,83bde059cd,9.38,,,,,open
