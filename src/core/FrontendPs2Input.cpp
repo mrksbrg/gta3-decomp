@@ -211,17 +211,23 @@ IsUpHeld(void)
 #endif
 }
 
+static bool
+IsDownHeld(void)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetDPadDown() || CPad::GetPad(0)->GetDown();
+#else
+	return CPad::GetPad(0)->GetDPadDown();
+#endif
+}
+
 static void
 ReadUpAndDownHeld(CMenuManager *menu)
 {
 	if ( IsUpHeld() )
 		KeepGoingUp(menu);
 
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadDown() || CPad::GetPad(0)->GetDown() )
-#else
-	if ( CPad::GetPad(0)->GetDPadDown() )
-#endif
+	if ( IsDownHeld() )
 		KeepGoingDown(menu);
 }
 
