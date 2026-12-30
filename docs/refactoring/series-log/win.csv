@@ -242,4 +242,4 @@ win-524,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026
 win-540,src/core/FrontEndControlsChoice.cpp,smell Excess Number of Function Arguments,2026-12-30 06:47,ddf8e64a76,9.38,0,2026-12-30 06:48,b3c93e2a81,9.38,undone
 win-541,src/core/FrontEndControlsTwoLines.cpp,smell Excess Number of Function Arguments,2026-12-30 06:48,8485dffe8a,9.38,0,2026-12-30 06:48,5078e35cc3,9.38,undone
 win-580,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:32,ea1cb6baa1,8.2,0,2026-12-30 07:33,a78eb7e724,8.2,undone
-win-620,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:41,c88ab0e83f,8.2,,,,,open
+win-620,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:41,c88ab0e83f,8.2,1,2026-12-30 07:43,6a880afc14,8.31,kept
