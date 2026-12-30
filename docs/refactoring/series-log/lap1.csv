@@ -309,3 +309,4 @@ lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-1
 lap1-304,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 12:50,5a3d523f5c,7.82,1,2026-12-30 12:53,156e3e647f,7.82,undone
 lap1-305,src/core/FrontendInput.cpp,smell Overall Code Complexity,2026-12-30 12:56,3c5580489f,8.81,8,2026-12-30 13:04,166043de24,9.38,kept
 lap1-306,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 13:05,c758d4e436,7.82,6,2026-12-30 13:09,6e30642f76,8.87,kept
+lap1-307,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:15,35a13c6173,8.52,,,,,open
