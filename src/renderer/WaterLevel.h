@@ -111,6 +111,7 @@ class CWaterLevel
 	static bool    IsWaterInHugeSector(int32 x, int32 y);
 	static void RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
 	static void FindHeightOfHugeSector(int32 x, int32 y, float &fZ);
+	static void RenderLargeSector(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
 
 public:
 	static void    Initialise(Const char *pWaterDat); // out of class in III PC and later because of SecuROM
