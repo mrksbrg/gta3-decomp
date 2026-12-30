@@ -392,6 +392,15 @@ CMenuManager::ExplainHowToChange(void)
 }
 
 void
+CMenuManager::ExplainFixedAction(void)
+{
+	SET_FONT_FOR_HELPER_TEXT
+	CFont::SetColor(CRGBA(55, 55, 55, FadeIn(255)));
+	CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_EIG")); // CANNOT SET A CONTROL FOR THIS ACTION
+	SET_FONT_FOR_LIST_ITEM
+}
+
+void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
 	int controllerAction = PED_FIREWEAPON;
@@ -473,10 +482,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 					ExplainHowToChange();
 				}
 			} else if (optionIdx == m_nSelectedListRow) {
-				SET_FONT_FOR_HELPER_TEXT
-				CFont::SetColor(CRGBA(55, 55, 55, FadeIn(255)));
-				CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_EIG")); // CANNOT SET A CONTROL FOR THIS ACTION
-				SET_FONT_FOR_LIST_ITEM
+				ExplainFixedAction();
 			}
 		}
 	}
