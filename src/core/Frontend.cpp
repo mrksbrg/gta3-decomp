@@ -432,6 +432,14 @@ ShowAspectRatio(const char *name, char *asciiTemp, wchar *unicodeTemp, wchar *&r
 #endif
 
 void
+CMenuManager::SetFontOfBigText(void)
+{
+	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+	CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
+	CFont::SetCentreOn();
+}
+
+void
 CMenuManager::Draw()
 {
 	CFont::SetBackgroundOff();
@@ -532,9 +540,7 @@ CMenuManager::Draw()
 			columnWidth = 320;
 			headerHeight = 240;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 #ifdef FIX_BUGS
 		case MENUPAGE_CONTROLLER_SETTINGS:
@@ -581,25 +587,19 @@ CMenuManager::Draw()
 			columnWidth = 320;
 			headerHeight = 60;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 		case MENUPAGE_START_MENU:
 			columnWidth = 320;
 			headerHeight = 140;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 		case MENUPAGE_PAUSE_MENU:
 			columnWidth = 320;
 			headerHeight = 117;
 			lineHeight = 24;
-			CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-			CFont::SetCentreOn();
+			SetFontOfBigText();
 			break;
 #ifdef PS2_SAVE_DIALOG
 		case MENUPAGE_SAVE:
@@ -635,9 +635,7 @@ CMenuManager::Draw()
 				columnWidth = 320;
 				headerHeight = 40;
 				lineHeight = 24;
-				CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-				CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = BIGTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = BIGTEXT_Y_SCALE));
-				CFont::SetCentreOn();
+				SetFontOfBigText();
 			}
 			break;
 	}

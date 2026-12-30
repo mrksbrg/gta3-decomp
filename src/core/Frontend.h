@@ -794,6 +794,7 @@ public:
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void DrawRadioIcons(const float &nextYToUse);
 	void Draw();
+	void SetFontOfBigText();
 	void DrawControllerBound(int32, int32, int32, int8);
 	void DrawControllerScreenExtraText(int, int, int);
 	void PrintComboError(int extraTextStart, int xStart, int yStart);
