@@ -347,3 +347,4 @@ src/peds/PedRadioCategory.cpp,src/peds/PedRadio.cpp,ed02b8818b
 src/peds/PedInAir.cpp,src/peds/PedProcess.cpp,22b1b6d00d
 src/peds/PedInAir.h,src/peds/PedProcess.cpp,22b1b6d00d
 src/core/CamBoat.cpp,src/core/CamCar.cpp,d44fed50d2
+src/core/CamTopDownPed.cpp,src/core/CamTopDown.cpp,1c1faede32
