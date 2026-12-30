@@ -308,3 +308,4 @@ lap1-302,src/peds/PedThreats.cpp,smell Overall Code Complexity,2026-12-30 12:39,
 lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-12-30 12:44,b6dd58ac49,9.36,5,2026-12-30 12:49,089b6d0da1,9.68,kept
 lap1-304,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 12:50,5a3d523f5c,7.82,1,2026-12-30 12:53,156e3e647f,7.82,undone
 lap1-305,src/core/FrontendInput.cpp,smell Overall Code Complexity,2026-12-30 12:56,3c5580489f,8.81,8,2026-12-30 13:04,166043de24,9.38,kept
+lap1-306,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 13:05,c758d4e436,7.82,,,,,open
