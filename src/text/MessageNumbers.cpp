@@ -71,6 +71,17 @@ FormatTextWithNumbers(wchar *str, const CTextNumbers &numbers)
 	CMessages::GetWideStringLength(outstr);
 }
 
+static int32
+FindFreeBigMessage(uint16 style)
+{
+	int32 i = 0;
+
+	while (i < 4 && CMessages::BIGMessages[style].m_Stack[i].m_pText != nil)
+		i++;
+
+	return i;
+}
+
 void
 CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
 {
@@ -125,10 +136,7 @@ CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32
 {
 	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
-	int32 i = 0;
-
-	while (i < 4 && BIGMessages[style].m_Stack[i].m_pText != nil)
-		i++;
+	int32 i = FindFreeBigMessage(style);
 
 	if (i >= 4) return;
 
