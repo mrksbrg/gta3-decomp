@@ -1589,6 +1589,14 @@ CMenuManager::DrawFrontEndNormal(void)
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
 }
 
+static bool
+IsOnPageWithBack(void)
+{
+	return pActiveMenuPage == &MenuPageSaveZone_FormatCard
+		|| pActiveMenuPage == &MenuPageSaveZone_SaveSlots
+		|| pActiveMenuPage == &MenuPageSaveZone_SaveGame;
+}
+
 void
 CMenuManager::DrawFrontEndSaveZone(void)
 {
@@ -1649,9 +1657,7 @@ CMenuManager::DrawFrontEndSaveZone(void)
 	CFont::SetColor(TEXT_COLOR);
 
 	wchar *text;
-	if ( pActiveMenuPage == &MenuPageSaveZone_FormatCard
-		|| pActiveMenuPage == &MenuPageSaveZone_SaveSlots
-		|| pActiveMenuPage == &MenuPageSaveZone_SaveGame )
+	if ( IsOnPageWithBack() )
 	{
 		text = TheText.Get("FEDS_SB"); // / button - SELECT " button - BACK
 	}
