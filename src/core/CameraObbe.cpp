@@ -310,6 +310,36 @@ TryModeForChase(CCamera *camera, int obbeMode, CVector &camPos)
 	}
 }
 
+static bool
+TryModeAheadOfPlayer(CCamera *camera, int obbeMode, CVector &camPos, CVector &playerSpeed)
+{
+	switch(obbeMode){
+	case OBBE_1:
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 20.0f, 3.0f);
+		if(IsPlayerInBoat())
+			return false;
+
+		return WatchPlayerPassing(camera, camPos, 1.5f, 20.0f);
+	case OBBE_2:
+		if(IsPlayerInBoat())
+			return false;
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 16.0f, 2.5f);
+
+		return WatchPlayerPassing(camera, camPos, 0.5f, 19.0f);
+	case OBBE_3:
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 8.0f);
+
+		return WatchPlayerIfInSight(camera, camPos);
+	case OBBE_5:
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 6.0f);
+
+		PutCamAboveGround(camPos, 3.5f);
+		return WatchPlayerIfInSight(camera, camPos);
+	default:
+		return TryModeForChase(camera, obbeMode, camPos);
+	}
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -320,35 +350,14 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 	switch(obbeMode){
 	case OBBE_WHEEL:
 		return WatchFromWheel(this);
-	case OBBE_1:
-		FindCamPosAheadOfPlayer(camPos, playerSpeed, 20.0f, 3.0f);
-		if(IsPlayerInBoat())
-			return false;
-
-		return WatchPlayerPassing(this, camPos, 1.5f, 20.0f);
-	case OBBE_2:
-		if(IsPlayerInBoat())
-			return false;
-		FindCamPosAheadOfPlayer(camPos, playerSpeed, 16.0f, 2.5f);
-
-		return WatchPlayerPassing(this, camPos, 0.5f, 19.0f);
-	case OBBE_3:
-		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 8.0f);
-
-		return WatchPlayerIfInSight(this, camPos);
 	case OBBE_1STPERSON:
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
-	case OBBE_5:
-		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 6.0f);
-
-		PutCamAboveGround(camPos, 3.5f);
-		return WatchPlayerIfInSight(this, camPos);
 	case OBBE_ONSTRING:
 		TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	default:
-		return TryModeForChase(this, obbeMode, camPos);
+		return TryModeAheadOfPlayer(this, obbeMode, camPos, playerSpeed);
 	}
 }
 
