@@ -277,6 +277,13 @@ CMenuManager::DrawBottomBar(void)
 	#undef rawOptionHeight
 }
 
+static bool
+IsOnOptionInUse(int hoverOption)
+{
+	return hoverOption == HOVEROPTION_3 || hoverOption == HOVEROPTION_4 ||
+		hoverOption == HOVEROPTION_5 || hoverOption == HOVEROPTION_6 || hoverOption == HOVEROPTION_7;
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -310,8 +317,7 @@ CMenuManager::DrawFrontEndNormal()
 	} else {
 		// TODO: what is this? waiting mouse?
 		if(field_518 == 4){
-			if(m_nHoverOption == HOVEROPTION_3 || m_nHoverOption == HOVEROPTION_4 ||
-				m_nHoverOption == HOVEROPTION_5 || m_nHoverOption == HOVEROPTION_6 || m_nHoverOption == HOVEROPTION_7)
+			if(IsOnOptionInUse(m_nHoverOption))
 
 				field_518 = 2;
 			else
