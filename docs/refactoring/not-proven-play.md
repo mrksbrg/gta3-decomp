@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1046 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1068 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -208,6 +208,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 0: `cAudioManager::GetBlackConstructionWorkerTalkSfx` in `AudioLogicPedTalkWorker.cpp`, ae88288515
 - risk 0: `cAudioManager::GetHospitalMaleTalkSfx` in `AudioLogicPedTalkWorker.cpp`, c8d5edcf18
 - risk 0: `cAudioManager::GetStewardFemaleTalkSfx` in `AudioLogicPedTalkWorker.cpp`, cf6f5a1304
+- risk 0: `HasPlayerVehicleRadio` in `RadioStation.cpp`, b233953e92
 
 ## 5. What the city looks like
 
@@ -228,6 +229,7 @@ Drive round each island by day and by night, in rain and fog. Look at lights, sh
 - risk 26: `RenderSmallSector`, `CWaterLevel::RenderOneWavySector` in `WaterLevelWaves.cpp`, 290c6dd04f, compared only by eye
 - risk 23: `CEntity::ProcessLightsForEntity`, `FlashLight` in `Coronas.cpp`, 9fed38d7f2
 - risk 20: `CRenderer::RenderOneNonRoad`, `IsEntityNotDrawn` in `RendererEntity.cpp`, c17f711054, compared only by eye
+- risk 19: `CWaterLevel::RenderWater`, `CWaterLevel::RenderLargeSectors` in `WaterLevelRender.cpp`, 62919556bb, compared only by eye
 - risk 16: `FindLightState`, `FlashLightAtNight` in `EntityLights.cpp`, cf0f02b44c
 - risk 16: `IsEntityNotDrawn` in `RendererEntity.cpp`, 845a063a78, compared only by eye
 - risk 13: `CEntity::ProcessLightsForEntity`, `FlickerAtRandom` in `Coronas.cpp`, d51d3d5db7
@@ -627,6 +629,8 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 2: `CMenuManager::ProcessButtonPresses`, `ClickOption` in `FrontendButtons.cpp`, 2ef79ba28e
 - risk 2: `CMenuManager::ProcessButtonPresses`, `PlaySoundOfSlider` in `FrontendButtons.cpp`, f5ce74283d
 - risk 2: `CMenuManager::DrawPlayerSetupScreen`, `TidyUpSkinName` in `FrontendPlayerSetup.cpp`, 15419ae672
+- risk 0: `PressPadButton`, `PressStickOrShoulder` in `ControllerMenuButtons.cpp`, 67f4636083
+- risk 0: `ReleaseButton`, `ReleaseStickOrShoulder` in `ControllerReleaseButton.cpp`, fd432bafb6
 - risk 0: `HasPlainOptionSound`, `IsOneOf` in `FrontendButtons.cpp`, 6e55b76343
 - risk 0: `FindNameOfMap` in `FrontendOptionTexts.cpp`, 7ca9de1db3
 - risk 0: `FindNameOfGameType` in `FrontendOptionTexts.cpp`, baa1496d18
@@ -704,6 +708,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
 - risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
 - risk 1: `CPed::SetDirectionToWalkAroundObject`, `IsBackDoor` in `PedWalkAround.cpp`, c9903c7549
+- risk 0: `ActByPedState`, `UsePhone`, `MeetOtherPeds` in `CivilianPed.cpp`, 005fc6f52b
 - risk 0: `ChoosePlayerSound`, `ChooseSoundOfHitPlayer` in `PedChat.cpp`, aee92c0faa
 - risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
 - risk 0: `GoOnAfterCollision` in `PedCollisions.cpp`, 1b5b9ea108
@@ -772,6 +777,9 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 1: `CCamera::CamControl`, `IsTargetInFrontOfPlayer` in `CameraControl.cpp`, 2d8bacd644
 - risk 1: `CCamera::CamControl`, `IsAimingInFirstPerson` in `CameraControl.cpp`, ad6fc489f4
 - risk 1: `CCamera::CamControl`, `MayFixCameraOnDeadTarget` in `CameraControl.cpp`, bb2a6b7564
+- risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveDriver` in `CameraObbeTime.cpp`, ada73503aa
+- risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveWalker` in `CameraObbeTime.cpp`, eaffe25305
+- risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveChase` in `CameraObbeTime.cpp`, ffbb6d669f
 - risk 0: `StoreTrainCamValue`, `StoreTrainCamRange` in `CameraTrainNodes.cpp`, 5a6fec10e6
 
 ## 15. The window and the pictures
@@ -801,6 +809,11 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 6: `AtomicFirstPass`, `IsMeshToBlend` in `custompipes_d3d9.cpp`, bf4bc8555a
 - risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
 - risk 2: `WinMain`, `ReadSettingsFiles` in `win.cpp`, 4377f48db9
+- risk 0: `TranslatePlainKey` in `winInput.cpp`, 3b73f64b1a
+- risk 0: `TranslateKey`, `TranslateKeyOfTwo` in `winInput.cpp`, 7d6ca8b80a
+- risk 0: `TranslateKey`, `TranslatePlainKey` in `winInput.cpp`, 82bd347da6
+- risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
+- risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
 
 ## 16. Traffic and police cars
 
@@ -827,6 +840,11 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 11: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `SetSpeedForPlayerOnFoot` in `CarAIWanted.cpp`, ece5cfe359
 - risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
 - risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
+- risk 0: `CarryOutMission`, `CarryOutChase` in `CarAIMission.cpp`, 1d961a4c9c
+- risk 0: `CarryOutChase` in `CarAIMission.cpp`, 720e1187e8
+- risk 0: `SetChaosForLevel` in `Wanted.cpp`, b03db05350
+- risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
+- risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
 
 ## 17. Text and signs on the screen
 
@@ -1406,11 +1424,15 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/save/MemoryCard.cpp`, 5efbf7d34c: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/AudioLogicPedCommentSetup.cpp`, 7fce7e1821: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/core/ControllerActionType.cpp`, 7c3221a549: the same in every #if branch, also in those that the played build leaves out (constants.py)
+- `src/core/ControllerJoyButtons.cpp`, 1f317f6b5d: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendBackground.cpp`, 3b40f276ec: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendControllerBound.cpp`, 0a7a074822: the same in every #if branch, also in those that the played build leaves out (constants.py)
+- `src/core/WantedCrimes.cpp`, c4085d50c3: the same in every #if branch, also in those that the played build leaves out (constants.py)
+- `src/core/mainEvents.cpp`, e1aac2fa56: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/objects/ParticleObjectAdd.cpp`, eb213c068b: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/peds/CivilianAI.cpp`, e789f766f3: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/peds/PedChat.cpp`, 480e7de9c1: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/peds/PedChat.cpp`, b2cd9d3b4d: the same in every #if branch, also in those that the played build leaves out (oneof.py)
 - `src/save/MemoryCard.cpp`, 82370e5dcb: the same in every #if branch, also in those that the played build leaves out (rowtable.py)
+- `src/skel/win/winMessages.cpp`, 4990be79aa: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/text/Text.cpp`, 43607603a8: the same in every #if branch, also in those that the played build leaves out (rowtable.py)
