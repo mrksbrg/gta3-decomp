@@ -1,6 +1,8 @@
 #include "common.h"
 #include "harness.h"
 #include "rpmatfx.h"
+#include "rphanim.h"
+#include "rpskin.h"
 #ifdef ANISOTROPIC_FILTERING
 #include "rpanisot.h"
 #endif

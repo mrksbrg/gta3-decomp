@@ -96,65 +96,48 @@ IsSelectedColumn(CMenuManager *menu, int8 column)
 		column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN;
 }
 
+static const ValueRow<int, int> ActionsOnFoot[] = {
+	{ 0, PED_FIREWEAPON },
+	{ 1, PED_CYCLE_WEAPON_RIGHT },
+	{ 2, PED_CYCLE_WEAPON_LEFT },
+	{ 3, GO_FORWARD },
+	{ 4, GO_BACK },
+	{ 5, GO_LEFT },
+	{ 6, GO_RIGHT },
+	{ 7, PED_SNIPER_ZOOM_IN },
+	{ 8, PED_SNIPER_ZOOM_OUT },
+	{ 9, VEHICLE_ENTER_EXIT },
+	{ 10, -1 },
+	{ 11, -1 },
+	{ 12, -1 },
+	{ 16, -1 },
+	{ 18, -1 },
+	{ 19, -1 },
+	{ 20, -1 },
+	{ 21, -1 },
+	{ 13, CAMERA_CHANGE_VIEW_ALL_SITUATIONS },
+	{ 14, PED_JUMPING },
+	{ 15, PED_SPRINT },
+	{ 17, PED_LOCK_TARGET },
+	{ 22, PED_LOOKBEHIND },
+	{ 25, PED_1RST_PERSON_LOOK_UP },
+	{ 26, PED_1RST_PERSON_LOOK_DOWN },
+	{ 27, PED_CYCLE_TARGET_LEFT },
+	{ 28, PED_CYCLE_TARGET_RIGHT },
+	{ 29, PED_CENTER_CAMERA_BEHIND_PLAYER },
+};
+
+static int
+FindFixedActionOnFoot(int optionIdx, int &controllerAction)
+{
+	controllerAction = FindValue<int, int>(ActionsOnFoot, optionIdx, controllerAction);
+	return controllerAction;
+}
+
 static int
 FindActionOnFoot(int optionIdx, int controllerAction)
 {
 	switch (optionIdx) {
-		case 0:
-			controllerAction = PED_FIREWEAPON;
-			break;
-		case 1:
-			controllerAction = PED_CYCLE_WEAPON_RIGHT;
-			break;
-		case 2:
-			controllerAction = PED_CYCLE_WEAPON_LEFT;
-			break;
-		case 3:
-			controllerAction = GO_FORWARD;
-			break;
-		case 4:
-			controllerAction = GO_BACK;
-			break;
-		case 5:
-			controllerAction = GO_LEFT;
-			break;
-		case 6:
-			controllerAction = GO_RIGHT;
-			break;
-		case 7:
-			controllerAction = PED_SNIPER_ZOOM_IN;
-			break;
-		case 8:
-			controllerAction = PED_SNIPER_ZOOM_OUT;
-			break;
-		case 9:
-			controllerAction = VEHICLE_ENTER_EXIT;
-			break;
-		case 10:
-		case 11:
-		case 12:
-		case 16:
-		case 18:
-		case 19:
-		case 20:
-		case 21:
-			controllerAction = -1;
-			break;
-		case 13:
-			controllerAction = CAMERA_CHANGE_VIEW_ALL_SITUATIONS;
-			break;
-		case 14:
-			controllerAction = PED_JUMPING;
-			break;
-		case 15:
-			controllerAction = PED_SPRINT;
-			break;
-		case 17:
-			controllerAction = PED_LOCK_TARGET;
-			break;
-		case 22:
-			controllerAction = PED_LOOKBEHIND;
-			break;
 		case 23:
 			if (CMenuManager::m_ControlMethod == CONTROL_STANDARD)
 				controllerAction = -1;
@@ -167,23 +150,8 @@ FindActionOnFoot(int optionIdx, int controllerAction)
 			else
 				controllerAction = PED_1RST_PERSON_LOOK_RIGHT;
 			break;
-		case 25:
-			controllerAction = PED_1RST_PERSON_LOOK_UP;
-			break;
-		case 26:
-			controllerAction = PED_1RST_PERSON_LOOK_DOWN;
-			break;
-		case 27:
-			controllerAction = PED_CYCLE_TARGET_LEFT;
-			break;
-		case 28:
-			controllerAction = PED_CYCLE_TARGET_RIGHT;
-			break;
-		case 29:
-			controllerAction = PED_CENTER_CAMERA_BEHIND_PLAYER;
-			break;
 		default:
-			break;
+			return FindFixedActionOnFoot(optionIdx, controllerAction);
 	}
 	return controllerAction;
 }
@@ -271,6 +239,15 @@ struct tBindingRow
 };
 
 static void
+PrintUnboundInChosenRow(CMenuManager *menu, int8 column, const tBindingRow &row)
+{
+	if (column != menu->m_nSelectedContSetupColumn) {
+		CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+	CFont::PrintString(row.x, row.y, TheText.Get("FEC_UNB")); // unbound
+}
+
+static void
 PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 {
 	if (menu->m_nSelectedListRow != row.optionIdx) {
@@ -280,10 +257,7 @@ PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 			PrintUnboundInWhite(menu, row.x, row.y);
 		}
 	} else {
-		if (column != menu->m_nSelectedContSetupColumn) {
-			CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
-		}
-		CFont::PrintString(row.x, row.y, TheText.Get("FEC_UNB")); // unbound
+		PrintUnboundInChosenRow(menu, column, row);
 	}
 }
 
