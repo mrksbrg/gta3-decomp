@@ -449,3 +449,4 @@ mac-447,src/control/Script5AreaChar.cpp,function CRunningScript::CharInAreaCheck
 mac-448,src/control/Script5LocatePlayerNearChar.cpp,smell Complex Method,2026-12-30 17:22,08b514da99,9.47,5,2026-12-30 17:26,5cbe4950e0,10.0,kept
 mac-449,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::LocateCharCharCommand,2026-12-30 17:27,0a6389727e,9.47,5,2026-12-30 17:32,e5dabba14e,10.0,kept
 mac-450,src/control/Script5Locate.cpp,smell Complex Method,2026-12-30 17:32,5cebcc140d,9.35,5,2026-12-30 17:37,49c01ac756,10.0,kept
+mac-451,src/core/RadarSprites.cpp,"smell Deep, Nested Complexity",2026-12-30 17:43,1cd094f1d5,9.09,,,,,open
