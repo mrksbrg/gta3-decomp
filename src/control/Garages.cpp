@@ -142,60 +142,48 @@ NoteIfPlayerIsInside(CGarage *self)
 	}
 }
 
+typedef void (CGarage::*UpdateFunction)();
+
+struct tGarageUpdate
+{
+	uint8 type;
+	UpdateFunction update;
+};
+
+static const tGarageUpdate aGarageUpdates[] = {
+	{ GARAGE_RESPRAY, &CGarage::UpdatePaintShop },
+	{ GARAGE_BOMBSHOP1, &CGarage::UpdateBombShop },
+	{ GARAGE_BOMBSHOP2, &CGarage::UpdateBombShop },
+	{ GARAGE_BOMBSHOP3, &CGarage::UpdateBombShop },
+	{ GARAGE_MISSION, &CGarage::UpdateMissionGarage },
+	{ GARAGE_COLLECTSPECIFICCARS, &CGarage::UpdateGarageForOneModel },
+	{ GARAGE_COLLECTCARS_1, &CGarage::UpdateGarageForCarList },
+	{ GARAGE_COLLECTCARS_2, &CGarage::UpdateGarageForCarList },
+	{ GARAGE_COLLECTCARS_3, &CGarage::UpdateGarageForCarList },
+	{ GARAGE_FORCARTOCOMEOUTOF, &CGarage::UpdateGarageToLeave },
+	{ GARAGE_CRUSHER, &CGarage::UpdateCarCrusher },
+	{ GARAGE_MISSION_KEEPCAR, &CGarage::UpdateGarageThatKeepsCar },
+	{ GARAGE_MISSION_KEEPCAR_REMAINCLOSED, &CGarage::UpdateGarageThatKeepsCar },
+	{ GARAGE_FOR_SCRIPT_TO_OPEN, &CGarage::UpdateGarageOpenedByScript },
+	{ GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE, &CGarage::UpdateGarageMovedByScript },
+	{ GARAGE_HIDEOUT_ONE, &CGarage::UpdateHideOutGarage },
+	{ GARAGE_HIDEOUT_TWO, &CGarage::UpdateHideOutGarage },
+	{ GARAGE_HIDEOUT_THREE, &CGarage::UpdateHideOutGarage },
+	{ GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR, &CGarage::UpdateGarageForMissionCar },
+	//case GARAGE_COLLECTORSITEMS:
+	//case GARAGE_60SECONDS:
+};
+
 void CGarage::Update()
 {
 	NoteIfPlayerIsInside(this);
 	if (m_bDeactivated && m_eGarageState == GS_FULLYCLOSED)
 		return;
-	switch (m_eGarageType) {
-	case GARAGE_RESPRAY:
-		UpdatePaintShop();
-		break;
-	case GARAGE_BOMBSHOP1:
-	case GARAGE_BOMBSHOP2:
-	case GARAGE_BOMBSHOP3:
-		UpdateBombShop();
-		break;
-	case GARAGE_MISSION:
-		UpdateMissionGarage();
-		break;
-	case GARAGE_COLLECTSPECIFICCARS:
-		UpdateGarageForOneModel();
-		break;
-	case GARAGE_COLLECTCARS_1:
-	case GARAGE_COLLECTCARS_2:
-	case GARAGE_COLLECTCARS_3:
-		UpdateGarageForCarList();
-		break;
-	case GARAGE_FORCARTOCOMEOUTOF:
-		UpdateGarageToLeave();
-		break;
-	case GARAGE_CRUSHER:
-		UpdateCarCrusher();
-		break;
-	case GARAGE_MISSION_KEEPCAR:
-	case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
-		UpdateGarageThatKeepsCar();
-		break;
-	case GARAGE_FOR_SCRIPT_TO_OPEN:
-		UpdateGarageOpenedByScript();
-		break;
-	case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
-		UpdateGarageMovedByScript();
-		break;
-	case GARAGE_HIDEOUT_ONE:
-	case GARAGE_HIDEOUT_TWO:
-	case GARAGE_HIDEOUT_THREE:
-		UpdateHideOutGarage();
-		break;
-	case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
-		UpdateGarageForMissionCar();
-		break;
-		//case GARAGE_COLLECTORSITEMS:
-		//case GARAGE_60SECONDS:
-	default:
-		break;
-	}
+	for (const tGarageUpdate &row : aGarageUpdates)
+		if (row.type == m_eGarageType) {
+			(this->*row.update)();
+			return;
+		}
 }
 
 static bool
