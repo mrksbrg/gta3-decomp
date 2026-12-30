@@ -186,6 +186,19 @@ ChangeMouseSpeed(int value)
 #endif
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+MoveCustomSlider(CMenuScreenCustom::CMenuEntry &option, int value)
+{
+	float oldValue = *(float*)option.m_CFOSlider->value;
+	*(float*)option.m_CFOSlider->value += value * ((option.m_CFOSlider->max - option.m_CFOSlider->min) / MENUSLIDER_LOGICAL_BARS);
+	*(float*)option.m_CFOSlider->value = Clamp(*(float*)option.m_CFOSlider->value, option.m_CFOSlider->min, option.m_CFOSlider->max);
+
+	if (*(float*)option.m_CFOSlider->value != oldValue && option.m_CFOSlider->changeFunc)
+		option.m_CFOSlider->changeFunc(oldValue, *(float*)option.m_CFOSlider->value);
+}
+#endif
+
 void
 CMenuManager::CheckSliderMovement(int value)
 {
@@ -214,13 +227,7 @@ CMenuManager::CheckSliderMovement(int value)
 	case MENUACTION_CFO_SLIDER:
 	{
 		CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-		float oldValue = *(float*)option.m_CFOSlider->value;
-		*(float*)option.m_CFOSlider->value += value * ((option.m_CFOSlider->max - option.m_CFOSlider->min) / MENUSLIDER_LOGICAL_BARS);
-		*(float*)option.m_CFOSlider->value = Clamp(*(float*)option.m_CFOSlider->value, option.m_CFOSlider->min, option.m_CFOSlider->max);
-
-		if (*(float*)option.m_CFOSlider->value != oldValue && option.m_CFOSlider->changeFunc)
-			option.m_CFOSlider->changeFunc(oldValue, *(float*)option.m_CFOSlider->value);
-
+		MoveCustomSlider(option, value);
 		break;
 	}
 #endif
