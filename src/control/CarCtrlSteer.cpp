@@ -70,17 +70,24 @@ ShouldPickNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float dp,
 	  pVehicle->AutoPilot.m_nNextPathNodeInfo == pVehicle->AutoPilot.m_nCurrentPathNodeInfo;
 }
 
-static void
-SetPedalsToReachSpeed(float speed, float currentForwardSpeed, float* pAccel, float* pBrake)
+// the speed to reach and the speed now
+struct CSpeedChange
 {
-	float speedDifference = speed - currentForwardSpeed;
-	if (speed < 0.05f && speedDifference < 0.03f){
+	float speed;
+	float currentForwardSpeed;
+};
+
+static void
+SetPedalsToReachSpeed(const CSpeedChange &change, float* pAccel, float* pBrake)
+{
+	float speedDifference = change.speed - change.currentForwardSpeed;
+	if (change.speed < 0.05f && speedDifference < 0.03f){
 		*pBrake = 1.0f;
 		*pAccel = 0.0f;
 	}else if (speedDifference <= 0.0f){
 		*pBrake = Min(0.5f, -speedDifference * 0.05f);
 		*pAccel = 0.0f;
-	}else if (currentForwardSpeed < 2.0f){
+	}else if (change.currentForwardSpeed < 2.0f){
 		*pBrake = 0.0f;
 		*pAccel = Min(1.0f, speedDifference * 0.25f);
 	}else{
@@ -246,7 +253,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, scalarDistanceToNextNode, tmpWideMultiplier);
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	SetPedalsToReachSpeed(speed, currentForwardSpeed, controls.pAccel, controls.pBrake);
+	SetPedalsToReachSpeed({ speed, currentForwardSpeed }, controls.pAccel, controls.pBrake);
 	*controls.pSwerve = steerAngle;
 	*controls.pHandbrake = false;
 }
