@@ -354,4 +354,4 @@ mac-352,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:11,f05
 mac-353,src/skel/casepath.cpp,function casepath,2026-12-30 10:17,4a68bcc875,8.73,3,2026-12-30 10:19,835144998c,8.78,kept
 mac-354,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 11:07,ca7ce1d922,9.68,0,2026-12-30 11:08,7a1e9f7ea8,9.68,undone
 mac-355,src/control/Garages.cpp,function CGarage::Update,2026-12-30 11:08,bc6507e10d,8.6,2,2026-12-30 11:10,caa92eae39,9.68,kept
-mac-356,src/core/CameraObbe.cpp,function CCamera::TryToStartNewCamMode,2026-12-30 11:11,57bb3b43d8,9.41,,,,,open
+mac-356,src/core/CameraObbe.cpp,function CCamera::TryToStartNewCamMode,2026-12-30 11:11,57bb3b43d8,9.41,0,2026-12-30 11:11,d809051cdd,9.41,undone
