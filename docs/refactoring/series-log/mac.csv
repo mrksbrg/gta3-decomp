@@ -465,4 +465,4 @@ mac-463,src/vehicles/CraneMove.cpp,smell Primitive Obsession,2026-12-30 18:38,ea
 mac-464,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 18:44,e034d369e6,9.68,5,2026-12-30 18:51,f144ced581,10.0,kept
 mac-465,src/vehicles/Boat.cpp,smell Excess Number of Function Arguments,2026-12-30 18:51,516cef395c,9.68,0,2026-12-30 18:51,2350d2d540,9.68,undone
 mac-466,src/weapons/WeaponProjectile.cpp,smell Excess Number of Function Arguments,2026-12-30 18:52,dee0515426,9.68,1,2026-12-30 18:53,8e0ece9ee1,10.0,kept
-mac-467,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-30 18:53,b274cb47ad,9.68,,,,,open
+mac-467,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-30 18:53,b274cb47ad,9.68,4,2026-12-30 18:57,27837b26ec,10.0,kept
