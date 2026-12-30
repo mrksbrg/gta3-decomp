@@ -103,6 +103,15 @@ MakePathOfSave(CMemoryCard *card, char *buf, size_t size, char *filename)
 	strcat (buf, filename);
 }
 
+static void
+ReadFirstBlock(int32 blocknum, int32 &level, int32 &lang)
+{
+	if ( blocknum == 0 )
+	{
+		ReadLevelAndLanguage(level, lang);
+	}
+}
+
 int32
 CMemoryCard::CheckDataNotCorrupt(char *filename)
 {
@@ -140,10 +149,7 @@ CMemoryCard::CheckDataNotCorrupt(char *filename)
 		
 		AddToCheckSum(size, lastblocksize, bytes_processed);
 		
-		if ( blocknum == 0 )
-		{
-			ReadLevelAndLanguage(level, lang);
-		}
+		ReadFirstBlock(blocknum, level, lang);
 		
 		blocknum++;
 	}
