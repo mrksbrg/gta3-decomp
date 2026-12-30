@@ -286,6 +286,21 @@ ChooseWayFromFront(CPed *ped, const PedAtObject &side)
 }
 
 static void
+ChooseWayFromBack(CPed *ped, const PedAtObject &side)
+{
+	if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)
+		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) > 0.0f) {
+		if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
+			ped->m_walkAroundType = 2;
+		}
+	} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
+		ped->m_walkAroundType = 1;
+	} else {
+		ped->m_walkAroundType = 0;
+	}
+}
+
+static void
 ChooseWayAround(CPed *ped, const PedAtObject &side)
 {
 	if (Abs(side.angleDiffBtwObjCenterAndForward) >= side.objTopRightHeading) {
@@ -298,15 +313,8 @@ ChooseWayAround(CPed *ped, const PedAtObject &side)
 		} else {
 			ChooseWayFromFront(ped, side);
 		}
-	} else if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)
-		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) > 0.0f) {
-		if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
-			ped->m_walkAroundType = 2;
-		}
-	} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 1;
 	} else {
-		ped->m_walkAroundType = 0;
+		ChooseWayFromBack(ped, side);
 	}
 }
 void
