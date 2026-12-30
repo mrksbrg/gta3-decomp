@@ -1209,6 +1209,14 @@ static void PrintToLog(const char* format, ...)
 #endif
 }
 
+static uint16
+ReadIndexOfGlobalVariable(CRunningScript *script)
+{
+	uint16 varIndex = CTheScripts::Read2BytesFromScript(&script->m_nIp);
+	script_assert(varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace());
+	return varIndex;
+}
+
 int CRunningScript::CollectParameterForDebug(char* buf, bool& var)
 {
 	float tmp;
@@ -1220,8 +1228,7 @@ int CRunningScript::CollectParameterForDebug(char* buf, bool& var)
 	case ARGUMENT_INT32:
 		return CTheScripts::Read4BytesFromScript(&m_nIp);
 	case ARGUMENT_GLOBALVAR:
-		varIndex = CTheScripts::Read2BytesFromScript(&m_nIp);
-		script_assert(varIndex >= 8 && varIndex < CTheScripts::GetSizeOfVariableSpace());
+		varIndex = ReadIndexOfGlobalVariable(this);
 		var = true;
 		sprintf(tmpstr, " $%d", varIndex / 4);
 		strcat(buf, tmpstr);
