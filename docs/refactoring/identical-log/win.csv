@@ -748,3 +748,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPhysical::Add,src/entities/PhysicalSectorsAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/entities/PhysicalSectorsAdd.cpp: CPhysical::Add differs; ??_C@_0BC@ODPOJMHI@FindListOfOverlap@ is new
 2026-12-30,,E,CPhysical::Add,src/entities/PhysicalSectorsAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/entities/PhysicalSectorsAdd.cpp: CPhysical::Add differs; ??_C@_0BH@EHLIPMGD@FindListOfMiddleSector@ is new
 2026-12-30,,E,CCamera::LoadTrainCamNodes,src/core/CameraTrainNodes.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/CameraTrainNodes.cpp: CCamera::LoadTrainCamNodes differs; StoreTrainCamValue is new
+2026-12-30,,X,StoreTrainCamValue,src/core/CameraTrainNodes.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/CameraTrainNodes.cpp: StoreTrainCamValue differs

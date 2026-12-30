@@ -47,27 +47,9 @@ ClearTrainCamNodes(CCamera *camera)
 }
 
 static void
-StoreTrainCamValue(CCamera *camera, int column, const char *token)
+StoreTrainCamRange(CCamera *camera, int column, const char *token)
 {
 	switch(column){
-	case 0:
-		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = atof(token);
-		break;
-	case 1:
-		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = atof(token);
-		break;
-	case 2:
-		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = atof(token);
-		break;
-	case 3:
-		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = atof(token);
-		break;
-	case 4:
-		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = atof(token);
-		break;
-	case 5:
-		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = atof(token);
-		break;
 	case 6:
 		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.x = atof(token);
 		break;
@@ -92,6 +74,34 @@ StoreTrainCamValue(CCamera *camera, int column, const char *token)
 	case 13:
 		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_fNearClip = atof(token);
 		camera->m_uiNumberOfTrainCamNodes++;
+		break;
+	}
+}
+
+static void
+StoreTrainCamValue(CCamera *camera, int column, const char *token)
+{
+	switch(column){
+	case 0:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = atof(token);
+		break;
+	case 1:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = atof(token);
+		break;
+	case 2:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = atof(token);
+		break;
+	case 3:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = atof(token);
+		break;
+	case 4:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = atof(token);
+		break;
+	case 5:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = atof(token);
+		break;
+	default:
+		StoreTrainCamRange(camera, column, token);
 		break;
 	}
 }
