@@ -258,3 +258,4 @@ win-680,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-30 10:
 win-681,src/vehicles/CarDoorAnim.cpp,smell Complex Method,2026-12-30 11:02,13d5cb9b67,8.64,0,2026-12-30 11:03,b15c6f6f10,8.64,undone
 win-700,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 12:44,848703f6f0,9.18,3,2026-12-30 12:52,c6b73e0cd2,9.52,kept
 win-701,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-30 13:12,68983eac7c,8.48,2,2026-12-30 13:16,5274b7fa73,8.99,kept
+win-702,src/audio/PolRadioChannel.cpp,smell Complex Method,2026-12-30 13:42,cf621e6713,9.4,,,,,open
