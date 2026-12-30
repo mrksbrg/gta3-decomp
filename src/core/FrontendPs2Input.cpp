@@ -260,6 +260,16 @@ ReadCross(CMenuManager *menu)
 		menu->ProcessDPadCrossJustDown();
 }
 
+static bool
+IsTrianglePressed(CMenuManager *menu)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetTriangleJustDown() || CPad::GetPad(0)->GetBackspaceJustDown() || (menu->m_pageState != PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown());
+#else
+	return CPad::GetPad(0)->GetTriangleJustDown();
+#endif
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -279,11 +289,7 @@ CMenuManager::ProcessControllerInput(void)
 
 	ReadCross(this);
 
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetTriangleJustDown() || CPad::GetPad(0)->GetBackspaceJustDown() || (m_pageState != PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown()) )
-#else
-	if ( CPad::GetPad(0)->GetTriangleJustDown() )
-#endif
+	if ( IsTrianglePressed(this) )
 		ProcessDPadTriangleJustDown();
 }
 
