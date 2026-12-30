@@ -424,6 +424,14 @@ ShowSirenIfOn(CAutomobile *car)
 }
 
 static void
+ShowLightOfFbiCar(CAutomobile *car)
+{
+	if(car->m_bSirenOrAlarm){
+		AddFbiLight(car);
+	}
+}
+
+static void
 ShowSirenOrSign(CAutomobile *car)
 {
 	switch(car->GetModelIndex()){
@@ -435,9 +443,7 @@ ShowSirenOrSign(CAutomobile *car)
 		break;
 
 	case MI_FBICAR:
-		if(car->m_bSirenOrAlarm){
-			AddFbiLight(car);
-		}
+		ShowLightOfFbiCar(car);
 		break;
 
 	case MI_TAXI:
