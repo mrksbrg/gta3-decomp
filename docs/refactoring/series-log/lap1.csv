@@ -283,3 +283,4 @@ lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276
 lap1-278,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:41,c2419d03fe,9.38,4,2026-12-30 10:43,b5b833bac6,10.0,kept
 lap1-279,src/peds/PedObjective.cpp,function CPed::ProcessObjective,2026-12-30 10:46,375953df67,8.77,2,2026-12-30 10:48,0005923351,9.09,kept
 lap1-280,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:49,9358141b11,9.68,1,2026-12-30 10:52,186ec2d716,9.68,undone
+lap1-281,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:54,5ad88d0f72,7.68,,,,,open
