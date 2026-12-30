@@ -69,6 +69,13 @@ GetPositionOfPed(CPed *pPed)
 	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 }
 
+static void
+JudgeIfInArea(bool in_area, int32 command, CPed *pPed, bool &result)
+{
+	if (in_area)
+		DecideCharCarByVehicle(command, pPed, result);
+}
+
 void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -101,9 +108,7 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 	else {
 		in_area = IsCharNearCar2D(pos, X, Y, CVector2D(dX, dY));
 	}
-	if (in_area) {
-		DecideCharCarByVehicle(command, pPed, result);
-	}
+	JudgeIfInArea(in_area, command, pPed, result);
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
