@@ -388,6 +388,13 @@ ReleaseKeys(CControllerConfigManager *self, int32 key, int32 extrakey)
 		self->AffectControllerStateOn_ButtonUp(key, OPTIONAL_EXTRA);
 }
 
+static void
+PressKeyIfDown(CControllerConfigManager *self, int32 key, eControllerType type, bool processdown)
+{
+	if (self->GetIsKeyboardKeyDown((RsKeyCodes)key) && processdown)
+		self->AffectControllerStateOn_ButtonDown(key, type);
+}
+
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
 	RsKeyCodes kc;
@@ -398,12 +405,10 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++)
 	{
 		int32 key = GetControllerKeyAssociatedWithAction((e_ControllerAction)i, KEYBOARD);
-		if (GetIsKeyboardKeyDown((RsKeyCodes)key) && processdown)
-			AffectControllerStateOn_ButtonDown(key, KEYBOARD);
+		PressKeyIfDown(this, key, KEYBOARD, processdown);
 
 		int32 extrakey = GetControllerKeyAssociatedWithAction((e_ControllerAction)i, OPTIONAL_EXTRA);
-		if (GetIsKeyboardKeyDown((RsKeyCodes)extrakey) && processdown)
-			AffectControllerStateOn_ButtonDown(extrakey, OPTIONAL_EXTRA);
+		PressKeyIfDown(this, extrakey, OPTIONAL_EXTRA, processdown);
 
 		ReleaseKeys(this, key, extrakey);
 	}
