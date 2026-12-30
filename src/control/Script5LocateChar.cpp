@@ -66,6 +66,12 @@ IsWithinRectangle(const CVector &pos, const AreaForChar &area)
 		area.Y + area.dY >= pos.y;
 }
 
+static CVector
+GetPositionOfPed(CPed *pPed)
+{
+	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -74,7 +80,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
-	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+	CVector pos = GetPositionOfPed(pPed);
 	if (IsStoppedLocateCharCommand(command)) {
 		DecideByStoppedPed(pPed, result, decided);
 	}
