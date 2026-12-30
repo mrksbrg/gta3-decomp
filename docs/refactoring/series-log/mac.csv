@@ -348,4 +348,4 @@ mac-346,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 09:18
 mac-347,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:20,3469565c73,1.47,7,2026-12-28 09:27,dd029b4811,1.67 7.95,kept
 mac-348,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:27,6977c95888,1.67,6,2026-12-28 09:58,af559dc215,1.38,undone
 mac-349,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:06,551da37203,9.66,1,2026-12-30 10:07,97ae73575c,9.68,kept
-mac-350,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:07,88ce4a7372,9.51,,,,,open
+mac-350,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:07,88ce4a7372,9.51,2,2026-12-30 10:09,b514fd2eaa,9.53,kept
