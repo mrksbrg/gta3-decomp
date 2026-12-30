@@ -297,14 +297,20 @@ ReadRightShoulder(CMenuManager *menu)
 	}
 }
 
+static bool
+IsCrossPressed(void)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown();
+#else
+	return CPad::GetPad(0)->GetCrossJustDown();
+#endif
+}
+
 static void
 ReadCross(CMenuManager *menu)
 {
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetCrossJustDown() )
-#endif
+	if ( IsCrossPressed() )
 		menu->ProcessDPadCrossJustDown();
 }
 
