@@ -63,11 +63,8 @@ NeedsRoomForSave(CMemoryCard *card, int32 cardID)
 				return true;
 		}
 	}
-	else
-	{
-		if ( IsRoomForSaveMissing(card, cardID) )
-			return true;
-	}
+	else if ( IsRoomForSaveMissing(card, cardID) )
+		return true;
 	
 	return false;
 }
