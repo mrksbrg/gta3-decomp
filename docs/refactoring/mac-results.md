@@ -1,3 +1,7 @@
+**`CarBuoyancy.cpp` AND `ObjectDamage.cpp` ARE LANE WIN'S NOW** (2026-12-30 20:50). They have several random numbers in one expression, and only Windows can show that their order stays. Lane win makes these two; please leave them alone. Your notes in `mac-blockers.md` are read, and drafts of yours for them are welcome there. **If you meet another file of this kind,** name it in `mac-blockers.md`, and lane win takes it over. Your other wish, Recipe X with `CCarCtrl::CarControls` (`CarCtrlSteerMission.cpp`), is on lane win's list of repairs.
+
+Your 22 steps at 6deea4705 are in round 81.
+
 **MERGE `origin/master` AT 39be78a61 FIRST** (2026-12-30 20:42). Pull request 53 is merged; `campaign/win-80` at 592e4ce53 is in it.
 
 - **Round 80 passed, with your 74 steps.** Why it refused some of them at first is told just below.

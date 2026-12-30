@@ -1,36 +1,185 @@
 # What holds back the files below 10
 
-State: 2026-12-30 10:05, commit `03d02d660` (round 69). 1071 files of `src/` have a score, 645 of them 10. The other 426 miss 387.1 points together (10 minus the score, summed over the files). The test driver is not counted.
+State: 2026-12-30 20:50, `master` at 39be78a61 (round 80). 1082 files of `src/` have a score, **749 of them 10**. The other 333 miss **281.4 points** together (10 minus the score, summed over the files); after round 69 it were 426 files and 387.1 points. The test driver is not counted. Round 81 is not in these numbers.
+
+## Short list: what could bring the most
+
+**(a) Refusals that a tool can stop making, no question to the owner needed**
+
+| what | files | gain | state |
+|---|---|---:|---|
+| Steps with several random numbers in one expression are made on Windows, where `drawn.py` or identical code shows their order | `CarBuoyancy.cpp`, `ObjectDamage.cpp` | up to 2.84 | lane win has both files now; lane mac's estimate is 10 for each |
+| Recipe X and a type that lives in a class: `const CarControls &` in the member function is `const CCarCtrl::CarControls &` in the new one | `CarCtrlSteerMission.cpp` | 0.56 | to be repaired in `splitswitch.py` |
+| Recipe A and arguments with a default value | `screendroplets.cpp` (`NewDrop`) | up to 0.32 | to be repaired in `argmap.py` |
+
+**(b) Ideas that need the owner's yes**
+
+| idea | files | gain | risk |
+|---|---|---:|---|
+| Steps in code that no computer of ours compiles, checked by the text checks alone | `skyfs.c`, `MemoryHeap.cpp`, `TexturePools.cpp`, `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `mainPS2.cpp`, and the `#if defined(PS2)` halves of `MemoryCard*.cpp` | up to 11.4 for the first five, 4.1 for `mainPS2.cpp`; the third part is not counted | high: a mistake may stay for good, since nothing builds or plays the code. A typing mistake would break a build that nobody here makes |
+| Steps in `WinMain` without identical machine code. Its `message` may be read before it is set, so they are refused | `win.cpp` 5.81 | up to 4.2; no draft shows how much | middle: every game starts through it, but the end of the game and a lost window have to be tried by hand |
+| The relaxed rules that lanes mac and lap2 use (`trial.py`: moved returns, left-out code) for lanes lap1 and win too | 102 files | not known; it has to be tried | low to middle: in use there since 27 December; the comparison of the machine code has undone some of these steps, and no fault in a game is on record |
+| Recipe A with a cast in the braces, when it casts to exactly the parameter's old type | `Pager.cpp`, `MBlur.cpp`; two calls in the shadow files | 0.32, and 0.32 more if two other functions in `MBlur.cpp` follow | low: the conversion happens today too, only silently |
+| Taking out code that is never compiled | `CarInput.cpp` 9.36 | up to 0.64 | low for the game; the code is gone from the source |
 
 ## What CodeScene still reports
 
-1233 findings in 426 files; none in a file at 10. Most stand for one function, some for a whole file.
+992 findings in 333 files; none in a file at 10. Most stand for one function, some for a whole file.
 
 | finding | how many | files |
 |---|---:|---:|
-| Complex Method | 310 | 249 |
-| Excess Number of Function Arguments | 228 | 105 |
-| Bumpy Road Ahead | 184 | 142 |
-| Code Duplication | 126 | 32 |
-| Large Method | 124 | 110 |
-| Primitive Obsession (whole file) | 76 | 76 |
-| Complex Conditional | 68 | 36 |
-| Deep, Nested Complexity | 62 | 52 |
-| Overall Code Complexity (whole file) | 41 | 41 |
-| String Heavy Function Arguments (whole file) | 7 | 7 |
-| Lines of Code in a Single File (whole file) | 4 | 4 |
-| Brain Method | 3 | 3 |
-| **all** | **1233** | **426** |
+| Excess Number of Function Arguments | 215 | 99 |
+| Complex Method | 214 | 173 |
+| Bumpy Road Ahead | 149 | 118 |
+| Code Duplication | 112 | 27 |
+| Large Method | 94 | 84 |
+| Primitive Obsession | 65 | 65 |
+| Deep, Nested Complexity | 54 | 45 |
+| Complex Conditional | 54 | 27 |
+| Overall Code Complexity | 22 | 22 |
+| String Heavy Function Arguments | 8 | 8 |
+| Lines of Code in a Single File | 3 | 3 |
+| Brain Method | 2 | 2 |
 
-| lane, as divided on 2026-12-30 at 10:05; many files went from lane win to other lanes later that day | files below 10 | findings | missing points |
-|---|---:|---:|---:|
-| win | 225 | 651 | 179.2 |
-| mac | 93 | 256 | 79.6 |
-| lap1 | 52 | 193 | 64.3 |
-| lap2 (the scripts) | 51 | 95 | 52.5 |
-| nobody's | 5 | 38 | 11.4 |
+| lane, by `backlog.csv` of 20:40 | files below 10 | findings | missing points | files below 9 |
+|---|---:|---:|---:|---:|
+| mac | 152 | 361 | 107.5 | 29 |
+| lap1 | 59 | 190 | 65.8 | 22 |
+| lap2 | 74 | 226 | 51.1 | 17 |
+| win | 43 | 177 | 45.5 | 13 |
+| nobody's | 5 | 38 | 11.4 | 5 |
 
-## What holds them back, as of round 66
+## The files below 9, and what holds each back
+
+86 files miss 163.0 points. The findings are those of the scoring tool, in short.
+
+**One or two hard functions; the drafts that we know of were refused or did not raise the score, or nobody found a way yet** (36 files, 60.6 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `collision/CollisionModels.cpp` | 5.97 | lap1 | brain method `ProcessColModels`; bumpy `ProcessColModels`; nested `ProcessColModels`; long `ProcessColModels`; arguments `ProcessColModels` |
+| `collision/CollisionVertical.cpp` | 6.52 | lap1 | brain method `ProcessVerticalLine`; bumpy `ProcessVerticalLine`; nested `ProcessVerticalLine`; long `ProcessVerticalLine`; arguments `ProcessVerticalLine` |
+| `peds/PedInterests.cpp` | 7.52 | lap1 | bumpy `LookForInterestingNodes`; nested `LookForInterestingNodes`; whole file complex; complex `LookForInterestingNodes`; long `LookForInterestingNodes` |
+| `core/CamHeight.cpp` | 7.57 | mac | bumpy `ProcessSpecialHeightRoutines`, `RaiseCamForVehicles`; nested `ProcessSpecialHeightRoutines`; complex `ProcessSpecialHeightRoutines`, `RaiseCamForVehicles`; long `ProcessSpecialHeightRoutines` |
+| `core/FrontendController.cpp` | 7.68 | lap1 | bumpy `PrintController`; complex `PrintController`; long `PrintController` |
+| `skel/win/winVideo.cpp` | 7.77 | win | bumpy `psSelectDevice`; nested `psSelectDevice`; complex `psSelectDevice`; condition `psSelectDevice`; long `psSelectDevice` |
+| `fakerw/fake.cpp` | 7.95 | win | complex `RwRenderStateSet`, `RwRenderStateGet`, `RwStreamOpen`; arguments `RwFrameRegisterPlugin`, `RwImageFindRasterFormat`, `RwIm2DVertexSetIntRGBA` and 8 more |
+| `peds/PedLineUp.cpp` | 8.03 | lap1 | bumpy `LineUpPedWithCar`; nested `LineUpPedWithCar`; complex `LineUpPedWithCar`; long `LineUpPedWithCar` |
+| `peds/PedThreats.cpp` | 8.08 | lap1 | bumpy `LookForEnemy`; nested `LookForEnemy`; complex `LookForEnemy`; arguments `LookForPedToFear`, `LookForDriverToFear` |
+| `core/PadRead.cpp` | 8.14 | mac | bumpy `Update`; nested `Update`; complex `Update`; long `Update` |
+| `audio/AudioActive.cpp` | 8.15 | mac | bumpy `ProcessActiveQueues`; nested `ProcessActiveQueues`; complex `ProcessActiveQueues`; long `ProcessActiveQueues` |
+| `core/FrontendOptionActions.cpp` | 8.19 | lap1 | whole file complex; complex `DoActionOfOption`; long `DoActionOfOption`; plain numbers |
+| `peds/PedFightStrike.cpp` | 8.20 | mac | bumpy `FightStrike`; nested `FightStrike`; whole file complex; complex `FightStrike`; long `FightStrike` |
+| `peds/Ped.h` | 8.23 | lap1 | condition `RemoveWeaponWhenEnteringVehicle`; long `operator new` |
+| `collision/CollisionLineModel.cpp` | 8.31 | lap1 | bumpy `ProcessLineOfSight`; complex `ProcessLineOfSight`; long `ProcessLineOfSight`; arguments `ProcessLineOfSight` |
+| `core/CamFree.cpp` | 8.43 | mac | bumpy `Process_FollowCar_SA`; whole file complex; complex `Process_FollowCar_SA`; long `Process_FollowCar_SA` |
+| `peds/PedFight.cpp` | 8.46 | mac | bumpy `AttackWithNextMove`; nested `AttackWithNextMove`; complex `AttackWithNextMove`; long `AttackWithNextMove`; plain numbers |
+| `collision/CollisionSphere.cpp` | 8.54 | lap1 | bumpy `ProcessSphereTriangle`; complex `ProcessSphereBox`, `ProcessSphereTriangle`; long `ProcessSphereTriangle`; arguments `ProcessSphereTriangle` |
+| `core/General.h` | 8.54 | lap1 | bumpy `GetATanOfXY`, `GetRadianAngleBetweenPoints`; complex `GetATanOfXY`; twins `LimitAngle`, `LimitRadianAngle`; plain numbers |
+| `core/re3.cpp` | 8.54 | win | twins `ReadIniIfExists`; plain numbers; texts as arguments |
+| `core/FrontendStats.cpp` | 8.59 | lap1 | bumpy `ConstructStatLine`; complex `ConstructStatLine`; long `ConstructStatLine` |
+| `core/MenuScreensCustom.cpp` | 8.61 | lap1 | bumpy `DetectJoystickDraw`; nested `DetectJoystickDraw`; complex `DetectJoystickDraw` |
+| `vehicles/CarDoorAnim.cpp` | 8.64 | lap1 | whole file complex; complex `ProcessOpenDoor` |
+| `audio/AudioLogicVehicleEngine.cpp` | 8.65 | mac | bumpy `ProcessPlayersVehicleEngine`; nested `ProcessPlayersVehicleEngine`; complex `ProcessPlayersVehicleEngine`; long `ProcessPlayersVehicleEngine` |
+| `core/GameTidyModels.cpp` | 8.71 | win | bumpy `MoveAtomicMemory`, `MoveRwObjectMemory`, `TidyUpModelInfo`; complex `MoveAtomicMemory`, `MoveColModelMemory` |
+| `collision/CollisionLineBox.cpp` | 8.72 | lap1 | bumpy `ProcessLineBox`; complex `ProcessLineBox`; long `ProcessLineBox` |
+| `vehicles/CarPreRender.cpp` | 8.76 | mac | complex `ShowSiren`, `PreRender`, `ShowSirenOrSign`; long `ShowSiren`; plain numbers |
+| `core/FrontEndControls.cpp` | 8.81 | lap1 | twins `Draw`; arguments `AddText`, `AddPicture`; plain numbers |
+| `core/PadReconcile.cpp` | 8.81 | mac | complex `ReconcileTwoControllersInput`; condition `ReconcileTwoControllersInput` |
+| `core/CameraProcess.cpp` | 8.83 | mac | bumpy `Process`; complex `Process`; long `Process` |
+| `core/FrontendBackground.cpp` | 8.87 | lap1 | bumpy `DrawFrontEnd`; twins `DrawPageOfScreen`, `DrawCurrentScreen`, `FindSpriteOfPageBefore` and 1 more; long `DrawFrontEndNormal` |
+| `core/CamFollowPed.cpp` | 8.88 | mac | bumpy `Process_FollowPed`; complex `Process_FollowPed`; long `Process_FollowPed`; plain numbers |
+| `control/ScriptDebug.cpp` | 8.89 | mac | whole file complex; complex `LogInput` |
+| `skel/win/winMessages.cpp` | 8.89 | win | whole file complex; complex `MainWndProc`; long `MainWndProc` |
+| `core/PadCheats.cpp` | 8.92 | mac | complex `AddToCheatString`; long `AddToCheatString`; texts as arguments |
+| `skel/events.cpp` | 8.97 | mac | whole file complex; complex `SetNamedKey` |
+
+**Not compiled on Windows, or only in code that the played build leaves out** (14 files, 33.9 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `skel/glfw/glfw.cpp` | 3.53 | mac | file too long; bumpy `psSelectDevice`, `CommandLineToArgv`, `initkeymap` and 1 more; nested `psSelectDevice`, `checkKeyPresses`; whole file complex; complex `psSelectDevice`, `WinMain`, `InitialiseLanguage` and 5 more; condition `psSelectDevice`, `CheckMemoryCardAtStartUp`, `StartPlayingGame` and 5 more; long `WinMain`, `initkeymap`, `psSelectDevice` and 1 more; arguments `keypressCB` |
+| `core/mainPS2.cpp` | 5.87 | win | bumpy `TheGame`; nested `TheGame`; whole file complex; complex `TheGame`; condition `TheGame`; long `GameInit`, `TheGame`, `SystemInit` |
+| `core/skyfs.c` | 6.86 | - | bumpy `skyFread`, `trySkyFopen`, `SkyPostProcessFilename` and 1 more; nested `skyFread`; whole file complex; complex `skyFseek`, `skyFread`, `trySkyFopen` and 2 more; condition `skyFread`, `skyFseek`; long `trySkyFopen`, `skyFread` |
+| `rw/TexturePools.cpp` | 7.55 | - | nested `ReleaseTexture`; complex `ReleaseTexture`; condition `ReleaseTexture`, `CreateTexture`; arguments `CreateTexture` |
+| `rw/MemoryHeap.cpp` | 7.58 | - | bumpy `Malloc`, `ParseHeap`; whole file complex; complex `Malloc`, `Realloc`; condition `RegisterMemPointer`; twins `RegisterMalloc`, `RegisterFree`; long `Malloc` |
+| `rw/RwPS2AlphaTest.cpp` | 7.74 | - | bumpy `_rxD3D8DualPassRenderCallback`; nested `_rxD3D8DualPassRenderCallback`; complex `_rxD3D8DualPassRenderCallback`; long `_rxD3D8DualPassRenderCallback` |
+| `audio/SampleManagerStart.cpp` | 7.86 | mac | bumpy `_FindMP3s`, `_ResolveLink`; nested `_ResolveLink`, `_FindMP3s`; complex `_FindMP3s`, `_ResolveLink`, `FindStreamLengths`; condition `FindStreamLengths`; long `_FindMP3s`; plain numbers |
+| `skel/realpath.cpp` | 8.06 | mac | bumpy `realpath`; nested `realpath`; complex `realpath`; condition `realpath`; long `realpath` |
+| `audio/oal/stream.cpp` | 8.23 | mac | bumpy `Decode`, `CWavFile`; nested `Decode`; complex `Decode`, `CWavFile` |
+| `core/PoolsSaveVehicles.cpp` | 8.26 | mac | bumpy `CountMissionVehicle`, `SaveMissionVehicle`; whole file complex; complex `SaveMissionVehicle`, `CountMissionVehicle` |
+| `extras/debugmenu.cpp` | 8.41 | win | bumpy `IsTriggered`; complex `IsTriggered`, `processInput`; condition `IsTriggered`; plain numbers |
+| `core/RadarMapClip.cpp` | 8.52 | mac | bumpy `LineRadarBoxCollision`, `ClipRadarPoly`; nested `ClipRadarPoly`; complex `ClipRadarPoly`, `LineRadarBoxCollision` |
+| `audio/sampman_oal.cpp` | 8.81 | mac | bumpy `StartStreamedFile`, `InitialiseChannel`; nested `StartStreamedFile`; complex `StartStreamedFile` |
+| `rw/RwMatFX.cpp` | 8.83 | - | bumpy `_rwD3D8AtomicMatFXRenderCallback`; complex `_rwD3D8AtomicMatFXRenderCallback`, `_rpMatFXD3D8AtomicMatFXEnvRender_ps2`; arguments `_rpMatFXD3D8AtomicMatFXEnvRender_ps2` |
+
+**Files of lane lap2, whose computer is offline with steps that are not pushed** (17 files, 24.1 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `entities/PhysicalImpact.cpp` | 8.06 | lap2 | bumpy `ApplyCollision`; nested `ApplyCollision`; complex `ApplyCollision`; long `ApplyCollision` |
+| `audio/sampman_milesMP3List.cpp` | 8.08 | lap2 | bumpy `_FindMP3s`, `CheckShortcutOrLength`; nested `_ResolveLink`, `_FindMP3s`; complex `_FindMP3s`; long `_FindMP3s` |
+| `control/PickupText.cpp` | 8.27 | lap2 | nested `RenderPickUpText`; complex `RenderPickUpText`; long `RenderPickUpText` |
+| `entities/PhysicalSectorList.cpp` | 8.28 | lap2 | bumpy `ProcessCollisionSectorList`; nested `ProcessCollisionSectorList`; complex `ProcessCollisionSectorList`; long `ProcessCollisionSectorList` |
+| `renderer/ParticleUpdate.cpp` | 8.33 | lap2 | bumpy `Update`; nested `Update`; complex `Update` |
+| `audio/sampman_miles.cpp` | 8.36 | lap2 | bumpy `Initialise`; nested `LookForAudioDisc`, `Initialise`; complex `Initialise`; long `Initialise` |
+| `core/WorldTestSphere.cpp` | 8.39 | lap2 | bumpy `TestSphereAgainstWorld`; nested `TestSphereAgainstSectorList`, `TestSphereAgainstWorld`; complex `TestSphereAgainstWorld`; arguments `TestSphereAgainstWorld`, `TestSphereAgainstSectorList` |
+| `core/StreamingDeleteByView.cpp` | 8.54 | lap2 | twins `DeleteBehindCameraRowByRow`, `DeleteNotInFrustumRowByRow`, `DeleteFromFarthestColumn` and 7 more |
+| `renderer/SpecialFXLights.cpp` | 8.66 | lap2 | bumpy `Render`; complex `Render`; long `Render`; arguments `RegisterOne` |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | lap2 | bumpy `LoadObjectTypes`; nested `LoadObjectTypes`; complex `LoadObjectTypes` |
+| `core/StreamingDelete.cpp` | 8.81 | lap2 | twins `DeleteFarAwayRwObjectsInColumn`, `DeleteFarAwayRwObjectsInRow`, `DeleteRwObjectsLeftInTheEast` and 5 more |
+| `core/ZoneCullPoints.cpp` | 8.81 | lap2 | twins `PickPointsAtX`, `AddTestPointsAtX`, `PickPointsAtY` and 3 more; plain numbers |
+| `entities/PhysicalForces.cpp` | 8.81 | lap2 | bumpy `ApplyFriction`; complex `ApplyFriction`; arguments `ApplyTurnForce`, `ApplyFrictionTurnForce`, `ApplySpringCollision`; plain numbers |
+| `audio/sampman_milesStreams.cpp` | 8.88 | lap2 | bumpy `StartStreamedFile`; nested `StartStreamedFile`, `GetStreamedFilePosition`; complex `StartStreamedFile` |
+| `renderer/ParticleMgr.cpp` | 8.90 | lap2 | complex `LoadParticleLine`; long `LoadParticleLine` |
+| `entities/PhysicalSectorsAdd.cpp` | 8.93 | lap2 | bumpy `Add`; nested `Add`; complex `Add` |
+| `core/WorldLineOfSightClear.cpp` | 8.99 | lap2 | bumpy `IsRowClear`, `GetIsLineOfSightClear`; complex `GetIsLineOfSightClear`; arguments `GetIsLineOfSightClear` |
+
+**Lane lap1 has drafts, not pushed yet** (5 files, 15.6 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `core/Frontend.cpp` | 4.56 | lap1 | bumpy `Draw`; nested `Draw`; whole file complex; complex `Draw`; condition `Draw`; long `Draw`; arguments `DisplaySlider`; plain numbers |
+| `peds/PedWalkAround.cpp` | 4.67 | lap1 | bumpy `SetDirectionToWalkAroundObject`, `SetIntervalOfChecks`; nested `SetDirectionToWalkAroundObject`; whole file complex; complex `SetDirectionToWalkAroundObject`, `LocalPosForWalkAround`; condition `LocalPosForWalkAround`, `SetDirectionToWalkAroundObject`; long `SetDirectionToWalkAroundObject`; arguments `LocalPosForWalkAround` |
+| `peds/PedDamage.cpp` | 7.87 | lap1 | bumpy `InflictDamage`; whole file complex; complex `InflictDamage`, `InjureBodyPart`; long `InflictDamage`; arguments `InflictDamage` |
+| `core/FrontendControllerBound.cpp` | 8.51 | lap1 | bumpy `DrawControllerBound`; nested `DrawControllerBound`; complex `DrawControllerBound`; plain numbers |
+| `core/FrontendButtons.cpp` | 8.83 | lap1 | bumpy `ProcessButtonPresses`; complex `ProcessButtonPresses`; condition `MoveUpOrDown`; plain numbers |
+
+**A long `switch` over sounds; no table and no split of its cases has raised the score so far** (5 files, 9.2 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `audio/AudioLogicScriptObject.cpp` | 7.36 | mac | complex `ProcessLoopingScriptObject`; long `ProcessLoopingScriptObject` |
+| `audio/AudioLogicPed.cpp` | 7.65 | mac | complex `ProcessPedOneShots`; long `ProcessPedOneShots` |
+| `audio/PolRadioSuspect.cpp` | 8.36 | mac | complex `SetupSuspectLastSeenReport`; long `SetupSuspectLastSeenReport` |
+| `audio/AudioLogicFrontEnd.cpp` | 8.55 | mac | complex `ProcessFrontEnd`; long `ProcessFrontEnd` |
+| `audio/AudioLogicVehicleOneShots.cpp` | 8.87 | mac | complex `ProcessVehicleOneShot`; long `ProcessVehicleOneShot` |
+
+**A variable may be read before it is set, or random numbers share an expression: only identical code counts** (4 files, 9.0 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `skel/win/win.cpp` | 5.81 | win | bumpy `WinMain`, `CommandLineToArgv`; nested `WinMain`; whole file complex; complex `WinMain`, `CommandLineToArgv`; condition `ShowMemoryCardMenus`, `WinMain`; long `WinMain`, `psInitialize` |
+| `weapons/WeaponInstantHit.cpp` | 8.05 | mac | bumpy `FireInstantHit`; complex `FireInstantHit`; long `FireInstantHit`; arguments `Find3rdPersonCamTargetVectorFromCachedVectors`, `ShowUziShot`, `ShowColtShot` |
+| `vehicles/CarBuoyancy.cpp` | 8.25 | mac | bumpy `ProcessBuoyancy`; nested `ProcessBuoyancy`; whole file complex; complex `ProcessBuoyancy`; long `ProcessBuoyancy` |
+| `objects/ObjectDamage.cpp` | 8.91 | mac | bumpy `ObjectDamage`; complex `ObjectDamage`; condition `ObjectDamage`; long `ObjectDamage` |
+
+**The PS2 menu and the memory card: they compile with PS2_MENU, and no game plays them** (4 files, 6.9 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `save/MemoryCardNewest.cpp` | 7.54 | win | bumpy `FindMostRecentFileName`; nested `FindMostRecentFileName`; complex `FindMostRecentFileName`; condition `FindMostRecentFileName`; long `FindMostRecentFileName` |
+| `core/FrontendTriggers.h` | 7.78 | win | file too long; bumpy `PrintStatLine`, `TriggerSaveZone_FormatCard`, `TriggerSaveZone_DeleteSaveGame` and 1 more; condition `PrintStatLine`; twins `AddTextsInCar1`, `AddTextsInCar2`, `AddTextsInCar3` and 3 more |
+| `core/Frontend_PS2.cpp` | 8.81 | win | file too long; complex `ShowBestStunt`; condition `ReadWarningInput` |
+| `save/MemoryCard.cpp` | 8.97 | win | whole file complex; complex `Ascii2Sjis` |
+
+**The checks can't read the code (templates, operators, functions inside a class)** (1 files, 3.7 points)
+
+| file | score | lane | findings |
+|---|---:|---|---|
+| `extras/ini.h` | 6.26 | win | bumpy `getLazyOutput`, `operator>>`; nested `getLazyOutput`, `operator<<`; complex `getLazyOutput`, `operator>>`, `operator<<`; condition `getLazyOutput`; long `getLazyOutput`; plain numbers; texts as arguments |
+
+## Older: what held them back, as of round 66
 
 **This part is older:** 2026-12-30 00:10, commit `cf0c74dfb`, 427 files with 411.8 points. The lanes named in it are those of that time.
 
@@ -76,7 +225,7 @@ The owner allowed the first nine on 2026-12-30, from now on. Each is switched on
 
 - **Recipe A with a cast in the braces, when it casts to exactly the parameter's old type.** Braces don't take a value of another number type without a cast, while a plain argument is converted silently. The step would write that conversion out, as `(uint32)red`, and the value stays the same. The check would have to show that the cast names the old type of that very parameter, and that the field of the struct has it too; every other cast stays refused. Met by lane lap2 on 2026-12-30 in two functions: `CPager::AddMessageWithNumber` (int32 to uint16; the only finding in `Pager.cpp`, so 9.68 to 10) and `CMBlur::MotionBlurRender` (int to uint32; one of three functions with too many arguments in `MBlur.cpp`, 9.68, so it takes the other two as well to reach 10). Two more cases: the calls of `CShadows::StoreShadowToBeRendered` and of `CShadows::StoreStaticShadow`, which stay as they are until this is decided. No other function has been looked for.
 
-## The files
+## Older: the files, as of round 66
 
 **Files of lane lap2, which rests and may have drafts there** (179 files, 164.5 points)
 

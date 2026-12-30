@@ -1,5 +1,44 @@
 # Results of the checks of lane lap1
 
+**FOR THE NIGHT: FILES FROM LANE WIN, AND IDEAS FOR `Frontend.cpp`** (2026-12-30 20:50)
+
+Merge `origin/master` at 39be78a61 first (round 80 is in it) and take `tools/` from `campaign/win-01`. `what-is-left.md` has a new count of all files.
+
+**Yours now**, with everything split from them; `backlog.csv` says so. Lane win makes no more steps in them.
+
+| File | Score | What holds it back | What is known |
+|---|---:|---|---|
+| `save/MemoryCardNewest.cpp` | 7.54 | `FindMostRecentFileName`: complex 41, bumpy 8, nested | two extractions did not help; look for the same block for each slot (Recipe D), then Recipe R |
+| `save/MemoryCard.cpp` | 8.97 | `Ascii2Sjis`: complex 16 | nothing worked so far |
+| `save/MemoryCardIcons.cpp` | 9.12 | `LoadIconFiles`, `CreateIconFiles`: long | one draft without gain |
+| `save/MemoryCardFiles.cpp` | 9.20 | three functions, complex 9 to 10 | lane win drafted one helper for the two paths that all three try, all in one, and dropped it; one function per step may pass where that did not. The rest of each is under `#if defined(PS2)` |
+| `save/MemoryCardSave.cpp` | 9.23 | `SaveGame`: 85 lines; `CopySizeAndPreparePointer`: 5 arguments | not drafted: E for blocks of `SaveGame`, A for the other |
+| `save/MemoryCardFileTable.cpp` | 9.36 | `PopulateCardFlags`: complex 12, 5 arguments | not drafted: A, then E |
+| `save/MemoryCardSlots.cpp` | 9.38 | twins `ShowSaveInSlot`, `ShowBrokenSaveInSlot` | Recipe D or M |
+| `save/MemoryCardGameFolder.cpp` | 9.39 | two functions, complex 13 and 9 | not looked at closely |
+| `save/MemoryCardWrite.cpp` | 9.48 | `WritetoMemCard`: complex 17, 92 lines | not looked at closely |
+| `save/MemoryCardLoad.cpp` | 9.60 | `LoadSavedGame`: 70 lines, one too many | one extraction may do |
+| `save/MemoryCardFolders.cpp` | 9.68 | `LookForRootDirectory`: complex 10 | one extraction may do |
+| `save/MemoryCardStartUp.cpp` | 9.84 | `NeedsRoomForSave`: bumpy 2 | G or P |
+| `core/GameTidyModels.cpp` | 8.71 | `MoveAtomicMemory` 18, `MoveColModelMemory` 14, bumps | six drafts without gain |
+| `core/GameTidy.cpp` | 9.09 | `MoveTextureMemoryCB`: complex 11, a condition of 3 parts; `ProcessTidyUpMemory`: bumpy | not drafted; it is compiled with `USE_CUSTOM_ALLOCATOR` only |
+| `core/Timer.cpp` | 9.24 | `Update` in three versions, complex 9 to 11 | not looked at with the new checks. Time decides everything in a game: keep each read of the clock where it is |
+| `rw/TexRead.cpp` | 9.43 | `CreateTxdImageForVideoCard`: complex 11, bumpy, 74 lines | earlier drafts without gain |
+| `extras/custompipes.cpp`, `rw/TxdStore.cpp` | 9.68 | plain numbers as arguments | A or V for two values that belong together |
+
+**The memory card files need care:** no game plays them, and only the setting `PS2_MENU` compiles them. Compile each step with it, leave the halves under `#if defined(PS2)` as they are, since nothing here compiles them, and count these steps as not proven. A round takes them as any others.
+
+**`Frontend.cpp` (4.56).** Nearly all of it is `CMenuManager::Draw`: 586 lines, complex 175, 26 bumps. In the order of the function, what could go:
+
+1. **The switch with "On" and "Off"** (`MENUACTION_CTRLVIBRATION` to `MENUACTION_MOUSESTEER`, about 120 lines). The cases that only say `rightText = GetTextOfSwitch(...)` for a variable fit a table with the action and the address of the variable (L; `rowtable.py` reads the address of a field since today). The aspect ratios inside it (`AR_AUTO` to `AR_21_9`) are a table of values of their own (W or L). What stays, sound card, speakers and screen size, goes with Recipe X.
+2. **The columns and line heights of each page** (the switch with `MENUPAGE_STATS` to `MENUPAGE_SAVE`, about 90 lines): Recipe R with one struct for what the cases set, then a function of its own; R takes an `#if` inside since this afternoon. This is the largest piece without a draw call.
+3. **The custom options** (`MENUACTION_CFO_DYNAMIC`, `MENUACTION_CFO_SELECT`, about 40 lines, nested 7): one function that gives back the text (E).
+4. **The search for the row under the mouse** (`if (!foundTheHoveringItem)`, about 55 lines, nested): E; first look which of `foundTheHoveringItem`, `m_nCurrOption` and the rest are read behind it, at most two may go out.
+5. **The help texts at the end of each row** (`FEA_3DH`, `FED_RES`, five blocks of `if`): they change nothing local, so one E for all. The pairs with `==` and `!=` may then be twins (D).
+6. **The title, the label and the switch over its text** (the first 60 lines), and the back button of the map: E for each.
+
+**Splits by theme afterwards** (each has to raise the score of the original): `DisplaySlider`, `DrawRadioIcons`, `DrawBarOfOption`; `MessageScreen`, `FadeIn`, `DrawSplashScreen`, `SetFontOfMessage`; the new functions for texts at the right side; those for the columns. These are ideas from reading the code; none is drafted or scored here. If you have a draft for one, yours wins.
+
 **ROUND 80 PASSED, AND `peds/PedDamage.cpp` IS YOURS AGAIN** (2026-12-30 19:19): four steps, 6.59 to 7.87, so read it anew. Merge `campaign/win-80` first; it has master 9cd954663, round 80 and your six steps in the `Frontend*` files.
 
 **A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
