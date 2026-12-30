@@ -101,6 +101,20 @@ CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &in
 	}
 }
 
+static void
+EndKeyBinding(CMenuManager *menu)
+{
+	pControlEdit = nil;
+	menu->m_bWaitingForNewKeyBind = false;
+	menu->m_KeyPressedCode = -1;
+	menu->m_bStartWaitingForKeyBind = false;
+#ifdef LOAD_INI_SETTINGS
+	SaveINIControllerSettings();
+#else
+	menu->SaveSettings();
+#endif
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -128,27 +142,11 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	if (!DisplayComboButtonErrMsg && !escPressed && !invalidKey) {
 		DeleteMatchingInitiators(typeOfControl, action);
 		SetKeyForAction(typeOfControl, action, typeToSave);
-		pControlEdit = nil;
-		m_bWaitingForNewKeyBind = false;
-		m_KeyPressedCode = -1;
-		m_bStartWaitingForKeyBind = false;
-#ifdef LOAD_INI_SETTINGS
-		SaveINIControllerSettings();
-#else
-		SaveSettings();
-#endif
+		EndKeyBinding(this);
 	}
 
 	if (escPressed) {
-		pControlEdit = nil;
-		m_bWaitingForNewKeyBind = false;
-		m_KeyPressedCode = -1;
-		m_bStartWaitingForKeyBind = false;
-#ifdef LOAD_INI_SETTINGS
-		SaveINIControllerSettings();
-#else
-		SaveSettings();
-#endif
+		EndKeyBinding(this);
 	}
 }
 
