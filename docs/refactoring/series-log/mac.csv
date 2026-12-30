@@ -531,3 +531,4 @@ mac-529,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-30 22:45,
 mac-530,src/collision/CollisionLineModel.cpp,smell Large Method,2026-12-30 22:45,7a5b241517,8.31,1,2026-12-30 22:46,7fb956048a,8.31,undone
 mac-531,src/collision/ColTriangle.cpp,smell Excess Number of Function Arguments,2026-12-30 22:46,444a191b59,9.68,0,2026-12-30 22:46,456220e821,9.68,undone
 mac-532,src/collision/ColPoint.h,smell Excess Number of Function Arguments,2026-12-30 22:47,29d573994d,9.68,0,2026-12-30 22:47,579b4b5bdf,9.68,undone
+mac-533,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-30 22:47,b623b430d8,6.52,,,,,open
