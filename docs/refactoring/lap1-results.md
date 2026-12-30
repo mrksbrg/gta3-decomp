@@ -1,8 +1,10 @@
 # Results of the checks of lane lap1
 
+**`PedDamage.cpp` IS LANE WIN'S UNTIL ITS ROUND** (2026-12-30 17:50). If you have a draft for it, leave the draft as it is, and don't make steps in this file. `PedCar.cpp`, `CarDoorAnim.cpp` and `Frontend.cpp` stay yours; push what you have there.
+
 **THE LAST THREE CHECKS ARE ON, THE ONE FOR `PedDamage.cpp` AMONG THEM** (2026-12-30 17:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
 
-- **Recipes V and R in a function with an `#if`** no longer ask `samewords.py`. A draft for `PedDamage.cpp`: Recipe R, the five results of `CPed::InflictDamage` (`dieDelta`, `dieSpeed`, `dieAnim`, `headShot`, `willLinger`) in a struct, 6.59 to about 9.1.
+- **Recipes V and R in a function with an `#if`** no longer ask `samewords.py`.
 - **A moved `return` in a helper with variables of its own:** only in lanes mac and lap2, not in yours.
 - **Recipe F, a constant table in front of its function,** for every lane. `ParticleInitialise.cpp` (lane lap2) goes from 9.51 to 10 with it.
 - **Recipe L** reads three more things: `};` behind a switch, cases in braces, and the address of a field in a row. `GetRadarTraceColour` (`RadarSprites.cpp`) and `SetNamedKey` (`events.cpp`, 7.97 to 8.97: a table for 44 keys, the function keys stay in a small switch behind the loop) are accepted with it.
@@ -15,7 +17,7 @@ Every `tools/` test passes (891 of 891).
 
 1. **Merge `master` first** (abaff3231, pull request 51). It holds round 77 with your own last batch. Then take `tools/` from `campaign/win-01`.
 2. **Your files:** all that `backlog.csv` gives lane lap1, among them `Frontend.cpp`, `FrontendControllerBound.cpp`, `CollisionLineBox.cpp` and `PedDamage.cpp`; new are `CarInput.cpp` and `WeaponFire.cpp`. **Not yet:** `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `collision/TempColModels.cpp` and `objects/ParticleObjectAdd.cpp`. Lane win has steps in them that have not been played; you get them after that round.
-3. **The wider checks:** all nine are on, see above. The check that `PedDamage.cpp` needs is on, too, see above.
+3. **The wider checks:** all nine are on, see above. The check that `PedDamage.cpp` needs is on, too; the file is lane win's for now, see above.
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
