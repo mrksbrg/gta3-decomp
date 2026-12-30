@@ -3,7 +3,7 @@
 #include "Pools.h"
 
 static void
-MarkObjectForSale(uint8 type, CObject *object)
+MarkUsualPickup(uint8 type, CObject *object)
 {
 	switch (type)
 	{
@@ -25,13 +25,24 @@ MarkObjectForSale(uint8 type, CObject *object)
 		object->bPickupObjWithMessage = false;
 		object->bOutOfStock = false;
 		break;
+	case PICKUP_FLOATINGPACKAGE_FLOATING:
+	default:
+		break;
+	}
+}
+
+static void
+MarkObjectForSale(uint8 type, CObject *object)
+{
+	switch (type)
+	{
 	case PICKUP_IN_SHOP_OUT_OF_STOCK:
 		object->bPickupObjWithMessage = false;
 		object->bOutOfStock = true;
 		object->bRenderScorched = true;
 		break;
-	case PICKUP_FLOATINGPACKAGE_FLOATING:
 	default:
+		MarkUsualPickup(type, object);
 		break;
 	}
 }
