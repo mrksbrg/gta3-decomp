@@ -279,4 +279,4 @@ lap1-273,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:58,ac79f873
 lap1-274,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 09:06,651c14e61c,8.63,3,2026-12-29 09:11,887dbf06c1,8.67,kept
 lap1-275,src/peds/EmergencyPedMedic.cpp,function CEmergencyPed::MedicAI,2026-12-30 10:28,f205c0454c,9.63,2,2026-12-30 10:29,a9eb102d16,10.0,kept
 lap1-276,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-30 10:32,5b35eebf22,9.34,2,2026-12-30 10:35,84a37986da,10.0,kept
-lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276e8457,9.38,,,,,open
+lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276e8457,9.38,3,2026-12-30 10:38,5ca60e31a0,9.38,undone
