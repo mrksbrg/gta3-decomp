@@ -363,6 +363,24 @@ CMenuManager::HighlightInVehicle(int controllerAction, int nextX, int bgY)
 }
 
 void
+CMenuManager::AskForNewKey(void)
+{
+	SET_FONT_FOR_HELPER_TEXT
+	CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
+	if (m_bKeyChangeNotProcessed) {
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_CIG")); // BACKSPACE TO CLEAR - LMB,RETURN TO CHANGE
+	} else {
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_RIG")); // SELECT A NEW CONTROL FOR THIS ACTION OR ESC TO CANCEL
+	}
+	
+	SET_FONT_FOR_LIST_ITEM
+	if (!m_bKeyIsOK)
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+
+	m_bKeyIsOK = true;
+}
+
+void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
 	int controllerAction = PED_FIREWEAPON;
@@ -439,19 +457,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 				m_CurrCntrlAction = controllerAction; 
 				if (m_bWaitingForNewKeyBind) {
 					FlashWaitingText(this, nextX, { nextY, bindingMargin, bindingsForThisOpt });
-					SET_FONT_FOR_HELPER_TEXT
-					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-					if (m_bKeyChangeNotProcessed) {
-						CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_CIG")); // BACKSPACE TO CLEAR - LMB,RETURN TO CHANGE
-					} else {
-						CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_RIG")); // SELECT A NEW CONTROL FOR THIS ACTION OR ESC TO CANCEL
-					}
-					
-					SET_FONT_FOR_LIST_ITEM
-					if (!m_bKeyIsOK)
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-
-					m_bKeyIsOK = true;
+					AskForNewKey();
 				} else {
 					SET_FONT_FOR_HELPER_TEXT
 					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
