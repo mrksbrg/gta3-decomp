@@ -66,113 +66,9 @@ DieInCarInTime(CPed *ped)
 #endif
 
 static bool
-PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+LeaveCarOrDieInIt(CPed *ped)
 {
 	switch (ped->m_objective) {
-		case OBJECTIVE_NONE:
-		case OBJECTIVE_GUARD_AREA:
-		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
-		case OBJECTIVE_FIRE_AT_OBJECT_FROM_VEHICLE:
-		case OBJECTIVE_DESTROY_OBJECT:
-		case OBJECTIVE_GOTO_AREA_IN_CAR:
-		case OBJECTIVE_FOLLOW_CAR_ON_FOOT_WITH_OFFSET:
-		case OBJECTIVE_SET_LEADER:
-			break;
-		case OBJECTIVE_WAIT_ON_FOOT:
-			ped->SetIdle();
-			ped->m_objective = OBJECTIVE_NONE;
-			ped->SetMoveState(PEDMOVE_STILL);
-			break;
-		case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
-			FleeOnFoot(ped);
-			break;
-		case OBJECTIVE_GUARD_SPOT:
-			ped->StandGuardAtSpot(distWithTarget);
-			break;
-		case OBJECTIVE_WAIT_IN_CAR:
-			ped->SetPedState(PED_DRIVING);
-			break;
-		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT:
-			ped->SetPedState(PED_DRIVING);
-			break;
-		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
-		{
-			if (HuntsByCarIfAnyTarget(ped, distWithTarget))
-				break;
-		}
-		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-			if (!ped->KillOnFoot(distWithTarget))
-				return false;
-			break;
-		case OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE:
-		case OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS:
-		{
-			LeaveCarOrFlee(ped);
-			break;
-		}
-		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
-		{
-			GoToCharIfAny(ped, distWithTarget);
-			break;
-		}
-		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
-		{
-			WalkInFormation(ped, carOrOurPos, distWithTarget);
-			break;
-		}
-		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-		{
-			if (GivesUpRideOrWaits(ped))
-				break;
-			// fall through
-		}
-		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-			if (!ped->EnterCarAsDriver(distWithTarget))
-				return false;
-			break;
-		case OBJECTIVE_DESTROY_CAR:
-			ped->DestroyCar(distWithTarget);
-			break;
-		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
-		{
-			distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
-			distWithTarget.z = 0.0f;
-			if (TravelsByCar(ped, distWithTarget))
-				break;
-			// fall through
-		}
-		case OBJECTIVE_GOTO_AREA_ON_FOOT:
-		case OBJECTIVE_RUN_TO_AREA:
-		{
-			WalkToArea(ped, distWithTarget);
-
-			break;
-		}
-		case OBJECTIVE_GUARD_ATTACK:
-			ped->GuardAgainstIntruder(distWithTarget);
-			break;
-		case OBJECTIVE_FOLLOW_ROUTE:
-			FollowRoute(ped);
-			break;
-		case OBJECTIVE_SOLICIT_VEHICLE:
-			SolicitVehicle(ped);
-			break;
-		case OBJECTIVE_HAIL_TAXI:
-			HailTaxi(ped);
-			break;
-		case OBJECTIVE_CATCH_TRAIN:
-			ped->CatchTrain();
-			break;
-		case OBJECTIVE_BUY_ICE_CREAM:
-			GoToIceCreamVan(ped);
-			break;
-		case OBJECTIVE_STEAL_ANY_CAR:
-			ped->StealAnyCar();
-			break;
-		case OBJECTIVE_MUG_CHAR:
-			if (!ped->MugVictim(distWithTarget))
-				return false;
-			break;
 		case OBJECTIVE_FLEE_CAR:
 			if (CanFleeFromCar(ped)) {
 				ped->RestorePreviousObjective();
@@ -190,6 +86,180 @@ PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 			break;
 		}
 #endif
+	}
+	return true;
+}
+
+static bool
+GetAwayFromDanger(CPed *ped)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
+			FleeOnFoot(ped);
+			break;
+		case OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE:
+		case OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS:
+		{
+			LeaveCarOrFlee(ped);
+			break;
+		}
+		default:
+			return LeaveCarOrDieInIt(ped);
+	}
+	return true;
+}
+
+static bool
+UseVehicleOrTrain(CPed *ped, CVector &distWithTarget)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_DESTROY_CAR:
+			ped->DestroyCar(distWithTarget);
+			break;
+		case OBJECTIVE_SOLICIT_VEHICLE:
+			SolicitVehicle(ped);
+			break;
+		case OBJECTIVE_HAIL_TAXI:
+			HailTaxi(ped);
+			break;
+		case OBJECTIVE_CATCH_TRAIN:
+			ped->CatchTrain();
+			break;
+		case OBJECTIVE_BUY_ICE_CREAM:
+			GoToIceCreamVan(ped);
+			break;
+		default:
+			return GetAwayFromDanger(ped);
+	}
+	return true;
+}
+
+static bool
+EnterOrStealCar(CPed *ped, CVector &distWithTarget)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
+		{
+			if (GivesUpRideOrWaits(ped))
+				break;
+			// fall through
+		}
+		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
+			if (!ped->EnterCarAsDriver(distWithTarget))
+				return false;
+			break;
+		case OBJECTIVE_STEAL_ANY_CAR:
+			ped->StealAnyCar();
+			break;
+		default:
+			return UseVehicleOrTrain(ped, distWithTarget);
+	}
+	return true;
+}
+
+static bool
+AttackTarget(CPed *ped, CVector &distWithTarget)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
+		{
+			if (HuntsByCarIfAnyTarget(ped, distWithTarget))
+				break;
+		}
+		case OBJECTIVE_KILL_CHAR_ON_FOOT:
+			if (!ped->KillOnFoot(distWithTarget))
+				return false;
+			break;
+		case OBJECTIVE_MUG_CHAR:
+			if (!ped->MugVictim(distWithTarget))
+				return false;
+			break;
+		default:
+			return EnterOrStealCar(ped, distWithTarget);
+	}
+	return true;
+}
+
+static bool
+WalkToTarget(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
+		{
+			GoToCharIfAny(ped, distWithTarget);
+			break;
+		}
+		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
+		{
+			WalkInFormation(ped, carOrOurPos, distWithTarget);
+			break;
+		}
+		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
+		{
+			distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
+			distWithTarget.z = 0.0f;
+			if (TravelsByCar(ped, distWithTarget))
+				break;
+			// fall through
+		}
+		case OBJECTIVE_GOTO_AREA_ON_FOOT:
+		case OBJECTIVE_RUN_TO_AREA:
+		{
+			WalkToArea(ped, distWithTarget);
+
+			break;
+		}
+		default:
+			return AttackTarget(ped, distWithTarget);
+	}
+	return true;
+}
+
+static bool
+WaitOrPatrol(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_WAIT_ON_FOOT:
+			ped->SetIdle();
+			ped->m_objective = OBJECTIVE_NONE;
+			ped->SetMoveState(PEDMOVE_STILL);
+			break;
+		case OBJECTIVE_GUARD_SPOT:
+			ped->StandGuardAtSpot(distWithTarget);
+			break;
+		case OBJECTIVE_WAIT_IN_CAR:
+			ped->SetPedState(PED_DRIVING);
+			break;
+		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT:
+			ped->SetPedState(PED_DRIVING);
+			break;
+		case OBJECTIVE_GUARD_ATTACK:
+			ped->GuardAgainstIntruder(distWithTarget);
+			break;
+		case OBJECTIVE_FOLLOW_ROUTE:
+			FollowRoute(ped);
+			break;
+		default:
+			return WalkToTarget(ped, carOrOurPos, distWithTarget);
+	}
+	return true;
+}
+
+static bool
+PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+{
+	switch (ped->m_objective) {
+		case OBJECTIVE_NONE:
+		case OBJECTIVE_GUARD_AREA:
+		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
+		case OBJECTIVE_FIRE_AT_OBJECT_FROM_VEHICLE:
+		case OBJECTIVE_DESTROY_OBJECT:
+		case OBJECTIVE_GOTO_AREA_IN_CAR:
+		case OBJECTIVE_FOLLOW_CAR_ON_FOOT_WITH_OFFSET:
+		case OBJECTIVE_SET_LEADER:
+			break;
+		default:
+			return WaitOrPatrol(ped, carOrOurPos, distWithTarget);
 	}
 	return true;
 }
