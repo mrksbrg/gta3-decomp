@@ -390,12 +390,19 @@ GetNumberOfPedsInColl(CRunningScript *script, int32)
 
 #endif
 
+static CPed*
+CollectPed(CRunningScript *script, int16 total)
+{
+	script->CollectParameters(&script->m_nIp, total);
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	return pPed;
+}
+
 static int8
 SetCharHeedThreats(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPed(script, 2);
 	pPed->bRespondsToThreats = (ScriptParams[1] != 0);
 	return 0;
 }
@@ -587,9 +594,7 @@ SetCarOnlyDamagedByPlayer(CRunningScript *script, int32)
 static int8
 SetCharProofs(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 6);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
+	CPed* pPed = CollectPed(script, 6);
 	pPed->bBulletProof = (ScriptParams[1] != 0);
 	pPed->bFireProof = (ScriptParams[2] != 0);
 	pPed->bExplosionProof = (ScriptParams[3] != 0);
