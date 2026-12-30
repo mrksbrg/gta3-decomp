@@ -132,15 +132,15 @@ CMessages::AddBigMessageWithNumber(wchar *str, uint32 time, uint16 style, const 
 }
 
 void
-CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
 	int32 i = FindFreeBigMessage(style);
 
 	if (i >= 4) return;
 
-	FillMessage(BIGMessages[style].m_Stack[i], { str, time, 0, n1, n2, n3, n4, n5, n6, nil });
+	FillMessage(BIGMessages[style].m_Stack[i], { str, time, 0, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
 }
 
 static void

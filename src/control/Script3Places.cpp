@@ -238,7 +238,6 @@ int8 CRunningScript::PrintWithNumberBigQ()
 {
 	wchar* text = CTheScripts::GetTextByKeyFromScript(&m_nIp);
 	CollectParameters(&m_nIp, 3);
-	CMessages::AddBigMessageWithNumberQ(text, ScriptParams[1], ScriptParams[2] - 1,
-		ScriptParams[0], -1, -1, -1, -1, -1);
+	CMessages::AddBigMessageWithNumberQ(text, ScriptParams[1], ScriptParams[2] - 1, { ScriptParams[0], -1, -1, -1, -1, -1 });
 	return 0;
 }
