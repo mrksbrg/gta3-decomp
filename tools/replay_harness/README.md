@@ -248,6 +248,17 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `garagekinds` (s140, s141): a real garage becomes one of every type in every state, with its door shut, half open and
     open, with and without a car and a ped inside, and is asked all the questions that the game has about garages. All of 33
     planted faults showed in these four;
+    `rampages` (s142): one rampage after another, for nine weapons, with and without a limit in time, passed and failed; kills
+    that count and some that do not; the pad shakes as near a blast or a train. The player stands still, since a shot with
+    the mouse camera and no target reads an unset variable of the original (`suspected-bugs.md`): with the random keys 1 play
+    in 4 went another way from frame 2366 on, and with that variable set for a try 24 of 24 were alike;
+    `company` (s143): somebody of the trade rides in the player's car, on grass, metal and road, standing and rolling, with
+    much money, little and none, and people of one kind stand together;
+    `texts` (s144): made-up texts, measured and printed in all ways with the letters of four languages and the pictures of
+    three kinds of pad. They go into the hashes, not to the screen;
+    `sights` (s145): the cameras for aiming, turned and zoomed with the mouse, its wheel, the buttons, the sticks and the
+    cross, in all four modes of the pad. 45 of 46 planted faults showed in these four. This one did not, so no step may rest
+    on it: `AimingAngle > 0.0f` in `Process_Syphon_Crim_In_Front` of `Cam.cpp`;
     `medics`: people who are hurt, medics, an ambulance. Not in scenarios.txt: 1 of 5 plays with delays goes another way,
     in the original too; the random numbers and the sound differ first. The cause is not known;
     `voices`: each frame asks for what one kind of ped, or a special character, says to an event; the player and a ped nearby

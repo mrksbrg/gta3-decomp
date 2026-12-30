@@ -104,6 +104,163 @@ WidgetTrigger(T *widget)
 	gWidgetHash.I32(widget->GetMenuSelection());
 }
 
+struct WidgetSpot
+{
+	float x, y;
+};
+
+struct NewText
+{
+	wchar *text;
+	WidgetSpot at;
+	CRGBA colour;
+	bool right;
+};
+
+struct NewPicture
+{
+	CSprite2d *sprite, *shadow;
+	WidgetSpot at, size;
+	CRGBA colour;
+};
+
+struct NewTitle
+{
+	wchar *text;
+	WidgetSpot at;
+	bool selected, right;
+};
+
+template<class Trigger> struct NewOption
+{
+	wchar *text;
+	WidgetSpot at;
+	Trigger trigger;
+	bool selected, right;
+};
+
+template<class Trigger> struct NewLines
+{
+	wchar *text, *below;
+	WidgetSpot at, belowAt;
+	Trigger trigger;
+	bool selected, right;
+};
+
+template<class Trigger> struct NewIcon
+{
+	CSprite2d *sprite;
+	FEC_MOVETAB *moves;
+	WidgetSpot at;
+	CVector2D size;
+	Trigger trigger;
+	bool selected;
+};
+
+template<class Trigger> struct NewTickBox
+{
+	WidgetSpot at;
+	float width, height, heightRight;
+	Trigger trigger, always;
+};
+
+// The widgets may take some of their arguments in structs: then this file stays as it is.
+template<class Widget, class Args> static auto
+PutText(Widget &w, const Args &a, int) -> decltype(w.AddText(a.text, a.at.x, a.at.y, a.colour, a.right))
+{
+	w.AddText(a.text, a.at.x, a.at.y, a.colour, a.right);
+}
+
+template<class Widget, class Args> static auto
+PutText(Widget &w, const Args &a, long) -> decltype(w.AddText(a.text, { a.at.x, a.at.y }, a.colour, a.right))
+{
+	w.AddText(a.text, { a.at.x, a.at.y }, a.colour, a.right);
+}
+
+template<class Widget, class Args> static auto
+PutPicture(Widget &w, const Args &a, int) -> decltype(w.AddPicture(a.sprite, a.at.x, a.at.y, a.size.x, a.size.y, a.colour))
+{
+	w.AddPicture(a.sprite, a.at.x, a.at.y, a.size.x, a.size.y, a.colour);
+}
+
+template<class Widget, class Args> static auto
+PutPicture(Widget &w, const Args &a, long) -> decltype(w.AddPicture(a.sprite, { a.at.x, a.at.y, a.size.x, a.size.y }, a.colour))
+{
+	w.AddPicture(a.sprite, { a.at.x, a.at.y, a.size.x, a.size.y }, a.colour);
+}
+
+template<class Widget, class Args> static auto
+PutShadowed(Widget &w, const Args &a, int) -> decltype(w.AddPicture(a.sprite, a.shadow, a.at.x, a.at.y, a.size.x, a.size.y, a.colour))
+{
+	w.AddPicture(a.sprite, a.shadow, a.at.x, a.at.y, a.size.x, a.size.y, a.colour);
+}
+
+template<class Widget, class Args> static auto
+PutShadowed(Widget &w, const Args &a, long) -> decltype(w.AddPicture(a.sprite, a.shadow, { a.at.x, a.at.y, a.size.x, a.size.y }, a.colour))
+{
+	w.AddPicture(a.sprite, a.shadow, { a.at.x, a.at.y, a.size.x, a.size.y }, a.colour);
+}
+
+template<class Widget, class Args> static auto
+PutSwitchTitle(Widget &w, const Args &a, int) -> decltype(w.AddTitle(a.text, a.selected, a.at.x, a.at.y, a.right))
+{
+	w.AddTitle(a.text, a.selected, a.at.x, a.at.y, a.right);
+}
+
+template<class Widget, class Args> static auto
+PutSwitchTitle(Widget &w, const Args &a, long) -> decltype(w.AddTitle(a.text, a.selected, { a.at.x, a.at.y }, a.right))
+{
+	w.AddTitle(a.text, a.selected, { a.at.x, a.at.y }, a.right);
+}
+
+template<class Widget, class Args> static auto
+PutOption(Widget &w, const Args &a, int) -> decltype(w.AddOption(a.text, a.at.x, a.at.y, a.trigger, a.selected, a.right) != nil)
+{
+	return w.AddOption(a.text, a.at.x, a.at.y, a.trigger, a.selected, a.right) != nil;
+}
+
+template<class Widget, class Args> static auto
+PutOption(Widget &w, const Args &a, long) -> decltype(w.AddOption(a.text, { a.at.x, a.at.y }, a.trigger, { a.selected, a.right }) != nil)
+{
+	return w.AddOption(a.text, { a.at.x, a.at.y }, a.trigger, { a.selected, a.right }) != nil;
+}
+
+template<class Widget, class Args> static auto
+PutLines(Widget &w, const Args &a, int) -> decltype(w.AddOption(a.text, a.at.x, a.at.y, a.below, a.belowAt.x, a.belowAt.y, a.trigger, a.selected, a.right) != nil)
+{
+	return w.AddOption(a.text, a.at.x, a.at.y, a.below, a.belowAt.x, a.belowAt.y, a.trigger, a.selected, a.right) != nil;
+}
+
+template<class Widget, class Args> static auto
+PutLines(Widget &w, const Args &a, long) -> decltype(w.AddOption({ a.text, a.at.x, a.at.y }, { a.below, a.belowAt.x, a.belowAt.y }, a.trigger, { a.selected, a.right }) != nil)
+{
+	return w.AddOption({ a.text, a.at.x, a.at.y }, { a.below, a.belowAt.x, a.belowAt.y }, a.trigger, { a.selected, a.right }) != nil;
+}
+
+template<class Widget, class Args> static auto
+PutIcon(Widget &w, const Args &a, int) -> decltype(w.AddOption(a.sprite, a.moves, a.at.x, a.at.y, a.size, a.trigger, a.selected) != nil)
+{
+	return w.AddOption(a.sprite, a.moves, a.at.x, a.at.y, a.size, a.trigger, a.selected) != nil;
+}
+
+template<class Widget, class Args> static auto
+PutIcon(Widget &w, const Args &a, long) -> decltype(w.AddOption({ a.sprite, a.moves, a.at.x, a.at.y }, a.size, a.trigger, a.selected) != nil)
+{
+	return w.AddOption({ a.sprite, a.moves, a.at.x, a.at.y }, a.size, a.trigger, a.selected) != nil;
+}
+
+template<class Widget, class Args> static auto
+PutTickBox(Widget &w, const Args &a, int) -> decltype(w.AddTickBox(a.at.x, a.at.y, a.width, a.height, a.heightRight, a.trigger, a.always))
+{
+	w.AddTickBox(a.at.x, a.at.y, a.width, a.height, a.heightRight, a.trigger, a.always);
+}
+
+template<class Widget, class Args> static auto
+PutTickBox(Widget &w, const Args &a, long) -> decltype(w.AddTickBox({ a.at.x, a.at.y, a.width, a.height, a.heightRight }, a.trigger, a.always))
+{
+	w.AddTickBox({ a.at.x, a.at.y, a.width, a.height, a.heightRight }, a.trigger, a.always);
+}
+
 static void
 BuildPicture(void)
 {
@@ -114,16 +271,16 @@ BuildPicture(void)
 		wchar *text = WidgetText();
 		float x = WidgetPos(), y = WidgetPos();
 		CRGBA colour = WidgetColour();
-		w->AddText(text, x, y, colour, Half());
+		PutText(*w, NewText{ text, { x, y }, colour, Half() }, 0);
 	}
 	for(int32 i = GenRange(0, 7); i > 0; i--){
 		CSprite2d *sprite = WidgetSprite(), *shadow = WidgetSprite();
 		float x = WidgetPos(), y = WidgetPos();
 		float width = (float)GenRange(1, 80), height = (float)GenRange(1, 80);
 		if(Half())
-			w->AddPicture(sprite, shadow, x, y, width, height, WidgetColour());
+			PutShadowed(*w, NewPicture{ sprite, shadow, { x, y }, { width, height }, WidgetColour() }, 0);
 		else
-			w->AddPicture(sprite, x, y, width, height, WidgetColour());
+			PutPicture(*w, NewPicture{ sprite, nil, { x, y }, { width, height }, WidgetColour() }, 0);
 	}
 	if(Half())
 		w->SetTextsColor(WidgetColour());
@@ -153,7 +310,7 @@ BuildChoice(void)
 		float x = WidgetPos(), y = WidgetPos();
 		bool selected = Half();
 		CMenuMultiChoiceTriggered::Trigger trigger = Half() ? WidgetTrigger<1, CMenuMultiChoiceTriggered> : WidgetTrigger<2, CMenuMultiChoiceTriggered>;
-		gWidgetHash.U32(w->AddOption(text, x, y, trigger, selected, Half()) != nil);
+		gWidgetHash.U32(PutOption(*w, NewOption<CMenuMultiChoiceTriggered::Trigger>{ text, { x, y }, trigger, selected, Half() }, 0));
 	}
 	w->m_defaultCancel = Half() ? WidgetTrigger<3, CMenuMultiChoiceTriggered> : nil;
 	w->m_alwaysNormalTrigger = Half() ? WidgetTrigger<4, CMenuMultiChoiceTriggered> : nil;
@@ -175,7 +332,7 @@ BuildPictured(void)
 		CVector2D size(width, (float)GenRange(1, 80));
 		bool selected = Half();
 		CMenuMultiChoicePicturedTriggered::Trigger trigger = Half() ? WidgetTrigger<7, CMenuMultiChoicePicturedTriggered> : WidgetTrigger<8, CMenuMultiChoicePicturedTriggered>;
-		gWidgetHash.U32(w->AddOption(sprite, Often() ? &moves : nil, x, y, size, trigger, selected) != nil);
+		gWidgetHash.U32(PutIcon(*w, NewIcon<CMenuMultiChoicePicturedTriggered::Trigger>{ sprite, Often() ? &moves : nil, { x, y }, size, trigger, selected }, 0));
 	}
 	w->m_defaultCancel = Half() ? WidgetTrigger<9, CMenuMultiChoicePicturedTriggered> : nil;
 }
@@ -191,9 +348,9 @@ BuildTwoLines(void)
 		bool selected = Half(), right = Half();
 		CMenuMultiChoiceTwoLinesTriggered::Trigger trigger = WidgetTrigger<10, CMenuMultiChoiceTwoLinesTriggered>;
 		if(Half())
-			gWidgetHash.U32(w->AddOption(text, x, y, trigger, selected, right) != nil);
+			gWidgetHash.U32(PutOption(*w, NewOption<CMenuMultiChoiceTwoLinesTriggered::Trigger>{ text, { x, y }, trigger, selected, right }, 0));
 		else
-			gWidgetHash.U32(w->AddOption(text, x, y, below, x2, y2, trigger, selected, right) != nil);
+			gWidgetHash.U32(PutLines(*w, NewLines<CMenuMultiChoiceTwoLinesTriggered::Trigger>{ text, below, { x, y }, { x2, y2 }, trigger, selected, right }, 0));
 	}
 	w->m_defaultCancel = Half() ? WidgetTrigger<11, CMenuMultiChoiceTwoLinesTriggered> : nil;
 }
@@ -214,7 +371,7 @@ BuildOnOff(void)
 	x = WidgetPos();
 	y = WidgetPos();
 	bool selected = Half();
-	w->AddTitle(text, selected, x, y, Half());
+	PutSwitchTitle(*w, NewTitle{ text, { x, y }, selected, Half() }, 0);
 	w->m_type = GenRange(0, 1);
 }
 
@@ -227,7 +384,8 @@ BuildSlider(void)
 	float x = WidgetPos(), y = WidgetPos(), width = (float)GenRange(20, 200), height = (float)GenRange(2, 40);
 	float heightRight = (float)GenRange(2, 40);
 	CMenuSliderTriggered::Trigger trigger = Often() ? WidgetTrigger<13, CMenuSliderTriggered> : nil;
-	w->AddTickBox(x, y, width, height, heightRight, trigger, Half() ? WidgetTrigger<14, CMenuSliderTriggered> : nil);
+	CMenuSliderTriggered::Trigger always = Half() ? WidgetTrigger<14, CMenuSliderTriggered> : nil;
+	PutTickBox(*w, NewTickBox<CMenuSliderTriggered::Trigger>{ { x, y }, width, height, heightRight, trigger, always }, 0);
 	wchar *text = WidgetText();
 	x = WidgetPos();
 	w->AddTitle(text, x, WidgetPos());

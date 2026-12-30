@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -331,7 +332,7 @@ TryExplosion(CPlayerPed *player, int32 frame, int32 turn)
 		CVector pos = PlaceAround(player, 30.0f, turn*0.7f);
 		if(turn % 4 == 3)
 			pos = CVector(1000.0f, 500.0f, 20.0f); // just north of the first island
-		CExplosion::AddExplosion(nil, player, kinds[turn % ARRAY_SIZE(kinds)], pos, 0);
+		Explode<CExplosion>(NewExplosion{ nil, player, kinds[turn % ARRAY_SIZE(kinds)], pos }, 0);
 		gBoxExplosion = ExplosionNear(pos);
 	}
 	if(gBoxExplosion >= 0 && frame % 5 == 0)
