@@ -65,13 +65,19 @@ SetCarInObjective(CPed *ped, eObjective newObj, void *entity)
 }
 
 static void
+StartRunningToCar(CPed *ped)
+{
+	if (ped->m_nMoveState == PEDMOVE_STILL)
+		ped->SetMoveState(PEDMOVE_RUN);
+}
+
+static void
 SetCarOfObjective(CPed *ped, eObjective newObj, void *entity)
 {
 	switch (newObj) {
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-			if (ped->m_nMoveState == PEDMOVE_STILL)
-				ped->SetMoveState(PEDMOVE_RUN);
+			StartRunningToCar(ped);
 
 			if (CannotEnterBoat(ped, entity)) {
 				ped->RestorePreviousObjective();
