@@ -1,4 +1,5 @@
 #include "common.h"
+#include "OneOf.h"
 
 #include "Script.h"
 #include "ScriptCommands.h"
@@ -46,13 +47,10 @@ JudgePlayerInCarCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 void
 JudgePlayerInAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 {
-	switch (command) {
-	case COMMAND_IS_PLAYER_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D:
+	if (IsOneOf(command, COMMAND_IS_PLAYER_IN_AREA_2D, COMMAND_IS_PLAYER_IN_AREA_3D,
+		COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D, COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D)) {
 		result = true;
-		break;
+	} else switch (command) {
 	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_2D:
 	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_3D:
 	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D:
