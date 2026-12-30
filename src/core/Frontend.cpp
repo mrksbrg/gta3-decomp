@@ -660,6 +660,15 @@ FindTextOfVibration(CMenuManager *menuManager, wchar *&rightText)
 		rightText = TheText.Get("FEM_OFF");
 }
 
+static void
+FindNameOfShownControls(CMenuManager *menuManager, wchar *&rightText)
+{
+	if (menuManager->m_DisplayControllerOnFoot)
+		rightText = TheText.Get("FEC_ONF");
+	else
+		rightText = TheText.Get("FEC_INC");
+}
+
 void
 CMenuManager::Draw()
 {
@@ -896,10 +905,7 @@ CMenuManager::Draw()
 				GetNameOfControllerConfig(rightText);
 				break;
 			case MENUACTION_CTRLDISPLAY:
-				if (m_DisplayControllerOnFoot)
-					rightText = TheText.Get("FEC_ONF");
-				else
-					rightText = TheText.Get("FEC_INC");
+				FindNameOfShownControls(this, rightText);
 				break;
 			case MENUACTION_FRAMESYNC:
 				rightText = GetTextOfSwitch(m_PrefsVsyncDisp);
