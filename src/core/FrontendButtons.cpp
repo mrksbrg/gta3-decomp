@@ -471,10 +471,16 @@ IsConfirmJustReleased(void)
 	return CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp();
 }
 
+static bool
+IsMouseOnRadio(CMenuManager *menu)
+{
+	return menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9;
+}
+
 static void
 PressOption(CMenuManager *menu, bool &optionSelected)
 {
-	if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
+	if (IsMouseOnRadio(menu)) {
 		SelectRadioUnderMouse(menu);
 	} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
 		&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
