@@ -802,4 +802,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CWeapon::Fire,src/weapons/WeaponFire.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponFire.cpp: CWeapon::Fire differs; FireByType is new
 2026-12-30,,P,CWeapon::Fire,src/weapons/WeaponFire.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/weapons/WeaponFire.cpp: CWeapon::Fire differs
 2026-12-30,,E,cSampleManager::UpdateEffectsVolume,src/audio/sampman_milesVolume.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/audio/sampman_milesVolume.cpp: cSampleManager::UpdateEffectsVolume differs
-2026-12-30,,E,CTimer::Update,src/core/Timer.cpp,identical,19.44.35215,d06a7ceb3560,
