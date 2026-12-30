@@ -224,19 +224,34 @@ FindStationToShow(const int curRadio, int8 &pRetune, int8 &gStreamedSound)
 	return true;
 }
 
+struct tStationName
+{
+	int8 station;
+	const char *name;
+};
+
+static const tStationName aStationNames[] = {
+	{ HEAD_RADIO, "FEA_FM0" },
+	{ DOUBLE_CLEF, "FEA_FM1" },
+	{ JAH_RADIO, "FEA_FM2" },
+	{ RISE_FM, "FEA_FM3" },
+	{ LIPS_106, "FEA_FM4" },
+	{ GAME_FM, "FEA_FM5" },
+	{ MSX_FM, "FEA_FM6" },
+	{ FLASHBACK, "FEA_FM7" },
+	{ CHATTERBOX, "FEA_FM8" },
+};
+
 static bool
 FindStationName(int8 pRetune, wchar *&string, wchar *&pCurrentStation)
 {
+	for(const tStationName &row : aStationNames)
+		if(row.station == pRetune) {
+			string = TheText.Get(row.name);
+			return true;
+		}
+
 	switch(pRetune) {
-	case HEAD_RADIO: string = TheText.Get("FEA_FM0"); break;
-	case DOUBLE_CLEF: string = TheText.Get("FEA_FM1"); break;
-	case JAH_RADIO: string = TheText.Get("FEA_FM2"); break;
-	case RISE_FM: string = TheText.Get("FEA_FM3"); break;
-	case LIPS_106: string = TheText.Get("FEA_FM4"); break;
-	case GAME_FM: string = TheText.Get("FEA_FM5"); break;
-	case MSX_FM: string = TheText.Get("FEA_FM6"); break;
-	case FLASHBACK: string = TheText.Get("FEA_FM7"); break;
-	case CHATTERBOX: string = TheText.Get("FEA_FM8"); break;
 	case USERTRACK:
 		if (!SampleManager.IsMP3RadioChannelAvailable())
 			return false;
