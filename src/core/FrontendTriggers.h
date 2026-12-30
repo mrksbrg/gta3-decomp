@@ -935,18 +935,24 @@ TriggerSave_DeleteGameDeleteGameSelect(CMenuMultiChoiceTwoLinesTriggered *widget
 	}
 }
 
+static void
+OpenPageOfSaves(CMenuPage *page)
+{
+	pMenuSave = page;
+	pMenuSave->ActivatePage();
+	
+	gErrorSampleTriggered  = false;
+	bMemoryCardSpecialZone = true;
+	bIgnoreTriangleButton  = true;
+}
+
 void
 TriggerSave_DeleteGameSelect(CMenuMultiChoiceTriggered *widget)
 {	
 	FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 	FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
 	
-	pMenuSave = &MenuPage_SaveDeleteGame;
-	pMenuSave->ActivatePage();
-	
-	gErrorSampleTriggered  = false;
-	bMemoryCardSpecialZone = true;
-	bIgnoreTriangleButton  = true;
+	OpenPageOfSaves(&MenuPage_SaveDeleteGame);
 }
 
 static void
@@ -1060,12 +1066,7 @@ TriggerSave_LoadGameSelect(CMenuMultiChoiceTriggered *widget)
 	FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
 	FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 	
-	pMenuSave = &MenuPage_SaveLoadGame;
-	pMenuSave->ActivatePage();
-	
-	gErrorSampleTriggered  = false;
-	bMemoryCardSpecialZone = true;
-	bIgnoreTriangleButton  = true;
+	OpenPageOfSaves(&MenuPage_SaveLoadGame);
 }
 
 void
