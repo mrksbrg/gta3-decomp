@@ -217,21 +217,14 @@ IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver
 	switch (weaponType) {
 	case WEAPONTYPE_UNARMED:
 	case WEAPONTYPE_BASEBALLBAT:
-		if (vehicle->bMeleeProof)
-			return true;
-		break;
+		return vehicle->bMeleeProof;
 	case WEAPONTYPE_FLAMETHROWER:
-		if (vehicle->bFireProof)
-			return true;
-		break;
+		return vehicle->bFireProof;
 	case WEAPONTYPE_RAMMEDBYCAR:
-		if (vehicle->bCollisionProof)
-			return true;
-		break;
+		return vehicle->bCollisionProof;
 	default:
 		return IsProofAgainstBullets(vehicle, weaponType, bFrightensDriver);
 	}
-	return false;
 }
 
 static void
