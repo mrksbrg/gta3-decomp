@@ -164,7 +164,7 @@ IsRammedPlayerPed(CVehicle* pVehicle, CEntity* pOtherEntity)
 	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerPed();
 }
 
-void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, const CWeavingAngles& angles)
 {
 	if (IsRammedPlayerPed(pVehicle, pOtherEntity))
 		return;
@@ -173,7 +173,7 @@ void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAn
 	float angleBetweenVehicleAndPed = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
 	float distance = vecDiff.Magnitude();
 	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + PED_WIDTH_TO_WEAVE) / distance;
-	WidenWeaveAngles(angleBetweenVehicleAndPed, lengthToEvade, pAngleToWeaveLeft, pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicleAndPed, lengthToEvade, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 }
 
 static bool

@@ -56,7 +56,7 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, con
 			Abs(pPed->GetPosition().z - pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pPed->m_pCurSurface != pVehicle)
-			WeaveForPed(pPed, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+			WeaveForPed(pPed, pVehicle, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 	}
 
 }

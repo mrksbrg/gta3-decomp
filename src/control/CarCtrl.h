@@ -141,7 +141,7 @@ public:
 	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
 	static void WeaveForOtherCar(CEntity*, CVehicle*, const CWeavingAngles&);
 	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, const CWeavingArea&, const CWeavingAngles&);
-	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
+	static void WeaveForPed(CEntity*, CVehicle*, const CWeavingAngles&);
 	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, const CWeavingBounds&, const CWeavingAngles&);
 	static void WeaveForObject(CEntity*, CVehicle*, float*, float*);
 #ifdef FIX_PATHFIND_BUG
