@@ -828,3 +828,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,G,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: DriveThroughPuddles is new; CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new
+2026-12-30,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,

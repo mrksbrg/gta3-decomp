@@ -137,6 +137,13 @@ FloatOrSink(CAutomobile *car, float impulseRatio)
 		car->bIsInWater = false;
 }
 
+static void
+LimitFall(CAutomobile *car)
+{
+	if(car->m_vecMoveSpeed.z < -0.2f)
+		car->m_vecMoveSpeed.z = -0.2f;
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -165,8 +172,7 @@ CAutomobile::ProcessBuoyancy(void)
 
 			nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
 			nGenerateWaterCircles = CTimer::GetTimeInMilliseconds() + 60;
-			if(m_vecMoveSpeed.z < -0.2f)
-				m_vecMoveSpeed.z = -0.2f;
+			LimitFall(this);
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_WATER_FALL, 0.0f);
 		}
 
