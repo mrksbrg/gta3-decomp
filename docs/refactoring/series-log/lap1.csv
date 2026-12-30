@@ -320,3 +320,4 @@ lap1-314,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 14:07,334
 lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,6,2026-12-30 14:25,a792c4258f,8.54,undone
 lap1-316,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 16:08,3bb7d38916,7.78,6,2026-12-30 16:28,7a097cfd22,8.51,kept
 lap1-317,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:15,89eadd7bc7,9.38,0,2026-12-30 18:16,769006a369,9.38,undone
+lap1-318,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:21,3f6433b795,9.38,,,,,open
