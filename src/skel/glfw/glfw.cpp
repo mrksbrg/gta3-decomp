@@ -403,6 +403,28 @@ static void _psHandleVibration() {}
 /*
  *****************************************************************************
  */
+#ifdef _WIN32
+static void
+FindWindowsNTVersion(const OSVERSIONINFO &verInfo)
+{
+	if ( verInfo.dwMajorVersion == 4 )
+	{
+		debug("Operating System is WinNT\n");
+		_dwOperatingSystemVersion = OS_WINNT;
+	}
+	else if ( verInfo.dwMajorVersion == 5 )
+	{
+		debug("Operating System is Win2000\n");
+		_dwOperatingSystemVersion = OS_WIN2000;
+	}
+	else if ( verInfo.dwMajorVersion > 5 )
+	{
+		debug("Operating System is WinXP or greater\n");
+		_dwOperatingSystemVersion = OS_WINXP;
+	}
+}
+#endif
+
 static void
 FindOperatingSystem(void)
 {
@@ -416,21 +438,7 @@ FindOperatingSystem(void)
 
 	if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
 	{
-		if ( verInfo.dwMajorVersion == 4 )
-		{
-			debug("Operating System is WinNT\n");
-			_dwOperatingSystemVersion = OS_WINNT;
-		}
-		else if ( verInfo.dwMajorVersion == 5 )
-		{
-			debug("Operating System is Win2000\n");
-			_dwOperatingSystemVersion = OS_WIN2000;
-		}
-		else if ( verInfo.dwMajorVersion > 5 )
-		{
-			debug("Operating System is WinXP or greater\n");
-			_dwOperatingSystemVersion = OS_WINXP;
-		}
+		FindWindowsNTVersion(verInfo);
 	}
 	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
 	{
