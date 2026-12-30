@@ -25,6 +25,12 @@ struct SuspensionMove
 	float limitDiff;
 };
 
+struct WheelLengths
+{
+	float springLength;
+	float lineLength;
+};
+
 void CreakWhenMoved(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio);
 float GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel);
 void GrowForLowWheels(CColModel *colModel, float minz);
@@ -38,7 +44,7 @@ void ReactToBumps(CAutomobile *car, bool &setPrevRatio);
 void ReadSuspensionStick(float *suspChange);
 void RiseFurther(CAutomobile *car);
 void SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, const SuspensionLengths &lengths);
-void SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineLength);
+void SetSuspensionLength(CAutomobile *car, int wheel, const WheelLengths &lengths);
 void StartRaisedOrLowered(CAutomobile *car, float &normalUpperLimit, float &normalSpringLength, float normalLowerLimit);
 void SwitchHeight(CAutomobile *car);
 void TakeNormalColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColModel, CColModel *specialColModel);

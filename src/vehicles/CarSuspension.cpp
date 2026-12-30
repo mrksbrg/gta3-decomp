@@ -236,10 +236,10 @@ HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, const WheelB
 }
 
 void
-SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineLength)
+SetSuspensionLength(CAutomobile *car, int wheel, const WheelLengths &lengths)
 {
-	car->m_aSuspensionSpringLength[wheel] = springLength;
-	car->m_aSuspensionLineLength[wheel] = lineLength;
+	car->m_aSuspensionSpringLength[wheel] = lengths.springLength;
+	car->m_aSuspensionLineLength[wheel] = lengths.lineLength;
 }
 
 void
@@ -262,7 +262,7 @@ SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, co
 		wheelPositions[i] = GetWheelHeight(car, colModel, i);
 		mi->GetWheelPosn(i, pos);
 		PlaceWheelLine(colModel->lines[i], pos, lengths.upperLimit, lengths.lineLength);
-		SetSuspensionLength(car, i, lengths.springLength, lengths.lineLength);
+		SetSuspensionLength(car, i, { lengths.springLength, lengths.lineLength });
 
 		KeepWheelAtHeight(car, colModel, i, wheelPositions[i]);
 	}
@@ -316,7 +316,7 @@ RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
 		range.mi->GetWheelPosn(i, pos);
 		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
-		SetSuspensionLength(car, i, springLength, lineLength);
+		SetSuspensionLength(car, i, { springLength, lineLength });
 
 		HoldWheelOnGround(car, range.colModel, i, { wheelPositions[i], oldZ });
 	}
@@ -340,7 +340,7 @@ LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
 		range.mi->GetWheelPosn(i, pos);
 		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
-		SetSuspensionLength(car, i, springLength, lineLength);
+		SetSuspensionLength(car, i, { springLength, lineLength });
 
 		KeepWheelAtHeight(car, range.colModel, i, wheelPositions[i]);
 	}
