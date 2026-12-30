@@ -2062,14 +2062,20 @@ ChangePageInTime(CMenuManager *menu)
 	}
 }
 
+static bool
+IsStartPressed(CMenuManager *menu)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetStartJustDown() || (menu->m_pageState == PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown());
+#else
+	return CPad::GetPad(0)->GetStartJustDown();
+#endif
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
-#ifdef GTA_PC
-	bool bIsStartPressed = CPad::GetPad(0)->GetStartJustDown() || (m_pageState == PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown());
-#else
-	bool bIsStartPressed = CPad::GetPad(0)->GetStartJustDown();
-#endif
+	bool bIsStartPressed = IsStartPressed(this);
 	bool bIsCreditsOrDraw      = CCredits::AreCreditsDone() || m_bMenuActive;
 	bool bIsDemoOrDraw         = m_bMenuActive || CGame::bDemoMode;
 
