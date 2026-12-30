@@ -1,6 +1,8 @@
 # Results of the checks of lane lap2
 
-**WAIT WITH SOME STEPS** (2026-12-30 13:20). `logic.py` has a gap: it accepts a step that loses, moves or misdirects a write such as `last = now;` if `last` is a `static` variable inside the function or a reference parameter. Its value counts after the function ends, but the check takes it for a local that nobody reads any more. **A step that touches a line which writes such a variable, and rests on `logic.py` (also through `everybranch.py`), waits** until the repaired commit is named here. All other steps can go on. The repair is written; all kept steps are being judged again with it.
+**GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
+
+**NINE WIDER CHECKS ARE COMING.** The owner allowed them on 2026-12-30 (`what-is-left.md`, the first nine). Each is off until a line here names its commit.
 
 **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `step.py` now refuses such a step unless `drawn.py` shows the old order in the compiled code. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 

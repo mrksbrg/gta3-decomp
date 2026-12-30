@@ -678,6 +678,17 @@ def newly_handled(before, after, name, rel, tip, whole):
     return not all(there) or bool(handled(new, name, safe) - handled(old, name, safe))
 
 
+def lasting(function):
+    """The variables of a function whose value counts when it is over: `static` ones for its next call, references for whoever gave
+    them. A plain `last = now;` to one of them is no mere copy, which the comparison only follows: it has to stand in both texts, at
+    the same place and for the same variable."""
+    out = set(function.refs)
+    for s in statements_in(function.body):
+        if s[0] == "do" and s[1][:1] == ["static"]:
+            out |= set([x for x in s[1] if local(x)][:1])
+    return frozenset(out)
+
+
 def sets_it(t, x):
     return any(y == x and t[i + 1:i + 2] == ["="] for i, y in enumerate(t))
 
@@ -695,8 +706,25 @@ class Graph:
         self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
         self.nodes, self.refs, self.taken, self.free, self.marked = [], set(function.refs), [], arrays, []  # free: see early.reads()
         self.returns = set()
+        self.lasting = set()  # see lasting()
         self.given = [p[0] for p in function.parameters if p[0]]
         self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: self.node("return", v)), (function.name,))
+        self.kept_places = self.addresses()
+        for n in self.nodes:  # `v = now;` after `Keep(&v)`: whoever holds the address reads it
+            if n.kind == "copy" and n.t[0] in self.kept_places:
+                n.kind, n.t = "do", (n.t[0], "=", n.t[1])
+
+    def addresses(self):
+        """The local variables, and parameters by value, that something else can reach: `&v`, and `int &r = v;`"""
+        out, own = set(), self.refs - set(self.given)
+        for n in self.nodes:
+            t = n.t
+            if len(t) > 2 and t[0] in own and t[1] == "=":
+                out |= {x for x in t[2:] if local(x)}
+            for i, x in enumerate(t[:-1]):
+                if x == "&" and local(t[i + 1]) and not masks(t, i) and list(t[i + 2:i + 3]) not in (["->"], ["["]):
+                    out.add(t[i + 1])
+        return out - self.lasting
 
     def node(self, *a):
         self.size += 1
@@ -719,6 +747,7 @@ class Graph:
     def body(self, function, give, stack):
         labels = collections.defaultdict(lambda: Node("pass"))
         self.steady |= self.only_set(function)
+        self.lasting |= lasting(function)
         return self.sequence(function.body, give([]), None, None, give, labels, stack)
 
     def sequence(self, statements, after, leave, again, give, labels, stack, cases=None):
@@ -968,7 +997,7 @@ class Graph:
         return self.kept and len(t) == 1 and local(t[0]) and self.types.get(t[0]) == "bool"
 
     def set(self, name, t, rest):
-        if len(t) == 1 and "#" in t[0] and t[0][0] not in "\"'" and self.types.get(t[0]) == self.types.get(name):
+        if name not in self.lasting and len(t) == 1 and "#" in t[0] and t[0][0] not in "\"'" and self.types.get(t[0]) == self.types.get(name):
             what = None
             if t[0] in self.shared:
                 # `then = now;` with a reference `now`: it is read here, and what changes it afterwards leaves `then` alone, as with an argument
@@ -1352,6 +1381,7 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
     can become a pair at their first use, such as `CVector v; Get(v);`. `ways` gets (old node, new node,
     the marks on the way to each) for every way, also to a pair that was seen before. `begin`: see begins_with().
     `renews`: see filled(); such a variable is a new one from there on."""
+    known, wrote = set(), set()  # (old, new): variables with their address taken at the same place, and set at the same place
     todo, seen = [(a.first, b.first, frozenset(pairs), frozenset([(0, x) for x in a.given] + [(1, x) for x in b.given]))], set()
     reads = living(a.first), living(b.first)
 
@@ -1393,6 +1423,8 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
             if local(x) != local(y) or not local(x) and x != y and not (x in TRUE and y in TRUE or x in FALSE and y in FALSE):
                 return None
             if local(x) and not (put_in and i == 0):
+                if x in a.kept_places and y in b.kept_places and (s[i - 1:i] == ("&",) or put_in and s[0] in a.refs):
+                    known.add((x, y))
                 if a.types.get(x) == b.types.get(y) and renews(s, i, a.types.get(x) or "") and renews(t, i, b.types.get(y) or ""):
                     renewed.add((x, y))
                     continue
@@ -1408,6 +1440,10 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
         if put_in:
             if a.types.get(s[0]) != b.types.get(t[0]):
                 return None
+            if (s[0] in a.lasting or t[0] in b.lasting) and not (s[0] in a.lasting and t[0] in b.lasting and ((s[0], t[0]) in pairs or s[0].split("#")[0] == t[0].split("#")[0])):
+                return None  # the value goes to another variable, and somebody reads it after this function
+            if s[0] in a.kept_places or t[0] in b.kept_places:
+                wrote.add((s[0], t[0]))
             both = {p for p in both if p[0] != s[0] and p[1] != t[0]} | {(s[0], t[0])}
         return frozenset(both)
     while todo:
@@ -1437,6 +1473,9 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
             todo += [(m.next[k], n.next[k], then, held) for k in m.next]
         elif m.kind != "return":
             todo += [(x, y, then, held) for x, y in zip(m.next, n.next)]
+    for x, y in sorted(wrote - known):  # somebody holds the address of one of the two, but of another variable on the other side
+        if any(p[0] == x or p[1] == y for p in known):
+            return "do %s =" % x.split("#")[0], "do %s =, and the address of another one is taken" % y.split("#")[0]
     return None
 
 
