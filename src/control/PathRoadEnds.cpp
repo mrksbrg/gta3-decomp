@@ -5,18 +5,25 @@
 
 extern int32 TempListLength;
 
-static void
-CopyNumberOfLanes(CPathFind *paths, int from, int to, int node)
+// two links of a road that get the same lanes
+struct CLinkPair
 {
-	if(paths->m_carPathLinks[from].pathNodeIndex == node){
+	int from;
+	int to;
+};
+
+static void
+CopyNumberOfLanes(CPathFind *paths, const CLinkPair &links, int node)
+{
+	if(paths->m_carPathLinks[links.from].pathNodeIndex == node){
 		// why switch left and right here?
-		paths->m_carPathLinks[to].numLeftLanes = paths->m_carPathLinks[from].numRightLanes;
-		paths->m_carPathLinks[to].numRightLanes = paths->m_carPathLinks[from].numLeftLanes;
+		paths->m_carPathLinks[links.to].numLeftLanes = paths->m_carPathLinks[links.from].numRightLanes;
+		paths->m_carPathLinks[links.to].numRightLanes = paths->m_carPathLinks[links.from].numLeftLanes;
 	}else{
-		paths->m_carPathLinks[to].numLeftLanes = paths->m_carPathLinks[from].numLeftLanes;
-		paths->m_carPathLinks[to].numRightLanes = paths->m_carPathLinks[from].numRightLanes;
+		paths->m_carPathLinks[links.to].numLeftLanes = paths->m_carPathLinks[links.from].numLeftLanes;
+		paths->m_carPathLinks[links.to].numRightLanes = paths->m_carPathLinks[links.from].numRightLanes;
 	}
-	paths->m_carPathLinks[to].pathNodeIndex = node;
+	paths->m_carPathLinks[links.to].pathNodeIndex = node;
 }
 
 static void
@@ -75,11 +82,11 @@ SpreadLanesAcrossNode(CPathFind *paths, int i, int &done)
 	if(HasUnknownLanes(paths, l1) &&
 	   !HasUnknownLanes(paths, l2)){
 		done = 0;
-		CopyNumberOfLanes(paths, l2, l1, i);
+		CopyNumberOfLanes(paths, { l2, l1 }, i);
 	}else if(!HasUnknownLanes(paths, l1) &&
 	         HasUnknownLanes(paths, l2)){
 		done = 0;
-		CopyNumberOfLanes(paths, l1, l2, i);
+		CopyNumberOfLanes(paths, { l1, l2 }, i);
 	}else if(HasUnknownLanes(paths, l1) &&
 	         HasUnknownLanes(paths, l2))
 		done = 0;
