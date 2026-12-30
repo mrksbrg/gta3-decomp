@@ -492,4 +492,4 @@ mac-490,src/vehicles/CarHydraulics.cpp,smell Complex Method,2026-12-30 21:06,f7e
 mac-491,src/vehicles/Transmission.cpp,smell Complex Method,2026-12-30 21:09,10107ec09c,9.16,0,2026-12-30 21:09,3039fc9644,9.16,undone
 mac-492,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:10,a2512230fe,9.53,0,2026-12-30 21:10,346b978a85,9.53,undone
 mac-493,src/vehicles/VehiclePhysics.cpp,smell Excess Number of Function Arguments,2026-12-30 21:10,3af36a222a,9.38,0,2026-12-30 21:10,f8eccdc1b2,9.38,undone
-mac-494,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:11,2fd2c09179,9.68,,,,,open
+mac-494,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:11,2fd2c09179,9.68,2,2026-12-30 21:13,97ca4c20ec,9.68,undone
