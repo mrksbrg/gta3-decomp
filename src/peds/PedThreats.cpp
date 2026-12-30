@@ -358,6 +358,17 @@ FindEntityOfEvent(int event)
 	return actualEntity;
 }
 
+static void
+RememberEntityOfExplosion(CPed *ped, CEntity *actualEntity)
+{
+	if (actualEntity) {
+		ped->m_pEventEntity = actualEntity;
+		ped->m_pEventEntity->RegisterReference((CEntity **) &ped->m_pEventEntity);
+		ped->bGonnaInvestigateEvent = true;
+	} else
+		ped->bGonnaInvestigateEvent = false;
+}
+
 bool
 CPed::CheckForExplosions(CVector2D &area)
 {
@@ -367,12 +378,7 @@ CPed::CheckForExplosions(CVector2D &area)
 		area.y = gaEvent[event].posn.y;
 		CEntity *actualEntity = FindEntityOfEvent(event);
 
-		if (actualEntity) {
-			m_pEventEntity = actualEntity;
-			m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
-			bGonnaInvestigateEvent = true;
-		} else
-			bGonnaInvestigateEvent = false;
+		RememberEntityOfExplosion(this, actualEntity);
 
 		CEventList::ClearEvent(event);
 		return true;
