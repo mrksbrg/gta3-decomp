@@ -181,17 +181,23 @@ IsLeftPressed(void)
 #endif
 }
 
+static bool
+IsRightPressed(void)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetDPadRightJustDown() || CPad::GetPad(0)->GetRightJustDown();
+#else
+	return CPad::GetPad(0)->GetDPadRightJustDown();
+#endif
+}
+
 static void
 ReadLeftAndRightPressed(CMenuManager *menu)
 {
 	if ( IsLeftPressed() )
 		menu->ProcessDPadLeftJustDown();
 
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadRightJustDown() || CPad::GetPad(0)->GetRightJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-#endif
+	if ( IsRightPressed() )
 		menu->ProcessDPadRightJustDown();
 }
 
