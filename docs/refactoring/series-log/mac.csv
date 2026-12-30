@@ -360,4 +360,4 @@ mac-358,src/control/PickupObject.cpp,function MarkObjectForSale,2026-12-30 11:15
 mac-359,src/control/GaragesControl.cpp,function CGarage::PlayerArrestedOrDied,2026-12-30 11:16,3c2bb5333e,9.26,2,2026-12-30 11:17,924082fb3e,9.68,kept
 mac-360,src/control/GaragesSetup.cpp,function CGarages::AddOne,2026-12-30 11:18,3af7ad3a54,9.31,3,2026-12-30 11:20,f39ccbd196,10.0,kept
 mac-361,src/core/CameraObbe.cpp,function CCamera::TryToStartNewCamMode,2026-12-30 11:20,9ec006bce2,9.41,3,2026-12-30 11:22,398215cd89,10.0,kept
-mac-362,src/core/CameraTransition.cpp,function PrepareCamForMode,2026-12-30 11:23,0296f87dfe,9.5,,,,,open
+mac-362,src/core/CameraTransition.cpp,function PrepareCamForMode,2026-12-30 11:23,0296f87dfe,9.5,3,2026-12-30 11:24,06254ace8d,10.0,kept
