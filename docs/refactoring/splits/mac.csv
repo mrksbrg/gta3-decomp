@@ -376,3 +376,4 @@ src/control/ScriptDebugCommands.h,src/control/ScriptDebug.cpp,998fa43ad7
 src/core/PadCheatsKeyboard.cpp,src/core/PadCheats.cpp,34cb37b5e3
 src/save/GenericGameStorageFix.cpp,src/save/GenericGameStorage.cpp,99dae072c4
 src/core/RadarMapClipLine.cpp,src/core/RadarMapClip.cpp,1ab872c958
+src/skel/crossplatformFiles.cpp,src/skel/crossplatform.cpp,cc52d57bde
