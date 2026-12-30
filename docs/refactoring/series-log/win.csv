@@ -231,3 +231,4 @@ win-458,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndSaveZone,20
 win-500,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 05:07,680688d330,8.61,0,2026-12-30 05:09,74dbb257ab,8.61,undone
 win-530,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 05:11,b3a9ea8a29,8.85,6,2026-12-30 05:39,358a9fb14c,9.23,kept
 win-531,src/save/MemoryCardLoad.cpp,function CMemoryCard::LoadSavedGame,2026-12-30 05:40,9d96b90ed9,9.31,4,2026-12-30 05:55,ba60f6ee5a,9.56,kept
+win-532,src/save/MemoryCardFiles.cpp,smell Complex Method,2026-12-30 05:56,92c3052bcd,9.2,,,,,open
