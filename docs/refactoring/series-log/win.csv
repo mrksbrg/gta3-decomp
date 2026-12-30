@@ -273,3 +273,4 @@ win-689,src/control/CarCtrlSteer.cpp,smell Primitive Obsession,2026-12-30 14:49,
 win-710,src/core/Timer.cpp,smell Complex Method,2026-12-30 16:31,8e25ca8a13,9.24,3,2026-12-30 16:34,16cb03c4df,9.24,undone
 win-720,src/skel/win/win.cpp,smell Large Method,2026-12-30 17:45,19609ffb73,5.74,2,2026-12-30 18:03,d0627ea73d,5.81,kept
 win-721,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 18:05,0ae41cfec6,6.59,0,2026-12-30 18:05,11e2889c5e,6.59,undone
+win-722,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 18:12,59a7d00bbb,6.59,4,2026-12-30 18:22,4ba142ff45,7.87,kept
