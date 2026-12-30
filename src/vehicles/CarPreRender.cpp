@@ -463,16 +463,22 @@ ShowSirenOrSign(CAutomobile *car)
 }
 
 static void
-SmokeFromWheels(CAutomobile *car, float fwdSpeed)
+SmokeFromToyWheels(CAutomobile *car)
 {
 	int i;
 
+	for(i = 0; i < 4; i++){
+		SmokeFromToyWheel(car, i);
+	}
+}
+
+static void
+SmokeFromWheels(CAutomobile *car, float fwdSpeed)
+{
 	if(car->GetModelIndex() == MI_DODO){
 		; // nothing
 	}else if(car->GetModelIndex() == MI_RCBANDIT){
-		for(i = 0; i < 4; i++){
-			SmokeFromToyWheel(car, i);
-		}
+		SmokeFromToyWheels(car);
 	}else{
 		if(car->GetStatus() == STATUS_SIMPLE){
 			PlaceWheelsOfSimpleCar(car);
