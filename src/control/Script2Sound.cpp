@@ -21,10 +21,10 @@ CreateAudioScriptObject(void)
 	return obj;
 }
 
-int8 CRunningScript::AddOneOffSound()
+static int8
+PlayScriptSound(int32 sound)
 {
-	CollectParameters(&m_nIp, 4);
-	switch (ScriptParams[3]) {
+	switch (sound) {
 	case SCRIPT_SOUND_EVIDENCE_PICKUP:
 		DMAudio.PlayFrontEndSound(SOUND_EVIDENCE_PICKUP, 0);
 		return 0;
@@ -58,4 +58,10 @@ int8 CRunningScript::AddOneOffSound()
 	obj->AudioEntity = AEHANDLE_NONE;
 	DMAudio.CreateOneShotScriptObject(obj);
 	return 0;
+}
+
+int8 CRunningScript::AddOneOffSound()
+{
+	CollectParameters(&m_nIp, 4);
+	return PlayScriptSound(ScriptParams[3]);
 }
