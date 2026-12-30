@@ -2704,22 +2704,28 @@ void CapturePad(RwInt32 padID)
 	return;
 }
 
+static void
+ConnectJoystick(int jid)
+{
+	if (PSGLOBAL(joy1id) == -1) {
+		PSGLOBAL(joy1id) = jid;
+#ifdef DETECT_JOYSTICK_MENU
+		strcpy(gSelectedJoystickName, glfwGetJoystickName(jid));
+#endif
+		// This is behind LOAD_INI_SETTINGS, because otherwise the Init call below will destroy/overwrite your bindings.
+#ifdef LOAD_INI_SETTINGS
+		int count;
+		glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
+		ControlsManager.InitDefaultControlConfigJoyPad(count);
+#endif
+	} else if (PSGLOBAL(joy2id) == -1)
+		PSGLOBAL(joy2id) = jid;
+}
+
 void joysChangeCB(int jid, int event)
 {
 	if (event == GLFW_CONNECTED && !IsThisJoystickBlacklisted(jid)) {
-		if (PSGLOBAL(joy1id) == -1) {
-			PSGLOBAL(joy1id) = jid;
-#ifdef DETECT_JOYSTICK_MENU
-			strcpy(gSelectedJoystickName, glfwGetJoystickName(jid));
-#endif
-			// This is behind LOAD_INI_SETTINGS, because otherwise the Init call below will destroy/overwrite your bindings.
-#ifdef LOAD_INI_SETTINGS
-			int count;
-			glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
-			ControlsManager.InitDefaultControlConfigJoyPad(count);
-#endif
-		} else if (PSGLOBAL(joy2id) == -1)
-			PSGLOBAL(joy2id) = jid;
+		ConnectJoystick(jid);
 
 	} else if (event == GLFW_DISCONNECTED) {
 		if (PSGLOBAL(joy1id) == jid) {
