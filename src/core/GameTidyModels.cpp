@@ -197,19 +197,19 @@ static bool
 MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
 {
 	RwObject *rwobj = modelInfo->GetRwObject();
-	if(rwobj){
-		if(RwObjectGetType(rwobj) == rpATOMIC)
-			if(MoveAtomicMemory((RpAtomic*)rwobj, onlyone))
-				return true;
-		if(RwObjectGetType(rwobj) == rpCLUMP){
-			bool ret = false;
-			if(onlyone)
-				RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, &ret);
-			else
-				RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, nil);
-			if(ret)
-				return true;
-		}
+	if(!rwobj)
+		return false;
+	if(RwObjectGetType(rwobj) == rpATOMIC)
+		if(MoveAtomicMemory((RpAtomic*)rwobj, onlyone))
+			return true;
+	if(RwObjectGetType(rwobj) == rpCLUMP){
+		bool ret = false;
+		if(onlyone)
+			RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, &ret);
+		else
+			RpClumpForAllAtomics((RpClump*)rwobj, MoveAtomicMemoryCB, nil);
+		if(ret)
+			return true;
 	}
 	return false;
 }
