@@ -138,6 +138,30 @@ IsNameOfSlot(const char *entryname, int32 slot)
 	return !strncmp(slotname, entryname, 1);
 }
 
+static void
+ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
+{
+	char *entryname = (char *)card->Cards[cardID].table[entry].EntryName;
+	
+	bool bFound = false;
+#if defined(PS2)
+	for ( int32 i = 7; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ )
+#else
+	for ( int32 i = 0; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ )
+#endif
+	{
+		if ( IsNameOfSlot(entryname, slot) )
+		{
+			bFound = true;
+
+			card->Slots[slot] = CMemoryCard::SLOT_PRESENT;							
+			AsciiToUnicode(entryname, card->SlotFileName[slot]);
+			
+			SetSaveDate(card, slot, entry);
+		}
+	}
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -177,25 +201,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 #endif
 					TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
 				{
-					char *entryname = (char *)Cards[cardID].table[entry].EntryName;
-					
-					bool bFound = false;
-#if defined(PS2)
-					for ( int32 i = 7; i < ARRAY_SIZE(Cards[cardID].table) && !bFound; i++ )
-#else
-					for ( int32 i = 0; i < ARRAY_SIZE(Cards[cardID].table) && !bFound; i++ )
-#endif
-					{
-						if ( IsNameOfSlot(entryname, slot) )
-						{
-							bFound = true;
-
-							Slots[slot] = SLOT_PRESENT;							
-							AsciiToUnicode(entryname, SlotFileName[slot]);
-							
-							SetSaveDate(this, slot, entry);
-						}
-					}
+					ShowSaveInSlot(this, cardID, slot, entry);
 				}
 				else
 				{
