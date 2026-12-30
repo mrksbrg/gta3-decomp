@@ -222,6 +222,36 @@ SelectOption(CMenuManager *menu)
 	}
 }
 
+static void
+PressCrossOnPage(CMenuManager *menu)
+{
+	if ( menu->m_currentPage != PAGE_STATS && menu->m_currentPage != PAGE_BRIEFS)
+	{
+		switch ( menu->m_pageState )
+		{
+			case PAGESTATE_NORMAL:
+			{
+				EnterPage(menu);
+				break;
+			}
+
+			case PAGESTATE_HIGHLIGHTED:
+			{
+				SelectControl(menu);
+				break;
+			}
+
+			case PAGESTATE_SELECTED:
+			{
+				SelectOption(menu);
+
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+				break;
+			}
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadCrossJustDown(void)
 {
@@ -234,31 +264,7 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 	}
 	else
 	{
-		if ( m_currentPage != PAGE_STATS && m_currentPage != PAGE_BRIEFS)
-		{
-			switch ( m_pageState )
-			{
-				case PAGESTATE_NORMAL:
-				{
-					EnterPage(this);
-					break;
-				}
-
-				case PAGESTATE_HIGHLIGHTED:
-				{
-					SelectControl(this);
-					break;
-				}
-
-				case PAGESTATE_SELECTED:
-				{
-					SelectOption(this);
-
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-					break;
-				}
-			}
-		}
+		PressCrossOnPage(this);
 	}
 }
 

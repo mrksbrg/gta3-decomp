@@ -1247,6 +1247,114 @@ ShowRating(void)
 	MenuStats_2.AddText(pStatLine, MenuStats_1.m_width, 0.0f, CRIM_RATING_TEXT_COLOR, 1);
 }
 
+static void
+ShowProgress(void)
+{
+	#define STAT_HEADER(str) do { MenuStats_1.AddTextLine(TheText.Get(str), nil); } while(0)
+	#define STAT_PARAM(str) do { MenuStats_1.AddTextLine(nil, TheText.Get(str)); } while(0)
+	#define STAT_LINE(str, left, isFloat, right) do { MenuStats_1.AddTextLine(TheText.Get(str), PrintStatLine(str, left, isFloat, right)); } while(0)
+
+	int32 nTemp;
+
+	STAT_HEADER("PL_STAT");
+
+	int32 percentCompleted = (CStats::TotalProgressInGame == 0 ? 0 : CStats::ProgressMade * 100.0f / (CGame::nastyGame ? CStats::TotalProgressInGame : CStats::TotalProgressInGame - 1));
+	percentCompleted = Min(percentCompleted, 100);
+
+	STAT_LINE("PER_COM", &percentCompleted,       0, nil);
+
+	STAT_LINE("NMISON",  &CStats::MissionsGiven,  0, nil);
+
+	STAT_LINE("FEST_MP", &CStats::MissionsPassed, 0, &CStats::TotalNumberMissions);
+
+	if ( CGame::nastyGame )
+		STAT_LINE("FEST_RP", &CStats::NumberKillFrenziesPassed, 0, &CStats::TotalNumberKillFrenzies);
+
+	CPlayerInfo &player = CWorld::Players[CWorld::PlayerInFocus];
+	float packagesPercent = 0.0f;
+	if (player.m_nTotalPackages != 0)
+		packagesPercent = player.m_nCollectedPackages * 100.0f / player.m_nTotalPackages;
+	int32 nPackagesPercent = packagesPercent;
+	nTemp = 100;
+
+	STAT_LINE("PERPIC", &nPackagesPercent,       0, &nTemp);
+
+	STAT_LINE("NOUNIF", &CStats::NumberOfUniqueJumpsFound, 0, &CStats::TotalNumberOfUniqueJumps);
+
+	STAT_LINE("DAYSPS", &CStats::DaysPassed, 0, nil);
+}
+
+static void
+ShowTimesAndRecords(void)
+{
+	if (CStats::ElBurroTime > 0)
+		STAT_LINE("ELBURRO", &CStats::ElBurroTime, 0, nil);
+
+	if (CStats::Record4x4One > 0)
+		STAT_LINE("FEST_R1", &CStats::Record4x4One, 0, nil);
+
+	if (CStats::Record4x4Two > 0)
+		STAT_LINE("FEST_R2", &CStats::Record4x4Two, 0, nil);
+
+	if (CStats::Record4x4Three > 0)
+		STAT_LINE("FEST_R3", &CStats::Record4x4Three, 0, nil);
+
+	if (CStats::Record4x4Mayhem > 0)
+		STAT_LINE("FEST_RM", &CStats::Record4x4Mayhem, 0, nil);
+
+	if (CStats::LongestFlightInDodo > 0)
+		STAT_LINE("FEST_LF", &CStats::LongestFlightInDodo, 0, nil);
+
+	if (CStats::TimeTakenDefuseMission > 0)
+		STAT_LINE("FEST_BD", &CStats::TimeTakenDefuseMission, 0, nil);
+}
+
+static void
+ShowHighestScores(void)
+{
+	if (CStats::HighestScores[0] > 0)
+	{
+		STAT_HEADER("FEST_BB");
+		STAT_LINE("FEST_H0", &CStats::HighestScores[0], 0, nil);
+	}
+
+	int32 hs = 0;
+	for ( int32 i = 1; i < 5; i++ )
+		hs += CStats::HighestScores[i];
+
+	if (hs > 0)
+		STAT_HEADER("FEST_GC");
+
+	if (CStats::HighestScores[1] > 0)
+		STAT_LINE("FEST_H1", &CStats::HighestScores[1], 0, nil);
+
+	if (CStats::HighestScores[2] > 0)
+		STAT_LINE("FEST_H2", &CStats::HighestScores[2], 0, nil);
+
+	if (CStats::HighestScores[3] > 0)
+		STAT_LINE("FEST_H3", &CStats::HighestScores[3], 0, nil);
+
+	if (CStats::HighestScores[4] > 0)
+		STAT_LINE("FEST_H4", &CStats::HighestScores[4], 0, nil);
+}
+
+static void
+ShowBestStunt(void)
+{
+	switch (CStats::BestStuntJump)
+	{
+		case 1:  STAT_PARAM("INSTUN"); break;
+		case 2:  STAT_PARAM("PRINST"); break;
+		case 3:  STAT_PARAM("DBINST"); break;
+		case 4:  STAT_PARAM("DBPINS"); break;
+		case 5:  STAT_PARAM("TRINST"); break;
+		case 6:  STAT_PARAM("PRTRST"); break;
+		case 7:  STAT_PARAM("QUINST"); break;
+		case 8:  STAT_PARAM("PQUINS"); break;
+		default: STAT_PARAM("NOSTUC"); break;
+	}
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1268,38 +1376,9 @@ CMenuManager::InitialiseMenuContents(void)
 
 		nStatLinesIndex = 0;
 
-		#define STAT_HEADER(str) do { MenuStats_1.AddTextLine(TheText.Get(str), nil); } while(0)
-		#define STAT_PARAM(str) do { MenuStats_1.AddTextLine(nil, TheText.Get(str)); } while(0)
-		#define STAT_LINE(str, left, isFloat, right) do { MenuStats_1.AddTextLine(TheText.Get(str), PrintStatLine(str, left, isFloat, right)); } while(0)
-
 		int32 nTemp;
 
-		STAT_HEADER("PL_STAT");
-
-		int32 percentCompleted = (CStats::TotalProgressInGame == 0 ? 0 : CStats::ProgressMade * 100.0f / (CGame::nastyGame ? CStats::TotalProgressInGame : CStats::TotalProgressInGame - 1));
-		percentCompleted = Min(percentCompleted, 100);
-
-		STAT_LINE("PER_COM", &percentCompleted,       0, nil);
-
-		STAT_LINE("NMISON",  &CStats::MissionsGiven,  0, nil);
-
-		STAT_LINE("FEST_MP", &CStats::MissionsPassed, 0, &CStats::TotalNumberMissions);
-
-		if ( CGame::nastyGame )
-			STAT_LINE("FEST_RP", &CStats::NumberKillFrenziesPassed, 0, &CStats::TotalNumberKillFrenzies);
-
-		CPlayerInfo &player = CWorld::Players[CWorld::PlayerInFocus];
-		float packagesPercent = 0.0f;
-		if (player.m_nTotalPackages != 0)
-			packagesPercent = player.m_nCollectedPackages * 100.0f / player.m_nTotalPackages;
-		int32 nPackagesPercent = packagesPercent;
-		nTemp = 100;
-
-		STAT_LINE("PERPIC", &nPackagesPercent,       0, &nTemp);
-
-		STAT_LINE("NOUNIF", &CStats::NumberOfUniqueJumpsFound, 0, &CStats::TotalNumberOfUniqueJumps);
-
-		STAT_LINE("DAYSPS", &CStats::DaysPassed, 0, nil);
+		ShowProgress();
 
 		if ( CGame::nastyGame )
 		{
@@ -1330,53 +1409,11 @@ CMenuManager::InitialiseMenuContents(void)
 		nTemp = (CStats::InstantHitsFiredByPlayer == 0 ? 0 : CStats::InstantHitsHitByPlayer * 100.0f / CStats::InstantHitsFiredByPlayer);
 		STAT_LINE("ACCURA", &nTemp, 0, nil);
 
-		if (CStats::ElBurroTime > 0)
-			STAT_LINE("ELBURRO", &CStats::ElBurroTime, 0, nil);
-
-		if (CStats::Record4x4One > 0)
-			STAT_LINE("FEST_R1", &CStats::Record4x4One, 0, nil);
-
-		if (CStats::Record4x4Two > 0)
-			STAT_LINE("FEST_R2", &CStats::Record4x4Two, 0, nil);
-
-		if (CStats::Record4x4Three > 0)
-			STAT_LINE("FEST_R3", &CStats::Record4x4Three, 0, nil);
-
-		if (CStats::Record4x4Mayhem > 0)
-			STAT_LINE("FEST_RM", &CStats::Record4x4Mayhem, 0, nil);
-
-		if (CStats::LongestFlightInDodo > 0)
-			STAT_LINE("FEST_LF", &CStats::LongestFlightInDodo, 0, nil);
-
-		if (CStats::TimeTakenDefuseMission > 0)
-			STAT_LINE("FEST_BD", &CStats::TimeTakenDefuseMission, 0, nil);
+		ShowTimesAndRecords();
 
 		STAT_LINE("CAR_CRU", &CStats::CarsCrushed, 0, nil);
 
-		if (CStats::HighestScores[0] > 0)
-		{
-			STAT_HEADER("FEST_BB");
-			STAT_LINE("FEST_H0", &CStats::HighestScores[0], 0, nil);
-		}
-
-		int32 hs = 0;
-		for ( int32 i = 1; i < 5; i++ )
-			hs += CStats::HighestScores[i];
-
-		if (hs > 0)
-			STAT_HEADER("FEST_GC");
-
-		if (CStats::HighestScores[1] > 0)
-			STAT_LINE("FEST_H1", &CStats::HighestScores[1], 0, nil);
-
-		if (CStats::HighestScores[2] > 0)
-			STAT_LINE("FEST_H2", &CStats::HighestScores[2], 0, nil);
-
-		if (CStats::HighestScores[3] > 0)
-			STAT_LINE("FEST_H3", &CStats::HighestScores[3], 0, nil);
-
-		if (CStats::HighestScores[4] > 0)
-			STAT_LINE("FEST_H4", &CStats::HighestScores[4], 0, nil);
+		ShowHighestScores();
 
 		STAT_LINE("FESTDFM", &CStats::DistanceTravelledOnFoot, 0, nil);	// float
 		STAT_LINE("FESTDCM", &CStats::DistanceTravelledInVehicle, 0, nil); // float
@@ -1391,18 +1428,7 @@ CMenuManager::InitialiseMenuContents(void)
 
 		STAT_HEADER("BSTSTU");
 
-		switch (CStats::BestStuntJump)
-		{
-			case 1:  STAT_PARAM("INSTUN"); break;
-			case 2:  STAT_PARAM("PRINST"); break;
-			case 3:  STAT_PARAM("DBINST"); break;
-			case 4:  STAT_PARAM("DBPINS"); break;
-			case 5:  STAT_PARAM("TRINST"); break;
-			case 6:  STAT_PARAM("PRTRST"); break;
-			case 7:  STAT_PARAM("QUINST"); break;
-			case 8:  STAT_PARAM("PQUINS"); break;
-			default: STAT_PARAM("NOSTUC"); break;
-		}
+		ShowBestStunt();
 
 		STAT_LINE("PASDRO", &CStats::PassengersDroppedOffWithTaxi, 0, nil);
 		STAT_LINE("MONTAX", &CStats::MoneyMadeWithTaxi, 0, nil);
@@ -1673,9 +1699,8 @@ CMenuManager::DrawFrontEndSaveZone(void)
 }
 
 static void
-ReadWarningInput(CMenuPage &page)
+ReadDirections(CMenuPage &page)
 {
-#ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
 		page.GoLeft();
 	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
@@ -1684,20 +1709,20 @@ ReadWarningInput(CMenuPage &page)
 		page.GoDown();
 	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
 		page.GoUp();
+}
+
+static void
+ReadWarningInput(CMenuPage &page)
+{
+#ifdef GTA_PC
+	ReadDirections(page);
 	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
 		page.SelectCurrentOptionUnderCursor();
 
 	if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
 		;
 #else
-	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-		page.GoLeft();
-	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-		page.GoRight();
-	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-		page.GoDown();
-	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-		page.GoUp();
+	ReadDirections(page);
 	if ( CPad::GetPad(0)->GetCrossJustDown() )
 		page.SelectCurrentOptionUnderCursor();
 	if ( CPad::GetPad(0)->GetCircleJustDown() )

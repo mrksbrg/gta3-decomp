@@ -204,6 +204,22 @@ ShowEntryInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	}
 }
 
+static void
+FillSlots(CMemoryCard *card, int32 cardID)
+{
+	for ( int32 slot = 0; slot < CMemoryCard::MAX_SLOTS; slot++ )
+	{
+#if defined(PS2)
+		for ( int32 entry = 7; entry < ARRAY_SIZE(card->Cards[cardID].table); entry++ )
+#else
+		for ( int32 entry = 0; entry < ARRAY_SIZE(card->Cards[cardID].table); entry++ )
+#endif
+		{
+			ShowEntryInSlot(card, cardID, slot, entry);
+		}
+	}
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -227,17 +243,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 	if ( nError != NO_ERR_SUCCESS && nError != ERR_FILETABLENOENTRY )
 		return;
 	
-	for ( int32 slot = 0; slot < MAX_SLOTS; slot++ )
-	{
-#if defined(PS2)
-		for ( int32 entry = 7; entry < ARRAY_SIZE(Cards[cardID].table); entry++ )
-#else
-		for ( int32 entry = 0; entry < ARRAY_SIZE(Cards[cardID].table); entry++ )
-#endif
-		{
-			ShowEntryInSlot(this, cardID, slot, entry);
-		}
-	}
+	FillSlots(this, cardID);
 	
 	nError = NO_ERR_SUCCESS;
 	return;
