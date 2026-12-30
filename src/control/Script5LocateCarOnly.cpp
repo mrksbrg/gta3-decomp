@@ -55,6 +55,13 @@ DecideByStopCommand(CVehicle *pVehicle, int32 command, bool &result, bool &decid
 	}
 }
 
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -84,8 +91,7 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY)) &&
-				Z - dZ <= pos.z &&
-				Z + dZ >= pos.z;
+				IsWithinHeight(pos, Z, dZ);
 		}
 		else {
 			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY));
