@@ -1,5 +1,23 @@
 # Results of the checks of lane lap2
 
+**New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
+
+```sh
+git fetch origin campaign/win-01
+git worktree add --detach ../gta3-original 1aebfd441
+cd ../gta3-original
+git rm -q $(git ls-files src/extras | grep arness)
+git checkout c93c38a80 -- $(git ls-tree -r --name-only c93c38a80 src/extras | grep arness)
+git commit -qm "The original game with the driver of 199 games"
+git rev-parse HEAD:src     # has to be 2b7664af6be53c5e6b4ea367b35c527a639e1409
+git rev-parse HEAD         # the number for BASE on this computer
+```
+
+- 1aebfd441 is on `master`: the unmodified game with the engine-sound fix. c93c38a80 is on `campaign/win-01` and has the driver. If `src` has another number, stop and ask; don't replay.
+- Copy `tools/`, `docs/refactoring/` and the driver from `campaign/win-01` as files. Then put the last number into `docs/refactoring/BASE` in place of 5ba26c10f, on this computer only: **don't commit that line**.
+- Rename the old `baseline` folder (don't delete it), then `python tools/refactoring/gate.py init` builds the new original. All games are recorded again on this computer.
+- Tried on 2026-12-30 up to the number of `src`. The build from it was not tried in this way.
+
 **36 of your files are lent to lane win for this night**, with everything split from them (2026-12-28 22:44). They hold 88.5 missing points; `campaign/lap2-39` has changed none of them.
 
 - **Which:** `audio/AudioLogic.cpp`, `collision/CollisionModels.cpp`, `control/PathFind.cpp`, `vehicles/Vehicle.cpp`, `peds/Population.cpp`, `core/GameTidy.cpp`, `core/WorldLineOfSightClear.cpp`, `control/Replay.cpp`, `renderer/FluffMessages.cpp`, `core/PoolsSave.cpp`, `vehicles/CarBuoyancy.cpp`, `peds/PopulationAdd.cpp`, `fakerw/fake.cpp`, `core/FileLoaderObjects.cpp`, `peds/PedLineUp.cpp`, `weapons/WeaponInstantHit.cpp`, `core/re3.cpp`, `extras/debugmenu.cpp`, `audio/AudioActive.cpp`, `peds/PedType.cpp`, `core/SurfaceTable.cpp`, `renderer/ParticleUpdate.cpp`, `renderer/Particle.cpp`, `core/ZoneCullTest.cpp`, `save/GenericGameStorage.cpp`, `core/FileLoaderReload.cpp`, `core/WorldTestSphere.cpp`, `weapons/Weapon.cpp`, `core/RadarMap.cpp`, `peds/PedSetEntityObjective.cpp`, `core/Radar.cpp`, `control/PathSearch.cpp`, `vehicles/CarDoorAnim.cpp`, `renderer/SpecialFX.cpp`, `renderer/Clouds.cpp`, `audio/AudioCollisionSound.cpp`.
