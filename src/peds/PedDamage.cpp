@@ -67,9 +67,30 @@ InjureByMelee(CPed *ped, uint8 direction, Injury &injury)
 	}
 }
 
+struct LimbShot
+{
+	ePedPieceTypes pedPiece;
+	AnimationId dieAnim;
+	PedNode limb;
+};
+
+static const LimbShot aLimbShots[] = {
+	{ PEDPIECE_LEFTARM, ANIM_STD_KO_SHOT_ARM_L, PED_UPPERARML },
+	{ PEDPIECE_RIGHTARM, ANIM_STD_KO_SHOT_ARM_R, PED_UPPERARMR },
+	{ PEDPIECE_LEFTLEG, ANIM_STD_KO_SHOT_LEG_L, PED_UPPERLEGL },
+	{ PEDPIECE_RIGHTLEG, ANIM_STD_KO_SHOT_LEG_R, PED_UPPERLEGR },
+};
+
 static void
 InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &injury)
 {
+	for (const LimbShot &shot : aLimbShots)
+		if (shot.pedPiece == pedPiece) {
+			injury.dieAnim = shot.dieAnim;
+			injury.willLinger = LoseLimb(ped, shot.limb, direction);
+			return;
+		}
+
 	switch (pedPiece) {
 		case PEDPIECE_TORSO:
 			injury.willLinger = false;
@@ -78,22 +99,6 @@ InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &inju
 		case PEDPIECE_MID:
 			injury.willLinger = false;
 			injury.dieAnim = ANIM_STD_KO_SHOT_STOMACH;
-			break;
-		case PEDPIECE_LEFTARM:
-			injury.dieAnim = ANIM_STD_KO_SHOT_ARM_L;
-			injury.willLinger = LoseLimb(ped, PED_UPPERARML, direction);
-			break;
-		case PEDPIECE_RIGHTARM:
-			injury.dieAnim = ANIM_STD_KO_SHOT_ARM_R;
-			injury.willLinger = LoseLimb(ped, PED_UPPERARMR, direction);
-			break;
-		case PEDPIECE_LEFTLEG:
-			injury.dieAnim = ANIM_STD_KO_SHOT_LEG_L;
-			injury.willLinger = LoseLimb(ped, PED_UPPERLEGL, direction);
-			break;
-		case PEDPIECE_RIGHTLEG:
-			injury.dieAnim = ANIM_STD_KO_SHOT_LEG_R;
-			injury.willLinger = LoseLimb(ped, PED_UPPERLEGR, direction);
 			break;
 		case PEDPIECE_HEAD:
 			injury.dieAnim = ANIM_STD_KO_SHOT_FACE;
