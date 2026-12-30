@@ -1,6 +1,18 @@
 #ifndef __GTA_CLOUDS_H__
 #define __GTA_CLOUDS_H__
 
+// The colours at the top and at the bottom of the sky
+struct CBackgroundColours
+{
+	int16 topred;
+	int16 topgreen;
+	int16 topblue;
+	int16 botred;
+	int16 botgreen;
+	int16 botblue;
+	int16 alpha;
+};
+
 class CClouds
 {
 public:
@@ -16,8 +28,7 @@ public:
 	static void Shutdown(void);
 	static void Update(void);
 	static void Render(void);
-	static void RenderBackground(int16 topred, int16 topgreen, int16 topblue,
-		int16 botred, int16 botgreen, int16 botblue, int16 alpha);
+	static void RenderBackground(const CBackgroundColours &sky);
 	static void RenderHorizon(void);
 };
 
