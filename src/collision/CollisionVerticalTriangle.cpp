@@ -118,6 +118,12 @@ StoreTriangle(CStoredCollPoly *poly, const CVector &va, const CVector &vb, const
 		poly->valid = true;
 	}
 }
+
+static bool
+IsLineOnOneSide(const CVector &p0, const CVector &p1, const CColTrianglePlane &plane)
+{
+	return plane.CalcPoint(p0) * plane.CalcPoint(p1) > 0.0f;
+}
 #endif
 
 bool
@@ -149,7 +155,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 
 	plane.GetNormal(normal);
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(p0) * plane.CalcPoint(line.p1) > 0.0f)
+	if(IsLineOnOneSide(p0, line.p1, plane))
 		return false;
 
 	// intersection parameter on line
@@ -223,7 +229,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	// The rest is pretty much CCollision::ProcessLineTriangle
 
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(p0) * plane.CalcPoint(p1) > 0.0f)
+	if(IsLineOnOneSide(p0, p1, plane))
 		return poly->valid = false;
 
 	// intersection parameter on line
