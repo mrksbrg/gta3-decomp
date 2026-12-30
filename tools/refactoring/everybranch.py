@@ -9,6 +9,7 @@ No game runs a line that the played build leaves out, and nobody who plays gets 
 
   * Recipe A: argmap.py, every argument is in its old place. It reads the whole text, with all branches
   * Recipes T, J, W and O: their own checks (own.py), word for word. They read the whole text, too
+  * Recipes V and R: own.py, every field followed as a variable of its own, once for every combination of the conditions, `#if 0` among them
   * the others: samewords.py, every word is the old one in the old order. An #if is a word for it, so nothing can go from one branch to another
   * or logic.py, once for every combination of the conditions around and in the changed functions: each text without the lines that this
     combination leaves out. Nothing may have changed outside functions, and no function may be gone
@@ -35,6 +36,8 @@ import trial  # noqa: E402
 
 SAYS = "the same in every #if branch, also in those that the played build leaves out"
 MOST = 64  # combinations
+NEVER = "CODE_THAT_NO_BUILD_USES"  # see never_built()
+FIELDS_SUFFICE = True  # a step of Recipe V or R with an #if: own.py has followed every field in every branch, samewords.py is not asked (the owner, 2026-12-30)
 
 
 def atoms(condition):
@@ -42,6 +45,11 @@ def atoms(condition):
     positive = condition[1:] if condition.startswith("!defined") and "&" not in condition and "|" not in condition else condition
     names = re.findall(r"\bdefined \w+", positive)
     return set(names) if names and not re.sub(r"\bdefined \w+|&&|\|\||[!()\s]", "", positive) else {positive}
+
+
+def never_built(text):
+    """The text with a name for the 0 of each `#if 0`, so that by_logic() reads the code under it, too, as if somebody switched it on"""
+    return re.sub(r"(?m)^([ \t]*#[ \t]*)if[ \t]+0(?=[ \t]*(?://.*|/\*.*)?\r?$)", r"\1ifdef " + NEVER, text)
 
 
 def groups(text):
@@ -263,9 +271,9 @@ def check(files, base="HEAD", tip=None, recipe="E"):
     if recipe == "A":
         bad, _ = argmap.check(files, base, tip)
         return bad, "" if bad else "argmap.py"
-    if recipe in own.RECIPES:
+    if recipe in own.RECIPES or recipe in own.ALSO and FIELDS_SUFFICE:
         bad = own.problems(recipe, files, base, tip)
-        return bad, "" if bad else own.RECIPES[recipe]
+        return bad, "" if bad else own.RECIPES.get(recipe, "taken.py and logic.py")
     both = {f: tuple(t.replace("\r\n", "\n") for t in ab) for f, ab in samewords.texts_of(files, base, tip).items()}
     words = samewords.compare(both) + samewords.outside(both)
     if not words:
