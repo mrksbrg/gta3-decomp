@@ -193,17 +193,17 @@ ForgetConnections(CPathFind *paths)
 }
 
 static void
-AllowRoadBlock(CPathFind *paths, int i, float maxX, float maxY)
+AllowRoadBlock(CPathFind *paths, int i, const CFlatSize &size)
 {
 	paths->m_objectFlags[i] |= UseInRoadBlock;
-	SetEastWestFlag(paths->m_objectFlags[i], { maxX, maxY });
+	SetEastWestFlag(paths->m_objectFlags[i], { size.maxX, size.maxY });
 }
 
 static void
 AllowSomeRoadBlocks(CPathFind *paths, int i, float maxX, float maxY)
 {
 	if((i & 7) == 4){		// 1/8 probability
-		AllowRoadBlock(paths, i, maxX, maxY);
+		AllowRoadBlock(paths, i, { maxX, maxY });
 	}
 }
 
@@ -221,7 +221,7 @@ ChooseRoadBlocks(CPathFind *paths, int i, const RoadSize &road)
 	if(road.numLanes < 4){
 		AllowSomeRoadBlocks(paths, i, road.maxX, road.maxY);
 	}else{
-		AllowRoadBlock(paths, i, road.maxX, road.maxY);
+		AllowRoadBlock(paths, i, { road.maxX, road.maxY });
 	}
 }
 
