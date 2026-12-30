@@ -733,3 +733,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,W,ConvertPedNode2BoneTag,src/animation/Bones.cpp,refused,19.44.35215,d06a7ceb3560,"src/animation/Bones.cpp:4 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-30,,W,ConvertBoneTag2BoneName,src/animation/Bones.cpp,refused,19.44.35215,d06a7ceb3560,"src/animation/Bones.cpp:31 is outside functions and no plain declaration: static const ValueRow<int, const char*> NamesForBones[] = {"
 2026-12-30,,W,CControllerConfigManager::GetActionType,src/core/ControllerActionType.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/ControllerActionType.cpp:19 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,O,CGarages::IsModelIndexADoor,src/control/GaragesDoorModels.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/GaragesDoorModels.cpp:9 is outside functions and no plain declaration: #include ""OneOf.h"""
