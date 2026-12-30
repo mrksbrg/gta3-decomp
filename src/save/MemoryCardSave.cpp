@@ -158,6 +158,38 @@ FillSaveFile(CMemoryCard *card, int32 file, uint32 saveSize, uint32 totalSize)
 	}
 }
 
+static bool
+IsRoomForSave(CMemoryCard *card)
+{
+	int32 minfree = 198;
+	
+	card->PopulateCardFlags(card->CurrentCard, false, false, true, false);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	minfree += card->GetClusterAmountForFileCreation(card->CurrentCard);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	if ( card->Cards[card->CurrentCard].free < 200 )
+	{
+		WaitAMoment();
+		card->nError = CMemoryCard::ERR_SAVEFAILED;
+		return false;
+	}
+	
+	if ( card->Cards[card->CurrentCard].free < minfree )
+	{
+		WaitAMoment();
+		card->nError = CMemoryCard::ERR_SAVEFAILED;
+		return false;
+	}
+	
+	return true;
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -174,31 +206,8 @@ CMemoryCard::SaveGame(void)
 	CGame::TidyUpMemory(true, false);
 	
 	saveSize = SAVE_FILE_SIZE;
-	int32 minfree = 198;
-	
-	PopulateCardFlags(CurrentCard, false, false, true, false);
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !IsRoomForSave(this) )
 		return false;
-	
-	minfree += GetClusterAmountForFileCreation(CurrentCard);
-	
-	if ( nError != NO_ERR_SUCCESS )
-		return false;
-	
-	if ( Cards[CurrentCard].free < 200 )
-	{
-		WaitAMoment();
-		nError = ERR_SAVEFAILED;
-		return false;
-	}
-	
-	if ( Cards[CurrentCard].free < minfree )
-	{
-		WaitAMoment();
-		nError = ERR_SAVEFAILED;
-		return false;
-	}
 	
 	uint32 size;
 	uint8 *buf = work_buff;
