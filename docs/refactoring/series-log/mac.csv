@@ -515,4 +515,4 @@ mac-513,src/control/PathWander.cpp,smell Excess Number of Function Arguments,202
 mac-514,src/control/PathSearchNodes.cpp,smell Excess Number of Function Arguments,2026-12-30 22:04,3c4f153b95,9.38,0,2026-12-30 22:05,f551ca50a0,9.38,undone
 mac-515,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 22:05,febd364e3d,9.25,0,2026-12-30 22:05,94ad8c9f81,9.25,undone
 mac-516,src/core/ControllerTextKeyboard.cpp,smell Excess Number of Function Arguments,2026-12-30 22:06,4d35ad56c1,9.25,1,2026-12-30 22:07,90f3305ab9,9.55,kept
-mac-517,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-30 22:08,a1a44b1685,9.68,,,,,open
+mac-517,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-30 22:08,a1a44b1685,9.68,3,2026-12-30 22:12,ee3c4d8a5b,10.0,kept
