@@ -897,6 +897,30 @@ OpenModelViewer(void)
 #endif
 }
 
+static void
+ShutDownEngineAndWindow(void)
+{
+	DMAudio.Terminate();
+	
+	_psFreeVideoModeList();
+
+
+	/*
+	 * Tidy up the 3D (RenderWare) components of the application...
+	 */
+	RsEventHandler(rsRWTERMINATE, nil);
+
+	/*
+	 * Kill the window...
+	 */
+	DestroyWindow(PSGLOBAL(window));
+
+	/*
+	 * Free the platform dependent data...
+	 */
+	RsEventHandler(rsTERMINATE, nil);
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1356,25 +1380,7 @@ WinMain(HINSTANCE instance,
 	if ( gGameState == GS_PLAYING_GAME )
 		CGame::ShutDown();
 
-	DMAudio.Terminate();
-	
-	_psFreeVideoModeList();
-
-
-	/*
-	 * Tidy up the 3D (RenderWare) components of the application...
-	 */
-	RsEventHandler(rsRWTERMINATE, nil);
-
-	/*
-	 * Kill the window...
-	 */
-	DestroyWindow(PSGLOBAL(window));
-
-	/*
-	 * Free the platform dependent data...
-	 */
-	RsEventHandler(rsTERMINATE, nil);
+	ShutDownEngineAndWindow();
 
 	/* 
 	 * Free the argv strings...
