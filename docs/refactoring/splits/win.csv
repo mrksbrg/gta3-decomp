@@ -29,3 +29,5 @@ src/core/FrontendPs2Held.cpp,src/core/FrontendPs2Input.cpp,a8ac36e3ad
 src/core/FrontendPs2Held.h,src/core/FrontendPs2Input.cpp,a8ac36e3ad
 src/core/FrontendPs2NextPage.cpp,src/core/FrontendPs2Pages.cpp,d66f98bbb8
 src/core/FrontendPs2PageSounds.h,src/core/FrontendPs2Pages.cpp,d66f98bbb8
+src/skel/win/winGameStates.cpp,src/skel/win/win.cpp,a282be8b3f
+src/skel/win/winGameStates.h,src/skel/win/win.cpp,a282be8b3f

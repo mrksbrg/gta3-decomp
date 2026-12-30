@@ -52,6 +52,7 @@
 #include "platform.h"
 #include "crossplatform.h"
 #include "winShared.h"
+#include "winGameStates.h"
 
 #define MAX_SUBSYSTEMS		(16)
 
@@ -438,6 +439,31 @@ ShowStartUpError(const char *key)
 				MB_OK);
 }
 
+static void
+FindMemorySizes(void)
+{
+	MEMORYSTATUS memstats;
+	GlobalMemoryStatus(&memstats);
+	
+	_dwMemTotalPhys	   = memstats.dwTotalPhys;
+	_dwMemAvailPhys	   = memstats.dwAvailPhys;
+	_dwMemTotalVirtual = memstats.dwTotalVirtual;
+	_dwMemAvailVirtual = memstats.dwAvailVirtual;
+	
+	_GetVideoMemInfo(&_dwMemTotalVideo, &_dwMemAvailVideo);
+#ifdef FIX_BUGS
+	debug("Physical memory size %lu\n", _dwMemTotalPhys);
+	debug("Available physical memory %lu\n", _dwMemAvailPhys);
+	debug("Video memory size %lu\n", _dwMemTotalVideo);
+	debug("Available video memory %lu\n", _dwMemAvailVideo);
+#else
+	debug("Physical memory size %d\n", _dwMemTotalPhys);
+	debug("Available physical memory %d\n", _dwMemAvailPhys);
+	debug("Video memory size %d\n", _dwMemTotalVideo);
+	debug("Available video memory %d\n", _dwMemAvailVideo);
+#endif
+}
+
 RwBool
 psInitialize(void)
 {
@@ -530,26 +556,7 @@ psInitialize(void)
 		return FALSE;
 	}
 	
-	MEMORYSTATUS memstats;
-	GlobalMemoryStatus(&memstats);
-	
-	_dwMemTotalPhys	   = memstats.dwTotalPhys;
-	_dwMemAvailPhys	   = memstats.dwAvailPhys;
-	_dwMemTotalVirtual = memstats.dwTotalVirtual;
-	_dwMemAvailVirtual = memstats.dwAvailVirtual;
-	
-	_GetVideoMemInfo(&_dwMemTotalVideo, &_dwMemAvailVideo);
-#ifdef FIX_BUGS
-	debug("Physical memory size %lu\n", _dwMemTotalPhys);
-	debug("Available physical memory %lu\n", _dwMemAvailPhys);
-	debug("Video memory size %lu\n", _dwMemTotalVideo);
-	debug("Available video memory %lu\n", _dwMemAvailVideo);
-#else
-	debug("Physical memory size %d\n", _dwMemTotalPhys);
-	debug("Available physical memory %d\n", _dwMemAvailPhys);
-	debug("Video memory size %d\n", _dwMemTotalVideo);
-	debug("Available video memory %d\n", _dwMemAvailVideo);
-#endif
+	FindMemorySizes();
 	
 	if ( _dwMemAvailVideo < (12 * 1024 * 1024) /*12 MB*/ )
 	{
@@ -781,17 +788,6 @@ WaitForActivation(void)
 }
 
 static void
-PlayGameFrame(void)
-{
-	float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
-	if ( RwInitialised )
-	{
-		if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
-			RsEventHandler(rsIDLE, (void *)TRUE);
-	}
-}
-
-static void
 InitialiseControls(void)
 {
 	ControlsManager.MakeControllerActionsBlank();
@@ -824,26 +820,6 @@ RestoreScreenSaver(STICKYKEYS &SavedStickyKeys)
 	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
 	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
 	SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-}
-
-static void
-SetDefaultResolution(void)
-{
-	if ( defaultFullscreenRes )
-	{
-		defaultFullscreenRes = FALSE;
-		FrontEndMenuManager.m_nPrefsVideoMode = GcurSelVM;
-		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-	}
-}
-
-static void
-PlayTitles(int cmdShow)
-{
-	if ( CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN )
-		PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
-	else
-		PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
 }
 
 #ifndef MASTER
@@ -884,83 +860,6 @@ ReadSettingsFiles(void)
 #endif
 }
 
-static void
-StartGameEngine(void)
-{
-#ifdef NO_MOVIES
-	if (!gbNoMovies)
-#endif
-	CloseClip();
-#ifndef FIX_BUGS
-	CoUninitialize();
-#endif
-	
-#ifdef FIX_BUGS
-	// draw one frame because otherwise we'll end up looking at black screen for a while if vsync is on
-	RsCameraShowRaster(Scene.camera);
-#endif
-
-#ifdef PS2_MENU
-	extern char version_name[64];
-	if ( CGame::frenchGame || CGame::germanGame )
-		LoadingScreen(NULL, version_name, "loadsc24");
-	else
-		LoadingScreen(NULL, version_name, "loadsc0");
-	
-	printf("Into TheGame!!!\n");
-#else				
-	LoadingScreen(nil, nil, "loadsc0");
-#endif
-	if ( !CGame::InitialiseOnceAfterRW() )
-		RsGlobal.quit = TRUE;
-}
-
-static void
-InitPlayingGame(void)
-{
-#ifdef PS2_MENU
-	CGame::Initialise("DATA\\GTA3.DAT");
-	
-	//LoadingScreen("Starting Game", NULL, GetRandomSplashScreen());
-
-	if (   TheMemoryCard.CheckCardInserted(CARD_ONE) == CMemoryCard::NO_ERR_SUCCESS
-		&& TheMemoryCard.ChangeDirectory(CARD_ONE, TheMemoryCard.Cards[CARD_ONE].dir)
-		&& TheMemoryCard.FindMostRecentFileName(CARD_ONE, TheMemoryCard.MostRecentFile) == true
-		&& TheMemoryCard.CheckDataNotCorrupt(TheMemoryCard.MostRecentFile))
-	{
-		strcpy(TheMemoryCard.LoadFileName, TheMemoryCard.MostRecentFile);
-		TheMemoryCard.b_FoundRecentSavedGameWantToLoad = true;
-
-		if (CMenuManager::m_PrefsLanguage != TheMemoryCard.GetLanguageToLoad())
-		{
-			CMenuManager::m_PrefsLanguage = TheMemoryCard.GetLanguageToLoad();
-			TheText.Unload();
-			TheText.Load();
-		}
-
-		CGame::currLevel = (eLevelName)TheMemoryCard.GetLevelToLoad();
-	}
-#else
-	InitialiseGame();
-
-	FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-}
-
-static void
-StartIntroMovie(int cmdShow)
-{
-#ifdef NO_MOVIES
-	if (!gbNoMovies)
-#endif
-	CloseClip();
-#ifndef FIX_BUGS
-	CoUninitialize();
-#endif
-	
-	PlayTitles(cmdShow);
-}
-
 // only with the menu of the PS2
 static void
 ShowMemoryCardMenus(void)
@@ -999,12 +898,27 @@ OpenModelViewer(void)
 }
 
 static void
-StartLogoMovie(int cmdShow)
+ShutDownEngineAndWindow(void)
 {
-	if ( !startupDeactivate )
-		PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-	gGameState = GS_LOGO_MPEG;
-	TRACE("gGameState = GS_LOGO_MPEG;");
+	DMAudio.Terminate();
+	
+	_psFreeVideoModeList();
+
+
+	/*
+	 * Tidy up the 3D (RenderWare) components of the application...
+	 */
+	RsEventHandler(rsRWTERMINATE, nil);
+
+	/*
+	 * Kill the window...
+	 */
+	DestroyWindow(PSGLOBAL(window));
+
+	/*
+	 * Free the platform dependent data...
+	 */
+	RsEventHandler(rsTERMINATE, nil);
 }
 
 int PASCAL
@@ -1466,25 +1380,7 @@ WinMain(HINSTANCE instance,
 	if ( gGameState == GS_PLAYING_GAME )
 		CGame::ShutDown();
 
-	DMAudio.Terminate();
-	
-	_psFreeVideoModeList();
-
-
-	/*
-	 * Tidy up the 3D (RenderWare) components of the application...
-	 */
-	RsEventHandler(rsRWTERMINATE, nil);
-
-	/*
-	 * Kill the window...
-	 */
-	DestroyWindow(PSGLOBAL(window));
-
-	/*
-	 * Free the platform dependent data...
-	 */
-	RsEventHandler(rsTERMINATE, nil);
+	ShutDownEngineAndWindow();
 
 	/* 
 	 * Free the argv strings...
