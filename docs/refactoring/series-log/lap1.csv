@@ -321,4 +321,4 @@ lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16
 lap1-316,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 16:08,3bb7d38916,7.78,6,2026-12-30 16:28,7a097cfd22,8.51,kept
 lap1-317,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:15,89eadd7bc7,9.38,0,2026-12-30 18:16,769006a369,9.38,undone
 lap1-318,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:21,3f6433b795,9.38,4,2026-12-30 20:41,2da92d0256,10.0,kept
-lap1-319,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 20:49,54bd613de0,4.56,,,,,open
+lap1-319,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 20:49,54bd613de0,4.56,17,2026-12-30 21:24,2314a123c7,4.71,kept
