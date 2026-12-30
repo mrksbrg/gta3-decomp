@@ -7,16 +7,22 @@
 #include "Pools.h"
 #include "World.h"
 
+static uint8
+RamOrBlockPlayer(int32 lowest)
+{
+	return (CGeneral::GetRandomNumber() & 3) >= lowest ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
+}
+
 uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
 {
 	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel()){
 	case 0:
 	case 1: return MISSION_BLOCKPLAYER_FARAWAY;
-	case 2: return (CGeneral::GetRandomNumber() & 3) >= 3 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
-	case 3: return (CGeneral::GetRandomNumber() & 3) >= 2 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
+	case 2: return RamOrBlockPlayer(3);
+	case 3: return RamOrBlockPlayer(2);
 	case 4: 
 	case 5:
-	case 6: return (CGeneral::GetRandomNumber() & 3) >= 1 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
+	case 6: return RamOrBlockPlayer(1);
 	default: return MISSION_BLOCKPLAYER_FARAWAY;
 	}
 }
