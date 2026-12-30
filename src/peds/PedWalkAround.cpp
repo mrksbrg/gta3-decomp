@@ -147,6 +147,13 @@ IsBackDoor(uint32 door)
 }
 
 static bool
+IsWayAround(CPed *ped, float angleToFaceObjCenter, int walkAroundType, int otherType)
+{
+	return ped->m_walkAroundType == walkAroundType || ped->m_walkAroundType == otherType
+		|| !ped->m_walkAroundType && CGeneral::LimitRadianAngle(ped->m_fRotationDest - angleToFaceObjCenter) > 0.0f;
+}
+
+static bool
 IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
 {
 	return entityOnCorner == 1 || entityOnCorner && !entityOnOther1 && !entityOnOther2;
@@ -572,9 +579,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 						if (m_vehDoor == CAR_DOOR_RF || (m_vehDoor == CAR_DOOR_RR && !goingToEnterCarAndItsVan))
 							return;
 					}
-					if (m_walkAroundType == 4 || m_walkAroundType == 3
-						|| !m_walkAroundType && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
-
+					if (IsWayAround(this, angleToFaceObjCenter, 4, 3)) {
 						m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
 						localPosToHead.x = adjustedColMax.x;
 						localPosToHead.z = 0.0f;
@@ -601,9 +606,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 					if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR && !goingToEnterCarAndItsVan)
 						return;
 				}
-				if (m_walkAroundType == 1 || m_walkAroundType == 2
-					|| !m_walkAroundType && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
-
+				if (IsWayAround(this, angleToFaceObjCenter, 1, 2)) {
 					m_fRotationDest = dirToSet;
 					localPosToHead.x = adjustedColMin.x;
 					localPosToHead.z = 0.0f;
@@ -630,9 +633,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 					localPosToHead.y = adjustedColMax.y;
 				}
 			} else {
-				if (m_walkAroundType == 2 || m_walkAroundType == 3
-					|| !m_walkAroundType && CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
-
+				if (IsWayAround(this, angleToFaceObjCenter, 2, 3)) {
 					m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
 					localPosToHead.x = adjustedColMax.x;
 					localPosToHead.z = 0.0f;
