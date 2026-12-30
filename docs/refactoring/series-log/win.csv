@@ -256,3 +256,18 @@ win-600,src/control/PickupText.cpp,smell Complex Method,2026-12-30 08:05,afd659e
 win-660,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 10:07,7501c1a77c,8.26,5,2026-12-30 11:03,3db07c851f,9.05,kept
 win-680,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-30 10:10,a7cf581bbf,6.9,3,2026-12-30 10:14,828c42cf8c,7.69,kept
 win-681,src/vehicles/CarDoorAnim.cpp,smell Complex Method,2026-12-30 11:02,13d5cb9b67,8.64,0,2026-12-30 11:03,b15c6f6f10,8.64,undone
+win-700,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 12:44,848703f6f0,9.18,3,2026-12-30 12:52,c6b73e0cd2,9.52,kept
+win-701,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-30 13:12,68983eac7c,8.48,2,2026-12-30 13:16,5274b7fa73,8.99,kept
+win-702,src/audio/PolRadioChannel.cpp,smell Complex Method,2026-12-30 13:42,cf621e6713,9.4,1,2026-12-30 13:46,ab35e2e90f,9.48,kept
+win-703,src/audio/sampman_miles.cpp,smell Complex Method,2026-12-30 13:49,d35b0e6096,8.31,3,2026-12-30 14:16,8aa6ccdf5a,8.36,kept
+win-704,src/renderer/Weather.cpp,smell Complex Method,2026-12-30 14:21,12f18b73b0,9.23,0,2026-12-30 14:26,9b37c156c2,9.23,undone
+win-705,src/save/MemoryCardCheck.cpp,smell Complex Method,2026-12-30 14:28,4c44a794f2,9.68,2,2026-12-30 14:43,17f69f6741,10.0,kept
+win-682,src/save/MemoryCardLoad.cpp,smell Complex Method,2026-12-30 12:40,848703f6f0,9.56,2,2026-12-30 13:09,f4d8e83836,9.6,kept
+win-683,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-30 13:10,8d1fe4e285,9.39,0,2026-12-30 13:13,6da1b8c0b4,9.39,undone
+win-684,src/audio/sampman_milesVolume.cpp,smell Complex Method,2026-12-30 13:14,098eb1e64a,9.07,1,2026-12-30 13:17,6dba2f5c0e,9.68,kept
+win-685,src/core/WorldCallOffChase.cpp,smell Primitive Obsession,2026-12-30 13:17,a3ff3287b5,9.68,1,2026-12-30 13:20,b45aaadd2b,10.0,kept
+win-686,src/control/PathRoadEnds.cpp,smell Primitive Obsession,2026-12-30 13:42,fbd1d18385,9.68,2,2026-12-30 13:47,c1b200d577,10.0,kept
+win-687,src/control/PathLinks.cpp,smell Primitive Obsession,2026-12-30 13:50,60437e6ab6,9.68,3,2026-12-30 14:18,170107798f,10.0,kept
+win-688,src/control/PathPrepare.cpp,smell Primitive Obsession,2026-12-30 14:20,a0747e8bd1,9.68,6,2026-12-30 14:48,98c2d83a2d,10.0,kept
+win-689,src/control/CarCtrlSteer.cpp,smell Primitive Obsession,2026-12-30 14:49,4bd7651b9d,9.68,5,2026-12-30 16:30,ee6d92c47a,10.0,kept
+win-710,src/core/Timer.cpp,smell Complex Method,2026-12-30 16:31,8e25ca8a13,9.24,3,2026-12-30 16:34,16cb03c4df,9.24,undone

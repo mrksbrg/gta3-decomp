@@ -101,26 +101,42 @@ void CReplay::StoreVehicles(void)
 	}
 }
 
-void CReplay::RecordThisFrame(void)
-{
 #ifdef FIX_REPLAY_BUGS
-	uint32 memory_required = sizeof(tGeneralPacket) + sizeof(tClockPacket) + sizeof(tWeatherPacket) + sizeof(tTimerPacket);
+static void
+AddSizeOfVehicles(uint32 &memory_required, uint32 sizeOfVehicle)
+{
 	CVehiclePool* vehiclesT = CPools::GetVehiclePool();
 	for (int i = 0; i < vehiclesT->GetSize(); i++) {
 		CVehicle* v = vehiclesT->GetSlot(i);
 		if (IsVehicleToRecord(v))
-			memory_required += sizeof(tVehicleUpdatePacket);
+			memory_required += sizeOfVehicle;
 	}
+}
+#endif
+
+#ifdef FIX_REPLAY_BUGS
+static void
+AddSizeOfPeds(uint32 &memory_required, uint32 sizeOfHeader, uint32 sizeOfUpdate)
+{
 	CPedPool* pedsT = CPools::GetPedPool();
 	for (int i = 0; i < pedsT->GetSize(); i++) {
 		CPed* p = pedsT->GetSlot(i);
 		if (!p || !p->m_rwObject)
 			continue;
 		if (!p->bHasAlreadyBeenRecorded) {
-			memory_required += sizeof(tPedHeaderPacket);
+			memory_required += sizeOfHeader;
 		}
-		memory_required += sizeof(tPedUpdatePacket);
+		memory_required += sizeOfUpdate;
 	}
+}
+#endif
+
+void CReplay::RecordThisFrame(void)
+{
+#ifdef FIX_REPLAY_BUGS
+	uint32 memory_required = sizeof(tGeneralPacket) + sizeof(tClockPacket) + sizeof(tWeatherPacket) + sizeof(tTimerPacket);
+	AddSizeOfVehicles(memory_required, sizeof(tVehicleUpdatePacket));
+	AddSizeOfPeds(memory_required, sizeof(tPedHeaderPacket), sizeof(tPedUpdatePacket));
 	for (uint8 i = 0; i < NUMBULLETTRACES; i++) {
 		if (!CBulletTraces::aTraces[i].m_bInUse)
 			continue;

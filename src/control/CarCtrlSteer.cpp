@@ -61,26 +61,40 @@ float CCarCtrl::FindMaxSteerAngle(CVehicle* pVehicle)
 	return pVehicle->GetModelIndex() == MI_ENFORCER ? 0.7f : DEFAULT_MAX_STEER_ANGLE;
 }
 
-static bool
-ShouldPickNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float dp, const CVector2D& distanceBetweenNodes)
+// how far the next node is and how well the car points at it
+struct CWayToNode
 {
-	return scalarDistanceToNextNode < DISTANCE_TO_NEXT_NODE_TO_SELECT_NEW ||
-	  dp > 0.0f && scalarDistanceToNextNode < DISTANCE_TO_FACING_NEXT_NODE_TO_SELECT_NEW ||
-	  dp / (scalarDistanceToNextNode * distanceBetweenNodes.Magnitude()) > 0.7f ||
+	float scalarDistanceToNextNode;
+	float dp;
+};
+
+static bool
+ShouldPickNextNode(CVehicle* pVehicle, const CWayToNode &way, const CVector2D& distanceBetweenNodes)
+{
+	return way.scalarDistanceToNextNode < DISTANCE_TO_NEXT_NODE_TO_SELECT_NEW ||
+	  way.dp > 0.0f && way.scalarDistanceToNextNode < DISTANCE_TO_FACING_NEXT_NODE_TO_SELECT_NEW ||
+	  way.dp / (way.scalarDistanceToNextNode * distanceBetweenNodes.Magnitude()) > 0.7f ||
 	  pVehicle->AutoPilot.m_nNextPathNodeInfo == pVehicle->AutoPilot.m_nCurrentPathNodeInfo;
 }
 
-static void
-SetPedalsToReachSpeed(float speed, float currentForwardSpeed, float* pAccel, float* pBrake)
+// the speed to reach and the speed now
+struct CSpeedChange
 {
-	float speedDifference = speed - currentForwardSpeed;
-	if (speed < 0.05f && speedDifference < 0.03f){
+	float speed;
+	float currentForwardSpeed;
+};
+
+static void
+SetPedalsToReachSpeed(const CSpeedChange &change, float* pAccel, float* pBrake)
+{
+	float speedDifference = change.speed - change.currentForwardSpeed;
+	if (change.speed < 0.05f && speedDifference < 0.03f){
 		*pBrake = 1.0f;
 		*pAccel = 0.0f;
 	}else if (speedDifference <= 0.0f){
 		*pBrake = Min(0.5f, -speedDifference * 0.05f);
 		*pAccel = 0.0f;
-	}else if (currentForwardSpeed < 2.0f){
+	}else if (change.currentForwardSpeed < 2.0f){
 		*pBrake = 0.0f;
 		*pAccel = Min(1.0f, speedDifference * 0.25f);
 	}else{
@@ -98,16 +112,23 @@ ReleaseControls(float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 	*pHandbrake = false;
 }
 
+// how far the next node is and how wide the car may turn
+struct CWideTurn
+{
+	float scalarDistanceToNextNode;
+	float tmpWideMultiplier;
+};
+
 static float
-FindSpeedMultiplierForNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float tmpWideMultiplier)
+FindSpeedMultiplierForNextNode(CVehicle* pVehicle, const CWideTurn &turn)
 {
 	float speedNodesMultiplier;
-	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
+	if (turn.scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
 		speedNodesMultiplier = 1.0f;
 	else
 		speedNodesMultiplier = 1.0f -
-			(1.0f - scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
-			(1.0f - tmpWideMultiplier);
+			(1.0f - turn.scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
+			(1.0f - turn.tmpWideMultiplier);
 	return speedNodesMultiplier;
 }
 
@@ -199,7 +220,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 	float scalarDistanceToNextNode = distanceToNextNode.Magnitude();
 	CVector2D distanceBetweenNodes = positionOnNextLinkIncludingLane - positionOnCurrentLinkIncludingLane;
 	float dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
-	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
+	if (ShouldPickNextNode(pVehicle, { scalarDistanceToNextNode, dp }, distanceBetweenNodes)){
 		if (PickNextNodeAccordingStrategy(pVehicle)) {
 			if (GoStraightAtEndOfPath(pVehicle)){
 				ReleaseControls(controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
@@ -243,10 +264,10 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 		CGeneral::GetATanOfXY(currentPathLinkForward.x, currentPathLinkForward.y) -
 		CGeneral::GetATanOfXY(nextPathLinkForwardX, nextPathLinkForwardY),
 		MIN_ANGLE_FOR_SPEED_LIMITING_BETWEEN_NODES, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
-	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, scalarDistanceToNextNode, tmpWideMultiplier);
+	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, { scalarDistanceToNextNode, tmpWideMultiplier });
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	SetPedalsToReachSpeed(speed, currentForwardSpeed, controls.pAccel, controls.pBrake);
+	SetPedalsToReachSpeed({ speed, currentForwardSpeed }, controls.pAccel, controls.pBrake);
 	*controls.pSwerve = steerAngle;
 	*controls.pHandbrake = false;
 }
@@ -313,11 +334,18 @@ IsPlayerUnableToDriveAway(CVehicle* pVehicle)
 		pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING;
 }
 
+// how fast a target moves along the ground
+struct CTargetSpeed
+{
+	float targetSpeedX;
+	float targetSpeedY;
+};
+
 static bool
-HasPoliceCarStoppedTarget(CVehicle* pVehicle, float targetSpeedX, float targetSpeedY)
+HasPoliceCarStoppedTarget(CVehicle* pVehicle, const CTargetSpeed &targetSpeed)
 {
 	return ((CVector2D)pVehicle->GetMoveSpeed()).MagnitudeSqr() < SQR(0.01f) &&
-		CVector2D(targetSpeedX, targetSpeedY).MagnitudeSqr() < SQR(0.02f) &&
+		CVector2D(targetSpeed.targetSpeedX, targetSpeed.targetSpeedY).MagnitudeSqr() < SQR(0.02f) &&
 		pVehicle->bIsLawEnforcer;
 }
 
@@ -340,9 +368,9 @@ StopAtBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
 }
 
 static void
-StopIfTargetStopped(CVehicle *pVehicle, float targetSpeedX, float targetSpeedY)
+StopIfTargetStopped(CVehicle *pVehicle, const CTargetSpeed &targetSpeed)
 {
-	if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
+	if (HasPoliceCarStoppedTarget(pVehicle, { targetSpeed.targetSpeedX, targetSpeed.targetSpeedY })){
 		StopAndLeaveCar(pVehicle);
 	}
 }
@@ -360,7 +388,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 		return;
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
-		StopIfTargetStopped(pVehicle, targetSpeed.x, targetSpeed.y);
+		StopIfTargetStopped(pVehicle, { targetSpeed.x, targetSpeed.y });
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 #ifdef FIX_BUGS

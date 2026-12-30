@@ -202,14 +202,55 @@ ReadChannel(int32 ch, int imgOffset, uint32 posn, int totalSize)
 	CStreaming::ms_channel[ch].numTries = 0;
 }
 
+static void
+GatherAdjacentFiles(int32 ch, int streamId, int &totalSize, int &i)
+{
+	uint32 unused, size;
+	int haveBigFile, havePed;
+
+	haveBigFile = 0;
+	havePed = 0;
+	totalSize = 0;
+	for(i = 0; i < 4; i++){
+		// no more files we can read
+		if(IsNothingToRead(streamId))
+			break;
+
+		// also stop at non-priority files
+		CStreaming::ms_aInfoForModel[streamId].GetCdPosnAndSize(unused, size);
+		if(MustUrgentFilesGoFirst(streamId))
+			break;
+
+		// Can't load certain combinations of files together
+		if(MustFileWait(haveBigFile, havePed, streamId, size))
+			break;
+
+		// Now add the file
+		CStreaming::ms_channel[ch].streamIds[i] = streamId;
+		CStreaming::ms_channel[ch].offsets[i] = totalSize;
+		totalSize += size;
+
+		// To big for buffer, remove again
+		if(totalSize > CStreaming::ms_streamingBufferSize && i > 0){
+			totalSize -= size;
+			break;
+		}
+		NoteKindOfFile(streamId, size, haveBigFile, havePed);
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
+		CStreaming::ms_aInfoForModel[streamId].RemoveFromList();
+		CStreaming::DecrementRef(streamId);
+
+		streamId = CStreaming::ms_aInfoForModel[streamId].m_nextID;
+	}
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
 	int lastPosn, imgOffset, streamId;
 	int totalSize;
-	uint32 posn, size, unused;
+	uint32 posn, size;
 	int i;
-	int haveBigFile, havePed;
 
 	lastPosn = CdStreamGetLastPosn();
 	imgOffset = GetCdImageOffset(lastPosn);
@@ -236,40 +277,7 @@ CStreaming::RequestModelStream(int32 ch)
 		return;
 
 	// Load up to 4 adjacent files
-	haveBigFile = 0;
-	havePed = 0;
-	totalSize = 0;
-	for(i = 0; i < 4; i++){
-		// no more files we can read
-		if(IsNothingToRead(streamId))
-			break;
-
-		// also stop at non-priority files
-		ms_aInfoForModel[streamId].GetCdPosnAndSize(unused, size);
-		if(MustUrgentFilesGoFirst(streamId))
-			break;
-
-		// Can't load certain combinations of files together
-		if(MustFileWait(haveBigFile, havePed, streamId, size))
-			break;
-
-		// Now add the file
-		ms_channel[ch].streamIds[i] = streamId;
-		ms_channel[ch].offsets[i] = totalSize;
-		totalSize += size;
-
-		// To big for buffer, remove again
-		if(totalSize > ms_streamingBufferSize && i > 0){
-			totalSize -= size;
-			break;
-		}
-		NoteKindOfFile(streamId, size, haveBigFile, havePed);
-		ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
-		ms_aInfoForModel[streamId].RemoveFromList();
-		DecrementRef(streamId);
-
-		streamId = ms_aInfoForModel[streamId].m_nextID;
-	}
+	GatherAdjacentFiles(ch, streamId, totalSize, i);
 
 	// clear remaining slots
 	ClearSlotsFrom(ch, i);

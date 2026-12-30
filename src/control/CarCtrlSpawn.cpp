@@ -455,6 +455,54 @@ StandsOnGround(CAutomobile *pVehicle, CVector &finalPosition)
 	return true;
 }
 
+struct tStatusOfClass
+{
+	int carClass;
+	eEntityStatus status;
+};
+
+static const tStatusOfClass aStatusOfClasses[] = {
+	{ CCarCtrl::POOR, STATUS_SIMPLE },
+	{ CCarCtrl::RICH, STATUS_SIMPLE },
+	{ CCarCtrl::EXEC, STATUS_SIMPLE },
+	{ CCarCtrl::WORKER, STATUS_SIMPLE },
+	{ CCarCtrl::SPECIAL, STATUS_SIMPLE },
+	{ CCarCtrl::BIG, STATUS_SIMPLE },
+	{ CCarCtrl::TAXI, STATUS_SIMPLE },
+	{ CCarCtrl::MAFIA, STATUS_SIMPLE },
+	{ CCarCtrl::TRIAD, STATUS_SIMPLE },
+	{ CCarCtrl::DIABLO, STATUS_SIMPLE },
+	{ CCarCtrl::YAKUZA, STATUS_SIMPLE },
+	{ CCarCtrl::YARDIE, STATUS_SIMPLE },
+	{ CCarCtrl::COLOMB, STATUS_SIMPLE },
+	{ CCarCtrl::NINES, STATUS_SIMPLE },
+	{ CCarCtrl::GANG8, STATUS_SIMPLE },
+	{ CCarCtrl::GANG9, STATUS_SIMPLE },
+};
+
+static void
+SetStatusOfPlainCar(CAutomobile *pVehicle, int carClass)
+{
+	for (const tStatusOfClass &row : aStatusOfClasses)
+		if (row.carClass == carClass) {
+			pVehicle->SetStatus(row.status);
+			return;
+		}
+}
+
+static void
+SetStatusOfNewCar(CAutomobile *pVehicle, int carClass)
+{
+	switch (carClass) {
+	case CCarCtrl::COPS:
+		SetPoliceCarOnDuty(pVehicle);
+		break;
+	default:
+		SetStatusOfPlainCar(pVehicle, carClass);
+		break;
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -532,31 +580,7 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
-	switch (carClass) {
-	case POOR:
-	case RICH:
-	case EXEC:
-	case WORKER:
-	case SPECIAL:
-	case BIG:
-	case TAXI:
-	case MAFIA:
-	case TRIAD:
-	case DIABLO:
-	case YAKUZA:
-	case YARDIE:
-	case COLOMB:
-	case NINES:
-	case GANG8:
-	case GANG9:
-		pVehicle->SetStatus(STATUS_SIMPLE);
-		break;
-	case COPS:
-		SetPoliceCarOnDuty(pVehicle);
-		break;
-	default:
-		break;
-	}
+	SetStatusOfNewCar(pVehicle, carClass);
 	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
 	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
 		delete pVehicle;
