@@ -191,6 +191,28 @@ struct TailLightView
 	bool alarmOff;
 };
 
+struct tTailCorona
+{
+	float intensity;
+	float size;
+	float angle;
+};
+
+static void
+ShowReversingCoronas(CAutomobile *car, const CVector &lightL, const CVector &lightR, const tTailCorona &corona)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 14, 128*corona.intensity, 128*corona.intensity, 128*corona.intensity, 255,
+			lightL, corona.size, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, corona.angle);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		CCoronas::RegisterCorona((uintptr)car + 15, 128*corona.intensity, 128*corona.intensity, 128*corona.intensity, 255,
+			lightR, corona.size, 50.0f*TheCamera.LODDistMultiplier,
+			CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, corona.angle);
+}
+
 static void
 ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector &lightR, const TailLightView &view)
 {
@@ -201,16 +223,7 @@ ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector 
 		// reversing
 		intensity += 0.4f;
 		size += 0.3f;
-		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-			CCoronas::RegisterCorona((uintptr)car + 14, 128*intensity, 128*intensity, 128*intensity, 255,
-				lightL, size, 50.0f*TheCamera.LODDistMultiplier,
-				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-			CCoronas::RegisterCorona((uintptr)car + 15, 128*intensity, 128*intensity, 128*intensity, 255,
-				lightR, size, 50.0f*TheCamera.LODDistMultiplier,
-				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
+		ShowReversingCoronas(car, lightL, lightR, { intensity, size, view.angle });
 	}else{
 		if(car->m_fBrakePedal > 0.0f){
 			intensity += 0.4f;
