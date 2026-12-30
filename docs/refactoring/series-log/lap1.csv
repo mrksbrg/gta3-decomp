@@ -332,3 +332,4 @@ lap1-326,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 22:31,9218
 lap1-327,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:02,6b01272b11,5.07,0,2026-12-30 23:10,314f9c7092,5.07,undone
 lap1-328,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:11,831574bd78,5.07,0,2026-12-30 23:15,29301c33e1,5.07,undone
 lap1-329,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:16,ee870058c7,5.07,0,2026-12-30 23:23,1f25a295b9,5.07,undone
+lap1-330,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-30 23:24,a239268af6,4.9,,,,,open
