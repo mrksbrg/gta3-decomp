@@ -224,6 +224,35 @@ QuitOnQuitEvent(RsEvent event)
 }
 
 static void
+HandleStartOrStop(RsEvent event, void *param, RsEventStatus es, RsEventStatus &result)
+{
+	switch (event)
+	{
+		case rsRWTERMINATE:
+			RsRwTerminate();
+			result = (rsEVENTPROCESSED);
+			break;
+
+		case rsRWINITIALIZE:
+			result = StatusOfResult(RsRwInitialize(param));
+			break;
+
+		case rsTERMINATE:
+			RsTerminate();
+			result = (rsEVENTPROCESSED);
+			break;
+
+		case rsINITIALIZE:
+			result = StatusOfResult(RsInitialize());
+			break;
+
+		default:
+			result = (es);
+			break;
+	}
+}
+
+static void
 HandleEventByDefault(RsEvent event, void *param, RsEventStatus es, RsEventStatus &result)
 {
 	switch (event)
@@ -246,26 +275,8 @@ HandleEventByDefault(RsEvent event, void *param, RsEventStatus es, RsEventStatus
 			result = StatusOfResult(RsRegisterImageLoader());
 			break;
 
-		case rsRWTERMINATE:
-			RsRwTerminate();
-			result = (rsEVENTPROCESSED);
-			break;
-
-		case rsRWINITIALIZE:
-			result = StatusOfResult(RsRwInitialize(param));
-			break;
-
-		case rsTERMINATE:
-			RsTerminate();
-			result = (rsEVENTPROCESSED);
-			break;
-
-		case rsINITIALIZE:
-			result = StatusOfResult(RsInitialize());
-			break;
-
 		default:
-			result = (es);
+			HandleStartOrStop(event, param, es, result);
 			break;
 
 	}
