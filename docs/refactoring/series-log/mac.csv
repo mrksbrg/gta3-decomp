@@ -511,4 +511,4 @@ mac-509,src/core/obrstr.cpp,smell Excess Number of Function Arguments,2026-12-30
 mac-510,src/core/Placeable.cpp,smell Excess Number of Function Arguments,2026-12-30 21:53,c8afb22e32,9.68,1,2026-12-30 21:55,c61c18aa5c,10.0,kept
 mac-511,src/weapons/ExplosionAdd.cpp,smell Excess Number of Function Arguments,2026-12-30 21:56,726613c866,9.22,0,2026-12-30 21:56,d17ae95080,9.22,undone
 mac-512,src/control/CarCtrlSteerPhysics.cpp,smell Complex Method,2026-12-30 21:56,d15dbe96f9,9.68,0,2026-12-30 21:56,a86b760692,9.68,undone
-mac-513,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-30 22:01,739b483176,9.68,,,,,open
+mac-513,src/control/PathWander.cpp,smell Excess Number of Function Arguments,2026-12-30 22:01,739b483176,9.68,2,2026-12-30 22:04,19979bd586,9.68,undone
