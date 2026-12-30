@@ -74,7 +74,7 @@ public:
 	bool IsExtensionSupported(int index, unsigned short ext);
 	int GetDefaultDevice();
 	void FilterDevicesMinVer(const ALVersion &version);
-	void FilterDevicesMaxVer(int major, int minor);
+	void FilterDevicesMaxVer(const ALVersion &version);
 	void FilterDevicesExtension(unsigned short ext);
 	void ResetFilters();
 	int GetFirstFilteredDevice();
