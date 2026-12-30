@@ -5,18 +5,25 @@
 
 extern int32 TempListLength;
 
-static void
-CopyNumberOfLanes(CPathFind *paths, int from, int to, int node)
+// two links of a road that get the same lanes
+struct CLinkPair
 {
-	if(paths->m_carPathLinks[from].pathNodeIndex == node){
+	int from;
+	int to;
+};
+
+static void
+CopyNumberOfLanes(CPathFind *paths, const CLinkPair &links, int node)
+{
+	if(paths->m_carPathLinks[links.from].pathNodeIndex == node){
 		// why switch left and right here?
-		paths->m_carPathLinks[to].numLeftLanes = paths->m_carPathLinks[from].numRightLanes;
-		paths->m_carPathLinks[to].numRightLanes = paths->m_carPathLinks[from].numLeftLanes;
+		paths->m_carPathLinks[links.to].numLeftLanes = paths->m_carPathLinks[links.from].numRightLanes;
+		paths->m_carPathLinks[links.to].numRightLanes = paths->m_carPathLinks[links.from].numLeftLanes;
 	}else{
-		paths->m_carPathLinks[to].numLeftLanes = paths->m_carPathLinks[from].numLeftLanes;
-		paths->m_carPathLinks[to].numRightLanes = paths->m_carPathLinks[from].numRightLanes;
+		paths->m_carPathLinks[links.to].numLeftLanes = paths->m_carPathLinks[links.from].numLeftLanes;
+		paths->m_carPathLinks[links.to].numRightLanes = paths->m_carPathLinks[links.from].numRightLanes;
 	}
-	paths->m_carPathLinks[to].pathNodeIndex = node;
+	paths->m_carPathLinks[links.to].pathNodeIndex = node;
 }
 
 static void
@@ -51,11 +58,18 @@ CheckForDeadEnd(CPathFind *paths, int i, int &cont)
 	}
 }
 
-static void
-SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int start, int j)
+// where the nodes of an object begin in the table, and which one it is
+struct CSlotOfObject
 {
-	tempnodes[TempListLength].numLeftLanes = objectpathinfo[start + j].numLeftLanes;
-	tempnodes[TempListLength].numRightLanes = objectpathinfo[start + j].numRightLanes;
+	int start;
+	int j;
+};
+
+static void
+SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, const CSlotOfObject &slot)
+{
+	tempnodes[TempListLength].numLeftLanes = objectpathinfo[slot.start + slot.j].numLeftLanes;
+	tempnodes[TempListLength].numRightLanes = objectpathinfo[slot.start + slot.j].numRightLanes;
 }
 
 static bool
@@ -75,11 +89,11 @@ SpreadLanesAcrossNode(CPathFind *paths, int i, int &done)
 	if(HasUnknownLanes(paths, l1) &&
 	   !HasUnknownLanes(paths, l2)){
 		done = 0;
-		CopyNumberOfLanes(paths, l2, l1, i);
+		CopyNumberOfLanes(paths, { l2, l1 }, i);
 	}else if(!HasUnknownLanes(paths, l1) &&
 	         HasUnknownLanes(paths, l2)){
 		done = 0;
-		CopyNumberOfLanes(paths, l1, l2, i);
+		CopyNumberOfLanes(paths, { l1, l2 }, i);
 	}else if(HasUnknownLanes(paths, l1) &&
 	         HasUnknownLanes(paths, l2))
 		done = 0;
@@ -219,7 +233,7 @@ KeepFreeRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEn
 	// link to connecting internal node
 	tempnodes[TempListLength].link1 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
 	if(type == PATH_CAR){
-		SetLanes(tempnodes, end.objectpathinfo, end.start, end.j);
+		SetLanes(tempnodes, end.objectpathinfo, { end.start, end.j });
 	}
 	tempnodes[TempListLength++].linkState = 1;
 }
