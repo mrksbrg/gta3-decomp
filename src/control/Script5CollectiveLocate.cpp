@@ -153,6 +153,25 @@ IsMemberInArea(bool b3D, const MemberPlace &place, const float &Z, const float &
 	return in_area;
 }
 
+struct AreaForCollective
+{
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static void
+DrawDebugArea(bool b3D, const AreaForCollective &area, const float &Z, const float &dZ)
+{
+	if (CTheScripts::DbgFlag) {
+		if (b3D)
+			CTheScripts::DrawDebugCube(area.X - area.dX, area.Y - area.dY, Z - dZ, area.X + area.dX, area.Y + area.dY, Z + dZ);
+		else
+			CTheScripts::DrawDebugSquare(area.X - area.dX, area.Y - area.dY, area.X + area.dX, area.Y + area.dY);
+	}
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -193,12 +212,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
-		else
-			CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
-	}
+	DrawDebugArea(b3D, { X, Y, dX, dY }, Z, dZ);
 }
 #endif
 
