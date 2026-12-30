@@ -469,6 +469,12 @@ IsCharLyingDown(CRunningScript *script, int32)
 	return 0;
 }
 
+static bool
+CanSeeDeadPedOfType(CPed *pPed, CPed *pTestPed, int pedtype)
+{
+	return pTestPed->m_fHealth <= 0.0f && pTestPed->m_nPedType == pedtype && pPed->OurPedCanSeeThisOne(pTestPed);
+}
+
 int8
 CanCharSeeDeadChar(CRunningScript *script, int32)
 {
@@ -479,7 +485,7 @@ CanCharSeeDeadChar(CRunningScript *script, int32)
 	bool can = false;
 	for (int i = 0; i < pPed->m_numNearPeds; i++) {
 		CPed* pTestPed = pPed->m_nearPeds[i];
-		if (pTestPed->m_fHealth <= 0.0f && pTestPed->m_nPedType == pedtype && pPed->OurPedCanSeeThisOne(pTestPed))
+		if (CanSeeDeadPedOfType(pPed, pTestPed, pedtype))
 			can = true;
 	}
 	script->UpdateCompareFlag(can);
