@@ -400,9 +400,9 @@ MeasureUpperArm(CPedIK *ik)
 }
 
 static void
-TurnTorsoToAim(CPedIK *ik, const LimbOrientation &target, bool &result)
+TurnTorsoToAim(CPedIK *ik, float angle, float targetPitch, bool &result)
 {
-	LimbMoveStatus status = ik->MoveLimb(ik->m_torsoOrient, target.yaw, target.pitch, ik->ms_torsoInfo);
+	LimbMoveStatus status = ik->MoveLimb(ik->m_torsoOrient, angle, targetPitch, ik->ms_torsoInfo);
 	if (status == ANGLES_SET_TO_MAX)
 		result = false;
 	else if (status == ANGLES_SET_EXACTLY)
@@ -428,7 +428,7 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 		// Unused code
 		MeasureUpperArm(this);
 
-		TurnTorsoToAim(this, { angle, targetPitch }, result);
+		TurnTorsoToAim(this, angle, targetPitch, result);
 	}
 	RotateTorsoToAim(this);
 	return result;
