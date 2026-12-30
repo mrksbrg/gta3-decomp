@@ -248,3 +248,8 @@ win-622,src/peds/PedInvestigateEvent.cpp,smell Complex Method,2026-12-30 07:52,2
 win-623,src/core/WantedReport.cpp,smell Complex Method,2026-12-30 07:57,b0031798cc,9.5,2,2026-12-30 08:00,48f00280d0,10.0,kept
 win-624,src/control/CarAIMission.cpp,smell Complex Method,2026-12-30 08:04,ada73503aa,9.18,2,2026-12-30 08:06,720e1187e8,9.63,kept
 win-640,src/skel/win/winInput.cpp,smell Complex Method,2026-12-30 08:08,163630ef28,8.04,5,2026-12-30 08:13,c1f9dae0e4,10.0,kept
+win-550,src/core/FrontEndControls.cpp,smell Excess Number of Function Arguments,2026-12-30 06:58,ddf8e64a76,8.81,0,2026-12-30 06:58,7f162d0ca6,8.81,undone
+win-590,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 07:32,8b996781d5,8.26,4,2026-12-30 07:39,554d1d444f,8.2,undone
+win-591,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 07:39,a3547339a5,6.59,0,2026-12-30 07:41,7d7ad3b1e9,6.59,undone
+win-592,src/core/PadCheats.cpp,smell Complex Method,2026-12-30 07:42,b8fc4691fd,8.46,2,2026-12-30 08:05,3699ef89bb,8.77,kept
+win-600,src/control/PickupText.cpp,smell Complex Method,2026-12-30 08:05,afd659e662,8.27,0,2026-12-30 08:07,3292af2ad3,8.27,undone

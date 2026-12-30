@@ -64,6 +64,35 @@ SetFaceButton(CPad *pad, int32 button, int16 value)
 
 #ifdef GTA_PC_CONTROLS
 static void
+PressStickOrShoulder(CPad *pad, int32 button)
+{
+	switch (button)
+	{
+	case 11:
+		pad->PCTempJoyState.RightShock = 255;
+		break;
+	case 10:
+		pad->PCTempJoyState.LeftShock = 255;
+		break;
+	case 9:
+		pad->PCTempJoyState.Select = 255;
+		break;
+	case 8:
+		pad->PCTempJoyState.RightShoulder1 = 255;
+		break;
+	case 7:
+		pad->PCTempJoyState.LeftShoulder1 = 255;
+		break;
+	case 6:
+		pad->PCTempJoyState.RightShoulder2 = 255;
+		break;
+	case 5:
+		pad->PCTempJoyState.LeftShoulder2 = 255;
+		break;
+	}
+}
+
+static void
 PressPadButton(CPad *pad, int32 button)
 {
 	switch (button)
@@ -85,26 +114,8 @@ PressPadButton(CPad *pad, int32 button)
 		pad->PCTempJoyState.Start = 255;
 		break;
 #endif
-	case 11:
-		pad->PCTempJoyState.RightShock = 255;
-		break;
-	case 10:
-		pad->PCTempJoyState.LeftShock = 255;
-		break;
-	case 9:
-		pad->PCTempJoyState.Select = 255;
-		break;
-	case 8:
-		pad->PCTempJoyState.RightShoulder1 = 255;
-		break;
-	case 7:
-		pad->PCTempJoyState.LeftShoulder1 = 255;
-		break;
-	case 6:
-		pad->PCTempJoyState.RightShoulder2 = 255;
-		break;
-	case 5:
-		pad->PCTempJoyState.LeftShoulder2 = 255;
+	default:
+		PressStickOrShoulder(pad, button);
 		break;
 	}
 }

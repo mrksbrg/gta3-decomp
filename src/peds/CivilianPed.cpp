@@ -252,27 +252,9 @@ PayForRide(CCivilianPed *civilian)
 }
 
 static void
-ActByPedState(CCivilianPed *ped)
+UsePhone(CCivilianPed *ped)
 {
 	switch (ped->m_nPedState) {
-		case PED_WANDER_RANGE:
-		case PED_WANDER_PATH:
-			if (ped->IsVisible())
-				ped->ScanForInterestingStuff();
-			break;
-		case PED_SEEK_ENTITY:
-			if (!ped->m_pSeekTarget) {
-				ped->RestorePreviousState();
-				break;
-			}
-			ped->m_vecSeekPos = ped->m_pSeekTarget->GetPosition();
-
-			// fall through
-		case PED_SEEK_POS:
-			if (ped->Seek()) {
-				ArriveAtSeekPosition(ped);
-			}
-			break;
 		case PED_FACE_PHONE:
 			if (ped->FacePhone())
 				ped->SetPedState(PED_MAKE_CALL);
@@ -281,6 +263,15 @@ ActByPedState(CCivilianPed *ped)
 			if (ped->MakePhonecall())
 				ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
 			break;
+		default:
+			break;
+	}
+}
+
+static void
+MeetOtherPeds(CCivilianPed *ped)
+{
+	switch (ped->m_nPedState) {
 		case PED_MUG:
 			ped->Mug();
 			break;
@@ -302,6 +293,35 @@ ActByPedState(CCivilianPed *ped)
 			PayForRide(ped);
 			break;
 		default:
+			UsePhone(ped);
+			break;
+	}
+}
+
+static void
+ActByPedState(CCivilianPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_WANDER_RANGE:
+		case PED_WANDER_PATH:
+			if (ped->IsVisible())
+				ped->ScanForInterestingStuff();
+			break;
+		case PED_SEEK_ENTITY:
+			if (!ped->m_pSeekTarget) {
+				ped->RestorePreviousState();
+				break;
+			}
+			ped->m_vecSeekPos = ped->m_pSeekTarget->GetPosition();
+
+			// fall through
+		case PED_SEEK_POS:
+			if (ped->Seek()) {
+				ArriveAtSeekPosition(ped);
+			}
+			break;
+		default:
+			MeetOtherPeds(ped);
 			break;
 	}
 }

@@ -767,3 +767,20 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,MainWndProc,src/skel/win/winMessages.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/winMessages.cpp: MainWndProc differs
 2026-12-30,,X,MainWndProc,src/skel/win/winMessages.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/winMessages.cpp: MainWndProc differs
 2026-12-30,,X,AppEventHandler,src/core/mainEvents.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/mainEvents.cpp: AppEventHandler differs
+2026-12-30,,W,CrimeShouldBeReportedOnPhone,src/core/WantedCrimes.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/WantedCrimes.cpp:13 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,W,MapIdToButtonId,src/core/ControllerJoyButtons.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/ControllerJoyButtons.cpp:19 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,W,SetChaosForLevel,src/core/Wanted.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/Wanted.cpp:13 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,W,HasPlayerVehicleRadio,src/audio/RadioStation.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/RadioStation.cpp:17 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,X,PressPadButton,src/core/ControllerMenuButtons.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ControllerMenuButtons.cpp: CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown differs
+2026-12-30,,X,ReleaseButton,src/core/ControllerReleaseButton.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ControllerReleaseButton.cpp: ReleaseButton differs
+2026-12-30,,P,GetPickupColour,src/control/PickupEffects.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToPCCheatString differs; CPad::AddToPCCheatString is gone; TryCheatsForCarsAndTests is new
+2026-12-30,,E,CPad::AddToCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToCheatString differs; TryPadCheatsForPeopleAndTime is new
+2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedDamage.cpp:45 is outside functions and no plain declaration: struct DeathByDamage
+2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToPCCheatString differs
+2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CPickups::RenderPickUpText,src/control/PickupText.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PickupText.cpp: FindTextOfMessage is new; CPickups::RenderPickUpText differs
+2026-12-30,,X,ActByPedState,src/peds/CivilianPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: ActByPedState is gone; MeetOtherPeds is new; CCivilianPed::ProcessControl differs; CCivilianPed::ProcessControl is new
+2026-12-30,,V,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/Weather.cpp:379 is outside functions and no plain declaration: struct tRainOfFrame
+2026-12-30,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs
