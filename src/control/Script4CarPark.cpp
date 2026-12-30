@@ -19,84 +19,91 @@
 #include "Zones.h"
 
 static int
+FindCarForCarPark(int index, int model)
+{
+	switch (model) {
+	case MI_LANDSTAL:
+	case MI_LINERUN:
+	case MI_FIRETRUCK:
+	case MI_TRASH:
+	case MI_STRETCH:
+	case MI_MULE:
+	case MI_AMBULAN:
+	case MI_FBICAR:
+	case MI_MRWHOOP:
+	case MI_BFINJECT:
+	case MI_CORPSE:
+	case MI_POLICE:
+	case MI_ENFORCER:
+	case MI_SECURICA:
+	case MI_PREDATOR:
+	case MI_BUS:
+	case MI_RHINO:
+	case MI_BARRACKS:
+	case MI_TRAIN:
+	case MI_CHOPPER:
+	case MI_DODO:
+	case MI_COACH:
+	case MI_RCBANDIT:
+	case MI_BELLYUP:
+	case MI_MRWONGS:
+	case MI_MAFIA:
+	case MI_YARDIE:
+	case MI_YAKUZA:
+	case MI_DIABLOS:
+	case MI_COLUMB:
+	case MI_HOODS:
+	case MI_AIRTRAIN:
+	case MI_DEADDODO:
+	case MI_SPEEDER:
+	case MI_REEFER:
+	case MI_PANLANT:
+	case MI_FLATBED:
+	case MI_YANKEE:
+	case MI_ESCAPE:
+	case MI_BORGNINE:
+	case MI_TOYZ:
+	case MI_GHOST:
+	case MI_MIAMI_RCBARON:
+	case MI_MIAMI_RCRAIDER:
+		model = -1;
+		break;
+	case MI_IDAHO:
+	case MI_STINGER:
+	case MI_PEREN:
+	case MI_SENTINEL:
+	case MI_PATRIOT:
+	case MI_MANANA:
+	case MI_INFERNUS:
+	case MI_BLISTA:
+	case MI_PONY:
+	case MI_CHEETAH:
+	case MI_MOONBEAM:
+	case MI_ESPERANT:
+	case MI_TAXI:
+	case MI_KURUMA:
+	case MI_BOBCAT:
+	case MI_BANSHEE:
+	case MI_CABBIE:
+	case MI_STALLION:
+	case MI_RUMPO:
+	case 151:
+	case 152:
+	case 153:
+		break;
+	default:
+		printf("CREATE_RANDOM_CAR_FOR_CAR_PARK - Unknown car model %d\n", CStreaming::ms_vehiclesLoaded[index]);
+		model = -1;
+		break;
+	}
+	return model;
+}
+
+static int
 FindModelForCarPark(CVehicleModelInfo *pVehicleInfo, int index, int model)
 {
 	if (pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR) {
-		switch (model) {
-		case MI_LANDSTAL:
-		case MI_LINERUN:
-		case MI_FIRETRUCK:
-		case MI_TRASH:
-		case MI_STRETCH:
-		case MI_MULE:
-		case MI_AMBULAN:
-		case MI_FBICAR:
-		case MI_MRWHOOP:
-		case MI_BFINJECT:
-		case MI_CORPSE:
-		case MI_POLICE:
-		case MI_ENFORCER:
-		case MI_SECURICA:
-		case MI_PREDATOR:
-		case MI_BUS:
-		case MI_RHINO:
-		case MI_BARRACKS:
-		case MI_TRAIN:
-		case MI_CHOPPER:
-		case MI_DODO:
-		case MI_COACH:
-		case MI_RCBANDIT:
-		case MI_BELLYUP:
-		case MI_MRWONGS:
-		case MI_MAFIA:
-		case MI_YARDIE:
-		case MI_YAKUZA:
-		case MI_DIABLOS:
-		case MI_COLUMB:
-		case MI_HOODS:
-		case MI_AIRTRAIN:
-		case MI_DEADDODO:
-		case MI_SPEEDER:
-		case MI_REEFER:
-		case MI_PANLANT:
-		case MI_FLATBED:
-		case MI_YANKEE:
-		case MI_ESCAPE:
-		case MI_BORGNINE:
-		case MI_TOYZ:
-		case MI_GHOST:
-		case MI_MIAMI_RCBARON:
-		case MI_MIAMI_RCRAIDER:
-			model = -1;
-			break;
-		case MI_IDAHO:
-		case MI_STINGER:
-		case MI_PEREN:
-		case MI_SENTINEL:
-		case MI_PATRIOT:
-		case MI_MANANA:
-		case MI_INFERNUS:
-		case MI_BLISTA:
-		case MI_PONY:
-		case MI_CHEETAH:
-		case MI_MOONBEAM:
-		case MI_ESPERANT:
-		case MI_TAXI:
-		case MI_KURUMA:
-		case MI_BOBCAT:
-		case MI_BANSHEE:
-		case MI_CABBIE:
-		case MI_STALLION:
-		case MI_RUMPO:
-		case 151:
-		case 152:
-		case 153:
-			break;
-		default:
-			printf("CREATE_RANDOM_CAR_FOR_CAR_PARK - Unknown car model %d\n", CStreaming::ms_vehiclesLoaded[index]);
-			model = -1;
-			break;
-		}
+		model = FindCarForCarPark(index, model);
 	}
 	else
 		model = -1;
