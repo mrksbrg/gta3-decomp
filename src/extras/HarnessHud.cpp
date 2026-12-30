@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -176,18 +177,18 @@ static void (*const aHudActs[])(const HudStep &hud) = {
 		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, hud.step % 48 ? gNoName : gKills);
 	},
 	[](const HudStep &hud) {
-		CMessages::AddMessageWithNumber(HudText(1), 800, hud.flag, 1, 22, 333, -1, -1, -1);
+		Say<CMessages>(NumberedMessage{ HudText(1), 800, hud.flag, { 1, 22, 333 } }, 0);
 		CMessages::AddMessageSoon(HudText(5), 900, hud.flag);
-		CMessages::AddMessageSoonWithNumber(HudText(1), 900, hud.flag, 5, 6, 7, -1, -1, -1);
+		SaySoon<CMessages>(NumberedMessage{ HudText(1), 900, hud.flag, { 5, 6, 7 } }, 0);
 	},
-	[](const HudStep &hud) { CMessages::AddMessageJumpQWithNumber(HudText(1), 700, hud.flag, 4, 5, 6, -1, -1, -1); },
+	[](const HudStep &hud) { SayAtOnce<CMessages>(NumberedMessage{ HudText(1), 700, hud.flag, { 4, 5, 6 } }, 0); },
 	[](const HudStep &hud) { CMessages::AddMessageWithString(HudText(2), 700, hud.flag, HudText(12)); },
 	[](const HudStep &hud) {
 		CMessages::AddMessageJumpQWithString(HudText(2), 700, hud.flag, HudText(12));
 		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_NUMBER, gKills);
 	},
 	[](const HudStep &hud) { CMessages::AddMessageJumpQ(HudText(4), 900, hud.flag); },
-	[](const HudStep &) { CMessages::AddBigMessageWithNumber(HudText(6), 1500, 0, 5000, -1, -1, -1, -1, -1); },
+	[](const HudStep &) { SayBig<CMessages>(NumberedMessage{ HudText(6), 1500, 0, { 5000, -1, -1 } }, 0); },
 	[](const HudStep &) {
 		CMessages::ClearThisPrint(HudText(4));
 		CMessages::ClearThisPrint(HudText(0));
@@ -196,7 +197,7 @@ static void (*const aHudActs[])(const HudStep &hud) = {
 	[](const HudStep &) { CMessages::AddBigMessage(HudText(7), 1200, 2); },
 	[](const HudStep &hud) {
 		CUserDisplay::Pager.AddMessage(HudText(8), 120, 1, 0);
-		CUserDisplay::Pager.AddMessageWithNumber(HudText(9), 3, 9, -1, -1, -1, -1, 120, 2, 0);
+		PageNumbers<CPager>(NumberedPage{ HudText(9), { 3, 9 }, 120, 2, 0 }, 0);
 		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_BAR, hud.step % 48 < 24 ? gKills : gNoName);
 	},
 	[](const HudStep &) { CHud::SetHelpMessage(HudText(15), false); },
@@ -204,11 +205,11 @@ static void (*const aHudActs[])(const HudStep &hud) = {
 	[](const HudStep &) { CMessages::AddBigMessage(HudText(13), 1200, 1); },
 	[](const HudStep &) {
 		CMessages::AddBigMessageQ(HudText(0), 500, 1);
-		CMessages::AddBigMessageWithNumberQ(HudText(14), 500, 1, 3, -1, -1, -1, -1, -1);
+		SayBigLater<CMessages>(NumberedMessage{ HudText(14), 500, 1, { 3, -1, -1 } }, 0);
 	},
 	[](const HudStep &) { CMessages::AddBigMessage(HudText(14), 900, 3); },
 	[](const HudStep &) { CMessages::AddBigMessage(HudText(0), 900, 4); },
-	[](const HudStep &) { CMessages::AddBigMessageWithNumber(HudText(14), 900, 5, 12, -1, -1, -1, -1, -1); },
+	[](const HudStep &) { SayBig<CMessages>(NumberedMessage{ HudText(14), 900, 5, { 12, -1, -1 } }, 0); },
 	[](const HudStep &) {
 		CMessages::ClearThisBigPrint(HudText(14));
 		CMessages::ClearThisBigPrint(HudText(0));

@@ -1,5 +1,23 @@
 # Results of the checks of lane lap2
 
+**New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
+
+```sh
+git fetch origin campaign/win-01
+git worktree add --detach ../gta3-original 1aebfd441
+cd ../gta3-original
+git rm -q $(git ls-files src/extras | grep arness)
+git checkout c93c38a80 -- $(git ls-tree -r --name-only c93c38a80 src/extras | grep arness)
+git commit -qm "The original game with the driver of 199 games"
+git rev-parse HEAD:src     # has to be 2b7664af6be53c5e6b4ea367b35c527a639e1409
+git rev-parse HEAD         # the number for BASE on this computer
+```
+
+- 1aebfd441 is on `master`: the unmodified game with the engine-sound fix. c93c38a80 is on `campaign/win-01` and has the driver. If `src` has another number, stop and ask; don't replay.
+- Copy `tools/`, `docs/refactoring/` and the driver from `campaign/win-01` as files. Then put the last number into `docs/refactoring/BASE` in place of 5ba26c10f, on this computer only: **don't commit that line**.
+- Rename the old `baseline` folder (don't delete it), then `python tools/refactoring/gate.py init` builds the new original. All games are recorded again on this computer.
+- Tried on 2026-12-30 up to the number of `src`. The build from it was not tried in this way.
+
 **36 of your files are lent to lane win for this night**, with everything split from them (2026-12-28 22:44). They hold 88.5 missing points; `campaign/lap2-39` has changed none of them.
 
 - **Which:** `audio/AudioLogic.cpp`, `collision/CollisionModels.cpp`, `control/PathFind.cpp`, `vehicles/Vehicle.cpp`, `peds/Population.cpp`, `core/GameTidy.cpp`, `core/WorldLineOfSightClear.cpp`, `control/Replay.cpp`, `renderer/FluffMessages.cpp`, `core/PoolsSave.cpp`, `vehicles/CarBuoyancy.cpp`, `peds/PopulationAdd.cpp`, `fakerw/fake.cpp`, `core/FileLoaderObjects.cpp`, `peds/PedLineUp.cpp`, `weapons/WeaponInstantHit.cpp`, `core/re3.cpp`, `extras/debugmenu.cpp`, `audio/AudioActive.cpp`, `peds/PedType.cpp`, `core/SurfaceTable.cpp`, `renderer/ParticleUpdate.cpp`, `renderer/Particle.cpp`, `core/ZoneCullTest.cpp`, `save/GenericGameStorage.cpp`, `core/FileLoaderReload.cpp`, `core/WorldTestSphere.cpp`, `weapons/Weapon.cpp`, `core/RadarMap.cpp`, `peds/PedSetEntityObjective.cpp`, `core/Radar.cpp`, `control/PathSearch.cpp`, `vehicles/CarDoorAnim.cpp`, `renderer/SpecialFX.cpp`, `renderer/Clouds.cpp`, `audio/AudioCollisionSound.cpp`.
@@ -11,9 +29,25 @@
 - **Lent, too,** since 2026-12-29 13:50, with everything split from them: `text/Messages.cpp`, `text/Pager.cpp`. `campaign/lap2-39` has not changed them.
 - **Lent, too,** since 2026-12-29 16:26: `text/Text.cpp`, and of the splits only `core/StreamingInit.cpp`, `core/StreamingLoad.cpp` and `audio/eax/eax-range.cpp`. `campaign/lap2-39` has not changed them; the rest of `Streaming.cpp` and `eax-util.cpp` stays yours.
 - **Lent, too,** since 2026-12-29 16:31: `extras/screendroplets.cpp`. `campaign/lap2-39` has not changed it.
-- **Not lent,** because you may have unpushed steps or drafts there: all `Script*` files, scene editing, records, car and police AI, civilians, phones, pickups, wanted, garages, controllers, pads, bones, quaternions, the radio, the police radio, the sound banks, water, exhaust, everything `Physical*`, rain and weather, the cameras, `StreamingRequest`, `CollisionLineModel`, `CollisionVertical`, `CollisionLoad`, `PlaneCesna` and the fights.
-- **Before your next step:** merge the branch of lane win (`campaign/win-64` passed round 64; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Lent, too,** since 2026-12-29 19:20: of the splits of `audio/AudioManager.cpp` only `audio/AudioEntities.cpp`. `campaign/lap2-39` has not changed it.
+- **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and play in round 69), and those that this list held back before.
+- **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
+- **Before your next step:** merge the branch of lane win (`campaign/win-68` passed round 68; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
+
+**A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **X:** a `switch` with many cases is split over several functions: some cases stay, and `default:` hands the value on to a new static function with the others. It may be used wherever it raises the score, also where the cases form no group.
+- **How and when not:** `PLAYBOOK.md`, Recipe X. One function per commit. Name the new function after what its cases do, and choose the cases so that this is possible, wherever they allow it. If the cases differ only in constants or in the function they call, a table (W, L, T) is shorter.
+- **What the check (`splitswitch.py`) does not prove:** it compares the cases word for word, but does not run them, and the compiled code is another one than before. Every step plays all test games and counts as not proven where no game runs all changed lines.
+- **Planted faults,** again on the newest tools: 10,593 of 10,651 refused; the other 58 change nothing.
+
+**Recipe L may also hold functions, for every lane** (2026-12-29 19:10, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **New:** a value of a row may be the function that the old case calls, several loops may stand one behind the other, and cases that fit no table stay in a smaller `switch` behind them.
+- **How:** `PLAYBOOK.md`, Recipe L, *With functions*. The check writes `Recipe L (with functions)` into the message of each such step, so that they are easy to find and to undo.
+- **What the check does not prove** is the same as for Recipe L: the statements are compared, not run. Every step plays all test games.
+- **Planted faults,** again on the newest tools: 559 of 559 refused by the comparison of the texts, 6 of 6 by the compiler. Without the Windows compiler, the kind of each function is checked before the round.
 
 **A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
 

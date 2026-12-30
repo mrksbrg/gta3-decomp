@@ -151,33 +151,33 @@ ShouldStepAfterAttack(CPed *ped)
 	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
 }
 
+struct tNodeOfMove
+{
+	uint32 move;
+	PedNode node;
+};
+
+static const tNodeOfMove aNodesOfMoves[] = {
+	{ FIGHTMOVE_STDPUNCH, PED_HANDR },
+	{ FIGHTMOVE_PUNCHHOOK, PED_HANDR },
+	{ FIGHTMOVE_BODYBLOW, PED_HANDR },
+	{ FIGHTMOVE_KNEE, PED_LOWERLEGR },
+	{ FIGHTMOVE_HEADBUTT, PED_HEAD },
+	{ FIGHTMOVE_PUNCHJAB, PED_HANDL },
+	{ FIGHTMOVE_KICK, PED_FOOTR },
+	{ FIGHTMOVE_LONGKICK, PED_FOOTR },
+	{ FIGHTMOVE_ROUNDHOUSE, PED_FOOTR },
+	{ FIGHTMOVE_GROUNDKICK, PED_FOOTR },
+};
+
 static void
 FindTouchingNode(CPed *ped, CVector &touchingNodePos)
 {
-	switch (ped->m_curFightMove) {
-		case FIGHTMOVE_STDPUNCH:
-		case FIGHTMOVE_PUNCHHOOK:
-		case FIGHTMOVE_BODYBLOW:
-			ped->TransformToNode(touchingNodePos, PED_HANDR);
-			break;
-		case FIGHTMOVE_IDLE:
-		case FIGHTMOVE_SHUFFLE_F:
-			break;
-		case FIGHTMOVE_KNEE:
-			ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
-			break;
-		case FIGHTMOVE_HEADBUTT:
-			ped->TransformToNode(touchingNodePos, PED_HEAD);
-			break;
-		case FIGHTMOVE_PUNCHJAB:
-			ped->TransformToNode(touchingNodePos, PED_HANDL);
-			break;
-		case FIGHTMOVE_KICK:
-		case FIGHTMOVE_LONGKICK:
-		case FIGHTMOVE_ROUNDHOUSE:
-		case FIGHTMOVE_GROUNDKICK:
-			ped->TransformToNode(touchingNodePos, PED_FOOTR);
-			break;
+	for (const tNodeOfMove &node : aNodesOfMoves) {
+		if (node.move == ped->m_curFightMove) {
+			ped->TransformToNode(touchingNodePos, node.node);
+			return;
+		}
 	}
 }
 

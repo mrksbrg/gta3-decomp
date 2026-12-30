@@ -4,6 +4,7 @@
 #include "DMAudio.h"
 #include "Pools.h"
 #include "World.h"
+#include "ValueTable.h"
 
 static void
 TakeAwayStar(CPlayerPed *player)
@@ -52,45 +53,44 @@ CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
 	return false;
 }
 
+static const ValueRow<eWeaponType, int32> ModelsForWeapons[] = {
+	{ WEAPONTYPE_BASEBALLBAT, MI_BASEBALL_BAT },
+	{ WEAPONTYPE_COLT45, MI_COLT },
+	{ WEAPONTYPE_UZI, MI_UZI },
+	{ WEAPONTYPE_SHOTGUN, MI_SHOTGUN },
+	{ WEAPONTYPE_AK47, MI_AK47 },
+	{ WEAPONTYPE_M16, MI_M16 },
+	{ WEAPONTYPE_SNIPERRIFLE, MI_SNIPER },
+	{ WEAPONTYPE_ROCKETLAUNCHER, MI_ROCKETLAUNCHER },
+	{ WEAPONTYPE_FLAMETHROWER, MI_FLAMETHROWER },
+	{ WEAPONTYPE_MOLOTOV, MI_MOLOTOV },
+	{ WEAPONTYPE_GRENADE, MI_GRENADE },
+};
+
 int32
 CPickups::ModelForWeapon(eWeaponType weaponType)
 {
-	switch (weaponType)
-	{
-	case WEAPONTYPE_BASEBALLBAT: return MI_BASEBALL_BAT;
-	case WEAPONTYPE_COLT45: return MI_COLT;
-	case WEAPONTYPE_UZI: return MI_UZI;
-	case WEAPONTYPE_SHOTGUN: return MI_SHOTGUN;
-	case WEAPONTYPE_AK47: return MI_AK47;
-	case WEAPONTYPE_M16: return MI_M16;
-	case WEAPONTYPE_SNIPERRIFLE: return MI_SNIPER;
-	case WEAPONTYPE_ROCKETLAUNCHER: return MI_ROCKETLAUNCHER;
-	case WEAPONTYPE_FLAMETHROWER: return MI_FLAMETHROWER;
-	case WEAPONTYPE_MOLOTOV: return MI_MOLOTOV;
-	case WEAPONTYPE_GRENADE: return MI_GRENADE;
-	default: break;
-	}
-	return 0;
+	return FindValue<eWeaponType, int32>(ModelsForWeapons, weaponType, 0);
 }
+
+static const ValueRow<int32, eWeaponType> WeaponsForModels[] = {
+	{ MI_GRENADE, WEAPONTYPE_GRENADE },
+	{ MI_AK47, WEAPONTYPE_AK47 },
+	{ MI_BASEBALL_BAT, WEAPONTYPE_BASEBALLBAT },
+	{ MI_COLT, WEAPONTYPE_COLT45 },
+	{ MI_MOLOTOV, WEAPONTYPE_MOLOTOV },
+	{ MI_ROCKETLAUNCHER, WEAPONTYPE_ROCKETLAUNCHER },
+	{ MI_SHOTGUN, WEAPONTYPE_SHOTGUN },
+	{ MI_SNIPER, WEAPONTYPE_SNIPERRIFLE },
+	{ MI_UZI, WEAPONTYPE_UZI },
+	{ MI_MISSILE, WEAPONTYPE_UNARMED },
+	{ MI_M16, WEAPONTYPE_M16 },
+	{ MI_FLAMETHROWER, WEAPONTYPE_FLAMETHROWER },
+};
 
 eWeaponType
 CPickups::WeaponForModel(int32 model)
 {
 	if (model == MI_PICKUP_BODYARMOUR) return WEAPONTYPE_ARMOUR;
-	switch (model)
-	{
-	case MI_GRENADE: return WEAPONTYPE_GRENADE;
-	case MI_AK47: return WEAPONTYPE_AK47;
-	case MI_BASEBALL_BAT: return WEAPONTYPE_BASEBALLBAT;
-	case MI_COLT: return WEAPONTYPE_COLT45;
-	case MI_MOLOTOV: return WEAPONTYPE_MOLOTOV;
-	case MI_ROCKETLAUNCHER: return WEAPONTYPE_ROCKETLAUNCHER;
-	case MI_SHOTGUN: return WEAPONTYPE_SHOTGUN;
-	case MI_SNIPER: return WEAPONTYPE_SNIPERRIFLE;
-	case MI_UZI: return WEAPONTYPE_UZI;
-	case MI_MISSILE: return WEAPONTYPE_UNARMED;
-	case MI_M16: return WEAPONTYPE_M16;
-	case MI_FLAMETHROWER: return WEAPONTYPE_FLAMETHROWER;
-	}
-	return WEAPONTYPE_UNARMED;
+	return FindValue<int32, eWeaponType>(WeaponsForModels, model, WEAPONTYPE_UNARMED);
 }

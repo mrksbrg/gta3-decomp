@@ -278,3 +278,15 @@ freeroam,garagekinds
 # s141: the same with the player in an ice-cream van.
 freeroam,car=mrwhoop,garagekinds
 # leave out: s141_seed2 s141_seed3
+# s142: rampages with every weapon, passed and failed, kills that count or not, and the pad shakes.
+freeroam,rampages
+# leave out: s142_seed2 s142_seed3
+# s143: somebody of the trade rides in the player's car; people of one kind stand together.
+freeroam,company
+# leave out: s143_seed2 s143_seed3
+# s144: made-up texts are measured and printed in every way, with the letters of four languages and pictures of the buttons.
+freeroam,texts
+# leave out: s144_seed2 s144_seed3
+# s145: the cameras for aiming, turned and zoomed with the mouse, its wheel, the buttons, the sticks and the cross.
+freeroam,sights
+# leave out: s145_seed2 s145_seed3

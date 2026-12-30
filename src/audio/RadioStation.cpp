@@ -14,6 +14,7 @@
 #include "Timer.h"
 #include "World.h"
 #include "sampman.h"
+#include "ValueTable.h"
 
 #ifdef GTA_PS2
 #include <libcdvd.h>
@@ -39,23 +40,24 @@ IsPlayerOutsideCar()
 	return IsLeavingCar(State);
 }
 
+static const ValueRow<int32, bool8> VehiclesWithoutRadio[] = {
+	{ MI_FIRETRUCK, FALSE },
+	{ MI_AMBULAN, FALSE },
+	{ MI_MRWHOOP, FALSE },
+	{ MI_PREDATOR, FALSE },
+	{ MI_TRAIN, FALSE },
+	{ MI_SPEEDER, FALSE },
+	{ MI_REEFER, FALSE },
+	{ MI_GHOST, FALSE },
+};
+
 static bool8
 HasPlayerVehicleRadio()
 {
 	if (FindPlayerVehicle()->GetStatus() == STATUS_WRECKED)
 		return FALSE;
 
-	switch (FindPlayerVehicle()->GetModelIndex()) {
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_MRWHOOP:
-	case MI_PREDATOR:
-	case MI_TRAIN:
-	case MI_SPEEDER:
-	case MI_REEFER:
-	case MI_GHOST: return FALSE;
-	default: return TRUE;
-	}
+	return FindValue<int32, bool8>(VehiclesWithoutRadio, FindPlayerVehicle()->GetModelIndex(), TRUE);
 }
 
 bool8

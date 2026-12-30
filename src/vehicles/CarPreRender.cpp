@@ -217,6 +217,175 @@ SmokeFromToyWheel(CAutomobile *car, int i)
 	}
 }
 
+static void
+ShowSiren(CAutomobile *car)
+{
+	int i;
+	CVector pos1, pos2;
+	uint8 r1, g1, b1;
+	uint8 r2, g2, b2;
+	uint8 r, g, b;
+
+	switch(car->GetModelIndex()){
+	case MI_FIRETRUCK:
+		pos1 = CVector(1.1f,  1.7f, 2.0f);
+		pos2 = CVector(-1.1f, 1.7f, 2.0f);
+		r1 = 255; g1 = 0; b1 = 0;
+		r2 = 255; g2 = 255; b2 = 0;
+		break;
+	case MI_AMBULAN:
+		pos1 = CVector(1.1f,  0.9f, 1.6f);
+		pos2 = CVector(-1.1f, 0.9f, 1.6f);
+		r1 = 255; g1 = 0; b1 = 0;
+		r2 = 255; g2 = 255; b2 = 255;
+		break;
+	case MI_POLICE:
+		pos1 = CVector(0.7f,  -0.4f, 1.0f);
+		pos2 = CVector(-0.7f, -0.4f, 1.0f);
+		r1 = 255; g1 = 0; b1 = 0;
+		r2 = 0; g2 = 0; b2 = 255;
+		break;
+	case MI_ENFORCER:
+		pos1 = CVector(1.1f,  0.8f, 1.2f);
+		pos2 = CVector(-1.1f, 0.8f, 1.2f);
+		r1 = 255; g1 = 0; b1 = 0;
+		r2 = 0; g2 = 0; b2 = 255;
+		break;
+	}
+
+	uint32 t = CTimer::GetTimeInMilliseconds() & 0x3FF; // 1023
+	if(t < 512){
+		r = r1/6;
+		g = g1/6;
+		b = b1/6;
+	}else{
+		r = r2/6;
+		g = g2/6;
+		b = b2/6;
+	}
+
+	t = CTimer::GetTimeInMilliseconds() & 0x1FF; // 511
+	if(t < 100){
+		float f = t/100.0f;
+		r *= f;
+		g *= f;
+		b *= f;
+	}else if(t > (512-100)){
+		float f = (512-t)/100.0f;
+		r *= f;
+		g *= f;
+		b *= f;
+	}
+
+	CVector pos = car->GetPosition();
+	float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
+	float s = 8.0f*Sin(angle);
+	float c = 8.0f*Cos(angle);
+	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, gpShadowHeadLightsTex,
+		&pos, c, s, s, -c, r, g, b, 8.0f);
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		pos + car->GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
+		r*0.02f, g*0.02f, b*0.02f, CPointLights::FOG_NONE, true);
+
+	pos1 = car->GetMatrix() * pos1;
+	pos2 = car->GetMatrix() * pos2;
+
+	for(i = 0; i < 4; i++){
+		uint8 sirenTimer = ((CTimer::GetTimeInMilliseconds() + (i<<6))>>8) & 3;
+		pos = (pos1*i + pos2*(3.0f-i))/3.0f;
+
+		switch(sirenTimer){
+		case 0:
+			CCoronas::RegisterCorona((uintptr)car + 21 + i,
+				r1, g1, b1, 255,
+				pos, 0.4f, 50.0f,
+				CCoronas::TYPE_STAR,
+				i == 1 ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE,
+				CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+			break;
+		case 2:
+			CCoronas::RegisterCorona((uintptr)car + 21 + i,
+				r2, g2, b2, 255,
+				pos, 0.4f, 50.0f,
+				CCoronas::TYPE_STAR,
+				CCoronas::FLARE_NONE,
+				CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+			break;
+		default:
+			CCoronas::UpdateCoronaCoors((uintptr)car + 21 + i, pos, 50.0f, 0.0f);
+			break;
+		}
+	}
+}
+
+static void
+DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
+{
+	int i;
+	bool rearSkidding = false;
+	if(IsRearWheelSkidding(car))
+		rearSkidding = true;
+
+	for(i = 0; i < 4; i++){
+		switch(car->m_aWheelState[i]){
+		case WHEEL_STATE_SPINNING:
+			BurnRubber(car, i, drawParticles);
+
+			AddRubberSmoke(car, i);
+
+			LeaveSkidmark(car, i);
+			break;
+
+		case WHEEL_STATE_SKIDDING:
+			if(LeavesMark(i, rearSkidding)){
+				SkidWithWheel(car, i, drawParticles);
+			}
+			break;
+
+		case WHEEL_STATE_FIXED:
+			SkidWithWheel(car, i, drawParticles);
+			break;
+
+		default:
+			RollOnWheel(car, i, fwdSpeed, drawParticles);
+		}
+	}
+}
+
+static void
+SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
+{
+	int i, n;
+	CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
+	CVector pos1, pos2, dir;
+
+	if(exhaustPos != CVector(0.0f, 0.0f, 0.0f)){
+		dir.z = 0.0f;
+		FindDirectionOfSmoke(car, fwdSpeed, dir);
+
+
+		bool dblExhaust = false;
+		pos1 = car->GetMatrix() * exhaustPos;
+		if(car->pHandling->Flags & HANDLING_DBL_EXHAUST){
+			dblExhaust = true;
+			pos2 = exhaustPos;
+			pos2.x = -pos2.x;
+			pos2 = car->GetMatrix() * pos2;
+		}
+
+		n = 4.0f*car->m_fGasPedal;
+		if(dblExhaust)
+			for(i = 0; i <= n; i++){
+				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
+			}
+		else
+			for(i = 0; i <= n; i++)
+				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -246,34 +415,7 @@ CAutomobile::PreRender(void)
 
 		int drawParticles = Abs(fwdSpeed) < 90.0f;
 		if(HasActiveStatus(this)){
-			bool rearSkidding = false;
-			if(IsRearWheelSkidding(this))
-				rearSkidding = true;
-
-			for(i = 0; i < 4; i++){
-				switch(m_aWheelState[i]){
-				case WHEEL_STATE_SPINNING:
-					BurnRubber(this, i, drawParticles);
-
-					AddRubberSmoke(this, i);
-
-					LeaveSkidmark(this, i);
-					break;
-
-				case WHEEL_STATE_SKIDDING:
-					if(LeavesMark(i, rearSkidding)){
-						SkidWithWheel(this, i, drawParticles);
-					}
-					break;
-
-				case WHEEL_STATE_FIXED:
-					SkidWithWheel(this, i, drawParticles);
-					break;
-
-				default:
-					RollOnWheel(this, i, fwdSpeed, drawParticles);
-				}
-			}
+			DriveOnWheels(this, fwdSpeed, drawParticles);
 		}
 	}
 
@@ -314,33 +456,7 @@ CAutomobile::PreRender(void)
 
 	// Exhaust smoke
 	if(bEngineOn && fwdSpeed < 90.0f){
-		CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
-		CVector pos1, pos2, dir;
-
-		if(exhaustPos != CVector(0.0f, 0.0f, 0.0f)){
-			dir.z = 0.0f;
-			FindDirectionOfSmoke(this, fwdSpeed, dir);
-
-
-			bool dblExhaust = false;
-			pos1 = GetMatrix() * exhaustPos;
-			if(pHandling->Flags & HANDLING_DBL_EXHAUST){
-				dblExhaust = true;
-				pos2 = exhaustPos;
-				pos2.x = -pos2.x;
-				pos2 = GetMatrix() * pos2;
-			}
-
-			n = 4.0f*m_fGasPedal;
-			if(dblExhaust)
-				for(i = 0; i <= n; i++){
-					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
-					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
-				}
-			else
-				for(i = 0; i <= n; i++)
-					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
-		}
+		SmokeFromExhaust(this, mi, fwdSpeed);
 	}
 
 
@@ -351,102 +467,7 @@ CAutomobile::PreRender(void)
 	case MI_POLICE:
 	case MI_ENFORCER:
 		if(m_bSirenOrAlarm){
-			CVector pos1, pos2;
-			uint8 r1, g1, b1;
-			uint8 r2, g2, b2;
-			uint8 r, g, b;
-
-			switch(GetModelIndex()){
-			case MI_FIRETRUCK:
-				pos1 = CVector(1.1f,  1.7f, 2.0f);
-				pos2 = CVector(-1.1f, 1.7f, 2.0f);
-				r1 = 255; g1 = 0; b1 = 0;
-				r2 = 255; g2 = 255; b2 = 0;
-				break;
-			case MI_AMBULAN:
-				pos1 = CVector(1.1f,  0.9f, 1.6f);
-				pos2 = CVector(-1.1f, 0.9f, 1.6f);
-				r1 = 255; g1 = 0; b1 = 0;
-				r2 = 255; g2 = 255; b2 = 255;
-				break;
-			case MI_POLICE:
-				pos1 = CVector(0.7f,  -0.4f, 1.0f);
-				pos2 = CVector(-0.7f, -0.4f, 1.0f);
-				r1 = 255; g1 = 0; b1 = 0;
-				r2 = 0; g2 = 0; b2 = 255;
-				break;
-			case MI_ENFORCER:
-				pos1 = CVector(1.1f,  0.8f, 1.2f);
-				pos2 = CVector(-1.1f, 0.8f, 1.2f);
-				r1 = 255; g1 = 0; b1 = 0;
-				r2 = 0; g2 = 0; b2 = 255;
-				break;
-			}
-
-			uint32 t = CTimer::GetTimeInMilliseconds() & 0x3FF; // 1023
-			if(t < 512){
-				r = r1/6;
-				g = g1/6;
-				b = b1/6;
-			}else{
-				r = r2/6;
-				g = g2/6;
-				b = b2/6;
-			}
-
-			t = CTimer::GetTimeInMilliseconds() & 0x1FF; // 511
-			if(t < 100){
-				float f = t/100.0f;
-				r *= f;
-				g *= f;
-				b *= f;
-			}else if(t > (512-100)){
-				float f = (512-t)/100.0f;
-				r *= f;
-				g *= f;
-				b *= f;
-			}
-
-			CVector pos = GetPosition();
-			float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
-			float s = 8.0f*Sin(angle);
-			float c = 8.0f*Cos(angle);
-			CShadows::StoreCarLightShadow(this, (uintptr)this + 21, gpShadowHeadLightsTex,
-				&pos, c, s, s, -c, r, g, b, 8.0f);
-
-			CPointLights::AddLight(CPointLights::LIGHT_POINT,
-				pos + GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
-				r*0.02f, g*0.02f, b*0.02f, CPointLights::FOG_NONE, true);
-
-			pos1 = GetMatrix() * pos1;
-			pos2 = GetMatrix() * pos2;
-
-			for(i = 0; i < 4; i++){
-				uint8 sirenTimer = ((CTimer::GetTimeInMilliseconds() + (i<<6))>>8) & 3;
-				pos = (pos1*i + pos2*(3.0f-i))/3.0f;
-
-				switch(sirenTimer){
-				case 0:
-					CCoronas::RegisterCorona((uintptr)this + 21 + i,
-						r1, g1, b1, 255,
-						pos, 0.4f, 50.0f,
-						CCoronas::TYPE_STAR,
-						i == 1 ? CCoronas::FLARE_HEADLIGHTS : CCoronas::FLARE_NONE,
-						CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-					break;
-				case 2:
-					CCoronas::RegisterCorona((uintptr)this + 21 + i,
-						r2, g2, b2, 255,
-						pos, 0.4f, 50.0f,
-						CCoronas::TYPE_STAR,
-						CCoronas::FLARE_NONE,
-						CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-					break;
-				default:
-					CCoronas::UpdateCoronaCoors((uintptr)this + 21 + i, pos, 50.0f, 0.0f);
-					break;
-				}
-			}
+			ShowSiren(this);
 		}
 		break;
 

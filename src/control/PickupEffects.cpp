@@ -41,6 +41,12 @@ HasMessageOrBonus(CObject *object)
 	return object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue;
 }
 
+static bool
+IsHealthOrBonus(CEntity *entity)
+{
+	return entity->GetModelIndex() == MI_PICKUP_HEALTH || entity->GetModelIndex() == MI_PICKUP_BONUS;
+}
+
 static int16
 GetPickupColour(CEntity *entity)
 {
@@ -52,7 +58,7 @@ GetPickupColour(CEntity *entity)
 		colorId = 12;
 	else if (entity->GetModelIndex() == MI_PICKUP_INFO || entity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
 		colorId = 13;
-	else if (entity->GetModelIndex() == MI_PICKUP_HEALTH || entity->GetModelIndex() == MI_PICKUP_BONUS)
+	else if (IsHealthOrBonus(entity))
 		colorId = 14;
 	else
 		colorId = CPickups::FindColourIndexForWeaponMI(entity->GetModelIndex());
