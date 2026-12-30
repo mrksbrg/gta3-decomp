@@ -421,20 +421,10 @@ IsPedModel(int16 id)
 inline bool
 IsTreeModel(int16 id)
 {
-	return id == MI_TREE1 ||
-		id == MI_TREE2 ||
-		id == MI_TREE3 ||
-		id == MI_TREE4 ||
-		id == MI_TREE5 ||
-		id == MI_TREE6 ||
-		id == MI_TREE7 ||
-		id == MI_TREE8 ||
-		id == MI_TREE9 ||
-		id == MI_TREE10 ||
-		id == MI_TREE11 ||
-		id == MI_TREE12 ||
-		id == MI_TREE13 ||
-		id == MI_TREE14;
+	return IsOneOf(id, MI_TREE1, MI_TREE2, MI_TREE3, MI_TREE4,
+		MI_TREE5, MI_TREE6, MI_TREE7, MI_TREE8,
+		MI_TREE9, MI_TREE10, MI_TREE11, MI_TREE12,
+		MI_TREE13, MI_TREE14);
 }
 
 inline bool
