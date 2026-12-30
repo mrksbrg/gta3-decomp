@@ -194,6 +194,49 @@ LoadObjectsAndPaths(uint8 *&buf, uint32 &size)
 	ReadDataFromBlock(CCranes::Load);
 }
 
+static void
+LoadPeopleAndPlaces(uint8 *&buf, uint32 &size)
+{
+	printf("Loading Pickups \n");
+	ReadDataFromBlock(CPickups::Load);
+	
+	printf("Loading Phoneinfo \n");
+	ReadDataFromBlock(gPhoneInfo.Load);
+	
+	printf("Loading Restart \n");
+	ReadDataFromBlock(CRestart::LoadAllRestartPoints);
+	
+	printf("Loading Radar Blips \n");
+	ReadDataFromBlock(CRadar::LoadAllRadarBlips);
+	
+	printf("Loading Zones \n");
+	ReadDataFromBlock(CTheZones::LoadAllZones);
+	
+	printf("Loading Gang Data \n");
+	ReadDataFromBlock(CGangs::LoadAllGangData);
+	
+	printf("Loading Car Generators \n");
+	ReadDataFromBlock(CTheCarGenerators::LoadAllCarGenerators);
+	
+	printf("Loading Particles \n");
+	ReadDataFromBlock(CParticleObject::LoadParticle);
+	
+	printf("Loading AudioScript Objects \n");
+	ReadDataFromBlock(cAudioScriptObject::LoadAllAudioScriptObjects);
+	
+	printf("Loading Player Info \n");
+	ReadDataFromBlock(CWorld::Players[CWorld::PlayerInFocus].LoadPlayerInfo);
+	
+	printf("Loading Stats \n");
+	ReadDataFromBlock(CStats::LoadStats);
+	
+	printf("Loading Streaming Stuff \n");
+	ReadDataFromBlock(CStreaming::MemoryCardLoad);
+	
+	printf("Loading PedType Stuff \n");
+	ReadDataFromBlock(CPedType::Load);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -272,44 +315,7 @@ CMemoryCard::LoadSavedGame(void)
 	
 	LoadSaveDataBlock();
 	
-	printf("Loading Pickups \n");
-	ReadDataFromBlock(CPickups::Load);
-	
-	printf("Loading Phoneinfo \n");
-	ReadDataFromBlock(gPhoneInfo.Load);
-	
-	printf("Loading Restart \n");
-	ReadDataFromBlock(CRestart::LoadAllRestartPoints);
-	
-	printf("Loading Radar Blips \n");
-	ReadDataFromBlock(CRadar::LoadAllRadarBlips);
-	
-	printf("Loading Zones \n");
-	ReadDataFromBlock(CTheZones::LoadAllZones);
-	
-	printf("Loading Gang Data \n");
-	ReadDataFromBlock(CGangs::LoadAllGangData);
-	
-	printf("Loading Car Generators \n");
-	ReadDataFromBlock(CTheCarGenerators::LoadAllCarGenerators);
-	
-	printf("Loading Particles \n");
-	ReadDataFromBlock(CParticleObject::LoadParticle);
-	
-	printf("Loading AudioScript Objects \n");
-	ReadDataFromBlock(cAudioScriptObject::LoadAllAudioScriptObjects);
-	
-	printf("Loading Player Info \n");
-	ReadDataFromBlock(CWorld::Players[CWorld::PlayerInFocus].LoadPlayerInfo);
-	
-	printf("Loading Stats \n");
-	ReadDataFromBlock(CStats::LoadStats);
-	
-	printf("Loading Streaming Stuff \n");
-	ReadDataFromBlock(CStreaming::MemoryCardLoad);
-	
-	printf("Loading PedType Stuff \n");
-	ReadDataFromBlock(CPedType::Load);
+	LoadPeopleAndPlaces(buf, size);
 	
 	#undef LoadSaveDataBlock
 	#undef ReadDataFromBlock
