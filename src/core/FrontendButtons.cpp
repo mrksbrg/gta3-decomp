@@ -497,10 +497,10 @@ ClickOption(CMenuManager *menu, bool &optionSelected)
 	}
 }
 
-static int32
-GetDirectionOfSlider(int32 hoverOption)
+static void
+DragSlider(CMenuManager *menu)
 {
-	switch (hoverOption) {
+	switch (menu->m_nHoverOption) {
 		case HOVEROPTION_INCREASE_BRIGHTNESS:
 		case HOVEROPTION_INCREASE_DRAWDIST:
 		case HOVEROPTION_INCREASE_MUSICVOLUME:
@@ -509,7 +509,8 @@ GetDirectionOfSlider(int32 hoverOption)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 		case HOVEROPTION_INCREASE_CFO_SLIDER:
 #endif
-			return 1;
+			menu->CheckSliderMovement(1);
+			break;
 		case HOVEROPTION_DECREASE_BRIGHTNESS:
 		case HOVEROPTION_DECREASE_DRAWDIST:
 		case HOVEROPTION_DECREASE_MUSICVOLUME:
@@ -518,18 +519,9 @@ GetDirectionOfSlider(int32 hoverOption)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 		case HOVEROPTION_DECREASE_CFO_SLIDER:
 #endif
-			return -1;
-		default:
-			return 0;
+			menu->CheckSliderMovement(-1);
+			break;
 	}
-}
-
-static void
-DragSlider(CMenuManager *menu)
-{
-	int32 direction = GetDirectionOfSlider(menu->m_nHoverOption);
-	if (direction != 0)
-		menu->CheckSliderMovement(direction);
 }
 
 #ifdef SCROLLABLE_PAGES
