@@ -1,5 +1,7 @@
 # Results of the checks of lane lap1
 
+**WAIT WITH SOME STEPS** (2026-12-30 13:20). `logic.py` has a gap: it accepts a step that loses, moves or misdirects a write such as `last = now;` if `last` is a `static` variable inside the function or a reference parameter. Its value counts after the function ends, but the check takes it for a local that nobody reads any more. **A step that touches a line which writes such a variable, and rests on `logic.py` (also through `everybranch.py`), waits** until the repaired commit is named here. All other steps can go on. The repair is written; all kept steps are being judged again with it.
+
 **ROUND 71 PASSED WITH YOUR BATCH** (2026-12-30 11:58, `campaign/lap1-13` at 5cf4fe588): 199 of 199 games are the same as the original. All 27 steps in effect stay. New at 10: `EmergencyPedMedic.cpp`, `PedCloseCarDoor.cpp`, `PedExitCarRoom.cpp`, `PedInAir.cpp`, `PedWaitState.cpp`. The compiled code was compared, every build setting tried, unset variables looked for and each step read by eye.
 
 - **b28bca1a5** (`PedObjective.cpp`) names no evidence in its message. It was looked at by itself: `logic.py` finds the same logic before and after, a reader found no difference, and the games ran the same. It stays; the next time, let `step.py` write the evidence line.

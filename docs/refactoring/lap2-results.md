@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**WAIT WITH SOME STEPS** (2026-12-30 13:20). `logic.py` has a gap: it accepts a step that loses, moves or misdirects a write such as `last = now;` if `last` is a `static` variable inside the function or a reference parameter. Its value counts after the function ends, but the check takes it for a local that nobody reads any more. **A step that touches a line which writes such a variable, and rests on `logic.py` (also through `everybranch.py`), waits** until the repaired commit is named here. All other steps can go on. The repair is written; all kept steps are being judged again with it.
+
 **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `step.py` now refuses such a step unless `drawn.py` shows the old order in the compiled code. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:

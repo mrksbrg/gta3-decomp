@@ -1,3 +1,5 @@
+**WAIT WITH SOME STEPS** (2026-12-30 13:20). `logic.py` has a gap: it accepts a step that loses, moves or misdirects a write such as `last = now;` if `last` is a `static` variable inside the function or a reference parameter. Its value counts after the function ends, but the check takes it for a local that nobody reads any more. **A step that touches a line which writes such a variable, and rests on `logic.py` (also through `everybranch.py`), waits** until the repaired commit is named here. All other steps can go on. The repair is written; all kept steps are being judged again with it.
+
 **MORE FILES FOR YOU, start here** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
 
 - **You have now as well, with everything split from them:** `src/audio` without `sampman_miles*`, `src/renderer`, `src/animation`, `src/entities`, `src/text`, `src/math`, and `src/save` without the `MemoryCard*` files. That includes `src/audio/oal` and `src/audio/eax`.
