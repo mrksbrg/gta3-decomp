@@ -356,4 +356,4 @@ mac-354,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 1
 mac-355,src/control/Garages.cpp,function CGarage::Update,2026-12-30 11:08,bc6507e10d,8.6,2,2026-12-30 11:10,caa92eae39,9.68,kept
 mac-356,src/core/CameraObbe.cpp,function CCamera::TryToStartNewCamMode,2026-12-30 11:11,57bb3b43d8,9.41,0,2026-12-30 11:11,d809051cdd,9.41,undone
 mac-357,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 11:12,9ecd43beed,9.68,2,2026-12-30 11:14,7244feeafe,10.0,kept
-mac-358,src/control/PickupObject.cpp,function MarkObjectForSale,2026-12-30 11:15,5bbbad0ca2,9.55,,,,,open
+mac-358,src/control/PickupObject.cpp,function MarkObjectForSale,2026-12-30 11:15,5bbbad0ca2,9.55,2,2026-12-30 11:15,6a2db4357e,10.0,kept
