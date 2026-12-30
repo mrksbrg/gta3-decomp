@@ -779,13 +779,20 @@ TerminateAllScriptsWithThisName(CRunningScript *script, int32)
 	return 0;
 }
 
-static int8
-DisplayTextWithNumber(CRunningScript *script, int32)
+static wchar*
+PlaceTextOnScreen(CRunningScript *script)
 {
 	script->CollectParameters(&script->m_nIp, 2);
 	wchar* text = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
 	CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtX = *(float*)&ScriptParams[0];
 	CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtY = *(float*)&ScriptParams[1];
+	return text;
+}
+
+static int8
+DisplayTextWithNumber(CRunningScript *script, int32)
+{
+	wchar* text = PlaceTextOnScreen(script);
 	script->CollectParameters(&script->m_nIp, 1);
 	CMessages::InsertNumberInString(text, ScriptParams[0], -1, -1, -1, -1, -1,
 		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++].m_Text);
@@ -795,10 +802,7 @@ DisplayTextWithNumber(CRunningScript *script, int32)
 static int8
 DisplayTextWith2Numbers(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	wchar* text = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
-	CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtX = *(float*)&ScriptParams[0];
-	CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].m_fAtY = *(float*)&ScriptParams[1];
+	wchar* text = PlaceTextOnScreen(script);
 	script->CollectParameters(&script->m_nIp, 2);
 	CMessages::InsertNumberInString(text, ScriptParams[0], ScriptParams[1], -1, -1, -1, -1,
 		CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame++].m_Text);
