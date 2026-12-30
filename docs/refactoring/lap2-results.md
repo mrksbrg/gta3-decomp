@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `step.py` now refuses such a step unless `drawn.py` shows the old order in the compiled code. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
+
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
 
 ```sh
