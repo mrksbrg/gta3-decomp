@@ -47,6 +47,13 @@ IsJustDown(int16 now, int16 before)
 	return !!(now && !before);
 }
 
+// The value that belongs to the way in which the pad is set up; for any other way it is 0
+static int16
+PickByMode(int16 mode, const int16 (&values)[4])
+{
+	return mode >= 0 && mode < ARRAY_SIZE(values) ? values[mode] : 0;
+}
+
 #ifdef DETECT_PAD_INPUT_SWITCH
 #define CURMODE (IsAffectedByController ? Mode : 0)
 #else
@@ -103,26 +110,7 @@ int16 CPad::GetSteeringUpDown(void)
 static int16
 TurnGunWith(int16 mode, int16 stick, int16 dpad)
 {
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return stick;
-
-			break;
-		}
-
-		case 3:
-		{
-			return dpad;
-
-			break;
-		}
-	}
-
-	return 0;
+	return PickByMode(mode, { stick, stick, stick, dpad });
 }
 
 int16 CPad::GetCarGunUpDown(void)
