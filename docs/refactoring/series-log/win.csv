@@ -241,4 +241,4 @@ win-523,src/core/FrontendPs2Buttons.cpp,function CMenuManager::ProcessDPadCrossJ
 win-524,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 05:45,92af63b29b,9.09,1,2026-12-30 05:49,3ba14aaf5d,9.38,kept
 win-550,src/core/FrontEndControls.cpp,smell Excess Number of Function Arguments,2026-12-30 06:58,ddf8e64a76,8.81,0,2026-12-30 06:58,7f162d0ca6,8.81,undone
 win-590,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 07:32,8b996781d5,8.26,4,2026-12-30 07:39,554d1d444f,8.2,undone
-win-591,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 07:39,a3547339a5,6.59,,,,,open
+win-591,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 07:39,a3547339a5,6.59,0,2026-12-30 07:41,7d7ad3b1e9,6.59,undone
