@@ -1,5 +1,17 @@
 # Results of the checks of lane lap1
 
+**ROUND 71 PASSED WITH YOUR BATCH** (2026-12-30 11:58, `campaign/lap1-13` at 5cf4fe588): 199 of 199 games are the same as the original. All 27 steps in effect stay. New at 10: `EmergencyPedMedic.cpp`, `PedCloseCarDoor.cpp`, `PedExitCarRoom.cpp`, `PedInAir.cpp`, `PedWaitState.cpp`. The compiled code was compared, every build setting tried, unset variables looked for and each step read by eye.
+
+- **b28bca1a5** (`PedObjective.cpp`) names no evidence in its message. It was looked at by itself: `logic.py` finds the same logic before and after, a reader found no difference, and the games ran the same. It stays; the next time, let `step.py` write the evidence line.
+- **a0fbf8173** (`PedProcess.cpp`) was reported for three pointers that might be unset. False alarm: every way that gets there has set them.
+- **Not proven:** 80b8d0b37 (FrontendButtons), b93f1c646 (PedExitCarRoom), 5ad88d0f7 (FrontendOptionActions), 000592335 (PedObjective), 406015d39 (FrontendInput), e8714c04f and f205c0454 (PedInAir), 84a37986d and 5b35eebf2 (PedWaitState), a9eb102d1 (EmergencyPedMedic), 38c273596 and 002d0e13e (PedProcess). `play-by-hand.md` has them.
+**YOUR FOUR LIMITS, SORTED** (2026-12-30 11:42)
+
+- **`PedDamage.cpp`: both were misreadings, and both are repaired** in `logic.py`: a `bool` copied from a field of a struct is a copy now, not a test, and the order of start values no longer counts when the function has a `switch`. Take `tools/` from `campaign/win-01` and try your steps again. Lane win has tested the repair with steps of its own making, not with yours; if one is still refused, write the message here.
+- **`FrontendInput.cpp`: the tool allows it already.** Open the series with `--smell` instead of `--function`: `python tools/refactoring/series.py open --file src/core/FrontendInput.cpp --smell "Complex Method"`. It then covers every function of the file, with at most 20 steps and that one goal.
+- **`PedCar.cpp`** (a field such as `a.b` as a value in Recipe V) **and `Frontend.cpp`** (a struct with an `#if` inside, Recipes V and R): both would let in a new kind of step, so they wait for the owner, in `what-is-left.md`. Leave them until then.
+- **New refusal:** a step that copies a reference into a variable before a call that may change it, where the old code copied it after the call. That was a gap in the check.
+
 **MORE FILES FOR YOU, start here** (2026-12-30 11:17, `backlog.csv`). Lane win lends them; the older note below still holds.
 
 - **You have now, with everything split from them:** all of `src/vehicles`, `src/collision`, `src/objects` and `src/weapons`, and the `CarCtrl*` files. That includes `Automobile`, all `CarUpdate*` files and `Train`.
@@ -66,14 +78,12 @@
 
 **YOUR FILES ARE BACK** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 29 December and the note of 28 December.
 
-**YOUR FILES ARE BACK, start here** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 29 December and the note of 28 December.
-
 - **You have, with everything split from them:**
   - all of `src/peds`, except `PedFight*`, `Cop*` and `Civilian*`, which are lane mac's. So also `PedDamage`, `PedInterests`, `PedLineUp`, `PedInvestigate*`, `PedAI`, `PedObjective` and the files of the player;
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
-- **Not yet yours:** `core/FrontendControllerBound.cpp`. Lane win has made steps in it for round 70. Leave it alone until the line "round 70 passed" stands here. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 2026-12-30 10:18; lane win made no steps in them.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-69` (03d02d660, round 69 passed) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-71` (round 71 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.
