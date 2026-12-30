@@ -794,6 +794,8 @@ public:
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void DrawRadioIcons(const float &nextYToUse);
 	void Draw();
+	bool IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeight);
+	void PrintLabel();
 	void DrawBarOfOption(float nextItemY, float bitAboveNextItemY, float usableLineHeight);
 	void SetFontOfSettings();
 	void SetFontOfBigText();

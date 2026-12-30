@@ -1,5 +1,16 @@
 # What stops the lowest files of lane mac
 
+**30 December, 22:00: a wish for `HarnessForms.h`, four calls in two forms (1.26 points together, three files to 10).**
+
+The driver calls these four functions of lane mac's files in their old form only, so Recipe A can't pack their arguments. With `BOTH_FORMS` for them, as for `AddExplosion`, lane mac makes the steps in just this form:
+
+- `CRemote::GivePlayerRemoteControlledCar({ x, y, z }, rot, model)`: `Remote.cpp` 9.68 to 10. Called in `HarnessPeople.cpp`.
+- `CPad::StartShake_Distance(nDur, nFreq, { fX, fY, fZ })`: `Pad.cpp` 9.68 to 10. Called in `HarnessRampages.cpp`.
+- `CTheCarGenerators::CreateCarGenerator({ x, y, z, angle }, { mi, color1, color2, force, alarm, lock, min_delay, max_delay })`: `CarGen.cpp` 9.68 to 10, together with `CCarGenerator::Setup`. Called in `HarnessPlace.cpp`.
+- `CCranes::ActivateCrane({ fInfX, fSupX, fInfY, fSupY }, { fDropOffX, fDropOffY, fDropOffZ, fHeading }, { bIsCrusher, bIsMilitary }, { fPosX, fPosY })`: `Cranes.cpp` 9.38 to 9.68. Called in `HarnessYard.cpp`.
+
+The scores are measured on a copy in which only the heads of the functions are changed.
+
 **30 December, 21:35: one more file with random numbers for lane win, and two wishes.**
 
 - **`CarPreRender.cpp`** (now 9.04): the antenna of the toy car in `CAutomobile::PreRender` as a function of its own (Recipe E, 9.28 on paper) has several random numbers in one

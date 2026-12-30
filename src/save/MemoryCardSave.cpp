@@ -287,6 +287,38 @@ SavePeopleAndPlaces(uint8 *&buf, uint32 &reserved, uint32 &size)
 	printf("PedType Save Size %d, \n", size);
 }
 
+static void
+SaveSettingsAndDate(uint8 *&buf)
+{
+	SaveTimeSteps(buf);
+	SaveWeather(buf);
+	SavePreferences(buf);
+	WriteDataToBufferPointer(buf, CPad::GetPad(0)->Mode);
+#ifdef PS2
+	WriteDataToBufferPointer(buf, BlurOn);
+#else
+	WriteDataToBufferPointer(buf, CMBlur::BlurOn);
+#endif
+	SaveDate(buf);
+	WriteDataToBufferPointer(buf, CWeather::WeatherTypeInList);
+	WriteDataToBufferPointer(buf, TheCamera.CarZoomIndicator);
+	WriteDataToBufferPointer(buf, TheCamera.PedZoomIndicator);
+}
+
+static void
+WriteBlock(CMemoryCard *card, int32 file, uint8 *buf, uint32 &totalSize)
+{
+	card->DoClassSaveRoutine(file, work_buff, buf - work_buff);
+	totalSize += buf - work_buff;
+}
+
+static void
+StartNextBlock(uint8 *&buf, uint32 &reserved)
+{
+	buf = work_buff;
+	reserved = 0;
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -327,19 +359,7 @@ CMemoryCard::SaveGame(void)
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStep);
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	WriteDataToBufferPointer(buf, CTimer::m_FrameCounter);
-	SaveTimeSteps(buf);
-	SaveWeather(buf);
-	SavePreferences(buf);
-	WriteDataToBufferPointer(buf, CPad::GetPad(0)->Mode);
-#ifdef PS2
-	WriteDataToBufferPointer(buf, BlurOn);
-#else
-	WriteDataToBufferPointer(buf, CMBlur::BlurOn);
-#endif
-	SaveDate(buf);
-	WriteDataToBufferPointer(buf, CWeather::WeatherTypeInList);
-	WriteDataToBufferPointer(buf, TheCamera.CarZoomIndicator);
-	WriteDataToBufferPointer(buf, TheCamera.PedZoomIndicator);
+	SaveSettingsAndDate(buf);
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
@@ -349,36 +369,30 @@ CMemoryCard::SaveGame(void)
 	
 	SaveScriptsAndPools(buf, reserved, size);
 	
-	DoClassSaveRoutine(file, work_buff, buf - work_buff);
-	totalSize += buf - work_buff;
+	WriteBlock(this, file, buf, totalSize);
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	buf = work_buff;
-	reserved = 0;
+	StartNextBlock(buf, reserved);
 	
 	SaveObjectsAndPaths(buf, reserved, size);
 	
-	DoClassSaveRoutine(file, work_buff, buf - work_buff);
-	totalSize += buf - work_buff;
+	WriteBlock(this, file, buf, totalSize);
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	buf = work_buff;
-	reserved = 0;
+	StartNextBlock(buf, reserved);
 	
 	SavePeopleAndPlaces(buf, reserved, size);
 	
-	DoClassSaveRoutine(file, work_buff, buf - work_buff);
-	totalSize += buf - work_buff;
+	WriteBlock(this, file, buf, totalSize);
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	buf = work_buff;
-	reserved = 0;
+	StartNextBlock(buf, reserved);
 	
 	FillSaveFile(this, file, saveSize, totalSize);
 

@@ -319,3 +319,7 @@ lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2
 lap1-314,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 14:07,3340b9d829,8.51,2,2026-12-30 14:09,37c5924e6f,8.76,kept
 lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,6,2026-12-30 14:25,a792c4258f,8.54,undone
 lap1-316,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 16:08,3bb7d38916,7.78,6,2026-12-30 16:28,7a097cfd22,8.51,kept
+lap1-317,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:15,89eadd7bc7,9.38,0,2026-12-30 18:16,769006a369,9.38,undone
+lap1-318,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:21,3f6433b795,9.38,4,2026-12-30 20:41,2da92d0256,10.0,kept
+lap1-319,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 20:49,54bd613de0,4.56,17,2026-12-30 21:24,2314a123c7,4.71,kept
+lap1-320,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 21:31,3077111a4e,9.23,3,2026-12-30 21:55,5185ce7c00,9.68,kept

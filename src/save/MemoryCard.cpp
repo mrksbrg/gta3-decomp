@@ -103,6 +103,12 @@ unsigned short ascii_special[33][2] =
 	{0x8150, 0x7E}, /* "~" */
 };
 
+static bool
+IsAsciiBetween(unsigned char ascii_code, int first, int last)
+{
+	return (ascii_code >= first) && (ascii_code <= last);
+}
+
 unsigned short
 Ascii2Sjis(unsigned char ascii_code)
 {
@@ -110,25 +116,25 @@ Ascii2Sjis(unsigned char ascii_code)
 	unsigned char stmp; 
 	unsigned char stmp2 = 0; 
 
-	if ((ascii_code >= 0x20) && (ascii_code <= 0x2f)) 
+	if (IsAsciiBetween(ascii_code, 0x20, 0x2f)) 
 		stmp2 = 1; 
 	else 
-	if ((ascii_code >= 0x30) && (ascii_code <= 0x39)) 
+	if (IsAsciiBetween(ascii_code, 0x30, 0x39)) 
 		stmp = 0; 
 	else 
-	if ((ascii_code >= 0x3a) && (ascii_code <= 0x40)) 
+	if (IsAsciiBetween(ascii_code, 0x3a, 0x40)) 
 		stmp2 = 11; 
 	else 
-	if ((ascii_code >= 0x41) && (ascii_code <= 0x5a)) 
+	if (IsAsciiBetween(ascii_code, 0x41, 0x5a)) 
 		stmp = 1; 
 	else 
-	if ((ascii_code >= 0x5b) && (ascii_code <= 0x60)) 
+	if (IsAsciiBetween(ascii_code, 0x5b, 0x60)) 
 		stmp2 = 37; 
 	else 
-	if ((ascii_code >= 0x61) && (ascii_code <= 0x7a)) 
+	if (IsAsciiBetween(ascii_code, 0x61, 0x7a)) 
 		stmp = 2; 
 	else 
-	if ((ascii_code >= 0x7b) && (ascii_code <= 0x7e)) 
+	if (IsAsciiBetween(ascii_code, 0x7b, 0x7e)) 
 		stmp2 = 63; 
 	else { 
 		printf("bad ASCII code 0x%x\n", ascii_code); 
