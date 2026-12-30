@@ -147,66 +147,70 @@ DecideOnCollisionCheck(CCam *cam)
 	cam->m_bCollisionChecksOn = cam->m_iFrameNumWereAt == cam->m_iDoCollisionChecksOnFrameNum;
 }
 
+typedef void (CCam::*ProcessFunction)(const CVector &, float, float, float);
+
+struct tModeProcess
+{
+	int16 mode;
+	ProcessFunction process;
+};
+
+static const tModeProcess aModeProcesses[] = {
+	{ CCam::MODE_TOPDOWN, &CCam::Process_TopDown },
+	{ CCam::MODE_GTACLASSIC, &CCam::Process_TopDown },
+	{ CCam::MODE_BEHINDCAR, &CCam::Process_BehindCar },
+	{ CCam::MODE_DEBUG, &CCam::Process_Debug },
+	{ CCam::MODE_SNIPER, &CCam::Process_Sniper },
+	{ CCam::MODE_ROCKETLAUNCHER, &CCam::Process_Rocket },
+	{ CCam::MODE_MODELVIEW, &CCam::Process_ModelView },
+	{ CCam::MODE_BILL, &CCam::Process_Bill },
+	{ CCam::MODE_SYPHON, &CCam::Process_Syphon },
+	{ CCam::MODE_CIRCLE, &CCam::Process_Circle },
+	{ CCam::MODE_WHEELCAM, &CCam::Process_WheelCam },
+	{ CCam::MODE_FIXED, &CCam::Process_Fixed },
+	{ CCam::MODE_1STPERSON, &CCam::Process_1stPerson },
+	{ CCam::MODE_FLYBY, &CCam::Process_FlyBy },
+	{ CCam::MODE_REACTION, &CCam::Process_ReactionCam },
+	{ CCam::MODE_FOLLOW_PED_WITH_BIND, &CCam::Process_FollowPed_WithBinding },
+	{ CCam::MODE_CHRIS, &CCam::Process_Chris_With_Binding_PlusRotation },
+	{ CCam::MODE_PLAYER_FALLEN_WATER, &CCam::Process_Player_Fallen_Water },
+	{ CCam::MODE_CAM_ON_TRAIN_ROOF, &CCam::Process_Cam_On_Train_Roof },
+	{ CCam::MODE_CAM_RUNNING_SIDE_TRAIN, &CCam::Process_Cam_Running_Side_Train },
+	{ CCam::MODE_BLOOD_ON_THE_TRACKS, &CCam::Process_Blood_On_The_Tracks },
+	{ CCam::MODE_IM_THE_PASSENGER_WOOWOO, &CCam::Process_Im_The_Passenger_Woo_Woo },
+	{ CCam::MODE_SYPHON_CRIM_IN_FRONT, &CCam::Process_Syphon_Crim_In_Front },
+	{ CCam::MODE_M16_1STPERSON, &CCam::Process_M16_1stPerson },
+	{ CCam::MODE_HELICANNON_1STPERSON, &CCam::Process_M16_1stPerson },
+	{ CCam::MODE_SPECIAL_FIXED_FOR_SYPHON, &CCam::Process_SpecialFixedForSyphon },
+	{ CCam::MODE_FIGHT_CAM, &CCam::Process_Fight_Cam },
+	{ CCam::MODE_TOP_DOWN_PED, &CCam::Process_TopDownPed },
+	{ CCam::MODE_SNIPER_RUNABOUT, &CCam::Process_1rstPersonPedOnPC },
+	{ CCam::MODE_ROCKETLAUNCHER_RUNABOUT, &CCam::Process_1rstPersonPedOnPC },
+	{ CCam::MODE_1STPERSON_RUNABOUT, &CCam::Process_1rstPersonPedOnPC },
+	{ CCam::MODE_M16_1STPERSON_RUNABOUT, &CCam::Process_1rstPersonPedOnPC },
+	{ CCam::MODE_FIGHT_CAM_RUNABOUT, &CCam::Process_1rstPersonPedOnPC },
+#ifdef GTA_SCENE_EDIT
+	{ CCam::MODE_EDITOR, &CCam::Process_Editor },
+#endif
+};
+
 static void
 ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
 {
+	for(const tModeProcess &row : aModeProcesses)
+		if(row.mode == cam->Mode){
+			(cam->*row.process)(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
+			return;
+		}
+
 	switch(cam->Mode){
-	case CCam::MODE_TOPDOWN:
-	case CCam::MODE_GTACLASSIC:
-		cam->Process_TopDown(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_BEHINDCAR:
-		cam->Process_BehindCar(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
 	case CCam::MODE_FOLLOWPED:
 		FollowPedAsChosen(cam, CameraTarget, TargetOrientation, TargetSpeedVar);
 		break;
 //	case CCam::MODE_AIMING:
-	case CCam::MODE_DEBUG:
-		cam->Process_Debug(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_SNIPER:
-		cam->Process_Sniper(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_ROCKETLAUNCHER:
-		cam->Process_Rocket(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_MODELVIEW:
-		cam->Process_ModelView(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_BILL:
-		cam->Process_Bill(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_SYPHON:
-		cam->Process_Syphon(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_CIRCLE:
-		cam->Process_Circle(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
 //	case CCam::MODE_CHEESYZOOM:
-	case CCam::MODE_WHEELCAM:
-		cam->Process_WheelCam(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_FIXED:
-		cam->Process_Fixed(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_1STPERSON:
-		cam->Process_1stPerson(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_FLYBY:
-		cam->Process_FlyBy(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
 	case CCam::MODE_CAM_ON_A_STRING:
 		FollowCarAsChosen(cam, CameraTarget, TargetOrientation, TargetSpeedVar);
-		break;
-	case CCam::MODE_REACTION:
-		cam->Process_ReactionCam(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_FOLLOW_PED_WITH_BIND:
-		cam->Process_FollowPed_WithBinding(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_CHRIS:
-		cam->Process_Chris_With_Binding_PlusRotation(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
 		break;
 	case CCam::MODE_BEHINDBOAT:
 #ifdef FREE_CAM
@@ -215,24 +219,6 @@ ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientati
 		else
 #endif
 			cam->Process_BehindBoat(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_PLAYER_FALLEN_WATER:
-		cam->Process_Player_Fallen_Water(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_CAM_ON_TRAIN_ROOF:
-		cam->Process_Cam_On_Train_Roof(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_CAM_RUNNING_SIDE_TRAIN:
-		cam->Process_Cam_Running_Side_Train(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_BLOOD_ON_THE_TRACKS:
-		cam->Process_Blood_On_The_Tracks(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_IM_THE_PASSENGER_WOOWOO:
-		cam->Process_Im_The_Passenger_Woo_Woo(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_SYPHON_CRIM_IN_FRONT:
-		cam->Process_Syphon_Crim_In_Front(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
 		break;
 	case CCam::MODE_PED_DEAD_BABY:
 		cam->ProcessPedsDeadBaby();
@@ -245,31 +231,6 @@ ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientati
 	case CCam::MODE_ARRESTCAM_TWO:
 		cam->ProcessArrestCamTwo();
 		break;
-	case CCam::MODE_M16_1STPERSON:
-	case CCam::MODE_HELICANNON_1STPERSON:	// miami
-		cam->Process_M16_1stPerson(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_SPECIAL_FIXED_FOR_SYPHON:
-		cam->Process_SpecialFixedForSyphon(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_FIGHT_CAM:
-		cam->Process_Fight_Cam(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_TOP_DOWN_PED:
-		cam->Process_TopDownPed(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-	case CCam::MODE_SNIPER_RUNABOUT:
-	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
-	case CCam::MODE_1STPERSON_RUNABOUT:
-	case CCam::MODE_M16_1STPERSON_RUNABOUT:
-	case CCam::MODE_FIGHT_CAM_RUNABOUT:
-		cam->Process_1rstPersonPedOnPC(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-#ifdef GTA_SCENE_EDIT
-	case CCam::MODE_EDITOR:
-		cam->Process_Editor(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-		break;
-#endif
 	default:
 		cam->Source = CVector(0.0f, 0.0f, 0.0f);
 		cam->Front = CVector(0.0f, 1.0f, 0.0f);
