@@ -129,6 +129,26 @@ struct PedBlow
 };
 
 static bool
+InjureByShot(CPed *ped, const PedBlow &blow, Injury &injury)
+{
+	if (ped->bBulletProof)
+		return false;
+
+	bool dontRemoveLimb;
+	DecideWhetherLimbStays(ped, blow.method, dontRemoveLimb);
+
+	if (dontRemoveLimb) {
+		FindAnimOfShot(blow.method, blow.direction, injury.dieAnim);
+
+		injury.willLinger = false;
+	} else {
+		InjureBodyPart(ped, blow.pedPiece, blow.direction, injury);
+	}
+
+	return true;
+}
+
+static bool
 InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
 {
 	int random;
@@ -152,20 +172,7 @@ InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &in
 		case WEAPONTYPE_AK47:
 		case WEAPONTYPE_M16:
 		case WEAPONTYPE_SNIPERRIFLE:
-			if (ped->bBulletProof)
-				return false;
-
-			bool dontRemoveLimb;
-			DecideWhetherLimbStays(ped, blow.method, dontRemoveLimb);
-
-			if (dontRemoveLimb) {
-				FindAnimOfShot(blow.method, blow.direction, injury.dieAnim);
-
-				injury.willLinger = false;
-			} else {
-				InjureBodyPart(ped, blow.pedPiece, blow.direction, injury);
-			}
-			break;
+			return InjureByShot(ped, blow, injury);
 		case WEAPONTYPE_ROCKETLAUNCHER:
 		case WEAPONTYPE_GRENADE:
 		case WEAPONTYPE_EXPLOSION:
