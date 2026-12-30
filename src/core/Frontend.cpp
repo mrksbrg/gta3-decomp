@@ -537,6 +537,18 @@ DropUnconfirmedSettings(CMenuManager *menuManager)
 	}
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+DisplayHelperTextOfCustomPage(CMenuManager *menuManager)
+{
+	if (aScreens[menuManager->m_nCurrScreen].layout) {
+		if (aScreens[menuManager->m_nCurrScreen].layout->showLeftRightHelper) {
+			menuManager->DisplayHelperText();
+		}
+	}
+}
+#endif
+
 void
 CMenuManager::Draw()
 {
@@ -1153,11 +1165,7 @@ CMenuManager::Draw()
 		break;
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	default:
-		if (aScreens[m_nCurrScreen].layout) {
-			if (aScreens[m_nCurrScreen].layout->showLeftRightHelper) {
-				DisplayHelperText();
-			}
-		}
+		DisplayHelperTextOfCustomPage(this);
 		break;
 #endif
 	}
