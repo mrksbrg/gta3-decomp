@@ -83,6 +83,12 @@ IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
 		Z + dZ >= pos.z;
 }
 
+static CVector
+GetPositionOfPed(CPed *pPed)
+{
+	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+}
+
 void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -93,7 +99,7 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 	script_assert(pPed);
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
-	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
+	CVector pos = GetPositionOfPed(pPed);
 	if (pTarget->bInVehicle) {
 		X = pTarget->m_pMyVehicle->GetPosition().x;
 		Y = pTarget->m_pMyVehicle->GetPosition().y;
