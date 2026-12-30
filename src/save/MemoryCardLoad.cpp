@@ -155,6 +155,32 @@ LoadClock(uint8 *&buf)
 	ReadDataFromBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
+static void
+LoadScriptsAndPools(uint8 *&buf, uint32 &size)
+{
+	#define ReadDataFromBlock(load_func)\
+		do {\
+			ReadDataFromBufferPointer(buf, size);\
+			load_func(buf, size);\
+			size = align4bytes(size);\
+			buf += size;\
+		} while (0)
+	
+	
+
+	printf("Loading Scripts \n");
+	ReadDataFromBlock(CTheScripts::LoadAllScripts);
+	
+	printf("Loading PedPool \n");
+	ReadDataFromBlock(CPools::LoadPedPool);
+	
+	printf("Loading Garages \n");
+	ReadDataFromBlock(CGarages::Load);
+	
+	printf("Loading Vehicles \n");
+	ReadDataFromBlock(CPools::LoadVehiclePool);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -222,27 +248,7 @@ CMemoryCard::LoadSavedGame(void)
 	if ( date < CompileDateAndTime )
 		;
 	
-	#define ReadDataFromBlock(load_func)\
-		do {\
-			ReadDataFromBufferPointer(buf, size);\
-			load_func(buf, size);\
-			size = align4bytes(size);\
-			buf += size;\
-		} while (0)
-	
-	
-
-	printf("Loading Scripts \n");
-	ReadDataFromBlock(CTheScripts::LoadAllScripts);
-	
-	printf("Loading PedPool \n");
-	ReadDataFromBlock(CPools::LoadPedPool);
-	
-	printf("Loading Garages \n");
-	ReadDataFromBlock(CGarages::Load);
-	
-	printf("Loading Vehicles \n");
-	ReadDataFromBlock(CPools::LoadVehiclePool);
+	LoadScriptsAndPools(buf, size);
 	
 	LoadSaveDataBlock();
 	
