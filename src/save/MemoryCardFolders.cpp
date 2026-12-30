@@ -252,6 +252,34 @@ IsSaveFile(CMemoryCard *card, int32 entry)
 		&& card->Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE;
 }
 
+static bool
+ReadDateOfSaveFile(CMemoryCard *card, int32 entry, CDate &date1)
+{
+	bool found = false;
+					
+	if ( IsTimeSet(card->Cards[CARD_ONE].table[entry]._Modify) )
+	{
+		SetDate(date1, card->Cards[CARD_ONE].table[entry]._Modify);
+		
+		if ( IsSaveFile(card, entry) )
+		{
+			found = true;
+		}
+	}
+	else
+	if ( IsTimeSet(card->Cards[CARD_ONE].table[entry]._Create) )
+	{
+		SetDate(date1, card->Cards[CARD_ONE].table[entry]._Create);
+		
+		if ( IsSaveFile(card, entry) )
+		{
+			found = true;
+		}
+	}
+	
+	return found;
+}
+
 bool
 CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 {
@@ -387,29 +415,7 @@ CMemoryCard::FindMostRecentFileName(int32 cardID, char *filename)
 		
 		for ( int32 entry = 0; entry < ARRAY_SIZE(Cards[CARD_ONE].table); entry++ )
 		{
-			bool found = false;
-							
-			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Modify) )
-			{
-				SetDate(date1, Cards[CARD_ONE].table[entry]._Modify);
-				
-				if ( IsSaveFile(this, entry) )
-				{
-					found = true;
-				}
-			}
-			else
-			if ( IsTimeSet(Cards[CARD_ONE].table[entry]._Create) )
-			{
-				SetDate(date1, Cards[CARD_ONE].table[entry]._Create);
-				
-				if ( IsSaveFile(this, entry) )
-				{
-					found = true;
-				}
-			}
-			
-			if ( found )
+			if ( ReadDateOfSaveFile(this, entry, date1) )
 			{
 				int32 d;
 				if ( date1 > date2 )      d = 1;
