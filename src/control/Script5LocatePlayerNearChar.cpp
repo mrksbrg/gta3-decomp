@@ -60,6 +60,12 @@ IsWithinRectangle(const CVector &pos, const AreaNearChar &area)
 		area.Y + area.dY >= pos.y;
 }
 
+static float
+GetHeightToHighlight(bool b3D, const float &Z)
+{
+	return b3D ? Z : MAP_Z_LOW_LIMIT;
+}
+
 void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -104,9 +110,9 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 	UpdateCompareFlag(result);
 	if (debug)
 #ifdef FIX_BUGS
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));
 #else
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dX }, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dX }, GetHeightToHighlight(b3D, Z));
 #endif
 	if (!CTheScripts::DbgFlag)
 		return;
