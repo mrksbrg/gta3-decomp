@@ -1,6 +1,14 @@
 # Results of the checks of lane lap2
 
-**START HERE. YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
+**START HERE** (2026-12-30 16:05):
+
+1. **Base:** `master` at abaff3231 (pull request 51), new branch `campaign/lap2-41`. `campaign/lap2-40` is not played. Take `tools/` and `docs/refactoring/` from `campaign/win-01`.
+2. **Your files** (`backlog.csv`): `src/renderer`, `src/entities`, `src/animation`, `src/text` and `src/math`; `World*`, `Streaming*`, `ZoneCull*` and `FileLoader*` in `src/core`; `Garages*`, `Pickup*`, `Record*` and `Replay*` in `src/control`; `sampman_miles*` in `src/audio`; and everything split from them.
+3. **Not yet:** `core/StreamingRequest.cpp`, `core/WorldLineOfSightClear.cpp`, `core/WorldCallOffChase.cpp`, `control/ReplayRecord.cpp`, `renderer/ParticleUpdate.cpp`, `audio/sampman_miles.cpp`, `audio/sampman_milesChannels.cpp` and `audio/sampman_milesVolume.cpp`. Lane win has steps in them that have not been played; you get them after that round. **So your own steps in `sampman_milesChannels.cpp` have to wait as well:** otherwise two versions of one file would meet.
+4. **Script files stay with lane mac.** The one exception is your first batch: your steps in `Script5Area`, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea`. Lane mac has changed the files around them today (dd2f3553f); a version that has passed a round wins.
+5. **Checks:** the relaxed rules of `trial.py` hold in your lane (`--trial`). Of the wider checks three are on, all for Recipe L; the other nine are off until a line here says that they are on. New recipes since 28 December: L also with functions, X, V, R and H, see `PLAYBOOK.md`.
+
+**YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
 
 1. **First push what you have made and not pushed:** the command tables made after cafeeb46f, on a branch of their own (`campaign/lap2-40`, or the next free number), as they are.
 2. **Delete nothing and reset nothing,** no commit, no branch, no uncommitted file.
