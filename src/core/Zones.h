@@ -50,6 +50,17 @@ public:
 };
 
 
+// The two corners of a zone, in any order
+struct ZoneBox
+{
+	float minx;
+	float miny;
+	float minz;
+	float maxx;
+	float maxy;
+	float maxz;
+};
+
 class CTheZones
 {
 	static CZone *m_pPlayersZone;
@@ -68,10 +79,7 @@ public:
 
 	static void Init(void);
 	static void Update(void);
-	static void CreateZone(char *name, eZoneType type,
-	                       float minx, float miny, float minz,
-	                       float maxx, float maxy, float maxz,
-	                       eLevelName level);
+	static void CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level);
 	static void CreateMapZone(char *name, eZoneType type,
 	                          float minx, float miny, float minz,
 	                          float maxx, float maxy, float maxz,

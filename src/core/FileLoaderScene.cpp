@@ -217,7 +217,7 @@ CFileLoader::LoadZone(const char *line)
 	float maxx, maxy, maxz;
 
 	if(sscanf(line, "%s %d %f %f %f %f %f %f %d", name, &type, &minx, &miny, &minz, &maxx, &maxy, &maxz, &level) == 9)
-		CTheZones::CreateZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
+		CTheZones::CreateZone(name, (eZoneType)type, { minx, miny, minz, maxx, maxy, maxz }, (eLevelName)level);
 }
 
 void
