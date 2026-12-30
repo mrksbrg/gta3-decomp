@@ -30,18 +30,26 @@ AreBothTooFar(float angleDiffLeft, float angleDiffRight)
 	return angleDiffLeft > HALFPI && angleDiffRight > HALFPI;
 }
 
-static float
-ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
+struct WeavingChoice
 {
-	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angleForward - angleToTarget);
-	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
-	float angleDiffLeft = FindAngleSize(angleToWeaveLeft - angleToBisectActualToTarget);
-	float angleDiffRight = FindAngleSize(angleToWeaveRight - angleToBisectActualToTarget);
+	float angleToTarget;
+	float angleForward;
+	float angleToWeaveLeft;
+	float angleToWeaveRight;
+};
+
+static float
+ChooseWeavingAngle(const WeavingChoice& angles)
+{
+	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angles.angleForward - angles.angleToTarget);
+	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angles.angleToTarget + angleDiffFromActualToTarget / 2);
+	float angleDiffLeft = FindAngleSize(angles.angleToWeaveLeft - angleToBisectActualToTarget);
+	float angleDiffRight = FindAngleSize(angles.angleToWeaveRight - angleToBisectActualToTarget);
 	if (AreBothTooFar(angleDiffLeft, angleDiffRight))
 		return angleToBisectActualToTarget;
 	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
-		return angleToWeaveRight;
-	return angleDiffLeft < angleDiffRight ? angleToWeaveLeft : angleToWeaveRight;
+		return angles.angleToWeaveRight;
+	return angleDiffLeft < angleDiffRight ? angles.angleToWeaveLeft : angles.angleToWeaveRight;
 }
 
 float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pTarget, float angleToTarget, float angleForward)
@@ -88,7 +96,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 			}
 		}
 	}
-	return ChooseWeavingAngle(angleToTarget, angleForward, angleToWeaveLeft, angleToWeaveRight);
+	return ChooseWeavingAngle({ angleToTarget, angleForward, angleToWeaveLeft, angleToWeaveRight });
 }
 
 static float
