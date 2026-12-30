@@ -39,6 +39,61 @@ GetChaosOfCrime(CWanted *wanted, bool policeDoesntCare)
 	return chaos;
 }
 
+static void
+AddChaosOfCrime(CWanted *wanted, eCrimeType type, float chaos)
+{
+	switch(type){
+	case CRIME_HIT_PED:
+		wanted->m_nChaos += 5.0f*chaos;
+		break;
+	case CRIME_HIT_COP:
+		wanted->m_nChaos += 45.0f*chaos;
+		break;
+	case CRIME_SHOOT_PED:
+		wanted->m_nChaos += 30.0f*chaos;
+		break;
+	case CRIME_SHOOT_COP:
+		wanted->m_nChaos += 80.0f*chaos;
+		break;
+	case CRIME_STEAL_CAR:
+		wanted->m_nChaos += 15.0f*chaos;
+		break;
+	case CRIME_RUN_REDLIGHT:
+		wanted->m_nChaos += 10.0f*chaos;
+		break;
+	case CRIME_RECKLESS_DRIVING:
+		wanted->m_nChaos += 5.0f*chaos;
+		break;
+	case CRIME_SPEEDING:
+		wanted->m_nChaos += 5.0f*chaos;
+		break;
+	case CRIME_RUNOVER_PED:
+		wanted->m_nChaos += 18.0f*chaos;
+		break;
+	case CRIME_RUNOVER_COP:
+		wanted->m_nChaos += 80.0f*chaos;
+		break;
+	case CRIME_SHOOT_HELI:
+		wanted->m_nChaos += 400.0f*chaos;
+		break;
+	case CRIME_PED_BURNED:
+		wanted->m_nChaos += 20.0f*chaos;
+		break;
+	case CRIME_COP_BURNED:
+		wanted->m_nChaos += 80.0f*chaos;
+		break;
+	case CRIME_VEHICLE_BURNED:
+		wanted->m_nChaos += 20.0f*chaos;
+		break;
+	case CRIME_DESTROYED_CESSNA:
+		wanted->m_nChaos += 500.0f*chaos;
+		break;
+	default:
+	//	Error("Undefined crime type, RegisterCrime, Crime.cpp");	// different file for some reason
+		Error("Undefined crime type, RegisterCrime, Wanted.cpp");
+	}
+}
+
 void
 CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
 {
@@ -49,54 +104,9 @@ CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesnt
 		m_nChaos += 5.0f*chaos;
 #endif
 		break;
-	case CRIME_HIT_PED:
-		m_nChaos += 5.0f*chaos;
-		break;
-	case CRIME_HIT_COP:
-		m_nChaos += 45.0f*chaos;
-		break;
-	case CRIME_SHOOT_PED:
-		m_nChaos += 30.0f*chaos;
-		break;
-	case CRIME_SHOOT_COP:
-		m_nChaos += 80.0f*chaos;
-		break;
-	case CRIME_STEAL_CAR:
-		m_nChaos += 15.0f*chaos;
-		break;
-	case CRIME_RUN_REDLIGHT:
-		m_nChaos += 10.0f*chaos;
-		break;
-	case CRIME_RECKLESS_DRIVING:
-		m_nChaos += 5.0f*chaos;
-		break;
-	case CRIME_SPEEDING:
-		m_nChaos += 5.0f*chaos;
-		break;
-	case CRIME_RUNOVER_PED:
-		m_nChaos += 18.0f*chaos;
-		break;
-	case CRIME_RUNOVER_COP:
-		m_nChaos += 80.0f*chaos;
-		break;
-	case CRIME_SHOOT_HELI:
-		m_nChaos += 400.0f*chaos;
-		break;
-	case CRIME_PED_BURNED:
-		m_nChaos += 20.0f*chaos;
-		break;
-	case CRIME_COP_BURNED:
-		m_nChaos += 80.0f*chaos;
-		break;
-	case CRIME_VEHICLE_BURNED:
-		m_nChaos += 20.0f*chaos;
-		break;
-	case CRIME_DESTROYED_CESSNA:
-		m_nChaos += 500.0f*chaos;
-		break;
 	default:
-	//	Error("Undefined crime type, RegisterCrime, Crime.cpp");	// different file for some reason
-		Error("Undefined crime type, RegisterCrime, Wanted.cpp");
+		AddChaosOfCrime(this, type, chaos);
+		break;
 	}
 	DMAudio.ReportCrime(type, coors);
 	UpdateWantedLevel();
