@@ -679,6 +679,12 @@ FindNameOfStation(CMenuManager *menuManager, wchar *&rightText)
 	rightText = TheText.Get(gString);
 }
 
+static bool
+IsLockedResolution(CMenuManager *menuManager, const int &i)
+{
+	return !strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_EntryName, "FED_RES") && !menuManager->m_bGameNotLoaded;
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1128,7 +1134,7 @@ CMenuManager::Draw()
 						CFont::SetRightJustifyOn();
 					
 					if(textLayer == 1)
-						if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName, "FED_RES") && !m_bGameNotLoaded
+						if (IsLockedResolution(this, i)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 							|| isOptionDisabled
 #endif
