@@ -66,6 +66,7 @@ def in_place(text, start, end, new):
     return text[:start] + new + "\n" * text[start:end].count("\n") + text[end:]
 
 
+FIELDS = True  # may a value be a field of another object? The owner allowed it on 30 December 2026
 WHOLE = {"bool", "char", "signed char", "unsigned char", "short", "unsigned short", "int", "int8", "uint8", "int16", "uint16", "int32"}
 SAME = {"unsigned": "uint32", "unsigned int": "uint32", "RwUInt32": "uint32", "RwReal": "float", "RwInt32": "int32", "RwBool": "int32"}
 OTHER = {"float", "double", "uint32", "int64", "uint64", "long", "unsigned long", "CVector", "CVector2D"}
@@ -82,6 +83,10 @@ def keeps(kind, value, seen):
         return kind in WHOLE and bool(re.fullmatch(r"-?(?:\d+|0[xX][0-9a-fA-F]+)", value))  # no 5u, 5L or 0.5
     if kind not in OTHER:
         return True  # an enum too: only its own values fit in
+    if FIELDS and re.search(r"\.|->", value):  # `corners.rightRearPos`, the field of another object
+        import classes
+        its = (classes.of_value(value, seen) or "").replace("const ", "")
+        return SAME.get(its, its) == kind
     if not re.fullmatch(r"\w+", value):
         return False
     declared = {" ".join(m.group(1).split()) for m in re.finditer(r"(?<!\w)((?:unsigned\s+)?[A-Za-z_]\w*)\s*[*&]*\s*\b%s\s*(?=[=;,()\[])" % re.escape(value), seen)

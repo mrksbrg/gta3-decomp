@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tests of own.py: that step.py, everybranch.py and unproven.py ask the checks of Recipes T, J, W, O and X. No game, no compiler."""
+"""Tests of own.py: that step.py, everybranch.py and unproven.py ask the checks of Recipes T, J, W, O, X and F. No game, no compiler."""
 import os
 import sys
 import unittest
@@ -16,6 +16,7 @@ import own  # noqa: E402
 import step  # noqa: E402
 import test_commandtable as commands  # noqa: E402
 import test_constants as values  # noqa: E402
+import test_filetable as tables  # noqa: E402
 import test_oneof as chains  # noqa: E402
 import test_splitswitch as switches  # noqa: E402
 import trial  # noqa: E402
@@ -23,8 +24,10 @@ import unproven  # noqa: E402
 import wrapped  # noqa: E402
 
 FILE = "src/control/Some.cpp"
+CHECK = tables.filetable.check
 CASES = {"J": (commands.OLD, commands.NEW, commands.FAULTS), "W": (values.OLD, values.NEW, values.FAULTS), "O": (chains.OLD, chains.NEW, chains.FAULTS),
-         "X": (switches.OLD, switches.ISIT, [("ped->b = 1;", "ped->b = 2;"), ("return IsOther(ped, what);", "return false;"), ("			return true;\n", "			return false;\n")])}
+         "X": (switches.OLD, switches.ISIT, [("ped->b = 1;", "ped->b = 2;"), ("return IsOther(ped, what);", "return false;"), ("			return true;\n", "			return false;\n")]),
+         "F": (tables.OLD, tables.NEW, tables.FAULTS)}
 
 # A draft that was refused (ParticleInitialise.cpp): a type without a case left the entry alone, and the table would now read its field
 RASTER_OLD = """static void
@@ -60,7 +63,8 @@ ChooseRaster(tParticleSystemData *entry, int32 type)
 def asked(recipe, old, new, what, *args, windows=False, file=FILE):
     """What a tool says of a step with these texts"""
     with mock.patch.object(trial, "texts", lambda f, base, tip: (old, new)), mock.patch.object(names, "classes", lambda commit: commands.KNOWN), \
-            mock.patch.object(machine, "WINDOWS", windows), mock.patch.object(identical, "other_home", lambda *a: None), mock.patch("oneof.loose_macros", lambda *a: []):
+            mock.patch.object(machine, "WINDOWS", windows), mock.patch.object(identical, "other_home", lambda *a: None), mock.patch("oneof.loose_macros", lambda *a: []), \
+            mock.patch("splits.grep", tables.grep), mock.patch("filetable.check", lambda both, tip=None: CHECK(both, tip, tables.grep, lambda *a: None)):
         return what(*args)
 
 
@@ -126,7 +130,7 @@ class Own(unittest.TestCase):
         self.assertEqual([], asked("W", old, RASTER_NEW.replace("type, entry->m_ppRaster)", "type, nil)"), own.problems, "W", [FILE]))
 
     def test_nothing_else_may_change(self):
-        for r in ("J", "W", "O", "L", "X"):
+        for r in ("J", "W", "O", "L", "X", "F"):
             self.assertNotEqual([], own.problems(r, []))
             self.assertNotEqual([], asked(r, "", "int a;\n", own.problems, r, ["src/control/New.cpp"]))
             self.assertNotEqual([], asked(r, "int a;\n", "int b;\n", own.problems, r, ["src/control/Some.h"]))
