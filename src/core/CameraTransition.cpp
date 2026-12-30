@@ -213,6 +213,29 @@ IsFightOver(CCamera *camera, int16 newMode)
 }
 
 static void
+PrepareCamForPlayerOnFoot(CCamera *camera, int16 newMode)
+{
+	switch(newMode){
+	case CCam::MODE_FOLLOWPED:
+		FollowPed(camera);
+		break;
+
+	case CCam::MODE_SNIPER:
+	case CCam::MODE_ROCKETLAUNCHER:
+	case CCam::MODE_M16_1STPERSON:
+	case CCam::MODE_SNIPER_RUNABOUT:
+	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
+	case CCam::MODE_1STPERSON_RUNABOUT:
+	case CCam::MODE_M16_1STPERSON_RUNABOUT:
+	case CCam::MODE_FIGHT_CAM_RUNABOUT:
+	case CCam::MODE_HELICANNON_1STPERSON:
+		FaceSameWayAsPlayer(camera);
+		break;
+
+	}
+}
+
+static void
 PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 {
 	switch(newMode){
@@ -230,22 +253,6 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 		camera->Cams[camera->ActiveCam].Beta = camera->Cams[(camera->ActiveCam+1)%2].Beta;
 #endif
 		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
-		break;
-
-	case CCam::MODE_FOLLOWPED:
-		FollowPed(camera);
-		break;
-
-	case CCam::MODE_SNIPER:
-	case CCam::MODE_ROCKETLAUNCHER:
-	case CCam::MODE_M16_1STPERSON:
-	case CCam::MODE_SNIPER_RUNABOUT:
-	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
-	case CCam::MODE_1STPERSON_RUNABOUT:
-	case CCam::MODE_M16_1STPERSON_RUNABOUT:
-	case CCam::MODE_FIGHT_CAM_RUNABOUT:
-	case CCam::MODE_HELICANNON_1STPERSON:
-		FaceSameWayAsPlayer(camera);
 		break;
 
 	case CCam::MODE_SYPHON:
@@ -282,6 +289,9 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
 		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
 		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
+		break;
+	default:
+		PrepareCamForPlayerOnFoot(camera, newMode);
 		break;
 	}
 }
