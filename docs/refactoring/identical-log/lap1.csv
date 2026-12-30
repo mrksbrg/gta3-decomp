@@ -2339,3 +2339,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,SetHandlingField,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; SetHandlingField is gone; SetWheelField is new
 2026-12-30,,X,IsProofAgainst,src/vehicles/VehicleInflictDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleInflictDamage.cpp: CVehicle::InflictDamage differs
 2026-12-30,,X,FindTargetOfCatalina,src/vehicles/HeliCatalina.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HeliCatalina.cpp: FindTargetOfCatalina differs; FindTargetOfCatalina is gone; FindTargetOnFlightAway is new; FlyToNextPathPoint is gone
+2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:46 is outside functions and no plain declaration: struct Injury
