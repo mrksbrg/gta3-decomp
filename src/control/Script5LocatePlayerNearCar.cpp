@@ -76,6 +76,13 @@ IsWithinRectangle(const CVector &pos, const LocateRectangle &area)
 		area.Y + area.dY >= pos.y;
 }
 
+static void
+JudgeIfInArea(bool in_area, int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	if (in_area)
+		DecidePlayerCarByVehicle(command, pPlayerInfo, result);
+}
+
 void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -102,9 +109,7 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 	else {
 		in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
 	}
-	if (in_area) {
-		DecidePlayerCarByVehicle(command, pPlayerInfo, result);
-	}
+	JudgeIfInArea(in_area, command, pPlayerInfo, result);
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
