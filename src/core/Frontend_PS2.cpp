@@ -3160,6 +3160,18 @@ CMenuManager::SetSoundLevelsForMusicMenu(void)
 	DMAudio.SetEffectsMasterVolume(m_PrefsSfxVolume);
 }
 
+static void
+ReadColorOfMarker(const wchar *src, CRGBA &color)
+{
+	if ( *src == 'l' )      color = CRGBA(0, 0, 0, 255);
+	else if ( *src == 'p' ) color = CRGBA(255, 0, 255, 255);
+	else if ( *src == 'y' ) color = CRGBA(255, 255, 0, 255);
+	else if ( *src == 'w' ) color = CRGBA(255, 255, 255, 255);
+	else if ( *src == 'b' ) color = CRGBA(40, 40, 255, 255);
+	else if ( *src == 'g' ) color = CRGBA(40, 235, 40, 255);
+	else if ( *src == 'r' ) color = CRGBA(255, 0, 0, 255);
+}
+
 void
 CMenuManager::FilterOutColorMarkersFromString(wchar *string, CRGBA &color)
 {
@@ -3174,13 +3186,7 @@ CMenuManager::FilterOutColorMarkersFromString(wchar *string, CRGBA &color)
 		{
 			src++;
 
-			if ( *src == 'l' )      color = CRGBA(0, 0, 0, 255);
-			else if ( *src == 'p' ) color = CRGBA(255, 0, 255, 255);
-			else if ( *src == 'y' ) color = CRGBA(255, 255, 0, 255);
-			else if ( *src == 'w' ) color = CRGBA(255, 255, 255, 255);
-			else if ( *src == 'b' ) color = CRGBA(40, 40, 255, 255);
-			else if ( *src == 'g' ) color = CRGBA(40, 235, 40, 255);
-			else if ( *src == 'r' ) color = CRGBA(255, 0, 0, 255);
+			ReadColorOfMarker(src, color);
 
 			while ( *src++ != '~' )
 				;
