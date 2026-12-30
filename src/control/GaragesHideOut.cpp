@@ -2,6 +2,7 @@
 
 #include "Garages.h"
 #include "main.h"
+#include "OneOf.h"
 
 static bool
 IsHideOutToClose(int i)
@@ -37,9 +38,7 @@ CloseHideOutGarage(int i)
 void CGarages::CloseHideOutGaragesBeforeSave()
 {
 	for (int i = 0; i < NUM_GARAGES; i++) {
-		if (aGarages[i].m_eGarageType != GARAGE_HIDEOUT_ONE &&
-			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_TWO &&
-			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_THREE)
+		if (!IsOneOf(aGarages[i].m_eGarageType, GARAGE_HIDEOUT_ONE, GARAGE_HIDEOUT_TWO, GARAGE_HIDEOUT_THREE))
 			continue;
 		CloseHideOutGarage(i);
 		aGarages[i].m_fDoorPos = 0.0f;

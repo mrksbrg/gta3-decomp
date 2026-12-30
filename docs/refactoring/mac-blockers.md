@@ -39,3 +39,15 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 None of the 159 files that went to lane lap2 at 08:44 has a waiting draft or an open series here. The waiting drafts are for files
 split from `Ped.cpp` (PedCar, PedInCar, PedInterests, PedPhysics, PedProcess, PedRadio, PedWaitState) and from `Frontend.cpp`
 (FrontendButtons, FrontendList, FrontendPlayerSetup), and for `Frontend.cpp` itself. There is no waiting draft for the cars or for collision.
+
+## Left to lane win, and answers to the note of 30 December
+
+- **Two random numbers in one statement,** in the files that this lane has: `IsLuckyToStayUp` in `PedFightHitRunning.cpp`, and the two
+  arguments for `UpdateCrusherShake` in `GaragesCrusher.cpp` (`ShakeCrusher`). No step is made there. A search for two random calls
+  between two semicolons found no others in these files.
+- **Extras off:** with `campaign/win-70` and master 50018d48f merged, clang compiled the 926 changed files that a Mac builds in every
+  set of `switches.py`, against the original. Nothing fails that did not fail before; `mainEvents.cpp` is fine now.
+- **`rowtable.py` and braces:** a case written as `case X: { return ...; break; }` is refused with "a case runs on into the next one".
+  A table for the ten number keys of `GetTextOfSpecialKey` (`ControllerTextKeyboard.cpp`, 9.05 to 9.25) waits only for that.
+- **A table with functions of another class:** `CPad::GetPad(...)->...` in the rows would take `ControllerKeyDown.cpp` and
+  `ControllerKeyJustDown.cpp` from 8.77 to 10 and `CamProcess.cpp` from 8.31 to about 9.1. The rule allows only the class of the function.

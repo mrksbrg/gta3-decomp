@@ -212,8 +212,39 @@ IsFightOver(CCamera *camera, int16 newMode)
 	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM && newMode == CCam::MODE_FOLLOWPED;
 }
 
+typedef void (*PrepareFunction)(CCamera *camera);
+
+struct tCamStart
+{
+	int16 mode;
+	PrepareFunction prepare;
+};
+
+static const tCamStart aCamStarts[] = {
+	{ CCam::MODE_FOLLOWPED, FollowPed },
+	{ CCam::MODE_SNIPER, FaceSameWayAsPlayer },
+	{ CCam::MODE_ROCKETLAUNCHER, FaceSameWayAsPlayer },
+	{ CCam::MODE_M16_1STPERSON, FaceSameWayAsPlayer },
+	{ CCam::MODE_SNIPER_RUNABOUT, FaceSameWayAsPlayer },
+	{ CCam::MODE_ROCKETLAUNCHER_RUNABOUT, FaceSameWayAsPlayer },
+	{ CCam::MODE_1STPERSON_RUNABOUT, FaceSameWayAsPlayer },
+	{ CCam::MODE_M16_1STPERSON_RUNABOUT, FaceSameWayAsPlayer },
+	{ CCam::MODE_FIGHT_CAM_RUNABOUT, FaceSameWayAsPlayer },
+	{ CCam::MODE_HELICANNON_1STPERSON, FaceSameWayAsPlayer },
+};
+
 static void
-PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
+PrepareCamForPlayerOnFoot(CCamera *camera, int16 newMode)
+{
+	for(const tCamStart &row : aCamStarts)
+		if(row.mode == newMode){
+			row.prepare(camera);
+			return;
+		}
+}
+
+static void
+PrepareCamForVehicle(CCamera *camera, int16 newMode, bool &switchFromFixed)
 {
 	switch(newMode){
 	case CCam::MODE_BEHINDCAR:
@@ -232,22 +263,20 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
 		break;
 
-	case CCam::MODE_FOLLOWPED:
-		FollowPed(camera);
+	case CCam::MODE_CAM_ON_A_STRING:
+		FollowVehicle(camera, switchFromFixed);
 		break;
 
-	case CCam::MODE_SNIPER:
-	case CCam::MODE_ROCKETLAUNCHER:
-	case CCam::MODE_M16_1STPERSON:
-	case CCam::MODE_SNIPER_RUNABOUT:
-	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
-	case CCam::MODE_1STPERSON_RUNABOUT:
-	case CCam::MODE_M16_1STPERSON_RUNABOUT:
-	case CCam::MODE_FIGHT_CAM_RUNABOUT:
-	case CCam::MODE_HELICANNON_1STPERSON:
-		FaceSameWayAsPlayer(camera);
+	default:
+		PrepareCamForPlayerOnFoot(camera, newMode);
 		break;
+	}
+}
 
+static void
+PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
+{
+	switch(newMode){
 	case CCam::MODE_SYPHON:
 #ifdef PS2_CAM_TRANSITION
 		camera->Cams[camera->ActiveCam].Beta = camera->Cams[(camera->ActiveCam+1)%2].Beta;
@@ -255,10 +284,6 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 #endif
 		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
 		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
-		break;
-
-	case CCam::MODE_CAM_ON_A_STRING:
-		FollowVehicle(camera, switchFromFixed);
 		break;
 
 	case CCam::MODE_PED_DEAD_BABY:
@@ -282,6 +307,9 @@ PrepareCamForMode(CCamera *camera, int16 newMode, bool &switchFromFixed)
 		camera->Cams[camera->ActiveCam].BetaSpeed = 0.0f;
 		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
 		camera->Cams[camera->ActiveCam].AlphaSpeed = 0.0f;
+		break;
+	default:
+		PrepareCamForVehicle(camera, newMode, switchFromFixed);
 		break;
 	}
 }

@@ -103,16 +103,17 @@ TurnWithCamOutOfGarage(CCamera *camera)
 	}
 }
 
+static bool
+IsDoorFar(CVehicle *vehicle, int door)
+{
+	return vehicle->IsUpsideDown() ? IsLeftDoor(door) : IsRightDoor(door);	// BUG: game checks LF twice
+}
+
 static void
 TurnIfDoorIsFar(CVehicle *vehicle, int door, float offset, float &betaOffset)
 {
-	if(vehicle->IsUpsideDown()){
-		if(IsLeftDoor(door))	// BUG: game checks LF twice
-			betaOffset = offset;
-	}else{
-		if(IsRightDoor(door))
-			betaOffset = offset;
-	}
+	if(IsDoorFar(vehicle, door))
+		betaOffset = offset;
 }
 
 static void

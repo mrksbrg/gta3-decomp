@@ -80,59 +80,6 @@ CPhoneInfo::PhoneAtThisPosition(CVector pos)
 	return false;
 }
 
-bool
-CPhoneInfo::HasMessageBeenDisplayed(int phoneId)
-{
-	if (bDisplayingPhoneMessage)
-		return false;
-
-	int state = m_aPhones[phoneId].m_nState;
-
-	return state == PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE ||
-		state == PHONE_STATE_ONETIME_MESSAGE_STARTED ||
-		state == PHONE_STATE_REPEATED_MESSAGE_STARTED;
-}
-
-bool
-CPhoneInfo::IsMessageBeingDisplayed(int phoneId)
-{
-	return pPhoneDisplayingMessages == &m_aPhones[phoneId];
-}
-
-void
-CPhoneInfo::SetPhoneMessage_JustOnce(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6)
-{
-	// If there is at least one message, it should be msg1.
-	if (msg1) {
-		m_aPhones[phoneId].m_apMessages[0] = msg1;
-		m_aPhones[phoneId].m_apMessages[1] = msg2;
-		m_aPhones[phoneId].m_apMessages[2] = msg3;
-		m_aPhones[phoneId].m_apMessages[3] = msg4;
-		m_aPhones[phoneId].m_apMessages[4] = msg5;
-		m_aPhones[phoneId].m_apMessages[5] = msg6;
-		m_aPhones[phoneId].m_nState = PHONE_STATE_ONETIME_MESSAGE_SET;
-	} else {
-		m_aPhones[phoneId].m_nState = PHONE_STATE_MESSAGE_REMOVED;
-	}
-}
-
-void
-CPhoneInfo::SetPhoneMessage_Repeatedly(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6)
-{
-	// If there is at least one message, it should be msg1.
-	if (msg1) {
-		m_aPhones[phoneId].m_apMessages[0] = msg1;
-		m_aPhones[phoneId].m_apMessages[1] = msg2;
-		m_aPhones[phoneId].m_apMessages[2] = msg3;
-		m_aPhones[phoneId].m_apMessages[3] = msg4;
-		m_aPhones[phoneId].m_apMessages[4] = msg5;
-		m_aPhones[phoneId].m_apMessages[5] = msg6;
-		m_aPhones[phoneId].m_nState = PHONE_STATE_REPEATED_MESSAGE_SET;
-	} else {
-		m_aPhones[phoneId].m_nState = PHONE_STATE_MESSAGE_REMOVED;
-	}
-}
-
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 void
 CPhoneInfo::SwapPhone(float xPos, float yPos, int into)
