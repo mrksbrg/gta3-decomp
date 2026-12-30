@@ -12,6 +12,14 @@
 #include "Vehicle.h"
 #include "CarCtrlSteerPedals.h"
 
+static void
+UseHalfGas(float& accel, float& brake, bool& handbrake)
+{
+	accel = 0.5f;
+	brake = 0.0f;
+	handbrake = false;
+}
+
 typedef void (*SetPedals)(float& accel, float& brake, bool& handbrake);
 
 struct tFixedSteering
@@ -63,9 +71,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	case TEMPACT_GOFORWARD:
 		swerve = 0.0f;
-		accel = 0.5f;
-		brake = 0.0f;
-		handbrake = false;
+		UseHalfGas(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_SWERVELEFT:
