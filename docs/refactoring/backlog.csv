@@ -352,7 +352,7 @@ G176a,src/audio/eax/eax-range.cpp,mac,4,7.78,706,0.00
 G019a,src/audio/AudioEntities.cpp,mac,2,2.41,1285,0.92
 G005aa,src/peds/PedBodyParts.cpp,lap1,2,1.02,245,0.69
 G005ab,src/peds/PedCollide.cpp,lap1,2,1.02,627,0.69
-G005ac,src/peds/PedDamage.cpp,win,2,1.02,268,0.69
+G005ac,src/peds/PedDamage.cpp,lap1,2,1.02,268,0.69
 G005ad,src/peds/PedInvestigate.cpp,lap1,2,1.02,95,0.69
 G005ae,src/peds/PedPointGun.cpp,lap1,2,1.02,373,0.69
 G005af,src/peds/PedAttack.cpp,lap1,2,1.02,585,0.69
