@@ -25,13 +25,20 @@ PlaceCamBehindBoat(CCam *cam, const CVector &TargetCoors, float WaterLevel)
 	cam->Source.z = WaterLevel + TheCamera.CarZoomValueSmooth;
 }
 
-static bool
-IsBoatViewClear(const CVector &TargetCoors, float c, float s, float WaterLevel)
+struct tBoatView
 {
-	CVector TestPoint = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
-		(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
+	float c;
+	float s;
+	float WaterLevel;
+};
+
+static bool
+IsBoatViewClear(const CVector &TargetCoors, const tBoatView &view)
+{
+	CVector TestPoint = TheCamera.CarZoomValueSmooth * CVector(-view.c, -view.s, 0.0f) +
+		(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-view.c, -view.s, 0.0f) +
 		TargetCoors;
-	TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
+	TestPoint.z = view.WaterLevel + TheCamera.CarZoomValueSmooth;
 	return CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
 }
 
@@ -81,15 +88,15 @@ FindDeltaBetaBehindBoat(CCam *cam, const CVector &TargetCoors, float TargetOrien
 	// Weird calculations here, also casting bool to float...
 	c = Cos(TargetOrientation);
 	s = Sin(TargetOrientation);
-	float Test1 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
+	float Test1 = IsBoatViewClear(TargetCoors, { c, s, WaterLevel });
 
 	c = Cos(TargetOrientation + 0.8f);
 	s = Sin(TargetOrientation + DEGTORAD(40.0f));
-	float Test2 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
+	float Test2 = IsBoatViewClear(TargetCoors, { c, s, WaterLevel });
 
 	c = Cos(TargetOrientation - 0.8);
 	s = Sin(TargetOrientation - DEGTORAD(40.0f));
-	float Test3 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
+	float Test3 = IsBoatViewClear(TargetCoors, { c, s, WaterLevel });
 
 	if(Test2 == 0.0f){
 		DeltaBeta = TargetOrientation - cam->Beta - DEGTORAD(40.0f);
