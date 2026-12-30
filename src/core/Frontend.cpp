@@ -499,6 +499,38 @@ UpdateHelperTexts(CMenuManager *menuManager)
 	}
 }
 
+static void
+DropUnconfirmedSettings(CMenuManager *menuManager)
+{
+	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
+		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
+			// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			&& ScreenHasOption(menuManager->m_nCurrScreen, "FEA_3DH")
+#else
+			&& menuManager->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
+#endif
+			&& menuManager->m_nPrefsAudio3DProviderIndex != -1) {
+
+			menuManager->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
+			menuManager->SetHelperText(3);
+		}
+	}
+	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
+		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
+			// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			&& ScreenHasOption(menuManager->m_nCurrScreen, "FED_RES")
+#else
+			&& menuManager->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
+#endif
+			){
+			menuManager->m_nDisplayVideoMode = menuManager->m_nPrefsVideoMode;
+			menuManager->SetHelperText(3);
+		}
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1025,33 +1057,7 @@ CMenuManager::Draw()
 			}
 
 			UpdateHelperTexts(this);
-			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH") != 0
-					// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-					&& ScreenHasOption(m_nCurrScreen, "FEA_3DH")
-#else
-					&& m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
-#endif
-					&& m_nPrefsAudio3DProviderIndex != -1) {
-
-					m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
-					SetHelperText(3);
-				}
-			}
-			if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
-				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES") != 0
-					// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-					&& ScreenHasOption(m_nCurrScreen, "FED_RES")
-#else
-					&& m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
-#endif
-					){
-					m_nDisplayVideoMode = m_nPrefsVideoMode;
-					SetHelperText(3);
-				}
-			}
+			DropUnconfirmedSettings(this);
 
 			// Sliders
 			int lastActiveBarX;
