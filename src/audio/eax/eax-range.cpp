@@ -77,10 +77,10 @@ static bool IsReverbInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool IsEchoInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->flEchoTime < EAXLISTENER_MINECHOTIME) || (lpEAX3LP->flEchoTime > EAXLISTENER_MAXECHOTIME) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flEchoTime, EAXLISTENER_MINECHOTIME, EAXLISTENER_MAXECHOTIME) )
 		return false;
 
-	if ( (lpEAX3LP->flEchoDepth < EAXLISTENER_MINECHODEPTH) || (lpEAX3LP->flEchoDepth > EAXLISTENER_MAXECHODEPTH) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flEchoDepth, EAXLISTENER_MINECHODEPTH, EAXLISTENER_MAXECHODEPTH) )
 		return false;
 
 	return true;
