@@ -184,6 +184,26 @@ ShowBrokenSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	}
 }
 
+static void
+ShowEntryInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
+{
+	if ( TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte != 0 )
+	{
+		if (
+#if defined(PS2)
+			TheMemoryCard.Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed &&
+#endif
+			TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
+		{
+			ShowSaveInSlot(card, cardID, slot, entry);
+		}
+		else
+		{
+			ShowBrokenSaveInSlot(card, cardID, slot, entry);
+		}
+	}
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -215,21 +235,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 		for ( int32 entry = 0; entry < ARRAY_SIZE(Cards[cardID].table); entry++ )
 #endif
 		{
-			if ( TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte != 0 )
-			{
-				if (
-#if defined(PS2)
-					TheMemoryCard.Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed &&
-#endif
-					TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
-				{
-					ShowSaveInSlot(this, cardID, slot, entry);
-				}
-				else
-				{
-					ShowBrokenSaveInSlot(this, cardID, slot, entry);
-				}
-			}
+			ShowEntryInSlot(this, cardID, slot, entry);
 		}
 	}
 	
