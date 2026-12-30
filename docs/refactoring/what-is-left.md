@@ -1,6 +1,38 @@
 # What holds back the files below 10
 
-State: 2026-12-30 00:10, commit `cf0c74dfb` (round 66). 1049 files of `src/` have a score, 622 of them 10. The other 427 miss 411.8 points together (10 minus the score, summed over the files).
+State: 2026-12-30 10:05, commit `03d02d660` (round 69). 1071 files of `src/` have a score, 645 of them 10. The other 426 miss 387.1 points together (10 minus the score, summed over the files). The test driver is not counted.
+
+## What CodeScene still reports
+
+1233 findings in 426 files; none in a file at 10. Most stand for one function, some for a whole file.
+
+| finding | how many | files |
+|---|---:|---:|
+| Complex Method | 310 | 249 |
+| Excess Number of Function Arguments | 228 | 105 |
+| Bumpy Road Ahead | 184 | 142 |
+| Code Duplication | 126 | 32 |
+| Large Method | 124 | 110 |
+| Primitive Obsession (whole file) | 76 | 76 |
+| Complex Conditional | 68 | 36 |
+| Deep, Nested Complexity | 62 | 52 |
+| Overall Code Complexity (whole file) | 41 | 41 |
+| String Heavy Function Arguments (whole file) | 7 | 7 |
+| Lines of Code in a Single File (whole file) | 4 | 4 |
+| Brain Method | 3 | 3 |
+| **all** | **1233** | **426** |
+
+| lane, as divided on 2026-12-30 | files below 10 | findings | missing points |
+|---|---:|---:|---:|
+| win | 225 | 651 | 179.2 |
+| mac | 93 | 256 | 79.6 |
+| lap1 | 52 | 193 | 64.3 |
+| lap2 (the scripts) | 51 | 95 | 52.5 |
+| nobody's | 5 | 38 | 11.4 |
+
+## What holds them back, as of round 66
+
+**This part is older:** 2026-12-30 00:10, commit `cf0c74dfb`, 427 files with 411.8 points. The lanes named in it are those of that time.
 
 Each file stands once, under what holds back most of it. Lane win sorted 226 files by hand, its own and those it may borrow, from the scores' findings and from the steps that were refused, so a file may need a second thing as well. The points are what is missing today, not a promise: a yes seldom brings all of them.
 
