@@ -214,6 +214,81 @@ LimitDistance(float &dist, float distLimitForTimer)
 		dist = distLimitForTimer;
 }
 
+// Where a ped stands at an object, and what stands at the corners of the object
+struct PedAtObject
+{
+	float angleToFaceObjCenter;
+	float angleDiffBtwObjCenterAndForward;
+	float objTopRightHeading;
+	bool goingToEnterCar;
+	bool objUpsideDown;
+	int entityOnTopLeftOfObj;
+	int entityOnBottomLeftOfObj;
+	int entityOnTopRightOfObj;
+	int entityOnBottomRightOfObj;
+};
+
+static void
+ChooseWayAround(CPed *ped, const PedAtObject &side)
+{
+	if (Abs(side.angleDiffBtwObjCenterAndForward) >= side.objTopRightHeading) {
+		if (PI - side.objTopRightHeading >= Abs(side.angleDiffBtwObjCenterAndForward)) {
+			if ((side.angleDiffBtwObjCenterAndForward <= 0.0f || side.objUpsideDown) && (side.angleDiffBtwObjCenterAndForward < 0.0f || !side.objUpsideDown)) {
+				if (side.goingToEnterCar && IsRightDoor(ped->m_vehDoor)) {
+					ped->m_walkAroundType = 0;
+				} else {
+					if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) >= 0.0f) {
+						if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
+							ped->m_walkAroundType = 1;
+						} else if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
+							ped->m_walkAroundType = 1;
+						}
+					} else {
+						if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+							ped->m_walkAroundType = 4;
+						} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+							ped->m_walkAroundType = 4;
+						}
+					}
+				}
+			} else {
+				if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)) {
+					ped->m_walkAroundType = 0;
+				} else {
+					if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) <= 0.0f) {
+						if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
+							ped->m_walkAroundType = 2;
+						} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
+							ped->m_walkAroundType = 2;
+						}
+					} else {
+						if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+							ped->m_walkAroundType = 3;
+						} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+							ped->m_walkAroundType = 3;
+						}
+					}
+				}
+			}
+		} else if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)
+			|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) < 0.0f) {
+			if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
+				ped->m_walkAroundType = 3;
+			}
+		} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
+			ped->m_walkAroundType = 4;
+		}
+	} else if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)
+		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) > 0.0f) {
+		if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
+			ped->m_walkAroundType = 2;
+		}
+	} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
+		ped->m_walkAroundType = 1;
+	} else {
+		ped->m_walkAroundType = 0;
+	}
+}
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -437,63 +512,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		if (!collidingThingChanged) {
 			m_walkAroundType = 0;
 		} else {
-			if (Abs(angleDiffBtwObjCenterAndForward) >= objTopRightHeading) {
-				if (PI - objTopRightHeading >= Abs(angleDiffBtwObjCenterAndForward)) {
-					if ((angleDiffBtwObjCenterAndForward <= 0.0f || objUpsideDown) && (angleDiffBtwObjCenterAndForward < 0.0f || !objUpsideDown)) {
-						if (goingToEnterCar && IsRightDoor(m_vehDoor)) {
-							m_walkAroundType = 0;
-						} else {
-							if (CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) >= 0.0f) {
-								if (IsBlockedAt(entityOnBottomRightOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
-									m_walkAroundType = 1;
-								} else if (IsBlockedAt(entityOnBottomLeftOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
-									m_walkAroundType = 1;
-								}
-							} else {
-								if (IsBlockedAt(entityOnTopRightOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
-									m_walkAroundType = 4;
-								} else if (IsBlockedAt(entityOnTopLeftOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
-									m_walkAroundType = 4;
-								}
-							}
-						}
-					} else {
-						if (goingToEnterCar && IsLeftDoor(m_vehDoor)) {
-							m_walkAroundType = 0;
-						} else {
-							if (CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) <= 0.0f) {
-								if (IsBlockedAt(entityOnBottomLeftOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
-									m_walkAroundType = 2;
-								} else if (IsBlockedAt(entityOnBottomRightOfObj, entityOnTopLeftOfObj, entityOnTopRightOfObj)) {
-									m_walkAroundType = 2;
-								}
-							} else {
-								if (IsBlockedAt(entityOnTopLeftOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
-									m_walkAroundType = 3;
-								} else if (IsBlockedAt(entityOnTopRightOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
-									m_walkAroundType = 3;
-								}
-							}
-						}
-					}
-				} else if (goingToEnterCar && IsLeftDoor(m_vehDoor)
-					|| CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) < 0.0f) {
-					if (IsBlockedAt(entityOnTopLeftOfObj, entityOnTopRightOfObj, entityOnBottomRightOfObj)) {
-						m_walkAroundType = 3;
-					}
-				} else if (IsBlockedAt(entityOnTopRightOfObj, entityOnTopLeftOfObj, entityOnBottomLeftOfObj)) {
-					m_walkAroundType = 4;
-				}
-			} else if (goingToEnterCar && IsLeftDoor(m_vehDoor)
-				|| CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) > 0.0f) {
-				if (IsBlockedAt(entityOnBottomLeftOfObj, entityOnTopRightOfObj, entityOnBottomRightOfObj)) {
-					m_walkAroundType = 2;
-				}
-			} else if (IsBlockedAt(entityOnBottomRightOfObj, entityOnTopLeftOfObj, entityOnBottomLeftOfObj)) {
-				m_walkAroundType = 1;
-			} else {
-				m_walkAroundType = 0;
-			}
+			ChooseWayAround(this, { angleToFaceObjCenter, angleDiffBtwObjCenterAndForward, objTopRightHeading, goingToEnterCar,
+				objUpsideDown, entityOnTopLeftOfObj, entityOnBottomLeftOfObj,
+				entityOnTopRightOfObj, entityOnBottomRightOfObj });
 		}
 #endif
 	}
