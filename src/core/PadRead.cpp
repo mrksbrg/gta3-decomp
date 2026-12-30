@@ -63,6 +63,13 @@ FinishSettingMotors(CPad *pPad, int16 pad)
 		pPad->Phase = 99;
 	}
 }
+static void
+IgnoreDigitalController(CPad *pPad, int16 pad)
+{
+	pPad->NewState.Clear();
+	if ( pad == 0 )
+		CPad::bObsoleteControllerMessage = true;
+}
 #endif
 
 static void
@@ -196,9 +203,7 @@ void CPad::Update(int16 pad)
 				}
 				else if ( (rterm_id>>4) == 4 ) // Controller (digital)
 				{
-					NewState.Clear();
-					if ( pad == 0 )
-						bObsoleteControllerMessage = true;
+					IgnoreDigitalController(this, pad);
 				}
 
 				if ( NewState.IsAnyButtonPressed() )
