@@ -264,23 +264,31 @@ InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &in
 	return true;
 }
 
+static bool
+CanBeInjured(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType method)
+{
+	if (!AnnoysPlayer(ped, player))
+		return false;
+
+	if (ped->DyingOrDead())
+		return false;
+
+	if (IsUntouchable(ped, method))
+		return false;
+
+	if (IsProtectedFrom(ped, player, damagedBy, method))
+		return false;
+
+	return true;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
 	CPlayerPed *player = FindPlayerPed();
 	Injury injury = { 4.0f, 0.0f, ANIM_STD_KO_FRONT, false, false };
 
-	if (!AnnoysPlayer(this, player))
-		return false;
-
-
-	if (DyingOrDead())
-		return false;
-
-	if (IsUntouchable(this, method))
-		return false;
-
-	if (IsProtectedFrom(this, player, damagedBy, method))
+	if (!CanBeInjured(this, player, damagedBy, method))
 		return false;
 
 	float healthImpact;
