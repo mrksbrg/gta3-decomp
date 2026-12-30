@@ -137,6 +137,17 @@ FindPointOnPlane(const CVector &p0, const CVector &p1, const CColTrianglePlane &
 	// find point of intersection
 	return p0 + (p1-p0)*t;
 }
+
+static void
+SetPointOfHit(CColPoint &point, const CVector &p, const CVector &normal, const CColTriangle &tri)
+{
+	point.point = p;
+	point.normal = normal;
+	point.surfaceA = 0;
+	point.pieceA = 0;
+	point.surfaceB = tri.surface;
+	point.pieceB = 0;
+}
 #endif
 
 bool
@@ -181,12 +192,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 
 	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return false;
 	if(t >= mindist) return false;
-	point.point = p;
-	point.normal = normal;
-	point.surfaceA = 0;
-	point.pieceA = 0;
-	point.surfaceB = tri.surface;
-	point.pieceB = 0;
+	SetPointOfHit(point, p, normal, tri);
 	StoreTriangle(poly, va, vb, vc);
 	mindist = t;
 	return true;
