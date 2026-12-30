@@ -52,13 +52,39 @@ FitHydraulics(CAutomobile *car, CColModel *specialColModel, const tHydraulicsSta
 	GrowForLowWheels(specialColModel, minz);
 }
 
+struct tExtendedHeight
+{
+	CColModel *specialColModel;
+	CVehicleModelInfo *mi;
+	float extendedUpperLimit;
+	float extendedSpringLength;
+	float extendedLineLength;
+};
+
+static void
+SetExtendedHeight(CAutomobile *car, const tExtendedHeight &set, bool &setPrevRatio)
+{
+	int i;
+	float wheelPositions[4];
+	CVector pos;
+	for(i = 0; i < 4; i++){
+		wheelPositions[i] = GetWheelHeight(car, set.specialColModel, i);
+		set.mi->GetWheelPosn(i, pos);
+		PlaceWheelLine(set.specialColModel->lines[i], pos, set.extendedUpperLimit, set.extendedLineLength);
+		SetSuspensionLength(car, i, set.extendedSpringLength, set.extendedLineLength);
+
+		KeepWheelAtHeight(car, set.specialColModel, i, wheelPositions[i]);
+
+		setPrevRatio = true;
+		car->m_aWheelPosition[i] -= 0.05f;
+	}
+}
+
 // Where a wheel was before its line moved
 // Where the line of a wheel starts, and how long it is
 void
 CAutomobile::HydraulicControl(void)
 {
-	int i;
-	float wheelPositions[4];
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 	CColModel *normalColModel = mi->GetColModel();
 	float wheelRadius = 0.5f*mi->m_wheelScale;
@@ -120,18 +146,7 @@ CAutomobile::HydraulicControl(void)
 		}else{
 			// Reset suspension to extended
 			float extendedLineLength = extendedSpringLength + wheelRadius;
-			CVector pos;
-			for(i = 0; i < 4; i++){
-				wheelPositions[i] = GetWheelHeight(this, specialColModel, i);
-				mi->GetWheelPosn(i, pos);
-				PlaceWheelLine(specialColModel->lines[i], pos, extendedUpperLimit, extendedLineLength);
-				SetSuspensionLength(this, i, extendedSpringLength, extendedLineLength);
-
-				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
-
-				setPrevRatio = true;
-				m_aWheelPosition[i] -= 0.05f;
-			}
+			SetExtendedHeight(this, { specialColModel, mi, extendedUpperLimit, extendedSpringLength, extendedLineLength }, setPrevRatio);
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 		}
 	}else{

@@ -2432,3 +2432,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,V,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:21 is outside functions and no plain declaration: struct tHydraulicsStart
+2026-12-30,,V,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarHydraulics.cpp:55 is outside functions and no plain declaration: struct tExtendedHeight
