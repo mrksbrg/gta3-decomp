@@ -366,3 +366,4 @@ mac-364,src/core/ControllerKeys.cpp,function CControllerConfigManager::GetIsMous
 mac-365,src/core/ControllerKeys.cpp,function CControllerConfigManager::GetIsMouseButtonUp,2026-12-30 11:32,26832ea474,9.5,1,2026-12-30 11:33,1e36837eb1,9.68,kept
 mac-366,src/control/Phones.cpp,function CPhoneInfo::SetPhoneMessage_JustOnce,2026-12-30 11:34,203dd371f3,9.09,1,2026-12-30 11:35,ce99f00ca1,9.38,kept
 mac-367,src/core/PadCheats.cpp,function CPad::AddToPCCheatString,2026-12-30 11:36,6c4cebc885,8.77,2,2026-12-30 11:38,ecf86a926f,8.92,kept
+mac-368,src/core/ControllerSettingOrder.cpp,function FillSettingOrder,2026-12-30 12:13,f14f28d8aa,9.38,,,,,open
