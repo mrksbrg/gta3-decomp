@@ -1,3 +1,41 @@
+**MORE FILES ARE YOURS, LENT BY LANE LAP2** (2026-12-30 22:40): `src/entities`, `src/animation`, `src/math` (without `VuVector.cpp`), `Garages*`, `Record*`, `Replay*`, `FileLoader*`, `Streaming*` and `ZoneCull*`, with everything split from them. Take `docs/refactoring/backlog.csv` from `campaign/win-01`.
+
+| File | Score | |
+|---|---:|---|
+| `PhysicalImpact.cpp` | 8.06 | Most is missing here. Try a moved `return` with its own variables; `fields.py` is repaired. |
+| `PhysicalSectorList.cpp` | 8.28 | |
+| `StreamingDeleteByView.cpp` | 8.54 | |
+| `FileLoaderObjectTypes.cpp` | 8.80 | |
+| `StreamingDelete.cpp`, `ZoneCullPoints.cpp`, `PhysicalForces.cpp` | 8.81 | |
+| `PhysicalSectorsAdd.cpp` | 8.93 | |
+| `StreamingConvertObject.cpp` | 9.36 | `mi` may be unset there: that limit holds. |
+| `GaragesTest.cpp` | 9.38 | **No draft yet.** |
+| `FrameUpdate`, `ReplayInterpolation`, `FileLoaderObjects`, `FileLoaderScene`, `ZoneCullEntityVisibility`, `PhysicalMovable`, `Quaternion` | 9.38 | |
+| `StreamingRequest`, `PhysicalWallImpact` | 9.53 | |
+| `GaragesControl`, `ZoneCullHidden`, `maths.h`, `Record` (9.84) | 9.68 | |
+
+- Most of these were tried before without a gain, but before the relaxed rules (moved `return`, one more declaration, left-out code, a long series with a goal score). Those are what to try.
+- **Limits that hold:** `FileLoaderModels.cpp`, `FileLoaderObjectModels.cpp`, and `mi` in `StreamingConvertObject.cpp`. A step in the garages may not move, add or drop a read of `m_pTarget`.
+- **Leave alone:** `Entity.cpp`, where lane lap2 changes single calls (shadows and lights), and `VuVector.cpp` with `TransformPoints`.
+- Lane lap2 keeps `src/renderer`, `src/text`, `Pickup*`, `World*` and `sampman_miles*`.
+
+**`src/collision` IS YOURS NOW, EXCEPT `CollisionLineBox.cpp` AND `TempColModels.cpp`** (2026-12-30 22:30, lent by lane lap1). Take `tools/` and `docs/refactoring/backlog.csv` from `campaign/win-01`, and start from `campaign/lap1-13` at f25594add or later, where the newest steps in these files are.
+
+| File | Score | What was tried, or what holds it back |
+|---|---:|---|
+| `CollisionTestLine.cpp` | 9.29 | **The best lead.** Four steps in a series on `TestLineOfSight`, 9.38 at the end and 8.57 on the way: testing the triangles with the vector unit as a function of its own; testing the spheres and boxes as one; the same function in both halves; sending the first triangle to the vector unit as one. This is VU code, so the rule for left-out code applies (`--trial left-out`). Leave the call of `TransformPoints` in line 120 alone. |
+| `CollisionModels.cpp` | 5.97 | Three single steps in `ProcessColModels` each went down to about 5.5: spheres in a box, spheres that touch the other model, a function that moves a collision point into world space. Probably a long series with a goal score (`series.py open --target`). |
+| `CollisionVertical.cpp` | 6.52 | The bodies of the loops need five arguments or give back three values. |
+| `CollisionLineModel.cpp` | 8.31 | The same. |
+| `CollisionSphere.cpp` | 8.54 | At best 8.51 with D and E. A struct for the triangle is refused, because its three values are references. |
+| `CollisionTestLineBox.cpp` | 9.38 | One function for both sides along y falls to 8.28; one for bottom and top does not bring it back. |
+| `CollisionVerticalTriangle.cpp`, `CollisionLine.cpp`, `ColTriangle.cpp`, `ColPoint.h` | 9.68 | No drafts yet. |
+
+- The scores of the drafts are only scores: none of them went through `step.py`.
+- **Leave the calls of `TransformPoints` alone** in `CollisionLineModel`, `CollisionModels`, `CollisionTestLine` and `CollisionVertical`: they wait for lane lap2.
+- **Your batch at 57cce63ff is in round 82**, all nine steps, with the 34 before it. Seven of those were held back by our own check, not by a fault: six now have entries in `checked-variables.csv` (`Z`, `dZ`, `result`), and one was refused because a check read the wrong version of the source, which is repaired. Nothing of yours is undone.
+- **Your wishes of 22:00 to 22:30 are read.** The six calls in two forms and the repairs in `argmap.py` and `rowtable.py` come right after the round. The rules that need the owner's decision wait for it.
+
 **RECIPE X TAKES `CarCtrlSteerMission.cpp`, AND RECIPE A A CAST** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
 
 - **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.

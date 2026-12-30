@@ -46,6 +46,30 @@
 #ifdef GTA_PS2
 extern unsigned char act_direct[6];
 extern unsigned char act_align[6];
+static void
+FinishPressureRequest(CPad *pPad, int16 pad)
+{
+	if (scePadGetReqState(pad, 0)==scePadReqStateFaild) pPad->Phase--;
+	if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
+	{
+		pPad->Phase=80;
+	}
+}
+static void
+FinishSettingMotors(CPad *pPad, int16 pad)
+{
+	if ( scePadGetState(pad, 0) != scePadStateExecCmd )
+	{
+		pPad->Phase = 99;
+	}
+}
+static void
+IgnoreDigitalController(CPad *pPad, int16 pad)
+{
+	pPad->NewState.Clear();
+	if ( pad == 0 )
+		CPad::bObsoleteControllerMessage = true;
+}
 #endif
 
 static void
@@ -138,11 +162,7 @@ void CPad::Update(int16 pad)
 		break;
 
 	case 77: // Dualshock2 check status of request pressure sensitive mode
-		if (scePadGetReqState(pad, 0)==scePadReqStateFaild) Phase--;
-		if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
-		{
-			Phase=80;
-		}
+		FinishPressureRequest(this, pad);
 		break;
 
 		// DualShock 2 Controller
@@ -152,10 +172,7 @@ void CPad::Update(int16 pad)
 
 
 	case 81:
-		if ( scePadGetState(pad, 0) != scePadStateExecCmd )
-		{
-			Phase = 99;
-		}
+		FinishSettingMotors(this, pad);
 
 		break;
 
@@ -186,9 +203,7 @@ void CPad::Update(int16 pad)
 				}
 				else if ( (rterm_id>>4) == 4 ) // Controller (digital)
 				{
-					NewState.Clear();
-					if ( pad == 0 )
-						bObsoleteControllerMessage = true;
+					IgnoreDigitalController(this, pad);
 				}
 
 				if ( NewState.IsAnyButtonPressed() )

@@ -1,5 +1,24 @@
 # What stops the lowest files of lane mac
 
+**31 December: lane mac has nothing left that is accepted and makes the code better.** Since 22:30 it went once more through its files below 10 and the borrowed ones, for splits by theme and for blocks
+that end with a return. The points below still wait, and so do the gaps under "Tools", first of all the one for `glfw.cpp` (3.53 to 6.66). Two notes:
+
+- `CamHeight.cpp` (7.57 to 7.90 and 9.53, peds and vehicles in the way as a file of their own) needs identical code, since `colPoint` may be unset in `CCam::ProcessSpecialHeightRoutines`.
+- Splits of `PadCar.cpp`, `PadOnFoot.cpp`, `PadCamera.cpp`, `CamLook.cpp`, `StreamingDelete.cpp`, `ZoneCullPoints.cpp` and `Script5CollectiveObjective.cpp` would show about 10 for both halves. They only put
+  look-alike functions into two files, where the duplicates are no longer counted, so they are not made.
+
+**30 December, 22:30: lane mac has no step left that the tools accept.** Its files below 10 were gone through once more, the borrowed ones too. What waits, besides the entries below:
+
+1. **Recipe X with a new member function** (one new line in the header, as in Recipe C): `CExplosion::DoEffectsOfType` (`ExplosionUpdate.cpp`, 9.68 to 10, the draft is ready). `splitswitch.py` finds the cases
+   the same word for word, but the new `static` function can't reach the private members. The same holds for `GiveToPlayer` of the pickups.
+2. **Recipe X and `switch(car->GetModelIndex())`**: `ShowSirenOrSign` (`CarPreRender.cpp`, 9.04 to 9.28, the draft is ready). The value is a call that only reads one field, so to look twice gives the same.
+3. **`car` in `CRunningScript::CreateRandomCarForCarPark`** (`Script4CarPark.cpp`, 9.53 to 9.84, the draft is ready): it is unset only for a motorbike, and the game has none. The step moves the loop
+   that looks for a model and does not touch `car`. It needs an entry in `checked-variables.csv`.
+4. **For lane win, one expression with two random numbers:** `CarRender.cpp`, the water at a wheel in `CAutomobile::AddWheelDirtAndWater` as a function of its own (Recipe E, 9.68 to 10). With `PC_PARTICLE`,
+   as in the played game, only one of the two is left. Lane mac starts nothing new in that function.
+
+`campaign/mac-try-316` has a draft of a new recipe for `PadCar.cpp` and `PadOnFoot.cpp` (9.38 to 10 each), for the owner to decide.
+
 **30 December, 22:25: three wishes for the tools, and two more calls in two forms.**
 
 1. **Recipe A and a function of the same last name in a table row.** `argmap.py` refuses a step when any file has a `static` function with the same last name as the
@@ -95,6 +114,22 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 | `Script5Collective.cpp` | 4.47 | The whole file stands in `#ifdef GTA_SCRIPT_COLLECTIVE`, which `GTA_PC_11` leaves off, so no run can reach it. Windows found 4867b6089, 809c28c35, fa1c81c06, 224c6c7e8, 30968c086 and f1a3d49df of campaign/mac-try-294 identical, but on a Mac `step.py` still refuses them: "no kind of evidence" | The six commits made on Windows, or a way to tell `step.py` on a Mac what Windows compared | 4.47 to 4.99 |
 
 ## Tools
+
+- **Splits of `glfw.cpp` (30 December).** Five themes would lift the file from 3.53 to 6.66: gamepads (new file 8.92), the states of the
+  game (8.28), the keyboard (7.81), the video modes (7.22), start-up (9.38). `moved_whole()` in `everybranch.py` refuses every one of them:
+  "TRUE is not declared as it is in the original". The names of `static RwBool ForegroundApp = TRUE;` contain the `TRUE` of its value, so a
+  new file that says `TRUE`, `FALSE` or `false` seems to miss a declaration. Only the names in front of the `=` should count. Two more points:
+  `_dwOperatingSystemVersion` is defined between the `#include` lines, so no header can follow "before all code"; and
+  `_psInitializeVibration` stands once under `#ifdef __SWITCH__` and once under its `#else`, which a header may not declare twice.
+- **Brackets in both halves of an `#if`.** `taken.py` and `copies.py` find the end of a function by counting the brackets of both halves.
+  In `CCollision::ProcessColModels` the two `FIX_BUGS` versions of one call close one bracket too many, so all that follows looks as if
+  it stood outside ("`i` can be read afterwards").
+- **`argmap.py`** refuses a function whose definition leaves a parameter unnamed (`CColTriangle::Set`) or stands inside its struct
+  (`CColPoint::Set`). Each step would take its file from 9.68 to 10.
+- **A value that the `if` around the call sets.** In `if(GetVUresult(pnt, normal, dist)) if(dist < ...)` the helper gets `dist` after the call
+  has set it, but `taken.py` says "before dist can change it". `CollisionVertical.cpp` would rise from 6.52 to 8.24.
+- **Recipe V with a moved `return`.** `trial.py` says "the rule about blocks with a return is not for Recipe V". With it `PhysicalImpact.cpp`
+  would rise from 8.20 to about 8.45: each of the four kinds of hit needs six values and ends with `return true`.
 
 - **A field with an enum type on a Mac (30 December).** `is_enum()` in `replayed.py` asks `git grep -E` for `\s` and `\b`, which git on macOS
   doesn't know, so no enum is ever found and a new struct with such a field is refused ("no plain declaration: struct"). Seen with

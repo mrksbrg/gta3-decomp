@@ -170,7 +170,9 @@ def refused(commit):
         return "nothing proves it, and the owner has not allowed such steps (unproven.py)"
     text = guard.git("log", "-1", "--format=%B", commit) or ""
     files = guard.git("diff", "--name-only", "--no-renames", commit + "^", commit, "--", "src").split()
-    problems, _, read = judge(files, commit + "^", commit, field("Recipe: ", text))
+    import splits
+    with splits.reading(commit):
+        problems, _, read = judge(files, commit + "^", commit, field("Recipe: ", text))
     if problems:
         return "; ".join(problems[:4])
     return "logic.py cannot follow it, and it has no line \"%s\"" % READ.strip() if read and not field(READ, text) else ""

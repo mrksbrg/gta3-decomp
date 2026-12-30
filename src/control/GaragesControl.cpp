@@ -140,6 +140,20 @@ CloseDoorOfUsualGarage(CGarage *garage)
 		}
 }
 
+static void
+OpenDoorIfNotOpened(uint8 &state)
+{
+	switch (state) {
+	case GS_FULLYCLOSED:
+	case GS_CLOSING:
+	case GS_OPENING:
+		state = GS_OPENING;
+		break;
+	default:
+		break;
+	}
+}
+
 void CGarage::PlayerArrestedOrDied()
 {
 	switch (m_eGarageType) {
@@ -148,15 +162,7 @@ void CGarage::PlayerArrestedOrDied()
 	case GARAGE_BOMBSHOP3:
 	case GARAGE_RESPRAY:
 	case GARAGE_CRUSHER:
-		switch (m_eGarageState) {
-		case GS_FULLYCLOSED:
-		case GS_CLOSING:
-		case GS_OPENING:
-			m_eGarageState = GS_OPENING;
-			break;
-		default:
-			break;
-		}
+		OpenDoorIfNotOpened(m_eGarageState);
 		break;
 	default:
 		CloseDoorOfUsualGarage(this);

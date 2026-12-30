@@ -401,7 +401,9 @@ def of_commit(commit):
     if why:
         return "a relaxed rule that does not hold here: " + why
     recipe = (re.search(r"(?m)^Recipe: (\S+)", guard.git("log", "-1", "--format=%B", commit)) or ["", "E"])[1]
-    return problem(kinds, files_of(commit + "^", commit), commit + "^", commit, recipe)
+    import splits
+    with splits.reading(commit):
+        return problem(kinds, files_of(commit + "^", commit), commit + "^", commit, recipe)
 
 
 def table(span):

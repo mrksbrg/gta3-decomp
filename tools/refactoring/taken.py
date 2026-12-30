@@ -321,9 +321,22 @@ def used(both):
 def both_apart(both):
     """({file: (before, after)}, {struct: why it stays}) with the structs that a step uses taken apart, before and after"""
     both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in both.items()}
-    names = used(both)
-    (a, _), (b, left) = [apart({f: ab[i] for f, ab in both.items()}, names) for i in (0, 1)]
-    return {f: (a[f], b[f]) for f in both}, left
+    names, stays = used(both), {}
+    while True:
+        (a, before), (b, left) = [apart({f: ab[i] for f, ab in both.items()}, names) for i in (0, 1)]
+        whole = {n for n in set(before) | set(left) if n in names and is_older(n, both)}
+        if not whole:
+            return {f: (a[f], b[f]) for f in both}, {**left, **stays}
+        stays.update({n: left.get(n) or before[n] for n in whole})
+        names = names - whole  # it stays whole on both sides, or the two texts would differ for that alone
+
+
+def is_older(name, both):
+    """Did the struct stand there before the step, with the same words? Then the step does not rest on taking it apart: logic.py reads
+    `row.start` as a part of `row`."""
+    found = [{re.sub(r"\s+", " ", x[m.start():fields.closing(cppscan.blank(x), m.end() - 1)]) for ab in both.values() for x in [ab[i]]
+              for m in re.finditer(r"\bstruct\s+%s\s*\{" % name, cppscan.blank(x))} for i in (0, 1)]
+    return bool(found[0]) and found[0] == found[1]
 
 
 def kinds(texts, names):
@@ -356,7 +369,8 @@ def problems(recipe, both):
         out += ["%s is written by a function, too: that is Recipe R" % n for n in mine if "out" in how[n]]
     out += ["%s stands in %s, not in a .cpp file" % (n, f) for n in mine for f, b in after.items() if f.endswith(".h") and re.search(r"\bstruct\s+%s\s*\{" % n, cppscan.blank(b))]
     left = both_apart(both)[1]
-    return out + ["%s: %s" % (n, left[n]) for n in mine if n in left]
+    fresh = [n for n in mine if n not in left or not is_older(n, both)]
+    return out + ["%s: %s" % (n, left[n]) for n in fresh or mine if n in left]
 
 
 def main(argv):

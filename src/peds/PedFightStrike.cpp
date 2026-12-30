@@ -21,6 +21,7 @@
 #include "Automobile.h"
 #include "WaterLevel.h"
 #include "World.h"
+#include "PedFightStrikeHelpers.h"
 
 extern FightMove tFightMoves[NUM_FIGHTMOVES];
 
@@ -81,28 +82,6 @@ CPed::PlayHitSound(CPed *hitTo)
 		DMAudio.PlayOneShot(m_audioEntityId, soundId, 0.0f);
 }
 
-static void
-PushHitPed(CPed *ped, int damageMult, CVector &attackDistance, CPed *nearPed)
-{
-	attackDistance = nearPed->GetPosition() - ped->GetPosition();
-	attackDistance.Normalise();
-	attackDistance.z = 1.0f;
-	nearPed->bIsStanding = false;
-
-	float moveMult;
-	if (ped->m_curFightMove == FIGHTMOVE_GROUNDKICK) {
-		moveMult = Min(damageMult * 0.6f, 4.0f);
-	} else {
-		if (nearPed->m_nPedState != PED_DIE || damageMult >= 20) {
-			moveMult = damageMult;
-		} else {
-			moveMult = Min(damageMult * 2.0f, 14.0f);
-		}
-	}
-
-	nearPed->ApplyMoveForce(moveMult * 0.6f * attackDistance);
-}
-
 static bool
 IsWeakEnoughToFall(CPed *ped, CPed *nearPed, float curVictimHealth, float oldVictimHealth)
 {
@@ -125,38 +104,6 @@ KnockDownWeakPed(CPed *ped, float oldVictimHealth, int direction, CPed *nearPed)
 }
 
 static void
-TurnDirection(int &direction)
-{
-	if (CGeneral::GetRandomNumber() & 1) {
-		direction++;
-		if (direction > 3)
-			direction -= 4;
-	}
-}
-
-static float
-FindReach(CPed *ped, CPed *nearPed)
-{
-	float maxDistanceToBeBeaten;
-	if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-		maxDistanceToBeBeaten = nearPed->GetBoundRadius() + tFightMoves[ped->m_curFightMove].strikeRadius + 0.1f;
-	else
-		maxDistanceToBeBeaten = nearPed->GetBoundRadius() + tFightMoves[ped->m_curFightMove].strikeRadius;
-	return maxDistanceToBeBeaten;
-}
-
-static void
-StrengthenHit(CPed *ped, int &damageMult)
-{
-	if (ped->IsPlayer()) {
-		if (((CPlayerPed*)ped)->m_bAdrenalineActive)
-			damageMult = 20;
-	} else {
-		damageMult *= ped->m_pedStats->m_attackStrength;
-	}
-}
-
-static void
 SpillBlood(const CVector &bloodPos, CVector &attackDistance)
 {
 	// Just for blood particle. We will restore it below.
@@ -164,28 +111,6 @@ SpillBlood(const CVector &bloodPos, CVector &attackDistance)
 	for(int i=0; i<4; i++) {
 		CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, attackDistance, nil, 0.0f, 0, 0, 0, 0);
 	}
-}
-
-static void
-DefendAgainstHit(CPed *ped, CPed *nearPed, int direction, int damageMult)
-{
-	// Mostly unused. if > 5, ANIM_HIT_WALK will be run, that's it.
-	int unk2;
-	if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !nearPed->IsPlayer())
-		unk2 = 101;
-	else
-		unk2 = damageMult;
-
-	nearPed->StartFightDefend(direction, tFightMoves[ped->m_curFightMove].hitLevel, unk2);
-}
-
-static void
-EndHit(CPed *ped, CPed *nearPed, int damageMult, CVector &attackDistance)
-{
-	if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
-		PushHitPed(ped, damageMult, attackDistance, nearPed);
-	}
-	CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, ped, 2000);
 }
 
 static bool
