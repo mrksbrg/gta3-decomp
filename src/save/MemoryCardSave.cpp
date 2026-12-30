@@ -199,6 +199,32 @@ SaveClock(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
 }
 
+static void
+SaveScriptsAndPools(uint8 *&buf, uint32 &reserved, uint32 &size)
+{
+	uint8 *presize;
+	uint8 *postsize;
+	
+	#define WriteSaveDataBlock(save_func)\
+		do {\
+			MakeSpaceForSizeInBufferPointer(presize, buf, postsize);\
+			save_func(buf, &size);\
+			CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);\
+		} while (0)
+	
+	WriteSaveDataBlock(CTheScripts::SaveAllScripts);
+	printf("Script Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CPools::SavePedPool);
+	printf("PedPool Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CGarages::Save);
+	printf("Garage Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CPools::SaveVehiclePool);
+	printf("Vehicle Save Size %d, \n", size);
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -262,24 +288,7 @@ CMemoryCard::SaveGame(void)
 	uint8 *presize;
 	uint8 *postsize;
 	
-	#define WriteSaveDataBlock(save_func)\
-		do {\
-			MakeSpaceForSizeInBufferPointer(presize, buf, postsize);\
-			save_func(buf, &size);\
-			CopySizeAndPreparePointer(presize, buf, postsize, reserved, size);\
-		} while (0)
-	
-	WriteSaveDataBlock(CTheScripts::SaveAllScripts);
-	printf("Script Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CPools::SavePedPool);
-	printf("PedPool Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CGarages::Save);
-	printf("Garage Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CPools::SaveVehiclePool);
-	printf("Vehicle Save Size %d, \n", size);
+	SaveScriptsAndPools(buf, reserved, size);
 	
 	DoClassSaveRoutine(file, work_buff, buf - work_buff);
 	totalSize += buf - work_buff;
