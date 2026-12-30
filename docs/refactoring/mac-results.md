@@ -1,4 +1,4 @@
-**LEAVE THESE CALLS AS THEY ARE until they come in with a merge from lane lap2** (2026-12-30 16:36): `CPager::AddMessageWithNumber` in `Script3.cpp` (line 77), `CMBlur::MotionBlurRender` in `CameraFade.cpp` (line 265), `CShadows::RenderIndicatorShadow` in `Script5Area.cpp` (lines 109 and 141). All else in these files is free.
+**LEAVE THESE CALLS AS THEY ARE until they come in with a merge from lane lap2** (2026-12-30 17:06): `CShadows::StoreShadowToBeRendered` in `Script2Long.cpp`, `CamDebug.cpp` and `CamDebugView.cpp`; `CSprite2d::SetVertices` in `RadarMap.cpp`; `CShadows::RenderIndicatorShadow` in `Script5Area.cpp` (lines 109 and 141); and `AddPermanentShadow` in `PopulationManage.cpp`. All else in these files is free. **Free again:** `CPager::AddMessageWithNumber` in `Script3.cpp` and `CMBlur::MotionBlurRender` in `CameraFade.cpp`; those two steps were refused and don't come.
 
 **`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
 

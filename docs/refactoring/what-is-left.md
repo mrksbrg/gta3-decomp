@@ -72,6 +72,10 @@ The owner allowed the first nine on 2026-12-30, from now on. Each is switched on
 - **A moved `return` in a helper that declares variables of its own.** The relaxed rule for moved returns, in use for lanes mac and lap2, takes no such helper today. The check would have to show that none of these variables is still needed after the call. Met by lane mac: `PhysicalImpact.cpp` 8.06 to 8.45. No other file has been looked for.
 - **A constant table that moves out of its function to file level.** The rows stay word for word; only the place of the table and of its struct changes, because its length is all that keeps the function too long. Today's recipes really refuse it: L, W, T, V and R find nothing that they know, and `logic.py` can't follow a loop over a table that stands elsewhere (asked on 2026-12-30). The check would have to show that every value of a row is a constant or the address of a global, so that it is the same whenever it is worked out, that the table is `static const` before and after, and that its name means nothing else in the file. Met by lane mac: `ParticleInitialise.cpp` 9.51 to 10 (`campaign/mac-try-314`; clang makes the same machine code and data). No other file has been looked for.
 
+**Waiting for the owner, off until then:**
+
+- **Recipe A with a cast in the braces, when it casts to exactly the parameter's old type.** Braces don't take a value of another number type without a cast, while a plain argument is converted silently. The step would write that conversion out, as `(uint32)red`, and the value stays the same. The check would have to show that the cast names the old type of that very parameter, and that the field of the struct has it too; every other cast stays refused. Met by lane lap2 on 2026-12-30 in two functions: `CPager::AddMessageWithNumber` (int32 to uint16; the only finding in `Pager.cpp`, so 9.68 to 10) and `CMBlur::MotionBlurRender` (int to uint32; one of three functions with too many arguments in `MBlur.cpp`, 9.68, so it takes the other two as well to reach 10). No other function has been looked for.
+
 ## The files
 
 **Files of lane lap2, which rests and may have drafts there** (179 files, 164.5 points)
