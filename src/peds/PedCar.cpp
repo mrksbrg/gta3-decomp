@@ -485,15 +485,8 @@ ChooseCornerForLeftFrontDoor(const CornersOfCar &corners, CVector &foundPos, boo
 static void
 ChooseCornerForLeftRearDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
-	if (corners.canHeadToLr) {
-		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-	} else if (corners.canHeadToLf) {
-		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-	} else if (corners.canHeadToRr) {
-		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-	} else if (corners.canHeadToRf) {
-		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-	}
+	HeadToFirstFreeCorner({ corners.canHeadToLr, corners.canHeadToLf, corners.canHeadToRr, corners.canHeadToRf,
+		corners.leftRearPos, corners.leftFrontPos, corners.rightRearPos, corners.rightFrontPos }, foundPos, foundIt);
 }
 
 static void
