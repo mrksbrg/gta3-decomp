@@ -1,4 +1,5 @@
 #include "common.h"
+#include "OneOf.h"
 #include "Pad.h"
 #include "ControllerConfig.h"
 #include "Frontend.h"
@@ -130,29 +131,10 @@ SetNamedKey(RwInt32 c, int16 value)
 		}
 	}
 
-	switch (c)
-	{
-	case rsF1:
-	case rsF2:
-	case rsF3:
-	case rsF4:
-	case rsF5:
-	case rsF6:
-	case rsF7:
-	case rsF8:
-	case rsF9:
-	case rsF10:
-	case rsF11:
-	case rsF12:
-		{
-			CPad::TempKeyState.F[c - rsF1] = value;
-			break;
-		}
-
-	default:
+	if (!IsOneOf(c, rsF1, rsF2, rsF3, rsF4, rsF5, rsF6, rsF7, rsF8, rsF9, rsF10, rsF11, rsF12))
 		return false;
-	}
 
+	CPad::TempKeyState.F[c - rsF1] = value;
 	return true;
 }
 
