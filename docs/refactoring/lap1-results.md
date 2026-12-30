@@ -1,5 +1,7 @@
 # Results of the checks of lane lap1
 
+**LENT TO LANE MAC** (2026-12-30 18:25): all of `src/vehicles`, `src/weapons` and `src/objects`, and `src/control/CarCtrl*`, with everything that is split from them. `CarDoorAnim.cpp` stays yours, as do `src/collision`, `src/peds` without lane mac's files, `Frontend*` and the menus. Make no more steps in the lent files. If you have finished steps in them that are not pushed yet, push them now and name them in your log.
+
 **ROUND 79 PASSED, AND THE FILES THAT LANE WIN HAD KEPT ARE YOURS AGAIN** (2026-12-30 18:01): `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `collision/TempColModels.cpp`, `objects/ParticleObjectAdd.cpp`. Merge `campaign/win-79` first; it has round 78 and the last steps of lane win in these files.
 
 **`PedDamage.cpp` IS LANE WIN'S UNTIL ITS ROUND** (2026-12-30 17:50). If you have a draft for it, leave the draft as it is, and don't make steps in this file. `PedCar.cpp`, `CarDoorAnim.cpp` and `Frontend.cpp` stay yours; push what you have there.
