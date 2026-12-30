@@ -13,12 +13,12 @@ RememberFirstMessage(void)
 {
 	CMessages::AddToPreviousBriefArray(
 		CMessages::BriefMessages[0].m_pText,
-		CMessages::BriefMessages[0].m_nNumber[0],
+		{ CMessages::BriefMessages[0].m_nNumber[0],
 		CMessages::BriefMessages[0].m_nNumber[1],
 		CMessages::BriefMessages[0].m_nNumber[2],
 		CMessages::BriefMessages[0].m_nNumber[3],
 		CMessages::BriefMessages[0].m_nNumber[4],
-		CMessages::BriefMessages[0].m_nNumber[5],
+		CMessages::BriefMessages[0].m_nNumber[5] },
 		CMessages::BriefMessages[0].m_pString);
 }
 
@@ -93,7 +93,7 @@ CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, int32
 	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
 
 	FillMessage(BriefMessages[0], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
-	AddToPreviousBriefArray(str, n1, n2, n3, n4, n5, n6, nil);
+	AddToPreviousBriefArray(str, { n1, n2, n3, n4, n5, n6 }, nil);
 }
 
 void
@@ -108,7 +108,7 @@ CMessages::AddMessageSoonWithNumber(wchar *str, uint32 time, uint16 flag, int32 
 		FillMessage(BriefMessages[1], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
 	} else {
 		FillMessage(BriefMessages[0], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
-		AddToPreviousBriefArray(str, n1, n2, n3, n4, n5, n6, nil);
+		AddToPreviousBriefArray(str, { n1, n2, n3, n4, n5, n6 }, nil);
 	}
 }
 
@@ -168,5 +168,5 @@ CMessages::AddMessageJumpQWithString(wchar *text, uint32 time, uint16 flag, wcha
 	FormatTextWithString(outstr, text, str);
 
 	FillMessage(BriefMessages[0], { text, time, flag, -1, -1, -1, -1, -1, -1, str });
-	AddToPreviousBriefArray(text, -1, -1, -1, -1, -1, -1, str);
+	AddToPreviousBriefArray(text, { -1, -1, -1, -1, -1, -1 }, str);
 }

@@ -53,7 +53,7 @@ import trial  # noqa: E402
 SWITCH = True
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
-RECIPES = set("EPGDCMSATJWOVRL")  # T, J, W, O and L exist only under this rule
+RECIPES = set("EPGDCMSATJWOVRLX")  # T, J, W, O, L and X exist only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them
@@ -136,7 +136,9 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
         return [], why, jumps
     import logic
     import samewords
-    unclear = jumps + everybranch.by_logic_alone(files, base, tip, logic.check(files, base, tip))
+    # of a step of Recipe V or R, own.proof() has asked logic.py with every field as a variable of its own, in every #if branch, and nothing
+    # was left open. Here a field of a struct would only be another word than the old variable
+    unclear = jumps + ([] if recipe in own.ALSO else everybranch.by_logic_alone(files, base, tip, logic.check(files, base, tip)))
     if trial.allows(trial.RETURN, tip):
         odd = trial.returns_problem(files, base, tip)  # logic.py in every #if branch; nobody's reading replaces it
         return ([odd] if odd else []), "" if odd else why, []

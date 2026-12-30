@@ -119,6 +119,23 @@ void LangJapSelect(int8 action)
 }
 #endif
 
+#ifdef MORE_LANGUAGES
+static void
+AddLanguageIfFound(const char *textFile, const char *fontFile, const char *name, ButtonPressFunc select)
+{
+	int fd;
+	int fd2;
+
+	if (fd = CFileMgr::OpenFile(textFile,"r")) {
+		if (fd2 = CFileMgr::OpenFile(fontFile,"r")) {
+			FrontendOptionAddDynamic(name, nil, nil, select, nil, nil);
+			CFileMgr::CloseFile(fd2);
+		}
+		CFileMgr::CloseFile(fd);
+	}
+}
+#endif
+
 void
 CustomFrontendOptionsPopulate(void)
 {
@@ -152,21 +169,9 @@ CustomFrontendOptionsPopulate(void)
 #ifdef MORE_LANGUAGES
 	int fd2;
 	FrontendOptionSetCursor(MENUPAGE_LANGUAGE_SETTINGS, 5, false);
-	if (fd = CFileMgr::OpenFile("text/polish.gxt","r")) {
-		if (fd2 = CFileMgr::OpenFile("models/fonts_p.txd","r")) {
-			FrontendOptionAddDynamic("FEL_POL", nil, nil, LangPolSelect, nil, nil);
-			CFileMgr::CloseFile(fd2);
-		}
-		CFileMgr::CloseFile(fd);
-	}
+	AddLanguageIfFound("text/polish.gxt", "models/fonts_p.txd", "FEL_POL", LangPolSelect);
 
-	if (fd = CFileMgr::OpenFile("text/russian.gxt","r")) {
-		if (fd2 = CFileMgr::OpenFile("models/fonts_r.txd","r")) {
-			FrontendOptionAddDynamic("FEL_RUS", nil, nil, LangRusSelect, nil, nil);
-			CFileMgr::CloseFile(fd2);
-		}
-		CFileMgr::CloseFile(fd);
-	}
+	AddLanguageIfFound("text/russian.gxt", "models/fonts_r.txd", "FEL_RUS", LangRusSelect);
 
 	if (fd = CFileMgr::OpenFile("text/japanese.gxt","r")) {
 		if (fd2 = CFileMgr::OpenFile("models/fonts_j.txd","r")) {

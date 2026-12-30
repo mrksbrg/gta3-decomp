@@ -8,6 +8,46 @@
 #include "Streaming.h"
 #include "World.h"
 
+#ifndef COMPATIBLE_SAVES
+static void
+CopyLoadedVehicle(CVehicle *&pVehicle, CVehicle *pBufferVehicle)
+{
+	pVehicle->VehicleCreatedBy = pBufferVehicle->VehicleCreatedBy;
+	pVehicle->m_currentColour1 = pBufferVehicle->m_currentColour1;
+	pVehicle->m_currentColour2 = pBufferVehicle->m_currentColour2;
+	pVehicle->m_nAlarmState = pBufferVehicle->m_nAlarmState;
+	pVehicle->m_nNumMaxPassengers = pBufferVehicle->m_nNumMaxPassengers;
+	pVehicle->field_1D0[0] = pBufferVehicle->field_1D0[0];
+	pVehicle->field_1D0[1] = pBufferVehicle->field_1D0[1];
+	pVehicle->field_1D0[2] = pBufferVehicle->field_1D0[2];
+	pVehicle->field_1D0[3] = pBufferVehicle->field_1D0[3];
+	pVehicle->m_fSteerAngle = pBufferVehicle->m_fSteerAngle;
+	pVehicle->m_fGasPedal = pBufferVehicle->m_fGasPedal;
+	pVehicle->m_fBrakePedal = pBufferVehicle->m_fBrakePedal;
+	pVehicle->bIsLawEnforcer = pBufferVehicle->bIsLawEnforcer;
+	pVehicle->bIsLocked = pBufferVehicle->bIsLocked;
+	pVehicle->bEngineOn = pBufferVehicle->bEngineOn;
+	pVehicle->bIsHandbrakeOn = pBufferVehicle->bIsHandbrakeOn;
+	pVehicle->bLightsOn = pBufferVehicle->bLightsOn;
+	pVehicle->bFreebies = pBufferVehicle->bFreebies;
+	pVehicle->m_fHealth = pBufferVehicle->m_fHealth;
+	pVehicle->m_nCurrentGear = pBufferVehicle->m_nCurrentGear;
+	pVehicle->m_fChangeGearTime = pBufferVehicle->m_fChangeGearTime;
+	pVehicle->m_nTimeOfDeath = pBufferVehicle->m_nTimeOfDeath;
+#ifdef FIX_BUGS //must be copypaste
+	pVehicle->m_nBombTimer = pBufferVehicle->m_nBombTimer;
+#else
+	pVehicle->m_nTimeOfDeath = pBufferVehicle->m_nTimeOfDeath;
+#endif
+	pVehicle->m_nDoorLock = pBufferVehicle->m_nDoorLock;
+	pVehicle->SetStatus(pBufferVehicle->GetStatus());
+	pVehicle->SetType(pBufferVehicle->GetType());
+	(pVehicle->GetAddressOfEntityProperties())[0] = (pBufferVehicle->GetAddressOfEntityProperties())[0];
+	(pVehicle->GetAddressOfEntityProperties())[1] = (pBufferVehicle->GetAddressOfEntityProperties())[1];
+	pVehicle->AutoPilot = pBufferVehicle->AutoPilot;
+}
+#endif
+
 void CPools::LoadVehiclePool(uint8* buf, uint32 size)
 {
 INITSAVEBUF
@@ -59,39 +99,7 @@ INITSAVEBUF
 			assert(0);
 		CVehicle* pBufferVehicle = (CVehicle*)vbuf;
 		pVehicle->GetMatrix() = pBufferVehicle->GetMatrix();
-		pVehicle->VehicleCreatedBy = pBufferVehicle->VehicleCreatedBy;
-		pVehicle->m_currentColour1 = pBufferVehicle->m_currentColour1;
-		pVehicle->m_currentColour2 = pBufferVehicle->m_currentColour2;
-		pVehicle->m_nAlarmState = pBufferVehicle->m_nAlarmState;
-		pVehicle->m_nNumMaxPassengers = pBufferVehicle->m_nNumMaxPassengers;
-		pVehicle->field_1D0[0] = pBufferVehicle->field_1D0[0];
-		pVehicle->field_1D0[1] = pBufferVehicle->field_1D0[1];
-		pVehicle->field_1D0[2] = pBufferVehicle->field_1D0[2];
-		pVehicle->field_1D0[3] = pBufferVehicle->field_1D0[3];
-		pVehicle->m_fSteerAngle = pBufferVehicle->m_fSteerAngle;
-		pVehicle->m_fGasPedal = pBufferVehicle->m_fGasPedal;
-		pVehicle->m_fBrakePedal = pBufferVehicle->m_fBrakePedal;
-		pVehicle->bIsLawEnforcer = pBufferVehicle->bIsLawEnforcer;
-		pVehicle->bIsLocked = pBufferVehicle->bIsLocked;
-		pVehicle->bEngineOn = pBufferVehicle->bEngineOn;
-		pVehicle->bIsHandbrakeOn = pBufferVehicle->bIsHandbrakeOn;
-		pVehicle->bLightsOn = pBufferVehicle->bLightsOn;
-		pVehicle->bFreebies = pBufferVehicle->bFreebies;
-		pVehicle->m_fHealth = pBufferVehicle->m_fHealth;
-		pVehicle->m_nCurrentGear = pBufferVehicle->m_nCurrentGear;
-		pVehicle->m_fChangeGearTime = pBufferVehicle->m_fChangeGearTime;
-		pVehicle->m_nTimeOfDeath = pBufferVehicle->m_nTimeOfDeath;
-#ifdef FIX_BUGS //must be copypaste
-		pVehicle->m_nBombTimer = pBufferVehicle->m_nBombTimer;
-#else
-		pVehicle->m_nTimeOfDeath = pBufferVehicle->m_nTimeOfDeath;
-#endif
-		pVehicle->m_nDoorLock = pBufferVehicle->m_nDoorLock;
-		pVehicle->SetStatus(pBufferVehicle->GetStatus());
-		pVehicle->SetType(pBufferVehicle->GetType());
-		(pVehicle->GetAddressOfEntityProperties())[0] = (pBufferVehicle->GetAddressOfEntityProperties())[0];
-		(pVehicle->GetAddressOfEntityProperties())[1] = (pBufferVehicle->GetAddressOfEntityProperties())[1];
-		pVehicle->AutoPilot = pBufferVehicle->AutoPilot;
+		CopyLoadedVehicle(pVehicle, pBufferVehicle);
 		CWorld::Add(pVehicle);
 		delete[] vbuf;
 #endif
@@ -185,6 +193,53 @@ CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
 	}
 }
 
+static void
+SaveMissionVehicle(uint8 *&buf, CVehicle *pVehicle)
+{
+	bool bHasPassenger = HasPassenger(pVehicle);
+#ifdef MISSION_REPLAY
+	bool bForceSaving = IsCarOfQuickSave(pVehicle);
+#endif
+#if defined FIX_BUGS && defined MISSION_REPLAY
+	if (IsVehicleEmpty(pVehicle, bHasPassenger) || bForceSaving) {
+#else
+	if (!pVehicle->pDriver && !bHasPassenger) {
+#endif
+#ifdef COMPATIBLE_SAVES
+#ifdef MISSION_REPLAY
+		if (IsCarOrBoat(pVehicle) && IsKeptInSave(pVehicle, bForceSaving)) {
+#else
+		if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
+#endif
+			SaveVehicle(buf, pVehicle);
+		}
+#else
+#ifdef MISSION_REPLAY
+		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving)) {
+#else
+		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
+#endif
+			WriteSaveBuf(buf, pVehicle->m_vehType);
+			WriteSaveBuf(buf, pVehicle->GetModelIndex());
+			WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
+			memcpy(buf, pVehicle, sizeof(CAutomobile));
+			SkipSaveBuf(buf, sizeof(CAutomobile));
+		}
+#ifdef MISSION_REPLAY
+		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving)) {
+#else
+		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
+#endif
+			WriteSaveBuf(buf, pVehicle->m_vehType);
+			WriteSaveBuf(buf, pVehicle->GetModelIndex());
+			WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
+			memcpy(buf, pVehicle, sizeof(CBoat));
+			SkipSaveBuf(buf, sizeof(CBoat));
+		}
+#endif
+	}
+}
+
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -200,48 +255,7 @@ INITSAVEBUF
 		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = HasPassenger(pVehicle);
-#ifdef MISSION_REPLAY
-		bool bForceSaving = IsCarOfQuickSave(pVehicle);
-#endif
-#if defined FIX_BUGS && defined MISSION_REPLAY
-		if (IsVehicleEmpty(pVehicle, bHasPassenger) || bForceSaving) {
-#else
-		if (!pVehicle->pDriver && !bHasPassenger) {
-#endif
-#ifdef COMPATIBLE_SAVES
-#ifdef MISSION_REPLAY
-			if (IsCarOrBoat(pVehicle) && IsKeptInSave(pVehicle, bForceSaving)) {
-#else
-			if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-#endif
-				SaveVehicle(buf, pVehicle);
-			}
-#else
-#ifdef MISSION_REPLAY
-			if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving)) {
-#else
-			if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-#endif
-				WriteSaveBuf(buf, pVehicle->m_vehType);
-				WriteSaveBuf(buf, pVehicle->GetModelIndex());
-				WriteSaveBuf(buf, GetVehicleRef(pVehicle));
-				memcpy(buf, pVehicle, sizeof(CAutomobile));
-				SkipSaveBuf(buf, sizeof(CAutomobile));
-			}
-#ifdef MISSION_REPLAY
-			if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving)) {
-#else
-			if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
-#endif
-				WriteSaveBuf(buf, pVehicle->m_vehType);
-				WriteSaveBuf(buf, pVehicle->GetModelIndex());
-				WriteSaveBuf(buf, GetVehicleRef(pVehicle));
-				memcpy(buf, pVehicle, sizeof(CBoat));
-				SkipSaveBuf(buf, sizeof(CBoat));
-			}
-#endif
-		}
+		SaveMissionVehicle(buf, pVehicle);
 	}
 VALIDATESAVEBUF(*size)
 }

@@ -330,6 +330,67 @@ EmitAtRandomVelocity(CParticleObject *object)
 }
 
 static void
+EmitFlash(CParticleObject *object)
+{
+	switch ( object->m_Type )
+	{
+		case POBJECT_CATALINAS_GUNFLASH:
+		{
+			EmitGunflash(object);
+			
+			break;
+		}
+		
+		case POBJECT_CATALINAS_SHOTGUNFLASH:
+		{
+			EmitShotgunFlash(object);
+			break;
+		}
+		
+		default:
+		{
+			if (object->m_fRandVal == 0.0f) {
+				EmitAtSameVelocity(object);
+				break;
+			}
+
+			EmitAtRandomVelocity(object);
+			
+			break;
+		}
+	}
+}
+
+static void
+EmitSplash(CParticleObject *object)
+{
+	switch ( object->m_Type )
+	{
+		case POBJECT_PED_WATER_SPLASH:
+		{
+			EmitPedSplash(object);
+			break;
+		}
+		
+		case POBJECT_CAR_WATER_SPLASH:
+		{
+			EmitCarSplash(object);
+			break;
+		}
+		
+		case POBJECT_SPLASHES_AROUND:
+		{
+			EmitSplashesAround(object);
+			break;
+		}
+		
+		default:
+			EmitFlash(object);
+			break;
+	}
+}
+
+static void
 EmitParticles(CParticleObject *object)
 {
 	switch ( object->m_Type )
@@ -365,48 +426,9 @@ EmitParticles(CParticleObject *object)
 			break;
 		}
 		
-		case POBJECT_PED_WATER_SPLASH:
-		{
-			EmitPedSplash(object);
-			break;
-		}
-		
-		case POBJECT_CAR_WATER_SPLASH:
-		{
-			EmitCarSplash(object);
-			break;
-		}
-		
-		case POBJECT_SPLASHES_AROUND:
-		{
-			EmitSplashesAround(object);
-			break;
-		}
-		
-		case POBJECT_CATALINAS_GUNFLASH:
-		{
-			EmitGunflash(object);
-			
-			break;
-		}
-		
-		case POBJECT_CATALINAS_SHOTGUNFLASH:
-		{
-			EmitShotgunFlash(object);
-			break;
-		}
-		
 		default:
-		{
-			if (object->m_fRandVal == 0.0f) {
-				EmitAtSameVelocity(object);
-				break;
-			}
-
-			EmitAtRandomVelocity(object);
-			
+			EmitSplash(object);
 			break;
-		}
 	}
 }
 

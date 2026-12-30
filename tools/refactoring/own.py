@@ -7,6 +7,8 @@
   J  commandtable.py  a switch over the script commands becomes a table with one function per command
   W  constants.py     a switch that only gives constants becomes a table of values
   O  oneof.py         a chain of comparisons with constants becomes IsOneOf()
+  L  rowtable.py      a switch whose cases differ in constants or in the function they call becomes a table with rows
+  X  splitswitch.py   a switch with many cases is split over several functions
 
 Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
 
@@ -27,12 +29,13 @@ import machine  # noqa: E402
 import oneof  # noqa: E402
 import phrases  # noqa: E402
 import rowtable  # noqa: E402
+import splitswitch  # noqa: E402
 import taken  # noqa: E402
 import trial  # noqa: E402
 
-RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py"}
+RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py", splitswitch.RECIPE: "splitswitch.py"}
 WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a table with one function per command instead of a switch", constants.RECIPE: "a table of values instead of a switch", oneof.RECIPE: "IsOneOf() instead of a chain of comparisons",
-        rowtable.RECIPE: "a table with several values per row instead of a switch"}
+        rowtable.RECIPE: "a table with several values per row instead of a switch", splitswitch.RECIPE: "a switch split over several functions"}
 
 ALSO = {taken.VALUES: "a struct for values that go together", taken.RESULTS: "a struct for the results of a block"}
 
@@ -61,6 +64,8 @@ def compared(recipe, files, base, tip, root=None):
         return of_texts(constants.check(both, root), files)
     if recipe == rowtable.RECIPE:
         return of_texts(rowtable.check(both, root), files)
+    if recipe == splitswitch.RECIPE:
+        return of_texts(splitswitch.check(both, base), files)
     if recipe == oneof.RECIPE:
         return of_texts(oneof.check(both, tip), files)
     return of_texts(commandtable.of_step(both, base), files)

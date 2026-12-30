@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Tests of own.py: that step.py, everybranch.py and unproven.py ask the checks of Recipes T, J and W. No game, no compiler."""
+"""Tests of own.py: that step.py, everybranch.py and unproven.py ask the checks of Recipes T, J, W, O and X. No game, no compiler."""
 import os
 import sys
 import unittest
@@ -17,12 +17,14 @@ import step  # noqa: E402
 import test_commandtable as commands  # noqa: E402
 import test_constants as values  # noqa: E402
 import test_oneof as chains  # noqa: E402
+import test_splitswitch as switches  # noqa: E402
 import trial  # noqa: E402
 import unproven  # noqa: E402
 import wrapped  # noqa: E402
 
 FILE = "src/control/Some.cpp"
-CASES = {"J": (commands.OLD, commands.NEW, commands.FAULTS), "W": (values.OLD, values.NEW, values.FAULTS), "O": (chains.OLD, chains.NEW, chains.FAULTS)}
+CASES = {"J": (commands.OLD, commands.NEW, commands.FAULTS), "W": (values.OLD, values.NEW, values.FAULTS), "O": (chains.OLD, chains.NEW, chains.FAULTS),
+         "X": (switches.OLD, switches.ISIT, [("ped->b = 1;", "ped->b = 2;"), ("return IsOther(ped, what);", "return false;"), ("			return true;\n", "			return false;\n")])}
 
 # A draft that was refused (ParticleInitialise.cpp): a type without a case left the entry alone, and the table would now read its field
 RASTER_OLD = """static void
@@ -81,6 +83,16 @@ class Own(unittest.TestCase):
                 self.assertNotEqual([], asked(r, old, wrong, own.problems, r, [FILE]), (r, a, b))
             self.assertNotEqual([], asked(r, old, wrong, everybranch.check, [FILE], "HEAD", None, r)[0])
 
+    def test_unseen(self):
+        """A function inside a class or a namespace stands indented: the checks do not find it, so its step is refused."""
+        old, new = "void\nDraw(void)\n{\n\tone();\n\ttwo();\n}\n", "void\nDraw(void)\n{\n\tboth();\n}\n"
+        inside = lambda t: "namespace n\n{\n\tclass C\n\t{\n\t\t" + t.replace("\n", "\n\t\t") + "\n\t};\n}\n"
+        for r in "DSAM":
+            self.assertIsNone(step.unseen(r, [(old, new)]))
+            self.assertIn("see none that changed", step.unseen(r, [(inside(old), inside(new))]))
+            self.assertIsNone(step.unseen(r, [(inside(old), inside(new)), (old, new)]))
+        self.assertIsNone(step.unseen("N", [(inside(old), inside(new))]))
+
     def test_judge(self):
         with mock.patch("leftout.of", lambda *a: []), mock.patch("unplayed.of", lambda *a: []), mock.patch("unused.of", lambda *a: []):
             for r, (old, new, faults) in CASES.items():
@@ -114,7 +126,7 @@ class Own(unittest.TestCase):
         self.assertEqual([], asked("W", old, RASTER_NEW.replace("type, entry->m_ppRaster)", "type, nil)"), own.problems, "W", [FILE]))
 
     def test_nothing_else_may_change(self):
-        for r in ("J", "W", "O"):
+        for r in ("J", "W", "O", "L", "X"):
             self.assertNotEqual([], own.problems(r, []))
             self.assertNotEqual([], asked(r, "", "int a;\n", own.problems, r, ["src/control/New.cpp"]))
             self.assertNotEqual([], asked(r, "int a;\n", "int b;\n", own.problems, r, ["src/control/Some.h"]))

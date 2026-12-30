@@ -28,6 +28,12 @@ def texts(name, tip):
         yield (t or "").replace("\r\n", "\n")
 
 
+@functools.lru_cache(None)
+def bodies(find, name, tip):
+    """starts.bodies(), asked once for each function: a step with hundreds of calls asks again at each of them"""
+    return find(name, tip)
+
+
 def handed_on(caller, name, var, tip):
     """Is it a reference that this function got itself, always to such a variable, and does nobody keep its address here?"""
     code = cppscan.blank(caller)
@@ -36,7 +42,7 @@ def handed_on(caller, name, var, tip):
         return False
     if re.search(r"\b\w+[ \t]+[&*]*%s[ \t]*[=;,(\[{]" % var, re.sub(r"\breturn\b", "", body)) or re.search(r"&\s*%s\b" % var, re.sub(r"&&", "  ", body)):
         return False  # another variable of this name, or its address
-    if starts.keeps_address(body, var, {}, lambda f, i: False, find=functools.lru_cache(None)(lambda f: starts.bodies(f, tip))):
+    if starts.keeps_address(body, var, {}, lambda f, i: False, find=lambda f: bodies(starts.bodies, f, tip)):
         return False
     if name in asked:
         return False  # they call each other
@@ -59,7 +65,7 @@ def own_local(caller, var, tip):
     made = re.findall(r"(?:^|[;{}])[ \t\n]*((?:\w+[ \t]+)*?)(%s)[ \t]+(?:\w+(?:[ \t]*=[^,;(){}]*)?[ \t]*,[ \t]*)*%s[ \t]*[=;,]" % (NUMBERS, var), body)
     if len(made) != 1 or made[0][0].strip() or len(re.findall(r"\b\w+[ \t]+[&*]*%s[ \t]*[=;,(\[{]" % var, body)) > 1 or re.search(r"&\s*%s\b" % var, re.sub(r"&&", "  ", body)):
         return False
-    return not starts.keeps_address(body, var, {}, lambda f, i: False, find=functools.lru_cache(None)(lambda f: starts.bodies(f, tip)))
+    return not starts.keeps_address(body, var, {}, lambda f, i: False, find=lambda f: bodies(starts.bodies, f, tip))
 
 
 @functools.lru_cache(None)

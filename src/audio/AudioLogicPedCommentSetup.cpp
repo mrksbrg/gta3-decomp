@@ -79,19 +79,9 @@ HasNothingToSay(cAudioManager *audio, CPed *ped, uint16 sound, tPedComment &pedC
 }
 
 static bool
-SetupCommentOfNobody(cAudioManager *audio, uint16 sound, float &maxDist, tPedComment &pedComment)
+SetupCommentOfInjured(cAudioManager *audio, uint16 sound, float &maxDist, tPedComment &pedComment)
 {
 	switch (sound) {
-#ifdef GTA_PS2
-	case SOUND_PAGER:
-		maxDist = PED_COMMENT_MAX_DIST;
-		pedComment.m_nSampleIndex = SFX_PAGER;
-		break;
-#endif
-	case SOUND_PED_HELI_PLAYER_FOUND:
-		maxDist = PED_COMMENT_POLICE_HELI_MAX_DIST;
-		pedComment.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % 4] % 29 + SFX_POLICE_HELI_1;
-		break;
 	case SOUND_PED_BODYCAST_HIT:
 		if (CTimer::GetTimeInMilliseconds() <= gNextCryTime)
 			return false;
@@ -110,6 +100,26 @@ SetupCommentOfNobody(cAudioManager *audio, uint16 sound, float &maxDist, tPedCom
 		break;
 	default:
 		return false;
+	}
+	return true;
+}
+
+static bool
+SetupCommentOfNobody(cAudioManager *audio, uint16 sound, float &maxDist, tPedComment &pedComment)
+{
+	switch (sound) {
+#ifdef GTA_PS2
+	case SOUND_PAGER:
+		maxDist = PED_COMMENT_MAX_DIST;
+		pedComment.m_nSampleIndex = SFX_PAGER;
+		break;
+#endif
+	case SOUND_PED_HELI_PLAYER_FOUND:
+		maxDist = PED_COMMENT_POLICE_HELI_MAX_DIST;
+		pedComment.m_nSampleIndex = audio->m_anRandomTable[audio->m_sQueueSample.m_nEntityIndex % 4] % 29 + SFX_POLICE_HELI_1;
+		break;
+	default:
+		return SetupCommentOfInjured(audio, sound, maxDist, pedComment);
 	}
 	return true;
 }

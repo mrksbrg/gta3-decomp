@@ -24,15 +24,22 @@ CanUseSelectedWeapon(CPlayerPed *player)
 	return player->HasWeapon(player->m_nSelectedWepSlot) && player->GetWeapon(player->m_nSelectedWepSlot).HasWeaponAmmoToBeUsed();
 }
 
-static void
-SelectNextWeapon(CPlayerPed *player)
+static bool
+FindNextUsableWeapon(CPlayerPed *player)
 {
 	for (player->m_nSelectedWepSlot = player->m_currentWeapon + 1; player->m_nSelectedWepSlot < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; ++player->m_nSelectedWepSlot) {
 		if (CanUseSelectedWeapon(player)) {
-			return;
+			return true;
 		}
 	}
-	player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
+	return false;
+}
+
+static void
+SelectNextWeapon(CPlayerPed *player)
+{
+	if (!FindNextUsableWeapon(player))
+		player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
 }
 
 static void
@@ -59,6 +66,29 @@ SelectWeaponToFallBackTo(CPlayerPed *player)
 }
 
 // I think R* also used goto in here.
+static void
+SelectNextWeaponIfAllowed(CPlayerPed *player)
+{
+	if (IsNotInFirstPersonWeaponMode()) {
+		SelectNextWeapon(player);
+	}
+}
+
+static void
+SelectPreviousWeaponIfAllowed(CPlayerPed *player)
+{
+	if (IsNotAimingThroughScope()) {
+		SelectPreviousWeapon(player);
+	}
+}
+
+static bool
+IsOutOfAmmo(CPlayerPed *player)
+{
+	return CWeaponInfo::GetWeaponInfo((eWeaponType)player->m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE &&
+	       player->GetWeapon(player->m_currentWeapon).m_nAmmoTotal <= 0;
+}
+
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 {
@@ -67,23 +97,15 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 	if (SwitchesToNextWeapon(this, padUsed)) {
 
-		if (IsNotInFirstPersonWeaponMode()) {
-
-			SelectNextWeapon(this);
-		}
+		SelectNextWeaponIfAllowed(this);
 	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
-		if (IsNotAimingThroughScope()) {
-
-			SelectPreviousWeapon(this);
-		}
+		SelectPreviousWeaponIfAllowed(this);
 	// Out of ammo, switch to another weapon
-	} else if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE) {
-		if (GetWeapon(m_currentWeapon).m_nAmmoTotal <= 0) {
-			if (IsAimingThroughScope())
-				return;
+	} else if (IsOutOfAmmo(this)) {
+		if (IsAimingThroughScope())
+			return;
 
-			SelectWeaponToFallBackTo(this);
-		}
+		SelectWeaponToFallBackTo(this);
 	}
 
 switchDetectDone:

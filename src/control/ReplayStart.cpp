@@ -9,11 +9,11 @@
 #include "Zones.h"
 #include "Camera.h"
 
-void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, uint8 cam_mode, float cam_x, float cam_y, float cam_z, uint32 slomo)
+void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, const ReplayCameraPlace &place, uint32 slomo)
 {
 	if (Mode != MODE_RECORD)
 		return;
-	TriggerPlayback({ cam_mode, cam_x, cam_y, cam_z }, true);
+	TriggerPlayback({ place.cam_mode, place.cam_x, place.cam_y, place.cam_z }, true);
 	SlowMotion = slomo;
 	bAllowLookAroundCam = false;
 	if (!FastForwardToTime(CTimer::GetTimeInMilliseconds() - start))

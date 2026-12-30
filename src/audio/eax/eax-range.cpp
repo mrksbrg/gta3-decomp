@@ -105,6 +105,27 @@ static bool AreFrequenciesInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	CheckEAX3LP
 	Checks that the parameters in the EAX 3 Listener Properties structure are in-range
 */
+static bool
+AreOtherValuesInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
+{
+	if (!IsEchoInRange(lpEAX3LP))
+		return false;
+
+	if (!IsModulationInRange(lpEAX3LP))
+		return false;
+
+	if (!AreFrequenciesInRange(lpEAX3LP))
+		return false;
+
+	if ( (lpEAX3LP->flRoomRolloffFactor < EAXLISTENER_MINROOMROLLOFFFACTOR) || (lpEAX3LP->flRoomRolloffFactor > EAXLISTENER_MAXROOMROLLOFFFACTOR) )
+		return false;
+
+	if (lpEAX3LP->ulFlags & EAXLISTENERFLAGS_RESERVED)
+		return false;
+
+	return true;
+}
+
 bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
 	if (!AreRoomLevelsInRange(lpEAX3LP))
@@ -122,20 +143,5 @@ bool CheckEAX3LP(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!IsReverbInRange(lpEAX3LP))
 		return false;
 
-	if (!IsEchoInRange(lpEAX3LP))
-		return false;
-
-	if (!IsModulationInRange(lpEAX3LP))
-		return false;
-
-	if (!AreFrequenciesInRange(lpEAX3LP))
-		return false;
-
-	if ( (lpEAX3LP->flRoomRolloffFactor < EAXLISTENER_MINROOMROLLOFFFACTOR) || (lpEAX3LP->flRoomRolloffFactor > EAXLISTENER_MAXROOMROLLOFFFACTOR) )
-		return false;
-
-	if (lpEAX3LP->ulFlags & EAXLISTENERFLAGS_RESERVED)
-		return false;
-
-	return true;
+	return AreOtherValuesInRange(lpEAX3LP);
 }

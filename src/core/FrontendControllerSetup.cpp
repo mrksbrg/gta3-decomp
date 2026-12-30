@@ -105,22 +105,20 @@ CMenuManager::PrintSeparator(int &nextX, int yStart, int spacing)
 }
 
 void
-CMenuManager::PrintControlsOfAction(int action, int &nextX, int &numTextsPrinted, int yStart, int spacing)
+CMenuManager::PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted)
 {
 	for (int j = 1; j < 5; j++) {
-		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)action, (eContSetOrder)j);
-		if (text)
-			++numTextsPrinted;
+		wchar *text = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)row.action, (eContSetOrder)j);
+		if (!text)
+			continue;
+		++numTextsPrinted;
 
-		if (text) {
-			// Seperator
-			if (numTextsPrinted > 1) {
-				PrintSeparator(nextX, yStart, spacing);
-			}
-			CFont::PrintString(nextX, MENU_Y(yStart), text);
+		// Seperator
+		if (numTextsPrinted > 1) {
+			PrintSeparator(nextX, row.yStart, row.spacing);
 		}
-		if (text)
-			nextX = CFont::GetStringWidth(text, true) + spacing + nextX;
+		CFont::PrintString(nextX, MENU_Y(row.yStart), text);
+		nextX = CFont::GetStringWidth(text, true) + row.spacing + nextX;
 	}
 }
 
@@ -146,7 +144,7 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 	for (int i = extraTextStart; i < extraTextStart + numOpts; i++) {
 		int numTextsPrinted = 0;
 		int nextX = xStart;
-		PrintControlsOfAction(i, nextX, numTextsPrinted, yStart, spacing);
+		PrintControlsOfAction({ i, yStart, spacing }, nextX, numTextsPrinted);
 		if (m_nCurrOption == i - extraTextStart && m_bWaitingForNewKeyBind) {
 			static bool waitingTextVisible = false;
 
@@ -275,19 +273,25 @@ SelectColumn(CMenuManager *menu, int column)
 	menu->m_nSelectedContSetupColumn = column;
 }
 
+static bool
+IsMouseBetween(CMenuManager *menu, float left, float right)
+{
+	return menu->m_nMousePosX > left && menu->m_nMousePosX < right;
+}
+
 void
 CMenuManager::HoverColumn()
 {
 #ifdef FIX_BUGS
-	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
+	if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(0.0f), MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH))) {
 #else
-	if (m_nMousePosX > MENU_X_LEFT_ALIGNED(0.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(370.0f)) {
+	if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(0.0f), MENU_X_LEFT_ALIGNED(370.0f))) {
 #endif
 		SelectColumn(this, CONTSETUP_PED_COLUMN);
 #ifdef FIX_BUGS
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH) && m_nMousePosX < SCREEN_WIDTH) {
+	} else if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_2_X + CONTSETUP_BOUND_COLUMN_WIDTH), SCREEN_WIDTH)) {
 #else
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(370.0f) && m_nMousePosX < SCREEN_WIDTH) {
+	} else if (IsMouseBetween(this, MENU_X_LEFT_ALIGNED(370.0f), SCREEN_WIDTH)) {
 #endif
 		SelectColumn(this, CONTSETUP_VEHICLE_COLUMN);
 	}
@@ -412,6 +416,14 @@ FindActionTexts(CMenuManager *menu, wchar *(&actionTexts)[31])
 	}
 }
 
+static void
+HoverActionInRow(CMenuManager *menu, int action, float top, float bottom)
+{
+	if (menu->m_nMousePosY > top && menu->m_nMousePosY < bottom) {
+		HoverAction(menu, action);
+	}
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -444,9 +456,7 @@ CMenuManager::DrawControllerSetupScreen()
 		if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_LIST_LEFT + 2.0f) &&
 			m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X + CONTSETUP_BOUND_COLUMN_WIDTH)) {
 
-			if (m_nMousePosY > MENU_Y(i * rowHeight + yStart) && m_nMousePosY < MENU_Y(i * rowHeight + optionYBottom)) {
-					HoverAction(this, i);
-			}
+			HoverActionInRow(this, i, MENU_Y(i * rowHeight + yStart), MENU_Y(i * rowHeight + optionYBottom));
 		}
 		SetStyleOfAction(i);
 

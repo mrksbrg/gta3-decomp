@@ -58,28 +58,24 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarCo
 	case MISSION_GOTOCOORDS_ACCURATE:
 	case MISSION_RAMCAR_FARAWAY:
 	case MISSION_BLOCKCAR_FARAWAY:
-		SteerAICarWithPhysicsFollowPath(pVehicle, controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsFollowPath(pVehicle, { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_RAMPLAYER_CLOSE:
 	{
 		CVector2D targetPos = FindPlayerCoors();
 		targetPos = FindPositionToRamPlayer(pVehicle, targetPos);
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(), targetPos.x, targetPos.y, controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(), CVector2D(targetPos.x, targetPos.y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	}
 	case MISSION_BLOCKPLAYER_CLOSE:
-		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, FindPlayerCoors().x, FindPlayerCoors().y,
-			FindPlayerSpeed().x, FindPlayerSpeed().y, controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, CVector2D(FindPlayerCoors().x, FindPlayerCoors().y), CVector2D(FindPlayerSpeed().x, FindPlayerSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, FindPlayerCoors().x, FindPlayerCoors().y,
-			FindPlayerSpeed().x, FindPlayerSpeed().y, controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, CVector2D(FindPlayerCoors().x, FindPlayerCoors().y), CVector2D(FindPlayerSpeed().x, FindPlayerSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_GOTOCOORDS_STRAIGHT:
 	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil,
-			pVehicle->AutoPilot.m_vecDestinationCoors.x, pVehicle->AutoPilot.m_vecDestinationCoors.y,
-			controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil, CVector2D(pVehicle->AutoPilot.m_vecDestinationCoors.x, pVehicle->AutoPilot.m_vecDestinationCoors.y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_EMERGENCYVEHICLE_STOP:
 	case MISSION_STOP_FOREVER:
@@ -89,25 +85,13 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarCo
 		*controls.pBrake = 0.5f;
 		return;
 	case MISSION_RAMCAR_CLOSE:
-		SteerAICarWithPhysicsHeadingForTarget(pVehicle, pVehicle->AutoPilot.m_pTargetCar,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsHeadingForTarget(pVehicle, pVehicle->AutoPilot.m_pTargetCar, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_BLOCKCAR_CLOSE:
-		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y,
-			controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsTryingToBlockTarget(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetPosition().y,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x,
-			pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y,
-			controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
+		SteerAICarWithPhysicsTryingToBlockTarget_Stop(pVehicle, CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetPosition().x, pVehicle->AutoPilot.m_pTargetCar->GetPosition().y), CVector2D(pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().x, pVehicle->AutoPilot.m_pTargetCar->GetMoveSpeed().y), { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	default:
 		return;

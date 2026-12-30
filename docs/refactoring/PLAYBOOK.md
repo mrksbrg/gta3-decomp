@@ -587,6 +587,20 @@ static const tWetSurface aWetSurfaces[] = {
 The code behind the loop is the old `default`. Names keep their order. A table of texts by number may stand in front of a smaller switch
 (`message = aMessages[choice]`), if the number comes from `CGeneral::GetRandomNumber() % N`.
 
+**With functions** (for every lane, by the owner's decision of 29 December 2026): a value of a row may also be the function that the old case calls.
+
+```cpp
+typedef uint32 (cAudioManager::*GetSfxFunction)(uint16 sound);
+...
+	for(const tVoiceOfModel &voice : aVoicesOfModels)
+		if(voice.model == ped->GetModelIndex())
+			return (this->*voice.getSfx)(sound);
+```
+
+Functions with other parameters get a typedef, a struct and a table of their own, with a loop behind the first one. Cases that fit no table stay in a smaller `switch` behind the loops.
+As soon as something stands behind a loop, each row that is found has to leave the function. The field of the input has the type of the input itself. One function per commit; the check writes
+`Recipe L (with functions)` into the message, so that `git log --grep "(with functions)"` finds these steps.
+
 **Not when** a case runs on into the next one, is left from its middle or holds a `goto`, or a value is no constant.
 
 **The check:** `rowtable.py` writes down for each label what the old code runs up to the end of the function, and what the new code runs with the constants of that
@@ -597,6 +611,55 @@ out, only the texts are compared: types and values that the table could change a
 
 **Planted faults** (29 December 2026): two values of a row swapped, a row left out, rows exchanged, a value of another row, a wrong value for everything else,
 names in another order, and a value that the old code left alone in one case, planted in 13 drafted steps: 2153 of 2153 refused by the comparison of the texts.
+With functions, planted in one drafted step: 559 of 559 refused by the comparison of the texts (rows left out, doubled or exchanged, a function of another row or class, other arguments,
+another object, another question, another default). 6 of 6 were refused by the compiler: another whole type for the input (3), and a function type with another result or other parameters (3).
+
+---
+
+## Recipe X - Split Switch
+
+It needs the relaxed rule (*Not proven*). For every lane, by the owner's decision of 29 December 2026: wherever it raises the score, also where the moved cases form no group.
+
+**Use when:** a function is too complex mainly because its `switch` has many cases. Moving out what a case does doesn't help there, because every label counts.
+Look first whether the cases differ only in constants or in the function they call: then a table is shorter (Recipes W, L and T).
+
+**How:** some cases stay. The others go to a new static function in front of the old one, with the same `switch`, and `default:` hands the value on:
+
+```cpp
+static bool
+FollowLeaderToTarget(CPed *ped, eObjective objective)
+{
+	switch(objective) {
+	case OBJECTIVE_KILL_CHAR_ON_FOOT:
+		...
+		return true;
+	default:
+		return false;	// the old default
+	}
+}
+...
+	switch(objective) {
+	case OBJECTIVE_WAIT_ON_FOOT:
+		...
+		return true;
+	default:
+		return FollowLeaderToTarget(ped, objective);
+	}
+```
+
+or `default: DoOther(menu, option); break;` where the cases give nothing back. The new function may hand on to a third one in the same way.
+Copy the cases word for word and keep cases that run on into each other together. The old `default` stands in the last function.
+**Name the new function after what its cases do**, and choose the cases so that this is possible, wherever they allow it. One function per commit.
+
+**Not when** the value is a call, a case is left with `goto` or `continue`, a macro stands in the function that the check can't read, the `switch` doesn't stand by itself in the function,
+or the score doesn't rise: new functions with up to eight cases raise the mean complexity of the file, which has to stay at 4.
+
+**The check:** `splitswitch.py` compares the cases of all these functions with the old ones, word for word, for each way to choose the `#if` lines. It also looks at what stands in front of the
+switch and behind it, at the variables that are handed on (by reference if a moved case may change one, or if it may have no value yet), and at the rest of the file. It needs no compiler.
+**What it does not prove:** it does not run the code, and the compiled code is another one than before. So every step plays all test games and stands in the list for playing by hand if no game runs its lines.
+
+**Planted faults** (29 December 2026, again on the newest tools before it was switched on): a line left out, doubled or exchanged, a label moved to another place, another name, number or operator, and another way out of a case, planted in 13 drafted steps:
+10,593 of 10,651 refused. The other 58 change nothing: 48 leave out the last `break` of a `switch`, 10 hand on a copy of a value that nobody writes.
 
 ---
 
@@ -1232,3 +1295,6 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-28 20:12 | win | Recipes V (*Shared Values*) and R (*Results in a Struct*), for all lanes. Their check is `taken.py` with `logic.py`, asked by `step.py` and every round in addition to all else. `logic.py` also looks into functions that take a variable by a reference: do they only read it, or give it a new value first? | The owner's decision of 28 December 2026. Both drafts of lane mac pass, one of them after point 4 of Recipe R. 25 planted faults are refused: fields unset, swapped, read too early, or changed and not brought back. |
 | 2026-12-29 02:30 | win | Seven more runs, 195 in all: s133 (`echoes`), s135 (`input=debugmenu`), s137 (`questions`), s138 (`mishaps`), s139 (`sky`), s140 and s141 (`garagekinds`); the state file has three more columns (`streaming`, `sounds`, `fades`). All 55 planted faults showed. The original was recorded anew, each game twice and once with delays, and the game with every step up to round 55 plays the seven new ones the same. s134 (`input=messages`) and s136 (`widgets`) stay out: the original game itself crashed once in each and not again in 360 plays, a fault that nobody understands yet. So a crash in a menu or with a joystick need not be a step's fault: play the original, too, before blaming one. **After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too**: the new recordings need the new driver. |
 | 2026-12-29 06:49 | win | `members.py`: a new member function may be declared under an `#if`, if the code it took stood under that `#if`: declaration, definition and every call under exactly the same one (Recipes C and E). | Asked for by lane lap1: steps in `FrontendButtons.cpp` and `FrontendBackground.cpp`. Tested with another, a missing and a reversed condition at each of the three places. |  |
+| 2026-12-29 17:10 | win | The driver calls the menu controls (`AddText`, `AddPicture`, `AddOption`, `AddTitle` with a selected mark, `AddTickBox`) and `Init` of the scroll bars and clocks in both forms: the old one, and one with structs. | The driver called these functions, so none of them could get fewer arguments. The new forms are written in `HarnessWidgets.cpp` and `HarnessHits.cpp` above their first use, as for `DoBulletImpact`; a step that packs these arguments has to take just that form. The driver draws its random numbers in the same order as before. |
+| 2026-12-29 19:10 | win | Recipe L, *With functions*: a row of a table may hold the function that a case calls, several loops may follow each other, and a smaller `switch` may stay behind them (`rowtable.py`). For all lanes. Each such step is marked `Recipe L (with functions)`. | The owner's decision of 29 December 2026. 565 planted faults refused, all tool tests passed on the newest tools. |  |
+| 2026-12-29 19:25 | win | Recipe X (*Split Switch*), with a check of its own (`splitswitch.py`), which `step.py` and every round ask through `own.py`. For all lanes, wherever it raises the score. | The owner's decision of 29 December 2026. 13 drafts; 10,593 of 10,651 planted faults refused, the other 58 change nothing. |  |

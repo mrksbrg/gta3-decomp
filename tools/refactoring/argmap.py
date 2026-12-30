@@ -684,7 +684,8 @@ UNSET = re.compile(r"(\S+) (\S+): ((?:`\w+`(?:, )?)+) may be read before it is s
 def without_unset(problems, old, new):
     """(the problems that stay, what a person has to read) of a step that compare() allows. That a function may read an unset variable stays
     a problem, unless only the arguments of calls of changed functions differ in it, and the variable is not among them, or only its
-    address: then nothing reads it at the call. A declaration with a default value in a header is none: compare() has read it."""
+    address: then nothing reads it at the call. Or the function is the one that gets the struct, and a person has read that each
+    of these variables is always set (checked-variables.csv). A declaration with a default value in a header is none: compare() has read it."""
     stay, read = [], []
     heads_of = [{f: heads(t) for f, t in texts.items()} for texts in (old, new)]
     shorts = {n.split("::")[-1] for f in new for n in heads_of[1][f] if heads_of[0][f].get(n, 0) != heads_of[1][f][n]}  # of the definitions
@@ -708,6 +709,11 @@ def without_unset(problems, old, new):
         if m and m.group(1) in new and any(re.search(r"\b%s\s*\(" % s, m.group(2)) for s in shorts):
             continue
         m = UNSET.match(p)
+        if m and m.group(1) in new and m.group(2).split("::")[-1] in shorts:  # it gets the struct itself, and compare() has found its body unchanged but for the names
+            import unset
+            fs = cppscan.functions(old[m.group(1)].replace("\r\n", "\n"))
+            if all(unset.as_it_was_read(m.group(1), m.group(2), v, [(fs, m.group(2))]) for v in re.findall(r"`(\w+)`", m.group(3))):
+                continue
         if m and m.group(1) in new and m.group(2).split("::")[-1] not in shorts:
             (a, x), (b, y) = rest(old[m.group(1)], m.group(2)), rest(new[m.group(1)], m.group(2))
             if a and a == b and x and not any(by_value(set(re.findall(r"\w+", m.group(3))), z) for z in (x, y)):

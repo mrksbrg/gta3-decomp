@@ -234,6 +234,22 @@ CExplosion::FindFreeExplosion(void)
 	return n;
 }
 
+void
+CExplosion::SetStrength(CExplosion &explosion, float radius, float power, float stopTime)
+{
+	explosion.m_fRadius = radius;
+	explosion.m_fPower = power;
+	explosion.m_fStopTime = stopTime;
+	explosion.m_fPropagationRate = 0.5f;
+}
+
+static bool
+MayBreakIntoPieces(eExplosionType type)
+{
+	return type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE ||
+		type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -269,77 +285,50 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	switch (type)
 	{
 	case EXPLOSION_GRENADE:
-		explosion.m_fRadius = 9.0f;
-		explosion.m_fPower = 300.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 9.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		ReportGrenade(pos);
 		AddFlashNearCamera(explosion.m_vecPosition, color);
 		break;
 	case EXPLOSION_MOLOTOV:
 	{
-		explosion.m_fRadius = 6.0f;
-		explosion.m_fPower = 0.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 3000;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 6.0f, 0.0f, lifetime + CTimer::GetTimeInMilliseconds() + 3000);
 		LightMolotov(pos, bDontExplode);
 		break;
 	}
 	case EXPLOSION_ROCKET:
-		explosion.m_fRadius = 10.0f;
-		explosion.m_fPower = 300.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 10.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 250);
 		AddFlashNearCamera(explosion.m_vecPosition, color);
 		break;
 	case EXPLOSION_CAR:
 	case EXPLOSION_CAR_QUICK:
-		explosion.m_fRadius = 9.0f;
-		explosion.m_fPower = 300.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 4250;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 9.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 4250);
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
 		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
 
 		BurnCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat, color);
 		break;
 	case EXPLOSION_HELI:
-		explosion.m_fRadius = 6.0f;
-		explosion.m_fPower = 300.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 6.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
 		AddHeliExplosionParticles(pos, color);
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
 		break;
 	case EXPLOSION_MINE:
-		explosion.m_fRadius = 10.0f;
-		explosion.m_fPower = 150.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 10.0f, 150.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		ReportExplosion(pos);
 		break;
 	case EXPLOSION_BARREL:
-		explosion.m_fRadius = 7.0f;
-		explosion.m_fPower = 150.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 7.0f, 150.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		AddBarrelExplosionParticles(pos, colorMedium);
 		ReportExplosion(pos);
 		break;
 	case EXPLOSION_TANK_GRENADE:
-		explosion.m_fRadius = 10.0f;
-		explosion.m_fPower = 150.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 10.0f, 150.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		ReportExplosion(pos);
 		break;
 	case EXPLOSION_HELI_BOMB:
-		explosion.m_fRadius = 8.0f;
-		explosion.m_fPower = 50.0f;
-		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
-		explosion.m_fPropagationRate = 0.5f;
+		SetStrength(explosion, 8.0f, 50.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
 		ReportExplosion(pos);
 		break;
 	}
@@ -349,7 +338,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	}
 
 	if (HurtsNow(explosion.m_fPower, explosion.m_nParticlesExpireTime))
-		CWorld::TriggerExplosion(pos, { explosion.m_fRadius, explosion.m_fPower, culprit, (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE || type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB) });
+		CWorld::TriggerExplosion(pos, { explosion.m_fRadius, explosion.m_fPower, culprit, MayBreakIntoPieces(type) });
 
 	ShakeCameraAndPad(pos);
 	return true;

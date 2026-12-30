@@ -31,6 +31,7 @@ import cppscan  # noqa: E402
 import fields  # noqa: E402
 import packed  # noqa: E402
 import splits  # noqa: E402
+import unset  # noqa: E402
 
 VALUES, RESULTS = "V", "R"
 RECIPES = {VALUES: "shared values", RESULTS: "results"}
@@ -46,6 +47,16 @@ class Left(Exception):
 def defined(texts):
     """{struct: [(type, field)]} of the plain ones without a constructor that these texts define once"""
     return {n: own for n, (own, order) in packed.structs(list(texts.values())).items() if order is None}
+
+
+def seen_as(text):
+    """The text without comments and strings, every sign where it was. Where both ways of an #if open the same block with a head of
+    their own (unset.py's TWINS), only the first bracket stays, or no function after it would have an end."""
+    seen = cppscan.blank(text)
+    for m in unset.TWINS.finditer(seen):
+        at = m.end(3)
+        seen = seen[:at] + " " + seen[at + 1:]
+    return seen
 
 
 def whole(a, b):
@@ -118,7 +129,7 @@ def declaration(kind, var, value):
 
 def one(name, own, texts):
     """{file: text} without this struct; raises Left"""
-    seen = {f: cppscan.blank(t) for f, t in texts.items()}
+    seen = {f: seen_as(t) for f, t in texts.items()}
     where = {f: spans(texts[f], seen[f]) for f in texts}
     known = {}
     for f in texts:
@@ -258,7 +269,7 @@ def without_definitions(both):
     new = set(defined({f: b for f, (_, b) in both.items()})) & used(both)
     new = {n for n in new if not any(re.search(r"\b%s\b" % n, a) for a, _ in both.values())}
     for f, (a, b) in both.items():
-        seen = cppscan.blank(b)
+        seen = seen_as(b)
         for m in sorted((m for n in new for m in re.finditer(r"\bstruct\s+%s\s*\{" % n, seen)), key=lambda m: -m.start()):
             end = re.compile(r"\s*;").match(seen, fields.closing(seen, m.end() - 1) + 1).end()
             b = fields.in_place(b, m.start(), end, "")
@@ -288,7 +299,7 @@ def kinds(texts, names):
     """{struct: {"in", "out"}} how functions take it"""
     out = collections.defaultdict(set)
     for f, text in texts.items():
-        seen = cppscan.blank(text)
+        seen = seen_as(text)
         for name in names:
             if re.search(r"\b%s\b" % name, seen):
                 for t in takers(name, seen, spans(text, seen)).values():

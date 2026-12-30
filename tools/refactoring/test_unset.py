@@ -69,5 +69,90 @@ class StructInTheCall(unittest.TestCase):
         self.assertEqual(unset.by_value("void f() { g({ other.model, 2 }); }", "model", {})["g"], 0)
 
 
+LIST = """void
+CMenu::DrawKeys(int column)
+{
+	float height;
+	switch(m_method){
+	case 0: height = 5.0f; break;
+	case 1: height = 7.0f; break;
+	default: break;
+	}
+	for(int i = 0; i < Count(); i++){
+		int action = 0;
+		if(column == 0){
+			switch(i){
+			case 0:
+#ifdef MORE_KEYS
+				action = 4;
+#else
+				action = 3;
+#endif
+				break;
+			default: action = 1; break;
+			}
+		}
+#ifdef FIX_BUGS
+		for(int k = 0; k < 4 && action >= 0; k++){
+#else
+		for(int k = 0; k < 4 && action != -1; k++){
+#endif
+			Print(action, k);
+		}
+		if(action == m_chosen){
+			Box(i * height);
+			SMALL_FONT
+		}
+	}
+}
+"""
+
+
+class WhatWasRead(unittest.TestCase):
+    """skeleton() of a function whose #if both open the same block, with a macro at the end of a block and an #if that decides nothing."""
+
+    def read(self, text, name="height"):
+        return unset.skeleton(unset.cppscan.functions(text), "CMenu::DrawKeys", name, "CMenu::DrawKeys")
+
+    def test_it_can_be_read(self):
+        was = self.read(LIST)
+        self.assertTrue(was)
+        case = LIST[LIST.index("\t\t\tswitch(i){"):LIST.index("\t\t}\n#ifdef FIX")]
+        same = {"the inner switch moves away": LIST.replace(case, "\t\t\taction = FindAction(i);\n"),
+                "what the #if says": LIST.replace("action = 4", "action = 5"),
+                "the macro moves away": LIST.replace("\t\t\tSMALL_FONT\n", "\t\t\tSmallFont();\n")}
+        for what, new in same.items():
+            self.assertNotEqual(LIST, new, what)
+            self.assertEqual(was, self.read(new), what)
+
+    def test_what_decides_is_seen(self):
+        was = self.read(LIST)
+        first = "\t\t\t\taction = 4;\n"
+        for what, a, b in (("a value that is not set", "height = 7.0f; ", ""), ("another case", "case 1: height", "case 2: height"),
+                           ("read at another place", "Print(action, k);", "Print(action, height);"), ("another number of rows", "i < Count()", "i <= Count()"),
+                           ("read under another condition", "action == m_chosen", "action != m_chosen"),
+                           ("a way out under the #if", first, first + "\t\t\t\treturn;\n"), ("a jump there", first, first + "\t\t\t\tgoto done;\n"),
+                           ("the next turn there", first, first + "\t\t\t\tcontinue;\n"), ("a label there", first, first + "done:\n"),
+                           ("set under the #if", first, first + "\t\t\t\theight = 1.0f;\n"), ("handed on under the #if", first, first + "\t\t\t\tFind(height);\n"),
+                           ("in one of two heads", "action >= 0;", "height >= 0;"), ("in the other head", "action != -1;", "height != -1;")):
+            self.assertEqual(1, LIST.count(a), what)
+            self.assertNotEqual(was, self.read(LIST.replace(a, b)), what)
+
+    def test_only_heads_that_open_one_block(self):
+        for a, b in (("action >= 0; k++){", "action >= 0; k++){ {"), ("\t\tfor(int k = 0; k < 4 && action != -1; k++){\n", "\t\twhile(action != -1){\n"),
+                     ("\t\tfor(int k = 0; k < 4 && action != -1; k++){\n", "\t\tfor(int k = 0; k < 4 && action != -1; k++)\n")):
+            self.assertEqual(1, LIST.count(a), a)
+            self.assertIsNone(self.read(LIST.replace(a, b)), b)
+
+    def test_lines_stay(self):
+        whole, heads = unset.readable(LIST)
+        self.assertEqual(LIST.count("\n"), whole.count("\n"))
+        self.assertEqual(1, len(heads))
+        rows = whole.split("\n")
+        for n, l in enumerate(LIST.split("\n")):
+            if "Print(" in l or "Box(" in l:
+                self.assertEqual(l, rows[n])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -148,6 +148,26 @@ WaitAtPathNode(CPed *ped, CPathNode *previousLastNode)
 	}
 }
 
+// Where a wandering ped goes next, and what is left if there is nothing better; 9 is no direction
+struct WanderChoice
+{
+	CPathNode *nodeWeWouldntPrefer;
+	uint8 dirToSet;
+	uint8 dirWeWouldntPrefer2;
+};
+
+static void
+TryDirection(CPed *ped, uint8 dirWeWouldntPrefer, WanderChoice &choice)
+{
+	ThePaths.FindNextNodeWandering(PATH_PED, ped->GetPosition(), &ped->m_pLastPathNode, &ped->m_pNextPathNode,
+		ped->m_nPathDir, &choice.dirToSet);
+	if (ped->m_pNextPathNode && choice.dirToSet == dirWeWouldntPrefer) {
+		choice.nodeWeWouldntPrefer = ped->m_pNextPathNode;
+		choice.dirWeWouldntPrefer2 = choice.dirToSet;
+		ped->m_pNextPathNode = nil;
+	}
+}
+
 void
 CPed::WanderPath(void)
 {
@@ -170,14 +190,12 @@ CPed::WanderPath(void)
 	// We don't prefer 180-degree turns in normal situations
 	uint8 dirWeWouldntPrefer = GetOppositeDirection(m_nPathDir);
 
-	CPathNode *nodeWeWouldntPrefer = nil;
-	uint8 dirToSet = 9; // means undefined
-	uint8 dirWeWouldntPrefer2 = 9; // means undefined
+	WanderChoice choice = { nil, 9, 9 };
 	TurnAtPathNode(this, randVal);
 
 	m_pLastPathNode = m_pNextPathNode;
 	ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-		m_nPathDir, &dirToSet);
+		m_nPathDir, &choice.dirToSet);
 
 	uint8 tryCount = 0;
 
@@ -188,27 +206,21 @@ CPed::WanderPath(void)
 
 		// We're at where we started and couldn't find any node
 		if (tryCount > 7) {
-			if (!nodeWeWouldntPrefer) {
+			if (!choice.nodeWeWouldntPrefer) {
 				ClearAll();
 				SetIdle();
 				// Probably this text carried over here after copy-pasting this loop from early version of SetWanderPath.
 				Error("Can't find valid path node, SetWanderPath, Ped.cpp");
 				return;
 			}
-			m_pNextPathNode = nodeWeWouldntPrefer;
-			dirToSet = dirWeWouldntPrefer2;
+			m_pNextPathNode = choice.nodeWeWouldntPrefer;
+			choice.dirToSet = choice.dirWeWouldntPrefer2;
 		} else {
-			ThePaths.FindNextNodeWandering(PATH_PED, GetPosition(), &m_pLastPathNode, &m_pNextPathNode,
-				m_nPathDir, &dirToSet);
-			if (m_pNextPathNode && dirToSet == dirWeWouldntPrefer) {
-				nodeWeWouldntPrefer = m_pNextPathNode;
-				dirWeWouldntPrefer2 = dirToSet;
-				m_pNextPathNode = nil;
-			}
+			TryDirection(this, dirWeWouldntPrefer, choice);
 		}
 	}
 
-	m_nPathDir = dirToSet;
+	m_nPathDir = choice.dirToSet;
 	WaitAtPathNode(this, previousLastNode);
 }
 

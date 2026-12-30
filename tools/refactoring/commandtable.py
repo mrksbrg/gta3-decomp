@@ -36,7 +36,7 @@ import names  # noqa: E402
 import trial  # noqa: E402
 
 RECIPE = "J"
-MOST = 10  # different #if conditions in one file: 2 to the power of it are looked at
+MOST = 12  # different #if conditions in one file: 2 to the power of it are looked at
 FIRST = "script"
 Table = collections.namedtuple("Table", "commands after default")  # command -> (tokens, number of its body); the tokens behind the switch
 

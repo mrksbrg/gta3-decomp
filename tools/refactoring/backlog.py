@@ -28,9 +28,11 @@ PHASES = {"1": "pilot", "2": "60% or more replayed", "3": "30-60% replayed", "4"
           "5": "not in the replay build", "-": "no machine compiles it"}
 
 PILOT = ["src/renderer/Sprite.cpp", "src/control/TrafficLights.cpp", "src/renderer/Coronas.cpp"]
-# excluded by the preprocessor in every configuration either machine can build
-NOBODY = {"src/core/Frontend_PS2.cpp", "src/core/FrontendTriggers.h", "src/save/MemoryCard.cpp", "src/core/skyfs.c",
+# compile only for a console or with another RenderWare, so no compiler here notices a mistake in them
+NOBODY = {"src/core/skyfs.c",
           "src/rw/TexturePools.cpp", "src/rw/MemoryHeap.cpp", "src/rw/RwPS2AlphaTest.cpp", "src/rw/RwMatFX.cpp"}
+# not in the played build, but they compile with PS2_MENU turned on
+PS2_MENU = {"src/core/Frontend_PS2.cpp", "src/core/FrontendTriggers.h", "src/save/MemoryCard.cpp"}
 WIN_ONLY = {"src/skel/win/win.cpp", "src/audio/sampman_miles.cpp", "src/core/CdStream_win.cpp"}
 MAC_ONLY = {"src/skel/glfw/glfw.cpp", "src/extras/custompipes_gl.cpp", "src/core/CdStream_posix.cpp"}
 WIN_DIRS = {"core", "control", "peds", "entities"}
@@ -39,7 +41,7 @@ WIN_DIRS = {"core", "control", "peds", "entities"}
 def owner(f):
     if f in NOBODY:
         return "none"
-    if f in WIN_ONLY or f in PILOT:
+    if f in WIN_ONLY or f in PILOT or f in PS2_MENU:
         return "win"
     if f in MAC_ONLY:
         return "mac"

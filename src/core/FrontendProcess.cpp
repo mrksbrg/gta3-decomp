@@ -356,30 +356,33 @@ CMenuManager::RequestFrontEndStartUp()
 	m_bStartUpFrontEndRequested = true;
 }
 
+struct tErrorScreen
+{
+	eSaveStatus errorCode;
+	int32 page;
+};
+
+static const tErrorScreen aErrorScreens[] = {
+	{ SAVESTATUS_ERR_SAVE_CREATE, MENUPAGE_SAVE_FAILED },
+	{ SAVESTATUS_ERR_SAVE_WRITE, MENUPAGE_SAVE_FAILED },
+	{ SAVESTATUS_ERR_SAVE_CLOSE, MENUPAGE_SAVE_FAILED },
+	{ SAVESTATUS_ERR_LOAD_OPEN, MENUPAGE_LOAD_FAILED },
+	{ SAVESTATUS_ERR_LOAD_READ, MENUPAGE_LOAD_FAILED },
+	{ SAVESTATUS_ERR_LOAD_CLOSE, MENUPAGE_LOAD_FAILED },
+	{ SAVESTATUS_ERR_DATA_INVALID, MENUPAGE_LOAD_FAILED_2 },
+	{ SAVESTATUS_DELETEFAILED8, MENUPAGE_DELETE_FAILED },
+	{ SAVESTATUS_DELETEFAILED9, MENUPAGE_DELETE_FAILED },
+	{ SAVESTATUS_DELETEFAILED10, MENUPAGE_DELETE_FAILED },
+};
+
 void
 CMenuManager::SaveLoadFileError_SetUpErrorScreen()
 {
-	switch (PcSaveHelper.nErrorCode) {
-		case SAVESTATUS_ERR_SAVE_CREATE:
-		case SAVESTATUS_ERR_SAVE_WRITE:
-		case SAVESTATUS_ERR_SAVE_CLOSE:
-			ChangeScreen(MENUPAGE_SAVE_FAILED, 0, true, false);
+	for (const tErrorScreen &screen : aErrorScreens)
+		if (screen.errorCode == PcSaveHelper.nErrorCode) {
+			ChangeScreen(screen.page, 0, true, false);
 			break;
-		case SAVESTATUS_ERR_LOAD_OPEN:
-		case SAVESTATUS_ERR_LOAD_READ:
-		case SAVESTATUS_ERR_LOAD_CLOSE:
-			ChangeScreen(MENUPAGE_LOAD_FAILED, 0, true, false);
-			break;
-		case SAVESTATUS_ERR_DATA_INVALID:
-			ChangeScreen(MENUPAGE_LOAD_FAILED_2, 0, true, false);
-			break;
-		case SAVESTATUS_DELETEFAILED8:
-		case SAVESTATUS_DELETEFAILED9:
-		case SAVESTATUS_DELETEFAILED10:
-			ChangeScreen(MENUPAGE_DELETE_FAILED, 0, true, false);
-			break;
-		default: break;
-	}
+		}
 }
 
 void

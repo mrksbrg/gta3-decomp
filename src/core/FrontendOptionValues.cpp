@@ -312,7 +312,7 @@ ChangeChosenCustomOption(CMenuManager *menu, int changeValueBy)
 #endif
 
 static void
-ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
+ChangeValueOfControls(CMenuManager *menu, int changeValueBy)
 {
 	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
 #ifdef FIX_BUGS
@@ -322,9 +322,39 @@ ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 			break;
 #endif
+		case MENUACTION_CTRLMETHOD:
+			menu->m_ControlMethod = !menu->m_ControlMethod;
+			CCamera::m_bUseMouse3rdPerson = !menu->m_ControlMethod;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			menu->SaveSettings();
+			break;
+	}
+}
+
+static void
+ChangeValueOfSound(CMenuManager *menu, int changeValueBy)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
 		case MENUACTION_RADIO:
 			ChangeRadioStation(menu, changeValueBy);
 			break;
+		case MENUACTION_AUDIOHW:
+			ChangeAudioHardware(menu, changeValueBy);
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			break;
+		case MENUACTION_SPEAKERCONF:
+			ChangeSpeakers(menu, changeValueBy);
+			break;
+		default:
+			ChangeValueOfControls(menu, changeValueBy);
+			break;
+	}
+}
+
+static void
+ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
 #ifdef ASPECT_RATIO_SCALE
 		case MENUACTION_WIDESCREEN:
 			ChangeAspectRatio(menu, changeValueBy);
@@ -337,25 +367,15 @@ ChangeValueOfOption(CMenuManager *menu, int changeValueBy)
 				ChangeVideoMode(menu, changeValueBy);
 			}
 			break;
-		case MENUACTION_AUDIOHW:
-			ChangeAudioHardware(menu, changeValueBy);
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			break;
-		case MENUACTION_SPEAKERCONF:
-			ChangeSpeakers(menu, changeValueBy);
-			break;
-		case MENUACTION_CTRLMETHOD:
-			menu->m_ControlMethod = !menu->m_ControlMethod;
-			CCamera::m_bUseMouse3rdPerson = !menu->m_ControlMethod;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			menu->SaveSettings();
-			break;
 #ifdef CUSTOM_FRONTEND_OPTIONS
 		case MENUACTION_CFO_SELECT:
 		case MENUACTION_CFO_DYNAMIC:
 			ChangeChosenCustomOption(menu, changeValueBy);
 			break;
 #endif
+		default:
+			ChangeValueOfSound(menu, changeValueBy);
+			break;
 	}
 	menu->ProcessOnOffMenuOptions();
 	if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {

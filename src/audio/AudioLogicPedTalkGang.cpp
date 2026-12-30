@@ -73,45 +73,44 @@ cAudioManager::GetTriadTalkSfx(uint16 sound)
 	return PickSample(this, *phrase, lastSfx);
 }
 
+struct tDiabloPhrase
+{
+	uint16 sound;
+	uint32 sample;
+	uint32 numSamples;
+};
+
+static const tDiabloPhrase aDiabloPhrases[] = {
+	{ SOUND_PED_HANDS_UP, SFX_DIABLO_MALE_VOICE_1_GUN_COOL_1, 4 },
+	{ SOUND_PED_CAR_JACKING, SFX_DIABLO_MALE_VOICE_1_CARJACKING_1, 2 },
+	{ SOUND_PED_CAR_JACKED, SFX_DIABLO_MALE_VOICE_1_CARJACKED_1, 2 },
+	{ SOUND_PED_ATTACK, SFX_DIABLO_MALE_VOICE_1_FIGHT_1, 4 },
+	{ SOUND_PED_EVADE, SFX_DIABLO_MALE_VOICE_1_DODGE_1, 4 },
+	{ SOUND_PED_ANNOYED_DRIVER, SFX_DIABLO_MALE_VOICE_1_DRIVER_ABUSE_1, 5 },
+	{ SOUND_PED_CHAT_SEXY, SFX_DIABLO_MALE_VOICE_1_EYING_1, 4 },
+	{ SOUND_PED_CHAT, SFX_DIABLO_MALE_VOICE_1_CHAT_1, 5 },
+};
+
 uint32
 cAudioManager::GetDiabloTalkSfx(uint16 sound)
 {
 	uint32 sfx;
 	static uint32 lastSfx = NO_SAMPLE;
 
+	for (const tDiabloPhrase &phrase : aDiabloPhrases)
+		if (phrase.sound == sound) {
+			GetPhrase(sfx, lastSfx, phrase.sample, phrase.numSamples);
+			return (SFX_DIABLO_MALE_VOICE_2_CHAT_1 - SFX_DIABLO_MALE_VOICE_1_CHAT_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
+		}
+
 	switch (sound) {
-	case SOUND_PED_HANDS_UP:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_GUN_COOL_1, 4);
-		break;
 	case SOUND_PED_HANDS_COWER:
 		sound = SOUND_PED_FLEE_SPRINT;
 		return GetGenericMaleTalkSfx(sound);
 		break;
-	case SOUND_PED_CAR_JACKING:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_CARJACKING_1, 2);
-		break;
-	case SOUND_PED_CAR_JACKED:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_CARJACKED_1, 2);
-		break;
-	case SOUND_PED_ATTACK:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_FIGHT_1, 4);
-		break;
-	case SOUND_PED_EVADE:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_DODGE_1, 4);
-		break;
-	case SOUND_PED_ANNOYED_DRIVER:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_DRIVER_ABUSE_1, 5);
-		break;
-	case SOUND_PED_CHAT_SEXY:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_EYING_1, 4);
-		break;
-	case SOUND_PED_CHAT:
-		GetPhrase(sfx, lastSfx, SFX_DIABLO_MALE_VOICE_1_CHAT_1, 5);
-		break;
 	default:
 		return GetGenericMaleTalkSfx(sound);
 	}
-	return (SFX_DIABLO_MALE_VOICE_2_CHAT_1 - SFX_DIABLO_MALE_VOICE_1_CHAT_1) * (m_sQueueSample.m_nEntityIndex % 2) + sfx;
 }
 
 uint32

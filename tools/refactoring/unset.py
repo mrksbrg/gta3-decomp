@@ -286,6 +286,26 @@ def only_others(function, name):
                    name, code + " " + name) is not None
 
 
+TWINS = re.compile(r"(?m)^[ \t]*#[ \t]*if.*\n([ \t]*(for|while|if|switch)\b.*)\{[ \t]*\n[ \t]*#[ \t]*else.*\n[ \t]*(\2\b.*)\{[ \t]*\n[ \t]*#[ \t]*endif.*$")
+BARE_MACRO = re.compile(r"(?m)^([ \t]*[A-Z][A-Z0-9]*_[A-Z0-9_]*)[ \t]*$(?=\s*\})")
+
+
+def readable(text):
+    """(the text of a function as the parser can read it, the heads that differ), with every line where it was. Two things end its
+    reading: both ways of an #if open the same block with a head of their own (`for(...; a; i++){` and `for(...; b; i++){`), then
+    one head says both; and a macro without a semicolon right before a closing bracket."""
+    heads = []
+
+    def both(m):
+        one, other = m.group(1).rstrip(), m.group(3).rstrip()
+        if not all(h.endswith(")") and h.count("(") == h.count(")") and "{" not in h and "}" not in h for h in (one, other)):
+            return m.group(0)
+        heads.append(one + other)
+        return "\n%s or %s) {" % (one[:-1], other) + "\n" * (m.group(0).count("\n") - 1)
+    text = TWINS.sub(both, cppscan.blank(text, True))
+    return BARE_MACRO.sub(lambda m: m.group(1) + ";", text), heads
+
+
 def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
     """All that decides whether the variable is set where `function` (of the file's functions `fs`) reads it: its lines, the
     heads and labels around them, and what can leave the function or the block in between. For a function that is not
@@ -299,16 +319,16 @@ def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
         return None
     if block and function != top and _parameters(mine[0]):
         return None  # a name in the block may be another thing there
-    lines = mine[0].text.split("\n")
-    if not block and any(re.match(r"\s*#", l) for l in lines) and re.search(r"\b%s\b" % re.escape(name), "\n".join(
-            l for a, b in replayed.Parser(mine[0].text, 0).off for l in lines[a:b + 1])):
+    whole, heads = readable(mine[0].text)
+    lines, word = whole.split("\n"), re.compile(r"\b%s\b" % re.escape(name))
+    if not block and any(re.match(r"\s*#", l) for l in mine[0].text.split("\n")) and word.search("\n".join(
+            heads + [l for a, b in replayed.Parser(whole, 0).off for l in lines[a:b + 1]])):
         return None  # under an #if inside the function
-    word = re.compile(r"\b%s\b" % re.escape(name))
     called = re.compile(r"(?:this\s*->\s*)?%s\s*\([^;]*\)\s*;" % re.escape(tail[0])) if tail else None
     found = []
 
     def text(n):
-        return " ".join(cppscan.blank("\n".join(lines[n.first:n.last + 1])).split()) if n.kind in ("label", "off") else " ".join(n.text.split())
+        return " ".join(cppscan.blank("\n".join(lines[n.first:n.last + 1])).split()) if n.kind in ("label", "off", "quiet") else " ".join(n.text.split())
 
     def matters(n):
         return any(word.search(m.text) or tail and re.search(r"\b%s\s*\(" % re.escape(tail[0]), m.text) for m in n.walk())
@@ -337,11 +357,14 @@ def skeleton(fs, function, name, top, tail=None, seen=(), block=False):
                 out.append(all_of_it(n))
         return out
     try:
-        body = replayed.Parser(mine[0].text, 0).body()
+        body = replayed.Parser(whole, 0).body()
         if block:
             body = home_of(body, name, cppscan.blank(mine[0].text))
             if body is None or any(n.kind == "off" and re.search(r"\b%s\b" % re.escape(name), "\n".join(lines[n.first:n.last + 1])) for n in body.walk()):
                 return None
+        for n in body.walk():  # an #if with plain statements only, none of which leaves the block, decides nothing
+            if n.kind == "off" and re.match(r"\s*#", lines[n.first]) and not re.search(r"\b(return|goto|throw|break|continue|case|default|exit|abort|longjmp)\b|\w\s*:(?!:)", text(n)):
+                n.kind = "quiet"
         here = renamed(walk([body]), {})
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):
         return None
@@ -400,6 +423,37 @@ def as_it_was_read(rel, function, name, versions):
     return False
 
 
+def has_another_name(body, name):
+    """May the function reach the variable by another name too? Not if its address only goes into calls, `Find(&node)` or `Find({ &node, 5 })`:
+    then nothing in this function names what has it, and the call itself is a part of what was read."""
+    if re.search(r"(?<!&)&\s*\w+\s*=[^;]*\b%s\b" % re.escape(name), body):
+        return True  # a reference
+    address = r"(?<!&)&\s*%s\b" % re.escape(name)
+    for s in re.split(r";", body):
+        for m in re.finditer(address, s):
+            before = s[:m.start()].rstrip()
+            if before[-1:] not in ("(", ",", "{") or not re.match(r"\s*[,)}]", s[m.end():]):
+                return True
+            depth, call = 0, None
+            for i in range(len(before) - 1, -1, -1):  # out of the braces, to the bracket of the call
+                if before[i] in ")}":
+                    depth += 1
+                elif before[i] in "({" and depth:
+                    depth -= 1
+                elif before[i] == "(":
+                    call = before[:i]
+                    break
+                elif before[i] == "{" and not re.search(r"[(,{]\s*$", before[:i]):
+                    return True  # `Place place = { &node }`, or no call at all
+            if call is None or re.search(r"(?:^|[{}:)])\s*(?:const\s+)?[A-Za-z_][\w:<>]*[\s*&]+\w+\s*$|[=,]\s*$|\bnew\s+[\w:]+\s*$", call):
+                return True  # `Place place(&node)`
+            if not re.search(r"\w\s*$", call):
+                return True
+            if re.search(r"(?<![=!<>])=(?!=)|\breturn\b", re.split(r"[{}]", call)[-1]):
+                return True  # what comes out of the call may be the address
+    return False
+
+
 def checked_lines(cc, old, new, rel, function, fs, gs):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
@@ -432,8 +486,8 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
         if len(now) != 1 or before not in has:
             return False
         text = cppscan.blank(now[0].text)
-        if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text[text.find("{"):]) or word.search(text[:text.find("{")]):
-            return False  # it has another name, or comes from outside
+        if has_another_name(text[text.find("{"):], v) or word.search(text[:text.find("{")]):
+            return False  # or it comes from outside
         if not as_it_was_read(rel, before, v, [(fs, before), (gs, now[0].name)]):
             return False
     return True

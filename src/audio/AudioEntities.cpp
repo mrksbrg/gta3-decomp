@@ -258,10 +258,8 @@ DeleteScriptObject(cAudioManager *manager, uint32 i, cAudioScriptObject *entity)
 }
 
 static void
-DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
+DestroyEntityOfPlace(cAudioManager *manager, uint32 i)
 {
-	cAudioScriptObject *entity;
-
 	switch (manager->m_asAudioEntities[i].m_nType) {
 	case AUDIOTYPE_PHYSICAL:
 	case AUDIOTYPE_EXPLOSION:
@@ -271,12 +269,24 @@ DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
 	case AUDIOTYPE_FIREHYDRANT:
 		manager->DestroyEntity(i);
 		break;
+	default:
+		break;
+	}
+}
+
+static void
+DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
+{
+	cAudioScriptObject *entity;
+
+	switch (manager->m_asAudioEntities[i].m_nType) {
 	case AUDIOTYPE_SCRIPTOBJECT:
 		entity = (cAudioScriptObject *)manager->m_asAudioEntities[i].m_pEntity;
 		DeleteScriptObject(manager, i, entity);
 		manager->DestroyEntity(i);
 		break;
 	default:
+		DestroyEntityOfPlace(manager, i);
 		break;
 	}
 }

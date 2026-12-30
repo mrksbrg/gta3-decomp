@@ -11,158 +11,126 @@
 #include "sampman.h"
 #include "PedCommentQueue.h"
 
+typedef uint32 (cAudioManager::*GetSfxFunction)(uint16 sound);
+typedef uint32 (cAudioManager::*GetSfxOfModelFunction)(uint16 sound, uint32 model);
+
+struct tVoiceOfModel
+{
+	int16 model;
+	GetSfxFunction getSfx;
+};
+
+// A voice that sounds different for each model that has it
+struct tVoiceForModels
+{
+	int16 model;
+	GetSfxOfModelFunction getSfx;
+};
+
+static const tVoiceOfModel aVoicesOfModels[] = {
+	{ MI_COP, &cAudioManager::GetCopTalkSfx },
+	{ MI_SWAT, &cAudioManager::GetSwatTalkSfx },
+	{ MI_FBI, &cAudioManager::GetFBITalkSfx },
+	{ MI_ARMY, &cAudioManager::GetArmyTalkSfx },
+	{ MI_MEDIC, &cAudioManager::GetMedicTalkSfx },
+	{ MI_FIREMAN, &cAudioManager::GetFiremanTalkSfx },
+	{ MI_MALE01, &cAudioManager::GetNormalMaleTalkSfx },
+	{ MI_TAXI_D, &cAudioManager::GetAsianTaxiDriverTalkSfx },
+	{ MI_PIMP, &cAudioManager::GetPimpTalkSfx },
+	{ MI_GANG01, &cAudioManager::GetMafiaTalkSfx },
+	{ MI_GANG02, &cAudioManager::GetMafiaTalkSfx },
+	{ MI_GANG03, &cAudioManager::GetTriadTalkSfx },
+	{ MI_GANG04, &cAudioManager::GetTriadTalkSfx },
+	{ MI_GANG05, &cAudioManager::GetDiabloTalkSfx },
+	{ MI_GANG06, &cAudioManager::GetDiabloTalkSfx },
+	{ MI_GANG07, &cAudioManager::GetYakuzaTalkSfx },
+	{ MI_GANG08, &cAudioManager::GetYakuzaTalkSfx },
+	{ MI_GANG09, &cAudioManager::GetYardieTalkSfx },
+	{ MI_GANG10, &cAudioManager::GetYardieTalkSfx },
+	{ MI_GANG11, &cAudioManager::GetColumbianTalkSfx },
+	{ MI_GANG12, &cAudioManager::GetColumbianTalkSfx },
+	{ MI_GANG13, &cAudioManager::GetHoodTalkSfx },
+	{ MI_GANG14, &cAudioManager::GetHoodTalkSfx },
+	{ MI_CRIMINAL01, &cAudioManager::GetBlackCriminalTalkSfx },
+	{ MI_CRIMINAL02, &cAudioManager::GetWhiteCriminalTalkSfx },
+	{ MI_MALE02, &cAudioManager::GetCasualMaleOldTalkSfx },
+	{ MI_FATMALE01, &cAudioManager::GetWhiteFatMaleTalkSfx },
+	{ MI_FATMALE02, &cAudioManager::GetBlackFatMaleTalkSfx },
+	{ MI_FEMALE01, &cAudioManager::GetBlackCasualFemaleTalkSfx },
+	{ MI_FEMALE02, &cAudioManager::GetWhiteCasualFemaleTalkSfx },
+	{ MI_CAS_WOM, &cAudioManager::GetWhiteCasualFemaleTalkSfx },
+	{ MI_FEMALE03, &cAudioManager::GetFemaleNo3TalkSfx },
+	{ MI_FATFEMALE01, &cAudioManager::GetBlackFatFemaleTalkSfx },
+	{ MI_FATFEMALE02, &cAudioManager::GetWhiteFatFemaleTalkSfx },
+	{ MI_PROSTITUTE, &cAudioManager::GetBlackFemaleProstituteTalkSfx },
+	{ MI_PROSTITUTE2, &cAudioManager::GetWhiteFemaleProstituteTalkSfx },
+	{ MI_P_WOM1, &cAudioManager::GetBlackProjectFemaleOldTalkSfx },
+	{ MI_P_WOM2, &cAudioManager::GetBlackProjectFemaleYoungTalkSfx },
+	{ MI_CT_MAN1, &cAudioManager::GetChinatownMaleOldTalkSfx },
+	{ MI_CT_MAN2, &cAudioManager::GetChinatownMaleYoungTalkSfx },
+	{ MI_CT_WOM1, &cAudioManager::GetChinatownFemaleOldTalkSfx },
+	{ MI_CT_WOM2, &cAudioManager::GetChinatownFemaleYoungTalkSfx },
+	{ MI_LI_MAN1, &cAudioManager::GetLittleItalyMaleTalkSfx },
+	{ MI_LI_MAN2, &cAudioManager::GetLittleItalyMaleTalkSfx },
+	{ MI_LI_WOM1, &cAudioManager::GetLittleItalyFemaleOldTalkSfx },
+	{ MI_LI_WOM2, &cAudioManager::GetLittleItalyFemaleYoungTalkSfx },
+	{ MI_DOCKER1, &cAudioManager::GetWhiteDockerMaleTalkSfx },
+	{ MI_DOCKER2, &cAudioManager::GetBlackDockerMaleTalkSfx },
+	{ MI_SCUM_MAN, &cAudioManager::GetScumMaleTalkSfx },
+	{ MI_SCUM_WOM, &cAudioManager::GetScumFemaleTalkSfx },
+	{ MI_WORKER1, &cAudioManager::GetWhiteWorkerMaleTalkSfx },
+	{ MI_WORKER2, &cAudioManager::GetBlackWorkerMaleTalkSfx },
+	{ MI_B_MAN2, &cAudioManager::GetBusinessMaleOldTalkSfx },
+	{ MI_B_WOM3, &cAudioManager::GetBlackBusinessFemaleTalkSfx },
+	{ MI_MOD_MAN, &cAudioManager::GetSupermodelMaleTalkSfx },
+	{ MI_MOD_WOM, &cAudioManager::GetSupermodelFemaleTalkSfx },
+	{ MI_ST_MAN, &cAudioManager::GetStewardMaleTalkSfx },
+	{ MI_ST_WOM, &cAudioManager::GetStewardFemaleTalkSfx },
+	{ MI_FAN_WOM, &cAudioManager::GetFanFemaleTalkSfx },
+	{ MI_HOS_MAN, &cAudioManager::GetHospitalMaleTalkSfx },
+	{ MI_HOS_WOM, &cAudioManager::GetHospitalFemaleTalkSfx },
+	{ MI_CONST1, &cAudioManager::GetWhiteConstructionWorkerTalkSfx },
+	{ MI_CONST2, &cAudioManager::GetBlackConstructionWorkerTalkSfx },
+	{ MI_STUD_MAN, &cAudioManager::GetStudentMaleTalkSfx },
+	{ MI_STUD_WOM, &cAudioManager::GetStudentFemaleTalkSfx },
+	{ MI_CAS_MAN, &cAudioManager::GetCasualMaleYoungTalkSfx },
+};
+
+static const tVoiceForModels aVoicesForModels[] = {
+	{ MI_MALE03, &cAudioManager::GetBlackProjectMaleTalkSfx },
+	{ MI_P_MAN1, &cAudioManager::GetBlackProjectMaleTalkSfx },
+	{ MI_P_MAN2, &cAudioManager::GetBlackProjectMaleTalkSfx },
+	{ MI_B_MAN1, &cAudioManager::GetBusinessMaleYoungTalkSfx },
+	{ MI_B_MAN3, &cAudioManager::GetBusinessMaleYoungTalkSfx },
+	{ MI_B_WOM1, &cAudioManager::GetWhiteBusinessFemaleTalkSfx },
+	{ MI_B_WOM2, &cAudioManager::GetWhiteBusinessFemaleTalkSfx },
+	{ MI_FAN_MAN1, &cAudioManager::GetFanMaleTalkSfx },
+	{ MI_FAN_MAN2, &cAudioManager::GetFanMaleTalkSfx },
+	{ MI_SHOPPER1, &cAudioManager::GetShopperFemaleTalkSfx },
+	{ MI_SHOPPER2, &cAudioManager::GetShopperFemaleTalkSfx },
+	{ MI_SHOPPER3, &cAudioManager::GetShopperFemaleTalkSfx },
+};
+
 int32
 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 {
 	if (ped->IsPlayer())
 		return GetPlayerTalkSfx(sound);
 
+	for (const tVoiceOfModel &voice : aVoicesOfModels)
+		if (voice.model == ped->GetModelIndex())
+			return (this->*voice.getSfx)(sound);
+
+	for (const tVoiceForModels &variant : aVoicesForModels)
+		if (variant.model == ped->GetModelIndex())
+			return (this->*variant.getSfx)(sound, ped->GetModelIndex());
+
 	switch (ped->GetModelIndex()) {
-	case MI_COP:
-		return GetCopTalkSfx(sound);
-	case MI_SWAT:
-		return GetSwatTalkSfx(sound);
-	case MI_FBI:
-		return GetFBITalkSfx(sound);
-	case MI_ARMY:
-		return GetArmyTalkSfx(sound);
-	case MI_MEDIC:
-		return GetMedicTalkSfx(sound);
-	case MI_FIREMAN:
-		return GetFiremanTalkSfx(sound);
-	case MI_MALE01:
-		return GetNormalMaleTalkSfx(sound);
-	case MI_TAXI_D:
-		return GetAsianTaxiDriverTalkSfx(sound);
-	case MI_PIMP:
-		return GetPimpTalkSfx(sound);
-	case MI_GANG01:
-	case MI_GANG02:
-		return GetMafiaTalkSfx(sound);
-	case MI_GANG03:
-	case MI_GANG04:
-		return GetTriadTalkSfx(sound);
-	case MI_GANG05:
-	case MI_GANG06:
-		return GetDiabloTalkSfx(sound);
-	case MI_GANG07:
-	case MI_GANG08:
-		return GetYakuzaTalkSfx(sound);
-	case MI_GANG09:
-	case MI_GANG10:
-		return GetYardieTalkSfx(sound);
-	case MI_GANG11:
-	case MI_GANG12:
-		return GetColumbianTalkSfx(sound);
-	case MI_GANG13:
-	case MI_GANG14:
-		return GetHoodTalkSfx(sound);
-	case MI_CRIMINAL01:
-		return GetBlackCriminalTalkSfx(sound);
-	case MI_CRIMINAL02:
-		return GetWhiteCriminalTalkSfx(sound);
 	case MI_SPECIAL01:
 	case MI_SPECIAL02:
 	case MI_SPECIAL03:
 	case MI_SPECIAL04:
 		return GetSpecialCharacterTalkSfx(ped->GetModelIndex(), sound);
-	case MI_MALE02:
-		return GetCasualMaleOldTalkSfx(sound);
-	case MI_MALE03:
-	case MI_P_MAN1:
-	case MI_P_MAN2:
-		return GetBlackProjectMaleTalkSfx(sound, ped->GetModelIndex());
-	case MI_FATMALE01:
-		return GetWhiteFatMaleTalkSfx(sound);
-	case MI_FATMALE02:
-		return GetBlackFatMaleTalkSfx(sound);
-	case MI_FEMALE01:
-		return GetBlackCasualFemaleTalkSfx(sound);
-	case MI_FEMALE02:
-	case MI_CAS_WOM:
-		return GetWhiteCasualFemaleTalkSfx(sound);
-	case MI_FEMALE03:
-		return GetFemaleNo3TalkSfx(sound);
-	case MI_FATFEMALE01:
-		return GetBlackFatFemaleTalkSfx(sound);
-	case MI_FATFEMALE02:
-		return GetWhiteFatFemaleTalkSfx(sound);
-	case MI_PROSTITUTE:
-		return GetBlackFemaleProstituteTalkSfx(sound);
-	case MI_PROSTITUTE2:
-		return GetWhiteFemaleProstituteTalkSfx(sound);
-	case MI_P_WOM1:
-		return GetBlackProjectFemaleOldTalkSfx(sound);
-	case MI_P_WOM2:
-		return GetBlackProjectFemaleYoungTalkSfx(sound);
-	case MI_CT_MAN1:
-		return GetChinatownMaleOldTalkSfx(sound);
-	case MI_CT_MAN2:
-		return GetChinatownMaleYoungTalkSfx(sound);
-	case MI_CT_WOM1:
-		return GetChinatownFemaleOldTalkSfx(sound);
-	case MI_CT_WOM2:
-		return GetChinatownFemaleYoungTalkSfx(sound);
-	case MI_LI_MAN1:
-	case MI_LI_MAN2:
-		return GetLittleItalyMaleTalkSfx(sound);
-	case MI_LI_WOM1:
-		return GetLittleItalyFemaleOldTalkSfx(sound);
-	case MI_LI_WOM2:
-		return GetLittleItalyFemaleYoungTalkSfx(sound);
-	case MI_DOCKER1:
-		return GetWhiteDockerMaleTalkSfx(sound);
-	case MI_DOCKER2:
-		return GetBlackDockerMaleTalkSfx(sound);
-	case MI_SCUM_MAN:
-		return GetScumMaleTalkSfx(sound);
-	case MI_SCUM_WOM:
-		return GetScumFemaleTalkSfx(sound);
-	case MI_WORKER1:
-		return GetWhiteWorkerMaleTalkSfx(sound);
-	case MI_WORKER2:
-		return GetBlackWorkerMaleTalkSfx(sound);
-	case MI_B_MAN1:
-	case MI_B_MAN3:
-		return GetBusinessMaleYoungTalkSfx(sound, ped->GetModelIndex());
-	case MI_B_MAN2:
-		return GetBusinessMaleOldTalkSfx(sound);
-	case MI_B_WOM1:
-	case MI_B_WOM2:
-		return GetWhiteBusinessFemaleTalkSfx(sound, ped->GetModelIndex());
-	case MI_B_WOM3:
-		return GetBlackBusinessFemaleTalkSfx(sound);
-	case MI_MOD_MAN:
-		return GetSupermodelMaleTalkSfx(sound);
-	case MI_MOD_WOM:
-		return GetSupermodelFemaleTalkSfx(sound);
-	case MI_ST_MAN:
-		return GetStewardMaleTalkSfx(sound);
-	case MI_ST_WOM:
-		return GetStewardFemaleTalkSfx(sound);
-	case MI_FAN_MAN1:
-	case MI_FAN_MAN2:
-		return GetFanMaleTalkSfx(sound, ped->GetModelIndex());
-	case MI_FAN_WOM:
-		return GetFanFemaleTalkSfx(sound);
-	case MI_HOS_MAN:
-		return GetHospitalMaleTalkSfx(sound);
-	case MI_HOS_WOM:
-		return GetHospitalFemaleTalkSfx(sound);
-	case MI_CONST1:
-		return GetWhiteConstructionWorkerTalkSfx(sound);
-	case MI_CONST2:
-		return GetBlackConstructionWorkerTalkSfx(sound);
-	case MI_SHOPPER1:
-	case MI_SHOPPER2:
-	case MI_SHOPPER3:
-		return GetShopperFemaleTalkSfx(sound, ped->GetModelIndex());
-	case MI_STUD_MAN:
-		return GetStudentMaleTalkSfx(sound);
-	case MI_STUD_WOM:
-		return GetStudentFemaleTalkSfx(sound);
-	case MI_CAS_MAN:
-		return GetCasualMaleYoungTalkSfx(sound);
 	default:
 		return GetGenericMaleTalkSfx(sound);
 	}

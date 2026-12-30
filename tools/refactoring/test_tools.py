@@ -1079,6 +1079,16 @@ class Series(unittest.TestCase):
         self.assertEqual(series.scores_of(series.in_words([8.25, 10.0])), [8.25, 10.0])
         self.assertEqual(series.in_words(8.25), "8.25")
 
+    def test_a_second_folder_counts_from_its_own_number(self):
+        rows = [{"id": "win-007", "result": "kept"}, {"id": "win-009", "result": "undone"}]
+        for start, first in ((None, "win-010"), ("5", "win-010"), ("10", "win-010"), ("200", "win-200")):
+            with mock.patch.dict(os.environ, {series.NUMBERS_FROM: start} if start else {}), mock.patch.object(series, "load", lambda: rows), \
+                    mock.patch.object(series, "save"), mock.patch.object(series, "commit"), mock.patch.object(guard, "git", lambda *a: "0" * 40), \
+                    mock.patch.object(machine, "LANE", "win"):
+                if not start:
+                    os.environ.pop(series.NUMBERS_FROM, None)
+                self.assertEqual(first, series.do_open("src/core/Cam.cpp", "smell Many", 8.0)["id"])
+
     def test_the_files_of_a_copied_helper(self):
         text = {"a": Copied.A, "b": Copied.B, "c": "int x;\n"}.get
         ask = lambda name, files: series.not_all_copies(name, files, [["a", "b", "c"]], text)  # noqa: E731
@@ -1746,6 +1756,21 @@ class CallOrder(unittest.TestCase):
             self.assertEqual(why(good.replace(first, first + b)), "", b)
         handed = "int Do(int (*fn)(int))\n{\n\treturn fn(1);\n}\n"
         self.assertTrue(callorder.effects_of({"src/a.cpp": handed}).of("", "Do", "src/a.cpp")[0])
+
+    def test_a_vector_that_a_function_keeps(self):
+        """FindPlayerSpeed() gives one with zeros while a replay runs. Reading it twice is harmless, writing it is not."""
+        import callorder
+        head = "struct CVector { float x, y; CVector(float a, float b) { x = a; y = b; } void Normalise(void) { x = 1.0f; } };\nCVector gSpeed;\nint gN;\nvoid Turn(CVector &v)\n{\n\tv.x = 2.0f;\n}\n"
+        good = "const CVector &Speed(void)\n{\n\tstatic CVector none(0.0f, -1.0f);\n\tif(gN) return none;\n\treturn gSpeed;\n}\n"
+
+        def why(text):
+            return callorder.effects_of({"src/a.cpp": head + text}).clash(("", "Speed"), ("", "Speed"), "src/a.cpp")
+        self.assertEqual(why(good), "")
+        for a, b in (("if(gN)", "none.x = gN; if(gN)"), ("if(gN)", "none = gSpeed; if(gN)"), ("if(gN)", "none.Normalise(); if(gN)"), ("if(gN)", "Turn(none); if(gN)"),
+                     ("if(gN)", "none.x += 1.0f; if(gN)"), ("if(gN)", "CVector *p = &none; p->x = 3.0f; if(gN)"), ("if(gN)", "none(1); if(gN)"),
+                     ("none(0.0f, -1.0f)", "none(Next(), 0.0f)"), ("none(0.0f, -1.0f)", "none(gN++, 0.0f)"), ("static CVector none", "static CThing none")):
+            self.assertEqual(good.count(a), 1)
+            self.assertTrue(why(good.replace(a, b)), b)
 
     def judge(self, before, after, text=None, names=("F",), function="F"):
         import callorder as c
@@ -4170,7 +4195,7 @@ C::Order(void)
         # a struct that was there and changed
         self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
         for body, fine in (("float x, y;", True), ("float x, y; Box(float a, float b) : x(a), y(b) { }", True), ("float x, y; Box(float a, float b) : x(a), y(-b) { }", False),
-                           ("float x, y; Box(float a, float b) : x(a), y(b) { Go(); }", False), ("float x, y; ~Box() { }", False), ("CPed p, q;", False)):
+                           ("float x, y; Box(float a, float b) : x(a), y(b) { Go(); }", False), ("float x, y; ~Box() { }", False), ("CPed p, q;", False), ("bool8 lost; float x;", True), ("bool9 lost;", False)):
             said = replayed.outside(old, replayed.without_plain_structs(old, "struct Box\n{\n\t%s\n};\n" % body + old, lambda n: False))
             self.assertEqual(said is None, fine, (body, said))
 
@@ -5941,6 +5966,10 @@ class ArgumentStructs(unittest.TestCase):
         for kind, value in (("float", "5"), ("float", "0.1"), ("float", "n"), ("float", "y"), ("float", "SIZE"), ("double", "0.5f"), ("double", "x"), ("uint32", "5"),
                             ("uint32", "n"), ("int64", "n"), ("int32", "5u"), ("int32", "0.5"), ("float", "x*n"), ("CVector", "x")):
             self.assertFalse(fields.keeps(kind, value, seen), (kind, value))
+        seen = "void f(float step)\n{\n\tCVector dir = a - b;\n\tCVector p = o + i*step*dir;\n\tCVector q = o + i/8.0f*dir;\n%s}\n"
+        self.assertTrue(fields.keeps("CVector", "dir", seen % ""))  # a product declares nothing
+        for more in ("\tfloat *dir;\n", "\tfloat dir = 0.0f;\n", "\tuse(1, float *dir);\n", "\tif(x) step *dir;\n"):
+            self.assertFalse(fields.keeps("CVector", "dir", seen % more), more)
 
     def test_an_enum_is_a_plain_field(self):
         import replayed
@@ -6890,6 +6919,42 @@ CAutomobile::PreRender(void)
                           ("the wrong object", step(body=lambda t: t.replace("car->GetKind()", "other->GetKind()"))), ("no object", step(body=lambda t: t.replace("car->GetKind()", "GetKind()").replace("(uintptr)car", "(uintptr)n"))),
                           ("a parameter that changes", step(body=lambda t: t.replace("Flash();", "n++;")))):
             self.assertFalse(self.lines(new, old=old, then=old, function="ShowSiren"), what)
+
+    def test_an_address_in_a_call(self):
+        """`curNode` of GenerateOneEmergencyServicesCar: its address goes into the call that sets it, and nowhere else."""
+        import unset
+        for body in ("Find(&a);", "if(paths.Find({ x, &a, 5 }, { &b, &a }, false)) Go(a);", "while(x && y < 5){ if(P.F({ 1 }, { &s, &a })) C(s); }"):
+            self.assertFalse(unset.has_another_name("{ int a; %s }" % body, "a"), body)
+        for body in ("int *p = &a;", "int &r = a;", "Place p = { &a, 5 };", "Place p(&a);", "const Place p(x, &a);", "if(x) Place p(&a);", "Place p { &a };", "p = &a;", "x.p = &a;", "q[0] = { &a };",
+                     "int *p = Find(&a);", "p = Find({ &a });", "return Find(&a);", "Find(&a + 1);", "Find(b, (int*)&a);", "auto p = new Place(&a);", "p = b ? &a : 0;", "Place p = Place(&a);"):
+            self.assertTrue(unset.has_another_name("{ int a; %s }" % body, "a"), body)
+        old = """bool
+CGen::Park(void)
+{
+	bool created = false;
+	int node;
+	while(!created && m_tries++ < 5)
+		if(Find({ 1, m_x }, { &m_place, &node }))
+			created = true;
+	if(!created)
+		return false;
+	Place(node);
+	float z = 0.0f;
+	if(Look(z))
+		z += 1.0f;
+	Put(z);
+	return true;
+}
+"""
+        moved = "\tfloat z = 0.0f;\n\tif(Look(z))\n\t\tz += 1.0f;\n"
+        def go(old, change=lambda t: t):  # noqa: E306
+            new = "static float\nFindZ(void)\n{\n%s\treturn z;\n}\n\n" % moved + change(old.replace(moved, "\tfloat z = FindZ();\n"))
+            return self.lines(new, listed=("node",), then=old, old=old, warned=("node",), row="CGen::Park", function="CGen::Park")
+        self.assertTrue(go(old))
+        # that `created` means what it meant is the question of logic.py
+        self.assertFalse(go(old, lambda t: t.replace("{ &m_place, &node }", "{ &node, &m_place }")))
+        self.assertFalse(go(old, lambda t: t.replace("if(!created)", "if(m_tries >= 9)")))
+        self.assertFalse(go(old.replace("\tint node;\n", "\tint node;\n\tint *also = &node;\n")))
 
     FIGHT = """bool
 CPed::Strike(CVector &node)

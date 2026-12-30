@@ -28,7 +28,7 @@ void CRadar::DrawRadarSprite(uint16 sprite, float x, float y, uint8 alpha)
 	RadarSprites[sprite]->Draw(CRect(x - SCREEN_SCALE_X(8.0f), y - SCREEN_SCALE_Y(8.0f), x + SCREEN_SCALE_X(8.0f), y + SCREEN_SCALE_Y(8.0f)), CRGBA(255, 255, 255, alpha));
 }
 
-void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float angle, int32 alpha)
+void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, const CVector2D &position, float angle, int32 alpha)
 {
 	CVector curPosn[4];
 	const float sizeX = SCREEN_SCALE_X(8.0f);
@@ -37,8 +37,8 @@ void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float 
 
 	for (uint32 i = 0; i < 4; i++) {
 		const float cornerAngle = i * HALFPI + correctedAngle;
-		curPosn[i].x = x + (0.0f * Cos(cornerAngle) + 1.0f * Sin(cornerAngle)) * sizeX;
-		curPosn[i].y = y - (0.0f * Sin(cornerAngle) - 1.0f * Cos(cornerAngle)) * sizeY;
+		curPosn[i].x = position.x + (0.0f * Cos(cornerAngle) + 1.0f * Sin(cornerAngle)) * sizeX;
+		curPosn[i].y = position.y - (0.0f * Sin(cornerAngle) - 1.0f * Cos(cornerAngle)) * sizeY;
 	}
 
 	sprite->Draw(curPosn[3].x, curPosn[3].y, curPosn[2].x, curPosn[2].y, curPosn[0].x, curPosn[0].y, curPosn[1].x, curPosn[1].y, CRGBA(255, 255, 255, alpha));
@@ -204,16 +204,16 @@ IsRadarTraceHidden(void)
 	       ;
 }
 
-void CRadar::ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha)
+void CRadar::ShowRadarTrace(const CVector2D &position, uint32 size, const CTraceColour &colour)
 {
 	if (IsRadarTraceHidden())
 		return;
 
-	CSprite2d::DrawRect(CRect(x - SCREEN_SCALE_X(size + 1.0f), y - SCREEN_SCALE_Y(size + 1.0f), SCREEN_SCALE_X(size + 1.0f) + x, SCREEN_SCALE_Y(size + 1.0f) + y), CRGBA(0, 0, 0, alpha));
-	CSprite2d::DrawRect(CRect(x - SCREEN_SCALE_X(size), y - SCREEN_SCALE_Y(size), SCREEN_SCALE_X(size) + x, SCREEN_SCALE_Y(size) + y), CRGBA(red, green, blue, alpha));
+	CSprite2d::DrawRect(CRect(position.x - SCREEN_SCALE_X(size + 1.0f), position.y - SCREEN_SCALE_Y(size + 1.0f), SCREEN_SCALE_X(size + 1.0f) + position.x, SCREEN_SCALE_Y(size + 1.0f) + position.y), CRGBA(0, 0, 0, colour.alpha));
+	CSprite2d::DrawRect(CRect(position.x - SCREEN_SCALE_X(size), position.y - SCREEN_SCALE_Y(size), SCREEN_SCALE_X(size) + position.x, SCREEN_SCALE_Y(size) + position.y), CRGBA(colour.red, colour.green, colour.blue, colour.alpha));
 }
 
-void CRadar::ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode)
+void CRadar::ShowRadarTraceWithHeight(const CVector2D &position, uint32 size, const CTraceColour &colour, uint8 mode)
 {
 	if (IsRadarTraceHidden())
 		return;
@@ -222,17 +222,17 @@ void CRadar::ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, 
 	{
 	case BLIP_MODE_TRIANGULAR_UP:
 		// size++; // VC does size + 1 for triangles
-		CSprite2d::Draw2DPolygon(x + SCREEN_SCALE_X(size + 3.0f), y + SCREEN_SCALE_Y(size + 2.0f), x - (SCREEN_SCALE_X(size + 3.0f)), y + SCREEN_SCALE_Y(size + 2.0f), x, y - (SCREEN_SCALE_Y(size + 3.0f)), x, y - (SCREEN_SCALE_Y(size + 3.0f)), CRGBA(0, 0, 0, alpha));
-		CSprite2d::Draw2DPolygon(x + SCREEN_SCALE_X(size + 1.0f), y + SCREEN_SCALE_Y(size + 1.0f), x - (SCREEN_SCALE_X(size + 1.0f)), y + SCREEN_SCALE_Y(size + 1.0f), x, y - (SCREEN_SCALE_Y(size + 1.0f)), x, y - (SCREEN_SCALE_Y(size + 1.0f)), CRGBA(red, green, blue, alpha));
+		CSprite2d::Draw2DPolygon(position.x + SCREEN_SCALE_X(size + 3.0f), position.y + SCREEN_SCALE_Y(size + 2.0f), position.x - (SCREEN_SCALE_X(size + 3.0f)), position.y + SCREEN_SCALE_Y(size + 2.0f), position.x, position.y - (SCREEN_SCALE_Y(size + 3.0f)), position.x, position.y - (SCREEN_SCALE_Y(size + 3.0f)), CRGBA(0, 0, 0, colour.alpha));
+		CSprite2d::Draw2DPolygon(position.x + SCREEN_SCALE_X(size + 1.0f), position.y + SCREEN_SCALE_Y(size + 1.0f), position.x - (SCREEN_SCALE_X(size + 1.0f)), position.y + SCREEN_SCALE_Y(size + 1.0f), position.x, position.y - (SCREEN_SCALE_Y(size + 1.0f)), position.x, position.y - (SCREEN_SCALE_Y(size + 1.0f)), CRGBA(colour.red, colour.green, colour.blue, colour.alpha));
 		break;
 	case BLIP_MODE_TRIANGULAR_DOWN:
 		// size++; // VC does size + 1 for triangles
-		CSprite2d::Draw2DPolygon(x, y + SCREEN_SCALE_Y(size + 2.0f), x, y + SCREEN_SCALE_Y(size + 3.0f), x + SCREEN_SCALE_X(size + 3.0f), y - (SCREEN_SCALE_Y(size + 2.0f)), x - (SCREEN_SCALE_X(size + 3.0f)), y - (SCREEN_SCALE_Y(size + 2.0f)), CRGBA(0, 0, 0, alpha));
-		CSprite2d::Draw2DPolygon(x, y + SCREEN_SCALE_Y(size + 1.0f), x, y + SCREEN_SCALE_Y(size + 1.0f), x + SCREEN_SCALE_X(size + 1.0f), y - (SCREEN_SCALE_Y(size + 1.0f)), x - (SCREEN_SCALE_X(size + 1.0f)), y - (SCREEN_SCALE_Y(size + 1.0f)), CRGBA(red, green, blue, alpha));
+		CSprite2d::Draw2DPolygon(position.x, position.y + SCREEN_SCALE_Y(size + 2.0f), position.x, position.y + SCREEN_SCALE_Y(size + 3.0f), position.x + SCREEN_SCALE_X(size + 3.0f), position.y - (SCREEN_SCALE_Y(size + 2.0f)), position.x - (SCREEN_SCALE_X(size + 3.0f)), position.y - (SCREEN_SCALE_Y(size + 2.0f)), CRGBA(0, 0, 0, colour.alpha));
+		CSprite2d::Draw2DPolygon(position.x, position.y + SCREEN_SCALE_Y(size + 1.0f), position.x, position.y + SCREEN_SCALE_Y(size + 1.0f), position.x + SCREEN_SCALE_X(size + 1.0f), position.y - (SCREEN_SCALE_Y(size + 1.0f)), position.x - (SCREEN_SCALE_X(size + 1.0f)), position.y - (SCREEN_SCALE_Y(size + 1.0f)), CRGBA(colour.red, colour.green, colour.blue, colour.alpha));
 		break;
 	case BLIP_MODE_SQUARE:
-		CSprite2d::DrawRect(CRect(x - SCREEN_SCALE_X(size + 1.0f), y - SCREEN_SCALE_Y(size + 1.0f), SCREEN_SCALE_X(size + 1.0f) + x, SCREEN_SCALE_Y(size + 1.0f) + y), CRGBA(0, 0, 0, alpha));
-		CSprite2d::DrawRect(CRect(x - SCREEN_SCALE_X(size), y - SCREEN_SCALE_Y(size), SCREEN_SCALE_X(size) + x, SCREEN_SCALE_Y(size) + y), CRGBA(red, green, blue, alpha));
+		CSprite2d::DrawRect(CRect(position.x - SCREEN_SCALE_X(size + 1.0f), position.y - SCREEN_SCALE_Y(size + 1.0f), SCREEN_SCALE_X(size + 1.0f) + position.x, SCREEN_SCALE_Y(size + 1.0f) + position.y), CRGBA(0, 0, 0, colour.alpha));
+		CSprite2d::DrawRect(CRect(position.x - SCREEN_SCALE_X(size), position.y - SCREEN_SCALE_Y(size), SCREEN_SCALE_X(size) + position.x, SCREEN_SCALE_Y(size) + position.y), CRGBA(colour.red, colour.green, colour.blue, colour.alpha));
 		break;
 	}
 }

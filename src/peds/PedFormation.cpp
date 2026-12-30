@@ -25,23 +25,31 @@
 #include "Zones.h"
 #include "Cranes.h"
 
+struct tKnownFormation
+{
+	eFormation formation;
+};
+
+static const tKnownFormation aKnownFormations[] = {
+	{ FORMATION_REAR },
+	{ FORMATION_REAR_LEFT },
+	{ FORMATION_REAR_RIGHT },
+	{ FORMATION_FRONT_LEFT },
+	{ FORMATION_FRONT_RIGHT },
+	{ FORMATION_LEFT },
+	{ FORMATION_RIGHT },
+	{ FORMATION_FRONT },
+};
+
 static void
 CheckFormation(CPed *ped)
 {
-	switch (ped->m_pedFormation) {
-		case FORMATION_REAR:
-		case FORMATION_REAR_LEFT:
-		case FORMATION_REAR_RIGHT:
-		case FORMATION_FRONT_LEFT:
-		case FORMATION_FRONT_RIGHT:
-		case FORMATION_LEFT:
-		case FORMATION_RIGHT:
-		case FORMATION_FRONT:
-			break;
-		default:
-			Error("Unknown formation type, PedAI.cpp");
-			break;
+	for (const tKnownFormation &known : aKnownFormations) {
+		if (known.formation == ped->m_pedFormation)
+			return;
 	}
+
+	Error("Unknown formation type, PedAI.cpp");
 }
 
 void
@@ -54,38 +62,35 @@ CPed::SetFormation(eFormation type)
 	m_pedFormation = type;
 }
 
+struct tFormationOffset
+{
+	eFormation formation;
+	float x;
+	float y;
+};
+
+static const tFormationOffset aFormationOffsets[] = {
+	{ FORMATION_REAR, 0.0f, -1.5f },
+	{ FORMATION_REAR_LEFT, -1.5f, -1.5f },
+	{ FORMATION_REAR_RIGHT, 1.5f, -1.5f },
+	{ FORMATION_FRONT_LEFT, -1.5f, 1.5f },
+	{ FORMATION_FRONT_RIGHT, 1.5f, 1.5f },
+	{ FORMATION_LEFT, -1.5f, 0.0f },
+	{ FORMATION_RIGHT, 1.5f, 0.0f },
+	{ FORMATION_FRONT, 0.0f, 1.5f },
+};
+
 static void
 ChooseFormationOffset(CPed *ped, CVector &formationOffset)
 {
-	switch (ped->m_pedFormation) {
-		case FORMATION_REAR:
-			formationOffset = CVector(0.0f, -1.5f, 0.0f);
-			break;
-		case FORMATION_REAR_LEFT:
-			formationOffset = CVector(-1.5f, -1.5f, 0.0f);
-			break;
-		case FORMATION_REAR_RIGHT:
-			formationOffset = CVector(1.5f, -1.5f, 0.0f);
-			break;
-		case FORMATION_FRONT_LEFT:
-			formationOffset = CVector(-1.5f, 1.5f, 0.0f);
-			break;
-		case FORMATION_FRONT_RIGHT:
-			formationOffset = CVector(1.5f, 1.5f, 0.0f);
-			break;
-		case FORMATION_LEFT:
-			formationOffset = CVector(-1.5f, 0.0f, 0.0f);
-			break;
-		case FORMATION_RIGHT:
-			formationOffset = CVector(1.5f, 0.0f, 0.0f);
-			break;
-		case FORMATION_FRONT:
-			formationOffset = CVector(0.0f, 1.5f, 0.0f);
-			break;
-		default:
-			formationOffset = CVector(0.0f, 0.0f, 0.0f);
-			break;
+	for (const tFormationOffset &offset : aFormationOffsets) {
+		if (offset.formation == ped->m_pedFormation) {
+			formationOffset = CVector(offset.x, offset.y, 0.0f);
+			return;
+		}
 	}
+
+	formationOffset = CVector(0.0f, 0.0f, 0.0f);
 }
 
 CVector

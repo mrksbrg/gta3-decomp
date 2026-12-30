@@ -262,7 +262,7 @@ def new_reads(was, part, whole):
     around = " ".join(was.before + ["|"] + was.after)
     if "->" in t and " ".join(t[:len(t) - t[::-1].index("->")]) not in around:
         raise Refused("%s is now read for every input, and nothing else in the function uses that pointer" % was.target)
-    if len(t) == 1 and re.search(r"(?:^|[;{}] )(?:\w+ )+(?:\* )*%s ;" % re.escape(was.target), " ".join(whole)):
+    if len(t) == 1 and re.search(r"(?:^|[;{}] )(?!return )(?:\w+ )+(?:\* )*%s ;" % re.escape(was.target), " ".join(whole)):
         raise Refused("%s may be unset, and the new code reads it" % was.target)
 
 

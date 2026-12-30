@@ -247,6 +247,16 @@ class Private(unittest.TestCase):
             with self.subTest(more):
                 self.assertEqual(self.private(self.HEAD, user, more), set())
 
+    def test_one_block_with_two_heads(self):
+        both = "#ifdef FIX_BUGS\n\tfor(int i = 0; i < 3; i++){\n#else\n\tfor(int i = 0; i < 4; i++){\n#endif\n"
+        head = "\tfor(int i = 0; i < 4; i++){\n"
+        seen = taken.seen_as(OLD.replace(head, both))
+        self.assertEqual((len(seen), seen.count("{"), seen.count("}")), (len(OLD.replace(head, both)), 2, 2))
+        twin = "\nvoid\nOther(void)\n{\n" + both + "\t\tGo(i);\n\t}\n}\n"
+        self.assertEqual(taken.problems("R", {F: (OLD + twin, NEW + twin)}), taken.problems("R", {F: (OLD, NEW)}))
+        self.assertEqual(taken.both_apart({F: (OLD + twin, NEW + twin)})[1], {})
+        self.assertIn("motion__way", taken.both_apart({F: (OLD + twin, NEW + twin)})[0][F][1])
+
 
 if __name__ == "__main__":
     unittest.main()

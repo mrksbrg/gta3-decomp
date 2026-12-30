@@ -3,11 +3,15 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import argmap  # noqa: E402
 import callorder  # noqa: E402
+import early  # noqa: E402
+import guard  # noqa: E402
 import replayed  # noqa: E402
+import unset  # noqa: E402
 
 OLD = """#include "a.h"
 
@@ -305,6 +309,19 @@ class Arguments(unittest.TestCase):
         self.assertTrue(stays(said("`mi`"), new.replace("Go(mi)", "Go(mi, 0)")))
         self.assertTrue(stays(said("`mi`"), new.replace("g_y), k", "g_y), mi"), old.replace("g_y, k", "g_y, mi")))
 
+    def test_a_checked_variable_of_the_function_that_gets_the_struct(self):
+        old = "static void\nQuad(float x, float y)\n{\n\tint mi;\n\tif(m_a)\n\t\tmi = 1;\n\tGo(x, y, mi);\n}\n\nvoid\nF(void)\n{\n\tQuad(g_x, g_y);\n}\n"
+        new = old.replace("float x, float y", "const CVector2D &p").replace("Go(x, y", "Go(p.x, p.y").replace("g_x, g_y", "CVector2D(g_x, g_y)")
+        said = "src/a.cpp Quad: `mi` may be read before it is set, so it needs identical code"
+        stays = lambda o: argmap.without_unset([said], {"src/a.cpp": o}, {"src/a.cpp": new})[0]  # noqa: E731
+        self.assertEqual([said], stays(old))
+        row = dict(file="src/a.cpp", function="Quad", variable="mi", commit="0" * 40, reason="read", scope="")
+        with mock.patch.object(unset, "list_of_checked", lambda: [row]), mock.patch.object(guard, "git", lambda *a: old):
+            self.assertEqual([], stays(old))
+            self.assertEqual([said], stays(old.replace("if(m_a)", "if(m_b)")))  # no longer what was read
+            row["variable"] = "k"
+            self.assertEqual([said], stays(old))
+
     def test_the_address_of_a_variable_that_may_be_unset(self):
         old = "static bool\nPick(float x, float y, int *n)\n{\n\treturn Go(x, y, n);\n}\n\nvoid\nF(void)\n{\n\tint mi;\n\tif(Pick(g_x, g_y, &mi))\n\t\tGo(mi);\n}\n"
         new = old.replace("float x, float y", "const CVector2D &p").replace("Go(x, y", "Go(p.x, p.y").replace("g_x, g_y", "CVector2D(g_x, g_y)")
@@ -365,6 +382,18 @@ class Arguments(unittest.TestCase):
         self.refused(NEW + "#define Q Quad(1)\n", "macro", old=OLD + "#define Q Quad(1)\n")
         self.refused(NEW.replace("bool on)", "bool on = true)"), "", old=OLD.replace("bool on)", "bool on = true)"))
 
+
+class Addresses(unittest.TestCase):
+    """early.py: what a value depends on that something can change before its use"""
+
+    def test_the_address_of_a_variable(self):
+        types = {"a#1": "CVector", "p#1": "CVector *", "n#1": "int"}
+        reads = lambda words, refs=frozenset(): early.reads(words.split(), types, refs, frozenset())  # noqa: E731
+        for words in ("& a#1", "{ & a#1 , & n#1 }", "( & a#1 )"):
+            self.assertEqual((False, set(), set()), reads(words), words)
+            self.assertEqual((False, set(), set()), reads(words, {"a#1"}), words)
+        for words, names in (("a#1", {"a#1"}), ("{ & a#1 , n#1 }", {"n#1"}), ("n#1 & a#1", {"n#1", "a#1"}), ("& a#1 . x", {"a#1"}), ("& p#1 [ n#1 ]", {"p#1", "n#1"}), ("( n#1 ) & a#1", {"n#1", "a#1"})):
+            self.assertEqual(names, reads(words)[1], words)
 
 if __name__ == "__main__":
     unittest.main()

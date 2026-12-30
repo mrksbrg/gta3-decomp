@@ -405,6 +405,23 @@ HitOtherWithShotgun(CWeapon *weapon, CWeaponInfo *info, const ShotgunHit &hit, c
 	}
 }
 
+static void
+HitWithShotgun(CWeapon *weapon, CWeaponInfo *info, const ShotgunHit &hit, const CVector2D &shootRot)
+{
+	if ( hit.victim->IsPed() )
+	{
+		CPed *victimPed = (CPed *)hit.victim;
+		if ( IsHitByShotgun(hit.shooter, victimPed, *hit.point, hit.victim) )
+		{
+			HurtPedWithShotgun(weapon, victimPed, info, hit);
+		}
+	}
+	else
+	{
+		HitOtherWithShotgun(weapon, info, hit, shootRot);
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -466,18 +483,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 		CBulletTraces::AddTrace(fireSource, &point.point);
 
-		if ( victim->IsPed() )
-		{
-			CPed *victimPed = (CPed *)victim;
-			if ( IsHitByShotgun(shooter, victimPed, point, victim) )
-			{
-				HurtPedWithShotgun(this, victimPed, info, { shooter, fireSource, victim, &point });
-			}
-		}
-		else
-		{
-			HitOtherWithShotgun(this, info, { shooter, fireSource, victim, &point }, shootRot);
-		}
+		HitWithShotgun(this, info, { shooter, fireSource, victim, &point }, shootRot);
 
 		PlaySoundOfHit(victim, point);
 	}

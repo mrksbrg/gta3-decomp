@@ -86,8 +86,8 @@ AddLightToWorld(int i, const CVector &dir, float intensity)
 {
 	if(intensity > 0.0f)
 		AddAnExtraDirectionalLight(Scene.world,
-			dir.x, dir.y, dir.z,
-			CPointLights::aLights[i].red*intensity, CPointLights::aLights[i].green*intensity, CPointLights::aLights[i].blue*intensity);
+			{ dir.x, dir.y, dir.z,
+			CPointLights::aLights[i].red*intensity, CPointLights::aLights[i].green*intensity, CPointLights::aLights[i].blue*intensity });
 }
 
 static bool
