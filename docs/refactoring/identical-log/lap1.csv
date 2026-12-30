@@ -2402,3 +2402,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,G,FindSpriteOfPageBefore,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,L,FindSpriteOfPageBefore,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendBackground.cpp:527 is outside functions and no plain declaration: struct tSpriteOfPage

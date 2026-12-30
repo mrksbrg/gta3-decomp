@@ -524,58 +524,55 @@ DrawCurrentPage(CMenuManager *menuManager, eMenuSprites currentSprite)
 	}
 }
 
+struct tSpriteOfPage
+{
+	int32 page;
+	eMenuSprites sprite;
+};
+
+static const tSpriteOfPage aSpritesOfPages[] = {
+	{ MENUPAGE_STATS, MENUSPRITE_MAINMENU },
+	{ MENUPAGE_START_MENU, MENUSPRITE_MAINMENU },
+	{ MENUPAGE_PAUSE_MENU, MENUSPRITE_MAINMENU },
+	{ MENUPAGE_NEW_GAME, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_CHOOSE_LOAD_SLOT, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_CHOOSE_DELETE_SLOT, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_NEW_GAME_RELOAD, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_LOAD_SLOT_CONFIRM, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_DELETE_SLOT_CONFIRM, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_EXIT, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_MULTIPLAYER_MAIN, MENUSPRITE_MULTIPLAYER },
+	{ MENUPAGE_MULTIPLAYER_MAP, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_MULTIPLAYER_FIND_GAME, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_SKIN_SELECT, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_KEYBOARD_CONTROLS, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_MOUSE_CONTROLS, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_MULTIPLAYER_CONNECTION, MENUSPRITE_CONNECTION },
+	{ MENUPAGE_MULTIPLAYER_MODE, MENUSPRITE_CONNECTION },
+	{ MENUPAGE_MULTIPLAYER_CREATE, MENUSPRITE_HOSTGAME },
+	{ MENUPAGE_SKIN_SELECT_OLD, MENUSPRITE_PLAYERSET },
+	{ MENUPAGE_OPTIONS, MENUSPRITE_PLAYERSET },
+};
+
 static void
 FindSpriteOfPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
 {
-	switch (menuManager->m_nPrevScreen) {
-		case MENUPAGE_STATS:
-		case MENUPAGE_START_MENU:
-		case MENUPAGE_PAUSE_MENU:
-			previousSprite = MENUSPRITE_MAINMENU;
-			break;
-		case MENUPAGE_NEW_GAME:
-		case MENUPAGE_CHOOSE_LOAD_SLOT:
-		case MENUPAGE_CHOOSE_DELETE_SLOT:
-		case MENUPAGE_NEW_GAME_RELOAD:
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-		case MENUPAGE_DELETE_SLOT_CONFIRM:
-		case MENUPAGE_EXIT:
-			previousSprite = MENUSPRITE_SINGLEPLAYER;
-			break;
-		case MENUPAGE_MULTIPLAYER_MAIN:
-			previousSprite = MENUSPRITE_MULTIPLAYER;
-			break;
-		case MENUPAGE_MULTIPLAYER_MAP:
-		case MENUPAGE_MULTIPLAYER_FIND_GAME:
-		case MENUPAGE_SKIN_SELECT:
-		case MENUPAGE_KEYBOARD_CONTROLS:
-		case MENUPAGE_MOUSE_CONTROLS:
-			previousSprite = MENUSPRITE_FINDGAME;
-			break;
-		case MENUPAGE_MULTIPLAYER_CONNECTION:
-		case MENUPAGE_MULTIPLAYER_MODE:
-			previousSprite = MENUSPRITE_CONNECTION;
-			break;
-		case MENUPAGE_MULTIPLAYER_CREATE:
-			previousSprite = MENUSPRITE_HOSTGAME;
-			break;
-		case MENUPAGE_SKIN_SELECT_OLD:
-		case MENUPAGE_OPTIONS:
-			previousSprite = MENUSPRITE_PLAYERSET;
-			break;
-		default:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			CCustomScreenLayout *custom = aScreens[menuManager->m_nPrevScreen].layout;
-			if (custom) {
-				previousSprite = custom->sprite;
-				return;
-			}
-			if (!custom)
-#endif
-				previousSprite = MENUSPRITE_MAINMENU;
-			break;
+	for (const tSpriteOfPage &row : aSpritesOfPages) {
+		if (row.page == menuManager->m_nPrevScreen) {
+			previousSprite = row.sprite;
+			return;
+		}
 	}
-	
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	CCustomScreenLayout *custom = aScreens[menuManager->m_nPrevScreen].layout;
+	if (custom) {
+		previousSprite = custom->sprite;
+		return;
+	}
+	if (!custom)
+#endif
+		previousSprite = MENUSPRITE_MAINMENU;
 }
 
 static void
