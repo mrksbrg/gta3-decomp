@@ -467,4 +467,4 @@ mac-465,src/vehicles/Boat.cpp,smell Excess Number of Function Arguments,2026-12-
 mac-466,src/weapons/WeaponProjectile.cpp,smell Excess Number of Function Arguments,2026-12-30 18:52,dee0515426,9.68,1,2026-12-30 18:53,8e0ece9ee1,10.0,kept
 mac-467,src/weapons/WeaponSpread.cpp,smell Excess Number of Function Arguments,2026-12-30 18:53,b274cb47ad,9.68,4,2026-12-30 18:57,27837b26ec,10.0,kept
 mac-468,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 18:57,3c6af977c8,9.44,0,2026-12-30 18:57,31ecb1c573,9.44,undone
-mac-469,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 18:58,4e7ff3e0de,9.68,,,,,open
+mac-469,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 18:58,4e7ff3e0de,9.68,0,2026-12-30 18:58,0547b87846,9.68,undone
