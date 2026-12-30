@@ -305,6 +305,13 @@ SaveSettingsAndDate(uint8 *&buf)
 	WriteDataToBufferPointer(buf, TheCamera.PedZoomIndicator);
 }
 
+static void
+WriteBlock(CMemoryCard *card, int32 file, uint8 *buf, uint32 &totalSize)
+{
+	card->DoClassSaveRoutine(file, work_buff, buf - work_buff);
+	totalSize += buf - work_buff;
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -355,8 +362,7 @@ CMemoryCard::SaveGame(void)
 	
 	SaveScriptsAndPools(buf, reserved, size);
 	
-	DoClassSaveRoutine(file, work_buff, buf - work_buff);
-	totalSize += buf - work_buff;
+	WriteBlock(this, file, buf, totalSize);
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
@@ -366,8 +372,7 @@ CMemoryCard::SaveGame(void)
 	
 	SaveObjectsAndPaths(buf, reserved, size);
 	
-	DoClassSaveRoutine(file, work_buff, buf - work_buff);
-	totalSize += buf - work_buff;
+	WriteBlock(this, file, buf, totalSize);
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
@@ -377,8 +382,7 @@ CMemoryCard::SaveGame(void)
 	
 	SavePeopleAndPlaces(buf, reserved, size);
 	
-	DoClassSaveRoutine(file, work_buff, buf - work_buff);
-	totalSize += buf - work_buff;
+	WriteBlock(this, file, buf, totalSize);
 	
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
