@@ -27,18 +27,6 @@ IsKeyACharacter(CControllerConfigManager *self, const e_ControllerAction &action
 #endif
 
 #ifdef GTA_PC_CONTROLS
-static wchar *
-GetTextOfCharacter(char c, wchar *ActionText)
-{
-	ActionText[0] = CFont::character_code(c);
-	if (ActionText[0] == '\0')
-		ActionText[0] = CFont::character_code('#');
-	ActionText[1] = '\0';
-	return ActionText;
-}
-#endif
-
-#ifdef GTA_PC_CONTROLS
 wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction action, eControllerType type)
 {
 	static wchar ActionText[50];
@@ -57,7 +45,11 @@ wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAc
 			return TheText.Get("FEC_SPC"); // "SPC"
 		else
 		{
-			return GetTextOfCharacter(c, ActionText);
+			ActionText[0] = CFont::character_code(c);
+			if (ActionText[0] == '\0')
+				ActionText[0] = CFont::character_code('#');
+			ActionText[1] = '\0';
+			return ActionText;
 		}
 	}
 	else
