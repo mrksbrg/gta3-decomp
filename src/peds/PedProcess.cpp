@@ -511,6 +511,104 @@ DriveInCar(CPed *ped)
 }
 
 static bool
+SufferHarm(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_ON_FIRE:
+			ped->BurnAndFlee();
+			break;
+		case PED_FALL:
+			ped->Fall();
+			break;
+		case PED_GETUP:
+			ped->SetGetUp();
+			break;
+		case PED_DIE:
+			ped->Die();
+			break;
+		default: break;
+	}
+	return false;
+}
+
+static bool
+TravelInVehicle(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_ENTER_CAR:
+		case PED_CARJACK:
+			break;
+		case PED_ENTER_TRAIN:
+			ped->EnterTrain();
+			break;
+		case PED_EXIT_TRAIN:
+			ped->ExitTrain();
+			break;
+		case PED_DRIVING:
+			return DriveInCar(ped);
+		default:
+			return SufferHarm(ped);
+	}
+	return false;
+}
+
+static bool
+GetAwayOrFight(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_FLEE_POS:
+			CPed::ms_vec2DFleePosition.x = ped->m_fleeFromPosX;
+			CPed::ms_vec2DFleePosition.y = ped->m_fleeFromPosY;
+			ped->Flee();
+			break;
+		case PED_FLEE_ENTITY:
+			ped->FleeFromEntity();
+			break;
+		case PED_ATTACK:
+			ped->Attack();
+			break;
+		case PED_FIGHT:
+			ped->Fight();
+			break;
+		case PED_AIM_GUN:
+			ped->AimAtEntity();
+			break;
+		case PED_HANDS_UP:
+			HoldHandsUp(ped);
+			break;
+		default:
+			return TravelInVehicle(ped);
+	}
+	return false;
+}
+
+static bool
+WalkToGoal(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_WANDER_RANGE:
+			ped->WanderRange();
+			ped->CheckAroundForPossibleCollisions();
+			break;
+		case PED_WANDER_PATH:
+			ped->WanderPath();
+			break;
+		case PED_FOLLOW_PATH:
+			ped->FollowPath();
+			break;
+		case PED_SEEK_CAR:
+			ped->SeekCar();
+			break;
+		case PED_SEEK_IN_BOAT:
+			ped->SeekBoatPosition();
+			break;
+		default:
+			return GetAwayOrFight(ped);
+	}
+	return false;
+}
+
+static bool
 ActInState(CPed *ped)
 {
 	switch (ped->m_nPedState) {
@@ -521,75 +619,17 @@ ActInState(CPed *ped)
 		case PED_LOOK_HEADING:
 			ped->Look();
 			break;
-		case PED_WANDER_RANGE:
-			ped->WanderRange();
-			ped->CheckAroundForPossibleCollisions();
-			break;
-		case PED_WANDER_PATH:
-			ped->WanderPath();
-			break;
-		case PED_ENTER_CAR:
-		case PED_CARJACK:
-			break;
-		case PED_FLEE_POS:
-			CPed::ms_vec2DFleePosition.x = ped->m_fleeFromPosX;
-			CPed::ms_vec2DFleePosition.y = ped->m_fleeFromPosY;
-			ped->Flee();
-			break;
-		case PED_FLEE_ENTITY:
-			ped->FleeFromEntity();
-			break;
-		case PED_FOLLOW_PATH:
-			ped->FollowPath();
-			break;
 		case PED_PAUSE:
 			ped->Pause();
-			break;
-		case PED_ATTACK:
-			ped->Attack();
-			break;
-		case PED_FIGHT:
-			ped->Fight();
 			break;
 		case PED_CHAT:
 			ped->Chat();
 			break;
-		case PED_AIM_GUN:
-			ped->AimAtEntity();
-			break;
-		case PED_SEEK_CAR:
-			ped->SeekCar();
-			break;
-		case PED_SEEK_IN_BOAT:
-			ped->SeekBoatPosition();
-			break;
 		case PED_INVESTIGATE:
 			ped->InvestigateEvent();
 			break;
-		case PED_ON_FIRE:
-			ped->BurnAndFlee();
-			break;
-		case PED_FALL:
-			ped->Fall();
-			break;
-		case PED_GETUP:
-			ped->SetGetUp();
-			break;
-		case PED_ENTER_TRAIN:
-			ped->EnterTrain();
-			break;
-		case PED_EXIT_TRAIN:
-			ped->ExitTrain();
-			break;
-		case PED_DRIVING:
-			return DriveInCar(ped);
-		case PED_DIE:
-			ped->Die();
-			break;
-		case PED_HANDS_UP:
-			HoldHandsUp(ped);
-			break;
-		default: break;
+		default:
+			return WalkToGoal(ped);
 	}
 	return false;
 }
