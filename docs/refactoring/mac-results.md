@@ -1,3 +1,65 @@
+**ALL SCRIPT FILES ARE YOURS NOW** (2026-12-30 14:13, `backlog.csv`), lent by lane lap2, whose laptop has been off since 28 December: every `src/control/Script*.cpp`, `Script.h` and everything split from them. 51 files are below 10, with 95 findings and 52.5 points missing, scored on `campaign/win-74`. All that lane lap2 pushed is in `campaign/win-74`, which you have merged.
+
+- **First Recipe J** (*Command Table*, `PLAYBOOK.md`): 11 files, 29.4 of the points. One step per file, the whole function at once: `python tools/refactoring/draft_commandtable.py FILE` writes a draft. `Script6.cpp` is the biggest one (4.50); where an `#if` begins in one function and ends in the next, the playbook says how the two tables stand. A case that is too long goes first, by Recipe E or C.
+- **Then** W (a `switch` that only gives constants), L (rows with several values) and X (`FindModelForCarPark` in `Script4CarPark.cpp`, if L or W don't fit). For the functions named `...AreaCheckCommand` and `Locate...Command`: E, P and D as usual.
+- **What you can check yourself in J:** `commandtable.py` compares every case word by word for every way to choose the `#if` lines, on any computer. **What you can't:** two random numbers in one expression, whose order only `drawn.py` on Windows reads in the compiled code (search for them, and leave such a case in a function of its own that you don't touch); code under switches that clang doesn't build; and the program that tries W and L with every value, which the round runs. J steps stand as not proven where no game runs all lines.
+- **`Script5Collective*.cpp`** is behind `GTA_SCRIPT_COLLECTIVE`, which no build that is played has: only steps that `step.py` takes there.
+- **If that laptop drew something in the same file** before it went off: a version that passed a round wins, and nothing there is deleted.
+
+| File | Score | What holds it back |
+|---|---|---|
+| `Script6.cpp` | 4.50 | too long; bumpy `ProcessCommands1000To1099` 10; complex `ProcessCommands1000To1099` 236; condition `ProcessCommands1000To1099`; large `ProcessCommands1000To1099` 1037 |
+| `Script3Commands600.cpp` | 7.39 | bumpy `ProcessCommands600To699` 3; complex `ProcessCommands600To699` 102; large `ProcessCommands600To699` 450 |
+| `Script3Commands700.cpp` | 7.42 | complex `ProcessCommands700To799` 106; large `ProcessCommands700To799` 512 |
+| `ScriptCommands0.cpp` | 7.43 | bumpy `ProcessCommands0To99` 2; complex `ProcessCommands0To99` 100; condition `ProcessCommands0To99`; large `ProcessCommands0To99` 409 |
+| `ScriptCommands100.cpp` | 7.44 | complex `ProcessCommands100To199` 105; large `ProcessCommands100To199` 468 |
+| `Script4.cpp` | 7.49 | complex `ProcessCommands800To899` 103; large `ProcessCommands800To899` 457 |
+| `Script4Commands900.cpp` | 7.53 | complex `ProcessCommands900To999` 101; large `ProcessCommands900To999` 483 |
+| `Script3.cpp` | 7.55 | complex `ProcessCommands500To599` 100; large `ProcessCommands500To599` 408 |
+| `Script2Commands400.cpp` | 7.74 | complex `ProcessCommands400To499` 91; large `ProcessCommands400To499` 344 |
+| `Script4CarPark.cpp` | 8.02 | complex `FindModelForCarPark` 69; complex `CreateRandomCarForCarPark` 9; large `FindModelForCarPark` 84 |
+| `Script2.cpp` | 8.04 | complex `ProcessCommands300To399` 77; large `ProcessCommands300To399` 327 |
+| `ScriptCommands200.cpp` | 8.07 | complex `ProcessCommands200To299` 76; large `ProcessCommands200To299` 196 |
+| `Script5CollectiveLocate.cpp` | 8.51 | bumpy `LocateCollectiveCommand` 3; whole file complex; complex `LocateCollectiveCommand` 18; plain numbers |
+| `ScriptDebug.cpp` | 8.64 | whole file complex; complex `LogInput` 19; complex `CollectParameterForDebug` 10 |
+| `Script5CollectiveLocateChar.cpp` | 8.80 | bumpy `LocateCollectiveCharCommand` 2; whole file complex; complex `LocateCollectiveCharCommand` 17 |
+| `Script5CollectiveObjective.cpp` | 9.09 | twins `SetObjectiveForAllPedsInCollective` |
+| `Script5Collective.cpp` | 9.11 | bumpy `CollectiveInAreaCheckCommand` 4; complex `CollectiveInAreaCheckCommand` 27; large `CollectiveInAreaCheckCommand` 77 |
+| `Script5CollectiveLocateCar.cpp` | 9.29 | bumpy `LocateCollectiveCarCommand` 2; complex `LocateCollectiveCarCommand` 20 |
+| `Script5CollectiveLocatePlayer.cpp` | 9.29 | bumpy `LocateCollectivePlayerCommand` 2; complex `LocateCollectivePlayerCommand` 20 |
+| `Script5LocateChar.cpp` | 9.29 | bumpy `LocateCharCommand` 2; complex `LocateCharCommand` 20 |
+| `Script5Locate.cpp` | 9.35 | bumpy `LocatePlayerCommand` 2; complex `LocatePlayerCommand` 18 |
+| `Script5PadState.cpp` | 9.39 | complex `GetPadState` 22 |
+| `Script5AngledArea.cpp` | 9.40 | bumpy `PlayerInAngledAreaCheckCommand` 2; complex `PlayerInAngledAreaCheckCommand` 16; large `PlayerInAngledAreaCheckCommand` 70 |
+| `Script5LocateCharNearChar.cpp` | 9.44 | complex `LocateCharCharCommand` 20 |
+| `Script5AreaChar.cpp` | 9.45 | bumpy `CharInAreaCheckCommand` 2; complex `CharInAreaCheckCommand` 14 |
+| `Script5LocateCarOnly.cpp` | 9.45 | bumpy `LocateCarCommand` 2; complex `LocateCarCommand` 14 |
+| `Script5LocatePlayerNearChar.cpp` | 9.47 | complex `LocatePlayerCharCommand` 19 |
+| `Script5Area.cpp` | 9.48 | bumpy `CarInAreaCheckCommand` 2; complex `CarInAreaCheckCommand` 13 |
+| `Script5AreaPlayer.cpp` | 9.48 | bumpy `PlayerInAreaCheckCommand` 2; complex `PlayerInAreaCheckCommand` 13 |
+| `Script5LocatePlayerNearCar.cpp` | 9.52 | complex `LocatePlayerCarCommand` 17 |
+| `ScriptCoordinates.cpp` | 9.52 | complex `JoinRoadsForMission` 17 |
+| `Script.cpp` | 9.58 | complex `ProcessOneCommand` 15 |
+| `Script.h` | 9.58 | complex `ThisIsAValidRandomPed` 15 |
+| `Script2CharAsPassenger.cpp` | 9.60 | complex `ChooseKindOfServicePed` 14 |
+| `Script5AngledAreaChecks.cpp` | 9.60 | complex `JudgePlayerInAngledAreaCommand` 14 |
+| `Script5AreaCharChecks.cpp` | 9.60 | complex `JudgeCharInAreaCommand` 14 |
+| `Script5AreaChecks.cpp` | 9.60 | complex `JudgePlayerInAreaCommand` 14 |
+| `Script5LocateJudge.cpp` | 9.60 | complex `JudgeLocatePlayerCommand` 14 |
+| `Script5LocateJudgeChar.cpp` | 9.60 | complex `JudgeLocateCharCommand` 14 |
+| `ScriptCommands200Long.cpp` | 9.60 | complex `ChooseKindOfServicePed` 14 |
+| `ScriptCreateChar.cpp` | 9.60 | complex `ChooseModelOfSpecialPed` 14 |
+| `Script5LocateCharNearCar.cpp` | 9.66 | complex `LocateCharCarCommand` 12 |
+| `Script5LocateCharNearObject.cpp` | 9.66 | complex `LocateCharObjectCommand` 12 |
+| `Script2Sound.cpp` | 9.68 | complex `AddOneOffSound` 10 |
+| `Script3Commands700Long.cpp` | 9.68 | complex `FindRandomPedInZone` 11 |
+| `Script4PedsAndCars.cpp` | 9.68 | condition `CreateRandomChar` |
+| `Script5Debug.cpp` | 9.68 | arguments `ScriptDebugLine3D` 8 |
+| `Script5DebugDraw.cpp` | 9.68 | arguments `DrawDebugAngledSquare` 8; arguments `DrawDebugCube` 6; arguments `DrawDebugAngledCube` 10 |
+| `Script5LocateCar.cpp` | 9.68 | complex `LocateSniperBulletCommand` 9 |
+| `ScriptParameters.cpp` | 9.68 | complex `CollectParameters` 11 |
+| `Script5.cpp` | 9.84 | bumpy `UpdateCompareFlag` 2 |
+
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
 **NINE WIDER CHECKS ARE COMING.** The owner allowed them on 2026-12-30 (`what-is-left.md`, the first nine). Each is off until a line here names its commit.

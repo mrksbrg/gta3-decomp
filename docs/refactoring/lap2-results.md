@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:13, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December. Make no new step there. Leave what you have drawn and not pushed where it is, delete and reset nothing: a version that passed a round wins, and the rest is drawn again if it still helps. This lane has no files of its own at the moment; when the laptop runs again, lane win deals new ones.
+
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
 **NINE WIDER CHECKS ARE COMING.** The owner allowed them on 2026-12-30 (`what-is-left.md`, the first nine). Each is off until a line here names its commit.
