@@ -1,10 +1,28 @@
 # Results of the checks of lane lap1
 
+**New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
+
+```sh
+git fetch origin campaign/win-01
+git worktree add --detach ../gta3-original 1aebfd441
+cd ../gta3-original
+git rm -q $(git ls-files src/extras | grep arness)
+git checkout c93c38a80 -- $(git ls-tree -r --name-only c93c38a80 src/extras | grep arness)
+git commit -qm "The original game with the driver of 199 games"
+git rev-parse HEAD:src     # has to be 2b7664af6be53c5e6b4ea367b35c527a639e1409
+git rev-parse HEAD         # the number for BASE on this computer
+```
+
+- 1aebfd441 is on `master`: the unmodified game with the engine-sound fix. c93c38a80 is on `campaign/win-01` and has the driver. If `src` has another number, stop and ask; don't replay.
+- Copy `tools/`, `docs/refactoring/` and the driver from `campaign/win-01` as files. Then put the last number into `docs/refactoring/BASE` in place of 5ba26c10f, on this computer only: **don't commit that line**.
+- Rename the old `baseline` folder (don't delete it), then `python tools/refactoring/gate.py init` builds the new original. All games are recorded again on this computer.
+- Tried on 2026-12-30 up to the number of `src`. The build from it was not tried in this way.
+
 **MOST FILES OF THIS LANE ARE LENT to lane win since 2026-12-29 10:30** (`backlog.csv`), while this computer rests.
 
-- **Yours still, with your unpushed drafts:** `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, and the headers `Frontend.h`, `General.h` and `templates.h`. Lane win does not touch them.
+- **Yours still, with your unpushed drafts:** `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, and the headers `Frontend.h`, `General.h` and `templates.h`. Lane win does not touch them. One slip: 8d71004f5 (round 64) changed `Frontend.h`. `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **Lent:** the other files of this lane, with everything split from them.
-- **Before your next step:** merge the branch of lane win (`campaign/win-63` passed round 63; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`. If you have changed a lent file after all: what has passed a round stays, and your own step is drawn again.
+- **Before your next step:** merge the branch of lane win (`campaign/win-69` passed round 69; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`. If you have changed a lent file after all: what has passed a round stays, and your own step is drawn again.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 
 **YOUR FILES ARE BACK, start here** (2026-12-28 22:00, `backlog.csv`).
@@ -14,6 +32,20 @@
 - **All five new recipes hold for you,** J, W, O, V and R (below), and so does the relaxed rule of 26 December (`playbook.md`, *Not proven*). The four rules of `trial.py` don't.
 - **A small first step:** the unused `CPed *pedWeLook;` at line 534 of `PedWaitState.cpp` can go. The one at line 499 is used.
 - **Batches:** freeze a tip with 60 to 100 steps and push it; lane win plays it. The last one by 05:30. All of the night's steps go into one pull request.
+
+**A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **X:** a `switch` with many cases is split over several functions: some cases stay, and `default:` hands the value on to a new static function with the others. It may be used wherever it raises the score, also where the cases form no group.
+- **How and when not:** `PLAYBOOK.md`, Recipe X. One function per commit. Name the new function after what its cases do, and choose the cases so that this is possible, wherever they allow it. If the cases differ only in constants or in the function they call, a table (W, L, T) is shorter.
+- **What the check (`splitswitch.py`) does not prove:** it compares the cases word for word, but does not run them, and the compiled code is another one than before. Every step plays all test games and counts as not proven where no game runs all changed lines.
+- **Planted faults,** again on the newest tools: 10,593 of 10,651 refused; the other 58 change nothing.
+
+**Recipe L may also hold functions, for every lane** (2026-12-29 19:10, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **New:** a value of a row may be the function that the old case calls, several loops may stand one behind the other, and cases that fit no table stay in a smaller `switch` behind them.
+- **How:** `PLAYBOOK.md`, Recipe L, *With functions*. The check writes `Recipe L (with functions)` into the message of each such step, so that they are easy to find and to undo.
+- **What the check does not prove** is the same as for Recipe L: the statements are compared, not run. Every step plays all test games.
+- **Planted faults,** again on the newest tools: 559 of 559 refused by the comparison of the texts, 6 of 6 by the compiler. Without the Windows compiler, the kind of each function is checked before the round.
 
 **A new recipe is in force for every lane: L, Row Table** (2026-12-29 09:30, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
 

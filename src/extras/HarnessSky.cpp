@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 #include "Heli.h"
 #include "Plane.h"
 
@@ -119,7 +120,7 @@ FindWallForHeli(int32 no, float side, CHeli *heli, CVector &place)
 	for(int32 i = 0; i < 24*6; i++){
 		float angle = (i + no*7) % 24 * (TWOPI/24.0f), dist = 10.0f + i/24*8.0f;
 		CVector pos = gSkyHome + CVector(dist*Cos(angle), dist*Sin(angle), 6.0f);
-		if(CWorld::TestSphereAgainstWorld(pos, 2.0f, heli, true, false, false, false, false, false)){
+		if(TouchesSphere<CWorld>(SphereTest{ pos, 2.0f, heli, true, false, false, false, false, false }, 0)){
 			place = pos - heli->GetRight()*(4.0f*side);
 			return true;
 		}

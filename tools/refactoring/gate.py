@@ -644,11 +644,13 @@ def check_texts(lane, commits):
     bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
     # code that the played build leaves out: this compiler makes nothing of it, before the step and after it
+    slow = each_alone(left_out, [c for c in commits if unproven.rests_on_it(identical.message(c))])  # every #if branch, before and after
     for c in list(commits):
-        why = unplayed.refused(c, identical.message(c))
+        why = slow[c] if c in slow else left_out(c)
         if why:
             bad.append((c, why))
             commits.remove(c)
+    asked = {c for c in slow if c in commits and unplayed.of_commit(c)}  # unproven.py has just taken these
     for c, why in each_alone(trial.of_commit, [c for c in commits if trial.kinds_in(identical.message(c))]).items():
         if why:
             bad.append((c, "trial: " + why))
@@ -697,7 +699,7 @@ def check_texts(lane, commits):
             for c, why in each_alone(unset.of_commit, [c for c in commits if c not in dict(bad)]).items() if why]
     now_bad = dict(bad)
     unshown = each_alone(not_put_back, [c for c in commits if c not in same and c not in now_bad and "\n" + putback.EVIDENCE in identical.message(c)])
-    unfit = each_alone(unproven.refused, [c for c in commits if c not in same and c not in now_bad and unproven.rests_on_it(identical.message(c))])
+    unfit = each_alone(unproven.refused, [c for c in commits if c not in same and c not in now_bad and c not in asked and unproven.rests_on_it(identical.message(c))])
     for c in commits:
         if "\nRecipe: S\n" not in identical.message(c):
             try:
@@ -765,6 +767,10 @@ def each_alone(question, commits):
         return {c: question(c) for c in commits}
     with concurrent.futures.ProcessPoolExecutor(min(6, len(commits))) as pool:
         return dict(zip(commits, pool.map(question, commits)))
+
+
+def left_out(commit):
+    return unplayed.refused(commit, identical.message(commit))
 
 
 def inside_if(commit):

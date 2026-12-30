@@ -8,3 +8,4 @@ date,scenario,seed,difference,again,again_base,repeats,changes
 2026-12-29,18,2,hangs at frame 680,0,,20,7938e275ea
 2026-12-29,135,1,state otherwise at frame 1301 (shadows),0,0,20,61aaa0cd06
 2026-12-29,129,1,state otherwise at frame 1318 (shadows),0,0,20,5b53822d56
+2026-12-30,65,1,state otherwise at frame 32 (markers),0,0,20,ce588b762f
