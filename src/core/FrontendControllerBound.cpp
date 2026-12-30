@@ -337,24 +337,6 @@ PrintMissingBinding(CMenuManager *menu, int8 column, const tMissingBinding &stat
 	}
 }
 
-struct tKeyOfAction
-{
-	int y;
-	int margin;
-	int white;
-	int number;
-};
-
-static void
-PrintKey(CMenuManager *menu, wchar *settingText, const tKeyOfAction &key, int &nextX)
-{
-	if (key.number > 1) {
-		PrintKeySeparator(menu, { key.y, key.margin, key.white }, nextX);
-	}
-	CFont::PrintString(nextX, key.y, settingText);
-	MoveBehindKey(settingText, key.margin, nextX);
-}
-
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -443,7 +425,11 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 			wchar *settingText = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)controllerAction, (eContSetOrder)contSetOrder);
 			if (settingText) {
 				++bindingsForThisOpt;
-				PrintKey(this, settingText, { nextY, bindingMargin, bindingWhite, bindingsForThisOpt }, nextX);
+				if (bindingsForThisOpt > 1) {
+					PrintKeySeparator(this, { nextY, bindingMargin, bindingWhite }, nextX);
+				}
+				CFont::PrintString(nextX, nextY, settingText);
+				MoveBehindKey(settingText, bindingMargin, nextX);
 			}
 		}
 		PrintMissingBinding(this, column, { optionIdx, controllerAction, nextX, nextY, bindingsForThisOpt });
