@@ -194,4 +194,4 @@ win-409,src/core/Frontend_PS2.cpp,function EnterPage,2026-12-30 02:00,5d72f14c0c
 win-410,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-30 02:12,0a64663047,5.77,1,2026-12-30 02:15,82206f566c,5.85,kept
 win-411,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadRightJustDown,2026-12-30 02:15,d243dd50d9,5.85,1,2026-12-30 02:18,967b2fb266,5.94,kept
 win-412,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadUpJustDown,2026-12-30 02:18,1aff7edffc,5.94,1,2026-12-30 02:21,d926de0c9d,6.03,kept
-win-413,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadDownJustDown,2026-12-30 02:22,bf52c86fc0,6.03,,,,,open
+win-413,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadDownJustDown,2026-12-30 02:22,bf52c86fc0,6.03,1,2026-12-30 02:24,347dd3d825,6.11,kept
