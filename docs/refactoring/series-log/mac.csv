@@ -463,4 +463,4 @@ mac-461,src/control/CarCtrlSteerPedals.cpp,smell Primitive Obsession,2026-12-30 
 mac-462,src/weapons/ProjectileInfo.cpp,smell Primitive Obsession,2026-12-30 18:37,1108fcb633,9.68,1,2026-12-30 18:38,dbe7590682,10.0,kept
 mac-463,src/vehicles/CraneMove.cpp,smell Primitive Obsession,2026-12-30 18:38,eaca402473,9.68,4,2026-12-30 18:44,8b6160d3b9,10.0,kept
 mac-464,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 18:44,e034d369e6,9.68,5,2026-12-30 18:51,f144ced581,10.0,kept
-mac-465,src/vehicles/Boat.cpp,smell Excess Number of Function Arguments,2026-12-30 18:51,516cef395c,9.68,,,,,open
+mac-465,src/vehicles/Boat.cpp,smell Excess Number of Function Arguments,2026-12-30 18:51,516cef395c,9.68,0,2026-12-30 18:51,2350d2d540,9.68,undone
