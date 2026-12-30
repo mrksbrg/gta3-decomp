@@ -42,23 +42,36 @@ FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
 	return targetPos;
 }
 
+struct tPathMission
+{
+	uint8 mission;
+};
+
+static const tPathMission aPathMissions[] = {
+	{ MISSION_CRUISE },
+	{ MISSION_RAMPLAYER_FARAWAY },
+	{ MISSION_BLOCKPLAYER_FARAWAY },
+	{ MISSION_GOTOCOORDS },
+	{ MISSION_GOTOCOORDS_ACCURATE },
+	{ MISSION_RAMCAR_FARAWAY },
+	{ MISSION_BLOCKCAR_FARAWAY },
+};
+
 void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, const CarControls &controls)
 {
+	for (const tPathMission &row : aPathMissions) {
+		if (row.mission == pVehicle->AutoPilot.m_nCarMission) {
+			SteerAICarWithPhysicsFollowPath(pVehicle, { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
+			return;
+		}
+	}
+
 	switch (pVehicle->AutoPilot.m_nCarMission) {
 	case MISSION_NONE:
 		*controls.pSwerve = 0.0f;
 		*controls.pAccel = 0.0f;
 		*controls.pBrake = 0.5f;
 		*controls.pHandbrake = true;
-		return;
-	case MISSION_CRUISE:
-	case MISSION_RAMPLAYER_FARAWAY:
-	case MISSION_BLOCKPLAYER_FARAWAY:
-	case MISSION_GOTOCOORDS:
-	case MISSION_GOTOCOORDS_ACCURATE:
-	case MISSION_RAMCAR_FARAWAY:
-	case MISSION_BLOCKCAR_FARAWAY:
-		SteerAICarWithPhysicsFollowPath(pVehicle, { controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake });
 		return;
 	case MISSION_RAMPLAYER_CLOSE:
 	{
