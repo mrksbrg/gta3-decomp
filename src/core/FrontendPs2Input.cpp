@@ -318,16 +318,22 @@ PlaySoundOnSavePages(void)
 }
 
 static void
+PlaySoundOnAudioPage(void)
+{
+	if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
+		;
+	else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
+		;
+	else
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+}
+
+static void
 PlaySoundOfPage(CMenuManager *menu)
 {
 	if ( menu->m_currentPage == PAGE_AUDIO)
 	{
-		if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_1 )
-			;
-		else if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_2 )
-			;
-		else
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		PlaySoundOnAudioPage();
 	}
 	else if ( menu->m_currentPage == PAGE_DISPLAY)
 	{
