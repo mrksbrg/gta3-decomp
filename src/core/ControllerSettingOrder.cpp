@@ -31,6 +31,7 @@ IsOrderUsed(const e_ControllerAction &action, int32 i, CControllerConfigManager 
 }
 #endif
 
+#ifdef GTA_PC_CONTROLS
 struct COrderOfSetting
 {
 	e_ControllerAction action;
@@ -38,7 +39,6 @@ struct COrderOfSetting
 	int32 setorder;
 };
 
-#ifdef GTA_PC_CONTROLS
 static void
 ChooseNextSetting(CControllerConfigManager *self, const COrderOfSetting &setting, bool &init, int32 &conttype)
 {
