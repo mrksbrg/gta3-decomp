@@ -193,6 +193,12 @@ AreGroupsApart(CPathFind *paths, const CPathEnds &ends)
 	return paths->m_pathNodes[ends.startNodeId].group != paths->m_pathNodes[ends.targetNodeId].group;
 }
 
+static bool
+IsPathUnfinished(CPathNode *curNode, CPathNode *targetNode, int16 numNodes, int16 maxNumNodes)
+{
+	return numNodes < maxNumNodes && curNode != targetNode;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -249,7 +255,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 	}
 
 	// Trace back to target and update list of nodes
-	while(*pNumNodes < maxNumNodes && curNode != &m_pathNodes[targetNodeId])
+	while(IsPathUnfinished(curNode, &m_pathNodes[targetNodeId], *pNumNodes, maxNumNodes))
 		StepTowardsTarget(this, curNode, nodes, pNumNodes);
 
 	ResetDistances(numNodesToBeCleared);
