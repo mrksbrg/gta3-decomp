@@ -1,15 +1,20 @@
 #include "common.h"
 #include "eax-util.h"
 
+static bool IsOutOfRange(long value, long min, long max)
+{
+	return value < min || value > max;
+}
+
 static bool AreRoomLevelsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->lRoom < EAXLISTENER_MINROOM) || (lpEAX3LP->lRoom > EAXLISTENER_MAXROOM) )
+	if ( IsOutOfRange(lpEAX3LP->lRoom, EAXLISTENER_MINROOM, EAXLISTENER_MAXROOM) )
 		return false;
 
-	if ( (lpEAX3LP->lRoomHF < EAXLISTENER_MINROOMHF) || (lpEAX3LP->lRoomHF > EAXLISTENER_MAXROOMHF) )
+	if ( IsOutOfRange(lpEAX3LP->lRoomHF, EAXLISTENER_MINROOMHF, EAXLISTENER_MAXROOMHF) )
 		return false;
 
-	if ( (lpEAX3LP->lRoomLF < EAXLISTENER_MINROOMLF) || (lpEAX3LP->lRoomLF > EAXLISTENER_MAXROOMLF) )
+	if ( IsOutOfRange(lpEAX3LP->lRoomLF, EAXLISTENER_MINROOMLF, EAXLISTENER_MAXROOMLF) )
 		return false;
 
 	return true;
