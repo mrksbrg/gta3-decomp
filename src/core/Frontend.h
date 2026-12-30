@@ -794,6 +794,7 @@ public:
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void DrawRadioIcons(const float &nextYToUse);
 	void Draw();
+	void PrintVersionOfMenu(void);
 	void DrawScrollbar();
 	void DrawNameOfPage(float &nextYToUse);
 	bool IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeight);
