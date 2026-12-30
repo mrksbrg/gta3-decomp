@@ -284,6 +284,23 @@ IsOnOptionInUse(int hoverOption)
 		hoverOption == HOVEROPTION_5 || hoverOption == HOVEROPTION_6 || hoverOption == HOVEROPTION_7;
 }
 
+static void
+AdvanceFade(CMenuManager *menu)
+{
+	if (menu->m_nMenuFadeAlpha < 255) {
+		menu->m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
+	} else {
+		// TODO: what is this? waiting mouse?
+		if(menu->field_518 == 4){
+			if(IsOnOptionInUse(menu->m_nHoverOption))
+
+				menu->field_518 = 2;
+			else
+				menu->field_518 = 1;
+		}
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -312,18 +329,7 @@ CMenuManager::DrawFrontEndNormal()
 
 	static float fadeAlpha = 0.0f;
 
-	if (m_nMenuFadeAlpha < 255) {
-		m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
-	} else {
-		// TODO: what is this? waiting mouse?
-		if(field_518 == 4){
-			if(IsOnOptionInUse(m_nHoverOption))
-
-				field_518 = 2;
-			else
-				field_518 = 1;
-		}
-	}
+	AdvanceFade(this);
 
 	m_aFrontEndSprites[currentSprite].Draw(CRect(MENU_X_LEFT_ALIGNED(50.0f), MENU_Y(50.0f), MENU_X_RIGHT_ALIGNED(50.0f), SCREEN_SCALE_FROM_BOTTOM(95.0f)), CRGBA(255, 255, 255, m_nMenuFadeAlpha > 255 ? 255 : m_nMenuFadeAlpha));
 
