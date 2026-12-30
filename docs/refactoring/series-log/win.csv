@@ -256,3 +256,4 @@ win-600,src/control/PickupText.cpp,smell Complex Method,2026-12-30 08:05,afd659e
 win-660,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 10:07,7501c1a77c,8.26,5,2026-12-30 11:03,3db07c851f,9.05,kept
 win-680,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-30 10:10,a7cf581bbf,6.9,3,2026-12-30 10:14,828c42cf8c,7.69,kept
 win-681,src/vehicles/CarDoorAnim.cpp,smell Complex Method,2026-12-30 11:02,13d5cb9b67,8.64,0,2026-12-30 11:03,b15c6f6f10,8.64,undone
+win-700,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 12:44,848703f6f0,9.18,,,,,open
