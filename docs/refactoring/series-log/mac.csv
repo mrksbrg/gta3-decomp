@@ -525,3 +525,4 @@ mac-523,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:20,4595934
 mac-524,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 22:21,55c4ebf213,9.04,0,2026-12-30 22:21,7d2a0956ec,9.04,undone
 mac-525,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:21,b2eccee51a,9.68,0,2026-12-30 22:21,5c78c21e41,9.68,undone
 mac-526,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:22,1040063a3f,9.68,0,2026-12-30 22:22,864398990d,9.68,undone
+mac-527,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:22,1748d9f64e,9.68,,,,,open
