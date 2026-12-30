@@ -405,7 +405,6 @@ HasNotSatDown(CAnimBlendAssociation *sitAssoc)
 	return !sitAssoc || sitAssoc->blendAmount < 1.0f;
 }
 
-// returns true when the ped is to be removed
 static void
 HoldSteeringWheelStraight(CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
 {
@@ -424,6 +423,7 @@ StopLookingBehind(CAnimBlendAssociation *lbAssoc)
 	}
 }
 
+// returns true when the ped is to be removed
 static bool
 DriveInCar(CPed *ped)
 {

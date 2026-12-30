@@ -403,7 +403,6 @@ IsHandledInGame(eEventType type)
 	return type == EVENT_DEAD_PED || type == EVENT_GUNSHOT || type == EVENT_EXPLOSION;
 }
 
-// returns event id, parameter is optional
 static bool
 IsCrimeToReport(const CEvent &event, CPed *victim, int32 victimRef, CPlayerPed *player)
 {
@@ -423,6 +422,7 @@ IsCrimeToReport(const CEvent &event, CPed *victim, int32 victimRef, CPlayerPed *
 	return true;
 }
 
+// returns event id, parameter is optional
 static int
 FindClosestCrime(CPed *ped, CPed *victim)
 {
