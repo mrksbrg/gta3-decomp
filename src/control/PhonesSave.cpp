@@ -55,21 +55,6 @@ LoadEveryPhone(CPhone *phones, uint8 *&buf)
 }
 #endif
 
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-static void
-LoadScriptPhone(CPhoneInfo *phoneInfo, const CPhone &phoneToLoad, int i, bool &ignoreOtherPhones)
-{
-	if (i >= phoneInfo->m_nMax) {
-		assert(0 && "Number of phones used by script exceeds the NUMPHONES or the stored phones in save file. Ignoring some phones");
-		ignoreOtherPhones = true;
-		return;
-	}
-	phoneInfo->SwapPhone(phoneToLoad.m_vecPos.x, phoneToLoad.m_vecPos.y, i);
-
-	TakeOverPhone(phoneInfo->m_aPhones[i], phoneToLoad);
-}
-#endif
-
 void
 CPhoneInfo::Load(uint8 *buf, uint32 size)
 {
@@ -98,7 +83,14 @@ INITSAVEBUF
 			continue;
 
 		if (i < scriptPhonesMax) {
-			LoadScriptPhone(this, phoneToLoad, i, ignoreOtherPhones);
+			if (i >= m_nMax) {
+				assert(0 && "Number of phones used by script exceeds the NUMPHONES or the stored phones in save file. Ignoring some phones");
+				ignoreOtherPhones = true;
+				continue;
+			}
+			SwapPhone(phoneToLoad.m_vecPos.x, phoneToLoad.m_vecPos.y, i);
+
+			TakeOverPhone(m_aPhones[i], phoneToLoad);
 		} else 
 			ignoreOtherPhones = true;
 	}
