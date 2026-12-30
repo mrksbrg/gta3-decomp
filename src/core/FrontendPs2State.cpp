@@ -64,6 +64,12 @@ SlideUpOrDown(CMenuManager *menu)
 	menu->m_position.y = Y(MENU_SLIDE_Y); // 571.428589f
 }
 
+static bool
+IsOnPageThatSlides(CMenuManager *menu)
+{
+	return menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS || menu->m_currentPage == PAGE_LOAD;
+}
+
 static void
 CloseMenu(CMenuManager *menu)
 {
@@ -77,7 +83,7 @@ CloseMenu(CMenuManager *menu)
 
 	menu->m_nEndPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
 
-	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS || menu->m_currentPage == PAGE_LOAD )
+	if ( IsOnPageThatSlides(menu) )
 	{
 		SlideUpOrDown(menu);
 	}
