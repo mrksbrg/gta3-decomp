@@ -41,7 +41,7 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, con
 			Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pTestVehicle != pVehicle)
-			WeaveForOtherCar(pTestVehicle, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+			WeaveForOtherCar(pTestVehicle, pVehicle, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 	}
 }
 
@@ -56,7 +56,7 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, con
 			Abs(pPed->GetPosition().z - pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pPed->m_pCurSurface != pVehicle)
-			WeaveForPed(pPed, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+			WeaveForPed(pPed, pVehicle, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 	}
 
 }
@@ -72,7 +72,7 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 			Abs(pObject->GetPosition().z - pVehicle->GetPosition().z) >= OBJECT_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pObject->GetUp().z > 0.9f)
-			WeaveForObject(pObject, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+			WeaveForObject(pObject, pVehicle, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 	}
 }
 

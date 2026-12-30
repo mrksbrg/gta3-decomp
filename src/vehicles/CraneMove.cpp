@@ -90,29 +90,35 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 	return bAngleMovementFinished;
 }
 
-static void
-MoveHookOffset(CCrane *crane, float fHookOffsetDelta, float fHookOffsetChangeThisFrame)
+struct HookOffsetMove
 {
-	if (fHookOffsetDelta < 0.0f)
-		crane->m_fHookOffset -= fHookOffsetChangeThisFrame;
+	float fHookOffsetDelta;
+	float fHookOffsetChangeThisFrame;
+};
+
+static void
+MoveHookOffset(CCrane *crane, const HookOffsetMove &move)
+{
+	if (move.fHookOffsetDelta < 0.0f)
+		crane->m_fHookOffset -= move.fHookOffsetChangeThisFrame;
 	else
-		crane->m_fHookOffset += fHookOffsetChangeThisFrame;
+		crane->m_fHookOffset += move.fHookOffsetChangeThisFrame;
 }
 
-bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
+bool CCrane::GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier)
 {
 	bool bAngleMovementFinished, bOffsetMovementFinished, bHeightMovementFinished;
-	bAngleMovementFinished = TurnHook(this, fAngleToTarget, fSpeedMultiplier);
-	float fHookOffsetDelta = fDistanceToTarget - m_fHookOffset;
+	bAngleMovementFinished = TurnHook(this, target.fAngleToTarget, fSpeedMultiplier);
+	float fHookOffsetDelta = target.fDistanceToTarget - m_fHookOffset;
 	float fHookOffsetChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_OFFSET_MOVEMENT_SPEED;
 	if (Abs(fHookOffsetDelta) < fHookOffsetChangeThisFrame) {
-		m_fHookOffset = fDistanceToTarget;
+		m_fHookOffset = target.fDistanceToTarget;
 		bOffsetMovementFinished = true;
 	} else {
-		MoveHookOffset(this, fHookOffsetDelta, fHookOffsetChangeThisFrame);
+		MoveHookOffset(this, { fHookOffsetDelta, fHookOffsetChangeThisFrame });
 		bOffsetMovementFinished = false;
 	}
-	bHeightMovementFinished = GoTowardsHeightTarget(fTargetHeight, fSpeedMultiplier);
+	bHeightMovementFinished = GoTowardsHeightTarget(target.fTargetHeight, fSpeedMultiplier);
 	return bAngleMovementFinished && bOffsetMovementFinished && bHeightMovementFinished;
 }
 
@@ -140,18 +146,18 @@ bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
 	return bHeightMovementFinished;
 }
 
-void CCrane::FindParametersForTarget(const HookTarget &target, float* pAngle, float* pDistance, float* pHeight)
+void CCrane::FindParametersForTarget(const HookTarget &target, const HookParameters &found)
 {
-	*pAngle = CGeneral::GetATanOfXY(target.X - m_pCraneEntity->GetPosition().x, target.Y - m_pCraneEntity->GetPosition().y);
-	*pDistance = ((CVector2D(target.X, target.Y) - (CVector2D)m_pCraneEntity->GetPosition())).Magnitude();
-	*pHeight = target.Z;
+	*found.pAngle = CGeneral::GetATanOfXY(target.X - m_pCraneEntity->GetPosition().x, target.Y - m_pCraneEntity->GetPosition().y);
+	*found.pDistance = ((CVector2D(target.X, target.Y) - (CVector2D)m_pCraneEntity->GetPosition())).Magnitude();
+	*found.pHeight = target.Z;
 }
 
-void CCrane::CalcHookCoordinates(float* pX, float* pY, float* pZ)
+void CCrane::CalcHookCoordinates(const HookCoordinates &found)
 {
-	*pX = Cos(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().x;
-	*pY = Sin(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().y;
-	*pZ = m_fHookHeight;
+	*found.pX = Cos(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().x;
+	*found.pY = Sin(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().y;
+	*found.pZ = m_fHookHeight;
 }
 
 void CCrane::SetHookMatrix()

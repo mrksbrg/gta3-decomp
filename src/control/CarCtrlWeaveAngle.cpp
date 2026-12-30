@@ -30,18 +30,26 @@ AreBothTooFar(float angleDiffLeft, float angleDiffRight)
 	return angleDiffLeft > HALFPI && angleDiffRight > HALFPI;
 }
 
-static float
-ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
+struct WeavingChoice
 {
-	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angleForward - angleToTarget);
-	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
-	float angleDiffLeft = FindAngleSize(angleToWeaveLeft - angleToBisectActualToTarget);
-	float angleDiffRight = FindAngleSize(angleToWeaveRight - angleToBisectActualToTarget);
+	float angleToTarget;
+	float angleForward;
+	float angleToWeaveLeft;
+	float angleToWeaveRight;
+};
+
+static float
+ChooseWeavingAngle(const WeavingChoice& angles)
+{
+	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angles.angleForward - angles.angleToTarget);
+	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angles.angleToTarget + angleDiffFromActualToTarget / 2);
+	float angleDiffLeft = FindAngleSize(angles.angleToWeaveLeft - angleToBisectActualToTarget);
+	float angleDiffRight = FindAngleSize(angles.angleToWeaveRight - angleToBisectActualToTarget);
 	if (AreBothTooFar(angleDiffLeft, angleDiffRight))
 		return angleToBisectActualToTarget;
 	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
-		return angleToWeaveRight;
-	return angleDiffLeft < angleDiffRight ? angleToWeaveLeft : angleToWeaveRight;
+		return angles.angleToWeaveRight;
+	return angleDiffLeft < angleDiffRight ? angles.angleToWeaveLeft : angles.angleToWeaveRight;
 }
 
 float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pTarget, float angleToTarget, float angleForward)
@@ -88,7 +96,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 			}
 		}
 	}
-	return ChooseWeavingAngle(angleToTarget, angleForward, angleToWeaveLeft, angleToWeaveRight);
+	return ChooseWeavingAngle({ angleToTarget, angleForward, angleToWeaveLeft, angleToWeaveRight });
 }
 
 static float
@@ -108,15 +116,15 @@ TurnRightWeaveAngle(float angle, float* pAngleToWeaveRight)
 }
 
 static void
-WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+WidenWeaveAngles(float angleToObstacle, float lengthToEvade, const CWeavingAngles& angles)
 {
-	float diffToLeftAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveLeft);
+	float diffToLeftAngle = FindAngleSize(angleToObstacle - *angles.pAngleToWeaveLeft);
 	float angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave)
-		*pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
-	float diffToRightAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveRight);
+		*angles.pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
+	float diffToRightAngle = FindAngleSize(angleToObstacle - *angles.pAngleToWeaveRight);
 	if (diffToRightAngle < angleToWeave){
-		TurnRightWeaveAngle(angleToObstacle + angleToWeave, pAngleToWeaveRight);
+		TurnRightWeaveAngle(angleToObstacle + angleToWeave, angles.pAngleToWeaveRight);
 	}
 }
 
@@ -132,7 +140,7 @@ IsRammedCar(CVehicle* pVehicle, CEntity* pOtherEntity)
 	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMCAR_CLOSE && pOtherEntity == pVehicle->AutoPilot.m_pTargetCar;
 }
 
-void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, const CWeavingAngles& angles)
 {
 	if (IsRammedPlayer(pVehicle, pOtherEntity))
 		return;
@@ -155,7 +163,7 @@ void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float
 	float lenProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.y * Sin(angleDiff));
 	float widthProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.x * Cos(angleDiff));
 	float lengthToEvade = (2 * (lenProjection + widthProjection) + WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x) / distance;
-	WidenWeaveAngles(angleBetweenVehicles, lengthToEvade, pAngleToWeaveLeft, pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicles, lengthToEvade, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 }
 
 static bool
@@ -164,7 +172,7 @@ IsRammedPlayerPed(CVehicle* pVehicle, CEntity* pOtherEntity)
 	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerPed();
 }
 
-void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, const CWeavingAngles& angles)
 {
 	if (IsRammedPlayerPed(pVehicle, pOtherEntity))
 		return;
@@ -173,7 +181,7 @@ void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAn
 	float angleBetweenVehicleAndPed = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
 	float distance = vecDiff.Magnitude();
 	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + PED_WIDTH_TO_WEAVE) / distance;
-	WidenWeaveAngles(angleBetweenVehicleAndPed, lengthToEvade, pAngleToWeaveLeft, pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicleAndPed, lengthToEvade, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 }
 
 static bool
@@ -182,7 +190,7 @@ IsStreetLamp(CEntity* pEntity)
 	return pEntity->GetModelIndex() == MI_STREETLAMP1 || pEntity->GetModelIndex() == MI_STREETLAMP2;
 }
 
-void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, const CWeavingAngles& angles)
 {
 	float rightCoef;
 	float forwardCoef;
@@ -217,5 +225,5 @@ void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* 
 	float angleBetweenVehicleAndObject = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
 	float distance = vecDiff.Magnitude();
 	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + OBJECT_WIDTH_TO_WEAVE) / distance;
-	WidenWeaveAngles(angleBetweenVehicleAndObject, lengthToEvade, pAngleToWeaveLeft, pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicleAndObject, lengthToEvade, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 }

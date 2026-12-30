@@ -85,88 +85,95 @@ cHandlingDataMgr::Initialise(void)
 	field_10 = 0.98f;
 }
 
-static void
-SetBodyField(tHandlingData *handling, int field, const char *word)
+// One word of a line in the handling file and its place in that line
+struct HandlingField
 {
-	switch (field) {
-	case  8: handling->nPercentSubmerged = atoi(word); break;
-	case 23: handling->fSeatOffsetDistance = strtod(word, nil); break;
-	case 24: handling->fCollisionDamageMultiplier = strtod(word, nil); break;
-	case 25: handling->nMonetaryValue = atoi(word); break;
-	case 30: handling->FrontLights = atoi(word); break;
-	case 31: handling->RearLights = atoi(word); break;
+	int field;
+	const char *word;
+};
+
+static void
+SetBodyField(tHandlingData *handling, const HandlingField &value)
+{
+	switch (value.field) {
+	case  8: handling->nPercentSubmerged = atoi(value.word); break;
+	case 23: handling->fSeatOffsetDistance = strtod(value.word, nil); break;
+	case 24: handling->fCollisionDamageMultiplier = strtod(value.word, nil); break;
+	case 25: handling->nMonetaryValue = atoi(value.word); break;
+	case 30: handling->FrontLights = atoi(value.word); break;
+	case 31: handling->RearLights = atoi(value.word); break;
 	}
 }
 
 static void
-SetSuspensionField(tHandlingData *handling, int field, const char *word)
+SetSuspensionField(tHandlingData *handling, const HandlingField &value)
 {
-	switch (field) {
-	case 21: handling->fSuspensionForceLevel = strtod(word, nil); break;
-	case 22: handling->fSuspensionDampingLevel = strtod(word, nil); break;
-	case 26: handling->fSuspensionUpperLimit = strtod(word, nil); break;
-	case 27: handling->fSuspensionLowerLimit = strtod(word, nil); break;
-	case 28: handling->fSuspensionBias = strtod(word, nil); break;
+	switch (value.field) {
+	case 21: handling->fSuspensionForceLevel = strtod(value.word, nil); break;
+	case 22: handling->fSuspensionDampingLevel = strtod(value.word, nil); break;
+	case 26: handling->fSuspensionUpperLimit = strtod(value.word, nil); break;
+	case 27: handling->fSuspensionLowerLimit = strtod(value.word, nil); break;
+	case 28: handling->fSuspensionBias = strtod(value.word, nil); break;
 	default:
-		SetBodyField(handling, field, word);
+		SetBodyField(handling, { value.field, value.word });
 		break;
 	}
 }
 
 static void
-SetTransmissionField(tHandlingData *handling, int field, const char *word)
+SetTransmissionField(tHandlingData *handling, const HandlingField &value)
 {
-	switch (field) {
-	case 12: handling->Transmission.nNumberOfGears = atoi(word); break;
-	case 13: handling->Transmission.fMaxVelocity = strtod(word, nil); break;
-	case 14: handling->Transmission.fEngineAcceleration = strtod(word, nil) * 0.4; break;
-	case 15: handling->Transmission.nDriveType = word[0]; break;
-	case 16: handling->Transmission.nEngineType = word[0]; break;
+	switch (value.field) {
+	case 12: handling->Transmission.nNumberOfGears = atoi(value.word); break;
+	case 13: handling->Transmission.fMaxVelocity = strtod(value.word, nil); break;
+	case 14: handling->Transmission.fEngineAcceleration = strtod(value.word, nil) * 0.4; break;
+	case 15: handling->Transmission.nDriveType = value.word[0]; break;
+	case 16: handling->Transmission.nEngineType = value.word[0]; break;
 	default:
-		SetSuspensionField(handling, field, word);
+		SetSuspensionField(handling, { value.field, value.word });
 		break;
 	}
 }
 
 static void
-SetTractionField(tHandlingData *handling, int field, const char *word)
+SetTractionField(tHandlingData *handling, const HandlingField &value)
 {
-	switch (field) {
-	case  9: handling->fTractionMultiplier = strtod(word, nil); break;
-	case 10: handling->fTractionLoss = strtod(word, nil); break;
-	case 11: handling->fTractionBias = strtod(word, nil); break;
+	switch (value.field) {
+	case  9: handling->fTractionMultiplier = strtod(value.word, nil); break;
+	case 10: handling->fTractionLoss = strtod(value.word, nil); break;
+	case 11: handling->fTractionBias = strtod(value.word, nil); break;
 	default:
-		SetTransmissionField(handling, field, word);
+		SetTransmissionField(handling, { value.field, value.word });
 		break;
 	}
 }
 
 static void
-SetWheelField(tHandlingData *handling, int field, const char *word)
+SetWheelField(tHandlingData *handling, const HandlingField &value)
 {
-	switch (field) {
-	case 17: handling->fBrakeDeceleration = strtod(word, nil); break;
-	case 18: handling->fBrakeBias = strtod(word, nil); break;
-	case 19: handling->bABS = !!atoi(word); break;
-	case 20: handling->fSteeringLock = strtod(word, nil); break;
+	switch (value.field) {
+	case 17: handling->fBrakeDeceleration = strtod(value.word, nil); break;
+	case 18: handling->fBrakeBias = strtod(value.word, nil); break;
+	case 19: handling->bABS = !!atoi(value.word); break;
+	case 20: handling->fSteeringLock = strtod(value.word, nil); break;
 	default:
-		SetTractionField(handling, field, word);
+		SetTractionField(handling, { value.field, value.word });
 		break;
 	}
 }
 
 static void
-SetMassOrSizeField(tHandlingData *handling, int field, const char *word)
+SetMassOrSizeField(tHandlingData *handling, const HandlingField &value)
 {
-	switch (field) {
-	case  2: handling->Dimension.x = strtod(word, nil); break;
-	case  3: handling->Dimension.y = strtod(word, nil); break;
-	case  4: handling->Dimension.z = strtod(word, nil); break;
-	case  5: handling->CentreOfMass.x = strtod(word, nil); break;
-	case  6: handling->CentreOfMass.y = strtod(word, nil); break;
-	case  7: handling->CentreOfMass.z = strtod(word, nil); break;
+	switch (value.field) {
+	case  2: handling->Dimension.x = strtod(value.word, nil); break;
+	case  3: handling->Dimension.y = strtod(value.word, nil); break;
+	case  4: handling->Dimension.z = strtod(value.word, nil); break;
+	case  5: handling->CentreOfMass.x = strtod(value.word, nil); break;
+	case  6: handling->CentreOfMass.y = strtod(value.word, nil); break;
+	case  7: handling->CentreOfMass.z = strtod(value.word, nil); break;
 	default:
-		SetWheelField(handling, field, word);
+		SetWheelField(handling, { value.field, value.word });
 		break;
 	}
 }
@@ -189,7 +196,7 @@ SetHandlingField(cHandlingDataMgr *manager, tHandlingData *&handling, int field,
 		handling->Transmission.Flags = handling->Flags;
 		break;
 	default:
-		SetMassOrSizeField(handling, field, word);
+		SetMassOrSizeField(handling, { field, word });
 		break;
 	}
 }

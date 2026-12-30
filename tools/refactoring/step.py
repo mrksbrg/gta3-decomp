@@ -83,6 +83,7 @@ import own  # noqa: E402
 import ready  # noqa: E402
 import putback  # noqa: E402
 import replayed  # noqa: E402
+import sameif  # noqa: E402
 import series  # noqa: E402
 import settings  # noqa: E402
 import shared  # noqa: E402
@@ -226,6 +227,10 @@ def main():
     problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files, recipe=a.recipe)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
+        return 1
+    outside = [] if a.recipe == "S" else sameif.check(files)  # splits.py asks this of a new header
+    if outside:
+        say("sameif", "FAIL: " + "; ".join(outside[:3]))
         return 1
     for name, f, left in copied.drifting(files) if a.recipe not in ("S", shared.RECIPE) else ():
         say("copied", "WARNING: %s in %s is a copy that a split has made, and %s still %s the old text. Change all copies the same way, or none "

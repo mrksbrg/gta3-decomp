@@ -1,5 +1,13 @@
 # What stops the lowest files of lane mac
 
+**30 December, 20:45: lane mac has work again**, in the borrowed files of `src/vehicles`, `src/weapons`, `src/objects` and `CarCtrl*`. The entry of 18:00 below is out of date;
+its points 1 and 2 are solved, thank you. Two new things:
+
+1. **Recipe X and a type inside a class** (`CarCtrlSteerMission.cpp`, 9.44 to 10 on paper): `splitswitch.py` refuses "controls arrives under another name or type". The old
+   function is a member and says `const CarControls &`; the new static function has to say `const CCarCtrl::CarControls &`. It is the same type.
+2. **Several random numbers in one expression**, which only Windows can compare: the pieces of an object in `ObjectDamage.cpp` (8.91 to 10 on paper) and the splash of
+   a wheel in `CarBuoyancy.cpp` (8.25 to 10 on paper). `step.py` refuses the first step of each here. Drafts can go on a `campaign/mac-try` branch.
+
 **30 December, 18:00: lane mac has no safe step left in its files, apart from what waits below.** All 90 files below 10 were reviewed again with the tools of 9cdb16837.
 Three things would open more, largest gain first:
 

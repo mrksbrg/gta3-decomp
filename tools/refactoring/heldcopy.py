@@ -72,6 +72,16 @@ def values_of_its_own(body):
     return {n for n in seen if n not in bad}
 
 
+def elsewhere(path, stars, parameter, group):
+    """Does `p[i] = ` or `*p = ` write something that no object of the group has in it, by the type of the parameter p? A pointer,
+    or a whole number where the object has only floats. A pointer to bytes may point into anything, so it does not count here."""
+    m = re.fullmatch(r"(?:const\s+)?(%s)\s*((?:\*\s*)+)(?:const\s+)?(%s)\s*(\[\s*\])?" % (WORD, WORD), parameter.strip())
+    if not m or not re.fullmatch(r"\*" if stars else r"%s\s*\[[^\[\]]*\]" % WORD, stars or path) or stars and path != m.group(3):
+        return False
+    deep = m.group(2).count("*") + bool(m.group(4))
+    return deep == 2 or deep == 1 and m.group(1) in ("int16", "uint16", "int32", "uint32") and "CVector" in group
+
+
 def after_the_last_read(text, at, readers):
     """Does nothing read the reference after the write at this place? `readers`: how the body calls it, or its field of the struct.
     `x = color;` reads it before it writes. A body with a loop has no last read."""
@@ -114,8 +124,11 @@ def writes(body, parameters, kind, names, readers=None, bytes_=()):
         before = left[-callorder.TOO_FAR:][:at.start()] if not behind else ""
         new = re.search(r"\b%s\s*$" % WORD, before) and not re.search(r"\b(?:return|else|case|do)\s*$", before)  # `T x = ...`
         pointer = re.search(r"\b%s\s*\*+\s*$" % WORD, before + at.group(1)) and re.search(r"[;{}(]\s*(?:const\s+)?%s\s*\*+\s*$" % WORD, before + at.group(1))
-        if len(words) == 1 and (new or pointer):
+        constant = re.search(r"[;{}(]\s*const\s+%s\s*&\s*$" % WORD, before)  # `const T &x = ...` writes nothing, and nobody writes through x
+        if len(words) == 1 and (new or pointer or constant and "[" not in path):
             continue  # the first value of a new variable
+        if elsewhere(path, at.group(1).strip(), given.get(words[0], ""), group):
+            continue
         if words[0] in mine and not at.group(1).strip() and "->" not in path and "(" not in path:
             continue
         if readers and after_the_last_read(text, m.start(), readers):

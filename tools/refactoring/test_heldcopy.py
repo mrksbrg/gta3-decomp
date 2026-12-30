@@ -45,10 +45,22 @@ class Copied(unittest.TestCase):
         self.assertEqual(ask(before="\tCRGBA mine(1, 2, 3, 4);\n\tmine.r = 2;\n\tmine = CRGBA(n, n, n, n);\n"), [])  # an object of its own
         self.assertEqual(ask(after="\tgItem.m_color = col;\n"), [])  # after everything has been read
         self.assertEqual(ask(after="\tgColor.r = 0;\n"), [])
+        self.assertEqual(ask(before="\tconst CRGBA &one = aColors[1];\n\tgCount = one.r;\n"), [])  # a name for it, through which nobody writes
+        self.assertEqual(ask(more="static void\nAdd(CItem **items, int16 *count, CItem *item)\n{\n\tif(items) items[*count] = item;\n}\n\n", before="\tAdd(gItems, &gFound, gLast);\n"), [])
+
+    def test_what_a_parameter_points_to(self):
+        for one, group, fine in (("CEntity **p", "CVector", True), ("CEntity *p[]", "CVector", True), ("int16 *p", "CVector", True), ("int32 *p", "CVector", True), ("int32 *p", "CRect", False), ("int16 *p", "CRGBA", False),
+                                 ("uint8 *p", "CVector", False), ("float *p", "CVector", False), ("CVector *p", "CVector", False), ("void *p", "CVector", False), ("char *p", "CVector", False), ("CEntity *p", "CVector", False),
+                                 ("tThing *p", "CVector", False), ("CEntity *&p", "CVector", False), ("int16 &p", "CVector", False), ("", "CVector", False), ("CVector ***p", "CVector", False)):
+            its = next(g for g in heldcopy.SAME if group in g)
+            self.assertEqual(heldcopy.elsewhere("p[i]", "", one, its), fine, one)
+            self.assertEqual(heldcopy.elsewhere("p", "*", one, its), fine, one)
+            for path, stars in (("p[i][j]", ""), ("p[i]", "*"), ("p[i].x", ""), ("p->x", ""), ("p", "**"), ("p", ""), ("q", "*")):
+                self.assertFalse(heldcopy.elsewhere(path, stars, one, its), (path, stars, one))
 
     def test_something_writes_to_such_an_object(self):
         for line in ("gColor.r = 0;", "gColor = back;", "aColors[n].a--;", "gItem.m_color.g += 2;", "aColors[1] = gColor;", "CRGBA *p = &gColor;\n\tp->r = 1;", "CRGBA *p = &gColor;\n\t*p = back;",
-                     "CRGBA &p = gColor;\n\tp = CRGBA(1, 1, 1, 1);", "CRGBA &p = gColor;\n\tp.b = 1;", "static CRGBA kept;\n\tkept = back;", "memcpy(&gColor, &aColors[1], 4);", "gItem = Item();\n\tgItem.m_color = gColor;",
+                     "CRGBA &p = gColor;\n\tp = CRGBA(1, 1, 1, 1);", "CRGBA &p = gColor;\n\tp.b = 1;", "const CRGBA &p = gColor;\n\t((CRGBA&)p) = back;", "const CRGBA &p = gColor;\n\t(CRGBA&)p = back;", "const CRGBA *p = &gColor;\n\t((CRGBA*)p)->r = 1;", "static CRGBA kept;\n\tkept = back;", "memcpy(&gColor, &aColors[1], 4);", "gItem = Item();\n\tgItem.m_color = gColor;",
                      "uint8 *q = (uint8*)&gColor;\n\tq[1] = 2;", "int *q = (int*)&gColor, *s;\n\tq[0]++;", "gBytes[2] = 2;", "gFirst->r = 1;", "aColors[1].rwRGBA.red = 1;", "TheItem().m_color.r = 2;", "gColor.color32 = 0;", "CGuard guard;"):
             why = ask(before="\t%s\n" % line)
             self.assertTrue(why and "would be a copy now" in why[0], (line, why))
