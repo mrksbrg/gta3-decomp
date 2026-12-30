@@ -2570,3 +2570,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
 2026-12-31,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,D,ReadIniIfExists,src/core/re3.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3.cpp: ??$ReadUnsignedIfExists@E@@YA_NPEBD0PEAE@Z is new; ??$ReadUnsignedIfExists@I@@YA_NPEBD0PEAI@Z is new; ??$ReadUnsignedIfExists@_N@@YA_NPEBD0PEA_N@Z is new; ReadIniIfExists is gone and 3 more
