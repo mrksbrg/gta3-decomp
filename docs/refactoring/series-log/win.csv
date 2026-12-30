@@ -212,4 +212,4 @@ win-433,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileN
 win-470,src/core/FrontendPs2Draw.cpp,function DrawPanelShadows,2026-12-30 04:08,a419d518bd,9.09,1,2026-12-30 04:10,1c34b9ded8,9.38,kept
 win-460,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 04:03,e4ae1456e8,8.9,1,2026-12-30 04:08,e14cd1dfc4,9.09,kept
 win-480,src/core/FrontendTriggers.h,function PrintStatLine,2026-12-30 04:14,251a589205,6.2,0,2026-12-30 04:17,4569f110a3,6.2,undone
-win-481,src/core/FrontendTriggers.h,function ShowControllerPicture,2026-12-30 04:18,90d1ff2ace,6.2,,,,,open
+win-481,src/core/FrontendTriggers.h,function ShowControllerPicture,2026-12-30 04:18,90d1ff2ace,6.2,2,2026-12-30 04:20,6abe505c32,6.29,kept
