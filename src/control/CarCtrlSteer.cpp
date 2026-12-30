@@ -112,16 +112,23 @@ ReleaseControls(float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 	*pHandbrake = false;
 }
 
+// how far the next node is and how wide the car may turn
+struct CWideTurn
+{
+	float scalarDistanceToNextNode;
+	float tmpWideMultiplier;
+};
+
 static float
-FindSpeedMultiplierForNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float tmpWideMultiplier)
+FindSpeedMultiplierForNextNode(CVehicle* pVehicle, const CWideTurn &turn)
 {
 	float speedNodesMultiplier;
-	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
+	if (turn.scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
 		speedNodesMultiplier = 1.0f;
 	else
 		speedNodesMultiplier = 1.0f -
-			(1.0f - scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
-			(1.0f - tmpWideMultiplier);
+			(1.0f - turn.scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
+			(1.0f - turn.tmpWideMultiplier);
 	return speedNodesMultiplier;
 }
 
@@ -257,7 +264,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 		CGeneral::GetATanOfXY(currentPathLinkForward.x, currentPathLinkForward.y) -
 		CGeneral::GetATanOfXY(nextPathLinkForwardX, nextPathLinkForwardY),
 		MIN_ANGLE_FOR_SPEED_LIMITING_BETWEEN_NODES, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
-	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, scalarDistanceToNextNode, tmpWideMultiplier);
+	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, { scalarDistanceToNextNode, tmpWideMultiplier });
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
 	SetPedalsToReachSpeed({ speed, currentForwardSpeed }, controls.pAccel, controls.pBrake);
