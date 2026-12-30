@@ -315,4 +315,4 @@ lap1-309,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:20,92
 lap1-310,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:22,8c554ecaf2,8.25,0,2026-12-30 13:24,009e7023d1,8.25,undone
 lap1-311,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 13:47,42da1286c7,7.69,4,2026-12-30 13:54,2b86ee6b39,7.8,kept
 lap1-312,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 13:55,1653b5fd6e,7.8,7,2026-12-30 14:02,0f878262c5,8.51,kept
-lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2026-12-30 14:02,db4354d7ef,8.9,,,,,open
+lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2026-12-30 14:02,db4354d7ef,8.9,3,2026-12-30 14:06,af9a6065bd,9.53,kept
