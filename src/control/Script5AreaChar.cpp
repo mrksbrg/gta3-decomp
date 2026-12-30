@@ -50,12 +50,18 @@ GetPositionOfPed(CPed *pPed)
 	return pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 8 : 6);
+}
+
 void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
 	float infX, infY, infZ, supX, supY, supZ;
 	CheckIfCharInAreaIs3D(command, b3D);
-	CollectParameters(pIp, b3D ? 8 : 6);
+	CollectAreaParameters(this, pIp, b3D);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVector pos = GetPositionOfPed(pPed);
