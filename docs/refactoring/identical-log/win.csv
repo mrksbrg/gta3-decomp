@@ -628,3 +628,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,S,CMemoryCard::SaveGame,src/save/MemoryCard.cpp src/save/MemoryCardSave.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMemoryCard::FindMostRecentFileName,src/save/MemoryCard.cpp src/save/MemoryCardFolders.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMemoryCard::PopulateSlotInfo,src/save/MemoryCard.cpp src/save/MemoryCardSlots.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CMemoryCard::CreateGameDirectoryFromScratch,src/save/MemoryCardFolders.cpp,refused,19.44.35215,d06a7ceb3560,"src/save/MemoryCardFolders.cpp:674 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: src/save/MemoryCardFolders.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"

@@ -671,6 +671,40 @@ LookForIcon(CMemoryCard *card, const char *name, int32 &err)
 	return card->nError == CMemoryCard::NO_ERR_SUCCESS;
 }
 
+static bool
+OpenGameDirectory(CMemoryCard *card)
+{
+	TheMemoryCard.ChangeDirectory(CARD_ONE, "/");
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+
+	int32 r = card->LookForRootDirectory(CARD_ONE);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	if ( r == CMemoryCard::ERR_NOROOTDIR )
+	{
+		card->CreateRootDirectory(CARD_ONE);
+		
+		if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+			card->DeleteEverythingInGameRoot(CARD_ONE);
+	}
+	
+	card->ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	card->PopulateFileTable(CARD_ONE);
+	
+	if ( card->nError != CMemoryCard::NO_ERR_SUCCESS )
+		return false;
+	
+	return true;
+}
+
 bool
 CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 {
@@ -688,32 +722,7 @@ CMemoryCard::CreateGameDirectoryFromScratch(int32 cardID)
 		return false;
 	}
 	
-	TheMemoryCard.ChangeDirectory(CARD_ONE, "/");
-	
-	if ( nError != NO_ERR_SUCCESS )
-		return false;
-
-	int32 r = LookForRootDirectory(CARD_ONE);
-	
-	if ( nError != NO_ERR_SUCCESS )
-		return false;
-	
-	if ( r == ERR_NOROOTDIR )
-	{
-		CreateRootDirectory(CARD_ONE);
-		
-		if ( nError != NO_ERR_SUCCESS )
-			DeleteEverythingInGameRoot(CARD_ONE);
-	}
-	
-	ChangeDirectory(CARD_ONE, Cards[CARD_ONE].dir);
-	
-	if ( nError != NO_ERR_SUCCESS )
-		return false;
-	
-	PopulateFileTable(CARD_ONE);
-	
-	if ( nError != NO_ERR_SUCCESS )
+	if ( !OpenGameDirectory(this) )
 		return false;
 	
 #if defined(PS2)
