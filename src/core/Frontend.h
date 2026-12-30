@@ -798,6 +798,7 @@ public:
 	void SetFontOfSettings();
 	void SetFontOfBigText();
 	void DrawControllerBound(int32, int32, int32, int8);
+	void ExplainHowToChange();
 	void AskForNewKey();
 	void HighlightInVehicle(int controllerAction, int nextX, int bgY);
 	void HighlightOnFoot(int controllerAction, int nextX, int bgY);

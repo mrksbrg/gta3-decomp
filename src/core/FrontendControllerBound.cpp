@@ -381,6 +381,17 @@ CMenuManager::AskForNewKey(void)
 }
 
 void
+CMenuManager::ExplainHowToChange(void)
+{
+	SET_FONT_FOR_HELPER_TEXT
+	CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
+	CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_CIG")); // BACKSPACE TO CLEAR - LMB,RETURN TO CHANGE
+	SET_FONT_FOR_LIST_ITEM
+	m_bKeyIsOK = false;
+	m_bKeyChangeNotProcessed = false;
+}
+
+void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
 	int controllerAction = PED_FIREWEAPON;
@@ -459,12 +470,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 					FlashWaitingText(this, nextX, { nextY, bindingMargin, bindingsForThisOpt });
 					AskForNewKey();
 				} else {
-					SET_FONT_FOR_HELPER_TEXT
-					CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-					CFont::PrintString(MENU_X_LEFT_ALIGNED(275.0f), SCREEN_SCALE_FROM_BOTTOM(114.0f), TheText.Get("FET_CIG")); // BACKSPACE TO CLEAR - LMB,RETURN TO CHANGE
-					SET_FONT_FOR_LIST_ITEM
-					m_bKeyIsOK = false;
-					m_bKeyChangeNotProcessed = false;
+					ExplainHowToChange();
 				}
 			} else if (optionIdx == m_nSelectedListRow) {
 				SET_FONT_FOR_HELPER_TEXT
