@@ -1118,6 +1118,19 @@ RwBool _psSetVideoMode(RwInt32 subSystem, RwInt32 videoMode)
 /*
  *****************************************************************************
  */
+static void
+EndArgument(RwChar *str, RwInt32 i)
+{
+	if( str[i-1] == '"' )
+	{
+		str[i-1] = '\0';
+	}
+	else
+	{
+		str[i] = '\0';
+	}
+}
+
 static RwChar **
 CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 {
@@ -1182,14 +1195,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 		{
 			if( inArg ) 
 			{
-				if( str[i-1] == '"' )
-				{
-					str[i-1] = '\0';
-				}
-				else
-				{
-					str[i] = '\0';
-				}
+				EndArgument(str, i);
 				
 				inArg = FALSE;
 			}
