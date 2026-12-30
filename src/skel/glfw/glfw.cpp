@@ -1823,6 +1823,26 @@ initkeymap(void)
 }
 #undef KEY_MAP_OFFSET
 
+static void
+SendKeyState(uint32 keymapIndex, int rsCode, bool pressed)
+{
+	// idk why R* does that
+	if (rsCode == rsLSHIFT)
+		lshiftStatus = pressed;
+	else if (rsCode == rsRSHIFT)
+		rshiftStatus = pressed;
+
+	if (keyStates[keymapIndex] != pressed) {
+		if (pressed) {
+			RsKeyboardEventHandler(rsKEYDOWN, &rsCode);
+		} else {
+			RsKeyboardEventHandler(rsKEYUP, &rsCode);
+		}
+	}
+
+	keyStates[keymapIndex] = pressed;
+}
+
 void checkKeyPresses()
 {
 	Display *display = glfwGetX11Display();
@@ -1839,21 +1859,7 @@ void checkKeyPresses()
 
 				bool pressed = WindowFocused && !!(keys[i] & (1 << j));
 
-				// idk why R* does that
-				if (rsCode == rsLSHIFT)
-					lshiftStatus = pressed;
-				else if (rsCode == rsRSHIFT)
-					rshiftStatus = pressed;
-
-				if (keyStates[keymapIndex] != pressed) {
-					if (pressed) {
-						RsKeyboardEventHandler(rsKEYDOWN, &rsCode);
-					} else {
-						RsKeyboardEventHandler(rsKEYUP, &rsCode);
-					}
-				}
-
-				keyStates[keymapIndex] = pressed;
+				SendKeyState(keymapIndex, rsCode, pressed);
 			}
 		}
 	}
