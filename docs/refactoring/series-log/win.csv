@@ -191,3 +191,4 @@ win-406,src/core/Frontend_PS2.cpp,function EnterPage,2026-12-30 01:52,6088cf8f10
 win-407,src/core/Frontend_PS2.cpp,function CMenuManager::FilterOutColorMarkersFromString,2026-12-30 01:55,848016791b,2.52,1,2026-12-30 01:57,618a9cb108,2.57,kept
 win-408,src/core/Frontend_PS2.cpp,function SlideIn,2026-12-30 01:58,6d607e68a5,2.57,1,2026-12-30 02:00,7a71c9ec9f,2.68,kept
 win-409,src/core/Frontend_PS2.cpp,function EnterPage,2026-12-30 02:00,5d72f14c0c,2.68,1,2026-12-30 02:02,a714c65799,2.68,undone
+win-420,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 02:13,0a64663047,5.41,,,,,open
