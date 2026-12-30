@@ -239,4 +239,4 @@ win-521,src/core/FrontendPs2Icons.cpp,function DrawIconBackdrop,2026-12-30 05:29
 win-522,src/save/MemoryCardIcons.cpp,function CMemoryCard::CreateIconFiles,2026-12-30 05:34,46fcc6e2d5,9.12,0,2026-12-30 05:41,bc18eee517,9.12,undone
 win-523,src/core/FrontendPs2Buttons.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-30 05:42,9acc0bc722,9.24,1,2026-12-30 05:44,13488e0158,9.38,kept
 win-524,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 05:45,92af63b29b,9.09,1,2026-12-30 05:49,3ba14aaf5d,9.38,kept
-win-540,src/core/FrontEndControlsChoice.cpp,smell Excess Number of Function Arguments,2026-12-30 06:47,ddf8e64a76,9.38,,,,,open
+win-540,src/core/FrontEndControlsChoice.cpp,smell Excess Number of Function Arguments,2026-12-30 06:47,ddf8e64a76,9.38,0,2026-12-30 06:48,b3c93e2a81,9.38,undone
