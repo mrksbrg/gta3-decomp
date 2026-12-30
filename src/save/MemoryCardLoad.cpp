@@ -247,6 +247,16 @@ ReloadTextIfLanguageChanged(int32 oldLang)
 	}
 }
 
+static void
+CompareWithCompileDate(CDate &date)
+{
+	if ( date > CompileDateAndTime )
+		;
+	else
+	if ( date < CompileDateAndTime )
+		;
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -308,11 +318,7 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
 	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
 	
-	if ( date > CompileDateAndTime )
-		;
-	else
-	if ( date < CompileDateAndTime )
-		;
+	CompareWithCompileDate(date);
 	
 	LoadScriptsAndPools(buf, size);
 	
