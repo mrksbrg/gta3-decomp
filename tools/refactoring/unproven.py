@@ -54,7 +54,7 @@ import trial  # noqa: E402
 SWITCH = True
 EVIDENCE = "Not-proven: "
 READ = "Read-by-eye: "
-RECIPES = set("EPGDCMSATJWOVRLX")  # T, J, W, O, L and X exist only under this rule
+RECIPES = set("EPGDCMSATJWOVRLXF")  # T, J, W, O, L, X and F exist only under this rule
 DOCS = os.path.join(guard.REPO, "docs", "refactoring")
 LIST, GUIDE, PLACES = [os.path.join(DOCS, n) for n in ("not-proven.csv", "not-proven-play.md", "play-places.csv")]
 ELSEWHERE = {  # files that the Windows build does not hold: what the guide says about them
@@ -143,7 +143,8 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if trial.allows(trial.RETURN, tip):
         odd = trial.returns_problem(files, base, tip)  # logic.py in every #if branch; nobody's reading replaces it
         return ([odd] if odd else []), "" if odd else why, []
-    words = samewords.check(files, base, tip) if unclear or samewords.has_settings(files, base, tip) else []
+    followed = recipe in own.ALSO and everybranch.FIELDS_SUFFICE  # in every branch, so an #if asks for nothing more
+    words = samewords.check(files, base, tip) if unclear or not followed and samewords.has_settings(files, base, tip) else []
     if unclear and words:  # a swapped constant is easily read over, and no game shows it
         return ["not the same words: " + w for w in words], "", []
     return [], why, unclear + ["not the same words: " + w for w in words]  # logic.py reads only what this build compiles

@@ -1,4 +1,15 @@
+**THE LAST THREE CHECKS ARE ON, THE ONE FOR `PedDamage.cpp` AMONG THEM** (2026-12-30 17:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **Recipes V and R in a function with an `#if`** no longer ask `samewords.py`. A draft for `PedDamage.cpp`: Recipe R, the five results of `CPed::InflictDamage` (`dieDelta`, `dieSpeed`, `dieAnim`, `headShot`, `willLinger`) in a struct, 6.59 to about 9.1.
+- **A moved `return` in a helper with variables of its own:** in your lane, with `--trial return`.
+- **Recipe F, a constant table in front of its function,** for every lane. `ParticleInitialise.cpp` (lane lap2) goes from 9.51 to 10 with it.
+- **Recipe L** reads three more things: `};` behind a switch, cases in braces, and the address of a field in a row. `GetRadarTraceColour` (`RadarSprites.cpp`) and `SetNamedKey` (`events.cpp`, 7.97 to 8.97: a table for 44 keys, the function keys stay in a small switch behind the loop) are accepted with it.
+
+Every `tools/` test passes (891 of 891).
+
 **LEAVE THESE CALLS AS THEY ARE until they come in with a merge from lane lap2** (2026-12-30 17:06): `CShadows::StoreShadowToBeRendered` in `Script2Long.cpp`, `CamDebug.cpp` and `CamDebugView.cpp`; `CSprite2d::SetVertices` in `RadarMap.cpp`; `CShadows::RenderIndicatorShadow` in `Script5Area.cpp` (lines 109 and 141); and `AddPermanentShadow` in `PopulationManage.cpp`. All else in these files is free. **Free again:** `CPager::AddMessageWithNumber` in `Script3.cpp` and `CMBlur::MotionBlurRender` in `CameraFade.cpp`; those two steps were refused and don't come.
+
+**YOUR FIVE DRAFTS ON `campaign/mac-try-315`** (compared on Windows, 2026-12-30 17:23): the four with `SwapHeightsIfReversed` (78a8fb225, 114600759, 9550d91ae, 744d77715) compile to identical code. Make them as real steps. 562678cfa (`IsNoCivilian` in `Script4PedsAndCars.cpp`) does not, but it needs no identical code any more: `mi` in `CreateRandomChar` is always set, because the loop runs at least once, and it stands in `checked-variables.csv` now. Make that step too, with the usual checks.
 
 **`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
 
@@ -8,8 +19,8 @@
 
 **YOUR FOUR PROPOSALS OF 15:00** (2026-12-30 16:15):
 1. **`Z`, `dZ`, `infZ`, `supZ`: yes.** All 18 functions were read: `b3D` is set once for every command and never changes, the heights are set where it is true, and every place that reads them asks for `b3D` first. 26 entries for 17 functions are in `checked-variables.csv` with the commit that brings this line; take the file. They hold while the lines that name a height stay as they are in dd2f3553f. A step may give a new function a height only where the old code read it in every case; to hand it on by value where it is unset stays refused. `CollectiveInAreaCheckCommand` has no entry: the tools can't cut this function out of `Script5Collective.cpp`.
-2. **Recipe L with pointers to members, for `SetNamedKey`:** still to be looked at.
-3. **The empty statement in `rowtable.py`** is repaired and comes with the next change of the tools: `GetRadarTraceColour` as a table is accepted then.
+2. **Recipe L with pointers to members, for `SetNamedKey`:** it needs none. A row may hold `&CPad::TempKeyState.ESC`, and the loop sets `*row.state = value`.
+3. **The empty statement in `rowtable.py`** is repaired: `GetRadarTraceColour` as a table is accepted.
 4. **Recipe X with a value that a call gives:** go on in two steps, E and then X.
 
 **ALL NINE WIDER CHECKS ARE ON** (2026-12-30 16:12, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"): a declaration of an existing function in a split, a copy of a `const T &` in Recipe A, `T const &`, a field of another object as a value in Recipe V, a struct with an `#if` inside in Recipes V and R, and a function that was written anew in a split-off file. Take `tools/` from `campaign/win-01`. **One check is stricter now:** a new function has to take a number as the type that it had, or `logic.py` refuses (`numbertypes.py`). Every `tools/` test passes (877).
@@ -267,7 +278,7 @@
 
 - **For every recipe** a round on Windows also looks at the order of two calls in one expression, variables that a step hands on unset, the code of each split, and the build settings.
 - **`trial.py`:** the four relaxed rules still hold for you.
-- **Still off until the owner decides:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
+- **Decided since, and on:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
 - **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. Your computer needs the new original (below) only if it plays games itself.
 
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:

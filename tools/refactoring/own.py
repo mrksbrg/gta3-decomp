@@ -8,6 +8,7 @@
   W  constants.py     a switch that only gives constants becomes a table of values
   O  oneof.py         a chain of comparisons with constants becomes IsOneOf()
   L  rowtable.py      a switch whose cases differ in constants or in the function they call becomes a table with rows
+  F  filetable.py     a constant table moves from the body of its function to the place in front of it
   X  splitswitch.py   a switch with many cases is split over several functions
 
 Two recipes are asked here in addition to all that step.py and unproven.py ask of any step:
@@ -24,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commandtable  # noqa: E402
 import constants  # noqa: E402
+import filetable  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 import oneof  # noqa: E402
@@ -33,9 +35,11 @@ import splitswitch  # noqa: E402
 import taken  # noqa: E402
 import trial  # noqa: E402
 
-RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py", splitswitch.RECIPE: "splitswitch.py"}
+RECIPES = {phrases.RECIPE: "phrases.py", commandtable.RECIPE: "commandtable.py", constants.RECIPE: "constants.py", oneof.RECIPE: "oneof.py", rowtable.RECIPE: "rowtable.py", splitswitch.RECIPE: "splitswitch.py",
+           filetable.RECIPE: "filetable.py"}
 WHAT = {phrases.RECIPE: "a table instead of a switch", commandtable.RECIPE: "a table with one function per command instead of a switch", constants.RECIPE: "a table of values instead of a switch", oneof.RECIPE: "IsOneOf() instead of a chain of comparisons",
-        rowtable.RECIPE: "a table with several values per row instead of a switch", splitswitch.RECIPE: "a switch split over several functions"}
+        rowtable.RECIPE: "a table with several values per row instead of a switch", splitswitch.RECIPE: "a switch split over several functions",
+        filetable.RECIPE: "a constant table in front of its function"}
 
 ALSO = {taken.VALUES: "a struct for values that go together", taken.RESULTS: "a struct for the results of a block"}
 
@@ -45,6 +49,8 @@ def fields_followed(recipe, files, base, tip):
     logic.py finds the same statements, with the same values, in every way to choose the #if lines"""
     import everybranch
     both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
+    if everybranch.FIELDS_SUFFICE:
+        both = {f: tuple(everybranch.never_built(t) for t in ab) for f, ab in both.items()}
     parted = taken.with_settings(both)
     if parted:  # an #if inside the struct: it is another struct in each setting, so all is asked for each
         also = set().union(*[everybranch.atoms(c) - {"0", "1"} for cs in parted.values() for c in cs])
@@ -73,6 +79,8 @@ def compared(recipe, files, base, tip, root=None):
         return of_texts(rowtable.check(both, root), files)
     if recipe == splitswitch.RECIPE:
         return of_texts(splitswitch.check(both, base), files)
+    if recipe == filetable.RECIPE:
+        return of_texts(filetable.check(both, tip), files)
     if recipe == oneof.RECIPE:
         return of_texts(oneof.check(both, tip), files)
     return of_texts(commandtable.of_step(both, base), files)
