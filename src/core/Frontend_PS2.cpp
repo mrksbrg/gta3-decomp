@@ -506,6 +506,21 @@ SetUpVibration(const CVector2D &newScale, const CVector2D &oldScale)
 }
 
 static void
+SetUpControllerDisplay(const CVector2D &newScale, const CVector2D &oldScale)
+{
+	MenuControls_2.m_numOptions = 0;
+	MenuControls_2.SetPosition(X(284.0f), Y(310.0f));
+	MenuControls_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
+	MenuControls_2.SetNewOldTextScale(true, newScale, oldScale, false);
+	MenuControls_2.AddTitle(TheText.Get("FEC_CDP"), 0.0f, 0.0f, true);
+	MenuControls_2.AddOption(TheText.Get("FEC_ONF"), X(15.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
+	MenuControls_2.AddOption(TheText.Get("FEC_INC"), X(105.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
+	MenuPage_Controls.AddMenu(&MenuControls_2);
+	MenuControls_2.m_bTwoState = true;
+	MenuControls_2.SetMenuSelection(0);
+}
+
+static void
 SetUpControls(CMenuManager *menu)
 {
 	CVector2D defaultTextScale2(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
@@ -570,16 +585,7 @@ SetUpControls(CMenuManager *menu)
 
 	SetUpControllerConfigs(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 
-	MenuControls_2.m_numOptions = 0;
-	MenuControls_2.SetPosition(X(284.0f), Y(310.0f));
-	MenuControls_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
-	MenuControls_2.SetNewOldTextScale(true, CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3, false);
-	MenuControls_2.AddTitle(TheText.Get("FEC_CDP"), 0.0f, 0.0f, true);
-	MenuControls_2.AddOption(TheText.Get("FEC_ONF"), X(15.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
-	MenuControls_2.AddOption(TheText.Get("FEC_INC"), X(105.0f), Y(2.0f), (CMenuMultiChoiceTriggered::Trigger)TriggerControls_ContrDisplay, false, false);
-	MenuPage_Controls.AddMenu(&MenuControls_2);
-	MenuControls_2.m_bTwoState = true;
-	MenuControls_2.SetMenuSelection(0);
+	SetUpControllerDisplay(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 
 	SetUpVibration(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 	MenuPage_Controls.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
