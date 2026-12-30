@@ -27,6 +27,7 @@
 #include "MemoryCard.h"
 #include "FrontendPs2Shared.h"
 #include "FrontendPs2Sounds.h"
+#include "FrontendPs2Held.h"
 
 extern uint32 TimeToStopPadShaking;
 extern CMenuPage *pActiveMenuPage;
@@ -41,96 +42,6 @@ extern CMenuSliderTriggered MenuAudio_2;
 extern CMenuMultiChoicePicturedTriggeredAnyMove MenuAudio_3;
 extern CMenuSlider MenuDisplay_1;
 extern CMenuMultiChoiceTwoLinesTriggered MenuSaveZoneSSL_1;
-
-static void
-KeepGoingLeft(CMenuManager *menu)
-{
-	switch ( menu->m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		case PAGESTATE_HIGHLIGHTED:
-			break;
-
-		case PAGESTATE_SELECTED:
-		{
-			if ( pActiveMenuPage )
-				pActiveMenuPage->GoLeftStill();
-			break;
-		}
-	}
-}
-
-static void
-KeepGoingRight(CMenuManager *menu)
-{
-	switch ( menu->m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		case PAGESTATE_HIGHLIGHTED:
-			break;
-
-		case PAGESTATE_SELECTED:
-		{
-			if ( pActiveMenuPage )
-				pActiveMenuPage->GoRightStill();
-			break;
-		}
-	}
-}
-
-static void
-KeepGoingUp(CMenuManager *menu)
-{
-	switch ( menu->m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		{
-			if ( menu->m_currentPage == PAGE_STATS )
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoUpStill();
-			}
-			break;
-		}
-
-		case PAGESTATE_HIGHLIGHTED:
-			break;
-
-		case PAGESTATE_SELECTED:
-		{
-			if ( pActiveMenuPage )
-				pActiveMenuPage->GoUpStill();
-			break;
-		}
-	}
-}
-
-static void
-KeepGoingDown(CMenuManager *menu)
-{
-	switch ( menu->m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		{
-			if ( menu->m_currentPage == PAGE_STATS )
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoDownStill();
-			}
-
-			break;
-		}
-		case PAGESTATE_HIGHLIGHTED:
-			break;
-
-		case PAGESTATE_SELECTED:
-		{
-			if ( pActiveMenuPage )
-				pActiveMenuPage->GoDownStill();
-			break;
-		}
-	}
-}
 
 static void
 StopPadShakingInTime(void)
