@@ -477,6 +477,16 @@ ReadSectors(CdReadInfo *pChannel)
 	}
 }
 
+static void
+UnlockChannel(CdReadInfo *pChannel)
+{
+	if ( pChannel->bLocked )
+	{
+		pChannel->bLocked = 0;
+		sem_post(pChannel->pDoneSemaphore);
+	}
+}
+
 void *CdStreamThread(void *param)
 {
 	debug("Created cdstream thread\n");
@@ -525,11 +535,7 @@ void *CdStreamThread(void *param)
 #endif
 
 		pChannel->nSectorsToRead = 0;
-		if ( pChannel->bLocked )
-		{
-			pChannel->bLocked = 0;
-			sem_post(pChannel->pDoneSemaphore);
-		}
+		UnlockChannel(pChannel);
 		pChannel->bReading = false;
 	}
 	char semName[20];
