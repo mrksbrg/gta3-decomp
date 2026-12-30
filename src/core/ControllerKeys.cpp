@@ -19,6 +19,25 @@
 
 #ifdef GTA_PC_CONTROLS
 
+static bool
+IsWheelOrSideButtonDown(RsKeyCodes keycode)
+{
+	switch (keycode)
+	{
+	case rsMOUSEWHEELUPBUTTON:
+		return CPad::GetPad(PAD1)->GetMouseWheelUp();
+	case rsMOUSEWHEELDOWNBUTTON:
+		return CPad::GetPad(PAD1)->GetMouseWheelDown();
+	case rsMOUSEX1BUTTON:
+		return CPad::GetPad(PAD1)->GetMouseX1();
+	case rsMOUSEX2BUTTON:
+		return CPad::GetPad(PAD1)->GetMouseX2();
+	default: break;
+	}
+
+	return false;
+}
+
 bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes keycode)
 {
 	switch (keycode)
@@ -29,15 +48,8 @@ bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes keycode)
 		return CPad::GetPad(PAD1)->GetMiddleMouse();
 	case rsMOUSERIGHTBUTTON:
 		return CPad::GetPad(PAD1)->GetRightMouse();
-	case rsMOUSEWHEELUPBUTTON:
-		return CPad::GetPad(PAD1)->GetMouseWheelUp();
-	case rsMOUSEWHEELDOWNBUTTON:
-		return CPad::GetPad(PAD1)->GetMouseWheelDown();
-	case rsMOUSEX1BUTTON:
-		return CPad::GetPad(PAD1)->GetMouseX1();
-	case rsMOUSEX2BUTTON:
-		return CPad::GetPad(PAD1)->GetMouseX2();
-	default: break;
+	default:
+		return IsWheelOrSideButtonDown(keycode);
 	}
 
 	return false;
