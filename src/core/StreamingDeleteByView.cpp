@@ -27,51 +27,46 @@ DeleteRwObjectsNotInFrustumInSector(CSector *sect, size_t mem)
 	       CStreaming::DeleteRwObjectsNotInFrustumInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
 }
 
-static bool
-DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
+// Lines of sectors: for every line from first to last the places from start up to end, in steps of inc
+struct SectorLines
 {
-	int x, y;
-	CSector *sect;
+	int first, last, start, end;
+	int inc;
+};
 
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmin; x != block.xmax; x += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
+// Visits the sectors until `visit` returns true
+template<typename Visit>
+static bool
+VisitLineByLine(const SectorLines &lines, Visit visit)
+{
+	for(int line = lines.first; line <= lines.last; line++){
+		for(int place = lines.start; place != lines.end; place += lines.inc){
+			if(visit(line, place))
 				return true;
 		}
 	}
 	return false;
+}
+
+static bool
+DeleteBehindCameraRowByRow(const SectorBlock &block, size_t mem)
+{
+	return VisitLineByLine({ block.ymin, block.ymax, block.xmin, block.xmax, block.inc },
+		[&](int y, int x) { return DeleteRwObjectsBehindCameraInSector(CWorld::GetSector(x, y), mem); });
 }
 
 static bool
 DeleteNotInFrustumRowByRow(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmin; x != block.xmax; x += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-				return true;
-		}
-	}
-	return false;
+	return VisitLineByLine({ block.ymin, block.ymax, block.xmin, block.xmax, block.inc },
+		[&](int y, int x) { return DeleteRwObjectsNotInFrustumInSector(CWorld::GetSector(x, y), mem); });
 }
 
 static void
 DeleteFromFarthestColumn(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(y = block.ymin; y <= block.ymax; y++){
-		for(x = block.xmax; x != block.xmin; x -= block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	VisitLineByLine({ block.ymin, block.ymax, block.xmax, block.xmin, -block.inc },
+		[&](int y, int x) { return DeleteRwObjectsBehindCameraInSector(CWorld::GetSector(x, y), mem); });
 }
 
 static void
@@ -128,48 +123,22 @@ DeleteRwObjectsWestOrEast(int ix, int iy, size_t mem)
 static bool
 DeleteBehindCameraColumnByColumn(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymin; y != block.ymax; y += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return true;
-		}
-	}
-	return false;
+	return VisitLineByLine({ block.xmin, block.xmax, block.ymin, block.ymax, block.inc },
+		[&](int x, int y) { return DeleteRwObjectsBehindCameraInSector(CWorld::GetSector(x, y), mem); });
 }
 
 static bool
 DeleteNotInFrustumColumnByColumn(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymin; y != block.ymax; y += block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsNotInFrustumInSector(sect, mem))
-				return true;
-		}
-	}
-	return false;
+	return VisitLineByLine({ block.xmin, block.xmax, block.ymin, block.ymax, block.inc },
+		[&](int x, int y) { return DeleteRwObjectsNotInFrustumInSector(CWorld::GetSector(x, y), mem); });
 }
 
 static void
 DeleteFromFarthestRow(const SectorBlock &block, size_t mem)
 {
-	int x, y;
-	CSector *sect;
-
-	for(x = block.xmin; x <= block.xmax; x++){
-		for(y = block.ymax; y != block.ymin; y -= block.inc){
-			sect = CWorld::GetSector(x, y);
-			if(DeleteRwObjectsBehindCameraInSector(sect, mem))
-				return;
-		}
-	}
+	VisitLineByLine({ block.xmin, block.xmax, block.ymax, block.ymin, -block.inc },
+		[&](int x, int y) { return DeleteRwObjectsBehindCameraInSector(CWorld::GetSector(x, y), mem); });
 }
 
 static void
@@ -262,20 +231,28 @@ FreesEnoughMemory(CEntity *e, size_t mem)
 	return CStreaming::ms_memoryUsed < mem;
 }
 
-bool
-CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
+// Deletes the objects of the list for which `canDelete` holds, until less than mem is used
+template<typename CanDelete>
+static bool
+DeleteObjectsInList(CPtrList &list, size_t mem, CanDelete canDelete)
 {
 	CPtrNode *node;
 	CEntity *e;
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(!CanDeleteObject(e))
+		if(!canDelete(e))
 			continue;
 		if(FreesEnoughMemory(e, mem))
 			return true;
 	}
 	return false;
+}
+
+bool
+CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
+{
+	return DeleteObjectsInList(list, mem, CanDeleteObject);
 }
 
 static bool
@@ -288,15 +265,5 @@ CanDeleteHiddenObject(CEntity *e)
 bool
 CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 {
-	CPtrNode *node;
-	CEntity *e;
-
-	for(node = list.first; node; node = node->next){
-		e = (CEntity*)node->item;
-		if(!CanDeleteHiddenObject(e))
-			continue;
-		if(FreesEnoughMemory(e, mem))
-			return true;
-	}
-	return false;
+	return DeleteObjectsInList(list, mem, CanDeleteHiddenObject);
 }

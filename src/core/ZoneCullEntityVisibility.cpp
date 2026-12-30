@@ -109,43 +109,45 @@ IsRowVisible(const ViewOfBox &view, const RowOnFace &row, int end)
 	return false;
 }
 
+// Is one of the rows from first up to end visible?
+template<typename IsVisible>
+static bool
+IsAnyRowVisible(int first, int end, IsVisible isVisible)
+{
+	for(int i = first; i < end; i++)
+		if(isVisible(i))
+			return true;
+	return false;
+}
+
 static bool
 IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int x;
-	for(x = 0; x < grid.numX; x++){
+	return IsAnyRowVisible(0, grid.numX, [&](int x) {
 		CVector pMinZ = box.vecMin + x*grid.stepX*box.dirx;
 		CVector pMaxZ = box.vecMin + x*grid.stepX*box.dirx + box.dirz;
-		if(IsRowVisible(view, { 0, pMinZ, pMaxZ, grid.stepY, box.diry }, grid.numY))
-			return true;
-	}
-	return false;
+		return IsRowVisible(view, { 0, pMinZ, pMaxZ, grid.stepY, box.diry }, grid.numY);
+	});
 }
 
 static bool
 IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int x;
-	for(x = 0; x < grid.numX; x++){
+	return IsAnyRowVisible(0, grid.numX, [&](int x) {
 		CVector pMinY = box.vecMin + x*grid.stepX*box.dirx;
 		CVector pMaxY = box.vecMin + x*grid.stepX*box.dirx + box.diry;
-		if(IsRowVisible(view, { 1, pMinY, pMaxY, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
-			return true;
-	}
-	return false;
+		return IsRowVisible(view, { 1, pMinY, pMaxY, grid.stepZ, box.dirz }, grid.numZ-1);	// edge cases already handled
+	});
 }
 
 static bool
 IsFaceYZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int y;
-	for(y = 1; y < grid.numY-1; y++){	// edge cases already handled
+	return IsAnyRowVisible(1, grid.numY-1, [&](int y) {	// edge cases already handled
 		CVector pMinX = box.vecMin + y*grid.stepY*box.diry;
 		CVector pMaxX = box.vecMin + y*grid.stepY*box.diry + box.dirx;
-		if(IsRowVisible(view, { 1, pMinX, pMaxX, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
-			return true;
-	}
-	return false;
+		return IsRowVisible(view, { 1, pMinX, pMaxX, grid.stepZ, box.dirz }, grid.numZ-1);	// edge cases already handled
+	});
 }
 
 bool

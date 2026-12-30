@@ -49,128 +49,100 @@ DeleteFarAwayRwObjectsInSector(int x, int y)
 	CStreaming::DeleteRwObjectsInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
 }
 
+// Visits the sectors from oldSector + first to oldSector + last that exist, in this order
+template<int numSectors, typename Visit>
+static void
+VisitSectorsUpwards(const int32 &oldSector, int first, int last, Visit visit)
+{
+	for(int i = first; i <= last; i++){
+		int sector = oldSector + i;
+		if(sector < 0)
+			continue;
+		if(sector >= numSectors)
+			break;
+
+		visit(sector, i);
+	}
+}
+
+// Visits the sectors from oldSector - first to oldSector - last that exist, in this order
+template<int numSectors, typename Visit>
+static void
+VisitSectorsDownwards(const int32 &oldSector, int first, int last, Visit visit)
+{
+	for(int i = first; i <= last; i++){
+		int sector = oldSector - i;
+		if(sector < 0)
+			break;
+		if(sector >= numSectors)
+			continue;
+
+		visit(sector, i);
+	}
+}
+
 static void
 DeleteFarAwayRwObjectsInColumn(int x, int r)
 {
-	int y, i;
-
-	for(i = -r; i <= r; i++){
-		y = CStreaming::ms_oldSectorY + i;
-		if(y < 0)
-			continue;
-		if(y >= NUMSECTORS_Y)
-			break;
-
-		DeleteFarAwayRwObjectsInSector(x, y);
-	}
+	VisitSectorsUpwards<NUMSECTORS_Y>(CStreaming::ms_oldSectorY, -r, r, [&](int y, int) { DeleteFarAwayRwObjectsInSector(x, y); });
 }
 
 static void
 DeleteFarAwayRwObjectsInRow(int y, int r)
 {
-	int x, i;
-
-	for(i = -r; i <= r; i++){
-		x = CStreaming::ms_oldSectorX + i;
-		if(x < 0)
-			continue;
-		if(x >= NUMSECTORS_X)
-			break;
-
-		DeleteFarAwayRwObjectsInSector(x, y);
-	}
+	VisitSectorsUpwards<NUMSECTORS_X>(CStreaming::ms_oldSectorX, -r, r, [&](int x, int) { DeleteFarAwayRwObjectsInSector(x, y); });
 }
 
 static void
 DeleteRwObjectsLeftInTheEast()
 {
-	int r, x;
-
-	for(r = 2; r <= 10; r++){
-		x = CStreaming::ms_oldSectorX + r;
-		if(x < 0)
-			continue;
-		if(x >= NUMSECTORS_X)
-			break;
-
-		DeleteFarAwayRwObjectsInColumn(x, r);
-	}
+	VisitSectorsUpwards<NUMSECTORS_X>(CStreaming::ms_oldSectorX, 2, 10, [&](int x, int r) { DeleteFarAwayRwObjectsInColumn(x, r); });
 }
 
 static void
 DeleteRwObjectsLeftInTheNorth()
 {
-	int r, y;
-
-	for(r = 2; r <= 10; r++){
-		y = CStreaming::ms_oldSectorY + r;
-		if(y < 0)
-			continue;
-		if(y >= NUMSECTORS_Y)
-			break;
-
-		DeleteFarAwayRwObjectsInRow(y, r);
-	}
+	VisitSectorsUpwards<NUMSECTORS_Y>(CStreaming::ms_oldSectorY, 2, 10, [&](int y, int r) { DeleteFarAwayRwObjectsInRow(y, r); });
 }
 
 static void
 DeleteRwObjectsLeftInTheWest()
 {
-	int r, x;
-
-	for(r = 2; r <= 10; r++){
-		x = CStreaming::ms_oldSectorX - r;
-		if(x < 0)
-			break;
-		if(x >= NUMSECTORS_X)
-			continue;
-
-		DeleteFarAwayRwObjectsInColumn(x, r);
-	}
+	VisitSectorsDownwards<NUMSECTORS_X>(CStreaming::ms_oldSectorX, 2, 10, [&](int x, int r) { DeleteFarAwayRwObjectsInColumn(x, r); });
 }
 
 static void
 DeleteRwObjectsLeftInTheSouth()
 {
-	int r, y;
+	VisitSectorsDownwards<NUMSECTORS_Y>(CStreaming::ms_oldSectorY, 2, 10, [&](int y, int r) { DeleteFarAwayRwObjectsInRow(y, r); });
+}
 
-	for(r = 2; r <= 10; r++){
-		y = CStreaming::ms_oldSectorY - r;
-		if(y < 0)
-			break;
-		if(y >= NUMSECTORS_Y)
-			continue;
-
-		DeleteFarAwayRwObjectsInRow(y, r);
+// Moves oldSector to pos step by step and cleans up behind every step
+template<typename CleanAbove, typename CleanBelow>
+static void
+MoveOldSector(int pos, int32 &oldSector, CleanAbove cleanAbove, CleanBelow cleanBelow)
+{
+	while(pos != oldSector){
+		if(pos < oldSector){
+			cleanAbove();
+			oldSector--;
+		}else{
+			cleanBelow();
+			oldSector++;
+		}
 	}
 }
 
 static void
 MoveOldSectorEastOrWest(int posx)
 {
-	while(posx != CStreaming::ms_oldSectorX){
-		if(posx < CStreaming::ms_oldSectorX){
-			DeleteRwObjectsLeftInTheEast();
-			CStreaming::ms_oldSectorX--;
-		}else{
-			DeleteRwObjectsLeftInTheWest();
-			CStreaming::ms_oldSectorX++;
-		}
-	}
+	MoveOldSector(posx, CStreaming::ms_oldSectorX, DeleteRwObjectsLeftInTheEast, DeleteRwObjectsLeftInTheWest);
 }
 
 static void
 MoveOldSectorNorthOrSouth(int posy)
 {
-	while(posy != CStreaming::ms_oldSectorY){
-		if(posy < CStreaming::ms_oldSectorY){
-			DeleteRwObjectsLeftInTheNorth();
-			CStreaming::ms_oldSectorY--;
-		}else{
-			DeleteRwObjectsLeftInTheSouth();
-			CStreaming::ms_oldSectorY++;
-		}
-	}
+	MoveOldSector(posy, CStreaming::ms_oldSectorY, DeleteRwObjectsLeftInTheNorth, DeleteRwObjectsLeftInTheSouth);
 }
 
 void

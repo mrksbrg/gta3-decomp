@@ -65,17 +65,25 @@ IsSphereStickingOut2D(CGarage *pGarage, CVector pos, float radius)
 		pos.y - radius < pGarage->m_fY1 || pos.y + radius > pGarage->m_fY2;
 }
 
+// Is there a sphere of the entity for which `test` holds?
+template<typename Test>
 static bool
-IsAnySphereStickingOut2D(CGarage *garage, CEntity *pEntity)
+IsAnySphere(CEntity *pEntity, Test test)
 {
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (IsSphereStickingOut2D(garage, pos, radius))
+		if (test(pos, radius))
 			return true;
 	}
 	return false;
+}
+
+static bool
+IsAnySphereStickingOut2D(CGarage *garage, CEntity *pEntity)
+{
+	return IsAnySphere(pEntity, [&](const CVector &pos, float radius) { return IsSphereStickingOut2D(garage, pos, radius); });
 }
 
 bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
@@ -106,14 +114,7 @@ IsSphereOutsideMargin(CGarage *pGarage, CVector pos, float radius, float fMargin
 static bool
 IsAnySphereOutsideMargin(CGarage *garage, CEntity *pEntity, float fMargin)
 {
-	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereOutsideMargin(garage, pos, radius, fMargin))
-			return true;
-	}
-	return false;
+	return IsAnySphere(pEntity, [&](const CVector &pos, float radius) { return IsSphereOutsideMargin(garage, pos, radius, fMargin); });
 }
 
 bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
@@ -142,14 +143,7 @@ IsSphereWithinMargin2D(CGarage *pGarage, CVector pos, float radius, float fMargi
 static bool
 IsAnySphereWithinMargin2D(CGarage *garage, CEntity *pEntity, float fMargin)
 {
-	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereWithinMargin2D(garage, pos, radius, fMargin))
-			return true;
-	}
-	return false;
+	return IsAnySphere(pEntity, [&](const CVector &pos, float radius) { return IsSphereWithinMargin2D(garage, pos, radius, fMargin); });
 }
 
 bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
@@ -185,14 +179,7 @@ IsSphereWayOutside(CGarage *pGarage, CVector pos, float radius, float fMargin)
 
 bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, float fMargin)
 {
-	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereWayOutside(this, pos, radius, fMargin))
-			return true;
-	}
-	return false;
+	return IsAnySphere(pEntity, [&](const CVector &pos, float radius) { return IsSphereWayOutside(this, pos, radius, fMargin); });
 }
 
 static bool
@@ -212,14 +199,7 @@ IsSphereOutside(CGarage *pGarage, CVector pos, float radius)
 static bool
 IsAnySphereOutside(CGarage *self, CVehicle *pVehicle)
 {
-	CColModel* pColModel = pVehicle->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereOutside(self, pos, radius))
-			return true;
-	}
-	return false;
+	return IsAnySphere(pVehicle, [&](const CVector &pos, float radius) { return IsSphereOutside(self, pos, radius); });
 }
 
 static bool
