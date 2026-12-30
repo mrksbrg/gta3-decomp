@@ -21,5 +21,13 @@ The three that were accepted then and are refused now:
   address and reads the name when the old code did.
 
 15 of the refused ones name no evidence of their own in the message, or only a pending one. They
-were read as well and are right. The other rows were not read again: column
+were read as well and are right.
+
+34 of the steps older than `logic.py` stood on nothing but the games of their round. They were
+read beside the old code, too, with the lines around them where the outcome depends on those
+(start values of `lostTraction` and `traction`, the loops in `WrapAngle` and `WrapPedAngle`, the
+order of eleven arguments in `FindProximityOfCorner`, whether anything changes `pDriver` while the
+car blows up). All 34 are right.
+
+The other 178 rows had evidence of their own and were not read again: column
 `read_on_2026_12_30` is empty there. No step was undone.
