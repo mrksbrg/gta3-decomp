@@ -528,3 +528,4 @@ mac-526,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:22,1040063
 mac-527,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:22,1748d9f64e,9.68,0,2026-12-30 22:23,bca5269eb1,9.68,undone
 mac-528,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-30 22:39,138d4f1174,5.97,2,2026-12-30 22:45,810aa70de0,5.69,undone
 mac-529,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-30 22:45,16f2399040,6.52,0,2026-12-30 22:45,10a01e4aa1,6.52,undone
+mac-530,src/collision/CollisionLineModel.cpp,smell Large Method,2026-12-30 22:45,7a5b241517,8.31,,,,,open
