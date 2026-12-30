@@ -277,3 +277,4 @@ lap1-271,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,ec7e772b
 lap1-272,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:55,9480dade78,6.99,0,2026-12-29 08:55,bbe5d64faf,6.99,undone
 lap1-273,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:58,ac79f87350,6.99,0,2026-12-29 08:59,52e1487aca,6.99,undone
 lap1-274,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 09:06,651c14e61c,8.63,3,2026-12-29 09:11,887dbf06c1,8.67,kept
+lap1-275,src/peds/EmergencyPedMedic.cpp,function CEmergencyPed::MedicAI,2026-12-30 10:28,f205c0454c,9.63,,,,,open
