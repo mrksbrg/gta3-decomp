@@ -695,12 +695,20 @@ IsNextTabPressed(void)
 }
 #endif
 
+#ifdef PS2_LIKE_MENU
+static bool
+IsBackAtTabs(int screen)
+{
+	return !bottomBarActive &&
+		(screen == MENUPAGE_NONE || screen == MENUPAGE_OPTIONS);
+}
+#endif
+
 void
 CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
 {
 #ifdef PS2_LIKE_MENU
-	if (!bottomBarActive &&
-		(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
+	if (IsBackAtTabs(oldScreen)) {
 		bottomBarActive = true;
 	} else
 #endif
