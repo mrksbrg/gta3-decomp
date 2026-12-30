@@ -350,3 +350,5 @@ src/core/CamBoat.cpp,src/core/CamCar.cpp,d44fed50d2
 src/core/CamTopDownPed.cpp,src/core/CamTopDown.cpp,1c1faede32
 src/core/CamMotion.cpp,src/core/Cam.cpp,7b2f8bca0c
 src/core/CamPedClearView.cpp,src/core/CamPed.cpp,7fc895a0b9
+src/peds/PedFightHitByGun.cpp,src/peds/PedFightHitRunning.cpp,1199710fbe
+src/peds/PedFightHitByGun.h,src/peds/PedFightHitRunning.cpp,1199710fbe
