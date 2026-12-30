@@ -781,6 +781,12 @@ ChooseOption(CMenuManager *menu, bool &goBack, bool &assumeIncrease)
 	return false;
 }
 
+static bool
+IsNothingDone(bool goUp, bool goDown, bool optionSelected)
+{
+	return !goDown && !goUp && !optionSelected;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -813,7 +819,7 @@ CMenuManager::ProcessButtonPresses(void)
 	// Centralized enter/back (except some conditions)
 	ConfirmOption(this, optionSelected);
 
-	if (!goDown && !goUp && !optionSelected) {
+	if (IsNothingDone(goUp, goDown, optionSelected)) {
 		LeaveMenuPage(this, goBack);
 	}
 
