@@ -425,8 +425,11 @@ Second(const char *name)
             self.assertTrue(self.why(one=self.ONE.replace("static int n;", "static int n = 1;")))
 
     def test_two_new_lines(self):
-        with asks("declaration"), mock.patch.object(splits, "new_prototypes", lambda o, b, p, t: (p, ["A", "B"], None)):
+        two = mock.patch.object(splits, "new_prototypes", lambda o, b, p, t: (p, ["A", "B"], None))
+        with asks("declaration"), two, mock.patch.object(splits, "NEW_LINES", False):
             self.assertIn("one new line", self.why())
+        with asks("declaration"), two:  # each of them is compared with its function, so their number says nothing
+            self.assertNotIn("one new line", self.why())
 
     def test_a_table_in_one_line(self):
         self.assertEqual(trial.joined(TABLES).count("\n"), TABLES.count("\n"))

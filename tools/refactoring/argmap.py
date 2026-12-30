@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import callorder  # noqa: E402
+import heldcopy  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import packed  # noqa: E402
@@ -362,7 +363,8 @@ def changed_functions(old, new, known):
             if not any(kinds) or any(not n for _, n in was + now):
                 raise Refused("%s: %s has other parameters, but no arguments packed into a struct" % (f, name))
             leaves = [leaf for (t, n), s in zip(now, kinds) for leaf in ([(known[s][0][i][0], (n, known[s][0][i][1])) for i in known[s][1]] if s else [(t, (n,))])]
-            if sorted(like(k) for k, _ in leaves) != sorted(like(k) for k, _ in was):
+            plain = lambda k: like(heldcopy.value_type(k) or k)  # map_of() compares each one exactly  # noqa: E731
+            if sorted(plain(k) for k, _ in leaves) != sorted(plain(k) for k, _ in was):
                 raise Refused("%s: with the struct written out, %s has not exactly the types that it had" % (f, name))
             owner, _, short = name.rpartition("::")
             out.append(Changed(name, short, owner, alone and not owner, was, [(t, n, s) for (t, n), s in zip(now, kinds)], leaves))
@@ -556,6 +558,30 @@ def body(text, name):
     return t[t.index("{"):]
 
 
+def is_copy(c, leaf, kind, order):
+    """Is this field of a struct a copy of what the function got as `const T &`?"""
+    return len(leaf) == 2 and heldcopy.value_type(c.old[order[leaf]][0]) == kind
+
+
+def copies(c, order, rel, notes, effects):
+    """What may change such an object while the function still reads it, or while the arguments of a call are worked out, or None"""
+    mine = {}
+    for kind, leaf in c.leaves:
+        if is_copy(c, leaf, kind, order):
+            mine.setdefault(kind, set()).update((leaf[1], c.old[order[leaf]][1]))
+    for kind, names in sorted(mine.items()):
+        why = heldcopy.why_not(effects, c.short, c.owner.split("::")[-1], kind, rel, readers=names)
+        if why:
+            return "a %s of %s would be a copy now, and something may change it: %s" % (kind, c.name, why)
+        for _, d, given, _ in notes:
+            for m in callorder.CALL.finditer(" , ".join(" ".join(v) for v in given)) if d is c else ():
+                if m.group(2) not in callorder.NO_CALL | callorder.QUIET and m.group(2) not in effects.classes:
+                    why = heldcopy.why_not(effects, m.group(2), m.group(1) or "", kind, rel)
+                    if why:
+                        return "a %s of %s would be a copy now, and an argument may change it: %s" % (kind, c.name, why)
+    return None
+
+
 def map_of(c, old, new, known, by, takers=()):
     """{leaf of the new parameters: number of the old parameter}, as the function's body uses them"""
     was, now = body(old, c.name), flat(foreign_in_full(taken_in_full(body(new, c.name), c, known, takers), c, known, by), c, known, by)
@@ -579,7 +605,7 @@ def map_of(c, old, new, known, by, takers=()):
     if sorted(out.values()) != list(range(len(c.old))):
         raise Refused("two fields of %s stand for one parameter" % c.name)
     for kind, leaf in c.leaves:
-        if like(c.old[out[leaf]][0]) != like(kind):
+        if like(c.old[out[leaf]][0]) != like(kind) and not is_copy(c, leaf, kind, out):
             raise Refused("%s in %s is %s, but `%s` was %s" % (".".join(leaf), c.name, kind, c.old[out[leaf]][1], c.old[out[leaf]][0]))
     return out
 
@@ -724,7 +750,7 @@ def without_unset(problems, old, new):
 
 
 def texts_of(files, base, tip):
-    return {f: guard.git("show", "%s:%s" % (base, f)) or "" for f in files}, {f: splits.text_of(f, tip) or "" for f in files}
+    return {f: cppscan.const_first(guard.git("show", "%s:%s" % (base, f)) or "") for f in files}, {f: cppscan.const_first(splits.text_of(f, tip) or "") for f in files}
 
 
 def compare(old, new, others, effects):
@@ -766,6 +792,7 @@ def compare(old, new, others, effects):
                     w = [x for x, _ in words(t[f])]
                     if any(x.startswith("#") and re.search(r"\b%s\b" % c.short, x) or x == c.short and w[i + 1:i + 2] != ["("] and w[i - 1:i] not in (["."], ["->"]) for i, x in enumerate(w)):
                         raise Refused("%s: %s stands in a macro, or is used without a call" % (f, c.short))
+        noted = []
         for f in bare:
             notes = []
             now = unpacked(bare[f], functions, known, maps, notes, takers[f])
@@ -775,6 +802,11 @@ def compare(old, new, others, effects):
                 raise Refused("%s: with the arguments back in their old places it is not the old text: `%s` for `%s`" % (f, " ".join(now[max(0, k - 6):k + 6]), " ".join(then[max(0, k - 6):k + 6])))
             for line, c, given, place in notes:
                 in_order(line, c, given, place, effects, f)
+            noted += notes
+        for c in functions:
+            why = copies(c, maps[c.name], next(f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))), noted, effects)
+            if why:
+                raise Refused(why)
     except Refused as e:
         return [str(e)], []
     bad, read = left_behind(functions, others, effects)
@@ -786,7 +818,7 @@ def check(files, base="HEAD", tip=None):
     old, new = texts_of(files, base, tip)
     texts = callorder.src_texts(commit)
     texts = dict(texts) if not isinstance(texts, dict) else texts
-    return compare(old, new, {f: t for f, t in texts.items() if f not in files}, callorder.effects(commit))
+    return compare(old, new, {f: cppscan.const_first(t) for f, t in texts.items() if f not in files}, callorder.effects(commit))
 
 
 def main():

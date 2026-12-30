@@ -1,12 +1,14 @@
 # Results of the checks of lane lap2
 
+**ALL NINE WIDER CHECKS ARE ON** (2026-12-30 16:12, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"): a declaration of an existing function in a split, a copy of a `const T &` in Recipe A, `T const &`, a field of another object as a value in Recipe V, a struct with an `#if` inside in Recipes V and R, and a function that was written anew in a split-off file. Take `tools/` from `campaign/win-01`. **One check is stricter now:** a new function has to take a number as the type that it had, or `logic.py` refuses (`numbertypes.py`). Every `tools/` test passes (877).
+
 **START HERE** (2026-12-30 16:05):
 
 1. **Base:** `master` at abaff3231 (pull request 51), new branch `campaign/lap2-41`. `campaign/lap2-40` is not played. Take `tools/` and `docs/refactoring/` from `campaign/win-01`.
 2. **Your files** (`backlog.csv`): `src/renderer`, `src/entities`, `src/animation`, `src/text` and `src/math`; `World*`, `Streaming*`, `ZoneCull*` and `FileLoader*` in `src/core`; `Garages*`, `Pickup*`, `Record*` and `Replay*` in `src/control`; `sampman_miles*` in `src/audio`; and everything split from them.
 3. **Not yet:** `core/StreamingRequest.cpp`, `core/WorldLineOfSightClear.cpp`, `core/WorldCallOffChase.cpp`, `control/ReplayRecord.cpp`, `renderer/ParticleUpdate.cpp`, `audio/sampman_miles.cpp`, `audio/sampman_milesChannels.cpp` and `audio/sampman_milesVolume.cpp`. Lane win has steps in them that have not been played; you get them after that round. **So your own steps in `sampman_milesChannels.cpp` have to wait as well:** otherwise two versions of one file would meet.
 4. **Script files stay with lane mac,** `Script5Area`, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea` too. Leave your steps in them out; lane mac may draw them itself.
-5. **Checks:** the relaxed rules of `trial.py` hold in your lane (`--trial`). Of the wider checks three are on, all for Recipe L; the other nine are off until a line here says that they are on. New recipes since 28 December: L also with functions, X, V, R and H, see `PLAYBOOK.md`.
+5. **Checks:** the relaxed rules of `trial.py` hold in your lane (`--trial`). The nine wider checks are on, see above; three more are off until a line here says that they are on. New recipes since 28 December: L also with functions, X, V, R and H, see `PLAYBOOK.md`.
 
 **YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
 
@@ -17,8 +19,6 @@
 Where lane mac has made a table for the same file and it passed a round, that one stays. Your tables for other files go into a round.
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
-
-**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `step.py` now refuses such a step unless `drawn.py` shows the old order in the compiled code. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 

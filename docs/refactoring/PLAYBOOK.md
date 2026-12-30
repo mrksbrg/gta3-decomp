@@ -1128,6 +1128,19 @@ integrator adds it here (README, *Working in parallel*).
 Work it out from this codebase. Do not consult the catalogues of the other campaigns; if
 you already know a similar recipe from one, say so in the row.
 
+## What the checks take since 30 December
+
+By the owner's decision of 30 December 2026, for every lane:
+
+- **Recipe S: a new line that declares an existing function** in the new header (`splits.py`). It has to say the same as the function itself. A type, a variable or a declaration that moves has to stand under the same `#if` conditions as before.
+- **Recipe A: a copy of what the function got as `const T &`** (`heldcopy.py`), if nothing that the function can reach writes to such an object while it is still read. Only for types whose copy is their numbers, such as `CVector` or `CRGBA`; `CMatrix` stays refused.
+- **`T const &` is `const T &`** for every check (`cppscan.const_first`).
+- **Recipe V: a field of another object as a value**, such as `node.pos.x` (`fields.py`, `classes.py`), if its type is certain.
+- **Recipes V and R: a struct with an `#if` inside** (`taken.py`). Everything is asked once for each way to choose the lines. The recipe wants its three fields in one setting, not in all.
+- **A function in a split-off file that was written anew from its first to its last line** (`splits.py`, `was_known`), if its commits show that it had lines of the original since it came.
+
+**Stricter: a number may not change its type on the way into a new function** (`numbertypes.py`, asked by `logic.py`). The game switches off the compiler's warnings about that (`common.h`). `float` as `int`, `uint32` as `int32`, `int32` as `uint8` and `CVector` as `CVector2D` are refused; a `bool` for a number is fine where the function only asks whether it is zero. Where nobody can tell the type, the step passes, and `narrowed.py TIP --base COMMIT` asks the compiler before a round (Windows).
+
 ## Catalogue changes
 
 | Date | Lane | Change | Evidence |
@@ -1322,3 +1335,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-30 09:30 | win | A step that changes or moves an expression with several random numbers is refused unless `drawn.py` shows the old order in the compiled code (`step.py`, `gate.py`); it could wait for the round before. | Round 69: the wheel water of `CAutomobile::AddWheelDirtAndWater` moved word for word into a function of its own (57c5b4969), the compiler drew its two numbers the other way round, and five runs differed. `callorder.py` had only asked a person to read the line. |  |
 | 2026-12-30 11:42 | win | `logic.py`: a truth value copied from another local variable is a copy, as with numbers, not a test; start values are also compared by first use in a function with a `switch`; and a copy of a reference is read where it stands, so nothing that may change the object can come between. New tests: `test_truths.py`. | The first two misread steps in `PedDamage.cpp` that the rules allow. The third was a gap: `int then = now; f();` passed for `f(); int then = now;` with a reference `now` that `f` may change. All 9435 kept steps were looked at again: 3022 change a file in which a reference is copied, and none of them passed by this gap. |
 | 2026-12-30 14:29 | win | Recipe L takes three more kinds of tables (`rowtable.py`, with `classes.py`): functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default`. For all lanes. Three searches that git on a Mac did not understand are repaired (`replayed.is_enum`, `splits.class_text`, `dead.py`); `test_patterns.py` watches over them. | The owner's decision of 30 December 2026. 4,383 planted faults: every one that changes something is refused. |
+| 2026-12-30 16:12 | win | Six more of the nine wider checks, for all lanes, and a new one for the types of numbers: see "What the checks take since 30 December". | The owner's decision of 30 December 2026. Planted faults: 675 for the field of another object, 640 for the declaration in a split, 372 for the copy, 424 for the `#if` in a struct, 144 for the rewritten function, 64 for the types of numbers. |
