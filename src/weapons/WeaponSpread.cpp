@@ -204,16 +204,23 @@ SpreadShot(const PelletOfShot &pellet, const CVector &Left, const CVector &sourc
 	target += source;
 }
 
-static void
-AimShotAhead(CWeapon *weapon, CEntity *shooter, CVector *fireSource, const CVector2D &shootRot, CVector &target, CWeaponInfo *info)
+struct ShotAhead
 {
-	target = *fireSource;
-	target.x += shootRot.x * info->m_fRange;
-	target.y += shootRot.y * info->m_fRange;
+	CVector *fireSource;
+	CVector2D shootRot;
+	CWeaponInfo *info;
+};
+
+static void
+AimShotAhead(CWeapon *weapon, CEntity *shooter, const ShotAhead &shot, CVector &target)
+{
+	target = *shot.fireSource;
+	target.x += shot.shootRot.x * shot.info->m_fRange;
+	target.y += shot.shootRot.y * shot.info->m_fRange;
 
 	if ( shooter->IsPed() )
 	{
-		AimUpOrDown(weapon, shooter, { fireSource, info }, target);
+		AimUpOrDown(weapon, shooter, { shot.fireSource, shot.info }, target);
 	}
 }
 
@@ -481,7 +488,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 		}
 		else
 		{
-			AimShotAhead(this, shooter, fireSource, shootRot, target, info);
+			AimShotAhead(this, shooter, { fireSource, shootRot, info }, target);
 
 			ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}
