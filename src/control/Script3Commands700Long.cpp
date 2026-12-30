@@ -108,12 +108,6 @@ SendCarToExactPlace(CVehicle *pVehicle, CVector pos)
 	pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 }
 
-static bool
-IsPedInZone(CPed *pPed, CZone *pZone)
-{
-	return CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone);
-}
-
 static int
 FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 {
@@ -126,7 +120,7 @@ FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 			continue;
 		if (!IsRandomPedFree(script, pPed))
 			continue;
-		if (!IsPedInZone(pPed, pZone))
+		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
 			continue;
 		if (IsPedAtOtherHeight(pPed, pos))
 			continue;
