@@ -503,4 +503,4 @@ mac-501,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:25,b58
 mac-502,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 21:26,944ba76252,9.04,0,2026-12-30 21:27,f06bc202eb,9.04,undone
 mac-503,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:27,9e6e23f656,9.68,2,2026-12-30 21:29,ad601fe7fc,9.68,undone
 mac-504,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 21:30,0852184bbf,9.53,1,2026-12-30 21:31,9e61c990bb,10.0,kept
-mac-505,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 21:31,f5b460d8e7,9.29,,,,,open
+mac-505,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 21:31,f5b460d8e7,9.29,7,2026-12-30 21:38,b4d213de64,10.0,kept
