@@ -64,6 +64,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 
 ## Rounds, newest first
 
+- 2026-12-30 14:35 FAILED: undo 4e14ad04ee338c8c7ad9b62d0bb697783dc1a7bc (RadarSprites.cpp, lane mac), stopped before the games. The new CreateWaypointTexture has a line inside `#ifdef RW_GL3`. That setting does not compile on Windows, so nothing here shows that the branch stayed the same, and the played code differs. The other 13 steps go into round 77.
 - 2026-12-30 14:16 PASSED: campaign/win-75 at 3479e1d610fa6c8e647bcda54d37d31ebd3a5ff8, merged with master 50018d48fe96f21e1dbb0d1859f32d7d892450ec, 199 of 199, the merged src/ is tree cddbee2c1bfa5e47432667f74319715d13eb6a88
 - 2026-12-30 13:42 PASSED: campaign/win-74 at a0d98e8ce572ece6cca8cf32f237180334742ff1, merged with master 50018d48fe96f21e1dbb0d1859f32d7d892450ec, 199 of 199, the merged src/ is tree d53fc01ed93f85afc2d3b0abba7fded1b9a56a08
 - 2026-12-30 13:09 PASSED: campaign/win-73 at d7f1f75b955633310465557d5657472e5c619567, merged with master 50018d48fe96f21e1dbb0d1859f32d7d892450ec, 199 of 199, the merged src/ is tree b97e173e8c9fdbf1c95139b94647791b716b37b3
