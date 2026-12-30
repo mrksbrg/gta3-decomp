@@ -306,6 +306,32 @@ IsRandomCopFree(CPed *pPed)
 	return true;
 }
 
+struct CAreaOfRandomCop
+{
+	float x1;
+	float y1;
+	float x2;
+	float y2;
+	CVector pos;
+};
+
+static void
+TakeCopIfFreeInArea(CRunningScript *script, CPed *pPed, const CAreaOfRandomCop &area, int &ped_handle)
+{
+	if (!IsRandomCopFree(pPed))
+		return;
+	if (!pPed->IsWithinArea(area.x1, area.y1, area.x2, area.y2))
+		return;
+	if (IsPedAtOtherHeight(pPed, area.pos))
+		return;
+	ped_handle = CPools::GetPedPool()->GetIndex(pPed);
+	CTheScripts::LastRandomPedId = ped_handle;
+	pPed->CharCreatedBy = MISSION_CHAR;
+	pPed->bRespondsToThreats = false;
+	++CPopulation::ms_nTotalMissionPeds;
+	CleanUpAfterMission(script, ped_handle, CLEANUP_CHAR);
+}
+
 int8
 GetRandomCopInArea(CRunningScript *script, int32)
 {
@@ -319,18 +345,7 @@ GetRandomCopInArea(CRunningScript *script, int32)
 	int i = CPools::GetPedPool()->GetSize();
 	while (--i && ped_handle == -1) {
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!IsRandomCopFree(pPed))
-			continue;
-		if (!pPed->IsWithinArea(x1, y1, x2, y2))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
-			continue;
-		ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-		CTheScripts::LastRandomPedId = ped_handle;
-		pPed->CharCreatedBy = MISSION_CHAR;
-		pPed->bRespondsToThreats = false;
-		++CPopulation::ms_nTotalMissionPeds;
-		CleanUpAfterMission(script, ped_handle, CLEANUP_CHAR);
+		TakeCopIfFreeInArea(script, pPed, { x1, y1, x2, y2, pos }, ped_handle);
 	}
 	ScriptParams[0] = ped_handle;
 	script->StoreParameters(&script->m_nIp, 1);
