@@ -133,17 +133,23 @@ FindShooterAngle(CEntity *shooter, CVector *fireSource)
 	return shooterAngle;
 }
 
+struct AimedShot
+{
+	CVector *fireSource;
+	CWeaponInfo *info;
+};
+
 static void
-AimUpOrDown(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector &target, CWeaponInfo *info)
+AimUpOrDown(CWeapon *weapon, CEntity *shooter, const AimedShot &shot, CVector &target)
 {
 	CPed *shooterPed = (CPed *)shooter;
 
 	if ( shooterPed->m_pPointGunAt == nil )
-		weapon->DoDoomAiming(shooter, fireSource, &target);
+		weapon->DoDoomAiming(shooter, shot.fireSource, &target);
 	else
 	{
-		float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*fireSource)).Magnitude2D();
-		target.z += info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
+		float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*shot.fireSource)).Magnitude2D();
+		target.z += shot.info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
 	}
 }
 
@@ -201,7 +207,7 @@ AimShotAhead(CWeapon *weapon, CEntity *shooter, CVector *fireSource, const CVect
 
 	if ( shooter->IsPed() )
 	{
-		AimUpOrDown(weapon, shooter, fireSource, target, info);
+		AimUpOrDown(weapon, shooter, { fireSource, info }, target);
 	}
 }
 
