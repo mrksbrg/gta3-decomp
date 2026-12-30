@@ -376,3 +376,4 @@ mac-374,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-30
 mac-375,src/renderer/ShadowsStatic.cpp,smell Primitive Obsession,2026-12-30 13:04,79c7772826,9.38,4,2026-12-30 13:08,7c04a4b1c9,9.68,kept
 mac-376,src/core/CamPed.cpp,smell Primitive Obsession,2026-12-30 13:09,48dbe36092,9.68,3,2026-12-30 13:12,7b05149c11,10.0,kept
 mac-377,src/entities/PhysicalImpact.cpp,function CPhysical::ApplyCollision,2026-12-30 13:12,dcd719a246,8.06,0,2026-12-30 13:12,de555fc74d,8.06,undone
+mac-378,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibilityForFineWaterBlocks,2026-12-30 13:13,f62bd034ef,9.84,,,,,open
