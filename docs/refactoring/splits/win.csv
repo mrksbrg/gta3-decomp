@@ -9,3 +9,4 @@ src/core/FrontendPs2Input.cpp,src/core/Frontend_PS2.cpp,0f6c2fda2c
 src/save/MemoryCardLoad.cpp,src/save/MemoryCard.cpp,0a64663047
 src/save/MemoryCardFiles.cpp,src/save/MemoryCard.cpp,e038432af9
 src/save/MemoryCardSave.cpp,src/save/MemoryCard.cpp,14426c1554
+src/save/MemoryCardFolders.cpp,src/save/MemoryCard.cpp,f83266c017
