@@ -16,47 +16,38 @@
 #include "ModelIndices.h"
 #include "Camera.h"
 #include "GenericGameStorage.h"
+#include "ValueTable.h"
 
 #ifdef GTA_PC_CONTROLS
 #ifdef RW_GL3
+static const ValueRow<int, int> ButtonsForMapIds[] = {
+	{ GLFW_GAMEPAD_BUTTON_A, 2 },
+	// Cross
+	{ GLFW_GAMEPAD_BUTTON_B, 1 },
+	// Circle
+	{ GLFW_GAMEPAD_BUTTON_X, 3 },
+	// Square
+	{ GLFW_GAMEPAD_BUTTON_Y, 4 },
+	// Triangle
+	{ GLFW_GAMEPAD_BUTTON_LEFT_BUMPER, 7 },
+	{ GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER, 8 },
+	{ GLFW_GAMEPAD_BUTTON_BACK, 9 },
+	{ GLFW_GAMEPAD_BUTTON_START, 12 },
+	{ GLFW_GAMEPAD_BUTTON_LEFT_THUMB, 10 },
+	{ GLFW_GAMEPAD_BUTTON_RIGHT_THUMB, 11 },
+	{ GLFW_GAMEPAD_BUTTON_DPAD_UP, 13 },
+	{ GLFW_GAMEPAD_BUTTON_DPAD_RIGHT, 14 },
+	{ GLFW_GAMEPAD_BUTTON_DPAD_DOWN, 15 },
+	{ GLFW_GAMEPAD_BUTTON_DPAD_LEFT, 16 },
+	// GLFW sends those as axes, so I added them here manually.
+	{ 15, 5 },
+	// Left trigger
+	{ 16, 6 },
+	// Right trigger
+};
+
 int MapIdToButtonId(int mapId) {
-	switch (mapId) {
-		case GLFW_GAMEPAD_BUTTON_A: // Cross
-			return 2;
-		case GLFW_GAMEPAD_BUTTON_B: // Circle
-			return 1;
-		case GLFW_GAMEPAD_BUTTON_X: // Square
-			return 3;
-		case GLFW_GAMEPAD_BUTTON_Y: // Triangle
-			return 4;
-		case GLFW_GAMEPAD_BUTTON_LEFT_BUMPER:
-			return 7;
-		case GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER:
-			return 8;
-		case GLFW_GAMEPAD_BUTTON_BACK:
-			return 9;
-		case GLFW_GAMEPAD_BUTTON_START:
-			return 12;
-		case GLFW_GAMEPAD_BUTTON_LEFT_THUMB:
-			return 10;
-		case GLFW_GAMEPAD_BUTTON_RIGHT_THUMB:
-			return 11;
-		case GLFW_GAMEPAD_BUTTON_DPAD_UP:
-			return 13;
-		case GLFW_GAMEPAD_BUTTON_DPAD_RIGHT:
-			return 14;
-		case GLFW_GAMEPAD_BUTTON_DPAD_DOWN:
-			return 15;
-		case GLFW_GAMEPAD_BUTTON_DPAD_LEFT:
-			return 16;
-		// GLFW sends those as axes, so I added them here manually.
-		case 15: // Left trigger
-			return 5;
-		case 16: // Right trigger
-			return 6;
-		default:
-			return 0;
-	}
+	return FindValue<int, int>(ButtonsForMapIds, mapId, 0);
 }
 #endif
 #endif
