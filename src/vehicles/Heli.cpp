@@ -504,8 +504,8 @@ static void
 ExplodeNearWall(CHeli *heli, bool force)
 {
 	if(heli->m_heliStatus == HELI_STATUS_SHOT_DOWN && force){
-		if(CWorld::TestSphereAgainstWorld(heli->GetPosition() + 1.5f*heli->GetForward(), 2.0f, heli, true, false, false, false, false, false) ||
-		   CWorld::TestSphereAgainstWorld(heli->GetPosition() - 1.5f*heli->GetForward(), 2.0f, heli, true, false, false, false, false, false))
+		if(CWorld::TestSphereAgainstWorld(heli->GetPosition() + 1.5f*heli->GetForward(), 2.0f, heli, { true, false, false, false, false, false }) ||
+		   CWorld::TestSphereAgainstWorld(heli->GetPosition() - 1.5f*heli->GetForward(), 2.0f, heli, { true, false, false, false, false, false }))
 			heli->m_nExplosionTimer = CTimer::GetPreviousTimeInMilliseconds();
 	}
 }
@@ -589,7 +589,7 @@ HoverOrChase(CHeli *heli, float fTargetDist)
 static void
 MoveRightUntilWall(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targetSpeed)
 {
-	if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() + 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+	if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() + 4.0f*heli->GetRight(), 2.0f, heli, { true, false, false, false, false, false }) == nil){
 		MoveRight(heli, vTargetDist, targetSpeed);
 	}else{
 		heli->m_bTestRight = false;
@@ -603,7 +603,7 @@ MoveAroundWalls(CHeli *heli, bool force, CVector2D &vTargetDist, CVector2D &targ
 	if(heli->m_bTestRight){
 		MoveRightUntilWall(heli, force, vTargetDist, targetSpeed);
 	}else{
-		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() - 4.0f*heli->GetRight(), 2.0f, heli, true, false, false, false, false, false) == nil){
+		if(force || CWorld::TestSphereAgainstWorld(heli->GetPosition() - 4.0f*heli->GetRight(), 2.0f, heli, { true, false, false, false, false, false }) == nil){
 			MoveLeft(heli, vTargetDist, targetSpeed);
 		}else{
 			heli->m_bTestRight = true;

@@ -148,7 +148,7 @@ MoveCamOffWalls(CCam *cam, const CVector &TargetCoors)
 	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
 	float Near = RwCameraGetNearClipPlane(Scene.camera);
 	float radius = ViewPlaneWidth*Near;
-	CEntity *entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+	CEntity *entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, { true, true, false, true, false, false });
 	int i = 0;
 	while(entity){
 		CVector CamToCol = gaTempSphereColPoints[0].point - cam->Source;
@@ -172,7 +172,7 @@ MoveCamOffWalls(CCam *cam, const CVector &TargetCoors)
 		radius = ViewPlaneWidth*Near;
 #endif
 		// Keep testing
-		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, { true, true, false, true, false, false });
 
 		i++;
 		if(i > 5)

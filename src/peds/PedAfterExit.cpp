@@ -14,7 +14,7 @@ static bool
 IsFreePlaceNearVehicle(CPed *ped, CVector &vehPos, CVector &potentialPos, CVector &adjustedPotentialPos)
 {
 	return CWorld::GetIsLineOfSightClear(vehPos, adjustedPotentialPos, true, false, false, true, false, false, false)
-		&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, ped, true, false, false, true, false, false);
+		&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, ped, { true, false, false, true, false, false });
 }
 
 static bool
@@ -56,7 +56,7 @@ CPed::PositionPedOutOfCollision(void)
 			if (IsFreePlaceNearVehicle(this, vehPos, potentialPos, adjustedPotentialPos)) {
 
 				float potentialChangeSqr = (potentialPos - GetPosition()).MagnitudeSqr();
-				veh = (CVehicle*)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, false, true, false, false, false, false);
+				veh = (CVehicle*)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, { false, true, false, false, false, false });
 				if (veh) {
 					if (potentialChangeSqr < smallestDistNearVeh) {
 						posNearVeh = potentialPos;

@@ -35,7 +35,7 @@ CPed::PlacePedOnDryLand(void)
 	CVector potentialGround = GetPosition();
 	potentialGround.z = waterLevel;
 
-	if (!CWorld::TestSphereAgainstWorld(potentialGround, 5.0f, nil, true, false, false, false, false, false))
+	if (!CWorld::TestSphereAgainstWorld(potentialGround, 5.0f, nil, { true, false, false, false, false, false }))
 		return false;
 
 	CVector potentialGroundDist = gaTempSphereColPoints[0].point - GetPosition();

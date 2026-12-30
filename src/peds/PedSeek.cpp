@@ -290,7 +290,7 @@ LookForWay(CPed *ped, float &distanceToCountItDone)
 		return;
 
 	CEntity *obstacle = CWorld::TestSphereAgainstWorld(ped->m_vecSeekPos, 0.4f, nil,
-						false, true, false, false, false, false);
+						{ false, true, false, false, false, false });
 
 	if (obstacle) {
 		distanceToCountItDone = GetDistanceForObstacle(obstacle);

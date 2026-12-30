@@ -36,9 +36,7 @@ LimitMinSector(const CVector &centre, float radius, int &minX)
 }
 
 CEntity *
-CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, bool checkBuildings,
-                               bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
-                               bool ignoreSomeObjects)
+CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
 	CEntity *foundE = nil;
 
@@ -64,7 +62,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	for(int curY = minY; curY <= maxY; curY++) {
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
-			if(checkBuildings) {
+			if(things.checkBuildings) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], centre,
 				                                     radius, entityToIgnore, false);
 				if(foundE) return foundE;
@@ -73,7 +71,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 				                                     centre, radius, entityToIgnore, false);
 				if(foundE) return foundE;
 			}
-			if(checkVehicles) {
+			if(things.checkVehicles) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES], centre,
 				                                     radius, entityToIgnore, false);
 				if(foundE) return foundE;
@@ -82,7 +80,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 				                                     centre, radius, entityToIgnore, false);
 				if(foundE) return foundE;
 			}
-			if(checkPeds) {
+			if(things.checkPeds) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS], centre, radius,
 				                                     entityToIgnore, false);
 				if(foundE) return foundE;
@@ -91,16 +89,16 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 				                                     radius, entityToIgnore, false);
 				if(foundE) return foundE;
 			}
-			if(checkObjects) {
+			if(things.checkObjects) {
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], centre,
-				                                     radius, entityToIgnore, ignoreSomeObjects);
+				                                     radius, entityToIgnore, things.ignoreSomeObjects);
 				if(foundE) return foundE;
 
 				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP],
-				                                     centre, radius, entityToIgnore, ignoreSomeObjects);
+				                                     centre, radius, entityToIgnore, things.ignoreSomeObjects);
 				if(foundE) return foundE;
 			}
-			if(!checkDummies)
+			if(!things.checkDummies)
 				continue;
 			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre,
 			                                     radius, entityToIgnore, false);
