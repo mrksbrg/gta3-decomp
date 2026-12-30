@@ -3014,8 +3014,10 @@ EnterPage(CMenuManager *menu)
 }
 
 static void
-MoveInTwoStateMenu(CMenuManager *menu)
+SelectControl(CMenuManager *menu)
 {
+	menu->m_pageState = PAGESTATE_SELECTED;
+	menu->DoHackingMenusAtPageBrowse();
 	if ( pActiveMenuPage )
 	{
 		if ( pActiveMenuPage->IsActiveMenuTwoState())
@@ -3024,14 +3026,6 @@ MoveInTwoStateMenu(CMenuManager *menu)
 			pActiveMenuPage->ActiveMenuTwoState_SelectNextPosition();
 		}
 	}
-}
-
-static void
-SelectControl(CMenuManager *menu)
-{
-	menu->m_pageState = PAGESTATE_SELECTED;
-	menu->DoHackingMenusAtPageBrowse();
-	MoveInTwoStateMenu(menu);
 
 	switch ( menu->m_currentPage )
 	{
