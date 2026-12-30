@@ -299,6 +299,12 @@ CloseChannelIfNotWanted(uint8 wantedLevel, uint32 sample, bool8 &bChannelOpen, b
 	}
 }
 
+static void
+ResetPoliceRadioIfProcessed(cAudioManager *manager, bool8 processed)
+{
+	if (processed) manager->ResetPoliceRadio();
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -340,6 +346,6 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		} else {
 			PlayPoliceMessage(this, sample, bChannelOpen, PoliceChannelFreq);
 		}
-		if (processed) ResetPoliceRadio();
+		ResetPoliceRadioIfProcessed(this, processed);
 	}
 }
