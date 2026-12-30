@@ -56,6 +56,13 @@ IsCharNearCar2D(const CVector &pos, float X, float Y, const CVector2D &distance)
 		Y + distance.y >= pos.y;
 }
 
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
 void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -83,8 +90,7 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 	bool in_area;
 	if (b3D) {
 		in_area = IsCharNearCar2D(pos, X, Y, CVector2D(dX, dY)) &&
-			Z - dZ <= pos.z &&
-			Z + dZ >= pos.z;
+			IsWithinHeight(pos, Z, dZ);
 	}
 	else {
 		in_area = IsCharNearCar2D(pos, X, Y, CVector2D(dX, dY));
