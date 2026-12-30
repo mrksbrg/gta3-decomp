@@ -807,6 +807,16 @@ CMenuManager::PrintVersionOfMenu(void)
 #endif
 }
 
+static void
+SetCentreSizeOfMenu(void)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+#else
+	CFont::SetCentreSize(SCREEN_WIDTH);
+#endif
+}
+
 void
 CMenuManager::Draw()
 {
@@ -839,11 +849,7 @@ CMenuManager::Draw()
 	PrintLabel();
 
 	// Not a bug, we just want HFoV+ on menu
-#ifdef ASPECT_RATIO_SCALE
-	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-#else
-	CFont::SetCentreSize(SCREEN_WIDTH);
-#endif
+	SetCentreSizeOfMenu();
 
 #ifdef PS2_LIKE_MENU
 	bool itemsAreSelectable = !bottomBarActive;
