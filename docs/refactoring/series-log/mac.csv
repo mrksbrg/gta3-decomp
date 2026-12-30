@@ -459,3 +459,4 @@ mac-457,src/vehicles/VehicleInflictDamage.cpp,smell Complex Method,2026-12-30 18
 mac-458,src/control/CarCtrlSteerPhysics.cpp,smell Complex Method,2026-12-30 18:32,d7e6207d12,9.66,1,2026-12-30 18:32,f069875dc4,9.68,kept
 mac-459,src/control/CarCtrlSpawnClasses.cpp,smell Complex Method,2026-12-30 18:33,0510e8209f,9.47,2,2026-12-30 18:34,1fb4f06308,10.0,kept
 mac-460,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 18:35,a644a6cbee,9.44,0,2026-12-30 18:35,13e118f005,9.44,undone
+mac-461,src/control/CarCtrlSteerPedals.cpp,smell Primitive Obsession,2026-12-30 18:35,340dcb0e17,9.68,,,,,open
