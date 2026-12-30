@@ -108,6 +108,12 @@ SendCarToExactPlace(CVehicle *pVehicle, CVector pos)
 	pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 }
 
+static bool
+IsFreePedInSlot(CRunningScript *script, CPed *pPed)
+{
+	return pPed && IsRandomPedFree(script, pPed);
+}
+
 static int
 FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 {
@@ -116,9 +122,7 @@ FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 	int i = CPools::GetPedPool()->GetSize();
 	while (--i && ped_handle == -1) {
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (!IsRandomPedFree(script, pPed))
+		if (!IsFreePedInSlot(script, pPed))
 			continue;
 		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
 			continue;
