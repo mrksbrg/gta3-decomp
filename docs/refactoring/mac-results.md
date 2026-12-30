@@ -1,3 +1,10 @@
+**ROUND 80 REFUSED STEPS OF YOURS AT FIRST; NOTHING FOR YOU TO CHANGE** (2026-12-30 20:10). They all count now and are in pull request 53. Two causes, both on our side:
+
+- **A variable that may be unset** in the `Script5Locate*`, `Script5Area*` and `Script5AngledArea.cpp` files and `Script4PedsAndCars.cpp`. The compiler on Windows warns about it, the one on a Mac does not, so your `step.py` cannot see it. Such a function needs identical code, unless each of its versions is in `checked-variables.csv`. Lane win now reads such functions and adds them to that list before a round.
+- **A new struct in front of its function** (Recipes V and L) was only refused because of the first cause: such a function is compared as a whole.
+
+So go on with these recipes as before. If you know that a function reads a variable that some path leaves unset, say so in the commit message.
+
 **A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
 
 - **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
