@@ -475,42 +475,27 @@ SetUpBriefs(void)
 	MenuPage_Briefs.ActivatePage();
 }
 
-void
-CMenuManager::InitialiseMenusOnce(void)
+static void
+SetUpControllerConfigs(const CVector2D &newScale, const CVector2D &oldScale)
 {
-	if(m_bInitialised)
-		return;
-	m_bInitialised = true;
+	MenuControls_1.m_numOptions = 0;
+	MenuControls_1.SetPosition(X(284.0f), Y(290.0f));
+	MenuControls_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
+	MenuControls_1.SetNewOldTextScale(true, newScale, oldScale, false);
+	MenuControls_1.AddTitle(TheText.Get("FEC_CCF"), 0.0f, 0.0f, true);
+	MenuControls_1.AddOption(TheText.Get("FEC_CF1"), X(15.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
+	MenuControls_1.AddOption(TheText.Get("FEC_CF2"), X(85.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
+	MenuControls_1.AddOption(TheText.Get("FEC_CF3"), X(155.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
+	MenuControls_1.AddOption(TheText.Get("FEC_CF4"), X(225.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
+	MenuPage_Controls.AddMenu(&MenuControls_1);
+	MenuControls_1.m_alwaysTrigger = (CMenuMultiChoiceTriggered::Trigger)TriggerControls_DrawContrConfig;
+	MenuControls_1.m_alwaysHighlightTrigger = (CMenuMultiChoiceTriggered::Trigger)TriggerControls_DrawHNContrConfig;
+	MenuControls_1.m_alwaysNormalTrigger = (CMenuMultiChoiceTriggered::Trigger)TriggerControls_DrawHNContrConfig;
+}
 
-	InitialiseChangedLanguageSettings();
-
-	// Normal menu
-	MenuPage_Stats.Initialise();
-	MenuPage_Briefs.Initialise();
-	MenuPage_SaveBasic.Initialise();
-	MenuPage_SaveNewGame.Initialise();
-	MenuPage_SaveLoadGame.Initialise();
-	MenuPage_SaveDeleteGame.Initialise();
-	MenuPage_Controls.Initialise();
-	MenuPage_Audio.Initialise();
-	MenuPage_Display.Initialise();
-	MenuPage_Language.Initialise();
-
-	// Save menu
-	MenuPageSaveZone_SaveGame.Initialise();
-	MenuPageSaveZone_SaveSlots.Initialise();
-	MenuPageSaveZone_SavedSuccessfully.Initialise();
-	MenuPageSaveZone_Message.Initialise();
-	MenuPageSaveZone_QuestionYesNo.Initialise();
-	MenuPageSaveZone_FormatCard.Initialise();
-	MenuPageSaveZone_ErrorFormat.Initialise();
-
-	SetUpStats();
-
-	SetUpLoadAndDelete();
-
-	SetUpBriefs();
-
+static void
+SetUpControls(CMenuManager *menu)
+{
 	CVector2D defaultTextScale2(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 	CVector2D defaultTextScale3(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 	CVector2D CONTR_DESCR_NEW_TEXTSCALE_scaled(X(CONTR_DESCR_NEW_TEXTSCALE.x), Y(CONTR_DESCR_NEW_TEXTSCALE.y));
@@ -521,10 +506,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_3.m_numTexts = 0;
 	MenuControls_3.m_numSprites = 0;
 	MenuControls_3.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_3.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_3.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_3.AddPicture(&m_sprites[FE_ARROWS1],
+	MenuControls_3.AddPicture(&menu->m_sprites[FE_ARROWS1],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_3.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerOnFoot(&MenuControls_3, CMenuManager::m_PrefsControllerConfig);
@@ -535,10 +520,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_6.m_numTexts = 0;
 	MenuControls_6.m_numSprites = 0;
 	MenuControls_6.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_6.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_6.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_6.AddPicture(&m_sprites[FE_ARROWS3],
+	MenuControls_6.AddPicture(&menu->m_sprites[FE_ARROWS3],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_6.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerOnFoot(&MenuControls_6, CMenuManager::CONFIG_2);
@@ -548,10 +533,10 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_4.m_numTexts = 0;
 	MenuControls_4.m_numSprites = 0;
 	MenuControls_4.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_4.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_4.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_4.AddPicture(&m_sprites[FE_ARROWS2],
+	MenuControls_4.AddPicture(&menu->m_sprites[FE_ARROWS2],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_4.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerInCar(&MenuControls_4, CMenuManager::m_PrefsControllerConfig);
@@ -561,29 +546,17 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuControls_7.m_numTexts = 0;
 	MenuControls_7.m_numSprites = 0;
 	MenuControls_7.SetPosition(X(170.0f), Y(88.0f));
-	MenuControls_7.AddPicture(&m_sprites[FE_CONTROLLER],
-		&m_sprites[FE_CONTROLLERSH],
+	MenuControls_7.AddPicture(&menu->m_sprites[FE_CONTROLLER],
+		&menu->m_sprites[FE_CONTROLLERSH],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
-	MenuControls_7.AddPicture(&m_sprites[FE_ARROWS4],
+	MenuControls_7.AddPicture(&menu->m_sprites[FE_ARROWS4],
 		0.0f, 0.0f, X(235.2f), Y(175.2), CRGBA(255, 255, 255, 255));
 	MenuControls_7.SetNewOldTextScale(true, CONTR_DESCR_NEW_TEXTSCALE_scaled, defaultTextScale2);
 	InitialiseTextsInMenuControllerInCar(&MenuControls_7, CMenuManager::CONFIG_2);
 	MenuControls_7.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuControls_7.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x), X(600.0f));
 
-	MenuControls_1.m_numOptions = 0;
-	MenuControls_1.SetPosition(X(284.0f), Y(290.0f));
-	MenuControls_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
-	MenuControls_1.SetNewOldTextScale(true, CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3, false);
-	MenuControls_1.AddTitle(TheText.Get("FEC_CCF"), 0.0f, 0.0f, true);
-	MenuControls_1.AddOption(TheText.Get("FEC_CF1"), X(15.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
-	MenuControls_1.AddOption(TheText.Get("FEC_CF2"), X(85.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
-	MenuControls_1.AddOption(TheText.Get("FEC_CF3"), X(155.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
-	MenuControls_1.AddOption(TheText.Get("FEC_CF4"), X(225.0f), Y(2.0f), TriggerControls_ContrConfig, false, false);
-	MenuPage_Controls.AddMenu(&MenuControls_1);
-	MenuControls_1.m_alwaysTrigger = (CMenuMultiChoiceTriggered::Trigger)TriggerControls_DrawContrConfig;
-	MenuControls_1.m_alwaysHighlightTrigger = (CMenuMultiChoiceTriggered::Trigger)TriggerControls_DrawHNContrConfig;
-	MenuControls_1.m_alwaysNormalTrigger = (CMenuMultiChoiceTriggered::Trigger)TriggerControls_DrawHNContrConfig;
+	SetUpControllerConfigs(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 
 	MenuControls_2.m_numOptions = 0;
 	MenuControls_2.SetPosition(X(284.0f), Y(310.0f));
@@ -604,8 +577,82 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPage_Controls.AddMenu(&MenuControls_5);
 	MenuPage_Controls.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Controls.ActivatePage();
+}
 
+static void
+SetUpRadioStations(CMenuManager *menu)
+{
+	FEC_MOVETAB movetab;
+	MenuAudio_3.m_numOptions = 0;
+	MenuAudio_3.SetPosition(X(50.0f), Y(170.0f));
+	MenuAudio_3.SetColors(TITLE_TEXT_COLOR, CRGBA(64, 64, 64, 255), CRGBA(250, 250, 250, 255));
+	MenuAudio_3.AddTitle(TheText.Get("FEA_RSS"), X(AUDIO_RSTATION_POS.x), Y(AUDIO_RSTATION_POS.y), false);
+	// first row
+	movetab.right = 1;
+	movetab.left = 4;
+	movetab.down = 5;
+	movetab.up = 5;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO1], &movetab, 0.0f, Y(18.0f),
+		CVector2D(X(96.0f), YF(72.0f)), TriggerAudio_RadioStation, false);
+	movetab.right = 2;
+	movetab.left = 0;
+	movetab.down = 6;
+	movetab.up = 6;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO2], &movetab, X(106.0f), Y(20.0f),
+		CVector2D(X(79.2f), YF(81.0f)), TriggerAudio_RadioStation, false);
+	movetab.right = 3;
+	movetab.left = 1;
+	movetab.down = 7;
+	movetab.up = 7;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO5], &movetab, X(210.0f), Y(20.0f),
+		CVector2D(X(86.4f), YF(72.0f)), TriggerAudio_RadioStation, false);
+	movetab.right = 4;
+	movetab.left = 2;
+	movetab.down = 8;
+	movetab.up = 8;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO7], &movetab, X(324.0f), Y(5.0f),
+		CVector2D(X(115.2f), YF(102.0f)), TriggerAudio_RadioStation, false);
+	movetab.right = 0;
+	movetab.left = 3;
+	movetab.down = 8;
+	movetab.up = 8;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO8], &movetab, X(446.0f), Y(5.0f),
+		CVector2D(X(102.96f), YF(101.4f)), TriggerAudio_RadioStation, false);
+	// second row
+	movetab.right = 6;
+	movetab.left = 8;
+	movetab.down = 0;
+	movetab.up = 0;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO3], &movetab, X(60.0f), Y(96.0f),
+		CVector2D(X(87.36f), YF(85.8f)), TriggerAudio_RadioStation, false);
+	movetab.right = 7;
+	movetab.left = 5;
+	movetab.down = 1;
+	movetab.up = 1;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO4], &movetab, X(130.0f), Y(72.0f),
+		CVector2D(X(129.6f), YF(129.0f)), TriggerAudio_RadioStation, false);
+	movetab.right = 8;
+	movetab.left = 6;
+	movetab.down = 2;
+	movetab.up = 2;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO6], &movetab, X(284.0f), Y(108.0f),
+		CVector2D(X(60.0f), YF(60.0f)), TriggerAudio_RadioStation, false);
+	movetab.right = 5;
+	movetab.left = 7;
+	movetab.down = 3;
+	movetab.up = 3;
+	MenuAudio_3.AddOption(&menu->m_sprites[FE_RADIO9], &movetab, X(404.0f), Y(85.0f),
+		CVector2D(X(81.12f), YF(101.4f)), TriggerAudio_RadioStation, false);
+	movetab.right = 2;
+	movetab.left = 0;
+	movetab.down = 1;
+	movetab.up = 1;
+	MenuPage_Audio.AddMenu(&MenuAudio_3, &movetab);
+}
 
+static void
+SetUpAudio(CMenuManager *menu)
+{
 	/* Audio */
 
 	CVector2D audioOutputScale(X(0.49f), Y(0.63f));
@@ -646,75 +693,14 @@ CMenuManager::InitialiseMenusOnce(void)
 	movetab.up = 3;
 	MenuPage_Audio.AddMenu(&MenuAudio_2, &movetab);
 
-	MenuAudio_3.m_numOptions = 0;
-	MenuAudio_3.SetPosition(X(50.0f), Y(170.0f));
-	MenuAudio_3.SetColors(TITLE_TEXT_COLOR, CRGBA(64, 64, 64, 255), CRGBA(250, 250, 250, 255));
-	MenuAudio_3.AddTitle(TheText.Get("FEA_RSS"), X(AUDIO_RSTATION_POS.x), Y(AUDIO_RSTATION_POS.y), false);
-	// first row
-	movetab.right = 1;
-	movetab.left = 4;
-	movetab.down = 5;
-	movetab.up = 5;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO1], &movetab, 0.0f, Y(18.0f),
-		CVector2D(X(96.0f), YF(72.0f)), TriggerAudio_RadioStation, false);
-	movetab.right = 2;
-	movetab.left = 0;
-	movetab.down = 6;
-	movetab.up = 6;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO2], &movetab, X(106.0f), Y(20.0f),
-		CVector2D(X(79.2f), YF(81.0f)), TriggerAudio_RadioStation, false);
-	movetab.right = 3;
-	movetab.left = 1;
-	movetab.down = 7;
-	movetab.up = 7;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO5], &movetab, X(210.0f), Y(20.0f),
-		CVector2D(X(86.4f), YF(72.0f)), TriggerAudio_RadioStation, false);
-	movetab.right = 4;
-	movetab.left = 2;
-	movetab.down = 8;
-	movetab.up = 8;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO7], &movetab, X(324.0f), Y(5.0f),
-		CVector2D(X(115.2f), YF(102.0f)), TriggerAudio_RadioStation, false);
-	movetab.right = 0;
-	movetab.left = 3;
-	movetab.down = 8;
-	movetab.up = 8;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO8], &movetab, X(446.0f), Y(5.0f),
-		CVector2D(X(102.96f), YF(101.4f)), TriggerAudio_RadioStation, false);
-	// second row
-	movetab.right = 6;
-	movetab.left = 8;
-	movetab.down = 0;
-	movetab.up = 0;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO3], &movetab, X(60.0f), Y(96.0f),
-		CVector2D(X(87.36f), YF(85.8f)), TriggerAudio_RadioStation, false);
-	movetab.right = 7;
-	movetab.left = 5;
-	movetab.down = 1;
-	movetab.up = 1;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO4], &movetab, X(130.0f), Y(72.0f),
-		CVector2D(X(129.6f), YF(129.0f)), TriggerAudio_RadioStation, false);
-	movetab.right = 8;
-	movetab.left = 6;
-	movetab.down = 2;
-	movetab.up = 2;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO6], &movetab, X(284.0f), Y(108.0f),
-		CVector2D(X(60.0f), YF(60.0f)), TriggerAudio_RadioStation, false);
-	movetab.right = 5;
-	movetab.left = 7;
-	movetab.down = 3;
-	movetab.up = 3;
-	MenuAudio_3.AddOption(&m_sprites[FE_RADIO9], &movetab, X(404.0f), Y(85.0f),
-		CVector2D(X(81.12f), YF(101.4f)), TriggerAudio_RadioStation, false);
-	movetab.right = 2;
-	movetab.left = 0;
-	movetab.down = 1;
-	movetab.up = 1;
-	MenuPage_Audio.AddMenu(&MenuAudio_3, &movetab);
+	SetUpRadioStations(menu);
 	MenuPage_Audio.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Audio.ActivatePage();
+}
 
-
+static void
+SetUpDisplay(void)
+{
 	/* Display */
 
 	MenuDisplay_1.SetPosition(X(240.0f), Y(140.0f));
@@ -747,26 +733,73 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPage_Display.AddMenu(&MenuDisplay_4);
 	MenuPage_Display.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Display.ActivatePage();
+}
+
+static void
+SetUpSaveZoneMessages(void)
+{
+	MenuSaveZoneMSG_1.m_numTexts = 0;
+	MenuSaveZoneMSG_1.SetPosition(X(170.0f), Y(130.0f));
+	MenuSaveZoneMSG_1.AddText(TheText.Get("FESZ_SR"), X(-40.0f), 0.0f, TEXT_COLOR, false);
+	MenuSaveZoneMSG_1.SetTextsColor(TEXT_COLOR);
+	MenuSaveZoneMSG_1.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x-20.0f), X(580.0f));
+	MenuPageSaveZone_Message.AddMenu(&MenuSaveZoneMSG_1);
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.SetPosition(X(170.0f), Y(180.0f));
+	MenuSaveZoneMSG_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(40.0f), 0.0f, TriggerSaveZone_QuitMenu, false, false);
+	MenuPageSaveZone_Message.AddMenu(&MenuSaveZoneMSG_2);
+	MenuPageSaveZone_Message.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPageSaveZone_Message.ActivatePage();
 
 
-	/* Language */
-	MenuLanguage_1.m_numOptions = 0;
-	MenuLanguage_1.SetPosition(X(288.0f), Y(160.0f));
-	MenuLanguage_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_ENG"), 0.0f, 0.0f, TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_FRE"), 0.0f, Y(20.0f), TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_GER"), 0.0f, Y(40.0f), TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_ITA"), 0.0f, Y(60.0f), TriggerLanguage_Language, false, false);
-	MenuLanguage_1.AddOption(TheText.Get("FEL_SPA"), 0.0f, Y(80.0f), TriggerLanguage_Language, false, false);
-	MenuPage_Language.AddMenu(&MenuLanguage_1);
-	MenuPage_Language.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPage_Language.ActivatePage();
+	MenuSaveZoneQYN_1.m_numTexts = 0;
+	MenuSaveZoneQYN_1.SetPosition(X(170.0f), Y(130.0f));
+	MenuSaveZoneQYN_1.AddText(TheText.Get("FESZ_SR"), X(-40.0f), 0.0f, TEXT_COLOR, false);
+	MenuSaveZoneQYN_1.SetTextsColor(TEXT_COLOR);
+	MenuSaveZoneQYN_1.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x-20.0f), X(580.0f));
+	MenuPageSaveZone_QuestionYesNo.AddMenu(&MenuSaveZoneQYN_1);
+	MenuSaveZoneQYN_2.m_numOptions = 0;
+	MenuSaveZoneQYN_2.SetPosition(X(170.0f), Y(180.0f));
+	MenuSaveZoneQYN_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
+	MenuSaveZoneQYN_2.AddOption(TheText.Get("FEM_YES"), X(80.0f), 0.0f, TriggerSaveZone_QuitMenu, false, false);
+	MenuSaveZoneQYN_2.AddOption(TheText.Get("FEM_NO"), X(80.0f), Y(20.0f), TriggerSaveZone_QuitMenu, false, false);
+	MenuPageSaveZone_QuestionYesNo.AddMenu(&MenuSaveZoneQYN_2);
+	MenuPageSaveZone_QuestionYesNo.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPageSaveZone_QuestionYesNo.ActivatePage();
+}
 
+static void
+SetUpFormatPages(void)
+{
+	/* Format card */
 
-	/*
-	 * Save zone menu
-	 */
+	MenuSaveZoneFC_1.m_numOptions = 0;
+	MenuSaveZoneFC_1.SetPosition(X(200.0f), Y(100.0f));
+	MenuSaveZoneFC_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
+	MenuSaveZoneFC_1.AddTitle(TheText.Get("FESZ_FM"), X(-100.0f), 0.0f, false);
+	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_NO"), X(40.0f), Y(95.0f), TriggerSaveZone_BackToMainMenu, false, false);
+	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_YES"), X(40.0f), Y(75.0f), TriggerSaveZone_FormatCardSelect, false, false);
+	MenuSaveZoneFC_1.m_defaultCancel = TriggerSaveZone_FormatCardSelect;
+	MenuPageSaveZone_FormatCard.AddMenu(&MenuSaveZoneFC_1);
+	MenuPageSaveZone_FormatCard.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPageSaveZone_FormatCard.ActivatePage();
 
+	/* Format error */
+
+	MenuSaveZoneEF_1.m_numOptions = 0;
+	MenuSaveZoneEF_1.SetPosition(X(200.0f), Y(100.0f));
+	MenuSaveZoneEF_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
+	MenuSaveZoneEF_1.AddTitle(TheText.Get("FESZ_FF"), X(-40.0f), 0.0f, false);
+	MenuSaveZoneEF_1.AddOption(TheText.Get("FESZ_OK"), X(70.0f), Y(20.0f), TriggerSaveZone_FormatFailedOK, false, false);
+	MenuPageSaveZone_ErrorFormat.AddMenu(&MenuSaveZoneEF_1);
+	MenuPageSaveZone_ErrorFormat.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPageSaveZone_ErrorFormat.ActivatePage();
+}
+
+static void
+SetUpSaveZone(void)
+{
 	CVector2D saveGameTextScale2(X(0.49f), Y(0.7f));
 	CVector2D defaultTextScale5(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
 
@@ -813,59 +846,72 @@ CMenuManager::InitialiseMenusOnce(void)
 	MenuPageSaveZone_SavedSuccessfully.ActivatePage();
 
 
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.SetPosition(X(170.0f), Y(130.0f));
-	MenuSaveZoneMSG_1.AddText(TheText.Get("FESZ_SR"), X(-40.0f), 0.0f, TEXT_COLOR, false);
-	MenuSaveZoneMSG_1.SetTextsColor(TEXT_COLOR);
-	MenuSaveZoneMSG_1.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x-20.0f), X(580.0f));
-	MenuPageSaveZone_Message.AddMenu(&MenuSaveZoneMSG_1);
-	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.SetPosition(X(170.0f), Y(180.0f));
-	MenuSaveZoneMSG_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(40.0f), 0.0f, TriggerSaveZone_QuitMenu, false, false);
-	MenuPageSaveZone_Message.AddMenu(&MenuSaveZoneMSG_2);
-	MenuPageSaveZone_Message.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPageSaveZone_Message.ActivatePage();
+	SetUpSaveZoneMessages();
+
+	SetUpFormatPages();
+}
+
+void
+CMenuManager::InitialiseMenusOnce(void)
+{
+	if(m_bInitialised)
+		return;
+	m_bInitialised = true;
+
+	InitialiseChangedLanguageSettings();
+
+	// Normal menu
+	MenuPage_Stats.Initialise();
+	MenuPage_Briefs.Initialise();
+	MenuPage_SaveBasic.Initialise();
+	MenuPage_SaveNewGame.Initialise();
+	MenuPage_SaveLoadGame.Initialise();
+	MenuPage_SaveDeleteGame.Initialise();
+	MenuPage_Controls.Initialise();
+	MenuPage_Audio.Initialise();
+	MenuPage_Display.Initialise();
+	MenuPage_Language.Initialise();
+
+	// Save menu
+	MenuPageSaveZone_SaveGame.Initialise();
+	MenuPageSaveZone_SaveSlots.Initialise();
+	MenuPageSaveZone_SavedSuccessfully.Initialise();
+	MenuPageSaveZone_Message.Initialise();
+	MenuPageSaveZone_QuestionYesNo.Initialise();
+	MenuPageSaveZone_FormatCard.Initialise();
+	MenuPageSaveZone_ErrorFormat.Initialise();
+
+	SetUpStats();
+
+	SetUpLoadAndDelete();
+
+	SetUpBriefs();
+
+	SetUpControls(this);
+
+	SetUpAudio(this);
+
+	SetUpDisplay();
+
+	/* Language */
+	MenuLanguage_1.m_numOptions = 0;
+	MenuLanguage_1.SetPosition(X(288.0f), Y(160.0f));
+	MenuLanguage_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, SELECTED_TEXT_COLOR);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_ENG"), 0.0f, 0.0f, TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_FRE"), 0.0f, Y(20.0f), TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_GER"), 0.0f, Y(40.0f), TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_ITA"), 0.0f, Y(60.0f), TriggerLanguage_Language, false, false);
+	MenuLanguage_1.AddOption(TheText.Get("FEL_SPA"), 0.0f, Y(80.0f), TriggerLanguage_Language, false, false);
+	MenuPage_Language.AddMenu(&MenuLanguage_1);
+	MenuPage_Language.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	MenuPage_Language.ActivatePage();
 
 
-	MenuSaveZoneQYN_1.m_numTexts = 0;
-	MenuSaveZoneQYN_1.SetPosition(X(170.0f), Y(130.0f));
-	MenuSaveZoneQYN_1.AddText(TheText.Get("FESZ_SR"), X(-40.0f), 0.0f, TEXT_COLOR, false);
-	MenuSaveZoneQYN_1.SetTextsColor(TEXT_COLOR);
-	MenuSaveZoneQYN_1.SetNewOldShadowWrapX(true, X(600.0f+SHADOW_VECTOR.x-20.0f), X(580.0f));
-	MenuPageSaveZone_QuestionYesNo.AddMenu(&MenuSaveZoneQYN_1);
-	MenuSaveZoneQYN_2.m_numOptions = 0;
-	MenuSaveZoneQYN_2.SetPosition(X(170.0f), Y(180.0f));
-	MenuSaveZoneQYN_2.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
-	MenuSaveZoneQYN_2.AddOption(TheText.Get("FEM_YES"), X(80.0f), 0.0f, TriggerSaveZone_QuitMenu, false, false);
-	MenuSaveZoneQYN_2.AddOption(TheText.Get("FEM_NO"), X(80.0f), Y(20.0f), TriggerSaveZone_QuitMenu, false, false);
-	MenuPageSaveZone_QuestionYesNo.AddMenu(&MenuSaveZoneQYN_2);
-	MenuPageSaveZone_QuestionYesNo.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPageSaveZone_QuestionYesNo.ActivatePage();
+	/*
+	 * Save zone menu
+	 */
 
-	/* Format card */
-
-	MenuSaveZoneFC_1.m_numOptions = 0;
-	MenuSaveZoneFC_1.SetPosition(X(200.0f), Y(100.0f));
-	MenuSaveZoneFC_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
-	MenuSaveZoneFC_1.AddTitle(TheText.Get("FESZ_FM"), X(-100.0f), 0.0f, false);
-	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_NO"), X(40.0f), Y(95.0f), TriggerSaveZone_BackToMainMenu, false, false);
-	MenuSaveZoneFC_1.AddOption(TheText.Get("FEM_YES"), X(40.0f), Y(75.0f), TriggerSaveZone_FormatCardSelect, false, false);
-	MenuSaveZoneFC_1.m_defaultCancel = TriggerSaveZone_FormatCardSelect;
-	MenuPageSaveZone_FormatCard.AddMenu(&MenuSaveZoneFC_1);
-	MenuPageSaveZone_FormatCard.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPageSaveZone_FormatCard.ActivatePage();
-
-	/* Format error */
-
-	MenuSaveZoneEF_1.m_numOptions = 0;
-	MenuSaveZoneEF_1.SetPosition(X(200.0f), Y(100.0f));
-	MenuSaveZoneEF_1.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR, TEXT_COLOR);
-	MenuSaveZoneEF_1.AddTitle(TheText.Get("FESZ_FF"), X(-40.0f), 0.0f, false);
-	MenuSaveZoneEF_1.AddOption(TheText.Get("FESZ_OK"), X(70.0f), Y(20.0f), TriggerSaveZone_FormatFailedOK, false, false);
-	MenuPageSaveZone_ErrorFormat.AddMenu(&MenuSaveZoneEF_1);
-	MenuPageSaveZone_ErrorFormat.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-	MenuPageSaveZone_ErrorFormat.ActivatePage();
+	SetUpSaveZone();
 
 	pActiveMenuPage = &MenuPage_Stats;
 	pActiveMenuPage->ActivatePage();
@@ -1069,6 +1115,95 @@ CMenuManager::InitialiseChangedLanguageSettings(void)
 	}
 }
 
+static void
+ShowSettings(void)
+{
+	switch ( CPad::GetPad(0)->GetMode() )
+	{
+		case 3: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_4; break;
+		case 2: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_3; break;
+		case 1: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_2; break;
+		case 0: CMenuManager::m_PrefsControllerConfig = CMenuManager::CONFIG_1; break;
+	}
+
+	MenuControls_1.SetMenuSelection(CMenuManager::m_PrefsControllerConfig);
+	MenuControls_5.SetMenuSelection(CMenuManager::m_PrefsUseVibration);
+
+	MenuAudio_1.SetMenuSelection(CMenuManager::m_PrefsMusicVolume / 127.0f * 100.0f + 0.5f);
+	MenuAudio_2.SetMenuSelection(CMenuManager::m_PrefsSfxVolume   / 127.0f * 100.0f + 0.5f);
+	MenuAudio_3.SetMenuSelection(CMenuManager::m_PrefsRadioStation);
+	MenuAudio_4.SetMenuSelection(CMenuManager::m_PrefsStereoMono);
+
+	MenuDisplay_1.SetMenuSelection(CMenuManager::m_PrefsBrightness / 512.0f * 100.0f + 0.5f);
+#ifdef PS2
+	CMenuManager::m_PrefsShowTrails = BlurOn;
+#else
+	CMenuManager::m_PrefsShowTrails = CMBlur::BlurOn;
+#endif
+	MenuDisplay_2.SetMenuSelection(CMenuManager::m_PrefsShowTrails);
+	MenuDisplay_3.SetMenuSelection(CMenuManager::m_PrefsShowSubtitles);
+	MenuDisplay_4.SetMenuSelection(CMenuManager::m_PrefsUseWideScreen);
+
+	MenuLanguage_1.SetMenuSelection(CMenuManager::m_PrefsLanguage);
+}
+
+static void
+ShowBriefs(CMenuManager *menu)
+{
+	MenuBriefs_1.m_numTexts = 0;
+	MenuBriefs_1.AddText(TheText.Get("FEB_PMB"), 0.0f, 0.0f, TITLE_TEXT_COLOR, 0); // Previous Mission Briefs:
+
+	static wchar StringsToDisplay[NUMPREVIOUSBRIEFS][256];
+
+	CRGBA newColor;
+	//int32 brierY = 36; // pal
+	int32 brierY = 32;
+
+	for ( int32 i = NUMPREVIOUSBRIEFS-1; i >= 0; i-- )
+	{
+		tPreviousBrief &brief = CMessages::PreviousBriefs[i];
+		if (brief.m_pText)
+		{
+			CMessages::InsertNumberInString(brief.m_pText,
+				brief.m_nNumber[0], brief.m_nNumber[1],
+				brief.m_nNumber[2], brief.m_nNumber[3],
+				brief.m_nNumber[4], brief.m_nNumber[5], StringsToDisplay[i]);
+			CMessages::InsertStringInString(StringsToDisplay[i], brief.m_pString);
+
+			newColor = TEXT_COLOR;
+			menu->FilterOutColorMarkersFromString(StringsToDisplay[i], newColor);
+
+			if (newColor != TEXT_COLOR)
+			{
+				newColor.r /= 2;
+				newColor.g /= 2;
+				newColor.b /= 2;
+			}
+			MenuBriefs_1.AddText(StringsToDisplay[i], 0.0f, Y((float)brierY), newColor, 0);
+			//brierY += 54; // PAL
+			brierY += 48;
+		}
+	}
+}
+
+static void
+ShowRating(void)
+{
+	MenuStats_2.m_numTexts = 0;
+	MenuStats_2.AddText(TheText.Get("CRIMRA"), 0.0f, 0.0f, CRIM_RATING_TEXT_COLOR, 0);
+
+	char rating[16];
+	wchar urating[16];
+	sprintf(rating, "  %d", CStats::FindCriminalRatingNumber());
+	AsciiToUnicode(rating, urating);
+
+	wchar *pStatLine = aStatLines[nStatLinesIndex++];
+	UnicodeStrcpy(pStatLine, CStats::FindCriminalRatingString());
+	UnicodeStrcat(pStatLine, urating);
+
+	MenuStats_2.AddText(pStatLine, MenuStats_1.m_width, 0.0f, CRIM_RATING_TEXT_COLOR, 1);
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1078,71 +1213,12 @@ CMenuManager::InitialiseMenuContents(void)
 
 		m_pageState = PAGESTATE_NORMAL;
 
-		switch ( CPad::GetPad(0)->GetMode() )
-		{
-			case 3: m_PrefsControllerConfig = CONFIG_4; break;
-			case 2: m_PrefsControllerConfig = CONFIG_3; break;
-			case 1: m_PrefsControllerConfig = CONFIG_2; break;
-			case 0: m_PrefsControllerConfig = CONFIG_1; break;
-		}
-
-		MenuControls_1.SetMenuSelection(m_PrefsControllerConfig);
-		MenuControls_5.SetMenuSelection(m_PrefsUseVibration);
-
-		MenuAudio_1.SetMenuSelection(m_PrefsMusicVolume / 127.0f * 100.0f + 0.5f);
-		MenuAudio_2.SetMenuSelection(m_PrefsSfxVolume   / 127.0f * 100.0f + 0.5f);
-		MenuAudio_3.SetMenuSelection(m_PrefsRadioStation);
-		MenuAudio_4.SetMenuSelection(m_PrefsStereoMono);
-
-		MenuDisplay_1.SetMenuSelection(m_PrefsBrightness / 512.0f * 100.0f + 0.5f);
-#ifdef PS2
-		m_PrefsShowTrails = BlurOn;
-#else
-		m_PrefsShowTrails = CMBlur::BlurOn;
-#endif
-		MenuDisplay_2.SetMenuSelection(m_PrefsShowTrails);
-		MenuDisplay_3.SetMenuSelection(m_PrefsShowSubtitles);
-		MenuDisplay_4.SetMenuSelection(m_PrefsUseWideScreen);
-
-		MenuLanguage_1.SetMenuSelection(m_PrefsLanguage);
+		ShowSettings();
 
 		FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
 		FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 
-		MenuBriefs_1.m_numTexts = 0;
-		MenuBriefs_1.AddText(TheText.Get("FEB_PMB"), 0.0f, 0.0f, TITLE_TEXT_COLOR, 0); // Previous Mission Briefs:
-
-		static wchar StringsToDisplay[NUMPREVIOUSBRIEFS][256];
-
-		CRGBA newColor;
-		//int32 brierY = 36; // pal
-		int32 brierY = 32;
-
-		for ( int32 i = NUMPREVIOUSBRIEFS-1; i >= 0; i-- )
-		{
-			tPreviousBrief &brief = CMessages::PreviousBriefs[i];
-			if (brief.m_pText)
-			{
-				CMessages::InsertNumberInString(brief.m_pText,
-					brief.m_nNumber[0], brief.m_nNumber[1],
-					brief.m_nNumber[2], brief.m_nNumber[3],
-					brief.m_nNumber[4], brief.m_nNumber[5], StringsToDisplay[i]);
-				CMessages::InsertStringInString(StringsToDisplay[i], brief.m_pString);
-
-				newColor = TEXT_COLOR;
-				FilterOutColorMarkersFromString(StringsToDisplay[i], newColor);
-
-				if (newColor != TEXT_COLOR)
-				{
-					newColor.r /= 2;
-					newColor.g /= 2;
-					newColor.b /= 2;
-				}
-				MenuBriefs_1.AddText(StringsToDisplay[i], 0.0f, Y((float)brierY), newColor, 0);
-				//brierY += 54; // PAL
-				brierY += 48;
-			}
-		}
+		ShowBriefs(this);
 
 		MenuStats_1.m_scrollPosition = 0.0f;
 		MenuStats_1.ResetNumberOfTextLines();
@@ -1296,19 +1372,7 @@ CMenuManager::InitialiseMenuContents(void)
 
 		#undef STAT_LINE
 
-		MenuStats_2.m_numTexts = 0;
-		MenuStats_2.AddText(TheText.Get("CRIMRA"), 0.0f, 0.0f, CRIM_RATING_TEXT_COLOR, 0);
-
-		char rating[16];
-		wchar urating[16];
-		sprintf(rating, "  %d", CStats::FindCriminalRatingNumber());
-		AsciiToUnicode(rating, urating);
-
-		wchar *pStatLine = aStatLines[nStatLinesIndex++];
-		UnicodeStrcpy(pStatLine, CStats::FindCriminalRatingString());
-		UnicodeStrcat(pStatLine, urating);
-
-		MenuStats_2.AddText(pStatLine, MenuStats_1.m_width, 0.0f, CRIM_RATING_TEXT_COLOR, 1);
+		ShowRating();
 
 		MenuSaveZoneSG_1.SetMenuSelection(1);
 		MenuSaveZoneFC_1.SetMenuSelection(1);
@@ -1407,6 +1471,19 @@ UpdateFileLists(void)
 }
 
 static void
+MoveMenuIn(CMenuManager *menu, float slide)
+{
+	switch ( menu->m_nSlidingDir )
+	{
+		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   slide * X(MENU_SLIDE_X);  break;
+		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
+		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x = -(slide * X(MENU_SLIDE_X)); break;
+		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+		default:              menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+	}
+}
+
+static void
 SlideIn(CMenuManager *menu)
 {
 	if ( menu->m_nStartPauseTimer != 0 && menu->m_nStartPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
@@ -1419,14 +1496,7 @@ SlideIn(CMenuManager *menu)
 
 		menu->m_someAlpha = 255 - Clamp(alpha, 0.0f, 1.0f) * 255.0f;
 
-		switch ( menu->m_nSlidingDir )
-		{
-			case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   slide * X(MENU_SLIDE_X);  break;
-			case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
-			case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x = -(slide * X(MENU_SLIDE_X)); break;
-			case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-			default:              menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-		}
+		MoveMenuIn(menu, slide);
 	}
 }
 
@@ -2037,6 +2107,122 @@ CMenuManager::DrawFrontEndSaveZone(void)
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 }
 
+static void
+ReadWarningInput(CMenuPage &page)
+{
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
+		page.GoLeft();
+	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
+		page.GoRight();
+	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
+		page.GoDown();
+	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
+		page.GoUp();
+	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
+		page.SelectCurrentOptionUnderCursor();
+
+	if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
+		;
+#else
+	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
+		page.GoLeft();
+	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
+		page.GoRight();
+	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
+		page.GoDown();
+	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
+		page.GoUp();
+	if ( CPad::GetPad(0)->GetCrossJustDown() )
+		page.SelectCurrentOptionUnderCursor();
+	if ( CPad::GetPad(0)->GetCircleJustDown() )
+		;
+#endif
+}
+
+static void
+DrawFirstSplash(void)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+	CSprite2d *splash = LoadSplash("splash1");
+	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+}
+
+static void
+DrawSelectText(void)
+{
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetScale(X(0.4f), Y(0.64f)); // 0.731429
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(60.0f)); // 580.0f
+	CFont::SetColor(TEXT_COLOR);
+
+
+	CPlaceableShText text;
+	text.SetPosition(X(240.0f), Y(378.0f), false); // 432.000000
+	text.SetColor(TEXT_COLOR);
+	text.m_text = TheText.Get("FEDS_SE"); // / button - SELECT
+	text.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
+	text.Draw(0.0f, 0.0f);
+}
+
+static void
+UpdateWarning(CMenuMultiChoiceTriggered &MCMenu)
+{
+	switch ( TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE) )
+	{
+		case CMemoryCard::MCSTATE_NEED_200KB:
+		{
+			// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 200KB is needed to save this application data. Do you wish to start? (YES or NO)
+			MCMenu.AddTitle(TheText.Get("MCGNSP"), 0.0f, 0.0f, 0);
+			break;
+		}
+
+		case CMemoryCard::MCSTATE_NEED_500KB:
+		{
+			// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 500KB is needed to save this application data. Do you wish to start? (YES or NO)
+			MCMenu.AddTitle(TheText.Get("MCDNSP"), 0.0f, 0.0f, 0);
+			break;
+		}
+
+		case CMemoryCard::MCSTATE_NOCARD:
+		{
+			// There is no Memory Card (PS2) in MEMORY CARD slot 1. Do you wish to start? (YES or NO)
+			MCMenu.AddTitle(TheText.Get("MCSTNS"), 0.0f, 0.0f, 0);
+			break;
+		}
+
+		case CMemoryCard::MCSTATE_OK:
+		{
+			bMemoryCardStartUpMenus_ExitNow = true;
+			break;
+		}
+	}
+}
+
+static void
+DrawWarning(CMenuMultiChoiceTriggered &MCMenu)
+{
+	CRGBA col(rgbaATC.r, rgbaATC.g, rgbaATC.b, 255);
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
+	CFont::SetPropOn();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(60.0f)); // 580.0f
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(FR(120.0f)); // 520.0f
+
+	MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -2092,34 +2278,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 			return;
 #endif
 
-#ifdef GTA_PC
-		if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-			page.GoLeft();
-		if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-			page.GoRight();
-		if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-			page.GoDown();
-		if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-			page.GoUp();
-		if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
-			page.SelectCurrentOptionUnderCursor();
-
-		if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
-			;
-#else
-		if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
-			page.GoLeft();
-		if ( CPad::GetPad(0)->GetDPadRightJustDown() )
-			page.GoRight();
-		if ( CPad::GetPad(0)->GetDPadUpJustDown() )
-			page.GoDown();
-		if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-			page.GoUp();
-		if ( CPad::GetPad(0)->GetCrossJustDown() )
-			page.SelectCurrentOptionUnderCursor();
-		if ( CPad::GetPad(0)->GetCircleJustDown() )
-			;
-#endif
+		ReadWarningInput(page);
 
 		static int32 MemCardStatusWaiter = 0;
 
@@ -2129,79 +2288,20 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 		{
 			MemCardStatusWaiter = 0;
 
-			switch ( TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE) )
-			{
-				case CMemoryCard::MCSTATE_NEED_200KB:
-				{
-					// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 200KB is needed to save this application data. Do you wish to start? (YES or NO)
-					MCMenu.AddTitle(TheText.Get("MCGNSP"), 0.0f, 0.0f, 0);
-					break;
-				}
-
-				case CMemoryCard::MCSTATE_NEED_500KB:
-				{
-					// There is insufficient space on the Memory Card (PS2) in MEMORY CARD slot 1. At least 500KB is needed to save this application data. Do you wish to start? (YES or NO)
-					MCMenu.AddTitle(TheText.Get("MCDNSP"), 0.0f, 0.0f, 0);
-					break;
-				}
-
-				case CMemoryCard::MCSTATE_NOCARD:
-				{
-					// There is no Memory Card (PS2) in MEMORY CARD slot 1. Do you wish to start? (YES or NO)
-					MCMenu.AddTitle(TheText.Get("MCSTNS"), 0.0f, 0.0f, 0);
-					break;
-				}
-
-				case CMemoryCard::MCSTATE_OK:
-				{
-					bMemoryCardStartUpMenus_ExitNow = true;
-					break;
-				}
-			}
+			UpdateWarning(MCMenu);
 		}
 
 		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
 		CFont::InitPerFrame();
 
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-		CSprite2d *splash = LoadSplash("splash1");
-		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+		DrawFirstSplash();
 
 		SetRandomActiveTextlineColor(1);
 
-		CRGBA col(rgbaATC.r, rgbaATC.g, rgbaATC.b, 255);
-		CFont::SetFontStyle(FONT_BANK);
-		CFont::SetBackgroundOff();
-		CFont::SetScale(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
-		CFont::SetPropOn();
-		CFont::SetJustifyOn();
-		CFont::SetRightJustifyOff();
-		CFont::SetBackGroundOnlyTextOn();
-		CFont::SetWrapx(FR(60.0f)); // 580.0f
-		CFont::SetCentreOn();
-		CFont::SetCentreSize(FR(120.0f)); // 520.0f
-
-		MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
+		DrawWarning(MCMenu);
 		CFont::DrawFonts();
 
-		CFont::SetFontStyle(FONT_BANK);
-		CFont::SetScale(X(0.4f), Y(0.64f)); // 0.731429
-		CFont::SetPropOn();
-		CFont::SetCentreOff();
-		CFont::SetJustifyOn();
-		CFont::SetRightJustifyOff();
-		CFont::SetBackGroundOnlyTextOn();
-		CFont::SetWrapx(FR(60.0f)); // 580.0f
-		CFont::SetColor(TEXT_COLOR);
-
-
-		CPlaceableShText text;
-		text.SetPosition(X(240.0f), Y(378.0f), false); // 432.000000
-		text.SetColor(TEXT_COLOR);
-		text.m_text = TheText.Get("FEDS_SE"); // / button - SELECT
-		text.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
-		text.Draw(0.0f, 0.0f);
+		DrawSelectText();
 
 		CFont::DrawFonts();
 		DisplayWarningControllerMsg();
@@ -2220,10 +2320,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 #endif
 		DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
 
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-		CSprite2d *splash = LoadSplash("splash1");
-		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), BACKGROUND_SPLASH_COLOR);
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+		DrawFirstSplash();
 
 		DoRWStuffEndOfFrame();
 	}
@@ -3164,6 +3261,16 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 	}
 }
 
+template<class T> static void
+GoToSelection(T &menu)
+{
+	int32 sel = menu.GetMenuSelection();
+	menu.GoFirst();
+
+	for ( int32 i = 0; i < sel; i++ )
+		menu.GoNext();
+}
+
 void
 CMenuManager::DoHackingMenusAtPageBrowse(void)
 {
@@ -3175,11 +3282,7 @@ CMenuManager::DoHackingMenusAtPageBrowse(void)
 			{
 				if ( pActiveMenuPage->m_pCurrentControl == &MenuControls_1  )
 				{
-					int32 sel = MenuControls_1.GetMenuSelection();
-					MenuControls_1.GoFirst();
-
-					for ( int32 i = 0; i < sel; i++ )
-						MenuControls_1.GoNext();
+					GoToSelection(MenuControls_1);
 				}
 				break;
 			}
@@ -3188,11 +3291,7 @@ CMenuManager::DoHackingMenusAtPageBrowse(void)
 			{
 				if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_3  )
 				{
-					int32 sel = MenuAudio_3.GetMenuSelection();
-					MenuAudio_3.GoFirst();
-
-					for ( int32 i = 0; i < sel; i++ )
-						MenuAudio_3.GoNext();
+					GoToSelection(MenuAudio_3);
 				}
 				break;
 			}
@@ -3205,6 +3304,18 @@ CMenuManager::SetSoundLevelsForMusicMenu(void)
 {
 	DMAudio.SetMusicMasterVolume(m_PrefsMusicVolume);
 	DMAudio.SetEffectsMasterVolume(m_PrefsSfxVolume);
+}
+
+static void
+ReadColorOfMarker(const wchar *src, CRGBA &color)
+{
+	if ( *src == 'l' )      color = CRGBA(0, 0, 0, 255);
+	else if ( *src == 'p' ) color = CRGBA(255, 0, 255, 255);
+	else if ( *src == 'y' ) color = CRGBA(255, 255, 0, 255);
+	else if ( *src == 'w' ) color = CRGBA(255, 255, 255, 255);
+	else if ( *src == 'b' ) color = CRGBA(40, 40, 255, 255);
+	else if ( *src == 'g' ) color = CRGBA(40, 235, 40, 255);
+	else if ( *src == 'r' ) color = CRGBA(255, 0, 0, 255);
 }
 
 void
@@ -3221,13 +3332,7 @@ CMenuManager::FilterOutColorMarkersFromString(wchar *string, CRGBA &color)
 		{
 			src++;
 
-			if ( *src == 'l' )      color = CRGBA(0, 0, 0, 255);
-			else if ( *src == 'p' ) color = CRGBA(255, 0, 255, 255);
-			else if ( *src == 'y' ) color = CRGBA(255, 255, 0, 255);
-			else if ( *src == 'w' ) color = CRGBA(255, 255, 255, 255);
-			else if ( *src == 'b' ) color = CRGBA(40, 40, 255, 255);
-			else if ( *src == 'g' ) color = CRGBA(40, 235, 40, 255);
-			else if ( *src == 'r' ) color = CRGBA(255, 0, 0, 255);
+			ReadColorOfMarker(src, color);
 
 			while ( *src++ != '~' )
 				;
