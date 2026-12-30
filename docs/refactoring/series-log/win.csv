@@ -247,3 +247,4 @@ win-621,src/core/CameraTrainNodes.cpp,smell Complex Method,2026-12-30 07:46,e857
 win-622,src/peds/PedInvestigateEvent.cpp,smell Complex Method,2026-12-30 07:52,27c788d18a,9.68,2,2026-12-30 07:53,b6dadb2adc,10.0,kept
 win-623,src/core/WantedReport.cpp,smell Complex Method,2026-12-30 07:57,b0031798cc,9.5,2,2026-12-30 08:00,48f00280d0,10.0,kept
 win-624,src/control/CarAIMission.cpp,smell Complex Method,2026-12-30 08:04,ada73503aa,9.18,2,2026-12-30 08:06,720e1187e8,9.63,kept
+win-640,src/skel/win/winInput.cpp,smell Complex Method,2026-12-30 08:08,163630ef28,8.04,,,,,open
