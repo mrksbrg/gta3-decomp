@@ -1,6 +1,56 @@
 **WAIT WITH SOME STEPS** (2026-12-30 13:20). `logic.py` has a gap: it accepts a step that loses, moves or misdirects a write such as `last = now;` if `last` is a `static` variable inside the function or a reference parameter. Its value counts after the function ends, but the check takes it for a local that nobody reads any more. **A step that touches a line which writes such a variable, and rests on `logic.py` (also through `everybranch.py`), waits** until the repaired commit is named here. All other steps can go on. The repair is written; all kept steps are being judged again with it.
 
-**MORE FILES FOR YOU, start here** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
+**STILL MORE FILES FOR YOU** (2026-12-30 13:28, `backlog.csv`), so that you don't run out. Go on with the table of 12:22 below first, best with the rows that say "nothing yet"; then take these.
+
+- **Yours now as well, with everything split from them:** in `src/core` the files whose names begin with World, Zone, Streaming, FileLoader, FileMgr, Radar, Pools, EventList, Placeable, obrstr and AnimViewer; in `src/control` those with Path, Replay, Darkel, Remote and Restart.
+- **Not yet yours,** because lane win has steps drafted in them: `WorldLineOfSightClear.cpp`, `WorldCallOffChase.cpp`, `StreamingRequest.cpp`, `PathRoadEnds.cpp`, `PathLinks.cpp`, `PathPrepare.cpp` and `ReplayRecord.cpp`.
+- **Nothing to merge first.** Take `backlog.csv` and `tools/` from `campaign/win-01`. The rules under the table of 12:22 hold here as well.
+- **If you are blocked or idle,** say so at the top of `mac-blockers.md` and push it.
+- **The files below 10,** 39 of them, scored on `campaign/win-69`:
+
+| File | Score | What holds it back | Tried by lane win |
+|---|---|---|---|
+| `core/PoolsSaveVehicles.cpp` | 8.26 | bumpy `CountMissionVehicle` 2, bumpy `SaveMissionVehicle` 2, whole file complex, complex `SaveMissionVehicle` 19, and 1 more | steps on `SaveMissionVehicle` |
+| `core/WorldTestSphere.cpp` | 8.39 | bumpy `TestSphereAgainstWorld` 4, nested `TestSphereAgainstSectorList` 5, nested `TestSphereAgainstWorld` | two extractions |
+| `core/RadarMapClip.cpp` | 8.52 | bumpy `LineRadarBoxCollision` 4, bumpy `ClipRadarPoly` 4, nested `ClipRadarPoly` 6, complex `ClipRadarPoly` | steps on both functions |
+| `core/StreamingDeleteByView.cpp` | 8.54 | twins `DeleteBehindCameraRowByRow`, twins `DeleteNotInFrustumRowByRow`, twins `DeleteFromFarthestColumn`, twins `DeleteRwObjectsWestOrEast`, and 1 more | merging the twins |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | bumpy `LoadObjectTypes` 2, nested `LoadObjectTypes` 4, complex `LoadObjectTypes` 17 | steps on `LoadObjectTypes` |
+| `core/StreamingDelete.cpp` | 8.81 | twins `DeleteFarAwayRwObjectsInColumn`, twins `DeleteFarAwayRwObjectsInRow`, twins `DeleteRwObjectsLeftInTheEast`, twins `DeleteRwObjectsLeftInTheNorth` | merging the twins |
+| `core/ZoneCullPoints.cpp` | 8.81 | twins `PickPointsAtX`, twins `AddTestPointsAtX`, twins `PickPointsAtY`, twins `AddTestPointsAtY`, and 1 more | merging the twins |
+| `core/RadarSprites.cpp` | 9.09 | nested `LoadTextures` 4, complex `GetRadarTraceColour` 9 | steps on `LoadTextures` |
+| `core/WorldGround.cpp` | 9.09 | twins `FindGroundZFor3DCoord`, twins `FindRoofZFor3DCoord`, plain numbers | nothing yet |
+| `core/WorldLineOfSight.cpp` | 9.09 | bumpy `ProcessLineOfSight` 4, bumpy `ScanColumn` 2, complex `ProcessLineOfSight` 11, arguments `ScanColumn` 15 | steps on `ProcessLineOfSight` |
+| `core/WorldLineOfSightClearSectors.cpp` | 9.24 | bumpy `GetIsLineOfSightSectorClear` 2, complex `GetIsLineOfSightSectorClear` 11, arguments `GetIsLineOfSightSectorClear` 9 | nothing yet |
+| `core/StreamingConvertObject.cpp` | 9.36 | bumpy `ConvertBufferToObject` 4, complex `ConvertBufferToObject` 14, large `ConvertBufferToObject` 87 | steps on `ConvertBufferToObject` |
+| `control/PathSearch.cpp` | 9.38 | complex `DoPathSearch` 9, arguments `FindNearestStartNode` 6, arguments `FindDistancesFromTarget` 6 | steps on `DoPathSearch` |
+| `control/PathSearchNodes.cpp` | 9.38 | complex `FindNodeClosestToCoors` 9, arguments `KeepClosestNode` 5, arguments `FindNodeClosestToCoors` 5 | nothing yet |
+| `control/Replay.cpp` | 9.38 | twins `RestoreObjects`, twins `RestoreDummies`, twins `MarkPedsAsNew`, twins `MarkEverythingAsNew` | merging the twins |
+| `control/ReplayInterpolation.cpp` | 9.38 | bumpy `PlayBackThisFrameInterpolation` 2, complex `PlayBackThisFrameInterpolation` 15, large `PlayBackThisFrameInterpolation` 84 | steps on `PlayBackThisFrameInterpolation` |
+| `core/FileLoaderObjects.cpp` | 9.38 | plain numbers, texts as arguments | nothing yet |
+| `core/FileLoaderScene.cpp` | 9.38 | plain numbers, texts as arguments | nothing yet |
+| `core/WorldFindInCubeSectors.cpp` | 9.38 | condition `FindMissionEntitiesIntersectingCubeSectorList`, arguments `FindObjectsIntersectingCubeSectorList` 6 | one step |
+| `core/ZoneCullEntityVisibility.cpp` | 9.38 | twins `IsFaceXYVisible`, twins `IsFaceXZVisible`, twins `IsFaceYZVisible` | nothing yet |
+| `control/DarkelStart.cpp` | 9.68 | arguments `StartFrenzy` 10 | nothing yet |
+| `control/PathSwitch.cpp` | 9.68 | plain numbers | nothing yet |
+| `control/PathWander.cpp` | 9.68 | arguments `FindCloserLink` 5, arguments `FindCloserLinkOfRoad` 5, arguments `FindNextNodeWandering` | nothing yet |
+| `control/Remote.cpp` | 9.68 | arguments `GivePlayerRemoteControlledCar` 5 | nothing yet |
+| `control/Restart.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/AnimViewer.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/EventList.cpp` | 9.68 | arguments `ProlongSameEvent` 5, arguments `RegisterEvent` 5 | steps on `RegisterEvent` |
+| `core/FileMgr.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/Placeable.cpp` | 9.68 | arguments `IsWithinArea` 6 | nothing yet |
+| `core/WorldFind.cpp` | 9.68 | arguments `FindObjectsInRange` 11, arguments `FindObjectsOfTypeInRange` 12 | nothing yet |
+| `core/WorldFindColliding.cpp` | 9.68 | arguments `FindObjectsKindaColliding` 11, arguments `FindObjectsKindaCollidingSectorList` 7 | nothing yet |
+| `core/WorldFindInCube.cpp` | 9.68 | arguments `FindObjectsIntersectingCube` 10, arguments `FindObjectsIntersectingAngledCollisionBox` 15 | steps on `FindObjectsIntersectingCube` |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | arguments `ProcessLineOfSightSector` 12, arguments `ProcessLineOfSightSectorList` 7 | nothing yet |
+| `core/WorldVerticalLine.cpp` | 9.68 | arguments `ProcessVerticalLine` 11, arguments `ProcessVerticalLineSector` 11, arguments | steps on the long argument lists |
+| `core/ZoneCullHidden.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/Zones.cpp` | 9.68 | arguments `CreateZone` 9, arguments `CreateMapZone` 9, arguments `SetZoneCarInfo` | steps on the long argument lists |
+| `core/obrstr.cpp` | 9.68 | arguments `ObrInt5` 5, arguments `ObrInt6` 6 | steps on `ObrInt5` and `ObrInt6` |
+| `core/FileLoaderModels.cpp` | 9.84 | bumpy `MatchModelName` 2 | steps on `MatchModelName` |
+| `core/FileLoaderObjectModels.cpp` | 9.84 | bumpy `MatchModelName` 2 | steps on `MatchModelName` |
+
+**MORE FILES FOR YOU, your table of 12:22** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
 
 - **You have now as well, with everything split from them:** `src/audio` without `sampman_miles*`, `src/renderer`, `src/animation`, `src/entities`, `src/text`, `src/math`, and `src/save` without the `MemoryCard*` files. That includes `src/audio/oal` and `src/audio/eax`.
 - **Not yet yours,** because lane win has steps drafted in them: `audio/PolRadioChannel.cpp`, `renderer/Weather.cpp`, `renderer/ParticleUpdate.cpp` and `entities/PhysicalMovable.cpp`. They follow after their round; leave them alone until a line here says so.
