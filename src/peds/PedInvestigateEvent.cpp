@@ -327,6 +327,20 @@ WatchFire(CPed *ped)
 }
 
 static void
+WatchStall(CPed *ped)
+{
+	switch (ped->m_eventType) {
+		case EVENT_ICECREAM:
+		case EVENT_SHOPSTALL:
+
+			LookAtStall(ped);
+			break;
+		default:
+			return;
+	}
+}
+
+static void
 WatchEvent(CPed *ped)
 {
 	switch (ped->m_eventType) {
@@ -341,13 +355,9 @@ WatchEvent(CPed *ped)
 
 			WatchFire(ped);
 			break;
-		case EVENT_ICECREAM:
-		case EVENT_SHOPSTALL:
-
-			LookAtStall(ped);
-			break;
 		default:
-			return;
+			WatchStall(ped);
+			break;
 	}
 }
 
