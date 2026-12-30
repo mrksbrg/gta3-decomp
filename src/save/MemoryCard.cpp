@@ -204,10 +204,26 @@ CMemoryCard::Init(void)
 }
 
 static void
-ReadMonth(const char *month, CDate &date)
+ReadMonthFromJuly(const char *month, CDate &date)
 {
 	#define _CMP(m) strncmp(month, m, sizeof(m)-1)
 	
+	if ( !_CMP("Jul") ) date.m_nMonth = 7;
+	else
+	if ( !_CMP("Aug") ) date.m_nMonth = 8;
+	else
+	if ( !_CMP("Oct") ) date.m_nMonth = 9;  // BUG: oct and sep is swapped here
+	else
+	if ( !_CMP("Sep") ) date.m_nMonth = 10;
+	else
+	if ( !_CMP("Nov") ) date.m_nMonth = 11;
+	else
+	if ( !_CMP("Dec") ) date.m_nMonth = 12;
+}
+
+static void
+ReadMonth(const char *month, CDate &date)
+{
 	if ( !_CMP("Jan") ) date.m_nMonth = 1;
 	else
 	if ( !_CMP("Feb") ) date.m_nMonth = 2;
@@ -220,17 +236,7 @@ ReadMonth(const char *month, CDate &date)
 	else
 	if ( !_CMP("Jun") ) date.m_nMonth = 6;
 	else
-	if ( !_CMP("Jul") ) date.m_nMonth = 7;
-	else
-	if ( !_CMP("Aug") ) date.m_nMonth = 8;
-	else
-	if ( !_CMP("Oct") ) date.m_nMonth = 9;  // BUG: oct and sep is swapped here
-	else
-	if ( !_CMP("Sep") ) date.m_nMonth = 10;
-	else
-	if ( !_CMP("Nov") ) date.m_nMonth = 11;
-	else
-	if ( !_CMP("Dec") ) date.m_nMonth = 12;
+		ReadMonthFromJuly(month, date);
 	
 	#undef _CMP
 }
