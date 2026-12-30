@@ -291,6 +291,17 @@ FindMaxVelocity(tHandlingData *handling)
 	return velocity;
 }
 
+static void
+SetMaxVelocities(tHandlingData *handling, float velocity)
+{
+	if(handling->nIdentifier == HANDLING_RCBANDIT){
+		handling->Transmission.fMaxCruiseVelocity = handling->Transmission.fMaxVelocity;
+	}else{
+		handling->Transmission.fMaxCruiseVelocity = velocity;
+		handling->Transmission.fMaxVelocity = velocity * 1.2f;
+	}
+}
+
 void
 cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *handling)
 {
@@ -308,12 +319,7 @@ cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *handling)
 
 	velocity = FindMaxVelocity(handling);
 
-	if(handling->nIdentifier == HANDLING_RCBANDIT){
-		handling->Transmission.fMaxCruiseVelocity = handling->Transmission.fMaxVelocity;
-	}else{
-		handling->Transmission.fMaxCruiseVelocity = velocity;
-		handling->Transmission.fMaxVelocity = velocity * 1.2f;
-	}
+	SetMaxVelocities(handling, velocity);
 	handling->Transmission.fMaxReverseVelocity = -0.2f;
 
 	if(handling->Transmission.nDriveType == '4')
