@@ -1,4 +1,5 @@
 #include "common.h"
+#include "OneOf.h"
 #include "Automobile.h"
 #include "Bike.h"
 #include "Camera.h"
@@ -187,15 +188,11 @@ CExplosion::SpreadBlastAtFirst(CExplosion &explosion, RwRGBA &color)
 void
 CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color)
 {
-	switch (explosion.m_ExplosionType)
-	{
-	case EXPLOSION_GRENADE:
-	case EXPLOSION_ROCKET:
-	case EXPLOSION_HELI:
-	case EXPLOSION_MINE:
-	case EXPLOSION_BARREL:
+	if (IsOneOf(explosion.m_ExplosionType, EXPLOSION_GRENADE, EXPLOSION_ROCKET, EXPLOSION_HELI,
+		EXPLOSION_MINE, EXPLOSION_BARREL)) {
 		LightUpBlast((uintptr)&explosion, explosion.m_vecPosition, explosion.m_fRadius);
-		break;
+	} else switch (explosion.m_ExplosionType)
+	{
 	case EXPLOSION_MOLOTOV:
 		SetSurroundingsOnFire(explosion.m_vecPosition, explosion.m_pCreatorEntity);
 		FeedMolotovFire(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
