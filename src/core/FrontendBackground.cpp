@@ -301,6 +301,22 @@ AdvanceFade(CMenuManager *menu)
 	}
 }
 
+static void
+DrawPageOfScreen(CMenuManager *menu)
+{
+	switch (menu->m_nCurrScreen) {
+		case MENUPAGE_SKIN_SELECT:
+			menu->DrawPlayerSetupScreen();
+			break;
+		case MENUPAGE_KEYBOARD_CONTROLS:
+			menu->DrawControllerSetupScreen();
+			break;
+		default:
+			menu->Draw();
+			break;
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -336,17 +352,7 @@ CMenuManager::DrawFrontEndNormal()
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-	switch (m_nCurrScreen) {
-		case MENUPAGE_SKIN_SELECT:
-			DrawPlayerSetupScreen();
-			break;
-		case MENUPAGE_KEYBOARD_CONTROLS:
-			DrawControllerSetupScreen();
-			break;
-		default:
-			Draw();
-			break;
-	}
+	DrawPageOfScreen(this);
 
 	// Positions/style from PS2 menu, credits to Fire_Head
 	/* Draw controller buttons */
