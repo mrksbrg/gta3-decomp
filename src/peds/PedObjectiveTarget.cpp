@@ -89,6 +89,13 @@ SetCarOfObjective(CPed *ped, eObjective newObj, void *entity)
 }
 
 static void
+SetPedOfObjective(CPed *ped, void *entity)
+{
+	ped->m_pedInObjective = (CPed*)entity;
+	ped->m_pedInObjective->RegisterReference((CEntity**)&ped->m_pedInObjective);
+}
+
+static void
 SetPedToFollow(CPed *ped, eObjective newObj, void *entity)
 {
 	switch (newObj) {
@@ -97,12 +104,10 @@ SetPedToFollow(CPed *ped, eObjective newObj, void *entity)
 		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
 		case OBJECTIVE_GUARD_ATTACK:
 			ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-			ped->m_pedInObjective = (CPed*)entity;
-			ped->m_pedInObjective->RegisterReference((CEntity**)&ped->m_pedInObjective);
+			SetPedOfObjective(ped, entity);
 			break;
 		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
-			ped->m_pedInObjective = (CPed*)entity;
-			ped->m_pedInObjective->RegisterReference((CEntity**)&ped->m_pedInObjective);
+			SetPedOfObjective(ped, entity);
 			ped->m_pedFormation = FORMATION_REAR;
 			break;
 		default:
@@ -121,8 +126,7 @@ SetPedToAttack(CPed *ped, eObjective newObj, void *entity)
 			ped->m_pNextPathNode = nil;
 			ped->bUsePedNodeSeek = false;
 			ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-			ped->m_pedInObjective = (CPed*)entity;
-			ped->m_pedInObjective->RegisterReference((CEntity**)&ped->m_pedInObjective);
+			SetPedOfObjective(ped, entity);
 			ped->m_pLookTarget = (CEntity*)entity;
 			ped->m_pLookTarget->RegisterReference((CEntity**)&ped->m_pLookTarget);
 			break;

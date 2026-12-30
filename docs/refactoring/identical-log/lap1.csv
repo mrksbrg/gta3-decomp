@@ -2353,3 +2353,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,cHandlingDataMgr::ConvertDataToGameUnits,src/vehicles/HandlingMgr.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,cHandlingDataMgr::ConvertDataToGameUnits,src/vehicles/HandlingMgr.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,X,SetTargetOfObjective,src/peds/PedObjectiveTarget.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjectiveTarget.cpp: SetTargetOfObjective differs
+2026-12-30,,D,SetPedToAttack,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
