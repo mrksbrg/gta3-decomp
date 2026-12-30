@@ -148,13 +148,20 @@ SkidWithWheel(CAutomobile *car, int i, int drawParticles)
 
 // How the front of a car is seen, and whether its lights are off for a moment
 // How the back of a car is seen, and whether its lights are off for a moment
-static void
-RollOnWheel(CAutomobile *car, int i, float fwdSpeed, int drawParticles)
+struct RollingWheel
 {
-	if(Abs(fwdSpeed) > 5.0f)
-		car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles);
-	if(car->m_aWheelSkidmarkBloody[i])
-		LeaveSkidmark(car, i);
+	int i;
+	float fwdSpeed;
+	int drawParticles;
+};
+
+static void
+RollOnWheel(CAutomobile *car, const RollingWheel &wheel)
+{
+	if(Abs(wheel.fwdSpeed) > 5.0f)
+		car->AddWheelDirtAndWater(&car->m_aWheelColPoints[wheel.i], wheel.drawParticles);
+	if(car->m_aWheelSkidmarkBloody[wheel.i])
+		LeaveSkidmark(car, wheel.i);
 }
 
 static void
@@ -361,7 +368,7 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 			break;
 
 		default:
-			RollOnWheel(car, i, fwdSpeed, drawParticles);
+			RollOnWheel(car, { i, fwdSpeed, drawParticles });
 		}
 	}
 }
