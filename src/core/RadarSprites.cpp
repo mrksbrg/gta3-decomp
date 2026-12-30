@@ -102,43 +102,6 @@ IsWaypointPixelColored(int x2, int y2)
 }
 #endif
 
-#ifdef MENU_MAP
-static void
-CreateWaypointTexture()
-{
-	// create the texture if it's missing in TXD
-#define WAYPOINT_R (255)
-#define WAYPOINT_G (72)
-#define WAYPOINT_B (77)
-
-	RwRaster *raster = RwRasterCreate(16, 16, 0, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
-
-	RwUInt32 *pixels = (RwUInt32 *)RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
-	for(int x = 0; x < 16; x++)
-		for(int y = 0; y < 16; y++)
-		{
-			int x2 = x < 8 ? x : 7 - (x & 7);
-			int y2 = y < 8 ? y : 7 - (y & 7);
-			if (IsWaypointPixelClear(x2, y2))
-				pixels[x + y * 16] = 0;
-			else if(IsWaypointPixelColored(x2, y2))// colored square inside
-#ifdef RW_GL3
-				pixels[x + y * 16] = WAYPOINT_R | (WAYPOINT_G << 8) | (WAYPOINT_B << 16) | (255 << 24);
-#else
-				pixels[x + y * 16] = WAYPOINT_B | (WAYPOINT_G << 8) | (WAYPOINT_R << 16) | (255 << 24);
-#endif
-			else
-				pixels[x + y * 16] = 0xFF000000; // black
-		}
-	RwRasterUnlock(raster);
-	CRadar::WaypointSprite.m_pTexture = RwTextureCreate(raster);
-	RwTextureSetFilterMode(CRadar::WaypointSprite.m_pTexture, rwFILTERLINEAR);
-#undef WAYPOINT_R
-#undef WAYPOINT_G
-#undef WAYPOINT_B
-}
-#endif
-
 void
 CRadar::LoadTextures()
 {
@@ -167,7 +130,36 @@ CRadar::LoadTextures()
 #ifdef MENU_MAP
 	WaypointSprite.SetTexture("radar_waypoint");
 	if(!WaypointSprite.m_pTexture) {
-		CreateWaypointTexture();
+		// create the texture if it's missing in TXD
+#define WAYPOINT_R (255)
+#define WAYPOINT_G (72)
+#define WAYPOINT_B (77)
+
+		RwRaster *raster = RwRasterCreate(16, 16, 0, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+
+		RwUInt32 *pixels = (RwUInt32 *)RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
+		for(int x = 0; x < 16; x++)
+			for(int y = 0; y < 16; y++)
+			{
+				int x2 = x < 8 ? x : 7 - (x & 7);
+				int y2 = y < 8 ? y : 7 - (y & 7);
+				if (IsWaypointPixelClear(x2, y2))
+					pixels[x + y * 16] = 0;
+				else if(IsWaypointPixelColored(x2, y2))// colored square inside
+#ifdef RW_GL3
+					pixels[x + y * 16] = WAYPOINT_R | (WAYPOINT_G << 8) | (WAYPOINT_B << 16) | (255 << 24);
+#else
+					pixels[x + y * 16] = WAYPOINT_B | (WAYPOINT_G << 8) | (WAYPOINT_R << 16) | (255 << 24);
+#endif
+				else
+					pixels[x + y * 16] = 0xFF000000; // black
+			}
+		RwRasterUnlock(raster);
+		WaypointSprite.m_pTexture = RwTextureCreate(raster);
+		RwTextureSetFilterMode(WaypointSprite.m_pTexture, rwFILTERLINEAR);
+#undef WAYPOINT_R
+#undef WAYPOINT_G
+#undef WAYPOINT_B
 	}
 #endif
 	CTxdStore::PopCurrentTxd();
