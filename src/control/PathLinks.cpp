@@ -85,9 +85,9 @@ HasDirection(const CCarPathLink &link, const CFlatPoint &dir)
 }
 
 static bool
-IsAtPosition(const CCarPathLink &link, float posx, float posy)
+IsAtPosition(const CCarPathLink &link, const CFlatPoint &pos)
 {
-	return link.pos.x == posx && link.pos.y == posy;
+	return link.pos.x == pos.x && link.pos.y == pos.y;
 }
 
 static void
@@ -112,7 +112,7 @@ ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 	// Find existing car path link
 	for(k = 0; k < paths->m_numCarPathLinks; k++){
 		if(HasDirection(paths->m_carPathLinks[k], { dx, dy }) &&
-		   IsAtPosition(paths->m_carPathLinks[k], posx, posy)){
+		   IsAtPosition(paths->m_carPathLinks[k], { posx, posy })){
 			paths->m_carPathConnections[paths->m_numConnections] = k;
 			k = paths->m_numCarPathLinks;
 		}
