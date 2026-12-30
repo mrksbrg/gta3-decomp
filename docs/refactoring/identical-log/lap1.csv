@@ -2296,3 +2296,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,P,AddGangPed,src/peds/PopulationAddPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: AddGangPed differs
 2026-12-30,,X,CPed::Wait,src/peds/PedWaitState.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWaitState.cpp: CPed::Wait differs; CPed::Wait is gone; WaitWhileLooking is new; WaitWithHandsUp is new
 2026-12-30,,E,CPed::SetWaitState,src/peds/PedWaitState.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWaitState.cpp: CPed::SetWaitState differs; CPed::SetWaitState is gone; StartWaiting is new; CPed::Wait differs and 1 more
+2026-12-30,,X,StartWaiting,src/peds/PedWaitState.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWaitState.cpp: CPed::SetWaitState differs; StartWaiting is gone; StartWaitingInPlace is new; StartWaitingStill is new
