@@ -99,12 +99,12 @@ CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, const CBri
 }
 
 void 
-CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddMessageJumpQWithNumber(wchar *str, uint32 time, uint16 flag, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
-	FillMessage(BriefMessages[0], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
-	AddToPreviousBriefArray(str, { n1, n2, n3, n4, n5, n6 }, nil);
+	FillMessage(BriefMessages[0], { str, time, flag, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
+	AddToPreviousBriefArray(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 }, nil);
 }
 
 void
