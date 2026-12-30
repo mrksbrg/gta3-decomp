@@ -468,6 +468,13 @@ IsChosenOption(CMenuManager *menu, const char *name)
 	return !strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, name);
 }
 
+static void
+HideHelperTextOf(CMenuManager *menuManager, const char *option)
+{
+	if (IsChosenOption(menuManager, option) && menuManager->m_nHelperTextMsgId == 1)
+		menuManager->ResetHelperText();
+}
+
 void
 CMenuManager::Draw()
 {
@@ -994,12 +1001,10 @@ CMenuManager::Draw()
 			}
 
 			if (m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
-				if(IsChosenOption(this, "FEA_3DH") && m_nHelperTextMsgId == 1)
-					ResetHelperText();
+				HideHelperTextOf(this, "FEA_3DH");
 			}
 			if (m_nDisplayVideoMode == m_nPrefsVideoMode) {
-				if (IsChosenOption(this, "FED_RES") && m_nHelperTextMsgId == 1)
-					ResetHelperText();
+				HideHelperTextOf(this, "FED_RES");
 			}
 			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
 				if (IsChosenOption(this, "FEA_3DH"))
