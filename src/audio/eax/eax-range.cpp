@@ -66,10 +66,10 @@ static bool AreReflectionsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool IsReverbInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->lReverb < EAXLISTENER_MINREVERB) || (lpEAX3LP->lReverb > EAXLISTENER_MAXREVERB) )
+	if ( IsOutOfRange(lpEAX3LP->lReverb, EAXLISTENER_MINREVERB, EAXLISTENER_MAXREVERB) )
 		return false;
 
-	if ( (lpEAX3LP->flReverbDelay < EAXLISTENER_MINREVERBDELAY) || (lpEAX3LP->flReverbDelay > EAXLISTENER_MAXREVERBDELAY) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flReverbDelay, EAXLISTENER_MINREVERBDELAY, EAXLISTENER_MAXREVERBDELAY) )
 		return false;
 
 	return true;
