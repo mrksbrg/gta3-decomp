@@ -45,6 +45,13 @@ IsScopeMode(int16 mode)
 }
 
 static bool
+IsFirstPersonMode(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON
+		|| IsScopeMode(mode);
+}
+
+static bool
 IsKeyboard(eControllerType type)
 {
 	return type == KEYBOARD || type == OPTIONAL_EXTRA;
@@ -98,8 +105,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 	bool playerDriving = IsPlayerDriving();
 
 	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-	if (   mode == CCam::MODE_1STPERSON
-		|| IsScopeMode(mode))
+	if (IsFirstPersonMode(mode))
 	{
 		firstPerson = true;
 	}
