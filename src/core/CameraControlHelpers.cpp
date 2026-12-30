@@ -346,14 +346,20 @@ RestoreByJumpCut(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+UseFixedCamOfGarage(CCamera *cam, int16 &ReqMode)
+{
+	ReqMode = CCam::MODE_FIXED;
+	cam->m_bPlayerIsInGarage = true;
+}
+
 void
 ChooseModeInVehicleInGarage(CCamera *cam, int16 &ReqMode)
 {
 	if(CGarages::CameraShouldBeOutside() && cam->m_bGarageFixedCamPositionSet &&
 	   IsOnPlayerOrObbeCam(cam)){
 		if(cam->pToGarageWeAreIn){
-			ReqMode = CCam::MODE_FIXED;
-			cam->m_bPlayerIsInGarage = true;
+			UseFixedCamOfGarage(cam, ReqMode);
 		}
 	}else{
 		LeaveGarage(cam);
@@ -385,8 +391,7 @@ ChooseModeOnFootInGarage(CCamera *cam, int16 &ReqMode, bool stairs)
 {
 	if(IsOutsideCamWantedOnFoot(cam, stairs)){
 		if(cam->pToGarageWeAreIn || stairs){
-			ReqMode = CCam::MODE_FIXED;
-			cam->m_bPlayerIsInGarage = true;
+			UseFixedCamOfGarage(cam, ReqMode);
 		}
 	}else{
 		LeaveGarage(cam);
