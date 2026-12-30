@@ -1284,6 +1284,31 @@ ShowProgress(void)
 	STAT_LINE("DAYSPS", &CStats::DaysPassed, 0, nil);
 }
 
+static void
+ShowTimesAndRecords(void)
+{
+	if (CStats::ElBurroTime > 0)
+		STAT_LINE("ELBURRO", &CStats::ElBurroTime, 0, nil);
+
+	if (CStats::Record4x4One > 0)
+		STAT_LINE("FEST_R1", &CStats::Record4x4One, 0, nil);
+
+	if (CStats::Record4x4Two > 0)
+		STAT_LINE("FEST_R2", &CStats::Record4x4Two, 0, nil);
+
+	if (CStats::Record4x4Three > 0)
+		STAT_LINE("FEST_R3", &CStats::Record4x4Three, 0, nil);
+
+	if (CStats::Record4x4Mayhem > 0)
+		STAT_LINE("FEST_RM", &CStats::Record4x4Mayhem, 0, nil);
+
+	if (CStats::LongestFlightInDodo > 0)
+		STAT_LINE("FEST_LF", &CStats::LongestFlightInDodo, 0, nil);
+
+	if (CStats::TimeTakenDefuseMission > 0)
+		STAT_LINE("FEST_BD", &CStats::TimeTakenDefuseMission, 0, nil);
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1338,26 +1363,7 @@ CMenuManager::InitialiseMenuContents(void)
 		nTemp = (CStats::InstantHitsFiredByPlayer == 0 ? 0 : CStats::InstantHitsHitByPlayer * 100.0f / CStats::InstantHitsFiredByPlayer);
 		STAT_LINE("ACCURA", &nTemp, 0, nil);
 
-		if (CStats::ElBurroTime > 0)
-			STAT_LINE("ELBURRO", &CStats::ElBurroTime, 0, nil);
-
-		if (CStats::Record4x4One > 0)
-			STAT_LINE("FEST_R1", &CStats::Record4x4One, 0, nil);
-
-		if (CStats::Record4x4Two > 0)
-			STAT_LINE("FEST_R2", &CStats::Record4x4Two, 0, nil);
-
-		if (CStats::Record4x4Three > 0)
-			STAT_LINE("FEST_R3", &CStats::Record4x4Three, 0, nil);
-
-		if (CStats::Record4x4Mayhem > 0)
-			STAT_LINE("FEST_RM", &CStats::Record4x4Mayhem, 0, nil);
-
-		if (CStats::LongestFlightInDodo > 0)
-			STAT_LINE("FEST_LF", &CStats::LongestFlightInDodo, 0, nil);
-
-		if (CStats::TimeTakenDefuseMission > 0)
-			STAT_LINE("FEST_BD", &CStats::TimeTakenDefuseMission, 0, nil);
+		ShowTimesAndRecords();
 
 		STAT_LINE("CAR_CRU", &CStats::CarsCrushed, 0, nil);
 
