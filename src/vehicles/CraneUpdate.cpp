@@ -47,7 +47,7 @@ ReachForVehicle(CCrane *crane)
 		{ crane->m_pVehiclePickedUp->GetPosition().x,
 		crane->m_pVehiclePickedUp->GetPosition().y,
 		crane->m_pVehiclePickedUp->GetPosition().z + crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z },
-		&fAngle, &fOffset, &fHeight);
+		{ &fAngle, &fOffset, &fHeight });
 	if (crane->GoTowardsTarget({ fAngle, fOffset, fHeight })) {
 		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
 		distance.z += crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;

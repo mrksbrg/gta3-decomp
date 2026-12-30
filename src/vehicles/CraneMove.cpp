@@ -140,11 +140,11 @@ bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
 	return bHeightMovementFinished;
 }
 
-void CCrane::FindParametersForTarget(const HookTarget &target, float* pAngle, float* pDistance, float* pHeight)
+void CCrane::FindParametersForTarget(const HookTarget &target, const HookParameters &found)
 {
-	*pAngle = CGeneral::GetATanOfXY(target.X - m_pCraneEntity->GetPosition().x, target.Y - m_pCraneEntity->GetPosition().y);
-	*pDistance = ((CVector2D(target.X, target.Y) - (CVector2D)m_pCraneEntity->GetPosition())).Magnitude();
-	*pHeight = target.Z;
+	*found.pAngle = CGeneral::GetATanOfXY(target.X - m_pCraneEntity->GetPosition().x, target.Y - m_pCraneEntity->GetPosition().y);
+	*found.pDistance = ((CVector2D(target.X, target.Y) - (CVector2D)m_pCraneEntity->GetPosition())).Magnitude();
+	*found.pHeight = target.Z;
 }
 
 void CCrane::CalcHookCoordinates(float* pX, float* pY, float* pZ)

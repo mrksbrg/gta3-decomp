@@ -25,6 +25,14 @@ struct HookPosition
 	float fTargetHeight;
 };
 
+// Where to put the angle, the distance and the height that the hook needs
+struct HookParameters
+{
+	float *pAngle;
+	float *pDistance;
+	float *pHeight;
+};
+
 class CCrane
 {
 public:
@@ -79,7 +87,7 @@ public:
 	bool DoesCranePickUpThisCarType(uint32 mi);
 	bool GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier = 1.0f);
 	bool GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier = 1.0f);
-	void FindParametersForTarget(const HookTarget &target, float* pAngle, float* pDistance, float* pHeight);
+	void FindParametersForTarget(const HookTarget &target, const HookParameters &found);
 	void CalcHookCoordinates(float* pX, float* pY, float* pZ);
 	void SetHookMatrix(void);
 
