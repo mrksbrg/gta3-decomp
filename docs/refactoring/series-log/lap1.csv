@@ -291,4 +291,4 @@ lap1-285,src/core/FrontendController.cpp,function CMenuManager::PrintController,
 lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,2,2026-12-30 11:12,adc99b7200,7.57,kept
 lap1-287,src/core/FrontendButtons.cpp,function DragSlider,2026-12-30 11:14,80b8d0b370,8.01,1,2026-12-30 11:15,eeb2d416da,8.01,undone
 lap1-288,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 11:19,5cf4fe5882,7.32,3,2026-12-30 11:24,51c1fba568,7.82,kept
-lap1-289,src/core/FrontendInput.cpp,smell Complex Method,2026-12-30 11:25,f14ba19fe6,8.81,,,,,open
+lap1-289,src/core/FrontendInput.cpp,smell Complex Method,2026-12-30 11:25,f14ba19fe6,8.81,3,2026-12-30 11:28,0e7b7666f8,8.81,undone
