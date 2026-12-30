@@ -807,3 +807,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,SetEffectOfType,src/objects/ParticleObjectAdd.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ParticleObjectAdd.cpp: CParticleObject::AddObject differs; SetEffectOfSmoke is new; SetEffectOfType is gone
 2026-12-30,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/PolRadioChannel.cpp:283 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_bWasPaused). Other settings do not prove it either: src/audio/PolRadioChannel.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing"
 2026-12-30,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,identical,19.44.35215,d06a7ceb3560,
