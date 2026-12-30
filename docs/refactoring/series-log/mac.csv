@@ -352,4 +352,4 @@ mac-350,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:07,88c
 mac-351,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:09,dfedb20a13,9.66,2,2026-12-30 10:11,ef32942095,10.0,kept
 mac-352,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:11,f055587588,9.53,1,2026-12-30 10:12,ea993ed1be,9.84,kept
 mac-353,src/skel/casepath.cpp,function casepath,2026-12-30 10:17,4a68bcc875,8.73,3,2026-12-30 10:19,835144998c,8.78,kept
-mac-354,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 11:07,ca7ce1d922,9.68,,,,,open
+mac-354,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 11:07,ca7ce1d922,9.68,0,2026-12-30 11:08,7a1e9f7ea8,9.68,undone
