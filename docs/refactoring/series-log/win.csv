@@ -245,3 +245,4 @@ win-580,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:32,ea1cb6baa1
 win-620,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:41,c88ab0e83f,8.2,1,2026-12-30 07:43,6a880afc14,8.31,kept
 win-621,src/core/CameraTrainNodes.cpp,smell Complex Method,2026-12-30 07:46,e857ac8d6d,9.15,2,2026-12-30 07:50,5a6fec10e6,9.28,kept
 win-622,src/peds/PedInvestigateEvent.cpp,smell Complex Method,2026-12-30 07:52,27c788d18a,9.68,2,2026-12-30 07:53,b6dadb2adc,10.0,kept
+win-623,src/core/WantedReport.cpp,smell Complex Method,2026-12-30 07:57,b0031798cc,9.5,,,,,open
