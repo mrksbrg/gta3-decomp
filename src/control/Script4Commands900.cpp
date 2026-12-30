@@ -154,14 +154,20 @@ DrawRect(CRunningScript *script, int32)
 	return 0;
 }
 
+static void
+ReadLowerCaseLabel(CRunningScript *script, char *str)
+{
+	strncpy(str, (char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
+	MakeLowerCase(str);
+	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+}
+
 static int8
 LoadSprite(CRunningScript *script, int32)
 {
 	char str[52];
 	script->CollectParameters(&script->m_nIp, 1);
-	strncpy(str, (char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
-	MakeLowerCase(str);
-	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	ReadLowerCaseLabel(script, str);
 	int slot = CTxdStore::FindTxdSlot("script");
 	CTxdStore::PushCurrentTxd();
 	CTxdStore::SetCurrentTxd(slot);
@@ -337,9 +343,7 @@ static int8
 ScriptName(CRunningScript *script, int32)
 {
 	char str[52];
-	strncpy(str, (char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
-	MakeLowerCase(str);
-	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	ReadLowerCaseLabel(script, str);
 	strncpy(script->m_abScriptName, str, KEY_LENGTH_IN_SCRIPT);
 	return 0;
 }
@@ -683,9 +687,7 @@ static int8
 LoadMissionAudio(CRunningScript *script, int32)
 {
 	char str[52];
-	strncpy(str, (char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
-	MakeLowerCase(str);
-	script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	ReadLowerCaseLabel(script, str);
 	DMAudio.PreloadMissionAudio(str);
 	return 0;
 }
