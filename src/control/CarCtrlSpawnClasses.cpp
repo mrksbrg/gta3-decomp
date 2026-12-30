@@ -75,28 +75,41 @@ SetUpPoliceCar(CAutomobile* pVehicle, int carModel)
 	}
 }
 
+struct tCruisingClass
+{
+	int carClass;
+};
+
+static const tCruisingClass aCruisingClasses[] = {
+	{ CCarCtrl::POOR },
+	{ CCarCtrl::RICH },
+	{ CCarCtrl::EXEC },
+	{ CCarCtrl::WORKER },
+	{ CCarCtrl::SPECIAL },
+	{ CCarCtrl::BIG },
+	{ CCarCtrl::TAXI },
+	{ CCarCtrl::MAFIA },
+	{ CCarCtrl::TRIAD },
+	{ CCarCtrl::DIABLO },
+	{ CCarCtrl::YAKUZA },
+	{ CCarCtrl::YARDIE },
+	{ CCarCtrl::COLOMB },
+	{ CCarCtrl::NINES },
+	{ CCarCtrl::GANG8 },
+	{ CCarCtrl::GANG9 },
+};
+
 void
 SetUpCarOfClass(CAutomobile *pVehicle, int carClass, int carModel)
 {
+	for (const tCruisingClass &row : aCruisingClasses) {
+		if (row.carClass == carClass) {
+			SetUpCruisingCar(pVehicle, carClass);
+			return;
+		}
+	}
+
 	switch (carClass) {
-	case CCarCtrl::POOR:
-	case CCarCtrl::RICH:
-	case CCarCtrl::EXEC:
-	case CCarCtrl::WORKER:
-	case CCarCtrl::SPECIAL:
-	case CCarCtrl::BIG:
-	case CCarCtrl::TAXI:
-	case CCarCtrl::MAFIA:
-	case CCarCtrl::TRIAD:
-	case CCarCtrl::DIABLO:
-	case CCarCtrl::YAKUZA:
-	case CCarCtrl::YARDIE:
-	case CCarCtrl::COLOMB:
-	case CCarCtrl::NINES:
-	case CCarCtrl::GANG8:
-	case CCarCtrl::GANG9:
-		SetUpCruisingCar(pVehicle, carClass);
-		break;
 	case CCarCtrl::COPS:
 		SetUpPoliceCar(pVehicle, carModel);
 	default:
