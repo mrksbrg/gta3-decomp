@@ -244,6 +244,13 @@ CMenuManager::CheckSliderMovement(int value)
 }
 
 static void
+SaveChangedSetting(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	menu->SaveSettings();
+}
+
+static void
 ToggleVibration(void)
 {
 	CMenuManager::m_PrefsUseVibration = !CMenuManager::m_PrefsUseVibration;
@@ -259,8 +266,7 @@ static void
 ToggleTrails(CMenuManager *menu)
 {
 	CMBlur::BlurOn = !CMBlur::BlurOn;
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-	menu->SaveSettings();
+	SaveChangedSetting(menu);
 	if (CMBlur::BlurOn)
 		CMBlur::MotionBlurOpen(Scene.camera);
 	else
@@ -300,23 +306,19 @@ SwitchPlayerOption(CMenuManager *menu)
 	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
 	case MENUACTION_MP_PLAYERCOLOR:
 		menu->PickNewPlayerColour();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	case MENUACTION_SHOWHEADBOB:
 		TheCamera.m_bHeadBob = !TheCamera.m_bHeadBob;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	case MENUACTION_INVVERT:
 		MousePointerStateHelper.bInvertVertically = !MousePointerStateHelper.bInvertVertically;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	case MENUACTION_MOUSESTEER:
 		CVehicle::m_bDisableMouseSteering = !CVehicle::m_bDisableMouseSteering;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	default:
 		SwitchDebugOption(menu);
@@ -358,21 +360,18 @@ CMenuManager::ProcessOnOffMenuOptions()
 	switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
 	case MENUACTION_FRAMESYNC:
 		m_PrefsVsyncDisp = !m_PrefsVsyncDisp;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 	case MENUACTION_FRAMELIMIT:
 		m_PrefsFrameLimiter = !m_PrefsFrameLimiter;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 	case MENUACTION_TRAILS:
 		ToggleTrails(this);
 		break;
 	case MENUACTION_SUBTITLES:
 		m_PrefsShowSubtitles = !m_PrefsShowSubtitles;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 #ifndef ASPECT_RATIO_SCALE
 	case MENUACTION_WIDESCREEN:
@@ -384,8 +383,7 @@ CMenuManager::ProcessOnOffMenuOptions()
 	case MENUACTION_DYNAMICACOUSTIC:
 		m_PrefsDMA = !m_PrefsDMA;
 		DMAudio.SetDynamicAcousticModelingStatus(m_PrefsDMA);
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 	default:
 		SwitchControllerOption(this);
