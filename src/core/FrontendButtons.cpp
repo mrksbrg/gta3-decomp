@@ -183,6 +183,14 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 #endif
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static int
+GetFirstPage(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded ? MENUPAGE_PAUSE_MENU : MENUPAGE_START_MENU;
+}
+#endif
+
 int8
 CMenuManager::GetPreviousPageOption()
 {
@@ -194,7 +202,7 @@ CMenuManager::GetPreviousPageOption()
 	if (prevPage == -1) // Game also does same
 		return 0;
 
-	prevPage = prevPage == MENUPAGE_NONE ? (!m_bGameNotLoaded ? MENUPAGE_PAUSE_MENU : MENUPAGE_START_MENU) : prevPage;
+	prevPage = prevPage == MENUPAGE_NONE ? GetFirstPage(this) : prevPage;
 
 	for (int i = 0; i < NUM_MENUROWS; i++) {
 		if (aScreens[prevPage].m_aEntries[i].m_Action >= MENUACTION_NOTHING) { // CFO check
