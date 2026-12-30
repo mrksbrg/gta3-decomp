@@ -61,13 +61,13 @@ AppendThreeInts(int32 n3, int32 n4, int32 n5)
 	strcat(obrstr, obrstr2);
 }
 
-void ObrInt5(int32 n1, int32 n2, int32 n3, int32 n4, int32 n5)
+void ObrInt5(const FiveNumbers &shown)
 {
-	IntToStr(n1, obrstr);
+	IntToStr(shown.n1, obrstr);
 	strcat(obrstr, "  ");
-	IntToStr(n2, obrstr2);
+	IntToStr(shown.n2, obrstr2);
 	strcat(obrstr, obrstr2);
-	AppendThreeInts(n3, n4, n5);
+	AppendThreeInts(shown.n3, shown.n4, shown.n5);
 	CDebug::DebugAddText(obrstr);
 }
 
