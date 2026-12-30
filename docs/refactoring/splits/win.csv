@@ -27,3 +27,5 @@ src/core/FrontendPs2Sounds.h,src/core/FrontendPs2Input.cpp,d2f5e272de
 src/core/FrontendPs2Options.cpp,src/core/FrontendPs2Input.cpp,d0843d5000
 src/core/FrontendPs2Held.cpp,src/core/FrontendPs2Input.cpp,a8ac36e3ad
 src/core/FrontendPs2Held.h,src/core/FrontendPs2Input.cpp,a8ac36e3ad
+src/core/FrontendPs2NextPage.cpp,src/core/FrontendPs2Pages.cpp,d66f98bbb8
+src/core/FrontendPs2PageSounds.h,src/core/FrontendPs2Pages.cpp,d66f98bbb8

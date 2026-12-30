@@ -700,3 +700,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,S,CMenuManager::ProcessDPadLeftJustDown,src/core/FrontendPs2Input.cpp src/core/FrontendPs2Pages.cpp src/core/FrontendPs2Sounds.h,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,CMenuManager::ProcessDPadUpJustDown,src/core/FrontendPs2Input.cpp src/core/FrontendPs2Options.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,S,KeepGoingLeft,src/core/FrontendPs2Held.cpp src/core/FrontendPs2Held.h src/core/FrontendPs2Input.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,S,CMenuManager::ProcessDPadRightJustDown,src/core/FrontendPs2NextPage.cpp src/core/FrontendPs2PageSounds.h src/core/FrontendPs2Pages.cpp,identical,19.44.35215,d06a7ceb3560,

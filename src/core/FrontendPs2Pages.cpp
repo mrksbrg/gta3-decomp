@@ -27,6 +27,7 @@
 #include "MemoryCard.h"
 #include "FrontendPs2Shared.h"
 #include "FrontendPs2Sounds.h"
+#include "FrontendPs2PageSounds.h"
 
 extern CMenuPage *pActiveMenuPage;
 extern bool bMemoryCardSpecialZone;
@@ -77,7 +78,7 @@ PlaySoundOnAudioPage(void)
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 }
 
-static void
+void
 PlaySoundOfPage(CMenuManager *menu)
 {
 	if ( menu->m_currentPage == PAGE_AUDIO)
@@ -166,78 +167,6 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 	else
 	{
 		GoLeftOnPage(this);
-	}
-}
-
-static void
-OpenNextPage(CMenuManager *menu)
-{
-	if ( !bMemoryCardSpecialZone && !menu->m_bInSaveZone )
-	{
-		if ( menu->m_nChangePageTimer == 0 )
-		{
-			if ( ++menu->m_newPage > PAGE_LAST ) menu->m_newPage = PAGE_FIRST;
-
-			menu->m_nPageLeftTimer   = 0;
-			menu->m_nPageRightTimer  = CTimer::GetTimeInMillisecondsPauseMode() + 300;
-			menu->m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
-			menu->field_18 = menu->m_newPage;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-		}
-	}
-}
-
-static void
-GoRightOnPage(CMenuManager *menu)
-{
-	switch ( menu->m_pageState )
-	{
-		case PAGESTATE_NORMAL:
-		{
-			OpenNextPage(menu);
-
-			break;
-		}
-
-		case PAGESTATE_HIGHLIGHTED:
-		{
-			if ( pActiveMenuPage )
-				pActiveMenuPage->GoRightMenuOnPage();
-
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-			break;
-		}
-
-		case PAGESTATE_SELECTED:
-		{
-			if ( pActiveMenuPage )
-			{
-				pActiveMenuPage->GoRight();
-
-				PlaySoundOfPage(menu);
-			}
-
-			break;
-		}
-	}
-}
-
-void
-CMenuManager::ProcessDPadRightJustDown(void)
-{
-	if ( m_bInSaveZone )
-	{
-		if ( pActiveMenuPage )
-		{
-			pActiveMenuPage->GoRight();
-
-			PlaySoundInSaveZone();
-		}
-	}
-	else
-	{
-		GoRightOnPage(this);
 	}
 }
 
