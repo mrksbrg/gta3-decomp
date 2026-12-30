@@ -884,10 +884,16 @@ PlayRadioOnSoundPage(CMenuManager *menuManager)
 }
 #endif
 
+static bool
+IsEditingText(void)
+{
+	return pEditString || pControlEdit;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
-	if (pEditString || pControlEdit)
+	if (IsEditingText())
 		return;
 
 	bool goBack = false;
