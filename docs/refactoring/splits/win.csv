@@ -16,3 +16,4 @@ src/save/MemoryCardCheck.cpp,src/save/MemoryCardFolders.cpp,2fc87fa341
 src/save/MemoryCardGameFolder.cpp,src/save/MemoryCardFolders.cpp,dba4053b85
 src/save/MemoryCardIcons.cpp,src/save/MemoryCard.cpp,d8e8399b60
 src/save/MemoryCardFileTable.cpp,src/save/MemoryCard.cpp,ff91e16965
+src/save/MemoryCardWrite.cpp,src/save/MemoryCardFiles.cpp,212f781b2a
