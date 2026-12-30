@@ -557,67 +557,40 @@ TranslatePlainKey(RsKeyCodes *rs, UINT key)
 		*rs = (RsKeyCodes)vkey;
 }
 
+struct tKeyOfTwo
+{
+	UINT key;
+	RsKeyCodes extended;
+	RsKeyCodes other;
+};
+
+static const tKeyOfTwo aKeysOfTwo[] = {
+	{ VK_RETURN, rsPADENTER, rsENTER },
+	{ VK_CONTROL, rsRCTRL, rsLCTRL },
+	{ VK_MENU, rsRALT, rsLALT },
+	{ VK_PRIOR, rsPGUP, rsPADPGUP },
+	{ VK_NEXT, rsPGDN, rsPADPGDN },
+	{ VK_END, rsEND, rsPADEND },
+	{ VK_HOME, rsHOME, rsPADHOME },
+	{ VK_LEFT, rsLEFT, rsPADLEFT },
+	{ VK_UP, rsUP, rsPADUP },
+	{ VK_RIGHT, rsRIGHT, rsPADRIGHT },
+	{ VK_DOWN, rsDOWN, rsPADDOWN },
+	{ VK_INSERT, rsINS, rsPADINS },
+	{ VK_DELETE, rsDEL, rsPADDEL },
+};
+
 static void
 TranslateKeyOfTwo(RsKeyCodes *rs, UINT flag, UINT key)
 {
-	switch ( key )
-	{
-		case VK_RETURN:
-			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
-			break;
-		
-		case VK_CONTROL:
-			SetKeyOrPadKey(rs, flag, rsRCTRL, rsLCTRL);
-			break;
-		
-		case VK_MENU:
-			SetKeyOrPadKey(rs, flag, rsRALT, rsLALT);
-			break;
-		
-		case VK_PRIOR:
-			SetKeyOrPadKey(rs, flag, rsPGUP, rsPADPGUP);
-			break;
-		
-		case VK_NEXT:
-			SetKeyOrPadKey(rs, flag, rsPGDN, rsPADPGDN);
-			break;
-		
-		case VK_END:
-			SetKeyOrPadKey(rs, flag, rsEND, rsPADEND);
-			break;
-		
-		case VK_HOME:
-			SetKeyOrPadKey(rs, flag, rsHOME, rsPADHOME);
-			break;
-		
-		case VK_LEFT:
-			SetKeyOrPadKey(rs, flag, rsLEFT, rsPADLEFT);
-			break;
-		
-		case VK_UP:
-			SetKeyOrPadKey(rs, flag, rsUP, rsPADUP);
-			break;
-		
-		case VK_RIGHT:
-			SetKeyOrPadKey(rs, flag, rsRIGHT, rsPADRIGHT);
-			break;
-		
-		case VK_DOWN:
-			SetKeyOrPadKey(rs, flag, rsDOWN, rsPADDOWN);
-			break;
-		
-		case VK_INSERT:
-			SetKeyOrPadKey(rs, flag, rsINS, rsPADINS);
-			break;
-		
-		case VK_DELETE:
-			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
-			break;
-		
-		default:
-			TranslatePlainKey(rs, key);
-			break;
-	}
+	for ( const tKeyOfTwo &row : aKeysOfTwo )
+		if ( row.key == key )
+		{
+			SetKeyOrPadKey(rs, flag, row.extended, row.other);
+			return;
+		}
+
+	TranslatePlainKey(rs, key);
 }
 
 static void
