@@ -48,12 +48,19 @@ HasMilitaryCraneCollectedAllCars(CRunningScript *script, int32)
 	return 0;
 }
 
+static CVehicle*
+CollectVehicle(CRunningScript *script, int16 total)
+{
+	script->CollectParameters(&script->m_nIp, total);
+	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
+	script_assert(pVehicle);
+	return pVehicle;
+}
+
 int8
 SetUpsidedownCarNotDamaged(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
 	CAutomobile* pCar = (CAutomobile*)pVehicle;
 	pCar->bNotDamagedUpsideDown = (ScriptParams[1] != 0);
@@ -63,9 +70,7 @@ SetUpsidedownCarNotDamaged(CRunningScript *script, int32)
 int8
 GetCarColours(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 1);
 	ScriptParams[0] = pVehicle->m_currentColour1;
 	ScriptParams[1] = pVehicle->m_currentColour2;
 	script->StoreParameters(&script->m_nIp, 2);
@@ -82,9 +87,7 @@ BlowUpRcBuggy(CRunningScript *script, int32)
 int8
 SwitchVehicleWeapons(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	pVehicle->bGunSwitchedOff = !ScriptParams[1];
 	return 0;
 }
@@ -92,9 +95,7 @@ SwitchVehicleWeapons(CRunningScript *script, int32)
 int8
 IsCarDoorClosed(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	script->UpdateCompareFlag(!pVehicle->IsDoorMissing((eDoors)ScriptParams[1]) && pVehicle->IsDoorClosed((eDoors)ScriptParams[1]));
 	return 0;
 }
@@ -112,9 +113,7 @@ DoesGarageContainCar(CRunningScript *script, int32)
 int8
 SetCarAvoidLevelTransitions(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	pVehicle->AutoPilot.m_bStayInCurrentLevel = !!ScriptParams[1];
 	return 0;
 }
@@ -122,9 +121,7 @@ SetCarAvoidLevelTransitions(CRunningScript *script, int32)
 int8
 IsCarPassengerSeatFree(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	script->UpdateCompareFlag(ScriptParams[1] < pVehicle->m_nNumMaxPassengers && pVehicle->pPassengers[ScriptParams[1]] == nil);
 	return 0;
 }
@@ -143,9 +140,7 @@ GetChaseCar(CRunningScript *script, int32)
 int8
 GetCarModel(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 1);
 	ScriptParams[0] = pVehicle->GetModelIndex();
 	script->StoreParameters(&script->m_nIp, 1);
 	return 0;
@@ -164,9 +159,7 @@ PutOnGroundIfNoHeight(CVector &pos)
 int8
 SetCarIgnoreLevelTransitions(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	if (ScriptParams[1])
 		pVehicle->m_nZoneLevel = LEVEL_IGNORE;
 	else
@@ -177,9 +170,7 @@ SetCarIgnoreLevelTransitions(CRunningScript *script, int32)
 int8
 MakeCraigsCarABitStronger(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	script_assert(pVehicle->m_vehType == VEHICLE_TYPE_CAR);
 	CAutomobile* pCar = (CAutomobile*)pVehicle;
 	pCar->bMoreResistantToDamage = ScriptParams[1];
@@ -189,9 +180,7 @@ MakeCraigsCarABitStronger(CRunningScript *script, int32)
 int8
 SetJamesCarOnPathToPlayer(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 1);
 	CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, FindPlayerCoors(), false);
 	return 0;
 }
@@ -200,9 +189,7 @@ SetJamesCarOnPathToPlayer(CRunningScript *script, int32)
 int8
 SetAllOccupantsOfCarLeaveCar(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 1);
 	if (pVehicle->pDriver) {
 		pVehicle->pDriver->bScriptObjectiveCompleted = false;
 		pVehicle->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, pVehicle);
@@ -252,9 +239,7 @@ GetClosestCarNodeWithHeadingAwayPoint(CRunningScript *script, int32)
 int8
 SetCarChangeLane(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	pVehicle->AutoPilot.m_bStayInFastLane = !ScriptParams[1];
 	return 0;
 }
@@ -271,9 +256,7 @@ ClearCarLastWeaponDamage(CRunningScript *script, int32)
 int8
 GetDriverOfCar(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 1);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 1);
 	CPed* pDriver = pVehicle->pDriver;
 	if (pDriver)
 		ScriptParams[0] = CPools::GetPedPool()->GetIndex(pDriver);
@@ -296,9 +279,7 @@ GiveRemoteControlledModelToPlayer(CRunningScript *script, int32)
 int8
 SetCarHandbrakeTurnLeft(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	pVehicle->AutoPilot.m_nTempAction = TEMPACT_HANDBRAKETURNLEFT;
 	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + ScriptParams[1];
 	return 0;
@@ -307,9 +288,7 @@ SetCarHandbrakeTurnLeft(CRunningScript *script, int32)
 int8
 SetCarHandbrakeTurnRight(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	pVehicle->AutoPilot.m_nTempAction = TEMPACT_HANDBRAKETURNRIGHT;
 	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + ScriptParams[1];
 	return 0;
@@ -318,9 +297,7 @@ SetCarHandbrakeTurnRight(CRunningScript *script, int32)
 int8
 SetCarHandbrakeStop(CRunningScript *script, int32)
 {
-	script->CollectParameters(&script->m_nIp, 2);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
-	script_assert(pVehicle);
+	CVehicle* pVehicle = CollectVehicle(script, 2);
 	pVehicle->AutoPilot.m_nTempAction = TEMPACT_HANDBRAKESTRAIGHT;
 	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + ScriptParams[1];
 	return 0;
