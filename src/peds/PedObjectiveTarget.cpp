@@ -48,13 +48,8 @@ CannotEnterBoat(CPed *ped, void *entity)
 }
 
 static void
-SetCarInObjective(CPed *ped, eObjective newObj, void *entity)
+SetTimerOfCarObjective(CPed *ped, eObjective newObj)
 {
-	ped->m_carInObjective = (CVehicle*)entity;
-	ped->m_carInObjective->RegisterReference((CEntity**)&ped->m_carInObjective);
-	ped->m_pSeekTarget = ped->m_carInObjective;
-	ped->m_pSeekTarget->RegisterReference((CEntity**)&ped->m_pSeekTarget);
-	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
 	if (newObj == OBJECTIVE_SOLICIT_VEHICLE) {
 		ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
 	} else if (IsWaitingForPlayer(ped)) {
@@ -62,6 +57,17 @@ SetCarInObjective(CPed *ped, eObjective newObj, void *entity)
 	} else {
 		ped->m_objectiveTimer = 0;
 	}
+}
+
+static void
+SetCarInObjective(CPed *ped, eObjective newObj, void *entity)
+{
+	ped->m_carInObjective = (CVehicle*)entity;
+	ped->m_carInObjective->RegisterReference((CEntity**)&ped->m_carInObjective);
+	ped->m_pSeekTarget = ped->m_carInObjective;
+	ped->m_pSeekTarget->RegisterReference((CEntity**)&ped->m_pSeekTarget);
+	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
+	SetTimerOfCarObjective(ped, newObj);
 }
 
 static void
