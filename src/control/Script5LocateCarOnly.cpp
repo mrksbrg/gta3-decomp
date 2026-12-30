@@ -34,12 +34,12 @@ DecideByStoppedCar(CVehicle* pVehicle, bool& result, bool& decided)
 }
 
 static bool
-IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distance)
+IsWithinDistance2D(const CVector &pos, const CVector2D &centre, const CVector2D &distance)
 {
-	return X - distance.x <= pos.x &&
-		X + distance.x >= pos.x &&
-		Y - distance.y <= pos.y &&
-		Y + distance.y >= pos.y;
+	return centre.x - distance.x <= pos.x &&
+		centre.x + distance.x >= pos.x &&
+		centre.y - distance.y <= pos.y &&
+		centre.y + distance.y >= pos.y;
 }
 
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
@@ -77,12 +77,12 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 		result = false;
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
+			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY)) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
+			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY));
 		}
 		result = in_area;
 	}
