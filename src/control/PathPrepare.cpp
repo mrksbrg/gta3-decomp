@@ -265,9 +265,9 @@ MarkRoadsForBlocks(CPathFind *paths)
 }
 
 static void
-ReportIllegalTile(int i, int numIntern, int numExtern)
+ReportIllegalTile(int i, const CNodeCount &count)
 {
-	if(IsJunction({ numIntern, numExtern }))
+	if(IsJunction({ count.numIntern, count.numExtern }))
 		printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 }
 
@@ -286,7 +286,7 @@ CheckTiles(void)
 			if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
 				numIntern++;
 		}
-		ReportIllegalTile(i, numIntern, numExtern);
+		ReportIllegalTile(i, { numIntern, numExtern });
 	}
 }
 
