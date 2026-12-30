@@ -32,10 +32,17 @@ IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, const tShadowSides &s
 	       && sides.fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
 }
 
-static bool
-IsFadingWithDistance(float fDistToCam, float fDrawDistance)
+// How far a shadow is from the camera, and where it is gone
+struct tFadeDistance
 {
-	return fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f)));
+	float fDistToCam;
+	float fDrawDistance;
+};
+
+static bool
+IsFadingWithDistance(const tFadeDistance &distance)
+{
+	return distance.fDistToCam >= (distance.fDrawDistance*(1.0f-(1.0f/4.0f)));
 }
 
 static float
@@ -120,7 +127,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 	float fDistToCam = Sqrt(fDistToCamSqr);
 
-	if ( IsFadingWithDistance(fDistToCam, fDrawDistance) )
+	if ( IsFadingWithDistance({ fDistToCam, fDrawDistance }) )
 	{
 		float fMult = FindFadeOfShadow(fDistToCam, fDrawDistance);
 
