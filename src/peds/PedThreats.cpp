@@ -125,6 +125,12 @@ IsTimeToLookForEnemies(CPed *ped)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsNextToFear(const ClosestThreat &threat, float nearPedDistSqr, bool weSawOurEnemy)
+{
+	return sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy;
+}
+
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
@@ -160,7 +166,7 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 				}
 			} else {
 				float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-				if (sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy) {
+				if (IsNextToFear(threat, nearPedDistSqr, weSawOurEnemy)) {
 					threat.dist = Sqrt(nearPedDistSqr);
 					threat.ped = ped->m_nearPeds[i];
 				}

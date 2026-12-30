@@ -2374,3 +2374,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPed::CheckForExplosions,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CPed::CheckForExplosions,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,LookForEnemy,src/peds/PedThreats.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedThreats.cpp, line 171 uses IsNextToFear under other #if conditions than line 129 defines it"
+2026-12-30,,P,LookForEnemy,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
