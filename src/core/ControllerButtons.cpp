@@ -45,6 +45,13 @@ IsScopeMode(int16 mode)
 }
 
 static bool
+IsFirstPersonMode(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON
+		|| IsScopeMode(mode);
+}
+
+static bool
 IsKeyboard(eControllerType type)
 {
 	return type == KEYBOARD || type == OPTIONAL_EXTRA;
@@ -98,8 +105,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 	bool playerDriving = IsPlayerDriving();
 
 	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-	if (   mode == CCam::MODE_1STPERSON
-		|| IsScopeMode(mode))
+	if (IsFirstPersonMode(mode))
 	{
 		firstPerson = true;
 	}
@@ -142,6 +148,17 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnl
 }
 
 static void
+PressTargetButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, type))
+		state.LeftShoulder2 = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, type))
+		state.RightShoulder2 = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, type))
+		state.LeftShoulder1 = 255;
+}
+
+static void
 PressWeaponAndTargetButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
 {
 	if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, type))
@@ -153,12 +170,7 @@ PressWeaponAndTargetButtons(CControllerConfigManager *self, int32 button, CContr
 	
 	if (CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
 	{
-		if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, type))
-			state.LeftShoulder2 = 255;
-		if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, type))
-			state.RightShoulder2 = 255;
-		if (button == self->GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, type))
-			state.LeftShoulder1 = 255;
+		PressTargetButtons(self, button, state, type);
 	}
 }
 
@@ -336,23 +348,9 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThir
 		state.Triangle = 255;
 }
 
-static bool
-IsButtonAssigned(int32 button, eControllerType type)
-{
-	bool process = true;
-
-	if ((IsKeyboard(type)) && button == rsNULL)
-		process = false;
-	if (type == JOYSTICK && button == 0)
-		process = false;
-	if (type == MOUSE && button == 0)
-		process = false;
-	return process;
-}
-
 void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
 {
-	bool process = IsButtonAssigned(button, type);
+	bool process = IsButtonGiven(button, type);
 	CControllerState *state = FindStateOfPad(type);
 
 	if (process)
@@ -387,6 +385,22 @@ ShouldProcessKeyDown(void)
 	return processdown;
 }
 
+static void
+ReleaseKeys(CControllerConfigManager *self, int32 key, int32 extrakey)
+{
+	if (!self->GetIsKeyboardKeyDown((RsKeyCodes)key))
+		self->AffectControllerStateOn_ButtonUp(key, KEYBOARD);
+	else if ( !self->GetIsKeyboardKeyDown((RsKeyCodes)extrakey))
+		self->AffectControllerStateOn_ButtonUp(key, OPTIONAL_EXTRA);
+}
+
+static void
+PressKeyIfDown(CControllerConfigManager *self, int32 key, eControllerType type, bool processdown)
+{
+	if (self->GetIsKeyboardKeyDown((RsKeyCodes)key) && processdown)
+		self->AffectControllerStateOn_ButtonDown(key, type);
+}
+
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
 	RsKeyCodes kc;
@@ -397,25 +411,18 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++)
 	{
 		int32 key = GetControllerKeyAssociatedWithAction((e_ControllerAction)i, KEYBOARD);
-		if (GetIsKeyboardKeyDown((RsKeyCodes)key) && processdown)
-			AffectControllerStateOn_ButtonDown(key, KEYBOARD);
+		PressKeyIfDown(this, key, KEYBOARD, processdown);
 
 		int32 extrakey = GetControllerKeyAssociatedWithAction((e_ControllerAction)i, OPTIONAL_EXTRA);
-		if (GetIsKeyboardKeyDown((RsKeyCodes)extrakey) && processdown)
-			AffectControllerStateOn_ButtonDown(extrakey, OPTIONAL_EXTRA);
+		PressKeyIfDown(this, extrakey, OPTIONAL_EXTRA, processdown);
 
-		if (!GetIsKeyboardKeyDown((RsKeyCodes)key))
-			AffectControllerStateOn_ButtonUp(key, KEYBOARD);
-		else if ( !GetIsKeyboardKeyDown((RsKeyCodes)extrakey))
-			AffectControllerStateOn_ButtonUp(key, OPTIONAL_EXTRA);
+		ReleaseKeys(this, key, extrakey);
 	}
 }
 
 void CControllerConfigManager::AffectPadFromMouse()
 {
-	bool processdown = false;
-	if (!CPad::m_bMapPadOneToPadTwo && !FrontEndMenuManager.GetIsMenuActive())
-		processdown = true;
+	bool processdown = ShouldProcessKeyDown();
 	
 	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++)
 	{

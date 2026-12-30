@@ -77,32 +77,33 @@ StoreVehicle(int handle, CVehicle *pCurrent)
 }
 
 static void
+SetKindOfPedType(int32 pedType, int32 kind)
+{
+	if (ScriptParams[1] == pedType)
+		ScriptParams[2] = kind;
+}
+
+static void
 ChooseKindOfServicePed(void)
 {
 	switch (ScriptParams[2]) {
 	case MI_COP:
-		if (ScriptParams[1] == PEDTYPE_COP)
-			ScriptParams[2] = COP_STREET;
+		SetKindOfPedType(PEDTYPE_COP, COP_STREET);
 		break;
 	case MI_SWAT:
-		if (ScriptParams[1] == PEDTYPE_COP)
-			ScriptParams[2] = COP_SWAT;
+		SetKindOfPedType(PEDTYPE_COP, COP_SWAT);
 		break;
 	case MI_FBI:
-		if (ScriptParams[1] == PEDTYPE_COP)
-			ScriptParams[2] = COP_FBI;
+		SetKindOfPedType(PEDTYPE_COP, COP_FBI);
 		break;
 	case MI_ARMY:
-		if (ScriptParams[1] == PEDTYPE_COP)
-			ScriptParams[2] = COP_ARMY;
+		SetKindOfPedType(PEDTYPE_COP, COP_ARMY);
 		break;
 	case MI_MEDIC:
-		if (ScriptParams[1] == PEDTYPE_EMERGENCY)
-			ScriptParams[2] = PEDTYPE_EMERGENCY;
+		SetKindOfPedType(PEDTYPE_EMERGENCY, PEDTYPE_EMERGENCY);
 		break;
 	case MI_FIREMAN:
-		if (ScriptParams[1] == PEDTYPE_FIREMAN)
-			ScriptParams[2] = PEDTYPE_FIREMAN;
+		SetKindOfPedType(PEDTYPE_FIREMAN, PEDTYPE_FIREMAN);
 		break;
 	default:
 		break;

@@ -34,19 +34,9 @@ FindVehicleOfPed(CPed *ped)
 }
 
 static void
-JoinRoadsForMission(CVehicle *car)
+JoinRoadsToCoords(CVehicle *car)
 {
 	switch (car->AutoPilot.m_nCarMission) {
-	case MISSION_CRUISE:
-		CCarCtrl::JoinCarWithRoadSystem(car);
-		break;
-	case MISSION_RAMPLAYER_FARAWAY:
-	case MISSION_RAMPLAYER_CLOSE:
-	case MISSION_BLOCKPLAYER_FARAWAY:
-	case MISSION_BLOCKPLAYER_CLOSE:
-	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
-		break;
 	case MISSION_GOTOCOORDS:
 	case MISSION_GOTOCOORDS_STRAIGHT:
 		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
@@ -63,6 +53,26 @@ JoinRoadsForMission(CVehicle *car)
 		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
 		break;
 	default:
+		break;
+	}
+}
+
+static void
+JoinRoadsForMission(CVehicle *car)
+{
+	switch (car->AutoPilot.m_nCarMission) {
+	case MISSION_CRUISE:
+		CCarCtrl::JoinCarWithRoadSystem(car);
+		break;
+	case MISSION_RAMPLAYER_FARAWAY:
+	case MISSION_RAMPLAYER_CLOSE:
+	case MISSION_BLOCKPLAYER_FARAWAY:
+	case MISSION_BLOCKPLAYER_CLOSE:
+	case MISSION_BLOCKPLAYER_HANDBRAKESTOP:
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, FindPlayerCoors(), false);
+		break;
+	default:
+		JoinRoadsToCoords(car);
 		break;
 	}
 }

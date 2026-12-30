@@ -27,6 +27,22 @@ CheckIfPlayerInAreaIs3D(int32 command, bool &b3D)
 	}
 }
 
+static void
+JudgePlayerInCarCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	switch (command) {
+	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_2D:
+	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_3D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D:
+	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D:
+		result = pPlayerInfo->m_pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
 void
 JudgePlayerInAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 {
@@ -43,14 +59,8 @@ JudgePlayerInAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_3D:
 		result = !pPlayerInfo->m_pPed->bInVehicle;
 		break;
-	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_PLAYER_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_IN_CAR_3D:
-		result = pPlayerInfo->m_pPed->bInVehicle;
-		break;
 	default:
-		script_assert(false);
+		JudgePlayerInCarCommand(command, pPlayerInfo, result);
 		break;
 	}
 }

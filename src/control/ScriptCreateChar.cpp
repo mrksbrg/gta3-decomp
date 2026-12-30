@@ -30,32 +30,33 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 }
 
 static void
+SetKindOfPedType(int32 pedType, int32 kind)
+{
+	if (ScriptParams[0] == pedType)
+		ScriptParams[1] = kind;
+}
+
+static void
 ChooseModelOfSpecialPed(void)
 {
 	switch (ScriptParams[1]) {
 	case MI_COP:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_STREET;
+		SetKindOfPedType(PEDTYPE_COP, COP_STREET);
 		break;
 	case MI_SWAT:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_SWAT;
+		SetKindOfPedType(PEDTYPE_COP, COP_SWAT);
 		break;
 	case MI_FBI:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_FBI;
+		SetKindOfPedType(PEDTYPE_COP, COP_FBI);
 		break;
 	case MI_ARMY:
-		if (ScriptParams[0] == PEDTYPE_COP)
-			ScriptParams[1] = COP_ARMY;
+		SetKindOfPedType(PEDTYPE_COP, COP_ARMY);
 		break;
 	case MI_MEDIC:
-		if (ScriptParams[0] == PEDTYPE_EMERGENCY)
-			ScriptParams[1] = PEDTYPE_EMERGENCY;
+		SetKindOfPedType(PEDTYPE_EMERGENCY, PEDTYPE_EMERGENCY);
 		break;
 	case MI_FIREMAN:
-		if (ScriptParams[0] == PEDTYPE_FIREMAN)
-			ScriptParams[1] = PEDTYPE_FIREMAN;
+		SetKindOfPedType(PEDTYPE_FIREMAN, PEDTYPE_FIREMAN);
 		break;
 	default:
 		break;

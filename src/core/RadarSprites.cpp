@@ -173,19 +173,19 @@ void CRadar::ShowRadarMarker(CVector pos, uint32 color, float radius) {
 
 	p1 = pos + TheCamera.GetUp()*f1;
 	p2 = pos + TheCamera.GetUp()*f2;
-	CTheScripts::ScriptDebugLine3D(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color);
+	CTheScripts::ScriptDebugLine3D({ p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color });
 
 	p1 = pos - TheCamera.GetUp()*f1;
 	p2 = pos - TheCamera.GetUp()*f2;
-	CTheScripts::ScriptDebugLine3D(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color);
+	CTheScripts::ScriptDebugLine3D({ p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color });
 
 	p1 = pos + TheCamera.GetRight()*f1;
 	p2 = pos + TheCamera.GetRight()*f2;
-	CTheScripts::ScriptDebugLine3D(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color);
+	CTheScripts::ScriptDebugLine3D({ p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color });
 
 	p1 = pos - TheCamera.GetRight()*f1;
 	p2 = pos - TheCamera.GetRight()*f2;
-	CTheScripts::ScriptDebugLine3D(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color);
+	CTheScripts::ScriptDebugLine3D({ p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color });
 }
 
 static bool

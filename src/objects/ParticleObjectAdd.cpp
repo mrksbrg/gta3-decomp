@@ -261,17 +261,10 @@ SetEffectOfWater(CParticleObject *pobj, uint16 type)
 }
 
 static void
-SetEffectOfType(CParticleObject *pobj, uint16 type)
+SetEffectOfSmoke(CParticleObject *pobj, uint16 type)
 {
 	switch ( type )
 	{
-		case POBJECT_DARK_SMOKE:
-		{
-			MakeSteam(pobj);
-			pobj->m_Color            = CRGBA(16, 16, 16, 255);
-			break;
-		}
-		
 		case POBJECT_DRY_ICE:
 		{
 			MakeDryIce(pobj, PARTICLE_SMOKE);
@@ -292,6 +285,24 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 			break;
 		}
 		
+		default:
+			SetEffectOfWater(pobj, type);
+			break;
+	}
+}
+
+static void
+SetEffectOfType(CParticleObject *pobj, uint16 type)
+{
+	switch ( type )
+	{
+		case POBJECT_DARK_SMOKE:
+		{
+			MakeSteam(pobj);
+			pobj->m_Color            = CRGBA(16, 16, 16, 255);
+			break;
+		}
+		
 		case POBJECT_EXPLOSION_ONCE:
 		{
 			pobj->m_ParticleType     = PARTICLE_EXPLOSION_LARGE;
@@ -307,7 +318,7 @@ SetEffectOfType(CParticleObject *pobj, uint16 type)
 			break;
 		}
 		default:
-			SetEffectOfWater(pobj, type);
+			SetEffectOfSmoke(pobj, type);
 			break;
 	}
 }
