@@ -7,6 +7,7 @@
 #include "World.h"
 #include "main.h"
 #include "Script5LocateJudge.h"
+#include "ValueTable.h"
 
 static bool
 IsStoppedLocatePlayerCommand(int32 command)
@@ -24,24 +25,19 @@ IsStoppedLocatePlayerCommand(int32 command)
 	}
 }
 
+static const ValueRow<int32, bool> CommandsIn3D[] = {
+	{ COMMAND_LOCATE_PLAYER_ANY_MEANS_3D, true },
+	{ COMMAND_LOCATE_PLAYER_ON_FOOT_3D, true },
+	{ COMMAND_LOCATE_PLAYER_IN_CAR_3D, true },
+	{ COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_3D, true },
+	{ COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_3D, true },
+	{ COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_3D, true },
+};
+
 static bool
 Is3DLocatePlayerCommand(int32 command)
 {
-	bool b3D;
-	switch (command) {
-	case COMMAND_LOCATE_PLAYER_ANY_MEANS_3D:
-	case COMMAND_LOCATE_PLAYER_ON_FOOT_3D:
-	case COMMAND_LOCATE_PLAYER_IN_CAR_3D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_3D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_3D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_3D:
-		b3D = true;
-		break;
-	default:
-		b3D = false;
-		break;
-	}
-	return b3D;
+	return FindValue<int32, bool>(CommandsIn3D, command, false);
 }
 
 static void
