@@ -1471,6 +1471,19 @@ UpdateFileLists(void)
 }
 
 static void
+MoveMenuIn(CMenuManager *menu, float slide)
+{
+	switch ( menu->m_nSlidingDir )
+	{
+		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   slide * X(MENU_SLIDE_X);  break;
+		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
+		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x = -(slide * X(MENU_SLIDE_X)); break;
+		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+		default:              menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
+	}
+}
+
+static void
 SlideIn(CMenuManager *menu)
 {
 	if ( menu->m_nStartPauseTimer != 0 && menu->m_nStartPauseTimer >= CTimer::GetTimeInMillisecondsPauseMode() )
@@ -1483,14 +1496,7 @@ SlideIn(CMenuManager *menu)
 
 		menu->m_someAlpha = 255 - Clamp(alpha, 0.0f, 1.0f) * 255.0f;
 
-		switch ( menu->m_nSlidingDir )
-		{
-			case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.x =   slide * X(MENU_SLIDE_X);  break;
-			case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = -(slide * Y(MENU_SLIDE_Y)); break;
-			case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.x = -(slide * X(MENU_SLIDE_X)); break;
-			case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-			default:              menu->m_position.y =   slide * Y(MENU_SLIDE_Y);  break;
-		}
+		MoveMenuIn(menu, slide);
 	}
 }
 
