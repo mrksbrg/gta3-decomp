@@ -125,10 +125,8 @@ LimitRoadOffset(CCam *cam, const CColPoint &colPoint)
 	if(IsOffRoadSurface(colPoint)){
 		if(cam->m_fRoadOffSet > 1.4f)
 			cam->m_fRoadOffSet = 1.4f;
-	}else{
-		if(cam->Mode == CCam::MODE_FOLLOWPED){
-			RaiseCamForZoom(cam);
-		}
+	}else if(cam->Mode == CCam::MODE_FOLLOWPED){
+		RaiseCamForZoom(cam);
 	}
 }
 

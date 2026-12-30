@@ -34,13 +34,19 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commandtable  # noqa: E402
 import constants  # noqa: E402
+import classes  # noqa: E402
 import cppscan  # noqa: E402
 import machine  # noqa: E402
+import splits  # noqa: E402
 import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 RECIPE = "L"
 FUNCTIONS = True  # may a row name a function, and a second loop or a smaller switch stand behind the loop? Off: only constants
+OBJECTS = True  # may a row hold a function of another class, called for a pointer that the function is given: `(cam->*row.process)(...)`?
+LEAVES = True  # may a row end with a bare `return;` in front of a second loop or a smaller switch?
+RUNS_ON = True  # may a case run on into `default: break;`? All three since 30 December 2026, by the owner's decision
+class_text = splits.class_text  # where the declaration of a class is read
 MARK = "Recipe L (with functions)"  # in the message of each such step, so that they are easy to find and to undo
 PURE = {"GetModelIndex"}  # only gives back a field, so it may be asked again: CEntity
 RANDOM = ["CGeneral", "::", "GetRandomNumber", "(", ")", "%"]  # never negative
@@ -88,6 +94,15 @@ def finished(t):
     return out
 
 
+def empty_default(inside, i):
+    """Do only labels stand at i, `default` among them, and then nothing but a `break;` or the end of the switch?"""
+    default = False
+    while i < len(inside) and inside[i] in ("case", "default"):
+        default = default or inside[i] == "default"
+        i = inside.index(":", i) + 1
+    return default and (i == len(inside) or inside[i:i + 2] == ["break", ";"])
+
+
 def read_cases(inside):
     """[(labels, statements, "break", "return" or "end")] of the inside of a switch"""
     out, labels, i = [], [], 0
@@ -102,6 +117,9 @@ def read_cases(inside):
         t, how = [], "end"
         while i < len(inside):
             if inside[i] in ("case", "default"):
+                if RUNS_ON and empty_default(inside, i):
+                    how = "break"  # nothing happens there, so it is the same as a `break;` here
+                    break
                 raise Refused("a case runs on into the next one")
             end = statement_end(inside, i)
             s = inside[i:end]
@@ -266,9 +284,43 @@ def checked_constant(c):
     return c
 
 
-def filled(t, row, values, whole, calls=None, inside=""):
+def points_to(head, before, what, kind):
+    """Is `what` a pointer to just this class? Either a parameter `kind *name` of the function with this head, not declared again in front of
+    the loop, or a call `Class::Function(...)` of a static function that the class declares once, as one that returns `kind *`"""
+    if len(what) > 4 and re.match(r"[A-Za-z_]\w*$", what[0]) and what[1] == "::" and what[3] == "(" and closing(what, 3) == len(what) - 1:
+        t = head + before
+        if any(t[i:i + 2] in (["struct", what[0]], ["class", what[0]], ["using", what[0]]) for i in range(len(t))):
+            return False
+        return classes.returned(what[0], what[2], class_text) == (True, "%s *" % kind)
+    if len(what) != 1:
+        return False
+    n, name = len(head), what[0]
+    given = [i for i in range(n) if head[i] == name]
+    if len(given) != 1 or given[0] < 3 or head[given[0] - 2:given[0]] != [kind, "*"] or head[given[0] + 1:given[0] + 2] not in ([","], [")"]):
+        return False
+    if head[given[0] - 3] not in ("(", ",", "const", "struct", "class"):
+        return False  # `Other::CCam *cam`
+    return not any(before[i] == name and (i + 1 < len(before) and before[i + 1] in ("=", ";", ",", "(", "{", "[", ":") and i and (before[i - 1] in ("*", "&") or re.match(r"[A-Za-z_]\w*$", before[i - 1]) and before[i - 1] not in ("return", "else", "do"))) for i in range(len(before)))
+
+
+def hidden_words(cells, head_and_before, own_class):
+    """The names in the constants of a table that mean something else inside the function. A name behind `::` is looked up in its class, and
+    the one in front of `::` is a class, which only a class, an enum or a typedef of the function itself could hide."""
+    plain, classes = set(), set()
+    for c in cells:
+        if c[:1] == ["&"] and c[1] == own_class:
+            c = c[-1:]
+        for i, w in enumerate(c):
+            if re.match(r"[A-Za-z_]", w) and c[i - 1:i] != ["::"]:
+                (classes if OBJECTS and c[i + 1:i + 2] == ["::"] else plain).add(w)
+    t = head_and_before
+    declared = {t[i + 1] for i in range(len(t) - 1) if t[i] in ("struct", "class", "enum", "union", "namespace")} | {t[t.index(";", i) - 1] for i in range(len(t)) if t[i] == "typedef"} | {t[i + 1] for i in range(len(t) - 1) if t[i] == "using"}
+    return plain & set(t) | classes & declared
+
+
+def filled(t, row, values, whole, calls=None, inside="", given=None):
     """These tokens with the constants of a row for row.field; `whole` gets the fields that are more than handed on.
-    `calls`: the fields that hold a function, `inside`: the class of the function that has the loop"""
+    `calls`: the fields that hold a function, `inside`: the class of the function that has the loop, `given(name, class)`: see points_to()"""
     out, i = [], 0
     while i < len(t):
         if t[i] != row:
@@ -282,11 +334,23 @@ def filled(t, row, values, whole, calls=None, inside=""):
         if field in (calls or {}):
             of = calls[field]
             if of:
-                if of != inside or c[:1] != ["&"] or c[1:3] != [of, "::"] or len(c) != 4:
+                if c[:1] != ["&"] or c[1:3] != [of, "::"] or len(c) != 4:
                     raise Refused("%s is no function of the class whose function calls it" % " ".join(c))
-                if out[-4:] != ["(", "this", "->", "*"] or t[i + 3:i + 5] != [")", "("]:
+                at, depth = len(out) - 3, 0  # the bracket in front of `cam->*`
+                while at >= 0 and (out[at] != "(" or depth):
+                    depth += (out[at] in ")]}") - (out[at] in "([{")
+                    at -= 1
+                called = out[at + 1:-2]
+                if at < 0 or not called or out[-2:] != ["->", "*"] or t[i + 3:i + 5] != [")", "("]:
                     raise Refused("the function of a row is not only called")
-                del out[-4:]
+                if called == ["this"]:
+                    if of != inside:
+                        raise Refused("%s is no function of the class whose function calls it" % " ".join(c))
+                    del out[-4:]
+                elif OBJECTS and given and given(called, of):
+                    out[at:] = called + ["->"]  # `cam->Process()`: the pointer has just this class, so no class below it can have a function of that name
+                else:
+                    raise Refused("%s is called for something of which it is not known that it is a %s" % (" ".join(c), of))
                 i += 1  # its bracket
             elif len(c) != 1 or not re.match(r"[A-Za-z_]\w*$", c[0]) or behind != ["("] or out[-1:] and out[-1] in (".", "->", "::", "&", "*"):
                 raise Refused("the function of a row is not only called")
@@ -317,14 +381,14 @@ def filled(t, row, values, whole, calls=None, inside=""):
     return out
 
 
-def loops(new, before, selector, names, tables, seen_before, inside):
+def loops(new, before, selector, names, tables, seen_before, inside, given=None):
     """([Table], paths, path of everything else, [fields only handed on]) of one loop, or with FUNCTIONS of several and the smaller switch behind them"""
-    table, paths, rest, whole = loop_paths(new, before, selector, names, tables, seen_before, inside)
+    table, paths, rest, whole = loop_paths(new, before, selector, names, tables, seen_before, inside, given)
     if not FUNCTIONS or names or rest[:1] not in (["for"], ["switch"]):
         return [table], paths, rest, [whole]
     found, wholes = [table], [whole]
     if rest[0] == "for":
-        others, more, rest, others_whole = loops(rest, [], selector, names, {k: x for k, x in tables.items() if k != table.name}, seen_before, inside)
+        others, more, rest, others_whole = loops(rest, [], selector, names, {k: x for k, x in tables.items() if k != table.name}, seen_before, inside, given)
         found, wholes = found + others, wholes + others_whole
     else:
         asked, more, rest = paths_of(rest, 0)
@@ -332,13 +396,14 @@ def loops(new, before, selector, names, tables, seen_before, inside):
             raise Refused("the switch behind the loop asks for something else")
     if set(more) & set(paths):
         raise Refused("%s is found twice" % sorted(set(more) & set(paths))[0])
-    if any(p[-1:] != [";"] or "return" not in [s[0] for s in statements(p)] for p in paths.values()):
+    # loop_paths() lets no row end with a `break;` in front of a loop or a switch, so a row that is found leaves the function
+    if not LEAVES and any(p[-1:] != [";"] or "return" not in [s[0] for s in statements(p)] for p in paths.values()):
         raise Refused("a row that is found does not leave the function")
     paths.update(more)
     return found, paths, rest, wholes
 
 
-def loop_paths(new, before, selector, names, tables, seen_before, inside=""):
+def loop_paths(new, before, selector, names, tables, seen_before, inside="", given=None):
     """(Table, {key: path}, path of everything else, {field: only handed on}) of the code with the loop"""
     t = new[len(before):]
     if t[:3] != ["for", "(", "const"]:
@@ -378,7 +443,7 @@ def loop_paths(new, before, selector, names, tables, seen_before, inside=""):
         k = " ".join(checked_constant(r[0]))
         if k in paths:
             raise Refused("%s is in the table twice" % k)
-        paths[k] = finished(filled(found, row, dict(zip(table.fields, [checked_constant(c) for c in r])), whole, table.calls, of_class))
+        paths[k] = finished(filled(found, row, dict(zip(table.fields, [checked_constant(c) for c in r])), whole, table.calls, of_class, given))
     return table, paths, finished(rest), whole
 
 
@@ -462,7 +527,7 @@ def pairs(old, new):
             raise Refused("something else in the function has changed")
         if new_body[len(was.before):][:1] == ["for"]:
             smaller = "switch" in new_body[len(was.before):]
-            these, paths, otherwise, wholes = loops(new_body, was.before, was.selector, was.names, tables, set(a), name.rpartition("::")[0])
+            these, paths, otherwise, wholes = loops(new_body, was.before, was.selector, was.names, tables, set(a), name.rpartition("::")[0], lambda x, of: points_to(a[:start], was.before, x, of))
             same_paths(name, was, paths, otherwise)
         else:
             table, paths = index_paths(new_body, was.before, was.selector, tables)
@@ -470,8 +535,7 @@ def pairs(old, new):
             if len(was.paths) != len(paths):
                 raise Refused("a number that had no case has one now")
             same_paths(name, was, paths, was.otherwise)
-        words = {w for table in these for r in table.rows for c in r for w in (c[-1:] if c[:1] == ["&"] and c[1] == name.rpartition("::")[0] else c) if re.match(r"[A-Za-z_]", w)}
-        hidden = words & (set(a[:start]) | set(was.before))
+        hidden = hidden_words([c for table in these for r in table.rows for c in r], a[:start] + was.before, name.rpartition("::")[0])
         if hidden:
             raise Refused("%s: the name %s means something else in the function" % (name, sorted(hidden)[0]))
         if [x for x in own if x not in [table.name for table in these]]:

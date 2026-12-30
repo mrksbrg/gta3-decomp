@@ -529,6 +529,28 @@ void CRunningScript::Process()
 	ExpireBriefMessage();
 }
 
+static void
+ProcessCommandsFrom600(CRunningScript *script, int32 command, int8 &retval)
+{
+	if (command < 700)
+		retval = script->ProcessCommands600To699(command);
+	else if (command < 800)
+		retval = script->ProcessCommands700To799(command);
+	else if (command < 900)
+		retval = script->ProcessCommands800To899(command);
+	else if (command < 1000)
+		retval = script->ProcessCommands900To999(command);
+#if GTA_VERSION <= GTA3_PS2_160
+	else if (command < 1200)
+		retval = script->ProcessCommands1000To1099(command);
+#else
+	else if (command < 1100)
+		retval = script->ProcessCommands1000To1099(command);
+	else if (command < 1200)
+		retval = script->ProcessCommands1100To1199(command);
+#endif
+}
+
 int8 CRunningScript::ProcessOneCommand()
 {
 	int8 retval = -1;
@@ -551,23 +573,8 @@ int8 CRunningScript::ProcessOneCommand()
 		retval = ProcessCommands400To499(command);
 	else if (command < 600)
 		retval = ProcessCommands500To599(command);
-	else if (command < 700)
-		retval = ProcessCommands600To699(command);
-	else if (command < 800)
-		retval = ProcessCommands700To799(command);
-	else if (command < 900)
-		retval = ProcessCommands800To899(command);
-	else if (command < 1000)
-		retval = ProcessCommands900To999(command);
-#if GTA_VERSION <= GTA3_PS2_160
-	else if (command < 1200)
-		retval = ProcessCommands1000To1099(command);
-#else
-	else if (command < 1100)
-		retval = ProcessCommands1000To1099(command);
-	else if (command < 1200)
-		retval = ProcessCommands1100To1199(command);
-#endif
+	else
+		ProcessCommandsFrom600(this, command, retval);
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
 	LogAfterProcessingCommand(command);
 #elif defined USE_BASIC_SCRIPT_DEBUG_OUTPUT

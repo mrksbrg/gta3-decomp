@@ -188,6 +188,38 @@ EndHit(CPed *ped, CPed *nearPed, int damageMult, CVector &attackDistance)
 	CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, ped, 2000);
 }
 
+static bool
+MustSpillBlood(CPed *ped, CPed *nearPed)
+{
+	return CGame::nastyGame
+		&& tFightMoves[ped->m_curFightMove].hitLevel > HITLEVEL_MEDIUM
+		&& nearPed->m_nPedState == PED_DIE
+		&& nearPed->GetIsOnScreen();
+}
+
+static CColModel*
+FindHitColModel(CPed *ped, CPed *nearPed)
+{
+	CColModel *ourCol;
+#ifdef PED_SKIN
+	// Have to animate a skinned clump because the initial col model is useless
+	if(IsClumpSkinned(ped->GetClump()))
+		ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->AnimatePedColModelSkinned(ped->GetClump());
+	else
+#endif
+	if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
+		ourCol = &CTempColModels::ms_colModelPedGroundHit;
+	} else {
+#ifdef ANIMATE_PED_COL_MODEL
+		ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(ped->GetModelIndex()))->GetHitColModel(),
+		                                           RpClumpGetFrame(ped->GetClump()));
+#else
+		ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(ped->m_modelIndex))->GetHitColModel();
+#endif
+	}
+	return ourCol;
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -217,23 +249,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			// He can beat us
 			if (sq(maxDistanceToBeBeaten) > potentialAttackDistance.MagnitudeSqr()) {
 
-#ifdef PED_SKIN
-				// Have to animate a skinned clump because the initial col model is useless
-				if(IsClumpSkinned(GetClump()))
-					ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->AnimatePedColModelSkinned(GetClump());
-				else
-#endif
-				if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
-					ourCol = &CTempColModels::ms_colModelPedGroundHit;
-				} else {
-#ifdef ANIMATE_PED_COL_MODEL
-					ourCol = CPedModelInfo::AnimatePedColModel(((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetHitColModel(),
-					                                           RpClumpGetFrame(GetClump()));
-#else
-					ourCol = ((CPedModelInfo*)CModelInfo::GetModelInfo(m_modelIndex))->GetHitColModel();
-#endif
-				}
-
+				ourCol = FindHitColModel(this, nearPed);
 				for (int j = 0; j < ourCol->numSpheres; j++) {
 					attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
 					attackDistance -= touchedNodePos;
@@ -279,10 +295,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, closestPedPiece, direction);
 		}
 
-		if (CGame::nastyGame
-			&& tFightMoves[m_curFightMove].hitLevel > HITLEVEL_MEDIUM
-			&& nearPed->m_nPedState == PED_DIE
-			&& nearPed->GetIsOnScreen()) {
+		if (MustSpillBlood(this, nearPed)) {
 
 			SpillBlood(bloodPos, attackDistance);
 		}
