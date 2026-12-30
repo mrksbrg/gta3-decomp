@@ -108,15 +108,15 @@ TurnRightWeaveAngle(float angle, float* pAngleToWeaveRight)
 }
 
 static void
-WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+WidenWeaveAngles(float angleToObstacle, float lengthToEvade, const CWeavingAngles& angles)
 {
-	float diffToLeftAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveLeft);
+	float diffToLeftAngle = FindAngleSize(angleToObstacle - *angles.pAngleToWeaveLeft);
 	float angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave)
-		*pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
-	float diffToRightAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveRight);
+		*angles.pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
+	float diffToRightAngle = FindAngleSize(angleToObstacle - *angles.pAngleToWeaveRight);
 	if (diffToRightAngle < angleToWeave){
-		TurnRightWeaveAngle(angleToObstacle + angleToWeave, pAngleToWeaveRight);
+		TurnRightWeaveAngle(angleToObstacle + angleToWeave, angles.pAngleToWeaveRight);
 	}
 }
 
@@ -155,7 +155,7 @@ void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, const
 	float lenProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.y * Sin(angleDiff));
 	float widthProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.x * Cos(angleDiff));
 	float lengthToEvade = (2 * (lenProjection + widthProjection) + WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x) / distance;
-	WidenWeaveAngles(angleBetweenVehicles, lengthToEvade, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicles, lengthToEvade, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 }
 
 static bool
@@ -173,7 +173,7 @@ void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, const CWea
 	float angleBetweenVehicleAndPed = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
 	float distance = vecDiff.Magnitude();
 	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + PED_WIDTH_TO_WEAVE) / distance;
-	WidenWeaveAngles(angleBetweenVehicleAndPed, lengthToEvade, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicleAndPed, lengthToEvade, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 }
 
 static bool
@@ -217,5 +217,5 @@ void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, const C
 	float angleBetweenVehicleAndObject = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
 	float distance = vecDiff.Magnitude();
 	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + OBJECT_WIDTH_TO_WEAVE) / distance;
-	WidenWeaveAngles(angleBetweenVehicleAndObject, lengthToEvade, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicleAndObject, lengthToEvade, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 }
