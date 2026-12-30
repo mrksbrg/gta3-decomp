@@ -92,6 +92,17 @@ AddToCheckSum(int32 size, int32 lastblocksize, int32 &bytes_processed)
 	}
 }
 
+static void
+MakePathOfSave(CMemoryCard *card, char *buf, size_t size, char *filename)
+{
+	for ( int32 i = 0; i < size; i++ )
+		buf[i] = '\0';
+	
+	strncpy(buf, card->Cards[card->CurrentCard].dir, size - 1);
+	strncat(buf, "/", size - 1);
+	strcat (buf, filename);
+}
+
 int32
 CMemoryCard::CheckDataNotCorrupt(char *filename)
 {
@@ -104,12 +115,7 @@ CMemoryCard::CheckDataNotCorrupt(char *filename)
 	
 	char buf[100*4];
 	
-	for ( int32 i = 0; i < sizeof(buf); i++ )
-		buf[i] = '\0';
-	
-	strncpy(buf, Cards[CurrentCard].dir, sizeof(buf) - 1);
-	strncat(buf, "/", sizeof(buf) - 1);
-	strcat (buf, filename);
+	MakePathOfSave(this, buf, sizeof(buf), filename);
 	
 	ChangeDirectory(CurrentCard, Cards[CurrentCard].dir);
 	
