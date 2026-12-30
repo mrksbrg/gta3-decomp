@@ -61,12 +61,19 @@ float CCarCtrl::FindMaxSteerAngle(CVehicle* pVehicle)
 	return pVehicle->GetModelIndex() == MI_ENFORCER ? 0.7f : DEFAULT_MAX_STEER_ANGLE;
 }
 
-static bool
-ShouldPickNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float dp, const CVector2D& distanceBetweenNodes)
+// how far the next node is and how well the car points at it
+struct CWayToNode
 {
-	return scalarDistanceToNextNode < DISTANCE_TO_NEXT_NODE_TO_SELECT_NEW ||
-	  dp > 0.0f && scalarDistanceToNextNode < DISTANCE_TO_FACING_NEXT_NODE_TO_SELECT_NEW ||
-	  dp / (scalarDistanceToNextNode * distanceBetweenNodes.Magnitude()) > 0.7f ||
+	float scalarDistanceToNextNode;
+	float dp;
+};
+
+static bool
+ShouldPickNextNode(CVehicle* pVehicle, const CWayToNode &way, const CVector2D& distanceBetweenNodes)
+{
+	return way.scalarDistanceToNextNode < DISTANCE_TO_NEXT_NODE_TO_SELECT_NEW ||
+	  way.dp > 0.0f && way.scalarDistanceToNextNode < DISTANCE_TO_FACING_NEXT_NODE_TO_SELECT_NEW ||
+	  way.dp / (way.scalarDistanceToNextNode * distanceBetweenNodes.Magnitude()) > 0.7f ||
 	  pVehicle->AutoPilot.m_nNextPathNodeInfo == pVehicle->AutoPilot.m_nCurrentPathNodeInfo;
 }
 
@@ -206,7 +213,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, const CarCont
 	float scalarDistanceToNextNode = distanceToNextNode.Magnitude();
 	CVector2D distanceBetweenNodes = positionOnNextLinkIncludingLane - positionOnCurrentLinkIncludingLane;
 	float dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
-	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
+	if (ShouldPickNextNode(pVehicle, { scalarDistanceToNextNode, dp }, distanceBetweenNodes)){
 		if (PickNextNodeAccordingStrategy(pVehicle)) {
 			if (GoStraightAtEndOfPath(pVehicle)){
 				ReleaseControls(controls.pSwerve, controls.pAccel, controls.pBrake, controls.pHandbrake);
