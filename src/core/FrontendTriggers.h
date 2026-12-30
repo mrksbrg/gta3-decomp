@@ -949,6 +949,45 @@ TriggerSave_DeleteGameSelect(CMenuMultiChoiceTriggered *widget)
 	bIgnoreTriangleButton  = true;
 }
 
+static void
+LoadGameNow(void)
+{
+	// Loading data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FELD_WR"), CRGBA(200, 50, 50, 192));
+	TheMemoryCard.LoadSlotToBuffer(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
+	{
+		FrontEndMenuManager.m_bWantToRestart = true;
+		FrontEndMenuManager.AnaliseMenuContents();
+		FrontEndMenuManager.m_bMenuActive = false;
+		FrontEndMenuManager.m_bInSaveZone = false;
+		
+		CTimer::EndUserPause();
+		
+		TheMemoryCard.m_bWantToLoad = true;
+		
+		DMAudio.SetEffectsFadeVol(0);
+		DMAudio.SetMusicFadeVol(0);
+		DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+	}
+	else
+	{
+		// Load Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+		MenuSaveZoneMSG_1.m_numTexts = 0;
+		MenuSaveZoneMSG_1.AddText(TheText.Get("FES_LOE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
+		
+		MenuSaveZoneMSG_2.m_numOptions = 0;
+		MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(25.0f), TriggerSave_BackToMainMenu, 0, 0);
+		
+		pMenuSave = &MenuPageSaveZone_Message;
+		pMenuSave->ActivatePage();
+		
+		bMemoryCardSpecialZone = false;
+		bIgnoreTriangleButton = true;
+	}
+}
+
 void
 TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 {	
@@ -961,40 +1000,7 @@ TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_LoadGameLoadGame, widget);
 		else
 		{
-			// Loading data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-			DisplayMemoryCardAccessMsg(TheText.Get("FELD_WR"), CRGBA(200, 50, 50, 192));
-			TheMemoryCard.LoadSlotToBuffer(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
-			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				FrontEndMenuManager.AnaliseMenuContents();
-				FrontEndMenuManager.m_bMenuActive = false;
-				FrontEndMenuManager.m_bInSaveZone = false;
-				
-				CTimer::EndUserPause();
-				
-				TheMemoryCard.m_bWantToLoad = true;
-				
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-				DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			}
-			else
-			{
-				// Load Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FES_LOE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(25.0f), TriggerSave_BackToMainMenu, 0, 0);
-				
-				pMenuSave = &MenuPageSaveZone_Message;
-				pMenuSave->ActivatePage();
-				
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton = true;
-			}
+			LoadGameNow();
 		}
 	}
 }
