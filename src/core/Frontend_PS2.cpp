@@ -1891,10 +1891,16 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 	DrawSplashForAWhile();
 }
 
+static bool
+HasMenuToShow(CMenuManager *menu)
+{
+	return menu->m_bSaveMenuActive || menu->m_bInSaveZone || TheCamera.GetScreenFadeStatus() == FADE_0;
+}
+
 void
 CMenuManager::Process(void)
 {
-	if ( m_bSaveMenuActive || m_bInSaveZone || TheCamera.GetScreenFadeStatus() == FADE_0 )
+	if ( HasMenuToShow(this) )
 	{
 		InitialiseMenusOnce();
 		m_bWantToRestart = false;
