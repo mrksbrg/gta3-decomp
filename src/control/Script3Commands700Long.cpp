@@ -114,6 +114,12 @@ IsFreePedInSlot(CRunningScript *script, CPed *pPed)
 	return pPed && IsRandomPedFree(script, pPed);
 }
 
+static bool
+IsPedInZone(CPed *pPed, CZone *pZone)
+{
+	return CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone);
+}
+
 static int
 FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 {
@@ -124,7 +130,7 @@ FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
 		if (!IsFreePedInSlot(script, pPed))
 			continue;
-		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
+		if (!IsPedInZone(pPed, pZone))
 			continue;
 		if (IsPedAtOtherHeight(pPed, pos))
 			continue;
