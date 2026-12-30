@@ -229,4 +229,4 @@ win-456,src/core/FrontendPs2Input.cpp,function ReadCross,2026-12-30 04:43,587d3a
 win-457,src/core/FrontendPs2State.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 04:47,c7f2580c26,9.68,1,2026-12-30 04:49,669b3ea6ef,10.0,kept
 win-458,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndSaveZone,2026-12-30 04:50,95bd3d6911,7.9,1,2026-12-30 04:53,b93d097569,8.15,kept
 win-510,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenuContents,2026-12-30 05:07,d66f98bbb8,8.15,4,2026-12-30 05:18,a41f5c714e,8.72,kept
-win-520,src/core/Frontend_PS2.cpp,function ReadWarningInput,2026-12-30 05:19,6071ab6bb7,8.72,,,,,open
+win-520,src/core/Frontend_PS2.cpp,function ReadWarningInput,2026-12-30 05:19,6071ab6bb7,8.72,1,2026-12-30 05:28,66b8583873,8.81,kept
