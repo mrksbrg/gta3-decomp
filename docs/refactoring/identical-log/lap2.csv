@@ -4104,3 +4104,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-28,,E,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Weather.cpp: CWeather::AddRain differs
 2026-12-28,,E,FixCameraInGarageOnFoot,src/core/CameraControlGarage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-28,,E,CRunningScript::CreateRandomCarForCarPark,src/control/Script4CarPark.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,MarkPedsAsNew,src/control/Replay.cpp,identical,19.44.35230,d06a7ceb3560,
