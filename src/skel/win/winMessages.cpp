@@ -349,6 +349,35 @@ HandleKeyMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	return DefWindowProc(window, message, wParam, lParam);
 }
 
+static LRESULT CALLBACK
+HandleMouseButtonMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch( message )
+	{
+		case WM_LBUTTONDOWN:
+		case WM_RBUTTONDOWN:
+		case WM_MBUTTONDOWN:
+		{
+			SetCapture(window);
+
+			return 0L;
+		}
+
+		case WM_LBUTTONUP:
+		case WM_RBUTTONUP:
+		case WM_MBUTTONUP:
+		{
+			ReleaseCapture();
+
+			return 0L;
+		}
+
+		default:
+			return HandleKeyMessage(window, message, wParam, lParam);
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -390,15 +419,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			return 0L;
 		}
 
-		case WM_LBUTTONDOWN:
-		case WM_RBUTTONDOWN:
-		case WM_MBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-
 		case WM_MOUSEWHEEL:
 		case WM_TIMER:
 		{
@@ -415,15 +435,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 #endif
 			FrontEndMenuManager.m_nMouseTempPosX = points.x;
 			FrontEndMenuManager.m_nMouseTempPosY = points.y;
-
-			return 0L;
-		}
-
-		case WM_LBUTTONUP:
-		case WM_RBUTTONUP:
-		case WM_MBUTTONUP:
-		{
-			ReleaseCapture();
 
 			return 0L;
 		}
@@ -476,7 +487,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 
 		default:
-			return HandleKeyMessage(window, message, wParam, lParam);
+			return HandleMouseButtonMessage(window, message, wParam, lParam);
 	}
 
 	/*
