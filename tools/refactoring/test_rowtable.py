@@ -172,6 +172,19 @@ class RowTable(unittest.TestCase):
             new = new.replace(a, b)
         self.assertRegex(said(old, new), why)
 
+    def test_empty_statements(self):
+        for a, b, same in (("a ; ; b ;", "a ; b ;", True), ("for ( ; ; ) x ;", "for ( ; ) x ;", False), ("if ( a ) ; b ;", "if ( a ) b ;", False),
+                           ("a ( ; ; ) ; ;", "a ( ; ; ) ;", True), ("a ; b ;", "a ; c ;", False)):
+            self.assertEqual(rowtable.without_empty(a.split()) == rowtable.without_empty(b.split()), same, a)
+
+    def test_cases_in_blocks(self):
+        def read(text):
+            return rowtable.read_cases(rowtable.split(text))
+        self.assertEqual(read("case A: { x = 1; break; } case B: { C::k.y[2] = 3; return z; }"), read("case A: x = 1; break; case B: C::k.y[2] = 3; return z;"))
+        for block in ("{ int x = 1; break; }", "{ T *x = 1; break; }", "{ x = 1; if (y) break; }", "{ T x(1); break; }", "{ T::U x = 1; break; }"):
+            with self.assertRaises(rowtable.Refused, msg=block):
+                read("case A: " + block + " case B: y = 2; break;")
+
     def test_the_same(self):
         for old, new in ((OLD, NEW), (NAMES, NAMES_NEW), (COUNT, COUNT_NEW), (TEXTS, TEXTS_NEW)):
             self.assertEqual(said(old, new), "")

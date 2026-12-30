@@ -140,6 +140,21 @@ class Returns(unittest.TestCase):
         self.assertEqual(self.why(OLD, NEW), "")
         self.assertEqual(self.why(OLD.replace("return;", "return nil;"), NEW.replace("\t\treturn;", "\t\treturn nil;")), "")
 
+    def test_variables_of_its_own(self):
+        old = "void\nA::Run(int n)\n{\n\tfloat a, b;\n\tint k = 0;\n\tif(n > 3){\n\t\ta = Get(n);\n\t\tif(a > 1.0f){\n\t\t\tb = a;\n\t\t\tPut(b);\n\t\t\treturn;\n\t\t}\n\t}\n\tLast(k);\n}\n"
+        new = "static bool\nHelper(int n)\n{\n\tfloat a, b;\n\tif(n > 3){\n\t\ta = Get(n);\n\t\tif(a > 1.0f){\n\t\t\tb = a;\n\t\t\tPut(b);\n\t\t\treturn true;\n\t\t}\n\t}\n\treturn false;\n}\n\n" \
+              "void\nA::Run(int n)\n{\n\tfloat a, b;\n\tint k = 0;\n\tif(Helper(n))\n\t\treturn;\n\tLast(k);\n}\n"
+        self.assertEqual(self.why(old, new), "")
+        with mock.patch.object(trial, "OWN_VARIABLES", False):
+            self.assertIn("word by word", self.why(old, new))
+        for a, b, said in (("Last(k);", "Last(a);", "after the call"), ("\tLast(k);", "\tif(k)\n\t\ta = 1.0f;\n\tLast(a);", "after the call"), ("\t\ta = Get(n);\n", "\t\tif(k)\n\t\t\ta = Get(n);\n", "before it sets it"),
+                           ("\t\ta = Get(n);\n", "", "before it sets it"), ("float a, b;", "float a, b;\n\tfloat *p = &a;", "address"), ("float a, b;", "float a, b;\n\tif(k){ int a; }", "not declared once")):
+            twice = new.replace(a, b) if a != "float a, b;" else b.join(new.rsplit(a, 1))
+            self.assertIn(said, self.why(old.replace(a, b), twice), (a, b))
+        self.assertIn("not declared once", self.why(old, new.replace("float a, b;", "int a, b;", 1)))
+        self.assertIn("in a loop", self.why(old.replace("\tif(n > 3)", "\twhile(More())\n\tif(n > 3)"), new.replace("\tif(Helper", "\twhile(More())\n\tif(Helper")))
+        self.assertEqual(self.why(old.replace("Last(k);", "a = 2.0f;\n\tLast(a);"), new.replace("Last(k);", "a = 2.0f;\n\tLast(a);")), "")
+
     def test_a_member_function_keeps_every_word(self):
         new = NEW.replace("static bool\nHelper(A *a, ", "bool\nA::Helper(").replace("Put(a,", "Put(this,").replace("Helper(this, ", "Helper(")
         self.assertEqual(self.why(OLD, new), "")
@@ -425,8 +440,11 @@ Second(const char *name)
             self.assertTrue(self.why(one=self.ONE.replace("static int n;", "static int n = 1;")))
 
     def test_two_new_lines(self):
-        with asks("declaration"), mock.patch.object(splits, "new_prototypes", lambda o, b, p, t: (p, ["A", "B"], None)):
+        two = mock.patch.object(splits, "new_prototypes", lambda o, b, p, t: (p, ["A", "B"], None))
+        with asks("declaration"), two, mock.patch.object(splits, "NEW_LINES", False):
             self.assertIn("one new line", self.why())
+        with asks("declaration"), two:  # each of them is compared with its function, so their number says nothing
+            self.assertNotIn("one new line", self.why())
 
     def test_a_table_in_one_line(self):
         self.assertEqual(trial.joined(TABLES).count("\n"), TABLES.count("\n"))

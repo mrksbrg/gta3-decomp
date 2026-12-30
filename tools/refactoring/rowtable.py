@@ -103,6 +103,23 @@ def empty_default(inside, i):
     return default and (i == len(inside) or inside[i:i + 2] == ["break", ";"])
 
 
+def opened(inside, i):
+    """The inside of a switch, with the braces of the block at i taken away if it only sets values, breaks or returns.
+    Such a block declares nothing, so its lines mean the same without the braces."""
+    end = closing(inside, i)
+    for s in statements(inside[i + 1:end]):
+        if s[0] in ("break", "return"):
+            continue
+        k = 1
+        while s[k] in (".", "->", "::") or s[k - 1] in (".", "->", "::") and re.match(r"[A-Za-z_]", s[k]):
+            k += 1
+        if s[k:k + 1] == ["["]:
+            k = closing(s, k) + 1
+        if not re.match(r"[A-Za-z_]", s[0]) or s[k] != "=":
+            return inside
+    return inside[:i] + inside[i + 1:end] + inside[end + 1:]
+
+
 def read_cases(inside):
     """[(labels, statements, "break", "return" or "end")] of the inside of a switch"""
     out, labels, i = [], [], 0
@@ -115,6 +132,8 @@ def read_cases(inside):
         if not labels:
             raise Refused("a statement without a label")
         t, how = [], "end"
+        if inside[i] == "{":
+            inside = opened(inside, i)
         while i < len(inside):
             if inside[i] in ("case", "default"):
                 if RUNS_ON and empty_default(inside, i):
@@ -279,6 +298,8 @@ def is_simple(c):
 
 def checked_constant(c):
     inner = c[1:] if c[0] in ("&", "-") else c
+    while c[0] == "&" and len(inner) > 2 and inner[-2] == "." and re.match(r"[A-Za-z_]\w*$", inner[-1]):
+        inner = inner[:-2]  # the address of a field, `&CPad::TempKeyState.ESC`; the compiler says whether it is a constant
     if not inner or not is_simple(inner) or not re.match(r'[\w"]', inner[0]):
         raise Refused("no plain constant: " + " ".join(c[:12]))
     return c
@@ -484,15 +505,27 @@ def index_paths(new, before, selector, tables):
     return table, paths
 
 
+def without_empty(t):
+    """The tokens without a `;` that directly follows another one: such a statement does nothing (`switch (c) { ... };`).
+    The two in the head of a loop, `for (;;)`, count, and so does one behind `if (x)`, `else` or a block."""
+    out, depth = [], 0
+    for w in t:
+        depth += (w == "(") - (w == ")")
+        if w == ";" and not depth and out[-1:] == [";"]:
+            continue
+        out.append(w)
+    return out
+
+
 def same_paths(name, old, paths, otherwise):
     if old.names and list(old.paths) != list(paths):
         raise Refused("%s: other names than before, or another order" % name)
     for l in list(old.paths) + [l for l in paths if l not in old.paths]:
-        a, b = old.paths.get(l, old.otherwise), paths.get(l, otherwise)
+        a, b = without_empty(old.paths.get(l, old.otherwise)), without_empty(paths.get(l, otherwise))
         if a != b:
             n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
             raise Refused("%s: for %s `%s` became `%s`" % (name, l, " ".join(a[max(0, n - 3):n + 6]), " ".join(b[max(0, n - 3):n + 6])))
-    if old.otherwise != otherwise:
+    if without_empty(old.otherwise) != without_empty(otherwise):
         raise Refused("%s: something else happens for everything else" % name)
 
 

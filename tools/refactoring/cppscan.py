@@ -38,6 +38,27 @@ def blank(text, keep_strings=False):
     return NOISE_RE.sub(repl, text)
 
 
+CONST_FIRST = True  # may the checks read `T const &` as `const T &`? The owner allowed it on 30 December 2026
+EAST = re.compile(r"(?P<before>(?:^|[(,;{}<>:]|\b(?:static|inline|virtual|extern|friend)\b)[ \t\r]*)(?P<type>(?:unsigned[ \t]+)?[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)(?P<gap>[ \t]+)const(?P<ref>[ \t]*&)(?!&)", re.M)
+NO_TYPE = {"const", "operator", "return", "else", "case", "new", "delete", "sizeof", "throw", "goto", "volatile", "typename", "struct", "class", "enum", "static", "inline", "virtual", "extern", "friend"}
+
+
+def const_first(text):
+    """The text with `const T &` for every `T const &`, the same type in C++. The length and all lines stay. Only where the type begins
+    right behind a bracket, a comma, a new line or a word such as `static`: `T *const &` and `const T const &` stay as they are."""
+    if not CONST_FIRST or not re.search(r"\w[ \t]+const[ \t]*&(?!&)", text):
+        return text
+    seen, out, last = blank(text), [], 0
+    for m in EAST.finditer(seen):
+        if m.group("type").split()[-1] in NO_TYPE or text[m.start():m.end()] != m.group():
+            continue
+        if m.group("before").strip() == "" and re.search(r"[\w*&]\s*$", seen[:m.start("type")]):
+            continue  # the line before is not done
+        out += [text[last:m.start("type")], "const", m.group("gap"), m.group("type"), m.group("ref")]
+        last = m.end()
+    return "".join(out) + text[last:]
+
+
 Function = collections.namedtuple("Function", "name start end text")
 
 
