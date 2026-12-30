@@ -177,3 +177,4 @@ win-401,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseChangedLangua
 win-402,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenuContents,2026-12-30 00:33,06924622d6,2.34,3,2026-12-30 00:42,f6620b4f2d,2.41,kept
 win-403,src/core/Frontend_PS2.cpp,function CMenuManager::DrawMemoryCardStartUpMenus,2026-12-30 00:43,0995bb4948,2.41,5,2026-12-30 01:20,3b0aeea5a0,2.46,kept
 win-404,src/core/Frontend_PS2.cpp,function CMenuManager::DoHackingMenusAtPageBrowse,2026-12-30 01:21,b16a69b874,2.46,1,2026-12-30 01:25,838d4fa40a,2.52,kept
+win-405,src/core/Frontend_PS2.cpp,function SelectControl,2026-12-30 01:48,1ea798fe48,2.52,,,,,open
