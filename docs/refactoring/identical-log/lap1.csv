@@ -2293,3 +2293,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,P,GetFlyDirection,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,G,CEmergencyPed::MedicAI,src/peds/EmergencyPedMedic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,X,CEmergencyPed::MedicAI,src/peds/EmergencyPedMedic.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/EmergencyPedMedic.cpp: CEmergencyPed::MedicAI differs; CEmergencyPed::MedicAI is gone; TreatPatient is new
+2026-12-30,,P,AddGangPed,src/peds/PopulationAddPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationAddPed.cpp: AddGangPed differs
+2026-12-30,,X,CPed::Wait,src/peds/PedWaitState.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWaitState.cpp: CPed::Wait differs; CPed::Wait is gone; WaitWhileLooking is new; WaitWithHandsUp is new

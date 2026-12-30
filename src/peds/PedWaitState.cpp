@@ -656,6 +656,92 @@ WaitWhileStuck(CPed *ped)
 	return false;
 }
 
+static void
+WaitWithAnim(CPed *ped, AnimationId mustHaveAnim)
+{
+	switch (ped->m_nWaitState) {
+		case WAITSTATE_PLAYANIM_COWER:
+			mustHaveAnim = ANIM_STD_HANDSCOWER;
+
+		case WAITSTATE_PLAYANIM_DUCK:
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_DUCK_DOWN);
+
+		case WAITSTATE_PLAYANIM_TAXI:
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HAILTAXI);
+
+		case WAITSTATE_PLAYANIM_CHAT:
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_CHAT);
+
+			if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+				EndWaitWithAnim(ped, mustHaveAnim);
+			}
+#ifdef VC_PED_PORTS
+			else if (ped->m_nWaitState == WAITSTATE_PLAYANIM_TAXI) {
+				LookAtTaxi(ped);
+			}
+#endif
+			break;
+
+		default:
+			break;
+	}
+}
+
+static void
+WaitWithHandsUp(CPed *ped, AnimationId mustHaveAnim)
+{
+	switch (ped->m_nWaitState) {
+		case WAITSTATE_PLAYANIM_HANDSUP:
+			mustHaveAnim = ANIM_STD_HANDSUP;
+			
+		case WAITSTATE_PLAYANIM_HANDSCOWER:
+			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HANDSCOWER);
+
+			WaitWhileThreatened(ped, mustHaveAnim);
+			break;
+		case WAITSTATE_FINISH_FLEE:
+			WaitAfterFleeing(ped);
+			break;
+		default:
+			WaitWithAnim(ped, mustHaveAnim);
+			break;
+	}
+}
+
+static void
+WaitWhileLooking(CPed *ped, AnimationId mustHaveAnim)
+{
+	switch (ped->m_nWaitState) {
+		case WAITSTATE_CROSS_ROAD_LOOK:
+			LookUntilTimeIsUp(ped, ANIM_STD_ROADCROSS);
+			break;
+
+		case WAITSTATE_DOUBLEBACK:
+			WaitToGoBack(ped);
+			break;
+
+		case WAITSTATE_HITWALL:
+			WaitAtWall(ped);
+			break;
+
+		case WAITSTATE_TURN180:
+			WaitToTurnAround(ped);
+			break;
+
+		case WAITSTATE_SURPRISE:
+			WaitInSurprise(ped);
+			break;
+
+		case WAITSTATE_LOOK_ABOUT:
+			LookUntilTimeIsUp(ped, ANIM_STD_IDLE_HBHB);
+			break;
+
+		default:
+			WaitWithHandsUp(ped, mustHaveAnim);
+			break;
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -675,69 +761,13 @@ CPed::Wait(void)
 			WaitToCrossRoad(this);
 			break;
 
-		case WAITSTATE_CROSS_ROAD_LOOK:
-			LookUntilTimeIsUp(this, ANIM_STD_ROADCROSS);
-			break;
-
-		case WAITSTATE_DOUBLEBACK:
-			WaitToGoBack(this);
-			break;
-
-		case WAITSTATE_HITWALL:
-			WaitAtWall(this);
-			break;
-
-		case WAITSTATE_TURN180:
-			WaitToTurnAround(this);
-			break;
-
-		case WAITSTATE_SURPRISE:
-			WaitInSurprise(this);
-			break;
-
 		case WAITSTATE_STUCK:
 			if (WaitWhileStuck(this))
 				return;
 			break;
 
-		case WAITSTATE_LOOK_ABOUT:
-			LookUntilTimeIsUp(this, ANIM_STD_IDLE_HBHB);
-			break;
-
-		case WAITSTATE_PLAYANIM_HANDSUP:
-			mustHaveAnim = ANIM_STD_HANDSUP;
-			
-		case WAITSTATE_PLAYANIM_HANDSCOWER:
-			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HANDSCOWER);
-
-			WaitWhileThreatened(this, mustHaveAnim);
-			break;
-		case WAITSTATE_PLAYANIM_COWER:
-			mustHaveAnim = ANIM_STD_HANDSCOWER;
-
-		case WAITSTATE_PLAYANIM_DUCK:
-			TakeAnimIfNone(mustHaveAnim, ANIM_STD_DUCK_DOWN);
-
-		case WAITSTATE_PLAYANIM_TAXI:
-			TakeAnimIfNone(mustHaveAnim, ANIM_STD_HAILTAXI);
-
-		case WAITSTATE_PLAYANIM_CHAT:
-			TakeAnimIfNone(mustHaveAnim, ANIM_STD_CHAT);
-
-			if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				EndWaitWithAnim(this, mustHaveAnim);
-			}
-#ifdef VC_PED_PORTS
-			else if (m_nWaitState == WAITSTATE_PLAYANIM_TAXI) {
-				LookAtTaxi(this);
-			}
-#endif
-			break;
-
-		case WAITSTATE_FINISH_FLEE:
-			WaitAfterFleeing(this);
-			break;
 		default:
+			WaitWhileLooking(this, mustHaveAnim);
 			break;
 	}
 
