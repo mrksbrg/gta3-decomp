@@ -699,6 +699,24 @@ SilenceChannels(void)
 		nChannelVolume[i] = 0;
 }
 
+static bool
+OpenDigitalDriver(void)
+{
+	AIL_set_redist_directory( "mss" );
+	
+	AIL_startup();
+	
+	AIL_set_preference(DIG_MIXER_CHANNELS, MAX_DIGITAL_MIXER_CHANNELS);
+	
+	DIG = AIL_open_digital_driver(DIGITALRATE, DIGITALBITS, DIGITALCHANNELS, 0);
+	if ( DIG == NULL )
+	{
+		OutputDebugString(AIL_last_error());
+		return false;
+	}
+	return true;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -746,16 +764,8 @@ cSampleManager::Initialise(void)
 	
 	TRACE("mss");
 	{
-		AIL_set_redist_directory( "mss" );
-		
-		AIL_startup();
-		
-		AIL_set_preference(DIG_MIXER_CHANNELS, MAX_DIGITAL_MIXER_CHANNELS);
-		
-		DIG = AIL_open_digital_driver(DIGITALRATE, DIGITALBITS, DIGITALCHANNELS, 0);
-		if ( DIG == NULL )
+		if ( !OpenDigitalDriver() )
 		{
-			OutputDebugString(AIL_last_error());
 			Terminate();
 			return FALSE;
 		}
