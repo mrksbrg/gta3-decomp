@@ -183,6 +183,14 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 #endif
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static int
+GetFirstPage(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded ? MENUPAGE_PAUSE_MENU : MENUPAGE_START_MENU;
+}
+#endif
+
 int8
 CMenuManager::GetPreviousPageOption()
 {
@@ -194,7 +202,7 @@ CMenuManager::GetPreviousPageOption()
 	if (prevPage == -1) // Game also does same
 		return 0;
 
-	prevPage = prevPage == MENUPAGE_NONE ? (!m_bGameNotLoaded ? MENUPAGE_PAUSE_MENU : MENUPAGE_START_MENU) : prevPage;
+	prevPage = prevPage == MENUPAGE_NONE ? GetFirstPage(this) : prevPage;
 
 	for (int i = 0; i < NUM_MENUROWS; i++) {
 		if (aScreens[prevPage].m_aEntries[i].m_Action >= MENUACTION_NOTHING) { // CFO check
@@ -687,12 +695,20 @@ IsNextTabPressed(void)
 }
 #endif
 
+#ifdef PS2_LIKE_MENU
+static bool
+IsBackAtTabs(int screen)
+{
+	return !bottomBarActive &&
+		(screen == MENUPAGE_NONE || screen == MENUPAGE_OPTIONS);
+}
+#endif
+
 void
 CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
 {
 #ifdef PS2_LIKE_MENU
-	if (!bottomBarActive &&
-		(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
+	if (IsBackAtTabs(oldScreen)) {
 		bottomBarActive = true;
 	} else
 #endif
@@ -770,6 +786,23 @@ GoBackToPreviousPage(CMenuManager *menu)
 	return false;
 }
 
+static bool
+ChooseOption(CMenuManager *menu, bool &goBack, bool &assumeIncrease)
+{
+	int option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
+	PlaySoundOfOption(menu, option);
+	if (SelectOptionOfScreen(menu, option, goBack, assumeIncrease))
+		return true;
+	menu->ProcessOnOffMenuOptions();
+	return false;
+}
+
+static bool
+IsNothingDone(bool goUp, bool goDown, bool optionSelected)
+{
+	return !goDown && !goUp && !optionSelected;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -802,7 +835,7 @@ CMenuManager::ProcessButtonPresses(void)
 	// Centralized enter/back (except some conditions)
 	ConfirmOption(this, optionSelected);
 
-	if (!goDown && !goUp && !optionSelected) {
+	if (IsNothingDone(goUp, goDown, optionSelected)) {
 		LeaveMenuPage(this, goBack);
 	}
 
@@ -857,14 +890,8 @@ CMenuManager::ProcessButtonPresses(void)
 		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
 #endif
 
-	if (optionSelected) {
-		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-		PlaySoundOfOption(this, option);
-
-		if (SelectOptionOfScreen(this, option, goBack, assumeIncrease))
-			return;
-		ProcessOnOffMenuOptions();
-	}
+	if (optionSelected && ChooseOption(this, goBack, assumeIncrease))
+		return;
 
 	if (goBack && GoBackToPreviousPage(this))
 		return;
