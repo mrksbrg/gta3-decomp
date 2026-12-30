@@ -191,13 +191,13 @@ FindNodeComingFrom(CPathFind *paths, uint8 type, const CVector &coors, CPathNode
 }
 
 void
-CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
+CPathFind::FindNextNodeWandering(uint8 type, CVector coors, const NodesOnWalk &nodes, const DirectionsOnWalk &directions)
 {
 	int i;
-	CPathNode *node = FindNodeComingFrom(this, type, coors, lastNode);
+	CPathNode *node = FindNodeComingFrom(this, type, coors, nodes.lastNode);
 
-	CVector2D vCurDir = GetDirectionVector(curDir);
-	*nextNode = 0;
+	CVector2D vCurDir = GetDirectionVector(directions.curDir);
+	*nodes.nextNode = 0;
 	float bestDot = -999999.0f;
 	for(i = 0; i < node->numLinks; i++){
 		int next = ConnectedNode(node->firstLink+i);
@@ -209,13 +209,13 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 		nodeDir.Normalise();
 		float dot = DotProduct2D(nodeDir, vCurDir);
 		if(dot >= bestDot){
-			*nextNode = &m_pathNodes[next];
+			*nodes.nextNode = &m_pathNodes[next];
 			bestDot = dot;
 
-			FindDirectionOfNode(nodeDir, nextDir);
+			FindDirectionOfNode(nodeDir, directions.nextDir);
 		}
 	}
-	if(*nextNode == nil){
-		TurnAround(node, nextNode, nextDir);
+	if(*nodes.nextNode == nil){
+		TurnAround(node, nodes.nextNode, directions.nextDir);
 	}
 }
