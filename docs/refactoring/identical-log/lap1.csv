@@ -2467,3 +2467,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,InjureUnlessProof,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedDamage.cpp: CPed::InflictDamage differs; InjureByGun is new; InjureUnlessProof is gone
 2026-12-30,,L,InjureBodyPart,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:70 is outside functions and no plain declaration: struct LimbShot
 2026-12-30,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
