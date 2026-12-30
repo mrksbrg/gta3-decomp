@@ -90,6 +90,70 @@ struct NumberedPage
 BOTH_FORMS(PageNumbers, static_cast<C&>(CUserDisplay::Pager).AddMessageWithNumber(a.text, a.n[0], a.n[1], -1, -1, -1, -1, a.speed, a.priority, a.a11),
 	static_cast<C&>(CUserDisplay::Pager).AddMessageWithNumber(a.text, { a.n[0], a.n[1], -1, -1, -1, -1 }, { a.speed, a.priority, a.a11 }))
 
+struct ToyCar
+{
+	CVector pos;
+	float angle;
+	uint16 model;
+};
+BOTH_FORMS(GiveToyCar, C::GivePlayerRemoteControlledCar(a.pos.x, a.pos.y, a.pos.z, a.angle, a.model),
+	C::GivePlayerRemoteControlledCar({ a.pos.x, a.pos.y, a.pos.z }, a.angle, a.model))
+
+struct FarShake
+{
+	CPad *pad;
+	int16 time;
+	uint8 strength;
+	CVector from;
+};
+BOTH_FORMS(ShakeFrom, static_cast<C*>(a.pad)->StartShake_Distance(a.time, a.strength, a.from.x, a.from.y, a.from.z),
+	static_cast<C*>(a.pad)->StartShake_Distance(a.time, a.strength, { a.from.x, a.from.y, a.from.z }))
+
+struct NewCarGenerator
+{
+	CVector pos;
+	float angle;
+	int32 model;
+	int16 colour1, colour2;
+	uint8 force, alarm, lock;
+	uint16 minDelay, maxDelay;
+};
+BOTH_FORMS(AddCarGenerator, C::CreateCarGenerator(a.pos.x, a.pos.y, a.pos.z, a.angle, a.model, a.colour1, a.colour2, a.force, a.alarm, a.lock, a.minDelay, a.maxDelay),
+	C::CreateCarGenerator({ a.pos.x, a.pos.y, a.pos.z, a.angle }, { a.model, a.colour1, a.colour2, a.force, a.alarm, a.lock, a.minDelay, a.maxDelay }))
+
+struct CraneAtWork
+{
+	float left, right, bottom, top;
+	CVector dropOff;
+	float heading;
+	bool crusher, military;
+	float x, y;
+};
+BOTH_FORMS(StartCrane, C::ActivateCrane(a.left, a.right, a.bottom, a.top, a.dropOff.x, a.dropOff.y, a.dropOff.z, a.heading, a.crusher, a.military, a.x, a.y),
+	C::ActivateCrane({ a.left, a.right, a.bottom, a.top }, { a.dropOff.x, a.dropOff.y, a.dropOff.z, a.heading }, { a.crusher, a.military }, { a.x, a.y }))
+
+struct PhoneCall
+{
+	int phone;
+	wchar *text[2]; // the other four are nil
+};
+#define PHONE_FORMS(name, function) BOTH_FORMS(name, static_cast<C&>(gPhoneInfo).function(a.phone, a.text[0], a.text[1], nil, nil, nil, nil), \
+	static_cast<C&>(gPhoneInfo).function(a.phone, { a.text[0], a.text[1], nil, nil, nil, nil }))
+PHONE_FORMS(RingOnce, SetPhoneMessage_JustOnce)
+PHONE_FORMS(RingAgain, SetPhoneMessage_Repeatedly)
+
+struct NewFrenzy
+{
+	eWeaponType weapon;
+	int32 time;
+	uint16 kills;
+	int32 model[4];
+	wchar *text;
+	bool standardSound, headShot;
+};
+BOTH_FORMS(StartFrenzy, C::StartFrenzy(a.weapon, a.time, a.kills, a.model[0], a.text, a.model[1], a.model[2], a.model[3], a.standardSound, a.headShot),
+	C::StartFrenzy({ a.weapon, a.time, a.kills }, { a.model[0], a.model[1], a.model[2], a.model[3] }, a.text, { a.standardSound, a.headShot }))
+
 }
 
 #endif

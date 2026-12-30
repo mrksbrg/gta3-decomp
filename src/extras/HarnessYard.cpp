@@ -3,6 +3,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -110,7 +111,7 @@ StartCraneJob(const CraneJob &job)
 	RemoveCraneCar();
 	const CVector &a = gCranePickup, &b = gCraneDropoff;
 	CVector at = CCranes::aCranes[gCrane].m_pCraneEntity->GetPosition();
-	CCranes::ActivateCrane(a.x - 3.0f, a.x + 3.0f, a.y - 3.0f, a.y + 3.0f, b.x, b.y, b.z, 0.2f, false, job.military, at.x, at.y);
+	StartCrane<CCranes>(CraneAtWork{ a.x - 3.0f, a.x + 3.0f, a.y - 3.0f, a.y + 3.0f, b, 0.2f, false, job.military, at.x, at.y }, 0);
 	CCrane &crane = CCranes::aCranes[gCrane];
 	CCranes::CarsCollectedMilitaryCrane = job.collected;
 	if(job.military)
