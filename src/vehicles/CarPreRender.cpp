@@ -386,6 +386,35 @@ SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 	}
 }
 
+static void
+ShowSirenOrSign(CAutomobile *car)
+{
+	switch(car->GetModelIndex()){
+	case MI_FIRETRUCK:
+	case MI_AMBULAN:
+	case MI_POLICE:
+	case MI_ENFORCER:
+		if(car->m_bSirenOrAlarm){
+			ShowSiren(car);
+		}
+		break;
+
+	case MI_FBICAR:
+		if(car->m_bSirenOrAlarm){
+			AddFbiLight(car);
+		}
+		break;
+
+	case MI_TAXI:
+	case MI_CABBIE:
+	case MI_BORGNINE:
+		if(car->bTaxiLight){
+			ShowTaxiSign(car);
+		}
+		break;
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -461,30 +490,7 @@ CAutomobile::PreRender(void)
 
 
 	// Siren and taxi lights
-	switch(GetModelIndex()){
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_POLICE:
-	case MI_ENFORCER:
-		if(m_bSirenOrAlarm){
-			ShowSiren(this);
-		}
-		break;
-
-	case MI_FBICAR:
-		if(m_bSirenOrAlarm){
-			AddFbiLight(this);
-		}
-		break;
-
-	case MI_TAXI:
-	case MI_CABBIE:
-	case MI_BORGNINE:
-		if(bTaxiLight){
-			ShowTaxiSign(this);
-		}
-		break;
-	}
+	ShowSirenOrSign(this);
 
 	if(HasCarLights(this)) {
 	ShowLights(this, mi);
