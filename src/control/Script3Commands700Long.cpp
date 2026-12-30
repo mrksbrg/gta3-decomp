@@ -114,12 +114,6 @@ IsPedInZone(CPed *pPed, CZone *pZone)
 	return CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone);
 }
 
-static bool
-IsPedInZoneAndNear(CPed *pPed, CZone *pZone, const CVector &pos)
-{
-	return IsPedInZone(pPed, pZone) && !IsPedAtOtherHeight(pPed, pos);
-}
-
 static int
 FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 {
@@ -132,7 +126,9 @@ FindRandomPedInZone(CRunningScript *script, CZone* pZone)
 			continue;
 		if (!IsRandomPedFree(script, pPed))
 			continue;
-		if (!IsPedInZoneAndNear(pPed, pZone, pos))
+		if (!IsPedInZone(pPed, pZone))
+			continue;
+		if (IsPedAtOtherHeight(pPed, pos))
 			continue;
 		ped_handle = TakePedForMission(script, pPed);
 	}
