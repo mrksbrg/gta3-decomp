@@ -124,6 +124,26 @@ def parts(g):
     return given, t[first:max(i for i, w in enumerate(t) if w.text == "}") + 1]
 
 
+def chooses(t, k):
+    """Is the `:` at t[k] the one of a `? :`, and not the end of a case label?"""
+    depth, more = 0, 0
+    for j in range(k - 1, -1, -1):
+        x = t[j].text
+        if x in (")", "]"):
+            depth += 1
+        elif x in ("(", "["):
+            depth = max(0, depth - 1)
+        elif not depth and x == ":":
+            more += 1  # its own `?` stands before this one's
+        elif not depth and x == "?":
+            if not more:
+                return True
+            more -= 1
+        elif not depth and (x in (";", "{", "}", "case", "default") or x.startswith("#")):
+            return False
+    return False
+
+
 def begins(t, i):
     """Where the statement of t[i] begins"""
     depth = 0
@@ -135,7 +155,7 @@ def begins(t, i):
             depth -= 1
             if depth < 0:  # a call inside a condition or another call
                 depth = 0
-        elif not depth and (x in (";", "{", "}", "else", "do") or x == ":" and not any(w.text == "?" for w in t[max(0, k - 40):k]) or x.startswith("#")):
+        elif not depth and (x in (";", "{", "}", "else", "do") or x == ":" and not chooses(t, k) or x.startswith("#")):
             return k + 1
     return 0
 

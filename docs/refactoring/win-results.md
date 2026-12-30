@@ -86,6 +86,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 ## Rounds, newest first
 
 - 2026-12-31 00:34 PASSED: campaign/win-82 at 9f9c4fd2cc9f64da37065e52c82d83cfa8e9f59d, merged with master 39be78a61041d676cb9be552df2e9d78bc93217d, 199 of 199, the merged src/ is tree ddd206590122f5d77a5fd63334cd672f79120c01
+- 2026-12-31 00:52 FIVE WIDER RULES ON for all lanes (Recipes Q and K, V with a member function, three values given back, an `#if` between arguments) and repairs of other checks: see `PLAYBOOK.md`.
 - 2026-12-30 21:06 PASSED: campaign/win-81 at bb08ec535bf44d7e78067f8c7f7233ff88ef37eb, merged with master 39be78a61041d676cb9be552df2e9d78bc93217d, 199 of 199, the merged src/ is tree a547ead7c01f2e094e2127e29eaa65e3678362cc
 - 2026-12-30 19:01 PASSED: campaign/win-80 at 592e4ce534d928dc301b4e9bce32700e5caaea45, merged with master 9cd95466335c7058c827c2c3d1bc21b854a0142e, 199 of 199, the merged src/ is tree 8a159e387666e16de62fcbc9a72fa410938cd350
 - 2026-12-30 18:00 PASSED: campaign/win-79 at 41d745f71786319810ba05e86484b3f3d17ffd1f, merged with master abaff3231f67ecfa278d592c5430fc1d191f15d1, 199 of 199, the merged src/ is tree 71e915811476487c64cfd0a5f1d67c84d161e0e3

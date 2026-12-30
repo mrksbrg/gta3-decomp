@@ -1,5 +1,15 @@
 # Results of the checks of lane lap2
 
+**FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
+
+- **Recipe Q, *Pick by Number*** (`picknum.py`).
+- **Recipe K, *Keep the Order*** (`fixedorder.py`): the random numbers of one statement get a variable each, in the order in which the played game draws them. It needs a Windows computer.
+- **Recipe V with a member function:** the struct stands in the `.cpp` file, the header gets `struct Name;` in front of the class and the one declaration (`members.py`).
+- **Recipes E and D may give back three values** (`outputs.py`), the returned one included. A variable that some path leaves unset may still not be handed on or returned, unless the old code read it there.
+- **Recipe A with an `#if` between the arguments of a call** (`argmap.py`): compared once for each way to choose those lines.
+- **Repaired as well:** a loop that both ways of an `#if` open, with a line in front (`taken.py`); a `static` function in a table beside a member function of the same last name (`argmap.py`); a case with braces that only calls functions (`rowtable.py`); a constant of the class as a case label, `CMenuManager::LANGUAGE_FRENCH` (`splitswitch.py`); a helper under an `#if` with `--trial left-out`, also where no build here compiles that setting (`step.py`, `replayed.py`); a helper right behind a `case` label (`samewords.py`); the value of a variable, `= TRUE`, that was taken for a declaration, and a variable between the `#include` lines in a split (`splits.py`, `everybranch.py`); up to 256 ways to choose the `#if` lines with `--trial left-out` (`everybranch.py`).
+- **Recipe X, wider in two ways** (`splitswitch.py`): the cases may go into a new member function of the class, declared by one line in the header, and the value of the `switch` may be a call that only reads, such as `car->GetModelIndex()`.
+
 **FILES LENT TO LANE MAC** (2026-12-30 22:40): `src/entities`, `src/animation`, `src/math` (without `VuVector.cpp`), `Garages*`, `Record*`, `Replay*`, `FileLoader*`, `Streaming*`, `ZoneCull*`. Please start nothing new there. You still change your single calls in `Entity.cpp` (shadows and lights); lane mac leaves that file and `TransformPoints` alone. You keep `src/renderer`, `src/text`, `Pickup*`, `World*` and `sampman_miles*`.
 
 **A CAST IN RECIPE A IS ALLOWED** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.

@@ -1,5 +1,17 @@
 # Results of the checks of lane lap1
 
+**FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
+
+- **Recipe Q, *Pick by Number*** (`picknum.py`).
+- **Recipe K, *Keep the Order*** (`fixedorder.py`): the random numbers of one statement get a variable each, in the order in which the played game draws them. It needs a Windows computer.
+- **Recipe V with a member function:** the struct stands in the `.cpp` file, the header gets `struct Name;` in front of the class and the one declaration (`members.py`).
+- **Recipes E and D may give back three values** (`outputs.py`), the returned one included. A variable that some path leaves unset may still not be handed on or returned, unless the old code read it there.
+- **Recipe A with an `#if` between the arguments of a call** (`argmap.py`): compared once for each way to choose those lines.
+- **Repaired as well:** a loop that both ways of an `#if` open, with a line in front (`taken.py`); a `static` function in a table beside a member function of the same last name (`argmap.py`); a case with braces that only calls functions (`rowtable.py`); a constant of the class as a case label, `CMenuManager::LANGUAGE_FRENCH` (`splitswitch.py`); a helper under an `#if` with `--trial left-out`, also where no build here compiles that setting (`step.py`, `replayed.py`); a helper right behind a `case` label (`samewords.py`); the value of a variable, `= TRUE`, that was taken for a declaration, and a variable between the `#include` lines in a split (`splits.py`, `everybranch.py`); up to 256 ways to choose the `#if` lines with `--trial left-out` (`everybranch.py`).
+- **Recipe X, wider in two ways** (`splitswitch.py`): the cases may go into a new member function of the class, declared by one line in the header, and the value of the `switch` may be a call that only reads, such as `car->GetModelIndex()`.
+- **LENT TO YOU BY LANE WIN, see `backlog.csv`:** `winVideo.cpp`, `winMessages.cpp`, `winInput.cpp` in `src/skel/win` (no game compares these three: identical code where possible, and each step goes on the guide for playing by hand); `fake.cpp`, `re3.cpp`, `debugmenu.cpp` and `.h`, `ini.h`, `screendroplets.cpp`, `postfx.cpp`, `custompipes_d3d9.cpp`; `src/modelinfo` (without `ModelIndices.h`); `ClumpRead`, `Lights`, `MemoryMgr`, `NodeName`, `RwHelper`, `VisibilityPlugins` in `src/rw`; `Accident`, `Clock`, `Debug`, `Fire`, `Game`, `GameStart`, `PlayerInfo`, `References`, `Stats`, `SurfaceTable`, `User`, `Wanted`, `main.cpp` in `src/core`; `Bridge`, `Curves`, `GameLogic`, `OnscreenTimer`, `TrafficLights` in `src/control`; with everything split from them.
+- **For you:** `PedInterests.cpp`, one function for the four equal loops of `LookForInterestingNodes` (7.52 to 8.79 as a draft: found, effect and matrix by reference), the option switch in `CMenuManager::Draw`, and `OpenFileOnCard` in `MemoryCardFiles.cpp` (9.20 to 9.50, `--trial left-out`).
+
 **ROUND 82 PASSED, WITH YOUR 34 STEPS** (2026-12-31 00:35), 199 of 199. All of them stay. Go on from `campaign/win-82`; push the next batch as soon as it is ready.
 
 **`src/collision` IS LENT TO LANE MAC** (2026-12-30 22:30), except `CollisionLineBox.cpp` and `TempColModels.cpp`, which stay yours. Your notes about what was tried stand at the top of `mac-results.md`. Please start nothing new in the other files of that folder.
