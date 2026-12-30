@@ -607,6 +607,30 @@ CMenuManager::PrintLabel(void)
 	}
 }
 
+static void
+HoverOverOption(CMenuManager *menuManager, int rowToCheck)
+{
+	static int oldOption = -99;
+	static int oldScreen = menuManager->m_nCurrScreen;
+
+	menuManager->m_nOptionMouseHovering = rowToCheck;
+	if (HasMouseMoved(menuManager)) {
+		menuManager->m_nCurrOption = rowToCheck;
+		menuManager->m_bShowMouse = true;
+	}
+	if (oldOption != menuManager->m_nCurrOption) {
+		if (oldScreen == menuManager->m_nCurrScreen && menuManager->m_bShowMouse)
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+		oldOption = menuManager->m_nCurrOption;
+		oldScreen = menuManager->m_nCurrScreen;
+	}
+	if (oldScreen == menuManager->m_nPrevScreen)
+		oldScreen = menuManager->m_nCurrScreen;
+
+	menuManager->m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1038,25 +1062,7 @@ CMenuManager::Draw()
 #endif
 						m_nMousePosY < MENU_Y((nextYToCheck + 2) + usableLineHeight)) {
 
-						static int oldOption = -99;
-						static int oldScreen = m_nCurrScreen;
-
-						m_nOptionMouseHovering = rowToCheck;
-						if (HasMouseMoved(this)) {
-							m_nCurrOption = rowToCheck;
-							m_bShowMouse = true;
-						}
-						if (oldOption != m_nCurrOption) {
-							if (oldScreen == m_nCurrScreen && m_bShowMouse)
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-							oldOption = m_nCurrOption;
-							oldScreen = m_nCurrScreen;
-						}
-						if (oldScreen == m_nPrevScreen)
-							oldScreen = m_nCurrScreen;
-
-						m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
+						HoverOverOption(this, rowToCheck);
 						foundTheHoveringItem = true;
 						break;
 					}
