@@ -42,15 +42,36 @@ IsProtectedFrom(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType m
 		!CanHurtAnyPed(method);
 }
 
+struct Injury
+{
+	float dieDelta;
+	float dieSpeed;
+	AnimationId dieAnim;
+	bool headShot;
+	bool willLinger;
+};
+
+static void
+InjureByMelee(CPed *ped, uint8 direction, Injury &injury)
+{
+	if (ped->m_nPedState == PED_FALL) {
+		if (ped->IsPedHeadAbovePos(-0.3f)) {
+			injury.dieAnim = ANIM_STD_NUM;
+		} else {
+			FindAnimOfHitOnFloor(ped, injury.dieAnim);
+			injury.dieDelta = injury.dieDelta * 2.0f;
+			injury.dieSpeed = 0.5f;
+		}
+	} else {
+		FindAnimOfHit(direction, injury.dieAnim);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
 	CPlayerPed *player = FindPlayerPed();
-	float dieDelta = 4.0f;
-	float dieSpeed = 0.0f;
-	AnimationId dieAnim = ANIM_STD_KO_FRONT;
-	bool headShot = false;
-	bool willLinger = false;
+	Injury injury = { 4.0f, 0.0f, ANIM_STD_KO_FRONT, false, false };
 	int random;
 
 	if (!AnnoysPlayer(this, player))
@@ -69,40 +90,20 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	float healthImpact;
 	healthImpact = CalcHealthImpact(this, damage);
 
-	bool detectDieAnim = IsNotDownYet(this, dieAnim, dieDelta, dieSpeed);
+	bool detectDieAnim = IsNotDownYet(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
 	if (detectDieAnim) {
 		switch (method) {
 			case WEAPONTYPE_UNARMED:
 				if (bMeleeProof)
 					return false;
 
-				if (m_nPedState == PED_FALL) {
-					if (IsPedHeadAbovePos(-0.3f)) {
-						dieAnim = ANIM_STD_NUM;
-					} else {
-						FindAnimOfHitOnFloor(this, dieAnim);
-						dieDelta = dieDelta * 2.0f;
-						dieSpeed = 0.5f;
-					}
-				} else {
-					FindAnimOfHit(direction, dieAnim);
-				}
+				InjureByMelee(this, direction, injury);
 				break;
 			case WEAPONTYPE_BASEBALLBAT:
 				if (bMeleeProof)
 					return false;
 
-				if (m_nPedState == PED_FALL) {
-					if (IsPedHeadAbovePos(-0.3f)) {
-						dieAnim = ANIM_STD_NUM;
-					} else {
-						FindAnimOfHitOnFloor(this, dieAnim);
-						dieDelta = dieDelta * 2.0f;
-						dieSpeed = 0.5f;
-					}
-				} else {
-					FindAnimOfHit(direction, dieAnim);
-				}
+				InjureByMelee(this, direction, injury);
 				break;
 			case WEAPONTYPE_COLT45:
 			case WEAPONTYPE_UZI:
@@ -117,40 +118,40 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				DecideWhetherLimbStays(this, method, dontRemoveLimb);
 
 				if (dontRemoveLimb) {
-					FindAnimOfShot(method, direction, dieAnim);
+					FindAnimOfShot(method, direction, injury.dieAnim);
 
-					willLinger = false;
+					injury.willLinger = false;
 				} else {
 					switch (pedPiece) {
 						case PEDPIECE_TORSO:
-							willLinger = false;
-							dieAnim = ANIM_STD_KO_FRONT;
+							injury.willLinger = false;
+							injury.dieAnim = ANIM_STD_KO_FRONT;
 							break;
 						case PEDPIECE_MID:
-							willLinger = false;
-							dieAnim = ANIM_STD_KO_SHOT_STOMACH;
+							injury.willLinger = false;
+							injury.dieAnim = ANIM_STD_KO_SHOT_STOMACH;
 							break;
 						case PEDPIECE_LEFTARM:
-							dieAnim = ANIM_STD_KO_SHOT_ARM_L;
-							willLinger = LoseLimb(this, PED_UPPERARML, direction);
+							injury.dieAnim = ANIM_STD_KO_SHOT_ARM_L;
+							injury.willLinger = LoseLimb(this, PED_UPPERARML, direction);
 							break;
 						case PEDPIECE_RIGHTARM:
-							dieAnim = ANIM_STD_KO_SHOT_ARM_R;
-							willLinger = LoseLimb(this, PED_UPPERARMR, direction);
+							injury.dieAnim = ANIM_STD_KO_SHOT_ARM_R;
+							injury.willLinger = LoseLimb(this, PED_UPPERARMR, direction);
 							break;
 						case PEDPIECE_LEFTLEG:
-							dieAnim = ANIM_STD_KO_SHOT_LEG_L;
-							willLinger = LoseLimb(this, PED_UPPERLEGL, direction);
+							injury.dieAnim = ANIM_STD_KO_SHOT_LEG_L;
+							injury.willLinger = LoseLimb(this, PED_UPPERLEGL, direction);
 							break;
 						case PEDPIECE_RIGHTLEG:
-							dieAnim = ANIM_STD_KO_SHOT_LEG_R;
-							willLinger = LoseLimb(this, PED_UPPERLEGR, direction);
+							injury.dieAnim = ANIM_STD_KO_SHOT_LEG_R;
+							injury.willLinger = LoseLimb(this, PED_UPPERLEGR, direction);
 							break;
 						case PEDPIECE_HEAD:
-							dieAnim = ANIM_STD_KO_SHOT_FACE;
+							injury.dieAnim = ANIM_STD_KO_SHOT_FACE;
 							RemoveBodyPart(PED_HEAD, direction);
-							headShot = true;
-							willLinger = true;
+							injury.headShot = true;
+							injury.willLinger = true;
 							break;
 						default:
 							break;
@@ -163,19 +164,19 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				TearApart(this, healthImpact, direction, willLinger);
+				TearApart(this, healthImpact, direction, injury.willLinger);
 				// fall through
 			case WEAPONTYPE_MOLOTOV:
 				if (bExplosionProof)
 					return false;
 
-				FindAnimOfHit(direction, dieAnim);
+				FindAnimOfHit(direction, injury.dieAnim);
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
 				if (bFireProof)
 					return false;
 
-				dieAnim = ANIM_STD_KO_FRONT;
+				injury.dieAnim = ANIM_STD_KO_FRONT;
 				break;
 			case WEAPONTYPE_RAMMEDBYCAR:
 			case WEAPONTYPE_RUNOVERBYCAR:
@@ -183,19 +184,19 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					return false;
 
 				random = CGeneral::GetRandomNumber() & 3;
-				FindAnimOfCarHit(this, pedPiece, random, dieAnim);
+				FindAnimOfCarHit(this, pedPiece, random, injury.dieAnim);
 				if (damagedBy) {
-					FlyFromCar(damagedBy, method, dieDelta, dieSpeed);
+					FlyFromCar(damagedBy, method, injury.dieDelta, injury.dieSpeed);
 				}
 				break;
 			case WEAPONTYPE_DROWNING:
-				dieAnim = ANIM_STD_DROWN;
+				injury.dieAnim = ANIM_STD_DROWN;
 				break;
 			case WEAPONTYPE_FALL:
 				if (bCollisionProof)
 					return false;
 
-				FindAnimOfHit(direction, dieAnim);
+				FindAnimOfHit(direction, injury.dieAnim);
 				break;
 			default:
 				break;
@@ -206,7 +207,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 	RememberDamageToHealth(this, player, method, healthImpact);
 
-	if (SurvivesDamage(this, healthImpact, willLinger)) {
+	if (SurvivesDamage(this, healthImpact, injury.willLinger)) {
 		m_fHealth -= healthImpact;
 		return false;
 	}
@@ -216,10 +217,10 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 #ifdef VC_PED_PORTS
 			if (m_pMyVehicle) {
 				StopCarOfDeadDriver(this);
-				LeaveCarOrDieInside(this, dieAnim, dieDelta, dieSpeed);
+				LeaveCarOrDieInside(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
 				TellPeopleInCar(this, damagedBy);
 
-				RegisterKillInCar(this, damagedBy, method, headShot);
+				RegisterKillInCar(this, damagedBy, method, injury.headShot);
 			}
 #endif
 			m_fHealth = 1.0f;
@@ -228,9 +229,9 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		DieInVehicle(this, player);
 		return true;
 	} else {
-		DieOnFoot(this, dieAnim, dieDelta, dieSpeed);
+		DieOnFoot(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
 
-		RegisterDeath(this, { damagedBy, player, method, headShot });
+		RegisterDeath(this, { damagedBy, player, method, injury.headShot });
 		LeaveAirWhenDrowned(this, method);
 
 		return true;
