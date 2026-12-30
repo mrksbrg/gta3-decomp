@@ -498,27 +498,10 @@ SetKeyOrPadKey(RsKeyCodes *rs, UINT flag, RsKeyCodes extended, RsKeyCodes other)
 }
 
 static void
-TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+TranslatePlainKey(RsKeyCodes *rs, UINT key)
 {
 	switch ( key )
 	{
-		case VK_SHIFT:
-			if ( _dwOperatingSystemVersion == OS_WIN98 )
-				*rs = rsSHIFT;
-			break;
-		
-		case VK_RETURN:
-			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
-			break;
-		
-		case VK_CONTROL:
-			SetKeyOrPadKey(rs, flag, rsRCTRL, rsLCTRL);
-			break;
-		
-		case VK_MENU:
-			SetKeyOrPadKey(rs, flag, rsRALT, rsLALT);
-			break;
-		
 		case VK_APPS:
 			*rs = rsAPPS;
 			break;
@@ -533,46 +516,6 @@ TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 		
 		case VK_ESCAPE:
 			*rs = rsESC;
-			break;
-		
-		case VK_PRIOR:
-			SetKeyOrPadKey(rs, flag, rsPGUP, rsPADPGUP);
-			break;
-		
-		case VK_NEXT:
-			SetKeyOrPadKey(rs, flag, rsPGDN, rsPADPGDN);
-			break;
-		
-		case VK_END:
-			SetKeyOrPadKey(rs, flag, rsEND, rsPADEND);
-			break;
-		
-		case VK_HOME:
-			SetKeyOrPadKey(rs, flag, rsHOME, rsPADHOME);
-			break;
-		
-		case VK_LEFT:
-			SetKeyOrPadKey(rs, flag, rsLEFT, rsPADLEFT);
-			break;
-		
-		case VK_UP:
-			SetKeyOrPadKey(rs, flag, rsUP, rsPADUP);
-			break;
-		
-		case VK_RIGHT:
-			SetKeyOrPadKey(rs, flag, rsRIGHT, rsPADRIGHT);
-			break;
-		
-		case VK_DOWN:
-			SetKeyOrPadKey(rs, flag, rsDOWN, rsPADDOWN);
-			break;
-		
-		case VK_INSERT:
-			SetKeyOrPadKey(rs, flag, rsINS, rsPADINS);
-			break;
-		
-		case VK_DELETE:
-			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
 			break;
 		
 		case VK_LWIN:
@@ -675,12 +618,6 @@ TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 			*rs = rsF8;
 			break;
 		
-		case VK_F9:	
-		{
-			*rs = rsF9;
-			break;
-		}
-		
 		case VK_F10:
 			*rs = rsF10;
 			break;
@@ -713,6 +650,80 @@ TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 			UINT vkey = MapVirtualKey(key, MAPVK_VK_TO_CHAR) & 0xFFFF;
 			if ( vkey < 255 )
 				*rs = (RsKeyCodes)vkey;
+			break;
+	}
+}
+
+static void
+TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+{
+	switch ( key )
+	{
+		case VK_SHIFT:
+			if ( _dwOperatingSystemVersion == OS_WIN98 )
+				*rs = rsSHIFT;
+			break;
+		
+		case VK_RETURN:
+			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
+			break;
+		
+		case VK_CONTROL:
+			SetKeyOrPadKey(rs, flag, rsRCTRL, rsLCTRL);
+			break;
+		
+		case VK_MENU:
+			SetKeyOrPadKey(rs, flag, rsRALT, rsLALT);
+			break;
+		
+		case VK_PRIOR:
+			SetKeyOrPadKey(rs, flag, rsPGUP, rsPADPGUP);
+			break;
+		
+		case VK_NEXT:
+			SetKeyOrPadKey(rs, flag, rsPGDN, rsPADPGDN);
+			break;
+		
+		case VK_END:
+			SetKeyOrPadKey(rs, flag, rsEND, rsPADEND);
+			break;
+		
+		case VK_HOME:
+			SetKeyOrPadKey(rs, flag, rsHOME, rsPADHOME);
+			break;
+		
+		case VK_LEFT:
+			SetKeyOrPadKey(rs, flag, rsLEFT, rsPADLEFT);
+			break;
+		
+		case VK_UP:
+			SetKeyOrPadKey(rs, flag, rsUP, rsPADUP);
+			break;
+		
+		case VK_RIGHT:
+			SetKeyOrPadKey(rs, flag, rsRIGHT, rsPADRIGHT);
+			break;
+		
+		case VK_DOWN:
+			SetKeyOrPadKey(rs, flag, rsDOWN, rsPADDOWN);
+			break;
+		
+		case VK_INSERT:
+			SetKeyOrPadKey(rs, flag, rsINS, rsPADINS);
+			break;
+		
+		case VK_DELETE:
+			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
+			break;
+		
+		case VK_F9:	
+		{
+			*rs = rsF9;
+			break;
+		}
+		
+		default:
+			TranslatePlainKey(rs, key);
 			break;
 	}
 }
