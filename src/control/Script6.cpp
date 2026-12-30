@@ -33,16 +33,10 @@
 #include "Zones.h"
 #include "main.h"
 #include "Script6Cars.h"
+#include "Script6Peds.h"
 
 // NB: on PS2 this file did not exist; ProcessCommands1000To1099 was in Script5.cpp and ProcessCommands1100To1199 was only added on PC
 // however to avoid redundant copies of code, Script6.cpp is used with PS2 defines
-
-static void
-CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
-{
-	if (script->m_bIsMissionScript)
-		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
-}
 
 static void
 StartOrEndIntro(void)
@@ -57,33 +51,6 @@ StartOrEndIntro(void)
 		CModelInfo::GetModelInfo("bridgefukb", &mi);
 		CStreaming::RequestModel(mi, STREAMFLAGS_DEPENDENCY);
 		CStreaming::LoadAllRequestedModels(false);
-	}
-}
-
-static void
-SayScriptSound(CPed *pPed, int32 sound)
-{
-	switch (sound) {
-	case SCRIPT_SOUND_CHUNKY_RUN_SHOUT:
-		pPed->Say(SOUND_PED_FLEE_RUN);
-		break;
-	case SCRIPT_SOUND_SECURITY_GUARD_AWAY_SHOUT:
-		pPed->Say(SOUND_PED_FLEE_RUN);
-		break;
-	case SCRIPT_SOUND_SWAT_PED_SHOUT:
-		pPed->Say(SOUND_PED_PURSUIT_SWAT);
-		break;
-	case SCRIPT_SOUND_AMMUNATION_CHAT_1:
-		pPed->Say(SOUND_AMMUNATION_WELCOME_1);
-		break;
-	case SCRIPT_SOUND_AMMUNATION_CHAT_2:
-		pPed->Say(SOUND_AMMUNATION_WELCOME_2);
-		break;
-	case SCRIPT_SOUND_AMMUNATION_CHAT_3:
-		pPed->Say(SOUND_AMMUNATION_WELCOME_3);
-		break;
-	default:
-		break;
 	}
 }
 
@@ -138,15 +105,6 @@ MarkPedRoadsBetweenLevels(CRunningScript *script)
 }
 
 static int8
-IsCharInControl(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script->UpdateCompareFlag(pPed->IsPedInControl());
-	return 0;
-}
-
-static int8
 SetGenerateCarsAroundCamera(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
@@ -162,51 +120,10 @@ ClearSmallPrints(CRunningScript *script, int32)
 }
 
 static int8
-CanPlayerStartMission(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPlayerPed* pPlayerPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPlayerPed);
-	script->UpdateCompareFlag(pPlayerPed->IsPedInControl() || pPlayerPed->m_nPedState == PED_DRIVING);
-	return 0;
-}
-
-static int8
-MakePlayerSafeForCutscene(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-#ifdef MISSION_REPLAY
-	AllowMissionReplay = MISSION_RETRY_STAGE_NORMAL;
-	SaveGameForPause(SAVE_TYPE_QUICKSAVE_FOR_MISSION_REPLAY);
-#endif
-	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
-	CPad::GetPad(ScriptParams[0])->SetDisablePlayerControls(PLAYERCONTROL_CUTSCENE);
-	pPlayerInfo->MakePlayerSafe(true);
-	CCutsceneMgr::StartCutsceneProcessing();
-	return 0;
-}
-
-static int8
 UseTextCommands(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
 	CTheScripts::UseTextCommands = (ScriptParams[0] != 0) ? 2 : 1;
-	return 0;
-}
-
-static int8
-SetThreatForPedType(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPedType::AddThreat(ScriptParams[0], ScriptParams[1]);
-	return 0;
-}
-
-static int8
-ClearThreatForPedType(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPedType::RemoveThreat(ScriptParams[0], ScriptParams[1]);
 	return 0;
 }
 
@@ -397,14 +314,6 @@ SetFadeInAfterNextDeath(CRunningScript *script, int32)
 }
 
 static int8
-SetGangPedModelPreference(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CGangs::SetGangPedModelOverride(ScriptParams[0], ScriptParams[1]);
-	return 0;
-}
-
-static int8
 SetCharUsePednodeSeek(CRunningScript *script, int32)
 {
 	return script->SetCharUsePednodeSeek();
@@ -464,15 +373,6 @@ static int8
 RegisterKillFrenzyPassed(CRunningScript *script, int32)
 {
 	CStats::AnotherKillFrenzyPassed();
-	return 0;
-}
-
-static int8
-SetCharSay(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	SayScriptSound(pPed, ScriptParams[1]);
 	return 0;
 }
 
@@ -559,24 +459,6 @@ MarkPedRoadsBetweenLevelsCommand(CRunningScript *script, int32)
 }
 
 static int8
-SetCharAvoidLevelTransitions(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	script_assert(pPed);
-	// not implemented
-	return 0;
-}
-
-static int8
-IsThreatForPedType(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	script->UpdateCompareFlag(CPedType::IsThreat(ScriptParams[0], ScriptParams[1]));
-	return 0;
-}
-
-static int8
 ClearAreaOfChars(CRunningScript *script, int32)
 {
 	return script->ClearAreaOfChars();
@@ -619,16 +501,6 @@ static int8
 GetCharInCarPassengerSeat(CRunningScript *script, int32)
 {
 	return script->GetCharInCarPassengerSeat();
-}
-
-static int8
-SetCharIsChrisCriminal(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	pPed->bChrisCriminal = !!ScriptParams[1];
-	return 0;
 }
 
 static int8
@@ -728,16 +600,6 @@ IsPlayerSittingInCar(CRunningScript *script, int32)
 }
 
 static int8
-IsPlayerSittingInAnyCar(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	script->UpdateCompareFlag(pPed->GetPedState() == PED_DRIVING);
-	return 0;
-}
-
-static int8
 SetScriptFireAudio(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 2);
@@ -753,39 +615,9 @@ AreAnyCarCheatsActivated(CRunningScript *script, int32)
 }
 
 static int8
-SetCharSuffersCriticalHits(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	pPed->bNoCriticalHits = (ScriptParams[0] == 0);
-	return 0;
-}
-
-static int8
-IsPlayerLiftingAPhone(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	script->UpdateCompareFlag(pPed->GetPedState() == PED_MAKE_CALL);
-	return 0;
-}
-
-static int8
 IsCharSittingInCar(CRunningScript *script, int32)
 {
 	return script->IsCharSittingInCar();
-}
-
-static int8
-IsCharSittingInAnyCar(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	script->UpdateCompareFlag(pPed->GetPedState() == PED_DRIVING);
-	return 0;
 }
 
 static int8
@@ -801,28 +633,6 @@ IsCharOnFoot(CRunningScript *script, int32)
 }
 
 #if GTA_VERSION > GTA3_PS2_160
-
-static bool
-IsPedLeavingOrInGroup(CPed *pPed)
-{
-	return pPed->bRemoveFromWorld || pPed->bFadeOut || pPed->bIsLeader || pPed->m_leader;
-}
-
-static bool
-IsPedAtOtherHeight(CPed *pPed, const CVector &pos)
-{
-	return pos.z - PED_FIND_Z_OFFSET > pPed->GetPosition().z ||
-		pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z;
-}
-
-static int
-FindZoneAndSkipLabel(CRunningScript *script, char *label)
-{
-	int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);
-	if (zone != -1)
-		script->m_nIp += KEY_LENGTH_IN_SCRIPT;
-	return zone;
-}
 
 static void
 PutOnGroundIfNoHeight(CVector &pos)
@@ -950,43 +760,6 @@ GetDebugCameraFrontVector(CRunningScript *script, int32)
 }
 
 static int8
-IsPlayerTargettingAnyChar(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	CEntity* pTarget = pPed->m_pPointGunAt;
-	script->UpdateCompareFlag(pTarget && pTarget->IsPed());
-	return 0;
-}
-
-static int8
-IsPlayerTargettingChar(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	CPed* pTestedPed = CPools::GetPedPool()->GetAt(ScriptParams[1]);
-	script_assert(pTestedPed);
-	CEntity* pTarget = pPed->m_pPointGunAt;
-	script->UpdateCompareFlag(pTarget && pTarget->IsPed() && pTarget == pTestedPed);
-	return 0;
-}
-
-static int8
-IsPlayerTargettingObject(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPlayerPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	CObject* pTestedObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
-	script_assert(pTestedObject);
-	CEntity* pTarget = pPed->m_pPointGunAt;
-	script->UpdateCompareFlag(pTarget && pTarget->IsObject() && pTarget == pTestedObject);
-	return 0;
-}
-
-static int8
 TerminateAllScriptsWithThisName(CRunningScript *script, int32)
 {
 	char tmp[48];
@@ -1099,185 +872,8 @@ GetDebugCameraPointAt(CRunningScript *script, int32)
 	return 0;
 }
 
-static int8
-AttachCharToCar(CRunningScript *script, int32)
-{
-	// empty implementation
-	return 0;
-}
-
-static int8
-DetachCharFromCar(CRunningScript *script, int32)
-{
-	// empty implementation
-	return 0;
-}
-
 // for some reason changed in SA
-static int8
-ClearCharLastWeaponDamage(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	pPed->m_lastWepDam = -1;
-	return 0;
-}
-
-static int8
-GetRandomCopInArea(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 4);
-	int ped_handle = -1;
-	CVector pos = FindPlayerCoors();
-	float x1 = *(float*)&ScriptParams[0];
-	float y1 = *(float*)&ScriptParams[1];
-	float x2 = *(float*)&ScriptParams[2];
-	float y2 = *(float*)&ScriptParams[3];
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i && ped_handle == -1) {
-		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-			continue;
-		if (pPed->m_nPedType != PEDTYPE_COP)
-			continue;
-		if (pPed->CharCreatedBy != RANDOM_CHAR)
-			continue;
-		if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
-			continue;
-		if (IsPedLeavingOrInGroup(pPed))
-			continue;
-		if (!pPed->IsWithinArea(x1, y1, x2, y2))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
-			continue;
-		ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-		CTheScripts::LastRandomPedId = ped_handle;
-		pPed->CharCreatedBy = MISSION_CHAR;
-		pPed->bRespondsToThreats = false;
-		++CPopulation::ms_nTotalMissionPeds;
-		CleanUpAfterMission(script, ped_handle, CLEANUP_CHAR);
-	}
-	ScriptParams[0] = ped_handle;
-	script->StoreParameters(&script->m_nIp, 1);
-	return 0;
-}
-
-static int8
-GetRandomCopInZone(CRunningScript *script, int32)
-{
-	char zone[KEY_LENGTH_IN_SCRIPT];
-	strncpy(zone, (const char*)&CTheScripts::ScriptSpace[script->m_nIp], KEY_LENGTH_IN_SCRIPT);
-	int nZone = FindZoneAndSkipLabel(script, zone);
-	CZone* pZone = CTheZones::GetZone(nZone);
-	int ped_handle = -1;
-	CVector pos = FindPlayerCoors();
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i && ped_handle == -1) {
-		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-			continue;
-		if (pPed->m_nPedType != PEDTYPE_COP)
-			continue;
-		if (pPed->CharCreatedBy != RANDOM_CHAR)
-			continue;
-		if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
-			continue;
-		if (IsPedLeavingOrInGroup(pPed))
-			continue;
-		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
-			continue;
-		ped_handle = CPools::GetPedPool()->GetIndex(pPed);
-		CTheScripts::LastRandomPedId = ped_handle;
-		pPed->CharCreatedBy = MISSION_CHAR;
-		pPed->bRespondsToThreats = false;
-		++CPopulation::ms_nTotalMissionPeds;
-		CleanUpAfterMission(script, ped_handle, CLEANUP_CHAR);
-	}
-	ScriptParams[0] = ped_handle;
-	script->StoreParameters(&script->m_nIp, 1);
-	return 0;
-}
-
-static int8
-SetCharObjFleeCar(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
-	script_assert(pVehicle);
-	pPed->bScriptObjectiveCompleted = false;
-	pPed->SetObjective(OBJECTIVE_FLEE_CAR, pVehicle);
-	return 0;
-}
-
-static int8
-GetNumberOfFollowers(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pLeader = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pLeader);
-	int total = 0;
-	int i = CPools::GetPedPool()->GetSize();
-	while (--i) {
-		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (pPed->m_leader == pLeader)
-			total++;
-	}
-	ScriptParams[0] = total;
-	script->StoreParameters(&script->m_nIp, 1);
-	return 0;
-}
-
-static int8
-GetCurrentPlayerWeapon(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	ScriptParams[0] = pPed->m_weapons[pPed->m_currentWeapon].m_eWeaponType;
-	script->StoreParameters(&script->m_nIp, 1);
-	return 0;
-}
-
-static int8
-GetCurrentCharWeapon(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	ScriptParams[0] = pPed->m_weapons[pPed->m_currentWeapon].m_eWeaponType;
-	script->StoreParameters(&script->m_nIp, 1);
-	return 0;
-}
-
-static int8
-LocateCharAnyMeansObject2d(CRunningScript *script, int32 command)
-{
-	script->LocateCharObjectCommand(command, &script->m_nIp);
-	return 0;
-}
-
 // this will be changed in final VC version to a more general SET_TEMP_ACTION
-static int8
-IsCharOnAnyBike(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	script->UpdateCompareFlag(pPed->bInVehicle&& pPed->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE);
-	return 0;
-}
-
 static int8
 LocateSniperBullet2d(CRunningScript *script, int32 command)
 {
@@ -1291,43 +887,6 @@ GetNumberOfSeatsInModel(CRunningScript *script, int32)
 	script->CollectParameters(&script->m_nIp, 1);
 	ScriptParams[0] = CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(ScriptParams[0]) + 1;
 	script->StoreParameters(&script->m_nIp, 1);
-	return 0;
-}
-
-static int8
-IsPlayerOnAnyBike(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-	script_assert(pPed);
-	script->UpdateCompareFlag(pPed->bInVehicle && pPed->m_pMyVehicle->m_vehType == VEHICLE_TYPE_BIKE);
-	return 0;
-}
-
-static int8
-IsCharLyingDown(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 1);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	script->UpdateCompareFlag(pPed->bFallenDown);
-	return 0;
-}
-
-static int8
-CanCharSeeDeadChar(CRunningScript *script, int32)
-{
-	script->CollectParameters(&script->m_nIp, 2);
-	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-	script_assert(pPed);
-	int pedtype = ScriptParams[1];
-	bool can = false;
-	for (int i = 0; i < pPed->m_numNearPeds; i++) {
-		CPed* pTestPed = pPed->m_nearPeds[i];
-		if (pTestPed->m_fHealth <= 0.0f && pTestPed->m_nPedType == pedtype && pPed->OurPedCanSeeThisOne(pTestPed))
-			can = true;
-	}
-	script->UpdateCompareFlag(can);
 	return 0;
 }
 
