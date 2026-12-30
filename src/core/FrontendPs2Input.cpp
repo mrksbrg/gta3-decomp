@@ -241,17 +241,23 @@ IsUpPressed(void)
 #endif
 }
 
+static bool
+IsDownPressed(void)
+{
+#ifdef GTA_PC
+	return CPad::GetPad(0)->GetDPadDownJustDown() || CPad::GetPad(0)->GetDownJustDown();
+#else
+	return CPad::GetPad(0)->GetDPadDownJustDown();
+#endif
+}
+
 static void
 ReadUpAndDownPressed(CMenuManager *menu)
 {
 	if ( IsUpPressed() )
 		menu->ProcessDPadUpJustDown();
 
-#ifdef GTA_PC
-	if ( CPad::GetPad(0)->GetDPadDownJustDown() || CPad::GetPad(0)->GetDownJustDown() )
-#else
-	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
-#endif
+	if ( IsDownPressed() )
 		menu->ProcessDPadDownJustDown();
 }
 
