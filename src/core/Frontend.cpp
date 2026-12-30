@@ -569,34 +569,40 @@ DisplayHelperTextOfPage(CMenuManager *menuManager)
 	}
 }
 
+static void
+FindTextOfLabel(CMenuManager *menuManager, wchar *&str)
+{
+	switch (menuManager->m_nCurrScreen) {
+	case MENUPAGE_LOAD_SLOT_CONFIRM:
+		if (menuManager->m_bGameNotLoaded)
+			str = TheText.Get("FES_LCG");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
+		if (Slots[menuManager->m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+			str = TheText.Get("FESZ_QZ");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	case MENUPAGE_EXIT:
+		if (menuManager->m_bGameNotLoaded)
+			str = TheText.Get("FEQ_SRW");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	default:
+		str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	}
+}
+
 void
 CMenuManager::PrintLabel(void)
 {
 	wchar *str;
 	if (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL) {
-		switch (m_nCurrScreen) {
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-			if (m_bGameNotLoaded)
-				str = TheText.Get("FES_LCG");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
-			if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
-				str = TheText.Get("FESZ_QZ");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		case MENUPAGE_EXIT:
-			if (m_bGameNotLoaded)
-				str = TheText.Get("FEQ_SRW");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		default:
-			str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		}
+		FindTextOfLabel(this, str);
 
 #ifdef FIX_BUGS
 		// Label is wrapped from right by StretchX(40)px, but wrapped from left by 40px. And this is only place R* didn't use StretchX in here.
