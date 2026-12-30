@@ -196,9 +196,23 @@ def check(tip, start, jobs, say=print):
     return out, new
 
 
+def includers(root, files, most=2):
+    """The .cpp files outside `files` that include a changed header of ours directly, if they are few. A header that only a left-out file
+    includes is compiled nowhere else: 2026-12-30, a function in FrontendTriggers.h was used above its declaration."""
+    names = {os.path.basename(f): f for f in files if f.endswith(".h") and f.startswith("src/")}
+    found = {f: set() for f in names.values()}
+    for folder, _, inside in os.walk(os.path.join(root, "src")) if names else ():
+        for name in inside:
+            rel = os.path.relpath(os.path.join(folder, name), root).replace("\\", "/")
+            if name.endswith(".cpp") and rel not in files:
+                for h in set(re.findall(r'(?m)^[ \t]*#[ \t]*include[ \t]*"(?:[^"\n]*/)?([^"/\n]+)"', identical.read(root, rel))) & set(names):
+                    found[names[h]].add(rel)
+    return sorted({f for some in found.values() if len(some) <= most for f in some})
+
+
 def of_step(files, base="HEAD", tip=None, jobs=8):
     """([(flag, file, compiled before?, [(line, error)])], number of settings, [switches it could not turn over]) of one step: each changed .cpp file with each
-    switch that stands in it turned over, before and after. `tip`: a commit, or None for the files as they are now."""
+    switch that stands in it turned over, before and after, and so the one or two that include a changed header. `tip`: a commit, or None for the files as they are now."""
     import putback
     tip = tip or putback.of_working_tree(files)
     cc = identical.Compiler()
@@ -207,7 +221,7 @@ def of_step(files, base="HEAD", tip=None, jobs=8):
     old, new = identical.snapshot(base), identical.snapshot(tip)
     if CONFIG in files:
         raise identical.Refused("config.h changed: everyswitch.py has to look at the whole branch")
-    units = [f for f in files if f.endswith(".cpp") and os.path.exists(os.path.join(new, f))]
+    units = [f for f in files if f.endswith(".cpp") and os.path.exists(os.path.join(new, f))] + includers(new, files)
     there = [f for f in units if os.path.exists(os.path.join(old, f))]
     out, count, left, config = [], 0, set(), identical.read(old, CONFIG)
     version, versions = re.search(VERSION, config).group(1), [v for v, _ in settings.VERSIONS.findall(config)]
