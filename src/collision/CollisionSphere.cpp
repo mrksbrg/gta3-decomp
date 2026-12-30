@@ -54,6 +54,12 @@ CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CCol
 	return false;
 }
 
+static bool
+IsLargest(float f, float a, float b)
+{
+	return f > a && f > b;
+}
+
 static void
 SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist, CColPoint &point)
 {
@@ -68,7 +74,7 @@ SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist
 		box.max.z - sph.center.z :
 		sph.center.z - box.min.z;
 	// collision depth is maximum of that:
-	if(dx > dy && dx > dz)
+	if(IsLargest(dx, dy, dz))
 		point.depth = dx;
 	else if(dy > dz)
 		point.depth = dy;
