@@ -399,9 +399,7 @@ void CControllerConfigManager::AffectPadFromKeyBoard()
 
 void CControllerConfigManager::AffectPadFromMouse()
 {
-	bool processdown = false;
-	if (!CPad::m_bMapPadOneToPadTwo && !FrontEndMenuManager.GetIsMenuActive())
-		processdown = true;
+	bool processdown = ShouldProcessKeyDown();
 	
 	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++)
 	{
