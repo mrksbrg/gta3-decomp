@@ -299,14 +299,9 @@ MeetOtherPeds(CCivilianPed *ped)
 }
 
 static void
-ActByPedState(CCivilianPed *ped)
+SeekOrMeetOthers(CCivilianPed *ped)
 {
 	switch (ped->m_nPedState) {
-		case PED_WANDER_RANGE:
-		case PED_WANDER_PATH:
-			if (ped->IsVisible())
-				ped->ScanForInterestingStuff();
-			break;
 		case PED_SEEK_ENTITY:
 			if (!ped->m_pSeekTarget) {
 				ped->RestorePreviousState();
@@ -322,6 +317,21 @@ ActByPedState(CCivilianPed *ped)
 			break;
 		default:
 			MeetOtherPeds(ped);
+			break;
+	}
+}
+
+static void
+ActByPedState(CCivilianPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_WANDER_RANGE:
+		case PED_WANDER_PATH:
+			if (ped->IsVisible())
+				ped->ScanForInterestingStuff();
+			break;
+		default:
+			SeekOrMeetOthers(ped);
 			break;
 	}
 }

@@ -521,6 +521,50 @@ TryCheatsForPeopleAndTime(const char *KeyBoardCheatString)
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static void
+TryCheatsForWeather(const char *KeyBoardCheatString)
+{
+	// "SKINCANCERFORME"
+	if ( !_CHEATCMP("EMROFRECNACNIKS") )
+		SunnyWeatherCheat();
+
+	// "ILIKESCOTLAND"
+	if ( !_CHEATCMP("DNALTOCSEKILI") )
+		CloudyWeatherCheat();
+
+	// "ILOVESCOTLAND"
+	if ( !_CHEATCMP("DNALTOCSEVOLI") )
+		RainyWeatherCheat();
+
+	// "PEASOUP"
+	if ( !_CHEATCMP("PUOSAEP") )
+		FoggyWeatherCheat();
+
+	// "MADWEATHER"
+	if ( !_CHEATCMP("REHTAEWDAM") )
+		FastWeatherCheat();
+}
+
+static void
+TryCheatsForCars(const char *KeyBoardCheatString)
+{
+	// "ANICESETOFWHEELS"
+	if ( !_CHEATCMP("SLEEHWFOTESECINA") )
+		OnlyRenderWheelsCheat();
+
+	// "CHITTYCHITTYBB"
+	if ( !_CHEATCMP("BBYTTIHCYTTIHC") )
+		ChittyChittyBangBangCheat();
+
+	// "CORNERSLIKEMAD"
+	if ( !_CHEATCMP("DAMEKILSRENROC") )
+		StrongGripCheat();
+
+	// "NASTYLIMBSCHEAT"
+	if ( !_CHEATCMP("TAEHCSBMILYTSAN") )
+		NastyLimbsCheat();
+}
+
 void CPad::AddToPCCheatString(char c)
 {
 	for ( int32 i = ARRAY_SIZE(KeyBoardCheatString) - 2; i >= 0; i-- )
@@ -542,41 +586,9 @@ void CPad::AddToPCCheatString(char c)
 		ArmourCheat();
 #endif
 
-	// "SKINCANCERFORME"
-	if ( !_CHEATCMP("EMROFRECNACNIKS") )
-		SunnyWeatherCheat();
+	TryCheatsForWeather(KeyBoardCheatString);
 
-	// "ILIKESCOTLAND"
-	if ( !_CHEATCMP("DNALTOCSEKILI") )
-		CloudyWeatherCheat();
-
-	// "ILOVESCOTLAND"
-	if ( !_CHEATCMP("DNALTOCSEVOLI") )
-		RainyWeatherCheat();
-
-	// "PEASOUP"
-	if ( !_CHEATCMP("PUOSAEP") )
-		FoggyWeatherCheat();
-
-	// "MADWEATHER"
-	if ( !_CHEATCMP("REHTAEWDAM") )
-		FastWeatherCheat();
-
-	// "ANICESETOFWHEELS"
-	if ( !_CHEATCMP("SLEEHWFOTESECINA") )
-		OnlyRenderWheelsCheat();
-
-	// "CHITTYCHITTYBB"
-	if ( !_CHEATCMP("BBYTTIHCYTTIHC") )
-		ChittyChittyBangBangCheat();
-
-	// "CORNERSLIKEMAD"
-	if ( !_CHEATCMP("DAMEKILSRENROC") )
-		StrongGripCheat();
-
-	// "NASTYLIMBSCHEAT"
-	if ( !_CHEATCMP("TAEHCSBMILYTSAN") )
-		NastyLimbsCheat();
+	TryCheatsForCars(KeyBoardCheatString);
 
 #ifdef KANGAROO_CHEAT
 	// "KANGAROO"

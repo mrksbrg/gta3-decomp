@@ -19,6 +19,25 @@
 
 #ifdef GTA_PC_CONTROLS
 
+static bool
+IsWheelOrSideButtonDown(RsKeyCodes keycode)
+{
+	switch (keycode)
+	{
+	case rsMOUSEWHEELUPBUTTON:
+		return CPad::GetPad(PAD1)->GetMouseWheelUp();
+	case rsMOUSEWHEELDOWNBUTTON:
+		return CPad::GetPad(PAD1)->GetMouseWheelDown();
+	case rsMOUSEX1BUTTON:
+		return CPad::GetPad(PAD1)->GetMouseX1();
+	case rsMOUSEX2BUTTON:
+		return CPad::GetPad(PAD1)->GetMouseX2();
+	default: break;
+	}
+
+	return false;
+}
+
 bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes keycode)
 {
 	switch (keycode)
@@ -29,14 +48,26 @@ bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes keycode)
 		return CPad::GetPad(PAD1)->GetMiddleMouse();
 	case rsMOUSERIGHTBUTTON:
 		return CPad::GetPad(PAD1)->GetRightMouse();
+	default:
+		return IsWheelOrSideButtonDown(keycode);
+	}
+
+	return false;
+}
+
+static bool
+IsWheelOrSideButtonUp(RsKeyCodes keycode)
+{
+	switch (keycode)
+	{
 	case rsMOUSEWHEELUPBUTTON:
-		return CPad::GetPad(PAD1)->GetMouseWheelUp();
+		return CPad::GetPad(PAD1)->GetMouseWheelUpUp();
 	case rsMOUSEWHEELDOWNBUTTON:
-		return CPad::GetPad(PAD1)->GetMouseWheelDown();
+		return CPad::GetPad(PAD1)->GetMouseWheelDownUp();
 	case rsMOUSEX1BUTTON:
-		return CPad::GetPad(PAD1)->GetMouseX1();
+		return CPad::GetPad(PAD1)->GetMouseX1Up();
 	case rsMOUSEX2BUTTON:
-		return CPad::GetPad(PAD1)->GetMouseX2();
+		return CPad::GetPad(PAD1)->GetMouseX2Up();
 	default: break;
 	}
 
@@ -53,15 +84,8 @@ bool CControllerConfigManager::GetIsMouseButtonUp(RsKeyCodes keycode)
 		return CPad::GetPad(PAD1)->GetMiddleMouseUp();
 	case rsMOUSERIGHTBUTTON:
 		return CPad::GetPad(PAD1)->GetRightMouseUp();
-	case rsMOUSEWHEELUPBUTTON:
-		return CPad::GetPad(PAD1)->GetMouseWheelUpUp();
-	case rsMOUSEWHEELDOWNBUTTON:
-		return CPad::GetPad(PAD1)->GetMouseWheelDownUp();
-	case rsMOUSEX1BUTTON:
-		return CPad::GetPad(PAD1)->GetMouseX1Up();
-	case rsMOUSEX2BUTTON:
-		return CPad::GetPad(PAD1)->GetMouseX2Up();
-	default: break;
+	default:
+		return IsWheelOrSideButtonUp(keycode);
 	}
 
 	return false;

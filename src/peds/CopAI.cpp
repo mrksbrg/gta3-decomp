@@ -11,6 +11,17 @@
 #include "CarCtrl.h"
 #include "CopPatrol.h"
 
+static bool
+HasClearShot(const CVector &gunPos, CPhysical *playerOrHisVeh)
+{
+	CColPoint foundCol;
+	CEntity *foundEnt;
+
+	return !CWorld::ProcessLineOfSight(gunPos, playerOrHisVeh->GetPosition(), foundCol, foundEnt,
+		false, true, false, false, true, false, false)
+		|| foundEnt && foundEnt == playerOrHisVeh;
+}
+
 static void
 ShootFromRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 {
@@ -18,11 +29,7 @@ ShootFromRoadblock(CCopPed *cop, CPhysical *playerOrHisVeh)
 	CVector gunPos = weaponInfo->m_vecFireOffset;
 	cop->TransformToNode(gunPos, PED_HANDR);
 
-	CColPoint foundCol;
-	CEntity *foundEnt;
-	if (!CWorld::ProcessLineOfSight(gunPos, playerOrHisVeh->GetPosition(), foundCol, foundEnt,
-		false, true, false, false, true, false, false)
-		|| foundEnt && foundEnt == playerOrHisVeh) {
+	if (HasClearShot(gunPos, playerOrHisVeh)) {
 		cop->SetWeaponLockOnTarget(playerOrHisVeh);
 		cop->SetAttack(playerOrHisVeh);
 		cop->SetShootTimer(CGeneral::GetRandomNumberInRange(500, 1000));
