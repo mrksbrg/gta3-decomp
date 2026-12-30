@@ -106,6 +106,20 @@ InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &inju
 	}
 }
 
+static void
+LeaveOrDieInCar(CPed *ped, CEntity *damagedBy, eWeaponType method, Injury &injury)
+{
+#ifdef VC_PED_PORTS
+	if (ped->m_pMyVehicle) {
+		StopCarOfDeadDriver(ped);
+		LeaveCarOrDieInside(ped, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
+		TellPeopleInCar(ped, damagedBy);
+
+		RegisterKillInCar(ped, damagedBy, method, injury.headShot);
+	}
+#endif
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -220,15 +234,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 	if (bInVehicle) {
 		if (method != WEAPONTYPE_DROWNING) {
-#ifdef VC_PED_PORTS
-			if (m_pMyVehicle) {
-				StopCarOfDeadDriver(this);
-				LeaveCarOrDieInside(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
-				TellPeopleInCar(this, damagedBy);
-
-				RegisterKillInCar(this, damagedBy, method, injury.headShot);
-			}
-#endif
+			LeaveOrDieInCar(this, damagedBy, method, injury);
 			m_fHealth = 1.0f;
 			return false;
 		}
