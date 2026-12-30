@@ -103,9 +103,10 @@ CloseDoorIfNotClosed(CGarage *garage)
 	}
 }
 
-void CGarage::PlayerArrestedOrDied()
+static void
+CloseDoorOfUsualGarage(CGarage *garage)
 {
-	switch (m_eGarageType) {
+	switch (garage->m_eGarageType) {
 	case GARAGE_MISSION:
 	case GARAGE_COLLECTORSITEMS:
 	case GARAGE_COLLECTSPECIFICCARS:
@@ -122,8 +123,16 @@ void CGarage::PlayerArrestedOrDied()
 	case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
 	case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
 	case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
-		CloseDoorIfNotClosed(this);
+		CloseDoorIfNotClosed(garage);
 		break;
+	default:
+		break;
+	}
+}
+
+void CGarage::PlayerArrestedOrDied()
+{
+	switch (m_eGarageType) {
 	case GARAGE_BOMBSHOP1:
 	case GARAGE_BOMBSHOP2:
 	case GARAGE_BOMBSHOP3:
@@ -140,6 +149,7 @@ void CGarage::PlayerArrestedOrDied()
 		}
 		break;
 	default:
+		CloseDoorOfUsualGarage(this);
 		break;
 	}
 }
