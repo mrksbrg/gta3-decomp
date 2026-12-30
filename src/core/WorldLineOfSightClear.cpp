@@ -69,17 +69,24 @@ IsColumnClear(const CSectorColumn &column, const CColLine &line, const CSightChe
 	return IsColumnClearDownwards(column, line, checks);
 }
 
+struct CSectorRow
+{
+	int y;
+	int x1;
+	int x2;
+};
+
 static bool
-IsRowClear(int y, int x1, int x2, const CVector &point1, const CVector &point2, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough, bool ignoreSomeObjects)
+IsRowClear(const CSectorRow &row, const CVector &point1, const CVector &point2, const CSightChecks &checks)
 {
 	int x;
 
-	if(x1 < x2) {
-		for(x = x1; x <= x2; x++)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), CColLine(point1, point2), checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects)) return false;
+	if(row.x1 < row.x2) {
+		for(x = row.x1; x <= row.x2; x++)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects)) return false;
 	} else {
-		for(x = x1; x >= x2; x--)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), CColLine(point1, point2), checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects)) return false;
+		for(x = row.x1; x >= row.x2; x--)
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects)) return false;
 	}
 
 	return true;
@@ -114,7 +121,7 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 			return false;
 	} else if(ystart == yend) {
 		// Only step in x
-		if(!IsRowClear(ystart, xstart, xend, point1, point2, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects))
+		if(!IsRowClear({ ystart, xstart, xend }, point1, point2, { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 			return false;
 	} else {
 		if(point1.x < point2.x) {
