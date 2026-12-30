@@ -788,3 +788,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/win.cpp: RunGameState is new; WinMain differs; ??_C@_0N@MMKINMNF@RunGameState@ is new; CPad::GetAltJustDown is new and 1 more
 2026-12-30,,X,FindActionOnFoot,src/core/FrontendControllerBound.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
 2026-12-30,,W,FindFixedActionOnFoot,src/core/FrontendControllerBound.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendControllerBound.cpp:99 is outside functions and no plain declaration: static const ValueRow<int, int> ActionsOnFoot[] = {"
+2026-12-30,,E,PrintUnbound,src/core/FrontendControllerBound.cpp,identical,19.44.35215,d06a7ceb3560,

@@ -239,6 +239,15 @@ struct tBindingRow
 };
 
 static void
+PrintUnboundInChosenRow(CMenuManager *menu, int8 column, const tBindingRow &row)
+{
+	if (column != menu->m_nSelectedContSetupColumn) {
+		CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+	}
+	CFont::PrintString(row.x, row.y, TheText.Get("FEC_UNB")); // unbound
+}
+
+static void
 PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 {
 	if (menu->m_nSelectedListRow != row.optionIdx) {
@@ -248,10 +257,7 @@ PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 			PrintUnboundInWhite(menu, row.x, row.y);
 		}
 	} else {
-		if (column != menu->m_nSelectedContSetupColumn) {
-			CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
-		}
-		CFont::PrintString(row.x, row.y, TheText.Get("FEC_UNB")); // unbound
+		PrintUnboundInChosenRow(menu, column, row);
 	}
 }
 
