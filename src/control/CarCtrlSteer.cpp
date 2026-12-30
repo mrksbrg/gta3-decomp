@@ -313,11 +313,18 @@ IsPlayerUnableToDriveAway(CVehicle* pVehicle)
 		pVehicle->m_nTimeBlocked > TIME_COPS_WAIT_TO_EXIT_AFTER_STOPPING;
 }
 
+// how fast a target moves along the ground
+struct CTargetSpeed
+{
+	float targetSpeedX;
+	float targetSpeedY;
+};
+
 static bool
-HasPoliceCarStoppedTarget(CVehicle* pVehicle, float targetSpeedX, float targetSpeedY)
+HasPoliceCarStoppedTarget(CVehicle* pVehicle, const CTargetSpeed &targetSpeed)
 {
 	return ((CVector2D)pVehicle->GetMoveSpeed()).MagnitudeSqr() < SQR(0.01f) &&
-		CVector2D(targetSpeedX, targetSpeedY).MagnitudeSqr() < SQR(0.02f) &&
+		CVector2D(targetSpeed.targetSpeedX, targetSpeed.targetSpeedY).MagnitudeSqr() < SQR(0.02f) &&
 		pVehicle->bIsLawEnforcer;
 }
 
@@ -342,7 +349,7 @@ StopAtBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
 static void
 StopIfTargetStopped(CVehicle *pVehicle, float targetSpeedX, float targetSpeedY)
 {
-	if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
+	if (HasPoliceCarStoppedTarget(pVehicle, { targetSpeedX, targetSpeedY })){
 		StopAndLeaveCar(pVehicle);
 	}
 }
