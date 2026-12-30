@@ -317,6 +317,50 @@ ChooseWayAround(CPed *ped, const PedAtObject &side)
 		ChooseWayFromBack(ped, side);
 	}
 }
+// The front of an object that a ped has to pass
+struct FrontOfObject
+{
+	CVector2D adjustedColMin;
+	CVector2D adjustedColMax;
+	float dirToSet;
+	float angleToFaceObjCenter;
+	bool goingToEnterCar;
+	bool goingToEnterCarAndItsVan;
+	int entityOnTopLeftOfObj;
+	int entityOnTopRightOfObj;
+};
+
+static void
+HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
+{
+	if (front.goingToEnterCar && (!front.goingToEnterCarAndItsVan || !IsBackDoor(ped->m_vehDoor))) {
+		if (!IsLeftDoor(ped->m_vehDoor) && (!front.entityOnTopRightOfObj || front.entityOnTopLeftOfObj)) {
+
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(front.dirToSet - HALFPI);
+			localPosToHead.x = front.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = front.adjustedColMax.y;
+		} else {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
+			localPosToHead.x = front.adjustedColMin.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = front.adjustedColMax.y;
+		}
+	} else {
+		if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(front.dirToSet - HALFPI);
+			localPosToHead.x = front.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = front.adjustedColMax.y;
+		} else {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
+			localPosToHead.x = front.adjustedColMin.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = front.adjustedColMax.y;
+		}
+	}
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -684,32 +728,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				}
 			}
 		} else {
-			if (goingToEnterCar && (!goingToEnterCarAndItsVan || !IsBackDoor(m_vehDoor))) {
-				if (!IsLeftDoor(m_vehDoor) && (!entityOnTopRightOfObj || entityOnTopLeftOfObj)) {
-
-					m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
-					localPosToHead.x = adjustedColMax.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMax.y;
-				} else {
-					m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + dirToSet);
-					localPosToHead.x = adjustedColMin.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMax.y;
-				}
-			} else {
-				if (IsWayAround(this, angleToFaceObjCenter, 2, 3)) {
-					m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
-					localPosToHead.x = adjustedColMax.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMax.y;
-				} else {
-					m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + dirToSet);
-					localPosToHead.x = adjustedColMin.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMax.y;
-				}
-			}
+			HeadPastFront(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
+				entityOnTopLeftOfObj, entityOnTopRightOfObj }, localPosToHead);
 		}
 	}
 #endif
