@@ -504,9 +504,9 @@ WrapAtStartOfTrack(float &preDist)
 }
 
 static bool
-IsEngineBetween(int engine, float start, float end)
+IsEngineBetween(int engine, const PartOfTrack &part)
 {
-	return EngineTrackPosition[engine] > start && EngineTrackPosition[engine] < end;
+	return EngineTrackPosition[engine] > part.start && EngineTrackPosition[engine] < part.end;
 }
 
 static void
@@ -527,7 +527,7 @@ AnnounceTrain(int i, int j)
 	if (!bTrainArrivalAnnounced[i]) {
 		float preDist = StationDist[i] - 100.0f;
 		WrapAtStartOfTrack(preDist);
-		if (IsEngineBetween(j, preDist, StationDist[i])) {
+		if (IsEngineBetween(j, { preDist, StationDist[i] })) {
 			bTrainArrivalAnnounced[i] = true;
 			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
 			return true;
@@ -537,7 +537,7 @@ AnnounceTrain(int i, int j)
 
 	float postDist = StationDist[i] + 10.0f;
 	WrapBehindStation(postDist);
-	if (IsEngineBetween(j, StationDist[i], postDist)) {
+	if (IsEngineBetween(j, { StationDist[i], postDist })) {
 		bTrainArrivalAnnounced[i] = false;
 		PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
 		return true;
