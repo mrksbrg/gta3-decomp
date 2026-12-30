@@ -21,20 +21,26 @@ CheckDummyDoor(CEntity *door, uint8 poolIndex, bool &bNeedToFindDoorEntities)
 }
 
 static void
+CheckObjectDoor(CEntity *door, uint8 poolIndex, bool &bNeedToFindDoorEntities)
+{
+	if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)door)))
+		bNeedToFindDoorEntities = true;
+	else {
+		if (poolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)door) & 0x7F))
+			bNeedToFindDoorEntities = true;
+		if (!CGarages::IsModelIndexADoor(door->GetModelIndex()))
+			bNeedToFindDoorEntities = true;
+	}
+}
+
+static void
 CheckFirstDoor(CGarage *self, bool &bNeedToFindDoorEntities)
 {
 	if (self->m_bDoor1IsDummy) {
 		CheckDummyDoor(self->m_pDoor1, self->m_bDoor1PoolIndex, bNeedToFindDoorEntities);
 	}
 	else {
-		if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)self->m_pDoor1)))
-			bNeedToFindDoorEntities = true;
-		else {
-			if (self->m_bDoor1PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)self->m_pDoor1) & 0x7F))
-				bNeedToFindDoorEntities = true;
-			if (!CGarages::IsModelIndexADoor(self->m_pDoor1->GetModelIndex()))
-				bNeedToFindDoorEntities = true;
-		}
+		CheckObjectDoor(self->m_pDoor1, self->m_bDoor1PoolIndex, bNeedToFindDoorEntities);
 	}
 }
 
@@ -45,14 +51,7 @@ CheckSecondDoor(CGarage *self, bool &bNeedToFindDoorEntities)
 		CheckDummyDoor(self->m_pDoor2, self->m_bDoor2PoolIndex, bNeedToFindDoorEntities);
 	}
 	else {
-		if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)self->m_pDoor2)))
-			bNeedToFindDoorEntities = true;
-		else {
-			if (self->m_bDoor2PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)self->m_pDoor2) & 0x7F))
-				bNeedToFindDoorEntities = true;
-			if (!CGarages::IsModelIndexADoor(self->m_pDoor2->GetModelIndex()))
-				bNeedToFindDoorEntities = true;
-		}
+		CheckObjectDoor(self->m_pDoor2, self->m_bDoor2PoolIndex, bNeedToFindDoorEntities);
 	}
 }
 
