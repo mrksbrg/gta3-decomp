@@ -107,6 +107,17 @@ IsOutsideRectOfTriangle(const CVector &p0, const CVector &va, const CVector &vb,
 	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return true;
 	return false;
 }
+
+static void
+StoreTriangle(CStoredCollPoly *poly, const CVector &va, const CVector &vb, const CVector &vc)
+{
+	if(poly){
+		poly->verts[0] = va;
+		poly->verts[1] = vb;
+		poly->verts[2] = vc;
+		poly->valid = true;
+	}
+}
 #endif
 
 bool
@@ -157,12 +168,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	point.pieceA = 0;
 	point.surfaceB = tri.surface;
 	point.pieceB = 0;
-	if(poly){
-		poly->verts[0] = va;
-		poly->verts[1] = vb;
-		poly->verts[2] = vc;
-		poly->valid = true;
-	}
+	StoreTriangle(poly, va, vb, vc);
 	mindist = t;
 	return true;
 #endif
