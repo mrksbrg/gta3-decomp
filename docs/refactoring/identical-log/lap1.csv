@@ -2566,3 +2566,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,L,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendOptionActions.cpp:442 is outside functions and no plain declaration: struct tMapOption
 2026-12-31,,E,AddGangPed,src/peds/PopulationAddPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,L,AddGangPed,src/peds/PopulationAddPed.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PopulationAddPed.cpp:139 is outside functions and no plain declaration: struct tGangPedType
+2026-12-31,,E,RwStreamOpen,src/fakerw/fake.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/fakerw/fake.cpp: RwStreamOpen differs
