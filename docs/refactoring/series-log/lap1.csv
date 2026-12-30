@@ -299,4 +299,4 @@ lap1-293,src/vehicles/HeliCatalina.cpp,smell Complex Method,2026-12-30 12:04,b98
 lap1-294,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 12:14,039a665819,6.59,0,2026-12-30 12:16,0dccd62af3,6.59,undone
 lap1-295,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 12:17,f7b7b8a49c,9.68,1,2026-12-30 12:18,6fad2ec211,9.68,undone
 lap1-296,src/collision/CollisionLineBox.cpp,smell Bumpy Road Ahead,2026-12-30 12:19,7e89771072,8.72,0,2026-12-30 12:20,2bde8bde9b,8.72,undone
-lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,,,,,open
+lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,0,2026-12-30 12:26,16405bdd99,8.91,undone
