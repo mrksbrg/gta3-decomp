@@ -194,6 +194,14 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	return false;
 }
 
+#ifndef VU_COLLISION
+static bool
+IsTooFar(const CColSphere &sphere, float dist, float mindistsq)
+{
+	return dist >= sphere.radius || dist*dist >= mindistsq;
+}
+#endif
+
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -284,7 +292,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 		assert(0);
 	}
 
-	if(dist >= sphere.radius || dist*dist >= mindistsq)
+	if(IsTooFar(sphere, dist, mindistsq))
 		return false;
 
 	point.point = p;

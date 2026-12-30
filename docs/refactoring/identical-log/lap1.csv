@@ -2443,3 +2443,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: ChooseOrGoBack is new; CMenuManager::ProcessButtonPresses differs; CMenuManager::ProcessButtonPresses is gone
 2026-12-30,,V,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,src/collision/CollisionSphere.cpp:112 is outside functions and no plain declaration: struct SidesOfBox
 2026-12-30,,E,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereBox differs
+2026-12-30,,P,CCollision::ProcessSphereTriangle,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereTriangle differs
