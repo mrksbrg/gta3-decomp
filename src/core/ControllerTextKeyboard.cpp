@@ -49,10 +49,31 @@ WriteNumberOfPadKey(int32 number, wchar *NewStringWithNumber)
 }
 
 static wchar *
-GetTextOfNamedKey(int32 key)
+GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, eControllerType type, int32 key, wchar *NewStringWithNumber)
 {
 	switch (key)
 	{
+		case rsF1:
+		case rsF2:
+		case rsF3:
+		case rsF4:
+		case rsF5:
+		case rsF6:
+		case rsF7:
+		case rsF8:
+		case rsF9:
+		case rsF10:
+		case rsF11:
+		case rsF12:
+		{
+			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
+				self->GetControllerKeyAssociatedWithAction(action, type) - rsESC,
+				-1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
+			break;
+		}
+
 		case rsINS:
 		{
 			return TheText.Get("FEC_IRT"); // "INS"
@@ -143,9 +164,69 @@ GetTextOfNamedKey(int32 key)
 			break;
 		}
 
+		case rsPADEND:
+		{
+			return WriteNumberOfPadKey(1, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADDOWN:
+		{
+			return WriteNumberOfPadKey(2, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADPGDN:
+		{
+			return WriteNumberOfPadKey(3, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADLEFT:
+		{
+			return WriteNumberOfPadKey(4, NewStringWithNumber);
+			break;
+		}
+
+		case rsPAD5:
+		{
+			return WriteNumberOfPadKey(5, NewStringWithNumber);
+			break;
+		}
+
 		case rsNUMLOCK:
 		{
 			return TheText.Get("FEC_NLK"); // "NUMLOCK"
+			break;
+		}
+
+		case rsPADRIGHT:
+		{
+			return WriteNumberOfPadKey(6, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADHOME:
+		{
+			return WriteNumberOfPadKey(7, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADUP:
+		{
+			return WriteNumberOfPadKey(8, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADPGUP:
+		{
+			return WriteNumberOfPadKey(9, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADINS:
+		{
+			return WriteNumberOfPadKey(0, NewStringWithNumber);
 			break;
 		}
 
@@ -251,98 +332,6 @@ GetTextOfNamedKey(int32 key)
 			break;
 		}
 		default: break;
-	}
-
-	return NULL;
-}
-
-static wchar *
-GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, eControllerType type, int32 key, wchar *NewStringWithNumber)
-{
-	switch (key)
-	{
-		case rsF1:
-		case rsF2:
-		case rsF3:
-		case rsF4:
-		case rsF5:
-		case rsF6:
-		case rsF7:
-		case rsF8:
-		case rsF9:
-		case rsF10:
-		case rsF11:
-		case rsF12:
-		{
-			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
-				self->GetControllerKeyAssociatedWithAction(action, type) - rsESC,
-				-1, -1, -1, -1, -1,
-				NewStringWithNumber);
-			return NewStringWithNumber;
-			break;
-		}
-
-		case rsPADEND:
-		{
-			return WriteNumberOfPadKey(1, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADDOWN:
-		{
-			return WriteNumberOfPadKey(2, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADPGDN:
-		{
-			return WriteNumberOfPadKey(3, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADLEFT:
-		{
-			return WriteNumberOfPadKey(4, NewStringWithNumber);
-			break;
-		}
-
-		case rsPAD5:
-		{
-			return WriteNumberOfPadKey(5, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADRIGHT:
-		{
-			return WriteNumberOfPadKey(6, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADHOME:
-		{
-			return WriteNumberOfPadKey(7, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADUP:
-		{
-			return WriteNumberOfPadKey(8, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADPGUP:
-		{
-			return WriteNumberOfPadKey(9, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADINS:
-		{
-			return WriteNumberOfPadKey(0, NewStringWithNumber);
-			break;
-		}
-
-		default: return GetTextOfNamedKey(key);
 	}
 
 	return NULL;
