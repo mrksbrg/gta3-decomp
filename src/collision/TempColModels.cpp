@@ -234,6 +234,15 @@ ShapeWheel(void)
 	CTempColModels::ms_colModelWheel1.boundingBox.Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
 }
 
+static void
+ShapeDoor(void)
+{
+	SetDoorSpheres();
+
+	CTempColModels::ms_colModelDoor1.boundingSphere.Set(1.5f, CVector(0.0f, -0.6f, 0.0f));
+	CTempColModels::ms_colModelDoor1.boundingBox.Set(CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -266,10 +275,7 @@ CTempColModels::Initialise(void)
 
 	// Door Spheres
 
-	SetDoorSpheres();
-
-	ms_colModelDoor1.boundingSphere.Set(1.5f, CVector(0.0f, -0.6f, 0.0f));
-	ms_colModelDoor1.boundingBox.Set(CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
+	ShapeDoor();
 
 	SET_COLMODEL_SPHERES(ms_colModelDoor1, s_aDoorSpheres);
 
