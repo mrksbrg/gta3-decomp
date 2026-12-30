@@ -2315,3 +2315,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendOptionActions.cpp: ChangeSettings is new; CMenuManager::DoActionOfOption differs; CMenuManager::DoActionOfOption is new
 2026-12-30,,R,MovesToOtherDoor,src/peds/PedExitCarRoom.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedExitCarRoom.cpp:77 is outside functions and no plain declaration: struct SeatBeside
 2026-12-30,,E,FindSeatBeside,src/peds/PedExitCarRoom.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,FindSeatBeside,src/peds/PedExitCarRoom.cpp,identical,19.44.35230,d06a7ceb3560,

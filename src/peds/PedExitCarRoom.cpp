@@ -92,6 +92,16 @@ FindDriverBeside(CVehicle *veh, SeatBeside &seat)
 }
 
 static void
+FindFrontPassengerBeside(CVehicle *veh, SeatBeside &seat)
+{
+	if (IsFrontPassengerSeatTaken(veh)) {
+		seat.pedOnIt = veh->pPassengers[0];
+		seat.isTaken = true;
+	} else
+		seat.doorNode = CAR_DOOR_RF;
+}
+
+static void
 FindSeatBeside(CVehicle *veh, SeatBeside &seat)
 {
 	switch (seat.doorNode) {
@@ -107,12 +117,7 @@ FindSeatBeside(CVehicle *veh, SeatBeside &seat)
 
 			break;
 		case CAR_DOOR_LF:
-			if (IsFrontPassengerSeatTaken(veh)) {
-				seat.pedOnIt = veh->pPassengers[0];
-				seat.isTaken = true;
-			} else
-				seat.doorNode = CAR_DOOR_RF;
-
+			FindFrontPassengerBeside(veh, seat);
 			break;
 		case CAR_DOOR_LR:
 			if (IsRearRightSeatTaken(veh)) {
