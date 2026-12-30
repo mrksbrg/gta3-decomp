@@ -521,6 +521,30 @@ TryCheatsForPeopleAndTime(const char *KeyBoardCheatString)
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static void
+TryCheatsForWeather(const char *KeyBoardCheatString)
+{
+	// "SKINCANCERFORME"
+	if ( !_CHEATCMP("EMROFRECNACNIKS") )
+		SunnyWeatherCheat();
+
+	// "ILIKESCOTLAND"
+	if ( !_CHEATCMP("DNALTOCSEKILI") )
+		CloudyWeatherCheat();
+
+	// "ILOVESCOTLAND"
+	if ( !_CHEATCMP("DNALTOCSEVOLI") )
+		RainyWeatherCheat();
+
+	// "PEASOUP"
+	if ( !_CHEATCMP("PUOSAEP") )
+		FoggyWeatherCheat();
+
+	// "MADWEATHER"
+	if ( !_CHEATCMP("REHTAEWDAM") )
+		FastWeatherCheat();
+}
+
 void CPad::AddToPCCheatString(char c)
 {
 	for ( int32 i = ARRAY_SIZE(KeyBoardCheatString) - 2; i >= 0; i-- )
@@ -542,25 +566,7 @@ void CPad::AddToPCCheatString(char c)
 		ArmourCheat();
 #endif
 
-	// "SKINCANCERFORME"
-	if ( !_CHEATCMP("EMROFRECNACNIKS") )
-		SunnyWeatherCheat();
-
-	// "ILIKESCOTLAND"
-	if ( !_CHEATCMP("DNALTOCSEKILI") )
-		CloudyWeatherCheat();
-
-	// "ILOVESCOTLAND"
-	if ( !_CHEATCMP("DNALTOCSEVOLI") )
-		RainyWeatherCheat();
-
-	// "PEASOUP"
-	if ( !_CHEATCMP("PUOSAEP") )
-		FoggyWeatherCheat();
-
-	// "MADWEATHER"
-	if ( !_CHEATCMP("REHTAEWDAM") )
-		FastWeatherCheat();
+	TryCheatsForWeather(KeyBoardCheatString);
 
 	// "ANICESETOFWHEELS"
 	if ( !_CHEATCMP("SLEEHWFOTESECINA") )
