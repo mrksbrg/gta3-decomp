@@ -353,6 +353,39 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 	}
 }
 
+static void
+SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
+{
+	int i, n;
+	CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
+	CVector pos1, pos2, dir;
+
+	if(exhaustPos != CVector(0.0f, 0.0f, 0.0f)){
+		dir.z = 0.0f;
+		FindDirectionOfSmoke(car, fwdSpeed, dir);
+
+
+		bool dblExhaust = false;
+		pos1 = car->GetMatrix() * exhaustPos;
+		if(car->pHandling->Flags & HANDLING_DBL_EXHAUST){
+			dblExhaust = true;
+			pos2 = exhaustPos;
+			pos2.x = -pos2.x;
+			pos2 = car->GetMatrix() * pos2;
+		}
+
+		n = 4.0f*car->m_fGasPedal;
+		if(dblExhaust)
+			for(i = 0; i <= n; i++){
+				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
+			}
+		else
+			for(i = 0; i <= n; i++)
+				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+	}
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -423,33 +456,7 @@ CAutomobile::PreRender(void)
 
 	// Exhaust smoke
 	if(bEngineOn && fwdSpeed < 90.0f){
-		CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
-		CVector pos1, pos2, dir;
-
-		if(exhaustPos != CVector(0.0f, 0.0f, 0.0f)){
-			dir.z = 0.0f;
-			FindDirectionOfSmoke(this, fwdSpeed, dir);
-
-
-			bool dblExhaust = false;
-			pos1 = GetMatrix() * exhaustPos;
-			if(pHandling->Flags & HANDLING_DBL_EXHAUST){
-				dblExhaust = true;
-				pos2 = exhaustPos;
-				pos2.x = -pos2.x;
-				pos2 = GetMatrix() * pos2;
-			}
-
-			n = 4.0f*m_fGasPedal;
-			if(dblExhaust)
-				for(i = 0; i <= n; i++){
-					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
-					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
-				}
-			else
-				for(i = 0; i <= n; i++)
-					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
-		}
+		SmokeFromExhaust(this, mi, fwdSpeed);
 	}
 
 
