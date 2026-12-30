@@ -41,11 +41,10 @@
 #include "libpad.h"
 #endif
 
-#ifdef FIX_BUGS
 static bool
-IsJustPushedBelow(int16 stick, int16 &oldStick)
+RememberStick(bool pushed, int16 stick, int16 &oldStick)
 {
-	if ( stick < -15 && oldStick >= -5 )
+	if ( pushed )
 	{
 		oldStick = stick;
 		return true;
@@ -57,19 +56,17 @@ IsJustPushedBelow(int16 stick, int16 &oldStick)
 	}
 }
 
+#ifdef FIX_BUGS
+static bool
+IsJustPushedBelow(int16 stick, int16 &oldStick)
+{
+	return RememberStick(stick < -15 && oldStick >= -5, stick, oldStick);
+}
+
 static bool
 IsJustPushedAbove(int16 stick, int16 &oldStick)
 {
-	if ( stick > 15 && oldStick <= 5 )
-	{
-		oldStick = stick;
-		return true;
-	}
-	else
-	{
-		oldStick = stick;
-		return false;
-	}
+	return RememberStick(stick > 15 && oldStick <= 5, stick, oldStick);
 }
 
 // FIX: fixes from VC for the bug of double switching the controller setup
@@ -113,31 +110,13 @@ bool CPad::GetAnaloguePadRight(void)
 static bool
 IsJustPushedNegative(int16 stick, int16 &oldStick)
 {
-	if ( stick < 0 && oldStick >= 0 )
-	{
-		oldStick = stick;
-		return true;
-	}
-	else
-	{
-		oldStick = stick;
-		return false;
-	}
+	return RememberStick(stick < 0 && oldStick >= 0, stick, oldStick);
 }
 
 static bool
 IsJustPushedPositive(int16 stick, int16 &oldStick)
 {
-	if ( stick > 0 && oldStick <= 0 )
-	{
-		oldStick = stick;
-		return true;
-	}
-	else
-	{
-		oldStick = stick;
-		return false;
-	}
+	return RememberStick(stick > 0 && oldStick <= 0, stick, oldStick);
 }
 
 bool CPad::GetAnaloguePadUp(void)

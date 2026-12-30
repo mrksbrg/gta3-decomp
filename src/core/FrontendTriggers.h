@@ -269,42 +269,54 @@ TriggerSaveZone_QuitMenu(CMenuMultiChoiceTriggered *widget)
 }
 
 static void
-ShowAlreadyFormatted(void)
+SetTextOfMessage(wchar *text)
 {
 	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(TheText.Get("FES_AFO"), X(-80.0f), 0.0f, TEXT_COLOR, 0);
-	
+	MenuSaveZoneMSG_1.AddText(text, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+}
+
+static void
+AddOkToMessage(float y)
+{
 	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(5.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
-	
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(y), TriggerSaveZone_BackToMainMenu, 0, 0);
+}
+
+static void
+OpenMessage(void)
+{
 	MenuPageSaveZone_Message.ActivatePage();
 	pActiveMenuPage = &MenuPageSaveZone_Message;
+}
+
+static void
+ShowAlreadyFormatted(void)
+{
+	SetTextOfMessage(TheText.Get("FES_AFO"));
+	
+	AddOkToMessage(5.0f);
+	
+	OpenMessage();
 }
 
 static void
 ShowCardError(void)
 {
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(TheMemoryCard.GetErrorMessage(), X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	SetTextOfMessage(TheMemoryCard.GetErrorMessage());
 	
-	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	AddOkToMessage(15.0f);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
 ShowError(wchar *error)
 {
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	SetTextOfMessage(error);
 	
-	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(20.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	AddOkToMessage(20.0f);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -442,8 +454,7 @@ ShowSaved(void)
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(110.0f), 0.0f, TriggerSaveZone_QuitMenu, 0, 0);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -466,14 +477,12 @@ ShowSaveError(void)
 	
 	if ( !error ) error = TheText.Get("FES_GME"); // Error Reading Memory Card (PS2) in MEMORY CARD slot 1 please check and try again.
 	
-	MenuSaveZoneMSG_1.m_numTexts = 0;
-	MenuSaveZoneMSG_1.AddText(error, X(-80.0f), 0.0f, TEXT_COLOR, 0);
+	SetTextOfMessage(error);
 	
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(120.0f), YF(30.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -506,13 +515,19 @@ SaveToSlot(void)
 	}
 }
 
+static void
+LeaveSpecialZone(void)
+{
+	bMemoryCardSpecialZone = false;
+	bIgnoreTriangleButton = false;
+}
+
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
 	if ( widget )
 	{
-		bMemoryCardSpecialZone = false;
-		bIgnoreTriangleButton = false;
+		LeaveSpecialZone();
 		
 		if ( !MemCardAccessTriggerCaller.CanCall() )
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_DeleteSaveGame, widget);
@@ -639,22 +654,34 @@ TriggerControls_Vibrations(CMenuOnOffTriggered *widget)
 }
 
 static void
+ShowPictureInCar(int32 conf)
+{
+	if ( conf == CMenuManager::CONFIG_2 )
+		MenuPage_Controls.m_controls[0] = &MenuControls_7;
+	else
+		MenuPage_Controls.m_controls[0] = &MenuControls_4;
+}
+
+static void
+ShowPictureOnFoot(int32 conf)
+{
+	if ( conf == CMenuManager::CONFIG_2 )
+		MenuPage_Controls.m_controls[0] = &MenuControls_6;
+	else
+		MenuPage_Controls.m_controls[0] = &MenuControls_3;
+}
+
+static void
 ShowControllerPicture(int32 conf)
 {
 	int32 i = MenuControls_2.GetMenuSelection();
 	if ( i == 1 )
 	{
-		if ( conf == CMenuManager::CONFIG_2 )
-			MenuPage_Controls.m_controls[0] = &MenuControls_7;
-		else
-			MenuPage_Controls.m_controls[0] = &MenuControls_4;
+		ShowPictureInCar(conf);
 	}
 	else if ( i == 0 )
 	{
-		if ( conf == CMenuManager::CONFIG_2 )
-			MenuPage_Controls.m_controls[0] = &MenuControls_6;
-		else
-			MenuPage_Controls.m_controls[0] = &MenuControls_3;
+		ShowPictureOnFoot(conf);
 	}
 }
 
@@ -764,6 +791,12 @@ TriggerAudio_MusicVolumeAlways(CMenuSliderTriggered *widget)
 	;
 }
 
+static bool
+IsSfxVolumeLeftAtDefault(void)
+{
+	return CMenuManager::m_PrefsSfxVolume == 102 && !CPad::GetPad(0)->GetDPadLeft()&& !CPad::GetPad(0)->GetDPadRight();
+}
+
 void
 TriggerAudio_SfxVolumeAlways(CMenuSliderTriggered *widget)
 {
@@ -773,7 +806,7 @@ TriggerAudio_SfxVolumeAlways(CMenuSliderTriggered *widget)
 		
 		CMenuManager::m_PrefsSfxVolume = float(widget->GetMenuSelection()) / 100.0f * 127.0f + 0.5f;
 		
-		if ( CMenuManager::m_PrefsSfxVolume == 102 && !CPad::GetPad(0)->GetDPadLeft()&& !CPad::GetPad(0)->GetDPadRight() )
+		if ( IsSfxVolumeLeftAtDefault() )
 		{
 			if ( bTriggerTest )
 			{
@@ -842,8 +875,7 @@ TriggerSave_DeleteGameDeleteGame(CMenuMultiChoiceTriggered *widget)
 {
 	if ( widget )
 	{
-		bMemoryCardSpecialZone = false;
-		bIgnoreTriangleButton  = false;
+		LeaveSpecialZone();
 		
 		if ( !MemCardAccessTriggerCaller.CanCall() )
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_DeleteGameDeleteGame, widget);
@@ -917,13 +949,10 @@ TriggerSave_DeleteGameDeleteGameSelect(CMenuMultiChoiceTwoLinesTriggered *widget
 	}
 }
 
-void
-TriggerSave_DeleteGameSelect(CMenuMultiChoiceTriggered *widget)
-{	
-	FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
-	FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
-	
-	pMenuSave = &MenuPage_SaveDeleteGame;
+static void
+OpenPageOfSaves(CMenuPage *page)
+{
+	pMenuSave = page;
 	pMenuSave->ActivatePage();
 	
 	gErrorSampleTriggered  = false;
@@ -932,51 +961,65 @@ TriggerSave_DeleteGameSelect(CMenuMultiChoiceTriggered *widget)
 }
 
 void
+TriggerSave_DeleteGameSelect(CMenuMultiChoiceTriggered *widget)
+{	
+	FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
+	FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
+	
+	OpenPageOfSaves(&MenuPage_SaveDeleteGame);
+}
+
+static void
+LoadGameNow(void)
+{
+	// Loading data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FELD_WR"), CRGBA(200, 50, 50, 192));
+	TheMemoryCard.LoadSlotToBuffer(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
+	{
+		FrontEndMenuManager.m_bWantToRestart = true;
+		FrontEndMenuManager.AnaliseMenuContents();
+		FrontEndMenuManager.m_bMenuActive = false;
+		FrontEndMenuManager.m_bInSaveZone = false;
+		
+		CTimer::EndUserPause();
+		
+		TheMemoryCard.m_bWantToLoad = true;
+		
+		DMAudio.SetEffectsFadeVol(0);
+		DMAudio.SetMusicFadeVol(0);
+		DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+	}
+	else
+	{
+		// Load Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+		MenuSaveZoneMSG_1.m_numTexts = 0;
+		MenuSaveZoneMSG_1.AddText(TheText.Get("FES_LOE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
+		
+		MenuSaveZoneMSG_2.m_numOptions = 0;
+		MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(25.0f), TriggerSave_BackToMainMenu, 0, 0);
+		
+		pMenuSave = &MenuPageSaveZone_Message;
+		pMenuSave->ActivatePage();
+		
+		bMemoryCardSpecialZone = false;
+		bIgnoreTriangleButton = true;
+	}
+}
+
+void
 TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 {	
 	if ( widget )
 	{
-		bMemoryCardSpecialZone = false;
-		bIgnoreTriangleButton  = false;
+		LeaveSpecialZone();
 		
 		if ( !MemCardAccessTriggerCaller.CanCall() )
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_LoadGameLoadGame, widget);
 		else
 		{
-			// Loading data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-			DisplayMemoryCardAccessMsg(TheText.Get("FELD_WR"), CRGBA(200, 50, 50, 192));
-			TheMemoryCard.LoadSlotToBuffer(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
-			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				FrontEndMenuManager.AnaliseMenuContents();
-				FrontEndMenuManager.m_bMenuActive = false;
-				FrontEndMenuManager.m_bInSaveZone = false;
-				
-				CTimer::EndUserPause();
-				
-				TheMemoryCard.m_bWantToLoad = true;
-				
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-				DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
-			}
-			else
-			{
-				// Load Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FES_LOE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(25.0f), TriggerSave_BackToMainMenu, 0, 0);
-				
-				pMenuSave = &MenuPageSaveZone_Message;
-				pMenuSave->ActivatePage();
-				
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton = true;
-			}
+			LoadGameNow();
 		}
 	}
 }
@@ -1036,12 +1079,7 @@ TriggerSave_LoadGameSelect(CMenuMultiChoiceTriggered *widget)
 	FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
 	FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
 	
-	pMenuSave = &MenuPage_SaveLoadGame;
-	pMenuSave->ActivatePage();
-	
-	gErrorSampleTriggered  = false;
-	bMemoryCardSpecialZone = true;
-	bIgnoreTriangleButton  = true;
+	OpenPageOfSaves(&MenuPage_SaveLoadGame);
 }
 
 void
@@ -1176,6 +1214,21 @@ void InitialiseTextsInMenuControllerInCar(CMenuPictureAndText *widget, CMenuMana
 	}
 }
 
+static void
+AddTextsOnFootOfRightSide(CMenuPictureAndText *widget)
+{
+	widget->AddText(TheText.Get("FEC_PAU"),  X(130.0f),  Y(128.0f), PAD_TEXT_COLOR, false); // 146.285721f
+	widget->AddText(TheText.Get("FEC_CWR"),  X(184.0f),  Y(-14.0f), PAD_TEXT_COLOR, false); // -16.0f
+	widget->AddText(TheText.Get("FEC_TAR"),  X(238.0f),  Y(25.0f),  PAD_TEXT_COLOR, false); // 28.571430f
+	widget->AddText(TheText.Get("FEC_JUM"),  X(144.0f),  Y(18.0f),  PAD_TEXT_COLOR, true);  // 20.571430f
+	widget->AddText(TheText.Get("FEC_ENV"),  X(238.0f),  Y(52.0f),  PAD_TEXT_COLOR, false); // 59.428574f
+	widget->AddText(TheText.Get("FEC_ATT"),  X(238.0f),  Y(65.0f),  PAD_TEXT_COLOR, false); // 74.285721f
+	widget->AddText(TheText.Get("FEC_RUN"),  X(238.0f),  Y(78.0f),  PAD_TEXT_COLOR, false); // 89.142860f
+	widget->AddText(TheText.Get("FEC_FPC"),  X(238.0f),  Y(94.0f),  PAD_TEXT_COLOR, false); // 107.428574f
+	widget->AddText(TheText.Get("FEC_LB3"),  X(238.0f),  Y(109.0f), PAD_TEXT_COLOR, false); // 124.571434f
+	widget->AddText(TheText.Get("FEC_R3"),   X(238.0f),  Y(122.0f), PAD_TEXT_COLOR, false); // 139.428574f
+}
+
 void InitialiseTextsInMenuControllerOnFoot(CMenuPictureAndText *widget, CMenuManager::CONTRCONFIG cont)
 {
 	if ( widget )
@@ -1192,16 +1245,7 @@ void InitialiseTextsInMenuControllerOnFoot(CMenuPictureAndText *widget, CMenuMan
 				widget->AddText(TheText.Get("FEC_MOV"),  X(-4.0f),   Y(65.0f),  PAD_TEXT_COLOR, true);  // 74.285721f
 				widget->AddText(TheText.Get("FEC_MOV"),  X(-4.0f),   Y(97.0f),  PAD_TEXT_COLOR, true);  // 110.857147f
 				widget->AddText(TheText.Get("FEC_CAM"),  X(103.0f),  Y(141.0f), PAD_TEXT_COLOR, false); // 161.142868f
-				widget->AddText(TheText.Get("FEC_PAU"),  X(130.0f),  Y(128.0f), PAD_TEXT_COLOR, false); // 146.285721f
-				widget->AddText(TheText.Get("FEC_CWR"),  X(184.0f),  Y(-14.0f), PAD_TEXT_COLOR, false); // -16.0f
-				widget->AddText(TheText.Get("FEC_TAR"),  X(238.0f),  Y(25.0f),  PAD_TEXT_COLOR, false); // 28.571430f
-				widget->AddText(TheText.Get("FEC_JUM"),  X(144.0f),  Y(18.0f),  PAD_TEXT_COLOR, true);  // 20.571430f
-				widget->AddText(TheText.Get("FEC_ENV"),  X(238.0f),  Y(52.0f),  PAD_TEXT_COLOR, false); // 59.428574f
-				widget->AddText(TheText.Get("FEC_ATT"),  X(238.0f),  Y(65.0f),  PAD_TEXT_COLOR, false); // 74.285721f
-				widget->AddText(TheText.Get("FEC_RUN"),  X(238.0f),  Y(78.0f),  PAD_TEXT_COLOR, false); // 89.142860f
-				widget->AddText(TheText.Get("FEC_FPC"),  X(238.0f),  Y(94.0f),  PAD_TEXT_COLOR, false); // 107.428574f
-				widget->AddText(TheText.Get("FEC_LB3"),  X(238.0f),  Y(109.0f), PAD_TEXT_COLOR, false); // 124.571434f
-				widget->AddText(TheText.Get("FEC_R3"),   X(238.0f),  Y(122.0f), PAD_TEXT_COLOR, false); // 139.428574f
+				AddTextsOnFootOfRightSide(widget);
 				
 				break;
 			}
@@ -1213,16 +1257,7 @@ void InitialiseTextsInMenuControllerOnFoot(CMenuPictureAndText *widget, CMenuMan
 				widget->AddText(TheText.Get("FEC_CAM"),  X(-4.0f),   Y(65.0f),  PAD_TEXT_COLOR, true);  // 74.285721f
 				widget->AddText(TheText.Get("FEC_MOV"),  X(-4.0f),   Y(97.0f),  PAD_TEXT_COLOR, true);  // 110.857147f
 				widget->AddText(TheText.Get("FEC_NA"),   X(103.0f),  Y(141.0f), PAD_TEXT_COLOR, false); // 161.142868f
-				widget->AddText(TheText.Get("FEC_PAU"),  X(130.0f),  Y(128.0f), PAD_TEXT_COLOR, false); // 146.285721f
-				widget->AddText(TheText.Get("FEC_CWR"),  X(184.0f),  Y(-14.0f), PAD_TEXT_COLOR, false); // -16.0f
-				widget->AddText(TheText.Get("FEC_TAR"),  X(238.0f),  Y(25.0f),  PAD_TEXT_COLOR, false); // 28.571430f
-				widget->AddText(TheText.Get("FEC_JUM"),  X(144.0f),  Y(18.0f),  PAD_TEXT_COLOR, true);  // 20.571430f
-				widget->AddText(TheText.Get("FEC_ENV"),  X(238.0f),  Y(52.0f),  PAD_TEXT_COLOR, false); // 59.428574f
-				widget->AddText(TheText.Get("FEC_ATT"),  X(238.0f),  Y(65.0f),  PAD_TEXT_COLOR, false); // 74.285721f
-				widget->AddText(TheText.Get("FEC_RUN"),  X(238.0f),  Y(78.0f),  PAD_TEXT_COLOR, false); // 89.142860f
-				widget->AddText(TheText.Get("FEC_FPC"),  X(238.0f),  Y(94.0f),  PAD_TEXT_COLOR, false); // 107.428574f
-				widget->AddText(TheText.Get("FEC_LB3"),  X(238.0f),  Y(109.0f), PAD_TEXT_COLOR, false); // 124.571434f
-				widget->AddText(TheText.Get("FEC_R3"),   X(238.0f),  Y(122.0f), PAD_TEXT_COLOR, false); // 139.428574f
+				AddTextsOnFootOfRightSide(widget);
 				
 				break;
 			}
@@ -1327,6 +1362,22 @@ FlashHighlighted(void)
 	}
 }
 
+static void
+ReadStateOfPage(bool &bSelected, bool &bHighlignted)
+{
+	switch ( FrontEndMenuManager.m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			break;
+		case PAGESTATE_HIGHLIGHTED:
+			bHighlignted = true;
+			break;
+		case PAGESTATE_SELECTED:
+			bSelected = true;
+			break;
+	}
+}
+
 void
 SetRandomActiveTextlineColor(uint8 bText)
 {
@@ -1337,17 +1388,7 @@ SetRandomActiveTextlineColor(uint8 bText)
 		bool bSelected = false;
 		bool bHighlignted = false;
 		
-		switch ( FrontEndMenuManager.m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				break;
-			case PAGESTATE_HIGHLIGHTED:
-				bHighlignted = true;
-				break;
-			case PAGESTATE_SELECTED:
-				bSelected = true;
-				break;
-		}
+		ReadStateOfPage(bSelected, bHighlignted);
 		
 		if ( FrontEndMenuManager.m_bInSaveZone )
 			bSelected = true;

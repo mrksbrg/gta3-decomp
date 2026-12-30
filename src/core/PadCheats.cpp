@@ -455,13 +455,9 @@ void CPad::AddToCheatString(char c)
 #endif
 
 #ifdef GTA_PC_CONTROLS
-void CPad::AddToPCCheatString(char c)
+static void
+TryCheatsForFighting(const char *KeyBoardCheatString)
 {
-	for ( int32 i = ARRAY_SIZE(KeyBoardCheatString) - 2; i >= 0; i-- )
-		KeyBoardCheatString[i + 1] = KeyBoardCheatString[i];
-
-	KeyBoardCheatString[0] = c;
-
 	#define _CHEATCMP(str) strncmp(str, KeyBoardCheatString, sizeof(str)-1)
 
 	// "GUNSGUNSGUNS"
@@ -491,7 +487,13 @@ void CPad::AddToPCCheatString(char c)
 	// "BANGBANGBANG"
 	if ( !_CHEATCMP("GNABGNABGNAB") )
 		BlowUpCarsCheat();
+}
+#endif
 
+#ifdef GTA_PC_CONTROLS
+static void
+TryCheatsForPeopleAndTime(const char *KeyBoardCheatString)
+{
 	// "ILIKEDRESSINGUP"
 	if ( !_CHEATCMP("PUGNISSERDEKILI") )
 		ChangePlayerCheat();
@@ -515,6 +517,20 @@ void CPad::AddToPCCheatString(char c)
 	// "BOOOOORING"
 	if ( !_CHEATCMP("GNIROOOOOB") )
 		SlowTimeCheat();
+}
+#endif
+
+#ifdef GTA_PC_CONTROLS
+void CPad::AddToPCCheatString(char c)
+{
+	for ( int32 i = ARRAY_SIZE(KeyBoardCheatString) - 2; i >= 0; i-- )
+		KeyBoardCheatString[i + 1] = KeyBoardCheatString[i];
+
+	KeyBoardCheatString[0] = c;
+
+	TryCheatsForFighting(KeyBoardCheatString);
+
+	TryCheatsForPeopleAndTime(KeyBoardCheatString);
 
 #if GTA_VERSION < GTA3_PC_11
 	// "TURTOISE"

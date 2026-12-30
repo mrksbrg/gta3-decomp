@@ -497,270 +497,111 @@ SetKeyOrPadKey(RsKeyCodes *rs, UINT flag, RsKeyCodes extended, RsKeyCodes other)
 		*rs = other;
 }
 
-BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+struct tPlainKey
 {
-	*rs = rsNULL;
-	
+	UINT key;
+	RsKeyCodes code;
+};
+
+static const tPlainKey aPlainKeys[] = {
+	{ VK_APPS, rsAPPS },
+	{ VK_PAUSE, rsPAUSE },
+	{ VK_CAPITAL, rsCAPSLK },
+	{ VK_ESCAPE, rsESC },
+	{ VK_LWIN, rsLWIN },
+	{ VK_RWIN, rsRWIN },
+	{ VK_NUMPAD0, rsPADINS },
+	{ VK_NUMPAD1, rsPADEND },
+	{ VK_NUMPAD2, rsPADDOWN },
+	{ VK_NUMPAD3, rsPADPGDN },
+	{ VK_NUMPAD4, rsPADLEFT },
+	{ VK_NUMPAD5, rsPAD5 },
+	{ VK_NUMPAD6, rsPADRIGHT },
+	{ VK_NUMPAD7, rsPADHOME },
+	{ VK_NUMPAD8, rsPADUP },
+	{ VK_NUMPAD9, rsPADPGUP },
+	{ VK_MULTIPLY, rsTIMES },
+	{ VK_DIVIDE, rsDIVIDE },
+	{ VK_ADD, rsPLUS },
+	{ VK_SUBTRACT, rsMINUS },
+	{ VK_DECIMAL, rsPADDEL },
+	{ VK_F1, rsF1 },
+	{ VK_F2, rsF2 },
+	{ VK_F3, rsF3 },
+	{ VK_F4, rsF4 },
+	{ VK_F5, rsF5 },
+	{ VK_F6, rsF6 },
+	{ VK_F7, rsF7 },
+	{ VK_F8, rsF8 },
+	{ VK_F10, rsF10 },
+	{ VK_F11, rsF11 },
+	{ VK_F12, rsF12 },
+	{ VK_NUMLOCK, rsNUMLOCK },
+	{ VK_SCROLL, rsSCROLL },
+	{ VK_BACK, rsBACKSP },
+	{ VK_TAB, rsTAB },
+};
+
+static void
+TranslatePlainKey(RsKeyCodes *rs, UINT key)
+{
+	for ( const tPlainKey &row : aPlainKeys )
+		if ( row.key == key )
+		{
+			*rs = row.code;
+			return;
+		}
+
+	UINT vkey = MapVirtualKey(key, MAPVK_VK_TO_CHAR) & 0xFFFF;
+	if ( vkey < 255 )
+		*rs = (RsKeyCodes)vkey;
+}
+
+struct tKeyOfTwo
+{
+	UINT key;
+	RsKeyCodes extended;
+	RsKeyCodes other;
+};
+
+static const tKeyOfTwo aKeysOfTwo[] = {
+	{ VK_RETURN, rsPADENTER, rsENTER },
+	{ VK_CONTROL, rsRCTRL, rsLCTRL },
+	{ VK_MENU, rsRALT, rsLALT },
+	{ VK_PRIOR, rsPGUP, rsPADPGUP },
+	{ VK_NEXT, rsPGDN, rsPADPGDN },
+	{ VK_END, rsEND, rsPADEND },
+	{ VK_HOME, rsHOME, rsPADHOME },
+	{ VK_LEFT, rsLEFT, rsPADLEFT },
+	{ VK_UP, rsUP, rsPADUP },
+	{ VK_RIGHT, rsRIGHT, rsPADRIGHT },
+	{ VK_DOWN, rsDOWN, rsPADDOWN },
+	{ VK_INSERT, rsINS, rsPADINS },
+	{ VK_DELETE, rsDEL, rsPADDEL },
+};
+
+static void
+TranslateKeyOfTwo(RsKeyCodes *rs, UINT flag, UINT key)
+{
+	for ( const tKeyOfTwo &row : aKeysOfTwo )
+		if ( row.key == key )
+		{
+			SetKeyOrPadKey(rs, flag, row.extended, row.other);
+			return;
+		}
+
+	TranslatePlainKey(rs, key);
+}
+
+static void
+TranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+{
 	switch ( key )
 	{
 		case VK_SHIFT:
-		{
 			if ( _dwOperatingSystemVersion == OS_WIN98 )
 				*rs = rsSHIFT;
 			break;
-		}
-		
-		case VK_RETURN:
-		{
-			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
-			break;
-		}
-		
-		case VK_CONTROL:
-		{
-			SetKeyOrPadKey(rs, flag, rsRCTRL, rsLCTRL);
-			break;
-		}
-		
-		case VK_MENU:
-		{
-			SetKeyOrPadKey(rs, flag, rsRALT, rsLALT);
-			break;
-		}
-		
-		case VK_APPS:
-		{
-			*rs = rsAPPS;
-			break;
-		}
-		
-		case VK_PAUSE:
-		{
-			*rs = rsPAUSE;
-			break;
-		}
-		
-		case VK_CAPITAL:
-		{
-			*rs = rsCAPSLK;
-			break;
-		}
-		
-		case VK_ESCAPE:
-		{
-			*rs = rsESC;
-			break;
-		}
-		
-		case VK_PRIOR:
-		{
-			SetKeyOrPadKey(rs, flag, rsPGUP, rsPADPGUP);
-			break;
-		}
-		
-		case VK_NEXT:
-		{
-			SetKeyOrPadKey(rs, flag, rsPGDN, rsPADPGDN);
-			break;
-		}
-		
-		case VK_END:
-		{
-			SetKeyOrPadKey(rs, flag, rsEND, rsPADEND);
-			break;
-		}
-		
-		case VK_HOME:
-		{
-			SetKeyOrPadKey(rs, flag, rsHOME, rsPADHOME);
-			break;
-		}
-		
-		case VK_LEFT:
-		{
-			SetKeyOrPadKey(rs, flag, rsLEFT, rsPADLEFT);
-			break;
-		}
-		
-		case VK_UP:
-		{
-			SetKeyOrPadKey(rs, flag, rsUP, rsPADUP);
-			break;
-		}
-		
-		case VK_RIGHT:
-		{
-			SetKeyOrPadKey(rs, flag, rsRIGHT, rsPADRIGHT);
-			break;
-		}
-		
-		case VK_DOWN:
-		{
-			SetKeyOrPadKey(rs, flag, rsDOWN, rsPADDOWN);
-			break;
-		}
-		
-		case VK_INSERT:
-		{
-			SetKeyOrPadKey(rs, flag, rsINS, rsPADINS);
-			break;
-		}
-		
-		case VK_DELETE:
-		{
-			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
-			break;
-		}
-		
-		case VK_LWIN:
-		{
-			*rs = rsLWIN;
-			break;
-		}
-		
-		case VK_RWIN:
-		{
-			*rs = rsRWIN;
-			break;
-		}
-		
-		case VK_NUMPAD0:
-		{
-			*rs = rsPADINS;
-			break;
-		}
-		
-		case VK_NUMPAD1:
-		{
-			*rs = rsPADEND;
-			break;
-		}
-		
-		case VK_NUMPAD2:
-		{
-			*rs = rsPADDOWN;
-			break;
-		}
-		
-		case VK_NUMPAD3:
-		{
-			*rs = rsPADPGDN;
-			break;
-		}
-		
-		case VK_NUMPAD4:
-		{
-			*rs = rsPADLEFT;
-			break;
-		}
-		
-		case VK_NUMPAD5:
-		{
-			*rs = rsPAD5;
-			break;
-		}
-		
-		case VK_NUMPAD6:
-		{
-			*rs = rsPADRIGHT;
-			break;
-		}
-		
-		case VK_NUMPAD7:
-		{
-			*rs = rsPADHOME;
-			break;
-		}
-		
-		case VK_NUMPAD8:
-		{
-			*rs = rsPADUP;
-			break;
-		}
-		
-		case VK_NUMPAD9:
-		{
-			*rs = rsPADPGUP;
-			break;
-		}
-		
-		case VK_MULTIPLY:
-		{
-			*rs = rsTIMES;
-			break;
-		}
-		
-		case VK_DIVIDE:
-		{
-			*rs = rsDIVIDE;
-			break;
-		}
-		
-		case VK_ADD:
-		{
-			*rs = rsPLUS;
-			break;
-		}
-		
-		case VK_SUBTRACT:
-		{
-			*rs = rsMINUS;
-			break;
-		}
-		
-		case VK_DECIMAL:
-		{
-			*rs = rsPADDEL;
-			break;
-		}
-		
-		case VK_F1:
-		{
-			*rs = rsF1;
-			break;
-		}
-		
-		case VK_F2:
-		{
-			*rs = rsF2;
-			break;
-		}
-		
-		case VK_F3:
-		{
-			*rs = rsF3;
-			break;
-		}
-		
-		case VK_F4:
-		{
-			*rs = rsF4;
-			break;
-		}
-		
-		case VK_F5:
-		{
-			*rs = rsF5;
-			break;
-		}
-		
-		case VK_F6:
-		{
-			*rs = rsF6;
-			break;
-		}
-		
-		case VK_F7:
-		{
-			*rs = rsF7;
-			break;
-		}
-		
-		case VK_F8:
-		{
-			*rs = rsF8;
-			break;
-		}
 		
 		case VK_F9:	
 		{
@@ -768,57 +609,18 @@ BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 			break;
 		}
 		
-		case VK_F10:
-		{
-			*rs = rsF10;
-			break;
-		}
-		
-		case VK_F11:
-		{
-			*rs = rsF11;
-			break;
-		}
-		
-		case VK_F12:
-		{
-			*rs = rsF12;
-			break;
-		}
-		
-		case VK_NUMLOCK:
-		{
-			*rs = rsNUMLOCK;
-			break;
-		}
-		
-		case VK_SCROLL:
-		{
-			*rs = rsSCROLL;
-			break;
-		}
-		
-		case VK_BACK:
-		{
-			*rs = rsBACKSP;
-			break;
-		}
-		
-		case VK_TAB:
-		{
-			*rs = rsTAB;
-			break;
-		}
-		
 		default:
-		{
-			UINT vkey = MapVirtualKey(key, MAPVK_VK_TO_CHAR) & 0xFFFF;
-			if ( vkey < 255 )
-				*rs = (RsKeyCodes)vkey;
+			TranslateKeyOfTwo(rs, flag, key);
 			break;
-		}
 	}
+}
+
+BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
+{
+	*rs = rsNULL;
 	
+	TranslateKey(rs, flag, key);
+
 	return *rs != rsNULL;
 }
 

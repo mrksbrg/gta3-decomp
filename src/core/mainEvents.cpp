@@ -714,6 +714,52 @@ FindEventStatus(RwBool succeeded)
 	return succeeded ? rsEVENTPROCESSED : rsEVENTERROR;
 }
 
+static RsEventStatus
+HandleRunningEvent(RsEvent event, void *param)
+{
+	switch( event )
+	{
+		case rsCAMERASIZE:
+		{
+											
+			CameraSize(Scene.camera, (RwRect *)param,
+				SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
+			
+			return rsEVENTPROCESSED;
+		}
+
+		case rsIDLE:
+		{
+			Idle(param);
+
+			return rsEVENTPROCESSED;
+		}
+
+		case rsFRONTENDIDLE:
+		{
+#ifdef PS2_SAVE_DIALOG
+			Idle((void*)1);
+#else
+			FrontendIdle();
+#endif
+
+			return rsEVENTPROCESSED;
+		}
+
+		case rsACTIVATE:
+		{
+			param ? DMAudio.ReacquireDigitalHandle() : DMAudio.ReleaseDigitalHandle();
+
+			return rsEVENTPROCESSED;
+		}
+
+		default:
+		{
+			return rsEVENTNOTPROCESSED;
+		}
+	}
+}
+
 RsEventStatus
 AppEventHandler(RsEvent event, void *param)
 {
@@ -723,15 +769,6 @@ AppEventHandler(RsEvent event, void *param)
 		{
 			CGame::InitialiseOnceBeforeRW();
 			return FindEventStatus(RsInitialize());
-		}
-
-		case rsCAMERASIZE:
-		{
-											
-			CameraSize(Scene.camera, (RwRect *)param,
-				SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
-			
-			return rsEVENTPROCESSED;
 		}
 
 		case rsRWINITIALIZE:
@@ -765,35 +802,8 @@ AppEventHandler(RsEvent event, void *param)
 			return rsEVENTPROCESSED;
 		}
 
-		case rsIDLE:
-		{
-			Idle(param);
-
-			return rsEVENTPROCESSED;
-		}
-
-		case rsFRONTENDIDLE:
-		{
-#ifdef PS2_SAVE_DIALOG
-			Idle((void*)1);
-#else
-			FrontendIdle();
-#endif
-
-			return rsEVENTPROCESSED;
-		}
-
-		case rsACTIVATE:
-		{
-			param ? DMAudio.ReacquireDigitalHandle() : DMAudio.ReleaseDigitalHandle();
-
-			return rsEVENTPROCESSED;
-		}
-
 		default:
-		{
-			return rsEVENTNOTPROCESSED;
-		}
+			return HandleRunningEvent(event, param);
 	}
 }
 

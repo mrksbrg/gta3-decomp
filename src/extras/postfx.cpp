@@ -448,6 +448,25 @@ RenderNormalOverlay(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32
 	}
 }
 
+static void
+RenderChosenOverlay(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur)
+{
+	switch(CPostFX::EffectSwitch){
+	case CPostFX::POSTFX_OFF:
+		// no actual rendering here
+		break;
+	case CPostFX::POSTFX_SIMPLE:
+		CPostFX::RenderOverlaySimple(cam, red, green, blue, blur);
+		break;
+	case CPostFX::POSTFX_NORMAL:
+		RenderNormalOverlay(cam, red, green, blue, blur);
+		break;
+	case CPostFX::POSTFX_MOBILE:
+		CPostFX::RenderOverlayShader(cam, red, green, blue, blur);
+		break;
+	}
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -496,20 +515,8 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	if(type == MOTION_BLUR_SNIPER){
 		if(!bJustInitialised)
 			RenderOverlaySniper(cam, red, green, blue, blur);
-	}else switch(EffectSwitch){
-	case POSTFX_OFF:
-		// no actual rendering here
-		break;
-	case POSTFX_SIMPLE:
-		RenderOverlaySimple(cam, red, green, blue, blur);
-		break;
-	case POSTFX_NORMAL:
-		RenderNormalOverlay(cam, red, green, blue, blur);
-		break;
-	case POSTFX_MOBILE:
-		RenderOverlayShader(cam, red, green, blue, blur);
-		break;
-	}
+	}else
+		RenderChosenOverlay(cam, red, green, blue, blur);
 
 	// TODO? maybe we want this even without motion blur on sometimes?
 	RenderBlurAndRestoreStates(cam, bluralpha);

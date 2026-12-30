@@ -132,20 +132,20 @@ CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, 
 		PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_BREAK_L, object->GetPosition());
 
 		GeneratePanesForWindow(0,
-			CVector(minx,      miny,      minz),
+			{ CVector(minx,      miny,      minz),
 			CVector(0.0f,      0.0f,      maxz-minz),
-			CVector(maxx-minx, maxy-miny, 0.0f),
-			speed, point, 0.1f, !!object->bGlassCracked, explosion);
+			CVector(maxx-minx, maxy-miny, 0.0f) },
+			{ speed, point, 0.1f, !!object->bGlassCracked, explosion });
 	}
 	else
 	{
 		PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_BREAK_S, object->GetPosition());
 
 		GeneratePanesForWindow(1,
-			CVector(minx,      miny,      minz),
+			{ CVector(minx,      miny,      minz),
 			CVector(0.0f,      0.0f,      maxz-minz),
-			CVector(maxx-minx, maxy-miny, 0.0f),
-			speed, point, 0.1f, !!object->bGlassCracked, explosion);
+			CVector(maxx-minx, maxy-miny, 0.0f) },
+			{ speed, point, 0.1f, !!object->bGlassCracked, explosion });
 	}
 
 	object->bGlassBroken = true;

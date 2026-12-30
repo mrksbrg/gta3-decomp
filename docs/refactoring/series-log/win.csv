@@ -172,3 +172,84 @@ win-260,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026
 win-261,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-29 20:13,c795b43d11,1.52,4,2026-12-29 20:19,898c187e11,1.81,kept
 win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,2026-12-29 20:20,dc6ef026fc,9.68,1,2026-12-29 20:21,7fce7e1821,10.0,kept
 win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,3,2026-12-29 23:36,22f5d20b57,1.85,kept
+win-370,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-29 23:40,d42ea41059,3.31,6,2026-12-30 00:07,7b26b65fe9,3.11,undone
+win-372,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-30 00:32,bb19047cce,3.31,4,2026-12-30 00:54,519d622119,3.32,kept
+win-380,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 23:40,d42ea41059,2.13,8,2026-12-30 00:04,98262f63da,2.21,kept
+win-381,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 00:05,02e8dd7147,2.21,12,2026-12-30 01:48,a608d12998,2.31,kept
+win-382,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 01:49,f18cfce31a,2.31,1,2026-12-30 01:55,199c908143,2.34,kept
+win-383,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-30 01:56,c037ae1dea,2.34,1,2026-12-30 01:58,17b4b1d775,2.44,kept
+win-384,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadRightJustDown,2026-12-30 01:59,4f3aa85482,2.44,1,2026-12-30 02:01,d13e9f485f,2.5,kept
+win-385,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-30 02:01,5bfcde96d1,2.5,1,2026-12-30 02:03,e9db81c859,2.6,kept
+win-386,src/core/Frontend_PS2.cpp,function OpenMenu,2026-12-30 02:04,224de182ab,2.6,1,2026-12-30 02:06,100f452d30,2.65,kept
+win-400,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 23:40,d42ea41059,2.13,8,2026-12-30 00:02,afcf7ef0be,2.34,kept
+win-401,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseChangedLanguageSettings,2026-12-30 00:03,f6ee845183,2.34,5,2026-12-30 00:32,cd11b499ef,2.28,undone
+win-402,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenuContents,2026-12-30 00:33,06924622d6,2.34,3,2026-12-30 00:42,f6620b4f2d,2.41,kept
+win-403,src/core/Frontend_PS2.cpp,function CMenuManager::DrawMemoryCardStartUpMenus,2026-12-30 00:43,0995bb4948,2.41,5,2026-12-30 01:20,3b0aeea5a0,2.46,kept
+win-404,src/core/Frontend_PS2.cpp,function CMenuManager::DoHackingMenusAtPageBrowse,2026-12-30 01:21,b16a69b874,2.46,1,2026-12-30 01:25,838d4fa40a,2.52,kept
+win-405,src/core/Frontend_PS2.cpp,function SelectControl,2026-12-30 01:48,1ea798fe48,2.52,1,2026-12-30 01:51,bf7bcf7cd1,2.52,undone
+win-406,src/core/Frontend_PS2.cpp,function EnterPage,2026-12-30 01:52,6088cf8f10,2.52,1,2026-12-30 01:55,1013ab75ec,2.52,undone
+win-407,src/core/Frontend_PS2.cpp,function CMenuManager::FilterOutColorMarkersFromString,2026-12-30 01:55,848016791b,2.52,1,2026-12-30 01:57,618a9cb108,2.57,kept
+win-408,src/core/Frontend_PS2.cpp,function SlideIn,2026-12-30 01:58,6d607e68a5,2.57,1,2026-12-30 02:00,7a71c9ec9f,2.68,kept
+win-409,src/core/Frontend_PS2.cpp,function EnterPage,2026-12-30 02:00,5d72f14c0c,2.68,1,2026-12-30 02:02,a714c65799,2.68,undone
+win-410,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-30 02:12,0a64663047,5.77,1,2026-12-30 02:15,82206f566c,5.85,kept
+win-411,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadRightJustDown,2026-12-30 02:15,d243dd50d9,5.85,1,2026-12-30 02:18,967b2fb266,5.94,kept
+win-412,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadUpJustDown,2026-12-30 02:18,1aff7edffc,5.94,1,2026-12-30 02:21,d926de0c9d,6.03,kept
+win-413,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadDownJustDown,2026-12-30 02:22,bf52c86fc0,6.03,1,2026-12-30 02:24,347dd3d825,6.11,kept
+win-414,src/core/FrontendPs2Input.cpp,function PlaySoundOfPage,2026-12-30 02:25,e8a6f337f3,6.11,1,2026-12-30 02:27,56f0f4132e,6.21,kept
+win-415,src/core/FrontendPs2Input.cpp,function EnterPage,2026-12-30 02:28,acd406ea78,6.21,1,2026-12-30 02:30,e4ee02a9f7,6.49,kept
+win-416,src/core/FrontendPs2Input.cpp,function SelectControl,2026-12-30 02:34,c51ed2a855,6.49,1,2026-12-30 02:36,b06e35a297,6.59,kept
+win-420,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 02:13,0a64663047,5.41,0,2026-12-30 02:13,995bf4a442,5.41,undone
+win-421,src/core/Frontend_PS2.cpp,function CMenuManager::DrawMemoryCardStartUpMenus,2026-12-30 02:14,895da46a55,5.41,1,2026-12-30 02:18,232381bd44,5.62,kept
+win-422,src/core/Frontend_PS2.cpp,function SetUpControls,2026-12-30 02:18,c1b95296a6,5.62,2,2026-12-30 02:23,0cea6c9fed,5.85,kept
+win-423,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseChangedLanguageSettings,2026-12-30 02:24,b94da3b6f6,5.85,5,2026-12-30 02:35,5b45d6491c,6.79,kept
+win-424,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 02:36,1f8c057574,6.79,2,2026-12-30 02:41,7ecc5de713,7.21,kept
+win-430,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-30 02:27,928e5b5d6a,6.16,0,2026-12-30 02:27,c40facd4a1,6.16,undone
+win-431,src/save/MemoryCardFolders.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-30 02:28,d98e7f4a0f,6.16,1,2026-12-30 02:35,94db5a5207,6.33,kept
+win-440,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 02:43,465f621b8d,7.96,3,2026-12-30 02:53,d24655291a,8.24,kept
+win-441,src/save/MemoryCard.cpp,function CMemoryCard::CMemoryCard,2026-12-30 02:54,d946d498e5,7.17,1,2026-12-30 02:57,4feb7443f4,7.19,kept
+win-432,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 02:35,51c78a1e1b,8.77,2,2026-12-30 02:43,5212adb630,8.85,kept
+win-433,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-30 02:44,2496c54ead,6.33,2,2026-12-30 02:54,e94c9e1165,6.31,undone
+win-470,src/core/FrontendPs2Draw.cpp,function DrawPanelShadows,2026-12-30 04:08,a419d518bd,9.09,1,2026-12-30 04:10,1c34b9ded8,9.38,kept
+win-460,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 04:03,e4ae1456e8,8.9,1,2026-12-30 04:08,e14cd1dfc4,9.09,kept
+win-480,src/core/FrontendTriggers.h,function PrintStatLine,2026-12-30 04:14,251a589205,6.2,0,2026-12-30 04:17,4569f110a3,6.2,undone
+win-481,src/core/FrontendTriggers.h,function ShowControllerPicture,2026-12-30 04:18,90d1ff2ace,6.2,2,2026-12-30 04:20,6abe505c32,6.29,kept
+win-482,src/core/FrontendTriggers.h,function TriggerAudio_SfxVolumeAlways,2026-12-30 04:21,5390276a33,6.29,1,2026-12-30 04:23,012ea4de04,6.48,kept
+win-483,src/core/FrontendTriggers.h,function SetRandomActiveTextlineColor,2026-12-30 04:24,b937c41022,6.48,1,2026-12-30 04:25,20f8fc88d9,6.68,kept
+win-484,src/core/FrontendTriggers.h,function TriggerSave_LoadGameLoadGame,2026-12-30 04:26,f4c74c81a1,6.68,1,2026-12-30 04:28,874cb30684,6.78,kept
+win-485,src/core/FrontendTriggers.h,smell Code Duplication,2026-12-30 04:28,2c80bff0fa,6.78,5,2026-12-30 04:36,89be0ec39c,7.42,kept
+win-490,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-30 04:57,b4335135a2,7.42,1,2026-12-30 04:58,08ab9b708a,7.54,kept
+win-491,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerOnFoot,2026-12-30 04:59,9f6db4f7aa,7.54,1,2026-12-30 05:00,3d64123779,7.9,kept
+win-450,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 03:57,f1d2ab2046,7.0,1,2026-12-30 04:00,d72820194f,7.32,kept
+win-451,src/core/FrontendPs2Input.cpp,function ReadLeftAndRightHeld,2026-12-30 04:01,07ea10a9f0,7.32,2,2026-12-30 04:08,7a2c902628,7.32,undone
+win-452,src/core/FrontendPs2Buttons.cpp,function PlayMusicOnAudioControls,2026-12-30 04:08,41a0df0dc3,8.81,1,2026-12-30 04:11,aa817b99a4,9.24,kept
+win-453,src/core/FrontendPs2State.cpp,function CloseMenu,2026-12-30 04:11,f59d10210a,9.38,1,2026-12-30 04:14,3da59ef81b,9.68,kept
+win-454,src/core/Frontend_PS2.cpp,function CMenuManager::Process,2026-12-30 04:14,3c7780fc96,7.66,1,2026-12-30 04:17,fa42d1818d,7.9,kept
+win-455,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-30 04:18,e8d93f4eff,7.32,8,2026-12-30 04:43,14600d2953,7.78,kept
+win-456,src/core/FrontendPs2Input.cpp,function ReadCross,2026-12-30 04:43,587d3a21a2,7.78,1,2026-12-30 04:46,915cf91a9d,8.03,kept
+win-457,src/core/FrontendPs2State.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 04:47,c7f2580c26,9.68,1,2026-12-30 04:49,669b3ea6ef,10.0,kept
+win-458,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndSaveZone,2026-12-30 04:50,95bd3d6911,7.9,1,2026-12-30 04:53,b93d097569,8.15,kept
+win-500,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 05:07,680688d330,8.61,0,2026-12-30 05:09,74dbb257ab,8.61,undone
+win-530,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 05:11,b3a9ea8a29,8.85,6,2026-12-30 05:39,358a9fb14c,9.23,kept
+win-531,src/save/MemoryCardLoad.cpp,function CMemoryCard::LoadSavedGame,2026-12-30 05:40,9d96b90ed9,9.31,4,2026-12-30 05:55,ba60f6ee5a,9.56,kept
+win-532,src/save/MemoryCardFiles.cpp,smell Complex Method,2026-12-30 05:56,92c3052bcd,9.2,0,2026-12-30 05:59,8de2c569b0,9.2,undone
+win-533,src/save/MemoryCard.cpp,function ReadMonth,2026-12-30 06:00,8a114ebf29,8.64,1,2026-12-30 06:02,2a40d1ed5b,8.97,kept
+win-510,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenuContents,2026-12-30 05:07,d66f98bbb8,8.15,4,2026-12-30 05:18,a41f5c714e,8.72,kept
+win-520,src/core/Frontend_PS2.cpp,function ReadWarningInput,2026-12-30 05:19,6071ab6bb7,8.72,1,2026-12-30 05:28,66b8583873,8.81,kept
+win-521,src/core/FrontendPs2Icons.cpp,function DrawIconBackdrop,2026-12-30 05:29,58e2a2dd9d,9.47,0,2026-12-30 05:33,e292037deb,9.47,undone
+win-522,src/save/MemoryCardIcons.cpp,function CMemoryCard::CreateIconFiles,2026-12-30 05:34,46fcc6e2d5,9.12,0,2026-12-30 05:41,bc18eee517,9.12,undone
+win-523,src/core/FrontendPs2Buttons.cpp,function CMenuManager::ProcessDPadCrossJustDown,2026-12-30 05:42,9acc0bc722,9.24,1,2026-12-30 05:44,13488e0158,9.38,kept
+win-524,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026-12-30 05:45,92af63b29b,9.09,1,2026-12-30 05:49,3ba14aaf5d,9.38,kept
+win-540,src/core/FrontEndControlsChoice.cpp,smell Excess Number of Function Arguments,2026-12-30 06:47,ddf8e64a76,9.38,0,2026-12-30 06:48,b3c93e2a81,9.38,undone
+win-541,src/core/FrontEndControlsTwoLines.cpp,smell Excess Number of Function Arguments,2026-12-30 06:48,8485dffe8a,9.38,0,2026-12-30 06:48,5078e35cc3,9.38,undone
+win-580,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:32,ea1cb6baa1,8.2,0,2026-12-30 07:33,a78eb7e724,8.2,undone
+win-620,src/core/CamProcess.cpp,smell Complex Method,2026-12-30 07:41,c88ab0e83f,8.2,1,2026-12-30 07:43,6a880afc14,8.31,kept
+win-621,src/core/CameraTrainNodes.cpp,smell Complex Method,2026-12-30 07:46,e857ac8d6d,9.15,2,2026-12-30 07:50,5a6fec10e6,9.28,kept
+win-622,src/peds/PedInvestigateEvent.cpp,smell Complex Method,2026-12-30 07:52,27c788d18a,9.68,2,2026-12-30 07:53,b6dadb2adc,10.0,kept
+win-623,src/core/WantedReport.cpp,smell Complex Method,2026-12-30 07:57,b0031798cc,9.5,2,2026-12-30 08:00,48f00280d0,10.0,kept
+win-624,src/control/CarAIMission.cpp,smell Complex Method,2026-12-30 08:04,ada73503aa,9.18,2,2026-12-30 08:06,720e1187e8,9.63,kept
+win-640,src/skel/win/winInput.cpp,smell Complex Method,2026-12-30 08:08,163630ef28,8.04,5,2026-12-30 08:13,c1f9dae0e4,10.0,kept
+win-550,src/core/FrontEndControls.cpp,smell Excess Number of Function Arguments,2026-12-30 06:58,ddf8e64a76,8.81,0,2026-12-30 06:58,7f162d0ca6,8.81,undone
+win-590,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 07:32,8b996781d5,8.26,4,2026-12-30 07:39,554d1d444f,8.2,undone
+win-591,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 07:39,a3547339a5,6.59,0,2026-12-30 07:41,7d7ad3b1e9,6.59,undone
+win-592,src/core/PadCheats.cpp,smell Complex Method,2026-12-30 07:42,b8fc4691fd,8.46,2,2026-12-30 08:05,3699ef89bb,8.77,kept
+win-600,src/control/PickupText.cpp,smell Complex Method,2026-12-30 08:05,afd659e662,8.27,0,2026-12-30 08:07,3292af2ad3,8.27,undone

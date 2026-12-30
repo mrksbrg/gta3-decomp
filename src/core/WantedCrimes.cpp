@@ -10,6 +10,7 @@
 #include "CopPed.h"
 #include "Wanted.h"
 #include "General.h"
+#include "ValueTable.h"
 
 void
 CWanted::RegisterCrime(eCrimeType type, const CVector &coors, uint32 id, bool policeDoesntCare)
@@ -36,26 +37,25 @@ CWanted::ClearQdCrimes()
 }
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static const ValueRow<eCrimeType, bool> CrimesToReportOnPhone[] = {
+	{ CRIME_POSSESSION_GUN, true },
+	{ CRIME_HIT_PED, true },
+	{ CRIME_HIT_COP, true },
+	{ CRIME_SHOOT_PED, true },
+	{ CRIME_SHOOT_COP, true },
+	{ CRIME_STEAL_CAR, true },
+	{ CRIME_RECKLESS_DRIVING, true },
+	{ CRIME_RUNOVER_PED, true },
+	{ CRIME_RUNOVER_COP, true },
+	{ CRIME_PED_BURNED, true },
+	{ CRIME_COP_BURNED, true },
+	{ CRIME_VEHICLE_BURNED, true },
+};
+
 bool
 CrimeShouldBeReportedOnPhone(eCrimeType crime)
 {
-	switch (crime) {
-		case CRIME_POSSESSION_GUN:
-		case CRIME_HIT_PED:
-		case CRIME_HIT_COP:
-		case CRIME_SHOOT_PED:
-		case CRIME_SHOOT_COP:
-		case CRIME_STEAL_CAR:
-		case CRIME_RECKLESS_DRIVING:
-		case CRIME_RUNOVER_PED:
-		case CRIME_RUNOVER_COP:
-		case CRIME_PED_BURNED:
-		case CRIME_COP_BURNED:
-		case CRIME_VEHICLE_BURNED:
-			return true;
-		default:
-			return false;
-	}
+	return FindValue<eCrimeType, bool>(CrimesToReportOnPhone, crime, false);
 }
 #endif
 
