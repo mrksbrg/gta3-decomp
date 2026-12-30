@@ -501,4 +501,4 @@ mac-499,src/weapons/WeaponInfo.cpp,smell Large Method,2026-12-30 21:23,15cd3c660
 mac-500,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:24,a5ac1594a4,9.52,0,2026-12-30 21:24,e53ca7db31,9.52,undone
 mac-501,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:25,b58e076e2e,9.53,1,2026-12-30 21:26,efa4a2549b,9.84,kept
 mac-502,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 21:26,944ba76252,9.04,0,2026-12-30 21:27,f06bc202eb,9.04,undone
-mac-503,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:27,9e6e23f656,9.68,,,,,open
+mac-503,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-30 21:27,9e6e23f656,9.68,2,2026-12-30 21:29,ad601fe7fc,9.68,undone
