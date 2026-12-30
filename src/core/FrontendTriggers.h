@@ -386,17 +386,6 @@ FormatCardNow(void)
 	}
 }
 
-static void
-FormatCardWhenPossible(CMenuMultiChoiceTriggered *widget)
-{
-	if ( !MemCardAccessTriggerCaller.CanCall() )
-		MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
-	else
-	{
-		FormatCardNow();
-	}
-}
-
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
@@ -414,7 +403,12 @@ TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 		}
 		else
 		{
-			FormatCardWhenPossible(widget);
+			if ( !MemCardAccessTriggerCaller.CanCall() )
+				MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
+			else
+			{
+				FormatCardNow();
+			}
 		}
 	}
 }
