@@ -257,25 +257,31 @@ FadeVehicleName(float &fVehicleAlpha)
 	}
 }
 
+static void
+ShowVehicleName(void)
+{
+	float fVehicleAlpha = 0.0f;
+
+	FadeVehicleName(fVehicleAlpha);
+
+#ifndef HUD_ENHANCEMENTS
+	if (!CHud::m_Message[0])
+#else
+	if (!CHud::m_Message[0] && !CHud::m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
+#endif
+	{
+		PrintVehicleName(fVehicleAlpha);
+	}
+}
+
 void
 DrawVehicleName(void)
 {
 	if (CHud::m_pVehicleName) {
-		float fVehicleAlpha = 0.0f;
-
 		StartNewVehicleName();
 
 		if (CHud::m_VehicleState) {
-			FadeVehicleName(fVehicleAlpha);
-
-#ifndef HUD_ENHANCEMENTS
-			if (!CHud::m_Message[0])
-#else
-			if (!CHud::m_Message[0] && !CHud::m_BigMessage[2][0]) // Hide vehicle name if wasted/busted text is displaying
-#endif
-			{
-				PrintVehicleName(fVehicleAlpha);
-			}
+			ShowVehicleName();
 		}
 	}
 	else {
