@@ -223,6 +223,58 @@ QuitOnQuitEvent(RsEvent event)
 	}
 }
 
+static RsEventStatus
+HandleEventByDefault(RsEvent event, void *param, RsEventStatus es)
+{
+	RsEventStatus       result;
+
+	switch (event)
+	{
+		case rsSELECTDEVICE:
+			result = StatusOfResult(RsSelectDevice());
+			break;
+
+		case rsCOMMANDLINE:
+			result = StatusOfResult(rsCommandLine((RwChar *) param));
+			break;
+		case rsPREINITCOMMANDLINE:
+			result = StatusOfResult(rsPreInitCommandLine((RwChar *) param));
+			break;
+		case rsINITDEBUG:
+			result = StatusOfResult(RsSetDebug());
+			break;
+
+		case rsREGISTERIMAGELOADER:
+			result = StatusOfResult(RsRegisterImageLoader());
+			break;
+
+		case rsRWTERMINATE:
+			RsRwTerminate();
+			result = (rsEVENTPROCESSED);
+			break;
+
+		case rsRWINITIALIZE:
+			result = StatusOfResult(RsRwInitialize(param));
+			break;
+
+		case rsTERMINATE:
+			RsTerminate();
+			result = (rsEVENTPROCESSED);
+			break;
+
+		case rsINITIALIZE:
+			result = StatusOfResult(RsInitialize());
+			break;
+
+		default:
+			result = (es);
+			break;
+
+	}
+
+	return result;
+}
+
 RsEventStatus
 RsEventHandler(RsEvent event, void *param)
 {
@@ -242,49 +294,7 @@ RsEventHandler(RsEvent event, void *param)
 
 	if (es == rsEVENTNOTPROCESSED)
 	{
-		switch (event)
-		{
-			case rsSELECTDEVICE:
-				result = StatusOfResult(RsSelectDevice());
-				break;
-
-			case rsCOMMANDLINE:
-				result = StatusOfResult(rsCommandLine((RwChar *) param));
-				break;
-			case rsPREINITCOMMANDLINE:
-				result = StatusOfResult(rsPreInitCommandLine((RwChar *) param));
-				break;
-			case rsINITDEBUG:
-				result = StatusOfResult(RsSetDebug());
-				break;
-
-			case rsREGISTERIMAGELOADER:
-				result = StatusOfResult(RsRegisterImageLoader());
-				break;
-
-			case rsRWTERMINATE:
-				RsRwTerminate();
-				result = (rsEVENTPROCESSED);
-				break;
-
-			case rsRWINITIALIZE:
-				result = StatusOfResult(RsRwInitialize(param));
-				break;
-
-			case rsTERMINATE:
-				RsTerminate();
-				result = (rsEVENTPROCESSED);
-				break;
-
-			case rsINITIALIZE:
-				result = StatusOfResult(RsInitialize());
-				break;
-
-			default:
-				result = (es);
-				break;
-
-		}
+		result = HandleEventByDefault(event, param, es);
 	}
 	else
 	{
