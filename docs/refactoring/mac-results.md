@@ -1,3 +1,56 @@
+**NEW FILES FOR YOU: ALL OF `src/vehicles`, `src/weapons`, `src/objects` AND `src/control/CarCtrl*`** (2026-12-30 18:25), with everything that is split from them; `backlog.csv` says so. Lane lap1 lends them; it has no step in any of them. **Not yours:** `CarDoorAnim.cpp` and what is split from it, `src/collision`, `src/peds`, `Frontend*` and the menus.
+
+1. Merge `origin/master` (9cd954663) first; the scores below are from there.
+2. Take `tools/` from `campaign/win-01`. The checks that are new since these files were last tried may take what was refused before: V and R with an `#if` inside or with a field of another object, L with several loops, F, and moved returns.
+3. **Leave these calls as they are** until they come in with a merge: `StoreStaticShadow`; `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered` and `SetVertices` are free again.
+4. Lane lap1 adds one declaration to `Automobile.h` for `CarDoorAnim.cpp`. If that gives a conflict, keep both lines.
+5. A step in `CWeapon::FireInstantHit` (`target`) and in `CCarGenerator::DoInternalProcessing` (`pCar`) needs identical code, so leave these two alone.
+
+| File | Score | What holds it back | Ideas, and what was tried |
+|---|---|---|---|
+| `weapons/WeaponInstantHit.cpp` | 8.05 | bumpy `FireInstantHit` 6, complex `FireInstantHit` 25, large `FireInstantHit` 218, arguments | Tried before: steps on `FireInstantHit`; its variable `target` may be read before it is set: steps there need identical code. The known bug there stays |
+| `vehicles/CarBuoyancy.cpp` | 8.25 | bumpy `ProcessBuoyancy` 3, nested `ProcessBuoyancy` 6, whole file complex, complex | Tried before: steps on `ProcessBuoyancy` |
+| `vehicles/CarPreRender.cpp` | 8.76 | bumpy `PreRender` 4, bumpy `SmokeFromExhaust` 3, whole file complex, complex `PreRender` 25, complex `ShowSiren` 13 | New idea, scored on paper only, 8.76 to 8.99: X in `ShowSirenOrSign`, the taxi cases in a switch of their own. Refused before: the rain on the roof. Tried before: six extractions, two more on 30 December |
+| `objects/ObjectDamage.cpp` | 8.91 | bumpy `ObjectDamage` 3, complex `ObjectDamage` 21, condition `ObjectDamage`, large `ObjectDamage` | Tried before: steps on `ObjectDamage` |
+| `vehicles/CarBodywork.cpp` | 9.10 | complex `DamageHitPiece` 22, plain numbers | Tables make the score fall here. Tried before: a table for the four doors and a switch of its own for the wings. New idea, only scored: X for the four wings, then `impulse` and `impulseMult` in one struct in seven functions, 9 steps, 9.10 to 9.17; 29 of 55 arguments are plain numbers |
+| `vehicles/Transmission.cpp` | 9.16 | bumpy `CalculateDriveAcceleration` 3, complex `CalculateDriveAcceleration` 14, arguments `CalculateDriveAcceleration` | E makes the score fall here. Tried before: steps on `CalculateDriveAcceleration` |
+| `weapons/BulletSniper.cpp` | 9.16 | bumpy `TestForSniperBullet` 3, complex `TestForSniperBullet` 14, arguments `TestForSniperBullet` 6 | Tried before: steps on `TestForSniperBullet` |
+| `weapons/ExplosionAdd.cpp` | 9.22 | complex `AddExplosion` 14, large `AddExplosion` 86, arguments `AddExplosion` 5 | Tried before: steps on `AddExplosion` |
+| `vehicles/CarInput.cpp` | 9.36 |  | its code that is never compiled stays; the owner has not approved taking it out |
+| `vehicles/Cranes.cpp` | 9.38 | arguments `ActivateCrane` 12, plain numbers | Tried before: 28 of 42 arguments are plain numbers |
+| `vehicles/VehiclePhysics.cpp` | 9.38 | arguments `ProcessWheel` 12, arguments `ProcessBikeWheel` 13, plain numbers | Tried before: 29 of 60 arguments are plain numbers |
+| `weapons/WeaponFire.cpp` | 9.39 |  | Tried before: three extractions, without gain |
+| `control/CarCtrlSteerMission.cpp` | 9.44 | complex `SteerAICarWithPhysics_OnlyMission` 20 | New idea, scored on paper only, 9.44 to 10, `SteerAICarWithPhysics_OnlyMission`: L for the seven path missions; X for the three against another car; X for the three against the player and the two "straight to a point". Tried before: splitting the switch (X), by three groups of cases |
+| `vehicles/VehicleInflictDamage.cpp` | 9.44 | complex `IsProofAgainst` 23 | New idea, scored on paper only, 9.44 to 10: L in `IsProofAgainstBullets` (eight weapons), then G in `IsProofAgainst`. Tried before: steps on `IsProofAgainst` |
+| `control/CarCtrlSpawnClasses.cpp` | 9.47 | complex `SetUpCarOfClass` 19 | New idea, scored on paper only, 9.47 to 10: L in `SetUpCarOfClass`, 16 classes that call `SetUpCruisingCar`; COPS stays in the switch. Tried before: steps on `SetUpCarOfClass` |
+| `control/CarCtrlSpawn.cpp` | 9.52 |  | lane win's last two steps are in |
+| `vehicles/CarGenProcess.cpp` | 9.53 | bumpy `DoInternalProcessing` 3, complex `DoInternalProcessing` 11 | Tried before: `DoInternalProcessing` has a variable (`pCar`) that may be read before it is set: steps there need identical code |
+| `vehicles/CarHeadlights.cpp` | 9.53 | bumpy `ShowHeadLightsFromAhead` 3, complex `ShowHeadLightsFromAhead` 9 | New idea, scored on paper only, 9.53 to 9.84: V in `ShowHeadLightsFromAhead`, a struct {intensity, size, angle}; it touches no shadow call. Tried before: merging the pairs left/right |
+| `vehicles/CarHydraulics.cpp` | 9.53 | bumpy `HydraulicControl` 6, complex `HydraulicControl` 14, large `HydraulicControl` 93 | Tried before: one extraction |
+| `weapons/ProjectileAdd.cpp` | 9.57 | complex `AddProjectile` 10, large `AddProjectile` 77 | Tried before: steps on `AddProjectile` |
+| `weapons/WeaponInfo.cpp` | 9.58 | large `LoadWeaponData` 75 | Tried before: steps on `LoadWeaponData` |
+| `control/CarCtrlSteerPhysics.cpp` | 9.66 | complex `SteerAICarWithPhysics` 12 | New idea, scored on paper only, 9.66 to 10: L in `SteerAICarWithPhysics`, a table {action, swerve, function} for the five TEMPACT handbrake and turn actions; then E, that loop as a function that returns bool. Tried before: steps on `SteerAICarWithPhysics` |
+| `weapons/ExplosionUpdate.cpp` | 9.66 | complex `DoEffectsOfType` 12 | Tried before: splitting the switch (X) |
+| `control/CarCtrlChooseModel.cpp` | 9.68 | complex `ChooseCarModel` 9 | Tried before: steps on `ChooseCarModel` |
+| `control/CarCtrlPath.cpp` | 9.68 | condition `PickNextNodeRandomly` | Tried before: steps on `PickNextNodeRandomly` |
+| `control/CarCtrlSteerPedals.cpp` | 9.68 | plain numbers | Tried before: 11 of 16 arguments are plain numbers |
+| `control/CarCtrlWeaveAngle.cpp` | 9.68 | plain numbers | Tried before: 22 of 37 arguments are plain numbers |
+| `objects/ParticleObjectAdd.cpp` | 9.68 |  | nothing yet |
+| `vehicles/Boat.cpp` | 9.68 | arguments `SprayParticles` 5 | Tried before: steps on `SprayParticles` |
+| `vehicles/CarGen.cpp` | 9.68 | arguments `Setup` 12, arguments `CreateCarGenerator` 12 | nothing yet |
+| `vehicles/CarRender.cpp` | 9.68 | complex `AddWheelDirtAndWater` 10 | Tried before: two extractions |
+| `vehicles/CarSuspension.cpp` | 9.68 | plain numbers | Tried before: 32 of 72 arguments are plain numbers |
+| `vehicles/CraneMove.cpp` | 9.68 | plain numbers | Tried before: 21 of 27 arguments are plain numbers |
+| `vehicles/HandlingMgr.cpp` | 9.68 | whole file complex, complex `SetHandlingField` 34 | Tried before: steps on `SetHandlingField` |
+| `vehicles/HeliUpdate.cpp` | 9.68 | plain numbers | Tried before: 11 of 21 arguments are plain numbers |
+| `weapons/ProjectileInfo.cpp` | 9.68 | plain numbers | Tried before: 13 of 27 arguments are plain numbers |
+| `weapons/Weapon.cpp` | 9.68 | arguments `ProcessLineOfSight` 13 | nothing yet |
+| `weapons/WeaponImpact.cpp` | 9.68 | arguments `DoBulletImpact` 6 | Tried before: steps on `DoBulletImpact` |
+| `weapons/WeaponMelee.cpp` | 9.68 | complex `FireMelee` 10 | Tried before: steps on `FireMelee` |
+| `weapons/WeaponProjectile.cpp` | 9.68 | arguments `Find3rdPersonCamTargetVectorFromCachedVectors` 7 | nothing yet |
+| `weapons/WeaponSpread.cpp` | 9.68 | arguments `Find3rdPersonCamTargetVectorFromCachedVectors` 7, arguments `AimUpOrDown` 5, arguments `SpreadShot` | Tried before: steps on the long argument lists |
+| `vehicles/CarLights.cpp` | 9.84 | bumpy `ShowTailLightsFromBehind` 4, complex `ShowTailLightsFromBehind` 10 | V makes the score fall here. Tried before: merging the pairs left/right |
+
 **`master` HAS ROUNDS 78 AND 79** (2026-12-30 18:12, 9cd954663, pull request 52). Merge `origin/master` before your next steps. Your batch up to dda519ba7 is in round 80; all its steps that are not proven were read, and no fault was found.
 
 **One repair in `ControllerSettingOrder.cpp`** (4218332fa): after 56137ebc0 the file did not compile with `GTA_PC_CONTROLS` off, because the new struct stood outside the `#ifdef` of its function. **If you add a struct or a table for a function that stands under an `#ifdef`, put it under the same `#ifdef`.**
@@ -30,8 +83,6 @@ Every `tools/` test passes (891 of 891).
 2. **Recipe L with pointers to members, for `SetNamedKey`:** it needs none. A row may hold `&CPad::TempKeyState.ESC`, and the loop sets `*row.state = value`.
 3. **The empty statement in `rowtable.py`** is repaired: `GetRadarTraceColour` as a table is accepted.
 4. **Recipe X with a value that a call gives:** go on in two steps, E and then X.
-
-**`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
 
 **ALL NINE WIDER CHECKS ARE ON** (2026-12-30 16:12, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"): a declaration of an existing function in a split, a copy of a `const T &` in Recipe A, `T const &`, a field of another object as a value in Recipe V, a struct with an `#if` inside in Recipes V and R, and a function that was written anew in a split-off file. Take `tools/` from `campaign/win-01`. **One check is stricter now:** a new function has to take a number as the type that it had, or `logic.py` refuses (`numbertypes.py`). Every `tools/` test passes (877).
 
@@ -274,7 +325,6 @@ Every `tools/` test passes (891 of 891).
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
 - **First:** on `campaign/mac-05`, merge `campaign/win-79` (round 79 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
-- **First:** on `campaign/mac-05`, merge `campaign/win-77` (round 77 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
