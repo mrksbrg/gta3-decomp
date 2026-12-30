@@ -326,4 +326,4 @@ lap1-320,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 2
 lap1-321,src/core/GameTidyModels.cpp,function MoveRwObjectMemory,2026-12-30 22:03,ef1b3a1a53,8.71,2,2026-12-30 22:05,2f79de645f,8.84,kept
 lap1-322,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 22:06,03cbcff1ce,8.83,2,2026-12-30 22:10,5cf4a85b12,9.04,kept
 lap1-323,src/core/FrontendButtons.cpp,function MoveUpOrDown,2026-12-30 22:11,0bc2594731,9.04,2,2026-12-30 22:13,7ebed80f9e,9.33,kept
-lap1-324,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:15,8c1525ff00,8.61,,,,,open
+lap1-324,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:15,8c1525ff00,8.61,0,2026-12-30 22:18,6366d6078e,8.61,undone
