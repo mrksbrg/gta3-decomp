@@ -31,7 +31,7 @@ G014d,src/renderer/ShadowsStatic.cpp,lap2,2,1.84,335,0.91
 G015,src/renderer/Particle.cpp,lap2,2,2.02,1902,0.85
 G015a,src/renderer/ParticleAdd.cpp,lap2,2,2.02,414,0.85
 G015b,src/renderer/ParticleRender.cpp,lap2,2,2.02,390,0.85
-G015c,src/renderer/ParticleUpdate.cpp,win,2,2.02,494,0.85
+G015c,src/renderer/ParticleUpdate.cpp,lap2,2,2.02,494,0.85
 G016,src/renderer/WaterLevel.cpp,lap2,2,2.06,1554,0.78
 G017,src/renderer/Renderer.cpp,lap2,2,2.20,1845,0.68
 G018,src/audio/MusicManager.cpp,mac,2,2.39,1054,0.67
@@ -103,7 +103,7 @@ G070,src/animation/RpAnimBlend.cpp,lap2,2,8.81,469,0.85
 G071,src/modelinfo/PedModelInfo.cpp,win,2,8.81,380,0.64
 G072,src/rw/ClumpRead.cpp,win,2,8.81,224,0.63
 G073,src/animation/AnimBlendAssocGroup.cpp,lap2,2,8.93,174,0.93
-G074,src/collision/TempColModels.cpp,win,2,9.02,297,1.00
+G074,src/collision/TempColModels.cpp,lap1,2,9.02,297,1.00
 G075,src/core/User.cpp,win,2,9.09,127,0.90
 G076,src/extras/debugmenu.h,win,2,9.09,207,0.67
 G077,src/vehicles/DamageManager.cpp,lap1,2,9.09,229,0.84
@@ -152,7 +152,7 @@ G114,src/vehicles/Vehicle.cpp,lap1,3,2.67,1385,0.54
 G115,src/control/Script.cpp,mac,3,2.77,3016,0.34
 G116,src/control/Pickups.cpp,lap2,3,2.80,1584,0.31
 G117,src/audio/PolRadio.cpp,mac,3,3.54,805,0.58
-G117a,src/audio/PolRadioChannel.cpp,win,3,3.54,230,0.58
+G117a,src/audio/PolRadioChannel.cpp,mac,3,3.54,230,0.58
 G117b,src/audio/PolRadioSuspect.cpp,mac,3,3.54,324,0.58
 G118,src/vehicles/Heli.cpp,lap1,3,3.56,1070,0.45
 G118a,src/vehicles/HeliRender.cpp,lap1,3,3.56,262,0.45
@@ -255,7 +255,7 @@ G186,src/collision/ColPoint.h,lap1,4,9.68,37,0.13
 G187,src/control/Remote.cpp,mac,4,9.68,58,0.00
 G188,src/math/VuVector.cpp,lap2,4,9.68,136,0.00
 G189,src/renderer/Lines.cpp,lap2,4,9.68,74,0.00
-G190,src/audio/sampman_miles.cpp,win,5,2.18,2490,
+G190,src/audio/sampman_miles.cpp,lap2,5,2.18,2490,
 G191,src/skel/glfw/glfw.cpp,mac,5,2.36,2572,
 G192,src/extras/custompipes_gl.cpp,mac,5,8.81,742,
 G193,src/core/CdStream_posix.cpp,mac,5,8.99,605,
@@ -275,7 +275,7 @@ G006c,src/core/WorldFind.cpp,lap2,2,1.03,300,0.66
 G006d,src/core/WorldLineOfSight.cpp,lap2,2,1.03,241,0.66
 G006f,src/core/WorldFindInCube.cpp,lap2,2,1.03,263,0.66
 G006g,src/core/WorldTestSphere.cpp,lap2,2,1.03,193,0.66
-G006h,src/core/WorldLineOfSightClear.cpp,win,2,1.03,210,0.66
+G006h,src/core/WorldLineOfSightClear.cpp,lap2,2,1.03,210,0.66
 G006i,src/core/WorldVerticalLine.cpp,lap2,2,1.03,109,0.66
 G007h,src/vehicles/CarBuoyancy.cpp,lap1,2,1.07,205,0.68
 G007m,src/vehicles/CarDoorAnim.cpp,lap1,2,1.07,173,0.68
@@ -329,7 +329,7 @@ G105f,src/weapons/WeaponSpread.cpp,lap1,3,1.28,488,0.39
 G105g,src/weapons/WeaponProjectile.cpp,lap1,3,1.28,216,0.39
 G108c,src/core/PadCheats.cpp,mac,3,2.26,660,0.42
 G108f,src/core/PadRead.cpp,mac,3,2.26,591,0.42
-G120a,src/objects/ParticleObjectAdd.cpp,win,3,4.14,283,0.40
+G120a,src/objects/ParticleObjectAdd.cpp,lap1,3,4.14,283,0.40
 G124b,src/weapons/ExplosionAdd.cpp,lap1,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,lap1,3,6.33,76,0.46
 G128a,src/objects/ObjectDamage.cpp,lap1,3,6.86,158,0.47
@@ -358,8 +358,8 @@ G005ae,src/peds/PedPointGun.cpp,lap1,2,1.02,373,0.69
 G005af,src/peds/PedAttack.cpp,lap1,2,1.02,585,0.69
 G005ag,src/peds/PedStartFight.cpp,lap1,2,1.02,157,0.69
 G007aa,src/vehicles/CarInput.cpp,lap1,2,1.07,220,0.68
-G010aa,src/control/CarCtrlSpawn.cpp,win,2,1.21,572,0.84
-G010ab,src/control/CarCtrlSteer.cpp,win,2,1.21,403,0.84
+G010aa,src/control/CarCtrlSpawn.cpp,lap1,2,1.21,572,0.84
+G010ab,src/control/CarCtrlSteer.cpp,lap1,2,1.21,403,0.84
 G105aa,src/weapons/WeaponFire.cpp,lap1,3,1.28,374,0.39
 G007ab,src/vehicles/CarHydraulics.cpp,lap1,2,1.07,150,0.68
 G010ac,src/control/CarCtrlSteerMission.cpp,lap1,2,1.21,99,0.84
@@ -371,14 +371,14 @@ G010ah,src/control/CarCtrlSpawnCurve.h,lap1,2,1.21,3,0.84
 G015aa,src/renderer/ParticleMotion.cpp,lap2,2,2.02,422,0.85
 G015ab,src/renderer/ParticleMotion.h,lap2,2,2.02,24,0.85
 G008aa,src/entities/PhysicalMovable.cpp,lap2,2,1.10,171,0.92
-G006k0,src/core/WorldCallOffChase.cpp,win,2,1.03,2162,0.66
-G011k1,src/core/StreamingRequest.cpp,win,2,1.21,2832,0.69
-G009k2,src/control/PathRoadEnds.cpp,win,2,1.16,1829,0.71
-G009k3,src/control/PathLinks.cpp,win,2,1.16,1829,0.71
-G009k4,src/control/PathPrepare.cpp,win,2,1.16,1829,0.71
-G153k5,src/control/ReplayRecord.cpp,win,4,3.18,1635,0.20
-sampman_milesChannels,src/audio/sampman_milesChannels.cpp,win,3,,119,
-sampman_milesVolume,src/audio/sampman_milesVolume.cpp,win,3,,97,
+G006k0,src/core/WorldCallOffChase.cpp,lap2,2,1.03,2162,0.66
+G011k1,src/core/StreamingRequest.cpp,lap2,2,1.21,2832,0.69
+G009k2,src/control/PathRoadEnds.cpp,mac,2,1.16,1829,0.71
+G009k3,src/control/PathLinks.cpp,mac,2,1.16,1829,0.71
+G009k4,src/control/PathPrepare.cpp,mac,2,1.16,1829,0.71
+G153k5,src/control/ReplayRecord.cpp,lap2,4,3.18,1635,0.20
+sampman_milesChannels,src/audio/sampman_milesChannels.cpp,lap2,3,,119,
+sampman_milesVolume,src/audio/sampman_milesVolume.cpp,lap2,3,,97,
 sampman_milesBanks,src/audio/sampman_milesBanks.cpp,lap2,3,,255,
 sampman_milesDisc,src/audio/sampman_milesDisc.cpp,lap2,3,,108,
 sampman_milesLoudness,src/audio/sampman_milesLoudness.cpp,lap2,3,,128,
