@@ -141,6 +141,23 @@ SaveDate(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CompileDateAndTime.m_nYear);
 }
 
+static void
+FillSaveFile(CMemoryCard *card, int32 file, uint32 saveSize, uint32 totalSize)
+{
+	uint32 size;
+	
+	for (int32 i = 0; i < 3; i++)
+	{
+		size = align4bytes(saveSize - totalSize - 4);
+		if (size > sizeof(work_buff))
+			size = sizeof(work_buff);
+		if (size > 4) {
+			card->DoClassSaveRoutine(file, work_buff, size);
+			totalSize += size;
+		}
+	}
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -324,16 +341,7 @@ CMemoryCard::SaveGame(void)
 	buf = work_buff;
 	reserved = 0;
 	
-	for (int32 i = 0; i < 3; i++)
-	{
-		size = align4bytes(saveSize - totalSize - 4);
-		if (size > sizeof(work_buff))
-			size = sizeof(work_buff);
-		if (size > 4) {
-			DoClassSaveRoutine(file, work_buff, size);
-			totalSize += size;
-		}
-	}
+	FillSaveFile(this, file, saveSize, totalSize);
 
 	WritetoMemCard(file, &CheckSum, sizeof(CheckSum));
 	
