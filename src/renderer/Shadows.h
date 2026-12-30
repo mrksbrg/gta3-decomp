@@ -179,6 +179,20 @@ struct CShadowToCast
 	CPolyBunch **ppPolyBunch;
 };
 
+// The light of a car on the road: its picture, its size and direction, its colour, and how far behind the camera it is still drawn
+struct CCarLightShadow
+{
+	RwTexture *pTexture;
+	float fFrontX;
+	float fFrontY;
+	float fSideX;
+	float fSideY;
+	uint8 nRed;
+	uint8 nGreen;
+	uint8 nBlue;
+	float fMaxViewAngle;
+};
+
 class CShadows
 {
 public:
@@ -196,7 +210,7 @@ public:
 	static void StoreShadowToBeRendered      (            uint8 ShadowType,                      CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue);
 	static void StoreShadowToBeRendered      (            uint8 ShadowType, RwTexture *pTexture, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance, bool bDrawOnWater, float fScale);
 	static void StoreShadowForCar            (CAutomobile *pCar);
-	static void StoreCarLightShadow          (CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY,                   uint8 nRed, uint8 nGreen, uint8 nBlue, float fMaxViewAngle);
+	static void StoreCarLightShadow(CAutomobile *pCar, int32 nID, CVector *pPosn, CCarLightShadow light);
 	static void StoreShadowForPed(CPed        *pPed, const CShadowDisplacement &displacement, const CShadowAxes &axes);
 	static void StoreShadowForPedObject(CEntity *pPedObject, const CShadowDisplacement &displacement, const CShadowAxes &axes);
 	static void StoreShadowForTree           (CEntity *pTree);
