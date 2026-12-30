@@ -209,4 +209,4 @@ win-440,src/save/MemoryCardSlots.cpp,function CMemoryCard::PopulateSlotInfo,2026
 win-441,src/save/MemoryCard.cpp,function CMemoryCard::CMemoryCard,2026-12-30 02:54,d946d498e5,7.17,1,2026-12-30 02:57,4feb7443f4,7.19,kept
 win-432,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 02:35,51c78a1e1b,8.77,2,2026-12-30 02:43,5212adb630,8.85,kept
 win-433,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-30 02:44,2496c54ead,6.33,2,2026-12-30 02:54,e94c9e1165,6.31,undone
-win-450,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 03:57,f1d2ab2046,7.0,,,,,open
+win-450,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 03:57,f1d2ab2046,7.0,1,2026-12-30 04:00,d72820194f,7.32,kept
