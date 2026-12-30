@@ -32,6 +32,7 @@
 #include "Range2D.h"
 #include "Wanted.h"
 #include "SaveBuf.h"
+#include "PedWayAround.h"
 
 // Actually GetLocalDirectionTo(Turn/Look)
 int
@@ -153,12 +154,6 @@ IsWayAround(CPed *ped, float angleToFaceObjCenter, int walkAroundType, int other
 		|| !ped->m_walkAroundType && CGeneral::LimitRadianAngle(ped->m_fRotationDest - angleToFaceObjCenter) > 0.0f;
 }
 
-static bool
-IsBlockedAt(int entityOnCorner, int entityOnOther1, int entityOnOther2)
-{
-	return entityOnCorner == 1 || entityOnCorner && !entityOnOther1 && !entityOnOther2;
-}
-
 static CEntity *
 FindObstacleAtCorner(const CMatrix &objMat, CVector &posToCheck, float checkIntervalInDist, CEntity *obj)
 {
@@ -212,153 +207,6 @@ LimitDistance(float &dist, float distLimitForTimer)
 
 	if (dist > distLimitForTimer)
 		dist = distLimitForTimer;
-}
-
-// Where a ped stands at an object, and what stands at the corners of the object
-struct PedAtObject
-{
-	float angleToFaceObjCenter;
-	float angleDiffBtwObjCenterAndForward;
-	float objTopRightHeading;
-	bool goingToEnterCar;
-	bool objUpsideDown;
-	int entityOnTopLeftOfObj;
-	int entityOnBottomLeftOfObj;
-	int entityOnTopRightOfObj;
-	int entityOnBottomRightOfObj;
-};
-
-static void
-ChooseWayFromRight(CPed *ped, const PedAtObject &side)
-{
-	if (side.goingToEnterCar && IsRightDoor(ped->m_vehDoor)) {
-		ped->m_walkAroundType = 0;
-	} else {
-		if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) >= 0.0f) {
-			if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-				ped->m_walkAroundType = 1;
-			} else if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-				ped->m_walkAroundType = 1;
-			}
-		} else {
-			if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-				ped->m_walkAroundType = 4;
-			} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-				ped->m_walkAroundType = 4;
-			}
-		}
-	}
-}
-
-static void
-ChooseWayFromLeft(CPed *ped, const PedAtObject &side)
-{
-	if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)) {
-		ped->m_walkAroundType = 0;
-	} else {
-		if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) <= 0.0f) {
-			if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-				ped->m_walkAroundType = 2;
-			} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-				ped->m_walkAroundType = 2;
-			}
-		} else {
-			if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-				ped->m_walkAroundType = 3;
-			} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-				ped->m_walkAroundType = 3;
-			}
-		}
-	}
-}
-
-static void
-ChooseWayFromFront(CPed *ped, const PedAtObject &side)
-{
-	if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)
-		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) < 0.0f) {
-		if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
-			ped->m_walkAroundType = 3;
-		}
-	} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 4;
-	}
-}
-
-static void
-ChooseWayFromBack(CPed *ped, const PedAtObject &side)
-{
-	if (side.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)
-		|| CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) > 0.0f) {
-		if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj)) {
-			ped->m_walkAroundType = 2;
-		}
-	} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnBottomLeftOfObj)) {
-		ped->m_walkAroundType = 1;
-	} else {
-		ped->m_walkAroundType = 0;
-	}
-}
-
-static void
-ChooseWayAround(CPed *ped, const PedAtObject &side)
-{
-	if (Abs(side.angleDiffBtwObjCenterAndForward) >= side.objTopRightHeading) {
-		if (PI - side.objTopRightHeading >= Abs(side.angleDiffBtwObjCenterAndForward)) {
-			if ((side.angleDiffBtwObjCenterAndForward <= 0.0f || side.objUpsideDown) && (side.angleDiffBtwObjCenterAndForward < 0.0f || !side.objUpsideDown)) {
-				ChooseWayFromRight(ped, side);
-			} else {
-				ChooseWayFromLeft(ped, side);
-			}
-		} else {
-			ChooseWayFromFront(ped, side);
-		}
-	} else {
-		ChooseWayFromBack(ped, side);
-	}
-}
-// The front of an object that a ped has to pass
-struct FrontOfObject
-{
-	CVector2D adjustedColMin;
-	CVector2D adjustedColMax;
-	float dirToSet;
-	float angleToFaceObjCenter;
-	bool goingToEnterCar;
-	bool goingToEnterCarAndItsVan;
-	int entityOnTopLeftOfObj;
-	int entityOnTopRightOfObj;
-};
-
-static void
-HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
-{
-	if (front.goingToEnterCar && (!front.goingToEnterCarAndItsVan || !IsBackDoor(ped->m_vehDoor))) {
-		if (!IsLeftDoor(ped->m_vehDoor) && (!front.entityOnTopRightOfObj || front.entityOnTopLeftOfObj)) {
-
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(front.dirToSet - HALFPI);
-			localPosToHead.x = front.adjustedColMax.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = front.adjustedColMax.y;
-		} else {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
-			localPosToHead.x = front.adjustedColMin.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = front.adjustedColMax.y;
-		}
-	} else {
-		if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(front.dirToSet - HALFPI);
-			localPosToHead.x = front.adjustedColMax.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = front.adjustedColMax.y;
-		} else {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
-			localPosToHead.x = front.adjustedColMin.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = front.adjustedColMax.y;
-		}
-	}
 }
 
 void
