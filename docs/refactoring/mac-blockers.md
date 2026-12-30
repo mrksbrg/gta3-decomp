@@ -1,5 +1,17 @@
 # What stops the lowest files of lane mac
 
+**30 December, 22:30: lane mac has no step left that the tools accept.** Its files below 10 were gone through once more, the borrowed ones too. What waits, besides the entries below:
+
+1. **Recipe X with a new member function** (one new line in the header, as in Recipe C): `CExplosion::DoEffectsOfType` (`ExplosionUpdate.cpp`, 9.68 to 10, the draft is ready). `splitswitch.py` finds the cases
+   the same word for word, but the new `static` function can't reach the private members. The same holds for `GiveToPlayer` of the pickups.
+2. **Recipe X and `switch(car->GetModelIndex())`**: `ShowSirenOrSign` (`CarPreRender.cpp`, 9.04 to 9.28, the draft is ready). The value is a call that only reads one field, so to look twice gives the same.
+3. **`car` in `CRunningScript::CreateRandomCarForCarPark`** (`Script4CarPark.cpp`, 9.53 to 9.84, the draft is ready): it is unset only for a motorbike, and the game has none. The step moves the loop
+   that looks for a model and does not touch `car`. It needs an entry in `checked-variables.csv`.
+4. **For lane win, one expression with two random numbers:** `CarRender.cpp`, the water at a wheel in `CAutomobile::AddWheelDirtAndWater` as a function of its own (Recipe E, 9.68 to 10). With `PC_PARTICLE`,
+   as in the played game, only one of the two is left. Lane mac starts nothing new in that function.
+
+`campaign/mac-try-316` has a draft of a new recipe for `PadCar.cpp` and `PadOnFoot.cpp` (9.38 to 10 each), for the owner to decide.
+
 **30 December, 22:25: three wishes for the tools, and two more calls in two forms.**
 
 1. **Recipe A and a function of the same last name in a table row.** `argmap.py` refuses a step when any file has a `static` function with the same last name as the
