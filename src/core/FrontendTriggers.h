@@ -1345,6 +1345,22 @@ FlashHighlighted(void)
 	}
 }
 
+static void
+ReadStateOfPage(bool &bSelected, bool &bHighlignted)
+{
+	switch ( FrontEndMenuManager.m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			break;
+		case PAGESTATE_HIGHLIGHTED:
+			bHighlignted = true;
+			break;
+		case PAGESTATE_SELECTED:
+			bSelected = true;
+			break;
+	}
+}
+
 void
 SetRandomActiveTextlineColor(uint8 bText)
 {
@@ -1355,17 +1371,7 @@ SetRandomActiveTextlineColor(uint8 bText)
 		bool bSelected = false;
 		bool bHighlignted = false;
 		
-		switch ( FrontEndMenuManager.m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				break;
-			case PAGESTATE_HIGHLIGHTED:
-				bHighlignted = true;
-				break;
-			case PAGESTATE_SELECTED:
-				bSelected = true;
-				break;
-		}
+		ReadStateOfPage(bSelected, bHighlignted);
 		
 		if ( FrontEndMenuManager.m_bInSaveZone )
 			bSelected = true;
