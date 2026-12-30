@@ -420,3 +420,4 @@ mac-418,src/core/ControllerButtons.cpp,smell Overall Code Complexity,2026-12-30 
 mac-419,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026-12-30 15:43,cb886d2d18,9.68,0,2026-12-30 15:43,24ea0812d8,9.68,undone
 mac-420,src/control/Script2Sound.cpp,function CRunningScript::AddOneOffSound,2026-12-30 15:43,9c7e8212aa,9.68,0,2026-12-30 15:44,27992510ca,9.68,undone
 mac-421,src/control/Script3Commands700Long.cpp,function FindRandomPedInZone,2026-12-30 15:44,fab740b67b,9.68,0,2026-12-30 15:44,83882a77f0,9.68,undone
+mac-422,src/control/Script5DebugDraw.cpp,smell Excess Number of Function Arguments,2026-12-30 15:50,711ba4e04f,9.68,,,,,open
