@@ -161,48 +161,9 @@ InjureByCar(CPed *ped, const PedBlow &blow, Injury &injury)
 }
 
 static bool
-InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
+InjureByAccident(CPed *ped, const PedBlow &blow, Injury &injury)
 {
 	switch (blow.method) {
-		case WEAPONTYPE_UNARMED:
-			if (ped->bMeleeProof)
-				return false;
-
-			InjureByMelee(ped, blow.direction, injury);
-			break;
-		case WEAPONTYPE_BASEBALLBAT:
-			if (ped->bMeleeProof)
-				return false;
-
-			InjureByMelee(ped, blow.direction, injury);
-			break;
-		case WEAPONTYPE_COLT45:
-		case WEAPONTYPE_UZI:
-		case WEAPONTYPE_SHOTGUN:
-		case WEAPONTYPE_AK47:
-		case WEAPONTYPE_M16:
-		case WEAPONTYPE_SNIPERRIFLE:
-			return InjureByShot(ped, blow, injury);
-		case WEAPONTYPE_ROCKETLAUNCHER:
-		case WEAPONTYPE_GRENADE:
-		case WEAPONTYPE_EXPLOSION:
-			if (ped->bExplosionProof)
-				return false;
-
-			TearApart(ped, healthImpact, blow.direction, injury.willLinger);
-			// fall through
-		case WEAPONTYPE_MOLOTOV:
-			if (ped->bExplosionProof)
-				return false;
-
-			FindAnimOfHit(blow.direction, injury.dieAnim);
-			break;
-		case WEAPONTYPE_FLAMETHROWER:
-			if (ped->bFireProof)
-				return false;
-
-			injury.dieAnim = ANIM_STD_KO_FRONT;
-			break;
 		case WEAPONTYPE_RAMMEDBYCAR:
 		case WEAPONTYPE_RUNOVERBYCAR:
 			if (ped->bCollisionProof)
@@ -221,6 +182,78 @@ InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &in
 			break;
 		default:
 			break;
+	}
+
+	return true;
+}
+
+static bool
+InjureByGun(CPed *ped, const PedBlow &blow, Injury &injury)
+{
+	switch (blow.method) {
+		case WEAPONTYPE_COLT45:
+		case WEAPONTYPE_UZI:
+		case WEAPONTYPE_SHOTGUN:
+		case WEAPONTYPE_AK47:
+		case WEAPONTYPE_M16:
+		case WEAPONTYPE_SNIPERRIFLE:
+			return InjureByShot(ped, blow, injury);
+		default:
+			return InjureByAccident(ped, blow, injury);
+	}
+
+	return true;
+}
+
+static bool
+InjureByExplosion(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
+{
+	switch (blow.method) {
+		case WEAPONTYPE_ROCKETLAUNCHER:
+		case WEAPONTYPE_GRENADE:
+		case WEAPONTYPE_EXPLOSION:
+			if (ped->bExplosionProof)
+				return false;
+
+			TearApart(ped, healthImpact, blow.direction, injury.willLinger);
+			// fall through
+		case WEAPONTYPE_MOLOTOV:
+			if (ped->bExplosionProof)
+				return false;
+
+			FindAnimOfHit(blow.direction, injury.dieAnim);
+			break;
+		default:
+			return InjureByGun(ped, blow, injury);
+	}
+
+	return true;
+}
+
+static bool
+InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
+{
+	switch (blow.method) {
+		case WEAPONTYPE_UNARMED:
+			if (ped->bMeleeProof)
+				return false;
+
+			InjureByMelee(ped, blow.direction, injury);
+			break;
+		case WEAPONTYPE_BASEBALLBAT:
+			if (ped->bMeleeProof)
+				return false;
+
+			InjureByMelee(ped, blow.direction, injury);
+			break;
+		case WEAPONTYPE_FLAMETHROWER:
+			if (ped->bFireProof)
+				return false;
+
+			injury.dieAnim = ANIM_STD_KO_FRONT;
+			break;
+		default:
+			return InjureByExplosion(ped, blow, healthImpact, injury);
 	}
 
 	return true;
