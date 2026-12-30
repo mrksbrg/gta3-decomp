@@ -337,6 +337,12 @@ GetRandomCopInArea(CRunningScript *script, int32)
 	return 0;
 }
 
+static bool
+IsPedInZone(CPed *pPed, CZone *pZone)
+{
+	return CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone);
+}
+
 int8
 GetRandomCopInZone(CRunningScript *script, int32)
 {
@@ -351,7 +357,7 @@ GetRandomCopInZone(CRunningScript *script, int32)
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
 		if (!IsRandomCopFree(pPed))
 			continue;
-		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
+		if (!IsPedInZone(pPed, pZone))
 			continue;
 		if (IsPedAtOtherHeight(pPed, pos))
 			continue;
