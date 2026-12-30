@@ -374,4 +374,4 @@ mac-372,src/audio/AudioLogicFrontEnd.cpp,function cAudioManager::ProcessFrontEnd
 mac-373,src/audio/oal/aldlist.cpp,smell Primitive Obsession,2026-12-30 13:02,119819c655,9.68,0,2026-12-30 13:02,da71be67c4,9.68,undone
 mac-374,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-30 13:03,67aac59caa,9.38,1,2026-12-30 13:04,fa83b3641d,9.38,undone
 mac-375,src/renderer/ShadowsStatic.cpp,smell Primitive Obsession,2026-12-30 13:04,79c7772826,9.38,4,2026-12-30 13:08,7c04a4b1c9,9.68,kept
-mac-376,src/core/CamPed.cpp,smell Primitive Obsession,2026-12-30 13:09,48dbe36092,9.68,,,,,open
+mac-376,src/core/CamPed.cpp,smell Primitive Obsession,2026-12-30 13:09,48dbe36092,9.68,3,2026-12-30 13:12,7b05149c11,10.0,kept
