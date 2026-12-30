@@ -106,7 +106,7 @@ void CTheScripts::HighlightImportantArea(uint32 id, const CAreaCorners &corners,
 	center.x = (infX + supX) / 2;
 	center.y = (infY + supY) / 2;
 	center.z = (z <= MAP_Z_LOW_LIMIT) ? CWorld::FindGroundZForCoord(center.x, center.y) : z;
-	CShadows::RenderIndicatorShadow(id, 2, gpGoalTex, &center, supX - center.x, 0.0f, 0.0f, center.y - supY, 0);
+	CShadows::RenderIndicatorShadow(id, &center, { 2, gpGoalTex, supX - center.x, 0.0f, 0.0f, center.y - supY, 0 });
 }
 
 void CTheScripts::HighlightImportantAngledArea(uint32 id, const CAngledAreaCorners &corners, float z)
@@ -138,5 +138,5 @@ void CTheScripts::HighlightImportantAngledArea(uint32 id, const CAngledAreaCorne
 	center.x = (infX + supX) / 2;
 	center.y = (infY + supY) / 2;
 	center.z = (z <= MAP_Z_LOW_LIMIT) ? CWorld::FindGroundZForCoord(center.x, center.y) : z;
-	CShadows::RenderIndicatorShadow(id, 2, gpGoalTex, &center, supX - center.x, 0.0f, 0.0f, center.y - supY, 0);
+	CShadows::RenderIndicatorShadow(id, &center, { 2, gpGoalTex, supX - center.x, 0.0f, 0.0f, center.y - supY, 0 });
 }

@@ -440,13 +440,11 @@ CShadows::RenderExtraPlayerShadows(void)
 }
 
 void
-CShadows::RenderIndicatorShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn,
-								float fFrontX, float fFrontY, float fSideX, float fSideY,
-								int16 nIntensity)
+CShadows::RenderIndicatorShadow(uint32 nID, CVector *pPosn, const CIndicatorShadow &shadow)
 {
 	ASSERT(pPosn != NULL);
 
-	C3dMarkers::PlaceMarkerSet(CMarkerName(nID, MARKERTYPE_CYLINDER), *pPosn, Max(fFrontX, -fSideY),
+	C3dMarkers::PlaceMarkerSet(CMarkerName(nID, MARKERTYPE_CYLINDER), *pPosn, Max(shadow.fFrontX, -shadow.fSideY),
 			{ 0, 128, 255, 128,
 			2048, 0.2f, 0 });
 }

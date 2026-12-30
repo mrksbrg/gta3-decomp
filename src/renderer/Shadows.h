@@ -193,6 +193,18 @@ struct CCarLightShadow
 	float fMaxViewAngle;
 };
 
+// What shows a place on the ground: the picture, and its size and direction
+struct CIndicatorShadow
+{
+	uint8 ShadowType;
+	RwTexture *pTexture;
+	float fFrontX;
+	float fFrontY;
+	float fSideX;
+	float fSideY;
+	int16 nIntensity;
+};
+
 class CShadows
 {
 public:
@@ -226,7 +238,7 @@ public:
 	static void CalcPedShadowValues(CVector vecLightDir, const CPedShadowValues &values);
 	static void RenderExtraPlayerShadows     (void);
 	static void TidyUpShadows                (void);
-	static void RenderIndicatorShadow        (uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity);
+	static void RenderIndicatorShadow(uint32 nID, CVector *pPosn, const CIndicatorShadow &shadow);
 };
 
 extern RwTexture *gpShadowCarTex;
