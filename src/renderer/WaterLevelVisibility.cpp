@@ -33,6 +33,23 @@ IsInsideWorld(const CVector &lineEnd)
 #endif
 
 #ifndef MASTER
+static bool
+IsSkyClear(CVector lineStart, CColPoint &col, CEntity *&entity)
+{
+	if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
+	{
+		lineStart.x += 0.4f;
+		lineStart.y += 0.4f;
+
+		if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 bool
 CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 {
@@ -54,16 +71,8 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 
 	lineStart = worldPos;
 
-	if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
-	{
-		lineStart.x += 0.4f;
-		lineStart.y += 0.4f;
-
-		if (!CWorld::ProcessVerticalLine(lineStart, lineStart.z + 100.0f, col, entity, true, false, false, false, true, false, nil))
-		{
-			return false;
-		}
-	}
+	if (IsSkyClear(lineStart, col, entity))
+		return false;
 
 	for (int32 i = 0; i < ARRAY_SIZE(tab); i++)
 	{
