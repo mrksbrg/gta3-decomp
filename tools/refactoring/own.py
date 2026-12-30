@@ -45,7 +45,14 @@ def fields_followed(recipe, files, base, tip):
     logic.py finds the same statements, with the same values, in every way to choose the #if lines"""
     import everybranch
     both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
-    bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both))
+    parted = taken.with_settings(both)
+    if parted:  # an #if inside the struct: it is another struct in each setting, so all is asked for each
+        also = set().union(*[everybranch.atoms(c) - {"0", "1"} for cs in parted.values() for c in cs])
+        most = []
+        bad = everybranch.by_logic(both, base, tip, taken.without_definitions(both, set(parted)), also, lambda texts: taken.of_one_setting(recipe, texts, set(parted), most))
+        bad = bad or (["%s has fewer than %d fields in every setting" % (", ".join(sorted(parted)), taken.LEAST)] if max(most or [0]) < taken.LEAST else [])
+    else:
+        bad = taken.problems(recipe, both) or everybranch.by_logic(both, base, tip, taken.without_definitions(both))
     return bad, "" if bad else "every field followed as a variable of its own, through every call and every #if branch"
 
 

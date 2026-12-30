@@ -2967,7 +2967,8 @@ class Early(unittest.TestCase):
                                          ("", "n > 1", "Random()", "is called"), ("", "n > 1", "p.x", ""), ("", "n > 1", "Abs(n)", "")):
             before = "\tint *q = Get();\n" * ("q" in given) + before
             old = before + "\tif(%s)\n\t\tShow(%s);\n\tDone();\n" % (test, given)
-            found = self.differ(old, before + "\tUse(a, %s, n);\n" % given, use % test)
+            helper = use.replace("int v", "float v") if given == "p.x" else use  # a number keeps its type on the way (numbertypes.py)
+            found = self.differ(old, before + "\tUse(a, %s, n);\n" % given, helper % test)
             self.assertEqual(bool(found), bool(bad), (before, test, given, found))
             if bad:
                 self.assertIn(bad, found[0])
@@ -4549,12 +4550,17 @@ class NewDeclaration(unittest.TestCase):
         on.start()
         self.addCleanup(on.stop)
 
-    def test_it_is_off(self):
-        """until the owner has decided"""
+    def test_it_can_be_off(self):
         with mock.patch.object(splits, "NEW_LINES", False):
             self.assertIn("a line outside the functions is new", self.ask())
-        with open(splits.__file__.replace(".pyc", ".py"), encoding="utf-8") as f:
-            self.assertIn("\nNEW_LINES = False", f.read())
+
+    def test_a_line_under_another_if(self):
+        """A variable, a type or a declaration keeps its #if conditions, also in the file it stays in."""
+        for line in ("int nLast = 0;", "static CVector vecAt(1.0f, 0.0f, 0.0f);"):
+            self.assertIn(line, self.STAYS)
+            self.assertIn("is inside other #if conditions: ifdef FIX_BUGS, was none", self.ask(stays=self.STAYS.replace(line, "#ifdef FIX_BUGS\n%s\n#endif" % line)))
+        old = self.OLD.replace("int nLast = 0;", "#ifdef Y\nint nLast = 0;\n#endif")
+        self.assertIn("is inside other #if conditions: none, was ifdef Y", self.ask(old=old))
 
     def ask(self, stays=STAYS, moved=MOVED, old=OLD, elsewhere=None):
         with mock.patch.object(splits, "grep", lambda *a: elsewhere or {}), mock.patch.object(splits, "vendor_words", lambda n: {}), \

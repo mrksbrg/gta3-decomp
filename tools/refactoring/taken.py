@@ -263,10 +263,41 @@ def apart(texts, only=None):
     return texts, left
 
 
-def without_definitions(both):
-    """The texts without the definitions of the plain structs that a step brings and uses"""
+SETTINGS = True  # may the struct have an #if inside? The owner allowed it on 30 December 2026
+
+
+def with_settings(both):
+    """{struct: [the conditions inside it]} of the new structs with an #if between their brackets that the changed functions name"""
+    import everybranch
     out = {}
-    new = set(defined({f: b for f, (_, b) in both.items()})) & used(both)
+    for f, (_, b) in both.items() if SETTINGS else ():
+        seen = seen_as(b)
+        for m in re.finditer(r"\bstruct\s+(%s)\s*\{" % NAME, seen):
+            first, last = seen.count("\n", 0, m.end()) + 1, seen.count("\n", 0, fields.closing(seen, m.end() - 1)) + 1
+            inside = [cs for a, z, cs in everybranch.groups(b) if first <= a and z <= last]
+            if inside and not any(re.search(r"\b%s\b" % m.group(1), a) for a, _ in both.values()) and m.group(1) in used(both):
+                out[m.group(1)] = out.get(m.group(1), []) + [c for cs in inside for c in cs]
+    return out
+
+
+def of_one_setting(recipe, texts, names, most):
+    """[what is wrong] in one way to choose the #if lines. There the struct is a plain one, or nobody uses it. How many fields it has goes
+    into `most`: the recipe wants enough of them in one setting, not in all"""
+    here = {n for n in names if any(re.search(r"\b%s\b" % n, cppscan.blank(b)) for _, b in texts.values())}
+    own = defined({f: b for f, (_, b) in texts.items()})
+    odd = sorted(here - set(own))
+    if odd:
+        return ["%s is no plain struct" % odd[0]]
+    most += [len(own[n]) for n in here]
+    if not here & used(texts):
+        return []
+    return [p for p in problems(recipe, texts) if not re.search(r" has \d+ fields, the recipe is for \d+ or more$", p) or not re.match(r"(?:%s) has" % "|".join(here), p)]
+
+
+def without_definitions(both, also=()):
+    """The texts without the definitions of the plain structs that a step brings and uses. `also`: names of others that count as such"""
+    out = {}
+    new = (set(defined({f: b for f, (_, b) in both.items()})) | set(also)) & used(both)
     new = {n for n in new if not any(re.search(r"\b%s\b" % n, a) for a, _ in both.values())}
     for f, (a, b) in both.items():
         seen = seen_as(b)
@@ -289,7 +320,7 @@ def used(both):
 
 def both_apart(both):
     """({file: (before, after)}, {struct: why it stays}) with the structs that a step uses taken apart, before and after"""
-    both = {f: tuple((t or "").replace("\r\n", "\n") for t in ab) for f, ab in both.items()}
+    both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in both.items()}
     names = used(both)
     (a, _), (b, left) = [apart({f: ab[i] for f, ab in both.items()}, names) for i in (0, 1)]
     return {f: (a[f], b[f]) for f in both}, left
@@ -309,7 +340,7 @@ def kinds(texts, names):
 
 def problems(recipe, both):
     """[why the struct of this step is not what the recipe allows]"""
-    both = {f: tuple((t or "").replace("\r\n", "\n") for t in ab) for f, ab in both.items()}
+    both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in both.items()}
     after = {f: b for f, (_, b) in both.items()}
     own = {n: x for n, x in defined(after).items() if n in used(both)}
     try:
