@@ -825,3 +825,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,psInitialize,src/skel/win/win.cpp,refused,19.44.35215,d06a7ceb3560,"src/skel/win/win.cpp:454 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS. Other settings do not prove it either: 127 combinations of FIX_BUGS, PS2_MENU, RWLIBS, RW_D3D9, _WIN64, __MWERKS__: more than 64"
 2026-12-30,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedDamage.cpp:45 is outside functions and no plain declaration: struct Injury
+2026-12-30,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35215,d06a7ceb3560,

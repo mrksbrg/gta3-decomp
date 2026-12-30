@@ -67,6 +67,45 @@ InjureByMelee(CPed *ped, uint8 direction, Injury &injury)
 	}
 }
 
+static void
+InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &injury)
+{
+	switch (pedPiece) {
+		case PEDPIECE_TORSO:
+			injury.willLinger = false;
+			injury.dieAnim = ANIM_STD_KO_FRONT;
+			break;
+		case PEDPIECE_MID:
+			injury.willLinger = false;
+			injury.dieAnim = ANIM_STD_KO_SHOT_STOMACH;
+			break;
+		case PEDPIECE_LEFTARM:
+			injury.dieAnim = ANIM_STD_KO_SHOT_ARM_L;
+			injury.willLinger = LoseLimb(ped, PED_UPPERARML, direction);
+			break;
+		case PEDPIECE_RIGHTARM:
+			injury.dieAnim = ANIM_STD_KO_SHOT_ARM_R;
+			injury.willLinger = LoseLimb(ped, PED_UPPERARMR, direction);
+			break;
+		case PEDPIECE_LEFTLEG:
+			injury.dieAnim = ANIM_STD_KO_SHOT_LEG_L;
+			injury.willLinger = LoseLimb(ped, PED_UPPERLEGL, direction);
+			break;
+		case PEDPIECE_RIGHTLEG:
+			injury.dieAnim = ANIM_STD_KO_SHOT_LEG_R;
+			injury.willLinger = LoseLimb(ped, PED_UPPERLEGR, direction);
+			break;
+		case PEDPIECE_HEAD:
+			injury.dieAnim = ANIM_STD_KO_SHOT_FACE;
+			ped->RemoveBodyPart(PED_HEAD, direction);
+			injury.headShot = true;
+			injury.willLinger = true;
+			break;
+		default:
+			break;
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -122,40 +161,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 					injury.willLinger = false;
 				} else {
-					switch (pedPiece) {
-						case PEDPIECE_TORSO:
-							injury.willLinger = false;
-							injury.dieAnim = ANIM_STD_KO_FRONT;
-							break;
-						case PEDPIECE_MID:
-							injury.willLinger = false;
-							injury.dieAnim = ANIM_STD_KO_SHOT_STOMACH;
-							break;
-						case PEDPIECE_LEFTARM:
-							injury.dieAnim = ANIM_STD_KO_SHOT_ARM_L;
-							injury.willLinger = LoseLimb(this, PED_UPPERARML, direction);
-							break;
-						case PEDPIECE_RIGHTARM:
-							injury.dieAnim = ANIM_STD_KO_SHOT_ARM_R;
-							injury.willLinger = LoseLimb(this, PED_UPPERARMR, direction);
-							break;
-						case PEDPIECE_LEFTLEG:
-							injury.dieAnim = ANIM_STD_KO_SHOT_LEG_L;
-							injury.willLinger = LoseLimb(this, PED_UPPERLEGL, direction);
-							break;
-						case PEDPIECE_RIGHTLEG:
-							injury.dieAnim = ANIM_STD_KO_SHOT_LEG_R;
-							injury.willLinger = LoseLimb(this, PED_UPPERLEGR, direction);
-							break;
-						case PEDPIECE_HEAD:
-							injury.dieAnim = ANIM_STD_KO_SHOT_FACE;
-							RemoveBodyPart(PED_HEAD, direction);
-							injury.headShot = true;
-							injury.willLinger = true;
-							break;
-						default:
-							break;
-					}
+					InjureBodyPart(this, pedPiece, direction, injury);
 				}
 				break;
 			case WEAPONTYPE_ROCKETLAUNCHER:
