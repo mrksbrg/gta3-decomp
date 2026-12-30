@@ -500,7 +500,7 @@ UpdateHelperTexts(CMenuManager *menuManager)
 }
 
 static void
-DropUnconfirmedSettings(CMenuManager *menuManager)
+DropUnconfirmedAudioHardware(CMenuManager *menuManager)
 {
 	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
 		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
@@ -516,6 +516,12 @@ DropUnconfirmedSettings(CMenuManager *menuManager)
 			menuManager->SetHelperText(3);
 		}
 	}
+}
+
+static void
+DropUnconfirmedSettings(CMenuManager *menuManager)
+{
+	DropUnconfirmedAudioHardware(menuManager);
 	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
 		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
 			// To make assigning built-in actions to new custom options possible.

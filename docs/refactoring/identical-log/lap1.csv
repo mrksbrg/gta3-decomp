@@ -2472,3 +2472,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:493 is in a function that changed, and the code of this build may have moved past it: #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT). Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::Draw differs; nor by its text: ShowHelperTextOf takes option as `char *`, and that is not certainly the type of `` in CMenuManager::Draw"
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,DropUnconfirmedSettings,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
