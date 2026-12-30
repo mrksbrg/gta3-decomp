@@ -71,10 +71,17 @@ ConnectCarNodeToExternal(CPathFind *paths, CTempNode *tempnodes, int i, int j)
 	}
 }
 
-static bool
-HasDirection(const CCarPathLink &link, float dx, float dy)
+// a direction or a position without its height
+struct CFlatPoint
 {
-	return link.dir.x == dx && link.dir.y == dy;
+	float x;
+	float y;
+};
+
+static bool
+HasDirection(const CCarPathLink &link, const CFlatPoint &dir)
+{
+	return link.dir.x == dir.x && link.dir.y == dir.y;
 }
 
 static bool
@@ -104,7 +111,7 @@ ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 	// IMPROVE: use a goto here
 	// Find existing car path link
 	for(k = 0; k < paths->m_numCarPathLinks; k++){
-		if(HasDirection(paths->m_carPathLinks[k], dx, dy) &&
+		if(HasDirection(paths->m_carPathLinks[k], { dx, dy }) &&
 		   IsAtPosition(paths->m_carPathLinks[k], posx, posy)){
 			paths->m_carPathConnections[paths->m_numConnections] = k;
 			k = paths->m_numCarPathLinks;
