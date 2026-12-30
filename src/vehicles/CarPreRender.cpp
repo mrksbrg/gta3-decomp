@@ -378,9 +378,18 @@ AddFumesOfTwoPipes(int n, const CVector &pos1, const CVector &pos2, const CVecto
 }
 
 static void
+AddFumesOfOnePipe(int n, const CVector &pos1, const CVector &dir)
+{
+	int i;
+
+	for(i = 0; i <= n; i++)
+		CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+}
+
+static void
 SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 {
-	int i, n;
+	int n;
 	CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
 	CVector pos1, pos2, dir;
 
@@ -402,8 +411,7 @@ SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 		if(dblExhaust)
 			AddFumesOfTwoPipes(n, pos1, pos2, dir);
 		else
-			for(i = 0; i <= n; i++)
-				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+			AddFumesOfOnePipe(n, pos1, dir);
 	}
 }
 
