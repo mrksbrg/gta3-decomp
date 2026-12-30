@@ -1,5 +1,10 @@
 # Results of the checks of lane lap2
 
+**A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
+- **No longer refused:** `A->m_fMass*factor;` in Recipe V (`PhysicalImpact.cpp`); `const CVector &pos = ...;` and a list of pointers in Recipe A (`WorldFindInCubeSectors.cpp`); in Recipe L a case that stays in the smaller `switch` as a block (`ControllerTextKeyboard.cpp`, `RadioDisplay.cpp`: a draft of each passes `rowtable.py`).
+
 **ROUND 79 PASSED, AND THE FILES THAT LANE WIN HAD KEPT ARE YOURS AGAIN** (2026-12-30 18:01): `core/StreamingRequest.cpp`, `core/WorldLineOfSightClear.cpp`, `core/WorldCallOffChase.cpp`, `control/ReplayRecord.cpp`, `renderer/ParticleUpdate.cpp`, `audio/sampman_miles.cpp`, `audio/sampman_milesChannels.cpp`, `audio/sampman_milesVolume.cpp`. Merge `campaign/win-79` first; it has round 78 and the last steps of lane win in these files.
 
 **THE LAST THREE CHECKS ARE ON, THE ONE FOR `PedDamage.cpp` AMONG THEM** (2026-12-30 17:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.

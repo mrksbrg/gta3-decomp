@@ -1,8 +1,14 @@
+**A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
+- **No longer refused:** `A->m_fMass*factor;` in Recipe V (`PhysicalImpact.cpp`); `const CVector &pos = ...;` and a list of pointers in Recipe A (`WorldFindInCubeSectors.cpp`); in Recipe L a case that stays in the smaller `switch` as a block (`ControllerTextKeyboard.cpp`, `RadioDisplay.cpp`: a draft of each passes `rowtable.py`).
+- **`result` in `LocateCarCommand` and `LocateCharCommand`** is in `checked-variables.csv` now: read, and it is set on every path. That opens `Script5LocateCarOnly.cpp` and `Script5LocateChar.cpp`.
+
 **NEW FILES FOR YOU: ALL OF `src/vehicles`, `src/weapons`, `src/objects` AND `src/control/CarCtrl*`** (2026-12-30 18:25), with everything that is split from them; `backlog.csv` says so. Lane lap1 lends them; it has no step in any of them. **Not yours:** `CarDoorAnim.cpp` and what is split from it, `src/collision`, `src/peds`, `Frontend*` and the menus.
 
 1. Merge `origin/master` (9cd954663) first; the scores below are from there.
 2. Take `tools/` from `campaign/win-01`. The checks that are new since these files were last tried may take what was refused before: V and R with an `#if` inside or with a field of another object, L with several loops, F, and moved returns.
-3. **Leave these calls as they are** until they come in with a merge: `StoreStaticShadow`; `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered` and `SetVertices` are free again.
+3. **Leave these calls as they are** until they come in with a merge: `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered`, `StoreStaticShadow` and `SetVertices` are free again.
 4. Lane lap1 adds one declaration to `Automobile.h` for `CarDoorAnim.cpp`. If that gives a conflict, keep both lines.
 5. A step in `CWeapon::FireInstantHit` (`target`) and in `CCarGenerator::DoInternalProcessing` (`pCar`) needs identical code, so leave these two alone.
 
