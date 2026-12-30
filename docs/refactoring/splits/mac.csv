@@ -371,3 +371,5 @@ src/core/CamFreeWalls.cpp,src/core/CamFree.cpp,9d8aba5d5a
 src/core/CamFreeWalls.h,src/core/CamFree.cpp,9d8aba5d5a
 src/peds/PedFightStrikeHelpers.cpp,src/peds/PedFightStrike.cpp,d51ba55d81
 src/peds/PedFightStrikeHelpers.h,src/peds/PedFightStrike.cpp,d51ba55d81
+src/control/ScriptDebugCommands.cpp,src/control/ScriptDebug.cpp,998fa43ad7
+src/control/ScriptDebugCommands.h,src/control/ScriptDebug.cpp,998fa43ad7
