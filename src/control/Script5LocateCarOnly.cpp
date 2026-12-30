@@ -68,6 +68,25 @@ CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
 	script->CollectParameters(pIp, b3D ? 8 : 6);
 }
 
+struct AreaForCar
+{
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static void
+DrawDebugArea(bool b3D, const AreaForCar &area, const float &Z, const float &dZ)
+{
+	if (CTheScripts::DbgFlag) {
+		if (b3D)
+			CTheScripts::DrawDebugCube(area.X - area.dX, area.Y - area.dY, Z - dZ, area.X + area.dX, area.Y + area.dY, Z + dZ);
+		else
+			CTheScripts::DrawDebugSquare(area.X - area.dX, area.Y - area.dY, area.X + area.dX, area.Y + area.dY);
+	}
+}
+
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -107,10 +126,5 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
-		else
-			CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
-	}
+	DrawDebugArea(b3D, { X, Y, dX, dY }, Z, dZ);
 }
