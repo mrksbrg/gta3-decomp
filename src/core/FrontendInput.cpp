@@ -79,6 +79,13 @@ SetKeyForAction(int typeOfControl, e_ControllerAction action, eControllerType ty
 	}
 }
 
+static bool
+HasOtherKey(const e_ControllerAction &action)
+{
+	return ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
+		*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD);
+}
+
 static void
 CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &invalidKey, eControllerType &typeToSave)
 {
@@ -86,13 +93,43 @@ CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &in
 		escPressed = true;
 	} else if (IsBindableKey(*pControlEdit)) {
 		typeToSave = KEYBOARD;
-		if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
-			*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
+		if (HasOtherKey(action)) {
 			typeToSave = OPTIONAL_EXTRA;
 		}
 	} else {
 		invalidKey = true;
 	}
+}
+
+static void
+EndKeyBinding(CMenuManager *menu)
+{
+	pControlEdit = nil;
+	menu->m_bWaitingForNewKeyBind = false;
+	menu->m_KeyPressedCode = -1;
+	menu->m_bStartWaitingForKeyBind = false;
+#ifdef LOAD_INI_SETTINGS
+	SaveINIControllerSettings();
+#else
+	menu->SaveSettings();
+#endif
+}
+
+static void
+CheckButtonForControls(const e_ControllerAction &action, eControllerType &typeToSave)
+{
+	typeToSave = JOYSTICK;
+	if (ControlsManager.GetIsActionAButtonCombo(action))
+		DisplayComboButtonErrMsg = true;
+}
+
+static void
+ClearKeysOfAction(const e_ControllerAction &action, const eControllerType &typeToSave, const bool &escPressed, const bool &invalidKey)
+{
+#ifdef FIX_BUGS
+	if(!escPressed && !invalidKey)
+#endif
+		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
 }
 
 void
@@ -110,39 +147,18 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	} else if (typeOfControl == MOUSE) {
 		typeToSave = MOUSE;
 	} else if (typeOfControl == JOYSTICK) {
-		typeToSave = JOYSTICK;
-		if (ControlsManager.GetIsActionAButtonCombo(action))
-			DisplayComboButtonErrMsg = true;
+		CheckButtonForControls(action, typeToSave);
 	}
 
-#ifdef FIX_BUGS
-	if(!escPressed && !invalidKey)
-#endif
-		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
+	ClearKeysOfAction(action, typeToSave, escPressed, invalidKey);
 	if (!DisplayComboButtonErrMsg && !escPressed && !invalidKey) {
 		DeleteMatchingInitiators(typeOfControl, action);
 		SetKeyForAction(typeOfControl, action, typeToSave);
-		pControlEdit = nil;
-		m_bWaitingForNewKeyBind = false;
-		m_KeyPressedCode = -1;
-		m_bStartWaitingForKeyBind = false;
-#ifdef LOAD_INI_SETTINGS
-		SaveINIControllerSettings();
-#else
-		SaveSettings();
-#endif
+		EndKeyBinding(this);
 	}
 
 	if (escPressed) {
-		pControlEdit = nil;
-		m_bWaitingForNewKeyBind = false;
-		m_KeyPressedCode = -1;
-		m_bStartWaitingForKeyBind = false;
-#ifdef LOAD_INI_SETTINGS
-		SaveINIControllerSettings();
-#else
-		SaveSettings();
-#endif
+		EndKeyBinding(this);
 	}
 }
 
@@ -153,6 +169,42 @@ CMenuManager::CheckHover(int x1, int x2, int y1, int y2)
 	       m_nMousePosY > y1 && m_nMousePosY < y2;
 }
 
+static void
+ChangeDrawDistance(CMenuManager *menu, int value)
+{
+	if(value > 0)
+		menu->m_PrefsLOD += ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
+	else
+		menu->m_PrefsLOD -= ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
+	menu->m_PrefsLOD = Clamp(menu->m_PrefsLOD, 0.8f, 1.8f);
+	CRenderer::ms_lodDistScale = menu->m_PrefsLOD;
+}
+
+static void
+ChangeMouseSpeed(int value)
+{
+	TheCamera.m_fMouseAccelHorzntl += value * 1.0f/200.0f/15.0f;	// probably because diving it to 15 instead of 16(MENUSLIDER_LOGICAL_BARS) had more accurate steps
+	TheCamera.m_fMouseAccelHorzntl = Clamp(TheCamera.m_fMouseAccelHorzntl, 1.0f/3200.0f, 1.0f/200.0f);
+#ifdef FIX_BUGS
+	TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl + 0.0005f;
+#else
+	TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl;
+#endif
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+MoveCustomSlider(CMenuScreenCustom::CMenuEntry &option, int value)
+{
+	float oldValue = *(float*)option.m_CFOSlider->value;
+	*(float*)option.m_CFOSlider->value += value * ((option.m_CFOSlider->max - option.m_CFOSlider->min) / MENUSLIDER_LOGICAL_BARS);
+	*(float*)option.m_CFOSlider->value = Clamp(*(float*)option.m_CFOSlider->value, option.m_CFOSlider->min, option.m_CFOSlider->max);
+
+	if (*(float*)option.m_CFOSlider->value != oldValue && option.m_CFOSlider->changeFunc)
+		option.m_CFOSlider->changeFunc(oldValue, *(float*)option.m_CFOSlider->value);
+}
+#endif
+
 void
 CMenuManager::CheckSliderMovement(int value)
 {
@@ -162,12 +214,7 @@ CMenuManager::CheckSliderMovement(int value)
 		m_PrefsBrightness = Clamp(m_PrefsBrightness, 0, 511);
 		break;
 	case MENUACTION_DRAWDIST:
-		if(value > 0)
-			m_PrefsLOD += ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
-		else
-			m_PrefsLOD -= ((1.8f - 0.8f) / MENUSLIDER_LOGICAL_BARS);
-		m_PrefsLOD = Clamp(m_PrefsLOD, 0.8f, 1.8f);
-		CRenderer::ms_lodDistScale = m_PrefsLOD;
+		ChangeDrawDistance(this, value);
 		break;
 	case MENUACTION_MUSICVOLUME:
 		m_PrefsMusicVolume += value * (128/MENUSLIDER_LOGICAL_BARS);
@@ -180,25 +227,13 @@ CMenuManager::CheckSliderMovement(int value)
 		DMAudio.SetEffectsMasterVolume(m_PrefsSfxVolume);
 		break;
 	case MENUACTION_MOUSESENS:
-		TheCamera.m_fMouseAccelHorzntl += value * 1.0f/200.0f/15.0f;	// probably because diving it to 15 instead of 16(MENUSLIDER_LOGICAL_BARS) had more accurate steps
-		TheCamera.m_fMouseAccelHorzntl = Clamp(TheCamera.m_fMouseAccelHorzntl, 1.0f/3200.0f, 1.0f/200.0f);
-#ifdef FIX_BUGS
-		TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl + 0.0005f;
-#else
-		TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl;
-#endif
+		ChangeMouseSpeed(value);
 		break;
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	case MENUACTION_CFO_SLIDER:
 	{
 		CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-		float oldValue = *(float*)option.m_CFOSlider->value;
-		*(float*)option.m_CFOSlider->value += value * ((option.m_CFOSlider->max - option.m_CFOSlider->min) / MENUSLIDER_LOGICAL_BARS);
-		*(float*)option.m_CFOSlider->value = Clamp(*(float*)option.m_CFOSlider->value, option.m_CFOSlider->min, option.m_CFOSlider->max);
-
-		if (*(float*)option.m_CFOSlider->value != oldValue && option.m_CFOSlider->changeFunc)
-			option.m_CFOSlider->changeFunc(oldValue, *(float*)option.m_CFOSlider->value);
-
+		MoveCustomSlider(option, value);
 		break;
 	}
 #endif
@@ -206,6 +241,13 @@ CMenuManager::CheckSliderMovement(int value)
 		return;
 	}
 	SaveSettings();
+}
+
+static void
+SaveChangedSetting(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	menu->SaveSettings();
 }
 
 static void
@@ -224,8 +266,7 @@ static void
 ToggleTrails(CMenuManager *menu)
 {
 	CMBlur::BlurOn = !CMBlur::BlurOn;
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-	menu->SaveSettings();
+	SaveChangedSetting(menu);
 	if (CMBlur::BlurOn)
 		CMBlur::MotionBlurOpen(Scene.camera);
 	else
@@ -265,23 +306,19 @@ SwitchPlayerOption(CMenuManager *menu)
 	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
 	case MENUACTION_MP_PLAYERCOLOR:
 		menu->PickNewPlayerColour();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	case MENUACTION_SHOWHEADBOB:
 		TheCamera.m_bHeadBob = !TheCamera.m_bHeadBob;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	case MENUACTION_INVVERT:
 		MousePointerStateHelper.bInvertVertically = !MousePointerStateHelper.bInvertVertically;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	case MENUACTION_MOUSESTEER:
 		CVehicle::m_bDisableMouseSteering = !CVehicle::m_bDisableMouseSteering;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		menu->SaveSettings();
+		SaveChangedSetting(menu);
 		break;
 	default:
 		SwitchDebugOption(menu);
@@ -323,21 +360,18 @@ CMenuManager::ProcessOnOffMenuOptions()
 	switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
 	case MENUACTION_FRAMESYNC:
 		m_PrefsVsyncDisp = !m_PrefsVsyncDisp;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 	case MENUACTION_FRAMELIMIT:
 		m_PrefsFrameLimiter = !m_PrefsFrameLimiter;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 	case MENUACTION_TRAILS:
 		ToggleTrails(this);
 		break;
 	case MENUACTION_SUBTITLES:
 		m_PrefsShowSubtitles = !m_PrefsShowSubtitles;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 #ifndef ASPECT_RATIO_SCALE
 	case MENUACTION_WIDESCREEN:
@@ -349,8 +383,7 @@ CMenuManager::ProcessOnOffMenuOptions()
 	case MENUACTION_DYNAMICACOUSTIC:
 		m_PrefsDMA = !m_PrefsDMA;
 		DMAudio.SetDynamicAcousticModelingStatus(m_PrefsDMA);
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+		SaveChangedSetting(this);
 		break;
 	default:
 		SwitchControllerOption(this);

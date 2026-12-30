@@ -28,26 +28,22 @@ TargetPathNode(CHeli *heli, CVector &target)
 		heli->m_pathState++;
 }
 
-static void
-FlyToNextDamPoint(CHeli *heli, const CVector &target)
+// A part of a path, and how the helicopter flies on at its end
+struct PartOfPath
 {
-	if((target - heli->GetPosition()).Magnitude() < 9.0f){
-		PathPoint++;
-		if(PathPoint >= 6){
-			heli->m_pathState = 10;
-			PathPoint = 0;
-		}
-	}
-}
+	int numPoints;
+	int nextPathState;
+	int nextPathPoint;
+};
 
 static void
-FlyToNextPathPoint(CHeli *heli, const CVector &target, int numPoints, int firstDamPoint)
+FlyToNextPathPoint(CHeli *heli, const CVector &target, const PartOfPath &part)
 {
 	if((target - heli->GetPosition()).Magnitude() < 9.0f){
 		PathPoint++;
-		if(PathPoint >= numPoints){
-			heli->m_pathState = 9;
-			PathPoint = firstDamPoint;
+		if(PathPoint >= part.numPoints){
+			heli->m_pathState = part.nextPathState;
+			PathPoint = part.nextPathPoint;
 		}
 	}
 }
@@ -77,18 +73,44 @@ TakeOff(CHeli *heli, CVector &target)
 	heli->m_pathState = 9;
 }
 
-void
-FindTargetOfCatalina(CHeli *heli, CVector &target)
+static void
+FindTargetOnFlightAway(CHeli *heli, CVector &target)
 {
-	switch(heli->m_pathState){
-	case 0:
-	case 1:
-	case 2:
-	case 3:
-	case 4:
-	case 5:
-		TargetPathNode(heli, target);
+	switch (heli->m_pathState) {
+	case 9:
+		target.x = DamPathX[PathPoint];
+		target.y = DamPathY[PathPoint];
+		target.z = DamPathZ[PathPoint];
+		FlyToNextPathPoint(heli, target, { 6, 10, 0 });
 		break;
+	case 10:
+		target.x = ShortPathX[PathPoint];
+		target.y = ShortPathY[PathPoint];
+		target.z = ShortPathZ[PathPoint];
+		FlyToNextPathPoint(heli, target, { 3, 9, 1 });
+		break;
+	// how do we get here?
+	case 11:
+		target.x = LongPathX[PathPoint];
+		target.y = LongPathY[PathPoint];
+		target.z = LongPathZ[PathPoint];
+		FlyToNextPathPoint(heli, target, { 7, 9, 0 });
+		break;
+
+
+	// Fly away
+	case 12:
+		target.x = heli->GetPosition().x;
+		target.y = heli->GetPosition().y;
+		target.z = 200.0f;
+		break;
+	}
+}
+
+static void
+LandOrTakeOff(CHeli *heli, CVector &target)
+{
+	switch (heli->m_pathState) {
 	case 6:
 		LandNearMansion(heli, target);
 		break;
@@ -103,32 +125,26 @@ FindTargetOfCatalina(CHeli *heli, CVector &target)
 		TakeOff(heli, target);
 		break;
 	// Circle around dam
-	case 9:
-		target.x = DamPathX[PathPoint];
-		target.y = DamPathY[PathPoint];
-		target.z = DamPathZ[PathPoint];
-		FlyToNextDamPoint(heli, target);
+	default:
+		FindTargetOnFlightAway(heli, target);
 		break;
-	case 10:
-		target.x = ShortPathX[PathPoint];
-		target.y = ShortPathY[PathPoint];
-		target.z = ShortPathZ[PathPoint];
-		FlyToNextPathPoint(heli, target, 3, 1);
-		break;
-	// how do we get here?
-	case 11:
-		target.x = LongPathX[PathPoint];
-		target.y = LongPathY[PathPoint];
-		target.z = LongPathZ[PathPoint];
-		FlyToNextPathPoint(heli, target, 7, 0);
-		break;
+	}
+}
 
-
-	// Fly away
-	case 12:
-		target.x = heli->GetPosition().x;
-		target.y = heli->GetPosition().y;
-		target.z = 200.0f;
+void
+FindTargetOfCatalina(CHeli *heli, CVector &target)
+{
+	switch(heli->m_pathState){
+	case 0:
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+		TargetPathNode(heli, target);
+		break;
+	default:
+		LandOrTakeOff(heli, target);
 		break;
 	}
 }

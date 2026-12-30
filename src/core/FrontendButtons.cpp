@@ -151,6 +151,12 @@ RestoreUnsavedSettings(CMenuManager *menu)
 	}
 }
 
+static bool
+IsOnPageWithList(CMenuManager *menu)
+{
+	return (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) || (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS);
+}
+
 void
 CMenuManager::ThingsToDoBeforeGoingBack()
 {
@@ -160,7 +166,7 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 		CPlayerSkin::EndFrontendSkinEdit();
 	}
 
-	if ((m_nCurrScreen == MENUPAGE_SKIN_SELECT) || (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS)) {
+	if (IsOnPageWithList(this)) {
 		m_nTotalListRow = 0;
 	}
 
@@ -423,10 +429,16 @@ PlaySoundOfMenuChange(CMenuManager *menu)
 	}
 }
 
+static bool
+CanLeavePauseMenu(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged;
+}
+
 static void
 LeavePauseMenu(CMenuManager *menu)
 {
-	if (!menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged) {
+	if (CanLeavePauseMenu(menu)) {
 		if (menu->m_PrefsVsyncDisp != menu->m_PrefsVsync) {
 			menu->m_PrefsVsync = menu->m_PrefsVsyncDisp;
 		}
@@ -434,12 +446,18 @@ LeavePauseMenu(CMenuManager *menu)
 	}
 }
 
+static bool
+IsUsableSaveSlot(int slot)
+{
+	return Slots[slot + 1] != SLOT_EMPTY && Slots[slot + 1] != SLOT_CORRUPTED;
+}
+
 void
 CMenuManager::OpenSaveSlot(int saveSlot)
 {
 	if (saveSlot >= 2 && saveSlot <= 9) {
 		m_nCurrSaveSlot = saveSlot - 2;
-		if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY && Slots[m_nCurrSaveSlot + 1] != SLOT_CORRUPTED) {
+		if (IsUsableSaveSlot(m_nCurrSaveSlot)) {
 			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
 		}
 	}
@@ -471,10 +489,16 @@ IsConfirmJustReleased(void)
 	return CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp();
 }
 
+static bool
+IsMouseOnRadio(CMenuManager *menu)
+{
+	return menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9;
+}
+
 static void
 PressOption(CMenuManager *menu, bool &optionSelected)
 {
-	if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
+	if (IsMouseOnRadio(menu)) {
 		SelectRadioUnderMouse(menu);
 	} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
 		&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
@@ -590,6 +614,12 @@ ConfirmOption(CMenuManager *menu, bool &optionSelected)
 	}
 }
 
+static bool
+IsTextPageLeft(void)
+{
+	return CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp();
+}
+
 static void
 LeaveMenuPage(CMenuManager *menu, bool &goBack)
 {
@@ -597,7 +627,7 @@ LeaveMenuPage(CMenuManager *menu, bool &goBack)
 		return;
 
 	if (isPlainTextScreen(menu->m_nCurrScreen)) {
-		if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
+		if (IsTextPageLeft()) {
 			goBack = true;
 		}
 	} else if (IsMenuLeft(menu->m_nCurrScreen)) {

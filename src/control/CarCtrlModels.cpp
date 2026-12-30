@@ -18,6 +18,19 @@ IsModelMissing(int32 model)
 }
 
 static void
+ChooseLaterGangOrTaxi(CZoneInfo* pZone, int rnd, int* pClass, int32& model)
+{
+	if (rnd < pZone->gangThreshold[6])
+		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::NINES) - CCarCtrl::MAFIA);
+	else if (rnd < pZone->gangThreshold[7])
+		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::GANG8) - CCarCtrl::MAFIA);
+	else if (rnd < pZone->gangThreshold[8])
+		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::GANG9) - CCarCtrl::MAFIA);
+	else
+		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::TAXI));
+}
+
+static void
 ChooseGangModelByShares(CZoneInfo* pZone, int rnd, int* pClass, int32& model)
 {
 	if (rnd < pZone->gangThreshold[0])
@@ -32,14 +45,8 @@ ChooseGangModelByShares(CZoneInfo* pZone, int rnd, int* pClass, int32& model)
 		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::YARDIE) - CCarCtrl::MAFIA);
 	else if (rnd < pZone->gangThreshold[5])
 		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::COLOMB) - CCarCtrl::MAFIA);
-	else if (rnd < pZone->gangThreshold[6])
-		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::NINES) - CCarCtrl::MAFIA);
-	else if (rnd < pZone->gangThreshold[7])
-		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::GANG8) - CCarCtrl::MAFIA);
-	else if (rnd < pZone->gangThreshold[8])
-		model = CCarCtrl::ChooseGangCarModel((*pClass = CCarCtrl::GANG9) - CCarCtrl::MAFIA);
 	else
-		model = CCarCtrl::ChooseCarModel((*pClass = CCarCtrl::TAXI));
+		ChooseLaterGangOrTaxi(pZone, rnd, pClass, model);
 }
 
 static void

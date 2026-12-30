@@ -125,6 +125,12 @@ IsTimeToLookForEnemies(CPed *ped)
 #endif
 
 #ifdef VC_PED_PORTS
+static bool
+IsNextToFear(const ClosestThreat &threat, float nearPedDistSqr, bool weSawOurEnemy)
+{
+	return sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy;
+}
+
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
@@ -160,7 +166,7 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 				}
 			} else {
 				float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-				if (sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy) {
+				if (IsNextToFear(threat, nearPedDistSqr, weSawOurEnemy)) {
 					threat.dist = Sqrt(nearPedDistSqr);
 					threat.ped = ped->m_nearPeds[i];
 				}
@@ -200,6 +206,12 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 }
 #endif
 
+static bool
+SeesLivingDriver(CPed *ped, CPed *driver, CVehicle *nearVeh)
+{
+	return driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver);
+}
+
 static void
 LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
@@ -219,7 +231,7 @@ LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVect
 		if (!(threat.flags & fearFlags))
 			continue;
 
-		if (driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver)) {
+		if (SeesLivingDriver(ped, driver, nearVeh)) {
 			// FIX: Taken from VC
 #ifdef FIX_BUGS
 			float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
@@ -291,13 +303,19 @@ NoticesDeadPed(CPed *ped, int fearFlags, const CVector &ourPos, CPed *&deadPed)
 		&& (deadPed = ped->CheckForDeadPeds()) != nil && IsDeadPedInReach(deadPed, ourPos);
 }
 
+static bool
+IsFrightenedByExplosion(CPed *ped, int fearFlags, CVector2D &explosionPos)
+{
+	return fearFlags & PED_FLAG_EXPLOSION && ped->CheckForExplosions(explosionPos);
+}
+
 uint32
 CPed::ScanForThreats(void)
 {
 	int fearFlags = m_fearFlags;
 	CVector ourPos = GetPosition();
 	CVector2D explosionPos = GetPosition();
-	if (fearFlags & PED_FLAG_EXPLOSION && CheckForExplosions(explosionPos)) {
+	if (IsFrightenedByExplosion(this, fearFlags, explosionPos)) {
 		m_eventOrThreat = explosionPos;
 		return PED_FLAG_EXPLOSION;
 	}
@@ -325,6 +343,38 @@ CPed::ScanForThreats(void)
 	return FindClosestThreat(this, fearFlags, ourPos, explosionPos);
 }
 
+static CEntity*
+FindEntityOfEvent(int event)
+{
+	CEntity *actualEntity = nil;
+
+	switch (gaEvent[event].entityType) {
+		case EVENT_ENTITY_PED:
+			actualEntity = CPools::GetPed(gaEvent[event].entityRef);
+			break;
+		case EVENT_ENTITY_VEHICLE:
+			actualEntity = CPools::GetVehicle(gaEvent[event].entityRef);
+			break;
+		case EVENT_ENTITY_OBJECT:
+			actualEntity = CPools::GetObject(gaEvent[event].entityRef);
+			break;
+		default:
+			break;
+	}
+	return actualEntity;
+}
+
+static void
+RememberEntityOfExplosion(CPed *ped, CEntity *actualEntity)
+{
+	if (actualEntity) {
+		ped->m_pEventEntity = actualEntity;
+		ped->m_pEventEntity->RegisterReference((CEntity **) &ped->m_pEventEntity);
+		ped->bGonnaInvestigateEvent = true;
+	} else
+		ped->bGonnaInvestigateEvent = false;
+}
+
 bool
 CPed::CheckForExplosions(CVector2D &area)
 {
@@ -332,28 +382,9 @@ CPed::CheckForExplosions(CVector2D &area)
 	if (CEventList::FindClosestEvent(EVENT_EXPLOSION, GetPosition(), &event)) {
 		area.x = gaEvent[event].posn.x;
 		area.y = gaEvent[event].posn.y;
-		CEntity *actualEntity = nil;
+		CEntity *actualEntity = FindEntityOfEvent(event);
 
-		switch (gaEvent[event].entityType) {
-			case EVENT_ENTITY_PED:
-				actualEntity = CPools::GetPed(gaEvent[event].entityRef);
-				break;
-			case EVENT_ENTITY_VEHICLE:
-				actualEntity = CPools::GetVehicle(gaEvent[event].entityRef);
-				break;
-			case EVENT_ENTITY_OBJECT:
-				actualEntity = CPools::GetObject(gaEvent[event].entityRef);
-				break;
-			default:
-				break;
-		}
-
-		if (actualEntity) {
-			m_pEventEntity = actualEntity;
-			m_pEventEntity->RegisterReference((CEntity **) &m_pEventEntity);
-			bGonnaInvestigateEvent = true;
-		} else
-			bGonnaInvestigateEvent = false;
+		RememberEntityOfExplosion(this, actualEntity);
 
 		CEventList::ClearEvent(event);
 		return true;
@@ -384,13 +415,19 @@ CPed::CheckForGunShots(void)
 	return nil;
 }
 
+static bool
+IsEventOfPed(int pedHandle, int event)
+{
+	return pedHandle && gaEvent[event].entityType == EVENT_ENTITY_PED;
+}
+
 CPed *
 CPed::CheckForDeadPeds(void)
 {
 	int event;
 	if (CEventList::FindClosestEvent(EVENT_DEAD_PED, GetPosition(), &event)) {
 		int pedHandle = gaEvent[event].entityRef;
-		if (pedHandle && gaEvent[event].entityType == EVENT_ENTITY_PED) {
+		if (IsEventOfPed(pedHandle, event)) {
 			bGonnaInvestigateEvent = true;
 			return CPools::GetPed(pedHandle);
 		}

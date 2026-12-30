@@ -277,6 +277,46 @@ CMenuManager::DrawBottomBar(void)
 	#undef rawOptionHeight
 }
 
+static bool
+IsOnOptionInUse(int hoverOption)
+{
+	return hoverOption == HOVEROPTION_3 || hoverOption == HOVEROPTION_4 ||
+		hoverOption == HOVEROPTION_5 || hoverOption == HOVEROPTION_6 || hoverOption == HOVEROPTION_7;
+}
+
+static void
+AdvanceFade(CMenuManager *menu)
+{
+	if (menu->m_nMenuFadeAlpha < 255) {
+		menu->m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
+	} else {
+		// TODO: what is this? waiting mouse?
+		if(menu->field_518 == 4){
+			if(IsOnOptionInUse(menu->m_nHoverOption))
+
+				menu->field_518 = 2;
+			else
+				menu->field_518 = 1;
+		}
+	}
+}
+
+static void
+DrawPageOfScreen(CMenuManager *menu)
+{
+	switch (menu->m_nCurrScreen) {
+		case MENUPAGE_SKIN_SELECT:
+			menu->DrawPlayerSetupScreen();
+			break;
+		case MENUPAGE_KEYBOARD_CONTROLS:
+			menu->DrawControllerSetupScreen();
+			break;
+		default:
+			menu->Draw();
+			break;
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -305,36 +345,14 @@ CMenuManager::DrawFrontEndNormal()
 
 	static float fadeAlpha = 0.0f;
 
-	if (m_nMenuFadeAlpha < 255) {
-		m_nMenuFadeAlpha += 20 * CTimer::GetLogicalFramesPassed();
-	} else {
-		// TODO: what is this? waiting mouse?
-		if(field_518 == 4){
-			if(m_nHoverOption == HOVEROPTION_3 || m_nHoverOption == HOVEROPTION_4 ||
-				m_nHoverOption == HOVEROPTION_5 || m_nHoverOption == HOVEROPTION_6 || m_nHoverOption == HOVEROPTION_7)
-
-				field_518 = 2;
-			else
-				field_518 = 1;
-		}
-	}
+	AdvanceFade(this);
 
 	m_aFrontEndSprites[currentSprite].Draw(CRect(MENU_X_LEFT_ALIGNED(50.0f), MENU_Y(50.0f), MENU_X_RIGHT_ALIGNED(50.0f), SCREEN_SCALE_FROM_BOTTOM(95.0f)), CRGBA(255, 255, 255, m_nMenuFadeAlpha > 255 ? 255 : m_nMenuFadeAlpha));
 
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-	switch (m_nCurrScreen) {
-		case MENUPAGE_SKIN_SELECT:
-			DrawPlayerSetupScreen();
-			break;
-		case MENUPAGE_KEYBOARD_CONTROLS:
-			DrawControllerSetupScreen();
-			break;
-		default:
-			Draw();
-			break;
-	}
+	DrawPageOfScreen(this);
 
 	// Positions/style from PS2 menu, credits to Fire_Head
 	/* Draw controller buttons */
@@ -506,6 +524,84 @@ DrawCurrentPage(CMenuManager *menuManager, eMenuSprites currentSprite)
 	}
 }
 
+struct tSpriteOfPage
+{
+	int32 page;
+	eMenuSprites sprite;
+};
+
+static const tSpriteOfPage aSpritesOfPages[] = {
+	{ MENUPAGE_STATS, MENUSPRITE_MAINMENU },
+	{ MENUPAGE_START_MENU, MENUSPRITE_MAINMENU },
+	{ MENUPAGE_PAUSE_MENU, MENUSPRITE_MAINMENU },
+	{ MENUPAGE_NEW_GAME, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_CHOOSE_LOAD_SLOT, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_CHOOSE_DELETE_SLOT, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_NEW_GAME_RELOAD, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_LOAD_SLOT_CONFIRM, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_DELETE_SLOT_CONFIRM, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_EXIT, MENUSPRITE_SINGLEPLAYER },
+	{ MENUPAGE_MULTIPLAYER_MAIN, MENUSPRITE_MULTIPLAYER },
+	{ MENUPAGE_MULTIPLAYER_MAP, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_MULTIPLAYER_FIND_GAME, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_SKIN_SELECT, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_KEYBOARD_CONTROLS, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_MOUSE_CONTROLS, MENUSPRITE_FINDGAME },
+	{ MENUPAGE_MULTIPLAYER_CONNECTION, MENUSPRITE_CONNECTION },
+	{ MENUPAGE_MULTIPLAYER_MODE, MENUSPRITE_CONNECTION },
+	{ MENUPAGE_MULTIPLAYER_CREATE, MENUSPRITE_HOSTGAME },
+	{ MENUPAGE_SKIN_SELECT_OLD, MENUSPRITE_PLAYERSET },
+	{ MENUPAGE_OPTIONS, MENUSPRITE_PLAYERSET },
+};
+
+static void
+FindSpriteOfPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
+{
+	for (const tSpriteOfPage &row : aSpritesOfPages) {
+		if (row.page == menuManager->m_nPrevScreen) {
+			previousSprite = row.sprite;
+			return;
+		}
+	}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	CCustomScreenLayout *custom = aScreens[menuManager->m_nPrevScreen].layout;
+	if (custom) {
+		previousSprite = custom->sprite;
+		return;
+	}
+	if (!custom)
+#endif
+		previousSprite = MENUSPRITE_MAINMENU;
+}
+
+static void
+DrawPageBefore(CMenuManager *menuManager, eMenuSprites &previousSprite)
+{
+	if (menuManager->m_nPrevScreen == menuManager->m_nCurrScreen)
+		CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255 - menuManager->m_nMenuFadeAlpha));
+	else
+		menuManager->m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - menuManager->m_nMenuFadeAlpha));
+}
+
+static void
+FindSpriteOfThisPage(CMenuManager *menuManager, eMenuSprites &currentSprite, eMenuSprites &previousSprite)
+{
+	for (const tSpriteOfPage &row : aSpritesOfPages) {
+		if (row.page == menuManager->m_nCurrScreen) {
+			currentSprite = row.sprite;
+			return;
+		}
+	}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	CCustomScreenLayout *custom = aScreens[menuManager->m_nCurrScreen].layout;
+	if (custom) {
+		previousSprite = custom->sprite;
+	}
+#endif
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -517,110 +613,15 @@ CMenuManager::DrawFrontEndNormal()
 	
 	eMenuSprites previousSprite;
 	if (m_nMenuFadeAlpha < 255) {
-		switch (m_nPrevScreen) {
-			case MENUPAGE_STATS:
-			case MENUPAGE_START_MENU:
-			case MENUPAGE_PAUSE_MENU:
-				previousSprite = MENUSPRITE_MAINMENU;
-				break;
-			case MENUPAGE_NEW_GAME:
-			case MENUPAGE_CHOOSE_LOAD_SLOT:
-			case MENUPAGE_CHOOSE_DELETE_SLOT:
-			case MENUPAGE_NEW_GAME_RELOAD:
-			case MENUPAGE_LOAD_SLOT_CONFIRM:
-			case MENUPAGE_DELETE_SLOT_CONFIRM:
-			case MENUPAGE_EXIT:
-				previousSprite = MENUSPRITE_SINGLEPLAYER;
-				break;
-			case MENUPAGE_MULTIPLAYER_MAIN:
-				previousSprite = MENUSPRITE_MULTIPLAYER;
-				break;
-			case MENUPAGE_MULTIPLAYER_MAP:
-			case MENUPAGE_MULTIPLAYER_FIND_GAME:
-			case MENUPAGE_SKIN_SELECT:
-			case MENUPAGE_KEYBOARD_CONTROLS:
-			case MENUPAGE_MOUSE_CONTROLS:
-				previousSprite = MENUSPRITE_FINDGAME;
-				break;
-			case MENUPAGE_MULTIPLAYER_CONNECTION:
-			case MENUPAGE_MULTIPLAYER_MODE:
-				previousSprite = MENUSPRITE_CONNECTION;
-				break;
-			case MENUPAGE_MULTIPLAYER_CREATE:
-				previousSprite = MENUSPRITE_HOSTGAME;
-				break;
-			case MENUPAGE_SKIN_SELECT_OLD:
-			case MENUPAGE_OPTIONS:
-				previousSprite = MENUSPRITE_PLAYERSET;
-				break;
-			default:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				CCustomScreenLayout *custom = aScreens[m_nPrevScreen].layout;
-				if (custom) {
-					previousSprite = custom->sprite;
-					break;
-				}
-				if (!custom)
-#endif
-					previousSprite = MENUSPRITE_MAINMENU;
-				break;
-		}
-		
-		if (m_nPrevScreen == m_nCurrScreen)
-			CSprite2d::DrawRect(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(0, 0, 0, 255 - m_nMenuFadeAlpha));
-		else
-			m_aMenuSprites[previousSprite].Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255 - m_nMenuFadeAlpha));
+		FindSpriteOfPageBefore(this, previousSprite);
+		DrawPageBefore(this, previousSprite);
 	}
 
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
 
 	eMenuSprites currentSprite = MENUSPRITE_MAINMENU; // actually uninitialized
-	switch (m_nCurrScreen) {
-		case MENUPAGE_STATS:
-		case MENUPAGE_START_MENU:
-		case MENUPAGE_PAUSE_MENU:
-			currentSprite = MENUSPRITE_MAINMENU;
-			break;
-		case MENUPAGE_NEW_GAME:
-		case MENUPAGE_CHOOSE_LOAD_SLOT:
-		case MENUPAGE_CHOOSE_DELETE_SLOT:
-		case MENUPAGE_NEW_GAME_RELOAD:
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-		case MENUPAGE_DELETE_SLOT_CONFIRM:
-		case MENUPAGE_EXIT:
-			currentSprite = MENUSPRITE_SINGLEPLAYER;
-			break;
-		case MENUPAGE_MULTIPLAYER_MAIN:
-			currentSprite = MENUSPRITE_MULTIPLAYER;
-			break;
-		case MENUPAGE_MULTIPLAYER_MAP:
-		case MENUPAGE_MULTIPLAYER_FIND_GAME:
-		case MENUPAGE_SKIN_SELECT:
-		case MENUPAGE_KEYBOARD_CONTROLS:
-		case MENUPAGE_MOUSE_CONTROLS:
-			currentSprite = MENUSPRITE_FINDGAME;
-			break;
-		case MENUPAGE_MULTIPLAYER_CONNECTION:
-		case MENUPAGE_MULTIPLAYER_MODE:
-			currentSprite = MENUSPRITE_CONNECTION;
-			break;
-		case MENUPAGE_MULTIPLAYER_CREATE:
-			currentSprite = MENUSPRITE_HOSTGAME;
-			break;
-		case MENUPAGE_SKIN_SELECT_OLD:
-		case MENUPAGE_OPTIONS:
-			currentSprite = MENUSPRITE_PLAYERSET;
-			break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		default:
-			CCustomScreenLayout *custom = aScreens[m_nCurrScreen].layout;
-			if (custom) {
-				previousSprite = custom->sprite;
-			}
-			break;
-#endif
-	}
+	FindSpriteOfThisPage(this, currentSprite, previousSprite);
 
 	DrawCurrentPage(this, currentSprite);
 

@@ -88,6 +88,12 @@ IsAtEndOfQuickJack(CPed *ped, int vehAnim)
 	return vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f;
 }
 
+static bool
+IsWalkingWithPad(int16 padWalkX, int16 padWalkY)
+{
+	return Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f;
+}
+
 static void
 CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 {
@@ -95,7 +101,7 @@ CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 
 	int16 padWalkX = pad->GetPedWalkLeftRight();
 	int16 padWalkY = pad->GetPedWalkUpDown();
-	if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
+	if (IsWalkingWithPad(padWalkX, padWalkY)) {
 		CheckForCancel(ped, vehAnim, cancelJack);
 	}
 	if (cancelJack && IsAtEndOfQuickJack(ped, vehAnim)) {
