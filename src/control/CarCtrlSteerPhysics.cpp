@@ -12,12 +12,40 @@
 #include "Vehicle.h"
 #include "CarCtrlSteerPedals.h"
 
+typedef void (*SetPedals)(float& accel, float& brake, bool& handbrake);
+
+struct tFixedSteering
+{
+	uint8 action;
+	float swerve;
+	SetPedals setPedals;
+};
+
+static const tFixedSteering aFixedSteerings[] = {
+	{ TEMPACT_HANDBRAKETURNLEFT, -1.0f, UseOnlyHandbrake }, // It seems like this should be swerve = 1.0f (fixed in VC)
+	{ TEMPACT_HANDBRAKETURNRIGHT, 1.0f, UseOnlyHandbrake }, // It seems like this should be swerve = -1.0f (fixed in VC)
+	{ TEMPACT_HANDBRAKESTRAIGHT, 0.0f, UseOnlyHandbrake },
+	{ TEMPACT_TURNLEFT, 1.0f, UseOnlyFullGas },
+	{ TEMPACT_TURNRIGHT, -1.0f, UseOnlyFullGas },
+};
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
 	float accel;
 	float brake;
 	bool handbrake;
+	for (const tFixedSteering &row : aFixedSteerings) {
+		if (row.action == pVehicle->AutoPilot.m_nTempAction) {
+			swerve = row.swerve;
+			row.setPedals(accel, brake, handbrake);
+			EndTempActionWhenTimeIsOver(pVehicle);
+			pVehicle->m_fSteerAngle = swerve;
+			ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
+			return;
+		}
+	}
+
 	switch (pVehicle->AutoPilot.m_nTempAction){
 	case TEMPACT_WAIT:
 		swerve = 0.0f;
@@ -31,31 +59,6 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		handbrake = false;
 		swerve = -swerve;
 		SetPedalsToReverse(pVehicle, accel, brake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_HANDBRAKETURNLEFT:
-		swerve = -1.0f; // It seems like this should be swerve = 1.0f (fixed in VC)
-		UseOnlyHandbrake(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_HANDBRAKETURNRIGHT:
-		swerve = 1.0f; // It seems like this should be swerve = -1.0f (fixed in VC)
-		UseOnlyHandbrake(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_HANDBRAKESTRAIGHT:
-		swerve = 0.0f;
-		UseOnlyHandbrake(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_TURNLEFT:
-		swerve = 1.0f;
-		UseOnlyFullGas(accel, brake, handbrake);
-		EndTempActionWhenTimeIsOver(pVehicle);
-		break;
-	case TEMPACT_TURNRIGHT:
-		swerve = -1.0f;
-		UseOnlyFullGas(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_GOFORWARD:
