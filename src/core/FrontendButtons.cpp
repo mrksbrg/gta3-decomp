@@ -770,6 +770,17 @@ GoBackToPreviousPage(CMenuManager *menu)
 	return false;
 }
 
+static bool
+ChooseOption(CMenuManager *menu, bool &goBack, bool &assumeIncrease)
+{
+	int option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
+	PlaySoundOfOption(menu, option);
+	if (SelectOptionOfScreen(menu, option, goBack, assumeIncrease))
+		return true;
+	menu->ProcessOnOffMenuOptions();
+	return false;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -857,14 +868,8 @@ CMenuManager::ProcessButtonPresses(void)
 		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
 #endif
 
-	if (optionSelected) {
-		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-		PlaySoundOfOption(this, option);
-
-		if (SelectOptionOfScreen(this, option, goBack, assumeIncrease))
-			return;
-		ProcessOnOffMenuOptions();
-	}
+	if (optionSelected && ChooseOption(this, goBack, assumeIncrease))
+		return;
 
 	if (goBack && GoBackToPreviousPage(this))
 		return;

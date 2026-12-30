@@ -2318,3 +2318,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,FindSeatBeside,src/peds/PedExitCarRoom.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:46 is outside functions and no plain declaration: struct Injury
 2026-12-30,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
