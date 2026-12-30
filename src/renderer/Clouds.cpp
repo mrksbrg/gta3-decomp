@@ -131,8 +131,15 @@ FindStarIntensity(void)
 	return starintens;
 }
 
+struct tCloudColour
+{
+	int r;
+	int g;
+	int b;
+};
+
 static void
-RenderLowClouds(const RwV3d &campos, int r, int g, int b)
+RenderLowClouds(const RwV3d &campos, const tCloudColour &colour)
 {
 	int i;
 	RwV3d worldpos;
@@ -148,7 +155,7 @@ RenderLowClouds(const RwV3d &campos, int r, int g, int b)
 			worldpos.z = 40.0f + pos.z;
 			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(screenpos.x, screenpos.y, screenpos.z,
-					szx*320.0f, szy*40.0f, r, g, b, 255, 1.0f/screenpos.z, CClouds::ms_cameraRoll, 255);
+					szx*320.0f, szy*40.0f, colour.r, colour.g, colour.b, 255, 1.0f/screenpos.z, CClouds::ms_cameraRoll, 255);
 		}
 		CSprite::FlushSpriteBuffer();
 	}
@@ -217,7 +224,7 @@ RenderLowCloudsOfWeather(const RwV3d &campos)
 	int r = CTimeCycle::GetLowCloudsRed() * lowcloudintensity;
 	int g = CTimeCycle::GetLowCloudsGreen() * lowcloudintensity;
 	int b = CTimeCycle::GetLowCloudsBlue() * lowcloudintensity;
-	RenderLowClouds(campos, r, g, b);
+	RenderLowClouds(campos, { r, g, b });
 }
 
 static void
