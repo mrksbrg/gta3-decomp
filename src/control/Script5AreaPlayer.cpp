@@ -37,6 +37,13 @@ SwapHeightsIfReversed(float &infZ, float &supZ)
 	}
 }
 
+static bool
+IsWithinHeight(const CVector &pos, const float &infZ, const float &supZ)
+{
+	return infZ <= pos.z &&
+		supZ >= pos.z;
+}
+
 void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -68,8 +75,7 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinArea2D(pos, CVector2D(infX, infY), CVector2D(supX, supY)) &&
-				infZ <= pos.z &&
-				supZ >= pos.z;
+				IsWithinHeight(pos, infZ, supZ);
 		}
 		else {
 			in_area = IsWithinArea2D(pos, CVector2D(infX, infY), CVector2D(supX, supY));
