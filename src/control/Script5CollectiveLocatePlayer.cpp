@@ -101,12 +101,18 @@ JudgeIfInArea(bool in_area, CPed* pPed, int32 command, bool &result)
 		DecideByVehicleNearPlayer(pPed, command, result);
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 6 : 5);
+}
+
 void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCollectivePlayerCommand(command);
-	CollectParameters(pIp, b3D ? 6 : 5);
+	CollectAreaParameters(this, pIp, b3D);
 	CVector pos = CWorld::Players[ScriptParams[1]].GetPos();
 	X = pos.x;
 	Y = pos.y;
