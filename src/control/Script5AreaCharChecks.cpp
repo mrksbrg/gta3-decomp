@@ -27,6 +27,38 @@ CheckIfCharInAreaIs3D(int32 command, bool &b3D)
 	}
 }
 
+static void
+JudgeCharInCarCommand(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_2D:
+	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D:
+	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
+	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
+		result = pPed->bInVehicle;
+		break;
+	default:
+		script_assert(false);
+		break;
+	}
+}
+
+static void
+JudgeCharOnFootCommand(int32 command, CPed *pPed, bool &result)
+{
+	switch (command) {
+	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_2D:
+	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
+	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
+	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
+		result = !pPed->bInVehicle;
+		break;
+	default:
+		JudgeCharInCarCommand(command, pPed, result);
+		break;
+	}
+}
+
 void
 JudgeCharInAreaCommand(int32 command, CPed *pPed, bool &result)
 {
@@ -37,20 +69,8 @@ JudgeCharInAreaCommand(int32 command, CPed *pPed, bool &result)
 	case COMMAND_IS_CHAR_STOPPED_IN_AREA_3D:
 		result = true;
 		break;
-	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_ON_FOOT_3D:
-		result = !pPed->bInVehicle;
-		break;
-	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_CHAR_IN_AREA_IN_CAR_3D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_2D:
-	case COMMAND_IS_CHAR_STOPPED_IN_AREA_IN_CAR_3D:
-		result = pPed->bInVehicle;
-		break;
 	default:
-		script_assert(false);
+		JudgeCharOnFootCommand(command, pPed, result);
 		break;
 	}
 }
