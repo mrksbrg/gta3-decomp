@@ -349,3 +349,4 @@ src/peds/PedInAir.h,src/peds/PedProcess.cpp,22b1b6d00d
 src/core/CamBoat.cpp,src/core/CamCar.cpp,d44fed50d2
 src/core/CamTopDownPed.cpp,src/core/CamTopDown.cpp,1c1faede32
 src/core/CamMotion.cpp,src/core/Cam.cpp,7b2f8bca0c
+src/core/CamPedClearView.cpp,src/core/CamPed.cpp,7fc895a0b9

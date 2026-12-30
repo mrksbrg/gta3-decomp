@@ -17,35 +17,6 @@ extern float fTweakFOV;
 // Return the first angle for which Beta + BetaOffset + Angle has a clear view.
 // i.e. BetaOffset is a safe zone so that Beta + Angle is really clear.
 // If BetaOffset == 0, try both directions.
-float
-CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, const CClearViewChecks &checks)
-{
-	CColPoint point;
-	CEntity *ent = nil;
-	CVector ToSource;
-	float a;
-
-	// This would be so much nicer if we just got the step variable before the loop...R*
-
-	for(a = 0.0f; a <= PI; a += DEGTORAD(5.0f)){
-		if(BetaOffset <= 0.0f){
-			ToSource = CVector(Cos(Beta + BetaOffset + a), Sin(Beta + BetaOffset + a), 0.0f)*Dist;
-			if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
-						point, ent, checks.buildings, checks.vehicles, checks.peds,
-						checks.objects, checks.dummies, true, true))
-				return a;
-		}
-		if(!(BetaOffset >= 0.0f))
-			continue;
-		ToSource = CVector(Cos(Beta + BetaOffset - a), Sin(Beta + BetaOffset - a), 0.0f)*Dist;
-		if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
-					point, ent, checks.buildings, checks.vehicles, checks.peds,
-					checks.objects, checks.dummies, true, true))
-			return -a;
-	}
-	return 0.0f;
-}
-
 float fBaseDist = 1.7f;
 float fAngleDist = 2.0f;
 float fFalloff = 3.0f;
