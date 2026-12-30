@@ -383,4 +383,4 @@ mac-381,src/text/MessageInsertNumber.cpp,function CMessages::InsertNumberInStrin
 mac-382,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibilityForFineWaterBlocks,2026-12-30 13:22,c5e5a116ce,9.84,1,2026-12-30 13:23,9ecd55f878,9.84,undone
 mac-383,src/renderer/GlassWindow.cpp,function CGlass::GeneratePanesForWindow,2026-12-30 13:24,46037e2a5a,9.38,2,2026-12-30 13:26,8402781ad0,10.0,kept
 mac-384,src/renderer/FluffDigitalClock.cpp,"smell Deep, Nested Complexity",2026-12-30 13:29,89d74298f5,9.38,1,2026-12-30 13:30,77864b93fa,9.68,kept
-mac-385,src/text/MessageNumbers.cpp,smell Excess Number of Function Arguments,2026-12-30 13:35,e60db21a50,9.38,,,,,open
+mac-385,src/text/MessageNumbers.cpp,smell Excess Number of Function Arguments,2026-12-30 13:35,e60db21a50,9.38,0,2026-12-30 13:35,8d0b1d814b,9.38,undone
