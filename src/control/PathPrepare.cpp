@@ -175,10 +175,17 @@ IsTileInfoAllocated()
 		DetachedNodesCars && DetachedNodesPeds;
 }
 
-static bool
-IsJunction(int numIntern, int numExtern)
+// how many nodes of an object lie inside and at its edge
+struct CNodeCount
 {
-	return numIntern > 1 && numExtern != 2;
+	int numIntern;
+	int numExtern;
+};
+
+static bool
+IsJunction(const CNodeCount &count)
+{
+	return count.numIntern > 1 && count.numExtern != 2;
 }
 
 static void
@@ -260,7 +267,7 @@ MarkRoadsForBlocks(CPathFind *paths)
 static void
 ReportIllegalTile(int i, int numIntern, int numExtern)
 {
-	if(IsJunction(numIntern, numExtern))
+	if(IsJunction({ numIntern, numExtern }))
 		printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 }
 
