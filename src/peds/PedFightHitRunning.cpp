@@ -111,13 +111,19 @@ IsLuckyToStayUp(CPed *ped)
 #endif
 }
 
+static bool
+IsNeitherHighNorLow(uint8 hitLevel)
+{
+	return hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW;
+}
+
 void
 HitRunningPed(CPed *ped, uint8 direction, uint8 hitLevel)
 {
 #ifndef VC_PED_PORTS
-	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || IsLuckyToStayUp(ped)) {
+	if (IsNeitherHighNorLow(hitLevel) || IsLuckyToStayUp(ped)) {
 #else
-	if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || IsLuckyToStayUp(ped)) {
+	if (IsNeitherHighNorLow(hitLevel) || IsLuckyToStayUp(ped)) {
 #endif
 		StaggerOrDuck(ped, direction);
 	} else {
