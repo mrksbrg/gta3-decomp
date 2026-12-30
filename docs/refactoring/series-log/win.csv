@@ -262,4 +262,4 @@ win-684,src/audio/sampman_milesVolume.cpp,smell Complex Method,2026-12-30 13:14,
 win-685,src/core/WorldCallOffChase.cpp,smell Primitive Obsession,2026-12-30 13:17,a3ff3287b5,9.68,1,2026-12-30 13:20,b45aaadd2b,10.0,kept
 win-686,src/control/PathRoadEnds.cpp,smell Primitive Obsession,2026-12-30 13:42,fbd1d18385,9.68,2,2026-12-30 13:47,c1b200d577,10.0,kept
 win-687,src/control/PathLinks.cpp,smell Primitive Obsession,2026-12-30 13:50,60437e6ab6,9.68,3,2026-12-30 14:18,170107798f,10.0,kept
-win-688,src/control/PathPrepare.cpp,smell Primitive Obsession,2026-12-30 14:20,a0747e8bd1,9.68,,,,,open
+win-688,src/control/PathPrepare.cpp,smell Primitive Obsession,2026-12-30 14:20,a0747e8bd1,9.68,6,2026-12-30 14:48,98c2d83a2d,10.0,kept
