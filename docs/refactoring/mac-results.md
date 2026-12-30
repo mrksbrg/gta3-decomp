@@ -1,8 +1,59 @@
-**ALL FILES OF THIS LANE ARE LENT since 2026-12-28 22:00** (`backlog.csv`), to lanes win and lap1. Touch no file and start no step until a line in this place says that they are given back. The first thing to do then: merge the branch that this line names, and master 4c341cb04 or later.
+**YOUR FILES ARE BACK, start here** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 28 December.
 
-- **Lane lap1 has:** `Ped.cpp`, `PedIK.cpp`, `PedChat.cpp`, `PedRoutes.cpp`, `Frontend.cpp`, `FrontEndControls.cpp`, `MenuScreensCustom.cpp`, `frontendoption.cpp` and `RoadBlocks.cpp`, with everything split from them.
-- **Lane win has:** `CarCtrl.cpp`, `CarUpdate.cpp`, `Train.cpp`, `HandlingMgr.cpp`, `VehicleModelInfo.cpp`, `Collision.cpp`, `CollisionLine.cpp`, `CollisionTestLine.cpp`, `CollisionVerticalTriangle.cpp` and `TempColModels.cpp`, with everything split from them.
-- **This lane keeps** only what is built on its own machine: `src/skel`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `stream.cpp` and `ModelIndices.h`. They wait, too.
+- **You have, with everything split from them:**
+  - your own: `src/skel` without `skel/win`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `SampleManagerStart.cpp`, `oal/stream.cpp` and `ModelIndices.h`;
+  - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
+- **Not yet yours:** `core/ControllerTextKeyboard.cpp`. Lane win has made steps in it for round 70. Leave it alone until the line "round 70 passed" stands here. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 2026-12-30 10:18; lane win made no steps in them.
+- **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
+- **First:** on `campaign/mac-05`, merge `campaign/win-69` (03d02d660, round 69 passed), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
+- **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
+
+| recipe | checked by you | checked only on Windows, before the games |
+|---|---|---|
+| J, Command Table | the text of each command's function and of the table | nothing more |
+| W, Value Table | labels and constants, word for word | a program calls old and new with every input |
+| O, One of These | the constants and their order | nothing more |
+| V, Shared Values, and R, Results in a Struct | every field, followed like a variable of its own | nothing more |
+| L, Row Table, also with functions | the statements of each row, and the kind of each function | the compiler takes the table as constants of the same types |
+| X, Split Switch | the cases, word for word, for every way to choose the `#if` lines | nothing more |
+
+- **For every recipe** a round on Windows also looks at the order of two calls in one expression, variables that a step hands on unset, the code of each split, and the build settings.
+- **`trial.py`:** the four relaxed rules still hold for you.
+- **Still off until the owner decides:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
+- **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. Your computer needs the new original (below) only if it plays games itself.
+
+**New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
+
+```sh
+git fetch origin campaign/win-01
+git worktree add --detach ../gta3-original 1aebfd441
+cd ../gta3-original
+git rm -q $(git ls-files src/extras | grep arness)
+git checkout c93c38a80 -- $(git ls-tree -r --name-only c93c38a80 src/extras | grep arness)
+git commit -qm "The original game with the driver of 199 games"
+git rev-parse HEAD:src     # has to be 2b7664af6be53c5e6b4ea367b35c527a639e1409
+git rev-parse HEAD         # the number for BASE on this computer
+```
+
+- 1aebfd441 is on `master`: the unmodified game with the engine-sound fix. c93c38a80 is on `campaign/win-01` and has the driver. If `src` has another number, stop and ask; don't replay.
+- Copy `tools/`, `docs/refactoring/` and the driver from `campaign/win-01` as files. Then put the last number into `docs/refactoring/BASE` in place of 5ba26c10f, on this computer only: **don't commit that line**.
+- Rename the old `baseline` folder (don't delete it), then `python tools/refactoring/gate.py init` builds the new original. All games are recorded again on this computer.
+- Tried on 2026-12-30 up to the number of `src`. The build from it was not tried in this way.
+
+**A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **X:** a `switch` with many cases is split over several functions: some cases stay, and `default:` hands the value on to a new static function with the others. It may be used wherever it raises the score, also where the cases form no group.
+- **How and when not:** `PLAYBOOK.md`, Recipe X. One function per commit. Name the new function after what its cases do, and choose the cases so that this is possible, wherever they allow it. If the cases differ only in constants or in the function they call, a table (W, L, T) is shorter.
+- **What the check (`splitswitch.py`) does not prove:** it compares the cases word for word, but does not run them, and the compiled code is another one than before. Every step plays all test games and counts as not proven where no game runs all changed lines.
+- **Planted faults,** again on the newest tools: 10,593 of 10,651 refused; the other 58 change nothing.
+
+**Recipe L may also hold functions, for every lane** (2026-12-29 19:10, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.
+
+- **New:** a value of a row may be the function that the old case calls, several loops may stand one behind the other, and cases that fit no table stay in a smaller `switch` behind them.
+- **How:** `PLAYBOOK.md`, Recipe L, *With functions*. The check writes `Recipe L (with functions)` into the message of each such step, so that they are easy to find and to undo.
+- **What the check does not prove** is the same as for Recipe L: the statements are compared, not run. Every step plays all test games.
+- **Planted faults,** again on the newest tools: 559 of 559 refused by the comparison of the texts, 6 of 6 by the compiler. Without the Windows compiler, the kind of each function is checked before the round.
 
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
 

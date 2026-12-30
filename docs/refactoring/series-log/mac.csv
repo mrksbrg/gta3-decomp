@@ -347,3 +347,8 @@ mac-345,src/core/FrontendPlayerSetup.cpp,smell overall code complexity,2026-12-2
 mac-346,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 09:18,0ad7d24ce4,8.73,0,2026-12-28 09:19,b89541b387,8.73,undone
 mac-347,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:20,3469565c73,1.47,7,2026-12-28 09:27,dd029b4811,1.67 7.95,kept
 mac-348,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:27,6977c95888,1.67,6,2026-12-28 09:58,af559dc215,1.38,undone
+mac-349,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:06,551da37203,9.66,1,2026-12-30 10:07,97ae73575c,9.68,kept
+mac-350,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:07,88ce4a7372,9.51,2,2026-12-30 10:09,b514fd2eaa,9.53,kept
+mac-351,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:09,dfedb20a13,9.66,2,2026-12-30 10:11,ef32942095,10.0,kept
+mac-352,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:11,f055587588,9.53,1,2026-12-30 10:12,ea993ed1be,9.84,kept
+mac-353,src/skel/casepath.cpp,function casepath,2026-12-30 10:17,4a68bcc875,8.73,3,2026-12-30 10:19,835144998c,8.78,kept

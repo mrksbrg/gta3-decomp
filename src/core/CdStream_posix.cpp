@@ -477,6 +477,47 @@ ReadSectors(CdReadInfo *pChannel)
 	}
 }
 
+static void
+UnlockChannel(CdReadInfo *pChannel)
+{
+	if ( pChannel->bLocked )
+	{
+		pChannel->bLocked = 0;
+		sem_post(pChannel->pDoneSemaphore);
+	}
+}
+
+static void
+RaiseThreadPriority(int32 channel)
+{
+	// Not standard POSIX :shrug:
+#ifdef __linux__
+#ifdef ONE_THREAD_PER_CHANNEL
+	if (gpReadInfo[channel].nThreadStatus == 0){
+		gpReadInfo[channel].nThreadStatus = 1;
+#else
+	if (gCdStreamThreadStatus == 0){
+		gCdStreamThreadStatus = 1;
+#endif
+		pid_t tid = syscall(SYS_gettid);
+		int ret = setpriority(PRIO_PROCESS, tid, getpriority(PRIO_PROCESS, getpid()) + 1);
+	}
+#endif
+}
+
+#ifndef ONE_THREAD_PER_CHANNEL
+static void
+CloseSemaphoresOfAllChannels(void)
+{
+	for ( int32 i = 0; i < gNumChannels; i++ )
+	{
+		RE3_SEM_CLOSE(gpReadInfo[i].pDoneSemaphore, "/semaphore_done%d", i);
+	}
+	RE3_SEM_CLOSE(gCdStreamSema, "/semaphore_cd_stream");
+	free(gChannelRequestQ.items);
+}
+#endif
+
 void *CdStreamThread(void *param)
 {
 	debug("Created cdstream thread\n");
@@ -505,19 +546,7 @@ void *CdStreamThread(void *param)
 
 		pChannel->bReading = true;
 
-		// Not standard POSIX :shrug:
-#ifdef __linux__
-#ifdef ONE_THREAD_PER_CHANNEL
-		if (gpReadInfo[channel].nThreadStatus == 0){
-			gpReadInfo[channel].nThreadStatus = 1;
-#else
-		if (gCdStreamThreadStatus == 0){
-			gCdStreamThreadStatus = 1;
-#endif
-			pid_t tid = syscall(SYS_gettid);
-			int ret = setpriority(PRIO_PROCESS, tid, getpriority(PRIO_PROCESS, getpid()) + 1);
-		}
-#endif
+		RaiseThreadPriority(channel);
 		ReadSectors(pChannel);
 
 #ifndef ONE_THREAD_PER_CHANNEL
@@ -525,21 +554,12 @@ void *CdStreamThread(void *param)
 #endif
 
 		pChannel->nSectorsToRead = 0;
-		if ( pChannel->bLocked )
-		{
-			pChannel->bLocked = 0;
-			sem_post(pChannel->pDoneSemaphore);
-		}
+		UnlockChannel(pChannel);
 		pChannel->bReading = false;
 	}
 	char semName[20];
 #ifndef ONE_THREAD_PER_CHANNEL
-	for ( int32 i = 0; i < gNumChannels; i++ )
-	{
-		RE3_SEM_CLOSE(gpReadInfo[i].pDoneSemaphore, "/semaphore_done%d", i);
-	}
-	RE3_SEM_CLOSE(gCdStreamSema, "/semaphore_cd_stream");
-	free(gChannelRequestQ.items);
+	CloseSemaphoresOfAllChannels();
 #else
 	RE3_SEM_CLOSE(gpReadInfo[channel].pStartSemaphore, "/semaphore_start%d", channel);
 
