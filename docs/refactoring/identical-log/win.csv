@@ -736,3 +736,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,O,CGarages::IsModelIndexADoor,src/control/GaragesDoorModels.cpp,refused,19.44.35215,d06a7ceb3560,"src/control/GaragesDoorModels.cpp:9 is outside functions and no plain declaration: #include ""OneOf.h"""
 2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs; ShowSiren is new
 2026-12-30,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: DriveOnWheels is new; CAutomobile::PreRender differs
+2026-12-30,,L,FindTouchingNode,src/peds/PedFightMoves.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedFightMoves.cpp:154 is outside functions and no plain declaration: struct tNodeOfMove
