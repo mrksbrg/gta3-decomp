@@ -258,4 +258,4 @@ win-680,src/core/FrontendControllerBound.cpp,smell Complex Method,2026-12-30 10:
 win-681,src/vehicles/CarDoorAnim.cpp,smell Complex Method,2026-12-30 11:02,13d5cb9b67,8.64,0,2026-12-30 11:03,b15c6f6f10,8.64,undone
 win-682,src/save/MemoryCardLoad.cpp,smell Complex Method,2026-12-30 12:40,848703f6f0,9.56,2,2026-12-30 13:09,f4d8e83836,9.6,kept
 win-683,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-30 13:10,8d1fe4e285,9.39,0,2026-12-30 13:13,6da1b8c0b4,9.39,undone
-win-684,src/audio/sampman_milesVolume.cpp,smell Complex Method,2026-12-30 13:14,098eb1e64a,9.07,,,,,open
+win-684,src/audio/sampman_milesVolume.cpp,smell Complex Method,2026-12-30 13:14,098eb1e64a,9.07,1,2026-12-30 13:17,6dba2f5c0e,9.68,kept
