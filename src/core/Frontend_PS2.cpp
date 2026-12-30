@@ -2193,6 +2193,24 @@ UpdateWarning(CMenuMultiChoiceTriggered &MCMenu)
 	}
 }
 
+static void
+DrawWarning(CMenuMultiChoiceTriggered &MCMenu)
+{
+	CRGBA col(rgbaATC.r, rgbaATC.g, rgbaATC.b, 255);
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetBackgroundOff();
+	CFont::SetScale(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
+	CFont::SetPropOn();
+	CFont::SetJustifyOn();
+	CFont::SetRightJustifyOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(FR(60.0f)); // 580.0f
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(FR(120.0f)); // 520.0f
+
+	MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
+}
+
 void
 CMenuManager::DrawMemoryCardStartUpMenus()
 {
@@ -2268,19 +2286,7 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 
 		SetRandomActiveTextlineColor(1);
 
-		CRGBA col(rgbaATC.r, rgbaATC.g, rgbaATC.b, 255);
-		CFont::SetFontStyle(FONT_BANK);
-		CFont::SetBackgroundOff();
-		CFont::SetScale(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
-		CFont::SetPropOn();
-		CFont::SetJustifyOn();
-		CFont::SetRightJustifyOff();
-		CFont::SetBackGroundOnlyTextOn();
-		CFont::SetWrapx(FR(60.0f)); // 580.0f
-		CFont::SetCentreOn();
-		CFont::SetCentreSize(FR(120.0f)); // 520.0f
-
-		MCMenu.Draw(col, TITLE_TEXT_COLOR, 0.0f, 0.0f);
+		DrawWarning(MCMenu);
 		CFont::DrawFonts();
 
 		DrawSelectText();
