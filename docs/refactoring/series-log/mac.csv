@@ -415,4 +415,4 @@ mac-413,src/control/Script6Peds.cpp,function GetRandomCopInZone,2026-12-30 15:11
 mac-414,src/control/Script6Peds.cpp,function GetRandomCopInArea,2026-12-30 15:14,3e114cdd93,8.81,0,2026-12-30 15:14,d63ba74edc,8.81,undone
 mac-415,src/control/Script3Commands700Long.cpp,function FindRandomPedInZone,2026-12-30 15:15,0431cc53e1,9.68,2,2026-12-30 15:17,902303633b,9.68,undone
 mac-416,src/control/Script5CollectiveLocateChar.cpp,function CRunningScript::LocateCollectiveCharCommand,2026-12-30 15:22,446c5e2ab5,8.8,4,2026-12-30 15:24,aa8eac666f,9.31,kept
-mac-417,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyButtonState,2026-12-30 15:31,8de33da292,9.84,,,,,open
+mac-417,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyButtonState,2026-12-30 15:31,8de33da292,9.84,0,2026-12-30 15:31,16ceb4896d,9.84,undone
