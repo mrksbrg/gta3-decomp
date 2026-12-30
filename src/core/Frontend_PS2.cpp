@@ -495,6 +495,17 @@ SetUpControllerConfigs(const CVector2D &newScale, const CVector2D &oldScale)
 }
 
 static void
+SetUpVibration(const CVector2D &newScale, const CVector2D &oldScale)
+{
+	MenuControls_5.SetPosition(X(284.0f), Y(330.0f));
+	MenuControls_5.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
+	MenuControls_5.SetNewOldTextScale(true, newScale, oldScale, false);
+	MenuControls_5.AddTitle(TheText.Get("FEC_VIB"), false, 0.0f, 0.0f, true);
+	MenuControls_5.SetOptionPosition(X(15.0f), Y(2.0f), TriggerControls_Vibrations, false);
+	MenuPage_Controls.AddMenu(&MenuControls_5);
+}
+
+static void
 SetUpControls(CMenuManager *menu)
 {
 	CVector2D defaultTextScale2(X(MENU_TEXT_SIZE_X), Y(MENU_TEXT_SIZE_Y));
@@ -570,12 +581,7 @@ SetUpControls(CMenuManager *menu)
 	MenuControls_2.m_bTwoState = true;
 	MenuControls_2.SetMenuSelection(0);
 
-	MenuControls_5.SetPosition(X(284.0f), Y(330.0f));
-	MenuControls_5.SetColors(TITLE_TEXT_COLOR, TEXT_COLOR);
-	MenuControls_5.SetNewOldTextScale(true, CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3, false);
-	MenuControls_5.AddTitle(TheText.Get("FEC_VIB"), false, 0.0f, 0.0f, true);
-	MenuControls_5.SetOptionPosition(X(15.0f), Y(2.0f), TriggerControls_Vibrations, false);
-	MenuPage_Controls.AddMenu(&MenuControls_5);
+	SetUpVibration(CONFIGS_NEW_TEXTSCALE_scaled, defaultTextScale3);
 	MenuPage_Controls.SetShadows(true, TEXT_SHADOW_COLOR, SHADOW_VECTOR);
 	MenuPage_Controls.ActivatePage();
 }
