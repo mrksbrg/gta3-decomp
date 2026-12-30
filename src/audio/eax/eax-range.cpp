@@ -6,6 +6,11 @@ static bool IsOutOfRange(long value, long min, long max)
 	return value < min || value > max;
 }
 
+static bool IsFloatOutOfRange(float value, float min, float max)
+{
+	return value < min || value > max;
+}
+
 static bool AreRoomLevelsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
 	if ( IsOutOfRange(lpEAX3LP->lRoom, EAXLISTENER_MINROOM, EAXLISTENER_MAXROOM) )
@@ -50,10 +55,10 @@ static bool IsEnvironmentInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool AreReflectionsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->lReflections < EAXLISTENER_MINREFLECTIONS) || (lpEAX3LP->lReflections > EAXLISTENER_MAXREFLECTIONS) )
+	if ( IsOutOfRange(lpEAX3LP->lReflections, EAXLISTENER_MINREFLECTIONS, EAXLISTENER_MAXREFLECTIONS) )
 		return false;
 
-	if ( (lpEAX3LP->flReflectionsDelay < EAXLISTENER_MINREFLECTIONSDELAY) || (lpEAX3LP->flReflectionsDelay > EAXLISTENER_MAXREFLECTIONSDELAY) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flReflectionsDelay, EAXLISTENER_MINREFLECTIONSDELAY, EAXLISTENER_MAXREFLECTIONSDELAY) )
 		return false;
 
 	return true;
