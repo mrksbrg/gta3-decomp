@@ -71,23 +71,23 @@ void ObrInt5(const FiveNumbers &shown)
 	CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt6(int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+void ObrInt6(const SixNumbers &shown)
 {
-	IntToStr(n1, obrstr);
+	IntToStr(shown.n1, obrstr);
 	strcat(obrstr, "  ");
-	IntToStr(n2, obrstr2);
+	IntToStr(shown.n2, obrstr2);
 	strcat(obrstr, obrstr2);
 	strcat(obrstr, "  ");
-	IntToStr(n3, obrstr2);
+	IntToStr(shown.n3, obrstr2);
 	strcat(obrstr, obrstr2);
 	strcat(obrstr, "  ");
-	IntToStr(n4, obrstr2);
+	IntToStr(shown.n4, obrstr2);
 	strcat(obrstr, obrstr2);
 	strcat(obrstr, "  ");
-	IntToStr(n5, obrstr2);
+	IntToStr(shown.n5, obrstr2);
 	strcat(obrstr, obrstr2);
 	strcat(obrstr, "  ");
-	IntToStr(n6, obrstr2);
+	IntToStr(shown.n6, obrstr2);
 	strcat(obrstr, obrstr2);
 	CDebug::DebugAddText(obrstr);
 }
