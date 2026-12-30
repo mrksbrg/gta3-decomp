@@ -337,6 +337,27 @@ CPed::ScanForThreats(void)
 	return FindClosestThreat(this, fearFlags, ourPos, explosionPos);
 }
 
+static CEntity*
+FindEntityOfEvent(int event)
+{
+	CEntity *actualEntity = nil;
+
+	switch (gaEvent[event].entityType) {
+		case EVENT_ENTITY_PED:
+			actualEntity = CPools::GetPed(gaEvent[event].entityRef);
+			break;
+		case EVENT_ENTITY_VEHICLE:
+			actualEntity = CPools::GetVehicle(gaEvent[event].entityRef);
+			break;
+		case EVENT_ENTITY_OBJECT:
+			actualEntity = CPools::GetObject(gaEvent[event].entityRef);
+			break;
+		default:
+			break;
+	}
+	return actualEntity;
+}
+
 bool
 CPed::CheckForExplosions(CVector2D &area)
 {
@@ -344,21 +365,7 @@ CPed::CheckForExplosions(CVector2D &area)
 	if (CEventList::FindClosestEvent(EVENT_EXPLOSION, GetPosition(), &event)) {
 		area.x = gaEvent[event].posn.x;
 		area.y = gaEvent[event].posn.y;
-		CEntity *actualEntity = nil;
-
-		switch (gaEvent[event].entityType) {
-			case EVENT_ENTITY_PED:
-				actualEntity = CPools::GetPed(gaEvent[event].entityRef);
-				break;
-			case EVENT_ENTITY_VEHICLE:
-				actualEntity = CPools::GetVehicle(gaEvent[event].entityRef);
-				break;
-			case EVENT_ENTITY_OBJECT:
-				actualEntity = CPools::GetObject(gaEvent[event].entityRef);
-				break;
-			default:
-				break;
-		}
+		CEntity *actualEntity = FindEntityOfEvent(event);
 
 		if (actualEntity) {
 			m_pEventEntity = actualEntity;

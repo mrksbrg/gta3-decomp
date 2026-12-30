@@ -2371,3 +2371,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,P,LookForDriverToFear,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,CPed::ScanForThreats,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,CPed::CheckForDeadPeds,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CPed::CheckForExplosions,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
