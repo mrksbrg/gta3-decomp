@@ -279,6 +279,12 @@ CloseChannelIfQueueIsEmpty(cAudioManager *manager, bool8 &bChannelOpen)
 	if (manager->m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
 }
 
+static void
+CrackleIfChannelIsOpen(cAudioManager *manager, bool8 bChannelOpen)
+{
+	if (bChannelOpen) manager->DoPoliceRadioCrackle();
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -311,7 +317,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		if (ServiceMissionAudio(this, bMissionAudioPhysicalPlayingStatus, cWait, PoliceChannelFreq))
 			return;
 	}
-	if (bChannelOpen) DoPoliceRadioCrackle();
+	CrackleIfChannelIsOpen(this, bChannelOpen);
 	if (IsReadyForNextMessage(this)) {
 		sample = m_sPoliceRadioQueue.Remove();
 		if (wantedLevel == 0) {
