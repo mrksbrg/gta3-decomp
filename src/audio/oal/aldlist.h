@@ -20,6 +20,12 @@ enum
 	ADEXT_EAX_RAM = (1 << 9),
 };
 
+struct ALVersion
+{
+	int major;
+	int minor;
+};
+
 struct ALDEVICEINFO {
 	char		   *strDeviceName;
 	int				iMajorVersion;
