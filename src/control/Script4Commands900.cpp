@@ -792,13 +792,20 @@ AddBlipForPickupOld(CRunningScript *script, int32)
 	return 0;
 }
 
+static int
+AddDefaultBlipForPickup(CRunningScript *script)
+{
+	CObject* pObject = CPickups::aPickUps[CPickups::GetActualPickupIndex(ScriptParams[0])].m_pObject;
+	CRadar::GetActualBlipArrayIndex(script->CollectNextParameterWithoutIncreasingPC(script->m_nIp));
+	int handle = CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(pObject), 6, BLIP_DISPLAY_BOTH);
+	return handle;
+}
+
 static int8
 AddBlipForPickup(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
-	CObject* pObject = CPickups::aPickUps[CPickups::GetActualPickupIndex(ScriptParams[0])].m_pObject;
-	CRadar::GetActualBlipArrayIndex(script->CollectNextParameterWithoutIncreasingPC(script->m_nIp));
-	int handle = CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(pObject), 6, BLIP_DISPLAY_BOTH);
+	int handle = AddDefaultBlipForPickup(script);
 	CRadar::ChangeBlipScale(handle, 3);
 	ScriptParams[0] = handle;
 	script->StoreParameters(&script->m_nIp, 1);
@@ -809,9 +816,7 @@ static int8
 AddSpriteBlipForPickup(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 2);
-	CObject* pObject = CPickups::aPickUps[CPickups::GetActualPickupIndex(ScriptParams[0])].m_pObject;
-	CRadar::GetActualBlipArrayIndex(script->CollectNextParameterWithoutIncreasingPC(script->m_nIp));
-	int handle = CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(pObject), 6, BLIP_DISPLAY_BOTH);
+	int handle = AddDefaultBlipForPickup(script);
 	CRadar::SetBlipSprite(handle, ScriptParams[1]);
 	ScriptParams[0] = handle;
 	script->StoreParameters(&script->m_nIp, 1);
