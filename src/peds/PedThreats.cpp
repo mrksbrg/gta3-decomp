@@ -396,13 +396,19 @@ CPed::CheckForGunShots(void)
 	return nil;
 }
 
+static bool
+IsEventOfPed(int pedHandle, int event)
+{
+	return pedHandle && gaEvent[event].entityType == EVENT_ENTITY_PED;
+}
+
 CPed *
 CPed::CheckForDeadPeds(void)
 {
 	int event;
 	if (CEventList::FindClosestEvent(EVENT_DEAD_PED, GetPosition(), &event)) {
 		int pedHandle = gaEvent[event].entityRef;
-		if (pedHandle && gaEvent[event].entityType == EVENT_ENTITY_PED) {
+		if (IsEventOfPed(pedHandle, event)) {
 			bGonnaInvestigateEvent = true;
 			return CPools::GetPed(pedHandle);
 		}
