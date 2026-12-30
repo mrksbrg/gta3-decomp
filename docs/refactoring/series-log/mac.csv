@@ -438,4 +438,4 @@ mac-436,src/control/Script5LocatePlayerNearChar.cpp,smell Complex Method,2026-12
 mac-437,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 16:59,4096beec54,9.29,1,2026-12-30 17:00,6b35b4bb53,9.29,undone
 mac-438,src/control/Script5Locate.cpp,smell Complex Method,2026-12-30 17:00,e86273b3ad,9.35,1,2026-12-30 17:02,41ef92e6a3,9.35,undone
 mac-439,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::LocateCharCharCommand,2026-12-30 17:02,bee8909684,9.47,0,2026-12-30 17:03,b766974d7a,9.47,undone
-mac-440,src/core/PadReconcile.cpp,function CPad::ReconcileTwoControllersInput,2026-12-30 17:04,a134b82c74,8.81,,,,,open
+mac-440,src/core/PadReconcile.cpp,function CPad::ReconcileTwoControllersInput,2026-12-30 17:04,a134b82c74,8.81,0,2026-12-30 17:04,0a295d2b79,8.81,undone
