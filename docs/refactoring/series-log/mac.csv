@@ -402,3 +402,4 @@ mac-400,src/control/Script5LocateCharNearCar.cpp,function CRunningScript::Locate
 mac-401,src/control/Script5LocateCharNearObject.cpp,function CRunningScript::LocateCharObjectCommand,2026-12-30 14:40,7bef994ab3,9.66,0,2026-12-30 14:40,f37bb2de81,9.66,undone
 mac-402,src/control/Script5CollectiveLocate.cpp,function CRunningScript::LocateCollectiveCommand,2026-12-30 14:43,30e5f701e5,8.51,0,2026-12-30 14:43,2bec45db94,8.51,undone
 mac-403,src/control/Script5CollectiveLocateChar.cpp,function CRunningScript::LocateCollectiveCharCommand,2026-12-30 14:43,53065be62a,8.8,0,2026-12-30 14:44,a5d1720251,8.8,undone
+mac-404,src/control/Script5CollectiveLocateCar.cpp,function CRunningScript::LocateCollectiveCarCommand,2026-12-30 14:44,35859d5c4e,9.29,,,,,open
