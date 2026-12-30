@@ -521,25 +521,32 @@ WrapBehindStation(float &postDist)
 #endif
 }
 
-static bool
-AnnounceTrain(int i, int j)
+// A station of the elevated railway, and a train that comes to it
+struct TrainAtStation
 {
-	if (!bTrainArrivalAnnounced[i]) {
-		float preDist = StationDist[i] - 100.0f;
+	int station;
+	int train;
+};
+
+static bool
+AnnounceTrain(const TrainAtStation &which)
+{
+	if (!bTrainArrivalAnnounced[which.station]) {
+		float preDist = StationDist[which.station] - 100.0f;
 		WrapAtStartOfTrack(preDist);
-		if (IsEngineBetween(j, { preDist, StationDist[i] })) {
-			bTrainArrivalAnnounced[i] = true;
-			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
+		if (IsEngineBetween(which.train, { preDist, StationDist[which.station] })) {
+			bTrainArrivalAnnounced[which.station] = true;
+			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, which.station);
 			return true;
 		}
 		return false;
 	}
 
-	float postDist = StationDist[i] + 10.0f;
+	float postDist = StationDist[which.station] + 10.0f;
 	WrapBehindStation(postDist);
-	if (IsEngineBetween(j, { StationDist[i], postDist })) {
-		bTrainArrivalAnnounced[i] = false;
-		PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
+	if (IsEngineBetween(which.train, { StationDist[which.station], postDist })) {
+		bTrainArrivalAnnounced[which.station] = false;
+		PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, which.station);
 		return true;
 	}
 	return false;
@@ -550,7 +557,7 @@ ProcessTrainAnnouncements(void)
 {
 	for (int i = 0; i < ARRAY_SIZE(StationDist); i++) {
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
-			if (AnnounceTrain(i, j))
+			if (AnnounceTrain({ i, j }))
 				break;
 		}
 	}
