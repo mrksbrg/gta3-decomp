@@ -389,3 +389,4 @@ mac-387,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026
 mac-388,src/core/Pad.h,smell Complex Method,2026-12-30 13:47,50b0533b3f,9.44,0,2026-12-30 13:47,2aaca24238,9.44,undone
 mac-389,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026-12-30 13:49,742ea95275,9.38,1,2026-12-30 13:51,9300f0e53e,9.68,kept
 mac-390,src/control/Script4CarPark.cpp,smell Large Method,2026-12-30 14:28,6d25299caf,8.02,1,2026-12-30 14:29,10454e9b5b,8.04,kept
+mac-391,src/control/Script5Area.cpp,function CRunningScript::CarInAreaCheckCommand,2026-12-30 14:35,5ef4f22a35,9.48,,,,,open
