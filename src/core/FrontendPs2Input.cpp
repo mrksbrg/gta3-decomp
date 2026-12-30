@@ -141,20 +141,14 @@ StopPadShakingInTime(void)
 	}
 }
 
-static bool
-IsLeftHeld(void)
-{
-#ifdef GTA_PC
-	return CPad::GetPad(0)->GetDPadLeft() || CPad::GetPad(0)->GetLeft();
-#else
-	return CPad::GetPad(0)->GetDPadLeft();
-#endif
-}
-
 static void
 ReadLeftAndRightHeld(CMenuManager *menu)
 {
-	if ( IsLeftHeld() )
+#ifdef GTA_PC
+	if ( CPad::GetPad(0)->GetDPadLeft() || CPad::GetPad(0)->GetLeft() )
+#else
+	if ( CPad::GetPad(0)->GetDPadLeft() )
+#endif
 		KeepGoingLeft(menu);
 
 #ifdef GTA_PC
