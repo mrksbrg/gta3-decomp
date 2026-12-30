@@ -174,4 +174,4 @@ win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,20
 win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,3,2026-12-29 23:36,22f5d20b57,1.85,kept
 win-380,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 23:40,d42ea41059,2.13,8,2026-12-30 00:04,98262f63da,2.21,kept
 win-381,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 00:05,02e8dd7147,2.21,12,2026-12-30 01:48,a608d12998,2.31,kept
-win-382,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 01:49,f18cfce31a,2.31,,,,,open
+win-382,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 01:49,f18cfce31a,2.31,1,2026-12-30 01:55,199c908143,2.34,kept
