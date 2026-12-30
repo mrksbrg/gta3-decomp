@@ -232,14 +232,71 @@ ToggleTrails(CMenuManager *menu)
 		CMBlur::MotionBlurClose();
 }
 
-void
-CMenuManager::ProcessOnOffMenuOptions()
+static void
+SwitchDebugOption(CMenuManager *menu)
 {
-	switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
+	case MENUACTION_SETDBGFLAG:
+		CTheScripts::InvertDebugFlag();
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		break;
+	case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
+		gbBigWhiteDebugLightSwitchedOn = !gbBigWhiteDebugLightSwitchedOn;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		break;
+	case MENUACTION_PEDROADGROUPS:
+		gbShowPedRoadGroups = !gbShowPedRoadGroups;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		break;
+	case MENUACTION_CARROADGROUPS:
+		gbShowCarRoadGroups = !gbShowCarRoadGroups;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		break;
+	case MENUACTION_COLLISIONPOLYS:
+		gbShowCollisionPolys = !gbShowCollisionPolys;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		break;
+	}
+}
+
+static void
+SwitchPlayerOption(CMenuManager *menu)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
+	case MENUACTION_MP_PLAYERCOLOR:
+		menu->PickNewPlayerColour();
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		menu->SaveSettings();
+		break;
+	case MENUACTION_SHOWHEADBOB:
+		TheCamera.m_bHeadBob = !TheCamera.m_bHeadBob;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		menu->SaveSettings();
+		break;
+	case MENUACTION_INVVERT:
+		MousePointerStateHelper.bInvertVertically = !MousePointerStateHelper.bInvertVertically;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		menu->SaveSettings();
+		break;
+	case MENUACTION_MOUSESTEER:
+		CVehicle::m_bDisableMouseSteering = !CVehicle::m_bDisableMouseSteering;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		menu->SaveSettings();
+		break;
+	default:
+		SwitchDebugOption(menu);
+		break;
+	}
+}
+
+static void
+SwitchControllerOption(CMenuManager *menu)
+{
+	switch (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action) {
 	case MENUACTION_CTRLVIBRATION:
 		ToggleVibration();
 #ifdef FIX_BUGS
-		SaveSettings();
+		menu->SaveSettings();
 #endif // !FIX_BUGS
 		break;
 #ifndef FIX_BUGS
@@ -251,9 +308,19 @@ CMenuManager::ProcessOnOffMenuOptions()
 		break;
 #endif // !FIX_BUGS
 	case MENUACTION_CTRLDISPLAY:
-		m_DisplayControllerOnFoot = !m_DisplayControllerOnFoot;
+		menu->m_DisplayControllerOnFoot = !menu->m_DisplayControllerOnFoot;
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 		break;
+	default:
+		SwitchPlayerOption(menu);
+		break;
+	}
+}
+
+void
+CMenuManager::ProcessOnOffMenuOptions()
+{
+	switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
 	case MENUACTION_FRAMESYNC:
 		m_PrefsVsyncDisp = !m_PrefsVsyncDisp;
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
@@ -279,51 +346,14 @@ CMenuManager::ProcessOnOffMenuOptions()
 		SaveSettings();
 		break;
 #endif
-	case MENUACTION_SETDBGFLAG:
-		CTheScripts::InvertDebugFlag();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		break;
-	case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
-		gbBigWhiteDebugLightSwitchedOn = !gbBigWhiteDebugLightSwitchedOn;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		break;
-	case MENUACTION_PEDROADGROUPS:
-		gbShowPedRoadGroups = !gbShowPedRoadGroups;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		break;
-	case MENUACTION_CARROADGROUPS:
-		gbShowCarRoadGroups = !gbShowCarRoadGroups;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		break;
-	case MENUACTION_COLLISIONPOLYS:
-		gbShowCollisionPolys = !gbShowCollisionPolys;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		break;
-	case MENUACTION_MP_PLAYERCOLOR:
-		PickNewPlayerColour();
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
-		break;
-	case MENUACTION_SHOWHEADBOB:
-		TheCamera.m_bHeadBob = !TheCamera.m_bHeadBob;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
-		break;
-	case MENUACTION_INVVERT:
-		MousePointerStateHelper.bInvertVertically = !MousePointerStateHelper.bInvertVertically;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
-		break;
 	case MENUACTION_DYNAMICACOUSTIC:
 		m_PrefsDMA = !m_PrefsDMA;
 		DMAudio.SetDynamicAcousticModelingStatus(m_PrefsDMA);
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 		SaveSettings();
 		break;
-	case MENUACTION_MOUSESTEER:
-		CVehicle::m_bDisableMouseSteering = !CVehicle::m_bDisableMouseSteering;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
+	default:
+		SwitchControllerOption(this);
 		break;
 	}
 }
