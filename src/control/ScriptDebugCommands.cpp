@@ -1198,12 +1198,6 @@ PrintBool(char *tmp, int value, bool var)
 }
 
 static void
-PrintAndOr(char *tmp, int value)
-{
-	sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR");
-}
-
-static void
 LogInput(CRunningScript *script, int32 command, int i)
 {
 	char tmp[16];
@@ -1218,7 +1212,7 @@ LogInput(CRunningScript *script, int32 command, int i)
 	case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[script->m_nIp]); script->m_nIp += KEY_LENGTH_IN_SCRIPT; break;
 	case ARGTYPE_LABEL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintLabel(tmp, value, var); break;
 	case ARGTYPE_BOOL: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintBool(tmp, value, var); break;
-	case ARGTYPE_ANDOR: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); PrintAndOr(tmp, value); break;
+	case ARGTYPE_ANDOR: value = script->CollectParameterForDebug(CRunningScript::commandInfo, var); sprintf(tmp, " %d %ss", (value + 1) % 10, value / 10 == 0 ? "AND" : "OR"); break;
 	default: script_assert(0);
 	}
 	strcat(CRunningScript::commandInfo, tmp);
