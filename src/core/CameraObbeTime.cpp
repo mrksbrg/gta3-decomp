@@ -157,6 +157,25 @@ IsTimeToLeaveChase(CCamera *camera, int32 obbeMode, uint32 t)
 	}
 }
 
+static bool
+IsTimeToLeaveDriver(CCamera *camera, int32 obbeMode, uint32 t)
+{
+	switch(obbeMode){
+	case OBBE_3:
+		return HasLostPlayer(camera, 28.0f);
+	case OBBE_1STPERSON:
+		return CTimer::GetTimeInMilliseconds() > t+3000;
+	case OBBE_5:
+		if(IsPlayerInBoat())
+			return true;
+		return HasLostPlayer(camera, 28.0f);
+	case OBBE_ONSTRING:
+		return CTimer::GetTimeInMilliseconds() > t+3000;
+	default:
+		return IsTimeToLeaveChase(camera, obbeMode, t);
+	}
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -181,17 +200,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 
 		SetNearClipNearSource(this, fwd);
 		return IsOutOfReach(fwd, 19.0f);
-	case OBBE_3:
-		return HasLostPlayer(this, 28.0f);
-	case OBBE_1STPERSON:
-		return CTimer::GetTimeInMilliseconds() > t+3000;
-	case OBBE_5:
-		if(IsPlayerInBoat())
-			return true;
-		return HasLostPlayer(this, 28.0f);
-	case OBBE_ONSTRING:
-		return CTimer::GetTimeInMilliseconds() > t+3000;
 	default:
-		return IsTimeToLeaveChase(this, obbeMode, t);
+		return IsTimeToLeaveDriver(this, obbeMode, t);
 	}
 }
