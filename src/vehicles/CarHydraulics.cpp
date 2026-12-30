@@ -80,6 +80,14 @@ SetExtendedHeight(CAutomobile *car, const tExtendedHeight &set, bool &setPrevRat
 	}
 }
 
+static void
+StopHydraulics(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColModel, CColModel *specialColModel)
+{
+	if(!car->bUsingSpecialColModel)
+		return;
+	TakeNormalColModel(car, playerInfo, normalColModel, specialColModel);
+}
+
 // Where a wheel was before its line moved
 // Where the line of a wheel starts, and how long it is
 void
@@ -94,9 +102,7 @@ CAutomobile::HydraulicControl(void)
 	if(GetStatus() != STATUS_PLAYER){
 		// reset hydraulics for non-player cars
 
-		if(!bUsingSpecialColModel)
-			return;
-		TakeNormalColModel(this, playerInfo, normalColModel, specialColModel);
+		StopHydraulics(this, playerInfo, normalColModel, specialColModel);
 		return;
 	}
 
