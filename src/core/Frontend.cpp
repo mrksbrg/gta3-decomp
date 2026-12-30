@@ -669,6 +669,16 @@ FindNameOfShownControls(CMenuManager *menuManager, wchar *&rightText)
 		rightText = TheText.Get("FEC_INC");
 }
 
+static void
+FindNameOfStation(CMenuManager *menuManager, wchar *&rightText)
+{
+	if (menuManager->m_PrefsRadioStation > USERTRACK)
+		return;
+
+	sprintf(gString, "FEA_FM%d", menuManager->m_PrefsRadioStation);
+	rightText = TheText.Get(gString);
+}
+
 void
 CMenuManager::Draw()
 {
@@ -946,11 +956,7 @@ CMenuManager::Draw()
 #endif
 				break;
 			case MENUACTION_RADIO:
-				if (m_PrefsRadioStation > USERTRACK)
-					break;
-
-				sprintf(gString, "FEA_FM%d", m_PrefsRadioStation);
-				rightText = TheText.Get(gString);
+				FindNameOfStation(this, rightText);
 				break;
 			case MENUACTION_SETDBGFLAG:
 				rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
