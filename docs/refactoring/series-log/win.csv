@@ -174,3 +174,10 @@ win-360,src/audio/AudioLogicPedCommentSetup.cpp,function SetupCommentOfNobody,20
 win-361,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenusOnce,2026-12-29 20:22,c41ae18f25,1.81,3,2026-12-29 23:36,22f5d20b57,1.85,kept
 win-370,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-29 23:40,d42ea41059,3.31,6,2026-12-30 00:07,7b26b65fe9,3.11,undone
 win-372,src/save/MemoryCard.cpp,function CMemoryCard::SaveGame,2026-12-30 00:32,bb19047cce,3.31,4,2026-12-30 00:54,519d622119,3.32,kept
+win-380,src/core/Frontend_PS2.cpp,function CMenuManager::WorkOutMenuState,2026-12-29 23:40,d42ea41059,2.13,8,2026-12-30 00:04,98262f63da,2.21,kept
+win-381,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 00:05,02e8dd7147,2.21,12,2026-12-30 01:48,a608d12998,2.31,kept
+win-382,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 01:49,f18cfce31a,2.31,1,2026-12-30 01:55,199c908143,2.34,kept
+win-383,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadLeftJustDown,2026-12-30 01:56,c037ae1dea,2.34,1,2026-12-30 01:58,17b4b1d775,2.44,kept
+win-384,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadRightJustDown,2026-12-30 01:59,4f3aa85482,2.44,1,2026-12-30 02:01,d13e9f485f,2.5,kept
+win-385,src/core/Frontend_PS2.cpp,function CMenuManager::ProcessDPadTriangleJustDown,2026-12-30 02:01,5bfcde96d1,2.5,1,2026-12-30 02:03,e9db81c859,2.6,kept
+win-386,src/core/Frontend_PS2.cpp,function OpenMenu,2026-12-30 02:04,224de182ab,2.6,1,2026-12-30 02:06,100f452d30,2.65,kept

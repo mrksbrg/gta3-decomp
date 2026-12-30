@@ -1817,6 +1817,73 @@ SetWrapWhileClosing(CMenuManager *menu)
 	}
 }
 
+static void
+DrawIconBackdrop(CMenuManager *menu)
+{
+	/* Draw icon backdrop */
+	CRGBA iconColor(255, 255, 255, menu->m_fade*0.75f);
+	float iconX = 48.0f;
+	float iconY = 54.0f;
+	float iconWidth = 540.0f;
+	float iconHeight = 296.0f;
+	int32 sprite = FE_ICONBRIEF;
+
+#ifdef PS2_MENU_USEALLPAGEICONS
+	switch(menu->m_currentPage)
+	{
+	case PAGE_STATS:
+		sprite = FE_ICONSTATS;
+		break;
+	case PAGE_LOAD:
+		sprite = FE_ICONSAVE;
+		break;
+	case PAGE_CONTROLS:
+		sprite = FE_ICONCONTROLS;
+		break;
+	case PAGE_BRIEFS:
+		sprite = FE_ICONBRIEF;
+		break;
+	case PAGE_AUDIO:
+		sprite = FE_ICONAUDIO;
+		break;
+	case PAGE_DISPLAY:
+		sprite = FE_ICONDISPLAY;
+		break;
+	case PAGE_LANGUAGE:
+		sprite = FE_ICONLANGUAGE;
+		break;
+	}
+#else
+	switch(menu->m_currentPage)
+	{
+	case PAGE_STATS:
+	case PAGE_LOAD:
+	case PAGE_CONTROLS:
+#ifdef GTA_PS2
+		sprite = FE_ICONSTATS;	// PS2 has the same texture for stats and brief
+#else
+		sprite = FE_ICONBRIEF;
+#endif
+		break;
+	case PAGE_BRIEFS:
+		sprite = FE_ICONBRIEF;
+		break;
+	case PAGE_AUDIO:
+		sprite = FE_ICONAUDIO;
+		break;
+	case PAGE_DISPLAY:
+		sprite = FE_ICONDISPLAY;
+		break;
+	case PAGE_LANGUAGE:
+		sprite = FE_ICONLANGUAGE;
+		break;
+	}
+#endif
+	menu->m_sprites[sprite].Draw(
+		CRect_SZ(menu->m_position.x+X(iconX), menu->m_position.y+Y(iconY), X(iconWidth), Y(iconHeight)),
+		iconColor);
+}
+
 void
 CMenuManager::DrawFrontEndNormal(void)
 {
@@ -1849,68 +1916,7 @@ CMenuManager::DrawFrontEndNormal(void)
 
 	DrawMainPanel(this);
 
-	/* Draw icon backdrop */
-	CRGBA iconColor(255, 255, 255, m_fade*0.75f);
-	float iconX = 48.0f;
-	float iconY = 54.0f;
-	float iconWidth = 540.0f;
-	float iconHeight = 296.0f;
-	int32 sprite = FE_ICONBRIEF;
-
-#ifdef PS2_MENU_USEALLPAGEICONS
-	switch(m_currentPage)
-	{
-	case PAGE_STATS:
-		sprite = FE_ICONSTATS;
-		break;
-	case PAGE_LOAD:
-		sprite = FE_ICONSAVE;
-		break;
-	case PAGE_CONTROLS:
-		sprite = FE_ICONCONTROLS;
-		break;
-	case PAGE_BRIEFS:
-		sprite = FE_ICONBRIEF;
-		break;
-	case PAGE_AUDIO:
-		sprite = FE_ICONAUDIO;
-		break;
-	case PAGE_DISPLAY:
-		sprite = FE_ICONDISPLAY;
-		break;
-	case PAGE_LANGUAGE:
-		sprite = FE_ICONLANGUAGE;
-		break;
-	}
-#else
-	switch(m_currentPage)
-	{
-	case PAGE_STATS:
-	case PAGE_LOAD:
-	case PAGE_CONTROLS:
-#ifdef GTA_PS2
-		sprite = FE_ICONSTATS;	// PS2 has the same texture for stats and brief
-#else
-		sprite = FE_ICONBRIEF;
-#endif
-		break;
-	case PAGE_BRIEFS:
-		sprite = FE_ICONBRIEF;
-		break;
-	case PAGE_AUDIO:
-		sprite = FE_ICONAUDIO;
-		break;
-	case PAGE_DISPLAY:
-		sprite = FE_ICONDISPLAY;
-		break;
-	case PAGE_LANGUAGE:
-		sprite = FE_ICONLANGUAGE;
-		break;
-	}
-#endif
-	m_sprites[sprite].Draw(
-		CRect_SZ(m_position.x+X(iconX), m_position.y+Y(iconY), X(iconWidth), Y(iconHeight)),
-		iconColor);
+	DrawIconBackdrop(this);
 
 	DrawOverwrittenTabs(this);
 // stats, load, briefs, controls, audio, display, language
@@ -2269,6 +2275,131 @@ SlideUpOrDown(CMenuManager *menu)
 	menu->m_position.y = Y(MENU_SLIDE_Y); // 571.428589f
 }
 
+static void
+CloseMenu(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	gMusicPlaying = false;
+	bMemoryCardSpecialZone = false;
+	bIgnoreTriangleButton = false;
+
+	menu->m_bMenuActive = true;
+
+	menu->m_nEndPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
+
+	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS || menu->m_currentPage == PAGE_LOAD )
+	{
+		SlideUpOrDown(menu);
+	}
+}
+
+static void
+PlaceMenuForSliding(CMenuManager *menu)
+{
+	switch ( menu->m_nSlidingDir )
+	{
+		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
+		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
+		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+		default:              menu->m_position.y = Y(MENU_SLIDE_Y);         break;
+	}
+}
+
+static void
+OpenMenu(CMenuManager *menu)
+{
+	DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
+
+	if ( DMAudio.GetRadioInCar() < 9 )
+		CMenuManager::m_PrefsRadioStation = DMAudio.GetRadioInCar();
+	else
+		CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % 9;
+
+	CTimer::StartUserPause();
+	CPad::StopPadsShaking();
+	menu->m_nStartPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
+	menu->m_nSlidingDir = CGeneral::GetRandomNumber() & (CMenuManager::SLIDE_MAX-1);
+
+	PlaceMenuForSliding(menu);
+
+	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS )
+	{
+		SlideUpOrDown(menu);
+	}
+}
+
+static void
+EndTimer(uint32 &timer)
+{
+	if ( timer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= timer )
+		timer = 0;
+}
+
+static void
+EnterSaveZone(CMenuManager *menu)
+{
+	menu->m_bSaveMenuActive = false;
+	menu->m_bInSaveZone = true;
+	menu->m_bRenderGameInMenu = true;
+	menu->m_bMenuActive = true;
+	CTimer::StartUserPause();
+	pActiveMenuPage = &MenuPageSaveZone_SaveGame;
+}
+
+static void
+EndMenu(CMenuManager *menu)
+{
+	menu->m_nEndPauseTimer = 0;
+	menu->m_bMenuActive = false;
+	menu->m_bMenuActive = false;
+	menu->m_bInSaveZone = false;
+	CTimer::EndUserPause();
+}
+
+static void
+OpenOrCloseMenu(CMenuManager *menu)
+{
+	if ( menu->m_nStartPauseTimer == 0 && menu->m_nEndPauseTimer == 0 )
+	{
+		menu->m_bMenuActive = !menu->m_bMenuActive;
+
+		if ( !menu->m_bMenuActive )
+		{
+			CloseMenu(menu);
+		}
+		else
+		{
+			OpenMenu(menu);
+		}
+#ifdef GTA_PC
+		menu->m_position.x += CENTER_X(MENU_WIDTH);
+#endif
+	}
+}
+
+static void
+StopMusicOnNormalPage(CMenuManager *menu)
+{
+	if ( menu->m_pageState == PAGESTATE_NORMAL && gMusicPlaying )
+	{
+		DMAudio.StopFrontEndTrack();
+		gMusicPlaying = false;
+	}
+}
+
+static void
+ChangePageInTime(CMenuManager *menu)
+{
+	if ( menu->m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= menu->m_nChangePageTimer )
+	{
+		menu->m_nChangePageTimer = 0;
+		pMenuSave = &MenuPage_SaveBasic;
+		menu->m_currentPage = menu->m_newPage;
+	}
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -2282,248 +2413,211 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 
 	if ( (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete()) )
 	{
-		if ( m_nStartPauseTimer == 0 && m_nEndPauseTimer == 0 )
-		{
-			m_bMenuActive = !m_bMenuActive;
-
-			if ( !m_bMenuActive )
-			{
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
-				DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-				gMusicPlaying = false;
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton = false;
-
-				m_bMenuActive = true;
-
-				m_nEndPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
-
-				if ( m_currentPage == PAGE_CONTROLS || m_currentPage == PAGE_BRIEFS || m_currentPage == PAGE_LOAD )
-				{
-					SlideUpOrDown(this);
-				}
-			}
-			else
-			{
-				DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
-
-				if ( DMAudio.GetRadioInCar() < 9 )
-					m_PrefsRadioStation = DMAudio.GetRadioInCar();
-				else
-					m_PrefsRadioStation = CGeneral::GetRandomNumber() % 9;
-
-				CTimer::StartUserPause();
-				CPad::StopPadsShaking();
-				m_nStartPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
-				m_nSlidingDir = CGeneral::GetRandomNumber() & (SLIDE_MAX-1);
-
-				switch ( m_nSlidingDir )
-				{
-					case SLIDE_TO_RIGHT:  m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-					case SLIDE_TO_LEFT:   m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-					case SLIDE_TO_BOTTOM: m_position.y = Y(MENU_SLIDE_Y);         break;
-					case SLIDE_TO_TOP:    m_position.y = Y(MENU_SLIDE_Y);         break;
-					default:              m_position.y = Y(MENU_SLIDE_Y);         break;
-				}
-
-				if ( m_currentPage == PAGE_CONTROLS || m_currentPage == PAGE_BRIEFS )
-				{
-					SlideUpOrDown(this);
-				}
-			}
-#ifdef GTA_PC
-			m_position.x += CENTER_X(MENU_WIDTH);
-#endif
-		}
+		OpenOrCloseMenu(this);
 	}
 
 	if ( m_bSaveMenuActive && !m_bInSaveZone && !TheMemoryCard._bunk2)
 	{
-		m_bSaveMenuActive = false;
-		m_bInSaveZone = true;
-		m_bRenderGameInMenu = true;
-		m_bMenuActive = true;
-		CTimer::StartUserPause();
-		pActiveMenuPage = &MenuPageSaveZone_SaveGame;
+		EnterSaveZone(this);
 	}
 
-	if ( m_pageState == PAGESTATE_NORMAL && gMusicPlaying )
-	{
-		DMAudio.StopFrontEndTrack();
-		gMusicPlaying = false;
-	}
+	StopMusicOnNormalPage(this);
 
-	if ( m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nChangePageTimer )
-	{
-		m_nChangePageTimer = 0;
-		pMenuSave = &MenuPage_SaveBasic;
-		m_currentPage = m_newPage;
-	}
+	ChangePageInTime(this);
 
-	if ( m_nPageLeftTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nPageLeftTimer )
-		m_nPageLeftTimer = 0;
+	EndTimer(m_nPageLeftTimer);
 
-	if ( m_nPageRightTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nPageRightTimer )
-		m_nPageRightTimer = 0;
+	EndTimer(m_nPageRightTimer);
 
-	if ( m_nStartPauseTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nStartPauseTimer )
-		m_nStartPauseTimer = 0;
+	EndTimer(m_nStartPauseTimer);
 
 	if ( m_nEndPauseTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nEndPauseTimer )
 	{
-		m_nEndPauseTimer = 0;
-		m_bMenuActive = false;
-		m_bMenuActive = false;
-		m_bInSaveZone = false;
-		CTimer::EndUserPause();
+		EndMenu(this);
 	}
 }
 
-void
-CMenuManager::ProcessControllerInput(void)
+static void
+KeepGoingLeft(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoLeftStill();
+			break;
+		}
+	}
+}
+
+static void
+KeepGoingRight(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoRightStill();
+			break;
+		}
+	}
+}
+
+static void
+KeepGoingUp(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		{
+			if ( menu->m_currentPage == PAGE_STATS )
+			{
+				if ( pActiveMenuPage )
+					pActiveMenuPage->GoUpStill();
+			}
+			break;
+		}
+
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoUpStill();
+			break;
+		}
+	}
+}
+
+static void
+KeepGoingDown(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+		{
+			if ( menu->m_currentPage == PAGE_STATS )
+			{
+				if ( pActiveMenuPage )
+					pActiveMenuPage->GoDownStill();
+			}
+
+			break;
+		}
+		case PAGESTATE_HIGHLIGHTED:
+			break;
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoDownStill();
+			break;
+		}
+	}
+}
+
+static void
+StopPadShakingInTime(void)
 {
 	if ( TimeToStopPadShaking != 0 && TimeToStopPadShaking < CTimer::GetTimeInMillisecondsPauseMode() )
 	{
 		CPad::StopPadsShaking();
 		TimeToStopPadShaking = 0;
 	}
+}
 
+static void
+ReadLeftAndRightHeld(CMenuManager *menu)
+{
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeft() || CPad::GetPad(0)->GetLeft() )
 #else
 	if ( CPad::GetPad(0)->GetDPadLeft() )
 #endif
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-			case PAGESTATE_HIGHLIGHTED:
-				break;
-
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoLeftStill();
-				break;
-			}
-		}
-	}
+		KeepGoingLeft(menu);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadRight() || CPad::GetPad(0)->GetRight() )
 #else
 	if ( CPad::GetPad(0)->GetDPadRight() )
 #endif
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-			case PAGESTATE_HIGHLIGHTED:
-				break;
+		KeepGoingRight(menu);
+}
 
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoRightStill();
-				break;
-			}
-		}
-	}
-
+static void
+ReadLeftAndRightPressed(CMenuManager *menu)
+{
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadLeftJustDown() || CPad::GetPad(0)->GetLeftJustDown() )
 #else
 	if ( CPad::GetPad(0)->GetDPadLeftJustDown() )
 #endif
-		ProcessDPadLeftJustDown();
+		menu->ProcessDPadLeftJustDown();
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadRightJustDown() || CPad::GetPad(0)->GetRightJustDown() )
 #else
 	if ( CPad::GetPad(0)->GetDPadRightJustDown() )
 #endif
-		ProcessDPadRightJustDown();
+		menu->ProcessDPadRightJustDown();
+}
 
+static void
+ReadUpAndDownHeld(CMenuManager *menu)
+{
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadUp() || CPad::GetPad(0)->GetUp() )
 #else
 	if ( CPad::GetPad(0)->GetDPadUp() )
 #endif
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-			{
-				if ( m_currentPage == PAGE_STATS )
-				{
-					if ( pActiveMenuPage )
-						pActiveMenuPage->GoUpStill();
-				}
-				break;
-			}
-
-			case PAGESTATE_HIGHLIGHTED:
-				break;
-
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoUpStill();
-				break;
-			}
-		}
-	}
+		KeepGoingUp(menu);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadDown() || CPad::GetPad(0)->GetDown() )
 #else
 	if ( CPad::GetPad(0)->GetDPadDown() )
 #endif
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-			{
-				if ( m_currentPage == PAGE_STATS )
-				{
-					if ( pActiveMenuPage )
-						pActiveMenuPage->GoDownStill();
-				}
+		KeepGoingDown(menu);
+}
 
-				break;
-			}
-			case PAGESTATE_HIGHLIGHTED:
-				break;
-
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoDownStill();
-				break;
-			}
-		}
-	}
-
+static void
+ReadUpAndDownPressed(CMenuManager *menu)
+{
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadUpJustDown() || CPad::GetPad(0)->GetUpJustDown() )
 #else
 	if ( CPad::GetPad(0)->GetDPadUpJustDown() )
 #endif
-		ProcessDPadUpJustDown();
+		menu->ProcessDPadUpJustDown();
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetDPadDownJustDown() || CPad::GetPad(0)->GetDownJustDown() )
 #else
 	if ( CPad::GetPad(0)->GetDPadDownJustDown() )
 #endif
-		ProcessDPadDownJustDown();
+		menu->ProcessDPadDownJustDown();
+}
 
+static void
+ReadLeftShoulder(CMenuManager *menu)
+{
 	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() )
 	{
-		switch ( m_pageState )
+		switch ( menu->m_pageState )
 		{
 			case PAGESTATE_NORMAL:
-				ProcessDPadLeftJustDown();
+				menu->ProcessDPadLeftJustDown();
 				break;
 
 			case PAGESTATE_HIGHLIGHTED:
@@ -2531,13 +2625,17 @@ CMenuManager::ProcessControllerInput(void)
 				break;
 		}
 	}
+}
 
+static void
+ReadRightShoulder(CMenuManager *menu)
+{
 	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() )
 	{
-		switch ( m_pageState )
+		switch ( menu->m_pageState )
 		{
 			case PAGESTATE_NORMAL:
-				ProcessDPadRightJustDown();
+				menu->ProcessDPadRightJustDown();
 				break;
 
 			case PAGESTATE_HIGHLIGHTED:
@@ -2545,13 +2643,37 @@ CMenuManager::ProcessControllerInput(void)
 				break;
 		}
 	}
+}
 
+static void
+ReadCross(CMenuManager *menu)
+{
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
 #else
 	if ( CPad::GetPad(0)->GetCrossJustDown() )
 #endif
-		ProcessDPadCrossJustDown();
+		menu->ProcessDPadCrossJustDown();
+}
+
+void
+CMenuManager::ProcessControllerInput(void)
+{
+	StopPadShakingInTime();
+
+	ReadLeftAndRightHeld(this);
+
+	ReadLeftAndRightPressed(this);
+
+	ReadUpAndDownHeld(this);
+
+	ReadUpAndDownPressed(this);
+
+	ReadLeftShoulder(this);
+
+	ReadRightShoulder(this);
+
+	ReadCross(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetTriangleJustDown() || CPad::GetPad(0)->GetBackspaceJustDown() || (m_pageState != PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown()) )
@@ -2616,6 +2738,24 @@ PlaySoundOfPage(CMenuManager *menu)
 	}
 }
 
+static void
+OpenPreviousPage(CMenuManager *menu)
+{
+	if ( !bMemoryCardSpecialZone && !menu->m_bInSaveZone )
+	{
+		if ( menu->m_nChangePageTimer == 0 )
+		{
+			if ( --menu->m_newPage < PAGE_FIRST ) menu->m_newPage = PAGE_LAST;
+
+			menu->m_nPageLeftTimer   = CTimer::GetTimeInMillisecondsPauseMode() + 300;
+			menu->m_nPageRightTimer  = 0;
+			menu->m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
+			menu->field_18 = menu->m_newPage;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2634,19 +2774,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 		{
 			case PAGESTATE_NORMAL:
 			{
-				if ( !bMemoryCardSpecialZone && !m_bInSaveZone )
-				{
-					if ( m_nChangePageTimer == 0 )
-					{
-						if ( --m_newPage < PAGE_FIRST ) m_newPage = PAGE_LAST;
-
-						m_nPageLeftTimer   = CTimer::GetTimeInMillisecondsPauseMode() + 300;
-						m_nPageRightTimer  = 0;
-						m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
-						field_18 = m_newPage;
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-					}
-				}
+				OpenPreviousPage(this);
 
 				break;
 			}
@@ -2676,6 +2804,24 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 	}
 }
 
+static void
+OpenNextPage(CMenuManager *menu)
+{
+	if ( !bMemoryCardSpecialZone && !menu->m_bInSaveZone )
+	{
+		if ( menu->m_nChangePageTimer == 0 )
+		{
+			if ( ++menu->m_newPage > PAGE_LAST ) menu->m_newPage = PAGE_FIRST;
+
+			menu->m_nPageLeftTimer   = 0;
+			menu->m_nPageRightTimer  = CTimer::GetTimeInMillisecondsPauseMode() + 300;
+			menu->m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
+			menu->field_18 = menu->m_newPage;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadRightJustDown(void)
 {
@@ -2694,19 +2840,7 @@ CMenuManager::ProcessDPadRightJustDown(void)
 		{
 			case PAGESTATE_NORMAL:
 			{
-				if ( !bMemoryCardSpecialZone && !m_bInSaveZone )
-				{
-					if ( m_nChangePageTimer == 0 )
-					{
-						if ( ++m_newPage > PAGE_LAST ) m_newPage = PAGE_FIRST;
-
-						m_nPageLeftTimer   = 0;
-						m_nPageRightTimer  = CTimer::GetTimeInMillisecondsPauseMode() + 300;
-						m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
-						field_18 = m_newPage;
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-					}
-				}
+				OpenNextPage(this);
 
 				break;
 			}
@@ -2854,6 +2988,25 @@ GoBack(CMenuManager *menu, uint8 bExit)
 	}
 }
 
+static void
+GoBackInMenu(CMenuManager *menu)
+{
+	if ( menu->m_bMenuActive || menu->m_bInSaveZone )
+	{
+		if ( bIgnoreTriangleButton )
+		{
+			if ( menu->m_bInSaveZone )
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+			else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
+				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+		}
+		else if ( !bIgnoreTriangleButton )
+		{
+			GoBack(menu, true);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadTriangleJustDown(void)
 {
@@ -2861,20 +3014,7 @@ CMenuManager::ProcessDPadTriangleJustDown(void)
 	{
 		pActiveMenuPage->SelectDefaultCancelAction();
 
-		if ( m_bMenuActive || m_bInSaveZone )
-		{
-			if ( bIgnoreTriangleButton )
-			{
-				if ( m_bInSaveZone )
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-				else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-			}
-			else if ( !bIgnoreTriangleButton )
-			{
-				GoBack(this, true);
-			}
-		}
+		GoBackInMenu(this);
 	}
 	else
 	{
