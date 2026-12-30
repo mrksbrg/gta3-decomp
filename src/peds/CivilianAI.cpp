@@ -205,6 +205,14 @@ IsKillerGone(CCivilianPed *civilian)
 	return investigateDeadPed;
 }
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+DoesNotReport(CCivilianPed *civilian, eCrimeType crime, bool eligibleToReport)
+{
+	return !eligibleToReport || !civilian->RunToReportCrime(crime);
+}
+#endif
+
 static void
 InvestigateDeadPed(CCivilianPed *civilian)
 {
@@ -214,7 +222,7 @@ InvestigateDeadPed(CCivilianPed *civilian)
 	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
 	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
 	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-	if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
+	if (civilian->IsGangMember() || DoesNotReport(civilian, crime, eligibleToReport))
 #endif
 	if (investigateDeadPed)
 		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
@@ -227,7 +235,7 @@ FleeFromDeadPed(CCivilianPed *civilian)
 	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
 	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
 	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-	if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+	if(DoesNotReport(civilian, crime, eligibleToReport))
 #endif
 	{
 		civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
@@ -272,7 +280,7 @@ ReportCrimeOrFlee(CCivilianPed *civilian, bool youShouldRunEventually)
 	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
 	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness;
 
-	if ((!eligibleToReport || !civilian->RunToReportCrime(crime)) && youShouldRunEventually) {
+	if (DoesNotReport(civilian, crime, eligibleToReport) && youShouldRunEventually) {
 		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
 	}
 }
