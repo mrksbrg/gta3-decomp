@@ -1247,6 +1247,43 @@ ShowRating(void)
 	MenuStats_2.AddText(pStatLine, MenuStats_1.m_width, 0.0f, CRIM_RATING_TEXT_COLOR, 1);
 }
 
+static void
+ShowProgress(void)
+{
+	#define STAT_HEADER(str) do { MenuStats_1.AddTextLine(TheText.Get(str), nil); } while(0)
+	#define STAT_PARAM(str) do { MenuStats_1.AddTextLine(nil, TheText.Get(str)); } while(0)
+	#define STAT_LINE(str, left, isFloat, right) do { MenuStats_1.AddTextLine(TheText.Get(str), PrintStatLine(str, left, isFloat, right)); } while(0)
+
+	int32 nTemp;
+
+	STAT_HEADER("PL_STAT");
+
+	int32 percentCompleted = (CStats::TotalProgressInGame == 0 ? 0 : CStats::ProgressMade * 100.0f / (CGame::nastyGame ? CStats::TotalProgressInGame : CStats::TotalProgressInGame - 1));
+	percentCompleted = Min(percentCompleted, 100);
+
+	STAT_LINE("PER_COM", &percentCompleted,       0, nil);
+
+	STAT_LINE("NMISON",  &CStats::MissionsGiven,  0, nil);
+
+	STAT_LINE("FEST_MP", &CStats::MissionsPassed, 0, &CStats::TotalNumberMissions);
+
+	if ( CGame::nastyGame )
+		STAT_LINE("FEST_RP", &CStats::NumberKillFrenziesPassed, 0, &CStats::TotalNumberKillFrenzies);
+
+	CPlayerInfo &player = CWorld::Players[CWorld::PlayerInFocus];
+	float packagesPercent = 0.0f;
+	if (player.m_nTotalPackages != 0)
+		packagesPercent = player.m_nCollectedPackages * 100.0f / player.m_nTotalPackages;
+	int32 nPackagesPercent = packagesPercent;
+	nTemp = 100;
+
+	STAT_LINE("PERPIC", &nPackagesPercent,       0, &nTemp);
+
+	STAT_LINE("NOUNIF", &CStats::NumberOfUniqueJumpsFound, 0, &CStats::TotalNumberOfUniqueJumps);
+
+	STAT_LINE("DAYSPS", &CStats::DaysPassed, 0, nil);
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1268,38 +1305,9 @@ CMenuManager::InitialiseMenuContents(void)
 
 		nStatLinesIndex = 0;
 
-		#define STAT_HEADER(str) do { MenuStats_1.AddTextLine(TheText.Get(str), nil); } while(0)
-		#define STAT_PARAM(str) do { MenuStats_1.AddTextLine(nil, TheText.Get(str)); } while(0)
-		#define STAT_LINE(str, left, isFloat, right) do { MenuStats_1.AddTextLine(TheText.Get(str), PrintStatLine(str, left, isFloat, right)); } while(0)
-
 		int32 nTemp;
 
-		STAT_HEADER("PL_STAT");
-
-		int32 percentCompleted = (CStats::TotalProgressInGame == 0 ? 0 : CStats::ProgressMade * 100.0f / (CGame::nastyGame ? CStats::TotalProgressInGame : CStats::TotalProgressInGame - 1));
-		percentCompleted = Min(percentCompleted, 100);
-
-		STAT_LINE("PER_COM", &percentCompleted,       0, nil);
-
-		STAT_LINE("NMISON",  &CStats::MissionsGiven,  0, nil);
-
-		STAT_LINE("FEST_MP", &CStats::MissionsPassed, 0, &CStats::TotalNumberMissions);
-
-		if ( CGame::nastyGame )
-			STAT_LINE("FEST_RP", &CStats::NumberKillFrenziesPassed, 0, &CStats::TotalNumberKillFrenzies);
-
-		CPlayerInfo &player = CWorld::Players[CWorld::PlayerInFocus];
-		float packagesPercent = 0.0f;
-		if (player.m_nTotalPackages != 0)
-			packagesPercent = player.m_nCollectedPackages * 100.0f / player.m_nTotalPackages;
-		int32 nPackagesPercent = packagesPercent;
-		nTemp = 100;
-
-		STAT_LINE("PERPIC", &nPackagesPercent,       0, &nTemp);
-
-		STAT_LINE("NOUNIF", &CStats::NumberOfUniqueJumpsFound, 0, &CStats::TotalNumberOfUniqueJumps);
-
-		STAT_LINE("DAYSPS", &CStats::DaysPassed, 0, nil);
+		ShowProgress();
 
 		if ( CGame::nastyGame )
 		{
