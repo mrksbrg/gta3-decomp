@@ -97,6 +97,16 @@ IsProjectedOutside(const CVector &p, const TriangleCorners &corners, uint8 dir)
 	}
 	return IsOutsideEdges(vec1, vec2, vec3, vect);
 }
+
+static bool
+IsOutsideRectOfTriangle(const CVector &p0, const CVector &va, const CVector &vb, const CVector &vc)
+{
+	if(IsBelowAll(p0.x, va.x, vb.x, vc.x)) return true;
+	if(IsAboveAll(p0.x, va.x, vb.x, vc.x)) return true;
+	if(IsBelowAll(p0.y, va.y, vb.y, vc.y)) return true;
+	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return true;
+	return false;
+}
 #endif
 
 bool
@@ -124,10 +134,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CVector &vc = verts[tri.c].Get();
 
 	// early out bound rect test
-	if(IsBelowAll(p0.x, va.x, vb.x, vc.x)) return false;
-	if(IsAboveAll(p0.x, va.x, vb.x, vc.x)) return false;
-	if(IsBelowAll(p0.y, va.y, vb.y, vc.y)) return false;
-	if(IsAboveAll(p0.y, va.y, vb.y, vc.y)) return false;
+	if(IsOutsideRectOfTriangle(p0, va, vb, vc)) return false;
 
 	plane.GetNormal(normal);
 	// if points are on the same side, no collision
