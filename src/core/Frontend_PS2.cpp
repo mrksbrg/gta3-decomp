@@ -2977,20 +2977,14 @@ CMenuManager::ProcessDPadTriangleJustDown(void)
 }
 
 static void
-SelectOnlyControl(CMenuManager *menu)
+EnterPage(CMenuManager *menu)
 {
+	menu->m_pageState = PAGESTATE_HIGHLIGHTED;
 	if ( pActiveMenuPage )
 	{
 		if ( pActiveMenuPage->m_numControls == 1 )
 			menu->m_pageState = PAGESTATE_SELECTED;
 	}
-}
-
-static void
-EnterPage(CMenuManager *menu)
-{
-	menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-	SelectOnlyControl(menu);
 
 	switch ( menu->m_currentPage )
 	{
