@@ -1,14 +1,14 @@
 # Results of the checks of lane lap1
 
+**ALL NINE WIDER CHECKS ARE ON** (2026-12-30 16:12, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"): a declaration of an existing function in a split, a copy of a `const T &` in Recipe A, `T const &`, a field of another object as a value in Recipe V, a struct with an `#if` inside in Recipes V and R, and a function that was written anew in a split-off file. Take `tools/` from `campaign/win-01`. **One check is stricter now:** a new function has to take a number as the type that it had, or `logic.py` refuses (`numbertypes.py`). Every `tools/` test passes (877).
+
 **START HERE** (2026-12-30 16:03):
 
 1. **Merge `master` first** (abaff3231, pull request 51). It holds round 77 with your own last batch. Then take `tools/` from `campaign/win-01`.
 2. **Your files:** all that `backlog.csv` gives lane lap1, among them `Frontend.cpp`, `FrontendControllerBound.cpp`, `CollisionLineBox.cpp` and `PedDamage.cpp`; new are `CarInput.cpp` and `WeaponFire.cpp`. **Not yet:** `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `collision/TempColModels.cpp` and `objects/ParticleObjectAdd.cpp`. Lane win has steps in them that have not been played; you get them after that round.
-3. **The wider checks:** three are on, all for Recipe L (functions of another class in a table, several loops in one function, cases that run on into an empty `default`). The other six are **off** until a line here says that they are on. The check that `PedDamage.cpp` needs, Recipes V and R in a function with an `#if`, is **off** as well until a line here says so; it comes next.
+3. **The wider checks:** all nine are on, see above. The check that `PedDamage.cpp` needs, Recipes V and R in a function with an `#if`, is **off** as well until a line here says so; it comes next.
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
-
-**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **ROUND 77 PASSED WITH YOUR BATCH** (2026-12-30 15:11, `campaign/lap1-13` at 50163fabe): 199 of 199 games are the same as the original. All 23 steps in effect stay. Not proven, read by hand and right: 42da1286c (Frontend), 6fa198471 (FrontendButtons). 6fa198471 (Recipe X) was compared by `splitswitch.py` as well.
 

@@ -39,6 +39,7 @@ import fields  # noqa: E402
 import packed  # noqa: E402
 import guard  # noqa: E402
 import names  # noqa: E402
+import numbertypes  # noqa: E402
 import ownrefs  # noqa: E402
 import owned  # noqa: E402
 import reach  # noqa: E402
@@ -892,6 +893,9 @@ class Graph:
             if p is None:
                 continue
             p, g = p + mark, [like(x, x, given=True) for x in tidy(g, self.owners)]
+            other = numbertypes.changed(kind, g, self.types, self.owners, lambda: numbertypes.only_truth(body, p))
+            if other:
+                self.notes.append("%s is given to %s as another number type, %s" % (" ".join(x.split("#")[0] for x in g), h.name, other))
             what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.shared, self.free, self.macros)
             if what:
                 g = [At(x, getattr(x, "at", None), True, getattr(x, "of", ()) + (what.number,)) for x in g]
@@ -1668,7 +1672,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
         first = first if out else again
     if out:
         given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
-        given = {f: tuple(t.replace("\r\n", "\n") if t else t for t in ab) for f, ab in given.items()}
+        given = {f: tuple(cppscan.const_first(t.replace("\r\n", "\n")) if t else t for t in ab) for f, ab in given.items()}
         fields_apart, left = taken.both_apart(given)
         if fields_apart != {f: tuple(t or "" for t in ab) for f, ab in given.items()}:
             again = {} if lines is not None else None
@@ -1708,7 +1712,8 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
     whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
     given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
-    beside = {f: t for f, t in (beside or {}).items() if f not in given}
+    given, beside = [{f: tuple(t and cppscan.const_first(t) for t in ab) for f, ab in x.items()} for x in (given, beside or {})]
+    beside = {f: t for f, t in beside.items() if f not in given}
     raw = given
     given = packed.unpacked({**given, **beside}, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:

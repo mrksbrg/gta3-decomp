@@ -1,5 +1,13 @@
 **`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
 
+**YOUR FOUR PROPOSALS OF 15:00** (2026-12-30 16:15):
+1. **`Z`, `dZ`, `infZ`, `supZ`: yes.** All 18 functions were read: `b3D` is set once for every command and never changes, the heights are set where it is true, and every place that reads them asks for `b3D` first. 26 entries for 17 functions are in `checked-variables.csv` with the commit that brings this line; take the file. They hold while the lines that name a height stay as they are in dd2f3553f. A step may give a new function a height only where the old code read it in every case; to hand it on by value where it is unset stays refused. `CollectiveInAreaCheckCommand` has no entry: the tools can't cut this function out of `Script5Collective.cpp`.
+2. **Recipe L with pointers to members, for `SetNamedKey`:** still to be looked at.
+3. **The empty statement in `rowtable.py`** is repaired and comes with the next change of the tools: `GetRadarTraceColour` as a table is accepted then.
+4. **Recipe X with a value that a call gives:** go on in two steps, E and then X.
+
+**ALL NINE WIDER CHECKS ARE ON** (2026-12-30 16:12, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"): a declaration of an existing function in a split, a copy of a `const T &` in Recipe A, `T const &`, a field of another object as a value in Recipe V, a struct with an `#if` inside in Recipes V and R, and a function that was written anew in a split-off file. Take `tools/` from `campaign/win-01`. **One check is stricter now:** a new function has to take a number as the type that it had, or `logic.py` refuses (`numbertypes.py`). Every `tools/` test passes (877).
+
 **FILES THAT WENT BACK TO LANE LAP2** (2026-12-30 16:05, `backlog.csv`), whose laptop runs again: `src/renderer`, `src/entities`, `src/animation`, `src/text` and `src/math`; `World*`, `Streaming*`, `ZoneCull*` and `FileLoader*` in `src/core`; `Garages*`, `Pickup*`, `Record*` and `Replay*` in `src/control`; `sampman_miles*` in `src/audio`; and everything split from them. Start no new step in them; what you have pushed at dd2f3553f stays and is being played. **Steps in these files that were finished after dd2f3553f and are not pushed yet: push them now, and list the files at the top of `mac-blockers.md`, so that lane lap2 leaves those files alone until they have been played.** Unfinished drafts in them stop. `Weather.cpp` and `ParticleInitialise.cpp` go with them. **All `Script*` files stay yours**, `Script5Area`, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea` too. You may draw that laptop's four steps in them yourself: 5956f3172, 6806921de, 4fcd3905e and 2923ac651 on `campaign/lap2-40` had the same compiled code on Windows on their old base. Each has to be judged again on the new one.
 
 **MERGE THE NEW `master` BEFORE YOUR NEXT PUSH** (2026-12-30 15:41): pull request 51 is merged, `master` is abaff3231. Its `src/` is that of `campaign/win-77`, so your last 13 steps are in it, and 4e14ad04e is undone there; keep that revert. Then push your new steps to `campaign/mac-05`; they go into the next round first.
@@ -75,8 +83,6 @@
 | `Script5.cpp` | 9.84 | bumpy `UpdateCompareFlag` 2 |
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
-
-**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **STILL MORE FILES FOR YOU** (2026-12-30 13:28, `backlog.csv`), so that you don't run out. Go on with the table of 12:22 below first, best with the rows that say "nothing yet"; then take these.
 

@@ -108,15 +108,16 @@ def builds(names, table):
         yield {**rest, **{("", n): v for n, v in zip(names, values)}}
 
 
-def by_logic(both, base, tip, around=None):
+def by_logic(both, base, tip, around=None, also=(), first=None):
     """[what is not the same in some combination]; `both`: {file: (before, after)}. `around`: the same without what may be new outside
-    the functions, such as the struct of Recipe V"""
+    the functions, such as the struct of Recipe V. `also`: conditions that decide besides those of the functions. `first`: what else has
+    to hold for the texts of each combination, as a function that gives [what does not]"""
     import logic
     import samewords
     out = samewords.outside(around or both)
     if out:
         return out
-    names = set().union(*[conditions(t) for t in both.values()])
+    names = set(also).union(*[conditions(t) for t in both.values()])
     if 2 ** len(names) > MOST:
         return ["%d conditions, %s: more than %d combinations" % (len(names), ", ".join(sorted(names)), MOST)]
     done = set()
@@ -128,7 +129,7 @@ def by_logic(both, base, tip, around=None):
         done.add(key)
         count = [collections.Counter(f.name for pair in texts.values() for f in splits.functions(pair[k])) for k in (0, 1)]
         gone = sorted((count[0] - count[1]).elements())
-        odd = ["%s is gone" % n for n in gone] or logic.check(list(both), base, tip, texts_of=texts, structs=around is not None)
+        odd = ["%s is gone" % n for n in gone] or first and first(texts) or logic.check(list(both), base, tip, texts_of=texts, structs=around is not None)
         if odd:
             return ["with %s: %s" % (", ".join("%s %s" % (n, "true" if known["", n] else "false") for n in sorted(names)) or "no condition", x) for x in odd[:4]]
     return []
