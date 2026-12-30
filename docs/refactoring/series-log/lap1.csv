@@ -330,3 +330,4 @@ lap1-324,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 2
 lap1-325,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:24,318a4e93a3,8.61,0,2026-12-30 22:27,21fcd58531,8.61,undone
 lap1-326,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 22:31,9218d03bfe,4.73,6,2026-12-30 22:59,067d6cb5e2,4.95,kept
 lap1-327,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:02,6b01272b11,5.07,0,2026-12-30 23:10,314f9c7092,5.07,undone
+lap1-328,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:11,831574bd78,5.07,,,,,open
