@@ -147,11 +147,11 @@ void CCrane::FindParametersForTarget(const HookTarget &target, const HookParamet
 	*found.pHeight = target.Z;
 }
 
-void CCrane::CalcHookCoordinates(float* pX, float* pY, float* pZ)
+void CCrane::CalcHookCoordinates(const HookCoordinates &found)
 {
-	*pX = Cos(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().x;
-	*pY = Sin(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().y;
-	*pZ = m_fHookHeight;
+	*found.pX = Cos(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().x;
+	*found.pY = Sin(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().y;
+	*found.pZ = m_fHookHeight;
 }
 
 void CCrane::SetHookMatrix()

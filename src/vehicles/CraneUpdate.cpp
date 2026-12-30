@@ -225,7 +225,7 @@ static void
 SwingAndMoveHook(CCrane *crane)
 {
 	CVector vecHook;
-	crane->CalcHookCoordinates(&vecHook.x, &vecHook.y, &vecHook.z);
+	crane->CalcHookCoordinates({ &vecHook.x, &vecHook.y, &vecHook.z });
 	SwingHookTowards(crane, vecHook);
 	MoveHook(crane, vecHook);
 }
@@ -381,7 +381,7 @@ void CCrane::Update(void)
 	}
 	else {
 		SwingHook(this);
-		CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
+		CalcHookCoordinates({ &m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z });
 		m_vecHookVelocity.x = m_vecHookVelocity.y = 0.0f;
 	}
 	TurnCraneEntity(this);

@@ -104,7 +104,7 @@ AddMagnet(CCrane *pCrane)
 	pHook->bExplosionProof = true;
 	pHook->bAffectedByGravity = false;
 	pCrane->m_pHook = pHook;
-	pCrane->CalcHookCoordinates(&pCrane->m_vecHookCurPos.x, &pCrane->m_vecHookCurPos.y, &pCrane->m_vecHookCurPos.z);
+	pCrane->CalcHookCoordinates({ &pCrane->m_vecHookCurPos.x, &pCrane->m_vecHookCurPos.y, &pCrane->m_vecHookCurPos.z });
 	pCrane->SetHookMatrix();
 }
 

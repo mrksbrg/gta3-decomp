@@ -33,6 +33,14 @@ struct HookParameters
 	float *pHeight;
 };
 
+// Where to put the place of the hook
+struct HookCoordinates
+{
+	float *pX;
+	float *pY;
+	float *pZ;
+};
+
 class CCrane
 {
 public:
@@ -88,7 +96,7 @@ public:
 	bool GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier = 1.0f);
 	bool GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier = 1.0f);
 	void FindParametersForTarget(const HookTarget &target, const HookParameters &found);
-	void CalcHookCoordinates(float* pX, float* pY, float* pZ);
+	void CalcHookCoordinates(const HookCoordinates &found);
 	void SetHookMatrix(void);
 
 	float GetHeightToPickup() { return 4.0f + m_fPickupHeight + (m_bIsCrusher ? 4.5f : 0.0f); };
