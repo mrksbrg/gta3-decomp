@@ -3115,6 +3115,16 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 	}
 }
 
+template<class T> static void
+GoToSelection(T &menu)
+{
+	int32 sel = menu.GetMenuSelection();
+	menu.GoFirst();
+
+	for ( int32 i = 0; i < sel; i++ )
+		menu.GoNext();
+}
+
 void
 CMenuManager::DoHackingMenusAtPageBrowse(void)
 {
@@ -3126,11 +3136,7 @@ CMenuManager::DoHackingMenusAtPageBrowse(void)
 			{
 				if ( pActiveMenuPage->m_pCurrentControl == &MenuControls_1  )
 				{
-					int32 sel = MenuControls_1.GetMenuSelection();
-					MenuControls_1.GoFirst();
-
-					for ( int32 i = 0; i < sel; i++ )
-						MenuControls_1.GoNext();
+					GoToSelection(MenuControls_1);
 				}
 				break;
 			}
@@ -3139,11 +3145,7 @@ CMenuManager::DoHackingMenusAtPageBrowse(void)
 			{
 				if ( pActiveMenuPage->m_pCurrentControl == &MenuAudio_3  )
 				{
-					int32 sel = MenuAudio_3.GetMenuSelection();
-					MenuAudio_3.GoFirst();
-
-					for ( int32 i = 0; i < sel; i++ )
-						MenuAudio_3.GoNext();
+					GoToSelection(MenuAudio_3);
 				}
 				break;
 			}
