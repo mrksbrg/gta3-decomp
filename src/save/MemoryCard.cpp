@@ -225,6 +225,38 @@ CMemoryCard::Init(void)
 #endif
 }
 
+static void
+ReadMonth(const char *month, CDate &date)
+{
+	#define _CMP(m) strncmp(month, m, sizeof(m)-1)
+	
+	if ( !_CMP("Jan") ) date.m_nMonth = 1;
+	else
+	if ( !_CMP("Feb") ) date.m_nMonth = 2;
+	else
+	if ( !_CMP("Mar") ) date.m_nMonth = 3;
+	else
+	if ( !_CMP("Apr") ) date.m_nMonth = 4;
+	else
+	if ( !_CMP("May") ) date.m_nMonth = 5;
+	else
+	if ( !_CMP("Jun") ) date.m_nMonth = 6;
+	else
+	if ( !_CMP("Jul") ) date.m_nMonth = 7;
+	else
+	if ( !_CMP("Aug") ) date.m_nMonth = 8;
+	else
+	if ( !_CMP("Oct") ) date.m_nMonth = 9;  // BUG: oct and sep is swapped here
+	else
+	if ( !_CMP("Sep") ) date.m_nMonth = 10;
+	else
+	if ( !_CMP("Nov") ) date.m_nMonth = 11;
+	else
+	if ( !_CMP("Dec") ) date.m_nMonth = 12;
+	
+	#undef _CMP
+}
+
 CMemoryCard::CMemoryCard(void)
 {
 	_unk0 = 0;
@@ -275,33 +307,7 @@ CMemoryCard::CMemoryCard(void)
 	second[2] = '\0';
 	
 	
-	#define _CMP(m) strncmp(month, m, sizeof(m)-1)
-	
-	if ( !_CMP("Jan") ) CompileDateAndTime.m_nMonth = 1;
-	else
-	if ( !_CMP("Feb") ) CompileDateAndTime.m_nMonth = 2;
-	else
-	if ( !_CMP("Mar") ) CompileDateAndTime.m_nMonth = 3;
-	else
-	if ( !_CMP("Apr") ) CompileDateAndTime.m_nMonth = 4;
-	else
-	if ( !_CMP("May") ) CompileDateAndTime.m_nMonth = 5;
-	else
-	if ( !_CMP("Jun") ) CompileDateAndTime.m_nMonth = 6;
-	else
-	if ( !_CMP("Jul") ) CompileDateAndTime.m_nMonth = 7;
-	else
-	if ( !_CMP("Aug") ) CompileDateAndTime.m_nMonth = 8;
-	else
-	if ( !_CMP("Oct") ) CompileDateAndTime.m_nMonth = 9;  // BUG: oct and sep is swapped here
-	else
-	if ( !_CMP("Sep") ) CompileDateAndTime.m_nMonth = 10;
-	else
-	if ( !_CMP("Nov") ) CompileDateAndTime.m_nMonth = 11;
-	else
-	if ( !_CMP("Dec") ) CompileDateAndTime.m_nMonth = 12;
-	
-	#undef _CMP
+	ReadMonth(month, CompileDateAndTime);
 	
 	CompileDateAndTime.m_nDay    = atoi(day);
 	CompileDateAndTime.m_nYear   = atoi(year);
