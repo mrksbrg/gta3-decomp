@@ -411,3 +411,4 @@ mac-409,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJ
 mac-410,src/core/CameraControlHelpers.cpp,smell Complex Conditional,2026-12-30 14:56,044fddeeb7,9.68,2,2026-12-30 14:58,de51004036,10.0,kept
 mac-411,src/control/CarAIWanted.cpp,smell Complex Method,2026-12-30 14:59,bc46eacdb4,9.68,3,2026-12-30 15:01,b5d954065d,10.0,kept
 mac-412,src/core/ControllerButtons.cpp,smell Overall Code Complexity,2026-12-30 15:01,aade383dac,9.38,4,2026-12-30 15:05,c6a0111333,9.38,undone
+mac-413,src/control/Script6Peds.cpp,function GetRandomCopInZone,2026-12-30 15:11,685ead1122,8.64,,,,,open
