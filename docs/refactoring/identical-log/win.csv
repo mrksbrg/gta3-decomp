@@ -738,3 +738,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToPCCheatString differs
 2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CPickups::RenderPickUpText,src/control/PickupText.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/PickupText.cpp: FindTextOfMessage is new; CPickups::RenderPickUpText differs
+2026-12-30,,X,ActByPedState,src/peds/CivilianPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/CivilianPed.cpp: ActByPedState is gone; MeetOtherPeds is new; CCivilianPed::ProcessControl differs; CCivilianPed::ProcessControl is new
