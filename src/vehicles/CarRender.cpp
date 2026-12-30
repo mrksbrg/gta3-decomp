@@ -263,6 +263,35 @@ CAutomobile::Render(void)
 		CEntity::Render();
 }
 
+static int32
+AddWheelWater(CColPoint *colpoint, const RwRGBA &waterCol)
+{
+	if ( CWeather::WetRoads > 0.01f 
+#ifdef PC_PARTICLE	
+		&& CTimer::GetFrameCounter() & 1
+#endif	
+		)
+	{
+		CParticle::AddParticle(
+#if defined(FIX_BUGS) && !defined(PC_PARTICLE) // looks wrong on PC particles
+			PARTICLE_WHEEL_WATER,
+#else
+			PARTICLE_WATERSPRAY,
+#endif
+			colpoint->point + CVector(0.0f, 0.0f, 0.25f+0.25f),
+#ifdef PC_PARTICLE
+			CVector(0.0f, 0.0f, 1.0f),
+#else	
+			CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.005f, 0.04f)),
+#endif		
+			nil,
+			CGeneral::GetRandomNumberInRange(0.1f, 0.5f), waterCol);
+		return 0;
+	}
+	
+	return 1;
+}
+
 int32
 CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 {
@@ -305,29 +334,6 @@ CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 		}
 		return 0;
 	default:
-		if ( CWeather::WetRoads > 0.01f 
-#ifdef PC_PARTICLE	
-			&& CTimer::GetFrameCounter() & 1
-#endif	
-			)
-		{
-			CParticle::AddParticle(
-#if defined(FIX_BUGS) && !defined(PC_PARTICLE) // looks wrong on PC particles
-				PARTICLE_WHEEL_WATER,
-#else
-				PARTICLE_WATERSPRAY,
-#endif
-				colpoint->point + CVector(0.0f, 0.0f, 0.25f+0.25f),
-#ifdef PC_PARTICLE
-				CVector(0.0f, 0.0f, 1.0f),
-#else	
-				CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.005f, 0.04f)),
-#endif		
-				nil,
-				CGeneral::GetRandomNumberInRange(0.1f, 0.5f), waterCol);
-			return 0;
-		}
-		
-		return 1;
+		return AddWheelWater(colpoint, waterCol);
 	}
 }
