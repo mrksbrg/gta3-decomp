@@ -56,11 +56,17 @@ IsFirstPersonView(int16 mode)
 	       mode == CCam::MODE_ROCKETLAUNCHER;
 }
 
-static void
-FindSoundDistTowards(const CVector &center, const CVector &end, CColPoint &colPoint, CEntity *&entity, float &soundDist)
+struct tSoundLine
 {
-	if(CWorld::ProcessLineOfSight(center, end, colPoint, entity, true, false, false, false, true, true, true))
-		soundDist = (colPoint.point - center).Magnitude();
+	CVector center;
+	CVector end;
+};
+
+static void
+FindSoundDistTowards(const tSoundLine &line, CColPoint &colPoint, CEntity *&entity, float &soundDist)
+{
+	if(CWorld::ProcessLineOfSight(line.center, line.end, colPoint, entity, true, false, false, false, true, true, true))
+		soundDist = (colPoint.point - line.center).Magnitude();
 	else
 		soundDist = SOUND_DIST;
 }
@@ -96,7 +102,7 @@ CCamera::UpdateSoundDistances(void)
 	if(n == 0){
 		SoundDistLeftAsReadOld = SoundDistLeftAsRead;
 		end = center + SOUND_DIST*GetRight();
-		FindSoundDistTowards(center, end, colPoint, entity, SoundDistLeftAsRead);
+		FindSoundDistTowards({ center, end }, colPoint, entity, SoundDistLeftAsRead);
 	}
 	f = (n + 1) / 6.0f;
 	SoundDistLeft = (1.0f-f)*SoundDistLeftAsReadOld + f*SoundDistLeftAsRead;
@@ -107,7 +113,7 @@ CCamera::UpdateSoundDistances(void)
 	if(n == 0){
 		SoundDistRightAsReadOld = SoundDistRightAsRead;
 		end = center - SOUND_DIST*GetRight();
-		FindSoundDistTowards(center, end, colPoint, entity, SoundDistRightAsRead);
+		FindSoundDistTowards({ center, end }, colPoint, entity, SoundDistRightAsRead);
 	}
 	f = (n + 1) / 6.0f;
 	SoundDistRight = (1.0f-f)*SoundDistRightAsReadOld + f*SoundDistRightAsRead;
