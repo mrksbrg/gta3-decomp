@@ -648,6 +648,15 @@ ShowPictureInCar(int32 conf)
 }
 
 static void
+ShowPictureOnFoot(int32 conf)
+{
+	if ( conf == CMenuManager::CONFIG_2 )
+		MenuPage_Controls.m_controls[0] = &MenuControls_6;
+	else
+		MenuPage_Controls.m_controls[0] = &MenuControls_3;
+}
+
+static void
 ShowControllerPicture(int32 conf)
 {
 	int32 i = MenuControls_2.GetMenuSelection();
@@ -657,10 +666,7 @@ ShowControllerPicture(int32 conf)
 	}
 	else if ( i == 0 )
 	{
-		if ( conf == CMenuManager::CONFIG_2 )
-			MenuPage_Controls.m_controls[0] = &MenuControls_6;
-		else
-			MenuPage_Controls.m_controls[0] = &MenuControls_3;
+		ShowPictureOnFoot(conf);
 	}
 }
 
