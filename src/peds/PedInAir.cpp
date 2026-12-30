@@ -106,6 +106,16 @@ FallOnBack(CPed *ped, const CVector &direction)
 }
 
 #ifdef VC_PED_PORTS
+#ifndef FIX_BUGS
+static bool
+IsWayOfFlyingBlocked(float obstacleForFlyingZ, float obstacleForFlyingOtherDirZ, float feetZ)
+{
+	return (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ);
+}
+#endif
+#endif
+
+#ifdef VC_PED_PORTS
 static int16
 GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOtherDirZ)
 {
@@ -117,7 +127,7 @@ GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOthe
 	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
 		flyDir = 2;
 #else
-	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
+	if (IsWayOfFlyingBlocked(obstacleForFlyingZ, obstacleForFlyingOtherDirZ, feetZ))
 		flyDir = 1;
 	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
 		flyDir = 2;
