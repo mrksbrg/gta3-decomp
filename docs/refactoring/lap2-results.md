@@ -1,6 +1,12 @@
 # Results of the checks of lane lap2
 
-**YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:13, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December. Make no new step there. Leave what you have drawn and not pushed where it is, delete and reset nothing: a version that passed a round wins, and the rest is drawn again if it still helps. This lane has no files of its own at the moment; when the laptop runs again, lane win deals new ones.
+**START HERE. YOUR SCRIPT FILES ARE LENT TO LANE MAC** (2026-12-30 14:15, `backlog.csv`): every `src/control/Script*.cpp`, `Script.h` and everything split from them, because this computer has been off since 28 December.
+
+1. **First push what you have made and not pushed:** the command tables made after cafeeb46f, on a branch of their own (`campaign/lap2-40`, or the next free number), as they are.
+2. **Delete nothing and reset nothing,** no commit, no branch, no uncommitted file.
+3. **Make no new step** until this lane has files again; lane win deals them when it sees your branch.
+
+Where lane mac has made a table for the same file and it passed a round, that one stays. Your tables for other files go into a round.
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
