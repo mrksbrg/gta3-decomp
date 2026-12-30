@@ -83,9 +83,9 @@ FindFreeBigMessage(uint16 style)
 }
 
 void
-CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, const CBriefNumbers &numbers)
 {
-	FormatTextWithNumbers(str, { n1, n2, n3, n4, n5, n6 });
+	FormatTextWithNumbers(str, { numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6 });
 
 	uint16 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
@@ -93,7 +93,7 @@ CMessages::AddMessageWithNumber(wchar *str, uint32 time, uint16 flag, int32 n1, 
 
 	if (i >= NUMBRIEFMESSAGES) return;
 
-	FillMessage(BriefMessages[i], { str, time, flag, n1, n2, n3, n4, n5, n6, nil });
+	FillMessage(BriefMessages[i], { str, time, flag, numbers.n1, numbers.n2, numbers.n3, numbers.n4, numbers.n5, numbers.n6, nil });
 	if (i == 0)
 		RememberFirstMessage();
 }
