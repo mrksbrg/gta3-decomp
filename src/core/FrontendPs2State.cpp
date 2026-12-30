@@ -215,6 +215,12 @@ HasToOpenOrCloseMenu(CMenuManager *menu, uint8 bExit)
 	return (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete());
 }
 
+static bool
+HasToEnterSaveZone(CMenuManager *menu)
+{
+	return menu->m_bSaveMenuActive && !menu->m_bInSaveZone && !TheMemoryCard._bunk2;
+}
+
 void
 CMenuManager::WorkOutMenuState(uint8 bExit)
 {
@@ -223,7 +229,7 @@ CMenuManager::WorkOutMenuState(uint8 bExit)
 		OpenOrCloseMenu(this);
 	}
 
-	if ( m_bSaveMenuActive && !m_bInSaveZone && !TheMemoryCard._bunk2)
+	if ( HasToEnterSaveZone(this))
 	{
 		EnterSaveZone(this);
 	}
