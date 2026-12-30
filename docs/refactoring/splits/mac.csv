@@ -360,3 +360,5 @@ src/control/Script6Cars.h,src/control/Script6.cpp,6b160ac0b7
 src/control/Script6Peds.cpp,src/control/Script6.cpp,de8f952fb9
 src/control/Script6Peds.h,src/control/Script6.cpp,de8f952fb9
 src/core/FileLoaderSceneLines.cpp,src/core/FileLoaderScene.cpp,920d911975
+src/vehicles/HeliSpawn.cpp,src/vehicles/HeliUpdate.cpp,f223df10e2
+src/vehicles/HeliSpawn.h,src/vehicles/HeliUpdate.cpp,f223df10e2
