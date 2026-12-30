@@ -434,18 +434,38 @@ struct CornersOfCar
 	bool canHeadToRf;
 };
 
+// The corners of a car, the one to try first in front
+struct CornersInOrder
+{
+	bool canHeadToFirst;
+	bool canHeadToSecond;
+	bool canHeadToThird;
+	bool canHeadToFourth;
+	CVector firstPos;
+	CVector secondPos;
+	CVector thirdPos;
+	CVector fourthPos;
+};
+
+static void
+HeadToFirstFreeCorner(const CornersInOrder &ordered, CVector &foundPos, bool &foundIt)
+{
+	if (ordered.canHeadToFirst) {
+		HeadToCorner(foundPos, foundIt, ordered.firstPos);
+	} else if (ordered.canHeadToSecond) {
+		HeadToCorner(foundPos, foundIt, ordered.secondPos);
+	} else if (ordered.canHeadToThird) {
+		HeadToCorner(foundPos, foundIt, ordered.thirdPos);
+	} else if (ordered.canHeadToFourth) {
+		HeadToCorner(foundPos, foundIt, ordered.fourthPos);
+	}
+}
+
 static void
 ChooseCornerForRightRearDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
-	if (corners.canHeadToRr) {
-		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-	} else if (corners.canHeadToRf) {
-		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-	} else if (corners.canHeadToLr) {
-		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-	} else if (corners.canHeadToLf) {
-		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-	}
+	HeadToFirstFreeCorner({ corners.canHeadToRr, corners.canHeadToRf, corners.canHeadToLr, corners.canHeadToLf,
+		corners.rightRearPos, corners.rightFrontPos, corners.leftRearPos, corners.leftFrontPos }, foundPos, foundIt);
 }
 
 static void
