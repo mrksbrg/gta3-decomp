@@ -385,4 +385,4 @@ mac-383,src/renderer/GlassWindow.cpp,function CGlass::GeneratePanesForWindow,202
 mac-384,src/renderer/FluffDigitalClock.cpp,"smell Deep, Nested Complexity",2026-12-30 13:29,89d74298f5,9.38,1,2026-12-30 13:30,77864b93fa,9.68,kept
 mac-385,src/text/MessageNumbers.cpp,smell Excess Number of Function Arguments,2026-12-30 13:35,e60db21a50,9.38,0,2026-12-30 13:35,8d0b1d814b,9.38,undone
 mac-386,src/text/MessageNumbers.cpp,smell Excess Number of Function Arguments,2026-12-30 13:37,020be65637,9.38,6,2026-12-30 13:44,db9e0ed98c,10.0,kept
-mac-387,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026-12-30 13:45,4b325cd06d,9.38,,,,,open
+mac-387,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026-12-30 13:45,4b325cd06d,9.38,1,2026-12-30 13:47,1cc8cfe788,9.68,kept
