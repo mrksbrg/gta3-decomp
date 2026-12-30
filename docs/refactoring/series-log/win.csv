@@ -193,4 +193,4 @@ win-408,src/core/Frontend_PS2.cpp,function SlideIn,2026-12-30 01:58,6d607e68a5,2
 win-409,src/core/Frontend_PS2.cpp,function EnterPage,2026-12-30 02:00,5d72f14c0c,2.68,1,2026-12-30 02:02,a714c65799,2.68,undone
 win-430,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileName,2026-12-30 02:27,928e5b5d6a,6.16,0,2026-12-30 02:27,c40facd4a1,6.16,undone
 win-431,src/save/MemoryCardFolders.cpp,function CMemoryCard::CreateGameDirectoryFromScratch,2026-12-30 02:28,d98e7f4a0f,6.16,1,2026-12-30 02:35,94db5a5207,6.33,kept
-win-432,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 02:35,51c78a1e1b,8.77,,,,,open
+win-432,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 02:35,51c78a1e1b,8.77,2,2026-12-30 02:43,5212adb630,8.85,kept
