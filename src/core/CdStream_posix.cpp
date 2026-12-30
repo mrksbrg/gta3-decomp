@@ -505,6 +505,19 @@ RaiseThreadPriority(int32 channel)
 #endif
 }
 
+#ifndef ONE_THREAD_PER_CHANNEL
+static void
+CloseSemaphoresOfAllChannels(void)
+{
+	for ( int32 i = 0; i < gNumChannels; i++ )
+	{
+		RE3_SEM_CLOSE(gpReadInfo[i].pDoneSemaphore, "/semaphore_done%d", i);
+	}
+	RE3_SEM_CLOSE(gCdStreamSema, "/semaphore_cd_stream");
+	free(gChannelRequestQ.items);
+}
+#endif
+
 void *CdStreamThread(void *param)
 {
 	debug("Created cdstream thread\n");
@@ -546,12 +559,7 @@ void *CdStreamThread(void *param)
 	}
 	char semName[20];
 #ifndef ONE_THREAD_PER_CHANNEL
-	for ( int32 i = 0; i < gNumChannels; i++ )
-	{
-		RE3_SEM_CLOSE(gpReadInfo[i].pDoneSemaphore, "/semaphore_done%d", i);
-	}
-	RE3_SEM_CLOSE(gCdStreamSema, "/semaphore_cd_stream");
-	free(gChannelRequestQ.items);
+	CloseSemaphoresOfAllChannels();
 #else
 	RE3_SEM_CLOSE(gpReadInfo[channel].pStartSemaphore, "/semaphore_start%d", channel);
 
