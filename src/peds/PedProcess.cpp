@@ -88,6 +88,12 @@ IsAtEndOfQuickJack(CPed *ped, int vehAnim)
 	return vehAnim == ANIM_STD_QUICKJACK && ped->m_pVehicleAnim->GetTimeLeft() > 0.75f && ped->m_pVehicleAnim->GetTimeLeft() < 0.78f;
 }
 
+static bool
+IsWalkingWithPad(int16 padWalkX, int16 padWalkY)
+{
+	return Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f;
+}
+
 static void
 CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 {
@@ -95,7 +101,7 @@ CancelCarJack(CPed *ped, CPad *pad, bool &cancelJack)
 
 	int16 padWalkX = pad->GetPedWalkLeftRight();
 	int16 padWalkY = pad->GetPedWalkUpDown();
-	if (Abs(padWalkX) > 0.0f || Abs(padWalkY) > 0.0f) {
+	if (IsWalkingWithPad(padWalkX, padWalkY)) {
 		CheckForCancel(ped, vehAnim, cancelJack);
 	}
 	if (cancelJack && IsAtEndOfQuickJack(ped, vehAnim)) {
@@ -405,7 +411,6 @@ HasNotSatDown(CAnimBlendAssociation *sitAssoc)
 	return !sitAssoc || sitAssoc->blendAmount < 1.0f;
 }
 
-// returns true when the ped is to be removed
 static void
 HoldSteeringWheelStraight(CAnimBlendAssociation *lDriveAssoc, CAnimBlendAssociation *rDriveAssoc)
 {
@@ -424,6 +429,29 @@ StopLookingBehind(CAnimBlendAssociation *lbAssoc)
 	}
 }
 
+// The animations of a driver, and how far the wheels are turned
+struct DriverAnims
+{
+	float steerAngle;
+	CAnimBlendAssociation *lDriveAssoc;
+	CAnimBlendAssociation *rDriveAssoc;
+	CAnimBlendAssociation *lbAssoc;
+};
+
+static void
+SteerInCar(CPed *ped, CAnimBlendAssociation *driveByAssoc, const DriverAnims &anims)
+{
+	if (anims.steerAngle == 0.0f || driveByAssoc) {
+		HoldSteeringWheelStraight(anims.lDriveAssoc, anims.rDriveAssoc);
+	} else {
+		TurnSteeringWheel(ped, anims.steerAngle, anims.lDriveAssoc, anims.rDriveAssoc);
+	}
+
+	if (anims.lbAssoc)
+		anims.lbAssoc->blendDelta = -4.0f;
+}
+
+// returns true when the ped is to be removed
 static bool
 DriveInCar(CPed *ped)
 {
@@ -480,17 +508,108 @@ DriveInCar(CPed *ped)
 	CAnimBlendAssociation *driveByAssoc = GetDriveByAnim(ped);
 
 	if (HasToLookAhead(ped, driveByAssoc)) {
-		if (steerAngle == 0.0f || driveByAssoc) {
-			HoldSteeringWheelStraight(lDriveAssoc, rDriveAssoc);
-		} else {
-			TurnSteeringWheel(ped, steerAngle, lDriveAssoc, rDriveAssoc);
-		}
-
-		if (lbAssoc)
-			lbAssoc->blendDelta = -4.0f;
+		SteerInCar(ped, driveByAssoc, { steerAngle, lDriveAssoc, rDriveAssoc, lbAssoc });
 	} else {
 
 		LookBehindInCar(ped, lbAssoc);
+	}
+	return false;
+}
+
+static bool
+SufferHarm(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_ON_FIRE:
+			ped->BurnAndFlee();
+			break;
+		case PED_FALL:
+			ped->Fall();
+			break;
+		case PED_GETUP:
+			ped->SetGetUp();
+			break;
+		case PED_DIE:
+			ped->Die();
+			break;
+		default: break;
+	}
+	return false;
+}
+
+static bool
+TravelInVehicle(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_ENTER_CAR:
+		case PED_CARJACK:
+			break;
+		case PED_ENTER_TRAIN:
+			ped->EnterTrain();
+			break;
+		case PED_EXIT_TRAIN:
+			ped->ExitTrain();
+			break;
+		case PED_DRIVING:
+			return DriveInCar(ped);
+		default:
+			return SufferHarm(ped);
+	}
+	return false;
+}
+
+static bool
+GetAwayOrFight(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_FLEE_POS:
+			CPed::ms_vec2DFleePosition.x = ped->m_fleeFromPosX;
+			CPed::ms_vec2DFleePosition.y = ped->m_fleeFromPosY;
+			ped->Flee();
+			break;
+		case PED_FLEE_ENTITY:
+			ped->FleeFromEntity();
+			break;
+		case PED_ATTACK:
+			ped->Attack();
+			break;
+		case PED_FIGHT:
+			ped->Fight();
+			break;
+		case PED_AIM_GUN:
+			ped->AimAtEntity();
+			break;
+		case PED_HANDS_UP:
+			HoldHandsUp(ped);
+			break;
+		default:
+			return TravelInVehicle(ped);
+	}
+	return false;
+}
+
+static bool
+WalkToGoal(CPed *ped)
+{
+	switch (ped->m_nPedState) {
+		case PED_WANDER_RANGE:
+			ped->WanderRange();
+			ped->CheckAroundForPossibleCollisions();
+			break;
+		case PED_WANDER_PATH:
+			ped->WanderPath();
+			break;
+		case PED_FOLLOW_PATH:
+			ped->FollowPath();
+			break;
+		case PED_SEEK_CAR:
+			ped->SeekCar();
+			break;
+		case PED_SEEK_IN_BOAT:
+			ped->SeekBoatPosition();
+			break;
+		default:
+			return GetAwayOrFight(ped);
 	}
 	return false;
 }
@@ -506,75 +625,17 @@ ActInState(CPed *ped)
 		case PED_LOOK_HEADING:
 			ped->Look();
 			break;
-		case PED_WANDER_RANGE:
-			ped->WanderRange();
-			ped->CheckAroundForPossibleCollisions();
-			break;
-		case PED_WANDER_PATH:
-			ped->WanderPath();
-			break;
-		case PED_ENTER_CAR:
-		case PED_CARJACK:
-			break;
-		case PED_FLEE_POS:
-			CPed::ms_vec2DFleePosition.x = ped->m_fleeFromPosX;
-			CPed::ms_vec2DFleePosition.y = ped->m_fleeFromPosY;
-			ped->Flee();
-			break;
-		case PED_FLEE_ENTITY:
-			ped->FleeFromEntity();
-			break;
-		case PED_FOLLOW_PATH:
-			ped->FollowPath();
-			break;
 		case PED_PAUSE:
 			ped->Pause();
-			break;
-		case PED_ATTACK:
-			ped->Attack();
-			break;
-		case PED_FIGHT:
-			ped->Fight();
 			break;
 		case PED_CHAT:
 			ped->Chat();
 			break;
-		case PED_AIM_GUN:
-			ped->AimAtEntity();
-			break;
-		case PED_SEEK_CAR:
-			ped->SeekCar();
-			break;
-		case PED_SEEK_IN_BOAT:
-			ped->SeekBoatPosition();
-			break;
 		case PED_INVESTIGATE:
 			ped->InvestigateEvent();
 			break;
-		case PED_ON_FIRE:
-			ped->BurnAndFlee();
-			break;
-		case PED_FALL:
-			ped->Fall();
-			break;
-		case PED_GETUP:
-			ped->SetGetUp();
-			break;
-		case PED_ENTER_TRAIN:
-			ped->EnterTrain();
-			break;
-		case PED_EXIT_TRAIN:
-			ped->ExitTrain();
-			break;
-		case PED_DRIVING:
-			return DriveInCar(ped);
-		case PED_DIE:
-			ped->Die();
-			break;
-		case PED_HANDS_UP:
-			HoldHandsUp(ped);
-			break;
-		default: break;
+		default:
+			return WalkToGoal(ped);
 	}
 	return false;
 }
@@ -979,13 +1040,21 @@ IsOnOtherIsland(CPed *ped)
 	return ped->m_nZoneLevel > LEVEL_GENERIC && ped->m_nZoneLevel != CCollision::ms_collisionInMemory;
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsNoStuckPlayer(CPed *ped)
+{
+	return !ped->IsPlayer() || !ped->bIsStuck;
+}
+#endif
+
 static bool
 HasNoCollision(CPed *ped, CEntity *collidingEnt)
 {
 #ifndef VC_PED_PORTS
 	return !ped->bUsesCollision || ped->m_fDamageImpulse <= 0.0f || ped->m_nPedState == PED_DIE || !collidingEnt;
 #else
-	return !ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && (!ped->IsPlayer() || !ped->bIsStuck)) || ped->m_nPedState == PED_DIE;
+	return !ped->bUsesCollision || ((!collidingEnt || ped->m_fDamageImpulse <= 0.0f) && IsNoStuckPlayer(ped)) || ped->m_nPedState == PED_DIE;
 #endif
 }
 

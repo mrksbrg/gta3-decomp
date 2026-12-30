@@ -163,14 +163,27 @@ IsCruisingRandomly(CVehicle *vehicle)
 }
 
 static bool
-IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver)
+IsProofAgainstBlast(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver)
 {
 	switch (weaponType) {
-	case WEAPONTYPE_UNARMED:
-	case WEAPONTYPE_BASEBALLBAT:
-		if (vehicle->bMeleeProof)
+	case WEAPONTYPE_ROCKETLAUNCHER:
+	case WEAPONTYPE_MOLOTOV:
+	case WEAPONTYPE_GRENADE:
+	case WEAPONTYPE_EXPLOSION:
+		if (vehicle->bExplosionProof)
 			return true;
+		bFrightensDriver = true;
 		break;
+	default:
+		break;
+	}
+	return false;
+}
+
+static bool
+IsProofAgainstBullets(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver)
+{
+	switch (weaponType) {
 	case WEAPONTYPE_COLT45:
 	case WEAPONTYPE_UZI:
 	case WEAPONTYPE_SHOTGUN:
@@ -183,13 +196,20 @@ IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver
 			return true;
 		bFrightensDriver = true;
 		break;
-	case WEAPONTYPE_ROCKETLAUNCHER:
-	case WEAPONTYPE_MOLOTOV:
-	case WEAPONTYPE_GRENADE:
-	case WEAPONTYPE_EXPLOSION:
-		if (vehicle->bExplosionProof)
+	default:
+		return IsProofAgainstBlast(vehicle, weaponType, bFrightensDriver);
+	}
+	return false;
+}
+
+static bool
+IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver)
+{
+	switch (weaponType) {
+	case WEAPONTYPE_UNARMED:
+	case WEAPONTYPE_BASEBALLBAT:
+		if (vehicle->bMeleeProof)
 			return true;
-		bFrightensDriver = true;
 		break;
 	case WEAPONTYPE_FLAMETHROWER:
 		if (vehicle->bFireProof)
@@ -200,7 +220,7 @@ IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver
 			return true;
 		break;
 	default:
-		break;
+		return IsProofAgainstBullets(vehicle, weaponType, bFrightensDriver);
 	}
 	return false;
 }

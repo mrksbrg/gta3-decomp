@@ -1953,7 +1953,8 @@ struct CGeneral
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_the_real_faults(self):
         import replayed  # noqa: F401
-        for commit, why in (("dac5aef8", "another number of random calls"), ("9dd344b4", "in another order")):
+        for commit, why in (("dac5aef8", "another number of random calls"), ("9dd344b4", "in another order"),
+                            ("57c5b4969", "the code is another with a name for each call")):
             files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
             self.assertIn(why, drawn.problems(files, commit + "^", commit)[0])
 
@@ -4686,6 +4687,20 @@ class Step(unittest.TestCase):
         self.assertEqual(self.go("ok", calls=swapped)[0], 0, "identical code")
         self.assertEqual(self.go("ok", "it differs", windows=False, calls=swapped)[0], 0, "gate.py asks later")
 
+    def test_random_numbers_the_games_are_no_judge_of(self):
+        """Several random numbers in one expression: the compiled code shows the old order, or there is no commit."""
+        two = dict(random=[("x", 1, 2, "x")])
+        for recipe in ("E", "D", "G", "A"):
+            for kw in ({}, dict(args=["--defer-replay"]), dict(here=False)):
+                self.assertEqual(self.go("ok", "it differs", recipe=recipe, other=["another order"], **two, **kw)[0], 1)
+                self.assertIn("does not show the old order", self.said)
+                self.assertIn("another order", self.said)
+                self.assertEqual(self.go("ok", "it differs", recipe=recipe, **two, **kw)[0], 0)
+        self.assertEqual(self.go("ok", other=["another order"], **two)[0], 0, "identical code")
+        self.assertEqual(self.go("ok", "it differs", recipe="S", other=["another order"], **two)[0], 0, "callorder.py compares a split")
+        self.assertEqual(self.go("ok", "it differs", windows=False, **two)[0], 1)
+        self.assertIn("only a Windows computer sees their order", self.said)
+
     def test_other_switches(self):
         """A file that no longer compiles with a switch turned over: no commit, not even with identical code."""
         import step
@@ -6271,17 +6286,23 @@ class WholeCaseInARound(unittest.TestCase):
                 mock.patch.object(gate.callorder, "of_commits", lambda cs: []), mock.patch.object(gate.unset, "of_commit", lambda x: ""):
             return gate.check_texts("win", ["c" * 40])
 
-    def go(self, message, case="", back="", calls=((), ())):
+    def go(self, message, case="", back="", calls=((), ()), draws=()):
         import gate
         fail = lambda e: mock.MagicMock(side_effect=e)  # noqa: E731
         with mock.patch.object(gate, "known", lambda lane: {}), mock.patch.object(gate.identical, "message", lambda c: message), \
                 mock.patch.object(gate.guard, "git", lambda *a: "src/a.cpp"), mock.patch.object(gate.members, "of", lambda *a: []), \
                 mock.patch.object(gate.identical, "Compiler", mock.MagicMock()), mock.patch.object(gate.wrapped, "in_commit", lambda *a: ""), \
-                mock.patch.object(gate.drawn, "problems", lambda *a: []), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
+                mock.patch.object(gate.drawn, "problems", lambda *a: list(draws)), mock.patch.object(gate.callorder, "of_commit", lambda c: calls), \
                 mock.patch.multiple(gate, without_names=lambda c: None, on_both_sides=lambda c: None), mock.patch.object(gate.unset, "of_commit", lambda x: ""), \
                 mock.patch.object(gate.cases, "check", fail(gate.cases.Refused(case)) if case else lambda *a: "ok"), \
                 mock.patch.object(gate.putback, "check", fail(gate.identical.Refused(back)) if back else lambda *a: "ok"):
             return [w for _, w in gate.check_texts("win", ["c" * 40])]
+
+    def test_random_numbers_whose_order_is_not_shown(self):
+        for message in ("x\n\nRecipe: E\nReplay: pending, sensitive (random numbers)\n", "x\n\nRecipe: D\n"):
+            self.assertIn("several random numbers in one expression", self.go(message, draws=["F, line 3"])[0])
+            self.assertEqual([], self.go(message))
+        self.assertEqual([], self.go("x\n\nRecipe: E\nEvidence: identical code (MSVC)\n", draws=["F, line 3"]))
 
     def test_an_unset_variable_that_is_passed_on_is_refused_with_identical_code_too(self):
         import gate

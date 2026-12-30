@@ -131,8 +131,15 @@ FindStarIntensity(void)
 	return starintens;
 }
 
+struct tCloudColour
+{
+	int r;
+	int g;
+	int b;
+};
+
 static void
-RenderLowClouds(const RwV3d &campos, int r, int g, int b)
+RenderLowClouds(const RwV3d &campos, const tCloudColour &colour)
 {
 	int i;
 	RwV3d worldpos;
@@ -148,7 +155,7 @@ RenderLowClouds(const RwV3d &campos, int r, int g, int b)
 			worldpos.z = 40.0f + pos.z;
 			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
 				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(screenpos.x, screenpos.y, screenpos.z,
-					szx*320.0f, szy*40.0f, r, g, b, 255, 1.0f/screenpos.z, CClouds::ms_cameraRoll, 255);
+					szx*320.0f, szy*40.0f, colour.r, colour.g, colour.b, 255, 1.0f/screenpos.z, CClouds::ms_cameraRoll, 255);
 		}
 		CSprite::FlushSpriteBuffer();
 	}
@@ -217,7 +224,7 @@ RenderLowCloudsOfWeather(const RwV3d &campos)
 	int r = CTimeCycle::GetLowCloudsRed() * lowcloudintensity;
 	int g = CTimeCycle::GetLowCloudsGreen() * lowcloudintensity;
 	int b = CTimeCycle::GetLowCloudsBlue() * lowcloudintensity;
-	RenderLowClouds(campos, r, g, b);
+	RenderLowClouds(campos, { r, g, b });
 }
 
 static void
@@ -445,14 +452,21 @@ UpdateCameraRoll(void)
 		CClouds::ms_cameraRoll = -CClouds::ms_cameraRoll;
 }
 
+struct tSkyColour
+{
+	int16 red;
+	int16 green;
+	int16 blue;
+};
+
 static void
-DrawHorizonStripe(int16 topred, int16 topgreen, int16 topblue, int16 botred, int16 botgreen, int16 botblue)
+DrawHorizonStripe(const tSkyColour &top, const tSkyColour &bot)
 {
 	if(CClouds::ms_horizonZ > -SMALLSTRIPHEIGHT && CClouds::ms_horizonZ < SCREEN_HEIGHT){
 		// Same colour as fog
-		CClouds::ms_colourTop.r = (topred + 2 * botred) / 3;
-		CClouds::ms_colourTop.g = (topgreen + 2 * botgreen) / 3;
-		CClouds::ms_colourTop.b = (topblue + 2 * botblue) / 3;
+		CClouds::ms_colourTop.r = (top.red + 2 * bot.red) / 3;
+		CClouds::ms_colourTop.g = (top.green + 2 * bot.green) / 3;
+		CClouds::ms_colourTop.b = (top.blue + 2 * bot.blue) / 3;
 		CSprite2d::DrawRect(CRect(0, CClouds::ms_horizonZ, SCREEN_WIDTH, CClouds::ms_horizonZ+SMALLSTRIPHEIGHT),
 			CClouds::ms_colourTop, CClouds::ms_colourTop, CClouds::ms_colourTop, CClouds::ms_colourTop);
 	}
@@ -508,7 +522,7 @@ CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 		}
 
 		// draw the small stripe (whatever it's supposed to be)
-		DrawHorizonStripe(topred, topgreen, topblue, botred, botgreen, botblue);
+		DrawHorizonStripe({ topred, topgreen, topblue }, { botred, botgreen, botblue });
 
 		// Only top
 		if(topedge > 0.0f){

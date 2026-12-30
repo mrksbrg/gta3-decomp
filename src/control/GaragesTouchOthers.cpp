@@ -50,6 +50,19 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 	return false;
 }
 
+static bool
+IsPedTouchingGarage(CGarage *garage, CPed *pException, CPed *pPed)
+{
+	CColModel* pColModel = pException->GetColModel();
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pPed->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereTouching(garage, pos, radius))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
 {
 	uint32 i = CPools::GetPedPool()->GetSize();
@@ -59,13 +72,8 @@ bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
 			continue;
 		if (!IsEntityTouching3D(pPed))
 			continue;
-		CColModel* pColModel = pException->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pPed->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereTouching(this, pos, radius))
-				return true;
-		}
+		if (IsPedTouchingGarage(this, pException, pPed))
+			return true;
 	}
 	return false;
 }

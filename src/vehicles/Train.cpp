@@ -288,10 +288,17 @@ FindEndOfTrackSegment(CTrainNode *trackNodes, int16 numTrackNodes, float totalLe
 	return pos2;
 }
 
-static bool
-IsOutsideTrackSegment(float trackPosition, float pos1, float pos2)
+// A part of a track, from one position to another
+struct PartOfTrack
 {
-	return trackPosition < pos1 || trackPosition > pos2;
+	float start;
+	float end;
+};
+
+static bool
+IsOutsideTrackSegment(float trackPosition, const PartOfTrack &part)
+{
+	return trackPosition < part.start || trackPosition > part.end;
 }
 
 void
@@ -328,7 +335,7 @@ CTrain::ProcessControl(void)
 	int nextTrackNode = m_nCurTrackNode + 1;
 	pos1 = trackNodes[m_nCurTrackNode].t;
 	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNode);
-	while(IsOutsideTrackSegment(trackPositionRear, pos1, pos2)){
+	while(IsOutsideTrackSegment(trackPositionRear, { pos1, pos2 })){
 		m_nCurTrackNode = (m_nCurTrackNode+1) % numTrackNodes;
 		nextTrackNode = m_nCurTrackNode + 1;
 		pos1 = trackNodes[m_nCurTrackNode].t;
@@ -347,7 +354,7 @@ CTrain::ProcessControl(void)
 	int nextTrackNodeFront = curTrackNodeFront + 1;
 	pos1 = trackNodes[curTrackNodeFront].t;
 	pos2 = FindEndOfTrackSegment(trackNodes, numTrackNodes, totalLengthOfTrack, nextTrackNodeFront);
-	while(IsOutsideTrackSegment(trackPositionFront, pos1, pos2)){
+	while(IsOutsideTrackSegment(trackPositionFront, { pos1, pos2 })){
 		curTrackNodeFront = (curTrackNodeFront+1) % numTrackNodes;
 		nextTrackNodeFront = curTrackNodeFront + 1;
 		pos1 = trackNodes[curTrackNodeFront].t;
@@ -497,9 +504,9 @@ WrapAtStartOfTrack(float &preDist)
 }
 
 static bool
-IsEngineBetween(int engine, float start, float end)
+IsEngineBetween(int engine, const PartOfTrack &part)
 {
-	return EngineTrackPosition[engine] > start && EngineTrackPosition[engine] < end;
+	return EngineTrackPosition[engine] > part.start && EngineTrackPosition[engine] < part.end;
 }
 
 static void
@@ -514,25 +521,32 @@ WrapBehindStation(float &postDist)
 #endif
 }
 
-static bool
-AnnounceTrain(int i, int j)
+// A station of the elevated railway, and a train that comes to it
+struct TrainAtStation
 {
-	if (!bTrainArrivalAnnounced[i]) {
-		float preDist = StationDist[i] - 100.0f;
+	int station;
+	int train;
+};
+
+static bool
+AnnounceTrain(const TrainAtStation &which)
+{
+	if (!bTrainArrivalAnnounced[which.station]) {
+		float preDist = StationDist[which.station] - 100.0f;
 		WrapAtStartOfTrack(preDist);
-		if (IsEngineBetween(j, preDist, StationDist[i])) {
-			bTrainArrivalAnnounced[i] = true;
-			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
+		if (IsEngineBetween(which.train, { preDist, StationDist[which.station] })) {
+			bTrainArrivalAnnounced[which.station] = true;
+			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, which.station);
 			return true;
 		}
 		return false;
 	}
 
-	float postDist = StationDist[i] + 10.0f;
+	float postDist = StationDist[which.station] + 10.0f;
 	WrapBehindStation(postDist);
-	if (IsEngineBetween(j, StationDist[i], postDist)) {
-		bTrainArrivalAnnounced[i] = false;
-		PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
+	if (IsEngineBetween(which.train, { StationDist[which.station], postDist })) {
+		bTrainArrivalAnnounced[which.station] = false;
+		PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, which.station);
 		return true;
 	}
 	return false;
@@ -543,7 +557,7 @@ ProcessTrainAnnouncements(void)
 {
 	for (int i = 0; i < ARRAY_SIZE(StationDist); i++) {
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
-			if (AnnounceTrain(i, j))
+			if (AnnounceTrain({ i, j }))
 				break;
 		}
 	}

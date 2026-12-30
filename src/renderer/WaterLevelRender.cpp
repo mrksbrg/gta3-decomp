@@ -366,7 +366,53 @@ CWaterLevel::FindHeightOfHugeSector(int32 x, int32 y, float &fZ)
 }
 
 void
-CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, float fHugeSectorMaxRenderDistSqr, RwRGBA const &color)
+CWaterLevel::RenderLargeSector(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color)
+{
+	float fLargeX = WATER_FROM_LARGE_SECTOR_X(sector.x);
+	float fLargeY = WATER_FROM_LARGE_SECTOR_Y(sector.y);
+
+	CVector2D vecLargeSectorCentre
+	(
+		fLargeX + LARGE_SECTOR_SIZE/2,
+		fLargeY + LARGE_SECTOR_SIZE/2
+	);
+	
+	float fLargeSectorDistToCamSqr = (camPos - vecLargeSectorCentre).MagnitudeSqr();
+	
+	if ( !(fLargeSectorDistToCamSqr < distances.fHugeSectorMaxRenderDistSqr) )
+		return;
+
+	if ( !TheCamera.IsSphereVisible(CVector(vecLargeSectorCentre.x, vecLargeSectorCentre.y, 0.0f), SectorRadius(LARGE_SECTOR_SIZE)) ) //90.879997f,
+		return;
+
+	// Render four small(32x32) sectors, or one large(64x64).
+
+	//														
+	//	       [N]
+	//	    ---------
+	//	    |0x1|1x1|
+	//	[W] --------- [E]
+	//	    |0x0|1x0|
+	//	    ---------
+	//	       [S]
+	//	
+
+	if ( fLargeSectorDistToCamSqr < SQR(176.0f) )
+	{						
+		RenderSmallSectors(sector, camPos, distances.fWavySectorMaxRenderDistSqr, color);
+	}
+	else
+	{
+		float fZ;
+                                        
+		fZ = ms_aWaterZs[ aWaterBlockList[sector.x][sector.y] ];
+                                        
+		RenderOneFlatLargeWaterPoly(fLargeX, fLargeY, fZ, color);
+	}
+}
+
+void
+CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color)
 {
 	for ( int32 x2 = 2*sector.x; x2 <= 2*sector.x+1; x2++ )
 	{
@@ -375,47 +421,7 @@ CWaterLevel::RenderLargeSectors(const CSectorNumber &sector, const CVector2D &ca
 			if ( !(aWaterBlockList[x2][y2] >= 0) )
 				continue;
 
-			float fLargeX = WATER_FROM_LARGE_SECTOR_X(x2);
-			float fLargeY = WATER_FROM_LARGE_SECTOR_Y(y2);
-		
-			CVector2D vecLargeSectorCentre
-			(
-				fLargeX + LARGE_SECTOR_SIZE/2,
-				fLargeY + LARGE_SECTOR_SIZE/2
-			);
-			
-			float fLargeSectorDistToCamSqr = (camPos - vecLargeSectorCentre).MagnitudeSqr();
-			
-			if ( !(fLargeSectorDistToCamSqr < fHugeSectorMaxRenderDistSqr) )
-				continue;
-
-			if ( !TheCamera.IsSphereVisible(CVector(vecLargeSectorCentre.x, vecLargeSectorCentre.y, 0.0f), SectorRadius(LARGE_SECTOR_SIZE)) ) //90.879997f,
-				continue;
-
-			// Render four small(32x32) sectors, or one large(64x64).
-
-			//														
-			//	       [N]
-			//	    ---------
-			//	    |0x1|1x1|
-			//	[W] --------- [E]
-			//	    |0x0|1x0|
-			//	    ---------
-			//	       [S]
-			//	
-
-			if ( fLargeSectorDistToCamSqr < SQR(176.0f) )
-			{						
-				RenderSmallSectors({ x2, y2 }, camPos, fWavySectorMaxRenderDistSqr, color);
-			}
-			else
-			{
-				float fZ;
-                                                
-				fZ = ms_aWaterZs[ aWaterBlockList[x2][y2] ];
-                                                
-				RenderOneFlatLargeWaterPoly(fLargeX, fLargeY, fZ, color);
-			}
+			RenderLargeSector({ x2, y2 }, camPos, distances, color);
 		}	//	for ( int32 y2 = 2*sector.y; y2 <= 2*sector.y+1; y2++ )
 	}	//	for ( int32 x2 = 2*sector.x; x2 <= 2*sector.x+1; x2++ )
 }
@@ -520,7 +526,7 @@ CWaterLevel::RenderWater()
 			}
 			else
 			{
-				RenderLargeSectors({ x, y }, camPos, fWavySectorMaxRenderDistSqr, fHugeSectorMaxRenderDistSqr, color);
+				RenderLargeSectors({ x, y }, camPos, { fWavySectorMaxRenderDistSqr, fHugeSectorMaxRenderDistSqr }, color);
 				//
 				
 			}

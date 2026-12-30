@@ -277,3 +277,44 @@ lap1-271,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,ec7e772b
 lap1-272,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:55,9480dade78,6.99,0,2026-12-29 08:55,bbe5d64faf,6.99,undone
 lap1-273,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:58,ac79f87350,6.99,0,2026-12-29 08:59,52e1487aca,6.99,undone
 lap1-274,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 09:06,651c14e61c,8.63,3,2026-12-29 09:11,887dbf06c1,8.67,kept
+lap1-275,src/peds/EmergencyPedMedic.cpp,function CEmergencyPed::MedicAI,2026-12-30 10:28,f205c0454c,9.63,2,2026-12-30 10:29,a9eb102d16,10.0,kept
+lap1-276,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-30 10:32,5b35eebf22,9.34,2,2026-12-30 10:35,84a37986da,10.0,kept
+lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276e8457,9.38,3,2026-12-30 10:38,5ca60e31a0,9.38,undone
+lap1-278,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:41,c2419d03fe,9.38,4,2026-12-30 10:43,b5b833bac6,10.0,kept
+lap1-279,src/peds/PedObjective.cpp,function CPed::ProcessObjective,2026-12-30 10:46,375953df67,8.77,2,2026-12-30 10:48,0005923351,9.09,kept
+lap1-280,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:49,9358141b11,9.68,1,2026-12-30 10:52,186ec2d716,9.68,undone
+lap1-281,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:54,5ad88d0f72,7.68,0,2026-12-30 10:54,657d702ac3,7.68,undone
+lap1-282,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:55,34536b57f2,9.68,3,2026-12-30 10:57,1239018101,10.0,kept
+lap1-283,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:58,59cf7cd337,7.68,0,2026-12-30 10:58,5f4f27f209,7.68,undone
+lap1-284,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 10:59,560ce3336f,6.59,1,2026-12-30 11:01,5805631884,6.59,undone
+lap1-285,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 11:01,efb5357bea,7.68,0,2026-12-30 11:02,90a1c1ff86,7.68,undone
+lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,2,2026-12-30 11:12,adc99b7200,7.57,kept
+lap1-287,src/core/FrontendButtons.cpp,function DragSlider,2026-12-30 11:14,80b8d0b370,8.01,1,2026-12-30 11:15,eeb2d416da,8.01,undone
+lap1-288,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 11:19,5cf4fe5882,7.32,3,2026-12-30 11:24,51c1fba568,7.82,kept
+lap1-289,src/core/FrontendInput.cpp,smell Complex Method,2026-12-30 11:25,f14ba19fe6,8.81,3,2026-12-30 11:28,0e7b7666f8,8.81,undone
+lap1-290,src/peds/PedIK.cpp,smell Primitive Obsession,2026-12-30 11:29,dd5ba98056,9.68,3,2026-12-30 11:42,6af0287745,9.68,undone
+lap1-291,src/vehicles/Train.cpp,smell Primitive Obsession,2026-12-30 11:43,823b9f61b3,9.68,3,2026-12-30 11:50,54711b2cd9,10.0,kept
+lap1-292,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 11:51,86b9bc9004,9.68,2,2026-12-30 11:59,b42dcc848e,9.68,undone
+lap1-293,src/vehicles/HeliCatalina.cpp,smell Complex Method,2026-12-30 12:04,b98dfc219e,9.6,2,2026-12-30 12:07,a8c9cfdc34,10.0,kept
+lap1-294,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 12:14,039a665819,6.59,0,2026-12-30 12:16,0dccd62af3,6.59,undone
+lap1-295,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 12:17,f7b7b8a49c,9.68,1,2026-12-30 12:18,6fad2ec211,9.68,undone
+lap1-296,src/collision/CollisionLineBox.cpp,smell Bumpy Road Ahead,2026-12-30 12:19,7e89771072,8.72,0,2026-12-30 12:20,2bde8bde9b,8.72,undone
+lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,0,2026-12-30 12:26,16405bdd99,8.91,undone
+lap1-298,src/vehicles/HandlingMgr.cpp,smell Complex Method,2026-12-30 12:27,792adfdab0,8.81,4,2026-12-30 12:29,a14a76ddcc,9.68,kept
+lap1-299,src/peds/PedObjectiveTarget.cpp,smell Complex Method,2026-12-30 12:30,3d3e5f4688,9.39,5,2026-12-30 12:32,28b6a5a15b,10.0,kept
+lap1-300,src/peds/PedCar.cpp,smell Overall Code Complexity,2026-12-30 12:33,a9b6293bf0,8.81,6,2026-12-30 12:35,cbb33c2bfc,9.38,kept
+lap1-301,src/core/FrontendButtons.cpp,smell Overall Code Complexity,2026-12-30 12:36,30b9d8a89f,8.01,5,2026-12-30 12:38,3dc8e2f4ed,8.52,kept
+lap1-302,src/peds/PedThreats.cpp,smell Overall Code Complexity,2026-12-30 12:39,63c968fc1b,7.57,6,2026-12-30 12:42,1a71e8ddcc,8.08,kept
+lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-12-30 12:44,b6dd58ac49,9.36,5,2026-12-30 12:49,089b6d0da1,9.68,kept
+lap1-304,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 12:50,5a3d523f5c,7.82,1,2026-12-30 12:53,156e3e647f,7.82,undone
+lap1-305,src/core/FrontendInput.cpp,smell Overall Code Complexity,2026-12-30 12:56,3c5580489f,8.81,8,2026-12-30 13:04,166043de24,9.38,kept
+lap1-306,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 13:05,c758d4e436,7.82,6,2026-12-30 13:09,6e30642f76,8.87,kept
+lap1-307,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:15,35a13c6173,8.52,2,2026-12-30 13:18,c2a409bb56,8.7,kept
+lap1-308,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:19,5935fc2039,8.7,0,2026-12-30 13:19,5c844ab913,8.7,undone
+lap1-309,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:20,92c642fa4a,8.25,0,2026-12-30 13:21,045a3fc10f,8.25,undone
+lap1-310,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:22,8c554ecaf2,8.25,0,2026-12-30 13:24,009e7023d1,8.25,undone
+lap1-311,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 13:47,42da1286c7,7.69,4,2026-12-30 13:54,2b86ee6b39,7.8,kept
+lap1-312,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 13:55,1653b5fd6e,7.8,7,2026-12-30 14:02,0f878262c5,8.51,kept
+lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2026-12-30 14:02,db4354d7ef,8.9,3,2026-12-30 14:06,af9a6065bd,9.53,kept
+lap1-314,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 14:07,3340b9d829,8.51,2,2026-12-30 14:09,37c5924e6f,8.76,kept
+lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,6,2026-12-30 14:25,a792c4258f,8.54,undone

@@ -151,6 +151,12 @@ RestoreUnsavedSettings(CMenuManager *menu)
 	}
 }
 
+static bool
+IsOnPageWithList(CMenuManager *menu)
+{
+	return (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) || (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS);
+}
+
 void
 CMenuManager::ThingsToDoBeforeGoingBack()
 {
@@ -160,7 +166,7 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 		CPlayerSkin::EndFrontendSkinEdit();
 	}
 
-	if ((m_nCurrScreen == MENUPAGE_SKIN_SELECT) || (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS)) {
+	if (IsOnPageWithList(this)) {
 		m_nTotalListRow = 0;
 	}
 
@@ -183,6 +189,14 @@ CMenuManager::ThingsToDoBeforeGoingBack()
 #endif
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static int
+GetFirstPage(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded ? MENUPAGE_PAUSE_MENU : MENUPAGE_START_MENU;
+}
+#endif
+
 int8
 CMenuManager::GetPreviousPageOption()
 {
@@ -194,7 +208,7 @@ CMenuManager::GetPreviousPageOption()
 	if (prevPage == -1) // Game also does same
 		return 0;
 
-	prevPage = prevPage == MENUPAGE_NONE ? (!m_bGameNotLoaded ? MENUPAGE_PAUSE_MENU : MENUPAGE_START_MENU) : prevPage;
+	prevPage = prevPage == MENUPAGE_NONE ? GetFirstPage(this) : prevPage;
 
 	for (int i = 0; i < NUM_MENUROWS; i++) {
 		if (aScreens[prevPage].m_aEntries[i].m_Action >= MENUACTION_NOTHING) { // CFO check
@@ -415,10 +429,16 @@ PlaySoundOfMenuChange(CMenuManager *menu)
 	}
 }
 
+static bool
+CanLeavePauseMenu(CMenuManager *menu)
+{
+	return !menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged;
+}
+
 static void
 LeavePauseMenu(CMenuManager *menu)
 {
-	if (!menu->m_bGameNotLoaded && !menu->m_bMenuStateChanged) {
+	if (CanLeavePauseMenu(menu)) {
 		if (menu->m_PrefsVsyncDisp != menu->m_PrefsVsync) {
 			menu->m_PrefsVsync = menu->m_PrefsVsyncDisp;
 		}
@@ -426,12 +446,18 @@ LeavePauseMenu(CMenuManager *menu)
 	}
 }
 
+static bool
+IsUsableSaveSlot(int slot)
+{
+	return Slots[slot + 1] != SLOT_EMPTY && Slots[slot + 1] != SLOT_CORRUPTED;
+}
+
 void
 CMenuManager::OpenSaveSlot(int saveSlot)
 {
 	if (saveSlot >= 2 && saveSlot <= 9) {
 		m_nCurrSaveSlot = saveSlot - 2;
-		if (Slots[m_nCurrSaveSlot + 1] != SLOT_EMPTY && Slots[m_nCurrSaveSlot + 1] != SLOT_CORRUPTED) {
+		if (IsUsableSaveSlot(m_nCurrSaveSlot)) {
 			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
 		}
 	}
@@ -463,10 +489,16 @@ IsConfirmJustReleased(void)
 	return CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp();
 }
 
+static bool
+IsMouseOnRadio(CMenuManager *menu)
+{
+	return menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9;
+}
+
 static void
 PressOption(CMenuManager *menu, bool &optionSelected)
 {
-	if (menu->m_nHoverOption >= HOVEROPTION_RADIO_0 && menu->m_nHoverOption <= HOVEROPTION_RADIO_9) {
+	if (IsMouseOnRadio(menu)) {
 		SelectRadioUnderMouse(menu);
 	} else if (menu->m_nHoverOption == HOVEROPTION_RANDOM_ITEM
 		&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action != MENUACTION_RESUME) {
@@ -490,6 +522,23 @@ ClickOption(CMenuManager *menu, bool &optionSelected)
 }
 
 static void
+DragSliderDown(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_DECREASE_BRIGHTNESS:
+		case HOVEROPTION_DECREASE_DRAWDIST:
+		case HOVEROPTION_DECREASE_MUSICVOLUME:
+		case HOVEROPTION_DECREASE_SFXVOLUME:
+		case HOVEROPTION_DECREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_DECREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(-1);
+			break;
+	}
+}
+
+static void
 DragSlider(CMenuManager *menu)
 {
 	switch (menu->m_nHoverOption) {
@@ -503,15 +552,8 @@ DragSlider(CMenuManager *menu)
 #endif
 			menu->CheckSliderMovement(1);
 			break;
-		case HOVEROPTION_DECREASE_BRIGHTNESS:
-		case HOVEROPTION_DECREASE_DRAWDIST:
-		case HOVEROPTION_DECREASE_MUSICVOLUME:
-		case HOVEROPTION_DECREASE_SFXVOLUME:
-		case HOVEROPTION_DECREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		case HOVEROPTION_DECREASE_CFO_SLIDER:
-#endif
-			menu->CheckSliderMovement(-1);
+		default:
+			DragSliderDown(menu);
 			break;
 	}
 }
@@ -582,6 +624,12 @@ ConfirmOption(CMenuManager *menu, bool &optionSelected)
 	}
 }
 
+static bool
+IsTextPageLeft(void)
+{
+	return CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp();
+}
+
 static void
 LeaveMenuPage(CMenuManager *menu, bool &goBack)
 {
@@ -589,7 +637,7 @@ LeaveMenuPage(CMenuManager *menu, bool &goBack)
 		return;
 
 	if (isPlainTextScreen(menu->m_nCurrScreen)) {
-		if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
+		if (IsTextPageLeft()) {
 			goBack = true;
 		}
 	} else if (IsMenuLeft(menu->m_nCurrScreen)) {
@@ -687,12 +735,20 @@ IsNextTabPressed(void)
 }
 #endif
 
+#ifdef PS2_LIKE_MENU
+static bool
+IsBackAtTabs(int screen)
+{
+	return !bottomBarActive &&
+		(screen == MENUPAGE_NONE || screen == MENUPAGE_OPTIONS);
+}
+#endif
+
 void
 CMenuManager::ReturnToScreen(int oldScreen, int oldOption)
 {
 #ifdef PS2_LIKE_MENU
-	if (!bottomBarActive &&
-		(oldScreen == MENUPAGE_NONE || oldScreen == MENUPAGE_OPTIONS)) {
+	if (IsBackAtTabs(oldScreen)) {
 		bottomBarActive = true;
 	} else
 #endif
@@ -770,6 +826,55 @@ GoBackToPreviousPage(CMenuManager *menu)
 	return false;
 }
 
+static bool
+ChooseOption(CMenuManager *menu, bool &goBack, bool &assumeIncrease)
+{
+	int option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action;
+	PlaySoundOfOption(menu, option);
+	if (SelectOptionOfScreen(menu, option, goBack, assumeIncrease))
+		return true;
+	menu->ProcessOnOffMenuOptions();
+	return false;
+}
+
+static bool
+IsNothingDone(bool goUp, bool goDown, bool optionSelected)
+{
+	return !goDown && !goUp && !optionSelected;
+}
+
+static void
+MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	MoveDown(menu, goDown);
+	if (goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+		MoveUp(menu);
+	}
+
+	// Hide back button
+#ifdef PS2_LIKE_MENU
+	if ((goUp || goDown) && IsOnHiddenBackButton(menu))
+		menu->m_nCurrOption = GetOptionAfterHiddenBackButton(menu, goUp);
+#endif
+}
+
+static void
+ChooseOrGoBack(CMenuManager *menu, bool &optionSelected, bool &goBack, bool &assumeIncrease)
+{
+	if (optionSelected && ChooseOption(menu, goBack, assumeIncrease))
+		return;
+
+	if (goBack && GoBackToPreviousPage(menu))
+		return;
+
+#ifdef PS2_LIKE_MENU
+	if (bottomBarActive)
+		return;
+#endif
+
+	ChangeOptionWithKeys(menu, assumeIncrease);
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -802,7 +907,7 @@ CMenuManager::ProcessButtonPresses(void)
 	// Centralized enter/back (except some conditions)
 	ConfirmOption(this, optionSelected);
 
-	if (!goDown && !goUp && !optionSelected) {
+	if (IsNothingDone(goUp, goDown, optionSelected)) {
 		LeaveMenuPage(this, goBack);
 	}
 
@@ -846,35 +951,9 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 
 	int prevOption = m_nCurrOption;
-	MoveDown(this, goDown);
-	if (goUp && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		MoveUp(this);
-	}
+	MoveUpOrDown(this, goUp, goDown);
 
-	// Hide back button
-#ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && IsOnHiddenBackButton(this))
-		m_nCurrOption = GetOptionAfterHiddenBackButton(this, goUp);
-#endif
-
-	if (optionSelected) {
-		int option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
-		PlaySoundOfOption(this, option);
-
-		if (SelectOptionOfScreen(this, option, goBack, assumeIncrease))
-			return;
-		ProcessOnOffMenuOptions();
-	}
-
-	if (goBack && GoBackToPreviousPage(this))
-		return;
-
-#ifdef PS2_LIKE_MENU
-	if (bottomBarActive)
-		return;
-#endif
-
-	ChangeOptionWithKeys(this, assumeIncrease);
+	ChooseOrGoBack(this, optionSelected, goBack, assumeIncrease);
 }
 
 #undef GetBackJustUp

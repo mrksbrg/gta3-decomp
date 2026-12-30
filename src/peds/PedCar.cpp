@@ -72,22 +72,34 @@ MustPullSomebodyOut(CPed *ped, CVehicle *veh)
 		IsSeatAtDoorTaken(veh, ped->m_vehDoor);
 }
 
+static bool
+IsAtWrongDoorToDrive(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && ped->m_vehDoor != CAR_DOOR_LF;
+}
+
 static void
 EnterOrJackCar(CPed *ped, CVehicle *veh)
 {
 	if (MustPullSomebodyOut(ped, veh)) {
 		ped->SetCarJack(veh);
-		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && ped->m_vehDoor != CAR_DOOR_LF)
+		if (IsAtWrongDoorToDrive(ped))
 			veh->pDriver->bFleeAfterExitingCar = true;
 	} else {
 		ped->SetEnterCar(veh, ped->m_vehDoor);
 	}
 }
 
+static bool
+IsFrontPassengerInWay(CPed *ped, CVehicle *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0];
+}
+
 static void
 EnterAbandonedCar(CPed *ped, CVehicle *veh)
 {
-	if (ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]) {
+	if (IsFrontPassengerInWay(ped, veh)) {
 		if (veh->pPassengers[0]->bDontDragMeOutCar) {
 			if (ped->IsPlayer())
 				ped->SetEnterCar(veh, ped->m_vehDoor);
@@ -113,10 +125,16 @@ GiveUpSeekingCar(CPed *ped, CVehicle *veh)
 	CCarCtrl::RemoveFromInterestingVehicleList(veh);
 }
 
+static bool
+HasDoorAsPassenger(CPed *ped)
+{
+	return ped->m_vehDoor && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 static void
 FindDoorToOpen(CPed *ped, CVehicle *veh, CVector &dest)
 {
-	if (ped->m_vehDoor && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+	if (HasDoorAsPassenger(ped)) {
 		if (ped->IsRoomToBeCarJacked()) {
 			dest = ped->GetPositionToOpenCarDoor(veh, ped->m_vehDoor);
 		} else if (ped->m_nPedType == PEDTYPE_COP) {
@@ -148,6 +166,14 @@ IsAtHeightOf(const CVector &pos, const CVector &dest)
 	return 1.5f + pos.z > dest.z && pos.z - 0.5f < dest.z;
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsCarDriving(CVehicle *veh)
+{
+	return Abs(veh->m_vecMoveSpeed.x) > 0.01f || Abs(veh->m_vecMoveSpeed.y) > 0.01f;
+}
+#endif
+
 static void
 SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
 {
@@ -156,7 +182,7 @@ SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
 		ped->SetMoveState(PEDMOVE_RUN);
 #else
 	if (ped->bIsRunning ||
-		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && (Abs(vehToSeek->m_vecMoveSpeed.x) > 0.01f || Abs(vehToSeek->m_vecMoveSpeed.y) > 0.01f))
+		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && IsCarDriving(vehToSeek))
 		ped->SetMoveState(PEDMOVE_RUN);
 #endif
 	else if (distToDestSqr < sq(2.0f))
@@ -348,6 +374,18 @@ IsBetterThanOwnCar(CPed *ped, CVehicle *veh, int bestPriceYet)
 	return veh != ped->m_pMyVehicle && bestPriceYet < veh->pHandling->nMonetaryValue;
 }
 
+static bool
+IsTooBusyToLookAtCars(CPed *ped)
+{
+	return !ped->IsPedInControl() && ped->m_nPedState != PED_DRIVING;
+}
+
+static bool
+IsGoodCarFound(int16 numVehicles, int bestPrice)
+{
+	return numVehicles > 0 && bestPrice > 40000;
+}
+
 void
 CPed::LookForSexyCars(void)
 {
@@ -357,7 +395,7 @@ CPed::LookForSexyCars(void)
 	int bestPriceYet = 0;
 	int16 lastVehicle;
 
-	if (!IsPedInControl() && m_nPedState != PED_DRIVING)
+	if (IsTooBusyToLookAtCars(this))
 		return;
 
 	if (m_lookTimer < CTimer::GetTimeInMilliseconds()) {
@@ -370,7 +408,7 @@ CPed::LookForSexyCars(void)
 				bestPriceYet = veh->pHandling->nMonetaryValue;
 			}
 		}
-		if (lastVehicle > 0 && bestPriceYet > 40000)
+		if (IsGoodCarFound(lastVehicle, bestPriceYet))
 			SetLookFlag(vehicles[foundVehId], false);
 
 		m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;

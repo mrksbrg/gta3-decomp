@@ -197,6 +197,33 @@ WorkInAmbulance(CEmergencyPed *medic, float &distToEmergency)
 	}
 }
 
+static void
+TreatPatient(CEmergencyPed *medic, CVector &headPos, CVector &midPos)
+{
+	switch (medic->m_nEmergencyPedState) {
+		case EMERGENCY_PED_START_CPR:
+			BeginCPR(medic);
+			break;
+		case EMERGENCY_PED_FACE_TO_PATIENT:
+			medic->FaceToPatient(headPos, midPos);
+			break;
+		case EMERGENCY_PED_PERFORM_CPR:
+			medic->PerformCPR(headPos, midPos);
+			break;
+		case EMERGENCY_PED_STOP_CPR:
+			medic->m_nEmergencyPedState = EMERGENCY_PED_STOP;
+			medic->bIsDucking = true;
+			break;
+		case EMERGENCY_PED_STAND_STILL:
+			StandByPatient(medic);
+			break;
+		case EMERGENCY_PED_STOP:
+			EndOperation(medic);
+			break;
+		default: break;
+	}
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -210,34 +237,18 @@ CEmergencyPed::MedicAI(void)
 
 	CVector headPos, midPos;
 	CAccident *nearestAccident;
-	if (IsPedInControl()) {
-		switch (m_nEmergencyPedState) {
-			case EMERGENCY_PED_READY:
-				LookForAccident(nearestAccident, distToEmergency, headPos, midPos);
-				break;
-			case EMERGENCY_PED_DETERMINE_NEXT_STATE:
-				DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
-				break;
-			case EMERGENCY_PED_START_CPR:
-				BeginCPR(this);
-				break;
-			case EMERGENCY_PED_FACE_TO_PATIENT:
-				FaceToPatient(headPos, midPos);
-				break;
-			case EMERGENCY_PED_PERFORM_CPR:
-				PerformCPR(headPos, midPos);
-				break;
-			case EMERGENCY_PED_STOP_CPR:
-				m_nEmergencyPedState = EMERGENCY_PED_STOP;
-				bIsDucking = true;
-				break;
-			case EMERGENCY_PED_STAND_STILL:
-				StandByPatient(this);
-				break;
-			case EMERGENCY_PED_STOP:
-				EndOperation(this);
-				break;
-			default: break;
-		}
+	if (!IsPedInControl())
+		return;
+
+	switch (m_nEmergencyPedState) {
+		case EMERGENCY_PED_READY:
+			LookForAccident(nearestAccident, distToEmergency, headPos, midPos);
+			break;
+		case EMERGENCY_PED_DETERMINE_NEXT_STATE:
+			DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
+			break;
+		default:
+			TreatPatient(this, headPos, midPos);
+			break;
 	}
 }

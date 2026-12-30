@@ -74,6 +74,63 @@ UpdateDoorsOfNewGarage(uint8 type, CGarage *pGarage)
 		pGarage->UpdateDoorsHeight();
 }
 
+struct tFirstState
+{
+	uint8 type;
+	uint8 state;
+	float doorPos;
+};
+
+static const tFirstState aFirstStates[] = {
+	{ GARAGE_MISSION, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_COLLECTORSITEMS, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_COLLECTSPECIFICCARS, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_COLLECTCARS_1, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_COLLECTCARS_2, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_COLLECTCARS_3, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_FORCARTOCOMEOUTOF, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_60SECONDS, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_MISSION_KEEPCAR, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_FOR_SCRIPT_TO_OPEN, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_HIDEOUT_ONE, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_HIDEOUT_TWO, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_HIDEOUT_THREE, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_MISSION_KEEPCAR_REMAINCLOSED, GS_FULLYCLOSED, 0.0f },
+	{ GARAGE_CRUSHER, GS_OPENED, HALFPI },
+};
+
+static void
+SetFirstStateOfUsualGarage(CGarage *pGarage, uint8 type)
+{
+	for (const tFirstState &row : aFirstStates)
+		if (row.type == type) {
+			pGarage->m_eGarageState = row.state;
+			pGarage->m_fDoorPos = row.doorPos;
+			return;
+		}
+
+	assert(false);
+}
+
+static void
+SetFirstState(CGarage *pGarage, uint8 type)
+{
+	switch (type) {
+	case GARAGE_BOMBSHOP1:
+	case GARAGE_BOMBSHOP2:
+	case GARAGE_BOMBSHOP3:
+	case GARAGE_RESPRAY:
+		pGarage->m_eGarageState = GS_OPENED;
+		pGarage->m_fDoorPos = pGarage->m_fDoorHeight;
+		break;
+	default:
+		SetFirstStateOfUsualGarage(pGarage, type);
+		break;
+	}
+}
+
 int16 CGarages::AddOne(CVector p1, CVector p2, uint8 type, int32 targetId)
 {
 	if (NumGarages >= NUM_GARAGES) {
@@ -107,40 +164,7 @@ int16 CGarages::AddOne(CVector p1, CVector p2, uint8 type, int32 targetId)
 	pGarage->m_bCollectedCarsState = 0;
 	pGarage->m_bDeactivated = false;
 	pGarage->m_bResprayHappened = false;
-	switch (type) {
-	case GARAGE_MISSION:
-	case GARAGE_COLLECTORSITEMS:
-	case GARAGE_COLLECTSPECIFICCARS:
-	case GARAGE_COLLECTCARS_1:
-	case GARAGE_COLLECTCARS_2:
-	case GARAGE_COLLECTCARS_3:
-	case GARAGE_FORCARTOCOMEOUTOF:
-	case GARAGE_60SECONDS:
-	case GARAGE_MISSION_KEEPCAR:
-	case GARAGE_FOR_SCRIPT_TO_OPEN:
-	case GARAGE_HIDEOUT_ONE:
-	case GARAGE_HIDEOUT_TWO:
-	case GARAGE_HIDEOUT_THREE:
-	case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
-	case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
-	case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
-		pGarage->m_eGarageState = GS_FULLYCLOSED;
-		pGarage->m_fDoorPos = 0.0f;
-		break;
-	case GARAGE_BOMBSHOP1:
-	case GARAGE_BOMBSHOP2:
-	case GARAGE_BOMBSHOP3:
-	case GARAGE_RESPRAY:
-		pGarage->m_eGarageState = GS_OPENED;
-		pGarage->m_fDoorPos = pGarage->m_fDoorHeight;
-		break;
-	case GARAGE_CRUSHER:
-		pGarage->m_eGarageState = GS_OPENED;
-		pGarage->m_fDoorPos = HALFPI;
-		break;
-	default:
-		assert(false);
-	}
+	SetFirstState(pGarage, type);
 	UpdateDoorsOfNewGarage(type, pGarage);
 	return NumGarages++;
 }

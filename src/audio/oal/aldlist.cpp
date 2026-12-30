@@ -214,17 +214,17 @@ int ALDeviceList::GetDefaultDevice()
  * Deselects devices which don't have the specified minimum version
  */
 static bool
-IsOlderVersion(int dMajor, int dMinor, int major, int minor)
+IsOlderVersion(const ALVersion &device, const ALVersion &wanted)
 {
-	return (dMajor < major) || ((dMajor == major) && (dMinor < minor));
+	return (device.major < wanted.major) || ((device.major == wanted.major) && (device.minor < wanted.minor));
 }
 
-void ALDeviceList::FilterDevicesMinVer(int major, int minor)
+void ALDeviceList::FilterDevicesMinVer(const ALVersion &version)
 {
 	int dMajor, dMinor;
 	for (unsigned int i = 0; i < nNumOfDevices; i++) {
 		GetDeviceVersion(i, &dMajor, &dMinor);
-		if (IsOlderVersion(dMajor, dMinor, major, minor)) {
+		if (IsOlderVersion({ dMajor, dMinor }, { version.major, version.minor })) {
 			aDeviceInfo[i].bSelected = false;
 		}
 	}
@@ -234,17 +234,17 @@ void ALDeviceList::FilterDevicesMinVer(int major, int minor)
  * Deselects devices which don't have the specified maximum version
  */
 static bool
-IsNewerVersion(int dMajor, int dMinor, int major, int minor)
+IsNewerVersion(const ALVersion &device, const ALVersion &wanted)
 {
-	return (dMajor > major) || ((dMajor == major) && (dMinor > minor));
+	return (device.major > wanted.major) || ((device.major == wanted.major) && (device.minor > wanted.minor));
 }
 
-void ALDeviceList::FilterDevicesMaxVer(int major, int minor)
+void ALDeviceList::FilterDevicesMaxVer(const ALVersion &version)
 {
 	int dMajor, dMinor;
 	for (unsigned int i = 0; i < nNumOfDevices; i++) {
 		GetDeviceVersion(i, &dMajor, &dMinor);
-		if (IsNewerVersion(dMajor, dMinor, major, minor)) {
+		if (IsNewerVersion({ dMajor, dMinor }, { version.major, version.minor })) {
 			aDeviceInfo[i].bSelected = false;
 		}
 	}

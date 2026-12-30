@@ -347,3 +347,44 @@ mac-345,src/core/FrontendPlayerSetup.cpp,smell overall code complexity,2026-12-2
 mac-346,src/core/FrontendList.cpp,smell overall code complexity,2026-12-28 09:18,0ad7d24ce4,8.73,0,2026-12-28 09:19,b89541b387,8.73,undone
 mac-347,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:20,3469565c73,1.47,7,2026-12-28 09:27,dd029b4811,1.67 7.95,kept
 mac-348,src/peds/PedProcess.cpp,smell overall code complexity,2026-12-28 09:27,6977c95888,1.67,6,2026-12-28 09:58,af559dc215,1.38,undone
+mac-349,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:06,551da37203,9.66,1,2026-12-30 10:07,97ae73575c,9.68,kept
+mac-350,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:07,88ce4a7372,9.51,2,2026-12-30 10:09,b514fd2eaa,9.53,kept
+mac-351,src/skel/skeleton.cpp,function RsEventHandler,2026-12-30 10:09,dfedb20a13,9.66,2,2026-12-30 10:11,ef32942095,10.0,kept
+mac-352,src/core/CdStream_posix.cpp,function CdStreamThread,2026-12-30 10:11,f055587588,9.53,1,2026-12-30 10:12,ea993ed1be,9.84,kept
+mac-353,src/skel/casepath.cpp,function casepath,2026-12-30 10:17,4a68bcc875,8.73,3,2026-12-30 10:19,835144998c,8.78,kept
+mac-354,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 11:07,ca7ce1d922,9.68,0,2026-12-30 11:08,7a1e9f7ea8,9.68,undone
+mac-355,src/control/Garages.cpp,function CGarage::Update,2026-12-30 11:08,bc6507e10d,8.6,2,2026-12-30 11:10,caa92eae39,9.68,kept
+mac-356,src/core/CameraObbe.cpp,function CCamera::TryToStartNewCamMode,2026-12-30 11:11,57bb3b43d8,9.41,0,2026-12-30 11:11,d809051cdd,9.41,undone
+mac-357,src/control/GaragesDoorPointers.cpp,function CheckFirstDoor,2026-12-30 11:12,9ecd43beed,9.68,2,2026-12-30 11:14,7244feeafe,10.0,kept
+mac-358,src/control/PickupObject.cpp,function MarkObjectForSale,2026-12-30 11:15,5bbbad0ca2,9.55,2,2026-12-30 11:15,6a2db4357e,10.0,kept
+mac-359,src/control/GaragesControl.cpp,function CGarage::PlayerArrestedOrDied,2026-12-30 11:16,3c2bb5333e,9.26,2,2026-12-30 11:17,924082fb3e,9.68,kept
+mac-360,src/control/GaragesSetup.cpp,function CGarages::AddOne,2026-12-30 11:18,3af7ad3a54,9.31,3,2026-12-30 11:20,f39ccbd196,10.0,kept
+mac-361,src/core/CameraObbe.cpp,function CCamera::TryToStartNewCamMode,2026-12-30 11:20,9ec006bce2,9.41,3,2026-12-30 11:22,398215cd89,10.0,kept
+mac-362,src/core/CameraTransition.cpp,function PrepareCamForMode,2026-12-30 11:23,0296f87dfe,9.5,3,2026-12-30 11:24,06254ace8d,10.0,kept
+mac-363,src/core/ControllerText.cpp,function CControllerConfigManager::GetControllerSettingTextMouse,2026-12-30 11:25,72dcbef3e4,9.68,2,2026-12-30 11:26,b64f9d4c99,10.0,kept
+mac-364,src/core/ControllerKeys.cpp,function CControllerConfigManager::GetIsMouseButtonUp,2026-12-30 11:31,423a382edf,9.5,0,2026-12-30 11:31,33b97ee016,9.5,undone
+mac-365,src/core/ControllerKeys.cpp,function CControllerConfigManager::GetIsMouseButtonUp,2026-12-30 11:32,26832ea474,9.5,1,2026-12-30 11:33,1e36837eb1,9.68,kept
+mac-366,src/control/Phones.cpp,function CPhoneInfo::SetPhoneMessage_JustOnce,2026-12-30 11:34,203dd371f3,9.09,1,2026-12-30 11:35,ce99f00ca1,9.38,kept
+mac-367,src/core/PadCheats.cpp,function CPad::AddToPCCheatString,2026-12-30 11:36,6c4cebc885,8.77,2,2026-12-30 11:38,ecf86a926f,8.92,kept
+mac-368,src/core/ControllerSettingOrder.cpp,function FillSettingOrder,2026-12-30 12:13,f14f28d8aa,9.38,1,2026-12-30 12:15,6d58272d81,9.38,undone
+mac-369,src/renderer/Clouds.cpp,smell Primitive Obsession,2026-12-30 12:48,7c32535974,9.38,2,2026-12-30 12:50,22d3b5560d,9.68,kept
+mac-370,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-30 12:51,db52f3632b,9.38,1,2026-12-30 12:52,e840363d06,9.38,undone
+mac-371,src/audio/eax/eax-range.cpp,smell Overall Code Complexity,2026-12-30 12:52,83bde059cd,9.38,8,2026-12-30 12:59,7e49c7aad1,10.0,kept
+mac-372,src/audio/AudioLogicFrontEnd.cpp,function cAudioManager::ProcessFrontEnd,2026-12-30 13:01,4a68a0a2fb,8.55,0,2026-12-30 13:02,95f9db9037,8.55,undone
+mac-373,src/audio/oal/aldlist.cpp,smell Primitive Obsession,2026-12-30 13:02,119819c655,9.68,0,2026-12-30 13:02,da71be67c4,9.68,undone
+mac-374,src/animation/FrameUpdate.cpp,"smell Deep, Nested Complexity",2026-12-30 13:03,67aac59caa,9.38,1,2026-12-30 13:04,fa83b3641d,9.38,undone
+mac-375,src/renderer/ShadowsStatic.cpp,smell Primitive Obsession,2026-12-30 13:04,79c7772826,9.38,4,2026-12-30 13:08,7c04a4b1c9,9.68,kept
+mac-376,src/core/CamPed.cpp,smell Primitive Obsession,2026-12-30 13:09,48dbe36092,9.68,3,2026-12-30 13:12,7b05149c11,10.0,kept
+mac-377,src/entities/PhysicalImpact.cpp,function CPhysical::ApplyCollision,2026-12-30 13:12,dcd719a246,8.06,0,2026-12-30 13:12,de555fc74d,8.06,undone
+mac-378,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibilityForFineWaterBlocks,2026-12-30 13:13,f62bd034ef,9.84,0,2026-12-30 13:13,77d1ea2f74,9.84,undone
+mac-379,src/audio/oal/aldlist.cpp,smell Primitive Obsession,2026-12-30 13:15,202f1ae87c,9.68,4,2026-12-30 13:17,fa0ec70139,10.0,kept
+mac-380,src/entities/PhysicalImpact.cpp,function CPhysical::ApplyCollision,2026-12-30 13:19,4470f1b0c9,8.06,0,2026-12-30 13:19,260f8205d8,8.06,undone
+mac-381,src/text/MessageInsertNumber.cpp,function CMessages::InsertNumberInString,2026-12-30 13:20,7ee145dfbf,9.38,2,2026-12-30 13:22,ae8bbdbdad,9.68,kept
+mac-382,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibilityForFineWaterBlocks,2026-12-30 13:22,c5e5a116ce,9.84,1,2026-12-30 13:23,9ecd55f878,9.84,undone
+mac-383,src/renderer/GlassWindow.cpp,function CGlass::GeneratePanesForWindow,2026-12-30 13:24,46037e2a5a,9.38,2,2026-12-30 13:26,8402781ad0,10.0,kept
+mac-384,src/renderer/FluffDigitalClock.cpp,"smell Deep, Nested Complexity",2026-12-30 13:29,89d74298f5,9.38,1,2026-12-30 13:30,77864b93fa,9.68,kept
+mac-385,src/text/MessageNumbers.cpp,smell Excess Number of Function Arguments,2026-12-30 13:35,e60db21a50,9.38,0,2026-12-30 13:35,8d0b1d814b,9.38,undone
+mac-386,src/text/MessageNumbers.cpp,smell Excess Number of Function Arguments,2026-12-30 13:37,020be65637,9.38,6,2026-12-30 13:44,db9e0ed98c,10.0,kept
+mac-387,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026-12-30 13:45,4b325cd06d,9.38,1,2026-12-30 13:47,1cc8cfe788,9.68,kept
+mac-388,src/core/Pad.h,smell Complex Method,2026-12-30 13:47,50b0533b3f,9.44,0,2026-12-30 13:47,2aaca24238,9.44,undone
+mac-389,src/core/ControllerSettingOrder.cpp,"smell Deep, Nested Complexity",2026-12-30 13:49,742ea95275,9.38,1,2026-12-30 13:51,9300f0e53e,9.68,kept

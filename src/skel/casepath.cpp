@@ -15,6 +15,30 @@ char *trim(char *s) {
 #endif
 
 #ifndef _WIN32
+static void
+WarnIfTooLong(char const* path, size_t l, char* out, size_t rl)
+{
+    if (rl > l + 2) {
+        printf("\n\ncasepath: Corrected path length is longer then original+2:\n\tOriginal: %s (%zu chars)\n\tCorrected: %s (%zu chars)\n\n", path, l, out, rl);
+    }
+}
+
+static void
+AppendRealName(char* out, size_t &rl, dirent* e, char* c)
+{
+    strcpy(out + rl, e->d_name);
+    int reportedLen = (int)strlen(e->d_name);
+    rl += reportedLen;
+    assert(reportedLen == strlen(c) && "casepath: This is not good at all");
+}
+
+static void
+AppendName(char* out, size_t &rl, char* c)
+{
+    strcpy(out + rl, c);
+    rl += strlen(c);
+}
+
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -81,8 +105,7 @@ char* casepath(char const* path, bool checkPathFirst)
 
         if (cantProceed)
         {
-            strcpy(out + rl, c);
-            rl += strlen(c);
+            AppendName(out, rl, c);
             continue;
         }
 
@@ -91,10 +114,7 @@ char* casepath(char const* path, bool checkPathFirst)
         {
             if (strcasecmp(c, e->d_name) == 0)
             {
-                strcpy(out + rl, e->d_name);
-                int reportedLen = (int)strlen(e->d_name);
-                rl += reportedLen;
-                assert(reportedLen == strlen(c) && "casepath: This is not good at all");
+                AppendRealName(out, rl, e, c);
 
                 closedir(d);
                 d = opendir(out);
@@ -112,8 +132,7 @@ char* casepath(char const* path, bool checkPathFirst)
         {
             printf("casepath couldn't find dir/file \"%s\", full path was %s\n", c, path);
             // No match, add original name and continue converting further slashes.
-            strcpy(out + rl, c);
-            rl += strlen(c);
+            AppendName(out, rl, c);
             cantProceed = true;
         }
     }
@@ -124,9 +143,7 @@ char* casepath(char const* path, bool checkPathFirst)
         out[rl] = '\0';
     }
 
-    if (rl > l + 2) {
-        printf("\n\ncasepath: Corrected path length is longer then original+2:\n\tOriginal: %s (%zu chars)\n\tCorrected: %s (%zu chars)\n\n", path, l, out, rl);
-    }
+    WarnIfTooLong(path, l, out, rl);
     return out;
 }
 #endif

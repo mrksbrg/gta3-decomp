@@ -1,8 +1,252 @@
-**ALL FILES OF THIS LANE ARE LENT since 2026-12-28 22:00** (`backlog.csv`), to lanes win and lap1. Touch no file and start no step until a line in this place says that they are given back. The first thing to do then: merge the branch that this line names, and master 4c341cb04 or later.
+**YOUR THREE DRAFTS WITH FUNCTIONS OF ANOTHER CLASS CAN GO IN** (2026-12-30 14:29, `campaign/mac-try-313`). Write the function type as `typedef void (CCam::*ProcessFunction)(const CVector &, float, float, float);` and `ProcessFunction process;` in the struct of the rows; straight in the struct it is refused. Tried here with that change: `ControllerKeyDown.cpp`, `ControllerKeyJustDown.cpp` and `CamProcess.cpp` pass the comparison of the texts. What only Windows can check, the round asks: that each function is of the kind that the `typedef` says.
 
-- **Lane lap1 has:** `Ped.cpp`, `PedIK.cpp`, `PedChat.cpp`, `PedRoutes.cpp`, `Frontend.cpp`, `FrontEndControls.cpp`, `MenuScreensCustom.cpp`, `frontendoption.cpp` and `RoadBlocks.cpp`, with everything split from them.
-- **Lane win has:** `CarCtrl.cpp`, `CarUpdate.cpp`, `Train.cpp`, `HandlingMgr.cpp`, `VehicleModelInfo.cpp`, `Collision.cpp`, `CollisionLine.cpp`, `CollisionTestLine.cpp`, `CollisionVerticalTriangle.cpp` and `TempColModels.cpp`, with everything split from them.
-- **This lane keeps** only what is built on its own machine: `src/skel`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `stream.cpp` and `ModelIndices.h`. They wait, too.
+**ENUMS IN A NEW STRUCT** (from line 22 of your `mac-blockers.md`): repaired in the same commit, as you proposed. `ControllerSettingOrder.cpp` can go on. The same mistake stood in two more searches; `test_patterns.py` now refuses such a pattern in any tool.
+
+**ALL SCRIPT FILES ARE YOURS NOW** (2026-12-30 14:13, `backlog.csv`), lent by lane lap2, whose laptop has been off since 28 December: every `src/control/Script*.cpp`, `Script.h` and everything split from them. 51 files are below 10, with 95 findings and 52.5 points missing, scored on `campaign/win-74`. All that lane lap2 pushed is in `campaign/win-74`, which you have merged.
+
+- **First Recipe J** (*Command Table*, `PLAYBOOK.md`): 11 files, 29.4 of the points. One step per file, the whole function at once: `python tools/refactoring/draft_commandtable.py FILE` writes a draft. `Script6.cpp` is the biggest one (4.50); where an `#if` begins in one function and ends in the next, the playbook says how the two tables stand. A case that is too long goes first, by Recipe E or C.
+- **Then** W (a `switch` that only gives constants), L (rows with several values) and X (`FindModelForCarPark` in `Script4CarPark.cpp`, if L or W don't fit). For the functions named `...AreaCheckCommand` and `Locate...Command`: E, P and D as usual.
+- **What you can check yourself in J:** `commandtable.py` compares every case word by word for every way to choose the `#if` lines, on any computer. **What you can't:** two random numbers in one expression, whose order only `drawn.py` on Windows reads in the compiled code (search for them, and leave such a case in a function of its own that you don't touch); code under switches that clang doesn't build; and the program that tries W and L with every value, which the round runs. J steps stand as not proven where no game runs all lines.
+- **`Script5Collective*.cpp`** is behind `GTA_SCRIPT_COLLECTIVE`, which no build that is played has: only steps that `step.py` takes there.
+- **If that laptop drew something in the same file** before it went off: a version that passed a round wins, and nothing there is deleted.
+
+| File | Score | What holds it back |
+|---|---|---|
+| `Script6.cpp` | 4.50 | too long; bumpy `ProcessCommands1000To1099` 10; complex `ProcessCommands1000To1099` 236; condition `ProcessCommands1000To1099`; large `ProcessCommands1000To1099` 1037 |
+| `Script3Commands600.cpp` | 7.39 | bumpy `ProcessCommands600To699` 3; complex `ProcessCommands600To699` 102; large `ProcessCommands600To699` 450 |
+| `Script3Commands700.cpp` | 7.42 | complex `ProcessCommands700To799` 106; large `ProcessCommands700To799` 512 |
+| `ScriptCommands0.cpp` | 7.43 | bumpy `ProcessCommands0To99` 2; complex `ProcessCommands0To99` 100; condition `ProcessCommands0To99`; large `ProcessCommands0To99` 409 |
+| `ScriptCommands100.cpp` | 7.44 | complex `ProcessCommands100To199` 105; large `ProcessCommands100To199` 468 |
+| `Script4.cpp` | 7.49 | complex `ProcessCommands800To899` 103; large `ProcessCommands800To899` 457 |
+| `Script4Commands900.cpp` | 7.53 | complex `ProcessCommands900To999` 101; large `ProcessCommands900To999` 483 |
+| `Script3.cpp` | 7.55 | complex `ProcessCommands500To599` 100; large `ProcessCommands500To599` 408 |
+| `Script2Commands400.cpp` | 7.74 | complex `ProcessCommands400To499` 91; large `ProcessCommands400To499` 344 |
+| `Script4CarPark.cpp` | 8.02 | complex `FindModelForCarPark` 69; complex `CreateRandomCarForCarPark` 9; large `FindModelForCarPark` 84 |
+| `Script2.cpp` | 8.04 | complex `ProcessCommands300To399` 77; large `ProcessCommands300To399` 327 |
+| `ScriptCommands200.cpp` | 8.07 | complex `ProcessCommands200To299` 76; large `ProcessCommands200To299` 196 |
+| `Script5CollectiveLocate.cpp` | 8.51 | bumpy `LocateCollectiveCommand` 3; whole file complex; complex `LocateCollectiveCommand` 18; plain numbers |
+| `ScriptDebug.cpp` | 8.64 | whole file complex; complex `LogInput` 19; complex `CollectParameterForDebug` 10 |
+| `Script5CollectiveLocateChar.cpp` | 8.80 | bumpy `LocateCollectiveCharCommand` 2; whole file complex; complex `LocateCollectiveCharCommand` 17 |
+| `Script5CollectiveObjective.cpp` | 9.09 | twins `SetObjectiveForAllPedsInCollective` |
+| `Script5Collective.cpp` | 9.11 | bumpy `CollectiveInAreaCheckCommand` 4; complex `CollectiveInAreaCheckCommand` 27; large `CollectiveInAreaCheckCommand` 77 |
+| `Script5CollectiveLocateCar.cpp` | 9.29 | bumpy `LocateCollectiveCarCommand` 2; complex `LocateCollectiveCarCommand` 20 |
+| `Script5CollectiveLocatePlayer.cpp` | 9.29 | bumpy `LocateCollectivePlayerCommand` 2; complex `LocateCollectivePlayerCommand` 20 |
+| `Script5LocateChar.cpp` | 9.29 | bumpy `LocateCharCommand` 2; complex `LocateCharCommand` 20 |
+| `Script5Locate.cpp` | 9.35 | bumpy `LocatePlayerCommand` 2; complex `LocatePlayerCommand` 18 |
+| `Script5PadState.cpp` | 9.39 | complex `GetPadState` 22 |
+| `Script5AngledArea.cpp` | 9.40 | bumpy `PlayerInAngledAreaCheckCommand` 2; complex `PlayerInAngledAreaCheckCommand` 16; large `PlayerInAngledAreaCheckCommand` 70 |
+| `Script5LocateCharNearChar.cpp` | 9.44 | complex `LocateCharCharCommand` 20 |
+| `Script5AreaChar.cpp` | 9.45 | bumpy `CharInAreaCheckCommand` 2; complex `CharInAreaCheckCommand` 14 |
+| `Script5LocateCarOnly.cpp` | 9.45 | bumpy `LocateCarCommand` 2; complex `LocateCarCommand` 14 |
+| `Script5LocatePlayerNearChar.cpp` | 9.47 | complex `LocatePlayerCharCommand` 19 |
+| `Script5Area.cpp` | 9.48 | bumpy `CarInAreaCheckCommand` 2; complex `CarInAreaCheckCommand` 13 |
+| `Script5AreaPlayer.cpp` | 9.48 | bumpy `PlayerInAreaCheckCommand` 2; complex `PlayerInAreaCheckCommand` 13 |
+| `Script5LocatePlayerNearCar.cpp` | 9.52 | complex `LocatePlayerCarCommand` 17 |
+| `ScriptCoordinates.cpp` | 9.52 | complex `JoinRoadsForMission` 17 |
+| `Script.cpp` | 9.58 | complex `ProcessOneCommand` 15 |
+| `Script.h` | 9.58 | complex `ThisIsAValidRandomPed` 15 |
+| `Script2CharAsPassenger.cpp` | 9.60 | complex `ChooseKindOfServicePed` 14 |
+| `Script5AngledAreaChecks.cpp` | 9.60 | complex `JudgePlayerInAngledAreaCommand` 14 |
+| `Script5AreaCharChecks.cpp` | 9.60 | complex `JudgeCharInAreaCommand` 14 |
+| `Script5AreaChecks.cpp` | 9.60 | complex `JudgePlayerInAreaCommand` 14 |
+| `Script5LocateJudge.cpp` | 9.60 | complex `JudgeLocatePlayerCommand` 14 |
+| `Script5LocateJudgeChar.cpp` | 9.60 | complex `JudgeLocateCharCommand` 14 |
+| `ScriptCommands200Long.cpp` | 9.60 | complex `ChooseKindOfServicePed` 14 |
+| `ScriptCreateChar.cpp` | 9.60 | complex `ChooseModelOfSpecialPed` 14 |
+| `Script5LocateCharNearCar.cpp` | 9.66 | complex `LocateCharCarCommand` 12 |
+| `Script5LocateCharNearObject.cpp` | 9.66 | complex `LocateCharObjectCommand` 12 |
+| `Script2Sound.cpp` | 9.68 | complex `AddOneOffSound` 10 |
+| `Script3Commands700Long.cpp` | 9.68 | complex `FindRandomPedInZone` 11 |
+| `Script4PedsAndCars.cpp` | 9.68 | condition `CreateRandomChar` |
+| `Script5Debug.cpp` | 9.68 | arguments `ScriptDebugLine3D` 8 |
+| `Script5DebugDraw.cpp` | 9.68 | arguments `DrawDebugAngledSquare` 8; arguments `DrawDebugCube` 6; arguments `DrawDebugAngledCube` 10 |
+| `Script5LocateCar.cpp` | 9.68 | complex `LocateSniperBulletCommand` 9 |
+| `ScriptParameters.cpp` | 9.68 | complex `CollectParameters` 11 |
+| `Script5.cpp` | 9.84 | bumpy `UpdateCompareFlag` 2 |
+
+**GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
+
+**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
+
+**STILL MORE FILES FOR YOU** (2026-12-30 13:28, `backlog.csv`), so that you don't run out. Go on with the table of 12:22 below first, best with the rows that say "nothing yet"; then take these.
+
+- **Yours now as well, with everything split from them:** in `src/core` the files whose names begin with World, Zone, Streaming, FileLoader, FileMgr, Radar, Pools, EventList, Placeable, obrstr and AnimViewer; in `src/control` those with Path, Replay, Darkel, Remote and Restart.
+- **Not yet yours,** because lane win has steps drafted in them: `WorldLineOfSightClear.cpp`, `WorldCallOffChase.cpp`, `StreamingRequest.cpp`, `PathRoadEnds.cpp`, `PathLinks.cpp`, `PathPrepare.cpp` and `ReplayRecord.cpp`.
+- **Nothing to merge first.** Take `backlog.csv` and `tools/` from `campaign/win-01`. The rules under the table of 12:22 hold here as well.
+- **If you are blocked or idle,** say so at the top of `mac-blockers.md` and push it.
+- **The files below 10,** 39 of them, scored on `campaign/win-69`:
+
+| File | Score | What holds it back | Tried by lane win |
+|---|---|---|---|
+| `core/PoolsSaveVehicles.cpp` | 8.26 | bumpy `CountMissionVehicle` 2, bumpy `SaveMissionVehicle` 2, whole file complex, complex `SaveMissionVehicle` 19, and 1 more | steps on `SaveMissionVehicle` |
+| `core/WorldTestSphere.cpp` | 8.39 | bumpy `TestSphereAgainstWorld` 4, nested `TestSphereAgainstSectorList` 5, nested `TestSphereAgainstWorld` | two extractions |
+| `core/RadarMapClip.cpp` | 8.52 | bumpy `LineRadarBoxCollision` 4, bumpy `ClipRadarPoly` 4, nested `ClipRadarPoly` 6, complex `ClipRadarPoly` | steps on both functions |
+| `core/StreamingDeleteByView.cpp` | 8.54 | twins `DeleteBehindCameraRowByRow`, twins `DeleteNotInFrustumRowByRow`, twins `DeleteFromFarthestColumn`, twins `DeleteRwObjectsWestOrEast`, and 1 more | merging the twins |
+| `core/FileLoaderObjectTypes.cpp` | 8.80 | bumpy `LoadObjectTypes` 2, nested `LoadObjectTypes` 4, complex `LoadObjectTypes` 17 | steps on `LoadObjectTypes` |
+| `core/StreamingDelete.cpp` | 8.81 | twins `DeleteFarAwayRwObjectsInColumn`, twins `DeleteFarAwayRwObjectsInRow`, twins `DeleteRwObjectsLeftInTheEast`, twins `DeleteRwObjectsLeftInTheNorth` | merging the twins |
+| `core/ZoneCullPoints.cpp` | 8.81 | twins `PickPointsAtX`, twins `AddTestPointsAtX`, twins `PickPointsAtY`, twins `AddTestPointsAtY`, and 1 more | merging the twins |
+| `core/RadarSprites.cpp` | 9.09 | nested `LoadTextures` 4, complex `GetRadarTraceColour` 9 | steps on `LoadTextures` |
+| `core/WorldGround.cpp` | 9.09 | twins `FindGroundZFor3DCoord`, twins `FindRoofZFor3DCoord`, plain numbers | nothing yet |
+| `core/WorldLineOfSight.cpp` | 9.09 | bumpy `ProcessLineOfSight` 4, bumpy `ScanColumn` 2, complex `ProcessLineOfSight` 11, arguments `ScanColumn` 15 | steps on `ProcessLineOfSight` |
+| `core/WorldLineOfSightClearSectors.cpp` | 9.24 | bumpy `GetIsLineOfSightSectorClear` 2, complex `GetIsLineOfSightSectorClear` 11, arguments `GetIsLineOfSightSectorClear` 9 | nothing yet |
+| `core/StreamingConvertObject.cpp` | 9.36 | bumpy `ConvertBufferToObject` 4, complex `ConvertBufferToObject` 14, large `ConvertBufferToObject` 87 | steps on `ConvertBufferToObject` |
+| `control/PathSearch.cpp` | 9.38 | complex `DoPathSearch` 9, arguments `FindNearestStartNode` 6, arguments `FindDistancesFromTarget` 6 | steps on `DoPathSearch` |
+| `control/PathSearchNodes.cpp` | 9.38 | complex `FindNodeClosestToCoors` 9, arguments `KeepClosestNode` 5, arguments `FindNodeClosestToCoors` 5 | nothing yet |
+| `control/Replay.cpp` | 9.38 | twins `RestoreObjects`, twins `RestoreDummies`, twins `MarkPedsAsNew`, twins `MarkEverythingAsNew` | merging the twins |
+| `control/ReplayInterpolation.cpp` | 9.38 | bumpy `PlayBackThisFrameInterpolation` 2, complex `PlayBackThisFrameInterpolation` 15, large `PlayBackThisFrameInterpolation` 84 | steps on `PlayBackThisFrameInterpolation` |
+| `core/FileLoaderObjects.cpp` | 9.38 | plain numbers, texts as arguments | nothing yet |
+| `core/FileLoaderScene.cpp` | 9.38 | plain numbers, texts as arguments | nothing yet |
+| `core/WorldFindInCubeSectors.cpp` | 9.38 | condition `FindMissionEntitiesIntersectingCubeSectorList`, arguments `FindObjectsIntersectingCubeSectorList` 6 | one step |
+| `core/ZoneCullEntityVisibility.cpp` | 9.38 | twins `IsFaceXYVisible`, twins `IsFaceXZVisible`, twins `IsFaceYZVisible` | nothing yet |
+| `control/DarkelStart.cpp` | 9.68 | arguments `StartFrenzy` 10 | nothing yet |
+| `control/PathSwitch.cpp` | 9.68 | plain numbers | nothing yet |
+| `control/PathWander.cpp` | 9.68 | arguments `FindCloserLink` 5, arguments `FindCloserLinkOfRoad` 5, arguments `FindNextNodeWandering` | nothing yet |
+| `control/Remote.cpp` | 9.68 | arguments `GivePlayerRemoteControlledCar` 5 | nothing yet |
+| `control/Restart.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/AnimViewer.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/EventList.cpp` | 9.68 | arguments `ProlongSameEvent` 5, arguments `RegisterEvent` 5 | steps on `RegisterEvent` |
+| `core/FileMgr.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/Placeable.cpp` | 9.68 | arguments `IsWithinArea` 6 | nothing yet |
+| `core/WorldFind.cpp` | 9.68 | arguments `FindObjectsInRange` 11, arguments `FindObjectsOfTypeInRange` 12 | nothing yet |
+| `core/WorldFindColliding.cpp` | 9.68 | arguments `FindObjectsKindaColliding` 11, arguments `FindObjectsKindaCollidingSectorList` 7 | nothing yet |
+| `core/WorldFindInCube.cpp` | 9.68 | arguments `FindObjectsIntersectingCube` 10, arguments `FindObjectsIntersectingAngledCollisionBox` 15 | steps on `FindObjectsIntersectingCube` |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | arguments `ProcessLineOfSightSector` 12, arguments `ProcessLineOfSightSectorList` 7 | nothing yet |
+| `core/WorldVerticalLine.cpp` | 9.68 | arguments `ProcessVerticalLine` 11, arguments `ProcessVerticalLineSector` 11, arguments | steps on the long argument lists |
+| `core/ZoneCullHidden.cpp` | 9.68 | plain numbers | nothing yet |
+| `core/Zones.cpp` | 9.68 | arguments `CreateZone` 9, arguments `CreateMapZone` 9, arguments `SetZoneCarInfo` | steps on the long argument lists |
+| `core/obrstr.cpp` | 9.68 | arguments `ObrInt5` 5, arguments `ObrInt6` 6 | steps on `ObrInt5` and `ObrInt6` |
+| `core/FileLoaderModels.cpp` | 9.84 | bumpy `MatchModelName` 2 | steps on `MatchModelName` |
+| `core/FileLoaderObjectModels.cpp` | 9.84 | bumpy `MatchModelName` 2 | steps on `MatchModelName` |
+
+**MORE FILES FOR YOU, your table of 12:22** (2026-12-30 12:22, `backlog.csv`). Lane win lends them; the older notes below still hold.
+
+- **You have now as well, with everything split from them:** `src/audio` without `sampman_miles*`, `src/renderer`, `src/animation`, `src/entities`, `src/text`, `src/math`, and `src/save` without the `MemoryCard*` files. That includes `src/audio/oal` and `src/audio/eax`.
+- **Not yet yours,** because lane win has steps drafted in them: `audio/PolRadioChannel.cpp`, `renderer/Weather.cpp`, `renderer/ParticleUpdate.cpp` and `entities/PhysicalMovable.cpp`. They follow after their round; leave them alone until a line here says so.
+- **Lane win keeps** `src/core` without your files and those of lane lap1, `src/rw`, `skel/win`, `sampman_miles*`, `src/extras`, the rest of `src/control`, and the files of the PS2.
+- **Your own files:** you keep all of them. `GaragesCrusher.cpp` is at 10, so its two random numbers hold nothing back. In `PedFightHitRunning.cpp` (9.09) the finding is the condition in `HitRunningPed`, which draws no random number itself; leave `IsLuckyToStayUp` as it is.
+- **First:** nothing to merge. These files are the same on `campaign/mac-05` as in the newest round. Take `backlog.csv` and `tools/` from `campaign/win-01`.
+- **Random numbers:** `step.py` refuses a step on your computer in a function with two random draws in one expression. Name such a function in `mac-blockers.md`, and lane win takes it.
+- **The files below 10,** 65 of them, scored on `campaign/win-69`; some may stand higher by now. The last column says what lane win tried. "Steps on" and "extraction" mean tried without success: a check refused it, or the score didn't rise. A recipe that is newer than the try may still work; the same step again will not.
+- **Plain numbers** ("Primitive Obsession"): it goes away when fewer than about 30 % of all arguments in a file are of type `int`, `float`, `bool`, `char` or `short`; `int32`, `uint8` and the like seem not to count. Neighbouring numbers in one struct (Recipe A) bring the share down. Compiled and accepted by the checks today: six files with 1 to 6 such steps each; five go from 9.68 to 10. Use a series, because most single steps don't raise the score.
+- **Recipe A where the function is called with a `const T &`** as a value waits for the owner (`what-is-left.md`), as do the other ideas there.
+
+| File | Score | What holds it back | Tried by lane win |
+|---|---|---|---|
+| `audio/AudioLogicScriptObject.cpp` | 7.36 | complex `ProcessLoopingScriptObject` 109, large `ProcessLoopingScriptObject` 512 | the function has a `goto` |
+| `audio/AudioLogicPed.cpp` | 7.65 | complex `ProcessPedOneShots` 90, large `ProcessPedOneShots` 476 | the function has a `goto` |
+| `entities/PhysicalImpact.cpp` | 8.06 | bumpy `ApplyCollision` 9, nested `ApplyCollision` 6, complex `ApplyCollision` 32, large | one extraction |
+| `audio/AudioActive.cpp` | 8.15 | bumpy `ProcessActiveQueues` 6, nested `ProcessActiveQueues` 6, complex `ProcessActiveQueues` 28 | steps on `ProcessActiveQueues` |
+| `entities/PhysicalSectorList.cpp` | 8.28 | bumpy `ProcessCollisionSectorList` 5, nested `ProcessCollisionSectorList` 6, complex `ProcessCollisionSectorList` | one extraction |
+| `audio/PolRadioSuspect.cpp` | 8.36 | complex `SetupSuspectLastSeenReport` 63, large `SetupSuspectLastSeenReport` 140 | splitting the switch (X): not allowed, it holds more than a switch |
+| `audio/AudioLogicFrontEnd.cpp` | 8.55 | complex `ProcessFrontEnd` 55, large `ProcessFrontEnd` 150 | steps on `ProcessFrontEnd` |
+| `audio/AudioLogicVehicleEngine.cpp` | 8.65 | bumpy `ProcessPlayersVehicleEngine` 4, nested `ProcessPlayersVehicleEngine` 6, complex | the function has a `goto` |
+| `renderer/SpecialFXLights.cpp` | 8.66 | bumpy `Render` 2, complex `Render` 34, large `Render` 121, arguments `RegisterOne` | two extractions from `Render` |
+| `renderer/WaterLevelRender.cpp` | 8.70 | complex `RenderWater` 15, complex `RenderLargeSectors` 10, large `RenderWater` 84, arguments | nothing yet; `RenderWater` is an idea |
+| `entities/PhysicalForces.cpp` | 8.81 | bumpy `ApplyFriction` 4, bumpy `ApplyFriction` 2, complex `ApplyFriction` 11, arguments | two extractions |
+| `math/Quaternion.cpp` | 8.81 | twins `operator=`, twins `operator+=`, twins `operator-=`, twins `Copy` | nothing yet |
+| `audio/AudioLogicVehicleOneShots.cpp` | 8.87 | complex `ProcessVehicleOneShot` 42, large `ProcessVehicleOneShot` 186 | steps on `ProcessVehicleOneShot` |
+| `renderer/ParticleMgr.cpp` | 8.90 | complex `LoadParticleLine` 41, large `LoadParticleLine` 136 | steps on `LoadParticleLine` |
+| `entities/PhysicalSectorsAdd.cpp` | 8.93 | bumpy `Add` 2, nested `Add` 4, complex `Add` 12 | two extractions |
+| `audio/AudioLogicScriptOneShot.cpp` | 9.00 | complex `ProcessOneShotScriptObject` 37, large `ProcessOneShotScriptObject` 166 | steps on `ProcessOneShotScriptObject` |
+| `renderer/Sprite.cpp` | 9.09 | arguments `CalcScreenCoors` 5, arguments `RenderOneXLUSprite` 11, arguments | steps on the long argument lists |
+| `save/GenericGameStorageHelpers.cpp` | 9.13 | bumpy `FixGarages` 3, complex `FixGarages` 11, condition `FixGarages`, large `FixGarages` 76 | steps on `FixGarages` |
+| `save/GenericGameStorage.cpp` | 9.17 | complex `FixSave` 16, large `FixSave` 96, arguments `CopySizeAndPreparePointer` 5 | steps on `FixSave` |
+| `save/PCSave.cpp` | 9.22 | bumpy `PopulateSlotInfo` 2, complex `PopulateSlotInfo` 23 | four extractions from `PopulateSlotInfo` (9.22 to 8.66), one table |
+| `audio/AudioLogic.cpp` | 9.28 | complex `ProcessEntity` 26, large `ProcessEntity` 79 | steps on `ProcessEntity` |
+| `animation/FrameUpdate.cpp` | 9.38 | nested `FrameUpdateCallBackWithVelocityExtractionNonSkinned` 5, nested `FrameUpdateCallBackWithVelocityExtractionSkinned` 5 | nothing yet |
+| `audio/AudioLogicPedTalk.cpp` | 9.38 | twins `GetCopTalkSfx`, twins `GetSwatTalkSfx`, twins `GetFBITalkSfx`, twins `GetArmyTalkSfx` | nothing yet |
+| `audio/AudioLogicPedTalkGang.cpp` | 9.38 | twins `GetMafiaTalkSfx`, twins `GetYardieTalkSfx`, twins `GetColumbianTalkSfx`, twins `GetHoodTalkSfx` | nothing yet |
+| `audio/eax/eax-range.cpp` | 9.38 | whole file complex | nothing yet |
+| `renderer/Clouds.cpp` | 9.38 | arguments `RenderRainbowStripe` 5, arguments `RenderMoon` 5, arguments `DrawHorizonStripe` 6 | nothing yet |
+| `renderer/FluffDigitalClock.cpp` | 9.38 | nested `Render` 5 | two steps, scored only: no gain |
+| `renderer/FluffMessages.cpp` | 9.38 | plain numbers, texts as arguments | nothing yet |
+| `renderer/GlassWindow.cpp` | 9.38 | nested `GeneratePanesForWindow` 4 | values for the panes in structs |
+| `renderer/HudNames.cpp` | 9.38 | twins `StartNewVehicleName`, twins `StartNewZoneName`, twins `DrawVehicleName`, twins `DrawZoneName` | merging the twins |
+| `renderer/PointLights.cpp` | 9.38 | arguments `AddLight` 9, arguments `RenderFogNearLight` 5, plain numbers | nothing yet |
+| `renderer/ShadowsStatic.cpp` | 9.38 | arguments `IsStaticShadowUnchanged` 6, arguments `SetStaticShadowLook` 9, arguments `SetStaticShadowPlace` 6 | steps on the long argument lists |
+| `renderer/Sprite2d.cpp` | 9.38 | arguments `AddSpriteToBank` 11, arguments `Draw` 5, arguments `Draw` 10 | steps on the long argument lists |
+| `text/MessageInsertNumber.cpp` | 9.38 | complex `InsertNumberInString` 10, arguments `InsertNumberInString` 8 | steps on `InsertNumberInString` |
+| `text/MessageNumbers.cpp` | 9.38 | arguments `AddMessageWithNumber` 9, arguments `AddMessageJumpQWithNumber` 9, arguments | nothing yet |
+| `audio/AudioLogicMissionPlay.cpp` | 9.51 | bumpy `ProcessMissionAudio` 2, complex `ProcessMissionAudio` 12 | steps on `ProcessMissionAudio` |
+| `renderer/ParticleInitialise.cpp` | 9.51 | large `ChooseRaster` 87 | nothing yet |
+| `audio/AudioLogicPedCommentSfx.cpp` | 9.53 | bumpy `GetPedCommentSfx` 2, complex `GetPedCommentSfx` 11 | nothing yet |
+| `entities/PhysicalWallImpact.cpp` | 9.53 | bumpy `ApplyCollisionAlt` 2, arguments `ApplyCollisionAlt` 5 | one extraction |
+| `renderer/Coronas.cpp` | 9.53 | bumpy `RegisterCorona` 2, arguments `RegisterCorona` 14, arguments `RegisterCorona` 14 | nothing yet |
+| `renderer/FluffScrollBar.cpp` | 9.53 | bumpy `RenderColumn` 2, arguments `Init` 9 | two extractions |
+| `renderer/Renderer.cpp` | 9.53 | bumpy `RenderWorld` 2, arguments `FindSectorsOfArea` 5 | one extraction from `RenderWorld` |
+| `audio/RadioDisplay.cpp` | 9.58 | complex `FindStationName` 15 | one step on `FindStationName` |
+| `audio/AudioLogicScriptPlaces.cpp` | 9.66 | complex `ProcessPornCinema` 12 | steps on `ProcessPornCinema` |
+| `audio/AudioLogicExplosions.cpp` | 9.68 | complex `SetExplosionSample` 10 | steps on `SetExplosionSample` |
+| `audio/eax/eax-interpolate.cpp` | 9.68 | arguments `EAX3ListenerInterpolate` 5 | nothing yet |
+| `audio/oal/aldlist.cpp` | 9.68 | plain numbers | nothing yet |
+| `math/VuVector.cpp` | 9.68 | arguments `TransformPoints` 5 | nothing yet |
+| `math/maths.h` | 9.68 | plain numbers | nothing yet |
+| `renderer/EntityLights.cpp` | 9.68 | plain numbers | two steps of Recipe A |
+| `renderer/FluffClocks.cpp` | 9.68 | arguments `Init` 8 | nothing yet |
+| `renderer/FluffDigitalClockInit.cpp` | 9.68 | arguments `Init` 8 | nothing yet |
+| `renderer/Glass.cpp` | 9.68 | arguments `WindowRespondsToCollision` 5 | steps on `WindowRespondsToCollision` |
+| `renderer/MBlur.cpp` | 9.68 | arguments `MotionBlurRender` 7, arguments `ChooseBlurColor` 5, arguments `OverlayRender` 5 | steps on the long argument lists |
+| `renderer/ParticleAdd.cpp` | 9.68 | arguments `AddParticle` 9, arguments `AddParticle` 10 | nothing yet |
+| `renderer/ShadowsEntity.cpp` | 9.68 | arguments `StoreCarLightShadow` 12, arguments `RenderIndicatorShadow` 9 | steps on the long argument lists |
+| `renderer/ShadowsPermanent.cpp` | 9.68 | arguments `AddPermanentShadow` 14 | steps on the long argument lists |
+| `renderer/ShadowsStore.cpp` | 9.68 | arguments `StoreShadowToBeRendered` 10, arguments `StoreShadowToBeRendered` 14 | steps on the long argument lists |
+| `renderer/Sprite2dVertices.cpp` | 9.68 | arguments `SetVertices` 6, arguments `SetVertices` 13, arguments `SetVertices` | nothing yet |
+| `renderer/WaterLevelFind.cpp` | 9.68 | arguments `GetWaterLevel` 5 | nothing yet |
+| `save/Date.cpp` | 9.68 | complex `operator<` 11 | one step on `operator<`: the score fell |
+| `save/DatePopulate.cpp` | 9.68 | arguments `PopulateDateFields` 6 | steps on `PopulateDateFields` |
+| `text/Pager.cpp` | 9.68 | arguments `AddMessageWithNumber` 10 | nothing yet |
+| `audio/AudioLogicVehicle.cpp` | 9.84 | bumpy `ProcessSpecial` 2 | steps on `ProcessSpecial` |
+| `renderer/WaterLevelVisibility.cpp` | 9.84 | bumpy `TestVisibilityForFineWaterBlocks` 3 | one extraction |
+
+**DON'T WRITE "IDENTICAL CODE" AS EVIDENCE** (2026-12-30 11:34): this computer can't check it for Windows. Mark such a step as not proven; the round compares the code. Four steps of round 70 were marked so and aren't identical: b2d197226, 672721e0b, 1a140a9b6, ef3294209. They stay, as not proven or as replayed.
+
+**UNDO 3b45ae751** (`PhonesSave.cpp`, CPhoneInfo::Load; found before round 73 was played): its helper `LoadScriptPhone` stands in `#ifdef PEDS_REPORT_CRIMES_ON_PHONE`, which the played build leaves out. Such a helper must give the same compiled code with the switch on, and `CPhoneInfo::Load` does not. The step reads right, and `everybranch.py` finds it the same in every `#if` branch. So **you may bring it again with `step.py --trial left-out`**, the relaxed rule for a helper in left-out code; the commit then needs its `Trial:` line, which this one does not have. First take the old commit back on `campaign/mac-05` (`git revert 3b45ae7517414ac98c61821dbe70b4be919e8333`, only `src/`). Your 16 other steps are played in round 73.
+
+**ROUND 75 PASSED WITH YOUR BATCH** (2026-12-30 14:20, `campaign/mac-05` at 89d74298f): 199 of 199 games are the same as the original. All 30 steps in effect stay. New at 10: `CamBoat.cpp`, `CamPed.cpp`, `GlassWindow.cpp`, `aldlist.cpp` and `eax-range.cpp`. The compiled code was compared, every build setting tried, unset variables looked for and each unproven step read by eye.
+
+- **4470f1b0c (`WaterLevelRender.cpp`)**: the machine code is not the same as before, so its note `identical code, pending` was wrong. Read by hand, it is right: both `continue`s became `return`s of the new function, and nothing followed them in the loop. It stays as not proven.
+- **03470f2c2 and 7dc54fa2d**: `logic.py` can't settle them, although old and new read alike; read by hand, right.
+- **Not proven:** 8402781ad and 7dc54fa2d (GlassWindow), ae8bbdbda and 03470f2c2 (MessageInsertNumber), 4470f1b0c (WaterLevel), fa0ec7013 and 4c650705d and 896a23354 and 1c2e22fd5 (aldlist), 202f1ae87 (PhonesSave), 4a68a0a2f (AnimBlendNode). `play-by-hand.md` has them.
+
+**ROUND 73 PASSED WITH YOUR BATCH** (2026-12-30 13:09, `campaign/mac-05` at 22027cb18, without 3b45ae751): 199 of 199 games are the same as the original. 16 of the 17 steps after round 72 stay; the 31 before them were played in round 72. New at 10: `Cam`, `CamCar`, `CamTopDown`, `CameraSound`, `CopPatrol`, `Garages`, `PadMenu`, `Phones`.
+
+- **Your eight splits** give the same compiled code as before, function by function: 8b9de4ddb, 3285b48a9, 900c66558, f0ddde504, 1199710fb, 7fc895a0b, 7b2f8bca0, 1c1faede3.
+- Every build setting was tried, unset variables were looked for, and each step was read by eye. **3b45ae751 (`PhonesSave.cpp`) is undone:** its helper stands in an `#if` that the played build leaves out, and with `PEDS_REPORT_CRIMES_ON_PHONE` on `CPhoneInfo::Load` compiles to other code. Take that commit back on your branch, too; you may bring the step again with `--trial left-out`. 22027cb18 (`RecordChase.cpp`): the 13 calls keep their values and order.
+- **Not proven:** 22027cb18 and 8b9de4ddb (Record), f14f28d8a (CameraFollow), 20c28ece6 (CopPatrol), 3285b48a9 (CarAIWanted), 900c66558 (Phones), f0ddde504 (PedFightHitRunning). `play-by-hand.md` has them.
+
+**ROUND 72 PASSED WITH YOUR BATCH** (2026-12-30 12:37, `campaign/mac-05` at d44fed50d): 199 of 199 games are the same as the original. All 31 steps stay. New at 10: `CameraObbe`, `CameraTransition`, `CivilianPed`, `ControllerKeys`, `ControllerText`, `ControllerTextCommandKeys`, `CopAI`, `GaragesDoorPointers`, `GaragesHideOut`, `GaragesSetup`, `GaragesTouchOthers`, `PickupGoods`, `PickupObject`. The compiled code was compared, every build setting tried, unset variables looked for and each step read by eye.
+
+- **6259d7ad0** (`PickupGoods.cpp`) was reported for `player`, which might be unset. False alarm: it is set on both ways before.
+- **Not proven:** 6259d7ad0 (PickupGoods), b6e3b5ca0 (ControllerTextCommandKeys), 203dd371f and 1e36837eb (ControllerKeys), 423a382ed (GaragesTouchOthers), 4da89c4bb (GaragesHideOut), b64f9d4c9 and bef59dae2 (ControllerText), 06254ace8 and b0cd72993 and fd9469bfc (CameraTransition), 398215cd8 and f09ac3925 and 49e576d34 (CameraObbe), f39ccbd19 and 9a230c3b4 and 7887eb8bd (GaragesSetup), 924082fb3 and 9a9832789 (GaragesControl), 6a2db4357 and 4801069ea (PickupObject), 7244feeaf and 9b1093c00 (GaragesDoorPointers), caa92eae3 (Garages), ca7ce1d92 (CameraTrainNodes), f159cbd58 (CivilianPed). `play-by-hand.md` has them.
+
+**ROUND 70 PASSED WITH YOUR BATCH** (2026-12-30 11:32, `campaign/mac-05` at a1e848b30): 199 of 199 games are the same as the original. All 15 steps that count stay, and 97ae73575 with its undoing. The compiled code was compared, every build setting tried, unset variables looked for and each step read by eye, also the 11 in files that Windows does not build. **What no game shows:** those 11, and the keys in `events.cpp`; `play-by-hand.md` has them.
+
+**`mainEvents.cpp` is repaired:** 9a4e985d6, in `campaign/win-70`. It got `rphanim.h` and `rpskin.h`, as in `main.cpp`. On Windows all 933 changed files were compiled with `VANILLA_DEFINES` and with `PED_SKIN` off, against the original: no other game file lacks an include. `HarnessStateMoving.cpp` does not compile with `PED_SKIN` off, nor `HarnessTexts.cpp` with `MORE_LANGUAGES` off; the next driver round mends both. **Please compile `campaign/win-70` with the extras off** and write here what still fails.
+
+**YOUR FILES ARE BACK** (2026-12-30 10:05, `backlog.csv`). This replaces the loan of 28 December.
+
+- **You have, with everything split from them:**
+  - your own: `src/skel` without `skel/win`, `CdStream_posix.cpp`, `custompipes_gl.cpp`, `sampman_oal.cpp`, `SampleManagerStart.cpp`, `oal/stream.cpp` and `ModelIndices.h`;
+  - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
+- **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
+- **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
+- **First:** on `campaign/mac-05`, merge `campaign/win-75` (round 75 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
+- **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
+
+| recipe | checked by you | checked only on Windows, before the games |
+|---|---|---|
+| J, Command Table | the text of each command's function and of the table | nothing more |
+| W, Value Table | labels and constants, word for word | a program calls old and new with every input |
+| O, One of These | the constants and their order | nothing more |
+| V, Shared Values, and R, Results in a Struct | every field, followed like a variable of its own | nothing more |
+| L, Row Table, also with functions | the statements of each row, and the kind of each function | the compiler takes the table as constants of the same types |
+| X, Split Switch | the cases, word for word, for every way to choose the `#if` lines | nothing more |
+
+- **For every recipe** a round on Windows also looks at the order of two calls in one expression, variables that a step hands on unset, the code of each split, and the build settings.
+- **`trial.py`:** the four relaxed rules still hold for you.
+- **Still off until the owner decides:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
+- **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. Your computer needs the new original (below) only if it plays games itself.
 
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:
 

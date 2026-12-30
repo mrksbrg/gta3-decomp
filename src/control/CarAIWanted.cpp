@@ -7,31 +7,23 @@
 #include "Pools.h"
 #include "World.h"
 
+static uint8
+RamOrBlockPlayer(int32 lowest)
+{
+	return (CGeneral::GetRandomNumber() & 3) >= lowest ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
+}
+
 uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
 {
 	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel()){
 	case 0:
 	case 1: return MISSION_BLOCKPLAYER_FARAWAY;
-	case 2: return (CGeneral::GetRandomNumber() & 3) >= 3 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
-	case 3: return (CGeneral::GetRandomNumber() & 3) >= 2 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
+	case 2: return RamOrBlockPlayer(3);
+	case 3: return RamOrBlockPlayer(2);
 	case 4: 
 	case 5:
-	case 6: return (CGeneral::GetRandomNumber() & 3) >= 1 ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
+	case 6: return RamOrBlockPlayer(1);
 	default: return MISSION_BLOCKPLAYER_FARAWAY;
-	}
-}
-
-int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
-{
-	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel()) {
-	case 0: return CGeneral::GetRandomNumberInRange(12, 16);
-	case 1: return 25;
-	case 2: return 34;
-	case 3: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 0.9f;
-	case 4: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.2f;
-	case 5: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.25f;
-	case 6: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.3f;
-	default: return 0;
 	}
 }
 

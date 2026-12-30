@@ -156,13 +156,10 @@ bool CPad::GetAnaloguePadRight(void)
 }
 #endif
 
-bool CPad::GetAnaloguePadLeftJustUp(void)
+static bool
+IsStickReleased(int16 X, bool wasTilted, int16 &oldfStickX)
 {
-	static int16 oldfStickX = 0;
-
-	int16 X = GetPad(0)->GetPedWalkLeftRight();
-
-	if ( X == 0 && oldfStickX < 0 )
+	if ( X == 0 && wasTilted )
 	{
 		oldfStickX = 0;
 
@@ -174,6 +171,15 @@ bool CPad::GetAnaloguePadLeftJustUp(void)
 
 		return false;
 	}
+}
+
+bool CPad::GetAnaloguePadLeftJustUp(void)
+{
+	static int16 oldfStickX = 0;
+
+	int16 X = GetPad(0)->GetPedWalkLeftRight();
+
+	return IsStickReleased(X, oldfStickX < 0, oldfStickX);
 }
 
 bool CPad::GetAnaloguePadRightJustUp(void)

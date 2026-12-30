@@ -73,48 +73,72 @@ StaysBesideSomeone(CPed *ped, bool trySideSeat, CPed *pedOnSideSeat, uint32 &opt
 	return false;
 }
 
-static bool
-MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
+// The seat on the other side of a car, and the door that a ped takes to get out
+struct SeatBeside
 {
-	bool trySideSeat = false;
-	CPed *pedOnSideSeat = nil;
-	switch (optedDoorNode) {
-		case CAR_DOOR_RF:
-			if (IsDriverSeatTaken(veh)) {
-				pedOnSideSeat = veh->pDriver;
-				trySideSeat = true;
-			} else
-				optedDoorNode = CAR_DOOR_LF;
+	bool isTaken;
+	CPed *pedOnIt;
+	uint32 doorNode;
+};
 
+static void
+FindDriverBeside(CVehicle *veh, SeatBeside &seat)
+{
+	if (IsDriverSeatTaken(veh)) {
+		seat.pedOnIt = veh->pDriver;
+		seat.isTaken = true;
+	} else
+		seat.doorNode = CAR_DOOR_LF;
+}
+
+static void
+FindFrontPassengerBeside(CVehicle *veh, SeatBeside &seat)
+{
+	if (IsFrontPassengerSeatTaken(veh)) {
+		seat.pedOnIt = veh->pPassengers[0];
+		seat.isTaken = true;
+	} else
+		seat.doorNode = CAR_DOOR_RF;
+}
+
+static void
+FindSeatBeside(CVehicle *veh, SeatBeside &seat)
+{
+	switch (seat.doorNode) {
+		case CAR_DOOR_RF:
+			FindDriverBeside(veh, seat);
 			break;
 		case CAR_DOOR_RR:
 			if (IsRearLeftSeatTaken(veh)) {
-				pedOnSideSeat = veh->pPassengers[1];
-				trySideSeat = true;
+				seat.pedOnIt = veh->pPassengers[1];
+				seat.isTaken = true;
 			} else
-				optedDoorNode = CAR_DOOR_LR;
+				seat.doorNode = CAR_DOOR_LR;
 
 			break;
 		case CAR_DOOR_LF:
-			if (IsFrontPassengerSeatTaken(veh)) {
-				pedOnSideSeat = veh->pPassengers[0];
-				trySideSeat = true;
-			} else
-				optedDoorNode = CAR_DOOR_RF;
-
+			FindFrontPassengerBeside(veh, seat);
 			break;
 		case CAR_DOOR_LR:
 			if (IsRearRightSeatTaken(veh)) {
-				pedOnSideSeat = (CPed*)veh->pPassengers[2];
-				trySideSeat = true;
+				seat.pedOnIt = (CPed*)veh->pPassengers[2];
+				seat.isTaken = true;
 			} else
-				optedDoorNode = CAR_DOOR_RR;
+				seat.doorNode = CAR_DOOR_RR;
 
 			break;
 		default:
 			break;
 	}
-	if (StaysBesideSomeone(ped, trySideSeat, pedOnSideSeat, optedDoorNode))
+}
+
+static bool
+MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
+{
+	SeatBeside seat = { false, nil, optedDoorNode };
+	FindSeatBeside(veh, seat);
+	optedDoorNode = seat.doorNode;
+	if (StaysBesideSomeone(ped, seat.isTaken, seat.pedOnIt, optedDoorNode))
 		return false;
 	return true;
 }

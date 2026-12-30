@@ -1,5 +1,10 @@
 # What stops the lowest files of lane mac
 
+**30 December, 14:06: nearly out of drafts.** All files lent on 30 December are read, those of 13:28 too. `campaign/mac-05` at 2ce92520a has 44 steps
+that no game has played. What is left below 10 mostly needs one of the nine wider checks (functions of another class in Recipe L, `const T &` as a
+value in Recipe A), calls in files of other lanes or in the driver, or copies that differ in a call or an operator. The lane goes on when one of
+these checks is switched on, or with more files.
+
 Written 2026-12-27, last changed at 06:10, largest gain first. "Never run" counts code lines that no known run executes (`covregions-newer.json.gz`).
 The gains are scores of drafts that compile on the Mac; where nothing was drafted, it says so.
 
@@ -14,6 +19,9 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 
 ## Tools
 
+- **A field with an enum type on a Mac (30 December).** `is_enum()` in `replayed.py` asks `git grep -E` for `\s` and `\b`, which git on macOS
+  doesn't know, so no enum is ever found and a new struct with such a field is refused ("no plain declaration: struct"). Seen with
+  `ChooseNextSetting` in `ControllerSettingOrder.cpp`, Recipe A, 9.68 to 10. `[[:space:]]` and `([^A-Za-z0-9_]|$)` find the enum here.
 - **`identical.py` on a Mac.** `Compiler` reads the compiler and its flags from the Visual Studio build log
   (`re3.tlog/CL.command.1.tlog`), preprocesses with `cl.exe` and compares COFF object files. For `glfw.cpp`, `crossplatform.cpp`,
   `custompipes_gl.cpp` and `CdStream_posix.cpp` it would need: the commands of the Mac build instead, `clang -E` for the text, a
@@ -39,3 +47,15 @@ The gains are scores of drafts that compile on the Mac; where nothing was drafte
 None of the 159 files that went to lane lap2 at 08:44 has a waiting draft or an open series here. The waiting drafts are for files
 split from `Ped.cpp` (PedCar, PedInCar, PedInterests, PedPhysics, PedProcess, PedRadio, PedWaitState) and from `Frontend.cpp`
 (FrontendButtons, FrontendList, FrontendPlayerSetup), and for `Frontend.cpp` itself. There is no waiting draft for the cars or for collision.
+
+## Left to lane win, and answers to the note of 30 December
+
+- **Two random numbers in one statement,** in the files that this lane has: `IsLuckyToStayUp` in `PedFightHitRunning.cpp`, and the two
+  arguments for `UpdateCrusherShake` in `GaragesCrusher.cpp` (`ShakeCrusher`). No step is made there. A search for two random calls
+  between two semicolons found no others in these files.
+- **Extras off:** with `campaign/win-70` and master 50018d48f merged, clang compiled the 926 changed files that a Mac builds in every
+  set of `switches.py`, against the original. Nothing fails that did not fail before; `mainEvents.cpp` is fine now.
+- **`rowtable.py` and braces:** a case written as `case X: { return ...; break; }` is refused with "a case runs on into the next one".
+  A table for the ten number keys of `GetTextOfSpecialKey` (`ControllerTextKeyboard.cpp`, 9.05 to 9.25) waits only for that.
+- **A table with functions of another class:** `CPad::GetPad(...)->...` in the rows would take `ControllerKeyDown.cpp` and
+  `ControllerKeyJustDown.cpp` from 8.77 to 10 and `CamProcess.cpp` from 8.31 to about 9.1. The rule allows only the class of the function.

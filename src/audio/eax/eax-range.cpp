@@ -1,15 +1,25 @@
 #include "common.h"
 #include "eax-util.h"
 
+static bool IsOutOfRange(long value, long min, long max)
+{
+	return value < min || value > max;
+}
+
+static bool IsFloatOutOfRange(float value, float min, float max)
+{
+	return value < min || value > max;
+}
+
 static bool AreRoomLevelsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->lRoom < EAXLISTENER_MINROOM) || (lpEAX3LP->lRoom > EAXLISTENER_MAXROOM) )
+	if ( IsOutOfRange(lpEAX3LP->lRoom, EAXLISTENER_MINROOM, EAXLISTENER_MAXROOM) )
 		return false;
 
-	if ( (lpEAX3LP->lRoomHF < EAXLISTENER_MINROOMHF) || (lpEAX3LP->lRoomHF > EAXLISTENER_MAXROOMHF) )
+	if ( IsOutOfRange(lpEAX3LP->lRoomHF, EAXLISTENER_MINROOMHF, EAXLISTENER_MAXROOMHF) )
 		return false;
 
-	if ( (lpEAX3LP->lRoomLF < EAXLISTENER_MINROOMLF) || (lpEAX3LP->lRoomLF > EAXLISTENER_MAXROOMLF) )
+	if ( IsOutOfRange(lpEAX3LP->lRoomLF, EAXLISTENER_MINROOMLF, EAXLISTENER_MAXROOMLF) )
 		return false;
 
 	return true;
@@ -17,13 +27,13 @@ static bool AreRoomLevelsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool IsDecayInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->flDecayTime < EAXLISTENER_MINDECAYTIME) || (lpEAX3LP->flDecayTime > EAXLISTENER_MAXDECAYTIME) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flDecayTime, EAXLISTENER_MINDECAYTIME, EAXLISTENER_MAXDECAYTIME) )
 		return false;
 
-	if ( (lpEAX3LP->flDecayHFRatio < EAXLISTENER_MINDECAYHFRATIO) || (lpEAX3LP->flDecayHFRatio > EAXLISTENER_MAXDECAYHFRATIO) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flDecayHFRatio, EAXLISTENER_MINDECAYHFRATIO, EAXLISTENER_MAXDECAYHFRATIO) )
 		return false;
 
-	if ( (lpEAX3LP->flDecayLFRatio < EAXLISTENER_MINDECAYLFRATIO) || (lpEAX3LP->flDecayLFRatio > EAXLISTENER_MAXDECAYLFRATIO) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flDecayLFRatio, EAXLISTENER_MINDECAYLFRATIO, EAXLISTENER_MAXDECAYLFRATIO) )
 		return false;
 
 	return true;
@@ -34,10 +44,10 @@ static bool IsEnvironmentInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if ( (lpEAX3LP->ulEnvironment < EAXLISTENER_MINENVIRONMENT) || (lpEAX3LP->ulEnvironment > EAXLISTENER_MAXENVIRONMENT) )
 		return false;
 
-	if ( (lpEAX3LP->flEnvironmentSize < EAXLISTENER_MINENVIRONMENTSIZE) || (lpEAX3LP->flEnvironmentSize > EAXLISTENER_MAXENVIRONMENTSIZE) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flEnvironmentSize, EAXLISTENER_MINENVIRONMENTSIZE, EAXLISTENER_MAXENVIRONMENTSIZE) )
 		return false;
 
-	if ( (lpEAX3LP->flEnvironmentDiffusion < EAXLISTENER_MINENVIRONMENTDIFFUSION) || (lpEAX3LP->flEnvironmentDiffusion > EAXLISTENER_MAXENVIRONMENTDIFFUSION) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flEnvironmentDiffusion, EAXLISTENER_MINENVIRONMENTDIFFUSION, EAXLISTENER_MAXENVIRONMENTDIFFUSION) )
 		return false;
 
 	return true;
@@ -45,10 +55,10 @@ static bool IsEnvironmentInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool AreReflectionsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->lReflections < EAXLISTENER_MINREFLECTIONS) || (lpEAX3LP->lReflections > EAXLISTENER_MAXREFLECTIONS) )
+	if ( IsOutOfRange(lpEAX3LP->lReflections, EAXLISTENER_MINREFLECTIONS, EAXLISTENER_MAXREFLECTIONS) )
 		return false;
 
-	if ( (lpEAX3LP->flReflectionsDelay < EAXLISTENER_MINREFLECTIONSDELAY) || (lpEAX3LP->flReflectionsDelay > EAXLISTENER_MAXREFLECTIONSDELAY) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flReflectionsDelay, EAXLISTENER_MINREFLECTIONSDELAY, EAXLISTENER_MAXREFLECTIONSDELAY) )
 		return false;
 
 	return true;
@@ -56,10 +66,10 @@ static bool AreReflectionsInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool IsReverbInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->lReverb < EAXLISTENER_MINREVERB) || (lpEAX3LP->lReverb > EAXLISTENER_MAXREVERB) )
+	if ( IsOutOfRange(lpEAX3LP->lReverb, EAXLISTENER_MINREVERB, EAXLISTENER_MAXREVERB) )
 		return false;
 
-	if ( (lpEAX3LP->flReverbDelay < EAXLISTENER_MINREVERBDELAY) || (lpEAX3LP->flReverbDelay > EAXLISTENER_MAXREVERBDELAY) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flReverbDelay, EAXLISTENER_MINREVERBDELAY, EAXLISTENER_MAXREVERBDELAY) )
 		return false;
 
 	return true;
@@ -67,10 +77,10 @@ static bool IsReverbInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool IsEchoInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->flEchoTime < EAXLISTENER_MINECHOTIME) || (lpEAX3LP->flEchoTime > EAXLISTENER_MAXECHOTIME) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flEchoTime, EAXLISTENER_MINECHOTIME, EAXLISTENER_MAXECHOTIME) )
 		return false;
 
-	if ( (lpEAX3LP->flEchoDepth < EAXLISTENER_MINECHODEPTH) || (lpEAX3LP->flEchoDepth > EAXLISTENER_MAXECHODEPTH) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flEchoDepth, EAXLISTENER_MINECHODEPTH, EAXLISTENER_MAXECHODEPTH) )
 		return false;
 
 	return true;
@@ -78,10 +88,10 @@ static bool IsEchoInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 
 static bool IsModulationInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 {
-	if ( (lpEAX3LP->flModulationTime < EAXLISTENER_MINMODULATIONTIME) || (lpEAX3LP->flModulationTime > EAXLISTENER_MAXMODULATIONTIME) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flModulationTime, EAXLISTENER_MINMODULATIONTIME, EAXLISTENER_MAXMODULATIONTIME) )
 		return false;
 
-	if ( (lpEAX3LP->flModulationDepth < EAXLISTENER_MINMODULATIONDEPTH) || (lpEAX3LP->flModulationDepth > EAXLISTENER_MAXMODULATIONDEPTH) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flModulationDepth, EAXLISTENER_MINMODULATIONDEPTH, EAXLISTENER_MAXMODULATIONDEPTH) )
 		return false;
 
 	return true;
@@ -117,7 +127,7 @@ AreOtherValuesInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!AreFrequenciesInRange(lpEAX3LP))
 		return false;
 
-	if ( (lpEAX3LP->flRoomRolloffFactor < EAXLISTENER_MINROOMROLLOFFFACTOR) || (lpEAX3LP->flRoomRolloffFactor > EAXLISTENER_MAXROOMROLLOFFFACTOR) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flRoomRolloffFactor, EAXLISTENER_MINROOMROLLOFFFACTOR, EAXLISTENER_MAXROOMROLLOFFFACTOR) )
 		return false;
 
 	if (lpEAX3LP->ulFlags & EAXLISTENERFLAGS_RESERVED)

@@ -678,6 +678,17 @@ def newly_handled(before, after, name, rel, tip, whole):
     return not all(there) or bool(handled(new, name, safe) - handled(old, name, safe))
 
 
+def lasting(function):
+    """The variables of a function whose value counts when it is over: `static` ones for its next call, references for whoever gave
+    them. A plain `last = now;` to one of them is no mere copy, which the comparison only follows: it has to stand in both texts, at
+    the same place and for the same variable."""
+    out = set(function.refs)
+    for s in statements_in(function.body):
+        if s[0] == "do" and s[1][:1] == ["static"]:
+            out |= set([x for x in s[1] if local(x)][:1])
+    return frozenset(out)
+
+
 def sets_it(t, x):
     return any(y == x and t[i + 1:i + 2] == ["="] for i, y in enumerate(t))
 
@@ -685,7 +696,8 @@ def sets_it(t, x):
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset(), structs=None, private=frozenset()):
+    def __init__(self, function, helpers, owners, macros=None, arrays=frozenset(), safe=frozenset(), structs=None, private=frozenset(), kept=False):
+        self.kept = kept  # is `a = b` of two truth values a copy, as it is for numbers? If not, it is the test of b: see differs()
         self.structs = structs or {}
         self.shared = set(function.refs) - private  # the references that may refer to a field or a global variable (ownrefs.py)
         self.safe, self.steady = safe, set()  # steady: see paired()
@@ -694,8 +706,25 @@ class Graph:
         self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
         self.nodes, self.refs, self.taken, self.free, self.marked = [], set(function.refs), [], arrays, []  # free: see early.reads()
         self.returns = set()
+        self.lasting = set()  # see lasting()
         self.given = [p[0] for p in function.parameters if p[0]]
         self.first = self.body(function, lambda t: self.value(t, function.kind == "bool", lambda v: self.node("return", v)), (function.name,))
+        self.kept_places = self.addresses()
+        for n in self.nodes:  # `v = now;` after `Keep(&v)`: whoever holds the address reads it
+            if n.kind == "copy" and n.t[0] in self.kept_places:
+                n.kind, n.t = "do", (n.t[0], "=", n.t[1])
+
+    def addresses(self):
+        """The local variables, and parameters by value, that something else can reach: `&v`, and `int &r = v;`"""
+        out, own = set(), self.refs - set(self.given)
+        for n in self.nodes:
+            t = n.t
+            if len(t) > 2 and t[0] in own and t[1] == "=":
+                out |= {x for x in t[2:] if local(x)}
+            for i, x in enumerate(t[:-1]):
+                if x == "&" and local(t[i + 1]) and not masks(t, i) and list(t[i + 2:i + 3]) not in (["->"], ["["]):
+                    out.add(t[i + 1])
+        return out - self.lasting
 
     def node(self, *a):
         self.size += 1
@@ -718,6 +747,7 @@ class Graph:
     def body(self, function, give, stack):
         labels = collections.defaultdict(lambda: Node("pass"))
         self.steady |= self.only_set(function)
+        self.lasting |= lasting(function)
         return self.sequence(function.body, give([]), None, None, give, labels, stack)
 
     def sequence(self, statements, after, leave, again, give, labels, stack, cases=None):
@@ -942,7 +972,7 @@ class Graph:
         """`return t`, or `name = t` and then `rest`."""
         t = tidy(t, self.owners)
         kind = self.types.get(name, "")
-        end = give or (lambda v: self.value(v, kind == "bool", lambda v: self.set(name, v, rest)))
+        end = give or (lambda v: self.value(v, kind == "bool" and not self.copies(v), lambda v: self.set(name, v, rest)))
         if not t:
             return end(t)
         call = self.whole(t, stack)
@@ -962,9 +992,20 @@ class Graph:
             return self.test(t, end(["true"]), end(["false"]), getattr(self, "stack", ()))
         return end(t)
 
+    def copies(self, t):
+        """Is this nothing but a truth value that another local variable holds?"""
+        return self.kept and len(t) == 1 and local(t[0]) and self.types.get(t[0]) == "bool"
+
     def set(self, name, t, rest):
-        if len(t) == 1 and "#" in t[0] and t[0][0] not in "\"'" and self.types.get(t[0]) == self.types.get(name):
-            return self.node("copy", (name, t[0]), (rest,))
+        if name not in self.lasting and len(t) == 1 and "#" in t[0] and t[0][0] not in "\"'" and self.types.get(t[0]) == self.types.get(name):
+            what = None
+            if t[0] in self.shared:
+                # `then = now;` with a reference `now`: it is read here, and what changes it afterwards leaves `then` alone, as with an argument
+                what = early.taken(next(self.number), "the copy", name, t, False, self.types, self.shared, self.free, self.macros)
+            if not what:
+                return self.node("copy", (name, t[0]), (rest,))
+            t = At(t[0], getattr(t[0], "at", None), getattr(t[0], "given", False), getattr(t[0], "of", ()) + (what.number,))
+            return self.reading(self.node("copy", (name, t), (rest,)), [(what, name)])
         return self.node("do", [name, "="] + t, (rest,))
 
     def do(self, t, after, stack):
@@ -1304,8 +1345,9 @@ def judged_by(texts, names):
 def begins_with(known):
     """(the function without the start values of its variables, {variable: that value}): those that are set to a constant at the top of the
     function, before anything names them. compare() then asks for the same start value where two variables are first used. So
-    the order of `CVector pos(0.0f, 0.0f, 0.0f); bool looped = false;` makes no difference. With a label nobody knows what runs once."""
-    if any(s[0] in ("label", "case") for s in statements_in(known.body)):
+    the order of `CVector pos(0.0f, 0.0f, 0.0f); bool looped = false;` makes no difference. With a label nobody knows what runs once. A
+    `case` is no such label: it is only reached from its own switch, which is one statement of the body, so what stands outside of it runs once."""
+    if any(s[0] == "label" for s in statements_in(known.body)) or any(s[0] == "case" for s in known.body):
         return known, {}
     out, values, named = [], {}, collections.Counter()
     for s in known.body:
@@ -1339,8 +1381,16 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
     can become a pair at their first use, such as `CVector v; Get(v);`. `ways` gets (old node, new node,
     the marks on the way to each) for every way, also to a pair that was seen before. `begin`: see begins_with().
     `renews`: see filled(); such a variable is a new one from there on."""
+    known, wrote = set(), set()  # (old, new): variables with their address taken at the same place, and set at the same place
     todo, seen = [(a.first, b.first, frozenset(pairs), frozenset([(0, x) for x in a.given] + [(1, x) for x in b.given]))], set()
     reads = living(a.first), living(b.first)
+
+    def starting(side, x, held):
+        """The start value that this variable still holds, or None. A copy of a variable that holds its own is one, too:
+        `held` has it with the value, (side, x, value), and with (side, x) as soon as anything else may be in it."""
+        if (side, x) in held:
+            return None
+        return next((h[2] for h in held if len(h) == 3 and h[:2] == (side, x)), begin[side].get(x))
 
     def on(n, same, held, side, marks):
         """Past what does nothing: jumps, and copies of one local variable to another."""
@@ -1355,7 +1405,8 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
                 x, y = n.t
                 old = [p for p in same if p[side] == y]
                 same = frozenset([p for p in same if p[side] != x] + [(x, p[1]) if side == 0 else (p[0], x) for p in old])
-                held |= {(side, x), (side, y)}
+                first = None if old else starting(side, y, held)
+                held = frozenset(h for h in held if h[:2] != (side, x) or len(h) == 2) | ({(side, x), (side, y)} if first is None else {(side, x, first)})
                 n = n.next[0]
             else:
                 return n, same, held
@@ -1372,11 +1423,13 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
             if local(x) != local(y) or not local(x) and x != y and not (x in TRUE and y in TRUE or x in FALSE and y in FALSE):
                 return None
             if local(x) and not (put_in and i == 0):
+                if x in a.kept_places and y in b.kept_places and (s[i - 1:i] == ("&",) or put_in and s[0] in a.refs):
+                    known.add((x, y))
                 if a.types.get(x) == b.types.get(y) and renews(s, i, a.types.get(x) or "") and renews(t, i, b.types.get(y) or ""):
                     renewed.add((x, y))
                     continue
                 if (x, y) not in both:
-                    if any(p[0] == x or p[1] == y for p in both) or (0, x) in held or (1, y) in held or a.types.get(x) != b.types.get(y) or begin[0].get(x) != begin[1].get(y):
+                    if any(p[0] == x or p[1] == y for p in both) or (0, x) in held or (1, y) in held or a.types.get(x) != b.types.get(y) or starting(0, x, held) != starting(1, y, held):
                         return None
                     both.add((x, y))
                 if may_set(s, i, safe, a.types) or may_set(t, i, safe, b.types):
@@ -1387,6 +1440,10 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
         if put_in:
             if a.types.get(s[0]) != b.types.get(t[0]):
                 return None
+            if (s[0] in a.lasting or t[0] in b.lasting) and not (s[0] in a.lasting and t[0] in b.lasting and ((s[0], t[0]) in pairs or s[0].split("#")[0] == t[0].split("#")[0])):
+                return None  # the value goes to another variable, and somebody reads it after this function
+            if s[0] in a.kept_places or t[0] in b.kept_places:
+                wrote.add((s[0], t[0]))
             both = {p for p in both if p[0] != s[0] and p[1] != t[0]} | {(s[0], t[0])}
         return frozenset(both)
     while todo:
@@ -1416,6 +1473,9 @@ def compare(a, b, pairs, safe=frozenset(), met_by=None, ways=None, begin=({}, {}
             todo += [(m.next[k], n.next[k], then, held) for k in m.next]
         elif m.kind != "return":
             todo += [(x, y, then, held) for x, y in zip(m.next, n.next)]
+    for x, y in sorted(wrote - known):  # somebody holds the address of one of the two, but of another variable on the other side
+        if any(p[0] == x or p[1] == y for p in known):
+            return "do %s =" % x.split("#")[0], "do %s =, and the address of another one is taken" % y.split("#")[0]
     return None
 
 
@@ -1732,9 +1792,13 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
             values = v, w
         mine = [frozenset(r for r in q.refs if r.split("#")[0] in ownrefs.private(q.name, base) & ownrefs.private(q.name, tip)) if deep and q.refs else frozenset() for q in (f, g)]
         try:
-            x, y = [Graph(q, helpers(fs, c, l), owners, macros[l[0]][i], arrays[l[0]][i], safe, plain[i], mine[i]) for i, (q, fs, c, l) in enumerate(((f, old, a, j), (g, new, b, k)))]
-            met_by, ways = [], []
-            d = compare(x, y, same, safe, met_by, ways if lines is not None else None, values, functools.lru_cache(None)(lambda t, i, kind: filled(t, i, tip, kind)) if deep else lambda t, i, kind: False)
+            for kept in (False, True):  # both readings of `a = b` for truth values are right: one of them has to match
+                x, y = [Graph(q, helpers(fs, c, l), owners, macros[l[0]][i], arrays[l[0]][i], safe, plain[i], mine[i], kept) for i, (q, fs, c, l) in enumerate(((f, old, a, j), (g, new, b, k)))]
+                met_by, ways = [], []
+                again = compare(x, y, same, safe, met_by, ways if lines is not None else None, values, functools.lru_cache(None)(lambda t, i, kind: filled(t, i, tip, kind)) if deep else lambda t, i, kind: False)
+                d = again if not kept or not again else d  # what the first reading found is easier to understand
+                if not again:
+                    break
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
             return "cannot be compared: %s" % e
         if d:
