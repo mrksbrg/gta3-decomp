@@ -46,6 +46,15 @@
 #ifdef GTA_PS2
 extern unsigned char act_direct[6];
 extern unsigned char act_align[6];
+static void
+FinishPressureRequest(CPad *pPad, int16 pad)
+{
+	if (scePadGetReqState(pad, 0)==scePadReqStateFaild) pPad->Phase--;
+	if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
+	{
+		pPad->Phase=80;
+	}
+}
 #endif
 
 static void
@@ -138,11 +147,7 @@ void CPad::Update(int16 pad)
 		break;
 
 	case 77: // Dualshock2 check status of request pressure sensitive mode
-		if (scePadGetReqState(pad, 0)==scePadReqStateFaild) Phase--;
-		if (scePadGetReqState(pad, 0)==scePadReqStateComplete)
-		{
-			Phase=80;
-		}
+		FinishPressureRequest(this, pad);
 		break;
 
 		// DualShock 2 Controller
