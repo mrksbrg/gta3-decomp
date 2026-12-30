@@ -601,7 +601,16 @@ Functions with other parameters get a typedef, a struct and a table of their own
 As soon as something stands behind a loop, each row that is found has to leave the function. The field of the input has the type of the input itself. One function per commit; the check writes
 `Recipe L (with functions)` into the message, so that `git log --grep "(with functions)"` finds these steps.
 
-**Not when** a case runs on into the next one, is left from its middle or holds a `goto`, or a value is no constant.
+**Three more kinds of tables** (for every lane, by the owner's decision of 30 December 2026):
+
+- **A function of another class.** The row holds `&CCam::Process_1rstPerson`, and the loop calls `(cam->*row.process)(...)`. The function type stands in a `typedef` of its own, not in the
+  struct. `cam` is a parameter `CCam *cam`, or a call such as `CPad::GetPad(PAD1)` whose class declares it as `static CPad *GetPad(...)`; for any other object the check can't tell the class and refuses.
+- **Several loops in a function that returns nothing.** Each row that is found ends with a bare `return;`. What stands behind the loops has to run for such a row as well if it did before.
+- **Cases that run on into an empty `default: break;`.** They need no row: the function does nothing for them, as before.
+
+Each loop has a struct, a table and a row name of its own.
+
+**Not when** a case runs on into another one that does something, is left from its middle or holds a `goto`, or a value is no constant.
 
 **The check:** `rowtable.py` writes down for each label what the old code runs up to the end of the function, and what the new code runs with the constants of that
 row; they have to be the same, word for word, also for everything else, for every way to choose the `#if` lines. On Windows the compiler also confirms that the table
@@ -613,6 +622,8 @@ out, only the texts are compared: types and values that the table could change a
 names in another order, and a value that the old code left alone in one case, planted in 13 drafted steps: 2153 of 2153 refused by the comparison of the texts.
 With functions, planted in one drafted step: 559 of 559 refused by the comparison of the texts (rows left out, doubled or exchanged, a function of another row or class, other arguments,
 another object, another question, another default). 6 of 6 were refused by the compiler: another whole type for the input (3), and a function type with another result or other parameters (3).
+The three kinds of 30 December: 4,383 planted in four drafted files and three small ones (each line dropped, doubled or exchanged, each word replaced by up to four others, rows and functions exchanged). The texts and
+the compiler refuse all but 75, and those change nothing: rows with different labels in another order, a doubled `return;`, moved or missing empty lines, the name of a parameter in a `typedef`, `int32` for `int`.
 
 ---
 
@@ -1310,3 +1321,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-30 01:15 | win | Four more runs, 199 in all: s142 (`rampages`), s143 (`company`: a passenger of the trade), s144 (`texts`) and s145 (`sights`: the cameras for aiming). BASE is a new commit: the original with the longer driver. **After taking the tools, take every `src/extras/` file with `arness` in its name from `campaign/win-01`, too.** | Code that no run reached. 45 of 46 planted faults showed; the other one is named in the driver's README. Each played 12 times with the refactored game and, with the original, twice and once with delays, always the same. The original with the new driver plays the 195 older games as recorded. The game with every step up to round 66 plays all 199 the same as the original. |  |
 | 2026-12-30 09:30 | win | A step that changes or moves an expression with several random numbers is refused unless `drawn.py` shows the old order in the compiled code (`step.py`, `gate.py`); it could wait for the round before. | Round 69: the wheel water of `CAutomobile::AddWheelDirtAndWater` moved word for word into a function of its own (57c5b4969), the compiler drew its two numbers the other way round, and five runs differed. `callorder.py` had only asked a person to read the line. |  |
 | 2026-12-30 11:42 | win | `logic.py`: a truth value copied from another local variable is a copy, as with numbers, not a test; start values are also compared by first use in a function with a `switch`; and a copy of a reference is read where it stands, so nothing that may change the object can come between. New tests: `test_truths.py`. | The first two misread steps in `PedDamage.cpp` that the rules allow. The third was a gap: `int then = now; f();` passed for `f(); int then = now;` with a reference `now` that `f` may change. All 9435 kept steps were looked at again: 3022 change a file in which a reference is copied, and none of them passed by this gap. |
+| 2026-12-30 14:29 | win | Recipe L takes three more kinds of tables (`rowtable.py`, with `classes.py`): functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default`. For all lanes. Three searches that git on a Mac did not understand are repaired (`replayed.is_enum`, `splits.class_text`, `dead.py`); `test_patterns.py` watches over them. | The owner's decision of 30 December 2026. 4,383 planted faults: every one that changes something is refused. |

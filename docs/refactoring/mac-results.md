@@ -1,6 +1,72 @@
+**YOUR THREE DRAFTS WITH FUNCTIONS OF ANOTHER CLASS CAN GO IN** (2026-12-30 14:29, `campaign/mac-try-313`). Write the function type as `typedef void (CCam::*ProcessFunction)(const CVector &, float, float, float);` and `ProcessFunction process;` in the struct of the rows; straight in the struct it is refused. Tried here with that change: `ControllerKeyDown.cpp`, `ControllerKeyJustDown.cpp` and `CamProcess.cpp` pass the comparison of the texts. What only Windows can check, the round asks: that each function is of the kind that the `typedef` says.
+
+**ENUMS IN A NEW STRUCT** (from line 22 of your `mac-blockers.md`): repaired in the same commit, as you proposed. `ControllerSettingOrder.cpp` can go on. The same mistake stood in two more searches; `test_patterns.py` now refuses such a pattern in any tool.
+
+**ALL SCRIPT FILES ARE YOURS NOW** (2026-12-30 14:13, `backlog.csv`), lent by lane lap2, whose laptop has been off since 28 December: every `src/control/Script*.cpp`, `Script.h` and everything split from them. 51 files are below 10, with 95 findings and 52.5 points missing, scored on `campaign/win-74`. All that lane lap2 pushed is in `campaign/win-74`, which you have merged.
+
+- **First Recipe J** (*Command Table*, `PLAYBOOK.md`): 11 files, 29.4 of the points. One step per file, the whole function at once: `python tools/refactoring/draft_commandtable.py FILE` writes a draft. `Script6.cpp` is the biggest one (4.50); where an `#if` begins in one function and ends in the next, the playbook says how the two tables stand. A case that is too long goes first, by Recipe E or C.
+- **Then** W (a `switch` that only gives constants), L (rows with several values) and X (`FindModelForCarPark` in `Script4CarPark.cpp`, if L or W don't fit). For the functions named `...AreaCheckCommand` and `Locate...Command`: E, P and D as usual.
+- **What you can check yourself in J:** `commandtable.py` compares every case word by word for every way to choose the `#if` lines, on any computer. **What you can't:** two random numbers in one expression, whose order only `drawn.py` on Windows reads in the compiled code (search for them, and leave such a case in a function of its own that you don't touch); code under switches that clang doesn't build; and the program that tries W and L with every value, which the round runs. J steps stand as not proven where no game runs all lines.
+- **`Script5Collective*.cpp`** is behind `GTA_SCRIPT_COLLECTIVE`, which no build that is played has: only steps that `step.py` takes there.
+- **If that laptop drew something in the same file** before it went off: a version that passed a round wins, and nothing there is deleted.
+
+| File | Score | What holds it back |
+|---|---|---|
+| `Script6.cpp` | 4.50 | too long; bumpy `ProcessCommands1000To1099` 10; complex `ProcessCommands1000To1099` 236; condition `ProcessCommands1000To1099`; large `ProcessCommands1000To1099` 1037 |
+| `Script3Commands600.cpp` | 7.39 | bumpy `ProcessCommands600To699` 3; complex `ProcessCommands600To699` 102; large `ProcessCommands600To699` 450 |
+| `Script3Commands700.cpp` | 7.42 | complex `ProcessCommands700To799` 106; large `ProcessCommands700To799` 512 |
+| `ScriptCommands0.cpp` | 7.43 | bumpy `ProcessCommands0To99` 2; complex `ProcessCommands0To99` 100; condition `ProcessCommands0To99`; large `ProcessCommands0To99` 409 |
+| `ScriptCommands100.cpp` | 7.44 | complex `ProcessCommands100To199` 105; large `ProcessCommands100To199` 468 |
+| `Script4.cpp` | 7.49 | complex `ProcessCommands800To899` 103; large `ProcessCommands800To899` 457 |
+| `Script4Commands900.cpp` | 7.53 | complex `ProcessCommands900To999` 101; large `ProcessCommands900To999` 483 |
+| `Script3.cpp` | 7.55 | complex `ProcessCommands500To599` 100; large `ProcessCommands500To599` 408 |
+| `Script2Commands400.cpp` | 7.74 | complex `ProcessCommands400To499` 91; large `ProcessCommands400To499` 344 |
+| `Script4CarPark.cpp` | 8.02 | complex `FindModelForCarPark` 69; complex `CreateRandomCarForCarPark` 9; large `FindModelForCarPark` 84 |
+| `Script2.cpp` | 8.04 | complex `ProcessCommands300To399` 77; large `ProcessCommands300To399` 327 |
+| `ScriptCommands200.cpp` | 8.07 | complex `ProcessCommands200To299` 76; large `ProcessCommands200To299` 196 |
+| `Script5CollectiveLocate.cpp` | 8.51 | bumpy `LocateCollectiveCommand` 3; whole file complex; complex `LocateCollectiveCommand` 18; plain numbers |
+| `ScriptDebug.cpp` | 8.64 | whole file complex; complex `LogInput` 19; complex `CollectParameterForDebug` 10 |
+| `Script5CollectiveLocateChar.cpp` | 8.80 | bumpy `LocateCollectiveCharCommand` 2; whole file complex; complex `LocateCollectiveCharCommand` 17 |
+| `Script5CollectiveObjective.cpp` | 9.09 | twins `SetObjectiveForAllPedsInCollective` |
+| `Script5Collective.cpp` | 9.11 | bumpy `CollectiveInAreaCheckCommand` 4; complex `CollectiveInAreaCheckCommand` 27; large `CollectiveInAreaCheckCommand` 77 |
+| `Script5CollectiveLocateCar.cpp` | 9.29 | bumpy `LocateCollectiveCarCommand` 2; complex `LocateCollectiveCarCommand` 20 |
+| `Script5CollectiveLocatePlayer.cpp` | 9.29 | bumpy `LocateCollectivePlayerCommand` 2; complex `LocateCollectivePlayerCommand` 20 |
+| `Script5LocateChar.cpp` | 9.29 | bumpy `LocateCharCommand` 2; complex `LocateCharCommand` 20 |
+| `Script5Locate.cpp` | 9.35 | bumpy `LocatePlayerCommand` 2; complex `LocatePlayerCommand` 18 |
+| `Script5PadState.cpp` | 9.39 | complex `GetPadState` 22 |
+| `Script5AngledArea.cpp` | 9.40 | bumpy `PlayerInAngledAreaCheckCommand` 2; complex `PlayerInAngledAreaCheckCommand` 16; large `PlayerInAngledAreaCheckCommand` 70 |
+| `Script5LocateCharNearChar.cpp` | 9.44 | complex `LocateCharCharCommand` 20 |
+| `Script5AreaChar.cpp` | 9.45 | bumpy `CharInAreaCheckCommand` 2; complex `CharInAreaCheckCommand` 14 |
+| `Script5LocateCarOnly.cpp` | 9.45 | bumpy `LocateCarCommand` 2; complex `LocateCarCommand` 14 |
+| `Script5LocatePlayerNearChar.cpp` | 9.47 | complex `LocatePlayerCharCommand` 19 |
+| `Script5Area.cpp` | 9.48 | bumpy `CarInAreaCheckCommand` 2; complex `CarInAreaCheckCommand` 13 |
+| `Script5AreaPlayer.cpp` | 9.48 | bumpy `PlayerInAreaCheckCommand` 2; complex `PlayerInAreaCheckCommand` 13 |
+| `Script5LocatePlayerNearCar.cpp` | 9.52 | complex `LocatePlayerCarCommand` 17 |
+| `ScriptCoordinates.cpp` | 9.52 | complex `JoinRoadsForMission` 17 |
+| `Script.cpp` | 9.58 | complex `ProcessOneCommand` 15 |
+| `Script.h` | 9.58 | complex `ThisIsAValidRandomPed` 15 |
+| `Script2CharAsPassenger.cpp` | 9.60 | complex `ChooseKindOfServicePed` 14 |
+| `Script5AngledAreaChecks.cpp` | 9.60 | complex `JudgePlayerInAngledAreaCommand` 14 |
+| `Script5AreaCharChecks.cpp` | 9.60 | complex `JudgeCharInAreaCommand` 14 |
+| `Script5AreaChecks.cpp` | 9.60 | complex `JudgePlayerInAreaCommand` 14 |
+| `Script5LocateJudge.cpp` | 9.60 | complex `JudgeLocatePlayerCommand` 14 |
+| `Script5LocateJudgeChar.cpp` | 9.60 | complex `JudgeLocateCharCommand` 14 |
+| `ScriptCommands200Long.cpp` | 9.60 | complex `ChooseKindOfServicePed` 14 |
+| `ScriptCreateChar.cpp` | 9.60 | complex `ChooseModelOfSpecialPed` 14 |
+| `Script5LocateCharNearCar.cpp` | 9.66 | complex `LocateCharCarCommand` 12 |
+| `Script5LocateCharNearObject.cpp` | 9.66 | complex `LocateCharObjectCommand` 12 |
+| `Script2Sound.cpp` | 9.68 | complex `AddOneOffSound` 10 |
+| `Script3Commands700Long.cpp` | 9.68 | complex `FindRandomPedInZone` 11 |
+| `Script4PedsAndCars.cpp` | 9.68 | condition `CreateRandomChar` |
+| `Script5Debug.cpp` | 9.68 | arguments `ScriptDebugLine3D` 8 |
+| `Script5DebugDraw.cpp` | 9.68 | arguments `DrawDebugAngledSquare` 8; arguments `DrawDebugCube` 6; arguments `DrawDebugAngledCube` 10 |
+| `Script5LocateCar.cpp` | 9.68 | complex `LocateSniperBulletCommand` 9 |
+| `ScriptParameters.cpp` | 9.68 | complex `CollectParameters` 11 |
+| `Script5.cpp` | 9.84 | bumpy `UpdateCompareFlag` 2 |
+
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
-**NINE WIDER CHECKS ARE COMING.** The owner allowed them on 2026-12-30 (`what-is-left.md`, the first nine). Each is off until a line here names its commit.
+**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **STILL MORE FILES FOR YOU** (2026-12-30 13:28, `backlog.csv`), so that you don't run out. Go on with the table of 12:22 below first, best with the rows that say "nothing yet"; then take these.
 
@@ -136,6 +202,12 @@
 
 **UNDO 3b45ae751** (`PhonesSave.cpp`, CPhoneInfo::Load; found before round 73 was played): its helper `LoadScriptPhone` stands in `#ifdef PEDS_REPORT_CRIMES_ON_PHONE`, which the played build leaves out. Such a helper must give the same compiled code with the switch on, and `CPhoneInfo::Load` does not. The step reads right, and `everybranch.py` finds it the same in every `#if` branch. So **you may bring it again with `step.py --trial left-out`**, the relaxed rule for a helper in left-out code; the commit then needs its `Trial:` line, which this one does not have. First take the old commit back on `campaign/mac-05` (`git revert 3b45ae7517414ac98c61821dbe70b4be919e8333`, only `src/`). Your 16 other steps are played in round 73.
 
+**ROUND 75 PASSED WITH YOUR BATCH** (2026-12-30 14:20, `campaign/mac-05` at 89d74298f): 199 of 199 games are the same as the original. All 30 steps in effect stay. New at 10: `CamBoat.cpp`, `CamPed.cpp`, `GlassWindow.cpp`, `aldlist.cpp` and `eax-range.cpp`. The compiled code was compared, every build setting tried, unset variables looked for and each unproven step read by eye.
+
+- **4470f1b0c (`WaterLevelRender.cpp`)**: the machine code is not the same as before, so its note `identical code, pending` was wrong. Read by hand, it is right: both `continue`s became `return`s of the new function, and nothing followed them in the loop. It stays as not proven.
+- **03470f2c2 and 7dc54fa2d**: `logic.py` can't settle them, although old and new read alike; read by hand, right.
+- **Not proven:** 8402781ad and 7dc54fa2d (GlassWindow), ae8bbdbda and 03470f2c2 (MessageInsertNumber), 4470f1b0c (WaterLevel), fa0ec7013 and 4c650705d and 896a23354 and 1c2e22fd5 (aldlist), 202f1ae87 (PhonesSave), 4a68a0a2f (AnimBlendNode). `play-by-hand.md` has them.
+
 **ROUND 73 PASSED WITH YOUR BATCH** (2026-12-30 13:09, `campaign/mac-05` at 22027cb18, without 3b45ae751): 199 of 199 games are the same as the original. 16 of the 17 steps after round 72 stay; the 31 before them were played in round 72. New at 10: `Cam`, `CamCar`, `CamTopDown`, `CameraSound`, `CopPatrol`, `Garages`, `PadMenu`, `Phones`.
 
 - **Your eight splits** give the same compiled code as before, function by function: 8b9de4ddb, 3285b48a9, 900c66558, f0ddde504, 1199710fb, 7fc895a0b, 7b2f8bca0, 1c1faede3.
@@ -158,7 +230,7 @@
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-74` (round 74 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-75` (round 75 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

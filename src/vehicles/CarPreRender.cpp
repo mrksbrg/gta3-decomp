@@ -217,6 +217,27 @@ SmokeFromToyWheel(CAutomobile *car, int i)
 	}
 }
 
+struct tSirenLight
+{
+	uint8 r;
+	uint8 g;
+	uint8 b;
+};
+
+static void
+ShineWithSiren(CAutomobile *car, CVector &pos, const tSirenLight &light)
+{
+	float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
+	float s = 8.0f*Sin(angle);
+	float c = 8.0f*Cos(angle);
+	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, gpShadowHeadLightsTex,
+		&pos, c, s, s, -c, light.r, light.g, light.b, 8.0f);
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		pos + car->GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
+		light.r*0.02f, light.g*0.02f, light.b*0.02f, CPointLights::FOG_NONE, true);
+}
+
 static void
 ShowSiren(CAutomobile *car)
 {
@@ -278,15 +299,7 @@ ShowSiren(CAutomobile *car)
 	}
 
 	CVector pos = car->GetPosition();
-	float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
-	float s = 8.0f*Sin(angle);
-	float c = 8.0f*Cos(angle);
-	CShadows::StoreCarLightShadow(car, (uintptr)car + 21, gpShadowHeadLightsTex,
-		&pos, c, s, s, -c, r, g, b, 8.0f);
-
-	CPointLights::AddLight(CPointLights::LIGHT_POINT,
-		pos + car->GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
-		r*0.02f, g*0.02f, b*0.02f, CPointLights::FOG_NONE, true);
+	ShineWithSiren(car, pos, { r, g, b });
 
 	pos1 = car->GetMatrix() * pos1;
 	pos2 = car->GetMatrix() * pos2;
@@ -354,9 +367,29 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 }
 
 static void
+AddFumesOfTwoPipes(int n, const CVector &pos1, const CVector &pos2, const CVector &dir)
+{
+	int i;
+
+	for(i = 0; i <= n; i++){
+		CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+		CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
+	}
+}
+
+static void
+AddFumesOfOnePipe(int n, const CVector &pos1, const CVector &dir)
+{
+	int i;
+
+	for(i = 0; i <= n; i++)
+		CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+}
+
+static void
 SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 {
-	int i, n;
+	int n;
 	CVector exhaustPos = mi->m_positions[CAR_POS_EXHAUST];
 	CVector pos1, pos2, dir;
 
@@ -376,13 +409,85 @@ SmokeFromExhaust(CAutomobile *car, CVehicleModelInfo *mi, float fwdSpeed)
 
 		n = 4.0f*car->m_fGasPedal;
 		if(dblExhaust)
-			for(i = 0; i <= n; i++){
-				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
-				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos2, dir);
-			}
+			AddFumesOfTwoPipes(n, pos1, pos2, dir);
 		else
-			for(i = 0; i <= n; i++)
-				CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
+			AddFumesOfOnePipe(n, pos1, dir);
+	}
+}
+
+static void
+ShowSirenIfOn(CAutomobile *car)
+{
+	if(car->m_bSirenOrAlarm){
+		ShowSiren(car);
+	}
+}
+
+static void
+ShowLightOfFbiCar(CAutomobile *car)
+{
+	if(car->m_bSirenOrAlarm){
+		AddFbiLight(car);
+	}
+}
+
+static void
+ShowTaxiSignIfOn(CAutomobile *car)
+{
+	if(car->bTaxiLight){
+		ShowTaxiSign(car);
+	}
+}
+
+static void
+ShowSirenOrSign(CAutomobile *car)
+{
+	switch(car->GetModelIndex()){
+	case MI_FIRETRUCK:
+	case MI_AMBULAN:
+	case MI_POLICE:
+	case MI_ENFORCER:
+		ShowSirenIfOn(car);
+		break;
+
+	case MI_FBICAR:
+		ShowLightOfFbiCar(car);
+		break;
+
+	case MI_TAXI:
+	case MI_CABBIE:
+	case MI_BORGNINE:
+		ShowTaxiSignIfOn(car);
+		break;
+	}
+}
+
+static void
+SmokeFromToyWheels(CAutomobile *car)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		SmokeFromToyWheel(car, i);
+	}
+}
+
+static void
+SmokeFromWheels(CAutomobile *car, float fwdSpeed)
+{
+	if(car->GetModelIndex() == MI_DODO){
+		; // nothing
+	}else if(car->GetModelIndex() == MI_RCBANDIT){
+		SmokeFromToyWheels(car);
+	}else{
+		if(car->GetStatus() == STATUS_SIMPLE){
+			PlaceWheelsOfSimpleCar(car);
+		}
+
+		int drawParticles = Abs(fwdSpeed) < 90.0f;
+		if(HasActiveStatus(car)){
+			DriveOnWheels(car, fwdSpeed, drawParticles);
+		}
 	}
 }
 
@@ -402,22 +507,7 @@ CAutomobile::PreRender(void)
 
 	// Wheel particles
 
-	if(GetModelIndex() == MI_DODO){
-		; // nothing
-	}else if(GetModelIndex() == MI_RCBANDIT){
-		for(i = 0; i < 4; i++){
-			SmokeFromToyWheel(this, i);
-		}
-	}else{
-		if(GetStatus() == STATUS_SIMPLE){
-			PlaceWheelsOfSimpleCar(this);
-		}
-
-		int drawParticles = Abs(fwdSpeed) < 90.0f;
-		if(HasActiveStatus(this)){
-			DriveOnWheels(this, fwdSpeed, drawParticles);
-		}
-	}
+	SmokeFromWheels(this, fwdSpeed);
 
 	if(m_aCarNodes[CAR_WHEEL_RM]){
 		// assume middle wheels are two units before rear ones
@@ -461,30 +551,7 @@ CAutomobile::PreRender(void)
 
 
 	// Siren and taxi lights
-	switch(GetModelIndex()){
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_POLICE:
-	case MI_ENFORCER:
-		if(m_bSirenOrAlarm){
-			ShowSiren(this);
-		}
-		break;
-
-	case MI_FBICAR:
-		if(m_bSirenOrAlarm){
-			AddFbiLight(this);
-		}
-		break;
-
-	case MI_TAXI:
-	case MI_CABBIE:
-	case MI_BORGNINE:
-		if(bTaxiLight){
-			ShowTaxiSign(this);
-		}
-		break;
-	}
+	ShowSirenOrSign(this);
 
 	if(HasCarLights(this)) {
 	ShowLights(this, mi);

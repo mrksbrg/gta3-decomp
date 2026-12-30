@@ -77,6 +77,7 @@ static void
 FindTargetOnFlightAway(CHeli *heli, CVector &target)
 {
 	switch (heli->m_pathState) {
+	// Circle around dam
 	case 9:
 		target.x = DamPathX[PathPoint];
 		target.y = DamPathY[PathPoint];
@@ -124,7 +125,6 @@ LandOrTakeOff(CHeli *heli, CVector &target)
 	case 8:
 		TakeOff(heli, target);
 		break;
-	// Circle around dam
 	default:
 		FindTargetOnFlightAway(heli, target);
 		break;

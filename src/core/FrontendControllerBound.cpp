@@ -288,6 +288,38 @@ FlashWaitingText(CMenuManager *menu, int &nextX, const tWaitingTextPlace &place)
 	}
 }
 
+static void
+MoveBehindKey(wchar *settingText, int bindingMargin, int &nextX)
+{
+#ifdef MORE_LANGUAGES
+	if (CFont::IsJapanese())
+		nextX += CFont::GetStringWidth_Jap(settingText) + bindingMargin;
+	else
+#endif
+		nextX += CFont::GetStringWidth(settingText, true) + bindingMargin;
+}
+
+struct tMissingBinding
+{
+	int optionIdx;
+	int action;
+	int x;
+	int y;
+	int numBindings;
+};
+
+static void
+PrintMissingBinding(CMenuManager *menu, int8 column, const tMissingBinding &state)
+{
+	if (state.action == -1) {
+		PrintInGrey(menu, state.x, state.y, "FEC_NUS"); // not used
+	} else if (state.action == -2) {
+		PrintInGrey(menu, state.x, state.y, "FEC_CMP"); // combo: l+r
+	} else if (state.numBindings == 0) {
+		PrintUnbound(menu, column, { state.optionIdx, state.x, state.y });
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -384,21 +416,10 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 					nextX += CFont::GetStringWidth(seperator, true) + bindingMargin;
 				}
 				CFont::PrintString(nextX, nextY, settingText);
-#ifdef MORE_LANGUAGES
-				if (CFont::IsJapanese())
-					nextX += CFont::GetStringWidth_Jap(settingText) + bindingMargin;
-				else
-#endif
-					nextX += CFont::GetStringWidth(settingText, true) + bindingMargin;
+				MoveBehindKey(settingText, bindingMargin, nextX);
 			}
 		}
-		if (controllerAction == -1) {
-			PrintInGrey(this, nextX, nextY, "FEC_NUS"); // not used
-		} else if (controllerAction == -2) {
-			PrintInGrey(this, nextX, nextY, "FEC_CMP"); // combo: l+r
-		} else if (bindingsForThisOpt == 0) {
-			PrintUnbound(this, column, { optionIdx, nextX, nextY });
-		}
+		PrintMissingBinding(this, column, { optionIdx, controllerAction, nextX, nextY, bindingsForThisOpt });
 
 		if (IsSelectedColumn(this, column)) {
 
