@@ -41,19 +41,17 @@ ChooseWayFromRight(CPed *ped, const PedAtObject &side)
 {
 	if (side.goingToEnterCar && IsRightDoor(ped->m_vehDoor)) {
 		ped->m_walkAroundType = 0;
+	} else if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) >= 0.0f) {
+		if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
+			ped->m_walkAroundType = 1;
+		} else if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
+			ped->m_walkAroundType = 1;
+		}
 	} else {
-		if (CGeneral::LimitRadianAngle(ped->m_fRotationDest - side.angleToFaceObjCenter) >= 0.0f) {
-			if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-				ped->m_walkAroundType = 1;
-			} else if (IsBlockedAt(side.entityOnBottomLeftOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
-				ped->m_walkAroundType = 1;
-			}
-		} else {
-			if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-				ped->m_walkAroundType = 4;
-			} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-				ped->m_walkAroundType = 4;
-			}
+		if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+			ped->m_walkAroundType = 4;
+		} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+			ped->m_walkAroundType = 4;
 		}
 	}
 }
