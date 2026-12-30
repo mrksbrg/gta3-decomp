@@ -703,3 +703,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::InitialiseMenuContents,src/core/Frontend_PS2.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::InitialiseMenuContents,src/core/Frontend_PS2.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::InitialiseMenuContents,src/core/Frontend_PS2.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::InitialiseMenuContents,src/core/Frontend_PS2.cpp,identical,19.44.35215,d06a7ceb3560,

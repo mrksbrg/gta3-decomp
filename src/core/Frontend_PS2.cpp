@@ -1338,6 +1338,23 @@ ShowHighestScores(void)
 		STAT_LINE("FEST_H4", &CStats::HighestScores[4], 0, nil);
 }
 
+static void
+ShowBestStunt(void)
+{
+	switch (CStats::BestStuntJump)
+	{
+		case 1:  STAT_PARAM("INSTUN"); break;
+		case 2:  STAT_PARAM("PRINST"); break;
+		case 3:  STAT_PARAM("DBINST"); break;
+		case 4:  STAT_PARAM("DBPINS"); break;
+		case 5:  STAT_PARAM("TRINST"); break;
+		case 6:  STAT_PARAM("PRTRST"); break;
+		case 7:  STAT_PARAM("QUINST"); break;
+		case 8:  STAT_PARAM("PQUINS"); break;
+		default: STAT_PARAM("NOSTUC"); break;
+	}
+}
+
 void
 CMenuManager::InitialiseMenuContents(void)
 {
@@ -1411,18 +1428,7 @@ CMenuManager::InitialiseMenuContents(void)
 
 		STAT_HEADER("BSTSTU");
 
-		switch (CStats::BestStuntJump)
-		{
-			case 1:  STAT_PARAM("INSTUN"); break;
-			case 2:  STAT_PARAM("PRINST"); break;
-			case 3:  STAT_PARAM("DBINST"); break;
-			case 4:  STAT_PARAM("DBPINS"); break;
-			case 5:  STAT_PARAM("TRINST"); break;
-			case 6:  STAT_PARAM("PRTRST"); break;
-			case 7:  STAT_PARAM("QUINST"); break;
-			case 8:  STAT_PARAM("PQUINS"); break;
-			default: STAT_PARAM("NOSTUC"); break;
-		}
+		ShowBestStunt();
 
 		STAT_LINE("PASDRO", &CStats::PassengersDroppedOffWithTaxi, 0, nil);
 		STAT_LINE("MONTAX", &CStats::MoneyMadeWithTaxi, 0, nil);
