@@ -195,6 +195,15 @@ SetIntervalOfChecks(CPed *ped, float &checkIntervalInTime)
 	}
 }
 
+static void
+FitBoxToFallenPole(const CVector &objColMin, const CVector &objColMax, CVector2D &adjustedColMin, CVector2D &adjustedColMax)
+{
+	adjustedColMin.x = 1.2f * (adjustedColMin.x < adjustedColMin.y ? adjustedColMin.x : adjustedColMin.y);
+	adjustedColMax.x = 1.2f * (adjustedColMax.x > adjustedColMax.y ? adjustedColMax.x : adjustedColMax.y);
+	adjustedColMin.y = 1.2f * objColMin.z;
+	adjustedColMax.y = 1.2f * objColMax.z;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -240,10 +249,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		if (objMat.GetUp().z <= 0.57f) {
 
 			// Specific calculations for traffic lights, didn't get a bit.
-			adjustedColMin.x = 1.2f * (adjustedColMin.x < adjustedColMin.y ? adjustedColMin.x : adjustedColMin.y);
-			adjustedColMax.x = 1.2f * (adjustedColMax.x > adjustedColMax.y ? adjustedColMax.x : adjustedColMax.y);
-			adjustedColMin.y = 1.2f * objColMin.z;
-			adjustedColMax.y = 1.2f * objColMax.z;
+			FitBoxToFallenPole(objColMin, objColMax, adjustedColMin, adjustedColMax);
 			dirToSet = objMat.GetUp().Heading();
 			objMat.SetUnity();
 			objMat.RotateZ(dirToSet);
