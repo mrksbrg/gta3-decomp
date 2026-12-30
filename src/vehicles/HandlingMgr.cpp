@@ -267,20 +267,10 @@ cHandlingDataMgr::FindExactWord(const char *word, const char *words, int wordLen
 }
 
 
-void
-cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *handling)
+static float
+FindMaxVelocity(tHandlingData *handling)
 {
-	// acceleration is in ms^-2, but we need mf^-2 where f is one frame time (50fps)
 	float velocity, a, b;
-
-	handling->Transmission.fEngineAcceleration *= 1.0f/(50.0f*50.0f);
-	handling->Transmission.fMaxVelocity *= 1000.0f/(60.0f*60.0f * 50.0f);
-	handling->fBrakeDeceleration *= 1.0f/(50.0f*50.0f);
-	handling->fTurnMass = (sq(handling->Dimension.x) + sq(handling->Dimension.y)) * handling->fMass / 12.0f;
-	if(handling->fTurnMass < 10.0f)
-		handling->fTurnMass *= 5.0f;
-	handling->fInvMass = 1.0f/handling->fMass;
-	handling->fBuoyancy = 100.0f/handling->nPercentSubmerged * GRAVITY*handling->fMass;
 
 	// Don't quite understand this. What seems to be going on is that
 	// we calculate a drag (air resistance) deceleration for a given velocity and
@@ -298,6 +288,25 @@ cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *handling)
 		// can't make sense of this... maybe  v - v/(drag + 1)  ? but that doesn't make so much sense either
 		b = -velocity * (1.0f/(a_drag + 1.0f) - 1.0f);
 	}
+	return velocity;
+}
+
+void
+cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *handling)
+{
+	// acceleration is in ms^-2, but we need mf^-2 where f is one frame time (50fps)
+	float velocity;
+
+	handling->Transmission.fEngineAcceleration *= 1.0f/(50.0f*50.0f);
+	handling->Transmission.fMaxVelocity *= 1000.0f/(60.0f*60.0f * 50.0f);
+	handling->fBrakeDeceleration *= 1.0f/(50.0f*50.0f);
+	handling->fTurnMass = (sq(handling->Dimension.x) + sq(handling->Dimension.y)) * handling->fMass / 12.0f;
+	if(handling->fTurnMass < 10.0f)
+		handling->fTurnMass *= 5.0f;
+	handling->fInvMass = 1.0f/handling->fMass;
+	handling->fBuoyancy = 100.0f/handling->nPercentSubmerged * GRAVITY*handling->fMass;
+
+	velocity = FindMaxVelocity(handling);
 
 	if(handling->nIdentifier == HANDLING_RCBANDIT){
 		handling->Transmission.fMaxCruiseVelocity = handling->Transmission.fMaxVelocity;
