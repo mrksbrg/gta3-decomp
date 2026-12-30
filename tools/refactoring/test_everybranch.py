@@ -300,6 +300,16 @@ class Moves(unittest.TestCase):
         self.assertIn("Real is not declared", ask(head + own + user)[0])  # planted: there it was the file's own one
         self.assertIn("Real is not declared", ask(head + own.replace("int\n", "static int\n", 1) + user)[0])
 
+    def test_the_value_of_a_variable_is_no_declaration(self):
+        """glfw.cpp: `static RwBool ForegroundApp = TRUE;` does not declare TRUE."""
+        head, one = '#include "common.h"\n\n', "void\nOne(void)\n{\n\tApp = TRUE;\n}\n"
+        two = "void\nTwo(void)\n{\n\tOther = TRUE;\n}\n"
+        ask = lambda var, rest: everybranch.moved_whole(head + var + one + two, {"a.cpp": head + var + one, "b.cpp": head + rest + two}, "")  # noqa: E731
+        self.assertEqual([], ask("static RwBool App = TRUE;\n", ""))
+        self.assertIn("Other is not declared", ask("static RwBool App = TRUE;\nstatic RwBool Other = FALSE;\n", "")[0])
+        self.assertIn("TRUE is not declared", ask("#define TRUE 1\nstatic RwBool App = TRUE;\n", "")[0])
+        self.assertIn("TRUE is not declared", ask("enum { FALSE, TRUE };\nstatic RwBool App = TRUE;\n", "")[0])
+
     def test_an_undef_that_says_nothing(self):
         head, two = '#include "common.h"\n\n', "#define TWICE(a) ((a) * 2)\nint\nOne(int a)\n{\n\treturn TWICE(a);\n}\n#undef TWICE\n"
         three, uses_it = "int\nThree(void)\n{\n\treturn 3;\n}\n", "int\nThree(void)\n{\n\treturn TWICE(3);\n}\n"

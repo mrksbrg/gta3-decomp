@@ -3,7 +3,7 @@
 
     python tools/refactoring/outputs.py [COMMIT...]        # default: the working tree against HEAD
 
-Recipe E, point 4: a new helper has at most two outputs. An output is a returned value, or a
+Recipe E, point 4: a new helper has at most two outputs, of a step of Recipe E or D three (the owner, 30 December 2026). An output is a returned value, or a
 variable of the caller that the helper gets by a reference or a pointer that is not const, that it
 writes to, and that the caller can read afterwards, also in the next turn of a loop. A buffer that
 is handed over to be filled is one output. Changing an object through the pointer to it
@@ -33,6 +33,7 @@ import machine  # noqa: E402
 import reach  # noqa: E402
 
 LIMIT = 2
+WIDER = {"E": 3, "D": 3}  # what a path leaves unset stays refused: unset.handed_over(), replayed.py, and a round asks both of every commit
 ARGUMENTS = 4
 
 
@@ -164,8 +165,8 @@ def too_many(before, after):
 
 def problems(before, after, recipe):
     """[what the recipe does not allow]"""
-    out = ["%s gives back %d values (%s): at most %d, Recipe E, point 4. What the caller does not need can be a variable of the helper" % (h, len(o), ", ".join(o), LIMIT)
-           for h, o in sorted(outputs(before, after).items()) if len(o) > LIMIT]
+    out = ["%s gives back %d values (%s): at most %d, Recipe E, point 4. What the caller does not need can be a variable of the helper" % (h, len(o), ", ".join(o), WIDER.get(recipe, LIMIT))
+           for h, o in sorted(outputs(before, after).items()) if len(o) > WIDER.get(recipe, LIMIT)]
     if recipe == "D":
         out += ["the calls of %s differ in %d values (%s): Recipe D allows one, use Recipe M" % (h, len(d), ", ".join(d))
                 for h, d in sorted(differing(before, after).items()) if len(d) > 1]
