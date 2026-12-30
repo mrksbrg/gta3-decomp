@@ -90,6 +90,45 @@ StopHydraulics(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColMo
 
 // Where a wheel was before its line moved
 // Where the line of a wheel starts, and how long it is
+// How far the wheels go, normally and raised
+struct HydraulicLimits
+{
+	CColModel *specialColModel;
+	CVehicleModelInfo *mi;
+	float normalUpperLimit;
+	float normalLowerLimit;
+	float normalSpringLength;
+	float extendedUpperLimit;
+	float extendedLowerLimit;
+	float extendedSpringLength;
+	float wheelRadius;
+};
+
+static void
+ChangeHeightWithHorn(CAutomobile *car, HydraulicLimits limits, bool &setPrevRatio)
+{
+	// Switch between normal and extended
+
+	SwitchHeight(car);
+
+	if(car->m_hydraulicState < 100){
+		if(car->m_hydraulicState == 0){
+			LowerSuspensionLimits(limits.normalUpperLimit, limits.normalLowerLimit);
+			limits.normalSpringLength = limits.normalUpperLimit - limits.normalLowerLimit;
+		}
+
+		// Reset suspension to normal
+		float normalLineLength = limits.normalSpringLength + limits.wheelRadius;
+		SetNormalHeight(car, limits.specialColModel, limits.mi, { limits.normalUpperLimit, limits.normalSpringLength, normalLineLength });
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+	}else{
+		// Reset suspension to extended
+		float extendedLineLength = limits.extendedSpringLength + limits.wheelRadius;
+		SetExtendedHeight(car, { limits.specialColModel, limits.mi, limits.extendedUpperLimit, limits.extendedSpringLength, extendedLineLength }, setPrevRatio);
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -135,26 +174,7 @@ CAutomobile::HydraulicControl(void)
 	ReactToBumps(this, setPrevRatio);
 
 	if(CPad::GetPad(0)->HornJustDown()){
-		// Switch between normal and extended
-
-		SwitchHeight(this);
-
-		if(m_hydraulicState < 100){
-			if(m_hydraulicState == 0){
-				LowerSuspensionLimits(normalUpperLimit, normalLowerLimit);
-				normalSpringLength = normalUpperLimit - normalLowerLimit;
-			}
-
-			// Reset suspension to normal
-			float normalLineLength = normalSpringLength + wheelRadius;
-			SetNormalHeight(this, specialColModel, mi, { normalUpperLimit, normalSpringLength, normalLineLength });
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-		}else{
-			// Reset suspension to extended
-			float extendedLineLength = extendedSpringLength + wheelRadius;
-			SetExtendedHeight(this, { specialColModel, mi, extendedUpperLimit, extendedSpringLength, extendedLineLength }, setPrevRatio);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-		}
+		ChangeHeightWithHorn(this, { specialColModel, mi, normalUpperLimit, normalLowerLimit, normalSpringLength, extendedUpperLimit, extendedLowerLimit, extendedSpringLength, wheelRadius }, setPrevRatio);
 	}else{
 		float suspChange[4];
 		float maxDelta = 0.0f;
