@@ -48,10 +48,16 @@ CanCamTurnPed(CPed *ped)
 	   (TheCamera.GetFadingDirection() != FADE_OUT || CDraw::FadeValue <= 100);
 }
 
-static bool
-IsPlayerMovingMouse(float MouseX, float MouseY)
+struct tMouseMove
 {
-	return (MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
+	float MouseX;
+	float MouseY;
+};
+
+static bool
+IsPlayerMovingMouse(const tMouseMove &move)
+{
+	return (move.MouseX != 0.0f || move.MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
 }
 
 #ifdef FREE_CAM
@@ -217,7 +223,7 @@ FindLookOffsets(float FOV, float &AlphaOffset, float &BetaOffset)
 	float MouseX = CPad::GetPad(0)->GetMouseX();
 	float MouseY = CPad::GetPad(0)->GetMouseY();
 	float LookLeftRight, LookUpDown;
-	if(IsPlayerMovingMouse(MouseX, MouseY)){
+	if(IsPlayerMovingMouse({ MouseX, MouseY })){
 		UseMouse = true;
 		LookLeftRight = -2.5f*MouseX;
 		LookUpDown = 4.0f*MouseY;
