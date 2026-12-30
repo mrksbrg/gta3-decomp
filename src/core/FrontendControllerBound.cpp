@@ -466,6 +466,31 @@ FindHeightOfRow(CMenuManager *menu, float &rowHeight)
 	}
 }
 
+struct tPrintedBinding
+{
+	wchar *settingText;
+	int nextY;
+	int bindingMargin;
+	int bindingWhite;
+};
+
+static void
+PrintKeyOfRow(CMenuManager *menu, const tPrintedBinding &binding, int &nextX, int &bindingsForThisOpt)
+{
+	if (binding.settingText) {
+		++bindingsForThisOpt;
+		if (bindingsForThisOpt > 1) {
+			wchar *seperator = TheText.Get("FEC_IBT");
+			CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
+			CFont::PrintString(nextX, binding.nextY, seperator);
+			CFont::SetColor(CRGBA(binding.bindingWhite, binding.bindingWhite, binding.bindingWhite, menu->FadeIn(255)));
+			nextX += CFont::GetStringWidth(seperator, true) + binding.bindingMargin;
+		}
+		CFont::PrintString(nextX, binding.nextY, binding.settingText);
+		MoveBehindKey(binding.settingText, binding.bindingMargin, nextX);
+	}
+}
+
 void
 CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
 {
@@ -501,18 +526,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		for (; contSetOrder < MAX_SETORDERS && controllerAction != -1; contSetOrder++) {
 #endif
 			wchar *settingText = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)controllerAction, (eContSetOrder)contSetOrder);
-			if (settingText) {
-				++bindingsForThisOpt;
-				if (bindingsForThisOpt > 1) {
-					wchar *seperator = TheText.Get("FEC_IBT");
-					CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
-					CFont::PrintString(nextX, nextY, seperator);
-					CFont::SetColor(CRGBA(bindingWhite, bindingWhite, bindingWhite, FadeIn(255)));
-					nextX += CFont::GetStringWidth(seperator, true) + bindingMargin;
-				}
-				CFont::PrintString(nextX, nextY, settingText);
-				MoveBehindKey(settingText, bindingMargin, nextX);
-			}
+			PrintKeyOfRow(this, { settingText, nextY, bindingMargin, bindingWhite }, nextX, bindingsForThisOpt);
 		}
 		PrintMissingBinding(this, column, { optionIdx, controllerAction, nextX, nextY, bindingsForThisOpt });
 
