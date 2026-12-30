@@ -479,3 +479,4 @@ mac-477,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 20:41,6d
 mac-478,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-30 20:43,6032c03f8f,9.22,0,2026-12-30 20:43,67a756d5cf,9.22,undone
 mac-479,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 20:44,ebc446f4ed,9.68,1,2026-12-30 20:45,035fc15e44,9.68,undone
 mac-480,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 20:45,017104c767,9.44,1,2026-12-30 20:46,5554fcee0a,9.58,kept
+mac-481,src/vehicles/CarSuspension.cpp,smell Primitive Obsession,2026-12-30 20:46,873dd2db40,9.68,,,,,open
