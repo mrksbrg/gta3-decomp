@@ -88,13 +88,13 @@ FindFreeStaticShadowSlot(void)
 }
 
 static void
-SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY)
+SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, const tShadowSides &sides)
 {
 	shadow.m_vecPosn          = *pPosn;
-	shadow.m_vecFront.x       = fFrontX;
-	shadow.m_vecFront.y       = fFrontY;
-	shadow.m_vecSide.x        = fSideX;
-	shadow.m_vecSide.y        = fSideY;
+	shadow.m_vecFront.x       = sides.fFrontX;
+	shadow.m_vecFront.y       = sides.fFrontY;
+	shadow.m_vecSide.x        = sides.fSideX;
+	shadow.m_vecSide.y        = sides.fSideY;
 }
 
 static void
@@ -142,7 +142,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 		{
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
+			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, { fFrontX, fFrontY, fSideX, fSideY });
 			MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 			GeneratePolysForStaticShadow(nSlot);
@@ -179,7 +179,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 		aStaticShadows[nSlot].m_nId              = nID;
 		SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-		SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
+		SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, { fFrontX, fFrontY, fSideX, fSideY });
 		MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 		GeneratePolysForStaticShadow(nSlot);
