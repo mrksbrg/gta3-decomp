@@ -181,6 +181,19 @@ LoadScriptsAndPools(uint8 *&buf, uint32 &size)
 	ReadDataFromBlock(CPools::LoadVehiclePool);
 }
 
+static void
+LoadObjectsAndPaths(uint8 *&buf, uint32 &size)
+{
+	printf("Loading Objects \n");
+	ReadDataFromBlock(CPools::LoadObjectPool);
+	
+	printf("Loading Paths \n");
+	ReadDataFromBlock(ThePaths.Load);
+	
+	printf("Loading Cranes \n");
+	ReadDataFromBlock(CCranes::Load);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -255,14 +268,7 @@ CMemoryCard::LoadSavedGame(void)
 	CProjectileInfo::RemoveAllProjectiles();
 	CObject::DeleteAllTempObjects();
 	
-	printf("Loading Objects \n");
-	ReadDataFromBlock(CPools::LoadObjectPool);
-	
-	printf("Loading Paths \n");
-	ReadDataFromBlock(ThePaths.Load);
-	
-	printf("Loading Cranes \n");
-	ReadDataFromBlock(CCranes::Load);
+	LoadObjectsAndPaths(buf, size);
 	
 	LoadSaveDataBlock();
 	
