@@ -482,6 +482,23 @@ ShowHelperTextOf(CMenuManager *menuManager, const char *option)
 		menuManager->SetHelperText(1);
 }
 
+static void
+UpdateHelperTexts(CMenuManager *menuManager)
+{
+	if (menuManager->m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
+		HideHelperTextOf(menuManager, "FEA_3DH");
+	}
+	if (menuManager->m_nDisplayVideoMode == menuManager->m_nPrefsVideoMode) {
+		HideHelperTextOf(menuManager, "FED_RES");
+	}
+	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
+		ShowHelperTextOf(menuManager, "FEA_3DH");
+	}
+	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
+		ShowHelperTextOf(menuManager, "FED_RES");
+	}
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1007,18 +1024,7 @@ CMenuManager::Draw()
 				SetColorOfOption(this, i, itemsAreSelectable);
 			}
 
-			if (m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
-				HideHelperTextOf(this, "FEA_3DH");
-			}
-			if (m_nDisplayVideoMode == m_nPrefsVideoMode) {
-				HideHelperTextOf(this, "FED_RES");
-			}
-			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-				ShowHelperTextOf(this, "FEA_3DH");
-			}
-			if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
-				ShowHelperTextOf(this, "FED_RES");
-			}
+			UpdateHelperTexts(this);
 			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
 				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH") != 0
 					// To make assigning built-in actions to new custom options possible.
