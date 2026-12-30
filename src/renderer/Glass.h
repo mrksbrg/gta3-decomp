@@ -29,6 +29,22 @@ enum
 	NUM_GLASSTRIANGLES = 5,
 };
 
+struct CGlassWindowPlace
+{
+	CVector pos;
+	CVector up;
+	CVector right;
+};
+
+struct CGlassWindowHit
+{
+	CVector speed;
+	CVector point;
+	float moveSpeed;
+	bool cracked;
+	bool explosion;
+};
+
 class CGlass
 {
 	static uint32 NumGlassEntities;
@@ -39,7 +55,7 @@ public:
 	static void Update(void);
 	static void Render(void);
 	static CFallingGlassPane *FindFreePane(void);
-	static void GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point, float moveSpeed, bool cracked, bool explosion);
+	static void GeneratePanesForWindow(uint32 type, const CGlassWindowPlace &window, const CGlassWindowHit &hit);
 	static void AskForObjectToBeRenderedInGlass(CEntity *entity);
 	static void RenderEntityInGlass(CEntity *entity);
 	static int32 CalcAlphaWithNormal(CVector *normal);

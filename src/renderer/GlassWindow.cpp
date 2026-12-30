@@ -66,11 +66,10 @@ GetAtMostThreePanes(float steps)
 }
 
 void
-CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
-								float moveSpeed, bool cracked, bool explosion)
+CGlass::GeneratePanesForWindow(uint32 type, const CGlassWindowPlace &window, const CGlassWindowHit &hit)
 {
-	float upLen    = up.Magnitude();
-	float rightLen = right.Magnitude();
+	float upLen    = window.up.Magnitude();
+	float rightLen = window.right.Magnitude();
 
 	float upSteps = GetAtLeastOneStep(upLen);
 
@@ -80,15 +79,15 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 
 	uint32 xsteps = GetAtMostThreePanes(rightSteps);
 
-	if ( explosion )
+	if ( hit.explosion )
 		LeaveOnePane(ysteps, xsteps);
 
 	float upScl    = upLen    / float(ysteps);
 	float rightScl = rightLen / float(xsteps);
 
 	bool bZFound;
-	float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &bZFound);
-	if ( !bZFound ) groundZ = pos.z - 2.0f;
+	float groundZ = CWorld::FindGroundZFor3DCoord(window.pos.x, window.pos.y, window.pos.z, &bZFound);
+	if ( !bZFound ) groundZ = window.pos.z - 2.0f;
 
 	for ( uint32 y = 0; y < ysteps; y++  )
 	{
@@ -104,33 +103,33 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 				{
 					pane->m_nTriIndex = i;
 					
-					pane->GetRight()  = (right * rightScl) / rightLen;
+					pane->GetRight()  = (window.right * rightScl) / rightLen;
 #ifdef FIX_BUGS
-					pane->GetUp()     = (up    * upScl)    / upLen;
+					pane->GetUp()     = (window.up    * upScl)    / upLen;
 #else
-					pane->GetUp()     = (up    * upScl)    / rightLen; // copypaste bug
+					pane->GetUp()     = (window.up    * upScl)    / rightLen; // copypaste bug
 #endif
 					CVector fwd = CrossProduct(pane->GetRight(), pane->GetUp());
 					fwd.Normalise();
 
 					pane->GetForward() = fwd;
 
-					pane->GetPosition() = right / rightLen * (rightScl * CentersWithTriangle[i].x + stepx)
-										+ up    / upLen    * (upScl    * CentersWithTriangle[i].y + stepy)
-										+ pos;
+					pane->GetPosition() = window.right / rightLen * (rightScl * CentersWithTriangle[i].x + stepx)
+										+ window.up    / upLen    * (upScl    * CentersWithTriangle[i].y + stepy)
+										+ window.pos;
 
-					pane->m_vecMoveSpeed.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.x;
-					pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.y;
-					pane->m_vecMoveSpeed.z = 0.0f + speed.z;
+					pane->m_vecMoveSpeed.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + hit.speed.x;
+					pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + hit.speed.y;
+					pane->m_vecMoveSpeed.z = 0.0f + hit.speed.z;
 
-					PushPaneFromHit(pane, point, moveSpeed);
+					PushPaneFromHit(pane, hit.point, hit.moveSpeed);
 
 					TurnPaneRandomly(pane);
 
-					SetTimeOfFall(pane, type, point);
+					SetTimeOfFall(pane, type, hit.point);
 
 					pane->m_fGroundZ = groundZ;
-					pane->m_bShattered = cracked;
+					pane->m_bShattered = hit.cracked;
 					pane->m_fStep = upLen / float(ysteps);
 					pane->m_bActive = true;
 				}
