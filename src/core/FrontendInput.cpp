@@ -95,6 +95,13 @@ CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &in
 	}
 }
 
+static void
+WarnAboutButtonCombo(e_ControllerAction action)
+{
+	if (ControlsManager.GetIsActionAButtonCombo(action))
+		DisplayComboButtonErrMsg = true;
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -111,8 +118,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 		typeToSave = MOUSE;
 	} else if (typeOfControl == JOYSTICK) {
 		typeToSave = JOYSTICK;
-		if (ControlsManager.GetIsActionAButtonCombo(action))
-			DisplayComboButtonErrMsg = true;
+		WarnAboutButtonCombo(action);
 	}
 
 #ifdef FIX_BUGS
