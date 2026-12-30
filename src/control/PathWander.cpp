@@ -25,20 +25,26 @@ GetRoughDistance(const CVector &vDist)
 	return Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
 }
 
+struct LinkedNode
+{
+	CPathFind *paths;
+	int node1;
+};
+
 static void
-FindCloserLink(CPathFind *paths, int node1, CVector &coors, float &closestDist, CTreadable *&closestMapObj)
+FindCloserLink(const LinkedNode &from, CVector &coors, float &closestDist, CTreadable *&closestMapObj)
 {
 	int k, node2;
 
-	for(k = 0; k < paths->m_pathNodes[node1].numLinks; k++){
-		node2 = paths->ConnectedNode(paths->m_pathNodes[node1].firstLink + k);
-		float lineDist = CCollision::DistToLine(&paths->m_pathNodes[node1].GetPosition(), &paths->m_pathNodes[node2].GetPosition(), &coors);
+	for(k = 0; k < from.paths->m_pathNodes[from.node1].numLinks; k++){
+		node2 = from.paths->ConnectedNode(from.paths->m_pathNodes[from.node1].firstLink + k);
+		float lineDist = CCollision::DistToLine(&from.paths->m_pathNodes[from.node1].GetPosition(), &from.paths->m_pathNodes[node2].GetPosition(), &coors);
 		if(lineDist < closestDist){
 			closestDist = lineDist;
-			if(IsCloserToFirstNode(paths, node1, node2, coors))
-				closestMapObj = paths->m_mapObjects[paths->m_pathNodes[node1].objectIndex];
+			if(IsCloserToFirstNode(from.paths, from.node1, node2, coors))
+				closestMapObj = from.paths->m_mapObjects[from.paths->m_pathNodes[from.node1].objectIndex];
 			else
-				closestMapObj = paths->m_mapObjects[paths->m_pathNodes[node2].objectIndex];
+				closestMapObj = from.paths->m_mapObjects[from.paths->m_pathNodes[node2].objectIndex];
 		}
 	}
 }
@@ -54,7 +60,7 @@ FindCloserLinkOfRoad(CPathFind *paths, int16 *nodeIndices, CVector &coors, float
 		if(node1 < 0)
 			break;
 		// FIX: game uses ThePaths here explicitly
-		FindCloserLink(paths, node1, coors, closestDist, closestMapObj);
+		FindCloserLink({ paths, node1 }, coors, closestDist, closestMapObj);
 	}
 }
 
