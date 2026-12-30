@@ -288,6 +288,24 @@ ClearCharLastWeaponDamage(CRunningScript *script, int32)
 	return 0;
 }
 
+static bool
+IsRandomCopFree(CPed *pPed)
+{
+	if (!pPed)
+		return false;
+	if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
+		return false;
+	if (pPed->m_nPedType != PEDTYPE_COP)
+		return false;
+	if (pPed->CharCreatedBy != RANDOM_CHAR)
+		return false;
+	if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
+		return false;
+	if (IsPedLeavingOrInGroup(pPed))
+		return false;
+	return true;
+}
+
 int8
 GetRandomCopInArea(CRunningScript *script, int32)
 {
@@ -301,17 +319,7 @@ GetRandomCopInArea(CRunningScript *script, int32)
 	int i = CPools::GetPedPool()->GetSize();
 	while (--i && ped_handle == -1) {
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-			continue;
-		if (pPed->m_nPedType != PEDTYPE_COP)
-			continue;
-		if (pPed->CharCreatedBy != RANDOM_CHAR)
-			continue;
-		if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
-			continue;
-		if (IsPedLeavingOrInGroup(pPed))
+		if (!IsRandomCopFree(pPed))
 			continue;
 		if (!pPed->IsWithinArea(x1, y1, x2, y2))
 			continue;
@@ -341,17 +349,7 @@ GetRandomCopInZone(CRunningScript *script, int32)
 	int i = CPools::GetPedPool()->GetSize();
 	while (--i && ped_handle == -1) {
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
-		if (!pPed)
-			continue;
-		if (CTheScripts::LastRandomPedId == CPools::GetPedPool()->GetIndex(pPed))
-			continue;
-		if (pPed->m_nPedType != PEDTYPE_COP)
-			continue;
-		if (pPed->CharCreatedBy != RANDOM_CHAR)
-			continue;
-		if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
-			continue;
-		if (IsPedLeavingOrInGroup(pPed))
+		if (!IsRandomCopFree(pPed))
 			continue;
 		if (!CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone))
 			continue;
