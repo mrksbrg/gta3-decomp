@@ -278,6 +278,16 @@ AddWheelDirt(CAutomobile *car, CColPoint *colpoint, const RwRGBA &dirtCol)
 	}
 }
 
+static bool
+SplashesOnRoad(void)
+{
+	return CWeather::WetRoads > 0.01f 
+#ifdef PC_PARTICLE	
+		&& CTimer::GetFrameCounter() & 1
+#endif	
+		;
+}
+
 int32
 CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 {
@@ -308,11 +318,7 @@ CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 		AddWheelDirt(this, colpoint, mudCol);
 		return 0;
 	default:
-		if ( CWeather::WetRoads > 0.01f 
-#ifdef PC_PARTICLE	
-			&& CTimer::GetFrameCounter() & 1
-#endif	
-			)
+		if ( SplashesOnRoad() )
 		{
 			CParticle::AddParticle(
 #if defined(FIX_BUGS) && !defined(PC_PARTICLE) // looks wrong on PC particles

@@ -2341,3 +2341,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,X,FindTargetOfCatalina,src/vehicles/HeliCatalina.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HeliCatalina.cpp: FindTargetOfCatalina differs; FindTargetOfCatalina is gone; FindTargetOnFlightAway is new; FlyToNextPathPoint is gone
 2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:46 is outside functions and no plain declaration: struct Injury
 2026-12-30,,E,ChooseGangModelByShares,src/control/CarCtrlModels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
