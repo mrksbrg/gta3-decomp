@@ -189,12 +189,18 @@ ShakePadOfShooter(CEntity *shooter)
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 }
 
-static void
-SpreadShot(int32 i, const CVector &Left, const CVector &source, CVector &target, CWeaponInfo *info)
+struct PelletOfShot
 {
-	float f = float(i - 2) * (DEGTORAD(7.5f) / 2);
+	int32 i;
+	CWeaponInfo *info;
+};
+
+static void
+SpreadShot(const PelletOfShot &pellet, const CVector &Left, const CVector &source, CVector &target)
+{
+	float f = float(pellet.i - 2) * (DEGTORAD(7.5f) / 2);
 	target  = f * Left + target - source;
-	target *= info->m_fRange;
+	target *= pellet.info->m_fRange;
 	target += source;
 }
 
@@ -469,7 +475,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				Left = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Front, TheCamera.Cams[TheCamera.ActiveCam].Up);
 			}
 
-			SpreadShot(i, Left, source, target, info);
+			SpreadShot({ i, info }, Left, source, target);
 
 			ProcessLineOfSight(source, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}
