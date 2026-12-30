@@ -96,19 +96,6 @@ MovePointsToWorld(const CMatrix &matrixB, CColPoint *spherepoints, int numCollis
 	}
 }
 
-#ifdef VU_COLLISION
-static CColTriangle*
-UnpackTriangle(CColModel &modelB, int i, VuTriangle &vutri)
-{
-	CColTriangle *tri = &modelB.triangles[i];
-	modelB.vertices[tri->a].Unpack(vutri.v0);
-	modelB.vertices[tri->b].Unpack(vutri.v1);
-	modelB.vertices[tri->c].Unpack(vutri.v2);
-	modelB.trianglePlanes[i].Unpack(vutri.plane);
-	return tri;
-}
-#endif
-
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
 // Returns the number of A's spheres that collide.
 // Returned ColPoints are in world space.
@@ -187,13 +174,21 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	if(modelB.numTriangles){
 		VuTriangle vutri;
 		// process the first triangle
-		CColTriangle *tri = UnpackTriangle(modelB, 0, vutri);
+		CColTriangle *tri = &modelB.triangles[0];
+		modelB.vertices[tri->a].Unpack(vutri.v0);
+		modelB.vertices[tri->b].Unpack(vutri.v1);
+		modelB.vertices[tri->c].Unpack(vutri.v2);
+		modelB.trianglePlanes[0].Unpack(vutri.plane);
 
 		SphereToTriangleCollisionCompressed(bsphereAB, vutri);
 
 		for(i = 1; i < modelB.numTriangles; i++){
 			// set up the next triangle while VU0 is running
-			tri = UnpackTriangle(modelB, i, vutri);
+			tri = &modelB.triangles[i];
+			modelB.vertices[tri->a].Unpack(vutri.v0);
+			modelB.vertices[tri->b].Unpack(vutri.v1);
+			modelB.vertices[tri->c].Unpack(vutri.v2);
+			modelB.trianglePlanes[i].Unpack(vutri.plane);
 
 			// check previous result
 			if(GetVUresult())
@@ -248,7 +243,11 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			VuTriangle vutri;
 			// process the first triangle
 			k = aTriangleIndicesB[0];
-			CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
+			CColTriangle *tri = &modelB.triangles[k];
+			modelB.vertices[tri->a].Unpack(vutri.v0);
+			modelB.vertices[tri->b].Unpack(vutri.v1);
+			modelB.vertices[tri->c].Unpack(vutri.v2);
+			modelB.trianglePlanes[k].Unpack(vutri.plane);
 
 			SphereToTriangleCollisionCompressed(*vusphA, vutri);
 			lasttri = tri;
@@ -256,7 +255,11 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			for(j = 1; j < numTrianglesB; j++){
 				k = aTriangleIndicesB[j];
 				// set up the next triangle while VU0 is running
-				tri = UnpackTriangle(modelB, k, vutri);
+				tri = &modelB.triangles[k];
+				modelB.vertices[tri->a].Unpack(vutri.v0);
+				modelB.vertices[tri->b].Unpack(vutri.v1);
+				modelB.vertices[tri->c].Unpack(vutri.v2);
+				modelB.trianglePlanes[k].Unpack(vutri.plane);
 
 				// check previous result
 				// TODO: this looks inlined but spherepoints[numCollisions] does not...
@@ -341,7 +344,11 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			VuTriangle vutri;
 			// process the first triangle
 			k = aTriangleIndicesB[0];
-			CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
+			CColTriangle *tri = &modelB.triangles[k];
+			modelB.vertices[tri->a].Unpack(vutri.v0);
+			modelB.vertices[tri->b].Unpack(vutri.v1);
+			modelB.vertices[tri->c].Unpack(vutri.v2);
+			modelB.trianglePlanes[k].Unpack(vutri.plane);
 
 			LineToTriangleCollisionCompressed(lineA[0], lineA[1], vutri);
 			lasttri = tri;
@@ -349,7 +356,11 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			for(j = 1; j < numTrianglesB; j++){
 				k = aTriangleIndicesB[j];
 				// set up the next triangle while VU0 is running
-				CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
+				CColTriangle *tri = &modelB.triangles[k];
+				modelB.vertices[tri->a].Unpack(vutri.v0);
+				modelB.vertices[tri->b].Unpack(vutri.v1);
+				modelB.vertices[tri->c].Unpack(vutri.v2);
+				modelB.trianglePlanes[k].Unpack(vutri.plane);
 
 				// check previous result
 				// TODO: this again somewhat looks inlined
