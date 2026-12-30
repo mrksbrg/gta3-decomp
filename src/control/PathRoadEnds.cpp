@@ -58,11 +58,18 @@ CheckForDeadEnd(CPathFind *paths, int i, int &cont)
 	}
 }
 
-static void
-SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int start, int j)
+// where the nodes of an object begin in the table, and which one it is
+struct CSlotOfObject
 {
-	tempnodes[TempListLength].numLeftLanes = objectpathinfo[start + j].numLeftLanes;
-	tempnodes[TempListLength].numRightLanes = objectpathinfo[start + j].numRightLanes;
+	int start;
+	int j;
+};
+
+static void
+SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, const CSlotOfObject &slot)
+{
+	tempnodes[TempListLength].numLeftLanes = objectpathinfo[slot.start + slot.j].numLeftLanes;
+	tempnodes[TempListLength].numRightLanes = objectpathinfo[slot.start + slot.j].numRightLanes;
 }
 
 static bool
@@ -226,7 +233,7 @@ KeepFreeRoadEnd(CPathFind *paths, uint8 type, CTempNode *tempnodes, const RoadEn
 	// link to connecting internal node
 	tempnodes[TempListLength].link1 = paths->m_mapObjects[end.object]->m_nodeIndices[type][next];
 	if(type == PATH_CAR){
-		SetLanes(tempnodes, end.objectpathinfo, end.start, end.j);
+		SetLanes(tempnodes, end.objectpathinfo, { end.start, end.j });
 	}
 	tempnodes[TempListLength++].linkState = 1;
 }
