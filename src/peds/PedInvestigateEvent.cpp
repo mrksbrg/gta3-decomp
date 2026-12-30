@@ -326,6 +326,31 @@ WatchFire(CPed *ped)
 	}
 }
 
+static void
+WatchEvent(CPed *ped)
+{
+	switch (ped->m_eventType) {
+		case EVENT_DEAD_PED:
+		case EVENT_HIT_AND_RUN:
+		case EVENT_HIT_AND_RUN_COP:
+
+			WatchDeadPed(ped);
+			break;
+		case EVENT_FIRE:
+		case EVENT_EXPLOSION:
+
+			WatchFire(ped);
+			break;
+		case EVENT_ICECREAM:
+		case EVENT_SHOPSTALL:
+
+			LookAtStall(ped);
+			break;
+		default:
+			return;
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -339,26 +364,7 @@ CPed::InvestigateEvent(void)
 		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(vecDist.x, vecDist.y, 0.0f, 0.0f);
 		SetMoveState(PEDMOVE_STILL);
 
-		switch (m_eventType) {
-			case EVENT_DEAD_PED:
-			case EVENT_HIT_AND_RUN:
-			case EVENT_HIT_AND_RUN_COP:
-
-				WatchDeadPed(this);
-				break;
-			case EVENT_FIRE:
-			case EVENT_EXPLOSION:
-
-				WatchFire(this);
-				break;
-			case EVENT_ICECREAM:
-			case EVENT_SHOPSTALL:
-
-				LookAtStall(this);
-				break;
-			default:
-				return;
-		}
+		WatchEvent(this);
 	} else {
 		GoToEvent(this, distSqr);
 	}
