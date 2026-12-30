@@ -13,9 +13,10 @@ RamOrBlockPlayer(int32 lowest)
 	return (CGeneral::GetRandomNumber() & 3) >= lowest ? MISSION_RAMPLAYER_FARAWAY : MISSION_BLOCKPLAYER_FARAWAY;
 }
 
-uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
+static uint8
+FindMissionForWantedLevel(int32 level)
 {
-	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel()){
+	switch (level){
 	case 0:
 	case 1: return MISSION_BLOCKPLAYER_FARAWAY;
 	case 2: return RamOrBlockPlayer(3);
@@ -25,6 +26,11 @@ uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
 	case 6: return RamOrBlockPlayer(1);
 	default: return MISSION_BLOCKPLAYER_FARAWAY;
 	}
+}
+
+uint8 CCarAI::FindPoliceCarMissionForWantedLevel()
+{
+	return FindMissionForWantedLevel(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel());
 }
 
 static void
