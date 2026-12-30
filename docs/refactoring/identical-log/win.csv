@@ -735,3 +735,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToPCCheatString differs; CPad::AddToPCCheatString is gone; TryCheatsForCarsAndTests is new
 2026-12-30,,E,CPad::AddToCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToCheatString differs; TryPadCheatsForPeopleAndTime is new
 2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35215,d06a7ceb3560,src/peds/PedDamage.cpp:45 is outside functions and no plain declaration: struct DeathByDamage
+2026-12-30,,E,CPad::AddToPCCheatString,src/core/PadCheats.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/PadCheats.cpp: CPad::AddToPCCheatString differs
