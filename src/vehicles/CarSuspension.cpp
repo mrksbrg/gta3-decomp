@@ -73,17 +73,11 @@ if(suspChange[wheel] > 1.0f)
 	suspChange[wheel] = 1.0f;
 }
 
-struct MoveOfWheel
-{
-	float oldZ;
-	float newZ;
-};
-
 static void
-KeepLargestMove(const MoveOfWheel &moved, float &maxDelta)
+KeepLargestMove(const float &oldZ, const float &newZ, float &maxDelta)
 {
-if(Abs(moved.newZ - moved.oldZ) > Abs(maxDelta))
-	maxDelta = moved.newZ - moved.oldZ;
+if(Abs(newZ - oldZ) > Abs(maxDelta))
+	maxDelta = newZ - oldZ;
 }
 
 static void
@@ -293,7 +287,7 @@ MoveWheelLine(CColLine &line, CVector &pos, const WheelLine &moved, float &maxDe
 	pos.z += moved.upperLimit;
 	line.p0 = pos;
 	pos.z -= moved.lineLength;
-	KeepLargestMove({ line.p1.z, pos.z }, maxDelta);
+	KeepLargestMove(line.p1.z, pos.z, maxDelta);
 	line.p1 = pos;
 }
 
