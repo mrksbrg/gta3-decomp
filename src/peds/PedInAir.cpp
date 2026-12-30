@@ -159,6 +159,16 @@ ThrowOffBuilding(CPed *ped, CVector &offsetToCheck, CVector &forceDir)
 }
 
 static void
+PushAwayFromBuilding(CPed *ped, const CVector &offsetToCheck)
+{
+	// What was that for?? It pushes player inside of collision sometimes and kills him.
+#ifdef FIX_BUGS
+	if (!ped->IsPlayer())
+#endif
+	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
+}
+
+static void
 BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
 	CVector offsetToCheck;
@@ -202,11 +212,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 	}
 	ThrowOffBuilding(ped, offsetToCheck, forceDir);
 
-	// What was that for?? It pushes player inside of collision sometimes and kills him.
-#ifdef FIX_BUGS
-	if (!ped->IsPlayer())
-#endif
-	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
+	PushAwayFromBuilding(ped, offsetToCheck);
 
 	FallOnBack(ped, offsetToCheck);
 }
