@@ -66,11 +66,17 @@ TakeSpecialColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normal
 	car->bUsingSpecialColModel = true;
 }
 
-static void
-LimitSuspensionChange(float *suspChange, int wheel)
+struct ChangeOfWheel
 {
-if(suspChange[wheel] > 1.0f)
-	suspChange[wheel] = 1.0f;
+	float *suspChange;
+	int wheel;
+};
+
+static void
+LimitSuspensionChange(const ChangeOfWheel &change)
+{
+if(change.suspChange[change.wheel] > 1.0f)
+	change.suspChange[change.wheel] = 1.0f;
 }
 
 struct MoveOfWheel
@@ -306,7 +312,7 @@ RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 	// Set suspension
 	CVector pos;
 	for(i = 0; i < 4; i++){
-		LimitSuspensionChange(range.suspChange, i);
+		LimitSuspensionChange({ range.suspChange, i });
 
 		float oldZ = range.colModel->lines[i].p1.z;
 		float upperLimit = range.suspChange[i]*(range.extendedUpperLimit-range.normalUpperLimit) + range.normalUpperLimit;
@@ -331,7 +337,7 @@ LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 	// Set suspension
 	CVector pos;
 	for(i = 0; i < 4; i++){
-		LimitSuspensionChange(range.suspChange, i);
+		LimitSuspensionChange({ range.suspChange, i });
 
 		float upperLimit = range.suspChange[i]*(range.normalUpperLimit-range.extendedUpperLimit) + range.extendedUpperLimit;
 		float springLength = range.suspChange[i]*(range.normalSpringLength-range.extendedSpringLength) + range.extendedSpringLength;
