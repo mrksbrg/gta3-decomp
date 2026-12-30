@@ -784,3 +784,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,V,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35215,d06a7ceb3560,src/renderer/Weather.cpp:379 is outside functions and no plain declaration: struct tRainOfFrame
 2026-12-30,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs
+2026-12-30,,E,CControllerConfigManager::GetControllerSettingTextKeyBoard,src/core/ControllerTextKeyboard.cpp,identical,19.44.35215,d06a7ceb3560,
