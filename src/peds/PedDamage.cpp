@@ -42,24 +42,6 @@ IsProtectedFrom(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType m
 		!CanHurtAnyPed(method);
 }
 
-static bool
-CannotBeHurt(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType method)
-{
-	if (!AnnoysPlayer(ped, player))
-		return true;
-
-
-	if (ped->DyingOrDead())
-		return true;
-
-	if (IsUntouchable(ped, method))
-		return true;
-
-	if (IsProtectedFrom(ped, player, damagedBy, method))
-		return true;
-	return false;
-}
-
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -71,7 +53,17 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	bool willLinger = false;
 	int random;
 
-	if (CannotBeHurt(this, player, damagedBy, method))
+	if (!AnnoysPlayer(this, player))
+		return false;
+
+
+	if (DyingOrDead())
+		return false;
+
+	if (IsUntouchable(this, method))
+		return false;
+
+	if (IsProtectedFrom(this, player, damagedBy, method))
 		return false;
 
 	float healthImpact;
