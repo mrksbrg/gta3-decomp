@@ -129,18 +129,28 @@ SetTransmissionField(tHandlingData *handling, int field, const char *word)
 }
 
 static void
-SetWheelField(tHandlingData *handling, int field, const char *word)
+SetTractionField(tHandlingData *handling, int field, const char *word)
 {
 	switch (field) {
 	case  9: handling->fTractionMultiplier = strtod(word, nil); break;
 	case 10: handling->fTractionLoss = strtod(word, nil); break;
 	case 11: handling->fTractionBias = strtod(word, nil); break;
+	default:
+		SetTransmissionField(handling, field, word);
+		break;
+	}
+}
+
+static void
+SetWheelField(tHandlingData *handling, int field, const char *word)
+{
+	switch (field) {
 	case 17: handling->fBrakeDeceleration = strtod(word, nil); break;
 	case 18: handling->fBrakeBias = strtod(word, nil); break;
 	case 19: handling->bABS = !!atoi(word); break;
 	case 20: handling->fSteeringLock = strtod(word, nil); break;
 	default:
-		SetTransmissionField(handling, field, word);
+		SetTractionField(handling, field, word);
 		break;
 	}
 }
