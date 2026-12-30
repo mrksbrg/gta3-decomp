@@ -197,4 +197,4 @@ win-412,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadUpJustDo
 win-413,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessDPadDownJustDown,2026-12-30 02:22,bf52c86fc0,6.03,1,2026-12-30 02:24,347dd3d825,6.11,kept
 win-414,src/core/FrontendPs2Input.cpp,function PlaySoundOfPage,2026-12-30 02:25,e8a6f337f3,6.11,1,2026-12-30 02:27,56f0f4132e,6.21,kept
 win-415,src/core/FrontendPs2Input.cpp,function EnterPage,2026-12-30 02:28,acd406ea78,6.21,1,2026-12-30 02:30,e4ee02a9f7,6.49,kept
-win-416,src/core/FrontendPs2Input.cpp,function SelectControl,2026-12-30 02:34,c51ed2a855,6.49,,,,,open
+win-416,src/core/FrontendPs2Input.cpp,function SelectControl,2026-12-30 02:34,c51ed2a855,6.49,1,2026-12-30 02:36,b06e35a297,6.59,kept
