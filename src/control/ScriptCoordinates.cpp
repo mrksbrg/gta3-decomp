@@ -1,4 +1,5 @@
 #include "common.h"
+#include "OneOf.h"
 
 #include "Script.h"
 #include "ScriptCommands.h"
@@ -36,7 +37,10 @@ FindVehicleOfPed(CPed *ped)
 static void
 JoinRoadsToCoords(CVehicle *car)
 {
-	switch (car->AutoPilot.m_nCarMission) {
+	if (IsOneOf(car->AutoPilot.m_nCarMission, MISSION_RAMCAR_FARAWAY, MISSION_RAMCAR_CLOSE, MISSION_BLOCKCAR_FARAWAY,
+		MISSION_BLOCKCAR_CLOSE, MISSION_BLOCKCAR_HANDBRAKESTOP)) {
+		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
+	} else switch (car->AutoPilot.m_nCarMission) {
 	case MISSION_GOTOCOORDS:
 	case MISSION_GOTOCOORDS_STRAIGHT:
 		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
@@ -44,13 +48,6 @@ JoinRoadsToCoords(CVehicle *car)
 	case MISSION_GOTOCOORDS_ACCURATE:
 	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
 		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-		break;
-	case MISSION_RAMCAR_FARAWAY:
-	case MISSION_RAMCAR_CLOSE:
-	case MISSION_BLOCKCAR_FARAWAY:
-	case MISSION_BLOCKCAR_CLOSE:
-	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
 		break;
 	default:
 		break;
