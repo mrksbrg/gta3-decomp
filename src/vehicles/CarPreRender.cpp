@@ -136,14 +136,20 @@ LeavesMark(int i, bool rearSkidding)
 	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding;
 }
 
-static void
-SkidWithWheel(CAutomobile *car, int i, int drawParticles)
+struct SkiddingWheel
 {
-	car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles);
+	int i;
+	int drawParticles;
+};
 
-	AddRubberSmoke(car, i);
+static void
+SkidWithWheel(CAutomobile *car, const SkiddingWheel &wheel)
+{
+	car->AddWheelDirtAndWater(&car->m_aWheelColPoints[wheel.i], wheel.drawParticles);
 
-	LeaveSkidmark(car, i);
+	AddRubberSmoke(car, wheel.i);
+
+	LeaveSkidmark(car, wheel.i);
 }
 
 // How the front of a car is seen, and whether its lights are off for a moment
@@ -359,12 +365,12 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 
 		case WHEEL_STATE_SKIDDING:
 			if(LeavesMark(i, rearSkidding)){
-				SkidWithWheel(car, i, drawParticles);
+				SkidWithWheel(car, { i, drawParticles });
 			}
 			break;
 
 		case WHEEL_STATE_FIXED:
-			SkidWithWheel(car, i, drawParticles);
+			SkidWithWheel(car, { i, drawParticles });
 			break;
 
 		default:
