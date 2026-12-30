@@ -148,6 +148,14 @@ IsAtHeightOf(const CVector &pos, const CVector &dest)
 	return 1.5f + pos.z > dest.z && pos.z - 0.5f < dest.z;
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsCarDriving(CVehicle *veh)
+{
+	return Abs(veh->m_vecMoveSpeed.x) > 0.01f || Abs(veh->m_vecMoveSpeed.y) > 0.01f;
+}
+#endif
+
 static void
 SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
 {
@@ -156,7 +164,7 @@ SetPaceToCar(CPed *ped, CVehicle *vehToSeek, float distToDestSqr)
 		ped->SetMoveState(PEDMOVE_RUN);
 #else
 	if (ped->bIsRunning ||
-		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && (Abs(vehToSeek->m_vecMoveSpeed.x) > 0.01f || Abs(vehToSeek->m_vecMoveSpeed.y) > 0.01f))
+		vehToSeek->pDriver && distToDestSqr > sq(2.0f) && IsCarDriving(vehToSeek))
 		ped->SetMoveState(PEDMOVE_RUN);
 #endif
 	else if (distToDestSqr < sq(2.0f))
