@@ -143,14 +143,17 @@ CTheZones::Update(void)
 }
 
 void
-CTheZones::CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level)
+CTheZones::CreateZone(char *name, eZoneType type,
+	              float minx, float miny, float minz,
+	              float maxx, float maxy, float maxz,
+	              eLevelName level)
 {
 	char *p;
 	char tmpname[8];
 
-	if(box.minx > box.maxx) SWAPF(box.minx, box.maxx);
-	if(box.miny > box.maxy) SWAPF(box.miny, box.maxy);
-	if(box.minz > box.maxz) SWAPF(box.minz, box.maxz);
+	if(minx > maxx) SWAPF(minx, maxx);
+	if(miny > maxy) SWAPF(miny, maxy);
+	if(minz > maxz) SWAPF(minz, maxz);
 
 	// make upper case
 	for(p = name; *p; p++) if(islower(*p)) *p = toupper(*p);
@@ -160,12 +163,12 @@ CTheZones::CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level)
 	tmpname[7] = '\0';
 	strcpy(ZoneArray[TotalNumberOfZones].name, tmpname);
 	ZoneArray[TotalNumberOfZones].type = type;
-	ZoneArray[TotalNumberOfZones].minx = box.minx;
-	ZoneArray[TotalNumberOfZones].miny = box.miny;
-	ZoneArray[TotalNumberOfZones].minz = box.minz;
-	ZoneArray[TotalNumberOfZones].maxx = box.maxx;
-	ZoneArray[TotalNumberOfZones].maxy = box.maxy;
-	ZoneArray[TotalNumberOfZones].maxz = box.maxz;
+	ZoneArray[TotalNumberOfZones].minx = minx;
+	ZoneArray[TotalNumberOfZones].miny = miny;
+	ZoneArray[TotalNumberOfZones].minz = minz;
+	ZoneArray[TotalNumberOfZones].maxx = maxx;
+	ZoneArray[TotalNumberOfZones].maxy = maxy;
+	ZoneArray[TotalNumberOfZones].maxz = maxz;
 	ZoneArray[TotalNumberOfZones].level = level;
 	if(IsNormalZone(type)){
 		ZoneArray[TotalNumberOfZones].zoneinfoDay = TotalNumberOfZoneInfos++;
