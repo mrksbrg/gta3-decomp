@@ -2509,3 +2509,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:428 is outside functions and no plain declaration: struct tHighlightedRow
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:469 is outside functions and no plain declaration: struct tPrintedBinding
+2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
