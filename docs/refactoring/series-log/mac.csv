@@ -380,3 +380,4 @@ mac-378,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibili
 mac-379,src/audio/oal/aldlist.cpp,smell Primitive Obsession,2026-12-30 13:15,202f1ae87c,9.68,4,2026-12-30 13:17,fa0ec70139,10.0,kept
 mac-380,src/entities/PhysicalImpact.cpp,function CPhysical::ApplyCollision,2026-12-30 13:19,4470f1b0c9,8.06,0,2026-12-30 13:19,260f8205d8,8.06,undone
 mac-381,src/text/MessageInsertNumber.cpp,function CMessages::InsertNumberInString,2026-12-30 13:20,7ee145dfbf,9.38,2,2026-12-30 13:22,ae8bbdbdad,9.68,kept
+mac-382,src/renderer/WaterLevelVisibility.cpp,function CWaterLevel::TestVisibilityForFineWaterBlocks,2026-12-30 13:22,c5e5a116ce,9.84,,,,,open
