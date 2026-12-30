@@ -515,13 +515,19 @@ SaveToSlot(void)
 	}
 }
 
+static void
+LeaveSpecialZone(void)
+{
+	bMemoryCardSpecialZone = false;
+	bIgnoreTriangleButton = false;
+}
+
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
 	if ( widget )
 	{
-		bMemoryCardSpecialZone = false;
-		bIgnoreTriangleButton = false;
+		LeaveSpecialZone();
 		
 		if ( !MemCardAccessTriggerCaller.CanCall() )
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_DeleteSaveGame, widget);
@@ -869,8 +875,7 @@ TriggerSave_DeleteGameDeleteGame(CMenuMultiChoiceTriggered *widget)
 {
 	if ( widget )
 	{
-		bMemoryCardSpecialZone = false;
-		bIgnoreTriangleButton  = false;
+		LeaveSpecialZone();
 		
 		if ( !MemCardAccessTriggerCaller.CanCall() )
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_DeleteGameDeleteGame, widget);
@@ -1008,8 +1013,7 @@ TriggerSave_LoadGameLoadGame(CMenuMultiChoiceTriggered *widget)
 {	
 	if ( widget )
 	{
-		bMemoryCardSpecialZone = false;
-		bIgnoreTriangleButton  = false;
+		LeaveSpecialZone();
 		
 		if ( !MemCardAccessTriggerCaller.CanCall() )
 			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_LoadGameLoadGame, widget);
