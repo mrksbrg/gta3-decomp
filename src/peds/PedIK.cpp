@@ -188,20 +188,13 @@ IsOutOfRange(float angle, const AngleRange &range)
 	return angle > range.max || angle < range.min;
 }
 
-// Where an angle moves to, and how far in one frame
-struct AngleStep
-{
-	float target;
-	float delta;
-};
-
 static void
-MoveAngle(float &angle, const AngleStep &step)
+MoveAngle(float &angle, float target, float delta)
 {
-	if (angle > step.target) {
-		angle -= step.delta;
-	} else if (angle < step.target) {
-		angle += step.delta;
+	if (angle > target) {
+		angle -= delta;
+	} else if (angle < target) {
+		angle += delta;
 	}
 }
 
@@ -212,7 +205,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 
 	// yaw
 
-	MoveAngle(limb.yaw, { targetYaw, moveInfo.yawD });
+	MoveAngle(limb.yaw, targetYaw, moveInfo.yawD);
 
 	if (Abs(limb.yaw - targetYaw) < moveInfo.yawD) {
 		limb.yaw = targetYaw;
@@ -226,7 +219,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 
 	// pitch
 
-	MoveAngle(limb.pitch, { targetPitch, moveInfo.pitchD });
+	MoveAngle(limb.pitch, targetPitch, moveInfo.pitchD);
 
 	if (Abs(limb.pitch - targetPitch) < moveInfo.pitchD)
 		limb.pitch = targetPitch;
