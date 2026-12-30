@@ -5,6 +5,12 @@
 - **b28bca1a5** (`PedObjective.cpp`) names no evidence in its message. It was looked at by itself: `logic.py` finds the same logic before and after, a reader found no difference, and the games ran the same. It stays; the next time, let `step.py` write the evidence line.
 - **a0fbf8173** (`PedProcess.cpp`) was reported for three pointers that might be unset. False alarm: every way that gets there has set them.
 - **Not proven:** 80b8d0b37 (FrontendButtons), b93f1c646 (PedExitCarRoom), 5ad88d0f7 (FrontendOptionActions), 000592335 (PedObjective), 406015d39 (FrontendInput), e8714c04f and f205c0454 (PedInAir), 84a37986d and 5b35eebf2 (PedWaitState), a9eb102d1 (EmergencyPedMedic), 38c273596 and 002d0e13e (PedProcess). `play-by-hand.md` has them.
+**YOUR FOUR LIMITS, SORTED** (2026-12-30 11:42)
+
+- **`PedDamage.cpp`: both were misreadings, and both are repaired** in `logic.py`: a `bool` copied from a field of a struct is a copy now, not a test, and the order of start values no longer counts when the function has a `switch`. Take `tools/` from `campaign/win-01` and try your steps again. Lane win has tested the repair with steps of its own making, not with yours; if one is still refused, write the message here.
+- **`FrontendInput.cpp`: the tool allows it already.** Open the series with `--smell` instead of `--function`: `python tools/refactoring/series.py open --file src/core/FrontendInput.cpp --smell "Complex Method"`. It then covers every function of the file, with at most 20 steps and that one goal.
+- **`PedCar.cpp`** (a field such as `a.b` as a value in Recipe V) **and `Frontend.cpp`** (a struct with an `#if` inside, Recipes V and R): both would let in a new kind of step, so they wait for the owner, in `what-is-left.md`. Leave them until then.
+- **New refusal:** a step that copies a reference into a variable before a call that may change it, where the old code copied it after the call. That was a gap in the check.
 
 **MORE FILES FOR YOU, start here** (2026-12-30 11:17, `backlog.csv`). Lane win lends them; the older note below still holds.
 
