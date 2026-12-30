@@ -496,4 +496,4 @@ mac-494,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,202
 mac-495,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 21:15,d4e313d7be,9.45,4,2026-12-30 21:20,1b6c9e70e4,9.53,kept
 mac-496,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 21:20,40b08110a7,9.29,1,2026-12-30 21:21,834397fe7f,9.29,undone
 mac-497,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-30 21:22,6d427cc971,9.22,0,2026-12-30 21:22,0af3673770,9.22,undone
-mac-498,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 21:22,77a5b4165a,9.68,,,,,open
+mac-498,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 21:22,77a5b4165a,9.68,0,2026-12-30 21:23,907ee456d8,9.68,undone
