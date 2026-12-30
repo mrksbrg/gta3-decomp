@@ -44,12 +44,18 @@ IsWithinHeight(const CVector &pos, const float &infZ, const float &supZ)
 		supZ >= pos.z;
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 8 : 6);
+}
+
 void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
 	float infX, infY, infZ, supX, supY, supZ;
 	CheckIfPlayerInAreaIs3D(command, b3D);
-	CollectParameters(pIp, b3D ? 8 : 6);
+	CollectAreaParameters(this, pIp, b3D);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	RequirePlayerToStop(command, pPlayerInfo, result, decided);
 	infX = *(float*)&ScriptParams[1];
