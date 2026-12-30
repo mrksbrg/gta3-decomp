@@ -785,3 +785,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-30,,E,CWaterLevel::RenderWater,src/renderer/WaterLevel.h src/renderer/WaterLevelRender.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/renderer/WaterLevelRender.cpp: CWaterLevel::RenderWater differs
 2026-12-30,,E,CControllerConfigManager::GetControllerSettingTextKeyBoard,src/core/ControllerTextKeyboard.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-30,,E,CControllerConfigManager::GetControllerSettingTextKeyBoard,src/core/ControllerTextKeyboard.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ControllerTextKeyboard.cpp: CControllerConfigManager::GetControllerSettingTextKeyBoard differs; GetTextOfSpecialKey is new
