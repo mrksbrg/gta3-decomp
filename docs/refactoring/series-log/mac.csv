@@ -523,4 +523,4 @@ mac-521,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-30 22:14,56a
 mac-522,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:19,57cce63ffd,9.68,0,2026-12-30 22:19,47c0b7f265,9.68,undone
 mac-523,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:20,4595934d3d,9.68,0,2026-12-30 22:20,6abb0dd6df,9.68,undone
 mac-524,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 22:21,55c4ebf213,9.04,0,2026-12-30 22:21,7d2a0956ec,9.04,undone
-mac-525,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:21,b2eccee51a,9.68,,,,,open
+mac-525,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:21,b2eccee51a,9.68,0,2026-12-30 22:21,5c78c21e41,9.68,undone
