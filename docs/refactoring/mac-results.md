@@ -1,3 +1,24 @@
+**MORE FILES ARE YOURS, LENT BY LANE LAP2** (2026-12-30 22:40): `src/entities`, `src/animation`, `src/math` (without `VuVector.cpp`), `Garages*`, `Record*`, `Replay*`, `FileLoader*`, `Streaming*` and `ZoneCull*`, with everything split from them. Take `docs/refactoring/backlog.csv` from `campaign/win-01`.
+
+| File | Score | |
+|---|---:|---|
+| `PhysicalImpact.cpp` | 8.06 | Most is missing here. Try a moved `return` with its own variables; `fields.py` is repaired. |
+| `PhysicalSectorList.cpp` | 8.28 | |
+| `StreamingDeleteByView.cpp` | 8.54 | |
+| `FileLoaderObjectTypes.cpp` | 8.80 | |
+| `StreamingDelete.cpp`, `ZoneCullPoints.cpp`, `PhysicalForces.cpp` | 8.81 | |
+| `PhysicalSectorsAdd.cpp` | 8.93 | |
+| `StreamingConvertObject.cpp` | 9.36 | `mi` may be unset there: that limit holds. |
+| `GaragesTest.cpp` | 9.38 | **No draft yet.** |
+| `FrameUpdate`, `ReplayInterpolation`, `FileLoaderObjects`, `FileLoaderScene`, `ZoneCullEntityVisibility`, `PhysicalMovable`, `Quaternion` | 9.38 | |
+| `StreamingRequest`, `PhysicalWallImpact` | 9.53 | |
+| `GaragesControl`, `ZoneCullHidden`, `maths.h`, `Record` (9.84) | 9.68 | |
+
+- Most of these were tried before without a gain, but before the relaxed rules (moved `return`, one more declaration, left-out code, a long series with a goal score). Those are what to try.
+- **Limits that hold:** `FileLoaderModels.cpp`, `FileLoaderObjectModels.cpp`, and `mi` in `StreamingConvertObject.cpp`. A step in the garages may not move, add or drop a read of `m_pTarget`.
+- **Leave alone:** `Entity.cpp`, where lane lap2 changes single calls (shadows and lights), and `VuVector.cpp` with `TransformPoints`.
+- Lane lap2 keeps `src/renderer`, `src/text`, `Pickup*`, `World*` and `sampman_miles*`.
+
 **`src/collision` IS YOURS NOW, EXCEPT `CollisionLineBox.cpp` AND `TempColModels.cpp`** (2026-12-30 22:30, lent by lane lap1). Take `tools/` and `docs/refactoring/backlog.csv` from `campaign/win-01`, and start from `campaign/lap1-13` at f25594add or later, where the newest steps in these files are.
 
 | File | Score | What was tried, or what holds it back |

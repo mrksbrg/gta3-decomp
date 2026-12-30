@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**FILES LENT TO LANE MAC** (2026-12-30 22:40): `src/entities`, `src/animation`, `src/math` (without `VuVector.cpp`), `Garages*`, `Record*`, `Replay*`, `FileLoader*`, `Streaming*`, `ZoneCull*`. Please start nothing new there. You still change your single calls in `Entity.cpp` (shadows and lights); lane mac leaves that file and `TransformPoints` alone. You keep `src/renderer`, `src/text`, `Pickup*`, `World*` and `sampman_miles*`.
+
 **A CAST IN RECIPE A IS ALLOWED** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
 
 - **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
