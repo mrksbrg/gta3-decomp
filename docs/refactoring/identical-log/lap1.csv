@@ -2291,3 +2291,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,G,DriveInCar,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: DriveInCar differs; DriveInCar is new
 2026-12-30,,X,ActInState,src/peds/PedProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedProcess.cpp: ActInState is gone; GetAwayOrFight is new; UpdateLivingPed differs
 2026-12-30,,P,GetFlyDirection,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,G,CEmergencyPed::MedicAI,src/peds/EmergencyPedMedic.cpp,identical,19.44.35230,d06a7ceb3560,

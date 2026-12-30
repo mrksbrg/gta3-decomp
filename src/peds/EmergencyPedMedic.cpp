@@ -210,34 +210,35 @@ CEmergencyPed::MedicAI(void)
 
 	CVector headPos, midPos;
 	CAccident *nearestAccident;
-	if (IsPedInControl()) {
-		switch (m_nEmergencyPedState) {
-			case EMERGENCY_PED_READY:
-				LookForAccident(nearestAccident, distToEmergency, headPos, midPos);
-				break;
-			case EMERGENCY_PED_DETERMINE_NEXT_STATE:
-				DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
-				break;
-			case EMERGENCY_PED_START_CPR:
-				BeginCPR(this);
-				break;
-			case EMERGENCY_PED_FACE_TO_PATIENT:
-				FaceToPatient(headPos, midPos);
-				break;
-			case EMERGENCY_PED_PERFORM_CPR:
-				PerformCPR(headPos, midPos);
-				break;
-			case EMERGENCY_PED_STOP_CPR:
-				m_nEmergencyPedState = EMERGENCY_PED_STOP;
-				bIsDucking = true;
-				break;
-			case EMERGENCY_PED_STAND_STILL:
-				StandByPatient(this);
-				break;
-			case EMERGENCY_PED_STOP:
-				EndOperation(this);
-				break;
-			default: break;
-		}
+	if (!IsPedInControl())
+		return;
+
+	switch (m_nEmergencyPedState) {
+		case EMERGENCY_PED_READY:
+			LookForAccident(nearestAccident, distToEmergency, headPos, midPos);
+			break;
+		case EMERGENCY_PED_DETERMINE_NEXT_STATE:
+			DetermineNextState(nearestAccident, distToEmergency, headPos, midPos);
+			break;
+		case EMERGENCY_PED_START_CPR:
+			BeginCPR(this);
+			break;
+		case EMERGENCY_PED_FACE_TO_PATIENT:
+			FaceToPatient(headPos, midPos);
+			break;
+		case EMERGENCY_PED_PERFORM_CPR:
+			PerformCPR(headPos, midPos);
+			break;
+		case EMERGENCY_PED_STOP_CPR:
+			m_nEmergencyPedState = EMERGENCY_PED_STOP;
+			bIsDucking = true;
+			break;
+		case EMERGENCY_PED_STAND_STILL:
+			StandByPatient(this);
+			break;
+		case EMERGENCY_PED_STOP:
+			EndOperation(this);
+			break;
+		default: break;
 	}
 }
