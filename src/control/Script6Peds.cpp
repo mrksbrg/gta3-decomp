@@ -343,6 +343,12 @@ IsPedInZone(CPed *pPed, CZone *pZone)
 	return CTheZones::PointLiesWithinZone(&pPed->GetPosition(), pZone);
 }
 
+static bool
+IsPedInZoneAndNear(CPed *pPed, CZone *pZone, const CVector &pos)
+{
+	return IsPedInZone(pPed, pZone) && !IsPedAtOtherHeight(pPed, pos);
+}
+
 int8
 GetRandomCopInZone(CRunningScript *script, int32)
 {
@@ -357,9 +363,7 @@ GetRandomCopInZone(CRunningScript *script, int32)
 		CPed* pPed = CPools::GetPedPool()->GetSlot(i);
 		if (!IsRandomCopFree(pPed))
 			continue;
-		if (!IsPedInZone(pPed, pZone))
-			continue;
-		if (IsPedAtOtherHeight(pPed, pos))
+		if (!IsPedInZoneAndNear(pPed, pZone, pos))
 			continue;
 		ped_handle = CPools::GetPedPool()->GetIndex(pPed);
 		CTheScripts::LastRandomPedId = ped_handle;
