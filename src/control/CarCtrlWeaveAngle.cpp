@@ -182,7 +182,7 @@ IsStreetLamp(CEntity* pEntity)
 	return pEntity->GetModelIndex() == MI_STREETLAMP1 || pEntity->GetModelIndex() == MI_STREETLAMP2;
 }
 
-void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, const CWeavingAngles& angles)
 {
 	float rightCoef;
 	float forwardCoef;
@@ -217,5 +217,5 @@ void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* 
 	float angleBetweenVehicleAndObject = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
 	float distance = vecDiff.Magnitude();
 	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + OBJECT_WIDTH_TO_WEAVE) / distance;
-	WidenWeaveAngles(angleBetweenVehicleAndObject, lengthToEvade, pAngleToWeaveLeft, pAngleToWeaveRight);
+	WidenWeaveAngles(angleBetweenVehicleAndObject, lengthToEvade, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
 }

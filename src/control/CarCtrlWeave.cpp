@@ -72,7 +72,7 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 			Abs(pObject->GetPosition().z - pVehicle->GetPosition().z) >= OBJECT_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pObject->GetUp().z > 0.9f)
-			WeaveForObject(pObject, pVehicle, angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight);
+			WeaveForObject(pObject, pVehicle, { angles.pAngleToWeaveLeft, angles.pAngleToWeaveRight });
 	}
 }
 
