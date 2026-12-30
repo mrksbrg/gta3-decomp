@@ -484,3 +484,4 @@ mac-482,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 20:55,289f
 mac-483,src/vehicles/CarPreRender.cpp,smell Primitive Obsession,2026-12-30 20:56,f22ad582b7,8.76,3,2026-12-30 20:59,939c0d4315,9.04,kept
 mac-484,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-30 20:59,99086a4056,9.39,0,2026-12-30 20:59,0421c3361b,9.39,undone
 mac-485,src/weapons/WeaponInfo.cpp,smell Large Method,2026-12-30 20:59,ed6a4abdf2,9.58,0,2026-12-30 21:00,3d286bc7db,9.58,undone
+mac-486,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-30 21:00,2a614c80fb,9.16,,,,,open
