@@ -455,4 +455,4 @@ mac-453,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadio
 mac-454,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-30 18:03,76206f703d,9.48,6,2026-12-30 18:10,15d8b48ed1,10.0,kept
 mac-455,src/control/CarCtrlSpawnClasses.cpp,smell Complex Method,2026-12-30 18:28,a98912a8c5,9.47,0,2026-12-30 18:28,bc76154a06,9.47,undone
 mac-456,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 18:29,b8ebd98761,9.44,0,2026-12-30 18:29,ff8f5be384,9.44,undone
-mac-457,src/vehicles/VehicleInflictDamage.cpp,smell Complex Method,2026-12-30 18:29,9c7e361ce8,9.44,,,,,open
+mac-457,src/vehicles/VehicleInflictDamage.cpp,smell Complex Method,2026-12-30 18:29,9c7e361ce8,9.44,2,2026-12-30 18:31,8ba4340315,10.0,kept
