@@ -124,6 +124,19 @@ IsLineOnOneSide(const CVector &p0, const CVector &p1, const CColTrianglePlane &p
 {
 	return plane.CalcPoint(p0) * plane.CalcPoint(p1) > 0.0f;
 }
+
+static CVector
+FindPointOnPlane(const CVector &p0, const CVector &p1, const CColTrianglePlane &plane)
+{
+	float t;
+
+	// intersection parameter on line
+	CVector normal;
+	plane.GetNormal(normal);
+	t = -plane.CalcPoint(p0) / DotProduct(p1 - p0, normal);
+	// find point of intersection
+	return p0 + (p1-p0)*t;
+}
 #endif
 
 bool
@@ -211,8 +224,6 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	point.point = pnt;
 	return true;
 #else
-	float t;
-
 	if(!poly->valid)
 		return false;
 
@@ -232,12 +243,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	if(IsLineOnOneSide(p0, p1, plane))
 		return poly->valid = false;
 
-	// intersection parameter on line
-	CVector normal;
-	plane.GetNormal(normal);
-	t = -plane.CalcPoint(p0) / DotProduct(p1 - p0, normal);
-	// find point of intersection
-	CVector p = p0 + (p1-p0)*t;
+	CVector p = FindPointOnPlane(p0, p1, plane);
 
 	if(IsProjectedOutside(p, { va, vb, vc }, plane.dir)) return poly->valid = false;
 	point.point = p;
