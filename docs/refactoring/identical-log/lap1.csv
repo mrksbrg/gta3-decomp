@@ -2388,3 +2388,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35230,d06a7ceb3560,"src/control/CarCtrlPath.cpp CCarCtrl::PickNextNodeRandomly: `goingAgainstOneWayRoad` may be unset where IsPickedWayOpen() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
 2026-12-30,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/ProjectileAdd.cpp:103 is outside functions and no plain declaration: struct RocketLaunch
