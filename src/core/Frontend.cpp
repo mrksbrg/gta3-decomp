@@ -651,6 +651,15 @@ DrawRadioIconsOfRow(CMenuManager *menuManager, int i, float &nextYToUse)
 	}
 }
 
+static void
+FindTextOfVibration(CMenuManager *menuManager, wchar *&rightText)
+{
+	if (menuManager->m_PrefsUseVibration)
+		rightText = TheText.Get("FEM_ON");
+	else
+		rightText = TheText.Get("FEM_OFF");
+}
+
 void
 CMenuManager::Draw()
 {
@@ -881,10 +890,7 @@ CMenuManager::Draw()
 				break;
 			}
 			case MENUACTION_CTRLVIBRATION:
-				if (m_PrefsUseVibration)
-					rightText = TheText.Get("FEM_ON");
-				else
-					rightText = TheText.Get("FEM_OFF");
+				FindTextOfVibration(this, rightText);
 				break;
 			case MENUACTION_CTRLCONFIG:
 				GetNameOfControllerConfig(rightText);

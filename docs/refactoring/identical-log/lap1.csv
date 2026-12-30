@@ -2479,3 +2479,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: ?$TSS0@?1??HoverOverOption@@YAXPEAVCMenuManager@@H@Z@4HA is new; ?$TSS1@?1??Draw@CMenuManager@@QEAAXXZ@4HA is gone; oldScreen in CMenuManager::Draw is gone; oldScreen in HoverOverOption is new and 3 more
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs; CMenuManager::Draw is new
 2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
