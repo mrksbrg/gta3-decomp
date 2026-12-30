@@ -39,6 +39,13 @@ TouchObject(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
 		A->ApplyMoveForce(colpoint.GetNormal() * (1.0f + A->m_fElasticity) * impulseA);
 }
 
+static void
+BounceOff(CPhysical *A, CColPoint &colpoint, float impulseA)
+{
+	if(!A->bInfiniteMass)
+		A->ApplyMoveForce(colpoint.normal*(1.0f + A->m_fElasticity)*impulseA);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -75,8 +82,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				if(B->bInfiniteMass){
 					impulseA = -speedA * A->m_fMass;
 					impulseB = 0.0f;
-					if(!A->bInfiniteMass)
-						A->ApplyMoveForce(colpoint.normal*(1.0f + A->m_fElasticity)*impulseA);
+					BounceOff(A, colpoint, impulseA);
 					return true;
 				}
 			}
