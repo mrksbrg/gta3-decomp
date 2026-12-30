@@ -1217,6 +1217,14 @@ ReadIndexOfGlobalVariable(CRunningScript *script)
 	return varIndex;
 }
 
+static uint16
+ReadIndexOfLocalVariable(CRunningScript *script)
+{
+	uint16 varIndex = CTheScripts::Read2BytesFromScript(&script->m_nIp);
+	script_assert(varIndex >= 0 && varIndex < ARRAY_SIZE(script->m_anLocalVariables));
+	return varIndex;
+}
+
 int CRunningScript::CollectParameterForDebug(char* buf, bool& var)
 {
 	float tmp;
@@ -1234,8 +1242,7 @@ int CRunningScript::CollectParameterForDebug(char* buf, bool& var)
 		strcat(buf, tmpstr);
 		return *((int32*)&CTheScripts::ScriptSpace[varIndex]);
 	case ARGUMENT_LOCALVAR:
-		varIndex = CTheScripts::Read2BytesFromScript(&m_nIp);
-		script_assert(varIndex >= 0 && varIndex < ARRAY_SIZE(m_anLocalVariables));
+		varIndex = ReadIndexOfLocalVariable(this);
 		var = true;
 		sprintf(tmpstr, " %d@", varIndex);
 		strcat(buf, tmpstr);
