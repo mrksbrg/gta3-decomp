@@ -21,11 +21,17 @@
 #include "World.h"
 #include "PedObjectiveTarget.h"
 
+static bool
+HasToWaitInBus(CPed *ped)
+{
+	return ped->m_carInObjective->bIsBus && ped->m_leaveCarTimer == 0;
+}
+
 static void
 WaitForTurnToLeaveBus(CPed *ped)
 {
 	ped->m_carInObjective->RegisterReference((CEntity **)&ped->m_carInObjective);
-	if (ped->m_carInObjective->bIsBus && ped->m_leaveCarTimer == 0) {
+	if (HasToWaitInBus(ped)) {
 		for (int i = 0; i < ped->m_carInObjective->m_nNumMaxPassengers; i++) {
 			if (ped->m_carInObjective->pPassengers[i] == ped) {
 				ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1200 * i;
