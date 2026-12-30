@@ -49,18 +49,24 @@ FindCloserLink(const LinkedNode &from, CVector &coors, float &closestDist, CTrea
 	}
 }
 
+struct NodesOfRoad
+{
+	CPathFind *paths;
+	int16 *nodeIndices;
+};
+
 static void
-FindCloserLinkOfRoad(CPathFind *paths, int16 *nodeIndices, CVector &coors, float &closestDist, CTreadable *&closestMapObj)
+FindCloserLinkOfRoad(const NodesOfRoad &road, CVector &coors, float &closestDist, CTreadable *&closestMapObj)
 {
 	int j;
 	int node1;
 
 	for(j = 0; j < 12; j++){
-		node1 = nodeIndices[j];
+		node1 = road.nodeIndices[j];
 		if(node1 < 0)
 			break;
 		// FIX: game uses ThePaths here explicitly
-		FindCloserLink({ paths, node1 }, coors, closestDist, closestMapObj);
+		FindCloserLink({ road.paths, node1 }, coors, closestDist, closestMapObj);
 	}
 }
 
@@ -78,7 +84,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 		CVector vDist = mapObj->GetPosition() - coors;
 		float fDist = GetRoughDistance(vDist);
 		if(IsNearEnough(fDist, closestDist))
-			FindCloserLinkOfRoad(this, mapObj->m_nodeIndices[type], coors, closestDist, closestMapObj);
+			FindCloserLinkOfRoad({ this, mapObj->m_nodeIndices[type] }, coors, closestDist, closestMapObj);
 	}
 	return closestMapObj;
 }
