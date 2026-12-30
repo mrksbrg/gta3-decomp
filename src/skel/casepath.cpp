@@ -112,20 +112,20 @@ char* casepath(char const* path, bool checkPathFirst)
         struct dirent* e;
         while (e = readdir(d))
         {
-            if (strcasecmp(c, e->d_name) == 0)
-            {
-                AppendRealName(out, rl, e, c);
+            if (strcasecmp(c, e->d_name) != 0)
+                continue;
 
-                closedir(d);
-                d = opendir(out);
+            AppendRealName(out, rl, e, c);
 
-                // Either it wasn't a folder, or permission error, I/O error etc.
-                if (!d) {
-                    cantProceed = true;
-                }
+            closedir(d);
+            d = opendir(out);
 
-                break;
+            // Either it wasn't a folder, or permission error, I/O error etc.
+            if (!d) {
+                cantProceed = true;
             }
+
+            break;
         }
 
         if (!e)
