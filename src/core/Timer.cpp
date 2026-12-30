@@ -232,6 +232,16 @@ LimitTimeStep(float &timeStep, uint32 &time, uint32 previousTime)
 	}
 }
 
+static void
+FixTimeStepOfRecording(float &timeStep, uint32 &time, uint32 previousTime)
+{
+	if ( CRecordDataForChase::IsRecording() )
+	{
+		timeStep = 1.0f;
+		time = previousTime + 16;
+	}
+}
+
 void CTimer::Update(void)
 {
 	static double frameTimeLogical = 0.0;
@@ -315,11 +325,7 @@ void CTimer::Update(void)
 	
 	LimitTimeStep(ms_fTimeStep, m_snTimeInMilliseconds, m_snPreviousTimeInMilliseconds);
   
-	if ( CRecordDataForChase::IsRecording() )
-	{
-		ms_fTimeStep = 1.0f;
-		m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 16;
-	}
+	FixTimeStepOfRecording(ms_fTimeStep, m_snTimeInMilliseconds, m_snPreviousTimeInMilliseconds);
   
 	m_FrameCounter++;
 }
