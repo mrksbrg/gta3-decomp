@@ -288,23 +288,6 @@ FlashWaitingText(CMenuManager *menu, int &nextX, const tWaitingTextPlace &place)
 	}
 }
 
-struct tBindingLine
-{
-	int y;
-	int margin;
-	int white;
-};
-
-static void
-PrintKeySeparator(CMenuManager *menu, const tBindingLine &line, int &nextX)
-{
-	wchar *seperator = TheText.Get("FEC_IBT");
-	CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
-	CFont::PrintString(nextX, line.y, seperator);
-	CFont::SetColor(CRGBA(line.white, line.white, line.white, menu->FadeIn(255)));
-	nextX += CFont::GetStringWidth(seperator, true) + line.margin;
-}
-
 static void
 MoveBehindKey(wchar *settingText, int bindingMargin, int &nextX)
 {
@@ -426,7 +409,11 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 			if (settingText) {
 				++bindingsForThisOpt;
 				if (bindingsForThisOpt > 1) {
-					PrintKeySeparator(this, { nextY, bindingMargin, bindingWhite }, nextX);
+					wchar *seperator = TheText.Get("FEC_IBT");
+					CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
+					CFont::PrintString(nextX, nextY, seperator);
+					CFont::SetColor(CRGBA(bindingWhite, bindingWhite, bindingWhite, FadeIn(255)));
+					nextX += CFont::GetStringWidth(seperator, true) + bindingMargin;
 				}
 				CFont::PrintString(nextX, nextY, settingText);
 				MoveBehindKey(settingText, bindingMargin, nextX);
