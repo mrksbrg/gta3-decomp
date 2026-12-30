@@ -408,3 +408,4 @@ mac-406,src/control/Script5AngledArea.cpp,function CRunningScript::PlayerInAngle
 mac-407,src/control/CarAIWantedSpeed.cpp,function CCarAI::FindPoliceCarSpeedForWantedLevel,2026-12-30 14:53,ab36e5a857,9.68,2,2026-12-30 14:54,fa36e4fb11,10.0,kept
 mac-408,src/control/CarAIMission.cpp,function ActByStatus,2026-12-30 14:55,60ea51640f,9.63,1,2026-12-30 14:56,ae77e6236c,9.63,undone
 mac-409,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyButtonState,2026-12-30 14:56,de45483062,9.84,0,2026-12-30 14:56,f3dbae8190,9.84,undone
+mac-410,src/core/CameraControlHelpers.cpp,smell Complex Conditional,2026-12-30 14:56,044fddeeb7,9.68,,,,,open
