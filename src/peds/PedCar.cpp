@@ -84,10 +84,16 @@ EnterOrJackCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+IsFrontPassengerInWay(CPed *ped, CVehicle *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0];
+}
+
 static void
 EnterAbandonedCar(CPed *ped, CVehicle *veh)
 {
-	if (ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]) {
+	if (IsFrontPassengerInWay(ped, veh)) {
 		if (veh->pPassengers[0]->bDontDragMeOutCar) {
 			if (ped->IsPlayer())
 				ped->SetEnterCar(veh, ped->m_vehDoor);
