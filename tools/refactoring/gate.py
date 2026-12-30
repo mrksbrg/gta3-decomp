@@ -730,6 +730,8 @@ def check_texts(lane, commits):
             except (dead.Refused, splits.Unmatched) as e:
                 bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
     now = known(lane)
+    drew = each_alone(other_draws, [c for c in commits if c not in same and c not in dict(bad) and now.get(c) != "passed" and not re.search(r"\nRecipe: S\n|\nEvidence: identical", identical.message(c))])
+    bad += [(c, "several random numbers in one expression, and their order is not shown to stay (drawn.py %s): %s" % (c[:10], why)) for c, why in drew.items() if why]
     # a split has the same code without optimisation only, so the played build may still order its calls otherwise
     for c, (swapped, read) in callorder.of_commits([c for c in commits if c not in dict(bad) and (now.get(c) != "passed" or "\nRecipe: S\n" in identical.message(c))]):
         if swapped:
@@ -737,6 +739,13 @@ def check_texts(lane, commits):
         elif read:
             print("  %s: %d expressions to read, the order of their calls is not to be seen (callorder.py)" % (c[:10], len(read)))
     return [(c, why + built_on(c, commits)) for c, why in bad]
+
+
+def other_draws(c):
+    """Why the compiled code does not show that each expression draws its random numbers in the old order, or "". The games are no judge:
+    on 30 December one such step failed a round, and in a line that no run executes it would have stayed."""
+    files = [f for f in (guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src") or "").split() if f.endswith((".cpp", ".h"))]
+    return "" if dead.is_one(identical.message(c)) else "; ".join(drawn.problems(files, c + "^", c)[:3])
 
 
 def built_on(split, commits):
