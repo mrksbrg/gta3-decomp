@@ -43,6 +43,23 @@ DecidePlayerCharByVehicle(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 	}
 }
 
+struct AreaNearChar
+{
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static bool
+IsWithinRectangle(const CVector &pos, const AreaNearChar &area)
+{
+	return area.X - area.dX <= pos.x &&
+		area.X + area.dX >= pos.x &&
+		area.Y - area.dY <= pos.y &&
+		area.Y + area.dY >= pos.y;
+}
+
 void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -74,18 +91,12 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinRectangle(pos, { X, Y, dX, dY }) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
 	}
 	if (in_area) {
 		DecidePlayerCharByVehicle(command, pPlayerInfo, result);
