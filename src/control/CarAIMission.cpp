@@ -66,10 +66,10 @@ CarryOutMission(CVehicle *pVehicle)
 	}
 }
 
-static void
-ActByGivenStatus(CVehicle *pVehicle, uint8 status)
+void
+ActByStatus(CVehicle *pVehicle)
 {
-	switch (status){
+	switch (pVehicle->GetStatus()){
 	case STATUS_PLAYER:
 	case STATUS_PLAYER_PLAYBACKFROMBUFFER:
 	case STATUS_TRAIN_MOVING:
@@ -89,10 +89,4 @@ ActByGivenStatus(CVehicle *pVehicle, uint8 status)
 		pVehicle->AutoPilot.m_nCruiseSpeed = 0;
 		break;
 	}
-}
-
-void
-ActByStatus(CVehicle *pVehicle)
-{
-	ActByGivenStatus(pVehicle, pVehicle->GetStatus());
 }
