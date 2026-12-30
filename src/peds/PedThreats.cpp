@@ -102,10 +102,7 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 #else
 			float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-			if (sq(threat.dist) > nearPedDistSqr) {
-				threat.dist = Sqrt(nearPedDistSqr);
-				threat.ped = ped->m_nearPeds[i];
-			}
+			FearIfCloser(threat, ped->m_nearPeds[i], nearPedDistSqr);
 		}
 	}
 }
