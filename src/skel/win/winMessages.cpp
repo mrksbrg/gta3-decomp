@@ -297,6 +297,58 @@ HandleRemovedDevice(LPARAM lParam)
 	OnAudioDriveRemoved(pDev);
 }
 
+static LRESULT CALLBACK
+HandleKeyMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch( message )
+	{
+		case WM_KEYDOWN:
+		{
+			PressKey(lParam, wParam);
+#ifdef FIX_BUGS
+			break;
+#else
+			return 0L;
+#endif
+		}
+
+		case WM_KEYUP:
+		{
+			ReleaseKey(lParam, wParam);
+
+#ifdef FIX_BUGS
+			break;
+#else
+			return 0L;
+#endif
+		}
+
+		case WM_SYSKEYDOWN:
+		{
+			PressKey(lParam, wParam);
+
+#ifdef FIX_BUGS
+			break;
+#else
+			return 0L;
+#endif
+		}
+
+		case WM_SYSKEYUP:
+		{
+			ReleaseKey(lParam, wParam);
+
+#ifdef FIX_BUGS
+			break;
+#else
+			return 0L;
+#endif
+		}
+
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -376,49 +428,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			return 0L;
 		}
 
-		case WM_KEYDOWN:
-		{
-			PressKey(lParam, wParam);
-#ifdef FIX_BUGS
-			break;
-#else
-			return 0L;
-#endif
-		}
-
-		case WM_KEYUP:
-		{
-			ReleaseKey(lParam, wParam);
-
-#ifdef FIX_BUGS
-			break;
-#else
-			return 0L;
-#endif
-		}
-
-		case WM_SYSKEYDOWN:
-		{
-			PressKey(lParam, wParam);
-
-#ifdef FIX_BUGS
-			break;
-#else
-			return 0L;
-#endif
-		}
-
-		case WM_SYSKEYUP:
-		{
-			ReleaseKey(lParam, wParam);
-
-#ifdef FIX_BUGS
-			break;
-#else
-			return 0L;
-#endif
-		}
-
 		case WM_ACTIVATEAPP:
 		{
 #ifdef REPLAY_HARNESS
@@ -466,6 +475,8 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			break;
 		}
 
+		default:
+			return HandleKeyMessage(window, message, wParam, lParam);
 	}
 
 	/*
