@@ -1589,6 +1589,14 @@ CMenuManager::DrawFrontEndNormal(void)
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
 }
 
+static bool
+IsOnPageWithBack(void)
+{
+	return pActiveMenuPage == &MenuPageSaveZone_FormatCard
+		|| pActiveMenuPage == &MenuPageSaveZone_SaveSlots
+		|| pActiveMenuPage == &MenuPageSaveZone_SaveGame;
+}
+
 void
 CMenuManager::DrawFrontEndSaveZone(void)
 {
@@ -1649,9 +1657,7 @@ CMenuManager::DrawFrontEndSaveZone(void)
 	CFont::SetColor(TEXT_COLOR);
 
 	wchar *text;
-	if ( pActiveMenuPage == &MenuPageSaveZone_FormatCard
-		|| pActiveMenuPage == &MenuPageSaveZone_SaveSlots
-		|| pActiveMenuPage == &MenuPageSaveZone_SaveGame )
+	if ( IsOnPageWithBack() )
 	{
 		text = TheText.Get("FEDS_SB"); // / button - SELECT " button - BACK
 	}
@@ -1891,10 +1897,16 @@ CMenuManager::DrawMemoryCardStartUpMenus()
 	DrawSplashForAWhile();
 }
 
+static bool
+HasMenuToShow(CMenuManager *menu)
+{
+	return menu->m_bSaveMenuActive || menu->m_bInSaveZone || TheCamera.GetScreenFadeStatus() == FADE_0;
+}
+
 void
 CMenuManager::Process(void)
 {
-	if ( m_bSaveMenuActive || m_bInSaveZone || TheCamera.GetScreenFadeStatus() == FADE_0 )
+	if ( HasMenuToShow(this) )
 	{
 		InitialiseMenusOnce();
 		m_bWantToRestart = false;
@@ -1920,194 +1932,6 @@ CMenuManager::Process(void)
 			m_bRenderGameInMenu = false;
 			gErrorSampleTriggered = true;
 		}
-	}
-}
-
-static void
-SlideUpOrDown(CMenuManager *menu)
-{
-	menu->m_nSlidingDir = CGeneral::GetRandomNumber() & (CMenuManager::SLIDE_MAX-1);
-
-	switch ( menu->m_nSlidingDir ) //menu->m_nSlidingDir &= ~1;
-	{
-		case CMenuManager::SLIDE_TO_LEFT:  menu->m_nSlidingDir = CMenuManager::SLIDE_TO_TOP;    break;
-		case CMenuManager::SLIDE_TO_RIGHT: menu->m_nSlidingDir = CMenuManager::SLIDE_TO_BOTTOM; break;
-	}
-
-	menu->m_position.y = Y(MENU_SLIDE_Y); // 571.428589f
-}
-
-static void
-CloseMenu(CMenuManager *menu)
-{
-	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_STARTING, 0);
-	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-	gMusicPlaying = false;
-	bMemoryCardSpecialZone = false;
-	bIgnoreTriangleButton = false;
-
-	menu->m_bMenuActive = true;
-
-	menu->m_nEndPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
-
-	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS || menu->m_currentPage == PAGE_LOAD )
-	{
-		SlideUpOrDown(menu);
-	}
-}
-
-static void
-PlaceMenuForSliding(CMenuManager *menu)
-{
-	switch ( menu->m_nSlidingDir )
-	{
-		case CMenuManager::SLIDE_TO_RIGHT:  menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-		case CMenuManager::SLIDE_TO_LEFT:   menu->m_position.y = Y(MENU_SLIDE_X - 87.5f); break;
-		case CMenuManager::SLIDE_TO_BOTTOM: menu->m_position.y = Y(MENU_SLIDE_Y);         break;
-		case CMenuManager::SLIDE_TO_TOP:    menu->m_position.y = Y(MENU_SLIDE_Y);         break;
-		default:              menu->m_position.y = Y(MENU_SLIDE_Y);         break;
-	}
-}
-
-static void
-OpenMenu(CMenuManager *menu)
-{
-	DMAudio.ChangeMusicMode(MUSICMODE_FRONTEND);
-
-	if ( DMAudio.GetRadioInCar() < 9 )
-		CMenuManager::m_PrefsRadioStation = DMAudio.GetRadioInCar();
-	else
-		CMenuManager::m_PrefsRadioStation = CGeneral::GetRandomNumber() % 9;
-
-	CTimer::StartUserPause();
-	CPad::StopPadsShaking();
-	menu->m_nStartPauseTimer = CTimer::GetTimeInMillisecondsPauseMode() + 800;
-	menu->m_nSlidingDir = CGeneral::GetRandomNumber() & (CMenuManager::SLIDE_MAX-1);
-
-	PlaceMenuForSliding(menu);
-
-	if ( menu->m_currentPage == PAGE_CONTROLS || menu->m_currentPage == PAGE_BRIEFS )
-	{
-		SlideUpOrDown(menu);
-	}
-}
-
-static void
-EndTimer(uint32 &timer)
-{
-	if ( timer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= timer )
-		timer = 0;
-}
-
-static void
-EnterSaveZone(CMenuManager *menu)
-{
-	menu->m_bSaveMenuActive = false;
-	menu->m_bInSaveZone = true;
-	menu->m_bRenderGameInMenu = true;
-	menu->m_bMenuActive = true;
-	CTimer::StartUserPause();
-	pActiveMenuPage = &MenuPageSaveZone_SaveGame;
-}
-
-static void
-EndMenu(CMenuManager *menu)
-{
-	menu->m_nEndPauseTimer = 0;
-	menu->m_bMenuActive = false;
-	menu->m_bMenuActive = false;
-	menu->m_bInSaveZone = false;
-	CTimer::EndUserPause();
-}
-
-static void
-OpenOrCloseMenu(CMenuManager *menu)
-{
-	if ( menu->m_nStartPauseTimer == 0 && menu->m_nEndPauseTimer == 0 )
-	{
-		menu->m_bMenuActive = !menu->m_bMenuActive;
-
-		if ( !menu->m_bMenuActive )
-		{
-			CloseMenu(menu);
-		}
-		else
-		{
-			OpenMenu(menu);
-		}
-#ifdef GTA_PC
-		menu->m_position.x += CENTER_X(MENU_WIDTH);
-#endif
-	}
-}
-
-static void
-StopMusicOnNormalPage(CMenuManager *menu)
-{
-	if ( menu->m_pageState == PAGESTATE_NORMAL && gMusicPlaying )
-	{
-		DMAudio.StopFrontEndTrack();
-		gMusicPlaying = false;
-	}
-}
-
-static void
-ChangePageInTime(CMenuManager *menu)
-{
-	if ( menu->m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= menu->m_nChangePageTimer )
-	{
-		menu->m_nChangePageTimer = 0;
-		pMenuSave = &MenuPage_SaveBasic;
-		menu->m_currentPage = menu->m_newPage;
-	}
-}
-
-static bool
-IsStartPressed(CMenuManager *menu)
-{
-#ifdef GTA_PC
-	return CPad::GetPad(0)->GetStartJustDown() || (menu->m_pageState == PAGESTATE_NORMAL && CPad::GetPad(0)->GetEscapeJustDown());
-#else
-	return CPad::GetPad(0)->GetStartJustDown();
-#endif
-}
-
-static bool
-HasToOpenOrCloseMenu(CMenuManager *menu, uint8 bExit)
-{
-	bool bIsStartPressed = IsStartPressed(menu);
-	bool bIsCreditsOrDraw      = CCredits::AreCreditsDone() || menu->m_bMenuActive;
-	bool bIsDemoOrDraw         = menu->m_bMenuActive || CGame::bDemoMode;
-
-	return (bIsStartPressed && bIsCreditsOrDraw) || bExit || (!bIsDemoOrDraw && CPad::IsNoOrObsolete());
-}
-
-void
-CMenuManager::WorkOutMenuState(uint8 bExit)
-{
-	if ( HasToOpenOrCloseMenu(this, bExit) )
-	{
-		OpenOrCloseMenu(this);
-	}
-
-	if ( m_bSaveMenuActive && !m_bInSaveZone && !TheMemoryCard._bunk2)
-	{
-		EnterSaveZone(this);
-	}
-
-	StopMusicOnNormalPage(this);
-
-	ChangePageInTime(this);
-
-	EndTimer(m_nPageLeftTimer);
-
-	EndTimer(m_nPageRightTimer);
-
-	EndTimer(m_nStartPauseTimer);
-
-	if ( m_nEndPauseTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() >= m_nEndPauseTimer )
-	{
-		EndMenu(this);
 	}
 }
 

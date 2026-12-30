@@ -219,3 +219,12 @@ win-484,src/core/FrontendTriggers.h,function TriggerSave_LoadGameLoadGame,2026-1
 win-485,src/core/FrontendTriggers.h,smell Code Duplication,2026-12-30 04:28,2c80bff0fa,6.78,5,2026-12-30 04:36,89be0ec39c,7.42,kept
 win-490,src/core/FrontendTriggers.h,function TriggerSaveZone_FormatCard,2026-12-30 04:57,b4335135a2,7.42,1,2026-12-30 04:58,08ab9b708a,7.54,kept
 win-491,src/core/FrontendTriggers.h,function InitialiseTextsInMenuControllerOnFoot,2026-12-30 04:59,9f6db4f7aa,7.54,1,2026-12-30 05:00,3d64123779,7.9,kept
+win-450,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 03:57,f1d2ab2046,7.0,1,2026-12-30 04:00,d72820194f,7.32,kept
+win-451,src/core/FrontendPs2Input.cpp,function ReadLeftAndRightHeld,2026-12-30 04:01,07ea10a9f0,7.32,2,2026-12-30 04:08,7a2c902628,7.32,undone
+win-452,src/core/FrontendPs2Buttons.cpp,function PlayMusicOnAudioControls,2026-12-30 04:08,41a0df0dc3,8.81,1,2026-12-30 04:11,aa817b99a4,9.24,kept
+win-453,src/core/FrontendPs2State.cpp,function CloseMenu,2026-12-30 04:11,f59d10210a,9.38,1,2026-12-30 04:14,3da59ef81b,9.68,kept
+win-454,src/core/Frontend_PS2.cpp,function CMenuManager::Process,2026-12-30 04:14,3c7780fc96,7.66,1,2026-12-30 04:17,fa42d1818d,7.9,kept
+win-455,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-30 04:18,e8d93f4eff,7.32,8,2026-12-30 04:43,14600d2953,7.78,kept
+win-456,src/core/FrontendPs2Input.cpp,function ReadCross,2026-12-30 04:43,587d3a21a2,7.78,1,2026-12-30 04:46,915cf91a9d,8.03,kept
+win-457,src/core/FrontendPs2State.cpp,function CMenuManager::WorkOutMenuState,2026-12-30 04:47,c7f2580c26,9.68,1,2026-12-30 04:49,669b3ea6ef,10.0,kept
+win-458,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndSaveZone,2026-12-30 04:50,95bd3d6911,7.9,1,2026-12-30 04:53,b93d097569,8.15,kept
