@@ -393,3 +393,4 @@ mac-391,src/control/Script5Area.cpp,function CRunningScript::CarInAreaCheckComma
 mac-392,src/control/Script5AreaChar.cpp,function CRunningScript::CharInAreaCheckCommand,2026-12-30 14:36,ec51630001,9.45,0,2026-12-30 14:36,aa098f810c,9.45,undone
 mac-393,src/control/Script5AreaPlayer.cpp,function CRunningScript::PlayerInAreaCheckCommand,2026-12-30 14:36,04862bf3a6,9.48,0,2026-12-30 14:36,65129c2413,9.48,undone
 mac-394,src/control/Script5LocateCarOnly.cpp,function CRunningScript::LocateCarCommand,2026-12-30 14:37,fcfb49d6c5,9.45,0,2026-12-30 14:37,214004a9f4,9.45,undone
+mac-395,src/control/Script5LocatePlayerNearCar.cpp,function CRunningScript::LocatePlayerCarCommand,2026-12-30 14:37,574ae69258,9.52,,,,,open
