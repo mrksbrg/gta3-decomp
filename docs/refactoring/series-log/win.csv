@@ -231,3 +231,4 @@ win-458,src/core/Frontend_PS2.cpp,function CMenuManager::DrawFrontEndSaveZone,20
 win-510,src/core/Frontend_PS2.cpp,function CMenuManager::InitialiseMenuContents,2026-12-30 05:07,d66f98bbb8,8.15,4,2026-12-30 05:18,a41f5c714e,8.72,kept
 win-520,src/core/Frontend_PS2.cpp,function ReadWarningInput,2026-12-30 05:19,6071ab6bb7,8.72,1,2026-12-30 05:28,66b8583873,8.81,kept
 win-521,src/core/FrontendPs2Icons.cpp,function DrawIconBackdrop,2026-12-30 05:29,58e2a2dd9d,9.47,0,2026-12-30 05:33,e292037deb,9.47,undone
+win-522,src/save/MemoryCardIcons.cpp,function CMemoryCard::CreateIconFiles,2026-12-30 05:34,46fcc6e2d5,9.12,,,,,open
