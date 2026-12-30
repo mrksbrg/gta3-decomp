@@ -731,3 +731,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,W,HasPlayerVehicleRadio,src/audio/RadioStation.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/RadioStation.cpp:17 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-30,,X,PressPadButton,src/core/ControllerMenuButtons.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ControllerMenuButtons.cpp: CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown differs
 2026-12-30,,X,ReleaseButton,src/core/ControllerReleaseButton.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/core/ControllerReleaseButton.cpp: ReleaseButton differs
+2026-12-30,,P,GetPickupColour,src/control/PickupEffects.cpp,identical,19.44.35215,d06a7ceb3560,
