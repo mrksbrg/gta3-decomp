@@ -261,4 +261,4 @@ win-701,src/core/WorldLineOfSightClear.cpp,smell Bumpy Road Ahead,2026-12-30 13:
 win-702,src/audio/PolRadioChannel.cpp,smell Complex Method,2026-12-30 13:42,cf621e6713,9.4,1,2026-12-30 13:46,ab35e2e90f,9.48,kept
 win-703,src/audio/sampman_miles.cpp,smell Complex Method,2026-12-30 13:49,d35b0e6096,8.31,3,2026-12-30 14:16,8aa6ccdf5a,8.36,kept
 win-704,src/renderer/Weather.cpp,smell Complex Method,2026-12-30 14:21,12f18b73b0,9.23,0,2026-12-30 14:26,9b37c156c2,9.23,undone
-win-705,src/save/MemoryCardCheck.cpp,smell Complex Method,2026-12-30 14:28,4c44a794f2,9.68,,,,,open
+win-705,src/save/MemoryCardCheck.cpp,smell Complex Method,2026-12-30 14:28,4c44a794f2,9.68,2,2026-12-30 14:43,17f69f6741,10.0,kept
