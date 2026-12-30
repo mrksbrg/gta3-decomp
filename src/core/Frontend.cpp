@@ -685,6 +685,18 @@ IsLockedResolution(CMenuManager *menuManager, const int &i)
 	return !strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_EntryName, "FED_RES") && !menuManager->m_bGameNotLoaded;
 }
 
+bool
+CMenuManager::IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeight)
+{
+	return
+#ifdef FIX_BUGS
+		m_nMousePosY > MENU_Y(nextYToCheck) &&
+#else
+		m_nMousePosY > MENU_Y(nextYToCheck - 2) &&
+#endif
+		m_nMousePosY < MENU_Y((nextYToCheck + 2) + usableLineHeight);
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1095,12 +1107,7 @@ CMenuManager::Draw()
 					// There were many unused codes in here to calculate how much space will texts gonna take.
 
 					// FIX: nextYToCheck already starts with Y - 2, let's sync it with green bar bounds.
-#ifdef FIX_BUGS
-					if (m_nMousePosY > MENU_Y(nextYToCheck) &&
-#else
-					if (m_nMousePosY > MENU_Y(nextYToCheck - 2) &&
-#endif
-						m_nMousePosY < MENU_Y((nextYToCheck + 2) + usableLineHeight)) {
+					if (IsMouseOnRow(nextYToCheck, usableLineHeight)) {
 
 						HoverOverOption(this, rowToCheck);
 						foundTheHoveringItem = true;
