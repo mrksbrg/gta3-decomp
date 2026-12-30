@@ -70,6 +70,17 @@ CTimer::Shutdown(void)
 
 #define MS_PER_STEP (1000/50)
 
+static void
+LimitStepOfPlayedGame(float &timeStep, uint32 &time, uint32 previousTime)
+{
+	if(!CRecordDataForGame::IsPlayingBack()){
+		if(timeStep > 3.0f)
+			timeStep = 3.0f;
+		if(time > previousTime + 3*MS_PER_STEP)
+			time = previousTime + 3*MS_PER_STEP;
+	}
+}
+
 void
 CTimer::Update(void)
 {
@@ -100,12 +111,7 @@ CTimer::Update(void)
 
 	m_FrameCounter++;
 
-	if(!CRecordDataForGame::IsPlayingBack()){
-		if(ms_fTimeStep > 3.0f)
-			ms_fTimeStep = 3.0f;
-		if(m_snTimeInMilliseconds > m_snPreviousTimeInMilliseconds + 3*MS_PER_STEP)
-			m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 3*MS_PER_STEP;
-	}
+	LimitStepOfPlayedGame(ms_fTimeStep, m_snTimeInMilliseconds, m_snPreviousTimeInMilliseconds);
 	if(CRecordDataForGame::IsRecording()){
 		ms_fTimeStep = 1.0f;
 		m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 1000/60;
