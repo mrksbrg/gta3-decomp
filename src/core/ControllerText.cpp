@@ -43,34 +43,28 @@ wchar *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contr
 	return NULL;
 }
 
+struct tMouseButtonText
+{
+	int32 button;
+	const char *text;
+};
+
+static const tMouseButtonText aMouseButtonTexts[] = {
+	{ 1, "FEC_MSL" },	// LMB
+	{ 2, "FEC_MSM" },	// MMB
+	{ 3, "FEC_MSR" },	// RMB
+	{ 4, "FEC_MWF" },	// WHEEL UP
+	{ 5, "FEC_MWB" },	// WHEEL DN
+	{ 6, "FEC_MXO" },	// MXB1
+	{ 7, "FEC_MXT" },	// MXB2
+};
+
 static wchar *
 FindTextOfMouseButton(int32 button)
 {
-	switch (button)
-	{
-	case 1:
-		return TheText.Get("FEC_MSL");	// LMB
-		break;
-	case 2:
-		return TheText.Get("FEC_MSM");	// MMB
-		break;
-	case 3:
-		return TheText.Get("FEC_MSR");	// RMB
-		break;
-	case 4:
-		return TheText.Get("FEC_MWF");	// WHEEL UP
-		break;
-	case 5:
-		return TheText.Get("FEC_MWB");	// WHEEL DN
-		break;
-	case 6:
-		return TheText.Get("FEC_MXO");	// MXB1
-		break;
-	case 7:
-		return TheText.Get("FEC_MXT");	// MXB2
-		break;
-	default: break;
-	}
+	for (const tMouseButtonText &row : aMouseButtonTexts)
+		if (row.button == button)
+			return TheText.Get(row.text);
 
 	return NULL;
 }
