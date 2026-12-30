@@ -95,10 +95,8 @@ SetUpCarOfClass(CAutomobile *pVehicle, int carClass, int carModel)
 	case CCarCtrl::NINES:
 	case CCarCtrl::GANG8:
 	case CCarCtrl::GANG9:
-	{
 		SetUpCruisingCar(pVehicle, carClass);
 		break;
-	}
 	case CCarCtrl::COPS:
 		SetUpPoliceCar(pVehicle, carModel);
 	default:
