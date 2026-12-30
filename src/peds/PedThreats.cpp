@@ -63,6 +63,15 @@ struct ClosestThreat
 	CPed *ped;
 };
 
+static void
+FearIfCloser(ClosestThreat &threat, CPed *feared, float distSqr)
+{
+	if (sq(threat.dist) > distSqr) {
+		threat.dist = Sqrt(distSqr);
+		threat.ped = feared;
+	}
+}
+
 static bool
 IsNoThreatTo(CPed *ped, CPed *nearPed)
 {
@@ -93,10 +102,7 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 #else
 			float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-			if (sq(threat.dist) > nearPedDistSqr) {
-				threat.dist = Sqrt(nearPedDistSqr);
-				threat.ped = ped->m_nearPeds[i];
-			}
+			FearIfCloser(threat, ped->m_nearPeds[i], nearPedDistSqr);
 		}
 	}
 }
@@ -220,10 +226,7 @@ LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVect
 #else
 			float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
 #endif
-			if (sq(threat.dist) > driverDistSqr) {
-				threat.dist = Sqrt(driverDistSqr);
-				threat.ped = nearVeh->pDriver;
-			}
+			FearIfCloser(threat, nearVeh->pDriver, driverDistSqr);
 		}
 	}
 }
@@ -403,7 +406,6 @@ IsHandledInGame(eEventType type)
 	return type == EVENT_DEAD_PED || type == EVENT_GUNSHOT || type == EVENT_EXPLOSION;
 }
 
-// returns event id, parameter is optional
 static bool
 IsCrimeToReport(const CEvent &event, CPed *victim, int32 victimRef, CPlayerPed *player)
 {
@@ -423,6 +425,7 @@ IsCrimeToReport(const CEvent &event, CPed *victim, int32 victimRef, CPlayerPed *
 	return true;
 }
 
+// returns event id, parameter is optional
 static int
 FindClosestCrime(CPed *ped, CPed *victim)
 {

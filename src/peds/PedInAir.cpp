@@ -106,6 +106,16 @@ FallOnBack(CPed *ped, const CVector &direction)
 }
 
 #ifdef VC_PED_PORTS
+#ifndef FIX_BUGS
+static bool
+IsWayOfFlyingBlocked(float obstacleForFlyingZ, float obstacleForFlyingOtherDirZ, float feetZ)
+{
+	return (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ);
+}
+#endif
+#endif
+
+#ifdef VC_PED_PORTS
 static int16
 GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOtherDirZ)
 {
@@ -117,7 +127,7 @@ GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOthe
 	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingOtherDirZ < 501.0f)
 		flyDir = 2;
 #else
-	if ((obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ < 500.0f) || (obstacleForFlyingZ > feetZ && obstacleForFlyingOtherDirZ > feetZ))
+	if (IsWayOfFlyingBlocked(obstacleForFlyingZ, obstacleForFlyingOtherDirZ, feetZ))
 		flyDir = 1;
 	else if (obstacleForFlyingOtherDirZ > feetZ && obstacleForFlyingZ < 499.0f)
 		flyDir = 2;
@@ -126,11 +136,21 @@ GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOthe
 }
 #endif
 
+#ifdef VC_PED_PORTS
 static void
-BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
+LandAt(CPed *ped, const CVector &landingPoint)
 {
-	CVector offsetToCheck;
+	ped->GetMatrix().SetTranslateOnly(landingPoint);
+	ped->GetMatrix().GetPosition().z += FEET_OFFSET;
+	ped->GetMatrix().UpdateRW();
+	ped->SetLanding();
+	ped->bIsStanding = true;
+}
+#endif
 
+static void
+SetOffsetAcrossForce(CVector &offsetToCheck, const CVector &forceDir)
+{
 	offsetToCheck.x = -forceDir.y;
 #ifdef VC_PED_PORTS
 	offsetToCheck.z = 1.0f;
@@ -139,6 +159,33 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 #endif
 	offsetToCheck.y = forceDir.x;
 	offsetToCheck.Normalise();
+}
+
+static void
+ThrowOffBuilding(CPed *ped, CVector &offsetToCheck, CVector &forceDir)
+{
+	offsetToCheck.z = 1.0f;
+	forceDir = 4.0f * offsetToCheck;
+	forceDir.z = 4.0f;
+	ped->ApplyMoveForce(forceDir);
+}
+
+static void
+PushAwayFromBuilding(CPed *ped, const CVector &offsetToCheck)
+{
+	// What was that for?? It pushes player inside of collision sometimes and kills him.
+#ifdef FIX_BUGS
+	if (!ped->IsPlayer())
+#endif
+	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
+}
+
+static void
+BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
+{
+	CVector offsetToCheck;
+
+	SetOffsetAcrossForce(offsetToCheck, forceDir);
 
 	CVector posToCheck = ped->GetPosition() + offsetToCheck;
 
@@ -165,26 +212,15 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 	int16 flyDir = GetFlyDirection(ped, obstacleForFlyingZ, obstacleForFlyingOtherDirZ);
 
 	if (flyDir > 0 && !ped->bSomeVCflag1) {
-		ped->GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
-		ped->GetMatrix().GetPosition().z += FEET_OFFSET;
-		ped->GetMatrix().UpdateRW();
-		ped->SetLanding();
-		ped->bIsStanding = true;
+		LandAt(ped, (flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
 	}
 #endif
 	if (obstacleForFlyingZ < obstacleForFlyingOtherDirZ) {
 		offsetToCheck *= -1.0f;
 	}
-	offsetToCheck.z = 1.0f;
-	forceDir = 4.0f * offsetToCheck;
-	forceDir.z = 4.0f;
-	ped->ApplyMoveForce(forceDir);
+	ThrowOffBuilding(ped, offsetToCheck, forceDir);
 
-	// What was that for?? It pushes player inside of collision sometimes and kills him.
-#ifdef FIX_BUGS
-	if (!ped->IsPlayer())
-#endif
-	ped->GetMatrix().GetPosition() += 0.25f * offsetToCheck;
+	PushAwayFromBuilding(ped, offsetToCheck);
 
 	FallOnBack(ped, offsetToCheck);
 }

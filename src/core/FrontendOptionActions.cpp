@@ -337,6 +337,95 @@ ConfirmCustomOption(CMenuManager *menu, CMenuScreenCustom::CMenuEntry &option)
 }
 #endif
 
+static bool
+ChangeSettings(CMenuManager *menu, int option)
+{
+	switch (option) {
+		case MENUACTION_GETKEY:
+			WaitForNewKey(menu);
+			break;
+		case MENUACTION_SCREENRES:
+			ApplyVideoMode(menu);
+		    break;
+		case MENUACTION_AUDIOHW:
+		{
+			SelectAudioHardware(menu);
+			break;
+		}
+		case MENUACTION_RESTOREDEF:
+			RestoreDefaultSettings(menu);
+			menu->SetHelperText(2);
+			break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case MENUACTION_CFO_SELECT:
+		case MENUACTION_CFO_DYNAMIC:
+			CMenuScreenCustom::CMenuEntry &option = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption];
+			ConfirmCustomOption(menu, option);
+
+			break;
+#endif
+	}
+	return false;
+}
+
+static bool
+StartOrStopGame(CMenuManager *menu, int option)
+{
+	switch (option) {
+		case MENUACTION_CHECKSAVE:
+		{
+			int saveSlot = aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_SaveSlot;
+
+			menu->OpenSaveSlot(saveSlot);
+			break;
+		}
+		case MENUACTION_NEWGAME:
+			menu->DoSettingsBeforeStartingAGame();
+			break;
+		case MENUACTION_RESUME_FROM_SAVEZONE:
+			menu->RequestFrontEndShutDown();
+			break;
+		case MENUACTION_CANCELGAME:
+			DMAudio.Service();
+			RsEventHandler(rsQUITAPP, nil);
+			break;
+#ifdef MISSION_REPLAY
+		case MENUACTION_REJECT_RETRY:
+			doingMissionRetry = false;
+			AllowMissionReplay = 0;
+			menu->RequestFrontEndShutDown();
+			break;
+		case MENUACTION_UNK114:
+			doingMissionRetry = false;
+			menu->RequestFrontEndShutDown();
+			RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
+			return true;
+#endif
+		default:
+			return ChangeSettings(menu, option);
+	}
+	return false;
+}
+
+static bool
+ReloadOrShowPlaces(CMenuManager *menu, int option)
+{
+	switch (option) {
+		case MENUACTION_RELOADIDE:
+			CFileLoader::ReloadObjectTypes("GTA3.IDE");
+			break;
+		case MENUACTION_RELOADIPL:
+			CGame::ReloadIPLs();
+			break;
+		case MENUACTION_SHOWCULL:
+			gbShowCullZoneDebugStuff = !gbShowCullZoneDebugStuff;
+			break;
+		default:
+			return StartOrStopGame(menu, option);
+	}
+	return false;
+}
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
@@ -375,30 +464,8 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			}
 			break;
 		}
-		case MENUACTION_CHECKSAVE:
-		{
-			int saveSlot = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot;
-
-			OpenSaveSlot(saveSlot);
-			break;
-		}
-		case MENUACTION_NEWGAME:
-			DoSettingsBeforeStartingAGame();
-			break;
-		case MENUACTION_RELOADIDE:
-			CFileLoader::ReloadObjectTypes("GTA3.IDE");
-			break;
-		case MENUACTION_RELOADIPL:
-			CGame::ReloadIPLs();
-			break;
-		case MENUACTION_SHOWCULL:
-			gbShowCullZoneDebugStuff = !gbShowCullZoneDebugStuff;
-			break;
 		case MENUACTION_MEMCARDSAVECONFIRM:
 			return true;
-		case MENUACTION_RESUME_FROM_SAVEZONE:
-			RequestFrontEndShutDown();
-			break;
 		case MENUACTION_MPMAP_LIBERTY:
 		case MENUACTION_MPMAP_REDLIGHT:
 		case MENUACTION_MPMAP_CHINATOWN:
@@ -428,13 +495,6 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			m_nSelectedListRow = 0;
 			m_nCurrExLayer = HOVEROPTION_LIST;
 			break;
-		case MENUACTION_GETKEY:
-			WaitForNewKey(this);
-			break;
-		case MENUACTION_CANCELGAME:
-			DMAudio.Service();
-			RsEventHandler(rsQUITAPP, nil);
-			break;
 		case MENUACTION_RESUME:
 			goBack = true;
 			break;
@@ -442,14 +502,6 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
 				GetPreviousPageOption(), true, true);
 			break;
-		case MENUACTION_SCREENRES:
-			ApplyVideoMode(this);
-		    break;
-		case MENUACTION_AUDIOHW:
-		{
-			SelectAudioHardware(this);
-			break;
-		}
 		case MENUACTION_SPEAKERCONF:
 			assumeIncrease = true;
 			break;
@@ -459,10 +511,6 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			m_nCurrExLayer = HOVEROPTION_LIST;
 			m_bSkinsEnumerated = false;
 			break;
-		case MENUACTION_RESTOREDEF:
-			RestoreDefaultSettings(this);
-			SetHelperText(2);
-			break;
 		case MENUACTION_CTRLMETHOD:
 			assumeIncrease = true;
 			break;
@@ -471,26 +519,8 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
 			OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
 			break;
-#ifdef MISSION_REPLAY
-		case MENUACTION_REJECT_RETRY:
-			doingMissionRetry = false;
-			AllowMissionReplay = 0;
-			RequestFrontEndShutDown();
-			break;
-		case MENUACTION_UNK114:
-			doingMissionRetry = false;
-			RequestFrontEndShutDown();
-			RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
-			return true;
-#endif
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		case MENUACTION_CFO_SELECT:
-		case MENUACTION_CFO_DYNAMIC:
-			CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption];
-			ConfirmCustomOption(this, option);
-
-			break;
-#endif
+		default:
+			return ReloadOrShowPlaces(this, option);
 	}
 	return false;
 }
