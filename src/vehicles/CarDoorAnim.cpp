@@ -109,6 +109,50 @@ FindDoor(uint32 component)
 	return door;
 }
 
+// The animations that only open a door, and when they begin and end with it
+struct tOpeningAnim
+{
+	uint32 anim;
+	float start;
+	float end;
+};
+
+static const tOpeningAnim aOpeningAnims[] = {
+	{ ANIM_STD_QUICKJACK, 0.66f, 0.8f },
+	{ ANIM_STD_CAR_OPEN_DOOR_LHS, 0.66f, 0.8f },
+	{ ANIM_STD_CAR_OPEN_DOOR_RHS, 0.66f, 0.8f },
+	{ ANIM_STD_GETOUT_LHS, 0.06f, 0.43f },
+	{ ANIM_STD_GETOUT_LO_LHS, 0.06f, 0.43f },
+	{ ANIM_STD_GETOUT_RHS, 0.06f, 0.43f },
+	{ ANIM_STD_GETOUT_LO_RHS, 0.06f, 0.43f },
+	{ ANIM_STD_COACH_OPEN_LHS, 0.66f, 0.8f },
+	{ ANIM_STD_COACH_OPEN_RHS, 0.66f, 0.8f },
+	{ ANIM_STD_COACH_GET_OUT_LHS, 0.0f, 0.3f },
+	{ ANIM_STD_VAN_OPEN_DOOR_REAR_LHS, 0.37f, 0.55f },
+	{ ANIM_STD_VAN_OPEN_DOOR_REAR_RHS, 0.37f, 0.55f },
+	{ ANIM_STD_VAN_GET_OUT_REAR_LHS, 0.5f, 0.6f },
+	{ ANIM_STD_VAN_GET_OUT_REAR_RHS, 0.5f, 0.6f },
+};
+
+// The animations that only close a door, and when they begin and end with it
+struct tClosingAnim
+{
+	uint32 anim;
+	float start;
+	float end;
+};
+
+static const tClosingAnim aClosingAnims[] = {
+	{ ANIM_STD_CAR_CLOSE_DOOR_LHS, 0.2f, 0.63f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LO_LHS, 0.2f, 0.63f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_RHS, 0.2f, 0.63f },
+	{ ANIM_STD_CAR_CLOSE_DOOR_LO_RHS, 0.2f, 0.63f },
+	{ ANIM_STD_CAR_CLOSE_LHS, 0.1f, 0.23f },
+	{ ANIM_STD_CAR_CLOSE_RHS, 0.1f, 0.23f },
+	{ ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS, 0.5f, 0.8f },
+	{ ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS, 0.5f, 0.8f },
+};
+
 void
 CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 {
@@ -117,54 +161,26 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 	if(IsDoorMissing(door))
 		return;
 
+	for(const tOpeningAnim &opening : aOpeningAnims)
+		if(opening.anim == anim){
+			ProcessDoorOpenAnimation(this, component, door, {time, opening.start, opening.end});
+			return;
+		}
+
+	for(const tClosingAnim &closing : aClosingAnims)
+		if(closing.anim == anim){
+			ProcessDoorCloseAnimation(this, component, door, {time, closing.start, closing.end});
+			return;
+		}
+
 	switch(anim){
-	case ANIM_STD_QUICKJACK:
-	case ANIM_STD_CAR_OPEN_DOOR_LHS:
-	case ANIM_STD_CAR_OPEN_DOOR_RHS:
-		ProcessDoorOpenAnimation(this, component, door, {time, 0.66f, 0.8f});
-		break;
-	case ANIM_STD_CAR_CLOSE_DOOR_LHS:
-	case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
-	case ANIM_STD_CAR_CLOSE_DOOR_RHS:
-	case ANIM_STD_CAR_CLOSE_DOOR_LO_RHS:
-		ProcessDoorCloseAnimation(this, component, door, {time, 0.2f, 0.63f});
-		break;
 	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS:
 	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS:
 		ProcessDoorOpenCloseAnimation(this, component, door, {time, 0.1f, 0.6f, 0.95f});
 		break;
-	case ANIM_STD_GETOUT_LHS:
-	case ANIM_STD_GETOUT_LO_LHS:
-	case ANIM_STD_GETOUT_RHS:
-	case ANIM_STD_GETOUT_LO_RHS:
-		ProcessDoorOpenAnimation(this, component, door, {time, 0.06f, 0.43f});
-		break;
-	case ANIM_STD_CAR_CLOSE_LHS:
-	case ANIM_STD_CAR_CLOSE_RHS:
-		ProcessDoorCloseAnimation(this, component, door, {time, 0.1f, 0.23f});
-		break;
 	case ANIM_STD_CAR_PULL_OUT_PED_RHS:
 	case ANIM_STD_CAR_PULL_OUT_PED_LO_RHS:
 		OpenDoor(component, door, 1.0f);
-		break;
-	case ANIM_STD_COACH_OPEN_LHS:
-	case ANIM_STD_COACH_OPEN_RHS:
-		ProcessDoorOpenAnimation(this, component, door, {time, 0.66f, 0.8f});
-		break;
-	case ANIM_STD_COACH_GET_OUT_LHS:
-		ProcessDoorOpenAnimation(this, component, door, {time, 0.0f, 0.3f});
-		break;
-	case ANIM_STD_VAN_OPEN_DOOR_REAR_LHS:
-	case ANIM_STD_VAN_OPEN_DOOR_REAR_RHS:
-		ProcessDoorOpenAnimation(this, component, door, {time, 0.37f, 0.55f});
-		break;
-	case ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS:
-	case ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS:
-		ProcessDoorCloseAnimation(this, component, door, {time, 0.5f, 0.8f});
-		break;
-	case ANIM_STD_VAN_GET_OUT_REAR_LHS:
-	case ANIM_STD_VAN_GET_OUT_REAR_RHS:
-		ProcessDoorOpenAnimation(this, component, door, {time, 0.5f, 0.6f});
 		break;
 	case ANIM_STD_NUM:
 		OpenDoor(component, door, time);

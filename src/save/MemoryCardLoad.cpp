@@ -257,6 +257,24 @@ CompareWithCompileDate(CDate &date)
 		;
 }
 
+static void
+LoadSettingsAndDate(uint8 *&buf, CDate &date)
+{
+	LoadTimeSteps(buf);
+	LoadWeather(buf);
+	LoadPreferences(buf);
+	ReadDataFromBufferPointer(buf, CPad::GetPad(0)->Mode);
+#ifdef PS2
+	ReadDataFromBufferPointer(buf, BlurOn);
+#else
+	ReadDataFromBufferPointer(buf, CMBlur::BlurOn);
+#endif
+	LoadDate(buf, date);
+	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
+	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
+	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -304,19 +322,7 @@ CMemoryCard::LoadSavedGame(void)
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	LoadTimeSteps(buf);
-	LoadWeather(buf);
-	LoadPreferences(buf);
-	ReadDataFromBufferPointer(buf, CPad::GetPad(0)->Mode);
-#ifdef PS2
-	ReadDataFromBufferPointer(buf, BlurOn);
-#else
-	ReadDataFromBufferPointer(buf, CMBlur::BlurOn);
-#endif
-	LoadDate(buf, date);
-	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
-	ReadDataFromBufferPointer(buf, TheCamera.CarZoomIndicator);
-	ReadDataFromBufferPointer(buf, TheCamera.PedZoomIndicator);
+	LoadSettingsAndDate(buf, date);
 	
 	CompareWithCompileDate(date);
 	

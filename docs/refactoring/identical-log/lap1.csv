@@ -2456,3 +2456,36 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/Frontend.h src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,CMenuManager::DrawControllerBound,src/core/Frontend.h src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,V,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendControllerBound.cpp:403 is outside functions and no plain declaration: struct tBindingHelp
+2026-12-30,,L,CAutomobile::ProcessOpenDoor,src/vehicles/CarDoorAnim.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarDoorAnim.cpp:113 is outside functions and no plain declaration: struct tOpeningAnim
+2026-12-30,,V,ChooseCornerForRightRearDoor,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedCar.cpp:438 is outside functions and no plain declaration: struct CornersInOrder
+2026-12-30,,V,ChooseCornerForRightFrontDoor,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,V,ChooseCornerForLeftFrontDoor,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCar.cpp: CPed::PossiblyFindBetterPosToSeekCar differs; CPed::PossiblyFindBetterPosToSeekCar is new; ChooseCorner is new
+2026-12-30,,V,ChooseCornerForLeftRearDoor,src/peds/PedCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCar.cpp: ChooseCorner differs
+2026-12-30,,V,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:123 is outside functions and no plain declaration: struct PedBlow
+2026-12-30,,E,InjureUnlessProof,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,InjureUnlessProof,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,X,InjureUnlessProof,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedDamage.cpp: CPed::InflictDamage differs; InjureByGun is new; InjureUnlessProof is gone
+2026-12-30,,L,InjureBodyPart,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:70 is outside functions and no plain declaration: struct LimbShot
+2026-12-30,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:486 is in a function that changed, and the code of this build may have moved past it: #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT). Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::Draw differs; nor by its text: HideHelperTextOf takes option as `char *`, and that is not certainly the type of `` in CMenuManager::Draw"
+2026-12-30,,D,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:493 is in a function that changed, and the code of this build may have moved past it: #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT). Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::Draw differs; nor by its text: ShowHelperTextOf takes option as `char *`, and that is not certainly the type of `` in CMenuManager::Draw"
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,DropUnconfirmedSettings,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:564 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS. Other settings do not prove it either: 1023 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, DRAW_MENU_VERSION_TEXT, FIX_BUGS, MENU_MAP, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, SCROLLABLE_PAGES: more than 64"
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: ?$TSS0@?1??HoverOverOption@@YAXPEAVCMenuManager@@H@Z@4HA is new; ?$TSS1@?1??Draw@CMenuManager@@QEAAXXZ@4HA is gone; oldScreen in CMenuManager::Draw is gone; oldScreen in HoverOverOption is new and 3 more
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs; CMenuManager::Draw is new
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::Draw,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-30,,E,CMemoryCard::LoadSavedGame,src/save/MemoryCardLoad.cpp,refused,19.44.35230,d06a7ceb3560,"src/save/MemoryCardLoad.cpp:260 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/save/MemoryCardLoad.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"
+2026-12-30,,P,NeedsRoomForSave,src/save/MemoryCardStartUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMemoryCard::SaveGame,src/save/MemoryCardSave.cpp,refused,19.44.35230,d06a7ceb3560,"src/save/MemoryCardSave.cpp:290 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: src/save/MemoryCardSave.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"
+2026-12-30,,D,CMemoryCard::SaveGame,src/save/MemoryCardSave.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CMemoryCard::SaveGame,src/save/MemoryCardSave.cpp,identical,19.44.35230,d06a7ceb3560,
