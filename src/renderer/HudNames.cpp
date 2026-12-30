@@ -67,15 +67,21 @@ FadeNameIn(uint32 &state, int32 &fadeTimer)
 }
 
 static void
+ShowFirstVehicleName(void)
+{
+	CHud::m_VehicleState = 2;
+	CHud::m_pVehicleNameToPrint = CHud::m_pVehicleName;
+	CHud::m_VehicleNameTimer = 0;
+	CHud::m_VehicleFadeTimer = 0;
+}
+
+static void
 StartNewVehicleName()
 {
 	if (CHud::m_pVehicleName != CHud::m_pLastVehicleName) {
 		switch (CHud::m_VehicleState) {
 		case 0:
-			CHud::m_VehicleState = 2;
-			CHud::m_pVehicleNameToPrint = CHud::m_pVehicleName;
-			CHud::m_VehicleNameTimer = 0;
-			CHud::m_VehicleFadeTimer = 0;
+			ShowFirstVehicleName();
 			break;
 		case 1:
 		case 2:
