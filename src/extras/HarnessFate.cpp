@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -87,7 +88,7 @@ AddRestartPoints(void)
 	CVector pos = FindPlayerCoors();
 	static const float offsets[] = { 60.0f, 150.0f, 1500.0f }; // the last one on another island
 	for(int32 i = 0; i < ARRAY_SIZE(offsets); i++){
-		int32 node = ThePaths.FindNodeClosestToCoors(pos - CVector(offsets[i], 0.0f, 0.0f), PATH_PED, 999999.9f);
+		int32 node = FindNodeNear(pos - CVector(offsets[i], 0.0f, 0.0f), PATH_PED, 999999.9f);
 		if(node < 0)
 			continue;
 		CRestart::AddPoliceRestartPoint(ThePaths.m_pathNodes[node].GetPosition(), 90.0f*i);

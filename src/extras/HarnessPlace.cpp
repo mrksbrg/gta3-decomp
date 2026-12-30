@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -16,7 +17,7 @@ bool
 ScenarioTeleport(CVector target)
 {
 	// snap to the nearest car path node so the player lands on a road
-	int32 node = ThePaths.FindNodeClosestToCoors(target, 0, 400.0f, false, false);
+	int32 node = FindNodeNear(target, 0, 400.0f);
 	if(node >= 0)
 		target = ThePaths.m_pathNodes[node].GetPosition();
 	CEntity *ent = FindPlayerEntity();
@@ -49,7 +50,7 @@ ScenarioCar(const char *name)
 	if(CModelInfo::IsBoatModel(id)){
 		v = new CBoat(id, MISSION_VEHICLE);
 	}else{
-		int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 100.0f, false, false);
+		int32 node = FindNodeNear(pos, 0, 100.0f);
 		if(node >= 0)
 			pos = ThePaths.m_pathNodes[node].GetPosition();
 		v = new CAutomobile(id, MISSION_VEHICLE);

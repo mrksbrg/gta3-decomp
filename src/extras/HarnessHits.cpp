@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -784,7 +785,8 @@ BreakSmallPane(int32 turn, CPlayerPed *player)
 	const float *size = sizes[turn % ARRAY_SIZE(sizes)];
 	CVector pos = PlaceAround(player, 4.0f, 0.3f);
 	CVector fwd = player->GetForward();
-	CGlass::GeneratePanesForWindow(turn & 1, pos, CVector(0.0f, 0.0f, size[0]), player->GetRight()*size[1], fwd*0.1f, pos, 0.1f, turn & 2, turn & 4);
+	BreakIntoPanes<CGlass>(NewPanes{ (uint32)(turn & 1), pos, CVector(0.0f, 0.0f, size[0]), player->GetRight()*size[1], fwd*0.1f, pos, 0.1f,
+		(turn & 2) != 0, (turn & 4) != 0 }, 0);
 	return true;
 }
 
