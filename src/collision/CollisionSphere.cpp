@@ -116,30 +116,6 @@ SideOfBox(float center, float min, float max)
 	       0;
 }
 
-struct SideOfBoxPerAxis
-{
-	int xpos;
-	int ypos;
-	int zpos;
-};
-
-static CVector
-ClosestPointOnBox(const CColSphere &sph, const CColBox &box, const SideOfBoxPerAxis &side)
-{
-	CVector p;
-
-	p.x = side.xpos == 1 ? box.min.x :
-	      side.xpos == 2 ? box.max.x :
-	      sph.center.x;
-	p.y = side.ypos == 1 ? box.min.y :
-	      side.ypos == 2 ? box.max.y :
-	      sph.center.y;
-	p.z = side.zpos == 1 ? box.min.z :
-	      side.zpos == 2 ? box.max.z :
-	      sph.center.z;
-	return p;
-}
-
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -168,7 +144,15 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	}else{
 		// sphere is outside.
 		// closest point on box:
-		p = ClosestPointOnBox(sph, box, { xpos, ypos, zpos });
+		p.x = xpos == 1 ? box.min.x :
+		      xpos == 2 ? box.max.x :
+		      sph.center.x;
+		p.y = ypos == 1 ? box.min.y :
+		      ypos == 2 ? box.max.y :
+		      sph.center.y;
+		p.z = zpos == 1 ? box.min.z :
+		      zpos == 2 ? box.max.z :
+		      sph.center.z;
 
 		dist = sph.center - p;
 		float lensq = dist.MagnitudeSqr();
