@@ -141,6 +141,15 @@ HeadPastRightCorner(CPed *ped, const FrontOfObject &front, CVector &localPosToHe
 	localPosToHead.y = front.adjustedColMax.y;
 }
 
+static void
+HeadPastLeftCorner(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
+{
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
+	localPosToHead.x = front.adjustedColMin.x;
+	localPosToHead.z = 0.0f;
+	localPosToHead.y = front.adjustedColMax.y;
+}
+
 void
 HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
 {
@@ -148,19 +157,13 @@ HeadPastFront(CPed *ped, const FrontOfObject &front, CVector &localPosToHead)
 		if (!IsLeftDoor(ped->m_vehDoor) && (!front.entityOnTopRightOfObj || front.entityOnTopLeftOfObj)) {
 			HeadPastRightCorner(ped, front, localPosToHead);
 		} else {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
-			localPosToHead.x = front.adjustedColMin.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = front.adjustedColMax.y;
+			HeadPastLeftCorner(ped, front, localPosToHead);
 		}
 	} else {
 		if (IsWayAround(ped, front.angleToFaceObjCenter, 2, 3)) {
 			HeadPastRightCorner(ped, front, localPosToHead);
 		} else {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + front.dirToSet);
-			localPosToHead.x = front.adjustedColMin.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = front.adjustedColMax.y;
+			HeadPastLeftCorner(ped, front, localPosToHead);
 		}
 	}
 }

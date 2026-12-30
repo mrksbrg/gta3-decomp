@@ -2552,3 +2552,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,Idle,src/core/mainEvents.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/mainEvents.cpp:563 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_SAVE_DIALOG. Other settings do not prove it either: 127 combinations of ASPECT_RATIO_SCALE, FIX_BUGS, GTA_PC, PS2_MENU, PS2_SAVE_DIALOG, REPLAY_HARNESS, RW_GL3: more than 64"
 2026-12-30,,P,ChooseWayAround,src/peds/PedWayAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWayAround.cpp: ChooseWayAround differs
 2026-12-30,,D,HeadPastFront,src/peds/PedWayAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,D,HeadPastFront,src/peds/PedWayAround.cpp,identical,19.44.35230,d06a7ceb3560,
