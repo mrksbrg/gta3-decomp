@@ -113,10 +113,16 @@ GiveUpSeekingCar(CPed *ped, CVehicle *veh)
 	CCarCtrl::RemoveFromInterestingVehicleList(veh);
 }
 
+static bool
+HasDoorAsPassenger(CPed *ped)
+{
+	return ped->m_vehDoor && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 static void
 FindDoorToOpen(CPed *ped, CVehicle *veh, CVector &dest)
 {
-	if (ped->m_vehDoor && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+	if (HasDoorAsPassenger(ped)) {
 		if (ped->IsRoomToBeCarJacked()) {
 			dest = ped->GetPositionToOpenCarDoor(veh, ped->m_vehDoor);
 		} else if (ped->m_nPedType == PEDTYPE_COP) {

@@ -2358,3 +2358,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,SetCarInObjective,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,WaitForTurnToLeaveBus,src/peds/PedObjectiveTarget.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,SetPaceToCar,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,FindDoorToOpen,src/peds/PedCar.cpp,identical,19.44.35230,d06a7ceb3560,
