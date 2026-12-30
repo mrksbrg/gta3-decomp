@@ -45,9 +45,8 @@ CCarCtrl::ChooseCarModel(int32 vehclass)
 	case SPECIAL:
 	case BIG:
 	case TAXI:
-	{
 		model = TakeNextCarOfRating(vehclass);
-	}
+		break;
 	default:
 		break;
 	}
