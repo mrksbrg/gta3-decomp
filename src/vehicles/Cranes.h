@@ -17,6 +17,14 @@ struct HookTarget
 	float Z;
 };
 
+// Where the hook has to be: turned, away from the crane and high
+struct HookPosition
+{
+	float fAngleToTarget;
+	float fDistanceToTarget;
+	float fTargetHeight;
+};
+
 class CCrane
 {
 public:
@@ -69,7 +77,7 @@ public:
 	bool RotateCarriedCarProperly(void);
 	void FindCarInSectorList(CPtrList* pList);
 	bool DoesCranePickUpThisCarType(uint32 mi);
-	bool GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier = 1.0f);
+	bool GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier = 1.0f);
 	bool GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier = 1.0f);
 	void FindParametersForTarget(const HookTarget &target, float* pAngle, float* pDistance, float* pHeight);
 	void CalcHookCoordinates(float* pX, float* pY, float* pZ);

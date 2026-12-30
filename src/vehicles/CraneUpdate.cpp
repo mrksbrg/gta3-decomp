@@ -48,7 +48,7 @@ ReachForVehicle(CCrane *crane)
 		crane->m_pVehiclePickedUp->GetPosition().y,
 		crane->m_pVehiclePickedUp->GetPosition().z + crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z },
 		&fAngle, &fOffset, &fHeight);
-	if (crane->GoTowardsTarget(fAngle, fOffset, fHeight)) {
+	if (crane->GoTowardsTarget({ fAngle, fOffset, fHeight })) {
 		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
 		distance.z += crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
 		if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
@@ -189,7 +189,7 @@ static void
 BringCarToDropoff(CCrane *crane)
 {
 	bool bRotateFinished = crane->RotateCarriedCarProperly();
-	bool bMovementFinished = crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->m_fDropoffHeight, 0.3f);
+	bool bMovementFinished = crane->GoTowardsTarget({ crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->m_fDropoffHeight }, 0.3f);
 	if (bMovementFinished && bRotateFinished) {
 		float fDistanceFromPlayer = crane->m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)crane->m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
 		DropWhenPlayerIsFarAway(crane, fDistanceFromPlayer);
@@ -248,7 +248,7 @@ HasLostCar(CCrane *crane)
 static bool
 IsReadyToLookForCar(CCrane *crane)
 {
-	return crane->GoTowardsTarget(crane->m_fPickupAngle, crane->m_fPickupDistance, crane->GetHeightToPickup()) &&
+	return crane->GoTowardsTarget({ crane->m_fPickupAngle, crane->m_fPickupDistance, crane->GetHeightToPickup() }) &&
 		CTimer::GetTimeInMilliseconds() > crane->m_nTimeForNextCheck;
 }
 
@@ -311,7 +311,7 @@ static void
 LiftCar(CCrane *crane)
 {
 	crane->RotateCarriedCarProperly();
-	if (crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
+	if (crane->GoTowardsTarget({ crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoff() }, CRANE_SLOWDOWN_MULTIPLIER))
 		crane->m_nCraneState = CCrane::ROTATING_TARGET;
 	LetGoOfDrivenVehicle(crane);
 }
@@ -337,7 +337,7 @@ LookForCarWhenReady(CCrane *crane)
 static void
 DropCar(CCrane *crane)
 {
-	if (crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
+	if (crane->GoTowardsTarget({ crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->GetHeightToDropoffHeight() }, CRANE_SLOWDOWN_MULTIPLIER)) {
 		FinishDropoff(crane);
 	}
 }
