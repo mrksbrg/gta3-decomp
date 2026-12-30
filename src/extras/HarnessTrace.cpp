@@ -494,7 +494,7 @@ bool gCams;
 // What the modifiers add to the hash of the world, if one of them is on. The order is part of the trace.
 struct ModifierHash
 {
-	const bool *on[8];
+	const bool *on[10];
 	const Hasher *hash;
 };
 static const ModifierHash aModifierHashes[] = {
@@ -509,14 +509,14 @@ static const ModifierHash aModifierHashes[] = {
 	{ { &gBeside }, &gBesideHash },
 	{ { &gPill }, &gPillHash },
 	{ { &gBoxes }, &gBoxHash },
-	{ { &gCranes, &gFinds, &gPursuit, &gMishaps, &gGarageKinds, &gSky, &gFigures, &gMedics }, &gYardHash },
+	{ { &gCranes, &gFinds, &gPursuit, &gMishaps, &gGarageKinds, &gSky, &gFigures, &gMedics, &gRampages, &gCompany }, &gYardHash },
 	{ { &gAlight }, &gAlightHash },
 	{ { &gDrift }, &gDriftHash },
 	{ { &gWords }, &gWordsHash },
 	{ { &gButtons }, &gButtonHash },
 	{ { &gOpcodes, &gCommands }, &gOpHash },
 	{ { &gVoices }, &gVoiceHash },
-	{ { &gCams }, &gCamsHash },
+	{ { &gCams, &gSights }, &gCamsHash },
 	{ { &gZones }, &gZoneHash },
 	{ { &gCubes }, &gCubeHash },
 	{ { &gSeats }, &gSeatHash },

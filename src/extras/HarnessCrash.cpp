@@ -72,12 +72,26 @@ WriteCrashStack(FILE *f, const CONTEXT *context)
 	}
 }
 
+// what needs no help of Windows, and is in the file even if the rest of the report crashes, too
+static void
+WriteCrashPlace(FILE *f, EXCEPTION_POINTERS *info)
+{
+	const EXCEPTION_RECORD *record = info->ExceptionRecord;
+	HMODULE module = nil;
+	char name[MAX_PATH] = "?";
+	if(GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)record->ExceptionAddress, &module))
+		GetModuleFileNameA(module, name, sizeof(name));
+	fprintf(f, "# crash: exception 0x%08lX at frame %d, %s+0x%llx, thread %lu, address %p\n",
+		(unsigned long)record->ExceptionCode, gFrame, name, (unsigned long long)((char*)record->ExceptionAddress - (char*)module),
+		(unsigned long)GetCurrentThreadId(), record->NumberParameters > 1 ? (void*)record->ExceptionInformation[1] : nil);
+	fflush(f);
+}
+
 static void
 WriteCrashReport(FILE *f, EXCEPTION_POINTERS *info)
 {
-	fprintf(f, "# crash: exception 0x%08lX at frame %d\n",
-		(unsigned long)info->ExceptionRecord->ExceptionCode, gFrame);
 	WriteStack(f);
+	fflush(f);
 	WriteCrashStack(f, info->ContextRecord);
 }
 
@@ -85,6 +99,10 @@ LONG WINAPI
 HarnessCrashFilter(EXCEPTION_POINTERS *info)
 {
 	FILE *f = fopen("harness_crash.txt", "w");
+	if(f)
+		WriteCrashPlace(f, info);
+	if(gTrace)
+		WriteCrashPlace(gTrace, info);
 	if(f){
 		WriteCrashReport(f, info);
 		fclose(f);
@@ -103,21 +121,27 @@ HarnessCrashFilter(EXCEPTION_POINTERS *info)
 // A failed assertion opens a window and waits for a click; after Ignore the game goes on. In a run
 // nobody may be there, and nobody's click may decide: it goes to the trace, and the run ends.
 
+static void
+WriteMessage(FILE *f, LPCSTR title, const char *line)
+{
+	fprintf(f, "# crash: %s at frame %d: %s\n", title ? title : "a message", gFrame, line);
+	WriteStack(f);
+	fclose(f);
+}
+
 static int WINAPI
 NoMessageBox(HWND, LPCSTR text, LPCSTR title, UINT)
 {
 	char line[600];
-	snprintf(line, sizeof(line), "%s", text ? text : "");
-	for(char *c = line; (c = strpbrk(c, "\r\n")) != nil; )
-		*c = ' ';
+	int32 n = 0;
+	for(const char *c = text ? text : ""; *c && n < (int32)sizeof(line) - 1; c++)
+		line[n++] = *c == '\n' || *c == '\r' ? ' ' : *c;
+	line[n] = '\0';
 	FILE *f = fopen("harness_crash.txt", "w");
 	FILE *files[] = { gTrace, f };
 	for(int32 i = 0; i < 2; i++)
-		if(files[i]){
-			fprintf(files[i], "# crash: %s at frame %d: %s\n", title ? title : "a message", gFrame, line);
-			WriteStack(files[i]);
-			fclose(files[i]);
-		}
+		if(files[i])
+			WriteMessage(files[i], title, line);
 	TerminateProcess(GetCurrentProcess(), 3);
 	return 0;
 }

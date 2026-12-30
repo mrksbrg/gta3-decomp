@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -20,7 +21,7 @@ static bool gRemoteOn;
 static CVector
 ClosestRoad(const CVector &pos)
 {
-	int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 100.0f, false, false);
+	int32 node = FindNodeNear(pos, 0, 100.0f);
 	return node >= 0 ? ThePaths.m_pathNodes[node].GetPosition() : pos;
 }
 
@@ -279,8 +280,8 @@ float gWallSide;
 static bool
 IsViewClear(const CVector &from, float angle)
 {
-	return CWorld::GetIsLineOfSightClear(from + CVector(3.0f * Cos(angle), 3.0f * Sin(angle), -1.0f), from,
-		true, true, false, true, false, true, true);
+	return SeesAlong<CWorld>(SightTest{ from + CVector(3.0f * Cos(angle), 3.0f * Sin(angle), -1.0f), from,
+		true, true, false, true, false, true, true }, 0);
 }
 
 static bool
@@ -290,7 +291,7 @@ CanStandAt(CPlayerPed *player, CVector &at)
 	at.z = CWorld::FindGroundZFor3DCoord(at.x, at.y, at.z + 2.0f, &found) + player->GetDistanceFromCentreOfMassToBaseOfModel();
 	if(!found || Abs(at.z - player->GetPosition().z) > 3.0f)
 		return false;
-	return !CWorld::TestSphereAgainstWorld(at, 0.6f, player, true, true, false, true, false, false);
+	return !TouchesSphere<CWorld>(SphereTest{ at, 0.6f, player, true, true, false, true, false, false }, 0);
 }
 
 // false if no direction has the wall on the wanted side only
