@@ -312,6 +312,13 @@ WriteBlock(CMemoryCard *card, int32 file, uint8 *buf, uint32 &totalSize)
 	totalSize += buf - work_buff;
 }
 
+static void
+StartNextBlock(uint8 *&buf, uint32 &reserved)
+{
+	buf = work_buff;
+	reserved = 0;
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -367,8 +374,7 @@ CMemoryCard::SaveGame(void)
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	buf = work_buff;
-	reserved = 0;
+	StartNextBlock(buf, reserved);
 	
 	SaveObjectsAndPaths(buf, reserved, size);
 	
@@ -377,8 +383,7 @@ CMemoryCard::SaveGame(void)
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	buf = work_buff;
-	reserved = 0;
+	StartNextBlock(buf, reserved);
 	
 	SavePeopleAndPlaces(buf, reserved, size);
 	
@@ -387,8 +392,7 @@ CMemoryCard::SaveGame(void)
 	if ( nError != NO_ERR_SUCCESS )
 		return false;
 	
-	buf = work_buff;
-	reserved = 0;
+	StartNextBlock(buf, reserved);
 	
 	FillSaveFile(this, file, saveSize, totalSize);
 
