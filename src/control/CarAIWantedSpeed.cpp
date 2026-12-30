@@ -7,9 +7,10 @@
 #include "Pools.h"
 #include "World.h"
 
-int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
+static int32
+FindSpeedForWantedLevel(int32 level, CVehicle *pVehicle)
 {
-	switch (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel()) {
+	switch (level) {
 	case 0: return CGeneral::GetRandomNumberInRange(12, 16);
 	case 1: return 25;
 	case 2: return 34;
@@ -19,4 +20,9 @@ int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
 	case 6: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.3f;
 	default: return 0;
 	}
+}
+
+int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
+{
+	return FindSpeedForWantedLevel(CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel(), pVehicle);
 }
