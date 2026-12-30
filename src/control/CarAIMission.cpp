@@ -15,7 +15,7 @@ IsNearDestination(CVehicle *pVehicle, float distance)
 }
 
 static void
-CarryOutMission(CVehicle *pVehicle)
+CarryOutChase(CVehicle *pVehicle)
 {
 	switch (pVehicle->AutoPilot.m_nCarMission) {
 	case MISSION_RAMPLAYER_FARAWAY:
@@ -30,19 +30,11 @@ CarryOutMission(CVehicle *pVehicle)
 	case MISSION_BLOCKPLAYER_CLOSE:
 		BlockPlayerNearby(pVehicle);
 		break;
-	case MISSION_GOTOCOORDS:
-		if (IsNearDestination(pVehicle, DISTANCE_TO_SWITCH_DISTANCE_GOTO))
-			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-		break;
 	case MISSION_GOTOCOORDS_STRAIGHT:
 		DriveStraightToPlace(pVehicle);
 		break;
 	case MISSION_EMERGENCYVEHICLE_STOP:
 		StopEmergencyVehicle(pVehicle);
-		break;
-	case MISSION_GOTOCOORDS_ACCURATE:
-		if (IsNearDestination(pVehicle, 20.0f))
-			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
 		break;
 	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
 		DriveStraightToExactPlace(pVehicle);
@@ -61,6 +53,24 @@ CarryOutMission(CVehicle *pVehicle)
 		break;
 	default:
 		JoinChase(pVehicle);
+		break;
+	}
+}
+
+static void
+CarryOutMission(CVehicle *pVehicle)
+{
+	switch (pVehicle->AutoPilot.m_nCarMission) {
+	case MISSION_GOTOCOORDS:
+		if (IsNearDestination(pVehicle, DISTANCE_TO_SWITCH_DISTANCE_GOTO))
+			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+		break;
+	case MISSION_GOTOCOORDS_ACCURATE:
+		if (IsNearDestination(pVehicle, 20.0f))
+			pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+		break;
+	default:
+		CarryOutChase(pVehicle);
 		break;
 	}
 }
