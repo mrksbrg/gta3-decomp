@@ -105,6 +105,15 @@ struct HydraulicLimits
 };
 
 static void
+TakeLoweredLimits(CAutomobile *car, HydraulicLimits &limits)
+{
+	if(car->m_hydraulicState == 0){
+		LowerSuspensionLimits(limits.normalUpperLimit, limits.normalLowerLimit);
+		limits.normalSpringLength = limits.normalUpperLimit - limits.normalLowerLimit;
+	}
+}
+
+static void
 ChangeHeightWithHorn(CAutomobile *car, HydraulicLimits limits, bool &setPrevRatio)
 {
 	// Switch between normal and extended
@@ -112,10 +121,7 @@ ChangeHeightWithHorn(CAutomobile *car, HydraulicLimits limits, bool &setPrevRati
 	SwitchHeight(car);
 
 	if(car->m_hydraulicState < 100){
-		if(car->m_hydraulicState == 0){
-			LowerSuspensionLimits(limits.normalUpperLimit, limits.normalLowerLimit);
-			limits.normalSpringLength = limits.normalUpperLimit - limits.normalLowerLimit;
-		}
+		TakeLoweredLimits(car, limits);
 
 		// Reset suspension to normal
 		float normalLineLength = limits.normalSpringLength + limits.wheelRadius;
@@ -139,10 +145,7 @@ MoveWheelsWithStick(CAutomobile *car, HydraulicLimits limits, bool &setPrevRatio
 	if(car->m_hydraulicState < 100){
 		// Lowered, move wheels up
 
-		if(car->m_hydraulicState == 0){
-			LowerSuspensionLimits(limits.normalUpperLimit, limits.normalLowerLimit);
-			limits.normalSpringLength = limits.normalUpperLimit - limits.normalLowerLimit;
-		}
+		TakeLoweredLimits(car, limits);
 
 		RaiseWithStick(car, { limits.specialColModel, limits.mi, suspChange, limits.normalUpperLimit, limits.normalSpringLength, limits.extendedUpperLimit, limits.extendedSpringLength, limits.wheelRadius }, maxDelta);
 	}else{
