@@ -82,12 +82,18 @@ GetHeightToHighlight(bool b3D, const float &Z)
 	return b3D ? Z : MAP_Z_LOW_LIMIT;
 }
 
+static int16
+GetNumberOfParameters(bool b3D)
+{
+	return b3D ? 6 : 5;
+}
+
 void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCharCarCommand(command);
-	CollectParameters(pIp, b3D ? 6 : 5);
+	CollectParameters(pIp, GetNumberOfParameters(b3D));
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
