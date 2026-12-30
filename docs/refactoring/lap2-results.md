@@ -30,7 +30,8 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-29 16:26: `text/Text.cpp`, and of the splits only `core/StreamingInit.cpp`, `core/StreamingLoad.cpp` and `audio/eax/eax-range.cpp`. `campaign/lap2-39` has not changed them; the rest of `Streaming.cpp` and `eax-util.cpp` stays yours.
 - **Lent, too,** since 2026-12-29 16:31: `extras/screendroplets.cpp`. `campaign/lap2-39` has not changed it.
 - **Lent, too,** since 2026-12-29 19:20: of the splits of `audio/AudioManager.cpp` only `audio/AudioEntities.cpp`. `campaign/lap2-39` has not changed it.
-- **Not lent,** because you may have unpushed steps or drafts there: all `Script*` files, scene editing, records, car and police AI, civilians, phones, pickups, wanted, garages, controllers, pads, bones, quaternions, the radio, the police radio, the sound banks, water, exhaust, everything `Physical*`, rain and weather, the cameras, `StreamingRequest`, `CollisionLineModel`, `CollisionVertical`, `CollisionLoad`, `PlaneCesna` and the fights.
+- **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and play in round 69), and those that this list held back before.
+- **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
 - **Before your next step:** merge the branch of lane win (`campaign/win-68` passed round 68; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
