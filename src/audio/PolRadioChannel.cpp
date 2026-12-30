@@ -285,6 +285,12 @@ CrackleIfChannelIsOpen(cAudioManager *manager, bool8 bChannelOpen)
 	if (bChannelOpen) manager->DoPoliceRadioCrackle();
 }
 
+static void
+WaitForNextMessage(bool8 processed, int &cWait)
+{
+	if (!processed) cWait = 30;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -324,7 +330,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 			CloseChannelAfterNoise(sample, bChannelOpen, processed);
 		}
 		if (sample == TOTAL_AUDIO_SAMPLES) {
-			if (!processed) cWait = 30;
+			WaitForNextMessage(processed, cWait);
 		} else {
 			PlayPoliceMessage(this, sample, bChannelOpen, PoliceChannelFreq);
 		}
