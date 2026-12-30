@@ -27,6 +27,23 @@ extern bool bPlayerSniperBullet;
 extern CVector PlayerSniperBulletStart;
 extern CVector PlayerSniperBulletEnd;
 
+struct BulletOnAxis
+{
+	float lowest;
+	float highest;
+	float min;
+	float max;
+};
+
+static void
+NarrowRange(float &minP, float &maxP, const BulletOnAxis &axis)
+{
+	if (axis.min < axis.lowest)
+		minP = Min(minP, (axis.lowest - axis.min) / (axis.max - axis.min));
+	if (axis.max > axis.highest)
+		maxP = Max(maxP, (axis.max - axis.highest) / (axis.max - axis.min));
+}
+
 bool CBulletInfo::TestForSniperBullet(const SniperBulletArea &area)
 {
 	if (!bPlayerSniperBullet)
@@ -42,10 +59,7 @@ bool CBulletInfo::TestForSniperBullet(const SniperBulletArea &area)
 	float minX = Min(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
 	float maxX = Max(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
 	if (minX < area.x2 || maxX > area.x1) {
-		if (minX < area.x1)
-			minP = Min(minP, (area.x1 - minX) / (maxX - minX));
-		if (maxX > area.x2)
-			maxP = Max(maxP, (maxX - area.x2) / (maxX - minX));
+		NarrowRange(minP, maxP, { area.x1, area.x2, minX, maxX });
 	}
 	else
 		return false;
