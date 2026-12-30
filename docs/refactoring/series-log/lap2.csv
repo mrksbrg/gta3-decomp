@@ -856,4 +856,4 @@ lap2-854,src/renderer/Clouds.cpp,smell three functions of the sky take five to s
 lap2-855,src/renderer/ShadowsEntity.cpp,smell two functions for shadows take nine and twelve arguments,2026-12-30 16:50,807156db72,9.68,2,2026-12-30 17:03,b80d2180f8,10.0,kept,10.0
 lap2-856,src/renderer/Clouds.cpp,smell three functions of the sky take five to seven arguments,2026-12-30 17:05,e0f0f33bfd,9.68,1,2026-12-30 17:12,a1f26bfdc8,9.38,undone,10.0
 lap2-857,src/renderer/HudNames.cpp,smell the name of a car and the name of a place are shown by functions that look alike,2026-12-30 17:14,3d73d24356,9.38,2,2026-12-30 17:19,ac8f75f4b4,10.0,kept,10.0
-lap2-858,src/core/WorldTestSphere.cpp,smell two functions that test a sphere take nine and five arguments,2026-12-30 18:35,e0c144a27b,8.39,,,,,open,8.6
+lap2-858,src/core/WorldTestSphere.cpp,smell two functions that test a sphere take nine and five arguments,2026-12-30 18:35,e0c144a27b,8.39,2,2026-12-30 22:06,f721f45e96,8.66,kept,8.6
