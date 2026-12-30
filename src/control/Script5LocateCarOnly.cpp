@@ -42,6 +42,19 @@ IsWithinDistance2D(const CVector &pos, const CVector2D &centre, const CVector2D 
 		centre.y + distance.y >= pos.y;
 }
 
+static void
+DecideByStopCommand(CVehicle *pVehicle, int32 command, bool &result, bool &decided)
+{
+	switch (command) {
+	case COMMAND_LOCATE_STOPPED_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_CAR_3D:
+		DecideByStoppedCar(pVehicle, result, decided);
+		break;
+	default:
+		break;
+	}
+}
+
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -51,14 +64,7 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 	CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 	script_assert(pVehicle);
 	CVector pos = pVehicle->GetPosition();
-	switch (command) {
-	case COMMAND_LOCATE_STOPPED_CAR_2D:
-	case COMMAND_LOCATE_STOPPED_CAR_3D:
-		DecideByStoppedCar(pVehicle, result, decided);
-		break;
-	default:
-		break;
-	}
+	DecideByStopCommand(pVehicle, command, result, decided);
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
 	if (b3D) {
