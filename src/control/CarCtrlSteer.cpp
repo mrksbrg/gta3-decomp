@@ -347,9 +347,9 @@ StopAtBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
 }
 
 static void
-StopIfTargetStopped(CVehicle *pVehicle, float targetSpeedX, float targetSpeedY)
+StopIfTargetStopped(CVehicle *pVehicle, const CTargetSpeed &targetSpeed)
 {
-	if (HasPoliceCarStoppedTarget(pVehicle, { targetSpeedX, targetSpeedY })){
+	if (HasPoliceCarStoppedTarget(pVehicle, { targetSpeed.targetSpeedX, targetSpeed.targetSpeedY })){
 		StopAndLeaveCar(pVehicle);
 	}
 }
@@ -367,7 +367,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 		return;
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
-		StopIfTargetStopped(pVehicle, targetSpeed.x, targetSpeed.y);
+		StopIfTargetStopped(pVehicle, { targetSpeed.x, targetSpeed.y });
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 #ifdef FIX_BUGS
