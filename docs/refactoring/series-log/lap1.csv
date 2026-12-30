@@ -317,4 +317,4 @@ lap1-311,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControl
 lap1-312,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 13:55,1653b5fd6e,7.8,7,2026-12-30 14:02,0f878262c5,8.51,kept
 lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2026-12-30 14:02,db4354d7ef,8.9,3,2026-12-30 14:06,af9a6065bd,9.53,kept
 lap1-314,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 14:07,3340b9d829,8.51,2,2026-12-30 14:09,37c5924e6f,8.76,kept
-lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,,,,,open
+lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,6,2026-12-30 14:25,a792c4258f,8.54,undone
