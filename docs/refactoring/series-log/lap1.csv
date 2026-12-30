@@ -305,4 +305,4 @@ lap1-299,src/peds/PedObjectiveTarget.cpp,smell Complex Method,2026-12-30 12:30,3
 lap1-300,src/peds/PedCar.cpp,smell Overall Code Complexity,2026-12-30 12:33,a9b6293bf0,8.81,6,2026-12-30 12:35,cbb33c2bfc,9.38,kept
 lap1-301,src/core/FrontendButtons.cpp,smell Overall Code Complexity,2026-12-30 12:36,30b9d8a89f,8.01,5,2026-12-30 12:38,3dc8e2f4ed,8.52,kept
 lap1-302,src/peds/PedThreats.cpp,smell Overall Code Complexity,2026-12-30 12:39,63c968fc1b,7.57,6,2026-12-30 12:42,1a71e8ddcc,8.08,kept
-lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-12-30 12:44,b6dd58ac49,9.36,,,,,open
+lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-12-30 12:44,b6dd58ac49,9.36,5,2026-12-30 12:49,089b6d0da1,9.68,kept
