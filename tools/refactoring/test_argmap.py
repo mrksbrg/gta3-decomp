@@ -267,6 +267,36 @@ class Arguments(unittest.TestCase):
         new = {"src/a.h": old["src/a.h"].replace("float x, float y = 1.0f", "const CVector2D &p = CVector2D(1.0f, 1.0f)"), "src/a.cpp": old["src/a.cpp"].replace("float x, float y", "const CVector2D &p").replace("x, y", "p.x, p.y")}
         self.refused(new, "default value", old=old)
 
+    def test_a_cast_in_the_braces(self):
+        """Braces do not make a float of an int by themselves, as the call did"""
+        for was, now in (("m_w", "(float)m_w"), ("m_n + 1", "(float)(m_n + 1)"), ("-m_n", "(float)-m_n"), ("Wide(this)", "(float)Wide(this)"), ("ped->a[2].n", "(float)ped->a[2].n"),
+                         ("(float)m_n", "m_n"), ("(float)m_n", "(float)m_n"), ("(m_n + 1)", "(float)(m_n + 1)"), ("CDraw::ms_n", "(float)CDraw::ms_n")):
+            old, new = OLD.replace("2.0f, m_w,", "2.0f, %s," % was), NEW.replace("2.0f, m_w,", "2.0f, %s," % now)
+            self.assertEqual([], self.go(new, old=old)[0], now)
+        for was, now in (("m_n", "(int)m_n"), ("m_n", "(uint8)m_n"), ("m_n", "(double)m_n"), ("m_n", "(float)m_k"), ("m_n", "(float)-m_n"), ("m_n + 1", "(float)m_n + 1"), ("m_n + 1", "1 + (float)m_n"),
+                         ("m_n / 2", "(float)m_n / 2"), ("(float)m_n / 2", "(float)(m_n / 2)"), ("m_n * m_k", "(float)m_n * m_k"), ("(int)m_f", "(float)m_f"), ("m_f", "(float)(int)m_f"), ("m_n", "(float)(m_n, m_k)"),
+                         ("m_n", "(float*)m_n"), ("m_n", "(CFoo)m_n"), ("m_n ? 1 : 2", "(float)m_n ? 1 : 2"), ("(m_n)[0]", "(float)(m_n)[1]"), ("m_n", "(float)m_n++"), ("m_n", "(const float)m_n")):
+            old, new = OLD.replace("2.0f, m_w,", "2.0f, %s," % was), NEW.replace("2.0f, m_w,", "2.0f, %s," % now)
+            self.assertNotEqual(OLD, old)
+            self.assertNotEqual(NEW, new)
+            self.refused(new, old=old)
+        # two that changed places, with their casts
+        self.refused(NEW.replace("m_w, m_h }", "(float)m_h, (float)m_w }"))
+        # only in the braces: beside them the call turns the number into the other type as before
+        self.refused(NEW.replace("}, 255, true", "}, (uint8)255, true"))
+        self.refused(NEW, old=OLD.replace("m_h, 255, true", "m_h, (uint8)255, true"))
+        # and nowhere else
+        self.refused(NEW.replace("Mark(box.w)", "Mark((float)box.w)"))
+        self.refused(NEW.replace("Vertex(box.x, box.y, a)", "Vertex((float)box.x, box.y, a)"))
+        # the type of the field is still the one of the parameter
+        self.refused(NEW.replace("float x, y, w, h;", "float x, y;\n\tint w;\n\tfloat h;").replace("2.0f, m_w,", "2.0f, (int)m_w,"))
+        # a class, a pointer or an enum is no plain number
+        for kind in ("CVector", "float *", "eKind"):
+            old, new = [x.replace("float w", kind + " w") for x in (OLD, NEW)]
+            new = new.replace("float x, y, w, h;", "float x, y;\n\t%s w;\n\tfloat h;" % kind)
+            self.assertEqual([], self.go(new, old=old)[0], kind)
+            self.refused(new.replace("2.0f, m_w,", "2.0f, (%s)m_w," % kind), old=old)
+
     def test_another_class_with_a_function_of_that_name(self):
         place = "struct CPlace\n{\n\tfloat x, y;\n\tuint8 a, b;\n};\n"
         others = {"src/man.h": place + "class CMan\n{\npublic:\n\tvoid Draw(int n, const CPlace &p);\n};\nextern CMan Man;\n", "src/man.cpp": "CMan Man;\n\nvoid\nCMan::Draw(int n, const CPlace &p)\n{\n\tGo(p.x);\n}\n"}

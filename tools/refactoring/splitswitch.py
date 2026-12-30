@@ -264,6 +264,26 @@ def as_old(t, pointer, member, own):
     return out
 
 
+def without_class(t, own_class, member, own, old):
+    """The tokens of a helper, with `CCarCtrl::Steer(...)` as a member function of CCarCtrl writes it: `Steer(...)`. Without an object
+    that compiles only for a static member. A name that the old function itself writes with the class stays as it is, and so
+    does one that stands there as anything else than a call: it could be a variable that hides the member."""
+    kept = {old[i + 2] for i in range(len(old) - 2) if own_class and old[i:i + 2] == own_class + ["::"]}
+    for last, w, following in zip([""] + old, old, old[1:] + [""]):
+        if last not in (".", "->", "::") and (following != "(" or last in ("*", "&", ">") or re.match(r"[A-Za-z_]", last) and last not in ("return", "else")):
+            kept.add(w)
+    out, i = [], 0
+    while i < len(t):
+        if own_class and t[i:i + 2] == own_class + ["::"] and (i == 0 or t[i - 1] not in (".", "->", "::", "&")) and \
+                t[i + 2] in member and t[i + 2] not in own and t[i + 2] not in kept and t[i + 3:i + 4] == ["("]:
+            out.append((t[i + 2],))  # as_old() asks for an object in front of a bare member; this one needs none
+            i += 3
+            continue
+        out.append(t[i])
+        i += 1
+    return out
+
+
 # ---------------------------------------------------------------------------
 # one way to choose the #if lines
 
@@ -339,7 +359,8 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
         missing = words & (set(kinds) | unseen) - refs - values - trial.declared("{ " + " ".join(body) + " }", sure=True)
         if missing:
             raise Refused("%s: %s is a variable of the function and is not handed on" % (called, sorted(missing)[0]))
-        body = as_old(body, pointer, member, set(kinds))
+        hidden = set(kinds) | unseen | set(trial.declared("{ " + " ".join(body) + " }", sure=True))
+        body = [w[0] if isinstance(w, tuple) else w for w in as_old(without_class(body, own_class, member, hidden, a), pointer, member, set(kinds))]
         first, by, found, tail = read_switch(body, called)
         if first or by != selector:
             raise Refused("%s begins with something else, or looks at another value" % called)
