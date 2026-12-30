@@ -473,7 +473,8 @@ DrawHorizonStripe(const tSkyColour &top, const tSkyColour &bot)
 }
 
 void
-CClouds::RenderBackground(const CBackgroundColours &sky)
+CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
+	int16 botred, int16 botgreen, int16 botblue, int16 alpha)
 {
 	PUSH_RENDERGROUP("CClouds::RenderBackground");
 
@@ -489,31 +490,31 @@ CClouds::RenderBackground(const CBackgroundColours &sky)
 		float topedge = ms_horizonZ - gradheight;
 		float botpos, toppos;
 		if(ms_horizonZ > 0.0f && topedge < SCREEN_HEIGHT){
-			ms_colourTop.r = sky.topred;
-			ms_colourTop.g = sky.topgreen;
-			ms_colourTop.b = sky.topblue;
-			ms_colourTop.a = sky.alpha;
-			ms_colourBottom.r = sky.botred;
-			ms_colourBottom.g = sky.botgreen;
-			ms_colourBottom.b = sky.botblue;
-			ms_colourBottom.a = sky.alpha;
+			ms_colourTop.r = topred;
+			ms_colourTop.g = topgreen;
+			ms_colourTop.b = topblue;
+			ms_colourTop.a = alpha;
+			ms_colourBottom.r = botred;
+			ms_colourBottom.g = botgreen;
+			ms_colourBottom.b = botblue;
+			ms_colourBottom.a = alpha;
 
 			if(ms_horizonZ < SCREEN_HEIGHT)
 				botpos = ms_horizonZ;
 			else{
 				float f = (ms_horizonZ - SCREEN_HEIGHT)/gradheight;
-				ms_colourBottom.r = sky.topred*f + (1.0f-f)*sky.botred;
-				ms_colourBottom.g = sky.topgreen*f + (1.0f-f)*sky.botgreen;
-				ms_colourBottom.b = sky.topblue*f + (1.0f-f)*sky.botblue;
+				ms_colourBottom.r = topred*f + (1.0f-f)*botred;
+				ms_colourBottom.g = topgreen*f + (1.0f-f)*botgreen;
+				ms_colourBottom.b = topblue*f + (1.0f-f)*botblue;
 				botpos = SCREEN_HEIGHT;
 			}
 			if(topedge >= 0.0f)
 				toppos = topedge;
 			else{
 				float f = (0.0f - topedge)/gradheight;
-				ms_colourTop.r = sky.botred*f + (1.0f-f)*sky.topred;
-				ms_colourTop.g = sky.botgreen*f + (1.0f-f)*sky.topgreen;
-				ms_colourTop.b = sky.botblue*f + (1.0f-f)*sky.topblue;
+				ms_colourTop.r = botred*f + (1.0f-f)*topred;
+				ms_colourTop.g = botgreen*f + (1.0f-f)*topgreen;
+				ms_colourTop.b = botblue*f + (1.0f-f)*topblue;
 				toppos = 0.0f;
 			}
 			CSprite2d::DrawRect(CRect(0, toppos, SCREEN_WIDTH, botpos),
@@ -521,18 +522,18 @@ CClouds::RenderBackground(const CBackgroundColours &sky)
 		}
 
 		// draw the small stripe (whatever it's supposed to be)
-		DrawHorizonStripe({ sky.topred, sky.topgreen, sky.topblue }, { sky.botred, sky.botgreen, sky.botblue });
+		DrawHorizonStripe({ topred, topgreen, topblue }, { botred, botgreen, botblue });
 
 		// Only top
 		if(topedge > 0.0f){
-			ms_colourTop.r = sky.topred;
-			ms_colourTop.g = sky.topgreen;
-			ms_colourTop.b = sky.topblue;
-			ms_colourTop.a = sky.alpha;
-			ms_colourBottom.r = sky.topred;
-			ms_colourBottom.g = sky.topgreen;
-			ms_colourBottom.b = sky.topblue;
-			ms_colourBottom.a = sky.alpha;
+			ms_colourTop.r = topred;
+			ms_colourTop.g = topgreen;
+			ms_colourTop.b = topblue;
+			ms_colourTop.a = alpha;
+			ms_colourBottom.r = topred;
+			ms_colourBottom.g = topgreen;
+			ms_colourBottom.b = topblue;
+			ms_colourBottom.a = alpha;
 
 			botpos = Min(SCREEN_HEIGHT, topedge);
 			CSprite2d::DrawRect(CRect(0, 0, SCREEN_WIDTH, botpos),
@@ -540,12 +541,12 @@ CClouds::RenderBackground(const CBackgroundColours &sky)
 		}
 
 		// Set both to fog colour for RenderHorizon
-		ms_colourTop.r = (sky.topred + 2 * sky.botred) / 3;
-		ms_colourTop.g = (sky.topgreen + 2 * sky.botgreen) / 3;
-		ms_colourTop.b = (sky.topblue + 2 * sky.botblue) / 3;
-		ms_colourBottom.r = (sky.topred + 2 * sky.botred) / 3;
-		ms_colourBottom.g = (sky.topgreen + 2 * sky.botgreen) / 3;
-		ms_colourBottom.b = (sky.topblue + 2 * sky.botblue) / 3;
+		ms_colourTop.r = (topred + 2 * botred) / 3;
+		ms_colourTop.g = (topgreen + 2 * botgreen) / 3;
+		ms_colourTop.b = (topblue + 2 * botblue) / 3;
+		ms_colourBottom.r = (topred + 2 * botred) / 3;
+		ms_colourBottom.g = (topgreen + 2 * botgreen) / 3;
+		ms_colourBottom.b = (topblue + 2 * botblue) / 3;
 	}
 
 	POP_RENDERGROUP();
