@@ -14,6 +14,17 @@ RamOrBlockPlayer(int32 lowest)
 }
 
 static uint8
+FindMissionForHighWantedLevel(int32 level)
+{
+	switch (level){
+	case 4: 
+	case 5:
+	case 6: return RamOrBlockPlayer(1);
+	default: return MISSION_BLOCKPLAYER_FARAWAY;
+	}
+}
+
+static uint8
 FindMissionForWantedLevel(int32 level)
 {
 	switch (level){
@@ -21,10 +32,7 @@ FindMissionForWantedLevel(int32 level)
 	case 1: return MISSION_BLOCKPLAYER_FARAWAY;
 	case 2: return RamOrBlockPlayer(3);
 	case 3: return RamOrBlockPlayer(2);
-	case 4: 
-	case 5:
-	case 6: return RamOrBlockPlayer(1);
-	default: return MISSION_BLOCKPLAYER_FARAWAY;
+	default: return FindMissionForHighWantedLevel(level);
 	}
 }
 
