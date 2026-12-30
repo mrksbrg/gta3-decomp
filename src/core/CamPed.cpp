@@ -48,17 +48,29 @@ CanCamTurnPed(CPed *ped)
 	   (TheCamera.GetFadingDirection() != FADE_OUT || CDraw::FadeValue <= 100);
 }
 
-static bool
-IsPlayerMovingMouse(float MouseX, float MouseY)
+struct tMouseMove
 {
-	return (MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
+	float MouseX;
+	float MouseY;
+};
+
+static bool
+IsPlayerMovingMouse(const tMouseMove &move)
+{
+	return (move.MouseX != 0.0f || move.MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
 }
+
+struct tAlphaLimit
+{
+	float Alpha;
+	float fBaseDist;
+};
 
 #ifdef FREE_CAM
 static bool
-IsCamAngleBeyondLimit(float Alpha, float fBaseDist)
+IsCamAngleBeyondLimit(const tAlphaLimit &limit)
 {
-	return (CCamera::bFreeCam && Alpha > 0.0f) || (!CCamera::bFreeCam && Alpha > fBaseDist);
+	return (CCamera::bFreeCam && limit.Alpha > 0.0f) || (!CCamera::bFreeCam && limit.Alpha > limit.fBaseDist);
 }
 #endif
 
@@ -174,7 +186,7 @@ FindCamDistForAlpha(float Alpha)
 {
 	float CamDist;
 #ifdef FREE_CAM
-	if(IsCamAngleBeyondLimit(Alpha, fBaseDist))
+	if(IsCamAngleBeyondLimit({ Alpha, fBaseDist }))
 #else
 	if(Alpha > fBaseDist)	// comparing an angle against a distance?
 #endif
@@ -184,8 +196,14 @@ FindCamDistForAlpha(float Alpha)
 	return CamDist;
 }
 
+struct tFollowedPed
+{
+	float TargetOrientation;
+	bool OnTrain;
+};
+
 static void
-TurnToRequestedBeta(CCam *cam, float TargetOrientation, bool OnTrain)
+TurnToRequestedBeta(CCam *cam, const tFollowedPed &followed)
 {
 	if(TheCamera.m_bUseTransitionBeta)
 		cam->Beta = CGeneral::GetATanOfXY(-Cos(cam->m_fTransitionBeta), -Sin(cam->m_fTransitionBeta));
@@ -194,8 +212,8 @@ TurnToRequestedBeta(CCam *cam, float TargetOrientation, bool OnTrain)
 		cam->Beta = TheCamera.m_PedOrientForBehindOrInFront;
 	if(TheCamera.m_bCamDirectlyInFront)
 		cam->Beta = TheCamera.m_PedOrientForBehindOrInFront + PI;
-	if(OnTrain)
-		cam->Beta = TargetOrientation;
+	if(followed.OnTrain)
+		cam->Beta = followed.TargetOrientation;
 }
 
 static void
@@ -217,7 +235,7 @@ FindLookOffsets(float FOV, float &AlphaOffset, float &BetaOffset)
 	float MouseX = CPad::GetPad(0)->GetMouseX();
 	float MouseY = CPad::GetPad(0)->GetMouseY();
 	float LookLeftRight, LookUpDown;
-	if(IsPlayerMovingMouse(MouseX, MouseY)){
+	if(IsPlayerMovingMouse({ MouseX, MouseY })){
 		UseMouse = true;
 		LookLeftRight = -2.5f*MouseX;
 		LookUpDown = 4.0f*MouseY;
@@ -282,7 +300,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	// SA code
 	CamDist = FindCamDistForAlpha(Alpha);
 
-	TurnToRequestedBeta(this, TargetOrientation, OnTrain);
+	TurnToRequestedBeta(this, { TargetOrientation, OnTrain });
 
 	Front.x = Cos(Alpha) * Cos(Beta);
 	Front.y = Cos(Alpha) * Sin(Beta);

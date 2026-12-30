@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1100 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1126 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -97,6 +97,8 @@ Collect weapons, health, armour, bribes and hidden packages. Start a rampage and
 - risk 7: `IsFrenzyWeapon`, `IsOtherWayToHitWithCar` in `Darkel.cpp`, c5e0e3b9c6
 - risk 0: `CPickups::ModelForWeapon` in `PickupGoods.cpp`, 0a97adf7d5
 - risk 0: `CPickups::WeaponForModel` in `PickupGoods.cpp`, 23db9145c7
+- risk 0: `MarkObjectForSale`, `MarkUsualPickup` in `PickupObject.cpp`, 4801069ea0
+- risk 0: `MarkUsualPickup` in `PickupObject.cpp`, 6a2db4357e
 
 ## 4. Sound
 
@@ -511,7 +513,39 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0
 - risk 3: `CCollision::LoadCollisionWhenINeedIt`, `MustWaitToLoad` in `CollisionLoad.cpp`, 0414fd99f2
 
-## 9. Where people and cars go
+## 9. Traffic and police cars
+
+Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
+
+- risk 45: `CRecordDataForChase::GiveUsACar`, `CRecordDataForChase::SetUpCarsForChaseScene` in `RecordChase.cpp`, 22027cb188, compared only by eye
+- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteer.cpp`, ff46413c1c, compared only by eye
+- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteerMission.cpp`, ff46413c1c, compared only by eye
+- risk 29: `CCarCtrl::SteerAIBoatWithPhysics`, `CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget` in `CarCtrlSteer.cpp`, f115d884d6, compared only by eye
+- risk 29: `CWanted::RegisterCrime`, `CWanted::RegisterCrime_Immediately`, `CWanted::AddCrimeToQ` in `WantedCrimes.cpp`, eb8ffe3a52, compared only by eye
+- risk 27: `MakePedEvadeCar`, `MakePedReactToCar` in `CarCtrlPeds.cpp`, 3e25c640ae, compared only by eye
+- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlPeds.cpp`, bcf207651b, compared only by eye
+- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlTraffic.cpp`, bcf207651b, compared only by eye
+- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerMission.cpp`, 424986c816, compared only by eye
+- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, 424986c816, compared only by eye
+- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlEmergency.cpp`, f631277fb2, compared only by eye
+- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlSpawn.cpp`, f631277fb2, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlRails.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlSpawnCurve.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `Curves.cpp`, 9f9c292fed, compared only by eye
+- risk 25: `CCarCtrl::SlowCarDownForOtherCar`, `CCarCtrl::TestCollisionBetween2MovingRects` in `CarCtrlTraffic.cpp`, afe46175ae, compared only by eye
+- risk 23: `DriveStraightToPlace`, `DriveStraightToExactPlace`, `TakeRoads` in `CarAI.cpp`, d8d69f54ca
+- risk 20: `CCarCtrl::GenerateOneRandomCar`, `FindPlaceOnCurve` in `CarCtrlSpawn.cpp`, 737b60b0e2
+- risk 16: `CRoadBlocks::GenerateRoadBlocks`, `PlaceRoadblockCar` in `RoadBlocks.cpp`, 8f7dee5b36, compared only by eye
+- risk 11: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `SetSpeedForPlayerOnFoot` in `CarAIWanted.cpp`, ece5cfe359
+- risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
+- risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
+- risk 0: `CarryOutMission`, `CarryOutChase` in `CarAIMission.cpp`, 1d961a4c9c
+- risk 0: `CarryOutChase` in `CarAIMission.cpp`, 720e1187e8
+- risk 0: `SetChaosForLevel` in `Wanted.cpp`, b03db05350
+- risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
+- risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
+
+## 10. Where people and cars go
 
 Follow a car and somebody on foot for a few minutes on each island. Let a mission's car drive to its goal.
 
@@ -527,13 +561,15 @@ Follow a car and somebody on foot for a few minutes on each island. Let a missio
 - risk 1: `CPathFind::NewGenerateCarCreationCoors`, `GeneratesPlaceOnLink` in `PathNodes.cpp`, f91ad9850f
 - risk 1: `CPedPath::AddBlockade`, `BlockNodeUnderEntity` in `PathPedRoute.cpp`, 1b9525a2f8
 
-## 10. Garages
+## 11. Garages
 
 Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and without stars, all three bomb shops, and bring cars to the lists of wanted cars.
 
 - risk 43: `CGarage::Update`, `CGarage::UpdatePaintShop` in `Garages.cpp`, f4dd21c46b, compared only by eye
 - risk 41: `ExplainBomb`, `TellHowToArm` in `GaragesPlayer.cpp`, 05e2eeadf1, compared only by eye
 - risk 39: `CGarage::Update`, `CGarage::UpdateGarageForOneModel` in `Garages.cpp`, 9128a8a39e, compared only by eye
+- risk 38: `CheckFirstDoor`, `CheckSecondDoor`, `CheckObjectDoor` in `GaragesDoorPointers.cpp`, 7244feeafe, compared only by eye
+- risk 38: `CheckFirstDoor`, `CheckSecondDoor`, `CheckDummyDoor` in `GaragesDoorPointers.cpp`, 9b1093c004, compared only by eye
 - risk 35: `CGarage::Update`, `CGarage::UpdateGarageForCarList` in `Garages.cpp`, a00d3982f0, compared only by eye
 - risk 29: `CGarage::UpdateGarageThatKeepsCar`, `CGarage::UpdateGarageForMissionCar`, `IsTargetBroughtBack` in `GaragesCars.cpp`, 8077786c37, compared only by eye
 - risk 27: `CGarage::Update`, `CGarage::UpdateGarageThatKeepsCar` in `Garages.cpp`, a3d007e175, compared only by eye
@@ -543,10 +579,17 @@ Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and 
 - risk 23: `CGarage::UpdatePaintShop`, `SprayPaint` in `GaragesPlayer.cpp`, e9b22cd136, compared only by eye
 - risk 23: `CGarage::UpdateGarageToLeave`, `CGarage::UpdateGarageOpenedByScript`, `CGarage::UpdateGarageMovedByScript`, `MoveDoorUp` in `GaragesScript.cpp`, fc56fd45f0
 - risk 19: `CGarage::UpdateGarageToLeave`, `CGarage::UpdateGarageMovedByScript`, `MoveDoorDown` in `GaragesScript.cpp`, c646cfc579
+- risk 4: `CGarages::AddOne`, `SetFirstState` in `GaragesSetup.cpp`, 7887eb8bdb
+- risk 0: `CGarage::Update` in `Garages.cpp`, caa92eae39
 - risk 0: `CGarages::IsCarSprayable` in `Garages.cpp`, d23bb02ced
+- risk 0: `CloseDoorOfUsualGarage` in `GaragesControl.cpp`, 924082fb3e
+- risk 0: `CGarage::PlayerArrestedOrDied`, `CloseDoorOfUsualGarage` in `GaragesControl.cpp`, 9a9832789f
 - risk 0: `CGarages::IsModelIndexADoor` in `GaragesDoorModels.cpp`, ae34e900f0
+- risk 0: `CGarages::CloseHideOutGaragesBeforeSave` in `GaragesHideOut.cpp`, 4da89c4bb9
+- risk 0: `SetFirstState`, `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, 9a230c3b45
+- risk 0: `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, f39ccbd196
 
-## 11. Menus and keys
+## 12. Menus and keys
 
 Go through every page of the menu with keyboard, mouse and controller, change keys and every option, load, save and delete a game, look at the map and the statistics. Try a few cheats.
 
@@ -583,6 +626,7 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 23: `CMenuSlider::DrawNormal`, `CMenuSlider::DrawHighlighted` in `FrontEndControlsSlider.cpp`, e3d0990324
 - risk 23: `IsJustPushedBelow`, `IsJustPushedAbove`, `IsJustPushedNegative`, `IsJustPushedPositive` in `PadMenu.cpp`, f454ab2065
 - risk 20: `CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp`, `ReleaseButton` in `ControllerMenuButtons.cpp`, 7c08a0c8af
+- risk 20: `CControllerConfigManager::GetWideStringOfCommandKeys`, `FindButtonTexts` in `ControllerTextCommandKeys.cpp`, b6e3b5ca0c
 - risk 20: `CControllerConfigManager::GetControllerSettingTextKeyBoard`, `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, 795b472c04
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawBottomBar` in `FrontendBackground.cpp`, 1c6ae46855
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `GetIconOfPage` in `FrontendBackground.cpp`, 37ac1af786
@@ -633,8 +677,11 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 2: `CMenuManager::ProcessButtonPresses`, `ClickOption` in `FrontendButtons.cpp`, 2ef79ba28e
 - risk 2: `CMenuManager::ProcessButtonPresses`, `PlaySoundOfSlider` in `FrontendButtons.cpp`, f5ce74283d
 - risk 2: `CMenuManager::DrawPlayerSetupScreen`, `TidyUpSkinName` in `FrontendPlayerSetup.cpp`, 15419ae672
+- risk 0: `CControllerConfigManager::GetIsMouseButtonUp`, `IsWheelOrSideButtonUp` in `ControllerKeys.cpp`, 1e36837eb1
+- risk 0: `CControllerConfigManager::GetIsMouseButtonDown`, `IsWheelOrSideButtonDown` in `ControllerKeys.cpp`, 203dd371f3
 - risk 0: `PressPadButton`, `PressStickOrShoulder` in `ControllerMenuButtons.cpp`, 67f4636083
 - risk 0: `ReleaseButton`, `ReleaseStickOrShoulder` in `ControllerReleaseButton.cpp`, fd432bafb6
+- risk 0: `FindTextOfMouseButton` in `ControllerText.cpp`, b64f9d4c99
 - risk 0: `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, 3db07c851f
 - risk 0: `GetTextOfSpecialKey`, `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, ef6fd59d98
 - risk 0: `HasPlainOptionSound`, `IsOneOf` in `FrontendButtons.cpp`, 6e55b76343
@@ -646,7 +693,7 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 0: `ChangeValueOfOption`, `ChangeValueOfControls`, `ChangeValueOfSound` in `FrontendOptionValues.cpp`, 82e0c58167
 - risk 0: `CMenuManager::SaveLoadFileError_SetUpErrorScreen` in `FrontendProcess.cpp`, 7a66066ec6
 
-## 12. Not on the list of places
+## 13. Not on the list of places
 
 Look at the file's name, and add it to play-places.csv.
 
@@ -680,7 +727,7 @@ Look at the file's name, and add it to play-places.csv.
 - risk 9: `ShowControllerPicture`, `ShowPictureOnFoot` in `FrontendTriggers.h`, 6abe505c32
 - risk 5: `TriggerAudio_SfxVolumeAlways`, `IsSfxVolumeLeftAtDefault` in `FrontendTriggers.h`, 012ea4de04
 
-## 13. People in the street
+## 14. People in the street
 
 Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
 
@@ -718,6 +765,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
 - risk 1: `CPed::SetDirectionToWalkAroundObject`, `IsBackDoor` in `PedWalkAround.cpp`, c9903c7549
 - risk 0: `ActByPedState`, `UsePhone`, `MeetOtherPeds` in `CivilianPed.cpp`, 005fc6f52b
+- risk 0: `ActByPedState`, `SeekOrMeetOthers` in `CivilianPed.cpp`, f159cbd586
 - risk 0: `CEmergencyPed::MedicAI`, `TreatPatient` in `EmergencyPedMedic.cpp`, a9eb102d16
 - risk 0: `ChoosePlayerSound`, `ChooseSoundOfHitPlayer` in `PedChat.cpp`, aee92c0faa
 - risk 0: `ShakeFistIfUnarmed` in `PedCollisions.cpp`, 1a05ff3cac
@@ -735,7 +783,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 0: `CPedType::FindPedFlag` in `PedTypeFlags.cpp`, 7136ec48fc
 - risk 0: `StartWaiting`, `StartWaitingWithAnim`, `StartWaitingStill`, `StartWaitingInPlace` in `PedWaitState.cpp`, 84a37986da
 
-## 14. The camera
+## 15. The camera
 
 Use every view in a car, a boat and on foot, look left, right and behind, drive into a tunnel and under a bridge, aim, and watch a cutscene and the cinematic view.
 
@@ -789,12 +837,18 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 1: `CCamera::CamControl`, `IsTargetInFrontOfPlayer` in `CameraControl.cpp`, 2d8bacd644
 - risk 1: `CCamera::CamControl`, `IsAimingInFirstPerson` in `CameraControl.cpp`, ad6fc489f4
 - risk 1: `CCamera::CamControl`, `MayFixCameraOnDeadTarget` in `CameraControl.cpp`, bb2a6b7564
+- risk 1: `TurnIfDoorIsFar`, `IsDoorFar` in `CameraFollow.cpp`, f14f28d8aa
+- risk 0: `CCamera::TryToStartNewCamMode`, `TryModeAheadOfPlayer` in `CameraObbe.cpp`, 398215cd89
+- risk 0: `CCamera::TryToStartNewCamMode`, `TryModeForChase` in `CameraObbe.cpp`, f09ac3925a
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveDriver` in `CameraObbeTime.cpp`, ada73503aa
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveWalker` in `CameraObbeTime.cpp`, eaffe25305
 - risk 0: `CCamera::IsItTimeForNewcam`, `IsTimeToLeaveChase` in `CameraObbeTime.cpp`, ffbb6d669f
 - risk 0: `StoreTrainCamValue`, `StoreTrainCamRange` in `CameraTrainNodes.cpp`, 5a6fec10e6
+- risk 0: `StoreTrainCamRange`, `StoreMaxPointInRange` in `CameraTrainNodes.cpp`, ca7ce1d922
+- risk 0: `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, b0cd729933
+- risk 0: `PrepareCamForMode`, `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, fd9469bfce
 
-## 15. The window and the pictures
+## 16. The window and the pictures
 
 Start the game, change the resolution, window and full screen, and leave it with Alt+Tab and come back.
 
@@ -828,37 +882,6 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 0: `TranslateKey`, `TranslatePlainKey` in `winInput.cpp`, 82bd347da6
 - risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
 - risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
-
-## 16. Traffic and police cars
-
-Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
-
-- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteer.cpp`, ff46413c1c, compared only by eye
-- risk 34: `CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop`, `CCarCtrl::SteerAICarWithPhysics_OnlyMission` in `CarCtrlSteerMission.cpp`, ff46413c1c, compared only by eye
-- risk 29: `CCarCtrl::SteerAIBoatWithPhysics`, `CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget` in `CarCtrlSteer.cpp`, f115d884d6, compared only by eye
-- risk 29: `CWanted::RegisterCrime`, `CWanted::RegisterCrime_Immediately`, `CWanted::AddCrimeToQ` in `WantedCrimes.cpp`, eb8ffe3a52, compared only by eye
-- risk 27: `MakePedEvadeCar`, `MakePedReactToCar` in `CarCtrlPeds.cpp`, 3e25c640ae, compared only by eye
-- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlPeds.cpp`, bcf207651b, compared only by eye
-- risk 27: `CCarCtrl::SlowCarDownForPedsSectorList`, `CCarCtrl::FindMaximumSpeedForThisCarInTraffic`, `CCarCtrl::ScanForPedDanger` in `CarCtrlTraffic.cpp`, bcf207651b, compared only by eye
-- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerMission.cpp`, 424986c816, compared only by eye
-- risk 27: `CCarCtrl::SteerAICarWithPhysics_OnlyMission`, `CCarCtrl::SteerAICarWithPhysics` in `CarCtrlSteerPhysics.cpp`, 424986c816, compared only by eye
-- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlEmergency.cpp`, f631277fb2, compared only by eye
-- risk 25: `CCarCtrl::GenerateOneEmergencyServicesCar`, `CCarCtrl::GenerateOneRandomCar`, `CPathFind::NewGenerateCarCreationCoors` in `CarCtrlSpawn.cpp`, f631277fb2, compared only by eye
-- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlRails.cpp`, 9f9c292fed, compared only by eye
-- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `CarCtrlSpawnCurve.cpp`, 9f9c292fed, compared only by eye
-- risk 25: `CCarCtrl::UpdateCarOnRails`, `FindPlaceOnCurve`, `CCurves::CalcCurvePoint` in `Curves.cpp`, 9f9c292fed, compared only by eye
-- risk 25: `CCarCtrl::SlowCarDownForOtherCar`, `CCarCtrl::TestCollisionBetween2MovingRects` in `CarCtrlTraffic.cpp`, afe46175ae, compared only by eye
-- risk 23: `DriveStraightToPlace`, `DriveStraightToExactPlace`, `TakeRoads` in `CarAI.cpp`, d8d69f54ca
-- risk 20: `CCarCtrl::GenerateOneRandomCar`, `FindPlaceOnCurve` in `CarCtrlSpawn.cpp`, 737b60b0e2
-- risk 16: `CRoadBlocks::GenerateRoadBlocks`, `PlaceRoadblockCar` in `RoadBlocks.cpp`, 8f7dee5b36, compared only by eye
-- risk 11: `SetSpeedForOneStar`, `SetSpeedForTwoStars`, `SetSpeedForPlayerOnFoot` in `CarAIWanted.cpp`, ece5cfe359
-- risk 7: `CCarAI::UpdateCarAI`, `IsChaseOver` in `CarAI.cpp`, a7d756a551
-- risk 5: `CCarCtrl::SlowCarDownForPedsSectorList`, `SlowCarDownForPed` in `CarCtrlPeds.cpp`, 4e5bea045f
-- risk 0: `CarryOutMission`, `CarryOutChase` in `CarAIMission.cpp`, 1d961a4c9c
-- risk 0: `CarryOutChase` in `CarAIMission.cpp`, 720e1187e8
-- risk 0: `SetChaosForLevel` in `Wanted.cpp`, b03db05350
-- risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
-- risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
 
 ## 17. Text and signs on the screen
 
@@ -1231,6 +1254,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/CameraControl.cpp`, 27f211520f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CameraControl.cpp`, 51f50ec6b7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, b514fd2eaa: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/ControllerTextCommandKeys.cpp`, b6e3b5ca0c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 1c6ae46855: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 37ac1af786: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendBackground.cpp`, 4cad25c02c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1451,8 +1475,11 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/peds/PopulationManage.cpp`, f1eaa9c140: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PadMenu.cpp`, 404cd54153: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/PadMenu.cpp`, f253cf9e9b: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/peds/CopPatrol.cpp`, 20c28ece65: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCard.cpp`, 5efbf7d34c: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/AudioLogicPedCommentSetup.cpp`, 7fce7e1821: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
+- `src/core/CameraObbe.cpp`, 49e576d348: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
+- `src/core/CameraTransition.cpp`, 06254ace8d: the same in every #if branch, also in those that the played build leaves out (splitswitch.py)
 - `src/core/ControllerActionType.cpp`, 7c3221a549: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/ControllerJoyButtons.cpp`, 1f317f6b5d: the same in every #if branch, also in those that the played build leaves out (constants.py)
 - `src/core/FrontendBackground.cpp`, 3b40f276ec: the same in every #if branch, also in those that the played build leaves out (constants.py)

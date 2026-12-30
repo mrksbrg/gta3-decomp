@@ -80,6 +80,12 @@ struct CSectorNumber
 	int32 y;
 };
 
+struct CSectorDistances
+{
+	float fWavySectorMaxRenderDistSqr;
+	float fHugeSectorMaxRenderDistSqr;
+};
+
 struct CWaterRect
 {
 	float fXLeft;
@@ -103,8 +109,9 @@ class CWaterLevel
 	static void RenderSmallSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
 	static void CalculateWavesOfFrame(RwRGBA const &color, float fAngle);
 	static bool    IsWaterInHugeSector(int32 x, int32 y);
-	static void RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, float fHugeSectorMaxRenderDistSqr, RwRGBA const &color);
+	static void RenderLargeSectors(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
 	static void FindHeightOfHugeSector(int32 x, int32 y, float &fZ);
+	static void RenderLargeSector(const CSectorNumber &sector, const CVector2D &camPos, const CSectorDistances &distances, RwRGBA const &color);
 
 public:
 	static void    Initialise(Const char *pWaterDat); // out of class in III PC and later because of SecuROM

@@ -65,6 +65,62 @@ GetAtMostThreePanes(float steps)
 	return panes;
 }
 
+// Where one group of falling panes is in its window
+struct tPanePlace
+{
+	float upLen;
+	float rightLen;
+	float upScl;
+	float rightScl;
+	float stepx;
+	float stepy;
+	uint32 ysteps;
+	float groundZ;
+};
+
+static void
+GeneratePanesAt(const tPanePlace &place, uint32 type, const CGlassWindowPlace &window, const CGlassWindowHit &hit)
+{
+	for ( int32 i = 0; i < NUM_GLASSTRIANGLES; i++ )
+	{
+		CFallingGlassPane *pane = CGlass::FindFreePane();
+		if ( pane )
+		{
+			pane->m_nTriIndex = i;
+			
+			pane->GetRight()  = (window.right * place.rightScl) / place.rightLen;
+#ifdef FIX_BUGS
+			pane->GetUp()     = (window.up    * place.upScl)    / place.upLen;
+#else
+			pane->GetUp()     = (window.up    * place.upScl)    / place.rightLen; // copypaste bug
+#endif
+			CVector fwd = CrossProduct(pane->GetRight(), pane->GetUp());
+			fwd.Normalise();
+
+			pane->GetForward() = fwd;
+
+			pane->GetPosition() = window.right / place.rightLen * (place.rightScl * CentersWithTriangle[i].x + place.stepx)
+								+ window.up    / place.upLen    * (place.upScl    * CentersWithTriangle[i].y + place.stepy)
+								+ window.pos;
+
+			pane->m_vecMoveSpeed.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + hit.speed.x;
+			pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + hit.speed.y;
+			pane->m_vecMoveSpeed.z = 0.0f + hit.speed.z;
+
+			PushPaneFromHit(pane, hit.point, hit.moveSpeed);
+
+			TurnPaneRandomly(pane);
+
+			SetTimeOfFall(pane, type, hit.point);
+
+			pane->m_fGroundZ = place.groundZ;
+			pane->m_bShattered = hit.cracked;
+			pane->m_fStep = place.upLen / float(place.ysteps);
+			pane->m_bActive = true;
+		}
+	}
+}
+
 void
 CGlass::GeneratePanesForWindow(uint32 type, const CGlassWindowPlace &window, const CGlassWindowHit &hit)
 {
@@ -96,44 +152,7 @@ CGlass::GeneratePanesForWindow(uint32 type, const CGlassWindowPlace &window, con
 			float stepy = float(y) * upLen    / float(ysteps);
 			float stepx = float(x) * rightLen / float(xsteps);
 
-			for ( int32 i = 0; i < NUM_GLASSTRIANGLES; i++ )
-			{
-				CFallingGlassPane *pane = FindFreePane();
-				if ( pane )
-				{
-					pane->m_nTriIndex = i;
-					
-					pane->GetRight()  = (window.right * rightScl) / rightLen;
-#ifdef FIX_BUGS
-					pane->GetUp()     = (window.up    * upScl)    / upLen;
-#else
-					pane->GetUp()     = (window.up    * upScl)    / rightLen; // copypaste bug
-#endif
-					CVector fwd = CrossProduct(pane->GetRight(), pane->GetUp());
-					fwd.Normalise();
-
-					pane->GetForward() = fwd;
-
-					pane->GetPosition() = window.right / rightLen * (rightScl * CentersWithTriangle[i].x + stepx)
-										+ window.up    / upLen    * (upScl    * CentersWithTriangle[i].y + stepy)
-										+ window.pos;
-
-					pane->m_vecMoveSpeed.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + hit.speed.x;
-					pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + hit.speed.y;
-					pane->m_vecMoveSpeed.z = 0.0f + hit.speed.z;
-
-					PushPaneFromHit(pane, hit.point, hit.moveSpeed);
-
-					TurnPaneRandomly(pane);
-
-					SetTimeOfFall(pane, type, hit.point);
-
-					pane->m_fGroundZ = groundZ;
-					pane->m_bShattered = hit.cracked;
-					pane->m_fStep = upLen / float(ysteps);
-					pane->m_bActive = true;
-				}
-			}
+			GeneratePanesAt({ upLen, rightLen, upScl, rightScl, stepx, stepy, ysteps, groundZ }, type, window, hit);
 		}
 	}
 }

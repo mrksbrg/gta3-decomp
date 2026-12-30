@@ -11,30 +11,46 @@
 
 extern RwImVertexIndex ShadowIndexList[24];
 
+// The front and the side of a shadow on the ground
+struct tShadowSides
+{
+	float fFrontX;
+	float fFrontY;
+	float fSideX;
+	float fSideY;
+};
+
 static bool
-IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, float fFrontX, float fFrontY, float fSideX, float fSideY)
+IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, const tShadowSides &sides)
 {
 	return Abs(pPosn->x - CShadows::aStaticShadows[nSlot].m_vecPosn.x) < 0.05f
 	       && Abs(pPosn->y - CShadows::aStaticShadows[nSlot].m_vecPosn.y) < 0.05f
 	       && Abs(pPosn->z - CShadows::aStaticShadows[nSlot].m_vecPosn.z) < 2.0f
-	       && fFrontX == CShadows::aStaticShadows[nSlot].m_vecFront.x
-	       && fFrontY == CShadows::aStaticShadows[nSlot].m_vecFront.y
-	       && fSideX  == CShadows::aStaticShadows[nSlot].m_vecSide.x
-	       && fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
+	       && sides.fFrontX == CShadows::aStaticShadows[nSlot].m_vecFront.x
+	       && sides.fFrontY == CShadows::aStaticShadows[nSlot].m_vecFront.y
+	       && sides.fSideX  == CShadows::aStaticShadows[nSlot].m_vecSide.x
+	       && sides.fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
 }
 
-static bool
-IsFadingWithDistance(float fDistToCam, float fDrawDistance)
+// How far a shadow is from the camera, and where it is gone
+struct tFadeDistance
 {
-	return fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f)));
+	float fDistToCam;
+	float fDrawDistance;
+};
+
+static bool
+IsFadingWithDistance(const tFadeDistance &distance)
+{
+	return distance.fDistToCam >= (distance.fDrawDistance*(1.0f-(1.0f/4.0f)));
 }
 
 static float
-FindFadeOfShadow(float fDistToCam, float fDrawDistance)
+FindFadeOfShadow(const tFadeDistance &distance)
 {
 	//fDistToCam == 0             -> 4
 	//fDistToCam == fDrawDistance -> 0
-	return 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))));
+	return 1.0f - (4.0f / distance.fDrawDistance) * (distance.fDistToCam - (distance.fDrawDistance*(1.0f-(1.0f/4.0f))));
 }
 
 static void
@@ -79,13 +95,13 @@ FindFreeStaticShadowSlot(void)
 }
 
 static void
-SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY)
+SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, const tShadowSides &sides)
 {
 	shadow.m_vecPosn          = *pPosn;
-	shadow.m_vecFront.x       = fFrontX;
-	shadow.m_vecFront.y       = fFrontY;
-	shadow.m_vecSide.x        = fSideX;
-	shadow.m_vecSide.y        = fSideY;
+	shadow.m_vecFront.x       = sides.fFrontX;
+	shadow.m_vecFront.y       = sides.fFrontY;
+	shadow.m_vecSide.x        = sides.fSideX;
+	shadow.m_vecSide.y        = sides.fSideY;
 }
 
 static void
@@ -111,9 +127,9 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 	float fDistToCam = Sqrt(fDistToCamSqr);
 
-	if ( IsFadingWithDistance(fDistToCam, fDrawDistance) )
+	if ( IsFadingWithDistance({ fDistToCam, fDrawDistance }) )
 	{
-		float fMult = FindFadeOfShadow(fDistToCam, fDrawDistance);
+		float fMult = FindFadeOfShadow({ fDistToCam, fDrawDistance });
 
 		nIntensity = (int32)(nIntensity * fMult);
 		nRed       = (int32)(nRed       * fMult);
@@ -133,7 +149,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 		{
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
+			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, { fFrontX, fFrontY, fSideX, fSideY });
 			MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 			GeneratePolysForStaticShadow(nSlot);
@@ -157,7 +173,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 		aStaticShadows[nSlot].m_bTemp            = bTempShadow;
 		aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 	}
-	else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
+	else if ( IsStaticShadowUnchanged(pPosn, nSlot, { fFrontX, fFrontY, fSideX, fSideY }) )
 	{
 		aStaticShadows[nSlot].m_bJustCreated     = true;
 		SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
@@ -170,7 +186,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 		aStaticShadows[nSlot].m_nId              = nID;
 		SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-		SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
+		SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, { fFrontX, fFrontY, fSideX, fSideY });
 		MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 		GeneratePolysForStaticShadow(nSlot);

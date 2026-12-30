@@ -20,6 +20,12 @@ enum
 	ADEXT_EAX_RAM = (1 << 9),
 };
 
+struct ALVersion
+{
+	int major;
+	int minor;
+};
+
 struct ALDEVICEINFO {
 	char		   *strDeviceName;
 	int				iMajorVersion;
@@ -67,8 +73,8 @@ public:
 	unsigned int GetMaxNumSources(unsigned int index);
 	bool IsExtensionSupported(int index, unsigned short ext);
 	int GetDefaultDevice();
-	void FilterDevicesMinVer(int major, int minor);
-	void FilterDevicesMaxVer(int major, int minor);
+	void FilterDevicesMinVer(const ALVersion &version);
+	void FilterDevicesMaxVer(const ALVersion &version);
 	void FilterDevicesExtension(unsigned short ext);
 	void ResetFilters();
 	int GetFirstFilteredDevice();

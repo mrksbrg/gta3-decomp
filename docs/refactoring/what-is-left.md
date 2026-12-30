@@ -22,7 +22,7 @@ State: 2026-12-30 10:05, commit `03d02d660` (round 69). 1071 files of `src/` hav
 | Brain Method | 3 | 3 |
 | **all** | **1233** | **426** |
 
-| lane, as divided on 2026-12-30 | files below 10 | findings | missing points |
+| lane, as divided on 2026-12-30 at 10:05; many files went from lane win to other lanes later that day | files below 10 | findings | missing points |
 |---|---:|---:|---:|
 | win | 225 | 651 | 179.2 |
 | mac | 93 | 256 | 79.6 |
@@ -57,13 +57,13 @@ Each file stands once, under what holds back most of it. Lane win sorted 226 fil
 
 ## Nine ideas that would widen the checks
 
-None is in use; all wait for the owner. The points are what the files miss, so the most that an idea could bring, unless a draft is named.
+None is in use; all wait for the owner. A tenth, a test driver that takes the old and the new form of a call, is done since 2026-12-30. The points are what the files miss, so the most that an idea could bring, unless a draft is named.
 
 - **A split that declares an existing function in its new header.** Recipe S may move functions, but a new line that declares a function which stayed in the old file, or which many files define their own line for, is refused for lane win. `step.py` would check that the line says the same as the function itself, as it already does for lanes mac and lap2. Reach: `Frontend_PS2.cpp` 8.81 could be cut by topic into parts between 9.1 and 10, about 1 point; the same rule stood in the way of a few earlier splits.
 - **Recipe A with a `const T &` as a value of the struct.** Today a function that gets a reference can't have it packed, because the struct would hold a copy. The copy differs from the reference in one case: the function, or something it calls, changes the object while the function still reads the reference. Then the old code sees the new value and the copy keeps the old one. So the check would have to show that nothing writes to the object before the last read, or refuse; and a type like `CMatrix`, whose copy is more than its numbers, stays refused. Reach: 32 files with such a function in the groups of lane win and the files it may borrow; in 18 of them (7.6 points) long argument lists are the only finding. Most of the references are colours, vectors and rectangles.
 - **Recipe L where the last cases run on into `default: break`.** The table leaves these values out and the function does nothing for them, as before. Today the check refuses any case that runs on. Reach: 10 functions in 9 files; one file belongs to lane win (`CarCtrlSpawnClasses.cpp`), the others to lane lap2.
 - **Recipe L in a function that returns nothing and has several loops.** The check refuses a row that ends with a bare `return;` there, because it can't tell which loop is meant to end. Drafted: `CarDoorAnim.cpp` 8.64 to 9.53, 0.89 points. No other file is known.
-- **A test driver that takes the old and the new form of a call.** The driver calls these functions itself, so their arguments can't change today. It would come first, in a round of its own without game code. Reach: 10 files, 7.8 points.
+- **Recipe L with functions of another class,** as in `(cam->*row.process)(...)`. Today a row may hold a plain function, or a function of the object that the `switch` itself belongs to; the check doesn't know the class of another object. Drafted by lane mac on `campaign/mac-try-313` (bd34186aa; compiled with clang, not played): `ControllerKeyDown.cpp` and `ControllerKeyJustDown.cpp` 8.77 to 10, `CamProcess.cpp` 8.31 to 9.53, 3.68 points together.
 - **`const T &` and `T const &` as the same type, and a check that reads the class of an object.** Both only let the scripts read more code; neither changes what a step may do. Reach: part of the 11 files (8.8 points) under "The checks can't read the code"; not worked out file by file.
 - **Recipe V with a field of another object as a value,** such as `node.pos.x`. Today a value of the struct has to be a plain variable, a number or a call whose type the check knows; for a field it would have to find out the type of the field first, which is close to reading the class of an object. Met by lane lap1 in `PedCar.cpp`, 8.81 to 10 with it, 1.19 points. No other file has been looked for.
 - **Recipes V and R with a struct that has an `#if` inside.** The check takes the struct apart again to compare, and it reads one list of fields. With an `#if` it would have to do so once for each setting. Met by lane lap1 in `Frontend.cpp`, 5.8 to about 7 with it, about 1.2 points. No other file has been looked for.

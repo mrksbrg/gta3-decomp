@@ -126,19 +126,19 @@ CQuaternion::Normalise(void)
 }
 
 void
-CQuaternion::Slerp(const CQuaternion &q1, const CQuaternion &q2, float theta, float invSin, float t)
+CQuaternion::Slerp(const CQuaternion &q1, const CQuaternion &q2, CSlerpAngle angle)
 {
-	if (theta == 0.0f)
+	if (angle.theta == 0.0f)
 		Copy(q2);
 	else {
 		float w1, w2;
-		if (theta > PI / 2) {
-			theta = PI - theta;
-			w1 = Sin((1.0f - t) * theta) * invSin;
-			w2 = -Sin(t * theta) * invSin;
+		if (angle.theta > PI / 2) {
+			angle.theta = PI - angle.theta;
+			w1 = Sin((1.0f - angle.t) * angle.theta) * angle.invSin;
+			w2 = -Sin(angle.t * angle.theta) * angle.invSin;
 		} else {
-			w1 = Sin((1.0f - t) * theta) * invSin;
-			w2 = Sin(t * theta) * invSin;
+			w1 = Sin((1.0f - angle.t) * angle.theta) * angle.invSin;
+			w2 = Sin(angle.t * angle.theta) * angle.invSin;
 		}
 #ifdef GTA_PS2
 	__asm__ __volatile__("\n\

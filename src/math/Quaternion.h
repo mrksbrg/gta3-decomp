@@ -1,6 +1,13 @@
 #ifndef __GTA_QUATERNION_H__
 #define __GTA_QUATERNION_H__
 
+struct CSlerpAngle
+{
+	float theta;
+	float invSin;
+	float t;
+};
+
 #ifdef GTA_PS2
 class TYPEALIGN(16) CQuaternion
 #else
@@ -29,7 +36,7 @@ public:
 		return CQuaternion(-x, -y, -z, -w);
 	}
 
-	void Slerp(const CQuaternion &q1, const CQuaternion &q2, float theta, float invSin, float t);
+	void Slerp(const CQuaternion &q1, const CQuaternion &q2, CSlerpAngle angle);
 	void Get(RwV3d *axis, float *angle);
 	void Set(RwV3d *axis, float angle);
 	void Get(RwMatrix *matrix);
