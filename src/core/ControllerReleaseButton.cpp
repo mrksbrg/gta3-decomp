@@ -19,6 +19,35 @@
 #include "ControllerReleaseButton.h"
 
 #ifdef GTA_PC_CONTROLS
+static void
+ReleaseStickOrShoulder(CPad *pad, int32 button)
+{
+	switch (button)
+	{
+	case 11:
+		pad->PCTempJoyState.RightShock = 0;
+		break;
+	case 10:
+		pad->PCTempJoyState.LeftShock = 0;
+		break;
+	case 9:
+		pad->PCTempJoyState.Select = 0;
+		break;
+	case 8:
+		pad->PCTempJoyState.RightShoulder1 = 0;
+		break;
+	case 7:
+		pad->PCTempJoyState.LeftShoulder1 = 0;
+		break;
+	case 6:
+		pad->PCTempJoyState.RightShoulder2 = 0;
+		break;
+	case 5:
+		pad->PCTempJoyState.LeftShoulder2 = 0;
+		break;
+	}
+}
+
 void
 ReleaseButton(CPad *pad, int32 button)
 {
@@ -41,26 +70,8 @@ ReleaseButton(CPad *pad, int32 button)
 		pad->PCTempJoyState.Start = 0;
 		break;
 #endif
-	case 11:
-		pad->PCTempJoyState.RightShock = 0;
-		break;
-	case 10:
-		pad->PCTempJoyState.LeftShock = 0;
-		break;
-	case 9:
-		pad->PCTempJoyState.Select = 0;
-		break;
-	case 8:
-		pad->PCTempJoyState.RightShoulder1 = 0;
-		break;
-	case 7:
-		pad->PCTempJoyState.LeftShoulder1 = 0;
-		break;
-	case 6:
-		pad->PCTempJoyState.RightShoulder2 = 0;
-		break;
-	case 5:
-		pad->PCTempJoyState.LeftShoulder2 = 0;
+	default:
+		ReleaseStickOrShoulder(pad, button);
 		break;
 	}
 }
