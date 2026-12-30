@@ -875,6 +875,15 @@ ChooseOrGoBack(CMenuManager *menu, bool &optionSelected, bool &goBack, bool &ass
 	ChangeOptionWithKeys(menu, assumeIncrease);
 }
 
+#ifdef PS2_LIKE_MENU
+static void
+PlayRadioOnSoundPage(CMenuManager *menuManager)
+{
+	if (bbNames[curBottomBarOption].screenId == MENUPAGE_SOUND_SETTINGS)
+		DMAudio.PlayFrontEndTrack(menuManager->m_PrefsRadioStation, TRUE);
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -917,16 +926,14 @@ CMenuManager::ProcessButtonPresses(void)
 		bottomBarActive = false;
 		curBottomBarOption = hoveredBottomBarOption;
 		ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, false);
-		if (bbNames[curBottomBarOption].screenId == MENUPAGE_SOUND_SETTINGS)
-			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
+		PlayRadioOnSoundPage(this);
 		return;
 	} else if (bottomBarActive) {
 		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 			bottomBarActive = false;
 
-			if (bbNames[curBottomBarOption].screenId == MENUPAGE_SOUND_SETTINGS)
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
+			PlayRadioOnSoundPage(this);
 
 			return;
 		} else if (IsPreviousTabPressed()) {
