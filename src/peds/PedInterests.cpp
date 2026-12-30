@@ -387,6 +387,14 @@ IsTooEarlyToLookForNodes(CPed *ped)
 	return (CTimer::GetFrameCounter() + (ped->m_randomSeed % 256)) & 7 || CTimer::GetTimeInMilliseconds() <= ped->m_chatTimer;
 }
 
+static bool
+IsInReachOfAttractor(CPed *ped, CEntity *entity, C2dEffect *effect, CVector &effectDist)
+{
+	CVector effectPos = entity->GetMatrix() * effect->pos;
+	effectDist = effectPos - ped->GetPosition();
+	return effectDist.MagnitudeSqr() < sq(8.0f);
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -430,9 +438,7 @@ CPed::LookForInterestingNodes(void)
 						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							objMat = &veh->GetMatrix();
-							CVector effectPos = veh->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+							if (IsInReachOfAttractor(this, veh, effect, effectDist)) {
 								found = true;
 								break;
 							}
@@ -448,9 +454,7 @@ CPed::LookForInterestingNodes(void)
 						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							objMat = &obj->GetMatrix();
-							CVector effectPos = obj->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+							if (IsInReachOfAttractor(this, obj, effect, effectDist)) {
 								found = true;
 								break;
 							}
@@ -466,9 +470,7 @@ CPed::LookForInterestingNodes(void)
 						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							objMat = &building->GetMatrix();
-							CVector effectPos = building->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+							if (IsInReachOfAttractor(this, building, effect, effectDist)) {
 								found = true;
 								break;
 							}
@@ -484,9 +486,7 @@ CPed::LookForInterestingNodes(void)
 						effect = model->Get2dEffect(e);
 						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
 							objMat = &building->GetMatrix();
-							CVector effectPos = building->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+							if (IsInReachOfAttractor(this, building, effect, effectDist)) {
 								found = true;
 								break;
 							}
