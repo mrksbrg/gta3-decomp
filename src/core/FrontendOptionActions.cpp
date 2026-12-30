@@ -462,8 +462,8 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			break;
 		case MENUACTION_POPULATESLOTS_CHANGEMENU:
 			PcSaveHelper.PopulateSlotInfo();
-
-			// fall through
+			OpenTargetPage(goBack);
+			break;
 		case MENUACTION_CHANGEMENU:
 		{
 			OpenTargetPage(goBack);
