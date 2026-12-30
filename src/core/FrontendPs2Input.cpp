@@ -535,6 +535,37 @@ CMenuManager::ProcessDPadUpJustDown(void)
 	}
 }
 
+static void
+GoDownOnPage(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			break;
+
+		case PAGESTATE_HIGHLIGHTED:
+		{
+			if ( pActiveMenuPage )
+				pActiveMenuPage->GoDownMenuOnPage();
+
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+			break;
+		}
+
+		case PAGESTATE_SELECTED:
+		{
+			if ( pActiveMenuPage )
+			{
+				pActiveMenuPage->GoDown();
+
+				PlaySoundOnSavePages();
+			}
+			break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadDownJustDown(void)
 {
@@ -549,32 +580,7 @@ CMenuManager::ProcessDPadDownJustDown(void)
 	}
 	else
 	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-			{
-				if ( pActiveMenuPage )
-					pActiveMenuPage->GoDownMenuOnPage();
-
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-				break;
-			}
-
-			case PAGESTATE_SELECTED:
-			{
-				if ( pActiveMenuPage )
-				{
-					pActiveMenuPage->GoDown();
-
-					PlaySoundOnSavePages();
-				}
-				break;
-			}
-		}
+		GoDownOnPage(this);
 	}
 }
 
