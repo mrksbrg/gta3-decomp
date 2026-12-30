@@ -241,8 +241,7 @@ CMenuManager::ProcessDPadCrossJustDown(void)
 				case PAGESTATE_HIGHLIGHTED:
 				{
 					SelectControl(this);
-					break
-;
+					break;
 				}
 
 				case PAGESTATE_SELECTED:
