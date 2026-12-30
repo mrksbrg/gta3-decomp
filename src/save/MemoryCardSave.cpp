@@ -190,6 +190,15 @@ IsRoomForSave(CMemoryCard *card)
 	return true;
 }
 
+static void
+SaveClock(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
+	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
+	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
+	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -223,10 +232,7 @@ CMemoryCard::SaveGame(void)
 	
 	WriteDataToBufferPointer(buf, saveSize);
 	SavePlace(buf);
-	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
+	SaveClock(buf);
 	WriteDataToBufferPointer(buf, CPad::GetPad(0)->Mode);
 	WriteDataToBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
 	WriteDataToBufferPointer(buf, CTimer::ms_fTimeScale);
