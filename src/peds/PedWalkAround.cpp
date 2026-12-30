@@ -538,7 +538,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				if (IsBackDoor(m_vehDoor))
 					return;
 			}
-			if (m_vehDoor != CAR_DOOR_LF && m_vehDoor != CAR_DOOR_LR && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj)) {
+			if (!IsLeftDoor(m_vehDoor) && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj)) {
 				m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
 				localPosToHead.x = adjustedColMax.x;
 				localPosToHead.z = 0.0f;
@@ -617,7 +617,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			}
 		} else {
 			if (goingToEnterCar && (!goingToEnterCarAndItsVan || !IsBackDoor(m_vehDoor))) {
-				if (m_vehDoor != CAR_DOOR_LF && m_vehDoor != CAR_DOOR_LR && (!entityOnTopRightOfObj || entityOnTopLeftOfObj)) {
+				if (!IsLeftDoor(m_vehDoor) && (!entityOnTopRightOfObj || entityOnTopLeftOfObj)) {
 
 					m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
 					localPosToHead.x = adjustedColMax.x;
