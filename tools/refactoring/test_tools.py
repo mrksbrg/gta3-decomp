@@ -5578,6 +5578,19 @@ class EverySwitch(unittest.TestCase):
         found, _, _ = everyswitch.of_step([f, new], base, putback.commit_with(base, {f: old + "\n", new: part}))
         self.assertEqual([("OFF_FIX_BUGS", new)], [o[:2] for o in found if o[2]])
 
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_header_that_only_a_left_out_file_includes(self):
+        """2026-12-30: FormatCardWhenPossible() named TriggerSaveZone_FormatCard() above its declaration, in FrontendTriggers.h. No build of ours sees it."""
+        import everyswitch
+        import putback
+        base, f, user = "28017f83e5bba403abee0a985856062f5634a7bc", "src/core/FrontendTriggers.h", "src/core/Frontend_PS2.cpp"
+        old, at = putback.text_of(base, f), "static void\nFormatCardNow(void)\n"
+        self.assertEqual(1, old.count(at))
+        for call, broken in (("TriggerSaveZone_FormatCard(nil)", True), ("ShowFormatError()", False)):
+            found, count, _ = everyswitch.of_step([f], base, putback.commit_with(base, {f: old.replace(at, "static void\nAsk(void)\n{\n\t%s;\n}\n\n" % call + at)}))
+            self.assertGreater(count, 0)
+            self.assertEqual(broken, ("ON_PS2_MENU", user) in [o[:2] for o in found if o[2]], call)
+
 
 class ReadMany(unittest.TestCase):
     def test_the_same_as_git_show(self):

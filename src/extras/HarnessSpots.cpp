@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -368,7 +369,7 @@ UpdateSeats(void)
 static bool
 PutOnRoadNear(CPlayerPed *player, const CVector &place)
 {
-	int32 node = ThePaths.FindNodeClosestToCoors(place, 0, 400.0f, false, false);
+	int32 node = FindNodeNear(place, 0, 400.0f);
 	if(node < 0)
 		return false;
 	player->Teleport(ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f));
@@ -439,7 +440,7 @@ FindAnyBoat(void)
 static void
 FillExplosions(CPlayerPed *player, const CVector &pos)
 {
-	while(CExplosion::AddExplosion(nil, player, EXPLOSION_GRENADE, pos, 0))
+	while(Explode<CExplosion>(NewExplosion{ nil, player, EXPLOSION_GRENADE, pos }, 0))
 		;
 }
 
@@ -464,7 +465,7 @@ NextBlast(void)
 		pos = victim->GetPosition();
 	if(k == ARRAY_SIZE(kinds) - 1)
 		pos.z = -90.0f; // no ground there: this one goes out again
-	CExplosion::AddExplosion(victim, player, kinds[k], pos, 0);
+	Explode<CExplosion>(NewExplosion{ victim, player, kinds[k], pos }, 0);
 }
 
 // "places": use it with "freeroam". The sounds that scripts give to places, such as cinemas, parties and factories: ten

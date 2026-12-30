@@ -46,6 +46,66 @@ ClearTrainCamNodes(CCamera *camera)
 	}
 }
 
+static void
+StoreTrainCamRange(CCamera *camera, int column, const char *token)
+{
+	switch(column){
+	case 6:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.x = atof(token);
+		break;
+	case 7:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.y = atof(token);
+		break;
+	case 8:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.z = atof(token);
+		break;
+	case 9:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.x = atof(token);
+		break;
+	case 10:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.y = atof(token);
+		break;
+	case 11:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.z = atof(token);
+		break;
+	case 12:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_fDesiredFOV = atof(token);
+		break;
+	case 13:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_fNearClip = atof(token);
+		camera->m_uiNumberOfTrainCamNodes++;
+		break;
+	}
+}
+
+static void
+StoreTrainCamValue(CCamera *camera, int column, const char *token)
+{
+	switch(column){
+	case 0:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = atof(token);
+		break;
+	case 1:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = atof(token);
+		break;
+	case 2:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = atof(token);
+		break;
+	case 3:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = atof(token);
+		break;
+	case 4:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = atof(token);
+		break;
+	case 5:
+		camera->m_arrTrainCamNode[camera->m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = atof(token);
+		break;
+	default:
+		StoreTrainCamRange(camera, column, token);
+		break;
+	}
+}
+
 void
 CCamera::LoadTrainCamNodes(char const *name)
 {
@@ -88,51 +148,7 @@ CCamera::LoadTrainCamNodes(char const *name)
 
 		case ',':
 		case ';':	// game has the code for this duplicated but we handle both under the same case
-			switch((field+14)%14){
-			case 0:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = atof(token);
-				break;
-			case 1:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = atof(token);
-				break;
-			case 2:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = atof(token);
-				break;
-			case 3:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = atof(token);
-				break;
-			case 4:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = atof(token);
-				break;
-			case 5:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = atof(token);
-				break;
-			case 6:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.x = atof(token);
-				break;
-			case 7:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.y = atof(token);
-				break;
-			case 8:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.z = atof(token);
-				break;
-			case 9:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.x = atof(token);
-				break;
-			case 10:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.y = atof(token);
-				break;
-			case 11:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.z = atof(token);
-				break;
-			case 12:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fDesiredFOV = atof(token);
-				break;
-			case 13:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fNearClip = atof(token);
-				m_uiNumberOfTrainCamNodes++;
-				break;
-			}
+			StoreTrainCamValue(this, (field+14)%14, token);
 			field++;
 			bufpos++;
 			memset(token, 0, sizeof(token));

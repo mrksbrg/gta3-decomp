@@ -25,6 +25,7 @@
 #include "Wanted.h"
 #include "World.h"
 #include "SaveBuf.h"
+#include "ValueTable.h"
 
 // Distances
 #define DISTANCE_FOR_MRWHOOP_HACK (4.0f)
@@ -224,23 +225,21 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 	}
 }
 
+static const ValueRow<int32, bool> CarsNotToSpray[] = {
+	{ MI_FIRETRUCK, false },
+	{ MI_AMBULAN, false },
+	{ MI_POLICE, false },
+	{ MI_ENFORCER, false },
+	{ MI_BUS, false },
+	{ MI_RHINO, false },
+	{ MI_BARRACKS, false },
+	{ MI_DODO, false },
+	{ MI_COACH, false },
+};
+
 bool CGarages::IsCarSprayable(CVehicle * pVehicle)
 {
-	switch (pVehicle->GetModelIndex()) {
-	case MI_FIRETRUCK:
-	case MI_AMBULAN:
-	case MI_POLICE:
-	case MI_ENFORCER:
-	case MI_BUS:
-	case MI_RHINO:
-	case MI_BARRACKS:
-	case MI_DODO:
-	case MI_COACH:
-		return false;
-	default:
-		break;
-	}
-	return true;
+	return FindValue<int32, bool>(CarsNotToSpray, pVehicle->GetModelIndex(), true);
 }
 
 void CGarages::GivePlayerDetonator()

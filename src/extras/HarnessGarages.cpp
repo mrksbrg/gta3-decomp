@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -86,7 +87,7 @@ AddGarages(void)
 static bool
 FindRoadNear(CVector &pos)
 {
-	int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 400.0f, false, false);
+	int32 node = FindNodeNear(pos, 0, 400.0f);
 	if(node < 0)
 		return false;
 	pos = ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f);
@@ -275,7 +276,7 @@ MovePlayerTo(CVector pos)
 static void
 DriveFarAway(void)
 {
-	int32 node = ThePaths.FindNodeClosestToCoors(gDeliverIn + CVector(90.0f, 0.0f, 0.0f), 0, 400.0f, false, false);
+	int32 node = FindNodeNear(gDeliverIn + CVector(90.0f, 0.0f, 0.0f), 0, 400.0f);
 	if(node >= 0)
 		MovePlayerTo(ThePaths.m_pathNodes[node].GetPosition());
 }

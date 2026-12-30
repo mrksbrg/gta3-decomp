@@ -297,85 +297,11 @@ HandleRemovedDevice(LPARAM lParam)
 	OnAudioDriveRemoved(pDev);
 }
 
-LRESULT CALLBACK
-MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+static LRESULT CALLBACK
+HandleKeyMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
-	POINTS points;
-	static BOOL noMemory = FALSE;
-
-	
 	switch( message )
 	{
-		case WM_SETCURSOR:
-		{
-#ifdef REPLAY_HARNESS
-			if ( CHarness::IsActive() )
-				break; // keep the normal cursor over the harness window
-#endif
-			ShowCursor(FALSE);
-			
-			SetCursor(nil);
-			
-			break; // is this correct ?
-		}
-		
-		case WM_SIZE:
-		{
-			ResizeCamera(lParam, noMemory, window);
-
-			return 0L;
-		}
-
-		case WM_SIZING:
-		{
-			/* 
-			 * Handle event to ensure window contents are displayed during re-size
-			 * as this can be disabled by the user, then if there is not enough 
-			 * memory things don't work.
-			 */
-			SetNewWindowSize(window, lParam);
-
-			return 0L;
-		}
-
-		case WM_LBUTTONDOWN:
-		case WM_RBUTTONDOWN:
-		case WM_MBUTTONDOWN:
-		{
-			SetCapture(window);
-
-			return 0L;
-		}
-
-		case WM_MOUSEWHEEL:
-		case WM_TIMER:
-		{
-			return 0L;
-		}
-
-		case WM_MOUSEMOVE:
-		{
-			points = MAKEPOINTS(lParam);
-
-#ifdef REPLAY_HARNESS
-			if ( CHarness::IsActive() )
-				return 0L; // a real mouse over the window must not steer the menu
-#endif
-			FrontEndMenuManager.m_nMouseTempPosX = points.x;
-			FrontEndMenuManager.m_nMouseTempPosY = points.y;
-
-			return 0L;
-		}
-
-		case WM_LBUTTONUP:
-		case WM_RBUTTONUP:
-		case WM_MBUTTONUP:
-		{
-			ReleaseCapture();
-
-			return 0L;
-		}
-
 		case WM_KEYDOWN:
 		{
 			PressKey(lParam, wParam);
@@ -417,6 +343,100 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 #else
 			return 0L;
 #endif
+		}
+
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
+static LRESULT CALLBACK
+HandleMouseButtonMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch( message )
+	{
+		case WM_LBUTTONDOWN:
+		case WM_RBUTTONDOWN:
+		case WM_MBUTTONDOWN:
+		{
+			SetCapture(window);
+
+			return 0L;
+		}
+
+		case WM_LBUTTONUP:
+		case WM_RBUTTONUP:
+		case WM_MBUTTONUP:
+		{
+			ReleaseCapture();
+
+			return 0L;
+		}
+
+		default:
+			return HandleKeyMessage(window, message, wParam, lParam);
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
+LRESULT CALLBACK
+MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	POINTS points;
+	static BOOL noMemory = FALSE;
+
+	
+	switch( message )
+	{
+		case WM_SETCURSOR:
+		{
+#ifdef REPLAY_HARNESS
+			if ( CHarness::IsActive() )
+				break; // keep the normal cursor over the harness window
+#endif
+			ShowCursor(FALSE);
+			
+			SetCursor(nil);
+			
+			break; // is this correct ?
+		}
+		
+		case WM_SIZE:
+		{
+			ResizeCamera(lParam, noMemory, window);
+
+			return 0L;
+		}
+
+		case WM_SIZING:
+		{
+			/* 
+			 * Handle event to ensure window contents are displayed during re-size
+			 * as this can be disabled by the user, then if there is not enough 
+			 * memory things don't work.
+			 */
+			SetNewWindowSize(window, lParam);
+
+			return 0L;
+		}
+
+		case WM_MOUSEWHEEL:
+		case WM_TIMER:
+		{
+			return 0L;
+		}
+
+		case WM_MOUSEMOVE:
+		{
+			points = MAKEPOINTS(lParam);
+
+#ifdef REPLAY_HARNESS
+			if ( CHarness::IsActive() )
+				return 0L; // a real mouse over the window must not steer the menu
+#endif
+			FrontEndMenuManager.m_nMouseTempPosX = points.x;
+			FrontEndMenuManager.m_nMouseTempPosY = points.y;
+
+			return 0L;
 		}
 
 		case WM_ACTIVATEAPP:
@@ -466,6 +486,8 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			break;
 		}
 
+		default:
+			return HandleMouseButtonMessage(window, message, wParam, lParam);
 	}
 
 	/*

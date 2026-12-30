@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -558,7 +559,7 @@ static bool
 FindEmptyRoad(CPed *ped, CVector &road)
 {
 	for(int32 i = 0; i < 300; i++){
-		int32 node = ThePaths.FindNodeClosestToCoors(PlaceAround(ped, 40.0f + i % 60, i*2.4f), PATH_CAR, 15.0f);
+		int32 node = FindNodeNear(PlaceAround(ped, 40.0f + i % 60, i*2.4f), PATH_CAR, 15.0f);
 		if(node < 0)
 			continue;
 		road = ThePaths.m_pathNodes[node].GetPosition();

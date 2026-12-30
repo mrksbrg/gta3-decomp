@@ -6,6 +6,7 @@
 #include "Replay.h"
 #include "Vehicle.h"
 #include "World.h"
+#include "OneOf.h"
 
 float CGarages::FindDoorHeightForMI(int32 mi)
 {
@@ -40,30 +41,10 @@ IsCompoundDoor(uint32 id)
 bool
 CGarages::IsModelIndexADoor(uint32 id)
 {
-	return id == MI_GARAGEDOOR1 ||
-		id == MI_GARAGEDOOR2 ||
-		id == MI_GARAGEDOOR3 ||
-		id == MI_GARAGEDOOR4 ||
-		id == MI_GARAGEDOOR5 ||
-		id == MI_GARAGEDOOR6 ||
-		id == MI_GARAGEDOOR7 ||
-		id == MI_GARAGEDOOR9 ||
-		id == MI_GARAGEDOOR10 ||
-		id == MI_GARAGEDOOR11 ||
-		id == MI_GARAGEDOOR12 ||
-		id == MI_GARAGEDOOR13 ||
+	return IsOneOf(id, MI_GARAGEDOOR1, MI_GARAGEDOOR2, MI_GARAGEDOOR3, MI_GARAGEDOOR4, MI_GARAGEDOOR5, MI_GARAGEDOOR6, MI_GARAGEDOOR7, MI_GARAGEDOOR9, MI_GARAGEDOOR10, MI_GARAGEDOOR11, MI_GARAGEDOOR12, MI_GARAGEDOOR13) ||
 		IsCompoundDoor(id) ||
-		id == MI_GARAGEDOOR19 ||
-		id == MI_GARAGEDOOR20 ||
-		id == MI_GARAGEDOOR21 ||
-		id == MI_GARAGEDOOR22 ||
-		id == MI_GARAGEDOOR23 ||
-		id == MI_GARAGEDOOR24 ||
+		IsOneOf(id, MI_GARAGEDOOR19, MI_GARAGEDOOR20, MI_GARAGEDOOR21, MI_GARAGEDOOR22, MI_GARAGEDOOR23, MI_GARAGEDOOR24) ||
 		IsTowerGarageDoor(id) ||
-		id == MI_GARAGEDOOR28 ||
-		id == MI_GARAGEDOOR29 ||
-		id == MI_GARAGEDOOR30 ||
-		id == MI_GARAGEDOOR31 ||
-		id == MI_GARAGEDOOR32 ||
+		IsOneOf(id, MI_GARAGEDOOR28, MI_GARAGEDOOR29, MI_GARAGEDOOR30, MI_GARAGEDOOR31, MI_GARAGEDOOR32) ||
 		IsCrusherPart(id);
 }

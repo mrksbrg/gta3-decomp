@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -503,6 +504,48 @@ ChangeCityForSigns(int32 turn)
 	CMenuManager::m_PrefsLanguage = turn / 4 & 1 ? CMenuManager::LANGUAGE_FRENCH : CMenuManager::LANGUAGE_AMERICAN;
 }
 
+struct NewClock
+{
+	CVector pos;
+	float sizeX, sizeY;
+	uint8 red, green, blue;
+	float drawDistance, scale;
+};
+
+struct NewBar
+{
+	CVector pos;
+	uint8 type;
+	float sizeX, sizeY, sizeZ;
+	uint8 red, green, blue;
+	float scale;
+};
+
+// The signs may take size, colour and the rest in one struct: then this file stays as it is.
+template<class Widget, class Args> static auto
+SetUpClock(Widget &w, const Args &a, int) -> decltype(w.Init(a.pos, a.sizeX, a.sizeY, a.red, a.green, a.blue, a.drawDistance, a.scale))
+{
+	w.Init(a.pos, a.sizeX, a.sizeY, a.red, a.green, a.blue, a.drawDistance, a.scale);
+}
+
+template<class Widget, class Args> static auto
+SetUpClock(Widget &w, const Args &a, long) -> decltype(w.Init(a.pos, { a.sizeX, a.sizeY, a.red, a.green, a.blue, a.drawDistance, a.scale }))
+{
+	w.Init(a.pos, { a.sizeX, a.sizeY, a.red, a.green, a.blue, a.drawDistance, a.scale });
+}
+
+template<class Widget, class Args> static auto
+SetUpBar(Widget &w, const Args &a, int) -> decltype(w.Init(a.pos, a.type, a.sizeX, a.sizeY, a.sizeZ, a.red, a.green, a.blue, a.scale))
+{
+	w.Init(a.pos, a.type, a.sizeX, a.sizeY, a.sizeZ, a.red, a.green, a.blue, a.scale);
+}
+
+template<class Widget, class Args> static auto
+SetUpBar(Widget &w, const Args &a, long) -> decltype(w.Init(a.pos, a.type, { a.sizeX, a.sizeY, a.sizeZ, a.red, a.green, a.blue, a.scale }))
+{
+	w.Init(a.pos, a.type, { a.sizeX, a.sizeY, a.sizeZ, a.red, a.green, a.blue, a.scale });
+}
+
 static void
 PlaceScrollBars(const SignView &view, int32 turn)
 {
@@ -512,8 +555,8 @@ PlaceScrollBars(const SignView &view, int32 turn)
 	for(int32 i = 0; i < num; i++){
 		float dist = (turn + i) % 5 == 4 ? 85.0f : 12.0f + i;
 		CVector pos = view.cam + view.fwd*dist - view.right*(dist*0.4f) + CVector(0.0f, 0.0f, (i - 5)*0.8f);
-		aScrollBars[i].Init(pos, (uint8)(i % NUM_KINDS), view.right.x*dist*0.02f, view.right.y*dist*0.02f, dist*0.01f,
-			(uint8)(255 - 20*i), (uint8)(20*i), 128, 0.3f);
+		SetUpBar(aScrollBars[i], NewBar{ pos, (uint8)(i % NUM_KINDS), view.right.x*dist*0.02f, view.right.y*dist*0.02f, dist*0.01f,
+			(uint8)(255 - 20*i), (uint8)(20*i), 128, 0.3f }, 0);
 	}
 }
 
@@ -523,11 +566,11 @@ PlaceClocks(const SignView &view, int32 turn)
 	enum { NUM_TOWER = 2, NUM_DIGITAL = 3 };
 	int32 i;
 	for(i = 0; i < NUM_TOWER; i++)
-		aTowerClocks[i].Init(view.cam + view.fwd*((turn + i) % 3 == 2 ? 70.0f : 10.0f) + view.right*(i*2.0f - 1.0f),
-			view.right.x, view.right.y, 200, (uint8)(100*i), 0, 80.0f, 2.0f);
+		SetUpClock(aTowerClocks[i], NewClock{ view.cam + view.fwd*((turn + i) % 3 == 2 ? 70.0f : 10.0f) + view.right*(i*2.0f - 1.0f),
+			view.right.x, view.right.y, 200, (uint8)(100*i), 0, 80.0f, 2.0f }, 0);
 	for(i = 0; i < NUM_DIGITAL; i++)
-		aDigitalClocks[i].Init(view.cam + view.fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + view.right*(i*4.0f - 6.0f),
-			view.right.x, view.right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f);
+		SetUpClock(aDigitalClocks[i], NewClock{ view.cam + view.fwd*((turn + i) % 3 == 2 ? 85.0f : 12.0f) + view.right*(i*4.0f - 6.0f),
+			view.right.x, view.right.y, (uint8)(80*i), 255, 0, 100.0f, 0.8f }, 0);
 }
 
 void
@@ -742,7 +785,8 @@ BreakSmallPane(int32 turn, CPlayerPed *player)
 	const float *size = sizes[turn % ARRAY_SIZE(sizes)];
 	CVector pos = PlaceAround(player, 4.0f, 0.3f);
 	CVector fwd = player->GetForward();
-	CGlass::GeneratePanesForWindow(turn & 1, pos, CVector(0.0f, 0.0f, size[0]), player->GetRight()*size[1], fwd*0.1f, pos, 0.1f, turn & 2, turn & 4);
+	BreakIntoPanes<CGlass>(NewPanes{ (uint32)(turn & 1), pos, CVector(0.0f, 0.0f, size[0]), player->GetRight()*size[1], fwd*0.1f, pos, 0.1f,
+		(turn & 2) != 0, (turn & 4) != 0 }, 0);
 	return true;
 }
 

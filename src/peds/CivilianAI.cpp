@@ -5,27 +5,29 @@
 #include "Wanted.h"
 #include "DMAudio.h"
 #include "World.h"
+#include "ValueTable.h"
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static const ValueRow<eEventType, eCrimeType> CrimesForEvents[] = {
+	{ EVENT_ASSAULT, CRIME_HIT_PED },
+	{ EVENT_RUN_REDLIGHT, CRIME_RUN_REDLIGHT },
+	{ EVENT_ASSAULT_POLICE, CRIME_HIT_COP },
+	{ EVENT_GUNSHOT, CRIME_POSSESSION_GUN },
+	{ EVENT_STEAL_CAR, CRIME_STEAL_CAR },
+	{ EVENT_HIT_AND_RUN, CRIME_RUNOVER_PED },
+	{ EVENT_HIT_AND_RUN_COP, CRIME_RUNOVER_COP },
+	{ EVENT_SHOOT_PED, CRIME_SHOOT_PED },
+	{ EVENT_SHOOT_COP, CRIME_SHOOT_COP },
+	{ EVENT_PED_SET_ON_FIRE, CRIME_PED_BURNED },
+	{ EVENT_COP_SET_ON_FIRE, CRIME_COP_BURNED },
+	{ EVENT_CAR_SET_ON_FIRE, CRIME_VEHICLE_BURNED },
+};
+
 eCrimeType
 EventTypeToCrimeType(eEventType event)
 {
 	eCrimeType crime;
-	switch (event) {
-	case EVENT_ASSAULT: crime = CRIME_HIT_PED; break;
-	case EVENT_RUN_REDLIGHT: crime = CRIME_RUN_REDLIGHT; break;
-	case EVENT_ASSAULT_POLICE: crime = CRIME_HIT_COP; break;
-	case EVENT_GUNSHOT: crime = CRIME_POSSESSION_GUN; break;
-	case EVENT_STEAL_CAR: crime = CRIME_STEAL_CAR; break;
-	case EVENT_HIT_AND_RUN: crime = CRIME_RUNOVER_PED; break;
-	case EVENT_HIT_AND_RUN_COP: crime = CRIME_RUNOVER_COP; break;
-	case EVENT_SHOOT_PED: crime = CRIME_SHOOT_PED; break;
-	case EVENT_SHOOT_COP: crime = CRIME_SHOOT_COP; break;
-	case EVENT_PED_SET_ON_FIRE: crime = CRIME_PED_BURNED; break;
-	case EVENT_COP_SET_ON_FIRE: crime = CRIME_COP_BURNED; break;
-	case EVENT_CAR_SET_ON_FIRE: crime = CRIME_VEHICLE_BURNED; break;
-	default: crime = CRIME_NONE; break;
-	}
+	crime = FindValue<eEventType, eCrimeType>(CrimesForEvents, event, CRIME_NONE);
 	return crime;
 }
 #endif
@@ -203,6 +205,14 @@ IsKillerGone(CCivilianPed *civilian)
 	return investigateDeadPed;
 }
 
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+DoesNotReport(CCivilianPed *civilian, eCrimeType crime, bool eligibleToReport)
+{
+	return !eligibleToReport || !civilian->RunToReportCrime(crime);
+}
+#endif
+
 static void
 InvestigateDeadPed(CCivilianPed *civilian)
 {
@@ -212,7 +222,7 @@ InvestigateDeadPed(CCivilianPed *civilian)
 	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
 	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
 	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-	if (civilian->IsGangMember() || !eligibleToReport || !civilian->RunToReportCrime(crime))
+	if (civilian->IsGangMember() || DoesNotReport(civilian, crime, eligibleToReport))
 #endif
 	if (investigateDeadPed)
 		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
@@ -225,7 +235,7 @@ FleeFromDeadPed(CCivilianPed *civilian)
 	int32 eventId = civilian->CheckForPlayerCrimes((CPed*)civilian->m_pEventEntity);
 	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
 	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness && civilian->m_pedStats->m_temper <= civilian->m_pedStats->m_fear;
-	if(!eligibleToReport || !civilian->RunToReportCrime(crime))
+	if(DoesNotReport(civilian, crime, eligibleToReport))
 #endif
 	{
 		civilian->SetFindPathAndFlee(civilian->m_pEventEntity, 5000);
@@ -270,7 +280,7 @@ ReportCrimeOrFlee(CCivilianPed *civilian, bool youShouldRunEventually)
 	eCrimeType crime = (eventId == -1 ? CRIME_NONE : EventTypeToCrimeType(gaEvent[eventId].type));
 	bool eligibleToReport = crime != CRIME_NONE && civilian->m_pedStats->m_fear <= civilian->m_pedStats->m_lawfulness;
 
-	if ((!eligibleToReport || !civilian->RunToReportCrime(crime)) && youShouldRunEventually) {
+	if (DoesNotReport(civilian, crime, eligibleToReport) && youShouldRunEventually) {
 		civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000, true);
 	}
 }
