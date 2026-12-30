@@ -2615,6 +2615,24 @@ ReadLeftShoulder(CMenuManager *menu)
 	}
 }
 
+static void
+ReadRightShoulder(CMenuManager *menu)
+{
+	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() )
+	{
+		switch ( menu->m_pageState )
+		{
+			case PAGESTATE_NORMAL:
+				menu->ProcessDPadRightJustDown();
+				break;
+
+			case PAGESTATE_HIGHLIGHTED:
+			case PAGESTATE_SELECTED:
+				break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -2630,19 +2648,7 @@ CMenuManager::ProcessControllerInput(void)
 
 	ReadLeftShoulder(this);
 
-	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() )
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				ProcessDPadRightJustDown();
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-			case PAGESTATE_SELECTED:
-				break;
-		}
-	}
+	ReadRightShoulder(this);
 
 #ifdef GTA_PC
 	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
