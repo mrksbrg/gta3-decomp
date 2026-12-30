@@ -2430,3 +2430,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,SmokeFromExhaust,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,ShowSirenOrSign,src/vehicles/CarPreRender.cpp,identical,19.44.35230,d06a7ceb3560,
