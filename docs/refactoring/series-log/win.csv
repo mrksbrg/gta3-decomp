@@ -271,4 +271,4 @@ win-687,src/control/PathLinks.cpp,smell Primitive Obsession,2026-12-30 13:50,604
 win-688,src/control/PathPrepare.cpp,smell Primitive Obsession,2026-12-30 14:20,a0747e8bd1,9.68,6,2026-12-30 14:48,98c2d83a2d,10.0,kept
 win-689,src/control/CarCtrlSteer.cpp,smell Primitive Obsession,2026-12-30 14:49,4bd7651b9d,9.68,5,2026-12-30 16:30,ee6d92c47a,10.0,kept
 win-710,src/core/Timer.cpp,smell Complex Method,2026-12-30 16:31,8e25ca8a13,9.24,3,2026-12-30 16:34,16cb03c4df,9.24,undone
-win-720,src/skel/win/win.cpp,smell Large Method,2026-12-30 17:45,19609ffb73,5.74,,,,,open
+win-720,src/skel/win/win.cpp,smell Large Method,2026-12-30 17:45,19609ffb73,5.74,2,2026-12-30 18:03,d0627ea73d,5.81,kept
