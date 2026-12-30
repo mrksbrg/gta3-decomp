@@ -776,6 +776,12 @@ TriggerAudio_MusicVolumeAlways(CMenuSliderTriggered *widget)
 	;
 }
 
+static bool
+IsSfxVolumeLeftAtDefault(void)
+{
+	return CMenuManager::m_PrefsSfxVolume == 102 && !CPad::GetPad(0)->GetDPadLeft()&& !CPad::GetPad(0)->GetDPadRight();
+}
+
 void
 TriggerAudio_SfxVolumeAlways(CMenuSliderTriggered *widget)
 {
@@ -785,7 +791,7 @@ TriggerAudio_SfxVolumeAlways(CMenuSliderTriggered *widget)
 		
 		CMenuManager::m_PrefsSfxVolume = float(widget->GetMenuSelection()) / 100.0f * 127.0f + 0.5f;
 		
-		if ( CMenuManager::m_PrefsSfxVolume == 102 && !CPad::GetPad(0)->GetDPadLeft()&& !CPad::GetPad(0)->GetDPadRight() )
+		if ( IsSfxVolumeLeftAtDefault() )
 		{
 			if ( bTriggerTest )
 			{
