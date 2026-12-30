@@ -43,9 +43,10 @@ wchar *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contr
 	return NULL;
 }
 
-wchar *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction action)
+static wchar *
+FindTextOfMouseButton(int32 button)
 {
-	switch (m_aSettings[action][MOUSE].m_Key)
+	switch (button)
 	{
 	case 1:
 		return TheText.Get("FEC_MSL");	// LMB
@@ -72,6 +73,11 @@ wchar *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerActio
 	}
 
 	return NULL;
+}
+
+wchar *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction action)
+{
+	return FindTextOfMouseButton(m_aSettings[action][MOUSE].m_Key);
 }
 
 wchar *CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction action)
