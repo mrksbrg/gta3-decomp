@@ -28,28 +28,29 @@ ConvertPedNode2BoneTag(int node)
 	return FindValue<int, int>(BonesForNodes, node, -1);
 }
 
+static const ValueRow<int, const char*> NamesForBones[] = {
+	{ BONE_waist, "Swaist" },
+	{ BONE_upperlegr, "Supperlegr" },
+	{ BONE_lowerlegr, "Slowerlegr" },
+	{ BONE_footr, "Sfootr" },
+	{ BONE_upperlegl, "Supperlegl" },
+	{ BONE_lowerlegl, "Slowerlegl" },
+	{ BONE_footl, "Sfootl" },
+	{ BONE_mid, "Smid" },
+	{ BONE_torso, "Storso" },
+	{ BONE_head, "Shead" },
+	{ BONE_upperarmr, "Supperarmr" },
+	{ BONE_lowerarmr, "Slowerarmr" },
+	{ BONE_Rhand, "SRhand" },
+	{ BONE_upperarml, "Supperarml" },
+	{ BONE_lowerarml, "Slowerarml" },
+	{ BONE_Lhand, "SLhand" },
+};
+
 const char*
 ConvertBoneTag2BoneName(int tag)
 {
-	switch(tag){
-	case BONE_waist:	return "Swaist";
-	case BONE_upperlegr:	return "Supperlegr";
-	case BONE_lowerlegr:	return "Slowerlegr";
-	case BONE_footr:	return "Sfootr";
-	case BONE_upperlegl:	return "Supperlegl";
-	case BONE_lowerlegl:	return "Slowerlegl";
-	case BONE_footl:	return "Sfootl";
-	case BONE_mid:	return "Smid";
-	case BONE_torso:	return "Storso";
-	case BONE_head:	return "Shead";
-	case BONE_upperarmr:	return "Supperarmr";
-	case BONE_lowerarmr:	return "Slowerarmr";
-	case BONE_Rhand:	return "SRhand";
-	case BONE_upperarml:	return "Supperarml";
-	case BONE_lowerarml:	return "Slowerarml";
-	case BONE_Lhand:	return "SLhand";
-	}
-	return nil;
+	return FindValue<int, const char*>(NamesForBones, tag, nil);
 }
 
 #endif
