@@ -149,10 +149,8 @@ LandAt(CPed *ped, const CVector &landingPoint)
 #endif
 
 static void
-BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
+SetOffsetAcrossForce(CVector &offsetToCheck, const CVector &forceDir)
 {
-	CVector offsetToCheck;
-
 	offsetToCheck.x = -forceDir.y;
 #ifdef VC_PED_PORTS
 	offsetToCheck.z = 1.0f;
@@ -161,6 +159,14 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 #endif
 	offsetToCheck.y = forceDir.x;
 	offsetToCheck.Normalise();
+}
+
+static void
+BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
+{
+	CVector offsetToCheck;
+
+	SetOffsetAcrossForce(offsetToCheck, forceDir);
 
 	CVector posToCheck = ped->GetPosition() + offsetToCheck;
 
