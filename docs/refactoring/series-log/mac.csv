@@ -470,3 +470,4 @@ mac-468,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 18:5
 mac-469,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 18:58,4e7ff3e0de,9.68,0,2026-12-30 18:58,0547b87846,9.68,undone
 mac-470,src/vehicles/HandlingMgr.cpp,smell Primitive Obsession,2026-12-30 18:58,371d2a9516,9.68,1,2026-12-30 18:59,219b04363d,10.0,kept
 mac-471,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 18:59,0db31b482d,9.66,0,2026-12-30 18:59,5b33b4b46d,9.66,undone
+mac-472,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-30 19:00,1e49c9c67d,9.22,,,,,open
