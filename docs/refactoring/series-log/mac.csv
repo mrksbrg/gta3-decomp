@@ -404,3 +404,4 @@ mac-402,src/control/Script5CollectiveLocate.cpp,function CRunningScript::LocateC
 mac-403,src/control/Script5CollectiveLocateChar.cpp,function CRunningScript::LocateCollectiveCharCommand,2026-12-30 14:43,53065be62a,8.8,0,2026-12-30 14:44,a5d1720251,8.8,undone
 mac-404,src/control/Script5CollectiveLocateCar.cpp,function CRunningScript::LocateCollectiveCarCommand,2026-12-30 14:44,35859d5c4e,9.29,1,2026-12-30 14:45,e56529287b,8.83,undone
 mac-405,src/control/Script5CollectiveLocatePlayer.cpp,function CRunningScript::LocateCollectivePlayerCommand,2026-12-30 14:45,6c98fc259c,9.29,1,2026-12-30 14:46,50ef60982d,8.83,undone
+mac-406,src/control/Script5AngledArea.cpp,function CRunningScript::PlayerInAngledAreaCheckCommand,2026-12-30 14:46,422bdd7ed6,9.4,,,,,open
