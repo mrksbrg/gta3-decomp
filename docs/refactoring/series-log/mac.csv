@@ -541,4 +541,4 @@ mac-539,src/control/ScriptDebugCommands.cpp,smell Complex Method,2026-12-30 23:2
 mac-540,src/control/ScriptDebugCommands.cpp,smell Complex Method,2026-12-30 23:35,24ec1ba852,8.89,2,2026-12-30 23:38,e2b336f390,8.99,kept
 mac-541,src/core/PadRead.cpp,smell Complex Method,2026-12-30 23:59,0877f2d6bd,8.14,3,2026-12-31 00:01,1d449ab9cd,8.23,kept
 mac-542,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 00:57,41081f2e17,9.68,0,2026-12-31 00:58,a8b70ca2c0,9.68,undone
-mac-543,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-31 00:58,892a0db214,9.04,,,,,open
+mac-543,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-31 00:58,892a0db214,9.04,1,2026-12-31 00:58,9ae39544e1,9.28,kept
