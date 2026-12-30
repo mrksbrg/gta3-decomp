@@ -455,31 +455,39 @@ StandsOnGround(CAutomobile *pVehicle, CVector &finalPosition)
 	return true;
 }
 
+struct tStatusOfClass
+{
+	int carClass;
+	eEntityStatus status;
+};
+
+static const tStatusOfClass aStatusOfClasses[] = {
+	{ CCarCtrl::POOR, STATUS_SIMPLE },
+	{ CCarCtrl::RICH, STATUS_SIMPLE },
+	{ CCarCtrl::EXEC, STATUS_SIMPLE },
+	{ CCarCtrl::WORKER, STATUS_SIMPLE },
+	{ CCarCtrl::SPECIAL, STATUS_SIMPLE },
+	{ CCarCtrl::BIG, STATUS_SIMPLE },
+	{ CCarCtrl::TAXI, STATUS_SIMPLE },
+	{ CCarCtrl::MAFIA, STATUS_SIMPLE },
+	{ CCarCtrl::TRIAD, STATUS_SIMPLE },
+	{ CCarCtrl::DIABLO, STATUS_SIMPLE },
+	{ CCarCtrl::YAKUZA, STATUS_SIMPLE },
+	{ CCarCtrl::YARDIE, STATUS_SIMPLE },
+	{ CCarCtrl::COLOMB, STATUS_SIMPLE },
+	{ CCarCtrl::NINES, STATUS_SIMPLE },
+	{ CCarCtrl::GANG8, STATUS_SIMPLE },
+	{ CCarCtrl::GANG9, STATUS_SIMPLE },
+};
+
 static void
 SetStatusOfPlainCar(CAutomobile *pVehicle, int carClass)
 {
-	switch (carClass) {
-	case CCarCtrl::POOR:
-	case CCarCtrl::RICH:
-	case CCarCtrl::EXEC:
-	case CCarCtrl::WORKER:
-	case CCarCtrl::SPECIAL:
-	case CCarCtrl::BIG:
-	case CCarCtrl::TAXI:
-	case CCarCtrl::MAFIA:
-	case CCarCtrl::TRIAD:
-	case CCarCtrl::DIABLO:
-	case CCarCtrl::YAKUZA:
-	case CCarCtrl::YARDIE:
-	case CCarCtrl::COLOMB:
-	case CCarCtrl::NINES:
-	case CCarCtrl::GANG8:
-	case CCarCtrl::GANG9:
-		pVehicle->SetStatus(STATUS_SIMPLE);
-		break;
-	default:
-		break;
-	}
+	for (const tStatusOfClass &row : aStatusOfClasses)
+		if (row.carClass == carClass) {
+			pVehicle->SetStatus(row.status);
+			return;
+		}
 }
 
 static void
