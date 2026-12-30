@@ -32,23 +32,6 @@ IsOrderUsed(const e_ControllerAction &action, int32 i, CControllerConfigManager 
 #endif
 
 #ifdef GTA_PC_CONTROLS
-static void
-ChooseNextSetting(CControllerConfigManager *self, const e_ControllerAction &action, int32 k, int32 setorder, bool &init, int32 &conttype)
-{
-	if (init)
-	{
-		if (setorder < self->m_aSettings[action][conttype].m_ContSetOrder)
-			conttype = k;
-	}
-	else
-	{
-		init = true;
-		conttype = k;
-	}
-}
-#endif
-
-#ifdef GTA_PC_CONTROLS
 static int32
 FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &action, int32 i, int32 conttype)
 {
@@ -63,7 +46,16 @@ FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &actio
 			int32 setorder = self->m_aSettings[action][k].m_ContSetOrder;
 			if (setorder > i && setorder != 0)
 			{
-				ChooseNextSetting(self, action, k, setorder, init, conttype);
+				if (init)
+				{
+					if (setorder < self->m_aSettings[action][conttype].m_ContSetOrder)
+						conttype = k;
+				}
+				else
+				{
+					init = true;
+					conttype = k;
+				}
 			}
 		}
 
