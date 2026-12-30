@@ -311,3 +311,4 @@ lap1-305,src/core/FrontendInput.cpp,smell Overall Code Complexity,2026-12-30 12:
 lap1-306,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 13:05,c758d4e436,7.82,6,2026-12-30 13:09,6e30642f76,8.87,kept
 lap1-307,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:15,35a13c6173,8.52,2,2026-12-30 13:18,c2a409bb56,8.7,kept
 lap1-308,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:19,5935fc2039,8.7,0,2026-12-30 13:19,5c844ab913,8.7,undone
+lap1-309,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:20,92c642fa4a,8.25,,,,,open
