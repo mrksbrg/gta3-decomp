@@ -55,7 +55,7 @@ Each file stands once, under what holds back most of it. Lane win sorted 226 fil
 | A `switch` that calls another function in each case: Recipe L with functions | 3 | 1.7 | In use since round 66; little is left to gain with it |
 | **all** | **427** | **411.8** | |
 
-## Six ideas that would widen the checks
+## Nine ideas that would widen the checks
 
 None is in use; all wait for the owner. The points are what the files miss, so the most that an idea could bring, unless a draft is named.
 
@@ -65,6 +65,9 @@ None is in use; all wait for the owner. The points are what the files miss, so t
 - **Recipe L in a function that returns nothing and has several loops.** The check refuses a row that ends with a bare `return;` there, because it can't tell which loop is meant to end. Drafted: `CarDoorAnim.cpp` 8.64 to 9.53, 0.89 points. No other file is known.
 - **A test driver that takes the old and the new form of a call.** The driver calls these functions itself, so their arguments can't change today. It would come first, in a round of its own without game code. Reach: 10 files, 7.8 points.
 - **`const T &` and `T const &` as the same type, and a check that reads the class of an object.** Both only let the scripts read more code; neither changes what a step may do. Reach: part of the 11 files (8.8 points) under "The checks can't read the code"; not worked out file by file.
+- **Recipe V with a field of another object as a value,** such as `node.pos.x`. Today a value of the struct has to be a plain variable, a number or a call whose type the check knows; for a field it would have to find out the type of the field first, which is close to reading the class of an object. Met by lane lap1 in `PedCar.cpp`, 8.81 to 10 with it, 1.19 points. No other file has been looked for.
+- **Recipes V and R with a struct that has an `#if` inside.** The check takes the struct apart again to compare, and it reads one list of fields. With an `#if` it would have to do so once for each setting. Met by lane lap1 in `Frontend.cpp`, 5.8 to about 7 with it, about 1.2 points. No other file has been looked for.
+- **A small function in a split-off file that was rewritten from its first to its last line.** `splits.py` finds the place of a function in the original by the lines that are still the same. Where none is left, it says "no line of … is as it was in the original" and the step is refused. The check would have to go by the name of the function instead, or by the commits in between. Met in `CarDoorAnim.cpp` (8.64 now), the same file as above; with it, that draft for 0.89 points still needs the idea about bare `return;` too. No other file is known.
 
 ## The files
 
