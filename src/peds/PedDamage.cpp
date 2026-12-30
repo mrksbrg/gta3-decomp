@@ -120,12 +120,104 @@ LeaveOrDieInCar(CPed *ped, CEntity *damagedBy, eWeaponType method, Injury &injur
 #endif
 }
 
+struct PedBlow
+{
+	CEntity *damagedBy;
+	eWeaponType method;
+	ePedPieceTypes pedPiece;
+	uint8 direction;
+};
+
+static bool
+InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
+{
+	int random;
+
+	switch (blow.method) {
+		case WEAPONTYPE_UNARMED:
+			if (ped->bMeleeProof)
+				return false;
+
+			InjureByMelee(ped, blow.direction, injury);
+			break;
+		case WEAPONTYPE_BASEBALLBAT:
+			if (ped->bMeleeProof)
+				return false;
+
+			InjureByMelee(ped, blow.direction, injury);
+			break;
+		case WEAPONTYPE_COLT45:
+		case WEAPONTYPE_UZI:
+		case WEAPONTYPE_SHOTGUN:
+		case WEAPONTYPE_AK47:
+		case WEAPONTYPE_M16:
+		case WEAPONTYPE_SNIPERRIFLE:
+			if (ped->bBulletProof)
+				return false;
+
+			bool dontRemoveLimb;
+			DecideWhetherLimbStays(ped, blow.method, dontRemoveLimb);
+
+			if (dontRemoveLimb) {
+				FindAnimOfShot(blow.method, blow.direction, injury.dieAnim);
+
+				injury.willLinger = false;
+			} else {
+				InjureBodyPart(ped, blow.pedPiece, blow.direction, injury);
+			}
+			break;
+		case WEAPONTYPE_ROCKETLAUNCHER:
+		case WEAPONTYPE_GRENADE:
+		case WEAPONTYPE_EXPLOSION:
+			if (ped->bExplosionProof)
+				return false;
+
+			TearApart(ped, healthImpact, blow.direction, injury.willLinger);
+			// fall through
+		case WEAPONTYPE_MOLOTOV:
+			if (ped->bExplosionProof)
+				return false;
+
+			FindAnimOfHit(blow.direction, injury.dieAnim);
+			break;
+		case WEAPONTYPE_FLAMETHROWER:
+			if (ped->bFireProof)
+				return false;
+
+			injury.dieAnim = ANIM_STD_KO_FRONT;
+			break;
+		case WEAPONTYPE_RAMMEDBYCAR:
+		case WEAPONTYPE_RUNOVERBYCAR:
+			if (ped->bCollisionProof)
+				return false;
+
+			random = CGeneral::GetRandomNumber() & 3;
+			FindAnimOfCarHit(ped, blow.pedPiece, random, injury.dieAnim);
+			if (blow.damagedBy) {
+				FlyFromCar(blow.damagedBy, blow.method, injury.dieDelta, injury.dieSpeed);
+			}
+			break;
+		case WEAPONTYPE_DROWNING:
+			injury.dieAnim = ANIM_STD_DROWN;
+			break;
+		case WEAPONTYPE_FALL:
+			if (ped->bCollisionProof)
+				return false;
+
+			FindAnimOfHit(blow.direction, injury.dieAnim);
+			break;
+		default:
+			break;
+	}
+
+	return true;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
 	CPlayerPed *player = FindPlayerPed();
 	Injury injury = { 4.0f, 0.0f, ANIM_STD_KO_FRONT, false, false };
-	int random;
 
 	if (!AnnoysPlayer(this, player))
 		return false;
@@ -145,82 +237,8 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 	bool detectDieAnim = IsNotDownYet(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
 	if (detectDieAnim) {
-		switch (method) {
-			case WEAPONTYPE_UNARMED:
-				if (bMeleeProof)
-					return false;
-
-				InjureByMelee(this, direction, injury);
-				break;
-			case WEAPONTYPE_BASEBALLBAT:
-				if (bMeleeProof)
-					return false;
-
-				InjureByMelee(this, direction, injury);
-				break;
-			case WEAPONTYPE_COLT45:
-			case WEAPONTYPE_UZI:
-			case WEAPONTYPE_SHOTGUN:
-			case WEAPONTYPE_AK47:
-			case WEAPONTYPE_M16:
-			case WEAPONTYPE_SNIPERRIFLE:
-				if (bBulletProof)
-					return false;
-
-				bool dontRemoveLimb;
-				DecideWhetherLimbStays(this, method, dontRemoveLimb);
-
-				if (dontRemoveLimb) {
-					FindAnimOfShot(method, direction, injury.dieAnim);
-
-					injury.willLinger = false;
-				} else {
-					InjureBodyPart(this, pedPiece, direction, injury);
-				}
-				break;
-			case WEAPONTYPE_ROCKETLAUNCHER:
-			case WEAPONTYPE_GRENADE:
-			case WEAPONTYPE_EXPLOSION:
-				if (bExplosionProof)
-					return false;
-
-				TearApart(this, healthImpact, direction, injury.willLinger);
-				// fall through
-			case WEAPONTYPE_MOLOTOV:
-				if (bExplosionProof)
-					return false;
-
-				FindAnimOfHit(direction, injury.dieAnim);
-				break;
-			case WEAPONTYPE_FLAMETHROWER:
-				if (bFireProof)
-					return false;
-
-				injury.dieAnim = ANIM_STD_KO_FRONT;
-				break;
-			case WEAPONTYPE_RAMMEDBYCAR:
-			case WEAPONTYPE_RUNOVERBYCAR:
-				if (bCollisionProof)
-					return false;
-
-				random = CGeneral::GetRandomNumber() & 3;
-				FindAnimOfCarHit(this, pedPiece, random, injury.dieAnim);
-				if (damagedBy) {
-					FlyFromCar(damagedBy, method, injury.dieDelta, injury.dieSpeed);
-				}
-				break;
-			case WEAPONTYPE_DROWNING:
-				injury.dieAnim = ANIM_STD_DROWN;
-				break;
-			case WEAPONTYPE_FALL:
-				if (bCollisionProof)
-					return false;
-
-				FindAnimOfHit(direction, injury.dieAnim);
-				break;
-			default:
-				break;
-		}
+		if (!InjureUnlessProof(this, { damagedBy, method, pedPiece, direction }, healthImpact, injury))
+			return false;
 	}
 
 	ShieldWithArmour(this, player, method, healthImpact);
