@@ -1,5 +1,11 @@
 # Results of the checks of lane lap1
 
+**START HERE** (2026-12-30 16:03):
+
+1. **Merge `master` first** (abaff3231, pull request 51). It holds round 77 with your own last batch. Then take `tools/` from `campaign/win-01`.
+2. **Your files:** all that `backlog.csv` gives lane lap1, among them `Frontend.cpp`, `FrontendControllerBound.cpp`, `CollisionLineBox.cpp` and `PedDamage.cpp`; new are `CarInput.cpp` and `WeaponFire.cpp`. **Not yet:** `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `collision/TempColModels.cpp` and `objects/ParticleObjectAdd.cpp`. Lane win has steps in them that have not been played; you get them after that round.
+3. **The wider checks:** three are on, all for Recipe L (functions of another class in a table, several loops in one function, cases that run on into an empty `default`). The other six are **off** until a line here says that they are on. The check that `PedDamage.cpp` needs, Recipes V and R in a function with an `#if`, is **off** as well until a line here says so; it comes next.
+
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
 **THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.

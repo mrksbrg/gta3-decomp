@@ -245,10 +245,8 @@ MatchModelName(char *name, char **list)
 		if(strncmp(name, "LOD", 3) == 0){
 			if(!CGeneral::faststricmp(name+3, list[i]+3))
 				return true;
-		}else{
-			if(!CGeneral::faststricmp(name, list[i]))
-				return true;
-		}
+		}else if(!CGeneral::faststricmp(name, list[i]))
+			return true;
 	return false;
 }
 #endif
