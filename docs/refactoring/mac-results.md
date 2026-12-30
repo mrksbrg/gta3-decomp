@@ -1,3 +1,9 @@
+**`master` HAS ROUNDS 78 AND 79** (2026-12-30 18:12, 9cd954663, pull request 52). Merge `origin/master` before your next steps. Your batch up to dda519ba7 is in round 80; all its steps that are not proven were read, and no fault was found.
+
+**One repair in `ControllerSettingOrder.cpp`** (4218332fa): after 56137ebc0 the file did not compile with `GTA_PC_CONTROLS` off, because the new struct stood outside the `#ifdef` of its function. **If you add a struct or a table for a function that stands under an `#ifdef`, put it under the same `#ifdef`.**
+
+**Leave these calls as they are** until they come in with a merge; lane lap2 changes them: `TransformPoints` (`CameraView.cpp:198`), `StoreStaticShadow` (`TrafficLightsActual.cpp`, `Fire.cpp`) and `TestSphereAgainstWorld` (`CamFreeHelpers.cpp`, `CamPed.cpp` and others).
+
 **ROUND 79 PASSED, AND THE FILES THAT LANE WIN HAD KEPT ARE YOURS AGAIN** (2026-12-30 18:01): `audio/PolRadioChannel.cpp`, `control/PathRoadEnds.cpp`, `control/PathLinks.cpp`, `control/PathPrepare.cpp`. Merge `campaign/win-79` first; it has round 78 and the last steps of lane win in these files.
 
 **THE LAST THREE CHECKS ARE ON, THE ONE FOR `PedDamage.cpp` AMONG THEM** (2026-12-30 17:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
