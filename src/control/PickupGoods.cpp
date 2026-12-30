@@ -14,6 +14,24 @@ TakeAwayStar(CPlayerPed *player)
 	player->SetWantedLevel(level);
 }
 
+static bool
+TakeBonusOrBribe(int16 modelIndex, CPlayerPed *player)
+{
+	if (modelIndex == MI_PICKUP_BONUS) {
+		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
+		return true;
+	} else if (modelIndex == MI_PICKUP_BRIBE) {
+		TakeAwayStar(player);
+		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
+		return true;
+	} else if (modelIndex == MI_PICKUP_KILLFRENZY) {
+		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
+		return true;
+	}
+
+	return false;
+}
+
 bool
 CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
 {
@@ -39,17 +57,10 @@ CPickups::GivePlayerGoodiesWithPickUpMI(int16 modelIndex, int playerIndex)
 		player->m_fHealth = 100.0f;
 		DMAudio.PlayFrontEndSound(SOUND_PICKUP_HEALTH, 0);
 		return true;
-	} else if (modelIndex == MI_PICKUP_BONUS) {
-		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
-		return true;
-	} else if (modelIndex == MI_PICKUP_BRIBE) {
-		TakeAwayStar(player);
-		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
-		return true;
-	} else if (modelIndex == MI_PICKUP_KILLFRENZY) {
-		DMAudio.PlayFrontEndSound(SOUND_PICKUP_BONUS, 0);
+	} else if (TakeBonusOrBribe(modelIndex, player)) {
 		return true;
 	}
+
 	return false;
 }
 
