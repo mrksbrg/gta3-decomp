@@ -199,9 +199,8 @@ MoveRwObjectMemory(CBaseModelInfo *modelInfo, bool onlyone)
 	RwObject *rwobj = modelInfo->GetRwObject();
 	if(!rwobj)
 		return false;
-	if(RwObjectGetType(rwobj) == rpATOMIC)
-		if(MoveAtomicMemory((RpAtomic*)rwobj, onlyone))
-			return true;
+	if(RwObjectGetType(rwobj) == rpATOMIC && MoveAtomicMemory((RpAtomic*)rwobj, onlyone))
+		return true;
 	if(RwObjectGetType(rwobj) == rpCLUMP){
 		bool ret = false;
 		if(onlyone)
