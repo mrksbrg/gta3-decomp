@@ -672,3 +672,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CMenuManager::DrawFrontEndSaveZone,src/core/Frontend_PS2.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/Frontend_PS2.cpp:1592 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: not the same code in src/core/Frontend_PS2.cpp with PS2_MENU on: CMenuManager::DrawFrontEndSaveZone differs; nor by its text: IsOnPageWithBack returns `pActiveMenuPage == &MenuPageSaveZone_FormatCard
 		|| pActiveMenuPage == &MenuPageSaveZone_SaveSlots
 		|| pActiveMenuPage == &MenuPageSaveZone_SaveGame`, and that is not certainly of its type"
+2026-12-30,,S,CMenuManager::ProcessDPadLeftJustDown,src/core/FrontendPs2Input.cpp src/core/FrontendPs2Pages.cpp src/core/FrontendPs2Sounds.h,identical,19.44.35215,d06a7ceb3560,
