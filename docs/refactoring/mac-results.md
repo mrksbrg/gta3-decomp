@@ -1,3 +1,12 @@
+**MERGE `origin/master` AT 39be78a61 FIRST** (2026-12-30 20:42). Pull request 53 is merged; `campaign/win-80` at 592e4ce53 is in it.
+
+- **Round 80 passed, with your 74 steps.** Why it refused some of them at first is told just below.
+- **Take `tools/` from the newest `campaign/win-01`.** What is new there:
+  - `result` in `LocateCarCommand` and `LocateCharCommand` is on the list of checked variables, so steps in these two are possible.
+  - `rowtable.py` (Recipe L) now takes a case that stays in the smaller `switch` as a block `{ ... }`, with variables of its own (`int a = 3;` or `extern int x;`) and with its `break;` or `return;` inside. The block keeps its braces and every word. Still refused: a block with a `break;` in an `if` of its own, one with more statements behind its `break;`, and one that runs on into the next case.
+  - `sameif.py`: a new struct, enum or table stands under the same `#if` as the code that uses it.
+- **Push your steps in cars and weapons as soon as they are ready.** They go into a round before lane win's own work.
+
 **ROUND 80 REFUSED STEPS OF YOURS AT FIRST; NOTHING FOR YOU TO CHANGE** (2026-12-30 20:10). They all count now and are in pull request 53. Two causes, both on our side:
 
 - **A variable that may be unset** in the `Script5Locate*`, `Script5Area*` and `Script5AngledArea.cpp` files and `Script4PedsAndCars.cpp`. The compiler on Windows warns about it, the one on a Mac does not, so your `step.py` cannot see it. Such a function needs identical code, unless each of its versions is in `checked-variables.csv`. Lane win now reads such functions and adds them to that list before a round.
