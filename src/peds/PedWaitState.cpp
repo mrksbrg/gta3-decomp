@@ -254,6 +254,70 @@ TakeAnimIfNone(AnimationId &anim, AnimationId otherwise)
 		anim = otherwise;
 }
 
+static bool
+StartWaiting(CPed *ped, eWaitState state, AnimationId &waitAnim, void *time)
+{
+	switch (state) {
+		case WAITSTATE_TRAFFIC_LIGHTS:
+			StartWaitingForLights(ped);
+			break;
+		case WAITSTATE_CROSS_ROAD:
+			StartWaitingToCross(ped);
+			break;
+		case WAITSTATE_CROSS_ROAD_LOOK:
+			StartLookingAtRoad(ped, time);
+
+			break;
+		case WAITSTATE_LOOK_PED:
+		case WAITSTATE_LOOK_SHOP:
+		case WAITSTATE_LOOK_ACCIDENT:
+		case WAITSTATE_FACEOFF_GANG:
+			break;
+		case WAITSTATE_DOUBLEBACK:
+			StartDoublingBack(ped);
+			break;
+		case WAITSTATE_HITWALL:
+			StartWaitingAtWall(ped);
+			break;
+		case WAITSTATE_TURN180:
+			StartToTurnAround(ped);
+			break;
+		case WAITSTATE_SURPRISE:
+			StartSurprise(ped);
+			break;
+		case WAITSTATE_STUCK:
+			StartBeingStuck(ped);
+			break;
+		case WAITSTATE_LOOK_ABOUT:
+			StandStillWithAnim(ped, 5000, ANIM_STD_IDLE_HBHB);
+
+			break;
+		case WAITSTATE_PLAYANIM_COWER:
+			waitAnim = ANIM_STD_HANDSCOWER;
+		case WAITSTATE_PLAYANIM_HANDSUP:
+			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSUP);
+		case WAITSTATE_PLAYANIM_HANDSCOWER:
+			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSCOWER);
+			StartThreatenedAnim(ped, waitAnim, time);
+			break;
+		case WAITSTATE_PLAYANIM_DUCK:
+			waitAnim = ANIM_STD_DUCK_DOWN;
+		case WAITSTATE_PLAYANIM_TAXI:
+			TakeAnimIfNone(waitAnim, ANIM_STD_HAILTAXI);
+		case WAITSTATE_PLAYANIM_CHAT:
+			TakeAnimIfNone(waitAnim, ANIM_STD_CHAT);
+			StartWaitAnim(ped, waitAnim, time);
+			break;
+		case WAITSTATE_FINISH_FLEE:
+			StandStillWithAnim(ped, 2500, ANIM_STD_IDLE_TIRED);
+			break;
+		default:
+			EndWaitState(ped);
+			return false;
+	}
+	return true;
+}
+
 void
 CPed::SetWaitState(eWaitState state, void *time)
 {
@@ -264,64 +328,8 @@ CPed::SetWaitState(eWaitState state, void *time)
 	if (state != m_nWaitState)
 		FinishedWaitCB(nil, this);
 
-	switch (state) {
-		case WAITSTATE_TRAFFIC_LIGHTS:
-			StartWaitingForLights(this);
-			break;
-		case WAITSTATE_CROSS_ROAD:
-			StartWaitingToCross(this);
-			break;
-		case WAITSTATE_CROSS_ROAD_LOOK:
-			StartLookingAtRoad(this, time);
-
-			break;
-		case WAITSTATE_LOOK_PED:
-		case WAITSTATE_LOOK_SHOP:
-		case WAITSTATE_LOOK_ACCIDENT:
-		case WAITSTATE_FACEOFF_GANG:
-			break;
-		case WAITSTATE_DOUBLEBACK:
-			StartDoublingBack(this);
-			break;
-		case WAITSTATE_HITWALL:
-			StartWaitingAtWall(this);
-			break;
-		case WAITSTATE_TURN180:
-			StartToTurnAround(this);
-			break;
-		case WAITSTATE_SURPRISE:
-			StartSurprise(this);
-			break;
-		case WAITSTATE_STUCK:
-			StartBeingStuck(this);
-			break;
-		case WAITSTATE_LOOK_ABOUT:
-			StandStillWithAnim(this, 5000, ANIM_STD_IDLE_HBHB);
-
-			break;
-		case WAITSTATE_PLAYANIM_COWER:
-			waitAnim = ANIM_STD_HANDSCOWER;
-		case WAITSTATE_PLAYANIM_HANDSUP:
-			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSUP);
-		case WAITSTATE_PLAYANIM_HANDSCOWER:
-			TakeAnimIfNone(waitAnim, ANIM_STD_HANDSCOWER);
-			StartThreatenedAnim(this, waitAnim, time);
-			break;
-		case WAITSTATE_PLAYANIM_DUCK:
-			waitAnim = ANIM_STD_DUCK_DOWN;
-		case WAITSTATE_PLAYANIM_TAXI:
-			TakeAnimIfNone(waitAnim, ANIM_STD_HAILTAXI);
-		case WAITSTATE_PLAYANIM_CHAT:
-			TakeAnimIfNone(waitAnim, ANIM_STD_CHAT);
-			StartWaitAnim(this, waitAnim, time);
-			break;
-		case WAITSTATE_FINISH_FLEE:
-			StandStillWithAnim(this, 2500, ANIM_STD_IDLE_TIRED);
-			break;
-		default:
-			EndWaitState(this);
-			return;
-	}
+	if (!StartWaiting(this, state, waitAnim, time))
+		return;
 	m_nWaitState = state;
 }
 
