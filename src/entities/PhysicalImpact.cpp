@@ -31,6 +31,14 @@ PushPed(CPhysical *A, CVector &fA, bool ispedcontactB)
 	}
 }
 
+static void
+TouchObject(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
+{
+	TouchGlass(B, impulseA);
+	if(!A->bInfiniteMass)
+		A->ApplyMoveForce(colpoint.GetNormal() * (1.0f + A->m_fElasticity) * impulseA);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -58,9 +66,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					if(impulseA > Bobj->m_fUprootLimit){
 						BreakOrMove(A, B, colpoint, impulseA);
 					}else{
-						TouchGlass(B, impulseA);
-						if(!A->bInfiniteMass)
-							A->ApplyMoveForce(colpoint.GetNormal() * (1.0f + A->m_fElasticity) * impulseA);
+						TouchObject(A, B, colpoint, impulseA);
 						return true;
 					}
 				}else if(!B->bInfiniteMass)
