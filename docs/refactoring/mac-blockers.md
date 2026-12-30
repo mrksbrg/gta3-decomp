@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**30 December, 16:15: finished steps in files that went back to lane lap2.** Lane mac made these after dd2f3553f and before the files went back.
+Please leave the three files alone until they have been played; lane mac starts no new step in them:
+
+- `src/core/FileLoaderModels.cpp` (7f5b1b4fc, 9.84 to 10)
+- `src/core/FileLoaderObjectModels.cpp` (3999e2655, 9.84 to 10)
+- `src/renderer/FluffScrollBar.cpp` (c81ed3c33, 9.53 to 9.68)
+
 **30 December, 15:00: the script files, and what opens the rest of them.** Lane mac works through the script files and the files lent since 14:13.
 Four things would open more, largest gain first:
 
