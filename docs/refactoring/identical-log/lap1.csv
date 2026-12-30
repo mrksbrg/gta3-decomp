@@ -2405,3 +2405,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,L,FindSpriteOfPageBefore,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendBackground.cpp:527 is outside functions and no plain declaration: struct tSpriteOfPage
 2026-12-30,,L,FindSpriteOfThisPage,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendBackground.cpp: CMenuManager::DrawFrontEndNormal differs; CMenuManager::DrawFrontEndNormal is new
 2026-12-30,,D,CCollision::TestLineBox,src/collision/CollisionTestLineBox.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,P,CCarCtrl::PickNextNodeRandomly,src/control/CarCtrlPath.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeRandomly differs
