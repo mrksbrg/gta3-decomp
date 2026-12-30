@@ -123,6 +123,15 @@ CheckButtonForControls(const e_ControllerAction &action, eControllerType &typeTo
 		DisplayComboButtonErrMsg = true;
 }
 
+static void
+ClearKeysOfAction(const e_ControllerAction &action, const eControllerType &typeToSave, const bool &escPressed, const bool &invalidKey)
+{
+#ifdef FIX_BUGS
+	if(!escPressed && !invalidKey)
+#endif
+		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -141,10 +150,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 		CheckButtonForControls(action, typeToSave);
 	}
 
-#ifdef FIX_BUGS
-	if(!escPressed && !invalidKey)
-#endif
-		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
+	ClearKeysOfAction(action, typeToSave, escPressed, invalidKey);
 	if (!DisplayComboButtonErrMsg && !escPressed && !invalidKey) {
 		DeleteMatchingInitiators(typeOfControl, action);
 		SetKeyForAction(typeOfControl, action, typeToSave);
