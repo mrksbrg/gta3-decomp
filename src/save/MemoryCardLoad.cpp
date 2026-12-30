@@ -237,6 +237,16 @@ LoadPeopleAndPlaces(uint8 *&buf, uint32 &size)
 	ReadDataFromBlock(CPedType::Load);
 }
 
+static void
+ReloadTextIfLanguageChanged(int32 oldLang)
+{
+	if ( oldLang != CMenuManager::m_PrefsLanguage )
+	{
+		TheText.Unload();
+		TheText.Load();
+	}
+}
+
 int32
 CMemoryCard::LoadSavedGame(void)
 {
@@ -328,11 +338,7 @@ CMemoryCard::LoadSavedGame(void)
 	if ( nError != NO_ERR_SUCCESS )
 		return RES_FAILED;
 	
-	if ( oldLang != CMenuManager::m_PrefsLanguage )
-	{
-		TheText.Unload();
-		TheText.Load();
-	}
+	ReloadTextIfLanguageChanged(oldLang);
 	
 	JustLoadedDontFadeInYet = true;
 	StillToFadeOut = true;
