@@ -451,4 +451,4 @@ mac-449,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::Locat
 mac-450,src/control/Script5Locate.cpp,smell Complex Method,2026-12-30 17:32,5cebcc140d,9.35,5,2026-12-30 17:37,49c01ac756,10.0,kept
 mac-451,src/core/RadarSprites.cpp,"smell Deep, Nested Complexity",2026-12-30 17:43,1cd094f1d5,9.09,0,2026-12-30 17:43,cb2e052944,9.09,undone
 mac-452,src/control/Script5CollectiveLocate.cpp,function CRunningScript::LocateCollectiveCommand,2026-12-30 17:56,15b6032146,9.16,2,2026-12-30 17:58,2789514ff2,9.38,kept
-mac-453,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-30 18:02,366480017e,9.48,,,,,open
+mac-453,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-30 18:02,366480017e,9.48,0,2026-12-30 18:02,25bfae7b90,9.48,undone
