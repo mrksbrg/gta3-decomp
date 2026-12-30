@@ -539,4 +539,4 @@ mac-537,src/entities/PhysicalImpact.cpp,smell Large Method,2026-12-30 23:01,f9c0
 mac-538,src/entities/PhysicalImpact.cpp,smell Large Method,2026-12-30 23:08,17186df50e,8.06,2,2026-12-30 23:10,748ecf3304,8.1,kept
 mac-539,src/control/ScriptDebugCommands.cpp,smell Complex Method,2026-12-30 23:26,6281d41094,8.89,5,2026-12-30 23:33,837ba921d6,8.79,undone
 mac-540,src/control/ScriptDebugCommands.cpp,smell Complex Method,2026-12-30 23:35,24ec1ba852,8.89,2,2026-12-30 23:38,e2b336f390,8.99,kept
-mac-541,src/core/PadRead.cpp,smell Complex Method,2026-12-30 23:59,0877f2d6bd,8.14,,,,,open
+mac-541,src/core/PadRead.cpp,smell Complex Method,2026-12-30 23:59,0877f2d6bd,8.14,3,2026-12-31 00:01,1d449ab9cd,8.23,kept
