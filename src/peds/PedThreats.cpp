@@ -200,6 +200,12 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 }
 #endif
 
+static bool
+SeesLivingDriver(CPed *ped, CPed *driver, CVehicle *nearVeh)
+{
+	return driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver);
+}
+
 static void
 LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
 {
@@ -219,7 +225,7 @@ LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVect
 		if (!(threat.flags & fearFlags))
 			continue;
 
-		if (driver->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(nearVeh->pDriver)) {
+		if (SeesLivingDriver(ped, driver, nearVeh)) {
 			// FIX: Taken from VC
 #ifdef FIX_BUGS
 			float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
