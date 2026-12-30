@@ -243,11 +243,11 @@ SetSuspensionLength(CAutomobile *car, int wheel, const WheelLengths &lengths)
 }
 
 void
-PlaceWheelLine(CColLine &line, CVector &pos, const PlaceOfWheelLine &place)
+PlaceWheelLine(CColLine &line, CVector &pos, float upperLimit, float lineLength)
 {
-	pos.z += place.upperLimit;
+	pos.z += upperLimit;
 	line.p0 = pos;
-	pos.z -= place.lineLength;
+	pos.z -= lineLength;
 	line.p1 = pos;
 }
 
@@ -261,7 +261,7 @@ SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, co
 	for(i = 0; i < 4; i++){
 		wheelPositions[i] = GetWheelHeight(car, colModel, i);
 		mi->GetWheelPosn(i, pos);
-		PlaceWheelLine(colModel->lines[i], pos, { lengths.upperLimit, lengths.lineLength });
+		PlaceWheelLine(colModel->lines[i], pos, lengths.upperLimit, lengths.lineLength);
 		SetSuspensionLength(car, i, { lengths.springLength, lengths.lineLength });
 
 		KeepWheelAtHeight(car, colModel, i, wheelPositions[i]);
