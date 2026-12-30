@@ -32,15 +32,25 @@ WriteDigits(wchar *wNumStr, size_t outLen, wchar *&outstr)
 		*(outstr++) = wNumStr[j++];
 }
 
+// The numbers after the first one
+struct tNextNumbers
+{
+	int32 n2;
+	int32 n3;
+	int32 n4;
+	int32 n5;
+	int32 n6;
+};
+
 static void
-PrintNextNumber(char *numStr, int32 i, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6)
+PrintNextNumber(char *numStr, int32 i, const tNextNumbers &numbers)
 {
 	switch (i) {
-	case 1: sprintf(numStr, "%d", n2); break;
-	case 2: sprintf(numStr, "%d", n3); break;
-	case 3: sprintf(numStr, "%d", n4); break;
-	case 4: sprintf(numStr, "%d", n5); break;
-	case 5: sprintf(numStr, "%d", n6); break;
+	case 1: sprintf(numStr, "%d", numbers.n2); break;
+	case 2: sprintf(numStr, "%d", numbers.n3); break;
+	case 3: sprintf(numStr, "%d", numbers.n4); break;
+	case 4: sprintf(numStr, "%d", numbers.n5); break;
+	case 5: sprintf(numStr, "%d", numbers.n6); break;
 	}
 }
 
@@ -73,7 +83,7 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 			WriteDigits(wNumStr, outLen, outstr);
 
 			i++;
-			PrintNextNumber(numStr, i, n2, n3, n4, n5, n6);
+			PrintNextNumber(numStr, i, { n2, n3, n4, n5, n6 });
 			outLen = strlen(numStr);
 			AsciiToUnicode(numStr, wNumStr);
 		} else {
