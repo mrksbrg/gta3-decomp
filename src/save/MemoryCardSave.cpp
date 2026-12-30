@@ -241,6 +241,52 @@ SaveObjectsAndPaths(uint8 *&buf, uint32 &reserved, uint32 &size)
 	printf("Cranes Save Size %d, \n", size);
 }
 
+static void
+SavePeopleAndPlaces(uint8 *&buf, uint32 &reserved, uint32 &size)
+{
+	uint8 *presize;
+	uint8 *postsize;
+	
+	WriteSaveDataBlock(CPickups::Save);
+	printf("Pick Ups Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(gPhoneInfo.Save);
+	printf("Phones Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CRestart::SaveAllRestartPoints);
+	printf("RestartPoints Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CRadar::SaveAllRadarBlips);
+	printf("Radar Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CTheZones::SaveAllZones);
+	printf("Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CGangs::SaveAllGangData);
+	printf("Gangs Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CTheCarGenerators::SaveAllCarGenerators);
+	printf("Car Gens Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CParticleObject::SaveParticle);
+	printf("Particles Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(cAudioScriptObject::SaveAllAudioScriptObjects);
+	printf("Audio Script Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CWorld::Players[CWorld::PlayerInFocus].SavePlayerInfo);
+	printf("Player Info Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CStats::SaveStats);
+	printf("Stats Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CStreaming::MemoryCardSave);
+	printf("Streaming Save Size %d, \n", size);
+	
+	WriteSaveDataBlock(CPedType::Save);
+	printf("PedType Save Size %d, \n", size);
+}
+
 bool
 CMemoryCard::SaveGame(void)
 {
@@ -301,9 +347,6 @@ CMemoryCard::SaveGame(void)
 		return false;
 	}
 	
-	uint8 *presize;
-	uint8 *postsize;
-	
 	SaveScriptsAndPools(buf, reserved, size);
 	
 	DoClassSaveRoutine(file, work_buff, buf - work_buff);
@@ -326,44 +369,7 @@ CMemoryCard::SaveGame(void)
 	buf = work_buff;
 	reserved = 0;
 	
-	WriteSaveDataBlock(CPickups::Save);
-	printf("Pick Ups Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(gPhoneInfo.Save);
-	printf("Phones Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CRestart::SaveAllRestartPoints);
-	printf("RestartPoints Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CRadar::SaveAllRadarBlips);
-	printf("Radar Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CTheZones::SaveAllZones);
-	printf("Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CGangs::SaveAllGangData);
-	printf("Gangs Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CTheCarGenerators::SaveAllCarGenerators);
-	printf("Car Gens Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CParticleObject::SaveParticle);
-	printf("Particles Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(cAudioScriptObject::SaveAllAudioScriptObjects);
-	printf("Audio Script Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CWorld::Players[CWorld::PlayerInFocus].SavePlayerInfo);
-	printf("Player Info Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CStats::SaveStats);
-	printf("Stats Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CStreaming::MemoryCardSave);
-	printf("Streaming Save Size %d, \n", size);
-	
-	WriteSaveDataBlock(CPedType::Save);
-	printf("PedType Save Size %d, \n", size);
+	SavePeopleAndPlaces(buf, reserved, size);
 	
 	DoClassSaveRoutine(file, work_buff, buf - work_buff);
 	totalSize += buf - work_buff;
