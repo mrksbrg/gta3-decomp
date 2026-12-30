@@ -522,6 +522,23 @@ ClickOption(CMenuManager *menu, bool &optionSelected)
 }
 
 static void
+DragSliderDown(CMenuManager *menu)
+{
+	switch (menu->m_nHoverOption) {
+		case HOVEROPTION_DECREASE_BRIGHTNESS:
+		case HOVEROPTION_DECREASE_DRAWDIST:
+		case HOVEROPTION_DECREASE_MUSICVOLUME:
+		case HOVEROPTION_DECREASE_SFXVOLUME:
+		case HOVEROPTION_DECREASE_MOUSESENS:
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case HOVEROPTION_DECREASE_CFO_SLIDER:
+#endif
+			menu->CheckSliderMovement(-1);
+			break;
+	}
+}
+
+static void
 DragSlider(CMenuManager *menu)
 {
 	switch (menu->m_nHoverOption) {
@@ -535,15 +552,8 @@ DragSlider(CMenuManager *menu)
 #endif
 			menu->CheckSliderMovement(1);
 			break;
-		case HOVEROPTION_DECREASE_BRIGHTNESS:
-		case HOVEROPTION_DECREASE_DRAWDIST:
-		case HOVEROPTION_DECREASE_MUSICVOLUME:
-		case HOVEROPTION_DECREASE_SFXVOLUME:
-		case HOVEROPTION_DECREASE_MOUSESENS:
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		case HOVEROPTION_DECREASE_CFO_SLIDER:
-#endif
-			menu->CheckSliderMovement(-1);
+		default:
+			DragSliderDown(menu);
 			break;
 	}
 }
