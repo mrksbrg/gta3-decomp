@@ -1,3 +1,5 @@
+**LEAVE THESE CALLS AS THEY ARE until they come in with a merge from lane lap2** (2026-12-30 16:36): `CPager::AddMessageWithNumber` in `Script3.cpp` (line 77), `CMBlur::MotionBlurRender` in `CameraFade.cpp` (line 265), `CShadows::RenderIndicatorShadow` in `Script5Area.cpp` (lines 109 and 141). All else in these files is free.
+
 **`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
 
 **ONE STEP OF YOUR BATCH IS UNDONE: 8de33da29** (`PedFightStrike.cpp`, `FindHitColModel`). `CPed::FightStrike` reads `nearPed`, which may be unset, so every step in it needs identical code, and this one is not. The step itself was read and is right; it comes back only in a form that compiles to the same code. 2d90ff777 in the same function stays. Round 78 plays all the others, with your five steps up to fc3c4fc39.
