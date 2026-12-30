@@ -115,6 +115,14 @@ EndKeyBinding(CMenuManager *menu)
 #endif
 }
 
+static void
+CheckButtonForControls(const e_ControllerAction &action, eControllerType &typeToSave)
+{
+	typeToSave = JOYSTICK;
+	if (ControlsManager.GetIsActionAButtonCombo(action))
+		DisplayComboButtonErrMsg = true;
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -130,9 +138,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	} else if (typeOfControl == MOUSE) {
 		typeToSave = MOUSE;
 	} else if (typeOfControl == JOYSTICK) {
-		typeToSave = JOYSTICK;
-		if (ControlsManager.GetIsActionAButtonCombo(action))
-			DisplayComboButtonErrMsg = true;
+		CheckButtonForControls(action, typeToSave);
 	}
 
 #ifdef FIX_BUGS

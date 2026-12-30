@@ -2391,3 +2391,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp,refused,19.44.35230,d06a7ceb3560,src/weapons/ProjectileAdd.cpp:103 is outside functions and no plain declaration: struct RocketLaunch
 2026-12-30,,P,CheckKeyForControls,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::CheckCodesForControls differs; CMenuManager::CheckCodesForControls is gone
 2026-12-30,,D,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,E,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
