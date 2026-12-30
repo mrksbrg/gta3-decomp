@@ -507,4 +507,4 @@ mac-505,src/control/Script5LocateChar.cpp,smell Complex Method,2026-12-30 21:31,
 mac-506,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:39,dfa57c11bf,9.52,0,2026-12-30 21:39,f8b30cf4cb,9.52,undone
 mac-507,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 21:45,8d547a33eb,9.58,2,2026-12-30 21:46,fd631f7384,10.0,kept
 mac-508,src/core/Zones.cpp,smell Excess Number of Function Arguments,2026-12-30 21:49,3e0842bf0d,9.68,2,2026-12-30 21:51,2fd1fec3d6,9.68,undone
-mac-509,src/core/obrstr.cpp,smell Excess Number of Function Arguments,2026-12-30 21:51,945e028636,9.68,,,,,open
+mac-509,src/core/obrstr.cpp,smell Excess Number of Function Arguments,2026-12-30 21:51,945e028636,9.68,2,2026-12-30 21:53,1d6a2c850e,10.0,kept
