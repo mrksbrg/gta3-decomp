@@ -849,6 +849,14 @@ CanMoveUp(CMenuManager *menu, bool goUp)
 	return goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME);
 }
 
+#ifdef PS2_LIKE_MENU
+static bool
+HasMovedToHiddenBackButton(CMenuManager *menu, bool goUp, bool goDown)
+{
+	return (goUp || goDown) && IsOnHiddenBackButton(menu);
+}
+#endif
+
 static void
 MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
 {
@@ -859,7 +867,7 @@ MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
 
 	// Hide back button
 #ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && IsOnHiddenBackButton(menu))
+	if (HasMovedToHiddenBackButton(menu, goUp, goDown))
 		menu->m_nCurrOption = GetOptionAfterHiddenBackButton(menu, goUp);
 #endif
 }
