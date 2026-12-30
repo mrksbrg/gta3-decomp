@@ -843,11 +843,17 @@ IsNothingDone(bool goUp, bool goDown, bool optionSelected)
 	return !goDown && !goUp && !optionSelected;
 }
 
+static bool
+CanMoveUp(CMenuManager *menu, bool goUp)
+{
+	return goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME);
+}
+
 static void
 MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
 {
 	MoveDown(menu, goDown);
-	if (goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+	if (CanMoveUp(menu, goUp)) {
 		MoveUp(menu);
 	}
 
