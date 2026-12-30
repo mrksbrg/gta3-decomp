@@ -421,6 +421,16 @@ GetTextOfSwitch(bool isOn)
 	return TheText.Get(isOn ? "FEM_ON" : "FEM_OFF");
 }
 
+#ifdef ASPECT_RATIO_SCALE
+static void
+ShowAspectRatio(const char *name, char *asciiTemp, wchar *unicodeTemp, wchar *&rightText)
+{
+	sprintf(asciiTemp, name);
+	AsciiToUnicode(asciiTemp, unicodeTemp);
+	rightText = unicodeTemp;
+}
+#endif
+
 void
 CMenuManager::Draw()
 {
@@ -736,29 +746,19 @@ CMenuManager::Draw()
 					rightText = TheText.Get("FEM_AUT");
 					break;
 				case AR_4_3:
-					sprintf(asciiTemp, "4:3");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("4:3", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_5_4:
-					sprintf(asciiTemp, "5:4");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("5:4", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_16_10:
-					sprintf(asciiTemp, "16:10");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("16:10", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_16_9:
-					sprintf(asciiTemp, "16:9");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("16:9", asciiTemp, unicodeTemp, rightText);
 					break;
 				case AR_21_9:
-					sprintf(asciiTemp, "21:9");
-					AsciiToUnicode(asciiTemp, unicodeTemp);
-					rightText = unicodeTemp;
+					ShowAspectRatio("21:9", asciiTemp, unicodeTemp, rightText);
 					break;
 				}
 #endif
