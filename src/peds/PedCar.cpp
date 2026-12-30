@@ -380,6 +380,12 @@ IsTooBusyToLookAtCars(CPed *ped)
 	return !ped->IsPedInControl() && ped->m_nPedState != PED_DRIVING;
 }
 
+static bool
+IsGoodCarFound(int16 numVehicles, int bestPrice)
+{
+	return numVehicles > 0 && bestPrice > 40000;
+}
+
 void
 CPed::LookForSexyCars(void)
 {
@@ -402,7 +408,7 @@ CPed::LookForSexyCars(void)
 				bestPriceYet = veh->pHandling->nMonetaryValue;
 			}
 		}
-		if (lastVehicle > 0 && bestPriceYet > 40000)
+		if (IsGoodCarFound(lastVehicle, bestPriceYet))
 			SetLookFlag(vehicles[foundVehId], false);
 
 		m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
