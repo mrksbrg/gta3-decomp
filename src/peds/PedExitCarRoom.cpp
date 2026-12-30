@@ -73,62 +73,48 @@ StaysBesideSomeone(CPed *ped, bool trySideSeat, CPed *pedOnSideSeat, uint32 &opt
 	return false;
 }
 
-// The seat on the other side of a car, and the door that a ped takes to get out
-struct SeatBeside
+static bool
+MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
 {
-	bool isTaken;
-	CPed *pedOnIt;
-	uint32 doorNode;
-};
-
-static void
-FindSeatBeside(CVehicle *veh, SeatBeside &seat)
-{
-	switch (seat.doorNode) {
+	bool trySideSeat = false;
+	CPed *pedOnSideSeat = nil;
+	switch (optedDoorNode) {
 		case CAR_DOOR_RF:
 			if (IsDriverSeatTaken(veh)) {
-				seat.pedOnIt = veh->pDriver;
-				seat.isTaken = true;
+				pedOnSideSeat = veh->pDriver;
+				trySideSeat = true;
 			} else
-				seat.doorNode = CAR_DOOR_LF;
+				optedDoorNode = CAR_DOOR_LF;
 
 			break;
 		case CAR_DOOR_RR:
 			if (IsRearLeftSeatTaken(veh)) {
-				seat.pedOnIt = veh->pPassengers[1];
-				seat.isTaken = true;
+				pedOnSideSeat = veh->pPassengers[1];
+				trySideSeat = true;
 			} else
-				seat.doorNode = CAR_DOOR_LR;
+				optedDoorNode = CAR_DOOR_LR;
 
 			break;
 		case CAR_DOOR_LF:
 			if (IsFrontPassengerSeatTaken(veh)) {
-				seat.pedOnIt = veh->pPassengers[0];
-				seat.isTaken = true;
+				pedOnSideSeat = veh->pPassengers[0];
+				trySideSeat = true;
 			} else
-				seat.doorNode = CAR_DOOR_RF;
+				optedDoorNode = CAR_DOOR_RF;
 
 			break;
 		case CAR_DOOR_LR:
 			if (IsRearRightSeatTaken(veh)) {
-				seat.pedOnIt = (CPed*)veh->pPassengers[2];
-				seat.isTaken = true;
+				pedOnSideSeat = (CPed*)veh->pPassengers[2];
+				trySideSeat = true;
 			} else
-				seat.doorNode = CAR_DOOR_RR;
+				optedDoorNode = CAR_DOOR_RR;
 
 			break;
 		default:
 			break;
 	}
-}
-
-static bool
-MovesToOtherDoor(CPed *ped, CVehicle *veh, uint32 &optedDoorNode)
-{
-	SeatBeside seat = { false, nil, optedDoorNode };
-	FindSeatBeside(veh, seat);
-	optedDoorNode = seat.doorNode;
-	if (StaysBesideSomeone(ped, seat.isTaken, seat.pedOnIt, optedDoorNode))
+	if (StaysBesideSomeone(ped, trySideSeat, pedOnSideSeat, optedDoorNode))
 		return false;
 	return true;
 }
