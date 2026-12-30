@@ -33,102 +33,65 @@ IsFunctionKeyDown(RsKeyCodes keycode)
 	return false;
 }
 
+struct tKeyQuestion
+{
+	RsKeyCodes key;
+	bool (CPad::*isPressed)(void);
+};
+
+static const tKeyQuestion aKeyQuestions[] = {
+	{ rsESC, &CPad::GetEscape },
+	{ rsINS, &CPad::GetInsert },
+	{ rsDEL, &CPad::GetDelete },
+	{ rsHOME, &CPad::GetHome },
+	{ rsEND, &CPad::GetEnd },
+	{ rsPGUP, &CPad::GetPageUp },
+	{ rsPGDN, &CPad::GetPageDown },
+	{ rsUP, &CPad::GetUp },
+	{ rsDOWN, &CPad::GetDown },
+	{ rsLEFT, &CPad::GetLeft },
+	{ rsRIGHT, &CPad::GetRight },
+	{ rsSCROLL, &CPad::GetScrollLock },
+	{ rsPAUSE, &CPad::GetPause },
+	{ rsNUMLOCK, &CPad::GetNumLock },
+	{ rsDIVIDE, &CPad::GetDivide },
+	{ rsTIMES, &CPad::GetTimes },
+	{ rsMINUS, &CPad::GetMinus },
+	{ rsPLUS, &CPad::GetPlus },
+	{ rsPADENTER, &CPad::GetPadEnter },
+	{ rsPADDEL, &CPad::GetPadDel },
+	{ rsPADEND, &CPad::GetPad1 },
+	{ rsPADDOWN, &CPad::GetPad2 },
+	{ rsPADPGDN, &CPad::GetPad3 },
+	{ rsPADLEFT, &CPad::GetPad4 },
+	{ rsPAD5, &CPad::GetPad5 },
+	{ rsPADRIGHT, &CPad::GetPad6 },
+	{ rsPADHOME, &CPad::GetPad7 },
+	{ rsPADUP, &CPad::GetPad8 },
+	{ rsPADPGUP, &CPad::GetPad9 },
+	{ rsPADINS, &CPad::GetPad0 },
+	{ rsBACKSP, &CPad::GetBackspace },
+	{ rsTAB, &CPad::GetTab },
+	{ rsCAPSLK, &CPad::GetCapsLock },
+	{ rsENTER, &CPad::GetEnter },
+	{ rsLSHIFT, &CPad::GetLeftShift },
+	{ rsSHIFT, &CPad::GetShift },
+	{ rsRSHIFT, &CPad::GetRightShift },
+	{ rsLCTRL, &CPad::GetLeftCtrl },
+	{ rsRCTRL, &CPad::GetRightCtrl },
+	{ rsLALT, &CPad::GetLeftAlt },
+	{ rsRALT, &CPad::GetRightAlt },
+	{ rsLWIN, &CPad::GetLeftWin },
+	{ rsRWIN, &CPad::GetRightWin },
+	{ rsAPPS, &CPad::GetApps },
+};
+
 static bool
 IsSpecialKeyDown(RsKeyCodes keycode)
 {
-	switch (keycode)
-	{
-	case rsESC:
-		return CPad::GetPad(PAD1)->GetEscape();
-	case rsINS:
-		return CPad::GetPad(PAD1)->GetInsert();
-	case rsDEL:
-		return CPad::GetPad(PAD1)->GetDelete();
-	case rsHOME:
-		return CPad::GetPad(PAD1)->GetHome();
-	case rsEND:
-		return CPad::GetPad(PAD1)->GetEnd();
-	case rsPGUP:
-		return CPad::GetPad(PAD1)->GetPageUp();
-	case rsPGDN:
-		return CPad::GetPad(PAD1)->GetPageDown();
-	case rsUP:
-		return CPad::GetPad(PAD1)->GetUp();
-	case rsDOWN:
-		return CPad::GetPad(PAD1)->GetDown();
-	case rsLEFT:
-		return CPad::GetPad(PAD1)->GetLeft();
-	case rsRIGHT:
-		return CPad::GetPad(PAD1)->GetRight();
-	case rsSCROLL:
-		return CPad::GetPad(PAD1)->GetScrollLock();
-	case rsPAUSE:
-		return CPad::GetPad(PAD1)->GetPause();
-	case rsNUMLOCK:
-		return CPad::GetPad(PAD1)->GetNumLock();
-	case rsDIVIDE:
-		return CPad::GetPad(PAD1)->GetDivide();
-	case rsTIMES:
-		return CPad::GetPad(PAD1)->GetTimes();
-	case rsMINUS:
-		return CPad::GetPad(PAD1)->GetMinus();
-	case rsPLUS:
-		return CPad::GetPad(PAD1)->GetPlus();
-	case rsPADENTER:
-		return CPad::GetPad(PAD1)->GetPadEnter();
-	case rsPADDEL:
-		return CPad::GetPad(PAD1)->GetPadDel();
-	case rsPADEND:
-		return CPad::GetPad(PAD1)->GetPad1();
-	case rsPADDOWN:
-		return CPad::GetPad(PAD1)->GetPad2();
-	case rsPADPGDN:
-		return CPad::GetPad(PAD1)->GetPad3();
-	case rsPADLEFT:
-		return CPad::GetPad(PAD1)->GetPad4();
-	case rsPAD5:
-		return CPad::GetPad(PAD1)->GetPad5();
-	case rsPADRIGHT:
-		return CPad::GetPad(PAD1)->GetPad6();
-	case rsPADHOME:
-		return CPad::GetPad(PAD1)->GetPad7();
-	case rsPADUP:
-		return CPad::GetPad(PAD1)->GetPad8();
-	case rsPADPGUP:
-		return CPad::GetPad(PAD1)->GetPad9();
-	case rsPADINS:
-		return CPad::GetPad(PAD1)->GetPad0();
-	case rsBACKSP:
-		return CPad::GetPad(PAD1)->GetBackspace();
-	case rsTAB:
-		return CPad::GetPad(PAD1)->GetTab();
-	case rsCAPSLK:
-		return CPad::GetPad(PAD1)->GetCapsLock();
-	case rsENTER:
-		return CPad::GetPad(PAD1)->GetEnter();
-	case rsLSHIFT:
-		return CPad::GetPad(PAD1)->GetLeftShift();
-	case rsSHIFT:
-		return CPad::GetPad(PAD1)->GetShift();
-	case rsRSHIFT:
-		return CPad::GetPad(PAD1)->GetRightShift();
-	case rsLCTRL:
-		return CPad::GetPad(PAD1)->GetLeftCtrl();
-	case rsRCTRL:
-		return CPad::GetPad(PAD1)->GetRightCtrl();
-	case rsLALT:
-		return CPad::GetPad(PAD1)->GetLeftAlt();
-	case rsRALT:
-		return CPad::GetPad(PAD1)->GetRightAlt();
-	case rsLWIN:
-		return CPad::GetPad(PAD1)->GetLeftWin();
-	case rsRWIN:
-		return CPad::GetPad(PAD1)->GetRightWin();
-	case rsAPPS:
-		return CPad::GetPad(PAD1)->GetApps();
-	default: break;
-	}
-
+	for (const tKeyQuestion &row : aKeyQuestions)
+		if (row.key == keycode)
+			return (CPad::GetPad(PAD1)->*row.isPressed)();
 	return false;
 }
 
