@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**30 December, 17:40: `result` in two script functions.** The heights are checked now, thank you: ten files of `Script5` have come to 10 with that
+(seven `Script5Locate*` files, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea`). Two still need identical code, because `result` "may be
+read before it is set": `LocateCarCommand` (`Script5LocateCarOnly.cpp`)
+and `LocateCharCommand` (`Script5LocateChar.cpp`). It is always set there. `decided` starts as false; the one
+place that makes it true sets `result` in the same block, and everywhere else `if (!decided)` begins with `result = false`. Entries for `result` in
+`checked-variables.csv` would open `Script5LocateCarOnly` 9.45 to 10 and `Script5LocateChar` 9.29 to 10, all as drafted here today.
+
 **30 December, 16:20: nine rows of `backlog.csv` stop `backlog.with_splits()`.** The rows of `sampman_milesChannels.cpp` and the eight other
 files split from `sampman_miles.cpp` (new since 7a46baf14) have the file name as their task, not a number such as `G190a`. `with_splits()` then finds no
 parent and stops with `StopIteration`. It only shows on a branch that has the nine files, so not on campaign/win-01 itself. They need `G190a` to `G190i`
