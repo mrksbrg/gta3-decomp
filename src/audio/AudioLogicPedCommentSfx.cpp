@@ -111,6 +111,24 @@ static const tVoiceForModels aVoicesForModels[] = {
 	{ MI_SHOPPER3, &cAudioManager::GetShopperFemaleTalkSfx },
 };
 
+static uint32
+GetOtherTalkSfx(cAudioManager *manager, CPed *ped, uint16 sound)
+{
+	for (const tVoiceForModels &variant : aVoicesForModels)
+		if (variant.model == ped->GetModelIndex())
+			return (manager->*variant.getSfx)(sound, ped->GetModelIndex());
+
+	switch (ped->GetModelIndex()) {
+	case MI_SPECIAL01:
+	case MI_SPECIAL02:
+	case MI_SPECIAL03:
+	case MI_SPECIAL04:
+		return manager->GetSpecialCharacterTalkSfx(ped->GetModelIndex(), sound);
+	default:
+		return manager->GetGenericMaleTalkSfx(sound);
+	}
+}
+
 int32
 cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 {
@@ -121,17 +139,5 @@ cAudioManager::GetPedCommentSfx(CPed *ped, uint16 sound)
 		if (voice.model == ped->GetModelIndex())
 			return (this->*voice.getSfx)(sound);
 
-	for (const tVoiceForModels &variant : aVoicesForModels)
-		if (variant.model == ped->GetModelIndex())
-			return (this->*variant.getSfx)(sound, ped->GetModelIndex());
-
-	switch (ped->GetModelIndex()) {
-	case MI_SPECIAL01:
-	case MI_SPECIAL02:
-	case MI_SPECIAL03:
-	case MI_SPECIAL04:
-		return GetSpecialCharacterTalkSfx(ped->GetModelIndex(), sound);
-	default:
-		return GetGenericMaleTalkSfx(sound);
-	}
+	return GetOtherTalkSfx(this, ped, sound);
 }
