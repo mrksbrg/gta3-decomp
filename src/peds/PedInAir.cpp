@@ -136,6 +136,18 @@ GetFlyDirection(CPed *ped, float obstacleForFlyingZ, float obstacleForFlyingOthe
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static void
+LandAt(CPed *ped, const CVector &landingPoint)
+{
+	ped->GetMatrix().SetTranslateOnly(landingPoint);
+	ped->GetMatrix().GetPosition().z += FEET_OFFSET;
+	ped->GetMatrix().UpdateRW();
+	ped->SetLanding();
+	ped->bIsStanding = true;
+}
+#endif
+
 static void
 BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 {
@@ -175,11 +187,7 @@ BounceOffBuilding(CPed *ped, CVector &forceDir, CEntity *&foundEnt)
 	int16 flyDir = GetFlyDirection(ped, obstacleForFlyingZ, obstacleForFlyingOtherDirZ);
 
 	if (flyDir > 0 && !ped->bSomeVCflag1) {
-		ped->GetMatrix().SetTranslateOnly((flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
-		ped->GetMatrix().GetPosition().z += FEET_OFFSET;
-		ped->GetMatrix().UpdateRW();
-		ped->SetLanding();
-		ped->bIsStanding = true;
+		LandAt(ped, (flyDir == 2 ? obstacleForFlyingOtherDir.point : obstacleForFlying.point));
 	}
 #endif
 	if (obstacleForFlyingZ < obstacleForFlyingOtherDirZ) {
