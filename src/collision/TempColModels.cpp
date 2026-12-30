@@ -180,6 +180,27 @@ SetDoorSpheres(void)
 	}
 }
 
+static void
+SetWheelSpheres(void)
+{
+	int i;
+
+	s_aWheelSpheres[0].radius = 0.35f;
+	s_aWheelSpheres[1].radius = 0.35f;
+
+	s_aWheelSpheres[0].center = CVector(-0.3f, 0.0f, 0.0f);
+	s_aWheelSpheres[1].center = CVector(0.3f, 0.0f, 0.0f);
+
+#ifdef FIX_BUGS
+	for (i = 0; i < ARRAY_SIZE(s_aWheelSpheres); i++) {
+#else
+	for (i = 0; i < ARRAY_SIZE(s_aBootSpheres); i++) {
+#endif
+		s_aWheelSpheres[i].surface = SURFACE_WHEELBASE;
+		s_aWheelSpheres[i].piece = 0;
+	}
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -275,20 +296,7 @@ CTempColModels::Initialise(void)
 
 	// Wheel Spheres
 
-	s_aWheelSpheres[0].radius = 0.35f;
-	s_aWheelSpheres[1].radius = 0.35f;
-
-	s_aWheelSpheres[0].center = CVector(-0.3f, 0.0f, 0.0f);
-	s_aWheelSpheres[1].center = CVector(0.3f, 0.0f, 0.0f);
-
-#ifdef FIX_BUGS
-	for (i = 0; i < ARRAY_SIZE(s_aWheelSpheres); i++) {
-#else
-	for (i = 0; i < ARRAY_SIZE(s_aBootSpheres); i++) {
-#endif
-		s_aWheelSpheres[i].surface = SURFACE_WHEELBASE;
-		s_aWheelSpheres[i].piece = 0;
-	}
+	SetWheelSpheres();
 
 	ms_colModelWheel1.boundingSphere.Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
 	ms_colModelWheel1.boundingBox.Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
