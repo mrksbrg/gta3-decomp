@@ -2732,6 +2732,24 @@ PlaySoundOfPage(CMenuManager *menu)
 	}
 }
 
+static void
+OpenPreviousPage(CMenuManager *menu)
+{
+	if ( !bMemoryCardSpecialZone && !menu->m_bInSaveZone )
+	{
+		if ( menu->m_nChangePageTimer == 0 )
+		{
+			if ( --menu->m_newPage < PAGE_FIRST ) menu->m_newPage = PAGE_LAST;
+
+			menu->m_nPageLeftTimer   = CTimer::GetTimeInMillisecondsPauseMode() + 300;
+			menu->m_nPageRightTimer  = 0;
+			menu->m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
+			menu->field_18 = menu->m_newPage;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessDPadLeftJustDown(void)
 {
@@ -2750,19 +2768,7 @@ CMenuManager::ProcessDPadLeftJustDown(void)
 		{
 			case PAGESTATE_NORMAL:
 			{
-				if ( !bMemoryCardSpecialZone && !m_bInSaveZone )
-				{
-					if ( m_nChangePageTimer == 0 )
-					{
-						if ( --m_newPage < PAGE_FIRST ) m_newPage = PAGE_LAST;
-
-						m_nPageLeftTimer   = CTimer::GetTimeInMillisecondsPauseMode() + 300;
-						m_nPageRightTimer  = 0;
-						m_nChangePageTimer = CTimer::GetTimeInMillisecondsPauseMode() + 250;
-						field_18 = m_newPage;
-						DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-					}
-				}
+				OpenPreviousPage(this);
 
 				break;
 			}
