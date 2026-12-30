@@ -5,27 +5,29 @@
 #include "Wanted.h"
 #include "DMAudio.h"
 #include "World.h"
+#include "ValueTable.h"
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
+static const ValueRow<eEventType, eCrimeType> CrimesForEvents[] = {
+	{ EVENT_ASSAULT, CRIME_HIT_PED },
+	{ EVENT_RUN_REDLIGHT, CRIME_RUN_REDLIGHT },
+	{ EVENT_ASSAULT_POLICE, CRIME_HIT_COP },
+	{ EVENT_GUNSHOT, CRIME_POSSESSION_GUN },
+	{ EVENT_STEAL_CAR, CRIME_STEAL_CAR },
+	{ EVENT_HIT_AND_RUN, CRIME_RUNOVER_PED },
+	{ EVENT_HIT_AND_RUN_COP, CRIME_RUNOVER_COP },
+	{ EVENT_SHOOT_PED, CRIME_SHOOT_PED },
+	{ EVENT_SHOOT_COP, CRIME_SHOOT_COP },
+	{ EVENT_PED_SET_ON_FIRE, CRIME_PED_BURNED },
+	{ EVENT_COP_SET_ON_FIRE, CRIME_COP_BURNED },
+	{ EVENT_CAR_SET_ON_FIRE, CRIME_VEHICLE_BURNED },
+};
+
 eCrimeType
 EventTypeToCrimeType(eEventType event)
 {
 	eCrimeType crime;
-	switch (event) {
-	case EVENT_ASSAULT: crime = CRIME_HIT_PED; break;
-	case EVENT_RUN_REDLIGHT: crime = CRIME_RUN_REDLIGHT; break;
-	case EVENT_ASSAULT_POLICE: crime = CRIME_HIT_COP; break;
-	case EVENT_GUNSHOT: crime = CRIME_POSSESSION_GUN; break;
-	case EVENT_STEAL_CAR: crime = CRIME_STEAL_CAR; break;
-	case EVENT_HIT_AND_RUN: crime = CRIME_RUNOVER_PED; break;
-	case EVENT_HIT_AND_RUN_COP: crime = CRIME_RUNOVER_COP; break;
-	case EVENT_SHOOT_PED: crime = CRIME_SHOOT_PED; break;
-	case EVENT_SHOOT_COP: crime = CRIME_SHOOT_COP; break;
-	case EVENT_PED_SET_ON_FIRE: crime = CRIME_PED_BURNED; break;
-	case EVENT_COP_SET_ON_FIRE: crime = CRIME_COP_BURNED; break;
-	case EVENT_CAR_SET_ON_FIRE: crime = CRIME_VEHICLE_BURNED; break;
-	default: crime = CRIME_NONE; break;
-	}
+	crime = FindValue<eEventType, eCrimeType>(CrimesForEvents, event, CRIME_NONE);
 	return crime;
 }
 #endif
