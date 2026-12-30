@@ -292,6 +292,21 @@ AddWheelWater(CColPoint *colpoint, const RwRGBA &waterCol)
 	return 1;
 }
 
+static void
+AddWheelDirt(CAutomobile *car, CColPoint *colpoint, const RwRGBA &dirtCol)
+{
+	int i;
+	CVector dir;
+
+	dir.x = -0.05f*car->m_vecMoveSpeed.x;
+	dir.y = -0.05f*car->m_vecMoveSpeed.y;
+	for(i = 0; i < 4; i++){
+		dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
+		CParticle::AddParticle(PARTICLE_WHEEL_DIRT, colpoint->point, dir, nil,
+			CGeneral::GetRandomNumberInRange(0.02f, 0.06f), dirtCol);
+	}
+}
+
 int32
 CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 {
@@ -316,22 +331,10 @@ CAutomobile::AddWheelDirtAndWater(CColPoint *colpoint, uint32 belowEffectSpeed)
 		}
 		return 0;
 	case SURFACE_GRAVEL:
-		dir.x = -0.05f*m_vecMoveSpeed.x;
-		dir.y = -0.05f*m_vecMoveSpeed.y;
-		for(i = 0; i < 4; i++){
-			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, colpoint->point, dir, nil,
-				CGeneral::GetRandomNumberInRange(0.02f, 0.06f), gravelCol);
-		}
+		AddWheelDirt(this, colpoint, gravelCol);
 		return 1;
 	case SURFACE_MUD_DRY:
-		dir.x = -0.05f*m_vecMoveSpeed.x;
-		dir.y = -0.05f*m_vecMoveSpeed.y;
-		for(i = 0; i < 4; i++){
-			dir.z = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
-			CParticle::AddParticle(PARTICLE_WHEEL_DIRT, colpoint->point, dir, nil,
-				CGeneral::GetRandomNumberInRange(0.02f, 0.06f), mudCol);
-		}
+		AddWheelDirt(this, colpoint, mudCol);
 		return 0;
 	default:
 		return AddWheelWater(colpoint, waterCol);
