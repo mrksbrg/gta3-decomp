@@ -11,3 +11,4 @@ src/save/MemoryCardFiles.cpp,src/save/MemoryCard.cpp,e038432af9
 src/save/MemoryCardSave.cpp,src/save/MemoryCard.cpp,14426c1554
 src/save/MemoryCardFolders.cpp,src/save/MemoryCard.cpp,f83266c017
 src/save/MemoryCardSlots.cpp,src/save/MemoryCard.cpp,78df84b718
+src/core/FrontendPs2TabTexts.cpp,src/core/FrontendPs2Draw.cpp,28017f83e5
