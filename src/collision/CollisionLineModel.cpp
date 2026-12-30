@@ -46,6 +46,19 @@ ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point,
 }
 #endif
 
+#ifdef VU_COLLISION
+static CColTriangle*
+UnpackTriangle(CColModel &model, int i, VuTriangle &vutri)
+{
+	CColTriangle *tri = &model.triangles[i];
+	model.vertices[tri->a].Unpack(vutri.v0);
+	model.vertices[tri->b].Unpack(vutri.v1);
+	model.vertices[tri->c].Unpack(vutri.v2);
+	model.trianglePlanes[i].Unpack(vutri.plane);
+	return tri;
+}
+#endif
+
 bool
 CCollision::ProcessLineOfSight(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -84,11 +97,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	for(i = 0; i < model.numTriangles; i++){
 		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
+		CColTriangle *tri = UnpackTriangle(model, i, vutri);
 
 		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
 		lasttri = tri;
@@ -103,11 +112,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	for(; i < model.numTriangles; i++){
 		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
+		CColTriangle *tri = UnpackTriangle(model, i, vutri);
 
 		if(GetVUresult(pnt, normal, dist))
 			if(dist < coldist){
