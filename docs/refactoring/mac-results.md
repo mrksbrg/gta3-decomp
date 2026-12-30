@@ -1,5 +1,7 @@
 **`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
 
+**ONE STEP OF YOUR BATCH IS UNDONE: 8de33da29** (`PedFightStrike.cpp`, `FindHitColModel`). `CPed::FightStrike` reads `nearPed`, which may be unset, so every step in it needs identical code, and this one is not. The step itself was read and is right; it comes back only in a form that compiles to the same code. 2d90ff777 in the same function stays. Round 78 plays all the others, with your five steps up to fc3c4fc39.
+
 **YOUR FOUR PROPOSALS OF 15:00** (2026-12-30 16:15):
 1. **`Z`, `dZ`, `infZ`, `supZ`: yes.** All 18 functions were read: `b3D` is set once for every command and never changes, the heights are set where it is true, and every place that reads them asks for `b3D` first. 26 entries for 17 functions are in `checked-variables.csv` with the commit that brings this line; take the file. They hold while the lines that name a height stay as they are in dd2f3553f. A step may give a new function a height only where the old code read it in every case; to hand it on by value where it is unset stays refused. `CollectiveInAreaCheckCommand` has no entry: the tools can't cut this function out of `Script5Collective.cpp`.
 2. **Recipe L with pointers to members, for `SetNamedKey`:** still to be looked at.
