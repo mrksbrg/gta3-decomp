@@ -42,7 +42,7 @@ FitHydraulics(CAutomobile *car, CColModel *specialColModel, const tHydraulicsSta
 		PlaceWheelLine(specialColModel->lines[i], pos, { set.normalUpperLimit, normalLineLength });
 		SetSuspensionLength(car, i, { set.normalSpringLength, normalLineLength });
 
-		KeepWheelAtHeight(car, specialColModel, i, wheelPositions[i]);
+		KeepWheelAtHeight(car, specialColModel, { i, wheelPositions[i] });
 	}
 	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 
@@ -73,7 +73,7 @@ SetExtendedHeight(CAutomobile *car, const tExtendedHeight &set, bool &setPrevRat
 		PlaceWheelLine(set.specialColModel->lines[i], pos, { set.extendedUpperLimit, set.extendedLineLength });
 		SetSuspensionLength(car, i, { set.extendedSpringLength, set.extendedLineLength });
 
-		KeepWheelAtHeight(car, set.specialColModel, i, wheelPositions[i]);
+		KeepWheelAtHeight(car, set.specialColModel, { i, wheelPositions[i] });
 
 		setPrevRatio = true;
 		car->m_aWheelPosition[i] -= 0.05f;

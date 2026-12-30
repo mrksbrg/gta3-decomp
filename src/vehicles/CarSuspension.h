@@ -37,11 +37,17 @@ struct PlaceOfWheelLine
 	float lineLength;
 };
 
+struct WheelAtHeight
+{
+	int wheel;
+	float height;
+};
+
 void CreakWhenMoved(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio);
 float GetWheelHeight(CAutomobile *car, CColModel *colModel, int wheel);
 void GrowForLowWheels(CColModel *colModel, float minz);
 void KeepSpringRatios(CAutomobile *car);
-void KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, int wheel, float height);
+void KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, const WheelAtHeight &kept);
 void LowerSuspensionLimits(float &upperLimit, float &lowerLimit);
 void LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta);
 void PlaceWheelLine(CColLine &line, CVector &pos, const PlaceOfWheelLine &place);

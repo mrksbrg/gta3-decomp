@@ -10,12 +10,12 @@
 #define HYDRAULIC_LOWER_EXT (0.14f)
 
 void
-KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, int wheel, float height)
+KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, const WheelAtHeight &kept)
 {
-	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
-		car->m_aSuspensionSpringRatio[wheel] = (colModel->lines[wheel].p0.z - height)/car->m_aSuspensionLineLength[wheel];
-		if(car->m_aSuspensionSpringRatio[wheel] > 1.0f)
-			car->m_aSuspensionSpringRatio[wheel] = 1.0f;
+	if(car->m_aSuspensionSpringRatio[kept.wheel] < 1.0f){
+		car->m_aSuspensionSpringRatio[kept.wheel] = (colModel->lines[kept.wheel].p0.z - kept.height)/car->m_aSuspensionLineLength[kept.wheel];
+		if(car->m_aSuspensionSpringRatio[kept.wheel] > 1.0f)
+			car->m_aSuspensionSpringRatio[kept.wheel] = 1.0f;
 	}
 }
 
@@ -230,7 +230,7 @@ static void
 HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, const WheelBefore &before)
 {
 	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
-		KeepWheelAtHeight(car, colModel, wheel, before.height);
+		KeepWheelAtHeight(car, colModel, { wheel, before.height });
 		car->m_aWheelPosition[wheel] -= (before.oldZ - colModel->lines[wheel].p1.z)*0.3f;
 	}
 }
@@ -264,7 +264,7 @@ SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, co
 		PlaceWheelLine(colModel->lines[i], pos, { lengths.upperLimit, lengths.lineLength });
 		SetSuspensionLength(car, i, { lengths.springLength, lengths.lineLength });
 
-		KeepWheelAtHeight(car, colModel, i, wheelPositions[i]);
+		KeepWheelAtHeight(car, colModel, { i, wheelPositions[i] });
 	}
 }
 
@@ -342,6 +342,6 @@ LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
 		SetSuspensionLength(car, i, { springLength, lineLength });
 
-		KeepWheelAtHeight(car, range.colModel, i, wheelPositions[i]);
+		KeepWheelAtHeight(car, range.colModel, { i, wheelPositions[i] });
 	}
 }
