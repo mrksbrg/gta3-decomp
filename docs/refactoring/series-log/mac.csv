@@ -520,4 +520,4 @@ mac-518,src/control/PathSearchNodes.cpp,smell Excess Number of Function Argument
 mac-519,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 22:13,59bf48166d,9.55,0,2026-12-30 22:13,d976b7a07c,9.55,undone
 mac-520,src/core/ControllerTextKeyboard.cpp,smell Excess Number of Function Arguments,2026-12-30 22:14,b243d99c5a,9.55,0,2026-12-30 22:14,089d6bd64f,9.55,undone
 mac-521,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-30 22:14,56a8e5d5ea,9.53,0,2026-12-30 22:15,694973e2bb,9.53,undone
-mac-522,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:19,57cce63ffd,9.68,,,,,open
+mac-522,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:19,57cce63ffd,9.68,0,2026-12-30 22:19,47c0b7f265,9.68,undone
