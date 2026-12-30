@@ -201,16 +201,23 @@ DeleteProjectile(int i)
 	delete CProjectileInfo::ms_apProjectile[i];
 }
 
-static bool
-IsBetween(float value, float min, float max)
+struct ValueInRange
 {
-	return value >= min && value <= max;
+	float value;
+	float min;
+	float max;
+};
+
+static bool
+IsBetween(const ValueInRange &checked)
+{
+	return checked.value >= checked.min && checked.value <= checked.max;
 }
 
 static bool
 IsInsideArea(const CVector &pos, const ProjectileArea &area)
 {
-	return IsBetween(pos.x, area.x1, area.x2) && IsBetween(pos.y, area.y1, area.y2) && IsBetween(pos.z, area.z1, area.z2);
+	return IsBetween({ pos.x, area.x1, area.x2 }) && IsBetween({ pos.y, area.y1, area.y2 }) && IsBetween({ pos.z, area.z1, area.z2 });
 }
 
 static void
