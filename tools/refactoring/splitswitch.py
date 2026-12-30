@@ -264,6 +264,11 @@ def as_old(t, pointer, member, own):
     return out
 
 
+def is_const_type(t, i):
+    """Is this word the type in `const CVector &x`, and not the variable in `float * const x`?"""
+    return t[i - 1] == "const" and t[i - 2:i - 1] not in (["*"], ["&"]) and i + 1 < len(t) and re.match(r"([A-Za-z_]\w*|&|\*|::|<)$", t[i + 1]) is not None
+
+
 def without_class(t, own_class, member, own, old):
     """The tokens of a helper, with `CCarCtrl::Steer(...)` as a member function of CCarCtrl writes it: `Steer(...)`. Without an object
     that compiles only for a static member. A name that the old function itself writes with the class stays as it is, and so
@@ -312,7 +317,7 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
     else:
         kind = kind[:-1]
     # words in front of the switch that could be variables this tool did not see
-    unseen = {before[i] for i in range(1, len(before)) if re.match(r"[A-Za-z_]\w*$", before[i]) and re.match(r"([A-Za-z_]\w*|\*|&|>)$", before[i - 1]) and before[i - 1] not in NO_TYPE and before[i - 1] not in ("*", "&")}
+    unseen = {before[i] for i in range(1, len(before)) if re.match(r"[A-Za-z_]\w*$", before[i]) and re.match(r"([A-Za-z_]\w*|\*|&|>)$", before[i - 1]) and before[i - 1] not in NO_TYPE and before[i - 1] not in ("*", "&") and not is_const_type(before, i)}
     unseen -= set(kinds)
 
     total, went, left, pointer_before = [], 0, dict(texts), None
