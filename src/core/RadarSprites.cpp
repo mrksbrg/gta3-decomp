@@ -53,35 +53,34 @@ ChooseByBrightness(bool bright, uint32 brightColour, uint32 darkColour)
 		return darkColour;
 }
 
+struct tTraceColour
+{
+	uint32 color;
+	uint32 brightColour;
+	uint32 darkColour;
+};
+
+static const tTraceColour aTraceColours[] = {
+	{ RADAR_TRACE_RED, 0x712B49FF, 0x7F0000FF },
+	{ RADAR_TRACE_GREEN, 0x5FA06AFF, 0x007F00FF },
+	{ RADAR_TRACE_LIGHT_BLUE, 0x80A7F3FF, 0x00007FFF },
+	{ RADAR_TRACE_GRAY, 0xE1E1E1FF, 0x7F7F7FFF },
+	{ RADAR_TRACE_YELLOW, 0xFFFF00FF, 0x7F7F00FF },
+	{ RADAR_TRACE_MAGENTA, 0xFF00FFFF, 0x7F007FFF },
+	{ RADAR_TRACE_CYAN, 0x00FFFFFF, 0x007F7FFF },
+};
+
 uint32 CRadar::GetRadarTraceColour(uint32 color, bool bright)
 {
 	uint32 c;
-	switch (color) {
-	case RADAR_TRACE_RED:
-		c = ChooseByBrightness(bright, 0x712B49FF, 0x7F0000FF);
-		break;
-	case RADAR_TRACE_GREEN:
-		c = ChooseByBrightness(bright, 0x5FA06AFF, 0x007F00FF);
-		break;
-	case RADAR_TRACE_LIGHT_BLUE:
-		c = ChooseByBrightness(bright, 0x80A7F3FF, 0x00007FFF);
-		break;
-	case RADAR_TRACE_GRAY:
-		c = ChooseByBrightness(bright, 0xE1E1E1FF, 0x7F7F7FFF);
-		break;
-	case RADAR_TRACE_YELLOW:
-		c = ChooseByBrightness(bright, 0xFFFF00FF, 0x7F7F00FF);
-		break;
-	case RADAR_TRACE_MAGENTA:
-		c = ChooseByBrightness(bright, 0xFF00FFFF, 0x7F007FFF);
-		break;
-	case RADAR_TRACE_CYAN:
-		c = ChooseByBrightness(bright, 0x00FFFFFF, 0x007F7FFF);
-		break;
-	default:
-		c = color;
-		break;
-	};
+
+	for(const tTraceColour &trace : aTraceColours)
+		if(trace.color == color) {
+			c = ChooseByBrightness(bright, trace.brightColour, trace.darkColour);
+			return c;
+		}
+
+	c = color;
 	return c;
 }
 

@@ -28,6 +28,12 @@ TurnIntoMissionCar(CVehicle* pVehicle)
 	--CCarCtrl::NumRandomCars;
 }
 
+static bool
+IsNoCivilian(ePedType pedtype)
+{
+	return pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE;
+}
+
 int8 CRunningScript::CreateRandomChar()
 {
 	CollectParameters(&m_nIp, 3);
@@ -36,7 +42,7 @@ int8 CRunningScript::CreateRandomChar()
 	int mi;
 	ePedType pedtype = PEDTYPE_COP;
 	int attempt = 0;
-	while (pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5) {
+	while (IsNoCivilian(pedtype) && attempt < 5) {
 		mi = CPopulation::ChooseCivilianOccupation(zoneinfo.pedGroup);
 		if (CModelInfo::GetModelInfo(mi)->GetRwObject())
 			pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;

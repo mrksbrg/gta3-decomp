@@ -15,6 +15,7 @@ import csv
 import difflib
 import functools
 import glob
+import itertools
 import io
 import os
 import re
@@ -35,7 +36,7 @@ PENDING = {}  # the split step.py is checking, before its commit
 SHARED = []  # the variables that lose `static` in the split that split_problem() saw last
 CALLED = []  # and the functions
 DECLARED = []  # the functions that a new line in one of its .cpp files declares
-NEW_LINES = False  # may there be such a line? Off until the owner has decided
+NEW_LINES = True  # may there be such a line? The owner allowed it on 30 December 2026
 
 
 class Unmatched(RuntimeError):
@@ -133,9 +134,36 @@ def check_known(rel, base_commit, tip=None):
         raise Unmatched("%s is new and not in %s: nothing is known about its functions" % (rel, REL))
 
 
+REWRITTEN = True  # may no line of a function be as it was, if its commits show where it comes from? The owner allowed it on 30 December 2026
+
+
+def stripped(text):
+    return [l.strip() for l in text.replace("\r\n", "\n").split("\n")]
+
+
+def was_known(rel, name, source, seen=()):
+    """Did an earlier version of this function, here or in the file that this one was split off from, still have a line of the original?
+    Each step in between was checked by itself, so then it is that function, written anew. Its lines stay without a place there."""
+    row = load().get(rel)
+    if not REWRITTEN or not row or rel in seen:
+        return False
+
+    def inside(text):  # the lines behind its first bracket: its head alone shows nothing
+        return {l for f in functions(text or "") if f.name == name for l in stripped(f.text.partition("{")[2]) if len(l) > 3 and re.search(r"\w", l)}
+    texts = [guard.git("show", "%s:%s" % (c, rel)) for c in (guard.git("log", "--format=%H", "HEAD", "--", rel) or "").split()]
+    theirs, mine = inside(source), list(itertools.takewhile(bool, map(inside, texts)))  # without a break since it came
+    if any(theirs & x for x in mine):
+        return True
+    before = inside(guard.git("show", "%s:%s" % (row["before"], row["original"])))
+    if not mine or not mine[-1] & before:  # it did not come here with the split
+        return False
+    # rewritten before the split: under its name, in the original itself, it is that function
+    return bool(theirs & before) or bool(theirs) and row["original"] not in load() or was_known(row["original"], name, source, seen + (rel,))
+
+
 def mapping(rel, before, source):
     """{line of `before`: line of `source`}, function by function, for a split-off file."""
-    lines = lambda t: [l.strip() for l in t.replace("\r\n", "\n").split("\n")]  # noqa: E731
+    lines = stripped
     by_name = collections.defaultdict(list)
     for f in functions(source):
         by_name[f.name].append((f.start, lines(f.text)))
@@ -146,7 +174,10 @@ def mapping(rel, before, source):
             m = difflib.SequenceMatcher(None, theirs, mine, autojunk=False)
             found = {f.start + b + k: start + a + k for a, b, n in m.get_matching_blocks() for k in range(n)}
             best = max(best, found, key=len)
-        if f.name in by_name and not any(len(mine[n - f.start].strip()) > 3 for n in best):
+        # its head shows nothing: `void` stands in many. A function without a line that says something has nothing else, though
+        head = next((k for k, l in enumerate(mine) if "{" in l), 0)
+        telling = {k for k, l in enumerate(mine) if len(l) > 3 and re.search(r"\w", l) and (k > head or k == head and l.index("{") < len(l) - 1)}
+        if f.name in by_name and not any(n - f.start in telling or not telling and len(mine[n - f.start]) > 3 for n in best) and not was_known(rel, f.name, source):
             raise Unmatched("%s: no line of %s is as it was in the original" % (rel, f.name))
         out.update(best)
     return out
@@ -327,6 +358,25 @@ def copied_constants(old, parts, classes=class_text):
     return names, None
 
 
+def other_condition(old, parts):
+    """A declaration that stands under other #if conditions than in the original, or that has other #if lines in it, or None"""
+    was, plain = collections.defaultdict(set), set()
+    without = lambda text: bare(re.sub(r"(?m)^[ \t]*#.*$", "", text))  # noqa: E731
+    for i in items(old):
+        if i.kind in ("type", "other"):
+            was[bare(i.text)].add(i.cond)
+            plain.add(without(i.text))
+    for p in parts:
+        for i in items(p):
+            if CONSTANT.match(squeeze(i.text)):
+                continue  # looked at by itself: a copy that is missing somewhere does not compile
+            if i.kind in ("type", "other") and "{" in i.text and bare(i.text) not in was and without(i.text) in plain:
+                return "%s has other #if lines in it than in the original" % squeeze(i.text)[:60]
+            if i.kind in ("type", "other") and i.cond not in was.get(bare(i.text), {i.cond}):
+                return "%s is inside other #if conditions: %s, was %s" % (squeeze(i.text)[:60], " and ".join(i.cond) or "none", " and ".join(min(was[bare(i.text)])) or "none")
+    return None
+
+
 def pure_move(old, parts, classes=class_text):
     """What is wrong with splitting the text `old` into `parts`, or None."""
     key = lambda text: collections.Counter((f.name, f.text, c) for f, c in conditions(text))  # noqa: E731
@@ -354,6 +404,9 @@ def pure_move(old, parts, classes=class_text):
             return "a line outside the functions is there twice, and its pointer is not constant: " + line
         if not harmless or (line[0] != "#" and not line.startswith("extern") and line not in a and line not in "{}};"):
             return "a line outside the functions is %s: %s" % ("there twice, so there would be two of it" if line in a else "new", line)
+    problem = other_condition(old, parts)
+    if problem:
+        return problem
     problem = copied_constants(old, parts, classes)[1] or next(filter(None, (read_too_early(p, classes) for p in parts)), None)
     return problem and "a constant with a constructor cannot be split like this: " + problem
 

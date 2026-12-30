@@ -1,5 +1,28 @@
 # What stops the lowest files of lane mac
 
+**30 December, 18:00: lane mac has no safe step left in its files, apart from what waits below.** All 90 files below 10 were reviewed again with the tools of 9cdb16837.
+Three things would open more, largest gain first:
+
+1. **`result` in `LocateCarCommand` and `LocateCharCommand`**, see the next entry: 9.45 and 9.29 to 10.
+2. **Recipe L, three kinds of cases** that `rowtable.py` refuses with "a case runs on into the next one", although none does. They stay in the smaller switch
+   behind the loop, so only their words have to stay the same:
+   - a call, a `return` and a `break` nobody reaches, in braces: the function keys in `GetTextOfSpecialKey` (`ControllerTextKeyboard.cpp`, 9.05 to 9.25);
+   - `if (...) return false;` in front of a value and a `break`: `USERTRACK` in `FindStationName` (`RadioDisplay.cpp`, 9.58 to 9.84);
+   - a block with an `extern` line and an `if` that returns, under an `#ifdef`: `RADIO_OFF` in the same function.
+3. **`CreateWaypointTexture` in `RadarSprites.cpp`** (9.38 to 10): undone again, because of its line under `#ifdef RW_GL3`. It stays out unless Windows can compare that setting.
+
+**30 December, 17:40: `result` in two script functions.** The heights are checked now, thank you: ten files of `Script5` have come to 10 with that
+(seven `Script5Locate*` files, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea`). Two still need identical code, because `result` "may be
+read before it is set": `LocateCarCommand` (`Script5LocateCarOnly.cpp`)
+and `LocateCharCommand` (`Script5LocateChar.cpp`). It is always set there. `decided` starts as false; the one
+place that makes it true sets `result` in the same block, and everywhere else `if (!decided)` begins with `result = false`. Entries for `result` in
+`checked-variables.csv` would open `Script5LocateCarOnly` 9.45 to 10 and `Script5LocateChar` 9.29 to 10, all as drafted here today.
+
+**30 December, 16:20: nine rows of `backlog.csv` stop `backlog.with_splits()`.** The rows of `sampman_milesChannels.cpp` and the eight other
+files split from `sampman_miles.cpp` (new since 7a46baf14) have the file name as their task, not a number such as `G190a`. `with_splits()` then finds no
+parent and stops with `StopIteration`. It only shows on a branch that has the nine files, so not on campaign/win-01 itself. They need `G190a` to `G190i`
+and a number in the column `loc` too, which is empty: with the numbers alone it stops one step later (`ValueError`).
+
 **30 December, 16:15: finished steps in files that went back to lane lap2.** Lane mac made these after dd2f3553f and before the files went back.
 Please leave the three files alone until they have been played; lane mac starts no new step in them:
 

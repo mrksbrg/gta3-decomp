@@ -47,12 +47,60 @@ DecidePlayerCarByVehicle(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 	}
 }
 
+static void
+ReadHeightAndDebug(bool b3D, float &dZ, bool &debug)
+{
+	if (b3D) {
+		dZ = *(float*)&ScriptParams[4];
+		debug = ScriptParams[5];
+	}
+	else {
+		debug = ScriptParams[4];
+	}
+}
+
+struct LocateRectangle
+{
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static bool
+IsWithinRectangle(const CVector &pos, const LocateRectangle &area)
+{
+	return area.X - area.dX <= pos.x &&
+		area.X + area.dX >= pos.x &&
+		area.Y - area.dY <= pos.y &&
+		area.Y + area.dY >= pos.y;
+}
+
+static void
+JudgeIfInArea(bool in_area, int32 command, CPlayerInfo *pPlayerInfo, bool &result)
+{
+	if (in_area)
+		DecidePlayerCarByVehicle(command, pPlayerInfo, result);
+}
+
+static float
+GetHeightToHighlight(bool b3D, const float &Z)
+{
+	return b3D ? Z : MAP_Z_LOW_LIMIT;
+}
+
+static int16
+GetNumberOfParameters(bool b3D)
+{
+	return b3D ? 6 : 5;
+}
+
 void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocatePlayerCarCommand(command);
-	CollectParameters(pIp, b3D ? 6 : 5);
+	CollectParameters(pIp, GetNumberOfParameters(b3D));
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	CVehicle* pTarget = CPools::GetVehiclePool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
@@ -62,35 +110,21 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 	Z = pTarget->GetPosition().z;
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
-	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
-		debug = ScriptParams[5];
-	}
-	else {
-		debug = ScriptParams[4];
-	}
+	ReadHeightAndDebug(b3D, dZ, debug);
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinRectangle(pos, { X, Y, dX, dY }) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinRectangle(pos, { X, Y, dX, dY });
 	}
-	if (in_area) {
-		DecidePlayerCarByVehicle(command, pPlayerInfo, result);
-	}
+	JudgeIfInArea(in_area, command, pPlayerInfo, result);
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)

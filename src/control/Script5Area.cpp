@@ -28,6 +28,22 @@ IsWithinArea2D(const CVector &pos, const CVector2D &inf, const CVector2D &sup)
 		sup.y >= pos.y;
 }
 
+static void
+SwapHeightsIfReversed(float &infZ, float &supZ)
+{
+	if (infZ > supZ) {
+		infZ = *(float*)&ScriptParams[6];
+		supZ = *(float*)&ScriptParams[3];
+	}
+}
+
+static bool
+IsWithinHeight(const CVector &pos, const float &infZ, const float &supZ)
+{
+	return infZ <= pos.z &&
+		supZ >= pos.z;
+}
+
 void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -45,10 +61,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		supX = *(float*)&ScriptParams[4];
 		supY = *(float*)&ScriptParams[5];
 		supZ = *(float*)&ScriptParams[6];
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
-		}
+		SwapHeightsIfReversed(infZ, supZ);
 		debug = ScriptParams[7];
 	}
 	else {
@@ -63,8 +76,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		bool in_area;
 		if (b3D) {
 			in_area = IsWithinArea2D(pos, CVector2D(infX, infY), CVector2D(supX, supY)) &&
-				infZ <= pos.z &&
-				supZ >= pos.z;
+				IsWithinHeight(pos, infZ, supZ);
 		}
 		else {
 			in_area = IsWithinArea2D(pos, CVector2D(infX, infY), CVector2D(supX, supY));
@@ -106,7 +118,7 @@ void CTheScripts::HighlightImportantArea(uint32 id, const CAreaCorners &corners,
 	center.x = (infX + supX) / 2;
 	center.y = (infY + supY) / 2;
 	center.z = (z <= MAP_Z_LOW_LIMIT) ? CWorld::FindGroundZForCoord(center.x, center.y) : z;
-	CShadows::RenderIndicatorShadow(id, 2, gpGoalTex, &center, supX - center.x, 0.0f, 0.0f, center.y - supY, 0);
+	CShadows::RenderIndicatorShadow(id, &center, { 2, gpGoalTex, supX - center.x, 0.0f, 0.0f, center.y - supY, 0 });
 }
 
 void CTheScripts::HighlightImportantAngledArea(uint32 id, const CAngledAreaCorners &corners, float z)
@@ -138,5 +150,5 @@ void CTheScripts::HighlightImportantAngledArea(uint32 id, const CAngledAreaCorne
 	center.x = (infX + supX) / 2;
 	center.y = (infY + supY) / 2;
 	center.z = (z <= MAP_Z_LOW_LIMIT) ? CWorld::FindGroundZForCoord(center.x, center.y) : z;
-	CShadows::RenderIndicatorShadow(id, 2, gpGoalTex, &center, supX - center.x, 0.0f, 0.0f, center.y - supY, 0);
+	CShadows::RenderIndicatorShadow(id, &center, { 2, gpGoalTex, supX - center.x, 0.0f, 0.0f, center.y - supY, 0 });
 }

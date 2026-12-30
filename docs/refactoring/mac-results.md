@@ -1,4 +1,90 @@
+**NEW FILES FOR YOU: ALL OF `src/vehicles`, `src/weapons`, `src/objects` AND `src/control/CarCtrl*`** (2026-12-30 18:25), with everything that is split from them; `backlog.csv` says so. Lane lap1 lends them; it has no step in any of them. **Not yours:** `CarDoorAnim.cpp` and what is split from it, `src/collision`, `src/peds`, `Frontend*` and the menus.
+
+1. Merge `origin/master` (9cd954663) first; the scores below are from there.
+2. Take `tools/` from `campaign/win-01`. The checks that are new since these files were last tried may take what was refused before: V and R with an `#if` inside or with a field of another object, L with several loops, F, and moved returns.
+3. **Leave these calls as they are** until they come in with a merge: `StoreStaticShadow`; `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered` and `SetVertices` are free again.
+4. Lane lap1 adds one declaration to `Automobile.h` for `CarDoorAnim.cpp`. If that gives a conflict, keep both lines.
+5. A step in `CWeapon::FireInstantHit` (`target`) and in `CCarGenerator::DoInternalProcessing` (`pCar`) needs identical code, so leave these two alone.
+
+| File | Score | What holds it back | Ideas, and what was tried |
+|---|---|---|---|
+| `weapons/WeaponInstantHit.cpp` | 8.05 | bumpy `FireInstantHit` 6, complex `FireInstantHit` 25, large `FireInstantHit` 218, arguments | Tried before: steps on `FireInstantHit`; its variable `target` may be read before it is set: steps there need identical code. The known bug there stays |
+| `vehicles/CarBuoyancy.cpp` | 8.25 | bumpy `ProcessBuoyancy` 3, nested `ProcessBuoyancy` 6, whole file complex, complex | Tried before: steps on `ProcessBuoyancy` |
+| `vehicles/CarPreRender.cpp` | 8.76 | bumpy `PreRender` 4, bumpy `SmokeFromExhaust` 3, whole file complex, complex `PreRender` 25, complex `ShowSiren` 13 | New idea, scored on paper only, 8.76 to 8.99: X in `ShowSirenOrSign`, the taxi cases in a switch of their own. Refused before: the rain on the roof. Tried before: six extractions, two more on 30 December |
+| `objects/ObjectDamage.cpp` | 8.91 | bumpy `ObjectDamage` 3, complex `ObjectDamage` 21, condition `ObjectDamage`, large `ObjectDamage` | Tried before: steps on `ObjectDamage` |
+| `vehicles/CarBodywork.cpp` | 9.10 | complex `DamageHitPiece` 22, plain numbers | Tables make the score fall here. Tried before: a table for the four doors and a switch of its own for the wings. New idea, only scored: X for the four wings, then `impulse` and `impulseMult` in one struct in seven functions, 9 steps, 9.10 to 9.17; 29 of 55 arguments are plain numbers |
+| `vehicles/Transmission.cpp` | 9.16 | bumpy `CalculateDriveAcceleration` 3, complex `CalculateDriveAcceleration` 14, arguments `CalculateDriveAcceleration` | E makes the score fall here. Tried before: steps on `CalculateDriveAcceleration` |
+| `weapons/BulletSniper.cpp` | 9.16 | bumpy `TestForSniperBullet` 3, complex `TestForSniperBullet` 14, arguments `TestForSniperBullet` 6 | Tried before: steps on `TestForSniperBullet` |
+| `weapons/ExplosionAdd.cpp` | 9.22 | complex `AddExplosion` 14, large `AddExplosion` 86, arguments `AddExplosion` 5 | Tried before: steps on `AddExplosion` |
+| `vehicles/CarInput.cpp` | 9.36 |  | its code that is never compiled stays; the owner has not approved taking it out |
+| `vehicles/Cranes.cpp` | 9.38 | arguments `ActivateCrane` 12, plain numbers | Tried before: 28 of 42 arguments are plain numbers |
+| `vehicles/VehiclePhysics.cpp` | 9.38 | arguments `ProcessWheel` 12, arguments `ProcessBikeWheel` 13, plain numbers | Tried before: 29 of 60 arguments are plain numbers |
+| `weapons/WeaponFire.cpp` | 9.39 |  | Tried before: three extractions, without gain |
+| `control/CarCtrlSteerMission.cpp` | 9.44 | complex `SteerAICarWithPhysics_OnlyMission` 20 | New idea, scored on paper only, 9.44 to 10, `SteerAICarWithPhysics_OnlyMission`: L for the seven path missions; X for the three against another car; X for the three against the player and the two "straight to a point". Tried before: splitting the switch (X), by three groups of cases |
+| `vehicles/VehicleInflictDamage.cpp` | 9.44 | complex `IsProofAgainst` 23 | New idea, scored on paper only, 9.44 to 10: L in `IsProofAgainstBullets` (eight weapons), then G in `IsProofAgainst`. Tried before: steps on `IsProofAgainst` |
+| `control/CarCtrlSpawnClasses.cpp` | 9.47 | complex `SetUpCarOfClass` 19 | New idea, scored on paper only, 9.47 to 10: L in `SetUpCarOfClass`, 16 classes that call `SetUpCruisingCar`; COPS stays in the switch. Tried before: steps on `SetUpCarOfClass` |
+| `control/CarCtrlSpawn.cpp` | 9.52 |  | lane win's last two steps are in |
+| `vehicles/CarGenProcess.cpp` | 9.53 | bumpy `DoInternalProcessing` 3, complex `DoInternalProcessing` 11 | Tried before: `DoInternalProcessing` has a variable (`pCar`) that may be read before it is set: steps there need identical code |
+| `vehicles/CarHeadlights.cpp` | 9.53 | bumpy `ShowHeadLightsFromAhead` 3, complex `ShowHeadLightsFromAhead` 9 | New idea, scored on paper only, 9.53 to 9.84: V in `ShowHeadLightsFromAhead`, a struct {intensity, size, angle}; it touches no shadow call. Tried before: merging the pairs left/right |
+| `vehicles/CarHydraulics.cpp` | 9.53 | bumpy `HydraulicControl` 6, complex `HydraulicControl` 14, large `HydraulicControl` 93 | Tried before: one extraction |
+| `weapons/ProjectileAdd.cpp` | 9.57 | complex `AddProjectile` 10, large `AddProjectile` 77 | Tried before: steps on `AddProjectile` |
+| `weapons/WeaponInfo.cpp` | 9.58 | large `LoadWeaponData` 75 | Tried before: steps on `LoadWeaponData` |
+| `control/CarCtrlSteerPhysics.cpp` | 9.66 | complex `SteerAICarWithPhysics` 12 | New idea, scored on paper only, 9.66 to 10: L in `SteerAICarWithPhysics`, a table {action, swerve, function} for the five TEMPACT handbrake and turn actions; then E, that loop as a function that returns bool. Tried before: steps on `SteerAICarWithPhysics` |
+| `weapons/ExplosionUpdate.cpp` | 9.66 | complex `DoEffectsOfType` 12 | Tried before: splitting the switch (X) |
+| `control/CarCtrlChooseModel.cpp` | 9.68 | complex `ChooseCarModel` 9 | Tried before: steps on `ChooseCarModel` |
+| `control/CarCtrlPath.cpp` | 9.68 | condition `PickNextNodeRandomly` | Tried before: steps on `PickNextNodeRandomly` |
+| `control/CarCtrlSteerPedals.cpp` | 9.68 | plain numbers | Tried before: 11 of 16 arguments are plain numbers |
+| `control/CarCtrlWeaveAngle.cpp` | 9.68 | plain numbers | Tried before: 22 of 37 arguments are plain numbers |
+| `objects/ParticleObjectAdd.cpp` | 9.68 |  | nothing yet |
+| `vehicles/Boat.cpp` | 9.68 | arguments `SprayParticles` 5 | Tried before: steps on `SprayParticles` |
+| `vehicles/CarGen.cpp` | 9.68 | arguments `Setup` 12, arguments `CreateCarGenerator` 12 | nothing yet |
+| `vehicles/CarRender.cpp` | 9.68 | complex `AddWheelDirtAndWater` 10 | Tried before: two extractions |
+| `vehicles/CarSuspension.cpp` | 9.68 | plain numbers | Tried before: 32 of 72 arguments are plain numbers |
+| `vehicles/CraneMove.cpp` | 9.68 | plain numbers | Tried before: 21 of 27 arguments are plain numbers |
+| `vehicles/HandlingMgr.cpp` | 9.68 | whole file complex, complex `SetHandlingField` 34 | Tried before: steps on `SetHandlingField` |
+| `vehicles/HeliUpdate.cpp` | 9.68 | plain numbers | Tried before: 11 of 21 arguments are plain numbers |
+| `weapons/ProjectileInfo.cpp` | 9.68 | plain numbers | Tried before: 13 of 27 arguments are plain numbers |
+| `weapons/Weapon.cpp` | 9.68 | arguments `ProcessLineOfSight` 13 | nothing yet |
+| `weapons/WeaponImpact.cpp` | 9.68 | arguments `DoBulletImpact` 6 | Tried before: steps on `DoBulletImpact` |
+| `weapons/WeaponMelee.cpp` | 9.68 | complex `FireMelee` 10 | Tried before: steps on `FireMelee` |
+| `weapons/WeaponProjectile.cpp` | 9.68 | arguments `Find3rdPersonCamTargetVectorFromCachedVectors` 7 | nothing yet |
+| `weapons/WeaponSpread.cpp` | 9.68 | arguments `Find3rdPersonCamTargetVectorFromCachedVectors` 7, arguments `AimUpOrDown` 5, arguments `SpreadShot` | Tried before: steps on the long argument lists |
+| `vehicles/CarLights.cpp` | 9.84 | bumpy `ShowTailLightsFromBehind` 4, complex `ShowTailLightsFromBehind` 10 | V makes the score fall here. Tried before: merging the pairs left/right |
+
+**`master` HAS ROUNDS 78 AND 79** (2026-12-30 18:12, 9cd954663, pull request 52). Merge `origin/master` before your next steps. Your batch up to dda519ba7 is in round 80; all its steps that are not proven were read, and no fault was found.
+
+**One repair in `ControllerSettingOrder.cpp`** (4218332fa): after 56137ebc0 the file did not compile with `GTA_PC_CONTROLS` off, because the new struct stood outside the `#ifdef` of its function. **If you add a struct or a table for a function that stands under an `#ifdef`, put it under the same `#ifdef`.**
+
+**Leave these calls as they are** until they come in with a merge; lane lap2 changes them: `TransformPoints` (`CameraView.cpp:198`), `StoreStaticShadow` (`TrafficLightsActual.cpp`, `Fire.cpp`) and `TestSphereAgainstWorld` (`CamFreeHelpers.cpp`, `CamPed.cpp` and others).
+
+**ROUND 79 PASSED, AND THE FILES THAT LANE WIN HAD KEPT ARE YOURS AGAIN** (2026-12-30 18:01): `audio/PolRadioChannel.cpp`, `control/PathRoadEnds.cpp`, `control/PathLinks.cpp`, `control/PathPrepare.cpp`. Merge `campaign/win-79` first; it has round 78 and the last steps of lane win in these files.
+
+**THE LAST THREE CHECKS ARE ON, THE ONE FOR `PedDamage.cpp` AMONG THEM** (2026-12-30 17:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **Recipes V and R in a function with an `#if`** no longer ask `samewords.py`. A draft for `PedDamage.cpp`: Recipe R, the five results of `CPed::InflictDamage` (`dieDelta`, `dieSpeed`, `dieAnim`, `headShot`, `willLinger`) in a struct, 6.59 to about 9.1.
+- **A moved `return` in a helper with variables of its own:** in your lane, with `--trial return`.
+- **Recipe F, a constant table in front of its function,** for every lane. `ParticleInitialise.cpp` (lane lap2) goes from 9.51 to 10 with it.
+- **Recipe L** reads three more things: `};` behind a switch, cases in braces, and the address of a field in a row. `GetRadarTraceColour` (`RadarSprites.cpp`) and `SetNamedKey` (`events.cpp`, 7.97 to 8.97: a table for 44 keys, the function keys stay in a small switch behind the loop) are accepted with it.
+
+Every `tools/` test passes (891 of 891).
+
+**LEAVE THESE CALLS AS THEY ARE until they come in with a merge from lane lap2** (2026-12-30 17:06): `CShadows::StoreShadowToBeRendered` in `Script2Long.cpp`, `CamDebug.cpp` and `CamDebugView.cpp`; `CSprite2d::SetVertices` in `RadarMap.cpp`; `CShadows::RenderIndicatorShadow` in `Script5Area.cpp` (lines 109 and 141); and `AddPermanentShadow` in `PopulationManage.cpp`. All else in these files is free. **Free again:** `CPager::AddMessageWithNumber` in `Script3.cpp` and `CMBlur::MotionBlurRender` in `CameraFade.cpp`; those two steps were refused and don't come.
+
+**YOUR FIVE DRAFTS ON `campaign/mac-try-315`** (compared on Windows, 2026-12-30 17:23): the four with `SwapHeightsIfReversed` (78a8fb225, 114600759, 9550d91ae, 744d77715) compile to identical code. Make them as real steps. 562678cfa (`IsNoCivilian` in `Script4PedsAndCars.cpp`) does not, but it needs no identical code any more: `mi` in `CreateRandomChar` is always set, because the loop runs at least once, and it stands in `checked-variables.csv` now. Make that step too, with the usual checks.
+
 **`renderer/Weather.cpp` is yours now** (2026-12-30 16:03); lane win has no steps in it. The other ten files that lane win has kept come after its round.
+
+**ONE STEP OF YOUR BATCH IS UNDONE: 8de33da29** (`PedFightStrike.cpp`, `FindHitColModel`). `CPed::FightStrike` reads `nearPed`, which may be unset, so every step in it needs identical code, and this one is not. The step itself was read and is right; it comes back only in a form that compiles to the same code. 2d90ff777 in the same function stays. Round 78 plays all the others, with your five steps up to fc3c4fc39.
+
+**ROUND 78 PASSED WITH YOUR BATCH** (2026-12-30 16:53, `campaign/mac-05` at fc3c4fc39): 199 of 199 games are the same as the original. 83 of your steps stay. 8de33da29 is undone, see below; the five steps up to fc3c4fc39 are in. The 11 command tables have the same words as the old code, case by case, and both splits of `Script6.cpp` give the same compiled code. The two steps of 24 December that looked like one of yours (fe95dae37, be36b463e) were undone only because identical code was asked for then; they were made again on 27 December and are right. The new `-Wformat-security` line comes from 6fb76d09e of lane lap1: the same five texts as before, none with a `%`. Go on from `campaign/win-79`. **Not proven:** 8685cd076 (casepath), 3999e2655 (FileLoaderObjectModels), 7f5b1b4fc (FileLoaderModels), 4aea9a0a3 and d41001c0a and 02b1610a8 (Script3Commands700Long), 192a3fc44 and 353fe2772 (Script2Sound), 711ba4e04 and 360e89219 (Script), 64db0e81a (ControllerKeyDown), 4701d8691 and a2846f0c0 and 5ebc67215 and 4bc593bf7 and 685ead112 (Script6Peds), cb886d2d1 (CamProcess), fe522a47d (ControllerKeyJustDown), 6c756f0f5 and 2c1478fb1 (ControllerButtons), 7dc20c5e8 (CamAim), d0bf7c86a (AudioLogicPedCommentSfx), aa8eac666 and 5bb2c0602 and 48d35dc3a and 00d757f08 (Script5CollectiveLocateChar), 446c5e2ab (Script5CollectiveLocatePlayer), 066b30e3c (Script5CollectiveLocateCar), 8bd52548e (Script6Cars), 708243874 and f71b503cf and de8f952fb and 079624abb (Script6), b5d954065 and 883f72692 and cb3bf4202 (CarAIWanted), fa36e4fb1 and 4740b72d3 (CarAIWantedSpeed), ab36e5a85 (AudioLogicExplosions), bc3ba6ba0 (CopPursuit), c7dd87a87 and 19a4db64f (ScriptDebug), 30e5f701e (ScriptCoordinates), d2206a10c (Script5AreaChecks), c7ba56113 and 10454e9b5 (Script4CarPark), 5ef4f22a3 and aa9913de8 and 6941bd6a5 (Script4Commands900), bcdef307c and 4ea4abc46 and 1a7a17fd2 (Script3Commands600), b7818ba8e and 44527cee8 (Script4), 6d25299ca (ScriptCreateChar), a52173539 (ScriptCommands200Long), f2fbda1e6 (Script2CharAsPassenger), bdee358ff (Script5PadState), 590d30e5f (Script5AngledAreaChecks), e99fa2168 (Script5LocateJudgeChar), e1e777719 (Script5LocateJudge), 7aa8203dc (Script5AreaCharChecks), b392d8c76 (Script2Commands400), a905b5e76 (Script3Commands700), f4803ecee (ScriptCommands100), b611f92bf (ScriptCommands0), 762e38b89 (Script3), 7fdc24464 (Script2), 90fdc4621 (ScriptCommands200).
+
+**YOUR FOUR PROPOSALS OF 15:00** (2026-12-30 16:15):
+1. **`Z`, `dZ`, `infZ`, `supZ`: yes.** All 18 functions were read: `b3D` is set once for every command and never changes, the heights are set where it is true, and every place that reads them asks for `b3D` first. 26 entries for 17 functions are in `checked-variables.csv` with the commit that brings this line; take the file. They hold while the lines that name a height stay as they are in dd2f3553f. A step may give a new function a height only where the old code read it in every case; to hand it on by value where it is unset stays refused. `CollectiveInAreaCheckCommand` has no entry: the tools can't cut this function out of `Script5Collective.cpp`.
+2. **Recipe L with pointers to members, for `SetNamedKey`:** it needs none. A row may hold `&CPad::TempKeyState.ESC`, and the loop sets `*row.state = value`.
+3. **The empty statement in `rowtable.py`** is repaired: `GetRadarTraceColour` as a table is accepted.
+4. **Recipe X with a value that a call gives:** go on in two steps, E and then X.
+
+**ALL NINE WIDER CHECKS ARE ON** (2026-12-30 16:12, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"): a declaration of an existing function in a split, a copy of a `const T &` in Recipe A, `T const &`, a field of another object as a value in Recipe V, a struct with an `#if` inside in Recipes V and R, and a function that was written anew in a split-off file. Take `tools/` from `campaign/win-01`. **One check is stricter now:** a new function has to take a number as the type that it had, or `logic.py` refuses (`numbertypes.py`). Every `tools/` test passes (877).
 
 **FILES THAT WENT BACK TO LANE LAP2** (2026-12-30 16:05, `backlog.csv`), whose laptop runs again: `src/renderer`, `src/entities`, `src/animation`, `src/text` and `src/math`; `World*`, `Streaming*`, `ZoneCull*` and `FileLoader*` in `src/core`; `Garages*`, `Pickup*`, `Record*` and `Replay*` in `src/control`; `sampman_miles*` in `src/audio`; and everything split from them. Start no new step in them; what you have pushed at dd2f3553f stays and is being played. **Steps in these files that were finished after dd2f3553f and are not pushed yet: push them now, and list the files at the top of `mac-blockers.md`, so that lane lap2 leaves those files alone until they have been played.** Unfinished drafts in them stop. `Weather.cpp` and `ParticleInitialise.cpp` go with them. **All `Script*` files stay yours**, `Script5Area`, `Script5AreaChar`, `Script5AreaPlayer` and `Script5AngledArea` too. You may draw that laptop's four steps in them yourself: 5956f3172, 6806921de, 4fcd3905e and 2923ac651 on `campaign/lap2-40` had the same compiled code on Windows on their old base. Each has to be judged again on the new one.
 
@@ -75,8 +161,6 @@
 | `Script5.cpp` | 9.84 | bumpy `UpdateCompareFlag` 2 |
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
-
-**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **STILL MORE FILES FOR YOU** (2026-12-30 13:28, `backlog.csv`), so that you don't run out. Go on with the table of 12:22 below first, best with the rows that say "nothing yet"; then take these.
 
@@ -240,7 +324,7 @@
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-77` (round 77 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-79` (round 79 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
@@ -255,7 +339,7 @@
 
 - **For every recipe** a round on Windows also looks at the order of two calls in one expression, variables that a step hands on unset, the code of each split, and the build settings.
 - **`trial.py`:** the four relaxed rules still hold for you.
-- **Still off until the owner decides:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
+- **Decided since, and on:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
 - **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. Your computer needs the new original (below) only if it plays games itself.
 
 **New original for the replays, 199 games** (2026-12-30 02:00). `BASE` names 5ba26c10f, a commit that is on no pushed branch. Every computer makes the same source itself, before its next replay:

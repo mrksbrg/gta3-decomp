@@ -25,12 +25,12 @@ GetPositionOfMember(CPed* pPed)
 
 #ifdef GTA_SCRIPT_COLLECTIVE
 static bool
-IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distance)
+IsWithinDistance2D(const CVector &pos, const CVector2D &centre, const CVector2D &distance)
 {
-	return X - distance.x <= pos.x &&
-		X + distance.x >= pos.x &&
-		Y - distance.y <= pos.y &&
-		Y + distance.y >= pos.y;
+	return centre.x - distance.x <= pos.x &&
+		centre.x + distance.x >= pos.x &&
+		centre.y - distance.y <= pos.y &&
+		centre.y + distance.y >= pos.y;
 }
 #endif
 
@@ -70,10 +70,10 @@ DecideByVehicleNearPlayer(CPed* pPed, int32 command, bool &result)
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
-void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCollectivePlayerCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_PLAYER_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_PLAYER_2D:
@@ -84,7 +84,35 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
-	CollectParameters(pIp, b3D ? 6 : 5);
+	return b3D;
+}
+
+static bool
+IsWithinHeight(const CVector &pos, const float &Z, const float &dZ)
+{
+	return Z - dZ <= pos.z &&
+		Z + dZ >= pos.z;
+}
+
+static void
+JudgeIfInArea(bool in_area, CPed* pPed, int32 command, bool &result)
+{
+	if (in_area)
+		DecideByVehicleNearPlayer(pPed, command, result);
+}
+
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 6 : 5);
+}
+
+void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectivePlayerCommand(command);
+	CollectAreaParameters(this, pIp, b3D);
 	CVector pos = CWorld::Players[ScriptParams[1]].GetPos();
 	X = pos.x;
 	Y = pos.y;
@@ -104,17 +132,14 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 		CVector pos = GetPositionOfMember(pPed);
 		bool in_area;
 		if (b3D) {
-			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY)) &&
-				Z - dZ <= pos.z &&
-				Z + dZ >= pos.z;
+			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY)) &&
+				IsWithinHeight(pos, Z, dZ);
 		}
 		else {
-			in_area = IsWithinDistance2D(pos, X, Y, CVector2D(dX, dY));
+			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY));
 		}
 		result = false;
-		if (in_area) {
-			DecideByVehicleNearPlayer(pPed, command, result);
-		}
+		JudgeIfInArea(in_area, pPed, command, result);
 	}
 	UpdateCompareFlag(result);
 	if (debug)
