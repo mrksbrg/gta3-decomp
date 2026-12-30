@@ -127,7 +127,7 @@ AreOtherValuesInRange(LPEAXLISTENERPROPERTIES lpEAX3LP)
 	if (!AreFrequenciesInRange(lpEAX3LP))
 		return false;
 
-	if ( (lpEAX3LP->flRoomRolloffFactor < EAXLISTENER_MINROOMROLLOFFFACTOR) || (lpEAX3LP->flRoomRolloffFactor > EAXLISTENER_MAXROOMROLLOFFFACTOR) )
+	if ( IsFloatOutOfRange(lpEAX3LP->flRoomRolloffFactor, EAXLISTENER_MINROOMROLLOFFFACTOR, EAXLISTENER_MAXROOMROLLOFFFACTOR) )
 		return false;
 
 	if (lpEAX3LP->ulFlags & EAXLISTENERFLAGS_RESERVED)
