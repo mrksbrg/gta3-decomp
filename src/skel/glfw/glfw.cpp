@@ -359,6 +359,15 @@ static void _psInitializeVibration()
 	padInitializeDefault(&SwitchPad);
 }
 
+static void
+SetVibrationValues(CPad *pad)
+{
+	// value conversion based on SDL2 switch port
+	SwitchVibrationValues[0].amp_high = SwitchVibrationValues[0].amp_low = pad->ShakeFreq == 0 ? 0.0f : 320.0f;
+	SwitchVibrationValues[0].freq_low = pad->ShakeFreq == 0.0 ? 160.0f : (float)pad->ShakeFreq * 1.26f;
+	SwitchVibrationValues[0].freq_high = pad->ShakeFreq == 0.0 ? 320.0f : (float)pad->ShakeFreq * 1.26f;
+}
+
 static void _psHandleVibration()
 {
 	padUpdate(&SwitchPad);
@@ -368,10 +377,7 @@ static void _psHandleVibration()
 	if(R_SUCCEEDED(HidInitializationResult[target_device])) {
 		CPad* pad = CPad::GetPad(0);
 
-		// value conversion based on SDL2 switch port
-		SwitchVibrationValues[0].amp_high = SwitchVibrationValues[0].amp_low = pad->ShakeFreq == 0 ? 0.0f : 320.0f;
-		SwitchVibrationValues[0].freq_low = pad->ShakeFreq == 0.0 ? 160.0f : (float)pad->ShakeFreq * 1.26f;
-		SwitchVibrationValues[0].freq_high = pad->ShakeFreq == 0.0 ? 320.0f : (float)pad->ShakeFreq * 1.26f;
+		SetVibrationValues(pad);
 
 		if (pad->ShakeDur < CTimer::GetTimeStepInMilliseconds())
 			pad->ShakeDur = 0;
@@ -397,6 +403,28 @@ static void _psHandleVibration() {}
 /*
  *****************************************************************************
  */
+#ifdef _WIN32
+static void
+FindWindowsNTVersion(const OSVERSIONINFO &verInfo)
+{
+	if ( verInfo.dwMajorVersion == 4 )
+	{
+		debug("Operating System is WinNT\n");
+		_dwOperatingSystemVersion = OS_WINNT;
+	}
+	else if ( verInfo.dwMajorVersion == 5 )
+	{
+		debug("Operating System is Win2000\n");
+		_dwOperatingSystemVersion = OS_WIN2000;
+	}
+	else if ( verInfo.dwMajorVersion > 5 )
+	{
+		debug("Operating System is WinXP or greater\n");
+		_dwOperatingSystemVersion = OS_WINXP;
+	}
+}
+#endif
+
 static void
 FindOperatingSystem(void)
 {
@@ -410,21 +438,7 @@ FindOperatingSystem(void)
 
 	if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
 	{
-		if ( verInfo.dwMajorVersion == 4 )
-		{
-			debug("Operating System is WinNT\n");
-			_dwOperatingSystemVersion = OS_WINNT;
-		}
-		else if ( verInfo.dwMajorVersion == 5 )
-		{
-			debug("Operating System is Win2000\n");
-			_dwOperatingSystemVersion = OS_WIN2000;
-		}
-		else if ( verInfo.dwMajorVersion > 5 )
-		{
-			debug("Operating System is WinXP or greater\n");
-			_dwOperatingSystemVersion = OS_WINXP;
-		}
+		FindWindowsNTVersion(verInfo);
 	}
 	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
 	{
@@ -1118,6 +1132,19 @@ RwBool _psSetVideoMode(RwInt32 subSystem, RwInt32 videoMode)
 /*
  *****************************************************************************
  */
+static void
+EndArgument(RwChar *str, RwInt32 i)
+{
+	if( str[i-1] == '"' )
+	{
+		str[i-1] = '\0';
+	}
+	else
+	{
+		str[i] = '\0';
+	}
+}
+
 static RwChar **
 CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 {
@@ -1182,14 +1209,7 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 		{
 			if( inArg ) 
 			{
-				if( str[i-1] == '"' )
-				{
-					str[i-1] = '\0';
-				}
-				else
-				{
-					str[i] = '\0';
-				}
+				EndArgument(str, i);
 				
 				inArg = FALSE;
 			}
@@ -1803,6 +1823,26 @@ initkeymap(void)
 }
 #undef KEY_MAP_OFFSET
 
+static void
+SendKeyState(uint32 keymapIndex, int rsCode, bool pressed)
+{
+	// idk why R* does that
+	if (rsCode == rsLSHIFT)
+		lshiftStatus = pressed;
+	else if (rsCode == rsRSHIFT)
+		rshiftStatus = pressed;
+
+	if (keyStates[keymapIndex] != pressed) {
+		if (pressed) {
+			RsKeyboardEventHandler(rsKEYDOWN, &rsCode);
+		} else {
+			RsKeyboardEventHandler(rsKEYUP, &rsCode);
+		}
+	}
+
+	keyStates[keymapIndex] = pressed;
+}
+
 void checkKeyPresses()
 {
 	Display *display = glfwGetX11Display();
@@ -1819,21 +1859,7 @@ void checkKeyPresses()
 
 				bool pressed = WindowFocused && !!(keys[i] & (1 << j));
 
-				// idk why R* does that
-				if (rsCode == rsLSHIFT)
-					lshiftStatus = pressed;
-				else if (rsCode == rsRSHIFT)
-					rshiftStatus = pressed;
-
-				if (keyStates[keymapIndex] != pressed) {
-					if (pressed) {
-						RsKeyboardEventHandler(rsKEYDOWN, &rsCode);
-					} else {
-						RsKeyboardEventHandler(rsKEYUP, &rsCode);
-					}
-				}
-
-				keyStates[keymapIndex] = pressed;
+				SendKeyState(keymapIndex, rsCode, pressed);
 			}
 		}
 	}
@@ -2684,22 +2710,28 @@ void CapturePad(RwInt32 padID)
 	return;
 }
 
+static void
+ConnectJoystick(int jid)
+{
+	if (PSGLOBAL(joy1id) == -1) {
+		PSGLOBAL(joy1id) = jid;
+#ifdef DETECT_JOYSTICK_MENU
+		strcpy(gSelectedJoystickName, glfwGetJoystickName(jid));
+#endif
+		// This is behind LOAD_INI_SETTINGS, because otherwise the Init call below will destroy/overwrite your bindings.
+#ifdef LOAD_INI_SETTINGS
+		int count;
+		glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
+		ControlsManager.InitDefaultControlConfigJoyPad(count);
+#endif
+	} else if (PSGLOBAL(joy2id) == -1)
+		PSGLOBAL(joy2id) = jid;
+}
+
 void joysChangeCB(int jid, int event)
 {
 	if (event == GLFW_CONNECTED && !IsThisJoystickBlacklisted(jid)) {
-		if (PSGLOBAL(joy1id) == -1) {
-			PSGLOBAL(joy1id) = jid;
-#ifdef DETECT_JOYSTICK_MENU
-			strcpy(gSelectedJoystickName, glfwGetJoystickName(jid));
-#endif
-			// This is behind LOAD_INI_SETTINGS, because otherwise the Init call below will destroy/overwrite your bindings.
-#ifdef LOAD_INI_SETTINGS
-			int count;
-			glfwGetJoystickButtons(PSGLOBAL(joy1id), &count);
-			ControlsManager.InitDefaultControlConfigJoyPad(count);
-#endif
-		} else if (PSGLOBAL(joy2id) == -1)
-			PSGLOBAL(joy2id) = jid;
+		ConnectJoystick(jid);
 
 	} else if (event == GLFW_DISCONNECTED) {
 		if (PSGLOBAL(joy1id) == jid) {

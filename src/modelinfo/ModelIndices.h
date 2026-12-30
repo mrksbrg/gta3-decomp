@@ -1,6 +1,8 @@
 #ifndef __GTA_MODELINDICES_H__
 #define __GTA_MODELINDICES_H__
 
+#include "OneOf.h"
+
 #define MODELINDICES \
 	X("fire_hydrant",	MI_FIRE_HYDRANT) \
 	X("bagelstnd02",	MI_BAGELSTAND2) \
@@ -419,20 +421,10 @@ IsPedModel(int16 id)
 inline bool
 IsTreeModel(int16 id)
 {
-	return id == MI_TREE1 ||
-		id == MI_TREE2 ||
-		id == MI_TREE3 ||
-		id == MI_TREE4 ||
-		id == MI_TREE5 ||
-		id == MI_TREE6 ||
-		id == MI_TREE7 ||
-		id == MI_TREE8 ||
-		id == MI_TREE9 ||
-		id == MI_TREE10 ||
-		id == MI_TREE11 ||
-		id == MI_TREE12 ||
-		id == MI_TREE13 ||
-		id == MI_TREE14;
+	return IsOneOf(id, MI_TREE1, MI_TREE2, MI_TREE3, MI_TREE4,
+		MI_TREE5, MI_TREE6, MI_TREE7, MI_TREE8,
+		MI_TREE9, MI_TREE10, MI_TREE11, MI_TREE12,
+		MI_TREE13, MI_TREE14);
 }
 
 inline bool
@@ -468,25 +460,11 @@ IsBannerModel(int16 id)
 inline bool
 IsPickupModel(int16 id)
 {
-	return id == MI_GRENADE ||
-		id == MI_AK47 ||
-		id == MI_BASEBALL_BAT ||
-		id == MI_COLT ||
-		id == MI_MOLOTOV ||
-		id == MI_ROCKETLAUNCHER ||
-		id == MI_SHOTGUN ||
-		id == MI_SNIPER ||
-		id == MI_UZI ||
-		id == MI_M16 ||
-		id == MI_FLAMETHROWER ||
-		id == MI_PICKUP_ADRENALINE ||
-		id == MI_PICKUP_BODYARMOUR ||
-		id == MI_PICKUP_INFO ||
-		id == MI_PICKUP_HEALTH ||
-		id == MI_PICKUP_BONUS ||
-		id == MI_PICKUP_BRIBE ||
-		id == MI_PICKUP_KILLFRENZY ||
-		id == MI_PICKUP_CAMERA;
+	return IsOneOf(id, MI_GRENADE, MI_AK47, MI_BASEBALL_BAT, MI_COLT,
+		MI_MOLOTOV, MI_ROCKETLAUNCHER, MI_SHOTGUN, MI_SNIPER,
+		MI_UZI, MI_M16, MI_FLAMETHROWER, MI_PICKUP_ADRENALINE,
+		MI_PICKUP_BODYARMOUR, MI_PICKUP_INFO, MI_PICKUP_HEALTH, MI_PICKUP_BONUS,
+		MI_PICKUP_BRIBE, MI_PICKUP_KILLFRENZY, MI_PICKUP_CAMERA);
 }
 
 inline bool

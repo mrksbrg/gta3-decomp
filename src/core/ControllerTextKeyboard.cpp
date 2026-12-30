@@ -27,6 +27,173 @@ IsKeyACharacter(CControllerConfigManager *self, const e_ControllerAction &action
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static wchar *
+GetTextOfCharacter(char c, wchar *ActionText)
+{
+	ActionText[0] = CFont::character_code(c);
+	if (ActionText[0] == '\0')
+		ActionText[0] = CFont::character_code('#');
+	ActionText[1] = '\0';
+	return ActionText;
+}
+#endif
+
+#ifdef GTA_PC_CONTROLS
+static wchar *
+WriteNumberOfPadKey(int32 number, wchar *NewStringWithNumber)
+{
+	CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
+		number, -1, -1, -1, -1, -1,
+		NewStringWithNumber);
+	return NewStringWithNumber;
+}
+
+struct tKeyText
+{
+	int32 key;
+	const char *text;
+};
+
+static const tKeyText aKeyTexts[] = {
+	{ rsINS, "FEC_IRT" }, // "INS"
+	{ rsDEL, "FEC_DLL" }, // "DEL"
+	{ rsHOME, "FEC_HME" }, // "HOME"
+	{ rsEND, "FEC_END" }, // "END"
+	{ rsPGUP, "FEC_PGU" }, // "PGUP"
+	{ rsPGDN, "FEC_PGD" }, // "PGDN"
+	{ rsUP, "FEC_UPA" }, // "UP"
+	{ rsDOWN, "FEC_DWA" }, // "DOWN"
+	{ rsLEFT, "FEC_LFA" }, // "LEFT"
+	{ rsRIGHT, "FEC_RFA" }, // "RIGHT"
+	{ rsDIVIDE, "FEC_FWS" }, // "NUM /"
+	{ rsTIMES, "FEC_STR" }, // "NUM STAR"
+	{ rsPLUS, "FEC_PLS" }, // "NUM +"
+	{ rsMINUS, "FEC_MIN" }, // "NUM -"
+	{ rsPADDEL, "FEC_DOT" }, // "NUM ."
+	{ rsNUMLOCK, "FEC_NLK" }, // "NUMLOCK"
+	{ rsPADENTER, "FEC_ETR" }, // "ENT"
+	{ rsSCROLL, "FEC_SLK" }, // "SCROLL LOCK"
+	{ rsPAUSE, "FEC_PSB" }, // "BREAK"
+	{ rsBACKSP, "FEC_BSP" }, // "BSPACE"
+	{ rsTAB, "FEC_TAB" }, // "TAB"
+	{ rsCAPSLK, "FEC_CLK" }, // "CAPSLOCK"
+	{ rsENTER, "FEC_RTN" }, // "RET"
+	{ rsLSHIFT, "FEC_LSF" }, // "LSHIFT"
+	{ rsRSHIFT, "FEC_RSF" }, // "RSHIFT"
+	{ rsLCTRL, "FEC_LCT" }, // "LCTRL"
+	{ rsRCTRL, "FEC_RCT" }, // "RCTRL"
+	{ rsLALT, "FEC_LAL" }, // "LALT"
+	{ rsRALT, "FEC_RAL" }, // "RALT"
+	{ rsLWIN, "FEC_LWD" }, // "LWIN"
+	{ rsRWIN, "FEC_RWD" }, // "RWIN"
+	{ rsAPPS, "FEC_WRC" }, // "WINCLICK"
+	{ rsSHIFT, "FEC_SFT" }, // "SHIFT"
+};
+
+static wchar *
+GetTextOfNamedKey(int32 key)
+{
+	for (const tKeyText &row : aKeyTexts)
+		if (row.key == key)
+			return TheText.Get(row.text);
+
+	return NULL;
+}
+
+static wchar *
+GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, eControllerType type, int32 key, wchar *NewStringWithNumber)
+{
+	switch (key)
+	{
+		case rsF1:
+		case rsF2:
+		case rsF3:
+		case rsF4:
+		case rsF5:
+		case rsF6:
+		case rsF7:
+		case rsF8:
+		case rsF9:
+		case rsF10:
+		case rsF11:
+		case rsF12:
+		{
+			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
+				self->GetControllerKeyAssociatedWithAction(action, type) - rsESC,
+				-1, -1, -1, -1, -1,
+				NewStringWithNumber);
+			return NewStringWithNumber;
+			break;
+		}
+
+		case rsPADEND:
+		{
+			return WriteNumberOfPadKey(1, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADDOWN:
+		{
+			return WriteNumberOfPadKey(2, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADPGDN:
+		{
+			return WriteNumberOfPadKey(3, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADLEFT:
+		{
+			return WriteNumberOfPadKey(4, NewStringWithNumber);
+			break;
+		}
+
+		case rsPAD5:
+		{
+			return WriteNumberOfPadKey(5, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADRIGHT:
+		{
+			return WriteNumberOfPadKey(6, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADHOME:
+		{
+			return WriteNumberOfPadKey(7, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADUP:
+		{
+			return WriteNumberOfPadKey(8, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADPGUP:
+		{
+			return WriteNumberOfPadKey(9, NewStringWithNumber);
+			break;
+		}
+
+		case rsPADINS:
+		{
+			return WriteNumberOfPadKey(0, NewStringWithNumber);
+			break;
+		}
+
+		default: return GetTextOfNamedKey(key);
+	}
+
+	return NULL;
+}
+#endif
+
+#ifdef GTA_PC_CONTROLS
 wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction action, eControllerType type)
 {
 	static wchar ActionText[50];
@@ -45,326 +212,12 @@ wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAc
 			return TheText.Get("FEC_SPC"); // "SPC"
 		else
 		{
-			ActionText[0] = CFont::character_code(c);
-			if (ActionText[0] == '\0')
-				ActionText[0] = CFont::character_code('#');
-			ActionText[1] = '\0';
-			return ActionText;
+			return GetTextOfCharacter(c, ActionText);
 		}
 	}
 	else
 	{
-		switch (GetControllerKeyAssociatedWithAction(action, type))
-		{
-			case rsF1:
-			case rsF2:
-			case rsF3:
-			case rsF4:
-			case rsF5:
-			case rsF6:
-			case rsF7:
-			case rsF8:
-			case rsF9:
-			case rsF10:
-			case rsF11:
-			case rsF12:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
-					GetControllerKeyAssociatedWithAction(action, type) - rsESC,
-					-1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsINS:
-			{
-				return TheText.Get("FEC_IRT"); // "INS"
-				break;
-			}
-
-			case rsDEL:
-			{
-				return TheText.Get("FEC_DLL"); // "DEL"
-				break;
-			}
-
-			case rsHOME:
-			{
-				return TheText.Get("FEC_HME"); // "HOME"
-				break;
-			}
-
-			case rsEND:
-			{
-				return TheText.Get("FEC_END"); // "END"
-				break;
-			}
-
-			case rsPGUP:
-			{
-				return TheText.Get("FEC_PGU"); // "PGUP"
-				break;
-			}
-
-			case rsPGDN:
-			{
-				return TheText.Get("FEC_PGD"); // "PGDN"
-				break;
-			}
-
-			case rsUP:
-			{
-				return TheText.Get("FEC_UPA"); // "UP"
-				break;
-			}
-
-			case rsDOWN:
-			{
-				return TheText.Get("FEC_DWA"); // "DOWN"
-				break;
-			}
-
-			case rsLEFT:
-			{
-				return TheText.Get("FEC_LFA"); // "LEFT"
-				break;
-			}
-
-			case rsRIGHT:
-			{
-				return TheText.Get("FEC_RFA"); // "RIGHT"
-				break;
-			}
-
-			case rsDIVIDE:
-			{
-				return TheText.Get("FEC_FWS"); // "NUM /"
-				break;
-			}
-
-			case rsTIMES:
-			{
-				return TheText.Get("FEC_STR"); // "NUM STAR"
-				break;
-			}
-
-			case rsPLUS:
-			{
-				return TheText.Get("FEC_PLS"); // "NUM +"
-				break;
-			}
-
-			case rsMINUS:
-			{
-				return TheText.Get("FEC_MIN"); // "NUM -"
-				break;
-			}
-
-			case rsPADDEL:
-			{
-				return TheText.Get("FEC_DOT"); // "NUM ."
-				break;
-			}
-
-			case rsPADEND:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					1, -1, -1, -1, -1, -1, NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADDOWN:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					2, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADPGDN:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					3, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADLEFT:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					4, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPAD5:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					5, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsNUMLOCK:
-			{
-				return TheText.Get("FEC_NLK"); // "NUMLOCK"
-				break;
-			}
-
-			case rsPADRIGHT:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					6, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADHOME:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					7, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADUP:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					8, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADPGUP:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					9, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADINS:
-			{
-				CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), // "NUM~1~"
-					0, -1, -1, -1, -1, -1,
-					NewStringWithNumber);
-				return NewStringWithNumber;
-				break;
-			}
-
-			case rsPADENTER:
-			{
-				return TheText.Get("FEC_ETR"); // "ENT"
-				break;
-			}
-
-			case rsSCROLL:
-			{
-				return TheText.Get("FEC_SLK"); // "SCROLL LOCK"
-				break;
-			}
-
-			case rsPAUSE:
-			{
-				return TheText.Get("FEC_PSB"); // "BREAK"
-				break;
-			}
-
-			case rsBACKSP:
-			{
-				return TheText.Get("FEC_BSP"); // "BSPACE"
-				break;
-			}
-
-			case rsTAB:
-			{
-				return TheText.Get("FEC_TAB"); // "TAB"
-				break;
-			}
-
-			case rsCAPSLK:
-			{
-				return TheText.Get("FEC_CLK"); // "CAPSLOCK"
-				break;
-			}
-
-			case rsENTER:
-			{
-				return TheText.Get("FEC_RTN"); // "RET"
-				break;
-			}
-
-			case rsLSHIFT:
-			{
-				return TheText.Get("FEC_LSF"); // "LSHIFT"
-				break;
-			}
-
-			case rsRSHIFT:
-			{
-				return TheText.Get("FEC_RSF"); // "RSHIFT"
-				break;
-			}
-
-			case rsLCTRL:
-			{
-				return TheText.Get("FEC_LCT"); // "LCTRL"
-				break;
-			}
-
-			case rsRCTRL:
-			{
-				return TheText.Get("FEC_RCT"); // "RCTRL"
-				break;
-			}
-
-			case rsLALT:
-			{
-				return TheText.Get("FEC_LAL"); // "LALT"
-				break;
-			}
-
-			case rsRALT:
-			{
-				return TheText.Get("FEC_RAL"); // "RALT"
-				break;
-			}
-
-			case rsLWIN:
-			{
-				return TheText.Get("FEC_LWD"); // "LWIN"
-				break;
-			}
-
-			case rsRWIN:
-			{
-				return TheText.Get("FEC_RWD"); // "RWIN"
-				break;
-			}
-
-			case rsAPPS:
-			{
-				return TheText.Get("FEC_WRC"); // "WINCLICK"
-				break;
-			}
-
-			case rsSHIFT:
-			{
-				return TheText.Get("FEC_SFT"); // "SHIFT"
-				break;
-			}
-			default: break;
-		}
+		return GetTextOfSpecialKey(this, action, type, GetControllerKeyAssociatedWithAction(action, type), NewStringWithNumber);
 	}
 
 	return NULL;

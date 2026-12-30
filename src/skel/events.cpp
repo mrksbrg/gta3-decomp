@@ -67,6 +67,299 @@ PressShockKeys(RwInt32 c, CPad *pad1)
 	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
 }
 
+static bool
+SetNamedKey(RwInt32 c, int16 value)
+{
+	switch (c)
+	{
+	case rsESC:
+		{
+			CPad::TempKeyState.ESC = value;
+			break;
+		}
+	
+	case rsINS:
+		{
+			CPad::TempKeyState.INS = value;
+			break;
+		}
+		
+	case rsDEL:
+		{
+			CPad::TempKeyState.DEL = value;
+			break;
+		}
+		
+	case rsHOME:
+		{
+			CPad::TempKeyState.HOME = value;
+			break;
+		}
+		
+	case rsEND:
+		{
+			CPad::TempKeyState.END = value;
+			break;
+		}
+		
+	case rsPGUP:
+		{
+			CPad::TempKeyState.PGUP = value;
+			break;
+		}
+		
+	case rsPGDN:
+		{
+			CPad::TempKeyState.PGDN = value;
+			break;
+		}
+		
+	case rsUP:
+		{
+			CPad::TempKeyState.UP = value;
+			break;
+		}
+		
+	case rsDOWN:
+		{
+			CPad::TempKeyState.DOWN = value;
+			break;
+		}
+		
+	case rsLEFT:
+		{
+			CPad::TempKeyState.LEFT = value;
+			break;
+		}
+		
+	case rsRIGHT:
+		{
+			CPad::TempKeyState.RIGHT = value;
+			break;
+		}
+		
+	case rsNUMLOCK:
+		{
+			CPad::TempKeyState.NUMLOCK = value;
+			break;
+		}
+		
+	case rsPADDEL:
+		{
+			CPad::TempKeyState.DECIMAL = value;
+			break;
+		}
+		
+	case rsPADEND:
+		{
+			CPad::TempKeyState.NUM1 = value;
+			break;
+		}
+		
+	case rsPADDOWN:
+		{
+			CPad::TempKeyState.NUM2 = value;
+			break;
+		}
+		
+	case rsPADPGDN:
+		{
+			CPad::TempKeyState.NUM3 = value;
+			break;
+		}
+		
+	case rsPADLEFT:
+		{
+			CPad::TempKeyState.NUM4 = value;
+			break;
+		}
+		
+	case rsPAD5:
+		{
+			CPad::TempKeyState.NUM5 = value;
+			break;
+		}
+		
+	case rsPADRIGHT:
+		{
+			CPad::TempKeyState.NUM6 = value;
+			break;
+		}
+		
+	case rsPADHOME:
+		{
+			CPad::TempKeyState.NUM7 = value;
+			break;
+		}
+		
+	case rsPADUP:
+		{
+			CPad::TempKeyState.NUM8 = value;
+			break;
+		}
+		
+	case rsPADPGUP:
+		{
+			CPad::TempKeyState.NUM9 = value;
+			break;
+		}
+		
+	case rsPADINS:
+		{
+			CPad::TempKeyState.NUM0 = value;
+			break;
+		}
+		
+	case rsDIVIDE:
+		{
+			CPad::TempKeyState.DIV = value;
+			break;
+		}
+		
+	case rsTIMES:
+		{
+			CPad::TempKeyState.MUL = value;
+			break;
+		}
+		
+	case rsMINUS:
+		{
+			CPad::TempKeyState.SUB = value;
+			break;
+		}
+		
+	case rsPADENTER:
+		{
+			CPad::TempKeyState.ENTER = value;
+			break;
+		}
+		
+	case rsPLUS:
+		{
+			CPad::TempKeyState.ADD = value;
+			break;
+		}
+		
+	case rsENTER:
+		{
+			CPad::TempKeyState.EXTENTER = value;
+			break;
+		}
+		
+	case rsSCROLL:
+		{
+			CPad::TempKeyState.SCROLLLOCK = value;
+			break;
+		}
+		
+	case rsPAUSE:
+		{
+			CPad::TempKeyState.PAUSE = value;
+			break;
+		}
+		
+	case rsBACKSP:
+		{
+			CPad::TempKeyState.BACKSP = value;
+			break;
+		}
+		
+	case rsTAB:
+		{
+			CPad::TempKeyState.TAB = value;
+			break;
+		}
+		
+	case rsCAPSLK:
+		{
+			CPad::TempKeyState.CAPSLOCK = value;
+			break;
+		}
+		
+	case rsLSHIFT:
+		{
+			CPad::TempKeyState.LSHIFT = value;
+			break;
+		}
+		
+	case rsSHIFT:
+		{
+			CPad::TempKeyState.SHIFT = value;
+			break;
+		}
+		
+	case rsRSHIFT:
+		{
+			CPad::TempKeyState.RSHIFT = value;
+			break;
+		}
+		
+	case rsLCTRL:
+		{
+			CPad::TempKeyState.LCTRL = value;
+			break;
+		}
+		
+	case rsRCTRL:
+		{
+			CPad::TempKeyState.RCTRL = value;
+			break;
+		}
+		
+	case rsLALT:
+		{
+			CPad::TempKeyState.LALT = value;
+			break;
+		}
+		
+	case rsRALT:
+		{
+			CPad::TempKeyState.RALT = value;
+			break;
+		}
+		
+		
+	case rsLWIN:
+		{
+			CPad::TempKeyState.LWIN = value;
+			break;
+		}
+		
+	case rsRWIN:
+		{
+			CPad::TempKeyState.RWIN = value;
+			break;
+		}
+		
+	case rsAPPS:
+		{
+			CPad::TempKeyState.APPS = value;
+			break;
+		}
+		
+	case rsF1:
+	case rsF2:
+	case rsF3:
+	case rsF4:
+	case rsF5:
+	case rsF6:
+	case rsF7:
+	case rsF8:
+	case rsF9:
+	case rsF10:
+	case rsF11:
+	case rsF12:
+		{
+			CPad::TempKeyState.F[c - rsF1] = value;
+			break;
+		}
+
+	default:
+		return false;
+	}
+	return true;
+}
+
 static RsEventStatus 
 HandleKeyDown(RsKeyStatus *keyStatus)
 {
@@ -77,300 +370,15 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 	
 	if ( c != rsNULL )
 	{
-		switch (c)
+		if ( !SetNamedKey(c, 255) )
 		{
-			case rsESC:
-				{
-					CPad::TempKeyState.ESC = 255;
-					break;
-				}
-			
-			case rsINS:
-				{
-					CPad::TempKeyState.INS = 255;
-					break;
-				}
-				
-			case rsDEL:
-				{
-					CPad::TempKeyState.DEL = 255;
-					break;
-				}
-				
-			case rsHOME:
-				{
-					CPad::TempKeyState.HOME = 255;
-					break;
-				}
-				
-			case rsEND:
-				{
-					CPad::TempKeyState.END = 255;
-					break;
-				}
-				
-			case rsPGUP:
-				{
-					CPad::TempKeyState.PGUP = 255;
-					break;
-				}
-				
-			case rsPGDN:
-				{
-					CPad::TempKeyState.PGDN = 255;
-					break;
-				}
-				
-			case rsUP:
-				{
-					CPad::TempKeyState.UP = 255;
-					break;
-				}
-				
-			case rsDOWN:
-				{
-					CPad::TempKeyState.DOWN = 255;
-					break;
-				}
-				
-			case rsLEFT:
-				{
-					CPad::TempKeyState.LEFT = 255;
-					break;
-				}
-				
-			case rsRIGHT:
-				{
-					CPad::TempKeyState.RIGHT = 255;
-					break;
-				}
-				
-			case rsNUMLOCK:
-				{
-					CPad::TempKeyState.NUMLOCK = 255;
-					break;
-				}
-				
-			case rsPADDEL:
-				{
-					CPad::TempKeyState.DECIMAL = 255;
-					break;
-				}
-				
-			case rsPADEND:
-				{
-					CPad::TempKeyState.NUM1 = 255;
-					break;
-				}
-				
-			case rsPADDOWN:
-				{
-					CPad::TempKeyState.NUM2 = 255;
-					break;
-				}
-				
-			case rsPADPGDN:
-				{
-					CPad::TempKeyState.NUM3 = 255;
-					break;
-				}
-				
-			case rsPADLEFT:
-				{
-					CPad::TempKeyState.NUM4 = 255;
-					break;
-				}
-				
-			case rsPAD5:
-				{
-					CPad::TempKeyState.NUM5 = 255;
-					break;
-				}
-				
-			case rsPADRIGHT:
-				{
-					CPad::TempKeyState.NUM6 = 255;
-					break;
-				}
-				
-			case rsPADHOME:
-				{
-					CPad::TempKeyState.NUM7 = 255;
-					break;
-				}
-				
-			case rsPADUP:
-				{
-					CPad::TempKeyState.NUM8 = 255;
-					break;
-				}
-				
-			case rsPADPGUP:
-				{
-					CPad::TempKeyState.NUM9 = 255;
-					break;
-				}
-				
-			case rsPADINS:
-				{
-					CPad::TempKeyState.NUM0 = 255;
-					break;
-				}
-				
-			case rsDIVIDE:
-				{
-					CPad::TempKeyState.DIV = 255;
-					break;
-				}
-				
-			case rsTIMES:
-				{
-					CPad::TempKeyState.MUL = 255;
-					break;
-				}
-				
-			case rsMINUS:
-				{
-					CPad::TempKeyState.SUB = 255;
-					break;
-				}
-				
-			case rsPADENTER:
-				{
-					CPad::TempKeyState.ENTER = 255;
-					break;
-				}
-				
-			case rsPLUS:
-				{
-					CPad::TempKeyState.ADD = 255;
-					break;
-				}
-				
-			case rsENTER:
-				{
-					CPad::TempKeyState.EXTENTER = 255;
-					break;
-				}
-				
-			case rsSCROLL:
-				{
-					CPad::TempKeyState.SCROLLLOCK = 255;
-					break;
-				}
-				
-			case rsPAUSE:
-				{
-					CPad::TempKeyState.PAUSE = 255;
-					break;
-				}
-				
-			case rsBACKSP:
-				{
-					CPad::TempKeyState.BACKSP = 255;
-					break;
-				}
-				
-			case rsTAB:
-				{
-					CPad::TempKeyState.TAB = 255;
-					break;
-				}
-				
-			case rsCAPSLK:
-				{
-					CPad::TempKeyState.CAPSLOCK = 255;
-					break;
-				}
-				
-			case rsLSHIFT:
-				{
-					CPad::TempKeyState.LSHIFT = 255;
-					break;
-				}
-				
-			case rsSHIFT:
-				{
-					CPad::TempKeyState.SHIFT = 255;
-					break;
-				}
-				
-			case rsRSHIFT:
-				{
-					CPad::TempKeyState.RSHIFT = 255;
-					break;
-				}
-				
-			case rsLCTRL:
-				{
-					CPad::TempKeyState.LCTRL = 255;
-					break;
-				}
-				
-			case rsRCTRL:
-				{
-					CPad::TempKeyState.RCTRL = 255;
-					break;
-				}
-				
-			case rsLALT:
-				{
-					CPad::TempKeyState.LALT = 255;
-					break;
-				}
-				
-			case rsRALT:
-				{
-					CPad::TempKeyState.RALT = 255;
-					break;
-				}
-				
-				
-			case rsLWIN:
-				{
-					CPad::TempKeyState.LWIN = 255;
-					break;
-				}
-				
-			case rsRWIN:
-				{
-					CPad::TempKeyState.RWIN = 255;
-					break;
-				}
-				
-			case rsAPPS:
-				{
-					CPad::TempKeyState.APPS = 255;
-					break;
-				}
-				
-			case rsF1:
-			case rsF2:
-			case rsF3:
-			case rsF4:
-			case rsF5:
-			case rsF6:
-			case rsF7:
-			case rsF8:
-			case rsF9:
-			case rsF10:
-			case rsF11:
-			case rsF12:
-				{
-					CPad::TempKeyState.F[c - rsF1] = 255;
-					break;
-				}
-				
-			default:
-				{
-					if ( c < 255 )
-					{
-						CPad::TempKeyState.VK_KEYS[c] = 255;
-						pad0->AddToPCCheatString(c);
-					}
-					break;
-				}
+			if ( c < 255 )
+			{
+				CPad::TempKeyState.VK_KEYS[c] = 255;
+				pad0->AddToPCCheatString(c);
+			}
 		}
+
 		
 		if ( CPad::m_bMapPadOneToPadTwo )
 		{
@@ -440,299 +448,12 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 	
 	if ( c != rsNULL )
 	{
-		switch (c)
+		if ( !SetNamedKey(c, 0) )
 		{
-			case rsESC:
-				{
-					CPad::TempKeyState.ESC = 0;
-					break;
-				}
-			
-			case rsINS:
-				{
-					CPad::TempKeyState.INS = 0;
-					break;
-				}
-				
-			case rsDEL:
-				{
-					CPad::TempKeyState.DEL = 0;
-					break;
-				}
-				
-			case rsHOME:
-				{
-					CPad::TempKeyState.HOME = 0;
-					break;
-				}
-				
-			case rsEND:
-				{
-					CPad::TempKeyState.END = 0;
-					break;
-				}
-				
-			case rsPGUP:
-				{
-					CPad::TempKeyState.PGUP = 0;
-					break;
-				}
-				
-			case rsPGDN:
-				{
-					CPad::TempKeyState.PGDN = 0;
-					break;
-				}
-				
-			case rsUP:
-				{
-					CPad::TempKeyState.UP = 0;
-					break;
-				}
-				
-			case rsDOWN:
-				{
-					CPad::TempKeyState.DOWN = 0;
-					break;
-				}
-				
-			case rsLEFT:
-				{
-					CPad::TempKeyState.LEFT = 0;
-					break;
-				}
-				
-			case rsRIGHT:
-				{
-					CPad::TempKeyState.RIGHT = 0;
-					break;
-				}
-				
-			case rsNUMLOCK:
-				{
-					CPad::TempKeyState.NUMLOCK = 0;
-					break;
-				}
-				
-			case rsPADDEL:
-				{
-					CPad::TempKeyState.DECIMAL = 0;
-					break;
-				}
-				
-			case rsPADEND:
-				{
-					CPad::TempKeyState.NUM1 = 0;
-					break;
-				}
-				
-			case rsPADDOWN:
-				{
-					CPad::TempKeyState.NUM2 = 0;
-					break;
-				}
-				
-			case rsPADPGDN:
-				{
-					CPad::TempKeyState.NUM3 = 0;
-					break;
-				}
-				
-			case rsPADLEFT:
-				{
-					CPad::TempKeyState.NUM4 = 0;
-					break;
-				}
-				
-			case rsPAD5:
-				{
-					CPad::TempKeyState.NUM5 = 0;
-					break;
-				}
-				
-			case rsPADRIGHT:
-				{
-					CPad::TempKeyState.NUM6 = 0;
-					break;
-				}
-				
-			case rsPADHOME:
-				{
-					CPad::TempKeyState.NUM7 = 0;
-					break;
-				}
-				
-			case rsPADUP:
-				{
-					CPad::TempKeyState.NUM8 = 0;
-					break;
-				}
-				
-			case rsPADPGUP:
-				{
-					CPad::TempKeyState.NUM9 = 0;
-					break;
-				}
-				
-			case rsPADINS:
-				{
-					CPad::TempKeyState.NUM0 = 0;
-					break;
-				}
-				
-			case rsDIVIDE:
-				{
-					CPad::TempKeyState.DIV = 0;
-					break;
-				}
-				
-			case rsTIMES:
-				{
-					CPad::TempKeyState.MUL = 0;
-					break;
-				}
-				
-			case rsMINUS:
-				{
-					CPad::TempKeyState.SUB = 0;
-					break;
-				}
-				
-			case rsPADENTER:
-				{
-					CPad::TempKeyState.ENTER = 0;
-					break;
-				}
-				
-			case rsPLUS:
-				{
-					CPad::TempKeyState.ADD = 0;
-					break;
-				}
-				
-			case rsENTER:
-				{
-					CPad::TempKeyState.EXTENTER = 0;
-					break;
-				}
-				
-			case rsSCROLL:
-				{
-					CPad::TempKeyState.SCROLLLOCK = 0;
-					break;
-				}
-				
-			case rsPAUSE:
-				{
-					CPad::TempKeyState.PAUSE = 0;
-					break;
-				}
-				
-			case rsBACKSP:
-				{
-					CPad::TempKeyState.BACKSP = 0;
-					break;
-				}
-				
-			case rsTAB:
-				{
-					CPad::TempKeyState.TAB = 0;
-					break;
-				}
-				
-			case rsCAPSLK:
-				{
-					CPad::TempKeyState.CAPSLOCK = 0;
-					break;
-				}
-				
-			case rsLSHIFT:
-				{
-					CPad::TempKeyState.LSHIFT = 0;
-					break;
-				}
-				
-			case rsSHIFT:
-				{
-					CPad::TempKeyState.SHIFT = 0;
-					break;
-				}
-				
-			case rsRSHIFT:
-				{
-					CPad::TempKeyState.RSHIFT = 0;
-					break;
-				}
-				
-			case rsLCTRL:
-				{
-					CPad::TempKeyState.LCTRL = 0;
-					break;
-				}
-				
-			case rsRCTRL:
-				{
-					CPad::TempKeyState.RCTRL = 0;
-					break;
-				}
-				
-			case rsLALT:
-				{
-					CPad::TempKeyState.LALT = 0;
-					break;
-				}
-				
-			case rsRALT:
-				{
-					CPad::TempKeyState.RALT = 0;
-					break;
-				}
-				
-				
-			case rsLWIN:
-				{
-					CPad::TempKeyState.LWIN = 0;
-					break;
-				}
-				
-			case rsRWIN:
-				{
-					CPad::TempKeyState.RWIN = 0;
-					break;
-				}
-				
-			case rsAPPS:
-				{
-					CPad::TempKeyState.APPS = 0;
-					break;
-				}
-				
-			case rsF1:
-			case rsF2:
-			case rsF3:
-			case rsF4:
-			case rsF5:
-			case rsF6:
-			case rsF7:
-			case rsF8:
-			case rsF9:
-			case rsF10:
-			case rsF11:
-			case rsF12:
-				{
-					CPad::TempKeyState.F[c - rsF1] = 0;
-					break;
-				}
-				
-			default:
-				{
-					if ( c < 255 )
-					{
-						CPad::TempKeyState.VK_KEYS[c] = 0;
-					}
-					break;
-				}
+			if ( c < 255 )
+				CPad::TempKeyState.VK_KEYS[c] = 0;
 		}
+
 		
 		if ( CPad::m_bMapPadOneToPadTwo )
 		{
