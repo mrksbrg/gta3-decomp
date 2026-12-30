@@ -8,6 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import machine  # noqa: E402
 import own  # noqa: E402
+from unittest import mock  # noqa: E402
 import rowtable  # noqa: E402
 import unproven  # noqa: E402
 
@@ -378,6 +379,204 @@ class Functions(unittest.TestCase):
         self.assertNotEqual(said(CALLS.replace("GetModelIndex", "TakeModel"), CALLS_NEW.replace("GetModelIndex", "TakeModel")), "")
 
 
+CAMS = """enum { NEAR_CAM = 1, FAR_CAM, TOP_CAM, SIDE_CAM, NO_CAM };
+int gCount;
+struct Vec { float x; };
+struct Cam {
+	enum { MODE_CAR = 1, MODE_PED, MODE_BOAT, MODE_TRAIN, MODE_NONE };
+	short Mode;
+	float Speed;
+	void Car(const Vec &target, float speed);
+	void Ped(const Vec &target, float speed);
+	void Boat(const Vec &target, float speed);
+	void Train(const Vec &target, float speed);
+	void Dead(void);
+};
+struct LowCam : Cam { void Ped(const Vec &target, float speed); };
+"""
+CAM_OLD = CAMS + """
+static void
+ProcessMode(Cam *cam, const Vec &target, float other)
+{
+	switch(cam->Mode) {
+	case Cam::MODE_CAR:
+		cam->Car(target, cam->Speed);
+		break;
+	case Cam::MODE_PED:
+	case Cam::MODE_BOAT:
+		cam->Ped(target, cam->Speed);
+		break;
+	case Cam::MODE_TRAIN:
+		cam->Train(target, cam->Speed);
+		break;
+	default:
+		cam->Dead();
+		break;
+	}
+}
+"""
+CAM_NEW = CAMS + """
+typedef void (Cam::*ProcessCam)(const Vec &target, float speed);
+
+struct ModeRow
+{
+	short mode;
+	ProcessCam process;
+};
+
+static const ModeRow aModes[] = {
+	{ Cam::MODE_CAR, &Cam::Car },
+	{ Cam::MODE_PED, &Cam::Ped },
+	{ Cam::MODE_BOAT, &Cam::Ped },
+	{ Cam::MODE_TRAIN, &Cam::Train },
+};
+
+static void
+ProcessMode(Cam *cam, const Vec &target, float other)
+{
+	for(const ModeRow &row : aModes) {
+		if(row.mode == cam->Mode) {
+			(cam->*row.process)(target, cam->Speed);
+			return;
+		}
+	}
+	cam->Dead();
+}
+"""
+DOORS = HEAD + """
+static void
+Turn(int32 door)
+{
+	gOther = 0;
+	switch(door) {
+	case RED:
+		gVolume = 1;
+		Play(3, 0.5f);
+		break;
+	case BLUE:
+		gVolume = 2;
+		Play(4, 0.5f);
+		break;
+	case GREEN:
+		++gCount;
+		break;
+	case GREY:
+		Play(7, 1.0f);
+		break;
+	default:
+		break;
+	}
+}
+"""
+DOORS_NEW = HEAD + """
+static void
+Turn(int32 door)
+{
+	struct Row { int32 door; int volume; int sample; };
+	static const Row aRows[] = { { RED, 1, 3 }, { BLUE, 2, 4 } };
+	struct Counter { int32 door; int *count; };
+	static const Counter aCounters[] = { { GREEN, &gCount } };
+	gOther = 0;
+	for(const Row &row : aRows)
+		if(row.door == door) {
+			gVolume = row.volume;
+			Play(row.sample, 0.5f);
+			return;
+		}
+	for(const Counter &counter : aCounters)
+		if(counter.door == door) {
+			++*counter.count;
+			return;
+		}
+	switch(door) {
+	case GREY:
+		Play(7, 1.0f);
+		break;
+	default:
+		break;
+	}
+}
+"""
+RUNS = COUNT.replace("	default: Play(0, 0.0f); break;\n", "	default: break;\n").replace("case GREEN: ++gOther; break;", "case GREEN: ++gOther;")
+RUNS_NEW = COUNT_NEW.replace("	Play(0, 0.0f);\n", "")
+
+
+class Wider(unittest.TestCase):
+    """The three kinds of tables that the owner allowed on 30 December 2026"""
+    def faults(self, old, new, *changes):
+        self.assertEqual(said(old, new), "")
+        for a, b in changes:
+            self.assertEqual(new.count(a) > 0, True, a)
+            self.assertNotEqual(said(old, new.replace(a, b, 1)), "", (a, b))
+
+    def off(self, name, old, new):
+        was = getattr(rowtable, name)
+        try:
+            setattr(rowtable, name, False)
+            self.assertNotEqual(said(old, new), "", name)
+        finally:
+            setattr(rowtable, name, was)
+
+    def test_functions_of_another_class(self):
+        self.off("OBJECTS", CAM_OLD, CAM_NEW)
+        self.faults(CAM_OLD, CAM_NEW, ("MODE_CAR, &Cam::Car", "MODE_CAR, &Cam::Ped"), ("	{ Cam::MODE_BOAT, &Cam::Ped },\n", ""), ("MODE_BOAT, &Cam::Ped", "MODE_BOAT, &Cam::Boat"),
+                    ("MODE_PED, ", "MODE_NONE, "), ("&Cam::Train", "&LowCam::Train"), ("&Cam::Train", "&Train"), ("&Cam::Train", "Cam::Train"), ("(cam->*row", "(this->*row"), ("(cam->*row", "(other->*row"),
+                    ("(target, cam->Speed)", "(target, other)"), ("(target, cam->Speed)", "(target)"), ("			return;\n", ""), ("			return;\n", "			break;\n"),
+                    ("row.mode == cam", "row.mode != cam"), ("			return;\n", "			cam->Dead();\n			return;\n"), ("	cam->Dead();\n}", "}"), ("::MODE_TRAIN, ", "::MODE_CAR, "),
+                    ("(cam->*row.process)(target, cam->Speed);", "gCount = (cam->*row.process)(target, cam->Speed);"), ("typedef void (Cam::*", "typedef void (LowCam::*"))
+
+    def test_only_a_pointer_of_just_this_class(self):
+        for head in ("LowCam *cam", "Cam &cam", "Cam **cam", "Low::Cam *cam", "Ptr<Cam> cam", "Cam *&cam", "auto *cam", "struct Cam *cam"):  # the last one is right, but not needed
+            a, b = CAM_OLD.replace("Cam *cam", head), CAM_NEW.replace("Cam *cam", head)
+            self.assertNotEqual(said(a, b), "", head)
+        self.assertEqual(said(CAM_OLD.replace("Cam *cam", "const Cam *cam"), CAM_NEW.replace("Cam *cam", "const Cam *cam")), "")  # the compiler asks for const functions then
+        for line in ("	LowCam *cam = gLow;\n", "	Cam *cam = gCam;\n"):  # another variable of that name
+            a, b = CAM_OLD.replace("{\n	switch", "{\n" + line + "	switch"), CAM_NEW.replace("{\n	for", "{\n" + line + "	for")
+            self.assertNotEqual(said(a, b), "", line)
+
+    def test_a_call_that_gives_the_pointer(self):
+        old, new = CAM_OLD.replace("cam->", "Cams::Get(FAR_CAM)->"), CAM_NEW.replace("cam->", "Cams::Get(FAR_CAM)->")
+        old, new = (t.replace("switch(Cams::Get(FAR_CAM)->Mode)", "switch(other)").replace("== Cams::Get(FAR_CAM)->Mode", "== other") for t in (old, new))
+        for text, right in (("static Cam *Get(int n);", True), ("Cam *Get(int n);", False), ("static LowCam *Get(int n);", False), ("static Cam &Get(int n);", False), ("static const Cam *Get(int n);", False),
+                            ("static Cam *Get(int n); static LowCam *Get(short n);", False), ("static Cam **Get(int n);", False), ("static Ptr<Cam> Get(int n);", False), ("static CamPointer Get(int n);", False), ("int n;", False)):
+            with mock.patch.object(rowtable, "class_text", lambda name: (text,) if name == "Cams" else ()):
+                self.assertEqual(said(old, new) == "", right, text)
+        with mock.patch.object(rowtable, "class_text", lambda name: ("static Cam *Get(int n);",) if name == "Cams" else ()):
+            self.faults(old, new, ("Cams::Get(FAR_CAM)->*", "Cams::Get(TOP_CAM)->*"), ("Cams::Get(FAR_CAM)->*", "Cams::Get()->*"), ("Cams::Get(FAR_CAM)->*", "Others::Get(FAR_CAM)->*"), ("MODE_CAR, &Cam::Car", "MODE_CAR, &Cam::Ped"))
+            for line in ("	struct Cams { static Cam *Get(int n); };\n",):
+                self.assertNotEqual(said(old.replace("{\n	switch", "{\n" + line + "	switch"), new.replace("{\n	for", "{\n" + line + "	for")), "")
+        with mock.patch.object(rowtable, "class_text", lambda name: ("static Cam *Get(int n);",) * 2):  # two classes of that name
+            self.assertNotEqual(said(old, new), "")
+
+    def test_a_class_that_the_function_hides(self):
+        line = "	struct Cam { enum { MODE_CAR = 9 }; };\n"
+        self.assertNotEqual(said(CAM_OLD.replace("{\n	switch", "{\n" + line + "	switch"), CAM_NEW.replace("{\n	for", "{\n" + line + "	for")), "")
+
+    def test_several_loops_with_a_bare_return(self):
+        self.off("LEAVES", DOORS, DOORS_NEW)
+        self.faults(DOORS, DOORS_NEW, ("{ RED, 1, 3 }", "{ RED, 2, 3 }"), ("{ RED, 1, 3 }", "{ BLUE, 1, 3 }"), ("{ BLUE, 2, 4 }", "{ GREEN, 2, 4 }"), (", { BLUE, 2, 4 }", ""), ("&gCount", "&gOther"),
+                    ("			Play(row.sample, 0.5f);\n			return;\n", "			Play(row.sample, 0.5f);\n"), ("			Play(row.sample, 0.5f);\n			return;\n", "			Play(row.sample, 0.5f);\n			break;\n"),
+                    ("			++*counter.count;\n			return;\n", "			++*counter.count;\n"), ("			++*counter.count;\n			return;\n", "			++*counter.count;\n			break;\n"),
+                    ("{ GREEN, &gCount }", "{ GREY, &gCount }"), ("	case GREY:\n		Play(7", "	case GREEN:\n		Play(7"), ("	switch(door) {\n	case GREY", "	switch(gOther) {\n	case GREY"), ("Play(7, 1.0f);", "Play(8, 1.0f);"))
+
+    def test_what_stands_behind_several_loops(self):
+        old = DOORS.replace("	default:\n		break;\n	}\n", "	default:\n		break;\n	}\n	gWet = 0.0f;\n")
+        new = DOORS_NEW.replace("	default:\n		break;\n	}\n", "	default:\n		break;\n	}\n	gWet = 0.0f;\n")
+        self.assertNotEqual(said(old, new), "")  # a row returns, so it leaves the last line out
+        right = new.replace("			return;\n", "			gWet = 0.0f;\n			return;\n")
+        self.assertEqual(said(old, right), "")
+        self.assertNotEqual(said(old, right.replace("			gWet = 0.0f;\n", "", 1)), "")
+
+    def test_a_case_that_runs_on_into_an_empty_default(self):
+        self.off("RUNS_ON", RUNS, RUNS_NEW)
+        self.faults(RUNS, RUNS_NEW, ("{ GREEN, &gOther }", "{ GREEN, &gCount }"), (", { GREEN, &gOther }", ""), ("{ BLUE, &gCount }", "{ GREY, &gCount }"))
+        self.assertEqual(said(RUNS.replace("default: break;", "case GREY: default: break;"), RUNS_NEW), "")
+        for behind in ("default: Play(0, 0.0f); break;", "default: return;", "case GREY: break; default: break;", "case GREY: ++gCount; break;", "case GREY: break;", "default: ++gCount;", "default: break; ++gCount;"):
+            self.assertNotEqual(said(RUNS.replace("default: break;", behind), RUNS_NEW), "", behind)
+        self.assertNotEqual(said(RUNS.replace("BLUE: ++gCount; break;", "BLUE: ++gCount;"), RUNS_NEW), "")  # runs on into a case that does something
+
+
+
 @unittest.skipUnless(machine.WINDOWS and os.path.isdir(os.path.join(machine.REPO, "build", "obj")), "needs the compiler and a build")
 class RowTableCompiled(unittest.TestCase):
     def of(self, old, new):
@@ -405,6 +604,16 @@ class RowTableCompiled(unittest.TestCase):
         for old in (CALLS.replace("int Cop(int sound);", "unsigned Cop(int sound);"), CALLS.replace("int Fan(int sound, int model);", "int Fan(int sound, short model);")):
             head = old[:old.index("int\nVoices::Get(")]
             self.assertIn("another kind of function", self.of(old, head + CALLS_NEW[len(VOICES):]))
+
+    def test_wider(self):
+        for old, new in ((CAM_OLD, CAM_NEW), (DOORS, DOORS_NEW), (RUNS, RUNS_NEW)):
+            self.assertEqual(self.of(old, new), "")
+        for name in ("Car", "Train"):  # another kind of function than the typedef says
+            a = "void %s(const Vec &target, float speed)" % name
+            old, new = (t.replace(a, a.replace("float speed", "int speed"), 1) for t in (CAM_OLD, CAM_NEW))
+            self.assertIn("another kind of function", self.of(old, new))
+        two = "void Train(const Vec &target, float speed);", "void Train(const Vec &target, float speed); void Train(const Vec &target, int speed);"
+        self.assertNotEqual(self.of(CAM_OLD.replace(*two), CAM_NEW.replace(*two)), "")
 
     def test_a_name_that_the_class_has_too(self):
         own_cop = ("struct Voices {", "struct Voices {\n	enum { COP = 7 };")
