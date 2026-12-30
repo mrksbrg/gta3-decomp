@@ -9,8 +9,8 @@ State: 2026-12-30 20:50, `master` at 39be78a61 (round 80). 1082 files of `src/` 
 | what | files | gain | state |
 |---|---|---:|---|
 | Steps with several random numbers in one expression are made on Windows, where `drawn.py` or identical code shows their order | `CarBuoyancy.cpp`, `ObjectDamage.cpp` | up to 2.84 | lane win has both files now; lane mac's estimate is 10 for each |
-| Recipe X and a type that lives in a class: `const CarControls &` in the member function is `const CCarCtrl::CarControls &` in the new one | `CarCtrlSteerMission.cpp` | 0.56 | to be repaired in `splitswitch.py` |
-| Recipe A and arguments with a default value | `screendroplets.cpp` (`NewDrop`) | up to 0.32 | to be repaired in `argmap.py` |
+| Recipe X and a static member function: `Steer(...)` in the member function is `CCarCtrl::Steer(...)` in the new one | `CarCtrlSteerMission.cpp` | 0.56 | repaired on 30 December; the type `CarControls` stands outside the class and was never the cause |
+| Recipe A and a function that stands twice, once for each graphics library, with the same parameters | `screendroplets.cpp` (`RenderIndexedPrimitive_UV2`) | 0.32 | waits, since it opens one file only; `NewDrop`, with its default values, needs no repair |
 
 **(b) Ideas that need the owner's yes**
 
@@ -18,8 +18,8 @@ State: 2026-12-30 20:50, `master` at 39be78a61 (round 80). 1082 files of `src/` 
 |---|---|---:|---|
 | Steps in code that no computer of ours compiles, checked by the text checks alone | `skyfs.c`, `MemoryHeap.cpp`, `TexturePools.cpp`, `RwPS2AlphaTest.cpp`, `RwMatFX.cpp`, `mainPS2.cpp`, and the `#if defined(PS2)` halves of `MemoryCard*.cpp` | up to 11.4 for the first five, 4.1 for `mainPS2.cpp`; the third part is not counted | high: a mistake may stay for good, since nothing builds or plays the code. A typing mistake would break a build that nobody here makes |
 | Steps in `WinMain` without identical machine code. Its `message` may be read before it is set, so they are refused | `win.cpp` 5.81 | up to 4.2; no draft shows how much | middle: every game starts through it, but the end of the game and a lost window have to be tried by hand |
-| The relaxed rules that lanes mac and lap2 use (`trial.py`: moved returns, left-out code) for lanes lap1 and win too | 102 files | not known; it has to be tried | low to middle: in use there since 27 December; the comparison of the machine code has undone some of these steps, and no fault in a game is on record |
-| Recipe A with a cast in the braces, when it casts to exactly the parameter's old type | `Pager.cpp`, `MBlur.cpp`; two calls in the shadow files | 0.32, and 0.32 more if two other functions in `MBlur.cpp` follow | low: the conversion happens today too, only silently |
+| The relaxed rules that lanes mac and lap2 use (`trial.py`: moved returns, left-out code) for lanes lap1 and win too | 102 files | not known; it has to be tried | **decided on 30 December: yes, from now on** |
+| Recipe A with a cast in the braces, when it casts to exactly the parameter's old type | `Pager.cpp`, `MBlur.cpp`; two calls in the shadow files | 0.32, and 0.32 more if two other functions in `MBlur.cpp` follow | **decided on 30 December: yes, from now on**; a draft brings `Pager.cpp` to 10 |
 | Taking out code that is never compiled | `CarInput.cpp` 9.36 | up to 0.64 | low for the game; the code is gone from the source |
 
 ## What CodeScene still reports

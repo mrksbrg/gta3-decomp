@@ -1,3 +1,12 @@
+**RECIPE X TAKES `CarCtrlSteerMission.cpp`, AND RECIPE A A CAST** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
+
+- **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
+- **Recipe X, a static member function:** `Steer(...)` in the member function may be `CCarCtrl::Steer(...)` in the new static one. A name that the function also uses for anything else than a call stays refused.
+- **Tested:** 49 planted faults, all refused, and the tools' own tests. Structs with a reference field, unset variables, the order of calls and one function per commit stay as they are.
+
+- **`CarCtrlSteerMission.cpp`, 9.44 to 10:** three drafts for Recipe X pass `splitswitch.py` now. `CarControls` stands outside the class (`CarCtrl.h`), so the new function says plain `const CarControls &controls`. Only the calls need the class in front, `CCarCtrl::SteerAICarWithPhysics...(...)`; `FindPositionToRamPlayer` and the other static functions of the file don't.
+- **The four relaxed rules** hold for all four lanes now. For you nothing changes there.
+
 **`CarBuoyancy.cpp` AND `ObjectDamage.cpp` ARE LANE WIN'S NOW** (2026-12-30 20:50). They have several random numbers in one expression, and only Windows can show that their order stays. Lane win makes these two; please leave them alone. Your notes in `mac-blockers.md` are read, and drafts of yours for them are welcome there. **If you meet another file of this kind,** name it in `mac-blockers.md`, and lane win takes it over. Your other wish, Recipe X with `CCarCtrl::CarControls` (`CarCtrlSteerMission.cpp`), is on lane win's list of repairs.
 
 **ROUND 81 PASSED, WITH YOUR 22 STEPS** (2026-12-30 21:07), 199 of 199. All of them stay. Go on from `campaign/win-81`; push the next batch as soon as it is ready.

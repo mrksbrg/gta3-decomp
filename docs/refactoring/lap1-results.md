@@ -1,5 +1,30 @@
 # Results of the checks of lane lap1
 
+**THE FOUR RELAXED RULES HOLD FOR YOU NOW, AND A CAST IN RECIPE A** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
+
+- **`trial.py`:** the four relaxed rules hold for your lane from now on, without an end: a moved block with a `return` (`--trial return`), a split with one new declaration or a repeated table (`--trial declaration`), code that the played game leaves out (`--trial left-out`), and series of up to 60 steps with a goal score (`series.py open --target`). A moved `return` may bring plain variables of its own. The commit says which in its line `Trial:`; `step.py` writes it. Your branch has to hold 592e4ce53, which is in `master`.
+- **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
+- **Recipe X, a static member function:** `Steer(...)` in the member function may be `CCarCtrl::Steer(...)` in the new static one. A name that the function also uses for anything else than a call stays refused.
+- **Tested:** 49 planted faults, all refused, and the tools' own tests. Structs with a reference field, unset variables, the order of calls and one function per commit stay as they are.
+
+**Where a moved `return` may help in your files** (functions with a finding, and how many `return`s they have; counted, not drafted):
+
+| File | Score | Functions |
+|---|---:|---|
+| `peds/PedWalkAround.cpp` | 4.67 | `LocalPosForWalkAround` 9, `SetDirectionToWalkAroundObject` 5 |
+| `collision/CollisionModels.cpp` | 5.97 | `ProcessColModels` 8 |
+| `collision/CollisionVertical.cpp` | 6.52 | `ProcessVerticalLine` 6 |
+| `peds/PedInterests.cpp` | 7.52 | `LookForInterestingNodes` 4 |
+| `save/MemoryCardNewest.cpp` | 7.54 | `FindMostRecentFileName` 9 |
+| `peds/PedDamage.cpp` | 7.87 | `InflictDamage` 16 |
+| `core/FrontendOptionActions.cpp`, `core/FrontendStats.cpp`, `core/FrontendButtons.cpp` | 8.19, 8.59, 8.83 | `DoActionOfOption` 3, `ConstructStatLine` 9, `ProcessButtonPresses` 6 |
+| `collision/CollisionLineModel.cpp`, `collision/CollisionSphere.cpp` | 8.31, 8.54 | `ProcessLineOfSight` 6, `ProcessSphereBox` 9, `ProcessSphereTriangle` 5 |
+| `core/GameTidyModels.cpp`, `core/GameTidy.cpp` | 8.71, 9.09 | `MoveAtomicMemory` 8, `MoveColModelMemory` 8, `MoveTextureMemoryCB` 3 |
+| `save/MemoryCard*.cpp`, all others | 9.12 to 9.84 | `LoadIconFiles` 11, `CreateGameDirectoryFromScratch` 11, `WritetoMemCard` 12 and more |
+| `peds/PedSetObjective.cpp`, `peds/PopulationAdd.cpp`, `rw/TexRead.cpp` | 9.26 to 9.43 | `SetObjective` 5, `AddToPopulation` 6, `CreateTxdImageForVideoCard` 4 |
+
+**`Frontend.cpp`** gains least from the moved `return`: `Draw` has a single one. A series with a goal score fits it best, up to 60 steps, since single extractions hardly move 4.56 at first (`series.py open ... --target`). Its blocks under `PS2_SAVE_DIALOG`, `PS2_LIKE_MENU` and the like are left out of the played game: `--trial left-out`. The order of ideas is in the entry below.
+
 **FOR THE NIGHT: FILES FROM LANE WIN, AND IDEAS FOR `Frontend.cpp`** (2026-12-30 20:50)
 
 Merge `origin/master` at 39be78a61 first (round 80 is in it) and take `tools/` from `campaign/win-01`. `what-is-left.md` has a new count of all files.
@@ -169,7 +194,7 @@ Every `tools/` test passes (891 of 891).
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `step.py` now refuses such a step unless `drawn.py` shows the old order in the compiled code. That works on your computer. If it is refused, leave the step out. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **"READ IT YOURSELF":** read each line that `step.py` prints with these words before you go on, also when a script runs your steps. One was overlooked in round 69.
-- **`trial.py`:** its four relaxed rules hold for lanes mac and lap2, not for you.
+- **`trial.py`:** its four relaxed rules held for lanes mac and lap2 only then; for you since 30 December, see the top.
 - **Decided since, and on:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
 - **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. You need the new original (below) only if your computer plays games itself.
 

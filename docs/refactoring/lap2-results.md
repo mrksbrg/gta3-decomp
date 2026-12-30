@@ -1,5 +1,17 @@
 # Results of the checks of lane lap2
 
+**A CAST IN RECIPE A IS ALLOWED** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
+
+- **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
+- **Recipe X, a static member function:** `Steer(...)` in the member function may be `CCarCtrl::Steer(...)` in the new static one. A name that the function also uses for anything else than a call stays refused.
+- **Tested:** 49 planted faults, all refused, and the tools' own tests. Structs with a reference field, unset variables, the order of calls and one function per commit stay as they are.
+
+**Open with the cast, in your files:**
+
+- **`text/Pager.cpp`, 9.68 to 10:** `AddMessageWithNumber` with `const CBriefNumbers &numbers` (it is in `Messages.h`) and a new struct for `speed`, `priority` and `a11`, all three `uint16`. The one caller, in `Script3.cpp` (lane mac's file, only this call changes), writes `{ (uint16)ScriptParams[1], (uint16)ScriptParams[2], (uint16)ScriptParams[3] }`. The test driver already takes both forms. A draft passes `argmap.py`; it was not compiled yet.
+- **`renderer/MBlur.cpp`, 9.68:** `MotionBlurRender` with seven arguments, one caller in `CameraFade.cpp`. `ChooseBlurColor` and `OverlayRender` with five each have to follow for 10.
+- **`StoreShadowToBeRendered` and `StoreStaticShadow`** in the shadow files: the calls that hand an `int` or a `float` to a narrower parameter.
+
 **A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
 
 - **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
