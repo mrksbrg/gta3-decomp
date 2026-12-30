@@ -500,3 +500,4 @@ mac-498,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-30 21:22
 mac-499,src/weapons/WeaponInfo.cpp,smell Large Method,2026-12-30 21:23,15cd3c660b,9.58,1,2026-12-30 21:24,d802aeb7b6,10.0,kept
 mac-500,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-30 21:24,a5ac1594a4,9.52,0,2026-12-30 21:24,e53ca7db31,9.52,undone
 mac-501,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:25,b58e076e2e,9.53,1,2026-12-30 21:26,efa4a2549b,9.84,kept
+mac-502,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 21:26,944ba76252,9.04,,,,,open
