@@ -37,18 +37,11 @@ AreBothTooFar(const AngleToEachSide &angleDiff)
 	return angleDiff.left > HALFPI && angleDiff.right > HALFPI;
 }
 
-// The angle to where a car wants to go, and the one that it points to
-struct WantedAngle
-{
-	float toTarget;
-	float forward;
-};
-
 static float
-ChooseWeavingAngle(const WantedAngle &angle, float angleToWeaveLeft, float angleToWeaveRight)
+ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
 {
-	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angle.forward - angle.toTarget);
-	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angle.toTarget + angleDiffFromActualToTarget / 2);
+	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angleForward - angleToTarget);
+	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
 	float angleDiffLeft = FindAngleSize(angleToWeaveLeft - angleToBisectActualToTarget);
 	float angleDiffRight = FindAngleSize(angleToWeaveRight - angleToBisectActualToTarget);
 	if (AreBothTooFar({ angleDiffLeft, angleDiffRight }))
@@ -102,7 +95,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 			}
 		}
 	}
-	return ChooseWeavingAngle({ angleToTarget, angleForward }, angleToWeaveLeft, angleToWeaveRight);
+	return ChooseWeavingAngle(angleToTarget, angleForward, angleToWeaveLeft, angleToWeaveRight);
 }
 
 static float
