@@ -67,7 +67,7 @@ void CDigitalClock::Update()
 		m_bVisible = false;
 }
 
-void CDigitalClock::RenderCharacter(int c, const char *clockMessage, uint8 r, uint8 g, uint8 b)
+void CDigitalClock::RenderCharacter(int c, const char *clockMessage, const CDigitalClockColor &color)
 {
 	CVector coronaCoord, screenCoord;
 	float screenW, screenH;
@@ -89,7 +89,7 @@ void CDigitalClock::RenderCharacter(int c, const char *clockMessage, uint8 r, ui
 					screenCoord.x, screenCoord.y, screenCoord.z,
 					screenW * m_fScale * 0.12f,
 					screenW * m_fScale * 0.12f,
-					r, g, b,
+					color.r, color.g, color.b,
 					255,
 					1.0f / screenCoord.z,
 					255);
@@ -124,7 +124,7 @@ void CDigitalClock::Render()
 
 		for (int c = 0; c < 5; ++c) // for each char to be displayed
 		{
-			RenderCharacter(c, clockMessage, r, g, b);
+			RenderCharacter(c, clockMessage, { r, g, b });
 		}
 
 		CSprite::FlushSpriteBuffer();
