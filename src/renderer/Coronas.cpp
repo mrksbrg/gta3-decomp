@@ -148,14 +148,10 @@ CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 al
 
 		ClearCorona(&aCoronas[i]);
 
-	}else{
-		// use existing one
-
-		if(aCoronas[i].fadeAlpha == 0 && alpha == 0){
-			// unregister
-			aCoronas[i].id = 0;
-			return;
-		}
+	}else if(aCoronas[i].fadeAlpha == 0 && alpha == 0){	// use existing one
+		// unregister
+		aCoronas[i].id = 0;
+		return;
 	}
 
 	aCoronas[i].id = id;
