@@ -103,31 +103,41 @@ CloseDoorIfNotClosed(CGarage *garage)
 	}
 }
 
+typedef void (*DoorFunction)(CGarage *garage);
+
+struct tDoorAfterFailure
+{
+	uint8 type;
+	DoorFunction moveDoor;
+};
+
+static const tDoorAfterFailure aDoorsAfterFailure[] = {
+	{ GARAGE_MISSION, CloseDoorIfNotClosed },
+	{ GARAGE_COLLECTORSITEMS, CloseDoorIfNotClosed },
+	{ GARAGE_COLLECTSPECIFICCARS, CloseDoorIfNotClosed },
+	{ GARAGE_COLLECTCARS_1, CloseDoorIfNotClosed },
+	{ GARAGE_COLLECTCARS_2, CloseDoorIfNotClosed },
+	{ GARAGE_COLLECTCARS_3, CloseDoorIfNotClosed },
+	{ GARAGE_FORCARTOCOMEOUTOF, CloseDoorIfNotClosed },
+	{ GARAGE_60SECONDS, CloseDoorIfNotClosed },
+	{ GARAGE_MISSION_KEEPCAR, CloseDoorIfNotClosed },
+	{ GARAGE_FOR_SCRIPT_TO_OPEN, CloseDoorIfNotClosed },
+	{ GARAGE_HIDEOUT_ONE, CloseDoorIfNotClosed },
+	{ GARAGE_HIDEOUT_TWO, CloseDoorIfNotClosed },
+	{ GARAGE_HIDEOUT_THREE, CloseDoorIfNotClosed },
+	{ GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE, CloseDoorIfNotClosed },
+	{ GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR, CloseDoorIfNotClosed },
+	{ GARAGE_MISSION_KEEPCAR_REMAINCLOSED, CloseDoorIfNotClosed },
+};
+
 static void
 CloseDoorOfUsualGarage(CGarage *garage)
 {
-	switch (garage->m_eGarageType) {
-	case GARAGE_MISSION:
-	case GARAGE_COLLECTORSITEMS:
-	case GARAGE_COLLECTSPECIFICCARS:
-	case GARAGE_COLLECTCARS_1:
-	case GARAGE_COLLECTCARS_2:
-	case GARAGE_COLLECTCARS_3:
-	case GARAGE_FORCARTOCOMEOUTOF:
-	case GARAGE_60SECONDS:
-	case GARAGE_MISSION_KEEPCAR:
-	case GARAGE_FOR_SCRIPT_TO_OPEN:
-	case GARAGE_HIDEOUT_ONE:
-	case GARAGE_HIDEOUT_TWO:
-	case GARAGE_HIDEOUT_THREE:
-	case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
-	case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
-	case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
-		CloseDoorIfNotClosed(garage);
-		break;
-	default:
-		break;
-	}
+	for (const tDoorAfterFailure &row : aDoorsAfterFailure)
+		if (row.type == garage->m_eGarageType) {
+			row.moveDoor(garage);
+			return;
+		}
 }
 
 void CGarage::PlayerArrestedOrDied()
