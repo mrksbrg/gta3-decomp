@@ -482,3 +482,4 @@ mac-480,src/control/CarCtrlSteerMission.cpp,smell Complex Method,2026-12-30 20:4
 mac-481,src/vehicles/CarSuspension.cpp,smell Primitive Obsession,2026-12-30 20:46,873dd2db40,9.68,7,2026-12-30 20:55,6302f8bf44,10.0,kept
 mac-482,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 20:55,289fd3fe8e,8.76,0,2026-12-30 20:55,50d0c81060,8.76,undone
 mac-483,src/vehicles/CarPreRender.cpp,smell Primitive Obsession,2026-12-30 20:56,f22ad582b7,8.76,3,2026-12-30 20:59,939c0d4315,9.04,kept
+mac-484,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-30 20:59,99086a4056,9.39,,,,,open
