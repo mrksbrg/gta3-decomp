@@ -441,3 +441,4 @@ mac-439,src/control/Script5LocateCharNearChar.cpp,function CRunningScript::Locat
 mac-440,src/core/PadReconcile.cpp,function CPad::ReconcileTwoControllersInput,2026-12-30 17:04,a134b82c74,8.81,0,2026-12-30 17:04,0a295d2b79,8.81,undone
 mac-441,src/control/Script5Area.cpp,function CRunningScript::CarInAreaCheckCommand,2026-12-30 17:04,e06d33fb3b,9.66,1,2026-12-30 17:05,efd2a3247e,9.68,kept
 mac-442,src/control/Script5CollectiveLocateChar.cpp,function CRunningScript::LocateCollectiveCharCommand,2026-12-30 17:06,1150f235d1,9.31,1,2026-12-30 17:07,146b71864c,9.6,kept
+mac-443,src/control/Script5CollectiveLocate.cpp,function CRunningScript::LocateCollectiveCommand,2026-12-30 17:07,eecd4d5c34,8.51,,,,,open
