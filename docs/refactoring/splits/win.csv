@@ -6,3 +6,4 @@ src/peds/PedMove.cpp,src/peds/Ped.cpp,affafa8e59
 src/core/FrontendPs2Draw.cpp,src/core/Frontend_PS2.cpp,c54746b8e3
 src/core/FrontendPs2Shared.h,src/core/Frontend_PS2.cpp,c54746b8e3
 src/core/FrontendPs2Input.cpp,src/core/Frontend_PS2.cpp,0f6c2fda2c
+src/save/MemoryCardLoad.cpp,src/save/MemoryCard.cpp,0a64663047
