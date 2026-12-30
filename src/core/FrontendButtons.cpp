@@ -858,6 +858,23 @@ MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
 #endif
 }
 
+static void
+ChooseOrGoBack(CMenuManager *menu, bool &optionSelected, bool &goBack, bool &assumeIncrease)
+{
+	if (optionSelected && ChooseOption(menu, goBack, assumeIncrease))
+		return;
+
+	if (goBack && GoBackToPreviousPage(menu))
+		return;
+
+#ifdef PS2_LIKE_MENU
+	if (bottomBarActive)
+		return;
+#endif
+
+	ChangeOptionWithKeys(menu, assumeIncrease);
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -936,18 +953,7 @@ CMenuManager::ProcessButtonPresses(void)
 	int prevOption = m_nCurrOption;
 	MoveUpOrDown(this, goUp, goDown);
 
-	if (optionSelected && ChooseOption(this, goBack, assumeIncrease))
-		return;
-
-	if (goBack && GoBackToPreviousPage(this))
-		return;
-
-#ifdef PS2_LIKE_MENU
-	if (bottomBarActive)
-		return;
-#endif
-
-	ChangeOptionWithKeys(this, assumeIncrease);
+	ChooseOrGoBack(this, optionSelected, goBack, assumeIncrease);
 }
 
 #undef GetBackJustUp
