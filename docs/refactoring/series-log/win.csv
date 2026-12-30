@@ -212,4 +212,4 @@ win-433,src/save/MemoryCardFolders.cpp,function CMemoryCard::FindMostRecentFileN
 win-450,src/core/FrontendPs2Input.cpp,function CMenuManager::ProcessControllerInput,2026-12-30 03:57,f1d2ab2046,7.0,1,2026-12-30 04:00,d72820194f,7.32,kept
 win-451,src/core/FrontendPs2Input.cpp,function ReadLeftAndRightHeld,2026-12-30 04:01,07ea10a9f0,7.32,2,2026-12-30 04:08,7a2c902628,7.32,undone
 win-452,src/core/FrontendPs2Buttons.cpp,function PlayMusicOnAudioControls,2026-12-30 04:08,41a0df0dc3,8.81,1,2026-12-30 04:11,aa817b99a4,9.24,kept
-win-453,src/core/FrontendPs2State.cpp,function CloseMenu,2026-12-30 04:11,f59d10210a,9.38,,,,,open
+win-453,src/core/FrontendPs2State.cpp,function CloseMenu,2026-12-30 04:11,f59d10210a,9.38,1,2026-12-30 04:14,3da59ef81b,9.68,kept
