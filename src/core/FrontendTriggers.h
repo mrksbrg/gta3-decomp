@@ -276,12 +276,18 @@ SetTextOfMessage(wchar *text)
 }
 
 static void
+AddOkToMessage(float y)
+{
+	MenuSaveZoneMSG_2.m_numOptions = 0;
+	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(y), TriggerSaveZone_BackToMainMenu, 0, 0);
+}
+
+static void
 ShowAlreadyFormatted(void)
 {
 	SetTextOfMessage(TheText.Get("FES_AFO"));
 	
-	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(5.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	AddOkToMessage(5.0f);
 	
 	MenuPageSaveZone_Message.ActivatePage();
 	pActiveMenuPage = &MenuPageSaveZone_Message;
@@ -292,8 +298,7 @@ ShowCardError(void)
 {
 	SetTextOfMessage(TheMemoryCard.GetErrorMessage());
 	
-	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	AddOkToMessage(15.0f);
 	
 	MenuPageSaveZone_Message.ActivatePage();
 	pActiveMenuPage = &MenuPageSaveZone_Message;
@@ -304,8 +309,7 @@ ShowError(wchar *error)
 {
 	SetTextOfMessage(error);
 	
-	MenuSaveZoneMSG_2.m_numOptions = 0;
-	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(20.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
+	AddOkToMessage(20.0f);
 	
 	MenuPageSaveZone_Message.ActivatePage();
 	pActiveMenuPage = &MenuPageSaveZone_Message;
