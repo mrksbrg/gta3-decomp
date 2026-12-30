@@ -639,15 +639,21 @@ TriggerControls_Vibrations(CMenuOnOffTriggered *widget)
 }
 
 static void
+ShowPictureInCar(int32 conf)
+{
+	if ( conf == CMenuManager::CONFIG_2 )
+		MenuPage_Controls.m_controls[0] = &MenuControls_7;
+	else
+		MenuPage_Controls.m_controls[0] = &MenuControls_4;
+}
+
+static void
 ShowControllerPicture(int32 conf)
 {
 	int32 i = MenuControls_2.GetMenuSelection();
 	if ( i == 1 )
 	{
-		if ( conf == CMenuManager::CONFIG_2 )
-			MenuPage_Controls.m_controls[0] = &MenuControls_7;
-		else
-			MenuPage_Controls.m_controls[0] = &MenuControls_4;
+		ShowPictureInCar(conf);
 	}
 	else if ( i == 0 )
 	{
