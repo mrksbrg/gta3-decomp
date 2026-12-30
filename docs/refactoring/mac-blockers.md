@@ -7,6 +7,17 @@ that end with a return. The points below still wait, and so do the gaps under "T
 - Splits of `PadCar.cpp`, `PadOnFoot.cpp`, `PadCamera.cpp`, `CamLook.cpp`, `StreamingDelete.cpp`, `ZoneCullPoints.cpp` and `Script5CollectiveObjective.cpp` would show about 10 for both halves. They only put
   look-alike functions into two files, where the duplicates are no longer counted, so they are not made.
 
+**Three more drafts of recipes, for the owner to decide** (31 December). None is merged, each has its text beside it in `docs/refactoring/recipe-draft-*.md`:
+
+| Branch | Draft | Files | Gain |
+|---|---|---|---|
+| `campaign/mac-try-317` | U, near copies that differ in a call share one loop | `GaragesTest.cpp`, `ZoneCullEntityVisibility.cpp` 9.38 to 10; `StreamingDeleteByView.cpp` 8.54 to 9.38; `StreamingDelete.cpp` 8.81 to 9.09 | 2.36 |
+| `campaign/mac-try-318` | Y, each `goto` of a `switch` written out, then Recipe L | `AudioLogicScriptObject.cpp` 7.36 to 9.84 | 2.48 |
+| `campaign/mac-try-319` | Z, Recipe L with code behind the `switch` | `AudioLogicFrontEnd.cpp` 8.55 to 9.51; `PolRadioSuspect.cpp` 8.36 to 9.68 | 2.28 |
+
+Tried without a gain: `AudioLogicPed.cpp` with Y and Z and one function per sound (7.65 to at most 7.05, the parts look alike), and both halves of `CollisionModels.cpp` in files of their own
+(5.97 to 6.33 and about 8.6, so the missing points only move).
+
 **30 December, 22:30: lane mac has no step left that the tools accept.** Its files below 10 were gone through once more, the borrowed ones too. What waits, besides the entries below:
 
 1. **Recipe X with a new member function** (one new line in the header, as in Recipe C): `CExplosion::DoEffectsOfType` (`ExplosionUpdate.cpp`, 9.68 to 10, the draft is ready). `splitswitch.py` finds the cases
