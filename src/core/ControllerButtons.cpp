@@ -341,7 +341,7 @@ IsButtonAssigned(int32 button, eControllerType type)
 {
 	bool process = true;
 
-	if ((type == KEYBOARD || type == OPTIONAL_EXTRA) && button == rsNULL)
+	if ((IsKeyboard(type)) && button == rsNULL)
 		process = false;
 	if (type == JOYSTICK && button == 0)
 		process = false;
