@@ -283,14 +283,20 @@ AddOkToMessage(float y)
 }
 
 static void
+OpenMessage(void)
+{
+	MenuPageSaveZone_Message.ActivatePage();
+	pActiveMenuPage = &MenuPageSaveZone_Message;
+}
+
+static void
 ShowAlreadyFormatted(void)
 {
 	SetTextOfMessage(TheText.Get("FES_AFO"));
 	
 	AddOkToMessage(5.0f);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -300,8 +306,7 @@ ShowCardError(void)
 	
 	AddOkToMessage(15.0f);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -311,8 +316,7 @@ ShowError(wchar *error)
 	
 	AddOkToMessage(20.0f);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -450,8 +454,7 @@ ShowSaved(void)
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(110.0f), 0.0f, TriggerSaveZone_QuitMenu, 0, 0);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
@@ -479,8 +482,7 @@ ShowSaveError(void)
 	MenuSaveZoneMSG_2.m_numOptions = 0;
 	MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(120.0f), YF(30.0f), TriggerSaveZone_BackToMainMenu, 0, 0);
 	
-	MenuPageSaveZone_Message.ActivatePage();
-	pActiveMenuPage = &MenuPageSaveZone_Message;
+	OpenMessage();
 }
 
 static void
