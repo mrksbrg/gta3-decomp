@@ -11,6 +11,7 @@ line text. A function they cannot trace is an error, never "nothing known".
 """
 
 import collections
+import contextlib
 import csv
 import difflib
 import functools
@@ -232,13 +233,35 @@ NUMBER = r"[-+]?(?:0[xX][0-9a-fA-F]+|\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)[uUlLfF]*"
 CONSTANT = re.compile(r"(?:static )?const (?P<type>[A-Za-z_]\w*) (?P<name>[A-Za-z_]\w*) ?(?:\((?P<args>.*)\)|= ?(?P<value>.*?)) ?;$")
 
 
+READ_AT = None  # the commit whose src/ is read where a name is looked up in all files. None: the files in this folder
+LOOKED_UP = []  # the caches that hold answers from there
+
+
+@contextlib.contextmanager
+def reading(commit):
+    """What a commit is asked about, its own src/ answers. A round stands in a folder with another version: there a new struct of the
+    branch was unknown, and a sound step was refused (867d61c8e, 30 December 2026)."""
+    global READ_AT
+    before, READ_AT = READ_AT, commit
+    if READ_AT != before:
+        for cache in LOOKED_UP:
+            cache.cache_clear()
+    try:
+        yield
+    finally:
+        if READ_AT != before:
+            for cache in LOOKED_UP:
+                cache.cache_clear()
+        READ_AT = before
+
+
 @functools.lru_cache(maxsize=None)
 def class_text(name):
-    """The definitions of a class or struct in this copy's src/, without comments."""
-    files = (guard.git("grep", "-l", "-w", "-E", r"(class|struct)[[:space:]]+%s" % name, "--", "src") or "").split()
+    """The definitions of a class or struct in src/, without comments: of this copy, or see reading()."""
+    files = (guard.git("grep", "-l", "-w", "-E", r"(class|struct)[[:space:]]+%s" % name, *([READ_AT] if READ_AT else []), "--", "src") or "").split()
     found = []
     for f in files:
-        text = cppscan.blank(text_of(f) or "")
+        text = cppscan.blank((text_of(f[len(READ_AT) + 1:], READ_AT) if READ_AT else text_of(f)) or "")
         for m in re.finditer(r"\b(?:class|struct)\s+%s\b\s*(:[^{;]*)?\{" % name, text):
             depth, i = 1, m.end()
             while depth and i < len(text):
@@ -246,6 +269,9 @@ def class_text(name):
                 i += 1
             found.append((m.group(1) or "") + text[m.end():i - 1])
     return tuple(found)
+
+
+LOOKED_UP.append(class_text)
 
 
 def only_stores(name, body):
@@ -646,6 +672,7 @@ def shared_header(path, text, old, parts, variables=()):
 
 def grep(word, tip=None):
     """{file: text} of the files in src/, new ones too, that have this word in any case."""
+    tip = tip or READ_AT
     args = ["grep", "-l", "-i", "-F", "-e", word] + ([tip] if tip else ["--untracked"]) + ["--", "src"]
     found = [l[len(tip) + 1:] if tip else l for l in (guard.git(*args) or "").split("\n") if l]
     return {f: text_of(f, tip) for f in found if f.endswith((".cpp", ".c", ".h"))}

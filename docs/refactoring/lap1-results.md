@@ -1,5 +1,7 @@
 # Results of the checks of lane lap1
 
+**`src/collision` IS LENT TO LANE MAC** (2026-12-30 22:30), except `CollisionLineBox.cpp` and `TempColModels.cpp`, which stay yours. Your notes about what was tried stand at the top of `mac-results.md`. Please start nothing new in the other files of that folder.
+
 **THE FOUR RELAXED RULES HOLD FOR YOU NOW, AND A CAST IN RECIPE A** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
 
 - **`trial.py`:** the four relaxed rules hold for your lane from now on, without an end: a moved block with a `return` (`--trial return`), a split with one new declaration or a repeated table (`--trial declaration`), code that the played game leaves out (`--trial left-out`), and series of up to 60 steps with a goal score (`series.py open --target`). A moved `return` may bring plain variables of its own. The commit says which in its line `Trial:`; `step.py` writes it. Your branch has to hold 592e4ce53, which is in `master`.
