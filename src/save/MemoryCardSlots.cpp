@@ -162,6 +162,28 @@ ShowSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	}
 }
 
+static void
+ShowBrokenSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
+{
+	char *entryname = (char *)card->Cards[cardID].table[entry].EntryName;
+	
+	bool bFound = false;
+#if defined(PS2)
+	for ( int32 i = 7; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ ) // again ...
+#else
+	for ( int32 i = 0; i < ARRAY_SIZE(card->Cards[cardID].table) && !bFound; i++ ) // again ...
+#endif
+	{
+		if ( IsNameOfSlot(entryname, slot) )
+		{							
+			bFound = true;
+
+			card->Slots[slot] = CMemoryCard::SLOT_CORRUPTED;							
+			AsciiToUnicode(entryname, card->SlotFileName[slot]);
+		}
+	}
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -205,23 +227,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 				}
 				else
 				{
-					char *entryname = (char *)Cards[cardID].table[entry].EntryName;
-					
-					bool bFound = false;
-#if defined(PS2)
-					for ( int32 i = 7; i < ARRAY_SIZE(Cards[cardID].table) && !bFound; i++ ) // again ...
-#else
-					for ( int32 i = 0; i < ARRAY_SIZE(Cards[cardID].table) && !bFound; i++ ) // again ...
-#endif
-					{
-						if ( IsNameOfSlot(entryname, slot) )
-						{							
-							bFound = true;
-
-							Slots[slot] = SLOT_CORRUPTED;							
-							AsciiToUnicode(entryname, SlotFileName[slot]);
-						}
-					}
+					ShowBrokenSaveInSlot(this, cardID, slot, entry);
 				}
 			}
 		}
