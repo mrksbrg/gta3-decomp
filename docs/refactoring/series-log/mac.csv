@@ -426,3 +426,4 @@ mac-424,src/control/Script3Commands700Long.cpp,function FindRandomPedInZone,2026
 mac-425,src/core/CamMotion.cpp,smell Excess Number of Function Arguments,2026-12-30 16:16,05f3fa0901,9.68,0,2026-12-30 16:16,bc9f5156fe,9.68,undone
 mac-426,src/core/CamMotion.cpp,smell Excess Number of Function Arguments,2026-12-30 16:18,2d5f815d24,9.68,0,2026-12-30 16:18,dfb6a6ac36,9.68,undone
 mac-427,src/control/Script5LocateCar.cpp,function CRunningScript::LocateSniperBulletCommand,2026-12-30 16:28,5ebd17176c,9.68,1,2026-12-30 16:29,a37076eada,10.0,kept
+mac-428,src/control/Script5LocatePlayerNearCar.cpp,function CRunningScript::LocatePlayerCarCommand,2026-12-30 16:30,d45d458fb7,9.52,,,,,open
