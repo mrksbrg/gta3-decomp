@@ -5,6 +5,7 @@
 #include "Pools.h"
 #include "World.h"
 #include "main.h"
+#include "ValueTable.h"
 
 #ifdef GTA_SCRIPT_COLLECTIVE
 static void
@@ -35,24 +36,19 @@ IsWithinDistance2D(const CVector &pos, float X, float Y, const CVector2D &distan
 #endif
 
 #ifdef GTA_SCRIPT_COLLECTIVE
+static const ValueRow<int32, bool> CommandsIn2D[] = {
+	{ COMMAND_LOCATE_COLL_ANY_MEANS_2D, false },
+	{ COMMAND_LOCATE_COLL_ON_FOOT_2D, false },
+	{ COMMAND_LOCATE_COLL_IN_CAR_2D, false },
+	{ COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D, false },
+	{ COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D, false },
+	{ COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D, false },
+};
+
 static bool
 Is3DLocateCollectiveCommand(int32 command)
 {
-	bool b3D;
-	switch (command) {
-	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
-	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
-	case COMMAND_LOCATE_COLL_IN_CAR_2D:
-	case COMMAND_LOCATE_STOPPED_COLL_ANY_MEANS_2D:
-	case COMMAND_LOCATE_STOPPED_COLL_ON_FOOT_2D:
-	case COMMAND_LOCATE_STOPPED_COLL_IN_CAR_2D:
-		b3D = false;
-		break;
-	default:
-		b3D = true;
-		break;
-	}
-	return b3D;
+	return FindValue<int32, bool>(CommandsIn2D, command, true);
 }
 #endif
 
