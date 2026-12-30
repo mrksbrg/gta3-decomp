@@ -148,11 +148,21 @@ InjureByShot(CPed *ped, const PedBlow &blow, Injury &injury)
 	return true;
 }
 
-static bool
-InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
+static void
+InjureByCar(CPed *ped, const PedBlow &blow, Injury &injury)
 {
 	int random;
 
+	random = CGeneral::GetRandomNumber() & 3;
+	FindAnimOfCarHit(ped, blow.pedPiece, random, injury.dieAnim);
+	if (blow.damagedBy) {
+		FlyFromCar(blow.damagedBy, blow.method, injury.dieDelta, injury.dieSpeed);
+	}
+}
+
+static bool
+InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &injury)
+{
 	switch (blow.method) {
 		case WEAPONTYPE_UNARMED:
 			if (ped->bMeleeProof)
@@ -198,11 +208,7 @@ InjureUnlessProof(CPed *ped, const PedBlow &blow, float healthImpact, Injury &in
 			if (ped->bCollisionProof)
 				return false;
 
-			random = CGeneral::GetRandomNumber() & 3;
-			FindAnimOfCarHit(ped, blow.pedPiece, random, injury.dieAnim);
-			if (blow.damagedBy) {
-				FlyFromCar(blow.damagedBy, blow.method, injury.dieDelta, injury.dieSpeed);
-			}
+			InjureByCar(ped, blow, injury);
 			break;
 		case WEAPONTYPE_DROWNING:
 			injury.dieAnim = ANIM_STD_DROWN;
