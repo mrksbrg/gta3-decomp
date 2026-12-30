@@ -79,6 +79,13 @@ SetKeyForAction(int typeOfControl, e_ControllerAction action, eControllerType ty
 	}
 }
 
+static bool
+HasOtherKey(const e_ControllerAction &action)
+{
+	return ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
+		*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD);
+}
+
 static void
 CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &invalidKey, eControllerType &typeToSave)
 {
@@ -86,8 +93,7 @@ CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &in
 		escPressed = true;
 	} else if (IsBindableKey(*pControlEdit)) {
 		typeToSave = KEYBOARD;
-		if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
-			*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
+		if (HasOtherKey(action)) {
 			typeToSave = OPTIONAL_EXTRA;
 		}
 	} else {
