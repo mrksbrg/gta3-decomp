@@ -2342,3 +2342,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,R,CPed::InflictDamage,src/peds/PedDamage.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedDamage.cpp:46 is outside functions and no plain declaration: struct Injury
 2026-12-30,,E,ChooseGangModelByShares,src/control/CarCtrlModels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,P,CAutomobile::AddWheelDirtAndWater,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-30,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs; ScatterRedAndWhitePieces is new
+2026-12-30,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-30,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
