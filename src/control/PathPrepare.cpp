@@ -200,10 +200,10 @@ AllowRoadBlock(CPathFind *paths, int i, const CFlatSize &size)
 }
 
 static void
-AllowSomeRoadBlocks(CPathFind *paths, int i, float maxX, float maxY)
+AllowSomeRoadBlocks(CPathFind *paths, int i, const CFlatSize &size)
 {
 	if((i & 7) == 4){		// 1/8 probability
-		AllowRoadBlock(paths, i, { maxX, maxY });
+		AllowRoadBlock(paths, i, { size.maxX, size.maxY });
 	}
 }
 
@@ -219,7 +219,7 @@ static void
 ChooseRoadBlocks(CPathFind *paths, int i, const RoadSize &road)
 {
 	if(road.numLanes < 4){
-		AllowSomeRoadBlocks(paths, i, road.maxX, road.maxY);
+		AllowSomeRoadBlocks(paths, i, { road.maxX, road.maxY });
 	}else{
 		AllowRoadBlock(paths, i, { road.maxX, road.maxY });
 	}
