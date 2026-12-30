@@ -181,6 +181,21 @@ DrawOverwrittenTabs(CMenuManager *menu)
 	}
 }
 
+static void
+FindShadowOfTab(CMenuManager *menu, float &posX)
+{
+	switch(menu->field_18)
+	{
+	case PAGE_STATS: posX = 88.0f; break;
+	case PAGE_LOAD: posX = 286.0f; break;	// actually controls
+	case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
+	case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
+	case PAGE_AUDIO: posX = 352.0f; break;
+	case PAGE_DISPLAY: posX = 418.0f; break;
+	case PAGE_LANGUAGE: posX = 484.0f; break;
+	}
+}
+
 void
 DrawPanelShadows(CMenuManager *menu)
 {
@@ -191,16 +206,7 @@ DrawPanelShadows(CMenuManager *menu)
 	if ( menu->m_nChangePageTimer != 0 && CTimer::GetTimeInMillisecondsPauseMode() < menu->m_nChangePageTimer )
 	{
 		float posX = 0.0f;
-		switch(menu->field_18)
-		{
-		case PAGE_STATS: posX = 88.0f; break;
-		case PAGE_LOAD: posX = 286.0f; break;	// actually controls
-		case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
-		case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
-		case PAGE_AUDIO: posX = 352.0f; break;
-		case PAGE_DISPLAY: posX = 418.0f; break;
-		case PAGE_LANGUAGE: posX = 484.0f; break;
-		}
+		FindShadowOfTab(menu, posX);
 		CSprite2d::DrawRect(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(411.0f), X(65.0f), Y(3.0f)), panelShadow);
 	}
 }
