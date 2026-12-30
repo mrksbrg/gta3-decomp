@@ -54,12 +54,18 @@ IsInsideAngledArea(bool b3D, const AngledAreaPlace &place, const float &infZ, co
 	return in_area;
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 9 : 7);
+}
+
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
 	float infX, infY, infZ, supX, supY, supZ, side2length;
 	CheckIfPlayerInAngledAreaIs3D(command, b3D);
-	CollectParameters(pIp, b3D ? 9 : 7);
+	CollectAreaParameters(this, pIp, b3D);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	RequirePlayerInAngledAreaToStop(command, pPlayerInfo, result, decided);
 	infX = *(float*)&ScriptParams[1];
