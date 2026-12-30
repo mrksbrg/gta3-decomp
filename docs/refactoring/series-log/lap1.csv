@@ -294,4 +294,4 @@ lap1-288,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNorm
 lap1-289,src/core/FrontendInput.cpp,smell Complex Method,2026-12-30 11:25,f14ba19fe6,8.81,3,2026-12-30 11:28,0e7b7666f8,8.81,undone
 lap1-290,src/peds/PedIK.cpp,smell Primitive Obsession,2026-12-30 11:29,dd5ba98056,9.68,3,2026-12-30 11:42,6af0287745,9.68,undone
 lap1-291,src/vehicles/Train.cpp,smell Primitive Obsession,2026-12-30 11:43,823b9f61b3,9.68,3,2026-12-30 11:50,54711b2cd9,10.0,kept
-lap1-292,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 11:51,86b9bc9004,9.68,,,,,open
+lap1-292,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 11:51,86b9bc9004,9.68,2,2026-12-30 11:59,b42dcc848e,9.68,undone
