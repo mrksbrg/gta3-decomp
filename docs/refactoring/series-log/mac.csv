@@ -490,3 +490,4 @@ mac-488,src/control/CarCtrlSteerPhysics.cpp,smell Complex Method,2026-12-30 21:0
 mac-489,src/vehicles/HeliUpdate.cpp,smell Primitive Obsession,2026-12-30 21:05,4890bd5a7f,9.68,0,2026-12-30 21:05,b3873c5fa2,9.68,undone
 mac-490,src/vehicles/CarHydraulics.cpp,smell Complex Method,2026-12-30 21:06,f7ef0c2199,9.53,3,2026-12-30 21:09,2c5f03a8d6,10.0,kept
 mac-491,src/vehicles/Transmission.cpp,smell Complex Method,2026-12-30 21:09,10107ec09c,9.16,0,2026-12-30 21:09,3039fc9644,9.16,undone
+mac-492,src/vehicles/CarHeadlights.cpp,smell Complex Method,2026-12-30 21:10,a2512230fe,9.53,,,,,open
