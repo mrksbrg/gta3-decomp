@@ -65,12 +65,10 @@ ChooseWayFromLeft(CPed *ped, const PedAtObject &side)
 		} else if (IsBlockedAt(side.entityOnBottomRightOfObj, side.entityOnTopLeftOfObj, side.entityOnTopRightOfObj)) {
 			ped->m_walkAroundType = 2;
 		}
-	} else {
-		if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-			ped->m_walkAroundType = 3;
-		} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
-			ped->m_walkAroundType = 3;
-		}
+	} else if (IsBlockedAt(side.entityOnTopLeftOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+		ped->m_walkAroundType = 3;
+	} else if (IsBlockedAt(side.entityOnTopRightOfObj, side.entityOnBottomRightOfObj, side.entityOnBottomLeftOfObj)) {
+		ped->m_walkAroundType = 3;
 	}
 }
 
