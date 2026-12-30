@@ -125,10 +125,10 @@ def elsewhere(macro, rel, tip=None):
         name = re.escape(os.path.basename(n))
         if not (n.startswith("src/") and n.endswith(".cpp")):
             raise Refused("%s is also in %s" % (macro, n))
-        if guard.git("grep", "-l", "-E", "-e", r"#[[:space:]]*include.*\b%s" % name, *(ref + ["--", "src"])):
+        if guard.git("grep", "-l", "-E", "-e", r"#[[:space:]]*include.*[^[:alnum:]_]%s" % name, *(ref + ["--", "src"])):
             raise Refused("%s is also in %s, which another file includes" % (macro, n))
     name = re.escape(os.path.basename(rel))
-    if guard.git("grep", "-l", "-E", "-e", r"#[[:space:]]*include.*\b%s" % name, *(ref + ["--", "src"])):
+    if guard.git("grep", "-l", "-E", "-e", r"#[[:space:]]*include.*[^[:alnum:]_]%s" % name, *(ref + ["--", "src"])):
         raise Refused("%s is included by another file" % rel)
 
 

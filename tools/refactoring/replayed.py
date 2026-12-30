@@ -1447,8 +1447,8 @@ def only_hands_over(name, texts):
 
 @functools.lru_cache(None)
 def is_enum(name, base):
-    """Does the code before the step declare this enum?"""
-    return bool(guard.git("grep", "-l", "-E", "-e", r"^\s*enum\s+%s\b" % name, base, "--", "src"))
+    """Does the code before the step declare this enum? git on a Mac knows no `\\s` and no `\\b` in a pattern: test_patterns.py"""
+    return bool(guard.git("grep", "-l", "-E", "-e", r"^[[:space:]]*enum[[:space:]]+%s([^[:alnum:]_]|$)" % name, base, "--", "src"))
 
 
 def outside(before, after):

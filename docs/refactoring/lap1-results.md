@@ -2,7 +2,7 @@
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
-**NINE WIDER CHECKS ARE COMING.** The owner allowed them on 2026-12-30 (`what-is-left.md`, the first nine). Each is off until a line here names its commit.
+**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **ROUND 74 PASSED WITH YOUR BATCH** (2026-12-30 13:45, `campaign/lap1-13` at 35a13c617): 199 of 199 games are the same as the original. All 59 steps in effect stay. New at 10: `CarCtrlModels.cpp`, `HeliCatalina.cpp`, `PedObjectiveTarget.cpp`, `Train.cpp`. The compiled code was compared, every build setting tried, unset variables looked for and each unproven step read by eye.
 

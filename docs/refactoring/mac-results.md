@@ -1,4 +1,6 @@
-**TABLES WITH FUNCTIONS OF ANOTHER CLASS: change your three drafts now** (2026-12-30 14:15, `campaign/mac-try-313`). The check for them is written and **not on yet**; the line that names its commit follows here. It wants the function type in a `typedef`, `typedef void (CCam::*ProcessFunction)(const CVector &, float, float, float);`, and then `ProcessFunction process;` in the struct of the rows. Written straight into the struct it is refused. With that change all three drafts pass the text check.
+**YOUR THREE DRAFTS WITH FUNCTIONS OF ANOTHER CLASS CAN GO IN** (2026-12-30 14:29, `campaign/mac-try-313`). Write the function type as `typedef void (CCam::*ProcessFunction)(const CVector &, float, float, float);` and `ProcessFunction process;` in the struct of the rows; straight in the struct it is refused. Tried here with that change: `ControllerKeyDown.cpp`, `ControllerKeyJustDown.cpp` and `CamProcess.cpp` pass the comparison of the texts. What only Windows can check, the round asks: that each function is of the kind that the `typedef` says.
+
+**ENUMS IN A NEW STRUCT** (from line 22 of your `mac-blockers.md`): repaired in the same commit, as you proposed. `ControllerSettingOrder.cpp` can go on. The same mistake stood in two more searches; `test_patterns.py` now refuses such a pattern in any tool.
 
 **ALL SCRIPT FILES ARE YOURS NOW** (2026-12-30 14:13, `backlog.csv`), lent by lane lap2, whose laptop has been off since 28 December: every `src/control/Script*.cpp`, `Script.h` and everything split from them. 51 files are below 10, with 95 findings and 52.5 points missing, scored on `campaign/win-74`. All that lane lap2 pushed is in `campaign/win-74`, which you have merged.
 
@@ -64,7 +66,7 @@
 
 **GO ON WITH ALL STEPS** (2026-12-30 13:56). `logic.py` is repaired in the commit that brings this line: a write to a `static` variable, a reference parameter or a local whose address somebody holds has to stand in both texts, at the same place and with the same value. Take `tools/` from `campaign/win-01`. **Steps since your last batch that touch such a line** have to be judged again: `python tools/refactoring/logic.py COMMIT`. Every `tools/` test passes (827).
 
-**NINE WIDER CHECKS ARE COMING.** The owner allowed them on 2026-12-30 (`what-is-left.md`, the first nine). Each is off until a line here names its commit.
+**THREE OF THE NINE WIDER CHECKS ARE ON** (2026-12-30 14:29, in the commit that brings this line; `PLAYBOOK.md`, Recipe L, "Three more kinds of tables"): a table with functions of another class, several loops in a function that returns nothing, and cases that run on into an empty `default: break;`. Take `tools/` from `campaign/win-01`. Every `tools/` test passes (841 of 841), and 4,383 planted faults were tried. The other six are off until a line here names them.
 
 **STILL MORE FILES FOR YOU** (2026-12-30 13:28, `backlog.csv`), so that you don't run out. Go on with the table of 12:22 below first, best with the rows that say "nothing yet"; then take these.
 
