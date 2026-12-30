@@ -302,4 +302,4 @@ lap1-296,src/collision/CollisionLineBox.cpp,smell Bumpy Road Ahead,2026-12-30 12
 lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,0,2026-12-30 12:26,16405bdd99,8.91,undone
 lap1-298,src/vehicles/HandlingMgr.cpp,smell Complex Method,2026-12-30 12:27,792adfdab0,8.81,4,2026-12-30 12:29,a14a76ddcc,9.68,kept
 lap1-299,src/peds/PedObjectiveTarget.cpp,smell Complex Method,2026-12-30 12:30,3d3e5f4688,9.39,5,2026-12-30 12:32,28b6a5a15b,10.0,kept
-lap1-300,src/peds/PedCar.cpp,smell Overall Code Complexity,2026-12-30 12:33,a9b6293bf0,8.81,,,,,open
+lap1-300,src/peds/PedCar.cpp,smell Overall Code Complexity,2026-12-30 12:33,a9b6293bf0,8.81,6,2026-12-30 12:35,cbb33c2bfc,9.38,kept
