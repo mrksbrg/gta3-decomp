@@ -728,3 +728,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,W,CrimeShouldBeReportedOnPhone,src/core/WantedCrimes.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/WantedCrimes.cpp:13 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-30,,W,MapIdToButtonId,src/core/ControllerJoyButtons.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/ControllerJoyButtons.cpp:19 is outside functions and no plain declaration: #include ""ValueTable.h"""
 2026-12-30,,W,SetChaosForLevel,src/core/Wanted.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/Wanted.cpp:13 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-30,,W,HasPlayerVehicleRadio,src/audio/RadioStation.cpp,refused,19.44.35215,d06a7ceb3560,"src/audio/RadioStation.cpp:17 is outside functions and no plain declaration: #include ""ValueTable.h"""
