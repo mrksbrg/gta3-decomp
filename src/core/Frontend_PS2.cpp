@@ -2597,6 +2597,24 @@ ReadUpAndDownPressed(CMenuManager *menu)
 		menu->ProcessDPadDownJustDown();
 }
 
+static void
+ReadLeftShoulder(CMenuManager *menu)
+{
+	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() )
+	{
+		switch ( menu->m_pageState )
+		{
+			case PAGESTATE_NORMAL:
+				menu->ProcessDPadLeftJustDown();
+				break;
+
+			case PAGESTATE_HIGHLIGHTED:
+			case PAGESTATE_SELECTED:
+				break;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessControllerInput(void)
 {
@@ -2610,19 +2628,7 @@ CMenuManager::ProcessControllerInput(void)
 
 	ReadUpAndDownPressed(this);
 
-	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() )
-	{
-		switch ( m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				ProcessDPadLeftJustDown();
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-			case PAGESTATE_SELECTED:
-				break;
-		}
-	}
+	ReadLeftShoulder(this);
 
 	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() )
 	{
