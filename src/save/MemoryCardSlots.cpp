@@ -184,6 +184,26 @@ ShowBrokenSaveInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
 	}
 }
 
+static void
+ShowEntryInSlot(CMemoryCard *card, int32 cardID, int32 slot, int32 entry)
+{
+	if ( TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte != 0 )
+	{
+		if (
+#if defined(PS2)
+			TheMemoryCard.Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed &&
+#endif
+			TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
+		{
+			ShowSaveInSlot(card, cardID, slot, entry);
+		}
+		else
+		{
+			ShowBrokenSaveInSlot(card, cardID, slot, entry);
+		}
+	}
+}
+
 void
 CMemoryCard::PopulateSlotInfo(int32 cardID)
 {
@@ -215,21 +235,7 @@ CMemoryCard::PopulateSlotInfo(int32 cardID)
 		for ( int32 entry = 0; entry < ARRAY_SIZE(Cards[cardID].table); entry++ )
 #endif
 		{
-			if ( TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte != 0 )
-			{
-				if (
-#if defined(PS2)
-					TheMemoryCard.Cards[CARD_ONE].table[entry].AttrFile & sceMcFileAttrClosed &&
-#endif
-					TheMemoryCard.Cards[CARD_ONE].table[entry].FileSizeByte >= SAVE_FILE_SIZE )
-				{
-					ShowSaveInSlot(this, cardID, slot, entry);
-				}
-				else
-				{
-					ShowBrokenSaveInSlot(this, cardID, slot, entry);
-				}
-			}
+			ShowEntryInSlot(this, cardID, slot, entry);
 		}
 	}
 	
@@ -247,82 +253,6 @@ wchar *
 CMemoryCard::GetDateAndTimeOfSavedGame(int32 slotID)
 {
 	return SlotSaveDate[slotID];
-}
-
-static bool
-IsRoomForSaveMissing(CMemoryCard *card, int32 cardID)
-{
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-	return card->Cards[card->CurrentCard].free < 200;
-}
-
-static bool
-NeedsRoomForSave(CMemoryCard *card, int32 cardID)
-{
-	if ( TheMemoryCard.ChangeDirectory(CARD_ONE, card->Cards[CARD_ONE].dir) == CMemoryCard::ERR_NONE )
-		return false;
-	
-	if ( TheMemoryCard.FindMostRecentFileName(CARD_ONE, card->MostRecentFile) == true )
-	{
-		if ( TheMemoryCard.CheckDataNotCorrupt(card->MostRecentFile) == CMemoryCard::RES_FAILED )
-		{
-			if ( IsRoomForSaveMissing(card, cardID) )
-				return true;
-		}
-	}
-	else
-	{
-		if ( IsRoomForSaveMissing(card, cardID) )
-			return true;
-	}
-	
-	return false;
-}
-
-static int32
-StateWithoutGameDirectory(CMemoryCard *card, int32 cardID)
-{
-	if ( card->nError == CMemoryCard::ERR_NONE )
-		return CMemoryCard::MCSTATE_NOCARD;
-	
-	card->DeleteEverythingInGameRoot(cardID);
-	if ( card->nError == CMemoryCard::ERR_NONE )
-		return CMemoryCard::MCSTATE_NOCARD;
-	
-	TheMemoryCard.PopulateCardFlags(cardID, false, false, true, true);
-	if ( card->nError == CMemoryCard::ERR_NONE )
-		return CMemoryCard::MCSTATE_NOCARD;
-	
-	if ( card->Cards[card->CurrentCard].free < 500 )
-		return CMemoryCard::MCSTATE_NEED_500KB;
-	
-	return CMemoryCard::MCSTATE_OK;
-}
-
-int32
-CMemoryCard::CheckCardStateAtGameStartUp(int32 cardID)
-{
-	CheckCardInserted(cardID);
-	if ( nError == ERR_NOFORMAT )
-		return MCSTATE_OK;
-	if ( nError == ERR_NONE )
-		return MCSTATE_NOCARD;
-	
-	if ( !CheckGameDirectoryThere(cardID) )
-		return StateWithoutGameDirectory(this, cardID);
-	
-	TheMemoryCard.CheckCardInserted(CARD_ONE);
-	
-	if ( nError == NO_ERR_SUCCESS )
-	{
-		if ( NeedsRoomForSave(this, cardID) )
-			return MCSTATE_NEED_200KB;
-	}
-	
-	if ( TheMemoryCard.CheckCardInserted(CARD_ONE) != NO_ERR_SUCCESS )
-		return MCSTATE_NOCARD;
-	
-	return MCSTATE_OK;
 }
 
 void
