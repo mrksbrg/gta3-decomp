@@ -2308,3 +2308,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,E,BounceOffBuilding,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,E,BounceOffBuilding,src/peds/PedInAir.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-30,,X,CMenuManager::ProcessOnOffMenuOptions,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::ProcessOnOffMenuOptions differs; SwitchPlayerOption is new
+2026-12-30,,G,IsObjectiveRepeated,src/peds/PedSetEntityObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetEntityObjective.cpp: CPed::SetObjective differs
