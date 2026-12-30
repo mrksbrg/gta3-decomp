@@ -29,12 +29,6 @@
 // For Spheres mindist is the squared distance to its center
 // For Lines mindist is between [0,1]
 
-static bool
-IsCloseEnough(const CColSphere &sphere, float d, float mindistsq)
-{
-	return d*d < mindistsq && d < sphere.radius;
-}
-
 bool
 CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CColPoint &point, float &mindistsq)
 {
@@ -43,7 +37,7 @@ CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CCol
 	float depth = s1.radius - d;	// sphere overlap
 	if(d < 0.0f) d = 0.0f;		// clamp to zero, i.e. if s1's center is inside s2
 	// no collision if sphere is not close enough
-	if(IsCloseEnough(s1, d, mindistsq)){
+	if(d*d < mindistsq && d < s1.radius){
 		dist.Normalise();
 		point.point = s1.center - dist*d;
 		point.normal = dist;
