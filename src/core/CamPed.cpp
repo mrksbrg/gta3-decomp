@@ -60,11 +60,17 @@ IsPlayerMovingMouse(const tMouseMove &move)
 	return (move.MouseX != 0.0f || move.MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
 }
 
+struct tAlphaLimit
+{
+	float Alpha;
+	float fBaseDist;
+};
+
 #ifdef FREE_CAM
 static bool
-IsCamAngleBeyondLimit(float Alpha, float fBaseDist)
+IsCamAngleBeyondLimit(const tAlphaLimit &limit)
 {
-	return (CCamera::bFreeCam && Alpha > 0.0f) || (!CCamera::bFreeCam && Alpha > fBaseDist);
+	return (CCamera::bFreeCam && limit.Alpha > 0.0f) || (!CCamera::bFreeCam && limit.Alpha > limit.fBaseDist);
 }
 #endif
 
@@ -180,7 +186,7 @@ FindCamDistForAlpha(float Alpha)
 {
 	float CamDist;
 #ifdef FREE_CAM
-	if(IsCamAngleBeyondLimit(Alpha, fBaseDist))
+	if(IsCamAngleBeyondLimit({ Alpha, fBaseDist }))
 #else
 	if(Alpha > fBaseDist)	// comparing an angle against a distance?
 #endif
