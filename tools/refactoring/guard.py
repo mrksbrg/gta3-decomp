@@ -90,6 +90,23 @@ def patch(commit, reverse=False):
     return out
 
 
+def ancestry(tips):
+    """is_before(name, by): is the commit an ancestor of the other one, or that one itself? For the history of these tips, read once:
+    a `git merge-base` for each of 860 reverts took 39 seconds (2026-12-30). A name that is not in it is no ancestor."""
+    number, seen = {}, []
+    text = subprocess.run(["git", "rev-list", "--topo-order", "--reverse", "--parents", "--stdin"], cwd=REPO, input="".join(x + "\n" for x in tips).encode(),
+                          stdout=subprocess.PIPE, check=True).stdout.decode() if tips else ""
+    for l in text.split("\n"):
+        ws = l.split()
+        if ws:
+            number[ws[0]] = len(seen)
+            mine = 1 << len(seen)
+            for parent in ws[1:]:
+                mine |= seen[number[parent]] if parent in number else 0
+            seen.append(mine)
+    return lambda name, by: name in number and by in number and bool(seen[number[by]] >> number[name] & 1)
+
+
 def reverted(*spec):
     """The commits that a commit in this range undoes: those it names in full, as git revert does, and
     those it names in short, if it is their exact reverse. Blank lines do not count.
@@ -97,14 +114,15 @@ def reverted(*spec):
     revert, if that is its exact reverse."""
     out = set()
     entries = [e.strip().partition("\0")[::2] for e in (git("log", "--topo-order", "--format=%H%x00%B%x01", *spec) or "").split("\x01")]
+    is_before = ancestry([by for by, text in entries if "This reverts commit " in text])
     for n, (by, text) in enumerate(entries):
         for name in re.findall(r"This reverts commit ([0-9a-f]{7,40})\b", text):
             if len(name) == 40:
                 out.add(name)
                 title = re.match(r'Revert "(.*)"\n', text)
-                if title and git("merge-base", "--is-ancestor", name, by) is None:
+                if title and not is_before(name, by):
                     step = next((c for c, t in entries[n + 1:] if t.split("\n")[0] == title.group(1) and c not in out), None)
-                    if step and patch(by) and patch(by) == patch(step, True) and git("merge-base", "--is-ancestor", step, by) is not None:
+                    if step and patch(by) and patch(by) == patch(step, True) and is_before(step, by):
                         out.add(step)
                 continue
             full = (git("rev-parse", "--verify", "--quiet", name + "^{commit}") or "").strip()
