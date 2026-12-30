@@ -11,7 +11,7 @@ Each file stands once, under what holds back most of it. Lane win sorted 226 fil
 | A long `switch`: Recipe X (a switch over several functions) | 36 | 35.0 | In use since round 66, 10 files higher by it. In the others the `switch` holds a `goto`, a macro or a value the parts would share, stands inside an `if`, or belongs to a resting lane |
 | Functions with 5 or more arguments. Not started, or refused because of what is handed over (a reference, a value the function changes) or because of who calls it | 51 | 24.9 | For `const T &` handed over as a value: yes or no to the wider Recipe A. The others: more drafts |
 | Files of lane lap1, with drafts that are not pushed | 12 | 24.4 | That lane goes on, or gives its drafts back |
-| The PS2 menu and the memory card. No game plays them, but they compile with PS2_MENU; lane win works on them since 2026-12-29 | 3 | 18.4 | Steps in left-out code, not proven |
+| The PS2 menu and the memory card, as of round 68 (the sums below are still those of round 66: 3 files, 18.4 points). No game plays them, but they compile with PS2_MENU. Split into 25 files since, 6 of them 10 | 19 | 15.4 | Declarations of existing functions in a split, see the ideas; for the code of the PS2 itself, a compiler that takes it |
 | Files of lane mac, most of them not compiled on Windows | 12 | 21.8 | That lane goes on |
 | No known run gets to the lines, or the played build leaves them out | 7 | 13.8 | New test games; for left-out code, whether it may go |
 | Too many plain numbers as arguments, but each function has fewer than 5 | 31 | 12.3 | A new recipe: a struct for 2 to 4 values that belong together |
@@ -23,10 +23,11 @@ Each file stands once, under what holds back most of it. Lane win sorted 226 fil
 | A `switch` that calls another function in each case: Recipe L with functions | 3 | 1.7 | In use since round 66; little is left to gain with it |
 | **all** | **427** | **411.8** | |
 
-## Five ideas that would widen the checks
+## Six ideas that would widen the checks
 
 None is in use; all wait for the owner. The points are what the files miss, so the most that an idea could bring, unless a draft is named.
 
+- **A split that declares an existing function in its new header.** Recipe S may move functions, but a new line that declares a function which stayed in the old file, or which many files define their own line for, is refused for lane win. `step.py` would check that the line says the same as the function itself, as it already does for lanes mac and lap2. Reach: `Frontend_PS2.cpp` 8.81 could be cut by topic into parts between 9.1 and 10, about 1 point; the same rule stood in the way of a few earlier splits.
 - **Recipe A with a `const T &` as a value of the struct.** Today a function that gets a reference can't have it packed, because the struct would hold a copy. The copy differs from the reference in one case: the function, or something it calls, changes the object while the function still reads the reference. Then the old code sees the new value and the copy keeps the old one. So the check would have to show that nothing writes to the object before the last read, or refuse; and a type like `CMatrix`, whose copy is more than its numbers, stays refused. Reach: 32 files with such a function in the groups of lane win and the files it may borrow; in 18 of them (7.6 points) long argument lists are the only finding. Most of the references are colours, vectors and rectangles.
 - **Recipe L where the last cases run on into `default: break`.** The table leaves these values out and the function does nothing for them, as before. Today the check refuses any case that runs on. Reach: 10 functions in 9 files; one file belongs to lane win (`CarCtrlSpawnClasses.cpp`), the others to lane lap2.
 - **Recipe L in a function that returns nothing and has several loops.** The check refuses a row that ends with a bare `return;` there, because it can't tell which loop is meant to end. Drafted: `CarDoorAnim.cpp` 8.64 to 9.53, 0.89 points. No other file is known.
@@ -55,9 +56,9 @@ None is in use; all wait for the owner. The points are what the files miss, so t
 
 `core/Frontend.cpp` 4.31, `peds/PedWalkAround.cpp` 4.67, `peds/PedThreats.cpp` 6.99, `core/FrontendButtons.cpp` 7.33, `peds/PedProcess.cpp` 8.07, `core/General.h` 8.54, `peds/PedWaitState.cpp` 8.75, `peds/PedCar.cpp` 8.81, `peds/PedInAir.cpp` 9.09, `core/Frontend.h` 9.38, `core/templates.h` 9.84, `peds/PedCollisions.cpp` 9.84
 
-**The PS2 menu and the memory card** (3 files, 18.4 points)
+**The PS2 menu and the memory card** (19 files, 15.4 points, after round 68)
 
-`core/Frontend_PS2.cpp` 2.13, `save/MemoryCard.cpp` 3.31, `core/FrontendTriggers.h` 6.20
+`save/MemoryCardNewest.cpp` 7.54, `core/FrontendTriggers.h` 7.78, `core/Frontend_PS2.cpp` 8.81, `save/MemoryCard.cpp` 8.97, `save/MemoryCardIcons.cpp` 9.12, `save/MemoryCardFiles.cpp` 9.20, `save/MemoryCardSave.cpp` 9.23, `save/MemoryCardFileTable.cpp` 9.36, `core/FrontendPs2Buttons.cpp` 9.38, `core/FrontendPs2Draw.cpp` 9.38, `core/FrontendPs2Input.cpp` 9.38, `save/MemoryCardSlots.cpp` 9.38, `save/MemoryCardGameFolder.cpp` 9.39, `core/FrontendPs2Icons.cpp` 9.47, `save/MemoryCardWrite.cpp` 9.48, `save/MemoryCardLoad.cpp` 9.56, `save/MemoryCardCheck.cpp` 9.68, `save/MemoryCardFolders.cpp` 9.68, `save/MemoryCardStartUp.cpp` 9.84
 
 **Files of lane mac, most of them not compiled on Windows** (12 files, 21.8 points)
 
