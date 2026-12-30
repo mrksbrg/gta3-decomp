@@ -273,6 +273,12 @@ ResumePoliceRadio(bool8 wasPaused, uint8 playingStatus, uint32 freq)
 #endif
 }
 
+static void
+CloseChannelIfQueueIsEmpty(cAudioManager *manager, bool8 &bChannelOpen)
+{
+	if (manager->m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -292,7 +298,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	}
 
 	ResumePoliceRadio(m_bWasPaused, bMissionAudioPhysicalPlayingStatus, PoliceChannelFreq);
-	if (m_sPoliceRadioQueue.m_nSamplesInQueue == 0) bChannelOpen = FALSE;
+	CloseChannelIfQueueIsEmpty(this, bChannelOpen);
 	if (cWait) {
 #ifdef FIX_BUGS
 		cWait -= CTimer::GetLogicalFramesPassed();
