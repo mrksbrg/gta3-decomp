@@ -86,12 +86,18 @@ JudgeIfInArea(bool in_area, int32 command, CPed *pPed, bool &result)
 		JudgeLocateCharCommand(command, pPed, result);
 }
 
+static void
+CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
+{
+	script->CollectParameters(pIp, b3D ? 8 : 6);
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCharCommand(command);
-	CollectParameters(pIp, b3D ? 8 : 6);
+	CollectAreaParameters(this, pIp, b3D);
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVector pos = GetPositionOfPed(pPed);
