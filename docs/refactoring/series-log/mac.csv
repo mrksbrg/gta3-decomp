@@ -703,4 +703,4 @@ mac-701,src/save/GenericGameStorageHelpers.cpp,smell Complex Method,2026-12-31 2
 mac-702,src/core/WorldLineOfSightClear.cpp,smell Complex Method,2026-12-31 21:13,facb27e8e7,8.99,4,2026-12-31 21:16,942685a4c2,9.24,kept
 mac-703,src/audio/PolRadioSuspect.cpp,smell Large Method,2026-12-31 21:52,797a00edc7,8.36,0,2026-12-31 21:52,933f513625,8.36,undone
 mac-704,src/core/CameraProcess.cpp,smell Complex Method,2026-12-31 21:52,e6b91237dd,8.83,4,2026-12-31 21:56,a253284c5c,8.71,undone
-mac-705,src/audio/PolRadioSuspect.cpp,smell Large Method,2026-12-31 21:58,34b7a2b3e4,8.36,,,,,open
+mac-705,src/audio/PolRadioSuspect.cpp,smell Large Method,2026-12-31 21:58,34b7a2b3e4,8.36,4,2026-12-31 22:00,4d271247ed,9.1,kept
