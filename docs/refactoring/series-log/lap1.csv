@@ -410,3 +410,4 @@ lap1-404,src/audio/sampman_milesVolume.cpp,smell Complex Method,2026-12-31 10:15
 lap1-405,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 10:17,71a480278f,9.84,2,2026-12-31 10:20,7662b93020,9.84,undone,
 lap1-406,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 10:20,5970695b4b,9.84,0,2026-12-31 10:21,18fa40c097,9.84,undone,
 lap1-407,src/core/mainSplash.cpp,smell String Heavy Function Arguments,2026-12-31 12:46,6d19cb7093,9.68,0,2026-12-31 12:57,84bc495b38,9.68,undone,
+lap1-408,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-31 13:01,2ed9a31da2,9.38,,,,,open,
