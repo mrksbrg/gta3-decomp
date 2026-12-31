@@ -250,6 +250,69 @@ MayBreakIntoPieces(eExplosionType type)
 		type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB;
 }
 
+struct ExplosionSetting
+{
+	eExplosionType type;
+	uint32 lifetime;
+	RwRGBA color;
+	RwRGBA colorMedium;
+};
+
+void
+CExplosion::ExplodeByType(CExplosion &explosion, const CVector &pos, const ExplosionSetting &setting, bool &bDontExplode)
+{
+	switch (setting.type)
+	{
+	case EXPLOSION_GRENADE:
+		SetStrength(explosion, 9.0f, 300.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportGrenade(pos);
+		AddFlashNearCamera(explosion.m_vecPosition, setting.color);
+		break;
+	case EXPLOSION_MOLOTOV:
+	{
+		SetStrength(explosion, 6.0f, 0.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 3000);
+		LightMolotov(pos, bDontExplode);
+		break;
+	}
+	case EXPLOSION_ROCKET:
+		SetStrength(explosion, 10.0f, 300.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 250);
+		AddFlashNearCamera(explosion.m_vecPosition, setting.color);
+		break;
+	case EXPLOSION_CAR:
+	case EXPLOSION_CAR_QUICK:
+		SetStrength(explosion, 9.0f, 300.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 4250);
+		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
+		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
+
+		BurnCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat, setting.color);
+		break;
+	case EXPLOSION_HELI:
+		SetStrength(explosion, 6.0f, 300.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
+		AddHeliExplosionParticles(pos, setting.color);
+		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
+		break;
+	case EXPLOSION_MINE:
+		SetStrength(explosion, 10.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportExplosion(pos);
+		break;
+	case EXPLOSION_BARREL:
+		SetStrength(explosion, 7.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		AddBarrelExplosionParticles(pos, setting.colorMedium);
+		ReportExplosion(pos);
+		break;
+	case EXPLOSION_TANK_GRENADE:
+		SetStrength(explosion, 10.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportExplosion(pos);
+		break;
+	case EXPLOSION_HELI_BOMB:
+		SetStrength(explosion, 8.0f, 50.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportExplosion(pos);
+		break;
+	}
+}
+
 bool
 CExplosion::AddExplosion(const ExplosionParties &parties, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -282,56 +345,7 @@ CExplosion::AddExplosion(const ExplosionParties &parties, eExplosionType type, c
 	explosion.m_nActiveCounter = 1;
 	explosion.m_bIsBoat = false;
 	explosion.m_nParticlesExpireTime = GetParticlesExpireTime(lifetime);
-	switch (type)
-	{
-	case EXPLOSION_GRENADE:
-		SetStrength(explosion, 9.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportGrenade(pos);
-		AddFlashNearCamera(explosion.m_vecPosition, color);
-		break;
-	case EXPLOSION_MOLOTOV:
-	{
-		SetStrength(explosion, 6.0f, 0.0f, lifetime + CTimer::GetTimeInMilliseconds() + 3000);
-		LightMolotov(pos, bDontExplode);
-		break;
-	}
-	case EXPLOSION_ROCKET:
-		SetStrength(explosion, 10.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 250);
-		AddFlashNearCamera(explosion.m_vecPosition, color);
-		break;
-	case EXPLOSION_CAR:
-	case EXPLOSION_CAR_QUICK:
-		SetStrength(explosion, 9.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 4250);
-		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
-		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
-
-		BurnCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat, color);
-		break;
-	case EXPLOSION_HELI:
-		SetStrength(explosion, 6.0f, 300.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
-		AddHeliExplosionParticles(pos, color);
-		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
-		break;
-	case EXPLOSION_MINE:
-		SetStrength(explosion, 10.0f, 150.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportExplosion(pos);
-		break;
-	case EXPLOSION_BARREL:
-		SetStrength(explosion, 7.0f, 150.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		AddBarrelExplosionParticles(pos, colorMedium);
-		ReportExplosion(pos);
-		break;
-	case EXPLOSION_TANK_GRENADE:
-		SetStrength(explosion, 10.0f, 150.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportExplosion(pos);
-		break;
-	case EXPLOSION_HELI_BOMB:
-		SetStrength(explosion, 8.0f, 50.0f, lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportExplosion(pos);
-		break;
-	}
+	ExplodeByType(explosion, pos, { type, lifetime, color, colorMedium }, bDontExplode);
 	if (bDontExplode) {
 		explosion.m_nIteration = 0;
 		return false;
