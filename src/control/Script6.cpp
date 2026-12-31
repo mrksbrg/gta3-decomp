@@ -826,11 +826,11 @@ GetClosestObjectOfType(CRunningScript *script, int32)
 	int mi = ScriptParams[4] < 0 ? CTheScripts::UsedObjectArray[-ScriptParams[4]].index : ScriptParams[4];
 	int16 total;
 	CEntity* apEntities[16];
-	CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, false, false, false, true, true);
+	CWorld::FindObjectsOfTypeInRange(mi, pos, { range, true, &total, 16, apEntities }, { false, false, false, true, true });
 	CEntity* pClosestEntity = FindClosestEntity(apEntities, total, pos, range);
 	if (pClosestEntity && pClosestEntity->IsDummy()) {
 		CPopulation::ConvertToRealObject((CDummyObject*)pClosestEntity);
-		CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, false, false, false, true, true);
+		CWorld::FindObjectsOfTypeInRange(mi, pos, { range, true, &total, 16, apEntities }, { false, false, false, true, true });
 		pClosestEntity = FindClosestEntity(apEntities, total, pos, range);
 		if (pClosestEntity->IsDummy())
 			pClosestEntity = nil;
