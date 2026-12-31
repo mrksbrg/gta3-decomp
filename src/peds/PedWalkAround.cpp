@@ -406,12 +406,6 @@ HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 #endif
 
 #ifdef NEW_WALK_AROUND_ALGORITHM
-static uint32
-FindDoorToEnter(CPed *ped, bool goingToEnterCar)
-{
-	return goingToEnterCar ? ped->m_vehDoor : 0;
-}
-
 static void
 ChooseTurnAtCorner(CPed *ped, const CVector &corner, int typeOfRightTurns, int typeOfLeftTurns)
 {
@@ -796,13 +790,13 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	int nextWalkAround = m_walkAroundType;
 	FindNextWayAround(this, nextWalkAround);
 
-	CVector nextPosToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, nextWalkAround, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan);
+	CVector nextPosToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, nextWalkAround, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
 	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
 
 	if(nextRouteIsClear)
 		m_walkAroundType = nextWalkAround;
 	else {
-		CVector posToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan);
+		CVector posToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
 		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), posToHead,
 			true, true, true, true, true, true, false);
 
@@ -818,7 +812,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		}
 	}
 
-	localPosToHead = LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan);
+	localPosToHead = LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
 #else
 	if (HeadForWayAround(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
 			entityOnTopLeftOfObj, entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead))
