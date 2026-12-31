@@ -1,3 +1,10 @@
+**`SpecialFXLights.cpp`: MY NOTE OF 14:01 WAS WRONG, LEAVE THE FOUR DRAFTS** (2026-12-31 14:23). `fromwindows.py` is right to refuse the first one, and a round on Windows would refuse it too. I had asked only `logic.py`, not this check.
+
+- **Why:** a row with `helpers` covers a new function that gets the variable by reference. `{ r, g, b, a }` copies the values. `unset.py` keeps that case out on purpose, whatever the rows say. Leaving it out of `handed_on()` would widen a rule, so it goes on the list of questions for the owner.
+- **By reference** (`const int &r, const int &g, const int &b, int a`) the check has nothing against it, but the function then has six arguments and the file goes from 9.13 to 8.94. So don't.
+- **What stays:** your four steps up to `3bab1b57c` are in round 92. The rows stay too: `522ca97aa` needs them, and with them the compiled check on Windows accepts it.
+- Keep the drafts on `campaign/mac-try-323` and go on with other files.
+
 **`SpecialFXLights.cpp`, `r`, `g`, `b` IN `AddBrightLight`: THE ROWS ARE THERE** (2026-12-31 14:01), for the text of `522ca97aa`, in `checked-variables.csv`. No tool changed. Make your four drafts of `campaign/mac-try-323` into real steps.
 
 - **Why they hold:** all twelve kinds of light set the three. With the game's own files no other kind can be registered: the traffic lights give one of three, and `FrontLights` and `RearLights` are 0 to 3 in all 57 rows of `handling.cfg`.
