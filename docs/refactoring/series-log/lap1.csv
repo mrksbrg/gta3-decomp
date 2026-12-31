@@ -356,4 +356,4 @@ lap1-350,src/core/Timer.cpp,function CTimer::Update,2026-12-31 02:57,02bb3482e6,
 lap1-351,src/fakerw/fake.cpp,function RwStreamOpen,2026-12-31 03:01,4e764abb55,9.38,0,2026-12-31 03:04,e161ce112b,9.38,undone
 lap1-352,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:04,4e083c4834,5.39,9,2026-12-31 03:13,e309a1ea55,5.64,kept
 lap1-353,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:13,0ba3340513,5.64,0,2026-12-31 03:15,96ce1ce24d,5.64,undone
-lap1-354,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:15,f383302df5,5.64,,,,,open
+lap1-354,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:15,f383302df5,5.64,0,2026-12-31 03:16,f1f08a4065,5.64,undone
