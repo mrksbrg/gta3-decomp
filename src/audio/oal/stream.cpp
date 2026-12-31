@@ -229,6 +229,35 @@ class CWavFile : public IDecoder
 		delete[] m_pAdpcmDecoders;
 	}
 
+	bool HasUnsupportedFormat(const char* path)
+	{
+		switch (m_FormatHeader.AudioFormat)
+		{
+		case WAVEFMT_XBOX_ADPCM:
+			m_FormatHeader.AudioFormat = WAVEFMT_IMA_ADPCM;
+		case WAVEFMT_IMA_ADPCM:
+			m_nSamplesPerBlock = (m_FormatHeader.BlockAlign / m_FormatHeader.NumChannels - 4) * 2 + 1;
+			m_pAdpcmBuffer = new uint8[m_FormatHeader.BlockAlign];
+			m_ppPcmBuffers = new int16*[m_FormatHeader.NumChannels];
+			m_pAdpcmDecoders = new CImaADPCMDecoder[m_FormatHeader.NumChannels];
+			break;
+		case WAVEFMT_PCM:
+			m_nSamplesPerBlock = 1;
+			if (m_FormatHeader.BitsPerSample != 16)
+			{
+				debug("Unsupported PCM (%d bits), only signed 16-bit is supported (%s)\n", m_FormatHeader.BitsPerSample, path);
+				Close();
+				return true;
+			}
+			break;
+		default:
+			debug("Unsupported wav format 0x%x (%s)\n", m_FormatHeader.AudioFormat, path);
+			Close();
+			return true;
+		}
+		return false;
+	}
+
 	uint32 GetCurrentSample() const
 	{
 		// TODO: 64 bit?
@@ -266,30 +295,8 @@ public:
 		CLOSE_ON_ERROR(fread(&m_FormatHeader, Min(DataHeader.Size, sizeof(tFormatHeader)), 1, m_pFile) == 0);
 		CLOSE_ON_ERROR(DataHeader.Size > sizeof(tFormatHeader));
 
-		switch (m_FormatHeader.AudioFormat)
-		{
-		case WAVEFMT_XBOX_ADPCM:
-			m_FormatHeader.AudioFormat = WAVEFMT_IMA_ADPCM;
-		case WAVEFMT_IMA_ADPCM:
-			m_nSamplesPerBlock = (m_FormatHeader.BlockAlign / m_FormatHeader.NumChannels - 4) * 2 + 1;
-			m_pAdpcmBuffer = new uint8[m_FormatHeader.BlockAlign];
-			m_ppPcmBuffers = new int16*[m_FormatHeader.NumChannels];
-			m_pAdpcmDecoders = new CImaADPCMDecoder[m_FormatHeader.NumChannels];
-			break;
-		case WAVEFMT_PCM:
-			m_nSamplesPerBlock = 1;
-			if (m_FormatHeader.BitsPerSample != 16)
-			{
-				debug("Unsupported PCM (%d bits), only signed 16-bit is supported (%s)\n", m_FormatHeader.BitsPerSample, path);
-				Close();
-				return;
-			}
-			break;
-		default:
-			debug("Unsupported wav format 0x%x (%s)\n", m_FormatHeader.AudioFormat, path);
-			Close();
+		if (HasUnsupportedFormat(path))
 			return;
-		}
 
 		while (true) {
 			CLOSE_ON_ERROR(fread(&DataHeader, sizeof(DataHeader), 1, m_pFile) == 0);
