@@ -297,6 +297,12 @@ RestoreDefaultSettings(CMenuManager *menu)
 }
 
 static bool
+IsChosenSlotEmpty(CMenuManager *menu)
+{
+	return Slots[menu->m_nCurrSaveSlot + 1] == SLOT_EMPTY;
+}
+
+static bool
 HasUsableSlot(CMenuManager *menu)
 {
 	bool changeMenu = true;
@@ -307,12 +313,12 @@ HasUsableSlot(CMenuManager *menu)
 		menu->m_nCurrSaveSlot = saveSlot - 2;
 		switch (menu->m_nCurrScreen) {
 		case MENUPAGE_CHOOSE_LOAD_SLOT:
-			if (Slots[menu->m_nCurrSaveSlot + 1] != SLOT_EMPTY)
+			if (!IsChosenSlotEmpty(menu))
 				changeMenu = false;
 
 			break;
 		case MENUPAGE_CHOOSE_DELETE_SLOT:
-			if (Slots[menu->m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+			if (IsChosenSlotEmpty(menu))
 				changeMenu = false;
 
 			break;
