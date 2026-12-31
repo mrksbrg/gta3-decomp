@@ -313,6 +313,37 @@ class Empty(unittest.TestCase):
                     self.assertTrue(verdict("R", EOLD, ENEW))
 
 
+class Behind(unittest.TestCase):
+    """The struct is made right behind an #if, an #else or an #endif"""
+    MADE = "\tClosest closest = { CVector(), false, 999 };\n"
+    HEAD = "\tCVector near;\n\tbool found = false;\n\tint least = 999;\n"
+
+    def both(self, a, b):
+        self.assertEqual((ENEW.count(self.MADE), EOLD.count(self.HEAD)), (1, 1))
+        return verdict("R", EOLD.replace(self.HEAD, a + self.HEAD + b), ENEW.replace(self.MADE, a + self.MADE + b))
+
+    def test_right_ones(self):
+        for a, b in (("#ifndef NEW_WAY\n\tp->Old();\n#else\n\tp->New();\n#endif\n", ""), ("#ifdef NEW_WAY\n\tp->Old();\n#endif\n", ""), ("#ifdef NEW_WAY\n#endif\n", "")):
+            with self.subTest(a):
+                self.assertEqual(self.both(a, b), [])
+
+    def test_the_rest_of_the_function_in_an_else(self):
+        first = lambda t, line: t.replace(line, "#ifndef NEW_WAY\n\tp->Old();\n#else\n" + line)[:-2] + "#endif\n}\n"  # noqa: E731
+        old, new = first(EOLD, self.HEAD), first(ENEW, self.MADE)
+        self.assertEqual(verdict("R", old, new), [])
+        for a, b in (("false, 999 }", "true, 999 }"), ("\t\tclosest.found = true;\n", ""), ("\tp->Old();\n", "")):
+            self.assertEqual(new.count(a), 1, a)
+            self.assertTrue(verdict("R", old, new.replace(a, b)), a)
+
+    def test_the_signs(self):
+        for text, signs in (("a;\n#ifndef X\nfoo(\n#else\n", ";"), ("a =\n#ifndef X\nfoo;\n#else\n", "="), ("a;\n#if X\nb;\n#else\nc\n#endif\n", ";c"), ("a,\n#if X\nb;\n#endif\n", ";,"),
+                            ("a,\n#if X\nb;\n#else\nc;\n#endif\n\t", ";"), ("a;\n#if X\n#if Y\nq\n#endif\n#else\nc;\n#endif\n", ";q"), ("a(\n#if A\nb;\n#elif B\n", "("), ("{\n#if A\nb,\n#endif\n", "{,"),
+                            ("a;\n\n#define X 1\n\n", ";"), ("a =\n#include \"x.h\"\n", "="), ("a =\n#if A\n#endif\n", "=")):
+            with self.subTest(text):
+                self.assertEqual(taken.signs_before(text.split("\n")), set(signs))
+        self.assertRaises(taken.Left, taken.signs_before, ["a;", "#else", ""])
+
+
 class Kind(unittest.TestCase):
     def refused(self, recipe, old, new, why):
         self.assertIn(why, " ".join(taken.problems(recipe, {F: (old, new)})))

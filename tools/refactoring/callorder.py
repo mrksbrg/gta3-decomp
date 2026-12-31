@@ -60,7 +60,7 @@ PATH = r"(?:this\s*->\s*)?[A-Za-z_][\w:]*(?:\s*(?:\.|->)\s*\w+|\s*\[[^\[\]]*\]|\
 KEPT_VECTOR = re.compile(r"\bstatic\s+(?:const\s+)?CVector(?:2D)?\s+(\w+)\s*\([\d\s.,f+-]*\)\s*;")  # `static CVector v(0.0f, 0.0f, 0.0f);` calls nothing named v
 TOO_FAR = 400  # letters before a `=` that are looked at
 
-Body = collections.namedtuple("Body", "owner parameters text macro file")  # file: only for a static function of a .cpp file
+Body = collections.namedtuple("Body", "owner parameters text macro file home")  # file: only for a static function of a .cpp file; home: only for a macro
 Pair = collections.namedtuple("Pair", "first second why")  # two called names; or a name and a variable (second starts with =)
 Expression = collections.namedtuple("Expression", "function first last text pairs")
 
@@ -69,7 +69,7 @@ def bodies_in(text, rel=""):
     """{name: [Body]} of a file, with functions inside classes and macros that take arguments"""
     text, out = cppscan.blank(text.replace("\r\n", "\n")), collections.defaultdict(list)
     for m in re.finditer(r"#[ \t]*define[ \t]+(\w+)\(([^()\n]*)\)((?:[^\n]*\\\n)*[^\n]*)", text):
-        out[m.group(1)].append(Body("", m.group(2), m.group(3), True, ""))
+        out[m.group(1)].append(Body("", m.group(2), m.group(3), True, "", rel))
     text = re.sub(r"(?m)^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
     for m in re.finditer(r"(?:\b(\w+)\s*::\s*)?(~?\b\w+)\s*\(((?:[^(){};]|\([^(){};]*\))*)\)\s*(?:const\s*)?(?::(?!:)[^{};]*)?\{", text):
         if m.group(2) in NO_CALL:
@@ -79,9 +79,28 @@ def bodies_in(text, rel=""):
         for b in re.finditer(r"[{}]", text[k:]):
             depth += 1 if b.group(0) == "{" else -1
             if not depth:
-                out[m.group(2)].append(Body(m.group(1) or "", m.group(3), text[k:k + b.end()], False, rel if alone else ""))
+                out[m.group(2)].append(Body(m.group(1) or "", m.group(3), text[k:k + b.end()], False, rel if alone else "", ""))
                 break
     return out
+
+
+def macro_facts(text):
+    """(names of the headers that a file includes, or None if one is not to be seen; the macros that are not safe to look up by
+    the file alone: used above the first `#define` of the file, or after an `#undef` with no new one, or another name for something)"""
+    text = text.replace("\r\n", "\n")
+    named = re.findall(r"(?m)^[ \t]*#[ \t]*include[ \t]*(.*)", text)
+    files = [re.match(r'["<]([^">]+)[">]', x) for x in named]
+    code = cppscan.blank(text)
+    unsafe = set(re.findall(r"#[ \t]*define[ \t]+(\w+)(?![\w(])", code))
+    marks = [(m.start(), m.group(1) == "define", m.group(2)) for m in re.finditer(r"#[ \t]*(define|undef)[ \t]+(\w+)", code)]
+    for name in {n for _, _, n in marks}:
+        there = sorted([(at, kind) for at, kind, n in marks if n == name] + [(m.start(), None) for m in re.finditer(r"(?<!define )(?<!define\t)\b%s\s*\(" % name, code)])
+        known = False
+        for _, kind in there:
+            if kind is None and not known:
+                unsafe.add(name)
+            known = known if kind is None else kind
+    return None if None in files else frozenset(os.path.basename(m.group(1)).lower() for m in files), frozenset(unsafe)
 
 
 class Effects:
@@ -89,13 +108,45 @@ class Effects:
     def __init__(self, bodies, classes=(), texts=()):
         self.bodies, self.classes, self.known, self.own = bodies, set(classes), {}, {}
         self.texts, self.alone, self.headers = dict(texts), {}, False
+        self.facts, self.reached = {}, {}
 
     def named(self, owner, name, rel=""):
         """The bodies that a call in this file may mean. No other file sees a static function; in its own it hides
         those of other files if owned.py finds nothing else of that name there. Otherwise all count."""
         found = [b for b in self.bodies.get(name, []) if b.file in ("", rel)]
+        if any(b.macro for b in found):
+            seen = self.macros_seen(name, rel, [b for b in found if b.macro])
+            found = [b for b in found if not b.macro] + seen
         here = [b for b in found if b.file]
         return here if here and not owner and not any(b.owner or b.macro for b in found) and self.is_owned(name, rel) else found
+
+    def facts_of(self, rel):
+        """{macro_facts()} of a file: one for each version of it that was read"""
+        if rel not in self.facts:
+            self.facts[rel] = {macro_facts(self.texts[rel])} if rel in self.texts else set()
+        return self.facts[rel]
+
+    def macros_seen(self, name, rel, macros):
+        """Those of these macros that a .cpp file can mean: its own and those of the headers that it includes. All of
+        them if that is not to be seen, and in a header, since the file that includes it may define others above."""
+        facts = self.facts_of(rel) if rel.endswith(".cpp") else set()
+        if not facts or any(headers is None or name in unsafe for headers, unsafe in facts):
+            return macros
+        return [b for b in macros if b.home == rel or b.home in self.includes(rel)] or macros
+
+    def includes(self, rel):
+        """The headers of src/ that a file includes, also through others. A name stands for each file that has it."""
+        if rel not in self.reached:
+            byname, seen, todo = collections.defaultdict(set), set(), [rel]
+            for f in self.texts:
+                byname[os.path.basename(f).lower()].add(f)
+            while todo:
+                for headers, _ in self.facts_of(todo.pop()):
+                    fresh = set().union(*(byname[h] for h in headers or ())) - seen
+                    seen |= fresh
+                    todo += fresh
+            self.reached[rel] = seen
+        return self.reached[rel]
 
     def is_owned(self, name, rel):
         if (name, rel) not in self.alone:
@@ -115,7 +166,7 @@ class Effects:
                 a, r, c = self.one(name, b)
                 sets |= a
                 reads |= r
-                calls |= {x + (b.file,) for x in c}
+                calls |= {x + (rel if b.macro and b.home == rel else b.file,) for x in c}
             self.own[key] = sets, reads, calls
         return self.own[key]
 
@@ -165,7 +216,7 @@ class Effects:
 
     def of(self, owner, name, rel=""):
         """(what it may set, what it may read), if it is called in this file"""
-        rel = rel if any(b.file == rel for b in self.bodies.get(name, [])) else ""
+        rel = rel if any(b.file == rel or b.macro for b in self.bodies.get(name, [])) else ""
         if (owner, name, rel) not in self.known:
             sets, reads, seen, todo = set(), set(), set(), [(owner, name, rel)]
             while todo:
@@ -204,7 +255,15 @@ class Effects:
     def more(self, texts):
         """These effects, with the functions of {file: text} that src/ did not have when it was read."""
         for rel, t in texts:
+            fact = macro_facts(t)
+            if fact not in self.facts_of(rel):
+                self.facts[rel].add(fact)
+                self.known, self.own, self.reached = {}, {}, {}
             for n, found in bodies_in(t, rel).items():
+                own = [b for b in found if b.macro and b not in self.bodies.get(n, [])]
+                if own:  # another macro of that name does not stand for this one
+                    self.bodies[n] = self.bodies.get(n, []) + own
+                    self.known, self.own = {}, {}
                 if not all(self.named(b.owner, n, rel) for b in found):
                     self.bodies[n] = self.bodies.get(n, []) + found
                     self.known, self.own = {}, {k: v for k, v in self.own.items() if k[1] != n}

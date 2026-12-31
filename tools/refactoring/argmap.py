@@ -19,7 +19,8 @@ where none gets there. So this file asks the text, in every changed file, also b
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
-What it can't follow is refused. Parameters of one type beside each other are listed: a person reads those once more.
+What it can't follow is refused. Parameters of one type beside each other are listed if the body never reads one of them:
+a person reads those once more.
 """
 
 import collections
@@ -817,14 +818,16 @@ def left_behind(functions, others, effects):
     return sorted(set(bad)), sorted(set(read))
 
 
-def beside(c):
-    """The parameters of one type that stand beside each other"""
+def beside(c, texts):
+    """The parameters of one type that stand beside each other, if the old function never reads one of them: then only its name says which
+    field it is. For all others the body says it, and every call was put back to its old words with that."""
+    body = "\n".join(cppscan.blank(g.text, True)[cppscan.blank(g.text, True).index("{"):] for t in texts.values() for g in splits.functions(t) if g.name == c.name and "{" in cppscan.blank(g.text, True))
     out, run = [], [c.old[0]]
     for p in c.old[1:] + [("", "")]:
         if p[0] == run[-1][0]:
             run.append(p)
             continue
-        if len(run) > 1:
+        if len(run) > 1 and not all(re.search(r"(?<!\.)(?<!->)\b%s\b" % n, body) for _, n in run):
             out.append("%s: %s are all %s, are they in their places at every call?" % (c.name, ", ".join(n for _, n in run), run[0][0]))
         run = [p]
     return out
@@ -1043,7 +1046,7 @@ def compare_one(old, new, others, effects):
     except Refused as e:
         return [str(e)], []
     bad, read = left_behind(functions, others, effects)
-    return bad, read + [x for c in functions for x in beside(c)]
+    return bad, read + [x for c in functions for x in beside(c, was)]
 
 
 def check(files, base="HEAD", tip=None):

@@ -103,7 +103,17 @@ class Arguments(unittest.TestCase):
         self.assertNotIn("Quad(1.0f", NEW)
         bad, read = self.go(NEW)
         self.assertEqual([], bad)
-        self.assertEqual(["Quad: x, y, w, h are all float, are they in their places at every call?"], read)
+        self.assertEqual([], read)  # the body reads all four, so it says which field each of them is
+
+    def test_two_of_one_type(self):
+        """Each of the three places where two values can change places, by itself, is seen"""
+        old = "void\nSeek(Path *near, Path *other)\n{\n\tUse(near);\n\tKeep(other);\n}\nvoid\nGo(void)\n{\n\tSeek(gA, gB);\n}\n"
+        new = "struct Two {\n\tPath *near;\n\tPath *other;\n};\nvoid\nSeek(const Two &two)\n{\n\tUse(two.near);\n\tKeep(two.other);\n}\nvoid\nGo(void)\n{\n\tSeek({ gA, gB });\n}\n"
+        self.assertEqual(([], []), self.go(new, old=old))
+        for a, b in (("{ gA, gB }", "{ gB, gA }"), ("\tPath *near;\n\tPath *other;\n", "\tPath *other;\n\tPath *near;\n"), ("Use(two.near);\n\tKeep(two.other)", "Use(two.other);\n\tKeep(two.near)"), ("{ gA, gB }", "{ gA, gA }")):
+            self.refused(new.replace(a, b), old=old)
+        bad, read = self.go(new.replace("\tKeep(two.other);\n", ""), old=old.replace("\tKeep(other);\n", ""))  # only its name says which field it is
+        self.assertEqual(([], ["Seek: near, other are all Path *, are they in their places at every call?"]), (bad, read))
 
     def test_arguments_that_changed_places(self):
         for was, now in (("{ 1.0f, 2.0f, m_w, m_h }", "{ 2.0f, 1.0f, m_w, m_h }"), ("m_w, m_h }", "m_h, m_w }"),
@@ -215,7 +225,7 @@ class Arguments(unittest.TestCase):
     def test_several_files(self):
         bad, read = self.go(MEMBER_NEW, MEMBER_OLD)
         self.assertEqual([], bad)
-        self.assertEqual(2, len(read))  # x and y, a and b
+        self.assertEqual([], read)
         self.refused(dict(MEMBER_NEW, **{"src/b.cpp": MEMBER_NEW["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}), old=MEMBER_OLD)
         self.refused(dict(MEMBER_NEW, **{"src/a.h": MEMBER_OLD["src/a.h"]}), old=MEMBER_OLD)
         left = {"src/c.cpp": "void\nG(void)\n{\n#ifdef PS2\n\tCLine::Draw(1, 2, 3, 4);\n#endif\n}\n"}
@@ -401,7 +411,7 @@ class Arguments(unittest.TestCase):
         self.assertIn("Ask(list.first, area)", TWICE_NEW["src/s.cpp"])
         bad, read = self.go(TWICE_NEW, TWICE_OLD)
         self.assertEqual([], bad)
-        self.assertEqual(["CStream::Do: x, y, far are all float, are they in their places at every call?"], read)
+        self.assertEqual([], read)
         fields = {**TWICE_NEW, "src/s.cpp": TWICE_NEW["src/s.cpp"].replace("Ask(list.first, area)", "Ask(list.first, { area.x, area.y, area.far })")}
         self.assertEqual([], self.go(fields, TWICE_OLD)[0])
 

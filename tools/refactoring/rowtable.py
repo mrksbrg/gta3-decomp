@@ -36,6 +36,7 @@ import commandtable  # noqa: E402
 import constants  # noqa: E402
 import classes  # noqa: E402
 import cppscan  # noqa: E402
+import gotocase  # noqa: E402
 import machine  # noqa: E402
 import splits  # noqa: E402
 import trial  # noqa: E402
@@ -48,6 +49,7 @@ LEAVES = True  # may a row end with a bare `return;` in front of a second loop o
 RUNS_ON = True  # may a case run on into `default: break;`? All three since 30 December 2026, by the owner's decision
 class_text = splits.class_text  # where the declaration of a class is read
 MARK = "Recipe L (with functions)"  # in the message of each such step, so that they are easy to find and to undo
+GOTOS = False  # may a `goto` into the end of another case be written out first (gotocase.py)? Off until the owner allows it
 INSIDE = True  # may the switch stand in a branch of an `if`? The rest behind it is compared for each branch
 GIVES = {("CPad", "::", "GetPad")}  # only gives the address of one of the pads, so it may be asked again: read on 31 December 2026
 PURE = {"GetModelIndex"}  # only gives back a field, so it may be asked again: CEntity
@@ -744,6 +746,20 @@ def questions(p):
     return " ".join(out)
 
 
+def refused(cc, root, rel, text, folder):
+    """[why the compiler does not take this text, which has the questions of ASKED in it]"""
+    path = os.path.join(folder, "rows.cpp")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(ASKED + text)
+    run = subprocess.run('"%s" /nologo /c /w %s /I"%s" /Fo"%s.obj" /Tp"%s"' % (cc.exe, cc.options(rel, True), os.path.join(root, *rel.split("/")[:-1]), path, path),
+                         cwd=os.path.join(root, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=0x4000)
+    said = run.stdout.decode("mbcs", "replace")
+    if not run.returncode:
+        return []
+    own = re.findall(r"ROWS ([^'\"\r\n]*)", said)
+    return own[:3] or ["the compiler refuses the table as constants: " + " ".join(re.findall(r"error [^\r\n]*", said)[:2])]
+
+
 def played(rel, old, new, root, cc=None):
     """[problems] that the compiler of the played build finds in the tables"""
     import identical
@@ -765,16 +781,7 @@ def played(rel, old, new, root, cc=None):
             text = text[:m.start()] + "{ %s } " % questions(p) + text[m.start():]
             if "::" in p.name and not p.table.local:
                 text = re.sub(r"\bstatic\s+const(\s+%s\s+%s\s*\[)" % (p.table.kind, p.table.name), r"static constexpr\1", text, 1)
-        path = os.path.join(folder, "rows.cpp")
-        with open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(ASKED + text)
-        run = subprocess.run('"%s" /nologo /c /w %s /I"%s" /Fo"%s.obj" /Tp"%s"' % (cc.exe, cc.options(rel, True), os.path.join(root, *rel.split("/")[:-1]), path, path),
-                             cwd=os.path.join(root, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=0x4000)
-        said = run.stdout.decode("mbcs", "replace")
-        if not run.returncode:
-            return []
-        own = re.findall(r"ROWS ([^'\"\r\n]*)", said)
-        return own[:3] or ["the compiler refuses the table as constants: " + " ".join(re.findall(r"error [^\r\n]*", said)[:2])]
+        return refused(cc, root, rel, text, folder)
     finally:
         shutil.rmtree(folder, ignore_errors=True)
 
@@ -797,6 +804,8 @@ def check(both, root=None, cc=None):
         try:
             if not a or not b or not f.endswith(".cpp"):
                 raise Refused("only .cpp files that were there may change")
+            if GOTOS and gotocase.JUMP.search(a):
+                a = gotocase.written_out(a, b)
             names, marks = check_texts(a, b)
             said = "%s%s: each row gives the statements of the old case, word for word" % ("".join(m + ", " for m in marks), ", ".join(names))
             problems = []
