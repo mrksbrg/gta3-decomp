@@ -554,5 +554,134 @@ class OlderBeside(unittest.TestCase):
         self.assertTrue(taken.problems("R", {F: (old, self.changed(()))}))
 
 
+class UnderAnIf(unittest.TestCase):
+    """A struct that stands alone under an #ifdef, because all that use it do: LooksOfTransition in CameraProcess.cpp"""
+    IF, END = "#ifdef OLD_WAY\n", "#endif\n"
+    OLD = VOLD.replace("\nvoid", "\n#ifdef OLD_WAY\nvoid", 1) + "#endif\n"
+    NEW = VNEW.replace("struct Forces", "#ifdef OLD_WAY\n// how hard it holds and stops\nstruct Forces", 1).replace("};\n\nstatic", "};\n#endif\n\n#ifdef OLD_WAY\nstatic", 1) \
+        .replace("}\n\nvoid", "}\n#endif\n\n#ifdef OLD_WAY\nvoid", 1) + "#endif\n"
+
+    def said(self, old, new):
+        import everybranch
+        both = {F: (old, new)}
+        with mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: []), mock.patch.object(ownrefs, "texts", lambda name, tip: []):
+            return taken.problems("V", both) or everybranch.by_logic(both, "HEAD", None, taken.without_definitions(both))
+
+    def left(self, new):
+        import replayed
+        return replayed.outside("int a;\n", replayed.without_plain_structs("int a;\n", new + "int a;\n", lambda name: False))
+
+    def test_right_ones(self):
+        self.assertEqual(self.said(self.OLD, self.NEW), [])
+        apart = taken.without_definitions({F: (self.OLD, self.NEW)})[F][1]
+        self.assertNotIn("struct", apart)
+        self.assertEqual([apart.count(w) for w in ("#ifdef", "#endif")], [2, 2])
+        self.assertEqual(apart.count("\n"), self.NEW.count("\n"))  # the lines keep their numbers
+        for new in ("#ifdef X\nstruct Box\n{\n\tbool on;\n};\n#endif\n", "#if defined X && !Y\n\n// a box\nstruct Box\n{\n\tbool on;\n};\n\n#endif\n",
+                    "#ifndef X\nstruct Box\n{\n\tfloat x, y;\n\tBox(float a, float b) : x(a), y(b) { }\n};\n#endif\n"):
+            self.assertIsNone(self.left(new), new)
+
+    def test_faults(self):
+        for a, b in (("gas*forces.brake;\n\te", "gas*forces.grip;\n\te"), ("- gas", "+ gas"), ("{ grip, brake, bias }", "{ brake, grip, bias }"), ("bias = 0.5f", "bias = 0.6f"),
+                     ("#ifdef OLD_WAY\nvoid", "#ifndef OLD_WAY\nvoid"), ("#ifdef OLD_WAY\nvoid", "#ifdef NEW_WAY\nvoid"), ("};\n#endif", "};\nint count;\n#endif"),
+                     ("#ifdef OLD_WAY\n// how", "#ifdef OLD_WAY\nstatic int count = 3;\n// how"), ("};\n#endif", "};\n#else\n#define OLD_WAY\n#endif")):
+            with self.subTest(b):
+                self.assertEqual(self.NEW.count(a), 1, a)
+                self.assertTrue(self.said(self.OLD, self.NEW.replace(a, b)))
+
+    def test_what_is_more_than_the_struct_stays(self):
+        box = "struct Box\n{\n\tbool on;\n};\n"
+        for new in ("#ifdef X\nint b;\n" + box + "#endif\n", "#ifdef X\n" + box + "int b;\n#endif\n", "#ifdef X\n" + box + "#else\nint b;\n#endif\n", "#ifdef X\n#else\n" + box + "#endif\n",
+                    "#ifdef X\n#include \"b.h\"\n" + box + "#endif\n", "#ifdef X\n" + box + "#define B 1\n#endif\n", "#ifdef X\n" + box.replace("on;", "on = true;") + "#endif\n",
+                    "#ifdef X\n" + box + "#elif Y\n#endif\n"):
+            self.assertIsNotNone(self.left(new), new)
+
+
+class StartValueToo(unittest.TestCase):
+    """A local with a constant start value goes with the loop into the helper that takes a new struct: `decided` of LocateCollectiveCommand"""
+    OLD = """
+void
+Judge(CPed *all, int n, int command)
+{
+	bool wide, result, decided = false;
+	float x, y, z;
+	wide = IsWide(command);
+	if(wide)
+		Read(1);
+	x = Param(0);
+	y = Param(1);
+	z = Param(2);
+	result = true;
+	for(int i = 0; i < n && result; i++){
+		Decide(&all[i], command, result, decided);
+		if(!decided)
+			result = IsNear(wide, x, y, z);
+	}
+	Tell(result);
+}
+"""
+    NEW = """
+struct Place
+{
+	bool wide;
+	float x;
+	float y;
+	float z;
+};
+
+static bool
+AreAllThere(CPed *all, int n, int command, const Place &place)
+{
+	bool result, decided = false;
+	result = true;
+	for(int i = 0; i < n && result; i++){
+		Decide(&all[i], command, result, decided);
+		if(!decided)
+			result = IsNear(place.wide, place.x, place.y, place.z);
+	}
+	return result;
+}
+
+void
+Judge(CPed *all, int n, int command)
+{
+	bool wide, result;
+	float x, y, z;
+	wide = IsWide(command);
+	if(wide)
+		Read(1);
+	x = Param(0);
+	y = Param(1);
+	z = Param(2);
+	result = AreAllThere(all, n, command, { wide, x, y, z });
+	Tell(result);
+}
+"""
+    DECIDE = "\nstatic void\nDecide(CPed *ped, int command, bool &result, bool &decided)\n{\n\tif(command == 1){\n\t\tresult = ped->bStopped;\n\t\tdecided = result;\n\t}\n}\n"
+
+    def said(self, old, new):
+        both = {F: (self.DECIDE + old, self.DECIDE + new)}
+        with mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: [self.DECIDE.strip()] if name == "Decide" else []), mock.patch.object(ownrefs, "texts", lambda name, tip: []):
+            return taken.problems("V", both) or logic.check([F], None, None, texts_of=both, structs=True)
+
+    def test_right(self):
+        self.assertEqual(self.said(self.OLD, self.NEW), [])
+
+    def test_faults(self):
+        for a, b in (("result, decided = false;", "result, decided = true;"), ("result, decided = false;", "result, decided;"), ("{ wide, x, y, z }", "{ wide, y, x, z }"), ("place.y, place.z", "place.z, place.y"),
+                     ("	for(int i = 0; i < n && result; i++){\n", "	for(int i = 0; i < n && result; i++){\n\t\tdecided = false;\n"), ("	result = true;\n", ""), ("if(!decided)", "if(decided)"),
+                     ("	return result;", "	return decided;"), ("i < n && result", "i < n"), ("	z = Param(2);\n	result = AreAllThere(all, n, command, { wide, x, y, z });", "	result = AreAllThere(all, n, command, { wide, x, y, z });\n	z = Param(2);")):
+            with self.subTest(b):
+                self.assertEqual(self.NEW.count(a), 1, a)
+                self.assertTrue(self.said(self.OLD, self.NEW.replace(a, b)))
+
+    def test_the_value_was_needed_elsewhere(self):
+        for old, new in (("	Tell(result);", "	Tell(decided);"), ("	if(wide)\n", "	if(decided)\n")):
+            self.assertTrue(self.said(self.OLD.replace(old, new), self.NEW.replace(old, new.replace("decided", "result"))))
+        inside = self.OLD.replace("	result = true;\n	for", "	for(int k = 0; k < 2; k++){\n	result = true;\n	for").replace("	Tell(result);\n", "	Tell(result);\n	}\n")
+        again = self.NEW.replace("	result = AreAllThere", "	for(int k = 0; k < 2; k++){\n	result = AreAllThere").replace("	Tell(result);\n", "	Tell(result);\n	}\n")
+        self.assertTrue(self.said(inside, again))  # each turn would begin with the start value
+
+
 if __name__ == "__main__":
     unittest.main()

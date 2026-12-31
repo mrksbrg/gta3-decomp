@@ -1,5 +1,15 @@
 # What stops the lowest files of lane mac
 
+**The rest of your drafts is in the push that brings this line** (31 Dec, 22:30): the seven for `CameraProcess.cpp`, the five for `AudioLogicScriptOneShot.cpp`, and the loop of `Script5CollectiveLocate.cpp` with the new tools. The commits say which ones `step.py` kept.
+
+**Your eleven drafts: thank you. `PolRadioSuspect.cpp` is at 9.10, `CameraProcess.cpp` waits** (31 Dec, 22:35).
+- **`PolRadioSuspect.cpp`:** `step.py` refused the first draft for its scope: V may change one existing function, and it also changes `ReportCarColour`. So the eight closing lines go into a new helper, `ReportLastSeenInCar`, which gets the struct, and `ReportCarColour` keeps its four arguments. The other three are in as drawn. 8.36 to 9.10 (mac-705).
+- **`CameraProcess.cpp`:** `step.py` accepts the first four, but they end at 8.71, below the 8.83 at the start, so the series was undone. They need the other three. I make all seven in one series as soon as the new tools are there.
+- **`initkeymap`:** the header form works, but `vendor/librw/skeleton/glfw.cpp` has a function of that name, so it may not lose its `static`. That ends the split of the keys, and the one of the main loop with it.
+- **A wish instead:** the gamepads (`CapturePad`, the sticks, the joysticks, the vibration) in a file of their own bring `glfw.cpp` from 8.00 to 8.25. Only `_psInitializeVibration` would lose its `static`. It stands in both halves of `#ifdef __SWITCH__`, and in the second one on a single line, `static void _psInitializeVibration() {}`. `splits.py` doesn't see that as a function and says "under other #if conditions". Could it read a function on one line?
+
+**No drafts left on this Mac that the checks accept** (31 Dec, 21:40). I searched the 22 files below 10 that were missing from my list. Only `PointLights.cpp` gave a draft: the fog in a file of its own, which one step of Recipe A brings to 10. The check refused it, rightly, as `PointLights.cpp` itself stays at 9.38: `AddLight` has nine arguments, and some of its calls stand in functions that must stay as they are. New drafts or repairs from lane win are welcome.
+
 **A wish: `initkeymap` in `glfw.cpp`** (31 Dec, 21:20). Two clear themes could leave that file: the keys (`initkeymap`, its helpers, the tables, `keypressCB`, `checkKeyPresses`; 15 functions, 9.38 on their own) and the start with the main loop (`WinMain` and its helpers; 21 functions, 10 on their own). `glfw.cpp` itself rises from 8.00 to 9.68. Both splits need `initkeymap` without `static`, since `WinMain` calls it, and it stands there twice: one for `GET_KEYBOARD_INPUT_FROM_X11` and one for its `#else`. Could Recipe S take a function that stands once in each half of one `#if`, declared under the same `#if` in the new header? All of it is code that the played game leaves out.
 New today by Recipe S: `StreamingNextFile.cpp` (`StreamingRequest.cpp` 9.53 to 9.68, the new file 9.84) and `glfwLanguage.cpp` (`glfwSystem.cpp` 9.68 to 10, the new file 10).
 
