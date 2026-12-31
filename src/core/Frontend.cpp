@@ -774,14 +774,20 @@ CMenuManager::DrawScrollbar(void)
 
 #ifdef CUSTOM_FRONTEND_OPTIONS
 static void
+ReturnToSavedValue(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option)
+{
+	if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
+		menuManager->SetHelperText(3); // Restored original value
+	// If that was previously selected option, restore it to default value.
+	// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
+		option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+}
+
+static void
 KeepValueUntilEntered(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i)
 {
 	if (menuManager->m_nCurrOption != i) {
-		if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
-			menuManager->SetHelperText(3); // Restored original value
-		// If that was previously selected option, restore it to default value.
-		// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
-			option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+		ReturnToSavedValue(menuManager, option);
 	} else {
 		if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
 			menuManager->SetHelperText(1); // Enter to apply
