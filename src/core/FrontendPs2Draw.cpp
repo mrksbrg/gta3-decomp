@@ -357,6 +357,25 @@ ChooseActivePage(CMenuManager *menu)
 	}
 }
 
+static void
+DrawPageAsItsState(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			pActiveMenuPage->DrawNormal(menu->m_position.x, menu->m_position.y);
+			break;
+
+		case PAGESTATE_HIGHLIGHTED:
+			pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+			break;
+
+		case PAGESTATE_SELECTED:
+			pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+			break;
+	}
+}
+
 void
 DrawActivePage(CMenuManager *menu)
 {
@@ -364,20 +383,7 @@ DrawActivePage(CMenuManager *menu)
 	{
 		pActiveMenuPage->SetAlpha(menu->m_fade);
 
-		switch ( menu->m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				pActiveMenuPage->DrawNormal(menu->m_position.x, menu->m_position.y);
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-				pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
-				break;
-
-			case PAGESTATE_SELECTED:
-				pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
-				break;
-		}
+		DrawPageAsItsState(menu);
 	}
 }
 
