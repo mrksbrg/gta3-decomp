@@ -1446,10 +1446,16 @@ initkeymap(void)
 	keymap[GLFW_KEY_MENU] = rsNULL;
 }
 
+static bool
+IsKnownKeyChange(int key, int action)
+{
+	return key >= 0 && key <= GLFW_KEY_LAST && action != GLFW_REPEAT;
+}
+
 void
 keypressCB(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-	if (key >= 0 && key <= GLFW_KEY_LAST && action != GLFW_REPEAT) {
+	if (IsKnownKeyChange(key, action)) {
 		RsKeyCodes ks = (RsKeyCodes)keymap[key];
 
 		if (key == GLFW_KEY_LEFT_SHIFT)
