@@ -123,6 +123,36 @@ cParticleSystemMgr::FillParticleMovement(int32 param, char *value, tParticleSyst
 }
 
 void
+cParticleSystemMgr::FillParticleRotation(int32 param, char *value, tParticleSystemData *entry)
+{
+	switch (param) {
+
+		case CFG_PARAM_INITIAL_ANGLE:
+			entry->m_nZRotationInitialAngle = atoi(value);
+			break;
+
+		case CFG_PARAM_CHANGE_TIME:
+			entry->m_nZRotationChangeTime = atoi(value);
+			break;
+
+		case CFG_PARAM_ANGLE_CHANGE_AMOUNT:
+			entry->m_nZRotationAngleChangeAmount = atoi(value);
+			break;
+
+		case CFG_PARAM_ROTATION_SPEED:
+			entry->m_nRotationSpeed = atoi(value);
+			break;
+
+		case CFG_PARAM_ROTATION_RATE_ERROR:
+			entry->m_nRotationRateError = atoi(value);
+			break;
+		default:
+			FillParticleMovement(param, value, entry);
+			break;
+	}
+}
+
+void
 cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
 {
 	switch ( param )
@@ -199,18 +229,6 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_nFadeAlphaAmount = atoi(value);
 			break;
 
-		case CFG_PARAM_INITIAL_ANGLE:
-			entry->m_nZRotationInitialAngle = atoi(value);
-			break;
-
-		case CFG_PARAM_CHANGE_TIME:
-			entry->m_nZRotationChangeTime = atoi(value);
-			break;
-
-		case CFG_PARAM_ANGLE_CHANGE_AMOUNT:
-			entry->m_nZRotationAngleChangeAmount = atoi(value);
-			break;
-
 		case CFG_PARAM_INITIAL_Z_RADIUS:
 			entry->m_fInitialZRadius = atof(value);
 			break;
@@ -223,20 +241,12 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_fZRadiusChangeAmount = atof(value);
 			break;
 
-		case CFG_PARAM_ROTATION_SPEED:
-			entry->m_nRotationSpeed = atoi(value);
-			break;
-
 		case CFG_PARAM_LIFE_SPAN:
 			entry->m_nLifeSpan = atoi(value);
 			break;
 
 		case CFG_PARAM_EXPANSION_RATE_ERROR:
 			entry->m_fExpansionRateError = atof(value);
-			break;
-
-		case CFG_PARAM_ROTATION_RATE_ERROR:
-			entry->m_nRotationRateError = atoi(value);
 			break;
 
 		case CFG_PARAM_LIFE_SPAN_ERROR_SHAPE:
@@ -247,7 +257,7 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->Flags = atoi(value);
 			break;
 		default:
-			FillParticleMovement(param, value, entry);
+			FillParticleRotation(param, value, entry);
 			break;
 	}
 }
