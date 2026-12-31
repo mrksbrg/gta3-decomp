@@ -1246,6 +1246,8 @@ And since the evening of that day, repairs of false refusals: a case that stays 
 
 **Stricter: a number may not change its type on the way into a new function** (`numbertypes.py`, asked by `logic.py`). The game switches off the compiler's warnings about that (`common.h`). `float` as `int`, `uint32` as `int32`, `int32` as `uint8` and `CVector` as `CVector2D` are refused; a `bool` for a number is fine where the function only asks whether it is zero. Where nobody can tell the type, the step passes, and `narrowed.py TIP --base COMMIT` asks the compiler before a round (Windows).
 
+Repairs of 31 December: Recipe V takes a new struct with an `#if` inside (`structif.py`), if the same `#if` stands around the whole field, around its value between the braces and around each use, without `#else` and without one `#if` in another; `everyswitch.py` compiles every combination of the switches in it. `struct X;` may be added in a header under a switch that no build here has on, and `CVector()` counts as a variable that nothing has set (`taken.py`). A new method may stand under an `#if` that the played build has on, if its declaration does, too (`wrapped.py`).
+
 ## Catalogue changes
 
 | Date | Lane | Change | Evidence |

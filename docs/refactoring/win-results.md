@@ -1,5 +1,15 @@
 # Results of the checks of lane win
 
+**THE CHECKS READ FOUR MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 03:50, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Recipe V: a new struct with an `#if` inside** (`structif.py`), such as a field under `#ifdef CUSTOM_FRONTEND_OPTIONS`. The same `#if` has to stand around the whole field, around its value between the braces, and around each use. No `#else` there, and no `#if` in another. `everyswitch.py` compiles every combination of the switches. For `Frontend.cpp`.
+- **A line `struct X;` in a header, under a switch that no build here has on** (`taken.py`), such as `PS2_MENU`. For `Frontend.h`.
+- **Recipes V and R: a vector without values, `CVector()`** (`taken.py`), counts as a variable that nothing has set yet. For `PedAfterExit.cpp`.
+- **A new method that needs an `#if` the played build has on** (`wrapped.py`), if its declaration stands under the same one.
+- **Tested:** 89 planted faults, all refused, and all 1,007 tests of the tools.
+
+**s123 GOES WRONG BY ITSELF NOW AND THEN, IN THE ORIGINAL TOO:** the game writes to an animation that it has deleted (`CPed::SetExitCar`, see `suspected-bugs.md`). No step causes it, and nobody has to look for it.
+
 **THE FOUR RELAXED RULES HOLD HERE TOO, AND A CAST IN RECIPE A** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
 
 - **`trial.py`:** the four relaxed rules hold for your lane from now on, without an end: a moved block with a `return` (`--trial return`), a split with one new declaration or a repeated table (`--trial declaration`), code that the played game leaves out (`--trial left-out`), and series of up to 60 steps with a goal score (`series.py open --target`). A moved `return` may bring plain variables of its own. The commit says which in its line `Trial:`; `step.py` writes it. Your branch has to hold 592e4ce53, which is in `master`.
