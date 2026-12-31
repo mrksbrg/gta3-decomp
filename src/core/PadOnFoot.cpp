@@ -47,6 +47,13 @@ IsJustDown(int16 now, int16 before)
 	return !!(now && !before);
 }
 
+// The value that belongs to the way in which the pad is set up; for any other way it is 0
+static int16
+PickByMode(int16 mode, const int16 (&values)[4])
+{
+	return mode >= 0 && mode < ARRAY_SIZE(values) ? values[mode] : 0;
+}
+
 #ifdef DETECT_PAD_INPUT_SWITCH
 #define CURMODE (IsAffectedByController ? Mode : 0)
 #else
@@ -121,32 +128,7 @@ int32 CPad::GetWeapon(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		{
-			return NewState.Circle;
-
-			break;
-		}
-
-		case 2:
-		{
-			return NewState.Cross;
-
-			break;
-		}
-
-		case 3:
-		{
-			return NewState.RightShoulder1;
-
-			break;
-		}
-	}
-
-	return false;
+	return PickByMode(CURMODE, { NewState.Circle, NewState.Circle, NewState.Cross, NewState.RightShoulder1 });
 }
 
 bool CPad::WeaponJustDown(void)
