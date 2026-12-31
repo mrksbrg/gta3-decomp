@@ -110,6 +110,18 @@ def named_in(l):
     return re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:])", l)
 
 
+def hidden_values(text, inside):
+    """The names of the enums that stand in a private or protected section of the class, and of their values: `case CFG_FLAGS:` needs
+    the class as much as a private variable does. The values of an `enum class` are only seen through its name."""
+    code, access, out = cppscan.blank(text, True), {n: a for n, _, a in inside}, set()
+    for m in re.finditer(r"\benum\b\s*(class\b|struct\b)?\s*(\w+)?\s*(?::[^{};]*)?\{([^{}]*)\}", code):
+        if access.get(code.count("\n", 0, m.start()) + 1, "public") != "public":
+            out |= {m.group(2)} - {None}
+            if not m.group(1):
+                out |= set(re.findall(r"(?:^|,)\s*([A-Za-z_]\w*)", re.sub(r"(?m)^[ \t]*#.*$", "", m.group(3))))
+    return out
+
+
 def protected_above(text, name, find, tip=None, depth=0):
     """The names of the protected members of all base classes of the class `name`, which this text defines: a member function
     may use them, any other function not. Private ones of a base class count for nobody."""
@@ -344,7 +356,7 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
         earlier = with_their_ifs(lines, lambda n, was=earlier: n == line or was(n))
         if access[line] != "private" and not any(all(not lines[k - 1].strip() or earlier(k) for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
             raise Refused("%s:%d: declare it next to the function it came from" % (name, line))
-        if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()]), protected_above(after, cls[1], find, tip)):
+        if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()]), protected_above(after, cls[1], find, tip) | hidden_values(after, inside)):
             import cases
             try:  # Recipe C: another file will have to see it
                 if re.search(r"\b(static|const)\s*;|^\s*static\b|\)\s*const\b", lines[line - 1]):
