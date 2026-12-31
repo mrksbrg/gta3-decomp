@@ -633,3 +633,4 @@ mac-631,src/renderer/Glass.cpp,smell Excess Number of Function Arguments,2026-12
 mac-632,src/control/DarkelStart.cpp,smell Excess Number of Function Arguments,2026-12-31 09:20,f82a045599,9.68,1,2026-12-31 09:21,9ccf2049ae,10.0,kept
 mac-633,src/control/PhoneMessages.cpp,smell Excess Number of Function Arguments,2026-12-31 09:21,f2a93334ef,9.68,2,2026-12-31 09:23,9c9905711e,10.0,kept
 mac-634,src/control/Remote.cpp,smell Excess Number of Function Arguments,2026-12-31 09:24,13456a4db2,9.68,1,2026-12-31 09:25,e95368071d,10.0,kept
+mac-635,src/core/Pad.cpp,smell Excess Number of Function Arguments,2026-12-31 09:25,359296e703,9.68,,,,,open
