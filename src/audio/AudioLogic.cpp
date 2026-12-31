@@ -271,6 +271,31 @@ cAudioManager::CalculateDistance(bool8 &distCalculated, float dist)
 	}
 }
 
+static void
+ProcessGarageOrWater(cAudioManager *audio, int32 id)
+{
+	switch (audio->m_asAudioEntities[id].m_nType) {
+	case AUDIOTYPE_GARAGE:
+		if (!audio->m_bIsPaused)
+			audio->ProcessGarages();
+		break;
+	case AUDIOTYPE_FIREHYDRANT:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessFireHydrant();
+		}
+		break;
+	case AUDIOTYPE_WATERCANNON:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessWaterCannon(id);
+		}
+		break;
+	default:
+		return;
+	}
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
@@ -330,24 +355,9 @@ cAudioManager::ProcessEntity(int32 id)
 			ProcessProjectiles();
 		}
 		break;
-	case AUDIOTYPE_GARAGE:
-		if (!m_bIsPaused)
-			ProcessGarages();
-		break;
-	case AUDIOTYPE_FIREHYDRANT:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessFireHydrant();
-		}
-		break;
-	case AUDIOTYPE_WATERCANNON:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessWaterCannon(id);
-		}
-		break;
 	default:
-		return;
+		ProcessGarageOrWater(this, id);
+		break;
 	}
 }
 
