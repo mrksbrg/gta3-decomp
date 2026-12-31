@@ -760,6 +760,31 @@ FitsBetter(const RwVideoMode &vm, RwInt32 bestWidth, RwInt32 bestHeight, RwInt32
 }
 #endif
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+FindBestFullScreenMode(RwVideoMode &vm, RwInt32 &bestFsMode)
+{
+	RwInt32 bestWidth = -1;
+	RwInt32 bestHeight = -1;
+	RwInt32 bestDepth = -1;
+	for(GcurSelVM = 0; GcurSelVM < RwEngineGetNumVideoModes(); GcurSelVM++){
+		RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+
+		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)){
+			bestWndMode = GcurSelVM;
+		} else {
+			// try the largest one that isn't larger than what we wanted
+			if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
+				bestWidth = vm.width;
+				bestHeight = vm.height;
+				bestDepth = vm.depth;
+				bestFsMode = GcurSelVM;
+			}
+		}
+	}
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -850,24 +875,7 @@ psSelectDevice()
 
 		// Find the videomode that best fits what we got from the settings file
 		RwInt32 bestFsMode = -1;
-		RwInt32 bestWidth = -1;
-		RwInt32 bestHeight = -1;
-		RwInt32 bestDepth = -1;
-		for(GcurSelVM = 0; GcurSelVM < RwEngineGetNumVideoModes(); GcurSelVM++){
-			RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-
-			if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)){
-				bestWndMode = GcurSelVM;
-			} else {
-				// try the largest one that isn't larger than what we wanted
-				if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
-					bestWidth = vm.width;
-					bestHeight = vm.height;
-					bestDepth = vm.depth;
-					bestFsMode = GcurSelVM;
-				}
-			}
-		}
+		FindBestFullScreenMode(vm, bestFsMode);
 
 		if(bestFsMode < 0){
 			printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
