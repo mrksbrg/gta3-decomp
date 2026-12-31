@@ -397,12 +397,22 @@ WriteTxdDirectory(CDirectory *pDir, int32 slot)
 	return true;
 }
 
+static void
+AddTxdToDirectory(CDirectory *pDir, const char *filename, int32 pos, int32 size)
+{
+	CDirectory::DirectoryInfo dirInfo;
+
+	dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
+	dirInfo.size = size;
+	strncpy(dirInfo.name, filename, sizeof(dirInfo.name));
+	pDir->AddItem(dirInfo);
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
 	uint8 *buf = new uint8[CDSTREAM_SECTOR_SIZE];
 	CDirectory *pDir = new CDirectory(TXDSTORESIZE);
-	CDirectory::DirectoryInfo dirInfo;
 
 	CStreaming::FlushRequestList();
 
@@ -471,10 +481,7 @@ CreateTxdImageForVideoCard()
 
 			PadToSector(size, num, img, buf);
 
-			dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
-			dirInfo.size = size;
-			strncpy(dirInfo.name, filename, sizeof(dirInfo.name));
-			pDir->AddItem(dirInfo);
+			AddTxdToDirectory(pDir, filename, pos, size);
 			CStreaming::RemoveTxd(i);
 		}
 		CStreaming::FlushRequestList();
