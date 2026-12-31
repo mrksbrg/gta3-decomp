@@ -932,6 +932,13 @@ CMenuManager::PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts)
 	SetColorOfOption(this, i, texts.itemsAreSelectable);
 }
 
+int
+CMenuManager::CountLinesOfText(float nextYToUse, wchar *leftText)
+{
+	// 60.0 is silly
+	return CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1229,8 +1236,7 @@ CMenuManager::Draw()
 				CFont::SetRightJustifyOff();
 #endif
 
-			// 60.0 is silly
-			nextYToUse += lineHeight * CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
+			nextYToUse += lineHeight * CountLinesOfText(nextYToUse, leftText);
 
 			// Radio icons
 			DrawRadioIconsOfRow(this, i, nextYToUse);

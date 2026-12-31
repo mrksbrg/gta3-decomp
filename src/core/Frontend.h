@@ -803,6 +803,7 @@ public:
 	void StartTextsOfMenu();
 	void DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitAboveNextItemY, float nextYToUse);
 	void PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts);
+	int CountLinesOfText(float nextYToUse, wchar *leftText);
 	void Draw();
 	void PrintVersionOfMenu(void);
 	void DrawScrollbar();
