@@ -275,3 +275,11 @@ win-720,src/skel/win/win.cpp,smell Large Method,2026-12-30 17:45,19609ffb73,5.74
 win-721,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 18:05,0ae41cfec6,6.59,0,2026-12-30 18:05,11e2889c5e,6.59,undone
 win-722,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 18:12,59a7d00bbb,6.59,4,2026-12-30 18:22,4ba142ff45,7.87,kept
 win-723,src/objects/ObjectDamage.cpp,function CObject::ObjectDamage,2026-12-30 21:49,71315d7d32,8.91,0,2026-12-30 21:55,f282063e4f,8.91,undone
+win-724,src/core/FrontendPs2Buttons.cpp,smell Overall Code Complexity,2026-12-31 01:57,46d0a6b34c,9.38,3,2026-12-31 02:00,ec96bc384c,10.0,kept
+win-725,src/core/FrontendPs2Draw.cpp,smell Overall Code Complexity,2026-12-31 02:00,59fc4c7b39,9.38,4,2026-12-31 02:05,5f209e4bb9,10.0,kept
+win-726,src/vehicles/CarBuoyancy.cpp,"smell Deep, Nested Complexity",2026-12-31 02:05,c37e3e2d3c,8.26,2,2026-12-31 02:27,63ce286034,8.26,undone
+win-727,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-31 02:28,9ce9721bdb,8.91,13,2026-12-31 05:42,1cd7ad9784,9.38,kept
+win-728,src/core/ControllerTextKeyboard.cpp,smell Bumpy Road Ahead,2026-12-31 05:42,5eff6bcc52,9.84,2,2026-12-31 05:44,df1d8e60ba,10.0,kept
+win-729,src/vehicles/CarBuoyancy.cpp,"smell Deep, Nested Complexity",2026-12-31 05:57,116b62e224,8.26,4,2026-12-31 06:09,7b258ea2e4,9.24,kept
+win-730,src/core/mainPS2.cpp,smell Overall Code Complexity,2026-12-31 07:33,772c41fde3,5.87,0,2026-12-31 07:33,405eb854a1,5.87,undone
+win-731,src/skel/win/win.cpp,smell Overall Code Complexity,2026-12-31 07:36,e92f4087fa,5.81,5,2026-12-31 07:45,71892baac2,7.05,kept

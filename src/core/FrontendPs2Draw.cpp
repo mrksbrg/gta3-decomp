@@ -26,6 +26,7 @@
 #include "FrontEndControls.h"
 #include "MemoryCard.h"
 #include "FrontendPs2Shared.h"
+#include "ValueTable.h"
 
 #define CRect_SZ(x, y, w, h) CRect(x, y, x+w, y+h)
 #ifdef GTA_PC
@@ -181,19 +182,20 @@ DrawOverwrittenTabs(CMenuManager *menu)
 	}
 }
 
+static const ValueRow<int32, float> ShadowsOfTabs[] = {
+	{ PAGE_STATS, 88.0f },
+	{ PAGE_LOAD, 286.0f },	// actually controls
+	{ PAGE_BRIEFS, 154.0f },	// actually load
+	{ PAGE_CONTROLS, 220.0f },	// actually briefs
+	{ PAGE_AUDIO, 352.0f },
+	{ PAGE_DISPLAY, 418.0f },
+	{ PAGE_LANGUAGE, 484.0f },
+};
+
 static void
 FindShadowOfTab(CMenuManager *menu, float &posX)
 {
-	switch(menu->field_18)
-	{
-	case PAGE_STATS: posX = 88.0f; break;
-	case PAGE_LOAD: posX = 286.0f; break;	// actually controls
-	case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
-	case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
-	case PAGE_AUDIO: posX = 352.0f; break;
-	case PAGE_DISPLAY: posX = 418.0f; break;
-	case PAGE_LANGUAGE: posX = 484.0f; break;
-	}
+	posX = FindValue<int32, float>(ShadowsOfTabs, menu->field_18, posX);
 }
 
 void
@@ -211,24 +213,35 @@ DrawPanelShadows(CMenuManager *menu)
 	}
 }
 
+static const ValueRow<int32, float> PlacesOfTabs[] = {
+	{ PAGE_STATS, 88.0f },
+	{ PAGE_LOAD, 154.0f },
+	{ PAGE_BRIEFS, 220.0f },
+	{ PAGE_CONTROLS, 286.0f },
+	{ PAGE_AUDIO, 352.0f },
+	{ PAGE_DISPLAY, 418.0f },
+	{ PAGE_LANGUAGE, 484.0f },
+};
+
 void
 DrawActiveTab(CMenuManager *menu)
 {
 	/* Active tab */
 	float posX = 0.0f;
-	switch(menu->m_currentPage)
-	{
-	case PAGE_STATS: posX = 88.0f; break;
-	case PAGE_LOAD: posX = 154.0f; break;
-	case PAGE_BRIEFS: posX = 220.0f; break;
-	case PAGE_CONTROLS: posX = 286.0f; break;
-	case PAGE_AUDIO: posX = 352.0f; break;
-	case PAGE_DISPLAY: posX = 418.0f; break;
-	case PAGE_LANGUAGE: posX = 484.0f; break;
-	}
+	posX = FindValue<int32, float>(PlacesOfTabs, menu->m_currentPage, posX);
 	// PAL has 465 for 407 here - and actually 406 seems right
 	menu->m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, menu->m_someAlpha));
 }
+
+static const ValueRow<int32, const char *> TitlesOfPages[] = {
+	{ PAGE_STATS, "FEP_STA" },
+	{ PAGE_LOAD, "FEP_SAV" },
+	{ PAGE_BRIEFS, "FEP_BRI" },
+	{ PAGE_CONTROLS, "FEP_CON" },
+	{ PAGE_AUDIO, "FEP_AUD" },
+	{ PAGE_DISPLAY, "FEP_DIS" },
+	{ PAGE_LANGUAGE, "FEP_LAN" },
+};
 
 void
 DrawPageTitle(CMenuManager *menu)
@@ -249,16 +262,7 @@ DrawPageTitle(CMenuManager *menu)
 	CFont::SetBackGroundOnlyTextOn();
 	CFont::SetWrapx(FR(40.0f)); // 600.0f
 	const char *key = nil;
-	switch(menu->m_currentPage)
-	{
-	case PAGE_STATS:    key = "FEP_STA"; break;
-	case PAGE_LOAD:     key = "FEP_SAV"; break;
-	case PAGE_BRIEFS:   key = "FEP_BRI"; break;
-	case PAGE_CONTROLS: key = "FEP_CON"; break;
-	case PAGE_AUDIO:    key = "FEP_AUD"; break;
-	case PAGE_DISPLAY:  key = "FEP_DIS"; break;
-	case PAGE_LANGUAGE: key = "FEP_LAN"; break;
-	}
+	key = FindValue<int32, const char *>(TitlesOfPages, menu->m_currentPage, key);
 	CFont::SetScale(X(PANEL_TEXT_SIZE_X*PANEL_TEXT_X_SCALES[menu->m_currentPage]), Y(PANEL_TEXT_SIZE_Y));
 	CFont::SetColor(fontCol1);
 	CFont::PrintString(posX, posY, TheText.Get(key));
@@ -353,6 +357,25 @@ ChooseActivePage(CMenuManager *menu)
 	}
 }
 
+static void
+DrawPageAsItsState(CMenuManager *menu)
+{
+	switch ( menu->m_pageState )
+	{
+		case PAGESTATE_NORMAL:
+			pActiveMenuPage->DrawNormal(menu->m_position.x, menu->m_position.y);
+			break;
+
+		case PAGESTATE_HIGHLIGHTED:
+			pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+			break;
+
+		case PAGESTATE_SELECTED:
+			pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
+			break;
+	}
+}
+
 void
 DrawActivePage(CMenuManager *menu)
 {
@@ -360,20 +383,7 @@ DrawActivePage(CMenuManager *menu)
 	{
 		pActiveMenuPage->SetAlpha(menu->m_fade);
 
-		switch ( menu->m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				pActiveMenuPage->DrawNormal(menu->m_position.x, menu->m_position.y);
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-				pActiveMenuPage->DrawHighlighted(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
-				break;
-
-			case PAGESTATE_SELECTED:
-				pActiveMenuPage->Draw(CRGBA(rgbaATC.r, rgbaATC.g, rgbaATC.b, menu->m_fade), CRGBA(MENU_SELECTED_COLOR.r, MENU_SELECTED_COLOR.g, MENU_SELECTED_COLOR.b, menu->m_fade), menu->m_position.x, menu->m_position.y);
-				break;
-		}
+		DrawPageAsItsState(menu);
 	}
 }
 

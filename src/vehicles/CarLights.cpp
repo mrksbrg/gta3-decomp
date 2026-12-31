@@ -214,6 +214,50 @@ ShowReversingCoronas(CAutomobile *car, const CVector &lightL, const CVector &lig
 }
 
 static void
+ShowRedTailStreak(uintptr id, const CVector &light, const tTailCorona &corona)
+{
+	CCoronas::RegisterCorona(id, 128*corona.intensity, 0, 0, 255,
+		light, corona.size, 50.0f*TheCamera.LODDistMultiplier,
+		CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, corona.angle);
+}
+
+static void
+ShowRedTailStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const tTailCorona &corona)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+		ShowRedTailStreak((uintptr)car + 14, lightL, corona);
+	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+		ShowRedTailStreak((uintptr)car + 15, lightR, corona);
+}
+
+struct tTailStreak
+{
+	float intensity;
+	float size;
+	const TailLightView *view;
+};
+
+static void
+ShowTailStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const tTailStreak &streak)
+{
+	if(streak.view->alarmOff){
+		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 14, 0, 0, 0, 0,
+				lightL, streak.size, 0.0f,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, streak.view->angle);
+		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 15, 0, 0, 0, 0,
+				lightR, streak.size, 0.0f,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, streak.view->angle);
+	}else{
+		ShowRedTailStreaks(car, lightL, lightR, { streak.intensity, streak.size, streak.view->angle });
+	}
+}
+
+static void
 ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector &lightR, const TailLightView &view)
 {
 	float intensity = (view.behindness + 1.0f)*0.4f;
@@ -230,29 +274,7 @@ ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector 
 			size += 0.3f;
 		}
 
-		if(view.alarmOff){
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::RegisterCorona((uintptr)car + 14, 0, 0, 0, 0,
-					lightL, size, 0.0f,
-					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::RegisterCorona((uintptr)car + 15, 0, 0, 0, 0,
-					lightR, size, 0.0f,
-					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-		}else{
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::RegisterCorona((uintptr)car + 14, 128*intensity, 0, 0, 255,
-					lightL, size, 50.0f*TheCamera.LODDistMultiplier,
-					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::RegisterCorona((uintptr)car + 15, 128*intensity, 0, 0, 255,
-					lightR, size, 50.0f*TheCamera.LODDistMultiplier,
-					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-		}
+		ShowTailStreaks(car, lightL, lightR, { intensity, size, &view });
 	}
 }
 

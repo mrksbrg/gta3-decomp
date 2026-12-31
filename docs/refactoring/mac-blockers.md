@@ -1,44 +1,110 @@
 # What stops the lowest files of lane mac
 
-**31 December: lane mac has nothing left that is accepted and makes the code better.** Since 22:30 it went once more through its files below 10 and the borrowed ones, for splits by theme and for blocks
-that end with a return. The points below still wait, and so do the gaps under "Tools", first of all the one for `glfw.cpp` (3.53 to 6.66). Two notes:
+**31 December, 09:15: lane mac has no further step ready.** The two drafts of 08:38 and the 27 files of 08:10 are worked through, and the files from before were searched on the state after round 87. The lane goes on as soon as one of these comes:
+the repair of the struct check (`ExplosionAdd.cpp`, 9.52 to 10), the row for `flare` (`Sprite.cpp`), two driver forms for the `CWorld` searches, one of the wishes below, a file given back from hold, or the owner's word on drafts Z, Y, AA and CC.
+
+**31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
+Not in force; `samewords.py` and `logic.py` refuse it as it stands.
+
+**31 December, 09:00: the two drafts of 08:38.** `GameTidy.cpp` is done, 9.84 to 10, thank you. `CarRender.cpp` (9.68 to 10) is refused here: "one expression draws several random numbers, and only a Windows computer sees their order".
+So `SprayWaterFromWheel` is for lane win. Drawn exactly as you describe it, it passes the other checks up to that one, and `samewords.py` finds the words the same.
+
+**31 December, 08:40: the 27 files from lane lap1.** Done: `mainMemory.cpp` 9.55 to 10, `mainEvents.cpp` 9.15 to 9.37, `TexRead.cpp` 9.53 to 9.84. The three steps in `glfwVideoMode.cpp` are made again with `--trial left-out` (10).
+All others were read and most of them drafted on a copy. What stops them, the most useful first:
+
+1. **`Sprite.cpp`, 9.09 to 9.38 in five steps of Recipe A (for lane win: one row in `checked-variables.csv`).** The place and the colours of a sprite go into structs. Four steps are accepted. The fifth, `CSprite::RenderOneXLUSprite`, also changes its call in
+   `RenderFlares` (`CoronaRender.cpp`), where `flare` "may be read before it is set". The function is called only if `flareType` is not `FLARE_NONE`, and the `switch` sets `flare` for the two other values of the enum.
+   But `flareType` of a light comes from the game's data (`2dEffect.h`), so the code alone does not exclude a third value. If the data holds only 0 to 2, a row for `flare` would let the series through.
+   The other long lists in this file are called from `ParticleRender.cpp`, which is closed.
+2. **Two forms in the test driver (for lane win).** In these files long argument lists are the only finding, and the driver calls the function in its old form:
+   `CWorld::FindObjectsInRange` (`WorldFind.cpp`), `CWorld::FindObjectsKindaColliding` (`WorldFindColliding.cpp`), `CWorld::ProcessVerticalLine` (`WorldVerticalLine.cpp`), `CWorld::FindObjectsIntersectingCube` and
+   `CWorld::FindMissionEntitiesIntersectingCube` (`WorldFindInCube.cpp`). The yes-or-no questions would go into one struct, as in `CSightChecks`, and the results (`count`, `max`, `entities`) into another.
+3. **`WorldLineOfSightClearSectors.cpp`, 9.24 to 9.53 (a wish for `argmap.py`):** `CWorld::GetIsLineOfSightSectorClear` gets its questions in a struct. One call gives them as `LOSARGS`, a macro that the same file defines a few lines above.
+   The check counts the macro as one argument: "gets 2 arguments, not 4". It would have to put in the text of a macro without parameters that the file itself defines.
+4. **`Sprite2dVertices.cpp`, 9.68 to 10, and `Sprite2d.cpp`, 9.38 to 9.68 (a wish for `argmap.py`):** several functions of one name are told apart by the number of their arguments. `SetVertices` has five forms, and four of them need fewer than five arguments,
+   so two would have the same number. The same holds for `Draw` and `DrawRect`. The types of the structs tell them apart. Three of the four `SetVertices` steps are accepted one by one, but only all four together raise the score.
+5. **Callers in files that stay with lane lap1:** `CWorld::GetIsLineOfSightClear` (three calls in `PedWalkAround.cpp`; the driver has both forms already), `DoRWStuffStartOfFrame` (`Frontend.cpp`, `Game.cpp`, `GameStart.cpp`), `CWorld::ProcessLineOfSightSector` (`WorldLineOfSight.cpp`).
+6. **`PointLights.cpp`** (9.38): `CPointLights::AddLight` has two calls in `CWeapon::FireInstantHit` and one in `Entity.cpp`, which are both to be left alone. `RenderFogNearLight` alone does not raise the score.
+7. **`Coronas.cpp`** (9.68): two forms of `RegisterCorona` with 14 arguments each, the same case as in point 4.
+8. **`VisibilityVehicles.cpp`** (9.09): four steps are accepted on a copy (the alike blocks in functions of their own), but the six functions still count as twins. Only Recipe CC would help.
+9. **`mainEvents.cpp`, 9.37 to 10 (a wish for `samewords.py`):** two more helpers for `Idle` are drafted, `StartFrameWithSky` (the two calls of `DoRWStuffStartOfFrame_Horizon`) and `RenderGameOrClearScreen`. Each gives `false` where the block
+   went to `popret`, and the caller goes there then. `step.py` refuses both, with a note from reading them: "not the same words: StartFrameWithSky returns at several places, so its words cannot stand here for the call". Both are undone.
+10. **No form that raises the score:** `GameTidyModels.cpp`, `WorldGround.cpp`, `WorldTestSphere.cpp`, `Clouds.cpp` (references can't go into a struct), `WorldFindInCubeSectors.cpp`, `NodeName.cpp`, `TxdStore.cpp`, `EntityLights.cpp`.
+   `SpecialFXLights.cpp` needs a row for `r`, `g` and `b` in `CBrightLights::Render`: the `switch` covers every type but `BRIGHTLIGHT_INVALID`. For cars the type comes from `handling.cfg` (`FrontLights`, `RearLights`), so the data has to be looked at here too.
+
+**31 December, 07:55: a wish for the struct check, Recipe V in a member function.** `ExplosionAdd.cpp`, 9.52 to 10 in two steps: the `switch` of `CExplosion::AddExplosion` moves into a static member `ExplodeByType` (V), and Recipe X splits it there.
+The helper uses private members, so it is declared in `Explosion.h`, with `struct ExplosionSetting;` in front of the class; the struct itself (type, lifetime, two colours) stands in the `.cpp` file. The check says
+"ExplosionParties has 2 fields, the recipe is for 3 or more; ExplosionParties stands in src/weapons/Explosion.h, not in a .cpp file". That struct came with your step in round 87 and is not touched here.
+The same step with a plain static function passes the check, but it can't reach the private members. `splitswitch.py` accepts the second step.
+
+**The two rows on `CWeapon::Fire` below are done** (cf72b1872 on `campaign/win-01`), thank you.
+
+**31 December, 06:20: four steps need entries in `checked-variables.csv` before their round (for lane win).** The variables are listed, but these commits make new versions of the functions. What reading showed:
+
+| Commit | Function | Variable | Why it is never read unset |
+|---|---|---|---|
+| `267e99229` | `CRunningScript::CarInAreaCheckCommand` | `infZ`, `supZ` | handed to `ShowCheckedArea` by reference, read there only where `area.b3D` is true, as before; `b3D` is the condition that sets them |
+| `897c46a06` | `CWeapon::Fire` | `fired` | only the question for fists or a bat behind it moved into a helper; every place that sets or reads `fired` is as it was |
+| `4325ec114` | `CWeapon::Fire` | `fired` | the `switch` that sets it moved word for word into `FireByType`, which gets it by reference; the cases of the old entry are the same. `2b1d21a67`, `4f80f7be2` and `270b8f133` go on inside `FireByType`: 10 of the 12 labels stand in two tables, each row sets `fired` as its case did |
+| `2ac962fe6` | `CCarCtrl::PickNextNodeRandomly` | `direction` | handed to `IsPickedDirectionAllowed` by reference and read there only behind `attempt != 0`, as before |
+| `2ac962fe6` | `CCarCtrl::PickNextNodeRandomly` | `goingAgainstOneWayRoad` | not touched itself, but the condition around it is: still read only behind the same two questions |
+
+**Two wishes for Recipe L (`rowtable.py`), measured on a copy:**
+
+- **A label with its class, and a table inside the function.** In a member function of `CSceneEdit` the case says `MOVIE_X`, and a table in front of the function has to say `CSceneEdit::MOVIE_X`. The check compares the two as text.
+  With both read as the same name, `SceneEditCommand.cpp` goes from 9.26 to 9.58.
+- **A `goto` in cases that the table does not take.** `cAudioManager::ProcessLoopingScriptObject` starts with 26 labels that only call a function with `sound` and return. A table of them takes `AudioLogicScriptObject.cpp` from 7.36 to 7.67,
+  but the check stops at `goto BankAlarm` further down, which the step does not touch.
+
+**And one for Recipe X (`splitswitch.py`):** the value of the `switch` may be a global variable that the function only reads. `ProcessGameState` in `glfwGameStates.cpp` asks `gGameState`; with the last five states
+in a function of their own that gets the value handed on, the file goes from 9.68 to 10. The check says that `gGameState` "arrives under another name or type, or is no variable of the function".
+
+**31 December, night: the wider rules of 00:52 are used up.** Recipes Q, X and V with a member, Recipe A with an `#if` between arguments and the repaired tools gave the steps of tonight's push. What still waits:
+
+1. **`ExplosionAdd.cpp`** (9.22 to 9.52, for lane win): the draft packs the arguments of `CExplosion::AddExplosion` (Recipe A). One call has several random numbers in one expression, so `step.py` refuses it here.
+2. **`CollisionModels.cpp`**: the repair of 05:00 works, thank you: 5.97 to 6.68 in 12 steps. `CCollision::ProcessColModels` is still long. Two helpers need a struct with a reference field, which stays forbidden,
+   and the drafts that are left lower the file.
+3. **`glfw.cpp`, the keyboard** (a file of its own): `splits.py` still refuses it, since `initkeymap` stands in `vendor/librw/skeleton/glfw.cpp` too. That is an example program of librw which no build of the game
+   compiles. If the rule for files that no build compiles together also covers it, the split is ready. The rest is done: the window file went from 6.60 to 8.0 with the command line (9.68) and the video mode (9.28) as files of their own.
+4. **`ControllerConfig.cpp`** (`UpdateJoyButtonState`, 9.84 to 10): the helper stands in an `#elif` half, which the new form `#if !(X)` does not cover. `PadMouseUpdate.cpp` is done with it, 9.45 to 9.84.
+5. **`Glass.cpp`** (9.68): `WindowRespondsToCollision` is called from the driver in its old form, so it needs two forms there before Recipe A can pack its arguments.
+
+**The files lent on 31 December, 04:28** (texts, pickups, part of the renderer). All 45 are measured, 11 were below 10. `Pickup.cpp` went from 9.38 to 9.68. What stops the others:
+
+- **Signs and clocks, three files to 10 (0.96 together), a repair of `argmap.py`:** `FluffScrollBar.cpp`, `FluffClocks.cpp` and `FluffDigitalClockInit.cpp`, each `Init` with its look in one struct, in the form that
+  `HarnessHits.cpp` takes already. `Fluff.cpp` calls all three as `aScrollBars[0].Init(...)`, `aTowerClocks[0].Init(...)` and `aDigitalClocks[0].Init(...)`. `foreign()` finds the class only for a plain object with an
+  `extern` line in a header, not for an element of an array that the same file defines (`CTowerClock   aTowerClocks[2];`). So it counts the arguments of the wrong function: "gets 9 arguments, not 2".
+- **`PickupText.cpp`** (8.27 to 9.38 on paper with a table of 39 names, Recipe L): `strToPrint` may be unset in `CPickups::RenderPickUpText`, so the step needs a row in `checked-variables.csv`. What reading shows:
+  `WEAPONTYPE_TOTALWEAPONS` can't come, as `WeaponForModel` never returns it. A quantity above 39 can come only from a bonus pickup for which a script gives such a number (`PickupObject.cpp`); the code alone does not exclude that.
+- **`Renderer.cpp`** (9.53 to 9.84): the four sector limits in one struct that `FindSectorsOfArea` fills. Refused, as a struct may not be handed over by a reference that is not const.
+- **`Weather.cpp`** (9.23): what makes `CWeather::AddRain` long are loops with several random numbers in one expression. For lane win.
+- **`PickupEffects.cpp`** (9.38): the three alike functions differ in their calls of `CShadows`, which have to stay as they are.
+- **`Glass.cpp` and `MessageInsertNumber.cpp`** (9.68 each): called from the driver and from `Pager.cpp`, which is closed.
+- **`FluffMessages.cpp`** (9.38): no idea that keeps to the recipes.
+
+Two notes:
 
 - `CamHeight.cpp` (7.57 to 7.90 and 9.53, peds and vehicles in the way as a file of their own) needs identical code, since `colPoint` may be unset in `CCam::ProcessSpecialHeightRoutines`.
 - Splits of `PadCar.cpp`, `PadOnFoot.cpp`, `PadCamera.cpp`, `CamLook.cpp`, `StreamingDelete.cpp`, `ZoneCullPoints.cpp` and `Script5CollectiveObjective.cpp` would show about 10 for both halves. They only put
   look-alike functions into two files, where the duplicates are no longer counted, so they are not made.
 
-**Three more drafts of recipes, for the owner to decide** (31 December). None is merged, each has its text beside it in `docs/refactoring/recipe-draft-*.md`:
+**Five more drafts of recipes, for the owner to decide** (31 December). None is merged, each has its text beside it in `docs/refactoring/recipe-draft-*.md`:
 
 | Branch | Draft | Files | Gain |
 |---|---|---|---|
 | `campaign/mac-try-317` | U, near copies that differ in a call share one loop | `GaragesTest.cpp`, `ZoneCullEntityVisibility.cpp` 9.38 to 10; `StreamingDeleteByView.cpp` 8.54 to 9.38; `StreamingDelete.cpp` 8.81 to 9.09 | 2.36 |
 | `campaign/mac-try-318` | Y, each `goto` of a `switch` written out, then Recipe L | `AudioLogicScriptObject.cpp` 7.36 to 9.84 | 2.48 |
 | `campaign/mac-try-319` | Z, Recipe L with code behind the `switch` | `AudioLogicFrontEnd.cpp` 8.55 to 9.51; `PolRadioSuspect.cpp` 8.36 to 9.68 | 2.28 |
+| `campaign/mac-try-320` | AA, a group of `case` labels becomes one question in front of the `switch` | `ControllerTextKeyboard`, `CarCtrlChooseModel`, `Script5AreaChecks`, `ScriptCoordinates`, `ExplosionUpdate` to 10; `CameraTrainNodes` to 9.84; `events` 8.97 to 9.38 | 2.46 |
+| `campaign/mac-try-321` | BB, Recipe L for a chain of `strncmp`; the played game has this code, so a run has to type the cheats | `PadCheats.cpp` 9.2 to 10 | 0.8 |
 
 Tried without a gain: `AudioLogicPed.cpp` with Y and Z and one function per sound (7.65 to at most 7.05, the parts look alike), and both halves of `CollisionModels.cpp` in files of their own
 (5.97 to 6.33 and about 8.6, so the missing points only move).
 
-**30 December, 22:30: lane mac has no step left that the tools accept.** Its files below 10 were gone through once more, the borrowed ones too. What waits, besides the entries below:
+**30 December, 22:25: two more calls in two forms.**
 
-1. **Recipe X with a new member function** (one new line in the header, as in Recipe C): `CExplosion::DoEffectsOfType` (`ExplosionUpdate.cpp`, 9.68 to 10, the draft is ready). `splitswitch.py` finds the cases
-   the same word for word, but the new `static` function can't reach the private members. The same holds for `GiveToPlayer` of the pickups.
-2. **Recipe X and `switch(car->GetModelIndex())`**: `ShowSirenOrSign` (`CarPreRender.cpp`, 9.04 to 9.28, the draft is ready). The value is a call that only reads one field, so to look twice gives the same.
-3. **`car` in `CRunningScript::CreateRandomCarForCarPark`** (`Script4CarPark.cpp`, 9.53 to 9.84, the draft is ready): it is unset only for a motorbike, and the game has none. The step moves the loop
-   that looks for a model and does not touch `car`. It needs an entry in `checked-variables.csv`.
-4. **For lane win, one expression with two random numbers:** `CarRender.cpp`, the water at a wheel in `CAutomobile::AddWheelDirtAndWater` as a function of its own (Recipe E, 9.68 to 10). With `PC_PARTICLE`,
-   as in the played game, only one of the two is left. Lane mac starts nothing new in that function.
-
-`campaign/mac-try-316` has a draft of a new recipe for `PadCar.cpp` and `PadOnFoot.cpp` (9.38 to 10 each), for the owner to decide.
-
-**30 December, 22:25: three wishes for the tools, and two more calls in two forms.**
-
-1. **Recipe A and a function of the same last name in a table row.** `argmap.py` refuses a step when any file has a `static` function with the same last name as the
-   member function and names it in a row: `SetZoneCarInfo` and `SetZonePedInfo` in `Script2.cpp`, `AddExplosion` in `Script3.cpp`, `SetMotionBlur` in `Script4.cpp`. The row means the
-   static function, not the member. This holds back `Zones.cpp` (9.68 to 10), `ExplosionAdd.cpp` (9.22 to 9.52) and `CameraFade.cpp` (9.68 to 10); the drafts of the first two are ready.
-2. **Recipe L and a case in braces.** `rowtable.py` compares the braces around a whole case, too. For the function keys in `GetTextOfSpecialKey` (`ControllerTextKeyboard.cpp`, 9.55 to 9.84)
-   it takes only `if (functionKey.key == key) {{ ... }}`. The outer braces of a case declare nothing here and could be left out of the comparison.
-3. **Two more calls for `BOTH_FORMS`**, after the four of 22:00: `CPhoneInfo::SetPhoneMessage_JustOnce` and `_Repeatedly` as `(phoneId, { msg1, ..., msg6 })`
-   (`PhoneMessages.cpp`, 9.68 to 10), called in `HarnessCalls.cpp` and `HarnessPlace.cpp`; and `CDarkel::StartFrenzy` (`DarkelStart.cpp`, 9.68 to 10), called in `HarnessHud.cpp` and `HarnessRampages.cpp`.
+**Two more calls for `BOTH_FORMS`**, after the four of 22:00: `CPhoneInfo::SetPhoneMessage_JustOnce` and `_Repeatedly` as `(phoneId, { msg1, ..., msg6 })`
+(`PhoneMessages.cpp`, 9.68 to 10), called in `HarnessCalls.cpp` and `HarnessPlace.cpp`; and `CDarkel::StartFrenzy` (`DarkelStart.cpp`, 9.68 to 10), called in `HarnessHud.cpp` and `HarnessRampages.cpp`.
 
 **30 December, 22:00: a wish for `HarnessForms.h`, four calls in two forms (1.26 points together, three files to 10).**
 
@@ -51,12 +117,10 @@ The driver calls these four functions of lane mac's files in their old form only
 
 The scores are measured on a copy in which only the heads of the functions are changed.
 
-**30 December, 21:35: one more file with random numbers for lane win, and two wishes.**
+**30 December, 21:35: one more file with random numbers for lane win, and a wish.**
 
-- **`CarPreRender.cpp`** (now 9.04): the antenna of the toy car in `CAutomobile::PreRender` as a function of its own (Recipe E, 9.28 on paper) has several random numbers in one
+- **`CarPreRender.cpp`** (9.04 then, 9.28 now): the antenna of the toy car in `CAutomobile::PreRender` as a function of its own (Recipe E, 9.28 on paper) has several random numbers in one
   expression, so only Windows can compare it. Lane mac starts nothing new in that function. Its other steps of today, `RollOnWheel`, `SkidWithWheel` and `BurnRubber`, are in the next push.
-- **Recipe A and an `#if` between the arguments** (`PathSearch.cpp`, 9.68 to 10 on paper): two calls of `DoPathSearch` in `CarCtrlPath.cpp` choose one argument with
-  `#ifdef FIX_PATHFIND_BUG` and `#else`. `argmap.py` counts both, so a struct for the other arguments is refused.
 - **`fired` in `CWeapon::Fire`** (`WeaponFire.cpp`, 9.39 to 10 on paper) is on the list of variables that may be unset. If a person finds that it is always set, two more functions are possible there.
 
 **30 December, 20:45: lane mac has work again**, in the borrowed files of `src/vehicles`, `src/weapons`, `src/objects` and `CarCtrl*`. The entry of 18:00 below is out of date;

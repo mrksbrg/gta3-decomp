@@ -72,9 +72,16 @@ TriggerMCSUM_Yes(CMenuMultiChoiceTriggered *widget)
 
 int32 nStatLinesIndex;
 wchar aStatLines[50+1][50];
+
+static bool
+IsRoomForStat(char const *text, void *stat)
+{
+	return text && stat && nStatLinesIndex < 50;
+}
+
 wchar *PrintStatLine(char const *text, void *stat, unsigned char itsFloat, void *stat2)
 {
-	if (text && stat && nStatLinesIndex < 50)
+	if (IsRoomForStat(text, stat))
 	{
 		char  line [64];
 		wchar uline[64];
@@ -389,27 +396,24 @@ FormatCardNow(void)
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
-	if ( widget )
+	if ( !widget )
+		return;
+
+	FillMenuWithMemCardFileListing(&MenuSaveZoneSSL_1, TriggerSaveZone_BackToMainMenuTwoLines, TriggerSaveZone_SaveSlots, nil, 0, 34, 22);
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
 	{
-		FillMenuWithMemCardFileListing(&MenuSaveZoneSSL_1, TriggerSaveZone_BackToMainMenuTwoLines, TriggerSaveZone_SaveSlots, nil, 0, 34, 22);
-		
-		if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
-		{
-			ShowAlreadyFormatted();
-		}
-		else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT)
-		{
-			ShowCardError();
-		}
-		else
-		{
-			if ( !MemCardAccessTriggerCaller.CanCall() )
-				MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
-			else
-			{
-				FormatCardNow();
-			}
-		}
+		ShowAlreadyFormatted();
+	}
+	else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT)
+	{
+		ShowCardError();
+	}
+	else if ( !MemCardAccessTriggerCaller.CanCall() )
+		MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
+	else
+	{
+		FormatCardNow();
 	}
 }
 
@@ -525,28 +529,29 @@ LeaveSpecialZone(void)
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
-	if ( widget )
+	if ( !widget )
+		return;
+
+	LeaveSpecialZone();
+	
+	if ( !MemCardAccessTriggerCaller.CanCall() )
 	{
-		LeaveSpecialZone();
-		
-		if ( !MemCardAccessTriggerCaller.CanCall() )
-			MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_DeleteSaveGame, widget);
-		else
-		{
-			// Overwriting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-			DisplayMemoryCardAccessMsg(TheText.Get("FESZ_OW"), CRGBA(200, 50, 50, 192));
-			
-			TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS )
-			{
-				ShowDeleteError();
-			}
-			else
-			{
-				SaveToSlot();
-			}
-		}
+		MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_DeleteSaveGame, widget);
+		return;
+	}
+
+	// Overwriting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FESZ_OW"), CRGBA(200, 50, 50, 192));
+	
+	TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS )
+	{
+		ShowDeleteError();
+	}
+	else
+	{
+		SaveToSlot();
 	}
 }
 
@@ -873,43 +878,44 @@ TriggerSave_NewGameSelectYes(CMenuMultiChoiceTriggered *widget)
 void
 TriggerSave_DeleteGameDeleteGame(CMenuMultiChoiceTriggered *widget)
 {
-	if ( widget )
+	if ( !widget )
+		return;
+
+	LeaveSpecialZone();
+	
+	if ( !MemCardAccessTriggerCaller.CanCall() )
 	{
-		LeaveSpecialZone();
+		MemCardAccessTriggerCaller.SetTrigger(TriggerSave_DeleteGameDeleteGame, widget);
+		return;
+	}
+
+	// Deleting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FEDL_WR"), CRGBA(200, 50, 50, 192));
+	
+	TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS)
+	{
+		// Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+		MenuSaveZoneMSG_1.m_numTexts = 0;
+		MenuSaveZoneMSG_1.AddText(TheText.Get("FES_DEE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
 		
-		if ( !MemCardAccessTriggerCaller.CanCall() )
-			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_DeleteGameDeleteGame, widget);
-		else
-		{
-			// Deleting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-			DisplayMemoryCardAccessMsg(TheText.Get("FEDL_WR"), CRGBA(200, 50, 50, 192));
-			
-			TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS)
-			{
-				// Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FES_DEE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSave_BackToMainMenu, 0, 0);
-				
-				MenuPageSaveZone_Message.ActivatePage();
-				pMenuSave = &MenuPageSaveZone_Message;
-				
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton  = true;
-			}
-			else
-			{
-				FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
-				FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
-				
-				pMenuSave = &MenuPage_SaveBasic;
-				pMenuSave->ActivatePage();
-			}
-		}
+		MenuSaveZoneMSG_2.m_numOptions = 0;
+		MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSave_BackToMainMenu, 0, 0);
+		
+		MenuPageSaveZone_Message.ActivatePage();
+		pMenuSave = &MenuPageSaveZone_Message;
+		
+		bMemoryCardSpecialZone = false;
+		bIgnoreTriangleButton  = true;
+	}
+	else
+	{
+		FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
+		FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
+		
+		pMenuSave = &MenuPage_SaveBasic;
+		pMenuSave->ActivatePage();
 	}
 }
 
@@ -1325,22 +1331,28 @@ TriggerSave_BackToMainMenuTwoLines(CMenuMultiChoiceTwoLinesTriggered *widget)
 }
 
 static void
-FlashSelected(void)
+FlashBetween(const CRGBA &color, const CRGBA &otherColor, uint32 &delayTime, bool &bAddVal)
 {
-	static uint32 delayTime = 0;
-	static bool bAddVal = true;
-	
 	if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
 	{
 		delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
 		
 		if ( bAddVal )
-			rgbaATC = TEXT_COLOR;
+			rgbaATC = color;
 		else
-			rgbaATC = SELECTED_TEXT_COLOR;
+			rgbaATC = otherColor;
 		
 		bAddVal = !bAddVal;
 	}
+}
+
+static void
+FlashSelected(void)
+{
+	static uint32 delayTime = 0;
+	static bool bAddVal = true;
+
+	FlashBetween(TEXT_COLOR, SELECTED_TEXT_COLOR, delayTime, bAddVal);
 }
 
 static void
@@ -1348,18 +1360,8 @@ FlashHighlighted(void)
 {
 	static uint32 delayTime = 0;
 	static bool bAddVal = true;
-	
-	if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
-	{
-		delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
-		
-		if ( bAddVal )
-			rgbaATC = TITLE_TEXT_COLOR;
-		else
-			rgbaATC = MENU_SELECTED_COLOR;
-		
-		bAddVal = !bAddVal;
-	}
+
+	FlashBetween(TITLE_TEXT_COLOR, MENU_SELECTED_COLOR, delayTime, bAddVal);
 }
 
 static void

@@ -20,7 +20,9 @@ Exit code 0 = nothing broken, 1 = something is, 2 = setup error.
 """
 
 import argparse
+import atexit
 import collections
+import itertools
 import concurrent.futures
 import io
 import os
@@ -39,7 +41,8 @@ import settings  # noqa: E402
 import splits  # noqa: E402
 import switches  # noqa: E402
 
-WORK = machine.cache("everyswitch")
+WORK = os.path.join(machine.cache("everyswitch"), str(os.getpid()))  # step.py, narrowed.py and this may run side by side
+atexit.register(shutil.rmtree, WORK, ignore_errors=True)
 CONFIG = "src/core/config.h"
 VERSION = r"(?m)^#[ \t]*define[ \t]+GTA_VERSION[ \t]+(\w+)[^\n]*$"
 LOW_PRIORITY = 0x4000 if machine.WINDOWS else 0  # games may be playing
@@ -81,7 +84,9 @@ class Folder:
     def errors(self, cc, rel, flag):
         """[(line, error)] of a compilation without output."""
         # a switch from the command line is off from the first line on: a file may stand inside it as a whole
-        options = re.sub(r"\s/D\s*%s(?=\s|$)" % re.escape(flag[4:]), "", cc.options(rel)) if flag.startswith("OFF_") else cc.options(rel)
+        options = cc.options(rel)
+        for one in flag.split(" /D"):  # together() names several
+            options = re.sub(r"\s/D\s*%s(?=\s|$)" % re.escape(one[4:]), "", options) if one.startswith("OFF_") else options
         p = subprocess.run('"%s" /nologo /Zs %s /D%s /Tp"%s"' % (cc.exe, options, flag, os.path.join(self.dir, rel)),
                            cwd=os.path.join(self.dir, "build"), env=cc.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            creationflags=LOW_PRIORITY)
@@ -160,6 +165,14 @@ def parent(rel, there, rows):
     return splits.nearest(rel, there, rows=rows) or splits.root(rel, rows=rows)
 
 
+def left_behind(folder, hours=24):
+    """Removes what runs that were stopped left in this folder: everything that nobody touched for a day."""
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        path = os.path.join(folder, name)
+        if time.time() - os.path.getmtime(path) > hours * 3600:
+            shutil.rmtree(path, ignore_errors=True)
+
+
 def check(tip, start, jobs, say=print):
     """[(flag, file, compiled before?, [(line, error)])]"""
     t0 = time.time()
@@ -167,6 +180,7 @@ def check(tip, start, jobs, say=print):
     cc.learn([], tip)
     cc.learn([], start)
     shutil.rmtree(WORK, ignore_errors=True)
+    left_behind(os.path.dirname(WORK))
     base, new = Tree(start), Tree(tip)
     rows = splits.load(tip)
     source = {f: parent(f, base.text, rows) for f in new.text}
@@ -210,6 +224,19 @@ def includers(root, files, most=2):
     return sorted({f for some in found.values() if len(some) <= most for f in some})
 
 
+def together(before, after, choice):
+    """[flags of two or more switches turned over at once]: every combination of those that a new struct has inside it. Its fields, the values
+    between the braces and the uses each stand under an #if of their own, and one switch at a time doesn't show whether they fit together."""
+    import taken
+    if not after or not after.strip():
+        return []
+    names = {n for cs in taken.with_settings({"a": (before or "", after)}).values() for c in cs for n in re.findall(r"[A-Za-z_]\w*", c)}
+    mine = sorted(flag for flag, n in choice.items() if n in names and not flag.startswith("VERSION_"))
+    if len(mine) > 5:
+        raise identical.Refused("a new struct with %d switches inside: too many combinations to compile" % len(mine))
+    return [" /D".join(some) for k in range(2, len(mine) + 1) for some in itertools.combinations(mine, k)]
+
+
 def of_step(files, base="HEAD", tip=None, jobs=8):
     """([(flag, file, compiled before?, [(line, error)])], number of settings, [switches it could not turn over]) of one step: each changed .cpp file with each
     switch that stands in it turned over, before and after, and so the one or two that include a changed header. `tip`: a commit, or None for the files as they are now."""
@@ -240,6 +267,8 @@ def of_step(files, base="HEAD", tip=None, jobs=8):
                     os.makedirs(os.path.join(made[-1].dir, "build"), exist_ok=True)
             choice, fixed = flags(cc, made[-1], names, some, version)
             left |= set(fixed)
+            for flag in together(identical.read(old, was) if was else "", identical.read(new, rel), choice):
+                choice[flag] = flag
             with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
                 now = dict(zip(choice, pool.map(lambda flag: made[-1].errors(cc, rel, flag), choice)))
                 bad = [flag for flag in choice if now[flag]]
@@ -253,6 +282,8 @@ def of_step(files, base="HEAD", tip=None, jobs=8):
 
 
 def describe(flag):
+    if " /D" in flag:
+        return ", ".join(map(describe, flag.split(" /D")))
     kind, _, name = flag.partition("_")
     return "GTA_VERSION " + name if kind == "VERSION" else "%s %s" % (name, kind.lower())
 

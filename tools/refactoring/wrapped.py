@@ -3,7 +3,8 @@
 A helper taken out of an #if block has to stand inside the same #if, or the other setting no longer
 compiles. So new #if ... #endif lines outside functions are allowed in a .cpp file when
 
-  - they enclose nothing but new static functions, blank lines, comments and other such #ifs: no
+  - they enclose nothing but new static functions, new methods whose name the file did not have in any place (members.py asks that
+    the header declares such a method under exactly the same #if, and that src/ and vendor/ have no such name), blank lines, comments and other such #ifs: no
     function that was there before, no declaration, no #define, #include, #elif or #else,
   - every place that uses a helper, at least one, stands under the same conditions as the helper
     itself, token by token and in the same order, the ones further out included.
@@ -27,8 +28,20 @@ import enums  # noqa: E402
 DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
 
 
+METHOD = re.compile(r"\s*(?!static\b)(?:const\s+)?\w+[\s*&]+\w+::\w+\s*\([^{};=]*\)\s*(?:const\s*)?\{")
+
+
 class Refused(Exception):
     pass
+
+
+def is_new(f, known, before):
+    """A new static function, or a new method: `void\\nCMenuManager::DrawRow(...) {`, no constructor, operator or template"""
+    if f.name in known:
+        return False
+    if "::" not in f.name:
+        return bool(re.match(r"\s*(inline\s+)?static\b", f.text))
+    return bool(METHOD.match(cppscan.blank(f.text))) and not re.search(r"\b%s\b" % re.escape(f.name.split("::")[-1]), before)
 
 
 def found(before, after):
@@ -47,7 +60,7 @@ def found(before, after):
             for s in stack:
                 if f not in s[2]:
                     s[2].append(f)
-                    s[1] = s[1] and f.name not in known and "::" not in f.name and bool(re.match(r"\s*(inline\s+)?static\b", f.text))
+                    s[1] = s[1] and is_new(f, known, before)
             continue
         if not l.strip():
             continue
@@ -67,7 +80,7 @@ def found(before, after):
     text = cppscan.blank(after).split("\n")
     for f in {f for g in out for f in g[2]}:
         here = enums.around(after, f.start)
-        used = [n for n, l in enumerate(text, 1) if not f.start <= n <= f.end and re.search(r"\b%s\b" % re.escape(f.name), l)]
+        used = [n for n, l in enumerate(text, 1) if not f.start <= n <= f.end and re.search(r"\b%s\b" % re.escape(f.name.split("::")[-1]), l)]
         if not used:
             raise Refused("line %d: nothing uses %s" % (f.start, f.name))
         for n in used:
@@ -115,6 +128,21 @@ def compare(cc, old, new, rel, texts):
         return settings.check(cc, old, new, rel, texts, normal, only_these(texts, normal), how=lambda *a: settings.compare(*a, helpers=helpers))[0]
     except (Refused, identical.Refused) as e:
         return str(e)
+
+
+def needs_the_rule(files, texts_of=None):
+    """A file of src/skel/glfw to which the working tree brings a function under an #if, or "". No build on Windows has RW_GL3, so the round there
+    can compile no setting of such a file, and takes the step only with the rule about left-out code: step.py --trial left-out."""
+    import guard
+    for f in files:
+        if f.startswith("src/skel/glfw/") and f.endswith(".cpp"):
+            texts = [(t or "").replace("\r\n", "\n") for t in (texts_of or guard.before_after)(f)]
+            try:
+                if all(texts) and found(*texts):
+                    return f
+            except Refused:
+                return f  # in_files() says why
+    return ""
 
 
 def in_files(files):

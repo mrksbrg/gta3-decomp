@@ -67,6 +67,12 @@ def fields_followed(recipe, files, base, tip):
     return bad, "" if bad else "every field followed as a variable of its own, through every call and every #if branch"
 
 
+def with_ifs(files, base, tip):
+    """The new structs of a step that have an #if inside"""
+    both = {f: tuple((t or "").replace("\r\n", "\n") for t in trial.texts(f, base, tip)) for f in files if f.endswith((".cpp", ".c", ".h"))}
+    return set(taken.with_settings(both))
+
+
 def of_texts(found, files):
     """([problems], what was compared) of the (file, problem, what was compared) of a check"""
     if not files:
@@ -74,14 +80,19 @@ def of_texts(found, files):
     return ["%s: %s" % (f, why) for f, why, _ in found if why], "; ".join(s for _, why, s in found if s and not why)
 
 
+def with_more(found, more):
+    """The result with some more problems"""
+    return (found[0] + more, "" if more else found[1])
+
+
 def compared(recipe, files, base, tip, root=None):
     if recipe in ALSO:
         return fields_followed(recipe, files, base, tip)
     both = {f: trial.texts(f, base, tip) for f in files}
     if recipe == constants.RECIPE:
-        return of_texts(constants.check(both, root), files)
+        return with_more(of_texts(constants.check(both, root), files), [] if tip else rowtable.only_default(both))
     if recipe == rowtable.RECIPE:
-        return of_texts(rowtable.check(both, root), files)
+        return with_more(of_texts(rowtable.check(both, root), files), [] if tip else rowtable.only_default(both))
     if recipe == splitswitch.RECIPE:
         return of_texts(splitswitch.check(both, base, tip), files)
     if recipe == filetable.RECIPE:

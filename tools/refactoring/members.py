@@ -110,6 +110,18 @@ def named_in(l):
     return re.findall(r"([A-Za-z_]\w*)\s*(?=[;,\[(=:])", l)
 
 
+def hidden_values(text, inside):
+    """The names of the enums that stand in a private or protected section of the class, and of their values: `case CFG_FLAGS:` needs
+    the class as much as a private variable does. The values of an `enum class` are only seen through its name."""
+    code, access, out = cppscan.blank(text, True), {n: a for n, _, a in inside}, set()
+    for m in re.finditer(r"\benum\b\s*(class\b|struct\b)?\s*(\w+)?\s*(?::[^{};]*)?\{([^{}]*)\}", code):
+        if access.get(code.count("\n", 0, m.start()) + 1, "public") != "public":
+            out |= {m.group(2)} - {None}
+            if not m.group(1):
+                out |= set(re.findall(r"(?:^|,)\s*([A-Za-z_]\w*)", re.sub(r"(?m)^[ \t]*#.*$", "", m.group(3))))
+    return out
+
+
 def protected_above(text, name, find, tip=None, depth=0):
     """The names of the protected members of all base classes of the class `name`, which this text defines: a member function
     may use them, any other function not. Private ones of a base class count for nobody."""
@@ -192,6 +204,23 @@ def with_their_ifs(lines, added):
 FORWARD = re.compile(r"struct[ \t]+([A-Za-z_]\w*)[ \t]*;[ \t]*$")
 
 
+def beside_its_class(text, code, line, struct):
+    """Does the class whose new function takes the struct begin below this line, under exactly the same #ifs and in the same half of each? As in
+    Frontend.h, where CMenuManager stands in the #else of `#ifdef PS2_MENU`: who sees the class sees the line, too."""
+    import enums
+    uses = [n for n, l in enumerate(code, 1) if n != line and re.search(r"\b%s\b" % struct, l)]
+    heads = [n for n, l in enumerate(code, 1) if re.match(r"(?:class|struct)\s+\w+\s*(?::[^;{]*)?\{?\s*$", l)]
+    begins = max([n for n in heads if uses and n < uses[0]], default=0)
+    if len(uses) != 1 or begins <= line:
+        return False
+    flat = ["" if l.lstrip().startswith("#") else l for l in code]
+    inside = "\n".join(flat[begins - 1:uses[0] - 1])
+    if inside.count("{") - inside.count("}") != 1:
+        return False
+    here = enums.around(text, line)
+    return here == enums.around(text, begins) and not any("elif" in c for c in here)
+
+
 def without_forward(h, before, after, texts, find, vendor, tip):
     """(`after` without its new line `struct Name;`, the number of that line, how many lines have gone) or (after, 0, 0). Raises Refused."""
     name, lines, code = os.path.basename(h), after.split("\n"), cppscan.blank(after, True).split("\n")
@@ -213,7 +242,8 @@ def without_forward(h, before, after, texts, find, vendor, tip):
             open_ = open_[:-1] if m.group(1) == "endif" else open_ + [l]
     guards = [l for l in code if re.match(r"\s*#\s*(if|ifdef|ifndef)\b", l)][:1]
     guard_of = re.match(r"\s*#\s*ifndef\s+(\w+)\s*$", guards[0]) if guards else None
-    if open_ and not (len(open_) == 1 and open_[0] is guards[0] and guard_of and re.search(r"(?m)^\s*#\s*define\s+%s\s*$" % guard_of.group(1), "\n".join(code))):
+    if open_ and not (len(open_) == 1 and open_[0] is guards[0] and guard_of and re.search(r"(?m)^\s*#\s*define\s+%s\s*$" % guard_of.group(1), "\n".join(code))) \
+            and not beside_its_class(after, code, line, struct):
         raise Refused(where + " stands under an #if")
     flat = "\n".join("" if l.lstrip().startswith("#") else l for l in code[:line - 1])
     if flat.count("{") != flat.count("}") or flat.rstrip()[-1:] not in ("", ";", "}"):
@@ -326,7 +356,7 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
         earlier = with_their_ifs(lines, lambda n, was=earlier: n == line or was(n))
         if access[line] != "private" and not any(all(not lines[k - 1].strip() or earlier(k) for k in range(min(n, line) + 1, max(n, line))) for n, _ in origins):
             raise Refused("%s:%d: declare it next to the function it came from" % (name, line))
-        if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()]), protected_above(after, cls[1], find, tip)):
+        if not needs_the_class(mine.text, cls, inside, all_macros([a for _, a in texts.values()]), protected_above(after, cls[1], find, tip) | hidden_values(after, inside)):
             import cases
             try:  # Recipe C: another file will have to see it
                 if re.search(r"\b(static|const)\s*;|^\s*static\b|\)\s*const\b", lines[line - 1]):

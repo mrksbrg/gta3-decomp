@@ -108,6 +108,29 @@ class Forward(unittest.TestCase):
             self.assertIsInstance(look(NAMED.replace(f, line)), (str, list))
             self.assertNotEqual(look(NAMED.replace(f, line)), look(), line)
 
+    def test_in_the_half_of_its_class(self):
+        """As in Frontend.h: the class stands in the #else of `#ifdef PS2_MENU`, and the line `struct X;` with it."""
+        f, line = "struct RowTexts;\n", "\tvoid DrawRow(int i, const RowTexts &row);\n"
+
+        def go(begin, change=lambda t: t, new=None):
+            was = HEAD.replace('#include "Base.h"\n', begin).replace("#endif\n", "#endif\n#endif\n")
+            head = was.replace("class CMenu", f + "\nclass CMenu").replace("\tvoid Hide();\n", "\tvoid Hide();\n" + line)
+            changed = change(head)
+            return look(changed, was=was)
+        half = '#ifdef PS2_MENU\n#include "Menu_PS2.h"\n#else\n#include "Base.h"\n'
+        for begin in (half, '#ifndef PS2_MENU\n', "#if defined A || defined B\nint a;\n#else\n", "#if A > 2\n"):
+            self.assertEqual(go(begin)[0][0], "DrawRow", begin)
+        up = lambda t, where: t.replace(f + "\n", "", 1).replace(where, f + where, 1)  # noqa: E731
+        for why, begin, change in (("in the other half", half, lambda t: up(t, "#else\n")), ("above the #if", half, None), ("deeper", half, lambda t: t.replace(f, "#ifdef Y\n" + f + "#endif\n")),
+                                   ("behind an #elif", half.replace("#else", "#elif defined X"), None), ("in the #else behind an #elif", half.replace("#else", "#elif defined X\n#else"), None),
+                                   ("the class deeper", half, lambda t: t.replace("class CMenu", "#ifdef Y\nclass CMenu").replace("};\n#endif", "};\n#endif\n#endif")),
+                                   ("behind the class", half, lambda t: t.replace(f + "\n", "").replace("};\n#endif", "};\n" + f + "#endif")),
+                                   ("used by another struct, too", half, lambda t: t.replace("\nclass CMenu", "\nstruct Row\n{\n\tRowTexts *a;\n};\n\nclass CMenu"))):
+            if change:
+                self.assertIsInstance(go(begin, change), str, why)
+            elif why != "above the #if":
+                self.assertIn("under an #if", go(begin), why)
+
     def test_the_struct(self):
         for why, kw in (
                 ("in use already", dict(others={"src/v/Bus.cpp": "struct RowTexts { int a; };\n"})),
@@ -140,6 +163,19 @@ class Forward(unittest.TestCase):
         self.assertEqual(cppscan.blank(NAMED).count("RowTexts"), 2)
         left = members.without_forward(H, HEAD, NAMED, {H: (HEAD, NAMED), C: (OLD, NEW)}, lambda w, tip=None: {}, lambda names: {}, None)[0]
         self.assertEqual(left, HEAD.replace("\tvoid Hide();\n", "\tvoid Hide();\n\tvoid DrawRow(int i, const RowTexts &row);\n"))
+
+    def test_an_older_struct_beside_it(self):
+        """A struct of two fields that a header has long had is no matter of this step; a new one is, in each place"""
+        small = "struct Small\n{\n\tint a;\n\tint b;\n};\n\n"
+        with_small = lambda x: x.replace("class CMenu", small + "class CMenu", 1).replace("void Draw();", "void Draw(const Small &s);")  # noqa: E731
+        use = lambda x: x.replace("Draw()", "Draw(const Small &s)").replace("\tGo();", "\tGo(s.a);")  # noqa: E731
+        ask = lambda head, new, was=HEAD, old=OLD: " ".join(taken.problems("V", {H: (was, head), C: (old, new)}))  # noqa: E731
+        self.assertEqual(ask(with_small(NAMED), use(NEW), with_small(HEAD), use(OLD)), "")
+        self.assertIn("Small has 2 fields", ask(with_small(NAMED), use(NEW), HEAD, use(OLD)))  # the step brings it
+        self.assertIn("Small has 2 fields", ask(with_small(NAMED).replace("\tint b;\n};", "\tfloat b;\n};"), use(NEW), with_small(HEAD), use(OLD)))  # the step changes it
+        self.assertIn("RowTexts has 2 fields", ask(with_small(NAMED), use(NEW).replace("\tfloat y;\n};", "};"), with_small(HEAD), use(OLD)))
+        self.assertIn("Small has 2 fields", ask(with_small(HEAD), use(OLD).replace("Go(s.a)", "Go(s.b)"), with_small(HEAD), use(OLD)))  # nothing new at all
+        self.assertIn("RowTexts stands in", ask(with_small(NAMED).replace("struct RowTexts;\n", STRUCT), use(NEW).replace(STRUCT, ""), with_small(HEAD), use(OLD)))
 
 
 if __name__ == "__main__":

@@ -44,6 +44,29 @@ IsWithinHeight(const CVector &pos, const float &infZ, const float &supZ)
 		supZ >= pos.z;
 }
 
+struct CheckedCarArea
+{
+	bool b3D;
+	bool debug;
+	float infX;
+	float infY;
+	float supX;
+	float supY;
+};
+
+static void
+ShowCheckedArea(uintptr id, const CheckedCarArea &area, const float &infZ, const float &supZ)
+{
+	if (area.debug)
+		CTheScripts::HighlightImportantArea(id, { area.infX, area.infY, area.supX, area.supY }, area.b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+	if (!CTheScripts::DbgFlag)
+		return;
+	if (area.b3D)
+		CTheScripts::DrawDebugCube(area.infX, area.infY, infZ, area.supX, area.supY, supZ);
+	else
+		CTheScripts::DrawDebugSquare(area.infX, area.infY, area.supX, area.supY);
+}
+
 void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -86,14 +109,7 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 		}
 	}
 	UpdateCompareFlag(result);
-	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
-	if (!CTheScripts::DbgFlag)
-		return;
-	if (b3D)
-		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
-	else
-		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
+	ShowCheckedArea((uintptr)this + m_nIp, { b3D, debug, infX, infY, supX, supY }, infZ, supZ);
 }
 
 void CTheScripts::HighlightImportantArea(uint32 id, const CAreaCorners &corners, float z)

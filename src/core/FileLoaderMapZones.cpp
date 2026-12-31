@@ -49,7 +49,7 @@ LoadMapZone(char *line, char *name)
 	          &minx, &miny, &minz,
 	          &maxx, &maxy, &maxz,
 	          &level) == 9)
-		CTheZones::CreateMapZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
+		CTheZones::CreateMapZone(name, (eZoneType)type, { minx, miny, minz, maxx, maxy, maxz }, (eLevelName)level);
 }
 
 static void

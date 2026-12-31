@@ -18,6 +18,12 @@
 #include "GenericGameStorage.h"
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsTurretStickRight(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickX == 128 || self->m_aSimCheckers[SIM_X2][type];
+}
+
 static void
 PressCarButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
 {
@@ -32,7 +38,7 @@ PressCarButtons(CControllerConfigManager *self, int32 button, CControllerState &
 	
 	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, type))
 	{
-		if (state.RightStickX == 128 || self->m_aSimCheckers[SIM_X2][type])
+		if (IsTurretStickRight(self, state, type))
 		{
 			state.RightStickX = 0;
 			self->m_aSimCheckers[SIM_X2][type] = true;
@@ -46,12 +52,24 @@ PressCarButtons(CControllerConfigManager *self, int32 button, CControllerState &
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsDodoStickPushed(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.LeftStickY == -128 || self->m_aSimCheckers[SIM_Y1][type]; // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+}
+
+static bool
+IsTurretStickPushed(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type];
+}
+
 static void
 TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &state, eControllerType type)
 {
 	if (isDodo == true)
 	{
-		if (state.LeftStickY == -128 || self->m_aSimCheckers[SIM_Y1][type]) // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+		if (IsDodoStickPushed(self, state, type))
 		{
 			state.LeftStickY = 0;
 			self->m_aSimCheckers[SIM_Y2][type] = true;
@@ -60,7 +78,7 @@ TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &st
 			state.LeftStickY = 128;
 	}
 
-	else if (state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type])
+	else if (IsTurretStickPushed(self, state, type))
 	{
 		state.RightStickY = 0;
 		self->m_aSimCheckers[SIM_Y2][type] = true;
@@ -73,6 +91,12 @@ TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &st
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsTurretStickLeft(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickX == -128 || self->m_aSimCheckers[SIM_X2][type];
+}
+
 static void
 PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
 {
@@ -84,7 +108,7 @@ PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControll
 
 	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, type))
 	{
-		if (state.RightStickX == -128 || self->m_aSimCheckers[SIM_X2][type])
+		if (IsTurretStickLeft(self, state, type))
 		{
 			state.RightStickX = 0;
 			self->m_aSimCheckers[SIM_X2][type] = true;
@@ -129,6 +153,18 @@ IsPlayerInFlyingCar(void)
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsDodoStickPulled(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.LeftStickY == 128 || self->m_aSimCheckers[SIM_Y1][type]; // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+}
+
+static bool
+IsTurretStickPulled(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickY == 128 || self->m_aSimCheckers[SIM_Y2][type];
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -154,7 +190,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 	{
 		if (isDodo == true)
 		{
-			if (state.LeftStickY == 128 || m_aSimCheckers[SIM_Y1][type]) // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+			if (IsDodoStickPulled(this, state, type))
 			{
 				state.LeftStickY = 0;
 				m_aSimCheckers[SIM_Y2][type] = true;
@@ -163,7 +199,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 				state.LeftStickY = -128;
 		}
 
-		else if (state.RightStickY == 128 || m_aSimCheckers[SIM_Y2][type])
+		else if (IsTurretStickPulled(this, state, type))
 		{
 			state.RightStickY = 0;
 			m_aSimCheckers[SIM_Y2][type] = true;

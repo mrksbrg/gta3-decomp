@@ -3,6 +3,7 @@
     python -m unittest discover -s tools/refactoring -p "test_taken.py"
 """
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -146,6 +147,204 @@ class Whole(unittest.TestCase):
         self.assertTrue(verdict("V", old, new))
 
 
+TOLD = """
+void
+Page(CMenu *m, bool walks)
+{
+	if(walks){
+		Say(m->x, "FET_FIR");
+		Say(m->y, "FET_JUM");
+		Say(m->z, "FET_RUN");
+	}else{
+		Say(m->x, "FET_HRN");
+		Say(m->y, "FET_BRK");
+		Say(m->z, "FET_GAS");
+	}
+}
+"""
+TNEW = """
+struct Texts
+{
+	const char *first;
+	const char *second;
+	const char *third;
+};
+
+static void
+SayTexts(CMenu *m, const Texts &texts)
+{
+	Say(m->x, texts.first);
+	Say(m->y, texts.second);
+	Say(m->z, texts.third);
+}
+
+void
+Page(CMenu *m, bool walks)
+{
+	if(walks){
+		SayTexts(m, { "FET_FIR", "FET_JUM", "FET_RUN" });
+	}else{
+		SayTexts(m, { "FET_HRN", "FET_BRK", "FET_GAS" });
+	}
+}
+"""
+
+
+class QuotedTexts(unittest.TestCase):
+    """Texts in quotes among the values that a call writes between braces"""
+    def test_right_ones(self):
+        self.assertEqual(verdict("V", TOLD, TNEW), [])
+        self.assertEqual(verdict("V", TOLD, TNEW.replace("const Texts &texts", "Texts texts")), [])
+        self.assertEqual(verdict("V", TOLD.replace("FET_BRK", "a, {b}"), TNEW.replace("FET_BRK", "a, {b}")), [])
+
+    def test_faults(self):
+        first, second = '{ "FET_FIR", "FET_JUM", "FET_RUN" }', '{ "FET_HRN", "FET_BRK", "FET_GAS" }'
+        for a, b in ((first, '{ "FET_JUM", "FET_FIR", "FET_RUN" }'), (first, first.replace("RUN", "RUM")), (first, '{ "FET_FIR", "FET_JUM" }'), (first, first.replace(" }", ', "FET_RUN" }')),
+                     (first, second), (second, first), (first, first.replace("FIR", "fir")), (first, first.replace('"FET_RUN"', '"FET_" "RUN"')), (first, first.replace('"FET_RUN"', 'L"FET_RUN"')),
+                     (first, first.replace('"FET_RUN"', "")), (first, first.replace('"FET_RUN"', "Next()")), (first, first.replace('"FET_RUN"', "nil")),
+                     ("\tconst char *second;", "\tchar *second;"), ("\tconst char *second;", "\tconst wchar *second;"), ("\tconst char *second;", "\tbool second;"),
+                     ("\tconst char *second;", "\tconst char second[8];"), ("\tconst char *second;\n\tconst char *third;", "\tconst char *third;\n\tconst char *second;"),
+                     ("texts.second);", "texts.third);"), ("\tSay(m->x, texts.first);\n", ""), ("\tSay(m->y, texts.second);", "\tif(texts.second != texts.first) Say(m->y, texts.second);"),
+                     ("\tSay(m->y, texts.second);", "\tSay(m->y, (char*)texts.second);"), ("\tSay(m->y, texts.second);", "\tSay(m->y, texts.second+1);")):
+            with self.subTest(b):
+                self.assertEqual(TNEW.count(a), 1, a)
+                self.assertTrue(verdict("V", TOLD, TNEW.replace(a, b)))
+
+    def test_compared_or_cast_in_both(self):
+        """Where the old code compares the address, too, the texts of two calls may have one address or two."""
+        for line in ("\tif(%s == m->last) Stop();\n", "\tm->last = (char*)%s;\n"):
+            old = TOLD.replace('\tSay(m->y, "FET_JUM");', '\tSay(m->y, "FET_JUM");\n\t' + line % '"FET_JUM"').replace('\tSay(m->y, "FET_BRK");', '\tSay(m->y, "FET_BRK");\n\t' + line % '"FET_BRK"')
+            self.assertTrue(verdict("V", old, TNEW.replace("\tSay(m->y, texts.second);\n", "\tSay(m->y, texts.second);\n" + line % "texts.second")), line)
+
+
+EOLD = """
+void
+Look(CPed *p)
+{
+	CVector near;
+	bool found = false;
+	int least = 999;
+	for(int i = 0; i < 4; i++){
+		CVector here = p->Place(i);
+		if(here.x < least){
+			near = here;
+			found = true;
+			least = here.x;
+		}
+	}
+	if(found)
+		p->SetPosition(near);
+}
+"""
+ENEW = """
+struct Closest
+{
+	CVector near;
+	bool found;
+	int least;
+};
+
+static void
+KeepIfCloser(const CVector &here, Closest &closest)
+{
+	if(here.x < closest.least){
+		closest.near = here;
+		closest.found = true;
+		closest.least = here.x;
+	}
+}
+
+void
+Look(CPed *p)
+{
+	Closest closest = { CVector(), false, 999 };
+	for(int i = 0; i < 4; i++){
+		CVector here = p->Place(i);
+		KeepIfCloser(here, closest);
+	}
+	if(closest.found)
+		p->SetPosition(closest.near);
+}
+"""
+VECTOR = """
+class CVector : public RwV3d
+{
+public:
+	CVector(void) {}
+	CVector(float x, float y, float z) { this->x = x; this->y = y; this->z = z; }
+	const CVector &operator+=(CVector const &right) { x += right.x; return *this; }
+};
+"""
+
+
+class Empty(unittest.TestCase):
+    """`CVector()` between the braces, for a variable that the old code left unset as well"""
+    def test_the_same(self):
+        self.assertEqual(verdict("R", EOLD, ENEW), [])
+
+    def test_the_real_class(self):
+        self.assertTrue(taken.sets_nothing("CVector"))
+        self.assertFalse(taken.sets_nothing("CVector2D"))
+
+    def test_faults(self):
+        for old, a, b in ((EOLD.replace("CVector near;", "CVector near(0.0f, 0.0f, 0.0f);"), "", ""),  # the old code set it
+                          (EOLD.replace("CVector near;", "CVector near(p->Place(0));"), "", ""),
+                          (EOLD, "CVector()", "CVector(0.0f, 0.0f, 0.0f)"),
+                          (EOLD, "CVector()", "CVector(1.0f, 0.0f, 0.0f)"),
+                          (EOLD, "{ CVector(), false, 999 }", "{ CVector(), true, 999 }"),
+                          (EOLD, "{ CVector(), false, 999 }", "{ CVector(), false, 0 }"),
+                          (EOLD, "{ CVector(), false, 999 }", "{ CVector(), false }"),
+                          (EOLD, "\t\tclosest.near = here;\n", ""),
+                          (EOLD, "\t\tclosest.found = true;\n", ""),
+                          (EOLD, "Closest &closest", "Closest closest"),
+                          (EOLD, "if(closest.found)", "if(!closest.found)")):
+            with self.subTest(b or old[20:60]):
+                self.assertTrue(not a or ENEW.count(a) == 1)
+                self.assertTrue(verdict("R", old, ENEW.replace(a, b) if a else ENEW))
+
+    def test_a_constructor_that_sets_something(self):
+        self.assertTrue(taken.sets_nothing("CVector", VECTOR))
+        a = "CVector(void) {}"
+        for x, y in ((a, "CVector(void) { x = 0.0f; }"), (a, "CVector(void) : RwV3d() {}"), (a, "CVector(void) = default;"), (a, "CVector(void);"), (a, ""),
+                     (a, a + "\n\tfloat w = 0.0f;"), (a, "#ifdef FIX_BUGS\n\tCVector(void) {}\n#else\n\tCVector(void) { x = 1.0f; }\n#endif"),
+                     (a, "CVector(float x = 0.0f) {}"), ("public RwV3d", "public CZero"), (" : public RwV3d", "")):
+            with self.subTest(y):
+                self.assertFalse(taken.sets_nothing("CVector", VECTOR.replace(x, y)))
+                with mock.patch.object(taken.splits, "text_of", lambda f, tip=None: VECTOR.replace(x, y)):
+                    self.assertTrue(verdict("R", EOLD, ENEW))
+
+
+class Behind(unittest.TestCase):
+    """The struct is made right behind an #if, an #else or an #endif"""
+    MADE = "\tClosest closest = { CVector(), false, 999 };\n"
+    HEAD = "\tCVector near;\n\tbool found = false;\n\tint least = 999;\n"
+
+    def both(self, a, b):
+        self.assertEqual((ENEW.count(self.MADE), EOLD.count(self.HEAD)), (1, 1))
+        return verdict("R", EOLD.replace(self.HEAD, a + self.HEAD + b), ENEW.replace(self.MADE, a + self.MADE + b))
+
+    def test_right_ones(self):
+        for a, b in (("#ifndef NEW_WAY\n\tp->Old();\n#else\n\tp->New();\n#endif\n", ""), ("#ifdef NEW_WAY\n\tp->Old();\n#endif\n", ""), ("#ifdef NEW_WAY\n#endif\n", "")):
+            with self.subTest(a):
+                self.assertEqual(self.both(a, b), [])
+
+    def test_the_rest_of_the_function_in_an_else(self):
+        first = lambda t, line: t.replace(line, "#ifndef NEW_WAY\n\tp->Old();\n#else\n" + line)[:-2] + "#endif\n}\n"  # noqa: E731
+        old, new = first(EOLD, self.HEAD), first(ENEW, self.MADE)
+        self.assertEqual(verdict("R", old, new), [])
+        for a, b in (("false, 999 }", "true, 999 }"), ("\t\tclosest.found = true;\n", ""), ("\tp->Old();\n", "")):
+            self.assertEqual(new.count(a), 1, a)
+            self.assertTrue(verdict("R", old, new.replace(a, b)), a)
+
+    def test_the_signs(self):
+        for text, signs in (("a;\n#ifndef X\nfoo(\n#else\n", ";"), ("a =\n#ifndef X\nfoo;\n#else\n", "="), ("a;\n#if X\nb;\n#else\nc\n#endif\n", ";c"), ("a,\n#if X\nb;\n#endif\n", ";,"),
+                            ("a,\n#if X\nb;\n#else\nc;\n#endif\n\t", ";"), ("a;\n#if X\n#if Y\nq\n#endif\n#else\nc;\n#endif\n", ";q"), ("a(\n#if A\nb;\n#elif B\n", "("), ("{\n#if A\nb,\n#endif\n", "{,"),
+                            ("a;\n\n#define X 1\n\n", ";"), ("a =\n#include \"x.h\"\n", "="), ("a =\n#if A\n#endif\n", "=")):
+            with self.subTest(text):
+                self.assertEqual(taken.signs_before(text.split("\n")), set(signs))
+        self.assertRaises(taken.Left, taken.signs_before, ["a;", "#else", ""])
+
+
 class Kind(unittest.TestCase):
     def refused(self, recipe, old, new, why):
         self.assertIn(why, " ".join(taken.problems(recipe, {F: (old, new)})))
@@ -219,6 +418,36 @@ class Private(unittest.TestCase):
                             ("float b[2];", "b[1]"), ("float b = 0.0f; Keep(&b);", "b")):
             with self.subTest(made + given):
                 self.assertEqual(self.private(self.HEAD, user % (made, given)), set())
+
+    def test_a_struct_written_at_the_call(self):
+        struct = "struct Row\n{\n\tint i;\n\tfloat width, height;\n\twchar *text;\n#ifdef MORE\n\tbool on;\n#endif\n};\n"
+        head = "static void\nMove(CMenu *menu, const Row &row, float &y)\n{\n\tShow(row.i);\n}\n"
+        user = "void\nGo(CMenu *menu)\n{\n\t%s\n\tMove(menu, %s, menu->y);\n}\n"
+
+        def ask(struct=struct, head=head, made="", given="{ i, a, b, nil }", more=""):
+            text = struct + head + user % (made, given) + more
+            for f in (ownrefs.private, ownrefs.only_values):
+                f.cache_clear()
+                self.addCleanup(f.cache_clear)
+            with mock.patch.object(ownrefs, "texts", lambda name, tip: [text] if re.search(r"\b%s\b" % name, text) else []), \
+                    mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: []):
+                return set(ownrefs.private("Move"))
+        self.assertEqual(ask(), {"row"})
+        self.assertEqual(ask(head=head.replace("const Row &row", "Row const &row")), {"row"})
+        self.assertEqual(ask(more="static void\nUse(const Row &r)\n{\n\tMore(r.i && r.on);\n}\n"), {"row"})
+        self.assertEqual(ask(more="void\nMove2(void)\n{\n\tMove(nil, { 1, a, b, nil }, y);\n}\n"), {"row"})
+        for why, asked in (("a variable that others may know", dict(made="Row r = { 1 };", given="r")), ("a global one", dict(given="gRow")), ("not const", dict(head=head.replace("const ", ""))),
+                           ("one call hands on another", dict(more="void\nMore(void)\n{\n\tMove(nil, gRow, y);\n}\n")), ("a reference inside", dict(struct=struct.replace("int i;", "int &i;"))),
+                           ("a member function", dict(struct=struct.replace("int i;", "int i;\n\tvoid Set(void) const { gRow = this; }"))), ("mutable", dict(struct=struct.replace("int i;", "mutable int i;"))),
+                           ("an unknown type inside", dict(struct=struct.replace("int i;", "CRect i;"))), ("another struct below", dict(struct=struct.replace("struct Row\n", "struct Row : Base\n"))),
+                           ("a pointer to one", dict(more="static Row *pRow;\n")), ("a cast", dict(head=head.replace("Show(row.i);", "((Row&)row).i = 1;"))),
+                           ("another cast", dict(head=head.replace("Show(row.i);", "const_cast<Row&>(row).i = 1;"))), ("its address", dict(head=head.replace("Show(row.i);", "memset((void*)&row, 0, 4);"))),
+                           ("its address in brackets", dict(head=head.replace("Show(row.i);", "Clear(&(row));"))), ("the address elsewhere", dict(more="static void\nUse(const Row &r)\n{\n\tKeep(&r);\n}\n")),
+                           ("the address of a field", dict(head=head.replace("Show(row.i);", "Set((int*)&row.i);"))), ("a second one of the name", dict(more="struct Row { int k; };\n")),
+                           ("another name for it", dict(more="typedef Row Other;\n")), ("in a macro", dict(more="#define ROW Row\n")), ("not all of the argument", dict(given="{ 1, a, b, nil }.i")),
+                           ("the function's address", dict(more="void *p = (void*)Move;\n")), ("never called", dict(given="{ 1 }", head=head.replace("Move(", "Moved(")))):
+            with self.subTest(why):
+                self.assertEqual(ask(**asked), set())
 
     def test_handed_on(self):
         middle = "static void\nMiddle(CEntity *e, float &b, float &c)\n{\n\t%s\n}\n"

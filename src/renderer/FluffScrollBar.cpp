@@ -71,7 +71,7 @@ uint8 ScrollCharSet[59][5] = {
 };
 
 // ---------- CScrollBar ----------
-void CScrollBar::Init(CVector position, uint8 type, float sizeX, float sizeY, float sizeZ, uint8 red, uint8 green, uint8 blue, float scale)
+void CScrollBar::Init(CVector position, uint8 type, const CScrollBarLook &look)
 {
 	for (int i = 0; i < ARRAY_SIZE(m_MessageBar); ++i)
 		m_MessageBar[i] = 0;
@@ -84,13 +84,13 @@ void CScrollBar::Init(CVector position, uint8 type, float sizeX, float sizeY, fl
 	m_bVisible = false;
 	m_Position = position;
 	m_Type     = type;
-	m_Size.x   = sizeX;
-	m_Size.y   = sizeY;
-	m_Size.z   = sizeZ;
-	m_uRed     = red;
-	m_uGreen   = green;
-	m_uBlue    = blue;
-	m_fScale   = scale;
+	m_Size.x   = look.sizeX;
+	m_Size.y   = look.sizeY;
+	m_Size.z   = look.sizeZ;
+	m_uRed     = look.red;
+	m_uGreen   = look.green;
+	m_uBlue    = look.blue;
+	m_fScale   = look.scale;
 }
 
 static void

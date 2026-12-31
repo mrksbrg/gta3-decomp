@@ -452,8 +452,47 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
     return went
 
 
+STATICS = False  # may a `static int x = 0;` of the old function go along with the cases that use it? Off until the owner allows it
+KEPT = re.compile(r"(?m)^\t+static ((?:BOOL|bool|bool8|float|int|u?int(?:8|16|32))) (\w+) = (-?[\w.]+);[ \t]*\n")
+
+
+def without_statics(old, new):
+    """Both texts without the static variables that went along. One has its first value before the program starts and keeps what it gets,
+    wherever it stands. So it may go if its declaration has the same words in the one new function, right at its start, if nothing
+    that stays behind names it, and if nothing else in the two functions has its name. From then on it is read like a variable of the file."""
+    was, now = [{f.name: f for f in cppscan.functions(t)} for t in (old, new)]
+    for name, f in was.items():
+        for m in KEPT.finditer(f.text):
+            line, kept = m.group(0), m.group(2)
+            if name not in now or line in now[name].text:
+                continue
+            word = r"\b%s\b" % kept
+            homes = [g for n, g in now.items() if n not in was and line in g.text]
+            if not re.match(r"-?[\d.]+f?$|[A-Z][A-Z0-9_]*$|true$|false$", m.group(3)):
+                raise Refused("the static variable %s does not begin with a constant" % kept)
+            if len(homes) != 1 or re.search(word, cppscan.blank(now[name].text, True)):
+                raise Refused("the static variable %s is still used where the switch was, or did not go to one new function" % kept)
+            home = homes[0]
+            body = home.text[home.text.index("{") + 1:]
+            if not re.match(r"(?:\s|\t+static [^;\n]*;)*" + re.escape(line.strip()), body) or len(re.findall(r"\b%s\s*\(" % home.name, cppscan.blank(new, True))) != 2:
+                raise Refused("the new function of the static variable %s has it later than at its start, or is called more than once" % kept)
+            if any(len(re.findall(r"[\w*&>] +[*&]?%s\s*[=;,\[(]" % kept, cppscan.blank(g.text, True))) != 1 for g in (f, home)):
+                raise Refused("something else in the function has the name of the static variable %s" % kept)
+            if f.text.count(line) != 1 or home.text.count(line) != 1 or depth_of_ifs(f.text[:m.start()]) or depth_of_ifs(home.text[:home.text.index(line)]):
+                raise Refused("the static variable %s stands under an #if" % kept)
+            old, new = old.replace(f.text, f.text.replace(line, "")), new.replace(home.text, home.text.replace(line, ""))
+            return without_statics(old, new)
+    return old, new
+
+
+def depth_of_ifs(text):
+    return len(re.findall(r"(?m)^\s*#\s*if", text)) - len(re.findall(r"(?m)^\s*#\s*endif", text))
+
+
 def check_texts(old, new, member=lambda cls: set(), only_reads=lambda function, k: False, enums=lambda cls: set(), pure=lambda function: False):
     """(the function, how many cases went at most, the number of ways); Refused if a value does something else"""
+    if STATICS:
+        old, new = without_statics(old, new)
     name, a, b, helpers = changed(old, new)
     every = "\n".join([b] + list(helpers.values()))
     for t in (a, every):

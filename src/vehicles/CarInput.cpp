@@ -23,6 +23,38 @@ static float fMouseCentreRange = 0.35f;
 static float fMouseSteerSens = -0.0035f;
 static float fMouseCentreMult = 0.975f;
 
+#if !(1)
+static void
+SetPedalsMovingBackwards(CAutomobile *car, float acceleration)
+{
+	if(acceleration < 0.0f){
+		// still go backwards
+		car->m_fGasPedal = acceleration;
+		car->m_fBrakePedal = 0.0f;
+	}else{
+		// want to go forwards, so brake
+		car->m_fGasPedal = 0.0f;
+		car->m_fBrakePedal = acceleration;
+	}
+}
+#endif
+
+#if !(1)
+static void
+SetPedalsMovingForwards(CAutomobile *car, float acceleration)
+{
+	if(acceleration < 0.0f){
+		// want to go backwards, so brake
+		car->m_fGasPedal = 0.0f;
+		car->m_fBrakePedal = -acceleration;
+	}else{
+		// still go forwards
+		car->m_fGasPedal = acceleration;
+		car->m_fBrakePedal = 0.0f;
+	}
+}
+#endif
+
 static void
 SetPedals(CAutomobile *car, float speed, float acceleration)
 {
@@ -45,26 +77,10 @@ SetPedals(CAutomobile *car, float speed, float acceleration)
 #else
 		if(speed < 0.0f){
 			// moving backwards currently
-			if(acceleration < 0.0f){
-				// still go backwards
-				car->m_fGasPedal = acceleration;
-				car->m_fBrakePedal = 0.0f;
-			}else{
-				// want to go forwards, so brake
-				car->m_fGasPedal = 0.0f;
-				car->m_fBrakePedal = acceleration;
-			}
+			SetPedalsMovingBackwards(car, acceleration);
 		}else{
 			// moving forwards currently
-			if(acceleration < 0.0f){
-				// want to go backwards, so brake
-				car->m_fGasPedal = 0.0f;
-				car->m_fBrakePedal = -acceleration;
-			}else{
-				// still go forwards
-				car->m_fGasPedal = acceleration;
-				car->m_fBrakePedal = 0.0f;
-			}
+			SetPedalsMovingForwards(car, acceleration);
 		}
 #endif
 	}
@@ -173,6 +189,32 @@ StopWithoutControl(CAutomobile *car, uint8 pad)
 	}
 }
 
+#if !(0)
+static void
+SwerveAtRandom(CAutomobile *car)
+{
+	int rnd = CGeneral::GetRandomNumber() % 10;
+	switch(car->m_comedyControlState){
+	case 0:
+		if(rnd < 2)
+			car->m_comedyControlState = 1;
+		else if(rnd < 4)
+			car->m_comedyControlState = 2;
+		break;
+	case 1:
+		car->m_fSteerAngle += 0.05f;
+		if(rnd < 2)
+			car->m_comedyControlState = 0;
+		break;
+	case 2:
+		car->m_fSteerAngle -= 0.05f;
+		if(rnd < 2)
+			car->m_comedyControlState = 0;
+		break;
+	}
+}
+#endif
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -190,25 +232,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 		else
 			m_fSteerAngle -= 0.03f;
 #else
-		int rnd = CGeneral::GetRandomNumber() % 10;
-		switch(m_comedyControlState){
-		case 0:
-			if(rnd < 2)
-				m_comedyControlState = 1;
-			else if(rnd < 4)
-				m_comedyControlState = 2;
-			break;
-		case 1:
-			m_fSteerAngle += 0.05f;
-			if(rnd < 2)
-				m_comedyControlState = 0;
-			break;
-		case 2:
-			m_fSteerAngle -= 0.05f;
-			if(rnd < 2)
-				m_comedyControlState = 0;
-			break;
-		}
+		SwerveAtRandom(this);
 	}else{
 		m_comedyControlState = 0;
 #endif

@@ -1,5 +1,87 @@
 # Results of the checks of lane lap2
 
+**THREE REPAIRS AND ONE STRICTER CHECK, FOR EVERY LANE** (2026-12-31 09:02, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **Recipes V and R:** only structs that the step brings have to meet the recipe. An older one that the function also names, as `ExplosionParties` in `AddExplosion`, no longer counts.
+- **Recipe E and others:** a field of a `const S &` parameter, as `page.i` in `DrawRow`, no longer counts as changeable if every call of the function writes the struct there and then, `{ i, n }`. S may have only numbers and pointers, and nobody in `src/` may take the address of one, point to one or cast to one.
+- **Recipes V and R:** an `#if` may be cut in two, one part in the caller and one in the helper, as in `FindKindsAtCorners`, if the old text has the same condition.
+- **Stricter:** a step in `src/skel/glfw` that puts a function under an `#if` needs `--trial left-out`. No build on Windows compiles that file, so the round would refuse the step otherwise.
+- **Tested:** all 1,093 tool tests; 39 planted faults, all refused.
+
+**ONE REPAIR, FOR EVERY LANE** (2026-12-31 07:33, in the commit that brings this line). Take `tools/` from `campaign/win-01`. `members.py` now counts the values of an enum that stands in a private or protected part of a class as private members, so a helper that only uses such values, as the `case` labels in `LoadParticleLine` (`ParticleMgr.cpp`), may be a member function (Recipe E, point 2). Before, it was told to be a static function, which can't see those names. An enum in a public part or outside the class changes nothing. All 1,086 tool tests pass.
+
+**FIVE REPAIRS, FOR EVERY LANE** (2026-12-31 06:43, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No rule changes, and what a step may do stays the same.
+
+- **Recipes V and R: a value that is only an index** (`logic.py`), as `i` in `aScreens[n].m_aEntries[i]` where the entry is taken by reference, may go into the struct. Not if the class has an `operator[]` that takes its index by reference.
+- **Recipes V and R: a start value that nobody reads on the way** (`logic.py`), such as `bool isOptionDisabled = false;`, may move into the new function with its variable. Between its old and its new place nothing may read it, take its address or a reference to it. If something may keep the address of the variable, nothing may run between the end of its new scope and the end of its old one. A `static` variable, one declared outside the loop, a start value that is a call, and a way in by `goto` or `case` stay strict. For `CMenuManager::Draw` in `Frontend.cpp` (6.40): **`DrawRow` as lane lap1 drew it passes, without `--trial left-out`**; that flag is only for steps that change something the played build leaves out.
+- **Recipe A: a call on an element of an array** (`argmap.py`), such as `aTowerClocks[0].Init(...)`, with a number or a plain name between the brackets. Every declaration of that array in `src/` has to name the same class.
+- **Recipe A: two classes in one header with a function of the same name and the same types** (`argmap.py`). The declaration in the other class has to stay as it is, word for word. With the repair before it, the look of a sign in one struct passes for `FluffScrollBar.cpp`, `FluffClocks.cpp` and `FluffDigitalClockInit.cpp`, all three to 10, in the form that the driver takes already. **For lane mac: these three steps are yours.**
+- **A variable that may be read before it is set, and that a person has read** (`checked-variables.csv`; `unset.py`). The row for the old function now also covers the new one if `logic.py` finds that both do the same, so names such as `places.putNearVeh` in the conditions no longer need a row of their own. A row for the old version is still needed. `KeepNearestPlace` in `PedAfterExit.cpp` (lane lap1) passes with the row that is there, as Recipe R.
+- `uline` in `FrontendTriggers.h`, `PrintStatLine`, is in `checked-variables.csv`: it is cleared before it is used.
+- **Tested:** all 1,085 tool tests; 31 planted faults refused (10 in `DrawRow`, 7 in `KeepNearestPlace`, 14 in the signs and clocks) and one swap that changes nothing accepted; 1,107 earlier steps asked again, 237 refused before and the same 237 now. The older tests found a gap in the first version (a variable whose address is kept), which was closed before this push.
+
+**PART OF YOUR FILES IS ON LOAN WHILE YOU ARE AWAY** (2026-12-31 04:28). Lane lap1 has `src/core/World*`, `src/audio/sampman_miles*`, `Sprite*`, `Clouds`, `SpecialFX*`, `ParticleMgr`, `Coronas`, `CoronaRender`, `EntityLights`, `PointLights`, `Skidmarks`, `Rubbish` and `Timecycle`; lane mac has `src/text` without `Pager`, `Pickup*`, `Hud*`, `Credits*`, `Glass*`, `Fluff*`, `Renderer*`, `Weather`, `Draw`, `Lines` and `Antennas`. **When you are back: push what you have before anything else**, then take `backlog.csv` from `campaign/win-01`.
+
+Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay with lane lap2 and closed, as unpushed work there touches them: `Pager`, `MBlur`, `Shadows*`, `WaterLevel*`, `WaterCannon`, `Particle*` except `ParticleMgr`, `VuVector`. A step may not change a call in one of them. When lane lap2 is back, it pushes first, and nobody deletes anything of it.
+
+**THREE MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 05:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`. Repairs; what a step may do stays the same.
+
+- **Recipes R and V behind an `#else`** (`taken.py`): `CornerOfWay way = { ... };` may stand right behind an `#if`, `#else` or `#endif` line, if a statement has ended in each branch in front of it. For `PedWalkAround.cpp`, `SetDirectionToWalkAroundObject`.
+- **Recipe A with values of one type beside each other** (`argmap.py`) needs no reading by eye any more, if the function reads each of them. For `PedAI.cpp`, `SelectClosestNodeForSeek`.
+- **Call order with a macro of the same name in another file** (`callorder.py`): in a `.cpp` file only the macros count that this file or a header it includes defines. If the name is used above its `#define` or after an `#undef`, or an `#include` names no file, all macros of that name count, as before; in a header they always do. For `FrontendController.cpp`, `PrintController`, whose `X` was taken for the `X` of the debug menu.
+- `veh` in `PedAfterExit.cpp`, `PositionPedOutOfCollision`, is in `checked-variables.csv`: it is always set where it is read.
+- Five checks for recipes that are only drafts (Y, Z, AA, BB, and a static variable in Recipe X) came along. **They are off, for every lane.**
+
+**THE CHECKS READ ELEVEN MORE FORMS OF CODE, AND ONE OF THEM IS SIX TIMES FASTER, FOR EVERY LANE** (2026-12-31 05:00, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Recipe V: quoted texts among the values between the braces** (`taken.py`), for fields of type `const char *`. The function may not compare or cast them. For `FrontendController.cpp` (7.68), the button texts of `PrintController`.
+- **Split: files that no build compiles together** (`splits.py`). A name that stands in `src/skel/win` too no longer stops a split in `src/skel/glfw`, if each of these files stands as a whole in its own `#if`. For `glfw.cpp`.
+- **Split: a `static` function that stands in both halves of one `#if`** (`splits.py`) may be declared with one line in the header, under the conditions around that `#if`. For `initkeymap` in `glfw.cpp`.
+- **A helper for the `#else` half of an `#if`** (`cppscan.py`, `wrapped.py`): write `#if !(X)` around it, with the whole condition X in the brackets, as it stands in the `#if`. Not for `#elif`. For `PadMouseUpdate.cpp` and `ControllerConfig.cpp`.
+- **A call whose last arguments and `);` stand in both halves of an `#if`** (`copies.py`, `taken.py`) no longer hides what follows it, and a helper may be called in the head of an `if` within a loop. For `CollisionModels.cpp` (5.97).
+- **Variables of a class whose constructor sets every field** (`setitself.py`), `std::string` among them, do not count as unset. For `ini.h` (6.63). A plain struct, `CVector` and `CVector2D` stay as they are.
+- **Recipe A for a function with a default value in its own head** (`argmap.py`), such as `int runCount = 3`, if only its file names it. For `SelectClosestNodeForSeek` in `PedAI.cpp` (9.53).
+- **A line `struct X;` in a header whose class stands in one half of an `#if`** (`members.py`), such as `CMenuManager` in the `#else` of `#ifdef PS2_MENU`: the line has to stand above the class, under the same `#if`s. For `Frontend.h`.
+- **Recipe L: a switch inside a branch of an `if`** (`rowtable.py`), in one or in both branches, with more code behind it. The code behind the `if` runs for every row that is found, so write it down in the loop, in front of the `return;`, where the old `default` left the function. `CPad::GetPad(0)->Mode` may be asked again for each row. For the four tables of `PrintController` in `FrontendController.cpp`.
+- **A variable that is set in the line before a call** (`unset.py`) does not count as unset there. For `KeepNearestPlace` in `PedAfterExit.cpp` (9.09).
+- **Recipe D: one copy inside an `#ifdef`, the other outside it** (`guard.py`): the numbers of the removed copy may remain under a part of its `#if`s, never the other way round. For `AddFrameTime` in `Timer.cpp` (9.53).
+- **New: no `switch` with only its `default` left.** `step.py` refuses a step of Recipe L or W that leaves one; write the statement down without the `switch`. The compiler warned of the one in `ControllerTextKeyboard.cpp`.
+- **Faster:** the question about structs in a function with many `#if`s took 9.5 minutes for `CMenuManager::Draw` and takes 1.5 minutes now, with the same answer.
+- **Tested:** more than 250 planted faults, all refused, and all 1040 tests of the tools.
+
+**THE CHECKS READ FOUR MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 03:50, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Recipe V: a new struct with an `#if` inside** (`structif.py`), such as a field under `#ifdef CUSTOM_FRONTEND_OPTIONS`. The same `#if` has to stand around the whole field, around its value between the braces, and around each use. No `#else` there, and no `#if` in another. `everyswitch.py` compiles every combination of the switches. For `Frontend.cpp`.
+- **A line `struct X;` in a header, under a switch that no build here has on** (`taken.py`), such as `PS2_MENU`. For `Frontend.h`.
+- **Recipes V and R: a vector without values, `CVector()`** (`taken.py`), counts as a variable that nothing has set yet. For `PedAfterExit.cpp`.
+- **A new method that needs an `#if` the played build has on** (`wrapped.py`), if its declaration stands under the same one.
+- **Tested:** 89 planted faults, all refused, and all 1,007 tests of the tools.
+
+**s123 GOES WRONG BY ITSELF NOW AND THEN, IN THE ORIGINAL TOO:** the game writes to an animation that it has deleted (`CPed::SetExitCar`, see `suspected-bugs.md`). No step causes it, and nobody has to look for it.
+
+**THE CHECKS READ SIX MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 01:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Two functions of one name** in a file (`commandtable.py`, `rowtable.py`, `constants.py`), told apart as `F` and `F #2`. For `PedSetObjective.cpp`.
+- **Functions written inside a class or a namespace** (`cppscan.py`), such as `CGeneral::GetATanOfXY` in `General.h`, `ini.h` and `Ped.h`. Functions that a macro writes, as in `debugmenu.cpp`, are still not seen: no check could say what the macro makes of them.
+- **A default value that stands in the definition** itself, `int runCount = 3` (`reach.py`). For `PedAI.cpp`.
+- **A loop over a table** where the row is only read (`early.py`). For `FrontendBackground.cpp` and `fake.cpp`.
+- **A vector that a function gets as a copy and now as a reference** (`heldcopy.py`, `callerslocal.py`): allowed when every caller hands on a variable of its own that nothing else can write to. For `PedThreats.cpp`.
+- **An `#if defined RW_D3D9 || ...` around a whole file** (`settings.py`): it holds in every build made here, so its other way is not asked. With an `#else` it is. For `winGameStates.cpp`, `winMessages.cpp`, `winVideo.cpp`.
+- **A split of another lane that is not in this copy yet** no longer stops `ready.py`.
+- **Tested:** 109 planted faults, all refused, and the tools' own tests.
+
+**ROUND 83 PASSED, WITH YOUR 2 STEPS UP TO 83a158d3f** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
+
+**Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
+
+**ROUND 88 PASSED** (2026-12-31 08:38), 199 of 199. No step of yours is in it. Go on from `campaign/win-88`; push the next batch as soon as it is ready.
+
+**ROUND 87 PASSED** (2026-12-31 07:27), 199 of 199. No step of yours is in it. Go on from `campaign/win-87`; push the next batch as soon as it is ready.
+
+**ROUND 86 PASSED** (2026-12-31 05:32), 199 of 199. No step of yours is in it. Go on from `campaign/win-86`; push the next batch as soon as it is ready.
+
+**ROUND 85 PASSED, ** (2026-12-31 04:35), 199 of 199. No step of yours is in it. All steps stay. Go on from `campaign/win-85`; push the next batch as soon as it is ready.
+
 **FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
 
 - **Recipe Q, *Pick by Number*** (`picknum.py`).
@@ -95,7 +177,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-82` passed round 82; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-88` passed round 88; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

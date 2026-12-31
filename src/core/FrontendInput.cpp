@@ -132,6 +132,12 @@ ClearKeysOfAction(const e_ControllerAction &action, const eControllerType &typeT
 		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
 }
 
+static bool
+MayBindKey(bool escPressed, bool invalidKey)
+{
+	return !DisplayComboButtonErrMsg && !escPressed && !invalidKey;
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -151,7 +157,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	}
 
 	ClearKeysOfAction(action, typeToSave, escPressed, invalidKey);
-	if (!DisplayComboButtonErrMsg && !escPressed && !invalidKey) {
+	if (MayBindKey(escPressed, invalidKey)) {
 		DeleteMatchingInitiators(typeOfControl, action);
 		SetKeyForAction(typeOfControl, action, typeToSave);
 		EndKeyBinding(this);

@@ -119,6 +119,16 @@ struct DMAGIFUpload
 	uint32 nop2, vif_direct2;
 };
 
+#ifdef GTA_PS2
+static bool
+IsRasterFixed(RwRaster *raster, _SkyRasterExt *rasterExt)
+{
+	return raster->originalPixels == nil ||	// the raw data
+	   raster->cpPixels == raster->originalPixels ||	// old format, can't handle it
+	   rasterExt->dmaRefCount != 0 && rasterExt->dmaClrCount != 0;
+}
+#endif
+
 // This is very scary. it depends on the exact memory layout of the DMA chains and whatnot
 RwTexture *
 MoveTextureMemoryCB(RwTexture *texture, void *pData)
@@ -127,9 +137,7 @@ MoveTextureMemoryCB(RwTexture *texture, void *pData)
 	bool *pRet = (bool*)pData;
 	RwRaster *raster = RwTextureGetRaster(texture);
 	_SkyRasterExt *rasterExt = RASTEREXTFROMRASTER(raster);
-	if(raster->originalPixels == nil ||	// the raw data
-	   raster->cpPixels == raster->originalPixels ||	// old format, can't handle it
-	   rasterExt->dmaRefCount != 0 && rasterExt->dmaClrCount != 0)
+	if(IsRasterFixed(raster, rasterExt))
 		return texture;
 
 	// this is the allocated pointer we will move
@@ -363,6 +371,20 @@ TidyUpNextAnimation(int32 &animIndex)
 }
 #endif
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static bool
+TidyUpNextModelInfos(int32 &modelIndex)
+{
+	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
+		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
+
+		if(TidyUpModelInfo(mi, true))
+			return true;
+	}
+	return false;
+}
+#endif
+
 void CGame::ProcessTidyUpMemory(void)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -374,12 +396,8 @@ void CGame::ProcessTidyUpMemory(void)
 	gNumMemMoved = 0;
 
 	// model infos
-	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
-		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
-
-		if(TidyUpModelInfo(mi, true))
-			return;
-	}
+	if(TidyUpNextModelInfos(modelIndex))
+		return;
 
 	// tex dicts
 	for(int numCleanedUp = 0; numCleanedUp < 3; numCleanedUp++){

@@ -50,31 +50,58 @@ CPed::GetLocalDirection(const CVector2D &posOffset)
 }
 
 #ifdef NEW_WALK_AROUND_ALGORITHM
+// The way around an object that a ped has chosen
+struct WayAroundObject
+{
+	CVector2D colMin;
+	CVector2D colMax;
+	uint32 enterDoorNode;
+	bool itsVan;
+};
+
+static bool
+IsForRearDoor(const WayAroundObject &way, uint32 door)
+{
+	return way.enterDoorNode == door && !way.itsVan;
+}
+
+static CVector
+LocalPosAtFrontRight(const WayAroundObject &way, int walkAround)
+{
+	if (walkAround == 3 && way.enterDoorNode == CAR_DOOR_RF)
+		return CVector(way.colMax.x, way.colMax.y - 1.0f, 0.0f);
+
+	return CVector(way.colMax.x, way.colMax.y, 0.0f);
+}
+
+static CVector
+LocalPosAtBackLeft(const WayAroundObject &way, int walkAround)
+{
+	if (walkAround == 7 && IsForRearDoor(way, CAR_DOOR_LR))
+		return CVector(way.colMin.x, way.colMin.y + 1.0f, 0.0f);
+
+	return CVector(way.colMin.x, way.colMin.y, 0.0f);
+}
+
 CVector
-LocalPosForWalkAround(CVector2D colMin, CVector2D colMax, int walkAround, uint32 enterDoorNode, bool itsVan) {
+LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 	switch (walkAround) {
 		case 0:
-			if (enterDoorNode == CAR_DOOR_LF) 
-				return CVector(colMin.x, colMax.y - 1.0f, 0.0f);
+			if (way.enterDoorNode == CAR_DOOR_LF) 
+				return CVector(way.colMin.x, way.colMax.y - 1.0f, 0.0f);
 		case 1:
-			return CVector(colMin.x, colMax.y, 0.0f);
+			return CVector(way.colMin.x, way.colMax.y, 0.0f);
 		case 2:
 		case 3:
-			if (walkAround == 3 && enterDoorNode == CAR_DOOR_RF)
-				return CVector(colMax.x, colMax.y - 1.0f, 0.0f);
-
-			return CVector(colMax.x, colMax.y, 0.0f);
+			return LocalPosAtFrontRight(way, walkAround);
 		case 4:
-			if (enterDoorNode == CAR_DOOR_RR && !itsVan)
-				return CVector(colMax.x, colMin.y + 1.0f, 0.0f);
+			if (IsForRearDoor(way, CAR_DOOR_RR))
+				return CVector(way.colMax.x, way.colMin.y + 1.0f, 0.0f);
 		case 5:
-			return CVector(colMax.x, colMin.y, 0.0f);
+			return CVector(way.colMax.x, way.colMin.y, 0.0f);
 		case 6:
 		case 7:
-			if (walkAround == 7 && enterDoorNode == CAR_DOOR_LR && !itsVan)
-				return CVector(colMin.x, colMin.y + 1.0f, 0.0f);
-
-			return CVector(colMin.x, colMin.y, 0.0f);
+			return LocalPosAtBackLeft(way, walkAround);
 		default:
 			return CVector(0.0f, 0.0f, 0.0f);
 	}
@@ -165,13 +192,19 @@ FindObstacleAtCorner(const CMatrix &objMat, CVector &posToCheck, float checkInte
 }
 
 static void
+SetIntervalOfPlayer(float &checkIntervalInTime)
+{
+	if (FindPlayerPed()->m_fMoveSpeed <= 0.0f)
+		checkIntervalInTime = 0.0f;
+	else
+		checkIntervalInTime = 2.0f / FindPlayerPed()->m_fMoveSpeed;
+}
+
+static void
 SetIntervalOfChecks(CPed *ped, float &checkIntervalInTime)
 {
 	if (ped->IsPlayer()) {
-		if (FindPlayerPed()->m_fMoveSpeed <= 0.0f)
-			checkIntervalInTime = 0.0f;
-		else
-			checkIntervalInTime = 2.0f / FindPlayerPed()->m_fMoveSpeed;
+		SetIntervalOfPlayer(checkIntervalInTime);
 	} else {
 		switch (ped->m_nMoveState) {
 			case PEDMOVE_WALK:
@@ -209,6 +242,622 @@ LimitDistance(float &dist, float distLimitForTimer)
 		dist = distLimitForTimer;
 }
 
+static bool
+IsGoingToBackOfVan(CPed *ped, bool goingToEnterCar, bool itsVan)
+{
+	return goingToEnterCar && itsVan && IsBackDoor(ped->m_vehDoor);
+}
+
+static bool
+IsAtItsRightDoor(CPed *ped, bool goingToEnterCar, bool itsVan)
+{
+	return goingToEnterCar && (ped->m_vehDoor == CAR_DOOR_RF || (ped->m_vehDoor == CAR_DOOR_RR && !itsVan));
+}
+
+static bool
+IsAtItsLeftDoor(CPed *ped, bool goingToEnterCar, bool itsVan)
+{
+	return goingToEnterCar && (ped->m_vehDoor == CAR_DOOR_LF || (ped->m_vehDoor == CAR_DOOR_LR && !itsVan));
+}
+
+static bool
+IsRightCornerFreeForDoor(CPed *ped, int entityOnBottomLeftOfObj, int entityOnBottomRightOfObj)
+{
+	return !IsLeftDoor(ped->m_vehDoor) && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj);
+}
+
+// The sides of an object that a ped has to pass
+struct SidesOfObject
+{
+	CVector2D adjustedColMin;
+	CVector2D adjustedColMax;
+	float dirToSet;
+	float angleToFaceObjCenter;
+	int entityOnBottomLeftOfObj;
+	int entityOnBottomRightOfObj;
+};
+
+static void
+HeadPastBackToDoor(CPed *ped, const SidesOfObject &sides, CVector &localPosToHead)
+{
+	if (IsRightCornerFreeForDoor(ped, sides.entityOnBottomLeftOfObj, sides.entityOnBottomRightOfObj)) {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(sides.dirToSet - HALFPI);
+		localPosToHead.x = sides.adjustedColMax.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = sides.adjustedColMin.y;
+	} else {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + sides.dirToSet);
+		localPosToHead.x = sides.adjustedColMin.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = sides.adjustedColMin.y;
+	}
+}
+
+static bool
+IsGoingToCar(CPed *ped, CEntity *obj)
+{
+	return ped->m_pSeekTarget == obj && obj->IsVehicle() && IsHeadingForCar(ped);
+}
+
+#ifndef NEW_WALK_AROUND_ALGORITHM
+static bool
+AreAllCornersBlocked(int entityOnTopLeftOfObj, int entityOnTopRightOfObj, int entityOnBottomRightOfObj, int entityOnBottomLeftOfObj)
+{
+	return entityOnTopLeftOfObj && entityOnTopRightOfObj && entityOnBottomRightOfObj && entityOnBottomLeftOfObj;
+}
+
+// The way around an object that a ped can take
+struct WayAtObject
+{
+	CVector2D adjustedColMin;
+	CVector2D adjustedColMax;
+	float dirToSet;
+	float angleToFaceObjCenter;
+	bool goingToEnterCar;
+	bool goingToEnterCarAndItsVan;
+	int entityOnTopLeftOfObj;
+	int entityOnTopRightOfObj;
+	float angleDiffBtwObjCenterAndForward;
+	float objTopRightHeading;
+	int entityOnBottomLeftOfObj;
+	int entityOnBottomRightOfObj;
+};
+
+static bool
+IsPastRightOfBack(CPed *ped, float angleToFaceObjCenter)
+{
+	if (ped->m_walkAroundType == 1 || ped->m_walkAroundType == 4)
+		return false;
+
+	return ped->m_walkAroundType || CGeneral::LimitRadianAngle(ped->m_fRotationDest - angleToFaceObjCenter) <= 0.0f;
+}
+
+static bool
+HeadPastBackSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (way.goingToEnterCar) {
+		if (way.goingToEnterCarAndItsVan && IsBackDoor(ped->m_vehDoor))
+			return true;
+		HeadPastBackToDoor(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.entityOnBottomLeftOfObj, way.entityOnBottomRightOfObj }, localPosToHead);
+	} else if (IsPastRightOfBack(ped, way.angleToFaceObjCenter)) {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(way.dirToSet - HALFPI);
+		localPosToHead.x = way.adjustedColMax.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
+	} else {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + way.dirToSet);
+		localPosToHead.x = way.adjustedColMin.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
+	}
+	return false;
+}
+
+static bool
+HeadPastRight(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (!IsGoingToBackOfVan(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan)) {
+		if (IsAtItsRightDoor(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan))
+			return true;
+		if (IsWayAround(ped, way.angleToFaceObjCenter, 4, 3)) {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
+			localPosToHead.x = way.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMin.y;
+		} else {
+			ped->m_fRotationDest = way.dirToSet;
+			localPosToHead.x = way.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMax.y;
+		}
+	} else {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
+		localPosToHead.x = way.adjustedColMax.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
+	}
+	return false;
+}
+
+static bool
+HeadPastLeft(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (IsGoingToBackOfVan(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan)) {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
+		localPosToHead.x = way.adjustedColMin.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
+	} else {
+		if (IsAtItsLeftDoor(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan))
+			return true;
+		if (IsWayAround(ped, way.angleToFaceObjCenter, 1, 2)) {
+			ped->m_fRotationDest = way.dirToSet;
+			localPosToHead.x = way.adjustedColMin.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMax.y;
+		} else {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
+			localPosToHead.x = way.adjustedColMin.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMin.y;
+		}
+	}
+	return false;
+}
+
+static bool
+HeadPastSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
+		if (HeadPastRight(ped, way, localPosToHead))
+			return true;
+	} else if (HeadPastLeft(ped, way, localPosToHead)) {
+		return true;
+	}
+	return false;
+}
+
+static bool
+HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (Abs(way.angleDiffBtwObjCenterAndForward) < way.objTopRightHeading) {
+		return HeadPastBackSide(ped, way, localPosToHead);
+	} else if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
+		return HeadPastSide(ped, way, localPosToHead);
+	} else {
+		HeadPastFront(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.goingToEnterCar, way.goingToEnterCarAndItsVan,
+			way.entityOnTopLeftOfObj, way.entityOnTopRightOfObj }, localPosToHead);
+	}
+	return false;
+}
+#endif
+
+#ifdef NEW_WALK_AROUND_ALGORITHM
+static uint32
+FindDoorToEnter(CPed *ped, bool goingToEnterCar)
+{
+	return goingToEnterCar ? ped->m_vehDoor : 0;
+}
+
+static void
+ChooseTurnAtCorner(CPed *ped, const CVector &corner, int typeOfRightTurns, int typeOfLeftTurns)
+{
+	int dirToGo;
+	dirToGo = ped->GetLocalDirection(corner);
+	if (dirToGo == 1)
+		ped->m_walkAroundType = typeOfRightTurns; // ALL of the next turns will be right turn
+	else if (dirToGo == 3)
+		ped->m_walkAroundType = typeOfLeftTurns; // ALL of the next turns will be left turn
+}
+
+static void
+TurnToLeftWay(CPed *ped)
+{
+	ped->m_walkAroundType -= 2;
+	if (ped->m_walkAroundType < 0)
+		ped->m_walkAroundType = 7;
+	else
+		ped->m_walkAroundType += 1;
+}
+
+static void
+TurnToRightWay(CPed *ped)
+{
+	ped->m_walkAroundType += 2;
+	if (ped->m_walkAroundType > 7)
+		ped->m_walkAroundType = 0;
+	else
+		ped->m_walkAroundType -= 1;
+}
+
+static void
+TurnAroundAtObject(CPed *ped)
+{
+	if (ped->m_walkAroundType % 2 == 0) {
+		TurnToLeftWay(ped);
+	} else {
+		TurnToRightWay(ped);
+	}
+}
+
+static void
+FindNextWayRight(int &nextWalkAround)
+{
+	nextWalkAround += 2;
+	if (nextWalkAround > 6)
+		nextWalkAround = 0;
+}
+
+static void
+FindNextWayLeft(int &nextWalkAround)
+{
+	nextWalkAround -= 2;
+	if (nextWalkAround < 0)
+		nextWalkAround = 7;
+}
+
+static void
+FindNextWayAround(CPed *ped, int &nextWalkAround)
+{
+	if (ped->m_walkAroundType % 2 == 0) {
+		FindNextWayRight(nextWalkAround);
+	} else {
+		FindNextWayLeft(nextWalkAround);
+	}
+}
+
+static void
+GoToBottomRight(CPed *ped, const CVector &corner, bool goingToEnterCar, CVector &cornerToGo)
+{
+	if (goingToEnterCar && IsRightDoor(ped->m_vehDoor)) {
+		cornerToGo = corner;
+		ped->m_walkAroundType = 5;
+	} else if (CanWeSeeTheCorner(corner, ped->GetForward())) {
+		cornerToGo = corner;
+		ChooseTurnAtCorner(ped, corner, 4, 5);
+	}
+}
+
+static void
+GoToBottomLeft(CPed *ped, const CVector &corner, bool goingToEnterCar, CVector &cornerToGo)
+{
+	if (goingToEnterCar && IsLeftDoor(ped->m_vehDoor)) {
+		cornerToGo = corner;
+		ped->m_walkAroundType = 6;
+	} else if (CanWeSeeTheCorner(corner, ped->GetForward())) {
+		cornerToGo = corner;
+		ChooseTurnAtCorner(ped, corner, 6, 7);
+	}
+}
+
+static bool
+IsStuckAtCorner(CPed *ped, bool currentRouteIsClear, const CVector &posToHead, const CVector &nextPosToHead)
+{
+	return !currentRouteIsClear ||
+		((posToHead - ped->GetPosition()).Magnitude2D() < 0.8f &&
+			!CWorld::GetIsLineOfSightClear(ped->GetPosition() + ped->GetForward(), nextPosToHead,
+			true, true, true, true, true, true, false));
+}
+
+static void
+HeadForNextCorner(CPed *ped, const CMatrix &objMat, const WayAroundObject &way, CVector &localPosToHead)
+{
+	int nextWalkAround = ped->m_walkAroundType;
+	FindNextWayAround(ped, nextWalkAround);
+
+	CVector nextPosToHead = objMat * LocalPosForWalkAround(way, nextWalkAround);
+	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
+
+	if(nextRouteIsClear)
+		ped->m_walkAroundType = nextWalkAround;
+	else {
+		CVector posToHead = objMat * LocalPosForWalkAround(way, ped->m_walkAroundType);
+		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), posToHead,
+			true, true, true, true, true, true, false);
+
+		/* Either;
+		 *	- Some obstacle came in and it's impossible to reach current destination
+		 *	- We reached to the destination, but since next route is not clear, we're turning around us
+		 */
+		if (IsStuckAtCorner(ped, currentRouteIsClear, posToHead, nextPosToHead)) {
+
+			// Change both target and direction (involves changing even/oddness)
+			TurnAroundAtObject(ped);
+
+		}
+	}
+
+	localPosToHead = LocalPosForWalkAround(way, ped->m_walkAroundType);
+}
+
+// The corner of an object that a ped goes to, and from where it goes back
+struct CornerOfWay
+{
+	CVector cornerToGo;
+	int iWouldPreferGoingBack; // 1:left 2:right
+	bool goingToEnterCar;
+};
+
+static void
+TryBottomRight(CPed *ped, const CVector &corner, CornerOfWay &way)
+{
+	if (way.iWouldPreferGoingBack == 2)
+		ped->m_walkAroundType = 4;
+	else if (corner.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+		GoToBottomRight(ped, corner, way.goingToEnterCar, way.cornerToGo);
+	}
+}
+
+static void
+TryBottomLeft(CPed *ped, const CVector &corner, CornerOfWay &way)
+{
+	if (way.iWouldPreferGoingBack == 1)
+		ped->m_walkAroundType = 7;
+	else if (corner.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+		GoToBottomLeft(ped, corner, way.goingToEnterCar, way.cornerToGo);
+	}
+}
+
+static void
+GoToTopLeft(CPed *ped, const CVector &corner, CornerOfWay &way)
+{
+	if (way.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)) {
+		way.cornerToGo = corner;
+		ped->m_walkAroundType = 1;
+
+		if (ped->m_vehDoor == CAR_DOOR_LR)
+			way.iWouldPreferGoingBack = 1;
+	} else if(CanWeSeeTheCorner(corner, ped->GetForward())){
+		way.cornerToGo = corner;
+		ChooseTurnAtCorner(ped, corner, 0, 1);
+	}
+}
+
+static void
+GoToTopRight(CPed *ped, const CVector &corner, CornerOfWay &way)
+{
+	if (corner.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+		if (way.goingToEnterCar && IsRightDoor(ped->m_vehDoor)) {
+			way.cornerToGo = corner;
+			ped->m_walkAroundType = 2;
+
+			if (ped->m_vehDoor == CAR_DOOR_RR)
+				way.iWouldPreferGoingBack = 2;
+		} else if (CanWeSeeTheCorner(corner, ped->GetForward())) {
+			way.cornerToGo = corner;
+			ChooseTurnAtCorner(ped, corner, 2, 3);
+		}
+	}
+}
+#endif
+
+static void
+FitToFallenPole(CEntity *obj, CMatrix &objMat, float &dirToSet, CVector &objColCenter)
+{
+	dirToSet = objMat.GetUp().Heading();
+	objMat.SetUnity();
+	objMat.RotateZ(dirToSet);
+	objMat.GetPosition() += obj->GetPosition();
+	objColCenter = obj->GetPosition();
+}
+
+static void
+PrepareToEnterCar(CPed *ped, CEntity *obj, float &checkIntervalInTime, bool &itsVan)
+{
+	if (ped->IsPlayer())
+		checkIntervalInTime = 0.0f;
+
+	if (((CVehicle*)obj)->bIsVan)
+		itsVan = true;
+}
+
+static void
+GoToSideOfObject(CPed *ped, const CMatrix &objMat, bool objUpsideDown, CVector &localPosToHead)
+{
+	if (objUpsideDown)
+		localPosToHead.x = localPosToHead.x * -1.0f;
+
+	localPosToHead = objMat * localPosToHead;
+	ped->m_actionX = localPosToHead.x;
+	ped->m_actionY = localPosToHead.y;
+	localPosToHead -= ped->GetPosition();
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(localPosToHead.Heading());
+}
+
+static bool
+HasToLookAgain(CPed *ped, CEntity *obj)
+{
+	return CTimer::GetTimeInMilliseconds() > ped->m_collidingThingTimer || ped->m_collidingEntityWhileFleeing != obj;
+}
+
+static void
+SetTimeToWalk(CPed *ped, const CVector &localPosToHead, float distLimitForTimer, float checkIntervalInTime)
+{
+	float dist = localPosToHead.Magnitude2D();
+	LimitDistance(dist, distLimitForTimer);
+	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 280.0f * dist * checkIntervalInTime;
+}
+
+static void
+RememberObject(CPed *ped, CEntity *obj)
+{
+	ped->m_collidingEntityWhileFleeing = obj;
+	ped->m_collidingEntityWhileFleeing->RegisterReference((CEntity**) &ped->m_collidingEntityWhileFleeing);
+
+	// TODO: This random may need to be changed.
+	ped->m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 512 + CGeneral::GetRandomNumber();
+}
+
+static void
+FitToStandingPole(CEntity *obj, const CVector2D &adjustedColMax, CVector &objColCenter, float &distLimitForTimer)
+{
+	objColCenter.x = adjustedColMax.x - 0.25f;
+	objColCenter = obj->GetMatrix() * objColCenter;
+	distLimitForTimer = 0.75f;
+}
+
+static bool
+IsStandingStill(CPed *ped)
+{
+	return ped->m_nMoveState == PEDMOVE_NONE || ped->m_nMoveState == PEDMOVE_STILL;
+}
+
+static void
+LimitIntervalInDist(float &checkIntervalInDist, const CVector &objColMin, const CVector &objColMax)
+{
+	checkIntervalInDist = Max(checkIntervalInDist, 0.5f);
+	checkIntervalInDist = Min(checkIntervalInDist, (objColMax.z - objColMin.z) / 2.0f);
+}
+
+#ifndef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+HasRunFromPhone(CPed *ped, CEntity *obj)
+{
+	if (ped->CharCreatedBy != MISSION_CHAR && obj->GetModelIndex() == MI_PHONEBOOTH1) {
+		bool isRunning = ped->m_nMoveState == PEDMOVE_RUN || ped->m_nMoveState == PEDMOVE_SPRINT;
+		ped->SetFindPathAndFlee(obj, 5000, !isRunning);
+		return true;
+	}
+	return false;
+}
+#endif
+
+// What stands at the corners of an object
+struct KindsAtCorners
+{
+	int entityOnTopLeftOfObj;
+	int entityOnBottomLeftOfObj;
+	int entityOnTopRightOfObj;
+	int entityOnBottomRightOfObj;
+};
+
+static void
+ForgetCorners(KindsAtCorners &kinds)
+{
+	kinds.entityOnTopLeftOfObj = 0;
+	kinds.entityOnBottomLeftOfObj = 0;
+	kinds.entityOnTopRightOfObj = 0;
+	kinds.entityOnBottomRightOfObj = 0;
+}
+
+// An object that a ped looks at to find a way around it
+struct LookAtObject
+{
+	CPed *ped;
+	CEntity *obj;
+	CVector2D adjustedColMin;
+	CVector2D adjustedColMax;
+	float checkIntervalInDist;
+	bool goingToEnterCar;
+	bool objUpsideDown;
+#ifndef NEW_WALK_AROUND_ALGORITHM
+	float angleToFaceObjCenter;
+	float angleDiffBtwObjCenterAndForward;
+	float objTopRightHeading;
+#endif
+};
+
+#ifndef NEW_WALK_AROUND_ALGORITHM
+static void
+DecideOnWay(const LookAtObject &look, KindsAtCorners &kinds, bool collidingThingChanged)
+{
+	if (AreAllCornersBlocked(kinds.entityOnTopLeftOfObj, kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj, kinds.entityOnBottomLeftOfObj)) {
+		collidingThingChanged = false;
+		ForgetCorners(kinds);
+	}
+
+	if (!collidingThingChanged) {
+		look.ped->m_walkAroundType = 0;
+	} else {
+		ChooseWayAround(look.ped, { look.angleToFaceObjCenter, look.angleDiffBtwObjCenterAndForward, look.objTopRightHeading, look.goingToEnterCar,
+			look.objUpsideDown, kinds.entityOnTopLeftOfObj, kinds.entityOnBottomLeftOfObj,
+			kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj });
+	}
+}
+#endif
+
+static void
+FindWayAroundObject(const CMatrix &objMat, const LookAtObject &look, KindsAtCorners &kinds)
+{
+	if (!HasToLookAgain(look.ped, look.obj))
+		return;
+
+	bool collidingThingChanged = true;
+	CEntity *obstacle;
+
+#ifndef NEW_WALK_AROUND_ALGORITHM
+	if (!look.obj->IsVehicle() || look.objUpsideDown) {
+		collidingThingChanged = false;
+	} else {		
+#else
+		CVector farAway = CVector(10.0f, 10.0f, 10.0f);
+		look.ped->m_walkAroundType = 0;
+		CornerOfWay way = { farAway, 0, look.goingToEnterCar };
+#endif
+		float adjustedCheckInterval = 0.7f * look.checkIntervalInDist;
+		CVector posToCheck;
+
+		// Top left of obj
+		posToCheck.x = look.adjustedColMin.x + adjustedCheckInterval;
+		posToCheck.y = look.adjustedColMax.y - adjustedCheckInterval;
+		obstacle = FindObstacleAtCorner(objMat, posToCheck, look.checkIntervalInDist, look.obj);
+		if (obstacle) {
+			kinds.entityOnTopLeftOfObj = GetObstacleKind(obstacle);
+		}
+#ifdef NEW_WALK_AROUND_ALGORITHM
+		else {
+			CVector tl = look.obj->GetMatrix() * CVector(look.adjustedColMin.x, look.adjustedColMax.y, 0.0f) - look.ped->GetPosition();
+			GoToTopLeft(look.ped, tl, way);
+		}
+#endif
+
+		// Top right of obj
+		posToCheck.x = look.adjustedColMax.x - adjustedCheckInterval;
+		posToCheck.y = look.adjustedColMax.y - adjustedCheckInterval;
+		obstacle = FindObstacleAtCorner(objMat, posToCheck, look.checkIntervalInDist, look.obj);
+		if (obstacle) {
+			kinds.entityOnTopRightOfObj = GetObstacleKind(obstacle);
+		}
+#ifdef NEW_WALK_AROUND_ALGORITHM
+		else {
+			CVector tr = look.obj->GetMatrix() * CVector(look.adjustedColMax.x, look.adjustedColMax.y, 0.0f) - look.ped->GetPosition();
+			GoToTopRight(look.ped, tr, way);
+		}
+#endif
+
+		// Bottom right of obj
+		posToCheck.x = look.adjustedColMax.x - adjustedCheckInterval;
+		posToCheck.y = look.adjustedColMin.y + adjustedCheckInterval;
+		obstacle = FindObstacleAtCorner(objMat, posToCheck, look.checkIntervalInDist, look.obj);
+		if (obstacle) {
+			kinds.entityOnBottomRightOfObj = GetObstacleKind(obstacle);
+		}
+#ifdef NEW_WALK_AROUND_ALGORITHM
+		else {
+			CVector br = look.obj->GetMatrix() * CVector(look.adjustedColMax.x, look.adjustedColMin.y, 0.0f) - look.ped->GetPosition();
+			TryBottomRight(look.ped, br, way);
+		}
+#endif
+
+		// Bottom left of obj
+		posToCheck.x = look.adjustedColMin.x + adjustedCheckInterval;
+		posToCheck.y = look.adjustedColMin.y + adjustedCheckInterval;
+		obstacle = FindObstacleAtCorner(objMat, posToCheck, look.checkIntervalInDist, look.obj);
+		if (obstacle) {
+			kinds.entityOnBottomLeftOfObj = GetObstacleKind(obstacle);
+		}
+#ifdef NEW_WALK_AROUND_ALGORITHM
+		else {
+			CVector bl = look.obj->GetMatrix() * CVector(look.adjustedColMin.x, look.adjustedColMin.y, 0.0f) - look.ped->GetPosition();
+			TryBottomLeft(look.ped, bl, way);
+		}
+#else
+	}
+
+	DecideOnWay(look, kinds, collidingThingChanged);
+#endif
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -226,22 +875,18 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	float checkIntervalInDist = (objColMax.y - objColMin.y) * 0.1f;
 	float checkIntervalInTime;
 
-	if (m_nMoveState == PEDMOVE_NONE || m_nMoveState == PEDMOVE_STILL)
+	if (IsStandingStill(this))
 		return;
 
 #ifndef PEDS_REPORT_CRIMES_ON_PHONE
-	if (CharCreatedBy != MISSION_CHAR && obj->GetModelIndex() == MI_PHONEBOOTH1) {
-		bool isRunning = m_nMoveState == PEDMOVE_RUN || m_nMoveState == PEDMOVE_SPRINT;
-		SetFindPathAndFlee(obj, 5000, !isRunning);
+	if (HasRunFromPhone(this, obj))
 		return;
-	}
 #endif
 
 	CVector2D adjustedColMin(objColMin.x - 0.35f, objColMin.y - 0.35f);
 	CVector2D adjustedColMax(objColMax.x + 0.35f, objColMax.y + 0.35f);
 
-	checkIntervalInDist = Max(checkIntervalInDist, 0.5f);
-	checkIntervalInDist = Min(checkIntervalInDist, (objColMax.z - objColMin.z) / 2.0f);
+	LimitIntervalInDist(checkIntervalInDist, objColMin, objColMax);
 	checkIntervalInDist = Min(checkIntervalInDist, (adjustedColMax.x - adjustedColMin.x) / 2.0f);
 
 	if (objMat.GetUp().z < 0.0f)
@@ -255,15 +900,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 
 			// Specific calculations for traffic lights, didn't get a bit.
 			FitBoxToFallenPole(objColMin, objColMax, adjustedColMin, adjustedColMax);
-			dirToSet = objMat.GetUp().Heading();
-			objMat.SetUnity();
-			objMat.RotateZ(dirToSet);
-			objMat.GetPosition() += obj->GetPosition();
-			objColCenter = obj->GetPosition();
+			FitToFallenPole(obj, objMat, dirToSet, objColCenter);
 		} else {
-			objColCenter.x = adjustedColMax.x - 0.25f;
-			objColCenter = obj->GetMatrix() * objColCenter;
-			distLimitForTimer = 0.75f;
+			FitToStandingPole(obj, adjustedColMax, objColCenter, distLimitForTimer);
 		}
 		objUpsideDown = false;
 	}
@@ -275,324 +914,33 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #endif
 
 	SetIntervalOfChecks(this, checkIntervalInTime);
-	if (m_pSeekTarget == obj && obj->IsVehicle()) {
-		if (IsHeadingForCar(this)) {
-			goingToEnterCar = true;
-			if (IsPlayer())
-				checkIntervalInTime = 0.0f;
-
-			if (((CVehicle*)obj)->bIsVan)
-				goingToEnterCarAndItsVan = true;
-		}
+	if (IsGoingToCar(this, obj)) {
+		goingToEnterCar = true;
+		PrepareToEnterCar(this, obj, checkIntervalInTime, goingToEnterCarAndItsVan);
 	}
 
-	int entityOnTopLeftOfObj = 0;
-	int entityOnBottomLeftOfObj = 0;
-	int entityOnTopRightOfObj = 0;
-	int entityOnBottomRightOfObj = 0;
+	KindsAtCorners kinds = { 0, 0, 0, 0 };
 
-	if (CTimer::GetTimeInMilliseconds() > m_collidingThingTimer || m_collidingEntityWhileFleeing != obj) {
-		bool collidingThingChanged = true;
-		CEntity *obstacle;
-
+	FindWayAroundObject(objMat, { this, obj, adjustedColMin, adjustedColMax, checkIntervalInDist, goingToEnterCar, objUpsideDown
 #ifndef NEW_WALK_AROUND_ALGORITHM
-		if (!obj->IsVehicle() || objUpsideDown) {
-			collidingThingChanged = false;
-		} else {		
-#else
-			CVector cornerToGo = CVector(10.0f, 10.0f, 10.0f);
-			int dirToGo;
-			m_walkAroundType = 0;
-			int iWouldPreferGoingBack = 0; // 1:left 2:right
+		, angleToFaceObjCenter, angleDiffBtwObjCenterAndForward, objTopRightHeading
 #endif
-			float adjustedCheckInterval = 0.7f * checkIntervalInDist;
-			CVector posToCheck;
+	}, kinds);
 
-			// Top left of obj
-			posToCheck.x = adjustedColMin.x + adjustedCheckInterval;
-			posToCheck.y = adjustedColMax.y - adjustedCheckInterval;
-			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
-			if (obstacle) {
-				entityOnTopLeftOfObj = GetObstacleKind(obstacle);
-			}
-#ifdef NEW_WALK_AROUND_ALGORITHM
-			else {
-				CVector tl = obj->GetMatrix() * CVector(adjustedColMin.x, adjustedColMax.y, 0.0f) - GetPosition();
-				if (goingToEnterCar && IsLeftDoor(m_vehDoor)) {
-					cornerToGo = tl;
-					m_walkAroundType = 1;
-
-					if (m_vehDoor == CAR_DOOR_LR)
-						iWouldPreferGoingBack = 1;
-				} else if(CanWeSeeTheCorner(tl, GetForward())){
-					cornerToGo = tl;
-					dirToGo = GetLocalDirection(tl);
-					if (dirToGo == 1)
-						m_walkAroundType = 0; // ALL of the next turns will be right turn
-					else if (dirToGo == 3)
-						m_walkAroundType = 1; // ALL of the next turns will be left turn
-				}
-			}
-#endif
-
-			// Top right of obj
-			posToCheck.x = adjustedColMax.x - adjustedCheckInterval;
-			posToCheck.y = adjustedColMax.y - adjustedCheckInterval;
-			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
-			if (obstacle) {
-				entityOnTopRightOfObj = GetObstacleKind(obstacle);
-			}
-#ifdef NEW_WALK_AROUND_ALGORITHM
-			else {
-				CVector tr = obj->GetMatrix() * CVector(adjustedColMax.x, adjustedColMax.y, 0.0f) - GetPosition();
-				if (tr.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					if (goingToEnterCar && IsRightDoor(m_vehDoor)) {
-						cornerToGo = tr;
-						m_walkAroundType = 2;
-
-						if (m_vehDoor == CAR_DOOR_RR)
-							iWouldPreferGoingBack = 2;
-					} else if (CanWeSeeTheCorner(tr, GetForward())) {
-						cornerToGo = tr;
-						dirToGo = GetLocalDirection(tr);
-						if (dirToGo == 1)
-							m_walkAroundType = 2; // ALL of the next turns will be right turn
-						else if (dirToGo == 3)
-							m_walkAroundType = 3; // ALL of the next turns will be left turn
-					}
-				}
-			}
-#endif
-
-			// Bottom right of obj
-			posToCheck.x = adjustedColMax.x - adjustedCheckInterval;
-			posToCheck.y = adjustedColMin.y + adjustedCheckInterval;
-			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
-			if (obstacle) {
-				entityOnBottomRightOfObj = GetObstacleKind(obstacle);
-			}
-#ifdef NEW_WALK_AROUND_ALGORITHM
-			else {
-				CVector br = obj->GetMatrix() * CVector(adjustedColMax.x, adjustedColMin.y, 0.0f) - GetPosition();
-				if (iWouldPreferGoingBack == 2)
-					m_walkAroundType = 4;
-				else if (br.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					if (goingToEnterCar && IsRightDoor(m_vehDoor)) {
-						cornerToGo = br;
-						m_walkAroundType = 5;
-					} else if (CanWeSeeTheCorner(br, GetForward())) {
-						cornerToGo = br;
-						dirToGo = GetLocalDirection(br);
-						if (dirToGo == 1)
-							m_walkAroundType = 4; // ALL of the next turns will be right turn
-						else if (dirToGo == 3)
-							m_walkAroundType = 5; // ALL of the next turns will be left turn
-					}
-				}
-			}
-#endif
-
-			// Bottom left of obj
-			posToCheck.x = adjustedColMin.x + adjustedCheckInterval;
-			posToCheck.y = adjustedColMin.y + adjustedCheckInterval;
-			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
-			if (obstacle) {
-				entityOnBottomLeftOfObj = GetObstacleKind(obstacle);
-			}
-#ifdef NEW_WALK_AROUND_ALGORITHM
-			else {
-				CVector bl = obj->GetMatrix() * CVector(adjustedColMin.x, adjustedColMin.y, 0.0f) - GetPosition();
-				if (iWouldPreferGoingBack == 1)
-					m_walkAroundType = 7;
-				else if (bl.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					if (goingToEnterCar && IsLeftDoor(m_vehDoor)) {
-						cornerToGo = bl;
-						m_walkAroundType = 6;
-					} else if (CanWeSeeTheCorner(bl, GetForward())) {
-						cornerToGo = bl;
-						dirToGo = GetLocalDirection(bl);
-						if (dirToGo == 1)
-							m_walkAroundType = 6; // ALL of the next turns will be right turn
-						else if (dirToGo == 3)
-							m_walkAroundType = 7; // ALL of the next turns will be left turn
-					}
-				}
-			}
-#else
-		}
-
-		if (entityOnTopLeftOfObj && entityOnTopRightOfObj && entityOnBottomRightOfObj && entityOnBottomLeftOfObj) {
-			collidingThingChanged = false;
-			entityOnTopLeftOfObj = 0;
-			entityOnBottomLeftOfObj = 0;
-			entityOnTopRightOfObj = 0;
-			entityOnBottomRightOfObj = 0;
-		}
-
-		if (!collidingThingChanged) {
-			m_walkAroundType = 0;
-		} else {
-			ChooseWayAround(this, { angleToFaceObjCenter, angleDiffBtwObjCenterAndForward, objTopRightHeading, goingToEnterCar,
-				objUpsideDown, entityOnTopLeftOfObj, entityOnBottomLeftOfObj,
-				entityOnTopRightOfObj, entityOnBottomRightOfObj });
-		}
-#endif
-	}
-	m_collidingEntityWhileFleeing = obj;
-	m_collidingEntityWhileFleeing->RegisterReference((CEntity**) &m_collidingEntityWhileFleeing);
-
-	// TODO: This random may need to be changed.
-	m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 512 + CGeneral::GetRandomNumber();
+	RememberObject(this, obj);
 
 	CVector localPosToHead;
 
 #ifdef NEW_WALK_AROUND_ALGORITHM
-	int nextWalkAround = m_walkAroundType;
-	if (m_walkAroundType % 2 == 0) {
-		nextWalkAround += 2;
-		if (nextWalkAround > 6)
-			nextWalkAround = 0;
-	} else {
-		nextWalkAround -= 2;
-		if (nextWalkAround < 0)
-			nextWalkAround = 7;
-	}
-
-	CVector nextPosToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, nextWalkAround, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
-	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
-
-	if(nextRouteIsClear)
-		m_walkAroundType = nextWalkAround;
-	else {
-		CVector posToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
-		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), posToHead,
-			true, true, true, true, true, true, false);
-
-		/* Either;
-		 *	- Some obstacle came in and it's impossible to reach current destination
-		 *	- We reached to the destination, but since next route is not clear, we're turning around us
-		 */
-		if (!currentRouteIsClear ||
-			((posToHead - GetPosition()).Magnitude2D() < 0.8f &&
-				!CWorld::GetIsLineOfSightClear(GetPosition() + GetForward(), nextPosToHead,
-				true, true, true, true, true, true, false))) {
-
-			// Change both target and direction (involves changing even/oddness)
-			if (m_walkAroundType % 2 == 0) {
-				m_walkAroundType -= 2;
-				if (m_walkAroundType < 0)
-					m_walkAroundType = 7;
-				else
-					m_walkAroundType += 1;
-			} else {
-				m_walkAroundType += 2;
-				if (m_walkAroundType > 7)
-					m_walkAroundType = 0;
-				else
-					m_walkAroundType -= 1;
-			}
-		}
-	}
-
-	localPosToHead = LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
+	HeadForNextCorner(this, objMat, { adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, localPosToHead);
 #else
-	if (Abs(angleDiffBtwObjCenterAndForward) < objTopRightHeading) {
-		if (goingToEnterCar) {
-			if (goingToEnterCarAndItsVan) {
-				if (IsBackDoor(m_vehDoor))
-					return;
-			}
-			if (!IsLeftDoor(m_vehDoor) && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj)) {
-				m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
-				localPosToHead.x = adjustedColMax.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			} else {
-				m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + dirToSet);
-				localPosToHead.x = adjustedColMin.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			}
-		} else {
-			if (m_walkAroundType != 1 && m_walkAroundType != 4
-				&& (m_walkAroundType || CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) <= 0.0f)) {
-
-				m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
-				localPosToHead.x = adjustedColMax.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			} else {
-				m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + dirToSet);
-				localPosToHead.x = adjustedColMin.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			}
-		}
-	} else {
-		if (PI - objTopRightHeading >= Abs(angleDiffBtwObjCenterAndForward)) {
-			if (angleDiffBtwObjCenterAndForward <= 0.0f) {
-				if (!goingToEnterCar || !goingToEnterCarAndItsVan || !IsBackDoor(m_vehDoor)) {
-					if (goingToEnterCar) {
-						if (m_vehDoor == CAR_DOOR_RF || (m_vehDoor == CAR_DOOR_RR && !goingToEnterCarAndItsVan))
-							return;
-					}
-					if (IsWayAround(this, angleToFaceObjCenter, 4, 3)) {
-						m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
-						localPosToHead.x = adjustedColMax.x;
-						localPosToHead.z = 0.0f;
-						localPosToHead.y = adjustedColMin.y;
-					} else {
-						m_fRotationDest = dirToSet;
-						localPosToHead.x = adjustedColMax.x;
-						localPosToHead.z = 0.0f;
-						localPosToHead.y = adjustedColMax.y;
-					}
-				} else {
-					m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
-					localPosToHead.x = adjustedColMax.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMin.y;
-				}
-			} else if (goingToEnterCar && goingToEnterCarAndItsVan && IsBackDoor(m_vehDoor)) {
-				m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
-				localPosToHead.x = adjustedColMin.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			} else {
-				if (goingToEnterCar) {
-					if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR && !goingToEnterCarAndItsVan)
-						return;
-				}
-				if (IsWayAround(this, angleToFaceObjCenter, 1, 2)) {
-					m_fRotationDest = dirToSet;
-					localPosToHead.x = adjustedColMin.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMax.y;
-				} else {
-					m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
-					localPosToHead.x = adjustedColMin.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = adjustedColMin.y;
-				}
-			}
-		} else {
-			HeadPastFront(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
-				entityOnTopLeftOfObj, entityOnTopRightOfObj }, localPosToHead);
-		}
-	}
+	if (HeadForWayAround(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
+			kinds.entityOnTopLeftOfObj, kinds.entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, kinds.entityOnBottomLeftOfObj, kinds.entityOnBottomRightOfObj }, localPosToHead))
+		return;
 #endif
-	if (objUpsideDown)
-		localPosToHead.x = localPosToHead.x * -1.0f;
-
-	localPosToHead = objMat * localPosToHead;
-	m_actionX = localPosToHead.x;
-	m_actionY = localPosToHead.y;
-	localPosToHead -= GetPosition();
-	m_fRotationDest = CGeneral::LimitRadianAngle(localPosToHead.Heading());
+	GoToSideOfObject(this, objMat, objUpsideDown, localPosToHead);
 
 	TurnAfterHit(this, oldRotDest, dirToSet);
 
-	float dist = localPosToHead.Magnitude2D();
-	LimitDistance(dist, distLimitForTimer);
-	m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 280.0f * dist * checkIntervalInTime;
+	SetTimeToWalk(this, localPosToHead, distLimitForTimer, checkIntervalInTime);
 }

@@ -27,6 +27,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import fields  # noqa: E402
 import packed  # noqa: E402
@@ -62,7 +63,7 @@ def seen_as(text):
         for m in pattern.finditer(seen):
             at = m.end(head)
             seen = seen[:at] + " " + seen[at + 1:]
-    return seen
+    return copies.one_end(seen)  # a call that ends in both halves; one that takes the struct has too many arguments then, and is refused
 
 
 def whole(a, b):
@@ -109,11 +110,45 @@ def takers(name, seen, where):
     return out
 
 
+DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
+
+
+def signs_before(lines, i=None):
+    """The last signs of the code that may stand in front of the end of these lines, one for every way to choose the #if lines"""
+    i = len(lines) if i is None else i
+    while i and not lines[i - 1].strip():
+        i -= 1
+    if not i:
+        return {""}
+    m = DIRECTIVE.match(lines[i - 1])
+    if not m:
+        return {re.sub(r"\bconst\s*$", "", lines[i - 1]).rstrip()[-1:] or next(iter(signs_before(lines, i - 1)))}
+    kind = m.group(1)
+    if kind in ("if", "ifdef", "ifndef") or kind not in ("elif", "else", "endif"):
+        return signs_before(lines, i - 1)
+    ends, depth, k, whole = set(), 0, i - 1, kind != "endif"  # in the branch behind an #else no other branch of its #if is there
+    if kind == "endif":
+        ends |= signs_before(lines, i - 1)
+    while k:
+        k -= 1
+        m = DIRECTIVE.match(lines[k])
+        word = m.group(1) if m else ""
+        if word == "endif":
+            depth += 1
+        elif word in ("if", "ifdef", "ifndef"):
+            if not depth:
+                return ends if kind == "endif" and whole else ends | signs_before(lines, k)
+            depth -= 1
+        elif word in ("else", "elif") and not depth and kind == "endif":
+            whole = whole or word == "else"
+            ends |= signs_before(lines, k)
+    raise Left("an #%s without its #if" % kind)
+
+
 def made(name, own, seen, text, at):
     """(end, variable, its values as text) of the declaration with braces that starts with the struct's name at `at`"""
     m = re.compile(r"%s\s+(%s)\s*=\s*\{" % (name, NAME)).match(seen, at)
-    before = re.sub(r"\bconst\s*$", "", seen[:at]).rstrip()[-1:]
-    if not m or before not in ("{", "}", ";"):
+    if not m or not signs_before(re.sub(r"\bconst\s*$", "", seen[:at]).split("\n")) <= {"{", "}", ";"}:
         raise Left("a %s is made in another way than `%s x = { ... };`" % (name, name))
     end = fields.closing(seen, m.end() - 1)
     stop = re.compile(r"\s*;").match(seen, end + 1)
@@ -125,8 +160,34 @@ def made(name, own, seen, text, at):
     return stop.end(), m.group(1), [text[x:y].strip() for x, y in given]
 
 
+EMPTY = {"CVector": "src/math/Vector.h"}
+
+
+def sets_nothing(kind, text=None):
+    """Does the constructor of this type without arguments leave its fields as they are? Only then is `x = CVector()` the same as `CVector x;`,
+    where nobody set it either. The class is read anew each time: with a start value in the constructor the two would differ. A field with a
+    start value of its own (`float x = 0.0f;`), a base other than the plain RwV3d, or `= default`, which would set zeros here, is a no."""
+    if kind not in EMPTY:
+        return False
+    if text is None:
+        text = splits.text_of(EMPTY[kind]) or ""
+    code = cppscan.blank(text)
+    m = re.search(r"\bclass\s+%s\s*:\s*public\s+RwV3d\s*\{" % kind, code)
+    if not m or len(re.findall(r"\b(?:class|struct)\s+%s\b\s*[:{]" % kind, code)) != 1:
+        return False
+    inside = code[m.end():fields.closing(code, m.end() - 1)]
+    made = re.findall(r"\b%s\s*\(\s*(?:void)?\s*\)([^;{]*[;{][^;}]*[;}]?)" % kind, inside)
+    flat, n = "", 0
+    for ch in inside:
+        n += (ch == "{") - (ch == "}")
+        flat += ch if not n and ch not in "{}" else " "
+    return [re.sub(r"\s+", "", x) for x in made] == ["{}"] and not re.search(r"\b(?!operator\b)\w+\s*=[^;(]*;", flat) and "#" not in inside
+
+
 def declaration(kind, var, value):
-    """`CVector x(1.0f, 2.0f, 3.0f);` for the value `CVector(1.0f, 2.0f, 3.0f)`, as the old code says it"""
+    """`CVector x(1.0f, 2.0f, 3.0f);` for the value `CVector(1.0f, 2.0f, 3.0f)`, as the old code says it, and `CVector x;` for `CVector()`"""
+    if re.fullmatch(r"%s\s*\(\s*\)" % re.escape(kind), value) and sets_nothing(kind):
+        return "%s %s;" % (kind, var)
     m = re.match(r"%s\s*\(" % re.escape(kind), value)
     if m and fields.closing(value, m.end() - 1) == len(value) - 1:
         return "%s %s%s;" % (kind, var, value[m.end() - 1:])
@@ -143,6 +204,7 @@ def one(name, own, texts):
             if short in known:
                 raise Left("%s is there twice" % short)
             known[short] = t
+    bodies = {short: [seen[f][b:e] for f in texts for g, _, b, e in where[f] if g.name.split("::")[-1] == short] for short in known}
     out = {}
     for f, text in texts.items():
         code, changes, fine = seen[f], [], set()  # fine: the places of the struct's name that are read
@@ -186,9 +248,12 @@ def one(name, own, texts):
                         if how == "in" and re.fullmatch(r"\{.*\}", var, re.S):
                             values = fields.arguments(code, x + code[x:y].index("{") + 1, x + code[x:y].rindex("}"))
                             full = [text[u:v].strip() for u, v in values]
-                            if len(full) != len(own) or not all(q and packed.only_value(code[u:v]) and fits(kind, q, code)
-                                                                for q, (u, v), (kind, _) in zip(full, values, own)):
+                            quoted = [packed.plain_text(q, kind) for q, (kind, _) in zip(full, own)]
+                            if len(full) != len(own) or not all(said or q and packed.only_value(code[u:v]) and fits(kind, q, code)
+                                                                for said, q, (u, v), (kind, _) in zip(quoted, full, values, own)):
                                 raise Left("%s does not get a plain value of the right type for each field of %s" % (t.short, name))
+                            if any(said and packed.handled_oddly(body, n) for said, (_, n) in zip(quoted, own) for body in bodies[t.short]):
+                                raise Left("%s compares or casts a text of %s" % (t.short, name))
                             changes.append((x + code[x:y].index("{"), x + code[x:y].rindex("}") + 1, ", ".join(full)))
                             continue
                         raise Left("%s gets `%s` for a %s" % (t.short, var, name))
@@ -286,10 +351,21 @@ def with_settings(both):
     return out
 
 
+def says_no_more(name, texts):
+    """In this setting, is every .cpp file of the step empty, before and after, and do the headers say no more of this struct than
+    `struct Name;`, once? Then nothing is built from the step here: src/core/Frontend.cpp with PS2_MENU, whose class CMenuManager stands in
+    the other half of the header. A line that only says that there is a struct compiles in any header, and everyswitch.py builds with PS2_MENU, too."""
+    sources = [t for f, ab in texts.items() if not f.endswith(".h") for t in ab]
+    if not sources or any(re.sub(r"(?m)^[ \t]*#.*$", "", cppscan.blank(t or "")).strip() for t in sources):
+        return False
+    lines = [x for f, (_, b) in texts.items() for x in cppscan.blank(b or "").split("\n") if re.search(r"\b%s\b" % name, x)]
+    return lines == ["struct %s;" % name]
+
+
 def of_one_setting(recipe, texts, names, most):
     """[what is wrong] in one way to choose the #if lines. There the struct is a plain one, or nobody uses it. How many fields it has goes
     into `most`: the recipe wants enough of them in one setting, not in all"""
-    here = {n for n in names if any(re.search(r"\b%s\b" % n, cppscan.blank(b)) for _, b in texts.values())}
+    here = {n for n in names if any(re.search(r"\b%s\b" % n, cppscan.blank(b)) for _, b in texts.values()) and not says_no_more(n, texts)}
     own = defined({f: b for f, (_, b) in texts.items()})
     odd = sorted(here - set(own))
     if odd:
@@ -378,6 +454,7 @@ def problems(recipe, both):
     mine = [n for n in own if want in how[n]]
     if not mine:
         return ["no plain struct of this file goes %s" % ("as `Name &` to a function that writes its fields" if recipe == RESULTS else "to a function by value or as `const Name &`")]
+    mine = [n for n in mine if not is_older(n, both)] or mine  # what an older struct is, was judged when it came
     out = ["%s has %d fields, the recipe is for %d or more" % (n, len(own[n]), LEAST) for n in mine if len(own[n]) < LEAST]
     if recipe == VALUES:
         out += ["%s is written by a function, too: that is Recipe R" % n for n in mine if "out" in how[n]]

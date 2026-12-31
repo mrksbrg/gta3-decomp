@@ -234,7 +234,7 @@ CCamera::Init(void)
 	m_bUseTransitionBeta = false;
 	GetMatrix().SetScale(1.0f);
 	ResetIdleAndTarget(this);
-	SetMotionBlur(255, 255, 255, 0, 0);
+	SetMotionBlur(CMotionBlurColour(255, 255, 255, 0), 0);
 	InitChecksAndSpeed(this);
 #if GTA_VERSION < GTA3_PC_11 && !defined(FIX_BUGS)
 	m_fMouseAccelHorzntl = 0.0025f;

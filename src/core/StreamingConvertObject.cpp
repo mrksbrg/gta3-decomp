@@ -42,6 +42,10 @@ extern uint64 timeProcessingTXD;
 extern uint64 timeProcessingDFF;
 #endif
 
+#ifdef USE_CUSTOM_ALLOCATOR
+RpAtomic *RegisterAtomicMemPtrsCB(RpAtomic *atomic, void *data);
+#endif
+
 static void
 FinishModel(CBaseModelInfo *mi, int32 streamId)
 {

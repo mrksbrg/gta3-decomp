@@ -75,9 +75,22 @@ def alternatives(lines, endif):
 
 def functions(text):
     """The function definitions in a file, by re3's layout: the closing brace of a
-    function is in column 0. Lines are 1-based, start is the line of the header."""
-    lines = blank(text).split("\n")
-    raw = text.split("\n")
+    function is in column 0. Lines are 1-based, start is the line of the header.
+    Functions with a body of several lines inside a class or a namespace count as well, as CGeneral::LimitAngle: there the
+    closing brace is one tab further in for each of them. Their text is that of the file, tabs included."""
+    lines, raw = blank(text).split("\n"), text.split("\n")
+    inner = [l for l in lines if l.strip() and not l.startswith("#")]
+    if inner and all(l.startswith("\t") for l in inner):  # the text of such a function by itself
+        tabs = min(len(l) - len(l.lstrip("\t")) for l in inner)
+        return functions_in([l if l.startswith("#") else l[tabs:] for l in lines], raw)
+    return functions_in(lines, raw)
+
+
+SCOPE = re.compile(r"(?:template\s*<[^<>{}()]*>\s*)?(?:(?:inline\s+)?namespace\b\s*(\w*)|(?:class|struct)\s+(?:alignas\s*\([^()]*\)\s*)?(\w+)(?:\s+final)?(?:\s*:(?!:)[^{}();]*)?|extern\s+\"[^\"]*\")\s*\{?\s*$")
+ACCESS = re.compile(r"(?:public|private|protected)\s*:$")
+
+
+def functions_in(lines, raw):
     out = []
     i = 0
     while i < len(lines):
@@ -93,7 +106,7 @@ def functions(text):
                 if first == i and prev.startswith("#endif"):
                     first = alternatives(lines, first - 1)
                     break
-                if not prev or prev[0] in "#}" or prev.endswith((";", "}")):
+                if not prev or prev[0] in "#}" or prev.endswith((";", "}")) or ACCESS.match(prev):
                     break
                 first -= 1
         header = " ".join(l.strip() for l in lines[first:i + 1] if not l.startswith("#"))
@@ -107,16 +120,42 @@ def functions(text):
                 and re.split(r"\s*::\s*", m.group(1))[-1] not in NOT_FUNCTIONS and "=" not in header[:m.start()]:
             name = re.sub(r"\s+", "", m.group(1))
             out.append(Function(name, first + 1, end + 1, "\n".join(raw[first:end + 1])))
+        else:
+            out += inside(header, lines, raw, i + 1, end)
         i = end + 1
     return out
 
 
+def inside(header, lines, raw, first, end):
+    """The functions between the braces of a class, a struct or a namespace that `header` begins: lines first..end - 1"""
+    m = SCOPE.match(header.strip())
+    if not m or not all(l.startswith(("\t", "#")) or not l.strip() or ACCESS.match(l.strip()) for l in lines[first:end]):
+        return []  # another layout
+    found = functions_in([l if l.startswith("#") else l[1:] if l.startswith("\t") else l.lstrip() for l in lines[first:end]], raw[first:end])
+    name = m.group(1) or m.group(2)
+    return [f._replace(name="%s::%s" % (name, f.name) if name else f.name, start=f.start + first, end=f.end + first) for f in found]
+
+
+def turned(condition):
+    """The X of `if !(X)`, if the brackets hold all of it, or \"\""""
+    m = re.match(r"if ! ?\((.+)\)$", condition)
+    depth = 0
+    for c in m.group(1) if m else "":
+        depth += (c == "(") - (c == ")")
+        if depth < 0:
+            return ""
+    return m.group(1).strip() if m and not depth else ""
+
+
 def plainly(condition):
     """One switch that is or is not defined, in one way of writing: the #else of `#ifdef X` is `#ifndef X`, and
-    `#if defined(X)` is `#ifdef X`. Any other condition as it is."""
+    `#if defined(X)` is `#ifdef X`. `#if !(X)`, with all of it in the brackets, is the #else of `#if X`. Any other condition as it is."""
     elses, rest = 0, condition
     while rest.startswith("else of "):
         elses, rest = elses + 1, rest[len("else of "):]
+    inner = turned(rest)
+    if inner:
+        return plainly("else of " * (1 - elses % 2) + "if " + inner)
     m = re.match(r"(ifdef|ifndef|if (?P<no>! ?)?defined)(?P<open> ?\( ?| )(?P<name>[A-Za-z_]\w*)(?P<close> ?\))?$", rest)
     if not m or (m.group(1) in ("ifdef", "ifndef") or "(" not in m.group("open")) != (m.group("close") is None) \
             or m.group(1) in ("ifdef", "ifndef") and "(" in m.group("open"):
@@ -128,7 +167,9 @@ def plainly(condition):
 def branch(conditions):
     """The same for a branch: the directives from its #if to the one that begins it, without the #."""
     one = plainly("else of " + conditions[0]) if conditions[1:] == ["else"] else plainly(conditions[0])
-    return one if len(conditions) == 1 or conditions[1:] == ["else"] and not one.startswith("else") else " / ".join(conditions)
+    if conditions[1:] in ([], ["else"]):
+        return one[len("else of "):] + " / else" if one.startswith("else of ") else one
+    return " / ".join(conditions)
 
 
 def tokens_by_condition(text):

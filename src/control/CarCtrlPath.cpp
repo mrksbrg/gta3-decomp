@@ -283,6 +283,12 @@ SwitchToRealPhysicsToTurnAround(CVehicle* pVehicle, int32 prevNode)
 	}
 }
 
+static bool
+IsPickedDirectionAllowed(int attempt, const uint8 &direction, uint8 allowedDirections)
+{
+	return attempt != 0 && (direction & allowedDirections);
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -306,7 +312,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	bool goingAgainstOneWayRoad;
 	uint8 direction;
 	for(attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++){
-		if (attempt != 0 && (direction & allowedDirections) && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad))
+		if (IsPickedDirectionAllowed(attempt, direction, allowedDirections) && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad))
 			break;
 		nextLink = CGeneral::GetRandomNumber() % totalLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
@@ -487,23 +493,23 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	float distanceToTargetNode;
 	if (IsOnTreadableWithNodes(pTarget)){
 		int closestNode = FindClosestNodeOnRoad(pTarget);
-		ThePaths.DoPathSearch(0, pCurNode->GetPosition(), curNode,
+		ThePaths.DoPathSearch({ 0, pCurNode->GetPosition(), curNode,
 #ifdef FIX_PATHFIND_BUG
 			CVector(targetX, targetY, targetZ),
 #else
 			CVector(targetX, targetY, 0.0f),
 #endif
-			&pTargetNode, &numNodes, 1, pVehicle, &distanceToTargetNode, 999999.9f, closestNode);
+			&pTargetNode, &numNodes, 1 }, pVehicle, { &distanceToTargetNode, 999999.9f, closestNode });
 	}else
 	{
 
-		ThePaths.DoPathSearch(0, pCurNode->GetPosition(), curNode,
+		ThePaths.DoPathSearch({ 0, pCurNode->GetPosition(), curNode,
 #ifdef FIX_PATHFIND_BUG
 			CVector(targetX, targetY, targetZ),
 #else
 			CVector(targetX, targetY, 0.0f),
 #endif
-			&pTargetNode, &numNodes, 1, pVehicle, &distanceToTargetNode, 999999.9f, -1);
+			&pTargetNode, &numNodes, 1 }, pVehicle, { &distanceToTargetNode, 999999.9f, -1 });
 	}
 
 	int newNextNode;
@@ -551,10 +557,10 @@ static bool
 FailsToFindRoute(CVehicle* pVehicle, int curNode)
 {
 	if (pVehicle->AutoPilot.m_nPathFindNodesCount == 0){
-		ThePaths.DoPathSearch(0, pVehicle->GetPosition(), curNode,
+		ThePaths.DoPathSearch({ 0, pVehicle->GetPosition(), curNode,
 			pVehicle->AutoPilot.m_vecDestinationCoors, pVehicle->AutoPilot.m_aPathFindNodesInfo,
-			&pVehicle->AutoPilot.m_nPathFindNodesCount, NUM_PATH_NODES_IN_AUTOPILOT,
-			pVehicle, nil, 999999.9f, -1);
+			&pVehicle->AutoPilot.m_nPathFindNodesCount, NUM_PATH_NODES_IN_AUTOPILOT },
+			pVehicle, { nil, 999999.9f, -1 });
 		if (pVehicle->AutoPilot.m_nPathFindNodesCount < 1)
 			return true;
 	}
@@ -672,8 +678,8 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 bool CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, CVector vecTarget, bool isProperNow)
 {
 	pVehicle->AutoPilot.m_vecDestinationCoors = vecTarget;
-	ThePaths.DoPathSearch(0, pVehicle->GetPosition(), -1, vecTarget, pVehicle->AutoPilot.m_aPathFindNodesInfo,
-		&pVehicle->AutoPilot.m_nPathFindNodesCount, NUM_PATH_NODES_IN_AUTOPILOT, pVehicle, nil, 999999.9f, -1);
+	ThePaths.DoPathSearch({ 0, pVehicle->GetPosition(), -1, vecTarget, pVehicle->AutoPilot.m_aPathFindNodesInfo,
+		&pVehicle->AutoPilot.m_nPathFindNodesCount, NUM_PATH_NODES_IN_AUTOPILOT }, pVehicle, { nil, 999999.9f, -1 });
 	ThePaths.RemoveBadStartNode(pVehicle->GetPosition(),
 		pVehicle->AutoPilot.m_aPathFindNodesInfo, &pVehicle->AutoPilot.m_nPathFindNodesCount);
 	if (pVehicle->AutoPilot.m_nPathFindNodesCount < 2){

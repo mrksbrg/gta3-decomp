@@ -682,21 +682,55 @@ def grep(word, tip=None):
     return {f: text_of(f, tip) for f in found if f.endswith((".cpp", ".c", ".h"))}
 
 
-APART = [{"AUDIO_MSS", "AUDIO_OAL"}]  # no build defines both: premake5.lua and src/CMakeLists.txt choose one
+# no build defines both: premake5.lua and src/CMakeLists.txt choose one. RW_GL3 is librw with OpenGL; RWLIBS is RenderWare itself, and __MWERKS__ a compiler that has only that
+APART = [{"AUDIO_MSS", "AUDIO_OAL"}, {"RW_GL3", "RW_D3D9"}, {"RW_GL3", "RWLIBS"}, {"RW_GL3", "__MWERKS__"}]
 
 
-def whole_inside(text):
-    """The settings X for which all code of a file stands in `#ifdef X`, with no #else. Other lines are only directives."""
+def all_around(text):
+    """The conditions, such as `ifdef X`, that all code of a file stands in. Other lines are only directives."""
     code, at = cppscan.blank((text or "").replace("\r\n", "\n"), True), around(text or "")
     code = re.sub(r"(?m)^[ \t]*#(?:.*\\\n)*.*$", lambda m: "\n" * m.group().count("\n"), code).split("\n")
-    found = [{m.group(1) for m in (re.match(r"ifdef (\w+)$", c) for c in at[n + 1]) if m} for n, l in enumerate(code) if l.strip()]
+    found = [set(at[n + 1]) for n, l in enumerate(code) if l.strip()]
     return set.intersection(*found) if found else set()
+
+
+def needs(text):
+    """[settings of which at least one is on whenever this file has any code], as sets. Only what can be read for sure: `ifdef X`,
+    `if defined X && !defined Y`, `if defined X || defined Y`; of a mix of && and ||, or with brackets, nothing."""
+    out = []
+    for c in all_around(text):
+        m = re.match(r"ifdef (\w+)$", c)
+        if m:
+            out.append({m.group(1)})
+            continue
+        parts = re.split(r"\s*(\|\||&&)\s*", c[3:]) if c.startswith("if ") and " / " not in c else []  # a branch behind an #elif has a slash
+        names = [re.match(r"defined\s*(?:\(\s*(\w+)\s*\)|\s(\w+))$", p.strip()) for p in parts[::2]]
+        if parts and set(parts[1::2]) <= {"||"} and all(names):
+            out.append({m.group(1) or m.group(2) for m in names})
+        elif set(parts[1::2]) == {"&&"}:
+            out += [{m.group(1) or m.group(2)} for m in names if m]
+    return out
 
 
 def never_together(texts, other):
     """Is `other` never compiled in a build that compiles any of these files? Then both may define a type of the same name."""
-    theirs = whole_inside(other)
-    return bool(texts) and all(any(len(pair) == 2 and pair & ours and pair - ours and pair - ours <= theirs for pair in APART) for ours in map(whole_inside, texts))
+    theirs, ours = needs(other), [needs(t) for t in texts]
+    against = lambda some, more: any(all({x, y} in APART for x in a for y in b) for a in some for b in more)  # noqa: E731
+    return bool(texts) and all(against(o, theirs) for o in ours) and not any(against(o, o) for o in ours + [theirs])  # such a one is read wrongly
+
+
+def is_apart(family, tip=None, find=grep):
+    """A function (file, text): does no build that compiles a file of the split see this one? `family`: {file: text}. A header counts
+    if only .cpp files include it, at least one, and each of them is apart."""
+    ours = [t for f, t in family.items() if f.endswith(".cpp")] if isinstance(family, dict) else []
+
+    def apart(f, text):
+        if f.endswith(".cpp"):
+            return never_together(ours, text)
+        name = os.path.basename(f).lower()
+        users = [(g, t) for g, t in find(name, tip).items() if g != f and name in t.lower()] if f.endswith(".h") else []
+        return bool(users) and all(g.endswith(".cpp") and never_together(ours, t) for g, t in users)
+    return apart
 
 
 def elsewhere(path, text, family, tip=None, find=grep, files=None):
@@ -938,6 +972,11 @@ DECLARES = r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_
 PROTOTYPE = re.compile(r"(?!(?:extern|static|typedef|using|template|return|virtual|friend)\b)[A-Za-z_][\w:<>,*& ]*?[ *&]([A-Za-z_]\w*) ?\([^;{}=]*\) ?;$")
 
 
+def in_both_halves(a, b):
+    """Does one of these places stand in the #if where the other stands in its #else? Never with an #elif."""
+    return bool(a) and a[:-1] == b[:-1] and any(re.match(r"(?:if|ifdef|ifndef) ", x) and " / " not in x and y in (cppscan.plainly("else of " + x), x + " / else") for x, y in ((a[-1], b[-1]), (b[-1], a[-1])))
+
+
 def shared_functions(path, text, old, parts):
     """(the header without its prototypes, `parts` with `static` back in its place, names, problem or None). The
     rest of the checks then sees a split in which no function has lost its `static`."""
@@ -954,17 +993,19 @@ def shared_functions(path, text, old, parts):
         if found.count(n) > 1:
             return stop("%s is there twice" % n)
         was = [(f, c) for f, c in before if f.name.split("::")[-1] == n]
-        if len(was) != 1 or not re.match(r"static\s", was[0][0].text) or re.match(INLINE, was[0][0].text):
+        halves = len(was) == 2 and in_both_halves(was[0][1], was[1][1])  # then the header declares both with one line, for the outer conditions
+        if len(was) != 1 and not halves or any(not re.match(r"static\s", f.text) or re.match(INLINE, f.text) for f, _ in was):
             return stop("%s is not the one static function of that name in the original" % n)
-        f, cond = was[0]
-        now = re.sub(r"^static\s+", "", f.text)
-        if squeeze(cppscan.blank(now)[:cppscan.blank(now).index("{")]) + ";" != re.sub(r" ;$", ";", squeeze(i.text)):
+        nows = [re.sub(r"^static\s+", "", f.text) for f, _ in was]
+        if any(squeeze(cppscan.blank(now)[:cppscan.blank(now).index("{")]) + ";" != re.sub(r" ;$", ";", squeeze(i.text)) for now in nows):
             return stop("%s has another type than in the original, or a default argument" % n)
-        if i.cond != cond:
+        if i.cond != (was[0][1][:-1] if halves else was[0][1]):
             return stop("%s is under other #if conditions than in the original" % n)
         there = [(p, g, c) for p, fs in its_code.items() for g, c in fs if g.name.split("::")[-1] == n]
-        if len(there) != 1 or there[0][1].text != now or there[0][2] != cond:
+        if [(g.text, c) for _, g, c in there] != [(now, c) for now, (_, c) in zip(nows, was)] or len({p for p, _, _ in there}) != 1:
             return stop("%s has to be in one file of the split, unchanged but for `static`" % n)
+        if len(set(nows)) != len(nows):
+            return stop("%s is the same in both halves of the #if" % n)
         if any(n in o.names or o.kind == "other" and re.search(r"\b%s ?\(" % n, cppscan.blank(o.text)) for o in others):
             return stop("%s is declared a second time, outside the header" % n)
         home = there[0][0]
@@ -972,7 +1013,8 @@ def shared_functions(path, text, old, parts):
             return stop("only %s uses %s: it keeps its `static`" % (os.path.basename(home), n))
         if any(not re.search(r'(?m)^[ \t]*#[ \t]*include\s*"%s"' % re.escape(name), t) for p, t in parts.items() if p == home or n in used_names(t)):
             return stop("a file that has or calls %s does not include it" % n)
-        parts[home] = parts[home].replace("\r\n", "\n").replace(now, f.text)  # `now` is there once, see `there`
+        for now, (f, _) in zip(nows, was):
+            parts[home] = parts[home].replace("\r\n", "\n").replace(now, f.text)  # `now` is there once, see `there`
         head[i.start - 1:i.end] = [""] * (i.end - i.start + 1)
     return "\n".join(head), parts, found, None
 
@@ -1031,12 +1073,12 @@ def new_prototypes(original, old, parts, tip=None, taken=None):
     return out, sorted(set(found)), None
 
 
-def used_elsewhere(names, family, tip=None, find=grep, vendor=None):
+def used_elsewhere(names, family, tip=None, find=grep, vendor=None):  # family: best with the texts, as in elsewhere()
     """Where else in src/ or vendor/ one of the names stands at all, or None. Stricter than for variables: a call
     that meets a function of the same name does not always fail to compile."""
-    there = (vendor or vendor_words)(tuple(names))
+    there, apart = (vendor or vendor_words)(tuple(names)), is_apart(family, tip, find)
     for n in names:
-        found = [there[n]] if n in there else [f for f, t in sorted(find(n, tip).items()) if f not in family and n in used_names(t)]
+        found = [there[n]] if n in there else [f for f, t in sorted(find(n, tip).items()) if f not in family and n in used_names(t) and not apart(f, t)]
         if found:
             return "%s is a name in %s, too: a function that loses `static` needs one of its own" % (n, found[0])
     return None
@@ -1069,12 +1111,12 @@ def vendor_words(names):
 def name_is_taken(names, family, tip=None, find=grep, vendor=vendor_words):
     """What else in the program has one of the names, which are visible everywhere now, or None. `family`: the files
     of the split. A static variable, or a local one, in a file that does not include the header is its own business."""
-    there = vendor(tuple(names))
+    there, apart = vendor(tuple(names)), is_apart(family, tip, find)
     for n in names:
         if n in there:
             return "%s is a name in %s, too" % (n, there[n])
         for f, t in sorted(find(n, tip).items()):
-            if f in family:
+            if f in family or apart(f, t):
                 continue
             for o in items(t):
                 if n in o.names and not (o.kind in ("other", "function") and re.match(r"static\b", o.text) and f.endswith((".cpp", ".c"))):
@@ -1103,12 +1145,12 @@ def split_problem(original, before, after, new, tip=None):
         if os.path.dirname(h) != os.path.dirname(original) or any(os.path.dirname(f) != os.path.dirname(h) for f in parts):
             return "%s and the files of the split have to be in one folder" % h
         text, parts, called, problem = shared_functions(h, new[h], before, parts)
-        problem = problem or called and used_elsewhere(called, set(parts) | {h}, tip)
+        problem = problem or called and used_elsewhere(called, {**parts, h: text}, tip)
         if problem:
             return problem
         text, parts[original], found, problem = shared_variables(h, text, before, parts[original], parts, tip)
         if found and not problem:
-            problem = name_is_taken(found, set(parts) | {h}, tip)
+            problem = name_is_taken(found, {**parts, h: text}, tip)
         problem = problem or shared_header(h, text, before, parts, found + called) or elsewhere(h, text, parts, tip)
         if problem:
             return problem

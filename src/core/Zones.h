@@ -50,6 +50,55 @@ public:
 };
 
 
+// The two corners of a zone, in any order
+struct ZoneBox
+{
+	float minx;
+	float miny;
+	float minz;
+	float maxx;
+	float maxy;
+	float maxz;
+};
+
+// How many cars a zone has, and the shares of the gangs, of the police and of the kinds of cars; -1 changes nothing
+struct CarsOfZone
+{
+	int16 carDensity;
+	int16 gang0Num;
+	int16 gang1Num;
+	int16 gang2Num;
+	int16 gang3Num;
+	int16 gang4Num;
+	int16 gang5Num;
+	int16 gang6Num;
+	int16 gang7Num;
+	int16 gang8Num;
+	int16 copNum;
+	int16 car0Num;
+	int16 car1Num;
+	int16 car2Num;
+	int16 car3Num;
+	int16 car4Num;
+	int16 car5Num;
+};
+
+// How many people a zone has, and the shares of the gangs and of the police; -1 changes nothing
+struct PedsOfZone
+{
+	int16 pedDensity;
+	int16 gang0Density;
+	int16 gang1Density;
+	int16 gang2Density;
+	int16 gang3Density;
+	int16 gang4Density;
+	int16 gang5Density;
+	int16 gang6Density;
+	int16 gang7Density;
+	int16 gang8Density;
+	int16 copDensity;
+};
+
 class CTheZones
 {
 	static CZone *m_pPlayersZone;
@@ -68,14 +117,8 @@ public:
 
 	static void Init(void);
 	static void Update(void);
-	static void CreateZone(char *name, eZoneType type,
-	                       float minx, float miny, float minz,
-	                       float maxx, float maxy, float maxz,
-	                       eLevelName level);
-	static void CreateMapZone(char *name, eZoneType type,
-	                          float minx, float miny, float minz,
-	                          float maxx, float maxy, float maxz,
-	                          eLevelName level);
+	static void CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level);
+	static void CreateMapZone(char *name, eZoneType type, ZoneBox box, eLevelName level);
 	static CZone *GetZone(uint16 i) { return &ZoneArray[i]; }
 	static CZone *GetAudioZone(uint16 i) { return &ZoneArray[AudioZoneArray[i]]; }
 	static void PostZoneCreation(void);
@@ -90,17 +133,8 @@ public:
 	static int16 FindZoneByLabelAndReturnIndex(Const char *name);
 	static CZoneInfo *GetZoneInfo(const CVector *v, uint8 day);
 	static void GetZoneInfoForTimeOfDay(const CVector *pos, CZoneInfo *info);
-	static void SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
-		int16 gang0Num, int16 gang1Num, int16 gang2Num,
-		int16 gang3Num, int16 gang4Num, int16 gang5Num,
-		int16 gang6Num, int16 gang7Num, int16 gang8Num,
-		int16 copNum,
-		int16 car0Num, int16 car1Num, int16 car2Num,
-		int16 car3Num, int16 car4Num, int16 car5Num);
-	static void SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
-		int16 gang0Density, int16 gang1Density, int16 gang2Density, int16 gang3Density,
-		int16 gang4Density, int16 gang5Density, int16 gang6Density, int16 gang7Density,
-		int16 gang8Density, int16 copDensity);
+	static void SetZoneCarInfo(uint16 zoneid, uint8 day, const CarsOfZone &cars);
+	static void SetZonePedInfo(uint16 zoneid, uint8 day, const PedsOfZone &peds);
 	static void SetCarDensity(uint16 zoneid, uint8 day, uint16 cardensity);
 	static void SetPedDensity(uint16 zoneid, uint8 day, uint16 peddensity);
 	static void SetPedGroup(uint16 zoneid, uint8 day, uint16 pedgroup);

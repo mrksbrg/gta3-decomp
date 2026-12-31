@@ -171,10 +171,10 @@ SetZoneCarInfo(CRunningScript *script, int32)
 		debug("Couldn't find zone - %s\n", label);
 		return 0;
 	}
-	CTheZones::SetZoneCarInfo(zone, ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3],
-		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8], 0, 0,
-		ScriptParams[9], ScriptParams[10], ScriptParams[11], ScriptParams[12],
-		ScriptParams[13], ScriptParams[14], ScriptParams[15]);
+	CTheZones::SetZoneCarInfo(zone, ScriptParams[0], { (int16)ScriptParams[1], (int16)ScriptParams[2], (int16)ScriptParams[3],
+		(int16)ScriptParams[4], (int16)ScriptParams[5], (int16)ScriptParams[6], (int16)ScriptParams[7], (int16)ScriptParams[8], 0, 0,
+		(int16)ScriptParams[9], (int16)ScriptParams[10], (int16)ScriptParams[11], (int16)ScriptParams[12],
+		(int16)ScriptParams[13], (int16)ScriptParams[14], (int16)ScriptParams[15] });
 	return 0;
 }
 
@@ -267,8 +267,8 @@ SetZonePedInfo(CRunningScript *script, int32)
 		debug("Couldn't find zone - %s\n", label);
 		return 0;
 	}
-	CTheZones::SetZonePedInfo(zone, ScriptParams[0], ScriptParams[1], ScriptParams[2], ScriptParams[3],
-		ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8], 0, 0, ScriptParams[9]);
+	CTheZones::SetZonePedInfo(zone, ScriptParams[0], { (int16)ScriptParams[1], (int16)ScriptParams[2], (int16)ScriptParams[3],
+		(int16)ScriptParams[4], (int16)ScriptParams[5], (int16)ScriptParams[6], (int16)ScriptParams[7], (int16)ScriptParams[8], 0, 0, (int16)ScriptParams[9] });
 	return 0;
 }
 

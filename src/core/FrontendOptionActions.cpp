@@ -91,6 +91,23 @@ RestoreSoundSettings(CMenuManager *menu)
 }
 
 static void
+StartWaitingForKey(CMenuManager *menu)
+{
+	menu->m_bWaitingForNewKeyBind = true;
+	menu->m_bStartWaitingForKeyBind = true;
+	pControlEdit = &menu->m_KeyPressedCode;
+}
+
+static void
+PutOnChosenSkin(CMenuManager *menu)
+{
+	strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+	CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+	menu->m_nCurrExLayer = HOVEROPTION_BACK;
+	menu->SaveSettings();
+}
+
+static void
 PickInListScreen(CMenuManager *menu, bool &goBack)
 {
 	switch (menu->m_nCurrExLayer) {
@@ -99,24 +116,16 @@ PickInListScreen(CMenuManager *menu, bool &goBack)
 			break;
 		case HOVEROPTION_LIST:
 			if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-				menu->m_bWaitingForNewKeyBind = true;
-				menu->m_bStartWaitingForKeyBind = true;
-				pControlEdit = &menu->m_KeyPressedCode;
+				StartWaitingForKey(menu);
 			}
 			if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-				strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
-				CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
-				menu->m_nCurrExLayer = HOVEROPTION_BACK;
-				menu->SaveSettings();
+				PutOnChosenSkin(menu);
 			}
 			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
 			break;
 		case HOVEROPTION_USESKIN:
 			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
-			CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
-			menu->m_nCurrExLayer = HOVEROPTION_BACK;
-			menu->SaveSettings();
+			PutOnChosenSkin(menu);
 			break;
 	}
 }
@@ -131,18 +140,24 @@ ChangeLanguage(CMenuManager *menu, int32 language)
 }
 
 static void
+TellOfAudioHardware(CMenuManager *menu, int selectedProvider)
+{
+	if (selectedProvider == menu->m_nPrefsAudio3DProviderIndex) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		menu->SetHelperText(0);
+	} else {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+		menu->SetHelperText(4);
+	}
+}
+
+static void
 SelectAudioHardware(CMenuManager *menu)
 {
 	int selectedProvider = menu->m_nPrefsAudio3DProviderIndex;
 	if (selectedProvider != -1) {
 		menu->m_nPrefsAudio3DProviderIndex = DMAudio.SetCurrent3DProvider(menu->m_nPrefsAudio3DProviderIndex);
-		if (selectedProvider == menu->m_nPrefsAudio3DProviderIndex) {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			menu->SetHelperText(0);
-		} else {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-			menu->SetHelperText(4);
-		}
+		TellOfAudioHardware(menu, selectedProvider);
 		menu->SaveSettings();
 	}
 }
@@ -152,9 +167,7 @@ WaitForNewKey(CMenuManager *menu)
 {
 	menu->m_CurrCntrlAction = menu->GetStartOptionsCntrlConfigScreens() + menu->m_nCurrOption;
 	menu->m_bKeyIsOK = true;
-	menu->m_bWaitingForNewKeyBind = true;
-	menu->m_bStartWaitingForKeyBind = true;
-	pControlEdit = &menu->m_KeyPressedCode;
+	StartWaitingForKey(menu);
 }
 
 static void
@@ -297,6 +310,12 @@ RestoreDefaultSettings(CMenuManager *menu)
 }
 
 static bool
+IsChosenSlotEmpty(CMenuManager *menu)
+{
+	return Slots[menu->m_nCurrSaveSlot + 1] == SLOT_EMPTY;
+}
+
+static bool
 HasUsableSlot(CMenuManager *menu)
 {
 	bool changeMenu = true;
@@ -307,12 +326,12 @@ HasUsableSlot(CMenuManager *menu)
 		menu->m_nCurrSaveSlot = saveSlot - 2;
 		switch (menu->m_nCurrScreen) {
 		case MENUPAGE_CHOOSE_LOAD_SLOT:
-			if (Slots[menu->m_nCurrSaveSlot + 1] != SLOT_EMPTY)
+			if (!IsChosenSlotEmpty(menu))
 				changeMenu = false;
 
 			break;
 		case MENUPAGE_CHOOSE_DELETE_SLOT:
-			if (Slots[menu->m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+			if (IsChosenSlotEmpty(menu))
 				changeMenu = false;
 
 			break;
@@ -472,69 +491,43 @@ static const tGameTypeOption aGameTypeOptions[] = {
 	{ MENUACTION_MPMAP_DOMINATION },
 };
 
-bool
-CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+static bool
+ChooseLanguage(CMenuManager *menu, int option)
 {
-	for (const tMapOption &map : aMapOptions)
-		if (map.option == option) {
-			m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
-			SaveSettings();
-			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-			return false;
-		}
-
-	for (const tGameTypeOption &gameType : aGameTypeOptions)
-		if (gameType.option == option) {
-			m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
-			SaveSettings();
-			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-			return false;
-		}
-
 	switch (option) {
-		case MENUACTION_RADIO:
-			assumeIncrease = true;
-			break;
 		case MENUACTION_LANG_ENG:
-			ChangeLanguage(this, LANGUAGE_AMERICAN);
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_AMERICAN);
 			break;
 		case MENUACTION_LANG_FRE:
-			ChangeLanguage(this, LANGUAGE_FRENCH);
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_FRENCH);
 			break;
 		case MENUACTION_LANG_GER:
-			ChangeLanguage(this, LANGUAGE_GERMAN);
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_GERMAN);
 			break;
 		case MENUACTION_LANG_ITA:
-			ChangeLanguage(this, LANGUAGE_ITALIAN);
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_ITALIAN);
 			break;
 		case MENUACTION_LANG_SPA:
-			ChangeLanguage(this, LANGUAGE_SPANISH);
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_SPANISH);
 			break;
-		case MENUACTION_POPULATESLOTS_CHANGEMENU:
-			PcSaveHelper.PopulateSlotInfo();
-			OpenTargetPage(goBack);
-			break;
-		case MENUACTION_CHANGEMENU:
-		{
-			OpenTargetPage(goBack);
-			break;
-		}
-		case MENUACTION_MEMCARDSAVECONFIRM:
-			return true;
+		default:
+			return ReloadOrShowPlaces(menu, option);
+	}
+	return false;
+}
+
+bool
+CMenuManager::ShowPageOfOption(int option)
+{
+	switch (option) {
 		case MENUACTION_KEYBOARDCTRLS:
 			ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
 			m_nSelectedListRow = 0;
 			m_nCurrExLayer = HOVEROPTION_LIST;
 			break;
-		case MENUACTION_RESUME:
-			goBack = true;
-			break;
 		case MENUACTION_DONTCANCEL:
 			ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
 				GetPreviousPageOption(), true, true);
-			break;
-		case MENUACTION_SPEAKERCONF:
-			assumeIncrease = true;
 			break;
 		case MENUACTION_PLAYERSETUP:
 			CPlayerSkin::BeginFrontendSkinEdit();
@@ -542,16 +535,90 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			m_nCurrExLayer = HOVEROPTION_LIST;
 			m_bSkinsEnumerated = false;
 			break;
-		case MENUACTION_CTRLMETHOD:
-			assumeIncrease = true;
-			break;
 		case MENUACTION_LOADRADIO:
 			ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
 			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
 			OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
 			break;
 		default:
-			return ReloadOrShowPlaces(this, option);
+			return ChooseLanguage(this, option);
+	}
+	return false;
+}
+
+static bool
+OpenOrLeavePage(CMenuManager *menu, int option, bool &goBack)
+{
+	switch (option) {
+		case MENUACTION_POPULATESLOTS_CHANGEMENU:
+			PcSaveHelper.PopulateSlotInfo();
+			menu->OpenTargetPage(goBack);
+			break;
+		case MENUACTION_CHANGEMENU:
+		{
+			menu->OpenTargetPage(goBack);
+			break;
+		}
+		case MENUACTION_RESUME:
+			goBack = true;
+			break;
+		default:
+			return menu->ShowPageOfOption(option);
+	}
+	return false;
+}
+
+bool
+CMenuManager::ChooseMap(int option)
+{
+	for (const tMapOption &map : aMapOptions)
+		if (map.option == option) {
+			m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
+			SaveSettings();
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+			return true;
+		}
+
+	return false;
+}
+
+bool
+CMenuManager::ChooseGameType(int option)
+{
+	for (const tGameTypeOption &gameType : aGameTypeOptions)
+		if (gameType.option == option) {
+			m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
+			SaveSettings();
+			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
+			return true;
+		}
+
+	return false;
+}
+
+bool
+CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+{
+	if (ChooseMap(option))
+		return false;
+
+	if (ChooseGameType(option))
+		return false;
+
+	switch (option) {
+		case MENUACTION_RADIO:
+			assumeIncrease = true;
+			break;
+		case MENUACTION_MEMCARDSAVECONFIRM:
+			return true;
+		case MENUACTION_SPEAKERCONF:
+			assumeIncrease = true;
+			break;
+		case MENUACTION_CTRLMETHOD:
+			assumeIncrease = true;
+			break;
+		default:
+			return OpenOrLeavePage(this, option, goBack);
 	}
 	return false;
 }

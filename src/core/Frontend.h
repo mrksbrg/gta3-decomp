@@ -1,5 +1,9 @@
 #ifndef __GTA_FRONTEND_H__
 #define __GTA_FRONTEND_H__
+struct TextsOfRow;
+
+struct ShapeOfRows;
+
 #ifdef PS2_MENU
 #include "Frontend_PS2.h"
 #else
@@ -600,6 +604,13 @@ struct CRowOfAction
 	int spacing;
 };
 
+struct tHighlightOfAction
+{
+	int controllerAction;
+	int nextX;
+	int bgY;
+};
+
 class CMenuManager
 {
 public:
@@ -793,6 +804,16 @@ public:
 	void DoSettingsBeforeStartingAGame();
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void DrawRadioIcons(const float &nextYToUse);
+	void SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight);
+	void SetLayoutOfOtherPage(int &columnWidth, int &headerHeight, int &lineHeight);
+	void DrawPictureOfPage();
+	void StartTextsOfMenu();
+	void DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitAboveNextItemY, float nextYToUse);
+	void PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts);
+	int CountLinesOfText(float nextYToUse, wchar *leftText);
+#ifdef MENU_MAP
+	void DrawBackButtonOfMap();
+#endif
 	void Draw();
 	void PrintVersionOfMenu(void);
 	void DrawScrollbar();
@@ -806,8 +827,8 @@ public:
 	void ExplainFixedAction();
 	void ExplainHowToChange();
 	void AskForNewKey();
-	void HighlightInVehicle(int controllerAction, int nextX, int bgY);
-	void HighlightOnFoot(int controllerAction, int nextX, int bgY);
+	void HighlightInVehicle(const tHighlightOfAction &highlight);
+	void HighlightOnFoot(const tHighlightOfAction &highlight);
 	void DrawControllerScreenExtraText(int, int, int);
 	void PrintComboError(int extraTextStart, int xStart, int yStart);
 	void PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted);
@@ -860,6 +881,9 @@ public:
 	void ProcessButtonPresses();
 	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	bool ChooseGameType(int option);
+	bool ChooseMap(int option);
+	bool ShowPageOfOption(int option);
 	void OpenTargetPage(bool &goBack);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();

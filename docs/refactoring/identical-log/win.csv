@@ -840,3 +840,48 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
 2026-12-30,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
 2026-12-30,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage differs
+2026-12-31,,P,InitPlayingGame,src/skel/win/winGameStates.cpp,refused,19.44.35215,d06a7ceb3560,"src/skel/win/winGameStates.cpp:137 is a preprocessor line or switched off in this build, so the comparison cannot see the change: CGame::Initialise(""DATA\\GTA3.DAT"");. Other settings do not prove it either: config.h does not define RW_D3D9"
+2026-12-31,,L,ShowBestStunt,src/core/Frontend_PS2.cpp,refused,19.44.35215,d06a7ceb3560,src/core/Frontend_PS2.cpp:1341 is outside functions and no plain declaration: struct tBestStunt
+2026-12-31,,W,DrawIconBackdrop,src/core/FrontendPs2Icons.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Icons.cpp:29 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-31,,E,GoBack,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,GoBackInMenu,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,SelectOption,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,W,FindShadowOfTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:29 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-31,,W,DrawActiveTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:216 is outside functions and no plain declaration: static const ValueRow<int32, float> PlacesOfTabs[] = {"
+2026-12-31,,W,DrawPageTitle,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:236 is outside functions and no plain declaration: static const ValueRow<int32, const char *> TitlesOfPages[] = {"
+2026-12-31,,E,DrawActivePage,src/core/FrontendPs2Draw.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,K,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,D,ThrowConePieces,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,D,ThrowCardboardPieces,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,D,ThrowCardboardPieces,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: FindDirectionOfPiece is new; CObject::ObjectDamage differs
+2026-12-31,,E,ThrowBarpostPieces,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,P,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,D,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,X,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: CObject::ObjectDamage is gone; SmashIntoPieces is new; CObject::ObjectDamage differs
+2026-12-31,,G,GetTextOfSpecialKey,src/core/ControllerTextKeyboard.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,GetTextOfSpecialKey,src/core/ControllerTextKeyboard.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,G,TriggerSaveZone_FormatCard,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:392 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
+2026-12-31,,G,TriggerSaveZone_DeleteSaveGame,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:525 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
+2026-12-31,,G,TriggerSave_DeleteGameDeleteGame,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:874 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
+2026-12-31,,G,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:85 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (stat2)"
+2026-12-31,,P,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:76 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool"
+2026-12-31,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; SplashFromWheel is new
+2026-12-31,,E,SplashFromWheel,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,P,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,P,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,G,TriggerSave_DeleteGameDeleteGame,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:874 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
+2026-12-31,,G,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:85 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (stat2)"
+2026-12-31,,P,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:76 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool"
+2026-12-31,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,"src/vehicles/CarBuoyancy.cpp:259 is a preprocessor line or switched off in this build, so the comparison cannot see the change: CVector right = 0.2f*fSpeed*GetRight() + 0.2f*vSpeed;. Other settings do not prove it either: not the same code in src/vehicles/CarBuoyancy.cpp with PC_PARTICLE on: DriveWheelThroughPuddle is new; CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; nor by its text: DriveWheelThroughPuddle takes splashCol as `RwRGBA`, and that is not certainly the type of `splashCol` in CAutomobile::ProcessBuoyancy"
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,P,ReadWarningInput,src/core/Frontend_PS2.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/Frontend_PS2.cpp:1728 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PC. Other settings do not prove it either: PS2_MENU does not stay as set with GTA_PC off: another line changes it again"
+2026-12-31,,E,psInitialize,src/skel/win/win.cpp,refused,19.44.35215,d06a7ceb3560,"src/skel/win/win.cpp:484 is a preprocessor line or switched off in this build, so the comparison cannot see the change: CPad::Initialise();. Other settings do not prove it either: config.h does not define _WIN64"
+2026-12-31,,P,ShowMemoryCardMenus,src/skel/win/win.cpp,refused,19.44.35215,d06a7ceb3560,"src/skel/win/win.cpp:872 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: config.h does not define RW_D3D9"
+2026-12-31,,E,CommandLineToArgv,src/skel/win/win.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/win.cpp: CommandLineToArgv differs
+2026-12-31,,E,CommandLineToArgv,src/skel/win/win.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/skel/win/win.cpp: CommandLineToArgv differs
+2026-12-31,,D,CountArgs,src/skel/win/win.cpp,identical,19.44.35215,d06a7ceb3560,

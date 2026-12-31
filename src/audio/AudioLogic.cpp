@@ -271,83 +271,103 @@ cAudioManager::CalculateDistance(bool8 &distCalculated, float dist)
 	}
 }
 
+static void
+ProcessGarageOrWater(cAudioManager *audio, int32 id)
+{
+	switch (audio->m_asAudioEntities[id].m_nType) {
+	case AUDIOTYPE_GARAGE:
+		if (!audio->m_bIsPaused)
+			audio->ProcessGarages();
+		break;
+	case AUDIOTYPE_FIREHYDRANT:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessFireHydrant();
+		}
+		break;
+	case AUDIOTYPE_WATERCANNON:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessWaterCannon(id);
+		}
+		break;
+	default:
+		return;
+	}
+}
+
+static void
+ProcessBridgeMenuOrProjectile(cAudioManager *audio, int32 id)
+{
+	switch (audio->m_asAudioEntities[id].m_nType) {
+	case AUDIOTYPE_BRIDGE:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessBridge();
+		}
+		break;
+	case AUDIOTYPE_FRONTEND:
+		audio->m_sQueueSample.m_bReverb = FALSE;
+		audio->ProcessFrontEnd();
+		break;
+	case AUDIOTYPE_PROJECTILE:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessProjectiles();
+		}
+		break;
+	default:
+		ProcessGarageOrWater(audio, id);
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
-	if (m_asAudioEntities[id].m_bStatus) {
-		m_sQueueSample.m_nEntityIndex = id;
-		switch (m_asAudioEntities[id].m_nType) {
-		case AUDIOTYPE_PHYSICAL:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessPhysical(id);
-			}
-			break;
-		case AUDIOTYPE_EXPLOSION:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessExplosions(id);
-			}
-			break;
-		case AUDIOTYPE_FIRE:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessFires(id);
-			}
-			break;
-		case AUDIOTYPE_WEATHER:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessWeather(id);
-			}
-			break;
-		case AUDIOTYPE_CRANE:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessCrane();
-			}
-			break;
-		case AUDIOTYPE_SCRIPTOBJECT:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessScriptObject(id);
-			}
-			break;
-		case AUDIOTYPE_BRIDGE:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessBridge();
-			}
-			break;
-		case AUDIOTYPE_FRONTEND:
-			m_sQueueSample.m_bReverb = FALSE;
-			ProcessFrontEnd();
-			break;
-		case AUDIOTYPE_PROJECTILE:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessProjectiles();
-			}
-			break;
-		case AUDIOTYPE_GARAGE:
-			if (!m_bIsPaused)
-				ProcessGarages();
-			break;
-		case AUDIOTYPE_FIREHYDRANT:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessFireHydrant();
-			}
-			break;
-		case AUDIOTYPE_WATERCANNON:
-			if (!m_bIsPaused) {
-				m_sQueueSample.m_bReverb = TRUE;
-				ProcessWaterCannon(id);
-			}
-			break;
-		default:
-			return;
+	if (!m_asAudioEntities[id].m_bStatus)
+		return;
+	m_sQueueSample.m_nEntityIndex = id;
+	switch (m_asAudioEntities[id].m_nType) {
+	case AUDIOTYPE_PHYSICAL:
+		if (!m_bIsPaused) {
+			m_sQueueSample.m_bReverb = TRUE;
+			ProcessPhysical(id);
 		}
+		break;
+	case AUDIOTYPE_EXPLOSION:
+		if (!m_bIsPaused) {
+			m_sQueueSample.m_bReverb = TRUE;
+			ProcessExplosions(id);
+		}
+		break;
+	case AUDIOTYPE_FIRE:
+		if (!m_bIsPaused) {
+			m_sQueueSample.m_bReverb = TRUE;
+			ProcessFires(id);
+		}
+		break;
+	case AUDIOTYPE_WEATHER:
+		if (!m_bIsPaused) {
+			m_sQueueSample.m_bReverb = TRUE;
+			ProcessWeather(id);
+		}
+		break;
+	case AUDIOTYPE_CRANE:
+		if (!m_bIsPaused) {
+			m_sQueueSample.m_bReverb = TRUE;
+			ProcessCrane();
+		}
+		break;
+	case AUDIOTYPE_SCRIPTOBJECT:
+		if (!m_bIsPaused) {
+			m_sQueueSample.m_bReverb = TRUE;
+			ProcessScriptObject(id);
+		}
+		break;
+	default:
+		ProcessBridgeMenuOrProjectile(this, id);
+		break;
 	}
 }
 

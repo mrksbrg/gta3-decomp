@@ -42,6 +42,7 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import setitself  # noqa: E402
 import splits  # noqa: E402
 
 KNOWN = {
@@ -85,10 +86,12 @@ def compiled(cc, root, rel, more, want_object):
 def warned(cc, root, rel):
     """{function: [variable]} for which the compiler warns that they may be read before they are set. A header does not always
     compile alone (ModelIndices.h), and nothing warns of an inline function that nobody calls: there it is every variable
-    that is declared without a value."""
+    that is declared without a value and does not set itself (setitself.py)."""
     if rel.endswith(".h"):
-        found = {f.name: sorted({v for l in cppscan.blank(f.text).split("\n") for part in re.findall(r"[^;{}]*;", l) for v in variables(part.strip())})
-                 for f in cppscan.functions(identical.read(root, rel))}
+        text = identical.read(root, rel)
+        code = cppscan.blank(text)
+        found = {f.name: sorted({v for l in cppscan.blank(f.text).split("\n") for part in re.findall(r"[^;{}]*;", l)
+                                 for v in setitself.without(part.strip(), variables(part.strip()), code)}) for f in cppscan.functions(text)}
         return {k: v for k, v in found.items() if v}
     said, _ = compiled(cc, root, rel, WARNINGS, False)
     fs, out = cppscan.functions(identical.read(root, rel)), collections.defaultdict(set)
@@ -479,7 +482,7 @@ def has_another_name(body, name):
     return False
 
 
-def checked_lines(cc, old, new, rel, function, fs, gs):
+def checked_lines(cc, old, new, rel, function, fs, gs, tip=None):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
     its declaration. All that decides whether it is set has to be as it was read."""
@@ -506,7 +509,9 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
             continue
         if function in had and listed(rel, function, v) and [g.name for g in gs].count(function) == 1 and handed(gs, function, v, fresh):
             text = cppscan.blank([g for g in gs if g.name == function][0].text)
-            if still_decided(fs, gs, function, v, fresh) is None or re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+            if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+                return False
+            if still_decided(fs, gs, function, v, fresh) is None and not (as_it_was_read(rel, function, v, [(fs, function)]) and same_program(old, new, rel, tip)):
                 return False
             continue
         now = [g for g in now if inside(g) and not only_others(g, v)]
@@ -518,6 +523,21 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
         if not as_it_was_read(rel, before, v, [(fs, before), (gs, now[0].name)]):
             return False
     return True
+
+
+def same_program(old, new, rel, tip=None):
+    """Does logic.py find that the file does the same before and after the step, with the fields of new structs as variables of their own? Then
+    every place that reads a variable is reached on the same ways, behind the same places that set it. So what a person has read of the old
+    text holds for the new one, although other names stand in the conditions."""
+    import logic
+    texts = [identical.read(root, rel) for root in (old, new)]
+    if None in texts:
+        return False
+    a, b = [t.replace("\r\n", "\n") for t in texts]
+    try:
+        return a != b and not logic.check([rel], tip=tip, texts_of={rel: (a, b)}, structs=True)
+    except (ValueError, IndexError, KeyError, StopIteration):
+        return False
 
 
 def by_value(text, name, takers):
@@ -564,11 +584,17 @@ def reads_first(node, name, own=()):
     if node.kind not in ("simple", "if", "switch") or name in variables(" ".join(node.text.split())):
         return False
     first = re.sub(r"&\s*%s\b" % re.escape(name), "", re.split(r"&&|\|\||\?", without_handing(node.text, name, own))[0])
-    return bool(re.search(r"(?<![\w.>])%s\b(?!\s*(=(?!=)|\[|\())" % re.escape(name), first))
+    return bool(re.search(r"(?<![\w.>])%s\b(?!\s*(=(?!=)|\[|\(|(\.\s*\w+\s*)+=(?!=)))" % re.escape(name), first))
+
+
+def sets(node, name):
+    """Is this statement a plain `name = value;`? Whoever runs past it has set the variable."""
+    m = re.match(r"\s*%s\s*=(?!=)(.*)$" % re.escape(name), node.text, re.S)
+    return node.kind == "simple" and bool(m) and not re.search(r"\b%s\b" % re.escape(name), m.group(1))
 
 
 def read_before(text, name, takers, own=()):
-    """Has every run that comes to one of these calls, or returns, read the variable before it?"""
+    """Has every run that comes to one of these calls, or returns, read or set the variable before it?"""
     import replayed
     try:
         tree = replayed.Parser(text, 1).body()
@@ -585,11 +611,11 @@ def read_before(text, name, takers, own=()):
             return False
         if node.kind == "block":
             for p in node.parts:
-                if p.kind == "label":
-                    read = False
+                if p.kind == "label" or p.kind == "simple" and name in variables(" ".join(p.text.split())):
+                    read = False  # a jump may come here, or another variable of this name begins
                 if not go(p, read):
                     return False
-                read = read or reads_first(p, name, own) and not hands.search(p.text)
+                read = read or sets(p, name) or reads_first(p, name, own) and not hands.search(p.text)
             return True
         return all(go(p, read or reads_first(node, name, own)) for p in node.parts)
     return go(tree, False)

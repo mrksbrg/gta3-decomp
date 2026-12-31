@@ -300,6 +300,43 @@ GoesThereAlready(CPed *ped, eObjective newObj, const CVector &dest)
 	return newObj == OBJECTIVE_GUARD_SPOT && ped->m_vecSeekPosEx == dest;
 }
 
+// The objectives that lead to an area
+struct tAreaObjective
+{
+	eObjective objective;
+	bool isRunning;
+};
+
+static const tAreaObjective aAreaObjectives[] = {
+	{ OBJECTIVE_GOTO_AREA_ANY_MEANS, false },
+	{ OBJECTIVE_GOTO_AREA_ON_FOOT, false },
+	{ OBJECTIVE_RUN_TO_AREA, true },
+};
+
+static void
+TakeUpObjective(CPed *ped, eObjective newObj, CVector &dest)
+{
+	for (const tAreaObjective &area : aAreaObjectives) {
+		if (area.objective == newObj) {
+			ped->bIsRunning = area.isRunning;
+			SeekArea(ped, dest);
+			if (IsAtNextRoutePoint(ped))
+				return;
+			StartObjectiveNowOrLater(ped, newObj);
+			return;
+		}
+	}
+
+	switch (newObj) {
+		case OBJECTIVE_GUARD_SPOT:
+			GuardSpot(ped, dest);
+			break;
+		default: break;
+	}
+
+	StartObjectiveNowOrLater(ped, newObj);
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -317,42 +354,5 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 	ClearPointGunAt();
 #endif
 	bObjectiveCompleted = false;
-	switch (newObj) {
-		case OBJECTIVE_GUARD_SPOT:
-			GuardSpot(this, dest);
-			break;
-		case OBJECTIVE_GUARD_AREA:
-		case OBJECTIVE_WAIT_IN_CAR:
-		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT:
-		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
-		case OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE:
-		case OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS:
-		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
-		case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
-		case OBJECTIVE_LEAVE_CAR:
-		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-		case OBJECTIVE_FOLLOW_CAR_IN_CAR:
-		case OBJECTIVE_FIRE_AT_OBJECT_FROM_VEHICLE:
-		case OBJECTIVE_DESTROY_OBJECT:
-		case OBJECTIVE_DESTROY_CAR:
-			break;
-		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
-		case OBJECTIVE_GOTO_AREA_ON_FOOT:
-			bIsRunning = false;
-			SeekArea(this, dest);
-			if (IsAtNextRoutePoint(this))
-				return;
-			break;
-		case OBJECTIVE_RUN_TO_AREA:
-			bIsRunning = true;
-			SeekArea(this, dest);
-			if (IsAtNextRoutePoint(this))
-				return;
-			break;
-		default: break;
-	}
-
-	StartObjectiveNowOrLater(this, newObj);
+	TakeUpObjective(this, newObj, dest);
 }

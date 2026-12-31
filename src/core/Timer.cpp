@@ -70,6 +70,23 @@ CTimer::Shutdown(void)
 
 #define MS_PER_STEP (1000/50)
 
+static bool
+IsPlayedStepTooShort(float timeStep, bool userPause, bool codePause)
+{
+	return timeStep < 0.5f && !userPause && !codePause;
+}
+
+static void
+LimitStepOfPlayedGame(float &timeStep, uint32 &time, uint32 previousTime)
+{
+	if(!CRecordDataForGame::IsPlayingBack()){
+		if(timeStep > 3.0f)
+			timeStep = 3.0f;
+		if(time > previousTime + 3*MS_PER_STEP)
+			time = previousTime + 3*MS_PER_STEP;
+	}
+}
+
 void
 CTimer::Update(void)
 {
@@ -86,7 +103,7 @@ CTimer::Update(void)
 	m_snTimeInMilliseconds += ms_fTimeScale * m_snFrameTimeInCycles / CYCLES_PER_MS;
 	m_snTimeInMillisecondsNonClipped += ms_fTimeScale * m_snFrameTimeInCycles / CYCLES_PER_MS;
 	ms_fTimeStep = ms_fTimeScale * m_snFrameTimeInCycles / (MS_PER_STEP * CYCLES_PER_MS);
-	if(ms_fTimeStep < 0.5f && !m_UserPause && !m_CodePause)
+	if(IsPlayedStepTooShort(ms_fTimeStep, m_UserPause, m_CodePause))
 		ms_fTimeStep = 0.5f;
 	ms_fTimeStepNonClipped = ms_fTimeStep;
 
@@ -100,12 +117,7 @@ CTimer::Update(void)
 
 	m_FrameCounter++;
 
-	if(!CRecordDataForGame::IsPlayingBack()){
-		if(ms_fTimeStep > 3.0f)
-			ms_fTimeStep = 3.0f;
-		if(m_snTimeInMilliseconds > m_snPreviousTimeInMilliseconds + 3*MS_PER_STEP)
-			m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 3*MS_PER_STEP;
-	}
+	LimitStepOfPlayedGame(ms_fTimeStep, m_snTimeInMilliseconds, m_snPreviousTimeInMilliseconds);
 	if(CRecordDataForGame::IsRecording()){
 		ms_fTimeStep = 1.0f;
 		m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 1000/60;
@@ -221,6 +233,13 @@ void CTimer::Shutdown(void)
 }
 #ifdef FIX_BUGS
 static void
+KeepLeastTimeStep(float &timeStep)
+{
+	if ( timeStep < 0.01f && !CTimer::GetIsPaused() )
+		timeStep = 0.01f;
+}
+
+static void
 LimitTimeStep(float &timeStep, uint32 &time, uint32 previousTime)
 {
 	if ( !CRecordDataForGame::IsPlayingBack() )
@@ -229,6 +248,17 @@ LimitTimeStep(float &timeStep, uint32 &time, uint32 previousTime)
 
 		if ( (time - previousTime) > 60 )
 			time = previousTime + 60;
+	}
+}
+
+static void
+CountLogicalFrames(double dblUpdInMs, double &frameTimeLogical, uint32 &framesPassed)
+{
+	framesPassed = 0;
+	frameTimeLogical += dblUpdInMs;
+	while(frameTimeLogical >= 1000.0 / 30.0) {
+		frameTimeLogical -= 1000.0 / 30.0;
+		framesPassed++;
 	}
 }
 
@@ -284,12 +314,7 @@ void CTimer::Update(void)
 #endif
 
 	// count frames as if we're running at 30 fps
-	m_LogicalFramesPassed = 0;
-	frameTimeLogical += dblUpdInMs;
-	while(frameTimeLogical >= 1000.0 / 30.0) {
-		frameTimeLogical -= 1000.0 / 30.0;
-		m_LogicalFramesPassed++;
-	}
+	CountLogicalFrames(dblUpdInMs, frameTimeLogical, m_LogicalFramesPassed);
 	m_LogicalFrameCounter += m_LogicalFramesPassed;
 
 	frameTimeFraction += dblUpdInMs;
@@ -308,8 +333,7 @@ void CTimer::Update(void)
 	frameTimeFraction -= uint32(frameTimeFraction);
 	frameTimeFractionScaled -= uint32(frameTimeFractionScaled);
 	
-	if ( ms_fTimeStep < 0.01f && !GetIsPaused() )
-		ms_fTimeStep = 0.01f;
+	KeepLeastTimeStep(ms_fTimeStep);
 
 	ms_fTimeStepNonClipped = ms_fTimeStep;
 	
@@ -324,6 +348,19 @@ void CTimer::Update(void)
 	m_FrameCounter++;
 }
 #else
+static void
+AddFrameTime(double frameTime, float &timeStep, uint32 &time, uint32 &nonClippedTime)
+{
+	if ( CTimer::GetIsPaused() )
+		timeStep = 0.0f;
+	else
+	{
+		time = time + frameTime;
+		nonClippedTime = nonClippedTime + frameTime;
+		timeStep = frameTime / 1000.0f * 50.0f;
+	}
+}
+
 void CTimer::Update(void)
 {
 	m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
@@ -343,14 +380,7 @@ void CTimer::Update(void)
 		double frameTime = updInCyclesScaled / (double)_nCyclesPerMS;
 		m_snTimeInMillisecondsPauseMode = m_snTimeInMillisecondsPauseMode + frameTime;
 		
-		if ( GetIsPaused() )
-			ms_fTimeStep = 0.0f;
-		else
-		{
-			m_snTimeInMilliseconds = m_snTimeInMilliseconds + frameTime;
-			m_snTimeInMillisecondsNonClipped = m_snTimeInMillisecondsNonClipped + frameTime;
-			ms_fTimeStep = frameTime / 1000.0f * 50.0f;
-		}
+		AddFrameTime(frameTime, ms_fTimeStep, m_snTimeInMilliseconds, m_snTimeInMillisecondsNonClipped);
 	}
 	else
 #endif
@@ -365,14 +395,7 @@ void CTimer::Update(void)
 		
 		m_snTimeInMillisecondsPauseMode = m_snTimeInMillisecondsPauseMode + frameTime;
 															 
-		if ( GetIsPaused() )
-			ms_fTimeStep = 0.0f;
-		else
-		{
-			m_snTimeInMilliseconds = m_snTimeInMilliseconds + frameTime;
-			m_snTimeInMillisecondsNonClipped = m_snTimeInMillisecondsNonClipped + frameTime;
-			ms_fTimeStep = frameTime / 1000.0f * 50.0f;
-		}
+		AddFrameTime(frameTime, ms_fTimeStep, m_snTimeInMilliseconds, m_snTimeInMillisecondsNonClipped);
 	}
 	
 	if ( ms_fTimeStep < 0.01f && !GetIsPaused() )

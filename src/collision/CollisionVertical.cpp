@@ -61,6 +61,21 @@ ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point,
 }
 #endif
 
+#ifdef VU_COLLISION
+static bool
+RegisterHit(const CVuVector &pnt, const CVuVector &normal, float dist, uint8 surface, CColPoint &point, float &coldist)
+{
+	if(dist < coldist){
+		point.point = pnt;
+		point.normal = normal;
+		point.Set(0, 0, surface, 0);
+		coldist = dist;
+		return true;
+	}else
+		return false;
+}
+#endif
+
 bool
 CCollision::ProcessVerticalLine(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -128,14 +143,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 			model.trianglePlanes[i].Unpack(vutri.plane);
 
 			if(GetVUresult(pnt, normal, dist)){
-				if(dist < coldist){
-					point.point = pnt;
-					point.normal = normal;
-					point.Set(0, 0, lasttri->surface, 0);
-					coldist = dist;
-					registeredCol = true;
-				}else
-					registeredCol = false;
+				registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
 			}else
 				registeredCol = false;
 
@@ -150,14 +158,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 			lasttri = tri;
 		}
 		if(lasttri && GetVUresult(pnt, normal, dist)){
-			if(dist < coldist){
-				point.point = pnt;
-				point.normal = normal;
-				point.Set(0, 0, lasttri->surface, 0);
-				coldist = dist;
-				registeredCol = true;
-			}else
-				registeredCol = false;
+			registeredCol = RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist);
 		}else
 			registeredCol = false;
 

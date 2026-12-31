@@ -2,8 +2,8 @@
 
 A write through a pointer, or in a function that is called, could change what such a parameter refers to, if it were a field or a global
 variable. If every call in src/ gives it a plain local number of the caller, whose address nobody keeps, it could not; the caller may
-itself have got it so. early.py
-asks this before it says that a value is read too early.
+itself have got it so. The same holds for `const RowsOfPage &page` if every call writes the struct there and then, `{ i, n }`: nobody else
+knows that one, and nobody writes through a const (written_there). early.py asks this before it says that a value is read too early.
 """
 import functools
 import os
@@ -53,6 +53,35 @@ def handed_on(caller, name, var, tip):
         asked.pop()
 
 
+FIELD = r"(?:const\s+)?(?:%s|(?:struct\s+)?\w+(?:\s*\*)+(?:\s*const)?)\s*\w+(?:\s*,\s*\w+)*" % NUMBERS
+
+
+@functools.lru_cache(None)
+def only_values(struct, tip):
+    """Is this struct defined once in src/, of numbers and pointers alone, and does nobody get around a const of it: no pointer to one, no cast, no
+    other name for it, and no address of a reference to one?"""
+    whole = [cppscan.blank(t) for t in texts(struct, tip)]
+    made = [m for t in whole for m in re.findall(r"\bstruct\s+%s\s*(:?[^{;]*)\{([^{}]*)\}([^;]*);" % struct, t)]
+    if len(made) != 1 or made[0][0].strip() or made[0][2].strip() or sum(len(re.findall(r"\b(?:struct|class|union|enum)\s+%s\s*[:{]" % struct, t)) for t in whole) != 1:
+        return False
+    parts = [x.strip() for x in re.sub(r"(?m)^[ \t]*#.*$", "", made[0][1]).split(";")]
+    if parts.pop() or not parts or not all(re.fullmatch(FIELD, x) for x in parts):
+        return False
+    for t in whole:
+        if re.search(r"\b%s\s*(?:const\s*)?\*|\(\s*(?:struct\s+)?%s\s*&\s*\)|<[^<>;]*\b%s\b[^<>;]*>|(?m:^[ \t]*#.*\b%s\b)|\b(?:typedef|using)\b[^;{}]*\b%s\b" % ((struct,) * 5), t):
+            return False
+        for x in set(re.findall(r"\b%s\s*(?:const\s*)?&\s*(\w+)" % struct, t)):
+            if re.search(r"(?<!&)&\s*\(*\s*%s\b" % x, re.sub(r"\b%s\s*(?:const\s*)?&\s*%s\b" % (struct, x), "", t)):
+                return False
+    return True
+
+
+def written_there(kind, given, tip):
+    """Does this call write the struct of a parameter `const S &` as it stands, `{ i, n }`?"""
+    m = re.fullmatch(r"(?:const\s+(?:struct\s+)?(\w+)|(\w+)\s+const)\s*&\s*\w*", kind)
+    return bool(m) and given[:1] == "{" and given[-1:] == "}" and fields.closing(given, 0) == len(given) - 1 and only_values(m.group(1) or m.group(2), tip)
+
+
 asked = []  # the functions whose callers are being looked at
 
 
@@ -72,6 +101,7 @@ def own_local(caller, var, tip):
 def private(name, tip=None):
     """The names of the parameters of the one function of this name that are such a reference"""
     short, found, heads, count, named, calls = name.split("::")[-1], None, 0, None, [], 0
+    structs, written = None, []  # the parameters that are a struct, as every head has them; the arguments of each call
     for text in texts(short, tip):
         seen = cppscan.blank(text)
         if re.search(r"(?m)^[ \t]*#.*\b%s\b" % short, seen):
@@ -94,11 +124,15 @@ def private(name, tip=None):
                 heads += bool(g)
                 named = [(re.findall(r"\w+", x) or [""])[-1] for x in given] if g else named
                 refs = {i for i, x in enumerate(given) if re.fullmatch(r"%s\s*&\s*\w*" % NUMBERS, x)}
+                kinds = {i: x for i, x in enumerate(given) if re.fullmatch(r"(?:const\s+(?:struct\s+)?\w+|\w+\s+const)\s*&\s*\w*", x)}
+                structs = kinds if structs is None else {i: x for i, x in structs.items() if i in kinds}
                 if count not in (None, len(given)) or heads > 1:
                     return frozenset()  # there are two
                 count = len(given)
             else:
                 calls += 1
+                written.append(given)
                 refs = {i for i, x in enumerate(given) if re.fullmatch(r"[A-Za-z_]\w*", x) and given.count(x) == 1 and (own_local(g[0].text, x, tip) or handed_on(g[0].text, g[0].name, x, tip))}
             found = refs if found is None else found & refs
-    return frozenset(named[i] for i in found or ()) if heads == 1 and calls else frozenset()
+    there = {i for i, x in (structs or {}).items() if all(len(g) > i and written_there(x, g[i], tip) for g in written)}
+    return frozenset(named[i] for i in (found or set()) | there) if heads == 1 and calls else frozenset()

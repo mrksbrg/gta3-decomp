@@ -717,6 +717,84 @@ OpenDigitalDriver(void)
 	return true;
 }
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+MeasureTracksOnDisk(char *filepath, const char *rootpath, int32 *streamLength, bool8 &bFileNotFound)
+{
+	S32 tatalms;
+	
+	for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
+	{
+#ifdef PS2_AUDIO_PATHS
+		strcpy(filepath, rootpath);
+		strcat(filepath, PS2StreamedNameTable[i]);
+
+		mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+		if ( !mp3Stream[0] )
+#endif
+		{
+			strcpy(filepath, rootpath);
+			strcat(filepath, StreamedNameTable[i]);
+
+			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+		}
+
+		if ( mp3Stream[0] )
+		{
+			MeasureTrack(&tatalms);
+			
+			streamLength[i] = tatalms;
+		}
+		else
+		{
+			bFileNotFound = TRUE;
+			break;
+		}
+	}
+}
+#endif
+
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+LookForMusicOnDisk(char *filepath, const char *rootpath, int32 *streamLength, bool8 &bFileNotFound)
+{
+	FILE *f;
+
+#ifdef PS2_AUDIO_PATHS
+	f = fopen(PS2StreamedNameTable[0], "rb");
+	if (!f)
+#endif
+
+		f = fopen(StreamedNameTable[0], "rb");
+	
+	if ( f )
+	{
+		fclose(f);
+		
+		MeasureTracksOnDisk(filepath, rootpath, streamLength, bFileNotFound);
+	}
+	else
+		bFileNotFound = TRUE;
+}
+#endif
+
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+UseMusicOnDisk(char *cdRootPath, const char *rootpath, int32 *streamLength, bool8 bFileNotFound)
+{
+	if ( !bFileNotFound )
+	{
+		strcpy(cdRootPath, rootpath);
+		
+		KeepStreamLengths(streamLength);
+		
+		_bUseHDDAudio = TRUE;
+	}
+	else
+		_bUseHDDAudio = FALSE;
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -849,62 +927,9 @@ cSampleManager::Initialise(void)
 		strcpy(_aHDDPath, m_szCDRomRootPath);
 		rootpath[0] = '\0';
 		
-		FILE *f;
-
-#ifdef PS2_AUDIO_PATHS
-		f = fopen(PS2StreamedNameTable[0], "rb");
-		if (!f)
-#endif
-
-			f = fopen(StreamedNameTable[0], "rb");
+		LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
 		
-		if ( f )
-		{
-			fclose(f);
-			
-			for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
-			{
-#ifdef PS2_AUDIO_PATHS
-				strcpy(filepath, rootpath);
-				strcat(filepath, PS2StreamedNameTable[i]);
-
-				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-				if ( !mp3Stream[0] )
-#endif
-				{
-					strcpy(filepath, rootpath);
-					strcat(filepath, StreamedNameTable[i]);
-
-					mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-				}
-
-				if ( mp3Stream[0] )
-				{
-					MeasureTrack(&tatalms);
-					
-					streamLength[i] = tatalms;
-				}
-				else
-				{
-					bFileNotFound = TRUE;
-					break;
-				}
-			}
-								
-		}
-		else
-			bFileNotFound = TRUE;
-		
-		if ( !bFileNotFound )
-		{
-			strcpy(m_szCDRomRootPath, rootpath);
-			
-			KeepStreamLengths(streamLength);
-			
-			_bUseHDDAudio = TRUE;
-		}
-		else
-			_bUseHDDAudio = FALSE;
+		UseMusicOnDisk(m_szCDRomRootPath, rootpath, streamLength, bFileNotFound);
 	}
 #endif
 #ifdef AUDIO_CACHE

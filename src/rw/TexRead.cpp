@@ -397,12 +397,65 @@ WriteTxdDirectory(CDirectory *pDir, int32 slot)
 	return true;
 }
 
+static void
+AddTxdToDirectory(CDirectory *pDir, const char *filename, int32 pos, int32 size)
+{
+	CDirectory::DirectoryInfo dirInfo;
+
+	dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
+	dirInfo.size = size;
+	strncpy(dirInfo.name, filename, sizeof(dirInfo.name));
+	pDir->AddItem(dirInfo);
+}
+
+static bool
+IsTxdInCdImage(int32 slot)
+{
+	return CTxdStore::GetSlot(slot) != nil && CStreaming::IsObjectInCdImage(slot + STREAM_OFFSET_TXD);
+}
+
+static void
+GiveUpTxdImage(int32 i, RwStream *img, uint8 *buf, CDirectory *pDir)
+{
+	DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
+	RwStreamClose(img, nil);
+	delete []buf;
+	delete pDir;
+	CStreaming::RemoveTxd(i);
+#ifdef RW_GL3
+	rw::gl3::needToReadBackTextures = false;
+#endif
+}
+
+static bool
+FinishTxdImage(CDirectory *pDir, int32 i)
+{
+	if (!WriteTxdDirectory(pDir, i))
+		return false;
+
+	WriteVideoCardCapsFile();
+	return true;
+}
+
+static bool
+IsTxdToConvert(int32 i)
+{
+	if (!IsTxdInCdImage(i))
+		return false;
+
+#ifdef FIX_BUGS
+	if(strcmp(CTxdStore::GetTxdName(i), "generic") == 0)
+		return false;
+#endif
+
+	return true;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
 	uint8 *buf = new uint8[CDSTREAM_SECTOR_SIZE];
 	CDirectory *pDir = new CDirectory(TXDSTORESIZE);
-	CDirectory::DirectoryInfo dirInfo;
 
 	CStreaming::FlushRequestList();
 
@@ -437,13 +490,8 @@ CreateTxdImageForVideoCard()
 	for (i = 0; i < TXDSTORESIZE; i++) {
 		ConvertingTexturesScreen(i, TXDSTORESIZE, "CVT_MSG");
 
-		if (!(CTxdStore::GetSlot(i) != nil && CStreaming::IsObjectInCdImage(i + STREAM_OFFSET_TXD)))
+		if (!IsTxdToConvert(i))
 			continue;
-
-#ifdef FIX_BUGS
-		if(strcmp(CTxdStore::GetTxdName(i), "generic") == 0)
-			continue;
-#endif
 
 		LoadTxdNow(i);
 
@@ -455,14 +503,7 @@ CreateTxdImageForVideoCard()
 			int32 pos = STREAMTELL(img);
 
 			if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil) {
-				DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
-				RwStreamClose(img, nil);
-				delete []buf;
-				delete pDir;
-				CStreaming::RemoveTxd(i);
-#ifdef RW_GL3
-				rw::gl3::needToReadBackTextures = false;
-#endif
+				GiveUpTxdImage(i, img, buf, pDir);
 				return false;
 			}
 
@@ -471,10 +512,7 @@ CreateTxdImageForVideoCard()
 
 			PadToSector(size, num, img, buf);
 
-			dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
-			dirInfo.size = size;
-			strncpy(dirInfo.name, filename, sizeof(dirInfo.name));
-			pDir->AddItem(dirInfo);
+			AddTxdToDirectory(pDir, filename, pos, size);
 			CStreaming::RemoveTxd(i);
 		}
 		CStreaming::FlushRequestList();
@@ -493,10 +531,6 @@ CreateTxdImageForVideoCard()
 	rw::gl3::needToReadBackTextures = false;
 #endif
 
-	if (!WriteTxdDirectory(pDir, i))
-		return false;
-
-	WriteVideoCardCapsFile();
-	return true;
+	return FinishTxdImage(pDir, i);
 }
 #endif // GTA_PC

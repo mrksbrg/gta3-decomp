@@ -64,6 +64,21 @@ UpdateNoControllerMessage(CPad *controller, int16 state)
 #endif
 
 #ifdef GTA_PS2
+static int
+PressureOfButton(unsigned short tpad, int button)
+{
+	return ( tpad & button ) ? 255 : 0;
+}
+
+static void
+ReadSticks(CControllerState &NewState, const unsigned char *rdata)
+{
+	NewState.RightStickX	= (short)rdata[4];
+	NewState.RightStickY	= (short)rdata[5];
+	NewState.LeftStickX		= (short)rdata[6];
+	NewState.LeftStickY		= (short)rdata[7];
+}
+
 void
 ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned short paddata, int rterm_id)
 {
@@ -91,8 +106,8 @@ ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned s
 		NewState.Square 		= Min(NewState.Square*4, 255);
 		NewState.Circle			= rdata[13];
 		NewState.Circle 		= Min(NewState.Circle*4, 255);
-		NewState.Start			= ( tpad & SCE_PADstart )  ? 255 : 0;
-		NewState.Select			= ( tpad & SCE_PADselect ) ? 255 : 0;
+		NewState.Start			= PressureOfButton(tpad, SCE_PADstart);
+		NewState.Select			= PressureOfButton(tpad, SCE_PADselect);
 		NewState.LeftShoulder1	= rdata[16];
 		NewState.LeftShoulder1 	= Min(NewState.LeftShoulder1*4, 255);
 		NewState.LeftShoulder2	= rdata[18];
@@ -101,38 +116,32 @@ ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned s
 		NewState.RightShoulder1	= Min(NewState.RightShoulder1*4, 255);
 		NewState.RightShoulder2 = rdata[19];
 		NewState.RightShoulder2	= Min(NewState.RightShoulder2*4, 255);
-		NewState.LeftShock		= ( tpad & SCE_PADi )	   ? 255 : 0;
-		NewState.RightShock		= ( tpad & SCE_PADj )	   ? 255 : 0;
-		NewState.RightStickX	= (short)rdata[4];
-		NewState.RightStickY	= (short)rdata[5];
-		NewState.LeftStickX		= (short)rdata[6];
-		NewState.LeftStickY		= (short)rdata[7];
+		NewState.LeftShock		= PressureOfButton(tpad, SCE_PADi);
+		NewState.RightShock		= PressureOfButton(tpad, SCE_PADj);
+		ReadSticks(NewState, rdata);
 
 		NewState.RightStickX = FIX_AXIS(NewState.RightStickX);
 		NewState.RightStickY = FIX_AXIS(NewState.RightStickY);
 		NewState.LeftStickX	 = FIX_AXIS(NewState.LeftStickX);
 		NewState.LeftStickY	 = FIX_AXIS(NewState.LeftStickY);
 	}else{
-		NewState.DPadUp			= ( tpad & SCE_PADLup )	   ? 255 : 0;
-		NewState.DPadDown		= ( tpad & SCE_PADLdown )  ? 255 : 0;
-		NewState.DPadLeft		= ( tpad & SCE_PADLleft )  ? 255 : 0;
-		NewState.DPadRight		= ( tpad & SCE_PADLright ) ? 255 : 0;
-		NewState.Triangle		= ( tpad & SCE_PADRup )	   ? 255 : 0;
-		NewState.Cross			= ( tpad & SCE_PADRdown )  ? 255 : 0;
-		NewState.Square			= ( tpad & SCE_PADRleft )  ? 255 : 0;
-		NewState.Circle			= ( tpad & SCE_PADRright ) ? 255 : 0;
-		NewState.Start			= ( tpad & SCE_PADstart )  ? 255 : 0;
-		NewState.Select			= ( tpad & SCE_PADselect ) ? 255 : 0;
-		NewState.LeftShoulder1	= ( tpad & SCE_PADL1 )	   ? 255 : 0;
-		NewState.LeftShoulder2	= ( tpad & SCE_PADL2 )	   ? 255 : 0;
-		NewState.RightShoulder1 = ( tpad & SCE_PADR1 )	   ? 255 : 0;
-		NewState.RightShoulder2 = ( tpad & SCE_PADR2 )	   ? 255 : 0;
-		NewState.LeftShock		= ( tpad & SCE_PADi )	   ? 255 : 0;
-		NewState.RightShock		= ( tpad & SCE_PADj )	   ? 255 : 0;
-		NewState.RightStickX	= (short)rdata[4];
-		NewState.RightStickY	= (short)rdata[5];
-		NewState.LeftStickX		= (short)rdata[6];
-		NewState.LeftStickY		= (short)rdata[7];
+		NewState.DPadUp			= PressureOfButton(tpad, SCE_PADLup);
+		NewState.DPadDown		= PressureOfButton(tpad, SCE_PADLdown);
+		NewState.DPadLeft		= PressureOfButton(tpad, SCE_PADLleft);
+		NewState.DPadRight		= PressureOfButton(tpad, SCE_PADLright);
+		NewState.Triangle		= PressureOfButton(tpad, SCE_PADRup);
+		NewState.Cross			= PressureOfButton(tpad, SCE_PADRdown);
+		NewState.Square			= PressureOfButton(tpad, SCE_PADRleft);
+		NewState.Circle			= PressureOfButton(tpad, SCE_PADRright);
+		NewState.Start			= PressureOfButton(tpad, SCE_PADstart);
+		NewState.Select			= PressureOfButton(tpad, SCE_PADselect);
+		NewState.LeftShoulder1	= PressureOfButton(tpad, SCE_PADL1);
+		NewState.LeftShoulder2	= PressureOfButton(tpad, SCE_PADL2);
+		NewState.RightShoulder1 = PressureOfButton(tpad, SCE_PADR1);
+		NewState.RightShoulder2 = PressureOfButton(tpad, SCE_PADR2);
+		NewState.LeftShock		= PressureOfButton(tpad, SCE_PADi);
+		NewState.RightShock		= PressureOfButton(tpad, SCE_PADj);
+		ReadSticks(NewState, rdata);
 
 		NewState.RightStickX = FIX_AXIS(NewState.RightStickX);
 		NewState.RightStickY = FIX_AXIS(NewState.RightStickY);

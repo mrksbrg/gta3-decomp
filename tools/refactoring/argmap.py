@@ -19,7 +19,8 @@ where none gets there. So this file asks the text, in every changed file, also b
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
-What it can't follow is refused. Parameters of one type beside each other are listed: a person reads those once more.
+What it can't follow is refused. Parameters of one type beside each other are listed if the body never reads one of them:
+a person reads those once more.
 """
 
 import collections
@@ -31,6 +32,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import callorder  # noqa: E402
+import callerslocal  # noqa: E402
 import heldcopy  # noqa: E402
 import commandtable  # noqa: E402
 import cppscan  # noqa: E402
@@ -296,6 +298,74 @@ def one_name_each(old, new, others):
     return old, new, others
 
 
+PLAIN_DEFAULT = re.compile(r"-?(?:\d[\w.]*|nil|NULL|true|false)$")
+
+
+def own_defaults(text, short):
+    """(where the brackets of the head open, [(words of the type and name, default)], start and end of each ` = default`) of the function that a text
+    defines once, outside a class, with default values that are plain numbers. None if it has no default value."""
+    seen = cppscan.blank(text)
+    found = [m for m in re.finditer(r"(?m)^(?:[\w*&]+[ \t]+)*[*&]*%s\s*\(" % re.escape(short), seen) if re.match(r"[^;{}]*\)\s*\{", seen[m.end():])]
+    if len(found) != 1:
+        return None
+    first = found[0].end()
+    last = packed.fields.closing(seen, first - 1)
+    out, cuts = [], []
+    for a, b in packed.fields.arguments(seen, first, last):
+        m = re.search(r"\s*=\s*(.*?)\s*$", seen[a:b], re.S)
+        if m and not PLAIN_DEFAULT.match(m.group(1)):
+            return None
+        cuts += [(a + m.start(), b)] if m else []
+        out.append((seen[a:a + m.start() if m else b].split(), m.group(1) if m else ""))
+    return (first, out, cuts) if cuts else None
+
+
+def without_defaults(old, new, others):
+    """Both texts with the default values of a function's own head written into the calls that leave them out. Only a function outside a
+    class that one file defines and no other names, and only if the same last parameters have the same default values before and after."""
+    old, new = dict(old), dict(new)
+    for f in new:
+        a, b = heads(old[f]), heads(new[f])
+        for name in [n for n in b if n in a and "::" not in n and b[n] and a[n] and (a[n] != b[n] or "?" in (a[n][0], b[n][0]))]:
+            both = [own_defaults(t[f].replace("\r\n", "\n"), name) for t in (old, new)]
+            word = re.compile(r"\b%s\b" % re.escape(name))
+            if not all(both) or any(word.search(t) for t in others.values()) or any(word.search(t) for x in (old, new) for g, t in x.items() if g != f):
+                continue
+            tails = []
+            for _, own, _ in both:
+                n = next((i for i, (_, v) in enumerate(own) if v), len(own))
+                if not all(v for _, v in own[n:]):
+                    raise Refused("%s has a parameter without a default value behind one that has it" % name)
+                tails.append(own[n:])
+            if tails[0] != tails[1]:
+                raise Refused("the default values of %s are not the same as before" % name)
+            for t, (first, own, cuts) in zip((old, new), both):
+                t[f] = calls_in_full(t[f].replace("\r\n", "\n"), word, first, own, cuts)
+    return old, new
+
+
+def calls_in_full(text, word, first, own, cuts):
+    """The text with every argument at each call, and without the default values in the head"""
+    seen, changes = cppscan.blank(text), [(a, b, "") for a, b in cuts]
+    least = len([1 for _, v in own if not v])
+    for m in word.finditer(seen):
+        at = re.compile(r"\s*\(").match(seen, m.end())
+        if not at:
+            raise Refused("%s is used without a call" % m.group(0))
+        if at.end() == first:
+            continue
+        last = packed.fields.closing(seen, at.end() - 1)
+        n = len(packed.fields.arguments(seen, at.end(), last))
+        if "#" in seen[at.end():last] or not least <= n <= len(own):
+            raise Refused("a call of %s, which has default values, cannot be read" % m.group(0))
+        changes.append((last, last, "".join(", " + v for _, v in own[n:])))
+    if len({a for a, _, _ in changes}) != len(changes):
+        raise Refused("two calls end at one place")
+    for a, b, new in sorted(changes, reverse=True):
+        text = text[:a] + new + text[b:]
+    return text
+
+
 def without_moved(was, now, names):
     """Both texts without the structs of these names that stand in both, word for word, at another place. They stand under no #if, and
     all lines with a # are on the same side of them as before."""
@@ -433,6 +503,8 @@ def without_cast(v, kind):
 
 
 def is_foreign(t, i, c):
+    if i > 4 and t[i - 2:i] == ["]", "."] and t[i - 4] == "[":  # `aClocks[0].F(...)`
+        return t[i - 5] + "[]" in c.foreign and t[i - 6:i - 5] not in (["."], ["->"], ["::"])
     return i > 1 and t[i - 1] == "." and t[i - 2] in c.foreign and t[i - 3:i - 2] not in (["."], ["->"], ["::"])
 
 
@@ -451,6 +523,25 @@ def foreign(c, texts, effects):
         if kind and kind != c.owner.split("::")[-1] and len(there) == 1 and not any(
                 re.search(again, re.sub(said, "", t)) for t in seen.values() if re.search(r"\b%s\s*\.\s*%s\b" % (x, c.short), t)):
             out[x] = there[0].parameters
+    return {**out, **foreign_elements(c, texts, seen, effects)}
+
+
+def foreign_elements(c, texts, seen, effects):
+    """{`array[]`: parameters} for the calls `array[0].F(...)`, with a number or a plain name between the brackets. Each declaration of that
+    name in all of src/ says that it is an array of that one class. Each file with such a call has it itself, or a header has it as `extern`."""
+    out, call = {}, r"(?<![\w.>:)\]])(\w+)\s*\[\s*\w+\s*\]\s*\.\s*%s\s*\(" % c.short
+    for x in {m.group(1) for t in seen.values() for m in re.finditer(call, t)} if c.owner else ():
+        said = r"(?:\b(?:extern|static)\s+)?\b(?!(?:return|else|case|goto|delete)\b)(\w+)\s+%s\s*\[[^\[\]]*\]\s*;" % x
+        plain = {f: cppscan.blank(t) for f, t in texts.items() if x in t}
+        types = {m.group(1) for t in plain.values() for m in re.finditer(said, t)}
+        kind = types.pop() if len(types) == 1 else ""
+        there = [b for b in effects.bodies.get(c.short, []) if b.owner == kind]
+        shared = any(f.endswith(".h") and re.search(r"\bextern\s+%s\s+%s\s*\[" % (kind, x), t) for f, t in plain.items())
+        again = r"\b(?!(?:return|else|case|goto)\b)\w[\w:<>]*[\s*&]+%s\s*[;=,)({\[]" % x
+        users = [t for f, t in plain.items() if f in seen and any(m.group(1) == x for m in re.finditer(call, t))]
+        if kind and kind != c.owner.split("::")[-1] and len(there) == 1 and all(
+                (shared or re.search(r"(?m)^(?:static\s+)?%s\s+%s\s*\[" % (kind, x), t)) and not re.search(again, re.sub(said, "", t)) for t in users):
+            out[x + "[]"] = there[0].parameters
     return out
 
 
@@ -464,6 +555,28 @@ def is_call_of(t, i, c):
     if before in (".", "->"):
         return None if c.owner else False
     return True if not c.owner else None
+
+
+def classes_around(t):
+    """For each word the class between whose brackets it stands directly, as in a declaration of a member, or \"\""""
+    out, opened, start = [], [], 0
+    for i, x in enumerate(t):
+        out.append(opened[-1] if opened else "")
+        if x == "{":
+            head = [w for w in t[start:i] if not w.startswith("#")]
+            named = head[:1] in (["class"], ["struct"]) and len(head) > 1 and "(" not in head and "=" not in head
+            opened.append(head[1] if named else "")
+        elif x == "}" and opened:
+            opened.pop()
+        if x in ("{", "}", ";") or x.startswith("#"):
+            start = i + 1
+    return out
+
+
+def of_another_class(t, i, c, classes):
+    """Is this the declaration of a function with the same last name in another class? It is no declaration of c, whatever its types are:
+    its words have to stay as they are."""
+    return bool(c.owner and classes[i] and classes[i] != c.owner.split("::")[-1] and t[i + 1:i + 2] == ["("] and t[i - 1] not in ("::", ".", "->"))
 
 
 def rows_of_another(text, c, lines):
@@ -511,7 +624,7 @@ def unpacked(text, functions, known, maps, notes, takers=()):
     w = words(text)
     t, lines = [x for x, _ in w], [n for _, n in w]
     spans = [(g.start, g.end, next((c for c in functions if c.name == g.name), None), g.start + cppscan.blank(g.text).split("{")[0].count("\n")) for g in splits.functions(text)]
-    by = {c.short: c for c in functions}
+    by, classes = {c.short: c for c in functions}, classes_around(t)
 
     def values(i, c, around):
         """The arguments of the call at i, in the order of the new parameters, all structs written out"""
@@ -527,6 +640,10 @@ def unpacked(text, functions, known, maps, notes, takers=()):
         out, i = [], a
         while i < b:
             c = by.get(t[i])
+            if c and of_another_class(t, i, c, classes):
+                out.append(t[i])
+                i += 1
+                continue
             if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False:
                 found = declaration(t, i, c.new, c.name) if not around else None
                 if found:
@@ -626,13 +743,16 @@ def is_copy(c, leaf, kind, order):
     return len(leaf) == 2 and heldcopy.value_type(c.old[order[leaf]][0]) == kind
 
 
-def copies(c, order, rel, notes, effects):
+def copies(c, order, rel, notes, effects, text=""):
     """What may change such an object while the function still reads it, or while the arguments of a call are worked out, or None"""
     mine = {}
     for kind, leaf in c.leaves:
         if is_copy(c, leaf, kind, order):
             mine.setdefault(kind, set()).update((leaf[1], c.old[order[leaf]][1]))
     for kind, names in sorted(mine.items()):
+        whose = [callerslocal.why_not(c.name, n, kind, text, effects) for _, leaf in c.leaves if is_copy(c, leaf, kind, order) for n in [c.old[order[leaf]][1]]] if c.alone else [""]
+        if not any(w is not None for w in whose):
+            continue  # each caller gives a variable of its own that nobody else can write to
         why = heldcopy.why_not(effects, c.short, c.owner.split("::")[-1], kind, rel, readers=names)
         if why:
             return "a %s of %s would be a copy now, and something may change it: %s" % (kind, c.name, why)
@@ -676,8 +796,10 @@ def map_of(c, old, new, known, by, takers=()):
 def old_words(text, functions, maps):
     """The old text as unpacked() writes the new one: a declaration by its types only, and what goes into a struct now without_cast()"""
     t, by, out, i = [w for w, _ in words(text)], {c.short: c for c in functions}, [], 0
+    classes = classes_around(t)
     while i < len(t):
         c = by.get(t[i])
+        c = None if c and of_another_class(t, i, c, classes) else c
         found = declaration(t, i, c.old, c.name) if c and t[i + 1:i + 2] == ["("] else None
         if found:
             out += declared(t, i, c, found[1])
@@ -745,14 +867,16 @@ def left_behind(functions, others, effects):
     return sorted(set(bad)), sorted(set(read))
 
 
-def beside(c):
-    """The parameters of one type that stand beside each other"""
+def beside(c, texts):
+    """The parameters of one type that stand beside each other, if the old function never reads one of them: then only its name says which
+    field it is. For all others the body says it, and every call was put back to its old words with that."""
+    body = "\n".join(cppscan.blank(g.text, True)[cppscan.blank(g.text, True).index("{"):] for t in texts.values() for g in splits.functions(t) if g.name == c.name and "{" in cppscan.blank(g.text, True))
     out, run = [], [c.old[0]]
     for p in c.old[1:] + [("", "")]:
         if p[0] == run[-1][0]:
             run.append(p)
             continue
-        if len(run) > 1:
+        if len(run) > 1 and not all(re.search(r"(?<!\.)(?<!->)\b%s\b" % n, body) for _, n in run):
             out.append("%s: %s are all %s, are they in their places at every call?" % (c.name, ", ".join(n for _, n in run), run[0][0]))
         run = [p]
     return out
@@ -914,6 +1038,7 @@ def compare(old, new, others, effects):
 def compare_one(old, new, others, effects):
     """compare() of the texts as they stand"""
     try:
+        old, new = without_defaults(old, new, others)
         old, new, others = one_name_each(old, new, others)
         everything, known, bare = "\n".join(old.values()), dict(KNOWN), {}
         for f in new:
@@ -964,13 +1089,13 @@ def compare_one(old, new, others, effects):
                 in_order(line, c, given, place, effects, f)
             noted += notes
         for c in functions:
-            why = copies(c, maps[c.name], next(f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))), noted, effects)
+            why = copies(c, maps[c.name], next(f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))), noted, effects, next(was[f] for f in was if any(g.name == c.name for g in splits.functions(was[f]))))
             if why:
                 raise Refused(why)
     except Refused as e:
         return [str(e)], []
     bad, read = left_behind(functions, others, effects)
-    return bad, read + [x for c in functions for x in beside(c)]
+    return bad, read + [x for c in functions for x in beside(c, was)]
 
 
 def check(files, base="HEAD", tip=None):

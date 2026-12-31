@@ -43,16 +43,29 @@ JudgePlayerInCarCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 	}
 }
 
+struct PlainAreaCommand
+{
+	int32 command;
+};
+
+static const PlainAreaCommand aPlainAreaCommands[] = {
+	{ COMMAND_IS_PLAYER_IN_AREA_2D },
+	{ COMMAND_IS_PLAYER_IN_AREA_3D },
+	{ COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D },
+	{ COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D },
+};
+
 void
 JudgePlayerInAreaCommand(int32 command, CPlayerInfo *pPlayerInfo, bool &result)
 {
+	for (const PlainAreaCommand &plain : aPlainAreaCommands) {
+		if (plain.command == command) {
+			result = true;
+			return;
+		}
+	}
+
 	switch (command) {
-	case COMMAND_IS_PLAYER_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_IN_AREA_3D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_2D:
-	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_3D:
-		result = true;
-		break;
 	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_2D:
 	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_3D:
 	case COMMAND_IS_PLAYER_STOPPED_IN_AREA_ON_FOOT_2D:

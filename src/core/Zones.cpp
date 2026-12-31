@@ -143,17 +143,14 @@ CTheZones::Update(void)
 }
 
 void
-CTheZones::CreateZone(char *name, eZoneType type,
-	              float minx, float miny, float minz,
-	              float maxx, float maxy, float maxz,
-	              eLevelName level)
+CTheZones::CreateZone(char *name, eZoneType type, ZoneBox box, eLevelName level)
 {
 	char *p;
 	char tmpname[8];
 
-	if(minx > maxx) SWAPF(minx, maxx);
-	if(miny > maxy) SWAPF(miny, maxy);
-	if(minz > maxz) SWAPF(minz, maxz);
+	if(box.minx > box.maxx) SWAPF(box.minx, box.maxx);
+	if(box.miny > box.maxy) SWAPF(box.miny, box.maxy);
+	if(box.minz > box.maxz) SWAPF(box.minz, box.maxz);
 
 	// make upper case
 	for(p = name; *p; p++) if(islower(*p)) *p = toupper(*p);
@@ -163,12 +160,12 @@ CTheZones::CreateZone(char *name, eZoneType type,
 	tmpname[7] = '\0';
 	strcpy(ZoneArray[TotalNumberOfZones].name, tmpname);
 	ZoneArray[TotalNumberOfZones].type = type;
-	ZoneArray[TotalNumberOfZones].minx = minx;
-	ZoneArray[TotalNumberOfZones].miny = miny;
-	ZoneArray[TotalNumberOfZones].minz = minz;
-	ZoneArray[TotalNumberOfZones].maxx = maxx;
-	ZoneArray[TotalNumberOfZones].maxy = maxy;
-	ZoneArray[TotalNumberOfZones].maxz = maxz;
+	ZoneArray[TotalNumberOfZones].minx = box.minx;
+	ZoneArray[TotalNumberOfZones].miny = box.miny;
+	ZoneArray[TotalNumberOfZones].minz = box.minz;
+	ZoneArray[TotalNumberOfZones].maxx = box.maxx;
+	ZoneArray[TotalNumberOfZones].maxy = box.maxy;
+	ZoneArray[TotalNumberOfZones].maxz = box.maxz;
 	ZoneArray[TotalNumberOfZones].level = level;
 	if(IsNormalZone(type)){
 		ZoneArray[TotalNumberOfZones].zoneinfoDay = TotalNumberOfZoneInfos++;
@@ -178,17 +175,14 @@ CTheZones::CreateZone(char *name, eZoneType type,
 }
 
 void
-CTheZones::CreateMapZone(char *name, eZoneType type,
-	                 float minx, float miny, float minz,
-	                 float maxx, float maxy, float maxz,
-	                 eLevelName level)
+CTheZones::CreateMapZone(char *name, eZoneType type, ZoneBox box, eLevelName level)
 {
 	CZone *zone;
 	char *p;
 
-	if(minx > maxx) SWAPF(minx, maxx);
-	if(miny > maxy) SWAPF(miny, maxy);
-	if(minz > maxz) SWAPF(minz, maxz);
+	if(box.minx > box.maxx) SWAPF(box.minx, box.maxx);
+	if(box.miny > box.maxy) SWAPF(box.miny, box.maxy);
+	if(box.minz > box.maxz) SWAPF(box.minz, box.maxz);
 
 	// make upper case
 	for(p = name; *p; p++) if(islower(*p)) *p = toupper(*p);
@@ -198,12 +192,12 @@ CTheZones::CreateMapZone(char *name, eZoneType type,
 	strncpy(zone->name, name, 7);
 	zone->name[7] = '\0';
 	zone->type = type;
-	zone->minx = minx;
-	zone->miny = miny;
-	zone->minz = minz;
-	zone->maxx = maxx;
-	zone->maxy = maxy;
-	zone->maxz = maxz;
+	zone->minx = box.minx;
+	zone->miny = box.miny;
+	zone->minz = box.minz;
+	zone->maxx = box.maxx;
+	zone->maxy = box.maxy;
+	zone->maxz = box.maxz;
 	zone->level = level;
 }
 
@@ -492,13 +486,7 @@ SetGangThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
 }
 
 void
-CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
-	int16 gang0Num, int16 gang1Num, int16 gang2Num,
-	int16 gang3Num, int16 gang4Num, int16 gang5Num,
-	int16 gang6Num, int16 gang7Num, int16 gang8Num,
-	int16 copNum,
-	int16 car0Num, int16 car1Num, int16 car2Num,
-	int16 car3Num, int16 car4Num, int16 car5Num)
+CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, const CarsOfZone &cars)
 {
 	CZone *zone;
 	CZoneInfo *info;
@@ -507,7 +495,7 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 
 	CheckZoneInfo(info);
 
-	if(carDensity != -1) info->carDensity = carDensity;
+	if(cars.carDensity != -1) info->carDensity = cars.carDensity;
 	int16 oldCar1Num = info->carThreshold[1] - info->carThreshold[0];
 	int16 oldCar2Num = info->carThreshold[2] - info->carThreshold[1];
 	int16 oldCar3Num = info->carThreshold[3] - info->carThreshold[2];
@@ -524,24 +512,24 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 oldGang7Num = info->gangThreshold[7] - info->gangThreshold[6];
 	int16 oldGang8Num = info->gangThreshold[8] - info->gangThreshold[7];
 
-	if(car0Num != -1) info->carThreshold[0] = car0Num;
-	SetCarThreshold(info, 1, car1Num, oldCar1Num);
-	SetCarThreshold(info, 2, car2Num, oldCar2Num);
-	SetCarThreshold(info, 3, car3Num, oldCar3Num);
-	SetCarThreshold(info, 4, car4Num, oldCar4Num);
-	SetCarThreshold(info, 5, car5Num, oldCar5Num);
-	if(copNum != -1) info->copThreshold = info->carThreshold[5] + copNum;
+	if(cars.car0Num != -1) info->carThreshold[0] = cars.car0Num;
+	SetCarThreshold(info, 1, cars.car1Num, oldCar1Num);
+	SetCarThreshold(info, 2, cars.car2Num, oldCar2Num);
+	SetCarThreshold(info, 3, cars.car3Num, oldCar3Num);
+	SetCarThreshold(info, 4, cars.car4Num, oldCar4Num);
+	SetCarThreshold(info, 5, cars.car5Num, oldCar5Num);
+	if(cars.copNum != -1) info->copThreshold = info->carThreshold[5] + cars.copNum;
 	else             info->copThreshold = info->carThreshold[5] + oldCopNum;
-	if(gang0Num != -1) info->gangThreshold[0] = info->copThreshold + gang0Num;
+	if(cars.gang0Num != -1) info->gangThreshold[0] = info->copThreshold + cars.gang0Num;
 	else               info->gangThreshold[0] = info->copThreshold + oldGang0Num;
-	SetGangThreshold(info, 1, gang1Num, oldGang1Num);
-	SetGangThreshold(info, 2, gang2Num, oldGang2Num);
-	SetGangThreshold(info, 3, gang3Num, oldGang3Num);
-	SetGangThreshold(info, 4, gang4Num, oldGang4Num);
-	SetGangThreshold(info, 5, gang5Num, oldGang5Num);
-	SetGangThreshold(info, 6, gang6Num, oldGang6Num);
-	SetGangThreshold(info, 7, gang7Num, oldGang7Num);
-	SetGangThreshold(info, 8, gang8Num, oldGang8Num);
+	SetGangThreshold(info, 1, cars.gang1Num, oldGang1Num);
+	SetGangThreshold(info, 2, cars.gang2Num, oldGang2Num);
+	SetGangThreshold(info, 3, cars.gang3Num, oldGang3Num);
+	SetGangThreshold(info, 4, cars.gang4Num, oldGang4Num);
+	SetGangThreshold(info, 5, cars.gang5Num, oldGang5Num);
+	SetGangThreshold(info, 6, cars.gang6Num, oldGang6Num);
+	SetGangThreshold(info, 7, cars.gang7Num, oldGang7Num);
+	SetGangThreshold(info, 8, cars.gang8Num, oldGang8Num);
 
 	CheckZoneInfo(info);
 }
@@ -553,26 +541,23 @@ SetIfGiven(uint16 &value, int16 newValue)
 }
 
 void
-CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
-	int16 gang0Density, int16 gang1Density, int16 gang2Density, int16 gang3Density,
-	int16 gang4Density, int16 gang5Density, int16 gang6Density, int16 gang7Density,
-	int16 gang8Density, int16 copDensity)
+CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, const PedsOfZone &peds)
 {
 	CZone *zone;
 	CZoneInfo *info;
 	zone = GetZone(zoneid);
 	info = &ZoneInfoArray[day ? zone->zoneinfoDay : zone->zoneinfoNight];
-	SetIfGiven(info->pedDensity, pedDensity);
-	SetIfGiven(info->copDensity, copDensity);
-	SetIfGiven(info->gangDensity[0], gang0Density);
-	SetIfGiven(info->gangDensity[1], gang1Density);
-	SetIfGiven(info->gangDensity[2], gang2Density);
-	SetIfGiven(info->gangDensity[3], gang3Density);
-	SetIfGiven(info->gangDensity[4], gang4Density);
-	SetIfGiven(info->gangDensity[5], gang5Density);
-	SetIfGiven(info->gangDensity[6], gang6Density);
-	SetIfGiven(info->gangDensity[7], gang7Density);
-	SetIfGiven(info->gangDensity[8], gang8Density);
+	SetIfGiven(info->pedDensity, peds.pedDensity);
+	SetIfGiven(info->copDensity, peds.copDensity);
+	SetIfGiven(info->gangDensity[0], peds.gang0Density);
+	SetIfGiven(info->gangDensity[1], peds.gang1Density);
+	SetIfGiven(info->gangDensity[2], peds.gang2Density);
+	SetIfGiven(info->gangDensity[3], peds.gang3Density);
+	SetIfGiven(info->gangDensity[4], peds.gang4Density);
+	SetIfGiven(info->gangDensity[5], peds.gang5Density);
+	SetIfGiven(info->gangDensity[6], peds.gang6Density);
+	SetIfGiven(info->gangDensity[7], peds.gang7Density);
+	SetIfGiven(info->gangDensity[8], peds.gang8Density);
 }
 
 void
