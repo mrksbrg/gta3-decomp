@@ -180,64 +180,25 @@ FindLanguageOfLocale(const char *locale)
 }
 #endif
 
-void InitialiseLanguage()
+static bool
+IsLanguageUsed(short userLCID, short systemLCID, short layout, short language)
 {
-#ifndef _WIN32
-	// Mandatory for Linux(Unix? Posix?) to set lang. to environment lang.
-	setlocale(LC_ALL, "");	
+	return    userLCID   == language
+	       || systemLCID == language
+	       || layout     == language;
+}
 
-	char *systemLang, *keyboardLang;
+static bool
+IsAustralian(short userLCID, short systemLCID, short layout)
+{
+	return    userLCID   == SUBLANG_ENGLISH_AUS
+	       || systemLCID == SUBLANG_ENGLISH_AUS
+	       || layout     == SUBLANG_ENGLISH_AUS;
+}
 
-	systemLang = setlocale (LC_ALL, NULL);
-	keyboardLang = setlocale (LC_CTYPE, NULL);
-	
-	short primUserLCID, primSystemLCID;
-	primUserLCID = primSystemLCID = FindLanguageOfLocale(systemLang);
-
-	short primLayout = !strncmp(keyboardLang, "fr_",3) ? LANG_FRENCH : (!strncmp(keyboardLang, "de_",3) ? LANG_GERMAN : LANG_ENGLISH);
-
-	short subUserLCID, subSystemLCID;
-	subUserLCID = subSystemLCID = !strncmp(systemLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
-	short subLayout = !strncmp(keyboardLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
-
-#else
-	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
-	WORD primSystemLCID = PRIMARYLANGID(GetUserDefaultLCID());
-	WORD primLayout		= PRIMARYLANGID((DWORD)GetKeyboardLayout(0));
-	
-	WORD subUserLCID	= SUBLANGID(GetSystemDefaultLCID());
-	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
-	WORD subLayout		= SUBLANGID((DWORD)GetKeyboardLayout(0));
-#endif
-	if (   primUserLCID	  == LANG_GERMAN
-		|| primSystemLCID == LANG_GERMAN
-		|| primLayout	  == LANG_GERMAN )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::germanGame = true;
-	}
-	
-	if (   primUserLCID	  == LANG_FRENCH
-		|| primSystemLCID == LANG_FRENCH
-		|| primLayout	  == LANG_FRENCH )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::frenchGame = true;
-	}
-	
-	if (   subUserLCID	 == SUBLANG_ENGLISH_AUS
-		|| subSystemLCID == SUBLANG_ENGLISH_AUS
-		|| subLayout	 == SUBLANG_ENGLISH_AUS )
-		CGame::noProstitutes = true;
-
-#ifdef NASTY_GAME
-	CGame::nastyGame = true;
-	CMenuManager::m_PrefsAllowNastyGame = true;
-	CGame::noProstitutes = false;
-#endif
-	
+static void
+ChooseLanguage(short primUserLCID, short primSystemLCID, short subSystemLCID)
+{
 	int32 lang;
 	
 	switch ( primSystemLCID )
@@ -272,6 +233,61 @@ void InitialiseLanguage()
 	CMenuManager::OS_Language = primUserLCID;
 
 	SetPreferredLanguage(lang);
+}
+
+void InitialiseLanguage()
+{
+#ifndef _WIN32
+	// Mandatory for Linux(Unix? Posix?) to set lang. to environment lang.
+	setlocale(LC_ALL, "");	
+
+	char *systemLang, *keyboardLang;
+
+	systemLang = setlocale (LC_ALL, NULL);
+	keyboardLang = setlocale (LC_CTYPE, NULL);
+	
+	short primUserLCID, primSystemLCID;
+	primUserLCID = primSystemLCID = FindLanguageOfLocale(systemLang);
+
+	short primLayout = !strncmp(keyboardLang, "fr_",3) ? LANG_FRENCH : (!strncmp(keyboardLang, "de_",3) ? LANG_GERMAN : LANG_ENGLISH);
+
+	short subUserLCID, subSystemLCID;
+	subUserLCID = subSystemLCID = !strncmp(systemLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
+	short subLayout = !strncmp(keyboardLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
+
+#else
+	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
+	WORD primSystemLCID = PRIMARYLANGID(GetUserDefaultLCID());
+	WORD primLayout		= PRIMARYLANGID((DWORD)GetKeyboardLayout(0));
+	
+	WORD subUserLCID	= SUBLANGID(GetSystemDefaultLCID());
+	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
+	WORD subLayout		= SUBLANGID((DWORD)GetKeyboardLayout(0));
+#endif
+	if ( IsLanguageUsed(primUserLCID, primSystemLCID, primLayout, LANG_GERMAN) )
+	{
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CGame::germanGame = true;
+	}
+	
+	if ( IsLanguageUsed(primUserLCID, primSystemLCID, primLayout, LANG_FRENCH) )
+	{
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CGame::frenchGame = true;
+	}
+	
+	if ( IsAustralian(subUserLCID, subSystemLCID, subLayout) )
+		CGame::noProstitutes = true;
+
+#ifdef NASTY_GAME
+	CGame::nastyGame = true;
+	CMenuManager::m_PrefsAllowNastyGame = true;
+	CGame::noProstitutes = false;
+#endif
+	
+	ChooseLanguage(primUserLCID, primSystemLCID, subSystemLCID);
 
 #ifndef _WIN32
 	// TODO this is needed for strcasecmp to work correctly across all languages, but can these cause other problems??

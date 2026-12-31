@@ -142,6 +142,14 @@ StartModelViewer(void)
 #endif
 }
 #endif
+#ifdef PS2_MENU
+static bool
+IsFrenchOrGermanGame(void)
+{
+	return CGame::frenchGame || CGame::germanGame;
+}
+#endif
+
 static void
 InitialiseGameOnce(void)
 {
@@ -149,7 +157,7 @@ InitialiseGameOnce(void)
 
 #ifdef PS2_MENU
 	extern char version_name[64];
-	if ( CGame::frenchGame || CGame::germanGame )
+	if ( IsFrenchOrGermanGame() )
 		LoadingScreen(NULL, version_name, "loadsc24");
 	else
 		LoadingScreen(NULL, version_name, "loadsc0");

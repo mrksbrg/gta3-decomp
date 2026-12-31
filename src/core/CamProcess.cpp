@@ -206,6 +206,28 @@ ProcessModeOfTable(CCam *cam, const CVector &CameraTarget, float TargetOrientati
 }
 
 static void
+ProcessModeWithoutTarget(CCam *cam)
+{
+	switch(cam->Mode){
+	case CCam::MODE_PED_DEAD_BABY:
+		cam->ProcessPedsDeadBaby();
+		break;
+//	case CCam::MODE_PILLOWS_PAPS:
+//	case CCam::MODE_LOOK_AT_CARS:
+	case CCam::MODE_ARRESTCAM_ONE:
+		cam->ProcessArrestCamOne();
+		break;
+	case CCam::MODE_ARRESTCAM_TWO:
+		cam->ProcessArrestCamTwo();
+		break;
+	default:
+		cam->Source = CVector(0.0f, 0.0f, 0.0f);
+		cam->Front = CVector(0.0f, 1.0f, 0.0f);
+		cam->Up = CVector(0.0f, 0.0f, 1.0f);
+	}
+}
+
+static void
 ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
 {
 	if(ProcessModeOfTable(cam, CameraTarget, TargetOrientation, TargetSpeedVar))
@@ -228,21 +250,9 @@ ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientati
 #endif
 			cam->Process_BehindBoat(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
 		break;
-	case CCam::MODE_PED_DEAD_BABY:
-		cam->ProcessPedsDeadBaby();
-		break;
-//	case CCam::MODE_PILLOWS_PAPS:
-//	case CCam::MODE_LOOK_AT_CARS:
-	case CCam::MODE_ARRESTCAM_ONE:
-		cam->ProcessArrestCamOne();
-		break;
-	case CCam::MODE_ARRESTCAM_TWO:
-		cam->ProcessArrestCamTwo();
-		break;
 	default:
-		cam->Source = CVector(0.0f, 0.0f, 0.0f);
-		cam->Front = CVector(0.0f, 1.0f, 0.0f);
-		cam->Up = CVector(0.0f, 0.0f, 1.0f);
+		ProcessModeWithoutTarget(cam);
+		break;
 	}
 }
 

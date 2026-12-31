@@ -12,16 +12,16 @@
 #include "maths.h"
 
 // ---------- CDigitalClock ----------
-void CDigitalClock::Init(CVector position, float sizeX, float sizeY, uint8 red, uint8 green, uint8 blue, float drawDistance, float scale)
+void CDigitalClock::Init(CVector position, const CClockLook &look)
 {
 	m_bVisible      = false;
 	m_Position      = position;
-	m_Size.x        = sizeX;
-	m_Size.y        = sizeY;
+	m_Size.x        = look.sizeX;
+	m_Size.y        = look.sizeY;
 	m_Size.z        = 0.0f;
-	m_uRed          = red;
-	m_uGreen        = green;
-	m_uBlue         = blue;
-	m_fDrawDistance = drawDistance;
-	m_fScale        = scale;
+	m_uRed          = look.red;
+	m_uGreen        = look.green;
+	m_uBlue         = look.blue;
+	m_fDrawDistance = look.drawDistance;
+	m_fScale        = look.scale;
 }

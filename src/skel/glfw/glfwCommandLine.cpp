@@ -95,6 +95,15 @@ IsEndOfArgument(const RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
 }
 
 static void
+FollowQuotes(RwChar c, RwBool &inString)
+{
+	if( c == '"' )
+	{
+		inString = !inString;
+	}
+}
+
+static void
 CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 {
 	RwBool inArg, inString;
@@ -105,10 +114,7 @@ CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 
 	for(i=0; i<=len; i++)
 	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
+		FollowQuotes(cmdLine[i], inString);
 
 		if( IsEndOfArgument(cmdLine, i, len, inString) )
 		{
@@ -137,10 +143,7 @@ StoreArguments(const RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
 
 	for(i=0; i<=len; i++)
 	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
+		FollowQuotes(cmdLine[i], inString);
 
 		if( IsEndOfArgument(cmdLine, i, len, inString) )
 		{

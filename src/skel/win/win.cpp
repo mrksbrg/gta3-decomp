@@ -464,6 +464,34 @@ FindMemorySizes(void)
 #endif
 }
 
+#ifdef PS2_MENU
+static void
+SetLanguageOfSystem(void)
+{
+	WORD lang	= PRIMARYLANGID(GetSystemDefaultLCID());
+	if ( lang  == LANG_ITALIAN )
+		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_ITALIAN;
+	else if ( lang  == LANG_SPANISH )
+		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_SPANISH;
+	else if ( lang  == LANG_GERMAN )
+	{
+		CGame::germanGame = true;
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_GERMAN;
+	}
+	else if ( lang  == LANG_FRENCH )
+	{
+		CGame::frenchGame = true;
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_FRENCH;
+	}
+	else
+		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_AMERICAN;
+}
+#endif
+
 RwBool
 psInitialize(void)
 {
@@ -489,27 +517,7 @@ psInitialize(void)
 	CGame::nastyGame = true;
 	CMenuManager::m_PrefsAllowNastyGame = true;
 	
-	WORD lang	= PRIMARYLANGID(GetSystemDefaultLCID());
-	if ( lang  == LANG_ITALIAN )
-		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_ITALIAN;
-	else if ( lang  == LANG_SPANISH )
-		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_SPANISH;
-	else if ( lang  == LANG_GERMAN )
-	{
-		CGame::germanGame = true;
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_GERMAN;
-	}
-	else if ( lang  == LANG_FRENCH )
-	{
-		CGame::frenchGame = true;
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_FRENCH;
-	}
-	else
-		CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_AMERICAN;
+	SetLanguageOfSystem();
 	
 	FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
 	
@@ -641,28 +649,27 @@ IsEndOfArg(RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
 	return (cmdLine[i] <= ' ' && !inString) || i == len;
 }
 
-static RwChar **
-CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+static void
+TurnAtQuote(RwChar *cmdLine, RwInt32 i, RwBool &inString)
 {
-	RwInt32 numArgs = 0;
+	if( cmdLine[i] == '"' )
+	{
+		inString = !inString;
+	}
+}
+
+static void
+CountArgs(RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
+{
 	RwBool inArg, inString;
-	RwInt32 i, len;
-	RwChar *res, *str, **aptr;
+	RwInt32 i;
 
-	len = (int)strlen(cmdLine);
-
-	/* 
-	 * Count the number of arguments...
-	 */
 	inString = FALSE;
 	inArg = FALSE;
 
 	for(i=0; i<=len; i++)
 	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
+		TurnAtQuote(cmdLine, i, inString);
 
 		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
@@ -678,28 +685,20 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inArg = TRUE;
 		}
 	}
+}
 
-	/* 
-	 * Allocate memory for result...
-	 */
-	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
-	str = res + sizeof(RwChar *) * numArgs;
-	aptr = (RwChar **)res;
+static void
+FindArgs(RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
+{
+	RwBool inArg, inString;
+	RwInt32 i;
 
-	strcpy(str, cmdLine);
-
-	/*
-	 * Walk through cmdLine again this time setting pointer to each arg...
-	 */
 	inArg = FALSE;
 	inString = FALSE;
 
 	for(i=0; i<=len; i++)
 	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
+		TurnAtQuote(cmdLine, i, inString);
 
 		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
@@ -717,6 +716,35 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			*aptr++ = &str[i];
 		}
 	}
+}
+
+static RwChar **
+CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+{
+	RwInt32 numArgs = 0;
+	RwInt32 len;
+	RwChar *res, *str, **aptr;
+
+	len = (int)strlen(cmdLine);
+
+	/* 
+	 * Count the number of arguments...
+	 */
+	CountArgs(cmdLine, len, numArgs);
+
+	/* 
+	 * Allocate memory for result...
+	 */
+	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
+	str = res + sizeof(RwChar *) * numArgs;
+	aptr = (RwChar **)res;
+
+	strcpy(str, cmdLine);
+
+	/*
+	 * Walk through cmdLine again this time setting pointer to each arg...
+	 */
+	FindArgs(cmdLine, len, str, aptr);
 
 	*argCount = numArgs;
 
@@ -860,14 +888,22 @@ ReadSettingsFiles(void)
 #endif
 }
 
+#ifdef PS2_MENU
+static bool
+IsCardWithoutDirectory(int32 r)
+{
+	return r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
+		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE;
+}
+#endif
+
 // only with the menu of the PS2
 static void
 ShowMemoryCardMenus(void)
 {
 #ifdef PS2_MENU
 	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
-	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
-		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
+	if ( IsCardWithoutDirectory(r) )
 	{
 		LoadingScreen(nil, nil, "loadsc0");
 		

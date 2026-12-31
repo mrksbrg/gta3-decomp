@@ -120,6 +120,39 @@ static const tKeyState aKeyStates[] = {
 	{ rsAPPS, &CPad::TempKeyState.APPS },
 };
 
+struct tFunctionKey
+{
+	RwInt32 key;
+};
+
+static const tFunctionKey aFunctionKeys[] = {
+	{ rsF1 },
+	{ rsF2 },
+	{ rsF3 },
+	{ rsF4 },
+	{ rsF5 },
+	{ rsF6 },
+	{ rsF7 },
+	{ rsF8 },
+	{ rsF9 },
+	{ rsF10 },
+	{ rsF11 },
+	{ rsF12 },
+};
+
+static bool
+SetFunctionKey(RwInt32 c, int16 value)
+{
+	for (const tFunctionKey &function : aFunctionKeys) {
+		if (function.key == c) {
+			CPad::TempKeyState.F[c - rsF1] = value;
+			return true;
+		}
+	}
+
+	return false;
+}
+
 static bool
 SetNamedKey(RwInt32 c, int16 value)
 {
@@ -130,30 +163,7 @@ SetNamedKey(RwInt32 c, int16 value)
 		}
 	}
 
-	switch (c)
-	{
-	case rsF1:
-	case rsF2:
-	case rsF3:
-	case rsF4:
-	case rsF5:
-	case rsF6:
-	case rsF7:
-	case rsF8:
-	case rsF9:
-	case rsF10:
-	case rsF11:
-	case rsF12:
-		{
-			CPad::TempKeyState.F[c - rsF1] = value;
-			break;
-		}
-
-	default:
-		return false;
-	}
-
-	return true;
+	return SetFunctionKey(c, value);
 }
 
 static RsEventStatus 
