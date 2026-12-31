@@ -62,7 +62,7 @@ ShowCheckedArea(uintptr id, const CheckedCarArea &area, const float &infZ, const
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (area.b3D)
-		CTheScripts::DrawDebugCube(area.infX, area.infY, infZ, area.supX, area.supY, supZ);
+		CTheScripts::DrawDebugCube({ area.infX, area.infY, infZ, area.supX, area.supY, supZ });
 	else
 		CTheScripts::DrawDebugSquare(area.infX, area.infY, area.supX, area.supY);
 }
