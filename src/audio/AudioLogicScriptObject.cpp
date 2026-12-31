@@ -72,6 +72,23 @@ SetFireSample(cAudioManager *audio, CEntity *entity, uint8 i)
 }
 
 void
+cAudioManager::QueueFireSample(uint8 i, uint8 Vol)
+{
+	m_sQueueSample.m_nCounter = i;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	m_sQueueSample.m_nFramesToPlay = 10;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nLoopCount = 0;
+	m_sQueueSample.m_bStatic = FALSE;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+}
+
+void
 cAudioManager::ProcessFires(int32 id)
 {
 	CEntity *entity;
@@ -94,18 +111,7 @@ cAudioManager::ProcessFires(int32 id)
 		if (!(m_sQueueSample.m_nVolume > 0))
 			continue;
 
-		m_sQueueSample.m_nCounter = i;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		m_sQueueSample.m_nFramesToPlay = 10;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nLoopCount = 0;
-		m_sQueueSample.m_bStatic = FALSE;
-		SET_EMITTING_VOLUME(Vol);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
+		QueueFireSample(i, Vol);
 	}
 }
 
