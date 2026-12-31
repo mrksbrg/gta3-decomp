@@ -1,5 +1,41 @@
 # Results of the checks of lane lap1
 
+**27 FILES BELOW 10 GO FROM LANE LAP1 TO LANE MAC** (2026-12-31 08:10, in the commit that brings this line). `backlog.csv` says so; take `docs/refactoring/backlog.csv` from `campaign/win-01` first, or `step.py` refuses the files.
+
+| file | score | what stopped it |
+|---|---:|---|
+| `core/GameTidy.cpp` | 9.84 | `TidyUpNextModelInfos` was refused: a helper with several returns. **Waits for a repair by lane win.** |
+| `core/GameTidyModels.cpp` | 8.84 | four forms of `MoveAtomicMemory` and `MoveColModelMemory` tried; none was accepted with a gain. Nobody tried them since the newer rules (left-out code, moved returns). |
+| `core/main.cpp` | 9.68 | Recipe A for `DoRWStuffStartOfFrame` would give 10. It has calls in `Frontend_PS2.cpp` and `mainPS2.cpp` (lane win's): you may change those two calls in the same step. So far the check has refused Recipe A for calls in `Frontend_PS2.cpp`; send the refusal if it does again. |
+| `core/mainEvents.cpp` | 9.15 | Recipe E for `Idle` 9.23; `DoFade` once and `Idle` three times refused. |
+| `core/mainMemory.cpp` | 9.55 | **A finished draft, not yet a step:** the lines from `Total:` to in front of `Pools:` in `PrintMemoryUsage` become `y = PrintHeapUsage(y);`, the helper `static float PrintHeapUsage(float y)` stands under `#ifdef USE_CUSTOM_ALLOCATOR`; Recipe E with `--trial left-out`, 10. |
+| `core/WorldFind.cpp` | 9.68 | long argument lists. The test driver calls some functions: look at the calls in `src/extras/Harness*` first. |
+| `core/WorldFindColliding.cpp` | 9.68 | two lists with 11 and 7 arguments. No attempt known. |
+| `core/WorldFindInCube.cpp` | 9.68 | as `WorldFind.cpp`: the test driver first. |
+| `core/WorldFindInCubeSectors.cpp` | 9.68 | 10 only with all four steps of Recipe A; the one for the angled box is refused, as it copies a CVector. |
+| `core/WorldGround.cpp` | 9.09 | Recipe M for the three `ProcessVerticalLine` calls: no gain. |
+| `core/WorldLineOfSightClear.cpp` | 8.99 | V with two E and a G 8.95; both directions moved out 8.67; one direction 9.24, but that is half a pair. |
+| `core/WorldLineOfSightClearSectors.cpp` | 9.24 | complex and bumpy `GetIsLineOfSightSectorClear`, 9 arguments. No attempt known. |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | two lists with 12 and 7 arguments. No attempt known. |
+| `core/WorldTestSphere.cpp` | 8.66 | E for one sector 8.29, G 8.31; D for the five kinds is refused by `logic.py`, as the caller tests `foundE` once more. |
+| `core/WorldVerticalLine.cpp` | 9.68 | long argument lists: the test driver first. |
+| `renderer/Clouds.cpp` | 9.68 | in `RenderMoon` and `RenderRainbowStripe`, `szx`, `szy` and `screenpos` could be locals of the helpers; with `RenderBackground` maybe 10. No recipe drops a parameter yet. |
+| `renderer/Coronas.cpp` | 9.68 | the two `RegisterCorona` with 14 arguments. No attempt at the lists known; their calls stand in files of all lanes. |
+| `renderer/EntityLights.cpp` | 9.68 | only Primitive Obsession is left. The calls of CShadows functions stay as they are. |
+| `renderer/PointLights.cpp` | 9.38 | `AddLight` 9 and `RenderFogNearLight` 5 arguments. No attempt at the lists known. |
+| `renderer/SpecialFXLights.cpp` | 8.66 | six steps to 9.00, undone; `b`, `g`, `r` may be read unset. |
+| `renderer/Sprite.cpp` | 9.09 | **START HERE.** Ten functions with 5 to 16 arguments. Not tried with Recipe A since it takes colours and references. |
+| `renderer/Sprite2d.cpp` | 9.38 | **START HERE, TOO.** Eight functions with 5 to 11 arguments. The check accepts `DrawRectXLU` with a struct of its four colours (tried on a draft), and Recipe A for `DrawRect`. |
+| `renderer/Sprite2dVertices.cpp` | 9.68 | four `SetVertices` with 6 to 14 arguments; the check accepted Recipe A on a draft. |
+| `rw/NodeName.cpp` | 9.68 | no idea: the graphics library fixes the argument lists. |
+| `rw/TexRead.cpp` | 9.53 | E with `--trial return` failed: `STREAMTELL` uses a local variable of the function. |
+| `rw/TxdStore.cpp` | 9.68 | no idea. |
+| `rw/VisibilityVehicles.cpp` | 9.09 | six twins, of which each calls another function: the draft of Recipe CC may fit. It waits for the owner. |
+
+**Counted:** of these 27 files, 9 have a list of arguments that nobody has tried with today's Recipe A, or a draft that the check accepts (`Sprite`, `Sprite2d`, `Sprite2dVertices`, `WorldFindColliding`, `WorldLineOfSightSectors`, `WorldLineOfSightClearSectors`, `Coronas`, `PointLights`, `mainMemory`); 5 have a small way or one that must be looked at first (`WorldFind`, `WorldFindInCube`, `WorldVerticalLine`, `main`, `mainEvents`); 1 waits for a repair of a tool (`GameTidy`); 1 for a recipe on the owner's list (`VisibilityVehicles`); 11 were tried without success or have no known way.
+
+`WorldLineOfSight.cpp` and `ParticleMgr.cpp` and `.h` stay with lane lap1. The other files of `src/modelinfo`, `src/rw`, `World*`, `Sprite*`, `SpecialFX*`, `Skidmarks`, `Rubbish`, `Timecycle` and the lent core and control files are at 10, or no build here compiles them. Calls of CShadows functions stay as they are, and a changed signature that `src/extras/Harness*` calls needs both forms in the driver first: ask lane win.
+
 **`LookForInterestingNodes` IN `PedInterests.cpp` IS READ** (2026-12-31 07:38, in the commit that brings this line). `effect` and `objMat` are in `checked-variables.csv` for the version of bb2b5a47e; take that file from `campaign/win-01`. The row also covers a next version if `logic.py` finds that it does the same as the one before. `src/core/mainPS2.cpp` has a row of its own in `backlog.csv` now: it is lane win's, please leave it alone. All steps of `campaign/lap1-13` up to 328b5eb9d (the `src/` tree a39c697af) are read and go into round 88. The eight steps in `ini.h` (a4648a84a to 70c92b4ff) have evidence of their own: a differential test, 60,000 random files read, changed and written by the header before and the one after, half of them pretty, every written file, return value and reread structure the same. They stay on the list of steps that nothing proves, as no rule covers such a test.
 
 **ONE REPAIR, FOR EVERY LANE** (2026-12-31 07:33, in the commit that brings this line). Take `tools/` from `campaign/win-01`. `members.py` now counts the values of an enum that stands in a private or protected part of a class as private members, so a helper that only uses such values, as the `case` labels in `LoadParticleLine` (`ParticleMgr.cpp`), may be a member function (Recipe E, point 2). Before, it was told to be a static function, which can't see those names. An enum in a public part or outside the class changes nothing. All 1,086 tool tests pass.
