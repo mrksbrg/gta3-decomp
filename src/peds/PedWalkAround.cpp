@@ -322,6 +322,32 @@ HeadPastBackSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 }
 
 static bool
+HeadPastRight(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (!IsGoingToBackOfVan(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan)) {
+		if (IsAtItsRightDoor(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan))
+			return true;
+		if (IsWayAround(ped, way.angleToFaceObjCenter, 4, 3)) {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
+			localPosToHead.x = way.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMin.y;
+		} else {
+			ped->m_fRotationDest = way.dirToSet;
+			localPosToHead.x = way.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMax.y;
+		}
+	} else {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
+		localPosToHead.x = way.adjustedColMax.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
+	}
+	return false;
+}
+
+static bool
 HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 {
 	if (Abs(way.angleDiffBtwObjCenterAndForward) < way.objTopRightHeading) {
@@ -330,26 +356,8 @@ HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 	} else {
 		if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
 			if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
-				if (!IsGoingToBackOfVan(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan)) {
-					if (IsAtItsRightDoor(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan))
-						return true;
-					if (IsWayAround(ped, way.angleToFaceObjCenter, 4, 3)) {
-						ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
-						localPosToHead.x = way.adjustedColMax.x;
-						localPosToHead.z = 0.0f;
-						localPosToHead.y = way.adjustedColMin.y;
-					} else {
-						ped->m_fRotationDest = way.dirToSet;
-						localPosToHead.x = way.adjustedColMax.x;
-						localPosToHead.z = 0.0f;
-						localPosToHead.y = way.adjustedColMax.y;
-					}
-				} else {
-					ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
-					localPosToHead.x = way.adjustedColMax.x;
-					localPosToHead.z = 0.0f;
-					localPosToHead.y = way.adjustedColMin.y;
-				}
+				if (HeadPastRight(ped, way, localPosToHead))
+					return true;
 			} else if (IsGoingToBackOfVan(ped, way.goingToEnterCar, way.goingToEnterCarAndItsVan)) {
 				ped->m_fRotationDest = CGeneral::LimitRadianAngle(PI + way.dirToSet);
 				localPosToHead.x = way.adjustedColMin.x;
