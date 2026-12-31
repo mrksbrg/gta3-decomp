@@ -557,4 +557,4 @@ mac-555,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 01:20,55
 mac-556,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-31 01:26,c7fd90d0d6,9.68,3,2026-12-31 01:29,d009e66314,10.0,kept
 mac-557,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:40,c9482d4991,8.12,0,2026-12-31 01:41,9cf7b46083,8.12,undone
 mac-558,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:41,563cf3e35d,8.28,0,2026-12-31 01:41,4f81aabe6f,8.28,undone
-mac-559,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:42,855ed73f66,8.12,,,,,open
+mac-559,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:42,855ed73f66,8.12,1,2026-12-31 01:43,0e01daf8af,8.14,kept
