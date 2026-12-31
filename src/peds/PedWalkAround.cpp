@@ -511,6 +511,24 @@ IsStuckAtCorner(CPed *ped, bool currentRouteIsClear, const CVector &posToHead, c
 			!CWorld::GetIsLineOfSightClear(ped->GetPosition() + ped->GetForward(), nextPosToHead,
 			true, true, true, true, true, true, false));
 }
+
+// The corner of an object that a ped goes to, and from where it goes back
+struct CornerOfWay
+{
+	CVector cornerToGo;
+	int iWouldPreferGoingBack; // 1:left 2:right
+	bool goingToEnterCar;
+};
+
+static void
+TryBottomRight(CPed *ped, const CVector &corner, CornerOfWay &way)
+{
+	if (way.iWouldPreferGoingBack == 2)
+		ped->m_walkAroundType = 4;
+	else if (corner.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+		GoToBottomRight(ped, corner, way.goingToEnterCar, way.cornerToGo);
+	}
+}
 #endif
 
 static void
@@ -679,9 +697,9 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			collidingThingChanged = false;
 		} else {		
 #else
-			CVector cornerToGo = CVector(10.0f, 10.0f, 10.0f);
+			CVector farAway = CVector(10.0f, 10.0f, 10.0f);
 			m_walkAroundType = 0;
-			int iWouldPreferGoingBack = 0; // 1:left 2:right
+			CornerOfWay way = { farAway, 0, goingToEnterCar };
 #endif
 			float adjustedCheckInterval = 0.7f * checkIntervalInDist;
 			CVector posToCheck;
@@ -696,14 +714,14 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
 				CVector tl = obj->GetMatrix() * CVector(adjustedColMin.x, adjustedColMax.y, 0.0f) - GetPosition();
-				if (goingToEnterCar && IsLeftDoor(m_vehDoor)) {
-					cornerToGo = tl;
+				if (way.goingToEnterCar && IsLeftDoor(m_vehDoor)) {
+					way.cornerToGo = tl;
 					m_walkAroundType = 1;
 
 					if (m_vehDoor == CAR_DOOR_LR)
-						iWouldPreferGoingBack = 1;
+						way.iWouldPreferGoingBack = 1;
 				} else if(CanWeSeeTheCorner(tl, GetForward())){
-					cornerToGo = tl;
+					way.cornerToGo = tl;
 					ChooseTurnAtCorner(this, tl, 0, 1);
 				}
 			}
@@ -719,15 +737,15 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
 				CVector tr = obj->GetMatrix() * CVector(adjustedColMax.x, adjustedColMax.y, 0.0f) - GetPosition();
-				if (tr.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					if (goingToEnterCar && IsRightDoor(m_vehDoor)) {
-						cornerToGo = tr;
+				if (tr.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+					if (way.goingToEnterCar && IsRightDoor(m_vehDoor)) {
+						way.cornerToGo = tr;
 						m_walkAroundType = 2;
 
 						if (m_vehDoor == CAR_DOOR_RR)
-							iWouldPreferGoingBack = 2;
+							way.iWouldPreferGoingBack = 2;
 					} else if (CanWeSeeTheCorner(tr, GetForward())) {
-						cornerToGo = tr;
+						way.cornerToGo = tr;
 						ChooseTurnAtCorner(this, tr, 2, 3);
 					}
 				}
@@ -744,11 +762,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
 				CVector br = obj->GetMatrix() * CVector(adjustedColMax.x, adjustedColMin.y, 0.0f) - GetPosition();
-				if (iWouldPreferGoingBack == 2)
-					m_walkAroundType = 4;
-				else if (br.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					GoToBottomRight(this, br, goingToEnterCar, cornerToGo);
-				}
+				TryBottomRight(this, br, way);
 			}
 #endif
 
@@ -762,10 +776,10 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
 				CVector bl = obj->GetMatrix() * CVector(adjustedColMin.x, adjustedColMin.y, 0.0f) - GetPosition();
-				if (iWouldPreferGoingBack == 1)
+				if (way.iWouldPreferGoingBack == 1)
 					m_walkAroundType = 7;
-				else if (bl.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					GoToBottomLeft(this, bl, goingToEnterCar, cornerToGo);
+				else if (bl.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+					GoToBottomLeft(this, bl, way.goingToEnterCar, way.cornerToGo);
 				}
 			}
 #else
