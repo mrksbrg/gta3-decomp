@@ -160,7 +160,7 @@ int8 CRunningScript::IsPointObscuredByAMissionEntity()
 	SwapIfReversed(infY, supY);
 	SwapIfReversed(infZ, supZ);
 	int16 total;
-	CWorld::FindMissionEntitiesIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil, true, true, true);
+	CWorld::FindMissionEntitiesIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), { &total, 2, nil }, { true, true, true });
 	UpdateCompareFlag(total > 0);
 	return 0;
 }
