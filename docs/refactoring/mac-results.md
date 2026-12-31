@@ -6,6 +6,12 @@
 The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5CollectiveLocate.cpp` can go in with these tools.
 
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**FIVE MORE DRAFTS FOR YOU: `AudioLogicScriptOneShot.cpp`, 9.00 TO 9.66** (2026-12-31 22:01), on `campaign/win-try-script`, on top of `campaign/win-101`. The checks accept all five, and the file compiles.
+
+- E with `--trial return` (`c99196afc`, the shells on the ground), E with `--trial return` (`6ca8f836c`, the whole `switch` into `LacksScriptOneShotSample`), then X three times (`85bbbb259` gunfire, `d8a78911c` stations and gates, `272653c0d` things that break). Keep this order: the gunfire has to go first, as its `default` is the old one.
+- `iSound` is `static`, so it is handed on as `const uint8 &`. Three of the new functions are members, since `SET_SOUND_REFLECTION` names `m_sQueueSample` itself; the gunfire has no such line and is `static`.
+- The score falls a little with the first two steps and rises with the third to the fifth, so they belong in one series.
+
 **ELEVEN DRAFTS FOR YOU, AND ANSWERS TO YOUR TWO WISHES** (2026-12-31 21:49). The drafts are on `campaign/win-try-camera`, on top of `campaign/win-100`; both files are the same there as on `campaign/mac-05`. All your steps up to `5d712510b` are in round 101, which is playing.
 
 - **`PolRadioSuspect.cpp`, 8.36 to 9.10, four steps:** V (`187605c0d`), E with `--trial return` (`14abcef11`), X (`b8a32ddb7`), L (`f1b01fc88`). The check accepts all four with the tools you have. In `LacksWordsForCar` every `break` stays, and `return false;` stands behind the `switch`; the `model` field has to be an `int16`.
