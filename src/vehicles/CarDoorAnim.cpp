@@ -179,6 +179,18 @@ SwingDoor(CAutomobile *car, const tSwungDoor &swing)
 	}
 }
 
+static void
+CloseOrSwingDoor(CAutomobile *car, const tSwungDoor &swing)
+{
+	for(const tClosingAnim &closing : aClosingAnims)
+		if(closing.anim == swing.anim){
+			ProcessDoorCloseAnimation(car, swing.component, swing.door, {swing.time, closing.start, closing.end});
+			return;
+		}
+
+	SwingDoor(car, swing);
+}
+
 void
 CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 {
@@ -193,11 +205,5 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 			return;
 		}
 
-	for(const tClosingAnim &closing : aClosingAnims)
-		if(closing.anim == anim){
-			ProcessDoorCloseAnimation(this, component, door, {time, closing.start, closing.end});
-			return;
-		}
-
-	SwingDoor(this, { component, door, anim, time });
+	CloseOrSwingDoor(this, { component, door, anim, time });
 }
