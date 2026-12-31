@@ -2641,3 +2641,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,SetIntervalOfChecks,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,X,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendOptionActions.cpp: CMenuManager::DoActionOfOption differs
 2026-12-31,,X,CMenuManager::DoActionOfOption,src/core/Frontend.h src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendOptionActions.cpp: CMenuManager::DoActionOfOption differs; CMenuManager::DoActionOfOption is gone
+2026-12-31,,X,CMenuManager::DoActionOfOption,src/core/FrontendOptionActions.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendOptionActions.cpp: CMenuManager::DoActionOfOption differs

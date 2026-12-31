@@ -527,6 +527,28 @@ CMenuManager::ShowPageOfOption(int option)
 	return false;
 }
 
+static bool
+OpenOrLeavePage(CMenuManager *menu, int option, bool &goBack)
+{
+	switch (option) {
+		case MENUACTION_POPULATESLOTS_CHANGEMENU:
+			PcSaveHelper.PopulateSlotInfo();
+			menu->OpenTargetPage(goBack);
+			break;
+		case MENUACTION_CHANGEMENU:
+		{
+			menu->OpenTargetPage(goBack);
+			break;
+		}
+		case MENUACTION_RESUME:
+			goBack = true;
+			break;
+		default:
+			return menu->ShowPageOfOption(option);
+	}
+	return false;
+}
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
@@ -550,20 +572,8 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 		case MENUACTION_RADIO:
 			assumeIncrease = true;
 			break;
-		case MENUACTION_POPULATESLOTS_CHANGEMENU:
-			PcSaveHelper.PopulateSlotInfo();
-			OpenTargetPage(goBack);
-			break;
-		case MENUACTION_CHANGEMENU:
-		{
-			OpenTargetPage(goBack);
-			break;
-		}
 		case MENUACTION_MEMCARDSAVECONFIRM:
 			return true;
-		case MENUACTION_RESUME:
-			goBack = true;
-			break;
 		case MENUACTION_SPEAKERCONF:
 			assumeIncrease = true;
 			break;
@@ -571,7 +581,7 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			assumeIncrease = true;
 			break;
 		default:
-			return ShowPageOfOption(option);
+			return OpenOrLeavePage(this, option, goBack);
 	}
 	return false;
 }
