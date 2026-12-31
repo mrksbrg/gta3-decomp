@@ -554,6 +554,58 @@ class Arguments(unittest.TestCase):
         self.refused(NEW.replace("bool on)", "bool on = Is())"), "", old=OLD.replace("bool on)", "bool on = Is())"))  # with a plain value it can: the next tests
 
 
+class NoName(unittest.TestCase):
+    """A parameter without a name in the definition, and another class whose own function has the same last name"""
+    H = "struct Tri\n{\n\tuint16 a, b, c;\n\tvoid Set(const Vec *v, int a, int b, int c, uint8 surf);\n};\n\nstruct Plane\n{\n\tvoid Set(const Pos &p, const Pos &q);\n" \
+        "\tvoid Set(const Vec *v, Tri &tri) { Set(v[tri.a].Get(), v[tri.b].Get()); }\n};\n"
+    C = "void\nTri::Set(const Vec *, int a, int b, int c, uint8 surf)\n{\n\tthis->a = a;\n\tthis->b = b;\n\tthis->c = c;\n\tKeep(surf);\n}\n"
+    U = "void\nLoad(Tri *tris, int *from, int *more)\n{\n\ttris[0].Set(gVecs, from[0], from[1], from[2], 7);\n}\n"
+    S = "struct Corners\n{\n\tint a;\n\tint b;\n\tint c;\n};\n\n"
+
+    def go(self, *swaps, old=()):
+        was = {"src/t.h": self.H, "src/t.cpp": self.C, "src/u.cpp": self.U}
+        now = {"src/t.h": self.S + self.H.replace("int a, int b, int c", "const Corners &corners"),
+               "src/t.cpp": self.C.replace("int a, int b, int c", "const Corners &corners").replace("= a;", "= corners.a;").replace("= b;", "= corners.b;").replace("= c;", "= corners.c;"),
+               "src/u.cpp": self.U.replace("from[0], from[1], from[2]", "{ from[0], from[1], from[2] }")}
+        for side, changes in ((was, old), (now, swaps)):
+            for a, b in changes:
+                self.assertTrue(any(a in t for t in side.values()), a)
+                for f in side:
+                    side[f] = side[f].replace(a, b)
+        return argmap.compare(was, now, {}, callorder.effects_of(was))[0]
+
+    def test_a_right_step(self):
+        self.assertEqual([], self.go())
+
+    def test_two_without_a_name(self):
+        both = (("Vec *, ", "Vec *, const Vec *, "), ("Vec *v, int", "Vec *v, const Vec *w, int"), ("Vec *v, const Corners", "Vec *v, const Vec *w, const Corners"), ("Set(gVecs,", "Set(gVecs, gOther,"))
+        old, new = [x for x in both if "Corners" not in x[0]], [x for x in both if "int" not in x[0]]
+        self.assertEqual([], self.go(*new, old=old))
+        self.assertTrue(self.go(*new, ("gVecs, gOther", "gOther, gVecs"), old=old))
+
+    def test_planted(self):
+        for a, b in (("{ from[0], from[1]", "{ from[1], from[0]"), ("= corners.a;", "= corners.b;"), ("Set(gVecs,", "Set(gOther,"), ("Set(gVecs,", "Set(nil,"), ("}, 7)", "}, 8)"),
+                     ("Set(gVecs, { from[0], from[1], from[2] }", "Set({ from[0], from[1], from[2] }, gVecs"), ("(const Vec *, const Corners &corners", "(const Corners &corners, const Vec *"),
+                     ("(const Vec *, ", "(const Pos *, "), ("(const Vec *, ", "("), ("Set(const Vec *, ", "Set(const Vec *v, "),
+                     ("Set(v[tri.a].Get(), v[tri.b].Get())", "Set(v[tri.b].Get(), v[tri.a].Get())"), ("const Pos &p, const Pos &q", "const Pos &q, const Pos &p")):
+            with self.subTest(a + " -> " + b):
+                self.assertTrue(self.go((a, b)))
+
+    def test_the_bare_call_is_the_changed_function(self):
+        """In a body of the class itself, or of one that declares no such function, two swapped values are still refused"""
+        for h in ("struct Tri\n{\n", "struct Other\n{\n"):
+            call = h + "\tvoid Again(int *n) { Set(gVecs, n[0], n[1], n[2], 7); }\n"
+            old = [("struct Tri\n{\n", call if "Tri" in h else call + "};\nstruct Tri\n{\n")]
+            new = [(x, y.replace("n[0], n[1], n[2]", "{ n[0], n[1], n[2] }")) for x, y in old]
+            self.assertTrue(self.go(*[(x, y.replace("n[0], n[1]", "n[1], n[0]")) for x, y in new], old=old))
+
+    def test_a_member_that_only_uses_the_name(self):
+        """`int n = Set(...)` in a class declares no function Set there"""
+        classes = argmap.classes_around([w for w, _ in argmap.words("struct A { int n = Set(1); void F() { Set(2); } }; struct B { void Set(int); void F() { Set(3); A::Set(4); b.Set(5); } };")], ("Set",))
+        t = [w for w, _ in argmap.words("struct A { int n = Set(1); void F() { Set(2); } }; struct B { void Set(int); void F() { Set(3); A::Set(4); b.Set(5); } };")]
+        self.assertEqual(["A", "", "B", "B", "", ""], [classes[i] for i, x in enumerate(t) if x == "Set"])
+
+
 class Addresses(unittest.TestCase):
     """early.py: what a value depends on that something can change before its use"""
 

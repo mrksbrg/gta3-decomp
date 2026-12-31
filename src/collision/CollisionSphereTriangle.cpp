@@ -79,6 +79,39 @@ FindClosestEdge(const SidesOfTriangle &sides, const CColSphere &sphere, CVector 
 	else if(!sides.insideBC) dist = CCollision::DistToLine(sides.vb, sides.vc, &sphere.center, p);
 	else assert(0);
 }
+
+// A sphere and the plane of a triangle
+struct SphereAndPlane
+{
+	const CColSphere *sphere;
+	const CVector *normal;
+	float planedist;
+};
+
+static void
+FindClosestPoint(const SidesOfTriangle &sides, const SphereAndPlane &plane, CVector &p, float &dist)
+{
+	int testcase = sides.insideAB + sides.insideAC + sides.insideBC;
+	switch(testcase){
+	case 1:
+		// closest to a vertex
+		FindClosestCorner(sides, p);
+		dist = (plane.sphere->center - p).Magnitude();
+		break;
+	case 2:
+		// closest to an edge
+		// looks like original game as DistToLine manually inlined
+		FindClosestEdge(sides, *plane.sphere, p, dist);
+		break;
+	case 3:
+		// center is in triangle
+		dist = Abs(plane.planedist);
+		p = plane.sphere->center - *plane.normal*plane.planedist;
+		break;
+	default:
+		assert(0);
+	}
+}
 #endif
 
 bool
@@ -130,28 +163,9 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	int insideAC = CrossProduct2D(c, s) >= 0.0f;
 	int insideBC = CrossProduct2D(s-b, c-b) >= 0.0f;
 
-	int testcase = insideAB + insideAC + insideBC;
 	float dist = 0.0f;
 	CVector p;
-	switch(testcase){
-	case 1:
-		// closest to a vertex
-		FindClosestCorner({ &va, &vb, &vc, insideAB, insideAC, insideBC }, p);
-		dist = (sphere.center - p).Magnitude();
-		break;
-	case 2:
-		// closest to an edge
-		// looks like original game as DistToLine manually inlined
-		FindClosestEdge({ &va, &vb, &vc, insideAB, insideAC, insideBC }, sphere, p, dist);
-		break;
-	case 3:
-		// center is in triangle
-		dist = Abs(planedist);
-		p = sphere.center - normal*planedist;
-		break;
-	default:
-		assert(0);
-	}
+	FindClosestPoint({ &va, &vb, &vc, insideAB, insideAC, insideBC }, { &sphere, &normal, planedist }, p, dist);
 
 	if(dist >= sphere.radius || dist*dist >= mindistsq)
 		return false;
