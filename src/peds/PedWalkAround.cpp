@@ -529,16 +529,6 @@ TryBottomRight(CPed *ped, const CVector &corner, CornerOfWay &way)
 		GoToBottomRight(ped, corner, way.goingToEnterCar, way.cornerToGo);
 	}
 }
-
-static void
-TryBottomLeft(CPed *ped, const CVector &corner, CornerOfWay &way)
-{
-	if (way.iWouldPreferGoingBack == 1)
-		ped->m_walkAroundType = 7;
-	else if (corner.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
-		GoToBottomLeft(ped, corner, way.goingToEnterCar, way.cornerToGo);
-	}
-}
 #endif
 
 static void
@@ -786,7 +776,11 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
 				CVector bl = obj->GetMatrix() * CVector(adjustedColMin.x, adjustedColMin.y, 0.0f) - GetPosition();
-				TryBottomLeft(this, bl, way);
+				if (way.iWouldPreferGoingBack == 1)
+					m_walkAroundType = 7;
+				else if (bl.Magnitude2D() < way.cornerToGo.Magnitude2D()) {
+					GoToBottomLeft(this, bl, way.goingToEnterCar, way.cornerToGo);
+				}
 			}
 #else
 		}
