@@ -371,6 +371,19 @@ void CWeather::ForceWeatherNow(int16 weather)
 	ForcedWeatherType = weather;
 }
 
+// Splashes around the place where the rain meets the ground
+static void
+AddSplashes(const CVector &np, const CColPoint &point, int num_splashes, const RwRGBA &colour)
+{
+	for (int j = 0; j < num_splashes; j++)
+		CParticle::AddParticle((CGeneral::GetRandomTrueFalse() ? PARTICLE_RAIN_SPLASH : PARTICLE_RAIN_SPLASHUP),
+			CVector(
+				np.x + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
+				np.y + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
+				point.point.z + 0.1f),
+			CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour);
+}
+
 void CWeather::ReleaseWeather()
 {
 	ForcedWeatherType = -1;
@@ -499,13 +512,7 @@ void CWeather::AddRain()
 		CEntity* entity;
 		CVector np = fp + CVector(CGeneral::GetRandomNumberInRange(-SPLASH_CHECK_RADIUS, SPLASH_CHECK_RADIUS), CGeneral::GetRandomNumberInRange(-SPLASH_CHECK_RADIUS, SPLASH_CHECK_RADIUS), 0.0f);
 		if (CWorld::ProcessVerticalLine(np + CVector(0.0f, 0.0f, 40.0f), -40.0f, point, entity, true, false, false, false, true, false, nil)) {
-			for (int j = 0; j < num_splashes; j++)
-				CParticle::AddParticle((CGeneral::GetRandomTrueFalse() ? PARTICLE_RAIN_SPLASH : PARTICLE_RAIN_SPLASHUP),
-					CVector(
-						np.x + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
-						np.y + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
-						point.point.z + 0.1f),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour);
+			AddSplashes(np, point, num_splashes, colour);
 		}
 	}
 }
