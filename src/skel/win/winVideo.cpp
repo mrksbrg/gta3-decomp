@@ -475,6 +475,17 @@ KeepChosenVideoMode(const RwVideoMode &vm)
 }
 #endif
 
+#ifndef IMPROVED_VIDEOMODE
+static bool
+IsNotDefaultVideoMode(const RwVideoMode &vm, int w, int h, int d)
+{
+	return defaultFullscreenRes && vm.width != w
+		|| vm.height != h
+		|| vm.depth != d
+		|| !(vm.flags & rwVIDEOMODEEXCLUSIVE);
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -515,10 +526,7 @@ psSelectDevice()
 			while ( !modeFound && GcurSelVM < RwEngineGetNumVideoModes() )
 			{
 				RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-				if ( defaultFullscreenRes	&& vm.width	 != w 
-											|| vm.height != h
-											|| vm.depth	 != d
-											|| !(vm.flags & rwVIDEOMODEEXCLUSIVE) )
+				if ( IsNotDefaultVideoMode(vm, w, h, d) )
 					++GcurSelVM;
 				else
 					modeFound = TRUE;
