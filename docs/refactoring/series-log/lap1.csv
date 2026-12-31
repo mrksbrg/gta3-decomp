@@ -355,3 +355,4 @@ lap1-349,src/rw/TexRead.cpp,function CreateTxdImageForVideoCard,2026-12-31 02:54
 lap1-350,src/core/Timer.cpp,function CTimer::Update,2026-12-31 02:57,02bb3482e6,9.24,4,2026-12-31 02:59,269d1daea8,9.53,kept
 lap1-351,src/fakerw/fake.cpp,function RwStreamOpen,2026-12-31 03:01,4e764abb55,9.38,0,2026-12-31 03:04,e161ce112b,9.38,undone
 lap1-352,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:04,4e083c4834,5.39,9,2026-12-31 03:13,e309a1ea55,5.64,kept
+lap1-353,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:13,0ba3340513,5.64,,,,,open
