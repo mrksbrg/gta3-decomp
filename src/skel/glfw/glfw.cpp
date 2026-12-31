@@ -828,6 +828,23 @@ StoreChosenVideoMode(const RwVideoMode &vm)
 }
 #endif
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+UseScreenOfDesktopIfUnset(void)
+{
+	if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
+	   FrontEndMenuManager.m_nPrefsHeight == 0 ||
+	   FrontEndMenuManager.m_nPrefsDepth == 0){
+		// Defaults if nothing specified
+		const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+		FrontEndMenuManager.m_nPrefsWidth = mode->width;
+		FrontEndMenuManager.m_nPrefsHeight = mode->height;
+		FrontEndMenuManager.m_nPrefsDepth = 32;
+		FrontEndMenuManager.m_nPrefsWindowed = 0;
+	}
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -884,16 +901,7 @@ psSelectDevice()
 #else
 	if ( !useDefault )
 	{
-		if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
-		   FrontEndMenuManager.m_nPrefsHeight == 0 ||
-		   FrontEndMenuManager.m_nPrefsDepth == 0){
-			// Defaults if nothing specified
-			const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
-			FrontEndMenuManager.m_nPrefsWidth = mode->width;
-			FrontEndMenuManager.m_nPrefsHeight = mode->height;
-			FrontEndMenuManager.m_nPrefsDepth = 32;
-			FrontEndMenuManager.m_nPrefsWindowed = 0;
-		}
+		UseScreenOfDesktopIfUnset();
 
 		// Find the videomode that best fits what we got from the settings file
 		RwInt32 bestFsMode = -1;
