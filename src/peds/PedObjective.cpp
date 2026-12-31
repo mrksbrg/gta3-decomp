@@ -59,10 +59,16 @@ StaysInVehicle(CPed *ped)
 	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
 }
 
+static bool
+IsTimeToDieInCar(CPed *ped)
+{
+	return CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer && ped->InVehicle() && StaysInVehicle(ped);
+}
+
 static void
 DieInCarInTime(CPed *ped)
 {
-	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer && ped->InVehicle() && StaysInVehicle(ped))
+	if (IsTimeToDieInCar(ped))
 		DieInCar(ped);
 }
 #endif
