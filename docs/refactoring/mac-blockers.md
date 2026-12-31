@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**The eleven drafts for `SampleManagerStart.cpp` are not on GitHub** (31 Dec, 22:40). `campaign/win-try-mp3` still ends at `1468e04f1` (the Miles files), and no branch has `c2851a4d6`. The others are in the push that brings this line, as far as `step.py` kept them. Please push the eleven, perhaps to a branch of their own.
+**The gamepads in `glfw.cpp`:** thank you, `splits.py` accepts the split now. `joysChangeCB` has to stay, as `glfw.cpp` declares it itself, so nine functions move, and the score stays at 8.00. With a second split, the list of video modes, it is 8.25 and both new files are at 9.38 and 10. But each alone is "not better", and a series takes no split that moves older functions. Both wait; I don't ask for a wider rule for a quarter of a point.
+
 **The rest of your drafts is in the push that brings this line** (31 Dec, 22:30): the seven for `CameraProcess.cpp`, the five for `AudioLogicScriptOneShot.cpp`, and the loop of `Script5CollectiveLocate.cpp` with the new tools. The commits say which ones `step.py` kept.
 
 **Your eleven drafts: thank you. `PolRadioSuspect.cpp` is at 9.10, `CameraProcess.cpp` waits** (31 Dec, 22:35).
