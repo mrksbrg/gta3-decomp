@@ -847,3 +847,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,GoBackInMenu,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,E,SelectOption,src/core/FrontendPs2Buttons.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,W,FindShadowOfTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:29 is outside functions and no plain declaration: #include ""ValueTable.h"""
+2026-12-31,,W,DrawActiveTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:216 is outside functions and no plain declaration: static const ValueRow<int32, float> PlacesOfTabs[] = {"
