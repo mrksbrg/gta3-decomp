@@ -244,6 +244,12 @@ RestartGame(void)
 	FrontEndMenuManager.m_bWantToRestart = false;
 }
 
+static bool
+IsDemoOver(void)
+{
+	return CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing();
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -292,7 +298,7 @@ void TheGame(void)
 
 			DMAudio.Service();
 
-			if (CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing())
+			if (IsDemoOver())
 			{
 				WANT_TO_LOAD = false;
 				FrontEndMenuManager.m_bWantToRestart = true;
