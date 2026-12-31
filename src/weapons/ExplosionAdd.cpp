@@ -259,6 +259,39 @@ struct ExplosionSetting
 };
 
 void
+CExplosion::ExplodeHeliOrDevice(CExplosion &explosion, const CVector &pos, const ExplosionSetting &setting)
+{
+	switch (setting.type)
+	{
+	case EXPLOSION_HELI:
+		SetStrength(explosion, 6.0f, 300.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
+		AddHeliExplosionParticles(pos, setting.color);
+		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
+		break;
+	case EXPLOSION_MINE:
+		SetStrength(explosion, 10.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportExplosion(pos);
+		break;
+	case EXPLOSION_BARREL:
+		SetStrength(explosion, 7.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		AddBarrelExplosionParticles(pos, setting.colorMedium);
+		ReportExplosion(pos);
+		break;
+	case EXPLOSION_TANK_GRENADE:
+		SetStrength(explosion, 10.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportExplosion(pos);
+		break;
+	case EXPLOSION_HELI_BOMB:
+		SetStrength(explosion, 8.0f, 50.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
+		ReportExplosion(pos);
+		break;
+	default:
+		break;
+	}
+}
+
+void
 CExplosion::ExplodeByType(CExplosion &explosion, const CVector &pos, const ExplosionSetting &setting, bool &bDontExplode)
 {
 	switch (setting.type)
@@ -287,28 +320,8 @@ CExplosion::ExplodeByType(CExplosion &explosion, const CVector &pos, const Explo
 
 		BurnCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat, setting.color);
 		break;
-	case EXPLOSION_HELI:
-		SetStrength(explosion, 6.0f, 300.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
-		AddHeliExplosionParticles(pos, setting.color);
-		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
-		break;
-	case EXPLOSION_MINE:
-		SetStrength(explosion, 10.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportExplosion(pos);
-		break;
-	case EXPLOSION_BARREL:
-		SetStrength(explosion, 7.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		AddBarrelExplosionParticles(pos, setting.colorMedium);
-		ReportExplosion(pos);
-		break;
-	case EXPLOSION_TANK_GRENADE:
-		SetStrength(explosion, 10.0f, 150.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportExplosion(pos);
-		break;
-	case EXPLOSION_HELI_BOMB:
-		SetStrength(explosion, 8.0f, 50.0f, setting.lifetime + CTimer::GetTimeInMilliseconds() + 750);
-		ReportExplosion(pos);
+	default:
+		ExplodeHeliOrDevice(explosion, pos, setting);
 		break;
 	}
 }
