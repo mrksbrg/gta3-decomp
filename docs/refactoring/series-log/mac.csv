@@ -563,4 +563,4 @@ mac-561,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 01:46,f54db71f37,
 mac-562,src/skel/glfw/glfw.cpp,smell Bumpy Road Ahead,2026-12-31 01:47,4191f82a2c,4.5,7,2026-12-31 01:51,f51227d456,4.76,kept
 mac-563,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:51,aa3b13e68d,4.76,2,2026-12-31 01:52,10e5f934be,4.78,kept
 mac-564,src/skel/glfw/glfw.cpp,smell Complex Conditional,2026-12-31 01:53,cd95ebe29f,4.78,3,2026-12-31 01:54,41a33c00f1,5.35,kept
-mac-565,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:55,29bc554dc7,5.35,,,,,open
+mac-565,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:55,29bc554dc7,5.35,5,2026-12-31 01:58,c535fd33a0,5.53,kept
