@@ -35,6 +35,25 @@ HurtBodyInPlaster(CObject *object, float &amount, bool &bBodyCastDamageEffect)
 	}
 }
 
+static void
+ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
+	const RwRGBA color = { 96, 48, 0, 255 };
+	for (int32 i = 0; i < 25; i++) {
+		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
+		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		++nFrameGen;
+		int32 currentFrame = nFrameGen & 3;
+		float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
+		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom) , color.blue, color.alpha };
+		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
+		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
+	}
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -74,20 +93,7 @@ CObject::ObjectDamage(float amount)
 		HideAndFreeze(this);
 		SetMoveSpeed(0.0f, 0.0f, 0.0f);
 		SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		const RwRGBA color = { 96, 48, 0, 255 };
-		for (int32 i = 0; i < 25; i++) {
-			float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-			float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
-			++nFrameGen;
-			int32 currentFrame = nFrameGen & 3;
-			float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
-			RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom) , color.blue, color.alpha };
-			float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-			int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-			CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
-		}
+		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
 		break;
 	}
