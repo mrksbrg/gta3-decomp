@@ -48,6 +48,18 @@ SetVolumeIfAudible(int32 nChannel, uint8 nFade, uint8 nVolume)
 	}
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+UpdateVolume3D(cSampleManager *manager, int32 nChannel, const uint8 &nFade, const uint8 &nVolume)
+{
+	if ( !opened_samples[nChannel] )
+		return;
+	if ( !manager->GetChannelUsedFlag(nChannel) )
+		return;
+	SetVolumeIfAudible3D(nChannel, nFade, nVolume);
+}
+#endif
+
 void
 cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
 {
@@ -59,11 +71,7 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 #ifdef EXTERNAL_3D_SOUND
 		if ( i < MAXCHANNELS )
 		{
-			if ( !opened_samples[i] )
-				continue;
-			if ( !GetChannelUsedFlag(i) )
-				continue;
-			SetVolumeIfAudible3D(i, m_nEffectsFadeVolume, m_nEffectsVolume);
+			UpdateVolume3D(this, i, m_nEffectsFadeVolume, m_nEffectsVolume);
 
 		}
 		else
