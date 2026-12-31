@@ -233,6 +233,16 @@ DrawActiveTab(CMenuManager *menu)
 	menu->m_sprites[FE2_TABACTIVE].Draw(CRect_SZ(menu->m_position.x+X(posX), menu->m_position.y+Y(407.0f)/*YF(465.0f)*/, X(128.0f), Y(32.0f)), CRGBA(255, 255, 255, menu->m_someAlpha));
 }
 
+static const ValueRow<int32, const char *> TitlesOfPages[] = {
+	{ PAGE_STATS, "FEP_STA" },
+	{ PAGE_LOAD, "FEP_SAV" },
+	{ PAGE_BRIEFS, "FEP_BRI" },
+	{ PAGE_CONTROLS, "FEP_CON" },
+	{ PAGE_AUDIO, "FEP_AUD" },
+	{ PAGE_DISPLAY, "FEP_DIS" },
+	{ PAGE_LANGUAGE, "FEP_LAN" },
+};
+
 void
 DrawPageTitle(CMenuManager *menu)
 {
@@ -252,16 +262,7 @@ DrawPageTitle(CMenuManager *menu)
 	CFont::SetBackGroundOnlyTextOn();
 	CFont::SetWrapx(FR(40.0f)); // 600.0f
 	const char *key = nil;
-	switch(menu->m_currentPage)
-	{
-	case PAGE_STATS:    key = "FEP_STA"; break;
-	case PAGE_LOAD:     key = "FEP_SAV"; break;
-	case PAGE_BRIEFS:   key = "FEP_BRI"; break;
-	case PAGE_CONTROLS: key = "FEP_CON"; break;
-	case PAGE_AUDIO:    key = "FEP_AUD"; break;
-	case PAGE_DISPLAY:  key = "FEP_DIS"; break;
-	case PAGE_LANGUAGE: key = "FEP_LAN"; break;
-	}
+	key = FindValue<int32, const char *>(TitlesOfPages, menu->m_currentPage, key);
 	CFont::SetScale(X(PANEL_TEXT_SIZE_X*PANEL_TEXT_X_SCALES[menu->m_currentPage]), Y(PANEL_TEXT_SIZE_Y));
 	CFont::SetColor(fontCol1);
 	CFont::PrintString(posX, posY, TheText.Get(key));
