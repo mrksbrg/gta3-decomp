@@ -91,6 +91,14 @@ RestoreSoundSettings(CMenuManager *menu)
 }
 
 static void
+StartWaitingForKey(CMenuManager *menu)
+{
+	menu->m_bWaitingForNewKeyBind = true;
+	menu->m_bStartWaitingForKeyBind = true;
+	pControlEdit = &menu->m_KeyPressedCode;
+}
+
+static void
 PutOnChosenSkin(CMenuManager *menu)
 {
 	strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
@@ -108,9 +116,7 @@ PickInListScreen(CMenuManager *menu, bool &goBack)
 			break;
 		case HOVEROPTION_LIST:
 			if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-				menu->m_bWaitingForNewKeyBind = true;
-				menu->m_bStartWaitingForKeyBind = true;
-				pControlEdit = &menu->m_KeyPressedCode;
+				StartWaitingForKey(menu);
 			}
 			if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
 				PutOnChosenSkin(menu);
@@ -155,9 +161,7 @@ WaitForNewKey(CMenuManager *menu)
 {
 	menu->m_CurrCntrlAction = menu->GetStartOptionsCntrlConfigScreens() + menu->m_nCurrOption;
 	menu->m_bKeyIsOK = true;
-	menu->m_bWaitingForNewKeyBind = true;
-	menu->m_bStartWaitingForKeyBind = true;
-	pControlEdit = &menu->m_KeyPressedCode;
+	StartWaitingForKey(menu);
 }
 
 static void
