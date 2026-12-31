@@ -2011,6 +2011,21 @@ IsGameRunning(void)
 }
 #endif
 
+static void
+StopGameForRestart(void)
+{
+	CPad::ResetCheats();
+	CPad::StopPadsShaking();
+	
+	DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+	
+#ifdef PS2_MENU
+	CGame::ShutDownForRestart();
+#endif
+	
+	CTimer::Stop();
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2211,16 +2226,7 @@ main(int argc, char *argv[])
 			break;
 #endif
 		
-		CPad::ResetCheats();
-		CPad::StopPadsShaking();
-		
-		DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
-		
-#ifdef PS2_MENU
-		CGame::ShutDownForRestart();
-#endif
-		
-		CTimer::Stop();
+		StopGameForRestart();
 		
 #ifdef PS2_MENU
 		if (IsRestartWanted())
