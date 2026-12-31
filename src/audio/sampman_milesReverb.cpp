@@ -27,6 +27,15 @@ extern float _fEffectsLevel;
 #endif
 
 #ifdef EXTERNAL_3D_SOUND
+static void
+FindRatioWithoutWidth(float normz, float &fRatio)
+{
+	if ( normz == 0.0f )
+		fRatio = 0.3f;
+	else
+		fRatio = 0.5f;
+}
+
 static float
 GetReverbRatio(float normx, float normy, float normz)
 {
@@ -36,10 +45,7 @@ GetReverbRatio(float normx, float normy, float normz)
 	{
 		if ( normx == 0.0f )
 		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = 0.5f;
+			FindRatioWithoutWidth(normz, fRatio);
 		}
 		else
 		{
@@ -48,10 +54,7 @@ GetReverbRatio(float normx, float normy, float normz)
 	}
 	else if ( normx == 0.0f )
 	{
-		if ( normz == 0.0f )
-			fRatio = 0.3f;
-		else
-			fRatio = 0.5f;
+		FindRatioWithoutWidth(normz, fRatio);
 	}
 	else if ( normz == 0.0f )
 		fRatio = 0.3f;
