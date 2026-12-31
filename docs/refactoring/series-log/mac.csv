@@ -579,4 +579,4 @@ mac-577,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:09,1a
 mac-578,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:19,f7229c07b8,6.54,2,2026-12-31 05:21,c643be1b1f,6.67,kept
 mac-579,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:22,85c5dfdbbe,6.67,1,2026-12-31 05:23,6ec112d0b9,6.68,kept
 mac-580,src/skel/glfw/glfwCommandLine.cpp,smell Complex Conditional,2026-12-31 05:23,b15844042d,8.81,1,2026-12-31 05:25,b176777859,9.68,kept
-mac-581,src/skel/glfw/glfw.cpp,"smell Deep, Nested Complexity",2026-12-31 05:25,e175de8a3d,7.52,,,,,open
+mac-581,src/skel/glfw/glfw.cpp,"smell Deep, Nested Complexity",2026-12-31 05:25,e175de8a3d,7.52,1,2026-12-31 05:26,48d644836d,8.0,kept
