@@ -438,6 +438,18 @@ Second(const char *name)
         for path, new, was in ((f, plain, old), (f, old, old), (f, under, ""), ("src/skel/win/win.cpp", under, old), ("src/skel/glfw/glfw.h", under, old)):
             self.assertEqual(ask(path, new, was), "", (path, new[:20]))
 
+    def test_a_function_in_if_0_needs_the_rule(self):
+        old = "void\nF(int a)\n{\n#if 0\n\tif(a > 1 && a < 9)\n\t\tOne();\n#endif\n}\n"
+        new = "#if 0\nstatic bool\nG(int a)\n{\n\treturn a > 1 && a < 9;\n}\n#endif\n\n" + old.replace("a > 1 && a < 9", "G(a)")
+        ask = lambda now, was=old: wrapped.needs_the_rule(["src/control/a.cpp"], lambda x: (was, now))  # noqa: E731
+        self.assertEqual(ask(new), "src/control/a.cpp")
+        self.assertEqual(ask(old), "")
+        self.assertEqual(ask(new.replace("#if 0", "#ifdef B"), old.replace("#if 0", "#ifdef B")), "")  # a build may have it
+        self.assertEqual(ask(new.replace("#if 0", "#ifndef B"), old.replace("#if 0", "#ifndef B")), "")
+        self.assertTrue(wrapped.under_zero("#if 0\n#ifdef B\n", 2))
+        self.assertFalse(wrapped.under_zero("#if 0\n#else\n#ifdef B\n", 3))
+        self.assertFalse(wrapped.under_zero("#if 0\n#endif\n#ifdef B\n", 3))
+
     def test_only_in_the_trial(self):
         self.assertTrue(self.why())
         with asks("declaration"):
