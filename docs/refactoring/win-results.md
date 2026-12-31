@@ -1,5 +1,10 @@
 # Results of the checks of lane win
 
+**PARAMETERS WITHOUT A NAME NO LONGER STOP RECIPE A, A REPAIR FOR EVERY LANE** (2026-12-31 16:49, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- `argmap.py` could not follow a call to a function that leaves a parameter unnamed. It now goes by the place of the parameter.
+- No rule is wider: 15 planted cases, swapped arguments among them, are judged right, and all 1,127 tool tests pass.
+
 **AN OLDER STRUCT NEXT TO A NEW ONE NO LONGER STOPS RECIPES V AND R, A REPAIR FOR EVERY LANE** (15:40, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
 
 - `taken.py` refused a step when the changed function also named an older struct that some function returns, such as `SpawnArea` in `CarCtrlSpawn.cpp`. The step doesn't rest on that struct, so it stays whole on both sides now.

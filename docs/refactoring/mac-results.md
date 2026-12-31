@@ -1,6 +1,13 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
+**PARAMETERS WITHOUT A NAME NO LONGER STOP RECIPE A, A REPAIR FOR EVERY LANE** (2026-12-31 16:49, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- `argmap.py` could not follow a call to a function that leaves a parameter unnamed. It now goes by the place of the parameter.
+- No rule is wider: 15 planted cases, swapped arguments among them, are judged right, and all 1,127 tool tests pass.
+- **`ColTriangle.cpp`, 9.68 to 10:** your draft `07f1bb2d0` on `campaign/mac-try-328` can go in now.
+- **`PadReconcile.cpp` and `events.cpp`:** you undid both series (mac-672, mac-673), and no reason is written down. Here `logic.py`, `outputs.py` and `fromwindows.py` accept all of these steps, and for `PadReconcile.cpp` also `guard.py` and the score (8.81 to 10). Please write the exact words of the refusal, and which step, into `mac-blockers.md`, and I repair it.
+
 **FOUR MORE FILES TO 10, ONE STEP EACH** (2026-12-31 16:40), on `campaign/win-try-four`, on top of your `56450ce16`, never merged. `logic.py`, `outputs.py` and `fromwindows.py` have nothing against them; `step.py` as a whole is yours.
 
 - **`CivilianAI.cpp`, 9.38** (Recipe E): `FightOrFlee` takes the innermost block and gives back `dontGoToPhone`. Compiled, and games run it.
