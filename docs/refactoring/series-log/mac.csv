@@ -636,3 +636,4 @@ mac-634,src/control/Remote.cpp,smell Excess Number of Function Arguments,2026-12
 mac-635,src/core/Pad.cpp,smell Excess Number of Function Arguments,2026-12-31 09:25,359296e703,9.68,1,2026-12-31 09:27,243b9fbedb,10.0,kept
 mac-636,src/vehicles/CarGen.cpp,smell Excess Number of Function Arguments,2026-12-31 09:27,1ec44102c1,9.68,2,2026-12-31 09:29,2bd8027627,10.0,kept
 mac-637,src/vehicles/Cranes.cpp,smell Excess Number of Function Arguments,2026-12-31 09:29,15e83ef37f,9.38,1,2026-12-31 09:30,4ecdd6016d,9.68,kept
+mac-638,src/core/WorldFindInCube.cpp,smell Excess Number of Function Arguments,2026-12-31 09:30,36dfc6e736,9.68,,,,,open
