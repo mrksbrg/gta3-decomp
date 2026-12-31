@@ -288,6 +288,16 @@ DrawGameOrMenuBackground(void)
 	}
 }
 
+static void
+LoadSplashOfLevel(void)
+{
+	if (WANT_TO_LOAD)
+	{
+		Const char *splash1 = GetLevelSplashScreen(CGame::currLevel);
+		LoadSplash(splash1);
+	}
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -314,11 +324,7 @@ void TheGame(void)
 
 	while (true)
 	{
-		if (WANT_TO_LOAD)
-		{
-			Const char *splash1 = GetLevelSplashScreen(CGame::currLevel);
-			LoadSplash(splash1);
-		}
+		LoadSplashOfLevel();
 
 		WANT_TO_LOAD = false;
 
