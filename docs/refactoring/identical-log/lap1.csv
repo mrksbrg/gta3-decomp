@@ -2942,3 +2942,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Weather.cpp: CWeather::AddRain differs
 2026-12-31,,E,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Weather.cpp: CWeather::AddRain differs; FindMiddleOfSplashes is new
 2026-12-31,,E,CWeather::AddRain,src/renderer/Weather.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,G,TurnRain,src/renderer/Weather.cpp,identical,19.44.35230,d06a7ceb3560,
