@@ -196,14 +196,12 @@ FindBestFullScreenMode(RwVideoMode &vm, RwInt32 &bestFsMode)
 
 		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)){
 			bestWndMode = GcurSelVM;
-		} else {
+		} else if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
 			// try the largest one that isn't larger than what we wanted
-			if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
-				bestWidth = vm.width;
-				bestHeight = vm.height;
-				bestDepth = vm.depth;
-				bestFsMode = GcurSelVM;
-			}
+			bestWidth = vm.width;
+			bestHeight = vm.height;
+			bestDepth = vm.depth;
+			bestFsMode = GcurSelVM;
 		}
 	}
 }
