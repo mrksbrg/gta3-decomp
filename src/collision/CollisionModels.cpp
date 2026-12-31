@@ -220,6 +220,81 @@ CollideSphereWithSpheresAndBoxes(CColModel &modelB, const VolumesNearSphere &nea
 			hasCollided = true;
 		}
 }
+
+struct TrianglesNearLine
+{
+	CVuVector *lineA;
+	int32 *aTriangleIndicesB;
+	int numTrianglesB;
+	CColPoint *linepoints;
+	float *linedists;
+	bool *aCollided;
+	int i;
+};
+
+static void
+CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles)
+{
+	int j, k;
+
+	if(triangles.numTrianglesB){
+		CVuVector point, normal;
+		float dist;
+		bool registeredCol;
+		CColTriangle *lasttri;
+
+		VuTriangle vutri;
+		// process the first triangle
+		k = triangles.aTriangleIndicesB[0];
+		CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
+
+		LineToTriangleCollisionCompressed(triangles.lineA[0], triangles.lineA[1], vutri);
+		lasttri = tri;
+
+		for(j = 1; j < triangles.numTrianglesB; j++){
+			k = triangles.aTriangleIndicesB[j];
+			// set up the next triangle while VU0 is running
+			CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
+
+			// check previous result
+			// TODO: this again somewhat looks inlined
+			if(GetVUresult(point, normal, dist)){
+				if(dist < triangles.linedists[triangles.i]){
+					triangles.linepoints[triangles.i].point = point;
+					triangles.linepoints[triangles.i].normal = normal;
+					triangles.linedists[triangles.i] = dist;
+					triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
+					registeredCol = true;
+				}else
+					registeredCol = false;
+			}else
+				registeredCol = false;
+
+			if(registeredCol)
+				triangles.aCollided[triangles.i] = true;
+
+			// kick of this one
+			LineToTriangleCollisionCompressed(triangles.lineA[0], triangles.lineA[1], vutri);
+			lasttri = tri;
+		}
+
+		// check last result
+		if(GetVUresult(point, normal, dist)){
+			if(dist < triangles.linedists[triangles.i]){
+				triangles.linepoints[triangles.i].point = point;
+				triangles.linepoints[triangles.i].normal = normal;
+				triangles.linedists[triangles.i] = dist;
+				triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
+				registeredCol = true;
+			}else
+				registeredCol = false;
+		}else
+			registeredCol = false;
+
+		if(registeredCol)
+			triangles.aCollided[triangles.i] = true;
+	}
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -370,63 +445,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 					modelB.boxes[aBoxIndicesB[j]].surface, modelB.boxes[aBoxIndicesB[j]].piece);
 				aCollided[i] = true;
 			}
-		if(numTrianglesB){
-			CVuVector point, normal;
-			float dist;
-			bool registeredCol;
-			CColTriangle *lasttri;
-
-			VuTriangle vutri;
-			// process the first triangle
-			k = aTriangleIndicesB[0];
-			CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
-
-			LineToTriangleCollisionCompressed(lineA[0], lineA[1], vutri);
-			lasttri = tri;
-
-			for(j = 1; j < numTrianglesB; j++){
-				k = aTriangleIndicesB[j];
-				// set up the next triangle while VU0 is running
-				CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
-
-				// check previous result
-				// TODO: this again somewhat looks inlined
-				if(GetVUresult(point, normal, dist)){
-					if(dist < linedists[i]){
-						linepoints[i].point = point;
-						linepoints[i].normal = normal;
-						linedists[i] = dist;
-						linepoints[i].Set(0, 0, lasttri->surface, 0);
-						registeredCol = true;
-					}else
-						registeredCol = false;
-				}else
-					registeredCol = false;
-
-				if(registeredCol)
-					aCollided[i] = true;
-
-				// kick of this one
-				LineToTriangleCollisionCompressed(lineA[0], lineA[1], vutri);
-				lasttri = tri;
-			}
-
-			// check last result
-			if(GetVUresult(point, normal, dist)){
-				if(dist < linedists[i]){
-					linepoints[i].point = point;
-					linepoints[i].normal = normal;
-					linedists[i] = dist;
-					linepoints[i].Set(0, 0, lasttri->surface, 0);
-					registeredCol = true;
-				}else
-					registeredCol = false;
-			}else
-				registeredCol = false;
-
-			if(registeredCol)
-				aCollided[i] = true;
-		}
+		CollideLineWithVuTriangles(modelB, { lineA, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided, i });
 
 		if(aCollided[i]){
 			// TODO: both VU0 macros
