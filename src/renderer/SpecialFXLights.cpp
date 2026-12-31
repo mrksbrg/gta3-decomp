@@ -127,14 +127,10 @@ AreBuffersFullForLight(void)
 }
 
 static void
-AddBrightLight(int i, CBrightLight *brightLights)
+FindBrightLightColour(const CBrightLight &light, int &r, int &g, int &b)
 {
-	int j;
-	CVector pos;
-
-	int r, g, b, a;
 	float flicker = (CGeneral::GetRandomNumber()&0xFF) * 0.2f;
-	switch(brightLights[i].m_type){
+	switch(light.m_type){
 	case BRIGHTLIGHT_TRAFFIC_GREEN:
 		r = flicker; g = 255; b = flicker;
 		break;
@@ -160,11 +156,21 @@ AddBrightLight(int i, CBrightLight *brightLights)
 		break;
 
 	case BRIGHTLIGHT_SIREN:
-		r = brightLights[i].m_red;
-		g = brightLights[i].m_green;
-		b = brightLights[i].m_blue;
+		r = light.m_red;
+		g = light.m_green;
+		b = light.m_blue;
 		break;
 	}
+}
+
+static void
+AddBrightLight(int i, CBrightLight *brightLights)
+{
+	int j;
+	CVector pos;
+
+	int r, g, b, a;
+	FindBrightLightColour(brightLights[i], r, g, b);
 
 	a = FindBrightLightAlpha(i, brightLights);
 
