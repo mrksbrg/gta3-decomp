@@ -654,4 +654,4 @@ mac-652,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-3
 mac-653,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 14:43,7a7b5c037f,9.53,3,2026-12-31 14:44,979ece8ab4,10.0,kept
 mac-654,src/core/ZoneCullEntityVisibility.cpp,smell Code Duplication,2026-12-31 14:49,6d03a98672,9.38,3,2026-12-31 14:51,063585e61f,10.0,kept
 mac-655,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 14:59,b5bef252c8,8.31,0,2026-12-31 15:00,81f12b204c,8.31,undone
-mac-656,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 15:01,befa225590,8.31,,,,,open
+mac-656,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 15:01,befa225590,8.31,0,2026-12-31 15:02,846564adbb,8.31,undone
