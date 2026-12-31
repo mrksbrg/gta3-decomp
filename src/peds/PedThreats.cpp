@@ -86,7 +86,7 @@ IsNoThreatTo(CPed *ped, CPed *nearPed)
 
 #ifndef VC_PED_PORTS
 static void
-LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
+LookForPedToFear(CPed *ped, int fearFlags, const ThreatPlaces &places, ClosestThreat &threat)
 {
 	for (int i = 0; i < ped->m_numNearPeds; i++) {
 		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
@@ -104,9 +104,9 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 		if (nearPed->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
 			// FIX: Taken from VC
 #ifdef FIX_BUGS
-			float nearPedDistSqr = (nearPed->GetPosition() - ourPos).MagnitudeSqr2D();
+			float nearPedDistSqr = (nearPed->GetPosition() - places.ourPos).MagnitudeSqr2D();
 #else
-			float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+			float nearPedDistSqr = (CVector2D(places.ourPos) - places.explosionPos).MagnitudeSqr();
 #endif
 			FearIfCloser(threat, ped->m_nearPeds[i], nearPedDistSqr);
 		}
@@ -254,7 +254,7 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 {
 	ClosestThreat threat = { 60.0f, 0, nil };
 #ifndef VC_PED_PORTS
-	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
+	LookForPedToFear(ped, fearFlags, { ourPos, explosionPos }, threat);
 #else
 	LookForEnemy(ped, fearFlags, ourPos, threat);
 #endif
