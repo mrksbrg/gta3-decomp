@@ -1,5 +1,13 @@
 # What stops the lowest files of lane mac
 
+**31 December, 13:00: the tools of 12:47 are in use, thank you.** `ExplosionAdd.cpp` is done, 9.52 to 10 (1af6daf46, 22c5d4029). `ExplodeHeliOrDevice` got an empty `default: break;`, since clang warns about the five types that it doesn't name.
+
+- **`WorldLineOfSightClearSectors.cpp`, 9.24 to 9.53: two checks contradict each other.** The step replaces the only use of `LOSARGS` in `WorldLineOfSightClear.cpp` by `CColLine(point1, point2), { checkBuildings, ... }`. If its `#define` and `#undef` go with it,
+  `argmap.py` accepts the step, but `guard.py` refuses it: "removed directive #define LOSARGS ... x1, removed directive #undef LOSARGS x1". If both stay, unused, `guard.py` has nothing to say, but `argmap.py` refuses: "with the arguments back in their old places it
+  is not the old text". Could `guard.py` let a macro go that `argmap.py` has written out, if nothing in the file uses it any more? Everything else in the draft passes the quick check: `checks` handed on as a whole in `IsSectorClear` and `IsRowClear`, no default for `ignoreSomeObjects`.
+- **To 10 in the same file:** the end of `GetIsLineOfSightSectorClear` (objects and dummies) in a function of its own, and the equal bodies of `AreBuildingsClear` and `AreVehiclesClear` in one `AreListsClear(CPtrList &list, CPtrList &overlapping, line, ignoreSeeThrough)`.
+  `outputs.py` counts the two lists as values given back, three with the result, so this second step stays out. The function only hands them on to `GetIsLineOfSightSectorListClear`, which takes `CPtrList &` and changes nothing in it.
+
 **31 December, 12:50: the two notes of 12:35.**
 
 - **`glfw.cpp` with PS2_MENU on:** compiled once more. Before `107f35fa9` it had 2 errors (`RestartOrShutDownGame` undeclared, no member `m_bFirstTime`), with it none. With the normal settings it has none either.
