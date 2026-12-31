@@ -225,16 +225,37 @@ AddCurrentTranslation2d(CAnimBlendNode *node, float totalBlendAmount, float &cur
 	}
 }
 
+// What the nodes of an animation add up to
+struct ExtractedMotion2d
+{
+	float transx;
+	float transy;
+	float endx;
+	float endy;
+	bool looped;
+};
+
+static void
+AddExtractedMotion2d(CAnimBlendNode **node, float totalBlendAmount, CVector &vec, bool nodelooped, ExtractedMotion2d &motion)
+{
+	if((*node)->association->HasTranslation()){
+		AddTranslation2d(*node, vec, motion.transx, motion.transy);
+		motion.looped |= nodelooped;
+		if(nodelooped){
+			(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
+			AddXYTranslation(*node, vec, motion.endx, motion.endy);
+		}
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
 	CVector vec, pos(0.0f, 0.0f, 0.0f);
 	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlendAmount = 0.0f;
-	float transx = 0.0f, transy = 0.0f;
 	float curx = 0.0f, cury = 0.0f;
-	float endx = 0.0f, endy = 0.0f;
-	bool looped = false;
+	ExtractedMotion2d motion = { 0.0f, 0.0f, 0.0f, 0.0f, false };
 	RwMatrix *mat = RwFrameGetMatrix(frame->frame);
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
@@ -250,14 +271,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
-				if((*node)->association->HasTranslation()){
-					AddTranslation2d(*node, vec, transx, transy);
-					looped |= nodelooped;
-					if(nodelooped){
-						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						AddXYTranslation(*node, vec, endx, endy);
-					}
-				}
+				AddExtractedMotion2d(node, totalBlendAmount, vec, nodelooped, motion);
 			}
 		}
 		++*node;
@@ -265,7 +279,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 
 	ApplyRotation(frame, mat, rot);
 
-	ExtractVelocity2d(frame, mat, pos, { transx, transy, curx, cury, endx, endy, looped });
+	ExtractVelocity2d(frame, mat, pos, { motion.transx, motion.transy, curx, cury, motion.endx, motion.endy, motion.looped });
 	RwMatrixUpdate(mat);
 }
 
