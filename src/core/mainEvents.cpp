@@ -607,6 +607,20 @@ ProcessMenuOrGame(void)
 }
 #endif
 
+static bool
+IsNothingToDraw(void *arg)
+{
+	if(MustRestart())
+		return true;
+	
+	SetLightsWithTimeOfDayColour(Scene.world);
+
+	if(arg == nil)
+		return true;
+
+	return false;
+}
+
 void
 Idle(void *arg)
 {
@@ -637,12 +651,7 @@ Idle(void *arg)
 		CHarness::EndFrame();
 #endif
 
-	if(MustRestart())
-		return;
-	
-	SetLightsWithTimeOfDayColour(Scene.world);
-
-	if(arg == nil)
+	if(IsNothingToDraw(arg))
 		return;
 
 	PUSH_MEMID(MEMID_RENDER);
