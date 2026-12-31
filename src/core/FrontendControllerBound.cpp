@@ -236,10 +236,10 @@ PrintInGrey(CMenuManager *menu, const tPlaceOfBinding &place, const char *key)
 }
 
 static void
-PrintUnboundInWhite(CMenuManager *menu, int nextX, int nextY)
+PrintUnboundInWhite(CMenuManager *menu, const tPlaceOfBinding &place)
 {
 	CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
-	CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
+	CFont::PrintString(place.nextX, place.nextY, TheText.Get("FEC_UNB")); // unbound
 }
 
 struct tBindingRow
@@ -262,10 +262,10 @@ static void
 PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 {
 	if (menu->m_nSelectedListRow != row.optionIdx) {
-		PrintUnboundInWhite(menu, row.x, row.y);
+		PrintUnboundInWhite(menu, { row.x, row.y });
 	} else if (menu->m_bWaitingForNewKeyBind) {
 		if (column != menu->m_nSelectedContSetupColumn) {
-			PrintUnboundInWhite(menu, row.x, row.y);
+			PrintUnboundInWhite(menu, { row.x, row.y });
 		}
 	} else {
 		PrintUnboundInChosenRow(menu, column, row);
