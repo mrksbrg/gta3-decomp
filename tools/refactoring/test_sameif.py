@@ -68,5 +68,59 @@ class SameIf(unittest.TestCase):
         self.assertEqual([], self.ask(USED.replace("#ifdef PC\n", "struct tOrder;\n#ifdef PC\n")))
 
 
+RUN = """#include "common.h"
+int
+main(void)
+{
+#ifdef PS2_MENU
+	Stop();
+#else
+	Restart();
+	first = false;
+#endif
+	End();
+}
+"""
+HELPER = "static void\nRestartAfterGame(void)\n{\n\tRestart();\n\tfirst = false;\n}\n"
+CALLS = RUN.replace("\tRestart();\n\tfirst = false;\n", "\tRestartAfterGame();\n")
+
+
+class Function(unittest.TestCase):
+    """84b0650ab in glfw.cpp: with PS2_MENU on, the names in the new function don't exist"""
+    def ask(self, helper, new=CALLS, old=RUN):
+        return sameif.problems(old, new.replace("int\nmain", helper + "\nint\nmain"))
+
+    def test_out_of_an_else(self):
+        self.assertIn("line 2: `RestartAfterGame` stands outside the `#ifndef PS2_MENU`", self.ask(HELPER)[0])
+        self.assertTrue(self.ask(HELPER.replace("\n", "\r\n"), CALLS))
+        self.assertTrue(self.ask(HELPER.replace("static void\n", "static void ")))
+        self.assertTrue(self.ask(HELPER.replace("static void\nRestart", "static const char *\nRestart")))
+        self.assertTrue(self.ask(HELPER.replace("(void)\n{", "(int a,\n\tint b)\n{", 1)))
+        self.assertTrue(self.ask("#ifdef OTHER\nint k;\n#endif\n" + HELPER))
+
+    def test_under_the_same_condition(self):
+        for first in ("#ifndef PS2_MENU", "#if !defined(PS2_MENU)", "#  ifndef PS2_MENU", "#if !defined PS2_MENU"):
+            self.assertEqual([], self.ask(first + "\n" + HELPER + "#endif\n"), first)
+        self.assertEqual([], self.ask("#ifdef PS2_MENU\nint k;\n#else\n" + HELPER + "#endif\n"))
+
+    def test_out_of_the_first_half(self):
+        new = RUN.replace("\tStop();", "\tRestartAfterGame();")
+        self.assertIn("`#ifdef PS2_MENU`", self.ask(HELPER, new)[0])
+        self.assertEqual([], self.ask("#if defined(PS2_MENU)\n" + HELPER + "#endif\n", new))
+
+    def test_half_of_the_conditions(self):
+        new = CALLS.replace("\tRestartAfterGame();", "#if A > 1\n\tRestartAfterGame();\n#endif")
+        self.assertIn("`#if A > 1`", self.ask("#ifndef PS2_MENU\n" + HELPER + "#endif\n", new)[0])
+
+    def test_used_outside_too(self):
+        self.assertEqual([], self.ask(HELPER, CALLS.replace("\tEnd();", "\tRestartAfterGame();")))
+        self.assertEqual([], self.ask(HELPER, CALLS.replace("\tStop();", "\tRestartAfterGame();")))
+
+    def test_only_what_is_new(self):
+        old = RUN.replace("int\nmain", HELPER + "\nint\nmain")
+        self.assertEqual([], sameif.problems(old, CALLS.replace("int\nmain", HELPER + "\nint\nmain")))
+        self.assertEqual([], self.ask("static void RestartAfterGame(void);\n"))
+
+
 if __name__ == "__main__":
     unittest.main()
