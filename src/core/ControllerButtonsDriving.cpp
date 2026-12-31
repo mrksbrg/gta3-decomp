@@ -58,6 +58,12 @@ IsDodoStickPushed(CControllerConfigManager *self, const CControllerState &state,
 	return state.LeftStickY == -128 || self->m_aSimCheckers[SIM_Y1][type]; // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
 }
 
+static bool
+IsTurretStickPushed(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type];
+}
+
 static void
 TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &state, eControllerType type)
 {
@@ -72,7 +78,7 @@ TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &st
 			state.LeftStickY = 128;
 	}
 
-	else if (state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type])
+	else if (IsTurretStickPushed(self, state, type))
 	{
 		state.RightStickY = 0;
 		self->m_aSimCheckers[SIM_Y2][type] = true;
