@@ -184,6 +184,42 @@ CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &trian
 			hasCollided = true;
 	}
 }
+
+struct VolumesNearSphere
+{
+	CColSphere *sphA;
+	CVuVector *vusphA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	CColPoint *spherepoints;
+	int numCollisions;
+};
+
+static void
+CollideSphereWithSpheresAndBoxes(CColModel &modelB, const VolumesNearSphere &near, float &coldist, bool &hasCollided)
+{
+	int j;
+
+	for(j = 0; j < near.numSpheresB; j++)
+		// This actually looks like something was inlined here
+		if(CCollision::ProcessSphereSphere(*(CColSphere*)near.vusphA, modelB.spheres[near.aSphereIndicesB[j]],
+				near.spherepoints[near.numCollisions], coldist)){
+			near.spherepoints[near.numCollisions].Set(
+				near.sphA->surface, near.sphA->piece,
+				modelB.spheres[near.aSphereIndicesB[j]].surface, modelB.spheres[near.aSphereIndicesB[j]].piece);
+			hasCollided = true;
+		}
+	for(j = 0; j < near.numBoxesB; j++)
+		if(CCollision::ProcessSphereBox(*(CColSphere*)near.vusphA, modelB.boxes[near.aBoxIndicesB[j]],
+				near.spherepoints[near.numCollisions], coldist)){
+			near.spherepoints[near.numCollisions].Set(
+				near.sphA->surface, near.sphA->piece,
+				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
+			hasCollided = true;
+		}
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -299,23 +335,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 		CColSphere *sphA = &modelA.spheres[aSphereIndicesA[i]];
 		CVuVector *vusphA = &aSpheresA[aSphereIndicesA[i]];
 
-		for(j = 0; j < numSpheresB; j++)
-			// This actually looks like something was inlined here
-			if(ProcessSphereSphere(*(CColSphere*)vusphA, modelB.spheres[aSphereIndicesB[j]],
-					spherepoints[numCollisions], coldist)){
-				spherepoints[numCollisions].Set(
-					sphA->surface, sphA->piece,
-					modelB.spheres[aSphereIndicesB[j]].surface, modelB.spheres[aSphereIndicesB[j]].piece);
-				hasCollided = true;
-			}
-		for(j = 0; j < numBoxesB; j++)
-			if(ProcessSphereBox(*(CColSphere*)vusphA, modelB.boxes[aBoxIndicesB[j]],
-					spherepoints[numCollisions], coldist)){
-				spherepoints[numCollisions].Set(
-					sphA->surface, sphA->piece,
-					modelB.boxes[aBoxIndicesB[j]].surface, modelB.boxes[aBoxIndicesB[j]].piece);
-				hasCollided = true;
-			}
+		CollideSphereWithSpheresAndBoxes(modelB, { sphA, vusphA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, spherepoints, numCollisions }, coldist, hasCollided);
 		CollideSphereWithVuTriangles(modelB, { sphA, vusphA, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions }, hasCollided);
 
 		if(hasCollided){
