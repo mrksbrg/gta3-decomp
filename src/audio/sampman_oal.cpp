@@ -327,11 +327,8 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 		
 		addr = nSampleBankMemoryStartAddress[nBank] + m_aSamples[nSfx].nOffset - m_aSamples[BankStartOffset[nBank]].nOffset;
 	}
-	else
-	{
-		if ( IsPedSampleMissing(nSfx, addr) )
-			return FALSE;
-	}
+	else if ( IsPedSampleMissing(nSfx, addr) )
+		return FALSE;
 	
 	if ( GetChannelUsedFlag(nChannel) )
 	{
