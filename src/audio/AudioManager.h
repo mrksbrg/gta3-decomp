@@ -483,6 +483,7 @@ public:
 	// particles
 	void ProcessExplosions(int32 id);
 	void ProcessFires(int32 id);
+	void QueueFireSample(uint8 i, uint8 Vol);
 	void ProcessWaterCannon(int32 id);
 
 	// script objects
