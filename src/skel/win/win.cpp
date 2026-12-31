@@ -986,6 +986,21 @@ TearDownWindow(void)
 	RsEventHandler(rsTERMINATE, nil);
 }
 
+static void
+PrepareControlsAndWindow(void)
+{
+	InitialiseControls();
+	
+	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
+
+#ifndef IMPROVED_VIDEOMODE
+	SetWindowLong(PSGLOBAL(window), GWL_STYLE, WS_POPUP);
+	SetWindowPos(PSGLOBAL(window), nil, 0, 0, 0, 0,
+				SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|
+				SWP_FRAMECHANGED);
+#endif
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1068,16 +1083,7 @@ WinMain(HINSTANCE instance,
 
 	PSGLOBAL(instance) = instance;
 	
-	InitialiseControls();
-	
-	ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp());
-
-#ifndef IMPROVED_VIDEOMODE
-	SetWindowLong(PSGLOBAL(window), GWL_STYLE, WS_POPUP);
-	SetWindowPos(PSGLOBAL(window), nil, 0, 0, 0, 0,
-				SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|
-				SWP_FRAMECHANGED);
-#endif
+	PrepareControlsAndWindow();
 
 	/* 
 	 * Initialize the 3D (RenderWare) components of the app...
