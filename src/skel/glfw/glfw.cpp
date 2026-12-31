@@ -1876,6 +1876,17 @@ DisableStickyKeys(STICKYKEYS &SavedStickyKeys)
 #endif
 
 #ifdef _WIN32
+static void
+RestoreSystemSettings(STICKYKEYS &SavedStickyKeys)
+{
+	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	SetErrorMode(0);
+}
+#endif
+
+#ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
 	HINSTANCE prevInstance	__RWUNUSED__,
@@ -2165,10 +2176,7 @@ main(int argc, char *argv[])
 	 */
 	free(argv);
 	
-	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-	SetErrorMode(0);
+	RestoreSystemSettings(SavedStickyKeys);
 #endif
 
 	return 0;
