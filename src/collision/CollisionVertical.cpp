@@ -217,10 +217,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 				registeredCol = false;
 
 			if(registeredCol){
-				TempStoredPoly.verts[0] = model.vertices[lasttri->a].Get();
-				TempStoredPoly.verts[1] = model.vertices[lasttri->b].Get();
-				TempStoredPoly.verts[2] = model.vertices[lasttri->c].Get();
-				TempStoredPoly.valid = true;
+				StoreTriangle(TempStoredPoly, model, lasttri);
 			}
 
 			LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
