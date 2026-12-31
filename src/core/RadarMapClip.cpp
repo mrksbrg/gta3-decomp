@@ -62,6 +62,39 @@ FindLastClippedEdge(const CVector2D *rect, int i, int &laste)
 	}
 }
 
+struct SkippedCorners
+{
+	const CVector2D *rect;
+	const CVector2D *corners;
+	int point;
+	int edgeOfLineTo;
+	int edgeOfLineFrom;
+};
+
+static void
+AddSkippedCorners(CVector2D *poly, int &n, int &laste, const SkippedCorners &skipped)
+{
+	CVector2D tmp;
+	int e;
+
+	if (skipped.edgeOfLineTo == -1) {
+		// if other line wasn't clipped, i.e. it was complete outside,
+		// we may have to insert another vertex if last clipped line
+		// was on a different edge
+
+		// find the last intersection if we haven't seen it yet
+		if (laste == -1)
+			FindLastClippedEdge(skipped.rect, skipped.point, laste);
+		assert(laste != -1);
+
+		// insert corners that were skipped
+		tmp = poly[n];
+		for (e = laste; e != skipped.edgeOfLineFrom; e = (e + 1) % 4)
+			poly[n++] = skipped.corners[e];
+		poly[n] = tmp;
+	}
+}
+
 int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 {
 	CVector2D corners[4] = {
@@ -70,9 +103,8 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 		CVector2D( -1.0f,  1.0f ),	// bottom left
 		CVector2D( -1.0f, -1.0f ),	// top left
 	};
-	CVector2D tmp;
 	int i, n;
-	int laste, e, e1, e2;;
+	int laste, e1, e2;;
 	bool inside[4];
 
 	for (i = 0; i < 4; i++)
@@ -95,22 +127,7 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 			// and line from this point might be clipped as well
 			e2 = LineRadarBoxCollision(poly[n], rect[i], rect[(i + 1) % 4]);
 			if (e2 != -1) {
-				if (e1 == -1) {
-					// if other line wasn't clipped, i.e. it was complete outside,
-					// we may have to insert another vertex if last clipped line
-					// was on a different edge
-
-					// find the last intersection if we haven't seen it yet
-					if (laste == -1)
-						FindLastClippedEdge(rect, i, laste);
-					assert(laste != -1);
-
-					// insert corners that were skipped
-					tmp = poly[n];
-					for (e = laste; e != e2; e = (e + 1) % 4)
-						poly[n++] = corners[e];
-					poly[n] = tmp;
-				}
+				AddSkippedCorners(poly, n, laste, { rect, corners, i, e1, e2 });
 				n++;
 			}
 		}
