@@ -112,6 +112,24 @@ RegisterHit(const CVuVector &pnt, const CVuVector &normal, float dist, uint8 sur
 	}else
 		return false;
 }
+
+// A line in the space of a model as the vector unit takes it, and what it can hit there
+struct VuVerticalLineAtModel
+{
+	CVuVector *line;
+	CColModel *model;
+	bool ignoreSeeThrough;
+};
+
+static void
+HitSpheresVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numSpheres; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->spheres[i].surface)) continue;
+		ProcessSphereAndSurface(*(CColLine*)at.line, at.model->spheres[i], point, coldist);
+	}
+}
 #endif
 
 bool
@@ -136,10 +154,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 		return false;
 
 	float coldist = 1.0f;
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		ProcessSphereAndSurface(*(CColLine*)newline, model.spheres[i], point, coldist);
-	}
+	HitSpheresVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	for(i = 0; i < model.numBoxes; i++){
 		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
