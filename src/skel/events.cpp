@@ -61,10 +61,10 @@ SetButtonKeys(RwInt32 c, CPad *pad1, int16 value)
  *****************************************************************************
  */
 static void
-SetShockKeys(RwInt32 c, CPad *pad1, int16 value)
+PressShockKeys(RwInt32 c, CPad *pad1)
 {
-	if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = value;
-	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = value;
+	if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 255;
+	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
 }
 
 struct tKeyState
@@ -192,7 +192,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 			SetShoulderKeys(c, pad1, 255);
 			SetDPadKeys(c, pad1, 255);
 			SetButtonKeys(c, pad1, 255);
-			SetShockKeys(c, pad1, 255);
+			PressShockKeys(c, pad1);
 		}
 	}
 	
@@ -219,6 +219,13 @@ ReleaseStickKeys(RwInt32 c, CPad *pad1)
 	if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
 }
 
+static void
+ReleaseShockKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 0;
+	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 0;
+}
+
 static RsEventStatus 
 HandleKeyUp(RsKeyStatus *keyStatus)
 {
@@ -242,7 +249,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 			SetShoulderKeys(c, pad1, 0);
 			SetDPadKeys(c, pad1, 0);
 			SetButtonKeys(c, pad1, 0);
-			SetShockKeys(c, pad1, 0);
+			ReleaseShockKeys(c, pad1);
 		}
 	}
 	
