@@ -196,25 +196,9 @@ DrawCubeOfLight(const CBrightLight &light, const CarLightShape &shape, const Bri
 }
 
 static void
-DrawBrightLight(const CBrightLight &light, const BrightLightColour &colour)
+DrawCarLight(const CBrightLight &light, const BrightLightColour &colour)
 {
-	int j;
-	CVector pos;
-
 	switch(light.m_type){
-	case BRIGHTLIGHT_TRAFFIC_GREEN:
-	case BRIGHTLIGHT_TRAFFIC_YELLOW:
-	case BRIGHTLIGHT_TRAFFIC_RED:
-		for(j = 0; j < 6; j++){
-			pos = TrafficLightsSide[j]*light.m_side +
-				TrafficLightsUp[j]*light.m_up +
-				light.m_pos;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], colour.r, colour.g, colour.b, colour.a);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-		}
-		AddHexagonIndices();
-		break;
-
 	case BRIGHTLIGHT_FRONT_LONG:
 	case BRIGHTLIGHT_REAR_LONG:
 		DrawCubeOfLight(light, { LongCarHeadLightsSide, LongCarHeadLightsUp, LongCarHeadLightsFront }, colour);
@@ -234,6 +218,28 @@ DrawBrightLight(const CBrightLight &light, const BrightLightColour &colour)
 	case BRIGHTLIGHT_REAR_TALL:
 		DrawCubeOfLight(light, { TallCarHeadLightsSide, TallCarHeadLightsUp, TallCarHeadLightsFront }, colour);
 		break;
+	}
+}
+
+static void
+DrawBrightLight(const CBrightLight &light, const BrightLightColour &colour)
+{
+	int j;
+	CVector pos;
+
+	switch(light.m_type){
+	case BRIGHTLIGHT_TRAFFIC_GREEN:
+	case BRIGHTLIGHT_TRAFFIC_YELLOW:
+	case BRIGHTLIGHT_TRAFFIC_RED:
+		for(j = 0; j < 6; j++){
+			pos = TrafficLightsSide[j]*light.m_side +
+				TrafficLightsUp[j]*light.m_up +
+				light.m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], colour.r, colour.g, colour.b, colour.a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddHexagonIndices();
+		break;
 
 	case BRIGHTLIGHT_SIREN:
 		for(j = 0; j < 6; j++){
@@ -246,6 +252,9 @@ DrawBrightLight(const CBrightLight &light, const BrightLightColour &colour)
 		AddHexagonIndices();
 		break;
 
+	default:
+		DrawCarLight(light, colour);
+		break;
 	}
 }
 
