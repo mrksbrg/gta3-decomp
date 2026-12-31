@@ -24,12 +24,10 @@
 #include "World.h"
 
 void
-CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, int16 *nIntersecting,
-                                    int16 maxEntitiesToFind, CEntity **aEntities, bool bBuildings, bool bVehicles,
-                                    bool bPeds, bool bObjects, bool bDummies)
+CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CThingsToFind &things)
 {
 	AdvanceCurrentScanCode();
-	*nIntersecting = 0;
+	*found.count = 0;
 	const int32 nStartX = Max(GetSectorIndexX(vecStartPos.x), 0);
 	const int32 nStartY = Max(GetSectorIndexY(vecStartPos.y), 0);
 	const int32 nEndX = Min(GetSectorIndexX(vecEndPos.x), NUMSECTORS_X - 1);
@@ -37,45 +35,45 @@ CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &v
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			if(bBuildings) {
+			if(things.buildings) {
 				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_BUILDINGS],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				                                              vecStartPos, vecEndPos, found.count,
+				                                              found.max, found.entities);
 				FindObjectsIntersectingCubeSectorList(
 				    pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], vecStartPos, vecEndPos,
-				    nIntersecting, maxEntitiesToFind, aEntities);
+				    found.count, found.max, found.entities);
 			}
-			if(bVehicles) {
+			if(things.vehicles) {
 				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				                                              vecStartPos, vecEndPos, found.count,
+				                                              found.max, found.entities);
 				FindObjectsIntersectingCubeSectorList(
 				    pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], vecStartPos, vecEndPos,
-				    nIntersecting, maxEntitiesToFind, aEntities);
+				    found.count, found.max, found.entities);
 			}
-			if(bPeds) {
+			if(things.peds) {
 				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_PEDS],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				                                              vecStartPos, vecEndPos, found.count,
+				                                              found.max, found.entities);
 				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_PEDS_OVERLAP],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				                                              vecStartPos, vecEndPos, found.count,
+				                                              found.max, found.entities);
 			}
-			if(bObjects) {
+			if(things.objects) {
 				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				                                              vecStartPos, vecEndPos, found.count,
+				                                              found.max, found.entities);
 				FindObjectsIntersectingCubeSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], vecStartPos, vecEndPos, nIntersecting,
-				    maxEntitiesToFind, aEntities);
+				    pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], vecStartPos, vecEndPos, found.count,
+				    found.max, found.entities);
 			}
-			if(bDummies) {
+			if(things.dummies) {
 				FindObjectsIntersectingCubeSectorList(pSector->m_lists[ENTITYLIST_DUMMIES],
-				                                              vecStartPos, vecEndPos, nIntersecting,
-				                                              maxEntitiesToFind, aEntities);
+				                                              vecStartPos, vecEndPos, found.count,
+				                                              found.max, found.entities);
 				FindObjectsIntersectingCubeSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], vecStartPos, vecEndPos, nIntersecting,
-				    maxEntitiesToFind, aEntities);
+				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], vecStartPos, vecEndPos, found.count,
+				    found.max, found.entities);
 			}
 		}
 	}
