@@ -585,6 +585,19 @@ LimitIntervalInDist(float &checkIntervalInDist, const CVector &objColMin, const 
 	checkIntervalInDist = Min(checkIntervalInDist, (objColMax.z - objColMin.z) / 2.0f);
 }
 
+#ifndef PEDS_REPORT_CRIMES_ON_PHONE
+static bool
+HasRunFromPhone(CPed *ped, CEntity *obj)
+{
+	if (ped->CharCreatedBy != MISSION_CHAR && obj->GetModelIndex() == MI_PHONEBOOTH1) {
+		bool isRunning = ped->m_nMoveState == PEDMOVE_RUN || ped->m_nMoveState == PEDMOVE_SPRINT;
+		ped->SetFindPathAndFlee(obj, 5000, !isRunning);
+		return true;
+	}
+	return false;
+}
+#endif
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -606,11 +619,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		return;
 
 #ifndef PEDS_REPORT_CRIMES_ON_PHONE
-	if (CharCreatedBy != MISSION_CHAR && obj->GetModelIndex() == MI_PHONEBOOTH1) {
-		bool isRunning = m_nMoveState == PEDMOVE_RUN || m_nMoveState == PEDMOVE_SPRINT;
-		SetFindPathAndFlee(obj, 5000, !isRunning);
+	if (HasRunFromPhone(this, obj))
 		return;
-	}
 #endif
 
 	CVector2D adjustedColMin(objColMin.x - 0.35f, objColMin.y - 0.35f);
