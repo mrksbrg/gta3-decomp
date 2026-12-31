@@ -83,43 +83,31 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	// clip against right edge, x = 1.0
 	d1 = p1.x - 1.0f;
 	d2 = p2.x - 1.0f;
-	if (d1 * d2 < 0.0f) {
-		// they are on opposite sides, get point of intersection
-		y = GetPlaceOnEdge({ d1, d2, p1.y, p2.y }, t);
-		if (IsNearestHitOnEdge(y, t, shortest)) {
-			out.x = 1.0f;
-			out.y = y;
-			edge = 1;
-			shortest = t;
-		}
+	if (HitsEdge({ d1, d2, p1.y, p2.y }, y, t, shortest)) {
+		out.x = 1.0f;
+		out.y = y;
+		edge = 1;
+		shortest = t;
 	}
 
 	// clip against top edge, y = -1.0
 	d1 = -1.0f - p1.y;
 	d2 = -1.0f - p2.y;
-	if (d1 * d2 < 0.0f) {
-		// they are on opposite sides, get point of intersection
-		x = GetPlaceOnEdge({ d1, d2, p1.x, p2.x }, t);
-		if (IsNearestHitOnEdge(x, t, shortest)) {
-			out.y = -1.0f;
-			out.x = x;
-			edge = 0;
-			shortest = t;
-		}
+	if (HitsEdge({ d1, d2, p1.x, p2.x }, x, t, shortest)) {
+		out.y = -1.0f;
+		out.x = x;
+		edge = 0;
+		shortest = t;
 	}
 
 	// clip against bottom edge, y = 1.0
 	d1 = p1.y - 1.0f;
 	d2 = p2.y - 1.0f;
-	if (d1 * d2 < 0.0f) {
-		// they are on opposite sides, get point of intersection
-		x = GetPlaceOnEdge({ d1, d2, p1.x, p2.x }, t);
-		if (IsNearestHitOnEdge(x, t, shortest)) {
-			out.y = 1.0f;
-			out.x = x;
-			edge = 2;
-			shortest = t;
-		}
+	if (HitsEdge({ d1, d2, p1.x, p2.x }, x, t, shortest)) {
+		out.y = 1.0f;
+		out.x = x;
+		edge = 2;
+		shortest = t;
 	}
 
 	return edge;
