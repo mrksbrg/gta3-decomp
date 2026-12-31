@@ -105,12 +105,18 @@ LoadSettingsFiles(void)
 }
 
 #ifdef PS2_MENU
+static bool
+IsMemoryCardUnusable(int32 r)
+{
+	return r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
+		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE;
+}
+
 void
 CheckMemoryCardAtStartUp(void)
 {
 	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
-	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
-		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
+	if ( IsMemoryCardUnusable(r) )
 	{
 		LoadingScreen(nil, nil, "loadsc0");
 		
