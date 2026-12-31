@@ -21,7 +21,9 @@ All others were read and most of them drafted on a copy. What stops them, the mo
 6. **`PointLights.cpp`** (9.38): `CPointLights::AddLight` has two calls in `CWeapon::FireInstantHit` and one in `Entity.cpp`, which are both to be left alone. `RenderFogNearLight` alone does not raise the score.
 7. **`Coronas.cpp`** (9.68): two forms of `RegisterCorona` with 14 arguments each, the same case as in point 4.
 8. **`VisibilityVehicles.cpp`** (9.09): four steps are accepted on a copy (the alike blocks in functions of their own), but the six functions still count as twins. Only Recipe CC would help.
-9. **No form that raises the score:** `GameTidyModels.cpp`, `WorldGround.cpp`, `WorldTestSphere.cpp`, `Clouds.cpp` (references can't go into a struct), `WorldFindInCubeSectors.cpp`, `NodeName.cpp`, `TxdStore.cpp`, `EntityLights.cpp`.
+9. **`mainEvents.cpp`, 9.37 to 10 (the repair that `TidyUpNextModelInfos` waits for):** two more helpers for `Idle` are drafted, `StartFrameWithSky` (the two calls of `DoRWStuffStartOfFrame_Horizon`) and `RenderGameOrClearScreen`.
+   `logic.py` finds old and new the same, but each has several returns, where the block went to `popret`, so `step.py` says "no kind of evidence, and it may not go without one either". Both are undone.
+10. **No form that raises the score:** `GameTidyModels.cpp`, `WorldGround.cpp`, `WorldTestSphere.cpp`, `Clouds.cpp` (references can't go into a struct), `WorldFindInCubeSectors.cpp`, `NodeName.cpp`, `TxdStore.cpp`, `EntityLights.cpp`.
    `SpecialFXLights.cpp` needs a row for `r`, `g` and `b` in `CBrightLights::Render`: the `switch` covers every type but `BRIGHTLIGHT_INVALID`. For cars the type comes from `handling.cfg` (`FrontLights`, `RearLights`), so the data has to be looked at here too.
 
 **31 December, 07:55: a wish for the struct check, Recipe V in a member function.** `ExplosionAdd.cpp`, 9.52 to 10 in two steps: the `switch` of `CExplosion::AddExplosion` moves into a static member `ExplodeByType` (V), and Recipe X splits it there.
