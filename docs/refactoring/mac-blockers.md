@@ -27,7 +27,7 @@ Two notes:
 | `campaign/mac-try-318` | Y, each `goto` of a `switch` written out, then Recipe L | `AudioLogicScriptObject.cpp` 7.36 to 9.84 | 2.48 |
 | `campaign/mac-try-319` | Z, Recipe L with code behind the `switch` | `AudioLogicFrontEnd.cpp` 8.55 to 9.51; `PolRadioSuspect.cpp` 8.36 to 9.68 | 2.28 |
 | `campaign/mac-try-320` | AA, a group of `case` labels becomes one question in front of the `switch` | `ControllerTextKeyboard`, `CarCtrlChooseModel`, `Script5AreaChecks`, `ScriptCoordinates`, `ExplosionUpdate` to 10; `CameraTrainNodes` to 9.84; `events` 8.97 to 9.38 | 2.46 |
-| `campaign/mac-try-321` | BB, Recipe L for a chain of `strncmp` | `PadCheats.cpp` 9.2 to 10 | 0.8 |
+| `campaign/mac-try-321` | BB, Recipe L for a chain of `strncmp`; the played game has this code, so a run has to type the cheats | `PadCheats.cpp` 9.2 to 10 | 0.8 |
 
 Tried without a gain: `AudioLogicPed.cpp` with Y and Z and one function per sound (7.65 to at most 7.05, the parts look alike), and both halves of `CollisionModels.cpp` in files of their own
 (5.97 to 6.33 and about 8.6, so the missing points only move).
