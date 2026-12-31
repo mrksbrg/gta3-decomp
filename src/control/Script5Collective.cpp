@@ -105,9 +105,46 @@ JudgeMember(CPed* pPed, int32 command, bool in_area, bool& result)
 	}
 }
 
+static bool
+IsCollectiveInArea(int32 command, const CheckedCollectiveArea &area, const float &infZ, const float &supZ)
+{
+	bool result, decided = false;
+	result = true;
+	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
+		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
+			continue;
+		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
+		if (!pPed) {
+			ForgetCollectiveMember(i);
+			continue;
+		}
+		CVector pos = GetPositionOfMember(pPed);
+		DecideByCommand(pPed, command, result, decided);
+		if (!decided) {
+			bool in_area;
+			if (area.b3D) {
+				in_area = area.infX <= pos.x &&
+					area.supX >= pos.x &&
+					area.infY <= pos.y &&
+					area.supY >= pos.y &&
+					infZ <= pos.z &&
+					supZ >= pos.z;
+			}
+			else {
+				in_area = area.infX <= pos.x &&
+					area.supX >= pos.x &&
+					area.infY <= pos.y &&
+					area.supY >= pos.y;
+			}
+			JudgeMember(pPed, command, in_area, result);
+		}
+	}
+	return result;
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
-	bool b3D, result, debug, decided = false;
+	bool b3D, result, debug;
 	float infX, infY, infZ, supX, supY, supZ;
 	b3D = Is3DCollectiveInAreaCommand(command);
 
@@ -140,36 +177,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 		infY = supY;
 		supY = tmp;
 	}
-	result = true;
-	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
-		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
-			continue;
-		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
-		if (!pPed) {
-			ForgetCollectiveMember(i);
-			continue;
-		}
-		CVector pos = GetPositionOfMember(pPed);
-		DecideByCommand(pPed, command, result, decided);
-		if (!decided) {
-			bool in_area;
-			if (b3D) {
-				in_area = infX <= pos.x &&
-					supX >= pos.x &&
-					infY <= pos.y &&
-					supY >= pos.y &&
-					infZ <= pos.z &&
-					supZ >= pos.z;
-			}
-			else {
-				in_area = infX <= pos.x &&
-					supX >= pos.x &&
-					infY <= pos.y &&
-					supY >= pos.y;
-			}
-			JudgeMember(pPed, command, in_area, result);
-		}
-	}
+	result = IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ);
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
