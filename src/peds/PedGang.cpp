@@ -84,7 +84,7 @@ ChaseWithNearbyCars(CPed *ped)
 {
 	int16 lastVehicle;
 	CEntity *vehicles[8];
-	CWorld::FindObjectsInRange(ped->GetPosition(), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(ped->GetPosition(), { ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 
 	if (lastVehicle > 8)
 		lastVehicle = 8;

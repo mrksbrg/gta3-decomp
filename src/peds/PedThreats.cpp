@@ -275,7 +275,7 @@ LookForDriverToFear(CPed *ped, int fearFlags, const ThreatPlaces &places, Closes
 {
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(places.ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(places.ourPos, { 20.0f, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 	CVehicle* foundVeh = nil;
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* nearVeh = (CVehicle*)vehicles[i];
