@@ -145,14 +145,7 @@ IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &
 static bool
 IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int x;
-	for(x = 0; x < grid.numX; x++){
-		CVector pMinY = box.vecMin + x*grid.stepX*box.dirx;
-		CVector pMaxY = box.vecMin + x*grid.stepX*box.dirx + box.diry;
-		if(IsRowVisible(view, { 1, pMinY, pMaxY, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
-			return true;
-	}
-	return false;
+	return IsFaceVisible(view, box.vecMin, { 0, grid.numX, grid.stepX, box.dirx, box.diry, 1, grid.numZ-1, grid.stepZ, box.dirz });	// edge cases already handled
 }
 
 static bool
