@@ -148,7 +148,7 @@ KillPlayerNow(CPlayerPed *player)
 	}else if(player->bInVehicle)
 		player->m_pMyVehicle->BlowUpCar(nil);
 	else
-		player->InflictDamage(nil, WEAPONTYPE_FALL, 1000.0f, PEDPIECE_TORSO, 0);
+		HurtPed<CPed>(Wound{ player, nil, WEAPONTYPE_FALL, 1000.0f, PEDPIECE_TORSO, 0 }, 0);
 }
 
 // false if there is no room for the policeman: again in the next frame
