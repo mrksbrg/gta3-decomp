@@ -657,6 +657,21 @@ ResumeSong(uint8 nStream, uint32 position)
 	return false;
 }
 
+static bool
+PlaySongFromStart(uint8 nStream)
+{
+	if (aStream[nStream]->Setup()) {
+		aStream[nStream]->Start();
+#ifdef FIX_BUGS
+		_bIsMp3Active = TRUE;
+#endif
+		return true;
+	} else {
+		aStream[nStream]->Close();
+	}
+	return false;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -713,16 +728,8 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				}
 				OpenSong(mp3, nFile, nStream, filename);
 
-				if (aStream[nStream]->Setup()) {
-					aStream[nStream]->Start();
-#ifdef FIX_BUGS
-					_bIsMp3Active = TRUE;
-#endif
+				if (PlaySongFromStart(nStream))
 					return TRUE;
-				} else {
-					aStream[nStream]->Close();
-				}
-
 			}
 			_bIsMp3Active = FALSE;
 		}
