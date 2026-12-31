@@ -356,17 +356,22 @@ public:
 
 #define SAMPLES_IN_LINE (8)
 
+	uint32 DecodePcm(void* buffer)
+	{
+		// just read the file and sort the samples
+		uint32 size = fread(buffer, 1, GetBufferSize(), m_pFile);
+		if (m_FormatHeader.NumChannels == 2)
+			SortStereoBuffer.SortStereo(buffer, size);
+		return size;
+	}
+
 	uint32 Decode(void* buffer)
 	{
 		if (!IsOpened()) return 0;
 		
 		if (m_FormatHeader.AudioFormat == WAVEFMT_PCM)
 		{
-			// just read the file and sort the samples
-			uint32 size = fread(buffer, 1, GetBufferSize(), m_pFile);
-			if (m_FormatHeader.NumChannels == 2)
-				SortStereoBuffer.SortStereo(buffer, size);
-			return size;
+			return DecodePcm(buffer);
 		}
 		else if (m_FormatHeader.AudioFormat == WAVEFMT_IMA_ADPCM)
 		{
