@@ -754,6 +754,30 @@ MeasureTracksOnDisk(char *filepath, const char *rootpath, int32 *streamLength, b
 }
 #endif
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+LookForMusicOnDisk(char *filepath, const char *rootpath, int32 *streamLength, bool8 &bFileNotFound)
+{
+	FILE *f;
+
+#ifdef PS2_AUDIO_PATHS
+	f = fopen(PS2StreamedNameTable[0], "rb");
+	if (!f)
+#endif
+
+		f = fopen(StreamedNameTable[0], "rb");
+	
+	if ( f )
+	{
+		fclose(f);
+		
+		MeasureTracksOnDisk(filepath, rootpath, streamLength, bFileNotFound);
+	}
+	else
+		bFileNotFound = TRUE;
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -886,24 +910,7 @@ cSampleManager::Initialise(void)
 		strcpy(_aHDDPath, m_szCDRomRootPath);
 		rootpath[0] = '\0';
 		
-		FILE *f;
-
-#ifdef PS2_AUDIO_PATHS
-		f = fopen(PS2StreamedNameTable[0], "rb");
-		if (!f)
-#endif
-
-			f = fopen(StreamedNameTable[0], "rb");
-		
-		if ( f )
-		{
-			fclose(f);
-			
-			MeasureTracksOnDisk(filepath, rootpath, streamLength, bFileNotFound);
-								
-		}
-		else
-			bFileNotFound = TRUE;
+		LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
 		
 		if ( !bFileNotFound )
 		{
