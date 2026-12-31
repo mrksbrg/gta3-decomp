@@ -130,6 +130,21 @@ def compare(cc, old, new, rel, texts):
         return str(e)
 
 
+def needs_the_rule(files, texts_of=None):
+    """A file of src/skel/glfw to which the working tree brings a function under an #if, or "". No build on Windows has RW_GL3, so the round there
+    can compile no setting of such a file, and takes the step only with the rule about left-out code: step.py --trial left-out."""
+    import guard
+    for f in files:
+        if f.startswith("src/skel/glfw/") and f.endswith(".cpp"):
+            texts = [(t or "").replace("\r\n", "\n") for t in (texts_of or guard.before_after)(f)]
+            try:
+                if all(texts) and found(*texts):
+                    return f
+            except Refused:
+                return f  # in_files() says why
+    return ""
+
+
 def in_files(files):
     """The same for the working tree against HEAD: (why not, or "", is there such a helper?)."""
     import guard

@@ -454,6 +454,7 @@ def problems(recipe, both):
     mine = [n for n in own if want in how[n]]
     if not mine:
         return ["no plain struct of this file goes %s" % ("as `Name &` to a function that writes its fields" if recipe == RESULTS else "to a function by value or as `const Name &`")]
+    mine = [n for n in mine if not is_older(n, both)] or mine  # what an older struct is, was judged when it came
     out = ["%s has %d fields, the recipe is for %d or more" % (n, len(own[n]), LEAST) for n in mine if len(own[n]) < LEAST]
     if recipe == VALUES:
         out += ["%s is written by a function, too: that is Recipe R" % n for n in mine if "out" in how[n]]

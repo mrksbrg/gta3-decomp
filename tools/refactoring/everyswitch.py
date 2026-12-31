@@ -20,6 +20,7 @@ Exit code 0 = nothing broken, 1 = something is, 2 = setup error.
 """
 
 import argparse
+import atexit
 import collections
 import itertools
 import concurrent.futures
@@ -40,7 +41,8 @@ import settings  # noqa: E402
 import splits  # noqa: E402
 import switches  # noqa: E402
 
-WORK = machine.cache("everyswitch")
+WORK = os.path.join(machine.cache("everyswitch"), str(os.getpid()))  # step.py, narrowed.py and this may run side by side
+atexit.register(shutil.rmtree, WORK, ignore_errors=True)
 CONFIG = "src/core/config.h"
 VERSION = r"(?m)^#[ \t]*define[ \t]+GTA_VERSION[ \t]+(\w+)[^\n]*$"
 LOW_PRIORITY = 0x4000 if machine.WINDOWS else 0  # games may be playing
@@ -163,6 +165,14 @@ def parent(rel, there, rows):
     return splits.nearest(rel, there, rows=rows) or splits.root(rel, rows=rows)
 
 
+def left_behind(folder, hours=24):
+    """Removes what runs that were stopped left in this folder: everything that nobody touched for a day."""
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        path = os.path.join(folder, name)
+        if time.time() - os.path.getmtime(path) > hours * 3600:
+            shutil.rmtree(path, ignore_errors=True)
+
+
 def check(tip, start, jobs, say=print):
     """[(flag, file, compiled before?, [(line, error)])]"""
     t0 = time.time()
@@ -170,6 +180,7 @@ def check(tip, start, jobs, say=print):
     cc.learn([], tip)
     cc.learn([], start)
     shutil.rmtree(WORK, ignore_errors=True)
+    left_behind(os.path.dirname(WORK))
     base, new = Tree(start), Tree(tip)
     rows = splits.load(tip)
     source = {f: parent(f, base.text, rows) for f in new.text}

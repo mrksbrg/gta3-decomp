@@ -164,6 +164,19 @@ class Forward(unittest.TestCase):
         left = members.without_forward(H, HEAD, NAMED, {H: (HEAD, NAMED), C: (OLD, NEW)}, lambda w, tip=None: {}, lambda names: {}, None)[0]
         self.assertEqual(left, HEAD.replace("\tvoid Hide();\n", "\tvoid Hide();\n\tvoid DrawRow(int i, const RowTexts &row);\n"))
 
+    def test_an_older_struct_beside_it(self):
+        """A struct of two fields that a header has long had is no matter of this step; a new one is, in each place"""
+        small = "struct Small\n{\n\tint a;\n\tint b;\n};\n\n"
+        with_small = lambda x: x.replace("class CMenu", small + "class CMenu", 1).replace("void Draw();", "void Draw(const Small &s);")  # noqa: E731
+        use = lambda x: x.replace("Draw()", "Draw(const Small &s)").replace("\tGo();", "\tGo(s.a);")  # noqa: E731
+        ask = lambda head, new, was=HEAD, old=OLD: " ".join(taken.problems("V", {H: (was, head), C: (old, new)}))  # noqa: E731
+        self.assertEqual(ask(with_small(NAMED), use(NEW), with_small(HEAD), use(OLD)), "")
+        self.assertIn("Small has 2 fields", ask(with_small(NAMED), use(NEW), HEAD, use(OLD)))  # the step brings it
+        self.assertIn("Small has 2 fields", ask(with_small(NAMED).replace("\tint b;\n};", "\tfloat b;\n};"), use(NEW), with_small(HEAD), use(OLD)))  # the step changes it
+        self.assertIn("RowTexts has 2 fields", ask(with_small(NAMED), use(NEW).replace("\tfloat y;\n};", "};"), with_small(HEAD), use(OLD)))
+        self.assertIn("Small has 2 fields", ask(with_small(HEAD), use(OLD).replace("Go(s.a)", "Go(s.b)"), with_small(HEAD), use(OLD)))  # nothing new at all
+        self.assertIn("RowTexts stands in", ask(with_small(NAMED).replace("struct RowTexts;\n", STRUCT), use(NEW).replace(STRUCT, ""), with_small(HEAD), use(OLD)))
+
 
 if __name__ == "__main__":
     unittest.main()
