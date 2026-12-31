@@ -390,26 +390,24 @@ BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 				MoveWithCarAndSplatter(ped, car, damageDir);
 
 			}
+		} else if (IsHitByFront(car, distVec, randVal)) {
+			killMethod = WEAPONTYPE_RUNOVERBYCAR;
+			nodeToDamage = PED_HEAD;
+			MoveWithCarAndSplatter(ped, car, damageDir);
+
 		} else {
-			if (IsHitByFront(car, distVec, randVal)) {
-				killMethod = WEAPONTYPE_RUNOVERBYCAR;
-				nodeToDamage = PED_HEAD;
-				MoveWithCarAndSplatter(ped, car, damageDir);
+			nodeToDamage = PED_MID;
+			float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(ped, car, vehColModel);
 
-			} else {
-				nodeToDamage = PED_MID;
-				float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(ped, car, vehColModel);
+			// TODO: What are we doing down here?
+			float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
 
-				// TODO: What are we doing down here?
-				float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
+			FindThrowDirection(car, distVec, damageDir, unknown);
 
-				FindThrowDirection(car, distVec, damageDir, unknown);
+			ped->m_vecMoveSpeed = distVec;
+			TurnDamageAround(damageDir);
 
-				ped->m_vecMoveSpeed = distVec;
-				TurnDamageAround(damageDir);
-
-				ThrowBonnet(car);
-			}
+			ThrowBonnet(car);
 		}
 	}
 
