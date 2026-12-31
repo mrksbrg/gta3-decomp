@@ -1017,6 +1017,19 @@ RestartGameOfCard(void)
 }
 #endif
 
+#ifdef PS2_MENU
+static void
+SplashForGameOfCard(void)
+{
+	if (TheMemoryCard.m_bWantToLoad)
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	
+	TheMemoryCard.m_bWantToLoad = false;
+	
+	CTimer::Update();
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1175,12 +1188,7 @@ WinMain(HINSTANCE instance,
 		* Enter the message processing loop...
 		*/
 #ifdef PS2_MENU
-		if (TheMemoryCard.m_bWantToLoad)
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-		
-		TheMemoryCard.m_bWantToLoad = false;
-		
-		CTimer::Update();
+		SplashForGameOfCard();
 		
 		while( !RsGlobal.quit && !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad) )
 #else
