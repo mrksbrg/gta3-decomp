@@ -694,3 +694,4 @@ mac-692,src/animation/FrameUpdate.cpp,smell Complex Method,2026-12-31 20:06,2532
 mac-693,src/core/CameraControlGarage.cpp,smell Complex Method,2026-12-31 20:08,40d3e8f95a,9.48,4,2026-12-31 20:11,6fad9c61b2,10.0,kept
 mac-694,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:12,ec0d5e9639,9.84,0,2026-12-31 20:12,7e32d5396e,9.84,undone
 mac-695,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:15,8f03c4cb4d,9.84,0,2026-12-31 20:15,d53c58b6a2,9.84,undone
+mac-696,src/control/Script5Collective.cpp,smell Complex Method,2026-12-31 20:15,9dcb0fbe70,9.11,,,,,open
