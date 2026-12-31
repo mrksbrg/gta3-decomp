@@ -1,3 +1,5 @@
+**TWO FILES LENT TO LANE lap1** (2026-12-31 23:58): `src/core/PadMouseUpdate.cpp` and `src/core/CameraPs2Transition.cpp`. Please leave them. Your eight steps in `oal/stream.cpp` and `PedFight.cpp` go into round 105.
+
 **THREE MORE DRAFTS: `AudioLogicScriptObject.cpp`, 9.84 TO 10** (2026-12-31 23:54), on `campaign/win-try-loops`, on top of your step `f2d5c4b2d`. The checks accept all three, and the file compiles here.
 
 - E `0d7e68718` (`--trial return`), D `85e93a17e`, E `7f3b9871e` (one new line in `AudioManager.h`, as its macro calls a member).
