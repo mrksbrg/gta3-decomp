@@ -364,6 +364,16 @@ StopMovingAtStart(CPed *ped, PedLineUpPhase phase)
 	}
 }
 
+static void
+PlaceInOrAtCar(CPed *ped, CVehicle *veh, const CVector &neededPos, bool isInCar)
+{
+	if (isInCar) {
+		PlaceAtSeat(ped, neededPos);
+	} else {
+		PlaceAtDoor(ped, veh);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -507,10 +517,6 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
 
-	if (seatPosMult > 0.2f || vehIsUpsideDown) {
-		PlaceAtSeat(this, neededPos);
-	} else {
-		PlaceAtDoor(this, veh);
-	}
+	PlaceInOrAtCar(this, veh, neededPos, seatPosMult > 0.2f || vehIsUpsideDown);
 
 }

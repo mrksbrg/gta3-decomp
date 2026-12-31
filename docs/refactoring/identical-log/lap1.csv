@@ -2772,3 +2772,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,V,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedWalkAround.cpp:744 is outside functions and no plain declaration: struct LookAtObject
 2026-12-31,,G,FindWayAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,FindWayAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedLineUp.cpp: CPed::LineUpPedWithCar differs
