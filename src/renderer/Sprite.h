@@ -1,6 +1,25 @@
 #ifndef __GTA_SPRITE_H__
 #define __GTA_SPRITE_H__
 
+// Where a sprite stands on the screen, and how big it is
+struct CSpritePlace
+{
+	float x;
+	float y;
+	float z;
+	float w;
+	float h;
+};
+
+struct CSpriteShade
+{
+	uint8 r;
+	uint8 g;
+	uint8 b;
+	int16 intens;
+	uint8 a;
+};
+
 class CSprite
 {
 	static float m_f2DNearScreenZ;
@@ -14,7 +33,7 @@ public:
 	static void InitSpriteBuffer2D(void);
 	static void FlushSpriteBuffer(void);
 	static void RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a);
-	static void RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float roll, uint8 a);
+	static void RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, float recipz, float roll);
 	static void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a);
 	static void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float roll, uint8 a);
 	static void RenderBufferedOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float roll, uint8 a);
