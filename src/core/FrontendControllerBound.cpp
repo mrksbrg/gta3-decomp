@@ -212,13 +212,13 @@ CanBeChanged(int controllerAction)
 }
 
 static int
-FindActionOfRow(int8 column, int optionIdx, int controllerAction)
+FindActionOfRow(int8 column, const tActionOfOption &option)
 {
-	int action = controllerAction;
+	int action = option.controllerAction;
 	if (column == CONTSETUP_PED_COLUMN) {
-		action = FindActionOnFoot(optionIdx, controllerAction);
+		action = FindActionOnFoot(option.optionIdx, option.controllerAction);
 	} else if (column == CONTSETUP_VEHICLE_COLUMN) {
-		action = FindActionInVehicle({ optionIdx, controllerAction });
+		action = FindActionInVehicle(option);
 	}
 	return action;
 }
@@ -521,7 +521,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		int contSetOrder = SETORDER_1;
 		CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, FadeIn(LIST_OPTION_COLOR.a)));
 
-		controllerAction = FindActionOfRow(column, optionIdx, controllerAction);
+		controllerAction = FindActionOfRow(column, { optionIdx, controllerAction });
 		int bindingWhite = 155;
 
 		// Highlight selected column(and make its text black)
