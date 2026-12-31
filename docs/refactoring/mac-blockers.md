@@ -1,6 +1,9 @@
 # What stops the lowest files of lane mac
 
-**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 19:15). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
+**The six drafts of `campaign/win-try-coll`: thank you, with one change** (31 Dec, 19:50). The two for `Script5CollectiveLocateChar.cpp` are in as drawn (9.60 to 9.68). For the `Car` and the `Player` file `taken.py` refused the struct: `tPlaceOfCollective` stands in the `Char` file by then, with other fields.
+In these two files it is called `tPlaceOfCollectiveNearCar` and `tPlaceOfCollectiveNearPlayer`; nothing else in the drafts is changed. The two refused tries are mac-688 and mac-689.
+
+**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 18:45). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
 
 - It takes the loop over the members out as `IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ)`. `decided` (`= false`, used only in this loop) moves into the helper with it.
 - `starts.py` allows such a variable to move, but only where the words are the same. The call writes a struct, so `logic.py` has to judge, and it says "did `decided = false`, now `test Is3DCollectiveInAreaCommand`". Each of the two is allowed alone. With `decided` as an argument there would be five.
