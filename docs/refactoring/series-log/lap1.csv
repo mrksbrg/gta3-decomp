@@ -432,4 +432,4 @@ lap1-426,src/core/templates.h,function CPool::New,2026-12-31 16:47,ae5cc4bcdc,9.
 lap1-427,src/renderer/Weather.cpp,function CWeather::AddRain,2026-12-31 16:54,4473ff7525,9.23,10,2026-12-31 17:05,9e942da81c,10.0,kept,
 lap1-428,src/fakerw/fake.cpp,function RwStreamOpen,2026-12-31 17:09,2df6455f3a,9.38,0,2026-12-31 17:12,0ededecefd,9.38,undone,
 lap1-429,src/peds/PedLineUp.cpp,function CPed::LineUpPedWithCar,2026-12-31 17:12,3189105241,8.59,0,2026-12-31 17:12,46c95c96d8,8.59,undone,
-lap1-430,src/core/templates.h,function CPool::New,2026-12-31 17:13,4f3953bf3b,9.84,,,,,open,
+lap1-430,src/core/templates.h,function CPool::New,2026-12-31 17:13,4f3953bf3b,9.84,1,2026-12-31 17:24,683ad3ad05,9.84,undone,
