@@ -452,6 +452,19 @@ PrepareToEnterCar(CPed *ped, CEntity *obj, float &checkIntervalInTime, bool &its
 		itsVan = true;
 }
 
+static void
+GoToSideOfObject(CPed *ped, const CMatrix &objMat, bool objUpsideDown, CVector &localPosToHead)
+{
+	if (objUpsideDown)
+		localPosToHead.x = localPosToHead.x * -1.0f;
+
+	localPosToHead = objMat * localPosToHead;
+	ped->m_actionX = localPosToHead.x;
+	ped->m_actionY = localPosToHead.y;
+	localPosToHead -= ped->GetPosition();
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(localPosToHead.Heading());
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -705,14 +718,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			entityOnTopLeftOfObj, entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead))
 		return;
 #endif
-	if (objUpsideDown)
-		localPosToHead.x = localPosToHead.x * -1.0f;
-
-	localPosToHead = objMat * localPosToHead;
-	m_actionX = localPosToHead.x;
-	m_actionY = localPosToHead.y;
-	localPosToHead -= GetPosition();
-	m_fRotationDest = CGeneral::LimitRadianAngle(localPosToHead.Heading());
+	GoToSideOfObject(this, objMat, objUpsideDown, localPosToHead);
 
 	TurnAfterHit(this, oldRotDest, dirToSet);
 
