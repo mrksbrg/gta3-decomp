@@ -441,13 +441,27 @@ def kinds(texts, names):
     return out
 
 
+def without_odd(texts, own, both):
+    """The structs without the older ones that this file can't read, such as one that an untouched function returns: the step doesn't rest on
+    taking those apart, and both_apart() leaves them whole on both sides. If nothing new is left then, all of them stay, and kinds() says why not."""
+    left = {}
+    for n in own:
+        try:
+            kinds(texts, [n])
+        except (Left, ValueError, IndexError):
+            if is_older(n, both):
+                continue
+        left[n] = own[n]
+    return left if any(not is_older(n, both) for n in left) else own
+
+
 def problems(recipe, both):
     """[why the struct of this step is not what the recipe allows]"""
     both = {f: tuple(cppscan.const_first((t or "").replace("\r\n", "\n")) for t in ab) for f, ab in without_forward(both).items()}
     after = {f: b for f, (_, b) in both.items()}
     own = {n: x for n, x in defined(after).items() if n in used(both)}
     try:
-        how = kinds(after, own)
+        how = kinds(after, without_odd(after, own, both))
     except (Left, ValueError, IndexError) as e:
         return [str(e)]
     want = "out" if recipe == RESULTS else "in"
