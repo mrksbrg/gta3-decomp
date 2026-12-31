@@ -488,6 +488,7 @@ public:
 	// script objects
 	void ProcessScriptObject(int32 id); // inlined on PS2
 	void ProcessOneShotScriptObject(uint8 sound);
+	bool LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 &Vol);
 	void ProcessLoopingScriptObject(uint8 sound);
 	void RequestLoopingScriptObject(uint8 Vol, float maxDistSquared, bool8 bLoadBank);
 	void ProcessPornCinema(uint8 sound);

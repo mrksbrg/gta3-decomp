@@ -41,13 +41,9 @@ LacksShellSampleForGround(cAudioManager *audio, CPlayerPed *playerPed)
 	return false;
 }
 
-void
-cAudioManager::ProcessOneShotScriptObject(uint8 sound)
+bool
+cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
 {
-	uint8 Vol;
-
-	static uint8 iSound = 0;
-
 	switch (sound) {
 	case SCRIPT_SOUND_BOX_DESTROYED_1:
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_BOX_DESTROYED_MAX_DIST;
@@ -85,7 +81,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 	{
 		CPlayerPed *playerPed = FindPlayerPed();
 		if (LacksShellSampleForGround(this, playerPed))
-			return;
+			return true;
 		Vol = SetShellRangeAndChooseVolume(this);
 		break;
 	}
@@ -109,7 +105,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1:
 	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2:
 		if (SampleManager.IsSampleBankLoaded(SFX_BANK_TRAIN) != LOADING_STATUS_LOADED)
-			return;
+			return true;
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_TRAIN_ANNOUNCEMENT_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_TRAIN_STATION_ANNOUNCE;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_TRAIN;
@@ -158,7 +154,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		cPedParams pedParams;
 		pedParams.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		SetupPedComments(pedParams, SOUND_INJURED_PED_MALE_OUCH);
-		return;
+		return true;
 	}
 	case SCRIPT_SOUND_INJURED_PED_FEMALE_OUCH_S:
 	case SCRIPT_SOUND_INJURED_PED_FEMALE_OUCH_L:
@@ -166,7 +162,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		cPedParams pedParams;
 		pedParams.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		SetupPedComments(pedParams, SOUND_INJURED_PED_FEMALE);
-		return;
+		return true;
 	}
 	case SCRIPT_SOUND_GATE_START_CLUNK:
 	case SCRIPT_SOUND_GATE_STOP_CLUNK:
@@ -179,8 +175,21 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		Vol = RandomDisplacement(10) + 50;
 		break;
 	default:
-		return;
+		return true;
 	}
+	return false;
+}
+
+void
+cAudioManager::ProcessOneShotScriptObject(uint8 sound)
+{
+	uint8 Vol;
+
+	static uint8 iSound = 0;
+
+	if (LacksScriptOneShotSample(sound, iSound, Vol))
+		return;
+
 
 	if (!CanHearScriptObject(this, Vol))
 		return;
