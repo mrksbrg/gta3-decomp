@@ -3,7 +3,7 @@
 
     python tools/refactoring/groupfirst.py [COMMIT]     # the working tree, or a commit
 
-The check of a recipe that is only a draft (AA). OFF until the owner allows it: check() refuses everything while ON is False.
+The check of Recipe AA, on since 31 December 2026 by the owner's decision. While ON is False, check() refuses everything.
 
 For each label, and for "no label fits", the check writes down which statements run from the place of the switch to the end of the
 function, in the old and in the new code, with every way to choose the #if lines. All these lists have to be the same, word for word. So
@@ -24,7 +24,7 @@ import oneof  # noqa: E402
 import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
-ON = False  # the owner decides
+ON = True  # since 31 December 2026, by the owner's decision
 RECIPE = "AA"
 FILES = {"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp"}  # only here does the switch go away
 LEAVE = {"return", "break", "continue", "goto", "throw"}

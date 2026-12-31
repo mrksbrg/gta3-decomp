@@ -74,10 +74,10 @@ class StartTable(unittest.TestCase):
         return starttable.check({f: (old, new)})[0][1]
 
     def test_off(self):
-        self.assertFalse(self.was)
+        self.assertTrue(self.was)  # on since 31 December 2026
         starttable.ON = False
         self.assertIn("off", self.said(OLD, NEW))
-        self.assertNotIn("starttable.py", own.RECIPES.values())
+        self.assertIn("starttable.py", own.RECIPES.values())
 
     def test_the_same(self):
         self.assertEqual(self.said(OLD, NEW), "")
