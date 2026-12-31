@@ -193,11 +193,16 @@ static const ValueRow<int, int> ActionsInVehicle[] = {
 	{ 24, VEHICLE_LOOKRIGHT },
 };
 
-static int
-FindActionInVehicle(int optionIdx, int controllerAction)
+struct tActionOfOption
 {
-	controllerAction = FindValue<int, int>(ActionsInVehicle, optionIdx, controllerAction);
-	return controllerAction;
+	int optionIdx;
+	int controllerAction;
+};
+
+static int
+FindActionInVehicle(const tActionOfOption &option)
+{
+	return FindValue<int, int>(ActionsInVehicle, option.optionIdx, option.controllerAction);
 }
 
 static bool
@@ -207,28 +212,35 @@ CanBeChanged(int controllerAction)
 }
 
 static int
-FindActionOfRow(int8 column, int optionIdx, int controllerAction)
+FindActionOfRow(int8 column, const tActionOfOption &option)
 {
+	int action = option.controllerAction;
 	if (column == CONTSETUP_PED_COLUMN) {
-		controllerAction = FindActionOnFoot(optionIdx, controllerAction);
+		action = FindActionOnFoot(option.optionIdx, option.controllerAction);
 	} else if (column == CONTSETUP_VEHICLE_COLUMN) {
-		controllerAction = FindActionInVehicle(optionIdx, controllerAction);
+		action = FindActionInVehicle(option);
 	}
-	return controllerAction;
+	return action;
 }
 
+struct tPlaceOfBinding
+{
+	int nextX;
+	int nextY;
+};
+
 static void
-PrintInGrey(CMenuManager *menu, int nextX, int nextY, const char *key)
+PrintInGrey(CMenuManager *menu, const tPlaceOfBinding &place, const char *key)
 {
 	CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
-	CFont::PrintString(nextX, nextY, TheText.Get(key));
+	CFont::PrintString(place.nextX, place.nextY, TheText.Get(key));
 }
 
 static void
-PrintUnboundInWhite(CMenuManager *menu, int nextX, int nextY)
+PrintUnboundInWhite(CMenuManager *menu, const tPlaceOfBinding &place)
 {
 	CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
-	CFont::PrintString(nextX, nextY, TheText.Get("FEC_UNB")); // unbound
+	CFont::PrintString(place.nextX, place.nextY, TheText.Get("FEC_UNB")); // unbound
 }
 
 struct tBindingRow
@@ -251,10 +263,10 @@ static void
 PrintUnbound(CMenuManager *menu, int8 column, const tBindingRow &row)
 {
 	if (menu->m_nSelectedListRow != row.optionIdx) {
-		PrintUnboundInWhite(menu, row.x, row.y);
+		PrintUnboundInWhite(menu, { row.x, row.y });
 	} else if (menu->m_bWaitingForNewKeyBind) {
 		if (column != menu->m_nSelectedContSetupColumn) {
-			PrintUnboundInWhite(menu, row.x, row.y);
+			PrintUnboundInWhite(menu, { row.x, row.y });
 		}
 	} else {
 		PrintUnboundInChosenRow(menu, column, row);
@@ -312,52 +324,52 @@ static void
 PrintMissingBinding(CMenuManager *menu, int8 column, const tMissingBinding &state)
 {
 	if (state.action == -1) {
-		PrintInGrey(menu, state.x, state.y, "FEC_NUS"); // not used
+		PrintInGrey(menu, { state.x, state.y }, "FEC_NUS"); // not used
 	} else if (state.action == -2) {
-		PrintInGrey(menu, state.x, state.y, "FEC_CMP"); // combo: l+r
+		PrintInGrey(menu, { state.x, state.y }, "FEC_CMP"); // combo: l+r
 	} else if (state.numBindings == 0) {
 		PrintUnbound(menu, column, { state.optionIdx, state.x, state.y });
 	}
 }
 
 void
-CMenuManager::HighlightOnFoot(int controllerAction, int nextX, int bgY)
+CMenuManager::HighlightOnFoot(const tHighlightOfAction &highlight)
 {
 #ifdef FIX_BUGS
-	if (controllerAction == -1) {
-		CSprite2d::DrawRect(CRect(nextX, MENU_Y(bgY), nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
-			MENU_Y(bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
+	if (highlight.controllerAction == -1) {
+		CSprite2d::DrawRect(CRect(highlight.nextX, MENU_Y(highlight.bgY), highlight.nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
+			MENU_Y(highlight.bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
 	} else {
-		CSprite2d::DrawRect(CRect(nextX, MENU_Y(bgY), nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
-			MENU_Y(bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
+		CSprite2d::DrawRect(CRect(highlight.nextX, MENU_Y(highlight.bgY), highlight.nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
+			MENU_Y(highlight.bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
 	}
 #else
-	if (controllerAction == -1) {
-		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(bgY),
-			MENU_X_LEFT_ALIGNED(400.0f), MENU_Y(bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
+	if (highlight.controllerAction == -1) {
+		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(highlight.bgY),
+			MENU_X_LEFT_ALIGNED(400.0f), MENU_Y(highlight.bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
 	} else {
-		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(bgY),
-			MENU_X_LEFT_ALIGNED(400.0f), MENU_Y(bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
+		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(210.0f), MENU_Y(highlight.bgY),
+			MENU_X_LEFT_ALIGNED(400.0f), MENU_Y(highlight.bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
 	}
 #endif
 }
 
 void
-CMenuManager::HighlightInVehicle(int controllerAction, int nextX, int bgY)
+CMenuManager::HighlightInVehicle(const tHighlightOfAction &highlight)
 {
 #ifdef FIX_BUGS
-	if (controllerAction == -1) {
-		CSprite2d::DrawRect(CRect(nextX, MENU_Y(bgY), nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
-			MENU_Y(bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
+	if (highlight.controllerAction == -1) {
+		CSprite2d::DrawRect(CRect(highlight.nextX, MENU_Y(highlight.bgY), highlight.nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
+			MENU_Y(highlight.bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
 	} else {
-		CSprite2d::DrawRect(CRect(nextX, MENU_Y(bgY), nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
-			MENU_Y(bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
+		CSprite2d::DrawRect(CRect(highlight.nextX, MENU_Y(highlight.bgY), highlight.nextX + MENU_X(CONTSETUP_BOUND_COLUMN_WIDTH),
+			MENU_Y(highlight.bgY + CONTSETUP_BOUND_HIGHLIGHT_HEIGHT)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
 	}
 #else
-	if (controllerAction == -1) {
-		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(410.0f), MENU_Y(bgY), MENU_X_LEFT_ALIGNED(600.0f), MENU_Y(bgY + 10)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
+	if (highlight.controllerAction == -1) {
+		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(410.0f), MENU_Y(highlight.bgY), MENU_X_LEFT_ALIGNED(600.0f), MENU_Y(highlight.bgY + 10)), CRGBA(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.r, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.g, CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR.a)));
 	} else {
-		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(410.0f), MENU_Y(bgY), MENU_X_LEFT_ALIGNED(600.0f), MENU_Y(bgY + 10)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
+		CSprite2d::DrawRect(CRect(MENU_X_LEFT_ALIGNED(410.0f), MENU_Y(highlight.bgY), MENU_X_LEFT_ALIGNED(600.0f), MENU_Y(highlight.bgY + 10)), CRGBA(CONTSETUP_HIGHLIGHTBG_COLOR.r, CONTSETUP_HIGHLIGHTBG_COLOR.g, CONTSETUP_HIGHLIGHTBG_COLOR.b, FadeIn(CONTSETUP_HIGHLIGHTBG_COLOR.a)));
 	}
 #endif
 }
@@ -439,12 +451,12 @@ HighlightRow(CMenuManager *menu, const tHighlightedRow &row, int &bindingWhite)
 	if (menu->m_nCurrExLayer == HOVEROPTION_LIST) {
 
 		if (row.column == CONTSETUP_PED_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN) {
-			menu->HighlightOnFoot(row.controllerAction, row.nextX, row.bgY);
+			menu->HighlightOnFoot({ row.controllerAction, row.nextX, row.bgY });
 			CFont::SetColor(CRGBA(0, 0, 0, menu->FadeIn(255)));
 			bindingWhite = 0;
 
 		} else if (row.column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
-			menu->HighlightInVehicle(row.controllerAction, row.nextX, row.bgY);
+			menu->HighlightInVehicle({ row.controllerAction, row.nextX, row.bgY });
 			CFont::SetColor(CRGBA(0, 0, 0, menu->FadeIn(255)));
 			bindingWhite = 0;
 		}
@@ -509,7 +521,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		int contSetOrder = SETORDER_1;
 		CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, FadeIn(LIST_OPTION_COLOR.a)));
 
-		controllerAction = FindActionOfRow(column, optionIdx, controllerAction);
+		controllerAction = FindActionOfRow(column, { optionIdx, controllerAction });
 		int bindingWhite = 155;
 
 		// Highlight selected column(and make its text black)

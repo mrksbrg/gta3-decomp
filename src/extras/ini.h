@@ -407,11 +407,10 @@ namespace mINI
 				}
 				if (lineData && parseResult != INIParser::PDataType::PDATA_UNKNOWN)
 				{
-					if (parseResult == INIParser::PDataType::PDATA_KEYVALUE && !inSection)
+					if (!(parseResult == INIParser::PDataType::PDATA_KEYVALUE && !inSection))
 					{
-						continue;
+						lineData->emplace_back(line);
 					}
-					lineData->emplace_back(line);
 				}
 			}
 			return true;

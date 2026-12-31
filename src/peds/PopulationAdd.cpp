@@ -123,13 +123,19 @@ IsGangLeftOut(uint32 pedTypeToAdd, int &pedAmount)
 	return false;
 }
 
-static void
-PlaceNearLeaderIfAny(CPed *gangLeader, int i, int pedAmount, CVector &generatedCoors)
+struct tPlaceInGang
 {
-	if (i < pedAmount) {
+	int i;
+	int pedAmount;
+};
+
+static void
+PlaceNearLeaderIfAny(CPed *gangLeader, const tPlaceInGang &place, CVector &generatedCoors)
+{
+	if (place.i < place.pedAmount) {
 		//rand()
 		if (gangLeader) {
-			PlaceNearGangLeader(gangLeader, i, generatedCoors);
+			PlaceNearGangLeader(gangLeader, place.i, generatedCoors);
 		}
 	}
 }
@@ -260,7 +266,7 @@ AddPedsAt(const NewPeds &newPeds, int32 &modelToAdd, CVector &generatedCoors, CP
 		generatedCoors.z += 0.7f;
 
 		// What? How can this not be met?
-		PlaceNearLeaderIfAny(gangLeader, i, newPeds.pedAmount, generatedCoors);
+		PlaceNearLeaderIfAny(gangLeader, { i, newPeds.pedAmount }, generatedCoors);
 		if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
 			break;
 
