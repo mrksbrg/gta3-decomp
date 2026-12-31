@@ -71,6 +71,23 @@ struct SeekRange
 	CPathNode *closeNode2;
 };
 
+static void
+TakeNodeInRange(CPed *ped, CPathNode *testNode, const CVector2D &posDiff, SeekRange &range)
+{
+	float dist = posDiff.MagnitudeSqr();
+
+	if (range.farDist.MagnitudeSqr() > dist) {
+
+		if (range.closeDist.MagnitudeSqr() <= dist) {
+			ped->m_pNextPathNode = range.closeNode;
+			range.closeDist = posDiff;
+		} else {
+			ped->m_pNextPathNode = GetSecondNodeOnWay(range.closeNode2, testNode);
+			range.farDist = posDiff;
+		}
+	}
+}
+
 // Some helper function which doesn't exist in og game.
 inline void
 SelectClosestNodeForSeek(CPed *ped, CPathNode *node, SeekRange range, int runCount = 3)
@@ -83,18 +100,7 @@ SelectClosestNodeForSeek(CPed *ped, CPathNode *node, SeekRange range, int runCou
 			continue;
 
 		CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
-		float dist = posDiff.MagnitudeSqr();
-
-		if (range.farDist.MagnitudeSqr() > dist) {
-
-			if (range.closeDist.MagnitudeSqr() <= dist) {
-				ped->m_pNextPathNode = range.closeNode;
-				range.closeDist = posDiff;
-			} else {
-				ped->m_pNextPathNode = GetSecondNodeOnWay(range.closeNode2, testNode);
-				range.farDist = posDiff;
-			}
-		}
+		TakeNodeInRange(ped, testNode, posDiff, range);
 
 		if (--runCount > 0)
 			SelectClosestNodeForSeek(ped, testNode, { range.closeDist, range.farDist, range.closeNode, GetSecondNodeOnWay(range.closeNode2, testNode) }, runCount);
