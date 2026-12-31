@@ -227,6 +227,13 @@ void CTimer::Shutdown(void)
 }
 #ifdef FIX_BUGS
 static void
+KeepLeastTimeStep(float &timeStep)
+{
+	if ( timeStep < 0.01f && !CTimer::GetIsPaused() )
+		timeStep = 0.01f;
+}
+
+static void
 LimitTimeStep(float &timeStep, uint32 &time, uint32 previousTime)
 {
 	if ( !CRecordDataForGame::IsPlayingBack() )
@@ -314,8 +321,7 @@ void CTimer::Update(void)
 	frameTimeFraction -= uint32(frameTimeFraction);
 	frameTimeFractionScaled -= uint32(frameTimeFractionScaled);
 	
-	if ( ms_fTimeStep < 0.01f && !GetIsPaused() )
-		ms_fTimeStep = 0.01f;
+	KeepLeastTimeStep(ms_fTimeStep);
 
 	ms_fTimeStepNonClipped = ms_fTimeStep;
 	
