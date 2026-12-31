@@ -379,3 +379,4 @@ lap1-373,src/core/FrontendController.cpp,function CMenuManager::PrintController,
 lap1-374,src/extras/ini.h,function mINI::INIWriter::getLazyOutput,2026-12-31 06:12,d3b84b5667,6.63,8,2026-12-31 06:20,70c92b4ff0,8.17,kept,
 lap1-375,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:20,9c09de0407,7.11,4,2026-12-31 06:28,eebe68833e,7.11,undone,9.9
 lap1-376,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:28,74ca7a0df2,7.11,10,2026-12-31 06:48,2e94c2d089,8.35,kept,
+lap1-377,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 06:51,989284b69a,6.4,,,,,open,
