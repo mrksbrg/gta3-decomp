@@ -58,7 +58,7 @@ struct NodeSearch
 	float limit;
 };
 BOTH_FORMS(FindNode, static_cast<C&>(ThePaths).FindNodeClosestToCoors(a.pos, a.type, a.limit, false, false),
-	static_cast<C&>(ThePaths).FindNodeClosestToCoors(a.pos, a.type, a.limit, { false, false }))
+	static_cast<C&>(ThePaths).FindNodeClosestToCoors(a.pos, { a.type, a.limit }, false, false))
 
 inline int32
 FindNodeNear(const CVector &pos, uint8 type, float limit)
@@ -200,6 +200,30 @@ struct GroundTest
 };
 BOTH_FORMS(MeetsBuilding, C::ProcessVerticalLine(a.from, a.z, a.point, a.entity, true, false, false, false, false, false, nil),
 	C::ProcessVerticalLine(a.from, a.z, a.point, a.entity, { true, false, false, false, false, false }, nil))
+
+struct Wound
+{
+	CPed *ped;
+	CEntity *by;
+	eWeaponType method;
+	float damage;
+	ePedPieceTypes piece;
+	uint8 direction;
+};
+BOTH_FORMS(HurtPed, static_cast<C*>(a.ped)->InflictDamage(a.by, a.method, a.damage, a.piece, a.direction),
+	static_cast<C*>(a.ped)->InflictDamage(a.by, a.method, a.damage, { a.piece, a.direction }))
+
+struct Errand
+{
+	CPed *ped;
+	eEventType event;
+	CVector2D pos;
+	float distance;
+	uint16 time;
+	float angle;
+};
+BOTH_FORMS(SendToLook, static_cast<C*>(a.ped)->SetInvestigateEvent(a.event, a.pos, a.distance, a.time, a.angle),
+	static_cast<C*>(a.ped)->SetInvestigateEvent(a.event, a.pos, { a.distance, a.time }, a.angle))
 
 struct WindowHit
 {

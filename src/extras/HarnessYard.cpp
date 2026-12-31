@@ -786,7 +786,7 @@ PlaceVictim(CPlayerPed *player, int32 turn, int32 i)
 {
 	KeepPed(gVictims[i], SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 6.0f + 4.0f*i, turn*1.1f + i)));
 	if(gVictims[i])
-		gVictims[i]->InflictDamage(player, WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
+		HurtPed<CPed>(Wound{ gVictims[i], player, WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0 }, 0);
 }
 
 static void
