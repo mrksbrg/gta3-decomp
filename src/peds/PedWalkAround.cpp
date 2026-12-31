@@ -496,6 +496,15 @@ GoToBottomLeft(CPed *ped, const CVector &corner, bool goingToEnterCar, CVector &
 		ChooseTurnAtCorner(ped, corner, 6, 7);
 	}
 }
+
+static bool
+IsStuckAtCorner(CPed *ped, bool currentRouteIsClear, const CVector &posToHead, const CVector &nextPosToHead)
+{
+	return !currentRouteIsClear ||
+		((posToHead - ped->GetPosition()).Magnitude2D() < 0.8f &&
+			!CWorld::GetIsLineOfSightClear(ped->GetPosition() + ped->GetForward(), nextPosToHead,
+			true, true, true, true, true, true, false));
+}
 #endif
 
 static void
@@ -785,10 +794,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		 *	- Some obstacle came in and it's impossible to reach current destination
 		 *	- We reached to the destination, but since next route is not clear, we're turning around us
 		 */
-		if (!currentRouteIsClear ||
-			((posToHead - GetPosition()).Magnitude2D() < 0.8f &&
-				!CWorld::GetIsLineOfSightClear(GetPosition() + GetForward(), nextPosToHead,
-				true, true, true, true, true, true, false))) {
+		if (IsStuckAtCorner(this, currentRouteIsClear, posToHead, nextPosToHead)) {
 
 			// Change both target and direction (involves changing even/oddness)
 			TurnAroundAtObject(this);
