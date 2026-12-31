@@ -571,6 +571,25 @@ namespace mINI
 			}
 		}
 
+		void changeValue(T_LineData& output, std::string const& line, std::string& outputValue)
+		{
+			INIStringUtil::trim(outputValue);
+			auto lineNorm = line;
+			INIStringUtil::replace(lineNorm, "\\=", "  ");
+			auto equalsAt = lineNorm.find_first_of('=');
+			auto valueAt = lineNorm.find_first_not_of(
+				INIStringUtil::whitespaceDelimiters,
+				equalsAt + 1
+			);
+			std::string outputLine = line.substr(0, valueAt);
+			if (prettyPrint && equalsAt + 1 == valueAt)
+			{
+				outputLine += " ";
+			}
+			outputLine += outputValue;
+			output.emplace_back(outputLine);
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -631,21 +650,7 @@ namespace mINI
 								}
 								else
 								{
-									INIStringUtil::trim(outputValue);
-									auto lineNorm = *line;
-									INIStringUtil::replace(lineNorm, "\\=", "  ");
-									auto equalsAt = lineNorm.find_first_of('=');
-									auto valueAt = lineNorm.find_first_not_of(
-										INIStringUtil::whitespaceDelimiters,
-										equalsAt + 1
-									);
-									std::string outputLine = line->substr(0, valueAt);
-									if (prettyPrint && equalsAt + 1 == valueAt)
-									{
-										outputLine += " ";
-									}
-									outputLine += outputValue;
-									output.emplace_back(outputLine);
+									changeValue(output, *line, outputValue);
 								}
 								lastKeyLine = output.size();
 							}
