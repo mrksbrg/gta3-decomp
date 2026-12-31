@@ -312,18 +312,16 @@ HeadPastBackSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 		if (way.goingToEnterCarAndItsVan && IsBackDoor(ped->m_vehDoor))
 			return true;
 		HeadPastBackToDoor(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.entityOnBottomLeftOfObj, way.entityOnBottomRightOfObj }, localPosToHead);
+	} else if (IsPastRightOfBack(ped, way.angleToFaceObjCenter)) {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(way.dirToSet - HALFPI);
+		localPosToHead.x = way.adjustedColMax.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
 	} else {
-		if (IsPastRightOfBack(ped, way.angleToFaceObjCenter)) {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(way.dirToSet - HALFPI);
-			localPosToHead.x = way.adjustedColMax.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = way.adjustedColMin.y;
-		} else {
-			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + way.dirToSet);
-			localPosToHead.x = way.adjustedColMin.x;
-			localPosToHead.z = 0.0f;
-			localPosToHead.y = way.adjustedColMin.y;
-		}
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + way.dirToSet);
+		localPosToHead.x = way.adjustedColMin.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = way.adjustedColMin.y;
 	}
 	return false;
 }
