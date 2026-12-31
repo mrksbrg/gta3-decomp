@@ -200,10 +200,107 @@ PlayIfOpened(uint8 nStream, uint32 position)
 	return FALSE;
 }
 
+static bool8
+ResumeMP3(char *filename, tMP3Entry *e, uint8 nStream, uint32 position)
+{
+	OpenMP3(filename, e, nStream);
+						
+	if ( mp3Stream[nStream] ) {
+		PlayStreamOnce(nStream, position);
+		
+		_bIsMp3Active = TRUE;
+
+		return TRUE;
+	}
+	return FALSE;
+}
+
+static bool8
+PlayMP3FromStart(char *filename, tMP3Entry *mp3, uint8 nStream)
+{
+	OpenMP3(filename, mp3, nStream);
+
+	if(mp3Stream[nStream]) {
+		PlayStreamOnce(nStream, 0);
+#ifdef FIX_BUGS
+		_bIsMp3Active = TRUE;
+#endif
+		return TRUE;
+	}
+	return FALSE;
+}
+
+static bool8
+FindNextMP3(tMP3Entry *&mp3)
+{
+	GoToNextMP3();
+
+	mp3 = _GetMP3EntryByIndex(_CurMP3Index);
+	if ( !mp3 )
+	{
+		mp3 = _pMP3List;
+		if ( !_pMP3List )
+			return FALSE;
+	}
+	return TRUE;
+}
+
+static bool8
+FindCurrentMP3(uint32 nPos, uint32 &position, tMP3Entry *&e)
+{
+	if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
+		position = 0;
+	e = _pMP3List;
+
+	// Try to continue from previous song, if already started
+	if(!_GetMP3PosFromStreamPos(&position, &e) && !e)
+		return FALSE;
+	return TRUE;
+}
+
+static bool8
+PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
+{
+	uint32 i = 0;
+
+	do
+	{
+		// Just switched to MP3 player
+		if ( !_bIsMp3Active && i == 0 )
+		{
+			tMP3Entry *e;
+			if ( !FindCurrentMP3(nPos, position, e) )
+			{
+				nFile = 0;
+				return FALSE;
+			}
+			
+			if ( ResumeMP3(filename, e, nStream, position) )
+				return TRUE;
+			// fall through, start playing from another song
+		} else {
+			tMP3Entry *mp3;
+			if ( !FindNextMP3(mp3) )
+			{
+				nFile = 0;
+				_bIsMp3Active = FALSE;
+				return FALSE;
+			}
+			if ( PlayMP3FromStart(filename, mp3, nStream) )
+				return TRUE;
+
+		}
+		_bIsMp3Active = FALSE;
+	}
+	while ( ++i < nNumMP3s );
+	position = 0;
+	nFile = 0;
+	return FALSE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
-	uint32 i = 0;
 	uint32 position = nPos;
 	char filename[MAX_PATH];
 	
@@ -213,64 +310,8 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	CloseStream(nStream);
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
-		do
-		{
-			// Just switched to MP3 player
-			if ( !_bIsMp3Active && i == 0 )
-			{
-				if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
-					position = 0;
-				tMP3Entry *e = _pMP3List;
-
-				// Try to continue from previous song, if already started
-				if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
-					nFile = 0;
-					OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-					return PlayIfOpened(nStream, position);
-
-				} else {
-					OpenMP3(filename, e, nStream);
-										
-					if ( mp3Stream[nStream] ) {
-						PlayStreamOnce(nStream, position);
-						
-						_bIsMp3Active = TRUE;
-				
-						return TRUE;
-					}
-					// fall through, start playing from another song
-				}
-			} else {
-				GoToNextMP3();
-
-				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
-				if ( !mp3 )
-				{
-					mp3 = _pMP3List;
-					if ( !_pMP3List )
-					{
-						nFile = 0;
-						_bIsMp3Active = FALSE;
-						OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-						return PlayIfOpened(nStream, position);
-					}
-				}
-				OpenMP3(filename, mp3, nStream);
-
-				if(mp3Stream[nStream]) {
-					PlayStreamOnce(nStream, 0);
-#ifdef FIX_BUGS
-					_bIsMp3Active = TRUE;
-#endif
-					return TRUE;
-				}
-
-			}
-			_bIsMp3Active = FALSE;
-		}
-		while ( ++i < nNumMP3s );
-		position = 0;
-		nFile = 0;
+		if ( PlayMP3s(filename, nPos, nStream, position, nFile) )
+			return TRUE;
 	}
 	OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
 	return PlayIfOpened(nStream, position);
@@ -299,27 +340,24 @@ cSampleManager::GetStreamedFilePosition(uint8 nStream)
 {
 	S32 currentms;
 	
-	if ( m_bInitialised )
+	if ( m_bInitialised && mp3Stream[nStream] )
 	{
-		if ( mp3Stream[nStream] )
+		if ( _bIsMp3Active )
 		{
-			if ( _bIsMp3Active )
-			{
-				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
-				
-				if ( mp3 != NULL )
-				{
-					AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
-					return currentms + mp3->nTrackStreamPos;
-				}
-				else
-					return 0;
-			}
-			else
+			tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
+			
+			if ( mp3 != NULL )
 			{
 				AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
-				return currentms;
+				return currentms + mp3->nTrackStreamPos;
 			}
+			else
+				return 0;
+		}
+		else
+		{
+			AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
+			return currentms;
 		}
 	}
 	
