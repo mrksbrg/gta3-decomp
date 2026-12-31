@@ -559,6 +559,18 @@ namespace mINI
 			}
 		}
 
+		void insertLines(T_LineData& output, std::size_t lastKeyLine, T_LineData const& linesToAdd)
+		{
+			if (!linesToAdd.empty())
+			{
+				output.insert(
+					output.begin() + lastKeyLine,
+					linesToAdd.begin(),
+					linesToAdd.end()
+				);
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -655,14 +667,7 @@ namespace mINI
 				{
 					T_LineData linesToAdd;
 					findNewKeysOfSection(linesToAdd, sectionCurrent, data, original);
-					if (!linesToAdd.empty())
-					{
-						output.insert(
-							output.begin() + lastKeyLine,
-							linesToAdd.begin(),
-							linesToAdd.end()
-						);
-					}
+					insertLines(output, lastKeyLine, linesToAdd);
 					if (writeNewKeys)
 					{
 						writeNewKeys = false;
