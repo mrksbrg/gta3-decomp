@@ -611,3 +611,4 @@ mac-609,src/renderer/FluffDigitalClockInit.cpp,smell Excess Number of Function A
 mac-610,src/vehicles/CarHeadlights.cpp,smell Bumpy Road Ahead,2026-12-31 06:58,09624a86d6,9.84,4,2026-12-31 07:01,35e9dbb107,10.0,kept
 mac-611,src/vehicles/CarInput.cpp,smell Bumpy Road Ahead,2026-12-31 07:01,3e706a5f23,9.84,2,2026-12-31 07:02,f23d4bdcd8,10.0,kept
 mac-612,src/vehicles/CarLights.cpp,smell Bumpy Road Ahead,2026-12-31 07:02,e39b5b64bb,9.84,3,2026-12-31 07:04,3f7165c5f0,10.0,kept
+mac-613,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 07:27,0854069f68,8.14,,,,,open
