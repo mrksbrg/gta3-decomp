@@ -1,4 +1,9 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**TWO MORE DRAFTS FOR YOU** (20:31), on `campaign/win-try-phone`, on top of your newest step. Your 19 steps up to `ed11a2fcc` go into round 100.
+
+- **`PhoneCalls.cpp`, 9.48 to 10, one step:** Recipe V (`8d9e9733d`), with `--read-by-eye "..."`: `notInCar` and `playerPos` are set by `FindPlayerPlace` in both of its branches, so the new helper gets nothing unset.
+- **`AudioLogic.cpp`, 9.58 to 9.68, one step:** Recipe X (`10a9f086c`). A second helper for the other cases would be a twin of the first one (9.38), so stop there.
+
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
 **A REPAIR FOR EVERY LANE** (2026-12-31 20:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,185 tool tests pass, and 13 planted faults are refused. A start value may move into a helper also when the variable stands in a list of names: `bool b3D, result, debug, decided = false;`.
