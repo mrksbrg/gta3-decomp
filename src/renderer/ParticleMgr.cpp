@@ -89,6 +89,40 @@ cParticleSystemMgr::FillParticleAnimation(int32 param, char *value, tParticleSys
 }
 
 void
+cParticleSystemMgr::FillParticleMovement(int32 param, char *value, tParticleSystemData *entry)
+{
+	switch (param) {
+
+		case CFG_PARAM_GRAVITATIONAL_ACCELERATION:
+			entry->m_fGravitationalAcceleration = atof(value);
+			break;
+
+		case CFG_PARAM_FRICTION_DECCELERATION:
+			entry->m_nFrictionDecceleration = atoi(value);
+			break;
+
+		case CFG_PARAM_POSITION_RANDOM_ERROR:
+			entry->m_fPositionRandomError = atof(value);
+			break;
+
+		case CFG_PARAM_VELOCITY_RANDOM_ERROR:
+			entry->m_fVelocityRandomError = atof(value);
+			break;
+
+		case CFG_PARAM_TRAIL_LENGTH_MULTIPLIER:
+			entry->m_fTrailLengthMultiplier = atof(value);
+			break;
+
+		case CFG_PARAM_PARTICLE_CREATE_RANGE:
+			entry->m_fCreateRange = SQR(atof(value));
+			break;
+		default:
+			FillParticleAnimation(param, value, entry);
+			break;
+	}
+}
+
+void
 cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
 {
 	switch ( param )
@@ -193,24 +227,8 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_nRotationSpeed = atoi(value);
 			break;
 
-		case CFG_PARAM_GRAVITATIONAL_ACCELERATION:
-			entry->m_fGravitationalAcceleration = atof(value);
-			break;
-
-		case CFG_PARAM_FRICTION_DECCELERATION:
-			entry->m_nFrictionDecceleration = atoi(value);
-			break;
-
 		case CFG_PARAM_LIFE_SPAN:
 			entry->m_nLifeSpan = atoi(value);
-			break;
-
-		case CFG_PARAM_POSITION_RANDOM_ERROR:
-			entry->m_fPositionRandomError = atof(value);
-			break;
-
-		case CFG_PARAM_VELOCITY_RANDOM_ERROR:
-			entry->m_fVelocityRandomError = atof(value);
 			break;
 
 		case CFG_PARAM_EXPANSION_RATE_ERROR:
@@ -225,19 +243,11 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_nLifeSpanErrorShape = atoi(value);
 			break;
 
-		case CFG_PARAM_TRAIL_LENGTH_MULTIPLIER:
-			entry->m_fTrailLengthMultiplier = atof(value);
-			break;
-
-		case CFG_PARAM_PARTICLE_CREATE_RANGE:
-			entry->m_fCreateRange = SQR(atof(value));
-			break;
-
 		case CFG_PARAM_FLAGS:
 			entry->Flags = atoi(value);
 			break;
 		default:
-			FillParticleAnimation(param, value, entry);
+			FillParticleMovement(param, value, entry);
 			break;
 	}
 }
