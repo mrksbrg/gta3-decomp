@@ -95,7 +95,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 
 	int16 lastEntity;
 	CEntity *entities[16];
-	CWorld::FindObjectsInRange(*source, (*target-*source).Magnitude(), true, &lastEntity, 15, entities, false, true, true, false, false);
+	CWorld::FindObjectsInRange(*source, { (*target-*source).Magnitude(), true, &lastEntity, 15, entities }, { false, true, true, false, false });
 
 	float closestEntityDist = 10000.0f;
 	int16 closestEntity;
@@ -184,7 +184,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 
 	int16 lastEntity;
 	CEntity *entities[16];
-	CWorld::FindObjectsInRange(*source, (*target-*source).Magnitude(), true, &lastEntity, 15, entities, false, true, false, false, false);
+	CWorld::FindObjectsInRange(*source, { (*target-*source).Magnitude(), true, &lastEntity, 15, entities }, { false, true, false, false, false });
 
 	float closestEntityDist = 10000.0f;
 	int16 closestEntity;
@@ -241,7 +241,7 @@ CWeapon::DoDriveByAutoAiming(CEntity *shooter, CVector *source, CVector *target)
 
 	int16 lastEntity;
 	CEntity *entities[16];
-	CWorld::FindObjectsInRange(*source, (*target-*source).Magnitude(), true, &lastEntity, 15, entities, false, false, true, false, false);
+	CWorld::FindObjectsInRange(*source, { (*target-*source).Magnitude(), true, &lastEntity, 15, entities }, { false, false, true, false, false });
 
 	float closestEntityDist = 10000.0f;
 	int16 closestEntity;
