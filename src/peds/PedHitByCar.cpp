@@ -345,6 +345,15 @@ RememberCarThatHit(CPed *ped, CVehicle *car)
 		ped->m_pCollidingEntity = car;
 }
 
+static bool
+IsHitByFront(CVehicle *car, const CVector &distVec, uint8 randVal)
+{
+	float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
+
+	// carFrontAndDistDotProd <= 0.0 car looks to us
+	return HitsFrontOfCar(carFrontAndDistDotProd, randVal);
+}
+
 static void
 BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 {
@@ -382,10 +391,7 @@ BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 
 			}
 		} else {
-			float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
-
-			// carFrontAndDistDotProd <= 0.0 car looks to us
-			if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
+			if (IsHitByFront(car, distVec, randVal)) {
 				killMethod = WEAPONTYPE_RUNOVERBYCAR;
 				nodeToDamage = PED_HEAD;
 				MoveWithCarAndSplatter(ped, car, damageDir);
