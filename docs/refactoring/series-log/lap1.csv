@@ -391,3 +391,4 @@ lap1-385,src/peds/PedLineUp.cpp,function CPed::LineUpPedWithCar,2026-12-31 07:40
 lap1-386,src/renderer/ParticleMgr.cpp,function cParticleSystemMgr::LoadParticleLine,2026-12-31 07:43,96df7363b2,8.9,8,2026-12-31 07:54,c58b5f3032,9.38,kept,
 lap1-387,src/core/FrontendControllerBound.cpp,smell Primitive Obsession,2026-12-31 07:56,e245ad9730,9.68,8,2026-12-31 08:12,e88eb2a345,10.0,kept,
 lap1-388,src/audio/sampman_milesReverb.cpp,function GetReverbRatio,2026-12-31 08:16,09621a4d43,9.84,4,2026-12-31 08:17,2522f49ba5,10.0,kept,
+lap1-389,src/audio/sampman_milesMP3List.cpp,function _FindMP3s,2026-12-31 08:18,dd474dc21c,8.08,,,,,open,
