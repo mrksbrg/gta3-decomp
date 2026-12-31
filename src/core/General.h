@@ -6,6 +6,20 @@
 class CGeneral
 {
 public:
+	static float GetATanOfSteepXY(float x, float y){
+		if(y > 0.0f){
+			if(x > 0.0f)
+				return 0.5f*PI - Atan2(x / y, 1.0f);
+			else
+				return 0.5f*PI + Atan2(-x / y, 1.0f);
+		}else{
+			if(x > 0.0f)
+				return 1.5f*PI + Atan2(x / -y, 1.0f);
+			else
+				return 1.5f*PI - Atan2(-x / -y, 1.0f);
+		}
+	}
+
 	static float GetATanOfXY(float x, float y){
 		if(x == 0.0f && y == 0.0f)
 			return 0.0f;
@@ -13,17 +27,7 @@ public:
 		float yabs = Abs(y);
 
 		if(xabs < yabs){
-			if(y > 0.0f){
-				if(x > 0.0f)
-					return 0.5f*PI - Atan2(x / y, 1.0f);
-				else
-					return 0.5f*PI + Atan2(-x / y, 1.0f);
-			}else{
-				if(x > 0.0f)
-					return 1.5f*PI + Atan2(x / -y, 1.0f);
-				else
-					return 1.5f*PI - Atan2(-x / -y, 1.0f);
-			}
+			return GetATanOfSteepXY(x, y);
 		}else{
 			if(y > 0.0f){
 				if(x > 0.0f)
