@@ -537,46 +537,9 @@ ChooseVideoModeOfMenu(RwVideoMode &vm, RwBool &modeFound)
 }
 #endif
 
-RwBool
-psSelectDevice()
+static RwBool
+StartChosenMode(const RwVideoMode &vm)
 {
-	RwVideoMode			vm;
-	RwInt32				AutoRenderer = 0;
-	
-
-	RwBool modeFound = FALSE;
-	
-	if ( !ChooseSubSystem() )
-		return FALSE;
-
-#ifdef IMPROVED_VIDEOMODE
-	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
-#endif
-
-#ifndef IMPROVED_VIDEOMODE
-	if ( !useDefault )
-	{
-		if ( !ChooseVideoModeOfMenu(vm, modeFound) )
-			return FALSE;
-	}
-#else
-	if ( !useDefault )
-	{
-		if ( !ChooseVideoModeOfSettings(vm) )
-			return FALSE;
-	}
-#endif
-
-	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-
-#ifdef IMPROVED_VIDEOMODE
-	KeepChosenVideoMode(vm);
-#endif
-
-#ifndef PS2_MENU
-	FrontEndMenuManager.m_nCurrOption = 0;
-#endif
-	
 	/* Set up the video mode and set the apps window
 	* dimensions to match */
 	if (!RwEngineSetVideoMode(GcurSelVM))
@@ -592,6 +555,59 @@ psSelectDevice()
 	{
 		ChooseRefreshRate(vm);
 	}
+	return TRUE;
+}
+
+static RwBool
+ChooseModeAtStart(RwVideoMode &vm)
+{
+	RwBool modeFound = FALSE;
+
+#ifndef IMPROVED_VIDEOMODE
+	if ( !useDefault )
+	{
+		if ( !ChooseVideoModeOfMenu(vm, modeFound) )
+			return FALSE;
+	}
+#else
+	if ( !useDefault )
+	{
+		if ( !ChooseVideoModeOfSettings(vm) )
+			return FALSE;
+	}
+#endif
+	return TRUE;
+}
+
+RwBool
+psSelectDevice()
+{
+	RwVideoMode			vm;
+	RwInt32				AutoRenderer = 0;
+	
+
+	if ( !ChooseSubSystem() )
+		return FALSE;
+
+#ifdef IMPROVED_VIDEOMODE
+	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
+#endif
+
+	if ( !ChooseModeAtStart(vm) )
+		return FALSE;
+
+	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+
+#ifdef IMPROVED_VIDEOMODE
+	KeepChosenVideoMode(vm);
+#endif
+
+#ifndef PS2_MENU
+	FrontEndMenuManager.m_nCurrOption = 0;
+#endif
+	
+	if ( !StartChosenMode(vm) )
+		return FALSE;
 	
 #ifdef IMPROVED_VIDEOMODE
 	if (!FrontEndMenuManager.m_nPrefsWindowed)

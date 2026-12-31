@@ -48,6 +48,25 @@ ReadLine(char *buf, ssize_t buflen, ssize_t &bp, char *line)
 	return linelen;
 }
 
+// The rest of a line, from the first flag on, and room for one word of it
+struct RestOfLine
+{
+	char *line;
+	char *word;
+	int start;
+	int len;
+};
+
+static void
+AddPedFlags(const RestOfLine &rest, uint32 &flags)
+{
+	int lp = rest.start;
+	while(sscanf(&rest.line[lp], "%s", rest.word) == 1 && lp <= rest.len){
+		flags |= CPedType::FindPedFlag(rest.word);
+		SkipWord(rest.line, lp);
+	}
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -84,18 +103,12 @@ CPedType::LoadPedData(void)
 		if(strcmp(word, "Threat") == 0){
 			flags = 0;
 			lp += 7;
-			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
-				flags |= FindPedFlag(word);
-				SkipWord(line, lp);
-			}
+			AddPedFlags({ line, word, lp, linelen }, flags);
 			ms_apPedType[type]->m_threats = flags;
 		}else if(strcmp(word, "Avoid") == 0){
 			flags = 0;
 			lp += 6;
-			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
-				flags |= FindPedFlag(word);
-				SkipWord(line, lp);
-			}
+			AddPedFlags({ line, word, lp, linelen }, flags);
 			ms_apPedType[type]->m_avoid = flags;
 		}else{
 			sscanf(line, "%s %f %f %f %f %f", word, &f1, &f2, &f3, &f4, &f5);
