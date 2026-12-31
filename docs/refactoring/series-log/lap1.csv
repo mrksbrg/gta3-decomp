@@ -382,3 +382,4 @@ lap1-376,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over
 lap1-377,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 06:51,989284b69a,6.4,1,2026-12-31 06:55,75fb833b1f,6.43,kept,
 lap1-378,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 06:57,9d231dfce8,8.24,2,2026-12-31 06:58,8fcf4e40d2,8.87,kept,
 lap1-379,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 06:59,a0fab3d48c,6.43,7,2026-12-31 07:11,84dc91739a,7.88,kept,
+lap1-380,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:11,33b45be0dc,7.88,,,,,open,
