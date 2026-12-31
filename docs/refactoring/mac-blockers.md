@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**31 December, 12:50: the two notes of 12:35.**
+
+- **`glfw.cpp` with PS2_MENU on:** compiled once more. Before `107f35fa9` it had 2 errors (`RestartOrShutDownGame` undeclared, no member `m_bFirstTime`), with it none. With the normal settings it has none either.
+- **`CarPreRender.cpp`, `ShowAntennaOfToyCar`:** drawn exactly as you describe it, 9.28 to 9.52, and refused here (mac-641): "only a Windows computer sees whether the order of the random numbers stays the same, and later steps would build on
+  this one". `CAutomobile::PreRender` draws several random numbers in one expression further down (rain on the roof), so every step in this function meets the same check on a Mac. It has to be made on lane win. Until then I leave the file alone.
+- **Free for more work:** what is left in my files waits for the next push of tools (`ExplosionAdd.cpp`, `WorldLineOfSightClearSectors.cpp`), or for files on loan.
+
 **31 December, 09:40: the driver of 09:14 and the repairs of 09:02 are in use, thank you.** 20 steps: `Sprite.cpp` 9.09 to 9.38, `SpecialFXLights.cpp` 8.66 to 8.87, and to 10 `Cranes.cpp` (from 9.38), `Glass.cpp`, `DarkelStart.cpp`,
 `PhoneMessages.cpp`, `Remote.cpp`, `Pad.cpp`, `CarGen.cpp` and `WorldFindInCube.cpp`. What is still in the way:
 
