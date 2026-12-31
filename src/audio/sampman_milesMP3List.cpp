@@ -390,30 +390,30 @@ _FindMP3s(void)
 
 			
 			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-			if ( mp3Stream[0] )
+			if ( !mp3Stream[0] )
 			{
-				MeasureTrack(&total_ms);
-				
-				OutputDebugString(fd.cFileName);
-				
-				_pMP3List = new tMP3Entry;
-				
-				if ( _pMP3List  == NULL)
-					break;
-				
-				BeginMP3List(fd, total_ms);
-				
-				KeepLinkOfFirstMP3(bShortcut, filepath);
-				
-				pList = _pMP3List;
-				
-				ReportValidMP3(f);
-				
-				bInitFirstEntry = FALSE;
+				ReportInvalidMP3(filepath, f);
 				continue;
 			}
 
-			ReportInvalidMP3(filepath, f);
+			MeasureTrack(&total_ms);
+			
+			OutputDebugString(fd.cFileName);
+			
+			_pMP3List = new tMP3Entry;
+			
+			if ( _pMP3List  == NULL)
+				break;
+			
+			BeginMP3List(fd, total_ms);
+			
+			KeepLinkOfFirstMP3(bShortcut, filepath);
+			
+			pList = _pMP3List;
+			
+			ReportValidMP3(f);
+			
+			bInitFirstEntry = FALSE;
 		}
 		else
 		{
