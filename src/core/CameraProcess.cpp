@@ -266,9 +266,11 @@ CCamera::Process(void)
 		float Beta_other;
 		FindAnglesOfFront(tmpFront, Alpha_other, Beta_other);
 		tmpFront = Cams[ActiveCam].Front;
-		float Alpha_active;
-		float Beta_active;
-		FindAnglesOfFront(tmpFront, Alpha_active, Beta_active);
+		float Alpha_active = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
+		if(Alpha_active > PI) Alpha_active -= TWOPI;
+		float Beta_active = 0.0f;
+		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
+			Beta_active = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 
 		float DeltaBeta = Beta_active - Beta_other;
 		float Alpha = inter*Alpha_active + (1.0f-inter)*Alpha_other;
