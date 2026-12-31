@@ -88,6 +88,15 @@ static const LimbShot aLimbShots[] = {
 };
 
 static void
+ShootHeadOff(CPed *ped, uint8 direction, Injury &injury)
+{
+	injury.dieAnim = ANIM_STD_KO_SHOT_FACE;
+	ped->RemoveBodyPart(PED_HEAD, direction);
+	injury.headShot = true;
+	injury.willLinger = true;
+}
+
+static void
 InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &injury)
 {
 	for (const LimbShot &shot : aLimbShots)
@@ -107,10 +116,7 @@ InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &inju
 			injury.dieAnim = ANIM_STD_KO_SHOT_STOMACH;
 			break;
 		case PEDPIECE_HEAD:
-			injury.dieAnim = ANIM_STD_KO_SHOT_FACE;
-			ped->RemoveBodyPart(PED_HEAD, direction);
-			injury.headShot = true;
-			injury.willLinger = true;
+			ShootHeadOff(ped, direction, injury);
 			break;
 		default:
 			break;
