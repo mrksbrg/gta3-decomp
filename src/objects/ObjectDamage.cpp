@@ -143,6 +143,38 @@ HideAtRest(CObject *object)
 	object->SetTurnSpeed(0.0f, 0.0f, 0.0f);
 }
 
+static void
+SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
+	switch (object->m_nCollisionDamageEffect)
+	{
+	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
+		HideAtRest(object);
+		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
+		break;
+	}
+	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
+		HideAtRest(object);
+		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
+		break;
+	}
+	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
+		HideAtRest(object);
+		ThrowConePieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
+		break;
+	}
+	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
+		HideAtRest(object);
+		ThrowBarpostPieces(vecPos, fDirectionZ, nFrameGen);
+		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
+		break;
+	}
+	}
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -174,29 +206,8 @@ CObject::ObjectDamage(float amount)
 			HideAtRest(this);
 		}
 		break;
-	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
-		HideAtRest(this);
-		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
+	default:
+		SmashIntoPieces(this, vecPos, fDirectionZ, nFrameGen);
 		break;
-	}
-	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
-		HideAtRest(this);
-		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
-		break;
-	}
-	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
-		HideAtRest(this);
-		ThrowConePieces(vecPos, fDirectionZ, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
-		break;
-	}
-	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
-		HideAtRest(this);
-		ThrowBarpostPieces(vecPos, fDirectionZ, nFrameGen);
-		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
-		break;
-	}
 	}
 }
