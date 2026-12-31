@@ -581,22 +581,10 @@ MustRestart(void)
 	return FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD;
 }
 
-void
-Idle(void *arg)
-{
-#ifdef ASPECT_RATIO_SCALE
-	CDraw::SetAspectRatio(CDraw::FindAspectRatio());
-#endif
-
-	CTimer::Update();
-
-	tbInit();
-
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-
-	// We're basically merging FrontendIdle and Idle (just like TheGame on PS2)
 #ifdef PS2_SAVE_DIALOG
+static void
+ProcessMenuOrGame(void)
+{
 	// Only exists on PC FrontendIdle, probably some PS2 bug fix
 	if (FrontEndMenuManager.m_bMenuActive)
 		CSprite2d::SetRecipNearClip();
@@ -616,6 +604,26 @@ Idle(void *arg)
 		DMAudio.Service();
 		tbEndTimer("DMAudio.Service");
 	}
+}
+#endif
+
+void
+Idle(void *arg)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CDraw::SetAspectRatio(CDraw::FindAspectRatio());
+#endif
+
+	CTimer::Update();
+
+	tbInit();
+
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+
+	// We're basically merging FrontendIdle and Idle (just like TheGame on PS2)
+#ifdef PS2_SAVE_DIALOG
+	ProcessMenuOrGame();
 
 	if (RsGlobal.quit)
 		return;
