@@ -137,6 +137,18 @@ IsNextToFear(const ClosestThreat &threat, float nearPedDistSqr, bool weSawOurEne
 	return sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy;
 }
 
+static bool
+IsInLineOfSight(const CVector &ourPos, CPed *nearPed)
+{
+	CColPoint foundCol;
+	CEntity *foundEnt;
+
+	// We don't see him yet but he's behind a ped, vehicle or object
+	// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
+	return !CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
+		true, false, false, false, false, false, false);
+}
+
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
@@ -180,13 +192,7 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 		} else if (!weSawOurEnemy) {
 			CPed *nearPed = ped->m_nearPeds[i];
 			if (nearPed->m_nPedState == PED_ATTACK) {
-				CColPoint foundCol;
-				CEntity *foundEnt;
-
-				// We don't see him yet but he's behind a ped, vehicle or object
-				// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-				if (!CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
-					true, false, false, false, false, false, false)) {
+				if (IsInLineOfSight(ourPos, nearPed)) {
 
 					if (nearPed->m_pedInObjective == ped) {
 						float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
