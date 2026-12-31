@@ -246,6 +246,19 @@ FindNextMP3(tMP3Entry *&mp3)
 }
 
 static bool8
+FindCurrentMP3(uint32 nPos, uint32 &position, tMP3Entry *&e)
+{
+	if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
+		position = 0;
+	e = _pMP3List;
+
+	// Try to continue from previous song, if already started
+	if(!_GetMP3PosFromStreamPos(&position, &e) && !e)
+		return FALSE;
+	return TRUE;
+}
+
+static bool8
 PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
 {
 	uint32 i = 0;
@@ -255,12 +268,9 @@ PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nF
 		// Just switched to MP3 player
 		if ( !_bIsMp3Active && i == 0 )
 		{
-			if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
-				position = 0;
-			tMP3Entry *e = _pMP3List;
-
-			// Try to continue from previous song, if already started
-			if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
+			tMP3Entry *e;
+			if ( !FindCurrentMP3(nPos, position, e) )
+			{
 				nFile = 0;
 				return FALSE;
 			}
