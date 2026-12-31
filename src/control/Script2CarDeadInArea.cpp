@@ -28,7 +28,7 @@ int8 CRunningScript::IsCarDeadInArea3D()
 	if (ScriptParams[7])
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { x1, y1, x2, y2 }, (z1 + z2) / 2);
 	if (CTheScripts::DbgFlag)
-		CTheScripts::DrawDebugCube(x1, y1, z1, x2, y2, z2);
+		CTheScripts::DrawDebugCube({ x1, y1, z1, x2, y2, z2 });
 	return 0;
 }
 

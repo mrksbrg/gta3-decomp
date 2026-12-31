@@ -129,7 +129,7 @@ SlowDownUnderWater(CPed *ped, const CVector &buoyancyImpulse, float &speedMult)
 		ped->m_vecMoveSpeed.y *= speedMult;
 		ped->m_vecMoveSpeed.z *= speedMult;
 		ped->bIsStanding = false;
-		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 3.0f * CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 3.0f * CTimer::GetTimeStep(), { PEDPIECE_TORSO, 0 });
 	}
 }
 
@@ -137,7 +137,7 @@ static void
 StepOntoDryLand(CPed *ped, CVector &pos, const CRGBA &color)
 {
 	if (ped->m_fHealth > 20.0f)
-		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 15.0f, PEDPIECE_TORSO, false);
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, 15.0f, { PEDPIECE_TORSO, false });
 
 	if (ped->bIsInTheAir) {
 		RpAnimBlendClumpSetBlendDeltas(ped->GetClump(), ASSOC_PARTIAL, -1000.0f);
@@ -337,7 +337,7 @@ HurtByHardLanding(CPed *ped, CEntity *collidingEnt, float speed)
 		dir = ped->GetLocalDirection(offset);
 	}
 
-	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, damage, PEDPIECE_TORSO, dir);
+	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, damage, { PEDPIECE_TORSO, dir });
 	if (ped->IsPlayer() && damage2 > 5.0f)
 		ped->Say(SOUND_PED_LAND);
 }
@@ -379,7 +379,7 @@ HurtByFastLanding(CPed *ped, CEntity *collidingEnt, float speedSqr)
 		CVector2D offset = -ped->m_vecMoveSpeed;
 		dir = ped->GetLocalDirection(offset);
 	}
-	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), PEDPIECE_TORSO, dir);
+	ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 350.0f * sq(speedSqr), { PEDPIECE_TORSO, dir });
 }
 #endif
 
@@ -409,7 +409,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 		HurtByHardLanding(ped, collidingEnt, speed);
 
 	} else if (IsFallingWithAnim(ped, fallAnim)) {
-		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
+		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, { PEDPIECE_TORSO, 2 });
 	}
 #else
 	float speedSqr = 0.0f;
@@ -418,7 +418,7 @@ HurtByLanding(CPed *ped, CEntity *collidingEnt)
 		HurtByFastLanding(ped, collidingEnt, speedSqr);
 
 	} else if (IsFallingInAnim(ped, fallAnim)) {
-		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, PEDPIECE_TORSO, 2);
+		ped->InflictDamage(collidingEnt, WEAPONTYPE_FALL, 15.0f, { PEDPIECE_TORSO, 2 });
 	}
 #endif
 }

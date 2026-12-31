@@ -151,7 +151,7 @@ BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 	float damage;
 	damage = FindDamageByCar(ped, car);
 
-	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
+	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, { PEDPIECE_TORSO, fallDirection });
 	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
 
 	if (LiesFreely(ped) &&
@@ -415,7 +415,7 @@ BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 
 	ePedPieceTypes pieceToDamage;
 	FindPieceToDamage(nodeToDamage, pieceToDamage);
-	ped->InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
+	ped->InflictDamage(car, killMethod, 1000.0f, { pieceToDamage, damageDir });
 
 	StayUnderCar(ped, car, nodeToDamage);
 }

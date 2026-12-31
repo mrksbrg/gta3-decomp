@@ -386,7 +386,7 @@ HurtPed(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const BulletHit &hi
 
 	if ( CannotFlinch(victimPed) )
 	{
-		victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+		victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, { (ePedPieceTypes)hit.point->pieceB, (uint8)localDir });
 	}
 	else
 	{
@@ -395,13 +395,13 @@ HurtPed(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const BulletHit &hi
 			PushOver(victimPed, posOffset, localDir);
 
 
-			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, { (ePedPieceTypes)hit.point->pieceB, (uint8)localDir });
 		}
 		else
 		{
 			FlinchWhenShot(victimPed, localDir, weapon);
 
-			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+			victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, { (ePedPieceTypes)hit.point->pieceB, (uint8)localDir });
 		}
 	}
 }

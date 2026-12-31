@@ -1,5 +1,14 @@
 # Results of the checks of lane lap2
 
+**ONE MORE REPAIR FOR EVERY LANE** (2026-12-31 19:12, in the commit that brings this line). A helper for the `#elif Y` half may also stand behind a longer first line: for `#if A` / `#elif Y` it stands in `#if !(A) && Y`, with A and Y word for word and the brackets around all of A. A wrong order, a missing `!`, lost or wrong brackets, `||` for `&&` and an earlier `#elif` left out are refused (planted faults in `test_secondhalf.py`).
+
+**FIVE REPAIRS FOR EVERY LANE** (2026-12-31 18:38, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1170 tool tests pass.
+
+- **A helper for an `#elif` half.** For `#ifdef X` / `#elif Y` the new function stands in `#if !defined X && Y`, with X and Y word for word. If Y has an `||`, it stays refused, unless Y has brackets around all of it. Only the first `#elif` behind an `#ifdef X` or `#if defined X` counts.
+- **Recipe A, two classes with a function of one name:** `car->InflictDamage(a, b, c)` no longer counts as a call of `CPed::InflictDamage` with five arguments.
+- **A return type on a line of its own** is read as part of the function, also if the `{` stands behind the head.
+- **Recipe D, two equal static helpers in the two halves of an `#if`:** one of them may go, and the one that stays may move up in front of the `#if`. They have to be the same but for the names of the parameters, and hold no static variable. The step needs `--trial left-out`.
+
 **THREE REPAIRS FOR EVERY LANE** (2026-12-31 17:29, in the commit that brings this line). Take `tools/` and `docs/refactoring/checked-variables.csv` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,149 tool tests pass.
 
 - **The end of a function may be written as `}}` on one line.** The scanner read such a function and the next one as one, so refusals named the wrong function. Better still: write the last `}` on a line of its own.
@@ -122,6 +131,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
 
+**ROUND 97 PASSED** (2026-12-31 18:37), 199 of 199. No step of yours is in it. Go on from `campaign/win-97`; push the next batch as soon as it is ready.
+
 **ROUND 96 PASSED** (2026-12-31 17:26), 199 of 199. No step of yours is in it. Go on from `campaign/win-96`; push the next batch as soon as it is ready.
 
 **ROUND 95 PASSED** (2026-12-31 16:39), 199 of 199. No step of yours is in it. Go on from `campaign/win-95`; push the next batch as soon as it is ready.
@@ -241,7 +252,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-96` passed round 96; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-97` passed round 97; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

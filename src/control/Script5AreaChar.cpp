@@ -70,7 +70,7 @@ DrawDebugArea(bool b3D, const CheckedCharArea &area, const float &infZ, const fl
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
-		CTheScripts::DrawDebugCube(area.infX, area.infY, infZ, area.supX, area.supY, supZ);
+		CTheScripts::DrawDebugCube({ area.infX, area.infY, infZ, area.supX, area.supY, supZ });
 	else
 		CTheScripts::DrawDebugSquare(area.infX, area.infY, area.supX, area.supY);
 }

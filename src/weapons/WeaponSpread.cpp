@@ -396,7 +396,7 @@ HurtPedWithShotgun(CWeapon *weapon, CPed *victimPed, CWeaponInfo *info, const Sh
 
 	PushShotPed(victimPed, posOffset, localDir);
 
-	victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, (ePedPieceTypes)hit.point->pieceB, localDir);
+	victimPed->InflictDamage(hit.shooter, weapon->m_eWeaponType, info->m_nDamage, { (ePedPieceTypes)hit.point->pieceB, (uint8)localDir });
 
 	ReportShotAtPed(victimPed, hit.victim, hit.shooter);
 

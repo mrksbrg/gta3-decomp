@@ -30,21 +30,21 @@ void CTheScripts::DrawDebugSquare(float infX, float infY, float supX, float supY
 	CTheScripts::ScriptDebugLine3D({ p4.x, p4.y, p4.z, p1.x, p1.y, p1.z, DbgLineColour, DbgLineColour });
 }
 
-void CTheScripts::DrawDebugAngledSquare(float infX, float infY, float supX, float supY, float rotSupX, float rotSupY, float rotInfX, float rotInfY)
+void CTheScripts::DrawDebugAngledSquare(const CDebugAngledSquare &square)
 {
 	CColPoint tmpCP;
 	CEntity* tmpEP;
 	CVector p1, p2, p3, p4;
-	p1 = CVector(infX, infY, -1000.0f);
+	p1 = CVector(square.infX, square.infY, -1000.0f);
 	CWorld::ProcessVerticalLine(p1, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p1.z = 2.0f + tmpCP.point.z;
-	p2 = CVector(supX, supY, -1000.0f);
+	p2 = CVector(square.supX, square.supY, -1000.0f);
 	CWorld::ProcessVerticalLine(p2, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p2.z = 2.0f + tmpCP.point.z;
-	p3 = CVector(rotSupX, rotSupY, -1000.0f);
+	p3 = CVector(square.rotSupX, square.rotSupY, -1000.0f);
 	CWorld::ProcessVerticalLine(p3, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p3.z = 2.0f + tmpCP.point.z;
-	p4 = CVector(rotInfX, rotInfY, -1000.0f);
+	p4 = CVector(square.rotInfX, square.rotInfY, -1000.0f);
 	CWorld::ProcessVerticalLine(p4, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p4.z = 2.0f + tmpCP.point.z;
 	CTheScripts::ScriptDebugLine3D({ p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, DbgLineColour, DbgLineColour });
@@ -53,34 +53,34 @@ void CTheScripts::DrawDebugAngledSquare(float infX, float infY, float supX, floa
 	CTheScripts::ScriptDebugLine3D({ p4.x, p4.y, p4.z, p1.x, p1.y, p1.z, DbgLineColour, DbgLineColour });
 }
 
-void CTheScripts::DrawDebugCube(float infX, float infY, float infZ, float supX, float supY, float supZ)
+void CTheScripts::DrawDebugCube(const CDebugCube &cube)
 {
-	CTheScripts::ScriptDebugLine3D({ infX, infY, infZ, supX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, infY, infZ, supX, supY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, supY, infZ, infX, supY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, supY, infZ, infX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, infY, supZ, supX, infY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, infY, supZ, supX, supY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, supY, supZ, infX, supY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, supY, supZ, infX, infY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, infY, supZ, infX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, infY, supZ, supX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, supY, supZ, supX, supY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, supY, supZ, infX, supY, infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.infY, cube.infZ, cube.supX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.infY, cube.infZ, cube.supX, cube.supY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.supY, cube.infZ, cube.infX, cube.supY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.supY, cube.infZ, cube.infX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.infY, cube.supZ, cube.supX, cube.infY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.infY, cube.supZ, cube.supX, cube.supY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.supY, cube.supZ, cube.infX, cube.supY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.supY, cube.supZ, cube.infX, cube.infY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.infY, cube.supZ, cube.infX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.infY, cube.supZ, cube.supX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.supY, cube.supZ, cube.supX, cube.supY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.supY, cube.supZ, cube.infX, cube.supY, cube.infZ, DbgLineColour, DbgLineColour });
 }
 
-void CTheScripts::DrawDebugAngledCube(float infX, float infY, float infZ, float supX, float supY, float supZ, float rotSupX, float rotSupY, float rotInfX, float rotInfY)
+void CTheScripts::DrawDebugAngledCube(const CDebugAngledCube &cube)
 {
-	CTheScripts::ScriptDebugLine3D({ infX, infY, infZ, supX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, infY, infZ, rotSupX, rotSupY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ rotSupX, rotSupY, infZ, rotInfX, rotInfY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ rotInfX, rotInfY, infZ, infX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, infY, supZ, supX, infY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, infY, supZ, rotSupX, rotSupY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ rotSupX, rotSupY, rotInfX, rotInfY, supY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ rotInfX, rotInfY, supZ, infX, infY, supZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ infX, infY, supZ, infX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ supX, infY, supZ, supX, infY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ rotSupX, rotSupY, supZ, rotSupX, rotSupY, infZ, DbgLineColour, DbgLineColour });
-	CTheScripts::ScriptDebugLine3D({ rotInfX, rotInfY, supZ, rotInfX, rotInfY, infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.infY, cube.infZ, cube.supX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.infY, cube.infZ, cube.rotSupX, cube.rotSupY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.rotSupX, cube.rotSupY, cube.infZ, cube.rotInfX, cube.rotInfY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.rotInfX, cube.rotInfY, cube.infZ, cube.infX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.infY, cube.supZ, cube.supX, cube.infY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.infY, cube.supZ, cube.rotSupX, cube.rotSupY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.rotSupX, cube.rotSupY, cube.rotInfX, cube.rotInfY, cube.supY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.rotInfX, cube.rotInfY, cube.supZ, cube.infX, cube.infY, cube.supZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.infX, cube.infY, cube.supZ, cube.infX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.supX, cube.infY, cube.supZ, cube.supX, cube.infY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.rotSupX, cube.rotSupY, cube.supZ, cube.rotSupX, cube.rotSupY, cube.infZ, DbgLineColour, DbgLineColour });
+	CTheScripts::ScriptDebugLine3D({ cube.rotInfX, cube.rotInfY, cube.supZ, cube.rotInfX, cube.rotInfY, cube.infZ, DbgLineColour, DbgLineColour });
 }

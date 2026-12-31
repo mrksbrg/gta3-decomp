@@ -719,7 +719,7 @@ GetClosestCarNodeWithHeading(CRunningScript *script, int32)
 	script->CollectParameters(&script->m_nIp, 3);
 	CVector pos = *(CVector*)&ScriptParams[0];
 	PutOnGroundIfNoHeight(pos);
-	int node = ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f, true, true);
+	int node = ThePaths.FindNodeClosestToCoors(pos, { 0, 999999.9f }, true, true);
 	*(CVector*)&ScriptParams[0] = ThePaths.m_pathNodes[node].GetPosition();
 	*(float*)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacement(node);
 	script->StoreParameters(&script->m_nIp, 4);

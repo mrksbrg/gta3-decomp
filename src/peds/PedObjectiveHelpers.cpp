@@ -392,7 +392,7 @@ static void
 GetNewCarOffScreen(CPed *ped)
 {
 	CVector ourPos = ped->GetPosition();
-	int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f);
+	int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, { PATH_CAR, 20.0f });
 	if (closestNode >= 0) {
 		int16 colliding;
 		CWorld::FindObjectsKindaColliding(ThePaths.m_pathNodes[closestNode].GetPosition(),

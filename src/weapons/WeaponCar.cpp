@@ -255,7 +255,7 @@ HitPedFromCar(CAutomobile *shooter, CEntity *victim, CWeaponInfo *info, const Sh
 		victimPed->ReactToAttack(FindPlayerPed());
 		FlinchFromShot(victimPed, localDir);
 
-		victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, (ePedPieceTypes)shot.pieceB, localDir);
+		victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, { (ePedPieceTypes)shot.pieceB, (uint8)localDir });
 
 		BleedFromShot(victimPed, pos);
 

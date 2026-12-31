@@ -147,7 +147,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 				asoc->blendAmount = 0.0f;
 				asoc->blendDelta  = 8.0f;
 
-				victimPed->InflictDamage(nil, WEAPONTYPE_UZI, damage, (ePedPieceTypes)point.pieceB, localDir);
+				victimPed->InflictDamage(nil, WEAPONTYPE_UZI, damage, { (ePedPieceTypes)point.pieceB, (uint8)localDir });
 
 				pos.z += 0.8f;
 

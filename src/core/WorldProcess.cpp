@@ -42,8 +42,7 @@ ReturnOrRemoveFallenPed(CPed *ped)
 {
 	if(ped->GetPosition().z < MAP_Z_LOW_LIMIT) {
 		if(ped->CharCreatedBy != RANDOM_CHAR || ped->IsPlayer()) {
-			int closestNode = ThePaths.FindNodeClosestToCoors(ped->GetPosition(), PATH_PED,
-			                                                  999999.9f, false, false);
+			int closestNode = ThePaths.FindNodeClosestToCoors(ped->GetPosition(), { PATH_PED, 999999.9f }, false, false);
 			CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
 			newPos.z += 2.0f;
 			ped->Teleport(newPos);
@@ -80,8 +79,7 @@ ReturnFallenCar(int poolIndex)
 	if(veh) {
 		if(veh->GetPosition().z < MAP_Z_LOW_LIMIT) {
 			if(MustCarBeKept(veh)) {
-				int closestNode = ThePaths.FindNodeClosestToCoors(veh->GetPosition(), PATH_CAR,
-				                                                  999999.9f, false, false);
+				int closestNode = ThePaths.FindNodeClosestToCoors(veh->GetPosition(), { PATH_CAR, 999999.9f }, false, false);
 				CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
 				newPos.z += 3.0f;
 				veh->Teleport(newPos);

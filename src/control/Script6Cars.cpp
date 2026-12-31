@@ -212,7 +212,7 @@ GetClosestCarNodeWithHeadingTowardsPoint(CRunningScript *script, int32)
 	PutOnGroundIfNoHeight(pos);
 	float destX = *(float*)&ScriptParams[3];
 	float destY = *(float*)&ScriptParams[4];
-	int32 nid = ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f, true, true);
+	int32 nid = ThePaths.FindNodeClosestToCoors(pos, { 0, 999999.9f }, true, true);
 	CPathNode* pNode = &ThePaths.m_pathNodes[nid];
 	*(CVector*)&ScriptParams[0] = pNode->GetPosition();
 	*(float*)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacementFacingDestination(nid, destX, destY, true);
@@ -228,7 +228,7 @@ GetClosestCarNodeWithHeadingAwayPoint(CRunningScript *script, int32)
 	PutOnGroundIfNoHeight(pos);
 	float destX = *(float*)&ScriptParams[3];
 	float destY = *(float*)&ScriptParams[4];
-	int32 nid = ThePaths.FindNodeClosestToCoors(pos, 0, 999999.9f, true, true);
+	int32 nid = ThePaths.FindNodeClosestToCoors(pos, { 0, 999999.9f }, true, true);
 	CPathNode* pNode = &ThePaths.m_pathNodes[nid];
 	*(CVector*)&ScriptParams[0] = pNode->GetPosition();
 	*(float*)&ScriptParams[3] = ThePaths.FindNodeOrientationForCarPlacementFacingDestination(nid, destX, destY, false);
