@@ -18,21 +18,11 @@ public:
 		float xabs = Abs(x);
 		float yabs = Abs(y);
 
-		if(xabs < yabs){
+		if(xabs < yabs)
 			return GetATanOfSteepXY(x, y);
-		}else{
-			if(y > 0.0f){
-				if(x > 0.0f)
-					return Atan2(y / x, 1.0f);
-				else
-					return PI - Atan2(y / -x, 1.0f);
-			}else{
-				if(x > 0.0f)
-					return 2.0f*PI - Atan2(-y / x, 1.0f);
-				else
-					return PI + Atan2(-y / -x, 1.0f);
-			}
-		}
+		if(y > 0.0f)
+			return x > 0.0f ? Atan2(y / x, 1.0f) : PI - Atan2(y / -x, 1.0f);
+		return x > 0.0f ? 2.0f*PI - Atan2(-y / x, 1.0f) : PI + Atan2(-y / -x, 1.0f);
 	}
 
 	static float LimitToHalfTurns(float result, float halfTurn)
