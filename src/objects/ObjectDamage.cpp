@@ -175,6 +175,17 @@ SmashIntoPieces(CObject *object, const CVector &vecPos, float fDirectionZ, int8 
 	}
 }
 
+static void
+SmashIfDamagedAlready(CObject *object)
+{
+	if (!object->bRenderDamaged) {
+		object->bRenderDamaged = true;
+	}
+	else {
+		HideAtRest(object);
+	}
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -199,12 +210,7 @@ CObject::ObjectDamage(float amount)
 		HideAtRest(this);
 		break;
 	case DAMAGE_EFFECT_CHANGE_THEN_SMASH:
-		if (!bRenderDamaged) {
-			bRenderDamaged = true;
-		}
-		else {
-			HideAtRest(this);
-		}
+		SmashIfDamagedAlready(this);
 		break;
 	default:
 		SmashIntoPieces(this, vecPos, fDirectionZ, nFrameGen);

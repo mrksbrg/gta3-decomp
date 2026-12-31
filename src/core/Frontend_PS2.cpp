@@ -1725,12 +1725,20 @@ ReadDirections(CMenuPage &page)
 		page.GoUp();
 }
 
+#ifdef GTA_PC
+static bool
+IsSelectJustPressed(void)
+{
+	return CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown();
+}
+#endif
+
 static void
 ReadWarningInput(CMenuPage &page)
 {
 #ifdef GTA_PC
 	ReadDirections(page);
-	if ( CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetRightMouseJustDown() )
+	if ( IsSelectJustPressed() )
 		page.SelectCurrentOptionUnderCursor();
 
 	if ( CPad::GetPad(0)->GetCircleJustDown() || CPad::GetPad(0)->GetEscapeJustDown() )
