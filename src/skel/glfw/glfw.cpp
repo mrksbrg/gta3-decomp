@@ -1960,6 +1960,20 @@ HandleSignals(void)
 }
 #endif
 
+static void
+ProcessOrReturnToForeground(void)
+{
+	if ( ForegroundApp )
+	{
+		ProcessGameState();
+	}
+	else
+	{
+		ReturnToForeground();
+		
+	}
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2145,15 +2159,7 @@ main(int argc, char *argv[])
 				TheModelViewer();
 			} else
 #endif
-			if ( ForegroundApp )
-			{
-				ProcessGameState();
-			}
-			else
-			{
-				ReturnToForeground();
-				
-			}
+			ProcessOrReturnToForeground();
 		}
 
 		
