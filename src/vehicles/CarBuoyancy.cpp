@@ -256,39 +256,40 @@ CAutomobile::ProcessBuoyancy(void)
 		static RwRGBA smokeCol = {255, 255, 255, 255};
 
 		for(i = 0; i < 4; i++){
-			if(IsWheelInPuddle(this, i)){
-				CVector pos = m_aWheelColPoints[i].point + 0.3f*GetUp() - GetPosition();
-				CVector vSpeed = GetSpeed(pos);
-				vSpeed.z = 0.0f;
+			if(!IsWheelInPuddle(this, i))
+				continue;
+
+			CVector pos = m_aWheelColPoints[i].point + 0.3f*GetUp() - GetPosition();
+			CVector vSpeed = GetSpeed(pos);
+			vSpeed.z = 0.0f;
 #ifdef GTA_PS2_STUFF
-				// ps2 puddle physics
-				CVector moveForce = CTimer::GetTimeStep() * (m_fMass * (vSpeed * -0.003f));
-				ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
+			// ps2 puddle physics
+			CVector moveForce = CTimer::GetTimeStep() * (m_fMass * (vSpeed * -0.003f));
+			ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
 #endif
-				float fSpeed = vSpeed.MagnitudeSqr();
+			float fSpeed = vSpeed.MagnitudeSqr();
 #ifdef PC_PARTICLE
-				if(fSpeed > sq(0.05f)){
-					fSpeed = Sqrt(fSpeed);
+			if(fSpeed > sq(0.05f)){
+				fSpeed = Sqrt(fSpeed);
 
-					float size = Min((fSpeed < 0.15f ? 0.25f : 0.75f)*fSpeed, 0.6f);
-					CVector right = 0.2f*fSpeed*GetRight() + 0.2f*vSpeed;
+				float size = Min((fSpeed < 0.15f ? 0.25f : 0.75f)*fSpeed, 0.6f);
+				CVector right = 0.2f*fSpeed*GetRight() + 0.2f*vSpeed;
 
-					CParticle::AddParticle(PARTICLE_PED_SPLASH,
-						pos + GetPosition(), -0.5f*right,
-						nil, size, splashCol,
-						CGeneral::GetRandomNumberInRange(0.0f, 10.0f),
-						CGeneral::GetRandomNumberInRange(0.0f, 90.0f), 1, 0);
+				CParticle::AddParticle(PARTICLE_PED_SPLASH,
+					pos + GetPosition(), -0.5f*right,
+					nil, size, splashCol,
+					CGeneral::GetRandomNumberInRange(0.0f, 10.0f),
+					CGeneral::GetRandomNumberInRange(0.0f, 90.0f), 1, 0);
 
-					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
-						pos + GetPosition(), -0.6f*right,
-						nil, size, smokeCol, 0, 0, 0, 0);
-				
-					PlaySplashNowAndThen(this, fSpeed);
-				}
-#else
-				SplashFromWheel(this, i, fSpeed);
-#endif	
+				CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
+					pos + GetPosition(), -0.6f*right,
+					nil, size, smokeCol, 0, 0, 0, 0);
+			
+				PlaySplashNowAndThen(this, fSpeed);
 			}
+#else
+			SplashFromWheel(this, i, fSpeed);
+#endif	
 		}
 	}
 }
