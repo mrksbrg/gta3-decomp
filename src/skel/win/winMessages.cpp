@@ -108,6 +108,14 @@ WaitForAudioCD(void)
 	}
 }
 
+static bool
+IsAudioDrive(const PDEV_BROADCAST_VOLUME &pVol)
+{
+	char c = DMAudio.GetCDAudioDriveLetter();
+
+	return c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A'));
+}
+
 static void
 OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
 {
@@ -116,9 +124,7 @@ OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
 		PDEV_BROADCAST_VOLUME pVol = (PDEV_BROADCAST_VOLUME)pDev;
 		if ( pVol->dbcv_flags & DBTF_MEDIA )
 		{
-			char c = DMAudio.GetCDAudioDriveLetter();
-			
-			if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
+			if ( IsAudioDrive(pVol) )
 			{
 				WaitForAudioCD();
 			}
