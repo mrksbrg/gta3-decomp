@@ -442,6 +442,42 @@ TurnRain(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
 	}
 }
 
+// How the drops look and fall on the screen
+struct RainOnScreen
+{
+	const RwRGBA *colour;
+	float width;
+	float height;
+	float angle;
+	float baseX;
+	float baseY;
+	int frame;
+	int numDrops;
+};
+
+// Drops that start at the upper edge
+static void
+AddDropsFromTop(const RainOnScreen &rain)
+{
+	CVector xpos(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < 2 * rain.numDrops; i++) {
+		CVector dir;
+		float swayXTop = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		float speedXTop = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		dir.x = (swayXTop + rain.baseX) * speedXTop;
+		float swayYTop = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		float speedYTop = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		dir.y = (swayYTop + rain.baseY) * speedYTop;
+		dir.z = 0;
+		int32 turnTop = CGeneral::GetRandomNumberInRange(-10, 10);
+		float sizeTop = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, xpos, dir, nil, sizeTop,
+			*rain.colour, 0, rain.angle + turnTop, rain.frame);
+		xpos.x += rain.width / (2 * rain.numDrops);
+		xpos.x += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
+	}
+}
+
 void CWeather::AddRain()
 {
 	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
@@ -464,23 +500,7 @@ void CWeather::AddRain()
 	float cos_angle = Cos(rain_angle);
 	float base_x = 0.0f * cos_angle - 1.0f * sin_angle;
 	float base_y = 1.0f * cos_angle + 0.0f * sin_angle;
-	CVector xpos(0.0f, 0.0f, 0.0f);
-	for (int i = 0; i < 2 * num_drops; i++) {
-		CVector dir;
-		float swayXTop = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
-		float speedXTop = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.x = (swayXTop + base_x) * speedXTop;
-		float swayYTop = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
-		float speedYTop = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.y = (swayYTop + base_y) * speedYTop;
-		dir.z = 0;
-		int32 turnTop = CGeneral::GetRandomNumberInRange(-10, 10);
-		float sizeTop = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, xpos, dir, nil, sizeTop,
-			colour, 0, rain_angle + turnTop, cur_frame);
-		xpos.x += screen_width / (2 * num_drops);
-		xpos.x += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
-	}
+	AddDropsFromTop({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
 	CVector ypos(0.0f, 0.0f, 0.0f);
 	for (int i = 0; i < num_drops; i++) {
 		CVector dir;
