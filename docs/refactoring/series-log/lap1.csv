@@ -405,4 +405,4 @@ lap1-399,src/objects/ObjectDamage.cpp,smell Primitive Obsession,2026-12-31 09:20
 lap1-400,src/skel/win/win.cpp,smell Complex Method,2026-12-31 09:26,70d48a3d50,7.05,6,2026-12-31 09:33,f0cb73c7a2,7.48,kept,
 lap1-401,src/skel/win/win.cpp,smell Complex Method,2026-12-31 09:33,072094ff19,7.48,3,2026-12-31 09:36,1ddb3f409b,7.72,kept,
 lap1-402,src/collision/CollisionLineBox.cpp,smell Code Duplication,2026-12-31 09:36,421d1f53e4,8.87,6,2026-12-31 09:42,d255784f4f,9.38,kept,
-lap1-403,src/audio/sampman_miles.cpp,smell Large Method,2026-12-31 10:05,94447f0e95,8.7,,,,,open,
+lap1-403,src/audio/sampman_miles.cpp,smell Large Method,2026-12-31 10:05,94447f0e95,8.7,6,2026-12-31 10:15,9246b21b0f,9.25,kept,
