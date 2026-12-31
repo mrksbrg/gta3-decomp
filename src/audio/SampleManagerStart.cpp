@@ -633,15 +633,14 @@ _FindMP3s(void)
 				break;
 			if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
 				continue;
-			if ( MeasureMP3(filepath, total_ms) )
-			{
-				if ( !StartMP3List(fd, filepath, total_ms, bShortcut) )
-					break;
+			if ( !MeasureMP3(filepath, total_ms) )
+				continue;
+			if ( !StartMP3List(fd, filepath, total_ms, bShortcut) )
+				break;
 
-				pList = _pMP3List;
+			pList = _pMP3List;
 
-				bInitFirstEntry = FALSE;
-			}
+			bInitFirstEntry = FALSE;
 		}
 		else
 		{
