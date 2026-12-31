@@ -116,6 +116,19 @@ struct CSectorWay
 };
 
 static bool
+IsLastColumnClear(const CSectorWay &way, int y2, const CColLine &line, const CSightChecks &checks)
+{
+	int y1;
+
+	y1 = y2;
+	y2 = way.yend;
+	if(!IsColumnClear({ way.xend, y1, y2 }, line, checks))
+		return false;
+
+	return true;
+}
+
+static bool
 IsDiagonalWayClear(const CSectorWay &way, const CVector &point1, const CVector &point2, const CSightChecks &checks)
 {
 	int x;
@@ -153,12 +166,7 @@ IsDiagonalWayClear(const CSectorWay &way, const CVector &point1, const CVector &
 		}
 	}
 
-	y1 = y2;
-	y2 = way.yend;
-	if(!IsColumnClear({ way.xend, y1, y2 }, CColLine(point1, point2), checks))
-		return false;
-
-	return true;
+	return IsLastColumnClear(way, y2, CColLine(point1, point2), checks);
 }
 
 bool
