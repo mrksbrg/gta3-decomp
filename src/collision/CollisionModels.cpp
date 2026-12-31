@@ -76,6 +76,49 @@ FindTrianglesInSphere(CColModel &modelB, const CColSphere &bsphereAB, int *aTria
 		if(CCollision::TestSphereTriangle(bsphereAB, modelB.vertices, modelB.triangles[i], modelB.trianglePlanes[i]))
 			aTriangleIndicesB[numTrianglesB++] = i;
 }
+
+struct VolumesNearSpheres
+{
+	CColSphere *aSpheresA;
+	int *aSphereIndicesA;
+	int *aSphereIndicesB;
+	int numSpheresB;
+	int *aBoxIndicesB;
+	int numBoxesB;
+	int *aTriangleIndicesB;
+	int numTrianglesB;
+	CColPoint *spherepoints;
+	int numCollisions;
+};
+
+static bool
+CollideSphereWithVolumes(int i, CColModel &modelB, const VolumesNearSpheres &volumes)
+{
+	int j;
+
+	float coldist = 1.0e24f;
+	bool hasCollided = false;
+
+	for(j = 0; j < volumes.numSpheresB; j++)
+		hasCollided |= CCollision::ProcessSphereSphere(
+			volumes.aSpheresA[volumes.aSphereIndicesA[i]],
+			modelB.spheres[volumes.aSphereIndicesB[j]],
+			volumes.spherepoints[volumes.numCollisions], coldist);
+	for(j = 0; j < volumes.numBoxesB; j++)
+		hasCollided |= CCollision::ProcessSphereBox(
+			volumes.aSpheresA[volumes.aSphereIndicesA[i]],
+			modelB.boxes[volumes.aBoxIndicesB[j]],
+			volumes.spherepoints[volumes.numCollisions], coldist);
+	for(j = 0; j < volumes.numTrianglesB; j++)
+		hasCollided |= CCollision::ProcessSphereTriangle(
+			volumes.aSpheresA[volumes.aSphereIndicesA[i]],
+			modelB.vertices,
+			modelB.triangles[volumes.aTriangleIndicesB[j]],
+			modelB.trianglePlanes[volumes.aTriangleIndicesB[j]],
+			volumes.spherepoints[volumes.numCollisions], coldist);
+
+	return hasCollided;
+}
 #endif
 
 static bool
@@ -559,26 +602,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// Process A's spheres against B's collision volumes
 	int numCollisions = 0;
 	for(i = 0; i < numSpheresA; i++){
-		float coldist = 1.0e24f;
-		bool hasCollided = false;
-
-		for(j = 0; j < numSpheresB; j++)
-			hasCollided |= ProcessSphereSphere(
-				aSpheresA[aSphereIndicesA[i]],
-				modelB.spheres[aSphereIndicesB[j]],
-				spherepoints[numCollisions], coldist);
-		for(j = 0; j < numBoxesB; j++)
-			hasCollided |= ProcessSphereBox(
-				aSpheresA[aSphereIndicesA[i]],
-				modelB.boxes[aBoxIndicesB[j]],
-				spherepoints[numCollisions], coldist);
-		for(j = 0; j < numTrianglesB; j++)
-			hasCollided |= ProcessSphereTriangle(
-				aSpheresA[aSphereIndicesA[i]],
-				modelB.vertices,
-				modelB.triangles[aTriangleIndicesB[j]],
-				modelB.trianglePlanes[aTriangleIndicesB[j]],
-				spherepoints[numCollisions], coldist);
+		bool hasCollided = CollideSphereWithVolumes(i, modelB, { aSpheresA, aSphereIndicesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions });
 
 		if(hasCollided)
 			numCollisions++;
