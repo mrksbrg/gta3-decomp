@@ -387,3 +387,4 @@ lap1-381,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-1
 lap1-382,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:16,70f71029ab,8.89,4,2026-12-31 07:24,328b5eb9d6,9.09,kept,
 lap1-383,src/extras/ini.h,function mINI::INIReader::operator>>,2026-12-31 07:30,7736a71b04,8.17,1,2026-12-31 07:31,306c8a7b50,8.19,kept,
 lap1-384,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 07:32,425404a6aa,8.35,4,2026-12-31 07:38,4686038341,9.28,kept,
+lap1-385,src/peds/PedLineUp.cpp,function CPed::LineUpPedWithCar,2026-12-31 07:40,197f1f5455,8.03,,,,,open,
