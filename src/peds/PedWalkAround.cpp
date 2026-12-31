@@ -471,6 +471,14 @@ HasToLookAgain(CPed *ped, CEntity *obj)
 	return CTimer::GetTimeInMilliseconds() > ped->m_collidingThingTimer || ped->m_collidingEntityWhileFleeing != obj;
 }
 
+static void
+SetTimeToWalk(CPed *ped, const CVector &localPosToHead, float distLimitForTimer, float checkIntervalInTime)
+{
+	float dist = localPosToHead.Magnitude2D();
+	LimitDistance(dist, distLimitForTimer);
+	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 280.0f * dist * checkIntervalInTime;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -728,7 +736,5 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 
 	TurnAfterHit(this, oldRotDest, dirToSet);
 
-	float dist = localPosToHead.Magnitude2D();
-	LimitDistance(dist, distLimitForTimer);
-	m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 280.0f * dist * checkIntervalInTime;
+	SetTimeToWalk(this, localPosToHead, distLimitForTimer, checkIntervalInTime);
 }
