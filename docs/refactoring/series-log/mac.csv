@@ -601,3 +601,4 @@ mac-599,src/skel/events.cpp,smell Complex Method,2026-12-31 06:22,6402cfde70,8.9
 mac-600,src/core/CamProcess.cpp,smell Complex Method,2026-12-31 06:23,e31f17718c,9.68,1,2026-12-31 06:23,162f7b5e51,10.0,kept
 mac-601,src/audio/AudioLogic.cpp,smell Complex Method,2026-12-31 06:26,c10cb00789,9.28,3,2026-12-31 06:27,ac14802a57,9.58,kept
 mac-602,src/vehicles/CarInput.cpp,smell Complex Method,2026-12-31 06:28,105c0d9650,9.36,0,2026-12-31 06:28,311d9d8efd,9.36,undone
+mac-603,src/vehicles/CarInput.cpp,smell Complex Method,2026-12-31 06:32,c25de2017a,9.36,,,,,open
