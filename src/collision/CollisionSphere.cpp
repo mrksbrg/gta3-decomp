@@ -108,6 +108,18 @@ ProcessSphereInsideBox(const CColSphere &sph, const CColBox &box, CColPoint &poi
 	return false;
 }
 
+static bool
+IsApartFromBox(const CColSphere &sph, const CColBox &box)
+{
+	if(sph.center.x + sph.radius < box.min.x) return true;
+	if(sph.center.x - sph.radius > box.max.x) return true;
+	if(sph.center.y + sph.radius < box.min.y) return true;
+	if(sph.center.y - sph.radius > box.max.y) return true;
+	if(sph.center.z + sph.radius < box.min.z) return true;
+	if(sph.center.z - sph.radius > box.max.z) return true;
+	return false;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -118,12 +130,8 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	// we can simplify the structure a lot
 
 	// first make sure we have a collision at all
-	if(sph.center.x + sph.radius < box.min.x) return false;
-	if(sph.center.x - sph.radius > box.max.x) return false;
-	if(sph.center.y + sph.radius < box.min.y) return false;
-	if(sph.center.y - sph.radius > box.max.y) return false;
-	if(sph.center.z + sph.radius < box.min.z) return false;
-	if(sph.center.z - sph.radius > box.max.z) return false;
+	if(IsApartFromBox(sph, box))
+		return false;
 
 	// Now find out where the sphere center lies in relation to all the sides
 	int xpos = sph.center.x < box.min.x ? 1 :
