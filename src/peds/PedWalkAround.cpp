@@ -538,6 +538,37 @@ IsStuckAtCorner(CPed *ped, bool currentRouteIsClear, const CVector &posToHead, c
 			!CWorld::GetIsLineOfSightClear(ped->GetPosition() + ped->GetForward(), nextPosToHead,
 			true, true, true, true, true, true, false));
 }
+
+static void
+HeadForNextCorner(CPed *ped, const CMatrix &objMat, const WayAroundObject &way, CVector &localPosToHead)
+{
+	int nextWalkAround = ped->m_walkAroundType;
+	FindNextWayAround(ped, nextWalkAround);
+
+	CVector nextPosToHead = objMat * LocalPosForWalkAround(way, nextWalkAround);
+	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
+
+	if(nextRouteIsClear)
+		ped->m_walkAroundType = nextWalkAround;
+	else {
+		CVector posToHead = objMat * LocalPosForWalkAround(way, ped->m_walkAroundType);
+		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(ped->GetPosition(), posToHead,
+			true, true, true, true, true, true, false);
+
+		/* Either;
+		 *	- Some obstacle came in and it's impossible to reach current destination
+		 *	- We reached to the destination, but since next route is not clear, we're turning around us
+		 */
+		if (IsStuckAtCorner(ped, currentRouteIsClear, posToHead, nextPosToHead)) {
+
+			// Change both target and direction (involves changing even/oddness)
+			TurnAroundAtObject(ped);
+
+		}
+	}
+
+	localPosToHead = LocalPosForWalkAround(way, ped->m_walkAroundType);
+}
 #endif
 
 static void
@@ -820,32 +851,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	CVector localPosToHead;
 
 #ifdef NEW_WALK_AROUND_ALGORITHM
-	int nextWalkAround = m_walkAroundType;
-	FindNextWayAround(this, nextWalkAround);
-
-	CVector nextPosToHead = objMat * LocalPosForWalkAround({ adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, nextWalkAround);
-	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
-
-	if(nextRouteIsClear)
-		m_walkAroundType = nextWalkAround;
-	else {
-		CVector posToHead = objMat * LocalPosForWalkAround({ adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, m_walkAroundType);
-		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), posToHead,
-			true, true, true, true, true, true, false);
-
-		/* Either;
-		 *	- Some obstacle came in and it's impossible to reach current destination
-		 *	- We reached to the destination, but since next route is not clear, we're turning around us
-		 */
-		if (IsStuckAtCorner(this, currentRouteIsClear, posToHead, nextPosToHead)) {
-
-			// Change both target and direction (involves changing even/oddness)
-			TurnAroundAtObject(this);
-
-		}
-	}
-
-	localPosToHead = LocalPosForWalkAround({ adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, m_walkAroundType);
+	HeadForNextCorner(this, objMat, { adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, localPosToHead);
 #else
 	if (HeadForWayAround(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
 			entityOnTopLeftOfObj, entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead))
