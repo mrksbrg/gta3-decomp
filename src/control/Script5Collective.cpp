@@ -124,10 +124,7 @@ IsMemberInArea(const CVector &pos, const CheckedCollectiveArea &area, const floa
 			supZ >= pos.z;
 	}
 	else {
-		in_area = area.infX <= pos.x &&
-			area.supX >= pos.x &&
-			area.infY <= pos.y &&
-			area.supY >= pos.y;
+		in_area = IsWithinArea2D(pos, area);
 	}
 	return in_area;
 }
