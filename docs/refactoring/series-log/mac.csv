@@ -598,3 +598,4 @@ mac-596,src/control/Script5AreaChecks.cpp,smell Complex Method,2026-12-31 06:10,
 mac-597,src/control/CarCtrlPath.cpp,smell Complex Conditional,2026-12-31 06:10,50967b841e,9.68,0,2026-12-31 06:10,502f276492,9.68,undone
 mac-598,src/control/CarCtrlPath.cpp,smell Complex Conditional,2026-12-31 06:11,170d566e07,9.68,1,2026-12-31 06:12,2ac962fe6d,10.0,kept
 mac-599,src/skel/events.cpp,smell Complex Method,2026-12-31 06:22,6402cfde70,8.97,2,2026-12-31 06:22,8298f67c4f,9.38,kept
+mac-600,src/core/CamProcess.cpp,smell Complex Method,2026-12-31 06:23,e31f17718c,9.68,,,,,open
