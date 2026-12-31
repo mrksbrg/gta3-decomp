@@ -135,6 +135,14 @@ CannotBeDamaged(CObject *object)
 	return !object->m_nCollisionDamageEffect || !object->bUsesCollision;
 }
 
+static void
+HideAtRest(CObject *object)
+{
+	HideAndFreeze(object);
+	object->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	object->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -156,48 +164,36 @@ CObject::ObjectDamage(float amount)
 	case DAMAGE_EFFECT_SPLIT_MODEL:
 		break;
 	case DAMAGE_EFFECT_SMASH_COMPLETELY:
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		HideAtRest(this);
 		break;
 	case DAMAGE_EFFECT_CHANGE_THEN_SMASH:
 		if (!bRenderDamaged) {
 			bRenderDamaged = true;
 		}
 		else {
-			HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-			SetTurnSpeed(0.0f, 0.0f, 0.0f);
+			HideAtRest(this);
 		}
 		break;
 	case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		HideAtRest(this);
 		ThrowCardboardPieces(vecPos, fDirectionZ, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_2, vecPos);
 		break;
 	}
 	case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		HideAtRest(this);
 		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
 		break;
 	}
 	case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		HideAtRest(this);
 		ThrowConePieces(vecPos, fDirectionZ, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_TIRE_COLLISION, vecPos);
 		break;
 	}
 	case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
-		HideAndFreeze(this);
-		SetMoveSpeed(0.0f, 0.0f, 0.0f);
-		SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		HideAtRest(this);
 		ThrowBarpostPieces(vecPos, fDirectionZ, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_METAL_COLLISION, vecPos);
 		break;
