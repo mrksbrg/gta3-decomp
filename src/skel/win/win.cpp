@@ -1030,6 +1030,13 @@ SplashForGameOfCard(void)
 }
 #endif
 
+static void
+DispatchWindowMessage(MSG &message)
+{
+	TranslateMessage(&message);
+	DispatchMessage(&message);
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1203,8 +1210,7 @@ WinMain(HINSTANCE instance,
 				}
 				else
 				{
-					TranslateMessage(&message);
-					DispatchMessage(&message);
+					DispatchWindowMessage(message);
 				}
 			}
 #ifndef MASTER
