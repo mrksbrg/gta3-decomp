@@ -316,6 +316,17 @@ void TheGame(void)
 	DMAudio.Terminate();
 }
 
+#ifdef GTA_PS2
+static void
+LoadModuleFromDisc(char *path, const char *name)
+{
+	strcpy(path, "cdrom0:\\");
+	strcat(path, "SYSTEM\\");
+	strcat(path, name);
+	LoadModule(path);
+}
+#endif
+
 void SystemInit()
 {
 #ifdef __MWERKS__
@@ -354,35 +365,17 @@ void SystemInit()
 	
 	char modulepath[256];
 	
-	strcpy(modulepath, "cdrom0:\\");
-	strcat(modulepath, "SYSTEM\\");
-	strcat(modulepath, "SIO2MAN.IRX");
-	LoadModule(modulepath);
+	LoadModuleFromDisc(modulepath, "SIO2MAN.IRX");
 	
-	strcpy(modulepath, "cdrom0:\\");
-	strcat(modulepath, "SYSTEM\\");
-	strcat(modulepath, "PADMAN.IRX");
-	LoadModule(modulepath);
+	LoadModuleFromDisc(modulepath, "PADMAN.IRX");
 	
-	strcpy(modulepath, "cdrom0:\\");
-	strcat(modulepath, "SYSTEM\\");
-	strcat(modulepath, "LIBSD.IRX");
-	LoadModule(modulepath);
+	LoadModuleFromDisc(modulepath, "LIBSD.IRX");
 	
-	strcpy(modulepath, "cdrom0:\\");
-	strcat(modulepath, "SYSTEM\\");
-	strcat(modulepath, "SDRDRV.IRX");
-	LoadModule(modulepath);
+	LoadModuleFromDisc(modulepath, "SDRDRV.IRX");
 	
-	strcpy(modulepath, "cdrom0:\\");
-	strcat(modulepath, "SYSTEM\\");
-	strcat(modulepath, "MCMAN.IRX");
-	LoadModule(modulepath);
+	LoadModuleFromDisc(modulepath, "MCMAN.IRX");
 	
-	strcpy(modulepath, "cdrom0:\\");
-	strcat(modulepath, "SYSTEM\\");
-	strcat(modulepath, "MCSERV.IRX");
-	LoadModule(modulepath);
+	LoadModuleFromDisc(modulepath, "MCSERV.IRX");
 #endif
 	
 
@@ -465,20 +458,11 @@ void GameInit()
 #ifdef GTA_PS2
 		char path[256];
 		
-		strcpy(path, "cdrom0:\\");
-		strcat(path, "SYSTEM\\");
-		strcat(path, "CDSTREAM.IRX");
-		LoadModule(path);
+		LoadModuleFromDisc(path, "CDSTREAM.IRX");
 		
-		strcpy(path, "cdrom0:\\");
-		strcat(path, "SYSTEM\\");
-		strcat(path, "SAMPMAN.IRX");
-		LoadModule(path);
+		LoadModuleFromDisc(path, "SAMPMAN.IRX");
 		
-		strcpy(path, "cdrom0:\\");
-		strcat(path, "SYSTEM\\");
-		strcat(path, "MUSICSTR.IRX");
-		LoadModule(path);
+		LoadModuleFromDisc(path, "MUSICSTR.IRX");
 #endif
 		CdStreamInit(MAX_CDCHANNELS);
 		
