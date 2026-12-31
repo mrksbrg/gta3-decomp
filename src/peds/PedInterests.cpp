@@ -233,12 +233,6 @@ SolicitNearCar(CPed *ped)
 }
 
 static bool
-IsNoLongerInUse(CVehicle *veh)
-{
-	return veh->GetStatus() == STATUS_ABANDONED || veh->GetStatus() == STATUS_WRECKED;
-}
-
-static bool
 BuyIceCreamNearby(CPed *ped)
 {
 	CVector pos = ped->GetPosition();
@@ -251,7 +245,7 @@ BuyIceCreamNearby(CPed *ped)
 
 		if (veh->GetModelIndex() != MI_MRWHOOP)
 			continue;
-		if (IsNoLongerInUse(veh))
+		if (veh->GetStatus() == STATUS_ABANDONED || veh->GetStatus() == STATUS_WRECKED)
 			continue;
 
 		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
