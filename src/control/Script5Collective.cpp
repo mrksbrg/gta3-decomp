@@ -76,6 +76,26 @@ Is3DCollectiveInAreaCommand(int32 command)
 		return true;
 	}}
 
+struct CheckedCollectiveArea
+{
+	bool b3D;
+	float infX;
+	float infY;
+	float supX;
+	float supY;
+};
+
+static void
+DrawDebugArea(const CheckedCollectiveArea &area, const float &infZ, const float &supZ)
+{
+	if (CTheScripts::DbgFlag) {
+		if (area.b3D)
+			CTheScripts::DrawDebugCube({ area.infX, area.infY, infZ, area.supX, area.supY, supZ });
+		else
+			CTheScripts::DrawDebugSquare(area.infX, area.infY, area.supX, area.supY);
+	}
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -147,12 +167,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube({ infX, infY, infZ, supX, supY, supZ });
-		else
-			CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
-	}
+	DrawDebugArea({ b3D, infX, infY, supX, supY }, infZ, supZ);
 }
 #endif
 
