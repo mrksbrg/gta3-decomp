@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1614 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1619 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -1043,6 +1043,7 @@ Shoot every weapon at people, cars, walls, water and glass, from near and far, f
 - risk 2: `CExplosion::TestForExplosionInArea`, `CExplosion::IsOverOrOfOtherType` in `Explosion.cpp`, ce3b344055
 - risk 2: `CExplosion::AddExplosion`, `MayBreakIntoPieces` in `ExplosionAdd.cpp`, 8ef35f04ce
 - risk 2: `CWeapon::DoBulletImpact`, `HitVictim` in `WeaponImpact.cpp`, a54924375f
+- risk 0: `CExplosion::ExplodeByType`, `CExplosion::ExplodeHeliOrDevice` in `ExplosionAdd.cpp`, 22c5d40294
 - risk 0: `CExplosion::DoEffectsOfType`, `CExplosion::DoEffectsOfVehicleBlast` in `ExplosionUpdate.cpp`, 3d3aeaabed
 - risk 0: `FireByType` in `WeaponFire.cpp`, 2b1d21a67b
 - risk 0: `FireByType` in `WeaponFire.cpp`, 4f80f7be25
@@ -1190,6 +1191,7 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 8: `CPed::ProcessBuoyancy`, `StepOntoDryLand` in `PedPhysics.cpp`, cc34db0eb5
 - risk 6: `CPed::PreRender`, `SprayBlood` in `PedRender.cpp`, 44d3aa55ad
 - risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
+- risk 4: `CPed::LookForInterestingNodes`, `FindAttractorNearby` in `PedInterests.cpp`, da60977627
 - risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
 - risk 3: `ChatWithNearPed` in `PedInterests.cpp`, d843d1b1d4
 - risk 3: `ChooseWayFromLeft`, `ChooseWayFromFront`, `ChooseWayFromBack`, `IsGoingToLeftDoor` in `PedWayAround.cpp`, aa883531b8
@@ -1222,7 +1224,28 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 0: `CPedType::FindPedFlag` in `PedTypeFlags.cpp`, 7136ec48fc
 - risk 0: `StartWaiting`, `StartWaitingWithAnim`, `StartWaitingStill`, `StartWaitingInPlace` in `PedWaitState.cpp`, 84a37986da
 
-## 19. Driving and damage
+## 19. People walking around things
+
+Knock over a lamp post and a traffic light with a car and leave them lying. Watch people walk past them, let someone chase you around them on foot, and do the same around parked cars, bins and phone boxes.
+
+- risk 35: `FindWayAroundObject`, `FindKindsAtCorners` in `PedWalkAround.cpp`, 78fbd09087, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedWalkAround.cpp`, a0999a0953, compared only by eye
+- risk 20: `CPed::SetDirectionToWalkAroundObject`, `FindWayAroundObject` in `PedWalkAround.cpp`, 3b37d9fcc8
+- risk 19: `CPed::SetDirectionToWalkAroundObject`, `HeadForWayAround` in `PedWalkAround.cpp`, 266f9c32c4
+- risk 15: `CPed::SetDirectionToWalkAroundObject`, `ForgetCorners` in `PedWalkAround.cpp`, bb3d82f725
+- risk 13: `CPed::SetDirectionToWalkAroundObject`, `FitToFallenPole` in `PedWalkAround.cpp`, 96b97ff5af
+- risk 11: `CPed::SetDirectionToWalkAroundObject`, `IsBlockedAt` in `PedWalkAround.cpp`, c97d4b1354
+- risk 7: `CPed::SetDirectionToWalkAroundObject`, `GetObstacleKind` in `PedWalkAround.cpp`, 4bf344c3e6
+- risk 4: `HeadForWayAround`, `HeadPastSide` in `PedWalkAround.cpp`, 26af75614c
+- risk 2: `HeadForWayAround`, `HeadPastLeft` in `PedWalkAround.cpp`, 74dae3dbed
+- risk 2: `HeadForWayAround` in `PedWalkAround.cpp`, aee5620f6f
+- risk 1: `CPed::SetDirectionToWalkAroundObject`, `ChooseWayAround` in `PedWalkAround.cpp`, 1178a3c98f
+- risk 1: `HeadPastBackSide`, `IsPastRightOfBack` in `PedWalkAround.cpp`, 32c1faab0a
+- risk 1: `CPed::SetDirectionToWalkAroundObject`, `AreAllCornersBlocked` in `PedWalkAround.cpp`, adb6690043
+- risk 1: `CPed::SetDirectionToWalkAroundObject`, `IsBackDoor` in `PedWalkAround.cpp`, c9903c7549
+- risk 1: `CPed::SetDirectionToWalkAroundObject`, `HeadPastFront` in `PedWalkAround.cpp`, cc808ad1fa
+
+## 20. Driving and damage
 
 Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, drive into water, over people and into walls until doors, bonnet and bumpers fall off, until it burns and explodes. Lose a wheel, use horn and siren.
 
@@ -1267,7 +1290,7 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 0: `IsProofAgainstBullets` in `VehicleInflictDamage.cpp`, 25cbb14821
 - risk 0: `IsProofAgainst`, `IsProofAgainstBlast`, `IsProofAgainstBullets` in `VehicleInflictDamage.cpp`, b98dfc219e
 
-## 20. Text and signs on the screen
+## 21. Text and signs on the screen
 
 Look at money, stars, weapon, clock, zone and car names, help texts, long mission texts, the pager and the timers, in two languages. Watch the credits.
 
@@ -1291,7 +1314,7 @@ Look at money, stars, weapon, clock, zone and car names, help texts, long missio
 - risk 2: `UnicodeToAsciiForSaveLoad`, `CopyAsOneByteText` in `Text.cpp`, d604fd057b
 - risk 1: `IsKeyToken`, `IsJapaneseKeyToken` in `MessageInsert.cpp`, a45ad7675e
 
-## 21. Helicopters
+## 22. Helicopters
 
 Get three to six stars, let the police helicopter find you with its light and shoot it down. Do the missions with a helicopter (the Catalina ones at the end).
 
@@ -1306,20 +1329,20 @@ Get three to six stars, let the police helicopter find you with its light and sh
 - risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
 - risk 0: `FindTargetOfCatalina`, `FindTargetOnFlightAway`, `LandOrTakeOff` in `HeliCatalina.cpp`, fb402b6ede
 
-## 22. Aeroplanes
+## 23. Aeroplanes
 
 Watch planes start and land at the airport, shoot one down with a rocket, fly the Dodo, and do the mission with the Cessna.
 
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `Plane.cpp`, b0d4c144e0, compared only by eye
 - risk 20: `ExplodeCesna`, `ThrowCesnaDebris` in `Plane.cpp`, eedc999082
 
-## 23. Boats
+## 24. Boats
 
 Take every boat, drive over waves and onto land, crash, let one burn and explode, get in and out, and shoot from it. Do a mission with a boat.
 
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `BoatExplosion.cpp`, b0d4c144e0, compared only by eye
 
-## 24. Fighting on foot
+## 25. Fighting on foot
 
 Hit, kick and shoot people with every weapon, also when they lie on the ground, crouch or run away. Let gangs fight each other. Shoot off a head and an arm, run people over.
 
@@ -1335,7 +1358,7 @@ Hit, kick and shoot people with every weapon, also when they lie on the ground, 
 - risk 0: `InjureBodyPart` in `PedDamage.cpp`, e3ff3f318a
 - risk 0: `FindTouchingNode` in `PedFightMoves.cpp`, 38118b96a2
 
-## 25. The player on foot
+## 26. The player on foot
 
 Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
 
@@ -1348,7 +1371,7 @@ Walk, run until out of breath, jump, aim, shoot, change weapons, look around in 
 - risk 18: `CPlayerPed::FindNextWeaponLockOnTarget`, `EvaluateNeighbouringObjects` in `PlayerNextTarget.cpp`, 2518996f9f, compared only by eye
 - risk 0: `ActByState`, `ActOnTheWay`, `ActInFight` in `PlayerProcessStates.cpp`, 347dff29a9
 
-## 26. Getting in and out of cars
+## 27. Getting in and out of cars
 
 Get in on both sides, steal cars with a driver and with passengers, get out while it rolls, on its roof, beside a wall and in water. Take a taxi, a bus, a van with sliding doors and a boat. Let somebody pull you out.
 
@@ -1364,26 +1387,6 @@ Get in on both sides, steal cars with a driver and with passengers, get out whil
 - risk 4: `ChooseCornerForLeftFrontDoor` in `PedCar.cpp`, 4d8ba59d77
 - risk 2: `SeekDoorAsPassenger` in `PedCar.cpp`, f64504b2e5
 - risk 0: `KeepsItsObjective` in `PedInCar.cpp`, e0f37e7b7b
-
-## 27. People walking around things
-
-Knock over a lamp post and a traffic light with a car and leave them lying. Watch people walk past them, let someone chase you around them on foot, and do the same around parked cars, bins and phone boxes.
-
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedWalkAround.cpp`, a0999a0953, compared only by eye
-- risk 20: `CPed::SetDirectionToWalkAroundObject`, `FindWayAroundObject` in `PedWalkAround.cpp`, 3b37d9fcc8
-- risk 19: `CPed::SetDirectionToWalkAroundObject`, `HeadForWayAround` in `PedWalkAround.cpp`, 266f9c32c4
-- risk 15: `CPed::SetDirectionToWalkAroundObject`, `ForgetCorners` in `PedWalkAround.cpp`, bb3d82f725
-- risk 13: `CPed::SetDirectionToWalkAroundObject`, `FitToFallenPole` in `PedWalkAround.cpp`, 96b97ff5af
-- risk 11: `CPed::SetDirectionToWalkAroundObject`, `IsBlockedAt` in `PedWalkAround.cpp`, c97d4b1354
-- risk 7: `CPed::SetDirectionToWalkAroundObject`, `GetObstacleKind` in `PedWalkAround.cpp`, 4bf344c3e6
-- risk 4: `HeadForWayAround`, `HeadPastSide` in `PedWalkAround.cpp`, 26af75614c
-- risk 2: `HeadForWayAround`, `HeadPastLeft` in `PedWalkAround.cpp`, 74dae3dbed
-- risk 2: `HeadForWayAround` in `PedWalkAround.cpp`, aee5620f6f
-- risk 1: `CPed::SetDirectionToWalkAroundObject`, `ChooseWayAround` in `PedWalkAround.cpp`, 1178a3c98f
-- risk 1: `HeadPastBackSide`, `IsPastRightOfBack` in `PedWalkAround.cpp`, 32c1faab0a
-- risk 1: `CPed::SetDirectionToWalkAroundObject`, `AreAllCornersBlocked` in `PedWalkAround.cpp`, adb6690043
-- risk 1: `CPed::SetDirectionToWalkAroundObject`, `IsBackDoor` in `PedWalkAround.cpp`, c9903c7549
-- risk 1: `CPed::SetDirectionToWalkAroundObject`, `HeadPastFront` in `PedWalkAround.cpp`, cc808ad1fa
 
 ## 28. The replay
 
@@ -1603,6 +1606,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/Frontend_PS2.cpp`, f46e4cf89f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/mainMemory.cpp`, 9847d99007: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/peds/PedProcess.cpp`, f641bae087: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedWalkAround.cpp`, 78fbd09087: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCardFolders.cpp`, 9a4665cb25: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCardSave.cpp`, 0ed64eb103: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/glfw/glfw.cpp`, 1b8087f4c3: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1630,6 +1634,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/Replay.cpp`, `src/control/ReplayStart.cpp`, bfa2dee786: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/skel/glfw/glfwSystem.cpp`, c6c0219161: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, 3d389eb517: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/sampman_milesChannels.cpp`, ad92f1e1ce: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/PhonesSave.cpp`, 2ce92520ae: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, 232381bd44: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, ba6b3b0bd8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1705,6 +1710,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/animation/AnimBlendSequence.cpp`, c4457bbfcd: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/PolRadioChannel.cpp`, e12f5fae09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, 9cb1f1f4e5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/sampman_milesChannels.cpp`, 82e4ef81c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 05d5d56c7f: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/collision/CollisionModels.cpp`, 66a30a0c45: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/collision/CollisionModels.cpp`, d57c72f002: the same in every #if branch, also in those that the played build leaves out (samewords.py)
