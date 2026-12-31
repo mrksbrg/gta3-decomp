@@ -722,6 +722,24 @@ HasRunFromPhone(CPed *ped, CEntity *obj)
 }
 #endif
 
+// What stands at the corners of an object
+struct KindsAtCorners
+{
+	int entityOnTopLeftOfObj;
+	int entityOnBottomLeftOfObj;
+	int entityOnTopRightOfObj;
+	int entityOnBottomRightOfObj;
+};
+
+static void
+ForgetCorners(KindsAtCorners &kinds)
+{
+	kinds.entityOnTopLeftOfObj = 0;
+	kinds.entityOnBottomLeftOfObj = 0;
+	kinds.entityOnTopRightOfObj = 0;
+	kinds.entityOnBottomRightOfObj = 0;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -783,10 +801,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		PrepareToEnterCar(this, obj, checkIntervalInTime, goingToEnterCarAndItsVan);
 	}
 
-	int entityOnTopLeftOfObj = 0;
-	int entityOnBottomLeftOfObj = 0;
-	int entityOnTopRightOfObj = 0;
-	int entityOnBottomRightOfObj = 0;
+	KindsAtCorners kinds = { 0, 0, 0, 0 };
 
 	if (HasToLookAgain(this, obj)) {
 		bool collidingThingChanged = true;
@@ -809,7 +824,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			posToCheck.y = adjustedColMax.y - adjustedCheckInterval;
 			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
-				entityOnTopLeftOfObj = GetObstacleKind(obstacle);
+				kinds.entityOnTopLeftOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -823,7 +838,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			posToCheck.y = adjustedColMax.y - adjustedCheckInterval;
 			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
-				entityOnTopRightOfObj = GetObstacleKind(obstacle);
+				kinds.entityOnTopRightOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -837,7 +852,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			posToCheck.y = adjustedColMin.y + adjustedCheckInterval;
 			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
-				entityOnBottomRightOfObj = GetObstacleKind(obstacle);
+				kinds.entityOnBottomRightOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -851,7 +866,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			posToCheck.y = adjustedColMin.y + adjustedCheckInterval;
 			obstacle = FindObstacleAtCorner(objMat, posToCheck, checkIntervalInDist, obj);
 			if (obstacle) {
-				entityOnBottomLeftOfObj = GetObstacleKind(obstacle);
+				kinds.entityOnBottomLeftOfObj = GetObstacleKind(obstacle);
 			}
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
@@ -861,20 +876,17 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #else
 		}
 
-		if (AreAllCornersBlocked(entityOnTopLeftOfObj, entityOnTopRightOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
+		if (AreAllCornersBlocked(kinds.entityOnTopLeftOfObj, kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj, kinds.entityOnBottomLeftOfObj)) {
 			collidingThingChanged = false;
-			entityOnTopLeftOfObj = 0;
-			entityOnBottomLeftOfObj = 0;
-			entityOnTopRightOfObj = 0;
-			entityOnBottomRightOfObj = 0;
+			ForgetCorners(kinds);
 		}
 
 		if (!collidingThingChanged) {
 			m_walkAroundType = 0;
 		} else {
 			ChooseWayAround(this, { angleToFaceObjCenter, angleDiffBtwObjCenterAndForward, objTopRightHeading, goingToEnterCar,
-				objUpsideDown, entityOnTopLeftOfObj, entityOnBottomLeftOfObj,
-				entityOnTopRightOfObj, entityOnBottomRightOfObj });
+				objUpsideDown, kinds.entityOnTopLeftOfObj, kinds.entityOnBottomLeftOfObj,
+				kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj });
 		}
 #endif
 	}
@@ -886,7 +898,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	HeadForNextCorner(this, objMat, { adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, localPosToHead);
 #else
 	if (HeadForWayAround(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
-			entityOnTopLeftOfObj, entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead))
+			kinds.entityOnTopLeftOfObj, kinds.entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, kinds.entityOnBottomLeftOfObj, kinds.entityOnBottomRightOfObj }, localPosToHead))
 		return;
 #endif
 	GoToSideOfObject(this, objMat, objUpsideDown, localPosToHead);

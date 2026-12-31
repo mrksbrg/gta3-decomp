@@ -2768,3 +2768,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,DrawRow,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: DrawRow differs; PrintRowWithShadow is new
 2026-12-31,,G,mINI::INIReader::operator>>,src/extras/ini.h,refused,19.44.35230,d06a7ceb3560,"src/extras/ini.h: mINI::INIReader::operator>> is in a header or not compiled alone, so it cannot be checked that the build contains it"
 2026-12-31,,E,mINI::INIReader::operator>>,src/extras/ini.h,refused,19.44.35230,d06a7ceb3560,"src/extras/ini.h: mINI::INIReader::keepLine is in a header or not compiled alone, so it cannot be checked that the build contains it"
+2026-12-31,,R,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedWalkAround.cpp:726 is outside functions and no plain declaration: struct KindsAtCorners
