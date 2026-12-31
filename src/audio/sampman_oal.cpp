@@ -672,6 +672,21 @@ PlaySongFromStart(uint8 nStream)
 	return false;
 }
 
+static bool
+FindNextMP3(tMP3Entry *&mp3)
+{
+	MoveToNextMP3();
+
+	mp3 = _GetMP3EntryByIndex(_CurMP3Index);
+	if ( !mp3 )
+	{
+		mp3 = _pMP3List;
+		if ( !_pMP3List )
+			return false;
+	}
+	return true;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -713,18 +728,12 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					// fall through, start playing from another song
 				}
 			} else {
-				MoveToNextMP3();
-
-				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
-				if ( !mp3 )
+				tMP3Entry *mp3;
+				if ( !FindNextMP3(mp3) )
 				{
-					mp3 = _pMP3List;
-					if ( !_pMP3List )
-					{
-						nFile = 0;
-						_bIsMp3Active = FALSE;
-						return OpenAndStartFromPosition(nFile, nStream, position);
-					}
+					nFile = 0;
+					_bIsMp3Active = FALSE;
+					return OpenAndStartFromPosition(nFile, nStream, position);
 				}
 				OpenSong(mp3, nFile, nStream, filename);
 
