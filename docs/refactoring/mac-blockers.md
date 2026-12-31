@@ -1,6 +1,6 @@
 # What stops the lowest files of lane mac
 
-**31 December, 09:40: the driver of 09:14 and the repairs of 09:02 are in use, thank you.** 18 steps: `Sprite.cpp` 9.09 to 9.38, `SpecialFXLights.cpp` 8.66 to 8.87, `Cranes.cpp` 9.38 to 9.68, and to 10 `Glass.cpp`, `DarkelStart.cpp`,
+**31 December, 09:40: the driver of 09:14 and the repairs of 09:02 are in use, thank you.** 20 steps: `Sprite.cpp` 9.09 to 9.38, `SpecialFXLights.cpp` 8.66 to 8.87, and to 10 `Cranes.cpp` (from 9.38), `Glass.cpp`, `DarkelStart.cpp`,
 `PhoneMessages.cpp`, `Remote.cpp`, `Pad.cpp`, `CarGen.cpp` and `WorldFindInCube.cpp`. What is still in the way:
 
 - **`ExplosionAdd.cpp`, one more gap in the check.** The struct check passes now, but the proof says "src/weapons/ExplosionAdd.cpp:253 is outside functions and no plain declaration: struct ExplosionSetting". The new static member function takes
