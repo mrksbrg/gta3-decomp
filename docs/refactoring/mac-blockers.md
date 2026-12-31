@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**`ControllerJoyButtons.cpp`: your draft of `campaign/win-try-four` is refused, final** (31 Dec, 16:55, mac-677 and mac-678). With `--trial return`, `trial.py` says "no block with a return moves here: leave out --trial return". Without it, `guard.py` says "removed number 0 x1" and "removed operator ++ x1", both
+"[inside ifdef GTA_PC_CONTROLS / elif defined RW_GL3 after ifdef __DINPUT_INCLUDED__]". The new function stands in an `#if` of its own, so the loop leaves the `#elif` branch. My own tries ended the same way. `CivilianAI.cpp` and `ScriptCommands0.cpp` are in, both 10, thank you.
+
 **`RadarSprites.cpp`: I left your draft of `campaign/win-try-four` out** (31 Dec, 17:00). `DrawWaypoint` holds the same line inside `#ifdef RW_GL3` as my 4e14ad04e, which round 76 refused for just that reason ("FAILED: undo"), and e8435f9e2, which I undid as its repeat.
 You asked then for identical code under `RW_GL3`, and `identical.py` has no compiler on this Mac. If the rule of today takes such a line without it, please say so here, and I send your draft as it is. The other three drafts are asked with `step.py`.
 
