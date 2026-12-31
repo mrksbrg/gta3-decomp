@@ -50,6 +50,26 @@ PlaceHitOnTriangle(const CColSphere &sphere, const CVector &p, CColPoint &point)
 	point.normal = sphere.center - p;
 	point.normal.Normalise();
 }
+
+// The corners of a triangle, and the sides that the center of a sphere lies inside of
+struct SidesOfTriangle
+{
+	const CVector *va;
+	const CVector *vb;
+	const CVector *vc;
+	int insideAB;
+	int insideAC;
+	int insideBC;
+};
+
+static void
+FindClosestCorner(const SidesOfTriangle &sides, CVector &p)
+{
+	if(sides.insideAB) p = *sides.vc;
+	else if(sides.insideAC) p = *sides.vb;
+	else if(sides.insideBC) p = *sides.va;
+	else assert(0);
+}
 #endif
 
 bool
@@ -107,10 +127,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	switch(testcase){
 	case 1:
 		// closest to a vertex
-		if(insideAB) p = vc;
-		else if(insideAC) p = vb;
-		else if(insideBC) p = va;
-		else assert(0);
+		FindClosestCorner({ &va, &vb, &vc, insideAB, insideAC, insideBC }, p);
 		dist = (sphere.center - p).Magnitude();
 		break;
 	case 2:
