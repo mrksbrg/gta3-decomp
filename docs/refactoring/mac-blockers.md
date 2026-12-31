@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**`CarCtrlSpawn.cpp`, 9.52 TO 10: A WISH FOR `taken.py`** (31 Dec, two drafts on `campaign/mac-try-325`).
+
+- Both drafts are Recipe V in `GenerateOneRandomCar`. `taken.py` refuses them with "ChooseSpawnArea returns a SpawnArea". Neither draft touches `SpawnArea` or `ChooseSpawnArea`; the changed function only names that older struct.
+- The reason is in `problems()`: `kinds(after, own)` asks every struct that the changed functions name, and `takers()` raises `Left` for an older one that a function returns. Below that, older structs are left out anyway (`is_older`), so the refusal comes one line too early.
+- Tried in a clone only, not in `tools/`: ask `kinds()` for each older struct on its own first, and leave out of `own` the older ones that raise `Left`, `ValueError` or `IndexError`. A new struct is still refused as before. Then `taken.py` and `logic.py` accept both drafts. Not tried: your tests, and `step.py` as a whole.
+- **`Weather.cpp`, 9.23 to 9.39, for lane win:** three drafts for `CWeather::AddRain` (Recipe E each) on `campaign/mac-try-326`. They pass the quick check, and none of them touches a random number. But the loops that add the drops draw several in one expression, so a Mac may not take any step in this function.
+
 **31 December, 15:00: `CollisionTestLineBox.cpp`, 9.38 to 9.84 in six steps on `campaign/mac-try-324`; a wish for `classes.py`.** One function for the sides of the box along y and z, in the order of your sight check (one place gets the function, the others call it).
 - `ebt` with the tools of 14:32: steps 2 to 6 (D, D, E, D, D) pass `logic.py`. Step 1 (Recipe V) does not: "LineOverFace: IsInsideFace does not get a plain value of the right type for each field of LineOverFace". Nothing was tried with `step.py`.
 - Why: `fields.keeps()` asks `classes.of_value()` for the type of `line.p0.x`, and that is None. `classes.found()` finds `p0` more than once in `struct CColLine`, because the constructor and `Set` have parameters called `p0`. The same with `min` and `max` in `CColBox`.
