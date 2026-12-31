@@ -499,18 +499,24 @@ UpdateHelperTexts(CMenuManager *menuManager)
 	}
 }
 
+static bool
+HasLeftAudioHardware(CMenuManager *menuManager)
+{
+	return strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
+		// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		&& ScreenHasOption(menuManager->m_nCurrScreen, "FEA_3DH")
+#else
+		&& menuManager->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
+#endif
+		&& menuManager->m_nPrefsAudio3DProviderIndex != -1;
+}
+
 static void
 DropUnconfirmedAudioHardware(CMenuManager *menuManager)
 {
 	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
-			// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			&& ScreenHasOption(menuManager->m_nCurrScreen, "FEA_3DH")
-#else
-			&& menuManager->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
-#endif
-			&& menuManager->m_nPrefsAudio3DProviderIndex != -1) {
+		if (HasLeftAudioHardware(menuManager)) {
 
 			menuManager->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
 			menuManager->SetHelperText(3);
