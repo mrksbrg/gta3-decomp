@@ -75,12 +75,8 @@ SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist
 {
 	// find absolute distance to the closer side in each dimension
 	float dx = FindDepthOnAxis(dist.x, { box.min.x, box.max.x, sph.center.x });
-	float dy = dist.y > 0.0f ?
-		box.max.y - sph.center.y :
-		sph.center.y - box.min.y;
-	float dz = dist.z > 0.0f ?
-		box.max.z - sph.center.z :
-		sph.center.z - box.min.z;
+	float dy = FindDepthOnAxis(dist.y, { box.min.y, box.max.y, sph.center.y });
+	float dz = FindDepthOnAxis(dist.z, { box.min.z, box.max.z, sph.center.z });
 	// collision depth is maximum of that:
 	if(dx > dy && dx > dz)
 		point.depth = dx;
