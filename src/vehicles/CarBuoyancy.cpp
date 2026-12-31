@@ -144,6 +144,12 @@ LimitFall(CAutomobile *car)
 		car->m_vecMoveSpeed.z = -0.2f;
 }
 
+static bool
+IsWheelInPuddle(CAutomobile *car, int i)
+{
+	return car->m_aSuspensionSpringRatio[i] < 1.0f && car->m_aWheelColPoints[i].surfaceB == SURFACE_WATER;
+}
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -187,7 +193,7 @@ CAutomobile::ProcessBuoyancy(void)
 		static RwRGBA smokeCol = {255, 255, 255, 255};
 
 		for(i = 0; i < 4; i++){
-			if(m_aSuspensionSpringRatio[i] < 1.0f && m_aWheelColPoints[i].surfaceB == SURFACE_WATER){
+			if(IsWheelInPuddle(this, i)){
 				CVector pos = m_aWheelColPoints[i].point + 0.3f*GetUp() - GetPosition();
 				CVector vSpeed = GetSpeed(pos);
 				vSpeed.z = 0.0f;

@@ -850,3 +850,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,W,DrawActiveTab,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:216 is outside functions and no plain declaration: static const ValueRow<int32, float> PlacesOfTabs[] = {"
 2026-12-31,,W,DrawPageTitle,src/core/FrontendPs2Draw.cpp,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendPs2Draw.cpp:236 is outside functions and no plain declaration: static const ValueRow<int32, const char *> TitlesOfPages[] = {"
 2026-12-31,,E,DrawActivePage,src/core/FrontendPs2Draw.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; SplashFromWheel is new
+2026-12-31,,P,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
