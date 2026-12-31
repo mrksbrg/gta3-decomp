@@ -266,6 +266,14 @@ IsGoingToCar(CPed *ped, CEntity *obj)
 	return ped->m_pSeekTarget == obj && obj->IsVehicle() && IsHeadingForCar(ped);
 }
 
+#ifndef NEW_WALK_AROUND_ALGORITHM
+static bool
+AreAllCornersBlocked(int entityOnTopLeftOfObj, int entityOnTopRightOfObj, int entityOnBottomRightOfObj, int entityOnBottomLeftOfObj)
+{
+	return entityOnTopLeftOfObj && entityOnTopRightOfObj && entityOnBottomRightOfObj && entityOnBottomLeftOfObj;
+}
+#endif
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -476,7 +484,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #else
 		}
 
-		if (entityOnTopLeftOfObj && entityOnTopRightOfObj && entityOnBottomRightOfObj && entityOnBottomLeftOfObj) {
+		if (AreAllCornersBlocked(entityOnTopLeftOfObj, entityOnTopRightOfObj, entityOnBottomRightOfObj, entityOnBottomLeftOfObj)) {
 			collidingThingChanged = false;
 			entityOnTopLeftOfObj = 0;
 			entityOnBottomLeftOfObj = 0;
