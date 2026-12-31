@@ -585,6 +585,14 @@ StartMP3List(const WIN32_FIND_DATA &fd, char *filepath, int total_ms, bool8 bSho
 }
 
 static void
+FillMP3(tMP3Entry *e, const WIN32_FIND_DATA &fd, int total_ms)
+{
+	strcpy(e->aFilename, fd.cFileName);
+	e->nTrackLength = total_ms;
+	e->pNext = NULL;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -657,9 +665,7 @@ _FindMP3s(void)
 					
 					pList = pList->pNext;
 					
-					strcpy(e->aFilename, fd.cFileName);
-					e->nTrackLength = total_ms;
-					e->pNext = NULL;
+					FillMP3(e, fd, total_ms);
 					
 					SetLinkPath(e, bShortcut, fd, filepath);
 					
