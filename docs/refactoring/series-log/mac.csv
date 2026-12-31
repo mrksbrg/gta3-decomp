@@ -628,4 +628,4 @@ mac-626,src/core/GameTidy.cpp,smell Bumpy Road Ahead,2026-12-31 08:44,f887b109ce
 mac-627,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-31 08:45,e3360752e1,9.68,0,2026-12-31 08:45,e26bf5f15c,9.68,undone
 mac-628,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 09:06,6ad0d6c86b,9.52,0,2026-12-31 09:08,a8e11d8212,9.52,undone
 mac-629,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2026-12-31 09:08,2075140c7e,9.09,5,2026-12-31 09:14,624b2c5611,9.38,kept
-mac-630,src/renderer/SpecialFXLights.cpp,smell Large Method,2026-12-31 09:14,f242033228,8.66,,,,,open
+mac-630,src/renderer/SpecialFXLights.cpp,smell Large Method,2026-12-31 09:14,f242033228,8.66,1,2026-12-31 09:15,031d4b1559,8.87,kept
