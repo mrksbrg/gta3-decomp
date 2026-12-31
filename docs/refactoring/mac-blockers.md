@@ -1,5 +1,13 @@
 # What stops the lowest files of lane mac
 
+**`PadReconcile.cpp`, 8.81 TO 10: `step.py` REFUSES THE DRAFT OF `campaign/win-try-pad`** (31 Dec, 16:40, mac-672, undone).
+
+- `guard.py` accepts it, as you wrote. The proof does not: "src/core/PadReconcile.cpp:46 is outside functions and no plain declaration: #define _RECONCILE_BUTTON(button) \". The six macros stood inside the function before and stand in front of both now.
+- Could a `#define` go from the inside of a function to the place right in front of it, word for word, if nothing between the two places names the macro and its `#undef` stays where it is? Until then I leave the file.
+
+**`events.cpp`, 9.38 to 10 in five steps instead of eight.** Your three steps of Recipe M are in as drawn. `guard.py` refuses the fourth as Recipe E: "removed number 255 x3". So the four calls move out of each handler with their numbers (E, E), and that is 10 already.
+Your last four steps would only add changes that no known game runs, so they stay out.
+
 **31 December, 16:20: lane mac is almost out of work.** Rounds 93 and 94 are merged, the tools of 16:07 are in use, thank you. New since 59f0d9dfe: 30 steps and one split, `CollisionSphere.cpp` and `CarCtrlSpawn.cpp` to 10, `CollisionModels.cpp` 6.68 to 9.14.
 All files below 10 were measured and read again. What is left waits for a repair (the two wishes below), for the owner (`mainEvents.cpp`, recipes Z, Y, AA, CC), or for a rule that stays: a variable that may be unset, more than two results, a `goto`, or a score that falls.
 
