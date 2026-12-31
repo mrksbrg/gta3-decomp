@@ -413,13 +413,14 @@ FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 r
 	if (model->GetNum2dEffects() != 0) {
 		for (int e = 0; e < model->GetNum2dEffects(); e++) {
 			effect = model->Get2dEffect(e);
-			if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
-				objMat = &entity->GetMatrix();
-				CVector effectPos = entity->GetMatrix() * effect->pos;
-				CVector effectDist = effectPos - ped->GetPosition();
-				if (effectDist.MagnitudeSqr() < sq(8.0f)) {
-					return true;
-				}
+			if (!(effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal))
+				continue;
+
+			objMat = &entity->GetMatrix();
+			CVector effectPos = entity->GetMatrix() * effect->pos;
+			CVector effectDist = effectPos - ped->GetPosition();
+			if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+				return true;
 			}
 		}
 	}
