@@ -158,38 +158,7 @@ bool CPad::GetHorn(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		{
-			return !!NewState.LeftShock;
-
-			break;
-		}
-
-		case 1:
-		{
-			return !!NewState.LeftShoulder1;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.RightShoulder1;
-
-			break;
-		}
-
-		case 3:
-		{
-			return !!NewState.LeftShock;
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { !!NewState.LeftShock, !!NewState.LeftShoulder1, !!NewState.RightShoulder1, !!NewState.LeftShock });
 }
 
 bool CPad::HornJustDown(void)
