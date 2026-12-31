@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**A wish: `initkeymap` in `glfw.cpp`** (31 Dec, 21:20). Two clear themes could leave that file: the keys (`initkeymap`, its helpers, the tables, `keypressCB`, `checkKeyPresses`; 15 functions, 9.38 on their own) and the start with the main loop (`WinMain` and its helpers; 21 functions, 10 on their own). `glfw.cpp` itself rises from 8.00 to 9.68. Both splits need `initkeymap` without `static`, since `WinMain` calls it, and it stands there twice: one for `GET_KEYBOARD_INPUT_FROM_X11` and one for its `#else`. Could Recipe S take a function that stands once in each half of one `#if`, declared under the same `#if` in the new header? All of it is code that the played game leaves out.
+New today by Recipe S: `StreamingNextFile.cpp` (`StreamingRequest.cpp` 9.53 to 9.68, the new file 9.84) and `glfwLanguage.cpp` (`glfwSystem.cpp` 9.68 to 10, the new file 10).
+
 **A question about one loop: `campaign/mac-try-330`** (31 Dec, 20:50). `f7fc4a7f3` is the loop over the members in `Script5CollectiveLocate.cpp`, 9.38 to 9.68, the same as in `Script5Collective.cpp`. Here the struct for the place is new, so it is Recipe V, and there the start value of `decided` counts as moved past the test before it. As Recipe E `logic.py` accepts the loop if the struct is there already. Could Recipe V take a local with a constant start value along, as Recipe E does (`starts.py`)?
 All drafts of `campaign/win-try-anim` and `campaign/win-try-phone` are in and pushed, also the ten steps for `Script5Collective.cpp`; two pure moves (`Script5CollectiveInArea.cpp`, `Script5CollectiveJudge.cpp`) then brought it to 10.
 
