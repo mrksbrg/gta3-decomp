@@ -672,9 +672,10 @@ StartKillFrenzyHeadshot(CRunningScript *script, int32)
 {
 	wchar* text = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
 	script->CollectParameters(&script->m_nIp, 8);
-	CDarkel::StartFrenzy((eWeaponType)ScriptParams[0], ScriptParams[1], ScriptParams[2],
-		ScriptParams[3], text, ScriptParams[4], ScriptParams[5],
-		ScriptParams[6], ScriptParams[7] != 0, true);
+	CDarkel::StartFrenzy({ (eWeaponType)ScriptParams[0], ScriptParams[1], (uint16)ScriptParams[2] },
+		{ ScriptParams[3], ScriptParams[4], ScriptParams[5], ScriptParams[6] },
+		text,
+		{ ScriptParams[7] != 0, true });
 	return 0;
 }
 
