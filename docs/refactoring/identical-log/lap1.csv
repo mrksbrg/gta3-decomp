@@ -2808,3 +2808,47 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby is new; CPed::LookForInterestingNodes differs
 2026-12-31,,G,FindAttractorOfEntity,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,G,FindAttractorOfEntity,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,ScanColumn,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,ScanColumn,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,R,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,refused,19.44.35230,d06a7ceb3560,src/collision/CollisionLineBox.cpp:44 is outside functions and no plain declaration: struct HitOnBox
+2026-12-31,,E,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,D,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,"src/save/MemoryCardFiles.cpp:49 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/save/MemoryCardFiles.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"
+2026-12-31,,G,AttackTarget,src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjective.cpp: WalkToTarget differs
+2026-12-31,,G,EnterOrStealCar,src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjective.cpp: WalkToTarget differs
+2026-12-31,,E,DieInCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,LeaveCarOrDieInIt,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,WaitOrPatrol,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,WalkToTarget,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,PursueObjective,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,G,DieInCarInTime,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,DieInCarInTime,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,DieInCar,src/peds/PedObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CMemoryCard::DoClassSaveRoutine,src/save/MemoryCard.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CMemoryCard::DoClassSaveRoutine,src/save/MemoryCard.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CMemoryCard::DoClassSaveRoutine,src/save/MemoryCard.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CMemoryCard::DoClassSaveRoutine,src/save/MemoryCard.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CMemoryCard::LookForRootDirectory,src/save/MemoryCardFolders.cpp,refused,19.44.35230,d06a7ceb3560,"src/save/MemoryCardFolders.cpp:81 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if !defined(PS2). Other settings do not prove it either: not the same code in src/save/MemoryCardFolders.cpp with PS2_MENU on: CMemoryCard::LookForRootDirectory differs; nor by its text: AddFoundFiles takes card as `CMemoryCardInfo`, and that is not certainly the type of `Cards[cardID]` in CMemoryCard::LookForRootDirectory"
+2026-12-31,,E,DrawRow,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: DrawRow differs; PrintRowWithShadow is new
+2026-12-31,,E,FindWayAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: FindKindsAtCorners is new; FindObstacleAtCorner is gone; FindWayAroundObject is gone; CPed::SetDirectionToWalkAroundObject differs
+2026-12-31,,E,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby is new; CPed::LookForInterestingNodes differs
+2026-12-31,,P,IsWorthMugging,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,CommitCrime,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,SolicitNearCar,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,BuyIceCreamNearby,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::LookForSexyPeds,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,ChatWithNearPed,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,HasNoEyeForSexyPeds,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:996 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef IMPROVED_VIDEOMODE. Other settings do not prove it either: 511 combinations of IMPROVED_VIDEOMODE, MASTER, NO_MOVIES, PS2_MENU, REPLAY_HARNESS, RWLIBS, RW_D3D9, USE_CUSTOM_ALLOCATOR, __MWERKS__: more than 64"
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:1004 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_MENU. Other settings do not prove it either: 255 combinations of MASTER, NO_MOVIES, PS2_MENU, REPLAY_HARNESS, RWLIBS, RW_D3D9, USE_CUSTOM_ALLOCATOR, __MWERKS__: more than 64"
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:1020 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_MENU. Other settings do not prove it either: 255 combinations of MASTER, NO_MOVIES, PS2_MENU, REPLAY_HARNESS, RWLIBS, RW_D3D9, USE_CUSTOM_ALLOCATOR, __MWERKS__: more than 64"
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,WinMain,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:1040 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_MENU. Other settings do not prove it either: 255 combinations of MASTER, NO_MOVIES, PS2_MENU, REPLAY_HARNESS, RWLIBS, RW_D3D9, USE_CUSTOM_ALLOCATOR, __MWERKS__: more than 64"
+2026-12-31,,E,WinMain,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,R,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,refused,19.44.35230,d06a7ceb3560,src/collision/CollisionLineBox.cpp:44 is outside functions and no plain declaration: struct HitOnBox
+2026-12-31,,E,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,identical,19.44.35230,d06a7ceb3560,

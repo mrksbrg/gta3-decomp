@@ -22,6 +22,29 @@
 #include "PedObjectiveHelpers.h"
 
 #ifdef VC_PED_PORTS
+static eCarNodes
+FindDoorOfPedInCar(CPed *ped)
+{
+	eCarNodes doorNode = CAR_DOOR_LF;
+	if (ped->m_pMyVehicle->pDriver != ped) {
+		if (ped->m_pMyVehicle->pPassengers[0] == ped) {
+			doorNode = CAR_DOOR_RF;
+		} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
+			doorNode = CAR_DOOR_LR;
+		} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+			doorNode = CAR_DOOR_RR;
+		}
+	}
+	return doorNode;
+}
+
+static void
+DragDeadPedOut(CPed *ped)
+{
+	eCarNodes doorNode = FindDoorOfPedInCar(ped);
+	ped->SetBeingDraggedFromCar(ped->m_pMyVehicle, doorNode, false);
+}
+
 static void
 DieInCar(CPed *ped)
 {
@@ -30,17 +53,7 @@ DieInCar(CPed *ped)
 	else if (ped->m_pMyVehicle->bIsBus)
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
 	else {
-		eCarNodes doorNode = CAR_DOOR_LF;
-		if (ped->m_pMyVehicle->pDriver != ped) {
-			if (ped->m_pMyVehicle->pPassengers[0] == ped) {
-				doorNode = CAR_DOOR_RF;
-			} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
-				doorNode = CAR_DOOR_LR;
-			} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
-				doorNode = CAR_DOOR_RR;
-			}
-		}
-		ped->SetBeingDraggedFromCar(ped->m_pMyVehicle, doorNode, false);
+		DragDeadPedOut(ped);
 	}
 }
 #endif
@@ -52,18 +65,26 @@ StaysInVehicle(CPed *ped)
 	return ped->m_nPedState != PED_EXIT_CAR && ped->m_nPedState != PED_DRAG_FROM_CAR && ped->m_nPedState != PED_EXIT_TRAIN;
 }
 
+static bool
+IsTimeToDieInCar(CPed *ped)
+{
+	return CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer && ped->InVehicle() && StaysInVehicle(ped);
+}
+
 static void
 DieInCarInTime(CPed *ped)
 {
-	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer) {
-		if (ped->InVehicle()) {
-			if (StaysInVehicle(ped)) {
-				DieInCar(ped);
-			}
-		}
-	}
+	if (IsTimeToDieInCar(ped))
+		DieInCar(ped);
 }
 #endif
+
+static void
+FleeFromOwnCar(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->SetFlee(ped->m_pMyVehicle, 6000);
+}
 
 static bool
 LeaveCarOrDieInIt(CPed *ped)
@@ -71,8 +92,7 @@ LeaveCarOrDieInIt(CPed *ped)
 	switch (ped->m_objective) {
 		case OBJECTIVE_FLEE_CAR:
 			if (CanFleeFromCar(ped)) {
-				ped->RestorePreviousObjective();
-				ped->SetFlee(ped->m_pMyVehicle, 6000);
+				FleeFromOwnCar(ped);
 				break;
 			}
 			// fall through
@@ -145,9 +165,7 @@ EnterOrStealCar(CPed *ped, CVector &distWithTarget)
 			// fall through
 		}
 		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-			if (!ped->EnterCarAsDriver(distWithTarget))
-				return false;
-			break;
+			return ped->EnterCarAsDriver(distWithTarget);
 		case OBJECTIVE_STEAL_ANY_CAR:
 			ped->StealAnyCar();
 			break;
@@ -167,17 +185,20 @@ AttackTarget(CPed *ped, CVector &distWithTarget)
 				break;
 		}
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-			if (!ped->KillOnFoot(distWithTarget))
-				return false;
-			break;
+			return ped->KillOnFoot(distWithTarget);
 		case OBJECTIVE_MUG_CHAR:
-			if (!ped->MugVictim(distWithTarget))
-				return false;
-			break;
+			return ped->MugVictim(distWithTarget);
 		default:
 			return EnterOrStealCar(ped, distWithTarget);
 	}
 	return true;
+}
+
+static void
+MeasureWayToNextPoint(CPed *ped, CVector &distWithTarget)
+{
+	distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
+	distWithTarget.z = 0.0f;
 }
 
 static bool
@@ -196,8 +217,7 @@ WalkToTarget(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 		}
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		{
-			distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
-			distWithTarget.z = 0.0f;
+			MeasureWayToNextPoint(ped, distWithTarget);
 			if (TravelsByCar(ped, distWithTarget))
 				break;
 			// fall through
@@ -215,14 +235,20 @@ WalkToTarget(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 	return true;
 }
 
+static void
+WaitOnFoot(CPed *ped)
+{
+	ped->SetIdle();
+	ped->m_objective = OBJECTIVE_NONE;
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
 static bool
 WaitOrPatrol(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 {
 	switch (ped->m_objective) {
 		case OBJECTIVE_WAIT_ON_FOOT:
-			ped->SetIdle();
-			ped->m_objective = OBJECTIVE_NONE;
-			ped->SetMoveState(PEDMOVE_STILL);
+			WaitOnFoot(ped);
 			break;
 		case OBJECTIVE_GUARD_SPOT:
 			ped->StandGuardAtSpot(distWithTarget);
@@ -263,12 +289,20 @@ static const tIdleObjective aIdleObjectives[] = {
 };
 
 static bool
-PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+HasNothingToDo(CPed *ped)
 {
 	for (const tIdleObjective &idle : aIdleObjectives) {
 		if (idle.objective == ped->m_objective)
 			return true;
 	}
+	return false;
+}
+
+static bool
+PursueObjective(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
+{
+	if (HasNothingToDo(ped))
+		return true;
 
 	return WaitOrPatrol(ped, carOrOurPos, distWithTarget);
 }
