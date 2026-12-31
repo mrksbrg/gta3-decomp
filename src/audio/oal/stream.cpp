@@ -365,6 +365,60 @@ public:
 		return size;
 	}
 
+	uint32 DecodeAdpcm(void* buffer)
+	{
+		// trim the buffer size if we're at the end of our file
+		uint32 nMaxSamples = GetBufferSamples() / m_FormatHeader.NumChannels;
+		uint32 nSamplesLeft = m_nSampleCount - GetCurrentSample();
+		nMaxSamples = Min(nMaxSamples, nSamplesLeft);
+
+		// align sample count to our block
+		nMaxSamples = nMaxSamples / m_nSamplesPerBlock * m_nSamplesPerBlock;
+
+		// count the size of output buffer
+		uint32 OutBufSizePerChannel = nMaxSamples * GetSampleSize();
+		uint32 OutBufSize = OutBufSizePerChannel * m_FormatHeader.NumChannels;
+
+		// calculate the pointers to individual channel buffers
+		for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+			m_ppPcmBuffers[i] = (int16*)((int8*)buffer + OutBufSizePerChannel * i);
+
+		uint32 samplesRead = 0;
+		while (samplesRead < nMaxSamples)
+		{
+			// read the file
+			uint8 *pAdpcmBuf = m_pAdpcmBuffer;
+			if (fread(m_pAdpcmBuffer, 1, m_FormatHeader.BlockAlign, m_pFile) == 0)
+				return 0;
+
+			// get the first sample in adpcm block and initialise the decoder(s)
+			for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+			{
+				int16 Sample = *(int16*)pAdpcmBuf;
+				pAdpcmBuf += sizeof(int16);
+				int16 Step = *(int16*)pAdpcmBuf;
+				pAdpcmBuf += sizeof(int16);
+				m_pAdpcmDecoders[i].Init(Sample, Step);
+				*(m_ppPcmBuffers[i]) = Sample;
+				m_ppPcmBuffers[i]++;
+			}
+			samplesRead++;
+
+			// decode the rest of the block
+			for (uint32 s = 1; s < m_nSamplesPerBlock; s += SAMPLES_IN_LINE)
+			{
+				for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+				{
+					m_pAdpcmDecoders[i].Decode(pAdpcmBuf, m_ppPcmBuffers[i], SAMPLES_IN_LINE / 2);
+					pAdpcmBuf += SAMPLES_IN_LINE / 2;
+					m_ppPcmBuffers[i] += SAMPLES_IN_LINE;
+				}
+				samplesRead += SAMPLES_IN_LINE;
+			}
+		}
+		return OutBufSize;
+	}
+
 	uint32 Decode(void* buffer)
 	{
 		if (!IsOpened()) return 0;
@@ -375,56 +429,7 @@ public:
 		}
 		else if (m_FormatHeader.AudioFormat == WAVEFMT_IMA_ADPCM)
 		{
-			// trim the buffer size if we're at the end of our file
-			uint32 nMaxSamples = GetBufferSamples() / m_FormatHeader.NumChannels;
-			uint32 nSamplesLeft = m_nSampleCount - GetCurrentSample();
-			nMaxSamples = Min(nMaxSamples, nSamplesLeft);
-
-			// align sample count to our block
-			nMaxSamples = nMaxSamples / m_nSamplesPerBlock * m_nSamplesPerBlock;
-
-			// count the size of output buffer
-			uint32 OutBufSizePerChannel = nMaxSamples * GetSampleSize();
-			uint32 OutBufSize = OutBufSizePerChannel * m_FormatHeader.NumChannels;
-
-			// calculate the pointers to individual channel buffers
-			for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-				m_ppPcmBuffers[i] = (int16*)((int8*)buffer + OutBufSizePerChannel * i);
-
-			uint32 samplesRead = 0;
-			while (samplesRead < nMaxSamples)
-			{
-				// read the file
-				uint8 *pAdpcmBuf = m_pAdpcmBuffer;
-				if (fread(m_pAdpcmBuffer, 1, m_FormatHeader.BlockAlign, m_pFile) == 0)
-					return 0;
-
-				// get the first sample in adpcm block and initialise the decoder(s)
-				for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-				{
-					int16 Sample = *(int16*)pAdpcmBuf;
-					pAdpcmBuf += sizeof(int16);
-					int16 Step = *(int16*)pAdpcmBuf;
-					pAdpcmBuf += sizeof(int16);
-					m_pAdpcmDecoders[i].Init(Sample, Step);
-					*(m_ppPcmBuffers[i]) = Sample;
-					m_ppPcmBuffers[i]++;
-				}
-				samplesRead++;
-
-				// decode the rest of the block
-				for (uint32 s = 1; s < m_nSamplesPerBlock; s += SAMPLES_IN_LINE)
-				{
-					for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-					{
-						m_pAdpcmDecoders[i].Decode(pAdpcmBuf, m_ppPcmBuffers[i], SAMPLES_IN_LINE / 2);
-						pAdpcmBuf += SAMPLES_IN_LINE / 2;
-						m_ppPcmBuffers[i] += SAMPLES_IN_LINE;
-					}
-					samplesRead += SAMPLES_IN_LINE;
-				}
-			}
-			return OutBufSize;
+			return DecodeAdpcm(buffer);
 		}
 		return 0;
 	}
