@@ -2967,3 +2967,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,V,CPedType::LoadPedData,src/peds/PedTypeLoad.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedTypeLoad.cpp:52 is outside functions and no plain declaration: struct RestOfLine
 2026-12-31,,V,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,src/save/MemoryCardFiles.cpp:51 is outside functions and no plain declaration: #if !defined(PS2)
 2026-12-31,,E,RwStreamOpen,src/fakerw/fake.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,V,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,src/save/MemoryCardFiles.cpp:51 is outside functions and no plain declaration: #if !defined(PS2)
