@@ -231,6 +231,32 @@ ShowRedTailStreaks(CAutomobile *car, const CVector &lightL, const CVector &light
 		ShowRedTailStreak((uintptr)car + 15, lightR, corona);
 }
 
+struct tTailStreak
+{
+	float intensity;
+	float size;
+	const TailLightView *view;
+};
+
+static void
+ShowTailStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const tTailStreak &streak)
+{
+	if(streak.view->alarmOff){
+		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 14, 0, 0, 0, 0,
+				lightL, streak.size, 0.0f,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, streak.view->angle);
+		if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
+			CCoronas::RegisterCorona((uintptr)car + 15, 0, 0, 0, 0,
+				lightR, streak.size, 0.0f,
+				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, streak.view->angle);
+	}else{
+		ShowRedTailStreaks(car, lightL, lightR, { streak.intensity, streak.size, streak.view->angle });
+	}
+}
+
 static void
 ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector &lightR, const TailLightView &view)
 {
@@ -248,20 +274,7 @@ ShowTailLightsFromBehind(CAutomobile *car, const CVector &lightL, const CVector 
 			size += 0.3f;
 		}
 
-		if(view.alarmOff){
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-				CCoronas::RegisterCorona((uintptr)car + 14, 0, 0, 0, 0,
-					lightL, size, 0.0f,
-					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-			if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-				CCoronas::RegisterCorona((uintptr)car + 15, 0, 0, 0, 0,
-					lightR, size, 0.0f,
-					CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-					CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, view.angle);
-		}else{
-			ShowRedTailStreaks(car, lightL, lightR, { intensity, size, view.angle });
-		}
+		ShowTailStreaks(car, lightL, lightR, { intensity, size, &view });
 	}
 }
 
