@@ -141,6 +141,19 @@ static const tFunctionKey aFunctionKeys[] = {
 };
 
 static bool
+SetFunctionKey(RwInt32 c, int16 value)
+{
+	for (const tFunctionKey &function : aFunctionKeys) {
+		if (function.key == c) {
+			CPad::TempKeyState.F[c - rsF1] = value;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static bool
 SetNamedKey(RwInt32 c, int16 value)
 {
 	for (const tKeyState &row : aKeyStates) {
@@ -150,14 +163,7 @@ SetNamedKey(RwInt32 c, int16 value)
 		}
 	}
 
-	for (const tFunctionKey &function : aFunctionKeys) {
-		if (function.key == c) {
-			CPad::TempKeyState.F[c - rsF1] = value;
-			return true;
-		}
-	}
-
-	return false;
+	return SetFunctionKey(c, value);
 }
 
 static RsEventStatus 
