@@ -70,6 +70,12 @@ CTimer::Shutdown(void)
 
 #define MS_PER_STEP (1000/50)
 
+static bool
+IsPlayedStepTooShort(float timeStep, bool userPause, bool codePause)
+{
+	return timeStep < 0.5f && !userPause && !codePause;
+}
+
 static void
 LimitStepOfPlayedGame(float &timeStep, uint32 &time, uint32 previousTime)
 {
@@ -97,7 +103,7 @@ CTimer::Update(void)
 	m_snTimeInMilliseconds += ms_fTimeScale * m_snFrameTimeInCycles / CYCLES_PER_MS;
 	m_snTimeInMillisecondsNonClipped += ms_fTimeScale * m_snFrameTimeInCycles / CYCLES_PER_MS;
 	ms_fTimeStep = ms_fTimeScale * m_snFrameTimeInCycles / (MS_PER_STEP * CYCLES_PER_MS);
-	if(ms_fTimeStep < 0.5f && !m_UserPause && !m_CodePause)
+	if(IsPlayedStepTooShort(ms_fTimeStep, m_UserPause, m_CodePause))
 		ms_fTimeStep = 0.5f;
 	ms_fTimeStepNonClipped = ms_fTimeStep;
 
