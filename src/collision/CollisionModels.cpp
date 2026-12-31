@@ -348,6 +348,15 @@ FindVuSpheresInBox(const CColModel &modelA, const CColModel &modelB, const CVuVe
 
 	return numSpheresA;
 }
+
+static void
+SetRadiusOfSpheres(const CColModel &model, CVuVector *aSpheres)
+{
+	int i;
+
+	for(i = 0; i < model.numSpheres; i++)
+		aSpheres[i].w = model.spheres[i].radius;
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -391,8 +400,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 
 	// transform modelA's spheres and lines to B space
 	TransformPoints(aSpheresA, modelA.numSpheres, matAB, &modelA.spheres->center, sizeof(CColSphere));
-	for(i = 0; i < modelA.numSpheres; i++)
-		aSpheresA[i].w = modelA.spheres[i].radius;
+	SetRadiusOfSpheres(modelA, aSpheresA);
 	TransformPoints(aLinesA, modelA.numLines*2, matAB, &modelA.lines->p0, sizeof(CColLine)/2);
 
 	// Test them against model B's bounding volumes
@@ -408,8 +416,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 
 	// transform modelB's spheres to A space
 	TransformPoints(aSpheresB, modelB.numSpheres, matBA, &modelB.spheres->center, sizeof(CColSphere));
-	for(i = 0; i < modelB.numSpheres; i++)
-		aSpheresB[i].w = modelB.spheres[i].radius;
+	SetRadiusOfSpheres(modelB, aSpheresB);
 
 	// Check model B against A's bounding volumes
 	int numSpheresB = 0;
