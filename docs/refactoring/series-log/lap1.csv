@@ -435,3 +435,4 @@ lap1-429,src/peds/PedLineUp.cpp,function CPed::LineUpPedWithCar,2026-12-31 17:12
 lap1-430,src/core/templates.h,function CPool::New,2026-12-31 17:13,4f3953bf3b,9.84,1,2026-12-31 17:24,683ad3ad05,9.84,undone,
 lap1-431,src/core/templates.h,function CPool::New,2026-12-31 17:31,663c15c724,9.84,2,2026-12-31 17:51,8ce6b1137d,10.0,kept,
 lap1-432,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-31 18:09,e1a86cf60b,9.41,0,2026-12-31 18:15,d6e7000392,9.41,undone,
+lap1-433,src/peds/PedTypeLoad.cpp,function CPedType::LoadPedData,2026-12-31 18:16,5b85e3c90d,9.51,,,,,open,
