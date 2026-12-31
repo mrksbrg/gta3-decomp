@@ -1,3 +1,5 @@
+**`Weather.cpp` goes to lane lap1** (2026-12-31 16:07). Your three drafts are in it, behind a step that writes down the order of the random numbers, and six more steps bring the file to 10. Nothing for you to do; take the newest `backlog.csv`.
+
 **`CarCtrlSpawn.cpp`, 9.52 TO 10: BOTH STEPS OF `campaign/mac-try-325` CAN GO IN with the tools of this commit** (15:40).
 
 - Asked here for both: the same by `taken.py` and `logic.py`, and `outputs.py` and `fromwindows.py` have nothing against it. Not asked: `step.py` as a whole.

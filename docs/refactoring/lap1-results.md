@@ -1,3 +1,24 @@
+**`src/renderer/Weather.cpp` IS YOURS NOW, 9.23 TO 10 IN TEN STEPS** (2026-12-31 16:07). It is lent from lane mac, because its steps need a Windows compiler. The drafts are on `campaign/win-try-rain`, one commit per step on top of `campaign/win-94` (never merged). Merge `campaign/win-94` first and take the newest `backlog.csv` along with `tools/`.
+
+1. **Recipe K, a step of its own.** Ten statements of `AddRain` get their random numbers as variables, in the order of today. Do it first: without it each of the later steps made the compiler draw some numbers in another order, which is why a step failed a replay on 23 December.
+2. The other nine: splashes, roof, middle of the splashes, turning the rain, `TurnRain` leaving early (Recipe G), drops from the upper edge (Recipe V, brings the struct), drops from the sides, droplets, turning back. Keep this order. The score falls or stands still in some of them, so open a series.
+
+- **Seen with MSVC 19.44.35215, which builds the played game.** Your reports name 19.44.35230. If `fixedorder.py` refuses step 1 there because the order is another one, change nothing in it and tell me: then I commit the steps here.
+- The order that it draws today in `AddRain` (the numbers count the calls in one statement, as written):
+
+| Statement | Order |
+|---|---|
+| Top edge: `dir.x`, `dir.y`, `AddParticle` | 1 2, 1 2, 2 1 |
+| First side: `dir.x`, `dir.y`, `AddParticle` | 1 2, 2 1, 1 2 |
+| Second side: `dir.x`, `dir.y`, `AddParticle` | 2 1, 2 1, 2 1 |
+| Droplets: `AddParticle` | 3 2 1 |
+| Place of a splash, `np` (not in step 1) | 2 1 |
+| Splashes: `AddParticle` (not in step 1) | 1 3 2 |
+
+- The last two stay as they are: `fixedorder.py` doesn't know the type behind `SPLASH_CHECK_RADIUS`, and the other statement has a `?`. Step 2 moves the splashes word for word, so their order holds.
+- Asked here for each step: `fixedorder.py` for step 1; for the others `logic.py`, `outputs.py`, `fromwindows.py` and `drawn.py` (the order stays). Not asked: `step.py` as a whole.
+- The rain games play with step 1 in the next round after your push.
+
 **AN OLDER STRUCT NEXT TO A NEW ONE NO LONGER STOPS RECIPES V AND R, A REPAIR FOR EVERY LANE** (15:40, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
 
 - `taken.py` refused a step when the changed function also named an older struct that some function returns, such as `SpawnArea` in `CarCtrlSpawn.cpp`. The step doesn't rest on that struct, so it stays whole on both sides now.
