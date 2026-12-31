@@ -1,3 +1,9 @@
+**THREE MORE DRAFTS: `AudioLogicScriptObject.cpp`, 9.84 TO 10** (2026-12-31 23:54), on `campaign/win-try-loops`, on top of your step `f2d5c4b2d`. The checks accept all three, and the file compiles here.
+
+- E `0d7e68718` (`--trial return`), D `85e93a17e`, E `7f3b9871e` (one new line in `AudioManager.h`, as its macro calls a member).
+- The score falls with the first and rises to 10 with the last, so keep them in one series.
+- `AudioLogicFrontEnd.cpp` could go from 9.51 to 9.68 if the smaller `switch` moved into a function of its own, but that moves a half that only a PS2 build compiles. It waits for the owner's answer.
+
 **NINE MORE DRAFTS** (2026-12-31 23:42), on top of `campaign/win-103`. The checks accept all nine, and both files compile here. All 20 steps of your last batch are in `campaign/win-103`, which passed; the four with the new rules go into round 104.
 
 - `oal/stream.cpp`, 8.23 to 10, on `campaign/win-try-stream`: E `286653ab6`, E `fcdf479ab`, E `3b911baf9`, E `fc22be8b9`, E `d1bfc38b1` (`--trial return`), E `9f844a8ad`. No game runs some of these lines, so expect a few on the list of steps that nothing proves. One series.
