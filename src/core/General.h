@@ -58,17 +58,9 @@ public:
 		if (y == 0.0f)
 			y = 0.0001f;
 
-		if (x > 0.0f) {
-			if (y > 0.0f)
-				return PI - Atan2(x / y, 1.0f);
-			else
-				return -Atan2(x / y, 1.0f);
-		} else {
-			if (y > 0.0f)
-				return -(PI + Atan2(x / y, 1.0f));
-			else
-				return -Atan2(x / y, 1.0f);
-		}
+		if (x > 0.0f)
+			return y > 0.0f ? PI - Atan2(x / y, 1.0f) : -Atan2(x / y, 1.0f);
+		return y > 0.0f ? -(PI + Atan2(x / y, 1.0f)) : -Atan2(x / y, 1.0f);
 	}
 	
 	static float GetAngleBetweenPoints(float x1, float y1, float x2, float y2)
