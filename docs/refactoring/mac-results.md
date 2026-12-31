@@ -1,3 +1,22 @@
+**RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
+
+**TWO FILES, FIVE STEPS READY FOR YOU** (2026-12-31 16:21). Drafts on top of your `1d9773405`, never merged. Not asked for either: `step.py` as a whole.
+
+**`CollisionSphereTriangle.cpp`, 9.38 to 9.68, one step on `campaign/win-try-tri`** (Recipe V).
+- `FindClosestPoint` takes the whole `switch`. It gives back two values, `p` and `dist`, so the limit of three doesn't matter here: `testcase` is worked out inside, and `SidesOfTriangle` is handed on as it is.
+- `taken.py`, `logic.py`, `outputs.py` and `fromwindows.py` have nothing against it.
+- The six arguments of `ProcessSphereTriangle` are all that is left. It is public, so leave that.
+
+**`CollisionTestLineBox.cpp`, 9.84 to 10, four steps on `campaign/win-try-box`, in this order.** They need no change of `logic.py`, so your wish about `a * b` and `b * a` is not needed.
+1. Recipe D: `CrossesBoxYZ` calls `IsInsideFace`.
+2. Recipe E: `CrossesFaceBetween` out of `CrossesFace`. It gets the product as a value, so every caller multiplies in its own order, as today.
+3. Recipe D: the min x side calls it.
+4. Recipe D: the max x side calls it. `CrossesBoxYZ` has no caller left then and goes in the same step, so clang has nothing to warn about.
+- `logic.py` finds all four the same. The score falls to 9.53 after the second, so open a series. Asked as text only, since a round is running: `outputs.py` and `fromwindows.py` are not asked yet.
+
+**Your 29 steps up to `403120a78` are read, all right, and in round 95.** The split of `CollisionSphere.cpp` is compared, the same.
+
 **`Weather.cpp` goes to lane lap1** (2026-12-31 16:07). Your three drafts are in it, behind a step that writes down the order of the random numbers, and six more steps bring the file to 10. Nothing for you to do; take the newest `backlog.csv`.
 
 **`CarCtrlSpawn.cpp`, 9.52 TO 10: BOTH STEPS OF `campaign/mac-try-325` CAN GO IN with the tools of this commit** (15:40).
