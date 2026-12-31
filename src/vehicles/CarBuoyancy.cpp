@@ -186,6 +186,15 @@ SplashFromWheel(CAutomobile *car, int i, float &fSpeed)
 }
 #endif
 
+#ifdef PC_PARTICLE
+static void
+PlaySplashNowAndThen(CAutomobile *car, float fSpeed)
+{
+	if((CTimer::GetFrameCounter() & 0xF) == 0)
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_SPLASH, 2000.0f*fSpeed);
+}
+#endif
+
 static bool
 IsWheelInPuddle(CAutomobile *car, int i)
 {
@@ -274,8 +283,7 @@ CAutomobile::ProcessBuoyancy(void)
 						pos + GetPosition(), -0.6f*right,
 						nil, size, smokeCol, 0, 0, 0, 0);
 				
-					if((CTimer::GetFrameCounter() & 0xF) == 0)
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, 2000.0f*fSpeed);
+					PlaySplashNowAndThen(this, fSpeed);
 				}
 #else
 				SplashFromWheel(this, i, fSpeed);
