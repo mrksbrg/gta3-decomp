@@ -65,6 +65,15 @@ IsForRearDoor(const WayAroundObject &way, uint32 door)
 	return way.enterDoorNode == door && !way.itsVan;
 }
 
+static CVector
+LocalPosAtFrontRight(const WayAroundObject &way, int walkAround)
+{
+	if (walkAround == 3 && way.enterDoorNode == CAR_DOOR_RF)
+		return CVector(way.colMax.x, way.colMax.y - 1.0f, 0.0f);
+
+	return CVector(way.colMax.x, way.colMax.y, 0.0f);
+}
+
 CVector
 LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 	switch (walkAround) {
@@ -75,10 +84,7 @@ LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 			return CVector(way.colMin.x, way.colMax.y, 0.0f);
 		case 2:
 		case 3:
-			if (walkAround == 3 && way.enterDoorNode == CAR_DOOR_RF)
-				return CVector(way.colMax.x, way.colMax.y - 1.0f, 0.0f);
-
-			return CVector(way.colMax.x, way.colMax.y, 0.0f);
+			return LocalPosAtFrontRight(way, walkAround);
 		case 4:
 			if (IsForRearDoor(way, CAR_DOOR_RR))
 				return CVector(way.colMax.x, way.colMin.y + 1.0f, 0.0f);
