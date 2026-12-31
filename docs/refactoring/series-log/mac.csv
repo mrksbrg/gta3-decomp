@@ -675,3 +675,4 @@ mac-673,src/skel/events.cpp,smell Overall Code Complexity,2026-12-31 16:35,5369a
 mac-674,src/skel/events.cpp,smell Overall Code Complexity,2026-12-31 16:40,33a6cc3f74,9.38,5,2026-12-31 16:42,2ebfae8ae4,10.0,kept
 mac-675,src/peds/CivilianAI.cpp,"smell Deep, Nested Complexity",2026-12-31 16:45,c614559d99,9.38,1,2026-12-31 16:46,08fcddeae1,10.0,kept
 mac-676,src/control/ScriptCommands0.cpp,smell Complex Conditional,2026-12-31 16:46,47883677dc,9.68,1,2026-12-31 16:47,173cf38b1b,10.0,kept
+mac-677,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 16:47,f684c5f7ff,9.68,,,,,open
