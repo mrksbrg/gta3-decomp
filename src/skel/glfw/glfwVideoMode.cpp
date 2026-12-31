@@ -308,6 +308,33 @@ ChooseWantedVideoMode(RwVideoMode &vm)
 }
 #endif
 
+#ifndef IMPROVED_VIDEOMODE
+static RwBool
+ChooseDisplayedOrDefaultMode(RwVideoMode &vm, RwBool &modeFound)
+{
+	if ( IsDisplayModeChosen() )
+	{
+		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+		GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
+	}
+	else
+	{
+		FindDefaultVideoMode(vm, modeFound);
+			
+		if ( !modeFound )
+		{
+#ifdef DEFAULT_NATIVE_RESOLUTION
+			GcurSelVM = 1;
+#else
+			printf("WARNING: Cannot find 640x480 video mode, selecting device cancelled\n");
+			return FALSE;
+#endif
+		}
+	}
+	return TRUE;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -339,28 +366,8 @@ psSelectDevice()
 #endif
 
 #ifndef IMPROVED_VIDEOMODE
-	if ( !useDefault )
-	{
-		if ( IsDisplayModeChosen() )
-		{
-			FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-			GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
-		}
-		else
-		{
-			FindDefaultVideoMode(vm, modeFound);
-			
-			if ( !modeFound )
-			{
-#ifdef DEFAULT_NATIVE_RESOLUTION
-				GcurSelVM = 1;
-#else
-				printf("WARNING: Cannot find 640x480 video mode, selecting device cancelled\n");
-				return FALSE;
-#endif
-			}
-		}
-	}
+	if ( !useDefault && !ChooseDisplayedOrDefaultMode(vm, modeFound) )
+		return FALSE;
 #else
 	if ( !useDefault && !ChooseWantedVideoMode(vm) )
 		return FALSE;
