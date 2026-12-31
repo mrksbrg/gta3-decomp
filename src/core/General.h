@@ -7,17 +7,9 @@ class CGeneral
 {
 public:
 	static float GetATanOfSteepXY(float x, float y){
-		if(y > 0.0f){
-			if(x > 0.0f)
-				return 0.5f*PI - Atan2(x / y, 1.0f);
-			else
-				return 0.5f*PI + Atan2(-x / y, 1.0f);
-		}else{
-			if(x > 0.0f)
-				return 1.5f*PI + Atan2(x / -y, 1.0f);
-			else
-				return 1.5f*PI - Atan2(-x / -y, 1.0f);
-		}
+		if(y > 0.0f)
+			return x > 0.0f ? 0.5f*PI - Atan2(x / y, 1.0f) : 0.5f*PI + Atan2(-x / y, 1.0f);
+		return x > 0.0f ? 1.5f*PI + Atan2(x / -y, 1.0f) : 1.5f*PI - Atan2(-x / -y, 1.0f);
 	}
 
 	static float GetATanOfXY(float x, float y){

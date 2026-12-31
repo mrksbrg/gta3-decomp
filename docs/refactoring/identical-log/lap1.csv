@@ -2931,3 +2931,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,BeRunOver,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: BeRunOver differs
 2026-12-31,,G,BeRunOver,src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,D,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendBackground.cpp:311 is a preprocessor line or switched off in this build, so the comparison cannot see the change: DrawPageOfScreen(CMenuManager *menu). Other settings do not prove it either: line 311 is outside the changed functions: DrawPageOfScreen(CMenuManager *menu)"
+2026-12-31,,G,CGeneral::GetATanOfSteepXY,src/core/General.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamBoat.cpp: CCam::Process_BehindBoat differs
