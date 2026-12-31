@@ -106,14 +106,20 @@ JudgeMember(CPed* pPed, int32 command, bool in_area, bool& result)
 }
 
 static bool
+IsWithinArea2D(const CVector &pos, const CheckedCollectiveArea &area)
+{
+	return area.infX <= pos.x &&
+		area.supX >= pos.x &&
+		area.infY <= pos.y &&
+		area.supY >= pos.y;
+}
+
+static bool
 IsMemberInArea(const CVector &pos, const CheckedCollectiveArea &area, const float &infZ, const float &supZ)
 {
 	bool in_area;
 	if (area.b3D) {
-		in_area = area.infX <= pos.x &&
-			area.supX >= pos.x &&
-			area.infY <= pos.y &&
-			area.supY >= pos.y &&
+		in_area = IsWithinArea2D(pos, area) &&
 			infZ <= pos.z &&
 			supZ >= pos.z;
 	}
