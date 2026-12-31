@@ -35,7 +35,7 @@ GiveRemoteCar(void)
 	if(!LoadModel(MI_RCBANDIT))
 		return false;
 	CVector pos = ClosestRoad(FindPlayerPed()->GetPosition());
-	CRemote::GivePlayerRemoteControlledCar(pos.x, pos.y, pos.z, 0.0f, MI_RCBANDIT);
+	GiveToyCar<CRemote>(ToyCar{ pos, 0.0f, MI_RCBANDIT }, 0);
 	return true;
 }
 

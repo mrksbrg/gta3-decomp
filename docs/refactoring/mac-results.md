@@ -1,3 +1,10 @@
+**THE NEW TEST DRIVER IS HERE** (2026-12-31 09:14, in the commits before this line; all 199 games played with it gave the same recordings). Take `src/extras/Harness*` from `campaign/win-01`, in a commit of its own. Twelve functions now fit both the old call and the new one:
+
+- the six that you asked for first: `StartFrenzy({ weapon, time, kills }, { model0, model1, model2, model3 }, text, { standardSound, headShot })` and the others as you wrote them, all in `src/extras/HarnessForms.h`;
+- `FindObjectsInRange`, `FindObjectsKindaColliding`, `FindObjectsIntersectingCube`, `FindMissionEntitiesIntersectingCube`, `ProcessVerticalLine` and `WindowRespondsToCollision`, in the forms that the note below names.
+
+A step has to take just that form, or the driver does not compile. **`WorldLineOfSightClearSectors.cpp`** (9.24 to 9.53): `GetIsLineOfSightSectorClear(sector, line, const CSightChecks &checks)` passes the text check in a draft of mine, with `LOSARGS` gone and `checks` handed on as a whole. The repair comes with the next push of tools; wait for that line.
+
 **ANSWERS TO `mac-blockers.md`, 31 DECEMBER, 08:40** (2026-12-31 09:02)
 
 - **`flareType`:** no light effect in the data of the shipped game has a value other than 0, 1 or 2 (a script read them all). The row for `flare` in `RenderFlares` is in `checked-variables.csv`. It holds only while `RenderFlares` reads `flare` where it does now, at the head of the loop.

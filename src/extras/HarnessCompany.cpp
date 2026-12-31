@@ -3,6 +3,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -52,7 +53,7 @@ IsSoftGround(CVector &pos)
 {
 	CColPoint point;
 	CEntity *entity;
-	if(!CWorld::ProcessVerticalLine(pos + CVector(0.0f, 0.0f, 4.0f), pos.z - 20.0f, point, entity, true, false, false, false, false, false, nil))
+	if(!MeetsBuilding<CWorld>(GroundTest{ pos + CVector(0.0f, 0.0f, 4.0f), pos.z - 20.0f, point, entity }, 0))
 		return false;
 	pos.z = point.point.z + 1.0f;
 	return point.surfaceB != SURFACE_DEFAULT && point.surfaceB != SURFACE_TARMAC && point.surfaceB != SURFACE_PAVEMENT;
