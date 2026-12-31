@@ -232,6 +232,16 @@ WatchHiddenPed(const NearPed &other, const CVector &ourPos, ClosestThreat &threa
 }
 
 static void
+WatchNearPed(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	if (other.ped->OurPedCanSeeThisOne(other.ped->m_nearPeds[other.i])) {
+		WatchPedInSight(other, ourPos, threat, search);
+	} else if (!search.weSawOurEnemy) {
+		WatchHiddenPed(other, ourPos, threat, search);
+	}
+}
+
+static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
 	if (!IsTimeToLookForEnemies(ped))
@@ -249,11 +259,7 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 			continue;
 
 		// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-		if (ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
-			WatchPedInSight({ ped, i }, ourPos, threat, search);
-		} else if (!search.weSawOurEnemy) {
-			WatchHiddenPed({ ped, i }, ourPos, threat, search);
-		}
+		WatchNearPed({ ped, i }, ourPos, threat, search);
 	}
 }
 #endif
