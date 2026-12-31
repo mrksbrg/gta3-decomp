@@ -1694,6 +1694,12 @@ MapOtherKeys(void)
 	MapX11KeypadAndShiftKeys();
 }
 
+static bool
+IsFunctionKeySymbol(KeySym ks)
+{
+	return ks >= 0xff00 && ks < 0xffff;
+}
+
 static void
 StoreKeySymbol(int i, const KeySym *keymap, int keysyms_per_keycode)
 {
@@ -1712,7 +1718,7 @@ StoreKeySymbol(int i, const KeySym *keymap, int keysyms_per_keycode)
 		if (ks < 256) {
 			keyCodeToKeymapIndex[i] = ks;
 			break;
-		} else if (ks >= 0xff00 && ks < 0xffff) {
+		} else if (IsFunctionKeySymbol(ks)) {
 			keyCodeToKeymapIndex[i] = ks - KEY_MAP_OFFSET;
 			break;
 		}
