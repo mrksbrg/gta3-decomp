@@ -38,12 +38,12 @@ SetShoulderKeys(RwInt32 c, CPad *pad1, int16 value)
 }
 
 static void
-SetDPadKeys(RwInt32 c, CPad *pad1, int16 value)
+PressDPadKeys(RwInt32 c, CPad *pad1)
 {
-	if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = value;
-	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = value;
-	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = value;
-	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = value;
+	if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 255;
+	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 255;
+	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 255;
+	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 255;
 }
 
 static void
@@ -190,7 +190,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 		{
 			PressStickKeys(c, pad1);
 			SetShoulderKeys(c, pad1, 255);
-			SetDPadKeys(c, pad1, 255);
+			PressDPadKeys(c, pad1);
 			SetButtonKeys(c, pad1, 255);
 			PressShockKeys(c, pad1);
 		}
@@ -217,6 +217,15 @@ ReleaseStickKeys(RwInt32 c, CPad *pad1)
 	if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = 0;
 	if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 0;
 	if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
+}
+
+static void
+ReleaseDPadKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 0;
+	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
+	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
+	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 0;
 }
 
 static void
@@ -247,7 +256,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 		{
 			ReleaseStickKeys(c, pad1);
 			SetShoulderKeys(c, pad1, 0);
-			SetDPadKeys(c, pad1, 0);
+			ReleaseDPadKeys(c, pad1);
 			SetButtonKeys(c, pad1, 0);
 			ReleaseShockKeys(c, pad1);
 		}
