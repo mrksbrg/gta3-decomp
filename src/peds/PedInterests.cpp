@@ -35,17 +35,11 @@
 #include "SaveBuf.h"
 
 static bool
-IsOfTypeToMug(CPed *ped)
-{
-	return ped->m_nPedType == PEDTYPE_CIVFEMALE || ped->m_nPedType == PEDTYPE_CIVMALE
-		|| ped->m_nPedType == PEDTYPE_CRIMINAL || ped->m_nPedType == PEDTYPE_UNUSED1
-		|| ped->m_nPedType == PEDTYPE_PROSTITUTE;
-}
-
-static bool
 IsWorthMugging(CPed *ped)
 {
-	return IsOfTypeToMug(ped)
+	return (ped->m_nPedType == PEDTYPE_CIVFEMALE || ped->m_nPedType == PEDTYPE_CIVMALE
+		|| ped->m_nPedType == PEDTYPE_CRIMINAL || ped->m_nPedType == PEDTYPE_UNUSED1
+		|| ped->m_nPedType == PEDTYPE_PROSTITUTE)
 		&& ped->CharCreatedBy != MISSION_CHAR
 		&& ped->IsPedShootable()
 		&& ped->m_objective != OBJECTIVE_MUG_CHAR;
