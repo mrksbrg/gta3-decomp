@@ -645,6 +645,18 @@ OpenAndStartFromPosition(uint8 nFile, uint8 nStream, uint32 position)
 	return FALSE;
 }
 
+static bool
+ResumeSong(uint8 nStream, uint32 position)
+{
+	if (aStream[nStream]->Setup()) {
+		StartStreamAt(nStream, position);
+		return true;
+	} else {
+		aStream[nStream]->Close();
+	}
+	return false;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -681,12 +693,8 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 				} else {
 					OpenPreviousSong(e, nFile, nStream, filename);
 					
-					if (aStream[nStream]->Setup()) {
-						StartStreamAt(nStream, position);
+					if (ResumeSong(nStream, position))
 						return TRUE;
-					} else {
-						aStream[nStream]->Close();
-					}
 					// fall through, start playing from another song
 				}
 			} else {
