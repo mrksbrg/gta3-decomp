@@ -83,6 +83,30 @@ do { \
 	}
 }
 
+static void
+FixGarage(uint8 save_type, uint32 ptrsize, uint8 *&buf, uint8 *&buf2)
+{
+	CopyBuf(buf, buf2, 1 * 6);
+	SkipBoth(buf, buf2, 2);
+	CopyBuf(buf, buf2, 4);
+	SkipBuf(buf, ptrsize - 4); // write 4 bytes padding if 8 byte pointer, if not, write 0
+	SkipBuf(buf, ptrsize * 2);
+	SkipBuf(buf2, 4 * 2);
+	CopyBuf(buf, buf2, 1 * 7);
+	SkipBoth(buf, buf2, 1);
+	CopyBuf(buf, buf2, 4 * 15 + 1);
+	SkipBoth(buf, buf2, 3);
+	SkipBuf(buf, ptrsize * 2);
+	SkipBuf(buf2, 4 * 2);
+
+	if (save_type & SAVE_TYPE_GCC)
+		SkipBuf(buf, save_type & SAVE_TYPE_64_BIT ? 36 + 4 : 36); // sizeof(CStoredCar) on gcc 64/32 before fix
+	else
+		SkipBuf(buf, sizeof(CStoredCar));
+
+	SkipBuf(buf2, sizeof(CStoredCar));
+}
+
 void
 FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 {
@@ -126,25 +150,7 @@ FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 		}
 		else
 		{
-			CopyBuf(buf, buf2, 1 * 6);
-			SkipBoth(buf, buf2, 2);
-			CopyBuf(buf, buf2, 4);
-			SkipBuf(buf, ptrsize - 4); // write 4 bytes padding if 8 byte pointer, if not, write 0
-			SkipBuf(buf, ptrsize * 2);
-			SkipBuf(buf2, 4 * 2);
-			CopyBuf(buf, buf2, 1 * 7);
-			SkipBoth(buf, buf2, 1);
-			CopyBuf(buf, buf2, 4 * 15 + 1);
-			SkipBoth(buf, buf2, 3);
-			SkipBuf(buf, ptrsize * 2);
-			SkipBuf(buf2, 4 * 2);
-
-			if (save_type & SAVE_TYPE_GCC)
-				SkipBuf(buf, save_type & SAVE_TYPE_64_BIT ? 36 + 4 : 36); // sizeof(CStoredCar) on gcc 64/32 before fix
-			else
-				SkipBuf(buf, sizeof(CStoredCar));
-
-			SkipBuf(buf2, sizeof(CStoredCar));
+			FixGarage(save_type, ptrsize, buf, buf2);
 		}
 	}
 
