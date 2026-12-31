@@ -239,7 +239,7 @@ AddOnlooker(CPlayerPed *player, int32 i)
 	ped->bHasACamera = onlooker.camera;
 	ped->m_pEventEntity = player;
 	player->RegisterReference(&ped->m_pEventEntity);
-	ped->SetInvestigateEvent(onlooker.event, place, onlooker.dist > 3.0f ? 0.3f : 3.0f, i & 1 ? 9500 : 7000, angle);
+	SendToLook<CPed>(Errand{ ped, onlooker.event, place, onlooker.dist > 3.0f ? 0.3f : 3.0f, (uint16)(i & 1 ? 9500 : 7000), angle }, 0);
 	return ped;
 }
 

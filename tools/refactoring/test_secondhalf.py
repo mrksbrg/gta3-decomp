@@ -92,9 +92,42 @@ class SecondHalf(unittest.TestCase):
         half = cppscan.second_half
         self.assertEqual("elif Y after ifdef X", half("elif Y after ifdef X"))
         self.assertEqual("elif Y after ifdef X", half("elif Y after if defined(X)"))
-        for c in ("elif Z after elif Y after ifdef X", "elif Y after ifndef X", "elif Y after if X > 2", "elif Y after if !(X)", "if X && Y", "if !X && Y", "if !defined X",
+        self.assertEqual("elif Y after if X > 2", half("elif Y after if X > 2"))
+        self.assertEqual("elif Y after if X > 2", half("if !(X > 2) && Y"))
+        self.assertEqual("elif Y after ifdef X", half("if !(defined X) && Y"))
+        for c in ("if !(X) && ", "if !(X && Y", "if !(X)) && Y", "if (!(X)) && Y", "if !(X) == 2 && Y", "if !(X) || Y", "if !(X) Y", "if !!(X) && Y", "if !() && Y",
+                  "if !(X) && A || B", "if !(X) && A ? B : C", "if !(X) && (A", "if !(X) && A) || (B", "elif Z after elif Y after if X"):
+            self.assertEqual("", half(c), c)
+        for c in ("elif Z after elif Y after ifdef X", "elif Y after ifndef X", "elif Y after if !(X)", "if X && Y", "if !X && Y", "if !defined X",
                   "if !defined X && A || B", "if !defined X && A ? B : C", "if !defined X && (A", "if !defined X && A) || (B", "if !defined (X && Y", "else of ifdef X", "ifdef X"):
             self.assertEqual("", half(c), c)
+
+
+class LongerFirst(SecondHalf):
+    """The same behind `#if A && B`: the helper stands in `#if !(A && B) && Y`"""
+    A = "defined RW && !defined SDL2"
+
+    def accepted(self, old, new):
+        return SecondHalf.accepted(self, old.replace("#ifdef DINPUT", "#if " + self.A), new.replace("#ifdef DINPUT", "#if " + self.A).replace("!defined DINPUT", "!(%s)" % self.A))
+
+    def test_a_right_step(self):
+        for line in (LINE, "#if !(defined RW && !defined SDL2) && defined GLFW", "#if ! (defined RW && !defined SDL2)  &&  defined GLFW"):
+            self.assertTrue(self.accepted(OLD, NEW.replace(LINE, line)), line)
+
+    def test_an_or_inside(self):
+        for a in ("defined RW || defined SDL2", "(defined RW || VERSION > 2) && defined SDL2"):
+            self.A = a
+            self.assertTrue(self.accepted(OLD, NEW), a)
+            self.assertFalse(self.accepted(OLD, NEW.replace(LINE, "#if !%s && defined GLFW" % a)), a)
+
+    def test_planted_first_conditions(self):
+        for line in ("(defined RW && !defined SDL2) && defined GLFW", "!(defined RW || !defined SDL2) && defined GLFW", "!(defined RW && defined SDL2) && defined GLFW",
+                     "!(!defined SDL2 && defined RW) && defined GLFW", "!(defined RW) && !defined SDL2 && defined GLFW", "!defined RW && !defined SDL2 && defined GLFW",
+                     "!(defined RW && !defined SDL2 && defined GLFW)", "!(defined RW && !defined SDL2 && defined GLFW", "!(defined RW && !defined SDL2)) && defined GLFW",
+                     "!defined RW && defined GLFW", "!(defined RW) && defined GLFW", "!(defined RW && !defined SDL2)", "!(defined RW && !defined SDL2) || defined GLFW",
+                     "!(defined RW && !defined SDL2) && !defined GLFW", "!((defined RW) && !defined SDL2) && defined GLFW", "defined RW && !defined SDL2 && defined GLFW",
+                     "!!(defined RW && !defined SDL2) && defined GLFW", "!(defined RW && !defined SDL2) && defined GLFW || 1"):
+            self.assertFalse(self.accepted(OLD, NEW.replace(LINE, "#if " + line)), line)
 
 
 if __name__ == "__main__":
