@@ -412,6 +412,24 @@ ChooseTurnAtCorner(CPed *ped, const CVector &corner, int typeOfRightTurns, int t
 	else if (dirToGo == 3)
 		ped->m_walkAroundType = typeOfLeftTurns; // ALL of the next turns will be left turn
 }
+
+static void
+TurnAroundAtObject(CPed *ped)
+{
+	if (ped->m_walkAroundType % 2 == 0) {
+		ped->m_walkAroundType -= 2;
+		if (ped->m_walkAroundType < 0)
+			ped->m_walkAroundType = 7;
+		else
+			ped->m_walkAroundType += 1;
+	} else {
+		ped->m_walkAroundType += 2;
+		if (ped->m_walkAroundType > 7)
+			ped->m_walkAroundType = 0;
+		else
+			ped->m_walkAroundType -= 1;
+	}
+}
 #endif
 
 void
@@ -664,19 +682,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				true, true, true, true, true, true, false))) {
 
 			// Change both target and direction (involves changing even/oddness)
-			if (m_walkAroundType % 2 == 0) {
-				m_walkAroundType -= 2;
-				if (m_walkAroundType < 0)
-					m_walkAroundType = 7;
-				else
-					m_walkAroundType += 1;
-			} else {
-				m_walkAroundType += 2;
-				if (m_walkAroundType > 7)
-					m_walkAroundType = 0;
-				else
-					m_walkAroundType -= 1;
-			}
+			TurnAroundAtObject(this);
+
 		}
 	}
 
