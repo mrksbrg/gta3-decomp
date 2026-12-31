@@ -1,7 +1,15 @@
 # What stops the lowest files of lane mac
 
-**31 December: lane mac has nothing left that is accepted and makes the code better.** Since 22:30 it went once more through its files below 10 and the borrowed ones, for splits by theme and for blocks
-that end with a return. The points below still wait, and so do the gaps under "Tools", first of all the one for `glfw.cpp` (3.53 to 6.66). Two notes:
+**31 December, night: the wider rules of 00:52 are used up.** Recipes Q, X and V with a member, Recipe A with an `#if` between arguments and the repaired tools gave the steps of tonight's push. What still waits:
+
+1. **`ExplosionAdd.cpp`** (9.22 to 9.52, for lane win): the draft packs the arguments of `CExplosion::AddExplosion` (Recipe A). One call has several random numbers in one expression, so `step.py` refuses it here.
+2. **`CollisionModels.cpp`** (5.97, 7.63 on paper in 14 steps): `copies` refuses the helpers for the vector unit, "changes its own `j`, and the `j` here can be read afterwards". Each loop
+   behind them sets `j` first, but the brackets of the halves of `#ifdef FIX_BUGS` hide that. Two others need a struct with a reference field, which stays forbidden.
+3. **`glfw.cpp`, the keyboard** (a file of its own, about half a point): `initkeymap` is `static` and there twice, once in each half of an `#if`, so the split's header may not declare it.
+4. **`glfw.cpp`, the video mode and the command line** (4.30 to 5.15 and 4.61, each a file of its own): `GcurSel`, `GcurSelVM`, `defaultFullscreenRes` and `CommandLineToArgv` have namesakes
+   in `win.cpp`, so they can't lose their `static`. No build compiles both files. If the check may know that, both splits are ready.
+
+Two notes:
 
 - `CamHeight.cpp` (7.57 to 7.90 and 9.53, peds and vehicles in the way as a file of their own) needs identical code, since `colPoint` may be unset in `CCam::ProcessSpecialHeightRoutines`.
 - Splits of `PadCar.cpp`, `PadOnFoot.cpp`, `PadCamera.cpp`, `CamLook.cpp`, `StreamingDelete.cpp`, `ZoneCullPoints.cpp` and `Script5CollectiveObjective.cpp` would show about 10 for both halves. They only put
@@ -19,30 +27,10 @@ that end with a return. The points below still wait, and so do the gaps under "T
 Tried without a gain: `AudioLogicPed.cpp` with Y and Z and one function per sound (7.65 to at most 7.05, the parts look alike), and both halves of `CollisionModels.cpp` in files of their own
 (5.97 to 6.33 and about 8.6, so the missing points only move).
 
-**For lane win:** `campaign/win-82` and `campaign/win-01` have lost old lines in `splits.csv` (25), `identical-log/lap2.csv` (4,035) and `series-log/lap2.csv` (853), it seems by a copy of files in bb08ec535.
-`campaign/mac-05` still has them all.
+**30 December, 22:25: two more calls in two forms.**
 
-**30 December, 22:30: lane mac has no step left that the tools accept.** Its files below 10 were gone through once more, the borrowed ones too. What waits, besides the entries below:
-
-1. **Recipe X with a new member function** (one new line in the header, as in Recipe C): `CExplosion::DoEffectsOfType` (`ExplosionUpdate.cpp`, 9.68 to 10, the draft is ready). `splitswitch.py` finds the cases
-   the same word for word, but the new `static` function can't reach the private members. The same holds for `GiveToPlayer` of the pickups.
-2. **Recipe X and `switch(car->GetModelIndex())`**: `ShowSirenOrSign` (`CarPreRender.cpp`, 9.04 to 9.28, the draft is ready). The value is a call that only reads one field, so to look twice gives the same.
-3. **`car` in `CRunningScript::CreateRandomCarForCarPark`** (`Script4CarPark.cpp`, 9.53 to 9.84, the draft is ready): it is unset only for a motorbike, and the game has none. The step moves the loop
-   that looks for a model and does not touch `car`. It needs an entry in `checked-variables.csv`.
-4. **For lane win, one expression with two random numbers:** `CarRender.cpp`, the water at a wheel in `CAutomobile::AddWheelDirtAndWater` as a function of its own (Recipe E, 9.68 to 10). With `PC_PARTICLE`,
-   as in the played game, only one of the two is left. Lane mac starts nothing new in that function.
-
-`campaign/mac-try-316` has a draft of a new recipe for `PadCar.cpp` and `PadOnFoot.cpp` (9.38 to 10 each), for the owner to decide.
-
-**30 December, 22:25: three wishes for the tools, and two more calls in two forms.**
-
-1. **Recipe A and a function of the same last name in a table row.** `argmap.py` refuses a step when any file has a `static` function with the same last name as the
-   member function and names it in a row: `SetZoneCarInfo` and `SetZonePedInfo` in `Script2.cpp`, `AddExplosion` in `Script3.cpp`, `SetMotionBlur` in `Script4.cpp`. The row means the
-   static function, not the member. This holds back `Zones.cpp` (9.68 to 10), `ExplosionAdd.cpp` (9.22 to 9.52) and `CameraFade.cpp` (9.68 to 10); the drafts of the first two are ready.
-2. **Recipe L and a case in braces.** `rowtable.py` compares the braces around a whole case, too. For the function keys in `GetTextOfSpecialKey` (`ControllerTextKeyboard.cpp`, 9.55 to 9.84)
-   it takes only `if (functionKey.key == key) {{ ... }}`. The outer braces of a case declare nothing here and could be left out of the comparison.
-3. **Two more calls for `BOTH_FORMS`**, after the four of 22:00: `CPhoneInfo::SetPhoneMessage_JustOnce` and `_Repeatedly` as `(phoneId, { msg1, ..., msg6 })`
-   (`PhoneMessages.cpp`, 9.68 to 10), called in `HarnessCalls.cpp` and `HarnessPlace.cpp`; and `CDarkel::StartFrenzy` (`DarkelStart.cpp`, 9.68 to 10), called in `HarnessHud.cpp` and `HarnessRampages.cpp`.
+**Two more calls for `BOTH_FORMS`**, after the four of 22:00: `CPhoneInfo::SetPhoneMessage_JustOnce` and `_Repeatedly` as `(phoneId, { msg1, ..., msg6 })`
+(`PhoneMessages.cpp`, 9.68 to 10), called in `HarnessCalls.cpp` and `HarnessPlace.cpp`; and `CDarkel::StartFrenzy` (`DarkelStart.cpp`, 9.68 to 10), called in `HarnessHud.cpp` and `HarnessRampages.cpp`.
 
 **30 December, 22:00: a wish for `HarnessForms.h`, four calls in two forms (1.26 points together, three files to 10).**
 
@@ -55,12 +43,10 @@ The driver calls these four functions of lane mac's files in their old form only
 
 The scores are measured on a copy in which only the heads of the functions are changed.
 
-**30 December, 21:35: one more file with random numbers for lane win, and two wishes.**
+**30 December, 21:35: one more file with random numbers for lane win, and a wish.**
 
-- **`CarPreRender.cpp`** (now 9.04): the antenna of the toy car in `CAutomobile::PreRender` as a function of its own (Recipe E, 9.28 on paper) has several random numbers in one
+- **`CarPreRender.cpp`** (9.04 then, 9.28 now): the antenna of the toy car in `CAutomobile::PreRender` as a function of its own (Recipe E, 9.28 on paper) has several random numbers in one
   expression, so only Windows can compare it. Lane mac starts nothing new in that function. Its other steps of today, `RollOnWheel`, `SkidWithWheel` and `BurnRubber`, are in the next push.
-- **Recipe A and an `#if` between the arguments** (`PathSearch.cpp`, 9.68 to 10 on paper): two calls of `DoPathSearch` in `CarCtrlPath.cpp` choose one argument with
-  `#ifdef FIX_PATHFIND_BUG` and `#else`. `argmap.py` counts both, so a struct for the other arguments is refused.
 - **`fired` in `CWeapon::Fire`** (`WeaponFire.cpp`, 9.39 to 10 on paper) is on the list of variables that may be unset. If a person finds that it is always set, two more functions are possible there.
 
 **30 December, 20:45: lane mac has work again**, in the borrowed files of `src/vehicles`, `src/weapons`, `src/objects` and `CarCtrl*`. The entry of 18:00 below is out of date;
