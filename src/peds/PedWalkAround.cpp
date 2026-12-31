@@ -484,6 +484,18 @@ GoToBottomRight(CPed *ped, const CVector &corner, bool goingToEnterCar, CVector 
 		ChooseTurnAtCorner(ped, corner, 4, 5);
 	}
 }
+
+static void
+GoToBottomLeft(CPed *ped, const CVector &corner, bool goingToEnterCar, CVector &cornerToGo)
+{
+	if (goingToEnterCar && IsLeftDoor(ped->m_vehDoor)) {
+		cornerToGo = corner;
+		ped->m_walkAroundType = 6;
+	} else if (CanWeSeeTheCorner(corner, ped->GetForward())) {
+		cornerToGo = corner;
+		ChooseTurnAtCorner(ped, corner, 6, 7);
+	}
+}
 #endif
 
 static void
@@ -728,13 +740,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				if (iWouldPreferGoingBack == 1)
 					m_walkAroundType = 7;
 				else if (bl.Magnitude2D() < cornerToGo.Magnitude2D()) {
-					if (goingToEnterCar && IsLeftDoor(m_vehDoor)) {
-						cornerToGo = bl;
-						m_walkAroundType = 6;
-					} else if (CanWeSeeTheCorner(bl, GetForward())) {
-						cornerToGo = bl;
-						ChooseTurnAtCorner(this, bl, 6, 7);
-					}
+					GoToBottomLeft(this, bl, goingToEnterCar, cornerToGo);
 				}
 			}
 #else
