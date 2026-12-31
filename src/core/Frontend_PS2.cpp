@@ -1338,21 +1338,35 @@ ShowHighestScores(void)
 		STAT_LINE("FEST_H4", &CStats::HighestScores[4], 0, nil);
 }
 
+struct tBestStunt
+{
+	int32 stunt;
+	const char *text;
+};
+
+static const tBestStunt aBestStunts[] = {
+	{ 1, "INSTUN" },
+	{ 2, "PRINST" },
+	{ 3, "DBINST" },
+	{ 4, "DBPINS" },
+	{ 5, "TRINST" },
+	{ 6, "PRTRST" },
+	{ 7, "QUINST" },
+	{ 8, "PQUINS" },
+};
+
 static void
 ShowBestStunt(void)
 {
-	switch (CStats::BestStuntJump)
+	for (const tBestStunt &best : aBestStunts)
 	{
-		case 1:  STAT_PARAM("INSTUN"); break;
-		case 2:  STAT_PARAM("PRINST"); break;
-		case 3:  STAT_PARAM("DBINST"); break;
-		case 4:  STAT_PARAM("DBPINS"); break;
-		case 5:  STAT_PARAM("TRINST"); break;
-		case 6:  STAT_PARAM("PRTRST"); break;
-		case 7:  STAT_PARAM("QUINST"); break;
-		case 8:  STAT_PARAM("PQUINS"); break;
-		default: STAT_PARAM("NOSTUC"); break;
+		if (best.stunt == CStats::BestStuntJump)
+		{
+			STAT_PARAM(best.text);
+			return;
+		}
 	}
+	STAT_PARAM("NOSTUC");
 }
 
 void
