@@ -68,18 +68,6 @@ FindAddressOfPedSample(uint32 nSfx, int32 &addr)
 	return TRUE;
 }
 
-static bool8
-Initialise2DChannel(uint32 nChannel, tSample &sample, int32 addr)
-{
-	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-	{
-		AIL_set_sample_address(opened_2dsamples[nChannel - MAXCHANNELS], (void *)addr, sample.nSize);
-		return TRUE;
-	}
-	else
-		return FALSE;
-}
-
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -106,7 +94,13 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 	if ( b2d )
 	{
 #endif
-		return Initialise2DChannel(nChannel, m_aSamples[nSfx], addr);
+		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+		{
+			AIL_set_sample_address(opened_2dsamples[nChannel - MAXCHANNELS], (void *)addr, m_aSamples[nSfx].nSize);
+			return TRUE;
+		}
+		else
+			return FALSE;
 #ifdef EXTERNAL_3D_SOUND
 	}
 	else
