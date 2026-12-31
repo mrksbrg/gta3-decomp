@@ -362,38 +362,38 @@ _FindMP3s(void)
 			
 			ReportName(f, fd);
 			
-			if ( filepathlen > 0 )
-			{
-				if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
-					continue;
+			if ( filepathlen <= 0 )
+				continue;
 
+			if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
+				continue;
+
+			
+			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+			if ( mp3Stream[0] )
+			{
+				MeasureTrack(&total_ms);
 				
-				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-				if ( mp3Stream[0] )
-				{
-					MeasureTrack(&total_ms);
-					
-					OutputDebugString(fd.cFileName);
-					
-					_pMP3List = new tMP3Entry;
-					
-					if ( _pMP3List  == NULL)
-						break;
-					
-					BeginMP3List(fd, total_ms);
-					
-					KeepLinkOfFirstMP3(bShortcut, filepath);
-					
-					pList = _pMP3List;
-					
-					ReportValidMP3(f);
-					
-					bInitFirstEntry = FALSE;
-				}
-				else
-				{
-					ReportInvalidMP3(filepath, f);
-				}
+				OutputDebugString(fd.cFileName);
+				
+				_pMP3List = new tMP3Entry;
+				
+				if ( _pMP3List  == NULL)
+					break;
+				
+				BeginMP3List(fd, total_ms);
+				
+				KeepLinkOfFirstMP3(bShortcut, filepath);
+				
+				pList = _pMP3List;
+				
+				ReportValidMP3(f);
+				
+				bInitFirstEntry = FALSE;
+			}
+			else
+			{
+				ReportInvalidMP3(filepath, f);
 			}
 		}
 		else
@@ -403,40 +403,40 @@ _FindMP3s(void)
 			
 			int32 filepathlen = strlen(filepath);
 			
-			if ( filepathlen > 0 )
-			{
-				ReportName(f, fd);
+			if ( filepathlen <= 0 )
+				continue;
+
+			ReportName(f, fd);
+		
+			CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 			
-				CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
+			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+			if ( mp3Stream[0] )
+			{
+				MeasureTrack(&total_ms);
 				
-				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-				if ( mp3Stream[0] )
-				{
-					MeasureTrack(&total_ms);
-					
-					pList->pNext = new tMP3Entry;
-					
-					tMP3Entry *e = pList->pNext;
-					
-					if ( e == NULL )
-						break;
-					
-					pList = pList->pNext;
-					
-					FillMP3(e, fd, total_ms);
-					
-					KeepLinkPath(e, bShortcut, filepath);
-					
-					nNumMP3s++;
-					
-					OutputDebugString(fd.cFileName);
-					
-					ReportValidMP3(f);
-				}
-				else
-				{
-					ReportInvalidMP3(filepath, f);
-				}
+				pList->pNext = new tMP3Entry;
+				
+				tMP3Entry *e = pList->pNext;
+				
+				if ( e == NULL )
+					break;
+				
+				pList = pList->pNext;
+				
+				FillMP3(e, fd, total_ms);
+				
+				KeepLinkPath(e, bShortcut, filepath);
+				
+				nNumMP3s++;
+				
+				OutputDebugString(fd.cFileName);
+				
+				ReportValidMP3(f);
+			}
+			else
+			{
+				ReportInvalidMP3(filepath, f);
 			}
 		}
 	}
