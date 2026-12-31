@@ -95,14 +95,22 @@ static const tCarModel aModelsForCarPark[] = {
 	{ 153 },
 };
 
+static bool
+IsBarredFromCarPark(int model)
+{
+	for (const tCarModel &barred : aModelsNotForCarPark)
+		if (barred.model == model)
+			return true;
+	return false;
+}
+
 static int
 FindCarForCarPark(int index, int model)
 {
-	for (const tCarModel &barred : aModelsNotForCarPark)
-		if (barred.model == model) {
-			model = -1;
-			return model;
-		}
+	if (IsBarredFromCarPark(model)) {
+		model = -1;
+		return model;
+	}
 
 	for (const tCarModel &allowed : aModelsForCarPark)
 		if (allowed.model == model)
