@@ -278,4 +278,4 @@ win-723,src/objects/ObjectDamage.cpp,function CObject::ObjectDamage,2026-12-30 2
 win-724,src/core/FrontendPs2Buttons.cpp,smell Overall Code Complexity,2026-12-31 01:57,46d0a6b34c,9.38,3,2026-12-31 02:00,ec96bc384c,10.0,kept
 win-725,src/core/FrontendPs2Draw.cpp,smell Overall Code Complexity,2026-12-31 02:00,59fc4c7b39,9.38,4,2026-12-31 02:05,5f209e4bb9,10.0,kept
 win-726,src/vehicles/CarBuoyancy.cpp,"smell Deep, Nested Complexity",2026-12-31 02:05,c37e3e2d3c,8.26,2,2026-12-31 02:27,63ce286034,8.26,undone
-win-727,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-31 02:28,9ce9721bdb,8.91,,,,,open
+win-727,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-31 02:28,9ce9721bdb,8.91,13,2026-12-31 05:42,1cd7ad9784,9.38,kept
