@@ -226,12 +226,12 @@ static void
 HurtUnderCar(CPed *ped)
 {
 	if (ped->IsPlayer())
-		ped->InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+		ped->InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, CTimer::GetTimeStep(), { PEDPIECE_TORSO, 0 });
 	else {
 		if (!CPad::GetPad(0)->ArePlayerControlsDisabled())
 			return;
 
-		ped->InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, 1000.0f, PEDPIECE_TORSO, 0);
+		ped->InflictDamage(nil, WEAPONTYPE_RUNOVERBYCAR, 1000.0f, { PEDPIECE_TORSO, 0 });
 	}
 }
 

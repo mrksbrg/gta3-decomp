@@ -879,6 +879,9 @@ public:
 	void DeleteGameOfSlot();
 	void SaveGameOfSlot();
 	void ProcessButtonPresses();
+#ifdef PS2_LIKE_MENU
+	bool ProcessBottomBar(bool &optionSelected, bool &goUp, bool &goDown);
+#endif
 	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
 	bool ChooseGameType(int option);

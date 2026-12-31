@@ -210,7 +210,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		m_fightState = FIGHTSTATE_JUST_ATTACKED;
 		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;
 		if (!nearPed->DyingOrDead()) {
-			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, closestPedPiece, direction);
+			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, { closestPedPiece, (uint8)direction });
 		}
 
 		if (MustSpillBlood(this, nearPed)) {

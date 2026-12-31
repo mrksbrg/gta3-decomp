@@ -30,7 +30,7 @@ int8 CRunningScript::GetClosestCharNode()
 	CollectParameters(&m_nIp, 3);
 	CVector pos = *(CVector*)&ScriptParams[0];
 	PutOnGroundIfNoHeight(pos);
-	CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, 1, 999999.9f)];
+	CPathNode* pNode = &ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, { 1, 999999.9f })];
 	*(CVector*)&ScriptParams[0] = pNode->GetPosition();
 	StoreParameters(&m_nIp, 3);
 	return 0;

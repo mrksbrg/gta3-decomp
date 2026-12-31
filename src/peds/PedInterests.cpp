@@ -404,11 +404,10 @@ InvestigateAttractor(CPed *ped, C2dEffect *effect, const CVector2D &effectPos, f
 {
 	switch (effect->attractor.type) {
 		case ATTRACTORTYPE_ICECREAM:
-			ped->SetInvestigateEvent(EVENT_ICECREAM, effectPos, 0.1f, 15000, angleToFace);
+			ped->SetInvestigateEvent(EVENT_ICECREAM, effectPos, { 0.1f, 15000 }, angleToFace);
 			break;
 		case ATTRACTORTYPE_STARE:
-			ped->SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, 1.0f,
-								CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500),
+			ped->SetInvestigateEvent(EVENT_SHOPSTALL, effectPos, { 1.0f, (uint16)CGeneral::GetRandomNumberInRange(8000, 10 * effect->attractor.probability + 8500) },
 								angleToFace);
 			break;
 		default:

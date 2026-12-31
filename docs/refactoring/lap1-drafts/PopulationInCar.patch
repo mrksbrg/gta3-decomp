@@ -1,0 +1,76 @@
+diff --git a/src/peds/PopulationInCar.cpp b/src/peds/PopulationInCar.cpp
+index 2e26e89..ea2795c 100644
+--- a/src/peds/PopulationInCar.cpp
++++ b/src/peds/PopulationInCar.cpp
+@@ -83,6 +83,33 @@ SitInCar(CPed *newPed, CVehicle *car)
+ #endif
+ }
+ 
++struct DriverOfCar
++{
++	int carModel;
++	int preferredModel;
++	int pedType;
++};
++
++static const DriverOfCar DriversOfServiceCars[] = {
++	{ MI_FIRETRUCK, 0, PEDTYPE_FIREMAN },
++	{ MI_AMBULAN, 0, PEDTYPE_EMERGENCY },
++	{ MI_FBICAR, COP_FBI, PEDTYPE_COP },
++	{ MI_POLICE, COP_STREET, PEDTYPE_COP },
++	{ MI_ENFORCER, COP_SWAT, PEDTYPE_COP },
++	{ MI_RHINO, COP_ARMY, PEDTYPE_COP },
++	{ MI_BARRACKS, COP_ARMY, PEDTYPE_COP },
++};
++
++static const DriverOfCar*
++FindDriverOfServiceCar(int carModel)
++{
++	for (int i = 0; i < ARRAY_SIZE(DriversOfServiceCars); i++) {
++		if (DriversOfServiceCars[i].carModel == carModel)
++			return &DriversOfServiceCars[i];
++	}
++	return nil;
++}
++
+ CPed*
+ CPopulation::AddPedInCar(CVehicle* car)
+ {
+@@ -96,32 +123,11 @@ CPopulation::AddPedInCar(CVehicle* car)
+ 	int preferredModel;
+ 
+ 	CTheZones::GetZoneInfoForTimeOfDay(&coors, &zoneInfo);
+-	switch (car->GetModelIndex()) {
+-		case MI_FIRETRUCK:
+-			preferredModel = 0;
+-			pedType = PEDTYPE_FIREMAN;
+-			break;
+-		case MI_AMBULAN:
+-			preferredModel = 0;
+-			pedType = PEDTYPE_EMERGENCY;
+-			break;
+-		case MI_FBICAR:
+-			preferredModel = COP_FBI;
+-			pedType = PEDTYPE_COP;
+-			break;
+-		case MI_POLICE:
+-			preferredModel = COP_STREET;
+-			pedType = PEDTYPE_COP;
+-			break;
+-		case MI_ENFORCER:
+-			preferredModel = COP_SWAT;
+-			pedType = PEDTYPE_COP;
+-			break;
+-		case MI_RHINO:
+-		case MI_BARRACKS:
+-			preferredModel = COP_ARMY;
+-			pedType = PEDTYPE_COP;
+-			break;
++	const DriverOfCar *driver = FindDriverOfServiceCar(car->GetModelIndex());
++	if (driver) {
++		preferredModel = driver->preferredModel;
++		pedType = driver->pedType;
++	} else switch (car->GetModelIndex()) {
+ 		case MI_TAXI:
+ 		case MI_CABBIE:
+ 		case MI_BORGNINE:

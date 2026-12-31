@@ -298,6 +298,18 @@ enum eMoveState {
 
 class CVehicle;
 
+struct tHitPart
+{
+	ePedPieceTypes pedPiece;
+	uint8 direction;
+};
+
+struct tInvestigation
+{
+	float distanceToCountDone;
+	uint16 time;
+};
+
 class CPed : public CPhysical
 {
 public:
@@ -618,7 +630,7 @@ public:
 	void ClearAttackByRemovingAnim(void);
 	void SetStoredState(void);
 	void StopNonPartialAnims(void);
-	bool InflictDamage(CEntity*, eWeaponType, float, ePedPieceTypes, uint8);
+	bool InflictDamage(CEntity*, eWeaponType, float, const tHitPart &hit);
 	void ClearFlee(void);
 	void ClearFall(void);
 	void SetGetUp(void);
@@ -697,7 +709,7 @@ public:
 	void InvestigateEvent(void);
 	bool IsPedDoingDriveByShooting(void);
 	bool IsRoomToBeCarJacked(void);
-	void SetInvestigateEvent(eEventType, CVector2D, float, uint16, float);
+	void SetInvestigateEvent(eEventType, CVector2D, const tInvestigation &investigation, float);
 	bool LookForInterestingNodes(void);
 	void LookForSexyCars(void);
 	void LookForSexyPeds(void);

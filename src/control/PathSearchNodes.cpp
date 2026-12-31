@@ -48,15 +48,21 @@ GetWeightedDistance(CPathNode &node, const CVector &coors)
 	       3.0f*Abs(node.GetZ() - coors.z);
 }
 
+struct tNodeToCheck
+{
+	CPathFind *paths;
+	int i;
+};
+
 static void
-KeepClosestNode(CPathFind *paths, int i, const CVector &coors, float &closestDist, int &closestNode)
+KeepClosestNode(const tNodeToCheck &node, const CVector &coors, float &closestDist, int &closestNode)
 {
 	float dist;
 
-	dist = GetWeightedDistance(paths->m_pathNodes[i], coors);
+	dist = GetWeightedDistance(node.paths->m_pathNodes[node.i], coors);
 	if(dist < closestDist){
 		closestDist = dist;
-		closestNode = i;
+		closestNode = node.i;
 	}
 }
 
@@ -68,33 +74,39 @@ IsNodeIgnored(const CPathNode &node, bool ignoreDisabled, bool ignoreBetweenLeve
 	return false;
 }
 
+static void
+FindFirstAndLastNode(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
+{
+	switch(type){
+	case PATH_CAR:
+		firstNode = 0;
+		lastNode = paths->m_numCarPathNodes;
+		break;
+	case PATH_PED:
+		firstNode = paths->m_numCarPathNodes;
+		lastNode = paths->m_numPathNodes;
+		break;
+	}
+}
+
 int32
-CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled, bool ignoreBetweenLevels)
+CPathFind::FindNodeClosestToCoors(CVector coors, const tNodesInReach &nodes, bool ignoreDisabled, bool ignoreBetweenLevels)
 {
 	int i;
 	int firstNode, lastNode;
 	float closestDist = 10000.0f;
 	int closestNode = 0;
 
-	switch(type){
-	case PATH_CAR:
-		firstNode = 0;
-		lastNode = m_numCarPathNodes;
-		break;
-	case PATH_PED:
-		firstNode = m_numCarPathNodes;
-		lastNode = m_numPathNodes;
-		break;
-	}
+	FindFirstAndLastNode(this, nodes.type, firstNode, lastNode);
 
 	for(i = firstNode; i < lastNode; i++){
 		if(IsNodeIgnored(m_pathNodes[i], ignoreDisabled, ignoreBetweenLevels)) continue;
 		switch(m_pathNodes[i].unkBits){
 		case 1:
 		case 2:
-			KeepClosestNode(this, i, coors, closestDist, closestNode);
+			KeepClosestNode({ this, i }, coors, closestDist, closestNode);
 			break;
 		}
 	}
-	return closestDist < distLimit ? closestNode : -1;
+	return closestDist < nodes.distLimit ? closestNode : -1;
 }

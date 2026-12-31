@@ -92,7 +92,7 @@ SpawnCar(int id)
 		playerpos = FindPlayerCoors();
 		int node;
 		if(!CModelInfo::IsBoatModel(id)){
-			node = ThePaths.FindNodeClosestToCoors(playerpos, 0, 100.0f, false, false);
+			node = ThePaths.FindNodeClosestToCoors(playerpos, { 0, 100.0f }, false, false);
 			if(node < 0)
 				return;
 		}

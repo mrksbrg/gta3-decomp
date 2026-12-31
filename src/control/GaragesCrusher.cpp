@@ -79,7 +79,7 @@ static void
 CrushPlayer(CGarage *garage)
 {
 	if (IsTimeToCrushPlayer(garage))
-		FindPlayerPed()->InflictDamage(nil, WEAPONTYPE_RAMMEDBYCAR, 300.0f, PEDPIECE_TORSO, 0);
+		FindPlayerPed()->InflictDamage(nil, WEAPONTYPE_RAMMEDBYCAR, 300.0f, { PEDPIECE_TORSO, 0 });
 }
 
 static void

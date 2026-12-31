@@ -352,6 +352,27 @@ GetFileMode(RwStreamAccessType accessType)
 	}
 }
 
+static RwStream *
+OpenFileOrFree(StreamFile *file, const void *pData, const char *mode)
+{
+#ifndef _WIN32
+	char *r = casepath((char*)pData);
+	if (r) {
+		if (file->open((char*)r, mode)) {
+			free(r);
+			return file;
+		}
+		free(r);
+	} else
+#endif
+	{
+		if (file->open((char*)pData, mode))
+			return file;
+	}
+	rwFree(file);
+	return nil;
+}
+
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData) {
 	StreamFile *file;
 	StreamMemory *mem;
@@ -368,22 +389,7 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
 		StreamFile fakefile;
 		file = rwNewT(StreamFile, 1, 0);
 		memcpy(file, &fakefile, sizeof(StreamFile));
-#ifndef _WIN32
-		char *r = casepath((char*)pData);
-		if (r) {
-			if (file->open((char*)r, mode)) {
-				free(r);
-				return file;
-			}
-			free(r);
-		} else
-#endif
-		{
-			if (file->open((char*)pData, mode))
-				return file;
-		}
-		rwFree(file);
-		return nil;
+		return OpenFileOrFree(file, pData, mode);
 	}
 	case rwSTREAMMEMORY:{
 		StreamMemory fakemem;
