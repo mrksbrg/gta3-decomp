@@ -36,7 +36,7 @@ public:
 	static void RenderOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, CSpriteShade shade, float recipz, float roll);
 	static void RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a);
 	static void RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float roll, uint8 a);
-	static void RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, const CSpriteShade &shade, float recipz, float roll);
+	static void RenderBufferedOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, float roll, uint8 a);
 	// cx/y is the direction in which the colour changes
 	static void RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, float h, uint8 r1, uint8 g1, uint8 b1, uint8 r2, uint8 g2, uint8 b2, float cx, float cy, float recipz, float rotation, uint8 a);
 	static void Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours);
