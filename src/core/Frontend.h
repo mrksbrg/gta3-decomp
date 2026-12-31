@@ -804,6 +804,9 @@ public:
 	void DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitAboveNextItemY, float nextYToUse);
 	void PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts);
 	int CountLinesOfText(float nextYToUse, wchar *leftText);
+#ifdef MENU_MAP
+	void DrawBackButtonOfMap();
+#endif
 	void Draw();
 	void PrintVersionOfMenu(void);
 	void DrawScrollbar();

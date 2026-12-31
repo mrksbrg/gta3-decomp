@@ -998,19 +998,7 @@ CMenuManager::Draw()
 
 #ifdef MENU_MAP
 	if (m_nCurrScreen == MENUPAGE_MAP) {
-		// Back button
-		wchar *backTx = TheText.Get("FEDS_TB");
-		CFont::SetDropShadowPosition(1);
-		CFont::SetDropColor(CRGBA(0, 0, 0, FadeIn(255)));
-		CFont::PrintString(MENU_X(60.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f), backTx);
-		CFont::SetDropShadowPosition(0);
-		if (!CheckHover(MENU_X(30.0f), MENU_X(30.0f) + CFont::GetStringWidth(backTx), SCREEN_SCALE_FROM_BOTTOM(125.0f), SCREEN_SCALE_FROM_BOTTOM(105.0f))) {
-			m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			m_nCurrOption = m_nOptionMouseHovering = 0;
-		} else {
-			m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
-			m_nCurrOption = m_nOptionMouseHovering = 1;
-		}
+		DrawBackButtonOfMap();
 		return;
 	}
 #endif
@@ -1345,6 +1333,23 @@ float CMenuManager::StretchY(float y)
 }
 
 #ifdef MENU_MAP
+void
+CMenuManager::DrawBackButtonOfMap(void)
+{
+	// Back button
+	wchar *backTx = TheText.Get("FEDS_TB");
+	CFont::SetDropShadowPosition(1);
+	CFont::SetDropColor(CRGBA(0, 0, 0, FadeIn(255)));
+	CFont::PrintString(MENU_X(60.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f), backTx);
+	CFont::SetDropShadowPosition(0);
+	if (!CheckHover(MENU_X(30.0f), MENU_X(30.0f) + CFont::GetStringWidth(backTx), SCREEN_SCALE_FROM_BOTTOM(125.0f), SCREEN_SCALE_FROM_BOTTOM(105.0f))) {
+		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		m_nCurrOption = m_nOptionMouseHovering = 0;
+	} else {
+		m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
+		m_nCurrOption = m_nOptionMouseHovering = 1;
+	}
+}
 
 #define ZOOM(x, y, in) \
 	do { \
