@@ -166,9 +166,9 @@ SetMilitary(bool bIsMilitary, CCrane *pCrane, bool military)
 }
 
 static bool
-IsPositionMissing(float X, float Y)
+IsPositionMissing(const CCranePlace &place)
 {
-	return X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION;
+	return place.x <= MIN_VALID_POSITION || place.y <= MIN_VALID_POSITION;
 }
 
 static float
@@ -197,7 +197,7 @@ void CCranes::ActivateCrane(const CCranePickupArea &pickup, const CCraneDropOff 
 {
 	float fMinDistance = MAX_DISTANCE;
 	float X = crane.x, Y = crane.y;
-	if (IsPositionMissing(X, Y)) {
+	if (IsPositionMissing({ X, Y })) {
 		X = dropOff.x;
 		Y = dropOff.y;
 	}
