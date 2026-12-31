@@ -247,6 +247,30 @@ struct TrianglesNearSphere
 	int numCollisions;
 };
 
+// Reads the result of the vector unit for this triangle
+static void
+CheckSphereResult(const TrianglesNearSphere &triangles, const CColTriangle *lasttri, bool &hasCollided)
+{
+	CVuVector point, normal;
+	float depth;
+	bool registeredCol;
+	if(GetVUresult(point, normal, depth)){
+		depth = triangles.sphA->radius - depth;
+		if(depth > triangles.spherepoints[triangles.numCollisions].depth){
+			triangles.spherepoints[triangles.numCollisions].point = point;
+			triangles.spherepoints[triangles.numCollisions].normal = normal;
+			triangles.spherepoints[triangles.numCollisions].Set(depth,
+				triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
+			registeredCol = true;
+		}else
+			registeredCol = false;
+	}else
+		registeredCol = false;
+
+	if(registeredCol)
+		hasCollided = true;
+}
+
 static void
 CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &triangles, bool &hasCollided)
 {
@@ -296,21 +320,7 @@ CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &trian
 
 		// check last result
 		// TODO: this looks inlined but triangles.spherepoints[triangles.numCollisions] does not...
-		if(GetVUresult(point, normal, depth)){
-			depth = triangles.sphA->radius - depth;
-			if(depth > triangles.spherepoints[triangles.numCollisions].depth){
-				triangles.spherepoints[triangles.numCollisions].point = point;
-				triangles.spherepoints[triangles.numCollisions].normal = normal;
-				triangles.spherepoints[triangles.numCollisions].Set(depth,
-					triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
-				registeredCol = true;
-			}else
-				registeredCol = false;
-		}else
-			registeredCol = false;
-
-		if(registeredCol)
-			hasCollided = true;
+		CheckSphereResult(triangles, lasttri, hasCollided);
 	}
 }
 
