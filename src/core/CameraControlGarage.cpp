@@ -91,6 +91,18 @@ LimitHeightInGarage(CCamera *cam, CVector &garageCamPos)
 		garageCamPos.z = cam->pToGarageWeAreIn->m_fX2;
 }
 
+static float
+FindGroundInGarage(const CVector &targetPos)
+{
+	float ground;
+	bool foundGround;
+
+	ground = CWorld::FindGroundZFor3DCoord(targetPos.x, targetPos.y, targetPos.z, &foundGround);
+	if(!foundGround)
+		ground = targetPos.z - 0.2f;
+	return ground;
+}
+
 void
 FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 {
@@ -99,7 +111,6 @@ FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 	CVector garageCenterToDoor, garageCamPos;
 	int whichDoor;
 	float ground;
-	bool foundGround;
 
 	if(cam->pToGarageWeAreIn){
 		// targetPos = cam->pTargetEntity->GetPosition();	// unused
@@ -115,9 +126,7 @@ FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 	else
 		garageCenterToDoor = garageDoorPos2 - garageCenter;
 	targetPos = cam->pTargetEntity->GetPosition();
-	ground = CWorld::FindGroundZFor3DCoord(targetPos.x, targetPos.y, targetPos.z, &foundGround);
-	if(!foundGround)
-		ground = targetPos.z - 0.2f;
+	ground = FindGroundInGarage(targetPos);
 	garageCenterToDoor.z = 0.0f;
 	garageCenterToDoor.Normalise();
 	if(whichDoor == 1){
