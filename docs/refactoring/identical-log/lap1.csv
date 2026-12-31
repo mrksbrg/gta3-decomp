@@ -2869,3 +2869,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,D,FindAttractorNearby,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby differs; FindAttractorOfBuildings is new
 2026-12-31,,E,FindAttractorNearby,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,FindAttractorInSector,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,IsWorthMugging,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
