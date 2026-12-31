@@ -690,3 +690,12 @@ mac-688,src/control/Script5CollectiveLocateCar.cpp,smell Bumpy Road Ahead,2026-1
 mac-689,src/control/Script5CollectiveLocatePlayer.cpp,smell Bumpy Road Ahead,2026-12-31 19:45,ac47b036e8,9.63,0,2026-12-31 19:45,830500c7f6,9.63,undone
 mac-690,src/control/Script5CollectiveLocateCar.cpp,smell Bumpy Road Ahead,2026-12-31 19:49,bc62026fd2,9.63,2,2026-12-31 19:50,2f6b9e6fe1,9.68,kept
 mac-691,src/control/Script5CollectiveLocatePlayer.cpp,smell Bumpy Road Ahead,2026-12-31 19:50,74490c4b1f,9.63,2,2026-12-31 19:51,2c75f2ff9f,9.68,kept
+mac-692,src/animation/FrameUpdate.cpp,smell Complex Method,2026-12-31 20:06,2532337999,9.38,3,2026-12-31 20:08,a6493ad27d,10.0,kept
+mac-693,src/core/CameraControlGarage.cpp,smell Complex Method,2026-12-31 20:08,40d3e8f95a,9.48,4,2026-12-31 20:11,6fad9c61b2,10.0,kept
+mac-694,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:12,ec0d5e9639,9.84,0,2026-12-31 20:12,7e32d5396e,9.84,undone
+mac-695,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:15,8f03c4cb4d,9.84,0,2026-12-31 20:15,d53c58b6a2,9.84,undone
+mac-696,src/control/Script5Collective.cpp,smell Complex Method,2026-12-31 20:15,9dcb0fbe70,9.11,10,2026-12-31 20:20,ac05ecd384,9.68,kept
+mac-697,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:23,bd13430292,9.84,1,2026-12-31 20:24,582ce81f3f,10.0,kept
+mac-698,src/weapons/ProjectileAdd.cpp,smell Complex Method,2026-12-31 20:24,d0ca53d3f1,9.57,1,2026-12-31 20:25,ed11a2fccb,10.0,kept
+mac-699,src/control/PhoneCalls.cpp,smell Complex Method,2026-12-31 20:37,32919b2742,9.48,1,2026-12-31 20:38,cabf43272f,10.0,kept
+mac-700,src/audio/AudioLogic.cpp,smell Complex Method,2026-12-31 20:38,6c6c1a698e,9.58,1,2026-12-31 20:38,2869c36ec5,9.68,kept

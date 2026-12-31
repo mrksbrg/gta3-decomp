@@ -706,6 +706,15 @@ IsDrawnInFirstPass(rw::gl3::InstanceData *inst, rw::Material *m, BuildingInst *b
 	return !inst->vertexAlpha && m->color.alpha == 255 && !IsTextureTransparent(m->texture) && building->fadeAlpha == 255;
 }
 
+static void
+ChooseAmbientLight(BuildingInst *building, rw::WorldLights &lights)
+{
+	if(building->lighting)
+		lights.ambient = pAmbient->color;
+	else
+		lights.ambient = black;
+}
+
 void
 RenderBlendPass(int pass)
 {
@@ -725,10 +734,7 @@ RenderBlendPass(int pass)
 		rw::SetRenderState(rw::CULLMODE, building->cullMode);
 		setupVertexInput(building->instHeader);
 		setWorldMatrix(&building->matrix);
-		if(building->lighting)
-			lights.ambient = pAmbient->color;
-		else
-			lights.ambient = black;
+		ChooseAmbientLight(building, lights);
 		setLights(&lights);
 
 		InstanceData *inst = building->instHeader->inst;

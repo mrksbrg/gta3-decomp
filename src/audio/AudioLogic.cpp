@@ -322,6 +322,28 @@ ProcessBridgeMenuOrProjectile(cAudioManager *audio, int32 id)
 	}
 }
 
+static void
+ProcessCraneOrScriptObject(cAudioManager *audio, int32 id)
+{
+	switch (audio->m_asAudioEntities[id].m_nType) {
+	case AUDIOTYPE_CRANE:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessCrane();
+		}
+		break;
+	case AUDIOTYPE_SCRIPTOBJECT:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessScriptObject(id);
+		}
+		break;
+	default:
+		ProcessBridgeMenuOrProjectile(audio, id);
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
@@ -353,20 +375,8 @@ cAudioManager::ProcessEntity(int32 id)
 			ProcessWeather(id);
 		}
 		break;
-	case AUDIOTYPE_CRANE:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessCrane();
-		}
-		break;
-	case AUDIOTYPE_SCRIPTOBJECT:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessScriptObject(id);
-		}
-		break;
 	default:
-		ProcessBridgeMenuOrProjectile(this, id);
+		ProcessCraneOrScriptObject(this, id);
 		break;
 	}
 }

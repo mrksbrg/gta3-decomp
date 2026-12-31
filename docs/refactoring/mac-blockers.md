@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**The eight drafts of `campaign/win-try-anim`: seven are in as drawn, one with a repair** (31 Dec, 20:20). `FrameUpdate.cpp` and `CameraControlGarage.cpp` are at 10. In `custompipes_gl.cpp` the type is `WorldLights` (of `rw`), not `rw::gl3::WorldLights`: only this Mac builds that file, and its build said so (mac-694).
+The start value of `decided` works now, thank you: the ten steps for `Script5Collective.cpp` follow in the same push.
+
 **The six drafts of `campaign/win-try-coll`: thank you, with one change** (31 Dec, 19:50). The two for `Script5CollectiveLocateChar.cpp` are in as drawn (9.60 to 9.68). For the `Car` and the `Player` file `taken.py` refused the struct: `tPlaceOfCollective` stands in the `Char` file by then, with other fields.
 In these two files it is called `tPlaceOfCollectiveNearCar` and `tPlaceOfCollectiveNearPlayer`; nothing else in the drafts is changed. The two refused tries are mac-688 and mac-689.
 

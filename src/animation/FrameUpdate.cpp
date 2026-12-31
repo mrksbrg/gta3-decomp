@@ -225,16 +225,44 @@ AddCurrentTranslation2d(CAnimBlendNode *node, float totalBlendAmount, float &cur
 	}
 }
 
+// What the nodes of an animation add up to
+struct ExtractedMotion2d
+{
+	float transx;
+	float transy;
+	float endx;
+	float endy;
+	bool looped;
+};
+
+// How far a node got with its last update
+struct NodeProgress
+{
+	float totalBlendAmount;
+	bool nodelooped;
+};
+
+static void
+AddExtractedMotion2d(CAnimBlendNode **node, const NodeProgress &progress, CVector &vec, ExtractedMotion2d &motion)
+{
+	if((*node)->association->HasTranslation()){
+		AddTranslation2d(*node, vec, motion.transx, motion.transy);
+		motion.looped |= progress.nodelooped;
+		if(progress.nodelooped){
+			(*node)->GetEndTranslation(vec, 1.0f-progress.totalBlendAmount);
+			AddXYTranslation(*node, vec, motion.endx, motion.endy);
+		}
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
 	CVector vec, pos(0.0f, 0.0f, 0.0f);
 	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlendAmount = 0.0f;
-	float transx = 0.0f, transy = 0.0f;
 	float curx = 0.0f, cury = 0.0f;
-	float endx = 0.0f, endy = 0.0f;
-	bool looped = false;
+	ExtractedMotion2d motion = { 0.0f, 0.0f, 0.0f, 0.0f, false };
 	RwMatrix *mat = RwFrameGetMatrix(frame->frame);
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
@@ -250,14 +278,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
-				if((*node)->association->HasTranslation()){
-					AddTranslation2d(*node, vec, transx, transy);
-					looped |= nodelooped;
-					if(nodelooped){
-						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						AddXYTranslation(*node, vec, endx, endy);
-					}
-				}
+				AddExtractedMotion2d(node, { totalBlendAmount, nodelooped }, vec, motion);
 			}
 		}
 		++*node;
@@ -265,7 +286,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 
 	ApplyRotation(frame, mat, rot);
 
-	ExtractVelocity2d(frame, mat, pos, { transx, transy, curx, cury, endx, endy, looped });
+	ExtractVelocity2d(frame, mat, pos, { motion.transx, motion.transy, curx, cury, motion.endx, motion.endy, motion.looped });
 	RwMatrixUpdate(mat);
 }
 
@@ -453,10 +474,8 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	CVector vec, pos(0.0f, 0.0f, 0.0f);
 	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlendAmount = 0.0f;
-	float transx = 0.0f, transy = 0.0f;
 	float curx = 0.0f, cury = 0.0f;
-	float endx = 0.0f, endy = 0.0f;
-	bool looped = false;
+	ExtractedMotion2d motion = { 0.0f, 0.0f, 0.0f, 0.0f, false };
 	RpHAnimStdInterpFrame *xform = frame->hanimFrame;
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
@@ -471,14 +490,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
-				if((*node)->association->HasTranslation()){
-					AddTranslation2d(*node, vec, transx, transy);
-					looped |= nodelooped;
-					if(nodelooped){
-						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						AddXYTranslation(*node, vec, endx, endy);
-					}
-				}
+				AddExtractedMotion2d(node, { totalBlendAmount, nodelooped }, vec, motion);
 			}
 		}
 		++*node;
@@ -487,11 +499,11 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	ApplyRotationSkinned(frame, xform, rot);
 
 	if(CanTranslate(frame)){
-		gpAnimBlendClump->velocity2d->x = transx - curx;
-		gpAnimBlendClump->velocity2d->y = transy - cury;
-		AddLoopedVelocity(looped, endx, endy);
-		xform->t.x = pos.x - transx;
-		xform->t.y = pos.y - transy;
+		gpAnimBlendClump->velocity2d->x = motion.transx - curx;
+		gpAnimBlendClump->velocity2d->y = motion.transy - cury;
+		AddLoopedVelocity(motion.looped, motion.endx, motion.endy);
+		xform->t.x = pos.x - motion.transx;
+		xform->t.y = pos.y - motion.transy;
 		xform->t.z = pos.z;
 		RaiseToResetPos(xform, frame);
 		xform->t.x += frame->resetPos.x;
