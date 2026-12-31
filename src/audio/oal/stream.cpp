@@ -229,6 +229,35 @@ class CWavFile : public IDecoder
 		delete[] m_pAdpcmDecoders;
 	}
 
+	bool HasUnsupportedFormat(const char* path)
+	{
+		switch (m_FormatHeader.AudioFormat)
+		{
+		case WAVEFMT_XBOX_ADPCM:
+			m_FormatHeader.AudioFormat = WAVEFMT_IMA_ADPCM;
+		case WAVEFMT_IMA_ADPCM:
+			m_nSamplesPerBlock = (m_FormatHeader.BlockAlign / m_FormatHeader.NumChannels - 4) * 2 + 1;
+			m_pAdpcmBuffer = new uint8[m_FormatHeader.BlockAlign];
+			m_ppPcmBuffers = new int16*[m_FormatHeader.NumChannels];
+			m_pAdpcmDecoders = new CImaADPCMDecoder[m_FormatHeader.NumChannels];
+			break;
+		case WAVEFMT_PCM:
+			m_nSamplesPerBlock = 1;
+			if (m_FormatHeader.BitsPerSample != 16)
+			{
+				debug("Unsupported PCM (%d bits), only signed 16-bit is supported (%s)\n", m_FormatHeader.BitsPerSample, path);
+				Close();
+				return true;
+			}
+			break;
+		default:
+			debug("Unsupported wav format 0x%x (%s)\n", m_FormatHeader.AudioFormat, path);
+			Close();
+			return true;
+		}
+		return false;
+	}
+
 	uint32 GetCurrentSample() const
 	{
 		// TODO: 64 bit?
@@ -266,30 +295,8 @@ public:
 		CLOSE_ON_ERROR(fread(&m_FormatHeader, Min(DataHeader.Size, sizeof(tFormatHeader)), 1, m_pFile) == 0);
 		CLOSE_ON_ERROR(DataHeader.Size > sizeof(tFormatHeader));
 
-		switch (m_FormatHeader.AudioFormat)
-		{
-		case WAVEFMT_XBOX_ADPCM:
-			m_FormatHeader.AudioFormat = WAVEFMT_IMA_ADPCM;
-		case WAVEFMT_IMA_ADPCM:
-			m_nSamplesPerBlock = (m_FormatHeader.BlockAlign / m_FormatHeader.NumChannels - 4) * 2 + 1;
-			m_pAdpcmBuffer = new uint8[m_FormatHeader.BlockAlign];
-			m_ppPcmBuffers = new int16*[m_FormatHeader.NumChannels];
-			m_pAdpcmDecoders = new CImaADPCMDecoder[m_FormatHeader.NumChannels];
-			break;
-		case WAVEFMT_PCM:
-			m_nSamplesPerBlock = 1;
-			if (m_FormatHeader.BitsPerSample != 16)
-			{
-				debug("Unsupported PCM (%d bits), only signed 16-bit is supported (%s)\n", m_FormatHeader.BitsPerSample, path);
-				Close();
-				return;
-			}
-			break;
-		default:
-			debug("Unsupported wav format 0x%x (%s)\n", m_FormatHeader.AudioFormat, path);
-			Close();
+		if (HasUnsupportedFormat(path))
 			return;
-		}
 
 		while (true) {
 			CLOSE_ON_ERROR(fread(&DataHeader, sizeof(DataHeader), 1, m_pFile) == 0);
@@ -356,70 +363,90 @@ public:
 
 #define SAMPLES_IN_LINE (8)
 
+	uint32 DecodePcm(void* buffer)
+	{
+		// just read the file and sort the samples
+		uint32 size = fread(buffer, 1, GetBufferSize(), m_pFile);
+		if (m_FormatHeader.NumChannels == 2)
+			SortStereoBuffer.SortStereo(buffer, size);
+		return size;
+	}
+
+	void StartAdpcmBlock(uint8 *&pAdpcmBuf)
+	{
+		for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+		{
+			int16 Sample = *(int16*)pAdpcmBuf;
+			pAdpcmBuf += sizeof(int16);
+			int16 Step = *(int16*)pAdpcmBuf;
+			pAdpcmBuf += sizeof(int16);
+			m_pAdpcmDecoders[i].Init(Sample, Step);
+			*(m_ppPcmBuffers[i]) = Sample;
+			m_ppPcmBuffers[i]++;
+		}
+	}
+
+	void DecodeAdpcmLine(uint8 *&pAdpcmBuf)
+	{
+		for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+		{
+			m_pAdpcmDecoders[i].Decode(pAdpcmBuf, m_ppPcmBuffers[i], SAMPLES_IN_LINE / 2);
+			pAdpcmBuf += SAMPLES_IN_LINE / 2;
+			m_ppPcmBuffers[i] += SAMPLES_IN_LINE;
+		}
+	}
+
+	uint32 DecodeAdpcm(void* buffer)
+	{
+		// trim the buffer size if we're at the end of our file
+		uint32 nMaxSamples = GetBufferSamples() / m_FormatHeader.NumChannels;
+		uint32 nSamplesLeft = m_nSampleCount - GetCurrentSample();
+		nMaxSamples = Min(nMaxSamples, nSamplesLeft);
+
+		// align sample count to our block
+		nMaxSamples = nMaxSamples / m_nSamplesPerBlock * m_nSamplesPerBlock;
+
+		// count the size of output buffer
+		uint32 OutBufSizePerChannel = nMaxSamples * GetSampleSize();
+		uint32 OutBufSize = OutBufSizePerChannel * m_FormatHeader.NumChannels;
+
+		// calculate the pointers to individual channel buffers
+		for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+			m_ppPcmBuffers[i] = (int16*)((int8*)buffer + OutBufSizePerChannel * i);
+
+		uint32 samplesRead = 0;
+		while (samplesRead < nMaxSamples)
+		{
+			// read the file
+			uint8 *pAdpcmBuf = m_pAdpcmBuffer;
+			if (fread(m_pAdpcmBuffer, 1, m_FormatHeader.BlockAlign, m_pFile) == 0)
+				return 0;
+
+			// get the first sample in adpcm block and initialise the decoder(s)
+			StartAdpcmBlock(pAdpcmBuf);
+			samplesRead++;
+
+			// decode the rest of the block
+			for (uint32 s = 1; s < m_nSamplesPerBlock; s += SAMPLES_IN_LINE)
+			{
+				DecodeAdpcmLine(pAdpcmBuf);
+				samplesRead += SAMPLES_IN_LINE;
+			}
+		}
+		return OutBufSize;
+	}
+
 	uint32 Decode(void* buffer)
 	{
 		if (!IsOpened()) return 0;
 		
 		if (m_FormatHeader.AudioFormat == WAVEFMT_PCM)
 		{
-			// just read the file and sort the samples
-			uint32 size = fread(buffer, 1, GetBufferSize(), m_pFile);
-			if (m_FormatHeader.NumChannels == 2)
-				SortStereoBuffer.SortStereo(buffer, size);
-			return size;
+			return DecodePcm(buffer);
 		}
 		else if (m_FormatHeader.AudioFormat == WAVEFMT_IMA_ADPCM)
 		{
-			// trim the buffer size if we're at the end of our file
-			uint32 nMaxSamples = GetBufferSamples() / m_FormatHeader.NumChannels;
-			uint32 nSamplesLeft = m_nSampleCount - GetCurrentSample();
-			nMaxSamples = Min(nMaxSamples, nSamplesLeft);
-
-			// align sample count to our block
-			nMaxSamples = nMaxSamples / m_nSamplesPerBlock * m_nSamplesPerBlock;
-
-			// count the size of output buffer
-			uint32 OutBufSizePerChannel = nMaxSamples * GetSampleSize();
-			uint32 OutBufSize = OutBufSizePerChannel * m_FormatHeader.NumChannels;
-
-			// calculate the pointers to individual channel buffers
-			for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-				m_ppPcmBuffers[i] = (int16*)((int8*)buffer + OutBufSizePerChannel * i);
-
-			uint32 samplesRead = 0;
-			while (samplesRead < nMaxSamples)
-			{
-				// read the file
-				uint8 *pAdpcmBuf = m_pAdpcmBuffer;
-				if (fread(m_pAdpcmBuffer, 1, m_FormatHeader.BlockAlign, m_pFile) == 0)
-					return 0;
-
-				// get the first sample in adpcm block and initialise the decoder(s)
-				for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-				{
-					int16 Sample = *(int16*)pAdpcmBuf;
-					pAdpcmBuf += sizeof(int16);
-					int16 Step = *(int16*)pAdpcmBuf;
-					pAdpcmBuf += sizeof(int16);
-					m_pAdpcmDecoders[i].Init(Sample, Step);
-					*(m_ppPcmBuffers[i]) = Sample;
-					m_ppPcmBuffers[i]++;
-				}
-				samplesRead++;
-
-				// decode the rest of the block
-				for (uint32 s = 1; s < m_nSamplesPerBlock; s += SAMPLES_IN_LINE)
-				{
-					for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-					{
-						m_pAdpcmDecoders[i].Decode(pAdpcmBuf, m_ppPcmBuffers[i], SAMPLES_IN_LINE / 2);
-						pAdpcmBuf += SAMPLES_IN_LINE / 2;
-						m_ppPcmBuffers[i] += SAMPLES_IN_LINE;
-					}
-					samplesRead += SAMPLES_IN_LINE;
-				}
-			}
-			return OutBufSize;
+			return DecodeAdpcm(buffer);
 		}
 		return 0;
 	}
@@ -815,6 +842,15 @@ public:
 		return samples2ms(pos);
 	}
 
+	void DecodeVagLine()
+	{
+		for (uint32 i = 0; i < m_nChannels; i++)
+		{
+			m_pVagDecoders[i].Decode(m_ppVagBuffers[i] + m_LineInBlock * VAG_LINE_SIZE, m_ppPcmBuffers[i], VAG_LINE_SIZE);
+			m_ppPcmBuffers[i] += VAG_SAMPLES_IN_LINE;
+		}
+	}
+
 	uint32 Decode(void* buffer)
 	{
 		if (!IsOpened()) return 0;
@@ -838,11 +874,7 @@ public:
 		while (size < bufSizePerChannel)
 		{
 			// decode the VAG lines
-			for (uint32 i = 0; i < m_nChannels; i++)
-			{
-				m_pVagDecoders[i].Decode(m_ppVagBuffers[i] + m_LineInBlock * VAG_LINE_SIZE, m_ppPcmBuffers[i], VAG_LINE_SIZE);
-				m_ppPcmBuffers[i] += VAG_SAMPLES_IN_LINE;
-			}
+			DecodeVagLine();
 			size += VAG_SAMPLES_IN_LINE * GetSampleSize();
 			m_LineInBlock++;
 

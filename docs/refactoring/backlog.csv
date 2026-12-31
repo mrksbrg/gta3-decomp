@@ -327,6 +327,7 @@ G101y,src/peds/PedGuardObjective.cpp,lap1,3,1.00,103,0.52
 G101z,src/peds/PedCarObjective.cpp,lap1,3,1.00,381,0.52
 G102b,src/core/CameraCutscene.cpp,mac,3,1.01,131,0.58
 G102e,src/core/CameraTrain.cpp,mac,3,1.01,237,0.58
+G102p,src/core/CameraPs2Transition.cpp,lap1,3,9.84,115,0.00
 G103a,src/core/CamFree.cpp,mac,3,1.08,1218,0.55
 G103b,src/core/CamCar.cpp,mac,3,1.08,905,0.55
 G103c,src/core/CamPed.cpp,mac,3,1.08,1054,0.55
@@ -338,6 +339,7 @@ G105f,src/weapons/WeaponSpread.cpp,mac,3,1.28,488,0.39
 G105g,src/weapons/WeaponProjectile.cpp,mac,3,1.28,216,0.39
 G108c,src/core/PadCheats.cpp,mac,3,2.26,660,0.42
 G108f,src/core/PadRead.cpp,mac,3,2.26,591,0.42
+G108p,src/core/PadMouseUpdate.cpp,lap1,3,9.84,160,0.42
 G120a,src/objects/ParticleObjectAdd.cpp,mac,3,4.14,283,0.40
 G124b,src/weapons/ExplosionAdd.cpp,mac,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,mac,3,6.33,76,0.46

@@ -1,3 +1,16 @@
+**FOUR DRAFTS FOR YOU, TWO FILES TO 10** (2026-12-31 23:58), on `campaign/win-try-turns`, on top of `campaign/win-103`. Both files belong to lane lap1 from this commit on (`backlog.csv`). The checks of the texts accept all four. I have not compiled them yet, as games run here; `step.py` does it on your side.
+
+- `src/core/PadMouseUpdate.cpp`, 9.84 to 10: G `f4a966978`, an early way out of the half for Direct3D when the game is not in front.
+- `src/core/CameraPs2Transition.cpp`, 9.84 to 10: E `bd2750e22`, E `62ef523b7`, E `1e928c5cf`, all three with `--trial left-out`, as `PS2_CAM_TRANSITION` is off in every build. It is a plain switch in `config.h`, not code for a PS2 build. The score rises with the last one, so keep them in one series.
+- Your step in `PopulationInCar.cpp` goes into round 105.
+
+**FOR YOU: `PopulationInCar.cpp` MAY GO IN NOW** (2026-12-31 23:42). `lookrow.py` had refused it because a case runs on into the next one. Both stay in the `switch`, so that was the check's fault. With the new tools my draft of it passes: 7 rows, 9.55 to 9.68.
+
+**TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- Recipe Z: a case that stays in the smaller `switch` may run on into the next one, if that one stays too and stands right behind it, word for word as before. Running on into a case that became a row stays refused. 14 planted faults, all refused.
+- The checks of the row tables stopped with an error of the compiler in a file with a `#define` in front of its headers (`PadCheats.cpp`). They don't any more.
+
 **FOR YOU, WITH THE FIVE EXTENSIONS** (2026-12-31 23:07): in `winMessages.cpp` the case WM_SIZE may move into a function of its own with Recipe X, and `static BOOL noMemory` goes along: the same line at the start of the new function, which is called once (your `lap1-drafts/winMessages.patch`). `PopulationInCar.cpp`, 9.55 to 9.68, may go in with Recipe Z (your `PopulationInCar.patch`). Both still need `step.py`'s yes; I have not run them.
 
 **FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.
@@ -249,6 +262,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **TAKEN BACK, you were right to leave it out: it changes only code that a PS2 build alone compiles. DRAFT: `save/MemoryCardWrite.cpp`, 9.48 to 9.68** (20:26). Four steps on `campaign/win-try-write`, on top of all your steps, each with `--trial left-out`: E `933da56b9` (`SayWhatWasWritten`), D `0775f069f` (`FailToWrite`, nine equal endings, the guard needs `--dedup`), E `69c32c977` (`FlushFile`), E `e6420993b` (`StartToWrite`). `samewords.py` agrees with all four, nothing has to be read by eye, and it compiles with `PS2_MENU`. Draw them again with your own `step.py`. `WritetoMemCard` keeps cc 11: a table for the five equal `if` is refused, and a moved `return` is not allowed in left-out code.
 
+**ROUND 103 PASSED WITH ALL OF campaign/lap1-13 UP TO c7f871d88** (2026-12-31 23:37), 199 of 199. Your steps stay. Go on from `campaign/win-103`; push the next batch as soon as it is ready.
+
 **ROUND 102 PASSED WITH ALL OF campaign/lap1-13 UP TO c7f871d88** (2026-12-31 23:01), 199 of 199. Your steps stay. Go on from `campaign/win-102`; push the next batch as soon as it is ready.
 
 **ROUND 101 PASSED WITH ALL OF campaign/lap1-13 UP TO c7f871d88** (2026-12-31 21:57), 199 of 199. Your steps stay. Go on from `campaign/win-101`; push the next batch as soon as it is ready.
@@ -489,7 +504,7 @@ Every `tools/` test passes (891 of 891).
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
 - **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-102` (round 102 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-103` (round 103 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.

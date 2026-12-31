@@ -123,7 +123,8 @@ def compare(old, new, find, rows, kind):
     sw = len(front)
     if old[:sw] != front or old[sw:sw + 1] != ["switch"]:
         raise Refused("something in front of the switch has changed")
-    asked, was, behind = groupfirst.switch_at(old, sw)
+    labels = {(r,) for r in rows}
+    asked, was, behind = groupfirst.switch_at(old, sw, lambda found: not labels & set(found))
     if asked != (tail if var else value):
         raise Refused("another value is looked up")
     i = end + 2
@@ -133,10 +134,9 @@ def compare(old, new, find, rows, kind):
     inside = new[i + 7:end]
     if new[end + 1:end + 3] != ["else", "switch"]:
         raise Refused("no `else switch` behind the row")
-    asked, now, i = groupfirst.switch_at(new, end + 2)
+    asked, now, i = groupfirst.switch_at(new, end + 2, lambda found: not labels & set(found))
     if asked != value or new[i:] != old[behind:] or {row, var} & set(new[i:]):
         raise Refused("the new switch asks for another value, or something behind it has changed")
-    labels = {(r,) for r in rows}
     if labels & set(now) or labels | set(now) != set(was):
         raise Refused("other labels: " + ", ".join(" ".join(l) for l in sorted(labels ^ (set(was) - set(now)) or labels & set(now))[:4]))
     if any(was[l] != now[l] for l in now):
