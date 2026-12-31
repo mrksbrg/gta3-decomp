@@ -512,5 +512,47 @@ class Private(unittest.TestCase):
                 self.assertEqual(ask(**new), set())
 
 
+class OlderBeside(unittest.TestCase):
+    """The changed function also names an older struct that an untouched function returns: GenerateOneRandomCar() with its SpawnArea"""
+    AREA = "struct Area\n{\n\tfloat near;\n\tfloat far;\n\tbool test;\n};\n\nstatic Area\nChoose(void)\n{\n\tArea area;\n\tarea.near = 1.0f;\n\tarea.far = 2.0f;\n\tarea.test = true;\n\treturn area;\n}\n\n"
+    GO = "void\nGo(CEntity *e, float a, float b, int n)\n{\n\tArea area = Choose();\n\tif(a > area.far)\n\t\treturn;\n%s}\n"
+    DO = "\tShow(e, a, b);\n\tif(area.test)\n\t\tHide(e, n);\n"
+    PUT = "struct Put\n{\n\tfloat a;\n\tfloat b;\n\tbool test;\n\tint n;\n};\n\nstatic void\nSettle(CEntity *e, const Put &put)\n{\n\tShow(e, put.a, put.b);\n\tif(put.test)\n\t\tHide(e, put.n);\n}\n\n"
+    CALL = "\tSettle(e, { a, b, area.test, n });\n"
+
+    def test_the_step(self):
+        self.assertEqual(taken.problems("V", {F: (self.AREA + self.GO % self.DO, self.AREA + self.PUT + self.GO % self.CALL)}), [])
+
+    def test_a_new_struct_is_asked_as_before(self):
+        for why, changes in (("returned", (("static void\nSettle(CEntity *e, const Put &put)", "static Put\nSettle(CEntity *e, const Put &put)"),)), ("two fields", (("\tbool test;\n\tint n;\n};\n\nstatic void", "};\n\nstatic void"),)),
+                             ("written", (("const Put &put", "Put &put"),)), ("a pointer", (("const Put &put", "const Put *put"),)), ("another type", (("int n;\n};\n\nstatic", "uint32 n;\n};\n\nstatic"),)),
+                             ("too few values", (("{ a, b, area.test, n }", "{ a, b, area.test }"),)), ("a call as a value", (("{ a, b,", "{ Next(), b,"),))):
+            with self.subTest(why):
+                self.assertTrue(taken.problems("V", {F: (self.AREA + self.GO % self.DO, self.changed(changes))}))
+
+    def changed(self, changes):
+        new = self.AREA + self.PUT + self.GO % self.CALL
+        for a, b in changes:
+            assert a in new, a
+            new = new.replace(a, b, 1)
+        return new
+
+    def test_the_older_one_changed_too(self):
+        for a, b in (("float far;", "float far2;"), ("float near;\n\tfloat far;", "float far;\n\tfloat near;"), ("bool test;", "int test;")):
+            with self.subTest(b):
+                self.assertTrue(taken.problems("V", {F: (self.AREA + self.GO % self.DO, self.changed(((a, b),)))}))
+
+    def test_the_logic_still_sees_what_changed(self):
+        old = self.AREA + self.GO % self.DO
+        for a, b, same in (("", "", True), ("Show(e, put.a, put.b)", "Show(e, put.b, put.a)", False), ("if(put.test)", "if(!put.test)", False), ("{ a, b, area.test", "{ b, a, area.test", False), ("a > area.far)", "a > area.near)", False)):
+            with self.subTest(b):
+                self.assertEqual(verdict("V", old, self.changed(((a, b),))) == [], same)
+
+    def test_nothing_new(self):
+        old = self.AREA + self.GO % self.DO
+        self.assertTrue(taken.problems("V", {F: (old, old.replace("Show(e, a, b)", "Show(e, b, a)"))}))
+        self.assertTrue(taken.problems("R", {F: (old, self.changed(()))}))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,15 @@
+**`CarCtrlSpawn.cpp`, 9.52 TO 10: BOTH STEPS OF `campaign/mac-try-325` CAN GO IN with the tools of this commit** (15:40).
+
+- Asked here for both: the same by `taken.py` and `logic.py`, and `outputs.py` and `fromwindows.py` have nothing against it. Not asked: `step.py` as a whole.
+- Your repair is the right one. One addition: if only older structs are left, the step is refused as before.
+- Your 26 steps up to `59f0d9dfe` are read, all right, and go into round 94.
+- `Weather.cpp`: please leave the file alone for now. The compiler here draws the numbers of up to three statements in another order after each of your three drafts, so the order has to be written down first. That is being tried.
+
+**AN OLDER STRUCT NEXT TO A NEW ONE NO LONGER STOPS RECIPES V AND R, A REPAIR FOR EVERY LANE** (15:40, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `taken.py` refused a step when the changed function also named an older struct that some function returns, such as `SpawnArea` in `CarCtrlSpawn.cpp`. The step doesn't rest on that struct, so it stays whole on both sides now.
+- No rule is wider: a new struct is asked as before, and so is an older one that the step changes. 16 planted cases are refused, and all 1,122 tool tests pass.
+
 **`CollisionTestLineBox.cpp`, 9.38 TO 9.84: ALL SIX STEPS OF `campaign/mac-try-324` CAN GO IN with the tools of this commit** (15:07).
 
 - Asked here for each of the six: the same by `logic.py` (step 1 by `taken.py` and `logic.py`), and `outputs.py` and `fromwindows.py` have nothing against it. Not asked: `step.py` as a whole.
