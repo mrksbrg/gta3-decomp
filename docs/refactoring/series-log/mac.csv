@@ -644,4 +644,4 @@ mac-642,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 12:51,3a5b2
 mac-643,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-31 12:52,a8d1110cfb,9.24,0,2026-12-31 12:53,196709c8be,9.24,undone
 mac-644,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 12:54,e53f7444a8,9.68,1,2026-12-31 12:54,22c5d40294,10.0,kept
 mac-645,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 13:01,e868a18555,9.37,0,2026-12-31 13:01,7e74ae5e37,9.37,undone
-mac-646,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 13:01,5d52a10dc4,9.37,,,,,open
+mac-646,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 13:01,5d52a10dc4,9.37,0,2026-12-31 13:03,bb272b5179,9.37,undone
