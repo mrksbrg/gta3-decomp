@@ -335,6 +335,19 @@ FindBoxesInVuSphere(CColModel &modelB, const CVuVector &bsphereAB, int32 *aBoxIn
 		if(CCollision::TestSphereBox(*(CColSphere*)&bsphereAB, modelB.boxes[i]))
 			aBoxIndicesB[numBoxesB++] = i;
 }
+
+static int
+FindVuSpheresInBox(const CColModel &modelA, const CColModel &modelB, const CVuVector *aSpheresA, int32 *aSphereIndicesA)
+{
+	int i;
+
+	int numSpheresA = 0;
+	for(i = 0; i < modelA.numSpheres; i++)
+		if(CCollision::TestSphereBox(*(CColSphere*)&aSpheresA[i], modelB.boundingBox))
+			aSphereIndicesA[numSpheresA++] = i;
+
+	return numSpheresA;
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -383,10 +396,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	TransformPoints(aLinesA, modelA.numLines*2, matAB, &modelA.lines->p0, sizeof(CColLine)/2);
 
 	// Test them against model B's bounding volumes
-	int numSpheresA = 0;
-	for(i = 0; i < modelA.numSpheres; i++)
-		if(TestSphereBox(*(CColSphere*)&aSpheresA[i], modelB.boundingBox))
-			aSphereIndicesA[numSpheresA++] = i;
+	int numSpheresA = FindVuSpheresInBox(modelA, modelB, aSpheresA, aSphereIndicesA);
 	// No collision
 	if(numSpheresA == 0 && modelA.numLines == 0)
 		return 0;
