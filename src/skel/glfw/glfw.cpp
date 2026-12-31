@@ -728,11 +728,32 @@ SetScreenSize(const RwVideoMode &vm)
 #endif
 }
 
+static void
+ChooseSubSystem(void)
+{
+	RwInt32				subSysNum;
+
+	/* Just to be sure ... */
+	GnumSubSystems = (GnumSubSystems > MAX_SUBSYSTEMS) ? MAX_SUBSYSTEMS : GnumSubSystems;
+	
+	/* Get the names of all the sub systems */
+	for (subSysNum = 0; subSysNum < GnumSubSystems; subSysNum++)
+	{
+		RwEngineGetSubSystemInfo(&GsubSysInfo[subSysNum], subSysNum);
+	}
+	
+	/* Get the default selection */
+	GcurSel = RwEngineGetCurrentSubSystem();
+#ifdef IMPROVED_VIDEOMODE
+	if(FrontEndMenuManager.m_nPrefsSubsystem < GnumSubSystems)
+		GcurSel = FrontEndMenuManager.m_nPrefsSubsystem;
+#endif
+}
+
 RwBool
 psSelectDevice()
 {
 	RwVideoMode			vm;
-	RwInt32				subSysNum;
 	RwInt32				AutoRenderer = 0;
 	
 
@@ -746,21 +767,7 @@ psSelectDevice()
 			 return FALSE;
 		}
 		
-		/* Just to be sure ... */
-		GnumSubSystems = (GnumSubSystems > MAX_SUBSYSTEMS) ? MAX_SUBSYSTEMS : GnumSubSystems;
-		
-		/* Get the names of all the sub systems */
-		for (subSysNum = 0; subSysNum < GnumSubSystems; subSysNum++)
-		{
-			RwEngineGetSubSystemInfo(&GsubSysInfo[subSysNum], subSysNum);
-		}
-		
-		/* Get the default selection */
-		GcurSel = RwEngineGetCurrentSubSystem();
-#ifdef IMPROVED_VIDEOMODE
-		if(FrontEndMenuManager.m_nPrefsSubsystem < GnumSubSystems)
-			GcurSel = FrontEndMenuManager.m_nPrefsSubsystem;
-#endif
+		ChooseSubSystem();
 	}
 	
 	/* Set the driver to use the correct sub system */
