@@ -130,6 +130,16 @@ HitSpheresVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist)
 		ProcessSphereAndSurface(*(CColLine*)at.line, at.model->spheres[i], point, coldist);
 	}
 }
+
+static void
+HitBoxesVu(const VuVerticalLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numBoxes; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->boxes[i].surface)) continue;
+		ProcessBoxAndSurface(*(CColLine*)at.line, at.model->boxes[i], point, coldist);
+	}
+}
 #endif
 
 bool
@@ -156,10 +166,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	float coldist = 1.0f;
 	HitSpheresVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		ProcessBoxAndSurface(*(CColLine*)newline, model.boxes[i], point, coldist);
-	}
+	HitBoxesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	CalculateTrianglePlanes(&model);
 	TempStoredPoly.valid = false;
