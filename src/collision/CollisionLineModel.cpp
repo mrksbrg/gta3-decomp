@@ -81,6 +81,16 @@ HitBoxes(const LineAtModel &at, CColPoint &point, float &coldist)
 		CCollision::ProcessLineBox(*at.line, at.model->boxes[i], point, coldist);
 	}
 }
+
+static void
+HitTriangles(const LineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+		CCollision::ProcessLineTriangle(*at.line, at.model->vertices, at.model->triangles[i], at.model->trianglePlanes[i], point, coldist);
+	}
+}
 #endif
 
 bool
@@ -175,7 +185,6 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	return false;
 #else
 	static CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -191,10 +200,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	HitBoxes({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
 	CalculateTrianglePlanes(&model);
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-		ProcessLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i], point, coldist);
-	}
+	HitTriangles({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
 	if(coldist < mindist){
 		MoveHitToWorld(matrix, point);
