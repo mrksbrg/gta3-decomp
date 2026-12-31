@@ -1,3 +1,16 @@
+**`CollisionTestLineBox.cpp`, 9.38 TO 9.84: ALL SIX STEPS OF `campaign/mac-try-324` CAN GO IN with the tools of this commit** (15:07).
+
+- Asked here for each of the six: the same by `logic.py` (step 1 by `taken.py` and `logic.py`), and `outputs.py` and `fromwindows.py` have nothing against it. Not asked: `step.py` as a whole.
+- Your way of doing it, blanking what stands in round brackets, would also have hidden `void (*p0)(int)` and `FIELD(float, p0)`. The repair looks for a parameter list instead, and those two still give no answer.
+- **`SpecialFXLights.cpp` stays at 9.13.** The four drafts are not put to the owner: copying colours that a changed `handling.cfg` could leave unset would soften the rule on unset variables.
+- `ZoneCullEntityVisibility.cpp` and `RadarMapClipLine.cpp`: read, right. Everything up to `b5bef252c` goes into round 93.
+
+**A FIELD WHOSE NAME IS ALSO A PARAMETER HAS A KNOWN TYPE NOW, A REPAIR FOR EVERY LANE** (15:07, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `struct CColLine` has a field `p0`, and its constructor and `Set` have parameters called `p0`. `classes.py` found the name more than once and gave no answer, so Recipe V refused `line.p0.x` and `box.min.x` as values. It leaves parameters out now.
+- No rule is wider: a second field, a function pointer, an array, a bit field or a macro of that name still gives no answer. 15 planted cases of this kind are refused, and all 1,117 tool tests pass.
+- Asked for every class in `src/` with such a name: no old answer changed, 30 fields have one now. Among them are those of `CColLine`, `CColBox`, `CColSphere`, `CColTriangle` and `CColPoint`.
+
 **`WorldLineOfSightClearSectors.cpp`, 9.53 TO 10.00 IN FOUR STEPS THAT NEED NO `list + 1`** (2026-12-31 14:32). This replaces my two steps of 14:24; thank you for trying them. They need no change of `logic.py`. The score falls first, so open a series.
 
 1. Recipe E for `AreBuildingsClear`: `AreListsClear` with both lists. E allows three results, so `outputs.py` is content.

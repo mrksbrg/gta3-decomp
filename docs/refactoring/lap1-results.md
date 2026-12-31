@@ -1,3 +1,9 @@
+**A FIELD WHOSE NAME IS ALSO A PARAMETER HAS A KNOWN TYPE NOW, A REPAIR FOR EVERY LANE** (15:07, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `struct CColLine` has a field `p0`, and its constructor and `Set` have parameters called `p0`. `classes.py` found the name more than once and gave no answer, so Recipe V refused `line.p0.x` and `box.min.x` as values. It leaves parameters out now.
+- No rule is wider: a second field, a function pointer, an array, a bit field or a macro of that name still gives no answer. 15 planted cases of this kind are refused, and all 1,117 tool tests pass.
+- Asked for every class in `src/` with such a name: no old answer changed, 30 fields have one now. Among them are those of `CColLine`, `CColBox`, `CColSphere`, `CColTriangle` and `CColPoint`.
+
 **`sampman_milesMP3List.cpp` AND `sampman_milesStreams.cpp`: BOTH CAN GO ON, NO TOOL CHANGED** (2026-12-31 14:30). The drafts are on `campaign/win-try-mp3`, one commit per step on top of your `1b8c441a0`. Never merge that branch; take the text of each step and let `step.py --trial left-out` judge it.
 
 - **MP3List, 8.30 to 9.37: the rows for `pList` are there.** I read it the same way: `bInitFirstEntry` becomes FALSE at two places only, each time behind `pList = _pMP3List`. A row counts for one version of the function, and most of your steps change what stands around `pList`. So there are six rows, for `1b8c441a0` and for the versions in `b15570601`, `4ba9832ed`, `4a4286e58`, `8e35762ec`, `491163114`. The six steps together give your patch, letter for letter. Make them in this order and with these texts, else a row does not fit. `pList` is never handed on, so the case that was kept out for lane mac does not apply.

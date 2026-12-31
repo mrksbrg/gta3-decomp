@@ -1223,7 +1223,7 @@ By the owner's decision of 30 December 2026, for every lane:
 - **Recipe S: a new line that declares an existing function** in the new header (`splits.py`). It has to say the same as the function itself. A type, a variable or a declaration that moves has to stand under the same `#if` conditions as before.
 - **Recipe A: a copy of what the function got as `const T &`** (`heldcopy.py`), if nothing that the function can reach writes to such an object while it is still read. Only for types whose copy is their numbers, such as `CVector` or `CRGBA`; `CMatrix` stays refused.
 - **`T const &` is `const T &`** for every check (`cppscan.const_first`).
-- **Recipe V: a field of another object as a value**, such as `node.pos.x` (`fields.py`, `classes.py`), if its type is certain.
+- **Recipe V: a field of another object as a value**, such as `node.pos.x` (`fields.py`, `classes.py`), if its type is certain. A parameter of a member function that has the name of the field doesn't count as a second one.
 - **Recipes V and R: a struct with an `#if` inside** (`taken.py`). Everything is asked once for each way to choose the lines. The recipe wants its three fields in one setting, not in all.
 - **A function in a split-off file that was written anew from its first to its last line** (`splits.py`, `was_known`), if its commits show that it had lines of the original since it came.
 
