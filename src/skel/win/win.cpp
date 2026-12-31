@@ -969,6 +969,15 @@ LoadGameAgain(void)
 }
 #endif
 
+static void
+StopPlayingForRestart(void)
+{
+	CPad::ResetCheats();
+	CPad::StopPadsShaking();
+	
+	DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1351,10 +1360,7 @@ WinMain(HINSTANCE instance,
 			break;
 #endif
 		
-		CPad::ResetCheats();
-		CPad::StopPadsShaking();
-		
-		DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+		StopPlayingForRestart();
 		
 #ifdef PS2_MENU
 		CGame::ShutDownForRestart();
