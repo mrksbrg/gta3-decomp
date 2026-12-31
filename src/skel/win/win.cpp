@@ -978,6 +978,14 @@ StopPlayingForRestart(void)
 	DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
 }
 
+static void
+TearDownWindow(void)
+{
+	DestroyWindow(PSGLOBAL(window));
+
+	RsEventHandler(rsTERMINATE, nil);
+}
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1076,9 +1084,7 @@ WinMain(HINSTANCE instance,
 	 */
 	if( rsEVENTERROR == RsEventHandler(rsRWINITIALIZE, PSGLOBAL(window)) )
 	{
-		DestroyWindow(PSGLOBAL(window));
-
-		RsEventHandler(rsTERMINATE, nil);
+		TearDownWindow();
 
 		return FALSE;
 	}
