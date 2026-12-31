@@ -108,7 +108,8 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if recipe == "S":  # splits.py has compared every line
         return [], "a split with other machine code", []
     problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False, away=bool(empty), followed=followed,
-                                        branches=recipe in own.ALSO and everybranch.FIELDS_SUFFICE or recipe == "E" and bool(said) and how == "logic.py")
+                                        branches=recipe in own.ALSO and everybranch.FIELDS_SUFFICE or recipe == "E" and bool(said) and how == "logic.py",
+                                        twins=recipe == "D" and bool(said) and how == "logic.py")
     jumps = []
     for f in files:
         jump = replayed.fewer_gotos(replayed.show(base, f) or "", replayed.clean(splits.text_of(f, tip)))

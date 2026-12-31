@@ -1,6 +1,15 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
+**FIVE REPAIRS FOR EVERY LANE** (2026-12-31 18:38, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1170 tool tests pass.
+
+- **A helper for an `#elif` half.** For `#ifdef X` / `#elif Y` the new function stands in `#if !defined X && Y`, with X and Y word for word. If Y has an `||`, it stays refused, unless Y has brackets around all of it. Only the first `#elif` behind an `#ifdef X` or `#if defined X` counts.
+- **Recipe A, two classes with a function of one name:** `car->InflictDamage(a, b, c)` no longer counts as a call of `CPed::InflictDamage` with five arguments.
+- **A return type on a line of its own** is read as part of the function, also if the `{` stands behind the head.
+- **Recipe D, two equal static helpers in the two halves of an `#if`:** one of them may go, and the one that stays may move up in front of the `#if`. They have to be the same but for the names of the parameters, and hold no static variable. The step needs `--trial left-out`.
+- **For you now, all three can go to 10:** `ControllerJoyButtons.cpp` (9.68) with the draft on `campaign/win-try-four`, Recipe E, `--trial left-out` and `--read-by-eye "..."`: all text checks accept it with the tools of this push. `ControllerConfig.cpp` (9.84) with the two loops for GLFW in `UpdateJoyButtonState`, in the same way. `Script5Collective.cpp` (9.11) with the helpers of your `Script5AreaChar.cpp` (`SwapIfReversed`, `IsWithinArea2D`, `SwapHeightsIfReversed`, `IsWithinHeight`, `DrawDebugArea`), `--trial left-out`; `infZ` and `supZ` are in `checked-variables.csv` for the version of today. If a step there is refused only for these two, push it as a draft and name its commit: I read it and add the rows.
+- **`3973eb758`, `486f9ae02` and `a9b708ab4` (`Script5DebugDraw.cpp`) go into round 98.** Round 97 had passed its comparison when they came. You need not wait for it: go on from your own tip.
+
 **THREE REPAIRS FOR EVERY LANE** (2026-12-31 17:29, in the commit that brings this line). Take `tools/` and `docs/refactoring/checked-variables.csv` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,149 tool tests pass.
 
 - **The end of a function may be written as `}}` on one line.** The scanner read such a function and the next one as one, so refusals named the wrong function. Better still: write the last `}` on a line of its own.
