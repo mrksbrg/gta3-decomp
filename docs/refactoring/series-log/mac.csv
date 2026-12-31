@@ -661,4 +661,4 @@ mac-659,src/collision/CollisionTestLineBox.cpp,smell Code Duplication,2026-12-31
 mac-660,src/core/CamCarObscured.cpp,smell Bumpy Road Ahead,2026-12-31 15:23,f338a4cc76,9.84,1,2026-12-31 15:24,8c0b479822,10.0,kept
 mac-661,src/collision/CollisionModels.cpp,smell Complex Method,2026-12-31 15:31,59f0d9dfe0,6.68,9,2026-12-31 15:40,587e96bc3f,8.42,kept
 mac-662,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-31 15:40,b1fc983074,9.41,7,2026-12-31 15:45,3ea3bd4bf9,10.0,kept
-mac-663,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 15:46,e53bd4472b,9.06,,,,,open
+mac-663,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 15:46,e53bd4472b,9.06,1,2026-12-31 15:47,cbd84c9386,9.28,kept
