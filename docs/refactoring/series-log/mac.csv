@@ -616,3 +616,4 @@ mac-614,src/skel/glfw/glfwGameStates.cpp,smell Overall Code Complexity,2026-12-3
 mac-615,src/skel/glfw/glfwVideoMode.cpp,smell Large Method,2026-12-31 07:29,34aebac546,9.28,0,2026-12-31 07:29,7d475dc399,9.28,undone
 mac-616,src/skel/glfw/glfwVideoMode.cpp,smell Large Method,2026-12-31 07:30,5d259398cd,9.28,1,2026-12-31 07:31,072b481af0,9.38,kept
 mac-617,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 07:41,4209809158,9.52,0,2026-12-31 07:42,e69219cb01,9.52,undone
+mac-618,src/renderer/ParticleMgr.cpp,smell Large Method,2026-12-31 07:42,c316f65638,8.9,,,,,open
