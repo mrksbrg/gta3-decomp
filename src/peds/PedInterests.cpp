@@ -204,12 +204,6 @@ ChatWithSeeingPed(CPed *ped)
 #endif
 
 static bool
-CanSolicitCar(CPed *ped, CVehicle *veh)
-{
-	return (ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil);
-}
-
-static bool
 SolicitNearCar(CPed *ped)
 {
 	CVector pos = ped->GetPosition();
@@ -223,7 +217,7 @@ SolicitNearCar(CPed *ped)
 		if (!veh->IsVehicleNormal() || !veh->IsCar())
 			continue;
 
-		if (CanSolicitCar(ped, veh)) {
+		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
 			ped->SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
 			ped->Say(SOUND_PED_SOLICIT);
 			return true;
