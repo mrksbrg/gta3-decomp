@@ -420,14 +420,20 @@ ChooseTurnAtCorner(CPed *ped, const CVector &corner, int typeOfRightTurns, int t
 }
 
 static void
+TurnToLeftWay(CPed *ped)
+{
+	ped->m_walkAroundType -= 2;
+	if (ped->m_walkAroundType < 0)
+		ped->m_walkAroundType = 7;
+	else
+		ped->m_walkAroundType += 1;
+}
+
+static void
 TurnAroundAtObject(CPed *ped)
 {
 	if (ped->m_walkAroundType % 2 == 0) {
-		ped->m_walkAroundType -= 2;
-		if (ped->m_walkAroundType < 0)
-			ped->m_walkAroundType = 7;
-		else
-			ped->m_walkAroundType += 1;
+		TurnToLeftWay(ped);
 	} else {
 		ped->m_walkAroundType += 2;
 		if (ped->m_walkAroundType > 7)
