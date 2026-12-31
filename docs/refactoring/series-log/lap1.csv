@@ -412,3 +412,4 @@ lap1-406,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 1
 lap1-407,src/core/mainSplash.cpp,smell String Heavy Function Arguments,2026-12-31 12:46,6d19cb7093,9.68,0,2026-12-31 12:57,84bc495b38,9.68,undone,
 lap1-408,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-31 13:01,2ed9a31da2,9.38,0,2026-12-31 13:01,17b4b3e024,9.38,undone,
 lap1-409,src/peds/PedInterests.cpp,smell Overall Code Complexity,2026-12-31 13:01,0f24561131,7.95,11,2026-12-31 13:09,a61b4a1446,9.68,kept,
+lap1-410,src/peds/PedWalkAround.cpp,function FindWayAroundObject,2026-12-31 13:09,bf0eb21999,9.28,,,,,open,
