@@ -384,3 +384,4 @@ src/skel/glfw/glfwCommandLine.cpp,src/skel/glfw/glfw.cpp,d2fed0082f
 src/skel/glfw/glfwCommandLine.h,src/skel/glfw/glfw.cpp,d2fed0082f
 src/skel/glfw/glfwVideoMode.cpp,src/skel/glfw/glfw.cpp,113b8837ef
 src/skel/glfw/glfwVideoMode.h,src/skel/glfw/glfw.cpp,113b8837ef
+src/collision/CollisionSphereTriangle.cpp,src/collision/CollisionSphere.cpp,7660381b18
