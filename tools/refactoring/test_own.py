@@ -88,14 +88,17 @@ class Own(unittest.TestCase):
             self.assertNotEqual([], asked(r, old, wrong, everybranch.check, [FILE], "HEAD", None, r)[0])
 
     def test_unseen(self):
-        """A function inside a class or a namespace stands indented: the checks do not find it, so its step is refused."""
+        """A function inside a class or a namespace is found if it stands one tab in for each of them. In another
+        layout the checks do not find it, so its step is refused."""
         old, new = "void\nDraw(void)\n{\n\tone();\n\ttwo();\n}\n", "void\nDraw(void)\n{\n\tboth();\n}\n"
         inside = lambda t: "namespace n\n{\n\tclass C\n\t{\n\t\t" + t.replace("\n", "\n\t\t") + "\n\t};\n}\n"
+        tabs, inside_ = inside, lambda t: inside(t).replace("\t", "  ")
         for r in "DSAM":
             self.assertIsNone(step.unseen(r, [(old, new)]))
-            self.assertIn("see none that changed", step.unseen(r, [(inside(old), inside(new))]))
-            self.assertIsNone(step.unseen(r, [(inside(old), inside(new)), (old, new)]))
-        self.assertIsNone(step.unseen("N", [(inside(old), inside(new))]))
+            self.assertIsNone(step.unseen(r, [(tabs(old), tabs(new))]))
+            self.assertIn("see none that changed", step.unseen(r, [(inside_(old), inside_(new))]))
+            self.assertIsNone(step.unseen(r, [(inside_(old), inside_(new)), (old, new)]))
+        self.assertIsNone(step.unseen("N", [(inside_(old), inside_(new))]))
 
     def test_judge(self):
         with mock.patch("leftout.of", lambda *a: []), mock.patch("unplayed.of", lambda *a: []), mock.patch("unused.of", lambda *a: []):
