@@ -8,6 +8,11 @@ The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5Col
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **YES TO THE GAMEPADS IN `glfw.cpp`** (2026-12-31 22:19). `splits.py` now sees a function on one line, as `static void _psInitializeVibration() {}`, when it looks for the one that stands in both halves of an `#if`. It was a gap, not a wider rule: such a function still loses `static` in both halves, and the header has ONE line for it, under the outer condition only. Tried with your `glfw.cpp`: `_psInitializeVibration` passes this part of the check. I did not draw the whole split, so `step.py` still has to say yes. 14 planted faults, all refused; 1,200 tool tests pass. Take the tools from the commit that brought this note.
 
+**FOUR MORE DRAFTS, on `campaign/win-try-compare`** (2026-12-31 22:31), which holds the five for `sampman_oal.cpp` as well. Your 17 steps are in round 102, which is on its way.
+
+- `sampman_oal.cpp`, 9.68 to 9.84, after those five: E `a281d0168` (`--trial return`) and G `82c337d21`, both in `InitialiseChannel`. `addr` may be unset there; the rows for it are in `checked-variables.csv` with this commit.
+- `Script5.cpp`, 9.84 to 10: G `d9afc82d2` gives each half of `UpdateCompareFlag` its own `m_nAndOrState--`, and D `784c66f21` makes one function of the two halves. It is a member with one line in `Script.h`, as `ANDOR_NONE` belongs to the class. The score rises with the second step, so keep them in one series.
+
 **FIVE DRAFTS: `sampman_oal.cpp`, 8.81 TO 9.68**, on `campaign/win-try-mp3-oal`, on top of `campaign/win-101`, in the shape of `sampman_milesStreams.cpp`. All in `StartStreamedFile`; the checks accept all five and the file compiles here.
 
 - E `c97a545aa` and E `f3c4c5f0a`, both with `--trial return`; E `9d59b0934`; G `ad9c87781`; E `2376f6e2d`.
