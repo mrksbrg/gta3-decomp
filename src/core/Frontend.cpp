@@ -1223,6 +1223,15 @@ FindNameOfControls(CMenuManager *menuManager, const RowsOfPage &page, wchar *&le
 }
 
 static void
+MarkCurrentRow(CMenuManager *menuManager, const RowsOfPage &page, float nextItemY, float bitAboveNextItemY)
+{
+#ifdef PS2_SAVE_DIALOG
+	if (!menuManager->m_bRenderGameInMenu)
+#endif
+		DrawBarBehindRow(menuManager, page, nextItemY, bitAboveNextItemY);
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1266,10 +1275,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 	FindRowUnderMouse(menuManager, page, nextYToCheck, foundTheHoveringItem);
 
 	// Green bar behind selected option
-#ifdef PS2_SAVE_DIALOG
-	if (!menuManager->m_bRenderGameInMenu)
-#endif
-		DrawBarBehindRow(menuManager, page, nextItemY, bitAboveNextItemY);
+	MarkCurrentRow(menuManager, page, nextItemY, bitAboveNextItemY);
 
 	CFont::SetColor(CRGBA(0, 0, 0, menuManager->FadeIn(90)));
 
