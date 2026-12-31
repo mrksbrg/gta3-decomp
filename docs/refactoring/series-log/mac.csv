@@ -696,3 +696,4 @@ mac-694,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:12,ec0d
 mac-695,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:15,8f03c4cb4d,9.84,0,2026-12-31 20:15,d53c58b6a2,9.84,undone
 mac-696,src/control/Script5Collective.cpp,smell Complex Method,2026-12-31 20:15,9dcb0fbe70,9.11,10,2026-12-31 20:20,ac05ecd384,9.68,kept
 mac-697,src/extras/custompipes_gl.cpp,smell Complex Method,2026-12-31 20:23,bd13430292,9.84,1,2026-12-31 20:24,582ce81f3f,10.0,kept
+mac-698,src/weapons/ProjectileAdd.cpp,smell Complex Method,2026-12-31 20:24,d0ca53d3f1,9.57,,,,,open
