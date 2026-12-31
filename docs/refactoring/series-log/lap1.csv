@@ -437,4 +437,4 @@ lap1-431,src/core/templates.h,function CPool::New,2026-12-31 17:31,663c15c724,9.
 lap1-432,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-31 18:09,e1a86cf60b,9.41,0,2026-12-31 18:15,d6e7000392,9.41,undone,
 lap1-433,src/peds/PedTypeLoad.cpp,function CPedType::LoadPedData,2026-12-31 18:16,5b85e3c90d,9.51,0,2026-12-31 18:16,f3c0ef9898,9.51,undone,
 lap1-434,src/peds/PedTypeLoad.cpp,function CPedType::LoadPedData,2026-12-31 18:24,dc4869acdf,9.51,0,2026-12-31 18:25,5a75e16a43,9.51,undone,
-lap1-435,src/peds/PedWalkAround.cpp,function LocalPosForWalkAround,2026-12-31 18:31,7cb1a36b43,9.66,,,,,open,
+lap1-435,src/peds/PedWalkAround.cpp,function LocalPosForWalkAround,2026-12-31 18:31,7cb1a36b43,9.66,0,2026-12-31 18:31,392a2ef5db,9.66,undone,
