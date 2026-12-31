@@ -958,6 +958,16 @@ ResetSamples(tSample *samples)
 	}
 }
 
+static bool
+OpenStreamToMeasure(int32 i)
+{
+	return
+#ifdef PS2_AUDIO_PATHS
+		aStream[0]->Open(PS2StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000) || 
+#endif
+		aStream[0]->Open(StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000);
+}
+
 static void
 FindStreamLengths(void)
 {
@@ -974,11 +984,7 @@ FindStreamLengths(void)
 
 		for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
 		{	
-			if(aStream[0] && (
-#ifdef PS2_AUDIO_PATHS
-				aStream[0]->Open(PS2StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000) || 
-#endif
-				aStream[0]->Open(StreamedNameTable[i], IsThisTrackAt16KHz(i) ? 16000 : 32000)))
+			if(aStream[0] && OpenStreamToMeasure(i))
 			{
 				uint32 tatalms = aStream[0]->GetLengthMS();
 				aStream[0]->Close();
