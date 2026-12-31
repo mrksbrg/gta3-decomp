@@ -531,6 +531,24 @@ namespace mINI
 			}
 		}
 
+		void findNewKeys(T_LineData& linesToAdd, INIMap<std::string> const& collection, INIMap<std::string> const& collectionOriginal)
+		{
+			for (auto const& it : collection)
+			{
+				auto key = it.first;
+				if (collectionOriginal.has(key))
+				{
+					continue;
+				}
+				auto value = it.second;
+				INIStringUtil::replace(key, "=", "\\=");
+				INIStringUtil::trim(value);
+				linesToAdd.emplace_back(
+					key + ((prettyPrint) ? " = " : "=") + value
+				);
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -630,20 +648,7 @@ namespace mINI
 					{
 						auto const& collection = data[sectionCurrent];
 						auto const& collectionOriginal = original[sectionCurrent];
-						for (auto const& it : collection)
-						{
-							auto key = it.first;
-							if (collectionOriginal.has(key))
-							{
-								continue;
-							}
-							auto value = it.second;
-							INIStringUtil::replace(key, "=", "\\=");
-							INIStringUtil::trim(value);
-							linesToAdd.emplace_back(
-								key + ((prettyPrint) ? " = " : "=") + value
-							);
-						}
+						findNewKeys(linesToAdd, collection, collectionOriginal);
 					}
 					if (!linesToAdd.empty())
 					{
