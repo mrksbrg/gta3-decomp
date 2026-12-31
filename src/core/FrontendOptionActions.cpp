@@ -498,6 +498,36 @@ ChooseLanguage(CMenuManager *menu, int option)
 }
 
 bool
+CMenuManager::ShowPageOfOption(int option)
+{
+	switch (option) {
+		case MENUACTION_KEYBOARDCTRLS:
+			ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
+			m_nSelectedListRow = 0;
+			m_nCurrExLayer = HOVEROPTION_LIST;
+			break;
+		case MENUACTION_DONTCANCEL:
+			ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
+				GetPreviousPageOption(), true, true);
+			break;
+		case MENUACTION_PLAYERSETUP:
+			CPlayerSkin::BeginFrontendSkinEdit();
+			ChangeScreen(MENUPAGE_SKIN_SELECT, 0, true, true);
+			m_nCurrExLayer = HOVEROPTION_LIST;
+			m_bSkinsEnumerated = false;
+			break;
+		case MENUACTION_LOADRADIO:
+			ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
+			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
+			OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
+			break;
+		default:
+			return ChooseLanguage(this, option);
+	}
+	return false;
+}
+
+bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
 	for (const tMapOption &map : aMapOptions)
@@ -531,37 +561,17 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 		}
 		case MENUACTION_MEMCARDSAVECONFIRM:
 			return true;
-		case MENUACTION_KEYBOARDCTRLS:
-			ChangeScreen(MENUPAGE_KEYBOARD_CONTROLS, 0, true, true);
-			m_nSelectedListRow = 0;
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			break;
 		case MENUACTION_RESUME:
 			goBack = true;
-			break;
-		case MENUACTION_DONTCANCEL:
-			ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
-				GetPreviousPageOption(), true, true);
 			break;
 		case MENUACTION_SPEAKERCONF:
 			assumeIncrease = true;
 			break;
-		case MENUACTION_PLAYERSETUP:
-			CPlayerSkin::BeginFrontendSkinEdit();
-			ChangeScreen(MENUPAGE_SKIN_SELECT, 0, true, true);
-			m_nCurrExLayer = HOVEROPTION_LIST;
-			m_bSkinsEnumerated = false;
-			break;
 		case MENUACTION_CTRLMETHOD:
 			assumeIncrease = true;
 			break;
-		case MENUACTION_LOADRADIO:
-			ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
-			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-			OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
-			break;
 		default:
-			return ChooseLanguage(this, option);
+			return ShowPageOfOption(option);
 	}
 	return false;
 }
