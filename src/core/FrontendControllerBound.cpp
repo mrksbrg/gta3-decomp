@@ -214,12 +214,13 @@ CanBeChanged(int controllerAction)
 static int
 FindActionOfRow(int8 column, int optionIdx, int controllerAction)
 {
+	int action = controllerAction;
 	if (column == CONTSETUP_PED_COLUMN) {
-		controllerAction = FindActionOnFoot(optionIdx, controllerAction);
+		action = FindActionOnFoot(optionIdx, controllerAction);
 	} else if (column == CONTSETUP_VEHICLE_COLUMN) {
-		controllerAction = FindActionInVehicle({ optionIdx, controllerAction });
+		action = FindActionInVehicle({ optionIdx, controllerAction });
 	}
-	return controllerAction;
+	return action;
 }
 
 struct tPlaceOfBinding
