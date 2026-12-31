@@ -199,6 +199,33 @@ FindSpheresInBox(const SpheresInOtherSpace &spheres, int *aSphereIndicesA, int &
 		if(CCollision::TestSphereBox(spheres.aSpheresA[i], spheres.modelB->boundingBox))
 			aSphereIndicesA[numSpheresA++] = i;
 }
+
+struct SpheresAndVolumes
+{
+	CColSphere *aSpheresA;
+	int *aSphereIndicesA;
+	int numSpheresA;
+	int *aSphereIndicesB;
+	int numSpheresB;
+	int *aBoxIndicesB;
+	int numBoxesB;
+	int *aTriangleIndicesB;
+	int numTrianglesB;
+};
+
+static int
+CollideSpheres(CColModel &modelB, const SpheresAndVolumes &vols, CColPoint *spherepoints)
+{
+	int i;
+	int numCollisions = 0;
+	for(i = 0; i < vols.numSpheresA; i++){
+		bool hasCollided = CollideSphereWithVolumes(i, modelB, { vols.aSpheresA, vols.aSphereIndicesA, vols.aSphereIndicesB, vols.numSpheresB, vols.aBoxIndicesB, vols.numBoxesB, vols.aTriangleIndicesB, vols.numTrianglesB, spherepoints, numCollisions });
+
+		if(hasCollided)
+			numCollisions++;
+	}
+	return numCollisions;
+}
 #endif
 
 static bool
@@ -758,13 +785,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// We now have the collision volumes in A and B that are worth processing.
 
 	// Process A's spheres against B's collision volumes
-	int numCollisions = 0;
-	for(i = 0; i < numSpheresA; i++){
-		bool hasCollided = CollideSphereWithVolumes(i, modelB, { aSpheresA, aSphereIndicesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions });
-
-		if(hasCollided)
-			numCollisions++;
-	}
+	int numCollisions = CollideSpheres(modelB, { aSpheresA, aSphereIndicesA, numSpheresA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB }, spherepoints);
 	MovePointsToWorld(matrixB, spherepoints, numCollisions);
 
 	// And the same thing for the lines in A
