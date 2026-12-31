@@ -196,32 +196,7 @@ int16 CPad::GetHandBrake(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		{
-			return NewState.RightShoulder1;
-
-			break;
-		}
-
-		case 2:
-		{
-			return NewState.Triangle;
-
-			break;
-		}
-
-		case 3:
-		{
-			return NewState.LeftShoulder1;
-
-			break;
-		}
-	}
-
-	return 0;
+	return PickByMode(CURMODE, { NewState.RightShoulder1, NewState.RightShoulder1, NewState.Triangle, NewState.LeftShoulder1 });
 }
 
 static int16
