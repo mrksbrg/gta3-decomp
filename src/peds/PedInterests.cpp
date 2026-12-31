@@ -356,14 +356,6 @@ HasNoEyeForSexyPeds(CPed *ped)
 		;
 }
 
-static void
-LookAtSexyPed(CPed *ped, CPed *nearPed)
-{
-	ped->SetLookFlag(nearPed, true);
-	ped->m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
-	ped->Say(SOUND_PED_CHAT_SEXY);
-}
-
 void
 CPed::LookForSexyPeds(void)
 {
@@ -380,7 +372,9 @@ CPed::LookForSexyPeds(void)
 		CPed *nearPed = m_nearPeds[i];
 		if (IsSexierFemale(this, nearPed)) {
 
-			LookAtSexyPed(this, nearPed);
+			SetLookFlag(nearPed, true);
+			m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
+			Say(SOUND_PED_CHAT_SEXY);
 			return;
 		}
 	}
