@@ -141,6 +141,12 @@ IsPlayerInFlyingCar(void)
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsDodoStickPulled(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.LeftStickY == 128 || self->m_aSimCheckers[SIM_Y1][type]; // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -166,7 +172,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 	{
 		if (isDodo == true)
 		{
-			if (state.LeftStickY == 128 || m_aSimCheckers[SIM_Y1][type]) // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+			if (IsDodoStickPulled(this, state, type))
 			{
 				state.LeftStickY = 0;
 				m_aSimCheckers[SIM_Y2][type] = true;
