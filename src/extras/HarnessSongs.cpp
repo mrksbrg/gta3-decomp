@@ -108,13 +108,13 @@ MakeSongList(const int32 *files)
 	snprintf(_mp3DirectoryPath, sizeof(_mp3DirectoryPath), "%s\\", CHarness::GetUserFilesFolder());
 }
 
+// not where the song stands: a thread of its own moves it there, sooner or later
 static void
 HashSongPlayer(void)
 {
 	gOpHash.I32(_CurMP3Index);
 	gOpHash.I32(_CurMP3Pos);
 	gOpHash.I32(_bIsMp3Active);
-	gOpHash.I32(SampleManager.GetStreamedFilePosition(0) / 1000); // the sound goes on by the clock on the wall, so whole seconds
 }
 
 static void
