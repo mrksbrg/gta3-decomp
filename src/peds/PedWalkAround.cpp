@@ -297,28 +297,36 @@ struct WayAtObject
 };
 
 static bool
+HeadPastBackSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (way.goingToEnterCar) {
+		if (way.goingToEnterCarAndItsVan && IsBackDoor(ped->m_vehDoor))
+			return true;
+		HeadPastBackToDoor(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.entityOnBottomLeftOfObj, way.entityOnBottomRightOfObj }, localPosToHead);
+	} else {
+		if (ped->m_walkAroundType != 1 && ped->m_walkAroundType != 4
+			&& (ped->m_walkAroundType || CGeneral::LimitRadianAngle(ped->m_fRotationDest - way.angleToFaceObjCenter) <= 0.0f)) {
+
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(way.dirToSet - HALFPI);
+			localPosToHead.x = way.adjustedColMax.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMin.y;
+		} else {
+			ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + way.dirToSet);
+			localPosToHead.x = way.adjustedColMin.x;
+			localPosToHead.z = 0.0f;
+			localPosToHead.y = way.adjustedColMin.y;
+		}
+	}
+	return false;
+}
+
+static bool
 HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 {
 	if (Abs(way.angleDiffBtwObjCenterAndForward) < way.objTopRightHeading) {
-		if (way.goingToEnterCar) {
-			if (way.goingToEnterCarAndItsVan && IsBackDoor(ped->m_vehDoor))
-				return true;
-			HeadPastBackToDoor(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.entityOnBottomLeftOfObj, way.entityOnBottomRightOfObj }, localPosToHead);
-		} else {
-			if (ped->m_walkAroundType != 1 && ped->m_walkAroundType != 4
-				&& (ped->m_walkAroundType || CGeneral::LimitRadianAngle(ped->m_fRotationDest - way.angleToFaceObjCenter) <= 0.0f)) {
-
-				ped->m_fRotationDest = CGeneral::LimitRadianAngle(way.dirToSet - HALFPI);
-				localPosToHead.x = way.adjustedColMax.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = way.adjustedColMin.y;
-			} else {
-				ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + way.dirToSet);
-				localPosToHead.x = way.adjustedColMin.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = way.adjustedColMin.y;
-			}
-		}
+		if (HeadPastBackSide(ped, way, localPosToHead))
+			return true;
 	} else {
 		if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
 			if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
