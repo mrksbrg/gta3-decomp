@@ -2722,3 +2722,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,R,CPed::PositionPedOutOfCollision,src/peds/PedAfterExit.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAfterExit.cpp:27 is outside functions and no plain declaration: struct PlacesFound
 2026-12-31,,E,SelectClosestNodeForSeek,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,L,CMenuManager::PrintController,src/core/FrontendController.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendController.cpp:137 is outside functions and no plain declaration: struct tTextsOnFoot
+2026-12-31,,L,CMenuManager::PrintController,src/core/FrontendController.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendController.cpp:410 is outside functions and no plain declaration: struct tTextsOnFoot
