@@ -1,3 +1,96 @@
+**`WorldLineOfSightClearSectors.cpp`, 9.53 TO 10.00 IN FOUR STEPS THAT NEED NO `list + 1`** (2026-12-31 14:32). This replaces my two steps of 14:24; thank you for trying them. They need no change of `logic.py`. The score falls first, so open a series.
+
+1. Recipe E for `AreBuildingsClear`: `AreListsClear` with both lists. E allows three results, so `outputs.py` is content.
+2. Recipe D for `AreVehiclesClear`: it calls the function that is there now. "The calls differ in one value" is asked of new functions only.
+3. Recipe D for `CWorld::GetIsLineOfSightSectorClear`: the peds do the same.
+4. Recipe E for the same function: `AreObjectsAndDummiesClear`, word for word your step 1 of mac-651.
+
+Asked here for each of the four: `logic.py` finds it the same, `outputs.py` and `fromwindows.py` have nothing against it. Scores: 8.95, 8.95, 9.09, 10.00. Not asked: `step.py` as a whole. What is new after step 3:
+
+```cpp
+static bool
+AreListsClear(CPtrList &list, CPtrList &overlapping, const CColLine &line, bool ignoreSeeThrough)
+{
+	if(!CWorld::GetIsLineOfSightSectorListClear(list, line, ignoreSeeThrough))
+		return false;
+	if(!CWorld::GetIsLineOfSightSectorListClear(overlapping, line, ignoreSeeThrough))
+		return false;
+	return true;
+}
+
+static bool
+AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	return AreListsClear(sector.m_lists[ENTITYLIST_BUILDINGS], sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, ignoreSeeThrough);
+}
+
+static bool
+AreVehiclesClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	return AreListsClear(sector.m_lists[ENTITYLIST_VEHICLES], sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, ignoreSeeThrough);
+}
+
+	if(checks.checkPeds && !AreListsClear(sector.m_lists[ENTITYLIST_PEDS], sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
+		return false;
+```
+
+**`WorldLineOfSightClearSectors.cpp`, 9.53 TO 10.00, FOR YOU, NO CHANGE OF A TOOL NEEDED** (2026-12-31 14:24). `outputs.py` stays as it is. Hand over the sector and the number of the list instead of two lists: then only one thing goes in by reference, and the calls differ in one value.
+
+1. Recipe E for `CWorld::GetIsLineOfSightSectorClear`: its end, objects and dummies, in `AreObjectsAndDummiesClear`.
+2. Recipe D: `AreListsClear` for the buildings, the vehicles and the block of the peds. `AreBuildingsClear` and `AreVehiclesClear` go. In `World.h` each `..._OVERLAP` stands right behind its own list, so `list + 1` is the same one.
+
+The file after both steps (scored here: 10.00; no other check was run yet, since games are playing, so let `step.py` judge each step; if it refuses one, write the message and leave it):
+
+```cpp
+// The list of a kind of entities and the one behind it, of those that overlap from other sectors
+static bool
+AreListsClear(CSector &sector, int list, const CColLine &line, bool ignoreSeeThrough)
+{
+	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[list], line, ignoreSeeThrough))
+		return false;
+	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[list + 1], line, ignoreSeeThrough))
+		return false;
+	return true;
+}
+
+static bool
+AreObjectsAndDummiesClear(CSector &sector, const CColLine &line, const CSightChecks &checks)
+{
+	if(checks.checkObjects) {
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, checks.ignoreSeeThrough,
+		                                    checks.ignoreSomeObjects))
+			return false;
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, checks.ignoreSeeThrough,
+		                                    checks.ignoreSomeObjects))
+			return false;
+	}
+
+	return AreDummiesClear(checks.checkDummies, checks.ignoreSeeThrough, line, sector);
+}
+
+bool
+CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, const CSightChecks &checks)
+{
+	if(checks.checkBuildings && !AreListsClear(sector, ENTITYLIST_BUILDINGS, line, checks.ignoreSeeThrough))
+		return false;
+
+	if(checks.checkVehicles && !AreListsClear(sector, ENTITYLIST_VEHICLES, line, checks.ignoreSeeThrough))
+		return false;
+
+	if(checks.checkPeds && !AreListsClear(sector, ENTITYLIST_PEDS, line, checks.ignoreSeeThrough))
+		return false;
+
+	return AreObjectsAndDummiesClear(sector, line, checks);
+}
+```
+
+**`SpecialFXLights.cpp`: MY NOTE OF 14:01 WAS WRONG, LEAVE THE FOUR DRAFTS** (2026-12-31 14:23). `fromwindows.py` is right to refuse the first one, and a round on Windows would refuse it too. I had asked only `logic.py`, not this check.
+
+- **Why:** a row with `helpers` covers a new function that gets the variable by reference. `{ r, g, b, a }` copies the values. `unset.py` keeps that case out on purpose, whatever the rows say. Leaving it out of `handed_on()` would widen a rule, so it goes on the list of questions for the owner.
+- **By reference** (`const int &r, const int &g, const int &b, int a`) the check has nothing against it, but the function then has six arguments and the file goes from 9.13 to 8.94. So don't.
+- **What stays:** your four steps up to `3bab1b57c` are in round 92. The rows stay too: `522ca97aa` needs them, and with them the compiled check on Windows accepts it.
+- Keep the drafts on `campaign/mac-try-323` and go on with other files.
+
 **`SpecialFXLights.cpp`, `r`, `g`, `b` IN `AddBrightLight`: THE ROWS ARE THERE** (2026-12-31 14:01), for the text of `522ca97aa`, in `checked-variables.csv`. No tool changed. Make your four drafts of `campaign/mac-try-323` into real steps.
 
 - **Why they hold:** all twelve kinds of light set the three. With the game's own files no other kind can be registered: the traffic lights give one of three, and `FrontLights` and `RearLights` are 0 to 3 in all 57 rows of `handling.cfg`.
