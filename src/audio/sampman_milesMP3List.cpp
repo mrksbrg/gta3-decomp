@@ -30,11 +30,43 @@ extern bool8 _bIsMp3Active;
 extern HDIGDRIVER DIG;
 
 static bool8
+ReadPathOfLink(IShellLink *psl, IPersistFile *ppf, char const *path, char *out)
+{
+	WIN32_FIND_DATA fd;
+	char filepath[MAX_PATH];
+	WCHAR wpath[MAX_PATH];
+	
+	MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
+	
+	if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
+	{
+		/* Resolve the link */
+		if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
+		{
+			strcpy(filepath, path);
+			
+			if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
+			{
+				OutputDebugString(fd.cFileName);
+				
+				strcpy(out, filepath);
+				// FIX: Release the objects. Taken from SA.
+#ifdef FIX_BUGS
+				ppf->Release();
+				psl->Release();
+#endif
+				return TRUE;
+			}
+		}
+	}
+	
+	return FALSE;
+}
+
+static bool8
 _ResolveLink(char const *path, char *out)
 {
 	IShellLink* psl;
-	WIN32_FIND_DATA fd;
-	char filepath[MAX_PATH];
 	
 	CoInitialize(NULL);
 									   
@@ -44,31 +76,8 @@ _ResolveLink(char const *path, char *out)
 
 		if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (LPVOID*)&ppf)))
 		{
-			WCHAR wpath[MAX_PATH];
-			
-			MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
-			
-			if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
-			{
-				/* Resolve the link */
-				if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
-				{
-					strcpy(filepath, path);
-					
-					if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
-					{
-						OutputDebugString(fd.cFileName);
-						
-						strcpy(out, filepath);
-						// FIX: Release the objects. Taken from SA.
-#ifdef FIX_BUGS
-						ppf->Release();
-						psl->Release();
-#endif
-						return TRUE;
-					}
-				}
-			}
+			if (ReadPathOfLink(psl, ppf, path, out))
+				return TRUE;
 			
 			ppf->Release();
 		}
@@ -287,6 +296,15 @@ StartSearch(char *path, HANDLE &hFind, WIN32_FIND_DATA &fd)
 }
 
 static void
+StopSearch(HANDLE hFind, FILE *f)
+{
+	FindClose(hFind);
+	
+	if ( f )
+		fclose(f);
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -331,10 +349,7 @@ _FindMP3s(void)
 		
 		if ( _pMP3List == NULL )
 		{
-			FindClose(hFind);
-			
-			if ( f )
-				fclose(f);
+			StopSearch(hFind, f);
 			
 			return;
 		}
@@ -356,11 +371,8 @@ _FindMP3s(void)
 		bInitFirstEntry = TRUE;
 	}
 	
-	while ( TRUE )
+	while ( FindNextFile(hFind, &fd) )
 	{
-		if ( !FindNextFile(hFind, &fd) )
-			break;
-		
 		if ( bInitFirstEntry )
 		{
 			strcpy(filepath, _mp3DirectoryPath);

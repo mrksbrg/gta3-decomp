@@ -176,37 +176,15 @@ ReadUpAndDownPressed(CMenuManager *menu)
 static void
 ReadLeftShoulder(CMenuManager *menu)
 {
-	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() )
-	{
-		switch ( menu->m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				menu->ProcessDPadLeftJustDown();
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-			case PAGESTATE_SELECTED:
-				break;
-		}
-	}
+	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() && menu->m_pageState == PAGESTATE_NORMAL )
+		menu->ProcessDPadLeftJustDown();
 }
 
 static void
 ReadRightShoulder(CMenuManager *menu)
 {
-	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() )
-	{
-		switch ( menu->m_pageState )
-		{
-			case PAGESTATE_NORMAL:
-				menu->ProcessDPadRightJustDown();
-				break;
-
-			case PAGESTATE_HIGHLIGHTED:
-			case PAGESTATE_SELECTED:
-				break;
-		}
-	}
+	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() && menu->m_pageState == PAGESTATE_NORMAL )
+		menu->ProcessDPadRightJustDown();
 }
 
 static bool
