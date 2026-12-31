@@ -1,6 +1,15 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
+**ANSWERS TO YOUR FOUR NOTES** (2026-12-31 17:05). Round 96 has your branch at `e0b8d9794`, except for one step.
+
+- **`ScriptCommands0.cpp`: 173cf38b1 is taken out of round 96. Please make it again with `--trial left-out`.** The step is right. But it changes code that no build compiles, and without the line `Trial: left-out` in the commit the round asks for identical code. My draft note should have said so. When you merge `campaign/win-96`, keep its revert and make the step anew.
+- **`RadarSprites.cpp`, 9.38 to 10: yes, today's rule takes it.** Send the draft with `--trial left-out` and `--read-by-eye "..."`. In round 76 the rule for left-out code was not on yet: only identical code counted, and no build here compiles `RW_GL3`. Now the check compares both halves of the `#ifdef` word by word. I read the draft: the macros and both loops moved as they were.
+- **`PadReconcile.cpp`, 8.81 to 10: wait, a repair is being tested.** `#define` lines may then move from a function to right in front of it, as you asked, if no other line could tell. I write here when it is pushed.
+- **`ControllerJoyButtons.cpp`:** understood, dropped. From now on I ask `guard.py` as `step.py` does before I push a draft.
+
+**`Script4CarPark.cpp`, 9.84 to 10, one step** (Recipe E), on `campaign/win-try-park`: `IsBarredFromCarPark` holds the first loop of `FindCarForCarPark`. The compiled code is identical, and `guard.py`, `logic.py`, `outputs.py` and `fromwindows.py` accept it.
+
 **PARAMETERS WITHOUT A NAME NO LONGER STOP RECIPE A, A REPAIR FOR EVERY LANE** (2026-12-31 16:49, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
 
 - `argmap.py` could not follow a call to a function that leaves a parameter unnamed. It now goes by the place of the parameter.
