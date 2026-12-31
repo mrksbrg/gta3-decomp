@@ -50,31 +50,40 @@ CPed::GetLocalDirection(const CVector2D &posOffset)
 }
 
 #ifdef NEW_WALK_AROUND_ALGORITHM
+// The way around an object that a ped has chosen
+struct WayAroundObject
+{
+	CVector2D colMin;
+	CVector2D colMax;
+	uint32 enterDoorNode;
+	bool itsVan;
+};
+
 CVector
-LocalPosForWalkAround(CVector2D colMin, CVector2D colMax, int walkAround, uint32 enterDoorNode, bool itsVan) {
+LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 	switch (walkAround) {
 		case 0:
-			if (enterDoorNode == CAR_DOOR_LF) 
-				return CVector(colMin.x, colMax.y - 1.0f, 0.0f);
+			if (way.enterDoorNode == CAR_DOOR_LF) 
+				return CVector(way.colMin.x, way.colMax.y - 1.0f, 0.0f);
 		case 1:
-			return CVector(colMin.x, colMax.y, 0.0f);
+			return CVector(way.colMin.x, way.colMax.y, 0.0f);
 		case 2:
 		case 3:
-			if (walkAround == 3 && enterDoorNode == CAR_DOOR_RF)
-				return CVector(colMax.x, colMax.y - 1.0f, 0.0f);
+			if (walkAround == 3 && way.enterDoorNode == CAR_DOOR_RF)
+				return CVector(way.colMax.x, way.colMax.y - 1.0f, 0.0f);
 
-			return CVector(colMax.x, colMax.y, 0.0f);
+			return CVector(way.colMax.x, way.colMax.y, 0.0f);
 		case 4:
-			if (enterDoorNode == CAR_DOOR_RR && !itsVan)
-				return CVector(colMax.x, colMin.y + 1.0f, 0.0f);
+			if (way.enterDoorNode == CAR_DOOR_RR && !way.itsVan)
+				return CVector(way.colMax.x, way.colMin.y + 1.0f, 0.0f);
 		case 5:
-			return CVector(colMax.x, colMin.y, 0.0f);
+			return CVector(way.colMax.x, way.colMin.y, 0.0f);
 		case 6:
 		case 7:
-			if (walkAround == 7 && enterDoorNode == CAR_DOOR_LR && !itsVan)
-				return CVector(colMin.x, colMin.y + 1.0f, 0.0f);
+			if (walkAround == 7 && way.enterDoorNode == CAR_DOOR_LR && !way.itsVan)
+				return CVector(way.colMin.x, way.colMin.y + 1.0f, 0.0f);
 
-			return CVector(colMin.x, colMin.y, 0.0f);
+			return CVector(way.colMin.x, way.colMin.y, 0.0f);
 		default:
 			return CVector(0.0f, 0.0f, 0.0f);
 	}
@@ -796,13 +805,13 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	int nextWalkAround = m_walkAroundType;
 	FindNextWayAround(this, nextWalkAround);
 
-	CVector nextPosToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, nextWalkAround, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan);
+	CVector nextPosToHead = objMat * LocalPosForWalkAround({ adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, nextWalkAround);
 	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
 
 	if(nextRouteIsClear)
 		m_walkAroundType = nextWalkAround;
 	else {
-		CVector posToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan);
+		CVector posToHead = objMat * LocalPosForWalkAround({ adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, m_walkAroundType);
 		bool currentRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), posToHead,
 			true, true, true, true, true, true, false);
 
@@ -818,7 +827,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		}
 	}
 
-	localPosToHead = LocalPosForWalkAround(adjustedColMin, adjustedColMax, m_walkAroundType, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan);
+	localPosToHead = LocalPosForWalkAround({ adjustedColMin, adjustedColMax, FindDoorToEnter(this, goingToEnterCar), goingToEnterCarAndItsVan }, m_walkAroundType);
 #else
 	if (HeadForWayAround(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, goingToEnterCar, goingToEnterCarAndItsVan,
 			entityOnTopLeftOfObj, entityOnTopRightOfObj, angleDiffBtwObjCenterAndForward, objTopRightHeading, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead))
