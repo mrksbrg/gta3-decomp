@@ -38,6 +38,7 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 			m_nAndOrState = ANDOR_NONE;
 			return;
 		}
+		m_nAndOrState--;
 	}
 	else if (IsStateBetween(m_nAndOrState, ORS_1, ORS_8)) {
 		m_bCondResult |= flag;
@@ -45,11 +46,8 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 			m_nAndOrState = ANDOR_NONE;
 			return;
 		}
+		m_nAndOrState--;
 	}
-	else {
-		return;
-	}
-	m_nAndOrState--;
 }
 
 static void
