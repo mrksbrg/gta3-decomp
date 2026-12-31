@@ -582,4 +582,4 @@ mac-580,src/skel/glfw/glfwCommandLine.cpp,smell Complex Conditional,2026-12-31 0
 mac-581,src/skel/glfw/glfw.cpp,"smell Deep, Nested Complexity",2026-12-31 05:25,e175de8a3d,7.52,1,2026-12-31 05:26,48d644836d,8.0,kept
 mac-582,src/skel/realpath.cpp,smell Brain Method,2026-12-31 05:41,9e1a4855c3,8.06,5,2026-12-31 05:44,d3947282ac,8.68,kept
 mac-583,src/core/PadReadPS2.cpp,smell Complex Method,2026-12-31 05:47,aff4bda431,9.31,2,2026-12-31 05:48,6f8fb0385f,10.0,kept
-mac-584,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-31 05:49,d7c5e9c336,9.68,,,,,open
+mac-584,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-31 05:49,d7c5e9c336,9.68,1,2026-12-31 05:50,85481c2c76,10.0,kept
