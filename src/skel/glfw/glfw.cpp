@@ -1546,38 +1546,8 @@ MapAsciiKeys(void)
 }
 
 static void
-initkeymap(void)
+MapOtherKeys(void)
 {
-	Display *display = glfwGetX11Display();
-	int i;
-
-	for (i = 0; i < ARRAY_SIZE(keymap); i++)
-		keymap[i] = rsNULL;
-
-	MapAsciiKeys();
-
-	// Some of regional but ASCII characters that GTA supports
-	keymap[XK_agrave] = 0x00c0;
-	keymap[XK_aacute] = 0x00c1;
-	keymap[XK_acircumflex] = 0x00c2;
-	keymap[XK_adiaeresis] = 0x00c4;
-
-	keymap[XK_ae] = 0x00c6;
-
-	keymap[XK_egrave] = 0x00c8;
-	keymap[XK_eacute] = 0x00c9;
-	keymap[XK_ecircumflex] = 0x00ca;
-	keymap[XK_ediaeresis] = 0x00cb;
-
-	keymap[XK_igrave] = 0x00cc;
-	keymap[XK_iacute] = 0x00cd;
-	keymap[XK_icircumflex] = 0x00ce;
-	keymap[XK_idiaeresis] = 0x00cf;
-
-	keymap[XK_ccedilla] = 0x00c7;
-	keymap[XK_odiaeresis] = 0x00d6;
-	keymap[XK_udiaeresis] = 0x00dc;
-
 	// These are 0xff00 - 0xffff range of KeySym's, and subtracting KEY_MAP_OFFSET is needed
 	keymap[XK_Escape - KEY_MAP_OFFSET] = rsESC;
 	keymap[XK_Return - KEY_MAP_OFFSET] = rsENTER;
@@ -1661,6 +1631,42 @@ initkeymap(void)
 	keymap[XK_Alt_R - KEY_MAP_OFFSET] = rsRALT;
 	keymap[XK_Super_R - KEY_MAP_OFFSET] = rsRWIN;
 	keymap[XK_Menu - KEY_MAP_OFFSET] = rsNULL;
+}
+
+static void
+initkeymap(void)
+{
+	Display *display = glfwGetX11Display();
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(keymap); i++)
+		keymap[i] = rsNULL;
+
+	MapAsciiKeys();
+
+	// Some of regional but ASCII characters that GTA supports
+	keymap[XK_agrave] = 0x00c0;
+	keymap[XK_aacute] = 0x00c1;
+	keymap[XK_acircumflex] = 0x00c2;
+	keymap[XK_adiaeresis] = 0x00c4;
+
+	keymap[XK_ae] = 0x00c6;
+
+	keymap[XK_egrave] = 0x00c8;
+	keymap[XK_eacute] = 0x00c9;
+	keymap[XK_ecircumflex] = 0x00ca;
+	keymap[XK_ediaeresis] = 0x00cb;
+
+	keymap[XK_igrave] = 0x00cc;
+	keymap[XK_iacute] = 0x00cd;
+	keymap[XK_icircumflex] = 0x00ce;
+	keymap[XK_idiaeresis] = 0x00cf;
+
+	keymap[XK_ccedilla] = 0x00c7;
+	keymap[XK_odiaeresis] = 0x00d6;
+	keymap[XK_udiaeresis] = 0x00dc;
+
+	MapOtherKeys();
 
 	// Cache the key codes' key symbol equivelants, otherwise we will have to do it on each frame
 	// KeyCode is always in [0,255], and represents a physical key
