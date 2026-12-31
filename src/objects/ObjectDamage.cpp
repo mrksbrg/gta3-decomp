@@ -43,15 +43,21 @@ AddPiece(const CVector &vecPos, const CVector &vecDir, const RwRGBA &color, int3
 	CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
 }
 
+static CVector
+FindDirectionOfPiece(float fDirectionZ)
+{
+	float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
+	float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	return CVector(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+}
+
 static void
 ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 {
 	const RwRGBA color = { 96, 48, 0, 255 };
 	for (int32 i = 0; i < 25; i++) {
-		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		CVector vecDir = FindDirectionOfPiece(fDirectionZ);
 		++nFrameGen;
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
@@ -94,10 +100,7 @@ static void
 ThrowConePieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 {
 	for (int32 i = 0; i < 10; i++) {
-		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		CVector vecDir = FindDirectionOfPiece(fDirectionZ);
 		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
 	}
 }

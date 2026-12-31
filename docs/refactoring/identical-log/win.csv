@@ -857,3 +857,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,D,ThrowConePieces,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,D,ThrowCardboardPieces,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,D,ThrowCardboardPieces,src/objects/ObjectDamage.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/objects/ObjectDamage.cpp: FindDirectionOfPiece is new; CObject::ObjectDamage differs
