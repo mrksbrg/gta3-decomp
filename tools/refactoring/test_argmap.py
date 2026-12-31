@@ -116,6 +116,16 @@ class Arguments(unittest.TestCase):
         kept = new.replace("\tSeek({ gA, gB });\n", "#define ARGS gA, \\\n\tgB\n\tSeek({ ARGS });\n#undef ARGS\n")
         self.assertEqual(([], []), self.go(kept, old=old))
         self.refused(kept.replace("ARGS gA, \\\n\tgB", "ARGS gB, \\\n\tgA"), old=old)
+        left = new.replace("\tSeek({ gA, gB });\n", "#define ARGS gA, \\\n\tgB\n\tSeek({ gA, gB });\n#undef ARGS\n")  # used nowhere any more
+        self.assertEqual(([], []), self.go(left, old=old))
+        for what, was, now in (("other words", "ARGS gA, \\\n\tgB", "ARGS gB, \\\n\tgA"), ("another name", "#define ARGS", "#define LIST"), ("swapped values", "Seek({ gA, gB })", "Seek({ gB, gA })"),
+                               ("no #undef any more", "#undef ARGS\n", ""), ("tested by an #ifdef", "\tSeek({", "#ifdef ARGS\n\tgA = 0;\n#endif\n\tSeek({"),
+                               ("used in a branch", "\tSeek({", "#ifdef WIDE\n\tKeep(ARGS);\n#endif\n\tSeek({"), ("used in another macro", "\tSeek({", "#define ALL Seek(ARGS)\n\tSeek({"),
+                               ("defined twice", "#undef ARGS\n", "#undef ARGS\n#define ARGS gA, gB\n#undef ARGS\n")):
+            self.assertIn(was, left)
+            if what != "no #undef any more":  # guard.py refuses that one
+                self.refused(left.replace(was, now), old=old)
+        self.refused(left, old=old.replace("#define ARGS gA, \\\n\tgB\n\tSeek(ARGS);\n#undef ARGS\n", "\tSeek(gA, gB);\n"))  # a macro that wasn't there
         for what, was, now in (("under an #if", "#define ARGS", "#ifdef WIDE\n#define ARGS"), ("with a parameter", "#define ARGS gA", "#define ARGS(x) gA"),
                                ("used behind its #undef", "\tSeek(ARGS);\n#undef ARGS\n", "#undef ARGS\n\tSeek(ARGS);\n"), ("in another macro", "\tSeek(ARGS);", "#define ALL Seek(ARGS)\n\tSeek(ARGS);"),
                                ("ended twice", "#undef ARGS\n", "#undef ARGS\n#undef ARGS\n"), ("no list", "gA, \\\n\tgB\n", "gA; gB\n")):
@@ -555,6 +565,32 @@ class Addresses(unittest.TestCase):
             self.assertEqual((False, set(), set()), reads(words, {"a#1"}), words)
         for words, names in (("a#1", {"a#1"}), ("{ & a#1 , n#1 }", {"n#1"}), ("n#1 & a#1", {"n#1", "a#1"}), ("& a#1 . x", {"a#1"}), ("& p#1 [ n#1 ]", {"p#1", "n#1"}), ("( n#1 ) & a#1", {"n#1", "a#1"})):
             self.assertEqual(names, reads(words)[1], words)
+
+class MemberArrays(unittest.TestCase):
+    """early.Source.arrays_in: the name of an array in a class is an address, as that of the file's own arrays"""
+    USE = "void\nA::Find(void)\n{\n\tLook(m_szZzzPath, 1);\n}\n"
+
+    def ask(self, *headers):
+        return early.Source("HEAD", (self.USE,) + headers).arrays_in(self.USE)
+
+    def test_member(self):
+        self.assertEqual({"m_szZzzPath"}, self.ask("class A\n{\npublic:\n\tint a;\n\tchar    m_szZzzPath[80];\n};\n"))
+
+    def test_no_array_everywhere(self):
+        good = "class A\n{\n\tchar m_szZzzPath[80];\n};\n"
+        for bad in ("class A\n{\n\tchar *m_szZzzPath;\n};\n", "class A\n{\n\tint m_szZzzPath;\n};\n", "#define m_szZzzPath path\n", "void Set(char m_szZzzPath[]);\n",
+                    "class B\n{\n\tconst char *m_szZzzPath;\n};\n"):
+            self.assertEqual(frozenset(), self.ask(bad), bad)
+            self.assertEqual(frozenset(), self.ask(good, bad), bad)
+        self.assertEqual(frozenset(), self.ask())
+
+    def test_an_element_is_memory(self):
+        free = self.ask("class A\n{\n\tchar m_szZzzPath[80];\n};\n")
+        self.assertFalse(early.reads(["m_szZzzPath"], {}, frozenset(), free)[0])
+        self.assertTrue(early.reads("m_szZzzPath [ 0 ]".split(), {}, frozenset(), free)[0])
+        self.assertTrue(early.reads("* m_szZzzPath".split(), {}, frozenset(), free)[0])
+        self.assertTrue(early.reads("b -> m_szZzzPath".split(), {}, frozenset(), free)[0])
+
 
 if __name__ == "__main__":
     unittest.main()

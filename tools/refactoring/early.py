@@ -228,10 +228,11 @@ class Source:
         return self.arrays[name]
 
     def arrays_in(self, text):
-        """The names of a file's own arrays that it also uses without an index."""
+        """The names of arrays that the file uses without an index: its own, and members of classes (`m_...`) in any header."""
         if text not in self.own:
             plain = cppscan.blank(text or "", True)
             names = {m.group(1) for m in re.finditer(r"(?m)^(?:(?:static|const)\s+)*[A-Za-z_][\w:]*\s*(?:\*\s*)?\b(\w+)\s*\[", plain)}
+            names |= set(re.findall(r"[(,]\s*(m_\w+)(?=\s*[,)])", plain))
             self.own[text] = frozenset(n for n in names if re.search(r"[(,]\s*%s\s*[,)]" % n, plain) and self.is_array(n))
         return self.own[text]
 
