@@ -221,12 +221,10 @@ RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, i
 	if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
 		float rotation = (CTimer::GetTimeInMilliseconds()&0x1FFF) * 2*3.14f / 0x2000;
 		float size = FogSizes[r>>1];
-		CSprite::RenderOneXLUSprite_Rotate_Aspect({ spriteCoors.x, spriteCoors.y, spriteCoors.z, spritew * size, spriteh * size },
-			{
-				(uint8)(light.red * intensity), (uint8)(light.green * intensity),
-				(uint8)(light.blue * intensity), (int16)intensity, 255
-			},
-			1/spriteCoors.z, rotation);
+		CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
+			spritew * size, spriteh * size,
+			light.red * intensity, light.green * intensity, light.blue * intensity,
+			intensity, 1/spriteCoors.z, rotation, 255);
 	}
 }
 
@@ -272,12 +270,10 @@ RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi
 	if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
 		float rotation = (CTimer::GetTimeInMilliseconds()&0x3FFF) * 2*3.14f / 0x4000;
 		float size = FogSizes[r>>1];
-		CSprite::RenderOneXLUSprite_Rotate_Aspect({ spriteCoors.x, spriteCoors.y, spriteCoors.z, spritew * size, spriteh * size },
-			{
-				(uint8)(light.red * intensity), (uint8)(light.green * intensity),
-				(uint8)(light.blue * intensity), (int16)intensity, 255
-			},
-			1/spriteCoors.z, rotation);
+		CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
+			spritew * size, spriteh * size,
+			light.red * intensity, light.green * intensity, light.blue * intensity,
+			intensity, 1/spriteCoors.z, rotation, 255);
 	}
 }
 
