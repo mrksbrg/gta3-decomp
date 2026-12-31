@@ -388,3 +388,4 @@ lap1-382,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:16,70f71029ab,8.89
 lap1-383,src/extras/ini.h,function mINI::INIReader::operator>>,2026-12-31 07:30,7736a71b04,8.17,1,2026-12-31 07:31,306c8a7b50,8.19,kept,
 lap1-384,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 07:32,425404a6aa,8.35,4,2026-12-31 07:38,4686038341,9.28,kept,
 lap1-385,src/peds/PedLineUp.cpp,function CPed::LineUpPedWithCar,2026-12-31 07:40,197f1f5455,8.03,3,2026-12-31 07:43,c6c5067912,8.59,kept,
+lap1-386,src/renderer/ParticleMgr.cpp,function cParticleSystemMgr::LoadParticleLine,2026-12-31 07:43,96df7363b2,8.9,,,,,open,
