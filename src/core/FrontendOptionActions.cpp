@@ -472,6 +472,31 @@ static const tGameTypeOption aGameTypeOptions[] = {
 	{ MENUACTION_MPMAP_DOMINATION },
 };
 
+static bool
+ChooseLanguage(CMenuManager *menu, int option)
+{
+	switch (option) {
+		case MENUACTION_LANG_ENG:
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_AMERICAN);
+			break;
+		case MENUACTION_LANG_FRE:
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_FRENCH);
+			break;
+		case MENUACTION_LANG_GER:
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_GERMAN);
+			break;
+		case MENUACTION_LANG_ITA:
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_ITALIAN);
+			break;
+		case MENUACTION_LANG_SPA:
+			ChangeLanguage(menu, CMenuManager::LANGUAGE_SPANISH);
+			break;
+		default:
+			return ReloadOrShowPlaces(menu, option);
+	}
+	return false;
+}
+
 bool
 CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 {
@@ -494,21 +519,6 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 	switch (option) {
 		case MENUACTION_RADIO:
 			assumeIncrease = true;
-			break;
-		case MENUACTION_LANG_ENG:
-			ChangeLanguage(this, LANGUAGE_AMERICAN);
-			break;
-		case MENUACTION_LANG_FRE:
-			ChangeLanguage(this, LANGUAGE_FRENCH);
-			break;
-		case MENUACTION_LANG_GER:
-			ChangeLanguage(this, LANGUAGE_GERMAN);
-			break;
-		case MENUACTION_LANG_ITA:
-			ChangeLanguage(this, LANGUAGE_ITALIAN);
-			break;
-		case MENUACTION_LANG_SPA:
-			ChangeLanguage(this, LANGUAGE_SPANISH);
 			break;
 		case MENUACTION_POPULATESLOTS_CHANGEMENU:
 			PcSaveHelper.PopulateSlotInfo();
@@ -551,7 +561,7 @@ CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
 			OutputDebugString("STARTED PLAYING FRONTEND AUDIO TRACK");
 			break;
 		default:
-			return ReloadOrShowPlaces(this, option);
+			return ChooseLanguage(this, option);
 	}
 	return false;
 }
