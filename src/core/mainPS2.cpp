@@ -159,6 +159,42 @@ LoadMostRecentGame(void)
 	}
 }
 
+static void
+RenderGame(void)
+{
+	PUSH_MEMID(MEMID_RENDERLIST);
+	CRenderer::ConstructRenderList();
+	CRenderer::PreRender();
+	POP_MEMID();
+
+#ifdef FIX_BUGS
+	// This has to be done BEFORE RwCameraBeginUpdate
+	RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+#endif
+
+	if (CWeather::LightningFlash && !CCullZones::CamNoRain())
+		DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255);
+	else
+		DoRWStuffStartOfFrame_Horizon(CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyBottomRed(), CTimeCycle::GetSkyBottomGreen(), CTimeCycle::GetSkyBottomBlue(), 255);
+
+	DefinedState();
+#ifndef FIX_BUGS
+	RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+	RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
+#endif
+
+	RenderScene();
+	RenderDebugShit();
+	RenderEffects();
+
+	if ((TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f)
+		TheCamera.SetMotionBlurAlpha(150);
+	TheCamera.RenderMotionBlur();
+
+	Render2dStuff();
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -224,37 +260,7 @@ void TheGame(void)
 			if ((!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu == true) && TheCamera.GetScreenFadeStatus() != FADE_2 )
 			{
 
-				PUSH_MEMID(MEMID_RENDERLIST);
-				CRenderer::ConstructRenderList();
-				CRenderer::PreRender();
-				POP_MEMID();
-
-#ifdef FIX_BUGS
-				// This has to be done BEFORE RwCameraBeginUpdate
-				RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-				RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
-#endif
-
-				if (CWeather::LightningFlash && !CCullZones::CamNoRain())
-					DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255);
-				else
-					DoRWStuffStartOfFrame_Horizon(CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyBottomRed(), CTimeCycle::GetSkyBottomGreen(), CTimeCycle::GetSkyBottomBlue(), 255);
-
-				DefinedState();
-#ifndef FIX_BUGS
-				RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-				RwCameraSetFogDistance(Scene.camera, CTimeCycle::GetFogStart());
-#endif
-
-				RenderScene();
-				RenderDebugShit();
-				RenderEffects();
-
-				if ((TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f)
-					TheCamera.SetMotionBlurAlpha(150);
-				TheCamera.RenderMotionBlur();
-
-				Render2dStuff();
+				RenderGame();
 			}
 			else
 			{
