@@ -645,31 +645,30 @@ _FindMP3s(void)
 		}
 		else
 		{
-			if ( filepathlen > 0 )
+			if ( !(filepathlen > 0) )
+				continue;
+			ResolveShortcut(bShortcut, filepath);
+			
+			if ( MeasureMP3(filepath, total_ms) )
 			{
-				ResolveShortcut(bShortcut, filepath);
+				OutputDebugString(fd.cFileName);
 				
-				if ( MeasureMP3(filepath, total_ms) )
-				{
-					OutputDebugString(fd.cFileName);
-					
-					pList->pNext = new tMP3Entry;
-					
-					tMP3Entry *e = pList->pNext;
-					
-					if ( e == NULL )
-						break;
-					
-					pList = pList->pNext;
-					
-					FillMP3(e, fd, total_ms);
-					
-					SetLinkPath(e, bShortcut, fd, filepath);
-					
-					nNumMP3s++;
-					
-					OutputDebugString(fd.cFileName);
-				}
+				pList->pNext = new tMP3Entry;
+				
+				tMP3Entry *e = pList->pNext;
+				
+				if ( e == NULL )
+					break;
+				
+				pList = pList->pNext;
+				
+				FillMP3(e, fd, total_ms);
+				
+				SetLinkPath(e, bShortcut, fd, filepath);
+				
+				nNumMP3s++;
+				
+				OutputDebugString(fd.cFileName);
 			}
 		}
 	} while (FindNextFile(hFind, &fd));
