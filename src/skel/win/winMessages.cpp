@@ -426,6 +426,31 @@ HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	return DefWindowProc(window, message, wParam, lParam);
 }
 
+static LRESULT CALLBACK
+HandleMovieMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	switch( message )
+	{
+		case WM_MOUSEWHEEL:
+		case WM_TIMER:
+		{
+			return 0L;
+		}
+
+		case WM_GRAPHNOTIFY:
+		{
+			if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
+				HandleGraphEvent();
+
+			break;
+		}
+
+		default:
+			return HandleWindowMessage(window, message, wParam, lParam);
+	}
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -452,12 +477,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		{
 			ResizeCamera(lParam, noMemory, window);
 
-			return 0L;
-		}
-
-		case WM_MOUSEWHEEL:
-		case WM_TIMER:
-		{
 			return 0L;
 		}
 
@@ -489,16 +508,8 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			return 0L;
 		}
 		
-		case WM_GRAPHNOTIFY:
-		{
-			if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
-				HandleGraphEvent();
-
-			break;
-		}
-
 		default:
-			return HandleWindowMessage(window, message, wParam, lParam);
+			return HandleMovieMessage(window, message, wParam, lParam);
 	}
 
 	/*
