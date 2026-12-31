@@ -223,7 +223,7 @@ The owner allowed the first nine on 2026-12-30, from now on. Each is switched on
 
 **Waiting for the owner, off until then:**
 
-Four recipe drafts of lane mac, judged on 2026-12-31 by lane win. All are off. None overlaps the drafts B (*Both Halves*) and I (*Start Value First*), which were not adopted. For each of them a trial check was
+Five recipe drafts of lane mac, judged on 2026-12-31 by lane win. All are off. None overlaps the drafts B (*Both Halves*) and I (*Start Value First*), which were not adopted. For each of them a trial check was
 written, to see whether a tool can tell right from wrong; it compares texts, and it would have to be written out as a tool with tests before the recipe is on.
 
 | draft | gain | compiles on Windows | risk | trial check |
@@ -232,7 +232,10 @@ written, to see whether a tool can tell right from wrong; it compares texts, and
 | **AA, Ask for the Group First** (`campaign/mac-try-320`): `IsOneOf` for the largest group of case labels | 2.46, 7 files; 1.18 in the three where the `switch` goes | yes, all 7 files | low: the lines of the group stay word for word | reads all seven; 138 of 138 refused (10 more took away a `break;` that ends the `switch`) |
 | **Y, Write the Goto Out** (`campaign/mac-try-318`): Recipe L for a `switch` whose cases share their end through a `goto` | 2.48, 1 file | yes, but the first step gives other machine code | low: only constants move | writes the 26 jumps out by itself and compares the old text with the finished table, in one step; 930 of 930 refused |
 | **U, One Walk, Many Tests** (`campaign/mac-try-317`): copies of a loop become one template with a lambda | 2.36, 4 files | yes | middle: a value that was read anew in each round may be read once, and a new kind of code (templates with lambdas) comes in | reads `GaragesTest.cpp` (0.62), 25 of 25 refused; it can't read the other three as they are |
+| **BB, Row Table for the Start of a Text** (`campaign/mac-try-321`): Recipe L for a chain of `strncmp` | 0.80, 1 file | yes, and the played build has it: `GTA_PS2_STUFF` is on in `config.h`, other than the draft says | low: texts and the names of the cheats move, word for word | reads the old chain and the new table by themselves and compares pairs, order and `#ifdef` lines; 195 of 195 refused |
 
+- **BB:** recommended, as a part of Recipe L, although it serves one file only (`PadCheats.cpp`, 9.20 to 10). The check has to allow the `#define` of the comparison to go, and only when nothing else uses it; the loop is compared word for word with one form. A game that types each
+  cheat would test it; `cheats` in the driver may do that already.
 - **Z:** recommended. The check has to put the fields of the row in place of the constants of each case and compare what every label sets, start values in front of the `switch` included; the rest of the `switch` has to stay word for word. It must
   refuse a case that reads a variable, a row that leaves a value open, and a label that stands in both places. `PolRadioSuspect.cpp` needs its colours in a function of their own first (Recipes E and R), as a step of its own.
 - **AA:** recommended for the three files where the `switch` goes (`ControllerTextKeyboard.cpp`, `events.cpp`, `CarCtrlChooseModel.cpp`). In the other four an `if` in front of a `switch` over the same value is better for the score than for the
@@ -244,7 +247,7 @@ written, to see whether a tool can tell right from wrong; it compares texts, and
 
 - **Recipe A with a cast in the braces, when it casts to exactly the parameter's old type.** Braces don't take a value of another number type without a cast, while a plain argument is converted silently. The step would write that conversion out, as `(uint32)red`, and the value stays the same. The check would have to show that the cast names the old type of that very parameter, and that the field of the struct has it too; every other cast stays refused. Met by lane lap2 on 2026-12-30 in two functions: `CPager::AddMessageWithNumber` (int32 to uint16; the only finding in `Pager.cpp`, so 9.68 to 10) and `CMBlur::MotionBlurRender` (int to uint32; one of three functions with too many arguments in `MBlur.cpp`, 9.68, so it takes the other two as well to reach 10). Two more cases: the calls of `CShadows::StoreShadowToBeRendered` and of `CShadows::StoreStaticShadow`, which stay as they are until this is decided. No other function has been looked for.
 
-**Ideas of the lanes that a rule or a check stops** (collected 2026-12-31 from `mac-blockers.md`; lanes lap1 and lap2 have written none down):
+**Ideas of the lanes that a rule or a check stops** (collected 2026-12-31 from `mac-blockers.md` and from what lane lap1 said; lane lap2 has none):
 
 | Idea | Gain | What stops it | Who decides |
 |---|---|---|---|
@@ -253,6 +256,11 @@ written, to see whether a tool can tell right from wrong; it compares texts, and
 | `CollisionModels.cpp`: helpers for the vector unit | part of 5.97 to 7.63 | the brackets of `#ifdef FIX_BUGS` hide that each loop sets its `j` first | a check. No wider rule |
 | `CollisionModels.cpp`: two more helpers | part of the same | they need a struct with a reference field | the owner; not recommended, as such a struct can change its caller's values unseen |
 | `CamHeight.cpp`, `WeaponFire.cpp` | 7.57 to 9.53 at most, 9.39 to 10 | `colPoint` and `fired` may be read before they are set, so each step needs identical code | a person has to read the functions; the rule stays |
+| `winMessages.cpp`, `WM_SIZE` with Recipe X | 9.09 to 9.38 | its case uses `static BOOL noMemory = FALSE;` of `MainWndProc`, and nothing else does | the owner; recommended, if narrow: a static variable of a plain type with a constant start value may move with the cases when no line outside them names it. It is set before the program starts, so it keeps its value wherever it stands |
+| `PedProcess.cpp`, `DriveInCar` | not measured | the block would give back three pointers and whether to go on, four values | no wider rule, probably: Recipe R with the three pointers in a struct and `--trial return` for the two `return false`. To be tried by lane lap1; the struct has to be read only where every path has set it |
+| `ControllerConfig.cpp`, `UpdateJoyButtonState`; `PadMouseUpdate.cpp`, `UpdateMouse`: a helper for the `#else` half of an `#if` | 9.84 to 10, 9.45 to 9.84 | the helper has to stand under the condition of its caller, word for word, and an `#else` has none | a check. No wider rule, as a helper under its caller's own condition is allowed already: `#if !(A)` for the `#else` of `#if A`. Not for `#elif`, where several conditions hold together |
+| `FrontendOptionTexts.cpp`: one template for two loops over tables with different kinds of rows | 9.38 to 10 | a template is a new kind of code, as in draft U | the owner, together with U; not recommended for a single file |
+| `FrontendStats.cpp`: `return 0;` inside the macros `STAT_LINE` | part of 8.59 | the macro leaves the function where nobody sees it | the owner; not recommended: writing the macros out first would be a rule of its own |
 | `ExplosionAdd.cpp` | 9.22 to 9.52 | several random numbers in one expression | lane win can compare it on Windows. No wider rule |
 
 ## Older: the files, as of round 66

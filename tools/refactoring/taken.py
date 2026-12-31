@@ -125,8 +125,34 @@ def made(name, own, seen, text, at):
     return stop.end(), m.group(1), [text[x:y].strip() for x, y in given]
 
 
+EMPTY = {"CVector": "src/math/Vector.h"}
+
+
+def sets_nothing(kind, text=None):
+    """Does the constructor of this type without arguments leave its fields as they are? Only then is `x = CVector()` the same as `CVector x;`,
+    where nobody set it either. The class is read anew each time: with a start value in the constructor the two would differ. A field with a
+    start value of its own (`float x = 0.0f;`), a base other than the plain RwV3d, or `= default`, which would set zeros here, is a no."""
+    if kind not in EMPTY:
+        return False
+    if text is None:
+        text = splits.text_of(EMPTY[kind]) or ""
+    code = cppscan.blank(text)
+    m = re.search(r"\bclass\s+%s\s*:\s*public\s+RwV3d\s*\{" % kind, code)
+    if not m or len(re.findall(r"\b(?:class|struct)\s+%s\b\s*[:{]" % kind, code)) != 1:
+        return False
+    inside = code[m.end():fields.closing(code, m.end() - 1)]
+    made = re.findall(r"\b%s\s*\(\s*(?:void)?\s*\)([^;{]*[;{][^;}]*[;}]?)" % kind, inside)
+    flat, n = "", 0
+    for ch in inside:
+        n += (ch == "{") - (ch == "}")
+        flat += ch if not n and ch not in "{}" else " "
+    return [re.sub(r"\s+", "", x) for x in made] == ["{}"] and not re.search(r"\b(?!operator\b)\w+\s*=[^;(]*;", flat) and "#" not in inside
+
+
 def declaration(kind, var, value):
-    """`CVector x(1.0f, 2.0f, 3.0f);` for the value `CVector(1.0f, 2.0f, 3.0f)`, as the old code says it"""
+    """`CVector x(1.0f, 2.0f, 3.0f);` for the value `CVector(1.0f, 2.0f, 3.0f)`, as the old code says it, and `CVector x;` for `CVector()`"""
+    if re.fullmatch(r"%s\s*\(\s*\)" % re.escape(kind), value) and sets_nothing(kind):
+        return "%s %s;" % (kind, var)
     m = re.match(r"%s\s*\(" % re.escape(kind), value)
     if m and fields.closing(value, m.end() - 1) == len(value) - 1:
         return "%s %s%s;" % (kind, var, value[m.end() - 1:])
@@ -286,10 +312,21 @@ def with_settings(both):
     return out
 
 
+def says_no_more(name, texts):
+    """In this setting, is every .cpp file of the step empty, before and after, and do the headers say no more of this struct than
+    `struct Name;`, once? Then nothing is built from the step here: src/core/Frontend.cpp with PS2_MENU, whose class CMenuManager stands in
+    the other half of the header. A line that only says that there is a struct compiles in any header, and everyswitch.py builds with PS2_MENU, too."""
+    sources = [t for f, ab in texts.items() if not f.endswith(".h") for t in ab]
+    if not sources or any(re.sub(r"(?m)^[ \t]*#.*$", "", cppscan.blank(t or "")).strip() for t in sources):
+        return False
+    lines = [x for f, (_, b) in texts.items() for x in cppscan.blank(b or "").split("\n") if re.search(r"\b%s\b" % name, x)]
+    return lines == ["struct %s;" % name]
+
+
 def of_one_setting(recipe, texts, names, most):
     """[what is wrong] in one way to choose the #if lines. There the struct is a plain one, or nobody uses it. How many fields it has goes
     into `most`: the recipe wants enough of them in one setting, not in all"""
-    here = {n for n in names if any(re.search(r"\b%s\b" % n, cppscan.blank(b)) for _, b in texts.values())}
+    here = {n for n in names if any(re.search(r"\b%s\b" % n, cppscan.blank(b)) for _, b in texts.values()) and not says_no_more(n, texts)}
     own = defined({f: b for f, (_, b) in texts.items()})
     odd = sorted(here - set(own))
     if odd:

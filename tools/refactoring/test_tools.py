@@ -3276,6 +3276,27 @@ class Wrapped(unittest.TestCase):
         self.assertEqual(wrapped.lines(both, "#ifdef OTHER\n" + new + "#endif\n"), {2, 8})
         self.assertRaises(wrapped.Refused, wrapped.lines, both, new.replace("\n\nvoid", "\n\n#ifdef OTHER\nvoid") + "#endif\n")
 
+    def test_a_new_method(self):
+        """CMenuManager::SetLayoutOfPage under `#ifdef CUSTOM_FRONTEND_OPTIONS`: members.py looks at the header"""
+        import wrapped
+        g = self.G.replace("void G(", "void CMenu::G(")
+        old, call, help_ = g % self.BLOCK, g % "\tHelp(a);\n", self.HELP.replace("static void Help(int a)", "void\nCMenu::Help(int a)")
+        new = "#ifdef PORT\n" + help_ + "#endif\n\n" + call
+        self.assertEqual(wrapped.lines(old, new), {1, 8})
+        self.assertIsNone(identical.first_change(identical.outside(old), identical.outside(wrapped.without(old, new))))
+        self.assertEqual(wrapped.lines(old, new.replace("Help(int a)", "Help(int a) const")), {1, 8})
+        for text in ("#ifndef PORT\n" + help_ + "#endif\n\n" + call, "#ifdef OTHER\n#ifdef PORT\n" + help_ + "#endif\n#endif\n" + call, new.replace("\tB(a);", "\tHelp(a);"),
+                     new.replace("\tB(a);", "\tthis->Help(a);"), new.replace("\tB(a);", "\tCMenu::Help(a);"), "#ifdef PORT\n" + help_ + "#endif\n" + old,
+                     new + "void CMenu::Z(void)\n{\n\tHelp(1);\n}\n"):
+            self.assertRaises(wrapped.Refused, wrapped.without, old, text)
+        for text in (new.replace("#endif\n\nvoid", "#else\n#endif\n\nvoid"), new.replace("#ifdef PORT\nvoid", "#ifdef PORT\nint x;\nvoid"), new.replace("#ifdef PORT\nvoid", "#ifdef PORT\n#define N 3\nvoid"),
+                     new.replace("void\nCMenu::Help", "CMenu::Help"), new.replace("void\nCMenu::Help(int a)", "CMenu::CMenu(int a)"), new.replace("void\nCMenu::Help(int a)", "template<class T> void\nCMenu::Help(T a)"),
+                     new.replace("void\nCMenu::Help(int a)", "bool\nCMenu::operator==(int a)"), new.replace("void\nCMenu::Help(int a)", "static void\nCMenu::Help(int a)")):
+            self.assertNotEqual(text, new)
+            self.assertEqual(wrapped.without(old, text), text)
+        for before in (help_ + old, old + "void CMenu::Z(void)\n{\n\tpOther->Help(1);\n}\n", old + "void COther::Help(int a)\n{\n}\n"):  # the name is there already
+            self.assertEqual(wrapped.lines(before, new), set())
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_other_settings(self):
         """`played`: does the normal build compile the helper?"""

@@ -108,5 +108,40 @@ class StructSettings(unittest.TestCase):
         self.assertLessEqual(2, everybranch.MOST)
 
 
+HEADER = """#ifdef PS2
+#include "Other.h"
+#endif
+
+%s#ifdef PS2
+%s#else
+class CMenu
+{
+	void Draw(int from);
+%s};
+#endif
+"""
+
+
+class ForwardWhereNothingIsBuilt(unittest.TestCase):
+    """The struct is named by a method, and with PS2 the .cpp file is empty: only `struct MenuRow;` is left there"""
+    def ask(self, top="struct MenuRow;\n\n", ps2="", method="\tvoid DrawRow(const MenuRow &row);\n", new=NEW, around="#ifndef PS2\n%s#endif\n", old=OLD):
+        new = new.replace("static void\nDrawRow(", "void\nCMenu::DrawRow(")
+        texts = {"src/core/Menu.cpp": (around % old, around % new), "src/core/Menu.h": (HEADER % ("", "", ""), HEADER % (top, ps2, method))}
+        with mock.patch.object(trial, "texts", lambda f, base, tip: texts[f]):
+            return own.fields_followed("V", sorted(texts), "HEAD", None)[0]
+
+    def test_it_is_the_same(self):
+        self.assertEqual(self.ask(), [])
+
+    def test_faults(self):
+        for a in (dict(top="struct MenuRow;\nstruct MenuRow;\n\n"), dict(top="struct MenuRow { int n; };\n\n"), dict(top="struct MenuRow *gRow;\n\n"), dict(top="class MenuRow;\n\n"),
+                  dict(ps2="void Take(const MenuRow &row);\n"), dict(ps2="extern MenuRow gRow;\n"),
+                  dict(around="#ifndef PS2\n%s#else\nint gOther;\n#endif\n"), dict(around="int gFirst;\n#ifndef PS2\n%s#endif\n"),
+                  dict(new=NEW.replace("{ x, y, w, n }", "{ y, x, w, n }")), dict(new=NEW.replace("{ x, y, n }", "{ y, x, n }")), dict(new=NEW.replace("Show(row.n, row.y)", "Show(row.n, row.x)")),
+                  dict(new=NEW.replace("\tDone();\n", "")), dict(new=NEW.replace("Stretch(row.w, row.x)", "Stretch(row.x, row.w)"))):
+            with self.subTest(str(a)[:90]):
+                self.assertTrue(self.ask(**a))
+
+
 if __name__ == "__main__":
     unittest.main()
