@@ -327,6 +327,34 @@ LoadModuleFromDisc(char *path, const char *name)
 }
 #endif
 
+#ifdef GTA_PS2
+static void
+SetLanguageOfConsole(void)
+{
+	int32 lang = sceScfGetLanguage();
+	if ( lang  == SCE_ITALIAN_LANGUAGE )
+		CMenuManager::m_PrefsLanguage = LANGUAGE_ITALIAN;
+	else if ( lang  == SCE_SPANISH_LANGUAGE )
+		CMenuManager::m_PrefsLanguage = LANGUAGE_SPANISH;
+	else if ( lang  == SCE_GERMAN_LANGUAGE )
+	{
+		CGame::germanGame = true;
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CMenuManager::m_PrefsLanguage = LANGUAGE_GERMAN;
+	}
+	else if ( lang  == SCE_FRENCH_LANGUAGE )
+	{
+		CGame::frenchGame = true;
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CMenuManager::m_PrefsLanguage = LANGUAGE_FRENCH;
+	}
+	else
+		CMenuManager::m_PrefsLanguage = LANGUAGE_AMERICAN;
+}
+#endif
+
 void SystemInit()
 {
 #ifdef __MWERKS__
@@ -405,27 +433,7 @@ void SystemInit()
 	CMenuManager::m_PrefsAllowNastyGame = true;
 	
 #ifdef GTA_PS2
-	int32 lang = sceScfGetLanguage();
-	if ( lang  == SCE_ITALIAN_LANGUAGE )
-		CMenuManager::m_PrefsLanguage = LANGUAGE_ITALIAN;
-	else if ( lang  == SCE_SPANISH_LANGUAGE )
-		CMenuManager::m_PrefsLanguage = LANGUAGE_SPANISH;
-	else if ( lang  == SCE_GERMAN_LANGUAGE )
-	{
-		CGame::germanGame = true;
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CMenuManager::m_PrefsLanguage = LANGUAGE_GERMAN;
-	}
-	else if ( lang  == SCE_FRENCH_LANGUAGE )
-	{
-		CGame::frenchGame = true;
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CMenuManager::m_PrefsLanguage = LANGUAGE_FRENCH;
-	}
-	else
-		CMenuManager::m_PrefsLanguage = LANGUAGE_AMERICAN;
+	SetLanguageOfConsole();
 	
 	FrontEndMenuManager.InitialiseMenuContentsAfterLoadingGame();
 #else
