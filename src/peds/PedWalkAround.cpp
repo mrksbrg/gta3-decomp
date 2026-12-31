@@ -513,6 +513,12 @@ FitToStandingPole(CEntity *obj, const CVector2D &adjustedColMax, CVector &objCol
 	distLimitForTimer = 0.75f;
 }
 
+static bool
+IsStandingStill(CPed *ped)
+{
+	return ped->m_nMoveState == PEDMOVE_NONE || ped->m_nMoveState == PEDMOVE_STILL;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -530,7 +536,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	float checkIntervalInDist = (objColMax.y - objColMin.y) * 0.1f;
 	float checkIntervalInTime;
 
-	if (m_nMoveState == PEDMOVE_NONE || m_nMoveState == PEDMOVE_STILL)
+	if (IsStandingStill(this))
 		return;
 
 #ifndef PEDS_REPORT_CRIMES_ON_PHONE
