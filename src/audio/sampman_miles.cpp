@@ -632,6 +632,24 @@ MeasureTracksOnDisc(char *filepath, const char *rootpath, bool8 &bFileNotFound)
 }
 
 static void
+OpenFirstTrackOnDisc(FILE *&f, char *filepath, const char *rootpath)
+{
+#ifdef PS2_AUDIO_PATHS
+	strcpy(filepath, rootpath);
+	strcat(filepath, PS2StreamedNameTable[0]);
+	f = fopen(filepath, "rb");
+
+	if ( !f )
+#endif
+	{
+		strcpy(filepath, rootpath);
+		strcat(filepath, StreamedNameTable[0]);
+			
+		f = fopen(filepath, "rb");
+	}
+}
+
+static void
 LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 {
 	int32 drive = 'C';
@@ -644,19 +662,7 @@ LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 			continue;
 
 		FILE *f;
-#ifdef PS2_AUDIO_PATHS
-		strcpy(filepath, rootpath);
-		strcat(filepath, PS2StreamedNameTable[0]);
-		f = fopen(filepath, "rb");
-
-		if ( !f )
-#endif
-		{
-			strcpy(filepath, rootpath);
-			strcat(filepath, StreamedNameTable[0]);
-				
-			f = fopen(filepath, "rb");
-		}
+		OpenFirstTrackOnDisc(f, filepath, rootpath);
 		if ( f )
 		{
 			fclose(f);
