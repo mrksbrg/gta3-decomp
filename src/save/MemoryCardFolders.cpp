@@ -78,6 +78,19 @@ AddFoundFile(CMemoryCardInfo &card, int32 num, const WIN32_FIND_DATA &fd)
 }
 #endif
 
+#if !defined(PS2)
+static void
+AddFoundFiles(CMemoryCardInfo &card, HANDLE hFind, WIN32_FIND_DATA &fd, int32 &num)
+{
+	do
+	{
+		AddFoundFile(card, num, fd);
+		num++;
+	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(card.table) );
+	FindClose(hFind);
+}
+#endif
+
 int32
 CMemoryCard::LookForRootDirectory(int32 cardID)
 {
@@ -137,12 +150,7 @@ CMemoryCard::LookForRootDirectory(int32 cardID)
 		nError = NO_ERR_SUCCESS;
 		return ERR_NOROOTDIR;
 	}
-	do
-	{
-		AddFoundFile(Cards[cardID], num, fd);
-		num++;
-	} while( FindNextFile(hFind, &fd) && num < ARRAY_SIZE(Cards[cardID].table) );
-	FindClose(hFind);
+	AddFoundFiles(Cards[cardID], hFind, fd, num);
 	
 	if ( num == 0 )
 	{
