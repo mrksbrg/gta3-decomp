@@ -91,6 +91,48 @@ SendFirstTriangle(const VuLineAtModel &at, int &i, VuTriangle &vutri, CColTriang
 		break;
 	}
 }
+
+static void
+HitTrianglesVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	VuTriangle vutri;
+	CColTriangle *lasttri = nil;
+	SendFirstTriangle(at, i, vutri, lasttri);
+#ifdef FIX_BUGS
+	// no need to check first again
+	i++;
+#endif
+	CVuVector pnt, normal;
+	float dist;
+	for(; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+
+		CColTriangle *tri = &at.model->triangles[i];
+		at.model->vertices[tri->a].Unpack(vutri.v0);
+		at.model->vertices[tri->b].Unpack(vutri.v1);
+		at.model->vertices[tri->c].Unpack(vutri.v2);
+		at.model->trianglePlanes[i].Unpack(vutri.plane);
+
+		if(GetVUresult(pnt, normal, dist))
+			if(dist < coldist){
+				point.point = pnt;
+				point.normal = normal;
+				point.Set(0, 0, lasttri->surface, 0);
+				coldist = dist;
+			}
+
+		LineToTriangleCollisionCompressed(at.line[0], at.line[1], vutri);
+		lasttri = tri;
+	}
+	if(lasttri && GetVUresult(pnt, normal, dist))
+		if(dist < coldist){
+			point.point = pnt;
+			point.normal = normal;
+			point.Set(0, 0, lasttri->surface, 0);
+			coldist = dist;
+		}
+}
 #endif
 
 #ifndef VU_COLLISION
@@ -147,7 +189,6 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 {
 #ifdef VU_COLLISION
 	CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -167,43 +208,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	HitBoxesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	CalculateTrianglePlanes(&model);
-	VuTriangle vutri;
-	CColTriangle *lasttri = nil;
-	SendFirstTriangle({ newline, &model, ignoreSeeThrough }, i, vutri, lasttri);
-#ifdef FIX_BUGS
-	// no need to check first again
-	i++;
-#endif
-	CVuVector pnt, normal;
-	float dist;
-	for(; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
-
-		if(GetVUresult(pnt, normal, dist))
-			if(dist < coldist){
-				point.point = pnt;
-				point.normal = normal;
-				point.Set(0, 0, lasttri->surface, 0);
-				coldist = dist;
-			}
-
-		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-		lasttri = tri;
-	}
-	if(lasttri && GetVUresult(pnt, normal, dist))
-		if(dist < coldist){
-			point.point = pnt;
-			point.normal = normal;
-			point.Set(0, 0, lasttri->surface, 0);
-			coldist = dist;
-		}
-
+	HitTrianglesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	if(coldist < 1.0f){
 		point.point = matrix * point.point;
