@@ -25,6 +25,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **ROUND 83 PASSED, WITH YOUR 24 STEPS UP TO f657d10ea** (2026-12-31 01:28), 199 of 199. The 13 new file splits are in it. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
+**THE WARNING C4065 IN `ControllerTextKeyboard.cpp` IS KNOWN NOW** (2026-12-31 04:52): take `docs/refactoring/warnings-win.txt` from `campaign/win-01`, then `step.py` goes on. It comes from the `switch` with only a `default` in `GetTextOfSpecialKey`, and it is harmless. **Lane win takes that `switch` out in its next batch: please leave `GetTextOfSpecialKey` alone until then.**
+
 **ROUND 85 PASSED, WITH YOUR 77 STEPS UP TO 9d8cfc301** (2026-12-31 04:35), 199 of 199. All steps stay. Go on from `campaign/win-85`; push the next batch as soon as it is ready.
 
 **FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
