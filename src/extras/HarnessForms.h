@@ -154,6 +154,62 @@ struct NewFrenzy
 BOTH_FORMS(StartFrenzy, C::StartFrenzy(a.weapon, a.time, a.kills, a.model[0], a.text, a.model[1], a.model[2], a.model[3], a.standardSound, a.headShot),
 	C::StartFrenzy({ a.weapon, a.time, a.kills }, { a.model[0], a.model[1], a.model[2], a.model[3] }, a.text, { a.standardSound, a.headShot }))
 
+struct FoundList
+{
+	int16 *num;
+	int16 max;
+	CEntity **list;
+};
+struct FindKinds
+{
+	bool buildings, vehicles, peds, objects, dummies;
+};
+struct RangeSearch
+{
+	CVector centre;
+	float radius;
+	bool ignoreZ;
+	FoundList found;
+	FindKinds kinds;
+};
+#define FIVE_KINDS a.kinds.buildings, a.kinds.vehicles, a.kinds.peds, a.kinds.objects, a.kinds.dummies
+#define FOUND a.found.num, a.found.max, a.found.list
+#define RANGE_FORMS(name, function) BOTH_FORMS(name, C::function(a.centre, a.radius, a.ignoreZ, FOUND, FIVE_KINDS), \
+	C::function(a.centre, a.radius, a.ignoreZ, { FOUND }, { FIVE_KINDS }))
+RANGE_FORMS(FindInRange, FindObjectsInRange)
+RANGE_FORMS(FindColliding, FindObjectsKindaColliding)
+
+struct CubeSearch
+{
+	CVector from, to;
+	FoundList found;
+	FindKinds kinds;
+};
+BOTH_FORMS(ThingsInCube, C::FindObjectsIntersectingCube(a.from, a.to, FOUND, FIVE_KINDS), C::FindObjectsIntersectingCube(a.from, a.to, { FOUND }, { FIVE_KINDS }))
+BOTH_FORMS(MissionInCube, C::FindMissionEntitiesIntersectingCube(a.from, a.to, FOUND, a.kinds.vehicles, a.kinds.peds, a.kinds.objects),
+	C::FindMissionEntitiesIntersectingCube(a.from, a.to, { FOUND }, { a.kinds.vehicles, a.kinds.peds, a.kinds.objects }))
+#undef FOUND
+#undef FIVE_KINDS
+
+struct GroundTest
+{
+	CVector from;
+	float z;
+	CColPoint &point;
+	CEntity *&entity;
+};
+BOTH_FORMS(MeetsBuilding, C::ProcessVerticalLine(a.from, a.z, a.point, a.entity, true, false, false, false, false, false, nil),
+	C::ProcessVerticalLine(a.from, a.z, a.point, a.entity, { true, false, false, false, false, false }, nil))
+
+struct WindowHit
+{
+	CEntity *window;
+	float amount;
+	CVector speed, point;
+};
+BOTH_FORMS(HitWindow, C::WindowRespondsToCollision(a.window, a.amount, a.speed, a.point, false),
+	C::WindowRespondsToCollision(a.window, { a.amount, a.speed, a.point, false }))
+
 }
 
 #endif
