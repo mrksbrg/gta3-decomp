@@ -299,24 +299,27 @@ cSampleManager::GetStreamedFilePosition(uint8 nStream)
 {
 	S32 currentms;
 	
-	if ( m_bInitialised && mp3Stream[nStream] )
+	if ( m_bInitialised )
 	{
-		if ( _bIsMp3Active )
+		if ( mp3Stream[nStream] )
 		{
-			tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
-			
-			if ( mp3 != NULL )
+			if ( _bIsMp3Active )
 			{
-				AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
-				return currentms + mp3->nTrackStreamPos;
+				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
+				
+				if ( mp3 != NULL )
+				{
+					AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
+					return currentms + mp3->nTrackStreamPos;
+				}
+				else
+					return 0;
 			}
 			else
-				return 0;
-		}
-		else
-		{
-			AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
-			return currentms;
+			{
+				AIL_stream_ms_position(mp3Stream[nStream], NULL, &currentms);
+				return currentms;
+			}
 		}
 	}
 	
