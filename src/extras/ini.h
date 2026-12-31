@@ -427,6 +427,28 @@ namespace mINI
 	private:
 		std::ofstream fileWriteStream;
 
+		void writeCollection(INIMap<std::string> const& collection)
+		{
+			fileWriteStream << INIStringUtil::endl;
+			auto it2 = collection.begin();
+			for (;;)
+			{
+				auto key = it2->first;
+				INIStringUtil::replace(key, "=", "\\=");
+				auto value = it2->second;
+				INIStringUtil::trim(value);
+				fileWriteStream
+					<< key
+					<< ((prettyPrint) ? " = " : "=")
+					<< value;
+				if (++it2 == collection.end())
+				{
+					break;
+				}
+				fileWriteStream << INIStringUtil::endl;
+			}
+		}
+
 	public:
 		bool prettyPrint = false;
 
@@ -457,24 +479,7 @@ namespace mINI
 					<< "]";
 				if (collection.size())
 				{
-					fileWriteStream << INIStringUtil::endl;
-					auto it2 = collection.begin();
-					for (;;)
-					{
-						auto key = it2->first;
-						INIStringUtil::replace(key, "=", "\\=");
-						auto value = it2->second;
-						INIStringUtil::trim(value);
-						fileWriteStream
-							<< key
-							<< ((prettyPrint) ? " = " : "=")
-							<< value;
-						if (++it2 == collection.end())
-						{
-							break;
-						}
-						fileWriteStream << INIStringUtil::endl;
-					}
+					writeCollection(collection);
 				}
 				if (++it == data.end())
 				{
