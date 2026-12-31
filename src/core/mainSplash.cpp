@@ -211,9 +211,9 @@ LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 #endif
 
 #ifndef GTA_PS2
-	if(DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
+	if(DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255))
 #else
-	DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+	DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255);
 #endif
 	{
 		CSprite2d::SetRecipNearClip();
@@ -302,10 +302,10 @@ LoadingIslandScreen(const char *levelName)
 	name = TheText.Get(levelName);
 	
 #ifndef GTA_PS2
-	if(!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
+	if(!DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255))
 		return;
 #else
-	DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
+	DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255);
 #endif
 
 	StartFrameWithSplash(splash);

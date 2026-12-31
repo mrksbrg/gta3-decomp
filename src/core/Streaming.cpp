@@ -833,7 +833,7 @@ CStreaming::PrintStreamingBufferState()
 	while (i < NUMSTREAMINFO) {
 		while (true) {
 			int j = 0;
-			DoRWStuffStartOfFrame(50, 50, 50, 0, 0, 0, 255);
+			DoRWStuffStartOfFrame({ 50, 50, 50, 0, 0, 0 }, 255);
 			CPad::UpdatePads();
 			CSprite2d::InitPerFrame();
 			CFont::InitPerFrame();
