@@ -68,7 +68,7 @@ ReactToFarExplosion(CCivilianPed *civilian, const CVector2D &eventDistVec)
 {
 	if (civilian->bGonnaInvestigateEvent) {
 		if (civilian->CharCreatedBy != MISSION_CHAR && !civilian->IsGangMember())
-			civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, 6.0f, 30000, 0.0f);
+			civilian->SetInvestigateEvent(EVENT_EXPLOSION, civilian->m_eventOrThreat, { 6.0f, 30000 }, 0.0f);
 
 	} else {
 		WalkAwayFromExplosion(civilian, eventDistVec);
@@ -225,7 +225,7 @@ InvestigateDeadPed(CCivilianPed *civilian)
 	if (civilian->IsGangMember() || DoesNotReport(civilian, crime, eligibleToReport))
 #endif
 	if (investigateDeadPed)
-		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), 1.0f, 20000, 0.0f);
+		civilian->SetInvestigateEvent(EVENT_DEAD_PED, CVector2D(civilian->m_pEventEntity->GetPosition()), { 1.0f, 20000 }, 0.0f);
 }
 
 static void

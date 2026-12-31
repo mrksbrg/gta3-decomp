@@ -32,7 +32,7 @@ StartLookingAtEvent(CPed *ped)
 }
 
 void
-CPed::SetInvestigateEvent(eEventType event, CVector2D pos, float distanceToCountDone, uint16 time, float angle)
+CPed::SetInvestigateEvent(eEventType event, CVector2D pos, const tInvestigation &investigation, float angle)
 {
 	if (!IsPedInControl() || CharCreatedBy == MISSION_CHAR)
 		return;
@@ -40,10 +40,10 @@ CPed::SetInvestigateEvent(eEventType event, CVector2D pos, float distanceToCount
 	SetStoredState();
 	bFindNewNodeAfterStateRestore = false;
 	SetPedState(PED_INVESTIGATE);
-	m_chatTimer = CTimer::GetTimeInMilliseconds() + time;
+	m_chatTimer = CTimer::GetTimeInMilliseconds() + investigation.time;
 	m_eventType = event;
 	m_eventOrThreat = pos;
-	m_distanceToCountSeekDone = distanceToCountDone;
+	m_distanceToCountSeekDone = investigation.distanceToCountDone;
 	m_fAngleToEvent = angle;
 
 	StartLookingAtEvent(this);

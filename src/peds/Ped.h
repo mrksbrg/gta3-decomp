@@ -304,6 +304,12 @@ struct tHitPart
 	uint8 direction;
 };
 
+struct tInvestigation
+{
+	float distanceToCountDone;
+	uint16 time;
+};
+
 class CPed : public CPhysical
 {
 public:
@@ -703,7 +709,7 @@ public:
 	void InvestigateEvent(void);
 	bool IsPedDoingDriveByShooting(void);
 	bool IsRoomToBeCarJacked(void);
-	void SetInvestigateEvent(eEventType, CVector2D, float, uint16, float);
+	void SetInvestigateEvent(eEventType, CVector2D, const tInvestigation &investigation, float);
 	bool LookForInterestingNodes(void);
 	void LookForSexyCars(void);
 	void LookForSexyPeds(void);
