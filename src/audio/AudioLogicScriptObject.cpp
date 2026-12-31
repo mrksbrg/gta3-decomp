@@ -28,6 +28,19 @@ IsFireAudible(uint8 i)
 }
 
 static uint8
+SetDefaultFireSample(cAudioManager *audio, uint8 i)
+{
+	uint8 Vol;
+	audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
+	audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
+	audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+	Vol = FIRE_DEFAULT_VOLUME;
+	audio->m_sQueueSample.m_nPriority = 8;
+	return Vol;
+}
+
+static uint8
 SetFireSample(cAudioManager *audio, CEntity *entity, uint8 i)
 {
 	uint8 Vol;
@@ -50,20 +63,10 @@ SetFireSample(cAudioManager *audio, CEntity *entity, uint8 i)
 			audio->m_sQueueSample.m_nPriority = 10;
 			break;
 		default:
-			audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
-			audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
-			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
-			Vol = FIRE_DEFAULT_VOLUME;
-			audio->m_sQueueSample.m_nPriority = 8;
+			Vol = SetDefaultFireSample(audio, i);
 		}
 	} else {
-		audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
-		audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
-		Vol = FIRE_DEFAULT_VOLUME;
-		audio->m_sQueueSample.m_nPriority = 8;
+		Vol = SetDefaultFireSample(audio, i);
 	}
 	return Vol;
 }
