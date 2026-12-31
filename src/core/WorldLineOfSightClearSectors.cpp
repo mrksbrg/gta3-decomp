@@ -37,25 +37,40 @@ AreDummiesClear(bool checkDummies, bool ignoreSeeThrough, const CColLine &line, 
 }
 
 static bool
-AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+AreListsClear(CPtrList &list, CPtrList &overlapping, const CColLine &line, bool ignoreSeeThrough)
 {
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS], line, ignoreSeeThrough))
+	if(!CWorld::GetIsLineOfSightSectorListClear(list, line, ignoreSeeThrough))
 		return false;
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line,
-	                                    ignoreSeeThrough))
+	if(!CWorld::GetIsLineOfSightSectorListClear(overlapping, line, ignoreSeeThrough))
 		return false;
 	return true;
 }
 
 static bool
+AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	return AreListsClear(sector.m_lists[ENTITYLIST_BUILDINGS], sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, ignoreSeeThrough);
+}
+
+static bool
 AreVehiclesClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
 {
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES], line, ignoreSeeThrough))
-		return false;
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line,
-	                                    ignoreSeeThrough))
-		return false;
-	return true;
+	return AreListsClear(sector.m_lists[ENTITYLIST_VEHICLES], sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, ignoreSeeThrough);
+}
+
+static bool
+AreObjectsAndDummiesClear(CSector &sector, const CColLine &line, const CSightChecks &checks)
+{
+	if(checks.checkObjects) {
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, checks.ignoreSeeThrough,
+		                                    checks.ignoreSomeObjects))
+			return false;
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, checks.ignoreSeeThrough,
+		                                    checks.ignoreSomeObjects))
+			return false;
+	}
+
+	return AreDummiesClear(checks.checkDummies, checks.ignoreSeeThrough, line, sector);
 }
 
 bool
@@ -67,23 +82,10 @@ CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, const
 	if(checks.checkVehicles && !AreVehiclesClear(sector, line, checks.ignoreSeeThrough))
 		return false;
 
-	if(checks.checkPeds) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS], line, checks.ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
-			return false;
-	}
+	if(checks.checkPeds && !AreListsClear(sector.m_lists[ENTITYLIST_PEDS], sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
+		return false;
 
-	if(checks.checkObjects) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, checks.ignoreSeeThrough,
-		                                    checks.ignoreSomeObjects))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, checks.ignoreSeeThrough,
-		                                    checks.ignoreSomeObjects))
-			return false;
-	}
-
-	return AreDummiesClear(checks.checkDummies, checks.ignoreSeeThrough, line, sector);
+	return AreObjectsAndDummiesClear(sector, line, checks);
 }
 
 static bool
