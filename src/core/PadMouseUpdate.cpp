@@ -66,6 +66,20 @@ SetMouseWheel(CMouseControllerState &state, int32 wheel)
 }
 #endif
 
+#if !(defined RW_D3D9 || defined RWLIBS)
+static void
+FindCursorDirections(int32 &signX, int32 &signy)
+{
+	if (!FrontEndMenuManager.m_bMenuActive)
+	{
+		if (MousePointerStateHelper.bInvertVertically)
+			signy = -1;
+		if (MousePointerStateHelper.bInvertHorizontally)
+			signX = -1;
+	}
+}
+#endif
+
 void CPad::UpdateMouse()
 {
 #if defined RW_D3D9 || defined RWLIBS
@@ -110,13 +124,7 @@ void CPad::UpdateMouse()
 		int32 signX = 1;
 		int32 signy = 1;
 
-		if (!FrontEndMenuManager.m_bMenuActive)
-		{
-			if (MousePointerStateHelper.bInvertVertically)
-				signy = -1;
-			if (MousePointerStateHelper.bInvertHorizontally)
-				signX = -1;
-		}
+		FindCursorDirections(signX, signy);
 
 		PCTempMouseControllerState.Clear();
 
