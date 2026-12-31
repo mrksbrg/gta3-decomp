@@ -504,22 +504,20 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 #ifdef VC_PED_PORTS
 		}
 #endif
-	} else {
+	} else if (phase == LINE_UP_TO_CAR_START) {
 		// We may need to raise up the ped
-		if (phase == LINE_UP_TO_CAR_START) {
-			currentZ = GetPosition().z;
+		currentZ = GetPosition().z;
 
-			if (neededPos.z > currentZ) {
+		if (neededPos.z > currentZ) {
 #ifdef VC_PED_PORTS
-				if (multExtractedFromAnimBus) {
-					neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
-				} else {
+			if (multExtractedFromAnimBus) {
+				neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
+			} else {
 #endif
-					RaiseToSeat(this, neededPos, autoZPos, vehAnim);
+				RaiseToSeat(this, neededPos, autoZPos, vehAnim);
 #ifdef VC_PED_PORTS
-				}
-#endif
 			}
+#endif
 		}
 	}
 
