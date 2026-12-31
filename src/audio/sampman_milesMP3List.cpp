@@ -304,6 +304,15 @@ StopSearch(HANDLE hFind, FILE *f)
 		fclose(f);
 }
 
+static int32
+MakeMP3Path(char *filepath, const WIN32_FIND_DATA &fd)
+{
+	strcpy(filepath, _mp3DirectoryPath);
+	strcat(filepath, fd.cFileName);
+	
+	return strlen(filepath);
+}
+
 static void
 _FindMP3s(void)
 {
@@ -320,10 +329,7 @@ _FindMP3s(void)
 	if ( !StartSearch(path, hFind, fd) )
 		return;
 	
-	strcpy(filepath, _mp3DirectoryPath);
-	strcat(filepath, fd.cFileName);
-	
-	int32 filepathlen = strlen(filepath);
+	int32 filepathlen = MakeMP3Path(filepath, fd);
 	
 	if ( filepathlen <= 0)
 	{
@@ -375,10 +381,7 @@ _FindMP3s(void)
 	{
 		if ( bInitFirstEntry )
 		{
-			strcpy(filepath, _mp3DirectoryPath);
-			strcat(filepath, fd.cFileName);
-			
-			int32 filepathlen = strlen(filepath);
+			int32 filepathlen = MakeMP3Path(filepath, fd);
 			
 			ReportName(f, fd);
 			
@@ -417,10 +420,7 @@ _FindMP3s(void)
 		}
 		else
 		{
-			strcpy(filepath, _mp3DirectoryPath);
-			strcat(filepath, fd.cFileName);
-			
-			int32 filepathlen = strlen(filepath);
+			int32 filepathlen = MakeMP3Path(filepath, fd);
 			
 			if ( filepathlen <= 0 )
 				continue;
