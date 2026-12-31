@@ -555,3 +555,21 @@ mac-553,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-31 01:15,0b9
 mac-554,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 01:17,fe989cb06b,9.68,1,2026-12-31 01:17,3d3aeaabed,10.0,kept
 mac-555,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 01:20,55113c916d,5.97,3,2026-12-31 01:26,a52c7c5bde,5.72,undone
 mac-556,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-31 01:26,c7fd90d0d6,9.68,3,2026-12-31 01:29,d009e66314,10.0,kept
+mac-557,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:40,c9482d4991,8.12,0,2026-12-31 01:41,9cf7b46083,8.12,undone
+mac-558,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:41,563cf3e35d,8.28,0,2026-12-31 01:41,4f81aabe6f,8.28,undone
+mac-559,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:42,855ed73f66,8.12,1,2026-12-31 01:43,0e01daf8af,8.14,kept
+mac-560,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:44,6240193e9b,8.28,2,2026-12-31 01:45,22543a6879,9.09,kept
+mac-561,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 01:46,f54db71f37,4.3,3,2026-12-31 01:47,3ef7e6c3e3,4.5,kept
+mac-562,src/skel/glfw/glfw.cpp,smell Bumpy Road Ahead,2026-12-31 01:47,4191f82a2c,4.5,7,2026-12-31 01:51,f51227d456,4.76,kept
+mac-563,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:51,aa3b13e68d,4.76,2,2026-12-31 01:52,10e5f934be,4.78,kept
+mac-564,src/skel/glfw/glfw.cpp,smell Complex Conditional,2026-12-31 01:53,cd95ebe29f,4.78,3,2026-12-31 01:54,41a33c00f1,5.35,kept
+mac-565,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:55,29bc554dc7,5.35,5,2026-12-31 01:58,c535fd33a0,5.53,kept
+mac-566,src/core/PoolsMissionVehicles.cpp,smell Complex Method,2026-12-31 01:58,b3045cb5eb,9.43,3,2026-12-31 02:00,015e1eb517,10.0,kept
+mac-567,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 02:00,d5c30dd884,9.15,0,2026-12-31 02:01,183888ab89,9.15,undone
+mac-568,src/core/mainMemory.cpp,smell Large Method,2026-12-31 02:01,1d6da234d0,9.55,0,2026-12-31 02:01,f21f01f928,9.55,undone
+mac-569,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 02:01,c29a3a3ff2,5.53,9,2026-12-31 02:15,90684fd6ca,5.64,kept
+mac-570,src/skel/glfw/glfw.cpp,smell Complex Conditional,2026-12-31 02:16,3fa8fcc973,5.64,2,2026-12-31 02:18,6e61255f06,5.98,kept
+mac-571,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 02:18,e038098231,5.98,1,2026-12-31 02:19,b0987d9311,6.14,kept
+mac-572,src/skel/glfw/glfw.cpp,smell Bumpy Road Ahead,2026-12-31 02:19,efafa73510,6.14,1,2026-12-31 02:21,9b8b5a4b4e,6.16,kept
+mac-573,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 02:22,784cc36d27,6.16,3,2026-12-31 02:25,58da424702,6.4,kept
+mac-574,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 02:37,b1529c033c,6.4,6,2026-12-31 02:47,13f7356168,6.6,kept

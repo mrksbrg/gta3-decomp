@@ -8,6 +8,10 @@
 3. **`glfw.cpp`, the keyboard** (a file of its own, about half a point): `initkeymap` is `static` and there twice, once in each half of an `#if`, so the split's header may not declare it.
 4. **`glfw.cpp`, the video mode and the command line** (4.30 to 5.15 and 4.61, each a file of its own): `GcurSel`, `GcurSelVM`, `defaultFullscreenRes` and `CommandLineToArgv` have namesakes
    in `win.cpp`, so they can't lose their `static`. No build compiles both files. If the check may know that, both splits are ready.
+5. **A helper for the `#else` or `#elif` half of an `#if`**: `samewords.py` and `wrapped.py` take a new helper only inside an `#if` of its own that repeats the condition word for word, and that can't be written for an
+   `#else`. `ControllerConfig.cpp` (`UpdateJoyButtonState`, 9.84 to 10) and `PadMouseUpdate.cpp` (`CPad::UpdateMouse`, 9.45 to 9.84) wait for that. If the check may read `#if !(...)` as the other half, both are ready.
+6. **For lane lap1, whose files they are** (drafts, tried on a copy, not made): `mainMemory.cpp` 9.55 to 10 (`PrintMemoryUsage`, one function for the 16 equal lines, Recipe M),
+   `mainEvents.cpp` 9.15 to 9.23 (`Idle`).
 
 Two notes:
 
@@ -15,7 +19,7 @@ Two notes:
 - Splits of `PadCar.cpp`, `PadOnFoot.cpp`, `PadCamera.cpp`, `CamLook.cpp`, `StreamingDelete.cpp`, `ZoneCullPoints.cpp` and `Script5CollectiveObjective.cpp` would show about 10 for both halves. They only put
   look-alike functions into two files, where the duplicates are no longer counted, so they are not made.
 
-**Four more drafts of recipes, for the owner to decide** (31 December). None is merged, each has its text beside it in `docs/refactoring/recipe-draft-*.md`:
+**Five more drafts of recipes, for the owner to decide** (31 December). None is merged, each has its text beside it in `docs/refactoring/recipe-draft-*.md`:
 
 | Branch | Draft | Files | Gain |
 |---|---|---|---|
@@ -23,6 +27,7 @@ Two notes:
 | `campaign/mac-try-318` | Y, each `goto` of a `switch` written out, then Recipe L | `AudioLogicScriptObject.cpp` 7.36 to 9.84 | 2.48 |
 | `campaign/mac-try-319` | Z, Recipe L with code behind the `switch` | `AudioLogicFrontEnd.cpp` 8.55 to 9.51; `PolRadioSuspect.cpp` 8.36 to 9.68 | 2.28 |
 | `campaign/mac-try-320` | AA, a group of `case` labels becomes one question in front of the `switch` | `ControllerTextKeyboard`, `CarCtrlChooseModel`, `Script5AreaChecks`, `ScriptCoordinates`, `ExplosionUpdate` to 10; `CameraTrainNodes` to 9.84; `events` 8.97 to 9.38 | 2.46 |
+| `campaign/mac-try-321` | BB, Recipe L for a chain of `strncmp` | `PadCheats.cpp` 9.2 to 10 | 0.8 |
 
 Tried without a gain: `AudioLogicPed.cpp` with Y and Z and one function per sound (7.65 to at most 7.05, the parts look alike), and both halves of `CollisionModels.cpp` in files of their own
 (5.97 to 6.33 and about 8.6, so the missing points only move).
