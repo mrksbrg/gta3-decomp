@@ -379,19 +379,17 @@ HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 	if (Abs(way.angleDiffBtwObjCenterAndForward) < way.objTopRightHeading) {
 		if (HeadPastBackSide(ped, way, localPosToHead))
 			return true;
-	} else {
-		if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
-			if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
-				if (HeadPastRight(ped, way, localPosToHead))
-					return true;
-			} else {
-				if (HeadPastLeft(ped, way, localPosToHead))
-					return true;
-			}
+	} else if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
+		if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
+			if (HeadPastRight(ped, way, localPosToHead))
+				return true;
 		} else {
-			HeadPastFront(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.goingToEnterCar, way.goingToEnterCarAndItsVan,
-				way.entityOnTopLeftOfObj, way.entityOnTopRightOfObj }, localPosToHead);
+			if (HeadPastLeft(ped, way, localPosToHead))
+				return true;
 		}
+	} else {
+		HeadPastFront(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.goingToEnterCar, way.goingToEnterCarAndItsVan,
+			way.entityOnTopLeftOfObj, way.entityOnTopRightOfObj }, localPosToHead);
 	}
 	return false;
 }
