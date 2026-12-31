@@ -41,6 +41,72 @@ MustPickupSoundWait(bool8 processedPickup, uint32 frameCounter, uint32 &nextFram
 	return processedPickup && !StartWaitIfOver(frameCounter, nextFrame);
 }
 
+struct tFrontEndSound
+{
+	int16 sound;
+	uint32 sampleIndex;
+	bool8 stereo;
+	bool8 frontendBank;
+	bool8 pickup;
+	bool8 mission;
+};
+
+static const tFrontEndSound aFrontEndSounds[] = {
+	{ SOUND_FRONTEND_RADIO_TURN_OFF, SFX_RADIO_CLICK, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_FRONTEND_RADIO_CHANGE, SFX_RADIO_CLICK, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_HUD, SFX_INFO, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_FRONTEND_MENU_STARTING, SFX_START_BUTTON_LEFT, TRUE, FALSE, FALSE, FALSE },
+	{ SOUND_FRONTEND_MENU_NEW_PAGE, SFX_PAGE_CHANGE_AND_BACK_LEFT, TRUE, TRUE, FALSE, FALSE },
+	{ SOUND_FRONTEND_MENU_NAVIGATION, SFX_HIGHLIGHT_LEFT, TRUE, TRUE, FALSE, FALSE },
+	{ SOUND_FRONTEND_MENU_SETTING_CHANGE, SFX_SELECT_LEFT, TRUE, TRUE, FALSE, FALSE },
+	{ SOUND_FRONTEND_MENU_BACK, SFX_SUB_MENU_BACK_LEFT, TRUE, TRUE, FALSE, FALSE },
+	{ SOUND_FRONTEND_STEREO, SFX_STEREO_LEFT, TRUE, TRUE, FALSE, FALSE },
+	{ SOUND_FRONTEND_MONO, SFX_MONO, FALSE, TRUE, FALSE, FALSE },
+	{ SOUND_FRONTEND_FAIL, SFX_ERROR_LEFT, TRUE, TRUE, FALSE, FALSE },
+	{ SOUND_RACE_START_GO, SFX_PART_MISSION_COMPLETE, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_PART_MISSION_COMPLETE, SFX_PART_MISSION_COMPLETE, FALSE, FALSE, FALSE, TRUE },
+	{ SOUND_RACE_START_3, SFX_TIMER_BEEP, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_RACE_START_2, SFX_TIMER_BEEP, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_RACE_START_1, SFX_TIMER_BEEP, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_CLOCK_TICK, SFX_TIMER_BEEP, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_WEAPON_SNIPER_SHOT_NO_ZOOM, SFX_ERROR_FIRE_RIFLE, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_WEAPON_ROCKET_SHOT_NO_ZOOM, SFX_ERROR_FIRE_ROCKET_LAUNCHER, FALSE, FALSE, FALSE, FALSE },
+	{ SOUND_PICKUP_WEAPON_BOUGHT, SFX_PICKUP_1_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_WEAPON, SFX_PICKUP_1_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_BONUS, SFX_PICKUP_3_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_MONEY, SFX_PICKUP_3_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_HIDDEN_PACKAGE, SFX_PICKUP_3_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_PACMAN_PILL, SFX_PICKUP_3_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_PACMAN_PACKAGE, SFX_PICKUP_3_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_FLOAT_PACKAGE, SFX_PICKUP_3_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_ERROR, SFX_PICKUP_ERROR_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_GARAGE_NO_MONEY, SFX_PICKUP_ERROR_LEFT, TRUE, FALSE, FALSE, FALSE },
+	{ SOUND_GARAGE_BAD_VEHICLE, SFX_PICKUP_ERROR_LEFT, TRUE, FALSE, FALSE, FALSE },
+	{ SOUND_GARAGE_BOMB_ALREADY_SET, SFX_PICKUP_ERROR_LEFT, TRUE, FALSE, FALSE, FALSE },
+	{ SOUND_GARAGE_OPENING, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_GARAGE_BOMB1_SET, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_GARAGE_BOMB2_SET, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_GARAGE_BOMB3_SET, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_41, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_GARAGE_VEHICLE_DECLINED, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_GARAGE_VEHICLE_ACCEPTED, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_HEALTH, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_4B, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_ADRENALINE, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_PICKUP_ARMOUR, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_EVIDENCE_PICKUP, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+	{ SOUND_UNLOAD_GOLD, SFX_PICKUP_2_LEFT, TRUE, FALSE, TRUE, FALSE },
+};
+
+static const tFrontEndSound*
+FindFrontEndSound(int16 sound)
+{
+	for (const tFrontEndSound &row : aFrontEndSounds)
+		if (row.sound == sound)
+			return &row;
+	return nil;
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -48,6 +114,7 @@ cAudioManager::ProcessFrontEnd()
 	bool8 processedPickup;
 	bool8 processedMission;
 	bool8 frontendBank;
+	int16 sound;
 
 	static uint8 iSound = 0;
 	static uint32 cPickupNextFrame = 0;
@@ -58,68 +125,18 @@ cAudioManager::ProcessFrontEnd()
 		stereo = FALSE;
 		processedMission = FALSE;
 		frontendBank = FALSE;
-		switch (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i]) {
-		case SOUND_FRONTEND_RADIO_TURN_OFF:
-		case SOUND_FRONTEND_RADIO_CHANGE:
-			m_sQueueSample.m_nSampleIndex = SFX_RADIO_CLICK;
-			break;
-		case SOUND_HUD:
-			m_sQueueSample.m_nSampleIndex = SFX_INFO;
-			break;
-		case SOUND_FRONTEND_MENU_STARTING:
-			m_sQueueSample.m_nSampleIndex = SFX_START_BUTTON_LEFT;
-			stereo = TRUE;
-			break;
-		case SOUND_FRONTEND_MENU_NEW_PAGE:
-			m_sQueueSample.m_nSampleIndex = SFX_PAGE_CHANGE_AND_BACK_LEFT;
-			stereo = TRUE;
-			frontendBank = TRUE;
-			break;
-		case SOUND_FRONTEND_MENU_NAVIGATION:
-			m_sQueueSample.m_nSampleIndex = SFX_HIGHLIGHT_LEFT;
-			stereo = TRUE;
-			frontendBank = TRUE;
-			break;
-		case SOUND_FRONTEND_MENU_SETTING_CHANGE:
-			m_sQueueSample.m_nSampleIndex = SFX_SELECT_LEFT;
-			stereo = TRUE;
-			frontendBank = TRUE;
-			break;
-		case SOUND_FRONTEND_MENU_BACK:
-			m_sQueueSample.m_nSampleIndex = SFX_SUB_MENU_BACK_LEFT;
-			stereo = TRUE;
-			frontendBank = TRUE;
-			break;
-		case SOUND_FRONTEND_STEREO:
-			m_sQueueSample.m_nSampleIndex = SFX_STEREO_LEFT;
-			stereo = TRUE;
-			frontendBank = TRUE;
-			break;
-		case SOUND_FRONTEND_MONO:
-			m_sQueueSample.m_nSampleIndex = SFX_MONO;
-			frontendBank = TRUE;
-			break;
+		sound = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i];
+		const tFrontEndSound *row = FindFrontEndSound(sound);
+		if (row != nil) {
+			m_sQueueSample.m_nSampleIndex = row->sampleIndex;
+			stereo = row->stereo;
+			frontendBank = row->frontendBank;
+			processedPickup = row->pickup;
+			processedMission = row->mission;
+		} else switch (sound) {
 		case SOUND_FRONTEND_AUDIO_TEST:
 			m_sQueueSample.m_nSampleIndex = m_anRandomTable[0] % 3 + SFX_NOISE_BURST_1;
 			frontendBank = TRUE;
-			break;
-		case SOUND_FRONTEND_FAIL:
-			m_sQueueSample.m_nSampleIndex = SFX_ERROR_LEFT;
-			frontendBank = TRUE;
-			stereo = TRUE;
-			break;
-		case SOUND_RACE_START_GO:
-			m_sQueueSample.m_nSampleIndex = SFX_PART_MISSION_COMPLETE;
-			break;
-		case SOUND_PART_MISSION_COMPLETE:
-			m_sQueueSample.m_nSampleIndex = SFX_PART_MISSION_COMPLETE;
-			processedMission = TRUE;
-			break;
-		case SOUND_RACE_START_3:
-		case SOUND_RACE_START_2:
-		case SOUND_RACE_START_1:
-		case SOUND_CLOCK_TICK:
-			m_sQueueSample.m_nSampleIndex = SFX_TIMER_BEEP;
 			break;
 		case SOUND_PAGER:
 #ifdef GTA_PS2
@@ -133,56 +150,6 @@ cAudioManager::ProcessFrontEnd()
 			m_sQueueSample.m_nSampleIndex = SFX_PAGER;
 			break;
 #endif
-		case SOUND_WEAPON_SNIPER_SHOT_NO_ZOOM:
-			m_sQueueSample.m_nSampleIndex = SFX_ERROR_FIRE_RIFLE;
-			break;
-		case SOUND_WEAPON_ROCKET_SHOT_NO_ZOOM:
-			m_sQueueSample.m_nSampleIndex = SFX_ERROR_FIRE_ROCKET_LAUNCHER;
-			break;
-		case SOUND_PICKUP_WEAPON_BOUGHT:
-		case SOUND_PICKUP_WEAPON:
-			m_sQueueSample.m_nSampleIndex = SFX_PICKUP_1_LEFT;
-			processedPickup = TRUE;
-			stereo = TRUE;
-			break;
-		case SOUND_PICKUP_BONUS:
-		case SOUND_PICKUP_MONEY:
-		case SOUND_PICKUP_HIDDEN_PACKAGE:
-		case SOUND_PICKUP_PACMAN_PILL:
-		case SOUND_PICKUP_PACMAN_PACKAGE:
-		case SOUND_PICKUP_FLOAT_PACKAGE:
-			m_sQueueSample.m_nSampleIndex = SFX_PICKUP_3_LEFT;
-			processedPickup = TRUE;
-			stereo = TRUE;
-			break;
-		case SOUND_PICKUP_ERROR:
-			m_sQueueSample.m_nSampleIndex = SFX_PICKUP_ERROR_LEFT;
-			processedPickup = TRUE;
-			stereo = TRUE;
-			break;
-		case SOUND_GARAGE_NO_MONEY:
-		case SOUND_GARAGE_BAD_VEHICLE:
-		case SOUND_GARAGE_BOMB_ALREADY_SET:
-			m_sQueueSample.m_nSampleIndex = SFX_PICKUP_ERROR_LEFT;
-			stereo = TRUE;
-			break;
-		case SOUND_GARAGE_OPENING:
-		case SOUND_GARAGE_BOMB1_SET:
-		case SOUND_GARAGE_BOMB2_SET:
-		case SOUND_GARAGE_BOMB3_SET:
-		case SOUND_41:
-		case SOUND_GARAGE_VEHICLE_DECLINED:
-		case SOUND_GARAGE_VEHICLE_ACCEPTED:
-		case SOUND_PICKUP_HEALTH:
-		case SOUND_4B:
-		case SOUND_PICKUP_ADRENALINE:
-		case SOUND_PICKUP_ARMOUR:
-		case SOUND_EVIDENCE_PICKUP:
-		case SOUND_UNLOAD_GOLD:
-			m_sQueueSample.m_nSampleIndex = SFX_PICKUP_2_LEFT;
-			processedPickup = TRUE;
-			stereo = TRUE;
-			break;
 		default:
 			continue;
 		}
