@@ -59,33 +59,31 @@ AreVehiclesClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
 }
 
 bool
-CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool checkBuildings, bool checkVehicles,
-                                    bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
-                                    bool ignoreSomeObjects)
+CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, const CSightChecks &checks)
 {
-	if(checkBuildings && !AreBuildingsClear(sector, line, ignoreSeeThrough))
+	if(checks.checkBuildings && !AreBuildingsClear(sector, line, checks.ignoreSeeThrough))
 		return false;
 
-	if(checkVehicles && !AreVehiclesClear(sector, line, ignoreSeeThrough))
+	if(checks.checkVehicles && !AreVehiclesClear(sector, line, checks.ignoreSeeThrough))
 		return false;
 
-	if(checkPeds) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS], line, ignoreSeeThrough))
+	if(checks.checkPeds) {
+		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS], line, checks.ignoreSeeThrough))
 			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, ignoreSeeThrough))
+		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
 			return false;
 	}
 
-	if(checkObjects) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, ignoreSeeThrough,
-		                                    ignoreSomeObjects))
+	if(checks.checkObjects) {
+		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, checks.ignoreSeeThrough,
+		                                    checks.ignoreSomeObjects))
 			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, ignoreSeeThrough,
-		                                    ignoreSomeObjects))
+		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS_OVERLAP], line, checks.ignoreSeeThrough,
+		                                    checks.ignoreSomeObjects))
 			return false;
 	}
 
-	return AreDummiesClear(checkDummies, ignoreSeeThrough, line, sector);
+	return AreDummiesClear(checks.checkDummies, checks.ignoreSeeThrough, line, sector);
 }
 
 static bool
