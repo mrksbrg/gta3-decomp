@@ -351,3 +351,4 @@ lap1-345,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:29,57f95d66
 lap1-346,src/peds/PedThreats.cpp,smell LookForDriverToFear and LookForPedToFear take five arguments,2026-12-31 02:35,1ade0b11cd,8.08,2,2026-12-31 02:38,54a79ef384,8.33,kept
 lap1-347,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:38,aa87f027a3,8.33,10,2026-12-31 02:47,a7f5df31ef,9.68,kept
 lap1-348,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-31 02:47,decf1e9f79,8.61,2,2026-12-31 02:53,8583895516,8.61,undone
+lap1-349,src/rw/TexRead.cpp,function CreateTxdImageForVideoCard,2026-12-31 02:54,e78168088e,9.43,,,,,open
