@@ -26,6 +26,18 @@ extern H3DSAMPLE opened_samples[MAXCHANNELS];
 #endif
 extern HSAMPLE opened_2dsamples[MAX2DCHANNELS];
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetVolumeIfAudible3D(int32 nChannel, uint8 nFade, uint8 nVolume)
+{
+	if ( nChannelVolume[nChannel] )
+	{
+		AIL_set_3D_sample_volume(opened_samples[nChannel],
+				nFade * nChannelVolume[nChannel] * nVolume >> 14);
+	}
+}
+#endif
+
 void
 cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
 {
@@ -41,11 +53,8 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 				continue;
 			if ( !GetChannelUsedFlag(i) )
 				continue;
-			if ( nChannelVolume[i] )
-			{
-				AIL_set_3D_sample_volume(opened_samples[i],
-						m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
-			}
+			SetVolumeIfAudible3D(i, m_nEffectsFadeVolume, m_nEffectsVolume);
+
 		}
 		else
 #endif
