@@ -10,6 +10,7 @@
 - **`FrameUpdate.cpp`, 9.38 to 10, three steps in one series:** Recipe R (`71dab0f14`, a struct for what the nodes add up to; the score falls to 9.09 for this one step), Recipe D (`1ea49ac27`, the skinned function uses the same helper) and Recipe A (`628f189e6`).
 - **`CameraControlGarage.cpp`, 9.48 to 10, four steps:** Recipe E three times (`cfc8d76bf`, `b49dfac01`, `4ffa7c4d2`), then Recipe D (`43ec42d73`): `FixCameraInGarageInCar` uses `FindDoorOfGarage` too.
 - **`custompipes_gl.cpp`, 9.84 to 10, one step:** Recipe E (`842eadc0f`), with `--trial left-out`.
+- **`ProjectileAdd.cpp`, 9.57 to 10, one step (new, 20:18):** Recipe E (`9dae302d3`), with `--read-by-eye "..."`: the helper gives back `velocity`, which the caller sets with it at the same place. `time` is in `checked-variables.csv` now, so take that file too.
 
 **SIX DRAFTS FOR YOU, three files from 9.6 to 9.68** (2026-12-31 19:40). On `campaign/win-try-coll`, on top of your tip `85680626d`, two steps for each of `Script5CollectiveLocateChar.cpp` (9.60), `Script5CollectiveLocateCar.cpp` (9.63) and `Script5CollectiveLocatePlayer.cpp` (9.63):
 
