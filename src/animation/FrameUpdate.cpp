@@ -235,14 +235,21 @@ struct ExtractedMotion2d
 	bool looped;
 };
 
+// How far a node got with its last update
+struct NodeProgress
+{
+	float totalBlendAmount;
+	bool nodelooped;
+};
+
 static void
-AddExtractedMotion2d(CAnimBlendNode **node, float totalBlendAmount, CVector &vec, bool nodelooped, ExtractedMotion2d &motion)
+AddExtractedMotion2d(CAnimBlendNode **node, const NodeProgress &progress, CVector &vec, ExtractedMotion2d &motion)
 {
 	if((*node)->association->HasTranslation()){
 		AddTranslation2d(*node, vec, motion.transx, motion.transy);
-		motion.looped |= nodelooped;
-		if(nodelooped){
-			(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
+		motion.looped |= progress.nodelooped;
+		if(progress.nodelooped){
+			(*node)->GetEndTranslation(vec, 1.0f-progress.totalBlendAmount);
 			AddXYTranslation(*node, vec, motion.endx, motion.endy);
 		}
 	}
@@ -271,7 +278,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
-				AddExtractedMotion2d(node, totalBlendAmount, vec, nodelooped, motion);
+				AddExtractedMotion2d(node, { totalBlendAmount, nodelooped }, vec, motion);
 			}
 		}
 		++*node;
@@ -483,7 +490,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
-				AddExtractedMotion2d(node, totalBlendAmount, vec, nodelooped, motion);
+				AddExtractedMotion2d(node, { totalBlendAmount, nodelooped }, vec, motion);
 			}
 		}
 		++*node;
