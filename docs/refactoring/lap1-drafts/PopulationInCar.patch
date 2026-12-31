@@ -1,16 +1,16 @@
 diff --git a/src/peds/PopulationInCar.cpp b/src/peds/PopulationInCar.cpp
-index 2e26e89..ea2795c 100644
+index 2e26e89..ce23be5 100644
 --- a/src/peds/PopulationInCar.cpp
 +++ b/src/peds/PopulationInCar.cpp
-@@ -83,6 +83,33 @@ SitInCar(CPed *newPed, CVehicle *car)
+@@ -83,6 +83,32 @@ SitInCar(CPed *newPed, CVehicle *car)
  #endif
  }
  
 +struct DriverOfCar
 +{
-+	int carModel;
-+	int preferredModel;
-+	int pedType;
++	int16 carModel;
++	int32 preferredModel;
++	int32 pedType;
 +};
 +
 +static const DriverOfCar DriversOfServiceCars[] = {
@@ -24,20 +24,22 @@ index 2e26e89..ea2795c 100644
 +};
 +
 +static const DriverOfCar*
-+FindDriverOfServiceCar(int carModel)
++FindDriverOfServiceCar(int16 carModel)
 +{
-+	for (int i = 0; i < ARRAY_SIZE(DriversOfServiceCars); i++) {
-+		if (DriversOfServiceCars[i].carModel == carModel)
-+			return &DriversOfServiceCars[i];
-+	}
++	for (const DriverOfCar &row : DriversOfServiceCars)
++		if (row.carModel == carModel)
++			return &row;
 +	return nil;
 +}
 +
  CPed*
  CPopulation::AddPedInCar(CVehicle* car)
  {
-@@ -96,32 +123,11 @@ CPopulation::AddPedInCar(CVehicle* car)
+@@ -94,34 +120,15 @@ CPopulation::AddPedInCar(CVehicle* car)
+ 
+ 	// May be eCopType, model index or non-sense(for medic), AddPed knows that by looking to ped type.
  	int preferredModel;
++	int16 carModel;
  
  	CTheZones::GetZoneInfoForTimeOfDay(&coors, &zoneInfo);
 -	switch (car->GetModelIndex()) {
@@ -66,11 +68,12 @@ index 2e26e89..ea2795c 100644
 -			preferredModel = COP_ARMY;
 -			pedType = PEDTYPE_COP;
 -			break;
-+	const DriverOfCar *driver = FindDriverOfServiceCar(car->GetModelIndex());
-+	if (driver) {
++	carModel = car->GetModelIndex();
++	const DriverOfCar *driver = FindDriverOfServiceCar(carModel);
++	if (driver != nil) {
 +		preferredModel = driver->preferredModel;
 +		pedType = driver->pedType;
-+	} else switch (car->GetModelIndex()) {
++	} else switch (carModel) {
  		case MI_TAXI:
  		case MI_CABBIE:
  		case MI_BORGNINE:

@@ -13,8 +13,7 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 | `core/MenuScreensCustom.cpp` | 9.68 | not scored | only Primitive Obsession is left, a ratio over all arguments of the file | not looked into yet | |
 | `extras/custompipes.cpp` | 9.68 | 10 (Recipe A, one struct for the row and the column in a table of values) | "custompipes.h:40: a new member function may not be virtual" | a wider rule: a virtual function with the same change in every class that has it | `custompipes.patch` |
 | `peds/PedLineUp.cpp` | 8.59 | 8.91 (Recipes X and W for the animations at the door) | "CPed::LineUpPedWithCar: no switch that stands by itself" | a wider Recipe X: a switch inside an `if`. A second draft with Recipe R gives 9.50; `vehAnim` and `zBlend` have no start value there | `PedLineUp.patch` |
-| `skel/win/winMessages.cpp` | 9.68 | 10 (Recipe X) | the size step of Recipe X is approved and not switched on yet | wait for the switch | `winMessages.patch` |
-| `peds/PopulationInCar.cpp` | 9.55 | 9.68 (Recipe Z) | Recipe Z is approved and not switched on yet | wait for the switch | `PopulationInCar.patch` |
+| `peds/PopulationInCar.cpp` | 9.55 | 9.68 (Recipe Z) | "a case runs on into the next one"; with that case ended by a `break`, "a break, a label or a goto in the middle of a case" | `lookrow.py` would have to take a case that stays word for word, also if it runs on into `default` or has an inner `break`: here the taxis | `PopulationInCar.patch` |
 | `peds/PlayerProcessStates.cpp` | 9.39 | 10 (Recipe AA, two steps) | Recipe AA is approved for three other files only | the owner's yes for this file | `PlayerProcessStates.patch` |
 | `peds/PedSetEntityObjective.cpp` | 9.60 | 9.66 with Recipe G, 10 with Recipe AA behind it | for Recipe G: "not the same words: IsObjectiveRepeated, line 79: `true` became ``"; for Recipe AA the same as above | a repair of `samewords.py` for `if(E) return true; break;` in front of `return false;`, and the owner's yes for this file | `PedSetEntityObjective.patch` |
 | `objects/ObjectDamage.cpp` | 9.68 | 10 (Recipe A, one struct for place and height) | "a CVector would be a copy now, and something may change it" | a wider rule: a field `const CVector *` for a parameter `const CVector &` | |
@@ -80,7 +79,7 @@ The file loses points for functions with five arguments or more, or because many
 | `core/FrontendController.cpp` | 8.87 | every draft with Recipes D, E and R is lower; one struct for the places: "did `do TEXT_L1_Y_VEH = 3.0f + TEXT_L1_Y`", so the order of the values changes |
 | `audio/sampman_milesPlay.cpp` | 9.09 | six alike functions. Recipe G alone stays at 9.09; so do six helpers for the 2D half with or without the variable `b2d`. After two of the six the score shows 9.38, only because the other four then look different, so that is no gain |
 | `audio/sampman_milesStreams.cpp` | 9.84 | two nested blocks in `PlayMP3s`; each gives back "done", "failed" or "go on" |
-| `audio/sampman_milesMP3List.cpp` | 9.37 | "not the same code in src/audio/sampman_milesMP3List.cpp: _FindMP3s differs" |
+| `audio/sampman_milesMP3List.cpp` | 9.37 | two helpers for preparing and appending the next MP3 (Recipe E) give 8.80: they look like the helpers for the first one, and `_FindMP3s` keeps cc 17. The body of its loop as a helper would need seven arguments |
 | `collision/CollisionLineBox.cpp` | 9.38 | Recipes D and M: 9.09 |
 | `peds/PedWayAround.cpp` | 9.38 | four alike functions; joined conditions, early returns and a name for "one of two corners is blocked" all stay at 9.38 |
 | `renderer/ParticleMgr.cpp` | 9.38 | the mean complexity of the file; five small functions more give 8.81 |
