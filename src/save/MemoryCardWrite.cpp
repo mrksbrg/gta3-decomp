@@ -101,6 +101,15 @@ FlushFile(int32 file, int &cmd, int &result1)
 }
 #endif
 
+#if defined(PS2)
+static void
+StartToWrite(int32 file, void *buff, int32 size)
+{
+	while ( sceMcWrite(file, buff, size) != sceMcResSucceed )
+		;
+}
+#endif
+
 int32
 CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 {
@@ -111,8 +120,7 @@ CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 	
 	CTimer::Stop();
 	
-	while ( sceMcWrite(file, buff, size) != sceMcResSucceed )
-		;
+	StartToWrite(file, buff, size);
 	
 	sceMcSync(0, &cmd, &result);
 	
