@@ -514,7 +514,7 @@ static const ModifierHash aModifierHashes[] = {
 	{ { &gDrift }, &gDriftHash },
 	{ { &gWords }, &gWordsHash },
 	{ { &gButtons }, &gButtonHash },
-	{ { &gOpcodes, &gCommands }, &gOpHash },
+	{ { &gOpcodes, &gCommands, &gStrays }, &gOpHash },
 	{ { &gVoices }, &gVoiceHash },
 	{ { &gCams, &gSights }, &gCamsHash },
 	{ { &gZones }, &gZoneHash },
