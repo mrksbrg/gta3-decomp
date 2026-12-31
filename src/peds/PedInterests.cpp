@@ -397,6 +397,16 @@ LimitToLastColumn(int &maxX)
 #endif
 }
 
+static void
+LimitToLastRow(int &maxY)
+{
+#ifdef FIX_BUGS
+	if (maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y - 1;
+#else
+	if (maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
+#endif
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -418,11 +428,7 @@ CPed::LookForInterestingNodes(void)
 	LimitToLastColumn(maxX);
 
 	int maxY = CWorld::GetSectorIndexY(GetPosition().y + CHECK_NEARBY_THINGS_MAX_DIST);
-#ifdef FIX_BUGS
-	if (maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y - 1;
-#else
-	if (maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
-#endif
+	LimitToLastRow(maxY);
 
 	for (int curY = minY; curY <= maxY && !found; curY++) {
 		for (int curX = minX; curX <= maxX && !found; curX++) {
