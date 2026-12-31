@@ -389,27 +389,24 @@ FormatCardNow(void)
 void
 TriggerSaveZone_FormatCard(CMenuMultiChoiceTriggered *widget)
 {
-	if ( widget )
+	if ( !widget )
+		return;
+
+	FillMenuWithMemCardFileListing(&MenuSaveZoneSSL_1, TriggerSaveZone_BackToMainMenuTwoLines, TriggerSaveZone_SaveSlots, nil, 0, 34, 22);
+	
+	if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
 	{
-		FillMenuWithMemCardFileListing(&MenuSaveZoneSSL_1, TriggerSaveZone_BackToMainMenuTwoLines, TriggerSaveZone_SaveSlots, nil, 0, 34, 22);
-		
-		if ( TheMemoryCard.GetError() == CMemoryCard::NO_ERR_SUCCESS)
-		{
-			ShowAlreadyFormatted();
-		}
-		else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT)
-		{
-			ShowCardError();
-		}
-		else
-		{
-			if ( !MemCardAccessTriggerCaller.CanCall() )
-				MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
-			else
-			{
-				FormatCardNow();
-			}
-		}
+		ShowAlreadyFormatted();
+	}
+	else if ( TheMemoryCard.GetError() != CMemoryCard::ERR_NOFORMAT)
+	{
+		ShowCardError();
+	}
+	else if ( !MemCardAccessTriggerCaller.CanCall() )
+		MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_FormatCard, widget);
+	else
+	{
+		FormatCardNow();
 	}
 }
 
