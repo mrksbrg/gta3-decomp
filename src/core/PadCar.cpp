@@ -166,38 +166,7 @@ bool CPad::HornJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		{
-			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
-
-			break;
-		}
-
-		case 1:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.LeftShock, OldState.LeftShock), IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.LeftShock, OldState.LeftShock) });
 }
 
 static bool
