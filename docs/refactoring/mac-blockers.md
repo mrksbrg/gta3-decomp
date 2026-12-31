@@ -3,6 +3,11 @@
 **31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
 Not in force; `samewords.py` and `logic.py` refuse it as it stands.
 
+**31 December, 07:55: a wish for the struct check, Recipe V in a member function.** `ExplosionAdd.cpp`, 9.52 to 10 in two steps: the `switch` of `CExplosion::AddExplosion` moves into a static member `ExplodeByType` (V), and Recipe X splits it there.
+The helper uses private members, so it is declared in `Explosion.h`, with `struct ExplosionSetting;` in front of the class; the struct itself (type, lifetime, two colours) stands in the `.cpp` file. The check says
+"ExplosionParties has 2 fields, the recipe is for 3 or more; ExplosionParties stands in src/weapons/Explosion.h, not in a .cpp file". That struct came with your step in round 87 and is not touched here.
+The same step with a plain static function passes the check, but it can't reach the private members. `splitswitch.py` accepts the second step.
+
 **The two rows on `CWeapon::Fire` below are done** (cf72b1872 on `campaign/win-01`), thank you.
 
 **31 December, 06:20: four steps need entries in `checked-variables.csv` before their round (for lane win).** The variables are listed, but these commits make new versions of the functions. What reading showed:
