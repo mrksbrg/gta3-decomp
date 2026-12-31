@@ -1,3 +1,5 @@
+**ONE REPAIR, FOR EVERY LANE** (2026-12-31 07:33, in the commit that brings this line). Take `tools/` from `campaign/win-01`. `members.py` now counts the values of an enum that stands in a private or protected part of a class as private members, so a helper that only uses such values, as the `case` labels in `LoadParticleLine` (`ParticleMgr.cpp`), may be a member function (Recipe E, point 2). Before, it was told to be a static function, which can't see those names. An enum in a public part or outside the class changes nothing. All 1,086 tool tests pass.
+
 **FIVE REPAIRS, FOR EVERY LANE** (2026-12-31 06:43, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No rule changes, and what a step may do stays the same.
 
 - **Recipes V and R: a value that is only an index** (`logic.py`), as `i` in `aScreens[n].m_aEntries[i]` where the entry is taken by reference, may go into the struct. Not if the class has an `operator[]` that takes its index by reference.
@@ -63,6 +65,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **ROUND 83 PASSED, WITH YOUR 24 STEPS UP TO f657d10ea** (2026-12-31 01:28), 199 of 199. The 13 new file splits are in it. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **THE WARNING C4065 IN `ControllerTextKeyboard.cpp` IS KNOWN NOW** (2026-12-31 04:52): take `docs/refactoring/warnings-win.txt` from `campaign/win-01`, then `step.py` goes on. It comes from the `switch` with only a `default` in `GetTextOfSpecialKey`, and it is harmless. **Lane win takes that `switch` out in its next batch: please leave `GetTextOfSpecialKey` alone until then.**
+
+**ROUND 87 PASSED WITH ALL OF campaign/mac-05 UP TO 6402cfde7** (2026-12-31 07:27), 199 of 199. Your 43 steps stay. Go on from `campaign/win-87`; push the next batch as soon as it is ready.
 
 **ROUND 86 PASSED** (2026-12-31 05:32), 199 of 199. It held steps of lane lap1 only. Your step in `Pickup.cpp` (a69b56c60) is in round 87. Go on from `campaign/win-86`; push the next batch as soon as it is ready.
 
@@ -483,7 +487,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-86` (round 86 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-87` (round 87 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

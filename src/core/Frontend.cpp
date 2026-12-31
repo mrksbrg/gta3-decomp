@@ -797,6 +797,32 @@ FindTextOfSelectOption(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry 
 
 	rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
 }
+
+// A row with an own option, and the row that was selected before
+struct RowOfOwnOption
+{
+	CMenuManager *menuManager;
+	int i;
+	int lastSelectedOpt;
+};
+
+static void
+FindTextOfOwnOption(const RowOfOwnOption &row, wchar *&rightText, bool &isOptionDisabled)
+{
+	CMenuScreenCustom::CMenuEntry &option = aScreens[row.menuManager->m_nCurrScreen].m_aEntries[row.i];
+	if (option.m_Action == MENUACTION_CFO_SELECT) {
+
+		isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !row.menuManager->m_bGameNotLoaded;
+		FindTextOfSelectOption(row.menuManager, option, row.i, rightText);
+
+	} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
+		TellOfLostFocus(row.menuManager, option, row.i, row.lastSelectedOpt);
+
+		if (option.m_CFODynamic->drawFunc) {
+			rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, row.menuManager->m_nCurrOption == row.i);
+		}
+	}
+}
 #endif
 
 void
@@ -945,6 +971,340 @@ CMenuManager::CountLinesOfText(float nextYToUse, wchar *leftText)
 	return CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
 }
 
+// A page and where its rows stand
+struct RowsOfPage
+{
+	int i;
+	int lineHeight;
+	int headerHeight;
+	int columnWidth;
+	float usableLineHeight;
+	float smallestSliderBar;
+	bool itemsAreSelectable;
+#ifdef SCROLLABLE_PAGES
+	int firstOption;
+#endif
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	int lastSelectedOpt;
+#endif
+};
+
+static void
+FindNameOfAudioHardware(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&rightText)
+{
+	if (menuManager->m_nPrefsAudio3DProviderIndex == -1)
+		rightText = TheText.Get("FEA_NAH");
+	else {
+		char *provider = DMAudio.Get3DProviderName(menuManager->m_nPrefsAudio3DProviderIndex);
+
+		if (!strcmp(strupr(provider), "DIRECTSOUND3D HARDWARE SUPPORT")) {
+			strcpy(provider, "DSOUND3D HARDWARE SUPPORT");
+		} else if (!strcmp(strupr(provider), "DIRECTSOUND3D SOFTWARE EMULATION")) {
+			strcpy(provider, "DSOUND3D SOFTWARE EMULATION");
+		}
+		AsciiToUnicode(provider, unicodeTemp);
+		rightText = unicodeTemp;
+	}
+}
+
+static int
+FindExtraOffset(CMenuManager *menuManager, int row)
+{
+	int extraOffset = 0;
+	if (aScreens[menuManager->m_nCurrScreen].m_aEntries[row].m_Action == MENUACTION_RADIO)
+		extraOffset = MENURADIO_ICON_SCALE;
+	return extraOffset;
+}
+
+#ifdef PS2_LIKE_MENU
+static bool
+IsHiddenBackButton(CMenuManager *menuManager, int row)
+{
+	return (row == NUM_MENUROWS - 1 || aScreens[menuManager->m_nCurrScreen].m_aEntries[row+1].m_EntryName[0] == '\0') && strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[row].m_EntryName, "FEDS_TB") == 0;
+}
+#endif
+
+static void
+FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYToCheck, bool &foundTheHoveringItem)
+{
+	if (foundTheHoveringItem)
+		return;
+
+#ifdef SCROLLABLE_PAGES
+	for (int rowToCheck = page.firstOption + (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.firstOption].m_Action == MENUACTION_LABEL); rowToCheck < page.firstOption + MAX_VISIBLE_OPTION && rowToCheck < NUM_MENUROWS; ++rowToCheck) {
+#else
+	for (int rowToCheck = aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL; rowToCheck < NUM_MENUROWS; ++rowToCheck) {
+#endif
+		if(aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_NOTHING)
+			break;
+			
+		// Hide back button
+#ifdef PS2_LIKE_MENU
+		if (IsHiddenBackButton(menuManager, rowToCheck))
+			break;
+#endif
+
+		int extraOffset = FindExtraOffset(menuManager, rowToCheck);
+
+		// There were many unused codes in here to calculate how much space will texts gonna take.
+
+		// FIX: nextYToCheck already starts with Y - 2, let's sync it with green bar bounds.
+		if (menuManager->IsMouseOnRow(nextYToCheck, page.usableLineHeight)) {
+
+			HoverOverOption(menuManager, rowToCheck);
+			foundTheHoveringItem = true;
+			break;
+		}
+		menuManager->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		nextYToCheck += extraOffset + page.lineHeight;
+	}
+}
+
+static void
+DrawBarBehindRow(CMenuManager *menuManager, const RowsOfPage &page, float nextItemY, float bitAboveNextItemY)
+{
+	if (page.i == menuManager->m_nCurrOption && page.itemsAreSelectable) {
+		menuManager->DrawBarOfOption(nextItemY, bitAboveNextItemY, page.usableLineHeight);
+	}
+}
+
+static void
+FindNameOfSetting(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_CHANGEMENU: {
+		FindTextOfTargetMenu(menuManager, page.i, rightText);
+		break;
+	}
+	case MENUACTION_CTRLVIBRATION:
+		FindTextOfVibration(menuManager, rightText);
+		break;
+	case MENUACTION_CTRLCONFIG:
+		GetNameOfControllerConfig(rightText);
+		break;
+	case MENUACTION_CTRLDISPLAY:
+		FindNameOfShownControls(menuManager, rightText);
+		break;
+	case MENUACTION_RADIO:
+		FindNameOfStation(menuManager, rightText);
+		break;
+	case MENUACTION_SPEAKERCONF: {
+		GetNameOfSpeakers(menuManager, rightText);
+		break;
+	}
+	}
+}
+
+static void
+FindStateOfMouseSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_INVVERT:
+		rightText = TheText.Get(MousePointerStateHelper.bInvertVertically ? "FEM_OFF" : "FEM_ON");
+		break;
+	case MENUACTION_MOUSESTEER:
+		rightText = TheText.Get(CVehicle::m_bDisableMouseSteering ? "FEM_OFF" : "FEM_ON");
+		break;
+	default:
+		FindNameOfSetting(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
+FindStateOfDebugSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_SETDBGFLAG:
+		rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
+		break;
+	case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
+		rightText = GetTextOfSwitch(gbBigWhiteDebugLightSwitchedOn);
+		break;
+	case MENUACTION_PEDROADGROUPS:
+		rightText = GetTextOfSwitch(gbShowPedRoadGroups);
+		break;
+	case MENUACTION_CARROADGROUPS:
+		rightText = GetTextOfSwitch(gbShowCarRoadGroups);
+		break;
+	case MENUACTION_COLLISIONPOLYS:
+		rightText = GetTextOfSwitch(gbShowCollisionPolys);
+		break;
+	case MENUACTION_SHOWCULL:
+		rightText = GetTextOfSwitch(gbShowCullZoneDebugStuff);
+		break;
+	default:
+		FindStateOfMouseSwitch(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
+FindStateOfSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_FRAMESYNC:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsVsyncDisp);
+		break;
+	case MENUACTION_FRAMELIMIT:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsFrameLimiter);
+		break;
+	case MENUACTION_TRAILS:
+		rightText = GetTextOfSwitch(CMBlur::BlurOn);
+		break;
+	case MENUACTION_SUBTITLES:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsShowSubtitles);
+		break;
+	case MENUACTION_SHOWHEADBOB:
+		rightText = GetTextOfSwitch(TheCamera.m_bHeadBob);
+		break;
+	case MENUACTION_DYNAMICACOUSTIC:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsDMA);
+		break;
+	default:
+		FindStateOfDebugSwitch(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
+FindNameOfWideScreen(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&rightText)
+{
+#ifdef ASPECT_RATIO_SCALE
+	char asciiTemp[32];
+#endif
+#ifndef ASPECT_RATIO_SCALE
+	rightText = TheText.Get(menuManager->m_PrefsUseWideScreen ? "FEM_ON" : "FEM_OFF");
+#else
+	switch (menuManager->m_PrefsUseWideScreen) {
+	case AR_AUTO:
+		rightText = TheText.Get("FEM_AUT");
+		break;
+	case AR_4_3:
+		ShowAspectRatio("4:3", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_5_4:
+		ShowAspectRatio("5:4", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_16_10:
+		ShowAspectRatio("16:10", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_16_9:
+		ShowAspectRatio("16:9", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_21_9:
+		ShowAspectRatio("21:9", asciiTemp, unicodeTemp, rightText);
+		break;
+	}
+#endif
+}
+
+#ifdef FIX_BUGS
+static void
+StopRightJustify(void)
+{
+	if (!CFont::Details.centre)
+		CFont::SetRightJustifyOff();
+}
+#endif
+
+static void
+FindNameOfControls(CMenuManager *menuManager, const RowsOfPage &page, wchar *&leftText, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_CTRLMETHOD: {
+		FindNameOfControlMethod(menuManager, leftText);
+		break;
+	}
+	default:
+		FindStateOfSwitch(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
+MarkCurrentRow(CMenuManager *menuManager, const RowsOfPage &page, float nextItemY, float bitAboveNextItemY)
+{
+#ifdef PS2_SAVE_DIALOG
+	if (!menuManager->m_bRenderGameInMenu)
+#endif
+		DrawBarBehindRow(menuManager, page, nextItemY, bitAboveNextItemY);
+}
+
+static void
+DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
+{
+	wchar unicodeTemp[64];
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	bool isOptionDisabled = false;
+#endif
+	if (!HasText(aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action, aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_EntryName))
+		return;
+
+	wchar *rightText = nil;
+	wchar *leftText;
+
+	FindTextsOfRow(menuManager, page.i, leftText, rightText);
+
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_WIDESCREEN:
+		FindNameOfWideScreen(menuManager, unicodeTemp, rightText);
+		break;
+	case MENUACTION_SCREENRES:
+		AsciiToUnicode(_psGetVideoModeList()[menuManager->m_nDisplayVideoMode], unicodeTemp);
+		rightText = unicodeTemp;
+		break;
+	case MENUACTION_AUDIOHW:
+		FindNameOfAudioHardware(menuManager, unicodeTemp, rightText);
+		break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	case MENUACTION_CFO_DYNAMIC:
+	case MENUACTION_CFO_SELECT:
+		FindTextOfOwnOption({ menuManager, page.i, page.lastSelectedOpt }, rightText, isOptionDisabled);
+		break;
+#endif
+	default:
+		FindNameOfControls(menuManager, page, leftText, rightText);
+		break;
+	}
+
+	float nextItemY = page.headerHeight + nextYToUse;
+	float bitAboveNextItemY = nextItemY - 2.0f;
+	int nextYToCheck = bitAboveNextItemY;
+	
+	FindRowUnderMouse(menuManager, page, nextYToCheck, foundTheHoveringItem);
+
+	// Green bar behind selected option
+	MarkCurrentRow(menuManager, page, nextItemY, bitAboveNextItemY);
+
+	CFont::SetColor(CRGBA(0, 0, 0, menuManager->FadeIn(90)));
+
+	// Button and it's shadow
+	for(int textLayer = 0; textLayer < 2; textLayer++) {
+		menuManager->PrintTextsOfRow(page.i, textLayer, { leftText, rightText, nextItemY, page.columnWidth, page.itemsAreSelectable
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			, isOptionDisabled
+#endif
+		});
+	}
+
+	UpdateHelperTexts(menuManager);
+	DropUnconfirmedSettings(menuManager);
+
+	// Sliders
+	menuManager->DrawSliderOfRow(page.i, { page.columnWidth, page.usableLineHeight, page.smallestSliderBar, page.itemsAreSelectable }, bitAboveNextItemY, nextYToUse);
+
+	// Needed after the bug fix in Font.cpp
+#ifdef FIX_BUGS
+	StopRightJustify();
+#endif
+
+	nextYToUse += page.lineHeight * menuManager->CountLinesOfText(nextYToUse, leftText);
+
+	// Radio icons
+	DrawRadioIconsOfRow(menuManager, page.i, nextYToUse);
+}
+
 void
 CMenuManager::Draw()
 {
@@ -991,10 +1351,6 @@ CMenuManager::Draw()
 	float usableLineHeight = lineHeight * 0.9f; // also height of biggest bar in slider
 	float smallestSliderBar = lineHeight * 0.1f;
 	bool foundTheHoveringItem = false;
-	wchar unicodeTemp[64];
-#ifdef ASPECT_RATIO_SCALE
-	char asciiTemp[32];
-#endif
 
 #ifdef MENU_MAP
 	if (m_nCurrScreen == MENUPAGE_MAP) {
@@ -1015,226 +1371,19 @@ CMenuManager::Draw()
 	for (int i = 0; i < NUM_MENUROWS; ++i) {
 #endif
 
-#ifdef CUSTOM_FRONTEND_OPTIONS
-		bool isOptionDisabled = false;
-#endif
 		// Hide back button
 #ifdef PS2_LIKE_MENU
-		if ((i == NUM_MENUROWS - 1 || aScreens[m_nCurrScreen].m_aEntries[i+1].m_EntryName[0] == '\0') && strcmp(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName, "FEDS_TB") == 0)
+		if (IsHiddenBackButton(this, i))
 			break;
 #endif
-		if (HasText(aScreens[m_nCurrScreen].m_aEntries[i].m_Action, aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName)) {
-			wchar *rightText = nil;
-			wchar *leftText;
-
-			FindTextsOfRow(this, i, leftText, rightText);
-
-			switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
-			case MENUACTION_CHANGEMENU: {
-				FindTextOfTargetMenu(this, i, rightText);
-				break;
-			}
-			case MENUACTION_CTRLVIBRATION:
-				FindTextOfVibration(this, rightText);
-				break;
-			case MENUACTION_CTRLCONFIG:
-				GetNameOfControllerConfig(rightText);
-				break;
-			case MENUACTION_CTRLDISPLAY:
-				FindNameOfShownControls(this, rightText);
-				break;
-			case MENUACTION_FRAMESYNC:
-				rightText = GetTextOfSwitch(m_PrefsVsyncDisp);
-				break;
-			case MENUACTION_FRAMELIMIT:
-				rightText = GetTextOfSwitch(m_PrefsFrameLimiter);
-				break;
-			case MENUACTION_TRAILS:
-				rightText = GetTextOfSwitch(CMBlur::BlurOn);
-				break;
-			case MENUACTION_SUBTITLES:
-				rightText = GetTextOfSwitch(m_PrefsShowSubtitles);
-				break;
-			case MENUACTION_WIDESCREEN:
-#ifndef ASPECT_RATIO_SCALE
-				rightText = TheText.Get(m_PrefsUseWideScreen ? "FEM_ON" : "FEM_OFF");
-#else
-				switch (m_PrefsUseWideScreen) {
-				case AR_AUTO:
-					rightText = TheText.Get("FEM_AUT");
-					break;
-				case AR_4_3:
-					ShowAspectRatio("4:3", asciiTemp, unicodeTemp, rightText);
-					break;
-				case AR_5_4:
-					ShowAspectRatio("5:4", asciiTemp, unicodeTemp, rightText);
-					break;
-				case AR_16_10:
-					ShowAspectRatio("16:10", asciiTemp, unicodeTemp, rightText);
-					break;
-				case AR_16_9:
-					ShowAspectRatio("16:9", asciiTemp, unicodeTemp, rightText);
-					break;
-				case AR_21_9:
-					ShowAspectRatio("21:9", asciiTemp, unicodeTemp, rightText);
-					break;
-				}
-#endif
-				break;
-			case MENUACTION_RADIO:
-				FindNameOfStation(this, rightText);
-				break;
-			case MENUACTION_SETDBGFLAG:
-				rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
-				break;
-			case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
-				rightText = GetTextOfSwitch(gbBigWhiteDebugLightSwitchedOn);
-				break;
-			case MENUACTION_PEDROADGROUPS:
-				rightText = GetTextOfSwitch(gbShowPedRoadGroups);
-				break;
-			case MENUACTION_CARROADGROUPS:
-				rightText = GetTextOfSwitch(gbShowCarRoadGroups);
-				break;
-			case MENUACTION_COLLISIONPOLYS:
-				rightText = GetTextOfSwitch(gbShowCollisionPolys);
-				break;
-			case MENUACTION_SHOWCULL:
-				rightText = GetTextOfSwitch(gbShowCullZoneDebugStuff);
-				break;
-			case MENUACTION_SHOWHEADBOB:
-				rightText = GetTextOfSwitch(TheCamera.m_bHeadBob);
-				break;
-			case MENUACTION_INVVERT:
-				rightText = TheText.Get(MousePointerStateHelper.bInvertVertically ? "FEM_OFF" : "FEM_ON");
-				break;
-			case MENUACTION_SCREENRES:
-				AsciiToUnicode(_psGetVideoModeList()[m_nDisplayVideoMode], unicodeTemp);
-				rightText = unicodeTemp;
-				break;
-			case MENUACTION_AUDIOHW:
-				if (m_nPrefsAudio3DProviderIndex == -1)
-					rightText = TheText.Get("FEA_NAH");
-				else {
-					char *provider = DMAudio.Get3DProviderName(m_nPrefsAudio3DProviderIndex);
-
-					if (!strcmp(strupr(provider), "DIRECTSOUND3D HARDWARE SUPPORT")) {
-						strcpy(provider, "DSOUND3D HARDWARE SUPPORT");
-					} else if (!strcmp(strupr(provider), "DIRECTSOUND3D SOFTWARE EMULATION")) {
-						strcpy(provider, "DSOUND3D SOFTWARE EMULATION");
-					}
-					AsciiToUnicode(provider, unicodeTemp);
-					rightText = unicodeTemp;
-				}
-				break;
-			case MENUACTION_SPEAKERCONF: {
-				GetNameOfSpeakers(this, rightText);
-				break;
-			}
-			case MENUACTION_CTRLMETHOD: {
-				FindNameOfControlMethod(this, leftText);
-				break;
-			}
-			case MENUACTION_DYNAMICACOUSTIC:
-				rightText = GetTextOfSwitch(m_PrefsDMA);
-				break;
-			case MENUACTION_MOUSESTEER:
-				rightText = TheText.Get(CVehicle::m_bDisableMouseSteering ? "FEM_OFF" : "FEM_ON");
-				break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			case MENUACTION_CFO_DYNAMIC:
-			case MENUACTION_CFO_SELECT:
-				CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[i];
-				if (option.m_Action == MENUACTION_CFO_SELECT) {
-
-					isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded;
-					FindTextOfSelectOption(this, option, i, rightText);
-
-				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-					TellOfLostFocus(this, option, i, lastSelectedOpt);
-
-					if (option.m_CFODynamic->drawFunc) {
-						rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, m_nCurrOption == i);
-					}
-				}
-				break;
-#endif
-			}
-
-			float nextItemY = headerHeight + nextYToUse;
-			float bitAboveNextItemY = nextItemY - 2.0f;
-			int nextYToCheck = bitAboveNextItemY;
-			
-			if (!foundTheHoveringItem) {
+		DrawRow(this, { i, lineHeight, headerHeight, columnWidth, usableLineHeight, smallestSliderBar, itemsAreSelectable
 #ifdef SCROLLABLE_PAGES
-				for (int rowToCheck = firstOption + (aScreens[m_nCurrScreen].m_aEntries[firstOption].m_Action == MENUACTION_LABEL); rowToCheck < firstOption + MAX_VISIBLE_OPTION && rowToCheck < NUM_MENUROWS; ++rowToCheck) {
-#else
-				for (int rowToCheck = aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL; rowToCheck < NUM_MENUROWS; ++rowToCheck) {
+			, firstOption
 #endif
-					if(aScreens[m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_NOTHING)
-						break;
-						
-					// Hide back button
-#ifdef PS2_LIKE_MENU
-					if ((rowToCheck == NUM_MENUROWS - 1 || aScreens[m_nCurrScreen].m_aEntries[rowToCheck+1].m_EntryName[0] == '\0') &&
-						strcmp(aScreens[m_nCurrScreen].m_aEntries[rowToCheck].m_EntryName, "FEDS_TB") == 0)
-						break;
-#endif
-
-					int extraOffset = 0;
-					if (aScreens[m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_RADIO)
-						extraOffset = MENURADIO_ICON_SCALE;
-
-					// There were many unused codes in here to calculate how much space will texts gonna take.
-
-					// FIX: nextYToCheck already starts with Y - 2, let's sync it with green bar bounds.
-					if (IsMouseOnRow(nextYToCheck, usableLineHeight)) {
-
-						HoverOverOption(this, rowToCheck);
-						foundTheHoveringItem = true;
-						break;
-					}
-					m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-					nextYToCheck += extraOffset + lineHeight;
-				}
-			}
-
-			// Green bar behind selected option
-#ifdef PS2_SAVE_DIALOG
-			if (!m_bRenderGameInMenu)
-#endif
-			if (i == m_nCurrOption && itemsAreSelectable) {
-				DrawBarOfOption(nextItemY, bitAboveNextItemY, usableLineHeight);
-			}
-
-			CFont::SetColor(CRGBA(0, 0, 0, FadeIn(90)));
-
-			// Button and it's shadow
-			for(int textLayer = 0; textLayer < 2; textLayer++) {
-				PrintTextsOfRow(i, textLayer, { leftText, rightText, nextItemY, columnWidth, itemsAreSelectable
 #ifdef CUSTOM_FRONTEND_OPTIONS
-					, isOptionDisabled
+			, lastSelectedOpt
 #endif
-				});
-			}
-
-			UpdateHelperTexts(this);
-			DropUnconfirmedSettings(this);
-
-			// Sliders
-			DrawSliderOfRow(i, { columnWidth, usableLineHeight, smallestSliderBar, itemsAreSelectable }, bitAboveNextItemY, nextYToUse);
-
-			// Needed after the bug fix in Font.cpp
-#ifdef FIX_BUGS
-			if (!CFont::Details.centre)
-				CFont::SetRightJustifyOff();
-#endif
-
-			nextYToUse += lineHeight * CountLinesOfText(nextYToUse, leftText);
-
-			// Radio icons
-			DrawRadioIconsOfRow(this, i, nextYToUse);
-		}
+		}, nextYToUse, foundTheHoveringItem);
 	}
 
 #ifdef CUSTOM_FRONTEND_OPTIONS

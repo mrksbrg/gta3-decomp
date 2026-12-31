@@ -23,16 +23,38 @@ IsNoPlaceFree(bool putSomewhereClose, bool putNearVeh)
 	return !putSomewhereClose && !putNearVeh;
 }
 
+// The nearest places found so far, near the vehicle and somewhere close
+struct PlacesFound
+{
+	CVector posNearVeh;
+	CVector posSomewhereClose;
+	bool putNearVeh;
+	bool putSomewhereClose;
+	int smallestDistNearVeh;
+	int smallestDistSomewhereClose;
+};
+
+static void
+KeepNearestPlace(const CVector &potentialPos, float potentialChangeSqr, CVehicle *veh, PlacesFound &places)
+{
+	if (veh) {
+		if (potentialChangeSqr < places.smallestDistNearVeh) {
+			places.posNearVeh = potentialPos;
+			places.putNearVeh = true;
+			places.smallestDistNearVeh = potentialChangeSqr;
+		}
+	} else if (potentialChangeSqr < places.smallestDistSomewhereClose) {
+		places.smallestDistSomewhereClose = potentialChangeSqr;
+		places.posSomewhereClose = potentialPos;
+		places.putSomewhereClose = true;
+	}
+}
+
 bool
 CPed::PositionPedOutOfCollision(void)
 {
 	CVehicle *veh;
-	CVector posNearVeh;
-	CVector posSomewhereClose;
-	bool putNearVeh = false;
-	bool putSomewhereClose = false;
-	int smallestDistNearVeh = 999;
-	int smallestDistSomewhereClose = 999;
+	PlacesFound places = { CVector(), CVector(), false, false, 999, 999 };
 
 	if (!m_pMyVehicle)
 		return false;
@@ -57,33 +79,23 @@ CPed::PositionPedOutOfCollision(void)
 
 				float potentialChangeSqr = (potentialPos - GetPosition()).MagnitudeSqr();
 				veh = (CVehicle*)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, { false, true, false, false, false, false });
-				if (veh) {
-					if (potentialChangeSqr < smallestDistNearVeh) {
-						posNearVeh = potentialPos;
-						putNearVeh = true;
-						smallestDistNearVeh = potentialChangeSqr;
-					}
-				} else if (potentialChangeSqr < smallestDistSomewhereClose) {
-					smallestDistSomewhereClose = potentialChangeSqr;
-					posSomewhereClose = potentialPos;
-					putSomewhereClose = true;
-				}
+				KeepNearestPlace(potentialPos, potentialChangeSqr, veh, places);
 			}
 			potentialPos.x += 0.5f;
 		}
 		potentialPos.y += 0.5f;
 	}
 
-	if (IsNoPlaceFree(putSomewhereClose, putNearVeh))
+	if (IsNoPlaceFree(places.putSomewhereClose, places.putNearVeh))
 		return false;
 
 	// We refrain from using posNearVeh, probably because of it may be top of the vehicle.
-	if (putSomewhereClose) {
-		SetPosition(posSomewhereClose);
+	if (places.putSomewhereClose) {
+		SetPosition(places.posSomewhereClose);
 	} else {
 		CVector vehSize = veh->GetModelInfo()->GetColModel()->boundingBox.max;
-		posNearVeh.z += vehSize.z;
-		SetPosition(posNearVeh);
+		places.posNearVeh.z += vehSize.z;
+		SetPosition(places.posNearVeh);
 	}
 	return true;
 }
