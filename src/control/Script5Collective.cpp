@@ -188,11 +188,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 		debug = ScriptParams[5];
 	}
 	SwapIfReversed(infX, supX);
-	if (infY > supY) {
-		float tmp = infY;
-		infY = supY;
-		supY = tmp;
-	}
+	SwapIfReversed(infY, supY);
 	result = IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ);
 	UpdateCompareFlag(result);
 	if (debug)
