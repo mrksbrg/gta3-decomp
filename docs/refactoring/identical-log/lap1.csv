@@ -2902,3 +2902,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,D,_FindMP3s,src/audio/sampman_milesMP3List.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesMP3List.cpp: _FindMP3s differs
 2026-12-31,,G,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,_FindMP3s,src/audio/sampman_milesMP3List.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,D,cSampleManager::IsPedCommentLoaded,src/audio/sampman_milesBanks.cpp,identical,19.44.35230,d06a7ceb3560,
