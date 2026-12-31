@@ -385,3 +385,4 @@ lap1-379,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 06:59,a0fa
 lap1-380,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:11,33b45be0dc,7.88,1,2026-12-31 07:12,91d38211cb,8.35,kept,
 lap1-381,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-31 07:14,7318cbb46b,7.52,0,2026-12-31 07:15,efba7fdf0d,7.52,undone,
 lap1-382,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:16,70f71029ab,8.89,4,2026-12-31 07:24,328b5eb9d6,9.09,kept,
+lap1-383,src/extras/ini.h,function mINI::INIReader::operator>>,2026-12-31 07:30,7736a71b04,8.17,,,,,open,
