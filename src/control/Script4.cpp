@@ -762,7 +762,7 @@ static int8
 SetMotionBlur(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 1);
-	TheCamera.SetMotionBlur(0, 0, 0, 0, ScriptParams[0]);
+	TheCamera.SetMotionBlur(CMotionBlurColour(0, 0, 0, 0), ScriptParams[0]);
 	return 0;
 }
 

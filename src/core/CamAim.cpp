@@ -445,7 +445,7 @@ ZoomSniperRunabout(float &FOV)
 			FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
 	}
 
-	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
+	TheCamera.SetMotionBlur(CMotionBlurColour(180, 255, 180, 120), MOTION_BLUR_SNIPER);
 
 	if(FOV > DefaultFOV)
 		FOV = DefaultFOV;
@@ -775,7 +775,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 
 	ZoomSniper(this, TargetFOV);
 
-	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
+	TheCamera.SetMotionBlur(CMotionBlurColour(180, 255, 180, 120), MOTION_BLUR_SNIPER);
 
 	LimitSniperZoom(FOV);
 

@@ -290,7 +290,7 @@ static void
 UpdateMotionBlur(const BlurColour &colour)
 {
 	if(TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE)
-		TheCamera.SetMotionBlur(colour.red, colour.green, colour.blue, colour.alpha, MOTION_BLUR_LIGHT_SCENE);
+		TheCamera.SetMotionBlur(CMotionBlurColour(colour.red, colour.green, colour.blue, colour.alpha), MOTION_BLUR_LIGHT_SCENE);
 }
 
 void
