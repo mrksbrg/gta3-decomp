@@ -2160,6 +2160,15 @@ RestartFromMenu(void)
 }
 #endif
 
+static void
+RestartAfterGame(void)
+{
+	RestartOrShutDownGame();
+	
+	FrontEndMenuManager.m_bFirstTime = false;
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2343,10 +2352,7 @@ main(int argc, char *argv[])
 		
 		break;
 #else
-		RestartOrShutDownGame();
-		
-		FrontEndMenuManager.m_bFirstTime = false;
-		FrontEndMenuManager.m_bWantToRestart = false;
+		RestartAfterGame();
 #endif
 	}
 	
