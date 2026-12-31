@@ -129,10 +129,16 @@ IsHitHardEnough(CObject *object, float amount, bool bBodyCastDamageEffect)
 	return (amount * object->m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && object->m_nCollisionDamageEffect;
 }
 
+static bool
+CannotBeDamaged(CObject *object)
+{
+	return !object->m_nCollisionDamageEffect || !object->bUsesCollision;
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
-	if (!m_nCollisionDamageEffect || !bUsesCollision)
+	if (CannotBeDamaged(this))
 		return;
 	static int8 nFrameGen = 0;
 	bool bBodyCastDamageEffect = false;
