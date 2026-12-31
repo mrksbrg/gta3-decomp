@@ -74,44 +74,41 @@ ThrowWoodenPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 }
 
 static void
-ThrowConePieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+ThrowStripedPiece(const CVector &vecPos, const CVector &vecDir, int8 &nFrameGen)
 {
 	const RwRGBA color1 = { 200, 0, 0, 255 };
 	const RwRGBA color2 = { 200, 200, 200, 255 };
+	++nFrameGen;
+	int32 currentFrame = nFrameGen & 3;
+	RwRGBA color = color2;
+	if (nFrameGen & 1)
+		color = color1;
+	float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+	int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
+	CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
+}
+
+static void
+ThrowConePieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
 	for (int32 i = 0; i < 10; i++) {
 		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
 		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
 		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
 		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
-		++nFrameGen;
-		int32 currentFrame = nFrameGen & 3;
-		RwRGBA color = color2;
-		if (nFrameGen & 1)
-			color = color1;
-		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
+		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
 	}
 }
 
 static void
 ThrowBarpostPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 {
-	const RwRGBA color1 = { 200, 0, 0, 255 };
-	const RwRGBA color2 = { 200, 200, 200, 255 };
 	for (int32 i = 0; i < 32; i++) {
 		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
 		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
 		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
 		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
-		++nFrameGen;
-		int32 currentFrame = nFrameGen & 3;
-		RwRGBA color = color2;
-		if (nFrameGen & 1)
-			color = color1;
-		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
+		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
 	}
 }
 
