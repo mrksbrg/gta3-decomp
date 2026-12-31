@@ -2162,16 +2162,22 @@ ReadRightStick(const GLFWgamepadstate &gamepadState, const float *axes, int numA
 	rightStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y] : numAxes >= 4 ? axes[3] : 0.0f;
 }
 
-void CapturePad(RwInt32 padID)
+static void
+FindJoystickOfPad(RwInt32 padID, int8 &glfwPad)
 {
-	int8 glfwPad = -1;
-
 	if( padID == 0 )
 		glfwPad = PSGLOBAL(joy1id);
 	else if( padID == 1)
 		glfwPad = PSGLOBAL(joy2id);
 	else
 		assert("invalid padID");
+}
+
+void CapturePad(RwInt32 padID)
+{
+	int8 glfwPad = -1;
+
+	FindJoystickOfPad(padID, glfwPad);
 	
 	if ( glfwPad == -1 )
 		return;
