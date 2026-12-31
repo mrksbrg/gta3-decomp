@@ -296,6 +296,15 @@ StartSearch(char *path, HANDLE &hFind, WIN32_FIND_DATA &fd)
 }
 
 static void
+StopSearch(HANDLE hFind, FILE *f)
+{
+	FindClose(hFind);
+	
+	if ( f )
+		fclose(f);
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -340,10 +349,7 @@ _FindMP3s(void)
 		
 		if ( _pMP3List == NULL )
 		{
-			FindClose(hFind);
-			
-			if ( f )
-				fclose(f);
+			StopSearch(hFind, f);
 			
 			return;
 		}
