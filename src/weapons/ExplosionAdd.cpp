@@ -148,7 +148,7 @@ static void
 ShakeCameraAndPad(const CVector &pos)
 {
 	TheCamera.CamShake(0.6f, pos.x, pos.y, pos.z);
-	CPad::GetPad(0)->StartShake_Distance(300, 128, pos.x, pos.y, pos.z);
+	CPad::GetPad(0)->StartShake_Distance(300, 128, { pos.x, pos.y, pos.z });
 }
 
 static void

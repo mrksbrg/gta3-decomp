@@ -274,7 +274,7 @@ void CPad::StartShake(int16 nDur, uint8 nFreq)
 	}
 }
 
-void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, float fZ)
+void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, const CShakePlace &place)
 {
 	if ( !CMenuManager::m_PrefsUseVibration )
 		return;
@@ -282,7 +282,7 @@ void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, floa
 	if ( CCutsceneMgr::IsRunning() || CGame::playingIntro )
 		return;
 
-	float fDist = ( TheCamera.GetPosition() - CVector(fX, fY, fZ) ).Magnitude();
+	float fDist = ( TheCamera.GetPosition() - CVector(place.x, place.y, place.z) ).Magnitude();
 
 	if ( fDist < 70.0f )
 	{
