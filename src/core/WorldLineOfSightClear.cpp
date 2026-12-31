@@ -107,14 +107,67 @@ IsRowClear(const CSectorRow &row, const CVector &point1, const CVector &point2, 
 	}
 }
 
+struct CSectorWay
+{
+	int xstart;
+	int xend;
+	int ystart;
+	int yend;
+};
+
+static bool
+IsDiagonalWayClear(const CSectorWay &way, const CVector &point1, const CVector &point2, const CSightChecks &checks)
+{
+	int x;
+	int y1, y2;
+
+	if(point1.x < point2.x) {
+		// Step from left to right
+		float m = (point2.y - point1.y) / (point2.x - point1.x);
+
+		y1 = way.ystart;
+		y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(way.xstart + 1) - point1.x) * m + point1.y);
+		if(!IsColumnClear({ way.xstart, y1, y2 }, CColLine(point1, point2), checks))
+			return false;
+
+		for(x = way.xstart + 1; x < way.xend; x++) {
+			y1 = y2;
+			y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(x + 1) - point1.x) * m + point1.y);
+			if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), checks))
+				return false;
+		}
+	} else {
+		// Step from right to left
+		float m = (point2.y - point1.y) / (point2.x - point1.x);
+
+		y1 = way.ystart;
+		y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(way.xstart) - point1.x) * m + point1.y);
+		if(!IsColumnClear({ way.xstart, y1, y2 }, CColLine(point1, point2), checks))
+			return false;
+
+		for(x = way.xstart - 1; x > way.xend; x--) {
+			y1 = y2;
+			y2 = CWorld::GetSectorIndexY((CWorld::GetWorldX(x) - point1.x) * m + point1.y);
+			if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), checks))
+				return false;
+		}
+	}
+
+	y1 = y2;
+	y2 = way.yend;
+	if(!IsColumnClear({ way.xend, y1, y2 }, CColLine(point1, point2), checks))
+		return false;
+
+	return true;
+}
+
 bool
 CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool checkBuildings, bool checkVehicles,
                               bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
                               bool ignoreSomeObjects)
 {
-	int x, xstart, xend;
+	int xstart, xend;
 	int ystart, yend;
-	int y1, y2;
 
 	AdvanceCurrentScanCode();
 
@@ -139,41 +192,7 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 		if(!IsRowClear({ ystart, xstart, xend }, point1, point2, { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 			return false;
 	} else {
-		if(point1.x < point2.x) {
-			// Step from left to right
-			float m = (point2.y - point1.y) / (point2.x - point1.x);
-
-			y1 = ystart;
-			y2 = GetSectorIndexY((GetWorldX(xstart + 1) - point1.x) * m + point1.y);
-			if(!IsColumnClear({ xstart, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
-				return false;
-
-			for(x = xstart + 1; x < xend; x++) {
-				y1 = y2;
-				y2 = GetSectorIndexY((GetWorldX(x + 1) - point1.x) * m + point1.y);
-				if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
-					return false;
-			}
-		} else {
-			// Step from right to left
-			float m = (point2.y - point1.y) / (point2.x - point1.x);
-
-			y1 = ystart;
-			y2 = GetSectorIndexY((GetWorldX(xstart) - point1.x) * m + point1.y);
-			if(!IsColumnClear({ xstart, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
-				return false;
-
-			for(x = xstart - 1; x > xend; x--) {
-				y1 = y2;
-				y2 = GetSectorIndexY((GetWorldX(x) - point1.x) * m + point1.y);
-				if(!IsColumnClear({ x, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
-					return false;
-			}
-		}
-
-		y1 = y2;
-		y2 = yend;
-		if(!IsColumnClear({ xend, y1, y2 }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
+		if(!IsDiagonalWayClear({ xstart, xend, ystart, yend }, point1, point2, { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
 			return false;
 	}
 
