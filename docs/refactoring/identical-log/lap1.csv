@@ -2634,3 +2634,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,V,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedWalkAround.cpp:237 is outside functions and no plain declaration: struct SidesOfObject
+2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,

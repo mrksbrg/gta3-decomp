@@ -260,6 +260,12 @@ HeadPastBackToDoor(CPed *ped, const SidesOfObject &sides, CVector &localPosToHea
 	}
 }
 
+static bool
+IsGoingToCar(CPed *ped, CEntity *obj)
+{
+	return ped->m_pSeekTarget == obj && obj->IsVehicle() && IsHeadingForCar(ped);
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -326,15 +332,13 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #endif
 
 	SetIntervalOfChecks(this, checkIntervalInTime);
-	if (m_pSeekTarget == obj && obj->IsVehicle()) {
-		if (IsHeadingForCar(this)) {
-			goingToEnterCar = true;
-			if (IsPlayer())
-				checkIntervalInTime = 0.0f;
+	if (IsGoingToCar(this, obj)) {
+		goingToEnterCar = true;
+		if (IsPlayer())
+			checkIntervalInTime = 0.0f;
 
-			if (((CVehicle*)obj)->bIsVan)
-				goingToEnterCarAndItsVan = true;
-		}
+		if (((CVehicle*)obj)->bIsVan)
+			goingToEnterCarAndItsVan = true;
 	}
 
 	int entityOnTopLeftOfObj = 0;
