@@ -1986,6 +1986,15 @@ ShutDownGameOrViewer(void)
 		CGame::ShutDown();
 }
 
+static void
+SetOpenParams(void)
+{
+	openParams.width = RsGlobal.maximumWidth;
+	openParams.height = RsGlobal.maximumHeight;
+	openParams.windowtitle = RsGlobal.appName;
+	openParams.window = &PSGLOBAL(window);
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2060,10 +2069,7 @@ main(int argc, char *argv[])
 	 * Parameters to be used in RwEngineOpen / rsRWINITIALISE event
 	 */
 
-	openParams.width = RsGlobal.maximumWidth;
-	openParams.height = RsGlobal.maximumHeight;
-	openParams.windowtitle = RsGlobal.appName;
-	openParams.window = &PSGLOBAL(window);
+	SetOpenParams();
 	
 	ControlsManager.MakeControllerActionsBlank();
 	ControlsManager.InitDefaultControlConfiguration();
