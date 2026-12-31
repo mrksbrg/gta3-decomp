@@ -265,6 +265,27 @@ CheckShortcutOfLongPath(char *filepath, int32 filepathlen, bool8 &bShortcut, FIL
 	}
 }
 
+static bool8
+StartSearch(char *path, HANDLE &hFind, WIN32_FIND_DATA &fd)
+{
+	if ( GetCurrentDirectory(MAX_PATH, _mp3DirectoryPath) == 0 )
+	{
+		GetLastError();
+		return FALSE;
+	}
+	
+	MakeSearchPath(path);
+	
+	hFind = FindFirstFile(path, &fd);
+	
+	if ( hFind == INVALID_HANDLE_VALUE ) 
+	{
+		GetLastError();
+		return FALSE;
+	}
+	return TRUE;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -278,21 +299,8 @@ _FindMP3s(void)
 	WIN32_FIND_DATA fd;
 	
 	
-	if ( GetCurrentDirectory(MAX_PATH, _mp3DirectoryPath) == 0 )
-	{
-		GetLastError();
+	if ( !StartSearch(path, hFind, fd) )
 		return;
-	}
-	
-	MakeSearchPath(path);
-	
-	hFind = FindFirstFile(path, &fd);
-	
-	if ( hFind == INVALID_HANDLE_VALUE ) 
-	{
-		GetLastError();
-		return;
-	}
 	
 	strcpy(filepath, _mp3DirectoryPath);
 	strcat(filepath, fd.cFileName);
