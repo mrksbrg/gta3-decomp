@@ -166,6 +166,15 @@ SetNamedKey(RwInt32 c, int16 value)
 	return SetFunctionKey(c, value);
 }
 
+static void
+SetOtherKeysOfPadTwo(RwInt32 c, CPad *pad1, int16 value)
+{
+	SetShoulderKeys(c, pad1, value);
+	SetDPadKeys(c, pad1, value);
+	SetButtonKeys(c, pad1, value);
+	SetShockKeys(c, pad1, value);
+}
+
 static RsEventStatus 
 HandleKeyDown(RsKeyStatus *keyStatus)
 {
@@ -189,10 +198,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 		if ( CPad::m_bMapPadOneToPadTwo )
 		{
 			PressStickKeys(c, pad1);
-			SetShoulderKeys(c, pad1, 255);
-			SetDPadKeys(c, pad1, 255);
-			SetButtonKeys(c, pad1, 255);
-			SetShockKeys(c, pad1, 255);
+			SetOtherKeysOfPadTwo(c, pad1, 255);
 		}
 	}
 	
