@@ -376,4 +376,4 @@ lap1-370,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObjec
 lap1-371,src/peds/PedWalkAround.cpp,function LocalPosForWalkAround,2026-12-31 06:06,918c6244be,7.11,0,2026-12-31 06:08,5c5e795182,7.11,undone,
 lap1-372,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 06:09,57067b036d,9.53,2,2026-12-31 06:11,596ea80f5b,10.0,kept,
 lap1-373,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 06:11,be408888e6,7.68,2,2026-12-31 06:12,fba98057d4,8.24,kept,
-lap1-374,src/extras/ini.h,function mINI::INIWriter::getLazyOutput,2026-12-31 06:12,d3b84b5667,6.63,,,,,open,
+lap1-374,src/extras/ini.h,function mINI::INIWriter::getLazyOutput,2026-12-31 06:12,d3b84b5667,6.63,8,2026-12-31 06:20,70c92b4ff0,8.17,kept,
