@@ -150,14 +150,6 @@ IsReadyToChat(CPed *ped, CPed *nearPed)
 	return nearPed->m_nPedState == PED_WANDER_PATH && ped->WillChat(nearPed);
 }
 
-static void
-ChatForAWhile(CPed *ped, int i)
-{
-	int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-	ped->SetChat(ped->m_nearPeds[i], time);
-	ped->m_nearPeds[i]->SetChat(ped, time);
-}
-
 static bool
 ChatWithNearPed(CPed *ped)
 {
@@ -173,7 +165,9 @@ ChatWithNearPed(CPed *ped)
 		if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() >= 1.8f) {
 			ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
 		} else if (ped->CanSeeEntity(ped->m_nearPeds[i])) {
-			ChatForAWhile(ped, i);
+			int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+			ped->SetChat(ped->m_nearPeds[i], time);
+			ped->m_nearPeds[i]->SetChat(ped, time);
 			return true;
 		}
 	}
