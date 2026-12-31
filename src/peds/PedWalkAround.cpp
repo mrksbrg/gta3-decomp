@@ -280,6 +280,19 @@ AreAllCornersBlocked(int entityOnTopLeftOfObj, int entityOnTopRightOfObj, int en
 }
 #endif
 
+#ifdef NEW_WALK_AROUND_ALGORITHM
+static void
+ChooseTurnAtCorner(CPed *ped, const CVector &corner, int typeOfRightTurns, int typeOfLeftTurns)
+{
+	int dirToGo;
+	dirToGo = ped->GetLocalDirection(corner);
+	if (dirToGo == 1)
+		ped->m_walkAroundType = typeOfRightTurns; // ALL of the next turns will be right turn
+	else if (dirToGo == 3)
+		ped->m_walkAroundType = typeOfLeftTurns; // ALL of the next turns will be left turn
+}
+#endif
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -370,7 +383,6 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		} else {		
 #else
 			CVector cornerToGo = CVector(10.0f, 10.0f, 10.0f);
-			int dirToGo;
 			m_walkAroundType = 0;
 			int iWouldPreferGoingBack = 0; // 1:left 2:right
 #endif
@@ -395,11 +407,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 						iWouldPreferGoingBack = 1;
 				} else if(CanWeSeeTheCorner(tl, GetForward())){
 					cornerToGo = tl;
-					dirToGo = GetLocalDirection(tl);
-					if (dirToGo == 1)
-						m_walkAroundType = 0; // ALL of the next turns will be right turn
-					else if (dirToGo == 3)
-						m_walkAroundType = 1; // ALL of the next turns will be left turn
+					ChooseTurnAtCorner(this, tl, 0, 1);
 				}
 			}
 #endif
@@ -423,11 +431,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 							iWouldPreferGoingBack = 2;
 					} else if (CanWeSeeTheCorner(tr, GetForward())) {
 						cornerToGo = tr;
-						dirToGo = GetLocalDirection(tr);
-						if (dirToGo == 1)
-							m_walkAroundType = 2; // ALL of the next turns will be right turn
-						else if (dirToGo == 3)
-							m_walkAroundType = 3; // ALL of the next turns will be left turn
+						ChooseTurnAtCorner(this, tr, 2, 3);
 					}
 				}
 			}
@@ -451,11 +455,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 						m_walkAroundType = 5;
 					} else if (CanWeSeeTheCorner(br, GetForward())) {
 						cornerToGo = br;
-						dirToGo = GetLocalDirection(br);
-						if (dirToGo == 1)
-							m_walkAroundType = 4; // ALL of the next turns will be right turn
-						else if (dirToGo == 3)
-							m_walkAroundType = 5; // ALL of the next turns will be left turn
+						ChooseTurnAtCorner(this, br, 4, 5);
 					}
 				}
 			}
@@ -479,11 +479,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 						m_walkAroundType = 6;
 					} else if (CanWeSeeTheCorner(bl, GetForward())) {
 						cornerToGo = bl;
-						dirToGo = GetLocalDirection(bl);
-						if (dirToGo == 1)
-							m_walkAroundType = 6; // ALL of the next turns will be right turn
-						else if (dirToGo == 3)
-							m_walkAroundType = 7; // ALL of the next turns will be left turn
+						ChooseTurnAtCorner(this, bl, 6, 7);
 					}
 				}
 			}
