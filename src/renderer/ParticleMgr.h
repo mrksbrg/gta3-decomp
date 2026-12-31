@@ -124,6 +124,7 @@ public:
 	void Initialise();
 	void LoadParticleData();
 	void LoadParticleLine(char *line, tParticleSystemData *&entry, int32 &type);
+	void FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type);
 	void RangeCheck(tParticleSystemData *pData) { }
 };
 
