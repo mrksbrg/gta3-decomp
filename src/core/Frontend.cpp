@@ -990,6 +990,24 @@ struct RowsOfPage
 };
 
 static void
+FindNameOfAudioHardware(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&rightText)
+{
+	if (menuManager->m_nPrefsAudio3DProviderIndex == -1)
+		rightText = TheText.Get("FEA_NAH");
+	else {
+		char *provider = DMAudio.Get3DProviderName(menuManager->m_nPrefsAudio3DProviderIndex);
+
+		if (!strcmp(strupr(provider), "DIRECTSOUND3D HARDWARE SUPPORT")) {
+			strcpy(provider, "DSOUND3D HARDWARE SUPPORT");
+		} else if (!strcmp(strupr(provider), "DIRECTSOUND3D SOFTWARE EMULATION")) {
+			strcpy(provider, "DSOUND3D SOFTWARE EMULATION");
+		}
+		AsciiToUnicode(provider, unicodeTemp);
+		rightText = unicodeTemp;
+	}
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1091,19 +1109,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 		rightText = unicodeTemp;
 		break;
 	case MENUACTION_AUDIOHW:
-		if (menuManager->m_nPrefsAudio3DProviderIndex == -1)
-			rightText = TheText.Get("FEA_NAH");
-		else {
-			char *provider = DMAudio.Get3DProviderName(menuManager->m_nPrefsAudio3DProviderIndex);
-
-			if (!strcmp(strupr(provider), "DIRECTSOUND3D HARDWARE SUPPORT")) {
-				strcpy(provider, "DSOUND3D HARDWARE SUPPORT");
-			} else if (!strcmp(strupr(provider), "DIRECTSOUND3D SOFTWARE EMULATION")) {
-				strcpy(provider, "DSOUND3D SOFTWARE EMULATION");
-			}
-			AsciiToUnicode(provider, unicodeTemp);
-			rightText = unicodeTemp;
-		}
+		FindNameOfAudioHardware(menuManager, unicodeTemp, rightText);
 		break;
 	case MENUACTION_SPEAKERCONF: {
 		GetNameOfSpeakers(menuManager, rightText);
