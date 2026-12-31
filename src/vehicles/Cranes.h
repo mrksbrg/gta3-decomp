@@ -107,12 +107,44 @@ public:
 
 VALIDATE_SIZE(CCrane, 128);
 
+// Where a crane takes cars
+struct CCranePickupArea
+{
+	float infX;
+	float supX;
+	float infY;
+	float supY;
+};
+
+// Where it puts them down
+struct CCraneDropOff
+{
+	float x;
+	float y;
+	float z;
+	float heading;
+};
+
+// What the crane is for
+struct CCraneUse
+{
+	bool isCrusher;
+	bool isMilitary;
+};
+
+// Where the crane stands
+struct CCranePlace
+{
+	float x;
+	float y;
+};
+
 class CCranes
 {
 public:
 	static void InitCranes(void);
 	static void AddThisOneCrane(CEntity* pCraneEntity);
-	static void ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY);
+	static void ActivateCrane(const CCranePickupArea &pickup, const CCraneDropOff &dropOff, const CCraneUse &use, const CCranePlace &crane);
 	static void DeActivateCrane(float fX, float fY);
 	static bool IsThisCarPickedUp(float fX, float fY, CVehicle* pVehicle);
 	static void UpdateCranes(void);

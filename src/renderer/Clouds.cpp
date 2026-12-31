@@ -196,8 +196,9 @@ RenderStars(int starintens, const RwV3d &campos)
 		worldpos.y -= 90.0f;
 		if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 			brightness *= (CGeneral::GetRandomNumber()&127) / 640.0f + 0.5f;
-			CSprite::RenderOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-				szx*5.0f, szy*5.0f, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
+			CSprite::RenderOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z, szx*5.0f, szy*5.0f },
+				{ (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 },
+				1.0f/screenpos.z);
 		}
 	}
 }
@@ -240,10 +241,9 @@ HighlightFluffyClouds(const RwV3d &campos, const CCloudRotation &rotation, const
 		if(bCloudOnScreen[i] && CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 			// BUG: this is stupid....would have to do this for each cloud individually
 			if(hilight > 0.0f){
-				CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(screenpos.x, screenpos.y, screenpos.z,
-					szx*30.0f, szy*30.0f,
-					200*hilight, 0, 0, 255, 1.0f/screenpos.z,
-					1.7f - CGeneral::GetATanOfXY(screenpos.x-CCoronas::SunScreenX, screenpos.y-CCoronas::SunScreenY) + CClouds::ms_cameraRoll, 255);
+				CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect({ screenpos.x, screenpos.y, screenpos.z, szx*30.0f, szy*30.0f },
+					{ (uint8)(200*hilight), 0, 0, 255, 255 },
+					1.0f/screenpos.z, 1.7f - CGeneral::GetATanOfXY(screenpos.x-CCoronas::SunScreenX, screenpos.y-CCoronas::SunScreenY) + CClouds::ms_cameraRoll);
 			}
 		}
 	}
@@ -276,12 +276,9 @@ RenderFluffyCloud(RwV3d &worldpos, int fluffyalpha, float &hilight)
 				CCoronas::SunBlockedByClouds = true;
 		}else
 			hilight = 0.0f;
-		CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(screenpos.x, screenpos.y, screenpos.z,
-			szx*55.0f, szy*55.0f,
-			tr, tg, tb, br, bg, bb, 0.0f, -1.0f,
-			1.0f/screenpos.z,
-			(uint16)CClouds::IndividualRotation/65336.0f * 6.28f + CClouds::ms_cameraRoll,
-			fluffyalpha);
+		CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours({ screenpos.x, screenpos.y, screenpos.z, szx*55.0f, szy*55.0f },
+			{ (uint8)tr, (uint8)tg, (uint8)tb, (uint8)br, (uint8)bg, (uint8)bb, 0.0f, -1.0f, (uint8)fluffyalpha },
+			1.0f/screenpos.z, (uint16)CClouds::IndividualRotation/65336.0f * 6.28f + CClouds::ms_cameraRoll);
 		return true;
 	}
 	return false;
@@ -349,8 +346,9 @@ RenderMoon(RwV3d &worldpos, RwV3d &screenpos, float &szx, float &szy, int bright
 			szx *= 10.0f;
 			szy *= 10.0f;
 		}
-		CSprite::RenderOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-			szx, szy, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
+		CSprite::RenderOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z, szx, szy },
+			{ (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 },
+			1.0f/screenpos.z);
 	}
 }
 

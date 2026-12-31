@@ -15,6 +15,30 @@ enum
 	KILLFRENZY_FAILED,
 };
 
+// With which weapon, for how long and how many to kill
+struct CFrenzyTask
+{
+	eWeaponType weaponType;
+	int32 time;
+	uint16 kill;
+};
+
+// Which models count
+struct CFrenzyModels
+{
+	int32 modelId0;
+	int32 modelId2;
+	int32 modelId3;
+	int32 modelId4;
+};
+
+// How it is announced and what counts
+struct CFrenzyRules
+{
+	bool standardSound;
+	bool needHeadShot;
+};
+
 class CDarkel
 {
 private:
@@ -60,7 +84,7 @@ public:
 	static void RegisterKillNotByPlayer(CPed* victim, eWeaponType weapontype);
 	static void ResetModelsKilledByPlayer();
 	static void ResetOnPlayerDeath();
-	static void StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 modelId0, wchar *text, int32 modelId2, int32 modelId3, int32 modelId4, bool standardSound, bool needHeadShot);
+	static void StartFrenzy(const CFrenzyTask &task, const CFrenzyModels &models, wchar *text, const CFrenzyRules &rules);
 	static void Update();
 
 };

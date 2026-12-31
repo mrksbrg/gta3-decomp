@@ -148,16 +148,17 @@ RenderFlares(CRegisteredCorona *corona, const CVector &spriteCoors, const FlareV
 	for(; flare->texture; flare++){
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[flare->texture + 4]));
 		CSprite::RenderOneXLUSprite(
-			(spriteCoors.x - (view.screenw/2)) * flare->position + (view.screenw/2),
-			(spriteCoors.y - (view.screenh/2)) * flare->position + (view.screenh/2),
-			spriteCoors.z,
-			4.0f*flare->size * view.spritew/view.spriteh,
-			4.0f*flare->size,
-			(flare->red * corona->red)>>8,
-			(flare->green * corona->green)>>8,
-			(flare->blue * corona->blue)>>8,
-			(view.totalFade * flare->alpha)>>8,
-			view.recipz, 255);
+			{
+				(spriteCoors.x - (view.screenw/2)) * flare->position + (view.screenw/2),
+				(spriteCoors.y - (view.screenh/2)) * flare->position + (view.screenh/2), spriteCoors.z,
+				4.0f*flare->size * view.spritew/view.spriteh, 4.0f*flare->size
+			},
+			{
+				(uint8)((flare->red * corona->red)>>8), (uint8)((flare->green * corona->green)>>8),
+				(uint8)((flare->blue * corona->blue)>>8), (int16)((view.totalFade * flare->alpha)>>8),
+				255
+			},
+			view.recipz);
 	}
 }
 
@@ -207,27 +208,27 @@ RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, const Corona
 			float hscale = 0.35f - (wscale - 0.5f) * 0.06f;
 			hscale = Max(hscale, 0.15f);
 
-			CSprite::RenderOneXLUSprite(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-				screen.spritew * corona->size * wscale,
-				screen.spriteh * corona->size * fogscale * hscale,
-				corona->red / fogscale,
-				corona->green / fogscale,
-				corona->blue / fogscale,
-				screen.totalFade,
-				screen.recipz,
-				255);
+			CSprite::RenderOneXLUSprite(
+				{
+					spriteCoors.x, spriteCoors.y, spriteCoors.z, screen.spritew * corona->size * wscale,
+					screen.spriteh * corona->size * fogscale * hscale
+				},
+				{
+					(uint8)(corona->red / fogscale), (uint8)(corona->green / fogscale),
+					(uint8)(corona->blue / fogscale), (int16)screen.totalFade, 255
+				},
+				screen.recipz);
 		}else{
 			CSprite::RenderOneXLUSprite_Rotate_Aspect(
-				spriteCoors.x, spriteCoors.y, spriteCoors.z,
-				screen.spritew * corona->size * fogscale,
-				screen.spriteh * corona->size * fogscale,
-				corona->red / fogscale,
-				corona->green / fogscale,
-				corona->blue / fogscale,
-				screen.totalFade,
-				screen.recipz,
-				20.0f * screen.recipz,
-				255);
+				{
+					spriteCoors.x, spriteCoors.y, spriteCoors.z, screen.spritew * corona->size * fogscale,
+					screen.spriteh * corona->size * fogscale
+				},
+				{
+					(uint8)(corona->red / fogscale), (uint8)(corona->green / fogscale),
+					(uint8)(corona->blue / fogscale), (int16)screen.totalFade, 255
+				},
+				screen.recipz, 20.0f * screen.recipz);
 		}
 	}
 }

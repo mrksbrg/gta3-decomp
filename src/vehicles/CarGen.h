@@ -7,6 +7,28 @@ enum {
 	CARGEN_MAXACTUALLIMIT = 100
 };
 
+// Where a car is parked
+struct CCarGeneratorPlace
+{
+	float x;
+	float y;
+	float z;
+	float angle;
+};
+
+// Which car is parked, and how
+struct CCarGeneratorSetting
+{
+	int32 mi;
+	int16 color1;
+	int16 color2;
+	uint8 force;
+	uint8 alarm;
+	uint8 lock;
+	uint16 min_delay;
+	uint16 max_delay;
+};
+
 class CCarGenerator
 {
 	int32 m_nModelIndex;
@@ -32,7 +54,7 @@ public:
 	uint32 CalcNextGen();
 	void DoInternalProcessing();
 	void Process();
-	void Setup(float x, float y, float z, float angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay);
+	void Setup(const CCarGeneratorPlace &place, const CCarGeneratorSetting &setting);
 	bool CheckForBlockage();
 	bool CheckIfWithinRangeOfAnyPlayer();
 	void SetUsesRemaining(uint16 uses) { m_nUsesRemaining = uses; }
@@ -48,7 +70,7 @@ public:
 	static uint32 CurrentActiveCount;
 
 	static void Process();
-	static int32 CreateCarGenerator(float x, float y, float z, float angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay);
+	static int32 CreateCarGenerator(const CCarGeneratorPlace &place, const CCarGeneratorSetting &setting);
 	static void Init();
 	static void SaveAllCarGenerators(uint8 *, uint32 *);
 	static void LoadAllCarGenerators(uint8 *, uint32);

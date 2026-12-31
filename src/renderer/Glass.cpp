@@ -100,7 +100,7 @@ CGlass::Render(void)
 }
 
 void
-CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, CVector point, bool explosion)
+CGlass::WindowRespondsToCollision(CEntity *entity, const CGlassCollision &hit)
 {
 	ASSERT(entity!=nil);
 	
@@ -127,7 +127,7 @@ CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, 
 	float maxz = Max(Max(a.z, b.z), Max(c.z, d.z));
 
 
-	if ( amount > 300.0f )
+	if ( hit.amount > 300.0f )
 	{
 		PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_BREAK_L, object->GetPosition());
 
@@ -135,7 +135,7 @@ CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, 
 			{ CVector(minx,      miny,      minz),
 			CVector(0.0f,      0.0f,      maxz-minz),
 			CVector(maxx-minx, maxy-miny, 0.0f) },
-			{ speed, point, 0.1f, !!object->bGlassCracked, explosion });
+			{ hit.speed, hit.point, 0.1f, !!object->bGlassCracked, hit.explosion });
 	}
 	else
 	{
@@ -145,7 +145,7 @@ CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, 
 			{ CVector(minx,      miny,      minz),
 			CVector(0.0f,      0.0f,      maxz-minz),
 			CVector(maxx-minx, maxy-miny, 0.0f) },
-			{ speed, point, 0.1f, !!object->bGlassCracked, explosion });
+			{ hit.speed, hit.point, 0.1f, !!object->bGlassCracked, hit.explosion });
 	}
 
 	object->bGlassBroken = true;
@@ -177,7 +177,7 @@ CrackGlass(const CVector &point, CObject *object)
 	else
 	{
 		if ( (CGeneral::GetRandomNumber() & 3) == 2 )
-			CGlass::WindowRespondsToCollision(object, 0.0f, CVector(0.0f, 0.0f, 0.0f), point, false);
+			CGlass::WindowRespondsToCollision(object, { 0.0f, CVector(0.0f, 0.0f, 0.0f), point, false });
 	}
 }
 
@@ -208,7 +208,7 @@ CGlass::WindowRespondsToExplosion(CEntity *entity, CVector point)
 	if ( fDistToGlass < 10.0f )
 	{
 		distToGlass *= (0.3f / fDistToGlass); // normalise
-		WindowRespondsToCollision(object, 10000.0f, distToGlass, object->GetPosition(), true);
+		WindowRespondsToCollision(object, { 10000.0f, distToGlass, object->GetPosition(), true });
 	}
 	else
 	{

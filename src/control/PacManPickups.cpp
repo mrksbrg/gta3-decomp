@@ -356,7 +356,9 @@ DrawPickup(CPacManPickup &pickup)
 			pickup.m_pObject->UpdateRwFrame();
 		}
 		float fsin = Sin((CTimer::GetTimeInMilliseconds() % 1024) * 6.28f / 1024.0f); // yes, it is 6.28f when it was TWOPI just now...
-		CSprite::RenderOneXLUSprite(pos.x, pos.y, pos.z, 0.8f * w * fsin, 0.8f * h, 100, 50, 5, 255, 1.0f / pos.z, 255);
+		CSprite::RenderOneXLUSprite({ pos.x, pos.y, pos.z, 0.8f * w * fsin, 0.8f * h },
+			{ 100, 50, 5, 255, 255 },
+			1.0f / pos.z);
 	}
 }
 

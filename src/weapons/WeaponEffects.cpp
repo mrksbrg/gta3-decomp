@@ -88,10 +88,9 @@ CWeaponEffects::Render(void)
 			PUSH_RENDERGROUP("CWeaponEffects::Render");
 
 			float recipz = 1.0f / pos.z;
-			CSprite::RenderOneXLUSprite(pos.x, pos.y, pos.z,
-				gCrossHair.m_fSize * w, gCrossHair.m_fSize * h,
-				gCrossHair.m_nRed, gCrossHair.m_nGreen, gCrossHair.m_nBlue, 255,
-				recipz, 255);
+			CSprite::RenderOneXLUSprite({ pos.x, pos.y, pos.z, gCrossHair.m_fSize * w, gCrossHair.m_fSize * h },
+				{ gCrossHair.m_nRed, gCrossHair.m_nGreen, gCrossHair.m_nBlue, 255, 255 },
+				recipz);
 
 			POP_RENDERGROUP();
 		}

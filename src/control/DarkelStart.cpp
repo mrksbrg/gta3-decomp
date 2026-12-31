@@ -6,21 +6,21 @@
 #include "Text.h"
 
 void
-CDarkel::StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 modelId0, wchar *text, int32 modelId2, int32 modelId3, int32 modelId4, bool standardSound, bool needHeadShot)
+CDarkel::StartFrenzy(const CFrenzyTask &task, const CFrenzyModels &models, wchar *text, const CFrenzyRules &rules)
 {
 	eWeaponType fixedWeapon;
-	if (weaponType == WEAPONTYPE_UZI_DRIVEBY)
+	if (task.weaponType == WEAPONTYPE_UZI_DRIVEBY)
 		fixedWeapon = WEAPONTYPE_UZI;
 	else
-		fixedWeapon = weaponType;
+		fixedWeapon = task.weaponType;
 
-	WeaponType = weaponType;
+	WeaponType = task.weaponType;
 	Status = KILLFRENZY_ONGOING;
-	KillsNeeded = kill;
-	ModelToKill = modelId0;
-	ModelToKill2 = modelId2;
-	ModelToKill3 = modelId3;
-	ModelToKill4 = modelId4;
+	KillsNeeded = task.kill;
+	ModelToKill = models.modelId0;
+	ModelToKill2 = models.modelId2;
+	ModelToKill3 = models.modelId3;
+	ModelToKill4 = models.modelId4;
 	pStartMessage = text;
 
 	if (text == TheText.Get("PAGE_00")) {
@@ -29,11 +29,11 @@ CDarkel::StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 mode
 	} else
 		bProperKillFrenzy = false;
 	
-	bStandardSoundAndMessages = standardSound;
-	bNeedHeadShot = needHeadShot;
+	bStandardSoundAndMessages = rules.standardSound;
+	bNeedHeadShot = rules.needHeadShot;
 	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
-	TimeLimit = time;
-	PreviousTime = time / 1000;
+	TimeLimit = task.time;
+	PreviousTime = task.time / 1000;
 
 	CPlayerPed *player = FindPlayerPed();
 	if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {

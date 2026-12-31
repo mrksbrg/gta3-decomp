@@ -35,6 +35,17 @@ public:
 
 VALIDATE_SIZE(CPhone, 0x34);
 
+// What a phone says, one after the other
+struct CPhoneMessages
+{
+	wchar *msg1;
+	wchar *msg2;
+	wchar *msg3;
+	wchar *msg4;
+	wchar *msg5;
+	wchar *msg6;
+};
+
 class CPhoneInfo {
 public:
 	static bool bDisplayingPhoneMessage;
@@ -56,8 +67,8 @@ public:
 	bool IsMessageBeingDisplayed(int);
 	void Load(uint8 *buf, uint32 size);
 	void Save(uint8 *buf, uint32 *size);
-	void SetPhoneMessage_JustOnce(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6);
-	void SetPhoneMessage_Repeatedly(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6);
+	void SetPhoneMessage_JustOnce(int phoneId, const CPhoneMessages &messages);
+	void SetPhoneMessage_Repeatedly(int phoneId, const CPhoneMessages &messages);
 	int GrabPhone(float, float);
 	void Initialise(void);
 	void Shutdown(void);
