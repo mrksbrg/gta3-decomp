@@ -656,4 +656,4 @@ mac-654,src/core/ZoneCullEntityVisibility.cpp,smell Code Duplication,2026-12-31 
 mac-655,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 14:59,b5bef252c8,8.31,0,2026-12-31 15:00,81f12b204c,8.31,undone
 mac-656,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 15:01,befa225590,8.31,0,2026-12-31 15:02,846564adbb,8.31,undone
 mac-657,src/collision/CollisionVertical.cpp,smell Complex Method,2026-12-31 15:07,6ce00e47ac,8.24,10,2026-12-31 15:14,a86ebc421b,9.38,kept
-mac-658,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 15:15,e202d997da,8.31,,,,,open
+mac-658,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 15:15,e202d997da,8.31,9,2026-12-31 15:21,9af4f388ae,9.24,kept
