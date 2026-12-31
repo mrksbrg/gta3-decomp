@@ -39,6 +39,22 @@ SetPedalsMovingBackwards(CAutomobile *car, float acceleration)
 }
 #endif
 
+#if !(1)
+static void
+SetPedalsMovingForwards(CAutomobile *car, float acceleration)
+{
+	if(acceleration < 0.0f){
+		// want to go backwards, so brake
+		car->m_fGasPedal = 0.0f;
+		car->m_fBrakePedal = -acceleration;
+	}else{
+		// still go forwards
+		car->m_fGasPedal = acceleration;
+		car->m_fBrakePedal = 0.0f;
+	}
+}
+#endif
+
 static void
 SetPedals(CAutomobile *car, float speed, float acceleration)
 {
@@ -64,15 +80,7 @@ SetPedals(CAutomobile *car, float speed, float acceleration)
 			SetPedalsMovingBackwards(car, acceleration);
 		}else{
 			// moving forwards currently
-			if(acceleration < 0.0f){
-				// want to go backwards, so brake
-				car->m_fGasPedal = 0.0f;
-				car->m_fBrakePedal = -acceleration;
-			}else{
-				// still go forwards
-				car->m_fGasPedal = acceleration;
-				car->m_fBrakePedal = 0.0f;
-			}
+			SetPedalsMovingForwards(car, acceleration);
 		}
 #endif
 	}
