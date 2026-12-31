@@ -2144,6 +2144,22 @@ StartModelViewerIfAsked(void)
 #endif
 }
 
+#ifdef PS2_MENU
+static void
+RestartFromMenu(void)
+{
+	if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+	{
+		FrontEndMenuManager.m_bWantToRestart = true;
+		TheMemoryCard.m_bWantToLoad = true;
+	}
+
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2317,15 +2333,7 @@ main(int argc, char *argv[])
 #ifdef PS2_MENU
 		if (IsRestartWanted())
 		{
-			if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
-			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				TheMemoryCard.m_bWantToLoad = true;
-			}
-
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			FrontEndMenuManager.m_bWantToRestart = false;
+			RestartFromMenu();
 			
 			continue;
 		}
