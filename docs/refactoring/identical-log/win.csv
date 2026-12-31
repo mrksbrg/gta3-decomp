@@ -852,3 +852,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,DrawActivePage,src/core/FrontendPs2Draw.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,K,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-31,,E,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35215,d06a7ceb3560,

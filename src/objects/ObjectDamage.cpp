@@ -54,6 +54,25 @@ ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 	}
 }
 
+static void
+ThrowWoodenPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
+{
+	const RwRGBA color = { 128, 128, 128, 255 };
+	for (int32 i = 0; i < 45; i++) {
+		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
+		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		++nFrameGen;
+		int32 currentFrame = nFrameGen & 3;
+		float fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom), uint8(color.blue * fRandom), color.alpha };
+		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
+		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
+	}
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -101,20 +120,7 @@ CObject::ObjectDamage(float amount)
 		HideAndFreeze(this);
 		SetMoveSpeed(0.0f, 0.0f, 0.0f);
 		SetTurnSpeed(0.0f, 0.0f, 0.0f);
-		const RwRGBA color = { 128, 128, 128, 255 };
-		for (int32 i = 0; i < 45; i++) {
-			float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-			float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-			CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
-			++nFrameGen;
-			int32 currentFrame = nFrameGen & 3;
-			float fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
-			RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom), uint8(color.blue * fRandom), color.alpha };
-			float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-			int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-			CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
-		}
+		ThrowWoodenPieces(vecPos, fDirectionZ, nFrameGen);
 		PlayOneShotScriptObject(SCRIPT_SOUND_BOX_DESTROYED_1, vecPos);
 		break;
 	}
