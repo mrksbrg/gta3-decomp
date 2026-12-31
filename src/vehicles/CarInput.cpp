@@ -23,6 +23,22 @@ static float fMouseCentreRange = 0.35f;
 static float fMouseSteerSens = -0.0035f;
 static float fMouseCentreMult = 0.975f;
 
+#if !(1)
+static void
+SetPedalsMovingBackwards(CAutomobile *car, float acceleration)
+{
+	if(acceleration < 0.0f){
+		// still go backwards
+		car->m_fGasPedal = acceleration;
+		car->m_fBrakePedal = 0.0f;
+	}else{
+		// want to go forwards, so brake
+		car->m_fGasPedal = 0.0f;
+		car->m_fBrakePedal = acceleration;
+	}
+}
+#endif
+
 static void
 SetPedals(CAutomobile *car, float speed, float acceleration)
 {
@@ -45,15 +61,7 @@ SetPedals(CAutomobile *car, float speed, float acceleration)
 #else
 		if(speed < 0.0f){
 			// moving backwards currently
-			if(acceleration < 0.0f){
-				// still go backwards
-				car->m_fGasPedal = acceleration;
-				car->m_fBrakePedal = 0.0f;
-			}else{
-				// want to go forwards, so brake
-				car->m_fGasPedal = 0.0f;
-				car->m_fBrakePedal = acceleration;
-			}
+			SetPedalsMovingBackwards(car, acceleration);
 		}else{
 			// moving forwards currently
 			if(acceleration < 0.0f){
