@@ -930,6 +930,28 @@ FindMusic(cSampleManager *manager, char *cdRootPath, bool8 &bInitialised)
 	return TRUE;
 }
 
+static bool8
+StartProvider(cSampleManager *manager, const uint8 &nNumberOfProviders)
+{
+	TRACE("providerset");
+	{
+		_bSampmanInitialised = TRUE;
+
+#ifdef EXTERNAL_3D_SOUND
+		U32 n;
+		StartFast2DProvider(n, nNumberOfProviders);
+		
+		if ( n == nNumberOfProviders )
+		{
+			manager->Terminate();
+			return FALSE;
+		}
+#endif
+	}
+	
+	return TRUE;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -991,21 +1013,8 @@ cSampleManager::Initialise(void)
 
 	ResetStreamsAndSamples();
 	
-	TRACE("providerset");
-	{
-		_bSampmanInitialised = TRUE;
-
-#ifdef EXTERNAL_3D_SOUND
-		U32 n;
-		StartFast2DProvider(n, m_nNumberOfProviders);
-		
-		if ( n == m_nNumberOfProviders )
-		{
-			Terminate();
-			return FALSE;
-		}
-#endif
-	}
+	if ( !StartProvider(this, m_nNumberOfProviders) )
+		return FALSE;
 	
 	TRACE("bank");
 	
