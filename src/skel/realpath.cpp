@@ -28,6 +28,14 @@ FindNextComponent(const char *&start, const char *&end)
       /* Nothing.  */;
 }
 
+static void
+EndPath(const char *rpath, char *dest)
+{
+   if (dest > rpath + 1 && dest[-1] == '/')
+      --dest;
+   *dest = '\0';
+}
+
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -129,9 +137,7 @@ char *realpath(const char *name, char *resolved)
          *dest = '\0';
       }
    }
-   if (dest > rpath + 1 && dest[-1] == '/')
-      --dest;
-   *dest = '\0';
+   EndPath(rpath, dest);
 
    return rpath;
 
