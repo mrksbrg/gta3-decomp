@@ -467,10 +467,8 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	CVector vec, pos(0.0f, 0.0f, 0.0f);
 	CQuaternion q, rot(0.0f, 0.0f, 0.0f, 0.0f);
 	float totalBlendAmount = 0.0f;
-	float transx = 0.0f, transy = 0.0f;
 	float curx = 0.0f, cury = 0.0f;
-	float endx = 0.0f, endy = 0.0f;
-	bool looped = false;
+	ExtractedMotion2d motion = { 0.0f, 0.0f, 0.0f, 0.0f, false };
 	RpHAnimStdInterpFrame *xform = frame->hanimFrame;
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
@@ -485,14 +483,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 			AddRotation(rot, q);
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
-				if((*node)->association->HasTranslation()){
-					AddTranslation2d(*node, vec, transx, transy);
-					looped |= nodelooped;
-					if(nodelooped){
-						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						AddXYTranslation(*node, vec, endx, endy);
-					}
-				}
+				AddExtractedMotion2d(node, totalBlendAmount, vec, nodelooped, motion);
 			}
 		}
 		++*node;
@@ -501,11 +492,11 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	ApplyRotationSkinned(frame, xform, rot);
 
 	if(CanTranslate(frame)){
-		gpAnimBlendClump->velocity2d->x = transx - curx;
-		gpAnimBlendClump->velocity2d->y = transy - cury;
-		AddLoopedVelocity(looped, endx, endy);
-		xform->t.x = pos.x - transx;
-		xform->t.y = pos.y - transy;
+		gpAnimBlendClump->velocity2d->x = motion.transx - curx;
+		gpAnimBlendClump->velocity2d->y = motion.transy - cury;
+		AddLoopedVelocity(motion.looped, motion.endx, motion.endy);
+		xform->t.x = pos.x - motion.transx;
+		xform->t.y = pos.y - motion.transy;
 		xform->t.z = pos.z;
 		RaiseToResetPos(xform, frame);
 		xform->t.x += frame->resetPos.x;
