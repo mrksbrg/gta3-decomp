@@ -2,6 +2,12 @@
 #include "crossplatform.h"
 
 #ifdef __SWITCH__
+static bool
+IsParentFolder(const char *start, const char *end)
+{
+   return end - start == 2 && start[0] == '.' && start[1] == '.';
+}
+
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -67,7 +73,7 @@ char *realpath(const char *name, char *resolved)
          break;
       else if (end - start == 1 && start[0] == '.')
          /* nothing */;
-      else if (end - start == 2 && start[0] == '.' && start[1] == '.')
+      else if (IsParentFolder(start, end))
       {
          /* Back up to previous component, ignore if at root already.  */
          if (dest > rpath + 1)
