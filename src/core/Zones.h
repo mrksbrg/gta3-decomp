@@ -83,6 +83,22 @@ struct CarsOfZone
 	int16 car5Num;
 };
 
+// How many people a zone has, and the shares of the gangs and of the police; -1 changes nothing
+struct PedsOfZone
+{
+	int16 pedDensity;
+	int16 gang0Density;
+	int16 gang1Density;
+	int16 gang2Density;
+	int16 gang3Density;
+	int16 gang4Density;
+	int16 gang5Density;
+	int16 gang6Density;
+	int16 gang7Density;
+	int16 gang8Density;
+	int16 copDensity;
+};
+
 class CTheZones
 {
 	static CZone *m_pPlayersZone;
@@ -118,10 +134,7 @@ public:
 	static CZoneInfo *GetZoneInfo(const CVector *v, uint8 day);
 	static void GetZoneInfoForTimeOfDay(const CVector *pos, CZoneInfo *info);
 	static void SetZoneCarInfo(uint16 zoneid, uint8 day, const CarsOfZone &cars);
-	static void SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
-		int16 gang0Density, int16 gang1Density, int16 gang2Density, int16 gang3Density,
-		int16 gang4Density, int16 gang5Density, int16 gang6Density, int16 gang7Density,
-		int16 gang8Density, int16 copDensity);
+	static void SetZonePedInfo(uint16 zoneid, uint8 day, const PedsOfZone &peds);
 	static void SetCarDensity(uint16 zoneid, uint8 day, uint16 cardensity);
 	static void SetPedDensity(uint16 zoneid, uint8 day, uint16 peddensity);
 	static void SetPedGroup(uint16 zoneid, uint8 day, uint16 pedgroup);

@@ -541,26 +541,23 @@ SetIfGiven(uint16 &value, int16 newValue)
 }
 
 void
-CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
-	int16 gang0Density, int16 gang1Density, int16 gang2Density, int16 gang3Density,
-	int16 gang4Density, int16 gang5Density, int16 gang6Density, int16 gang7Density,
-	int16 gang8Density, int16 copDensity)
+CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, const PedsOfZone &peds)
 {
 	CZone *zone;
 	CZoneInfo *info;
 	zone = GetZone(zoneid);
 	info = &ZoneInfoArray[day ? zone->zoneinfoDay : zone->zoneinfoNight];
-	SetIfGiven(info->pedDensity, pedDensity);
-	SetIfGiven(info->copDensity, copDensity);
-	SetIfGiven(info->gangDensity[0], gang0Density);
-	SetIfGiven(info->gangDensity[1], gang1Density);
-	SetIfGiven(info->gangDensity[2], gang2Density);
-	SetIfGiven(info->gangDensity[3], gang3Density);
-	SetIfGiven(info->gangDensity[4], gang4Density);
-	SetIfGiven(info->gangDensity[5], gang5Density);
-	SetIfGiven(info->gangDensity[6], gang6Density);
-	SetIfGiven(info->gangDensity[7], gang7Density);
-	SetIfGiven(info->gangDensity[8], gang8Density);
+	SetIfGiven(info->pedDensity, peds.pedDensity);
+	SetIfGiven(info->copDensity, peds.copDensity);
+	SetIfGiven(info->gangDensity[0], peds.gang0Density);
+	SetIfGiven(info->gangDensity[1], peds.gang1Density);
+	SetIfGiven(info->gangDensity[2], peds.gang2Density);
+	SetIfGiven(info->gangDensity[3], peds.gang3Density);
+	SetIfGiven(info->gangDensity[4], peds.gang4Density);
+	SetIfGiven(info->gangDensity[5], peds.gang5Density);
+	SetIfGiven(info->gangDensity[6], peds.gang6Density);
+	SetIfGiven(info->gangDensity[7], peds.gang7Density);
+	SetIfGiven(info->gangDensity[8], peds.gang8Density);
 }
 
 void
