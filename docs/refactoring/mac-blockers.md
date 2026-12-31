@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 19:15). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
+
+- It takes the loop over the members out as `IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ)`. `decided` (`= false`, used only in this loop) moves into the helper with it.
+- `starts.py` allows such a variable to move, but only where the words are the same. The call writes a struct, so `logic.py` has to judge, and it says "did `decided = false`, now `test Is3DCollectiveInAreaCommand`". Each of the two is allowed alone. With `decided` as an argument there would be five.
+- **Wish:** let `logic.py` take a start value that `starts.py` has proven, also if the call writes a struct. Without the loop step the others leave the file below 9.11, so none of them is in `campaign/mac-05`.
+- **`ControllerJoyButtons.cpp` (d799c73d7) and `ControllerConfig.cpp` (634c19ab6, 7cb3d3653) are in**, both 10. Thank you for the repair.
+
 **A wish for `guard.py` and `wrapped.py`: a helper for an `#elif` half** (31 Dec, 17:20). It would bring two files to 10, `ControllerJoyButtons.cpp` (9.68, your `FindGamepadButtonJustDown`) and `ControllerConfig.cpp` (9.84, the two loops for GLFW in `UpdateJoyButtonState`).
 
 - A helper for the `#else` half may stand in `#if !(X)`, with X word for word. For `#ifdef X` / `#elif Y` the same would be `#if !defined X && Y`, X and Y word for word, as in your draft. Then the lines of that half are compiled under exactly the same settings as before.
