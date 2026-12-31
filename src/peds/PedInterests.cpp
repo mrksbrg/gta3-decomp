@@ -349,10 +349,16 @@ IsSexierFemale(CPed *ped, CPed *nearPed)
 }
 
 static bool
-HasNoEyeForSexyPeds(CPed *ped)
+IsTooBusyToLook(CPed *ped)
 {
 	return (!ped->IsPedInControl() && ped->m_nPedState != PED_DRIVING)
-		|| ped->m_lookTimer >= CTimer::GetTimeInMilliseconds() ||
+		|| ped->m_lookTimer >= CTimer::GetTimeInMilliseconds();
+}
+
+static bool
+HasNoEyeForSexyPeds(CPed *ped)
+{
+	return IsTooBusyToLook(ped) ||
 #ifdef FIX_BUGS
 		// gang members have these lines too
 		(!ped->IsGangMember() && ped->m_nPedType != PEDTYPE_CIVMALE)
