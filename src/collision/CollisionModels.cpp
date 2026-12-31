@@ -119,6 +119,50 @@ CollideSphereWithVolumes(int i, CColModel &modelB, const VolumesNearSpheres &vol
 
 	return hasCollided;
 }
+
+struct VolumesNearLines
+{
+	CColLine *aLinesA;
+	int *aLineIndicesA;
+	int *aSphereIndicesB;
+	int numSpheresB;
+	int *aBoxIndicesB;
+	int numBoxesB;
+	int *aTriangleIndicesB;
+	int numTrianglesB;
+	CColPoint *linepoints;
+	float *linedists;
+	bool *aCollided;
+};
+
+static void
+CollideLineWithVolumes(int i, CColModel &modelB, const VolumesNearLines &volumes)
+{
+	int j;
+
+	volumes.aCollided[i] = false;
+
+	for(j = 0; j < volumes.numSpheresB; j++)
+		volumes.aCollided[i] |= CCollision::ProcessLineSphere(
+			volumes.aLinesA[volumes.aLineIndicesA[i]],
+			modelB.spheres[volumes.aSphereIndicesB[j]],
+			volumes.linepoints[volumes.aLineIndicesA[i]],
+			volumes.linedists[volumes.aLineIndicesA[i]]);
+	for(j = 0; j < volumes.numBoxesB; j++)
+		volumes.aCollided[i] |= CCollision::ProcessLineBox(
+			volumes.aLinesA[volumes.aLineIndicesA[i]],
+			modelB.boxes[volumes.aBoxIndicesB[j]],
+			volumes.linepoints[volumes.aLineIndicesA[i]],
+			volumes.linedists[volumes.aLineIndicesA[i]]);
+	for(j = 0; j < volumes.numTrianglesB; j++)
+		volumes.aCollided[i] |= CCollision::ProcessLineTriangle(
+			volumes.aLinesA[volumes.aLineIndicesA[i]],
+			modelB.vertices,
+			modelB.triangles[volumes.aTriangleIndicesB[j]],
+			modelB.trianglePlanes[volumes.aTriangleIndicesB[j]],
+			volumes.linepoints[volumes.aLineIndicesA[i]],
+			volumes.linedists[volumes.aLineIndicesA[i]]);
+}
 #endif
 
 static bool
@@ -611,28 +655,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 
 	// And the same thing for the lines in A
 	for(i = 0; i < numLinesA; i++){
-		aCollided[i] = false;
-
-		for(j = 0; j < numSpheresB; j++)
-			aCollided[i] |= ProcessLineSphere(
-				aLinesA[aLineIndicesA[i]],
-				modelB.spheres[aSphereIndicesB[j]],
-				linepoints[aLineIndicesA[i]],
-				linedists[aLineIndicesA[i]]);
-		for(j = 0; j < numBoxesB; j++)
-			aCollided[i] |= ProcessLineBox(
-				aLinesA[aLineIndicesA[i]],
-				modelB.boxes[aBoxIndicesB[j]],
-				linepoints[aLineIndicesA[i]],
-				linedists[aLineIndicesA[i]]);
-		for(j = 0; j < numTrianglesB; j++)
-			aCollided[i] |= ProcessLineTriangle(
-				aLinesA[aLineIndicesA[i]],
-				modelB.vertices,
-				modelB.triangles[aTriangleIndicesB[j]],
-				modelB.trianglePlanes[aTriangleIndicesB[j]],
-				linepoints[aLineIndicesA[i]],
-				linedists[aLineIndicesA[i]]);
+		CollideLineWithVolumes(i, modelB, { aLinesA, aLineIndicesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided });
 	}
 	for(i = 0; i < numLinesA; i++)
 		if(aCollided[i]){
