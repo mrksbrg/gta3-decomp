@@ -430,16 +430,22 @@ TurnToLeftWay(CPed *ped)
 }
 
 static void
+TurnToRightWay(CPed *ped)
+{
+	ped->m_walkAroundType += 2;
+	if (ped->m_walkAroundType > 7)
+		ped->m_walkAroundType = 0;
+	else
+		ped->m_walkAroundType -= 1;
+}
+
+static void
 TurnAroundAtObject(CPed *ped)
 {
 	if (ped->m_walkAroundType % 2 == 0) {
 		TurnToLeftWay(ped);
 	} else {
-		ped->m_walkAroundType += 2;
-		if (ped->m_walkAroundType > 7)
-			ped->m_walkAroundType = 0;
-		else
-			ped->m_walkAroundType -= 1;
+		TurnToRightWay(ped);
 	}
 }
 #endif
