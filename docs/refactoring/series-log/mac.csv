@@ -560,3 +560,4 @@ mac-558,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01
 mac-559,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:42,855ed73f66,8.12,1,2026-12-31 01:43,0e01daf8af,8.14,kept
 mac-560,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:44,6240193e9b,8.28,2,2026-12-31 01:45,22543a6879,9.09,kept
 mac-561,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 01:46,f54db71f37,4.3,3,2026-12-31 01:47,3ef7e6c3e3,4.5,kept
+mac-562,src/skel/glfw/glfw.cpp,smell Bumpy Road Ahead,2026-12-31 01:47,4191f82a2c,4.5,,,,,open
