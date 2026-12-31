@@ -188,7 +188,7 @@ RenderGame(void)
 	RenderDebugShit();
 	RenderEffects();
 
-	if ((TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f)
+	if (IsBlurOfScreenNeeded())
 		TheCamera.SetMotionBlurAlpha(150);
 	TheCamera.RenderMotionBlur();
 
@@ -254,6 +254,12 @@ static bool
 IsGameVisible(void)
 {
 	return (!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu == true) && TheCamera.GetScreenFadeStatus() != FADE_2;
+}
+
+static bool
+IsBlurOfScreenNeeded(void)
+{
+	return (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f;
 }
 
 void TheGame(void)
