@@ -339,26 +339,6 @@ void ScreenModeAfterChange(int8 before, int8 after)
 wchar selectedJoystickUnicode[128];
 int cachedButtonNum = -1;
 
-#if defined RW_GL3 && !defined LIBRW_SDL2
-static void
-FindUsedJoystick(int &numButtons, const char *&joyname, int &found)
-{
-	for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
-		if ((joyname = glfwGetJoystickName(i))) {
-			const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
-			for (int j = 0; j < numButtons; j++) {
-				if (buttons[j]) {
-					found = i;
-					break;
-				}
-			}
-			if (found != -1)
-				break;
-		}
-	}
-}
-#endif
-
 wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
 
 #if defined RW_GL3 && !defined LIBRW_SDL2
@@ -366,7 +346,19 @@ wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
 	int found = -1;
 	const char *joyname;
 	if (userHovering) {
-		FindUsedJoystick(numButtons, joyname, found);
+		for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
+			if ((joyname = glfwGetJoystickName(i))) {
+				const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
+				for (int j = 0; j < numButtons; j++) {
+					if (buttons[j]) {
+						found = i;
+						break;
+					}
+				}
+				if (found != -1)
+					break;
+			}
+		}
 
 		if (found != -1 && PSGLOBAL(joy1id) != found) {
 			if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
