@@ -1016,6 +1016,14 @@ FindExtraOffset(CMenuManager *menuManager, int row)
 	return extraOffset;
 }
 
+#ifdef PS2_LIKE_MENU
+static bool
+IsHiddenBackButton(CMenuManager *menuManager, int row)
+{
+	return (row == NUM_MENUROWS - 1 || aScreens[menuManager->m_nCurrScreen].m_aEntries[row+1].m_EntryName[0] == '\0') && strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[row].m_EntryName, "FEDS_TB") == 0;
+}
+#endif
+
 static void
 FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYToCheck, bool &foundTheHoveringItem)
 {
@@ -1032,8 +1040,7 @@ FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYTo
 			
 		// Hide back button
 #ifdef PS2_LIKE_MENU
-		if ((rowToCheck == NUM_MENUROWS - 1 || aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck+1].m_EntryName[0] == '\0') &&
-			strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_EntryName, "FEDS_TB") == 0)
+		if (IsHiddenBackButton(menuManager, rowToCheck))
 			break;
 #endif
 
@@ -1336,7 +1343,7 @@ CMenuManager::Draw()
 
 		// Hide back button
 #ifdef PS2_LIKE_MENU
-		if ((i == NUM_MENUROWS - 1 || aScreens[m_nCurrScreen].m_aEntries[i+1].m_EntryName[0] == '\0') && strcmp(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName, "FEDS_TB") == 0)
+		if (IsHiddenBackButton(this, i))
 			break;
 #endif
 		DrawRow(this, { i, lineHeight, headerHeight, columnWidth, usableLineHeight, smallestSliderBar, itemsAreSelectable
