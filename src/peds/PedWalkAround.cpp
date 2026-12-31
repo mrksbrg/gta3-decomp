@@ -383,9 +383,8 @@ HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 		if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
 			if (HeadPastRight(ped, way, localPosToHead))
 				return true;
-		} else {
-			if (HeadPastLeft(ped, way, localPosToHead))
-				return true;
+		} else if (HeadPastLeft(ped, way, localPosToHead)) {
+			return true;
 		}
 	} else {
 		HeadPastFront(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.goingToEnterCar, way.goingToEnterCarAndItsVan,
