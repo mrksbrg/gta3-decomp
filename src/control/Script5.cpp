@@ -24,6 +24,15 @@ IsStateBetween(uint16 state, uint16 first, uint16 last)
 	return state >= first && state <= last;
 }
 
+void CRunningScript::CountAndOrStateDown(int last)
+{
+	if (m_nAndOrState == last) {
+		m_nAndOrState = ANDOR_NONE;
+		return;
+	}
+	m_nAndOrState--;
+}
+
 void CRunningScript::UpdateCompareFlag(bool flag)
 {
 	if (m_bNotFlag)
@@ -34,19 +43,11 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 	}
 	if (IsStateBetween(m_nAndOrState, ANDS_1, ANDS_8)) {
 		m_bCondResult &= flag;
-		if (m_nAndOrState == ANDS_1) {
-			m_nAndOrState = ANDOR_NONE;
-			return;
-		}
-		m_nAndOrState--;
+		CountAndOrStateDown(ANDS_1);
 	}
 	else if (IsStateBetween(m_nAndOrState, ORS_1, ORS_8)) {
 		m_bCondResult |= flag;
-		if (m_nAndOrState == ORS_1) {
-			m_nAndOrState = ANDOR_NONE;
-			return;
-		}
-		m_nAndOrState--;
+		CountAndOrStateDown(ORS_1);
 	}
 }
 
