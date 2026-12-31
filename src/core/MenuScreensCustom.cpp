@@ -382,11 +382,12 @@ PickPadInUse(bool userHovering)
 	int found = -1;
 	XINPUT_STATE xstate;
 	memset(&xstate, 0, sizeof(XINPUT_STATE));
-	if (userHovering) {
-		FindPadInUse(xstate, found);
-		if (found != -1 && CPad::XInputJoy1 != found) {
-			KeepPadInUse(found);
-		}
+	if (!userHovering)
+		return;
+
+	FindPadInUse(xstate, found);
+	if (found != -1 && CPad::XInputJoy1 != found) {
+		KeepPadInUse(found);
 	}
 }
 #endif
