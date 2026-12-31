@@ -97,12 +97,18 @@ ShootHeadOff(CPed *ped, uint8 direction, Injury &injury)
 }
 
 static void
+ShootLimbOff(CPed *ped, const LimbShot &shot, uint8 direction, Injury &injury)
+{
+	injury.dieAnim = shot.dieAnim;
+	injury.willLinger = LoseLimb(ped, shot.limb, direction);
+}
+
+static void
 InjureBodyPart(CPed *ped, ePedPieceTypes pedPiece, uint8 direction, Injury &injury)
 {
 	for (const LimbShot &shot : aLimbShots)
 		if (shot.pedPiece == pedPiece) {
-			injury.dieAnim = shot.dieAnim;
-			injury.willLinger = LoseLimb(ped, shot.limb, direction);
+			ShootLimbOff(ped, shot, direction, injury);
 			return;
 		}
 
