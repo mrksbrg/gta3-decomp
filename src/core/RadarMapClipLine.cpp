@@ -35,6 +35,21 @@ IsNearestHitOnEdge(float pos, float t, float shortest)
 	return pos >= -1.0f && pos <= 1.0f && t <= shortest;
 }
 
+struct EdgeCut
+{
+	float d1;
+	float d2;
+	float from;
+	float to;
+};
+
+static float
+GetPlaceOnEdge(const EdgeCut &cut, float &t)
+{
+	t = cut.d1 / (cut.d1 - cut.d2);
+	return (cut.to - cut.from)*t + cut.from;
+}
+
 // clip line p1,p2 against (-1.0, 1.0) in x and y, set out to clipped point closest to p1
 int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &p2)
 {
@@ -49,8 +64,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	d2 = -1.0f - p2.x;
 	if (d1 * d2 < 0.0f) {
 		// they are on opposite sides, get point of intersection
-		t = d1 / (d1 - d2);
-		y = (p2.y - p1.y)*t + p1.y;
+		y = GetPlaceOnEdge({ d1, d2, p1.y, p2.y }, t);
 		if (IsNearestHitOnEdge(y, t, shortest)) {
 			out.x = -1.0f;
 			out.y = y;
@@ -64,8 +78,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	d2 = p2.x - 1.0f;
 	if (d1 * d2 < 0.0f) {
 		// they are on opposite sides, get point of intersection
-		t = d1 / (d1 - d2);
-		y = (p2.y - p1.y)*t + p1.y;
+		y = GetPlaceOnEdge({ d1, d2, p1.y, p2.y }, t);
 		if (IsNearestHitOnEdge(y, t, shortest)) {
 			out.x = 1.0f;
 			out.y = y;
@@ -79,8 +92,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	d2 = -1.0f - p2.y;
 	if (d1 * d2 < 0.0f) {
 		// they are on opposite sides, get point of intersection
-		t = d1 / (d1 - d2);
-		x = (p2.x - p1.x)*t + p1.x;
+		x = GetPlaceOnEdge({ d1, d2, p1.x, p2.x }, t);
 		if (IsNearestHitOnEdge(x, t, shortest)) {
 			out.y = -1.0f;
 			out.x = x;
@@ -94,8 +106,7 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	d2 = p2.y - 1.0f;
 	if (d1 * d2 < 0.0f) {
 		// they are on opposite sides, get point of intersection
-		t = d1 / (d1 - d2);
-		x = (p2.x - p1.x)*t + p1.x;
+		x = GetPlaceOnEdge({ d1, d2, p1.x, p2.x }, t);
 		if (IsNearestHitOnEdge(x, t, shortest)) {
 			out.y = 1.0f;
 			out.x = x;
