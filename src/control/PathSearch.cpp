@@ -217,63 +217,63 @@ IsPathUnfinished(CPathNode *curNode, CPathNode *targetNode, int16 numNodes, int1
 }
 
 void
-CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
+CPathFind::DoPathSearch(const PathToFind &path, CVehicle *vehicle, EndOfPath end)
 {
 	int i;
 
 	// Find target
-	if(targetNodeId < 0)
-		targetNodeId = FindNodeClosestToCoors(target, type, distLimit);
-	if(targetNodeId < 0) {
-		SetNoPathFound(pNumNodes, pDist);
+	if(end.targetNodeId < 0)
+		end.targetNodeId = FindNodeClosestToCoors(path.target, path.type, end.distLimit);
+	if(end.targetNodeId < 0) {
+		SetNoPathFound(path.pNumNodes, end.pDist);
 		return;
 	}
 
 	// Find start
 	int numPathsToTry;
 	CTreadable *startObj;
-	if(startNodeId < 0){
-		startObj = FindRoadOfStart(this, vehicle, type, start);
-		numPathsToTry = CountPathsToTry(this, startObj, type, targetNodeId);
+	if(path.startNodeId < 0){
+		startObj = FindRoadOfStart(this, vehicle, path.type, path.start);
+		numPathsToTry = CountPathsToTry(this, startObj, path.type, end.targetNodeId);
 	}else{
 		numPathsToTry = 1;
-		startObj = m_mapObjects[m_pathNodes[startNodeId].objectIndex];
+		startObj = m_mapObjects[m_pathNodes[path.startNodeId].objectIndex];
 	}
 	if(numPathsToTry == 0) {
-		SetNoPathFound(pNumNodes, pDist);
+		SetNoPathFound(path.pNumNodes, end.pDist);
 		return;
 	}
 
-	if(AreGroupsApart(this, { startObj, type, startNodeId, targetNodeId })) {
-		SetNoPathFound(pNumNodes, pDist);
+	if(AreGroupsApart(this, { startObj, path.type, path.startNodeId, end.targetNodeId })) {
+		SetNoPathFound(path.pNumNodes, end.pDist);
 		return;
 	}
 
 	ClearSearchLists(this, i);
-	AddNodeToList(&m_pathNodes[targetNodeId], 0);
+	AddNodeToList(&m_pathNodes[end.targetNodeId], 0);
 	int numNodesToBeCleared = 0;
-	apNodesToBeCleared[numNodesToBeCleared++] = &m_pathNodes[targetNodeId];
+	apNodesToBeCleared[numNodesToBeCleared++] = &m_pathNodes[end.targetNodeId];
 
 	// Dijkstra's algorithm
 	// Find distances
-	FindDistancesFromTarget(this, { startObj, startNodeId, targetNodeId, numPathsToTry }, numNodesToBeCleared);
+	FindDistancesFromTarget(this, { startObj, path.startNodeId, end.targetNodeId, numPathsToTry }, numNodesToBeCleared);
 
 	// Find out whence to start tracing back
 	CPathNode *curNode;
-	if(startNodeId < 0){
-		int minDist = FindNearestStartNode(this, { type, startObj, start }, curNode, pNumNodes);
-		SetFirstNode(curNode, nodes, pNumNodes, maxNumNodes);
-		StoreDistance(pDist, minDist);
+	if(path.startNodeId < 0){
+		int minDist = FindNearestStartNode(this, { path.type, startObj, path.start }, curNode, path.pNumNodes);
+		SetFirstNode(curNode, path.nodes, path.pNumNodes, path.maxNumNodes);
+		StoreDistance(end.pDist, minDist);
 	}else
 	{
-		curNode = &m_pathNodes[startNodeId];
-		*pNumNodes = 0;
-		StoreDistance(pDist, m_pathNodes[startNodeId].distance);
+		curNode = &m_pathNodes[path.startNodeId];
+		*path.pNumNodes = 0;
+		StoreDistance(end.pDist, m_pathNodes[path.startNodeId].distance);
 	}
 
 	// Trace back to target and update list of nodes
-	while(IsPathUnfinished(curNode, &m_pathNodes[targetNodeId], *pNumNodes, maxNumNodes))
-		StepTowardsTarget(this, curNode, nodes, pNumNodes);
+	while(IsPathUnfinished(curNode, &m_pathNodes[end.targetNodeId], *path.pNumNodes, path.maxNumNodes))
+		StepTowardsTarget(this, curNode, path.nodes, path.pNumNodes);
 
 	ResetDistances(numNodesToBeCleared);
 	return;
@@ -289,9 +289,9 @@ CPathFind::TestCoorsCloseness(CVector target, uint8 type, CVector start)
 	float dist;
 
 	if(type == PATH_CAR)
-		DoPathSearch(type, start, -1, target, pNodeList, &DummyResult, 32, nil, &dist, 999999.88f, -1);
+		DoPathSearch({ type, start, -1, target, pNodeList, &DummyResult, 32 }, nil, { &dist, 999999.88f, -1 });
 	else
-		DoPathSearch(type, start, -1, target, nil, &DummyResult2, 0, nil, &dist, 50.0f, -1);
+		DoPathSearch({ type, start, -1, target, nil, &DummyResult2, 0 }, nil, { &dist, 50.0f, -1 });
 #ifdef FIX_BUGS
 	// dist has GenerationDistMultiplier as a factor, so our reference dist should have it too
 	if(type == PATH_CAR)
