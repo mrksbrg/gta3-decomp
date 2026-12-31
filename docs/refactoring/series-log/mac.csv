@@ -552,4 +552,4 @@ mac-550,src/weapons/ExplosionAdd.cpp,smell Excess Number of Function Arguments,2
 mac-551,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-31 01:11,a5e65a1cda,9.68,2,2026-12-31 01:12,761571ea06,9.68,undone
 mac-552,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-31 01:13,2fe32f1465,9.55,1,2026-12-31 01:13,d3b4747e77,9.84,kept
 mac-553,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-31 01:15,0b9da2cffd,9.53,1,2026-12-31 01:16,3419d248b6,9.84,kept
-mac-554,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 01:17,fe989cb06b,9.68,,,,,open
+mac-554,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 01:17,fe989cb06b,9.68,1,2026-12-31 01:17,3d3aeaabed,10.0,kept
