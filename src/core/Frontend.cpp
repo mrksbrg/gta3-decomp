@@ -1062,6 +1062,105 @@ DrawBarBehindRow(CMenuManager *menuManager, const RowsOfPage &page, float nextIt
 }
 
 static void
+FindNameOfSetting(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_CHANGEMENU: {
+		FindTextOfTargetMenu(menuManager, page.i, rightText);
+		break;
+	}
+	case MENUACTION_CTRLVIBRATION:
+		FindTextOfVibration(menuManager, rightText);
+		break;
+	case MENUACTION_CTRLCONFIG:
+		GetNameOfControllerConfig(rightText);
+		break;
+	case MENUACTION_CTRLDISPLAY:
+		FindNameOfShownControls(menuManager, rightText);
+		break;
+	case MENUACTION_RADIO:
+		FindNameOfStation(menuManager, rightText);
+		break;
+	case MENUACTION_SPEAKERCONF: {
+		GetNameOfSpeakers(menuManager, rightText);
+		break;
+	}
+	}
+}
+
+static void
+FindStateOfMouseSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_INVVERT:
+		rightText = TheText.Get(MousePointerStateHelper.bInvertVertically ? "FEM_OFF" : "FEM_ON");
+		break;
+	case MENUACTION_MOUSESTEER:
+		rightText = TheText.Get(CVehicle::m_bDisableMouseSteering ? "FEM_OFF" : "FEM_ON");
+		break;
+	default:
+		FindNameOfSetting(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
+FindStateOfDebugSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_SETDBGFLAG:
+		rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
+		break;
+	case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
+		rightText = GetTextOfSwitch(gbBigWhiteDebugLightSwitchedOn);
+		break;
+	case MENUACTION_PEDROADGROUPS:
+		rightText = GetTextOfSwitch(gbShowPedRoadGroups);
+		break;
+	case MENUACTION_CARROADGROUPS:
+		rightText = GetTextOfSwitch(gbShowCarRoadGroups);
+		break;
+	case MENUACTION_COLLISIONPOLYS:
+		rightText = GetTextOfSwitch(gbShowCollisionPolys);
+		break;
+	case MENUACTION_SHOWCULL:
+		rightText = GetTextOfSwitch(gbShowCullZoneDebugStuff);
+		break;
+	default:
+		FindStateOfMouseSwitch(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
+FindStateOfSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_FRAMESYNC:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsVsyncDisp);
+		break;
+	case MENUACTION_FRAMELIMIT:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsFrameLimiter);
+		break;
+	case MENUACTION_TRAILS:
+		rightText = GetTextOfSwitch(CMBlur::BlurOn);
+		break;
+	case MENUACTION_SUBTITLES:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsShowSubtitles);
+		break;
+	case MENUACTION_SHOWHEADBOB:
+		rightText = GetTextOfSwitch(TheCamera.m_bHeadBob);
+		break;
+	case MENUACTION_DYNAMICACOUSTIC:
+		rightText = GetTextOfSwitch(menuManager->m_PrefsDMA);
+		break;
+	default:
+		FindStateOfDebugSwitch(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1080,31 +1179,6 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 	FindTextsOfRow(menuManager, page.i, leftText, rightText);
 
 	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
-	case MENUACTION_CHANGEMENU: {
-		FindTextOfTargetMenu(menuManager, page.i, rightText);
-		break;
-	}
-	case MENUACTION_CTRLVIBRATION:
-		FindTextOfVibration(menuManager, rightText);
-		break;
-	case MENUACTION_CTRLCONFIG:
-		GetNameOfControllerConfig(rightText);
-		break;
-	case MENUACTION_CTRLDISPLAY:
-		FindNameOfShownControls(menuManager, rightText);
-		break;
-	case MENUACTION_FRAMESYNC:
-		rightText = GetTextOfSwitch(menuManager->m_PrefsVsyncDisp);
-		break;
-	case MENUACTION_FRAMELIMIT:
-		rightText = GetTextOfSwitch(menuManager->m_PrefsFrameLimiter);
-		break;
-	case MENUACTION_TRAILS:
-		rightText = GetTextOfSwitch(CMBlur::BlurOn);
-		break;
-	case MENUACTION_SUBTITLES:
-		rightText = GetTextOfSwitch(menuManager->m_PrefsShowSubtitles);
-		break;
 	case MENUACTION_WIDESCREEN:
 #ifndef ASPECT_RATIO_SCALE
 		rightText = TheText.Get(menuManager->m_PrefsUseWideScreen ? "FEM_ON" : "FEM_OFF");
@@ -1131,33 +1205,6 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 		}
 #endif
 		break;
-	case MENUACTION_RADIO:
-		FindNameOfStation(menuManager, rightText);
-		break;
-	case MENUACTION_SETDBGFLAG:
-		rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
-		break;
-	case MENUACTION_SWITCHBIGWHITEDEBUGLIGHT:
-		rightText = GetTextOfSwitch(gbBigWhiteDebugLightSwitchedOn);
-		break;
-	case MENUACTION_PEDROADGROUPS:
-		rightText = GetTextOfSwitch(gbShowPedRoadGroups);
-		break;
-	case MENUACTION_CARROADGROUPS:
-		rightText = GetTextOfSwitch(gbShowCarRoadGroups);
-		break;
-	case MENUACTION_COLLISIONPOLYS:
-		rightText = GetTextOfSwitch(gbShowCollisionPolys);
-		break;
-	case MENUACTION_SHOWCULL:
-		rightText = GetTextOfSwitch(gbShowCullZoneDebugStuff);
-		break;
-	case MENUACTION_SHOWHEADBOB:
-		rightText = GetTextOfSwitch(TheCamera.m_bHeadBob);
-		break;
-	case MENUACTION_INVVERT:
-		rightText = TheText.Get(MousePointerStateHelper.bInvertVertically ? "FEM_OFF" : "FEM_ON");
-		break;
 	case MENUACTION_SCREENRES:
 		AsciiToUnicode(_psGetVideoModeList()[menuManager->m_nDisplayVideoMode], unicodeTemp);
 		rightText = unicodeTemp;
@@ -1165,26 +1212,19 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 	case MENUACTION_AUDIOHW:
 		FindNameOfAudioHardware(menuManager, unicodeTemp, rightText);
 		break;
-	case MENUACTION_SPEAKERCONF: {
-		GetNameOfSpeakers(menuManager, rightText);
-		break;
-	}
 	case MENUACTION_CTRLMETHOD: {
 		FindNameOfControlMethod(menuManager, leftText);
 		break;
 	}
-	case MENUACTION_DYNAMICACOUSTIC:
-		rightText = GetTextOfSwitch(menuManager->m_PrefsDMA);
-		break;
-	case MENUACTION_MOUSESTEER:
-		rightText = TheText.Get(CVehicle::m_bDisableMouseSteering ? "FEM_OFF" : "FEM_ON");
-		break;
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	case MENUACTION_CFO_DYNAMIC:
 	case MENUACTION_CFO_SELECT:
 		FindTextOfOwnOption({ menuManager, page.i, page.lastSelectedOpt }, rightText, isOptionDisabled);
 		break;
 #endif
+	default:
+		FindStateOfSwitch(menuManager, page, rightText);
+		break;
 	}
 
 	float nextItemY = page.headerHeight + nextYToUse;
