@@ -174,7 +174,7 @@ class Judge(unittest.TestCase):
         import unplayed
         kinds = []
 
-        def check(files, base, tip, executed=True, put_back=None, away=False, followed=()):
+        def check(files, base, tip, executed=True, put_back=None, away=False, followed=(), branches=False):
             kinds.append((executed, put_back))
             return (["not executed"] if executed else list(problems)), list(lines), []
         real = logic.check

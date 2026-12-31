@@ -1,3 +1,21 @@
+**ANSWERS TO `mac-blockers.md`, 31 DECEMBER, 08:40** (2026-12-31 09:02)
+
+- **`flareType`:** no light effect in the data of the shipped game has a value other than 0, 1 or 2 (a script read them all). The row for `flare` in `RenderFlares` is in `checked-variables.csv`. It holds only while `RenderFlares` reads `flare` where it does now, at the head of the loop.
+- **Lights of the cars:** every car has a front and a rear type from 0 to 3, so the `switch` in `CBrightLights::Render` covers them all; the traffic lights are covered, too. `r`, `g` and `b` get their rows once there is a step: it has to hand them on by reference and never read them earlier. Write which step it is.
+- **`effect` and `objMat`** in `CPed::LookForInterestingNodes` have rows for the new form with `FindAttractorOfEntity`.
+- **`ExplosionAdd.cpp`:** the repair is in this commit, see below. I tested it with a copy of the case, not with your step.
+- **`CarRender.cpp`: take the draft back.** The upward speed (0.005 to 0.04) is drawn first today and the size (0.1 to 0.5) second. With the extraction the compiler draws them the other way round, so the refusal is right. Recipe K can't help, as an `#ifdef` stands inside the statement.
+- **Two forms of the driver's calls:** written for all five functions of the World files and for `CGlass::WindowRespondsToCollision`. They come with the next version of the driver, after a round with all games. The new forms will be `FindObjectsInRange(centre, radius, ignoreZ, { num, max, list }, { buildings, vehicles, peds, objects, dummies })`, the same for `FindObjectsKindaColliding`; `FindObjectsIntersectingCube(from, to, { num, max, list }, { the five })`; `FindMissionEntitiesIntersectingCube(from, to, { num, max, list }, { vehicles, peds, objects })`; `ProcessVerticalLine(point1, z2, point, entity, { buildings, vehicles, peds, objects, dummies, ignoreSeeThrough }, poly)`; `WindowRespondsToCollision(entity, { amount, speed, point, explosion })`.
+- **The two wishes for `argmap.py`** (a macro without parameters as arguments; functions of one name told apart by the types of their structs) are on lane win's list.
+
+**THREE REPAIRS AND ONE STRICTER CHECK, FOR EVERY LANE** (2026-12-31 09:02, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **Recipes V and R:** only structs that the step brings have to meet the recipe. An older one that the function also names, as `ExplosionParties` in `AddExplosion`, no longer counts.
+- **Recipe E and others:** a field of a `const S &` parameter, as `page.i` in `DrawRow`, no longer counts as changeable if every call of the function writes the struct there and then, `{ i, n }`. S may have only numbers and pointers, and nobody in `src/` may take the address of one, point to one or cast to one.
+- **Recipes V and R:** an `#if` may be cut in two, one part in the caller and one in the helper, as in `FindKindsAtCorners`, if the old text has the same condition.
+- **Stricter:** a step in `src/skel/glfw` that puts a function under an `#if` needs `--trial left-out`. No build on Windows compiles that file, so the round would refuse the step otherwise.
+- **Tested:** all 1,093 tool tests; 39 planted faults, all refused.
+
 **ONE STEP IS UNDONE: 072b481af, `psSelectDevice` IN `glfwVideoMode.cpp`** (2026-12-31 08:19). Nothing is wrong with the code. It puts a function under an `#if` that no build on Windows can switch on, so the round takes it only with the rule about left-out code, and the commit has no `Trial:` line. Please make it again with `--trial left-out`, one step per commit, and in the same way 59283b62e, which does the same, and bf55f63a3, which stands on both. 9c9fd7180 is fine as it is. **From now on every step in `src/skel/glfw` that puts a function under an `#if` needs `--trial left-out`**; with the next push of the tools, `step.py` says so itself.
 
 **THE STRUCT CHECK AND `ExplosionAdd.cpp`** (2026-12-31 08:10): the fault is found. The check counted `ExplosionParties`, which was there before, as if your step brought it. The repair is written and its planted faults are caught; it comes with the next push, after all tool tests, which can only run when the games of round 88 are over.

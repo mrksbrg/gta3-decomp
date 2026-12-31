@@ -3,6 +3,7 @@
     python -m unittest discover -s tools/refactoring -p "test_taken.py"
 """
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -417,6 +418,36 @@ class Private(unittest.TestCase):
                             ("float b[2];", "b[1]"), ("float b = 0.0f; Keep(&b);", "b")):
             with self.subTest(made + given):
                 self.assertEqual(self.private(self.HEAD, user % (made, given)), set())
+
+    def test_a_struct_written_at_the_call(self):
+        struct = "struct Row\n{\n\tint i;\n\tfloat width, height;\n\twchar *text;\n#ifdef MORE\n\tbool on;\n#endif\n};\n"
+        head = "static void\nMove(CMenu *menu, const Row &row, float &y)\n{\n\tShow(row.i);\n}\n"
+        user = "void\nGo(CMenu *menu)\n{\n\t%s\n\tMove(menu, %s, menu->y);\n}\n"
+
+        def ask(struct=struct, head=head, made="", given="{ i, a, b, nil }", more=""):
+            text = struct + head + user % (made, given) + more
+            for f in (ownrefs.private, ownrefs.only_values):
+                f.cache_clear()
+                self.addCleanup(f.cache_clear)
+            with mock.patch.object(ownrefs, "texts", lambda name, tip: [text] if re.search(r"\b%s\b" % name, text) else []), \
+                    mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: []):
+                return set(ownrefs.private("Move"))
+        self.assertEqual(ask(), {"row"})
+        self.assertEqual(ask(head=head.replace("const Row &row", "Row const &row")), {"row"})
+        self.assertEqual(ask(more="static void\nUse(const Row &r)\n{\n\tMore(r.i && r.on);\n}\n"), {"row"})
+        self.assertEqual(ask(more="void\nMove2(void)\n{\n\tMove(nil, { 1, a, b, nil }, y);\n}\n"), {"row"})
+        for why, asked in (("a variable that others may know", dict(made="Row r = { 1 };", given="r")), ("a global one", dict(given="gRow")), ("not const", dict(head=head.replace("const ", ""))),
+                           ("one call hands on another", dict(more="void\nMore(void)\n{\n\tMove(nil, gRow, y);\n}\n")), ("a reference inside", dict(struct=struct.replace("int i;", "int &i;"))),
+                           ("a member function", dict(struct=struct.replace("int i;", "int i;\n\tvoid Set(void) const { gRow = this; }"))), ("mutable", dict(struct=struct.replace("int i;", "mutable int i;"))),
+                           ("an unknown type inside", dict(struct=struct.replace("int i;", "CRect i;"))), ("another struct below", dict(struct=struct.replace("struct Row\n", "struct Row : Base\n"))),
+                           ("a pointer to one", dict(more="static Row *pRow;\n")), ("a cast", dict(head=head.replace("Show(row.i);", "((Row&)row).i = 1;"))),
+                           ("another cast", dict(head=head.replace("Show(row.i);", "const_cast<Row&>(row).i = 1;"))), ("its address", dict(head=head.replace("Show(row.i);", "memset((void*)&row, 0, 4);"))),
+                           ("its address in brackets", dict(head=head.replace("Show(row.i);", "Clear(&(row));"))), ("the address elsewhere", dict(more="static void\nUse(const Row &r)\n{\n\tKeep(&r);\n}\n")),
+                           ("the address of a field", dict(head=head.replace("Show(row.i);", "Set((int*)&row.i);"))), ("a second one of the name", dict(more="struct Row { int k; };\n")),
+                           ("another name for it", dict(more="typedef Row Other;\n")), ("in a macro", dict(more="#define ROW Row\n")), ("not all of the argument", dict(given="{ 1, a, b, nil }.i")),
+                           ("the function's address", dict(more="void *p = (void*)Move;\n")), ("never called", dict(given="{ 1 }", head=head.replace("Move(", "Moved(")))):
+            with self.subTest(why):
+                self.assertEqual(ask(**asked), set())
 
     def test_handed_on(self):
         middle = "static void\nMiddle(CEntity *e, float &b, float &c)\n{\n\t%s\n}\n"

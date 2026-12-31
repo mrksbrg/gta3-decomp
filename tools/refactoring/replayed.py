@@ -1345,6 +1345,18 @@ def directives(text):
     return collections.Counter(" ".join(l.split()) for l in cppscan.blank(text).split("\n") if l.lstrip().startswith("#"))
 
 
+def cut_in_two(more, before, after):
+    """`more` without what an #if brings that is cut in two, one part in the caller and one in the helper: the same condition as a line of
+    the old text, its #else and its #endif. A condition that the old text does not have stays, and so does every #define. Nothing goes
+    if the new text has more #if lines with nothing behind them."""
+    ifs = [k for k in more if re.match(r"#\s*(?:if|ifdef|ifndef)\b", k)]
+    had = directives(before)
+    empty = [len(re.findall(r"(?m)^[ \t]*#[ \t]*(?:if|ifdef|ifndef|else|elif)\b.*\n(?=\s*#[ \t]*(?:else|elif|endif)\b)", cppscan.blank(t))) for t in (before, after)]
+    if empty[1] > empty[0] or not ifs or any(k not in had for k in ifs) or sum(n for k, n in more.items() if re.match(r"#\s*endif\b", k)) != sum(more[k] for k in ifs):
+        return more
+    return collections.Counter({k: n for k, n in more.items() if k not in ifs and not re.match(r"#\s*(?:else|endif)\b", k)})
+
+
 # A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
 FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|bool8|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
                    r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
@@ -1757,12 +1769,13 @@ def other_logic(files, base, tip):
     return odd if odd and argmap.check(files, base, tip)[0] else []
 
 
-def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False, followed=()):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False, followed=(), branches=False):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
     `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
     `away`: ask the same questions of a file that is empty in the played build, for a caller that compiles it with its own switch.
     `followed`: new structs with an #if inside, whose fields own.py has compared in every setting; structif.py says which lines they bring.
+    `branches`: own.py has compared the step in every way to choose the #if lines, so an #if may be cut in two (cut_in_two).
     `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import argmap
     import callorder
@@ -1819,6 +1832,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
         more = directives(plain) - directives(before)
+        more = cut_in_two(more, before, plain) if branches else more
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
         odd = other_ifs(before, after)

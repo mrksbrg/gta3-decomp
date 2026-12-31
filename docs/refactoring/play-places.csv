@@ -1,4 +1,5 @@
 files,functions,place,do
+peds/PedWalkAround.cpp,,People walking around things,"Knock over a lamp post and a traffic light with a car and leave them lying. Watch people walk past them, let someone chase you around them on foot, and do the same around parked cars, bins and phone boxes."
 peds/Ped.*,Arrest,Being arrested,"Get one to three stars, let a policeman catch you on foot, and once pull you out of a car. Also run away at the last moment."
 peds/Ped.*,Train,The elevated train and the subway,"Ride both trains, get on and off at each station, and stand in the way of people who get off."
 peds/Ped(Kill|Guard|Mug)Objective.cpp,,"People who attack, guard and rob","Start a fight in gang territory, let a mugger rob somebody and you, do a mission with a guard or an escort, and hide behind a car while you are shot at."
