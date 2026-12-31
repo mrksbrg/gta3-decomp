@@ -623,3 +623,4 @@ mac-621,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2026-1
 mac-622,src/skel/glfw/glfwVideoMode.cpp,smell Bumpy Road Ahead,2026-12-31 08:24,8d7765a73f,9.43,3,2026-12-31 08:28,a17ca68c1d,10.0,kept
 mac-623,src/core/mainMemory.cpp,smell Large Method,2026-12-31 08:28,4a22171799,9.55,1,2026-12-31 08:28,9847d99007,10.0,kept
 mac-624,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 08:31,70d8ec750b,9.15,5,2026-12-31 08:37,21b931f758,9.37,kept
+mac-625,src/rw/TexRead.cpp,smell Bumpy Road Ahead,2026-12-31 08:37,5c7fdc2dd9,9.53,,,,,open
