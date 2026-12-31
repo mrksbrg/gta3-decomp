@@ -850,6 +850,108 @@ PrepareSampleBanks(cSampleManager *manager)
 	return TRUE;
 }
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+PreferMusicOnDisk(char *cdRootPath, char *filepath)
+{
+	int32 streamLength[TOTAL_STREAMED_SOUNDS];
+	
+	bool8 bFileNotFound = FALSE;
+	char rootpath[MAX_PATH];
+	
+	strcpy(_aHDDPath, cdRootPath);
+	rootpath[0] = '\0';
+	
+	LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
+	
+	UseMusicOnDisk(cdRootPath, rootpath, streamLength, bFileNotFound);
+}
+#endif
+
+static void
+ResetStreamsAndSamples(void)
+{
+	TRACE("stream");
+	{
+		ResetStreams();
+	}
+	
+	AllocateSamples2D();
+}
+
+static bool8
+FindMusic(cSampleManager *manager, char *cdRootPath, bool8 &bInitialised)
+{
+	TRACE("cdrom");
+	
+	S32 tatalms;
+	char filepath[MAX_PATH];
+
+	{
+		bInitialised = FALSE;
+		
+		while (TRUE)
+		{
+			LookForAudioDisc(cdRootPath, filepath, bInitialised);
+					
+			if ( bInitialised )
+				break;
+			
+#if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
+			FrontEndMenuManager.WaitForUserCD();
+			if ( FrontEndMenuManager.m_bQuitGameNoCD )
+			{
+				manager->Terminate();
+				return FALSE;
+			}
+			continue;
+#else
+			bInitialised = TRUE;
+#endif
+			
+			break;
+		}
+	}
+
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+	// hddaudio
+	/**
+		Option for user to play audio files directly from hard disk.
+		Copy the contents of the PLAY discs Audio directory into your installed Grand Theft Auto III Audio directory.
+		Grand Theft Auto III still requires the presence of the PLAY disc when started.
+		This may give better performance on some machines (though worse on others).
+	**/
+	TRACE("hddaudio 1.1 patch");
+	{
+		PreferMusicOnDisk(cdRootPath, filepath);
+	}
+#endif
+	
+	return TRUE;
+}
+
+static bool8
+StartProvider(cSampleManager *manager, const uint8 &nNumberOfProviders)
+{
+	TRACE("providerset");
+	{
+		_bSampmanInitialised = TRUE;
+
+#ifdef EXTERNAL_3D_SOUND
+		U32 n;
+		StartFast2DProvider(n, nNumberOfProviders);
+		
+		if ( n == nNumberOfProviders )
+		{
+			manager->Terminate();
+			return FALSE;
+		}
+#endif
+	}
+	
+	return TRUE;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -900,60 +1002,8 @@ cSampleManager::Initialise(void)
 		m_bInitialised = TRUE;
 	}else {
 #endif
-	TRACE("cdrom");
-	
-	S32 tatalms;
-	char filepath[MAX_PATH];
-
-	{
-		m_bInitialised = FALSE;
-		
-		while (TRUE)
-		{
-			LookForAudioDisc(m_szCDRomRootPath, filepath, m_bInitialised);
-					
-			if ( m_bInitialised )
-				break;
-			
-#if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
-			FrontEndMenuManager.WaitForUserCD();
-			if ( FrontEndMenuManager.m_bQuitGameNoCD )
-			{
-				Terminate();
-				return FALSE;
-			}
-			continue;
-#else
-			m_bInitialised = TRUE;
-#endif
-			
-			break;
-		}
-	}
-
-#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
-	// hddaudio
-	/**
-		Option for user to play audio files directly from hard disk.
-		Copy the contents of the PLAY discs Audio directory into your installed Grand Theft Auto III Audio directory.
-		Grand Theft Auto III still requires the presence of the PLAY disc when started.
-		This may give better performance on some machines (though worse on others).
-	**/
-	TRACE("hddaudio 1.1 patch");
-	{
-		int32 streamLength[TOTAL_STREAMED_SOUNDS];
-		
-		bool8 bFileNotFound = FALSE;
-		char rootpath[MAX_PATH];
-		
-		strcpy(_aHDDPath, m_szCDRomRootPath);
-		rootpath[0] = '\0';
-		
-		LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
-		
-		UseMusicOnDisk(m_szCDRomRootPath, rootpath, streamLength, bFileNotFound);
-	}
-#endif
+	if ( !FindMusic(this, m_szCDRomRootPath, m_bInitialised) )
+		return FALSE;
 #ifdef AUDIO_CACHE
 	cacheFile = fopen("audio\\sound.cache", "wb");
 	fwrite(nStreamLength, sizeof(uint32), TOTAL_STREAMED_SOUNDS, cacheFile);
@@ -961,28 +1011,10 @@ cSampleManager::Initialise(void)
 	}
 #endif
 
-	TRACE("stream");
-	{
-		ResetStreams();
-	}
+	ResetStreamsAndSamples();
 	
-	AllocateSamples2D();
-	
-	TRACE("providerset");
-	{
-		_bSampmanInitialised = TRUE;
-
-#ifdef EXTERNAL_3D_SOUND
-		U32 n;
-		StartFast2DProvider(n, m_nNumberOfProviders);
-		
-		if ( n == m_nNumberOfProviders )
-		{
-			Terminate();
-			return FALSE;
-		}
-#endif
-	}
+	if ( !StartProvider(this, m_nNumberOfProviders) )
+		return FALSE;
 	
 	TRACE("bank");
 	

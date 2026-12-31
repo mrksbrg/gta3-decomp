@@ -2,27 +2,29 @@
 
 Each one says what it would gain and what stopped it, so that another lane can try it. Nothing here is in `src/`.
 
-## `FrontendPs2Input.cpp`, 9.38 to 10 (31 December)
+## `sampman_milesStreams.cpp`, 8.88 to 9.84 (31 December)
 
-The draft is in [`frontend-ps2-shoulders.patch`](frontend-ps2-shoulders.patch): Recipe G with `--trial left-out`, one step for each of
-`ReadLeftShoulder` and `ReadRightShoulder`. They are twins, a `switch` with one case that does something. The file compiles with
-PS2_MENU on. Both steps were refused with the tools of 0bfdcc29d (series lap1-408, undone):
+The draft is in [`sampman-streams.patch`](sampman-streams.patch), seven steps with `--trial left-out`. Only the fourth is refused, Recipe E
+`PlayMP3s` in `StartStreamedFile` (series lap1-417, undone, as the score only rises from this step on):
 
 ```
-trial   FAIL: not the same words: ReadLeftShoulder, line 180: `PAGESTATE_HIGHLIGHTED PAGESTATE_SELECTED` became ``; nor the same logic: with defined PS2_MENU true: src/core/FrontendPs2Input.cpp ReadLeftShoulder
-trial   FAIL: not the same words: ReadRightShoulder, line 198: `PAGESTATE_HIGHLIGHTED PAGESTATE_SELECTED` became ``; nor the same logic: with defined PS2_MENU true: src/core/FrontendPs2Input.cpp ReadRightShould
+trial   FAIL: not the same words: line 284: PlayMP3s returns at several places, so its words cannot stand here for the call; nor the same logic
 ```
 
-`logic.py`, asked for each half of the change by itself:
+At one of its exits the old code does `nFile = 0; _bIsMp3Active = FALSE;`, then opens file 0. In the draft the helper sets the flag and gives
+FALSE, and the caller then sets `nFile`. One of the two is a local variable whose address nobody takes, the other a flag of the file, both get a
+number, and nothing reads either in between. So the wish for `logic.py`: two such assignments in a row may change places.
 
-| part | answer |
-|---|---|
-| only the empty cases go | the same; but the score stays at 9.38 |
-| the `switch` with its one case becomes an `if` | did `switch menu -> m_pageState`, now `test menu -> m_pageState == PAGESTATE_NORMAL` |
-| the two `if` become one with `&&` | the same |
+## `sampman_milesMP3List.cpp`, 8.30 to 9.37 (31 December)
 
-So one thing is left: a `switch` with one single value and no default does the same as `if(x == value)`.
+The draft is in [`sampman-mp3list.patch`](sampman-mp3list.patch), six steps in `_FindMP3s` with `--trial left-out`. The two G steps that come
+first are most of the gain (to 9.26). `trial` accepts them, `proof` does not (series lap1-418):
 
-## `mainSplash.cpp`, 9.68 to 10 (31 December)
+```
+proof   FAIL: no kind of evidence, and it may not go without one either
+  src/audio/sampman_milesMP3List.cpp _FindMP3s: `pList` may be read before it is set, so it needs identical code
+```
 
-Recipe A for `LoadingScreen` (its two lines of text as one struct, about 40 calls in 11 files) is refused by `proof`: "WinMain: `message` may be read before it is set, and the step does not touch it"; and no run executes 20 of its 44 changed lines.
+`pList` is read only in the `else` of `if ( bInitFirstEntry )`. `bInitFirstEntry` is set to FALSE at two places, and each time
+`pList = _pMP3List` stands a few lines before it in the same block. The one other way out of the first block sets it to TRUE. So `pList` is always
+set when it is read. The wish: a row in `checked-variables.csv` for `_FindMP3s` and `pList`, if lane win reads it the same way.
