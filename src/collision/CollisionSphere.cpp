@@ -171,12 +171,8 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 		// sphere is outside.
 		// closest point on box:
 		p.x = FindClosestOnAxis(xpos, { box.min.x, box.max.x, sph.center.x });
-		p.y = ypos == 1 ? box.min.y :
-		      ypos == 2 ? box.max.y :
-		      sph.center.y;
-		p.z = zpos == 1 ? box.min.z :
-		      zpos == 2 ? box.max.z :
-		      sph.center.z;
+		p.y = FindClosestOnAxis(ypos, { box.min.y, box.max.y, sph.center.y });
+		p.z = FindClosestOnAxis(zpos, { box.min.z, box.max.z, sph.center.z });
 
 		dist = sph.center - p;
 		float lensq = dist.MagnitudeSqr();
