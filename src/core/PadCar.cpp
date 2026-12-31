@@ -278,38 +278,7 @@ bool CPad::ChangeStationJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-
-		case 1:
-		{
-			return IsJustDown(NewState.Select, OldState.Select);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.Circle, OldState.Circle);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1), IsJustDown(NewState.Select, OldState.Select), IsJustDown(NewState.LeftShock, OldState.LeftShock), IsJustDown(NewState.Circle, OldState.Circle) });
 }
 
 #undef CURMODE
