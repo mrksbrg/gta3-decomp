@@ -332,16 +332,23 @@ IsButtonForMenus(bool bPadTwo, bool bCam)
 	return FrontEndMenuManager.m_bMenuActive || bPadTwo || bCam;
 }
 
+static bool
+IsCameraFlybyOrFixed(void)
+{
+	bool bCam = false;
+	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+	if ( mode == CCam::MODE_FLYBY || mode == CCam::MODE_FIXED )
+		bCam = true;
+	return bCam;
+}
+
 static RsEventStatus
 HandlePadButtonUp(RsPadButtonStatus *padButtonStatus)
 {
 	bool bPadTwo = false;
 	int32 padNumber = FindPadNumber(padButtonStatus, bPadTwo);
 	
-	bool bCam = false;
-	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-	if ( mode == CCam::MODE_FLYBY || mode == CCam::MODE_FIXED )
-		bCam = true;
+	bool bCam = IsCameraFlybyOrFixed();
 	
 	ControlsManager.UpdateJoyButtonState(padNumber);
 	
