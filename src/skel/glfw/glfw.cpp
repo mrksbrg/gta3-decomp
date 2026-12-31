@@ -447,6 +447,21 @@ FindAvailableMemory(void)
 }
 
 #ifdef PS2_MENU
+#ifndef _WIN32
+static short
+FindLanguageForPS2Menu(const char *systemLang)
+{
+	return !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
+					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
+					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
+					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
+					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
+					LANG_OTHER;
+}
+#endif
+#endif
+
+#ifdef PS2_MENU
 static void
 InitialiseForPS2Menu(void)
 {
@@ -468,12 +483,7 @@ InitialiseForPS2Menu(void)
 	keyboardLang = setlocale (LC_CTYPE, NULL);
 
 	short lang;
-	lang = !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
-					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
-					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
-					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
-					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
-					LANG_OTHER;
+	lang = FindLanguageForPS2Menu(systemLang);
 #else
 	WORD lang	= PRIMARYLANGID(GetSystemDefaultLCID());
 #endif
