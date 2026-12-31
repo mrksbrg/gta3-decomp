@@ -176,6 +176,18 @@ PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
 }
 
 static void
+TellMaximisedWindow(const HWND &window)
+{
+	WINDOWPLACEMENT		wp;
+
+	GetWindowPlacement(window, &wp);
+	if (wp.showCmd == SW_SHOWMAXIMIZED)
+	{
+		SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
+	}
+}
+
+static void
 ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
 {
 	RwRect r;
@@ -191,8 +203,6 @@ ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
 
 		if (r.w != LOWORD(lParam) && r.h != HIWORD(lParam))
 		{
-			WINDOWPLACEMENT		wp;
-
 			/* failed to create window of required size */
 			noMemory = TRUE;
 
@@ -200,11 +210,7 @@ ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
 			ReleaseCapture();
 
 			/* handle maximised window */
-			GetWindowPlacement(window, &wp);
-			if (wp.showCmd == SW_SHOWMAXIMIZED)
-			{
-				SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
-			}
+			TellMaximisedWindow(window);
 		}
 		else
 		{
