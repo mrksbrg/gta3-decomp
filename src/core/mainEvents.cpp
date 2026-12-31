@@ -163,12 +163,9 @@ DrawFade()
 	}
 }
 
-void
-DoFade(void)
+static void
+StartCountingForFade(void)
 {
-	if(CTimer::GetIsPaused())
-		return;
-
 #ifdef PS2_MENU
 	if(TheMemoryCard.JustLoadedDontFadeInYet){
 		TheMemoryCard.JustLoadedDontFadeInYet = false;
@@ -180,6 +177,15 @@ DoFade(void)
 		TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
 	}
 #endif
+}
+
+void
+DoFade(void)
+{
+	if(CTimer::GetIsPaused())
+		return;
+
+	StartCountingForFade();
 
 #ifdef PS2_MENU
 	if(TheMemoryCard.StillToFadeOut){
