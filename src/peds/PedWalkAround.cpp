@@ -446,6 +446,20 @@ TurnAroundAtObject(CPed *ped)
 		TurnToRightWay(ped);
 	}
 }
+
+static void
+FindNextWayAround(CPed *ped, int &nextWalkAround)
+{
+	if (ped->m_walkAroundType % 2 == 0) {
+		nextWalkAround += 2;
+		if (nextWalkAround > 6)
+			nextWalkAround = 0;
+	} else {
+		nextWalkAround -= 2;
+		if (nextWalkAround < 0)
+			nextWalkAround = 7;
+	}
+}
 #endif
 
 static void
@@ -731,15 +745,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 
 #ifdef NEW_WALK_AROUND_ALGORITHM
 	int nextWalkAround = m_walkAroundType;
-	if (m_walkAroundType % 2 == 0) {
-		nextWalkAround += 2;
-		if (nextWalkAround > 6)
-			nextWalkAround = 0;
-	} else {
-		nextWalkAround -= 2;
-		if (nextWalkAround < 0)
-			nextWalkAround = 7;
-	}
+	FindNextWayAround(this, nextWalkAround);
 
 	CVector nextPosToHead = objMat * LocalPosForWalkAround(adjustedColMin, adjustedColMax, nextWalkAround, goingToEnterCar ? m_vehDoor : 0, goingToEnterCarAndItsVan);
 	bool nextRouteIsClear = CWorld::GetIsLineOfSightClear(GetPosition(), nextPosToHead, true, true, true, true, true, true, false);
