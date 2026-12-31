@@ -479,6 +479,13 @@ CMemoryCard::ChangeDirectory(int32 cardID, char *dir)
 #endif
 }
 
+static void
+AddDataToCheckSum(uint8 *data, uint32 size)
+{
+	for ( int32 i = 0; i < align4bytes(size); i++ )
+		CheckSum += *data++;
+}
+
 int32
 CMemoryCard::DoClassSaveRoutine(int32 file, uint8 *data, uint32 size)
 {
@@ -498,8 +505,7 @@ CMemoryCard::DoClassSaveRoutine(int32 file, uint8 *data, uint32 size)
 	for ( int32 i = 0; i < ARRAY_SIZE(sizebuff); i++ )
 		CheckSum += sizebuff[i];
 	
-	for ( int32 i = 0; i < align4bytes(size); i++ )
-		CheckSum += *data++;
+	AddDataToCheckSum(data, size);
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
