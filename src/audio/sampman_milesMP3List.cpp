@@ -390,11 +390,10 @@ _FindMP3s(void)
 				ReportValidMP3(f);
 				
 				bInitFirstEntry = FALSE;
+				continue;
 			}
-			else
-			{
-				ReportInvalidMP3(filepath, f);
-			}
+
+			ReportInvalidMP3(filepath, f);
 		}
 		else
 		{
@@ -433,11 +432,10 @@ _FindMP3s(void)
 				OutputDebugString(fd.cFileName);
 				
 				ReportValidMP3(f);
+				continue;
 			}
-			else
-			{
-				ReportInvalidMP3(filepath, f);
-			}
+
+			ReportInvalidMP3(filepath, f);
 		}
 	}
 	
