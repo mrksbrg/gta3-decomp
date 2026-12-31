@@ -220,16 +220,15 @@ RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, const Corona
 				screen.recipz);
 		}else{
 			CSprite::RenderOneXLUSprite_Rotate_Aspect(
-				spriteCoors.x, spriteCoors.y, spriteCoors.z,
-				screen.spritew * corona->size * fogscale,
-				screen.spriteh * corona->size * fogscale,
-				corona->red / fogscale,
-				corona->green / fogscale,
-				corona->blue / fogscale,
-				screen.totalFade,
-				screen.recipz,
-				20.0f * screen.recipz,
-				255);
+				{
+					spriteCoors.x, spriteCoors.y, spriteCoors.z, screen.spritew * corona->size * fogscale,
+					screen.spriteh * corona->size * fogscale
+				},
+				{
+					(uint8)(corona->red / fogscale), (uint8)(corona->green / fogscale),
+					(uint8)(corona->blue / fogscale), (int16)screen.totalFade, 255
+				},
+				screen.recipz, 20.0f * screen.recipz);
 		}
 	}
 }
