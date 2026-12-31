@@ -95,6 +95,32 @@ AddSkippedCorners(CVector2D *poly, int &n, int &laste, const SkippedCorners &ski
 	}
 }
 
+struct OutsidePoint
+{
+	const CVector2D *rect;
+	const CVector2D *corners;
+	int point;
+};
+
+static void
+AddClippedLines(CVector2D *poly, int &n, int &laste, const OutsidePoint &outside)
+{
+	int e1, e2;
+
+	// point is outside but line to this point might be clipped
+	e1 = LineRadarBoxCollision(poly[n], outside.rect[outside.point], outside.rect[(outside.point + 4 - 1) % 4]);
+	if (e1 != -1) {
+		laste = e1;
+		n++;
+	}
+	// and line from this point might be clipped as well
+	e2 = LineRadarBoxCollision(poly[n], outside.rect[outside.point], outside.rect[(outside.point + 1) % 4]);
+	if (e2 != -1) {
+		AddSkippedCorners(poly, n, laste, { outside.rect, outside.corners, outside.point, e1, e2 });
+		n++;
+	}
+}
+
 int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 {
 	CVector2D corners[4] = {
@@ -104,7 +130,7 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 		CVector2D( -1.0f, -1.0f ),	// top left
 	};
 	int i, n;
-	int laste, e1, e2;;
+	int laste;;
 	bool inside[4];
 
 	for (i = 0; i < 4; i++)
@@ -118,18 +144,7 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 			poly[n++] = rect[i];
 		}
 		else {
-			// point is outside but line to this point might be clipped
-			e1 = LineRadarBoxCollision(poly[n], rect[i], rect[(i + 4 - 1) % 4]);
-			if (e1 != -1) {
-				laste = e1;
-				n++;
-			}
-			// and line from this point might be clipped as well
-			e2 = LineRadarBoxCollision(poly[n], rect[i], rect[(i + 1) % 4]);
-			if (e2 != -1) {
-				AddSkippedCorners(poly, n, laste, { rect, corners, i, e1, e2 });
-				n++;
-			}
+			AddClippedLines(poly, n, laste, { rect, corners, i });
 		}
 
 	if (n == 0) {
