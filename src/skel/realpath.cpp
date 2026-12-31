@@ -8,6 +8,14 @@ IsParentFolder(const char *start, const char *end)
    return end - start == 2 && start[0] == '.' && start[1] == '.';
 }
 
+static void
+BackUpToPreviousFolder(const char *rpath, char *&dest)
+{
+   if (dest > rpath + 1)
+      while ((--dest)[-1] != '/')
+         ;
+}
+
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -76,9 +84,7 @@ char *realpath(const char *name, char *resolved)
       else if (IsParentFolder(start, end))
       {
          /* Back up to previous component, ignore if at root already.  */
-         if (dest > rpath + 1)
-            while ((--dest)[-1] != '/')
-               ;
+         BackUpToPreviousFolder(rpath, dest);
       }
       else
       {
