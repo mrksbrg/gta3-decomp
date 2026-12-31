@@ -2968,3 +2968,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,V,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,src/save/MemoryCardFiles.cpp:51 is outside functions and no plain declaration: #if !defined(PS2)
 2026-12-31,,E,RwStreamOpen,src/fakerw/fake.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,V,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,src/save/MemoryCardFiles.cpp:51 is outside functions and no plain declaration: #if !defined(PS2)
+2026-12-31,,E,DetectJoystickDraw,src/core/MenuScreensCustom.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/MenuScreensCustom.cpp:343 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: DETECT_JOYSTICK_MENU does not stay as set with XINPUT off: another line changes it again"
