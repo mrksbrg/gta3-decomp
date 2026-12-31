@@ -3,8 +3,26 @@
 **31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
 Not in force; `samewords.py` and `logic.py` refuse it as it stands.
 
-**31 December, 08:10: lane mac has no further step ready with the recipes in force.** Searched on the state after round 87, in every file of the lane: single blocks, up to five blocks together, sets of questions, a `switch` taken out and then split, and blocks with an early `return`.
-What is left needs one of the tool repairs below, a new recipe (drafts Z, Y, AA and CC wait for the owner), or a file that is on hold. The lane goes on as soon as one of these moves.
+**31 December, 08:40: the 27 files from lane lap1.** Done: `mainMemory.cpp` 9.55 to 10, `mainEvents.cpp` 9.15 to 9.37, `TexRead.cpp` 9.53 to 9.84. The three steps in `glfwVideoMode.cpp` are made again with `--trial left-out` (10).
+All others were read and most of them drafted on a copy. What stops them, the most useful first:
+
+1. **`Sprite.cpp`, 9.09 to 9.38 in five steps of Recipe A (for lane win: one row in `checked-variables.csv`).** The place and the colours of a sprite go into structs. Four steps are accepted. The fifth, `CSprite::RenderOneXLUSprite`, also changes its call in
+   `RenderFlares` (`CoronaRender.cpp`), where `flare` "may be read before it is set". The function is called only if `flareType` is not `FLARE_NONE`, and the `switch` sets `flare` for the two other values of the enum.
+   But `flareType` of a light comes from the game's data (`2dEffect.h`), so the code alone does not exclude a third value. If the data holds only 0 to 2, a row for `flare` would let the series through.
+   The other long lists in this file are called from `ParticleRender.cpp`, which is closed.
+2. **Two forms in the test driver (for lane win).** In these files long argument lists are the only finding, and the driver calls the function in its old form:
+   `CWorld::FindObjectsInRange` (`WorldFind.cpp`), `CWorld::FindObjectsKindaColliding` (`WorldFindColliding.cpp`), `CWorld::ProcessVerticalLine` (`WorldVerticalLine.cpp`), `CWorld::FindObjectsIntersectingCube` and
+   `CWorld::FindMissionEntitiesIntersectingCube` (`WorldFindInCube.cpp`). The yes-or-no questions would go into one struct, as in `CSightChecks`, and the results (`count`, `max`, `entities`) into another.
+3. **`WorldLineOfSightClearSectors.cpp`, 9.24 to 9.53 (a wish for `argmap.py`):** `CWorld::GetIsLineOfSightSectorClear` gets its questions in a struct. One call gives them as `LOSARGS`, a macro that the same file defines a few lines above.
+   The check counts the macro as one argument: "gets 2 arguments, not 4". It would have to put in the text of a macro without parameters that the file itself defines.
+4. **`Sprite2dVertices.cpp`, 9.68 to 10, and `Sprite2d.cpp`, 9.38 to 9.68 (a wish for `argmap.py`):** several functions of one name are told apart by the number of their arguments. `SetVertices` has five forms, and four of them need fewer than five arguments,
+   so two would have the same number. The same holds for `Draw` and `DrawRect`. The types of the structs tell them apart. Three of the four `SetVertices` steps are accepted one by one, but only all four together raise the score.
+5. **Callers in files that stay with lane lap1:** `CWorld::GetIsLineOfSightClear` (three calls in `PedWalkAround.cpp`; the driver has both forms already), `DoRWStuffStartOfFrame` (`Frontend.cpp`, `Game.cpp`, `GameStart.cpp`), `CWorld::ProcessLineOfSightSector` (`WorldLineOfSight.cpp`).
+6. **`PointLights.cpp`** (9.38): `CPointLights::AddLight` has two calls in `CWeapon::FireInstantHit` and one in `Entity.cpp`, which are both to be left alone. `RenderFogNearLight` alone does not raise the score.
+7. **`Coronas.cpp`** (9.68): two forms of `RegisterCorona` with 14 arguments each, the same case as in point 4.
+8. **`VisibilityVehicles.cpp`** (9.09): four steps are accepted on a copy (the alike blocks in functions of their own), but the six functions still count as twins. Only Recipe CC would help.
+9. **No form that raises the score:** `GameTidyModels.cpp`, `WorldGround.cpp`, `WorldTestSphere.cpp`, `Clouds.cpp` (references can't go into a struct), `WorldFindInCubeSectors.cpp`, `NodeName.cpp`, `TxdStore.cpp`, `EntityLights.cpp`.
+   `SpecialFXLights.cpp` needs a row for `r`, `g` and `b` in `CBrightLights::Render`: the `switch` covers every type but `BRIGHTLIGHT_INVALID`. For cars the type comes from `handling.cfg` (`FrontLights`, `RearLights`), so the data has to be looked at here too.
 
 **31 December, 07:55: a wish for the struct check, Recipe V in a member function.** `ExplosionAdd.cpp`, 9.52 to 10 in two steps: the `switch` of `CExplosion::AddExplosion` moves into a static member `ExplodeByType` (V), and Recipe X splits it there.
 The helper uses private members, so it is declared in `Explosion.h`, with `struct ExplosionSetting;` in front of the class; the struct itself (type, lifetime, two colours) stands in the `.cpp` file. The check says
@@ -42,8 +60,6 @@ in a function of their own that gets the value handed on, the file goes from 9.6
    compiles. If the rule for files that no build compiles together also covers it, the split is ready. The rest is done: the window file went from 6.60 to 8.0 with the command line (9.68) and the video mode (9.28) as files of their own.
 4. **`ControllerConfig.cpp`** (`UpdateJoyButtonState`, 9.84 to 10): the helper stands in an `#elif` half, which the new form `#if !(X)` does not cover. `PadMouseUpdate.cpp` is done with it, 9.45 to 9.84.
 5. **`Glass.cpp`** (9.68): `WindowRespondsToCollision` is called from the driver in its old form, so it needs two forms there before Recipe A can pack its arguments.
-6. **For lane lap1, whose files they are** (drafts, tried on a copy, not made): `mainMemory.cpp` 9.55 to 10 (`PrintMemoryUsage`, one function for the 16 equal lines, Recipe M),
-   `mainEvents.cpp` 9.15 to 9.23 (`Idle`).
 
 **The files lent on 31 December, 04:28** (texts, pickups, part of the renderer). All 45 are measured, 11 were below 10. `Pickup.cpp` went from 9.38 to 9.68. What stops the others:
 
