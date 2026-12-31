@@ -74,6 +74,15 @@ LocalPosAtFrontRight(const WayAroundObject &way, int walkAround)
 	return CVector(way.colMax.x, way.colMax.y, 0.0f);
 }
 
+static CVector
+LocalPosAtBackLeft(const WayAroundObject &way, int walkAround)
+{
+	if (walkAround == 7 && IsForRearDoor(way, CAR_DOOR_LR))
+		return CVector(way.colMin.x, way.colMin.y + 1.0f, 0.0f);
+
+	return CVector(way.colMin.x, way.colMin.y, 0.0f);
+}
+
 CVector
 LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 	switch (walkAround) {
@@ -92,10 +101,7 @@ LocalPosForWalkAround(const WayAroundObject &way, int walkAround) {
 			return CVector(way.colMax.x, way.colMin.y, 0.0f);
 		case 6:
 		case 7:
-			if (walkAround == 7 && IsForRearDoor(way, CAR_DOOR_LR))
-				return CVector(way.colMin.x, way.colMin.y + 1.0f, 0.0f);
-
-			return CVector(way.colMin.x, way.colMin.y, 0.0f);
+			return LocalPosAtBackLeft(way, walkAround);
 		default:
 			return CVector(0.0f, 0.0f, 0.0f);
 	}
