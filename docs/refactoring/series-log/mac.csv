@@ -565,3 +565,4 @@ mac-563,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:51,aa3b13e68d,4.
 mac-564,src/skel/glfw/glfw.cpp,smell Complex Conditional,2026-12-31 01:53,cd95ebe29f,4.78,3,2026-12-31 01:54,41a33c00f1,5.35,kept
 mac-565,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 01:55,29bc554dc7,5.35,5,2026-12-31 01:58,c535fd33a0,5.53,kept
 mac-566,src/core/PoolsMissionVehicles.cpp,smell Complex Method,2026-12-31 01:58,b3045cb5eb,9.43,3,2026-12-31 02:00,015e1eb517,10.0,kept
+mac-567,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 02:00,d5c30dd884,9.15,,,,,open
