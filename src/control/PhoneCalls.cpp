@@ -145,6 +145,41 @@ IsPhoneMessageOver(void)
 	return CPhoneInfo::bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > CPhoneInfo::PhoneEnableControlsTimer;
 }
 
+struct PhoneUser
+{
+	CPlayerPed *player;
+	CPlayerInfo *playerInfo;
+	bool notInCar;
+	CVector playerPos;
+};
+
+static void
+UpdateVisiblePhone(CPhone &phone, const PhoneUser &user, bool &scratchTheCabinet, bool &phoneRings)
+{
+	switch (phone.m_nState) {
+		case PHONE_STATE_ONETIME_MESSAGE_SET:
+		case PHONE_STATE_REPEATED_MESSAGE_SET:
+		case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
+			TimePhone(scratchTheCabinet, phoneRings);
+			RingPhone(phone, scratchTheCabinet, phoneRings);
+			if (CanPickUpPhone(user.notInCar, user.player)) {
+				PickUpPhoneInFront(user.player, user.playerInfo, user.playerPos, phone);
+			}
+			break;
+		case PHONE_STATE_REPEATED_MESSAGE_STARTED:
+			LetPhoneRingAgain(phone);
+			break;
+		case PHONE_STATE_9:
+			scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
+			phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
+			RingPhone(phone, scratchTheCabinet, phoneRings);
+			break;
+		default:
+			break;
+	}
+	HidePhoneIfFar(phone);
+}
+
 void
 CPhoneInfo::Update(void)
 {
@@ -167,28 +202,7 @@ CPhoneInfo::Update(void)
 			LookForPhoneNowAndThen(m_aPhones[phoneId]);
 			continue;
 		}
-		switch (m_aPhones[phoneId].m_nState) {
-			case PHONE_STATE_ONETIME_MESSAGE_SET:
-			case PHONE_STATE_REPEATED_MESSAGE_SET:
-			case PHONE_STATE_REPEATED_MESSAGE_SHOWN_ONCE:
-				TimePhone(scratchTheCabinet, phoneRings);
-				RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
-				if (CanPickUpPhone(notInCar, player)) {
-					PickUpPhoneInFront(player, playerInfo, playerPos, m_aPhones[phoneId]);
-				}
-				break;
-			case PHONE_STATE_REPEATED_MESSAGE_STARTED:
-				LetPhoneRingAgain(m_aPhones[phoneId]);
-				break;
-			case PHONE_STATE_9:
-				scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
-				phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
-				RingPhone(m_aPhones[phoneId], scratchTheCabinet, phoneRings);
-				break;
-			default:
-				break;
-		}
-		HidePhoneIfFar(m_aPhones[phoneId]);
+		UpdateVisiblePhone(m_aPhones[phoneId], { player, playerInfo, notInCar, playerPos }, scratchTheCabinet, phoneRings);
 	}
 }
 
