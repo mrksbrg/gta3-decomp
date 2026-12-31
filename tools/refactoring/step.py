@@ -260,7 +260,7 @@ def main():
             return 1
     glfw = wrapped.needs_the_rule(files) if a.recipe not in own.RECIPES and a.recipe != "S" and trial.LEFT_OUT not in kinds else ""
     if glfw:
-        say("trial", "FAIL: %s gets a function under an #if, and no build on Windows compiles that file: add --trial left-out, or the round refuses the step" % glfw)
+        say("trial", "FAIL: %s gets a function under an #if, and no build here compiles it: add --trial left-out, or the round refuses the step" % glfw)
         return 1
     if a.trial:
         problem = trial.problem(kinds, files, recipe=a.recipe)
