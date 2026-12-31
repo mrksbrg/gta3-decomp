@@ -42,6 +42,16 @@ TakeVuResult(const CColSphere &sphere, CColPoint &point, float &mindistsq)
 }
 #endif
 
+#ifndef VU_COLLISION
+static void
+PlaceHitOnTriangle(const CColSphere &sphere, const CVector &p, CColPoint &point)
+{
+	point.point = p;
+	point.normal = sphere.center - p;
+	point.normal.Normalise();
+}
+#endif
+
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -123,9 +133,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	if(dist >= sphere.radius || dist*dist >= mindistsq)
 		return false;
 
-	point.point = p;
-	point.normal = sphere.center - p;
-	point.normal.Normalise();
+	PlaceHitOnTriangle(sphere, p, point);
 #ifndef VU_COLLISION
 	point.surfaceA = sphere.surface;
 	point.pieceA = sphere.piece;
