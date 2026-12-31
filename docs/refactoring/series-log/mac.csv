@@ -574,3 +574,4 @@ mac-572,src/skel/glfw/glfw.cpp,smell Bumpy Road Ahead,2026-12-31 02:19,efafa7351
 mac-573,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 02:22,784cc36d27,6.16,3,2026-12-31 02:25,58da424702,6.4,kept
 mac-574,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 02:37,b1529c033c,6.4,6,2026-12-31 02:47,13f7356168,6.6,kept
 mac-575,src/control/Pickup.cpp,smell Complex Method,2026-12-31 04:37,054cb87a15,9.38,1,2026-12-31 04:37,a69b56c600,9.68,kept
+mac-576,src/core/PadMouseUpdate.cpp,smell Complex Method,2026-12-31 05:07,227e84547f,9.45,,,,,open
