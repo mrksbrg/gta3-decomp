@@ -39,6 +39,24 @@ AppendName(char* out, size_t &rl, char* c)
     rl += strlen(c);
 }
 
+static DIR*
+OpenStartFolder(char* p, char* out, size_t &rl)
+{
+    DIR* d;
+    if (p[0] == '/' || p[0] == '\\')
+    {
+        d = opendir("/");
+    }
+    else
+    {
+        d = opendir(".");
+        out[0] = '.';
+        out[1] = 0;
+        rl = 1;
+    }
+    return d;
+}
+
 // Case-insensitivity on linux (from https://github.com/OneSadCookie/fcaseopen)
 // Returned string should freed manually (if exists)
 char* casepath(char const* path, bool checkPathFirst)
@@ -73,17 +91,7 @@ char* casepath(char const* path, bool checkPathFirst)
     }
     else
     #endif
-    if (p[0] == '/' || p[0] == '\\')
-    {
-        d = opendir("/");
-    }
-    else
-    {
-        d = opendir(".");
-        out[0] = '.';
-        out[1] = 0;
-        rl = 1;
-    }
+    d = OpenStartFolder(p, out, rl);
 
     bool cantProceed = false; // just convert slashes in what's left in string, don't correct case of letters(because we can't)
     bool mayBeTrailingSlash = false;

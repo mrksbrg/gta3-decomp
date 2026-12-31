@@ -38,6 +38,21 @@ extern CMenuSliderTriggered MenuAudio_2;
 extern CMenuMultiChoicePicturedTriggeredAnyMove MenuAudio_3;
 
 static void
+LeaveControls(CMenuManager *menu)
+{
+	if ( pActiveMenuPage )
+	{
+		if ( pActiveMenuPage->m_numControls == 1 )
+		{
+			menu->m_pageState = PAGESTATE_NORMAL;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
+		}
+		else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+	}
+}
+
+static void
 GoBack(CMenuManager *menu, uint8 bExit)
 {
 	switch ( menu->m_pageState )
@@ -54,19 +69,19 @@ GoBack(CMenuManager *menu, uint8 bExit)
 		case PAGESTATE_SELECTED:
 		{
 			menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-			if ( pActiveMenuPage )
-			{
-				if ( pActiveMenuPage->m_numControls == 1 )
-				{
-					menu->m_pageState = PAGESTATE_NORMAL;
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-				}
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-			}
+			LeaveControls(menu);
 			break;
 		}
 	}
+}
+
+static void
+PlaySoundOfIgnoredTriangle(CMenuManager *menu)
+{
+	if ( menu->m_bInSaveZone )
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+	else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
 }
 
 static void
@@ -76,10 +91,7 @@ GoBackInMenu(CMenuManager *menu)
 	{
 		if ( bIgnoreTriangleButton )
 		{
-			if ( menu->m_bInSaveZone )
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-			else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+			PlaySoundOfIgnoredTriangle(menu);
 		}
 		else if ( !bIgnoreTriangleButton )
 		{
@@ -196,29 +208,35 @@ SelectControl(CMenuManager *menu)
 }
 
 static void
+LeaveSelectedOption(CMenuManager *menu)
+{
+	switch ( menu->m_currentPage )
+	{
+		case PAGE_AUDIO:
+		{
+			if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_3 )
+				menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+			break;
+		}
+
+		case PAGE_LOAD:
+		case PAGE_LANGUAGE:
+			break;
+
+		default:
+			menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+			break;
+	}
+}
+
+static void
 SelectOption(CMenuManager *menu)
 {
 	if ( pActiveMenuPage )
 	{
 		pActiveMenuPage->SelectCurrentOptionUnderCursor();
 
-		switch ( menu->m_currentPage )
-		{
-			case PAGE_AUDIO:
-			{
-				if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_3 )
-					menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-				break;
-			}
-
-			case PAGE_LOAD:
-			case PAGE_LANGUAGE:
-				break;
-
-			default:
-				menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-				break;
-		}
+		LeaveSelectedOption(menu);
 	}
 }
 

@@ -125,6 +125,26 @@ struct ControllerSetting
 	eControllerType type;
 };
 
+struct tFunctionKey
+{
+	int32 key;
+};
+
+static const tFunctionKey aFunctionKeys[] = {
+	{ rsF1 },
+	{ rsF2 },
+	{ rsF3 },
+	{ rsF4 },
+	{ rsF5 },
+	{ rsF6 },
+	{ rsF7 },
+	{ rsF8 },
+	{ rsF9 },
+	{ rsF10 },
+	{ rsF11 },
+	{ rsF12 },
+};
+
 static wchar *
 GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &setting, int32 key, wchar *NewStringWithNumber)
 {
@@ -132,29 +152,18 @@ GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &set
 		if (row.key == key)
 			return WriteNumberOfPadKey(row.number, NewStringWithNumber);
 
-	switch (key)
-	{
-		case rsF1:
-		case rsF2:
-		case rsF3:
-		case rsF4:
-		case rsF5:
-		case rsF6:
-		case rsF7:
-		case rsF8:
-		case rsF9:
-		case rsF10:
-		case rsF11:
-		case rsF12:
-		{
+	for (const tFunctionKey &functionKey : aFunctionKeys) {
+		if (functionKey.key == key) {
 			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
 				self->GetControllerKeyAssociatedWithAction(setting.action, setting.type) - rsESC,
 				-1, -1, -1, -1, -1,
 				NewStringWithNumber);
 			return NewStringWithNumber;
-			break;
 		}
+	}
 
+	switch (key)
+	{
 		default: return GetTextOfNamedKey(key);
 	}
 

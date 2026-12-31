@@ -125,7 +125,7 @@ static void
 ResetCameraAndControls(void)
 {
 	TheCamera.m_fCamShakeForce = 0.0f;
-	TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
+	TheCamera.SetMotionBlur(CMotionBlurColour(0, 0, 0, 0), MOTION_BLUR_NONE);
 	CPad::GetPad(0)->StopShaking(0);
 	CReferences::RemoveReferencesToPlayer();
 	CCarCtrl::CountDownToCarsAtStart = 2;

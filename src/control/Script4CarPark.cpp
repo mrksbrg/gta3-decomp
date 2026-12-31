@@ -124,14 +124,10 @@ FindModelForCarPark(CVehicleModelInfo *pVehicleInfo, int index, int model)
 	return model;
 }
 
-int8 CRunningScript::CreateRandomCarForCarPark()
+static int
+FindRandomModelForCarPark(int index, int model)
 {
-	CollectParameters(&m_nIp, 4);
-	if (CCarCtrl::NumRandomCars >= 30)
-		return 0;
 	int attempts;
-	int model = -1;
-	int index = CGeneral::GetRandomNumberInRange(0, 50);
 	for (attempts = 0; attempts < 50; attempts++) {
 		if (model != -1)
 			break;
@@ -146,6 +142,17 @@ int8 CRunningScript::CreateRandomCarForCarPark()
 		if (++index >= 50)
 			index = 0;
 	}
+	return model;
+}
+
+int8 CRunningScript::CreateRandomCarForCarPark()
+{
+	CollectParameters(&m_nIp, 4);
+	if (CCarCtrl::NumRandomCars >= 30)
+		return 0;
+	int model = -1;
+	int index = CGeneral::GetRandomNumberInRange(0, 50);
+	model = FindRandomModelForCarPark(index, model);
 	if (model == -1)
 		return 0;
 	CVehicle* car;

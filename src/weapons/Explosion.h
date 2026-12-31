@@ -46,6 +46,7 @@ class CExplosion
 	bool m_bIsBoat;
 	float m_fZshift;
 	static void BurnExplodedCar(CExplosion &explosion, int32 someTime, RwRGBA &color);
+	static void DoEffectsOfVehicleBlast(CExplosion &explosion, int32 someTime, RwRGBA &color);
 	static void SetStrength(CExplosion &explosion, float radius, float power, float stopTime);
 	static void SpreadBlastAtFirst(CExplosion &explosion, RwRGBA &color);
 public:

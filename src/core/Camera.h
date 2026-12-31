@@ -44,6 +44,16 @@ enum
 const float DefaultFOV = 70.0f; // beta: 80.0f
 
 // Distance that the top-down camera keeps from walls on one side, and how fast it changes
+struct CMotionBlurColour
+{
+	int r;
+	int g;
+	int b;
+	int a;
+
+	CMotionBlurColour(int r, int g, int b, int a) : r(r), g(g), b(b), a(a) {}
+};
+
 struct CTopDownAdjuster
 {
 	float Distance;
@@ -635,7 +645,7 @@ public:
 
 	// Motion blur
 	void RenderMotionBlur(void);
-	void SetMotionBlur(int r, int g, int b, int a, int type);
+	void SetMotionBlur(const CMotionBlurColour &colour, int type);
 	void SetMotionBlurAlpha(int a);
 
 	// Player looking and aiming

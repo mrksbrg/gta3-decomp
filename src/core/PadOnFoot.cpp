@@ -47,6 +47,13 @@ IsJustDown(int16 now, int16 before)
 	return !!(now && !before);
 }
 
+// The value that belongs to the way in which the pad is set up; for any other way it is 0
+static int16
+PickByMode(int16 mode, const int16 (&values)[4])
+{
+	return mode >= 0 && mode < ARRAY_SIZE(values) ? values[mode] : 0;
+}
+
 #ifdef DETECT_PAD_INPUT_SWITCH
 #define CURMODE (IsAffectedByController ? Mode : 0)
 #else
@@ -121,32 +128,7 @@ int32 CPad::GetWeapon(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		{
-			return NewState.Circle;
-
-			break;
-		}
-
-		case 2:
-		{
-			return NewState.Cross;
-
-			break;
-		}
-
-		case 3:
-		{
-			return NewState.RightShoulder1;
-
-			break;
-		}
-	}
-
-	return false;
+	return PickByMode(CURMODE, { NewState.Circle, NewState.Circle, NewState.Cross, NewState.RightShoulder1 });
 }
 
 bool CPad::WeaponJustDown(void)
@@ -154,32 +136,7 @@ bool CPad::WeaponJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		{
-			return IsJustDown(NewState.Circle, OldState.Circle);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.Cross, OldState.Cross);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.Circle, OldState.Circle), IsJustDown(NewState.Circle, OldState.Circle), IsJustDown(NewState.Cross, OldState.Cross), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1) });
 }
 
 bool CPad::CycleWeaponLeftJustDown(void)
@@ -203,26 +160,7 @@ bool CPad::GetTarget(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return !!NewState.RightShoulder1;
-
-			break;
-		}
-
-		case 3:
-		{
-			return !!NewState.LeftShoulder1;
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { !!NewState.RightShoulder1, !!NewState.RightShoulder1, !!NewState.RightShoulder1, !!NewState.LeftShoulder1 });
 }
 
 bool CPad::TargetJustDown(void)
@@ -230,26 +168,7 @@ bool CPad::TargetJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1) });
 }
 
 bool CPad::JumpJustDown(void)
@@ -265,26 +184,7 @@ bool CPad::GetSprint(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return !!NewState.Cross;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.Circle;
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { !!NewState.Cross, !!NewState.Cross, !!NewState.Circle, !!NewState.Cross });
 }
 
 bool CPad::ShiftTargetLeftJustDown(void)

@@ -268,12 +268,12 @@ CCamera::RenderMotionBlur(void)
 }
 
 void
-CCamera::SetMotionBlur(int r, int g, int b, int a, int type)
+CCamera::SetMotionBlur(const CMotionBlurColour &colour, int type)
 {
-	m_BlurRed = r;
-	m_BlurGreen = g;
-	m_BlurBlue = b;
-	m_motionBlur = a;
+	m_BlurRed = colour.r;
+	m_BlurGreen = colour.g;
+	m_BlurBlue = colour.b;
+	m_motionBlur = colour.a;
 	m_BlurType = type;
 }
 

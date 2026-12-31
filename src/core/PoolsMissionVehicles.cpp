@@ -40,6 +40,29 @@ IsCarOfQuickSave(CVehicle *pVehicle)
 }
 #endif
 
+#ifdef MISSION_REPLAY
+static void
+CountKeptVehicle(CVehicle *pVehicle, bool bForceSaving, int &nNumCars, int &nNumBoats)
+{
+	if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
+		++nNumCars;
+	if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
+		++nNumBoats;
+}
+#endif
+
+bool
+IsMissionCar(CVehicle *pVehicle)
+{
+	return pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE;
+}
+
+bool
+IsMissionBoat(CVehicle *pVehicle)
+{
+	return pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE;
+}
+
 static void
 CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 {
@@ -49,17 +72,14 @@ CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 #ifdef FIX_BUGS
 	if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
 #else
-	if (!pVehicle->pDriver && !bHasPassenger) {
+	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
 #endif
-		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
-			++nNumCars;
-		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
-			++nNumBoats;
+		CountKeptVehicle(pVehicle, bForceSaving, nNumCars, nNumBoats);
 #else
-	if (!pVehicle->pDriver && !bHasPassenger) {
-		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
+		if (IsMissionCar(pVehicle))
 			++nNumCars;
-		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+		if (IsMissionBoat(pVehicle))
 			++nNumBoats;
 #endif
 	}

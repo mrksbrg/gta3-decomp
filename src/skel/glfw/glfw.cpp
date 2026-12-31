@@ -8,10 +8,8 @@
 #include <shellapi.h>
 #include <windowsx.h>
 
-DWORD _dwOperatingSystemVersion;
 #include "resource.h"
 #else
-long _dwOperatingSystemVersion;
 #ifndef __SWITCH__
 #ifndef __APPLE__
 #include <sys/sysinfo.h>
@@ -65,6 +63,16 @@ long _dwOperatingSystemVersion;
 #include <GLFW/glfw3native.h>
 #endif
 
+#include "glfwGameStates.h"
+
+extern RwUInt32 gGameState;
+
+#ifdef _WIN32
+extern DWORD _dwOperatingSystemVersion;
+#else
+extern long _dwOperatingSystemVersion;
+#endif
+
 #define MAX_SUBSYSTEMS		(16)
 
 rw::EngineOpenParams openParams;
@@ -95,7 +103,6 @@ static psGlobalType PsGlobal;
 #define PSGLOBAL(var) (((psGlobalType *)(RsGlobal.ps))->var)
 
 size_t _dwMemAvailPhys;
-RwUInt32 gGameState;
 
 #ifdef DETECT_JOYSTICK_MENU
 char gSelectedJoystickName[128] = "";
@@ -232,39 +239,8 @@ psGrabScreen(RwCamera *pCamera)
  */
 #ifdef _WIN32
 #pragma comment( lib, "Winmm.lib" ) // Needed for time
-RwUInt32
-psTimer(void)
-{
-	RwUInt32 time;
-
-	TIMECAPS TimeCaps;
-	
-	timeGetDevCaps(&TimeCaps, sizeof(TIMECAPS));
-	
-	timeBeginPeriod(TimeCaps.wPeriodMin);
-	
-	time = (RwUInt32) timeGetTime();
-
-	timeEndPeriod(TimeCaps.wPeriodMin);
-	
-	return time;
-}
 #else
-double
-psTimer(void)
-{
-	struct timespec start; 
-#if defined(CLOCK_MONOTONIC_RAW)
-	clock_gettime(CLOCK_MONOTONIC_RAW, &start);
-#elif defined(CLOCK_MONOTONIC_FAST)
-	clock_gettime(CLOCK_MONOTONIC_FAST, &start);
-#else
-	clock_gettime(CLOCK_MONOTONIC, &start);
-#endif
-	return start.tv_sec * 1000.0 + start.tv_nsec/1000000.0;
-}
 #endif       
-
 
 /*
  *****************************************************************************
@@ -279,38 +255,6 @@ psMouseSetPos(RwV2d *pos)
 	PSGLOBAL(lastMousePos.y) = (RwInt32)pos->y;
 
 	return;
-}
-
-/*
- *****************************************************************************
- */
-RwMemoryFunctions*
-psGetMemoryFunctions(void)
-{
-#ifdef USE_CUSTOM_ALLOCATOR
-	return &memFuncs;
-#else
-	return nil;
-#endif
-}
-
-/*
- *****************************************************************************
- */
-RwBool
-psInstallFileSystem(void)
-{
-	return (TRUE);
-}
-
-
-/*
- *****************************************************************************
- */
-RwBool
-psNativeTextureSupport(void)
-{
-	return true;
 }
 
 /*
@@ -425,6 +369,14 @@ FindWindowsNTVersion(const OSVERSIONINFO &verInfo)
 }
 #endif
 
+#ifdef _WIN32
+static bool
+IsWindows98OrLater(const OSVERSIONINFO &verInfo)
+{
+	return verInfo.dwMajorVersion > 4 || verInfo.dwMajorVersion == 4 && verInfo.dwMinorVersion != 0;
+}
+#endif
+
 static void
 FindOperatingSystem(void)
 {
@@ -442,7 +394,7 @@ FindOperatingSystem(void)
 	}
 	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
 	{
-		if ( verInfo.dwMajorVersion > 4 || verInfo.dwMajorVersion == 4 && verInfo.dwMinorVersion != 0 )
+		if ( IsWindows98OrLater(verInfo) )
 		{
 			debug("Operating System is Win98\n");
 			_dwOperatingSystemVersion = OS_WIN98;
@@ -495,6 +447,21 @@ FindAvailableMemory(void)
 }
 
 #ifdef PS2_MENU
+#ifndef _WIN32
+static short
+FindLanguageForPS2Menu(const char *systemLang)
+{
+	return !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
+					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
+					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
+					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
+					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
+					LANG_OTHER;
+}
+#endif
+#endif
+
+#ifdef PS2_MENU
 static void
 InitialiseForPS2Menu(void)
 {
@@ -516,12 +483,7 @@ InitialiseForPS2Menu(void)
 	keyboardLang = setlocale (LC_CTYPE, NULL);
 
 	short lang;
-	lang = !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
-					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
-					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
-					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
-					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
-					LANG_OTHER;
+	lang = FindLanguageForPS2Menu(systemLang);
 #else
 	WORD lang	= PRIMARYLANGID(GetSystemDefaultLCID());
 #endif
@@ -784,11 +746,164 @@ SetScreenSize(const RwVideoMode &vm)
 #endif
 }
 
+static void
+ChooseSubSystem(void)
+{
+	RwInt32				subSysNum;
+
+	/* Just to be sure ... */
+	GnumSubSystems = (GnumSubSystems > MAX_SUBSYSTEMS) ? MAX_SUBSYSTEMS : GnumSubSystems;
+	
+	/* Get the names of all the sub systems */
+	for (subSysNum = 0; subSysNum < GnumSubSystems; subSysNum++)
+	{
+		RwEngineGetSubSystemInfo(&GsubSysInfo[subSysNum], subSysNum);
+	}
+	
+	/* Get the default selection */
+	GcurSel = RwEngineGetCurrentSubSystem();
+#ifdef IMPROVED_VIDEOMODE
+	if(FrontEndMenuManager.m_nPrefsSubsystem < GnumSubSystems)
+		GcurSel = FrontEndMenuManager.m_nPrefsSubsystem;
+#endif
+}
+
+#ifdef IMPROVED_VIDEOMODE
+static bool
+FitsBetter(const RwVideoMode &vm, RwInt32 bestWidth, RwInt32 bestHeight, RwInt32 bestDepth)
+{
+	return vm.width >= bestWidth && vm.width <= FrontEndMenuManager.m_nPrefsWidth &&
+	   vm.height >= bestHeight && vm.height <= FrontEndMenuManager.m_nPrefsHeight &&
+	   vm.depth >= bestDepth && vm.depth <= FrontEndMenuManager.m_nPrefsDepth;
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+FindBestFullScreenMode(RwVideoMode &vm, RwInt32 &bestFsMode)
+{
+	RwInt32 bestWidth = -1;
+	RwInt32 bestHeight = -1;
+	RwInt32 bestDepth = -1;
+	for(GcurSelVM = 0; GcurSelVM < RwEngineGetNumVideoModes(); GcurSelVM++){
+		RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+
+		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)){
+			bestWndMode = GcurSelVM;
+		} else {
+			// try the largest one that isn't larger than what we wanted
+			if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
+				bestWidth = vm.width;
+				bestHeight = vm.height;
+				bestDepth = vm.depth;
+				bestFsMode = GcurSelVM;
+			}
+		}
+	}
+}
+#endif
+
+#ifndef IMPROVED_VIDEOMODE
+static bool
+IsUnwantedVideoMode(const RwVideoMode &vm, int w, int h, int d)
+{
+	return defaultFullscreenRes && vm.width != w ||
+	       vm.height != h ||
+	       vm.depth != d ||
+	       !(vm.flags & rwVIDEOMODEEXCLUSIVE);
+}
+#endif
+
+#ifndef IMPROVED_VIDEOMODE
+static void
+FindDefaultVideoMode(RwVideoMode &vm, RwBool &modeFound)
+{
+#ifdef DEFAULT_NATIVE_RESOLUTION
+	// get the native video mode
+	HDC hDevice = GetDC(NULL);
+	int w = GetDeviceCaps(hDevice, HORZRES);
+	int h = GetDeviceCaps(hDevice, VERTRES);
+	int d = GetDeviceCaps(hDevice, BITSPIXEL);
+#else
+	const int w = 640;
+	const int h = 480;
+	const int d = 16;
+#endif
+	while ( !modeFound && GcurSelVM < RwEngineGetNumVideoModes() )
+	{
+		RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+		if ( IsUnwantedVideoMode(vm, w, h, d) )
+			++GcurSelVM;
+		else
+			modeFound = TRUE;
+	}
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+StoreChosenVideoMode(const RwVideoMode &vm)
+{
+	if (FrontEndMenuManager.m_nPrefsWindowed)
+		GcurSelVM = bestWndMode;
+
+	// Now GcurSelVM is 0 but vm has sizes(and fullscreen flag) of the video mode we want, that's why we changed the rwVIDEOMODEEXCLUSIVE conditions below
+	FrontEndMenuManager.m_nPrefsWidth = vm.width;
+	FrontEndMenuManager.m_nPrefsHeight = vm.height;
+	FrontEndMenuManager.m_nPrefsDepth = vm.depth;
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static bool
+IsScreenSizeUnset(void)
+{
+	return FrontEndMenuManager.m_nPrefsWidth == 0 ||
+	       FrontEndMenuManager.m_nPrefsHeight == 0 ||
+	       FrontEndMenuManager.m_nPrefsDepth == 0;
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+UseScreenOfDesktopIfUnset(void)
+{
+	if(IsScreenSizeUnset()){
+		// Defaults if nothing specified
+		const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+		FrontEndMenuManager.m_nPrefsWidth = mode->width;
+		FrontEndMenuManager.m_nPrefsHeight = mode->height;
+		FrontEndMenuManager.m_nPrefsDepth = 32;
+		FrontEndMenuManager.m_nPrefsWindowed = 0;
+	}
+}
+#endif
+
+#ifndef IMPROVED_VIDEOMODE
+static bool
+IsDisplayModeChosen(void)
+{
+	return _psGetVideoModeList()[FrontEndMenuManager.m_nDisplayVideoMode] && FrontEndMenuManager.m_nDisplayVideoMode;
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
+static void
+UseBestFullScreenMode(RwInt32 bestFsMode)
+{
+	GcurSelVM = bestFsMode;
+
+	FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+
+	FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
 	RwVideoMode			vm;
-	RwInt32				subSysNum;
 	RwInt32				AutoRenderer = 0;
 	
 
@@ -802,21 +917,7 @@ psSelectDevice()
 			 return FALSE;
 		}
 		
-		/* Just to be sure ... */
-		GnumSubSystems = (GnumSubSystems > MAX_SUBSYSTEMS) ? MAX_SUBSYSTEMS : GnumSubSystems;
-		
-		/* Get the names of all the sub systems */
-		for (subSysNum = 0; subSysNum < GnumSubSystems; subSysNum++)
-		{
-			RwEngineGetSubSystemInfo(&GsubSysInfo[subSysNum], subSysNum);
-		}
-		
-		/* Get the default selection */
-		GcurSel = RwEngineGetCurrentSubSystem();
-#ifdef IMPROVED_VIDEOMODE
-		if(FrontEndMenuManager.m_nPrefsSubsystem < GnumSubSystems)
-			GcurSel = FrontEndMenuManager.m_nPrefsSubsystem;
-#endif
+		ChooseSubSystem();
 	}
 	
 	/* Set the driver to use the correct sub system */
@@ -832,35 +933,14 @@ psSelectDevice()
 #ifndef IMPROVED_VIDEOMODE
 	if ( !useDefault )
 	{
-		if ( _psGetVideoModeList()[FrontEndMenuManager.m_nDisplayVideoMode] && FrontEndMenuManager.m_nDisplayVideoMode )
+		if ( IsDisplayModeChosen() )
 		{
 			FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
 			GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
 		}
 		else
 		{
-#ifdef DEFAULT_NATIVE_RESOLUTION
-			// get the native video mode
-			HDC hDevice = GetDC(NULL);
-			int w = GetDeviceCaps(hDevice, HORZRES);
-			int h = GetDeviceCaps(hDevice, VERTRES);
-			int d = GetDeviceCaps(hDevice, BITSPIXEL);
-#else
-			const int w = 640;
-			const int h = 480;
-			const int d = 16;
-#endif
-			while ( !modeFound && GcurSelVM < RwEngineGetNumVideoModes() )
-			{
-				RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-				if ( defaultFullscreenRes	&& vm.width	 != w 
-											|| vm.height != h
-											|| vm.depth	 != d
-											|| !(vm.flags & rwVIDEOMODEEXCLUSIVE) )
-					++GcurSelVM;
-				else
-					modeFound = TRUE;
-			}
+			FindDefaultVideoMode(vm, modeFound);
 			
 			if ( !modeFound )
 			{
@@ -876,63 +956,24 @@ psSelectDevice()
 #else
 	if ( !useDefault )
 	{
-		if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
-		   FrontEndMenuManager.m_nPrefsHeight == 0 ||
-		   FrontEndMenuManager.m_nPrefsDepth == 0){
-			// Defaults if nothing specified
-			const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
-			FrontEndMenuManager.m_nPrefsWidth = mode->width;
-			FrontEndMenuManager.m_nPrefsHeight = mode->height;
-			FrontEndMenuManager.m_nPrefsDepth = 32;
-			FrontEndMenuManager.m_nPrefsWindowed = 0;
-		}
+		UseScreenOfDesktopIfUnset();
 
 		// Find the videomode that best fits what we got from the settings file
 		RwInt32 bestFsMode = -1;
-		RwInt32 bestWidth = -1;
-		RwInt32 bestHeight = -1;
-		RwInt32 bestDepth = -1;
-		for(GcurSelVM = 0; GcurSelVM < RwEngineGetNumVideoModes(); GcurSelVM++){
-			RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-
-			if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)){
-				bestWndMode = GcurSelVM;
-			} else {
-				// try the largest one that isn't larger than what we wanted
-				if(vm.width >= bestWidth && vm.width <= FrontEndMenuManager.m_nPrefsWidth &&
-				   vm.height >= bestHeight && vm.height <= FrontEndMenuManager.m_nPrefsHeight &&
-				   vm.depth >= bestDepth && vm.depth <= FrontEndMenuManager.m_nPrefsDepth){
-					bestWidth = vm.width;
-					bestHeight = vm.height;
-					bestDepth = vm.depth;
-					bestFsMode = GcurSelVM;
-				}
-			}
-		}
+		FindBestFullScreenMode(vm, bestFsMode);
 
 		if(bestFsMode < 0){
 			printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
 			return FALSE;
 		}
-		GcurSelVM = bestFsMode;
-
-		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-
-		FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
+		UseBestFullScreenMode(bestFsMode);
 	}
 #endif
 
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
 #ifdef IMPROVED_VIDEOMODE
-	if (FrontEndMenuManager.m_nPrefsWindowed)
-		GcurSelVM = bestWndMode;
-
-	// Now GcurSelVM is 0 but vm has sizes(and fullscreen flag) of the video mode we want, that's why we changed the rwVIDEOMODEEXCLUSIVE conditions below
-	FrontEndMenuManager.m_nPrefsWidth = vm.width;
-	FrontEndMenuManager.m_nPrefsHeight = vm.height;
-	FrontEndMenuManager.m_nPrefsDepth = vm.depth;
+	StoreChosenVideoMode(vm);
 #endif
 
 #ifndef PS2_MENU
@@ -1145,19 +1186,12 @@ EndArgument(RwChar *str, RwInt32 i)
 	}
 }
 
-static RwChar **
-CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+static void
+CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 {
-	RwInt32 numArgs = 0;
 	RwBool inArg, inString;
-	RwInt32 i, len;
-	RwChar *res, *str, **aptr;
+	RwInt32 i;
 
-	len = strlen(cmdLine);
-
-	/* 
-	 * Count the number of arguments...
-	 */
 	inString = FALSE;
 	inArg = FALSE;
 
@@ -1182,19 +1216,14 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inArg = TRUE;
 		}
 	}
+}
 
-	/* 
-	 * Allocate memory for result...
-	 */
-	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
-	str = res + sizeof(RwChar *) * numArgs;
-	aptr = (RwChar **)res;
+static void
+StoreArguments(const RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
+{
+	RwBool inArg, inString;
+	RwInt32 i;
 
-	strcpy(str, cmdLine);
-
-	/*
-	 * Walk through cmdLine again this time setting pointer to each arg...
-	 */
 	inArg = FALSE;
 	inString = FALSE;
 
@@ -1221,155 +1250,39 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			*aptr++ = &str[i];
 		}
 	}
+}
+
+static RwChar **
+CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+{
+	RwInt32 numArgs = 0;
+	RwInt32 len;
+	RwChar *res, *str, **aptr;
+
+	len = strlen(cmdLine);
+
+	/* 
+	 * Count the number of arguments...
+	 */
+	CountArguments(cmdLine, len, numArgs);
+
+	/* 
+	 * Allocate memory for result...
+	 */
+	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
+	str = res + sizeof(RwChar *) * numArgs;
+	aptr = (RwChar **)res;
+
+	strcpy(str, cmdLine);
+
+	/*
+	 * Walk through cmdLine again this time setting pointer to each arg...
+	 */
+	StoreArguments(cmdLine, len, str, aptr);
 
 	*argCount = numArgs;
 
 	return (RwChar **)res;
-}
-
-/*
- *****************************************************************************
- */
-static void
-SetPreferredLanguage(int32 lang)
-{
-	switch ( lang )
-	{
-		case LANG_GERMAN:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_GERMAN;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_SPANISH;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_FRENCH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_ITALIAN;
-			break;
-		}
-		default:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_AMERICAN;
-			break;
-		}
-	}
-}
-
-void InitialiseLanguage()
-{
-#ifndef _WIN32
-	// Mandatory for Linux(Unix? Posix?) to set lang. to environment lang.
-	setlocale(LC_ALL, "");	
-
-	char *systemLang, *keyboardLang;
-
-	systemLang = setlocale (LC_ALL, NULL);
-	keyboardLang = setlocale (LC_CTYPE, NULL);
-	
-	short primUserLCID, primSystemLCID;
-	primUserLCID = primSystemLCID = !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
-					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
-					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
-					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
-					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
-					LANG_OTHER;
-
-	short primLayout = !strncmp(keyboardLang, "fr_",3) ? LANG_FRENCH : (!strncmp(keyboardLang, "de_",3) ? LANG_GERMAN : LANG_ENGLISH);
-
-	short subUserLCID, subSystemLCID;
-	subUserLCID = subSystemLCID = !strncmp(systemLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
-	short subLayout = !strncmp(keyboardLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
-
-#else
-	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
-	WORD primSystemLCID = PRIMARYLANGID(GetUserDefaultLCID());
-	WORD primLayout		= PRIMARYLANGID((DWORD)GetKeyboardLayout(0));
-	
-	WORD subUserLCID	= SUBLANGID(GetSystemDefaultLCID());
-	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
-	WORD subLayout		= SUBLANGID((DWORD)GetKeyboardLayout(0));
-#endif
-	if (   primUserLCID	  == LANG_GERMAN
-		|| primSystemLCID == LANG_GERMAN
-		|| primLayout	  == LANG_GERMAN )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::germanGame = true;
-	}
-	
-	if (   primUserLCID	  == LANG_FRENCH
-		|| primSystemLCID == LANG_FRENCH
-		|| primLayout	  == LANG_FRENCH )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::frenchGame = true;
-	}
-	
-	if (   subUserLCID	 == SUBLANG_ENGLISH_AUS
-		|| subSystemLCID == SUBLANG_ENGLISH_AUS
-		|| subLayout	 == SUBLANG_ENGLISH_AUS )
-		CGame::noProstitutes = true;
-
-#ifdef NASTY_GAME
-	CGame::nastyGame = true;
-	CMenuManager::m_PrefsAllowNastyGame = true;
-	CGame::noProstitutes = false;
-#endif
-	
-	int32 lang;
-	
-	switch ( primSystemLCID )
-	{
-		case LANG_GERMAN:
-		{
-			lang = LANG_GERMAN;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			lang = LANG_FRENCH;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			lang = LANG_SPANISH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			lang = LANG_ITALIAN;
-			break;
-		}
-		default:
-		{
-			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
-			break;
-		}
-	}
-	
-	CMenuManager::OS_Language = primUserLCID;
-
-	SetPreferredLanguage(lang);
-
-#ifndef _WIN32
-	// TODO this is needed for strcasecmp to work correctly across all languages, but can these cause other problems??
-	setlocale(LC_CTYPE, "C");
-	setlocale(LC_COLLATE, "C");
-	setlocale(LC_NUMERIC, "C");
-#endif
-
-	TheText.Unload();
-	TheText.Load();
 }
 
 /*
@@ -1410,6 +1323,12 @@ void dummyHandler(int sig){
 #endif
 #endif
 
+static bool
+HasWindowSize(int width, int height)
+{
+	return RwInitialised && height > 0 && width > 0;
+}
+
 void resizeCB(GLFWwindow* window, int width, int height) {
 	/*
 	* Handle event to ensure window contents are displayed during re-size
@@ -1423,7 +1342,7 @@ void resizeCB(GLFWwindow* window, int width, int height) {
 		RsEventHandler(rsIDLE, (void *)TRUE);
 	}
 
-	if (RwInitialised && height > 0 && width > 0) {
+	if (HasWindowSize(width, height)) {
 		RwRect r;
 
 		// TODO fix artifacts of resizing with mouse
@@ -1504,13 +1423,8 @@ MapCharacterKeys(void)
 }
 
 static void
-initkeymap(void)
+MapControlAndFunctionKeys(void)
 {
-	int i;
-	for (i = 0; i < GLFW_KEY_LAST + 1; i++)
-		keymap[i] = rsNULL;
-
-	MapCharacterKeys();
 	keymap[GLFW_KEY_ESCAPE] = rsESC;
 	keymap[GLFW_KEY_ENTER] = rsENTER;
 	keymap[GLFW_KEY_TAB] = rsTAB;
@@ -1556,6 +1470,11 @@ initkeymap(void)
 	keymap[GLFW_KEY_F23] = rsNULL;
 	keymap[GLFW_KEY_F24] = rsNULL;
 	keymap[GLFW_KEY_F25] = rsNULL;
+}
+
+static void
+MapKeypadAndShiftKeys(void)
+{
 	keymap[GLFW_KEY_KP_0] = rsPADINS;
 	keymap[GLFW_KEY_KP_1] = rsPADEND;
 	keymap[GLFW_KEY_KP_2] = rsPADDOWN;
@@ -1584,10 +1503,28 @@ initkeymap(void)
 	keymap[GLFW_KEY_MENU] = rsNULL;
 }
 
+static void
+initkeymap(void)
+{
+	int i;
+	for (i = 0; i < GLFW_KEY_LAST + 1; i++)
+		keymap[i] = rsNULL;
+
+	MapCharacterKeys();
+	MapControlAndFunctionKeys();
+	MapKeypadAndShiftKeys();
+}
+
+static bool
+IsKnownKeyChange(int key, int action)
+{
+	return key >= 0 && key <= GLFW_KEY_LAST && action != GLFW_REPEAT;
+}
+
 void
 keypressCB(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
-	if (key >= 0 && key <= GLFW_KEY_LAST && action != GLFW_REPEAT) {
+	if (IsKnownKeyChange(key, action)) {
 		RsKeyCodes ks = (RsKeyCodes)keymap[key];
 
 		if (key == GLFW_KEY_LEFT_SHIFT)
@@ -1609,14 +1546,8 @@ uint32 keyCodeToKeymapIndex[256]; // cache for physical keys
 
 #define KEY_MAP_OFFSET (0xff00 - 256)
 static void
-initkeymap(void)
+MapAsciiKeys(void)
 {
-	Display *display = glfwGetX11Display();
-	int i;
-
-	for (i = 0; i < ARRAY_SIZE(keymap); i++)
-		keymap[i] = rsNULL;
-
 	// You can add new ASCII mappings to here freely (but beware that if right hand side of assignment isn't supported on CFont, it'll be blank/won't work on binding screen)
 	// Right hand side of assigments should always be uppercase counterpart of character
 	keymap[XK_space] = ' ';
@@ -1675,29 +1606,53 @@ initkeymap(void)
 	keymap[XK_x] = 'X';
 	keymap[XK_y] = 'Y';
 	keymap[XK_z] = 'Z';
+}
 
-	// Some of regional but ASCII characters that GTA supports
-	keymap[XK_agrave] = 0x00c0;
-	keymap[XK_aacute] = 0x00c1;
-	keymap[XK_acircumflex] = 0x00c2;
-	keymap[XK_adiaeresis] = 0x00c4;
+static void
+MapX11KeypadAndShiftKeys(void)
+{
+	keymap[XK_KP_0 - KEY_MAP_OFFSET] = rsPADINS;
+	keymap[XK_KP_1 - KEY_MAP_OFFSET] = rsPADEND;
+	keymap[XK_KP_2 - KEY_MAP_OFFSET] = rsPADDOWN;
+	keymap[XK_KP_3 - KEY_MAP_OFFSET] = rsPADPGDN;
+	keymap[XK_KP_4 - KEY_MAP_OFFSET] = rsPADLEFT;
+	keymap[XK_KP_5 - KEY_MAP_OFFSET] = rsPAD5;
+	keymap[XK_KP_6 - KEY_MAP_OFFSET] = rsPADRIGHT;
+	keymap[XK_KP_7 - KEY_MAP_OFFSET] = rsPADHOME;
+	keymap[XK_KP_8 - KEY_MAP_OFFSET] = rsPADUP;
+	keymap[XK_KP_9 - KEY_MAP_OFFSET] = rsPADPGUP;
+	keymap[XK_KP_Insert - KEY_MAP_OFFSET] = rsPADINS;
+	keymap[XK_KP_End - KEY_MAP_OFFSET] = rsPADEND;
+	keymap[XK_KP_Down - KEY_MAP_OFFSET] = rsPADDOWN;
+	keymap[XK_KP_Page_Down - KEY_MAP_OFFSET] = rsPADPGDN;
+	keymap[XK_KP_Left - KEY_MAP_OFFSET] = rsPADLEFT;
+	keymap[XK_KP_Begin - KEY_MAP_OFFSET] = rsPAD5;
+	keymap[XK_KP_Right - KEY_MAP_OFFSET] = rsPADRIGHT;
+	keymap[XK_KP_Home - KEY_MAP_OFFSET] = rsPADHOME;
+	keymap[XK_KP_Up - KEY_MAP_OFFSET] = rsPADUP;
+	keymap[XK_KP_Page_Up - KEY_MAP_OFFSET] = rsPADPGUP;
 
-	keymap[XK_ae] = 0x00c6;
+	keymap[XK_KP_Decimal - KEY_MAP_OFFSET] = rsPADDEL;
+	keymap[XK_KP_Divide - KEY_MAP_OFFSET] = rsDIVIDE;
+	keymap[XK_KP_Multiply - KEY_MAP_OFFSET] = rsTIMES;
+	keymap[XK_KP_Subtract - KEY_MAP_OFFSET] = rsMINUS;
+	keymap[XK_KP_Add - KEY_MAP_OFFSET] = rsPLUS;
+	keymap[XK_KP_Enter - KEY_MAP_OFFSET] = rsPADENTER;
+	keymap[XK_KP_Equal - KEY_MAP_OFFSET] = rsNULL;
+	keymap[XK_Shift_L - KEY_MAP_OFFSET] = rsLSHIFT;
+	keymap[XK_Control_L - KEY_MAP_OFFSET] = rsLCTRL;
+	keymap[XK_Alt_L - KEY_MAP_OFFSET] = rsLALT;
+	keymap[XK_Super_L - KEY_MAP_OFFSET] = rsLWIN;
+	keymap[XK_Shift_R - KEY_MAP_OFFSET] = rsRSHIFT;
+	keymap[XK_Control_R - KEY_MAP_OFFSET] = rsRCTRL;
+	keymap[XK_Alt_R - KEY_MAP_OFFSET] = rsRALT;
+	keymap[XK_Super_R - KEY_MAP_OFFSET] = rsRWIN;
+	keymap[XK_Menu - KEY_MAP_OFFSET] = rsNULL;
+}
 
-	keymap[XK_egrave] = 0x00c8;
-	keymap[XK_eacute] = 0x00c9;
-	keymap[XK_ecircumflex] = 0x00ca;
-	keymap[XK_ediaeresis] = 0x00cb;
-
-	keymap[XK_igrave] = 0x00cc;
-	keymap[XK_iacute] = 0x00cd;
-	keymap[XK_icircumflex] = 0x00ce;
-	keymap[XK_idiaeresis] = 0x00cf;
-
-	keymap[XK_ccedilla] = 0x00c7;
-	keymap[XK_odiaeresis] = 0x00d6;
-	keymap[XK_udiaeresis] = 0x00dc;
-
+static void
+MapOtherKeys(void)
+{
 	// These are 0xff00 - 0xffff range of KeySym's, and subtracting KEY_MAP_OFFSET is needed
 	keymap[XK_Escape - KEY_MAP_OFFSET] = rsESC;
 	keymap[XK_Return - KEY_MAP_OFFSET] = rsENTER;
@@ -1744,43 +1699,74 @@ initkeymap(void)
 	keymap[XK_F24 - KEY_MAP_OFFSET] = rsNULL;
 	keymap[XK_F25 - KEY_MAP_OFFSET] = rsNULL;
 
-	keymap[XK_KP_0 - KEY_MAP_OFFSET] = rsPADINS;
-	keymap[XK_KP_1 - KEY_MAP_OFFSET] = rsPADEND;
-	keymap[XK_KP_2 - KEY_MAP_OFFSET] = rsPADDOWN;
-	keymap[XK_KP_3 - KEY_MAP_OFFSET] = rsPADPGDN;
-	keymap[XK_KP_4 - KEY_MAP_OFFSET] = rsPADLEFT;
-	keymap[XK_KP_5 - KEY_MAP_OFFSET] = rsPAD5;
-	keymap[XK_KP_6 - KEY_MAP_OFFSET] = rsPADRIGHT;
-	keymap[XK_KP_7 - KEY_MAP_OFFSET] = rsPADHOME;
-	keymap[XK_KP_8 - KEY_MAP_OFFSET] = rsPADUP;
-	keymap[XK_KP_9 - KEY_MAP_OFFSET] = rsPADPGUP;
-	keymap[XK_KP_Insert - KEY_MAP_OFFSET] = rsPADINS;
-	keymap[XK_KP_End - KEY_MAP_OFFSET] = rsPADEND;
-	keymap[XK_KP_Down - KEY_MAP_OFFSET] = rsPADDOWN;
-	keymap[XK_KP_Page_Down - KEY_MAP_OFFSET] = rsPADPGDN;
-	keymap[XK_KP_Left - KEY_MAP_OFFSET] = rsPADLEFT;
-	keymap[XK_KP_Begin - KEY_MAP_OFFSET] = rsPAD5;
-	keymap[XK_KP_Right - KEY_MAP_OFFSET] = rsPADRIGHT;
-	keymap[XK_KP_Home - KEY_MAP_OFFSET] = rsPADHOME;
-	keymap[XK_KP_Up - KEY_MAP_OFFSET] = rsPADUP;
-	keymap[XK_KP_Page_Up - KEY_MAP_OFFSET] = rsPADPGUP;
+	MapX11KeypadAndShiftKeys();
+}
 
-	keymap[XK_KP_Decimal - KEY_MAP_OFFSET] = rsPADDEL;
-	keymap[XK_KP_Divide - KEY_MAP_OFFSET] = rsDIVIDE;
-	keymap[XK_KP_Multiply - KEY_MAP_OFFSET] = rsTIMES;
-	keymap[XK_KP_Subtract - KEY_MAP_OFFSET] = rsMINUS;
-	keymap[XK_KP_Add - KEY_MAP_OFFSET] = rsPLUS;
-	keymap[XK_KP_Enter - KEY_MAP_OFFSET] = rsPADENTER;
-	keymap[XK_KP_Equal - KEY_MAP_OFFSET] = rsNULL;
-	keymap[XK_Shift_L - KEY_MAP_OFFSET] = rsLSHIFT;
-	keymap[XK_Control_L - KEY_MAP_OFFSET] = rsLCTRL;
-	keymap[XK_Alt_L - KEY_MAP_OFFSET] = rsLALT;
-	keymap[XK_Super_L - KEY_MAP_OFFSET] = rsLWIN;
-	keymap[XK_Shift_R - KEY_MAP_OFFSET] = rsRSHIFT;
-	keymap[XK_Control_R - KEY_MAP_OFFSET] = rsRCTRL;
-	keymap[XK_Alt_R - KEY_MAP_OFFSET] = rsRALT;
-	keymap[XK_Super_R - KEY_MAP_OFFSET] = rsRWIN;
-	keymap[XK_Menu - KEY_MAP_OFFSET] = rsNULL;
+static bool
+IsFunctionKeySymbol(KeySym ks)
+{
+	return ks >= 0xff00 && ks < 0xffff;
+}
+
+static void
+StoreKeySymbol(int i, const KeySym *keymap, int keysyms_per_keycode)
+{
+	int  j, lastKeysym;
+
+	lastKeysym = keysyms_per_keycode - 1;
+	while ((lastKeysym >= 0) && (keymap[lastKeysym] == NoSymbol))
+		lastKeysym--;
+
+	for (j = 0; j <= lastKeysym; j++) {
+		KeySym ks = keymap[j];
+
+		if (ks == NoSymbol)
+			continue;
+
+		if (ks < 256) {
+			keyCodeToKeymapIndex[i] = ks;
+			break;
+		} else if (IsFunctionKeySymbol(ks)) {
+			keyCodeToKeymapIndex[i] = ks - KEY_MAP_OFFSET;
+			break;
+		}
+	}
+}
+
+static void
+initkeymap(void)
+{
+	Display *display = glfwGetX11Display();
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(keymap); i++)
+		keymap[i] = rsNULL;
+
+	MapAsciiKeys();
+
+	// Some of regional but ASCII characters that GTA supports
+	keymap[XK_agrave] = 0x00c0;
+	keymap[XK_aacute] = 0x00c1;
+	keymap[XK_acircumflex] = 0x00c2;
+	keymap[XK_adiaeresis] = 0x00c4;
+
+	keymap[XK_ae] = 0x00c6;
+
+	keymap[XK_egrave] = 0x00c8;
+	keymap[XK_eacute] = 0x00c9;
+	keymap[XK_ecircumflex] = 0x00ca;
+	keymap[XK_ediaeresis] = 0x00cb;
+
+	keymap[XK_igrave] = 0x00cc;
+	keymap[XK_iacute] = 0x00cd;
+	keymap[XK_icircumflex] = 0x00ce;
+	keymap[XK_idiaeresis] = 0x00cf;
+
+	keymap[XK_ccedilla] = 0x00c7;
+	keymap[XK_odiaeresis] = 0x00d6;
+	keymap[XK_udiaeresis] = 0x00dc;
+
+	MapOtherKeys();
 
 	// Cache the key codes' key symbol equivelants, otherwise we will have to do it on each frame
 	// KeyCode is always in [0,255], and represents a physical key
@@ -1795,26 +1781,7 @@ initkeymap(void)
 	origkeymap = XGetKeyboardMapping(display, min_keycode, (max_keycode - min_keycode + 1), &keysyms_per_keycode);
 	keymap = origkeymap;
 	for (int i = min_keycode; i <= max_keycode; i++) {
-		int  j, lastKeysym;
-
-		lastKeysym = keysyms_per_keycode - 1;
-		while ((lastKeysym >= 0) && (keymap[lastKeysym] == NoSymbol))
-			lastKeysym--;
-
-		for (j = 0; j <= lastKeysym; j++) {
-			KeySym ks = keymap[j];
-
-			if (ks == NoSymbol)
-				continue;
-
-			if (ks < 256) {
-				keyCodeToKeymapIndex[i] = ks;
-				break;
-			} else if (ks >= 0xff00 && ks < 0xffff) {
-				keyCodeToKeymapIndex[i] = ks - KEY_MAP_OFFSET;
-				break;
-			}
-		}
+		StoreKeySymbol(i, keymap, keysyms_per_keycode);
 		keymap += keysyms_per_keycode;
 	}
 	XFree(origkeymap);
@@ -1930,102 +1897,8 @@ ResizeCamera(void)
 	RsEventHandler(rsCAMERASIZE, &r);
 }
 
-static void
-LoadSettingsFiles(void)
-{
-	CFileMgr::SetDirMyDocuments();
-
-#ifdef LOAD_INI_SETTINGS
-	// At this point InitDefaultControlConfigJoyPad must have set all bindings to default and ms_padButtonsInited to number of detected buttons.
-	// We will load stored bindings below, but let's cache ms_padButtonsInited before LoadINIControllerSettings and LoadSettings clears it,
-	// so we can add new joy bindings **on top of** stored bindings.
-	int connectedPadButtons = ControlsManager.ms_padButtonsInited;
-#endif
-
-	int32 gta3set = CFileMgr::OpenFile("gta3.set", "r");
-
-	if ( gta3set )
-	{
-		ControlsManager.LoadSettings(gta3set);
-		CFileMgr::CloseFile(gta3set);
-	}
-
-	CFileMgr::SetDir("");
-
-#ifdef LOAD_INI_SETTINGS
-	LoadINIControllerSettings();
-	if (connectedPadButtons != 0)
-		ControlsManager.InitDefaultControlConfigJoyPad(connectedPadButtons); // add (connected-saved) amount of new button assignments on top of ours
-
-	// these have 2 purposes: creating .ini at the start, and adding newly introduced settings to old .ini at the start
-	SaveINISettings();
-	SaveINIControllerSettings();
-#endif
-}
-
-#ifdef PS2_MENU
-static void
-CheckMemoryCardAtStartUp(void)
-{
-	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
-	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
-		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
-	{
-		LoadingScreen(nil, nil, "loadsc0");
-		
-		TheText.Unload();
-		TheText.Load();
-		
-		CFont::Initialise();
-		
-		FrontEndMenuManager.DrawMemoryCardStartUpMenus();
-	}
-}
-#endif
-
-#ifndef MASTER
-static void
-StartModelViewer(void)
-{
-	// This is TheModelViewer in LCS, but not compiled on III Mobile.
-	LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
-	CAnimViewer::Initialise();
-	CTimer::Update();
 #ifndef PS2_MENU
-	FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-}
-#endif
-
-static void
-InitialiseGameOnce(void)
-{
-	//CoUninitialize();
-
-#ifdef PS2_MENU
-	extern char version_name[64];
-	if ( CGame::frenchGame || CGame::germanGame )
-		LoadingScreen(NULL, version_name, "loadsc24");
-	else
-		LoadingScreen(NULL, version_name, "loadsc0");
-
-	printf("Into TheGame!!!\n");
-#else				
-	LoadingScreen(nil, nil, "loadsc0");
-#endif
-	if ( !CGame::InitialiseOnceAfterRW() )
-		RsGlobal.quit = TRUE;
-
-#ifdef PS2_MENU
-	gGameState = GS_INIT_PLAYING_GAME;
-#else
-	gGameState = GS_INIT_FRONTEND;
-	TRACE("gGameState = GS_INIT_FRONTEND;");
-#endif
-}
-
-#ifndef PS2_MENU
-static void
+void
 RequestFrontend(void)
 {
 	LoadingScreen(nil, nil, "loadsc0");
@@ -2047,7 +1920,7 @@ RequestFrontend(void)
 #endif
 
 #ifndef PS2_MENU
-static void
+void
 ProcessFrontend(void)
 {
 	if(!WindowIconified)
@@ -2077,41 +1950,7 @@ ProcessFrontend(void)
 }
 #endif
 
-static void
-StartPlayingGame(void)
-{
-#ifdef PS2_MENU
-	CGame::Initialise("DATA\\GTA3.DAT");
-
-	//LoadingScreen("Starting Game", NULL, GetRandomSplashScreen());
-						
-	if (   TheMemoryCard.CheckCardInserted(CARD_ONE) == CMemoryCard::NO_ERR_SUCCESS
-		&& TheMemoryCard.ChangeDirectory(CARD_ONE, TheMemoryCard.Cards[CARD_ONE].dir)
-		&& TheMemoryCard.FindMostRecentFileName(CARD_ONE, TheMemoryCard.MostRecentFile) == true
-		&& TheMemoryCard.CheckDataNotCorrupt(TheMemoryCard.MostRecentFile))
-	{
-		strcpy(TheMemoryCard.LoadFileName, TheMemoryCard.MostRecentFile);
-		TheMemoryCard.b_FoundRecentSavedGameWantToLoad = true;
-						
-		if (CMenuManager::m_PrefsLanguage != TheMemoryCard.GetLanguageToLoad())
-		{
-			CMenuManager::m_PrefsLanguage = TheMemoryCard.GetLanguageToLoad();
-			TheText.Unload();
-			TheText.Load();
-		}
-						
-		CGame::currLevel = (eLevelName)TheMemoryCard.GetLevelToLoad();
-	}
-#else
-	InitialiseGame();
-
-	FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-	gGameState = GS_PLAYING_GAME;
-	TRACE("gGameState = GS_PLAYING_GAME;");
-}
-
-static void
+void
 ProcessPlayingGame(void)
 {
 	float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
@@ -2120,122 +1959,6 @@ ProcessPlayingGame(void)
 		if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
 			RsEventHandler(rsIDLE, (void *)TRUE);
 	}
-}
-
-static void
-ProcessGameState(void)
-{
-					switch ( gGameState )
-					{
-						case GS_START_UP:
-						{
-#ifdef NO_MOVIES
-							gGameState = GS_INIT_ONCE;
-#else
-							gGameState = GS_INIT_LOGO_MPEG;
-#endif
-							TRACE("gGameState = GS_INIT_ONCE");
-							break;
-						}
-
-					    case GS_INIT_LOGO_MPEG:
-						{
-						    //if (!startupDeactivate)
-							//    PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-						    gGameState = GS_LOGO_MPEG;
-						    TRACE("gGameState = GS_LOGO_MPEG;");
-						    break;
-					    }
-
-					    case GS_LOGO_MPEG:
-						{
-	//					    CPad::UpdatePads();
-
-	//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
-							    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetEnterJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetAltJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetTabJustDown())
-	//						    ++gGameState;
-
-						    break;
-					    }
-
-					    case GS_INIT_INTRO_MPEG:
-						{
-	//#ifndef NO_MOVIES
-	//					    CloseClip();
-	//					    CoUninitialize();
-	//#endif
-	//
-	//					    if (CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN)
-	//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
-	//					    else
-	//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
-
-						    gGameState = GS_INTRO_MPEG;
-						    TRACE("gGameState = GS_INTRO_MPEG;");
-						    break;
-					    }
-
-					    case GS_INTRO_MPEG:
-						{
-	//					    CPad::UpdatePads();
-	//
-	//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
-							    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetEnterJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetAltJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetTabJustDown())
-	//						    ++gGameState;
-
-						    break;
-					    }
-
-						case GS_INIT_ONCE:
-						{
-							InitialiseGameOnce();
-							break;
-						}
-						
-#ifndef PS2_MENU
-						case GS_INIT_FRONTEND:
-						{
-							RequestFrontend();
-							break;
-						}
-						
-						case GS_FRONTEND:
-						{
-							ProcessFrontend();
-							break;
-						}
-#endif
-						
-						case GS_INIT_PLAYING_GAME:
-						{
-							StartPlayingGame();
-							break;
-						}
-						
-						case GS_PLAYING_GAME:
-						{
-							ProcessPlayingGame();
-							break;
-						}
-					}
 }
 
 static void
@@ -2249,43 +1972,231 @@ ReturnToForeground(void)
 	}
 }
 
-#ifndef PS2_MENU
+#ifdef _WIN32
 static void
-RestartOrShutDownGame(void)
+DisableStickyKeys(STICKYKEYS &SavedStickyKeys)
 {
-	if ( FrontEndMenuManager.m_bWantToLoad )
+	SavedStickyKeys.cbSize = sizeof(STICKYKEYS);
+	
+	SystemParametersInfo(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
+	
+	STICKYKEYS NewStickyKeys;
+	NewStickyKeys.cbSize = sizeof(STICKYKEYS);
+	NewStickyKeys.dwFlags = SKF_TWOKEYSOFF;
+	
+	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &NewStickyKeys, SPIF_SENDCHANGE);
+}
+#endif
+
+#ifdef _WIN32
+static void
+RestoreSystemSettings(STICKYKEYS &SavedStickyKeys)
+{
+	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
+	SetErrorMode(0);
+}
+#endif
+
+#if !defined(_WIN32) && !defined(__SWITCH__)
+static void
+HandleSignals(void)
+{
+	struct sigaction act;
+	act.sa_sigaction = terminateHandler;
+	act.sa_flags = SA_SIGINFO;
+	sigaction(SIGTERM, &act, NULL);
+#ifdef FLUSHABLE_STREAMING
+	struct sigaction sa;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_handler = dummyHandler;
+	sa.sa_flags = 0;
+	sigaction(SIGUSR1, &sa, NULL);
+#endif
+}
+#endif
+
+static void
+ProcessOrReturnToForeground(void)
+{
+	if ( ForegroundApp )
 	{
-		CGame::ShutDownForRestart();
-		CGame::InitialiseWhenRestarting();
-		DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-		FrontEndMenuManager.m_bWantToLoad = false;
+		ProcessGameState();
 	}
 	else
 	{
+		ReturnToForeground();
+		
+	}
+}
+
+static void
+ShutDownGameOrViewer(void)
+{
 #ifndef MASTER
-		if ( gbModelViewer )
-			CAnimViewer::Shutdown();
-		else
+	if ( gbModelViewer )
+		CAnimViewer::Shutdown();
+	else
 #endif
-		if ( gGameState == GS_PLAYING_GAME )
-			CGame::ShutDown();
-		
-		CTimer::Stop();
-		
-		if ( FrontEndMenuManager.m_bFirstTime == true )
-		{
-			gGameState = GS_INIT_FRONTEND;
-			TRACE("gGameState = GS_INIT_FRONTEND;");
-		}
-		else
-		{
-			gGameState = GS_INIT_PLAYING_GAME;
-			TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-		}
+	if ( gGameState == GS_PLAYING_GAME )
+		CGame::ShutDown();
+}
+
+static void
+SetOpenParams(void)
+{
+	openParams.width = RsGlobal.maximumWidth;
+	openParams.height = RsGlobal.maximumHeight;
+	openParams.windowtitle = RsGlobal.appName;
+	openParams.window = &PSGLOBAL(window);
+}
+
+#ifdef PS2_MENU
+static bool
+IsRestartWanted(void)
+{
+	return FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad;
+}
+#endif
+
+#ifndef PS2_MENU
+static bool
+IsGameRunning(void)
+{
+	return !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart && !glfwWindowShouldClose(PSGLOBAL(window));
+}
+#endif
+
+static void
+StopGameForRestart(void)
+{
+	CPad::ResetCheats();
+	CPad::StopPadsShaking();
+	
+	DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+	
+#ifdef PS2_MENU
+	CGame::ShutDownForRestart();
+#endif
+	
+	CTimer::Stop();
+}
+
+#ifdef PS2_MENU
+static void
+ShowSplashOfLoadedGame(void)
+{
+	if (TheMemoryCard.m_bWantToLoad)
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	
+	TheMemoryCard.m_bWantToLoad = false;
+	
+	CTimer::Update();
+}
+#endif
+
+static void
+CentreMouse(void)
+{
+	RwV2d pos;
+
+	/* 
+	* Set the initial mouse position...
+	*/
+	pos.x = RsGlobal.maximumWidth * 0.5f;
+	pos.y = RsGlobal.maximumHeight * 0.5f;
+
+	RsMouseSetPos(&pos);
+}
+
+#ifdef _WIN32
+#ifndef MASTER
+static void
+OpenConsoleIfAsked(CMDSTR cmdLine)
+{
+	if (strstr(cmdLine, "-console"))
+	{
+		AllocConsole();
+		freopen("CONIN$", "r", stdin);
+		freopen("CONOUT$", "w", stdout);
+		freopen("CONOUT$", "w", stderr);
 	}
 }
 #endif
+#endif
+
+static void
+RunOneFrame(void)
+{
+	glfwPollEvents();
+#ifdef GET_KEYBOARD_INPUT_FROM_X11
+	checkKeyPresses();
+#endif
+#ifndef MASTER
+	if (gbModelViewer) {
+		// This is TheModelViewerCore in LCS, but TheModelViewer on other state-machine III-VCs.
+		TheModelViewer();
+	} else
+#endif
+	ProcessOrReturnToForeground();
+}
+
+static void
+StartModelViewerIfAsked(void)
+{
+#ifndef MASTER
+	if (gbModelViewer) {
+		StartModelViewer();
+	}
+#endif
+}
+
+#ifdef PS2_MENU
+static void
+RestartFromMenu(void)
+{
+	if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+	{
+		FrontEndMenuManager.m_bWantToRestart = true;
+		TheMemoryCard.m_bWantToLoad = true;
+	}
+
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+#endif
+
+static void
+RestartAfterGame(void)
+{
+	RestartOrShutDownGame();
+	
+	FrontEndMenuManager.m_bFirstTime = false;
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+
+static void
+ShutDownApplication(void)
+{
+	ShutDownGameOrViewer();
+
+	DMAudio.Terminate();
+	
+	_psFreeVideoModeList();
+
+
+	/*
+	 * Tidy up the 3D (RenderWare) components of the application...
+	 */
+	RsEventHandler(rsRWTERMINATE, nil);
+
+	/*
+	 * Free the platform dependent data...
+	 */
+	RsEventHandler(rsTERMINATE, nil);
+}
 
 #ifdef _WIN32
 int PASCAL
@@ -2300,13 +2211,7 @@ WinMain(HINSTANCE instance,
 	SystemParametersInfo(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, nil, SPIF_SENDCHANGE);
 
 #ifndef MASTER
-	if (strstr(cmdLine, "-console"))
-	{
-		AllocConsole();
-		freopen("CONIN$", "r", stdin);
-		freopen("CONOUT$", "w", stdout);
-		freopen("CONOUT$", "w", stderr);
-	}
+	OpenConsoleIfAsked(cmdLine);
 #endif
 
 #else
@@ -2314,7 +2219,6 @@ int
 main(int argc, char *argv[])
 {
 #endif
-	RwV2d pos;
 	RwInt32 i;
 
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -2322,17 +2226,7 @@ main(int argc, char *argv[])
 #endif
 
 #if !defined(_WIN32) && !defined(__SWITCH__)
-	struct sigaction act;
-	act.sa_sigaction = terminateHandler;
-	act.sa_flags = SA_SIGINFO;
-	sigaction(SIGTERM, &act, NULL);
-#ifdef FLUSHABLE_STREAMING
-	struct sigaction sa;
-	sigemptyset(&sa.sa_mask);
-	sa.sa_handler = dummyHandler;
-	sa.sa_flags = 0;
-	sigaction(SIGUSR1, &sa, NULL);
-#endif
+	HandleSignals();
 #endif
 
 	/* 
@@ -2371,10 +2265,7 @@ main(int argc, char *argv[])
 	 * Parameters to be used in RwEngineOpen / rsRWINITIALISE event
 	 */
 
-	openParams.width = RsGlobal.maximumWidth;
-	openParams.height = RsGlobal.maximumHeight;
-	openParams.windowtitle = RsGlobal.appName;
-	openParams.window = &PSGLOBAL(window);
+	SetOpenParams();
 	
 	ControlsManager.MakeControllerActionsBlank();
 	ControlsManager.InitDefaultControlConfiguration();
@@ -2420,15 +2311,7 @@ main(int argc, char *argv[])
 	
 
 	STICKYKEYS SavedStickyKeys;
-	SavedStickyKeys.cbSize = sizeof(STICKYKEYS);
-	
-	SystemParametersInfo(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
-	
-	STICKYKEYS NewStickyKeys;
-	NewStickyKeys.cbSize = sizeof(STICKYKEYS);
-	NewStickyKeys.dwFlags = SKF_TWOKEYSOFF;
-	
-	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &NewStickyKeys, SPIF_SENDCHANGE);
+	DisableStickyKeys(SavedStickyKeys);
 #endif
 
 	{
@@ -2449,56 +2332,23 @@ main(int argc, char *argv[])
 	{
 		RwInitialised = TRUE;
 		
-		/* 
-		* Set the initial mouse position...
-		*/
-		pos.x = RsGlobal.maximumWidth * 0.5f;
-		pos.y = RsGlobal.maximumHeight * 0.5f;
-
-		RsMouseSetPos(&pos);
+		CentreMouse();
 		
 		/*
 		* Enter the message processing loop...
 		*/
 
-#ifndef MASTER
-		if (gbModelViewer) {
-			StartModelViewer();
-		}
-#endif
+		StartModelViewerIfAsked();
 
 #ifdef PS2_MENU
-		if (TheMemoryCard.m_bWantToLoad)
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+		ShowSplashOfLoadedGame();
 		
-		TheMemoryCard.m_bWantToLoad = false;
-		
-		CTimer::Update();
-		
-		while( !RsGlobal.quit && !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad) && !glfwWindowShouldClose(PSGLOBAL(window)) )
+		while( !RsGlobal.quit && !IsRestartWanted() && !glfwWindowShouldClose(PSGLOBAL(window)) )
 #else
-		while( !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart && !glfwWindowShouldClose(PSGLOBAL(window)))
+		while( IsGameRunning() )
 #endif
 		{
-			glfwPollEvents();
-#ifdef GET_KEYBOARD_INPUT_FROM_X11
-			checkKeyPresses();
-#endif
-#ifndef MASTER
-			if (gbModelViewer) {
-				// This is TheModelViewerCore in LCS, but TheModelViewer on other state-machine III-VCs.
-				TheModelViewer();
-			} else
-#endif
-			if ( ForegroundApp )
-			{
-				ProcessGameState();
-			}
-			else
-			{
-				ReturnToForeground();
-				
-			}
+			RunOneFrame();
 		}
 
 		
@@ -2509,36 +2359,19 @@ main(int argc, char *argv[])
 		
 		FrontEndMenuManager.UnloadTextures();
 #ifdef PS2_MENU	
-		if ( !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad))
+		if ( !IsRestartWanted())
 			break;
 #else
 		if ( !FrontEndMenuManager.m_bWantToRestart )
 			break;
 #endif
 		
-		CPad::ResetCheats();
-		CPad::StopPadsShaking();
-		
-		DMAudio.ChangeMusicMode(MUSICMODE_DISABLE);
+		StopGameForRestart();
 		
 #ifdef PS2_MENU
-		CGame::ShutDownForRestart();
-#endif
-		
-		CTimer::Stop();
-		
-#ifdef PS2_MENU
-		if (FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+		if (IsRestartWanted())
 		{
-			if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
-			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				TheMemoryCard.m_bWantToLoad = true;
-			}
-
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			FrontEndMenuManager.m_bWantToRestart = false;
+			RestartFromMenu();
 			
 			continue;
 		}
@@ -2548,36 +2381,12 @@ main(int argc, char *argv[])
 		
 		break;
 #else
-		RestartOrShutDownGame();
-		
-		FrontEndMenuManager.m_bFirstTime = false;
-		FrontEndMenuManager.m_bWantToRestart = false;
+		RestartAfterGame();
 #endif
 	}
 	
 
-#ifndef MASTER
-	if ( gbModelViewer )
-		CAnimViewer::Shutdown();
-	else
-#endif
-	if ( gGameState == GS_PLAYING_GAME )
-		CGame::ShutDown();
-
-	DMAudio.Terminate();
-	
-	_psFreeVideoModeList();
-
-
-	/*
-	 * Tidy up the 3D (RenderWare) components of the application...
-	 */
-	RsEventHandler(rsRWTERMINATE, nil);
-
-	/*
-	 * Free the platform dependent data...
-	 */
-	RsEventHandler(rsTERMINATE, nil);
+	ShutDownApplication();
 
 #ifdef _WIN32
 	/* 
@@ -2585,10 +2394,7 @@ main(int argc, char *argv[])
 	 */
 	free(argv);
 	
-	SystemParametersInfo(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &SavedStickyKeys, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETPOWEROFFACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-	SystemParametersInfo(SPI_SETLOWPOWERACTIVE, TRUE, nil, SPIF_SENDCHANGE);
-	SetErrorMode(0);
+	RestoreSystemSettings(SavedStickyKeys);
 #endif
 
 	return 0;
@@ -2631,16 +2437,36 @@ MapTriggers(const GLFWgamepadstate &gamepadState)
 		ControlsManager.m_NewState.mappedButtons[16] = rt > -0.8f;
 }
 
-void CapturePad(RwInt32 padID)
+static void
+ReadLeftStick(const GLFWgamepadstate &gamepadState, const float *axes, int numAxes)
 {
-	int8 glfwPad = -1;
+	leftStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_X] : numAxes >= 1 ? axes[0] : 0.0f;
+	leftStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] : numAxes >= 2 ? axes[1] : 0.0f;
+}
 
+static void
+ReadRightStick(const GLFWgamepadstate &gamepadState, const float *axes, int numAxes)
+{
+	rightStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_X] : numAxes >= 3 ? axes[2] : 0.0f;
+	rightStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y] : numAxes >= 4 ? axes[3] : 0.0f;
+}
+
+static void
+FindJoystickOfPad(RwInt32 padID, int8 &glfwPad)
+{
 	if( padID == 0 )
 		glfwPad = PSGLOBAL(joy1id);
 	else if( padID == 1)
 		glfwPad = PSGLOBAL(joy2id);
 	else
 		assert("invalid padID");
+}
+
+void CapturePad(RwInt32 padID)
+{
+	int8 glfwPad = -1;
+
+	FindJoystickOfPad(padID, glfwPad);
 	
 	if ( glfwPad == -1 )
 		return;
@@ -2681,11 +2507,9 @@ void CapturePad(RwInt32 padID)
 	// Gamepad axes are guaranteed to return 0.0f if that particular gamepad doesn't have that axis.
 	// And that's really good for sticks, because gamepads return 0.0 for them when sticks are in released state.
 	if ( glfwPad != -1 ) {
-		leftStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_X] : numAxes >= 1 ? axes[0] : 0.0f;
-		leftStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] : numAxes >= 2 ? axes[1] : 0.0f;
+		ReadLeftStick(gamepadState, axes, numAxes);
 
-		rightStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_X] : numAxes >= 3 ? axes[2] : 0.0f;
-		rightStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y] : numAxes >= 4 ? axes[3] : 0.0f;
+		ReadRightStick(gamepadState, axes, numAxes);
 	}
 	
 	{
