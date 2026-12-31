@@ -448,12 +448,18 @@ TurnAroundAtObject(CPed *ped)
 }
 
 static void
+FindNextWayRight(int &nextWalkAround)
+{
+	nextWalkAround += 2;
+	if (nextWalkAround > 6)
+		nextWalkAround = 0;
+}
+
+static void
 FindNextWayAround(CPed *ped, int &nextWalkAround)
 {
 	if (ped->m_walkAroundType % 2 == 0) {
-		nextWalkAround += 2;
-		if (nextWalkAround > 6)
-			nextWalkAround = 0;
+		FindNextWayRight(nextWalkAround);
 	} else {
 		nextWalkAround -= 2;
 		if (nextWalkAround < 0)
