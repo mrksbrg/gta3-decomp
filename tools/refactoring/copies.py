@@ -42,6 +42,40 @@ SET = r"(?:[-+*/%&|^]|<<|>>)?=(?!=)"
 READS = r"(?:Get|Is|Has|Magnitude|Heading|Contains|Compare)\w*"
 
 
+HALF = r"((?:(?![ \t]*#)[^\n]*\n)+?)"
+TWO_ENDS = re.compile(r"(?m)^[ \t]*#[ \t]*if[^\n]*\n%s[ \t]*#[ \t]*else[^\n]*\n%s[ \t]*#[ \t]*endif[^\n]*$" % (HALF, HALF))
+
+
+def one_end(text, but=None):
+    """A text without comments and strings, where every sign stays at its place. Where a call has its last arguments and its `);` in both halves of
+    an #if, the first `);` becomes a comma: then the brackets count right, and the call reads what stands in either half. Only if a half
+    does nothing but read, and never for a call of the functions `but`, whose arguments are looked at one by one. With `but`, the lines of that #if go, too:
+    `#ifdef X` and a `j,` below it would look like a declaration of j."""
+    for m in TWO_ENDS.finditer(text):
+        one, other = m.group(1).rstrip(), m.group(2).rstrip()
+        begin = max(text.rfind(c, 0, m.start()) for c in ";{}") + 1
+        front = text[begin:m.start()]
+        if front.count("(") - front.count(")") != 1 or "#" in front or any(re.search(r"\b%s\s*\(" % re.escape(n), front) for n in but or ()) or not front.rstrip().endswith((",", "(")):
+            continue
+        if not all(re.search(r"\)\s*;$", h) and not re.search(r"[;{}?\\]|\+\+|--|(?<![=!<>])=(?!=)|<<=|>>=", h[:-1]) and h.count(")") - h.count("(") == 1
+                   and lowest(h[:h.rindex(")")]) >= 0 for h in (one, other)):
+            continue
+        at = m.start(1) + one.rindex(")")
+        text = text[:at] + "," + re.sub(r"[^\n]", " ", text[at + 1:m.start(1) + len(one)]) + text[m.start(1) + len(one):]
+        if but is not None:
+            text = text[:m.start()] + re.sub(r"(?m)^[ \t]*#.*$", lambda d: " " * len(d.group(0)), text[m.start():m.end()]) + text[m.end():]
+    return text
+
+
+def lowest(text):
+    """How far the round brackets go below zero"""
+    depth = low = 0
+    for c in text:
+        depth += (c == "(") - (c == ")")
+        low = min(low, depth)
+    return low
+
+
 def closing(text, i):
     """The position after the bracket that closes the one at i."""
     pairs, depth = {"(": ")", "{": "}", "[": "]"}, 0
@@ -239,7 +273,7 @@ def lost(before, after):
         references(" " + cppscan.blank(g.text).split("{")[0], refs)
     out = []
     for g in changed:
-        text = cppscan.blank(g.text)
+        text = one_end(cppscan.blank(g.text), helpers)
         body = text.find("{")
         for m in re.finditer(r"\b(%s)\s*\(" % "|".join(map(re.escape, helpers)), text):
             h = helpers[m.group(1)]
@@ -261,7 +295,7 @@ def lost(before, after):
                     continue  # return Helper(v)
                 if not is_local(text, v) or any(reads(p, v) for p in paths_after(text, m, end)):
                     out.append(Lost(g.name, g.start + text.count("\n", 0, m.start()), h.name, name, v))
-            was = next((cppscan.blank(f.text) for f in fs if f.name == g.name), old)
+            was = next((one_end(cppscan.blank(f.text), helpers) for f in fs if f.name == g.name), old)
             for name in sorted(own_names(h)):
                 if re.search(use(name).pattern + r"\s*=(?!=)[^;]*$", text[begin:m.start()]):
                     continue  # v = Helper()
@@ -384,9 +418,11 @@ def old_value_read(path, name, setters=False):
                 continue
             open_.pop()
         text += c
-    if "(" in open_:
+    inner = open_.index("(") if "(" in open_ else len(open_)
+    if "{" in open_[inner:]:
         return True
-    text += ";" + "}" * len(open_)
+    # it may end behind a call in the head of an `if`: what follows in that head is a path of its own, see paths_after()
+    text += ")" * (len(open_) - inner) + ";" + "}" * inner
     try:
         tree = replayed.Parser("void F()\n{\n" + text + "\n;}", 1).body()
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):

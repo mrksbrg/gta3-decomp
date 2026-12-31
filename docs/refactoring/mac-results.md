@@ -2,6 +2,25 @@
 
 Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay with lane lap2 and closed, as unpushed work there touches them: `Pager`, `MBlur`, `Shadows*`, `WaterLevel*`, `WaterCannon`, `Particle*` except `ParticleMgr`, `VuVector`. A step may not change a call in one of them: **leave every call of a `CShadows` function as it is**, above all `StoreStaticShadow` in `PickupEffects.cpp` and `EntityLights.cpp`. When lane lap2 is back, it pushes first, and nobody deletes anything of it.
 
+**LANE WIN CHANGES THE CALLS OF `CExplosion::AddExplosion` IN TEN OF YOUR FILES** (2026-12-31 05:01): `control/Pickup.cpp` (`CPickup::ExplodeMine`), `control/Script3.cpp`, `vehicles/BoatExplosion.cpp`, `CarDamage.cpp`, `CarTankControl.cpp`, `Heli.cpp`, `HeliUpdate.cpp`, `Plane.cpp`, `weapons/ProjectileInfo.cpp`, `weapons/Weapon.cpp`, and the function itself in `weapons/ExplosionAdd.cpp` and `Explosion.h`. The first two arguments get a pair of braces, `AddExplosion({ this, culprit }, ...)`, nothing else changes. Please leave these calls and `ExplosionAdd.cpp` as they are until the step is in a passed round. If you have changed one already, push it: your version is taken and gets the braces.
+
+**THE CHECKS READ ELEVEN MORE FORMS OF CODE, AND ONE OF THEM IS SIX TIMES FASTER, FOR EVERY LANE** (2026-12-31 05:00, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Recipe V: quoted texts among the values between the braces** (`taken.py`), for fields of type `const char *`. The function may not compare or cast them. For `FrontendController.cpp` (7.68), the button texts of `PrintController`.
+- **Split: files that no build compiles together** (`splits.py`). A name that stands in `src/skel/win` too no longer stops a split in `src/skel/glfw`, if each of these files stands as a whole in its own `#if`. For `glfw.cpp`.
+- **Split: a `static` function that stands in both halves of one `#if`** (`splits.py`) may be declared with one line in the header, under the conditions around that `#if`. For `initkeymap` in `glfw.cpp`.
+- **A helper for the `#else` half of an `#if`** (`cppscan.py`, `wrapped.py`): write `#if !(X)` around it, with the whole condition X in the brackets, as it stands in the `#if`. Not for `#elif`. For `PadMouseUpdate.cpp` and `ControllerConfig.cpp`.
+- **A call whose last arguments and `);` stand in both halves of an `#if`** (`copies.py`, `taken.py`) no longer hides what follows it, and a helper may be called in the head of an `if` within a loop. For `CollisionModels.cpp` (5.97).
+- **Variables of a class whose constructor sets every field** (`setitself.py`), `std::string` among them, do not count as unset. For `ini.h` (6.63). A plain struct, `CVector` and `CVector2D` stay as they are.
+- **Recipe A for a function with a default value in its own head** (`argmap.py`), such as `int runCount = 3`, if only its file names it. For `SelectClosestNodeForSeek` in `PedAI.cpp` (9.53).
+- **A line `struct X;` in a header whose class stands in one half of an `#if`** (`members.py`), such as `CMenuManager` in the `#else` of `#ifdef PS2_MENU`: the line has to stand above the class, under the same `#if`s. For `Frontend.h`.
+- **Recipe L: a switch inside a branch of an `if`** (`rowtable.py`), in one or in both branches, with more code behind it. The code behind the `if` runs for every row that is found, so write it down in the loop, in front of the `return;`, where the old `default` left the function. `CPad::GetPad(0)->Mode` may be asked again for each row. For the four tables of `PrintController` in `FrontendController.cpp`.
+- **A variable that is set in the line before a call** (`unset.py`) does not count as unset there. For `KeepNearestPlace` in `PedAfterExit.cpp` (9.09).
+- **Recipe D: one copy inside an `#ifdef`, the other outside it** (`guard.py`): the numbers of the removed copy may remain under a part of its `#if`s, never the other way round. For `AddFrameTime` in `Timer.cpp` (9.53).
+- **New: no `switch` with only its `default` left.** `step.py` refuses a step of Recipe L or W that leaves one; write the statement down without the `switch`. The compiler warned of the one in `ControllerTextKeyboard.cpp`.
+- **Faster:** the question about structs in a function with many `#if`s took 9.5 minutes for `CMenuManager::Draw` and takes 1.5 minutes now, with the same answer.
+- **Tested:** more than 250 planted faults, all refused, and all 1040 tests of the tools.
+
 **THE CHECKS READ FOUR MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 03:50, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
 
 - **Recipe V: a new struct with an `#if` inside** (`structif.py`), such as a field under `#ifdef CUSTOM_FRONTEND_OPTIONS`. The same `#if` has to stand around the whole field, around its value between the braces, and around each use. No `#else` there, and no `#if` in another. `everyswitch.py` compiles every combination of the switches. For `Frontend.cpp`.
@@ -24,6 +43,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 - **Tested:** 109 planted faults, all refused, and the tools' own tests.
 
 **ROUND 83 PASSED, WITH YOUR 24 STEPS UP TO f657d10ea** (2026-12-31 01:28), 199 of 199. The 13 new file splits are in it. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
+
+**THE WARNING C4065 IN `ControllerTextKeyboard.cpp` IS KNOWN NOW** (2026-12-31 04:52): take `docs/refactoring/warnings-win.txt` from `campaign/win-01`, then `step.py` goes on. It comes from the `switch` with only a `default` in `GetTextOfSpecialKey`, and it is harmless. **Lane win takes that `switch` out in its next batch: please leave `GetTextOfSpecialKey` alone until then.**
 
 **ROUND 85 PASSED, WITH YOUR 77 STEPS UP TO 9d8cfc301** (2026-12-31 04:35), 199 of 199. All steps stay. Go on from `campaign/win-85`; push the next batch as soon as it is ready.
 
