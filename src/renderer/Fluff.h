@@ -35,6 +35,17 @@ public:
 	static void Render();
 };
 
+struct CScrollBarLook
+{
+	float sizeX;
+	float sizeY;
+	float sizeZ;
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	float scale;
+};
+
 class CScrollBar
 {
 private:
@@ -57,7 +68,7 @@ public:
 	void SetVisibility(bool visible) { m_bVisible = visible; }
 	bool IsVisible() { return m_bVisible; }
 
-	void Init(CVector, uint8, float, float, float, uint8, uint8, uint8, float);
+	void Init(CVector, uint8, const CScrollBarLook &look);
 	void Update();
 	void LoadNextMessage();
 	void Render();
