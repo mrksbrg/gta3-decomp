@@ -335,19 +335,6 @@ ChooseDisplayedOrDefaultMode(RwVideoMode &vm, RwBool &modeFound)
 }
 #endif
 
-static RwBool
-ChooseVideoMode(RwVideoMode &vm, RwBool &modeFound)
-{
-#ifndef IMPROVED_VIDEOMODE
-	if ( !useDefault && !ChooseDisplayedOrDefaultMode(vm, modeFound) )
-		return FALSE;
-#else
-	if ( !useDefault && !ChooseWantedVideoMode(vm) )
-		return FALSE;
-#endif
-	return TRUE;
-}
-
 RwBool
 psSelectDevice()
 {
@@ -378,8 +365,13 @@ psSelectDevice()
 	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
 #endif
 
-	if ( !ChooseVideoMode(vm, modeFound) )
+#ifndef IMPROVED_VIDEOMODE
+	if ( !useDefault && !ChooseDisplayedOrDefaultMode(vm, modeFound) )
 		return FALSE;
+#else
+	if ( !useDefault && !ChooseWantedVideoMode(vm) )
+		return FALSE;
+#endif
 
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
