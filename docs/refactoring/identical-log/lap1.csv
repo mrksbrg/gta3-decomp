@@ -2867,3 +2867,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,cSampleManager::InitialiseChannel,src/audio/sampman_milesChannels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesChannels.cpp: cSampleManager::InitialiseChannel differs
 2026-12-31,,E,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby is new; CPed::LookForInterestingNodes differs
 2026-12-31,,D,FindAttractorNearby,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby differs; FindAttractorOfBuildings is new
+2026-12-31,,E,FindAttractorNearby,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,

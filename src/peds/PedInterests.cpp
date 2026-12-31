@@ -441,11 +441,30 @@ FindAttractorOfBuildings(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&e
 }
 
 static void
-FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+FindAttractorInSector(CPed *ped, CSector *sector, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
 {
 	CBaseModelInfo *model;
 	CPtrNode *ptrNode;
 
+	for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode && !found; ptrNode = ptrNode->next) {
+		CVehicle *veh = (CVehicle*)ptrNode->item;
+		model = veh->GetModelInfo();
+		if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
+			found = true;
+	}
+	for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
+		CObject *obj = (CObject*)ptrNode->item;
+		model = CModelInfo::GetModelInfo(obj->GetModelIndex());
+		if (FindAttractorOfEntity(ped, obj, model, randVal, effect, objMat))
+			found = true;
+	}
+	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS], randVal, effect, objMat, found);
+	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], randVal, effect, objMat, found);
+}
+
+static void
+FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+{
 	int minX = GetFirstSector(CWorld::GetSectorIndexX(ped->GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
 	int minY = GetFirstSector(CWorld::GetSectorIndexY(ped->GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
 	int maxX = CWorld::GetSectorIndexX(ped->GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
@@ -458,20 +477,7 @@ FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objM
 		for (int curX = minX; curX <= maxX && !found; curX++) {
 			CSector *sector = CWorld::GetSector(curX, curY);
 
-			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode && !found; ptrNode = ptrNode->next) {
-				CVehicle *veh = (CVehicle*)ptrNode->item;
-				model = veh->GetModelInfo();
-				if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
-					found = true;
-			}
-			for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
-				CObject *obj = (CObject*)ptrNode->item;
-				model = CModelInfo::GetModelInfo(obj->GetModelIndex());
-				if (FindAttractorOfEntity(ped, obj, model, randVal, effect, objMat))
-					found = true;
-			}
-			FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS], randVal, effect, objMat, found);
-			FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], randVal, effect, objMat, found);
+			FindAttractorInSector(ped, sector, randVal, effect, objMat, found);
 		}
 	}
 }
