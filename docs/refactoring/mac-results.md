@@ -19,7 +19,7 @@ The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5Col
 - To read by eye: the third and the fifth, as their helpers return at several places. No game plays MP3s of its own, so all five go on the list of steps that nothing proves.
 - Only the last one raises the score, so keep them in one series.
 
-**ELEVEN MORE DRAFTS: `SampleManagerStart.cpp`, 7.86 TO 9.03** (2026-12-31 22:09), on `campaign/win-try-mp3`, on top of `campaign/win-101`. The checks accept all eleven, and the file compiles here.
+**ELEVEN MORE DRAFTS: `SampleManagerStart.cpp`, 7.86 TO 9.03** (2026-12-31 22:09), on `campaign/win-try-start` (not `win-try-mp3`, that name was taken; the branch is there now, sorry), on top of `campaign/win-101`. The checks accept all eleven, and the file compiles here.
 
 - `_ResolveLink`: E `c2851a4d6` and E `ba8b8ea6d`, both with `--trial left-out`: the half for Windows and the other half, each in an `#ifdef` of its own.
 - `_FindMP3s`: D `27a1a7a79`, E `0c3a3b30c`, E `873645387`, then four times G: `142605b5c`, `e6f09e7e8`, `42814856c`, `cab6b3ce6`. `pList` may be unset there; the rows for it are in `checked-variables.csv` with this commit, so take that file first. If you change a word in `_FindMP3s`, the rows no longer fit: tell me then.
