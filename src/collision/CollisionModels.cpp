@@ -354,6 +354,29 @@ struct TrianglesNearLine
 	int i;
 };
 
+// Reads the result of the vector unit for this triangle
+static void
+CheckLineResult(const TrianglesNearLine &triangles, const CColTriangle *lasttri)
+{
+	CVuVector point, normal;
+	float dist;
+	bool registeredCol;
+	if(GetVUresult(point, normal, dist)){
+		if(dist < triangles.linedists[triangles.i]){
+			triangles.linepoints[triangles.i].point = point;
+			triangles.linepoints[triangles.i].normal = normal;
+			triangles.linedists[triangles.i] = dist;
+			triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
+			registeredCol = true;
+		}else
+			registeredCol = false;
+	}else
+		registeredCol = false;
+
+	if(registeredCol)
+		triangles.aCollided[triangles.i] = true;
+}
+
 static void
 CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles)
 {
@@ -401,20 +424,7 @@ CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles
 		}
 
 		// check last result
-		if(GetVUresult(point, normal, dist)){
-			if(dist < triangles.linedists[triangles.i]){
-				triangles.linepoints[triangles.i].point = point;
-				triangles.linepoints[triangles.i].normal = normal;
-				triangles.linedists[triangles.i] = dist;
-				triangles.linepoints[triangles.i].Set(0, 0, lasttri->surface, 0);
-				registeredCol = true;
-			}else
-				registeredCol = false;
-		}else
-			registeredCol = false;
-
-		if(registeredCol)
-			triangles.aCollided[triangles.i] = true;
+		CheckLineResult(triangles, lasttri);
 	}
 }
 
