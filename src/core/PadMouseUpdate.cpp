@@ -56,6 +56,12 @@ FindMouseDirections(int32 &signX, int32 &signy)
 	}
 }
 
+static bool
+ReadMouseState(DIMOUSESTATE2 &state)
+{
+	return PSGLOBAL(mouse) != nil && SUCCEEDED(_InputGetMouseState(&state));
+}
+
 static void
 SetMouseWheel(CMouseControllerState &state, int32 wheel)
 {
@@ -99,7 +105,7 @@ void CPad::UpdateMouse()
 
 		DIMOUSESTATE2 state;
 
-		if ( PSGLOBAL(mouse) != nil && SUCCEEDED(_InputGetMouseState(&state)) )
+		if ( ReadMouseState(state) )
 		{
 			int32 signX = 1;
 			int32 signy = 1;
