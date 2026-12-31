@@ -123,6 +123,12 @@ ThrowBarpostPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 	}
 }
 
+static bool
+IsHitHardEnough(CObject *object, float amount, bool bBodyCastDamageEffect)
+{
+	return (amount * object->m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && object->m_nCollisionDamageEffect;
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -131,7 +137,7 @@ CObject::ObjectDamage(float amount)
 	static int8 nFrameGen = 0;
 	bool bBodyCastDamageEffect = false;
 	HurtBodyInPlaster(this, amount, bBodyCastDamageEffect);
-	if (!((amount * m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && m_nCollisionDamageEffect))
+	if (!IsHitHardEnough(this, amount, bBodyCastDamageEffect))
 		return;
 
 	const CVector& vecPos = GetMatrix().GetPosition();
