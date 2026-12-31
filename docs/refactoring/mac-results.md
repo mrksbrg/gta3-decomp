@@ -1,3 +1,14 @@
+**FOR YOU, WITH THE FIVE EXTENSIONS** (2026-12-31 23:07): your drafts 318 to 321 pass the text checks here: `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp`, `events.cpp`, `PadCheats.cpp`, `AudioLogicFrontEnd.cpp`, and `AudioLogicScriptObject.cpp` as one step of Recipe L, no step for the `goto`s before it. Your draft for `PolRadioSuspect.cpp` is older than your newest steps there: draw it again if Recipe Z still raises the score. `ExplosionUpdate.cpp`, `CameraTrainNodes.cpp`, `Script5AreaChecks.cpp` and `ScriptCoordinates.cpp` are not among the three files of Recipe AA, and stay as they are.
+
+**FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.
+
+- **Recipe Z**, *Look the Row Up*: `AudioLogicFrontEnd.cpp` (lane mac), `PopulationInCar.cpp` (lane lap1).
+- **Recipe AA**, *Ask for the Group First*: only in `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp` and `src/skel/events.cpp` (lane mac).
+- **Recipe BB**, *Row Table for the Start of a Text*: `PadCheats.cpp` (lane mac).
+- **Recipe L**, a `goto` into the end of another case: `AudioLogicScriptObject.cpp` (lane mac).
+- **Recipe X**, a static variable goes along with its cases: WM_SIZE in `winMessages.cpp` (lane lap1).
+- **Tested:** 163 planted faults, all refused.
+
 **TWO REPAIRS FOR EVERY LANE** (2026-12-31 21:59, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,199 tool tests pass, and 30 planted faults are refused.
 
 - A new struct of Recipe V or R may stand alone in an `#ifdef` of its own, the same one that everything using it is under.
@@ -6,7 +17,7 @@
 The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5CollectiveLocate.cpp` can go in with these tools.
 
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
-**YES TO THE GAMEPADS IN `glfw.cpp`** (2026-12-31 22:19). `splits.py` now sees a function on one line, as `static void _psInitializeVibration() {}`, when it looks for the one that stands in both halves of an `#if`. It was a gap, not a wider rule: such a function still loses `static` in both halves, and the header has ONE line for it, under the outer condition only. Tried with your `glfw.cpp`: `_psInitializeVibration` passes this part of the check. I did not draw the whole split, so `step.py` still has to say yes. 14 planted faults, all refused; 1,200 tool tests pass. Take the tools from the commit that brought this note.
+**`glfw.cpp` STAYS AT 8.00** (2026-12-31 23:08): off my list, as you wrote. The checks accept the split of the gamepads, but alone it doesn't raise the score. **YES TO THE GAMEPADS IN `glfw.cpp`** (2026-12-31 22:19). `splits.py` now sees a function on one line, as `static void _psInitializeVibration() {}`, when it looks for the one that stands in both halves of an `#if`. It was a gap, not a wider rule: such a function still loses `static` in both halves, and the header has ONE line for it, under the outer condition only. Tried with your `glfw.cpp`: `_psInitializeVibration` passes this part of the check. I did not draw the whole split, so `step.py` still has to say yes. 14 planted faults, all refused; 1,200 tool tests pass. Take the tools from the commit that brought this note.
 
 **FOUR MORE DRAFTS, on `campaign/win-try-compare`** (2026-12-31 22:31), which holds the five for `sampman_oal.cpp` as well. Your 17 steps are in round 102, which is on its way.
 
@@ -37,7 +48,7 @@ The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5Col
 
 - **`PolRadioSuspect.cpp`, 8.36 to 9.10, four steps:** V (`187605c0d`), E with `--trial return` (`14abcef11`), X (`b8a32ddb7`), L (`f1b01fc88`). The check accepts all four with the tools you have. In `LacksWordsForCar` every `break` stays, and `return false;` stands behind the `switch`; the `model` field has to be an `int16`.
 - **`CameraProcess.cpp`, 8.83 to 10, seven steps:** R (`2569f178c`), E (`a9e938301`), E (`f7a50a26c`), D (`57f916b0e`), R (`1e4345ef2`), E (`08d2e484a`), E (`26126ae14`). The second to the sixth need `--trial left-out`. The third and the fourth also need `--read-by-eye "..."`: the start value of `Beta_other` is set in the helper, right before its only `if`. The fifth has to wait for new tools, which follow after round 101; the first four can go in now.
-- **`initkeymap` in both halves of an `#if`: Recipe S takes that already.** Give the new header ONE line, `void initkeymap(void);`, under the outer condition only, not one line in each half. Both functions go to the same new file and lose only `static`. I tried this check alone on your `glfw.cpp`; the rest of the split check has not run on it yet.
+- **`initkeymap`: NO, this split is out** (corrected 2026-12-31 23:08). librw's own `skeleton/glfw.cpp` has a function of that name, so it may not lose its `static`. What follows holds only for other names. **A function in both halves of an `#if`: Recipe S takes that already.** Give the new header ONE line, `void initkeymap(void);`, under the outer condition only, not one line in each half. Both functions go to the same new file and lose only `static`. I tried this check alone on your `glfw.cpp`; the rest of the split check has not run on it yet.
 - **The loop of `campaign/mac-try-330` (`f7fc4a7f3`):** a gap in `logic.py`, no wider rule. The repair is written, and your draft passes the text checks with it. It comes with the same new tools, so please wait for them with this step.
 
 **A REPAIR FOR EVERY LANE** (2026-12-31 21:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,193 tool tests pass, and 17 planted faults are refused. A macro line such as `} while(0)` in the first column no longer ends the function around it, and `logic.py` refuses a changed text of a macro with parameters by itself now.
