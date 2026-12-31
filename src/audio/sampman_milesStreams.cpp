@@ -200,21 +200,6 @@ PlayIfOpened(uint8 nStream, uint32 position)
 	return FALSE;
 }
 
-static bool8
-ResumeMP3(char *filename, tMP3Entry *e, uint8 nStream, uint32 position)
-{
-	OpenMP3(filename, e, nStream);
-						
-	if ( mp3Stream[nStream] ) {
-		PlayStreamOnce(nStream, position);
-		
-		_bIsMp3Active = TRUE;
-
-		return TRUE;
-	}
-	return FALSE;
-}
-
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -244,8 +229,15 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					return PlayIfOpened(nStream, position);
 
 				} else {
-					if ( ResumeMP3(filename, e, nStream, position) )
+					OpenMP3(filename, e, nStream);
+										
+					if ( mp3Stream[nStream] ) {
+						PlayStreamOnce(nStream, position);
+						
+						_bIsMp3Active = TRUE;
+				
 						return TRUE;
+					}
 					// fall through, start playing from another song
 				}
 			} else {
