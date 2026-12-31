@@ -196,6 +196,22 @@ DrawCubeOfLight(const CBrightLight &light, const CarLightShape &shape, const Bri
 }
 
 static void
+DrawBigOrTallCarLight(const CBrightLight &light, const BrightLightColour &colour)
+{
+	switch(light.m_type){
+	case BRIGHTLIGHT_FRONT_BIG:
+	case BRIGHTLIGHT_REAR_BIG:
+		DrawCubeOfLight(light, { BigCarHeadLightsSide, BigCarHeadLightsUp, BigCarHeadLightsFront }, colour);
+	break;
+
+	case BRIGHTLIGHT_FRONT_TALL:
+	case BRIGHTLIGHT_REAR_TALL:
+		DrawCubeOfLight(light, { TallCarHeadLightsSide, TallCarHeadLightsUp, TallCarHeadLightsFront }, colour);
+		break;
+	}
+}
+
+static void
 DrawCarLight(const CBrightLight &light, const BrightLightColour &colour)
 {
 	switch(light.m_type){
@@ -209,14 +225,8 @@ DrawCarLight(const CBrightLight &light, const BrightLightColour &colour)
 		DrawCubeOfLight(light, { SmallCarHeadLightsSide, SmallCarHeadLightsUp, SmallCarHeadLightsFront }, colour);
 		break;
 
-	case BRIGHTLIGHT_FRONT_BIG:
-	case BRIGHTLIGHT_REAR_BIG:
-		DrawCubeOfLight(light, { BigCarHeadLightsSide, BigCarHeadLightsUp, BigCarHeadLightsFront }, colour);
-	break;
-
-	case BRIGHTLIGHT_FRONT_TALL:
-	case BRIGHTLIGHT_REAR_TALL:
-		DrawCubeOfLight(light, { TallCarHeadLightsSide, TallCarHeadLightsUp, TallCarHeadLightsFront }, colour);
+	default:
+		DrawBigOrTallCarLight(light, colour);
 		break;
 	}
 }
