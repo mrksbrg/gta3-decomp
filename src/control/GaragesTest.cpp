@@ -104,16 +104,22 @@ IsSphereOutsideMargin(CGarage *pGarage, CVector pos, float radius, float fMargin
 }
 
 static bool
-IsAnySphereOutsideMargin(CGarage *garage, CEntity *pEntity, float fMargin)
+IsAnySphereInMargin(CGarage *garage, CEntity *pEntity, float fMargin, bool (*testWithMargin)(CGarage*, CVector, float, float))
 {
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (IsSphereOutsideMargin(garage, pos, radius, fMargin))
+		if (testWithMargin(garage, pos, radius, fMargin))
 			return true;
 	}
 	return false;
+}
+
+static bool
+IsAnySphereOutsideMargin(CGarage *garage, CEntity *pEntity, float fMargin)
+{
+	return IsAnySphereInMargin(garage, pEntity, fMargin, IsSphereOutsideMargin);
 }
 
 bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
@@ -142,14 +148,7 @@ IsSphereWithinMargin2D(CGarage *pGarage, CVector pos, float radius, float fMargi
 static bool
 IsAnySphereWithinMargin2D(CGarage *garage, CEntity *pEntity, float fMargin)
 {
-	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereWithinMargin2D(garage, pos, radius, fMargin))
-			return true;
-	}
-	return false;
+	return IsAnySphereInMargin(garage, pEntity, fMargin, IsSphereWithinMargin2D);
 }
 
 bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
@@ -185,14 +184,7 @@ IsSphereWayOutside(CGarage *pGarage, CVector pos, float radius, float fMargin)
 
 bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, float fMargin)
 {
-	CColModel* pColModel = pEntity->GetColModel();
-	for (int i = 0; i < pColModel->numSpheres; i++) {
-		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
-		if (IsSphereWayOutside(this, pos, radius, fMargin))
-			return true;
-	}
-	return false;
+	return IsAnySphereInMargin(this, pEntity, fMargin, IsSphereWayOutside);
 }
 
 static bool
