@@ -614,3 +614,4 @@ mac-612,src/vehicles/CarLights.cpp,smell Bumpy Road Ahead,2026-12-31 07:02,e39b5
 mac-613,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 07:27,0854069f68,8.14,3,2026-12-31 07:28,8d3b8148ac,9.68,kept
 mac-614,src/skel/glfw/glfwGameStates.cpp,smell Overall Code Complexity,2026-12-31 07:29,d57a93390b,9.09,1,2026-12-31 07:29,0257135f5f,9.68,kept
 mac-615,src/skel/glfw/glfwVideoMode.cpp,smell Large Method,2026-12-31 07:29,34aebac546,9.28,0,2026-12-31 07:29,7d475dc399,9.28,undone
+mac-616,src/skel/glfw/glfwVideoMode.cpp,smell Large Method,2026-12-31 07:30,5d259398cd,9.28,,,,,open
