@@ -2834,3 +2834,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,FindWayAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: FindKindsAtCorners is new; FindObstacleAtCorner is gone; FindWayAroundObject is gone; CPed::SetDirectionToWalkAroundObject differs
 2026-12-31,,E,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby is new; CPed::LookForInterestingNodes differs
 2026-12-31,,P,IsWorthMugging,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,CommitCrime,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
