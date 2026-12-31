@@ -289,6 +289,25 @@ FindPedSlot(int32 i)
 	return slot;
 }
 
+static bool
+IsPedSampleMissing(uint32 nSfx, uintptr &addr)
+{
+	int32 i;
+	for ( i = 0; i < _TODOCONST(3); i++ )
+	{
+		int32 slot = FindPedSlot(i);
+		if ( nSfx == nPedSlotSfx[slot] )
+		{
+			addr = (nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE * slot);
+			break;
+		}
+	}
+
+	if (i == _TODOCONST(3))
+		return true;
+	return false;
+}
+
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -310,18 +329,7 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 	}
 	else
 	{
-		int32 i;
-		for ( i = 0; i < _TODOCONST(3); i++ )
-		{
-			int32 slot = FindPedSlot(i);
-			if ( nSfx == nPedSlotSfx[slot] )
-			{
-				addr = (nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE * slot);
-				break;
-			}
-		}
-
-		if (i == _TODOCONST(3))
+		if ( IsPedSampleMissing(nSfx, addr) )
 			return FALSE;
 	}
 	
