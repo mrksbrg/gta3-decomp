@@ -378,4 +378,4 @@ lap1-372,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 06:09,5
 lap1-373,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 06:11,be408888e6,7.68,2,2026-12-31 06:12,fba98057d4,8.24,kept,
 lap1-374,src/extras/ini.h,function mINI::INIWriter::getLazyOutput,2026-12-31 06:12,d3b84b5667,6.63,8,2026-12-31 06:20,70c92b4ff0,8.17,kept,
 lap1-375,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:20,9c09de0407,7.11,4,2026-12-31 06:28,eebe68833e,7.11,undone,9.9
-lap1-376,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:28,74ca7a0df2,7.11,,,,,open,
+lap1-376,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:28,74ca7a0df2,7.11,10,2026-12-31 06:48,2e94c2d089,8.35,kept,
