@@ -180,6 +180,14 @@ FindLanguageOfLocale(const char *locale)
 }
 #endif
 
+static bool
+IsLanguageUsed(short userLCID, short systemLCID, short layout, short language)
+{
+	return    userLCID   == language
+	       || systemLCID == language
+	       || layout     == language;
+}
+
 void InitialiseLanguage()
 {
 #ifndef _WIN32
@@ -209,18 +217,14 @@ void InitialiseLanguage()
 	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
 	WORD subLayout		= SUBLANGID((DWORD)GetKeyboardLayout(0));
 #endif
-	if (   primUserLCID	  == LANG_GERMAN
-		|| primSystemLCID == LANG_GERMAN
-		|| primLayout	  == LANG_GERMAN )
+	if ( IsLanguageUsed(primUserLCID, primSystemLCID, primLayout, LANG_GERMAN) )
 	{
 		CGame::nastyGame = false;
 		CMenuManager::m_PrefsAllowNastyGame = false;
 		CGame::germanGame = true;
 	}
 	
-	if (   primUserLCID	  == LANG_FRENCH
-		|| primSystemLCID == LANG_FRENCH
-		|| primLayout	  == LANG_FRENCH )
+	if ( IsLanguageUsed(primUserLCID, primSystemLCID, primLayout, LANG_FRENCH) )
 	{
 		CGame::nastyGame = false;
 		CMenuManager::m_PrefsAllowNastyGame = false;
