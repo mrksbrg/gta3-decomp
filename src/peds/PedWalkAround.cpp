@@ -561,10 +561,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #else
 	if (Abs(angleDiffBtwObjCenterAndForward) < objTopRightHeading) {
 		if (goingToEnterCar) {
-			if (goingToEnterCarAndItsVan) {
-				if (IsBackDoor(m_vehDoor))
-					return;
-			}
+			if (goingToEnterCarAndItsVan && IsBackDoor(m_vehDoor))
+				return;
 			HeadPastBackToDoor(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead);
 		} else {
 			if (m_walkAroundType != 1 && m_walkAroundType != 4
