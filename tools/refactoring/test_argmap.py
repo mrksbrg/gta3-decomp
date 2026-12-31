@@ -331,6 +331,53 @@ class Arguments(unittest.TestCase):
         local = lambda t: {**t, "src/a.cpp": t["src/a.cpp"].replace("{\n\tMan", "{\n\tCLine Man;\n\tMan")}  # noqa: E731
         self.refused(local(whole), old=local(old), others=others)
 
+    def test_an_element_of_an_array_of_another_class(self):
+        man = "class CMan\n{\npublic:\n\tvoid Draw(int n, float x);\n};\n"
+        others = {"src/man.h": man, "src/man.cpp": "void\nCMan::Draw(int n, float x)\n{\n\tGo(x);\n}\n"}
+        has, calls = "CMan aMen[2];\n\n", "Go(x, y, a, b);"
+
+        def step(call="aMen[0].Draw(1, x);", before=has, inside=""):
+            old = {**MEMBER_OLD, "src/a.cpp": before + MEMBER_OLD["src/a.cpp"].replace(calls, inside + calls + "\n\t" + call)}
+            new = {f: t.replace("float x, float y, uint8 a, uint8 b", "const CPlace &p").replace(calls, "Go(p.x, p.y, p.a, p.b);").replace("(1, x)", "(1, p.x)").replace("g_x, g_y, 1, 2", "{ g_x, g_y, 1, 2 }")
+                   for f, t in old.items()}
+            for f in new:
+                if f.endswith(".h"):
+                    new[f] = "struct CPlace\n{\n\tfloat x, y;\n\tuint8 a, b;\n};\n" + new[f]
+            return new, old
+        for call in "aMen[0].Draw(1, x);", "aMen[i].Draw(1, x);":
+            new, old = step(call)
+            self.assertEqual([], self.go(new, old, others)[0], call)
+            self.refused({**new, "src/a.cpp": new["src/a.cpp"].replace("(1, p.x)", "(1, p.y)")}, old=old, others=others)
+            self.refused({**new, "src/a.cpp": new["src/a.cpp"].replace("(1, p.x)", "(2, p.x)")}, old=old, others=others)
+            self.refused({**new, "src/b.cpp": new["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}, old=old, others=others)
+        new, old = step(before="")  # a header has it
+        self.assertEqual([], self.go(new, old, {**others, "src/man.h": man + "extern CMan aMen[2];\n"})[0])
+        same_class = "CLine"
+        for (new, old), there in ((step(before=""), others),  # declared nowhere
+                                  (step(before="%s aMen[2];\n\n" % same_class), others),  # an array of the class itself
+                                  (step(before="CLine aMen[2];\n\n"), others),  # a class without this function
+                                  (step(before="CMan *aMen;\n\n"), others),
+                                  (step(inside="CMan *aMen = m_men;\n\t"), others),  # another one in the function
+                                  (step(), {**others, "src/c.h": "extern CLine aMen[2];\n"}),
+                                  (step("aMen[Next()].Draw(1, x);"), others), (step("m_p->aMen[0].Draw(1, x);"), others)):
+            self.refused(new, old=old, others=there)
+
+    def test_a_declaration_in_another_class(self):
+        # the same name and the same types: it is no declaration of the changed function
+        twin = "class CTwin\n{\npublic:\n\tvoid Draw(float, float, uint8, uint8);\n};\n"
+        place = "struct CPlace\n{\n\tfloat x, y;\n\tuint8 a, b;\n};\n"
+        for before, after in (("", twin), (twin, "")):
+            old = {**MEMBER_OLD, "src/a.h": before + MEMBER_OLD["src/a.h"] + after}
+            new = {f: t.replace("float x, float y, uint8 a, uint8 b", "const CPlace &p").replace("Go(x, y, a, b)", "Go(p.x, p.y, p.a, p.b)").replace("g_x, g_y, 1, 2", "{ g_x, g_y, 1, 2 }") for f, t in old.items()}
+            new["src/a.h"] = place + new["src/a.h"]
+            self.assertEqual([], self.go(new, old)[0])
+            self.refused({**new, "src/b.cpp": new["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}, old=old)
+            for was, now in (("Draw(float, float, uint8, uint8)", "Draw(const CPlace &p)"), ("Draw(float, float, uint8, uint8)", "Draw(float, uint8, float, uint8)"), ("Draw(float, float,", "Draw(float, float = 1.0f,")):
+                self.assertIn(was, new["src/a.h"])
+                self.refused({**new, "src/a.h": new["src/a.h"].replace(was, now)}, old=old)
+            # the one of the class itself stays the old one
+            self.refused({**new, "src/a.h": new["src/a.h"].replace("static void Draw(const CPlace &p)", "static void Draw(float x, float y, uint8 a, uint8 b)")}, old=old)
+
     def test_a_variable_that_may_be_unset(self):
         old = "static void\nQuad(float x, float y, int n)\n{\n\tGo(x, y, n);\n}\n\nvoid\nF(void)\n{\n\tint mi, k;\n\tif(m_a)\n\t\tmi = 1;\n\tQuad(g_x, g_y, k);\n\tGo(mi);\n}\n"
         new = old.replace("float x, float y", "const CVector2D &p").replace("Go(x, y", "Go(p.x, p.y").replace("g_x, g_y", "CVector2D(g_x, g_y)")
