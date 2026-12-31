@@ -38,6 +38,16 @@ SetVolumeIfAudible3D(int32 nChannel, uint8 nFade, uint8 nVolume)
 }
 #endif
 
+static void
+SetVolumeIfAudible(int32 nChannel, uint8 nFade, uint8 nVolume)
+{
+	if ( nChannelVolume[nChannel] )
+	{
+		AIL_set_sample_volume(opened_2dsamples[nChannel],
+				nFade * nChannelVolume[nChannel] * nVolume >> 14);
+	}
+}
+
 void
 cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuffers ?
 {
@@ -63,11 +73,8 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 				continue;
 			if ( !GetChannelUsedFlag(i - MAXCHANNELS) )
 				continue;
-			if ( nChannelVolume[i - MAXCHANNELS] )
-			{
-				AIL_set_sample_volume(opened_2dsamples[i - MAXCHANNELS],
-						m_nEffectsFadeVolume * nChannelVolume[i - MAXCHANNELS] * m_nEffectsVolume >> 14);
-			}
+			SetVolumeIfAudible(i - MAXCHANNELS, m_nEffectsFadeVolume, m_nEffectsVolume);
+
 		}
 	}
 }
