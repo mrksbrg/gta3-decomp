@@ -4,6 +4,14 @@
 
 Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay with lane lap2 and closed, as unpushed work there touches them: `Pager`, `MBlur`, `Shadows*`, `WaterLevel*`, `WaterCannon`, `Particle*` except `ParticleMgr`, `VuVector`. A step may not change a call in one of them. When lane lap2 is back, it pushes first, and nobody deletes anything of it.
 
+**THREE MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 05:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`. Repairs; what a step may do stays the same.
+
+- **Recipes R and V behind an `#else`** (`taken.py`): `CornerOfWay way = { ... };` may stand right behind an `#if`, `#else` or `#endif` line, if a statement has ended in each branch in front of it. For `PedWalkAround.cpp`, `SetDirectionToWalkAroundObject`.
+- **Recipe A with values of one type beside each other** (`argmap.py`) needs no reading by eye any more, if the function reads each of them. For `PedAI.cpp`, `SelectClosestNodeForSeek`.
+- **Call order with a macro of the same name in another file** (`callorder.py`): in a `.cpp` file only the macros count that this file or a header it includes defines. If the name is used above its `#define` or after an `#undef`, or an `#include` names no file, all macros of that name count, as before; in a header they always do. For `FrontendController.cpp`, `PrintController`, whose `X` was taken for the `X` of the debug menu.
+- `veh` in `PedAfterExit.cpp`, `PositionPedOutOfCollision`, is in `checked-variables.csv`: it is always set where it is read.
+- Five checks for recipes that are only drafts (Y, Z, AA, BB, and a static variable in Recipe X) came along. **They are off, for every lane.**
+
 **THE CHECKS READ ELEVEN MORE FORMS OF CODE, AND ONE OF THEM IS SIX TIMES FASTER, FOR EVERY LANE** (2026-12-31 05:00, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
 
 - **Recipe V: quoted texts among the values between the braces** (`taken.py`), for fields of type `const char *`. The function may not compare or cast them. For `FrontendController.cpp` (7.68), the button texts of `PrintController`.
@@ -45,6 +53,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **ROUND 83 PASSED, WITH YOUR 2 STEPS UP TO 83a158d3f** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
+
+**ROUND 86 PASSED** (2026-12-31 05:32), 199 of 199. No step of yours is in it. Go on from `campaign/win-86`; push the next batch as soon as it is ready.
 
 **ROUND 85 PASSED, ** (2026-12-31 04:35), 199 of 199. No step of yours is in it. All steps stay. Go on from `campaign/win-85`; push the next batch as soon as it is ready.
 
@@ -143,7 +153,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-85` passed round 85; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-86` passed round 86; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

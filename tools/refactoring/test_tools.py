@@ -1783,6 +1783,41 @@ class CallOrder(unittest.TestCase):
         self.assertEqual(self.pairs("Use(Same(), gLast);"), [])
         self.assertEqual(self.pairs("Use(Same(), gLast);", "src/b.cpp"), [("Same", "=gLast")])
 
+    def test_a_macro_counts_where_it_is_defined(self):
+        """X of the debug menu is not X of the controller page. Each planted fault has to be seen."""
+        import callorder
+        own = "#include \"a.h\"\n#define X(f) ((f)*scale + centerX)\n#define Y(f) ((f)*scale + centerY)\n"
+        use = "void\nF(void)\n{\n\tPrint(X(1), Y(2));\n}\n"
+        game = {"src/a.h": "extern int gLast;\n", "src/menu.cpp": "#define X(a) gLast = a;\n#define Y(a) gLast = a;\n",
+                "src/next.cpp": "int gLast;\nint Next(void)\n{\n\treturn gLast++;\n}\n"}
+
+        def seen(text, rel="src/page.cpp", later=None, **more):
+            texts = dict(game, **{rel: text})
+            texts.update({"src/%s.h" % k: v for k, v in more.items()})
+            known = callorder.effects_of(texts)
+            if later is not None:
+                known.more([(rel, later)])
+            return [(p.first, p.second) for e in callorder.find(use, None, known, rel) for p in e.pairs]
+        self.assertEqual(seen(own + use), [])
+        self.assertEqual(seen("#include \"b.h\"\n" + use, b=own), [])  # of a header that it includes
+        self.assertEqual(seen("#include \"c.h\"\n" + use, b=own, c="#include \"b.h\"\n"), [])  # through another
+        self.assertEqual(seen(own + use, later=own + "\n" + use), [])
+        found = [("X", "Y")]
+        sets = own.replace("((f)*scale + centerX)", "Next()").replace("((f)*scale + centerY)", "Next()")
+        self.assertEqual(seen(sets + use), found)  # its own macro calls a function that changes something
+        self.assertEqual(seen("#include \"b.h\"\n" + use, b=sets), found)
+        self.assertEqual(seen(own + "#ifdef A\n#undef X\n#undef Y\n" + sets + "#endif\n" + use), found)  # one of two
+        self.assertEqual(seen("#include \"b.h\"\n" + own + use, b=sets), found)
+        for unsure in (use + own,  # used above the #define
+                       own + "#undef X\n#undef Y\n" + use,  # no macro any more
+                       "#include NAMES\n" + own + use,  # which header, is not to be seen
+                       own.replace("X(f) ((f)*scale + centerX)", "X Z").replace("Y(f) ((f)*scale + centerY)", "Y Z") + use,
+                       use):  # defined nowhere that it can see
+            self.assertEqual(seen(unsure), found, unsure)
+        self.assertEqual(seen(own + use, "src/page.h"), found)  # a header can be included behind other macros
+        self.assertEqual(seen(own + use, later=sets + use), found)  # one of the two versions that a step has
+        self.assertEqual(seen(own + use, later=use + own), found)
+
     def test_what_only_reads(self):
         """Shown by the function and all it calls, with no list kept by hand. Each planted fault has to be seen."""
         import callorder

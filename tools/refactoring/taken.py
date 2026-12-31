@@ -110,11 +110,45 @@ def takers(name, seen, where):
     return out
 
 
+DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
+
+
+def signs_before(lines, i=None):
+    """The last signs of the code that may stand in front of the end of these lines, one for every way to choose the #if lines"""
+    i = len(lines) if i is None else i
+    while i and not lines[i - 1].strip():
+        i -= 1
+    if not i:
+        return {""}
+    m = DIRECTIVE.match(lines[i - 1])
+    if not m:
+        return {re.sub(r"\bconst\s*$", "", lines[i - 1]).rstrip()[-1:] or next(iter(signs_before(lines, i - 1)))}
+    kind = m.group(1)
+    if kind in ("if", "ifdef", "ifndef") or kind not in ("elif", "else", "endif"):
+        return signs_before(lines, i - 1)
+    ends, depth, k, whole = set(), 0, i - 1, kind != "endif"  # in the branch behind an #else no other branch of its #if is there
+    if kind == "endif":
+        ends |= signs_before(lines, i - 1)
+    while k:
+        k -= 1
+        m = DIRECTIVE.match(lines[k])
+        word = m.group(1) if m else ""
+        if word == "endif":
+            depth += 1
+        elif word in ("if", "ifdef", "ifndef"):
+            if not depth:
+                return ends if kind == "endif" and whole else ends | signs_before(lines, k)
+            depth -= 1
+        elif word in ("else", "elif") and not depth and kind == "endif":
+            whole = whole or word == "else"
+            ends |= signs_before(lines, k)
+    raise Left("an #%s without its #if" % kind)
+
+
 def made(name, own, seen, text, at):
     """(end, variable, its values as text) of the declaration with braces that starts with the struct's name at `at`"""
     m = re.compile(r"%s\s+(%s)\s*=\s*\{" % (name, NAME)).match(seen, at)
-    before = re.sub(r"\bconst\s*$", "", seen[:at]).rstrip()[-1:]
-    if not m or before not in ("{", "}", ";"):
+    if not m or not signs_before(re.sub(r"\bconst\s*$", "", seen[:at]).split("\n")) <= {"{", "}", ";"}:
         raise Left("a %s is made in another way than `%s x = { ... };`" % (name, name))
     end = fields.closing(seen, m.end() - 1)
     stop = re.compile(r"\s*;").match(seen, end + 1)
