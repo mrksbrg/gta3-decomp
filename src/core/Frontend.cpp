@@ -906,6 +906,18 @@ struct TextsOfRow
 #endif
 };
 
+static void
+DimLockedOption(CMenuManager *menuManager, const int &i, const TextsOfRow &texts, int textLayer)
+{
+	if(textLayer == 1)
+		if (IsLockedResolution(menuManager, i)
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			|| texts.isOptionDisabled
+#endif
+			)
+			CFont::SetColor(CRGBA(DARKMENUOPTION_COLOR.r, DARKMENUOPTION_COLOR.g, DARKMENUOPTION_COLOR.b, menuManager->FadeIn(255)));
+}
+
 void
 CMenuManager::PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts)
 {
@@ -919,13 +931,7 @@ CMenuManager::PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts)
 		if (!CFont::Details.centre)
 			CFont::SetRightJustifyOn();
 		
-		if(textLayer == 1)
-			if (IsLockedResolution(this, i)
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				|| texts.isOptionDisabled
-#endif
-				)
-				CFont::SetColor(CRGBA(DARKMENUOPTION_COLOR.r, DARKMENUOPTION_COLOR.g, DARKMENUOPTION_COLOR.b, FadeIn(255)));
+		DimLockedOption(this, i, texts, textLayer);
 
 		CFont::PrintString(MENU_X_RIGHT_ALIGNED(texts.columnWidth - textLayer), itemY, texts.rightText);
 	}
