@@ -51,6 +51,18 @@ CountKeptVehicle(CVehicle *pVehicle, bool bForceSaving, int &nNumCars, int &nNum
 }
 #endif
 
+bool
+IsMissionCar(CVehicle *pVehicle)
+{
+	return pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE;
+}
+
+bool
+IsMissionBoat(CVehicle *pVehicle)
+{
+	return pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE;
+}
+
 static void
 CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 {
@@ -65,9 +77,9 @@ CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 		CountKeptVehicle(pVehicle, bForceSaving, nNumCars, nNumBoats);
 #else
 	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
-		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+		if (IsMissionCar(pVehicle))
 			++nNumCars;
-		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
+		if (IsMissionBoat(pVehicle))
 			++nNumBoats;
 #endif
 	}
