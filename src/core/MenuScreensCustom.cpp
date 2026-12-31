@@ -361,23 +361,29 @@ FindButtonOfPad(const XINPUT_STATE &xstate, int i, int &found)
 }
 
 static void
+FindPadInUse(XINPUT_STATE &xstate, int &found)
+{
+	for (int i = 0; i <= 3; i++) {
+		if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
+			if (xstate.Gamepad.bLeftTrigger || xstate.Gamepad.bRightTrigger) {
+				found = i;
+				break;
+			}
+			FindButtonOfPad(xstate, i, found);
+			if (found != -1)
+				break;
+		}
+	}
+}
+
+static void
 PickPadInUse(bool userHovering)
 {
 	int found = -1;
 	XINPUT_STATE xstate;
 	memset(&xstate, 0, sizeof(XINPUT_STATE));
 	if (userHovering) {
-		for (int i = 0; i <= 3; i++) {
-			if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
-				if (xstate.Gamepad.bLeftTrigger || xstate.Gamepad.bRightTrigger) {
-					found = i;
-					break;
-				}
-				FindButtonOfPad(xstate, i, found);
-				if (found != -1)
-					break;
-			}
-		}
+		FindPadInUse(xstate, found);
 		if (found != -1 && CPad::XInputJoy1 != found) {
 			KeepPadInUse(found);
 		}
