@@ -284,6 +284,46 @@ FindViewInOldTransition(CCamera *camera, CameraView &view, bool &WasPreviouslyIn
 }
 #endif
 
+static void
+PlaceCamera(CCamera *camera, const CameraView &view)
+{
+	camera->GetMatrix().GetRight() = CrossProduct(view.Up, view.Front);	// actually Left
+	camera->GetMatrix().GetForward() = view.Front;
+	camera->GetMatrix().GetUp() = view.Up;
+	camera->GetMatrix().GetPosition() = view.Source;
+
+	ProcessShake(camera);
+	if(IsInTippedCar(camera->Cams[camera->ActiveCam].Mode))
+		camera->SetMotionBlur(CMotionBlurColour(230, 230, 230, 215), MOTION_BLUR_LIGHT_SCENE);
+
+	camera->CalculateDerivedValues();
+	CDraw::SetFOV(view.FOV);
+
+	// Set RW camera
+	MoveRwCamera(camera);
+
+	CDraw::SetNearClipZ(RwCameraGetNearClipPlane(camera->m_pRwCamera));
+	CDraw::SetFarClipZ(RwCameraGetFarClipPlane(camera->m_pRwCamera));
+
+	camera->UpdateSoundDistances();
+
+	UpdateDistanceToWater(camera);
+
+	// LOD dist
+	SetLodDistance(camera);
+
+	// Keep track of speed
+	KeepTrackOfSpeed(camera);
+
+	// PS2 normalizes a CVector2D GetForward() here. is it used anywhere?
+
+	TurnCamBack(camera);
+
+	TurnOtherCamBack(camera);
+
+	camera->m_bCameraJustRestored = false;
+}
+
 void
 CCamera::Process(void)
 {
@@ -349,41 +389,7 @@ CCamera::Process(void)
 
 	MoveInFrontOfWall(this, view.Source);
 
-	GetMatrix().GetRight() = CrossProduct(view.Up, view.Front);	// actually Left
-	GetMatrix().GetForward() = view.Front;
-	GetMatrix().GetUp() = view.Up;
-	GetMatrix().GetPosition() = view.Source;
-
-	ProcessShake(this);
-	if(IsInTippedCar(Cams[ActiveCam].Mode))
-		SetMotionBlur(CMotionBlurColour(230, 230, 230, 215), MOTION_BLUR_LIGHT_SCENE);
-
-	CalculateDerivedValues();
-	CDraw::SetFOV(view.FOV);
-
-	// Set RW camera
-	MoveRwCamera(this);
-
-	CDraw::SetNearClipZ(RwCameraGetNearClipPlane(m_pRwCamera));
-	CDraw::SetFarClipZ(RwCameraGetFarClipPlane(m_pRwCamera));
-
-	UpdateSoundDistances();
-
-	UpdateDistanceToWater(this);
-
-	// LOD dist
-	SetLodDistance(this);
-
-	// Keep track of speed
-	KeepTrackOfSpeed(this);
-
-	// PS2 normalizes a CVector2D GetForward() here. is it used anywhere?
-
-	TurnCamBack(this);
-
-	TurnOtherCamBack(this);
-
-	m_bCameraJustRestored = false;
+	PlaceCamera(this, view);
 }
 
 void
