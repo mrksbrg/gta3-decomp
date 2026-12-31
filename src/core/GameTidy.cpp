@@ -371,6 +371,20 @@ TidyUpNextAnimation(int32 &animIndex)
 }
 #endif
 
+#ifdef USE_CUSTOM_ALLOCATOR
+static bool
+TidyUpNextModelInfos(int32 &modelIndex)
+{
+	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
+		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
+
+		if(TidyUpModelInfo(mi, true))
+			return true;
+	}
+	return false;
+}
+#endif
+
 void CGame::ProcessTidyUpMemory(void)
 {
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -382,12 +396,8 @@ void CGame::ProcessTidyUpMemory(void)
 	gNumMemMoved = 0;
 
 	// model infos
-	for(int numCleanedUp = 0; numCleanedUp < 10; numCleanedUp++){
-		CBaseModelInfo *mi = FindNextModelInfo(modelIndex);
-
-		if(TidyUpModelInfo(mi, true))
-			return;
-	}
+	if(TidyUpNextModelInfos(modelIndex))
+		return;
 
 	// tex dicts
 	for(int numCleanedUp = 0; numCleanedUp < 3; numCleanedUp++){

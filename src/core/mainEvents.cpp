@@ -163,12 +163,9 @@ DrawFade()
 	}
 }
 
-void
-DoFade(void)
+static void
+StartCountingForFade(void)
 {
-	if(CTimer::GetIsPaused())
-		return;
-
 #ifdef PS2_MENU
 	if(TheMemoryCard.JustLoadedDontFadeInYet){
 		TheMemoryCard.JustLoadedDontFadeInYet = false;
@@ -180,23 +177,39 @@ DoFade(void)
 		TimeStartedCountingForFade = CTimer::GetTimeInMilliseconds();
 	}
 #endif
+}
 
+static void
+FadeOutAfterLoading(void)
+{
 #ifdef PS2_MENU
-	if(TheMemoryCard.StillToFadeOut){
-		if(CTimer::GetTimeInMilliseconds() - TheMemoryCard.TimeStartedCountingForFade > TheMemoryCard.TimeToStayFadedBeforeFadeOut){
-			TheMemoryCard.StillToFadeOut = false;
+	if(!TheMemoryCard.StillToFadeOut)
+		return;
+	if(CTimer::GetTimeInMilliseconds() - TheMemoryCard.TimeStartedCountingForFade > TheMemoryCard.TimeToStayFadedBeforeFadeOut){
+		TheMemoryCard.StillToFadeOut = false;
 #else
-	if(StillToFadeOut){
-		if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
-			StillToFadeOut = false;
+	if(!StillToFadeOut)
+		return;
+	if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
+		StillToFadeOut = false;
 #endif
-			ProcessFadeAfterLoading();
-		}else{
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(0.0f, FADE_OUT);
-			TheCamera.ProcessFade();
-		}
+		ProcessFadeAfterLoading();
+	}else{
+		TheCamera.SetFadeColour(0, 0, 0);
+		TheCamera.Fade(0.0f, FADE_OUT);
+		TheCamera.ProcessFade();
 	}
+}
+
+void
+DoFade(void)
+{
+	if(CTimer::GetIsPaused())
+		return;
+
+	StartCountingForFade();
+
+	FadeOutAfterLoading();
 
 	DrawFade();
 }
@@ -581,22 +594,10 @@ MustRestart(void)
 	return FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD;
 }
 
-void
-Idle(void *arg)
-{
-#ifdef ASPECT_RATIO_SCALE
-	CDraw::SetAspectRatio(CDraw::FindAspectRatio());
-#endif
-
-	CTimer::Update();
-
-	tbInit();
-
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-
-	// We're basically merging FrontendIdle and Idle (just like TheGame on PS2)
 #ifdef PS2_SAVE_DIALOG
+static void
+ProcessMenuOrGame(void)
+{
 	// Only exists on PC FrontendIdle, probably some PS2 bug fix
 	if (FrontEndMenuManager.m_bMenuActive)
 		CSprite2d::SetRecipNearClip();
@@ -616,6 +617,40 @@ Idle(void *arg)
 		DMAudio.Service();
 		tbEndTimer("DMAudio.Service");
 	}
+}
+#endif
+
+static bool
+IsNothingToDraw(void *arg)
+{
+	if(MustRestart())
+		return true;
+	
+	SetLightsWithTimeOfDayColour(Scene.world);
+
+	if(arg == nil)
+		return true;
+
+	return false;
+}
+
+void
+Idle(void *arg)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CDraw::SetAspectRatio(CDraw::FindAspectRatio());
+#endif
+
+	CTimer::Update();
+
+	tbInit();
+
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+
+	// We're basically merging FrontendIdle and Idle (just like TheGame on PS2)
+#ifdef PS2_SAVE_DIALOG
+	ProcessMenuOrGame();
 
 	if (RsGlobal.quit)
 		return;
@@ -629,12 +664,7 @@ Idle(void *arg)
 		CHarness::EndFrame();
 #endif
 
-	if(MustRestart())
-		return;
-	
-	SetLightsWithTimeOfDayColour(Scene.world);
-
-	if(arg == nil)
+	if(IsNothingToDraw(arg))
 		return;
 
 	PUSH_MEMID(MEMID_RENDER);

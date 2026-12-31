@@ -437,6 +437,20 @@ FinishTxdImage(CDirectory *pDir, int32 i)
 	return true;
 }
 
+static bool
+IsTxdToConvert(int32 i)
+{
+	if (!IsTxdInCdImage(i))
+		return false;
+
+#ifdef FIX_BUGS
+	if(strcmp(CTxdStore::GetTxdName(i), "generic") == 0)
+		return false;
+#endif
+
+	return true;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -476,13 +490,8 @@ CreateTxdImageForVideoCard()
 	for (i = 0; i < TXDSTORESIZE; i++) {
 		ConvertingTexturesScreen(i, TXDSTORESIZE, "CVT_MSG");
 
-		if (!IsTxdInCdImage(i))
+		if (!IsTxdToConvert(i))
 			continue;
-
-#ifdef FIX_BUGS
-		if(strcmp(CTxdStore::GetTxdName(i), "generic") == 0)
-			continue;
-#endif
 
 		LoadTxdNow(i);
 

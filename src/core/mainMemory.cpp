@@ -235,21 +235,10 @@ PrintUsageOfPools(void)
 	y = PrintPoolUsage(y);
 }
 
-void
-PrintMemoryUsage(void)
-{
-// little hack
-if(CPools::GetPtrNodePool() == nil)
-return;
-
-	// Style taken from LCS, modified for III
-//	CFont::SetFontStyle(FONT_PAGER);
-	SetMemoryUsageFont();
-
 #ifdef USE_CUSTOM_ALLOCATOR
-	float y;
-
-	y = 24.0f;
+static float
+PrintHeapUsage(float y)
+{
 	sprintf(gString, "Total: %d blocks, %d bytes", gMainHeap.m_totalBlocksUsed, gMainHeap.m_totalMemUsed);
 	AsciiToUnicode(gString, gUString);
 	CFont::PrintString(24.0f, y, gUString);
@@ -304,6 +293,27 @@ return;
 	AsciiToUnicode(gString, gUString);
 	CFont::PrintString(24.0f, y, gUString);
 	y += 12.0f;
+
+	return y;
+}
+#endif
+
+void
+PrintMemoryUsage(void)
+{
+// little hack
+if(CPools::GetPtrNodePool() == nil)
+return;
+
+	// Style taken from LCS, modified for III
+//	CFont::SetFontStyle(FONT_PAGER);
+	SetMemoryUsageFont();
+
+#ifdef USE_CUSTOM_ALLOCATOR
+	float y;
+
+	y = 24.0f;
+	y = PrintHeapUsage(y);
 
 	sprintf(gString, "Pools: %d blocks, %d bytes", gMainHeap.GetBlocksUsed(MEMID_POOLS), gMainHeap.GetMemoryUsed(MEMID_POOLS));
 	AsciiToUnicode(gString, gUString);
