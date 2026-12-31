@@ -17,6 +17,9 @@
 - **A `goto` in cases that the table does not take.** `cAudioManager::ProcessLoopingScriptObject` starts with 26 labels that only call a function with `sound` and return. A table of them takes `AudioLogicScriptObject.cpp` from 7.36 to 7.67,
   but the check stops at `goto BankAlarm` further down, which the step does not touch.
 
+**And one for Recipe X (`splitswitch.py`):** the value of the `switch` may be a global variable that the function only reads. `ProcessGameState` in `glfwGameStates.cpp` asks `gGameState`; with the last five states
+in a function of their own that gets the value handed on, the file goes from 9.09 to 10. The check says that `gGameState` "arrives under another name or type, or is no variable of the function".
+
 **31 December, night: the wider rules of 00:52 are used up.** Recipes Q, X and V with a member, Recipe A with an `#if` between arguments and the repaired tools gave the steps of tonight's push. What still waits:
 
 1. **`ExplosionAdd.cpp`** (9.22 to 9.52, for lane win): the draft packs the arguments of `CExplosion::AddExplosion` (Recipe A). One call has several random numbers in one expression, so `step.py` refuses it here.
