@@ -863,6 +863,7 @@ public:
 	void ProcessButtonPresses();
 	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	bool ChooseMap(int option);
 	bool ShowPageOfOption(int option);
 	void OpenTargetPage(bool &goBack);
 	void CheckDecrease(bool &decrease);

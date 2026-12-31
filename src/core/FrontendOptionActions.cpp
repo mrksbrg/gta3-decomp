@@ -550,15 +550,24 @@ OpenOrLeavePage(CMenuManager *menu, int option, bool &goBack)
 }
 
 bool
-CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+CMenuManager::ChooseMap(int option)
 {
 	for (const tMapOption &map : aMapOptions)
 		if (map.option == option) {
 			m_SelectedMap = option - MENUACTION_MPMAP_LIBERTY;
 			SaveSettings();
 			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-			return false;
+			return true;
 		}
+
+	return false;
+}
+
+bool
+CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+{
+	if (ChooseMap(option))
+		return false;
 
 	for (const tGameTypeOption &gameType : aGameTypeOptions)
 		if (gameType.option == option) {
