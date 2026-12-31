@@ -459,6 +459,22 @@ ShowTaxiSignIfOn(CAutomobile *car)
 }
 
 static void
+ShowSignOnRoof(CAutomobile *car)
+{
+	switch(car->GetModelIndex()){
+	case MI_FBICAR:
+		ShowLightOfFbiCar(car);
+		break;
+
+	case MI_TAXI:
+	case MI_CABBIE:
+	case MI_BORGNINE:
+		ShowTaxiSignIfOn(car);
+		break;
+	}
+}
+
+static void
 ShowSirenOrSign(CAutomobile *car)
 {
 	switch(car->GetModelIndex()){
@@ -469,14 +485,8 @@ ShowSirenOrSign(CAutomobile *car)
 		ShowSirenIfOn(car);
 		break;
 
-	case MI_FBICAR:
-		ShowLightOfFbiCar(car);
-		break;
-
-	case MI_TAXI:
-	case MI_CABBIE:
-	case MI_BORGNINE:
-		ShowTaxiSignIfOn(car);
+	default:
+		ShowSignOnRoof(car);
 		break;
 	}
 }

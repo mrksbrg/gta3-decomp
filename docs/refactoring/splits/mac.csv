@@ -377,3 +377,6 @@ src/core/PadCheatsKeyboard.cpp,src/core/PadCheats.cpp,34cb37b5e3
 src/save/GenericGameStorageFix.cpp,src/save/GenericGameStorage.cpp,99dae072c4
 src/core/RadarMapClipLine.cpp,src/core/RadarMapClip.cpp,1ab872c958
 src/skel/crossplatformFiles.cpp,src/skel/crossplatform.cpp,cc52d57bde
+src/skel/glfw/glfwSystem.cpp,src/skel/glfw/glfw.cpp,8ca5d50a7b
+src/skel/glfw/glfwGameStates.cpp,src/skel/glfw/glfw.cpp,4e5ae62c1f
+src/skel/glfw/glfwGameStates.h,src/skel/glfw/glfw.cpp,4e5ae62c1f

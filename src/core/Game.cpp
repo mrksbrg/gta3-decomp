@@ -518,7 +518,7 @@ void CGame::Process(void)
 #endif
 	TheCamera.SetMotionBlurAlpha(0);
 	if (IsBlurToReset())
-		TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
+		TheCamera.SetMotionBlur(CMotionBlurColour(0, 0, 0, 0), MOTION_BLUR_NONE);
 #ifdef DEBUGMENU
 	DebugMenuProcess();
 #endif

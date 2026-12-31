@@ -47,6 +47,13 @@ IsJustDown(int16 now, int16 before)
 	return !!(now && !before);
 }
 
+// The value that belongs to the way in which the pad is set up; for any other way it is 0
+static int16
+PickByMode(int16 mode, const int16 (&values)[4])
+{
+	return mode >= 0 && mode < ARRAY_SIZE(values) ? values[mode] : 0;
+}
+
 #ifdef DETECT_PAD_INPUT_SWITCH
 #define CURMODE (IsAffectedByController ? Mode : 0)
 #else
@@ -103,26 +110,7 @@ int16 CPad::GetSteeringUpDown(void)
 static int16
 TurnGunWith(int16 mode, int16 stick, int16 dpad)
 {
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return stick;
-
-			break;
-		}
-
-		case 3:
-		{
-			return dpad;
-
-			break;
-		}
-	}
-
-	return 0;
+	return PickByMode(mode, { stick, stick, stick, dpad });
 }
 
 int16 CPad::GetCarGunUpDown(void)
@@ -170,38 +158,7 @@ bool CPad::GetHorn(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		{
-			return !!NewState.LeftShock;
-
-			break;
-		}
-
-		case 1:
-		{
-			return !!NewState.LeftShoulder1;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.RightShoulder1;
-
-			break;
-		}
-
-		case 3:
-		{
-			return !!NewState.LeftShock;
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { !!NewState.LeftShock, !!NewState.LeftShoulder1, !!NewState.RightShoulder1, !!NewState.LeftShock });
 }
 
 bool CPad::HornJustDown(void)
@@ -209,63 +166,13 @@ bool CPad::HornJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		{
-			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
-
-			break;
-		}
-
-		case 1:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.LeftShock, OldState.LeftShock), IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.LeftShock, OldState.LeftShock) });
 }
 
 static bool
 IsGunButton(int16 mode, bool circle, bool rightShoulder)
 {
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return circle;
-
-			break;
-		}
-
-		case 3:
-		{
-			return rightShoulder;
-
-			break;
-		}
-	}
-
-	return false;
+	return PickByMode(mode, { circle, circle, circle, rightShoulder });
 }
 
 bool CPad::GetCarGunFired(void)
@@ -289,32 +196,7 @@ int16 CPad::GetHandBrake(void)
 	if ( ArePlayerControlsDisabled() )
 		return 0;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		{
-			return NewState.RightShoulder1;
-
-			break;
-		}
-
-		case 2:
-		{
-			return NewState.Triangle;
-
-			break;
-		}
-
-		case 3:
-		{
-			return NewState.LeftShoulder1;
-
-			break;
-		}
-	}
-
-	return 0;
+	return PickByMode(CURMODE, { NewState.RightShoulder1, NewState.RightShoulder1, NewState.Triangle, NewState.LeftShoulder1 });
 }
 
 static int16
@@ -364,26 +246,7 @@ int16 CPad::GetBrake(void)
 static bool
 IsExitButton(int16 mode, bool triangle, bool leftShoulder)
 {
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return triangle;
-
-			break;
-		}
-
-		case 2:
-		{
-			return leftShoulder;
-
-			break;
-		}
-	}
-
-	return false;
+	return PickByMode(mode, { triangle, triangle, leftShoulder, triangle });
 }
 
 bool CPad::GetExitVehicle(void)
@@ -415,38 +278,7 @@ bool CPad::ChangeStationJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-
-		case 1:
-		{
-			return IsJustDown(NewState.Select, OldState.Select);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.Circle, OldState.Circle);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1), IsJustDown(NewState.Select, OldState.Select), IsJustDown(NewState.LeftShock, OldState.LeftShock), IsJustDown(NewState.Circle, OldState.Circle) });
 }
 
 #undef CURMODE

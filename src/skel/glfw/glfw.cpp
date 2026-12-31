@@ -8,10 +8,8 @@
 #include <shellapi.h>
 #include <windowsx.h>
 
-DWORD _dwOperatingSystemVersion;
 #include "resource.h"
 #else
-long _dwOperatingSystemVersion;
 #ifndef __SWITCH__
 #ifndef __APPLE__
 #include <sys/sysinfo.h>
@@ -65,6 +63,16 @@ long _dwOperatingSystemVersion;
 #include <GLFW/glfw3native.h>
 #endif
 
+#include "glfwGameStates.h"
+
+extern RwUInt32 gGameState;
+
+#ifdef _WIN32
+extern DWORD _dwOperatingSystemVersion;
+#else
+extern long _dwOperatingSystemVersion;
+#endif
+
 #define MAX_SUBSYSTEMS		(16)
 
 rw::EngineOpenParams openParams;
@@ -95,7 +103,6 @@ static psGlobalType PsGlobal;
 #define PSGLOBAL(var) (((psGlobalType *)(RsGlobal.ps))->var)
 
 size_t _dwMemAvailPhys;
-RwUInt32 gGameState;
 
 #ifdef DETECT_JOYSTICK_MENU
 char gSelectedJoystickName[128] = "";
@@ -232,39 +239,8 @@ psGrabScreen(RwCamera *pCamera)
  */
 #ifdef _WIN32
 #pragma comment( lib, "Winmm.lib" ) // Needed for time
-RwUInt32
-psTimer(void)
-{
-	RwUInt32 time;
-
-	TIMECAPS TimeCaps;
-	
-	timeGetDevCaps(&TimeCaps, sizeof(TIMECAPS));
-	
-	timeBeginPeriod(TimeCaps.wPeriodMin);
-	
-	time = (RwUInt32) timeGetTime();
-
-	timeEndPeriod(TimeCaps.wPeriodMin);
-	
-	return time;
-}
 #else
-double
-psTimer(void)
-{
-	struct timespec start; 
-#if defined(CLOCK_MONOTONIC_RAW)
-	clock_gettime(CLOCK_MONOTONIC_RAW, &start);
-#elif defined(CLOCK_MONOTONIC_FAST)
-	clock_gettime(CLOCK_MONOTONIC_FAST, &start);
-#else
-	clock_gettime(CLOCK_MONOTONIC, &start);
-#endif
-	return start.tv_sec * 1000.0 + start.tv_nsec/1000000.0;
-}
 #endif       
-
 
 /*
  *****************************************************************************
@@ -279,38 +255,6 @@ psMouseSetPos(RwV2d *pos)
 	PSGLOBAL(lastMousePos.y) = (RwInt32)pos->y;
 
 	return;
-}
-
-/*
- *****************************************************************************
- */
-RwMemoryFunctions*
-psGetMemoryFunctions(void)
-{
-#ifdef USE_CUSTOM_ALLOCATOR
-	return &memFuncs;
-#else
-	return nil;
-#endif
-}
-
-/*
- *****************************************************************************
- */
-RwBool
-psInstallFileSystem(void)
-{
-	return (TRUE);
-}
-
-
-/*
- *****************************************************************************
- */
-RwBool
-psNativeTextureSupport(void)
-{
-	return true;
 }
 
 /*
@@ -1230,151 +1174,6 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 /*
  *****************************************************************************
  */
-static void
-SetPreferredLanguage(int32 lang)
-{
-	switch ( lang )
-	{
-		case LANG_GERMAN:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_GERMAN;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_SPANISH;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_FRENCH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_ITALIAN;
-			break;
-		}
-		default:
-		{
-			CMenuManager::m_PrefsLanguage = CMenuManager::LANGUAGE_AMERICAN;
-			break;
-		}
-	}
-}
-
-void InitialiseLanguage()
-{
-#ifndef _WIN32
-	// Mandatory for Linux(Unix? Posix?) to set lang. to environment lang.
-	setlocale(LC_ALL, "");	
-
-	char *systemLang, *keyboardLang;
-
-	systemLang = setlocale (LC_ALL, NULL);
-	keyboardLang = setlocale (LC_CTYPE, NULL);
-	
-	short primUserLCID, primSystemLCID;
-	primUserLCID = primSystemLCID = !strncmp(systemLang, "fr_",3) ? LANG_FRENCH :
-					!strncmp(systemLang, "de_",3) ? LANG_GERMAN :
-					!strncmp(systemLang, "en_",3) ? LANG_ENGLISH :
-					!strncmp(systemLang, "it_",3) ? LANG_ITALIAN :
-					!strncmp(systemLang, "es_",3) ? LANG_SPANISH :
-					LANG_OTHER;
-
-	short primLayout = !strncmp(keyboardLang, "fr_",3) ? LANG_FRENCH : (!strncmp(keyboardLang, "de_",3) ? LANG_GERMAN : LANG_ENGLISH);
-
-	short subUserLCID, subSystemLCID;
-	subUserLCID = subSystemLCID = !strncmp(systemLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
-	short subLayout = !strncmp(keyboardLang, "en_AU",5) ? SUBLANG_ENGLISH_AUS : SUBLANG_OTHER;
-
-#else
-	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
-	WORD primSystemLCID = PRIMARYLANGID(GetUserDefaultLCID());
-	WORD primLayout		= PRIMARYLANGID((DWORD)GetKeyboardLayout(0));
-	
-	WORD subUserLCID	= SUBLANGID(GetSystemDefaultLCID());
-	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
-	WORD subLayout		= SUBLANGID((DWORD)GetKeyboardLayout(0));
-#endif
-	if (   primUserLCID	  == LANG_GERMAN
-		|| primSystemLCID == LANG_GERMAN
-		|| primLayout	  == LANG_GERMAN )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::germanGame = true;
-	}
-	
-	if (   primUserLCID	  == LANG_FRENCH
-		|| primSystemLCID == LANG_FRENCH
-		|| primLayout	  == LANG_FRENCH )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::frenchGame = true;
-	}
-	
-	if (   subUserLCID	 == SUBLANG_ENGLISH_AUS
-		|| subSystemLCID == SUBLANG_ENGLISH_AUS
-		|| subLayout	 == SUBLANG_ENGLISH_AUS )
-		CGame::noProstitutes = true;
-
-#ifdef NASTY_GAME
-	CGame::nastyGame = true;
-	CMenuManager::m_PrefsAllowNastyGame = true;
-	CGame::noProstitutes = false;
-#endif
-	
-	int32 lang;
-	
-	switch ( primSystemLCID )
-	{
-		case LANG_GERMAN:
-		{
-			lang = LANG_GERMAN;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			lang = LANG_FRENCH;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			lang = LANG_SPANISH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			lang = LANG_ITALIAN;
-			break;
-		}
-		default:
-		{
-			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
-			break;
-		}
-	}
-	
-	CMenuManager::OS_Language = primUserLCID;
-
-	SetPreferredLanguage(lang);
-
-#ifndef _WIN32
-	// TODO this is needed for strcasecmp to work correctly across all languages, but can these cause other problems??
-	setlocale(LC_CTYPE, "C");
-	setlocale(LC_COLLATE, "C");
-	setlocale(LC_NUMERIC, "C");
-#endif
-
-	TheText.Unload();
-	TheText.Load();
-}
-
-/*
- *****************************************************************************
- */
 
 void HandleExit()
 {
@@ -1930,102 +1729,8 @@ ResizeCamera(void)
 	RsEventHandler(rsCAMERASIZE, &r);
 }
 
-static void
-LoadSettingsFiles(void)
-{
-	CFileMgr::SetDirMyDocuments();
-
-#ifdef LOAD_INI_SETTINGS
-	// At this point InitDefaultControlConfigJoyPad must have set all bindings to default and ms_padButtonsInited to number of detected buttons.
-	// We will load stored bindings below, but let's cache ms_padButtonsInited before LoadINIControllerSettings and LoadSettings clears it,
-	// so we can add new joy bindings **on top of** stored bindings.
-	int connectedPadButtons = ControlsManager.ms_padButtonsInited;
-#endif
-
-	int32 gta3set = CFileMgr::OpenFile("gta3.set", "r");
-
-	if ( gta3set )
-	{
-		ControlsManager.LoadSettings(gta3set);
-		CFileMgr::CloseFile(gta3set);
-	}
-
-	CFileMgr::SetDir("");
-
-#ifdef LOAD_INI_SETTINGS
-	LoadINIControllerSettings();
-	if (connectedPadButtons != 0)
-		ControlsManager.InitDefaultControlConfigJoyPad(connectedPadButtons); // add (connected-saved) amount of new button assignments on top of ours
-
-	// these have 2 purposes: creating .ini at the start, and adding newly introduced settings to old .ini at the start
-	SaveINISettings();
-	SaveINIControllerSettings();
-#endif
-}
-
-#ifdef PS2_MENU
-static void
-CheckMemoryCardAtStartUp(void)
-{
-	int32 r = TheMemoryCard.CheckCardStateAtGameStartUp(CARD_ONE);
-	if (   r == CMemoryCard::ERR_DIRNOENTRY  || r == CMemoryCard::ERR_NOFORMAT
-		&& r != CMemoryCard::ERR_OPENNOENTRY && r != CMemoryCard::ERR_NONE )
-	{
-		LoadingScreen(nil, nil, "loadsc0");
-		
-		TheText.Unload();
-		TheText.Load();
-		
-		CFont::Initialise();
-		
-		FrontEndMenuManager.DrawMemoryCardStartUpMenus();
-	}
-}
-#endif
-
-#ifndef MASTER
-static void
-StartModelViewer(void)
-{
-	// This is TheModelViewer in LCS, but not compiled on III Mobile.
-	LoadingScreen("Loading the ModelViewer", NULL, GetRandomSplashScreen());
-	CAnimViewer::Initialise();
-	CTimer::Update();
 #ifndef PS2_MENU
-	FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-}
-#endif
-
-static void
-InitialiseGameOnce(void)
-{
-	//CoUninitialize();
-
-#ifdef PS2_MENU
-	extern char version_name[64];
-	if ( CGame::frenchGame || CGame::germanGame )
-		LoadingScreen(NULL, version_name, "loadsc24");
-	else
-		LoadingScreen(NULL, version_name, "loadsc0");
-
-	printf("Into TheGame!!!\n");
-#else				
-	LoadingScreen(nil, nil, "loadsc0");
-#endif
-	if ( !CGame::InitialiseOnceAfterRW() )
-		RsGlobal.quit = TRUE;
-
-#ifdef PS2_MENU
-	gGameState = GS_INIT_PLAYING_GAME;
-#else
-	gGameState = GS_INIT_FRONTEND;
-	TRACE("gGameState = GS_INIT_FRONTEND;");
-#endif
-}
-
-#ifndef PS2_MENU
-static void
+void
 RequestFrontend(void)
 {
 	LoadingScreen(nil, nil, "loadsc0");
@@ -2047,7 +1752,7 @@ RequestFrontend(void)
 #endif
 
 #ifndef PS2_MENU
-static void
+void
 ProcessFrontend(void)
 {
 	if(!WindowIconified)
@@ -2077,41 +1782,7 @@ ProcessFrontend(void)
 }
 #endif
 
-static void
-StartPlayingGame(void)
-{
-#ifdef PS2_MENU
-	CGame::Initialise("DATA\\GTA3.DAT");
-
-	//LoadingScreen("Starting Game", NULL, GetRandomSplashScreen());
-						
-	if (   TheMemoryCard.CheckCardInserted(CARD_ONE) == CMemoryCard::NO_ERR_SUCCESS
-		&& TheMemoryCard.ChangeDirectory(CARD_ONE, TheMemoryCard.Cards[CARD_ONE].dir)
-		&& TheMemoryCard.FindMostRecentFileName(CARD_ONE, TheMemoryCard.MostRecentFile) == true
-		&& TheMemoryCard.CheckDataNotCorrupt(TheMemoryCard.MostRecentFile))
-	{
-		strcpy(TheMemoryCard.LoadFileName, TheMemoryCard.MostRecentFile);
-		TheMemoryCard.b_FoundRecentSavedGameWantToLoad = true;
-						
-		if (CMenuManager::m_PrefsLanguage != TheMemoryCard.GetLanguageToLoad())
-		{
-			CMenuManager::m_PrefsLanguage = TheMemoryCard.GetLanguageToLoad();
-			TheText.Unload();
-			TheText.Load();
-		}
-						
-		CGame::currLevel = (eLevelName)TheMemoryCard.GetLevelToLoad();
-	}
-#else
-	InitialiseGame();
-
-	FrontEndMenuManager.m_bGameNotLoaded = false;
-#endif
-	gGameState = GS_PLAYING_GAME;
-	TRACE("gGameState = GS_PLAYING_GAME;");
-}
-
-static void
+void
 ProcessPlayingGame(void)
 {
 	float ms = (float)CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond();
@@ -2120,122 +1791,6 @@ ProcessPlayingGame(void)
 		if (!CMenuManager::m_PrefsFrameLimiter || (1000.0f / (float)RsGlobal.maxFPS) < ms)
 			RsEventHandler(rsIDLE, (void *)TRUE);
 	}
-}
-
-static void
-ProcessGameState(void)
-{
-					switch ( gGameState )
-					{
-						case GS_START_UP:
-						{
-#ifdef NO_MOVIES
-							gGameState = GS_INIT_ONCE;
-#else
-							gGameState = GS_INIT_LOGO_MPEG;
-#endif
-							TRACE("gGameState = GS_INIT_ONCE");
-							break;
-						}
-
-					    case GS_INIT_LOGO_MPEG:
-						{
-						    //if (!startupDeactivate)
-							//    PlayMovieInWindow(cmdShow, "movies\\Logo.mpg");
-						    gGameState = GS_LOGO_MPEG;
-						    TRACE("gGameState = GS_LOGO_MPEG;");
-						    break;
-					    }
-
-					    case GS_LOGO_MPEG:
-						{
-	//					    CPad::UpdatePads();
-
-	//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
-							    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetEnterJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetAltJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetTabJustDown())
-	//						    ++gGameState;
-
-						    break;
-					    }
-
-					    case GS_INIT_INTRO_MPEG:
-						{
-	//#ifndef NO_MOVIES
-	//					    CloseClip();
-	//					    CoUninitialize();
-	//#endif
-	//
-	//					    if (CMenuManager::OS_Language == LANG_FRENCH || CMenuManager::OS_Language == LANG_GERMAN)
-	//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitlesGER.mpg");
-	//					    else
-	//						    PlayMovieInWindow(cmdShow, "movies\\GTAtitles.mpg");
-
-						    gGameState = GS_INTRO_MPEG;
-						    TRACE("gGameState = GS_INTRO_MPEG;");
-						    break;
-					    }
-
-					    case GS_INTRO_MPEG:
-						{
-	//					    CPad::UpdatePads();
-	//
-	//					    if (startupDeactivate || ControlsManager.GetJoyButtonJustDown() != 0)
-							    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetLeftMouseJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetEnterJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetCharJustDown(' '))
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetAltJustDown())
-	//						    ++gGameState;
-	//					    else if (CPad::GetPad(0)->GetTabJustDown())
-	//						    ++gGameState;
-
-						    break;
-					    }
-
-						case GS_INIT_ONCE:
-						{
-							InitialiseGameOnce();
-							break;
-						}
-						
-#ifndef PS2_MENU
-						case GS_INIT_FRONTEND:
-						{
-							RequestFrontend();
-							break;
-						}
-						
-						case GS_FRONTEND:
-						{
-							ProcessFrontend();
-							break;
-						}
-#endif
-						
-						case GS_INIT_PLAYING_GAME:
-						{
-							StartPlayingGame();
-							break;
-						}
-						
-						case GS_PLAYING_GAME:
-						{
-							ProcessPlayingGame();
-							break;
-						}
-					}
 }
 
 static void
@@ -2248,44 +1803,6 @@ ReturnToForeground(void)
 		RsEventHandler(rsACTIVATE, (void *)TRUE);
 	}
 }
-
-#ifndef PS2_MENU
-static void
-RestartOrShutDownGame(void)
-{
-	if ( FrontEndMenuManager.m_bWantToLoad )
-	{
-		CGame::ShutDownForRestart();
-		CGame::InitialiseWhenRestarting();
-		DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-		FrontEndMenuManager.m_bWantToLoad = false;
-	}
-	else
-	{
-#ifndef MASTER
-		if ( gbModelViewer )
-			CAnimViewer::Shutdown();
-		else
-#endif
-		if ( gGameState == GS_PLAYING_GAME )
-			CGame::ShutDown();
-		
-		CTimer::Stop();
-		
-		if ( FrontEndMenuManager.m_bFirstTime == true )
-		{
-			gGameState = GS_INIT_FRONTEND;
-			TRACE("gGameState = GS_INIT_FRONTEND;");
-		}
-		else
-		{
-			gGameState = GS_INIT_PLAYING_GAME;
-			TRACE("gGameState = GS_INIT_PLAYING_GAME;");
-		}
-	}
-}
-#endif
 
 #ifdef _WIN32
 int PASCAL

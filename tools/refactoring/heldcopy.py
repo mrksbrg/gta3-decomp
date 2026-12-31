@@ -82,6 +82,23 @@ def elsewhere(path, stars, parameter, group):
     return deep == 2 or deep == 1 and m.group(1) in ("int16", "uint16", "int32", "uint32") and "CVector" in group
 
 
+NUMBER = "float|bool|bool8|(?:u?int(?:8|16|32)?)|(?:%s)\\s*\\*+\\s*" % WORD
+
+
+def number_of_a_struct(words, parameter, texts):
+    """Is `p.f` a number or a pointer of its own in a struct T, for a parameter `T &p`? Then no vector, colour or rectangle has it in it, whatever
+    else is called f. T is defined once in src/, with nothing but plain fields: no union, no base class, no function"""
+    m = re.fullmatch(r"(%s)\s*&\s*(%s)" % (WORD, WORD), parameter.strip())
+    if not m or len(words) != 2 or words[0] != m.group(2):
+        return False
+    found = [x.group(1) for t in texts if m.group(1) in t for x in re.finditer(r"\b(?:struct|class|union)\s+%s\b([^;{}]*\{[^{}]*\})?" % m.group(1), t) if x.group(1)]
+    if len(found) != 1 or any(re.search(r"\btypedef\b[^;]*\b%s\s*;" % m.group(1), t) for t in texts if m.group(1) in t):
+        return False
+    head, _, body = found[0].partition("{")
+    fields = [f.strip() for f in body.rstrip("}").split(";") if f.strip()]
+    return not head.strip() and not re.search(r"[(:]", body) and sum(bool(re.fullmatch(r"(?:%s)(?<=[\s*])%s|(?:%s)\s+%s" % (NUMBER, words[1], NUMBER, words[1]), f)) for f in fields) == 1
+
+
 def after_the_last_read(text, at, readers):
     """Does nothing read the reference after the write at this place? `readers`: how the body calls it, or its field of the struct.
     `x = color;` reads it before it writes. A body with a loop has no last read."""
@@ -93,8 +110,9 @@ def after_the_last_read(text, at, readers):
     return end > 0 and (not there or bool(here) and there == {here.group(1)}) and not set(re.findall(WORD, text[end:])) & set(readers)
 
 
-def writes(body, parameters, kind, names, readers=None, bytes_=()):
-    """What this body may write to an object of the type, or None. `readers`: see after_the_last_read(), for the function itself"""
+def writes(body, parameters, kind, names, readers=None, bytes_=(), texts=(), fresh=False):
+    """What this body may write to an object of the type, or None. `readers`: see after_the_last_read(), for the function itself.
+    `fresh`: it is a constructor, so `this->` is an object that nobody has a reference to yet"""
     fields = {f for group in SAME if kind in group for k in group for f in FIELDS[k]}
     text = re.sub(r"\boperator\b[^({]*", " ", body)
     if MEMORY.search(text):
@@ -130,6 +148,10 @@ def writes(body, parameters, kind, names, readers=None, bytes_=()):
         if elsewhere(path, at.group(1).strip(), given.get(words[0], ""), group):
             continue
         if words[0] in mine and not at.group(1).strip() and "->" not in path and "(" not in path:
+            continue
+        if fresh and not at.group(1).strip() and re.fullmatch(r"this\s*->\s*%s(?:\s*\.\s*%s)*" % (WORD, WORD), path):
+            continue
+        if re.fullmatch(r"%s\s*\.\s*%s" % (WORD, WORD), path) and not at.group(1).strip() and number_of_a_struct(words, given.get(words[0], ""), texts):
             continue
         if readers and after_the_last_read(text, m.start(), readers):
             continue
@@ -171,7 +193,7 @@ def why_not(effects, short, owner, kind, rel="", texts=None, readers=None):
             continue  # makes a new object
         for b in found:
             text = cppscan.blank(b.text)
-            why = writes(text, b.parameters, kind, names, readers if len(way) == 1 else None, bytes_)
+            why = writes(text, b.parameters, kind, names, readers if len(way) == 1 else None, bytes_, texts, n in effects.classes and len(way) > 1)
             if why:
                 return said(why)
             gone = {x for x in dead & set(re.findall(WORD, text)) if re.search(r"\b%s\s+%s\s*[;(=,\[{]|\b%s\s*\(" % (x, WORD, x), text)}  # an object of its own

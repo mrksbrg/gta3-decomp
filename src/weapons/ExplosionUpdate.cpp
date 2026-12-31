@@ -185,6 +185,24 @@ CExplosion::SpreadBlastAtFirst(CExplosion &explosion, RwRGBA &color)
 }
 
 void
+CExplosion::DoEffectsOfVehicleBlast(CExplosion &explosion, int32 someTime, RwRGBA &color)
+{
+	switch (explosion.m_ExplosionType)
+	{
+	case EXPLOSION_CAR:
+	case EXPLOSION_CAR_QUICK:
+		BurnExplodedCar(explosion, someTime, color);
+		break;
+	case EXPLOSION_TANK_GRENADE:
+	case EXPLOSION_HELI_BOMB:
+		SpreadBlastAtFirst(explosion, color);
+		break;
+	default:
+		break;
+	}
+}
+
+void
 CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color)
 {
 	switch (explosion.m_ExplosionType)
@@ -200,13 +218,8 @@ CExplosion::DoEffectsOfType(CExplosion &explosion, int32 someTime, RwRGBA &color
 		SetSurroundingsOnFire(explosion.m_vecPosition, explosion.m_pCreatorEntity);
 		FeedMolotovFire(explosion.m_nIteration, explosion.m_vecPosition, explosion.m_fZshift, color);
 		break;
-	case EXPLOSION_CAR:
-	case EXPLOSION_CAR_QUICK:
-		BurnExplodedCar(explosion, someTime, color);
-		break;
-	case EXPLOSION_TANK_GRENADE:
-	case EXPLOSION_HELI_BOMB:
-		SpreadBlastAtFirst(explosion, color);
+	default:
+		DoEffectsOfVehicleBlast(explosion, someTime, color);
 		break;
 	}
 }

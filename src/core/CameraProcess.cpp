@@ -301,7 +301,7 @@ CCamera::Process(void)
 
 	ProcessShake(this);
 	if(IsInTippedCar(Cams[ActiveCam].Mode))
-		SetMotionBlur(230, 230, 230, 215, MOTION_BLUR_LIGHT_SCENE);
+		SetMotionBlur(CMotionBlurColour(230, 230, 230, 215), MOTION_BLUR_LIGHT_SCENE);
 
 	CalculateDerivedValues();
 	CDraw::SetFOV(FOV);

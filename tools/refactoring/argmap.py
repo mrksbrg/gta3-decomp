@@ -31,6 +31,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import callorder  # noqa: E402
+import callerslocal  # noqa: E402
 import heldcopy  # noqa: E402
 import commandtable  # noqa: E402
 import cppscan  # noqa: E402
@@ -626,13 +627,16 @@ def is_copy(c, leaf, kind, order):
     return len(leaf) == 2 and heldcopy.value_type(c.old[order[leaf]][0]) == kind
 
 
-def copies(c, order, rel, notes, effects):
+def copies(c, order, rel, notes, effects, text=""):
     """What may change such an object while the function still reads it, or while the arguments of a call are worked out, or None"""
     mine = {}
     for kind, leaf in c.leaves:
         if is_copy(c, leaf, kind, order):
             mine.setdefault(kind, set()).update((leaf[1], c.old[order[leaf]][1]))
     for kind, names in sorted(mine.items()):
+        whose = [callerslocal.why_not(c.name, n, kind, text, effects) for _, leaf in c.leaves if is_copy(c, leaf, kind, order) for n in [c.old[order[leaf]][1]]] if c.alone else [""]
+        if not any(w is not None for w in whose):
+            continue  # each caller gives a variable of its own that nobody else can write to
         why = heldcopy.why_not(effects, c.short, c.owner.split("::")[-1], kind, rel, readers=names)
         if why:
             return "a %s of %s would be a copy now, and something may change it: %s" % (kind, c.name, why)
@@ -964,7 +968,7 @@ def compare_one(old, new, others, effects):
                 in_order(line, c, given, place, effects, f)
             noted += notes
         for c in functions:
-            why = copies(c, maps[c.name], next(f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))), noted, effects)
+            why = copies(c, maps[c.name], next(f for f in bare if any(g.name == c.name for g in splits.functions(bare[f]))), noted, effects, next(was[f] for f in was if any(g.name == c.name for g in splits.functions(was[f]))))
             if why:
                 raise Refused(why)
     except Refused as e:
