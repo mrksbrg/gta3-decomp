@@ -161,7 +161,7 @@ FindObstacleAtCorner(const CMatrix &objMat, CVector &posToCheck, float checkInte
 	posToCheck = objMat * posToCheck;
 	posToCheck.z += 0.6f;
 	return CWorld::TestSphereAgainstWorld(posToCheck, checkIntervalInDist, obj,
-		true, true, false, true, false, false);
+		{ true, true, false, true, false, false });
 }
 
 static void

@@ -36,9 +36,7 @@ LimitMinSector(const CVector &centre, float radius, int &minX)
 }
 
 CEntity *
-CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, bool checkBuildings,
-                               bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
-                               bool ignoreSomeObjects)
+CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIgnore, const CThingsToHit &things)
 {
 	CEntity *foundE = nil;
 
@@ -64,50 +62,40 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	for(int curY = minY; curY <= maxY; curY++) {
 		for(int curX = minX; curX <= maxX; curX++) {
 			CSector *sector = GetSector(curX, curY);
-			if(checkBuildings) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], centre,
-				                                     radius, entityToIgnore, false);
+			if(things.checkBuildings) {
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS], { centre, radius, entityToIgnore, false });
 				if(foundE) return foundE;
 
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
-				                                     centre, radius, entityToIgnore, false);
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], { centre, radius, entityToIgnore, false });
 				if(foundE) return foundE;
 			}
-			if(checkVehicles) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES], centre,
-				                                     radius, entityToIgnore, false);
+			if(things.checkVehicles) {
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES], { centre, radius, entityToIgnore, false });
 				if(foundE) return foundE;
 
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP],
-				                                     centre, radius, entityToIgnore, false);
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], { centre, radius, entityToIgnore, false });
 				if(foundE) return foundE;
 			}
-			if(checkPeds) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS], centre, radius,
-				                                     entityToIgnore, false);
+			if(things.checkPeds) {
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS], { centre, radius, entityToIgnore, false });
 				if(foundE) return foundE;
 
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS_OVERLAP], centre,
-				                                     radius, entityToIgnore, false);
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_PEDS_OVERLAP], { centre, radius, entityToIgnore, false });
 				if(foundE) return foundE;
 			}
-			if(checkObjects) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], centre,
-				                                     radius, entityToIgnore, ignoreSomeObjects);
+			if(things.checkObjects) {
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
 				if(foundE) return foundE;
 
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP],
-				                                     centre, radius, entityToIgnore, ignoreSomeObjects);
+				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], { centre, radius, entityToIgnore, things.ignoreSomeObjects });
 				if(foundE) return foundE;
 			}
-			if(!checkDummies)
+			if(!things.checkDummies)
 				continue;
-			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre,
-			                                     radius, entityToIgnore, false);
+			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], { centre, radius, entityToIgnore, false });
 			if(foundE) return foundE;
 
-			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP],
-			                                     centre, radius, entityToIgnore, false);
+			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], { centre, radius, entityToIgnore, false });
 			if(foundE) return foundE;
 		}
 	}
@@ -135,21 +123,20 @@ ReachesCar(float distance, CEntity *e, CColModel *eCol, float radius)
 }
 
 CEntity *
-CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float radius, CEntity *entityToIgnore,
-                                    bool ignoreSomeObjects)
+CWorld::TestSphereAgainstSectorList(CPtrList &list, const CSphereToTest &sphere)
 {
 	static CColModel OurColModel;
 
 	OurColModel.boundingSphere.center.x = 0.0f;
 	OurColModel.boundingSphere.center.y = 0.0f;
 	OurColModel.boundingSphere.center.z = 0.0f;
-	OurColModel.boundingSphere.radius = radius;
-	OurColModel.boundingBox.min.x = -radius;
-	OurColModel.boundingBox.min.y = -radius;
-	OurColModel.boundingBox.min.z = -radius;
-	OurColModel.boundingBox.max.x = radius;
-	OurColModel.boundingBox.max.y = radius;
-	OurColModel.boundingBox.max.z = radius;
+	OurColModel.boundingSphere.radius = sphere.radius;
+	OurColModel.boundingBox.min.x = -sphere.radius;
+	OurColModel.boundingBox.min.y = -sphere.radius;
+	OurColModel.boundingBox.min.z = -sphere.radius;
+	OurColModel.boundingBox.max.x = sphere.radius;
+	OurColModel.boundingBox.max.y = sphere.radius;
+	OurColModel.boundingBox.max.z = sphere.radius;
 	OurColModel.numSpheres = 1;
 	OurColModel.spheres = &OurColModel.boundingSphere;
 	OurColModel.numLines = 0;
@@ -158,7 +145,7 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 	OurColModel.ownsCollisionVolumes = false;
 
 	CMatrix sphereMat;
-	sphereMat.SetTranslate(spherePos);
+	sphereMat.SetTranslate(sphere.spherePos);
 
 	for(CPtrNode *node = list.first; node; node = node->next) {
 		CEntity *e = (CEntity *)node->item;
@@ -166,22 +153,22 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 		if(e->m_scanCode != GetCurrentScanCode()) {
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(CanSphereHit(e, entityToIgnore, ignoreSomeObjects)) {
+			if(CanSphereHit(e, sphere.entityToIgnore, sphere.ignoreSomeObjects)) {
 #ifdef FIX_BUGS
-				CVector diff = spherePos - e->GetBoundCentre();
+				CVector diff = sphere.spherePos - e->GetBoundCentre();
 #else
-				CVector diff = spherePos - e->GetPosition();
+				CVector diff = sphere.spherePos - e->GetPosition();
 #endif
 				float distance = diff.Magnitude();
 
-				if(e->GetBoundRadius() + radius > distance) {
+				if(e->GetBoundRadius() + sphere.radius > distance) {
 					CColModel *eCol = CModelInfo::GetColModel(e->GetModelIndex());
 					int collidedSpheres =
 					    CCollision::ProcessColModels(sphereMat, OurColModel, e->GetMatrix(), *eCol,
 					                                 gaTempSphereColPoints, nil, nil);
 
 					if(collidedSpheres != 0 ||
-					   (ReachesCar(distance, e, eCol, radius))) {
+					   (ReachesCar(distance, e, eCol, sphere.radius))) {
 						return e;
 					}
 				}

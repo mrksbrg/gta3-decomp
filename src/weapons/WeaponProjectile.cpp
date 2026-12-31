@@ -90,7 +90,7 @@ HandleBlockedProjectile(CWeapon *weapon, CEntity *shooter, CVector *fireSource, 
 			source    = shooter->GetPosition() - shooter->GetForward();
 			source.z -= 0.4f;
 
-			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
+			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, { false, false, true, false, false, false }) )
 				CProjectileInfo::AddProjectile(shooter, weapon->m_eWeaponType, source, 0.0f);
 			else
 				CProjectileInfo::RemoveNotAdd(shooter, weapon->m_eWeaponType, *fireSource);

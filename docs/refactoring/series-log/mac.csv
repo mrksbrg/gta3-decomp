@@ -520,3 +520,23 @@ mac-518,src/control/PathSearchNodes.cpp,smell Excess Number of Function Argument
 mac-519,src/core/ControllerTextKeyboard.cpp,smell Complex Method,2026-12-30 22:13,59bf48166d,9.55,0,2026-12-30 22:13,d976b7a07c,9.55,undone
 mac-520,src/core/ControllerTextKeyboard.cpp,smell Excess Number of Function Arguments,2026-12-30 22:14,b243d99c5a,9.55,0,2026-12-30 22:14,089d6bd64f,9.55,undone
 mac-521,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-30 22:14,56a8e5d5ea,9.53,0,2026-12-30 22:15,694973e2bb,9.53,undone
+mac-522,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:19,57cce63ffd,9.68,0,2026-12-30 22:19,47c0b7f265,9.68,undone
+mac-523,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:20,4595934d3d,9.68,0,2026-12-30 22:20,6abb0dd6df,9.68,undone
+mac-524,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 22:21,55c4ebf213,9.04,0,2026-12-30 22:21,7d2a0956ec,9.04,undone
+mac-525,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-30 22:21,b2eccee51a,9.68,0,2026-12-30 22:21,5c78c21e41,9.68,undone
+mac-526,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:22,1040063a3f,9.68,0,2026-12-30 22:22,864398990d,9.68,undone
+mac-527,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 22:22,1748d9f64e,9.68,0,2026-12-30 22:23,bca5269eb1,9.68,undone
+mac-528,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-30 22:39,138d4f1174,5.97,2,2026-12-30 22:45,810aa70de0,5.69,undone
+mac-529,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-30 22:45,16f2399040,6.52,0,2026-12-30 22:45,10a01e4aa1,6.52,undone
+mac-530,src/collision/CollisionLineModel.cpp,smell Large Method,2026-12-30 22:45,7a5b241517,8.31,1,2026-12-30 22:46,7fb956048a,8.31,undone
+mac-531,src/collision/ColTriangle.cpp,smell Excess Number of Function Arguments,2026-12-30 22:46,444a191b59,9.68,0,2026-12-30 22:46,456220e821,9.68,undone
+mac-532,src/collision/ColPoint.h,smell Excess Number of Function Arguments,2026-12-30 22:47,29d573994d,9.68,0,2026-12-30 22:47,579b4b5bdf,9.68,undone
+mac-533,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-30 22:47,b623b430d8,6.52,0,2026-12-30 22:47,64c12a4206,6.52,undone
+mac-534,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 22:47,f505af6cd7,8.54,2,2026-12-30 22:49,7df0cc1e10,8.3,undone
+mac-535,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-30 22:50,b839c93f10,5.97,3,2026-12-30 22:57,6f65c62ea4,5.72,undone
+mac-536,src/entities/PhysicalSectorList.cpp,smell Large Method,2026-12-30 23:01,c0db70ac61,8.28,0,2026-12-30 23:01,8e6ea4f84d,8.28,undone
+mac-537,src/entities/PhysicalImpact.cpp,smell Large Method,2026-12-30 23:01,f9c0f9b52c,8.06,0,2026-12-30 23:02,d08f96eec9,8.06,undone
+mac-538,src/entities/PhysicalImpact.cpp,smell Large Method,2026-12-30 23:08,17186df50e,8.06,2,2026-12-30 23:10,748ecf3304,8.1,kept
+mac-539,src/control/ScriptDebugCommands.cpp,smell Complex Method,2026-12-30 23:26,6281d41094,8.89,5,2026-12-30 23:33,837ba921d6,8.79,undone
+mac-540,src/control/ScriptDebugCommands.cpp,smell Complex Method,2026-12-30 23:35,24ec1ba852,8.89,2,2026-12-30 23:38,e2b336f390,8.99,kept
+mac-541,src/core/PadRead.cpp,smell Complex Method,2026-12-30 23:59,0877f2d6bd,8.14,3,2026-12-31 00:01,1d449ab9cd,8.23,kept

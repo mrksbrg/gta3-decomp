@@ -516,7 +516,7 @@ CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 	foundPos.z -= 0.5f;
 
 	// If there is another car between target car and us.
-	if (CWorld::TestSphereAgainstWorld((foundPos + helperPos) / 2.0f, 0.25f, veh, false, true, false, false, false, false)) {
+	if (CWorld::TestSphereAgainstWorld((foundPos + helperPos) / 2.0f, 0.25f, veh, { false, true, false, false, false, false })) {
 
 		CColModel *vehCol = veh->GetModelInfo()->GetColModel();
 		CVector *colMin = &vehCol->boundingBox.min;

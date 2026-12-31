@@ -71,7 +71,7 @@ static void
 SearchBoat(CPlayerPed *player)
 {
 	CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
-							false, true, false, false, false, false);
+							{ false, true, false, false, false, false });
 	if (IsBoat(nearVeh))
 		player->bTryingToReachDryLand = true;
 	else

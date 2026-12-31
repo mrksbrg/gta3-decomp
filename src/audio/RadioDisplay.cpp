@@ -243,13 +243,21 @@ static const tStationName aStationNames[] = {
 };
 
 static bool
-FindStationName(int8 pRetune, wchar *&string, wchar *&pCurrentStation)
+FindNameInTable(int8 pRetune, wchar *&string)
 {
 	for(const tStationName &row : aStationNames)
 		if(row.station == pRetune) {
 			string = TheText.Get(row.name);
 			return true;
 		}
+	return false;
+}
+
+static bool
+FindStationName(int8 pRetune, wchar *&string, wchar *&pCurrentStation)
+{
+	if(FindNameInTable(pRetune, string))
+		return true;
 
 	switch(pRetune) {
 	case USERTRACK:

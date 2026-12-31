@@ -194,14 +194,22 @@ static const tModeProcess aModeProcesses[] = {
 #endif
 };
 
-static void
-ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
+static bool
+ProcessModeOfTable(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
 {
 	for(const tModeProcess &row : aModeProcesses)
 		if(row.mode == cam->Mode){
 			(cam->*row.process)(CameraTarget, TargetOrientation, cam->SpeedVar, TargetSpeedVar);
-			return;
+			return true;
 		}
+	return false;
+}
+
+static void
+ProcessCurrentMode(CCam *cam, const CVector &CameraTarget, float TargetOrientation, float TargetSpeedVar)
+{
+	if(ProcessModeOfTable(cam, CameraTarget, TargetOrientation, TargetSpeedVar))
+		return;
 
 	switch(cam->Mode){
 	case CCam::MODE_FOLLOWPED:

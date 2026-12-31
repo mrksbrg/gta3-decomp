@@ -1,5 +1,17 @@
 # Results of the checks of lane lap2
 
+**FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
+
+- **Recipe Q, *Pick by Number*** (`picknum.py`).
+- **Recipe K, *Keep the Order*** (`fixedorder.py`): the random numbers of one statement get a variable each, in the order in which the played game draws them. It needs a Windows computer.
+- **Recipe V with a member function:** the struct stands in the `.cpp` file, the header gets `struct Name;` in front of the class and the one declaration (`members.py`).
+- **Recipes E and D may give back three values** (`outputs.py`), the returned one included. A variable that some path leaves unset may still not be handed on or returned, unless the old code read it there.
+- **Recipe A with an `#if` between the arguments of a call** (`argmap.py`): compared once for each way to choose those lines.
+- **Repaired as well:** a loop that both ways of an `#if` open, with a line in front (`taken.py`); a `static` function in a table beside a member function of the same last name (`argmap.py`); a case with braces that only calls functions (`rowtable.py`); a constant of the class as a case label, `CMenuManager::LANGUAGE_FRENCH` (`splitswitch.py`); a helper under an `#if` with `--trial left-out`, also where no build here compiles that setting (`step.py`, `replayed.py`); a helper right behind a `case` label (`samewords.py`); the value of a variable, `= TRUE`, that was taken for a declaration, and a variable between the `#include` lines in a split (`splits.py`, `everybranch.py`); up to 256 ways to choose the `#if` lines with `--trial left-out` (`everybranch.py`).
+- **Recipe X, wider in two ways** (`splitswitch.py`): the cases may go into a new member function of the class, declared by one line in the header, and the value of the `switch` may be a call that only reads, such as `car->GetModelIndex()`.
+
+**FILES LENT TO LANE MAC** (2026-12-30 22:40): `src/entities`, `src/animation`, `src/math` (without `VuVector.cpp`), `Garages*`, `Record*`, `Replay*`, `FileLoader*`, `Streaming*`, `ZoneCull*`. Please start nothing new there. You still change your single calls in `Entity.cpp` (shadows and lights); lane mac leaves that file and `TransformPoints` alone. You keep `src/renderer`, `src/text`, `Pickup*`, `World*` and `sampman_miles*`.
+
 **A CAST IN RECIPE A IS ALLOWED** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
 
 - **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
@@ -83,7 +95,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-81` passed round 81; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-82` passed round 82; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

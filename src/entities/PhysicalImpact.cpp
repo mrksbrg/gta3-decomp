@@ -31,6 +31,65 @@ PushPed(CPhysical *A, CVector &fA, bool ispedcontactB)
 	}
 }
 
+static void
+TouchObject(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
+{
+	TouchGlass(B, impulseA);
+	if(!A->bInfiniteMass)
+		A->ApplyMoveForce(colpoint.GetNormal() * (1.0f + A->m_fElasticity) * impulseA);
+}
+
+static void
+BounceOff(CPhysical *A, CColPoint &colpoint, float impulseA)
+{
+	if(!A->bInfiniteMass)
+		A->ApplyMoveForce(colpoint.normal*(1.0f + A->m_fElasticity)*impulseA);
+}
+
+// Two bodies that hit each other: how fast and how heavy they are where they touch, seen from the middle of each
+struct HitOfTwoBodies
+{
+	CPhysical *A;
+	CPhysical *B;
+	float speedA;
+	float speedB;
+	float speedSum;
+	float mA;
+	float mB;
+	float massFactorA;
+	float massFactorB;
+	CVector pointposA;
+	CVector pointposB;
+};
+
+static void
+PushTwoBodies(HitOfTwoBodies hit, CColPoint &colpoint, float &impulseA, float &impulseB)
+{
+	float eA = GetSpeedAfterHit(hit.A, hit.B, hit.speedA, hit.speedSum);
+	float eB = GetSpeedAfterHit(hit.B, hit.A, hit.speedB, hit.speedSum);
+	impulseA = (eA - hit.speedA) * hit.mA;
+	impulseB = -(eB - hit.speedB) * hit.mB;
+	CVector fA = colpoint.normal*(impulseA/hit.massFactorA);
+	CVector fB = colpoint.normal*(-impulseB/hit.massFactorB);
+	if(hit.A->IsVehicle() && !hit.A->bHasHitWall){
+		DampVehicleImpulse(hit.A, colpoint, fA, hit.pointposA);
+	}
+	if(hit.B->IsVehicle() && !hit.B->bHasHitWall){
+		DampHitVehicle(hit.B, colpoint, fB, hit.pointposB);
+		if(CWorld::bNoMoreCollisionTorque){
+#ifdef FIX_BUGS
+			hit.B->ApplyFrictionMoveForce(fB*-0.3f);
+			hit.B->ApplyFrictionTurnForce(fB*-0.3f, hit.pointposB);
+#else
+			hit.A->ApplyFrictionMoveForce(fB*-0.3f);
+			hit.A->ApplyFrictionTurnForce(fB*-0.3f, hit.pointposB);
+#endif
+		}
+	}
+	PushHittingBody(hit.A, fA, hit.pointposA);
+	PushBody(hit.B, fB, hit.pointposB);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -58,9 +117,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					if(impulseA > Bobj->m_fUprootLimit){
 						BreakOrMove(A, B, colpoint, impulseA);
 					}else{
-						TouchGlass(B, impulseA);
-						if(!A->bInfiniteMass)
-							A->ApplyMoveForce(colpoint.GetNormal() * (1.0f + A->m_fElasticity) * impulseA);
+						TouchObject(A, B, colpoint, impulseA);
 						return true;
 					}
 				}else if(!B->bInfiniteMass)
@@ -69,8 +126,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				if(B->bInfiniteMass){
 					impulseA = -speedA * A->m_fMass;
 					impulseB = 0.0f;
-					if(!A->bInfiniteMass)
-						A->ApplyMoveForce(colpoint.normal*(1.0f + A->m_fElasticity)*impulseA);
+					BounceOff(A, colpoint, impulseA);
 					return true;
 				}
 			}
@@ -175,29 +231,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
-			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
-			impulseA = (eA - speedA) * mA;
-			impulseB = -(eB - speedB) * mB;
-			CVector fA = colpoint.normal*(impulseA/massFactorA);
-			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			if(A->IsVehicle() && !A->bHasHitWall){
-				DampVehicleImpulse(A, colpoint, fA, pointposA);
-			}
-			if(B->IsVehicle() && !B->bHasHitWall){
-				DampHitVehicle(B, colpoint, fB, pointposB);
-				if(CWorld::bNoMoreCollisionTorque){
-#ifdef FIX_BUGS
-					B->ApplyFrictionMoveForce(fB*-0.3f);
-					B->ApplyFrictionTurnForce(fB*-0.3f, pointposB);
-#else
-					A->ApplyFrictionMoveForce(fB*-0.3f);
-					A->ApplyFrictionTurnForce(fB*-0.3f, pointposB);
-#endif
-				}
-			}
-			PushHittingBody(A, fA, pointposA);
-			PushBody(B, fB, pointposB);
+			PushTwoBodies({ A, B, speedA, speedB, speedSum, mA, mB, massFactorA, massFactorB, pointposA, pointposB }, colpoint, impulseA, impulseB);
 			return true;
 		}
 	}

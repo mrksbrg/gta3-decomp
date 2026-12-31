@@ -7,6 +7,7 @@
 #include "SaveBuf.h"
 #include "Streaming.h"
 #include "World.h"
+#include "PoolsMissionVehicles.h"
 
 #ifndef COMPATIBLE_SAVES
 static void
@@ -108,17 +109,6 @@ VALIDATESAVEBUF(size)
 }
 
 static bool
-HasPassenger(CVehicle *pVehicle)
-{
-	bool bHasPassenger = false;
-	for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
-		if (pVehicle->pPassengers[j])
-			bHasPassenger = true;
-	}
-	return bHasPassenger;
-}
-
-static bool
 IsCarOrBoat(CVehicle *pVehicle)
 {
 	return pVehicle->IsCar() || pVehicle->IsBoat();
@@ -134,64 +124,6 @@ SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
 	pVehicle->Save(buf);
 }
 #endif
-
-static bool
-IsVehicleEmpty(CVehicle *pVehicle, bool bHasPassenger)
-{
-	return !pVehicle->pDriver && !bHasPassenger;
-}
-
-#ifdef MISSION_REPLAY
-static bool
-IsKeptInSave(CVehicle *pVehicle, bool bForceSaving)
-{
-	return pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving;
-}
-#endif
-
-#ifdef MISSION_REPLAY
-static bool
-IsCarOfQuickSave(CVehicle *pVehicle)
-{
-	return CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
-}
-#endif
-
-static void
-CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
-{
-	bool bHasPassenger = HasPassenger(pVehicle);
-#ifdef MISSION_REPLAY
-	bool bForceSaving = IsCarOfQuickSave(pVehicle);
-#ifdef FIX_BUGS
-	if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
-#else
-	if (!pVehicle->pDriver && !bHasPassenger) {
-#endif
-		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
-			++nNumCars;
-		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
-			++nNumBoats;
-#else
-	if (!pVehicle->pDriver && !bHasPassenger) {
-		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
-			++nNumCars;
-		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
-			++nNumBoats;
-#endif
-	}
-}
-
-static void
-CountMissionVehicles(int nPoolSize, int &nNumCars, int &nNumBoats)
-{
-	for (int i = 0; i < nPoolSize; i++) {
-		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle)
-			continue;
-		CountMissionVehicle(pVehicle, nNumCars, nNumBoats);
-	}
-}
 
 static void
 SaveMissionVehicle(uint8 *&buf, CVehicle *pVehicle)
