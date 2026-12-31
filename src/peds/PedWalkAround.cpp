@@ -394,11 +394,9 @@ static bool
 HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 {
 	if (Abs(way.angleDiffBtwObjCenterAndForward) < way.objTopRightHeading) {
-		if (HeadPastBackSide(ped, way, localPosToHead))
-			return true;
+		return HeadPastBackSide(ped, way, localPosToHead);
 	} else if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
-		if (HeadPastSide(ped, way, localPosToHead))
-			return true;
+		return HeadPastSide(ped, way, localPosToHead);
 	} else {
 		HeadPastFront(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.goingToEnterCar, way.goingToEnterCarAndItsVan,
 			way.entityOnTopLeftOfObj, way.entityOnTopRightOfObj }, localPosToHead);
