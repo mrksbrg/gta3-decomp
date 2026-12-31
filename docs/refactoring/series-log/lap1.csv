@@ -349,4 +349,4 @@ lap1-343,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 01:37,0ee9
 lap1-344,src/core/FrontendOptionTexts.cpp,smell FindNameOfMap and FindNameOfGameType are written twice,2026-12-31 02:25,fbf0445d7a,9.38,2,2026-12-31 02:27,085dbf407f,9.38,undone
 lap1-345,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:29,57f95d66d8,8.08,1,2026-12-31 02:31,523f57e8cb,8.08,undone
 lap1-346,src/peds/PedThreats.cpp,smell LookForDriverToFear and LookForPedToFear take five arguments,2026-12-31 02:35,1ade0b11cd,8.08,2,2026-12-31 02:38,54a79ef384,8.33,kept
-lap1-347,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:38,aa87f027a3,8.33,,,,,open
+lap1-347,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:38,aa87f027a3,8.33,10,2026-12-31 02:47,a7f5df31ef,9.68,kept
