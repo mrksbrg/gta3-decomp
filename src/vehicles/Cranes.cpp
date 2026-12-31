@@ -172,16 +172,16 @@ IsPositionMissing(float X, float Y)
 }
 
 static float
-FindPickupHeight(bool bIsCrusher, bool bIsMilitary, float X, float Y)
+FindPickupHeight(const CCraneUse &use, const CCranePlace &pickup)
 {
 	float Z;
 
-	if (bIsCrusher)
+	if (use.isCrusher)
 		Z = CRUSHER_Z;
-	else if (bIsMilitary)
+	else if (use.isMilitary)
 		Z = MILITARY_Z;
 	else
-		Z = CWorld::FindGroundZForCoord(X, Y);
+		Z = CWorld::FindGroundZForCoord(pickup.x, pickup.y);
 	return Z;
 }
 
@@ -229,7 +229,7 @@ void CCranes::ActivateCrane(const CCranePickupArea &pickup, const CCraneDropOff 
 	SetMilitary(use.isMilitary, pCrane, military);
 	pCrane->m_nCraneState = CCrane::IDLE;
 	float Z;
-	Z = FindPickupHeight(use.isCrusher, use.isMilitary, (pickup.infX + pickup.supX) / 2, (pickup.infY + pickup.supY) / 2);
+	Z = FindPickupHeight({ use.isCrusher, use.isMilitary }, { (pickup.infX + pickup.supX) / 2, (pickup.infY + pickup.supY) / 2 });
 	pCrane->FindParametersForTarget({ (pickup.infX + pickup.supX) / 2, (pickup.infY + pickup.supY) / 2, Z }, { &pCrane->m_fPickupAngle, &pCrane->m_fPickupDistance, &pCrane->m_fPickupHeight });
 	pCrane->FindParametersForTarget({ dropOff.x, dropOff.y, dropOff.z }, { &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight });
 }
