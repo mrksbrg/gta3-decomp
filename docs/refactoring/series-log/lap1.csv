@@ -396,4 +396,4 @@ lap1-390,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-1
 lap1-391,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-31 08:33,d9aadea64b,7.52,5,2026-12-31 08:38,bf4a0bfb76,7.95,kept,
 lap1-392,src/core/WorldLineOfSight.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 08:45,01c59ed399,9.09,3,2026-12-31 08:47,2159bdbce4,9.38,kept,
 lap1-393,src/collision/CollisionLineBox.cpp,function CCollision::ProcessLineBox,2026-12-31 08:47,f5c08e29be,8.87,3,2026-12-31 08:49,cc123b06e3,8.87,undone,
-lap1-394,src/peds/PedObjective.cpp,smell Overall Code Complexity,2026-12-31 08:54,80e7931f49,9.38,,,,,open,
+lap1-394,src/peds/PedObjective.cpp,smell Overall Code Complexity,2026-12-31 08:54,80e7931f49,9.38,10,2026-12-31 09:01,b3ca5796be,10.0,kept,
