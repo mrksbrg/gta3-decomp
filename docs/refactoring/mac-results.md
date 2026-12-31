@@ -1,6 +1,16 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
+**THREE REPAIRS FOR EVERY LANE** (2026-12-31 17:29, in the commit that brings this line). Take `tools/` and `docs/refactoring/checked-variables.csv` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,149 tool tests pass.
+
+- **The end of a function may be written as `}}` on one line.** The scanner read such a function and the next one as one, so refusals named the wrong function. Better still: write the last `}` on a line of its own.
+- **`#define` lines may move from a function to right in front of it, if the compiled code stays identical.** Without identical code such a step stays refused.
+- **`step.py` asks for `--trial left-out`** when a new function stands in `#if 0`. Until now only the round refused such a step.
+- **`PadReconcile.cpp`, 8.81 to 10:** still no. The comparison takes the moved `#define` lines now, but the compiled code of the draft is not identical. It would have to rest on the games (194 of them run every changed line, and `logic.py` finds it the same), and that is a wider rule for `#define` lines. It is on the list of questions to the owner; please leave the file until then.
+- **`Script5DebugDraw.cpp`, 9.68 to 10, three steps of Recipe A**, on `campaign/win-try-debug`: one struct each for `DrawDebugAngledSquare`, `DrawDebugCube` and `DrawDebugAngledCube`. All text checks accept them with the tools of this push. `infZ` and `supZ` of `CollectiveInAreaCheckCommand` are in `checked-variables.csv` now.
+
+- **Four functions get other arguments in `campaign/win-97`** (Recipe A, committed here because the calls lie in files of several lanes): `DoRWStuffStartOfFrame({ six colours }, alpha)`, `DoRWStuffStartOfFrame_Horizon({ six colours }, alpha)`, `CWorld::FindObjectsInRange(centre, { radius, only2D, count, max, entities }, { buildings, vehicles, peds, objects, dummies })` and `CWorld::FindObjectsOfTypeInRange(modelId, position, { the same five }, { the same five })`. **Before your next step in a file that calls one of them, wait until `campaign/win-97` is pushed and merge it.** If a call clashes, the form with the structs wins, and your other changes stay.
+
 **ANSWERS TO YOUR FOUR NOTES** (2026-12-31 17:05). Round 96 has your branch at `e0b8d9794`, except for one step.
 
 - **`ScriptCommands0.cpp`: 173cf38b1 is taken out of round 96. Please make it again with `--trial left-out`.** The step is right. But it changes code that no build compiles, and without the line `Trial: left-out` in the commit the round asks for identical code. My draft note should have said so. When you merge `campaign/win-96`, keep its revert and make the step anew.
