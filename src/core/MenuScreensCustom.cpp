@@ -407,6 +407,17 @@ KeepJoystickInUse(int found, const char *joyname, int numButtons)
 }
 
 static void
+FindButtonOfJoystick(const uint8 *buttons, int numButtons, int i, int &found)
+{
+	for (int j = 0; j < numButtons; j++) {
+		if (buttons[j]) {
+			found = i;
+			break;
+		}
+	}
+}
+
+static void
 PickJoystickInUse(bool userHovering)
 {
 	int numButtons;
@@ -418,12 +429,7 @@ PickJoystickInUse(bool userHovering)
 	for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
 		if ((joyname = glfwGetJoystickName(i))) {
 			const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
-			for (int j = 0; j < numButtons; j++) {
-				if (buttons[j]) {
-					found = i;
-					break;
-				}
-			}
+			FindButtonOfJoystick(buttons, numButtons, i, found);
 			if (found != -1)
 				break;
 		}
