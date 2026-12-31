@@ -252,6 +252,16 @@ MovePointsToWorld(const CMatrix &matrixB, CColPoint *spherepoints, int numCollis
 	}
 }
 
+#ifndef VU_COLLISION
+static void
+TakeAllLines(const CColModel &modelA, int *aLineIndicesA, int &numLinesA)
+{
+	int i;
+	for(i = 0; i < modelA.numLines; i++)
+		aLineIndicesA[numLinesA++] = i;
+}
+#endif
+
 #ifdef VU_COLLISION
 static CColTriangle*
 UnpackTriangle(CColModel &modelB, int i, VuTriangle &vutri)
@@ -761,8 +771,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numLinesA = 0;
 	FindSpheresInBox({ &modelA, &modelB, aSpheresA }, aSphereIndicesA, numSpheresA);
 	// no actual check???
-	for(i = 0; i < modelA.numLines; i++)
-		aLineIndicesA[numLinesA++] = i;
+	TakeAllLines(modelA, aLineIndicesA, numLinesA);
 	// No collision
 	if(numSpheresA == 0 && numLinesA == 0)
 		return 0;
