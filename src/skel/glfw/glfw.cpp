@@ -1272,6 +1272,12 @@ void dummyHandler(int sig){
 #endif
 #endif
 
+static bool
+HasWindowSize(int width, int height)
+{
+	return RwInitialised && height > 0 && width > 0;
+}
+
 void resizeCB(GLFWwindow* window, int width, int height) {
 	/*
 	* Handle event to ensure window contents are displayed during re-size
@@ -1285,7 +1291,7 @@ void resizeCB(GLFWwindow* window, int width, int height) {
 		RsEventHandler(rsIDLE, (void *)TRUE);
 	}
 
-	if (RwInitialised && height > 0 && width > 0) {
+	if (HasWindowSize(width, height)) {
 		RwRect r;
 
 		// TODO fix artifacts of resizing with mouse
