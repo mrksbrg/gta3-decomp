@@ -2992,3 +2992,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2027-01-01,,G,CPad::UpdateMouse,src/core/PadMouseUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,E,TurnTheShortWay,src/core/CameraPs2Transition.cpp,identical,19.44.35230,d06a7ceb3560,
 2027-01-01,,E,TurnTheShortWay,src/core/CameraPs2Transition.cpp,identical,19.44.35230,d06a7ceb3560,
+2027-01-01,,E,TurnTheShortWay,src/core/CameraPs2Transition.cpp,identical,19.44.35230,d06a7ceb3560,
