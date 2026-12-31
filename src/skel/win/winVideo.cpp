@@ -558,21 +558,10 @@ StartChosenMode(const RwVideoMode &vm)
 	return TRUE;
 }
 
-RwBool
-psSelectDevice()
+static RwBool
+ChooseModeAtStart(RwVideoMode &vm)
 {
-	RwVideoMode			vm;
-	RwInt32				AutoRenderer = 0;
-	
-
 	RwBool modeFound = FALSE;
-	
-	if ( !ChooseSubSystem() )
-		return FALSE;
-
-#ifdef IMPROVED_VIDEOMODE
-	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
-#endif
 
 #ifndef IMPROVED_VIDEOMODE
 	if ( !useDefault )
@@ -587,6 +576,25 @@ psSelectDevice()
 			return FALSE;
 	}
 #endif
+	return TRUE;
+}
+
+RwBool
+psSelectDevice()
+{
+	RwVideoMode			vm;
+	RwInt32				AutoRenderer = 0;
+	
+
+	if ( !ChooseSubSystem() )
+		return FALSE;
+
+#ifdef IMPROVED_VIDEOMODE
+	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
+#endif
+
+	if ( !ChooseModeAtStart(vm) )
+		return FALSE;
 
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
