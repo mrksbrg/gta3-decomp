@@ -162,13 +162,19 @@ SwapIfReversed(float &inf, float &sup)
 	}
 }
 
+static int16
+GetNumberOfParameters(bool b3D)
+{
+	return b3D ? 8 : 6;
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
 	float infX, infY, infZ, supX, supY, supZ;
 	b3D = Is3DCollectiveInAreaCommand(command);
 
-	CollectParameters(pIp, b3D ? 8 : 6);
+	CollectParameters(pIp, GetNumberOfParameters(b3D));
 	infX = *(float*)&ScriptParams[1];
 	infY = *(float*)&ScriptParams[2];
 	if (b3D) {
