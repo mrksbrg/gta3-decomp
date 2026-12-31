@@ -829,12 +829,20 @@ StoreChosenVideoMode(const RwVideoMode &vm)
 #endif
 
 #ifdef IMPROVED_VIDEOMODE
+static bool
+IsScreenSizeUnset(void)
+{
+	return FrontEndMenuManager.m_nPrefsWidth == 0 ||
+	       FrontEndMenuManager.m_nPrefsHeight == 0 ||
+	       FrontEndMenuManager.m_nPrefsDepth == 0;
+}
+#endif
+
+#ifdef IMPROVED_VIDEOMODE
 static void
 UseScreenOfDesktopIfUnset(void)
 {
-	if(FrontEndMenuManager.m_nPrefsWidth == 0 ||
-	   FrontEndMenuManager.m_nPrefsHeight == 0 ||
-	   FrontEndMenuManager.m_nPrefsDepth == 0){
+	if(IsScreenSizeUnset()){
 		// Defaults if nothing specified
 		const GLFWvidmode *mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
 		FrontEndMenuManager.m_nPrefsWidth = mode->width;
