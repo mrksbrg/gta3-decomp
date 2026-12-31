@@ -1,374 +1,375 @@
-id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
-lap1-001,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 14:20,591216a419,4.12,16,2026-12-23 14:23,b76b710942,4.86,kept
-lap1-002,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 14:51,aa85d82b89,4.66,6,2026-12-23 14:52,76a0c7187a,5.21,kept
-lap1-003,src/core/CamCar.cpp,function CCam::RotCamIfInFrontCar,2026-12-23 14:52,7e0a13b85f,5.21,6,2026-12-23 14:57,e6b7081575,5.58,kept
-lap1-004,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 14:57,7d85a31cc6,5.58,6,2026-12-23 15:03,077beb9ff2,5.9,kept
-lap1-005,src/core/CamCar.cpp,function CCam::FixCamIfObscured,2026-12-23 15:03,74d679cac5,5.9,4,2026-12-23 15:07,6b5f665893,6.14,kept
-lap1-006,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:18,3536f468f1,4.82,9,2026-12-23 15:22,81f3baeac5,5.43,kept
-lap1-007,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 15:22,e7a46a7c9f,5.43,15,2026-12-23 15:30,82cb5ef150,6.51,kept
-lap1-008,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 15:30,22ebfd5c1f,4.86,9,2026-12-23 15:36,e2cf9f24a2,5.12,kept
-lap1-009,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 15:43,801efb714e,6.14,0,2026-12-23 15:43,4090ec7dd6,6.14,undone
-lap1-010,src/core/CamCar.cpp,function FindDeltaBetaBehindBoat,2026-12-23 15:43,07815650b9,6.14,2,2026-12-23 15:43,27aec71817,6.23,kept
-lap1-011,src/core/CamCar.cpp,function CCam::WorkOutCamHeightWeeCar,2026-12-23 15:43,694df4155e,6.23,5,2026-12-23 15:44,84032d371a,6.97,kept
-lap1-012,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:44,fbec989aef,6.51,1,2026-12-23 15:46,f3578a0b21,6.54,kept
-lap1-013,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 15:46,44fb07a1ed,6.54,3,2026-12-23 15:48,86618f99b0,6.54,undone
-lap1-014,src/core/CamAim.cpp,function CCam::Process_Rocket,2026-12-23 16:25,55e230c6b0,3.77,3,2026-12-23 16:27,b351883af1,3.98,kept
-lap1-015,src/core/CamAim.cpp,function CCam::Process_M16_1stPerson,2026-12-23 16:27,3e17981ee3,3.98,2,2026-12-23 16:27,8f4e316bf2,3.99,kept
-lap1-016,src/core/CamAim.cpp,function CCam::Process_Sniper,2026-12-23 16:27,1dba9e735a,3.99,3,2026-12-23 16:30,bbdeb17f3d,4.17,kept
-lap1-017,src/core/CamAim.cpp,function CCam::Process_1rstPersonPedOnPC,2026-12-23 16:30,b54b5751e2,4.17,2,2026-12-23 16:30,ed19733a5a,4.62,kept
-lap1-018,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 16:30,f595c491f9,8.55,1,2026-12-23 16:30,c5a4111647,8.57,kept
-lap1-019,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 16:30,b72f19dc60,8.57,2,2026-12-23 16:31,6c751c92db,8.7,kept
-lap1-020,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 16:31,47621c8cdd,7.93,1,2026-12-23 16:31,84c5fc7889,8.11,kept
-lap1-021,src/core/Cam.cpp,function CCam::LookRight,2026-12-23 16:31,9048e7b32f,2.82,1,2026-12-23 16:31,2166eaf519,2.88,kept
-lap1-022,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 16:31,cbda88dda7,2.88,2,2026-12-23 16:31,390d13b7a0,3.18,kept
-lap1-023,src/core/Cam.cpp,function CCam::Process_Fight_Cam,2026-12-23 16:31,ec3a0bd334,3.18,4,2026-12-23 16:32,ad0885b663,3.26,kept
-lap1-024,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 16:32,05c2fd3f12,6.54,2,2026-12-23 16:32,c91c7404d3,6.93,kept
-lap1-025,src/core/CamScene.cpp,function CCam::Process_ReactionCam,2026-12-23 16:32,8a65f5d5d3,6.72,1,2026-12-23 16:32,ac9ad514cf,7.21,kept
-lap1-026,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:32,1e3cbb5aa7,9.53,1,2026-12-23 16:32,f2ad7b24d8,9.84,kept
-lap1-027,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:33,3ff4405ab8,9.84,1,2026-12-23 16:33,c56cea42d5,10.0,kept
-lap1-028,src/core/References.cpp,function CEntity::ResolveReferences,2026-12-23 16:33,1ffab03c9f,9.68,1,2026-12-23 16:33,7ce6f06381,9.84,kept
-lap1-029,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:33,aa3718d43c,7.72,3,2026-12-23 16:33,bf7636ce4d,8.34,kept
-lap1-030,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:33,091dd8114c,8.34,2,2026-12-23 16:33,c5c2cf3f2b,8.95,kept
-lap1-031,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:34,b5bd510fbc,8.95,4,2026-12-23 16:34,ed26a86650,9.68,kept
-lap1-032,src/core/Zones.cpp,function CTheZones::ZoneIsEntirelyContainedWithinOtherZone,2026-12-23 16:34,a24f1dc400,7.26,1,2026-12-23 16:34,2aaf758a3b,7.84,kept
-lap1-033,src/core/EventList.cpp,function CEventList::ReportCrimeForEvent,2026-12-23 16:34,8f1ab25538,7.87,1,2026-12-23 16:34,3fa4ce0e03,7.96,kept
-lap1-034,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 16:34,000da33168,7.96,5,2026-12-23 16:35,067c49ab13,8.15,kept
-lap1-035,src/core/SurfaceTable.cpp,function CSurfaceTable::Initialise,2026-12-23 16:35,da3c535547,7.31,1,2026-12-23 16:35,e8c328a0d2,7.54,kept
-lap1-036,src/core/Timer.cpp,function CTimer::Update,2026-12-23 16:35,dfe069a269,8.45,1,2026-12-23 16:35,98afec8e90,9.24,kept
-lap1-037,src/core/CdStream_win.cpp,function CdStreamGetStatus,2026-12-23 16:35,2a02a57b49,8.35,1,2026-12-23 16:36,2776bee09c,8.48,kept
-lap1-038,src/core/CdStream_win.cpp,function CdStreamRead,2026-12-23 16:36,017b8d9c2b,8.48,2,2026-12-23 16:36,affde58aad,8.51,kept
-lap1-039,src/core/Zones.cpp,function CTheZones::SetZonePedInfo,2026-12-23 16:36,48c3e7df56,7.84,1,2026-12-23 16:36,91fe24fc1f,8.12,kept
-lap1-040,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:38,d3db4ec59a,9.68,1,2026-12-23 16:38,e78a88e2bb,10.0,kept
-lap1-041,src/core/Cam.cpp,function CCam::LookBehind,2026-12-23 16:38,454852034c,3.26,3,2026-12-23 16:38,1e5f888b4c,3.34,kept
-lap1-042,src/core/Wanted.cpp,function CWanted::WorkOutPolicePresence,2026-12-23 16:41,db315bef1a,5.77,1,2026-12-23 16:42,47371ffdbe,6.3,kept
-lap1-043,src/core/Wanted.cpp,function CWanted::AddCrimeToQ,2026-12-23 16:42,2ce3f8d0be,6.3,1,2026-12-23 16:42,50bd1ca438,6.46,kept
-lap1-044,src/core/Fire.cpp,function CFireManager::StartScriptFire,2026-12-23 16:42,3cfb77376f,5.41,2,2026-12-23 16:42,be843400b8,5.6,kept
-lap1-045,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 16:42,e845b607f5,5.6,3,2026-12-23 16:42,5eda4f3f9d,6.17,kept
-lap1-046,src/core/Fire.cpp,function CFire::Extinguish,2026-12-23 16:42,ed634b32e8,6.17,1,2026-12-23 16:43,8a97a9d97b,6.26,kept
-lap1-047,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 16:43,f8567606ad,6.26,1,2026-12-23 16:43,0b17069cb8,6.28,kept
-lap1-048,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 16:44,ce6e4a15e0,4.22,9,2026-12-23 16:45,9cc4124a2c,4.74,kept
-lap1-049,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 16:45,8580d1e4ff,5.18,2,2026-12-23 16:46,85dc09ef17,5.27,kept
-lap1-050,src/core/AnimViewer.cpp,function CAnimViewer::Update,2026-12-23 16:47,7a430d6342,5.99,7,2026-12-23 16:47,134c382d67,6.54,kept
-lap1-051,src/core/AnimViewer.cpp,function CAnimViewer::Initialise,2026-12-23 16:47,34e267af11,6.54,2,2026-12-23 16:48,3a9fefce8e,6.72,kept
-lap1-052,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 16:48,5a9b3b7bba,6.72,1,2026-12-23 16:48,40608314dd,6.92,kept
-lap1-053,src/core/MenuScreensCustom.cpp,function IslandLoadingAfterChange,2026-12-23 16:48,a95243694b,7.29,1,2026-12-23 16:48,5886c48e74,7.59,kept
-lap1-054,src/core/Placeable.cpp,function CPlaceable::IsWithinArea,2026-12-23 16:51,2627efffb2,9.38,2,2026-12-23 16:51,4cf8150655,9.68,kept
-lap1-055,src/core/Debug.cpp,function CDebug::DebugDisplayTextBuffer,2026-12-23 16:51,fdb9efe62e,9.38,1,2026-12-23 16:51,3463907515,10.0,kept
-lap1-056,src/core/Stats.cpp,function CStats::SaveStats,2026-12-23 16:51,e509400316,8.99,1,2026-12-23 16:51,41c0786a6d,9.58,kept
-lap1-057,src/core/Radar.cpp,function RemoveMapSection,2026-12-23 16:52,0d7c512715,2.5,1,2026-12-23 16:52,7e75877533,2.58,kept
-lap1-058,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-23 16:52,f5afec87de,2.58,1,2026-12-23 16:52,855baf36a5,2.59,kept
-lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,09746772e2,9.09,0,2026-12-23 16:54,1312ed375e,9.09,undone
-lap1-060,src/core/ZoneCull.cpp,function CCullZones::FindAttributesForCoors,2026-12-23 16:55,1e1da49b9c,1.75,1,2026-12-23 16:56,267b17cd81,1.82,kept
-lap1-061,src/core/ZoneCull.cpp,function CCullZones::FindZoneWithStairsAttributeForPlayer,2026-12-23 16:56,a2b0c90143,1.82,1,2026-12-23 16:56,7dee5cc007,1.91,kept
-lap1-062,src/core/ZoneCull.cpp,function CCullZones::DoWeHaveMoreThanXOccurencesOfSet,2026-12-23 16:56,c3f8105806,1.91,1,2026-12-23 16:56,3f9c5bec9a,1.94,kept
-lap1-063,src/core/ZoneCull.cpp,function CCullZones::ReplaceSetForAllGroups,2026-12-23 16:56,a746c44722,1.94,1,2026-12-23 16:56,3e5907bd50,1.95,kept
-lap1-064,src/core/ZoneCull.cpp,function CCullZones::PickRandomSetForGroup,2026-12-23 16:56,ab7500bfe8,1.95,1,2026-12-23 16:56,69a5db727f,1.98,kept
-lap1-065,src/core/main.cpp,function Render2dStuff,2026-12-23 16:57,8bb114a9ad,2.66,1,2026-12-23 16:57,7e2e053692,2.72,kept
-lap1-066,src/core/main.cpp,function Idle,2026-12-23 16:57,367421e6a0,2.72,3,2026-12-23 16:57,21f2d94bd0,2.92,kept
-lap1-067,src/core/main.cpp,function DoFade,2026-12-23 16:58,c10a6e9e88,2.92,3,2026-12-23 16:58,80a976f9dc,2.95,kept
-lap1-068,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-23 16:59,b3ecfa152f,4.64,1,2026-12-23 16:59,8757bcdbfe,4.65,kept
-lap1-069,src/core/FrontEndControls.cpp,function CMenuMultiChoiceTwoLines::Draw,2026-12-23 16:59,0c6d3bf7da,4.65,1,2026-12-23 16:59,4d97d38106,4.67,kept
-lap1-070,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 17:00,097a5fd661,3.13,3,2026-12-23 17:00,8c1628df90,3.33,kept
-lap1-071,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 17:00,a7972294e1,3.33,1,2026-12-23 17:00,e605059fe5,3.33,undone
-lap1-072,src/core/FileLoader.cpp,function CFileLoader::ReloadPaths,2026-12-23 17:01,1926bc63ab,3.33,2,2026-12-23 17:01,f7bc6194ad,3.35,kept
-lap1-073,src/core/FileLoader.cpp,function CFileLoader::LoadVehicleObject,2026-12-23 17:01,107ee7d350,3.35,1,2026-12-23 17:01,5282fe7973,3.36,kept
-lap1-074,src/core/FileLoader.cpp,function CFileLoader::LoadObjectInstance,2026-12-23 17:01,ed62910de7,3.36,1,2026-12-23 17:01,c9f772e9cd,3.44,kept
-lap1-075,src/core/Streaming.cpp,function CStreaming::DeleteAllRwObjects,2026-12-23 17:07,389fdeec11,1.21,1,2026-12-23 17:07,140ff6a3ae,1.22,kept
-lap1-076,src/core/Streaming.cpp,function CStreaming::DeleteRwObjectsBehindCamera,2026-12-23 17:08,ee670c0a78,1.22,2,2026-12-23 17:08,07384411a8,1.27,kept
-lap1-077,src/core/Streaming.cpp,function CStreaming::RemoveBuildings,2026-12-23 17:08,87f49d6e4f,1.27,1,2026-12-23 17:08,bb3969320c,1.29,kept
-lap1-078,src/core/Streaming.cpp,function CStreaming::IsTxdUsedByRequestedModels,2026-12-23 17:08,37e86148bf,1.29,1,2026-12-23 17:08,cfc4210475,1.31,kept
-lap1-079,src/core/Streaming.cpp,function CStreaming::RequestModel,2026-12-23 17:08,a3123d522f,1.31,3,2026-12-23 17:09,757a623418,1.32,kept
-lap1-080,src/core/Pad.cpp,function CPad::EditCodesForControls,2026-12-23 17:09,72c3708d95,2.26,5,2026-12-23 17:10,ecce7bff10,2.3,kept
-lap1-081,src/core/Pad.cpp,function ChangePlayerCheat,2026-12-23 17:10,0ab3d4f05c,2.3,1,2026-12-23 17:10,06b1902a7a,2.32,kept
-lap1-082,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown,2026-12-23 17:11,f9d2f07bd3,2.2,2,2026-12-23 17:11,3f6eb36ea5,2.25,kept
-lap1-083,src/core/World.cpp,function CWorld::TriggerExplosionSectorList,2026-12-23 17:13,f105182f26,1.0331916470807887,3,2026-12-23 17:13,b42e12e95d,1.0391766377269356,kept
-lap1-084,src/core/World.cpp,function CWorld::CallOffChaseForAreaSectorListVehicles,2026-12-23 17:13,3f262f338f,1.0391766377269356,2,2026-12-23 17:14,f612484914,1.0413043303685725,kept
-lap1-085,src/core/World.cpp,function CWorld::ClearExcitingStuffFromArea,2026-12-23 17:14,d335dc9e79,1.0413043303685725,1,2026-12-23 17:14,cf76701afb,1.042786609072594,kept
-lap1-086,src/core/World.cpp,function CWorld::Process,2026-12-23 17:14,5d225eaad2,1.042786609072594,3,2026-12-23 17:14,6a76602cf1,1.043394309530128,kept
-lap1-087,src/skel/win/win.cpp,function InitialiseLanguage,2026-12-23 17:16,908ad9bda4,1.87,1,2026-12-23 17:16,735078f50a,1.94,kept
-lap1-088,src/skel/win/win.cpp,function CapturePad,2026-12-23 17:16,ec2a317927,1.94,2,2026-12-23 17:17,a918126509,1.95,kept
-lap1-089,src/core/Frontend.cpp,function CMenuManager::CheckCodesForControls,2026-12-23 17:36,a1470814e9,1.0258466026133053,3,2026-12-23 17:37,6762c93741,1.0308293865170357,kept
-lap1-090,src/core/Frontend.cpp,function CMenuManager::ProcessButtonPresses,2026-12-23 17:39,5ebb66665b,1.0308293865170357,3,2026-12-23 17:41,ca24124c98,1.0330818242013746,kept
-lap1-091,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-12-23 17:45,e1ff46a62d,7.59,1,2026-12-23 17:46,97b26b163b,7.65,kept
-lap1-092,src/core/User.cpp,function CPlaceName::Process,2026-12-23 17:47,a52890129a,9.09,1,2026-12-23 17:47,5f406751a6,9.38,kept
-lap1-093,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 17:47,693bb185ab,8.15,0,2026-12-23 17:48,c3166a6bd6,8.15,undone
-lap1-094,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:49,2c8711de40,4.74,2,2026-12-23 17:49,446d9e2f4f,4.77,kept
-lap1-095,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 17:49,00df8a7d94,6.28,1,2026-12-23 17:50,da6fad977e,6.53,kept
-lap1-096,src/core/Wanted.cpp,function CWanted::Update,2026-12-23 17:50,a47b8ab96c,6.46,2,2026-12-23 17:50,7d91a000ce,6.71,kept
-lap1-097,src/core/Wanted.cpp,function CWanted::ReportCrimeNow,2026-12-23 17:50,2b86782ca6,6.71,1,2026-12-23 17:51,e4d84b4989,6.72,kept
-lap1-098,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:51,aeb2f5e15b,4.77,2,2026-12-23 17:51,23c8d86fd4,4.91,kept
-lap1-099,src/core/Radar.cpp,function CRadar::Draw3dMarkers,2026-12-23 17:53,49bf6d7dca,2.59,3,2026-12-23 17:53,54bf6142d1,2.66,kept
-lap1-100,src/core/FileMgr.cpp,function myfopen,2026-12-23 18:09,f9d393aa66,8.67,1,2026-12-23 18:09,7af83e10c7,8.81,kept
-lap1-101,src/core/FileMgr.cpp,function myfwrite,2026-12-23 18:09,6f70275f64,8.81,1,2026-12-23 18:10,d1969de68e,9.09,kept
-lap1-102,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 18:12,767c8078a2,9.0,1,2026-12-23 18:12,35246d00b2,9.37,kept
-lap1-103,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 18:12,e51181c3a0,9.37,3,2026-12-23 18:12,faf3d32069,9.53,kept
-lap1-104,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-12-23 18:14,f10713e84c,7.65,3,2026-12-23 18:14,efef70eebf,7.96,kept
-lap1-105,src/core/MenuScreensCustom.cpp,function MultiSamplingDraw,2026-12-23 18:14,03fd93922f,7.96,1,2026-12-23 18:14,d4c92c6df6,8.61,kept
-lap1-106,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 18:15,e36785710a,6.92,1,2026-12-23 18:15,5e40e631c8,7.03,kept
-lap1-107,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 18:15,3ccb3d397e,6.97,1,2026-12-23 18:15,2cea344c42,7.07,kept
-lap1-108,src/core/FrontEndControls.cpp,function CMenuLineLister::Draw,2026-12-23 18:18,3a64492760,4.67,2,2026-12-23 18:18,ab1ef2cb2e,4.8,kept
-lap1-109,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-23 18:18,3307801fea,4.8,1,2026-12-23 18:18,55d16ddc12,5.28,kept
-lap1-110,src/core/FrontEndControls.cpp,function CMenuSlider::Draw,2026-12-23 18:18,cb9a4a30a4,5.28,1,2026-12-23 18:18,b221f61092,5.36,kept
-lap1-111,src/core/Pad.cpp,function CPad::HornJustDown,2026-12-23 18:20,184e9c5494,2.32,1,2026-12-23 18:20,796106a37e,2.45,kept
-lap1-112,src/core/Pad.cpp,function CPad::AffectFromXinput,2026-12-23 18:22,78b431132b,2.45,2,2026-12-23 18:22,41aeb2a245,2.5,kept
-lap1-113,src/core/Pad.cpp,function CPad::UpdateMouse,2026-12-23 18:22,ecc5f4fdd3,2.5,0,2026-12-23 18:22,4e9ca02f2f,2.5,undone
-lap1-114,src/core/Pad.cpp,function CControllerState::CheckForInput,2026-12-23 18:23,5ea1d2fe28,2.5,1,2026-12-23 18:23,a94cfe838e,2.6,kept
-lap1-115,src/core/Pad.cpp,function EditModifierKeys,2026-12-23 18:23,e343533f72,2.6,2,2026-12-23 18:23,9b33724373,2.68,kept
-lap1-116,src/core/Pad.cpp,function EditNavigationKeys,2026-12-23 18:23,549b6b4609,2.68,1,2026-12-23 18:24,3f89a5dc23,2.74,kept
-lap1-117,src/core/Pad.cpp,function EditPadDigitKeys,2026-12-23 18:24,1e711266ef,2.74,1,2026-12-23 18:24,a983fd986c,2.82,kept
-lap1-118,src/core/Pad.cpp,function EditCharAndFunctionKeys,2026-12-23 18:24,eb9e6b1344,2.82,1,2026-12-23 18:24,40d8eda649,2.85,kept
-lap1-119,src/core/Pad.cpp,function CPad::EditString,2026-12-23 18:24,a55f97153a,2.85,1,2026-12-23 18:24,37cfbdc0aa,2.87,kept
-lap1-120,src/core/PlayerInfo.cpp,function ProcessUpsideDownCar,2026-12-23 18:26,e8c71c222b,4.91,1,2026-12-23 18:26,eb4015cfb7,4.98,kept
-lap1-121,src/core/PlayerInfo.cpp,function LeaveCar,2026-12-23 18:26,6a5624e565,4.98,2,2026-12-23 18:26,f1ec0bfe5b,5.59,kept
-lap1-122,src/core/PlayerInfo.cpp,function ProcessUnusedTaxi,2026-12-23 18:26,eb64faea12,5.59,1,2026-12-23 18:26,02ce44d8c0,5.75,kept
-lap1-123,src/core/PlayerInfo.cpp,function EnterCar,2026-12-23 18:26,c81f3428db,5.75,1,2026-12-23 18:27,46fe3b18a6,5.84,kept
-lap1-124,src/core/PlayerInfo.cpp,function CPlayerInfo::KillPlayer,2026-12-23 18:27,1987ffebac,5.84,1,2026-12-23 18:27,74d5658ad3,6.38,kept
-lap1-125,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 18:27,4f034c823b,5.27,1,2026-12-23 18:27,cef3961431,5.28,kept
-lap1-126,src/core/Game.cpp,function CGame::Process,2026-12-23 18:30,6b41e5bbeb,4.15,6,2026-12-23 18:30,325c301ae5,4.31,kept
-lap1-127,src/core/Game.cpp,function CGame::ReInitGameObjectVariables,2026-12-23 18:30,91133f1184,4.31,3,2026-12-23 18:31,82f62ef60a,4.49,kept
-lap1-128,src/core/Game.cpp,function CGame::Initialise,2026-12-23 18:31,782c798722,4.49,11,2026-12-23 18:32,eb83f5a8a1,4.61,kept
-lap1-129,src/core/Fire.cpp,function BurnPed,2026-12-23 18:32,b0ec214f62,6.53,0,2026-12-23 18:33,b3d03b76a9,6.53,undone
-lap1-130,src/core/Fire.cpp,function BurnPed,2026-12-23 18:33,4a09dbf21e,6.53,2,2026-12-23 18:33,538dccf540,6.63,kept
-lap1-131,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:33,6c06949c3a,6.63,0,2026-12-23 18:34,beea1dd414,6.63,undone
-lap1-132,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:34,0535af281b,6.63,1,2026-12-23 18:34,caea46aa2d,7.04,kept
-lap1-133,src/core/Fire.cpp,function EndFireOf,2026-12-23 18:34,066d033015,7.04,1,2026-12-23 18:34,ba0ea34945,7.15,kept
-lap1-134,src/core/main.cpp,function DisplayGameDebugText,2026-12-23 18:35,562dce91bc,2.95,3,2026-12-23 18:35,5b9a1ccb36,3.15,kept
-lap1-135,src/core/ZoneCull.cpp,function CCullZones::TidyUpAndMergeLists,2026-12-23 18:36,aa682cd340,1.98,1,2026-12-23 18:36,bddf6fd47a,2.07,kept
-lap1-136,src/core/FileLoader.cpp,function CFileLoader::LoadCollisionModel,2026-12-23 18:38,d62365cca1,3.44,3,2026-12-23 18:38,2ebb029f95,3.84,kept
-lap1-137,src/core/FileLoader.cpp,function CFileLoader::Load2dEffect,2026-12-23 18:38,4cb714da7c,3.84,1,2026-12-23 18:38,0966033e82,3.98,kept
-lap1-138,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 18:38,d1ea5f2ff5,3.98,1,2026-12-23 18:38,b7a4532dad,4.01,kept
-lap1-139,src/core/FileLoader.cpp,function CFileLoader::LoadObject,2026-12-23 18:38,e1a6e83310,4.01,1,2026-12-23 18:39,4538e56eef,4.1,kept
-lap1-140,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 18:39,564ee04ff9,4.1,1,2026-12-23 18:39,5ca1c2a0a7,4.13,kept
-lap1-141,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 18:40,6250787d5a,8.11,1,2026-12-23 18:41,3968224965,8.25,kept
-lap1-142,src/core/Pools.cpp,function CPools::LoadObjectPool,2026-12-23 18:41,6381365e56,5.28,1,2026-12-23 18:41,83bcebb0c1,5.49,kept
-lap1-143,src/core/Pools.cpp,function CPools::SaveObjectPool,2026-12-23 18:41,2880eebaac,5.49,1,2026-12-23 18:41,84fea23a15,5.7,kept
-lap1-144,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 18:42,63d2206031,3.34,1,2026-12-23 18:42,6acc2a39cb,3.45,kept
-lap1-145,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 18:42,fa4a7370cd,6.93,4,2026-12-23 18:43,89d9f934fd,6.99,kept
-lap1-146,src/core/CamFree.cpp,function CCam::Process_FollowPed_Rotation,2026-12-23 18:43,f6849264a8,5.16,1,2026-12-23 18:43,991ad6b56f,5.2,kept
-lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:43,2967f1cd32,5.2,2,2026-12-23 18:44,14bb4dd52f,5.23,kept
-lap1-148,src/core/StreamingTraffic.cpp,function StreamLawEnforcement,2026-12-23 23:24,b7f4452d7d,7.93,3,2026-12-23 23:24,88c8924932,8.05,kept
-lap1-149,src/core/StreamingLoad.cpp,function CStreaming::ProcessLoadingChannel,2026-12-24 01:57,7b1eb552d5,5.64,3,2026-12-24 01:58,2c9ab050de,5.72,kept
-lap1-150,src/core/StreamingTraffic.cpp,function MakeRoomForVehicle,2026-12-24 02:18,297e04c309,8.48,2,2026-12-24 02:18,c69005d9fc,8.62,kept
-lap1-151,src/core/main.cpp,function DisplayGameDebugText,2026-12-24 04:38,413b1f3d51,3.55,2,2026-12-24 04:38,8ee7b4eef4,3.7,kept
-lap1-152,src/core/CamAim.cpp,function CCam::Process_Sniper,2026-12-24 04:39,61ef7996ee,6.63,0,2026-12-24 04:39,a748692521,6.63,undone
-lap1-153,src/renderer/Particle.cpp,function CParticle::Initialise,2026-12-24 08:53,7c90ee2aa6,7.51,2,2026-12-24 08:53,88bfb6c438,7.11,undone
-lap1-154,src/renderer/Particle.cpp,function CParticle::Shutdown,2026-12-24 08:54,3ddf8f71ec,7.51,1,2026-12-24 08:55,feeeed01bf,7.51,undone
-lap1-155,src/core/PadMenu.cpp,smell Code Duplication: the four checks whether the stick was just pushed,2026-12-24 10:32,cbcc2c7ec9,7.55,2,2026-12-24 10:33,809a3002c3,8.03,kept
-lap1-156,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-24 10:41,c60db83ff5,2.43,8,2026-12-24 10:45,cfdd5ef579,2.52,kept
-lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,4,2026-12-24 08:57,c52106ed07,8.47,kept
-lap1-149,src/vehicles/Heli.cpp,function CHeli::UpdateHelis,2026-12-24 09:06,599eb5e83c,5.26,2,2026-12-24 09:06,76cdcb497d,5.57,kept
-lap1-150,src/vehicles/VehicleAccess.cpp,function CVehicle::CanPedExitCar,2026-12-24 09:09,2f97c66d7f,8.47,2,2026-12-24 09:09,24f799499d,8.61,kept
-lap1-151,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-24 09:16,f21207db29,9.13,2,2026-12-24 09:17,392908db71,9.26,kept
-lap1-157,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do everything in one function,2026-12-24 14:26,d1681a2d68,7.78,0,2026-12-24 14:26,f9a1de9ac6,7.78,undone
-lap1-158,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do everything in one function,2026-12-24 15:15,e80f02b5db,7.78,2,2026-12-24 15:20,f7e3412eb5,8.14,kept
-lap1-159,src/core/WorldLineOfSight.cpp,function CWorld::ProcessLineOfSight,2026-12-24 15:37,9dc44f5b01,3.57,0,2026-12-24 15:38,4282239bb3,3.57,undone
-lap1-160,src/core/CameraProcess.cpp,function CCamera::UpdateSoundDistances,2026-12-24 15:55,3f2f4f916d,4.18,2,2026-12-24 15:59,42f0e2312a,4.18,undone
-lap1-161,src/core/ZoneCullTest.cpp,function CCullZone::FindTestPoints,2026-12-24 16:52,b839d9330c,3.85,18,2026-12-24 16:59,1109f258c5,4.47,kept
-lap1-162,src/core/WorldLineOfSightClear.cpp,function CWorld::GetIsLineOfSightClear,2026-12-24 17:44,cb355aea5c,6.11,0,2026-12-24 17:50,8fdcdb1002,6.11,undone
-lap1-163,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-24 23:19,9be887e440,6.82,4,2026-12-24 23:23,5acc0d5c8e,7.08,kept
-lap1-164,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:24,9f9c8b7ded,6.51,1,2026-12-24 23:25,d9fff1f1cc,6.32,undone
-lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:25,57629624d7,6.51,3,2026-12-24 23:26,961dbbc12d,6.67,kept
-lap1-166,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:40,ca41b3af0e,4.75,0,2026-12-24 23:41,c0586de147,4.75,undone
-lap1-167,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:43,65e33c02bc,4.75,2,2026-12-24 23:44,b3366a76c6,4.97,kept
-lap1-168,src/core/CameraProcess.cpp,function CCamera::Process,2026-12-25 00:04,cc44c309dd,4.88,2,2026-12-25 00:05,82f40f373c,4.75,undone
-lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9fc3de3725,4.88,3,2026-12-25 00:07,aa43a30f35,5.1,kept
-lap1-170,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:19,5c8c9c285f,7.43,0,2026-12-25 10:21,1e31282283,7.43,undone
-lap1-171,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:34,d40978b86b,7.43,0,2026-12-25 10:35,dd033267e9,7.43,undone
-lap1-172,src/peds/PedFall.cpp,function CPed::SetDie,2026-12-25 12:55,0d1184051e,7.57,2,2026-12-25 12:55,defe184304,7.71,kept
-lap1-173,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 12:58,6611f61ac4,2.61,5,2026-12-25 13:01,ce7b6c4d61,2.89,kept
-lap1-174,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 13:02,2ff8a6c82f,2.66,5,2026-12-25 13:03,836cb80698,3.04,kept
-lap1-175,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-25 14:02,8323aa0e37,3.07,11,2026-12-25 14:20,f52868333c,3.17,kept
-lap1-176,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:30,33f3921127,3.82,0,2026-12-25 14:32,c83dda112e,3.82,undone
-lap1-177,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 14:33,7a7b9a8141,3.08,0,2026-12-25 14:33,053052a098,3.08,undone
-lap1-178,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:35,8d6831cc16,2.89,2,2026-12-25 14:37,d85781ff76,2.93,kept
-lap1-179,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:45,28b05f9d03,3.02,0,2026-12-25 14:47,1c5614cdc2,3.02,undone
-lap1-180,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:54,3c4645b5dd,3.82,7,2026-12-25 15:07,841203b6c8,4.03,kept
-lap1-181,src/peds/CivilianPed.cpp,function CCivilianPed::ProcessControl,2026-12-25 15:22,f471b203e1,4.4,5,2026-12-25 15:23,d33f49486b,4.49,kept
-lap1-182,src/control/TrafficLights.cpp,function CTrafficLights::ScanForLightsOnMap,2026-12-25 15:25,c1c3c814fc,6.58,2,2026-12-25 15:26,436f823eac,6.78,kept
-lap1-183,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-25 16:20,d4aba5df78,7.66,1,2026-12-25 16:22,1567cf70e1,7.66,undone
-lap1-184,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 16:31,0070da54e0,3.72,4,2026-12-25 16:31,d6a28f71e4,3.75,kept
-lap1-185,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-25 16:38,b4f3374917,7.08,3,2026-12-25 16:39,f0642ca501,7.59,kept
-lap1-186,src/control/GameLogic.cpp,function CGameLogic::Update,2026-12-25 16:48,e0afdb9688,7.81,13,2026-12-25 16:53,1c4c77d785,10.0,kept
-lap1-187,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-25 16:57,e8eff5c08e,6.36,2,2026-12-25 16:58,a80f3f17a4,6.36,undone
-lap1-188,src/core/FileLoader.cpp,function CFileLoader::LoadLevel,2026-12-25 17:01,b18851126b,8.27,3,2026-12-25 17:02,81934aa1ad,8.67,kept
-lap1-189,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 17:22,ced891814e,3.75,1,2026-12-25 17:23,25a8edd0d0,3.97,kept
-lap1-190,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 17:31,7fe3237ab8,7.43,0,2026-12-25 17:33,260ec392b5,7.43,undone
-lap1-191,src/skel/win/win.cpp,function WinMain,2026-12-25 17:58,f3d487d23e,5.14,11,2026-12-25 18:04,4cfbbb6494,5.28,kept
-lap1-192,src/core/main.cpp,function Idle,2026-12-25 18:21,0f240c848a,6.94,4,2026-12-25 18:23,e424d00c42,7.02,kept
-lap1-193,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:43,2ce5856a55,9.53,2,2026-12-25 18:43,e5cc20e20e,9.38,undone
-lap1-194,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:44,98eb0f6bf2,9.53,2,2026-12-25 18:44,aaf8e65b5c,9.38,undone
-lap1-195,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:45,242eeca771,9.53,3,2026-12-25 18:45,48de9eaa2c,10.0,kept
-lap1-196,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-25 18:56,0a9b31007f,8.44,2,2026-12-25 18:57,65f84c1245,8.54,kept
-lap1-197,src/peds/PedWaitState.cpp,function CPed::Wait,2026-12-25 19:47,c6cbba5b20,5.51,3,2026-12-25 19:48,d23edffa1a,5.11,undone
-lap1-198,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-28 22:28,8e5e63b439,5.68,12,2026-12-28 22:38,d843d1b1d4,6.03,kept
-lap1-199,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-28 22:39,4b318a4dda,6.03,1,2026-12-28 22:40,5083163c5b,6.08,kept
-lap1-200,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-28 22:41,9c8f44afc0,1.67,4,2026-12-28 23:08,845c8d9b96,2.63 3.45,kept
-lap1-201,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:09,e3fb63412e,3.17,20,2026-12-28 23:53,47dff851d1,3.64 7.13,kept
-lap1-202,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:54,5764f4b5f7,3.64,3,2026-12-29 00:01,108748c980,4.23 7.3,kept
-lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoingBack,2026-12-29 00:02,88c0958c80,4.23,2,2026-12-29 00:05,ce84c47b49,4.36,kept
-lap1-204,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 00:05,e77a8f685e,4.36,2,2026-12-29 00:08,9b8c3058a3,4.45,kept
-lap1-205,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-29 00:29,8c2280d2e6,2.63,4,2026-12-29 00:41,2149821fd2,2.75 9.38,kept
-lap1-206,src/peds/PedCollisions.cpp,function CPed::CollideWithObject,2026-12-29 00:43,d93dbeb279,3.45,13,2026-12-29 00:53,1b5b9ea108,4.39,kept
-lap1-207,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 00:54,ec9db23578,4.39,11,2026-12-29 01:04,6420a5d3bf,4.46,kept
-lap1-208,src/peds/PedCollisions.cpp,function HitPlayerWithCar,2026-12-29 01:06,a5525277c2,5.48,4,2026-12-29 01:12,589844379e,5.85,kept
-lap1-209,src/peds/PedCollisions.cpp,function ReactToStandingCar,2026-12-29 01:12,f54abafbaf,5.85,2,2026-12-29 01:13,0b6a8fcb30,6.21,kept
-lap1-210,src/peds/PedProcess.cpp,function CPed::ProcessControl,2026-12-29 01:15,912749c246,2.75,17,2026-12-29 01:28,27cd84a882,3.07,kept
-lap1-211,src/peds/PedProcess.cpp,function CPed::ProcessControl,2026-12-29 01:28,544e36d70f,3.07,16,2026-12-29 01:45,9ef5695ec4,4.16,kept
-lap1-212,src/peds/PedWander.cpp,function CPed::WanderPath,2026-12-29 01:47,89d3787aa3,9.84,0,2026-12-29 01:48,8a94ae3d8d,9.84,undone
-lap1-213,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 01:52,69880139e3,8.73,2,2026-12-29 01:55,60ba8332bb,8.9,kept
-lap1-214,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 01:58,4c4d43fccb,9.68,1,2026-12-29 01:59,73d3e1beac,9.68,undone
-lap1-215,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 02:01,18d963c71e,9.68,2,2026-12-29 02:02,e0f37e7b7b,10.0,kept
-lap1-216,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 02:03,a1e8b2ade9,8.43,3,2026-12-29 02:05,c4342f2841,8.81,kept
-lap1-217,src/peds/PedChat.cpp,function CPed::Say,2026-12-29 02:06,789ecdc45c,8.81,4,2026-12-29 02:08,86c2cddebe,8.95,kept
-lap1-218,src/core/FrontendMap.cpp,function CMenuManager::PrintMap,2026-12-29 02:09,0238522fa9,8.67,0,2026-12-29 02:09,972039a5c4,8.67,undone
-lap1-219,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 02:10,369a8d7554,8.9,1,2026-12-29 02:13,c70370e9a5,8.9,undone
-lap1-220,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 02:16,4dae41c339,6.53,1,2026-12-29 02:21,3f55c43b12,6.53,undone
-lap1-221,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:28,7bb29aab64,5.76,8,2026-12-29 02:36,0ffc242ef9,6.19,kept
-lap1-222,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:37,35e7013a80,6.19,2,2026-12-29 02:41,a9d530590d,6.4,kept
-lap1-223,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-29 02:45,d0564e961a,5.67,17,2026-12-29 03:20,1de30fbaab,8.19,kept
-lap1-224,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 03:24,fc6aaebff5,5.72,2,2026-12-29 03:28,a1ab0d8224,5.72,undone
-lap1-225,src/peds/PedInterests.cpp,function ChatWithSeeingPed,2026-12-29 03:30,a30e71770a,6.11,1,2026-12-29 03:30,43f90f4115,6.11,undone
-lap1-226,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-29 03:31,1d5fba6a4e,6.11,4,2026-12-29 03:32,65595ccf9f,6.41,kept
-lap1-227,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-29 03:35,4862e1847f,6.71,0,2026-12-29 03:35,95d3861366,6.71,undone
-lap1-228,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 03:38,fa5440f8d8,6.03,10,2026-12-29 03:52,8e979349fc,6.66,kept
-lap1-229,src/core/FrontendMessages.cpp,function CMenuManager::DisplayHelperText,2026-12-29 04:02,aef73bb67e,9.24,3,2026-12-29 04:07,2fa5ced181,9.38,kept
-lap1-230,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:08,26fcf6ef03,8.95,0,2026-12-29 04:11,2edb2b910c,8.95,undone
-lap1-231,src/peds/PedEvade.cpp,function CPed::SetEvasiveDive,2026-12-29 04:12,5cbf84e41f,9.53,4,2026-12-29 04:14,3ec5d0346b,10.0,kept
-lap1-232,src/core/FrontendMap.cpp,function CMenuManager::ZoomMap,2026-12-29 04:20,d340d7198c,8.67,2,2026-12-29 04:23,fa448b5e10,9.38,kept
-lap1-233,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 04:24,46ecacccc6,5.72,12,2026-12-29 04:35,1f43dfef89,5.88,kept
-lap1-234,src/extras/custompipes_d3d9.cpp,function AtomicFirstPass,2026-12-29 04:40,21cc168cb0,7.9,3,2026-12-29 04:40,7ff902d884,8.41,kept
-lap1-235,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 04:41,0dacd108c0,6.78,9,2026-12-29 04:51,a3d2337c25,7.17,kept
-lap1-236,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:56,080eca6470,8.95,0,2026-12-29 04:58,f94cd42e80,8.95,undone
-lap1-237,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 05:01,059cd3d062,8.9,3,2026-12-29 05:08,59f25a21eb,9.09,kept
-lap1-238,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 05:09,5b6a9b0d95,8.95,2,2026-12-29 05:11,9d91068271,9.68,kept
-lap1-239,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 05:13,2c96eadb57,8.3,5,2026-12-29 05:18,12405e6308,8.63,kept
-lap1-240,src/skel/win/win.cpp,function WinMain,2026-12-29 05:18,c83d58b256,5.27,2,2026-12-29 05:28,30c7cbc941,5.31,kept
-lap1-241,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 05:36,5030370abe,8.95,2,2026-12-29 05:36,5a828ef333,9.24,kept
-lap1-242,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:37,fe5aedb586,6.82,4,2026-12-29 05:38,5d030fd557,7.78,kept
-lap1-243,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 05:49,f64504b2e5,8.15,0,2026-12-29 05:49,ea8017e98e,8.15,undone
-lap1-244,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:50,302fba7163,8.15,1,2026-12-29 05:50,0fcb382684,8.17,kept
-lap1-245,src/peds/PedInAir.cpp,function ProcessInTheAir,2026-12-29 05:51,270c7586fd,7.95,3,2026-12-29 05:52,e9271ba2e4,8.59,kept
-lap1-246,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 05:53,efce3e35f4,8.01,1,2026-12-29 05:57,a2f0b9c045,8.01,undone
-lap1-247,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 06:04,b7422bea55,8.17,2,2026-12-29 06:06,0734c2f51e,8.33,kept
-lap1-248,src/peds/PedCar.cpp,function ChooseCorner,2026-12-29 06:06,93af768c93,8.33,4,2026-12-29 06:07,395994474b,8.41,kept
-lap1-249,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 06:13,f520cf4b4c,8.01,3,2026-12-29 06:17,dab780f567,8.28,kept
-lap1-250,src/peds/PedProcess.cpp,function TurnSteeringWheel,2026-12-29 06:25,8e9bc8a023,7.9,2,2026-12-29 06:30,90bed629c2,8.03,kept
-lap1-251,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 06:33,c2382ea3a2,8.41,3,2026-12-29 06:37,6b0983459f,8.81,kept
-lap1-252,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 06:38,6956807677,6.91,6,2026-12-29 06:40,d349426d20,7.49,kept
-lap1-253,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-29 06:44,ec66ac427b,8.61,0,2026-12-29 06:45,3229532deb,8.61,undone
-lap1-254,src/core/FrontEndControlsPage.cpp,function SelectPreviousControl,2026-12-29 06:46,f9fe86e4f5,9.09,1,2026-12-29 06:47,1061772b91,9.38,kept
-lap1-255,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 06:47,a3865d74cf,4.42,8,2026-12-29 07:04,f2feca2ee0,4.67,kept
-lap1-256,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:04,ddacd595de,4.67,0,2026-12-29 07:04,cf80e9b5df,4.67,undone
-lap1-257,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:05,2e4156e0a2,4.67,0,2026-12-29 07:07,7f8d10a719,4.67,undone
-lap1-258,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 07:07,2999b9b2f4,7.49,3,2026-12-29 07:08,f8493f43d1,8.41,kept
-lap1-259,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 07:10,44aa80b308,7.28,2,2026-12-29 07:14,6f8ed51a21,7.31,kept
-lap1-260,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 07:19,0a6d388878,7.22,5,2026-12-29 07:28,6d001e47ec,7.33,kept
-lap1-261,src/skel/win/winInput.cpp,function _InputTranslateKey,2026-12-29 07:42,9b681c5632,8.04,0,2026-12-29 07:43,8797eee9ef,8.04,undone
-lap1-262,src/core/FrontendList.cpp,function PageUpByKey,2026-12-29 07:46,712d097b09,9.09,2,2026-12-29 07:49,cfe79a74cc,9.38,kept
-lap1-263,src/core/FrontendList.cpp,function CMenuManager::GoToFirstRowByKey,2026-12-29 07:51,59c326a17f,9.38,2,2026-12-29 07:54,a550235e79,10.0,kept
-lap1-264,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-29 07:58,4349a9f391,8.04,11,2026-12-29 08:18,21d334c813,8.75,kept
-lap1-265,src/skel/win/win.cpp,function WinMain,2026-12-29 08:19,bb966958fe,5.44,4,2026-12-29 08:28,f5e45e93a5,5.5,kept
-lap1-266,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:30,3b40f276ec,7.32,0,2026-12-29 08:31,6e9975cd27,7.32,undone
-lap1-267,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEnd,2026-12-29 08:32,f878e7dbb2,7.32,1,2026-12-29 08:34,716145004d,7.32,undone
-lap1-268,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:43,3d5eb33503,7.32,2,2026-12-29 08:45,b2dd9bb800,7.32,undone
-lap1-269,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:48,6424f31ef4,6.21,0,2026-12-29 08:48,0a1498bad9,6.21,undone
-lap1-270,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,c8b87aa68d,6.95,0,2026-12-29 08:51,6250c3e3c5,6.95,undone
-lap1-271,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,ec7e772ba3,6.95,2,2026-12-29 08:52,64013fb41c,6.99,kept
-lap1-272,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:55,9480dade78,6.99,0,2026-12-29 08:55,bbe5d64faf,6.99,undone
-lap1-273,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:58,ac79f87350,6.99,0,2026-12-29 08:59,52e1487aca,6.99,undone
-lap1-274,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 09:06,651c14e61c,8.63,3,2026-12-29 09:11,887dbf06c1,8.67,kept
-lap1-275,src/peds/EmergencyPedMedic.cpp,function CEmergencyPed::MedicAI,2026-12-30 10:28,f205c0454c,9.63,2,2026-12-30 10:29,a9eb102d16,10.0,kept
-lap1-276,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-30 10:32,5b35eebf22,9.34,2,2026-12-30 10:35,84a37986da,10.0,kept
-lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276e8457,9.38,3,2026-12-30 10:38,5ca60e31a0,9.38,undone
-lap1-278,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:41,c2419d03fe,9.38,4,2026-12-30 10:43,b5b833bac6,10.0,kept
-lap1-279,src/peds/PedObjective.cpp,function CPed::ProcessObjective,2026-12-30 10:46,375953df67,8.77,2,2026-12-30 10:48,0005923351,9.09,kept
-lap1-280,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:49,9358141b11,9.68,1,2026-12-30 10:52,186ec2d716,9.68,undone
-lap1-281,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:54,5ad88d0f72,7.68,0,2026-12-30 10:54,657d702ac3,7.68,undone
-lap1-282,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:55,34536b57f2,9.68,3,2026-12-30 10:57,1239018101,10.0,kept
-lap1-283,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:58,59cf7cd337,7.68,0,2026-12-30 10:58,5f4f27f209,7.68,undone
-lap1-284,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 10:59,560ce3336f,6.59,1,2026-12-30 11:01,5805631884,6.59,undone
-lap1-285,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 11:01,efb5357bea,7.68,0,2026-12-30 11:02,90a1c1ff86,7.68,undone
-lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,2,2026-12-30 11:12,adc99b7200,7.57,kept
-lap1-287,src/core/FrontendButtons.cpp,function DragSlider,2026-12-30 11:14,80b8d0b370,8.01,1,2026-12-30 11:15,eeb2d416da,8.01,undone
-lap1-288,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 11:19,5cf4fe5882,7.32,3,2026-12-30 11:24,51c1fba568,7.82,kept
-lap1-289,src/core/FrontendInput.cpp,smell Complex Method,2026-12-30 11:25,f14ba19fe6,8.81,3,2026-12-30 11:28,0e7b7666f8,8.81,undone
-lap1-290,src/peds/PedIK.cpp,smell Primitive Obsession,2026-12-30 11:29,dd5ba98056,9.68,3,2026-12-30 11:42,6af0287745,9.68,undone
-lap1-291,src/vehicles/Train.cpp,smell Primitive Obsession,2026-12-30 11:43,823b9f61b3,9.68,3,2026-12-30 11:50,54711b2cd9,10.0,kept
-lap1-292,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 11:51,86b9bc9004,9.68,2,2026-12-30 11:59,b42dcc848e,9.68,undone
-lap1-293,src/vehicles/HeliCatalina.cpp,smell Complex Method,2026-12-30 12:04,b98dfc219e,9.6,2,2026-12-30 12:07,a8c9cfdc34,10.0,kept
-lap1-294,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 12:14,039a665819,6.59,0,2026-12-30 12:16,0dccd62af3,6.59,undone
-lap1-295,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 12:17,f7b7b8a49c,9.68,1,2026-12-30 12:18,6fad2ec211,9.68,undone
-lap1-296,src/collision/CollisionLineBox.cpp,smell Bumpy Road Ahead,2026-12-30 12:19,7e89771072,8.72,0,2026-12-30 12:20,2bde8bde9b,8.72,undone
-lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,0,2026-12-30 12:26,16405bdd99,8.91,undone
-lap1-298,src/vehicles/HandlingMgr.cpp,smell Complex Method,2026-12-30 12:27,792adfdab0,8.81,4,2026-12-30 12:29,a14a76ddcc,9.68,kept
-lap1-299,src/peds/PedObjectiveTarget.cpp,smell Complex Method,2026-12-30 12:30,3d3e5f4688,9.39,5,2026-12-30 12:32,28b6a5a15b,10.0,kept
-lap1-300,src/peds/PedCar.cpp,smell Overall Code Complexity,2026-12-30 12:33,a9b6293bf0,8.81,6,2026-12-30 12:35,cbb33c2bfc,9.38,kept
-lap1-301,src/core/FrontendButtons.cpp,smell Overall Code Complexity,2026-12-30 12:36,30b9d8a89f,8.01,5,2026-12-30 12:38,3dc8e2f4ed,8.52,kept
-lap1-302,src/peds/PedThreats.cpp,smell Overall Code Complexity,2026-12-30 12:39,63c968fc1b,7.57,6,2026-12-30 12:42,1a71e8ddcc,8.08,kept
-lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-12-30 12:44,b6dd58ac49,9.36,5,2026-12-30 12:49,089b6d0da1,9.68,kept
-lap1-304,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 12:50,5a3d523f5c,7.82,1,2026-12-30 12:53,156e3e647f,7.82,undone
-lap1-305,src/core/FrontendInput.cpp,smell Overall Code Complexity,2026-12-30 12:56,3c5580489f,8.81,8,2026-12-30 13:04,166043de24,9.38,kept
-lap1-306,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 13:05,c758d4e436,7.82,6,2026-12-30 13:09,6e30642f76,8.87,kept
-lap1-307,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:15,35a13c6173,8.52,2,2026-12-30 13:18,c2a409bb56,8.7,kept
-lap1-308,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:19,5935fc2039,8.7,0,2026-12-30 13:19,5c844ab913,8.7,undone
-lap1-309,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:20,92c642fa4a,8.25,0,2026-12-30 13:21,045a3fc10f,8.25,undone
-lap1-310,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:22,8c554ecaf2,8.25,0,2026-12-30 13:24,009e7023d1,8.25,undone
-lap1-311,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 13:47,42da1286c7,7.69,4,2026-12-30 13:54,2b86ee6b39,7.8,kept
-lap1-312,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 13:55,1653b5fd6e,7.8,7,2026-12-30 14:02,0f878262c5,8.51,kept
-lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2026-12-30 14:02,db4354d7ef,8.9,3,2026-12-30 14:06,af9a6065bd,9.53,kept
-lap1-314,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 14:07,3340b9d829,8.51,2,2026-12-30 14:09,37c5924e6f,8.76,kept
-lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,6,2026-12-30 14:25,a792c4258f,8.54,undone
-lap1-316,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 16:08,3bb7d38916,7.78,6,2026-12-30 16:28,7a097cfd22,8.51,kept
-lap1-317,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:15,89eadd7bc7,9.38,0,2026-12-30 18:16,769006a369,9.38,undone
-lap1-318,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:21,3f6433b795,9.38,4,2026-12-30 20:41,2da92d0256,10.0,kept
-lap1-319,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 20:49,54bd613de0,4.56,17,2026-12-30 21:24,2314a123c7,4.71,kept
-lap1-320,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 21:31,3077111a4e,9.23,3,2026-12-30 21:55,5185ce7c00,9.68,kept
-lap1-321,src/core/GameTidyModels.cpp,function MoveRwObjectMemory,2026-12-30 22:03,ef1b3a1a53,8.71,2,2026-12-30 22:05,2f79de645f,8.84,kept
-lap1-322,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 22:06,03cbcff1ce,8.83,2,2026-12-30 22:10,5cf4a85b12,9.04,kept
-lap1-323,src/core/FrontendButtons.cpp,function MoveUpOrDown,2026-12-30 22:11,0bc2594731,9.04,2,2026-12-30 22:13,7ebed80f9e,9.33,kept
-lap1-324,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:15,8c1525ff00,8.61,0,2026-12-30 22:18,6366d6078e,8.61,undone
-lap1-325,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:24,318a4e93a3,8.61,0,2026-12-30 22:27,21fcd58531,8.61,undone
-lap1-326,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 22:31,9218d03bfe,4.73,6,2026-12-30 22:59,067d6cb5e2,4.95,kept
-lap1-327,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:02,6b01272b11,5.07,0,2026-12-30 23:10,314f9c7092,5.07,undone
-lap1-328,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:11,831574bd78,5.07,0,2026-12-30 23:15,29301c33e1,5.07,undone
-lap1-329,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:16,ee870058c7,5.07,0,2026-12-30 23:23,1f25a295b9,5.07,undone
-lap1-330,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-30 23:24,a239268af6,4.9,0,2026-12-30 23:25,38bfe8094c,4.9,undone
-lap1-331,src/core/Timer.cpp,function CTimer::Update,2026-12-30 23:26,2d69d3c7b9,9.24,1,2026-12-30 23:28,ed7e29ffa9,9.24,undone
-lap1-332,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-30 23:29,8f14ede5ed,4.9,7,2026-12-30 23:36,5b64f393b0,5.39 7.1,kept
-lap1-333,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-30 23:37,257c9adbd0,7.52,0,2026-12-30 23:39,002c946a94,7.52,undone
-lap1-334,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-30 23:40,f13adb91b6,7.52,1,2026-12-30 23:43,bb2b5a47e1,7.52,undone
-lap1-335,src/core/General.h,smell Code Duplication,2026-12-30 23:44,3516638180,8.54,0,2026-12-30 23:44,a38b6c25c3,8.54,undone
-lap1-336,src/vehicles/CarDoorAnim.cpp,function CAutomobile::ProcessOpenDoor,2026-12-30 23:45,2f5839665e,9.53,0,2026-12-30 23:46,cb888b4169,9.53,undone
-lap1-337,src/peds/PedWayAround.cpp,function HeadPastFront,2026-12-30 23:59,77bf9766c0,7.43,5,2026-12-31 00:02,8b8019d020,8.54,kept
-lap1-338,src/peds/PedWayAround.cpp,smell Code Duplication,2026-12-31 00:03,9d9e408243,8.54,4,2026-12-31 00:04,5b6cdabee5,8.81,kept
-lap1-339,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 00:09,ecb5c0f118,8.24,2,2026-12-31 00:13,18bc4e8adc,8.39,kept
-lap1-340,src/peds/PopulationAddPed.cpp,function AddGangPed,2026-12-31 00:13,a1bc3b2c1b,9.68,2,2026-12-31 00:15,7dd4edb539,10.0,kept
-lap1-341,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-31 00:17,a37d73175c,9.52,3,2026-12-31 00:19,a7c1897263,10.0,kept
-lap1-342,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-31 01:14,4c72d19030,7.52,0,2026-12-31 01:17,23589f9400,7.52,undone
-lap1-343,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 01:37,0ee9b6ae82,5.52,3,2026-12-31 02:02,2e0d2fff5d,5.53,kept
-lap1-344,src/core/FrontendOptionTexts.cpp,smell FindNameOfMap and FindNameOfGameType are written twice,2026-12-31 02:25,fbf0445d7a,9.38,2,2026-12-31 02:27,085dbf407f,9.38,undone
-lap1-345,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:29,57f95d66d8,8.08,1,2026-12-31 02:31,523f57e8cb,8.08,undone
-lap1-346,src/peds/PedThreats.cpp,smell LookForDriverToFear and LookForPedToFear take five arguments,2026-12-31 02:35,1ade0b11cd,8.08,2,2026-12-31 02:38,54a79ef384,8.33,kept
-lap1-347,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:38,aa87f027a3,8.33,10,2026-12-31 02:47,a7f5df31ef,9.68,kept
-lap1-348,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-31 02:47,decf1e9f79,8.61,2,2026-12-31 02:53,8583895516,8.61,undone
-lap1-349,src/rw/TexRead.cpp,function CreateTxdImageForVideoCard,2026-12-31 02:54,e78168088e,9.43,4,2026-12-31 02:57,4e88b9ae72,9.53,kept
-lap1-350,src/core/Timer.cpp,function CTimer::Update,2026-12-31 02:57,02bb3482e6,9.24,4,2026-12-31 02:59,269d1daea8,9.53,kept
-lap1-351,src/fakerw/fake.cpp,function RwStreamOpen,2026-12-31 03:01,4e764abb55,9.38,0,2026-12-31 03:04,e161ce112b,9.38,undone
-lap1-352,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:04,4e083c4834,5.39,9,2026-12-31 03:13,e309a1ea55,5.64,kept
-lap1-353,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:13,0ba3340513,5.64,0,2026-12-31 03:15,96ce1ce24d,5.64,undone
-lap1-354,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:15,f383302df5,5.64,0,2026-12-31 03:16,f1f08a4065,5.64,undone
-lap1-355,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 03:17,c16ce251ac,8.39,3,2026-12-31 03:21,4caf2e42a4,8.67,kept
-lap1-356,src/extras/ini.h,"smell INIWriter::getLazyOutput, INIReader::operator>> and the operators << are complex and deeply nested",2026-12-31 03:22,c33a163f72,6.26,1,2026-12-31 03:27,085356ffae,6.63,kept
-lap1-357,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 03:33,24fbd217ea,8.67,2,2026-12-31 03:36,8f9f12969e,9.09,kept
-lap1-358,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:36,74f66b0edb,9.09,3,2026-12-31 03:37,081485b22e,9.09,undone
-lap1-359,src/skel/win/winMessages.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:38,4cab1457fe,9.09,4,2026-12-31 03:39,bf13eff449,9.68,kept
-lap1-360,src/peds/PedDamage.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:39,398cbace10,9.09,3,2026-12-31 03:40,21713c461b,9.68,kept
-lap1-361,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:45,0fbe835a15,9.09,4,2026-12-31 03:46,0bfdebb7f5,9.68,kept
-lap1-362,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:14,e4a8fb530d,9.2,1,2026-12-31 04:17,5bfc2b224d,9.26,kept
-lap1-363,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:17,b1fd0b595b,9.26,1,2026-12-31 04:18,bcd5ed7d35,9.53,kept
-lap1-364,src/renderer/SpecialFXLights.cpp,function CBrightLights::Render,2026-12-31 04:39,580aac5e72,8.66,0,2026-12-31 04:40,5237ab3b19,8.66,undone
-lap1-365,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:03,c35a14a2c8,9.53,0,2026-12-31 05:05,0da6ba972d,9.53,undone
-lap1-366,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:07,96e1a108f9,9.53,0,2026-12-31 05:08,d8667752de,9.53,undone
-lap1-367,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:09,78635d07d1,5.97,4,2026-12-31 05:23,e2395ed471,6.36,kept
-lap1-368,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 05:23,adfb6d6cdd,7.68,0,2026-12-31 05:24,ab1e0778dd,7.68,undone
-lap1-369,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:25,e561649fc1,6.36,1,2026-12-31 05:27,4660187715,6.4,kept
+id,file,goal,opened,start,start_score,steps,closed,end,end_score,result,target
+lap1-001,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 14:20,591216a419,4.12,16,2026-12-23 14:23,b76b710942,4.86,kept,
+lap1-002,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 14:51,aa85d82b89,4.66,6,2026-12-23 14:52,76a0c7187a,5.21,kept,
+lap1-003,src/core/CamCar.cpp,function CCam::RotCamIfInFrontCar,2026-12-23 14:52,7e0a13b85f,5.21,6,2026-12-23 14:57,e6b7081575,5.58,kept,
+lap1-004,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 14:57,7d85a31cc6,5.58,6,2026-12-23 15:03,077beb9ff2,5.9,kept,
+lap1-005,src/core/CamCar.cpp,function CCam::FixCamIfObscured,2026-12-23 15:03,74d679cac5,5.9,4,2026-12-23 15:07,6b5f665893,6.14,kept,
+lap1-006,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:18,3536f468f1,4.82,9,2026-12-23 15:22,81f3baeac5,5.43,kept,
+lap1-007,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 15:22,e7a46a7c9f,5.43,15,2026-12-23 15:30,82cb5ef150,6.51,kept,
+lap1-008,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 15:30,22ebfd5c1f,4.86,9,2026-12-23 15:36,e2cf9f24a2,5.12,kept,
+lap1-009,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 15:43,801efb714e,6.14,0,2026-12-23 15:43,4090ec7dd6,6.14,undone,
+lap1-010,src/core/CamCar.cpp,function FindDeltaBetaBehindBoat,2026-12-23 15:43,07815650b9,6.14,2,2026-12-23 15:43,27aec71817,6.23,kept,
+lap1-011,src/core/CamCar.cpp,function CCam::WorkOutCamHeightWeeCar,2026-12-23 15:43,694df4155e,6.23,5,2026-12-23 15:44,84032d371a,6.97,kept,
+lap1-012,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:44,fbec989aef,6.51,1,2026-12-23 15:46,f3578a0b21,6.54,kept,
+lap1-013,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 15:46,44fb07a1ed,6.54,3,2026-12-23 15:48,86618f99b0,6.54,undone,
+lap1-014,src/core/CamAim.cpp,function CCam::Process_Rocket,2026-12-23 16:25,55e230c6b0,3.77,3,2026-12-23 16:27,b351883af1,3.98,kept,
+lap1-015,src/core/CamAim.cpp,function CCam::Process_M16_1stPerson,2026-12-23 16:27,3e17981ee3,3.98,2,2026-12-23 16:27,8f4e316bf2,3.99,kept,
+lap1-016,src/core/CamAim.cpp,function CCam::Process_Sniper,2026-12-23 16:27,1dba9e735a,3.99,3,2026-12-23 16:30,bbdeb17f3d,4.17,kept,
+lap1-017,src/core/CamAim.cpp,function CCam::Process_1rstPersonPedOnPC,2026-12-23 16:30,b54b5751e2,4.17,2,2026-12-23 16:30,ed19733a5a,4.62,kept,
+lap1-018,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 16:30,f595c491f9,8.55,1,2026-12-23 16:30,c5a4111647,8.57,kept,
+lap1-019,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 16:30,b72f19dc60,8.57,2,2026-12-23 16:31,6c751c92db,8.7,kept,
+lap1-020,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 16:31,47621c8cdd,7.93,1,2026-12-23 16:31,84c5fc7889,8.11,kept,
+lap1-021,src/core/Cam.cpp,function CCam::LookRight,2026-12-23 16:31,9048e7b32f,2.82,1,2026-12-23 16:31,2166eaf519,2.88,kept,
+lap1-022,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 16:31,cbda88dda7,2.88,2,2026-12-23 16:31,390d13b7a0,3.18,kept,
+lap1-023,src/core/Cam.cpp,function CCam::Process_Fight_Cam,2026-12-23 16:31,ec3a0bd334,3.18,4,2026-12-23 16:32,ad0885b663,3.26,kept,
+lap1-024,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 16:32,05c2fd3f12,6.54,2,2026-12-23 16:32,c91c7404d3,6.93,kept,
+lap1-025,src/core/CamScene.cpp,function CCam::Process_ReactionCam,2026-12-23 16:32,8a65f5d5d3,6.72,1,2026-12-23 16:32,ac9ad514cf,7.21,kept,
+lap1-026,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:32,1e3cbb5aa7,9.53,1,2026-12-23 16:32,f2ad7b24d8,9.84,kept,
+lap1-027,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:33,3ff4405ab8,9.84,1,2026-12-23 16:33,c56cea42d5,10.0,kept,
+lap1-028,src/core/References.cpp,function CEntity::ResolveReferences,2026-12-23 16:33,1ffab03c9f,9.68,1,2026-12-23 16:33,7ce6f06381,9.84,kept,
+lap1-029,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:33,aa3718d43c,7.72,3,2026-12-23 16:33,bf7636ce4d,8.34,kept,
+lap1-030,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:33,091dd8114c,8.34,2,2026-12-23 16:33,c5c2cf3f2b,8.95,kept,
+lap1-031,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:34,b5bd510fbc,8.95,4,2026-12-23 16:34,ed26a86650,9.68,kept,
+lap1-032,src/core/Zones.cpp,function CTheZones::ZoneIsEntirelyContainedWithinOtherZone,2026-12-23 16:34,a24f1dc400,7.26,1,2026-12-23 16:34,2aaf758a3b,7.84,kept,
+lap1-033,src/core/EventList.cpp,function CEventList::ReportCrimeForEvent,2026-12-23 16:34,8f1ab25538,7.87,1,2026-12-23 16:34,3fa4ce0e03,7.96,kept,
+lap1-034,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 16:34,000da33168,7.96,5,2026-12-23 16:35,067c49ab13,8.15,kept,
+lap1-035,src/core/SurfaceTable.cpp,function CSurfaceTable::Initialise,2026-12-23 16:35,da3c535547,7.31,1,2026-12-23 16:35,e8c328a0d2,7.54,kept,
+lap1-036,src/core/Timer.cpp,function CTimer::Update,2026-12-23 16:35,dfe069a269,8.45,1,2026-12-23 16:35,98afec8e90,9.24,kept,
+lap1-037,src/core/CdStream_win.cpp,function CdStreamGetStatus,2026-12-23 16:35,2a02a57b49,8.35,1,2026-12-23 16:36,2776bee09c,8.48,kept,
+lap1-038,src/core/CdStream_win.cpp,function CdStreamRead,2026-12-23 16:36,017b8d9c2b,8.48,2,2026-12-23 16:36,affde58aad,8.51,kept,
+lap1-039,src/core/Zones.cpp,function CTheZones::SetZonePedInfo,2026-12-23 16:36,48c3e7df56,7.84,1,2026-12-23 16:36,91fe24fc1f,8.12,kept,
+lap1-040,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:38,d3db4ec59a,9.68,1,2026-12-23 16:38,e78a88e2bb,10.0,kept,
+lap1-041,src/core/Cam.cpp,function CCam::LookBehind,2026-12-23 16:38,454852034c,3.26,3,2026-12-23 16:38,1e5f888b4c,3.34,kept,
+lap1-042,src/core/Wanted.cpp,function CWanted::WorkOutPolicePresence,2026-12-23 16:41,db315bef1a,5.77,1,2026-12-23 16:42,47371ffdbe,6.3,kept,
+lap1-043,src/core/Wanted.cpp,function CWanted::AddCrimeToQ,2026-12-23 16:42,2ce3f8d0be,6.3,1,2026-12-23 16:42,50bd1ca438,6.46,kept,
+lap1-044,src/core/Fire.cpp,function CFireManager::StartScriptFire,2026-12-23 16:42,3cfb77376f,5.41,2,2026-12-23 16:42,be843400b8,5.6,kept,
+lap1-045,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 16:42,e845b607f5,5.6,3,2026-12-23 16:42,5eda4f3f9d,6.17,kept,
+lap1-046,src/core/Fire.cpp,function CFire::Extinguish,2026-12-23 16:42,ed634b32e8,6.17,1,2026-12-23 16:43,8a97a9d97b,6.26,kept,
+lap1-047,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 16:43,f8567606ad,6.26,1,2026-12-23 16:43,0b17069cb8,6.28,kept,
+lap1-048,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 16:44,ce6e4a15e0,4.22,9,2026-12-23 16:45,9cc4124a2c,4.74,kept,
+lap1-049,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 16:45,8580d1e4ff,5.18,2,2026-12-23 16:46,85dc09ef17,5.27,kept,
+lap1-050,src/core/AnimViewer.cpp,function CAnimViewer::Update,2026-12-23 16:47,7a430d6342,5.99,7,2026-12-23 16:47,134c382d67,6.54,kept,
+lap1-051,src/core/AnimViewer.cpp,function CAnimViewer::Initialise,2026-12-23 16:47,34e267af11,6.54,2,2026-12-23 16:48,3a9fefce8e,6.72,kept,
+lap1-052,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 16:48,5a9b3b7bba,6.72,1,2026-12-23 16:48,40608314dd,6.92,kept,
+lap1-053,src/core/MenuScreensCustom.cpp,function IslandLoadingAfterChange,2026-12-23 16:48,a95243694b,7.29,1,2026-12-23 16:48,5886c48e74,7.59,kept,
+lap1-054,src/core/Placeable.cpp,function CPlaceable::IsWithinArea,2026-12-23 16:51,2627efffb2,9.38,2,2026-12-23 16:51,4cf8150655,9.68,kept,
+lap1-055,src/core/Debug.cpp,function CDebug::DebugDisplayTextBuffer,2026-12-23 16:51,fdb9efe62e,9.38,1,2026-12-23 16:51,3463907515,10.0,kept,
+lap1-056,src/core/Stats.cpp,function CStats::SaveStats,2026-12-23 16:51,e509400316,8.99,1,2026-12-23 16:51,41c0786a6d,9.58,kept,
+lap1-057,src/core/Radar.cpp,function RemoveMapSection,2026-12-23 16:52,0d7c512715,2.5,1,2026-12-23 16:52,7e75877533,2.58,kept,
+lap1-058,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-23 16:52,f5afec87de,2.58,1,2026-12-23 16:52,855baf36a5,2.59,kept,
+lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,09746772e2,9.09,0,2026-12-23 16:54,1312ed375e,9.09,undone,
+lap1-060,src/core/ZoneCull.cpp,function CCullZones::FindAttributesForCoors,2026-12-23 16:55,1e1da49b9c,1.75,1,2026-12-23 16:56,267b17cd81,1.82,kept,
+lap1-061,src/core/ZoneCull.cpp,function CCullZones::FindZoneWithStairsAttributeForPlayer,2026-12-23 16:56,a2b0c90143,1.82,1,2026-12-23 16:56,7dee5cc007,1.91,kept,
+lap1-062,src/core/ZoneCull.cpp,function CCullZones::DoWeHaveMoreThanXOccurencesOfSet,2026-12-23 16:56,c3f8105806,1.91,1,2026-12-23 16:56,3f9c5bec9a,1.94,kept,
+lap1-063,src/core/ZoneCull.cpp,function CCullZones::ReplaceSetForAllGroups,2026-12-23 16:56,a746c44722,1.94,1,2026-12-23 16:56,3e5907bd50,1.95,kept,
+lap1-064,src/core/ZoneCull.cpp,function CCullZones::PickRandomSetForGroup,2026-12-23 16:56,ab7500bfe8,1.95,1,2026-12-23 16:56,69a5db727f,1.98,kept,
+lap1-065,src/core/main.cpp,function Render2dStuff,2026-12-23 16:57,8bb114a9ad,2.66,1,2026-12-23 16:57,7e2e053692,2.72,kept,
+lap1-066,src/core/main.cpp,function Idle,2026-12-23 16:57,367421e6a0,2.72,3,2026-12-23 16:57,21f2d94bd0,2.92,kept,
+lap1-067,src/core/main.cpp,function DoFade,2026-12-23 16:58,c10a6e9e88,2.92,3,2026-12-23 16:58,80a976f9dc,2.95,kept,
+lap1-068,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-23 16:59,b3ecfa152f,4.64,1,2026-12-23 16:59,8757bcdbfe,4.65,kept,
+lap1-069,src/core/FrontEndControls.cpp,function CMenuMultiChoiceTwoLines::Draw,2026-12-23 16:59,0c6d3bf7da,4.65,1,2026-12-23 16:59,4d97d38106,4.67,kept,
+lap1-070,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 17:00,097a5fd661,3.13,3,2026-12-23 17:00,8c1628df90,3.33,kept,
+lap1-071,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 17:00,a7972294e1,3.33,1,2026-12-23 17:00,e605059fe5,3.33,undone,
+lap1-072,src/core/FileLoader.cpp,function CFileLoader::ReloadPaths,2026-12-23 17:01,1926bc63ab,3.33,2,2026-12-23 17:01,f7bc6194ad,3.35,kept,
+lap1-073,src/core/FileLoader.cpp,function CFileLoader::LoadVehicleObject,2026-12-23 17:01,107ee7d350,3.35,1,2026-12-23 17:01,5282fe7973,3.36,kept,
+lap1-074,src/core/FileLoader.cpp,function CFileLoader::LoadObjectInstance,2026-12-23 17:01,ed62910de7,3.36,1,2026-12-23 17:01,c9f772e9cd,3.44,kept,
+lap1-075,src/core/Streaming.cpp,function CStreaming::DeleteAllRwObjects,2026-12-23 17:07,389fdeec11,1.21,1,2026-12-23 17:07,140ff6a3ae,1.22,kept,
+lap1-076,src/core/Streaming.cpp,function CStreaming::DeleteRwObjectsBehindCamera,2026-12-23 17:08,ee670c0a78,1.22,2,2026-12-23 17:08,07384411a8,1.27,kept,
+lap1-077,src/core/Streaming.cpp,function CStreaming::RemoveBuildings,2026-12-23 17:08,87f49d6e4f,1.27,1,2026-12-23 17:08,bb3969320c,1.29,kept,
+lap1-078,src/core/Streaming.cpp,function CStreaming::IsTxdUsedByRequestedModels,2026-12-23 17:08,37e86148bf,1.29,1,2026-12-23 17:08,cfc4210475,1.31,kept,
+lap1-079,src/core/Streaming.cpp,function CStreaming::RequestModel,2026-12-23 17:08,a3123d522f,1.31,3,2026-12-23 17:09,757a623418,1.32,kept,
+lap1-080,src/core/Pad.cpp,function CPad::EditCodesForControls,2026-12-23 17:09,72c3708d95,2.26,5,2026-12-23 17:10,ecce7bff10,2.3,kept,
+lap1-081,src/core/Pad.cpp,function ChangePlayerCheat,2026-12-23 17:10,0ab3d4f05c,2.3,1,2026-12-23 17:10,06b1902a7a,2.32,kept,
+lap1-082,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown,2026-12-23 17:11,f9d2f07bd3,2.2,2,2026-12-23 17:11,3f6eb36ea5,2.25,kept,
+lap1-083,src/core/World.cpp,function CWorld::TriggerExplosionSectorList,2026-12-23 17:13,f105182f26,1.0331916470807887,3,2026-12-23 17:13,b42e12e95d,1.0391766377269356,kept,
+lap1-084,src/core/World.cpp,function CWorld::CallOffChaseForAreaSectorListVehicles,2026-12-23 17:13,3f262f338f,1.0391766377269356,2,2026-12-23 17:14,f612484914,1.0413043303685725,kept,
+lap1-085,src/core/World.cpp,function CWorld::ClearExcitingStuffFromArea,2026-12-23 17:14,d335dc9e79,1.0413043303685725,1,2026-12-23 17:14,cf76701afb,1.042786609072594,kept,
+lap1-086,src/core/World.cpp,function CWorld::Process,2026-12-23 17:14,5d225eaad2,1.042786609072594,3,2026-12-23 17:14,6a76602cf1,1.043394309530128,kept,
+lap1-087,src/skel/win/win.cpp,function InitialiseLanguage,2026-12-23 17:16,908ad9bda4,1.87,1,2026-12-23 17:16,735078f50a,1.94,kept,
+lap1-088,src/skel/win/win.cpp,function CapturePad,2026-12-23 17:16,ec2a317927,1.94,2,2026-12-23 17:17,a918126509,1.95,kept,
+lap1-089,src/core/Frontend.cpp,function CMenuManager::CheckCodesForControls,2026-12-23 17:36,a1470814e9,1.0258466026133053,3,2026-12-23 17:37,6762c93741,1.0308293865170357,kept,
+lap1-090,src/core/Frontend.cpp,function CMenuManager::ProcessButtonPresses,2026-12-23 17:39,5ebb66665b,1.0308293865170357,3,2026-12-23 17:41,ca24124c98,1.0330818242013746,kept,
+lap1-091,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-12-23 17:45,e1ff46a62d,7.59,1,2026-12-23 17:46,97b26b163b,7.65,kept,
+lap1-092,src/core/User.cpp,function CPlaceName::Process,2026-12-23 17:47,a52890129a,9.09,1,2026-12-23 17:47,5f406751a6,9.38,kept,
+lap1-093,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 17:47,693bb185ab,8.15,0,2026-12-23 17:48,c3166a6bd6,8.15,undone,
+lap1-094,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:49,2c8711de40,4.74,2,2026-12-23 17:49,446d9e2f4f,4.77,kept,
+lap1-095,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 17:49,00df8a7d94,6.28,1,2026-12-23 17:50,da6fad977e,6.53,kept,
+lap1-096,src/core/Wanted.cpp,function CWanted::Update,2026-12-23 17:50,a47b8ab96c,6.46,2,2026-12-23 17:50,7d91a000ce,6.71,kept,
+lap1-097,src/core/Wanted.cpp,function CWanted::ReportCrimeNow,2026-12-23 17:50,2b86782ca6,6.71,1,2026-12-23 17:51,e4d84b4989,6.72,kept,
+lap1-098,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:51,aeb2f5e15b,4.77,2,2026-12-23 17:51,23c8d86fd4,4.91,kept,
+lap1-099,src/core/Radar.cpp,function CRadar::Draw3dMarkers,2026-12-23 17:53,49bf6d7dca,2.59,3,2026-12-23 17:53,54bf6142d1,2.66,kept,
+lap1-100,src/core/FileMgr.cpp,function myfopen,2026-12-23 18:09,f9d393aa66,8.67,1,2026-12-23 18:09,7af83e10c7,8.81,kept,
+lap1-101,src/core/FileMgr.cpp,function myfwrite,2026-12-23 18:09,6f70275f64,8.81,1,2026-12-23 18:10,d1969de68e,9.09,kept,
+lap1-102,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 18:12,767c8078a2,9.0,1,2026-12-23 18:12,35246d00b2,9.37,kept,
+lap1-103,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 18:12,e51181c3a0,9.37,3,2026-12-23 18:12,faf3d32069,9.53,kept,
+lap1-104,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-12-23 18:14,f10713e84c,7.65,3,2026-12-23 18:14,efef70eebf,7.96,kept,
+lap1-105,src/core/MenuScreensCustom.cpp,function MultiSamplingDraw,2026-12-23 18:14,03fd93922f,7.96,1,2026-12-23 18:14,d4c92c6df6,8.61,kept,
+lap1-106,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 18:15,e36785710a,6.92,1,2026-12-23 18:15,5e40e631c8,7.03,kept,
+lap1-107,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 18:15,3ccb3d397e,6.97,1,2026-12-23 18:15,2cea344c42,7.07,kept,
+lap1-108,src/core/FrontEndControls.cpp,function CMenuLineLister::Draw,2026-12-23 18:18,3a64492760,4.67,2,2026-12-23 18:18,ab1ef2cb2e,4.8,kept,
+lap1-109,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-23 18:18,3307801fea,4.8,1,2026-12-23 18:18,55d16ddc12,5.28,kept,
+lap1-110,src/core/FrontEndControls.cpp,function CMenuSlider::Draw,2026-12-23 18:18,cb9a4a30a4,5.28,1,2026-12-23 18:18,b221f61092,5.36,kept,
+lap1-111,src/core/Pad.cpp,function CPad::HornJustDown,2026-12-23 18:20,184e9c5494,2.32,1,2026-12-23 18:20,796106a37e,2.45,kept,
+lap1-112,src/core/Pad.cpp,function CPad::AffectFromXinput,2026-12-23 18:22,78b431132b,2.45,2,2026-12-23 18:22,41aeb2a245,2.5,kept,
+lap1-113,src/core/Pad.cpp,function CPad::UpdateMouse,2026-12-23 18:22,ecc5f4fdd3,2.5,0,2026-12-23 18:22,4e9ca02f2f,2.5,undone,
+lap1-114,src/core/Pad.cpp,function CControllerState::CheckForInput,2026-12-23 18:23,5ea1d2fe28,2.5,1,2026-12-23 18:23,a94cfe838e,2.6,kept,
+lap1-115,src/core/Pad.cpp,function EditModifierKeys,2026-12-23 18:23,e343533f72,2.6,2,2026-12-23 18:23,9b33724373,2.68,kept,
+lap1-116,src/core/Pad.cpp,function EditNavigationKeys,2026-12-23 18:23,549b6b4609,2.68,1,2026-12-23 18:24,3f89a5dc23,2.74,kept,
+lap1-117,src/core/Pad.cpp,function EditPadDigitKeys,2026-12-23 18:24,1e711266ef,2.74,1,2026-12-23 18:24,a983fd986c,2.82,kept,
+lap1-118,src/core/Pad.cpp,function EditCharAndFunctionKeys,2026-12-23 18:24,eb9e6b1344,2.82,1,2026-12-23 18:24,40d8eda649,2.85,kept,
+lap1-119,src/core/Pad.cpp,function CPad::EditString,2026-12-23 18:24,a55f97153a,2.85,1,2026-12-23 18:24,37cfbdc0aa,2.87,kept,
+lap1-120,src/core/PlayerInfo.cpp,function ProcessUpsideDownCar,2026-12-23 18:26,e8c71c222b,4.91,1,2026-12-23 18:26,eb4015cfb7,4.98,kept,
+lap1-121,src/core/PlayerInfo.cpp,function LeaveCar,2026-12-23 18:26,6a5624e565,4.98,2,2026-12-23 18:26,f1ec0bfe5b,5.59,kept,
+lap1-122,src/core/PlayerInfo.cpp,function ProcessUnusedTaxi,2026-12-23 18:26,eb64faea12,5.59,1,2026-12-23 18:26,02ce44d8c0,5.75,kept,
+lap1-123,src/core/PlayerInfo.cpp,function EnterCar,2026-12-23 18:26,c81f3428db,5.75,1,2026-12-23 18:27,46fe3b18a6,5.84,kept,
+lap1-124,src/core/PlayerInfo.cpp,function CPlayerInfo::KillPlayer,2026-12-23 18:27,1987ffebac,5.84,1,2026-12-23 18:27,74d5658ad3,6.38,kept,
+lap1-125,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 18:27,4f034c823b,5.27,1,2026-12-23 18:27,cef3961431,5.28,kept,
+lap1-126,src/core/Game.cpp,function CGame::Process,2026-12-23 18:30,6b41e5bbeb,4.15,6,2026-12-23 18:30,325c301ae5,4.31,kept,
+lap1-127,src/core/Game.cpp,function CGame::ReInitGameObjectVariables,2026-12-23 18:30,91133f1184,4.31,3,2026-12-23 18:31,82f62ef60a,4.49,kept,
+lap1-128,src/core/Game.cpp,function CGame::Initialise,2026-12-23 18:31,782c798722,4.49,11,2026-12-23 18:32,eb83f5a8a1,4.61,kept,
+lap1-129,src/core/Fire.cpp,function BurnPed,2026-12-23 18:32,b0ec214f62,6.53,0,2026-12-23 18:33,b3d03b76a9,6.53,undone,
+lap1-130,src/core/Fire.cpp,function BurnPed,2026-12-23 18:33,4a09dbf21e,6.53,2,2026-12-23 18:33,538dccf540,6.63,kept,
+lap1-131,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:33,6c06949c3a,6.63,0,2026-12-23 18:34,beea1dd414,6.63,undone,
+lap1-132,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:34,0535af281b,6.63,1,2026-12-23 18:34,caea46aa2d,7.04,kept,
+lap1-133,src/core/Fire.cpp,function EndFireOf,2026-12-23 18:34,066d033015,7.04,1,2026-12-23 18:34,ba0ea34945,7.15,kept,
+lap1-134,src/core/main.cpp,function DisplayGameDebugText,2026-12-23 18:35,562dce91bc,2.95,3,2026-12-23 18:35,5b9a1ccb36,3.15,kept,
+lap1-135,src/core/ZoneCull.cpp,function CCullZones::TidyUpAndMergeLists,2026-12-23 18:36,aa682cd340,1.98,1,2026-12-23 18:36,bddf6fd47a,2.07,kept,
+lap1-136,src/core/FileLoader.cpp,function CFileLoader::LoadCollisionModel,2026-12-23 18:38,d62365cca1,3.44,3,2026-12-23 18:38,2ebb029f95,3.84,kept,
+lap1-137,src/core/FileLoader.cpp,function CFileLoader::Load2dEffect,2026-12-23 18:38,4cb714da7c,3.84,1,2026-12-23 18:38,0966033e82,3.98,kept,
+lap1-138,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 18:38,d1ea5f2ff5,3.98,1,2026-12-23 18:38,b7a4532dad,4.01,kept,
+lap1-139,src/core/FileLoader.cpp,function CFileLoader::LoadObject,2026-12-23 18:38,e1a6e83310,4.01,1,2026-12-23 18:39,4538e56eef,4.1,kept,
+lap1-140,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 18:39,564ee04ff9,4.1,1,2026-12-23 18:39,5ca1c2a0a7,4.13,kept,
+lap1-141,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 18:40,6250787d5a,8.11,1,2026-12-23 18:41,3968224965,8.25,kept,
+lap1-142,src/core/Pools.cpp,function CPools::LoadObjectPool,2026-12-23 18:41,6381365e56,5.28,1,2026-12-23 18:41,83bcebb0c1,5.49,kept,
+lap1-143,src/core/Pools.cpp,function CPools::SaveObjectPool,2026-12-23 18:41,2880eebaac,5.49,1,2026-12-23 18:41,84fea23a15,5.7,kept,
+lap1-144,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 18:42,63d2206031,3.34,1,2026-12-23 18:42,6acc2a39cb,3.45,kept,
+lap1-145,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 18:42,fa4a7370cd,6.93,4,2026-12-23 18:43,89d9f934fd,6.99,kept,
+lap1-146,src/core/CamFree.cpp,function CCam::Process_FollowPed_Rotation,2026-12-23 18:43,f6849264a8,5.16,1,2026-12-23 18:43,991ad6b56f,5.2,kept,
+lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:43,2967f1cd32,5.2,2,2026-12-23 18:44,14bb4dd52f,5.23,kept,
+lap1-148,src/core/StreamingTraffic.cpp,function StreamLawEnforcement,2026-12-23 23:24,b7f4452d7d,7.93,3,2026-12-23 23:24,88c8924932,8.05,kept,
+lap1-149,src/core/StreamingLoad.cpp,function CStreaming::ProcessLoadingChannel,2026-12-24 01:57,7b1eb552d5,5.64,3,2026-12-24 01:58,2c9ab050de,5.72,kept,
+lap1-150,src/core/StreamingTraffic.cpp,function MakeRoomForVehicle,2026-12-24 02:18,297e04c309,8.48,2,2026-12-24 02:18,c69005d9fc,8.62,kept,
+lap1-151,src/core/main.cpp,function DisplayGameDebugText,2026-12-24 04:38,413b1f3d51,3.55,2,2026-12-24 04:38,8ee7b4eef4,3.7,kept,
+lap1-152,src/core/CamAim.cpp,function CCam::Process_Sniper,2026-12-24 04:39,61ef7996ee,6.63,0,2026-12-24 04:39,a748692521,6.63,undone,
+lap1-153,src/renderer/Particle.cpp,function CParticle::Initialise,2026-12-24 08:53,7c90ee2aa6,7.51,2,2026-12-24 08:53,88bfb6c438,7.11,undone,
+lap1-154,src/renderer/Particle.cpp,function CParticle::Shutdown,2026-12-24 08:54,3ddf8f71ec,7.51,1,2026-12-24 08:55,feeeed01bf,7.51,undone,
+lap1-155,src/core/PadMenu.cpp,smell Code Duplication: the four checks whether the stick was just pushed,2026-12-24 10:32,cbcc2c7ec9,7.55,2,2026-12-24 10:33,809a3002c3,8.03,kept,
+lap1-156,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-24 10:41,c60db83ff5,2.43,8,2026-12-24 10:45,cfdd5ef579,2.52,kept,
+lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,4,2026-12-24 08:57,c52106ed07,8.47,kept,
+lap1-149,src/vehicles/Heli.cpp,function CHeli::UpdateHelis,2026-12-24 09:06,599eb5e83c,5.26,2,2026-12-24 09:06,76cdcb497d,5.57,kept,
+lap1-150,src/vehicles/VehicleAccess.cpp,function CVehicle::CanPedExitCar,2026-12-24 09:09,2f97c66d7f,8.47,2,2026-12-24 09:09,24f799499d,8.61,kept,
+lap1-151,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-24 09:16,f21207db29,9.13,2,2026-12-24 09:17,392908db71,9.26,kept,
+lap1-157,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do everything in one function,2026-12-24 14:26,d1681a2d68,7.78,0,2026-12-24 14:26,f9a1de9ac6,7.78,undone,
+lap1-158,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do everything in one function,2026-12-24 15:15,e80f02b5db,7.78,2,2026-12-24 15:20,f7e3412eb5,8.14,kept,
+lap1-159,src/core/WorldLineOfSight.cpp,function CWorld::ProcessLineOfSight,2026-12-24 15:37,9dc44f5b01,3.57,0,2026-12-24 15:38,4282239bb3,3.57,undone,
+lap1-160,src/core/CameraProcess.cpp,function CCamera::UpdateSoundDistances,2026-12-24 15:55,3f2f4f916d,4.18,2,2026-12-24 15:59,42f0e2312a,4.18,undone,
+lap1-161,src/core/ZoneCullTest.cpp,function CCullZone::FindTestPoints,2026-12-24 16:52,b839d9330c,3.85,18,2026-12-24 16:59,1109f258c5,4.47,kept,
+lap1-162,src/core/WorldLineOfSightClear.cpp,function CWorld::GetIsLineOfSightClear,2026-12-24 17:44,cb355aea5c,6.11,0,2026-12-24 17:50,8fdcdb1002,6.11,undone,
+lap1-163,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-24 23:19,9be887e440,6.82,4,2026-12-24 23:23,5acc0d5c8e,7.08,kept,
+lap1-164,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:24,9f9c8b7ded,6.51,1,2026-12-24 23:25,d9fff1f1cc,6.32,undone,
+lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:25,57629624d7,6.51,3,2026-12-24 23:26,961dbbc12d,6.67,kept,
+lap1-166,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:40,ca41b3af0e,4.75,0,2026-12-24 23:41,c0586de147,4.75,undone,
+lap1-167,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:43,65e33c02bc,4.75,2,2026-12-24 23:44,b3366a76c6,4.97,kept,
+lap1-168,src/core/CameraProcess.cpp,function CCamera::Process,2026-12-25 00:04,cc44c309dd,4.88,2,2026-12-25 00:05,82f40f373c,4.75,undone,
+lap1-169,src/core/CameraProcess.cpp,smell Complex Conditional,2026-12-25 00:06,9fc3de3725,4.88,3,2026-12-25 00:07,aa43a30f35,5.1,kept,
+lap1-170,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:19,5c8c9c285f,7.43,0,2026-12-25 10:21,1e31282283,7.43,undone,
+lap1-171,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 10:34,d40978b86b,7.43,0,2026-12-25 10:35,dd033267e9,7.43,undone,
+lap1-172,src/peds/PedFall.cpp,function CPed::SetDie,2026-12-25 12:55,0d1184051e,7.57,2,2026-12-25 12:55,defe184304,7.71,kept,
+lap1-173,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 12:58,6611f61ac4,2.61,5,2026-12-25 13:01,ce7b6c4d61,2.89,kept,
+lap1-174,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 13:02,2ff8a6c82f,2.66,5,2026-12-25 13:03,836cb80698,3.04,kept,
+lap1-175,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-25 14:02,8323aa0e37,3.07,11,2026-12-25 14:20,f52868333c,3.17,kept,
+lap1-176,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:30,33f3921127,3.82,0,2026-12-25 14:32,c83dda112e,3.82,undone,
+lap1-177,src/peds/CopPed.cpp,function CCopPed::ProcessControl,2026-12-25 14:33,7a7b9a8141,3.08,0,2026-12-25 14:33,053052a098,3.08,undone,
+lap1-178,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:35,8d6831cc16,2.89,2,2026-12-25 14:37,d85781ff76,2.93,kept,
+lap1-179,src/control/CarAI.cpp,function CCarAI::UpdateCarAI,2026-12-25 14:45,28b05f9d03,3.02,0,2026-12-25 14:47,1c5614cdc2,3.02,undone,
+lap1-180,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-25 14:54,3c4645b5dd,3.82,7,2026-12-25 15:07,841203b6c8,4.03,kept,
+lap1-181,src/peds/CivilianPed.cpp,function CCivilianPed::ProcessControl,2026-12-25 15:22,f471b203e1,4.4,5,2026-12-25 15:23,d33f49486b,4.49,kept,
+lap1-182,src/control/TrafficLights.cpp,function CTrafficLights::ScanForLightsOnMap,2026-12-25 15:25,c1c3c814fc,6.58,2,2026-12-25 15:26,436f823eac,6.78,kept,
+lap1-183,src/audio/PolRadioChannel.cpp,function cAudioManager::ServicePoliceRadioChannel,2026-12-25 16:20,d4aba5df78,7.66,1,2026-12-25 16:22,1567cf70e1,7.66,undone,
+lap1-184,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 16:31,0070da54e0,3.72,4,2026-12-25 16:31,d6a28f71e4,3.75,kept,
+lap1-185,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-25 16:38,b4f3374917,7.08,3,2026-12-25 16:39,f0642ca501,7.59,kept,
+lap1-186,src/control/GameLogic.cpp,function CGameLogic::Update,2026-12-25 16:48,e0afdb9688,7.81,13,2026-12-25 16:53,1c4c77d785,10.0,kept,
+lap1-187,src/renderer/ParticleUpdate.cpp,function CParticle::Update,2026-12-25 16:57,e8eff5c08e,6.36,2,2026-12-25 16:58,a80f3f17a4,6.36,undone,
+lap1-188,src/core/FileLoader.cpp,function CFileLoader::LoadLevel,2026-12-25 17:01,b18851126b,8.27,3,2026-12-25 17:02,81934aa1ad,8.67,kept,
+lap1-189,src/control/Replay.cpp,function CReplay::RestoreStuffFromMem,2026-12-25 17:22,ced891814e,3.75,1,2026-12-25 17:23,25a8edd0d0,3.97,kept,
+lap1-190,src/audio/AudioQueue.cpp,function cAudioManager::AddReleasingSounds,2026-12-25 17:31,7fe3237ab8,7.43,0,2026-12-25 17:33,260ec392b5,7.43,undone,
+lap1-191,src/skel/win/win.cpp,function WinMain,2026-12-25 17:58,f3d487d23e,5.14,11,2026-12-25 18:04,4cfbbb6494,5.28,kept,
+lap1-192,src/core/main.cpp,function Idle,2026-12-25 18:21,0f240c848a,6.94,4,2026-12-25 18:23,e424d00c42,7.02,kept,
+lap1-193,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:43,2ce5856a55,9.53,2,2026-12-25 18:43,e5cc20e20e,9.38,undone,
+lap1-194,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:44,98eb0f6bf2,9.53,2,2026-12-25 18:44,aaf8e65b5c,9.38,undone,
+lap1-195,src/control/Bridge.cpp,function CBridge::Update,2026-12-25 18:45,242eeca771,9.53,3,2026-12-25 18:45,48de9eaa2c,10.0,kept,
+lap1-196,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-25 18:56,0a9b31007f,8.44,2,2026-12-25 18:57,65f84c1245,8.54,kept,
+lap1-197,src/peds/PedWaitState.cpp,function CPed::Wait,2026-12-25 19:47,c6cbba5b20,5.51,3,2026-12-25 19:48,d23edffa1a,5.11,undone,
+lap1-198,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-28 22:28,8e5e63b439,5.68,12,2026-12-28 22:38,d843d1b1d4,6.03,kept,
+lap1-199,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-28 22:39,4b318a4dda,6.03,1,2026-12-28 22:40,5083163c5b,6.08,kept,
+lap1-200,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-28 22:41,9c8f44afc0,1.67,4,2026-12-28 23:08,845c8d9b96,2.63 3.45,kept,
+lap1-201,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:09,e3fb63412e,3.17,20,2026-12-28 23:53,47dff851d1,3.64 7.13,kept,
+lap1-202,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-28 23:54,5764f4b5f7,3.64,3,2026-12-29 00:01,108748c980,4.23 7.3,kept,
+lap1-203,src/core/FrontendButtons.cpp,function CMenuManager::ThingsToDoBeforeGoingBack,2026-12-29 00:02,88c0958c80,4.23,2,2026-12-29 00:05,ce84c47b49,4.36,kept,
+lap1-204,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 00:05,e77a8f685e,4.36,2,2026-12-29 00:08,9b8c3058a3,4.45,kept,
+lap1-205,src/peds/PedProcess.cpp,cases CPed::ProcessControl,2026-12-29 00:29,8c2280d2e6,2.63,4,2026-12-29 00:41,2149821fd2,2.75 9.38,kept,
+lap1-206,src/peds/PedCollisions.cpp,function CPed::CollideWithObject,2026-12-29 00:43,d93dbeb279,3.45,13,2026-12-29 00:53,1b5b9ea108,4.39,kept,
+lap1-207,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 00:54,ec9db23578,4.39,11,2026-12-29 01:04,6420a5d3bf,4.46,kept,
+lap1-208,src/peds/PedCollisions.cpp,function HitPlayerWithCar,2026-12-29 01:06,a5525277c2,5.48,4,2026-12-29 01:12,589844379e,5.85,kept,
+lap1-209,src/peds/PedCollisions.cpp,function ReactToStandingCar,2026-12-29 01:12,f54abafbaf,5.85,2,2026-12-29 01:13,0b6a8fcb30,6.21,kept,
+lap1-210,src/peds/PedProcess.cpp,function CPed::ProcessControl,2026-12-29 01:15,912749c246,2.75,17,2026-12-29 01:28,27cd84a882,3.07,kept,
+lap1-211,src/peds/PedProcess.cpp,function CPed::ProcessControl,2026-12-29 01:28,544e36d70f,3.07,16,2026-12-29 01:45,9ef5695ec4,4.16,kept,
+lap1-212,src/peds/PedWander.cpp,function CPed::WanderPath,2026-12-29 01:47,89d3787aa3,9.84,0,2026-12-29 01:48,8a94ae3d8d,9.84,undone,
+lap1-213,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 01:52,69880139e3,8.73,2,2026-12-29 01:55,60ba8332bb,8.9,kept,
+lap1-214,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 01:58,4c4d43fccb,9.68,1,2026-12-29 01:59,73d3e1beac,9.68,undone,
+lap1-215,src/peds/PedInCar.cpp,function ForgetObjectiveOfEntering,2026-12-29 02:01,18d963c71e,9.68,2,2026-12-29 02:02,e0f37e7b7b,10.0,kept,
+lap1-216,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 02:03,a1e8b2ade9,8.43,3,2026-12-29 02:05,c4342f2841,8.81,kept,
+lap1-217,src/peds/PedChat.cpp,function CPed::Say,2026-12-29 02:06,789ecdc45c,8.81,4,2026-12-29 02:08,86c2cddebe,8.95,kept,
+lap1-218,src/core/FrontendMap.cpp,function CMenuManager::PrintMap,2026-12-29 02:09,0238522fa9,8.67,0,2026-12-29 02:09,972039a5c4,8.67,undone,
+lap1-219,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 02:10,369a8d7554,8.9,1,2026-12-29 02:13,c70370e9a5,8.9,undone,
+lap1-220,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-29 02:16,4dae41c339,6.53,1,2026-12-29 02:21,3f55c43b12,6.53,undone,
+lap1-221,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:28,7bb29aab64,5.76,8,2026-12-29 02:36,0ffc242ef9,6.19,kept,
+lap1-222,src/peds/PedProcess.cpp,function ActInState,2026-12-29 02:37,35e7013a80,6.19,2,2026-12-29 02:41,a9d530590d,6.4,kept,
+lap1-223,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-29 02:45,d0564e961a,5.67,17,2026-12-29 03:20,1de30fbaab,8.19,kept,
+lap1-224,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 03:24,fc6aaebff5,5.72,2,2026-12-29 03:28,a1ab0d8224,5.72,undone,
+lap1-225,src/peds/PedInterests.cpp,function ChatWithSeeingPed,2026-12-29 03:30,a30e71770a,6.11,1,2026-12-29 03:30,43f90f4115,6.11,undone,
+lap1-226,src/peds/PedInterests.cpp,function CPed::ScanForInterestingStuff,2026-12-29 03:31,1d5fba6a4e,6.11,4,2026-12-29 03:32,65595ccf9f,6.41,kept,
+lap1-227,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-29 03:35,4862e1847f,6.71,0,2026-12-29 03:35,95d3861366,6.71,undone,
+lap1-228,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 03:38,fa5440f8d8,6.03,10,2026-12-29 03:52,8e979349fc,6.66,kept,
+lap1-229,src/core/FrontendMessages.cpp,function CMenuManager::DisplayHelperText,2026-12-29 04:02,aef73bb67e,9.24,3,2026-12-29 04:07,2fa5ced181,9.38,kept,
+lap1-230,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:08,26fcf6ef03,8.95,0,2026-12-29 04:11,2edb2b910c,8.95,undone,
+lap1-231,src/peds/PedEvade.cpp,function CPed::SetEvasiveDive,2026-12-29 04:12,5cbf84e41f,9.53,4,2026-12-29 04:14,3ec5d0346b,10.0,kept,
+lap1-232,src/core/FrontendMap.cpp,function CMenuManager::ZoomMap,2026-12-29 04:20,d340d7198c,8.67,2,2026-12-29 04:23,fa448b5e10,9.38,kept,
+lap1-233,src/peds/PedThreats.cpp,function CPed::ScanForThreats,2026-12-29 04:24,46ecacccc6,5.72,12,2026-12-29 04:35,1f43dfef89,5.88,kept,
+lap1-234,src/extras/custompipes_d3d9.cpp,function AtomicFirstPass,2026-12-29 04:40,21cc168cb0,7.9,3,2026-12-29 04:40,7ff902d884,8.41,kept,
+lap1-235,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 04:41,0dacd108c0,6.78,9,2026-12-29 04:51,a3d2337c25,7.17,kept,
+lap1-236,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 04:56,080eca6470,8.95,0,2026-12-29 04:58,f94cd42e80,8.95,undone,
+lap1-237,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-29 05:01,059cd3d062,8.9,3,2026-12-29 05:08,59f25a21eb,9.09,kept,
+lap1-238,src/peds/PedChat.cpp,function IsHeardAtCameraSpeed,2026-12-29 05:09,5b6a9b0d95,8.95,2,2026-12-29 05:11,9d91068271,9.68,kept,
+lap1-239,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 05:13,2c96eadb57,8.3,5,2026-12-29 05:18,12405e6308,8.63,kept,
+lap1-240,src/skel/win/win.cpp,function WinMain,2026-12-29 05:18,c83d58b256,5.27,2,2026-12-29 05:28,30c7cbc941,5.31,kept,
+lap1-241,src/peds/PedRadio.cpp,function CPed::SetRadioStation,2026-12-29 05:36,5030370abe,8.95,2,2026-12-29 05:36,5a828ef333,9.24,kept,
+lap1-242,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:37,fe5aedb586,6.82,4,2026-12-29 05:38,5d030fd557,7.78,kept,
+lap1-243,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 05:49,f64504b2e5,8.15,0,2026-12-29 05:49,ea8017e98e,8.15,undone,
+lap1-244,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 05:50,302fba7163,8.15,1,2026-12-29 05:50,0fcb382684,8.17,kept,
+lap1-245,src/peds/PedInAir.cpp,function ProcessInTheAir,2026-12-29 05:51,270c7586fd,7.95,3,2026-12-29 05:52,e9271ba2e4,8.59,kept,
+lap1-246,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 05:53,efce3e35f4,8.01,1,2026-12-29 05:57,a2f0b9c045,8.01,undone,
+lap1-247,src/peds/PedCar.cpp,function CPed::PossiblyFindBetterPosToSeekCar,2026-12-29 06:04,b7422bea55,8.17,2,2026-12-29 06:06,0734c2f51e,8.33,kept,
+lap1-248,src/peds/PedCar.cpp,function ChooseCorner,2026-12-29 06:06,93af768c93,8.33,4,2026-12-29 06:07,395994474b,8.41,kept,
+lap1-249,src/core/FrontendControllerSetup.cpp,function CMenuManager::DrawControllerScreenExtraText,2026-12-29 06:13,f520cf4b4c,8.01,3,2026-12-29 06:17,dab780f567,8.28,kept,
+lap1-250,src/peds/PedProcess.cpp,function TurnSteeringWheel,2026-12-29 06:25,8e9bc8a023,7.9,2,2026-12-29 06:30,90bed629c2,8.03,kept,
+lap1-251,src/peds/PedCar.cpp,function CPed::SeekCar,2026-12-29 06:33,c2382ea3a2,8.41,3,2026-12-29 06:37,6b0983459f,8.81,kept,
+lap1-252,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 06:38,6956807677,6.91,6,2026-12-29 06:40,d349426d20,7.49,kept,
+lap1-253,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-29 06:44,ec66ac427b,8.61,0,2026-12-29 06:45,3229532deb,8.61,undone,
+lap1-254,src/core/FrontEndControlsPage.cpp,function SelectPreviousControl,2026-12-29 06:46,f9fe86e4f5,9.09,1,2026-12-29 06:47,1061772b91,9.38,kept,
+lap1-255,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 06:47,a3865d74cf,4.42,8,2026-12-29 07:04,f2feca2ee0,4.67,kept,
+lap1-256,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:04,ddacd595de,4.67,0,2026-12-29 07:04,cf80e9b5df,4.67,undone,
+lap1-257,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-29 07:05,2e4156e0a2,4.67,0,2026-12-29 07:07,7f8d10a719,4.67,undone,
+lap1-258,src/peds/PedCollisions.cpp,function CPed::CollideWithVehicle,2026-12-29 07:07,2999b9b2f4,7.49,3,2026-12-29 07:08,f8493f43d1,8.41,kept,
+lap1-259,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-29 07:10,44aa80b308,7.28,2,2026-12-29 07:14,6f8ed51a21,7.31,kept,
+lap1-260,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-29 07:19,0a6d388878,7.22,5,2026-12-29 07:28,6d001e47ec,7.33,kept,
+lap1-261,src/skel/win/winInput.cpp,function _InputTranslateKey,2026-12-29 07:42,9b681c5632,8.04,0,2026-12-29 07:43,8797eee9ef,8.04,undone,
+lap1-262,src/core/FrontendList.cpp,function PageUpByKey,2026-12-29 07:46,712d097b09,9.09,2,2026-12-29 07:49,cfe79a74cc,9.38,kept,
+lap1-263,src/core/FrontendList.cpp,function CMenuManager::GoToFirstRowByKey,2026-12-29 07:51,59c326a17f,9.38,2,2026-12-29 07:54,a550235e79,10.0,kept,
+lap1-264,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-29 07:58,4349a9f391,8.04,11,2026-12-29 08:18,21d334c813,8.75,kept,
+lap1-265,src/skel/win/win.cpp,function WinMain,2026-12-29 08:19,bb966958fe,5.44,4,2026-12-29 08:28,f5e45e93a5,5.5,kept,
+lap1-266,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:30,3b40f276ec,7.32,0,2026-12-29 08:31,6e9975cd27,7.32,undone,
+lap1-267,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEnd,2026-12-29 08:32,f878e7dbb2,7.32,1,2026-12-29 08:34,716145004d,7.32,undone,
+lap1-268,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-29 08:43,3d5eb33503,7.32,2,2026-12-29 08:45,b2dd9bb800,7.32,undone,
+lap1-269,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:48,6424f31ef4,6.21,0,2026-12-29 08:48,0a1498bad9,6.21,undone,
+lap1-270,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,c8b87aa68d,6.95,0,2026-12-29 08:51,6250c3e3c5,6.95,undone,
+lap1-271,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:51,ec7e772ba3,6.95,2,2026-12-29 08:52,64013fb41c,6.99,kept,
+lap1-272,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:55,9480dade78,6.99,0,2026-12-29 08:55,bbe5d64faf,6.99,undone,
+lap1-273,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-29 08:58,ac79f87350,6.99,0,2026-12-29 08:59,52e1487aca,6.99,undone,
+lap1-274,src/skel/win/winMessages.cpp,function MainWndProc,2026-12-29 09:06,651c14e61c,8.63,3,2026-12-29 09:11,887dbf06c1,8.67,kept,
+lap1-275,src/peds/EmergencyPedMedic.cpp,function CEmergencyPed::MedicAI,2026-12-30 10:28,f205c0454c,9.63,2,2026-12-30 10:29,a9eb102d16,10.0,kept,
+lap1-276,src/peds/PedWaitState.cpp,function CPed::SetWaitState,2026-12-30 10:32,5b35eebf22,9.34,2,2026-12-30 10:35,84a37986da,10.0,kept,
+lap1-277,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:37,d0276e8457,9.38,3,2026-12-30 10:38,5ca60e31a0,9.38,undone,
+lap1-278,src/peds/PedInAir.cpp,function BounceOffBuilding,2026-12-30 10:41,c2419d03fe,9.38,4,2026-12-30 10:43,b5b833bac6,10.0,kept,
+lap1-279,src/peds/PedObjective.cpp,function CPed::ProcessObjective,2026-12-30 10:46,375953df67,8.77,2,2026-12-30 10:48,0005923351,9.09,kept,
+lap1-280,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:49,9358141b11,9.68,1,2026-12-30 10:52,186ec2d716,9.68,undone,
+lap1-281,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:54,5ad88d0f72,7.68,0,2026-12-30 10:54,657d702ac3,7.68,undone,
+lap1-282,src/peds/PedExitCarRoom.cpp,function MovesToOtherDoor,2026-12-30 10:55,34536b57f2,9.68,3,2026-12-30 10:57,1239018101,10.0,kept,
+lap1-283,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 10:58,59cf7cd337,7.68,0,2026-12-30 10:58,5f4f27f209,7.68,undone,
+lap1-284,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 10:59,560ce3336f,6.59,1,2026-12-30 11:01,5805631884,6.59,undone,
+lap1-285,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-30 11:01,efb5357bea,7.68,0,2026-12-30 11:02,90a1c1ff86,7.68,undone,
+lap1-286,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 11:02,e6457e8aa1,7.33,2,2026-12-30 11:12,adc99b7200,7.57,kept,
+lap1-287,src/core/FrontendButtons.cpp,function DragSlider,2026-12-30 11:14,80b8d0b370,8.01,1,2026-12-30 11:15,eeb2d416da,8.01,undone,
+lap1-288,src/core/FrontendBackground.cpp,function CMenuManager::DrawFrontEndNormal,2026-12-30 11:19,5cf4fe5882,7.32,3,2026-12-30 11:24,51c1fba568,7.82,kept,
+lap1-289,src/core/FrontendInput.cpp,smell Complex Method,2026-12-30 11:25,f14ba19fe6,8.81,3,2026-12-30 11:28,0e7b7666f8,8.81,undone,
+lap1-290,src/peds/PedIK.cpp,smell Primitive Obsession,2026-12-30 11:29,dd5ba98056,9.68,3,2026-12-30 11:42,6af0287745,9.68,undone,
+lap1-291,src/vehicles/Train.cpp,smell Primitive Obsession,2026-12-30 11:43,823b9f61b3,9.68,3,2026-12-30 11:50,54711b2cd9,10.0,kept,
+lap1-292,src/control/CarCtrlWeaveAngle.cpp,smell Primitive Obsession,2026-12-30 11:51,86b9bc9004,9.68,2,2026-12-30 11:59,b42dcc848e,9.68,undone,
+lap1-293,src/vehicles/HeliCatalina.cpp,smell Complex Method,2026-12-30 12:04,b98dfc219e,9.6,2,2026-12-30 12:07,a8c9cfdc34,10.0,kept,
+lap1-294,src/peds/PedDamage.cpp,function CPed::InflictDamage,2026-12-30 12:14,039a665819,6.59,0,2026-12-30 12:16,0dccd62af3,6.59,undone,
+lap1-295,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-30 12:17,f7b7b8a49c,9.68,1,2026-12-30 12:18,6fad2ec211,9.68,undone,
+lap1-296,src/collision/CollisionLineBox.cpp,smell Bumpy Road Ahead,2026-12-30 12:19,7e89771072,8.72,0,2026-12-30 12:20,2bde8bde9b,8.72,undone,
+lap1-297,src/objects/ObjectDamage.cpp,smell Complex Method,2026-12-30 12:20,ef706ec157,8.91,0,2026-12-30 12:26,16405bdd99,8.91,undone,
+lap1-298,src/vehicles/HandlingMgr.cpp,smell Complex Method,2026-12-30 12:27,792adfdab0,8.81,4,2026-12-30 12:29,a14a76ddcc,9.68,kept,
+lap1-299,src/peds/PedObjectiveTarget.cpp,smell Complex Method,2026-12-30 12:30,3d3e5f4688,9.39,5,2026-12-30 12:32,28b6a5a15b,10.0,kept,
+lap1-300,src/peds/PedCar.cpp,smell Overall Code Complexity,2026-12-30 12:33,a9b6293bf0,8.81,6,2026-12-30 12:35,cbb33c2bfc,9.38,kept,
+lap1-301,src/core/FrontendButtons.cpp,smell Overall Code Complexity,2026-12-30 12:36,30b9d8a89f,8.01,5,2026-12-30 12:38,3dc8e2f4ed,8.52,kept,
+lap1-302,src/peds/PedThreats.cpp,smell Overall Code Complexity,2026-12-30 12:39,63c968fc1b,7.57,6,2026-12-30 12:42,1a71e8ddcc,8.08,kept,
+lap1-303,src/collision/CollisionVerticalTriangle.cpp,smell Complex Method,2026-12-30 12:44,b6dd58ac49,9.36,5,2026-12-30 12:49,089b6d0da1,9.68,kept,
+lap1-304,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 12:50,5a3d523f5c,7.82,1,2026-12-30 12:53,156e3e647f,7.82,undone,
+lap1-305,src/core/FrontendInput.cpp,smell Overall Code Complexity,2026-12-30 12:56,3c5580489f,8.81,8,2026-12-30 13:04,166043de24,9.38,kept,
+lap1-306,src/core/FrontendBackground.cpp,smell Complex Method,2026-12-30 13:05,c758d4e436,7.82,6,2026-12-30 13:09,6e30642f76,8.87,kept,
+lap1-307,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:15,35a13c6173,8.52,2,2026-12-30 13:18,c2a409bb56,8.7,kept,
+lap1-308,src/core/FrontendButtons.cpp,smell Complex Method,2026-12-30 13:19,5935fc2039,8.7,0,2026-12-30 13:19,5c844ab913,8.7,undone,
+lap1-309,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:20,92c642fa4a,8.25,0,2026-12-30 13:21,045a3fc10f,8.25,undone,
+lap1-310,src/vehicles/CarBuoyancy.cpp,smell Bumpy Road Ahead,2026-12-30 13:22,8c554ecaf2,8.25,0,2026-12-30 13:24,009e7023d1,8.25,undone,
+lap1-311,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 13:47,42da1286c7,7.69,4,2026-12-30 13:54,2b86ee6b39,7.8,kept,
+lap1-312,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 13:55,1653b5fd6e,7.8,7,2026-12-30 14:02,0f878262c5,8.51,kept,
+lap1-313,src/vehicles/CarHydraulics.cpp,function CAutomobile::HydraulicControl,2026-12-30 14:02,db4354d7ef,8.9,3,2026-12-30 14:06,af9a6065bd,9.53,kept,
+lap1-314,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-30 14:07,3340b9d829,8.51,2,2026-12-30 14:09,37c5924e6f,8.76,kept,
+lap1-315,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-30 14:16,2ca747a9ce,8.54,6,2026-12-30 14:25,a792c4258f,8.54,undone,
+lap1-316,src/core/FrontendControllerBound.cpp,function CMenuManager::DrawControllerBound,2026-12-30 16:08,3bb7d38916,7.78,6,2026-12-30 16:28,7a097cfd22,8.51,kept,
+lap1-317,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:15,89eadd7bc7,9.38,0,2026-12-30 18:16,769006a369,9.38,undone,
+lap1-318,src/peds/PedCar.cpp,smell Code Duplication,2026-12-30 18:21,3f6433b795,9.38,4,2026-12-30 20:41,2da92d0256,10.0,kept,
+lap1-319,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 20:49,54bd613de0,4.56,17,2026-12-30 21:24,2314a123c7,4.71,kept,
+lap1-320,src/save/MemoryCardSave.cpp,function CMemoryCard::SaveGame,2026-12-30 21:31,3077111a4e,9.23,3,2026-12-30 21:55,5185ce7c00,9.68,kept,
+lap1-321,src/core/GameTidyModels.cpp,function MoveRwObjectMemory,2026-12-30 22:03,ef1b3a1a53,8.71,2,2026-12-30 22:05,2f79de645f,8.84,kept,
+lap1-322,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-30 22:06,03cbcff1ce,8.83,2,2026-12-30 22:10,5cf4a85b12,9.04,kept,
+lap1-323,src/core/FrontendButtons.cpp,function MoveUpOrDown,2026-12-30 22:11,0bc2594731,9.04,2,2026-12-30 22:13,7ebed80f9e,9.33,kept,
+lap1-324,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:15,8c1525ff00,8.61,0,2026-12-30 22:18,6366d6078e,8.61,undone,
+lap1-325,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-30 22:24,318a4e93a3,8.61,0,2026-12-30 22:27,21fcd58531,8.61,undone,
+lap1-326,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 22:31,9218d03bfe,4.73,6,2026-12-30 22:59,067d6cb5e2,4.95,kept,
+lap1-327,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:02,6b01272b11,5.07,0,2026-12-30 23:10,314f9c7092,5.07,undone,
+lap1-328,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:11,831574bd78,5.07,0,2026-12-30 23:15,29301c33e1,5.07,undone,
+lap1-329,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-30 23:16,ee870058c7,5.07,0,2026-12-30 23:23,1f25a295b9,5.07,undone,
+lap1-330,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-30 23:24,a239268af6,4.9,0,2026-12-30 23:25,38bfe8094c,4.9,undone,
+lap1-331,src/core/Timer.cpp,function CTimer::Update,2026-12-30 23:26,2d69d3c7b9,9.24,1,2026-12-30 23:28,ed7e29ffa9,9.24,undone,
+lap1-332,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-30 23:29,8f14ede5ed,4.9,7,2026-12-30 23:36,5b64f393b0,5.39 7.1,kept,
+lap1-333,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-30 23:37,257c9adbd0,7.52,0,2026-12-30 23:39,002c946a94,7.52,undone,
+lap1-334,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-30 23:40,f13adb91b6,7.52,1,2026-12-30 23:43,bb2b5a47e1,7.52,undone,
+lap1-335,src/core/General.h,smell Code Duplication,2026-12-30 23:44,3516638180,8.54,0,2026-12-30 23:44,a38b6c25c3,8.54,undone,
+lap1-336,src/vehicles/CarDoorAnim.cpp,function CAutomobile::ProcessOpenDoor,2026-12-30 23:45,2f5839665e,9.53,0,2026-12-30 23:46,cb888b4169,9.53,undone,
+lap1-337,src/peds/PedWayAround.cpp,function HeadPastFront,2026-12-30 23:59,77bf9766c0,7.43,5,2026-12-31 00:02,8b8019d020,8.54,kept,
+lap1-338,src/peds/PedWayAround.cpp,smell Code Duplication,2026-12-31 00:03,9d9e408243,8.54,4,2026-12-31 00:04,5b6cdabee5,8.81,kept,
+lap1-339,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 00:09,ecb5c0f118,8.24,2,2026-12-31 00:13,18bc4e8adc,8.39,kept,
+lap1-340,src/peds/PopulationAddPed.cpp,function AddGangPed,2026-12-31 00:13,a1bc3b2c1b,9.68,2,2026-12-31 00:15,7dd4edb539,10.0,kept,
+lap1-341,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-31 00:17,a37d73175c,9.52,3,2026-12-31 00:19,a7c1897263,10.0,kept,
+lap1-342,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-31 01:14,4c72d19030,7.52,0,2026-12-31 01:17,23589f9400,7.52,undone,
+lap1-343,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 01:37,0ee9b6ae82,5.52,3,2026-12-31 02:02,2e0d2fff5d,5.53,kept,
+lap1-344,src/core/FrontendOptionTexts.cpp,smell FindNameOfMap and FindNameOfGameType are written twice,2026-12-31 02:25,fbf0445d7a,9.38,2,2026-12-31 02:27,085dbf407f,9.38,undone,
+lap1-345,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:29,57f95d66d8,8.08,1,2026-12-31 02:31,523f57e8cb,8.08,undone,
+lap1-346,src/peds/PedThreats.cpp,smell LookForDriverToFear and LookForPedToFear take five arguments,2026-12-31 02:35,1ade0b11cd,8.08,2,2026-12-31 02:38,54a79ef384,8.33,kept,
+lap1-347,src/peds/PedThreats.cpp,function LookForEnemy,2026-12-31 02:38,aa87f027a3,8.33,10,2026-12-31 02:47,a7f5df31ef,9.68,kept,
+lap1-348,src/core/MenuScreensCustom.cpp,function DetectJoystickDraw,2026-12-31 02:47,decf1e9f79,8.61,2,2026-12-31 02:53,8583895516,8.61,undone,
+lap1-349,src/rw/TexRead.cpp,function CreateTxdImageForVideoCard,2026-12-31 02:54,e78168088e,9.43,4,2026-12-31 02:57,4e88b9ae72,9.53,kept,
+lap1-350,src/core/Timer.cpp,function CTimer::Update,2026-12-31 02:57,02bb3482e6,9.24,4,2026-12-31 02:59,269d1daea8,9.53,kept,
+lap1-351,src/fakerw/fake.cpp,function RwStreamOpen,2026-12-31 03:01,4e764abb55,9.38,0,2026-12-31 03:04,e161ce112b,9.38,undone,
+lap1-352,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:04,4e083c4834,5.39,9,2026-12-31 03:13,e309a1ea55,5.64,kept,
+lap1-353,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:13,0ba3340513,5.64,0,2026-12-31 03:15,96ce1ce24d,5.64,undone,
+lap1-354,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:15,f383302df5,5.64,0,2026-12-31 03:16,f1f08a4065,5.64,undone,
+lap1-355,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 03:17,c16ce251ac,8.39,3,2026-12-31 03:21,4caf2e42a4,8.67,kept,
+lap1-356,src/extras/ini.h,"smell INIWriter::getLazyOutput, INIReader::operator>> and the operators << are complex and deeply nested",2026-12-31 03:22,c33a163f72,6.26,1,2026-12-31 03:27,085356ffae,6.63,kept,
+lap1-357,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 03:33,24fbd217ea,8.67,2,2026-12-31 03:36,8f9f12969e,9.09,kept,
+lap1-358,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:36,74f66b0edb,9.09,3,2026-12-31 03:37,081485b22e,9.09,undone,
+lap1-359,src/skel/win/winMessages.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:38,4cab1457fe,9.09,4,2026-12-31 03:39,bf13eff449,9.68,kept,
+lap1-360,src/peds/PedDamage.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:39,398cbace10,9.09,3,2026-12-31 03:40,21713c461b,9.68,kept,
+lap1-361,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:45,0fbe835a15,9.09,4,2026-12-31 03:46,0bfdebb7f5,9.68,kept,
+lap1-362,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:14,e4a8fb530d,9.2,1,2026-12-31 04:17,5bfc2b224d,9.26,kept,
+lap1-363,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:17,b1fd0b595b,9.26,1,2026-12-31 04:18,bcd5ed7d35,9.53,kept,
+lap1-364,src/renderer/SpecialFXLights.cpp,function CBrightLights::Render,2026-12-31 04:39,580aac5e72,8.66,0,2026-12-31 04:40,5237ab3b19,8.66,undone,
+lap1-365,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:03,c35a14a2c8,9.53,0,2026-12-31 05:05,0da6ba972d,9.53,undone,
+lap1-366,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:07,96e1a108f9,9.53,0,2026-12-31 05:08,d8667752de,9.53,undone,
+lap1-367,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:09,78635d07d1,5.97,4,2026-12-31 05:23,e2395ed471,6.36,kept,
+lap1-368,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 05:23,adfb6d6cdd,7.68,0,2026-12-31 05:24,ab1e0778dd,7.68,undone,
+lap1-369,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:25,e561649fc1,6.36,1,2026-12-31 05:27,4660187715,6.4,kept,
+lap1-370,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 05:27,f2ac1b78e9,5.73,,,,,open,6.5
