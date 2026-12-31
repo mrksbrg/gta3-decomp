@@ -685,4 +685,4 @@ mac-683,src/control/ScriptCommands0.cpp,smell Complex Conditional,2026-12-31 17:
 mac-684,src/control/Script5DebugDraw.cpp,smell Excess Number of Function Arguments,2026-12-31 17:31,1d8a030e33,9.68,3,2026-12-31 17:37,a9b708ab44,10.0,kept
 mac-685,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 18:40,d22bd6383a,9.68,1,2026-12-31 18:42,d799c73d79,10.0,kept
 mac-686,src/core/ControllerConfig.cpp,smell Bumpy Road Ahead,2026-12-31 18:42,77f392c21b,9.84,2,2026-12-31 18:43,7cb3d3653a,10.0,kept
-mac-687,src/control/Script5CollectiveLocateChar.cpp,smell Bumpy Road Ahead,2026-12-31 19:43,a406b032c1,9.6,,,,,open
+mac-687,src/control/Script5CollectiveLocateChar.cpp,smell Bumpy Road Ahead,2026-12-31 19:43,a406b032c1,9.6,2,2026-12-31 19:44,976d42861b,9.68,kept
