@@ -55,6 +55,35 @@ FindCenterOfGarage(CCamera *cam, bool stairs, CVector &garageDoorPos1, CVector &
 	}
 }
 
+static void
+FindDoorOfGarage(CCamera *cam, int &whichDoor, CVector &garageDoorPos1, CVector &garageDoorPos2)
+{
+	if(cam->pToGarageWeAreIn->m_pDoor1){
+		whichDoor = 1;
+		garageDoorPos1.x = cam->pToGarageWeAreIn->m_fDoor1X;
+		garageDoorPos1.y = cam->pToGarageWeAreIn->m_fDoor1Y;
+		garageDoorPos1.z = 0.0f;
+		// targetPos.z = 0.0f;	// unused
+		// (targetPos - doorPos1).Magnitude();	// unused
+	}else if(cam->pToGarageWeAreIn->m_pDoor2){
+		whichDoor = 2;
+#ifdef FIX_BUGS
+		garageDoorPos2.x = cam->pToGarageWeAreIn->m_fDoor2X;
+		garageDoorPos2.y = cam->pToGarageWeAreIn->m_fDoor2Y;
+		garageDoorPos2.z = 0.0f;
+#endif
+	}else{
+		whichDoor = 1;
+		garageDoorPos1.x = cam->pTargetEntity->GetPosition().x;
+		garageDoorPos1.y = cam->pTargetEntity->GetPosition().y;
+#ifdef FIX_BUGS
+		garageDoorPos1.z = 0.0f;
+#else
+		garageDoorPos2.z = 0.0f;
+#endif
+	}
+}
+
 void
 FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 {
@@ -67,30 +96,7 @@ FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 
 	if(cam->pToGarageWeAreIn){
 		// targetPos = cam->pTargetEntity->GetPosition();	// unused
-		if(cam->pToGarageWeAreIn->m_pDoor1){
-			whichDoor = 1;
-			garageDoorPos1.x = cam->pToGarageWeAreIn->m_fDoor1X;
-			garageDoorPos1.y = cam->pToGarageWeAreIn->m_fDoor1Y;
-			garageDoorPos1.z = 0.0f;
-			// targetPos.z = 0.0f;	// unused
-			// (targetPos - doorPos1).Magnitude();	// unused
-		}else if(cam->pToGarageWeAreIn->m_pDoor2){
-			whichDoor = 2;
-#ifdef FIX_BUGS
-			garageDoorPos2.x = cam->pToGarageWeAreIn->m_fDoor2X;
-			garageDoorPos2.y = cam->pToGarageWeAreIn->m_fDoor2Y;
-			garageDoorPos2.z = 0.0f;
-#endif
-		}else{
-			whichDoor = 1;
-			garageDoorPos1.x = cam->pTargetEntity->GetPosition().x;
-			garageDoorPos1.y = cam->pTargetEntity->GetPosition().y;
-#ifdef FIX_BUGS
-			garageDoorPos1.z = 0.0f;
-#else
-			garageDoorPos2.z = 0.0f;
-#endif
-		}
+		FindDoorOfGarage(cam, whichDoor, garageDoorPos1, garageDoorPos2);
 	}else{
 		whichDoor = 1;
 		garageDoorPos1 = cam->Cams[cam->ActiveCam].Source;
