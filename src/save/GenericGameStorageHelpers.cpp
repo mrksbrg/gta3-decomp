@@ -58,6 +58,31 @@ FindGaragesBlockSize(uint8 save_type)
 	return 5880;
 }
 
+static void
+FixStoredCars(uint8 *&buf, uint8 *&buf2)
+{
+	for (int32 i = 0; i < NUM_GARAGE_STORED_CARS; i++)
+	{
+#define FixStoredCar(buf, buf2) \
+do { \
+	CopyBuf(buf, buf2, 4 + sizeof(CVector) + sizeof(CVector)); \
+	uint8 nFlags8; \
+	ReadBuf(buf, nFlags8); \
+	int32 nFlags32 = nFlags8; \
+	WriteBuf(buf2, nFlags32); \
+	CopyBuf(buf, buf2, 1 * 6); \
+	SkipBuf(buf, 1); \
+	SkipBuf(buf2, 2); \
+} while(0)
+
+		FixStoredCar(buf, buf2);
+		FixStoredCar(buf, buf2);
+		FixStoredCar(buf, buf2);
+
+#undef FixStoredCar
+	}
+}
+
 void
 FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 {
@@ -82,26 +107,7 @@ FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 
 	if (save_type & SAVE_TYPE_GCC)
 	{
-		for (int32 i = 0; i < NUM_GARAGE_STORED_CARS; i++)
-		{
-#define FixStoredCar(buf, buf2) \
-do { \
-	CopyBuf(buf, buf2, 4 + sizeof(CVector) + sizeof(CVector)); \
-	uint8 nFlags8; \
-	ReadBuf(buf, nFlags8); \
-	int32 nFlags32 = nFlags8; \
-	WriteBuf(buf2, nFlags32); \
-	CopyBuf(buf, buf2, 1 * 6); \
-	SkipBuf(buf, 1); \
-	SkipBuf(buf2, 2); \
-} while(0)
-
-			FixStoredCar(buf, buf2);
-			FixStoredCar(buf, buf2);
-			FixStoredCar(buf, buf2);
-
-#undef FixStoredCar
-		}
+		FixStoredCars(buf, buf2);
 	}
 	else
 	{
