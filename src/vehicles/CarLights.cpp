@@ -214,18 +214,21 @@ ShowReversingCoronas(CAutomobile *car, const CVector &lightL, const CVector &lig
 }
 
 static void
+ShowRedTailStreak(uintptr id, const CVector &light, const tTailCorona &corona)
+{
+	CCoronas::RegisterCorona(id, 128*corona.intensity, 0, 0, 255,
+		light, corona.size, 50.0f*TheCamera.LODDistMultiplier,
+		CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, corona.angle);
+}
+
+static void
 ShowRedTailStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const tTailCorona &corona)
 {
 	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-		CCoronas::RegisterCorona((uintptr)car + 14, 128*corona.intensity, 0, 0, 255,
-			lightL, corona.size, 50.0f*TheCamera.LODDistMultiplier,
-			CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, corona.angle);
+		ShowRedTailStreak((uintptr)car + 14, lightL, corona);
 	if(car->Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-		CCoronas::RegisterCorona((uintptr)car + 15, 128*corona.intensity, 0, 0, 255,
-			lightR, corona.size, 50.0f*TheCamera.LODDistMultiplier,
-			CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, corona.angle);
+		ShowRedTailStreak((uintptr)car + 15, lightR, corona);
 }
 
 static void
