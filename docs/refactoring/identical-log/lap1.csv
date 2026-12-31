@@ -2946,3 +2946,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,V,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35230,d06a7ceb3560,src/renderer/Weather.cpp:446 is outside functions and no plain declaration: struct RainOnScreen
 2026-12-31,,E,CWeather::AddRain,src/renderer/Weather.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Weather.cpp: AddDropsFromSides is new; CWeather::AddRain differs
 2026-12-31,,E,CWeather::AddRain,src/renderer/Weather.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,TurnRain,src/renderer/Weather.cpp,identical,19.44.35230,d06a7ceb3560,

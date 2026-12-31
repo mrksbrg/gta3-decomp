@@ -419,6 +419,16 @@ FindMiddleOfSplashes(void)
 	return fp;
 }
 
+static void
+TurnRainBack(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
+{
+	STATIC_RAIN_ANGLE -= 12;
+	if (STATIC_RAIN_ANGLE < -45) {
+		count = 1500;
+		add_angle = !add_angle;
+	}
+}
+
 // Lets the rain swing slowly from one side to the other
 static void
 TurnRain(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
@@ -434,11 +444,7 @@ TurnRain(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
 		}
 	}
 	else {
-		STATIC_RAIN_ANGLE -= 12;
-		if (STATIC_RAIN_ANGLE < -45) {
-			count = 1500;
-			add_angle = !add_angle;
-		}
+		TurnRainBack(STATIC_RAIN_ANGLE, count, add_angle);
 	}
 }
 
