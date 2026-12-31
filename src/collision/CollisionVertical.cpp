@@ -168,6 +168,17 @@ SendFirstTriangle(const VuVerticalLineAtModel &at, int &i, VuTriangle &vutri, CC
 		break;
 	}
 }
+
+static void
+MoveTriangleToWorld(const CMatrix &matrix, const CStoredCollPoly &TempStoredPoly, CStoredCollPoly *poly)
+{
+	if(TempStoredPoly.valid && poly){
+		*poly = TempStoredPoly;
+		poly->verts[0] = matrix * CVector(poly->verts[0]);
+		poly->verts[1] = matrix * CVector(poly->verts[1]);
+		poly->verts[2] = matrix * CVector(poly->verts[2]);
+	}
+}
 #endif
 
 bool
@@ -243,12 +254,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	if(coldist < 1.0f){
 		point.point = matrix * point.point;
 		point.normal = Multiply3x3(matrix, point.normal);
-		if(TempStoredPoly.valid && poly){
-			*poly = TempStoredPoly;
-			poly->verts[0] = matrix * CVector(poly->verts[0]);
-			poly->verts[1] = matrix * CVector(poly->verts[1]);
-			poly->verts[2] = matrix * CVector(poly->verts[2]);
-		}
+		MoveTriangleToWorld(matrix, TempStoredPoly, poly);
 		mindist *= coldist;
 		return true;
 	}
