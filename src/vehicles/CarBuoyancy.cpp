@@ -150,12 +150,6 @@ IsWheelInPuddle(CAutomobile *car, int i)
 	return car->m_aSuspensionSpringRatio[i] < 1.0f && car->m_aWheelColPoints[i].surfaceB == SURFACE_WATER;
 }
 
-static bool
-IsFallingIntoWater(const CVector &initialSpeed, const CVector &impulse)
-{
-	return initialSpeed.z < -0.3f && impulse.z > 0.3f;
-}
-
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -179,7 +173,7 @@ CAutomobile::ProcessBuoyancy(void)
 		static uint32 nGenerateRaindrops = 0;
 		static uint32 nGenerateWaterCircles = 0;
 
-		if(IsFallingIntoWater(initialSpeed, impulse)){
+		if(initialSpeed.z < -0.3f && impulse.z > 0.3f){
 			SplashIntoWater(this, initialSpeed, point);
 
 			nGenerateRaindrops = CTimer::GetTimeInMilliseconds() + 300;
