@@ -602,6 +602,18 @@ namespace mINI
 			}
 		}
 
+		void keepOtherLine(T_LineData& output, std::string const& line, bool isKnown, bool& discardNextEmpty)
+		{
+			if (discardNextEmpty && line.empty())
+			{
+				discardNextEmpty = false;
+			}
+			else if (isKnown)
+			{
+				output.emplace_back(line);
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -663,14 +675,7 @@ namespace mINI
 					}
 					else
 					{
-						if (discardNextEmpty && line->empty())
-						{
-							discardNextEmpty = false;
-						}
-						else if (parseResult != INIParser::PDataType::PDATA_UNKNOWN)
-						{
-							output.emplace_back(*line);
-						}
+						keepOtherLine(output, *line, parseResult != INIParser::PDataType::PDATA_UNKNOWN, discardNextEmpty);
 					}
 				}
 				if (writeNewKeys || std::next(line) == lineData->end())
