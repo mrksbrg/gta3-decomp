@@ -350,6 +350,17 @@ KeepPadInUse(int found)
 }
 
 static void
+FindButtonOfPad(const XINPUT_STATE &xstate, int i, int &found)
+{
+	for (int j = XINPUT_GAMEPAD_DPAD_UP; j != XINPUT_GAMEPAD_Y << 1; j = (j << 1)) {
+		if (xstate.Gamepad.wButtons & j) {
+			found = i;
+			break;
+		}
+	}
+}
+
+static void
 PickPadInUse(bool userHovering)
 {
 	int found = -1;
@@ -362,12 +373,7 @@ PickPadInUse(bool userHovering)
 					found = i;
 					break;
 				}
-				for (int j = XINPUT_GAMEPAD_DPAD_UP; j != XINPUT_GAMEPAD_Y << 1; j = (j << 1)) {
-					if (xstate.Gamepad.wButtons & j) {
-						found = i;
-						break;
-					}
-				}
+				FindButtonOfPad(xstate, i, found);
 				if (found != -1)
 					break;
 			}
