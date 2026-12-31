@@ -254,9 +254,34 @@ IsFistOrBat(eWeaponType type)
 	return type == WEAPONTYPE_UNARMED || type == WEAPONTYPE_BASEBALLBAT;
 }
 
+typedef void (*FireFunction)(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired);
+
+struct AimedWeapon
+{
+	eWeaponType type;
+	FireFunction fire;
+};
+
+static const AimedWeapon aAimedWeapons[] = {
+	{ WEAPONTYPE_M16, FireM16 },
+	{ WEAPONTYPE_ROCKETLAUNCHER, FireAtSeekTarget },
+	{ WEAPONTYPE_MOLOTOV, ThrowProjectile },
+	{ WEAPONTYPE_GRENADE, ThrowProjectile },
+	{ WEAPONTYPE_HELICANNON, FireHeliCannon },
+};
+
 static void
 FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
+	for ( const AimedWeapon &aimed : aAimedWeapons )
+	{
+		if ( aimed.type == weapon->m_eWeaponType )
+		{
+			aimed.fire(weapon, shooter, source, fired);
+			return;
+		}
+	}
+
 	switch ( weapon->m_eWeaponType )
 	{
 		case WEAPONTYPE_SHOTGUN:
@@ -282,28 +307,6 @@ FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 			break;
 		}
 
-		case WEAPONTYPE_M16:
-		{
-			FireM16(weapon, shooter, source, fired);
-
-			break;
-		}
-
-		case WEAPONTYPE_ROCKETLAUNCHER:
-		{
-			FireAtSeekTarget(weapon, shooter, source, fired);
-
-			break;
-		}
-
-		case WEAPONTYPE_MOLOTOV:
-		case WEAPONTYPE_GRENADE:
-		{
-			ThrowProjectile(weapon, shooter, source, fired);
-
-			break;
-		}
-
 		case WEAPONTYPE_FLAMETHROWER:
 		{
 			fired = weapon->FireAreaEffect(shooter, source);
@@ -315,13 +318,6 @@ FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 		{
 			SetOffDetonator(weapon, shooter);
 			fired = true;
-
-			break;
-		}
-
-		case WEAPONTYPE_HELICANNON:
-		{
-			FireHeliCannon(weapon, shooter, source, fired);
 
 			break;
 		}
