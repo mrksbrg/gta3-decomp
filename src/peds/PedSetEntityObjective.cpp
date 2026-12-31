@@ -48,6 +48,25 @@ LeavesCarOnFoot(CPed *ped, eObjective newObj)
 }
 
 static bool
+IsCarObjectiveRepeated(CPed *ped, eObjective newObj, void *entity)
+{
+	switch (newObj) {
+		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
+		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
+		case OBJECTIVE_DESTROY_CAR:
+		case OBJECTIVE_SOLICIT_VEHICLE:
+		case OBJECTIVE_BUY_ICE_CREAM:
+			if (ped->m_carInObjective == entity)
+				return true;
+
+			break;
+		default:
+			break;
+	}
+	return false;
+}
+
+static bool
 IsObjectiveRepeated(CPed *ped, eObjective newObj, void *entity)
 {
 	switch (newObj) {
@@ -67,22 +86,13 @@ IsObjectiveRepeated(CPed *ped, eObjective newObj, void *entity)
 		case OBJECTIVE_LEAVE_CAR_AND_DIE:
 #endif
 			return true;
-		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-		case OBJECTIVE_DESTROY_CAR:
-		case OBJECTIVE_SOLICIT_VEHICLE:
-		case OBJECTIVE_BUY_ICE_CREAM:
-			if (ped->m_carInObjective == entity)
-				return true;
-
-			break;
 		case OBJECTIVE_SET_LEADER:
 			if (ped->m_leader == entity)
 				return true;
 
 			break;
 		default:
-			break;
+			return IsCarObjectiveRepeated(ped, newObj, entity);
 	}
 	return false;
 }

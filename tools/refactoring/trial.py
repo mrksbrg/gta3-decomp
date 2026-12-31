@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Four relaxed rules: on trial in round 41, and allowed since then for the lanes in SINCE, by the owner's decision.
+"""Four relaxed rules: on trial in round 41, and allowed since then for the lanes in SINCE, all four of them, by the owner's decision.
 
     python tools/refactoring/trial.py                       # do the rules hold in this branch, and how many steps use them?
     python tools/refactoring/trial.py --list BASE..TIP      # its steps: commit, rule, files, gain, undone or not
@@ -39,6 +39,8 @@ SINCE = {  # lane: after which commit the rules hold, and up to which. One line 
     "mac": (("71c33399e2b1ef25fb82cbd9f25801eb68a40095", "778db939c3a6c2468747c132260f5bd92d908d61"),  # the trial, round 41
             ("4d70eee0d8a56a3a85d9a2810ee957401d5a5184", FOREVER)),
     "lap2": (("158ecf1f46062efe2a8fd196798ccd8176e19854", FOREVER),),  # campaign/win-41: its branch has to hold it
+    "win": (("592e4ce534d928dc301b4e9bce32700e5caaea45", FOREVER),),  # campaign/win-80, in master since 39be78a61: all lanes since 2026-12-30
+    "lap1": (("592e4ce534d928dc301b4e9bce32700e5caaea45", FOREVER),),
 }
 LONG = 60  # steps of a series with a goal score
 RETURN, DECLARATION, LEFT_OUT, SERIES = KINDS = ("return", "declaration", "left-out", "long series")
@@ -399,7 +401,9 @@ def of_commit(commit):
     if why:
         return "a relaxed rule that does not hold here: " + why
     recipe = (re.search(r"(?m)^Recipe: (\S+)", guard.git("log", "-1", "--format=%B", commit)) or ["", "E"])[1]
-    return problem(kinds, files_of(commit + "^", commit), commit + "^", commit, recipe)
+    import splits
+    with splits.reading(commit):
+        return problem(kinds, files_of(commit + "^", commit), commit + "^", commit, recipe)
 
 
 def table(span):

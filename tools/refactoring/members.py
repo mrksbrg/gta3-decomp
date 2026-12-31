@@ -18,6 +18,13 @@ change what any other file compiles to if
     and the header changes by three lines, `#if...`, the declaration and `#endif`.
 
 The other checks then look at the .cpp files alone, where it is a new helper like any other.
+
+With Recipe V the helper takes a small struct that stands in the .cpp file, and the header needs its name: one line more,
+`struct Name;`, in front of the class (the owner, 30 December 2026). That line only says that there is such a struct, if
+
+  - it stands outside of all brackets and under no #if but the header's own guard;
+  - the step brings the struct: the name was nowhere in src/ or vendor/, and it is defined once, in the .cpp file of the helper;
+  - the header says the name once more only, as `const Name &` among the parameters of the new function.
 """
 import collections
 import difflib
@@ -182,6 +189,56 @@ def with_their_ifs(lines, added):
     return lambda n: n in around or added(n)
 
 
+FORWARD = re.compile(r"struct[ \t]+([A-Za-z_]\w*)[ \t]*;[ \t]*$")
+
+
+def without_forward(h, before, after, texts, find, vendor, tip):
+    """(`after` without its new line `struct Name;`, the number of that line, how many lines have gone) or (after, 0, 0). Raises Refused."""
+    name, lines, code = os.path.basename(h), after.split("\n"), cppscan.blank(after, True).split("\n")
+    had = before.split("\n")
+    new = [n for n in added_lines(before, after)[0] if FORWARD.match(code[n - 1]) and lines[n - 1] not in had]
+    if not new:
+        return after, 0, 0
+    if len(new) > 1:
+        raise Refused("%s may declare one new struct, not %d" % (name, len(new)))
+    line = new[0]
+    struct = FORWARD.match(code[line - 1]).group(1)
+    where = "%s:%d: `struct %s;`" % (name, line, struct)
+    if FORWARD.match(lines[line - 1]) is None or line > 1 and lines[line - 2].rstrip().endswith("\\"):
+        raise Refused(where + " has to stand alone in its line, and in no macro")
+    open_ = []  # the #if lines around it
+    for l in code[:line - 1]:
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|endif)\b", l)
+        if m:
+            open_ = open_[:-1] if m.group(1) == "endif" else open_ + [l]
+    guards = [l for l in code if re.match(r"\s*#\s*(if|ifdef|ifndef)\b", l)][:1]
+    guard_of = re.match(r"\s*#\s*ifndef\s+(\w+)\s*$", guards[0]) if guards else None
+    if open_ and not (len(open_) == 1 and open_[0] is guards[0] and guard_of and re.search(r"(?m)^\s*#\s*define\s+%s\s*$" % guard_of.group(1), "\n".join(code))):
+        raise Refused(where + " stands under an #if")
+    flat = "\n".join("" if l.lstrip().startswith("#") else l for l in code[:line - 1])
+    if flat.count("{") != flat.count("}") or flat.rstrip()[-1:] not in ("", ";", "}"):
+        raise Refused(where + " has to stand outside of all brackets")
+    if any(re.search(r"\b%s\b" % struct, b) for b, _ in texts.values()) or any(f not in texts and re.search(r"\b%s\b" % struct, t) for f, t in find(struct, tip).items()):
+        raise Refused("%s: the name is in use already, take another one" % where)
+    if struct in vendor((struct,)):
+        raise Refused("%s: the name occurs in %s, take another one" % (where, vendor((struct,))[struct]))
+    homes = [f for f, (_, a) in texts.items() for _ in re.finditer(r"\b(?:struct|class|union|enum)\s+%s\b(?=\s*[:{])" % struct, cppscan.blank(a))]
+    if len(homes) != 1 or not homes[0].endswith(".cpp") or not re.search(r"\bstruct\s+%s\s*\{" % struct, cppscan.blank(texts[homes[0]][1])):
+        raise Refused("%s: the struct has to be defined once, in the .cpp file of the step" % where)
+    declared_ = [DECLARATION.match(l) for n, l in enumerate(code, 1) if n != line and re.search(r"\b%s\b" % struct, l)]
+    given = declared_[0].group(3) if len(declared_) == 1 and declared_[0] else ""
+    taken_as = re.findall(r"(?<=[(,])\s*const\s+%s\s*&\s*\w+\s*(?=[,)])" % struct, given)
+    if not taken_as or len(re.findall(r"\b%s\b" % struct, given)) != len(taken_as):
+        raise Refused("%s: the header may use it only as `const %s &` among the parameters of the new function" % (where, struct))
+    if not re.search(r"\b%s::%s\b" % (r"\w+", declared_[0].group(2)), cppscan.blank(texts[homes[0]][1])):
+        raise Refused("%s: the struct and the function have to stand in one .cpp file" % where)
+    end = line + 1 if line < len(lines) and not lines[line].strip() else line  # with the empty line behind it, if the step brings that, too
+    left = lines[:line - 1] + lines[end:]
+    if sum(not l.strip() for l in left) < sum(not l.strip() for l in had):  # the empty line was there before
+        end, left = line, lines[:line - 1] + lines[line:]
+    return "\n".join(left), line, end - line + 1
+
+
 def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=None):
     """[Member] of a step. `texts`: {file: (before, after)}, `source`: header -> its text before the campaign.
     Raises Refused."""
@@ -191,8 +248,11 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
         name = os.path.basename(h)
         if not h.endswith(".h") or not before or not after:
             continue
+        after, forward, shorter = without_forward(h, before, after, texts, find, vendor, tip)
         new = declared(before, after)
         if not new:
+            if forward:
+                raise Refused("%s:%d: a struct is declared, but no new member function" % (name, forward))
             continue
         if any(n == "virtual" for _, n in new):
             raise Refused("%s:%d: a new member function may not be virtual" % (name, new[0][0]))
@@ -275,7 +335,7 @@ def look(texts, find=splits.grep, vendor=splits.vendor_words, tip=None, source=N
             except cases.Refused as e:
                 raise Refused("%s uses no private member and no macro that calls a member: make it a static function with a pointer parameter "
                               "(and it is no whole case of a switch, Recipe C: %s)" % (full, e))
-        out.append(Member(h, line, cls[1], fn))
+        out.append(Member(h, line + (shorter if 0 < forward <= line else 0), cls[1], fn))
     if len(out) > 1:
         raise Refused("one new member function a step, not %d" % len(out))
     return out

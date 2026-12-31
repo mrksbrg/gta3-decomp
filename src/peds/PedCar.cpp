@@ -434,60 +434,59 @@ struct CornersOfCar
 	bool canHeadToRf;
 };
 
+// The corners of a car, the one to try first in front
+struct CornersInOrder
+{
+	bool canHeadToFirst;
+	bool canHeadToSecond;
+	bool canHeadToThird;
+	bool canHeadToFourth;
+	CVector firstPos;
+	CVector secondPos;
+	CVector thirdPos;
+	CVector fourthPos;
+};
+
+static void
+HeadToFirstFreeCorner(const CornersInOrder &ordered, CVector &foundPos, bool &foundIt)
+{
+	if (ordered.canHeadToFirst) {
+		HeadToCorner(foundPos, foundIt, ordered.firstPos);
+	} else if (ordered.canHeadToSecond) {
+		HeadToCorner(foundPos, foundIt, ordered.secondPos);
+	} else if (ordered.canHeadToThird) {
+		HeadToCorner(foundPos, foundIt, ordered.thirdPos);
+	} else if (ordered.canHeadToFourth) {
+		HeadToCorner(foundPos, foundIt, ordered.fourthPos);
+	}
+}
+
 static void
 ChooseCornerForRightRearDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
-	if (corners.canHeadToRr) {
-		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-	} else if (corners.canHeadToRf) {
-		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-	} else if (corners.canHeadToLr) {
-		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-	} else if (corners.canHeadToLf) {
-		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-	}
+	HeadToFirstFreeCorner({ corners.canHeadToRr, corners.canHeadToRf, corners.canHeadToLr, corners.canHeadToLf,
+		corners.rightRearPos, corners.rightFrontPos, corners.leftRearPos, corners.leftFrontPos }, foundPos, foundIt);
 }
 
 static void
 ChooseCornerForRightFrontDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
-	if (corners.canHeadToRf) {
-		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-	} else if (corners.canHeadToRr) {
-		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-	} else if (corners.canHeadToLf) {
-		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-	} else if (corners.canHeadToLr) {
-		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-	}
+	HeadToFirstFreeCorner({ corners.canHeadToRf, corners.canHeadToRr, corners.canHeadToLf, corners.canHeadToLr,
+		corners.rightFrontPos, corners.rightRearPos, corners.leftFrontPos, corners.leftRearPos }, foundPos, foundIt);
 }
 
 static void
 ChooseCornerForLeftFrontDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
-	if (corners.canHeadToLf) {
-		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-	} else if (corners.canHeadToLr) {
-		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-	} else if (corners.canHeadToRf) {
-		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-	} else if (corners.canHeadToRr) {
-		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-	}
+	HeadToFirstFreeCorner({ corners.canHeadToLf, corners.canHeadToLr, corners.canHeadToRf, corners.canHeadToRr,
+		corners.leftFrontPos, corners.leftRearPos, corners.rightFrontPos, corners.rightRearPos }, foundPos, foundIt);
 }
 
 static void
 ChooseCornerForLeftRearDoor(const CornersOfCar &corners, CVector &foundPos, bool &foundIt)
 {
-	if (corners.canHeadToLr) {
-		HeadToCorner(foundPos, foundIt, corners.leftRearPos);
-	} else if (corners.canHeadToLf) {
-		HeadToCorner(foundPos, foundIt, corners.leftFrontPos);
-	} else if (corners.canHeadToRr) {
-		HeadToCorner(foundPos, foundIt, corners.rightRearPos);
-	} else if (corners.canHeadToRf) {
-		HeadToCorner(foundPos, foundIt, corners.rightFrontPos);
-	}
+	HeadToFirstFreeCorner({ corners.canHeadToLr, corners.canHeadToLf, corners.canHeadToRr, corners.canHeadToRf,
+		corners.leftRearPos, corners.leftFrontPos, corners.rightRearPos, corners.rightFrontPos }, foundPos, foundIt);
 }
 
 static void
@@ -517,7 +516,7 @@ CPed::PossiblyFindBetterPosToSeekCar(CVector *pos, CVehicle *veh)
 	foundPos.z -= 0.5f;
 
 	// If there is another car between target car and us.
-	if (CWorld::TestSphereAgainstWorld((foundPos + helperPos) / 2.0f, 0.25f, veh, false, true, false, false, false, false)) {
+	if (CWorld::TestSphereAgainstWorld((foundPos + helperPos) / 2.0f, 0.25f, veh, { false, true, false, false, false, false })) {
 
 		CColModel *vehCol = veh->GetModelInfo()->GetColModel();
 		CVector *colMin = &vehCol->boundingBox.min;

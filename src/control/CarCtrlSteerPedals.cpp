@@ -66,9 +66,9 @@ FindSwerveToSideAndBack(CVehicle* pVehicle)
 }
 
 void
-ApplyPedalsAndHandbrake(CVehicle* pVehicle, float accel, float brake, bool handbrake)
+ApplyPedalsAndHandbrake(CVehicle* pVehicle, const CarPedals& pedals)
 {
-	pVehicle->bIsHandbrakeOn = handbrake;
-	pVehicle->m_fGasPedal = accel;
-	pVehicle->m_fBrakePedal = brake;
+	pVehicle->bIsHandbrakeOn = pedals.handbrake;
+	pVehicle->m_fGasPedal = pedals.accel;
+	pVehicle->m_fBrakePedal = pedals.brake;
 }

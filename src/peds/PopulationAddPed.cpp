@@ -126,28 +126,43 @@ AddPedWithJob(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 }
 
 static CPed*
+AddArmedPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
+{
+	CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
+	PlacePed(ped, coors);
+
+	GiveGangWeapon(ped, pedType);
+	return ped;
+}
+
+// The types of ped that belong to a gang
+struct tGangPedType
+{
+	ePedType pedType;
+};
+
+static const tGangPedType aGangPedTypes[] = {
+	{ PEDTYPE_GANG1 },
+	{ PEDTYPE_GANG2 },
+	{ PEDTYPE_GANG3 },
+	{ PEDTYPE_GANG4 },
+	{ PEDTYPE_GANG5 },
+	{ PEDTYPE_GANG6 },
+	{ PEDTYPE_GANG7 },
+	{ PEDTYPE_GANG8 },
+	{ PEDTYPE_GANG9 },
+};
+
+static CPed*
 AddGangPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 {
-	switch (pedType) {
-		case PEDTYPE_GANG1:
-		case PEDTYPE_GANG2:
-		case PEDTYPE_GANG3:
-		case PEDTYPE_GANG4:
-		case PEDTYPE_GANG5:
-		case PEDTYPE_GANG6:
-		case PEDTYPE_GANG7:
-		case PEDTYPE_GANG8:
-		case PEDTYPE_GANG9:
-		{
-			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			PlacePed(ped, coors);
-
-			GiveGangWeapon(ped, pedType);
-			return ped;
+	for (const tGangPedType &gang : aGangPedTypes) {
+		if (gang.pedType == pedType) {
+			return AddArmedPed(pedType, miOrCopType, coors);
 		}
-		default:
-			return AddPedWithJob(pedType, miOrCopType, coors);
 	}
+
+	return AddPedWithJob(pedType, miOrCopType, coors);
 }
 
 CPed*

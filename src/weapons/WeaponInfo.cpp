@@ -120,6 +120,43 @@ StoreShooting(int weaponType, const ShootingData &shooting)
 	aWeaponInfo[weaponType].m_fSpread = shooting.spread;
 }
 
+// What a line of weapon.dat says about a weapon, without the names
+struct WeaponLine
+{
+	float range;
+	int firingRate;
+	int reload;
+	int ammoAmount;
+	int damage;
+	float speed;
+	float radius;
+	float lifeSpan;
+	float spread;
+	float fireOffsetX;
+	float fireOffsetY;
+	float fireOffsetZ;
+	AnimationId animId;
+	float animLoopStart;
+	float animLoopEnd;
+	float delayBetweenAnimAndFire;
+	float delayBetweenAnim2AndFire;
+	int modelId;
+	int flags;
+};
+
+static void
+StoreWeapon(int weaponType, char *fireType, const WeaponLine &line)
+{
+	CVector vecFireOffset(line.fireOffsetX, line.fireOffsetY, line.fireOffsetZ);
+
+	aWeaponInfo[weaponType].m_eWeaponFire = CWeaponInfo::FindWeaponFireType(fireType);
+	StoreShooting(weaponType, { line.range, line.firingRate, line.reload, line.ammoAmount, line.damage, line.speed, line.radius, line.lifeSpan, line.spread });
+	aWeaponInfo[weaponType].m_vecFireOffset = vecFireOffset;
+	StoreMovements(weaponType, { line.animId, line.animLoopStart, line.animLoopEnd, line.delayBetweenAnimAndFire, line.delayBetweenAnim2AndFire });
+	aWeaponInfo[weaponType].m_nModelId = line.modelId;
+	aWeaponInfo[weaponType].m_Flags = line.flags;
+}
+
 void
 CWeaponInfo::LoadWeaponData(void)
 {
@@ -199,14 +236,7 @@ CWeaponInfo::LoadWeaponData(void)
 
 		SetSecondAnim(weaponType, animToPlay, anim2ToPlay, animId);
 
-		CVector vecFireOffset(fireOffsetX, fireOffsetY, fireOffsetZ);
-
-		aWeaponInfo[weaponType].m_eWeaponFire = FindWeaponFireType(fireType);
-		StoreShooting(weaponType, { range, firingRate, reload, ammoAmount, damage, speed, radius, lifeSpan, spread });
-		aWeaponInfo[weaponType].m_vecFireOffset = vecFireOffset;
-		StoreMovements(weaponType, { animId, animLoopStart, animLoopEnd, delayBetweenAnimAndFire, delayBetweenAnim2AndFire });
-		aWeaponInfo[weaponType].m_nModelId = modelId;
-		aWeaponInfo[weaponType].m_Flags = flags;
+		StoreWeapon(weaponType, fireType, { range, firingRate, reload, ammoAmount, damage, speed, radius, lifeSpan, spread, fireOffsetX, fireOffsetY, fireOffsetZ, animId, animLoopStart, animLoopEnd, delayBetweenAnimAndFire, delayBetweenAnim2AndFire, modelId, flags });
 	}
 }
 

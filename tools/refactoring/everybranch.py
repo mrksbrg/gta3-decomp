@@ -35,7 +35,7 @@ import splits  # noqa: E402
 import trial  # noqa: E402
 
 SAYS = "the same in every #if branch, also in those that the played build leaves out"
-MOST = 64  # combinations
+MOST = 256  # combinations; CMenuManager::Draw has 8 conditions
 NEVER = "CODE_THAT_NO_BUILD_USES"  # see never_built()
 FIELDS_SUFFICE = True  # a step of Recipe V or R with an #if: own.py has followed every field in every branch, samewords.py is not asked (the owner, 2026-12-30)
 

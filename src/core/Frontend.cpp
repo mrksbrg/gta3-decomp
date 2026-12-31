@@ -462,14 +462,344 @@ CMenuManager::DrawBarOfOption(float nextItemY, float bitAboveNextItemY, float us
 #endif
 }
 
-void
-CMenuManager::Draw()
+static bool
+IsChosenOption(CMenuManager *menu, const char *name)
 {
-	CFont::SetBackgroundOff();
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
+	return !strcmp(aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_EntryName, name);
+}
+
+static void
+HideHelperTextOf(CMenuManager *menuManager, const char *option)
+{
+	if (IsChosenOption(menuManager, option) && menuManager->m_nHelperTextMsgId == 1)
+		menuManager->ResetHelperText();
+}
+
+static void
+ShowHelperTextOf(CMenuManager *menuManager, const char *option)
+{
+	if (IsChosenOption(menuManager, option))
+		menuManager->SetHelperText(1);
+}
+
+static void
+UpdateHelperTexts(CMenuManager *menuManager)
+{
+	if (menuManager->m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
+		HideHelperTextOf(menuManager, "FEA_3DH");
+	}
+	if (menuManager->m_nDisplayVideoMode == menuManager->m_nPrefsVideoMode) {
+		HideHelperTextOf(menuManager, "FED_RES");
+	}
+	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
+		ShowHelperTextOf(menuManager, "FEA_3DH");
+	}
+	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
+		ShowHelperTextOf(menuManager, "FED_RES");
+	}
+}
+
+static void
+DropUnconfirmedAudioHardware(CMenuManager *menuManager)
+{
+	if (menuManager->m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
+		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FEA_3DH") != 0
+			// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			&& ScreenHasOption(menuManager->m_nCurrScreen, "FEA_3DH")
+#else
+			&& menuManager->m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
+#endif
+			&& menuManager->m_nPrefsAudio3DProviderIndex != -1) {
+
+			menuManager->m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
+			menuManager->SetHelperText(3);
+		}
+	}
+}
+
+static void
+DropUnconfirmedSettings(CMenuManager *menuManager)
+{
+	DropUnconfirmedAudioHardware(menuManager);
+	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
+		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
+			// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			&& ScreenHasOption(menuManager->m_nCurrScreen, "FED_RES")
+#else
+			&& menuManager->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
+#endif
+			){
+			menuManager->m_nDisplayVideoMode = menuManager->m_nPrefsVideoMode;
+			menuManager->SetHelperText(3);
+		}
+	}
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+DisplayHelperTextOfCustomPage(CMenuManager *menuManager)
+{
+	if (aScreens[menuManager->m_nCurrScreen].layout) {
+		if (aScreens[menuManager->m_nCurrScreen].layout->showLeftRightHelper) {
+			menuManager->DisplayHelperText();
+		}
+	}
+}
+#endif
+
+static void
+DisplayHelperTextOfPage(CMenuManager *menuManager)
+{
+	switch (menuManager->m_nCurrScreen) {
+	case MENUPAGE_CONTROLLER_SETTINGS:
+	case MENUPAGE_SOUND_SETTINGS:
+	case MENUPAGE_DISPLAY_SETTINGS:
+	case MENUPAGE_SKIN_SELECT:
+	case MENUPAGE_CONTROLLER_PC:
+	case MENUPAGE_MOUSE_CONTROLS:
+		menuManager->DisplayHelperText();
+		break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	default:
+		DisplayHelperTextOfCustomPage(menuManager);
+		break;
+#endif
+	}
+}
+
+static void
+FindTextOfLabel(CMenuManager *menuManager, wchar *&str)
+{
+	switch (menuManager->m_nCurrScreen) {
+	case MENUPAGE_LOAD_SLOT_CONFIRM:
+		if (menuManager->m_bGameNotLoaded)
+			str = TheText.Get("FES_LCG");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
+		if (Slots[menuManager->m_nCurrSaveSlot + 1] == SLOT_EMPTY)
+			str = TheText.Get("FESZ_QZ");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	case MENUPAGE_EXIT:
+		if (menuManager->m_bGameNotLoaded)
+			str = TheText.Get("FEQ_SRW");
+		else
+			str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	default:
+		str = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_EntryName);
+		break;
+	}
+}
+
+void
+CMenuManager::PrintLabel(void)
+{
+	wchar *str;
+	if (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL) {
+		FindTextOfLabel(this, str);
+
+#ifdef FIX_BUGS
+		// Label is wrapped from right by StretchX(40)px, but wrapped from left by 40px. And this is only place R* didn't use StretchX in here.
+		CFont::PrintString(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN), MENU_Y(MENUACTION_POS_Y), str);
+#else
+		CFont::PrintString(MENU_X_MARGIN, MENUACTION_POS_Y, str);
+#endif
+	}
+}
+
+static void
+HoverOverOption(CMenuManager *menuManager, int rowToCheck)
+{
+	static int oldOption = -99;
+	static int oldScreen = menuManager->m_nCurrScreen;
+
+	menuManager->m_nOptionMouseHovering = rowToCheck;
+	if (HasMouseMoved(menuManager)) {
+		menuManager->m_nCurrOption = rowToCheck;
+		menuManager->m_bShowMouse = true;
+	}
+	if (oldOption != menuManager->m_nCurrOption) {
+		if (oldScreen == menuManager->m_nCurrScreen && menuManager->m_bShowMouse)
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+
+		oldOption = menuManager->m_nCurrOption;
+		oldScreen = menuManager->m_nCurrScreen;
+	}
+	if (oldScreen == menuManager->m_nPrevScreen)
+		oldScreen = menuManager->m_nCurrScreen;
+
+	menuManager->m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
+}
+
+static void
+FindTextsOfRow(CMenuManager *menuManager, int i, wchar *&leftText, wchar *&rightText)
+{
+	if (IsSaveSlot(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_SaveSlot)) {
+		GetTextsOfSavedGame(i, leftText, rightText);
+	} else {
+		leftText = TheText.Get(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_EntryName);
+	}
+}
+
+static void
+DrawRadioIconsOfRow(CMenuManager *menuManager, int i, float &nextYToUse)
+{
+	if (aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_Action == MENUACTION_RADIO) {
+		menuManager->DrawRadioIcons(nextYToUse);
+
+		nextYToUse += 70.0f;
+	}
+}
+
+static void
+FindTextOfVibration(CMenuManager *menuManager, wchar *&rightText)
+{
+	if (menuManager->m_PrefsUseVibration)
+		rightText = TheText.Get("FEM_ON");
+	else
+		rightText = TheText.Get("FEM_OFF");
+}
+
+static void
+FindNameOfShownControls(CMenuManager *menuManager, wchar *&rightText)
+{
+	if (menuManager->m_DisplayControllerOnFoot)
+		rightText = TheText.Get("FEC_ONF");
+	else
+		rightText = TheText.Get("FEC_INC");
+}
+
+static void
+FindNameOfStation(CMenuManager *menuManager, wchar *&rightText)
+{
+	if (menuManager->m_PrefsRadioStation > USERTRACK)
+		return;
+
+	sprintf(gString, "FEA_FM%d", menuManager->m_PrefsRadioStation);
+	rightText = TheText.Get(gString);
+}
+
+static bool
+IsLockedResolution(CMenuManager *menuManager, const int &i)
+{
+	return !strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[i].m_EntryName, "FED_RES") && !menuManager->m_bGameNotLoaded;
+}
+
+bool
+CMenuManager::IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeight)
+{
+	return
+#ifdef FIX_BUGS
+		m_nMousePosY > MENU_Y(nextYToCheck) &&
+#else
+		m_nMousePosY > MENU_Y(nextYToCheck - 2) &&
+#endif
+		m_nMousePosY < MENU_Y((nextYToCheck + 2) + usableLineHeight);
+}
+
+void
+CMenuManager::DrawNameOfPage(float &nextYToUse)
+{
+	if (aScreens[m_nCurrScreen].m_ScreenName[0] != '\0') {
+		
+		SET_FONT_FOR_MENU_HEADER
+		CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get(aScreens[m_nCurrScreen].m_ScreenName));
+
+		// Weird place to put that.
+		nextYToUse += 24.0f + 10.0f;
+	}
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+TellOfLostFocus(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i, const int &lastSelectedOpt)
+{
+	if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i) {
+		if(option.m_CFODynamic->buttonPressFunc)
+			option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
+	}
+}
+#endif
+
+void
+CMenuManager::DrawScrollbar(void)
+{
+#ifdef SCROLLABLE_PAGES
+	#define SCROLLBAR_BOTTOM_Y 125.0f // only for background, scrollbar's itself is calculated
+	#define SCROLLBAR_RIGHT_X 36.0f
+	#define SCROLLBAR_WIDTH 9.5f
+	#define SCROLLBAR_TOP_Y 64
+
+	if (SCREEN_HAS_AUTO_SCROLLBAR) {
+		// Scrollbar background
+		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2), MENU_Y(SCROLLBAR_TOP_Y),
+			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2 - SCROLLBAR_WIDTH), SCREEN_SCALE_FROM_BOTTOM(SCROLLBAR_BOTTOM_Y)), CRGBA(100, 100, 66, FadeIn(205)));
+		
+		float scrollbarHeight = SCROLLBAR_MAX_HEIGHT / (m_nTotalListRow / (float) MAX_VISIBLE_OPTION);
+		float scrollbarBottom, scrollbarTop;
+
+		scrollbarBottom = MENU_Y(SCROLLBAR_TOP_Y - 8 + m_nScrollbarTopMargin + scrollbarHeight);
+		scrollbarTop = MENU_Y(SCROLLBAR_TOP_Y + m_nScrollbarTopMargin);
+		// Scrollbar shadow
+		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
+			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 1 - SCROLLBAR_WIDTH), scrollbarBottom + MENU_Y(1.0f)),
+			CRGBA(50, 50, 50, FadeIn(255)));
+
+		// Scrollbar
+		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
+			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - SCROLLBAR_WIDTH), scrollbarBottom),
+			CRGBA(SCROLLBAR_COLOR.r, SCROLLBAR_COLOR.g, SCROLLBAR_COLOR.b, FadeIn(255)));
+			
+	}
+#endif
+}
+
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+KeepValueUntilEntered(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i)
+{
+	if (menuManager->m_nCurrOption != i) {
+		if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
+			menuManager->SetHelperText(3); // Restored original value
+		// If that was previously selected option, restore it to default value.
+		// if (menuManager->m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
+			option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+	} else {
+		if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
+			menuManager->SetHelperText(1); // Enter to apply
+		else if (menuManager->m_nHelperTextMsgId == 1)
+			menuManager->ResetHelperText(); // Applied
+	}
+}
+
+static void
+FindTextOfSelectOption(CMenuManager *menuManager, CMenuScreenCustom::CMenuEntry &option, int i, wchar *&rightText)
+{
+	if (option.m_CFOSelect->onlyApplyOnEnter){
+		KeepValueUntilEntered(menuManager, option, i);
+	}
+
+
+	// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
+	if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
+		option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
+
+	if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
+		option.m_CFOSelect->displayedValue = 0;
+
+	rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
+}
+#endif
+
+void
+CMenuManager::PrintVersionOfMenu(void)
+{
 #if GTA_VERSION >= GTA3_PC_11 && defined(DRAW_MENU_VERSION_TEXT)
 	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
 	CFont::SetRightJustifyOn();
@@ -481,6 +811,27 @@ CMenuManager::Draw()
 	AsciiToUnicode(gString, gUString);
 	CFont::PrintString(SCREEN_WIDTH / 10, SCREEN_HEIGHT / 45, gUString);
 #endif
+}
+
+static void
+SetCentreSizeOfMenu(void)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+#else
+	CFont::SetCentreSize(SCREEN_WIDTH);
+#endif
+}
+
+void
+CMenuManager::Draw()
+{
+	CFont::SetBackgroundOff();
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	PrintVersionOfMenu();
 	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
 	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
 
@@ -493,14 +844,7 @@ CMenuManager::Draw()
 #ifdef PS2_SAVE_DIALOG
 	if(!m_bRenderGameInMenu)
 #endif
-	if (aScreens[m_nCurrScreen].m_ScreenName[0] != '\0') {
-		
-		SET_FONT_FOR_MENU_HEADER
-		CFont::PrintString(PAGE_NAME_X(MENUHEADER_POS_X), SCREEN_SCALE_FROM_BOTTOM(MENUHEADER_POS_Y), TheText.Get(aScreens[m_nCurrScreen].m_ScreenName));
-
-		// Weird place to put that.
-		nextYToUse += 24.0f + 10.0f;
-	}
+	DrawNameOfPage(nextYToUse);
 
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
@@ -508,46 +852,10 @@ CMenuManager::Draw()
 	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
 
 	// Label
-	wchar *str;
-	if (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL) {
-		switch (m_nCurrScreen) {
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-			if (m_bGameNotLoaded)
-				str = TheText.Get("FES_LCG");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
-			if (Slots[m_nCurrSaveSlot + 1] == SLOT_EMPTY)
-				str = TheText.Get("FESZ_QZ");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		case MENUPAGE_EXIT:
-			if (m_bGameNotLoaded)
-				str = TheText.Get("FEQ_SRW");
-			else
-				str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		default:
-			str = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[0].m_EntryName);
-			break;
-		}
-
-#ifdef FIX_BUGS
-		// Label is wrapped from right by StretchX(40)px, but wrapped from left by 40px. And this is only place R* didn't use StretchX in here.
-		CFont::PrintString(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN), MENU_Y(MENUACTION_POS_Y), str);
-#else
-		CFont::PrintString(MENU_X_MARGIN, MENUACTION_POS_Y, str);
-#endif
-	}
+	PrintLabel();
 
 	// Not a bug, we just want HFoV+ on menu
-#ifdef ASPECT_RATIO_SCALE
-	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-#else
-	CFont::SetCentreSize(SCREEN_WIDTH);
-#endif
+	SetCentreSizeOfMenu();
 
 #ifdef PS2_LIKE_MENU
 	bool itemsAreSelectable = !bottomBarActive;
@@ -716,11 +1024,7 @@ CMenuManager::Draw()
 			wchar *rightText = nil;
 			wchar *leftText;
 
-			if (IsSaveSlot(aScreens[m_nCurrScreen].m_aEntries[i].m_SaveSlot)) {
-				GetTextsOfSavedGame(i, leftText, rightText);
-			} else {
-				leftText = TheText.Get(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName);
-			}
+			FindTextsOfRow(this, i, leftText, rightText);
 
 			switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
 			case MENUACTION_CHANGEMENU: {
@@ -728,19 +1032,13 @@ CMenuManager::Draw()
 				break;
 			}
 			case MENUACTION_CTRLVIBRATION:
-				if (m_PrefsUseVibration)
-					rightText = TheText.Get("FEM_ON");
-				else
-					rightText = TheText.Get("FEM_OFF");
+				FindTextOfVibration(this, rightText);
 				break;
 			case MENUACTION_CTRLCONFIG:
 				GetNameOfControllerConfig(rightText);
 				break;
 			case MENUACTION_CTRLDISPLAY:
-				if (m_DisplayControllerOnFoot)
-					rightText = TheText.Get("FEC_ONF");
-				else
-					rightText = TheText.Get("FEC_INC");
+				FindNameOfShownControls(this, rightText);
 				break;
 			case MENUACTION_FRAMESYNC:
 				rightText = GetTextOfSwitch(m_PrefsVsyncDisp);
@@ -781,11 +1079,7 @@ CMenuManager::Draw()
 #endif
 				break;
 			case MENUACTION_RADIO:
-				if (m_PrefsRadioStation > USERTRACK)
-					break;
-
-				sprintf(gString, "FEA_FM%d", m_PrefsRadioStation);
-				rightText = TheText.Get(gString);
+				FindNameOfStation(this, rightText);
 				break;
 			case MENUACTION_SETDBGFLAG:
 				rightText = GetTextOfSwitch(CTheScripts::IsDebugOn());
@@ -851,37 +1145,10 @@ CMenuManager::Draw()
 				if (option.m_Action == MENUACTION_CFO_SELECT) {
 
 					isOptionDisabled = option.m_CFOSelect->disableIfGameLoaded && !m_bGameNotLoaded;
-					if (option.m_CFOSelect->onlyApplyOnEnter){
-						if (m_nCurrOption != i) {
-							if (option.m_CFOSelect->displayedValue != option.m_CFOSelect->lastSavedValue)
-								SetHelperText(3); // Restored original value
-
-							// If that was previously selected option, restore it to default value.
-							// if (m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i)
-								option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
-
-						} else {
-							if (option.m_CFOSelect->displayedValue != *(int8*)option.m_CFO->value)
-								SetHelperText(1); // Enter to apply
-							else if (m_nHelperTextMsgId == 1)
-								ResetHelperText(); // Applied
-						}
-					}
-
-					// To whom manipulate option.m_CFO->value of select options externally (like RestoreDef functions)
-					if (*(int8*)option.m_CFO->value != option.m_CFOSelect->lastSavedValue)
-						option.m_CFOSelect->displayedValue = option.m_CFOSelect->lastSavedValue = *(int8*)option.m_CFO->value;
-
-					if (option.m_CFOSelect->displayedValue >= option.m_CFOSelect->numRightTexts || option.m_CFOSelect->displayedValue < 0)
-						option.m_CFOSelect->displayedValue = 0;
-
-					rightText = TheText.Get(option.m_CFOSelect->rightTexts[option.m_CFOSelect->displayedValue]);
+					FindTextOfSelectOption(this, option, i, rightText);
 
 				} else if (option.m_Action == MENUACTION_CFO_DYNAMIC) {
-					if (m_nCurrOption != lastSelectedOpt && lastSelectedOpt == i) {
-						if(option.m_CFODynamic->buttonPressFunc)
-							option.m_CFODynamic->buttonPressFunc(FEOPTION_ACTION_FOCUSLOSS);
-					}
+					TellOfLostFocus(this, option, i, lastSelectedOpt);
 
 					if (option.m_CFODynamic->drawFunc) {
 						rightText = option.m_CFODynamic->drawFunc(&isOptionDisabled, m_nCurrOption == i);
@@ -918,32 +1185,9 @@ CMenuManager::Draw()
 					// There were many unused codes in here to calculate how much space will texts gonna take.
 
 					// FIX: nextYToCheck already starts with Y - 2, let's sync it with green bar bounds.
-#ifdef FIX_BUGS
-					if (m_nMousePosY > MENU_Y(nextYToCheck) &&
-#else
-					if (m_nMousePosY > MENU_Y(nextYToCheck - 2) &&
-#endif
-						m_nMousePosY < MENU_Y((nextYToCheck + 2) + usableLineHeight)) {
+					if (IsMouseOnRow(nextYToCheck, usableLineHeight)) {
 
-						static int oldOption = -99;
-						static int oldScreen = m_nCurrScreen;
-
-						m_nOptionMouseHovering = rowToCheck;
-						if (HasMouseMoved(this)) {
-							m_nCurrOption = rowToCheck;
-							m_bShowMouse = true;
-						}
-						if (oldOption != m_nCurrOption) {
-							if (oldScreen == m_nCurrScreen && m_bShowMouse)
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-
-							oldOption = m_nCurrOption;
-							oldScreen = m_nCurrScreen;
-						}
-						if (oldScreen == m_nPrevScreen)
-							oldScreen = m_nCurrScreen;
-
-						m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
+						HoverOverOption(this, rowToCheck);
 						foundTheHoveringItem = true;
 						break;
 					}
@@ -975,7 +1219,7 @@ CMenuManager::Draw()
 						CFont::SetRightJustifyOn();
 					
 					if(textLayer == 1)
-						if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[i].m_EntryName, "FED_RES") && !m_bGameNotLoaded
+						if (IsLockedResolution(this, i)
 #ifdef CUSTOM_FRONTEND_OPTIONS
 							|| isOptionDisabled
 #endif
@@ -987,49 +1231,8 @@ CMenuManager::Draw()
 				SetColorOfOption(this, i, itemsAreSelectable);
 			}
 
-			if (m_nPrefsAudio3DProviderIndex == DMAudio.GetCurrent3DProviderIndex()) {
-				if(!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH") && m_nHelperTextMsgId == 1)
-					ResetHelperText();
-			}
-			if (m_nDisplayVideoMode == m_nPrefsVideoMode) {
-				if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES") && m_nHelperTextMsgId == 1)
-					ResetHelperText();
-			}
-			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-				if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH"))
-					SetHelperText(1);
-			}
-			if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
-				if (!strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES"))
-					SetHelperText(1);
-			}
-			if (m_nPrefsAudio3DProviderIndex != DMAudio.GetCurrent3DProviderIndex()) {
-				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEA_3DH") != 0
-					// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-					&& ScreenHasOption(m_nCurrScreen, "FEA_3DH")
-#else
-					&& m_nCurrScreen == MENUPAGE_SOUND_SETTINGS
-#endif
-					&& m_nPrefsAudio3DProviderIndex != -1) {
-
-					m_nPrefsAudio3DProviderIndex = DMAudio.GetCurrent3DProviderIndex();
-					SetHelperText(3);
-				}
-			}
-			if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
-				if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FED_RES") != 0
-					// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-					&& ScreenHasOption(m_nCurrScreen, "FED_RES")
-#else
-					&& m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
-#endif
-					){
-					m_nDisplayVideoMode = m_nPrefsVideoMode;
-					SetHelperText(3);
-				}
-			}
+			UpdateHelperTexts(this);
+			DropUnconfirmedSettings(this);
 
 			// Sliders
 			int lastActiveBarX;
@@ -1067,11 +1270,7 @@ CMenuManager::Draw()
 			nextYToUse += lineHeight * CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
 
 			// Radio icons
-			if (aScreens[m_nCurrScreen].m_aEntries[i].m_Action == MENUACTION_RADIO) {
-				DrawRadioIcons(nextYToUse);
-
-				nextYToUse += 70.0f;
-			}
+			DrawRadioIconsOfRow(this, i, nextYToUse);
 		}
 	}
 
@@ -1079,54 +1278,9 @@ CMenuManager::Draw()
 	lastSelectedOpt = m_nCurrOption;
 #endif
 
-#ifdef SCROLLABLE_PAGES
-	#define SCROLLBAR_BOTTOM_Y 125.0f // only for background, scrollbar's itself is calculated
-	#define SCROLLBAR_RIGHT_X 36.0f
-	#define SCROLLBAR_WIDTH 9.5f
-	#define SCROLLBAR_TOP_Y 64
+	DrawScrollbar();
 
-	if (SCREEN_HAS_AUTO_SCROLLBAR) {
-		// Scrollbar background
-		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2), MENU_Y(SCROLLBAR_TOP_Y),
-			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 2 - SCROLLBAR_WIDTH), SCREEN_SCALE_FROM_BOTTOM(SCROLLBAR_BOTTOM_Y)), CRGBA(100, 100, 66, FadeIn(205)));
-		
-		float scrollbarHeight = SCROLLBAR_MAX_HEIGHT / (m_nTotalListRow / (float) MAX_VISIBLE_OPTION);
-		float scrollbarBottom, scrollbarTop;
-
-		scrollbarBottom = MENU_Y(SCROLLBAR_TOP_Y - 8 + m_nScrollbarTopMargin + scrollbarHeight);
-		scrollbarTop = MENU_Y(SCROLLBAR_TOP_Y + m_nScrollbarTopMargin);
-		// Scrollbar shadow
-		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
-			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 1 - SCROLLBAR_WIDTH), scrollbarBottom + MENU_Y(1.0f)),
-			CRGBA(50, 50, 50, FadeIn(255)));
-
-		// Scrollbar
-		CSprite2d::DrawRect(CRect(MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - 4), scrollbarTop,
-			MENU_X_RIGHT_ALIGNED(SCROLLBAR_RIGHT_X - SCROLLBAR_WIDTH), scrollbarBottom),
-			CRGBA(SCROLLBAR_COLOR.r, SCROLLBAR_COLOR.g, SCROLLBAR_COLOR.b, FadeIn(255)));
-			
-	}
-#endif
-
-	switch (m_nCurrScreen) {
-	case MENUPAGE_CONTROLLER_SETTINGS:
-	case MENUPAGE_SOUND_SETTINGS:
-	case MENUPAGE_DISPLAY_SETTINGS:
-	case MENUPAGE_SKIN_SELECT:
-	case MENUPAGE_CONTROLLER_PC:
-	case MENUPAGE_MOUSE_CONTROLS:
-		DisplayHelperText();
-		break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-	default:
-		if (aScreens[m_nCurrScreen].layout) {
-			if (aScreens[m_nCurrScreen].layout->showLeftRightHelper) {
-				DisplayHelperText();
-			}
-		}
-		break;
-#endif
-	}
+	DisplayHelperTextOfPage(this);
 
 	if (m_nCurrScreen == MENUPAGE_CONTROLLER_SETTINGS)
 		PrintController();

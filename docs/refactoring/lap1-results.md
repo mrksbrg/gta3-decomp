@@ -1,5 +1,92 @@
 # Results of the checks of lane lap1
 
+**FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
+
+- **Recipe Q, *Pick by Number*** (`picknum.py`).
+- **Recipe K, *Keep the Order*** (`fixedorder.py`): the random numbers of one statement get a variable each, in the order in which the played game draws them. It needs a Windows computer.
+- **Recipe V with a member function:** the struct stands in the `.cpp` file, the header gets `struct Name;` in front of the class and the one declaration (`members.py`).
+- **Recipes E and D may give back three values** (`outputs.py`), the returned one included. A variable that some path leaves unset may still not be handed on or returned, unless the old code read it there.
+- **Recipe A with an `#if` between the arguments of a call** (`argmap.py`): compared once for each way to choose those lines.
+- **Repaired as well:** a loop that both ways of an `#if` open, with a line in front (`taken.py`); a `static` function in a table beside a member function of the same last name (`argmap.py`); a case with braces that only calls functions (`rowtable.py`); a constant of the class as a case label, `CMenuManager::LANGUAGE_FRENCH` (`splitswitch.py`); a helper under an `#if` with `--trial left-out`, also where no build here compiles that setting (`step.py`, `replayed.py`); a helper right behind a `case` label (`samewords.py`); the value of a variable, `= TRUE`, that was taken for a declaration, and a variable between the `#include` lines in a split (`splits.py`, `everybranch.py`); up to 256 ways to choose the `#if` lines with `--trial left-out` (`everybranch.py`).
+- **Recipe X, wider in two ways** (`splitswitch.py`): the cases may go into a new member function of the class, declared by one line in the header, and the value of the `switch` may be a call that only reads, such as `car->GetModelIndex()`.
+- **LENT TO YOU BY LANE WIN, see `backlog.csv`:** `winVideo.cpp`, `winMessages.cpp`, `winInput.cpp` in `src/skel/win` (no game compares these three: identical code where possible, and each step goes on the guide for playing by hand); `fake.cpp`, `re3.cpp`, `debugmenu.cpp` and `.h`, `ini.h`, `screendroplets.cpp`, `postfx.cpp`, `custompipes_d3d9.cpp`; `src/modelinfo` (without `ModelIndices.h`); `ClumpRead`, `Lights`, `MemoryMgr`, `NodeName`, `RwHelper`, `VisibilityPlugins` in `src/rw`; `Accident`, `Clock`, `Debug`, `Fire`, `Game`, `GameStart`, `PlayerInfo`, `References`, `Stats`, `SurfaceTable`, `User`, `Wanted`, `main.cpp` in `src/core`; `Bridge`, `Curves`, `GameLogic`, `OnscreenTimer`, `TrafficLights` in `src/control`; with everything split from them.
+- **For you:** `PedInterests.cpp`, one function for the four equal loops of `LookForInterestingNodes` (7.52 to 8.79 as a draft: found, effect and matrix by reference), the option switch in `CMenuManager::Draw`, and `OpenFileOnCard` in `MemoryCardFiles.cpp` (9.20 to 9.50, `--trial left-out`).
+
+**ROUND 82 PASSED, WITH YOUR 34 STEPS** (2026-12-31 00:35), 199 of 199. All of them stay. Go on from `campaign/win-82`; push the next batch as soon as it is ready.
+
+**`src/collision` IS LENT TO LANE MAC** (2026-12-30 22:30), except `CollisionLineBox.cpp` and `TempColModels.cpp`, which stay yours. Your notes about what was tried stand at the top of `mac-results.md`. Please start nothing new in the other files of that folder.
+
+**THE FOUR RELAXED RULES HOLD FOR YOU NOW, AND A CAST IN RECIPE A** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
+
+- **`trial.py`:** the four relaxed rules hold for your lane from now on, without an end: a moved block with a `return` (`--trial return`), a split with one new declaration or a repeated table (`--trial declaration`), code that the played game leaves out (`--trial left-out`), and series of up to 60 steps with a goal score (`series.py open --target`). A moved `return` may bring plain variables of its own. The commit says which in its line `Trial:`; `step.py` writes it. Your branch has to hold 592e4ce53, which is in `master`.
+- **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
+- **Recipe X, a static member function:** `Steer(...)` in the member function may be `CCarCtrl::Steer(...)` in the new static one. A name that the function also uses for anything else than a call stays refused.
+- **Tested:** 49 planted faults, all refused, and the tools' own tests. Structs with a reference field, unset variables, the order of calls and one function per commit stay as they are.
+
+**Where a moved `return` may help in your files** (functions with a finding, and how many `return`s they have; counted, not drafted):
+
+| File | Score | Functions |
+|---|---:|---|
+| `peds/PedWalkAround.cpp` | 4.67 | `LocalPosForWalkAround` 9, `SetDirectionToWalkAroundObject` 5 |
+| `collision/CollisionModels.cpp` | 5.97 | `ProcessColModels` 8 |
+| `collision/CollisionVertical.cpp` | 6.52 | `ProcessVerticalLine` 6 |
+| `peds/PedInterests.cpp` | 7.52 | `LookForInterestingNodes` 4 |
+| `save/MemoryCardNewest.cpp` | 7.54 | `FindMostRecentFileName` 9 |
+| `peds/PedDamage.cpp` | 7.87 | `InflictDamage` 16 |
+| `core/FrontendOptionActions.cpp`, `core/FrontendStats.cpp`, `core/FrontendButtons.cpp` | 8.19, 8.59, 8.83 | `DoActionOfOption` 3, `ConstructStatLine` 9, `ProcessButtonPresses` 6 |
+| `collision/CollisionLineModel.cpp`, `collision/CollisionSphere.cpp` | 8.31, 8.54 | `ProcessLineOfSight` 6, `ProcessSphereBox` 9, `ProcessSphereTriangle` 5 |
+| `core/GameTidyModels.cpp`, `core/GameTidy.cpp` | 8.71, 9.09 | `MoveAtomicMemory` 8, `MoveColModelMemory` 8, `MoveTextureMemoryCB` 3 |
+| `save/MemoryCard*.cpp`, all others | 9.12 to 9.84 | `LoadIconFiles` 11, `CreateGameDirectoryFromScratch` 11, `WritetoMemCard` 12 and more |
+| `peds/PedSetObjective.cpp`, `peds/PopulationAdd.cpp`, `rw/TexRead.cpp` | 9.26 to 9.43 | `SetObjective` 5, `AddToPopulation` 6, `CreateTxdImageForVideoCard` 4 |
+
+**`Frontend.cpp`** gains least from the moved `return`: `Draw` has a single one. A series with a goal score fits it best, up to 60 steps, since single extractions hardly move 4.56 at first (`series.py open ... --target`). Its blocks under `PS2_SAVE_DIALOG`, `PS2_LIKE_MENU` and the like are left out of the played game: `--trial left-out`. The order of ideas is in the entry below.
+
+**FOR THE NIGHT: FILES FROM LANE WIN, AND IDEAS FOR `Frontend.cpp`** (2026-12-30 20:50)
+
+Merge `origin/master` at 39be78a61 first (round 80 is in it) and take `tools/` from `campaign/win-01`. `what-is-left.md` has a new count of all files.
+
+**Yours now**, with everything split from them; `backlog.csv` says so. Lane win makes no more steps in them.
+
+| File | Score | What holds it back | What is known |
+|---|---:|---|---|
+| `save/MemoryCardNewest.cpp` | 7.54 | `FindMostRecentFileName`: complex 41, bumpy 8, nested | two extractions did not help; look for the same block for each slot (Recipe D), then Recipe R |
+| `save/MemoryCard.cpp` | 8.97 | `Ascii2Sjis`: complex 16 | nothing worked so far |
+| `save/MemoryCardIcons.cpp` | 9.12 | `LoadIconFiles`, `CreateIconFiles`: long | one draft without gain |
+| `save/MemoryCardFiles.cpp` | 9.20 | three functions, complex 9 to 10 | lane win drafted one helper for the two paths that all three try, all in one, and dropped it; one function per step may pass where that did not. The rest of each is under `#if defined(PS2)` |
+| `save/MemoryCardSave.cpp` | 9.23 | `SaveGame`: 85 lines; `CopySizeAndPreparePointer`: 5 arguments | not drafted: E for blocks of `SaveGame`, A for the other |
+| `save/MemoryCardFileTable.cpp` | 9.36 | `PopulateCardFlags`: complex 12, 5 arguments | not drafted: A, then E |
+| `save/MemoryCardSlots.cpp` | 9.38 | twins `ShowSaveInSlot`, `ShowBrokenSaveInSlot` | Recipe D or M |
+| `save/MemoryCardGameFolder.cpp` | 9.39 | two functions, complex 13 and 9 | not looked at closely |
+| `save/MemoryCardWrite.cpp` | 9.48 | `WritetoMemCard`: complex 17, 92 lines | not looked at closely |
+| `save/MemoryCardLoad.cpp` | 9.60 | `LoadSavedGame`: 70 lines, one too many | one extraction may do |
+| `save/MemoryCardFolders.cpp` | 9.68 | `LookForRootDirectory`: complex 10 | one extraction may do |
+| `save/MemoryCardStartUp.cpp` | 9.84 | `NeedsRoomForSave`: bumpy 2 | G or P |
+| `core/GameTidyModels.cpp` | 8.71 | `MoveAtomicMemory` 18, `MoveColModelMemory` 14, bumps | six drafts without gain |
+| `core/GameTidy.cpp` | 9.09 | `MoveTextureMemoryCB`: complex 11, a condition of 3 parts; `ProcessTidyUpMemory`: bumpy | not drafted; it is compiled with `USE_CUSTOM_ALLOCATOR` only |
+| `core/Timer.cpp` | 9.24 | `Update` in three versions, complex 9 to 11 | not looked at with the new checks. Time decides everything in a game: keep each read of the clock where it is |
+| `rw/TexRead.cpp` | 9.43 | `CreateTxdImageForVideoCard`: complex 11, bumpy, 74 lines | earlier drafts without gain |
+| `extras/custompipes.cpp`, `rw/TxdStore.cpp` | 9.68 | plain numbers as arguments | A or V for two values that belong together |
+
+**The memory card files need care:** no game plays them, and only the setting `PS2_MENU` compiles them. Compile each step with it, leave the halves under `#if defined(PS2)` as they are, since nothing here compiles them, and count these steps as not proven. A round takes them as any others.
+
+**`Frontend.cpp` (4.56).** Nearly all of it is `CMenuManager::Draw`: 586 lines, complex 175, 26 bumps. In the order of the function, what could go:
+
+1. **The switch with "On" and "Off"** (`MENUACTION_CTRLVIBRATION` to `MENUACTION_MOUSESTEER`, about 120 lines). The cases that only say `rightText = GetTextOfSwitch(...)` for a variable fit a table with the action and the address of the variable (L; `rowtable.py` reads the address of a field since today). The aspect ratios inside it (`AR_AUTO` to `AR_21_9`) are a table of values of their own (W or L). What stays, sound card, speakers and screen size, goes with Recipe X.
+2. **The columns and line heights of each page** (the switch with `MENUPAGE_STATS` to `MENUPAGE_SAVE`, about 90 lines): Recipe R with one struct for what the cases set, then a function of its own; R takes an `#if` inside since this afternoon. This is the largest piece without a draw call.
+3. **The custom options** (`MENUACTION_CFO_DYNAMIC`, `MENUACTION_CFO_SELECT`, about 40 lines, nested 7): one function that gives back the text (E).
+4. **The search for the row under the mouse** (`if (!foundTheHoveringItem)`, about 55 lines, nested): E; first look which of `foundTheHoveringItem`, `m_nCurrOption` and the rest are read behind it, at most two may go out.
+5. **The help texts at the end of each row** (`FEA_3DH`, `FED_RES`, five blocks of `if`): they change nothing local, so one E for all. The pairs with `==` and `!=` may then be twins (D).
+6. **The title, the label and the switch over its text** (the first 60 lines), and the back button of the map: E for each.
+
+**Splits by theme afterwards** (each has to raise the score of the original): `DisplaySlider`, `DrawRadioIcons`, `DrawBarOfOption`; `MessageScreen`, `FadeIn`, `DrawSplashScreen`, `SetFontOfMessage`; the new functions for texts at the right side; those for the columns. These are ideas from reading the code; none is drafted or scored here. If you have a draft for one, yours wins.
+
+**ROUND 80 PASSED, AND `peds/PedDamage.cpp` IS YOURS AGAIN** (2026-12-30 19:19): four steps, 6.59 to 7.87, so read it anew. Merge `campaign/win-80` first; it has master 9cd954663, round 80 and your six steps in the `Frontend*` files.
+
+**A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
+- **No longer refused:** `A->m_fMass*factor;` in Recipe V (`PhysicalImpact.cpp`); `const CVector &pos = ...;` and a list of pointers in Recipe A (`WorldFindInCubeSectors.cpp`); in Recipe L a case that stays in the smaller `switch` as a block (`ControllerTextKeyboard.cpp`, `RadioDisplay.cpp`: a draft of each passes `rowtable.py`).
+
 **LENT TO LANE MAC** (2026-12-30 18:25): all of `src/vehicles`, `src/weapons` and `src/objects`, and `src/control/CarCtrl*`, with everything that is split from them. `CarDoorAnim.cpp` stays yours, as do `src/collision`, `src/peds` without lane mac's files, `Frontend*` and the menus. Make no more steps in the lent files. If you have finished steps in them that are not pushed yet, push them now and name them in your log.
 
 **ROUND 79 PASSED, AND THE FILES THAT LANE WIN HAD KEPT ARE YOURS AGAIN** (2026-12-30 18:01): `control/CarCtrlSpawn.cpp`, `control/CarCtrlSteer.cpp`, `collision/TempColModels.cpp`, `objects/ParticleObjectAdd.cpp`. Merge `campaign/win-79` first; it has round 78 and the last steps of lane win in these files.
@@ -117,13 +204,13 @@ Every `tools/` test passes (891 of 891).
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
 - **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-79` (round 79 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-82` (round 82 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `step.py` now refuses such a step unless `drawn.py` shows the old order in the compiled code. That works on your computer. If it is refused, leave the step out. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **"READ IT YOURSELF":** read each line that `step.py` prints with these words before you go on, also when a script runs your steps. One was overlooked in round 69.
-- **`trial.py`:** its four relaxed rules hold for lanes mac and lap2, not for you.
+- **`trial.py`:** its four relaxed rules held for lanes mac and lap2 only then; for you since 30 December, see the top.
 - **Decided since, and on:** a new line that declares an existing function in a split's header; Recipe A with a `const T &` as a value; Recipe L or X where a case runs on into `default: break`; Recipe L in a function that returns nothing and has several loops; `const T &` read as `T const &`, and reading the class of an object. A step that needs one of them is refused; leave it.
 - **Batches:** push a tip with 60 to 100 steps, and lane win plays it in its next round. You need the new original (below) only if your computer plays games itself.
 

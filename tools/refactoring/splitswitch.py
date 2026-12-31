@@ -18,7 +18,10 @@ Inside, for each way to choose the #if lines:
   - no value has two cases, the old `default` stands in the last function, and what stood in front of the switch still does;
   - behind the switch: either `default: return Helper(...);` and the helper ends with the same single return as the function, or
     `default: Helper(...); break;`, and then no case that went returns, unless nothing follows the switch;
-  - the value is a plain name or a field, so it can be looked at twice. No case leaves with `continue` or `goto`;
+  - the value is a plain name or a field, so it can be looked at twice, or a call without arguments, such as `car->GetModelIndex()`, of a function
+    that sets nothing and calls nothing: nothing happens between the two looks. No case leaves with `continue` or `goto`;
+  - the new function may also be a member of the same class, declared by one line in its header, if members.py takes that line as it does for Recipe E.
+    Then the cases have to stand there exactly as they did, and nothing is given as `this`;
   - a helper is given variables under their own name and type, and `this`. A variable is handed on by reference if the cases that went could change it and
     somebody sees that (a `static` one always), or if it may have no value yet. `menu->m_x` is the old `m_x` only if m_x is a member of the class and no variable has that name.
 
@@ -34,7 +37,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import early  # noqa: E402
 import logic  # noqa: E402
+import members  # noqa: E402
 import names  # noqa: E402
 import rowtable  # noqa: E402
 import trial  # noqa: E402
@@ -96,7 +101,7 @@ def changed(old, new):
     rest_new += b[at:]
     if [l.strip() for l in rest_old if l.strip()] != [l.strip() for l in rest_new if l.strip()]:
         raise Refused("something else in the file has changed")
-    if any(re.search(r"\b%s\b" % re.escape(n), cppscan.blank(old, True)) for n, _, _ in extra):
+    if any(re.search(r"\b%s\b" % re.escape(n.split("::")[-1]), cppscan.blank(old, True)) for n, _, _ in extra):
         raise Refused("the name of a new function was there already")
     return s[0], "\n".join(a[s[1]:s[2]]), "\n".join(b[t[1]:t[2]]), {n: "\n".join(b[first:end]) for n, first, end in extra}
 
@@ -264,10 +269,61 @@ def as_old(t, pointer, member, own):
     return out
 
 
+def is_const_type(t, i):
+    """Is this word the type in `const CVector &x`, and not the variable in `float * const x`?"""
+    return t[i - 1] == "const" and t[i - 2:i - 1] not in (["*"], ["&"]) and i + 1 < len(t) and re.match(r"([A-Za-z_]\w*|&|\*|::|<)$", t[i + 1]) is not None
+
+
+def enumerators(bodies):
+    """The names of the values of the enums in these class bodies, outside of all functions and inner classes"""
+    out = set()
+    for text in bodies:
+        flat = re.sub(r"(?m)^[ \t]*#.*$", "", text)
+        for m in re.finditer(r"\benum\b(?:\s+(?:class|struct)\b)?[^;{}()]*\{([^{}]*)\}", flat):
+            if not re.match(r"enum\s+(class|struct)\b", m.group(0)) and flat[:m.start()].count("{") == flat[:m.start()].count("}"):
+                out |= {w.group(1) for w in (re.match(r"\s*([A-Za-z_]\w*)", part) for part in m.group(1).split(",")) if w}
+    return out
+
+
+def without_class(t, own_class, member, own, old, enums=frozenset()):
+    """The tokens of a helper, with `CCarCtrl::Steer(...)` as a member function of CCarCtrl writes it: `Steer(...)`. Without an object
+    that compiles only for a static member. A name that the old function itself writes with the class stays as it is, and so
+    does one that stands there as anything else than a call: it could be a variable that hides the member. `CMenuManager::LANGUAGE_FRENCH`
+    is the value of an enum of the class (`enums`), if the old function declares nothing of that name."""
+    written = {old[i + 2] for i in range(len(old) - 2) if own_class and old[i:i + 2] == own_class + ["::"]}
+    values = set(enums) - written - own - trial.declared(" ".join(old))
+    kept = set(written)
+    for last, w, following in zip([""] + old, old, old[1:] + [""]):
+        if last not in (".", "->", "::") and (following != "(" or last in ("*", "&", ">") or re.match(r"[A-Za-z_]", last) and last not in ("return", "else")):
+            kept.add(w)
+    out, i = [], 0
+    while i < len(t):
+        if own_class and t[i:i + 2] == own_class + ["::"] and (i == 0 or t[i - 1] not in (".", "->", "::", "&")) and \
+                t[i + 2] in member and t[i + 2] not in own and t[i + 2] not in kept and t[i + 3:i + 4] == ["("]:
+            out.append((t[i + 2],))  # as_old() asks for an object in front of a bare member; this one needs none
+            i += 3
+            continue
+        if own_class and t[i:i + 2] == own_class + ["::"] and t[i - 1:i] not in (["."], ["->"], ["::"], ["&"]) and t[i + 2] in values and t[i + 3:i + 4] not in (["::"], ["("]):
+            out.append((t[i + 2],))
+            i += 3
+            continue
+        out.append(t[i])
+        i += 1
+    return out
+
+
 # ---------------------------------------------------------------------------
 # one way to choose the #if lines
 
-def compare(name, old, new, helpers, member, only_reads=lambda function, k: False):
+def can_look_twice(selector, pure):
+    """A plain name or a field, or a call without arguments of a function that only reads (`pure`)"""
+    path = selector[:-2] if selector[-2:] == ["(", ")"] else selector
+    if not re.match(r"[A-Za-z_]", selector[0]) or any(w in ("(", ")") or w in ASSIGN for w in path):
+        return False
+    return path is selector or re.match(r"[A-Za-z_]\w*(?: (?:\.|->) [A-Za-z_]\w*)*$", " ".join(path)) is not None and pure(path[-1])
+
+
+def compare(name, old, new, helpers, member, only_reads=lambda function, k: False, enums=frozenset(), pure=lambda function: False):
     """The number of cases that went; Refused if a value does something else"""
     a, b = split(cppscan.blank(old, True)), split(cppscan.blank(new, True))
     texts = {n: split(cppscan.blank(t, True)) for n, t in helpers.items()}
@@ -278,8 +334,8 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
     front, chosen_by, here, behind = read_switch(commandtable.body_of(b), name)
     if front != before or chosen_by != selector or behind != after:
         raise Refused("something else in the function has changed")
-    if not re.match(r"[A-Za-z_]", selector[0]) or any(w in "()" or w in ASSIGN for w in selector):
-        raise Refused("the value is no plain name or field")
+    if not can_look_twice(selector, pure):
+        raise Refused("the value is no plain name or field, and no call that only reads")
     given, own = parameters(head), locals_of(before)
     kinds = {n: (k, True) for n, k in given.items()}
     if set(kinds) & set(own):
@@ -292,7 +348,7 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
     else:
         kind = kind[:-1]
     # words in front of the switch that could be variables this tool did not see
-    unseen = {before[i] for i in range(1, len(before)) if re.match(r"[A-Za-z_]\w*$", before[i]) and re.match(r"([A-Za-z_]\w*|\*|&|>)$", before[i - 1]) and before[i - 1] not in NO_TYPE and before[i - 1] not in ("*", "&")}
+    unseen = {before[i] for i in range(1, len(before)) if re.match(r"[A-Za-z_]\w*$", before[i]) and re.match(r"([A-Za-z_]\w*|\*|&|>)$", before[i - 1]) and before[i - 1] not in NO_TYPE and before[i - 1] not in ("*", "&") and not is_const_type(before, i)}
     unseen -= set(kinds)
 
     total, went, left, pointer_before = [], 0, dict(texts), None
@@ -305,9 +361,10 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
         t = last[1][2:]
         returns = t[0] == "return"
         t = t[1:] if returns else t
-        called = t[0]
+        called = t[0] if t[0] in left or not own_class else own_class[0] + "::" + t[0]
         if called not in left:
             break
+        inside = "::" in called  # a new member function of the same class
         text = left.pop(called)
         close = closing(t, 1)
         if t[1] != "(" or t[close + 1:] != ([";"] if returns else [";", "break", ";"]):
@@ -320,13 +377,18 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
             else:
                 part.append(w)
         top = text[:text.index("{")]
-        if top[0] != "static" or [w for w in top[1:top.index("(")] if w != "inline"][:-1] != kind:
+        if inside:
+            if top[:top.index("(")] != kind + own_class + ["::", t[0]] or top[closing(top, top.index("(")) + 1:] != head[closing(head, head.index("(")) + 1:]:
+                raise Refused("%s gives back another type than the function, or only one of them is const" % called)
+        elif top[0] != "static" or [w for w in top[1:top.index("(")] if w != "inline"][:-1] != kind:
             raise Refused("%s is not static, or gives back another type" % called)
         takes = parameters(top)
         if len(takes) != len(args) or any(len(x) != 1 for x in args):
             raise Refused("%s is given something else than variables" % called)
         body, pointer, refs, values = commandtable.body_of(text), None, set(), set()
         for (n, k), (x,) in zip(takes.items(), args):
+            if inside and (x == "this" or x == pointer_before):
+                raise Refused("%s is a member function and has its object already" % called)
             if x == "this" or (went and x == pointer_before):
                 if [w for w in k if w != "const"] != (own_class + ["*"]) or n in kinds or n in unseen:
                     raise Refused("%s: `this` arrives as something else" % called)
@@ -339,7 +401,9 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
         missing = words & (set(kinds) | unseen) - refs - values - trial.declared("{ " + " ".join(body) + " }", sure=True)
         if missing:
             raise Refused("%s: %s is a variable of the function and is not handed on" % (called, sorted(missing)[0]))
-        body = as_old(body, pointer, member, set(kinds))
+        hidden = set(kinds) | unseen | set(trial.declared("{ " + " ".join(body) + " }", sure=True))
+        if not inside:  # in a member function every word means what it meant
+            body = [w[0] if isinstance(w, tuple) else w for w in as_old(without_class(body, own_class, member, hidden, a, enums), pointer, member, set(kinds))]
         first, by, found, tail = read_switch(body, called)
         if first or by != selector:
             raise Refused("%s begins with something else, or looks at another value" % called)
@@ -370,7 +434,8 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
         rest, last = of_default(found)
         total += rest
         went += sum(len(c[0]) for c in rest)
-        if last is None or last[1][2:3] != ["return"] and last[1][2] not in left or last[1][2:3] == ["return"] and last[1][3] not in left:
+        onward = last[1][3 if last[1][2] == "return" else 2] if last else ""
+        if onward not in left and (own_class + [""])[0] + "::" + onward not in left:
             break
     if left:
         raise Refused("nothing calls %s" % sorted(left)[0])
@@ -387,7 +452,7 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
     return went
 
 
-def check_texts(old, new, member=lambda cls: set(), only_reads=lambda function, k: False):
+def check_texts(old, new, member=lambda cls: set(), only_reads=lambda function, k: False, enums=lambda cls: set(), pure=lambda function: False):
     """(the function, how many cases went at most, the number of ways); Refused if a value does something else"""
     name, a, b, helpers = changed(old, new)
     every = "\n".join([b] + list(helpers.values()))
@@ -400,11 +465,11 @@ def check_texts(old, new, member=lambda cls: set(), only_reads=lambda function, 
         raise Refused("other #if conditions than before")
     if len(found) > commandtable.MOST:
         raise Refused("more than %d different #if conditions" % commandtable.MOST)
-    names_ = member(name.split("::")[0].strip()) if "::" in name else set()
+    names_, values_ = [ask(name.split("::")[0].strip()) if "::" in name else set() for ask in (member, enums)]
     most = ways = 0
     for values in itertools.product((False, True), repeat=len(found)):
         truth = dict(zip(found, values))
-        most = max(most, compare(name, commandtable.chosen(a, truth), commandtable.chosen(b, truth), {n: commandtable.chosen(t, truth) for n, t in helpers.items()}, names_, only_reads))
+        most = max(most, compare(name, commandtable.chosen(a, truth), commandtable.chosen(b, truth), {n: commandtable.chosen(t, truth) for n, t in helpers.items()}, names_, only_reads, values_, pure))
         ways += 1
     return name, most, ways
 
@@ -429,21 +494,32 @@ def twice(cls, base):
     return out
 
 
-def check(both, base):
+def check(both, base, tip=None):
     """[(file, problem or "", what was compared)] of a step, {file: (before, after)}"""
     known, out = names.classes(guard.git("rev-parse", base).strip()), []
+    try:  # a header may get the declaration of the one new member function
+        headers = {m.header for m in members.of(sorted(both), base, tip)}
+    except members.Refused as e:
+        return [(sorted(both)[0], str(e), "")]
+    source = early.Source(guard.git("rev-parse", base).strip(), [])
+
+    def bodies(cls):
+        line = known.above(cls)
+        return [known.read(c)[1] for c in line] if line else twice(cls, base)
 
     def member(cls):
-        line = known.above(cls)
-        return trial.members([known.read(c)[1] for c in line] if line else twice(cls, base))
+        return trial.members(bodies(cls))
+
+    def enums(cls):  # those of the class itself: a class below could hide one of a class above
+        return enumerators(bodies(cls)[:1] if known.above(cls) else twice(cls, base))
     for f, (a, b) in sorted(both.items()):
         a, b = (a or "").replace("\r\n", "\n"), (b or "").replace("\r\n", "\n")
-        if a == b:
+        if a == b or f in headers:
             continue
         try:
             if not a or not b or not f.endswith(".cpp"):
                 raise Refused("only .cpp files that were there may change")
-            name, went, ways = check_texts(a, b, member, functools.lru_cache(None)(lambda function, k: logic.takes_a_value(function, k, base)))
+            name, went, ways = check_texts(a, b, member, functools.lru_cache(None)(lambda function, k: logic.takes_a_value(function, k, base)), enums, source.only_reads)
             out.append((f, "", "%s: %d cases went, the same words for every value with each of %d ways to choose the #if lines" % (name, went, ways)))
         except (Refused, ValueError, IndexError, StopIteration, KeyError, AttributeError, UnboundLocalError) as e:
             out.append((f, str(e) if isinstance(e, Refused) else "can't be read: %r" % e, ""))
@@ -453,7 +529,7 @@ def check(both, base):
 def main():
     tip = sys.argv[1] if len(sys.argv) > 1 else None
     base = tip + "^" if tip else "HEAD"
-    found = check({f: trial.texts(f, base, tip) for f in trial.files_of(base, tip) if f.startswith("src/")}, base)
+    found = check({f: trial.texts(f, base, tip) for f in trial.files_of(base, tip) if f.startswith("src/")}, base, tip)
     for f, why, said in found:
         print("%s: %s" % (f, "REFUSED, " + why if why else said))
     return 1 if not found or any(why for _, why, _ in found) else 0

@@ -100,9 +100,38 @@ GetTextOfNamedKey(int32 key)
 	return NULL;
 }
 
-static wchar *
-GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, eControllerType type, int32 key, wchar *NewStringWithNumber)
+struct tPadKeyNumber
 {
+	int32 key;
+	int32 number;
+};
+
+static const tPadKeyNumber aPadKeyNumbers[] = {
+	{ rsPADEND, 1 },
+	{ rsPADDOWN, 2 },
+	{ rsPADPGDN, 3 },
+	{ rsPADLEFT, 4 },
+	{ rsPAD5, 5 },
+	{ rsPADRIGHT, 6 },
+	{ rsPADHOME, 7 },
+	{ rsPADUP, 8 },
+	{ rsPADPGUP, 9 },
+	{ rsPADINS, 0 },
+};
+
+struct ControllerSetting
+{
+	e_ControllerAction action;
+	eControllerType type;
+};
+
+static wchar *
+GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &setting, int32 key, wchar *NewStringWithNumber)
+{
+	for (const tPadKeyNumber &row : aPadKeyNumbers)
+		if (row.key == key)
+			return WriteNumberOfPadKey(row.number, NewStringWithNumber);
+
 	switch (key)
 	{
 		case rsF1:
@@ -119,70 +148,10 @@ GetTextOfSpecialKey(CControllerConfigManager *self, e_ControllerAction action, e
 		case rsF12:
 		{
 			CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), // "F~1~"
-				self->GetControllerKeyAssociatedWithAction(action, type) - rsESC,
+				self->GetControllerKeyAssociatedWithAction(setting.action, setting.type) - rsESC,
 				-1, -1, -1, -1, -1,
 				NewStringWithNumber);
 			return NewStringWithNumber;
-			break;
-		}
-
-		case rsPADEND:
-		{
-			return WriteNumberOfPadKey(1, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADDOWN:
-		{
-			return WriteNumberOfPadKey(2, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADPGDN:
-		{
-			return WriteNumberOfPadKey(3, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADLEFT:
-		{
-			return WriteNumberOfPadKey(4, NewStringWithNumber);
-			break;
-		}
-
-		case rsPAD5:
-		{
-			return WriteNumberOfPadKey(5, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADRIGHT:
-		{
-			return WriteNumberOfPadKey(6, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADHOME:
-		{
-			return WriteNumberOfPadKey(7, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADUP:
-		{
-			return WriteNumberOfPadKey(8, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADPGUP:
-		{
-			return WriteNumberOfPadKey(9, NewStringWithNumber);
-			break;
-		}
-
-		case rsPADINS:
-		{
-			return WriteNumberOfPadKey(0, NewStringWithNumber);
 			break;
 		}
 
@@ -217,7 +186,7 @@ wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAc
 	}
 	else
 	{
-		return GetTextOfSpecialKey(this, action, type, GetControllerKeyAssociatedWithAction(action, type), NewStringWithNumber);
+		return GetTextOfSpecialKey(this, { action, type }, GetControllerKeyAssociatedWithAction(action, type), NewStringWithNumber);
 	}
 
 	return NULL;

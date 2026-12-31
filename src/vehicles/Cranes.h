@@ -17,6 +17,30 @@ struct HookTarget
 	float Z;
 };
 
+// Where the hook has to be: turned, away from the crane and high
+struct HookPosition
+{
+	float fAngleToTarget;
+	float fDistanceToTarget;
+	float fTargetHeight;
+};
+
+// Where to put the angle, the distance and the height that the hook needs
+struct HookParameters
+{
+	float *pAngle;
+	float *pDistance;
+	float *pHeight;
+};
+
+// Where to put the place of the hook
+struct HookCoordinates
+{
+	float *pX;
+	float *pY;
+	float *pZ;
+};
+
 class CCrane
 {
 public:
@@ -69,10 +93,10 @@ public:
 	bool RotateCarriedCarProperly(void);
 	void FindCarInSectorList(CPtrList* pList);
 	bool DoesCranePickUpThisCarType(uint32 mi);
-	bool GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier = 1.0f);
+	bool GoTowardsTarget(const HookPosition &target, float fSpeedMultiplier = 1.0f);
 	bool GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier = 1.0f);
-	void FindParametersForTarget(const HookTarget &target, float* pAngle, float* pDistance, float* pHeight);
-	void CalcHookCoordinates(float* pX, float* pY, float* pZ);
+	void FindParametersForTarget(const HookTarget &target, const HookParameters &found);
+	void CalcHookCoordinates(const HookCoordinates &found);
 	void SetHookMatrix(void);
 
 	float GetHeightToPickup() { return 4.0f + m_fPickupHeight + (m_bIsCrusher ? 4.5f : 0.0f); };

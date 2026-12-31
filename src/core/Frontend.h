@@ -794,6 +794,11 @@ public:
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void DrawRadioIcons(const float &nextYToUse);
 	void Draw();
+	void PrintVersionOfMenu(void);
+	void DrawScrollbar();
+	void DrawNameOfPage(float &nextYToUse);
+	bool IsMouseOnRow(const int &nextYToCheck, const float &usableLineHeight);
+	void PrintLabel();
 	void DrawBarOfOption(float nextItemY, float bitAboveNextItemY, float usableLineHeight);
 	void SetFontOfSettings();
 	void SetFontOfBigText();
@@ -855,6 +860,7 @@ public:
 	void ProcessButtonPresses();
 	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	void OpenTargetPage(bool &goBack);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();
 	static void RequestFrontEndShutDown();

@@ -125,7 +125,7 @@ CPed::CheckIfInTheAir(void)
 	if (!foundGround && m_nPedState != PED_JUMP)
 	{
 		pos.z -= FEET_OFFSET;
-		if (CWorld::TestSphereAgainstWorld(pos, 0.15f, this, true, false, false, false, false, false))
+		if (CWorld::TestSphereAgainstWorld(pos, 0.15f, this, { true, false, false, false, false, false }))
 			foundGround = true;
 	}
 	return !foundGround;

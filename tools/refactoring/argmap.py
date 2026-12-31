@@ -15,6 +15,7 @@ where none gets there. So this file asks the text, in every changed file, also b
     move up if it stays the same
   * a `static` function of the file that took a struct made of the parameters may get the new one as a whole
   * of several functions of one name, only one may change, and the number of arguments has to tell them apart
+  * an #if between the arguments of a call is taken apart: all of this holds for each way to choose its lines
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
@@ -22,6 +23,7 @@ What it can't follow is refused. Parameters of one type beside each other are li
 """
 
 import collections
+import itertools
 import os
 import re
 import sys
@@ -30,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import callorder  # noqa: E402
 import heldcopy  # noqa: E402
+import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import packed  # noqa: E402
@@ -158,6 +161,7 @@ def structs(text, before):
     return found, text
 
 
+MOST_WAYS = 5  # different #ifs between arguments
 PLAIN = set("class struct union enum public private protected const static inline extern virtual void bool char short int long float double "
             "unsigned signed int8 uint8 int16 uint16 int32 uint32 bool8 bool16 bool32 nil true false typedef operator".split())
 
@@ -390,6 +394,44 @@ def written_out(arg, struct, known, around):
     return values
 
 
+PLAIN_NUMBERS = {"float", "double", "bool", "char", "short", "int", "int8", "int16", "uint8", "uint16", "unsigned int"}  # after like()
+
+
+def is_one_value(t):
+    """`x`, `-x`, `a.b->c[i]`, `F(a)(b)`: words that a cast in front of them takes as a whole"""
+    t = t[1:] if t[:1] == ["-"] else t
+    if not t or not re.match(r"[A-Za-z_0-9.]", t[0]) or t[0] in (".", "sizeof"):
+        return False
+    i = 1
+    while i < len(t):
+        if t[i] in (".", "->", "::") and i + 1 < len(t) and re.match(r"[A-Za-z_]\w*$", t[i + 1]):
+            i += 2
+        elif t[i] in ("(", "["):
+            i = closing(t, i) + 1
+        else:
+            return False
+    return True
+
+
+def without_brackets(t):
+    while len(t) > 2 and t[0] == "(" and closing(t, 0) == len(t) - 1 and len(pieces(t[1:-1])) == 1:
+        t = t[1:-1]
+    return t
+
+
+def without_cast(v, kind):
+    """An argument that goes into a field of the type `kind`, without a cast to just this type. Braces do not turn a wider number
+    into a narrower one by themselves, as a call does, so the cast has to be written there. It does what the call did. By the
+    owner's decision of 30 December 2026. Only for plain numbers, and only if the cast takes the whole argument."""
+    v = without_brackets(v)
+    if " ".join(like(kind)) in PLAIN_NUMBERS and v[:1] == ["("]:
+        end = closing(v, 0)
+        rest = v[end + 1:]
+        if like(" ".join(v[1:end])) == like(kind) and (is_one_value(rest) or without_brackets(rest) != rest):
+            return without_brackets(rest)
+    return v
+
+
 def is_foreign(t, i, c):
     return i > 1 and t[i - 1] == "." and t[i - 2] in c.foreign and t[i - 3:i - 2] not in (["."], ["->"], ["::"])
 
@@ -422,6 +464,26 @@ def is_call_of(t, i, c):
     if before in (".", "->"):
         return None if c.owner else False
     return True if not c.owner else None
+
+
+def rows_of_another(text, c, lines):
+    """The places in `lines`, words(text), where a table names a static function of this file that has the last name of the member
+    function c: `{ COMMAND_ADD_EXPLOSION, AddExplosion },`. Outside of every function and class such a name can't be the member."""
+    if not c.owner or not any(g.name == c.short and re.match(r"static\b", cppscan.blank(g.text).lstrip()) for g in splits.functions(text)):
+        return set()
+    spans, out, opened = [(g.start, g.end) for g in splits.functions(text)], set(), []
+    for i, (x, n) in enumerate(lines):
+        if x == "{":
+            k = i
+            while k and lines[k - 1][0] not in (";", "}", "{"):
+                k -= 1
+            before = [w for w, _ in lines[k:i]]
+            opened.append(bool(opened and opened[-1]) or "=" in before and "(" not in before and "::" not in before)  # the rows of `CLine::aRows[] =` see the members
+        elif x == "}" and opened:
+            opened.pop()
+        elif x == c.short and opened and opened[-1] and lines[i - 1][0] in ("{", ",") and lines[i + 1][0] in ("}", ",") and not any(a <= n <= b for a, b in spans):
+            out.add(i)
+    return out
 
 
 def in_full(v, c, around, known):
@@ -457,7 +519,8 @@ def unpacked(text, functions, known, maps, notes, takers=()):
         given = pieces(t[i + 2:end])
         if not len(c.new) - c.optional <= len(given) <= len(c.new):
             raise Refused("line %d: %s gets %d arguments, not %d" % (lines[i], c.name, len(given), len(c.new)))
-        return end, [v for x, (_, _, s) in zip(given, c.new) for v in written_out(x, s, known, around)]
+        leaves = iter(c.leaves)
+        return end, [without_cast(v, next(leaves)[0]) if s else (next(leaves), v)[1] for x, (_, _, s) in zip(given, c.new) for v in written_out(x, s, known, around)]
 
     def turn(a, b, around):
         """The words from a to b, with all calls between them written out"""
@@ -610,8 +673,8 @@ def map_of(c, old, new, known, by, takers=()):
     return out
 
 
-def old_words(text, functions):
-    """The old text as unpacked() writes the new one: a declaration by its types only"""
+def old_words(text, functions, maps):
+    """The old text as unpacked() writes the new one: a declaration by its types only, and what goes into a struct now without_cast()"""
     t, by, out, i = [w for w, _ in words(text)], {c.short: c for c in functions}, [], 0
     while i < len(t):
         c = by.get(t[i])
@@ -619,6 +682,13 @@ def old_words(text, functions):
         if found:
             out += declared(t, i, c, found[1])
             i = found[0] + 1
+            continue
+        end = closing(t, i + 1) if c and t[i + 1:i + 2] == ["("] and is_call_of(t, i, c) is not False else 0
+        packed_now = {k for leaf, k in maps[c.name].items() if len(leaf) == 2} if end else ()
+        if end and t[end + 1:end + 2] != ["{"]:
+            given = [without_cast(v, c.old[k][0]) if k in packed_now else v for k, v in enumerate(pieces(t[i + 2:end]))]
+            out += [t[i], "("] + [x for n, v in enumerate(given) for x in ([","] if n else []) + v] + [")"]
+            i = end + 1
             continue
         out.append(t[i])
         i += 1
@@ -753,8 +823,96 @@ def texts_of(files, base, tip):
     return {f: cppscan.const_first(guard.git("show", "%s:%s" % (base, f)) or "") for f in files}, {f: cppscan.const_first(splits.text_of(f, tip) or "") for f in files}
 
 
+BRANCH = re.compile(r"[ \t]*#[ \t]*(ifdef|ifndef|if|elif|else|endif)\b(.*)")
+
+
+def between_arguments(text):
+    """[(line of the #if, [lines of its #elif and #else], line of the #endif)], from 0, of the #ifs that stand between the brackets of a
+    call. Refused if one of them holds another #if, or if its branches do not close the brackets that they open."""
+    rows, out, open_, depth = cppscan.blank(text, True).split("\n"), [], [], 0
+    heads = {f.start - 1 for f in cppscan.functions(text)}
+    for n, l in enumerate(rows):
+        m = BRANCH.match(l)
+        if not m:
+            if l.lstrip().startswith("#"):
+                continue
+            depth = 0 if n in heads else depth
+            for w in l:
+                depth += (w == "(") - (w == ")")
+                if open_ and open_[-1][3] and depth < open_[-1][3]:
+                    raise Refused("line %d: a branch of an #if between arguments closes a bracket that stood open before it" % (n + 1))
+            continue
+        kind = m.group(1)
+        if kind.startswith("if"):
+            if open_ and open_[-1][3]:
+                raise Refused("line %d: an #if in an #if between arguments" % (n + 1))
+            open_.append([n, [], None, max(depth, 0)])
+            continue
+        if not open_:
+            raise Refused("line %d: an #if without its beginning" % (n + 1))
+        if open_[-1][3] and depth != open_[-1][3]:
+            raise Refused("line %d: a branch of an #if between arguments leaves a bracket open" % (n + 1))
+        if kind == "endif":
+            first, others, _, inside = open_.pop()
+            if inside:
+                out.append((first, others, n))
+        else:
+            open_[-1][1].append(n)
+    return out
+
+
+def in_one_way(text, truth):
+    """The text with only the lines that are left between arguments when the conditions have these values. All others stay, and every line
+    keeps its number."""
+    rows, seen = text.split("\n"), cppscan.blank(text, True).split("\n")
+    for first, others, last in between_arguments(text):
+        marks, taken = [first] + others + [last], False
+        for a, b in zip(marks, marks[1:]):
+            m = BRANCH.match(seen[a])
+            on = not taken
+            if m.group(1) != "else":
+                name, turned = commandtable.condition(m.group(1) if m.group(1) != "elif" else "if", m.group(2))
+                on = on and truth[name] != turned
+            taken = taken or on
+            rows[a] = ""
+            if not on:
+                rows[a:b] = [""] * (b - a)
+        rows[last] = ""
+    return "\n".join(rows)
+
+
 def compare(old, new, others, effects):
-    """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/"""
+    """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
+    the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026)."""
+    bad, read = compare_one(old, new, others, effects)
+    if not bad:
+        return bad, read
+    try:
+        both = [{f: t.replace("\r\n", "\n") for f, t in x.items()} for x in (old, new)]
+        asked = set()
+        for x in both:
+            for t in x.values():
+                rows = cppscan.blank(t, True).split("\n")
+                for first, more, _ in between_arguments(t):
+                    asked |= {commandtable.condition("if" if m.group(1) == "elif" else m.group(1), m.group(2))[0] for m in (BRANCH.match(rows[n]) for n in [first] + more) if m.group(1) != "else"}
+        if not asked:
+            return bad, read
+        if len(asked) > MOST_WAYS:
+            return bad + ["%d different #ifs stand between arguments, at most %d can be asked" % (len(asked), MOST_WAYS)], read
+        reads = []
+        for values in itertools.product((True, False), repeat=len(asked)):
+            truth = dict(zip(sorted(asked), values))
+            no, read = compare_one(*[{f: in_one_way(t, truth) for f, t in x.items()} for x in both], others, effects)
+            if no:
+                return ["with %s: %s" % (", ".join("%s %s" % (n, "true" if v else "false") for n, v in truth.items()), x) for x in no], read
+            reads += [x for x in read if x not in reads]
+        return [], reads
+    except (Refused, commandtable.Refused) as e:
+        return bad + [str(e)], read
+
+
+def compare_one(old, new, others, effects):
+    """compare() of the texts as they stand"""
     try:
         old, new, others = one_name_each(old, new, others)
         everything, known, bare = "\n".join(old.values()), dict(KNOWN), {}
@@ -789,14 +947,16 @@ def compare(old, new, others, effects):
         for c in functions:
             for t in was, bare:
                 for f in t:
-                    w = [x for x, _ in words(t[f])]
-                    if any(x.startswith("#") and re.search(r"\b%s\b" % c.short, x) or x == c.short and w[i + 1:i + 2] != ["("] and w[i - 1:i] not in (["."], ["->"]) for i, x in enumerate(w)):
+                    lines = words(t[f])
+                    w = [x for x, _ in lines]
+                    rows = rows_of_another(t[f], c, lines)
+                    if any(x.startswith("#") and re.search(r"\b%s\b" % c.short, x) or x == c.short and w[i + 1:i + 2] != ["("] and w[i - 1:i] not in (["."], ["->"]) and i not in rows for i, x in enumerate(w)):
                         raise Refused("%s: %s stands in a macro, or is used without a call" % (f, c.short))
         noted = []
         for f in bare:
             notes = []
             now = unpacked(bare[f], functions, known, maps, notes, takers[f])
-            then = old_words(was[f], functions)
+            then = old_words(was[f], functions, maps)
             if now != then:
                 k = next((i for i, (a, b) in enumerate(zip(then, now)) if a != b), min(len(then), len(now)))
                 raise Refused("%s: with the arguments back in their old places it is not the old text: `%s` for `%s`" % (f, " ".join(now[max(0, k - 6):k + 6]), " ".join(then[max(0, k - 6):k + 6])))

@@ -32,23 +32,32 @@
 #include "SaveBuf.h"
 
 #ifdef FREE_CAM
+struct CachedAimOfSpread
+{
+	float dist;
+	CVector pos;
+	CVector camSource;
+	CVector camFront;
+	CVector camUp;
+};
+
 static bool
-Find3rdPersonCamTargetVectorFromCachedVectors(float dist, CVector pos, CVector& source, CVector& target, CVector camSource, CVector camFront, CVector camUp)
+Find3rdPersonCamTargetVectorFromCachedVectors(const CachedAimOfSpread &aim, CVector& source, CVector& target)
 {
 	if (CPad::GetPad(0)->GetLookBehindForPed()) {
-		source = pos;
-		target = dist * FindPlayerPed()->GetForward() + source;
+		source = aim.pos;
+		target = aim.dist * FindPlayerPed()->GetForward() + source;
 		return false;
 	} else {
 		float angleX = DEGTORAD((TheCamera.m_f3rdPersonCHairMultX - 0.5f) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV * CDraw::GetAspectRatio());
 		float angleY = DEGTORAD((0.5f - TheCamera.m_f3rdPersonCHairMultY) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV);
-		source = camSource;
-		target = camFront;
-		target += camUp * Tan(angleY);
-		target += CrossProduct(camFront, camUp) * Tan(angleX);
+		source = aim.camSource;
+		target = aim.camFront;
+		target += aim.camUp * Tan(angleY);
+		target += CrossProduct(aim.camFront, aim.camUp) * Tan(angleX);
 		target.Normalise();
-		source += DotProduct(pos - source, target) * target;
-		target = dist * target + source;
+		source += DotProduct(aim.pos - source, target) * target;
+		target = aim.dist * target + source;
 		return true;
 	}
 }
@@ -133,17 +142,23 @@ FindShooterAngle(CEntity *shooter, CVector *fireSource)
 	return shooterAngle;
 }
 
+struct AimedShot
+{
+	CVector *fireSource;
+	CWeaponInfo *info;
+};
+
 static void
-AimUpOrDown(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector &target, CWeaponInfo *info)
+AimUpOrDown(CWeapon *weapon, CEntity *shooter, const AimedShot &shot, CVector &target)
 {
 	CPed *shooterPed = (CPed *)shooter;
 
 	if ( shooterPed->m_pPointGunAt == nil )
-		weapon->DoDoomAiming(shooter, fireSource, &target);
+		weapon->DoDoomAiming(shooter, shot.fireSource, &target);
 	else
 	{
-		float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*fireSource)).Magnitude2D();
-		target.z += info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
+		float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*shot.fireSource)).Magnitude2D();
+		target.z += shot.info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
 	}
 }
 
@@ -183,25 +198,38 @@ ShakePadOfShooter(CEntity *shooter)
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 }
 
-static void
-SpreadShot(int32 i, const CVector &Left, const CVector &source, CVector &target, CWeaponInfo *info)
+struct PelletOfShot
 {
-	float f = float(i - 2) * (DEGTORAD(7.5f) / 2);
+	int32 i;
+	CWeaponInfo *info;
+};
+
+static void
+SpreadShot(const PelletOfShot &pellet, const CVector &Left, const CVector &source, CVector &target)
+{
+	float f = float(pellet.i - 2) * (DEGTORAD(7.5f) / 2);
 	target  = f * Left + target - source;
-	target *= info->m_fRange;
+	target *= pellet.info->m_fRange;
 	target += source;
 }
 
-static void
-AimShotAhead(CWeapon *weapon, CEntity *shooter, CVector *fireSource, const CVector2D &shootRot, CVector &target, CWeaponInfo *info)
+struct ShotAhead
 {
-	target = *fireSource;
-	target.x += shootRot.x * info->m_fRange;
-	target.y += shootRot.y * info->m_fRange;
+	CVector *fireSource;
+	CVector2D shootRot;
+	CWeaponInfo *info;
+};
+
+static void
+AimShotAhead(CWeapon *weapon, CEntity *shooter, const ShotAhead &shot, CVector &target)
+{
+	target = *shot.fireSource;
+	target.x += shot.shootRot.x * shot.info->m_fRange;
+	target.y += shot.shootRot.y * shot.info->m_fRange;
 
 	if ( shooter->IsPed() )
 	{
-		AimUpOrDown(weapon, shooter, fireSource, target, info);
+		AimUpOrDown(weapon, shooter, { shot.fireSource, shot.info }, target);
 	}
 }
 
@@ -453,7 +481,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 #ifdef FREE_CAM
 			if (CCamera::bFreeCam) {
 				CPlayerPed* shooterPed = (CPlayerPed*)shooter;
-				Find3rdPersonCamTargetVectorFromCachedVectors(1.0f, *fireSource, source, target, shooterPed->m_cachedCamSource, shooterPed->m_cachedCamFront, shooterPed->m_cachedCamUp);
+				Find3rdPersonCamTargetVectorFromCachedVectors({ 1.0f, *fireSource, shooterPed->m_cachedCamSource, shooterPed->m_cachedCamFront, shooterPed->m_cachedCamUp }, source, target);
 				Left = CrossProduct(shooterPed->m_cachedCamFront, shooterPed->m_cachedCamUp);
 			}
 			else
@@ -463,13 +491,13 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				Left = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Front, TheCamera.Cams[TheCamera.ActiveCam].Up);
 			}
 
-			SpreadShot(i, Left, source, target, info);
+			SpreadShot({ i, info }, Left, source, target);
 
 			ProcessLineOfSight(source, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}
 		else
 		{
-			AimShotAhead(this, shooter, fireSource, shootRot, target, info);
+			AimShotAhead(this, shooter, { fireSource, shootRot, info }, target);
 
 			ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}

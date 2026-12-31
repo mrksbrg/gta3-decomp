@@ -10,12 +10,12 @@
 #define HYDRAULIC_LOWER_EXT (0.14f)
 
 void
-KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, int wheel, float height)
+KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, const WheelAtHeight &kept)
 {
-	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
-		car->m_aSuspensionSpringRatio[wheel] = (colModel->lines[wheel].p0.z - height)/car->m_aSuspensionLineLength[wheel];
-		if(car->m_aSuspensionSpringRatio[wheel] > 1.0f)
-			car->m_aSuspensionSpringRatio[wheel] = 1.0f;
+	if(car->m_aSuspensionSpringRatio[kept.wheel] < 1.0f){
+		car->m_aSuspensionSpringRatio[kept.wheel] = (colModel->lines[kept.wheel].p0.z - kept.height)/car->m_aSuspensionLineLength[kept.wheel];
+		if(car->m_aSuspensionSpringRatio[kept.wheel] > 1.0f)
+			car->m_aSuspensionSpringRatio[kept.wheel] = 1.0f;
 	}
 }
 
@@ -30,9 +30,9 @@ GrowForLowWheels(CColModel *colModel, float minz)
 }
 
 static void
-PlayCreak(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
+PlayCreak(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio)
 {
-	float f = (maxDelta + limitDiff)/2.0f/limitDiff;
+	float f = (move.maxDelta + move.limitDiff)/2.0f/move.limitDiff;
 	f = Clamp(f, 0.0f, 1.0f);
 	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_3, f);
 	if(f < 0.4f || f > 0.6f)
@@ -66,18 +66,30 @@ TakeSpecialColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normal
 	car->bUsingSpecialColModel = true;
 }
 
-static void
-LimitSuspensionChange(float *suspChange, int wheel)
+struct ChangeOfWheel
 {
-if(suspChange[wheel] > 1.0f)
-	suspChange[wheel] = 1.0f;
-}
+	float *suspChange;
+	int wheel;
+};
 
 static void
-KeepLargestMove(const float &oldZ, const float &newZ, float &maxDelta)
+LimitSuspensionChange(const ChangeOfWheel &change)
 {
-if(Abs(newZ - oldZ) > Abs(maxDelta))
-	maxDelta = newZ - oldZ;
+if(change.suspChange[change.wheel] > 1.0f)
+	change.suspChange[change.wheel] = 1.0f;
+}
+
+struct MoveOfWheel
+{
+	float oldZ;
+	float newZ;
+};
+
+static void
+KeepLargestMove(const MoveOfWheel &moved, float &maxDelta)
+{
+if(Abs(moved.newZ - moved.oldZ) > Abs(maxDelta))
+	maxDelta = moved.newZ - moved.oldZ;
 }
 
 static void
@@ -201,10 +213,10 @@ KeepSpringRatios(CAutomobile *car)
 }
 
 void
-CreakWhenMoved(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
+CreakWhenMoved(CAutomobile *car, const SuspensionMove &move, bool &setPrevRatio)
 {
-	if(limitDiff != 0.0f && Abs(maxDelta/limitDiff) > 0.01f){
-		PlayCreak(car, maxDelta, limitDiff, setPrevRatio);
+	if(move.limitDiff != 0.0f && Abs(move.maxDelta/move.limitDiff) > 0.01f){
+		PlayCreak(car, { move.maxDelta, move.limitDiff }, setPrevRatio);
 	}
 }
 
@@ -224,24 +236,24 @@ static void
 HoldWheelOnGround(CAutomobile *car, CColModel *colModel, int wheel, const WheelBefore &before)
 {
 	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
-		KeepWheelAtHeight(car, colModel, wheel, before.height);
+		KeepWheelAtHeight(car, colModel, { wheel, before.height });
 		car->m_aWheelPosition[wheel] -= (before.oldZ - colModel->lines[wheel].p1.z)*0.3f;
 	}
 }
 
 void
-SetSuspensionLength(CAutomobile *car, int wheel, float springLength, float lineLength)
+SetSuspensionLength(CAutomobile *car, int wheel, const WheelLengths &lengths)
 {
-	car->m_aSuspensionSpringLength[wheel] = springLength;
-	car->m_aSuspensionLineLength[wheel] = lineLength;
+	car->m_aSuspensionSpringLength[wheel] = lengths.springLength;
+	car->m_aSuspensionLineLength[wheel] = lengths.lineLength;
 }
 
 void
-PlaceWheelLine(CColLine &line, CVector &pos, float upperLimit, float lineLength)
+PlaceWheelLine(CColLine &line, CVector &pos, const PlaceOfWheelLine &place)
 {
-	pos.z += upperLimit;
+	pos.z += place.upperLimit;
 	line.p0 = pos;
-	pos.z -= lineLength;
+	pos.z -= place.lineLength;
 	line.p1 = pos;
 }
 
@@ -255,10 +267,10 @@ SetNormalHeight(CAutomobile *car, CColModel *colModel, CVehicleModelInfo *mi, co
 	for(i = 0; i < 4; i++){
 		wheelPositions[i] = GetWheelHeight(car, colModel, i);
 		mi->GetWheelPosn(i, pos);
-		PlaceWheelLine(colModel->lines[i], pos, lengths.upperLimit, lengths.lineLength);
-		SetSuspensionLength(car, i, lengths.springLength, lengths.lineLength);
+		PlaceWheelLine(colModel->lines[i], pos, { lengths.upperLimit, lengths.lineLength });
+		SetSuspensionLength(car, i, { lengths.springLength, lengths.lineLength });
 
-		KeepWheelAtHeight(car, colModel, i, wheelPositions[i]);
+		KeepWheelAtHeight(car, colModel, { i, wheelPositions[i] });
 	}
 }
 
@@ -287,7 +299,7 @@ MoveWheelLine(CColLine &line, CVector &pos, const WheelLine &moved, float &maxDe
 	pos.z += moved.upperLimit;
 	line.p0 = pos;
 	pos.z -= moved.lineLength;
-	KeepLargestMove(line.p1.z, pos.z, maxDelta);
+	KeepLargestMove({ line.p1.z, pos.z }, maxDelta);
 	line.p1 = pos;
 }
 
@@ -300,7 +312,7 @@ RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 	// Set suspension
 	CVector pos;
 	for(i = 0; i < 4; i++){
-		LimitSuspensionChange(range.suspChange, i);
+		LimitSuspensionChange({ range.suspChange, i });
 
 		float oldZ = range.colModel->lines[i].p1.z;
 		float upperLimit = range.suspChange[i]*(range.extendedUpperLimit-range.normalUpperLimit) + range.normalUpperLimit;
@@ -310,7 +322,7 @@ RaiseWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
 		range.mi->GetWheelPosn(i, pos);
 		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
-		SetSuspensionLength(car, i, springLength, lineLength);
+		SetSuspensionLength(car, i, { springLength, lineLength });
 
 		HoldWheelOnGround(car, range.colModel, i, { wheelPositions[i], oldZ });
 	}
@@ -325,7 +337,7 @@ LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 	// Set suspension
 	CVector pos;
 	for(i = 0; i < 4; i++){
-		LimitSuspensionChange(range.suspChange, i);
+		LimitSuspensionChange({ range.suspChange, i });
 
 		float upperLimit = range.suspChange[i]*(range.normalUpperLimit-range.extendedUpperLimit) + range.extendedUpperLimit;
 		float springLength = range.suspChange[i]*(range.normalSpringLength-range.extendedSpringLength) + range.extendedSpringLength;
@@ -334,8 +346,8 @@ LowerWithStick(CAutomobile *car, const StickRange &range, float &maxDelta)
 		wheelPositions[i] = GetWheelHeight(car, range.colModel, i);
 		range.mi->GetWheelPosn(i, pos);
 		MoveWheelLine(range.colModel->lines[i], pos, { upperLimit, lineLength }, maxDelta);
-		SetSuspensionLength(car, i, springLength, lineLength);
+		SetSuspensionLength(car, i, { springLength, lineLength });
 
-		KeepWheelAtHeight(car, range.colModel, i, wheelPositions[i]);
+		KeepWheelAtHeight(car, range.colModel, { i, wheelPositions[i] });
 	}
 }

@@ -217,7 +217,7 @@ MovePedCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
 	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
 	float Near = RwCameraGetNearClipPlane(Scene.camera);
 	float radius = ViewPlaneWidth*Near;
-	entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+	entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, { true, true, false, true, false, false });
 	int i = 0;
 	while(entity){
 		MoveCloserToPed(cam, Near, ViewPlaneWidth, TargetCoors);
@@ -225,7 +225,7 @@ MovePedCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
 		// Keep testing
 		Near = RwCameraGetNearClipPlane(Scene.camera);
 		radius = ViewPlaneWidth*Near;
-		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, { true, true, false, true, false, false });
 
 		i++;
 		if(i > 5)
@@ -331,7 +331,7 @@ MoveCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
 	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
 	float Near = RwCameraGetNearClipPlane(Scene.camera);
 	float radius = ViewPlaneWidth*Near;
-	CEntity *entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, true);
+	CEntity *entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, { true, true, false, true, false, true });
 	int i = 0;
 	while(entity){
 
@@ -354,7 +354,7 @@ MoveCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
 		// Keep testing
 		Near = RwCameraGetNearClipPlane(Scene.camera);
 		radius = ViewPlaneWidth*Near;
-		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, true);
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, { true, true, false, true, false, true });
 
 		i++;
 		if(i > 5)

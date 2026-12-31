@@ -103,9 +103,12 @@ def empty_default(inside, i):
     return default and (i == len(inside) or inside[i:i + 2] == ["break", ";"])
 
 
+NO_CALL = ("if", "for", "while", "switch", "do", "else", "case", "default", "goto", "throw", "delete", "sizeof")
+
+
 def opened(inside, i):
-    """The inside of a switch, with the braces of the block at i taken away if it only sets values, breaks or returns.
-    Such a block declares nothing, so its lines mean the same without the braces."""
+    """The inside of a switch, with the braces of the block at i taken away if it only sets values, calls functions, breaks or
+    returns. Such a block declares nothing, so its lines mean the same without the braces. `T(x);` could declare an x."""
     end = closing(inside, i)
     for s in statements(inside[i + 1:end]):
         if s[0] in ("break", "return"):
@@ -115,9 +118,27 @@ def opened(inside, i):
             k += 1
         if s[k:k + 1] == ["["]:
             k = closing(s, k) + 1
-        if not re.match(r"[A-Za-z_]", s[0]) or s[k] != "=":
+        call = s[k] == "(" and closing(s, k) == len(s) - 2 and len([w for w in s[k + 1:-2] if w not in ("(", ")", "*", "&")]) != 1
+        if not re.match(r"[A-Za-z_]", s[0]) or s[0] in NO_CALL or s[k] != "=" and not call:
             return inside
     return inside[:i] + inside[i + 1:end] + inside[end + 1:]
+
+
+def whole_block(inside, i):
+    """(statements, "break" or "return", place behind it) of a case that is one block with its `break;` or `return` inside, or None.
+    The block keeps its braces, so what it declares stays its own, and only a case with the same words is the same."""
+    end = closing(inside, i)
+    parts = statements(inside[i + 1:end])
+    at = next((k for k, s in enumerate(parts) if s == ["break", ";"] or s[0] == "return"), None)
+    if at is None or any(s != ["break", ";"] for s in parts[at + 1:]):  # nothing reaches a `break;` behind a `return`
+        return None
+    end += 1
+    while inside[end:end + 2] == ["break", ";"]:
+        end += 2
+    if end < len(inside) and inside[end] not in ("case", "default"):
+        return None
+    how = parts[at][0]
+    return ["{"] + sum(parts[:at + (how == "return")], []) + ["}"], how, end
 
 
 def read_cases(inside):
@@ -134,7 +155,10 @@ def read_cases(inside):
         t, how = [], "end"
         if inside[i] == "{":
             inside = opened(inside, i)
-        while i < len(inside):
+        block = whole_block(inside, i) if inside[i] == "{" else None
+        if block:
+            t, how, i = block
+        while i < len(inside) and not block:
             if inside[i] in ("case", "default"):
                 if RUNS_ON and empty_default(inside, i):
                     how = "break"  # nothing happens there, so it is the same as a `break;` here
@@ -441,6 +465,8 @@ def loop_paths(new, before, selector, names, tables, seen_before, inside="", giv
         raise Refused("the loop does more than to look for a row")
     asked = inside[2:closing(inside, 1)]
     found = commandtable.without_block(inside[closing(inside, 1) + 1:])
+    if found[:1] == ["{"] and closing(found, 0) == len(found) - 1:
+        found = opened(found, 0)  # as read_cases() reads the old case
     key = table.fields[0]
     wanted = [["strcmp", "("] + selector + [",", row, ".", key, ")", "==", "0"]] if names else [[row, ".", key, "=="] + selector, selector + ["==", row, ".", key]]
     if asked not in wanted:

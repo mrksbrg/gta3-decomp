@@ -149,6 +149,12 @@ def excused(commit):
     return trial.allows(trial.LEFT_OUT, commit) and not trial.same_everywhere(trial.files_of(commit + "^", commit), commit + "^", commit, recipe.group(1) if recipe else "E")
 
 
+def excused_now(files, base="HEAD"):
+    """The same for the working tree, when step.py runs with the rule for left-out code"""
+    import trial
+    return trial.allows(trial.LEFT_OUT) and not trial.same_everywhere(files, base)
+
+
 def in_commit(cc, commit):
     """The same for a commit: gate.py asks it for each, whatever its proof."""
     import guard

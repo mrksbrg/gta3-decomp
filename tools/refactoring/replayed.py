@@ -1795,7 +1795,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
         try:
             plain = wrapped.without(before, after) if f.endswith(".cpp") else after
             why = wrapped.compare(*(roots() + (f, (before, after)))) if plain != after and roots() else ""
-            if why and tip and wrapped.excused(tip):
+            if why and (wrapped.excused(tip) if tip else wrapped.excused_now(files, base)):
                 why = ""
         except wrapped.Refused as e:
             plain, why = after, str(e)

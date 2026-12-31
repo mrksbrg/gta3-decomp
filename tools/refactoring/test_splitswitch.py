@@ -196,6 +196,40 @@ ActFirst(CMenu *menu, int option, bool &back, int &last, int count)
         self.wrong(ACT.replace("menu->m_b", "m_b"), "m_b is a member")
         self.wrong(ACT.replace("menu->m_b", "menu->count"), "no member")
 
+    def test_a_type_behind_const(self):
+        """In `const CVector &at = ...` CVector is no variable, so a case may name it. In `float * const at` the last word is one."""
+        front = "	const CVector &at = GetPosition();\n	int count = 0;"
+        old = OLD.replace("	int count = 0;", front).replace("m_b = 4;", "{ CVector here(1); Go(here); }")
+        new = ACT.replace("	int count = 0;", front).replace("menu->m_b = 4;", "{ CVector here(1); Go(here); }")
+        self.assertEqual("", said(new, old))
+        for front in ("	float * const limit = g_limit;\n	int count = 0;", "	float const limit = g_limit;\n	int count = 0;", "	const float limit = 3;\n	int count = 0;", "	const tLimit limit(3);\n	int count = 0;",
+                      "	float * const limit = g_limit, other;\n	int count = 0;"):
+            old = OLD.replace("	int count = 0;", front).replace("m_b = 4;", "Go(limit);")
+            new = ACT.replace("	int count = 0;", front).replace("menu->m_b = 4;", "Go(limit);")
+            self.assertIn("limit is a variable of the function", said(new, old), front)
+
+    def test_a_static_member(self):
+        """`Set(1)` in a member function of CMenu is `CMenu::Set(1)` in the static function"""
+        old = OLD.replace("m_b = 4;", "Set(4);")
+        new = ACT.replace("menu->m_b = 4;", "CMenu::Set(4);")
+        self.assertEqual("", said(new, old))
+        for worse, why in (("Set(4);", "stands without its object"), ("CPed::Set(4);", "every other value"), ("CMenu::Show(4);", "every other value"), ("CMenu::Set(5);", "every other value"),
+                           ("CMenu::Other(4);", "every other value"), ("::CMenu::Set(4);", "every other value"), ("CPed::CMenu::Set(4);", "every other value"),
+                           ("menu->CMenu::Set(4);", "no member"), ("CMenu::Set = 4;", "every other value"), ("&CMenu::Set(4);", "every other value")):
+            self.assertIn(why, said(new.replace("CMenu::Set(4);", worse), old), worse)
+        # the function itself names the class: the case has to do it, too
+        named = old.replace("Set(4);", "CMenu::Set(4);")
+        self.assertEqual("", said(new, named))
+        self.assertIn("every other value", said(new.replace("CMenu::Set(4);", "menu->Set(4);"), named))
+        # `Set` is a variable of the function there
+        self.assertNotEqual("", said(new.replace("int count = 0;", "int count = 0;\n	void (*Set)(int) = g_set;"), old.replace("int count = 0;", "int count = 0;\n	void (*Set)(int) = g_set;")))
+        for hides in ("tCall Set(g_set);", "tCall *Set = &g_set;", "tList<int> Set(g_set);", "void Set(int);", "tCall &Set(g_set);", "auto Set = g_set;", "void (*Other)(int), (*Set)(int);"):
+            self.assertNotEqual("", said(new.replace("int count = 0;", "int count = 0;\n	" + hides), old.replace("int count = 0;", "int count = 0;\n	" + hides)), hides)
+        # or a parameter
+        self.assertNotEqual("", said(new.replace("bool &back)", "bool &back, tCall Set)"), old.replace("bool &back)", "bool &back, tCall Set)")))
+        # a function that belongs to no class has no such short form
+        self.assertIn("a case is not the old one", said(ISIT.replace("			ped->b = 1;", "			CPed::Set(1);"), OLD.replace("			ped->b = 1;", "			Set(1);")))
+
     def test_the_value(self):
         self.wrong(ISIT.replace("switch (what) {\n		case B", "switch (other) {\n		case B"), "looks at another value")
         a, b = OLD.replace("switch (what)", "switch (Next(what))"), ISIT.replace("switch (what)", "switch (Next(what))")
@@ -210,6 +244,40 @@ ActFirst(CMenu *menu, int option, bool &back, int &last, int count)
         self.wrong(ACT.replace("#ifdef EXTRA\n		case C:\n#endif\n", "		case C:\n"), "other #if conditions")
         self.wrong(ACT.replace("#ifdef EXTRA\n		case C:\n#endif\n		case D:", "		case C:\n#ifdef EXTRA\n		case D:\n#endif"), "a case is not the old one")
         self.wrong(ACT.replace("static void\nActMore", "#ifdef OTHER\nstatic void\nActMore").replace("}\n\nvoid\nCMenu", "}\n#endif\n\nvoid\nCMenu"), "same #if lines")
+
+    def test_a_new_member_function(self):
+        """ActMore as a member of CMenu: the cases stand there as they did"""
+        new = ACT.replace("static void\nActMore(CMenu *menu, int option", "void\nCMenu::ActMore(int option").replace("ActMore(this, ", "ActMore(").replace("menu->", "")
+        self.assertEqual("", said(new))
+        for a, b, why in (("m_b = 4", "m_b = 5", "every other value"), ("void\nCMenu::ActMore", "bool\nCMenu::ActMore", "another type"), ("CMenu::ActMore", "CPed::ActMore", "nothing calls|is not static|does not call"),
+                          ("int count)\n{\n	switch", "int count) const\n{\n	switch", "is const"), ("Set(count);", "Set(option);", "not the old one"), ("m_b = 4", "this->m_b = 4", "every other value"),
+                          ("int &last, int count)", "int last, int count)", "last could change"), ("int &late", "int late", "no value yet"), ("ActMore(option", "ActMore(this, option", ""),
+                          ("CMenu::ActMore", "CMenu::Set", "was there already"), ("			ActMore(option, late, last, count);\n			break;", "			ActMore(option, late, last, count);\n			return;", "more than to call")):
+            self.assertIn(a, new)
+            worse = said(new.replace(a, b, 1 if a != "CMenu::ActMore" else -1))
+            self.assertTrue(worse and any(w in worse for w in why.split("|")), (a, b, worse))
+        const = lambda t: t.replace("bool &back)", "bool &back) const")  # noqa: E731
+        self.assertIn("is const", said(const(new), const(OLD)))
+        self.assertEqual("", said(const(new).replace("int count)\n{\n	switch", "int count) const\n{\n	switch"), const(OLD)))
+
+    def test_a_value_that_a_call_reads(self):
+        """`switch (ped->GetKind())`: looked at twice, so the function may only read"""
+        a, b = (t.replace("switch (what)", "switch (ped->GetKind())") for t in (OLD, ISIT))
+        ask = lambda old, new, pure=("GetKind",): self.answer(old, new, pure)  # noqa: E731
+        self.assertEqual("", ask(a, b))
+        self.assertIn("only reads", ask(a, b, ()))
+        for worse in ("Next()->GetKind()", "ped->GetKind(1)", "ped->GetKind() + 1", "ped->list[0].GetKind()", "ped->GetKind()->GetKind()", "ped->GetKind", "GetKind(ped)", "++ped->GetKind()", "(ped)->GetKind()"):
+            old, new = (t.replace("ped->GetKind()", worse) for t in (a, b))
+            self.assertEqual(worse == "ped->GetKind", ask(old, new) == "", worse)
+        self.assertIn("another value", ask(a, b.replace("ped->GetKind()", "ped->GetOther()", 1), ("GetKind", "GetOther")))
+        self.assertIn("begins with something else", ask(a, b.replace("	switch (ped", "	ped->Change();\n	switch (ped", 1)))
+
+    def answer(self, old, new, pure):
+        try:
+            splitswitch.check_texts(old, new, lambda cls: {"m_a", "m_b", "Set", "Show"}, lambda function, k: function == "Set", pure=lambda f: f in pure)
+            return ""
+        except splitswitch.Refused as e:
+            return str(e)
 
     def test_goto(self):
         self.wrong(ACT.replace("			last = 3;\n", "			goto out;\n"), "goto", OLD.replace("			last = 3;\n", "			goto out;\n"))

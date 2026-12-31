@@ -119,3 +119,5 @@ src/core/FrontendOptionValues.h,src/core/FrontendButtons.cpp,f0406c0fbc
 src/core/FrontendOptionActions.cpp,src/core/FrontendButtons.cpp,6f2da59975
 src/core/FrontendOptionActions.h,src/core/FrontendButtons.cpp,6f2da59975
 src/peds/PedProcessStates.cpp,src/peds/PedProcess.cpp,945e85cf82
+src/peds/PedWayAround.cpp,src/peds/PedWalkAround.cpp,cc808ad1fa
+src/peds/PedWayAround.h,src/peds/PedWalkAround.cpp,cc808ad1fa

@@ -55,6 +55,26 @@ def found(after, unsure):
     return [(f, v) for f, v, _ in unset.begins_to_hand(BEFORE, after, "src/x.cpp", lambda: {"Add": unsure})]
 
 
+class ThreeValues(unittest.TestCase):
+    """A helper of Recipe E gives back three values: the one that it returns has to be set on every path, or the old code read it there, too"""
+    OLD = "void\nF(int n)\n{\n\tint a, b, c;\n\ta = 1;\n\tb = 2;\n\tif(n)\n\t\tc = 3;\n%s}\n"
+    NEW = "static int\nH(int n, int &a, int &b)\n{\n\tint c;\n\ta = 1;\n\tb = 2;\n\tif(n)\n\t\tc = 3;\n%s\treturn c;\n}\n\nvoid\nF(int n)\n{\n\tint a, b;\n\tint c = H(n, a, b);\n%s}\n"
+    SOMETIMES, ALWAYS = "\tif(n)\n\t\tG(a, b, c);\n", "\tG(a, b, c);\n"
+
+    def ask(self, tail, more="", old_more="", unsure=("c",)):
+        return [(f, v) for f, v, _ in unset.begins_to_hand(self.OLD % (old_more + tail), self.NEW % (more, tail), "src/x.cpp", lambda: {"H": unsure})]
+
+    def test_returned_where_a_path_leaves_it_unset(self):
+        self.assertEqual(self.ask(self.SOMETIMES), [("H", "c")])
+        self.assertEqual(self.ask(self.ALWAYS), [], "the old code read it on every path, too")
+        self.assertEqual(self.ask(self.SOMETIMES, "\telse\n\t\tc = 4;\n", "\telse\n\t\tc = 4;\n", ()), [], "it is always set")
+
+    def test_handed_on_by_value(self):
+        old = self.OLD % self.SOMETIMES
+        new = "static void\nShow(int n, int a, int b, int c)\n{\n\tif(n)\n\t\tG(a, b, c);\n}\n\n" + self.OLD % "\tShow(n, a, b, c);\n"
+        self.assertEqual([(f, v) for f, v, _ in unset.begins_to_hand(old, new, "src/x.cpp", lambda: {"F": ("c",)})], [("F", "c")])
+
+
 class StructInTheCall(unittest.TestCase):
     def test_a_copied_value_counts(self):
         self.assertEqual(found(CALL % "{ model, amount }", ["model"]), [("Add", "model")])

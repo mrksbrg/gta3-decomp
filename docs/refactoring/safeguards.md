@@ -8,6 +8,8 @@ They come from the commits, the results files and the fault tests, which are fin
 
 **Decided on the same day, after round 41:** A to D hold from now on, without an end, for lane mac (after 4d70eee0d) and lane lap2 (after 158ecf1f4, campaign/win-41). The checks stay as in the trial, and so does the line `Trial:` in each commit. Structs with a reference field (E) stay refused.
 
+**Decided on 30 December 2026:** A to D hold for lanes lap1 and win, too, so for all four, without an end. The checks and the line `Trial:` stay.
+
 ## Where the campaign stands
 
 - 924 files have a score, 529 of them are below 10. They miss 637 points together (m). 333 of the 529 are at 9.0 or above, 14 below 5.

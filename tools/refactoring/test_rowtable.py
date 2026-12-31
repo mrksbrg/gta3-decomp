@@ -181,7 +181,12 @@ class RowTable(unittest.TestCase):
         def read(text):
             return rowtable.read_cases(rowtable.split(text))
         self.assertEqual(read("case A: { x = 1; break; } case B: { C::k.y[2] = 3; return z; }"), read("case A: x = 1; break; case B: C::k.y[2] = 3; return z;"))
-        for block in ("{ int x = 1; break; }", "{ T *x = 1; break; }", "{ x = 1; if (y) break; }", "{ T x(1); break; }", "{ T::U x = 1; break; }"):
+        for block in ("{ int x = 1; break; }", "{ T *x = 1; break; }", "{ T x(1); break; }", "{ T::U x = 1; break; }", "{ extern T x[]; if (x[0]) return; break; }", "{ Go(1); return 2; break; }"):
+            (labels, said_, how), other = read("case A: " + block + " case B: y = 2; break;")
+            self.assertEqual((said_[0], said_[-1], how), ("{", "}", "return" if "Go" in block else "break"), block)  # it keeps its braces
+            self.assertNotIn("break", said_)
+        for block in ("{ x = 1; if (y) break; }", "{ int x = 1; if (y) break; break; }", "{ int x = 1; }", "{ int x = 1; break; x = 2; }", "{ int x = 1; break; } x = 2;", "{ int x = 1; { break; } }", "{ return 1; Go(1); }",
+                      "{ int x = 1; while (x) { break; } break; }", "{ int x = 1; continue; break; }", "{ int x = 1; case C: break; }"):
             with self.assertRaises(rowtable.Refused, msg=block):
                 read("case A: " + block + " case B: y = 2; break;")
 
@@ -521,6 +526,19 @@ class Wider(unittest.TestCase):
         for a, b in changes:
             self.assertEqual(new.count(a) > 0, True, a)
             self.assertNotEqual(said(old, new.replace(a, b, 1)), "", (a, b))
+
+    def test_blocks_in_the_smaller_switch(self):
+        """A case that stays may be a block with what it declares: the three that lane mac found on 30 December 2026"""
+        for block in ("{ extern int gOther; gOther = 1; if(gOther == 7) { gCount = 0; return; } break; }", "{ int a = 3; Play(a, 1.0f); return; break; }", "if(gCount) return; ++gOther; break;"):
+            old = COUNT.replace("	default: Play", "	case GREY: %s\n	default: Play" % block)
+            new = COUNT_NEW.replace("	Play(0, 0.0f);\n", "	switch(kind) {\n	case GREY: %s\n	default: Play(0, 0.0f); break;\n	}\n" % block)
+            self.assertNotIn("GREY: %s", old + new)
+            self.assertEqual(said(old, new), "", block)
+            for a, b in (("gOther = 1", "gOther = 2"), ("== 7", "== 8"), ("gCount = 0; return;", "gCount = 0;"), ("int a = 3; ", "int a = 4; "), ("Play(a, 1.0f); return;", "Play(a, 1.0f);"), ("1.0f", "2.0f"), ("if(gCount) return;", "if(!gCount) return;"),
+                         ("++gOther; break;", "++gOther;"), ("break; }", "}"), ("extern int gOther; ", ""), ("case GREY: ", "case BLUE: ")):
+                worse = new.replace(block, block.replace(a, b)) if "case" not in a else new.replace(a, b)
+                if worse != new and not ("return; break; }" in block and a == "break; }"):  # nobody reaches that one
+                    self.assertNotEqual(said(old, worse), "", (block, a, b))
 
     def off(self, name, old, new):
         was = getattr(rowtable, name)

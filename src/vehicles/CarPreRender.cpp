@@ -116,16 +116,22 @@ AddRubberSmoke(CAutomobile *car, int i)
 		CVector(0.0f, 0.0f, 0.0f));
 }
 
-static void
-BurnRubber(CAutomobile *car, int i, int drawParticles)
+struct SpinningWheel
 {
-	if(car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles)){
+	int i;
+	int drawParticles;
+};
+
+static void
+BurnRubber(CAutomobile *car, const SpinningWheel &wheel)
+{
+	if(car->AddWheelDirtAndWater(&car->m_aWheelColPoints[wheel.i], wheel.drawParticles)){
 		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			car->m_aWheelColPoints[wheel.i].point + CVector(0.0f, 0.0f, 0.25f),
 			CVector(0.0f, 0.0f, 0.0f));
 
 		CParticle::AddParticle(PARTICLE_BURNINGRUBBER_SMOKE,
-			car->m_aWheelColPoints[i].point + CVector(0.0f, 0.0f, 0.25f),
+			car->m_aWheelColPoints[wheel.i].point + CVector(0.0f, 0.0f, 0.25f),
 			CVector(0.0f, 0.0f, 0.05f));
 	}
 }
@@ -136,25 +142,38 @@ LeavesMark(int i, bool rearSkidding)
 	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding;
 }
 
-static void
-SkidWithWheel(CAutomobile *car, int i, int drawParticles)
+struct SkiddingWheel
 {
-	car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles);
+	int i;
+	int drawParticles;
+};
 
-	AddRubberSmoke(car, i);
+static void
+SkidWithWheel(CAutomobile *car, const SkiddingWheel &wheel)
+{
+	car->AddWheelDirtAndWater(&car->m_aWheelColPoints[wheel.i], wheel.drawParticles);
 
-	LeaveSkidmark(car, i);
+	AddRubberSmoke(car, wheel.i);
+
+	LeaveSkidmark(car, wheel.i);
 }
 
 // How the front of a car is seen, and whether its lights are off for a moment
 // How the back of a car is seen, and whether its lights are off for a moment
-static void
-RollOnWheel(CAutomobile *car, int i, float fwdSpeed, int drawParticles)
+struct RollingWheel
 {
-	if(Abs(fwdSpeed) > 5.0f)
-		car->AddWheelDirtAndWater(&car->m_aWheelColPoints[i], drawParticles);
-	if(car->m_aWheelSkidmarkBloody[i])
-		LeaveSkidmark(car, i);
+	int i;
+	float fwdSpeed;
+	int drawParticles;
+};
+
+static void
+RollOnWheel(CAutomobile *car, const RollingWheel &wheel)
+{
+	if(Abs(wheel.fwdSpeed) > 5.0f)
+		car->AddWheelDirtAndWater(&car->m_aWheelColPoints[wheel.i], wheel.drawParticles);
+	if(car->m_aWheelSkidmarkBloody[wheel.i])
+		LeaveSkidmark(car, wheel.i);
 }
 
 static void
@@ -343,7 +362,7 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 	for(i = 0; i < 4; i++){
 		switch(car->m_aWheelState[i]){
 		case WHEEL_STATE_SPINNING:
-			BurnRubber(car, i, drawParticles);
+			BurnRubber(car, { i, drawParticles });
 
 			AddRubberSmoke(car, i);
 
@@ -352,16 +371,16 @@ DriveOnWheels(CAutomobile *car, float fwdSpeed, int drawParticles)
 
 		case WHEEL_STATE_SKIDDING:
 			if(LeavesMark(i, rearSkidding)){
-				SkidWithWheel(car, i, drawParticles);
+				SkidWithWheel(car, { i, drawParticles });
 			}
 			break;
 
 		case WHEEL_STATE_FIXED:
-			SkidWithWheel(car, i, drawParticles);
+			SkidWithWheel(car, { i, drawParticles });
 			break;
 
 		default:
-			RollOnWheel(car, i, fwdSpeed, drawParticles);
+			RollOnWheel(car, { i, fwdSpeed, drawParticles });
 		}
 	}
 }

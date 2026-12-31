@@ -1,8 +1,97 @@
+**FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
+
+- **Recipe Q, *Pick by Number*** (`picknum.py`).
+- **Recipe K, *Keep the Order*** (`fixedorder.py`): the random numbers of one statement get a variable each, in the order in which the played game draws them. It needs a Windows computer; you have none, so leave it to lane win.
+- **Recipe V with a member function:** the struct stands in the `.cpp` file, the header gets `struct Name;` in front of the class and the one declaration (`members.py`).
+- **Recipes E and D may give back three values** (`outputs.py`), the returned one included. A variable that some path leaves unset may still not be handed on or returned, unless the old code read it there.
+- **Recipe A with an `#if` between the arguments of a call** (`argmap.py`): compared once for each way to choose those lines.
+- **Repaired as well:** a loop that both ways of an `#if` open, with a line in front (`taken.py`); a `static` function in a table beside a member function of the same last name (`argmap.py`); a case with braces that only calls functions (`rowtable.py`); a constant of the class as a case label, `CMenuManager::LANGUAGE_FRENCH` (`splitswitch.py`); a helper under an `#if` with `--trial left-out`, also where no build here compiles that setting (`step.py`, `replayed.py`); a helper right behind a `case` label (`samewords.py`); the value of a variable, `= TRUE`, that was taken for a declaration, and a variable between the `#include` lines in a split (`splits.py`, `everybranch.py`); up to 256 ways to choose the `#if` lines with `--trial left-out` (`everybranch.py`).
+- **Recipe X, wider in two ways** (`splitswitch.py`): the cases may go into a new member function of the class, declared by one line in the header, and the value of the `switch` may be a call that only reads, such as `car->GetModelIndex()`.
+- **Your five wishes in `mac-blockers.md`:** (1) `ExplosionUpdate.cpp`, Recipe X with a new `private` member function, is accepted here from draft to proof (9.68 to 10). (2) `ShowSirenOrSign` in `CarPreRender.cpp` over `car->GetModelIndex()` (9.04 to 9.28). (3) `car` in `CreateRandomCarForCarPark` is in `checked-variables.csv` (9.53 to 9.84). (4) The water at a wheel in `CarRender.cpp` is lane win's, and the toy car's antenna in `CAutomobile::PreRender`, too. (5) `glfw.cpp`: the two refusals are repaired, with one exception: `_psInitializeVibration` stands once under `#ifdef __SWITCH__` and once under its `#else`, and a header may not declare it twice, so leave that one where it is.
+- **`CollisionVertical.cpp`, Recipe D with `--trial left-out`** (6.52 to 8.24): take the hit, the normal, the distance and the surface as values, `RegisterHit(pnt, normal, dist, lasttri->surface, point, coldist)`, under `#ifdef VU_COLLISION`. It returns `true` or `false`.
+- **Your 13 new file splits up to f657d10ea give the same machine code as before on Windows,** the seven that differ on a Mac included.
+- **Recipe K belongs to lane win** (it needs Windows) and is on. **The drafts B (*Both Halves*) and I are not adopted.** Recipe Q is your draft of `campaign/mac-try-316` with the check rewritten: `PadCar.cpp` and `PadOnFoot.cpp` first.
+- **The six calls in two forms** come with the next version of the test driver; wait for the line that says so. The new form of `StartFrenzy` will be `StartFrenzy({ weapon, time, kills }, { model0, model2, model3, model4 }, text, { standardSound, headShot })`; the others as you wrote them.
+- **For you as well:** `SetZonePedInfo` in `Zones.cpp`, and `DoPathSearch` (`PathSearch.cpp`, `CarCtrlPath.cpp`) with three structs: the text check accepts it, `PathSearch.cpp` stays at 9.68 with that step alone.
+
+**MORE FILES ARE YOURS, LENT BY LANE LAP2** (2026-12-30 22:40): `src/entities`, `src/animation`, `src/math` (without `VuVector.cpp`), `Garages*`, `Record*`, `Replay*`, `FileLoader*`, `Streaming*` and `ZoneCull*`, with everything split from them. Take `docs/refactoring/backlog.csv` from `campaign/win-01`.
+
+| File | Score | |
+|---|---:|---|
+| `PhysicalImpact.cpp` | 8.06 | Most is missing here. Try a moved `return` with its own variables; `fields.py` is repaired. |
+| `PhysicalSectorList.cpp` | 8.28 | |
+| `StreamingDeleteByView.cpp` | 8.54 | |
+| `FileLoaderObjectTypes.cpp` | 8.80 | |
+| `StreamingDelete.cpp`, `ZoneCullPoints.cpp`, `PhysicalForces.cpp` | 8.81 | |
+| `PhysicalSectorsAdd.cpp` | 8.93 | |
+| `StreamingConvertObject.cpp` | 9.36 | `mi` may be unset there: that limit holds. |
+| `GaragesTest.cpp` | 9.38 | **No draft yet.** |
+| `FrameUpdate`, `ReplayInterpolation`, `FileLoaderObjects`, `FileLoaderScene`, `ZoneCullEntityVisibility`, `PhysicalMovable`, `Quaternion` | 9.38 | |
+| `StreamingRequest`, `PhysicalWallImpact` | 9.53 | |
+| `GaragesControl`, `ZoneCullHidden`, `maths.h`, `Record` (9.84) | 9.68 | |
+
+- Most of these were tried before without a gain, but before the relaxed rules (moved `return`, one more declaration, left-out code, a long series with a goal score). Those are what to try.
+- **Limits that hold:** `FileLoaderModels.cpp`, `FileLoaderObjectModels.cpp`, and `mi` in `StreamingConvertObject.cpp`. A step in the garages may not move, add or drop a read of `m_pTarget`.
+- **Leave alone:** `Entity.cpp`, where lane lap2 changes single calls (shadows and lights), and `VuVector.cpp` with `TransformPoints`.
+- Lane lap2 keeps `src/renderer`, `src/text`, `Pickup*`, `World*` and `sampman_miles*`.
+
+**`src/collision` IS YOURS NOW, EXCEPT `CollisionLineBox.cpp` AND `TempColModels.cpp`** (2026-12-30 22:30, lent by lane lap1). Take `tools/` and `docs/refactoring/backlog.csv` from `campaign/win-01`, and start from `campaign/lap1-13` at f25594add or later, where the newest steps in these files are.
+
+| File | Score | What was tried, or what holds it back |
+|---|---:|---|
+| `CollisionTestLine.cpp` | 9.29 | **The best lead.** Four steps in a series on `TestLineOfSight`, 9.38 at the end and 8.57 on the way: testing the triangles with the vector unit as a function of its own; testing the spheres and boxes as one; the same function in both halves; sending the first triangle to the vector unit as one. This is VU code, so the rule for left-out code applies (`--trial left-out`). Leave the call of `TransformPoints` in line 120 alone. |
+| `CollisionModels.cpp` | 5.97 | Three single steps in `ProcessColModels` each went down to about 5.5: spheres in a box, spheres that touch the other model, a function that moves a collision point into world space. Probably a long series with a goal score (`series.py open --target`). |
+| `CollisionVertical.cpp` | 6.52 | The bodies of the loops need five arguments or give back three values. |
+| `CollisionLineModel.cpp` | 8.31 | The same. |
+| `CollisionSphere.cpp` | 8.54 | At best 8.51 with D and E. A struct for the triangle is refused, because its three values are references. |
+| `CollisionTestLineBox.cpp` | 9.38 | One function for both sides along y falls to 8.28; one for bottom and top does not bring it back. |
+| `CollisionVerticalTriangle.cpp`, `CollisionLine.cpp`, `ColTriangle.cpp`, `ColPoint.h` | 9.68 | No drafts yet. |
+
+- The scores of the drafts are only scores: none of them went through `step.py`.
+- **Leave the calls of `TransformPoints` alone** in `CollisionLineModel`, `CollisionModels`, `CollisionTestLine` and `CollisionVertical`: they wait for lane lap2.
+- **ROUND 82 PASSED (2026-12-31 00:35), 199 of 199, with your batch at 57cce63ff**: all nine steps, and the 34 before it. All of them stay. Go on from `campaign/win-82`; push the next batch as soon as it is ready. Seven of those were held back by our own check, not by a fault: six now have entries in `checked-variables.csv` (`Z`, `dZ`, `result`), and one was refused because a check read the wrong version of the source, which is repaired. Nothing of yours is undone.
+- **Your wishes of 22:00 to 22:30 are read.** The six calls in two forms and the repairs in `argmap.py` and `rowtable.py` come right after the round. The rules that need the owner's decision wait for it.
+
+**RECIPE X TAKES `CarCtrlSteerMission.cpp`, AND RECIPE A A CAST** (2026-12-30 21:08, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`.
+
+- **Recipe A, a cast in the braces:** `{ (uint16)ScriptParams[1] }` is allowed if the cast is to exactly the type of the field, a plain number, and takes the whole value: `(float)(a + b)`, not `(float)a + b`.
+- **Recipe X, a static member function:** `Steer(...)` in the member function may be `CCarCtrl::Steer(...)` in the new static one. A name that the function also uses for anything else than a call stays refused.
+- **Tested:** 49 planted faults, all refused, and the tools' own tests. Structs with a reference field, unset variables, the order of calls and one function per commit stay as they are.
+
+- **`CarCtrlSteerMission.cpp`, 9.44 to 10:** three drafts for Recipe X pass `splitswitch.py` now. `CarControls` stands outside the class (`CarCtrl.h`), so the new function says plain `const CarControls &controls`. Only the calls need the class in front, `CCarCtrl::SteerAICarWithPhysics...(...)`; `FindPositionToRamPlayer` and the other static functions of the file don't.
+- **The four relaxed rules** hold for all four lanes now. For you nothing changes there.
+
+**`CarBuoyancy.cpp` AND `ObjectDamage.cpp` ARE LANE WIN'S NOW** (2026-12-30 20:50). They have several random numbers in one expression, and only Windows can show that their order stays. Lane win makes these two; please leave them alone. Your notes in `mac-blockers.md` are read, and drafts of yours for them are welcome there. **If you meet another file of this kind,** name it in `mac-blockers.md`, and lane win takes it over. Your other wish, Recipe X with `CCarCtrl::CarControls` (`CarCtrlSteerMission.cpp`), is on lane win's list of repairs.
+
+**ROUND 81 PASSED, WITH YOUR 22 STEPS** (2026-12-30 21:07), 199 of 199. All of them stay. Go on from `campaign/win-81`; push the next batch as soon as it is ready.
+
+**MERGE `origin/master` AT 39be78a61 FIRST** (2026-12-30 20:42). Pull request 53 is merged; `campaign/win-80` at 592e4ce53 is in it.
+
+- **Round 80 passed, with your 74 steps.** Why it refused some of them at first is told just below.
+- **Take `tools/` from the newest `campaign/win-01`.** What is new there:
+  - `result` in `LocateCarCommand` and `LocateCharCommand` is on the list of checked variables, so steps in these two are possible.
+  - `rowtable.py` (Recipe L) now takes a case that stays in the smaller `switch` as a block `{ ... }`, with variables of its own (`int a = 3;` or `extern int x;`) and with its `break;` or `return;` inside. The block keeps its braces and every word. Still refused: a block with a `break;` in an `if` of its own, one with more statements behind its `break;`, and one that runs on into the next case.
+  - `sameif.py`: a new struct, enum or table stands under the same `#if` as the code that uses it.
+- **Push your steps in cars and weapons as soon as they are ready.** They go into a round before lane win's own work.
+
+**ROUND 80 REFUSED STEPS OF YOURS AT FIRST; NOTHING FOR YOU TO CHANGE** (2026-12-30 20:10). They all count now and are in pull request 53. Two causes, both on our side:
+
+- **A variable that may be unset** in the `Script5Locate*`, `Script5Area*` and `Script5AngledArea.cpp` files and `Script4PedsAndCars.cpp`. The compiler on Windows warns about it, the one on a Mac does not, so your `step.py` cannot see it. Such a function needs identical code, unless each of its versions is in `checked-variables.csv`. Lane win now reads such functions and adds them to that list before a round.
+- **A new struct in front of its function** (Recipes V and L) was only refused because of the first cause: such a function is compared as a whole.
+
+So go on with these recipes as before. If you know that a function reads a variable that some path leaves unset, say so in the commit message.
+
+**A NEW CHECK AND THREE REPAIRED ONES** (2026-12-30 18:38, in the commit that brings this line; `PLAYBOOK.md`, "What the checks take since 30 December"). Take `tools/` from `campaign/win-01`.
+
+- **New, `sameif.py`, asked by `step.py`:** a new struct, enum or table in a `.cpp` stands under the same `#if` as all that use it. A step from round 78 broke `GTA_PC_CONTROLS` that way.
+- **No longer refused:** `A->m_fMass*factor;` in Recipe V (`PhysicalImpact.cpp`); `const CVector &pos = ...;` and a list of pointers in Recipe A (`WorldFindInCubeSectors.cpp`); in Recipe L a case that stays in the smaller `switch` as a block (`ControllerTextKeyboard.cpp`, `RadioDisplay.cpp`: a draft of each passes `rowtable.py`).
+- **`result` in `LocateCarCommand` and `LocateCharCommand`** is in `checked-variables.csv` now: read, and it is set on every path. That opens `Script5LocateCarOnly.cpp` and `Script5LocateChar.cpp`.
+
 **NEW FILES FOR YOU: ALL OF `src/vehicles`, `src/weapons`, `src/objects` AND `src/control/CarCtrl*`** (2026-12-30 18:25), with everything that is split from them; `backlog.csv` says so. Lane lap1 lends them; it has no step in any of them. **Not yours:** `CarDoorAnim.cpp` and what is split from it, `src/collision`, `src/peds`, `Frontend*` and the menus.
 
 1. Merge `origin/master` (9cd954663) first; the scores below are from there.
 2. Take `tools/` from `campaign/win-01`. The checks that are new since these files were last tried may take what was refused before: V and R with an `#if` inside or with a field of another object, L with several loops, F, and moved returns.
-3. **Leave these calls as they are** until they come in with a merge: `StoreStaticShadow`; `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered` and `SetVertices` are free again.
+3. **Leave these calls as they are** until they come in with a merge: `TestSphereAgainstWorld` (`CarDoors.cpp`, `Heli.cpp`, `WeaponProjectile.cpp`); `StoreCarLightShadow` (`CarHeadlights.cpp`, `CarPreRender.cpp`); `AddPermanentShadow` (`ExplosionAdd.cpp`). The calls of `StoreShadowToBeRendered`, `StoreStaticShadow` and `SetVertices` are free again.
 4. Lane lap1 adds one declaration to `Automobile.h` for `CarDoorAnim.cpp`. If that gives a conflict, keep both lines.
 5. A step in `CWeapon::FireInstantHit` (`target`) and in `CCarGenerator::DoInternalProcessing` (`pCar`) needs identical code, so leave these two alone.
 
@@ -324,7 +413,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-79` (round 79 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-82` (round 82 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

@@ -1584,7 +1584,12 @@ class Outputs(unittest.TestCase):
 
     def test_limits(self):
         new = "static void\nH(int &x, int &y, int &z)\n{\n\tx = y = z = 1;\n}\n\n" + self.OLD.replace("\tG(", "\tH(a, b, c);\n\tG(")
-        self.assertIn("gives back 3 values (a, b, c)", outputs.problems(self.OLD, new, "E")[0])
+        for recipe in "CMPR":
+            self.assertIn("gives back 3 values (a, b, c): at most 2", outputs.problems(self.OLD, new, recipe)[0])
+        for recipe in "ED":  # three, since 30 December 2026
+            self.assertEqual(outputs.problems(self.OLD, new, recipe), [])
+            four = new.replace("static void\nH", "static int\nH").replace("= 1;\n}", "= 1;\n\treturn 4;\n}")
+            self.assertIn("gives back 4 values (the returned value, a, b, c): at most 3", outputs.problems(self.OLD, four, recipe)[0])
         self.assertEqual(outputs.problems(new, new.replace("G(a, b, c)", "G(a, b, c + 1)"), "E"), [], "only new helpers count")
         self.assertEqual(outputs.problems(self.OLD, new.replace("int &z", "int z"), "E"), [])
         # Recipe M: at most four arguments, unless the function had as many before
@@ -2821,6 +2826,24 @@ class Splits(unittest.TestCase):
         late = self.HEAD + size[1].replace("N", "3") + self.OWN + '#include "late.h"\n' + self.ONE + self.TWO  # an #include between functions
         self.assertIsNone(self.shared("#pragma once\n" + size[1].replace("N", "3"), old=late, one=use + self.OWN + '#include "late.h"\n' + self.ONE))
         self.refused("a second time", "#pragma once\n" + size[0] + size[1], old=self.HEAD + size[0] + size[1] + "#undef N\n" + tail)
+
+    def test_a_variable_between_the_includes(self):
+        """glfw.cpp defines one between its #include lines: the header stands after the last of them."""
+        good, amid = "#pragma once\n" + self.KINDS + self.DATA + self.ROAD, '#include "first.h"\nunsigned nVersion;\n'
+        body, use = self.KINDS + self.DATA + self.ROAD, '#include "CarShared.h"\n'
+        old, two = amid + self.HEAD + body + self.OWN + self.ONE + self.TWO, '#include "first.h"\n' + self.HEAD + use + self.TWO
+        self.assertIsNone(self.shared(good, old, amid + self.HEAD + use + self.OWN + self.ONE, two))
+        once = "once, after the other #includes"
+        self.refused(once, good, old, amid + use + self.HEAD + self.OWN + self.ONE, two)
+        self.refused(once, good, old, amid + self.HEAD + self.OWN + use + self.ONE, two)
+        self.refused(once, good, self.HEAD + "unsigned nVersion;\n" + body + self.OWN + self.ONE + self.TWO, self.HEAD + "unsigned nVersion;\n" + use + self.OWN + self.ONE, self.HEAD + use + self.TWO)
+        self.assertIsNotNone(self.shared(good, old, amid.replace("unsigned", "signed") + self.HEAD + use + self.OWN + self.ONE, two))
+
+    def test_a_value_is_no_declaration(self):
+        for text, names in (("static RwBool ForegroundApp = TRUE;", {"ForegroundApp"}), ("static int a = B, *c = D, e;", {"a", "c", "e"}), ("int a[N] = { B, C };", {"a"}),
+                            ("static CVector v(A, 1);", {"v"}), ("bool operator==(const X &a);", {"operator"}), ("int a = G(B) + C;", {"a"})):
+            self.assertEqual(names, splits.declares(text)[1], text)
+        self.assertIn("x", splits.declares("struct { int x = y; } s[3], t")[1])
 
     def test_guard_accepts_a_shared_header(self):
         old, new = self.HEAD + self.KINDS + self.ONE + self.TWO, "#ifndef H_H\n#define H_H\n" + self.KINDS + "#endif\n"
@@ -6002,6 +6025,7 @@ class ArgumentStructs(unittest.TestCase):
             self.assertFalse(fields.keeps(kind, value, seen), (kind, value))
         seen = "void f(float step)\n{\n\tCVector dir = a - b;\n\tCVector p = o + i*step*dir;\n\tCVector q = o + i/8.0f*dir;\n%s}\n"
         self.assertTrue(fields.keeps("CVector", "dir", seen % ""))  # a product declares nothing
+        self.assertTrue(fields.keeps("CVector", "dir", seen % "\tfloat a = A->m_fMass*dir;\n"))  # nor does one with a member in front
         for more in ("\tfloat *dir;\n", "\tfloat dir = 0.0f;\n", "\tuse(1, float *dir);\n", "\tif(x) step *dir;\n"):
             self.assertFalse(fields.keeps("CVector", "dir", seen % more), more)
 
@@ -6960,6 +6984,63 @@ CAutomobile::PreRender(void)
                           ("a parameter that changes", step(body=lambda t: t.replace("Flash();", "n++;")))):
             self.assertFalse(self.lines(new, old=old, then=old, function="ShowSiren"), what)
 
+    HEIGHTS = """void
+CScript::Locate(int32 command)
+{
+	float X, Z, dZ;
+	bool b3D = Is3D(command);
+	X = Read(1);
+	if (b3D) {
+		Z = Read(2);
+		dZ = Read(3);
+	}
+	bool in_area = b3D ? pos.z > Z - dZ : true;
+	Highlight(X, b3D ? Z : -100.0f);
+	Update(in_area);
+}
+"""
+
+    def versions(self, old, new, rows, warned=("Z", "dZ")):
+        """checked_lines() with a list whose entries stand for different versions: rows = [(variable, scope, text)]"""
+        import unset
+        texts = {"c%d" % i: t for i, (_, _, t) in enumerate(rows)}
+        rows = [{"file": "a.cpp", "function": "CScript::Locate", "variable": v, "commit": "c%d" % i, "reason": "read", "scope": s} for i, (v, s, _) in enumerate(rows)]
+        with mock.patch.object(unset, "list_of_checked", lambda: rows), mock.patch.object(unset, "warned", lambda cc, root, f: {"CScript::Locate": list(warned)}), \
+                mock.patch.object(unset.guard, "git", lambda *a: texts[a[1].split(":")[0]]), mock.patch.object(unset.splits, "root", lambda f: f):
+            return unset.checked_lines(None, "old", "new", "a.cpp", "CScript::Locate", unset.cppscan.functions(old), unset.cppscan.functions(new))
+
+    def test_each_version_has_been_read(self):
+        """A step changes a condition around the variable. It needs an entry for the version before and one for the version after."""
+        old = self.HEIGHTS
+        new = "static bool\nIsAbove(float z)\n{\n\treturn z > 0.0f;\n}\n\n" + old.replace("if (b3D) {", "if (b3D && IsAbove(pos.z)) {")
+        both = [(v, "", t) for v in ("Z", "dZ") for t in (old, new)]
+        self.assertTrue(self.versions(old, new, both))
+        self.assertTrue(self.versions(old, new, both[::-1]))
+        for k in range(4):
+            self.assertFalse(self.versions(old, new, both[:k] + both[k + 1:]), "one of the four was not read")
+        for a, b in (("&& IsAbove", "|| IsAbove"), ("if (b3D &&", "if (!b3D &&"), ("Z = Read(2)", "Z = Read(4)"), ("? pos.z > Z - dZ", "? pos.z > Z + dZ"), ("Highlight(X, b3D ? Z", "Highlight(X, !b3D ? Z"), ("\t\tdZ = Read(3);\n", "")):
+            self.assertIn(a, new)
+            self.assertFalse(self.versions(old, new.replace(a, b), both), (a, b))
+            self.assertFalse(self.versions(new.replace(a, b), new, both), (a, b))
+
+    def test_read_together_with_its_helpers(self):
+        """`scope` helpers: the new helper gets the variable by reference, and a person has read exactly these texts."""
+        old, call = self.HEIGHTS, "Highlight(X, HeightOf(b3D, Z));"
+        new = "static float\nHeightOf(bool b3D, const float &Z)\n{\n\treturn b3D ? Z : -100.0f;\n}\n\n" + old.replace("Highlight(X, b3D ? Z : -100.0f);", call)
+        rows = [("Z", "", old), ("Z", "", new), ("dZ", "", old), ("dZ", "", new), ("Z", "helpers", new)]
+        self.assertTrue(self.versions(old, new, rows))
+        for k in (0, 4):
+            self.assertFalse(self.versions(old, new, rows[:k] + rows[k + 1:]), k)
+        self.assertFalse(self.versions(old, new, [(v, "helpers", t) for v, _, t in rows]), "this kind does not stand for the other")
+        self.assertFalse(self.versions(old, new, rows[:4]))
+        for a, b in (("return b3D ? Z", "return !b3D ? Z"), ("return b3D ? Z : -100.0f", "return Z"), ("-100.0f", "-10.0f"), ("(b3D, Z)", "(true, Z)"), ("(b3D, Z)", "(b3D, dZ)"), ("const float &Z", "float &Z"), ("X = Read(1)", "X = Read(2)")):
+            self.assertIn(a, new)
+            self.assertFalse(self.versions(old, new.replace(a, b, 1), rows), (a, b))
+        value = new.replace("const float &Z", "float Z")  # read by the call itself, also where it is unset: not even if a person signs it
+        self.assertFalse(self.versions(old, value, [(v, s, value if t == new else t) for v, s, t in rows]))
+        more = new.replace("static float", "static void\nShow(const float &Z)\n{\n\tPrint(Z);\n}\n\nstatic float", 1).replace(call, call + "\n\tShow(Z);")
+        self.assertFalse(self.versions(old, more, rows), "another helper that nobody read")
+
     def test_an_address_in_a_call(self):
         """`curNode` of GenerateOneEmergencyServicesCar: its address goes into the call that sets it, and nowhere else."""
         import unset
@@ -7105,8 +7186,8 @@ CPed::Strike(CVector &node)
         for r in unset.list_of_checked():
             self.assertTrue(unset.touching(next(f.text for f in unset.cppscan.functions(unset.guard.git("show", "%s:%s" % (r["commit"], r["file"])).replace("\r\n", "\n"))
                                                 if f.name == r["function"]), r["variable"]), r)
-            self.assertIn(r["scope"], ("", "block"), r)
-            if r["scope"]:
+            self.assertIn(r["scope"], ("", "block", "helpers"), r)
+            if r["scope"] == "block":
                 then = unset.splits.functions(unset.guard.git("show", "%s:%s" % (r["commit"], r["file"])).replace("\r\n", "\n"))
                 self.assertTrue(unset.skeleton(then, r["function"], r["variable"], r["function"], block=True), r)
 
