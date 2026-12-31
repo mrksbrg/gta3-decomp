@@ -486,13 +486,7 @@ SetGangThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
 }
 
 void
-CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
-	int16 gang0Num, int16 gang1Num, int16 gang2Num,
-	int16 gang3Num, int16 gang4Num, int16 gang5Num,
-	int16 gang6Num, int16 gang7Num, int16 gang8Num,
-	int16 copNum,
-	int16 car0Num, int16 car1Num, int16 car2Num,
-	int16 car3Num, int16 car4Num, int16 car5Num)
+CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, const CarsOfZone &cars)
 {
 	CZone *zone;
 	CZoneInfo *info;
@@ -501,7 +495,7 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 
 	CheckZoneInfo(info);
 
-	if(carDensity != -1) info->carDensity = carDensity;
+	if(cars.carDensity != -1) info->carDensity = cars.carDensity;
 	int16 oldCar1Num = info->carThreshold[1] - info->carThreshold[0];
 	int16 oldCar2Num = info->carThreshold[2] - info->carThreshold[1];
 	int16 oldCar3Num = info->carThreshold[3] - info->carThreshold[2];
@@ -518,24 +512,24 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 oldGang7Num = info->gangThreshold[7] - info->gangThreshold[6];
 	int16 oldGang8Num = info->gangThreshold[8] - info->gangThreshold[7];
 
-	if(car0Num != -1) info->carThreshold[0] = car0Num;
-	SetCarThreshold(info, 1, car1Num, oldCar1Num);
-	SetCarThreshold(info, 2, car2Num, oldCar2Num);
-	SetCarThreshold(info, 3, car3Num, oldCar3Num);
-	SetCarThreshold(info, 4, car4Num, oldCar4Num);
-	SetCarThreshold(info, 5, car5Num, oldCar5Num);
-	if(copNum != -1) info->copThreshold = info->carThreshold[5] + copNum;
+	if(cars.car0Num != -1) info->carThreshold[0] = cars.car0Num;
+	SetCarThreshold(info, 1, cars.car1Num, oldCar1Num);
+	SetCarThreshold(info, 2, cars.car2Num, oldCar2Num);
+	SetCarThreshold(info, 3, cars.car3Num, oldCar3Num);
+	SetCarThreshold(info, 4, cars.car4Num, oldCar4Num);
+	SetCarThreshold(info, 5, cars.car5Num, oldCar5Num);
+	if(cars.copNum != -1) info->copThreshold = info->carThreshold[5] + cars.copNum;
 	else             info->copThreshold = info->carThreshold[5] + oldCopNum;
-	if(gang0Num != -1) info->gangThreshold[0] = info->copThreshold + gang0Num;
+	if(cars.gang0Num != -1) info->gangThreshold[0] = info->copThreshold + cars.gang0Num;
 	else               info->gangThreshold[0] = info->copThreshold + oldGang0Num;
-	SetGangThreshold(info, 1, gang1Num, oldGang1Num);
-	SetGangThreshold(info, 2, gang2Num, oldGang2Num);
-	SetGangThreshold(info, 3, gang3Num, oldGang3Num);
-	SetGangThreshold(info, 4, gang4Num, oldGang4Num);
-	SetGangThreshold(info, 5, gang5Num, oldGang5Num);
-	SetGangThreshold(info, 6, gang6Num, oldGang6Num);
-	SetGangThreshold(info, 7, gang7Num, oldGang7Num);
-	SetGangThreshold(info, 8, gang8Num, oldGang8Num);
+	SetGangThreshold(info, 1, cars.gang1Num, oldGang1Num);
+	SetGangThreshold(info, 2, cars.gang2Num, oldGang2Num);
+	SetGangThreshold(info, 3, cars.gang3Num, oldGang3Num);
+	SetGangThreshold(info, 4, cars.gang4Num, oldGang4Num);
+	SetGangThreshold(info, 5, cars.gang5Num, oldGang5Num);
+	SetGangThreshold(info, 6, cars.gang6Num, oldGang6Num);
+	SetGangThreshold(info, 7, cars.gang7Num, oldGang7Num);
+	SetGangThreshold(info, 8, cars.gang8Num, oldGang8Num);
 
 	CheckZoneInfo(info);
 }
