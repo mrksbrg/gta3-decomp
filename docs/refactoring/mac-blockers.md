@@ -1,11 +1,12 @@
 # What stops the lowest files of lane mac
 
-**31 December, 14:35: `WorldLineOfSightClearSectors.cpp`, your two steps of 14:24 were tried as mac-651, and the second is refused.** The series is undone, the file stays at 9.53.
-- Step 1 (Recipe E, `AreObjectsAndDummiesClear`): accepted, 9.53 to 8.81.
-- Step 2 (Recipe D, `AreListsClear(sector, list, line, ignoreSeeThrough)`): 10.00, build ok, then "proof FAIL: no kind of evidence, and it may not go without one either: not the same words: AreBuildingsClear is gone; AreVehiclesClear is gone; AreListsClear returns at several places, so its words cannot stand here for the call".
-- With `AreBuildingsClear` and `AreVehiclesClear` kept as callers of one line the score is 10.00 too. Recipe D refuses that form ("differ in 2 values (list, ignoreSeeThrough): use Recipe M"). As M I only asked the quick check: `logic.py` does not know that
-  `ENTITYLIST_BUILDINGS + 1` is `ENTITYLIST_BUILDINGS_OVERLAP` ("`ENTITYLIST_BUILDINGS_OVERLAP` became `ENTITYLIST_BUILDINGS 1`").
-- What would help: `logic.py` works out the value of an enumerator plus a number from the `enum` in the header. That is a fact of the language, not a wider rule. Then the form with the two callers could go as Recipe M.
+**31 December, 15:00: `CollisionTestLineBox.cpp`, 9.38 to 9.84 in six steps on `campaign/mac-try-324`; a wish for `classes.py`.** One function for the sides of the box along y and z, in the order of your sight check (one place gets the function, the others call it).
+- `ebt` with the tools of 14:32: steps 2 to 6 (D, D, E, D, D) pass `logic.py`. Step 1 (Recipe V) does not: "LineOverFace: IsInsideFace does not get a plain value of the right type for each field of LineOverFace". Nothing was tried with `step.py`.
+- Why: `fields.keeps()` asks `classes.of_value()` for the type of `line.p0.x`, and that is None. `classes.found()` finds `p0` more than once in `struct CColLine`, because the constructor and `Set` have parameters called `p0`. The same with `min` and `max` in `CColBox`.
+- What would help, in `found()` right behind `plain = bare(text)`: where a field is asked for (`"(" not in ending`), blank out what stands in round brackets, since a parameter of a member function is no field. I tried that in a clone only:
+  `CColLine::p0`, `CColBox::min` and `max` are `CVector` then, and all six steps pass. The tools on this branch are unchanged.
+
+**31 December, 15:00: your four steps for `WorldLineOfSightClearSectors.cpp` are in (mac-652, 10.00), thank you.** The same order also brought `RadarMapClipLine.cpp` (mac-653, 9.53 to 10.00) and `ZoneCullEntityVisibility.cpp` (mac-654, 9.38 to 10.00). My wish about `ENTITYLIST_BUILDINGS + 1` is not needed any more.
 
 **31 December, 14:35: the four drafts for `SpecialFXLights.cpp` stay on `campaign/mac-try-323`**, as your correction of 14:23 says. My wish to change `handed_on()` is withdrawn.
 
