@@ -887,6 +887,19 @@ IsDisplayModeChosen(void)
 }
 #endif
 
+#ifdef IMPROVED_VIDEOMODE
+static void
+UseBestFullScreenMode(RwInt32 bestFsMode)
+{
+	GcurSelVM = bestFsMode;
+
+	FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
+	FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+
+	FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -953,12 +966,7 @@ psSelectDevice()
 			printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
 			return FALSE;
 		}
-		GcurSelVM = bestFsMode;
-
-		FrontEndMenuManager.m_nDisplayVideoMode = GcurSelVM;
-		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-
-		FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
+		UseBestFullScreenMode(bestFsMode);
 	}
 #endif
 
