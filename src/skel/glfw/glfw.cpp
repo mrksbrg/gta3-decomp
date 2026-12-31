@@ -2039,6 +2039,20 @@ ShowSplashOfLoadedGame(void)
 }
 #endif
 
+static void
+CentreMouse(void)
+{
+	RwV2d pos;
+
+	/* 
+	* Set the initial mouse position...
+	*/
+	pos.x = RsGlobal.maximumWidth * 0.5f;
+	pos.y = RsGlobal.maximumHeight * 0.5f;
+
+	RsMouseSetPos(&pos);
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2066,7 +2080,6 @@ int
 main(int argc, char *argv[])
 {
 #endif
-	RwV2d pos;
 	RwInt32 i;
 
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -2180,13 +2193,7 @@ main(int argc, char *argv[])
 	{
 		RwInitialised = TRUE;
 		
-		/* 
-		* Set the initial mouse position...
-		*/
-		pos.x = RsGlobal.maximumWidth * 0.5f;
-		pos.y = RsGlobal.maximumHeight * 0.5f;
-
-		RsMouseSetPos(&pos);
+		CentreMouse();
 		
 		/*
 		* Enter the message processing loop...
