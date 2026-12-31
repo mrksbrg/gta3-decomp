@@ -91,15 +91,6 @@ RestoreSoundSettings(CMenuManager *menu)
 }
 
 static void
-PutOnChosenSkin(CMenuManager *menu)
-{
-	strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
-	CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
-	menu->m_nCurrExLayer = HOVEROPTION_BACK;
-	menu->SaveSettings();
-}
-
-static void
 PickInListScreen(CMenuManager *menu, bool &goBack)
 {
 	switch (menu->m_nCurrExLayer) {
@@ -113,13 +104,19 @@ PickInListScreen(CMenuManager *menu, bool &goBack)
 				pControlEdit = &menu->m_KeyPressedCode;
 			}
 			if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-				PutOnChosenSkin(menu);
+				strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+				CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+				menu->m_nCurrExLayer = HOVEROPTION_BACK;
+				menu->SaveSettings();
 			}
 			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
 			break;
 		case HOVEROPTION_USESKIN:
 			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			PutOnChosenSkin(menu);
+			strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+			CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+			menu->m_nCurrExLayer = HOVEROPTION_BACK;
+			menu->SaveSettings();
 			break;
 	}
 }
