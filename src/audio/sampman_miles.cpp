@@ -717,6 +717,43 @@ OpenDigitalDriver(void)
 	return true;
 }
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+MeasureTracksOnDisk(char *filepath, const char *rootpath, int32 *streamLength, bool8 &bFileNotFound)
+{
+	S32 tatalms;
+	
+	for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
+	{
+#ifdef PS2_AUDIO_PATHS
+		strcpy(filepath, rootpath);
+		strcat(filepath, PS2StreamedNameTable[i]);
+
+		mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+		if ( !mp3Stream[0] )
+#endif
+		{
+			strcpy(filepath, rootpath);
+			strcat(filepath, StreamedNameTable[i]);
+
+			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+		}
+
+		if ( mp3Stream[0] )
+		{
+			MeasureTrack(&tatalms);
+			
+			streamLength[i] = tatalms;
+		}
+		else
+		{
+			bFileNotFound = TRUE;
+			break;
+		}
+	}
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -862,34 +899,7 @@ cSampleManager::Initialise(void)
 		{
 			fclose(f);
 			
-			for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
-			{
-#ifdef PS2_AUDIO_PATHS
-				strcpy(filepath, rootpath);
-				strcat(filepath, PS2StreamedNameTable[i]);
-
-				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-				if ( !mp3Stream[0] )
-#endif
-				{
-					strcpy(filepath, rootpath);
-					strcat(filepath, StreamedNameTable[i]);
-
-					mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-				}
-
-				if ( mp3Stream[0] )
-				{
-					MeasureTrack(&tatalms);
-					
-					streamLength[i] = tatalms;
-				}
-				else
-				{
-					bFileNotFound = TRUE;
-					break;
-				}
-			}
+			MeasureTracksOnDisk(filepath, rootpath, streamLength, bFileNotFound);
 								
 		}
 		else
