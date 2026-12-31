@@ -46,6 +46,6 @@ bool
 CPedPlacement::IsPositionClearForPed(CVector* pos)
 {
 	int16 count;
-	CWorld::FindObjectsKindaColliding(*pos, 0.75f, true, &count, 2, nil, false, true, true, false, false);
+	CWorld::FindObjectsKindaColliding(*pos, { 0.75f, true, &count, 2, nil }, { false, true, true, false, false });
 	return count == 0;
 }

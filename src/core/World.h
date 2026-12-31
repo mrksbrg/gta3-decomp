@@ -220,8 +220,8 @@ public:
 	static float FindGroundZFor3DCoord(float x, float y, float z, bool *found);
 	static float FindRoofZFor3DCoord(float x, float y, float z, bool *found);
 	static void RemoveReferencesToDeletedObject(CEntity*);
-	static void FindObjectsKindaColliding(const CVector& position, float radius, bool bCheck2DOnly, int16* nCollidingEntities, int16 maxEntitiesToFind, CEntity** aEntities, bool bBuildings, bool bVehicles, bool bPeds, bool bObjects, bool bDummies);
-	static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& position, float radius, bool bCheck2DOnly, int16* nCollidingEntities, int16 maxEntitiesToFind, CEntity** aEntities);
+	static void FindObjectsKindaColliding(const CVector &position, const CSearchInRange &search, const CThingsToFind &things);
+	static void FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, const CSearchInRange &search);
 	static void FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &vecEndPos, const CThingsFound &found, const CThingsToFind &things);
 	static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& vecStartPos, const CVector& vecEndPos, int16* nIntersecting, int16 maxEntitiesToFind, CEntity** aEntities);
 	static void FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix, const CVector &position, const CAngledBoxSearch &search);

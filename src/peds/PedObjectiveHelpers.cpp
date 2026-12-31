@@ -395,8 +395,9 @@ GetNewCarOffScreen(CPed *ped)
 	int closestNode = ThePaths.FindNodeClosestToCoors(ourPos, PATH_CAR, 20.0f);
 	if (closestNode >= 0) {
 		int16 colliding;
-		CWorld::FindObjectsKindaColliding(
-			ThePaths.m_pathNodes[closestNode].GetPosition(), 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
+		CWorld::FindObjectsKindaColliding(ThePaths.m_pathNodes[closestNode].GetPosition(),
+			{ 10.0f, true, &colliding, 2, nil },
+			{ false, true, true, false, false });
 		if (!colliding) {
 			CZoneInfo zoneInfo;
 			int chosenCarClass;

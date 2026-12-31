@@ -5,8 +5,7 @@
 
 - **`ExplosionAdd.cpp`, one more gap in the check.** The struct check passes now, but the proof says "src/weapons/ExplosionAdd.cpp:253 is outside functions and no plain declaration: struct ExplosionSetting". The new static member function takes
   `const ExplosionSetting &`, so `Explosion.h` has the line `struct ExplosionSetting;` in front of the class. It seems that this line counts as a use of the struct elsewhere (`without_plain_structs`). The struct itself stands in the `.cpp` file only.
-- **`FindObjectsKindaColliding` and `FindObjectsInRange`: the new forms still have five arguments,** and five are one too many for CodeHealth, so the steps would raise nothing. With the radius, `ignoreZ` and the list in one struct, as in `CSearchInRange`
-  of `World.h`, there are three: `(centre, { radius, ignoreZ, num, max, list }, { the five })`. `WorldFindColliding.cpp` would go from 9.68 to 10. `FindObjectsInRange` also has calls in `PedCar.cpp` and `PedThreats.cpp`, which stay with lane lap1.
+- **`FindObjectsKindaColliding`:** done with the form of 09:49, thank you: `WorldFindColliding.cpp` 9.68 to 10. `FindObjectsInRange` waits for lane lap1, since it is also called in `PedCar.cpp` and `PedThreats.cpp`.
 - **`ProcessVerticalLine`:** the new form has six arguments, two of them references that a struct may not hold, so it can't come below five. It also has calls in `ParticleAdd.cpp`, `ParticleMotion.cpp`, `ParticleUpdate.cpp` and `WaterLevelVisibility.cpp`, which are closed.
 - **`r`, `g`, `b` of `CBrightLights::Render`:** the loop body now stands in `AddBrightLight` (031d4b155), where the three are set and read as before; `step.py` asked for no row. A further step would hand them on by reference, but `FindBrightLightColour` lowers the file.
 - **`WorldLineOfSightClearSectors.cpp`** waits for the repair that you announced.

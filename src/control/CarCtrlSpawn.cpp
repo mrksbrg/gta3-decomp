@@ -300,11 +300,11 @@ IsNearOtherObjects(CAutomobile* pVehicle, bool testForCollision)
 	int16 colliding;
 	float radiusToTest = pVehicle->GetModelInfo()->GetColModel()->boundingSphere.radius;
 	if (testForCollision){
-		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
+		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), { radiusToTest + 20.0f, true, &colliding, 2, nil }, { false, true, false, false, false });
 		if (colliding)
 			return true;
 	}
-	CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest, true, &colliding, 2, nil, false, true, false, false, false);
+	CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), { radiusToTest, true, &colliding, 2, nil }, { false, true, false, false, false });
 	return colliding != 0;
 }
 
@@ -427,7 +427,7 @@ static bool
 CanCarAppearAt(const CVector &spawnPosition, const CVector &vecTargetPos)
 {
 	int16 colliding;
-	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
+	CWorld::FindObjectsKindaColliding(spawnPosition, { 10.0f, true, &colliding, 2, nil }, { false, true, true, false, false });
 	if (colliding)
 		/* If something is already present in spawn position, do not create vehicle*/
 		return false;
