@@ -1,8 +1,13 @@
 # What stops the lowest files of lane mac
 
-**31 December, 14:15: the rows for `r`, `g`, `b` of `AddBrightLight` are there, thank you, but one check does not read them.** With the tools of 14:01, `step.py` still refuses the first of the four steps for `SpecialFXLights.cpp` (mac-650), with the same words:
-"windows FAIL: a round on Windows would refuse this step (fromwindows.py) ... `r` may be unset where DrawBrightLight() gets it". `handed_on()` in `fromwindows.py` compares with the warnings that Windows gave for the file and does not ask for `checked-variables.csv`
-(`unset.CHECKED`), although the text at the top of that file says that a checked variable is no reason. Could `handed_on()` leave out a variable with a `helpers` row that still fits the text, as `unset.py` does? The four steps are unchanged on `campaign/mac-try-323`.
+**31 December, 14:35: `WorldLineOfSightClearSectors.cpp`, your two steps of 14:24 were tried as mac-651, and the second is refused.** The series is undone, the file stays at 9.53.
+- Step 1 (Recipe E, `AreObjectsAndDummiesClear`): accepted, 9.53 to 8.81.
+- Step 2 (Recipe D, `AreListsClear(sector, list, line, ignoreSeeThrough)`): 10.00, build ok, then "proof FAIL: no kind of evidence, and it may not go without one either: not the same words: AreBuildingsClear is gone; AreVehiclesClear is gone; AreListsClear returns at several places, so its words cannot stand here for the call".
+- With `AreBuildingsClear` and `AreVehiclesClear` kept as callers of one line the score is 10.00 too. Recipe D refuses that form ("differ in 2 values (list, ignoreSeeThrough): use Recipe M"). As M I only asked the quick check: `logic.py` does not know that
+  `ENTITYLIST_BUILDINGS + 1` is `ENTITYLIST_BUILDINGS_OVERLAP` ("`ENTITYLIST_BUILDINGS_OVERLAP` became `ENTITYLIST_BUILDINGS 1`").
+- What would help: `logic.py` works out the value of an enumerator plus a number from the `enum` in the header. That is a fact of the language, not a wider rule. Then the form with the two callers could go as Recipe M.
+
+**31 December, 14:35: the four drafts for `SpecialFXLights.cpp` stay on `campaign/mac-try-323`**, as your correction of 14:23 says. My wish to change `handed_on()` is withdrawn.
 
 **31 December, 14:00: round 90 is merged, and the tools of 13:46 are in use, thank you.** `WorldLineOfSightClearSectors.cpp` is done as you wrote, 9.24 to 9.53 (3bab1b57c), with `LOSARGS` left unused. `mainEvents.cpp` and the antenna in `CarPreRender.cpp` wait for the owner.
 
