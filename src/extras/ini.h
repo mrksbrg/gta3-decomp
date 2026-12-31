@@ -549,6 +549,16 @@ namespace mINI
 			}
 		}
 
+		void findNewKeysOfSection(T_LineData& linesToAdd, std::string const& sectionCurrent, INIStructure& data, INIStructure& original)
+		{
+			if (data.has(sectionCurrent) && original.has(sectionCurrent))
+			{
+				auto const& collection = data[sectionCurrent];
+				auto const& collectionOriginal = original[sectionCurrent];
+				findNewKeys(linesToAdd, collection, collectionOriginal);
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -644,12 +654,7 @@ namespace mINI
 				if (writeNewKeys || std::next(line) == lineData->end())
 				{
 					T_LineData linesToAdd;
-					if (data.has(sectionCurrent) && original.has(sectionCurrent))
-					{
-						auto const& collection = data[sectionCurrent];
-						auto const& collectionOriginal = original[sectionCurrent];
-						findNewKeys(linesToAdd, collection, collectionOriginal);
-					}
+					findNewKeysOfSection(linesToAdd, sectionCurrent, data, original);
 					if (!linesToAdd.empty())
 					{
 						output.insert(
