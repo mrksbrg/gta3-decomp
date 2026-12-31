@@ -99,6 +99,73 @@ TakeViewOfCam(CCamera *camera, CameraView &view)
 	}
 }
 
+#ifndef PS2_CAM_TRANSITION
+static void
+FindViewInTransition(CCamera *camera, CameraView &view, float PlayerMinDist, float &deltaBeta)
+{
+	CVector Target;
+	float fractionInter = FindFractionOfTransition(camera);
+
+	if(fractionInter <= camera->m_fFractionInterToStopMoving){
+		float inter = FindStopMovingInter(camera, fractionInter);
+
+		camera->m_vecSourceWhenInterPol = camera->m_cvecStartingSourceForInterPol + inter*camera->m_cvecSourceSpeedAtStartInter;
+		camera->m_vecTargetWhenInterPol = camera->m_cvecStartingTargetForInterPol + inter*camera->m_cvecTargetSpeedAtStartInter;
+		camera->m_vecUpWhenInterPol = camera->m_cvecStartingUpForInterPol + inter*camera->m_cvecUpSpeedAtStartInter;
+		camera->m_fFOVWhenInterPol = camera->m_fStartingFOVForInterPol + inter*camera->m_fFOVSpeedAtStartInter;
+
+		view.Source = camera->m_vecSourceWhenInterPol;
+
+		LookJustAtPlayer(camera, view.Source, inter, PlayerMinDist);
+
+		view.Front = camera->m_vecTargetWhenInterPol - view.Source;
+		camera->StoreValuesDuringInterPol(view.Source, camera->m_vecTargetWhenInterPol, camera->m_vecUpWhenInterPol, camera->m_fFOVWhenInterPol);
+		Target = camera->m_vecTargetWhenInterPol;
+		view.Front.Normalise();
+		TakeUpOfTransition(camera, view.Up);
+		view.Up.Normalise();
+
+		MakeAxesUpright(camera, view.Front, view.Up);
+		view.FOV = camera->m_fFOVWhenInterPol;
+	}else if(fractionInter > camera->m_fFractionInterToStopMoving && fractionInter <= 1.0f){
+		float inter = FindCatchUpInter(camera, fractionInter);
+
+		view.Source = camera->m_vecSourceWhenInterPol + inter*(camera->Cams[camera->ActiveCam].Source - camera->m_vecSourceWhenInterPol);
+		view.FOV = camera->m_fFOVWhenInterPol + inter*(camera->Cams[camera->ActiveCam].FOV - camera->m_fFOVWhenInterPol);
+		Target = camera->m_vecTargetWhenInterPol + inter*(camera->Cams[camera->ActiveCam].m_cvecTargetCoorsForFudgeInter - camera->m_vecTargetWhenInterPol);
+		view.Up = camera->m_vecUpWhenInterPol + inter*(camera->Cams[camera->ActiveCam].Up - camera->m_vecUpWhenInterPol);
+		deltaBeta = camera->Cams[camera->ActiveCam].m_fTrueBeta - camera->m_fBetaWhenInterPol;
+		MakeAngleLessThan180(deltaBeta);
+		float interpBeta = camera->m_fBetaWhenInterPol + inter*deltaBeta;
+
+		if(camera->m_bItsOkToLookJustAtThePlayer){
+			Target.x = FindPlayerPed()->GetPosition().x;
+			Target.y = FindPlayerPed()->GetPosition().y;
+
+			CircleAroundPlayer(camera, view.Source, Target, { interpBeta, PlayerMinDist });
+		}
+
+		view.Front = Target - view.Source;
+		camera->StoreValuesDuringInterPol(view.Source, Target, view.Up, view.FOV);
+		view.Front.Normalise();
+		if(camera->m_bLookingAtPlayer)
+			view.Up = CVector(0.0f, 0.0f, 1.0f);
+
+		MakeAxesUpright(camera, view.Front, view.Up);
+#ifndef FIX_BUGS
+		// BUG: FOV was already interpolated but m_fFOVWhenInterPol was not
+		view.FOV = camera->m_fFOVWhenInterPol;
+#endif
+	}
+
+	CVector Dist = view.Source - Target;
+	float DistOnGround = Dist.Magnitude2D();
+	float Alpha = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
+	float Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
+	camera->Cams[camera->ActiveCam].KeepTrackOfTheSpeed(view.Source, Target, view.Up, Alpha, Beta, view.FOV);
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -109,7 +176,7 @@ CCamera::Process(void)
 	float oldBeta, newBeta;
 	float deltaBeta = 0.0f;
 	bool lookLRBVehicle = false;
-	CVector CamRight, Target;
+	CVector CamRight;
 	CameraView view = { CVector(), CVector(), CVector(), 0.0f };
 
 	m_bJust_Switched = false;
@@ -241,65 +308,7 @@ CCamera::Process(void)
 			SetAxesAcross(view.Front, view.Up, CamRight);
 		}
 #else
-		float fractionInter = FindFractionOfTransition(this);
-
-		if(fractionInter <= m_fFractionInterToStopMoving){
-			float inter = FindStopMovingInter(this, fractionInter);
-
-			m_vecSourceWhenInterPol = m_cvecStartingSourceForInterPol + inter*m_cvecSourceSpeedAtStartInter;
-			m_vecTargetWhenInterPol = m_cvecStartingTargetForInterPol + inter*m_cvecTargetSpeedAtStartInter;
-			m_vecUpWhenInterPol = m_cvecStartingUpForInterPol + inter*m_cvecUpSpeedAtStartInter;
-			m_fFOVWhenInterPol = m_fStartingFOVForInterPol + inter*m_fFOVSpeedAtStartInter;
-
-			view.Source = m_vecSourceWhenInterPol;
-
-			LookJustAtPlayer(this, view.Source, inter, PlayerMinDist);
-
-			view.Front = m_vecTargetWhenInterPol - view.Source;
-			StoreValuesDuringInterPol(view.Source, m_vecTargetWhenInterPol, m_vecUpWhenInterPol, m_fFOVWhenInterPol);
-			Target = m_vecTargetWhenInterPol;
-			view.Front.Normalise();
-			TakeUpOfTransition(this, view.Up);
-			view.Up.Normalise();
-
-			MakeAxesUpright(this, view.Front, view.Up);
-			view.FOV = m_fFOVWhenInterPol;
-		}else if(fractionInter > m_fFractionInterToStopMoving && fractionInter <= 1.0f){
-			float inter = FindCatchUpInter(this, fractionInter);
-
-			view.Source = m_vecSourceWhenInterPol + inter*(Cams[ActiveCam].Source - m_vecSourceWhenInterPol);
-			view.FOV = m_fFOVWhenInterPol + inter*(Cams[ActiveCam].FOV - m_fFOVWhenInterPol);
-			Target = m_vecTargetWhenInterPol + inter*(Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter - m_vecTargetWhenInterPol);
-			view.Up = m_vecUpWhenInterPol + inter*(Cams[ActiveCam].Up - m_vecUpWhenInterPol);
-			deltaBeta = Cams[ActiveCam].m_fTrueBeta - m_fBetaWhenInterPol;
-			MakeAngleLessThan180(deltaBeta);
-			float interpBeta = m_fBetaWhenInterPol + inter*deltaBeta;
-
-			if(m_bItsOkToLookJustAtThePlayer){
-				Target.x = FindPlayerPed()->GetPosition().x;
-				Target.y = FindPlayerPed()->GetPosition().y;
-
-				CircleAroundPlayer(this, view.Source, Target, { interpBeta, PlayerMinDist });
-			}
-
-			view.Front = Target - view.Source;
-			StoreValuesDuringInterPol(view.Source, Target, view.Up, view.FOV);
-			view.Front.Normalise();
-			if(m_bLookingAtPlayer)
-				view.Up = CVector(0.0f, 0.0f, 1.0f);
-
-			MakeAxesUpright(this, view.Front, view.Up);
-#ifndef FIX_BUGS
-			// BUG: FOV was already interpolated but m_fFOVWhenInterPol was not
-			view.FOV = m_fFOVWhenInterPol;
-#endif
-		}
-
-		CVector Dist = view.Source - Target;
-		float DistOnGround = Dist.Magnitude2D();
-		float Alpha = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
-		float Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
-		Cams[ActiveCam].KeepTrackOfTheSpeed(view.Source, Target, view.Up, Alpha, Beta, view.FOV);
+		FindViewInTransition(this, view, PlayerMinDist, deltaBeta);
 #endif
 	}else{
 		// No transition, take Cam values directly
