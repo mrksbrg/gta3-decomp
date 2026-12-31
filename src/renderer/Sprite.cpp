@@ -364,7 +364,7 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(const CSpritePlace &place, con
 }
 
 void
-CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, float w, float h, uint8 r1, uint8 g1, uint8 b1, uint8 r2, uint8 g2, uint8 b2, float cx, float cy, float recipz, float rotation, uint8 a)
+CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(const CSpritePlace &place, const CSpriteColourChange &change, float recipz, float rotation)
 {
 	m_bFlushSpriteBufferSwitchZTest = 0;
 	float c = Cos(rotation);
@@ -377,32 +377,32 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, f
 	float cf[4];
 	int i;
 
-	xs[0] = x + w*(-c-s);	us[0] = 0.0f;
-	xs[1] = x + w*(-c+s);	us[1] = 0.0f;
-	xs[2] = x + w*(+c+s);	us[2] = 1.0f;
-	xs[3] = x + w*(+c-s);	us[3] = 1.0f;
+	xs[0] = place.x + place.w*(-c-s);	us[0] = 0.0f;
+	xs[1] = place.x + place.w*(-c+s);	us[1] = 0.0f;
+	xs[2] = place.x + place.w*(+c+s);	us[2] = 1.0f;
+	xs[3] = place.x + place.w*(+c-s);	us[3] = 1.0f;
 
-	ys[0] = y + h*(-c+s);	vs[0] = 0.0f;
-	ys[1] = y + h*(+c+s);	vs[1] = 1.0f;
-	ys[2] = y + h*(+c-s);	vs[2] = 1.0f;
-	ys[3] = y + h*(-c-s);	vs[3] = 0.0f;
+	ys[0] = place.y + place.h*(-c+s);	vs[0] = 0.0f;
+	ys[1] = place.y + place.h*(+c+s);	vs[1] = 1.0f;
+	ys[2] = place.y + place.h*(+c-s);	vs[2] = 1.0f;
+	ys[3] = place.y + place.h*(-c-s);	vs[3] = 0.0f;
 
 	// No clipping, just culling
 	if(IsSpriteOffScreen(xs, ys)) return;
 
 	// Colour factors, cx/y is the direction in which colours change from rgb1 to rgb2
-	cf[0] = (cx*(-c-s) + cy*(-c+s))*0.5f + 0.5f;
+	cf[0] = (change.cx*(-c-s) + change.cy*(-c+s))*0.5f + 0.5f;
 	cf[0] = Clamp(cf[0], 0.0f, 1.0f);
-	cf[1] = (cx*(-c+s) + cy*( c+s))*0.5f + 0.5f;
+	cf[1] = (change.cx*(-c+s) + change.cy*( c+s))*0.5f + 0.5f;
 	cf[1] = Clamp(cf[1], 0.0f, 1.0f);
-	cf[2] = (cx*( c+s) + cy*( c-s))*0.5f + 0.5f;
+	cf[2] = (change.cx*( c+s) + change.cy*( c-s))*0.5f + 0.5f;
 	cf[2] = Clamp(cf[2], 0.0f, 1.0f);
-	cf[3] = (cx*( c-s) + cy*(-c-s))*0.5f + 0.5f;
+	cf[3] = (change.cx*( c-s) + change.cy*(-c-s))*0.5f + 0.5f;
 	cf[3] = Clamp(cf[3], 0.0f, 1.0f);
 
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
 	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
 	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
@@ -410,13 +410,13 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, f
 		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
 		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
 		RwIm2DVertexSetScreenZ(&vert[i], screenz);
-		RwIm2DVertexSetCameraZ(&vert[i], z);
+		RwIm2DVertexSetCameraZ(&vert[i], place.z);
 		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
 		RwIm2DVertexSetIntRGBA(&vert[i],
-			r1*cf[indices[i]] + r2*(1.0f - cf[indices[i]]),
-			g1*cf[indices[i]] + g2*(1.0f - cf[indices[i]]),
-			b1*cf[indices[i]] + b2*(1.0f - cf[indices[i]]),
-			a);
+			change.r1*cf[indices[i]] + change.r2*(1.0f - cf[indices[i]]),
+			change.g1*cf[indices[i]] + change.g2*(1.0f - cf[indices[i]]),
+			change.b1*cf[indices[i]] + change.b2*(1.0f - cf[indices[i]]),
+			change.a);
 		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
 		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
 	}
