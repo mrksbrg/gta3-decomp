@@ -74,6 +74,31 @@ CircleAroundPlayer(CCamera *camera, CVector &CamSource, const CVector &Target, c
 }
 #endif
 
+// Where the camera stands and how it looks
+struct CameraView
+{
+	CVector Source;
+	CVector Front;
+	CVector Up;
+	float FOV;
+};
+
+static void
+TakeViewOfCam(CCamera *camera, CameraView &view)
+{
+	if(camera->WorldViewerBeingUsed){
+		view.Source = camera->Cams[2].Source;
+		view.Front = camera->Cams[2].Front;
+		view.Up = camera->Cams[2].Up;
+		view.FOV = camera->Cams[2].FOV;
+	}else{
+		view.Source = camera->Cams[camera->ActiveCam].Source;
+		view.Front = camera->Cams[camera->ActiveCam].Front;
+		view.Up = camera->Cams[camera->ActiveCam].Up;
+		view.FOV = camera->Cams[camera->ActiveCam].FOV;
+	}
+}
+
 void
 CCamera::Process(void)
 {
@@ -81,11 +106,11 @@ CCamera::Process(void)
 	static CVector PreviousFudgedTargetCoors;	// only PS2
 	static float PlayerMinDist = 1.6f;	// not on PS2
 	static bool WasPreviouslyInterSyhonFollowPed = false;	// only used on PS2
-	float FOV = 0.0f;
 	float oldBeta, newBeta;
 	float deltaBeta = 0.0f;
 	bool lookLRBVehicle = false;
-	CVector CamFront, CamUp, CamRight, CamSource, Target;
+	CVector CamRight, Target;
+	CameraView view = { CVector(), CVector(), CVector(), 0.0f };
 
 	m_bJust_Switched = false;
 	m_RealPreviousCameraPosition = GetPosition();
@@ -154,8 +179,8 @@ CCamera::Process(void)
 
 		TakeOldCameraValues(this, WasPreviouslyInterSyhonFollowPed, PreviousFudgedTargetCoors);
 
-		CamSource = inter*Cams[ActiveCam].Source + (1.0f-inter)*Cams[(ActiveCam+1)%2].Source;
-		FOV = inter*Cams[ActiveCam].FOV + (1.0f-inter)*Cams[(ActiveCam+1)%2].FOV;
+		view.Source = inter*Cams[ActiveCam].Source + (1.0f-inter)*Cams[(ActiveCam+1)%2].Source;
+		view.FOV = inter*Cams[ActiveCam].FOV + (1.0f-inter)*Cams[(ActiveCam+1)%2].FOV;
 
 		CVector tmpFront = Cams[(ActiveCam+1)%2].Front;
 		float Alpha_other = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
@@ -180,18 +205,18 @@ CCamera::Process(void)
 		CVector FudgedTargetCoors;
 		if(lookingAtPlayerNow && wasLookingAtPlayer){
 			// BUG? how is this interpolation ever used when values are overwritten below?
-			KeepAwayFromPlayer(this, CamSource, Beta);
+			KeepAwayFromPlayer(this, view.Source, Beta);
 
-			PullOutOfWall(this, CamSource);
+			PullOutOfWall(this, view.Source);
 
-			CamFront = pTargetEntity->GetPosition() - CamSource;
+			view.Front = pTargetEntity->GetPosition() - view.Source;
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
 			PreviousFudgedTargetCoors = FudgedTargetCoors;
-			CamFront.Normalise();
-			CamUp = CVector(0.0f, 0.0f, 1.0f);
-			CamRight = CrossProduct(CamFront, CamUp);
+			view.Front.Normalise();
+			view.Up = CVector(0.0f, 0.0f, 1.0f);
+			CamRight = CrossProduct(view.Front, view.Up);
 			CamRight.Normalise();
-			CamUp = CrossProduct(CamRight, CamFront);
+			view.Up = CrossProduct(CamRight, view.Front);
 
 			WasPreviouslyInterSyhonFollowPed = true;
 		}else
@@ -200,20 +225,20 @@ CCamera::Process(void)
 		if(transitionPedMode){
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
 			PreviousFudgedTargetCoors = FudgedTargetCoors;
-			KeepMinDistance(this, CamSource);
-			CamFront = FudgedTargetCoors - CamSource;
-			CamFront.Normalise();
-			CamUp = CVector(0.0f, 0.0f, 1.0f);
-			CamUp.Normalise();
-			SetAxesAcross(CamFront, CamUp, CamRight);
+			KeepMinDistance(this, view.Source);
+			view.Front = FudgedTargetCoors - view.Source;
+			view.Front.Normalise();
+			view.Up = CVector(0.0f, 0.0f, 1.0f);
+			view.Up.Normalise();
+			SetAxesAcross(view.Front, view.Up, CamRight);
 		}else{
-			CamFront.x = Cos(Alpha) * Sin(Beta);
-			CamFront.y = Cos(Alpha) * -Cos(Beta);
-			CamFront.z = Sin(Alpha);
-			CamFront.Normalise();
-			CamUp = inter*Cams[ActiveCam].Up + (1.0f-inter)*Cams[(ActiveCam+1)%2].Up;
-			CamUp.Normalise();
-			SetAxesAcross(CamFront, CamUp, CamRight);
+			view.Front.x = Cos(Alpha) * Sin(Beta);
+			view.Front.y = Cos(Alpha) * -Cos(Beta);
+			view.Front.z = Sin(Alpha);
+			view.Front.Normalise();
+			view.Up = inter*Cams[ActiveCam].Up + (1.0f-inter)*Cams[(ActiveCam+1)%2].Up;
+			view.Up.Normalise();
+			SetAxesAcross(view.Front, view.Up, CamRight);
 		}
 #else
 		float fractionInter = FindFractionOfTransition(this);
@@ -226,26 +251,26 @@ CCamera::Process(void)
 			m_vecUpWhenInterPol = m_cvecStartingUpForInterPol + inter*m_cvecUpSpeedAtStartInter;
 			m_fFOVWhenInterPol = m_fStartingFOVForInterPol + inter*m_fFOVSpeedAtStartInter;
 
-			CamSource = m_vecSourceWhenInterPol;
+			view.Source = m_vecSourceWhenInterPol;
 
-			LookJustAtPlayer(this, CamSource, inter, PlayerMinDist);
+			LookJustAtPlayer(this, view.Source, inter, PlayerMinDist);
 
-			CamFront = m_vecTargetWhenInterPol - CamSource;
-			StoreValuesDuringInterPol(CamSource, m_vecTargetWhenInterPol, m_vecUpWhenInterPol, m_fFOVWhenInterPol);
+			view.Front = m_vecTargetWhenInterPol - view.Source;
+			StoreValuesDuringInterPol(view.Source, m_vecTargetWhenInterPol, m_vecUpWhenInterPol, m_fFOVWhenInterPol);
 			Target = m_vecTargetWhenInterPol;
-			CamFront.Normalise();
-			TakeUpOfTransition(this, CamUp);
-			CamUp.Normalise();
+			view.Front.Normalise();
+			TakeUpOfTransition(this, view.Up);
+			view.Up.Normalise();
 
-			MakeAxesUpright(this, CamFront, CamUp);
-			FOV = m_fFOVWhenInterPol;
+			MakeAxesUpright(this, view.Front, view.Up);
+			view.FOV = m_fFOVWhenInterPol;
 		}else if(fractionInter > m_fFractionInterToStopMoving && fractionInter <= 1.0f){
 			float inter = FindCatchUpInter(this, fractionInter);
 
-			CamSource = m_vecSourceWhenInterPol + inter*(Cams[ActiveCam].Source - m_vecSourceWhenInterPol);
-			FOV = m_fFOVWhenInterPol + inter*(Cams[ActiveCam].FOV - m_fFOVWhenInterPol);
+			view.Source = m_vecSourceWhenInterPol + inter*(Cams[ActiveCam].Source - m_vecSourceWhenInterPol);
+			view.FOV = m_fFOVWhenInterPol + inter*(Cams[ActiveCam].FOV - m_fFOVWhenInterPol);
 			Target = m_vecTargetWhenInterPol + inter*(Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter - m_vecTargetWhenInterPol);
-			CamUp = m_vecUpWhenInterPol + inter*(Cams[ActiveCam].Up - m_vecUpWhenInterPol);
+			view.Up = m_vecUpWhenInterPol + inter*(Cams[ActiveCam].Up - m_vecUpWhenInterPol);
 			deltaBeta = Cams[ActiveCam].m_fTrueBeta - m_fBetaWhenInterPol;
 			MakeAngleLessThan180(deltaBeta);
 			float interpBeta = m_fBetaWhenInterPol + inter*deltaBeta;
@@ -254,57 +279,47 @@ CCamera::Process(void)
 				Target.x = FindPlayerPed()->GetPosition().x;
 				Target.y = FindPlayerPed()->GetPosition().y;
 
-				CircleAroundPlayer(this, CamSource, Target, { interpBeta, PlayerMinDist });
+				CircleAroundPlayer(this, view.Source, Target, { interpBeta, PlayerMinDist });
 			}
 
-			CamFront = Target - CamSource;
-			StoreValuesDuringInterPol(CamSource, Target, CamUp, FOV);
-			CamFront.Normalise();
+			view.Front = Target - view.Source;
+			StoreValuesDuringInterPol(view.Source, Target, view.Up, view.FOV);
+			view.Front.Normalise();
 			if(m_bLookingAtPlayer)
-				CamUp = CVector(0.0f, 0.0f, 1.0f);
+				view.Up = CVector(0.0f, 0.0f, 1.0f);
 
-			MakeAxesUpright(this, CamFront, CamUp);
+			MakeAxesUpright(this, view.Front, view.Up);
 #ifndef FIX_BUGS
 			// BUG: FOV was already interpolated but m_fFOVWhenInterPol was not
-			FOV = m_fFOVWhenInterPol;
+			view.FOV = m_fFOVWhenInterPol;
 #endif
 		}
 
-		CVector Dist = CamSource - Target;
+		CVector Dist = view.Source - Target;
 		float DistOnGround = Dist.Magnitude2D();
 		float Alpha = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
 		float Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
-		Cams[ActiveCam].KeepTrackOfTheSpeed(CamSource, Target, CamUp, Alpha, Beta, FOV);
+		Cams[ActiveCam].KeepTrackOfTheSpeed(view.Source, Target, view.Up, Alpha, Beta, view.FOV);
 #endif
 	}else{
 		// No transition, take Cam values directly
-		if(WorldViewerBeingUsed){
-			CamSource = Cams[2].Source;
-			CamFront = Cams[2].Front;
-			CamUp = Cams[2].Up;
-			FOV = Cams[2].FOV;
-		}else{
-			CamSource = Cams[ActiveCam].Source;
-			CamFront = Cams[ActiveCam].Front;
-			CamUp = Cams[ActiveCam].Up;
-			FOV = Cams[ActiveCam].FOV;
-		}
+		TakeViewOfCam(this, view);
 		WasPreviouslyInterSyhonFollowPed = false;	// only used on PS2
 	}
 
-	MoveInFrontOfWall(this, CamSource);
+	MoveInFrontOfWall(this, view.Source);
 
-	GetMatrix().GetRight() = CrossProduct(CamUp, CamFront);	// actually Left
-	GetMatrix().GetForward() = CamFront;
-	GetMatrix().GetUp() = CamUp;
-	GetMatrix().GetPosition() = CamSource;
+	GetMatrix().GetRight() = CrossProduct(view.Up, view.Front);	// actually Left
+	GetMatrix().GetForward() = view.Front;
+	GetMatrix().GetUp() = view.Up;
+	GetMatrix().GetPosition() = view.Source;
 
 	ProcessShake(this);
 	if(IsInTippedCar(Cams[ActiveCam].Mode))
 		SetMotionBlur(CMotionBlurColour(230, 230, 230, 215), MOTION_BLUR_LIGHT_SCENE);
 
 	CalculateDerivedValues();
-	CDraw::SetFOV(FOV);
+	CDraw::SetFOV(view.FOV);
 
 	// Set RW camera
 	MoveRwCamera(this);
