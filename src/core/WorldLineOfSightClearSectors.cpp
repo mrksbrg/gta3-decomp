@@ -67,12 +67,8 @@ CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, const
 	if(checks.checkVehicles && !AreVehiclesClear(sector, line, checks.ignoreSeeThrough))
 		return false;
 
-	if(checks.checkPeds) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS], line, checks.ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
-			return false;
-	}
+	if(checks.checkPeds && !AreListsClear(sector.m_lists[ENTITYLIST_PEDS], sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
+		return false;
 
 	if(checks.checkObjects) {
 		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_OBJECTS], line, checks.ignoreSeeThrough,
