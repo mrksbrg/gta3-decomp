@@ -505,6 +505,11 @@ class LeftOut(unittest.TestCase):
             with mock.patch.object(trial, "same_everywhere", lambda *a: "another"):
                 self.assertFalse(wrapped.excused("in"))
 
+    def test_the_same_in_the_working_tree(self):
+        for on, odd, may in ((True, "", True), (True, "another", False), (False, "", False), (False, "another", False)):
+            with mock.patch.object(trial, "allows", lambda k, t=None: on), mock.patch.object(trial, "same_everywhere", lambda *a: odd):
+                self.assertIs(wrapped.excused_now(["src/a.cpp"]), may)
+
 
 class Long(unittest.TestCase):
     row = dict(id="mac-1", file="src/a.cpp", goal="smell x", start="c", start_score="5.0", target="9.0")

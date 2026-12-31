@@ -108,6 +108,20 @@ def split(t, sep):
 #   ("switch", tokens, body) ("case", tokens) ("label", name) ("goto", name) ("break",) ("continue",)
 #   ("return", tokens) ("block", [statements])
 
+def over_table(head, depth):
+    """The three parts of a counted for, and what stands first in its body, for the head of `for(const Row &row : aRows)`. C++ defines it so for an
+    array: every turn has a `row` of its own, which is aRows[turn]. The array has to be a plain name. The number of its rows is a name, too: it is
+    the same before and after a step only if the array's name is."""
+    if ":" not in head or "?" in head:
+        raise Unreadable("a for")
+    at = head.index(":")
+    kind, table = head[:at], head[at + 1:]
+    if len(table) != 1 or not word(table[0]) or len(kind) < 2 or not word(kind[-1]) or not all(word(x) or x in ("&", "*", "::") for x in kind):
+        raise Unreadable("a for over something else than a plain name")
+    turn = "turn__%d" % depth
+    return [["int", turn, "=", "0"], [turn, "<", "rows__of__" + table[0]], ["++", turn]], kind + ["=", table[0], "[", turn, "]", ";"][:-1]
+
+
 class Reader:
     """Reads a body, and gives every local variable a name of its own: `x#3`."""
 
@@ -218,13 +232,20 @@ class Reader:
             return [("if", head, body, other)]
         if x == "for":
             self.i += 1
-            parts = split(self.bracket(), ";")
+            parts, each = split(self.bracket(), ";"), []
+            if len(parts) == 1:
+                parts, each = over_table(parts[0], len(self.scopes))
             if len(parts) != 3:
                 raise Unreadable("a for")
             self.scopes.append({})
             first = self.plain(parts[0])
             test, step = self.named(parts[1]), [("do", self.named(s)) for s in split(parts[2], ",") if s]
-            body = self.scoped()
+            if each:
+                self.scopes.append({})
+                body = self.plain(each) + self.scoped()
+                self.scopes.pop()
+            else:
+                body = self.scoped()
             self.scopes.pop()
             return [("loop", first, test, step, body)]
         if x == "do":

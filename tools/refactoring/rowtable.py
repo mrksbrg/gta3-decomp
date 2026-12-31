@@ -103,9 +103,12 @@ def empty_default(inside, i):
     return default and (i == len(inside) or inside[i:i + 2] == ["break", ";"])
 
 
+NO_CALL = ("if", "for", "while", "switch", "do", "else", "case", "default", "goto", "throw", "delete", "sizeof")
+
+
 def opened(inside, i):
-    """The inside of a switch, with the braces of the block at i taken away if it only sets values, breaks or returns.
-    Such a block declares nothing, so its lines mean the same without the braces."""
+    """The inside of a switch, with the braces of the block at i taken away if it only sets values, calls functions, breaks or
+    returns. Such a block declares nothing, so its lines mean the same without the braces. `T(x);` could declare an x."""
     end = closing(inside, i)
     for s in statements(inside[i + 1:end]):
         if s[0] in ("break", "return"):
@@ -115,7 +118,8 @@ def opened(inside, i):
             k += 1
         if s[k:k + 1] == ["["]:
             k = closing(s, k) + 1
-        if not re.match(r"[A-Za-z_]", s[0]) or s[k] != "=":
+        call = s[k] == "(" and closing(s, k) == len(s) - 2 and len([w for w in s[k + 1:-2] if w not in ("(", ")", "*", "&")]) != 1
+        if not re.match(r"[A-Za-z_]", s[0]) or s[0] in NO_CALL or s[k] != "=" and not call:
             return inside
     return inside[:i] + inside[i + 1:end] + inside[end + 1:]
 
@@ -461,6 +465,8 @@ def loop_paths(new, before, selector, names, tables, seen_before, inside="", giv
         raise Refused("the loop does more than to look for a row")
     asked = inside[2:closing(inside, 1)]
     found = commandtable.without_block(inside[closing(inside, 1) + 1:])
+    if found[:1] == ["{"] and closing(found, 0) == len(found) - 1:
+        found = opened(found, 0)  # as read_cases() reads the old case
     key = table.fields[0]
     wanted = [["strcmp", "("] + selector + [",", row, ".", key, ")", "==", "0"]] if names else [[row, ".", key, "=="] + selector, selector + ["==", row, ".", key]]
     if asked not in wanted:

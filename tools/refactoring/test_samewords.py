@@ -192,6 +192,20 @@ class SameWords(unittest.TestCase):
         for new in ("static int limit = 6;\n\n" + EXTRACTED, "static int limit = 5;\n\n" + HELPER + "#ifdef EXTRA\n" + EXTRACTED[len(HELPER):] + "#endif\n"):
             self.assertTrue(ask(new, old))
 
+    def test_a_helper_right_behind_a_case(self):
+        old = "void\nF(int a, int x)\n{\n\tG(a ? x : 3);\n\tswitch (a) {\n\tcase ONE:\n\t\tH(x);\n\t\tG(x);\n\t\tbreak;\n\tcase TWO:\n\t\tG(4);\n\t}\n}\n"
+        new = "static void\nBoth(int x)\n{\n\tH(x);\n\tG(x);\n}\n\n" + old.replace("H(x);\n\t\tG(x);", "Both(x);")
+        self.assertEqual([], ask(new, old))
+        for a, b in (("Both(x);", "Both(a);"), ("case ONE", "case TWO"), ("\tH(x);\n\tG(x);", "\tG(x);\n\tH(x);"), ("a ? x : 3", "a ? 3 : x"), ("\t\tbreak;\n", "")):
+            self.assertTrue(ask(new.replace(a, b, 1), old), a)
+
+    def test_which_colon_chooses(self):
+        for text, answer in (("case A:", False), ("default:", False), ("n = a ? b : c", True), ("G(a ? b : c)", True), ("G(a ? b : c); case A:", False),
+                             ("n = a ? b ? 1 : 2 : 3", True), ("case A: n = a ? b : c", True), ("x = f(a ? 1 : 2); end:", False), ("case (A ? 1 : 2):", False)):
+            t = [samewords.Word(w, 1) for w, _ in samewords.words(text)]
+            k = max(i for i, w in enumerate(t) if w.text == ":")
+            self.assertEqual(answer, samewords.chooses(t, k), text)
+
     def test_a_class_variable_is_no_declaration(self):
         old = "void\nF(void)\n{\n\tCWorld::bDead = true;\n\tG();\n\tCWorld::bDead = false;\n}\n"
         self.assertTrue(ask(old.replace("true", "false"), old))

@@ -70,6 +70,9 @@ def plain_getter(name, above=()):
     return found > 0 and found >= without_body
 
 
+splits.LOOKED_UP.append(plain_getter)
+
+
 def only_value(text, above=()):
     """Does working out this argument change nothing, and depend on nothing that another argument could change?
     It may call functions that calculate, and plain getters: `GetForward().x`."""
