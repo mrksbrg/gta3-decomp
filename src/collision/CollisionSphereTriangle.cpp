@@ -70,6 +70,15 @@ FindClosestCorner(const SidesOfTriangle &sides, CVector &p)
 	else if(sides.insideBC) p = *sides.va;
 	else assert(0);
 }
+
+static void
+FindClosestEdge(const SidesOfTriangle &sides, const CColSphere &sphere, CVector &p, float &dist)
+{
+	if(!sides.insideAB) dist = CCollision::DistToLine(sides.va, sides.vb, &sphere.center, p);
+	else if(!sides.insideAC) dist = CCollision::DistToLine(sides.va, sides.vc, &sphere.center, p);
+	else if(!sides.insideBC) dist = CCollision::DistToLine(sides.vb, sides.vc, &sphere.center, p);
+	else assert(0);
+}
 #endif
 
 bool
@@ -133,10 +142,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	case 2:
 		// closest to an edge
 		// looks like original game as DistToLine manually inlined
-		if(!insideAB) dist = DistToLine(&va, &vb, &sphere.center, p);
-		else if(!insideAC) dist = DistToLine(&va, &vc, &sphere.center, p);
-		else if(!insideBC) dist = DistToLine(&vb, &vc, &sphere.center, p);
-		else assert(0);
+		FindClosestEdge({ &va, &vb, &vc, insideAB, insideAC, insideBC }, sphere, p, dist);
 		break;
 	case 3:
 		// center is in triangle
