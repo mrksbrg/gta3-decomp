@@ -2882,3 +2882,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,cSampleManager::InitialiseChannel,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,cSampleManager::InitialiseChannel,src/audio/sampman_milesChannels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesChannels.cpp: cSampleManager::InitialiseChannel differs
 2026-12-31,,E,cSampleManager::InitialiseChannel,src/audio/sampman.h src/audio/sampman_milesChannels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesChannels.cpp: cSampleManager::InitialiseChannel differs
+2026-12-31,,E,cSampleManager::InitialiseChannel,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,
