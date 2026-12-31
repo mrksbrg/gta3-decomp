@@ -588,3 +588,4 @@ mac-586,src/core/RadarMapClip.cpp,"smell Deep, Nested Complexity",2026-12-31 05:
 mac-587,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:50,1bb326125c,9.68,0,2026-12-31 05:50,dced50d797,9.68,undone
 mac-588,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:51,2c0886fd1e,9.53,0,2026-12-31 05:51,14ee725bd9,9.53,undone
 mac-589,src/core/RadarMapClip.cpp,"smell Deep, Nested Complexity",2026-12-31 05:52,893a538bce,8.88,4,2026-12-31 05:53,1f277664d4,10.0,kept
+mac-590,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:54,4c6f82b045,9.68,,,,,open
