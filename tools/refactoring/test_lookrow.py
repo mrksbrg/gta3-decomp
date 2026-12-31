@@ -108,10 +108,10 @@ class LookRow(unittest.TestCase):
         return lookrow.check({f: (old, new)})[0][1]
 
     def test_off(self):
-        self.assertFalse(self.was)
+        self.assertTrue(self.was)  # on since 31 December 2026
         lookrow.ON = False
         self.assertIn("off", self.said(OLD, NEW))
-        self.assertNotIn("lookrow.py", own.RECIPES.values())
+        self.assertIn("lookrow.py", own.RECIPES.values())
 
     def test_the_same(self):
         self.assertEqual(self.said(OLD, NEW), "")

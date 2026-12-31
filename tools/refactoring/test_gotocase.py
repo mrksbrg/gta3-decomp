@@ -86,7 +86,7 @@ class Gotos(unittest.TestCase):
         self.assertNotEqual(self.said(OLD, NEW), "")
 
     def test_off_until_the_owner_says_so(self):
-        self.assertFalse(self.was)
+        self.assertTrue(self.was)  # on since 31 December 2026
 
     def test_planted_faults(self):
         for a, b in (("{ RED, 80", "{ RED, 50"), ("80, SFX_RED", "80, SFX_BLUE"), ("	{ BLUE, 50, SFX_BLUE },\n", ""), ("{ GREEN", "{ GREY"), ("Length(row.sample)", "Length(row.near)"), ("			m_sQueueSample.m_nBank = 1;\n", ""),

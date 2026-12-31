@@ -452,7 +452,7 @@ def compare(name, old, new, helpers, member, only_reads=lambda function, k: Fals
     return went
 
 
-STATICS = False  # may a `static int x = 0;` of the old function go along with the cases that use it? Off until the owner allows it
+STATICS = True  # may a `static int x = 0;` of the old function go along with the cases that use it? Since 31 December 2026, by the owner's decision
 KEPT = re.compile(r"(?m)^\t+static ((?:BOOL|bool|bool8|float|int|u?int(?:8|16|32))) (\w+) = (-?[\w.]+);[ \t]*\n")
 
 
