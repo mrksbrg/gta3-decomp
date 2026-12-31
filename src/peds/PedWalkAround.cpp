@@ -221,6 +221,12 @@ IsAtItsRightDoor(CPed *ped, bool goingToEnterCar, bool itsVan)
 	return goingToEnterCar && (ped->m_vehDoor == CAR_DOOR_RF || (ped->m_vehDoor == CAR_DOOR_RR && !itsVan));
 }
 
+static bool
+IsAtItsLeftDoor(CPed *ped, bool goingToEnterCar, bool itsVan)
+{
+	return goingToEnterCar && (ped->m_vehDoor == CAR_DOOR_LF || (ped->m_vehDoor == CAR_DOOR_LR && !itsVan));
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -569,10 +575,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				localPosToHead.z = 0.0f;
 				localPosToHead.y = adjustedColMin.y;
 			} else {
-				if (goingToEnterCar) {
-					if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR && !goingToEnterCarAndItsVan)
-						return;
-				}
+				if (IsAtItsLeftDoor(this, goingToEnterCar, goingToEnterCarAndItsVan))
+					return;
 				if (IsWayAround(this, angleToFaceObjCenter, 1, 2)) {
 					m_fRotationDest = dirToSet;
 					localPosToHead.x = adjustedColMin.x;
