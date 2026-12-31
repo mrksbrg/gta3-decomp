@@ -187,6 +187,13 @@ AttackTarget(CPed *ped, CVector &distWithTarget)
 	return true;
 }
 
+static void
+MeasureWayToNextPoint(CPed *ped, CVector &distWithTarget)
+{
+	distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
+	distWithTarget.z = 0.0f;
+}
+
 static bool
 WalkToTarget(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 {
@@ -203,8 +210,7 @@ WalkToTarget(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 		}
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		{
-			distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
-			distWithTarget.z = 0.0f;
+			MeasureWayToNextPoint(ped, distWithTarget);
 			if (TravelsByCar(ped, distWithTarget))
 				break;
 			// fall through
