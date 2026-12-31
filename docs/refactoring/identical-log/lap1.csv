@@ -2786,3 +2786,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,FindActionInVehicle,src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,G,FindActionOfRow,src/core/FrontendControllerBound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerBound.cpp: CMenuManager::DrawControllerBound differs
 2026-12-31,,G,FindActionOfRow,src/core/FrontendControllerBound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,V,CAutomobile::ProcessOpenDoor,src/vehicles/CarDoorAnim.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/CarDoorAnim.cpp:156 is outside functions and no plain declaration: struct tSwungDoor
