@@ -88,6 +88,19 @@ FailToWrite(CMemoryCard *card, int32 file, int32 error)
 }
 #endif
 
+#if defined(PS2)
+static void
+FlushFile(int32 file, int &cmd, int &result1)
+{
+	cmd = sceMcFuncNoFlush;
+	
+	while ( sceMcFlush(file) != sceMcResSucceed )
+		;
+	
+	sceMcSync(0, &cmd, &result1);
+}
+#endif
+
 int32
 CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 {
@@ -133,12 +146,7 @@ CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 		return FailToWrite(this, file, ERR_NONE);
 	}
 	
-	cmd = sceMcFuncNoFlush;
-	
-	while ( sceMcFlush(file) != sceMcResSucceed )
-		;
-	
-	sceMcSync(0, &cmd, &result1);
+	FlushFile(file, cmd, result1);
 	
 	if ( result1 == sceMcResNoFormat )
 	{
