@@ -879,6 +879,57 @@ ResetStreamsAndSamples(void)
 	AllocateSamples2D();
 }
 
+static bool8
+FindMusic(cSampleManager *manager, char *cdRootPath, bool8 &bInitialised)
+{
+	TRACE("cdrom");
+	
+	S32 tatalms;
+	char filepath[MAX_PATH];
+
+	{
+		bInitialised = FALSE;
+		
+		while (TRUE)
+		{
+			LookForAudioDisc(cdRootPath, filepath, bInitialised);
+					
+			if ( bInitialised )
+				break;
+			
+#if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
+			FrontEndMenuManager.WaitForUserCD();
+			if ( FrontEndMenuManager.m_bQuitGameNoCD )
+			{
+				manager->Terminate();
+				return FALSE;
+			}
+			continue;
+#else
+			bInitialised = TRUE;
+#endif
+			
+			break;
+		}
+	}
+
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+	// hddaudio
+	/**
+		Option for user to play audio files directly from hard disk.
+		Copy the contents of the PLAY discs Audio directory into your installed Grand Theft Auto III Audio directory.
+		Grand Theft Auto III still requires the presence of the PLAY disc when started.
+		This may give better performance on some machines (though worse on others).
+	**/
+	TRACE("hddaudio 1.1 patch");
+	{
+		PreferMusicOnDisk(cdRootPath, filepath);
+	}
+#endif
+	
+	return TRUE;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -929,50 +980,8 @@ cSampleManager::Initialise(void)
 		m_bInitialised = TRUE;
 	}else {
 #endif
-	TRACE("cdrom");
-	
-	S32 tatalms;
-	char filepath[MAX_PATH];
-
-	{
-		m_bInitialised = FALSE;
-		
-		while (TRUE)
-		{
-			LookForAudioDisc(m_szCDRomRootPath, filepath, m_bInitialised);
-					
-			if ( m_bInitialised )
-				break;
-			
-#if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
-			FrontEndMenuManager.WaitForUserCD();
-			if ( FrontEndMenuManager.m_bQuitGameNoCD )
-			{
-				Terminate();
-				return FALSE;
-			}
-			continue;
-#else
-			m_bInitialised = TRUE;
-#endif
-			
-			break;
-		}
-	}
-
-#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
-	// hddaudio
-	/**
-		Option for user to play audio files directly from hard disk.
-		Copy the contents of the PLAY discs Audio directory into your installed Grand Theft Auto III Audio directory.
-		Grand Theft Auto III still requires the presence of the PLAY disc when started.
-		This may give better performance on some machines (though worse on others).
-	**/
-	TRACE("hddaudio 1.1 patch");
-	{
-		PreferMusicOnDisk(m_szCDRomRootPath, filepath);
-	}
-#endif
+	if ( !FindMusic(this, m_szCDRomRootPath, m_bInitialised) )
+		return FALSE;
 #ifdef AUDIO_CACHE
 	cacheFile = fopen("audio\\sound.cache", "wb");
 	fwrite(nStreamLength, sizeof(uint32), TOTAL_STREAMED_SOUNDS, cacheFile);
