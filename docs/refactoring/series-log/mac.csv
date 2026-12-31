@@ -577,4 +577,4 @@ mac-575,src/control/Pickup.cpp,smell Complex Method,2026-12-31 04:37,054cb87a15,
 mac-576,src/core/PadMouseUpdate.cpp,smell Complex Method,2026-12-31 05:07,227e84547f,9.45,3,2026-12-31 05:09,0411eefe2d,9.84,kept
 mac-577,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:09,1ab6ed136e,5.97,9,2026-12-31 05:17,b900eb91b2,6.54,kept
 mac-578,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:19,f7229c07b8,6.54,2,2026-12-31 05:21,c643be1b1f,6.67,kept
-mac-579,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:22,85c5dfdbbe,6.67,,,,,open
+mac-579,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:22,85c5dfdbbe,6.67,1,2026-12-31 05:23,6ec112d0b9,6.68,kept
