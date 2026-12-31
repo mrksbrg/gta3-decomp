@@ -1,5 +1,10 @@
 # What stops the lowest files of lane mac
 
+**31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
+Not in force; `samewords.py` and `logic.py` refuse it as it stands.
+
+**The two rows on `CWeapon::Fire` below are done** (cf72b1872 on `campaign/win-01`), thank you.
+
 **31 December, 06:20: four steps need entries in `checked-variables.csv` before their round (for lane win).** The variables are listed, but these commits make new versions of the functions. What reading showed:
 
 | Commit | Function | Variable | Why it is never read unset |
@@ -18,7 +23,7 @@
   but the check stops at `goto BankAlarm` further down, which the step does not touch.
 
 **And one for Recipe X (`splitswitch.py`):** the value of the `switch` may be a global variable that the function only reads. `ProcessGameState` in `glfwGameStates.cpp` asks `gGameState`; with the last five states
-in a function of their own that gets the value handed on, the file goes from 9.09 to 10. The check says that `gGameState` "arrives under another name or type, or is no variable of the function".
+in a function of their own that gets the value handed on, the file goes from 9.68 to 10. The check says that `gGameState` "arrives under another name or type, or is no variable of the function".
 
 **31 December, night: the wider rules of 00:52 are used up.** Recipes Q, X and V with a member, Recipe A with an `#if` between arguments and the repaired tools gave the steps of tonight's push. What still waits:
 
