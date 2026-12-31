@@ -41,6 +41,41 @@ LacksShellSampleForGround(cAudioManager *audio, CPlayerPed *playerPed)
 	return false;
 }
 
+static bool
+LacksScriptGunfireSample(cAudioManager *audio, uint8 sound, const uint8 &iSound, uint8 &Vol)
+{
+	switch (sound) {
+	case SCRIPT_SOUND_GUNSHELL_DROP:
+	{
+		CPlayerPed *playerPed = FindPlayerPed();
+		if (LacksShellSampleForGround(audio, playerPed))
+			return true;
+		Vol = SetShellRangeAndChooseVolume(audio);
+		break;
+	}
+	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
+		SetShellOnSoftGroundSample(audio);
+		Vol = SetShellRangeAndChooseVolume(audio);
+		break;
+	case SCRIPT_SOUND_BULLET_HIT_GROUND_1:
+	case SCRIPT_SOUND_BULLET_HIT_GROUND_2:
+	case SCRIPT_SOUND_BULLET_HIT_GROUND_3:
+		audio->m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_BULLET_HIT_GROUND_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = audio->m_anRandomTable[iSound % 5] % 3 + SFX_BULLET_WALL_1;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+		audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+		audio->m_sQueueSample.m_nPriority = 9;
+		audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		audio->m_sQueueSample.m_bIs2D = FALSE;
+		Vol = audio->m_anRandomTable[2] % 20 + SCRIPT_OBJECT_BULLET_HIT_GROUND_VOLUME;
+		break;
+	default:
+		return true;
+	}
+	return false;
+}
+
 bool
 cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
 {
@@ -76,31 +111,6 @@ cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 
 		SetCollisionSample(this, SFX_TYRE_BUMP);
 		SET_SOUND_REFLECTION(TRUE);
 		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_TIRE_COLLISION_VOLUME;
-		break;
-	case SCRIPT_SOUND_GUNSHELL_DROP:
-	{
-		CPlayerPed *playerPed = FindPlayerPed();
-		if (LacksShellSampleForGround(this, playerPed))
-			return true;
-		Vol = SetShellRangeAndChooseVolume(this);
-		break;
-	}
-	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
-		SetShellOnSoftGroundSample(this);
-		Vol = SetShellRangeAndChooseVolume(this);
-		break;
-	case SCRIPT_SOUND_BULLET_HIT_GROUND_1:
-	case SCRIPT_SOUND_BULLET_HIT_GROUND_2:
-	case SCRIPT_SOUND_BULLET_HIT_GROUND_3:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_BULLET_HIT_GROUND_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = m_anRandomTable[iSound % 5] % 3 + SFX_BULLET_WALL_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-		m_sQueueSample.m_nPriority = 9;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_BULLET_HIT_GROUND_VOLUME;
 		break;
 	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1:
 	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2:
@@ -175,8 +185,9 @@ cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 
 		Vol = RandomDisplacement(10) + 50;
 		break;
 	default:
-		return true;
+		return LacksScriptGunfireSample(this, sound, iSound, Vol);
 	}
+
 	return false;
 }
 
