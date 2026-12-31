@@ -518,6 +518,23 @@ AddDropsFromSides(const RainOnScreen &rain)
 	}
 }
 
+// Drops that stay on the screen for a while
+static void
+AddDroplets(const RainOnScreen &rain)
+{
+	for (int i = 0; i < rain.numDrops; i++) {
+		CVector pos;
+		pos.x = CGeneral::GetRandomNumberInRange(DROPLETS_LEFT_OFFSET, rain.width - DROPLETS_RIGHT_OFFSET);
+		pos.y = CGeneral::GetRandomNumberInRange(DROPLETS_TOP_OFFSET, rain.height - DROPLETS_TOP_OFFSET);
+		pos.z = 0.0f;
+		int32 turnDroplet = CGeneral::GetRandomNumberInRange(-30, 30);
+		int32 spinDroplet = CGeneral::GetRandomNumberInRange(-10, 10);
+		float sizeDroplet = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, CVector(0.0f, 0.0f, 0.0f), nil, sizeDroplet,
+			*rain.colour, spinDroplet, 360 - rain.angle + turnDroplet, rain.frame, 50);
+	}
+}
+
 void CWeather::AddRain()
 {
 	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
@@ -542,17 +559,7 @@ void CWeather::AddRain()
 	float base_y = 1.0f * cos_angle + 0.0f * sin_angle;
 	AddDropsFromTop({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
 	AddDropsFromSides({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
-	for (int i = 0; i < num_drops; i++) {
-		CVector pos;
-		pos.x = CGeneral::GetRandomNumberInRange(DROPLETS_LEFT_OFFSET, screen_width - DROPLETS_RIGHT_OFFSET);
-		pos.y = CGeneral::GetRandomNumberInRange(DROPLETS_TOP_OFFSET, screen_height - DROPLETS_TOP_OFFSET);
-		pos.z = 0.0f;
-		int32 turnDroplet = CGeneral::GetRandomNumberInRange(-30, 30);
-		int32 spinDroplet = CGeneral::GetRandomNumberInRange(-10, 10);
-		float sizeDroplet = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, CVector(0.0f, 0.0f, 0.0f), nil, sizeDroplet,
-			colour, spinDroplet, 360 - rain_angle + turnDroplet, cur_frame, 50);
-	}
+	AddDroplets({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
 	int num_splash_attempts = (int)(3 * Rain) + 1;
 	int num_splashes = (int)(3 * Rain) + 4;
 	CVector fp = FindMiddleOfSplashes();
