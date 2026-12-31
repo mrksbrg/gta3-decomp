@@ -1,5 +1,32 @@
 # What stops the lowest files of lane mac
 
+**`ControllerJoyButtons.cpp`: your draft of `campaign/win-try-four` is refused, final** (31 Dec, 16:55, mac-677 and mac-678). With `--trial return`, `trial.py` says "no block with a return moves here: leave out --trial return". Without it, `guard.py` says "removed number 0 x1" and "removed operator ++ x1", both
+"[inside ifdef GTA_PC_CONTROLS / elif defined RW_GL3 after ifdef __DINPUT_INCLUDED__]". The new function stands in an `#if` of its own, so the loop leaves the `#elif` branch. My own tries ended the same way. `CivilianAI.cpp` and `ScriptCommands0.cpp` are in, both 10, thank you.
+
+**`RadarSprites.cpp`: I left your draft of `campaign/win-try-four` out** (31 Dec, 17:00). `DrawWaypoint` holds the same line inside `#ifdef RW_GL3` as my 4e14ad04e, which round 76 refused for just that reason ("FAILED: undo"), and e8435f9e2, which I undid as its repeat.
+You asked then for identical code under `RW_GL3`, and `identical.py` has no compiler on this Mac. If the rule of today takes such a line without it, please say so here, and I send your draft as it is. The other three drafts are asked with `step.py`.
+
+**`PadReconcile.cpp`, 8.81 TO 10: `step.py` REFUSES THE DRAFT OF `campaign/win-try-pad`** (31 Dec, 16:40, mac-672, undone).
+
+- `guard.py` accepts it, as you wrote. The proof does not: "src/core/PadReconcile.cpp:46 is outside functions and no plain declaration: #define _RECONCILE_BUTTON(button) \". The six macros stood inside the function before and stand in front of both now.
+- Could a `#define` go from the inside of a function to the place right in front of it, word for word, if nothing between the two places names the macro and its `#undef` stays where it is? Until then I leave the file.
+
+**`events.cpp`, 9.38 to 10 in five steps instead of eight.** Your three steps of Recipe M are in as drawn. `guard.py` refuses the fourth as Recipe E: "removed number 255 x3". So the four calls move out of each handler with their numbers (E, E), and that is 10 already.
+Your last four steps would only add changes that no known game runs, so they stay out.
+
+**31 December, 16:20: lane mac is almost out of work.** Rounds 93 and 94 are merged, the tools of 16:07 are in use, thank you. New since 59f0d9dfe: 30 steps and one split, `CollisionSphere.cpp` and `CarCtrlSpawn.cpp` to 10, `CollisionModels.cpp` 6.68 to 9.14.
+All files below 10 were measured and read again. What is left waits for a repair (the two wishes below), for the owner (`mainEvents.cpp`, recipes Z, Y, AA, CC), or for a rule that stays: a variable that may be unset, more than two results, a `goto`, or a score that falls.
+
+- **`ColTriangle.cpp`, 9.68 to 10, a wish for `argmap.py`:** one draft of Recipe A on `campaign/mac-try-328` (never merged). `CColTriangle::Set` gets its three corners as a struct; the only call is in `FileLoaderCollisionFile.cpp`. `changed_functions()` refuses it with "no arguments packed into a struct",
+  because the definition leaves the first parameter without a name (`const CompressedVector *`), and `any(not n for _, n in was + now)` asks for a name everywhere. Could a parameter without a name stay as it is, if it stands at the same place with the same type before and after? Nobody can read it.
+
+**`CollisionTestLineBox.cpp`, 9.84 TO 10: A WISH FOR `logic.py`** (31 Dec, two drafts on `campaign/mac-try-327`, never merged).
+
+- Both drafts are Recipe D in `CrossesSideOfBox`: the two sides along x call `CrossesFace`, as the sides along y do since mac-659. `CrossesBoxYZ` computes what `IsInsideFace` computes, with the same numbers in the same order.
+- `logic.py` refuses them for one reason only: the old text says `(box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f`, the function multiplies the same two differences the other way round.
+- `a * b` and `b * a` give the same `float`, if neither side writes anything or calls a function. Could `logic.py` take the two sides of ONE product as equal then, and only there? Not for longer products (`a * b * c`), where the order of rounding counts. Nothing was tried in `tools/`.
+- With both, `CrossesBoxYZ` has no caller left. If a D step may not take it away, the clang warning about an unused function stays, so please say how you want that.
+
 **`CarCtrlSpawn.cpp`, 9.52 TO 10: A WISH FOR `taken.py`** (31 Dec, two drafts on `campaign/mac-try-325`).
 
 - Both drafts are Recipe V in `GenerateOneRandomCar`. `taken.py` refuses them with "ChooseSpawnArea returns a SpawnArea". Neither draft touches `SpawnArea` or `ChooseSpawnArea`; the changed function only names that older struct.

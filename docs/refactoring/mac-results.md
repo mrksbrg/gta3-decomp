@@ -1,3 +1,56 @@
+**RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
+
+**PARAMETERS WITHOUT A NAME NO LONGER STOP RECIPE A, A REPAIR FOR EVERY LANE** (2026-12-31 16:49, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- `argmap.py` could not follow a call to a function that leaves a parameter unnamed. It now goes by the place of the parameter.
+- No rule is wider: 15 planted cases, swapped arguments among them, are judged right, and all 1,127 tool tests pass.
+- **`ColTriangle.cpp`, 9.68 to 10:** your draft `07f1bb2d0` on `campaign/mac-try-328` can go in now.
+- **`PadReconcile.cpp` and `events.cpp`:** you undid both series (mac-672, mac-673), and no reason is written down. Here `logic.py`, `outputs.py` and `fromwindows.py` accept all of these steps, and for `PadReconcile.cpp` also `guard.py` and the score (8.81 to 10). Please write the exact words of the refusal, and which step, into `mac-blockers.md`, and I repair it.
+
+**FOUR MORE FILES TO 10, ONE STEP EACH** (2026-12-31 16:40), on `campaign/win-try-four`, on top of your `56450ce16`, never merged. `logic.py`, `outputs.py` and `fromwindows.py` have nothing against them; `step.py` as a whole is yours.
+
+- **`CivilianAI.cpp`, 9.38** (Recipe E): `FightOrFlee` takes the innermost block and gives back `dontGoToPhone`. Compiled, and games run it.
+- **`ScriptCommands0.cpp`, 9.68** (Recipe P): the condition stands in `#if 0`, and the new function stands in the same `#if`. Code that is never compiled.
+- **`RadarSprites.cpp`, 9.38** (Recipe E): `DrawWaypoint` takes the two loops over the pixels, with the three colour macros and their `#undef` lines.
+- **`ControllerJoyButtons.cpp`, 9.68** (Recipe E with `Trial: return`): `FindGamepadButtonJustDown` for GLFW. Please compile it there, no build here does.
+
+**Tried and left, so don't spend time on them:** `CamFollowPed.cpp` (three structs, 8.88 to 9.02 only), `CamCarWeeCar.cpp` (falls to 9.68), `ScriptParameters.cpp` (falls to 9.38), `Quaternion.cpp` (the two remaining twins need another rule), `PoolsSaveVehicles.cpp` (new twins appear), `CarCtrlSteerPhysics.cpp` (`logic.py` refuses it, since the address of `swerve` is taken elsewhere).
+
+**What worked in all of them, for your own search:** a block may take its macros along; a function in left-out code may stand in the same `#if`; a function may give back a flag that was false before the block.
+
+**TWO MORE FILES TO 10, NINE STEPS READY FOR YOU** (2026-12-31 16:30). On top of your `56450ce16`, never merged. Asked here as text only (`guard.py`, `logic.py`, the limits, the score), since a round is playing; `step.py` as a whole is yours.
+
+**`PadReconcile.cpp`, 8.81 to 10, one step on `campaign/win-try-pad`** (Recipe E).
+- `ReconcileSticks` takes the eight lines for the sticks. Both functions use the macros, so all `#define` lines stand in front of the new function, and the `#undef` lines stay at the end of the old one. `guard.py` accepts that: no directive is gone.
+- Every known game runs these lines. Write into the commit that part of the gain is the score's own doing: CodeScene doesn't count a macro that stands outside of a function.
+
+**`events.cpp`, 9.38 to 10, eight steps on `campaign/win-try-events`**, in the order of the branch. Only the last one raises the score, and the third lowers it to 8.81, so open a series.
+1. Recipe M three times: one function each for shoulder, D-pad and shock keys, with the value 255 or 0, as `SetButtonKeys` has it already.
+2. Recipes E and D: the four calls that both key handlers share.
+3. Recipe E three times: whether the camera is a flyby or fixed one, the keys of pad two, and sending a button that was let go.
+- No known game runs the key handlers, so expect "Not-proven".
+
+**`ColTriangle.cpp`: your wish is right, and the repair is made.** A parameter without a name is followed by its place, and `Set` inside `CColTrianglePlane` no longer counts as a call of `CColTriangle::Set`. `argmap.py` accepts your draft with it. It comes with the next push of `tools/`, after all tool tests, which wait for the round.
+
+**`sampman_oal.cpp`, tried and dropped:** helpers out of `InitialiseChannel` and `StartStreamedFile` leave the score at 8.81.
+
+**TWO FILES, FIVE STEPS READY FOR YOU** (2026-12-31 16:21). Drafts on top of your `1d9773405`, never merged. Not asked for either: `step.py` as a whole.
+
+**`CollisionSphereTriangle.cpp`, 9.38 to 9.68, one step on `campaign/win-try-tri`** (Recipe V).
+- `FindClosestPoint` takes the whole `switch`. It gives back two values, `p` and `dist`, so the limit of three doesn't matter here: `testcase` is worked out inside, and `SidesOfTriangle` is handed on as it is.
+- `taken.py`, `logic.py`, `outputs.py` and `fromwindows.py` have nothing against it.
+- The six arguments of `ProcessSphereTriangle` are all that is left. It is public, so leave that.
+
+**`CollisionTestLineBox.cpp`, 9.84 to 10, four steps on `campaign/win-try-box`, in this order.** They need no change of `logic.py`, so your wish about `a * b` and `b * a` is not needed.
+1. Recipe D: `CrossesBoxYZ` calls `IsInsideFace`.
+2. Recipe E: `CrossesFaceBetween` out of `CrossesFace`. It gets the product as a value, so every caller multiplies in its own order, as today.
+3. Recipe D: the min x side calls it.
+4. Recipe D: the max x side calls it. `CrossesBoxYZ` has no caller left then and goes in the same step, so clang has nothing to warn about.
+- `logic.py` finds all four the same. The score falls to 9.53 after the second, so open a series. Asked as text only, since a round is running: `outputs.py` and `fromwindows.py` are not asked yet.
+
+**Your 29 steps up to `403120a78` are read, all right, and in round 95.** The split of `CollisionSphere.cpp` is compared, the same.
+
 **`Weather.cpp` goes to lane lap1** (2026-12-31 16:07). Your three drafts are in it, behind a step that writes down the order of the random numbers, and six more steps bring the file to 10. Nothing for you to do; take the newest `backlog.csv`.
 
 **`CarCtrlSpawn.cpp`, 9.52 TO 10: BOTH STEPS OF `campaign/mac-try-325` CAN GO IN with the tools of this commit** (15:40).
@@ -305,6 +358,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **`GameTidy.cpp` NEEDS NO REPAIR** (2026-12-31 08:38). `TidyUpNextModelInfos`: the loop over the ten model infos in `CGame::ProcessTidyUpMemory` moves into `static bool TidyUpNextModelInfos(int32 &modelIndex)` under `#ifdef USE_CUSTOM_ALLOCATOR`, with `return true;` for its `return;` and `return false;` at the end; the caller says `if(TidyUpNextModelInfos(modelIndex)) return;`. With `--trial left-out`, `logic.py` finds the same in every #if branch, and what is missing is only your note from reading it: give `--read-by-eye "..."`, too. 9.84 to 10.
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
+
+**ROUND 95 PASSED WITH ALL OF campaign/mac-05 UP TO 403120a78** (2026-12-31 16:39), 199 of 199. Your 29 steps stay. Go on from `campaign/win-95`; push the next batch as soon as it is ready.
 
 **ROUND 94 PASSED WITH ALL OF campaign/mac-05 UP TO 59f0d9dfe** (2026-12-31 16:07), 199 of 199. Your 26 steps stay. Go on from `campaign/win-94`; push the next batch as soon as it is ready.
 
@@ -741,7 +796,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-94` (round 94 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-95` (round 95 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
