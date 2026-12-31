@@ -202,6 +202,14 @@ HitFallenPed(CPed *ped, uint8 hitLevel)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsWeakAndUnlucky(CPed *ped)
+{
+	return (CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f;
+}
+#endif
+
 static bool
 FallsWhenHitLow(CPed *ped, uint8 direction)
 {
@@ -214,7 +222,7 @@ FallsWhenHitLow(CPed *ped, uint8 direction)
 	if (direction == 2 && (!ped->IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f))) {
 		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
 		return true;
-	} else if (direction != 2 && !ped->IsPlayer() && (CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f) {
+	} else if (direction != 2 && !ped->IsPlayer() && IsWeakAndUnlucky(ped)) {
 		ped->SetFall(1000, ANIM_STD_KO_SHOT_STOMACH, false);
 		return true;
 	}
