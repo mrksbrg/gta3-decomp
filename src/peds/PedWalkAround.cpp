@@ -432,6 +432,16 @@ TurnAroundAtObject(CPed *ped)
 }
 #endif
 
+static void
+FitToFallenPole(CEntity *obj, CMatrix &objMat, float &dirToSet, CVector &objColCenter)
+{
+	dirToSet = objMat.GetUp().Heading();
+	objMat.SetUnity();
+	objMat.RotateZ(dirToSet);
+	objMat.GetPosition() += obj->GetPosition();
+	objColCenter = obj->GetPosition();
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -478,11 +488,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 
 			// Specific calculations for traffic lights, didn't get a bit.
 			FitBoxToFallenPole(objColMin, objColMax, adjustedColMin, adjustedColMax);
-			dirToSet = objMat.GetUp().Heading();
-			objMat.SetUnity();
-			objMat.RotateZ(dirToSet);
-			objMat.GetPosition() += obj->GetPosition();
-			objColCenter = obj->GetPosition();
+			FitToFallenPole(obj, objMat, dirToSet, objColCenter);
 		} else {
 			objColCenter.x = adjustedColMax.x - 0.25f;
 			objColCenter = obj->GetMatrix() * objColCenter;
