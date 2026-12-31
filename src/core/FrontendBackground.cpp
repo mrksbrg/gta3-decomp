@@ -182,6 +182,22 @@ CMenuManager::DrawFrontEndSaveZone()
 }
 #endif
 
+static void
+DrawPageOfScreen(CMenuManager *menu)
+{
+	switch (menu->m_nCurrScreen) {
+		case MENUPAGE_SKIN_SELECT:
+			menu->DrawPlayerSetupScreen();
+			break;
+		case MENUPAGE_KEYBOARD_CONTROLS:
+			menu->DrawControllerSetupScreen();
+			break;
+		default:
+			menu->Draw();
+			break;
+	}
+}
+
 #ifdef PS2_LIKE_MENU
 static const ValueRow<int32, eFrontendSprites> IconsOfPages[] = {
 	{ MENUPAGE_STATS, FE_ICONSTATS },
@@ -308,22 +324,6 @@ AdvanceFade(CMenuManager *menu)
 }
 
 static void
-DrawPageOfScreen(CMenuManager *menu)
-{
-	switch (menu->m_nCurrScreen) {
-		case MENUPAGE_SKIN_SELECT:
-			menu->DrawPlayerSetupScreen();
-			break;
-		case MENUPAGE_KEYBOARD_CONTROLS:
-			menu->DrawControllerSetupScreen();
-			break;
-		default:
-			menu->Draw();
-			break;
-	}
-}
-
-static void
 SetRenderStatesOfPanel(void)
 {
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
@@ -422,22 +422,6 @@ CMenuManager::DrawFrontEndNormal()
 	}
 }
 #else
-
-static void
-DrawCurrentScreen(CMenuManager *menuManager)
-{
-	switch (menuManager->m_nCurrScreen) {
-		case MENUPAGE_SKIN_SELECT:
-			menuManager->DrawPlayerSetupScreen();
-			break;
-		case MENUPAGE_KEYBOARD_CONTROLS:
-			menuManager->DrawControllerSetupScreen();
-			break;
-		default:
-			menuManager->Draw();
-			break;
-	}
-}
 
 static void
 DrawMouseCursor(CMenuManager *menuManager, CRect &mouse, CRect &shad)
@@ -654,7 +638,7 @@ CMenuManager::DrawFrontEndNormal()
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-	DrawCurrentScreen(this);
+	DrawPageOfScreen(this);
 
 	CFont::DrawFonts();
 
