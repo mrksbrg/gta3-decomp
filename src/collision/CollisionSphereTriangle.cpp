@@ -22,6 +22,26 @@
 #include "Collision.h"
 #include "Frontend.h"
 
+#ifdef VU_COLLISION
+static bool
+TakeVuResult(const CColSphere &sphere, CColPoint &point, float &mindistsq)
+{
+	CVuVector pnt, normal;
+	float dist;
+	if(GetVUresult(pnt, normal, dist) && dist*dist < mindistsq){
+		float depth = sphere.radius - dist;
+		if(depth > point.depth){
+			point.point = pnt;
+			point.normal = normal;
+			point.depth = depth;
+			mindistsq = dist*dist;
+			return true;
+		}
+	}
+	return false;
+}
+#endif
+
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
@@ -37,19 +57,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 
 	SphereToTriangleCollisionCompressed(*(CVuVector*)&sphere, vutri);
 
-	CVuVector pnt, normal;
-	float dist;
-	if(GetVUresult(pnt, normal, dist) && dist*dist < mindistsq){
-		float depth = sphere.radius - dist;
-		if(depth > point.depth){
-			point.point = pnt;
-			point.normal = normal;
-			point.depth = depth;
-			mindistsq = dist*dist;
-			return true;
-		}
-	}
-	return false;
+	return TakeVuResult(sphere, point, mindistsq);
 #else
 	// If sphere and plane don't intersect, no collision
 	float planedist = plane.CalcPoint(sphere.center);
