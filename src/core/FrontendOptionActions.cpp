@@ -564,18 +564,27 @@ CMenuManager::ChooseMap(int option)
 }
 
 bool
-CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+CMenuManager::ChooseGameType(int option)
 {
-	if (ChooseMap(option))
-		return false;
-
 	for (const tGameTypeOption &gameType : aGameTypeOptions)
 		if (gameType.option == option) {
 			m_SelectedGameType = option - MENUACTION_MPMAP_DEATHMATCH1;
 			SaveSettings();
 			ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
-			return false;
+			return true;
 		}
+
+	return false;
+}
+
+bool
+CMenuManager::DoActionOfOption(int option, bool &goBack, bool &assumeIncrease)
+{
+	if (ChooseMap(option))
+		return false;
+
+	if (ChooseGameType(option))
+		return false;
 
 	switch (option) {
 		case MENUACTION_RADIO:
