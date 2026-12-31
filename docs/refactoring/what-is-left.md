@@ -262,6 +262,7 @@ written, to see whether a tool can tell right from wrong; it compares texts, and
 | `FrontendOptionTexts.cpp`: one template for two loops over tables with different kinds of rows | 9.38 to 10 | a template is a new kind of code, as in draft U | the owner, together with U; not recommended for a single file |
 | `FrontendStats.cpp`: `return 0;` inside the macros `STAT_LINE` | part of 8.59 | the macro leaves the function where nobody sees it | the owner; not recommended: writing the macros out first would be a rule of its own |
 | `ExplosionAdd.cpp` | 9.22 to 9.52 | several random numbers in one expression | lane win can compare it on Windows. No wider rule |
+| `FrontendTriggers.h`: the header becomes a `.cpp` file of its own, with a header of prototypes | 9.24 to 10 for the file itself; it also opens six splits that take `Frontend_PS2.cpp` from 9.09 to 10 in a draft | it is over 1000 lines of functions, and Recipe S only cuts pieces off a `.cpp` file | the owner. A check would have to prove three things: `Frontend_PS2.cpp` is the only file that includes it, all names keep their linkage, and everything that is built before `main` is built in the same order. The code is only compiled with `PS2_MENU`, so no game plays it |
 
 ## Older: the files, as of round 66
 
