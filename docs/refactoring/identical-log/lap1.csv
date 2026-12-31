@@ -2857,3 +2857,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,LookForAudioDisc,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,LookForAudioDisc,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,G,LookForAudioDisc,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,cSampleManager::Initialise,src/audio/sampman_miles.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_miles.cpp: ??_C@_0N@FGCGEDCL@ForgetSounds@ is new; cSampleManager::Initialise differs

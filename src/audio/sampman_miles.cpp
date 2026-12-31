@@ -801,25 +801,9 @@ UseMusicOnDisk(char *cdRootPath, const char *rootpath, int32 *streamLength, bool
 }
 #endif
 
-bool8
-cSampleManager::Initialise(void)
+static void
+ForgetSounds(void)
 {
-	TRACE("start");
-	
-	if ( _bSampmanInitialised )
-		return TRUE;
-
-	{
-		ClearSamples(m_aSamples);
-		
-		m_nEffectsVolume     = MAX_VOLUME;
-		m_nMusicVolume       = MAX_VOLUME;
-		m_nEffectsFadeVolume = MAX_VOLUME;
-		m_nMusicFadeVolume   = MAX_VOLUME;
-		
-		m_nMonoMode = 0;
-	}
-
 #ifdef EXTERNAL_3D_SOUND
 	// miles 
 	TRACE("MILES");
@@ -845,6 +829,28 @@ cSampleManager::Initialise(void)
 	{
 		SilenceChannels();
 	}
+}
+
+bool8
+cSampleManager::Initialise(void)
+{
+	TRACE("start");
+	
+	if ( _bSampmanInitialised )
+		return TRUE;
+
+	{
+		ClearSamples(m_aSamples);
+		
+		m_nEffectsVolume     = MAX_VOLUME;
+		m_nMusicVolume       = MAX_VOLUME;
+		m_nEffectsFadeVolume = MAX_VOLUME;
+		m_nMusicFadeVolume   = MAX_VOLUME;
+		
+		m_nMonoMode = 0;
+	}
+
+	ForgetSounds();
 	
 	TRACE("mss");
 	{
