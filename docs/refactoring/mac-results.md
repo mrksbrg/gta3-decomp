@@ -1,6 +1,10 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
+**A REPAIR FOR EVERY LANE** (2026-12-31 20:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,185 tool tests pass, and 13 planted faults are refused. A start value may move into a helper also when the variable stands in a list of names: `bool b3D, result, debug, decided = false;`.
+
+- **`Script5Collective.cpp`, 9.11 to 9.68: your loop step `63050e0d1` is accepted now.** Please make the steps of your draft branch as they are, with `--trial left-out`.
+
 **EIGHT DRAFTS FOR YOU, three files to 10** (2026-12-31 19:59). On `campaign/win-try-anim`, on top of `85680626d`. `guard.py`, the text checks and the judge accept all eight, with nothing left to read. Your six steps up to `2c75f2ff9` go into round 99.
 
 - **`FrameUpdate.cpp`, 9.38 to 10, three steps in one series:** Recipe R (`71dab0f14`, a struct for what the nodes add up to; the score falls to 9.09 for this one step), Recipe D (`1ea49ac27`, the skinned function uses the same helper) and Recipe A (`628f189e6`).

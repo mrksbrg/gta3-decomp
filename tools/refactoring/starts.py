@@ -8,7 +8,8 @@
 logic.py compares what the function does in order, and now the value is set later. That changes nothing if all of
 this holds; without() takes the start value out of both versions of the text then, so that logic.py compares the rest:
 
-  * the value is a literal or a CVector of literals, and the variable is neither static nor volatile, nor an array
+  * the value is a literal or a CVector of literals, and the variable is neither static nor volatile, nor an array; it may be the
+    last one of a list, if the others before it have no value and no star
   * the helper declares it with the same type and value, outside of any condition or loop, before its first use
   * the old function has it nowhere but in the block: it names it as often as the helper, and the new one never does
   * the block is in the same loops as the old declaration, so each turn starts with the value; no goto in the helper, and
@@ -36,7 +37,7 @@ NUMBER = r"-?(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)[uUlLfF]*
 LITERAL = r"(?:%s|true|false|TRUE|FALSE|nil|NULL|nullptr)" % NUMBER
 VECTOR = r"CVector(?:2D)?"
 TRIPLE = r"\(\s*%s(?:\s*,\s*%s){1,2}\s*\)" % (NUMBER, NUMBER)
-DECLARED = re.compile(r"(?P<type>(?:(?:const|unsigned|signed|struct|static|volatile)\s+)*[A-Za-z_][\w:]*(?:\s*\*+\s*|\s+))(?P<name>[A-Za-z_]\w*)\s*"
+DECLARED = re.compile(r"(?P<type>(?:(?:const|unsigned|signed|struct|static|volatile)\s+)*[A-Za-z_][\w:]*(?:\s*\*+\s*|\s+(?P<more>(?:[A-Za-z_]\w*\s*,\s*)*)))(?P<name>[A-Za-z_]\w*)\s*"
                       r"(?P<value>=\s*(?:%s|%s\s*%s)|%s)\s*;" % (LITERAL, VECTOR, TRIPLE, TRIPLE))
 
 Start = collections.namedtuple("Start", "type name value loops line")
@@ -73,7 +74,8 @@ def starts(f):
         if n.kind == "simple":
             m = DECLARED.fullmatch(n.text.strip())
             if m:
-                kind = " ".join(m.group("type").replace("*", " * ").split())
+                kind = m.group("type")[:len(m.group("type")) - len(m.group("more") or "")]  # `bool a, b = false;` declares b as `bool b = false;` does
+                kind = " ".join(kind.replace("*", " * ").split())
                 if not re.search(r"\b(static|volatile|return|goto|delete|case)\b", kind) and (m.group("value")[0] == "=" or re.fullmatch(VECTOR, kind.replace("const ", ""))):
                     found[m.group("name")].append((Start(kind, m.group("name"), "".join(m.group("value").lstrip("=").replace(kind, "").split()), loops, n.first)))
         for p in n.parts:
