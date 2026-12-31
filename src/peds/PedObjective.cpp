@@ -72,14 +72,20 @@ DieInCarInTime(CPed *ped)
 }
 #endif
 
+static void
+FleeFromOwnCar(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	ped->SetFlee(ped->m_pMyVehicle, 6000);
+}
+
 static bool
 LeaveCarOrDieInIt(CPed *ped)
 {
 	switch (ped->m_objective) {
 		case OBJECTIVE_FLEE_CAR:
 			if (CanFleeFromCar(ped)) {
-				ped->RestorePreviousObjective();
-				ped->SetFlee(ped->m_pMyVehicle, 6000);
+				FleeFromOwnCar(ped);
 				break;
 			}
 			// fall through
