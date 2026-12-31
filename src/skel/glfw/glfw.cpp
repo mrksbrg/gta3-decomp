@@ -65,6 +65,8 @@
 
 #include "glfwGameStates.h"
 
+#include "glfwCommandLine.h"
+
 extern RwUInt32 gGameState;
 
 #ifdef _WIN32
@@ -1170,121 +1172,6 @@ RwBool _psSetVideoMode(RwInt32 subSystem, RwInt32 videoMode)
 }
  
  
-/*
- *****************************************************************************
- */
-static void
-EndArgument(RwChar *str, RwInt32 i)
-{
-	if( str[i-1] == '"' )
-	{
-		str[i-1] = '\0';
-	}
-	else
-	{
-		str[i] = '\0';
-	}
-}
-
-static void
-CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
-{
-	RwBool inArg, inString;
-	RwInt32 i;
-
-	inString = FALSE;
-	inArg = FALSE;
-
-	for(i=0; i<=len; i++)
-	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
-
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
-		{
-			if( inArg ) 
-			{
-				inArg = FALSE;
-				
-				numArgs++;
-			}
-		} 
-		else if( !inArg )
-		{
-			inArg = TRUE;
-		}
-	}
-}
-
-static void
-StoreArguments(const RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
-{
-	RwBool inArg, inString;
-	RwInt32 i;
-
-	inArg = FALSE;
-	inString = FALSE;
-
-	for(i=0; i<=len; i++)
-	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
-
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
-		{
-			if( inArg ) 
-			{
-				EndArgument(str, i);
-				
-				inArg = FALSE;
-			}
-		} 
-		else if( !inArg && cmdLine[i] != '"' )
-		{
-			inArg = TRUE; 
-			
-			*aptr++ = &str[i];
-		}
-	}
-}
-
-static RwChar **
-CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
-{
-	RwInt32 numArgs = 0;
-	RwInt32 len;
-	RwChar *res, *str, **aptr;
-
-	len = strlen(cmdLine);
-
-	/* 
-	 * Count the number of arguments...
-	 */
-	CountArguments(cmdLine, len, numArgs);
-
-	/* 
-	 * Allocate memory for result...
-	 */
-	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
-	str = res + sizeof(RwChar *) * numArgs;
-	aptr = (RwChar **)res;
-
-	strcpy(str, cmdLine);
-
-	/*
-	 * Walk through cmdLine again this time setting pointer to each arg...
-	 */
-	StoreArguments(cmdLine, len, str, aptr);
-
-	*argCount = numArgs;
-
-	return (RwChar **)res;
-}
-
 /*
  *****************************************************************************
  */
