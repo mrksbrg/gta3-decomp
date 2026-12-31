@@ -83,6 +83,32 @@ SitInCar(CPed *newPed, CVehicle *car)
 #endif
 }
 
+struct DriverOfCar
+{
+	int16 carModel;
+	int32 preferredModel;
+	int32 pedType;
+};
+
+static const DriverOfCar DriversOfServiceCars[] = {
+	{ MI_FIRETRUCK, 0, PEDTYPE_FIREMAN },
+	{ MI_AMBULAN, 0, PEDTYPE_EMERGENCY },
+	{ MI_FBICAR, COP_FBI, PEDTYPE_COP },
+	{ MI_POLICE, COP_STREET, PEDTYPE_COP },
+	{ MI_ENFORCER, COP_SWAT, PEDTYPE_COP },
+	{ MI_RHINO, COP_ARMY, PEDTYPE_COP },
+	{ MI_BARRACKS, COP_ARMY, PEDTYPE_COP },
+};
+
+static const DriverOfCar*
+FindDriverOfServiceCar(int16 carModel)
+{
+	for (const DriverOfCar &row : DriversOfServiceCars)
+		if (row.carModel == carModel)
+			return &row;
+	return nil;
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -94,34 +120,15 @@ CPopulation::AddPedInCar(CVehicle* car)
 
 	// May be eCopType, model index or non-sense(for medic), AddPed knows that by looking to ped type.
 	int preferredModel;
+	int16 carModel;
 
 	CTheZones::GetZoneInfoForTimeOfDay(&coors, &zoneInfo);
-	switch (car->GetModelIndex()) {
-		case MI_FIRETRUCK:
-			preferredModel = 0;
-			pedType = PEDTYPE_FIREMAN;
-			break;
-		case MI_AMBULAN:
-			preferredModel = 0;
-			pedType = PEDTYPE_EMERGENCY;
-			break;
-		case MI_FBICAR:
-			preferredModel = COP_FBI;
-			pedType = PEDTYPE_COP;
-			break;
-		case MI_POLICE:
-			preferredModel = COP_STREET;
-			pedType = PEDTYPE_COP;
-			break;
-		case MI_ENFORCER:
-			preferredModel = COP_SWAT;
-			pedType = PEDTYPE_COP;
-			break;
-		case MI_RHINO:
-		case MI_BARRACKS:
-			preferredModel = COP_ARMY;
-			pedType = PEDTYPE_COP;
-			break;
+	carModel = car->GetModelIndex();
+	const DriverOfCar *driver = FindDriverOfServiceCar(carModel);
+	if (driver != nil) {
+		preferredModel = driver->preferredModel;
+		pedType = driver->pedType;
+	} else switch (carModel) {
 		case MI_TAXI:
 		case MI_CABBIE:
 		case MI_BORGNINE:
