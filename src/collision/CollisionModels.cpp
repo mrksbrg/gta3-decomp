@@ -325,6 +325,16 @@ FindTrianglesInSphereWithVu(CColModel &modelB, const CVuVector &bsphereAB, int32
 			aTriangleIndicesB[numTrianglesB++] = i-1;
 	}
 }
+
+static void
+FindBoxesInVuSphere(CColModel &modelB, const CVuVector &bsphereAB, int32 *aBoxIndicesB, int &numBoxesB)
+{
+	int i;
+
+	for(i = 0; i < modelB.numBoxes; i++)
+		if(CCollision::TestSphereBox(*(CColSphere*)&bsphereAB, modelB.boxes[i]))
+			aBoxIndicesB[numBoxesB++] = i;
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -398,9 +408,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	for(i = 0; i < modelB.numSpheres; i++)
 		if(TestSphereBox(*(CColSphere*)&aSpheresB[i], modelA.boundingBox))
 			aSphereIndicesB[numSpheresB++] = i;
-	for(i = 0; i < modelB.numBoxes; i++)
-		if(TestSphereBox(*(CColSphere*)&bsphereAB, modelB.boxes[i]))
-			aBoxIndicesB[numBoxesB++] = i;
+	FindBoxesInVuSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphereWithVu(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
 	// No collision
