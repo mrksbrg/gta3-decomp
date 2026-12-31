@@ -482,7 +482,7 @@ def has_another_name(body, name):
     return False
 
 
-def checked_lines(cc, old, new, rel, function, fs, gs):
+def checked_lines(cc, old, new, rel, function, fs, gs, tip=None):
     """The same question as checked() for a step that rests on replayed lines, where the machine code may differ. Each variable
     has to be in one function only, before and after the step: the old one, or a new one that got the whole block with
     its declaration. All that decides whether it is set has to be as it was read."""
@@ -509,7 +509,9 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
             continue
         if function in had and listed(rel, function, v) and [g.name for g in gs].count(function) == 1 and handed(gs, function, v, fresh):
             text = cppscan.blank([g for g in gs if g.name == function][0].text)
-            if still_decided(fs, gs, function, v, fresh) is None or re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+            if re.search(r"(?<!&)&\s*(\w+\s*=[^;]*)?\b%s\b" % re.escape(v), text):
+                return False
+            if still_decided(fs, gs, function, v, fresh) is None and not (as_it_was_read(rel, function, v, [(fs, function)]) and same_program(old, new, rel, tip)):
                 return False
             continue
         now = [g for g in now if inside(g) and not only_others(g, v)]
@@ -521,6 +523,21 @@ def checked_lines(cc, old, new, rel, function, fs, gs):
         if not as_it_was_read(rel, before, v, [(fs, before), (gs, now[0].name)]):
             return False
     return True
+
+
+def same_program(old, new, rel, tip=None):
+    """Does logic.py find that the file does the same before and after the step, with the fields of new structs as variables of their own? Then
+    every place that reads a variable is reached on the same ways, behind the same places that set it. So what a person has read of the old
+    text holds for the new one, although other names stand in the conditions."""
+    import logic
+    texts = [identical.read(root, rel) for root in (old, new)]
+    if None in texts:
+        return False
+    a, b = [t.replace("\r\n", "\n") for t in texts]
+    try:
+        return a != b and not logic.check([rel], tip=tip, texts_of={rel: (a, b)}, structs=True)
+    except (ValueError, IndexError, KeyError, StopIteration):
+        return False
 
 
 def by_value(text, name, takers):

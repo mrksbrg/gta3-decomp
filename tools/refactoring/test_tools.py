@@ -6499,8 +6499,12 @@ class OnlySeemedUnset(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "needs the compiler of the game's build")
     def test_another_value(self):
         hole = self.TWO.replace("\tif(!c)\n\t\tw = 320;\n", "")
-        for new in (self.ONE.replace("320", "50"), self.ONE.replace("int w;", "int w = 0;")):
-            self.assertTrue(self.go(self.TWO, new)[0], new)
+        self.assertTrue(self.go(self.TWO, self.ONE.replace("320", "50"))[0])
+        zero = self.ONE.replace("int w;", "int w = 0;")
+        self.assertEqual(self.go(self.TWO, zero)[0], [])  # both branches set it, so nothing reads the 0
+        for a, b in (("\t\tw = 320;", "\t\tn = 320;"), ("\tif(c)\n", "\tUse(w);\n\tif(c)\n"), ("\t\tw = *c;", "\t\tif(n)\n\t\t\tw = *c;"), ("\t\tw = *c;", "\t\tw += *c;")):  # something does
+            self.assertEqual(zero.count(a), 1, a)
+            self.assertTrue(self.go(self.TWO, zero.replace(a, b))[0], b)
         self.assertTrue(self.go(hole, hole.replace("int w;", "int w = 0;"))[0])
         self.assertTrue(self.go(hole, self.ONE)[0])
         self.assertTrue(self.go(hole, hole.replace("if(c)", "if(c != 0)"))[0])  # still warns
@@ -7246,6 +7250,78 @@ CAutomobile::PreRender(void)
                           ("a parameter that changes", step(body=lambda t: t.replace("Flash();", "n++;")))):
             self.assertFalse(self.lines(new, old=old, then=old, function="ShowSiren"), what)
 
+    PLACES = """bool
+CPed::PutOut(void)
+{
+	CVehicle *veh;
+	CVector posNear;
+	CVector posClose;
+	bool near = false;
+	bool close = false;
+	int32 leastNear = 999;
+	int32 leastClose = 999;
+	for(int32 i = 0; i < 15; i++){
+		CVector pos = FindPlace(i);
+		if(IsFree(pos)){
+			float change = GetChange(pos);
+			veh = FindVehicleAt(pos);
+			if(veh){
+				if(change < leastNear){
+					posNear = pos;
+					near = true;
+					leastNear = change;
+				}
+			}else if(change < leastClose){
+				leastClose = change;
+				posClose = pos;
+				close = true;
+			}
+		}
+	}
+	if(!close && !near)
+		return false;
+	if(close)
+		SetPosition(posClose);
+	else
+		PutBeside(veh->GetSize(), posNear);
+	return true;
+}
+"""
+
+    def places(self):
+        """The same with the six values in a struct, and the block in a helper that gets `veh` by value"""
+        names = ("posNear", "posClose", "near", "close", "leastNear", "leastClose")
+        old = self.PLACES
+        within = lambda t: re.sub(r"(?<![\w.])(%s)\b" % "|".join(names), r"places.\1", t)  # noqa: E731
+        i, j = old.index("\t\t\tif(veh){"), old.index("\t\t}\n\t}\n\tif(!close")
+        block, start = old[i:j], old.index("\tCVector posNear")
+        helper = "static void\nKeepNearest(const CVector &pos, float change, CVehicle *veh, PlacesFound &places)\n{\n%s}\n\n" % within(block).replace("\n\t\t", "\n")[2:]
+        struct = "struct PlacesFound\n{\n\tCVector posNear;\n\tCVector posClose;\n\tbool near;\n\tbool close;\n\tint32 leastNear;\n\tint32 leastClose;\n};\n\n"
+        return struct + helper + old[:start] + "\tPlacesFound places = { CVector(), CVector(), false, false, 999, 999 };\n" + \
+            old[old.index("\tfor("):i] + "\t\t\tKeepNearest(pos, change, veh, places);\n" + within(old[j:])
+
+    def test_the_same_program_as_the_one_that_was_read(self):
+        """The conditions have other names now, so skeleton() differs. logic.py says that the program is the same."""
+        import unset
+        new = self.places()
+
+        def go(new, then=None, listed=("veh",)):
+            import logic
+            with mock.patch.object(unset.identical, "read", lambda root, rel: {"old": self.PLACES, "new": new}[root]), mock.patch.object(logic, "harmless", lambda names, *a: logic.Harmless(names)), \
+                    mock.patch.object(logic, "keeps_no_index", lambda tip: True), mock.patch.object(logic, "forget", lambda: None), \
+                    mock.patch.object(logic, "bodies", lambda *a, **k: []):
+                return self.lines(new, listed, then or self.PLACES, self.PLACES, "CPed::PutOut", ("veh",), "CPed::PutOut")
+        self.assertTrue(go(new))
+        self.assertFalse(go(new, listed=()), "nobody has read it")
+        self.assertFalse(go(new, then=self.PLACES.replace("\t\t\tveh = Find", "\t\t\tif(change < 1.0f)\n\t\t\t\tveh = Find")), "another version was read")
+        for what, a, b in (("asked in another case", "if(places.close)", "if(!places.near)"), ("true from the start", "CVector(), false, false", "CVector(), true, false"),
+                           ("not set there", "\t\t\tveh = FindVehicleAt(pos);\n", "\t\t\tif(change < 1.0f) veh = FindVehicleAt(pos);\n"),
+                           ("used before it is set", "\t\t\tveh = FindVehicleAt(pos);\n\t\t\tKeepNearest(pos, change, veh, places);\n", "\t\t\tKeepNearest(pos, change, veh, places);\n\t\t\tveh = FindVehicleAt(pos);\n"),
+                           ("the other condition in the helper", "if(veh){", "if(!veh){"), ("no way out", "if(!places.close && !places.near)", "if(!places.close && places.near)"),
+                           ("two values change places", "false, false, 999", "false, true, 999")):
+            self.assertEqual(new.count(a), 1, a)
+            self.assertFalse(go(new.replace(a, b)), what)
+
     HEIGHTS = """void
 CScript::Locate(int32 command)
 {
@@ -7362,6 +7438,7 @@ CPed::Strike(CVector &node)
 
     def test_a_helper_gets_it(self):
         """`nearPed` of CPed::FightStrike: read only inside `if(pedFound)`, which is set only after it."""
+        import logic
         import unset
         block = self.FIGHT[self.FIGHT.index("\t\tnearPed->React"):self.FIGHT.index("\t}\n\treturn pedFound")]
         def step(helper=lambda t: t, call="HitIt(this, node, nearPed);", old=self.FIGHT, moved=block, name="nearPed"):  # noqa: E306
@@ -7373,7 +7450,9 @@ CPed::Strike(CVector &node)
             texts = {"old": old, "new": new}
             with mock.patch.object(unset, "list_of_checked", lambda: rows), mock.patch.object(unset, "warned", lambda cc, root, f: {"CPed::Strike": ["nearPed"]}), \
                     mock.patch.object(unset.guard, "git", lambda *a: self.FIGHT), mock.patch.object(unset.splits, "root", lambda f: f), \
-                    mock.patch.object(unset.identical, "read", lambda root, f: texts[root]):
+                    mock.patch.object(unset.identical, "read", lambda root, f: texts[root]), mock.patch.object(logic, "harmless", lambda names, *a: logic.Harmless(names)), \
+                    mock.patch.object(logic, "keeps_no_index", lambda tip: True), mock.patch.object(logic, "forget", lambda: None), mock.patch.object(logic, "bodies", lambda *a, **k: []), \
+                    mock.patch.object(logic.ownrefs, "private", lambda *a: frozenset()):
                 a = [None, "old", "new", "a.cpp", "CPed::Strike", unset.cppscan.functions(old), unset.cppscan.functions(new)]
                 return unset.checked_lines(*a), unset.checked(*a), not unset.handed_over(mock.Mock(compiles=lambda rel: True), "old", "new", "a.cpp")
         self.assertEqual(go(step()), (True, True, True))
