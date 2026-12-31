@@ -842,6 +842,26 @@ class Settings(unittest.TestCase):
         moved = go("a", after=lambda t: t.replace("#ifndef OTHER\n" + first, first + "#ifndef OTHER\n"))
         self.assertIn("outside the changed functions", moved[1])  # First() is compiled with OTHER on now
 
+    def test_a_file_for_one_graphics_library(self):
+        head = "defined RW_D3D9 || defined RWLIBS || defined __MWERKS__"
+        text = "#if " + head + "\nvoid f()\n{\n#ifdef MENU\n\ta();\n#else\n\tb();\n#endif\n}\n#endif\n"
+        both = [head, "defined(MENU)"]
+
+        def fixed(t=text, conditions=both, config=self.CONFIG, on=("RW_D3D9",)):
+            return settings.always([text, t], conditions, config, set(on))
+        self.assertEqual({head}, fixed())
+        # planted: a second half, a switch of config.h, none of them on, another kind of condition, set in the file
+        self.assertEqual(set(), fixed(text[:-7] + "#else\n#endif\n"))
+        self.assertEqual(set(), fixed(text[:-7] + "#elif defined X\n#endif\n"))
+        self.assertEqual(set(), fixed(config=self.CONFIG + "\n#define RW_D3D9\n"))
+        self.assertEqual(set(), fixed(config=self.CONFIG + "\n//#define RW_D3D9\n"))
+        self.assertEqual(set(), fixed(on=()))
+        self.assertEqual(set(), fixed(on=("MENU",)))
+        for other in (head.replace("||", "&&"), "!" + head, "(" + head + ")", head + " || X > 1"):
+            self.assertEqual(set(), fixed(text.replace(head, other), [other, "defined(MENU)"]))
+        for line in ("#define RW_D3D9\n", "#undef RW_D3D9\n", "#undef RWLIBS\n"):
+            self.assertEqual(set(), fixed(line + text))
+
     def test_too_many(self):
         conditions = ["defined(S%d)" % i for i in range(7)]
         with self.assertRaises(settings.identical.Refused):
@@ -5462,6 +5482,17 @@ class Reach(unittest.TestCase):
         self.assertEqual(go(new), [])
         self.assertIn("still called with 5", " ".join(go(new.replace("C::Mark({ 1, 2, 3, 4, 5 })", "C::Mark(1, 2, 3, 4, 5)"))))
         self.assertIn("still called with 2", " ".join(go(new.replace("Mark(this)", "Mark(this, 1)"))))
+
+    def test_a_default_in_the_definition(self):
+        """SelectClosestNodeForSeek(..., int runCount = 3): the type stands in the line above, and calls may leave the last value out"""
+        old = "static void\nPick(int a, int b, int c, int d, int e, int runs = 3)\n{\n\tone(a, runs);\n}\n\nvoid\nC::Go(void)\n{\n\tPick(1, 2, 3, 4, 5);\n\tPick(1, 2, 3, 4, 5, 2);\n}\n"
+        new = "struct S { int a, b, c, d; };\n" + old.replace("int a, int b, int c, int d, int e", "const S &s, int e").replace("one(a", "one(s.a").replace("1, 2, 3, 4,", "{ 1, 2, 3, 4 },")
+        go = lambda t: " ".join(reach.limits([], texts={"a.cpp": (old, t)}))  # noqa: E731
+        self.assertEqual(go(new), "")
+        self.assertIn("still called with 2", go(new.replace("int runs = 3", "int runs")))
+        self.assertIn("still called with 1", go(new.replace("Pick({ 1, 2, 3, 4 }, 5);", "Pick({ 1, 2, 3, 4 });")))
+        self.assertIn("still called with 5", go(new.replace("Pick({ 1, 2, 3, 4 }, 5);", "Pick(1, 2, 3, 4, 5);")))
+        self.assertIn("still called with 4", go(new.replace("Pick({ 1, 2, 3, 4 }, 5, 2);", "Pick({ 1, 2, 3, 4 }, 5, 2, 3);")))
 
     def test_a_static_function_of_another_file(self):
         """IsOutsideArea stands in CarCtrlWeave.cpp, CarCtrlPeds.cpp and CarCtrlTraffic.cpp"""

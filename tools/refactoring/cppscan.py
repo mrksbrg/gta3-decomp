@@ -75,9 +75,22 @@ def alternatives(lines, endif):
 
 def functions(text):
     """The function definitions in a file, by re3's layout: the closing brace of a
-    function is in column 0. Lines are 1-based, start is the line of the header."""
-    lines = blank(text).split("\n")
-    raw = text.split("\n")
+    function is in column 0. Lines are 1-based, start is the line of the header.
+    Functions with a body of several lines inside a class or a namespace count as well, as CGeneral::LimitAngle: there the
+    closing brace is one tab further in for each of them. Their text is that of the file, tabs included."""
+    lines, raw = blank(text).split("\n"), text.split("\n")
+    inner = [l for l in lines if l.strip() and not l.startswith("#")]
+    if inner and all(l.startswith("\t") for l in inner):  # the text of such a function by itself
+        tabs = min(len(l) - len(l.lstrip("\t")) for l in inner)
+        return functions_in([l if l.startswith("#") else l[tabs:] for l in lines], raw)
+    return functions_in(lines, raw)
+
+
+SCOPE = re.compile(r"(?:template\s*<[^<>{}()]*>\s*)?(?:(?:inline\s+)?namespace\b\s*(\w*)|(?:class|struct)\s+(?:alignas\s*\([^()]*\)\s*)?(\w+)(?:\s+final)?(?:\s*:(?!:)[^{}();]*)?|extern\s+\"[^\"]*\")\s*\{?\s*$")
+ACCESS = re.compile(r"(?:public|private|protected)\s*:$")
+
+
+def functions_in(lines, raw):
     out = []
     i = 0
     while i < len(lines):
@@ -93,7 +106,7 @@ def functions(text):
                 if first == i and prev.startswith("#endif"):
                     first = alternatives(lines, first - 1)
                     break
-                if not prev or prev[0] in "#}" or prev.endswith((";", "}")):
+                if not prev or prev[0] in "#}" or prev.endswith((";", "}")) or ACCESS.match(prev):
                     break
                 first -= 1
         header = " ".join(l.strip() for l in lines[first:i + 1] if not l.startswith("#"))
@@ -107,8 +120,20 @@ def functions(text):
                 and re.split(r"\s*::\s*", m.group(1))[-1] not in NOT_FUNCTIONS and "=" not in header[:m.start()]:
             name = re.sub(r"\s+", "", m.group(1))
             out.append(Function(name, first + 1, end + 1, "\n".join(raw[first:end + 1])))
+        else:
+            out += inside(header, lines, raw, i + 1, end)
         i = end + 1
     return out
+
+
+def inside(header, lines, raw, first, end):
+    """The functions between the braces of a class, a struct or a namespace that `header` begins: lines first..end - 1"""
+    m = SCOPE.match(header.strip())
+    if not m or not all(l.startswith(("\t", "#")) or not l.strip() or ACCESS.match(l.strip()) for l in lines[first:end]):
+        return []  # another layout
+    found = functions_in([l if l.startswith("#") else l[1:] if l.startswith("\t") else l.lstrip() for l in lines[first:end]], raw[first:end])
+    name = m.group(1) or m.group(2)
+    return [f._replace(name="%s::%s" % (name, f.name) if name else f.name, start=f.start + first, end=f.end + first) for f in found]
 
 
 def plainly(condition):

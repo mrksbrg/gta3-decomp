@@ -103,6 +103,8 @@ def rows(results):
     now = {}  # where split-off functions are; the last split of a function wins
     recorded = splits.load()
     for new in recorded:
+        if not splits.text_of(new):
+            continue  # split off on the branch of another lane, and not in this copy yet
         splits.trace(new)
         top = splits.root(new, rows=recorded)
         for name in splits.names(splits.text_of(new)) - splits.names(splits.text_of(top)):
