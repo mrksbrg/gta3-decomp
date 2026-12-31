@@ -592,4 +592,4 @@ mac-590,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:54,
 mac-591,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:55,3bd9f50c8b,9.53,1,2026-12-31 05:55,5656a37732,9.53,undone
 mac-592,src/core/CamCarHeight.cpp,smell Bumpy Road Ahead,2026-12-31 06:01,aa2f0773f9,9.24,2,2026-12-31 06:03,96d789f787,9.68,kept
 mac-593,src/control/Script5Area.cpp,smell Complex Method,2026-12-31 06:04,13fe4ec8f3,9.68,1,2026-12-31 06:04,267e992293,10.0,kept
-mac-594,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-31 06:06,f43fa3b17d,9.39,,,,,open
+mac-594,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-31 06:06,f43fa3b17d,9.39,5,2026-12-31 06:09,270b8f133a,10.0,kept
