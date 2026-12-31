@@ -1008,6 +1008,44 @@ FindNameOfAudioHardware(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&r
 }
 
 static void
+FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYToCheck, bool &foundTheHoveringItem)
+{
+	if (!foundTheHoveringItem) {
+#ifdef SCROLLABLE_PAGES
+		for (int rowToCheck = page.firstOption + (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.firstOption].m_Action == MENUACTION_LABEL); rowToCheck < page.firstOption + MAX_VISIBLE_OPTION && rowToCheck < NUM_MENUROWS; ++rowToCheck) {
+#else
+		for (int rowToCheck = aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL; rowToCheck < NUM_MENUROWS; ++rowToCheck) {
+#endif
+			if(aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_NOTHING)
+				break;
+				
+			// Hide back button
+#ifdef PS2_LIKE_MENU
+			if ((rowToCheck == NUM_MENUROWS - 1 || aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck+1].m_EntryName[0] == '\0') &&
+				strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_EntryName, "FEDS_TB") == 0)
+				break;
+#endif
+
+			int extraOffset = 0;
+			if (aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_RADIO)
+				extraOffset = MENURADIO_ICON_SCALE;
+
+			// There were many unused codes in here to calculate how much space will texts gonna take.
+
+			// FIX: nextYToCheck already starts with Y - 2, let's sync it with green bar bounds.
+			if (menuManager->IsMouseOnRow(nextYToCheck, page.usableLineHeight)) {
+
+				HoverOverOption(menuManager, rowToCheck);
+				foundTheHoveringItem = true;
+				break;
+			}
+			menuManager->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			nextYToCheck += extraOffset + page.lineHeight;
+		}
+	}
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1137,39 +1175,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 	float bitAboveNextItemY = nextItemY - 2.0f;
 	int nextYToCheck = bitAboveNextItemY;
 	
-	if (!foundTheHoveringItem) {
-#ifdef SCROLLABLE_PAGES
-		for (int rowToCheck = page.firstOption + (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.firstOption].m_Action == MENUACTION_LABEL); rowToCheck < page.firstOption + MAX_VISIBLE_OPTION && rowToCheck < NUM_MENUROWS; ++rowToCheck) {
-#else
-		for (int rowToCheck = aScreens[menuManager->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL; rowToCheck < NUM_MENUROWS; ++rowToCheck) {
-#endif
-			if(aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_NOTHING)
-				break;
-				
-			// Hide back button
-#ifdef PS2_LIKE_MENU
-			if ((rowToCheck == NUM_MENUROWS - 1 || aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck+1].m_EntryName[0] == '\0') &&
-				strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_EntryName, "FEDS_TB") == 0)
-				break;
-#endif
-
-			int extraOffset = 0;
-			if (aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_RADIO)
-				extraOffset = MENURADIO_ICON_SCALE;
-
-			// There were many unused codes in here to calculate how much space will texts gonna take.
-
-			// FIX: nextYToCheck already starts with Y - 2, let's sync it with green bar bounds.
-			if (menuManager->IsMouseOnRow(nextYToCheck, page.usableLineHeight)) {
-
-				HoverOverOption(menuManager, rowToCheck);
-				foundTheHoveringItem = true;
-				break;
-			}
-			menuManager->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			nextYToCheck += extraOffset + page.lineHeight;
-		}
-	}
+	FindRowUnderMouse(menuManager, page, nextYToCheck, foundTheHoveringItem);
 
 	// Green bar behind selected option
 #ifdef PS2_SAVE_DIALOG
