@@ -6,6 +6,14 @@
 The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5CollectiveLocate.cpp` can go in with these tools.
 
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**YES TO THE GAMEPADS IN `glfw.cpp`** (2026-12-31 22:19). `splits.py` now sees a function on one line, as `static void _psInitializeVibration() {}`, when it looks for the one that stands in both halves of an `#if`. It was a gap, not a wider rule: such a function still loses `static` in both halves, and the header has ONE line for it, under the outer condition only. Tried with your `glfw.cpp`: `_psInitializeVibration` passes this part of the check. I did not draw the whole split, so `step.py` still has to say yes. 14 planted faults, all refused; 1,200 tool tests pass. Take the tools from the commit that brought this note.
+
+**FIVE DRAFTS: `sampman_oal.cpp`, 8.81 TO 9.68**, on `campaign/win-try-mp3-oal`, on top of `campaign/win-101`, in the shape of `sampman_milesStreams.cpp`. All in `StartStreamedFile`; the checks accept all five and the file compiles here.
+
+- E `c97a545aa` and E `f3c4c5f0a`, both with `--trial return`; E `9d59b0934`; G `ad9c87781`; E `2376f6e2d`.
+- To read by eye: the third and the fifth, as their helpers return at several places. No game plays MP3s of its own, so all five go on the list of steps that nothing proves.
+- Only the last one raises the score, so keep them in one series.
+
 **ELEVEN MORE DRAFTS: `SampleManagerStart.cpp`, 7.86 TO 9.03** (2026-12-31 22:09), on `campaign/win-try-mp3`, on top of `campaign/win-101`. The checks accept all eleven, and the file compiles here.
 
 - `_ResolveLink`: E `c2851a4d6` and E `ba8b8ea6d`, both with `--trial left-out`: the half for Windows and the other half, each in an `#ifdef` of its own.
