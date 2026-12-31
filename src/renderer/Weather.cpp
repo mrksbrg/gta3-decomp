@@ -389,17 +389,25 @@ void CWeather::ReleaseWeather()
 	ForcedWeatherType = -1;
 }
 
-void CWeather::AddRain()
+static bool
+KeepsRoofRainOut(void)
 {
-	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
-		return;
 	if (TheCamera.GetLookingLRBFirstPerson()) {
 		CVehicle* pVehicle = FindPlayerVehicle();
 		if (pVehicle && pVehicle->CarHasRoof()) {
 			CParticle::RemovePSystem(PARTICLE_RAINDROP_2D);
-			return;
+			return true;
 		}
 	}
+	return false;
+}
+
+void CWeather::AddRain()
+{
+	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
+		return;
+	if (KeepsRoofRainOut())
+		return;
 	if (Rain <= 0.1f)
 		return;
 	static RwRGBA colour;
