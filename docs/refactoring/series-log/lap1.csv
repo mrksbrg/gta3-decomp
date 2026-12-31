@@ -372,4 +372,4 @@ lap1-366,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:07,9
 lap1-367,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:09,78635d07d1,5.97,4,2026-12-31 05:23,e2395ed471,6.36,kept,
 lap1-368,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 05:23,adfb6d6cdd,7.68,0,2026-12-31 05:24,ab1e0778dd,7.68,undone,
 lap1-369,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:25,e561649fc1,6.36,1,2026-12-31 05:27,4660187715,6.4,kept,
-lap1-370,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 05:27,f2ac1b78e9,5.73,,,,,open,6.5
+lap1-370,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 05:27,f2ac1b78e9,5.73,30,2026-12-31 05:59,548ef7fd1b,7.11,kept,6.5
