@@ -501,6 +501,20 @@ struct VolumesNearLine
 };
 
 static void
+CollideLineWithBoxes(CColModel &modelB, const VolumesNearLine &near)
+{
+	int j;
+
+	for(j = 0; j < near.numBoxesB; j++)
+		if(CCollision::ProcessLineBox(*(CColLine*)near.lineA, modelB.boxes[near.aBoxIndicesB[j]],
+				near.linepoints[near.i], near.linedists[near.i])){
+			near.linepoints[near.i].Set(0, 0,
+				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
+			near.aCollided[near.i] = true;
+		}
+}
+
+static void
 CollideLineWithSpheresAndBoxes(CColModel &modelB, const VolumesNearLine &near)
 {
 	int j;
@@ -516,13 +530,7 @@ CollideLineWithSpheresAndBoxes(CColModel &modelB, const VolumesNearLine &near)
 #endif
 			near.aCollided[near.i] = true;
 		}
-	for(j = 0; j < near.numBoxesB; j++)
-		if(CCollision::ProcessLineBox(*(CColLine*)near.lineA, modelB.boxes[near.aBoxIndicesB[j]],
-				near.linepoints[near.i], near.linedists[near.i])){
-			near.linepoints[near.i].Set(0, 0,
-				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
-			near.aCollided[near.i] = true;
-		}
+	CollideLineWithBoxes(modelB, near);
 }
 #endif
 
