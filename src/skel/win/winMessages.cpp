@@ -475,11 +475,31 @@ HandleMovieMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	return DefWindowProc(window, message, wParam, lParam);
 }
 
+static LRESULT CALLBACK
+HandleSizeMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	static BOOL noMemory = FALSE;
+
+	switch( message )
+	{
+		case WM_SIZE:
+		{
+			ResizeCamera(lParam, noMemory, window);
+
+			return 0L;
+		}
+
+		default:
+			return HandleMovieMessage(window, message, wParam, lParam);
+	}
+
+	return DefWindowProc(window, message, wParam, lParam);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	POINTS points;
-	static BOOL noMemory = FALSE;
 
 	
 	switch( message )
@@ -497,13 +517,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			break; // is this correct ?
 		}
 		
-		case WM_SIZE:
-		{
-			ResizeCamera(lParam, noMemory, window);
-
-			return 0L;
-		}
-
 		case WM_MOUSEMOVE:
 		{
 			points = MAKEPOINTS(lParam);
@@ -533,7 +546,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		}
 		
 		default:
-			return HandleMovieMessage(window, message, wParam, lParam);
+			return HandleSizeMessage(window, message, wParam, lParam);
 	}
 
 	/*
