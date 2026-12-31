@@ -1652,6 +1652,31 @@ MapOtherKeys(void)
 }
 
 static void
+StoreKeySymbol(int i, const KeySym *keymap, int keysyms_per_keycode)
+{
+	int  j, lastKeysym;
+
+	lastKeysym = keysyms_per_keycode - 1;
+	while ((lastKeysym >= 0) && (keymap[lastKeysym] == NoSymbol))
+		lastKeysym--;
+
+	for (j = 0; j <= lastKeysym; j++) {
+		KeySym ks = keymap[j];
+
+		if (ks == NoSymbol)
+			continue;
+
+		if (ks < 256) {
+			keyCodeToKeymapIndex[i] = ks;
+			break;
+		} else if (ks >= 0xff00 && ks < 0xffff) {
+			keyCodeToKeymapIndex[i] = ks - KEY_MAP_OFFSET;
+			break;
+		}
+	}
+}
+
+static void
 initkeymap(void)
 {
 	Display *display = glfwGetX11Display();
@@ -1699,26 +1724,7 @@ initkeymap(void)
 	origkeymap = XGetKeyboardMapping(display, min_keycode, (max_keycode - min_keycode + 1), &keysyms_per_keycode);
 	keymap = origkeymap;
 	for (int i = min_keycode; i <= max_keycode; i++) {
-		int  j, lastKeysym;
-
-		lastKeysym = keysyms_per_keycode - 1;
-		while ((lastKeysym >= 0) && (keymap[lastKeysym] == NoSymbol))
-			lastKeysym--;
-
-		for (j = 0; j <= lastKeysym; j++) {
-			KeySym ks = keymap[j];
-
-			if (ks == NoSymbol)
-				continue;
-
-			if (ks < 256) {
-				keyCodeToKeymapIndex[i] = ks;
-				break;
-			} else if (ks >= 0xff00 && ks < 0xffff) {
-				keyCodeToKeymapIndex[i] = ks - KEY_MAP_OFFSET;
-				break;
-			}
-		}
+		StoreKeySymbol(i, keymap, keysyms_per_keycode);
 		keymap += keysyms_per_keycode;
 	}
 	XFree(origkeymap);
