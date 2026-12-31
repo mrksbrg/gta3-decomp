@@ -4,6 +4,14 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **LANE WIN CHANGES THE CALLS OF `CExplosion::AddExplosion` IN TEN OF YOUR FILES** (2026-12-31 05:01): `control/Pickup.cpp` (`CPickup::ExplodeMine`), `control/Script3.cpp`, `vehicles/BoatExplosion.cpp`, `CarDamage.cpp`, `CarTankControl.cpp`, `Heli.cpp`, `HeliUpdate.cpp`, `Plane.cpp`, `weapons/ProjectileInfo.cpp`, `weapons/Weapon.cpp`, and the function itself in `weapons/ExplosionAdd.cpp` and `Explosion.h`. The first two arguments get a pair of braces, `AddExplosion({ this, culprit }, ...)`, nothing else changes. Please leave these calls and `ExplosionAdd.cpp` as they are until the step is in a passed round. If you have changed one already, push it: your version is taken and gets the braces.
 
+**THREE MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 05:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`. Repairs; what a step may do stays the same.
+
+- **Recipes R and V behind an `#else`** (`taken.py`): `CornerOfWay way = { ... };` may stand right behind an `#if`, `#else` or `#endif` line, if a statement has ended in each branch in front of it. For `PedWalkAround.cpp`, `SetDirectionToWalkAroundObject`.
+- **Recipe A with values of one type beside each other** (`argmap.py`) needs no reading by eye any more, if the function reads each of them. For `PedAI.cpp`, `SelectClosestNodeForSeek`.
+- **Call order with a macro of the same name in another file** (`callorder.py`): in a `.cpp` file only the macros count that this file or a header it includes defines. If the name is used above its `#define` or after an `#undef`, or an `#include` names no file, all macros of that name count, as before; in a header they always do. For `FrontendController.cpp`, `PrintController`, whose `X` was taken for the `X` of the debug menu.
+- `veh` in `PedAfterExit.cpp`, `PositionPedOutOfCollision`, is in `checked-variables.csv`: it is always set where it is read.
+- Five checks for recipes that are only drafts (Y, Z, AA, BB, and a static variable in Recipe X) came along. **They are off, for every lane.**
+
 **THE CHECKS READ ELEVEN MORE FORMS OF CODE, AND ONE OF THEM IS SIX TIMES FASTER, FOR EVERY LANE** (2026-12-31 05:00, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
 
 - **Recipe V: quoted texts among the values between the braces** (`taken.py`), for fields of type `const char *`. The function may not compare or cast them. For `FrontendController.cpp` (7.68), the button texts of `PrintController`.
