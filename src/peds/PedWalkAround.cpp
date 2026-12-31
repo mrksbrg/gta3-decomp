@@ -537,7 +537,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	} else {
 		if (PI - objTopRightHeading >= Abs(angleDiffBtwObjCenterAndForward)) {
 			if (angleDiffBtwObjCenterAndForward <= 0.0f) {
-				if (!goingToEnterCar || !goingToEnterCarAndItsVan || !IsBackDoor(m_vehDoor)) {
+				if (!IsGoingToBackOfVan(this, goingToEnterCar, goingToEnterCarAndItsVan)) {
 					if (goingToEnterCar) {
 						if (m_vehDoor == CAR_DOOR_RF || (m_vehDoor == CAR_DOOR_RR && !goingToEnterCarAndItsVan))
 							return;
