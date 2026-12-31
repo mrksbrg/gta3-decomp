@@ -149,6 +149,14 @@ StoreGamepadButtons(CControllerConfigManager *self)
 		self->m_aButtonStates[MapIdToButtonId(i)-1] = self->m_NewState.mappedButtons[i];
 	}
 }
+
+static void
+StoreJoystickButtons(CControllerConfigManager *self)
+{
+	for (int32 i = 0; i < Min(self->m_NewState.numButtons, MAX_BUTTONS); i++) {
+		self->m_aButtonStates[i] = self->m_NewState.buttons[i];
+	}
+}
 #endif
 
 void CControllerConfigManager::UpdateJoyButtonState(int32 padnumber)
@@ -167,9 +175,7 @@ void CControllerConfigManager::UpdateJoyButtonState(int32 padnumber)
 	if (m_NewState.isGamepad) {
 		StoreGamepadButtons(this);
 	} else {
-		for (int32 i = 0; i < Min(m_NewState.numButtons, MAX_BUTTONS); i++) {
-			m_aButtonStates[i] = m_NewState.buttons[i];
-		}
+		StoreJoystickButtons(this);
 	}
 #endif
 }
