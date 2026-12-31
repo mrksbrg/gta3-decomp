@@ -365,6 +365,20 @@ public:
 		return size;
 	}
 
+	void StartAdpcmBlock(uint8 *&pAdpcmBuf)
+	{
+		for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+		{
+			int16 Sample = *(int16*)pAdpcmBuf;
+			pAdpcmBuf += sizeof(int16);
+			int16 Step = *(int16*)pAdpcmBuf;
+			pAdpcmBuf += sizeof(int16);
+			m_pAdpcmDecoders[i].Init(Sample, Step);
+			*(m_ppPcmBuffers[i]) = Sample;
+			m_ppPcmBuffers[i]++;
+		}
+	}
+
 	uint32 DecodeAdpcm(void* buffer)
 	{
 		// trim the buffer size if we're at the end of our file
@@ -392,16 +406,7 @@ public:
 				return 0;
 
 			// get the first sample in adpcm block and initialise the decoder(s)
-			for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-			{
-				int16 Sample = *(int16*)pAdpcmBuf;
-				pAdpcmBuf += sizeof(int16);
-				int16 Step = *(int16*)pAdpcmBuf;
-				pAdpcmBuf += sizeof(int16);
-				m_pAdpcmDecoders[i].Init(Sample, Step);
-				*(m_ppPcmBuffers[i]) = Sample;
-				m_ppPcmBuffers[i]++;
-			}
+			StartAdpcmBlock(pAdpcmBuf);
 			samplesRead++;
 
 			// decode the rest of the block
