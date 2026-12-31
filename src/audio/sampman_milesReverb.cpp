@@ -46,20 +46,17 @@ GetReverbRatio(float normx, float normy, float normz)
 			fRatio = 0.3f;
 		}
 	}
-	else
+	else if ( normx == 0.0f )
 	{
-		if ( normx == 0.0f )
-		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = 0.5f;
-		}
-		else if ( normz == 0.0f )
+		if ( normz == 0.0f )
 			fRatio = 0.3f;
 		else
-			fRatio = (normy+normx+normz) / 3.0f;
+			fRatio = 0.5f;
 	}
+	else if ( normz == 0.0f )
+		fRatio = 0.3f;
+	else
+		fRatio = (normy+normx+normz) / 3.0f;
 	
 	return fRatio;
 }
