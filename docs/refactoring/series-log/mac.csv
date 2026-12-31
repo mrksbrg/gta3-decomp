@@ -558,4 +558,4 @@ mac-556,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,202
 mac-557,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:40,c9482d4991,8.12,0,2026-12-31 01:41,9cf7b46083,8.12,undone
 mac-558,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:41,563cf3e35d,8.28,0,2026-12-31 01:41,4f81aabe6f,8.28,undone
 mac-559,src/skel/glfw/glfwSystem.cpp,smell Complex Method,2026-12-31 01:42,855ed73f66,8.12,1,2026-12-31 01:43,0e01daf8af,8.14,kept
-mac-560,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:44,6240193e9b,8.28,,,,,open
+mac-560,src/skel/glfw/glfwGameStates.cpp,smell Complex Conditional,2026-12-31 01:44,6240193e9b,8.28,2,2026-12-31 01:45,22543a6879,9.09,kept
