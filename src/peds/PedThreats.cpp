@@ -191,25 +191,24 @@ static void
 WatchHiddenPed(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
 {
 	CPed *nearPed = other.ped->m_nearPeds[other.i];
-	if (nearPed->m_nPedState == PED_ATTACK) {
-		if (IsInLineOfSight(ourPos, nearPed)) {
-			if (nearPed->m_pedInObjective == other.ped) {
-				float enemyDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
-				if (sq(search.closestEnemyDist) > enemyDistSqr) {
-					float enemyDist = Sqrt(enemyDistSqr);
-					search.weMaySeeOurEnemy = true;
-					threat.dist = enemyDist;
-					search.closestEnemyDist = enemyDist;
-					threat.ped = other.ped->m_nearPeds[other.i];
-				}
-			} else if (!nearPed->GetWeapon()->IsTypeMelee() && !search.weMaySeeOurEnemy) {
-				float nearPedDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
-				if (sq(threat.dist) > nearPedDistSqr) {
-					search.weMaySeeOurEnemy = true;
-					threat.dist = Sqrt(nearPedDistSqr);
-					threat.ped = other.ped->m_nearPeds[other.i];
-				}
-			}
+	if (nearPed->m_nPedState != PED_ATTACK || !IsInLineOfSight(ourPos, nearPed))
+		return;
+
+	if (nearPed->m_pedInObjective == other.ped) {
+		float enemyDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+		if (sq(search.closestEnemyDist) > enemyDistSqr) {
+			float enemyDist = Sqrt(enemyDistSqr);
+			search.weMaySeeOurEnemy = true;
+			threat.dist = enemyDist;
+			search.closestEnemyDist = enemyDist;
+			threat.ped = other.ped->m_nearPeds[other.i];
+		}
+	} else if (!nearPed->GetWeapon()->IsTypeMelee() && !search.weMaySeeOurEnemy) {
+		float nearPedDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+		if (sq(threat.dist) > nearPedDistSqr) {
+			search.weMaySeeOurEnemy = true;
+			threat.dist = Sqrt(nearPedDistSqr);
+			threat.ped = other.ped->m_nearPeds[other.i];
 		}
 	}
 }
