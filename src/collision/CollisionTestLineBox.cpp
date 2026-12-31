@@ -62,6 +62,19 @@ IsInsideFace(const LineOverFace &face, float t)
 	return false;
 }
 
+// How far both ends of a line are from the plane of a face, and how far the line goes in that direction
+static bool
+CrossesFace(const LineOverFace &face, float fromStart, float fromEnd, float length)
+{
+	float t;
+	if(fromStart * fromEnd < 0.0f){
+		t = fromStart / length;
+		if(IsInsideFace(face, t))
+			return true;
+	}
+	return false;
+}
+
 static bool
 CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 {
@@ -118,11 +131,8 @@ CrossesSideOfBox(const CColLine &line, const CColBox &box)
 	}
 
 	// min y plne
-	if((box.min.y - line.p0.y) * (box.min.y - line.p1.y) < 0.0f){
-		t = (box.min.y - line.p0.y) / (line.p1.y - line.p0.y);
-		if(IsInsideFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, t))
-			return true;
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, box.min.y - line.p0.y, box.min.y - line.p1.y, line.p1.y - line.p0.y))
+		return true;
 
 	// max y plane
 	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
