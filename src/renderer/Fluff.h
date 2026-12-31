@@ -75,6 +75,17 @@ public:
 	void RenderColumn(int i, uint8 r, uint8 g, uint8 b);
 };
 
+struct CClockLook
+{
+	float sizeX;
+	float sizeY;
+	uint8 red;
+	uint8 green;
+	uint8 blue;
+	float drawDistance;
+	float scale;
+};
+
 class CTowerClock
 {
 private:
@@ -92,7 +103,7 @@ public:
 	void SetVisibility(bool visible) { m_bVisible = visible; }
 	bool IsVisible() { return m_bVisible; }
 
-	void Init(CVector, float, float, uint8, uint8, uint8, float, float);
+	void Init(CVector, const CClockLook &look);
 	void Update();
 	void Render();
 };

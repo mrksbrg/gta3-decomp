@@ -39,8 +39,8 @@ void CMovingThings::Init()
 	aScrollBars[10].Init(CVector( 1208.0f,     -62.208f,   19.157f), SCROLL_USED_CARS,      { 0.0642f, -0.20365f, 0.229f, 255, 128, 0,   0.3f });
 
 	// Initialize tower clocks
-	aTowerClocks[0].Init(CVector(59.4f, -1081.3f, 54.15f), -1.0f,  0.0f, 0, 0, 0, 80.0f, 2.0f);
-	aTowerClocks[1].Init(CVector(55.4f, -1083.6f, 54.15f),  0.0f, -1.0f, 0, 0, 0, 80.0f, 2.0f);
+	aTowerClocks[0].Init(CVector(59.4f, -1081.3f, 54.15f), { -1.0f,  0.0f, 0, 0, 0, 80.0f, 2.0f });
+	aTowerClocks[1].Init(CVector(55.4f, -1083.6f, 54.15f), { 0.0f, -1.0f, 0, 0, 0, 80.0f, 2.0f });
 
 	// Initialize digital clocks
 	CVector2D sz(3.7f, 2.144f);
