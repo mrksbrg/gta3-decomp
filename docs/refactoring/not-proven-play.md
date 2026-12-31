@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1293 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1324 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -36,11 +36,13 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 12: `CGame::Initialise`, `InitPickupsCloudsAndEffects` in `GameStart.cpp`, 092fc3f786
 - risk 12: `DisplayGameDebugText`, `PrintVersionText` in `main.cpp`, 4ca11deebf
 - risk 11: `CPlayerInfo::FindClosestCarSectorList`, `CPlayerInfo::EvaluateCarPosition` in `PlayerInfo.cpp`, dfe3b2348b
+- risk 10: `ReadIniIfExists`, `ReadUnsignedIfExists` in `re3.cpp`, e0b94dd74d
 - risk 9: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInRow` in `StreamingDelete.cpp`, 4835e9311b
 - risk 8: `CGame::Initialise`, `InitClockAndCarGenerators` in `GameStart.cpp`, 3eabe96c01
 - risk 7: `CStreaming::DeleteFarAwayRwObjects`, `DeleteFarAwayRwObjectsInColumn` in `StreamingDelete.cpp`, 01dcc3dab3
 - risk 6: `CGame::Initialise`, `InitPlayerEffectsAndSceneEdit` in `GameStart.cpp`, dd92d20072
 - risk 6: `DisplayGameDebugText`, `CountFramesPerSecond` in `main.cpp`, 7353696848
+- risk 6: `Idle`, `RenderMenusOverGame` in `mainEvents.cpp`, 61d6611e41
 - risk 5: `Idle`, `PrepareFrame` in `main.cpp`, f31aa44899
 - risk 5: `LoadINISettings`, `LoadCustomFrontendOptions` in `re3.cpp`, 1bf840e734
 - risk 5: `DebugMenuPopulate`, `AddDebugMenu` in `re3DebugMenu.cpp`, 378df66248
@@ -274,19 +276,24 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 - risk 16: `CPhysical::ApplyFriction`, `ApplyFrictionOfPedOnObject` in `PhysicalForces.cpp`, 8751b8d429, compared only by eye
 - risk 13: `CPhysical::ProcessShiftSectorList`, `ShiftApart` in `PhysicalShift.cpp`, 83fd48a0da
 - risk 9: `CPhysical::ProcessCollisionSectorList_SimpleCar`, `CollideAndRub` in `PhysicalSimpleCar.cpp`, d9bbe9eca6
+- risk 6: `CPhysical::ApplyCollision`, `PushTwoBodies` in `PhysicalImpact.cpp`, edc0d6773b
 - risk 4: `CPhysical::ProcessCollisionSectorList`, `RubAtEveryPoint` in `PhysicalSectorList.cpp`, c6c5df507b
 
 ## 7. Menus and keys
 
 Go through every page of the menu with keyboard, mouse and controller, change keys and every option, load, save and delete a game, look at the map and the statistics. Try a few cheats.
 
+- risk 70: `CMenuManager::Draw`, `CMenuManager::PrintVersionOfMenu` in `Frontend.cpp`, d8e881021d
 - risk 67: `CMenuManager::Draw`, `DropUnconfirmedSettings` in `Frontend.cpp`, a71c215d58
+- risk 62: `CMenuManager::Draw`, `FindTextOfSelectOption` in `Frontend.cpp`, 39ae1c7da6
 - risk 58: `CMenuManager::Draw`, `CMenuManager::DrawBarOfOption` in `Frontend.cpp`, 42da1286c7
 - risk 57: `CMenuManager::Draw`, `CMenuManager::IsMouseOnRow` in `Frontend.cpp`, 2314a123c7
 - risk 57: `CMenuManager::Draw`, `ShowHelperTextOf` in `Frontend.cpp`, 77fbe32a8c
 - risk 56: `CMenuManager::Draw`, `HideHelperTextOf` in `Frontend.cpp`, 67813e1c5b
 - risk 56: `CMenuManager::Draw`, `CMenuManager::PrintLabel` in `Frontend.cpp`, ed8dec703c
 - risk 55: `CMenuManager::Draw`, `DisplayHelperTextOfPage` in `Frontend.cpp`, 51af8b0617
+- risk 54: `CMenuManager::Draw`, `CMenuManager::DrawScrollbar` in `Frontend.cpp`, 0615b7b8b4
+- risk 54: `CMenuManager::Draw`, `SetCentreSizeOfMenu` in `Frontend.cpp`, 18576b6ab9
 - risk 52: `CMenuManager::Draw`, `IsChosenOption` in `Frontend.cpp`, eed273238c
 - risk 41: `CPad::GetCarGunFired`, `CPad::CarGunJustDown`, `IsGunButton` in `PadCar.cpp`, 923b78151b, compared only by eye
 - risk 41: `CPad::GetExitVehicle`, `CPad::ExitVehicleJustDown`, `IsExitButton` in `PadCar.cpp`, fb32231e93, compared only by eye
@@ -324,6 +331,7 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 20: `CControllerConfigManager::GetWideStringOfCommandKeys`, `FindButtonTexts` in `ControllerTextCommandKeys.cpp`, b6e3b5ca0c
 - risk 20: `CControllerConfigManager::GetControllerSettingTextKeyBoard`, `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, 795b472c04
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawBottomBar` in `FrontendBackground.cpp`, 1c6ae46855
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `SetRenderStatesOfPanel` in `FrontendBackground.cpp`, 318a4e93a3
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `GetIconOfPage` in `FrontendBackground.cpp`, 37ac1af786
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceMenuFade` in `FrontendBackground.cpp`, 4cad25c02c
 - risk 20: `CMenuManager::DrawFrontEndNormal`, `DrawPageOfScreen` in `FrontendBackground.cpp`, 51c1fba568
@@ -392,13 +400,54 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 0: `DragSlider`, `DragSliderDown` in `FrontendButtons.cpp`, 6fa198471c
 - risk 0: `FindActionOnFoot`, `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, 98ec62ba2e
 - risk 0: `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, a7ee65a447
+- risk 0: `CMenuManager::DoActionOfOption` in `FrontendOptionActions.cpp`, 18bc4e8adc
 - risk 0: `CMenuManager::DoActionOfOption`, `ChangeSettings`, `StartOrStopGame`, `ReloadOrShowPlaces` in `FrontendOptionActions.cpp`, 5ad88d0f72
 - risk 0: `FindNameOfMap` in `FrontendOptionTexts.cpp`, 7ca9de1db3
 - risk 0: `FindNameOfGameType` in `FrontendOptionTexts.cpp`, baa1496d18
 - risk 0: `ChangeValueOfOption`, `ChangeValueOfControls`, `ChangeValueOfSound` in `FrontendOptionValues.cpp`, 82e0c58167
 - risk 0: `CMenuManager::SaveLoadFileError_SetUpErrorScreen` in `FrontendProcess.cpp`, 7a66066ec6
 
-## 8. Missions
+## 8. The window and the pictures
+
+Start the game, change the resolution, window and full screen, and leave it with Alt+Tab and come back.
+
+`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac.
+
+- risk 52: `CPostFX::Render`, `EnsureBuffersAreOpen` in `postfx.cpp`, fa92639b97
+- risk 50: `RwRenderStateSet` in `fake.cpp`, 9025c21757
+- risk 50: `RwRenderStateGet` in `fake.cpp`, d0f5cd4c54
+- risk 35: `CVisibilityPlugins::RenderVehicleHiDetailCB`, `CVisibilityPlugins::RenderTrainHiDetailCB`, `RenderUnlessFacingAway` in `VisibilityVehicles.cpp`, 689e3cb8e9, compared only by eye
+- risk 35: `WinMain`, `InitialiseGameOnce` in `glfw.cpp`, 1b8087f4c3, compared only by eye
+- risk 35: `WinMain`, `StartPlayingGame` in `glfw.cpp`, 81371fc787, compared only by eye
+- risk 35: `WinMain`, `ProcessGameState` in `glfw.cpp`, 905209fdbc, compared only by eye
+- risk 35: `WinMain`, `LoadSettingsFiles` in `glfw.cpp`, 9f115486df, compared only by eye
+- risk 35: `WinMain`, `ProcessFrontend` in `glfw.cpp`, b8b09c4faf, compared only by eye
+- risk 30: `HandleKeyDown`, `HandleKeyUp`, `SetNamedKey` in `events.cpp`, 551da37203
+- risk 28: `CreateTxdImageForVideoCard`, `WriteTxdDirectory` in `TexRead.cpp`, 03d682cb9b, compared only by eye
+- risk 28: `WinMain`, `StartModelViewer` in `glfw.cpp`, acddc19943, compared only by eye
+- risk 20: `psInitialize`, `FindOperatingSystem` in `glfw.cpp`, 53daffcc7a
+- risk 20: `psSelectDevice`, `SetScreenSize` in `glfw.cpp`, 7a184ed188
+- risk 20: `psInitialize`, `FindAvailableMemory` in `glfw.cpp`, d5516e522f
+- risk 20: `initkeymap`, `MapCharacterKeys` in `glfw.cpp`, e914cecf69
+- risk 20: `WinMain`, `InitPlayingGame` in `win.cpp`, 36b7309f85
+- risk 20: `WinMain`, `StartGameEngine` in `win.cpp`, b5608540c0
+- risk 18: `WinMain`, `ShowMemoryCardMenus` in `win.cpp`, eb9632b6b4
+- risk 15: `WinMain`, `StartIntroMovie` in `win.cpp`, 49024daf1f
+- risk 11: `CreateTxdImageForVideoCard`, `ReportMissingTxdImage` in `TexRead.cpp`, a34a5b1312
+- risk 11: `WinMain`, `OpenModelViewer` in `win.cpp`, e4a593d662
+- risk 10: `psInitialize`, `FindMemorySizes` in `win.cpp`, 2cc87a3538
+- risk 6: `AtomicFirstPass`, `IsMeshToBlend` in `custompipes_d3d9.cpp`, bf4bc8555a
+- risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
+- risk 2: `WinMain`, `ReadSettingsFiles` in `win.cpp`, 4377f48db9
+- risk 0: `SetNamedKey` in `events.cpp`, 65b071bf1b
+- risk 0: `HandleEventByDefault`, `HandleStartOrStop` in `skeleton.cpp`, ef32942095
+- risk 0: `TranslatePlainKey` in `winInput.cpp`, 3b73f64b1a
+- risk 0: `TranslateKey`, `TranslateKeyOfTwo` in `winInput.cpp`, 7d6ca8b80a
+- risk 0: `TranslateKey`, `TranslatePlainKey` in `winInput.cpp`, 82bd347da6
+- risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
+- risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
+
+## 9. Missions
 
 Play a few missions on each island from start to end, fail one, and start taxi, vigilante, ambulance and fire engine missions. Look at the texts and the timers.
 
@@ -671,7 +720,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 0: `CRunningScript::ProcessCommands200To299`, `Andor`, `LaunchMission`, `MissionHasFinished` in `ScriptCommands200.cpp`, 90fdc4621e
 - risk 0: `JoinRoadsForMission`, `JoinRoadsToCoords` in `ScriptCoordinates.cpp`, 30e5f701e5
 
-## 9. Traffic and police cars
+## 10. Traffic and police cars
 
 Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
 
@@ -724,7 +773,7 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
 - risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
 
-## 10. Bumping into things, fire, explosions
+## 11. Bumping into things, fire, explosions
 
 Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them from far and near, set people and cars on fire, and blow several cars up at once.
 
@@ -733,6 +782,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFindInRangeSectors.cpp`, feb260751e
 - risk 33: `CallOffChaseOfVehicle`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, 12ccb36e8f, compared only by eye
 - risk 33: `StopVehicleAtArea`, `CallOffChaseOfVehicle` in `WorldCallOffChase.cpp`, a6c238a3c3, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `WorldTestSphere.cpp`, a0999a0953, compared only by eye
 - risk 30: `CCollision::DrawColModel` in `CollisionDraw.cpp`, 6e4da2c3fd
 - risk 30: `DrawLeftSideOfBox`, `DrawEdge` in `CollisionDraw.cpp`, 84840d9b35
 - risk 30: `DrawOtherEdgesOfBox` in `CollisionDraw.cpp`, aeff0cae3e
@@ -744,6 +794,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 27: `IsInBox`, `CWorld::ClearCarsFromArea`, `CWorld::ClearPedsFromArea` in `WorldArea.cpp`, c8091010fe, compared only by eye
 - risk 27: `CWorld::CallOffChaseForArea`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, fc02f73db0, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `WorldExplosion.cpp`, c328cb3127, compared only by eye
+- risk 24: `CWorld::TestSphereAgainstWorld`, `CWorld::TestSphereAgainstSectorList` in `WorldTestSphere.cpp`, f721f45e96
 - risk 20: `CCollision::IsStoredPolyStillValidVerticalLine` in `CollisionVerticalTriangle.cpp`, 032d89fc5f, compared only by eye
 - risk 20: `CWorld::ShutDown`, `FlushListsOfSector` in `World.cpp`, 63266937a0
 - risk 19: `CCollision::ProcessLineTriangle`, `IsPointOutsideOfTriangle` in `CollisionLine.cpp`, a495fe2ef1, compared only by eye
@@ -756,13 +807,14 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0
 - risk 3: `CCollision::LoadCollisionWhenINeedIt`, `MustWaitToLoad` in `CollisionLoad.cpp`, 0414fd99f2
 
-## 11. Weapons
+## 12. Weapons
 
 Shoot every weapon at people, cars, walls, water and glass, from near and far, from a car, and with the sniper rifle. Throw grenades and Molotov cocktails, fire a rocket, and burn things with the flamethrower.
 
 - risk 45: `CRunningScript::IsSniperBulletInArea`, `CRunningScript::LocateSniperBulletCommand`, `CBulletInfo::TestForSniperBullet` in `BulletSniper.cpp`, cf010394c5, compared only by eye
 - risk 45: `Find3rdPersonCamTargetVectorFromCachedVectors`, `CWeapon::FireAreaEffect` in `WeaponProjectile.cpp`, 8e0ece9ee1, compared only by eye
 - risk 45: `Find3rdPersonCamTargetVectorFromCachedVectors`, `CWeapon::FireShotgun` in `WeaponSpread.cpp`, 27837b26ec, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `WeaponProjectile.cpp`, a0999a0953, compared only by eye
 - risk 31: `InflictMeleeDamage`, `HurtVictim` in `WeaponMelee.cpp`, d5bb605814, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionAdd.cpp`, c328cb3127, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionUpdate.cpp`, c328cb3127, compared only by eye
@@ -776,7 +828,7 @@ Shoot every weapon at people, cars, walls, water and glass, from near and far, f
 - risk 2: `CExplosion::AddExplosion`, `MayBreakIntoPieces` in `ExplosionAdd.cpp`, 8ef35f04ce
 - risk 2: `CWeapon::DoBulletImpact`, `HitVictim` in `WeaponImpact.cpp`, a54924375f
 
-## 12. Where people and cars go
+## 13. Where people and cars go
 
 Follow a car and somebody on foot for a few minutes on each island. Let a mission's car drive to its goal.
 
@@ -796,7 +848,7 @@ Follow a car and somebody on foot for a few minutes on each island. Let a missio
 - risk 1: `CPathFind::NewGenerateCarCreationCoors`, `GeneratesPlaceOnLink` in `PathNodes.cpp`, f91ad9850f
 - risk 1: `CPedPath::AddBlockade`, `BlockNodeUnderEntity` in `PathPedRoute.cpp`, 1b9525a2f8
 
-## 13. The radar
+## 14. The radar
 
 Drive with a goal on the radar at its edge and above and below you, set a marker, turn on the spot, and look at the map in the menu.
 
@@ -807,7 +859,7 @@ Drive with a goal on the radar at its edge and above and below you, set a marker
 - risk 27: `PlaceCarMarker`, `PlacePedMarker`, `PlaceObjectMarker`, `C3dMarkers::PlaceMarker` in `RadarMarkers.cpp`, a80ba4e9d8, compared only by eye
 - risk 0: `CRadar::GetRadarTraceColour` in `RadarSprites.cpp`, e00d5d270d
 
-## 14. Garages
+## 15. Garages
 
 Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and without stars, all three bomb shops, and bring cars to the lists of wanted cars.
 
@@ -835,7 +887,7 @@ Save in all three hide-outs with cars in the garage, use Pay 'n' Spray with and 
 - risk 0: `SetFirstState`, `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, 9a230c3b45
 - risk 0: `SetFirstStateOfUsualGarage` in `GaragesSetup.cpp`, f39ccbd196
 
-## 15. Not on the list of places
+## 16. Not on the list of places
 
 Look at the file's name, and add it to play-places.csv.
 
@@ -869,7 +921,7 @@ Look at the file's name, and add it to play-places.csv.
 - risk 9: `ShowControllerPicture`, `ShowPictureOnFoot` in `FrontendTriggers.h`, 6abe505c32
 - risk 5: `TriggerAudio_SfxVolumeAlways`, `IsSfxVolumeLeftAtDefault` in `FrontendTriggers.h`, 012ea4de04
 
-## 16. People in the street
+## 17. People in the street
 
 Walk through a crowd in each part of the city, push people, shoot in the air, drive on the pavement, look at people who chat, phone and look at a fire. Take a follower or an escort along in a mission.
 
@@ -878,6 +930,13 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedCollisions.cpp`, ee3c4d8a5b, compared only by eye
 - risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedFlee.cpp`, ee3c4d8a5b, compared only by eye
 - risk 33: `CPathFind::FindNextNodeWandering`, `FleeAlongOtherPath`, `FindFleeNode`, `CPed::SetWanderPath` in `PedWander.cpp`, ee3c4d8a5b, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedCollide.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedFormation.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedJump.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedPlacement.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedProcess.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedSeek.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedWalkAround.cpp`, a0999a0953, compared only by eye
 - risk 32: `TurnUpperLegs`, `CPed::CalculateNewVelocity`, `FoldAngle` in `PedMove.cpp`, 89102e830e, compared only by eye
 - risk 26: `CPed::SetWaitState`, `StandStillWithAnim` in `PedWaitState.cpp`, 597ec0412d, compared only by eye
 - risk 23: `ProcessInTheAir`, `TurnToPad` in `PedProcess.cpp`, c3f08b304e
@@ -902,13 +961,17 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 4: `ArriveAtSeekPosition`, `IsGoingToArea` in `CivilianPed.cpp`, 11b9f13444
 - risk 4: `CPed::SetMoveAnim`, `BlendToIdle` in `PedWait.cpp`, 7dcb3b982d
 - risk 3: `ChatWithNearPed` in `PedInterests.cpp`, d843d1b1d4
+- risk 3: `ChooseWayFromLeft`, `ChooseWayFromFront`, `ChooseWayFromBack`, `IsGoingToLeftDoor` in `PedWayAround.cpp`, aa883531b8
 - risk 2: `TakesCoverFromTarget`, `HidesFromGunOfTarget` in `PedKillTactics.cpp`, 47df9e4434
+- risk 2: `HeadPastFront`, `IsRightDoorReachable` in `PedWayAround.cpp`, ba65f02013
 - risk 1: `KeepsSilent` in `PedChat.cpp`, 86c2cddebe
 - risk 1: `CPed::ScanForInterestingStuff`, `IsWorthStealing` in `PedInterests.cpp`, ea07e9f47c
 - risk 1: `CPed::UpdatePosition`, `IsOnSteepCliff` in `PedMove.cpp`, 05d10ba300
 - risk 1: `CPed::GetNextPointOnRoute`, `IsRouteComplete` in `PedRoute.cpp`, b82f573fca
 - risk 1: `CPed::SetMoveAnim`, `KeepsFightAnim` in `PedWait.cpp`, dcbb434c92
+- risk 1: `CPed::SetDirectionToWalkAroundObject`, `ChooseWayAround` in `PedWalkAround.cpp`, 1178a3c98f
 - risk 1: `CPed::SetDirectionToWalkAroundObject`, `IsBackDoor` in `PedWalkAround.cpp`, c9903c7549
+- risk 1: `CPed::SetDirectionToWalkAroundObject`, `HeadPastFront` in `PedWalkAround.cpp`, cc808ad1fa
 - risk 0: `ActByPedState`, `UsePhone`, `MeetOtherPeds` in `CivilianPed.cpp`, 005fc6f52b
 - risk 0: `ActByPedState`, `SeekOrMeetOthers` in `CivilianPed.cpp`, f159cbd586
 - risk 0: `CEmergencyPed::MedicAI`, `TreatPatient` in `EmergencyPedMedic.cpp`, a9eb102d16
@@ -921,20 +984,24 @@ Walk through a crowd in each part of the city, push people, shoot in the air, dr
 - risk 0: `ChooseFormationOffset` in `PedFormation.cpp`, dae61594ef
 - risk 0: `WatchEvent`, `WatchStall` in `PedInvestigateEvent.cpp`, b6dadb2adc
 - risk 0: `FollowObjectiveOfLeader`, `CopyObjectiveOfLeader`, `FollowLeaderToTarget` in `PedLeader.cpp`, 8948eeab8d
+- risk 0: `PursueObjective` in `PedObjective.cpp`, 697489c88b
 - risk 0: `ActInState`, `SufferHarm`, `TravelInVehicle`, `GetAwayOrFight` in `PedProcess.cpp`, 38c2735961
 - risk 0: `FindValue`, `CPed::GetPedRadioCategory` in `PedRadioCategory.cpp`, 18d963c71e
 - risk 0: `CPed::SetStoredObjective` in `PedRestoreObjective.cpp`, a5d232e07c
+- risk 0: `IsObjectiveRepeated`, `IsCarObjectiveRepeated` in `PedSetEntityObjective.cpp`, 9378287547
 - risk 0: `CPedType::FindPedType` in `PedType.cpp`, 2d0a3bd85e
 - risk 0: `CPedType::FindPedFlag` in `PedTypeFlags.cpp`, 7136ec48fc
 - risk 0: `StartWaiting`, `StartWaitingWithAnim`, `StartWaitingStill`, `StartWaitingInPlace` in `PedWaitState.cpp`, 84a37986da
 
-## 17. The camera
+## 18. The camera
 
 Use every view in a car, a boat and on foot, look left, right and behind, drive into a tunnel and under a bridge, aim, and watch a cutscene and the cinematic view.
 
 - risk 35: `FindBetaOffsetFromBehind`, `FindBetaOffsetToEnterFromFront`, `TurnIfDoorIsFar` in `CameraTransition.cpp`, e5810b9aed, compared only by eye
 - risk 34: `FindCamsAtPlayer`, `IsCamAtPlayer` in `CameraPs2Transition.cpp`, 5fd1fe0d68, compared only by eye
 - risk 34: `CPad::CycleCameraModeUpJustDown`, `CPad::CycleCameraModeDownJustDown`, `IsCameraModeButton` in `PadCamera.cpp`, 6b3c1efddc, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `CamFreeHelpers.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `CamPed.cpp`, a0999a0953, compared only by eye
 - risk 31: `CRunningScript::IsCarDeadInArea3D`, `RemoveParticleObjectsInArea`, `CRunningScript::IsCharInArea3D`, `CRunningScript::IsCarInArea3D` in `CameraTrain.cpp`, c61c18aa5c, compared only by eye
 - risk 29: `CircleAroundPlayer`, `CCamera::Process` in `CameraProcess.cpp`, 5056048f01, compared only by eye
 - risk 29: `CPad::SniperZoomIn`, `CPad::SniperZoomOut`, `IsZoomButton` in `PadCamera.cpp`, 8f0342213d
@@ -995,43 +1062,6 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 0: `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, b0cd729933
 - risk 0: `PrepareCamForMode`, `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, fd9469bfce
 
-## 18. The window and the pictures
-
-Start the game, change the resolution, window and full screen, and leave it with Alt+Tab and come back.
-
-`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac.
-
-- risk 35: `CVisibilityPlugins::RenderVehicleHiDetailCB`, `CVisibilityPlugins::RenderTrainHiDetailCB`, `RenderUnlessFacingAway` in `VisibilityVehicles.cpp`, 689e3cb8e9, compared only by eye
-- risk 35: `WinMain`, `InitialiseGameOnce` in `glfw.cpp`, 1b8087f4c3, compared only by eye
-- risk 35: `WinMain`, `StartPlayingGame` in `glfw.cpp`, 81371fc787, compared only by eye
-- risk 35: `WinMain`, `ProcessGameState` in `glfw.cpp`, 905209fdbc, compared only by eye
-- risk 35: `WinMain`, `LoadSettingsFiles` in `glfw.cpp`, 9f115486df, compared only by eye
-- risk 35: `WinMain`, `ProcessFrontend` in `glfw.cpp`, b8b09c4faf, compared only by eye
-- risk 30: `HandleKeyDown`, `HandleKeyUp`, `SetNamedKey` in `events.cpp`, 551da37203
-- risk 28: `CreateTxdImageForVideoCard`, `WriteTxdDirectory` in `TexRead.cpp`, 03d682cb9b, compared only by eye
-- risk 28: `WinMain`, `StartModelViewer` in `glfw.cpp`, acddc19943, compared only by eye
-- risk 20: `psInitialize`, `FindOperatingSystem` in `glfw.cpp`, 53daffcc7a
-- risk 20: `psSelectDevice`, `SetScreenSize` in `glfw.cpp`, 7a184ed188
-- risk 20: `psInitialize`, `FindAvailableMemory` in `glfw.cpp`, d5516e522f
-- risk 20: `initkeymap`, `MapCharacterKeys` in `glfw.cpp`, e914cecf69
-- risk 20: `WinMain`, `InitPlayingGame` in `win.cpp`, 36b7309f85
-- risk 20: `WinMain`, `StartGameEngine` in `win.cpp`, b5608540c0
-- risk 18: `WinMain`, `ShowMemoryCardMenus` in `win.cpp`, eb9632b6b4
-- risk 15: `WinMain`, `StartIntroMovie` in `win.cpp`, 49024daf1f
-- risk 11: `CreateTxdImageForVideoCard`, `ReportMissingTxdImage` in `TexRead.cpp`, a34a5b1312
-- risk 11: `WinMain`, `OpenModelViewer` in `win.cpp`, e4a593d662
-- risk 10: `psInitialize`, `FindMemorySizes` in `win.cpp`, 2cc87a3538
-- risk 6: `AtomicFirstPass`, `IsMeshToBlend` in `custompipes_d3d9.cpp`, bf4bc8555a
-- risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
-- risk 2: `WinMain`, `ReadSettingsFiles` in `win.cpp`, 4377f48db9
-- risk 0: `SetNamedKey` in `events.cpp`, 65b071bf1b
-- risk 0: `HandleEventByDefault`, `HandleStartOrStop` in `skeleton.cpp`, ef32942095
-- risk 0: `TranslatePlainKey` in `winInput.cpp`, 3b73f64b1a
-- risk 0: `TranslateKey`, `TranslateKeyOfTwo` in `winInput.cpp`, 7d6ca8b80a
-- risk 0: `TranslateKey`, `TranslatePlainKey` in `winInput.cpp`, 82bd347da6
-- risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
-- risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
-
 ## 19. Text and signs on the screen
 
 Look at money, stars, weapon, clock, zone and car names, help texts, long mission texts, the pager and the timers, in two languages. Watch the credits.
@@ -1057,6 +1087,7 @@ Look at money, stars, weapon, clock, zone and car names, help texts, long missio
 Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, drive into water, over people and into walls until doors, bonnet and bumpers fall off, until it burns and explodes. Lose a wheel, use horn and siren.
 
 - risk 33: `CAutomobile::ProcessBuoyancy`, `SplashIntoWater` in `CarBuoyancy.cpp`, ad1bc3c2ac, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `CarDoors.cpp`, a0999a0953, compared only by eye
 - risk 30: `SetBodyField`, `SetSuspensionField`, `SetTransmissionField`, `SetTractionField` in `HandlingMgr.cpp`, 219b04363d
 - risk 26: `PlayCreak`, `CreakWhenMoved` in `CarSuspension.cpp`, 9a44895225, compared only by eye
 - risk 24: `CAutomobile::ProcessBuoyancy`, `DrownPed` in `CarBuoyancy.cpp`, 85e325199d, compared only by eye
@@ -1090,7 +1121,65 @@ Drive a small car, a truck and a sports car: brake, handbrake, jump, roll over, 
 - risk 0: `IsProofAgainstBullets` in `VehicleInflictDamage.cpp`, 25cbb14821
 - risk 0: `IsProofAgainst`, `IsProofAgainstBlast`, `IsProofAgainstBullets` in `VehicleInflictDamage.cpp`, b98dfc219e
 
-## 21. The replay
+## 21. Fighting on foot
+
+Hit, kick and shoot people with every weapon, also when they lie on the ground, crouch or run away. Let gangs fight each other. Shoot off a head and an arm, run people over.
+
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedCover.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedFall.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedStartAttack.cpp`, a0999a0953, compared only by eye
+- risk 25: `CPed::InflictDamage`, `InjureByMelee` in `PedDamage.cpp`, eaa5409577
+- risk 20: `CPed::ScanForThreats`, `FindClosestThreat` in `PedThreats.cpp`, e2adc9a954
+- risk 16: `CPed::InflictDamage`, `FindAnimOfHitOnFloor` in `PedDamage.cpp`, 3578f6b445
+- risk 16: `CPed::InflictDamage`, `InjureUnlessProof` in `PedDamage.cpp`, a6ba49c018
+- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedDamage.cpp`, cae5f65224
+- risk 0: `InjureUnlessProof`, `InjureByAccident`, `InjureByGun`, `InjureByExplosion` in `PedDamage.cpp`, 6377a2bc05
+- risk 0: `InjureBodyPart` in `PedDamage.cpp`, e3ff3f318a
+- risk 0: `FindTouchingNode` in `PedFightMoves.cpp`, 38118b96a2
+
+## 22. The player on foot
+
+Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
+
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PlayerMove.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PlayerProcess.cpp`, a0999a0953, compared only by eye
+- risk 31: `CPlayerPed::EvaluateNeighbouringTarget`, `CPlayerPed::FindNextWeaponLockOnTarget` in `PlayerTarget.cpp`, 75479b96ec, compared only by eye
+- risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
+- risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
+- risk 21: `CPlayerPed::FindWeaponLockOnTarget`, `EvaluatePeds` in `PlayerTarget.cpp`, 9f71eda97b, compared only by eye
+- risk 18: `CPlayerPed::FindNextWeaponLockOnTarget`, `EvaluateNeighbouringObjects` in `PlayerNextTarget.cpp`, 2518996f9f, compared only by eye
+- risk 0: `ActByState`, `ActOnTheWay`, `ActInFight` in `PlayerProcessStates.cpp`, 347dff29a9
+
+## 23. Getting in and out of cars
+
+Get in on both sides, steal cars with a driver and with passengers, get out while it rolls, on its roof, beside a wall and in water. Take a taxi, a bus, a van with sliding doors and a boat. Let somebody pull you out.
+
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedAfterExit.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PedCar.cpp`, a0999a0953, compared only by eye
+- risk 20: `CPed::PossiblyFindBetterPosToSeekCar`, `ChooseCorner` in `PedCar.cpp`, 0734c2f51e
+- risk 17: `CPed::PedAnimAlignCB`, `StartOpeningDoor` in `PedAlignToCar.cpp`, e9971085be, compared only by eye
+- risk 16: `MovesToOtherDoor`, `FindSeatBeside` in `PedExitCarRoom.cpp`, b93f1c6466
+- risk 12: `ChooseCornerForRightRearDoor`, `HeadToFirstFreeCorner` in `PedCar.cpp`, c56643a9c5
+- risk 10: `ChooseCornerForLeftRearDoor` in `PedCar.cpp`, 2da92d0256
+- risk 5: `CPed::PedAnimDoorCloseCB`, `SitDownOrMoveOver` in `PedCloseCarDoor.cpp`, 14a9973a2e
+- risk 4: `ChooseCornerForLeftFrontDoor` in `PedCar.cpp`, 4d8ba59d77
+- risk 2: `SeekDoorAsPassenger` in `PedCar.cpp`, f64504b2e5
+- risk 0: `KeepsItsObjective` in `PedInCar.cpp`, e0f37e7b7b
+
+## 24. Helicopters
+
+Get three to six stars, let the police helicopter find you with its light and shoot it down. Do the missions with a helicopter (the Catalina ones at the end).
+
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `Heli.cpp`, a0999a0953, compared only by eye
+- risk 29: `FindTargetOfCatalina`, `FlyToNextPathPoint` in `Heli.cpp`, f6ed6adb28
+- risk 27: `UpdateHeliOfMission`, `CHeli::UpdateHelis` in `HeliUpdate.cpp`, c7f0ca8cf7, compared only by eye
+- risk 20: `CHeli::ProcessControl`, `FindTarget` in `Heli.cpp`, 38e11f87e9
+- risk 16: `CHeli::ProcessControl`, `ChangeTargetOffset` in `Heli.cpp`, dac96be77f
+- risk 12: `FlyToNextDamPoint`, `FlyToNextPathPoint`, `FindTargetOnFlightAway` in `HeliCatalina.cpp`, a8c9cfdc34
+- risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
+- risk 0: `FindTargetOfCatalina`, `FindTargetOnFlightAway`, `LandOrTakeOff` in `HeliCatalina.cpp`, fb402b6ede
+
+## 25. The replay
 
 Press F1 and F3 in a car, in a boat, on foot and while something explodes, and watch it to its end.
 
@@ -1106,18 +1195,7 @@ Press F1 and F3 in a car, in a boat, on foot and while something explodes, and w
 - risk 0: `CReplay::FindSizeOfPacket` in `ReplayStart.cpp`, 4d36116a88
 - risk 0: `CReplay::FindOldestBuffer`, `CReplay::HasReplayData` in `ReplayStart.cpp`, 6778ff2c7b
 
-## 22. The player on foot
-
-Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
-
-- risk 31: `CPlayerPed::EvaluateNeighbouringTarget`, `CPlayerPed::FindNextWeaponLockOnTarget` in `PlayerTarget.cpp`, 75479b96ec, compared only by eye
-- risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
-- risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
-- risk 21: `CPlayerPed::FindWeaponLockOnTarget`, `EvaluatePeds` in `PlayerTarget.cpp`, 9f71eda97b, compared only by eye
-- risk 18: `CPlayerPed::FindNextWeaponLockOnTarget`, `EvaluateNeighbouringObjects` in `PlayerNextTarget.cpp`, 2518996f9f, compared only by eye
-- risk 0: `ActByState`, `ActOnTheWay`, `ActInFight` in `PlayerProcessStates.cpp`, 347dff29a9
-
-## 23. How people move
+## 26. How people move
 
 Look at people who walk, run, fight, fall, sit in cars and get up, and at a cutscene.
 
@@ -1130,13 +1208,13 @@ Look at people who walk, run, fight, fall, sit in cars and get up, and at a cuts
 - risk 0: `ConvertBoneTag2BoneName` in `Bones.cpp`, 1086f6e6da
 - risk 0: `ConvertPedNode2BoneTag` in `Bones.cpp`, bb4edc94a5
 
-## 24. How everything moves
+## 27. How everything moves
 
 Drive, fly and roll over, and look at the camera: a mistake here shows everywhere.
 
 - risk 31: `CAnimBlendNode::Update`, `CQuaternion::Slerp` in `Quaternion.cpp`, 4a68a0a2fb, compared only by eye
 
-## 25. Cranes
+## 28. Cranes
 
 Bring a car to the crane in Portland harbour (emergency vehicles) and to the military crane, and watch the junk yard's crane crush a car.
 
@@ -1150,19 +1228,7 @@ Bring a car to the crane in Portland harbour (emergency vehicles) and to the mil
 - risk 0: `CCranes::RegisterCarForMilitaryCrane` in `CraneMilitary.cpp`, 4f9de65bfe
 - risk 0: `CCranes::DoesMilitaryCraneHaveThisOneAlready` in `CraneMilitaryCars.cpp`, 0c20f98c03
 
-## 26. Helicopters
-
-Get three to six stars, let the police helicopter find you with its light and shoot it down. Do the missions with a helicopter (the Catalina ones at the end).
-
-- risk 29: `FindTargetOfCatalina`, `FlyToNextPathPoint` in `Heli.cpp`, f6ed6adb28
-- risk 27: `UpdateHeliOfMission`, `CHeli::UpdateHelis` in `HeliUpdate.cpp`, c7f0ca8cf7, compared only by eye
-- risk 20: `CHeli::ProcessControl`, `FindTarget` in `Heli.cpp`, 38e11f87e9
-- risk 16: `CHeli::ProcessControl`, `ChangeTargetOffset` in `Heli.cpp`, dac96be77f
-- risk 12: `FlyToNextDamPoint`, `FlyToNextPathPoint`, `FindTargetOnFlightAway` in `HeliCatalina.cpp`, a8c9cfdc34
-- risk 1: `CHeli::UpdateHelis`, `IsTimeToBurst` in `HeliUpdate.cpp`, 55facf0e9d
-- risk 0: `FindTargetOfCatalina`, `FindTargetOnFlightAway`, `LandOrTakeOff` in `HeliCatalina.cpp`, fb402b6ede
-
-## 27. Glass
+## 29. Glass
 
 Shoot at, walk and drive through shop windows, from both sides, and look at the pieces.
 
@@ -1170,20 +1236,7 @@ Shoot at, walk and drive through shop windows, from both sides, and look at the 
 - risk 29: `CGlass::WindowRespondsToCollision`, `CGlass::GeneratePanesForWindow` in `GlassWindow.cpp`, fb8082d708, compared only by eye
 - risk 19: `CGlass::GeneratePanesForWindow`, `GeneratePanesAt` in `GlassWindow.cpp`, 7dc54fa2de, compared only by eye
 
-## 28. Fighting on foot
-
-Hit, kick and shoot people with every weapon, also when they lie on the ground, crouch or run away. Let gangs fight each other. Shoot off a head and an arm, run people over.
-
-- risk 25: `CPed::InflictDamage`, `InjureByMelee` in `PedDamage.cpp`, eaa5409577
-- risk 20: `CPed::ScanForThreats`, `FindClosestThreat` in `PedThreats.cpp`, e2adc9a954
-- risk 16: `CPed::InflictDamage`, `FindAnimOfHitOnFloor` in `PedDamage.cpp`, 3578f6b445
-- risk 16: `CPed::InflictDamage`, `InjureUnlessProof` in `PedDamage.cpp`, a6ba49c018
-- risk 15: `CPed::InflictDamage`, `RegisterDeath` in `PedDamage.cpp`, cae5f65224
-- risk 0: `InjureUnlessProof`, `InjureByAccident`, `InjureByGun`, `InjureByExplosion` in `PedDamage.cpp`, 6377a2bc05
-- risk 0: `InjureBodyPart` in `PedDamage.cpp`, e3ff3f318a
-- risk 0: `FindTouchingNode` in `PedFightMoves.cpp`, 38118b96a2
-
-## 29. People appear and disappear
+## 30. People appear and disappear
 
 Drive fast through all three islands by day and by night, turn round often, and go into gang territory.
 
@@ -1192,10 +1245,11 @@ Drive fast through all three islands by day and by night, turn round often, and 
 - risk 4: `CPopulation::ManagePopulation`, `IsPedFarAway` in `PopulationManage.cpp`, f1eaa9c140
 - risk 1: `CPopulation::AddToPopulation`, `ChoosePed` in `PopulationAdd.cpp`, 840c58539a
 - risk 0: `CPopulation::AddPed`, `AddPedWithJob`, `AddGangPed` in `PopulationAddPed.cpp`, 4d01a245ca
+- risk 0: `AddGangPed` in `PopulationAddPed.cpp`, 7dd4edb539
 - risk 0: `DecreasePedCount` in `PopulationPedCount.cpp`, 0a90a54960
 - risk 0: `IncreasePedCount` in `PopulationPedCount.cpp`, 4b9db1db69
 
-## 30. Saving
+## 31. Saving
 
 Save in each of the eight places, load each, load a broken file, and delete one. After loading, look at time, weapons, cars in the garage and missions.
 
@@ -1210,20 +1264,6 @@ Save in each of the eight places, load each, load a broken file, and delete one.
 - risk 14: `CMemoryCard::PopulateSlotInfo`, `FillSlots` in `MemoryCardSlots.cpp`, 3ba14aaf5d
 - risk 10: `GenericSave`, `MakeSaveName` in `GenericGameStorage.cpp`, 43e9957534
 - risk 6: `CheckDataNotCorrupt`, `CompareCheckSumAndCloseFile` in `GenericGameStorage.cpp`, 41275b3bd2
-
-## 31. Getting in and out of cars
-
-Get in on both sides, steal cars with a driver and with passengers, get out while it rolls, on its roof, beside a wall and in water. Take a taxi, a bus, a van with sliding doors and a boat. Let somebody pull you out.
-
-- risk 20: `CPed::PossiblyFindBetterPosToSeekCar`, `ChooseCorner` in `PedCar.cpp`, 0734c2f51e
-- risk 17: `CPed::PedAnimAlignCB`, `StartOpeningDoor` in `PedAlignToCar.cpp`, e9971085be, compared only by eye
-- risk 16: `MovesToOtherDoor`, `FindSeatBeside` in `PedExitCarRoom.cpp`, b93f1c6466
-- risk 12: `ChooseCornerForRightRearDoor`, `HeadToFirstFreeCorner` in `PedCar.cpp`, c56643a9c5
-- risk 10: `ChooseCornerForLeftRearDoor` in `PedCar.cpp`, 2da92d0256
-- risk 5: `CPed::PedAnimDoorCloseCB`, `SitDownOrMoveOver` in `PedCloseCarDoor.cpp`, 14a9973a2e
-- risk 4: `ChooseCornerForLeftFrontDoor` in `PedCar.cpp`, 4d8ba59d77
-- risk 2: `SeekDoorAsPassenger` in `PedCar.cpp`, f64504b2e5
-- risk 0: `KeepsItsObjective` in `PedInCar.cpp`, e0f37e7b7b
 
 ## 32. Aeroplanes
 
@@ -1293,10 +1333,12 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `World.cpp`, 63266937a0: the same code with the #if the other way and the new function put back
 - `src/control/Pickups.cpp`, `src/core/PlayerInfo.cpp`, `src/renderer/SpecialFX.cpp`, 0774607f5c: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/rw/VisibilityPlugins.cpp`, 653669669b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/Frontend.cpp`, d8e881021d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, a71c215d58: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, 42da1286c7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, 2314a123c7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, ed8dec703c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/Frontend.cpp`, 18576b6ab9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script4AreaChecks.cpp`, `src/control/Script5LocateCar.cpp`, `src/weapons/BulletSniper.cpp`, cf010394c5: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/control/Script5Collective.cpp`, d74f0f1de0: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/audio/AudioLogicVehicleOneShots.cpp`, 5c899251e2: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -1358,6 +1400,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/RadarDrawBlips.cpp`, `src/core/RadarSprites.cpp`, a2838f513e: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/vehicles/CarBuoyancy.cpp`, ad1bc3c2ac: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/sampman_miles.cpp`, 8aa6ccdf5a: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/CamFreeHelpers.cpp`, `src/core/CamPed.cpp`, `src/core/WorldTestSphere.cpp`, `src/peds/PedAfterExit.cpp`, `src/peds/PedCar.cpp`, `src/peds/PedCollide.cpp`, `src/peds/PedCover.cpp`, `src/peds/PedFall.cpp`, `src/peds/PedFormation.cpp`, `src/peds/PedJump.cpp`, `src/peds/PedPlacement.cpp`, `src/peds/PedProcess.cpp`, `src/peds/PedSeek.cpp`, `src/peds/PedStartAttack.cpp`, `src/peds/PedWalkAround.cpp`, `src/peds/PlayerMove.cpp`, `src/peds/PlayerProcess.cpp`, `src/vehicles/CarDoors.cpp`, `src/vehicles/Heli.cpp`, `src/weapons/WeaponProjectile.cpp`, a0999a0953: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/control/Replay.cpp`, `src/control/ReplayStart.cpp`, bfa2dee786: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/audio/sampman_miles.cpp`, 3d389eb517: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/PhonesSave.cpp`, 2ce92520ae: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -1394,6 +1437,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/control/Darkel.cpp`, d0bd57c3d4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendControllerBound.cpp`, ae38621c37: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, b93d097569: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/WorldTestSphere.cpp`, f721f45e96: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/audio/AudioLogicMissionPlay.cpp`, 36c8e9e380: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesStreams.cpp`, 1612d5e83c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesStreams.cpp`, 3311e9d602: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1430,6 +1474,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/CdStream_posix.cpp`, b514fd2eaa: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/ControllerTextCommandKeys.cpp`, b6e3b5ca0c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 1c6ae46855: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/FrontendBackground.cpp`, 318a4e93a3: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 37ac1af786: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendBackground.cpp`, 4cad25c02c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendBackground.cpp`, 51c1fba568: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1568,6 +1613,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/AudioLogicVehicle.cpp`, 54ba4a1e09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/PolRadioChannel.cpp`, f41b8d80c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, dbfcf5a6ee: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/FrontendButtons.cpp`, 0a6888b72c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, cb42b05dac: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 2accef634e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, a7c35a55da: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1619,6 +1665,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/Frontend_PS2.cpp`, 5f264f8519: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 0a78c67e22: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 53eba9b2c9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/PadRead.cpp`, 1d449ab9cd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/PadRead.cpp`, e2c7492833: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCard.cpp`, 0de216a10b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCard.cpp`, e5352593e7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCardLoad.cpp`, 70f13601dc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1632,12 +1680,14 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/GameStart.cpp`, 3eabe96c01: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedPhysics.cpp`, 404ed8e9c9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/PedPhysics.cpp`, cc34db0eb5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/peds/PedWalkAround.cpp`, cbcb3b3fe2: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionLineModel.cpp`, 0e7013dfae: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionLineModel.cpp`, dde2d53cc9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 9df4de3715: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, e22ed3e74d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 80b8d0b370: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameRestart.cpp`, 5c136946ae: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/PadRead.cpp`, 7761813dba: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/extras/custompipes_gl.cpp`, 998eb6cef6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/CopPed.cpp`, 3fe180793a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/peds/CopPed.cpp`, 52abd0a387: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1650,11 +1700,16 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/GameStart.cpp`, dd92d20072: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/main.cpp`, 7353696848: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/main.cpp`, 9218a9ee49: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/mainEvents.cpp`, 61d6611e41: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/entities/PhysicalImpact.cpp`, edc0d6773b: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/audio/AudioLogicMissionUpdate.cpp`, fdeddaf850: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 7b01534365: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocate.cpp`, 12cb694049: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocateCar.cpp`, ebfb82ee83: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebugCommands.cpp`, b010e5cab8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptDebugCommands.cpp`, e2b336f390: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, f0a54e2a4e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/FrontendButtons.cpp`, 7ebed80f9e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendProcess.cpp`, 86d22218ec: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2State.cpp`, 3da59ef81b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2State.cpp`, 669b3ea6ef: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1674,6 +1729,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/renderer/HudNames.cpp`, ac8f75f4b4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FileLoaderModels.cpp`, 7f5b1b4fc7: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FileLoaderObjectModels.cpp`, 3999e2655c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/GameTidyModels.cpp`, 2f79de645f: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/core/GameTidyModels.cpp`, 9971fd7086: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/PadMenu.cpp`, 404cd54153: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/PadMenu.cpp`, f253cf9e9b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/peds/CopPatrol.cpp`, 20c28ece65: the same in every #if branch, also in those that the played build leaves out (logic.py)
