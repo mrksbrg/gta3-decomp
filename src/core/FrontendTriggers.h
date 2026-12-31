@@ -871,43 +871,44 @@ TriggerSave_NewGameSelectYes(CMenuMultiChoiceTriggered *widget)
 void
 TriggerSave_DeleteGameDeleteGame(CMenuMultiChoiceTriggered *widget)
 {
-	if ( widget )
+	if ( !widget )
+		return;
+
+	LeaveSpecialZone();
+	
+	if ( !MemCardAccessTriggerCaller.CanCall() )
 	{
-		LeaveSpecialZone();
+		MemCardAccessTriggerCaller.SetTrigger(TriggerSave_DeleteGameDeleteGame, widget);
+		return;
+	}
+
+	// Deleting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FEDL_WR"), CRGBA(200, 50, 50, 192));
+	
+	TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS)
+	{
+		// Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
+		MenuSaveZoneMSG_1.m_numTexts = 0;
+		MenuSaveZoneMSG_1.AddText(TheText.Get("FES_DEE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
 		
-		if ( !MemCardAccessTriggerCaller.CanCall() )
-			MemCardAccessTriggerCaller.SetTrigger(TriggerSave_DeleteGameDeleteGame, widget);
-		else
-		{
-			// Deleting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-			DisplayMemoryCardAccessMsg(TheText.Get("FEDL_WR"), CRGBA(200, 50, 50, 192));
-			
-			TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS)
-			{
-				// Deleting Failed! Check Memory Card (PS2) in MEMORY CARD slot 1 and please try again.
-				MenuSaveZoneMSG_1.m_numTexts = 0;
-				MenuSaveZoneMSG_1.AddText(TheText.Get("FES_DEE"), X(-80.0f), YF(20.0f), TEXT_COLOR, 0);
-				
-				MenuSaveZoneMSG_2.m_numOptions = 0;
-				MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSave_BackToMainMenu, 0, 0);
-				
-				MenuPageSaveZone_Message.ActivatePage();
-				pMenuSave = &MenuPageSaveZone_Message;
-				
-				bMemoryCardSpecialZone = false;
-				bIgnoreTriangleButton  = true;
-			}
-			else
-			{
-				FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
-				FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
-				
-				pMenuSave = &MenuPage_SaveBasic;
-				pMenuSave->ActivatePage();
-			}
-		}
+		MenuSaveZoneMSG_2.m_numOptions = 0;
+		MenuSaveZoneMSG_2.AddOption(TheText.Get("FESZ_OK"), X(100.0f), YF(15.0f), TriggerSave_BackToMainMenu, 0, 0);
+		
+		MenuPageSaveZone_Message.ActivatePage();
+		pMenuSave = &MenuPageSaveZone_Message;
+		
+		bMemoryCardSpecialZone = false;
+		bIgnoreTriangleButton  = true;
+	}
+	else
+	{
+		FillMenuWithMemCardFileListing(&MenuSaveLG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_LoadGameLoadGameSelect,     nil, 0, 34, 22);
+		FillMenuWithMemCardFileListing(&MenuSaveDG_2, TriggerSave_BackToMainMenuTwoLines, TriggerSave_DeleteGameDeleteGameSelect, nil, 0, 34, 22);
+		
+		pMenuSave = &MenuPage_SaveBasic;
+		pMenuSave->ActivatePage();
 	}
 }
 
