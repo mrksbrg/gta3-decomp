@@ -72,6 +72,25 @@ HitBoxesVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
 		ProcessBoxAndSurface(*(CColLine*)at.line, at.model->boxes[i], point, coldist);
 	}
 }
+
+// Gives the first triangle that counts to the vector unit
+static void
+SendFirstTriangle(const VuLineAtModel &at, int &i, VuTriangle &vutri, CColTriangle *&lasttri)
+{
+	for(i = 0; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+
+		CColTriangle *tri = &at.model->triangles[i];
+		at.model->vertices[tri->a].Unpack(vutri.v0);
+		at.model->vertices[tri->b].Unpack(vutri.v1);
+		at.model->vertices[tri->c].Unpack(vutri.v2);
+		at.model->trianglePlanes[i].Unpack(vutri.plane);
+
+		LineToTriangleCollisionCompressed(at.line[0], at.line[1], vutri);
+		lasttri = tri;
+		break;
+	}
+}
 #endif
 
 #ifndef VU_COLLISION
@@ -150,19 +169,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	CalculateTrianglePlanes(&model);
 	VuTriangle vutri;
 	CColTriangle *lasttri = nil;
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
-
-		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-		lasttri = tri;
-		break;
-	}
+	SendFirstTriangle({ newline, &model, ignoreSeeThrough }, i, vutri, lasttri);
 #ifdef FIX_BUGS
 	// no need to check first again
 	i++;
