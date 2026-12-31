@@ -2671,3 +2671,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,D,WaitForNewKey,src/core/FrontendOptionActions.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,SelectAudioHardware,src/core/FrontendOptionActions.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,P,CPed::RemoveWeaponWhenEnteringVehicle,src/peds/Ped.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedEnterCar.cpp: CPed::SetEnterCar_AllClear differs
+2026-12-31,,S,CMenuManager::SetLayoutOfPage,src/core/Frontend.cpp src/core/FrontendLayout.cpp,identical,19.44.35230,d06a7ceb3560,
