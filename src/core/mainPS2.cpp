@@ -274,6 +274,20 @@ IsGameToRestart(void)
 	return FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD;
 }
 
+static void
+DrawGameOrMenuBackground(void)
+{
+	if (IsGameVisible() )
+	{
+
+		RenderGame();
+	}
+	else
+	{
+		ClearScreenBehindMenu();
+	}
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -336,15 +350,7 @@ void TheGame(void)
 
 			PUSH_MEMID(MEMID_RENDER);
 
-			if (IsGameVisible() )
-			{
-
-				RenderGame();
-			}
-			else
-			{
-				ClearScreenBehindMenu();
-			}
+			DrawGameOrMenuBackground();
 
 			RenderMenus();
 
