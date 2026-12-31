@@ -681,33 +681,12 @@ CountArgs(RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 	}
 }
 
-static RwChar **
-CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+static void
+FindArgs(RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
 {
-	RwInt32 numArgs = 0;
 	RwBool inArg, inString;
-	RwInt32 i, len;
-	RwChar *res, *str, **aptr;
+	RwInt32 i;
 
-	len = (int)strlen(cmdLine);
-
-	/* 
-	 * Count the number of arguments...
-	 */
-	CountArgs(cmdLine, len, numArgs);
-
-	/* 
-	 * Allocate memory for result...
-	 */
-	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
-	str = res + sizeof(RwChar *) * numArgs;
-	aptr = (RwChar **)res;
-
-	strcpy(str, cmdLine);
-
-	/*
-	 * Walk through cmdLine again this time setting pointer to each arg...
-	 */
 	inArg = FALSE;
 	inString = FALSE;
 
@@ -734,6 +713,35 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			*aptr++ = &str[i];
 		}
 	}
+}
+
+static RwChar **
+CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+{
+	RwInt32 numArgs = 0;
+	RwInt32 len;
+	RwChar *res, *str, **aptr;
+
+	len = (int)strlen(cmdLine);
+
+	/* 
+	 * Count the number of arguments...
+	 */
+	CountArgs(cmdLine, len, numArgs);
+
+	/* 
+	 * Allocate memory for result...
+	 */
+	res = (RwChar *)malloc(sizeof(RwChar *) * numArgs + len + 1);
+	str = res + sizeof(RwChar *) * numArgs;
+	aptr = (RwChar **)res;
+
+	strcpy(str, cmdLine);
+
+	/*
+	 * Walk through cmdLine again this time setting pointer to each arg...
+	 */
+	FindArgs(cmdLine, len, str, aptr);
 
 	*argCount = numArgs;
 
