@@ -1372,13 +1372,8 @@ MapCharacterKeys(void)
 }
 
 static void
-initkeymap(void)
+MapControlAndFunctionKeys(void)
 {
-	int i;
-	for (i = 0; i < GLFW_KEY_LAST + 1; i++)
-		keymap[i] = rsNULL;
-
-	MapCharacterKeys();
 	keymap[GLFW_KEY_ESCAPE] = rsESC;
 	keymap[GLFW_KEY_ENTER] = rsENTER;
 	keymap[GLFW_KEY_TAB] = rsTAB;
@@ -1424,6 +1419,11 @@ initkeymap(void)
 	keymap[GLFW_KEY_F23] = rsNULL;
 	keymap[GLFW_KEY_F24] = rsNULL;
 	keymap[GLFW_KEY_F25] = rsNULL;
+}
+
+static void
+MapKeypadAndShiftKeys(void)
+{
 	keymap[GLFW_KEY_KP_0] = rsPADINS;
 	keymap[GLFW_KEY_KP_1] = rsPADEND;
 	keymap[GLFW_KEY_KP_2] = rsPADDOWN;
@@ -1450,6 +1450,18 @@ initkeymap(void)
 	keymap[GLFW_KEY_RIGHT_ALT] = rsRALT;
 	keymap[GLFW_KEY_RIGHT_SUPER] = rsRWIN;
 	keymap[GLFW_KEY_MENU] = rsNULL;
+}
+
+static void
+initkeymap(void)
+{
+	int i;
+	for (i = 0; i < GLFW_KEY_LAST + 1; i++)
+		keymap[i] = rsNULL;
+
+	MapCharacterKeys();
+	MapControlAndFunctionKeys();
+	MapKeypadAndShiftKeys();
 }
 
 static bool
