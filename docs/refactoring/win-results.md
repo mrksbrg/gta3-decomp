@@ -1,5 +1,15 @@
 # Results of the checks of lane win
 
+**REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
+
+- **Recipe E:** an `#if` may be cut in two between caller and helper, as Recipes V and R may already, if the old text has the same condition and `logic.py` finds both texts the same in every branch.
+- **Recipe A:** a macro that only stands for a list of arguments, as `LOSARGS`, is written out. A struct that a function got as `const S &` may be handed on as a whole, where the old text gave its fields one by one. A default value may go if every call wrote that value anyway.
+- **Recipes V and R:** the struct may have an `RwRGBA` field.
+- **`logic.py`:** `case 3: break;` in a switch without a default equals no case.
+- **Stricter:** the `#else` of a condition that is not in `played-ifs.csv` counts as left out, as its `#if` does. No file in `src/` has one now.
+- **Left-out code is compiled already:** `step.py` turns each switch in the changed file over and compiles it on Windows (its line `switches`). A draft that has not been through `step.py` has not been compiled that way. What no Windows build reaches: `GTA_PS2` and `PS2`, `glfw.cpp`, and code under `#if 0`.
+- **Tested:** all 1,105 tool tests; 62 planted faults, all refused.
+
 **THREE REPAIRS AND ONE STRICTER CHECK, FOR EVERY LANE** (2026-12-31 09:02, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
 
 - **Recipes V and R:** only structs that the step brings have to meet the recipe. An older one that the function also names, as `ExplosionParties` in `AddExplosion`, no longer counts.

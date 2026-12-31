@@ -205,7 +205,7 @@ def main():
         print("%-7s %s  [%.0fs]" % (check, text, time.time() - t0))
         sys.stdout.flush()
 
-    may_be_unproven = unproven.SWITCH and a.recipe in unproven.RECIPES
+    may_be_unproven = unproven.SWITCH and (a.recipe in unproven.RECIPES or a.recipe in own.RECIPES)
     loose = False  # nothing proves this step, and it is made all the same: unproven.py
     sensitive = ""  # why the step has to be replayed before anything else
     files = guard.changed_files()

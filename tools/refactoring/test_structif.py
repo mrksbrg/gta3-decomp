@@ -255,6 +255,16 @@ class CutInTwo(Judged):
             self.assertEqual(replayed.cut_in_two(count(["#ifdef A", "#endif"]), "#ifdef A\n\tF();\n#endif\n", new), count(["#ifdef A", "#endif"]), new)
 
 
+class CutInTwoByE(CutInTwo):
+    """The same with a struct that stood there before, so the step is a plain Recipe E"""
+    NEW = CutInTwo.OTHER[1]
+    HELPER = NEW[NEW.index("static void"):NEW.index("void\nCPed::Walk")]
+    OTHER = NEW.replace(HELPER, "").replace("#endif\n\t\t\tFindCorners(size, c);\n", "#else\n\t\t\tBegin(size);\n#endif\n\t\t\tc.left = Left(size);\n\t\t\tc.right = Right(size);\n\t\t\tc.top = Top(size);\n"), NEW
+
+    def judge(self, new, old=CORNERS, recipe="E"):
+        return super().judge(new, old, recipe)
+
+
 class Together(unittest.TestCase):
     """everyswitch.py compiles every combination of the switches in the struct"""
     def test_all(self):

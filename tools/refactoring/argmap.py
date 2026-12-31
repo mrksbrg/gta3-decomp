@@ -10,12 +10,14 @@ where none gets there. So this file asks the text, in every changed file, also b
     word the old body. A parameter that the body never uses is found by its name
   * each field has exactly the type of its parameter, and the struct only stores (packed.py)
   * each call, with its values written out in the order of the old parameters, is word for word the old call. A struct that a
-    function got as a parameter may be handed on as a whole
+    function got as a parameter may be handed on as a whole; one that stood there before, if nothing can change it (ownrefs.py)
   * everything else in the file is word for word as before, but for the new struct. The struct may also stand there already, and
     move up if it stays the same
   * a `static` function of the file that took a struct made of the parameters may get the new one as a whole
   * of several functions of one name, only one may change, and the number of arguments has to tell them apart
+  * a macro of the file that only stands for a list of arguments, `#define ARGS a, b`, is written out where it stands
   * an #if between the arguments of a call is taken apart: all of this holds for each way to choose its lines
+  * a parameter with a default value may go into the struct if every call wrote it already
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
@@ -34,6 +36,7 @@ sys.path.insert(0, HERE)
 import callorder  # noqa: E402
 import callerslocal  # noqa: E402
 import heldcopy  # noqa: E402
+import ownrefs  # noqa: E402
 import commandtable  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
@@ -619,7 +622,17 @@ def foreign_in_full(t, c, known, by):
     return out
 
 
-def unpacked(text, functions, known, maps, notes, takers=()):
+def held(text, name, known, safe):
+    """[(type, name, struct)] of the parameters `const S &` of a function that the step leaves alone, of which `safe` says that nothing changes them:
+    such a one may go as a whole where the old text gave its fields one by one"""
+    head = heads(text).get(name)
+    if not head or not head[0] or head[0] == "?" or head[0][0] == "?":
+        return []
+    kinds = [(k, n, struct_of(k, known) if k.startswith("const ") and k.endswith("&") else "") for k, n in head[0]]
+    return [x for x in kinds if x[2] and x[2] not in KNOWN and safe(name, x[1])]
+
+
+def unpacked(text, functions, known, maps, notes, takers=(), safe=lambda name, var: False):
     """The words of the new text as the old one would write them. `maps`: {function: {leaf: number of the old parameter}}"""
     w = words(text)
     t, lines = [x for x, _ in w], [n for _, n in w]
@@ -687,7 +700,9 @@ def unpacked(text, functions, known, maps, notes, takers=()):
             out += turn(i, j, None)
         elif not span[2]:
             head = i + t[i:j].index("{")
-            out += t[i:head] + turn(head, j, Changed("", "", "", False, [], [], []))
+            here = next(g for g in splits.functions(text) if g.start == span[0])
+            own = held(text, here.name, known, safe) if any(x in by for x in t[head:j]) else []
+            out += t[i:head] + turn(head, j, Changed("", "", "", False, [], own, []))
         else:
             c = span[2]
             start = i + t[i:j].index("(")
@@ -802,7 +817,9 @@ def old_words(text, functions, maps):
         c = None if c and of_another_class(t, i, c, classes) else c
         found = declaration(t, i, c.old, c.name) if c and t[i + 1:i + 2] == ["("] else None
         if found:
-            out += declared(t, i, c, found[1])
+            # a field has no default value, so each call writes it now: one that left it out is another call than before
+            inside = {k for leaf, k in maps[c.name].items() if len(leaf) == 2}
+            out += declared(t, i, c, [[] if k in inside else v for k, v in enumerate(found[1])])
             i = found[0] + 1
             continue
         end = closing(t, i + 1) if c and t[i + 1:i + 2] == ["("] and is_call_of(t, i, c) is not False else 0
@@ -842,7 +859,18 @@ def in_order(line, c, given, place, effects, rel):
                         raise Refused("line %d: %s and %s are arguments of %s, and %s" % (line, x[1], y[1], c.name, why))
 
 
-def left_behind(functions, others, effects):
+def had_defaults(c, texts):
+    """How many of the last parameters had a default value in the old declaration"""
+    most = 0
+    for text in texts.values():
+        t = [w for w, _ in words(text)] if re.search(r"\b%s\b" % c.short, text) else []
+        for i, x in enumerate(t):
+            found = declaration(t, i, c.old, c.name) if x == c.short and t[i + 1:i + 2] == ["("] else None
+            most = max(most, len([v for v in found[1] if v]) if found else 0)
+    return most
+
+
+def left_behind(functions, others, effects, defaults):
     """(problems, notes): calls in files that the step did not change"""
     bad, read = [], []
     for f, text in others.items():
@@ -857,7 +885,7 @@ def left_behind(functions, others, effects):
                 if x != c.short or t[i + 1:i + 2] != ["("]:
                     continue
                 sure = is_call_of(t, i, c)
-                if sure is False or not len(c.old) - c.optional <= len(pieces(t[i + 2:closing(t, i + 1)])) <= len(c.old):
+                if sure is False or not len(c.old) - defaults[c.name] <= len(pieces(t[i + 2:closing(t, i + 1)])) <= len(c.old):
                     continue
                 twins = [b for b in effects.bodies.get(c.short, []) if b.owner != c.owner]
                 if sure or not twins:
@@ -985,6 +1013,53 @@ def between_arguments(text):
     return out
 
 
+def with_lists(text):
+    """The text with every macro written out that only stands for a list of arguments, as `#define ARGS a, b, F(c)`. Every line keeps its number.
+    Only one without parameters, defined once in this file, under no #if of its own, and used behind that line and in front of its #undef."""
+    text = text.replace("\r\n", "\n")
+    rows = cppscan.blank(text, True).split("\n")
+    real, code, depth, n, found = text.split("\n"), cppscan.blank(text), 0, 0, []
+    while n < len(rows):
+        last, m = n, re.match(r"\s*#\s*(\w+)", rows[n])
+        while rows[last].rstrip().endswith("\\") and last + 1 < len(rows):
+            last += 1
+        if m:
+            depth += m.group(1).startswith("if") - (m.group(1) == "endif")
+            whole = " ".join(l.rstrip().rstrip("\\") for l in rows[n:last + 1])
+            d = re.match(r"\s*#\s*define\s+(\w+)[ \t]+(.*\S)", whole)
+            if d and not depth and "#" not in d.group(2) and "//" not in d.group(2) and is_list(d.group(2)):
+                found.append((d.group(1), re.sub(r"\s+", " ", d.group(2)), n, last))
+        n = last + 1
+    for name, body, first, last in found:
+        at = lambda k: sum(len(l) + 1 for l in real[:k])  # noqa: E731
+        text, code = "\n".join(real), cppscan.blank("\n".join(real))
+        ends = [k for k, l in enumerate(rows) if re.match(r"\s*#\s*undef\s+%s\s*$" % name, l)]
+        used = [m.start() for m in re.finditer(r"\b%s\b" % name, code)]
+        used = [u for u in used if not at(first) <= u < at(last + 1) and not any(at(k) <= u < at(k + 1) for k in ends)]
+        end = at(ends[0]) if ends else len(text)
+        plain = [code[code.rfind("\n", 0, u) + 1:].lstrip()[:1] != "#" for u in used]
+        if len(ends) > 1 or re.search(r"\b%s\b" % name, body) or not used or not all(plain) or not all(at(last + 1) <= u < end for u in used):
+            continue
+        for u in reversed(used):
+            k = text.count("\n", 0, u)
+            c = u - (text.rfind("\n", 0, u) + 1)
+            real[k] = real[k][:c] + body + real[k][c + len(name):]
+        for k in list(range(first, last + 1)) + ends:
+            real[k] = ""
+    return "\n".join(real)
+
+
+def is_list(body):
+    """Is this text several arguments, with every bracket closed?"""
+    depth, commas = 0, 0
+    for w in body:
+        depth += (w in OPEN) - (w in CLOSE)
+        commas += w == "," and not depth
+        if depth < 0 or w == ";" and not depth:
+            return False
+    return not depth and commas > 0
+
+
 def in_one_way(text, truth):
     """The text with only the lines that are left between arguments when the conditions have these values. All others stay, and every line
     keeps its number."""
@@ -1005,10 +1080,11 @@ def in_one_way(text, truth):
     return "\n".join(rows)
 
 
-def compare(old, new, others, effects):
+def compare(old, new, others, effects, safe=lambda name, var: False):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
-    the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026)."""
-    bad, read = compare_one(old, new, others, effects)
+    the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026). `safe`: see held()."""
+    old, new = [{f: with_lists(t) if f.endswith(".cpp") else t for f, t in x.items()} for x in (old, new)]
+    bad, read = compare_one(old, new, others, effects, safe)
     if not bad:
         return bad, read
     try:
@@ -1026,7 +1102,7 @@ def compare(old, new, others, effects):
         reads = []
         for values in itertools.product((True, False), repeat=len(asked)):
             truth = dict(zip(sorted(asked), values))
-            no, read = compare_one(*[{f: in_one_way(t, truth) for f, t in x.items()} for x in both], others, effects)
+            no, read = compare_one(*[{f: in_one_way(t, truth) for f, t in x.items()} for x in both], others, effects, safe)
             if no:
                 return ["with %s: %s" % (", ".join("%s %s" % (n, "true" if v else "false") for n, v in truth.items()), x) for x in no], read
             reads += [x for x in read if x not in reads]
@@ -1035,7 +1111,7 @@ def compare(old, new, others, effects):
         return bad + [str(e)], read
 
 
-def compare_one(old, new, others, effects):
+def compare_one(old, new, others, effects, safe):
     """compare() of the texts as they stand"""
     try:
         old, new = without_defaults(old, new, others)
@@ -1080,7 +1156,7 @@ def compare_one(old, new, others, effects):
         noted = []
         for f in bare:
             notes = []
-            now = unpacked(bare[f], functions, known, maps, notes, takers[f])
+            now = unpacked(bare[f], functions, known, maps, notes, takers[f], safe)
             then = old_words(was[f], functions, maps)
             if now != then:
                 k = next((i for i, (a, b) in enumerate(zip(then, now)) if a != b), min(len(then), len(now)))
@@ -1094,7 +1170,7 @@ def compare_one(old, new, others, effects):
                 raise Refused(why)
     except Refused as e:
         return [str(e)], []
-    bad, read = left_behind(functions, others, effects)
+    bad, read = left_behind(functions, others, effects, {c.name: max(c.optional, had_defaults(c, was)) for c in functions})
     return bad, read + [x for c in functions for x in beside(c, was)]
 
 
@@ -1103,7 +1179,7 @@ def check(files, base="HEAD", tip=None):
     old, new = texts_of(files, base, tip)
     texts = callorder.src_texts(commit)
     texts = dict(texts) if not isinstance(texts, dict) else texts
-    return compare(old, new, {f: cppscan.const_first(t) for f, t in texts.items() if f not in files}, callorder.effects(commit))
+    return compare(old, new, {f: cppscan.const_first(t) for f, t in texts.items() if f not in files}, callorder.effects(commit), lambda name, var: var in ownrefs.private(name, tip))
 
 
 def main():

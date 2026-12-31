@@ -1,5 +1,17 @@
 # Results of the checks of lane lap1
 
+**FOR YOU, WITH THE TOOLS OF THIS PUSH** (2026-12-31 12:47): the two rows for `effect` and `objMat` in `PedInterests.cpp` have an empty scope now, `FindKindsAtCorners` may go as Recipe E with `--trial left-out`, and the empty cases in `FrontendPs2Input.cpp` may go. All 32 steps up to 94447f0e9 are joined for round 90. `re3.cpp` with PS2_MENU: the original names `CMenuScreenCustom::CMenuEntry` in the same loops, so the messages from `LoadCustomFrontendOption` are old ones, and the step needs no repair.
+
+**REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
+
+- **Recipe E:** an `#if` may be cut in two between caller and helper, as Recipes V and R may already, if the old text has the same condition and `logic.py` finds both texts the same in every branch.
+- **Recipe A:** a macro that only stands for a list of arguments, as `LOSARGS`, is written out. A struct that a function got as `const S &` may be handed on as a whole, where the old text gave its fields one by one. A default value may go if every call wrote that value anyway.
+- **Recipes V and R:** the struct may have an `RwRGBA` field.
+- **`logic.py`:** `case 3: break;` in a switch without a default equals no case.
+- **Stricter:** the `#else` of a condition that is not in `played-ifs.csv` counts as left out, as its `#if` does. No file in `src/` has one now.
+- **Left-out code is compiled already:** `step.py` turns each switch in the changed file over and compiles it on Windows (its line `switches`). A draft that has not been through `step.py` has not been compiled that way. What no Windows build reaches: `GTA_PS2` and `PS2`, `glfw.cpp`, and code under `#if 0`.
+- **Tested:** all 1,105 tool tests; 62 planted faults, all refused.
+
 **TWO FILES MORE FOR YOU** (2026-12-31 12:35): `src/core/mainSplash.cpp` (9.68, functions that take many strings) and `src/core/re3DebugMenu.cpp` (9.68, functions that take many plain numbers). No step was tried in either; a struct for the arguments (Recipe A) may do. What else is left in lane win waits for the owner's word on a rule: `Frontend_PS2.cpp` 9.38 and `FrontendTriggers.h` 9.24, both too long, and `mainPS2.cpp` 9.43, one long table inside a function.
 
 **FILES OF LANE WIN GO TO LANE LAP1** (2026-12-31 09:02, in the commit that brings this line). `backlog.csv` says so; take it from `campaign/win-01` first, or `step.py` refuses the files.

@@ -64,9 +64,10 @@ GROUP = "	switch(c) {\n	case A:\n	case B:\n	case C:\n		%s\n	default:\n		%s\n	}\n
 class GroupFirst(unittest.TestCase):
     def setUp(self):
         self.was, groupfirst.ON = groupfirst.ON, True
+        self.files, groupfirst.FILES = groupfirst.FILES, {"src/core/a.cpp"}
 
     def tearDown(self):
-        groupfirst.ON = self.was
+        groupfirst.ON, groupfirst.FILES = self.was, self.files
 
     def said(self, old, new, f="src/core/a.cpp"):
         return groupfirst.check({f: (old, new)})[0][1]
@@ -76,6 +77,11 @@ class GroupFirst(unittest.TestCase):
         groupfirst.ON = False
         self.assertIn("off", self.said(OLD, NEW))
         self.assertNotIn("groupfirst.py", own.RECIPES.values())
+
+    def test_only_three_files(self):
+        self.assertEqual({"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp"}, self.files)
+        self.assertEqual("", self.said(OLD, NEW))
+        self.assertIn("is for", self.said(OLD, NEW, "src/core/b.cpp"))
 
     def test_the_same(self):
         self.assertEqual(self.said(OLD, NEW), "")

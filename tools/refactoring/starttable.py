@@ -34,6 +34,7 @@ import trial  # noqa: E402
 from commandtable import Refused, split  # noqa: E402
 
 ON = False  # the owner decides
+RECIPE = "BB"
 LEAST = 3
 MACRO = re.compile(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)\((\w+)\)[ \t]+(.*?)[ \t]*$")
 LINK = r'if \( ! strncmp \( ("\w+") , (\w+) , (sizeof \( "\w+" \) - 1|\d+) \) \) (\{ )?(\w+(?: :: \w+)*) \( \) ;(?(4) \})'

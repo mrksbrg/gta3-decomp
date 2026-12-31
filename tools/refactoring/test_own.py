@@ -8,6 +8,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import constants  # noqa: E402
 import everybranch  # noqa: E402
+import groupfirst  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
@@ -73,7 +74,7 @@ class Own(unittest.TestCase):
         said = step.recipes()
         for r, tool in own.RECIPES.items():
             self.assertIn(r, said)  # the playbook
-            self.assertIn(r, unproven.RECIPES)
+            self.assertTrue(r in unproven.RECIPES or r in {m.RECIPE for m in own.LATER}, r)
             self.assertIn(r, own.WHAT)
             self.assertTrue(os.path.exists(os.path.join(machine.REPO, "tools", "refactoring", tool)))
             self.assertNotIn(r, step.MANY_FUNCTIONS)
@@ -86,6 +87,19 @@ class Own(unittest.TestCase):
                 wrong = new.replace(a, b, 1)
                 self.assertNotEqual([], asked(r, old, wrong, own.problems, r, [FILE]), (r, a, b))
             self.assertNotEqual([], asked(r, old, wrong, everybranch.check, [FILE], "HEAD", None, r)[0])
+
+    def test_the_three_with_a_switch(self):
+        """Z, AA and BB: asked through own.py they take the right step and refuse one planted fault; while they are off no step may use them"""
+        import test_groupfirst, test_lookrow, test_starttable  # noqa: E401
+        for test, fault in ((test_lookrow, ("SFX_BELL", "SFX_BEEP")), (test_groupfirst, ("IsOneOf(", "!IsOneOf(")), (test_starttable, ("strncmp(", "strcmp("))):
+            check = next(m for m in own.LATER if "test_" + m.__name__ == test.__name__)
+            self.assertEqual(check.ON, check.RECIPE in own.RECIPES)
+            self.assertIn(fault[0], test.NEW)
+            with mock.patch.object(check, "ON", True), mock.patch.object(groupfirst, "FILES", {FILE}):
+                self.assertEqual([], asked(check.RECIPE, test.OLD, test.NEW, own.problems, check.RECIPE, [FILE]))
+                self.assertNotEqual([], asked(check.RECIPE, test.OLD, test.NEW.replace(*fault, 1), own.problems, check.RECIPE, [FILE]))
+            with mock.patch.object(check, "ON", False):
+                self.assertNotEqual([], asked(check.RECIPE, test.OLD, test.NEW, own.problems, check.RECIPE, [FILE]))
 
     def test_unseen(self):
         """A function inside a class or a namespace is found if it stands one tab in for each of them. In another
