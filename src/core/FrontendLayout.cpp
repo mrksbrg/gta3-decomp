@@ -63,6 +63,23 @@ CMenuManager::SetFontOfSettings(void)
 	CFont::SetRightJustifyOff();
 }
 
+#ifdef CUSTOM_FRONTEND_OPTIONS
+static void
+AlignTextOfCustomScreen(CCustomScreenLayout *custom)
+{
+	if (custom->alignment == FESCREEN_LEFT_ALIGN) {
+		CFont::SetCentreOff();
+		CFont::SetRightJustifyOff();
+	} else if (custom->alignment == FESCREEN_RIGHT_ALIGN) {
+		CFont::SetCentreOff();
+		CFont::SetRightJustifyOn();
+	} else {
+		CFont::SetRightJustifyOff();
+		CFont::SetCentreOn();
+	}
+}
+#endif
+
 void
 CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight)
 {
@@ -147,16 +164,7 @@ CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeig
 				lineHeight = custom->lineHeight;
 				CFont::SetFontStyle(FONT_LOCALE(custom->font));
 				CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = custom->fontScaleX), MENU_Y(MENU_TEXT_SIZE_Y = custom->fontScaleY));
-				if (custom->alignment == FESCREEN_LEFT_ALIGN) {
-					CFont::SetCentreOff();
-					CFont::SetRightJustifyOff();
-				} else if (custom->alignment == FESCREEN_RIGHT_ALIGN) {
-					CFont::SetCentreOff();
-					CFont::SetRightJustifyOn();
-				} else {
-					CFont::SetRightJustifyOff();
-					CFont::SetCentreOn();
-				}
+				AlignTextOfCustomScreen(custom);
 			} else
 #endif
 			{
