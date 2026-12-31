@@ -842,47 +842,8 @@ SetCentreSizeOfMenu(void)
 }
 
 void
-CMenuManager::Draw()
+CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight)
 {
-	CFont::SetBackgroundOff();
-	CFont::SetPropOn();
-	CFont::SetCentreOff();
-	CFont::SetJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
-	PrintVersionOfMenu();
-	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
-	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
-
-	PrintSpecialPage(this);
-
-	// Header height isn't accounted, we will add that later.
-	float nextYToUse = 40.0f;
-
-	// Page name
-#ifdef PS2_SAVE_DIALOG
-	if(!m_bRenderGameInMenu)
-#endif
-	DrawNameOfPage(nextYToUse);
-
-	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
-	CFont::SetRightJustifyOff();
-	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
-
-	// Label
-	PrintLabel();
-
-	// Not a bug, we just want HFoV+ on menu
-	SetCentreSizeOfMenu();
-
-#ifdef PS2_LIKE_MENU
-	bool itemsAreSelectable = !bottomBarActive;
-#else
-	bool itemsAreSelectable = true;
-#endif
-	int lineHeight;
-	int headerHeight;
-	int columnWidth;
 	switch (m_nCurrScreen) {
 		case MENUPAGE_STATS:
 		case MENUPAGE_BRIEFS:
@@ -984,6 +945,51 @@ CMenuManager::Draw()
 			}
 			break;
 	}
+}
+
+void
+CMenuManager::Draw()
+{
+	CFont::SetBackgroundOff();
+	CFont::SetPropOn();
+	CFont::SetCentreOff();
+	CFont::SetJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	PrintVersionOfMenu();
+	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
+	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
+
+	PrintSpecialPage(this);
+
+	// Header height isn't accounted, we will add that later.
+	float nextYToUse = 40.0f;
+
+	// Page name
+#ifdef PS2_SAVE_DIALOG
+	if(!m_bRenderGameInMenu)
+#endif
+	DrawNameOfPage(nextYToUse);
+
+	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+	CFont::SetScale(MENU_X(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_X), MENU_Y(MENUACTION_SCALE_MULT * MENU_TEXT_SIZE_Y));
+	CFont::SetRightJustifyOff();
+	CFont::SetColor(CRGBA(LABEL_COLOR.r, LABEL_COLOR.g, LABEL_COLOR.b, FadeIn(255)));
+
+	// Label
+	PrintLabel();
+
+	// Not a bug, we just want HFoV+ on menu
+	SetCentreSizeOfMenu();
+
+#ifdef PS2_LIKE_MENU
+	bool itemsAreSelectable = !bottomBarActive;
+#else
+	bool itemsAreSelectable = true;
+#endif
+	int lineHeight;
+	int headerHeight;
+	int columnWidth;
+	SetLayoutOfPage(columnWidth, headerHeight, lineHeight);
 
 #ifdef PS2_LIKE_MENU
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
