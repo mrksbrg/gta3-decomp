@@ -49,6 +49,24 @@ struct HitOnBox
 };
 
 static void
+KeepHitOnX(const CColLine &line, const CColBox &box, float t, HitOnBox &hit)
+{
+	float y, z;
+
+	// y of intersection
+	y = line.p0.y + (line.p1.y - line.p0.y)*t;
+	if(IsBetween(y, box.min.y, box.max.y)){
+		// z of intersection
+		z = line.p0.z + (line.p1.z - line.p0.z)*t;
+		if(IsCloserHitInZ(box, z, t, hit.mint)){
+			hit.mint = t;
+			hit.p = CVector(box.min.x, y, z);
+			hit.normal = CVector(-1.0f, 0.0f, 0.0f);
+		}
+	}
+}
+
+static void
 KeepHitOnY(const CColLine &line, const CColBox &box, float t, HitOnBox &hit)
 {
 	float x, z;
@@ -90,17 +108,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
 		// parameter along line where we intersect
 		t = (box.min.x - line.p0.x) / (line.p1.x - line.p0.x);
-		// y of intersection
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsBetween(y, box.min.y, box.max.y)){
-			// z of intersection
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsCloserHitInZ(box, z, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(box.min.x, y, z);
-				hit.normal = CVector(-1.0f, 0.0f, 0.0f);
-			}
-		}
+		KeepHitOnX(line, box, t, hit);
 	}
 
 	// max x plane
