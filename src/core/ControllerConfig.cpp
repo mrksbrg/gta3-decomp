@@ -138,6 +138,19 @@ ClearButtonStates(CControllerConfigManager *self)
 		self->m_aButtonStates[i] = false;
 }
 
+#if !defined __DINPUT_INCLUDED__ && defined RW_GL3
+static void
+StoreGamepadButtons(CControllerConfigManager *self)
+{
+	for (int32 i = 0; i < MAX_BUTTONS; i++) {
+		if (i == GLFW_GAMEPAD_BUTTON_GUIDE)
+			continue;
+
+		self->m_aButtonStates[MapIdToButtonId(i)-1] = self->m_NewState.mappedButtons[i];
+	}
+}
+#endif
+
 void CControllerConfigManager::UpdateJoyButtonState(int32 padnumber)
 {
 	ClearButtonStates(this);
@@ -152,12 +165,7 @@ void CControllerConfigManager::UpdateJoyButtonState(int32 padnumber)
 	}
 #elif defined RW_GL3
 	if (m_NewState.isGamepad) {
-		for (int32 i = 0; i < MAX_BUTTONS; i++) {
-			if (i == GLFW_GAMEPAD_BUTTON_GUIDE)
-				continue;
-
-			m_aButtonStates[MapIdToButtonId(i)-1] = m_NewState.mappedButtons[i];
-		}
+		StoreGamepadButtons(this);
 	} else {
 		for (int32 i = 0; i < Min(m_NewState.numButtons, MAX_BUTTONS); i++) {
 			m_aButtonStates[i] = m_NewState.buttons[i];
