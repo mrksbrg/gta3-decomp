@@ -368,3 +368,4 @@ lap1-362,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026
 lap1-363,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:17,b1fd0b595b,9.26,1,2026-12-31 04:18,bcd5ed7d35,9.53,kept
 lap1-364,src/renderer/SpecialFXLights.cpp,function CBrightLights::Render,2026-12-31 04:39,580aac5e72,8.66,0,2026-12-31 04:40,5237ab3b19,8.66,undone
 lap1-365,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:03,c35a14a2c8,9.53,0,2026-12-31 05:05,0da6ba972d,9.53,undone
+lap1-366,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:07,96e1a108f9,9.53,,,,,open
