@@ -152,6 +152,16 @@ IsCollectiveInArea(int32 command, const CheckedCollectiveArea &area, const float
 	return result;
 }
 
+static void
+SwapIfReversed(float &inf, float &sup)
+{
+	if (inf > sup) {
+		float tmp = inf;
+		inf = sup;
+		sup = tmp;
+	}
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -177,11 +187,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 		supY = *(float*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
-	if (infX > supX) {
-		float tmp = infX;
-		infX = supX;
-		supX = tmp;
-	}
+	SwapIfReversed(infX, supX);
 	if (infY > supY) {
 		float tmp = infY;
 		infY = supY;
