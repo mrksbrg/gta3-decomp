@@ -1,5 +1,21 @@
 # What stops the lowest files of lane mac
 
+**31 December, 06:20: four steps need entries in `checked-variables.csv` before their round (for lane win).** The variables are listed, but these commits make new versions of the functions. What reading showed:
+
+| Commit | Function | Variable | Why it is never read unset |
+|---|---|---|---|
+| `267e99229` | `CRunningScript::CarInAreaCheckCommand` | `infZ`, `supZ` | handed to `ShowCheckedArea` by reference, read there only where `area.b3D` is true, as before; `b3D` is the condition that sets them |
+| `897c46a06` | `CWeapon::Fire` | `fired` | only the question for fists or a bat behind it moved into a helper; every place that sets or reads `fired` is as it was |
+| `4325ec114` | `CWeapon::Fire` | `fired` | the `switch` that sets it moved word for word into `FireByType`, which gets it by reference; the cases of the old entry are the same. `2b1d21a67`, `4f80f7be2` and `270b8f133` go on inside `FireByType`: 10 of the 12 labels stand in two tables, each row sets `fired` as its case did |
+| `2ac962fe6` | `CCarCtrl::PickNextNodeRandomly` | `direction` | handed to `IsPickedDirectionAllowed` by reference and read there only behind `attempt != 0`, as before |
+
+**Two wishes for Recipe L (`rowtable.py`), measured on a copy:**
+
+- **A label with its class, and a table inside the function.** In a member function of `CSceneEdit` the case says `MOVIE_X`, and a table in front of the function has to say `CSceneEdit::MOVIE_X`. The check compares the two as text.
+  With both read as the same name, `SceneEditCommand.cpp` goes from 9.26 to 9.58.
+- **A `goto` in cases that the table does not take.** `cAudioManager::ProcessLoopingScriptObject` starts with 26 labels that only call a function with `sound` and return. A table of them takes `AudioLogicScriptObject.cpp` from 7.36 to 7.67,
+  but the check stops at `goto BankAlarm` further down, which the step does not touch.
+
 **31 December, night: the wider rules of 00:52 are used up.** Recipes Q, X and V with a member, Recipe A with an `#if` between arguments and the repaired tools gave the steps of tonight's push. What still waits:
 
 1. **`ExplosionAdd.cpp`** (9.22 to 9.52, for lane win): the draft packs the arguments of `CExplosion::AddExplosion` (Recipe A). One call has several random numbers in one expression, so `step.py` refuses it here.
