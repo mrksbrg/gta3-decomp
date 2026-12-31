@@ -24,6 +24,7 @@ identical code.
 
 import bisect
 import collections
+import contextlib
 import csv
 import functools
 import itertools
@@ -1209,12 +1210,18 @@ def only_reads(head, body):
     return True
 
 
+@functools.lru_cache(None)
+def places_of(names, tip):
+    """All lines in src/ that call, declare or define one of these names, each with the eight that follow"""
+    return guard.git("grep", "-h", "-E", "-A8", "(^|[^[:alnum:]_])(%s)[[:space:]]*\\(|#[[:space:]]*define[[:space:]]+(%s)([^[:alnum:]_]|$)" % (("|".join(sorted(names)),) * 2), *([tip] if tip else []), "--", "src") or ""  # not -w: it wants no letter behind the bracket
+
+
 def harmless(names, tip, texts, seen=frozenset()):
     """Those of the called functions `names` that nowhere in src/ are a macro or take something by a reference that is
     not const. So they cannot set a variable that they are given. With `places` for those that take only some so."""
     if not names:
         return Harmless()
-    found = guard.git("grep", "-h", "-E", "-A8", "(^|[^[:alnum:]_])(%s)[[:space:]]*\\(|#[[:space:]]*define[[:space:]]+(%s)([^[:alnum:]_]|$)" % (("|".join(sorted(names)),) * 2), *([tip] if tip else []), "--", "src") or ""  # not -w: it wants no letter behind the bracket
+    found = places_of(frozenset(names), tip)
     risky, places, other = judged_by(found.replace("\r", "").split("\n--\n") + texts, names)
     seen = seen | set(names)
     if other:
@@ -1674,14 +1681,33 @@ def takes_a_value(name, k, tip):
     return name in fine or name in fine.places and k not in fine.places[name]
 
 
+STEADY = []  # not empty: somebody asks many times about one working tree (steady())
+
+
+def forget():
+    for x in (places_of, bodies, only_reads_it, fills, ownrefs.private, ownrefs.bodies):
+        x.cache_clear()
+
+
+@contextlib.contextmanager
+def steady():
+    """What was read in the working tree is remembered from one check() to the next, until the end of the block. Nobody may change a file meanwhile."""
+    if not STEADY:
+        forget()
+    STEADY.append(1)
+    try:
+        yield
+    finally:
+        STEADY.pop()
+
+
 def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None, beside=None, structs=False):
     """[what is not certainly the same] in the functions that a step changes; the parameters are those of compared().
     `structs`: only with the fields of the structs as variables of their own, for a step of Recipe V or R (needs `texts_of`).
     If something is, the start values that starts.py allows to move are taken out of both versions, and it looks again."""
     import replayed
-    if tip is None:  # the working tree may have changed since the last time
-        for x in (bodies, only_reads_it, fills, ownrefs.private, ownrefs.bodies):
-            x.cache_clear()
+    if tip is None and not STEADY:  # the working tree may have changed since the last time
+        forget()
     first = {} if lines is not None else None
     if structs:
         both = taken.both_apart(texts_of)[0]  # start values may stand in another order (Recipe R), or go on into the struct (V)
@@ -1701,7 +1727,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
             out, first = said, first if said else again
     if out:
         values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
-        less = {f: starts.without(*ab, values, f, functools.lru_cache(None)(lambda name: starts.bodies(name, tip))) for f, ab in given.items()}
+        less = {f: starts.without(*ab, values, f, lambda name: bodies(name, tip)) for f, ab in given.items()}
         if less != given:
             again = {} if lines is not None else None
             if not compared(files, base, tip, less, runs_of, again, bool(texts_of), beside, deep=True):

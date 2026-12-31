@@ -146,6 +146,76 @@ class Whole(unittest.TestCase):
         self.assertTrue(verdict("V", old, new))
 
 
+TOLD = """
+void
+Page(CMenu *m, bool walks)
+{
+	if(walks){
+		Say(m->x, "FET_FIR");
+		Say(m->y, "FET_JUM");
+		Say(m->z, "FET_RUN");
+	}else{
+		Say(m->x, "FET_HRN");
+		Say(m->y, "FET_BRK");
+		Say(m->z, "FET_GAS");
+	}
+}
+"""
+TNEW = """
+struct Texts
+{
+	const char *first;
+	const char *second;
+	const char *third;
+};
+
+static void
+SayTexts(CMenu *m, const Texts &texts)
+{
+	Say(m->x, texts.first);
+	Say(m->y, texts.second);
+	Say(m->z, texts.third);
+}
+
+void
+Page(CMenu *m, bool walks)
+{
+	if(walks){
+		SayTexts(m, { "FET_FIR", "FET_JUM", "FET_RUN" });
+	}else{
+		SayTexts(m, { "FET_HRN", "FET_BRK", "FET_GAS" });
+	}
+}
+"""
+
+
+class QuotedTexts(unittest.TestCase):
+    """Texts in quotes among the values that a call writes between braces"""
+    def test_right_ones(self):
+        self.assertEqual(verdict("V", TOLD, TNEW), [])
+        self.assertEqual(verdict("V", TOLD, TNEW.replace("const Texts &texts", "Texts texts")), [])
+        self.assertEqual(verdict("V", TOLD.replace("FET_BRK", "a, {b}"), TNEW.replace("FET_BRK", "a, {b}")), [])
+
+    def test_faults(self):
+        first, second = '{ "FET_FIR", "FET_JUM", "FET_RUN" }', '{ "FET_HRN", "FET_BRK", "FET_GAS" }'
+        for a, b in ((first, '{ "FET_JUM", "FET_FIR", "FET_RUN" }'), (first, first.replace("RUN", "RUM")), (first, '{ "FET_FIR", "FET_JUM" }'), (first, first.replace(" }", ', "FET_RUN" }')),
+                     (first, second), (second, first), (first, first.replace("FIR", "fir")), (first, first.replace('"FET_RUN"', '"FET_" "RUN"')), (first, first.replace('"FET_RUN"', 'L"FET_RUN"')),
+                     (first, first.replace('"FET_RUN"', "")), (first, first.replace('"FET_RUN"', "Next()")), (first, first.replace('"FET_RUN"', "nil")),
+                     ("\tconst char *second;", "\tchar *second;"), ("\tconst char *second;", "\tconst wchar *second;"), ("\tconst char *second;", "\tbool second;"),
+                     ("\tconst char *second;", "\tconst char second[8];"), ("\tconst char *second;\n\tconst char *third;", "\tconst char *third;\n\tconst char *second;"),
+                     ("texts.second);", "texts.third);"), ("\tSay(m->x, texts.first);\n", ""), ("\tSay(m->y, texts.second);", "\tif(texts.second != texts.first) Say(m->y, texts.second);"),
+                     ("\tSay(m->y, texts.second);", "\tSay(m->y, (char*)texts.second);"), ("\tSay(m->y, texts.second);", "\tSay(m->y, texts.second+1);")):
+            with self.subTest(b):
+                self.assertEqual(TNEW.count(a), 1, a)
+                self.assertTrue(verdict("V", TOLD, TNEW.replace(a, b)))
+
+    def test_compared_or_cast_in_both(self):
+        """Where the old code compares the address, too, the texts of two calls may have one address or two."""
+        for line in ("\tif(%s == m->last) Stop();\n", "\tm->last = (char*)%s;\n"):
+            old = TOLD.replace('\tSay(m->y, "FET_JUM");', '\tSay(m->y, "FET_JUM");\n\t' + line % '"FET_JUM"').replace('\tSay(m->y, "FET_BRK");', '\tSay(m->y, "FET_BRK");\n\t' + line % '"FET_BRK"')
+            self.assertTrue(verdict("V", old, TNEW.replace("\tSay(m->y, texts.second);\n", "\tSay(m->y, texts.second);\n" + line % "texts.second")), line)
+
+
 EOLD = """
 void
 Look(CPed *p)

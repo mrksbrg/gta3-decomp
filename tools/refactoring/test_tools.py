@@ -165,19 +165,32 @@ class Guard(unittest.TestCase):
                             "\t\tped->m_fHealth = 100.0f;\n#ifdef FIX_BUGS\n#endif")
         self.assertIn("inside ifdef FIX_BUGS", self.removed(moved)[0])
 
+    def test_the_copy_that_stays_stands_further_out(self):
+        """Recipe D, CTimer::Update: one copy inside `#ifdef _WIN32`, the other behind it. What stays is compiled wherever the removed one was."""
+        old = "#ifndef PS2\nvoid f()\n{\n#ifdef _WIN32\n\tif(a)\n\t\tx = b * 50.0f;\n\telse\n#endif\n\t\ty = b * 50.0f;\n}\n#endif\n"
+        new = "#ifndef PS2\nfloat g(float b)\n{\n\treturn b * 50.0f;\n}\nvoid f()\n{\n#ifdef _WIN32\n\tif(a)\n\t\tx = g(b);\n\telse\n#endif\n\t\ty = g(b);\n}\n#endif\n"
+        self.assertEqual(guard.compare(old, new, True)[0], [])
+        self.assertNotEqual(guard.compare(old, new)[0], [])  # only for the recipes that take a copy out
+        inside = "#ifndef PS2\n#ifdef _WIN32\nfloat g(float b)\n{\n\treturn b * 50.0f;\n}\n#endif\n" + new[new.index("void f()"):]
+        for a, b in ((old, new.replace("50.0f", "60.0f")), (old, old.replace("y = b * 50.0f", "y = 0")), (old, inside),  # the inner one alone is not enough
+                     (old, new.replace("ifndef PS2", "ifndef PS3")), (old, new.replace("ifndef PS2", "ifdef PS2")),
+                     (old.replace("y = b * 50.0f", "y = b"), old.replace("y = b * 50.0f", "y = 7").replace("x = b * 50.0f", "x = b").replace("7", "b * 50.0f")),  # moved out, no second copy
+                     (old, new.replace("#ifdef _WIN32\n", "").replace("\telse\n#endif", "\telse"))):  # a line with # is no copy
+            self.assertNotEqual(guard.compare(a, b, True)[0], [], b)
+
     def test_one_switch_in_other_words(self):
         """The #else of `#ifdef X` is `#ifndef X`, and `#if defined(X)` is `#ifdef X`."""
         old = "void f()\n{\n#ifdef X\n\ta(1);\n#else\n\tb(2);\n#endif\n}\n"
         new = "#%s\nvoid g()\n{\n\t%s\n}\n#endif\nvoid f()\n{\n#ifdef X\n\t%s\n#else\n\t%s\n#endif\n}\n"
         ok = lambda a, b: self.assertEqual(guard.compare(a, b)[0], [], b)  # noqa: E731
         bad = lambda a, b: self.assertTrue(guard.compare(a, b)[0], b)  # noqa: E731
-        for no in ("ifndef X", "if !defined(X)", "if !defined X", "if ! defined ( X )"):
+        for no in ("ifndef X", "if !defined(X)", "if !defined X", "if ! defined ( X )", "if !(defined(X))"):
             ok(old, new % (no, "b(2);", "a(1);", "g();"))
             bad(old, new % (no, "a(1);", "g();", "b(2);"))  # planted: under the other condition
         for yes in ("ifdef X", "if defined(X)", "if defined X"):
             ok(old, new % (yes, "a(1);", "g();", "b(2);"))
             bad(old, new % (yes, "b(2);", "a(1);", "g();"))
-        for other in ("ifndef Y", "if !defined(X) && !defined(Y)", "if !defined(X) || defined(Y)", "if !X", "if X == 0", "if !(defined(X))"):
+        for other in ("ifndef Y", "if !defined(X) && !defined(Y)", "if !defined(X) || defined(Y)", "if !X", "if X == 0", "if !(defined(Y))", "if !(defined(X) || defined(Y))"):
             bad(old, new % (other, "b(2);", "a(1);", "g();"))
         # nested, and the #else of an #ifndef
         deep = "void f()\n{\n#ifndef Y\n#ifndef X\n\ta(1);\n#else\n\tb(2);\n#endif\n#else\n\tc(3);\n#endif\n}\n"
@@ -196,6 +209,21 @@ class Guard(unittest.TestCase):
         bad(a, a.replace("#elif defined(Y)", "#else"))
         self.assertEqual([guard.cppscan.plainly(c) for c in ("else of ifdef X", "else of ifndef X", "else of if !defined(X)", "else of if defined(X) && Y", "if defined(X)", "if X")],
                          ["ifndef X", "ifdef X", "ifdef X", "else of if defined(X) && Y", "ifdef X", "if X"])
+
+    def test_the_other_half(self):
+        """`#if !(X)` is the #else of `#if X`, however long X is."""
+        plainly, branch = guard.cppscan.plainly, guard.cppscan.branch
+        long = "defined A || defined(B)"
+        self.assertEqual([plainly(c) for c in ("if !(%s)" % long, "if ! (%s)" % long, "else of if !(%s)" % long, "if !(defined A)", "if !(A > 2)", "if !(!(A))", "if !((A) && (B))")],
+                         ["else of if " + long, "else of if " + long, "if " + long, "ifndef A", "else of if A > 2", "if A", "else of if (A) && (B)"])
+        for c in ("if !(A) && B", "if !(A) && (B)", "if !(A) || !(B)", "if !A", "if (!(A))", "if !defined A && !defined B", "elif !(A)", "if !()"):
+            self.assertEqual(plainly(c), c)
+        self.assertEqual(branch(["if " + long, "else"]), branch(["if !(%s)" % long]))
+        self.assertEqual(branch(["if !(%s)" % long, "else"]), branch(["if " + long]))
+        self.assertEqual([branch(c) for c in (["ifdef X", "else"], ["if !(defined X)"], ["ifndef X"], ["if X"], ["if X", "elif Y"], ["if X", "elif Y", "else"])],
+                         ["ifndef X", "ifndef X", "ifndef X", "if X", "if X / elif Y", "if X / elif Y / else"])
+        for other in ("if !(defined A || defined C)", "if !(defined A)", "if !(defined(A) || defined(B))", "if !(defined B || defined(A))", "if " + long, "if !(%s) && C" % long, "if !defined A || defined(B)"):
+            self.assertNotEqual(branch(["if " + long, "else"]), branch([other]), other)
 
     def test_guard_clause_is_only_added(self):
         removed, added = guard.compare(SRC, SRC.replace("ms_n += 2;", "if(ms_n == 0) return;\n\t\tms_n += 2;"))
@@ -6173,6 +6201,153 @@ class NeverTogether(unittest.TestCase):
             self.assertIn("tEntry is declared in", self.go(**kw) or "", why)
 
 
+class OneEndInTwoHalves(unittest.TestCase):
+    """A call whose last arguments and `);` stand in both halves of an #if, as in CCollision::ProcessColModels (copies.py)"""
+    CALL = "\t\t\tpoints[i].Set(0, 0,\n#ifdef FIX_BUGS\n\t\t\t\tb[at[j]].surface, b[at[j]].piece);\n#else\n\t\t\t\tb[j].surface, b[j].piece);\n#endif\n"
+    OLD = "void\nBig(int *at, int n)\n{\n\tint i, j;\n\tfor(i = 0; i < n; i++){\n%s\t\tfor(j = 0; j < n; j++)\n\t\t\tif(Hit(i, j)){\n" + CALL + "\t\t\t\tGo(i);\n\t\t\t}\n%s\t}\n}\n"
+    LOOP = "\t\tfor(j = 0; j < n; j++)\n\t\t\tMore(j);\n"
+    HELP = "static void\nMoreOfAll(int j, int n)\n{\n\tfor(j = 0; j < n; j++)\n\t\tMore(j);\n}\n\n"
+    NOW = "\t\tMoreOfAll(j, n);\n"
+
+    def lost(self, old, new):
+        return [(x.helper, x.argument) for x in copies.lost(old, new)]
+
+    def test_right(self):
+        for before, after in ((True, False), (False, True)):  # every loop behind the helper sets j first
+            old, new = (self.OLD % tuple(x if y else "" for y in (before, after)) for x in (self.LOOP, self.NOW))
+            self.assertEqual(self.lost(old, self.HELP + new), [], (before, after))
+
+    def test_read_afterwards(self):
+        for line in ("\t\tUse(j);\n", "\t\tn += j;\n", self.CALL):
+            for sets, reads in (("", line), (line, "")):
+                old, new = (self.OLD % (sets, x + reads) for x in (self.LOOP, self.NOW))
+                if reads or line in sets:
+                    self.assertTrue(self.lost(old, self.HELP + new) or not reads, line)
+        for one, two in (("j", "0"), ("0", "j")):  # read in one half only
+            call = "\t\tPut(\n#ifdef X\n\t\t\t%s);\n#else\n\t\t\t%s);\n#endif\n" % (one, two)
+            old, new = (self.OLD % ("", x + call) for x in (self.LOOP, self.NOW))
+            self.assertTrue(self.lost(old, self.HELP + new), call)
+
+    HIT = "static bool\nHits(int n)\n{\n\tbool hit = false;\n\tint j;\n\tfor(j = 0; j < n; j++)\n\t\tif(Has(j)) hit = true;\n\treturn hit;\n}\n\n"
+    HITS = "void\nBig(int n)\n{\n\tint i, j;\n\tfor(i = 0; i < n; i++){\n\t\tbool hit = false;\n%s%s%s\t}\n%s}\n"
+
+    def hits(self, call="\t\tif(Hits(n))\n\t\t\thit = true;\n", front="", behind="", end=""):
+        old = self.HITS % (front, "\t\tfor(j = 0; j < n; j++)\n\t\t\tif(Has(j)) hit = true;\n", behind, end)
+        return self.lost(old, self.HIT + self.HITS % (front, call, behind, end))
+
+    def test_in_the_head_of_an_if(self):
+        """The next round of the loop ends inside the head where the helper is called."""
+        first = "\t\tfor(j = 0; j < 3; j++)\n\t\t\tGo(j);\n"
+        for call in ("\t\tif(Hits(n))\n\t\t\thit = true;\n", "\t\tif(n > 1 && Hits(n))\n\t\t\thit = true;\n", "\t\thit = Or(hit, Hits(n));\n"):
+            for kw in (dict(), dict(front=first), dict(behind=first), dict(front=first, behind=first, end=first)):
+                self.assertEqual(self.hits(call, **kw), [], (call, kw))
+        for call, kw in (("\t\tif(Hits(n))\n\t\t\thit = true;\n", dict(front="\t\tGo(j);\n")), ("\t\tif(Hits(n))\n\t\t\thit = true;\n", dict(behind="\t\tGo(j);\n")), ("\t\tif(Hits(n))\n\t\t\thit = true;\n", dict(end="\tGo(j);\n")),
+                         ("\t\tif(j > 1 && Hits(n))\n\t\t\thit = true;\n", dict()), ("\t\tif(Hits(n) && j > 1)\n\t\t\thit = true;\n", dict()), ("\t\thit = Or(hit, Hits(n), j);\n", dict()), ("\t\thit = Or(j, Hits(n));\n", dict()),
+                         ("\t\tif(Hits(n))\n\t\t\thit = j > 1;\n", dict()), ("\t\tif(Hits(n))\n\t\t\thit = true;\n", dict(front="\t\tif(n > 1) j = 0;\n", behind="\t\tif(n > 1) Go(j);\n"))):
+            self.assertTrue(self.hits(call, **kw), (call, kw))
+
+    def test_the_call_itself(self):
+        """The helper itself is called with an end in both halves: its arguments stay where they are."""
+        two = "\t\tMoreOfAll(j,\n#ifdef X\n\t\t\tn);\n#else\n\t\t\tn-1);\n#endif\n\t\tUse(j);\n"
+        self.assertTrue(self.lost(self.OLD % ("", self.LOOP + "\t\tUse(j);\n"), self.HELP + self.OLD % ("", two)))
+
+    def test_what_changes(self):
+        text = "{\n" + self.CALL + "}\n"
+        now = copies.one_end(text)
+        self.assertEqual((len(now), now.count("\n"), now.count("(") - now.count(")"), now.count(";")), (len(text), text.count("\n"), 0, 1))
+        self.assertEqual([i for i, (a, b) in enumerate(zip(text, now)) if a != b], [text.index(");"), text.index(");") + 1])
+
+    def test_left_alone(self):
+        for why, a, b in (("only one half", "#else\n\t\t\t\tb[j].surface, b[j].piece);\n", ""), ("an #elif", "#else", "#elif defined X"), ("a second statement", ".piece);\n#else", ".piece); Go(j);\n#else"),
+                          ("sets something", "b[at[j]].piece);", "k = j);"), ("counts up", "b[at[j]].piece);", "j++);"), ("a block", "b[j].piece);", "b[j].piece); {"), ("a line that goes on", ".surface, b[at", ".surface, \\\n b[at"),
+                          ("no semicolon", "b[at[j]].piece);", "b[at[j]].piece)"), ("one bracket more", "b[at[j]].piece);", "b[at[j]].piece));"), ("one bracket fewer", "b[j].piece);", "(b[j].piece);"),
+                          ("closes and opens", "b[at[j]].piece);", "1), Set(2);"), ("a choice", "b[at[j]].piece);", "j ? 1 : 2);"), ("begins a call", "0, 0,\n", "0, 0)\n"), ("two calls deep", "Set(0, 0,", "Set(0, Get(0,")):
+            text = "{\n" + self.CALL + "}\n"
+            self.assertEqual(text.count(a), 1, a)
+            text = text.replace(a, b)
+            self.assertEqual(copies.one_end(text), text, why)
+        text = "{\n" + self.CALL + "}\n"
+        self.assertEqual(copies.one_end(text, {"Set"}), text)
+        self.assertNotEqual(copies.one_end(text, {"Reset"}), text)
+
+
+class NeverInOneBuild(unittest.TestCase):
+    """glfw.cpp and win.cpp have the same names, and no build compiles both."""
+    GL, D3D = "if defined RW_GL3 && !defined LIBRW_SDL2", "if defined RW_D3D9 || defined RWLIBS || defined __MWERKS__"
+    A = "#%s\n#include \"x.h\"\nRwInt32 GcurSel;\nRwChar **\nToArgv(void)\n{\n\treturn 0;\n}\n#endif\n" % GL
+    B = "#%s\n#include \"winShared.h\"\nRwInt32 GcurSel = 0;\nRwChar **\nToArgv(void)\n{\n\treturn 0;\n}\n#endif\n" % D3D
+    H = "#pragma once\nextern RwInt32 GcurSel;\n"
+
+    def go(self, a=None, b=None, more=None, plain=False):
+        import splits
+        there = {"src/win.cpp": self.B if b is None else b, "src/winShared.h": self.H, **(more or {})}
+        find = lambda w, tip: {f: t for f, t in there.items() if w.lower() in t.lower()}  # noqa: E731
+        family = {"src/glfw.cpp": self.A if a is None else a, "src/glfwVideo.cpp": self.A, "src/x.h": "extern RwInt32 GcurSel;\n"}
+        family = set(family) if plain else family
+        return bool(splits.name_is_taken(["GcurSel"], family, None, find, lambda names: {})), bool(splits.used_elsewhere(["ToArgv"], family, None, find, lambda names: {}))
+
+    def test_right(self):
+        self.assertEqual(self.go(), (False, False))
+        for cond in ("ifdef RW_D3D9", "if defined RW_D3D9", "if defined(RW_D3D9) || defined ( RWLIBS )", "if defined RW_D3D9 && defined ANY"):
+            self.assertEqual(self.go(b=self.B.replace(self.D3D, cond)), (False, False), cond)
+        self.assertEqual(self.go(a=self.A.replace(self.GL, "ifdef RW_GL3")), (False, False))
+
+    def test_wrong(self):
+        for cond in ("ifndef RW_D3D9", "if !defined RW_D3D9", "if defined RW_D3D9 || defined ANY", "if defined RW_D3D9 || !defined RW_GL3", "ifdef RW_GL3", "ifdef _WIN32", "if (defined RW_D3D9 || defined ANY) && defined SOME",
+                     "if RW_D3D9", "if defined RW_D3D9 || 1", "if 0", self.GL, "if defined RW_D3D9 && defined RW_GL3"):
+            self.assertEqual(self.go(b=self.B.replace(self.D3D, cond)), (True, True), cond)
+        for cond in ("ifndef RW_GL3", "if defined RW_GL3 || defined ANY", "if !defined LIBRW_SDL2", "ifdef LIBRW", self.D3D, "if defined RW_GL3 && defined RW_D3D9"):
+            self.assertEqual(self.go(a=self.A.replace(self.GL, cond)), (True, True), cond)
+        self.assertEqual(self.go(plain=True), (True, True), "without the texts nobody knows")
+        for b in (self.B + "int n;\n", "int n;\n" + self.B, self.B.replace("#include", "#else\n#include"), self.B.replace("#include", "#elif defined ANY\n#include"), self.B.replace("#" + self.D3D + "\n", "").replace("#endif\n", "")):
+            self.assertEqual(self.go(b=b), (True, True), b)
+
+    def test_a_header(self):
+        gl = {"src/other.cpp": "#ifdef RW_GL3\n#include \"winShared.h\"\nint n;\n#endif\n"}
+        for more in (gl, {"src/other.cpp": "#include \"winShared.h\"\n"}, {"src/all.h": "#include \"winShared.h\"\n"}, {"src/other.cpp": "#include \"../win/WINSHARED.H\"\n"}):
+            self.assertEqual(self.go(more=more), (True, False), more)
+        self.assertEqual(self.go(b=self.B.replace('#include "winShared.h"\n', "")), (True, False), "nobody includes it")
+        self.assertEqual(self.go(more={"src/winVideo.cpp": self.B}), (False, False))
+
+
+class InBothHalves(unittest.TestCase):
+    """A static function that stands in the #if and in its #else loses `static` in both, and one line declares it."""
+    KEYS = "#ifndef X11\nstatic void\nInitKeys(void)\n{\n\tn = 1;\n}\n#else\nstatic void\nInitKeys(void)\n{\n\tn = 2;\n}\n#endif\n"
+    USE = "void\nBig(void)\n{\n\tInitKeys();\n}\n"
+    HEAD = "#pragma once\nvoid InitKeys(void);\n"
+
+    def go(self, header=None, old=None, keys=None, big=None):
+        import splits
+        inc = '#include "Shared.h"\n'
+        text, parts, found, why = splits.shared_functions("src/Shared.h", header or self.HEAD, (old or self.KEYS) + self.USE,
+                                                          {"src/a.cpp": inc + (big or self.USE), "src/b.cpp": inc + (self.KEYS.replace("static ", "") if keys is None else keys)})
+        return why, found, parts["src/b.cpp"], text
+
+    def test_right(self):
+        why, found, keys, text = self.go()
+        self.assertEqual((why, found, keys.split("\n", 1)[1]), (None, ["InitKeys"], self.KEYS))
+        self.assertNotIn("InitKeys", text)
+        for a, b in (("#ifndef X11", "#ifdef X11"), ("#ifndef X11", "#if defined X11"), ("#ifndef X11", "#if A > 2")):
+            old = self.KEYS.replace(a, b)
+            self.assertIsNone(self.go(old=old, keys=old.replace("static ", ""))[0], b)
+
+    def test_faults(self):
+        new = self.KEYS.replace("static ", "")
+        first, second = new.split("#else\n")
+        for why, kw in (("one changed", dict(keys=new.replace("n = 2", "n = 3"))), ("the first changed", dict(keys=new.replace("n = 1", "n = 3"))), ("one keeps static", dict(keys=first + "#else\nstatic " + second)),
+                        ("the first keeps static", dict(keys="#ifndef X11\nstatic " + new.split("\n", 1)[1])), ("turned round", dict(keys=new.replace("ifndef", "ifdef"))),
+                        ("swapped", dict(keys=new.replace("n = 1", "n = 3").replace("n = 2", "n = 1").replace("n = 3", "n = 2"))), ("one is gone", dict(keys=first + "#endif\n")),
+                        ("the other is gone", dict(keys="#ifdef X11\n" + second)), ("there three times", dict(keys=new + first + "#endif\n")),
+                        ("only in one half", dict(header="#pragma once\n#ifndef X11\nvoid InitKeys(void);\n#endif\n")), ("another type", dict(header=self.HEAD.replace("void Init", "int Init"))),
+                        ("another argument", dict(header=self.HEAD.replace("(void)", "(int a)"))), ("twice", dict(header=self.HEAD + "void InitKeys(void);\n"))):
+            self.assertTrue(self.go(**kw)[0], why)
+        for why, old in (("another type in one half", self.KEYS.replace("#else\nstatic void", "#else\nstatic int")), ("one not static", self.KEYS.replace("#else\nstatic ", "#else\n")), ("one inline", self.KEYS.replace("#else\nstatic ", "#else\nstatic inline ")),
+                         ("an #elif", self.KEYS.replace("#else", "#elif defined Y")), ("two that may both be on", self.KEYS.replace("#else", "#endif\n#ifdef Y")),
+                         ("three", self.KEYS.replace("#else", "#elif defined Y\nstatic void\nInitKeys(void)\n{\n\tn = 5;\n}\n#else")), ("the same in both", self.KEYS.replace("n = 2", "n = 1")),
+                         ("one deeper", self.KEYS.replace("#else\n", "#else\n#ifdef Y\n").replace("#endif\n", "#endif\n#endif\n"))):
+            self.assertTrue(self.go(old=old, keys=old.replace("static ", ""))[0], why)
+
+
 class CasesBesideAnIfOfTwoFunctions(unittest.TestCase):
     """Recipe C where an #if begins in one function and ends in the next one, as in Script6.cpp"""
     OLD = "int8 CScript::Go(int32 command)\n{\n\tswitch(command){\n\tcase RED:\n\t\tpCar->Paint(1);\n\t\treturn 0;\n\tcase BLUE:\n\t\tpCar->Paint(2);\n\t\treturn 0;\n" \
@@ -7539,8 +7714,12 @@ class Harmless(unittest.TestCase):
 
     def of(self, text, names=("Print",), found=""):
         import logic
-        with mock.patch.object(logic.guard, "git", lambda *a, **k: found):
-            return logic.harmless(set(names), "c", [text])
+        logic.forget()  # another text for the same names
+        try:
+            with mock.patch.object(logic.guard, "git", lambda *a, **k: found):
+                return logic.harmless(set(names), "c", [text])
+        finally:
+            logic.forget()
 
     def test_places(self):
         h = self.of("void\nCredits::Print(float a, wchar *text, uint32 &line, float b)\n{\n}\n")
@@ -7560,8 +7739,10 @@ class Harmless(unittest.TestCase):
         """The search must find a declaration whose first parameter begins with a letter."""
         import logic
         said = []
+        logic.forget()
         with mock.patch.object(logic.guard, "git", lambda *a, **k: said.append(a) or ""):
             logic.harmless({"Print"}, "c", [])
+        logic.forget()
         rule = said[0][said[0].index("-A8") + 1]
         self.assertNotIn("-w", said[0])
         rule = rule.replace("[[:space:]]", "\\s").replace("[^[:alnum:]_]", "\\W")

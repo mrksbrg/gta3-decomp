@@ -148,6 +148,13 @@ def signature(text):
     return c
 
 
+def stands_further_out(k, a, b):
+    """Does the same token stand, before and after, under only a part of these conditions? What it stands in is compiled wherever
+    the removed copy was. Before as well: then it is a second copy that went, and not one that moved to where more builds see it."""
+    ctx, kind, tok = k
+    return any((kind, tok) == other[1:] and set(other[0]) < set(ctx) and b[other] >= a[other] for other in a)
+
+
 def compare(before, after, dedup=False):
     """Returns (removed, added) lists of readable lines."""
     a, b = signature(before), signature(after)
@@ -157,7 +164,7 @@ def compare(before, after, dedup=False):
                 for (ctx, kind, tok), n in sorted(diff.items())]
     removed = a - b
     if dedup:
-        removed = collections.Counter({k: n for k, n in removed.items() if not b[k]})
+        removed = collections.Counter({k: n for k, n in removed.items() if not b[k] and not (k[1] != "directive" and stands_further_out(k, a, b))})
     return show(removed), show(b - a)
 
 
