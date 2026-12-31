@@ -3,7 +3,7 @@
 
     python tools/refactoring/starttable.py [COMMIT]     # the working tree, or a commit
 
-The check of a recipe that is only a draft (BB). OFF until the owner allows it: check() refuses everything while ON is False.
+The check of Recipe BB, on since 31 December 2026 by the owner's decision. While ON is False, check() refuses everything.
 
     if ( !strncmp("ABC", typed, 3) )            static const tCheat aCheats[] = { { "ABC", Money }, { "DE", Tank }, };
         Money();
@@ -33,7 +33,7 @@ import rowtable  # noqa: E402
 import trial  # noqa: E402
 from commandtable import Refused, split  # noqa: E402
 
-ON = False  # the owner decides
+ON = True  # since 31 December 2026, by the owner's decision
 RECIPE = "BB"
 LEAST = 3
 MACRO = re.compile(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)\((\w+)\)[ \t]+(.*?)[ \t]*$")

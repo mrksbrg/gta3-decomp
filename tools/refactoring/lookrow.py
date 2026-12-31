@@ -3,7 +3,7 @@
 
     python tools/refactoring/lookrow.py [COMMIT]        # the working tree, or a commit
 
-The check of a recipe that is only a draft (Z). OFF until the owner allows it: check() refuses everything while ON is False.
+The check of Recipe Z, on since 31 December 2026 by the owner's decision. While ON is False, check() refuses everything.
 
     switch (sound) {                    static const tSound aSounds[] = { { A, SFX_A, TRUE }, { B, SFX_B, FALSE }, };
     case A: sample = SFX_A;             static const tSound *FindSound(int16 sound) { the words of LOOKUP below }
@@ -36,7 +36,7 @@ import rowtable  # noqa: E402
 import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
-ON = False  # the owner decides
+ON = True  # since 31 December 2026, by the owner's decision
 RECIPE = "Z"
 CONSTANT = re.compile(r"[A-Z][A-Z0-9_]*$|\d+$")
 TARGET = re.compile(r"\w+(?: (?:\.|->) \w+)*$")

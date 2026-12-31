@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Writes out the `goto`s that end a case of a switch, for Recipe L. OFF until the owner allows it (rowtable.GOTOS).
+"""Writes out the `goto`s that end a case of a switch, for Recipe L. On since 31 December 2026 by the owner's decision (rowtable.GOTOS).
 
     case A:
         x = 1;                      case A:

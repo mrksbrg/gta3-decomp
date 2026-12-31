@@ -295,7 +295,7 @@ class Statics(unittest.TestCase):
         splitswitch.STATICS = self.was
 
     def test_off(self):
-        self.assertFalse(self.was)
+        self.assertTrue(self.was)  # on since 31 December 2026
         splitswitch.STATICS = False
         self.assertNotEqual(said(KEPT), "")
         self.assertEqual(said(ACT), "")
