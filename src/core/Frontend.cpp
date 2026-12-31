@@ -1007,6 +1007,15 @@ FindNameOfAudioHardware(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&r
 	}
 }
 
+static int
+FindExtraOffset(CMenuManager *menuManager, int row)
+{
+	int extraOffset = 0;
+	if (aScreens[menuManager->m_nCurrScreen].m_aEntries[row].m_Action == MENUACTION_RADIO)
+		extraOffset = MENURADIO_ICON_SCALE;
+	return extraOffset;
+}
+
 static void
 FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYToCheck, bool &foundTheHoveringItem)
 {
@@ -1028,9 +1037,7 @@ FindRowUnderMouse(CMenuManager *menuManager, const RowsOfPage &page, int nextYTo
 			break;
 #endif
 
-		int extraOffset = 0;
-		if (aScreens[menuManager->m_nCurrScreen].m_aEntries[rowToCheck].m_Action == MENUACTION_RADIO)
-			extraOffset = MENURADIO_ICON_SCALE;
+		int extraOffset = FindExtraOffset(menuManager, rowToCheck);
 
 		// There were many unused codes in here to calculate how much space will texts gonna take.
 
