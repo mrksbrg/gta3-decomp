@@ -762,6 +762,18 @@ struct CAngledAreaCorners
 	float y4;
 };
 
+struct CDebugAngledSquare
+{
+	float infX;
+	float infY;
+	float supX;
+	float supY;
+	float rotSupX;
+	float rotSupY;
+	float rotInfX;
+	float rotInfY;
+};
+
 class CTheScripts
 {
 public:
@@ -880,7 +892,7 @@ public:
 	static void HighlightImportantArea(uint32, const CAreaCorners&, float);
 	static void HighlightImportantAngledArea(uint32, const CAngledAreaCorners&, float);
 	static void DrawDebugSquare(float, float, float, float);
-	static void DrawDebugAngledSquare(float, float, float, float, float, float, float, float);
+	static void DrawDebugAngledSquare(const CDebugAngledSquare&);
 	static void DrawDebugCube(float, float, float, float, float, float);
 	static void DrawDebugAngledCube(float, float, float, float, float, float, float, float, float, float);
 

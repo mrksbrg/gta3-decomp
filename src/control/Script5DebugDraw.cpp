@@ -30,21 +30,21 @@ void CTheScripts::DrawDebugSquare(float infX, float infY, float supX, float supY
 	CTheScripts::ScriptDebugLine3D({ p4.x, p4.y, p4.z, p1.x, p1.y, p1.z, DbgLineColour, DbgLineColour });
 }
 
-void CTheScripts::DrawDebugAngledSquare(float infX, float infY, float supX, float supY, float rotSupX, float rotSupY, float rotInfX, float rotInfY)
+void CTheScripts::DrawDebugAngledSquare(const CDebugAngledSquare &square)
 {
 	CColPoint tmpCP;
 	CEntity* tmpEP;
 	CVector p1, p2, p3, p4;
-	p1 = CVector(infX, infY, -1000.0f);
+	p1 = CVector(square.infX, square.infY, -1000.0f);
 	CWorld::ProcessVerticalLine(p1, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p1.z = 2.0f + tmpCP.point.z;
-	p2 = CVector(supX, supY, -1000.0f);
+	p2 = CVector(square.supX, square.supY, -1000.0f);
 	CWorld::ProcessVerticalLine(p2, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p2.z = 2.0f + tmpCP.point.z;
-	p3 = CVector(rotSupX, rotSupY, -1000.0f);
+	p3 = CVector(square.rotSupX, square.rotSupY, -1000.0f);
 	CWorld::ProcessVerticalLine(p3, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p3.z = 2.0f + tmpCP.point.z;
-	p4 = CVector(rotInfX, rotInfY, -1000.0f);
+	p4 = CVector(square.rotInfX, square.rotInfY, -1000.0f);
 	CWorld::ProcessVerticalLine(p4, 1000.0f, tmpCP, tmpEP, true, false, false, false, true, false, nil);
 	p4.z = 2.0f + tmpCP.point.z;
 	CTheScripts::ScriptDebugLine3D({ p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, DbgLineColour, DbgLineColour });
