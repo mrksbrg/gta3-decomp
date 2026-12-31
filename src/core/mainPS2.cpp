@@ -230,6 +230,20 @@ EndFrame(void)
 		ProcessSlowMode();
 }
 
+static void
+RestartGame(void)
+{
+	if (FOUND_GAME_TO_LOAD)
+	{
+		FrontEndMenuManager.m_bWantToRestart = true;
+		WANT_TO_LOAD = true;
+	}
+
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	FrontEndMenuManager.m_bWantToRestart = false;
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -321,15 +335,7 @@ void TheGame(void)
 
 		if (FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD)
 		{
-			if (FOUND_GAME_TO_LOAD)
-			{
-				FrontEndMenuManager.m_bWantToRestart = true;
-				WANT_TO_LOAD = true;
-			}
-
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			FrontEndMenuManager.m_bWantToRestart = false;
+			RestartGame();
 
 			continue;
 		}
