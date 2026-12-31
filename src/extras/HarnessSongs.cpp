@@ -109,7 +109,7 @@ MakeSongList(const int32 *files)
 }
 
 static void
-HashPlayer(void)
+HashSongPlayer(void)
 {
 	gOpHash.I32(_CurMP3Index);
 	gOpHash.I32(_CurMP3Pos);
@@ -125,9 +125,9 @@ StartSong(const SongStart &start)
 	_bIsMp3Active = start.active;
 	gOpHash.I32(SampleManager.IsMP3RadioChannelAvailable());
 	gOpHash.I32(SampleManager.StartStreamedFile(STREAMED_SOUND_RADIO_MP3_PLAYER, start.position, 0));
-	HashPlayer();
+	HashSongPlayer();
 	SampleManager.StopStreamedFile(0);
-	HashPlayer();
+	HashSongPlayer();
 }
 
 // the game's own list, if there is music in its folder, comes back at once
