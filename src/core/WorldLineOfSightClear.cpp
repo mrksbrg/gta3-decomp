@@ -26,8 +26,7 @@
 static bool
 IsSectorClear(int x, int y, const CColLine &line, const CSightChecks &checks)
 {
-	return CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checks.checkBuildings, checks.checkVehicles, checks.checkPeds,
-	                                           checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects);
+	return CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, y), line, checks);
 }
 
 struct CSectorColumn
@@ -83,10 +82,10 @@ IsRowClear(const CSectorRow &row, const CVector &point1, const CVector &point2, 
 
 	if(row.x1 < row.x2) {
 		for(x = row.x1; x <= row.x2; x++)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects)) return false;
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks)) return false;
 	} else {
 		for(x = row.x1; x >= row.x2; x--)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks.checkBuildings, checks.checkVehicles, checks.checkPeds, checks.checkObjects, checks.checkDummies, checks.ignoreSeeThrough, checks.ignoreSomeObjects)) return false;
+			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks)) return false;
 	}
 
 	return true;
@@ -114,7 +113,7 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 
 	if(xstart == xend && ystart == yend) {
 		// Only one sector
-		return GetIsLineOfSightSectorClear(*GetSector(xstart, ystart), LOSARGS);
+		return GetIsLineOfSightSectorClear(*GetSector(xstart, ystart), CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects });
 	} else if(xstart == xend) {
 		// Only step in y
 		if(!IsColumnClear({ xstart, ystart, yend }, CColLine(point1, point2), { checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects }))
