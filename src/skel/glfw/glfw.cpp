@@ -1942,6 +1942,24 @@ RestoreSystemSettings(STICKYKEYS &SavedStickyKeys)
 }
 #endif
 
+#if !defined(_WIN32) && !defined(__SWITCH__)
+static void
+HandleSignals(void)
+{
+	struct sigaction act;
+	act.sa_sigaction = terminateHandler;
+	act.sa_flags = SA_SIGINFO;
+	sigaction(SIGTERM, &act, NULL);
+#ifdef FLUSHABLE_STREAMING
+	struct sigaction sa;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_handler = dummyHandler;
+	sa.sa_flags = 0;
+	sigaction(SIGUSR1, &sa, NULL);
+#endif
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -1977,17 +1995,7 @@ main(int argc, char *argv[])
 #endif
 
 #if !defined(_WIN32) && !defined(__SWITCH__)
-	struct sigaction act;
-	act.sa_sigaction = terminateHandler;
-	act.sa_flags = SA_SIGINFO;
-	sigaction(SIGTERM, &act, NULL);
-#ifdef FLUSHABLE_STREAMING
-	struct sigaction sa;
-	sigemptyset(&sa.sa_mask);
-	sa.sa_handler = dummyHandler;
-	sa.sa_flags = 0;
-	sigaction(SIGUSR1, &sa, NULL);
-#endif
+	HandleSignals();
 #endif
 
 	/* 
