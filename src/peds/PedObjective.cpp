@@ -22,6 +22,22 @@
 #include "PedObjectiveHelpers.h"
 
 #ifdef VC_PED_PORTS
+static eCarNodes
+FindDoorOfPedInCar(CPed *ped)
+{
+	eCarNodes doorNode = CAR_DOOR_LF;
+	if (ped->m_pMyVehicle->pDriver != ped) {
+		if (ped->m_pMyVehicle->pPassengers[0] == ped) {
+			doorNode = CAR_DOOR_RF;
+		} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
+			doorNode = CAR_DOOR_LR;
+		} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
+			doorNode = CAR_DOOR_RR;
+		}
+	}
+	return doorNode;
+}
+
 static void
 DieInCar(CPed *ped)
 {
@@ -30,16 +46,7 @@ DieInCar(CPed *ped)
 	else if (ped->m_pMyVehicle->bIsBus)
 		ped->SetExitCar(ped->m_pMyVehicle, 0);
 	else {
-		eCarNodes doorNode = CAR_DOOR_LF;
-		if (ped->m_pMyVehicle->pDriver != ped) {
-			if (ped->m_pMyVehicle->pPassengers[0] == ped) {
-				doorNode = CAR_DOOR_RF;
-			} else if (ped->m_pMyVehicle->pPassengers[1] == ped) {
-				doorNode = CAR_DOOR_LR;
-			} else if (ped->m_pMyVehicle->pPassengers[2] == ped) {
-				doorNode = CAR_DOOR_RR;
-			}
-		}
+		eCarNodes doorNode = FindDoorOfPedInCar(ped);
 		ped->SetBeingDraggedFromCar(ped->m_pMyVehicle, doorNode, false);
 	}
 }
