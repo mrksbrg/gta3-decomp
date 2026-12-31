@@ -1,3 +1,7 @@
+**A REPAIR FOR EVERY LANE** (2026-12-31 21:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,193 tool tests pass, and 17 planted faults are refused. A macro line such as `} while(0)` in the first column no longer ends the function around it, and `logic.py` refuses a changed text of a macro with parameters by itself now.
+
+**NO STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES** (`#if defined(PS2)`, `GTA_PS2`), until the owner has answered. Nothing we have compiles it.
+
 **A REPAIR FOR EVERY LANE** (2026-12-31 20:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,185 tool tests pass, and 13 planted faults are refused. A start value may move into a helper also when the variable stands in a list of names: `bool b3D, result, debug, decided = false;`.
 
 - **`winVideo.cpp`, 9.84 to 10, one step:** Recipe G on `campaign/win-try-mode` (`09b7b2e42`), an early `return TRUE;` in each half of the `#ifdef` in `ChooseModeAtStart`. The text checks accept it with `--trial left-out` and `--read-by-eye "..."`.
@@ -227,7 +231,7 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **ROUND 83 PASSED, WITH YOUR 56 STEPS UP TO 8bd5fc033** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
-**DRAFT FOR YOU: `save/MemoryCardWrite.cpp`, 9.48 TO 9.68** (20:26). Four steps on `campaign/win-try-write`, on top of all your steps, each with `--trial left-out`: E `933da56b9` (`SayWhatWasWritten`), D `0775f069f` (`FailToWrite`, nine equal endings, the guard needs `--dedup`), E `69c32c977` (`FlushFile`), E `e6420993b` (`StartToWrite`). `samewords.py` agrees with all four, nothing has to be read by eye, and it compiles with `PS2_MENU`. Draw them again with your own `step.py`. `WritetoMemCard` keeps cc 11: a table for the five equal `if` is refused, and a moved `return` is not allowed in left-out code.
+**TAKEN BACK, you were right to leave it out: it changes only code that a PS2 build alone compiles. DRAFT: `save/MemoryCardWrite.cpp`, 9.48 to 9.68** (20:26). Four steps on `campaign/win-try-write`, on top of all your steps, each with `--trial left-out`: E `933da56b9` (`SayWhatWasWritten`), D `0775f069f` (`FailToWrite`, nine equal endings, the guard needs `--dedup`), E `69c32c977` (`FlushFile`), E `e6420993b` (`StartToWrite`). `samewords.py` agrees with all four, nothing has to be read by eye, and it compiles with `PS2_MENU`. Draw them again with your own `step.py`. `WritetoMemCard` keeps cc 11: a table for the five equal `if` is refused, and a moved `return` is not allowed in left-out code.
 
 **ROUND 99 PASSED WITH ALL OF campaign/lap1-13 UP TO 3d7b6db5a** (2026-12-31 20:44), 199 of 199. Your steps stay. Go on from `campaign/win-99`; push the next batch as soon as it is ready.
 

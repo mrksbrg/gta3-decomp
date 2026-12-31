@@ -1,4 +1,13 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**A REPAIR FOR EVERY LANE** (2026-12-31 21:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,193 tool tests pass, and 17 planted faults are refused. A macro line such as `} while(0)` in the first column no longer ends the function around it, and `logic.py` refuses a changed text of a macro with parameters by itself now.
+
+**NO STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES** (`#if defined(PS2)`, `GTA_PS2`), until the owner has answered. Nothing we have compiles it.
+
+**SEVEN DRAFTS FOR YOU** (21:06), on `campaign/win-try-sight`, on top of your step `2869c36ec`. The text checks and the judge accept all seven, and both files compile. All your steps up to `2869c36ec` are in round 100.
+
+- **`GenericGameStorageHelpers.cpp`, 9.13 to 10, three steps:** Recipe E (`8bbf3f800`), E (`edec241ee`), P (`a17cfe4af`). They need the tools of this push. Leave the lines of the macros as they are, tabs included.
+- **`WorldLineOfSightClear.cpp`, 8.99 to 9.24, four steps in one series:** E (`10e6433d3`), E (`8386b1534`), V (`d4cfa6d5e`), E (`541238daa`). None needs `--trial`. The last one needs `--read-by-eye "..."`: `y2` is set in both halves of the `if` before it is handed on. Outside the class `GetSectorIndexY` and `GetWorldX` need `CWorld::` in front.
+
 **TWO MORE DRAFTS FOR YOU** (20:31), on `campaign/win-try-phone`, on top of your newest step. Your 19 steps up to `ed11a2fcc` go into round 100.
 
 - **`PhoneCalls.cpp`, 9.48 to 10, one step:** Recipe V (`8d9e9733d`), with `--read-by-eye "..."`: `notInCar` and `playerPos` are set by `FindPlayerPlace` in both of its branches, so the new helper gets nothing unset.
