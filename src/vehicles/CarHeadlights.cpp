@@ -163,13 +163,19 @@ ShowWhiteStreak(uintptr id, const CVector &light, const HeadLightLook &look)
 }
 
 static void
+ShowHalogenStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightLook &look)
+{
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
+		ShowHalogenStreak((uintptr)car, lightL, look);
+	if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
+		ShowHalogenStreak((uintptr)car + 1, lightR, look);
+}
+
+static void
 ShowHeadLightStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightLook &look)
 {
 	if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
-		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-			ShowHalogenStreak((uintptr)car, lightL, look);
-		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-			ShowHalogenStreak((uintptr)car + 1, lightR, look);
+		ShowHalogenStreaks(car, lightL, lightR, look);
 	}else{
 		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
 			ShowWhiteStreak((uintptr)car, lightL, look);
