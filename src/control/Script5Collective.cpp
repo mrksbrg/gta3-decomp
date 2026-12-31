@@ -106,6 +106,27 @@ JudgeMember(CPed* pPed, int32 command, bool in_area, bool& result)
 }
 
 static bool
+IsMemberInArea(const CVector &pos, const CheckedCollectiveArea &area, const float &infZ, const float &supZ)
+{
+	bool in_area;
+	if (area.b3D) {
+		in_area = area.infX <= pos.x &&
+			area.supX >= pos.x &&
+			area.infY <= pos.y &&
+			area.supY >= pos.y &&
+			infZ <= pos.z &&
+			supZ >= pos.z;
+	}
+	else {
+		in_area = area.infX <= pos.x &&
+			area.supX >= pos.x &&
+			area.infY <= pos.y &&
+			area.supY >= pos.y;
+	}
+	return in_area;
+}
+
+static bool
 IsCollectiveInArea(int32 command, const CheckedCollectiveArea &area, const float &infZ, const float &supZ)
 {
 	bool result, decided = false;
@@ -121,21 +142,7 @@ IsCollectiveInArea(int32 command, const CheckedCollectiveArea &area, const float
 		CVector pos = GetPositionOfMember(pPed);
 		DecideByCommand(pPed, command, result, decided);
 		if (!decided) {
-			bool in_area;
-			if (area.b3D) {
-				in_area = area.infX <= pos.x &&
-					area.supX >= pos.x &&
-					area.infY <= pos.y &&
-					area.supY >= pos.y &&
-					infZ <= pos.z &&
-					supZ >= pos.z;
-			}
-			else {
-				in_area = area.infX <= pos.x &&
-					area.supX >= pos.x &&
-					area.infY <= pos.y &&
-					area.supY >= pos.y;
-			}
+			bool in_area = IsMemberInArea(pos, area, infZ, supZ);
 			JudgeMember(pPed, command, in_area, result);
 		}
 	}
