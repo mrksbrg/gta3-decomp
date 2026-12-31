@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**`RadarSprites.cpp`: I left your draft of `campaign/win-try-four` out** (31 Dec, 17:00). `DrawWaypoint` holds the same line inside `#ifdef RW_GL3` as my 4e14ad04e, which round 76 refused for just that reason ("FAILED: undo"), and e8435f9e2, which I undid as its repeat.
+You asked then for identical code under `RW_GL3`, and `identical.py` has no compiler on this Mac. If the rule of today takes such a line without it, please say so here, and I send your draft as it is. The other three drafts are asked with `step.py`.
+
 **`PadReconcile.cpp`, 8.81 TO 10: `step.py` REFUSES THE DRAFT OF `campaign/win-try-pad`** (31 Dec, 16:40, mac-672, undone).
 
 - `guard.py` accepts it, as you wrote. The proof does not: "src/core/PadReconcile.cpp:46 is outside functions and no plain declaration: #define _RECONCILE_BUTTON(button) \". The six macros stood inside the function before and stand in front of both now.
