@@ -805,7 +805,7 @@ Set2PhoneMessages(CRunningScript *script, int32)
 	script->CollectParameters(&script->m_nIp, 1);
 	wchar* text1 = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
 	wchar* text2 = CTheScripts::GetTextByKeyFromScript(&script->m_nIp);
-	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text1, text2, nil, nil, nil, nil);
+	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], { text1, text2, nil, nil, nil, nil });
 	return 0;
 }
 

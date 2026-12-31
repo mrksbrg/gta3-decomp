@@ -62,9 +62,9 @@ SetMessagesOfPhone(CPhoneInfo *phoneInfo, int phoneId, const tPhoneMessages &mes
 }
 
 void
-CPhoneInfo::SetPhoneMessage_JustOnce(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6)
+CPhoneInfo::SetPhoneMessage_JustOnce(int phoneId, const CPhoneMessages &messages)
 {
-	SetMessagesOfPhone(this, phoneId, { msg1, msg2, msg3, msg4, msg5, msg6 }, PHONE_STATE_ONETIME_MESSAGE_SET);
+	SetMessagesOfPhone(this, phoneId, { messages.msg1, messages.msg2, messages.msg3, messages.msg4, messages.msg5, messages.msg6 }, PHONE_STATE_ONETIME_MESSAGE_SET);
 }
 
 void

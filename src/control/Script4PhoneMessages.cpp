@@ -40,7 +40,7 @@ int8 CRunningScript::Set6PhoneMessages()
 	wchar* text4 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
 	wchar* text5 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
 	wchar* text6 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text1, text2, text3, text4, text5, text6);
+	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], { text1, text2, text3, text4, text5, text6 });
 	return 0;
 }
 
@@ -64,6 +64,6 @@ int8 CRunningScript::Set5PhoneMessages()
 	wchar* text3 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
 	wchar* text4 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
 	wchar* text5 = CTheScripts::GetTextByKeyFromScript(&m_nIp);
-	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], text1, text2, text3, text4, text5, nil);
+	gPhoneInfo.SetPhoneMessage_JustOnce(ScriptParams[0], { text1, text2, text3, text4, text5, nil });
 	return 0;
 }
