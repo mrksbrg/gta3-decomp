@@ -2811,3 +2811,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,ScanColumn,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,ScanColumn,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,R,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,refused,19.44.35230,d06a7ceb3560,src/collision/CollisionLineBox.cpp:44 is outside functions and no plain declaration: struct HitOnBox
