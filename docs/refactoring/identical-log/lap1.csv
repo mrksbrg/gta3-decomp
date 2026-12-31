@@ -2590,3 +2590,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,P,DropUnconfirmedAudioHardware,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
 2026-12-31,,P,DropUnconfirmedSettings,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
 2026-12-31,,E,KeepValueUntilEntered,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,RwRenderStateGet,src/fakerw/fake.cpp,identical,19.44.35230,d06a7ceb3560,

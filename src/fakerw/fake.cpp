@@ -496,6 +496,17 @@ static const tFixedState aFixedStates[] = {
 	{ rwRENDERSTATEFOGTYPE, rwFOGTYPELINEAR },
 };
 
+static bool
+ReportFixedState(RwRenderState state, uint32 *uival)
+{
+	for(const tFixedState &fixed : aFixedStates)
+		if(fixed.state == state){
+			*uival = fixed.value;
+			return true;
+		}
+	return false;
+}
+
 RwBool RwRenderStateGet(RwRenderState state, void *value)
 {
 	uint32 *uival = (uint32*)value;
@@ -506,11 +517,8 @@ RwBool RwRenderStateGet(RwRenderState state, void *value)
 			return true;
 		}
 
-	for(const tFixedState &fixed : aFixedStates)
-		if(fixed.state == state){
-			*uival = fixed.value;
-			return true;
-		}
+	if(ReportFixedState(state, uival))
+		return true;
 
 	switch(state){
 	case rwRENDERSTATETEXTURERASTER: *(void**)value = GetRenderStatePtr(TEXTURERASTER); return true;
