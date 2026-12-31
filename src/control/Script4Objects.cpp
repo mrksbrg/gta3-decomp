@@ -188,7 +188,7 @@ int8 CRunningScript::SetVisibilityOfClosestObjectOfType()
 	int mi = ScriptParams[4] < 0 ? CTheScripts::UsedObjectArray[-ScriptParams[4]].index : ScriptParams[4];
 	int16 total;
 	CEntity* apEntities[16];
-	CWorld::FindObjectsOfTypeInRange(mi, pos, range, true, &total, 16, apEntities, true, false, false, true, true);
+	CWorld::FindObjectsOfTypeInRange(mi, pos, { range, true, &total, 16, apEntities }, { true, false, false, true, true });
 	if (total == 0)
 		CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, { range, true, &total, 16, apEntities });
 	if (total == 0)

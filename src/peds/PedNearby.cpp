@@ -226,7 +226,7 @@ CPed::CheckAroundForPossibleCollisions(void)
 
 	ourCentre = GetBoundCentre();
 
-	CWorld::FindObjectsInRange(ourCentre, 10.0f, true, &maxObject, 6, objects, false, true, false, true, false);
+	CWorld::FindObjectsInRange(ourCentre, { 10.0f, true, &maxObject, 6, objects }, { false, true, false, true, false });
 	for (int i = 0; i < maxObject; i++) {
 		CEntity *object = objects[i];
 		if (IsAtPhone(this, object))

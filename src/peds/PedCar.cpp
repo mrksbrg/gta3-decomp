@@ -399,7 +399,7 @@ CPed::LookForSexyCars(void)
 		return;
 
 	if (m_lookTimer < CTimer::GetTimeInMilliseconds()) {
-		CWorld::FindObjectsInRange(GetPosition(), 10.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+		CWorld::FindObjectsInRange(GetPosition(), { 10.0f, true, &lastVehicle, 6, vehicles }, { false, true, false, false, false });
 
 		for (int vehId = 0; vehId < lastVehicle; vehId++) {
 			veh = (CVehicle*)vehicles[vehId];
