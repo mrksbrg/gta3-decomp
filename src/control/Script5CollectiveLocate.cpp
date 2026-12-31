@@ -172,9 +172,43 @@ DrawDebugArea(bool b3D, const AreaForCollective &area, const float &Z, const flo
 	}
 }
 
+// Where the members of a collective have to be, and how far from there
+struct tPlaceToLocateCollective
+{
+	bool b3D;
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static bool
+IsCollectiveInPlace(int32 command, const tPlaceToLocateCollective &place, const float &Z, const float &dZ)
+{
+	bool result, decided = false;
+	result = true;
+	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
+		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
+			continue;
+		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
+		if (!pPed) {
+			ForgetCollectiveMember(i);
+			continue;
+		}
+		CVector pos = GetPositionOfMember(pPed);
+		DecideByStopCommand(pPed, command, result, decided);
+		if (!decided) {
+			bool in_area = IsMemberInArea(place.b3D, { pos, place.X, place.Y, place.dX, place.dY }, Z, dZ);
+			result = false;
+			JudgeIfInArea(in_area, pPed, command, result);
+		}
+	}
+	return result;
+}
+
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
-	bool b3D, result, debug, decided = false;
+	bool b3D, result, debug;
 	float X, Y, Z, dX, dY, dZ;
 	b3D = Is3DLocateCollectiveCommand(command);
 	CollectAreaParameters(this, pIp, b3D);
@@ -192,23 +226,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		dY = *(float*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
-	result = true;
-	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
-		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
-			continue;
-		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
-		if (!pPed) {
-			ForgetCollectiveMember(i);
-			continue;
-		}
-		CVector pos = GetPositionOfMember(pPed);
-		DecideByStopCommand(pPed, command, result, decided);
-		if (!decided) {
-			bool in_area = IsMemberInArea(b3D, { pos, X, Y, dX, dY }, Z, dZ);
-			result = false;
-			JudgeIfInArea(in_area, pPed, command, result);
-		}
-	}
+	result = IsCollectiveInPlace(command, { b3D, X, Y, dX, dY }, Z, dZ);
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, GetHeightToHighlight(b3D, Z));

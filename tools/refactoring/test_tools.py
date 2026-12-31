@@ -6422,6 +6422,22 @@ class InBothHalves(unittest.TestCase):
                          ("one deeper", self.KEYS.replace("#else\n", "#else\n#ifdef Y\n").replace("#endif\n", "#endif\n#endif\n"))):
             self.assertTrue(self.go(old=old, keys=old.replace("static ", ""))[0], why)
 
+    def test_one_of_them_on_a_single_line(self):
+        """`static void _psInitializeVibration() {}` in the #else, as in glfw.cpp"""
+        old = self.KEYS.replace("InitKeys(void)\n{\n\tn = 2;\n}", "InitKeys(void) {}").replace("static void\nInitKeys(void) {}", "static void InitKeys(void) {}")
+        new = old.replace("static ", "")
+        self.assertIn("void InitKeys(void) {}\n#endif", new)
+        why, found, keys, text = self.go(old=old, keys=new)
+        self.assertEqual((why, found, keys.split("\n", 1)[1]), (None, ["InitKeys"], old))
+        self.assertNotIn("InitKeys", text)
+        first, second = new.split("#else\n")
+        for why, keys in (("does something", new.replace("{}", "{ n = 2; }")), ("keeps static", first + "#else\nstatic " + second), ("is gone", first + "#endif\n"), ("the other is gone", "#ifdef X11\n" + second),
+                          ("turned round", new.replace("ifndef", "ifdef")), ("one more", new + "void InitKeys(void) {}\n"), ("another argument", new.replace("InitKeys(void) {}", "InitKeys(int) {}")), ("the first changed", new.replace("n = 1", "n = 3"))):
+            self.assertTrue(self.go(old=old, keys=keys)[0], why)
+        for why, was in (("one not static", old.replace("#else\nstatic ", "#else\n")), ("one inline", old.replace("#else\nstatic ", "#else\nstatic inline ")), ("both may be on", old.replace("#else", "#endif\n#ifdef Y")), ("an #elif", old.replace("#else", "#elif defined Y")),
+                         ("another type", old.replace("#else\nstatic void", "#else\nstatic int")), ("three", old + "static void InitKeys(void) {}\n")):
+            self.assertTrue(self.go(old=was, keys=was.replace("static ", ""))[0], why)
+
 
 class CasesBesideAnIfOfTwoFunctions(unittest.TestCase):
     """Recipe C where an #if begins in one function and ends in the next one, as in Script6.cpp"""

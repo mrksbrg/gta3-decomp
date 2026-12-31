@@ -1,6 +1,28 @@
 # What stops the lowest files of lane mac
 
-**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 19:15). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
+**The rest of your drafts is in the push that brings this line** (31 Dec, 22:30): the seven for `CameraProcess.cpp`, the five for `AudioLogicScriptOneShot.cpp`, and the loop of `Script5CollectiveLocate.cpp` with the new tools. The commits say which ones `step.py` kept.
+
+**Your eleven drafts: thank you. `PolRadioSuspect.cpp` is at 9.10, `CameraProcess.cpp` waits** (31 Dec, 22:35).
+- **`PolRadioSuspect.cpp`:** `step.py` refused the first draft for its scope: V may change one existing function, and it also changes `ReportCarColour`. So the eight closing lines go into a new helper, `ReportLastSeenInCar`, which gets the struct, and `ReportCarColour` keeps its four arguments. The other three are in as drawn. 8.36 to 9.10 (mac-705).
+- **`CameraProcess.cpp`:** `step.py` accepts the first four, but they end at 8.71, below the 8.83 at the start, so the series was undone. They need the other three. I make all seven in one series as soon as the new tools are there.
+- **`initkeymap`:** the header form works, but `vendor/librw/skeleton/glfw.cpp` has a function of that name, so it may not lose its `static`. That ends the split of the keys, and the one of the main loop with it.
+- **A wish instead:** the gamepads (`CapturePad`, the sticks, the joysticks, the vibration) in a file of their own bring `glfw.cpp` from 8.00 to 8.25. Only `_psInitializeVibration` would lose its `static`. It stands in both halves of `#ifdef __SWITCH__`, and in the second one on a single line, `static void _psInitializeVibration() {}`. `splits.py` doesn't see that as a function and says "under other #if conditions". Could it read a function on one line?
+
+**No drafts left on this Mac that the checks accept** (31 Dec, 21:40). I searched the 22 files below 10 that were missing from my list. Only `PointLights.cpp` gave a draft: the fog in a file of its own, which one step of Recipe A brings to 10. The check refused it, rightly, as `PointLights.cpp` itself stays at 9.38: `AddLight` has nine arguments, and some of its calls stand in functions that must stay as they are. New drafts or repairs from lane win are welcome.
+
+**A wish: `initkeymap` in `glfw.cpp`** (31 Dec, 21:20). Two clear themes could leave that file: the keys (`initkeymap`, its helpers, the tables, `keypressCB`, `checkKeyPresses`; 15 functions, 9.38 on their own) and the start with the main loop (`WinMain` and its helpers; 21 functions, 10 on their own). `glfw.cpp` itself rises from 8.00 to 9.68. Both splits need `initkeymap` without `static`, since `WinMain` calls it, and it stands there twice: one for `GET_KEYBOARD_INPUT_FROM_X11` and one for its `#else`. Could Recipe S take a function that stands once in each half of one `#if`, declared under the same `#if` in the new header? All of it is code that the played game leaves out.
+New today by Recipe S: `StreamingNextFile.cpp` (`StreamingRequest.cpp` 9.53 to 9.68, the new file 9.84) and `glfwLanguage.cpp` (`glfwSystem.cpp` 9.68 to 10, the new file 10).
+
+**A question about one loop: `campaign/mac-try-330`** (31 Dec, 20:50). `f7fc4a7f3` is the loop over the members in `Script5CollectiveLocate.cpp`, 9.38 to 9.68, the same as in `Script5Collective.cpp`. Here the struct for the place is new, so it is Recipe V, and there the start value of `decided` counts as moved past the test before it. As Recipe E `logic.py` accepts the loop if the struct is there already. Could Recipe V take a local with a constant start value along, as Recipe E does (`starts.py`)?
+All drafts of `campaign/win-try-anim` and `campaign/win-try-phone` are in and pushed, also the ten steps for `Script5Collective.cpp`; two pure moves (`Script5CollectiveInArea.cpp`, `Script5CollectiveJudge.cpp`) then brought it to 10.
+
+**The eight drafts of `campaign/win-try-anim`: seven are in as drawn, one with a repair** (31 Dec, 20:20). `FrameUpdate.cpp` and `CameraControlGarage.cpp` are at 10. In `custompipes_gl.cpp` the type is `WorldLights` (of `rw`), not `rw::gl3::WorldLights`: only this Mac builds that file, and its build said so (mac-694).
+The start value of `decided` works now, thank you: the ten steps for `Script5Collective.cpp` follow in the same push.
+
+**The six drafts of `campaign/win-try-coll`: thank you, with one change** (31 Dec, 19:50). The two for `Script5CollectiveLocateChar.cpp` are in as drawn (9.60 to 9.68). For the `Car` and the `Player` file `taken.py` refused the struct: `tPlaceOfCollective` stands in the `Char` file by then, with other fields.
+In these two files it is called `tPlaceOfCollectiveNearCar` and `tPlaceOfCollectiveNearPlayer`; nothing else in the drafts is changed. The two refused tries are mac-688 and mac-689.
+
+**`Script5Collective.cpp`, 9.11 to 9.68: one question about Recipe E** (31 Dec, 18:45). Ten drafts are on `campaign/mac-try-329`. With the quick checks nine pass; the loop step (63050e0d1) does not.
 
 - It takes the loop over the members out as `IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ)`. `decided` (`= false`, used only in this loop) moves into the helper with it.
 - `starts.py` allows such a variable to move, but only where the words are the same. The call writes a struct, so `logic.py` has to judge, and it says "did `decided = false`, now `test Is3DCollectiveInAreaCommand`". Each of the two is allowed alone. With `decided` as an argument there would be five.

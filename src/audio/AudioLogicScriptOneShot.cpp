@@ -13,14 +13,117 @@
 #include "AudioLogicScriptObjectShared.h"
 #include "AudioLogicScriptOneShotSamples.h"
 
-void
-cAudioManager::ProcessOneShotScriptObject(uint8 sound)
+static bool
+LacksShellSampleForGround(cAudioManager *audio, CPlayerPed *playerPed)
 {
-	CPlayerPed *playerPed;
-	uint8 Vol;
+	if (playerPed) {
+		switch (playerPed->m_nSurfaceTouched) {
+		case SURFACE_GRASS:
+		case SURFACE_GRAVEL:
+		case SURFACE_MUD_DRY:
+		case SURFACE_TRANSPARENT_CLOTH:
+		case SURFACE_PED:
+		case SURFACE_SAND:
+		case SURFACE_RUBBER:
+		case SURFACE_HEDGE:
+			SetShellOnSoftGroundSample(audio);
+			break;
+		case SURFACE_WATER:
+			return true;
+		default:
+			SetShellOnHardGroundSample(audio);
+			break;
+		}
+	} else {
+		SetShellOnHardGroundSample(audio);
+	}
 
-	static uint8 iSound = 0;
+	return false;
+}
 
+static bool
+LacksScriptGunfireSample(cAudioManager *audio, uint8 sound, const uint8 &iSound, uint8 &Vol)
+{
+	switch (sound) {
+	case SCRIPT_SOUND_GUNSHELL_DROP:
+	{
+		CPlayerPed *playerPed = FindPlayerPed();
+		if (LacksShellSampleForGround(audio, playerPed))
+			return true;
+		Vol = SetShellRangeAndChooseVolume(audio);
+		break;
+	}
+	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
+		SetShellOnSoftGroundSample(audio);
+		Vol = SetShellRangeAndChooseVolume(audio);
+		break;
+	case SCRIPT_SOUND_BULLET_HIT_GROUND_1:
+	case SCRIPT_SOUND_BULLET_HIT_GROUND_2:
+	case SCRIPT_SOUND_BULLET_HIT_GROUND_3:
+		audio->m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_BULLET_HIT_GROUND_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = audio->m_anRandomTable[iSound % 5] % 3 + SFX_BULLET_WALL_1;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+		audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+		audio->m_sQueueSample.m_nPriority = 9;
+		audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		audio->m_sQueueSample.m_bIs2D = FALSE;
+		Vol = audio->m_anRandomTable[2] % 20 + SCRIPT_OBJECT_BULLET_HIT_GROUND_VOLUME;
+		break;
+	default:
+		return true;
+	}
+	return false;
+}
+
+bool
+cAudioManager::LacksScriptPlaceSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
+{
+	switch (sound) {
+	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1:
+	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2:
+		if (SampleManager.IsSampleBankLoaded(SFX_BANK_TRAIN) != LOADING_STATUS_LOADED)
+			return true;
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_TRAIN_ANNOUNCEMENT_MAX_DIST;
+		m_sQueueSample.m_nSampleIndex = SFX_TRAIN_STATION_ANNOUNCE;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_TRAIN;
+		Vol = SCRIPT_OBJECT_TRAIN_ANNOUNCEMENT_VOLUME;
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TRAIN_STATION_ANNOUNCE);
+		m_sQueueSample.m_nPriority = 0;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_bIs2D = FALSE;
+		break;
+	case SCRIPT_SOUND_PAYPHONE_RINGING:
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_PAYPHONE_RINGING_MAX_DIST;
+		m_sQueueSample.m_nSampleIndex = SFX_PHONE_RING;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		Vol = SCRIPT_OBJECT_PAYPHONE_RINGING_VOLUME;
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PHONE_RING);
+		m_sQueueSample.m_nPriority = 1;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_bIs2D = FALSE;
+		SET_SOUND_REFLECTION(FALSE);
+		break;
+	case SCRIPT_SOUND_GATE_START_CLUNK:
+	case SCRIPT_SOUND_GATE_STOP_CLUNK:
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GATE_MAX_DIST;
+		SetGateClunkSample(this, sound);
+		m_sQueueSample.m_nPriority = 1;
+		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		m_sQueueSample.m_bIs2D = FALSE;
+		SET_SOUND_REFLECTION(TRUE);
+		Vol = RandomDisplacement(10) + 50;
+		break;
+	default:
+		return LacksScriptGunfireSample(this, sound, iSound, Vol);
+	}
+
+	return false;
+}
+
+bool
+cAudioManager::LacksScriptBreakingSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
+{
 	switch (sound) {
 	case SCRIPT_SOUND_BOX_DESTROYED_1:
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_BOX_DESTROYED_MAX_DIST;
@@ -44,82 +147,6 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		SET_SOUND_REFLECTION(TRUE);
 		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_BOX_DESTROYED_VOLUME;
 		break;
-	case SCRIPT_SOUND_METAL_COLLISION:
-		SetCollisionSample(this, m_anRandomTable[3] % 5 + SFX_COL_CAR_1);
-		SET_SOUND_REFLECTION(TRUE);
-		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_METAL_COLLISION_VOLUME;
-		break;
-	case SCRIPT_SOUND_TIRE_COLLISION:
-		SetCollisionSample(this, SFX_TYRE_BUMP);
-		SET_SOUND_REFLECTION(TRUE);
-		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_TIRE_COLLISION_VOLUME;
-		break;
-	case SCRIPT_SOUND_GUNSHELL_DROP:
-		playerPed = FindPlayerPed();
-		if (playerPed) {
-			switch (playerPed->m_nSurfaceTouched) {
-			case SURFACE_GRASS:
-			case SURFACE_GRAVEL:
-			case SURFACE_MUD_DRY:
-			case SURFACE_TRANSPARENT_CLOTH:
-			case SURFACE_PED:
-			case SURFACE_SAND:
-			case SURFACE_RUBBER:
-			case SURFACE_HEDGE:
-				SetShellOnSoftGroundSample(this);
-				break;
-			case SURFACE_WATER:
-				return;
-			default:
-				SetShellOnHardGroundSample(this);
-				break;
-			}
-		} else {
-			SetShellOnHardGroundSample(this);
-		}
-		Vol = SetShellRangeAndChooseVolume(this);
-		break;
-	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
-		SetShellOnSoftGroundSample(this);
-		Vol = SetShellRangeAndChooseVolume(this);
-		break;
-	case SCRIPT_SOUND_BULLET_HIT_GROUND_1:
-	case SCRIPT_SOUND_BULLET_HIT_GROUND_2:
-	case SCRIPT_SOUND_BULLET_HIT_GROUND_3:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_BULLET_HIT_GROUND_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = m_anRandomTable[iSound % 5] % 3 + SFX_BULLET_WALL_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-		m_sQueueSample.m_nPriority = 9;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_BULLET_HIT_GROUND_VOLUME;
-		break;
-	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1:
-	case SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2:
-		if (SampleManager.IsSampleBankLoaded(SFX_BANK_TRAIN) != LOADING_STATUS_LOADED)
-			return;
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_TRAIN_ANNOUNCEMENT_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_TRAIN_STATION_ANNOUNCE;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_TRAIN;
-		Vol = SCRIPT_OBJECT_TRAIN_ANNOUNCEMENT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TRAIN_STATION_ANNOUNCE);
-		m_sQueueSample.m_nPriority = 0;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		break;
-	case SCRIPT_SOUND_PAYPHONE_RINGING:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_PAYPHONE_RINGING_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_PHONE_RING;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		Vol = SCRIPT_OBJECT_PAYPHONE_RINGING_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PHONE_RING);
-		m_sQueueSample.m_nPriority = 1;
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		SET_SOUND_REFLECTION(FALSE);
-		break;
 	case SCRIPT_SOUND_GLASS_BREAK_L:
 		SetGlassSmashSample(this);
 		Vol = SCRIPT_OBJECT_GLASS_BREAK_LONG_VOLUME;
@@ -142,13 +169,34 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 	case SCRIPT_SOUND_GLASS_LIGHT_BREAK:
 		Vol = SetLightBreakSampleAndChooseVolume(this);
 		break;
+	default:
+		return LacksScriptPlaceSample(sound, iSound, Vol);
+	}
+
+	return false;
+}
+
+bool
+cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
+{
+	switch (sound) {
+	case SCRIPT_SOUND_METAL_COLLISION:
+		SetCollisionSample(this, m_anRandomTable[3] % 5 + SFX_COL_CAR_1);
+		SET_SOUND_REFLECTION(TRUE);
+		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_METAL_COLLISION_VOLUME;
+		break;
+	case SCRIPT_SOUND_TIRE_COLLISION:
+		SetCollisionSample(this, SFX_TYRE_BUMP);
+		SET_SOUND_REFLECTION(TRUE);
+		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_TIRE_COLLISION_VOLUME;
+		break;
 	case SCRIPT_SOUND_INJURED_PED_MALE_OUCH_S:
 	case SCRIPT_SOUND_INJURED_PED_MALE_OUCH_L:
 	{
 		cPedParams pedParams;
 		pedParams.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		SetupPedComments(pedParams, SOUND_INJURED_PED_MALE_OUCH);
-		return;
+		return true;
 	}
 	case SCRIPT_SOUND_INJURED_PED_FEMALE_OUCH_S:
 	case SCRIPT_SOUND_INJURED_PED_FEMALE_OUCH_L:
@@ -156,21 +204,25 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		cPedParams pedParams;
 		pedParams.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		SetupPedComments(pedParams, SOUND_INJURED_PED_FEMALE);
-		return;
+		return true;
 	}
-	case SCRIPT_SOUND_GATE_START_CLUNK:
-	case SCRIPT_SOUND_GATE_STOP_CLUNK:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GATE_MAX_DIST;
-		SetGateClunkSample(this, sound);
-		m_sQueueSample.m_nPriority = 1;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		SET_SOUND_REFLECTION(TRUE);
-		Vol = RandomDisplacement(10) + 50;
-		break;
 	default:
-		return;
+		return LacksScriptBreakingSample(sound, iSound, Vol);
 	}
+
+	return false;
+}
+
+void
+cAudioManager::ProcessOneShotScriptObject(uint8 sound)
+{
+	uint8 Vol;
+
+	static uint8 iSound = 0;
+
+	if (LacksScriptOneShotSample(sound, iSound, Vol))
+		return;
+
 
 	if (!CanHearScriptObject(this, Vol))
 		return;

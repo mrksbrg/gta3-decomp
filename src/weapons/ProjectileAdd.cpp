@@ -100,6 +100,27 @@ FindFreeProjectile()
 	return i;
 }
 
+static CVector
+AimRocket(CMatrix &matrix, CPed *ped, const CVector &pos, float speed)
+{
+	CVector velocity;
+	float vy = 1.25f;
+	if (ped->IsPlayer()) {
+		AimAlongCamera(matrix, pos);
+	} else if (ped->m_pSeekTarget != nil) {
+			float ry = CGeneral::GetRadianAngleBetweenPoints(1.0f, ped->m_pSeekTarget->GetPosition().z, 1.0f, pos.z);
+			float rz = Atan2(-ped->GetForward().x, ped->GetForward().y);
+			vy = 0.35f * speed + 0.15f;
+			matrix.SetTranslate(0.0f, 1.0f, 1.0f);
+			matrix.Rotate(0.0f, ry, rz);
+			matrix.GetPosition() += pos;
+	} else {
+		matrix = ped->GetMatrix();
+	}
+	velocity = Multiply3x3(matrix, CVector(0.0f, vy, 0.0f));
+	return velocity;
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -115,21 +136,8 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	{
 	case WEAPONTYPE_ROCKETLAUNCHER:
 	{
-		float vy = 1.25f;
 		time = CTimer::GetTimeInMilliseconds() + 1400;
-		if (ped->IsPlayer()) {
-			AimAlongCamera(matrix, pos);
-		} else if (ped->m_pSeekTarget != nil) {
-				float ry = CGeneral::GetRadianAngleBetweenPoints(1.0f, ped->m_pSeekTarget->GetPosition().z, 1.0f, pos.z);
-				float rz = Atan2(-ped->GetForward().x, ped->GetForward().y);
-				vy = 0.35f * speed + 0.15f;
-				matrix.SetTranslate(0.0f, 1.0f, 1.0f);
-				matrix.Rotate(0.0f, ry, rz);
-				matrix.GetPosition() += pos;
-		} else {
-			matrix = ped->GetMatrix();
-		}
-		velocity = Multiply3x3(matrix, CVector(0.0f, vy, 0.0f));
+		velocity = AimRocket(matrix, ped, pos, speed);
 		gravity = false;
 		break;
 	}

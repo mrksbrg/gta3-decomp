@@ -109,6 +109,51 @@ GetNumberOfParameters(bool b3D)
 	return b3D ? 6 : 5;
 }
 
+// Where the members of a collective have to be, and how far from there
+struct tPlaceOfCollective
+{
+	bool b3D;
+	float X;
+	float Y;
+	float dX;
+	float dY;
+};
+
+static bool
+IsInPlace(const CVector &pos, const tPlaceOfCollective &place, const float &Z, const float &dZ)
+{
+	bool in_area;
+	if (place.b3D) {
+		in_area = IsWithinDistance2D(pos, CVector2D(place.X, place.Y), CVector2D(place.dX, place.dY)) &&
+			IsWithinHeight(pos, Z, dZ);
+	}
+	else {
+		in_area = IsWithinDistance2D(pos, CVector2D(place.X, place.Y), CVector2D(place.dX, place.dY));
+	}
+	return in_area;
+}
+
+static bool
+AreMembersInPlace(int32 command, const tPlaceOfCollective &place, const float &Z, const float &dZ)
+{
+	bool result;
+	result = true;
+	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
+		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
+			continue;
+		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
+		if (!pPed) {
+			ForgetCollectiveMember(i);
+			continue;
+		}
+		CVector pos = GetPositionOfMember(pPed);
+		bool in_area = IsInPlace(pos, place, Z, dZ);
+		result = false;
+		JudgeIfInArea(in_area, pPed, command, result);
+	}
+	return result;
+}
+
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -130,27 +175,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
 	ReadHeightAndDebug(b3D, dZ, debug);
-	result = true;
-	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
-		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
-			continue;
-		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
-		if (!pPed) {
-			ForgetCollectiveMember(i);
-			continue;
-		}
-		CVector pos = GetPositionOfMember(pPed);
-		bool in_area;
-		if (b3D) {
-			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY)) &&
-				IsWithinHeight(pos, Z, dZ);
-		}
-		else {
-			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY));
-		}
-		result = false;
-		JudgeIfInArea(in_area, pPed, command, result);
-	}
+	result = AreMembersInPlace(command, { b3D, X, Y, dX, dY }, Z, dZ);
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);

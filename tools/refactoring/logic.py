@@ -1849,7 +1849,13 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
     first = {} if lines is not None else None
     if structs:
         both = taken.both_apart(texts_of)[0]  # start values may stand in another order (Recipe R), or go on into the struct (V)
-        return compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
+        out = compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
+        if out:  # a local with a constant start value may go into the helper with its block, as in Recipe E
+            values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
+            less = {f: starts.without(*ab, values, f, lambda name: bodies(name, tip)) for f, ab in both.items()}
+            if less != both and not compared(files, base, tip, less, beside=beside, deep=True):
+                return []
+        return out
     out = compared(files, base, tip, texts_of, runs_of, first, beside=beside)
     if out:  # look into the functions that take a variable by a reference: do they only read it?
         again = {} if lines is not None else None
@@ -1873,6 +1879,25 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
     if lines is not None:
         lines.update(first)
     return out
+
+
+def other_macros(texts):
+    """[macros with parameters that are not the same before and after]. `texts`: [(before, after)] of all files of the step. The comparison
+    of the functions shows a call of such a macro only as a call, so its own text must be the old one. If a name is defined several
+    times in a file with different texts, they must stand in the old order as well."""
+    found = [[], []]
+    for pair in texts:
+        for out, text in zip(found, pair):
+            out.append([(m.group(1), " ".join(re.sub(r"\\\n", " ", m.group(0)).split()))
+                        for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)\((?:.*\\\n)*.*$", cppscan.blank((text or "").replace("\r\n", "\n")))])
+    counts = [collections.Counter(x for f in out for x in f) for out in found]
+    names = {n for a, b in (counts, counts[::-1]) for n, _ in a - b}
+    for was, now in zip(*found):
+        for name in {n for n, _ in was + now} - names:
+            a, b = [[t for n, t in x if n == name] for x in (was, now)]
+            if len(set(a + b)) > 1 and a != b:
+                names.add(name)
+    return ["the macro `%s` is not the old one" % n for n in sorted(names)]
 
 
 def packed_calls(text, plain, pairs, runs_of):
@@ -1899,6 +1924,9 @@ def compared(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=No
     given = texts_of or {f: (replayed.show(base, f), replayed.show(tip, f) if tip else replayed.clean(splits.text_of(f, None))) for f in files}
     given, beside = [{f: tuple(t and cppscan.const_first(t) for t in ab) for f, ab in x.items()} for x in (given, beside or {})]
     beside = {f: t for f, t in beside.items() if f not in given}
+    changed = other_macros([*given.values(), *beside.values()])
+    if changed:
+        return changed
     raw = given
     given = packed.unpacked({**given, **beside}, (lambda n: {}) if alone or texts_of else lambda n: splits.grep(n, tip))
     for f in files:

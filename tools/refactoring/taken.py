@@ -194,6 +194,14 @@ def declaration(kind, var, value):
     return "%s %s = %s;" % (kind, var, value)
 
 
+def with_its_if(code, start, end):
+    """The place of a definition, with the #if and the #endif around it if they hold nothing else: the step brought them for it (sameif.py
+    asks whether the condition is the one of all that use it), and empty they would look like new lines outside the functions"""
+    before = re.search(r"(?m)^[ \t]*#[ \t]*if(?:n?def)?\b[^\n]*\n\s*\Z", code[:start])
+    behind = re.compile(r"(?m)\s*^[ \t]*#[ \t]*endif\b[ \t]*(?=\r?\n|\Z)").match(code, end)
+    return (before.start(), behind.end()) if before and behind else (start, end)
+
+
 def one(name, own, texts):
     """{file: text} without this struct; raises Left"""
     seen = {f: seen_as(t) for f, t in texts.items()}
@@ -214,7 +222,7 @@ def one(name, own, texts):
         if definition:
             end = fields.closing(code, definition.end())
             fine.add(re.compile(r"\b%s\b" % name).search(code, definition.start()).start())
-            changes.append((definition.start(), re.compile(r"\s*;").match(code, end + 1).end(), ""))
+            changes.append(with_its_if(code, definition.start(), re.compile(r"\s*;").match(code, end + 1).end()) + ("",))
         for g, a, b, e in where[f]:
             variables = {}  # name: is it const, or a parameter that is
             t = known.get(g.name.split("::")[-1])
@@ -385,7 +393,7 @@ def without_definitions(both, also=()):
         seen = seen_as(b)
         for m in sorted((m for n in new for m in re.finditer(r"\bstruct\s+%s\s*\{" % n, seen)), key=lambda m: -m.start()):
             end = re.compile(r"\s*;").match(seen, fields.closing(seen, m.end() - 1) + 1).end()
-            b = fields.in_place(b, m.start(), end, "")
+            b = fields.in_place(b, *with_its_if(seen, m.start(), end), "")
         out[f] = a, b
     return out
 

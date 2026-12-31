@@ -1368,6 +1368,7 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
     """The text after a step without the new structs that only store: they make no code. `elsewhere`:
     is this name used in another file? Two structs of one name in a program get mixed up. `enum`: is
     this the name of an enum? Such a field is a number too."""
+    import taken
     text = cppscan.blank(after)
     for m in reversed(list(STRUCT.finditer(text))):
         fields = [" ".join(x.split()) for x in m.group(2).split(";")]
@@ -1376,7 +1377,8 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
             continue
         if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
-        after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+        start, end = taken.with_its_if(text, m.start(), m.end())
+        after = after[:start] + "\n" * after[start:end].count("\n") + after[end:]
     # with one constructor that only stores: its code is that of its calls, which logic.py reads with packed.py
     import packed
     text = cppscan.blank(after)
@@ -1386,7 +1388,8 @@ def without_plain_structs(before, after, elsewhere, enum=lambda name: False):
         if not end or not it or it[1] is None or not all(FIELD.fullmatch("%s %s" % f) for f in it[0]) or re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
             continue
         stop = packed.fields.closing(text, m.end() - 1) + 1 + end.end()
-        after = after[:m.start()] + "\n" * after[m.start():stop].count("\n") + after[stop:]
+        start, stop = taken.with_its_if(text, m.start(), stop)
+        after = after[:start] + "\n" * after[start:stop].count("\n") + after[stop:]
     return after
 
 

@@ -977,6 +977,15 @@ def in_both_halves(a, b):
     return bool(a) and a[:-1] == b[:-1] and any(re.match(r"(?:if|ifdef|ifndef) ", x) and " / " not in x and y in (cppscan.plainly("else of " + x), x + " / else") for x, y in ((a[-1], b[-1]), (b[-1], a[-1])))
 
 
+def with_short_ones(text):
+    """conditions() and the functions on one line, as `static void Shake() {}`, which cppscan.functions() leaves out"""
+    text = (text or "").replace("\r\n", "\n")
+    found, raw = conditions(text), text.split("\n")
+    known = {f.start for f, _ in found}
+    short = [(cppscan.Function(next(iter(i.names)), i.start, i.end, raw[i.start - 1]), i.cond) for i in items(text) if i.kind == "function" and i.start == i.end and i.start not in known and len(i.names) == 1]
+    return sorted(found + short, key=lambda fc: fc[0].start)
+
+
 def shared_functions(path, text, old, parts):
     """(the header without its prototypes, `parts` with `static` back in its place, names, problem or None). The
     rest of the checks then sees a split in which no function has lost its `static`."""
@@ -986,7 +995,7 @@ def shared_functions(path, text, old, parts):
         return text, parts, [], None
     found = sorted(n for _, n in its)
     stop = lambda why: (text, parts, found, "%s: %s" % (name, why))  # noqa: E731
-    before, its_code, parts = conditions(old), {f: conditions(t) for f, t in parts.items()}, dict(parts)
+    before, its_code, parts = with_short_ones(old), {f: with_short_ones(t) for f, t in parts.items()}, dict(parts)
     others = [i for t in [old] + list(parts.values()) for i in items(t) if i.kind != "function"]
     head = text.replace("\r\n", "\n").split("\n")
     for i, n in its:
