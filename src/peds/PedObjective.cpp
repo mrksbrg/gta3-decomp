@@ -62,13 +62,8 @@ StaysInVehicle(CPed *ped)
 static void
 DieInCarInTime(CPed *ped)
 {
-	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer) {
-		if (ped->InVehicle()) {
-			if (StaysInVehicle(ped)) {
-				DieInCar(ped);
-			}
-		}
-	}
+	if (CTimer::GetTimeInMilliseconds() > ped->m_leaveCarTimer && ped->InVehicle() && StaysInVehicle(ped))
+		DieInCar(ped);
 }
 #endif
 
