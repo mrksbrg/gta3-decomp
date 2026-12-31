@@ -196,14 +196,12 @@ FindBestFullScreenMode(RwVideoMode &vm, RwInt32 &bestFsMode)
 
 		if (!(vm.flags & rwVIDEOMODEEXCLUSIVE)){
 			bestWndMode = GcurSelVM;
-		} else {
+		} else if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
 			// try the largest one that isn't larger than what we wanted
-			if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
-				bestWidth = vm.width;
-				bestHeight = vm.height;
-				bestDepth = vm.depth;
-				bestFsMode = GcurSelVM;
-			}
+			bestWidth = vm.width;
+			bestHeight = vm.height;
+			bestDepth = vm.depth;
+			bestFsMode = GcurSelVM;
 		}
 	}
 }
@@ -291,6 +289,65 @@ UseBestFullScreenMode(RwInt32 bestFsMode)
 	FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
 }
 #endif
+#ifdef IMPROVED_VIDEOMODE
+static RwBool
+ChooseWantedVideoMode(RwVideoMode &vm)
+{
+	UseScreenOfDesktopIfUnset();
+
+	// Find the videomode that best fits what we got from the settings file
+	RwInt32 bestFsMode = -1;
+	FindBestFullScreenMode(vm, bestFsMode);
+
+	if(bestFsMode < 0){
+		printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
+		return FALSE;
+	}
+	UseBestFullScreenMode(bestFsMode);
+	return TRUE;
+}
+#endif
+
+#ifndef IMPROVED_VIDEOMODE
+static RwBool
+ChooseDisplayedOrDefaultMode(RwVideoMode &vm, RwBool &modeFound)
+{
+	if ( IsDisplayModeChosen() )
+	{
+		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+		GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
+	}
+	else
+	{
+		FindDefaultVideoMode(vm, modeFound);
+			
+		if ( !modeFound )
+		{
+#ifdef DEFAULT_NATIVE_RESOLUTION
+			GcurSelVM = 1;
+#else
+			printf("WARNING: Cannot find 640x480 video mode, selecting device cancelled\n");
+			return FALSE;
+#endif
+		}
+	}
+	return TRUE;
+}
+#endif
+
+static RwBool
+ChooseVideoMode(RwVideoMode &vm, RwBool &modeFound)
+{
+#ifndef IMPROVED_VIDEOMODE
+	if ( !useDefault && !ChooseDisplayedOrDefaultMode(vm, modeFound) )
+		return FALSE;
+#else
+	if ( !useDefault && !ChooseWantedVideoMode(vm) )
+		return FALSE;
+#endif
+	return TRUE;
+}
+
 RwBool
 psSelectDevice()
 {
@@ -321,45 +378,8 @@ psSelectDevice()
 	FrontEndMenuManager.m_nPrefsSubsystem = GcurSel;
 #endif
 
-#ifndef IMPROVED_VIDEOMODE
-	if ( !useDefault )
-	{
-		if ( IsDisplayModeChosen() )
-		{
-			FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-			GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
-		}
-		else
-		{
-			FindDefaultVideoMode(vm, modeFound);
-			
-			if ( !modeFound )
-			{
-#ifdef DEFAULT_NATIVE_RESOLUTION
-				GcurSelVM = 1;
-#else
-				printf("WARNING: Cannot find 640x480 video mode, selecting device cancelled\n");
-				return FALSE;
-#endif
-			}
-		}
-	}
-#else
-	if ( !useDefault )
-	{
-		UseScreenOfDesktopIfUnset();
-
-		// Find the videomode that best fits what we got from the settings file
-		RwInt32 bestFsMode = -1;
-		FindBestFullScreenMode(vm, bestFsMode);
-
-		if(bestFsMode < 0){
-			printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
-			return FALSE;
-		}
-		UseBestFullScreenMode(bestFsMode);
-	}
-#endif
+	if ( !ChooseVideoMode(vm, modeFound) )
+		return FALSE;
 
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
 
