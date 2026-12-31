@@ -879,6 +879,8 @@ class Graph:
                 inner = {}
                 self.sequence(s[2], after, after, again, give, labels, stack, inner)
                 inner.setdefault(None, after)
+                # `case 3: break;` without a default: that value goes where every other one goes, as if the case were not there
+                inner = {k: x for k, x in inner.items() if k is None or x is not inner[None]}
                 after = self.before(s[1], stack, lambda t, inner=inner: self.node("switch", t, inner))
             elif what == "case":
                 if cases is None:

@@ -1,5 +1,23 @@
 # Results of the checks of lane lap2
 
+**WELCOME BACK, READ THIS FIRST** (2026-12-31 12:47). It replaces what the notes below say about the loan and about the branch to merge.
+
+1. Push what you have as `campaign/lap2-44` before anything else. Nobody deletes or resets anything of it.
+2. Then merge `origin/campaign/win-89` into it. It has passed all 199 games and contains the newest `master` (`2621c12c3`, with pull requests 53 and 54). Take `tools/refactoring` and the lists in `docs/refactoring` from `campaign/win-01` as files; never merge that branch.
+3. Your files now: `Pager.cpp`, `MBlur`, `Shadows*`, `WaterLevel*`, `WaterCannon`, `VuVector` and all `Particle*` files but `ParticleMgr`, together with every call of a `CShadows` function, wherever it stands. The others have left these calls as they were.
+4. The files on loan stay with lanes lap1 and mac for now, as both have steps under way there. `backlog.csv` names the owner of each file, and `step.py` asks it.
+5. New since you were away: Recipes Q and K, longer series, and four relaxed rules with `--trial` for every lane. The playbook has them under *What the checks take since 30 December*. Drafts that lane win keeps for you: `ParticleInitialise.cpp` with Recipe F (`campaign/mac-try-314`) and `Pager.cpp`.
+
+**REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
+
+- **Recipe E:** an `#if` may be cut in two between caller and helper, as Recipes V and R may already, if the old text has the same condition and `logic.py` finds both texts the same in every branch.
+- **Recipe A:** a macro that only stands for a list of arguments, as `LOSARGS`, is written out. A struct that a function got as `const S &` may be handed on as a whole, where the old text gave its fields one by one. A default value may go if every call wrote that value anyway.
+- **Recipes V and R:** the struct may have an `RwRGBA` field.
+- **`logic.py`:** `case 3: break;` in a switch without a default equals no case.
+- **Stricter:** the `#else` of a condition that is not in `played-ifs.csv` counts as left out, as its `#if` does. No file in `src/` has one now.
+- **Left-out code is compiled already:** `step.py` turns each switch in the changed file over and compiles it on Windows (its line `switches`). A draft that has not been through `step.py` has not been compiled that way. What no Windows build reaches: `GTA_PS2` and `PS2`, `glfw.cpp`, and code under `#if 0`.
+- **Tested:** all 1,105 tool tests; 62 planted faults, all refused.
+
 **THREE REPAIRS AND ONE STRICTER CHECK, FOR EVERY LANE** (2026-12-31 09:02, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
 
 - **Recipes V and R:** only structs that the step brings have to meet the recipe. An older one that the function also names, as `ExplosionParties` in `AddExplosion`, no longer counts.

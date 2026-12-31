@@ -2042,9 +2042,22 @@ struct CGeneral
     def test_the_real_faults(self):
         import replayed  # noqa: F401
         for commit, why in (("dac5aef8", "another number of random calls"), ("9dd344b4", "in another order"),
-                            ("57c5b4969", "the code is another with a name for each call")):
+                            ("57c5b4969", "the compiler calls the random numbers of")):
             files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
-            self.assertIn(why, drawn.problems(files, commit + "^", commit)[0])
+            self.assertIn(why, "\n".join(drawn.problems(files, commit + "^", commit)))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_copies_that_stay_calls(self):
+        """Here the names alone make the compiler put the bodies in, and turn the order round: the copies have to stay calls, as in the played code"""
+        rel, commit = "src/vehicles/CarRender.cpp", "39be78a61"
+        cc = compiler()
+        cc.learn([rel], commit)
+        root = identical.snapshot(commit)
+        with self.assertRaises(drawn.Unmatched):
+            drawn.with_names(cc, root, rel)
+        for found in (drawn.look(cc, root, rel)[0], drawn.look(cc, root, rel, strict=False)[0]):
+            e, = [e for e in found if e.function == "CAutomobile::AddWheelDirtAndWater"]
+            self.assertEqual({(0, 1)}, set(e.orders()))
 
 
 class Order(unittest.TestCase):
@@ -4340,7 +4353,7 @@ C::Order(void)
         # a struct that was there and changed
         self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
         for body, fine in (("float x, y;", True), ("float x, y; Box(float a, float b) : x(a), y(b) { }", True), ("float x, y; Box(float a, float b) : x(a), y(-b) { }", False),
-                           ("float x, y; Box(float a, float b) : x(a), y(b) { Go(); }", False), ("float x, y; ~Box() { }", False), ("CPed p, q;", False), ("bool8 lost; float x;", True), ("bool9 lost;", False)):
+                           ("float x, y; Box(float a, float b) : x(a), y(b) { Go(); }", False), ("float x, y; ~Box() { }", False), ("CPed p, q;", False), ("bool8 lost; float x;", True), ("bool9 lost;", False), ("RwRGBA color; uint32 lifetime;", True), ("CRGBA color;", False)):
             said = replayed.outside(old, replayed.without_plain_structs(old, "struct Box\n{\n\t%s\n};\n" % body + old, lambda n: False))
             self.assertEqual(said is None, fine, (body, said))
 

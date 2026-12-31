@@ -486,6 +486,31 @@ class Private(unittest.TestCase):
         self.assertEqual(taken.both_apart({F: (OLD + twin, NEW + twin)})[1], {})
         self.assertIn("motion__way", taken.both_apart({F: (OLD + twin, NEW + twin)})[0][F][1])
 
+    def test_a_struct_handed_on(self):
+        """`const S &` that a function hands on as it got it: nobody changes it if every call at the start writes it there and then"""
+        struct, inner = "struct Row\n{\n\tint i;\n\tbool on;\n};\n", "static void\nMove(int x, const Row &row)\n{\n\tShow(x, row.i);\n}\n"
+        middle = "static void\nWalk(int n, const Row &all)\n{\n\tfor(int k = 0; k < n; k++)\n\t\tMove(k, all);\n}\n"
+        user = "void\nGo(void)\n{\n\tWalk(3, { 1, true });\n\tMove(2, { 2, false });\n}\n"
+
+        def ask(more="", **new):
+            text = struct + new.get("inner", inner) + new.get("middle", middle) + new.get("user", user) + more
+            for f in (ownrefs.private, ownrefs.only_values):
+                f.cache_clear()
+                self.addCleanup(f.cache_clear)
+            with mock.patch.object(ownrefs, "texts", lambda name, tip: [text] if re.search(r"\b%s\b" % name, text) else []), \
+                    mock.patch.object(starts, "bodies", lambda name, tip=None, least=0: []):
+                return set(ownrefs.private("Move"))
+        self.assertEqual(ask(), {"row"})
+        self.assertEqual(ask(middle=middle.replace("const Row &all", "Row const &all")), {"row"})
+        for why, new in (("the caller gets a variable", dict(user=user.replace("{ 1, true }", "gRow"))), ("not const in the caller", dict(middle=middle.replace("const Row", "Row"))),
+                         ("a copy that the caller may change", dict(middle=middle.replace("Row &all", "Row all"))), ("another variable of the name", dict(middle=middle.replace("\tfor", "\tRow all = { 0 };\n\tfor"))),
+                         ("the address in the caller", dict(middle=middle.replace("\tfor", "\tKeep(&all);\n\tfor"))), ("a cast in the caller", dict(middle=middle.replace("\tfor", "\t((Row&)all).i = 2;\n\tfor"))),
+                         ("a second call with a variable", dict(more="void\nMore(void)\n{\n\tWalk(1, gRow);\n}\n")), ("a field of something", dict(middle=middle.replace("(k, all)", "(k, all.next)"))),
+                         ("nobody calls the caller", dict(user=user.replace("\tWalk(3, { 1, true });\n", ""))), ("they only call each other", dict(inner=inner.replace("\tShow", "\tWalk(x, row);\n\tShow"), user="")),
+                         ("the caller's address", dict(more="void *p = (void*)Walk;\n"))):
+            with self.subTest(why):
+                self.assertEqual(ask(**new), set())
+
 
 if __name__ == "__main__":
     unittest.main()

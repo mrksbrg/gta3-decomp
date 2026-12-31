@@ -105,6 +105,56 @@ class Arguments(unittest.TestCase):
         self.assertEqual([], bad)
         self.assertEqual([], read)  # the body reads all four, so it says which field each of them is
 
+    def test_a_macro_for_the_arguments(self):
+        """`#define ARGS a, b` is written out: with it, a right step is read, and one with two values in each other's place is refused"""
+        old = "void\nSeek(Path *near, Path *other)\n{\n\tUse(near);\n\tKeep(other);\n}\nvoid\nGo(void)\n{\n#define ARGS gA, \\\n\tgB\n\tSeek(ARGS);\n#undef ARGS\n}\n"
+        new = "struct Two {\n\tPath *near;\n\tPath *other;\n};\nvoid\nSeek(const Two &two)\n{\n\tUse(two.near);\n\tKeep(two.other);\n}\nvoid\nGo(void)\n{\n\tSeek({ gA, gB });\n}\n"
+        self.assertEqual(([], []), self.go(new, old=old))
+        inside = new.replace("\tSeek({ gA, gB });\n", "#define ARGS { gA, \\\n\tgB }, 0\n\tSeek(ARGS);\n#undef ARGS\n")
+        self.refused(inside, old=old)  # one argument too many
+        self.refused(new.replace("{ gA, gB }", "{ gB, gA }"), old=old)
+        kept = new.replace("\tSeek({ gA, gB });\n", "#define ARGS gA, \\\n\tgB\n\tSeek({ ARGS });\n#undef ARGS\n")
+        self.assertEqual(([], []), self.go(kept, old=old))
+        self.refused(kept.replace("ARGS gA, \\\n\tgB", "ARGS gB, \\\n\tgA"), old=old)
+        for what, was, now in (("under an #if", "#define ARGS", "#ifdef WIDE\n#define ARGS"), ("with a parameter", "#define ARGS gA", "#define ARGS(x) gA"),
+                               ("used behind its #undef", "\tSeek(ARGS);\n#undef ARGS\n", "#undef ARGS\n\tSeek(ARGS);\n"), ("in another macro", "\tSeek(ARGS);", "#define ALL Seek(ARGS)\n\tSeek(ARGS);"),
+                               ("ended twice", "#undef ARGS\n", "#undef ARGS\n#undef ARGS\n"), ("no list", "gA, \\\n\tgB\n", "gA; gB\n")):
+            self.assertIn(was, old)
+            text = old.replace(was, now) + ("#endif\n" if "#ifdef" in now else "")
+            self.assertEqual(text, argmap.with_lists(text), what)
+        two = old.replace("#undef ARGS\n", "#undef ARGS\n#define ARGS gB, gA\n\tSeek(ARGS);\n#undef ARGS\n")
+        self.assertEqual(two, argmap.with_lists(two), "two of one name")
+        text = argmap.with_lists(old.replace("Use(near);", 'Use(near, "ARGS"); // ARGS'))
+        self.assertIn('"ARGS"); // ARGS', text)
+        self.assertEqual((old.count("\n"), 1), (text.count("\n"), text.count("Seek(gA, gB)")))
+
+    def test_a_default_value_that_every_call_wrote(self):
+        old = {"src/a.h": "bool Look(int a, bool b, bool c = false);\n", "src/a.cpp": "bool\nLook(int a, bool b, bool c)\n{\n\treturn a && b && c;\n}\nvoid\nGo(void)\n{\n\tLook(1, gA, gB);\n}\n"}
+        struct = "struct Two {\n\tbool b;\n\tbool c;\n};\n"
+        new = {"src/a.h": struct + "bool Look(int a, const Two &two);\n", "src/a.cpp": "bool\nLook(int a, const Two &two)\n{\n\treturn a && two.b && two.c;\n}\nvoid\nGo(void)\n{\n\tLook(1, { gA, gB });\n}\n"}
+        self.assertEqual(([], []), self.go(new, old=old))
+        left = dict(old, **{"src/a.cpp": old["src/a.cpp"].replace("gA, gB)", "gA)")})
+        for now in ("{ gA, gB }", "{ gA, false }", "{ gA }"):  # a call that left it out stays with a person
+            self.refused(dict(new, **{"src/a.cpp": new["src/a.cpp"].replace("{ gA, gB }", now)}), old=left)
+        self.refused(new, old=old, others={"src/b.cpp": "void\nElse(void)\n{\n\tLook(1, gA);\n}\n"})
+        self.refused(dict(new, **{"src/a.cpp": new["src/a.cpp"].replace("{ gA, gB }", "{ gB, gA }")}), old=old)
+        self.refused(dict(new, **{"src/a.h": struct + "bool Look(int a, const Two &two = {});\n"}), old=old)
+        first = dict(old, **{"src/a.h": "bool Look(int a = 1, bool b = false, bool c = false);\n"})  # the first one is in no struct
+        self.refused(new, old=first)
+
+    def test_a_struct_that_another_function_got(self):
+        struct = "struct Two {\n\tPath *near;\n\tPath *other;\n};\n"
+        old = struct + "void\nSeek(Path *near, Path *other)\n{\n\tUse(near);\n\tKeep(other);\n}\nstatic void\nEach(const Two &both)\n{\n\tSeek(both.near, both.other);\n}\n"
+        new = struct + "void\nSeek(const Two &two)\n{\n\tUse(two.near);\n\tKeep(two.other);\n}\nstatic void\nEach(const Two &both)\n{\n\tSeek(both);\n}\n"
+        ask = lambda a, b, safe: argmap.compare({"src/a.cpp": a}, {"src/a.cpp": b}, {}, callorder.effects_of({"src/a.cpp": a}), safe)[0]  # noqa: E731
+        yes = lambda name, var: (name, var) == ("Each", "both")  # noqa: E731
+        self.assertEqual([], ask(old, new, yes))
+        self.assertTrue(ask(old, new, lambda name, var: False))  # somebody may change it on the way
+        for what, a, b in (("the other way round", old.replace("both.near, both.other", "both.other, both.near"), new), ("one field twice", old.replace("both.near, both.other", "both.near, both.near"), new),
+                           ("another variable", old, new.replace("Seek(both);", "Seek(gBoth);")), ("not const", old.replace("const Two &both", "Two &both"), new.replace("const Two &both", "Two &both")),
+                           ("a copy", old.replace("const Two &both", "Two both"), new.replace("const Two &both", "Two both"))):
+            self.assertTrue(ask(a, b, yes), what)
+
     def test_two_of_one_type(self):
         """Each of the three places where two values can change places, by itself, is seen"""
         old = "void\nSeek(Path *near, Path *other)\n{\n\tUse(near);\n\tKeep(other);\n}\nvoid\nGo(void)\n{\n\tSeek(gA, gB);\n}\n"
