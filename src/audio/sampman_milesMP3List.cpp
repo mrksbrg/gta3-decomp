@@ -365,11 +365,8 @@ _FindMP3s(void)
 		bInitFirstEntry = TRUE;
 	}
 	
-	while ( TRUE )
+	while ( FindNextFile(hFind, &fd) )
 	{
-		if ( !FindNextFile(hFind, &fd) )
-			break;
-		
 		if ( bInitFirstEntry )
 		{
 			strcpy(filepath, _mp3DirectoryPath);
