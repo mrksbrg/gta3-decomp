@@ -153,6 +153,40 @@ cParticleSystemMgr::FillParticleRotation(int32 param, char *value, tParticleSyst
 }
 
 void
+cParticleSystemMgr::FillParticleSize(int32 param, char *value, tParticleSystemData *entry)
+{
+	switch (param) {
+
+		case CFG_PARAM_DEFAULT_INITIAL_RADIUS:
+			entry->m_fDefaultInitialRadius = atof(value);
+			break;
+
+		case CFG_PARAM_EXPANSION_RATE:
+			entry->m_fExpansionRate = atof(value);
+			break;
+
+		case CFG_PARAM_INITIAL_Z_RADIUS:
+			entry->m_fInitialZRadius = atof(value);
+			break;
+
+		case CFG_PARAM_Z_RADIUS_CHANGE_TIME:
+			entry->m_nZRadiusChangeTime = atoi(value);
+			break;
+
+		case CFG_PARAM_Z_RADIUS_CHANGE_AMOUNT:
+			entry->m_fZRadiusChangeAmount = atof(value);
+			break;
+
+		case CFG_PARAM_EXPANSION_RATE_ERROR:
+			entry->m_fExpansionRateError = atof(value);
+			break;
+		default:
+			FillParticleRotation(param, value, entry);
+			break;
+	}
+}
+
+void
 cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
 {
 	switch ( param )
@@ -197,14 +231,6 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_ColorFadeTime = atoi(value);
 			break;
 
-		case CFG_PARAM_DEFAULT_INITIAL_RADIUS:
-			entry->m_fDefaultInitialRadius = atof(value);
-			break;
-
-		case CFG_PARAM_EXPANSION_RATE:
-			entry->m_fExpansionRate = atof(value);
-			break;
-
 		case CFG_PARAM_INITIAL_INTENSITY:
 			entry->m_nFadeToBlackInitialIntensity = atoi(value);
 			break;
@@ -229,24 +255,8 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_nFadeAlphaAmount = atoi(value);
 			break;
 
-		case CFG_PARAM_INITIAL_Z_RADIUS:
-			entry->m_fInitialZRadius = atof(value);
-			break;
-
-		case CFG_PARAM_Z_RADIUS_CHANGE_TIME:
-			entry->m_nZRadiusChangeTime = atoi(value);
-			break;
-
-		case CFG_PARAM_Z_RADIUS_CHANGE_AMOUNT:
-			entry->m_fZRadiusChangeAmount = atof(value);
-			break;
-
 		case CFG_PARAM_LIFE_SPAN:
 			entry->m_nLifeSpan = atoi(value);
-			break;
-
-		case CFG_PARAM_EXPANSION_RATE_ERROR:
-			entry->m_fExpansionRateError = atof(value);
 			break;
 
 		case CFG_PARAM_LIFE_SPAN_ERROR_SHAPE:
@@ -257,7 +267,7 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->Flags = atoi(value);
 			break;
 		default:
-			FillParticleRotation(param, value, entry);
+			FillParticleSize(param, value, entry);
 			break;
 	}
 }
