@@ -37,13 +37,14 @@ cSampleManager::UpdateEffectsVolume(void) //[Y], cSampleManager::UpdateSoundBuff
 #ifdef EXTERNAL_3D_SOUND
 		if ( i < MAXCHANNELS )
 		{
-			if ( opened_samples[i] && GetChannelUsedFlag(i) )
+			if ( !opened_samples[i] )
+				continue;
+			if ( !GetChannelUsedFlag(i) )
+				continue;
+			if ( nChannelVolume[i] )
 			{
-				if ( nChannelVolume[i] )
-				{
-					AIL_set_3D_sample_volume(opened_samples[i],
-							m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
-				}
+				AIL_set_3D_sample_volume(opened_samples[i],
+						m_nEffectsFadeVolume * nChannelVolume[i] * m_nEffectsVolume >> 14);
 			}
 		}
 		else
