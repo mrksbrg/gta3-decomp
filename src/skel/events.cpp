@@ -225,6 +225,15 @@ ReleaseStickKeys(RwInt32 c, CPad *pad1)
 	if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
 }
 
+static void
+ReleaseOtherKeysOfPadTwo(RwInt32 c, CPad *pad1)
+{
+	SetShoulderKeys(c, pad1, 0);
+	SetDPadKeys(c, pad1, 0);
+	SetButtonKeys(c, pad1, 0);
+	SetShockKeys(c, pad1, 0);
+}
+
 static RsEventStatus 
 HandleKeyUp(RsKeyStatus *keyStatus)
 {
@@ -245,10 +254,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 		if ( CPad::m_bMapPadOneToPadTwo )
 		{
 			ReleaseStickKeys(c, pad1);
-			SetShoulderKeys(c, pad1, 0);
-			SetDPadKeys(c, pad1, 0);
-			SetButtonKeys(c, pad1, 0);
-			SetShockKeys(c, pad1, 0);
+			ReleaseOtherKeysOfPadTwo(c, pad1);
 		}
 	}
 	
