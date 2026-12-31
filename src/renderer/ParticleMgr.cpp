@@ -187,6 +187,40 @@ cParticleSystemMgr::FillParticleSize(int32 param, char *value, tParticleSystemDa
 }
 
 void
+cParticleSystemMgr::FillParticleFade(int32 param, char *value, tParticleSystemData *entry)
+{
+	switch (param) {
+
+		case CFG_PARAM_INITIAL_INTENSITY:
+			entry->m_nFadeToBlackInitialIntensity = atoi(value);
+			break;
+
+		case CFG_PARAM_FADE_TIME:
+			entry->m_nFadeToBlackTime = atoi(value);
+			break;
+
+		case CFG_PARAM_FADE_AMOUNT:
+			entry->m_nFadeToBlackAmount = atoi(value);
+			break;
+
+		case CFG_PARAM_INITIAL_ALPHA_INTENSITY:
+			entry->m_nFadeAlphaInitialIntensity = atoi(value);
+			break;
+
+		case CFG_PARAM_FADE_ALPHA_TIME:
+			entry->m_nFadeAlphaTime = atoi(value);
+			break;
+
+		case CFG_PARAM_FADE_ALPHA_AMOUNT:
+			entry->m_nFadeAlphaAmount = atoi(value);
+			break;
+		default:
+			FillParticleSize(param, value, entry);
+			break;
+	}
+}
+
+void
 cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
 {
 	switch ( param )
@@ -231,30 +265,6 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_ColorFadeTime = atoi(value);
 			break;
 
-		case CFG_PARAM_INITIAL_INTENSITY:
-			entry->m_nFadeToBlackInitialIntensity = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_TIME:
-			entry->m_nFadeToBlackTime = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_AMOUNT:
-			entry->m_nFadeToBlackAmount = atoi(value);
-			break;
-
-		case CFG_PARAM_INITIAL_ALPHA_INTENSITY:
-			entry->m_nFadeAlphaInitialIntensity = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_ALPHA_TIME:
-			entry->m_nFadeAlphaTime = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_ALPHA_AMOUNT:
-			entry->m_nFadeAlphaAmount = atoi(value);
-			break;
-
 		case CFG_PARAM_LIFE_SPAN:
 			entry->m_nLifeSpan = atoi(value);
 			break;
@@ -267,7 +277,7 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->Flags = atoi(value);
 			break;
 		default:
-			FillParticleSize(param, value, entry);
+			FillParticleFade(param, value, entry);
 			break;
 	}
 }

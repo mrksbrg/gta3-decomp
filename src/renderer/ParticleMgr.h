@@ -128,6 +128,7 @@ public:
 	void FillParticleMovement(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleRotation(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticleSize(int32 param, char *value, tParticleSystemData *entry);
+	void FillParticleFade(int32 param, char *value, tParticleSystemData *entry);
 	void FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type);
 	void RangeCheck(tParticleSystemData *pData) { }
 };
