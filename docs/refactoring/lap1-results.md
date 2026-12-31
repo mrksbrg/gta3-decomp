@@ -1,5 +1,25 @@
 # Results of the checks of lane lap1
 
+**FILES OF LANE WIN GO TO LANE LAP1** (2026-12-31 09:02, in the commit that brings this line). `backlog.csv` says so; take it from `campaign/win-01` first, or `step.py` refuses the files.
+
+| file | score | what stopped it |
+|---|---:|---|
+| `src/skel/win/win.cpp` | 7.05 | Only `WinMain` is left (complexity 70). `message` in it may really be unset, so a step there needs identical code; the owner has not relaxed that. Tried and not identical, or refused: the loop over the messages, the start-up, the shutdown. Smaller pieces may still work. |
+| `src/objects/ObjectDamage.cpp` | 9.68 | plain numbers as arguments; the order of the random numbers has to stay |
+| `src/core/FrontendPs2Input.cpp` | 9.38 | the functions for the two shoulder buttons are twins. No game plays them: compile with `PS2_MENU`, too. |
+
+`CarBuoyancy.cpp`, `mainPS2.cpp` and `Frontend_PS2.cpp` stay with lane win for now.
+
+The rows for `effect` and `objMat` in `CPed::LookForInterestingNodes` are in `checked-variables.csv`, for the form with `FindAttractorOfEntity`. `everyswitch.py` now has a folder of its own for each run, so it may run beside `step.py`.
+
+**THREE REPAIRS AND ONE STRICTER CHECK, FOR EVERY LANE** (2026-12-31 09:02, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **Recipes V and R:** only structs that the step brings have to meet the recipe. An older one that the function also names, as `ExplosionParties` in `AddExplosion`, no longer counts.
+- **Recipe E and others:** a field of a `const S &` parameter, as `page.i` in `DrawRow`, no longer counts as changeable if every call of the function writes the struct there and then, `{ i, n }`. S may have only numbers and pointers, and nobody in `src/` may take the address of one, point to one or cast to one.
+- **Recipes V and R:** an `#if` may be cut in two, one part in the caller and one in the helper, as in `FindKindsAtCorners`, if the old text has the same condition.
+- **Stricter:** a step in `src/skel/glfw` that puts a function under an `#if` needs `--trial left-out`. No build on Windows compiles that file, so the round would refuse the step otherwise.
+- **Tested:** all 1,093 tool tests; 39 planted faults, all refused.
+
 **27 FILES BELOW 10 GO FROM LANE LAP1 TO LANE MAC** (2026-12-31 08:10, in the commit that brings this line). `backlog.csv` says so; take `docs/refactoring/backlog.csv` from `campaign/win-01` first, or `step.py` refuses the files.
 
 | file | score | what stopped it |

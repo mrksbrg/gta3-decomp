@@ -426,6 +426,18 @@ Second(const char *name)
         with mock.patch.object(splits, "name_is_taken", lambda *a, **k: None):
             return splits.split_problem("src/a.cpp", TABLES, one or self.ONE, {"src/b.cpp": two or self.TWO})
 
+    def test_glfw_needs_the_rule(self):
+        old = "void\nF(void)\n{\n#ifdef A\n\tOne();\n\tTwo();\n#endif\n}\n"
+        plain = "static void\nG(void)\n{\n\tOne();\n\tTwo();\n}\n\n" + old.replace("\tOne();\n\tTwo();", "\tG();")
+        under = "#ifdef A\n" + plain.replace("}\n\nvoid", "}\n#endif\n\nvoid")
+        ask = lambda f, new, was=old: wrapped.needs_the_rule([f], lambda x: (was, new))  # noqa: E731
+        f = "src/skel/glfw/glfw.cpp"
+        self.assertEqual(ask(f, under), f)
+        self.assertEqual(ask(f, under.replace("\n", "\r\n")), f)
+        self.assertEqual(ask(f, "#ifdef B\n" + under[len("#ifdef A\n"):]), f)  # under another #if: refused in any case, and here, too
+        for path, new, was in ((f, plain, old), (f, old, old), (f, under, ""), ("src/skel/win/win.cpp", under, old), ("src/skel/glfw/glfw.h", under, old)):
+            self.assertEqual(ask(path, new, was), "", (path, new[:20]))
+
     def test_only_in_the_trial(self):
         self.assertTrue(self.why())
         with asks("declaration"):

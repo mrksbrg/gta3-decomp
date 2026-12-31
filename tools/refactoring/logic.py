@@ -1798,7 +1798,7 @@ STEADY = []  # not empty: somebody asks many times about one working tree (stead
 
 
 def forget():
-    for x in (places_of, bodies, only_reads_it, fills, keeps_no_index, ownrefs.private, ownrefs.bodies):
+    for x in (places_of, bodies, only_reads_it, fills, keeps_no_index, ownrefs.private, ownrefs.only_values, ownrefs.bodies):
         x.cache_clear()
 
 

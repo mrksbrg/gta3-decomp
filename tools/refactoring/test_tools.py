@@ -5676,6 +5676,16 @@ class Enums(unittest.TestCase):
 
 
 class EverySwitch(unittest.TestCase):
+    def test_a_folder_for_each_run(self):
+        import everyswitch
+        self.assertEqual(os.path.basename(everyswitch.WORK), str(os.getpid()))
+        with tempfile.TemporaryDirectory() as d:
+            for name, age in (("old", 25), ("new", 1)):
+                os.makedirs(os.path.join(d, name, "src"))
+                os.utime(os.path.join(d, name), (time.time() - age * 3600,) * 2)
+            everyswitch.left_behind(d)
+            self.assertEqual(os.listdir(d), ["new"])
+
     CONFIG = "#define GTA3_PC_10 1\n#define GTA3_PC_11 2\n#define GTA_VERSION GTA3_PC_11\n#define FIX_BUGS // yes\n#ifndef VANILLA_DEFINES\n#endif // VANILLA_DEFINES\n"
 
     def test_a_version_that_config_h_refuses(self):
