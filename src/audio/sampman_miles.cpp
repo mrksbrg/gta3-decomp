@@ -890,20 +890,20 @@ cSampleManager::Initialise(void)
 		{
 			LookForAudioDisc(m_szCDRomRootPath, filepath, m_bInitialised);
 					
-			if ( !m_bInitialised )
-			{
+			if ( m_bInitialised )
+				break;
+			
 #if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
-				FrontEndMenuManager.WaitForUserCD();
-				if ( FrontEndMenuManager.m_bQuitGameNoCD )
-				{
-					Terminate();
-					return FALSE;
-				}
-				continue;
-#else
-				m_bInitialised = TRUE;
-#endif
+			FrontEndMenuManager.WaitForUserCD();
+			if ( FrontEndMenuManager.m_bQuitGameNoCD )
+			{
+				Terminate();
+				return FALSE;
 			}
+			continue;
+#else
+			m_bInitialised = TRUE;
+#endif
 			
 			break;
 		}
