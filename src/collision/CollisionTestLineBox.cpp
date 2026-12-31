@@ -62,17 +62,24 @@ IsInsideFace(const LineOverFace &face, float t)
 	return false;
 }
 
-// How far both ends of a line are from the plane of a face, and how far the line goes in that direction
+// The product is negative if the ends of the line are on opposite sides of the face
 static bool
-CrossesFace(const LineOverFace &face, float fromStart, float fromEnd, float length)
+CrossesFaceBetween(const LineOverFace &face, float product, float fromStart, float length)
 {
 	float t;
-	if(fromStart * fromEnd < 0.0f){
+	if(product < 0.0f){
 		t = fromStart / length;
 		if(IsInsideFace(face, t))
 			return true;
 	}
 	return false;
+}
+
+// How far both ends of a line are from the plane of a face, and how far the line goes in that direction
+static bool
+CrossesFace(const LineOverFace &face, float fromStart, float fromEnd, float length)
+{
+	return CrossesFaceBetween(face, fromStart * fromEnd, fromStart, length);
 }
 
 static bool
