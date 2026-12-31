@@ -76,13 +76,23 @@ struct CSectorRow
 };
 
 static bool
+IsRowClearRightwards(const CSectorRow &row, const CVector &point1, const CVector &point2, const CSightChecks &checks)
+{
+	int x;
+
+	for(x = row.x1; x <= row.x2; x++)
+		if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks)) return false;
+
+	return true;
+}
+
+static bool
 IsRowClear(const CSectorRow &row, const CVector &point1, const CVector &point2, const CSightChecks &checks)
 {
 	int x;
 
 	if(row.x1 < row.x2) {
-		for(x = row.x1; x <= row.x2; x++)
-			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks)) return false;
+		return IsRowClearRightwards(row, point1, point2, checks);
 	} else {
 		for(x = row.x1; x >= row.x2; x--)
 			if(!CWorld::GetIsLineOfSightSectorClear(*CWorld::GetSector(x, row.y), CColLine(point1, point2), checks)) return false;
