@@ -663,4 +663,4 @@ mac-661,src/collision/CollisionModels.cpp,smell Complex Method,2026-12-31 15:31,
 mac-662,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-31 15:40,b1fc983074,9.41,7,2026-12-31 15:45,3ea3bd4bf9,10.0,kept
 mac-663,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 15:46,e53bd4472b,9.06,1,2026-12-31 15:47,cbd84c9386,9.28,kept
 mac-664,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 15:50,dee16a4c7f,9.28,2,2026-12-31 15:53,0269f66073,9.31,kept
-mac-665,src/collision/CollisionModels.cpp,smell Complex Method,2026-12-31 15:53,560b55d0f5,8.42,,,,,open
+mac-665,src/collision/CollisionModels.cpp,smell Complex Method,2026-12-31 15:53,560b55d0f5,8.42,6,2026-12-31 15:59,c1c940a63a,9.14,kept
