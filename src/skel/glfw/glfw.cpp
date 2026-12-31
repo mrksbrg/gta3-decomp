@@ -2026,6 +2026,19 @@ StopGameForRestart(void)
 	CTimer::Stop();
 }
 
+#ifdef PS2_MENU
+static void
+ShowSplashOfLoadedGame(void)
+{
+	if (TheMemoryCard.m_bWantToLoad)
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	
+	TheMemoryCard.m_bWantToLoad = false;
+	
+	CTimer::Update();
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2186,12 +2199,7 @@ main(int argc, char *argv[])
 #endif
 
 #ifdef PS2_MENU
-		if (TheMemoryCard.m_bWantToLoad)
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-		
-		TheMemoryCard.m_bWantToLoad = false;
-		
-		CTimer::Update();
+		ShowSplashOfLoadedGame();
 		
 		while( !RsGlobal.quit && !IsRestartWanted() && !glfwWindowShouldClose(PSGLOBAL(window)) )
 #else
