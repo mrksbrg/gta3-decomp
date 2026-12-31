@@ -53,6 +53,24 @@ MoveHitToWorld(const CMatrix &matrix, CColPoint &point)
 	point.point = matrix * point.point;
 	point.normal = Multiply3x3(matrix, point.normal);
 }
+
+// A line in the space of a model, and what it can hit there
+struct LineAtModel
+{
+	const CColLine *line;
+	CColModel *model;
+	bool ignoreSeeThrough;
+};
+
+static void
+HitSpheres(const LineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numSpheres; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->spheres[i].surface)) continue;
+		CCollision::ProcessLineSphere(*at.line, at.model->spheres[i], point, coldist);
+	}
+}
 #endif
 
 bool
@@ -158,10 +176,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 		return false;
 
 	float coldist = mindist;
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		ProcessLineSphere(newline, model.spheres[i], point, coldist);
-	}
+	HitSpheres({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
 	for(i = 0; i < model.numBoxes; i++){
 		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
