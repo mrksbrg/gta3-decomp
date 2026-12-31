@@ -387,6 +387,16 @@ IsTooEarlyToLookForNodes(CPed *ped)
 	return (CTimer::GetFrameCounter() + (ped->m_randomSeed % 256)) & 7 || CTimer::GetTimeInMilliseconds() <= ped->m_chatTimer;
 }
 
+static void
+LimitToLastColumn(int &maxX)
+{
+#ifdef FIX_BUGS
+	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
+#else
+	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X;
+#endif
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
@@ -405,11 +415,7 @@ CPed::LookForInterestingNodes(void)
 	int minX = GetFirstSector(CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
 	int minY = GetFirstSector(CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
 	int maxX = CWorld::GetSectorIndexX(GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
-#ifdef FIX_BUGS
-	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
-#else
-	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X;
-#endif
+	LimitToLastColumn(maxX);
 
 	int maxY = CWorld::GetSectorIndexY(GetPosition().y + CHECK_NEARBY_THINGS_MAX_DIST);
 #ifdef FIX_BUGS
