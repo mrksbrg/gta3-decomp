@@ -434,3 +434,4 @@ lap1-428,src/fakerw/fake.cpp,function RwStreamOpen,2026-12-31 17:09,2df6455f3a,9
 lap1-429,src/peds/PedLineUp.cpp,function CPed::LineUpPedWithCar,2026-12-31 17:12,3189105241,8.59,0,2026-12-31 17:12,46c95c96d8,8.59,undone,
 lap1-430,src/core/templates.h,function CPool::New,2026-12-31 17:13,4f3953bf3b,9.84,1,2026-12-31 17:24,683ad3ad05,9.84,undone,
 lap1-431,src/core/templates.h,function CPool::New,2026-12-31 17:31,663c15c724,9.84,2,2026-12-31 17:51,8ce6b1137d,10.0,kept,
+lap1-432,src/skel/win/winVideo.cpp,function psSelectDevice,2026-12-31 18:09,e1a86cf60b,9.41,,,,,open,
