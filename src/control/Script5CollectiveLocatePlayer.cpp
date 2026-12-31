@@ -107,6 +107,31 @@ CollectAreaParameters(CRunningScript *script, uint32 *pIp, bool b3D)
 	script->CollectParameters(pIp, b3D ? 6 : 5);
 }
 
+// Where the members of a collective have to be, and how far from there
+struct tPlaceOfCollectiveNearPlayer
+{
+	bool b3D;
+	float X;
+	float Y;
+	float Z;
+	float dX;
+	float dY;
+};
+
+static bool
+IsInPlace(const CVector &pos, const tPlaceOfCollectiveNearPlayer &place, const float &dZ)
+{
+	bool in_area;
+	if (place.b3D) {
+		in_area = IsWithinDistance2D(pos, CVector2D(place.X, place.Y), CVector2D(place.dX, place.dY)) &&
+			IsWithinHeight(pos, place.Z, dZ);
+	}
+	else {
+		in_area = IsWithinDistance2D(pos, CVector2D(place.X, place.Y), CVector2D(place.dX, place.dY));
+	}
+	return in_area;
+}
+
 void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -130,14 +155,7 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 			continue;
 		}
 		CVector pos = GetPositionOfMember(pPed);
-		bool in_area;
-		if (b3D) {
-			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY)) &&
-				IsWithinHeight(pos, Z, dZ);
-		}
-		else {
-			in_area = IsWithinDistance2D(pos, CVector2D(X, Y), CVector2D(dX, dY));
-		}
+		bool in_area = IsInPlace(pos, { b3D, X, Y, Z, dX, dY }, dZ);
 		result = false;
 		JudgeIfInArea(in_area, pPed, command, result);
 	}
