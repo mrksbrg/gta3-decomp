@@ -2134,6 +2134,16 @@ RunOneFrame(void)
 	ProcessOrReturnToForeground();
 }
 
+static void
+StartModelViewerIfAsked(void)
+{
+#ifndef MASTER
+	if (gbModelViewer) {
+		StartModelViewer();
+	}
+#endif
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2274,11 +2284,7 @@ main(int argc, char *argv[])
 		* Enter the message processing loop...
 		*/
 
-#ifndef MASTER
-		if (gbModelViewer) {
-			StartModelViewer();
-		}
-#endif
+		StartModelViewerIfAsked();
 
 #ifdef PS2_MENU
 		ShowSplashOfLoadedGame();
