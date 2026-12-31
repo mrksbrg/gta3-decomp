@@ -43,12 +43,6 @@
 
 #ifdef GTA_PC_CONTROLS
 
-CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &State1, CControllerState const &State2)
-{
-	static CControllerState ReconState;
-
-	ReconState.Clear();
-
 #define _RECONCILE_BUTTON(button) \
 	{ if ( State1.button || State2.button ) ReconState.button = 255; }
 
@@ -67,6 +61,25 @@ CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &Stat
 #define _FIX_RECON_DIR(pos, neg, axis) \
 	{ if ( (ReconState.pos || ReconState.axis < 0) && (ReconState.neg || ReconState.axis > 0) ) { ReconState.pos = 0; ReconState.neg = 0; ReconState.axis = 0; } }
 
+static void
+ReconcileSticks(CControllerState const &State1, CControllerState const &State2, CControllerState &ReconState)
+{
+	_RECONCILE_AXIS(LeftStickX);
+	_RECONCILE_AXIS(LeftStickY);
+	_FIX_AXIS_DIR(LeftStickX);
+	_FIX_AXIS_DIR(LeftStickY);
+	_RECONCILE_AXIS(RightStickX);
+	_RECONCILE_AXIS(RightStickY);
+	_FIX_AXIS_DIR(RightStickX);
+	_FIX_AXIS_DIR(RightStickY);
+}
+
+CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &State1, CControllerState const &State2)
+{
+	static CControllerState ReconState;
+
+	ReconState.Clear();
+
 	_RECONCILE_BUTTON(LeftShoulder1);
 	_RECONCILE_BUTTON(LeftShoulder2);
 	_RECONCILE_BUTTON(RightShoulder1);
@@ -80,14 +93,7 @@ CControllerState CPad::ReconcileTwoControllersInput(CControllerState const &Stat
 	_RECONCILE_BUTTON(LeftShock);
 	_RECONCILE_BUTTON(RightShock);
 	_RECONCILE_BUTTON(NetworkTalk);
-	_RECONCILE_AXIS(LeftStickX);
-	_RECONCILE_AXIS(LeftStickY);
-	_FIX_AXIS_DIR(LeftStickX);
-	_FIX_AXIS_DIR(LeftStickY);
-	_RECONCILE_AXIS(RightStickX);
-	_RECONCILE_AXIS(RightStickY);
-	_FIX_AXIS_DIR(RightStickX);
-	_FIX_AXIS_DIR(RightStickY);
+	ReconcileSticks(State1, State2, ReconState);
 	_RECONCILE_BUTTON(DPadUp);
 	_RECONCILE_BUTTON(DPadDown);
 	_RECONCILE_BUTTON(DPadLeft);
