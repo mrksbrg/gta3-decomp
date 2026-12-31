@@ -183,20 +183,21 @@ static void
 FadeOutAfterLoading(void)
 {
 #ifdef PS2_MENU
-	if(TheMemoryCard.StillToFadeOut){
-		if(CTimer::GetTimeInMilliseconds() - TheMemoryCard.TimeStartedCountingForFade > TheMemoryCard.TimeToStayFadedBeforeFadeOut){
-			TheMemoryCard.StillToFadeOut = false;
+	if(!TheMemoryCard.StillToFadeOut)
+		return;
+	if(CTimer::GetTimeInMilliseconds() - TheMemoryCard.TimeStartedCountingForFade > TheMemoryCard.TimeToStayFadedBeforeFadeOut){
+		TheMemoryCard.StillToFadeOut = false;
 #else
-	if(StillToFadeOut){
-		if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
-			StillToFadeOut = false;
+	if(!StillToFadeOut)
+		return;
+	if(CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut){
+		StillToFadeOut = false;
 #endif
-			ProcessFadeAfterLoading();
-		}else{
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(0.0f, FADE_OUT);
-			TheCamera.ProcessFade();
-		}
+		ProcessFadeAfterLoading();
+	}else{
+		TheCamera.SetFadeColour(0, 0, 0);
+		TheCamera.Fade(0.0f, FADE_OUT);
+		TheCamera.ProcessFade();
 	}
 }
 
