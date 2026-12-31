@@ -246,26 +246,7 @@ int16 CPad::GetBrake(void)
 static bool
 IsExitButton(int16 mode, bool triangle, bool leftShoulder)
 {
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return triangle;
-
-			break;
-		}
-
-		case 2:
-		{
-			return leftShoulder;
-
-			break;
-		}
-	}
-
-	return false;
+	return PickByMode(mode, { triangle, triangle, leftShoulder, triangle });
 }
 
 bool CPad::GetExitVehicle(void)
