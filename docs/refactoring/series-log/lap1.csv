@@ -422,3 +422,4 @@ lap1-416,src/audio/sampman_miles.cpp,function cSampleManager::Initialise,2026-12
 lap1-417,src/audio/sampman_milesStreams.cpp,"smell Deep, Nested Complexity",2026-12-31 14:10,0143ef7e47,8.88,2,2026-12-31 14:13,db04aca20d,8.88,undone,
 lap1-418,src/audio/sampman_milesMP3List.cpp,smell Bumpy Road Ahead,2026-12-31 14:15,e3dfcf62b1,8.28,3,2026-12-31 14:19,9f18eaa562,8.3,kept,
 lap1-419,src/audio/sampman_milesBanks.cpp,smell Code Duplication,2026-12-31 14:19,7b8d63fb79,9.38,1,2026-12-31 14:19,d4ef281c62,10.0,kept,
+lap1-420,src/audio/sampman_milesVolume.cpp,function cSampleManager::UpdateEffectsVolume,2026-12-31 14:20,3dc1b2759e,9.66,,,,,open,
