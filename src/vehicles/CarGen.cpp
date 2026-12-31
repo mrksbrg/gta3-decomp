@@ -138,9 +138,9 @@ void CTheCarGenerators::Process()
 		GenerateEvenIfPlayerIsCloseCounter--;
 }
 
-int32 CTheCarGenerators::CreateCarGenerator(float x, float y, float z, float angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay)
+int32 CTheCarGenerators::CreateCarGenerator(const CCarGeneratorPlace &place, const CCarGeneratorSetting &setting)
 {
-	CarGeneratorArray[NumOfCarGenerators].Setup(x, y, z, angle, mi, color1, color2, force, alarm, lock, min_delay, max_delay);
+	CarGeneratorArray[NumOfCarGenerators].Setup(place.x, place.y, place.z, place.angle, setting.mi, setting.color1, setting.color2, setting.force, setting.alarm, setting.lock, setting.min_delay, setting.max_delay);
 	return NumOfCarGenerators++;
 }
 
