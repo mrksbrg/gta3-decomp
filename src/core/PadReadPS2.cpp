@@ -70,6 +70,15 @@ PressureOfButton(unsigned short tpad, int button)
 	return ( tpad & button ) ? 255 : 0;
 }
 
+static void
+ReadSticks(CControllerState &NewState, const unsigned char *rdata)
+{
+	NewState.RightStickX	= (short)rdata[4];
+	NewState.RightStickY	= (short)rdata[5];
+	NewState.LeftStickX		= (short)rdata[6];
+	NewState.LeftStickY		= (short)rdata[7];
+}
+
 void
 ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned short paddata, int rterm_id)
 {
@@ -109,10 +118,7 @@ ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned s
 		NewState.RightShoulder2	= Min(NewState.RightShoulder2*4, 255);
 		NewState.LeftShock		= PressureOfButton(tpad, SCE_PADi);
 		NewState.RightShock		= PressureOfButton(tpad, SCE_PADj);
-		NewState.RightStickX	= (short)rdata[4];
-		NewState.RightStickY	= (short)rdata[5];
-		NewState.LeftStickX		= (short)rdata[6];
-		NewState.LeftStickY		= (short)rdata[7];
+		ReadSticks(NewState, rdata);
 
 		NewState.RightStickX = FIX_AXIS(NewState.RightStickX);
 		NewState.RightStickY = FIX_AXIS(NewState.RightStickY);
@@ -135,10 +141,7 @@ ReadDualShock(CControllerState &NewState, const unsigned char *rdata, unsigned s
 		NewState.RightShoulder2 = PressureOfButton(tpad, SCE_PADR2);
 		NewState.LeftShock		= PressureOfButton(tpad, SCE_PADi);
 		NewState.RightShock		= PressureOfButton(tpad, SCE_PADj);
-		NewState.RightStickX	= (short)rdata[4];
-		NewState.RightStickY	= (short)rdata[5];
-		NewState.LeftStickX		= (short)rdata[6];
-		NewState.LeftStickY		= (short)rdata[7];
+		ReadSticks(NewState, rdata);
 
 		NewState.RightStickX = FIX_AXIS(NewState.RightStickX);
 		NewState.RightStickY = FIX_AXIS(NewState.RightStickY);
