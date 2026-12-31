@@ -6,6 +6,14 @@
 The fifth step for `CameraProcess.cpp` and your loop `f7fc4a7f3` for `Script5CollectiveLocate.cpp` can go in with these tools.
 
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**ELEVEN MORE DRAFTS: `SampleManagerStart.cpp`, 7.86 TO 9.03** (2026-12-31 22:09), on `campaign/win-try-mp3`, on top of `campaign/win-101`. The checks accept all eleven, and the file compiles here.
+
+- `_ResolveLink`: E `c2851a4d6` and E `ba8b8ea6d`, both with `--trial left-out`: the half for Windows and the other half, each in an `#ifdef` of its own.
+- `_FindMP3s`: D `27a1a7a79`, E `0c3a3b30c`, E `873645387`, then four times G: `142605b5c`, `e6f09e7e8`, `42814856c`, `cab6b3ce6`. `pList` may be unset there; the rows for it are in `checked-variables.csv` with this commit, so take that file first. If you change a word in `_FindMP3s`, the rows no longer fit: tell me then.
+- `FindStreamLengths`: E `0ca428074` and E `49e4cf388`.
+- To read by eye: `ppf` and `psl` in `c2851a4d6`, as in the twin in `sampman_milesMP3List.cpp`; `total_ms` in `0c3a3b30c` is set, since `MeasureMP3` sets it wherever it gives back `true`.
+- The score falls with the second G and rises with the next two, so keep them in one series.
+
 **FIVE MORE DRAFTS FOR YOU: `AudioLogicScriptOneShot.cpp`, 9.00 TO 9.66** (2026-12-31 22:01), on `campaign/win-try-script`, on top of `campaign/win-101`. The checks accept all five, and the file compiles.
 
 - E with `--trial return` (`c99196afc`, the shells on the ground), E with `--trial return` (`6ca8f836c`, the whole `switch` into `LacksScriptOneShotSample`), then X three times (`85bbbb259` gunfire, `d8a78911c` stations and gates, `272653c0d` things that break). Keep this order: the gunfire has to go first, as its `default` is the old one.
