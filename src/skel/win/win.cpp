@@ -1037,6 +1037,14 @@ DispatchWindowMessage(MSG &message)
 	DispatchMessage(&message);
 }
 
+#ifdef PS2_MENU
+static bool
+HasToRestart(void)
+{
+	return FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad;
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1197,7 +1205,7 @@ WinMain(HINSTANCE instance,
 #ifdef PS2_MENU
 		SplashForGameOfCard();
 		
-		while( !RsGlobal.quit && !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad) )
+		while( !RsGlobal.quit && !HasToRestart() )
 #else
 		while( !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart )
 #endif
@@ -1395,7 +1403,7 @@ WinMain(HINSTANCE instance,
 		
 		FrontEndMenuManager.UnloadTextures();
 #ifdef PS2_MENU	
-		if ( !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad))
+		if ( !HasToRestart())
 			break;
 #else
 		if ( !FrontEndMenuManager.m_bWantToRestart )
@@ -1410,7 +1418,7 @@ WinMain(HINSTANCE instance,
 		CTimer::Stop();
 		
 #ifdef PS2_MENU
-		if (FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+		if (HasToRestart())
 		{
 			RestartGameOfCard();
 			
