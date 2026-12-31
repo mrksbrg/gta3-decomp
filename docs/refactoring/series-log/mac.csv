@@ -631,3 +631,4 @@ mac-629,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2026-1
 mac-630,src/renderer/SpecialFXLights.cpp,smell Large Method,2026-12-31 09:14,f242033228,8.66,1,2026-12-31 09:15,031d4b1559,8.87,kept
 mac-631,src/renderer/Glass.cpp,smell Excess Number of Function Arguments,2026-12-31 09:18,8e3512218b,9.68,1,2026-12-31 09:20,069a13f7fd,10.0,kept
 mac-632,src/control/DarkelStart.cpp,smell Excess Number of Function Arguments,2026-12-31 09:20,f82a045599,9.68,1,2026-12-31 09:21,9ccf2049ae,10.0,kept
+mac-633,src/control/PhoneMessages.cpp,smell Excess Number of Function Arguments,2026-12-31 09:21,f2a93334ef,9.68,,,,,open
