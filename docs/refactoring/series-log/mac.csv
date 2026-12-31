@@ -707,4 +707,4 @@ mac-705,src/audio/PolRadioSuspect.cpp,smell Large Method,2026-12-31 21:58,34b7a2
 mac-706,src/core/CameraProcess.cpp,smell Complex Method,2026-12-31 22:06,4baf60c892,8.83,7,2026-12-31 22:13,3c8c45b142,10.0,kept
 mac-707,src/audio/AudioLogicScriptOneShot.cpp,smell Large Method,2026-12-31 22:13,50080d6c8f,9.0,5,2026-12-31 22:16,470970807e,9.66,kept
 mac-708,src/control/Script5CollectiveLocate.cpp,smell Bumpy Road Ahead,2026-12-31 22:17,827f1df7b7,9.38,1,2026-12-31 22:17,e4f2879579,9.68,kept
-mac-709,src/skel/glfw/glfw.cpp,smell Number of Functions in a Single Module,2026-12-31 22:24,fd31ccd131,8.0,,,,,open
+mac-709,src/skel/glfw/glfw.cpp,smell Number of Functions in a Single Module,2026-12-31 22:24,fd31ccd131,8.0,0,2026-12-31 22:24,af6e9c39fd,8.0,undone
