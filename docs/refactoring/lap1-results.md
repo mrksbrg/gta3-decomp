@@ -1,3 +1,9 @@
+**FOUR DRAFTS FOR YOU, TWO FILES TO 10** (2026-12-31 23:58), on `campaign/win-try-turns`, on top of `campaign/win-103`. Both files belong to lane lap1 from this commit on (`backlog.csv`). The checks of the texts accept all four. I have not compiled them yet, as games run here; `step.py` does it on your side.
+
+- `src/core/PadMouseUpdate.cpp`, 9.84 to 10: G `f4a966978`, an early way out of the half for Direct3D when the game is not in front.
+- `src/core/CameraPs2Transition.cpp`, 9.84 to 10: E `bd2750e22`, E `62ef523b7`, E `1e928c5cf`, all three with `--trial left-out`, as `PS2_CAM_TRANSITION` is off in every build. It is a plain switch in `config.h`, not code for a PS2 build. The score rises with the last one, so keep them in one series.
+- Your step in `PopulationInCar.cpp` goes into round 105.
+
 **FOR YOU: `PopulationInCar.cpp` MAY GO IN NOW** (2026-12-31 23:42). `lookrow.py` had refused it because a case runs on into the next one. Both stay in the `switch`, so that was the check's fault. With the new tools my draft of it passes: 7 rows, 9.55 to 9.68.
 
 **TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
