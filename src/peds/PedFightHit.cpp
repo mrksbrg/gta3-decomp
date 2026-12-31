@@ -219,7 +219,7 @@ FallsWhenHitLow(CPed *ped, uint8 direction)
 		return true;
 	}
 #else
-	if (direction == 2 && (!ped->IsPlayer() || ((CGeneral::GetRandomNumber() & 1) && ped->m_fHealth < 30.0f))) {
+	if (direction == 2 && (!ped->IsPlayer() || IsWeakAndUnlucky(ped))) {
 		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_BACK, false);
 		return true;
 	} else if (direction != 2 && !ped->IsPlayer() && IsWeakAndUnlucky(ped)) {
