@@ -564,17 +564,17 @@ ChooseModeAtStart(RwVideoMode &vm)
 	RwBool modeFound = FALSE;
 
 #ifndef IMPROVED_VIDEOMODE
-	if ( !useDefault )
-	{
-		if ( !ChooseVideoModeOfMenu(vm, modeFound) )
-			return FALSE;
-	}
+	if ( useDefault )
+		return TRUE;
+
+	if ( !ChooseVideoModeOfMenu(vm, modeFound) )
+		return FALSE;
 #else
-	if ( !useDefault )
-	{
-		if ( !ChooseVideoModeOfSettings(vm) )
-			return FALSE;
-	}
+	if ( useDefault )
+		return TRUE;
+
+	if ( !ChooseVideoModeOfSettings(vm) )
+		return FALSE;
 #endif
 	return TRUE;
 }
