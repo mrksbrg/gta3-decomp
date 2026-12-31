@@ -291,25 +291,6 @@ UseBestFullScreenMode(RwInt32 bestFsMode)
 	FrontEndMenuManager.m_nSelectedScreenMode = FrontEndMenuManager.m_nPrefsWindowed;
 }
 #endif
-#ifdef IMPROVED_VIDEOMODE
-static RwBool
-ChooseWantedVideoMode(RwVideoMode &vm)
-{
-	UseScreenOfDesktopIfUnset();
-
-	// Find the videomode that best fits what we got from the settings file
-	RwInt32 bestFsMode = -1;
-	FindBestFullScreenMode(vm, bestFsMode);
-
-	if(bestFsMode < 0){
-		printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
-		return FALSE;
-	}
-	UseBestFullScreenMode(bestFsMode);
-	return TRUE;
-}
-#endif
-
 RwBool
 psSelectDevice()
 {
@@ -364,8 +345,20 @@ psSelectDevice()
 		}
 	}
 #else
-	if ( !useDefault && !ChooseWantedVideoMode(vm) )
-		return FALSE;
+	if ( !useDefault )
+	{
+		UseScreenOfDesktopIfUnset();
+
+		// Find the videomode that best fits what we got from the settings file
+		RwInt32 bestFsMode = -1;
+		FindBestFullScreenMode(vm, bestFsMode);
+
+		if(bestFsMode < 0){
+			printf("WARNING: Cannot find desired video mode, selecting device cancelled\n");
+			return FALSE;
+		}
+		UseBestFullScreenMode(bestFsMode);
+	}
 #endif
 
 	RwEngineGetVideoModeInfo(&vm, GcurSelVM);
