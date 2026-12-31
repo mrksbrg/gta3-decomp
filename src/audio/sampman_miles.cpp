@@ -831,6 +831,25 @@ ForgetSounds(void)
 	}
 }
 
+static bool8
+PrepareSampleBanks(cSampleManager *manager)
+{
+	if ( !manager->InitialiseSampleBanks() )
+	{
+		return FALSE;
+	}
+	
+	nSampleBankMemoryStartAddress[SFX_BANK_0] = (int32)AIL_mem_alloc_lock(nSampleBankSize[SFX_BANK_0]);
+	if ( !nSampleBankMemoryStartAddress[SFX_BANK_0] )
+	{
+		return FALSE;
+	}
+
+	nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = (int32)AIL_mem_alloc_lock(PED_BLOCKSIZE*MAX_PEDSFX);
+	
+	return TRUE;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -864,20 +883,11 @@ cSampleManager::Initialise(void)
 		add_providers();
 #endif
 		
-		if ( !InitialiseSampleBanks() )
+		if ( !PrepareSampleBanks(this) )
 		{
 			Terminate();
 			return FALSE;
 		}
-		
-		nSampleBankMemoryStartAddress[SFX_BANK_0] = (int32)AIL_mem_alloc_lock(nSampleBankSize[SFX_BANK_0]);
-		if ( !nSampleBankMemoryStartAddress[SFX_BANK_0] )
-		{
-			Terminate();
-			return FALSE;
-		}
-
-		nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = (int32)AIL_mem_alloc_lock(PED_BLOCKSIZE*MAX_PEDSFX);
 		
 	}
 	
