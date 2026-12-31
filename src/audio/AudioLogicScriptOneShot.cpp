@@ -122,7 +122,7 @@ cAudioManager::LacksScriptPlaceSample(uint8 sound, const uint8 &iSound, uint8 &V
 }
 
 bool
-cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
+cAudioManager::LacksScriptBreakingSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
 {
 	switch (sound) {
 	case SCRIPT_SOUND_BOX_DESTROYED_1:
@@ -147,16 +147,6 @@ cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 
 		SET_SOUND_REFLECTION(TRUE);
 		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_BOX_DESTROYED_VOLUME;
 		break;
-	case SCRIPT_SOUND_METAL_COLLISION:
-		SetCollisionSample(this, m_anRandomTable[3] % 5 + SFX_COL_CAR_1);
-		SET_SOUND_REFLECTION(TRUE);
-		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_METAL_COLLISION_VOLUME;
-		break;
-	case SCRIPT_SOUND_TIRE_COLLISION:
-		SetCollisionSample(this, SFX_TYRE_BUMP);
-		SET_SOUND_REFLECTION(TRUE);
-		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_TIRE_COLLISION_VOLUME;
-		break;
 	case SCRIPT_SOUND_GLASS_BREAK_L:
 		SetGlassSmashSample(this);
 		Vol = SCRIPT_OBJECT_GLASS_BREAK_LONG_VOLUME;
@@ -179,6 +169,27 @@ cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 
 	case SCRIPT_SOUND_GLASS_LIGHT_BREAK:
 		Vol = SetLightBreakSampleAndChooseVolume(this);
 		break;
+	default:
+		return LacksScriptPlaceSample(sound, iSound, Vol);
+	}
+
+	return false;
+}
+
+bool
+cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 &Vol)
+{
+	switch (sound) {
+	case SCRIPT_SOUND_METAL_COLLISION:
+		SetCollisionSample(this, m_anRandomTable[3] % 5 + SFX_COL_CAR_1);
+		SET_SOUND_REFLECTION(TRUE);
+		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_METAL_COLLISION_VOLUME;
+		break;
+	case SCRIPT_SOUND_TIRE_COLLISION:
+		SetCollisionSample(this, SFX_TYRE_BUMP);
+		SET_SOUND_REFLECTION(TRUE);
+		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_TIRE_COLLISION_VOLUME;
+		break;
 	case SCRIPT_SOUND_INJURED_PED_MALE_OUCH_S:
 	case SCRIPT_SOUND_INJURED_PED_MALE_OUCH_L:
 	{
@@ -196,7 +207,7 @@ cAudioManager::LacksScriptOneShotSample(uint8 sound, const uint8 &iSound, uint8 
 		return true;
 	}
 	default:
-		return LacksScriptPlaceSample(sound, iSound, Vol);
+		return LacksScriptBreakingSample(sound, iSound, Vol);
 	}
 
 	return false;
