@@ -144,6 +144,40 @@ LimitFall(CAutomobile *car)
 		car->m_vecMoveSpeed.z = -0.2f;
 }
 
+#ifndef PC_PARTICLE
+static void
+SplashFromWheel(CAutomobile *car, int i, float &fSpeed)
+{
+	if ( ( (CTimer::GetFrameCounter() + i) & 3 ) == 0 )
+	{
+		if(fSpeed > sq(0.05f))
+		{
+			fSpeed = Sqrt(fSpeed);
+			CRGBA color(155, 185, 155, 255);
+			float boxY = car->GetColModel()->boundingBox.max.y;
+			CVector right = 0.5f * car->GetRight();
+			
+			if ( i == 2 )
+			{
+				CParticle::AddParticle(PARTICLE_PED_SPLASH,
+					car->GetPosition() + (boxY * car->GetForward()) + right,
+					0.75f*car->m_vecMoveSpeed, NULL, 0.0f, color);
+
+			}
+			else if ( i == 0 )
+			{
+				CParticle::AddParticle(PARTICLE_PED_SPLASH,
+					car->GetPosition() + (boxY * car->GetForward()) - right,
+					0.75f*car->m_vecMoveSpeed, NULL, 0.0f, color);
+			}
+			
+			if((CTimer::GetFrameCounter() & 0xF) == 0)
+				DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_SPLASH, 2000.0f*fSpeed);
+		}
+	}
+}
+#endif
+
 void
 CAutomobile::ProcessBuoyancy(void)	
 {
@@ -218,33 +252,7 @@ CAutomobile::ProcessBuoyancy(void)
 						DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, 2000.0f*fSpeed);
 				}
 #else
-				if ( ( (CTimer::GetFrameCounter() + i) & 3 ) == 0 )
-				{
-					if(fSpeed > sq(0.05f))
-					{
-						fSpeed = Sqrt(fSpeed);
-						CRGBA color(155, 185, 155, 255);
-						float boxY = GetColModel()->boundingBox.max.y;
-						CVector right = 0.5f * GetRight();
-						
-						if ( i == 2 )
-						{
-							CParticle::AddParticle(PARTICLE_PED_SPLASH,
-								GetPosition() + (boxY * GetForward()) + right,
-								0.75f*m_vecMoveSpeed, NULL, 0.0f, color);
-			
-						}
-						else if ( i == 0 )
-						{
-							CParticle::AddParticle(PARTICLE_PED_SPLASH,
-								GetPosition() + (boxY * GetForward()) - right,
-								0.75f*m_vecMoveSpeed, NULL, 0.0f, color);
-						}
-						
-						if((CTimer::GetFrameCounter() & 0xF) == 0)
-							DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, 2000.0f*fSpeed);
-					}
-				}
+				SplashFromWheel(this, i, fSpeed);
 #endif	
 			}
 		}
