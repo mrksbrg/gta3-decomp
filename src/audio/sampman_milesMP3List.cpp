@@ -327,6 +327,20 @@ StartMP3List(const WIN32_FIND_DATA &fd, const S32 &total_ms)
 	return TRUE;
 }
 
+static bool8
+MeasureMP3(char *filepath, FILE *f, S32 &total_ms)
+{
+	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
+	if ( !mp3Stream[0] )
+	{
+		ReportInvalidMP3(filepath, f);
+		return FALSE;
+	}
+
+	MeasureTrack(&total_ms);
+	return TRUE;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -358,11 +372,8 @@ _FindMP3s(void)
 
 	CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 	
-	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-	if ( mp3Stream[0] )
+	if ( MeasureMP3(filepath, f, total_ms) )
 	{
-		MeasureTrack(&total_ms);
-		
 		if ( !StartMP3List(fd, total_ms) )
 		{
 			StopSearch(hFind, f);
@@ -380,8 +391,6 @@ _FindMP3s(void)
 	}
 	else
 	{
-		ReportInvalidMP3(filepath, f);
-		
 		bInitFirstEntry = TRUE;
 	}
 	
@@ -400,14 +409,8 @@ _FindMP3s(void)
 				continue;
 
 			
-			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-			if ( !mp3Stream[0] )
-			{
-				ReportInvalidMP3(filepath, f);
+			if ( !MeasureMP3(filepath, f, total_ms) )
 				continue;
-			}
-
-			MeasureTrack(&total_ms);
 			
 			if ( !StartMP3List(fd, total_ms) )
 				break;
@@ -431,14 +434,8 @@ _FindMP3s(void)
 		
 			CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 			
-			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-			if ( !mp3Stream[0] )
-			{
-				ReportInvalidMP3(filepath, f);
+			if ( !MeasureMP3(filepath, f, total_ms) )
 				continue;
-			}
-
-			MeasureTrack(&total_ms);
 			
 			pList->pNext = new tMP3Entry;
 			
