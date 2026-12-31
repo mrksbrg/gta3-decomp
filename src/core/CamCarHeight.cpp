@@ -196,6 +196,27 @@ StayAboveGround(CCam *cam, const CVector &TargetCoors, const RoomForCam &room, b
 	return room.deltaAlpha;
 }
 
+struct CamUnderRoof
+{
+	float deltaAlpha;
+	float length;
+	float camZ;
+};
+
+static float
+StayUnderRoof(CCam *cam, const CVector &TargetCoors, const CamUnderRoof &under, bool &nearClipSmall)
+{
+	bool FoundRoof;
+	float CamRoof2 = CWorld::FindRoofZFor3DCoord(cam->Source.x, cam->Source.y, under.camZ, &FoundRoof);
+	if(IsRoofTooLow(FoundRoof, under.camZ, CamRoof2)){
+		nearClipSmall = true;
+		RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
+
+		return FindDeltaAlphaUnderRoof(cam, CamRoof2, TargetCoors, under.length);
+	}
+	return under.deltaAlpha;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -245,18 +266,12 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 
 		// Now do things if CamClear...but what is that anyway?
 		float CamZ = TargetCoors.z + Length*Sin(Alpha + DeltaAlpha + AlphaOffset) + m_fCloseInCarHeightOffset;
-		bool FoundGround, FoundRoof;
+		bool FoundGround;
 		float CamGround2 = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, CamZ, &FoundGround);
 		if(IsClearAboveGround(FoundGround, CamClear)){
 			DeltaAlpha = StayAboveGround(this, TargetCoors, { DeltaAlpha, Length, CamZ, CamGround2 }, PreviousNearCheckNearClipSmall);
 		}else if(CamClear){
-			float CamRoof2 = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamZ, &FoundRoof);
-			if(IsRoofTooLow(FoundRoof, CamZ, CamRoof2)){
-				PreviousNearCheckNearClipSmall = true;
-				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
-
-				DeltaAlpha = FindDeltaAlphaUnderRoof(this, CamRoof2, TargetCoors, Length);
-			}
+			DeltaAlpha = StayUnderRoof(this, TargetCoors, { DeltaAlpha, Length, CamZ }, PreviousNearCheckNearClipSmall);
 		}
 
 		LastTargetAlphaWithCollisionOn = DeltaAlpha + Alpha;
