@@ -215,6 +215,21 @@ ResumeMP3(char *filename, tMP3Entry *e, uint8 nStream, uint32 position)
 	return FALSE;
 }
 
+static bool8
+PlayMP3FromStart(char *filename, tMP3Entry *mp3, uint8 nStream)
+{
+	OpenMP3(filename, mp3, nStream);
+
+	if(mp3Stream[nStream]) {
+		PlayStreamOnce(nStream, 0);
+#ifdef FIX_BUGS
+		_bIsMp3Active = TRUE;
+#endif
+		return TRUE;
+	}
+	return FALSE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -263,15 +278,8 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						return PlayIfOpened(nStream, position);
 					}
 				}
-				OpenMP3(filename, mp3, nStream);
-
-				if(mp3Stream[nStream]) {
-					PlayStreamOnce(nStream, 0);
-#ifdef FIX_BUGS
-					_bIsMp3Active = TRUE;
-#endif
+				if ( PlayMP3FromStart(filename, mp3, nStream) )
 					return TRUE;
-				}
 
 			}
 			_bIsMp3Active = FALSE;
