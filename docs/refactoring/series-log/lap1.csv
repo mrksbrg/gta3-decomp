@@ -358,3 +358,4 @@ lap1-352,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObjec
 lap1-353,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:13,0ba3340513,5.64,0,2026-12-31 03:15,96ce1ce24d,5.64,undone
 lap1-354,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 03:15,f383302df5,5.64,0,2026-12-31 03:16,f1f08a4065,5.64,undone
 lap1-355,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 03:17,c16ce251ac,8.39,3,2026-12-31 03:21,4caf2e42a4,8.67,kept
+lap1-356,src/extras/ini.h,"smell INIWriter::getLazyOutput, INIReader::operator>> and the operators << are complex and deeply nested",2026-12-31 03:22,c33a163f72,6.26,,,,,open
