@@ -184,26 +184,7 @@ bool CPad::GetSprint(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 3:
-		{
-			return !!NewState.Cross;
-
-			break;
-		}
-
-		case 2:
-		{
-			return !!NewState.Circle;
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { !!NewState.Cross, !!NewState.Cross, !!NewState.Circle, !!NewState.Cross });
 }
 
 bool CPad::ShiftTargetLeftJustDown(void)
