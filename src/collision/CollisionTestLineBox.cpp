@@ -78,20 +78,13 @@ CrossesFace(const LineOverFace &face, float fromStart, float fromEnd, float leng
 static bool
 CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 {
-	float t;
 	// min z plne
-	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
-		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
-		if(IsInsideFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.y, line.p1.y, box.min.y, box.max.y }, t))
-			return true;
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.y, line.p1.y, box.min.y, box.max.y }, box.min.z - line.p0.z, box.min.z - line.p1.z, line.p1.z - line.p0.z))
+		return true;
 
 	// max z plane
-	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
-		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
-		if(IsInsideFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.y, line.p1.y, box.min.y, box.max.y }, t))
-			return true;
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.y, line.p1.y, box.min.y, box.max.y }, line.p0.z - box.max.z, line.p1.z - box.max.z, line.p0.z - line.p1.z))
+		return true;
 	return false;
 }
 
