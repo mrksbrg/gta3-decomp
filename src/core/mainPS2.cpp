@@ -262,6 +262,12 @@ IsBlurOfScreenNeeded(void)
 	return (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) && TheCamera.m_ScreenReductionPercentage > 0.0f;
 }
 
+static bool
+IsGameToRestart(void)
+{
+	return FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD;
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -298,7 +304,7 @@ void TheGame(void)
 
 		CTimer::Update();
 
-		while (!(FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD))
+		while (!(IsGameToRestart()))
 		{
 			CSprite2d::InitPerFrame();
 			CFont::InitPerFrame();
@@ -317,7 +323,7 @@ void TheGame(void)
 				break;
 			}
 
-			if (FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD)
+			if (IsGameToRestart())
 				break;
 
 			SetLightsWithTimeOfDayColour(Scene.world);
@@ -351,7 +357,7 @@ void TheGame(void)
 		CGame::ShutDownForRestart();
 		CTimer::Stop();
 
-		if (FrontEndMenuManager.m_bWantToRestart || FOUND_GAME_TO_LOAD)
+		if (IsGameToRestart())
 		{
 			RestartGame();
 
