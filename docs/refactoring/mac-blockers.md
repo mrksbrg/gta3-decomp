@@ -1,5 +1,8 @@
 # What stops the lowest files of lane mac
 
+**31 December, 09:15: lane mac has no further step ready.** The two drafts of 08:38 and the 27 files of 08:10 are worked through, and the files from before were searched on the state after round 87. The lane goes on as soon as one of these comes:
+the repair of the struct check (`ExplosionAdd.cpp`, 9.52 to 10), the row for `flare` (`Sprite.cpp`), two driver forms for the `CWorld` searches, one of the wishes below, a file given back from hold, or the owner's word on drafts Z, Y, AA and CC.
+
 **31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
 Not in force; `samewords.py` and `logic.py` refuse it as it stands.
 
