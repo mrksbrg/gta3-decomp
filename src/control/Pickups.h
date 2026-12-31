@@ -53,6 +53,7 @@ private:
 	void TakeCollectable(int playerId, bool &result);
 	void ExplodeMine(void);
 	void UpdateMine(CVehicle *vehicle, bool &result);
+	void TakeOnceOrMoney(CPlayerPed *player, int playerId, bool &result);
 	void GiveToPlayer(CPlayerPed *player, CVehicle *vehicle, int playerId, bool &result);
 };
 
