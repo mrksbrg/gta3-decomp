@@ -1974,6 +1974,18 @@ ProcessOrReturnToForeground(void)
 	}
 }
 
+static void
+ShutDownGameOrViewer(void)
+{
+#ifndef MASTER
+	if ( gbModelViewer )
+		CAnimViewer::Shutdown();
+	else
+#endif
+	if ( gGameState == GS_PLAYING_GAME )
+		CGame::ShutDown();
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2217,13 +2229,7 @@ main(int argc, char *argv[])
 	}
 	
 
-#ifndef MASTER
-	if ( gbModelViewer )
-		CAnimViewer::Shutdown();
-	else
-#endif
-	if ( gGameState == GS_PLAYING_GAME )
-		CGame::ShutDown();
+	ShutDownGameOrViewer();
 
 	DMAudio.Terminate();
 	
