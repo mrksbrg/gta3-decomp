@@ -1995,6 +1995,14 @@ SetOpenParams(void)
 	openParams.window = &PSGLOBAL(window);
 }
 
+#ifdef PS2_MENU
+static bool
+IsRestartWanted(void)
+{
+	return FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad;
+}
+#endif
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2162,7 +2170,7 @@ main(int argc, char *argv[])
 		
 		CTimer::Update();
 		
-		while( !RsGlobal.quit && !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad) && !glfwWindowShouldClose(PSGLOBAL(window)) )
+		while( !RsGlobal.quit && !IsRestartWanted() && !glfwWindowShouldClose(PSGLOBAL(window)) )
 #else
 		while( !RsGlobal.quit && !FrontEndMenuManager.m_bWantToRestart && !glfwWindowShouldClose(PSGLOBAL(window)))
 #endif
@@ -2188,7 +2196,7 @@ main(int argc, char *argv[])
 		
 		FrontEndMenuManager.UnloadTextures();
 #ifdef PS2_MENU	
-		if ( !(FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad))
+		if ( !IsRestartWanted())
 			break;
 #else
 		if ( !FrontEndMenuManager.m_bWantToRestart )
@@ -2207,7 +2215,7 @@ main(int argc, char *argv[])
 		CTimer::Stop();
 		
 #ifdef PS2_MENU
-		if (FrontEndMenuManager.m_bWantToRestart || TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
+		if (IsRestartWanted())
 		{
 			if (TheMemoryCard.b_FoundRecentSavedGameWantToLoad)
 			{
