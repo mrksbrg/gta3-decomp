@@ -341,17 +341,23 @@ int cachedButtonNum = -1;
 
 #if defined RW_GL3 && !defined LIBRW_SDL2
 static void
+FindButtonOfJoystick(const uint8 *buttons, int numButtons, int i, int &found)
+{
+	for (int j = 0; j < numButtons; j++) {
+		if (buttons[j]) {
+			found = i;
+			break;
+		}
+	}
+}
+
+static void
 FindUsedJoystick(int &numButtons, const char *&joyname, int &found)
 {
 	for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
 		if ((joyname = glfwGetJoystickName(i))) {
 			const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
-			for (int j = 0; j < numButtons; j++) {
-				if (buttons[j]) {
-					found = i;
-					break;
-				}
-			}
+			FindButtonOfJoystick(buttons, numButtons, i, found);
 			if (found != -1)
 				break;
 		}
