@@ -300,32 +300,30 @@ CShinyTexts::Init(void)
 }
 
 void
-CShinyTexts::RegisterOne(CVector p0, CVector p1, CVector p2, CVector p3,
-	float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3,
-	uint8 type, uint8 red, uint8 green, uint8 blue, float maxDist)
+CShinyTexts::RegisterOne(const CShinyTextCorners &corners, const CShinyTextUVs &uvs, const CShinyTextLook &look, float maxDist)
 {
 	if(NumShinyTexts >= NUMSHINYTEXTS)
 		return;
 
-	aShinyTexts[NumShinyTexts].m_camDist = (p0 - TheCamera.GetPosition()).Magnitude();
+	aShinyTexts[NumShinyTexts].m_camDist = (corners.p0 - TheCamera.GetPosition()).Magnitude();
 	if(aShinyTexts[NumShinyTexts].m_camDist > maxDist)
 		return;
-	aShinyTexts[NumShinyTexts].m_verts[0] = p0;
-	aShinyTexts[NumShinyTexts].m_verts[1] = p1;
-	aShinyTexts[NumShinyTexts].m_verts[2] = p2;
-	aShinyTexts[NumShinyTexts].m_verts[3] = p3;
-	aShinyTexts[NumShinyTexts].m_texCoords[0].x = u0;
-	aShinyTexts[NumShinyTexts].m_texCoords[0].y = v0;
-	aShinyTexts[NumShinyTexts].m_texCoords[1].x = u1;
-	aShinyTexts[NumShinyTexts].m_texCoords[1].y = v1;
-	aShinyTexts[NumShinyTexts].m_texCoords[2].x = u2;
-	aShinyTexts[NumShinyTexts].m_texCoords[2].y = v2;
-	aShinyTexts[NumShinyTexts].m_texCoords[3].x = u3;
-	aShinyTexts[NumShinyTexts].m_texCoords[3].y = v3;
-	aShinyTexts[NumShinyTexts].m_type = type;
-	aShinyTexts[NumShinyTexts].m_red = red;
-	aShinyTexts[NumShinyTexts].m_green = green;
-	aShinyTexts[NumShinyTexts].m_blue = blue;
+	aShinyTexts[NumShinyTexts].m_verts[0] = corners.p0;
+	aShinyTexts[NumShinyTexts].m_verts[1] = corners.p1;
+	aShinyTexts[NumShinyTexts].m_verts[2] = corners.p2;
+	aShinyTexts[NumShinyTexts].m_verts[3] = corners.p3;
+	aShinyTexts[NumShinyTexts].m_texCoords[0].x = uvs.u0;
+	aShinyTexts[NumShinyTexts].m_texCoords[0].y = uvs.v0;
+	aShinyTexts[NumShinyTexts].m_texCoords[1].x = uvs.u1;
+	aShinyTexts[NumShinyTexts].m_texCoords[1].y = uvs.v1;
+	aShinyTexts[NumShinyTexts].m_texCoords[2].x = uvs.u2;
+	aShinyTexts[NumShinyTexts].m_texCoords[2].y = uvs.v2;
+	aShinyTexts[NumShinyTexts].m_texCoords[3].x = uvs.u3;
+	aShinyTexts[NumShinyTexts].m_texCoords[3].y = uvs.v3;
+	aShinyTexts[NumShinyTexts].m_type = look.type;
+	aShinyTexts[NumShinyTexts].m_red = look.red;
+	aShinyTexts[NumShinyTexts].m_green = look.green;
+	aShinyTexts[NumShinyTexts].m_blue = look.blue;
 	// Fade out at half the max dist
 	float halfDist = maxDist*0.5f;
 	if(aShinyTexts[NumShinyTexts].m_camDist > halfDist){
