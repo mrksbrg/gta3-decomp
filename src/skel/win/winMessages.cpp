@@ -390,6 +390,16 @@ HandleMouseButtonMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam
 	return DefWindowProc(window, message, wParam, lParam);
 }
 
+static void
+CloseGameWindow(void)
+{
+	ClipCursor(nil);
+	
+	_InputShutdown();
+
+	PostQuitMessage(0);
+}
+
 static LRESULT CALLBACK
 HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -413,11 +423,7 @@ HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			/*
 			 * Quit message handling.
 			 */
-			ClipCursor(nil);
-			
-			_InputShutdown();
-
-			PostQuitMessage(0);
+			CloseGameWindow();
 
 			return 0L;
 		}
