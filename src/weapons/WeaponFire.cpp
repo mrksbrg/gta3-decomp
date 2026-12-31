@@ -248,6 +248,96 @@ EndsWithReload(CWeapon *weapon, CEntity *shooter, const bool &fired)
 	return false;
 }
 
+static bool
+IsFistOrBat(eWeaponType type)
+{
+	return type == WEAPONTYPE_UNARMED || type == WEAPONTYPE_BASEBALLBAT;
+}
+
+typedef void (*FireFunction)(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired);
+
+struct AimedWeapon
+{
+	eWeaponType type;
+	FireFunction fire;
+};
+
+static const AimedWeapon aAimedWeapons[] = {
+	{ WEAPONTYPE_M16, FireM16 },
+	{ WEAPONTYPE_ROCKETLAUNCHER, FireAtSeekTarget },
+	{ WEAPONTYPE_MOLOTOV, ThrowProjectile },
+	{ WEAPONTYPE_GRENADE, ThrowProjectile },
+	{ WEAPONTYPE_HELICANNON, FireHeliCannon },
+};
+
+typedef bool (CWeapon::*FireMethod)(CEntity *shooter, CVector *fireSource);
+
+struct PlainWeapon
+{
+	eWeaponType type;
+	FireMethod fire;
+};
+
+static const PlainWeapon aPlainWeapons[] = {
+	{ WEAPONTYPE_SHOTGUN, &CWeapon::FireShotgun },
+	{ WEAPONTYPE_COLT45, &CWeapon::FireInstantHit },
+	{ WEAPONTYPE_UZI, &CWeapon::FireInstantHit },
+	{ WEAPONTYPE_AK47, &CWeapon::FireInstantHit },
+	{ WEAPONTYPE_FLAMETHROWER, &CWeapon::FireAreaEffect },
+};
+
+static void
+FirePlainWeapon(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	for ( const PlainWeapon &plain : aPlainWeapons )
+	{
+		if ( plain.type == weapon->m_eWeaponType )
+		{
+			fired = (weapon->*plain.fire)(shooter, source);
+			return;
+		}
+	}
+
+	switch ( weapon->m_eWeaponType )
+	{
+		case WEAPONTYPE_SNIPERRIFLE:
+		{
+			fired = weapon->FireSniper(shooter);
+
+			break;
+		}
+
+		case WEAPONTYPE_DETONATOR:
+		{
+			SetOffDetonator(weapon, shooter);
+			fired = true;
+
+			break;
+		}
+
+		default:
+		{
+			debug("Unknown weapon type, Weapon.cpp");
+			break;
+		}
+	}
+}
+
+static void
+FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	for ( const AimedWeapon &aimed : aAimedWeapons )
+	{
+		if ( aimed.type == weapon->m_eWeaponType )
+		{
+			aimed.fire(weapon, shooter, source, fired);
+			return;
+		}
+	}
+
+	FirePlainWeapon(weapon, shooter, source, fired);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -283,81 +373,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		if ( m_nAmmoInClip <= 0 )
 			return false;
 
-		switch ( m_eWeaponType )
-		{
-			case WEAPONTYPE_SHOTGUN:
-			{
-				fired = FireShotgun(shooter, source);
-
-				break;
-			}
-
-			case WEAPONTYPE_COLT45:
-			case WEAPONTYPE_UZI:
-			case WEAPONTYPE_AK47:
-			{
-				fired = FireInstantHit(shooter, source);
-
-				break;
-			}
-
-			case WEAPONTYPE_SNIPERRIFLE:
-			{
-				fired = FireSniper(shooter);
-
-				break;
-			}
-
-			case WEAPONTYPE_M16:
-			{
-				FireM16(this, shooter, source, fired);
-
-				break;
-			}
-
-			case WEAPONTYPE_ROCKETLAUNCHER:
-			{
-				FireAtSeekTarget(this, shooter, source, fired);
-
-				break;
-			}
-
-			case WEAPONTYPE_MOLOTOV:
-			case WEAPONTYPE_GRENADE:
-			{
-				ThrowProjectile(this, shooter, source, fired);
-
-				break;
-			}
-
-			case WEAPONTYPE_FLAMETHROWER:
-			{
-				fired = FireAreaEffect(shooter, source);
-
-				break;
-			}
-
-			case WEAPONTYPE_DETONATOR:
-			{
-				SetOffDetonator(this, shooter);
-				fired = true;
-
-				break;
-			}
-
-			case WEAPONTYPE_HELICANNON:
-			{
-				FireHeliCannon(this, shooter, source, fired);
-
-				break;
-			}
-
-			default:
-			{
-				debug("Unknown weapon type, Weapon.cpp");
-				break;
-			}
-		}
+		FireByType(this, shooter, source, fired);
 
 		if (EndsWithReload(this, shooter, fired))
 			return true;
@@ -367,7 +383,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		StartMelee(this, shooter, source);
 	}
 
-	if ( m_eWeaponType == WEAPONTYPE_UNARMED || m_eWeaponType == WEAPONTYPE_BASEBALLBAT )
+	if ( IsFistOrBat(m_eWeaponType) )
 		return true;
 	else
 		return fired;

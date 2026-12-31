@@ -7,6 +7,7 @@ src/audio/oal/stream.cpp C4267: 'initializing': conversion from 'size_t' to 'int
 src/audio/oal/stream.cpp C4267: 'initializing': conversion from 'size_t' to 'uint32', possible loss of data
 src/audio/oal/stream.cpp C4267: 'return': conversion from 'size_t' to 'uint32', possible loss of data
 src/control/CarCtrlRails.cpp C4018: '<=': signed/unsigned mismatch
+src/core/ControllerTextKeyboard.cpp C4065: switch statement contains 'default' but no 'case' labels
 src/core/Pad.cpp C4018: '<': signed/unsigned mismatch
 src/core/re3.cpp C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
 src/d3d/d3d9matfx.cpp C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
