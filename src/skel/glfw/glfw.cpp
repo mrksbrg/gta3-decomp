@@ -1733,6 +1733,7 @@ RestartFromMenu(void)
 }
 #endif
 
+#ifndef PS2_MENU
 static void
 RestartAfterGame(void)
 {
@@ -1741,6 +1742,7 @@ RestartAfterGame(void)
 	FrontEndMenuManager.m_bFirstTime = false;
 	FrontEndMenuManager.m_bWantToRestart = false;
 }
+#endif
 
 static void
 ShutDownApplication(void)
