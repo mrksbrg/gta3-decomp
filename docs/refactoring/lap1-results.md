@@ -227,6 +227,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **ROUND 83 PASSED, WITH YOUR 56 STEPS UP TO 8bd5fc033** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
+**DRAFT FOR YOU: `save/MemoryCardWrite.cpp`, 9.48 TO 9.68** (20:26). Four steps on `campaign/win-try-write`, on top of all your steps, each with `--trial left-out`: E `933da56b9` (`SayWhatWasWritten`), D `0775f069f` (`FailToWrite`, nine equal endings, the guard needs `--dedup`), E `69c32c977` (`FlushFile`), E `e6420993b` (`StartToWrite`). `samewords.py` agrees with all four, nothing has to be read by eye, and it compiles with `PS2_MENU`. Draw them again with your own `step.py`. `WritetoMemCard` keeps cc 11: a table for the five equal `if` is refused, and a moved `return` is not allowed in left-out code.
+
 **ROUND 98 PASSED WITH ALL OF campaign/lap1-13 UP TO 4b63e479a** (2026-12-31 19:58), 199 of 199. Your steps stay. Four steps of lane win change the arguments of `CPed::InflictDamage`, `CPed::SetInvestigateEvent`, `CPathFind::FindNodeClosestToCoors` and `KeepClosestNode`: merge `campaign/win-98` before your next step in a file that calls one of them. Go on from `campaign/win-98`; push the next batch as soon as it is ready.
 
 **ROUND 97 PASSED** (2026-12-31 18:37), 199 of 199. No step of yours is in it. Four steps of lane win change the arguments of `DoRWStuffStartOfFrame`, `DoRWStuffStartOfFrame_Horizon`, `CWorld::FindObjectsInRange` and `CWorld::FindObjectsOfTypeInRange`: merge it before your next step in a file that calls one of them. Go on from `campaign/win-97`; push the next batch as soon as it is ready.
