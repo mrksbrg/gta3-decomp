@@ -28,6 +28,99 @@ extern int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVec
 // Why not a proper clipping algorithm?
 #ifdef THIS_IS_STUPID
 
+static void
+CoverWholeRadar(CVector2D *poly, const CVector2D *rect, const CVector2D *corners, int &n)
+{
+	// If no points, either the rectangle is completely outside or completely surrounds the radar
+	// no idea what's going on here...
+	float m = (rect[0].y - rect[1].y) / (rect[0].x - rect[1].x);
+	if ((m*rect[3].x - rect[3].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
+		m = (rect[0].y - rect[3].y) / (rect[0].x - rect[3].x);
+		if ((m*rect[1].x - rect[1].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
+			poly[0] = corners[0];
+			poly[1] = corners[1];
+			poly[2] = corners[2];
+			poly[3] = corners[3];
+			n = 4;
+		}
+	}
+}
+
+static void
+FindLastClippedEdge(const CVector2D *rect, int i, int &laste)
+{
+	CVector2D tmp;
+	int j, e;
+
+	for (j = 3; j >= i; j--) {
+		// game uses an if here for j == 0
+		e = LineRadarBoxCollision(tmp, rect[j], rect[(j + 4 - 1) % 4]);
+		if (e != -1) {
+			laste = e;
+			break;
+		}
+	}
+}
+
+struct SkippedCorners
+{
+	const CVector2D *rect;
+	const CVector2D *corners;
+	int point;
+	int edgeOfLineTo;
+	int edgeOfLineFrom;
+};
+
+static void
+AddSkippedCorners(CVector2D *poly, int &n, int &laste, const SkippedCorners &skipped)
+{
+	CVector2D tmp;
+	int e;
+
+	if (skipped.edgeOfLineTo == -1) {
+		// if other line wasn't clipped, i.e. it was complete outside,
+		// we may have to insert another vertex if last clipped line
+		// was on a different edge
+
+		// find the last intersection if we haven't seen it yet
+		if (laste == -1)
+			FindLastClippedEdge(skipped.rect, skipped.point, laste);
+		assert(laste != -1);
+
+		// insert corners that were skipped
+		tmp = poly[n];
+		for (e = laste; e != skipped.edgeOfLineFrom; e = (e + 1) % 4)
+			poly[n++] = skipped.corners[e];
+		poly[n] = tmp;
+	}
+}
+
+struct OutsidePoint
+{
+	const CVector2D *rect;
+	const CVector2D *corners;
+	int point;
+};
+
+static void
+AddClippedLines(CVector2D *poly, int &n, int &laste, const OutsidePoint &outside)
+{
+	int e1, e2;
+
+	// point is outside but line to this point might be clipped
+	e1 = LineRadarBoxCollision(poly[n], outside.rect[outside.point], outside.rect[(outside.point + 4 - 1) % 4]);
+	if (e1 != -1) {
+		laste = e1;
+		n++;
+	}
+	// and line from this point might be clipped as well
+	e2 = LineRadarBoxCollision(poly[n], outside.rect[outside.point], outside.rect[(outside.point + 1) % 4]);
+	if (e2 != -1) {
+		AddSkippedCorners(poly, n, laste, { outside.rect, outside.corners, outside.point, e1, e2 });
+		n++;
+	}
+}
+
 int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 {
 	CVector2D corners[4] = {
@@ -36,9 +129,8 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 		CVector2D( -1.0f,  1.0f ),	// bottom left
 		CVector2D( -1.0f, -1.0f ),	// top left
 	};
-	CVector2D tmp;
-	int i, j, n;
-	int laste, e, e1, e2;;
+	int i, n;
+	int laste;;
 	bool inside[4];
 
 	for (i = 0; i < 4; i++)
@@ -52,56 +144,11 @@ int CRadar::ClipRadarPoly(CVector2D *poly, const CVector2D *rect)
 			poly[n++] = rect[i];
 		}
 		else {
-			// point is outside but line to this point might be clipped
-			e1 = LineRadarBoxCollision(poly[n], rect[i], rect[(i + 4 - 1) % 4]);
-			if (e1 != -1) {
-				laste = e1;
-				n++;
-			}
-			// and line from this point might be clipped as well
-			e2 = LineRadarBoxCollision(poly[n], rect[i], rect[(i + 1) % 4]);
-			if (e2 != -1) {
-				if (e1 == -1) {
-					// if other line wasn't clipped, i.e. it was complete outside,
-					// we may have to insert another vertex if last clipped line
-					// was on a different edge
-
-					// find the last intersection if we haven't seen it yet
-					if (laste == -1)
-						for (j = 3; j >= i; j--) {
-							// game uses an if here for j == 0
-							e = LineRadarBoxCollision(tmp, rect[j], rect[(j + 4 - 1) % 4]);
-							if (e != -1) {
-								laste = e;
-								break;
-							}
-						}
-					assert(laste != -1);
-
-					// insert corners that were skipped
-					tmp = poly[n];
-					for (e = laste; e != e2; e = (e + 1) % 4)
-						poly[n++] = corners[e];
-					poly[n] = tmp;
-				}
-				n++;
-			}
+			AddClippedLines(poly, n, laste, { rect, corners, i });
 		}
 
 	if (n == 0) {
-		// If no points, either the rectangle is completely outside or completely surrounds the radar
-		// no idea what's going on here...
-		float m = (rect[0].y - rect[1].y) / (rect[0].x - rect[1].x);
-		if ((m*rect[3].x - rect[3].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
-			m = (rect[0].y - rect[3].y) / (rect[0].x - rect[3].x);
-			if ((m*rect[1].x - rect[1].y) * (m*rect[0].x - rect[0].y) < 0.0f) {
-				poly[0] = corners[0];
-				poly[1] = corners[1];
-				poly[2] = corners[2];
-				poly[3] = corners[3];
-				n = 4;
-			}
-		}
+		CoverWholeRadar(poly, rect, corners, n);
 	}
 
 	return n;
