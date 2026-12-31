@@ -193,10 +193,16 @@ static const ValueRow<int, int> ActionsInVehicle[] = {
 	{ 24, VEHICLE_LOOKRIGHT },
 };
 
-static int
-FindActionInVehicle(int optionIdx, int controllerAction)
+struct tActionOfOption
 {
-	return FindValue<int, int>(ActionsInVehicle, optionIdx, controllerAction);
+	int optionIdx;
+	int controllerAction;
+};
+
+static int
+FindActionInVehicle(const tActionOfOption &option)
+{
+	return FindValue<int, int>(ActionsInVehicle, option.optionIdx, option.controllerAction);
 }
 
 static bool
@@ -211,7 +217,7 @@ FindActionOfRow(int8 column, int optionIdx, int controllerAction)
 	if (column == CONTSETUP_PED_COLUMN) {
 		controllerAction = FindActionOnFoot(optionIdx, controllerAction);
 	} else if (column == CONTSETUP_VEHICLE_COLUMN) {
-		controllerAction = FindActionInVehicle(optionIdx, controllerAction);
+		controllerAction = FindActionInVehicle({ optionIdx, controllerAction });
 	}
 	return controllerAction;
 }
