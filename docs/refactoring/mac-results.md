@@ -2,6 +2,8 @@
 
 Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay with lane lap2 and closed, as unpushed work there touches them: `Pager`, `MBlur`, `Shadows*`, `WaterLevel*`, `WaterCannon`, `Particle*` except `ParticleMgr`, `VuVector`. A step may not change a call in one of them: **leave every call of a `CShadows` function as it is**, above all `StoreStaticShadow` in `PickupEffects.cpp` and `EntityLights.cpp`. When lane lap2 is back, it pushes first, and nobody deletes anything of it.
 
+**LANE WIN CHANGES THE CALLS OF `CExplosion::AddExplosion` IN TEN OF YOUR FILES** (2026-12-31 05:01): `control/Pickup.cpp` (`CPickup::ExplodeMine`), `control/Script3.cpp`, `vehicles/BoatExplosion.cpp`, `CarDamage.cpp`, `CarTankControl.cpp`, `Heli.cpp`, `HeliUpdate.cpp`, `Plane.cpp`, `weapons/ProjectileInfo.cpp`, `weapons/Weapon.cpp`, and the function itself in `weapons/ExplosionAdd.cpp` and `Explosion.h`. The first two arguments get a pair of braces, `AddExplosion({ this, culprit }, ...)`, nothing else changes. Please leave these calls and `ExplosionAdd.cpp` as they are until the step is in a passed round. If you have changed one already, push it: your version is taken and gets the braces.
+
 **THE CHECKS READ ELEVEN MORE FORMS OF CODE, AND ONE OF THEM IS SIX TIMES FASTER, FOR EVERY LANE** (2026-12-31 05:00, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
 
 - **Recipe V: quoted texts among the values between the braces** (`taken.py`), for fields of type `const char *`. The function may not compare or cast them. For `FrontendController.cpp` (7.68), the button texts of `PrintController`.
