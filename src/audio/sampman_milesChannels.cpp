@@ -99,6 +99,29 @@ Initialise2DChannel(uint32 nChannel, tSample &sample, int32 addr)
 		return FALSE;
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static bool8
+Initialise3DChannel(uint32 nChannel, tSample &sample, int32 addr)
+{
+	AILSOUNDINFO info;
+	
+	info.format   = WAVE_FORMAT_PCM;
+	info.data_ptr = (void *)addr;
+	info.channels = 1;
+	info.data_len = sample.nSize;
+	info.rate     = sample.nFrequency;
+	info.bits     = 16;
+
+	if ( AIL_set_3D_sample_info(opened_samples[nChannel], &info) == 0 )
+	{
+		OutputDebugString(AIL_last_error());
+		return FALSE;
+	}
+	
+	return TRUE;
+}
+#endif
+
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -120,22 +143,7 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 	}
 	else
 	{
-		AILSOUNDINFO info;
-		
-		info.format   = WAVE_FORMAT_PCM;
-		info.data_ptr = (void *)addr;
-		info.channels = 1;
-		info.data_len = m_aSamples[nSfx].nSize;
-		info.rate     = m_aSamples[nSfx].nFrequency;
-		info.bits     = 16;
-	
-		if ( AIL_set_3D_sample_info(opened_samples[nChannel], &info) == 0 )
-		{
-			OutputDebugString(AIL_last_error());
-			return FALSE;
-		}
-		
-		return TRUE;
+		return Initialise3DChannel(nChannel, m_aSamples[nSfx], addr);
 	}
 #endif
 }
