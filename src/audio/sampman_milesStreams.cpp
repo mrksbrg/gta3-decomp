@@ -230,6 +230,56 @@ PlayMP3FromStart(char *filename, tMP3Entry *mp3, uint8 nStream)
 	return FALSE;
 }
 
+static bool8
+PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
+{
+	uint32 i = 0;
+
+	do
+	{
+		// Just switched to MP3 player
+		if ( !_bIsMp3Active && i == 0 )
+		{
+			if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
+				position = 0;
+			tMP3Entry *e = _pMP3List;
+
+			// Try to continue from previous song, if already started
+			if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
+				nFile = 0;
+				return FALSE;
+
+			} else {
+				if ( ResumeMP3(filename, e, nStream, position) )
+					return TRUE;
+				// fall through, start playing from another song
+			}
+		} else {
+			GoToNextMP3();
+
+			tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
+			if ( !mp3 )
+			{
+				mp3 = _pMP3List;
+				if ( !_pMP3List )
+				{
+					nFile = 0;
+					_bIsMp3Active = FALSE;
+					return FALSE;
+				}
+			}
+			if ( PlayMP3FromStart(filename, mp3, nStream) )
+				return TRUE;
+
+		}
+		_bIsMp3Active = FALSE;
+	}
+	while ( ++i < nNumMP3s );
+	position = 0;
+	nFile = 0;
+	return FALSE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -242,51 +292,8 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	CloseStream(nStream);
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
-		uint32 i = 0;
-		do
-		{
-			// Just switched to MP3 player
-			if ( !_bIsMp3Active && i == 0 )
-			{
-				if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
-					position = 0;
-				tMP3Entry *e = _pMP3List;
-
-				// Try to continue from previous song, if already started
-				if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
-					nFile = 0;
-					OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-					return PlayIfOpened(nStream, position);
-
-				} else {
-					if ( ResumeMP3(filename, e, nStream, position) )
-						return TRUE;
-					// fall through, start playing from another song
-				}
-			} else {
-				GoToNextMP3();
-
-				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
-				if ( !mp3 )
-				{
-					mp3 = _pMP3List;
-					if ( !_pMP3List )
-					{
-						nFile = 0;
-						_bIsMp3Active = FALSE;
-						OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
-						return PlayIfOpened(nStream, position);
-					}
-				}
-				if ( PlayMP3FromStart(filename, mp3, nStream) )
-					return TRUE;
-
-			}
-			_bIsMp3Active = FALSE;
-		}
-		while ( ++i < nNumMP3s );
-		position = 0;
-		nFile = 0;
+		if ( PlayMP3s(filename, nPos, nStream, position, nFile) )
+			return TRUE;
 	}
 	OpenStreamedFile(filename, m_szCDRomRootPath, nFile, nStream);
 	return PlayIfOpened(nStream, position);
