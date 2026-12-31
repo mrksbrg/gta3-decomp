@@ -112,6 +112,12 @@ TurnUpToOldTurn(CCamera *camera, float &DeltaBeta)
 	while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta += TWOPI;
 }
 
+static void
+TurnDownToOldTurn(CCamera *camera, float &DeltaBeta)
+{
+	while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
+}
+
 void
 TurnTheShortWay(CCamera *camera, float &DeltaBeta)
 {
@@ -122,7 +128,7 @@ TurnTheShortWay(CCamera *camera, float &DeltaBeta)
 		if(DeltaBeta < camera->m_fOldBetaDiff)
 			TurnUpToOldTurn(camera, DeltaBeta);
 		else
-			while(Abs(DeltaBeta - camera->m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
+			TurnDownToOldTurn(camera, DeltaBeta);
 	}
 }
 #endif
