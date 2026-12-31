@@ -626,4 +626,4 @@ mac-624,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 08:31,70d8ec750b
 mac-625,src/rw/TexRead.cpp,smell Bumpy Road Ahead,2026-12-31 08:37,5c7fdc2dd9,9.53,1,2026-12-31 08:37,1f7e5294fe,9.84,kept
 mac-626,src/core/GameTidy.cpp,smell Bumpy Road Ahead,2026-12-31 08:44,f887b109ce,9.84,1,2026-12-31 08:45,88c8be1fab,10.0,kept
 mac-627,src/vehicles/CarRender.cpp,smell Complex Method,2026-12-31 08:45,e3360752e1,9.68,0,2026-12-31 08:45,e26bf5f15c,9.68,undone
-mac-628,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 09:06,6ad0d6c86b,9.52,,,,,open
+mac-628,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 09:06,6ad0d6c86b,9.52,0,2026-12-31 09:08,a8e11d8212,9.52,undone
