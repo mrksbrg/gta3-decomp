@@ -196,6 +196,45 @@ IsAustralian(short userLCID, short systemLCID, short layout)
 	       || layout     == SUBLANG_ENGLISH_AUS;
 }
 
+static void
+ChooseLanguage(short primUserLCID, short primSystemLCID, short subSystemLCID)
+{
+	int32 lang;
+	
+	switch ( primSystemLCID )
+	{
+		case LANG_GERMAN:
+		{
+			lang = LANG_GERMAN;
+			break;
+		}
+		case LANG_FRENCH:
+		{
+			lang = LANG_FRENCH;
+			break;
+		}
+		case LANG_SPANISH:
+		{
+			lang = LANG_SPANISH;
+			break;
+		}
+		case LANG_ITALIAN:
+		{
+			lang = LANG_ITALIAN;
+			break;
+		}
+		default:
+		{
+			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
+			break;
+		}
+	}
+	
+	CMenuManager::OS_Language = primUserLCID;
+
+	SetPreferredLanguage(lang);
+}
+
 void InitialiseLanguage()
 {
 #ifndef _WIN32
@@ -248,40 +287,7 @@ void InitialiseLanguage()
 	CGame::noProstitutes = false;
 #endif
 	
-	int32 lang;
-	
-	switch ( primSystemLCID )
-	{
-		case LANG_GERMAN:
-		{
-			lang = LANG_GERMAN;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			lang = LANG_FRENCH;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			lang = LANG_SPANISH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			lang = LANG_ITALIAN;
-			break;
-		}
-		default:
-		{
-			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
-			break;
-		}
-	}
-	
-	CMenuManager::OS_Language = primUserLCID;
-
-	SetPreferredLanguage(lang);
+	ChooseLanguage(primUserLCID, primSystemLCID, subSystemLCID);
 
 #ifndef _WIN32
 	// TODO this is needed for strcasecmp to work correctly across all languages, but can these cause other problems??
