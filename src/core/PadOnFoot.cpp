@@ -136,32 +136,7 @@ bool CPad::WeaponJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		{
-			return IsJustDown(NewState.Circle, OldState.Circle);
-
-			break;
-		}
-
-		case 2:
-		{
-			return IsJustDown(NewState.Cross, OldState.Cross);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.Circle, OldState.Circle), IsJustDown(NewState.Circle, OldState.Circle), IsJustDown(NewState.Cross, OldState.Cross), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1) });
 }
 
 bool CPad::CycleWeaponLeftJustDown(void)
