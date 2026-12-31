@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1738 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1746 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -155,8 +155,11 @@ Collect weapons, health, armour, bribes and hidden packages. Start a rampage and
 Listen to every radio station and change it, to engines, sirens, horns, steps, shots, crashes, people who speak, the police radio, rain and thunder, the sound in the menu, and a mission's speech.
 
 - risk 88: `cSampleManager::StartStreamedFile`, `OpenAndStartFromPosition` in `sampman_oal.cpp`, d0d1c49f8d, compared only by eye
+- risk 85: `cSampleManager::StartStreamedFile`, `PlayMP3s` in `sampman_oal.cpp`, 3ba9458276, compared only by eye
+- risk 67: `cSampleManager::StartStreamedFile`, `PlaySongFromStart` in `sampman_oal.cpp`, 9bcbf430f2
 - risk 65: `CStream::Open`, `IsFileOpen` in `stream.cpp`, 48cce6a0d1, compared only by eye
 - risk 63: `CStream::Open`, `CopyFilename` in `stream.cpp`, 41025116c3
+- risk 63: `cSampleManager::StartStreamedFile`, `ResumeSong` in `sampman_oal.cpp`, 375e0671f3
 - risk 45: `EAX3ListenerInterpolate`, `BlendLinear` in `eax-util.cpp`, 09407b4545, compared only by eye
 - risk 45: `EAX3ListenerInterpolate`, `BlendLogarithmic` in `eax-util.cpp`, 37141fb63d, compared only by eye
 - risk 45: `EAX3ListenerInterpolate`, `BlendLevel` in `eax-util.cpp`, 6d81c0064b, compared only by eye
@@ -165,6 +168,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 37: `EAX3ListenerInterpolate`, `BlendDelay` in `eax-util.cpp`, a2b8ba88d2, compared only by eye
 - risk 35: `cAudioManager::SetupPedComments`, `SetupCommentOfNobody` in `AudioLogicPedCommentSetup.cpp`, 6e8a9f1db9, compared only by eye
 - risk 35: `cAudioManager::AddReleasingSounds`, `HasFadedOut` in `AudioQueueReleasing.cpp`, b138817569, compared only by eye
+- risk 35: `_ResolveLink`, `ReadPathOfLink` in `SampleManagerStart.cpp`, 9350479dd9, compared only by eye
 - risk 35: `cSampleManager::Initialise`, `FindMusic` in `sampman_miles.cpp`, 22708d1e95, compared only by eye
 - risk 35: `cSampleManager::InitialiseChannel`, `FindAddressOfPedSample` in `sampman_milesChannels.cpp`, 12f18b73b0, compared only by eye
 - risk 34: `cAudioManager::ProcessPedOneShots`, `QueueOtherStereoSide` in `AudioLogicPed.cpp`, 558fa7ef9f, compared only by eye
@@ -199,6 +203,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 14: `cAudioManager::ProcessBridge`, `PlayBridgeSounds` in `AudioLogicWorld.cpp`, 32de2b4efc
 - risk 14: `cAudioManager::ServicePoliceRadioChannel`, `NoticeStartOfMissionAudio` in `PolRadioChannel.cpp`, 0822e07232
 - risk 13: `cAudioManager::ServicePoliceRadioChannel`, `PausePoliceRadio` in `PolRadioChannel.cpp`, f41b8d80c5
+- risk 11: `FindStreamLengths`, `OpenStreamToMeasure` in `SampleManagerStart.cpp`, 13ed38e234
 - risk 9: `cAudioManager::ServicePoliceRadioChannel`, `ResumePoliceRadio` in `PolRadioChannel.cpp`, ab35e2e90f
 - risk 8: `cAudioManager::ProcessMissionAudio`, `UpdatePlayingMissionAudio` in `AudioLogicMission.cpp`, 5629e409ef
 - risk 8: `cAudioManager::ProcessOneShotScriptObject`, `cAudioManager::LacksScriptOneShotSample` in `AudioLogicScriptOneShot.cpp`, 25b7e606e2
@@ -873,6 +878,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 6: `CRunningScript::ProcessOneCommand`, `ProcessCommandsFrom600` in `Script.cpp`, 360e892191
 - risk 6: `CRunningScript::GetCharHeading`, `CRunningScript::GetPlayerHeading`, `ReturnHeadingOfPed` in `Script2Long.cpp`, 17b6503374
 - risk 6: `CRunningScript::ProcessCommands700To799`, `CheckShootingInArea` in `Script3Commands700.cpp`, 8dc4d05aaa
+- risk 6: `CRunningScript::UpdateCompareFlag`, `CRunningScript::CountAndOrStateDown` in `Script5.cpp`, fe46882f38
 - risk 6: `CRunningScript::LocateCarCommand`, `DrawDebugArea` in `Script5LocateCarOnly.cpp`, 9e61c990bb
 - risk 6: `CRunningScript::LocateCharCommand`, `DrawDebugArea` in `Script5LocateChar.cpp`, b4d213de64
 - risk 6: `CRunningScript::LocateCharCharCommand`, `GetHeightToHighlight` in `Script5LocateCharNearChar.cpp`, e5dabba14e
@@ -887,6 +893,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 4: `CRunningScript::ProcessCommands0To99`, `CRunningScript::GotoIfTrue` in `ScriptCommands0.cpp`, 6075fd0056
 - risk 3: `CRunningScript::SetCarRamCar`, `CRunningScript::SetCarBlockCar`, `GetVehicleOfParam` in `Script4PedsAndCars.cpp`, 48f2692cf5
 - risk 3: `CRunningScript::WarpPlayerIntoCar`, `CRunningScript::WarpCharIntoCar`, `WarpIntoCarOfScript` in `Script4PedsAndCars.cpp`, c0252f5909
+- risk 3: `CRunningScript::UpdateCompareFlag` in `Script5.cpp`, 32f0ebabf4
 - risk 2: `CRunningScript::CreateRandomCarForCarPark`, `FindRandomModelForCarPark` in `Script4CarPark.cpp`, 3419d248b6
 - risk 1: `CRunningScript::ProcessCommands900To999`, `IsHelpTextSkippedWithMouse` in `Script4Commands900.cpp`, 5d6a79f552
 - risk 1: `CRunningScript::LocatePlayerCommand`, `IsWithinRectangle` in `Script5Locate.cpp`, f9b9717f22
@@ -1881,6 +1888,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/crossplatform.cpp`, afea0fe537: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/animation/AnimBlendSequence.cpp`, c4457bbfcd: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/PolRadioChannel.cpp`, e12f5fae09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/audio/SampleManagerStart.cpp`, e0afcca5cc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, 9cb1f1f4e5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesChannels.cpp`, 82e4ef81c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesMP3List.cpp`, 0411a15e87: the same in every #if branch, also in those that the played build leaves out (samewords.py)
