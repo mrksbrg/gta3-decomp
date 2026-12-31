@@ -36,31 +36,55 @@ IsBetween(float f, float min, float max)
 	return f > min && f < max;
 }
 
+// Where a line starts and ends in the two directions of a face of the box, and the bounds of the face
+struct LineOverFace
+{
+	float startA;
+	float endA;
+	float minA;
+	float maxA;
+	float startB;
+	float endB;
+	float minB;
+	float maxB;
+};
+
+static bool
+IsInsideFace(const LineOverFace &face, float t)
+{
+	float a, b;
+	a = face.startA + (face.endA - face.startA)*t;
+	if(IsBetween(a, face.minA, face.maxA)){
+		b = face.startB + (face.endB - face.startB)*t;
+		if(IsBetween(b, face.minB, face.maxB))
+			return true;
+	}
+	return false;
+}
+
+// How far both ends of a line are from the plane of a face, and how far the line goes in that direction
+static bool
+CrossesFace(const LineOverFace &face, float fromStart, float fromEnd, float length)
+{
+	float t;
+	if(fromStart * fromEnd < 0.0f){
+		t = fromStart / length;
+		if(IsInsideFace(face, t))
+			return true;
+	}
+	return false;
+}
+
 static bool
 CrossesZPlaneInBox(const CColLine &line, const CColBox &box)
 {
-	float t, x, y;
 	// min z plne
-	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
-		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y))
-				return true;
-		}
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.y, line.p1.y, box.min.y, box.max.y }, box.min.z - line.p0.z, box.min.z - line.p1.z, line.p1.z - line.p0.z))
+		return true;
 
 	// max z plane
-	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
-		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y))
-				return true;
-		}
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.y, line.p1.y, box.min.y, box.max.y }, line.p0.z - box.max.z, line.p1.z - box.max.z, line.p0.z - line.p1.z))
+		return true;
 	return false;
 }
 
@@ -82,7 +106,7 @@ CrossesBoxYZ(const CColLine &line, const CColBox &box, float t)
 static bool
 CrossesSideOfBox(const CColLine &line, const CColBox &box)
 {
-	float t, x, z;
+	float t;
 
 	// check if points are on opposite sides of min x plane
 	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
@@ -100,26 +124,12 @@ CrossesSideOfBox(const CColLine &line, const CColBox &box)
 	}
 
 	// min y plne
-	if((box.min.y - line.p0.y) * (box.min.y - line.p1.y) < 0.0f){
-		t = (box.min.y - line.p0.y) / (line.p1.y - line.p0.y);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				return true;
-		}
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, box.min.y - line.p0.y, box.min.y - line.p1.y, line.p1.y - line.p0.y))
+		return true;
 
 	// max y plane
-	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
-		t = (line.p0.y - box.max.y) / (line.p0.y - line.p1.y);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsBetween(z, box.min.z, box.max.z))
-				return true;
-		}
-	}
+	if(CrossesFace({ line.p0.x, line.p1.x, box.min.x, box.max.x, line.p0.z, line.p1.z, box.min.z, box.max.z }, line.p0.y - box.max.y, line.p1.y - box.max.y, line.p0.y - line.p1.y))
+		return true;
 	return false;
 }
 
