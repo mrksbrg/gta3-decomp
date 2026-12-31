@@ -146,6 +146,103 @@ class Whole(unittest.TestCase):
         self.assertTrue(verdict("V", old, new))
 
 
+EOLD = """
+void
+Look(CPed *p)
+{
+	CVector near;
+	bool found = false;
+	int least = 999;
+	for(int i = 0; i < 4; i++){
+		CVector here = p->Place(i);
+		if(here.x < least){
+			near = here;
+			found = true;
+			least = here.x;
+		}
+	}
+	if(found)
+		p->SetPosition(near);
+}
+"""
+ENEW = """
+struct Closest
+{
+	CVector near;
+	bool found;
+	int least;
+};
+
+static void
+KeepIfCloser(const CVector &here, Closest &closest)
+{
+	if(here.x < closest.least){
+		closest.near = here;
+		closest.found = true;
+		closest.least = here.x;
+	}
+}
+
+void
+Look(CPed *p)
+{
+	Closest closest = { CVector(), false, 999 };
+	for(int i = 0; i < 4; i++){
+		CVector here = p->Place(i);
+		KeepIfCloser(here, closest);
+	}
+	if(closest.found)
+		p->SetPosition(closest.near);
+}
+"""
+VECTOR = """
+class CVector : public RwV3d
+{
+public:
+	CVector(void) {}
+	CVector(float x, float y, float z) { this->x = x; this->y = y; this->z = z; }
+	const CVector &operator+=(CVector const &right) { x += right.x; return *this; }
+};
+"""
+
+
+class Empty(unittest.TestCase):
+    """`CVector()` between the braces, for a variable that the old code left unset as well"""
+    def test_the_same(self):
+        self.assertEqual(verdict("R", EOLD, ENEW), [])
+
+    def test_the_real_class(self):
+        self.assertTrue(taken.sets_nothing("CVector"))
+        self.assertFalse(taken.sets_nothing("CVector2D"))
+
+    def test_faults(self):
+        for old, a, b in ((EOLD.replace("CVector near;", "CVector near(0.0f, 0.0f, 0.0f);"), "", ""),  # the old code set it
+                          (EOLD.replace("CVector near;", "CVector near(p->Place(0));"), "", ""),
+                          (EOLD, "CVector()", "CVector(0.0f, 0.0f, 0.0f)"),
+                          (EOLD, "CVector()", "CVector(1.0f, 0.0f, 0.0f)"),
+                          (EOLD, "{ CVector(), false, 999 }", "{ CVector(), true, 999 }"),
+                          (EOLD, "{ CVector(), false, 999 }", "{ CVector(), false, 0 }"),
+                          (EOLD, "{ CVector(), false, 999 }", "{ CVector(), false }"),
+                          (EOLD, "\t\tclosest.near = here;\n", ""),
+                          (EOLD, "\t\tclosest.found = true;\n", ""),
+                          (EOLD, "Closest &closest", "Closest closest"),
+                          (EOLD, "if(closest.found)", "if(!closest.found)")):
+            with self.subTest(b or old[20:60]):
+                self.assertTrue(not a or ENEW.count(a) == 1)
+                self.assertTrue(verdict("R", old, ENEW.replace(a, b) if a else ENEW))
+
+    def test_a_constructor_that_sets_something(self):
+        self.assertTrue(taken.sets_nothing("CVector", VECTOR))
+        a = "CVector(void) {}"
+        for x, y in ((a, "CVector(void) { x = 0.0f; }"), (a, "CVector(void) : RwV3d() {}"), (a, "CVector(void) = default;"), (a, "CVector(void);"), (a, ""),
+                     (a, a + "\n\tfloat w = 0.0f;"), (a, "#ifdef FIX_BUGS\n\tCVector(void) {}\n#else\n\tCVector(void) { x = 1.0f; }\n#endif"),
+                     (a, "CVector(float x = 0.0f) {}"), ("public RwV3d", "public CZero"), (" : public RwV3d", "")):
+            with self.subTest(y):
+                self.assertFalse(taken.sets_nothing("CVector", VECTOR.replace(x, y)))
+                with mock.patch.object(taken.splits, "text_of", lambda f, tip=None: VECTOR.replace(x, y)):
+                    self.assertTrue(verdict("R", EOLD, ENEW))
+
+
 class Kind(unittest.TestCase):
     def refused(self, recipe, old, new, why):
         self.assertIn(why, " ".join(taken.problems(recipe, {F: (old, new)})))
