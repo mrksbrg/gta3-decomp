@@ -127,11 +127,132 @@ AreBuffersFullForLight(void)
 	return TempBufferIndicesStored > TEMPBUFFERINDEXSIZE-40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE-40;
 }
 
+static void
+AddBrightLight(int i, CBrightLight *brightLights)
+{
+	int j;
+	CVector pos;
+
+	int r, g, b, a;
+	float flicker = (CGeneral::GetRandomNumber()&0xFF) * 0.2f;
+	switch(brightLights[i].m_type){
+	case BRIGHTLIGHT_TRAFFIC_GREEN:
+		r = flicker; g = 255; b = flicker;
+		break;
+	case BRIGHTLIGHT_TRAFFIC_YELLOW:
+		r = 255; g = 128; b = flicker;
+		break;
+	case BRIGHTLIGHT_TRAFFIC_RED:
+		r = 255; g = flicker; b = flicker;
+		break;
+
+	case BRIGHTLIGHT_FRONT_LONG:
+	case BRIGHTLIGHT_FRONT_SMALL:
+	case BRIGHTLIGHT_FRONT_BIG:
+	case BRIGHTLIGHT_FRONT_TALL:
+		r = 255; g = 255; b = 255;
+		break;
+
+	case BRIGHTLIGHT_REAR_LONG:
+	case BRIGHTLIGHT_REAR_SMALL:
+	case BRIGHTLIGHT_REAR_BIG:
+	case BRIGHTLIGHT_REAR_TALL:
+		r = 255; g = flicker; b = flicker;
+		break;
+
+	case BRIGHTLIGHT_SIREN:
+		r = brightLights[i].m_red;
+		g = brightLights[i].m_green;
+		b = brightLights[i].m_blue;
+		break;
+	}
+
+	a = FindBrightLightAlpha(i, brightLights);
+
+	switch(brightLights[i].m_type){
+	case BRIGHTLIGHT_TRAFFIC_GREEN:
+	case BRIGHTLIGHT_TRAFFIC_YELLOW:
+	case BRIGHTLIGHT_TRAFFIC_RED:
+		for(j = 0; j < 6; j++){
+			pos = TrafficLightsSide[j]*brightLights[i].m_side +
+				TrafficLightsUp[j]*brightLights[i].m_up +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddHexagonIndices();
+		break;
+
+	case BRIGHTLIGHT_FRONT_LONG:
+	case BRIGHTLIGHT_REAR_LONG:
+		for(j = 0; j < 8; j++){
+			pos = LongCarHeadLightsSide[j]*brightLights[i].m_side +
+				LongCarHeadLightsUp[j]*brightLights[i].m_up +
+				LongCarHeadLightsFront[j]*brightLights[i].m_front +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddCubeIndices();
+		break;
+
+	case BRIGHTLIGHT_FRONT_SMALL:
+	case BRIGHTLIGHT_REAR_SMALL:
+		for(j = 0; j < 8; j++){
+			pos = SmallCarHeadLightsSide[j]*brightLights[i].m_side +
+				SmallCarHeadLightsUp[j]*brightLights[i].m_up +
+				SmallCarHeadLightsFront[j]*brightLights[i].m_front +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddCubeIndices();
+		break;
+
+	case BRIGHTLIGHT_FRONT_BIG:
+	case BRIGHTLIGHT_REAR_BIG:
+		for (j = 0; j < 8; j++) {
+		pos = BigCarHeadLightsSide[j] * brightLights[i].m_side +
+			BigCarHeadLightsUp[j] * brightLights[i].m_up +
+			BigCarHeadLightsFront[j] * brightLights[i].m_front +
+			brightLights[i].m_pos;
+		RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], r, g, b, a);
+		RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
+	}
+	AddCubeIndices();
+	break;
+
+	case BRIGHTLIGHT_FRONT_TALL:
+	case BRIGHTLIGHT_REAR_TALL:
+		for(j = 0; j < 8; j++){
+			pos = TallCarHeadLightsSide[j]*brightLights[i].m_side +
+				TallCarHeadLightsUp[j]*brightLights[i].m_up +
+				TallCarHeadLightsFront[j]*brightLights[i].m_front +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddCubeIndices();
+		break;
+
+	case BRIGHTLIGHT_SIREN:
+		for(j = 0; j < 6; j++){
+			pos = SirenLightsSide[j] * TheCamera.GetRight() +
+				SirenLightsUp[j] * TheCamera.GetUp() +
+				brightLights[i].m_pos;
+			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
+			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
+		}
+		AddHexagonIndices();
+		break;
+
+	}
+}
+
 void
 CBrightLights::Render(void)
 {
-	int i, j;
-	CVector pos;
+	int i;
 
 	if(NumBrightLights == 0)
 		return;
@@ -145,120 +266,7 @@ CBrightLights::Render(void)
 		if(AreBuffersFullForLight())
 			RenderOutGeometryBuffer();
 
-		int r, g, b, a;
-		float flicker = (CGeneral::GetRandomNumber()&0xFF) * 0.2f;
-		switch(aBrightLights[i].m_type){
-		case BRIGHTLIGHT_TRAFFIC_GREEN:
-			r = flicker; g = 255; b = flicker;
-			break;
-		case BRIGHTLIGHT_TRAFFIC_YELLOW:
-			r = 255; g = 128; b = flicker;
-			break;
-		case BRIGHTLIGHT_TRAFFIC_RED:
-			r = 255; g = flicker; b = flicker;
-			break;
-
-		case BRIGHTLIGHT_FRONT_LONG:
-		case BRIGHTLIGHT_FRONT_SMALL:
-		case BRIGHTLIGHT_FRONT_BIG:
-		case BRIGHTLIGHT_FRONT_TALL:
-			r = 255; g = 255; b = 255;
-			break;
-
-		case BRIGHTLIGHT_REAR_LONG:
-		case BRIGHTLIGHT_REAR_SMALL:
-		case BRIGHTLIGHT_REAR_BIG:
-		case BRIGHTLIGHT_REAR_TALL:
-			r = 255; g = flicker; b = flicker;
-			break;
-
-		case BRIGHTLIGHT_SIREN:
-			r = aBrightLights[i].m_red;
-			g = aBrightLights[i].m_green;
-			b = aBrightLights[i].m_blue;
-			break;
-		}
-
-		a = FindBrightLightAlpha(i, aBrightLights);
-
-		switch(aBrightLights[i].m_type){
-		case BRIGHTLIGHT_TRAFFIC_GREEN:
-		case BRIGHTLIGHT_TRAFFIC_YELLOW:
-		case BRIGHTLIGHT_TRAFFIC_RED:
-			for(j = 0; j < 6; j++){
-				pos = TrafficLightsSide[j]*aBrightLights[i].m_side +
-					TrafficLightsUp[j]*aBrightLights[i].m_up +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddHexagonIndices();
-			break;
-
-		case BRIGHTLIGHT_FRONT_LONG:
-		case BRIGHTLIGHT_REAR_LONG:
-			for(j = 0; j < 8; j++){
-				pos = LongCarHeadLightsSide[j]*aBrightLights[i].m_side +
-					LongCarHeadLightsUp[j]*aBrightLights[i].m_up +
-					LongCarHeadLightsFront[j]*aBrightLights[i].m_front +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddCubeIndices();
-			break;
-
-		case BRIGHTLIGHT_FRONT_SMALL:
-		case BRIGHTLIGHT_REAR_SMALL:
-			for(j = 0; j < 8; j++){
-				pos = SmallCarHeadLightsSide[j]*aBrightLights[i].m_side +
-					SmallCarHeadLightsUp[j]*aBrightLights[i].m_up +
-					SmallCarHeadLightsFront[j]*aBrightLights[i].m_front +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddCubeIndices();
-			break;
-
-		case BRIGHTLIGHT_FRONT_BIG:
-		case BRIGHTLIGHT_REAR_BIG:
-			for (j = 0; j < 8; j++) {
-			pos = BigCarHeadLightsSide[j] * aBrightLights[i].m_side +
-				BigCarHeadLightsUp[j] * aBrightLights[i].m_up +
-				BigCarHeadLightsFront[j] * aBrightLights[i].m_front +
-				aBrightLights[i].m_pos;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], r, g, b, a);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
-		}
-		AddCubeIndices();
-		break;
-
-		case BRIGHTLIGHT_FRONT_TALL:
-		case BRIGHTLIGHT_REAR_TALL:
-			for(j = 0; j < 8; j++){
-				pos = TallCarHeadLightsSide[j]*aBrightLights[i].m_side +
-					TallCarHeadLightsUp[j]*aBrightLights[i].m_up +
-					TallCarHeadLightsFront[j]*aBrightLights[i].m_front +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddCubeIndices();
-			break;
-
-		case BRIGHTLIGHT_SIREN:
-			for(j = 0; j < 6; j++){
-				pos = SirenLightsSide[j] * TheCamera.GetRight() +
-					SirenLightsUp[j] * TheCamera.GetUp() +
-					aBrightLights[i].m_pos;
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
-			}
-			AddHexagonIndices();
-			break;
-
-		}
+		AddBrightLight(i, aBrightLights);
 	}
 
 	RenderOutGeometryBuffer();
