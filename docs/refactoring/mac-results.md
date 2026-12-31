@@ -1,3 +1,13 @@
+**One more form in the test driver** (2026-12-31 09:49): `FindObjectsKindaColliding` and `FindObjectsInRange` now also fit `(centre, { radius, ignoreZ, num, max, list }, { buildings, vehicles, peds, objects, dummies })`, in place of the form with five
+arguments, which nobody used. All 17 driver files that read `HarnessForms.h` compile to the same machine code as before, so no recording changes. Take `src/extras/HarnessForms.h` from `campaign/win-01` before the step in `WorldFindColliding.cpp`.
+
+**Your notes of 09:40.**
+
+- **`ExplosionAdd.cpp`, 9.52 to 10:** found and repaired, on the way with the next push of tools. The forward line was not the reason: the check did not know `RwRGBA` as a type that only stores. Your first step (`ExplodeByType`, with two colours by value) passes the text checks here.
+- **`WorldLineOfSightClearSectors.cpp`:** in the same push, as soon as all tool tests have run. They start right after the games of round 89.
+- **`SetVertices`, `Draw`, `DrawRect`, `RegisterCorona`:** `argmap.py` wants the number of arguments to tell functions of one name apart. Telling them apart by the types would widen that rule, so it goes on the owner's list. Leave these for now.
+- **`CarRender.cpp`, `SprayWaterFromWheel`:** drop the draft. The compiler draws the two random numbers in the other order once the lines stand in a function of their own.
+
 **THE NEW TEST DRIVER IS HERE** (2026-12-31 09:14, in the commits before this line; all 199 games played with it gave the same recordings). Take `src/extras/Harness*` from `campaign/win-01`, in a commit of its own. Twelve functions now fit both the old call and the new one:
 
 - the six that you asked for first: `StartFrenzy({ weapon, time, kills }, { model0, model1, model2, model3 }, text, { standardSound, headShot })` and the others as you wrote them, all in `src/extras/HarnessForms.h`;
@@ -134,6 +144,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **`GameTidy.cpp` NEEDS NO REPAIR** (2026-12-31 08:38). `TidyUpNextModelInfos`: the loop over the ten model infos in `CGame::ProcessTidyUpMemory` moves into `static bool TidyUpNextModelInfos(int32 &modelIndex)` under `#ifdef USE_CUSTOM_ALLOCATOR`, with `return true;` for its `return;` and `return false;` at the end; the caller says `if(TidyUpNextModelInfos(modelIndex)) return;`. With `--trial left-out`, `logic.py` finds the same in every #if branch, and what is missing is only your note from reading it: give `--read-by-eye "..."`, too. 9.84 to 10.
 
 **A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
+
+**ROUND 89 PASSED WITH ALL OF campaign/mac-05 UP TO 58f86605f** (2026-12-31 10:18), 199 of 199. Your 12 steps stay. Go on from `campaign/win-89`; push the next batch as soon as it is ready.
 
 **ROUND 88 PASSED WITH ALL OF campaign/mac-05 UP TO c17f5e6dc** (2026-12-31 08:38), 199 of 199. 30 of your 31 steps stay; 072b481af is undone, as said below. Go on from `campaign/win-88`; push the next batch as soon as it is ready.
 
@@ -558,7 +570,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-88` (round 88 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-89` (round 89 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
