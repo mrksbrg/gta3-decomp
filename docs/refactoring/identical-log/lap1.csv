@@ -2613,3 +2613,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,WatchPedInSight,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,WatchPedInSight,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,WatchHiddenPed,src/peds/PedThreats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,DetectJoystickDraw,src/core/MenuScreensCustom.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/MenuScreensCustom.cpp:345 is a preprocessor line or switched off in this build, so the comparison cannot see the change: int numButtons;. Other settings do not prove it either: DETECT_JOYSTICK_MENU does not stay as set with XINPUT off: another line changes it again"
