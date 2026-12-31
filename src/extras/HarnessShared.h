@@ -647,6 +647,8 @@ extern bool gOutlines;
 bool IsPlaceOutlined(void);
 extern bool gStrays;
 void UpdateStrays(void);
+extern bool gSongs;
+void UpdateSongs(void);
 void UpdateSights(void);
 void GenSightsFrame(CControllerState &pad, CMouseControllerState &mouse);
 void UpdatePursuit(void);

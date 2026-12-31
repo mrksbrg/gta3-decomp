@@ -582,6 +582,7 @@ static const struct { const bool *flag; void (*update)(void); } aUpdates[] = {
 	{ &gOpcodes, UpdateOpcodes },
 	{ &gCommands, UpdateCommands },
 	{ &gStrays, UpdateStrays },
+	{ &gSongs, UpdateSongs },
 	{ &gButtons, UpdateButtons },
 	{ &gVoices, UpdateVoices },
 	{ &gPlaces, UpdatePlaces },

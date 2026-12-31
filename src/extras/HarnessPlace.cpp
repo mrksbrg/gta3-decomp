@@ -311,6 +311,7 @@ static const FlagWord aFlagWords[] = {
 	{ "cams", &gCams, false },
 	{ "sights", &gSights, true },
 	{ "strays", &gStrays, true },
+	{ "songs", &gSongs, true },
 	{ "outlines", &gOutlines, false },
 	{ "brawl", &gBrawl, false },
 	{ "signs", &gSigns, false },
