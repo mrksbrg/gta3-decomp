@@ -88,6 +88,12 @@ EndArgument(RwChar *str, RwInt32 i)
 	}
 }
 
+static bool
+IsEndOfArgument(const RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
+{
+	return (cmdLine[i] <= ' ' && !inString) || i == len;
+}
+
 static void
 CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 {
@@ -104,7 +110,7 @@ CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 			inString = !inString;
 		}
 
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
+		if( IsEndOfArgument(cmdLine, i, len, inString) )
 		{
 			if( inArg ) 
 			{
@@ -136,7 +142,7 @@ StoreArguments(const RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
 			inString = !inString;
 		}
 
-		if( (cmdLine[i] <= ' ' && !inString) || i == len )
+		if( IsEndOfArgument(cmdLine, i, len, inString) )
 		{
 			if( inArg ) 
 			{
