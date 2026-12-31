@@ -52,16 +52,22 @@ struct Injury
 };
 
 static void
+InjureOnFloor(CPed *ped, Injury &injury)
+{
+	if (ped->IsPedHeadAbovePos(-0.3f)) {
+		injury.dieAnim = ANIM_STD_NUM;
+	} else {
+		FindAnimOfHitOnFloor(ped, injury.dieAnim);
+		injury.dieDelta = injury.dieDelta * 2.0f;
+		injury.dieSpeed = 0.5f;
+	}
+}
+
+static void
 InjureByMelee(CPed *ped, uint8 direction, Injury &injury)
 {
 	if (ped->m_nPedState == PED_FALL) {
-		if (ped->IsPedHeadAbovePos(-0.3f)) {
-			injury.dieAnim = ANIM_STD_NUM;
-		} else {
-			FindAnimOfHitOnFloor(ped, injury.dieAnim);
-			injury.dieDelta = injury.dieDelta * 2.0f;
-			injury.dieSpeed = 0.5f;
-		}
+		InjureOnFloor(ped, injury);
 	} else {
 		FindAnimOfHit(direction, injury.dieAnim);
 	}
