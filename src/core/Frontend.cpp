@@ -1209,6 +1209,20 @@ StopRightJustify(void)
 #endif
 
 static void
+FindNameOfControls(CMenuManager *menuManager, const RowsOfPage &page, wchar *&leftText, wchar *&rightText)
+{
+	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
+	case MENUACTION_CTRLMETHOD: {
+		FindNameOfControlMethod(menuManager, leftText);
+		break;
+	}
+	default:
+		FindStateOfSwitch(menuManager, page, rightText);
+		break;
+	}
+}
+
+static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
 	wchar unicodeTemp[64];
@@ -1234,10 +1248,6 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 	case MENUACTION_AUDIOHW:
 		FindNameOfAudioHardware(menuManager, unicodeTemp, rightText);
 		break;
-	case MENUACTION_CTRLMETHOD: {
-		FindNameOfControlMethod(menuManager, leftText);
-		break;
-	}
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	case MENUACTION_CFO_DYNAMIC:
 	case MENUACTION_CFO_SELECT:
@@ -1245,7 +1255,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 		break;
 #endif
 	default:
-		FindStateOfSwitch(menuManager, page, rightText);
+		FindNameOfControls(menuManager, page, leftText, rightText);
 		break;
 	}
 
