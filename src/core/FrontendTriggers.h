@@ -522,28 +522,29 @@ LeaveSpecialZone(void)
 void
 TriggerSaveZone_DeleteSaveGame(CMenuMultiChoiceTriggered *widget)
 {	
-	if ( widget )
+	if ( !widget )
+		return;
+
+	LeaveSpecialZone();
+	
+	if ( !MemCardAccessTriggerCaller.CanCall() )
 	{
-		LeaveSpecialZone();
-		
-		if ( !MemCardAccessTriggerCaller.CanCall() )
-			MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_DeleteSaveGame, widget);
-		else
-		{
-			// Overwriting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
-			DisplayMemoryCardAccessMsg(TheText.Get("FESZ_OW"), CRGBA(200, 50, 50, 192));
-			
-			TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
-			
-			if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS )
-			{
-				ShowDeleteError();
-			}
-			else
-			{
-				SaveToSlot();
-			}
-		}
+		MemCardAccessTriggerCaller.SetTrigger(TriggerSaveZone_DeleteSaveGame, widget);
+		return;
+	}
+
+	// Overwriting data. Please do not remove the Memory Card (PS2) in MEMORY CARD slot 1, reset or switch off the console.
+	DisplayMemoryCardAccessMsg(TheText.Get("FESZ_OW"), CRGBA(200, 50, 50, 192));
+	
+	TheMemoryCard.DeleteSlot(MemoryCardSlotSelected);
+	
+	if ( TheMemoryCard.GetError() != CMemoryCard::NO_ERR_SUCCESS )
+	{
+		ShowDeleteError();
+	}
+	else
+	{
+		SaveToSlot();
 	}
 }
 

@@ -866,3 +866,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,GetTextOfSpecialKey,src/core/ControllerTextKeyboard.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,E,GetTextOfSpecialKey,src/core/ControllerTextKeyboard.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,G,TriggerSaveZone_FormatCard,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:392 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
+2026-12-31,,G,TriggerSaveZone_DeleteSaveGame,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:525 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
