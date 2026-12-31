@@ -84,6 +84,13 @@ FindDoorOfGarage(CCamera *cam, int &whichDoor, CVector &garageDoorPos1, CVector 
 	}
 }
 
+static void
+LimitHeightInGarage(CCamera *cam, CVector &garageCamPos)
+{
+	if(cam->pToGarageWeAreIn && garageCamPos.z > cam->pToGarageWeAreIn->m_fX2)	// What?
+		garageCamPos.z = cam->pToGarageWeAreIn->m_fX2;
+}
+
 void
 FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 {
@@ -124,8 +131,7 @@ FixCameraInGarageOnFoot(CCamera *cam, bool stairs)
 	if(cam->PedZoomIndicator == CAM_ZOOM_TOPDOWN && !stairs){
 		garageCamPos = garageCenter;
 		garageCamPos.z += FindPlayerPed()->GetPosition().z + 2.1f;
-		if(cam->pToGarageWeAreIn && garageCamPos.z > cam->pToGarageWeAreIn->m_fX2)	// What?
-			garageCamPos.z = cam->pToGarageWeAreIn->m_fX2;
+		LimitHeightInGarage(cam, garageCamPos);
 	}else
 		garageCamPos.z = ground + 3.1f;
 	cam->SetCamPositionForFixedMode(garageCamPos, CVector(0.0f, 0.0f, 0.0f));
