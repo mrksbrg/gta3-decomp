@@ -489,6 +489,13 @@ AddSizeToCheckSum(uint32 &size)
 		CheckSum += sizebuff[i];
 }
 
+static void
+AddDataToCheckSum(uint8 *data, uint32 size)
+{
+	for ( int32 i = 0; i < align4bytes(size); i++ )
+		CheckSum += *data++;
+}
+
 int32
 CMemoryCard::DoClassSaveRoutine(int32 file, uint8 *data, uint32 size)
 {
@@ -504,8 +511,7 @@ CMemoryCard::DoClassSaveRoutine(int32 file, uint8 *data, uint32 size)
 	
 	AddSizeToCheckSum(size);
 	
-	for ( int32 i = 0; i < align4bytes(size); i++ )
-		CheckSum += *data++;
+	AddDataToCheckSum(data, size);
 	
 	if ( nError != NO_ERR_SUCCESS )
 	{
