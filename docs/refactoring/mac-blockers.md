@@ -3,15 +3,27 @@
 **31 December, night: the wider rules of 00:52 are used up.** Recipes Q, X and V with a member, Recipe A with an `#if` between arguments and the repaired tools gave the steps of tonight's push. What still waits:
 
 1. **`ExplosionAdd.cpp`** (9.22 to 9.52, for lane win): the draft packs the arguments of `CExplosion::AddExplosion` (Recipe A). One call has several random numbers in one expression, so `step.py` refuses it here.
-2. **`CollisionModels.cpp`** (5.97, 7.63 on paper in 14 steps): `copies` refuses the helpers for the vector unit, "changes its own `j`, and the `j` here can be read afterwards". Each loop
-   behind them sets `j` first, but the brackets of the halves of `#ifdef FIX_BUGS` hide that. Two others need a struct with a reference field, which stays forbidden.
-3. **`glfw.cpp`, the keyboard** (a file of its own, about half a point): `initkeymap` is `static` and there twice, once in each half of an `#if`, so the split's header may not declare it.
-4. **`glfw.cpp`, the video mode and the command line** (4.30 to 5.15 and 4.61, each a file of its own): `GcurSel`, `GcurSelVM`, `defaultFullscreenRes` and `CommandLineToArgv` have namesakes
-   in `win.cpp`, so they can't lose their `static`. No build compiles both files. If the check may know that, both splits are ready.
-5. **A helper for the `#else` or `#elif` half of an `#if`**: `samewords.py` and `wrapped.py` take a new helper only inside an `#if` of its own that repeats the condition word for word, and that can't be written for an
-   `#else`. `ControllerConfig.cpp` (`UpdateJoyButtonState`, 9.84 to 10) and `PadMouseUpdate.cpp` (`CPad::UpdateMouse`, 9.45 to 9.84) wait for that. If the check may read `#if !(...)` as the other half, both are ready.
+2. **`CollisionModels.cpp`**: the repair of 05:00 works, thank you: 5.97 to 6.68 in 12 steps. `CCollision::ProcessColModels` is still long. Two helpers need a struct with a reference field, which stays forbidden,
+   and the drafts that are left lower the file.
+3. **`glfw.cpp`, the keyboard** (a file of its own): `splits.py` still refuses it, since `initkeymap` stands in `vendor/librw/skeleton/glfw.cpp` too. That is an example program of librw which no build of the game
+   compiles. If the rule for files that no build compiles together also covers it, the split is ready. The rest is done: the window file went from 6.60 to 8.0 with the command line (9.68) and the video mode (9.28) as files of their own.
+4. **`ControllerConfig.cpp`** (`UpdateJoyButtonState`, 9.84 to 10): the helper stands in an `#elif` half, which the new form `#if !(X)` does not cover. `PadMouseUpdate.cpp` is done with it, 9.45 to 9.84.
+5. **`Glass.cpp`** (9.68): `WindowRespondsToCollision` is called from the driver in its old form, so it needs two forms there before Recipe A can pack its arguments.
 6. **For lane lap1, whose files they are** (drafts, tried on a copy, not made): `mainMemory.cpp` 9.55 to 10 (`PrintMemoryUsage`, one function for the 16 equal lines, Recipe M),
    `mainEvents.cpp` 9.15 to 9.23 (`Idle`).
+
+**The files lent on 31 December, 04:28** (texts, pickups, part of the renderer). All 45 are measured, 11 were below 10. `Pickup.cpp` went from 9.38 to 9.68. What stops the others:
+
+- **Signs and clocks, three files to 10 (0.96 together), a repair of `argmap.py`:** `FluffScrollBar.cpp`, `FluffClocks.cpp` and `FluffDigitalClockInit.cpp`, each `Init` with its look in one struct, in the form that
+  `HarnessHits.cpp` takes already. `Fluff.cpp` calls all three as `aScrollBars[0].Init(...)`, `aTowerClocks[0].Init(...)` and `aDigitalClocks[0].Init(...)`. `foreign()` finds the class only for a plain object with an
+  `extern` line in a header, not for an element of an array that the same file defines (`CTowerClock   aTowerClocks[2];`). So it counts the arguments of the wrong function: "gets 9 arguments, not 2".
+- **`PickupText.cpp`** (8.27 to 9.38 on paper with a table of 39 names, Recipe L): `strToPrint` may be unset in `CPickups::RenderPickUpText`, so the step needs a row in `checked-variables.csv`. What reading shows:
+  `WEAPONTYPE_TOTALWEAPONS` can't come, as `WeaponForModel` never returns it. A quantity above 39 can come only from a bonus pickup for which a script gives such a number (`PickupObject.cpp`); the code alone does not exclude that.
+- **`Renderer.cpp`** (9.53 to 9.84): the four sector limits in one struct that `FindSectorsOfArea` fills. Refused, as a struct may not be handed over by a reference that is not const.
+- **`Weather.cpp`** (9.23): what makes `CWeather::AddRain` long are loops with several random numbers in one expression. For lane win.
+- **`PickupEffects.cpp`** (9.38): the three alike functions differ in their calls of `CShadows`, which have to stay as they are.
+- **`Glass.cpp` and `MessageInsertNumber.cpp`** (9.68 each): called from the driver and from `Pager.cpp`, which is closed.
+- **`FluffMessages.cpp`** (9.38): no idea that keeps to the recipes.
 
 Two notes:
 
@@ -27,7 +39,7 @@ Two notes:
 | `campaign/mac-try-318` | Y, each `goto` of a `switch` written out, then Recipe L | `AudioLogicScriptObject.cpp` 7.36 to 9.84 | 2.48 |
 | `campaign/mac-try-319` | Z, Recipe L with code behind the `switch` | `AudioLogicFrontEnd.cpp` 8.55 to 9.51; `PolRadioSuspect.cpp` 8.36 to 9.68 | 2.28 |
 | `campaign/mac-try-320` | AA, a group of `case` labels becomes one question in front of the `switch` | `ControllerTextKeyboard`, `CarCtrlChooseModel`, `Script5AreaChecks`, `ScriptCoordinates`, `ExplosionUpdate` to 10; `CameraTrainNodes` to 9.84; `events` 8.97 to 9.38 | 2.46 |
-| `campaign/mac-try-321` | BB, Recipe L for a chain of `strncmp` | `PadCheats.cpp` 9.2 to 10 | 0.8 |
+| `campaign/mac-try-321` | BB, Recipe L for a chain of `strncmp`; the played game has this code, so a run has to type the cheats | `PadCheats.cpp` 9.2 to 10 | 0.8 |
 
 Tried without a gain: `AudioLogicPed.cpp` with Y and Z and one function per sound (7.65 to at most 7.05, the parts look alike), and both halves of `CollisionModels.cpp` in files of their own
 (5.97 to 6.33 and about 8.6, so the missing points only move).

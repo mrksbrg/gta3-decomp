@@ -380,3 +380,7 @@ src/skel/crossplatformFiles.cpp,src/skel/crossplatform.cpp,cc52d57bde
 src/skel/glfw/glfwSystem.cpp,src/skel/glfw/glfw.cpp,8ca5d50a7b
 src/skel/glfw/glfwGameStates.cpp,src/skel/glfw/glfw.cpp,4e5ae62c1f
 src/skel/glfw/glfwGameStates.h,src/skel/glfw/glfw.cpp,4e5ae62c1f
+src/skel/glfw/glfwCommandLine.cpp,src/skel/glfw/glfw.cpp,d2fed0082f
+src/skel/glfw/glfwCommandLine.h,src/skel/glfw/glfw.cpp,d2fed0082f
+src/skel/glfw/glfwVideoMode.cpp,src/skel/glfw/glfw.cpp,113b8837ef
+src/skel/glfw/glfwVideoMode.h,src/skel/glfw/glfw.cpp,113b8837ef

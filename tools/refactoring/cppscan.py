@@ -136,12 +136,26 @@ def inside(header, lines, raw, first, end):
     return [f._replace(name="%s::%s" % (name, f.name) if name else f.name, start=f.start + first, end=f.end + first) for f in found]
 
 
+def turned(condition):
+    """The X of `if !(X)`, if the brackets hold all of it, or \"\""""
+    m = re.match(r"if ! ?\((.+)\)$", condition)
+    depth = 0
+    for c in m.group(1) if m else "":
+        depth += (c == "(") - (c == ")")
+        if depth < 0:
+            return ""
+    return m.group(1).strip() if m and not depth else ""
+
+
 def plainly(condition):
     """One switch that is or is not defined, in one way of writing: the #else of `#ifdef X` is `#ifndef X`, and
-    `#if defined(X)` is `#ifdef X`. Any other condition as it is."""
+    `#if defined(X)` is `#ifdef X`. `#if !(X)`, with all of it in the brackets, is the #else of `#if X`. Any other condition as it is."""
     elses, rest = 0, condition
     while rest.startswith("else of "):
         elses, rest = elses + 1, rest[len("else of "):]
+    inner = turned(rest)
+    if inner:
+        return plainly("else of " * (1 - elses % 2) + "if " + inner)
     m = re.match(r"(ifdef|ifndef|if (?P<no>! ?)?defined)(?P<open> ?\( ?| )(?P<name>[A-Za-z_]\w*)(?P<close> ?\))?$", rest)
     if not m or (m.group(1) in ("ifdef", "ifndef") or "(" not in m.group("open")) != (m.group("close") is None) \
             or m.group(1) in ("ifdef", "ifndef") and "(" in m.group("open"):
@@ -153,7 +167,9 @@ def plainly(condition):
 def branch(conditions):
     """The same for a branch: the directives from its #if to the one that begins it, without the #."""
     one = plainly("else of " + conditions[0]) if conditions[1:] == ["else"] else plainly(conditions[0])
-    return one if len(conditions) == 1 or conditions[1:] == ["else"] and not one.startswith("else") else " / ".join(conditions)
+    if conditions[1:] in ([], ["else"]):
+        return one[len("else of "):] + " / else" if one.startswith("else of ") else one
+    return " / ".join(conditions)
 
 
 def tokens_by_condition(text):

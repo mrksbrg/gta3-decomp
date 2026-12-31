@@ -146,6 +146,76 @@ class Whole(unittest.TestCase):
         self.assertTrue(verdict("V", old, new))
 
 
+TOLD = """
+void
+Page(CMenu *m, bool walks)
+{
+	if(walks){
+		Say(m->x, "FET_FIR");
+		Say(m->y, "FET_JUM");
+		Say(m->z, "FET_RUN");
+	}else{
+		Say(m->x, "FET_HRN");
+		Say(m->y, "FET_BRK");
+		Say(m->z, "FET_GAS");
+	}
+}
+"""
+TNEW = """
+struct Texts
+{
+	const char *first;
+	const char *second;
+	const char *third;
+};
+
+static void
+SayTexts(CMenu *m, const Texts &texts)
+{
+	Say(m->x, texts.first);
+	Say(m->y, texts.second);
+	Say(m->z, texts.third);
+}
+
+void
+Page(CMenu *m, bool walks)
+{
+	if(walks){
+		SayTexts(m, { "FET_FIR", "FET_JUM", "FET_RUN" });
+	}else{
+		SayTexts(m, { "FET_HRN", "FET_BRK", "FET_GAS" });
+	}
+}
+"""
+
+
+class QuotedTexts(unittest.TestCase):
+    """Texts in quotes among the values that a call writes between braces"""
+    def test_right_ones(self):
+        self.assertEqual(verdict("V", TOLD, TNEW), [])
+        self.assertEqual(verdict("V", TOLD, TNEW.replace("const Texts &texts", "Texts texts")), [])
+        self.assertEqual(verdict("V", TOLD.replace("FET_BRK", "a, {b}"), TNEW.replace("FET_BRK", "a, {b}")), [])
+
+    def test_faults(self):
+        first, second = '{ "FET_FIR", "FET_JUM", "FET_RUN" }', '{ "FET_HRN", "FET_BRK", "FET_GAS" }'
+        for a, b in ((first, '{ "FET_JUM", "FET_FIR", "FET_RUN" }'), (first, first.replace("RUN", "RUM")), (first, '{ "FET_FIR", "FET_JUM" }'), (first, first.replace(" }", ', "FET_RUN" }')),
+                     (first, second), (second, first), (first, first.replace("FIR", "fir")), (first, first.replace('"FET_RUN"', '"FET_" "RUN"')), (first, first.replace('"FET_RUN"', 'L"FET_RUN"')),
+                     (first, first.replace('"FET_RUN"', "")), (first, first.replace('"FET_RUN"', "Next()")), (first, first.replace('"FET_RUN"', "nil")),
+                     ("\tconst char *second;", "\tchar *second;"), ("\tconst char *second;", "\tconst wchar *second;"), ("\tconst char *second;", "\tbool second;"),
+                     ("\tconst char *second;", "\tconst char second[8];"), ("\tconst char *second;\n\tconst char *third;", "\tconst char *third;\n\tconst char *second;"),
+                     ("texts.second);", "texts.third);"), ("\tSay(m->x, texts.first);\n", ""), ("\tSay(m->y, texts.second);", "\tif(texts.second != texts.first) Say(m->y, texts.second);"),
+                     ("\tSay(m->y, texts.second);", "\tSay(m->y, (char*)texts.second);"), ("\tSay(m->y, texts.second);", "\tSay(m->y, texts.second+1);")):
+            with self.subTest(b):
+                self.assertEqual(TNEW.count(a), 1, a)
+                self.assertTrue(verdict("V", TOLD, TNEW.replace(a, b)))
+
+    def test_compared_or_cast_in_both(self):
+        """Where the old code compares the address, too, the texts of two calls may have one address or two."""
+        for line in ("\tif(%s == m->last) Stop();\n", "\tm->last = (char*)%s;\n"):
+            old = TOLD.replace('\tSay(m->y, "FET_JUM");', '\tSay(m->y, "FET_JUM");\n\t' + line % '"FET_JUM"').replace('\tSay(m->y, "FET_BRK");', '\tSay(m->y, "FET_BRK");\n\t' + line % '"FET_BRK"')
+            self.assertTrue(verdict("V", old, TNEW.replace("\tSay(m->y, texts.second);\n", "\tSay(m->y, texts.second);\n" + line % "texts.second")), line)
+
+
 EOLD = """
 void
 Look(CPed *p)
@@ -241,6 +311,37 @@ class Empty(unittest.TestCase):
                 self.assertFalse(taken.sets_nothing("CVector", VECTOR.replace(x, y)))
                 with mock.patch.object(taken.splits, "text_of", lambda f, tip=None: VECTOR.replace(x, y)):
                     self.assertTrue(verdict("R", EOLD, ENEW))
+
+
+class Behind(unittest.TestCase):
+    """The struct is made right behind an #if, an #else or an #endif"""
+    MADE = "\tClosest closest = { CVector(), false, 999 };\n"
+    HEAD = "\tCVector near;\n\tbool found = false;\n\tint least = 999;\n"
+
+    def both(self, a, b):
+        self.assertEqual((ENEW.count(self.MADE), EOLD.count(self.HEAD)), (1, 1))
+        return verdict("R", EOLD.replace(self.HEAD, a + self.HEAD + b), ENEW.replace(self.MADE, a + self.MADE + b))
+
+    def test_right_ones(self):
+        for a, b in (("#ifndef NEW_WAY\n\tp->Old();\n#else\n\tp->New();\n#endif\n", ""), ("#ifdef NEW_WAY\n\tp->Old();\n#endif\n", ""), ("#ifdef NEW_WAY\n#endif\n", "")):
+            with self.subTest(a):
+                self.assertEqual(self.both(a, b), [])
+
+    def test_the_rest_of_the_function_in_an_else(self):
+        first = lambda t, line: t.replace(line, "#ifndef NEW_WAY\n\tp->Old();\n#else\n" + line)[:-2] + "#endif\n}\n"  # noqa: E731
+        old, new = first(EOLD, self.HEAD), first(ENEW, self.MADE)
+        self.assertEqual(verdict("R", old, new), [])
+        for a, b in (("false, 999 }", "true, 999 }"), ("\t\tclosest.found = true;\n", ""), ("\tp->Old();\n", "")):
+            self.assertEqual(new.count(a), 1, a)
+            self.assertTrue(verdict("R", old, new.replace(a, b)), a)
+
+    def test_the_signs(self):
+        for text, signs in (("a;\n#ifndef X\nfoo(\n#else\n", ";"), ("a =\n#ifndef X\nfoo;\n#else\n", "="), ("a;\n#if X\nb;\n#else\nc\n#endif\n", ";c"), ("a,\n#if X\nb;\n#endif\n", ";,"),
+                            ("a,\n#if X\nb;\n#else\nc;\n#endif\n\t", ";"), ("a;\n#if X\n#if Y\nq\n#endif\n#else\nc;\n#endif\n", ";q"), ("a(\n#if A\nb;\n#elif B\n", "("), ("{\n#if A\nb,\n#endif\n", "{,"),
+                            ("a;\n\n#define X 1\n\n", ";"), ("a =\n#include \"x.h\"\n", "="), ("a =\n#if A\n#endif\n", "=")):
+            with self.subTest(text):
+                self.assertEqual(taken.signs_before(text.split("\n")), set(signs))
+        self.assertRaises(taken.Left, taken.signs_before, ["a;", "#else", ""])
 
 
 class Kind(unittest.TestCase):

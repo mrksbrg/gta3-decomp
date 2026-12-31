@@ -103,7 +103,17 @@ class Arguments(unittest.TestCase):
         self.assertNotIn("Quad(1.0f", NEW)
         bad, read = self.go(NEW)
         self.assertEqual([], bad)
-        self.assertEqual(["Quad: x, y, w, h are all float, are they in their places at every call?"], read)
+        self.assertEqual([], read)  # the body reads all four, so it says which field each of them is
+
+    def test_two_of_one_type(self):
+        """Each of the three places where two values can change places, by itself, is seen"""
+        old = "void\nSeek(Path *near, Path *other)\n{\n\tUse(near);\n\tKeep(other);\n}\nvoid\nGo(void)\n{\n\tSeek(gA, gB);\n}\n"
+        new = "struct Two {\n\tPath *near;\n\tPath *other;\n};\nvoid\nSeek(const Two &two)\n{\n\tUse(two.near);\n\tKeep(two.other);\n}\nvoid\nGo(void)\n{\n\tSeek({ gA, gB });\n}\n"
+        self.assertEqual(([], []), self.go(new, old=old))
+        for a, b in (("{ gA, gB }", "{ gB, gA }"), ("\tPath *near;\n\tPath *other;\n", "\tPath *other;\n\tPath *near;\n"), ("Use(two.near);\n\tKeep(two.other)", "Use(two.other);\n\tKeep(two.near)"), ("{ gA, gB }", "{ gA, gA }")):
+            self.refused(new.replace(a, b), old=old)
+        bad, read = self.go(new.replace("\tKeep(two.other);\n", ""), old=old.replace("\tKeep(other);\n", ""))  # only its name says which field it is
+        self.assertEqual(([], ["Seek: near, other are all Path *, are they in their places at every call?"]), (bad, read))
 
     def test_arguments_that_changed_places(self):
         for was, now in (("{ 1.0f, 2.0f, m_w, m_h }", "{ 2.0f, 1.0f, m_w, m_h }"), ("m_w, m_h }", "m_h, m_w }"),
@@ -215,7 +225,7 @@ class Arguments(unittest.TestCase):
     def test_several_files(self):
         bad, read = self.go(MEMBER_NEW, MEMBER_OLD)
         self.assertEqual([], bad)
-        self.assertEqual(2, len(read))  # x and y, a and b
+        self.assertEqual([], read)
         self.refused(dict(MEMBER_NEW, **{"src/b.cpp": MEMBER_NEW["src/b.cpp"].replace("g_x, g_y", "g_y, g_x")}), old=MEMBER_OLD)
         self.refused(dict(MEMBER_NEW, **{"src/a.h": MEMBER_OLD["src/a.h"]}), old=MEMBER_OLD)
         left = {"src/c.cpp": "void\nG(void)\n{\n#ifdef PS2\n\tCLine::Draw(1, 2, 3, 4);\n#endif\n}\n"}
@@ -364,6 +374,30 @@ class Arguments(unittest.TestCase):
             self.assertEqual([said], stays(new.replace("&mi", arg), old.replace("&mi", arg)), arg)
         self.assertEqual([said], stays(new.replace("Go(mi)", "Go(mi + 1)"), old))
 
+    SEEK = "inline void\nSeek(CPed *ped, CNode *node, float near, float far, CNode *one, int runs = 3)\n{\n\tif(--runs > 0)\n\t\tSeek(ped, node->next, near, far, one, runs);\n\tUse(ped, near, far, one);\n}\n\n" \
+           "void\nCPed::Find(void)\n{\n\tSeek(this, m_a, 1.0f, 2.0f, m_b);\n\tSeek(this, m_a, 1.0f, 2.0f, m_b, 5);\n}\n"
+    SOUGHT = "struct Range\n{\n\tfloat near;\n\tfloat far;\n};\n\n" + SEEK.replace("float near, float far", "const Range &range").replace("near, far, one, runs", "{ range.near, range.far }, one, runs") \
+        .replace("Use(ped, near, far", "Use(ped, range.near, range.far").replace("1.0f, 2.0f", "{ 1.0f, 2.0f }")
+
+    def test_a_default_value_in_the_head_of_a_function(self):
+        """`int runs = 3` of a function that only its file knows, as in PedAI.cpp"""
+        self.assertEqual([], self.go(self.SOUGHT, self.SEEK)[0])
+        for v in ("-1", "0x10", "nil", "true"):
+            self.assertEqual([], self.go(self.SOUGHT.replace("runs = 3", "runs = " + v), self.SEEK.replace("runs = 3", "runs = " + v))[0], v)
+        full = self.SOUGHT.replace("2.0f }, m_b);", "2.0f }, m_b, 3);")  # says what the old call left out: the same values, so that is no fault
+        self.assertEqual([], self.go(full, self.SEEK)[0])
+
+    def test_faults_with_a_default_value_in_the_head(self):
+        for a, b in (("runs = 3", "runs = 4"), ("runs = 3", "runs"), ("runs = 3", "runs = Count()"), ("m_b, 5)", "m_b)"), ("m_b, 5)", "m_b, 3)"), ("2.0f }, m_b);", "2.0f }, m_b, 4);"), ("}, one, runs)", "}, one)"),
+                     ("{ 1.0f, 2.0f }, m_b);", "{ 2.0f, 1.0f }, m_b);"), ("{ range.near, range.far }", "{ range.far, range.near }"), ("const Range &range, CNode *one", "const Range &range, CNode *one = nil"),
+                     ("CNode *one, int runs = 3", "int runs, CNode *one = nil"), ("2.0f }, m_b);", "2.0f });"), ("m_b, 5);", "m_b, 5, 6);"), ("int runs = 3", "bool runs = 3"), ("int runs = 3", "int turns = 3"),
+                     ("void\nCPed::Find(void)\n{\n", "void\nCPed::Find(void)\n{\n\tm_f = Seek;\n"), ("void\nCPed::Find(void)", "#define GO Seek(1)\nvoid\nCPed::Find(void)")):
+            self.assertIn(a, self.SOUGHT)
+            self.refused(self.SOUGHT.replace(a, b, 1), old=self.SEEK)
+        self.refused(self.SOUGHT, old=self.SEEK, others={"src/c.cpp": "void\nF(void)\n{\n\tSeek(a, b, 1, 2, c);\n}\n"})  # another file knows it
+        twice = "void Seek(CPed *ped);\n"
+        self.refused(twice + self.SOUGHT, old=twice + self.SEEK)
+
     def test_a_default_value_in_a_header(self):
         head = lambda t: {**t, "src/a.h": t["src/a.h"].replace("uint8 b)", "uint8 b = 3)")}  # noqa: E731
         old, new = head(MEMBER_OLD), head(MEMBER_NEW)
@@ -377,7 +411,7 @@ class Arguments(unittest.TestCase):
         self.assertIn("Ask(list.first, area)", TWICE_NEW["src/s.cpp"])
         bad, read = self.go(TWICE_NEW, TWICE_OLD)
         self.assertEqual([], bad)
-        self.assertEqual(["CStream::Do: x, y, far are all float, are they in their places at every call?"], read)
+        self.assertEqual([], read)
         fields = {**TWICE_NEW, "src/s.cpp": TWICE_NEW["src/s.cpp"].replace("Ask(list.first, area)", "Ask(list.first, { area.x, area.y, area.far })")}
         self.assertEqual([], self.go(fields, TWICE_OLD)[0])
 
@@ -410,7 +444,7 @@ class Arguments(unittest.TestCase):
         self.refused(OLD, "no function")
         self.refused(NEW + "void (*p)(void) = Quad;\n", "without a call", old=OLD + "void (*p)(void) = Quad;\n")
         self.refused(NEW + "#define Q Quad(1)\n", "macro", old=OLD + "#define Q Quad(1)\n")
-        self.refused(NEW.replace("bool on)", "bool on = true)"), "", old=OLD.replace("bool on)", "bool on = true)"))
+        self.refused(NEW.replace("bool on)", "bool on = Is())"), "", old=OLD.replace("bool on)", "bool on = Is())"))  # with a plain value it can: the next tests
 
 
 class Addresses(unittest.TestCase):

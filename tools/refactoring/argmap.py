@@ -19,7 +19,8 @@ where none gets there. So this file asks the text, in every changed file, also b
   * no call is left that is written the old way, in no file of src/
   * the arguments that call something stand in the order they had, and no two of them set or read the same (callorder.py)
 
-What it can't follow is refused. Parameters of one type beside each other are listed: a person reads those once more.
+What it can't follow is refused. Parameters of one type beside each other are listed if the body never reads one of them:
+a person reads those once more.
 """
 
 import collections
@@ -295,6 +296,74 @@ def one_name_each(old, new, others):
             return "".join(out) + text[last:]
         old, new, others = [{f: renamed(t.replace("\r\n", "\n")) for f, t in x.items()} for x in (old, new, others)]
     return old, new, others
+
+
+PLAIN_DEFAULT = re.compile(r"-?(?:\d[\w.]*|nil|NULL|true|false)$")
+
+
+def own_defaults(text, short):
+    """(where the brackets of the head open, [(words of the type and name, default)], start and end of each ` = default`) of the function that a text
+    defines once, outside a class, with default values that are plain numbers. None if it has no default value."""
+    seen = cppscan.blank(text)
+    found = [m for m in re.finditer(r"(?m)^(?:[\w*&]+[ \t]+)*[*&]*%s\s*\(" % re.escape(short), seen) if re.match(r"[^;{}]*\)\s*\{", seen[m.end():])]
+    if len(found) != 1:
+        return None
+    first = found[0].end()
+    last = packed.fields.closing(seen, first - 1)
+    out, cuts = [], []
+    for a, b in packed.fields.arguments(seen, first, last):
+        m = re.search(r"\s*=\s*(.*?)\s*$", seen[a:b], re.S)
+        if m and not PLAIN_DEFAULT.match(m.group(1)):
+            return None
+        cuts += [(a + m.start(), b)] if m else []
+        out.append((seen[a:a + m.start() if m else b].split(), m.group(1) if m else ""))
+    return (first, out, cuts) if cuts else None
+
+
+def without_defaults(old, new, others):
+    """Both texts with the default values of a function's own head written into the calls that leave them out. Only a function outside a
+    class that one file defines and no other names, and only if the same last parameters have the same default values before and after."""
+    old, new = dict(old), dict(new)
+    for f in new:
+        a, b = heads(old[f]), heads(new[f])
+        for name in [n for n in b if n in a and "::" not in n and b[n] and a[n] and (a[n] != b[n] or "?" in (a[n][0], b[n][0]))]:
+            both = [own_defaults(t[f].replace("\r\n", "\n"), name) for t in (old, new)]
+            word = re.compile(r"\b%s\b" % re.escape(name))
+            if not all(both) or any(word.search(t) for t in others.values()) or any(word.search(t) for x in (old, new) for g, t in x.items() if g != f):
+                continue
+            tails = []
+            for _, own, _ in both:
+                n = next((i for i, (_, v) in enumerate(own) if v), len(own))
+                if not all(v for _, v in own[n:]):
+                    raise Refused("%s has a parameter without a default value behind one that has it" % name)
+                tails.append(own[n:])
+            if tails[0] != tails[1]:
+                raise Refused("the default values of %s are not the same as before" % name)
+            for t, (first, own, cuts) in zip((old, new), both):
+                t[f] = calls_in_full(t[f].replace("\r\n", "\n"), word, first, own, cuts)
+    return old, new
+
+
+def calls_in_full(text, word, first, own, cuts):
+    """The text with every argument at each call, and without the default values in the head"""
+    seen, changes = cppscan.blank(text), [(a, b, "") for a, b in cuts]
+    least = len([1 for _, v in own if not v])
+    for m in word.finditer(seen):
+        at = re.compile(r"\s*\(").match(seen, m.end())
+        if not at:
+            raise Refused("%s is used without a call" % m.group(0))
+        if at.end() == first:
+            continue
+        last = packed.fields.closing(seen, at.end() - 1)
+        n = len(packed.fields.arguments(seen, at.end(), last))
+        if "#" in seen[at.end():last] or not least <= n <= len(own):
+            raise Refused("a call of %s, which has default values, cannot be read" % m.group(0))
+        changes.append((last, last, "".join(", " + v for _, v in own[n:])))
+    if len({a for a, _, _ in changes}) != len(changes):
+        raise Refused("two calls end at one place")
+    for a, b, new in sorted(changes, reverse=True):
+        text = text[:a] + new + text[b:]
+    return text
 
 
 def without_moved(was, now, names):
@@ -749,14 +818,16 @@ def left_behind(functions, others, effects):
     return sorted(set(bad)), sorted(set(read))
 
 
-def beside(c):
-    """The parameters of one type that stand beside each other"""
+def beside(c, texts):
+    """The parameters of one type that stand beside each other, if the old function never reads one of them: then only its name says which
+    field it is. For all others the body says it, and every call was put back to its old words with that."""
+    body = "\n".join(cppscan.blank(g.text, True)[cppscan.blank(g.text, True).index("{"):] for t in texts.values() for g in splits.functions(t) if g.name == c.name and "{" in cppscan.blank(g.text, True))
     out, run = [], [c.old[0]]
     for p in c.old[1:] + [("", "")]:
         if p[0] == run[-1][0]:
             run.append(p)
             continue
-        if len(run) > 1:
+        if len(run) > 1 and not all(re.search(r"(?<!\.)(?<!->)\b%s\b" % n, body) for _, n in run):
             out.append("%s: %s are all %s, are they in their places at every call?" % (c.name, ", ".join(n for _, n in run), run[0][0]))
         run = [p]
     return out
@@ -918,6 +989,7 @@ def compare(old, new, others, effects):
 def compare_one(old, new, others, effects):
     """compare() of the texts as they stand"""
     try:
+        old, new = without_defaults(old, new, others)
         old, new, others = one_name_each(old, new, others)
         everything, known, bare = "\n".join(old.values()), dict(KNOWN), {}
         for f in new:
@@ -974,7 +1046,7 @@ def compare_one(old, new, others, effects):
     except Refused as e:
         return [str(e)], []
     bad, read = left_behind(functions, others, effects)
-    return bad, read + [x for c in functions for x in beside(c)]
+    return bad, read + [x for c in functions for x in beside(c, was)]
 
 
 def check(files, base="HEAD", tip=None):

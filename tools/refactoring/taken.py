@@ -27,6 +27,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import fields  # noqa: E402
 import packed  # noqa: E402
@@ -62,7 +63,7 @@ def seen_as(text):
         for m in pattern.finditer(seen):
             at = m.end(head)
             seen = seen[:at] + " " + seen[at + 1:]
-    return seen
+    return copies.one_end(seen)  # a call that ends in both halves; one that takes the struct has too many arguments then, and is refused
 
 
 def whole(a, b):
@@ -109,11 +110,45 @@ def takers(name, seen, where):
     return out
 
 
+DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
+
+
+def signs_before(lines, i=None):
+    """The last signs of the code that may stand in front of the end of these lines, one for every way to choose the #if lines"""
+    i = len(lines) if i is None else i
+    while i and not lines[i - 1].strip():
+        i -= 1
+    if not i:
+        return {""}
+    m = DIRECTIVE.match(lines[i - 1])
+    if not m:
+        return {re.sub(r"\bconst\s*$", "", lines[i - 1]).rstrip()[-1:] or next(iter(signs_before(lines, i - 1)))}
+    kind = m.group(1)
+    if kind in ("if", "ifdef", "ifndef") or kind not in ("elif", "else", "endif"):
+        return signs_before(lines, i - 1)
+    ends, depth, k, whole = set(), 0, i - 1, kind != "endif"  # in the branch behind an #else no other branch of its #if is there
+    if kind == "endif":
+        ends |= signs_before(lines, i - 1)
+    while k:
+        k -= 1
+        m = DIRECTIVE.match(lines[k])
+        word = m.group(1) if m else ""
+        if word == "endif":
+            depth += 1
+        elif word in ("if", "ifdef", "ifndef"):
+            if not depth:
+                return ends if kind == "endif" and whole else ends | signs_before(lines, k)
+            depth -= 1
+        elif word in ("else", "elif") and not depth and kind == "endif":
+            whole = whole or word == "else"
+            ends |= signs_before(lines, k)
+    raise Left("an #%s without its #if" % kind)
+
+
 def made(name, own, seen, text, at):
     """(end, variable, its values as text) of the declaration with braces that starts with the struct's name at `at`"""
     m = re.compile(r"%s\s+(%s)\s*=\s*\{" % (name, NAME)).match(seen, at)
-    before = re.sub(r"\bconst\s*$", "", seen[:at]).rstrip()[-1:]
-    if not m or before not in ("{", "}", ";"):
+    if not m or not signs_before(re.sub(r"\bconst\s*$", "", seen[:at]).split("\n")) <= {"{", "}", ";"}:
         raise Left("a %s is made in another way than `%s x = { ... };`" % (name, name))
     end = fields.closing(seen, m.end() - 1)
     stop = re.compile(r"\s*;").match(seen, end + 1)
@@ -169,6 +204,7 @@ def one(name, own, texts):
             if short in known:
                 raise Left("%s is there twice" % short)
             known[short] = t
+    bodies = {short: [seen[f][b:e] for f in texts for g, _, b, e in where[f] if g.name.split("::")[-1] == short] for short in known}
     out = {}
     for f, text in texts.items():
         code, changes, fine = seen[f], [], set()  # fine: the places of the struct's name that are read
@@ -212,9 +248,12 @@ def one(name, own, texts):
                         if how == "in" and re.fullmatch(r"\{.*\}", var, re.S):
                             values = fields.arguments(code, x + code[x:y].index("{") + 1, x + code[x:y].rindex("}"))
                             full = [text[u:v].strip() for u, v in values]
-                            if len(full) != len(own) or not all(q and packed.only_value(code[u:v]) and fits(kind, q, code)
-                                                                for q, (u, v), (kind, _) in zip(full, values, own)):
+                            quoted = [packed.plain_text(q, kind) for q, (kind, _) in zip(full, own)]
+                            if len(full) != len(own) or not all(said or q and packed.only_value(code[u:v]) and fits(kind, q, code)
+                                                                for said, q, (u, v), (kind, _) in zip(quoted, full, values, own)):
                                 raise Left("%s does not get a plain value of the right type for each field of %s" % (t.short, name))
+                            if any(said and packed.handled_oddly(body, n) for said, (_, n) in zip(quoted, own) for body in bodies[t.short]):
+                                raise Left("%s compares or casts a text of %s" % (t.short, name))
                             changes.append((x + code[x:y].index("{"), x + code[x:y].rindex("}") + 1, ", ".join(full)))
                             continue
                         raise Left("%s gets `%s` for a %s" % (t.short, var, name))

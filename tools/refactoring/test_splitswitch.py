@@ -283,5 +283,43 @@ ActFirst(CMenu *menu, int option, bool &back, int &last, int count)
         self.wrong(ACT.replace("			last = 3;\n", "			goto out;\n"), "goto", OLD.replace("			last = 3;\n", "			goto out;\n"))
 
 
+KEPT = ACT.replace("int &late, int &last, int count)\n{\n", "int &late, int count)\n{\n\tstatic int last = 0;\n").replace("late, last, count", "late, count").replace("\tint late;\n\tstatic int last = 0;\n", "\tint late;\n")
+
+
+class Statics(unittest.TestCase):
+    """A static variable goes along with the cases that use it"""
+    def setUp(self):
+        self.was, splitswitch.STATICS = splitswitch.STATICS, True
+
+    def tearDown(self):
+        splitswitch.STATICS = self.was
+
+    def test_off(self):
+        self.assertFalse(self.was)
+        splitswitch.STATICS = False
+        self.assertNotEqual(said(KEPT), "")
+        self.assertEqual(said(ACT), "")
+
+    def test_it_may_go(self):
+        self.assertEqual(said(KEPT), "")
+        self.assertEqual(said(ACT), "")
+        self.assertEqual(said(KEPT.replace("static int other;", "static int last;"), OLD.replace("static int other;", "static int last;")), "")  # each function has its own
+        self.assertEqual(said(KEPT.replace("last = 0;", "last = NONE;"), OLD.replace("last = 0;", "last = NONE;")), "")
+
+    def test_planted_faults(self):
+        line = "\tstatic int last = 0;\n"
+        for a, b in ((line, "\tint last = 0;\n"), (line, "\tstatic int last = 1;\n"), (line, "\tstatic short last = 0;\n"), (line, ""), (line, "#ifdef EXTRA\n" + line + "#endif\n"), (line, "\tint x = 0;\n" + line), (line, line + "\tint last2 = 0;\n"),
+                     ("\t\t\tlast = 3;\n", ""), ("\t\t\tlast = 3;\n", "\t\t\tlast = 2;\n"), ("\tShow();\n", "\tShow();\n\tlast = 0;\n"), ("static int other;", "static int last;"),
+                     ("\tShow();\n", "\tShow();\n\tActMore(this, option, late, count);\n")):
+            self.assertEqual(KEPT.count(a), 1, a)
+            self.assertNotEqual(said(KEPT.replace(a, b)), "", b)
+
+    def test_old_code_that_is_refused(self):
+        line = "\tstatic int last = 0;\n"
+        for a, b in ((line, "\tstatic int last = Ask();\n"), (line, "\tstatic int last = count;\n"), (line, "\tstatic CThing last = 0;\n"), (line, "#ifdef EXTRA\n" + line + "#endif\n"), ("\tShow();\n", "\tShow();\n\tif (last)\n\t\tShow();\n")):
+            new = KEPT.replace(line, b) if a == line else KEPT.replace(a, b)
+            self.assertNotEqual(said(new, OLD.replace(a, b)), "", b)
+
+
 if __name__ == "__main__":
     unittest.main()
