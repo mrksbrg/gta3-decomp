@@ -478,6 +478,46 @@ AddDropsFromTop(const RainOnScreen &rain)
 	}
 }
 
+// Drops that start at the sides
+static void
+AddDropsFromSides(const RainOnScreen &rain)
+{
+	CVector ypos(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < rain.numDrops; i++) {
+		CVector dir;
+		float swayXSide = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		float speedXSide = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		dir.x = (swayXSide + rain.baseX) * speedXSide;
+		float speedYSide = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		float swayYSide = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		dir.y = (swayYSide + rain.baseY) * speedYSide;
+		dir.z = 0;
+		float sizeSide = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		int32 turnSide = CGeneral::GetRandomNumberInRange(-10, 10);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos, dir, nil, sizeSide,
+			*rain.colour, 0, rain.angle + turnSide, rain.frame);
+		ypos.y += rain.width / rain.numDrops;
+		ypos.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
+	}
+	CVector ypos2(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < rain.numDrops; i++) {
+		CVector dir;
+		float speedXSide2 = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		float swayXSide2 = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		dir.x = (swayXSide2 + rain.baseX) * speedXSide2;
+		float speedYSide2 = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		float swayYSide2 = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		dir.y = (swayYSide2 + rain.baseY) * speedYSide2;
+		dir.z = 0;
+		int32 turnSide2 = CGeneral::GetRandomNumberInRange(-10, 10);
+		float sizeSide2 = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos2, dir, nil, sizeSide2,
+			*rain.colour, 0, rain.angle + turnSide2, rain.frame);
+		ypos2.y += rain.width / rain.numDrops;
+		ypos2.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
+	}
+}
+
 void CWeather::AddRain()
 {
 	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
@@ -501,40 +541,7 @@ void CWeather::AddRain()
 	float base_x = 0.0f * cos_angle - 1.0f * sin_angle;
 	float base_y = 1.0f * cos_angle + 0.0f * sin_angle;
 	AddDropsFromTop({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
-	CVector ypos(0.0f, 0.0f, 0.0f);
-	for (int i = 0; i < num_drops; i++) {
-		CVector dir;
-		float swayXSide = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
-		float speedXSide = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.x = (swayXSide + base_x) * speedXSide;
-		float speedYSide = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		float swayYSide = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
-		dir.y = (swayYSide + base_y) * speedYSide;
-		dir.z = 0;
-		float sizeSide = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
-		int32 turnSide = CGeneral::GetRandomNumberInRange(-10, 10);
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos, dir, nil, sizeSide,
-			colour, 0, rain_angle + turnSide, cur_frame);
-		ypos.y += screen_width / num_drops;
-		ypos.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
-	}
-	CVector ypos2(0.0f, 0.0f, 0.0f);
-	for (int i = 0; i < num_drops; i++) {
-		CVector dir;
-		float speedXSide2 = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		float swayXSide2 = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
-		dir.x = (swayXSide2 + base_x) * speedXSide2;
-		float speedYSide2 = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		float swayYSide2 = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
-		dir.y = (swayYSide2 + base_y) * speedYSide2;
-		dir.z = 0;
-		int32 turnSide2 = CGeneral::GetRandomNumberInRange(-10, 10);
-		float sizeSide2 = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos2, dir, nil, sizeSide2,
-			colour, 0, rain_angle + turnSide2, cur_frame);
-		ypos2.y += screen_width / num_drops;
-		ypos2.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
-	}
+	AddDropsFromSides({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
 	for (int i = 0; i < num_drops; i++) {
 		CVector pos;
 		pos.x = CGeneral::GetRandomNumberInRange(DROPLETS_LEFT_OFFSET, screen_width - DROPLETS_RIGHT_OFFSET);
