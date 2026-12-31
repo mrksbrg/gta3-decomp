@@ -146,6 +146,20 @@ ResumeMovie(const LONG &state, const HWND &window)
 }
 
 static void
+PauseMovie(const LONG &state)
+{
+	if ( state == State_Running && pMC != nil )
+	{
+		HRESULT hr = pMC->Pause();
+
+		if (hr == S_FALSE)
+			OutputDebugString("Failed to pause the MPEG");
+		else
+			WaitForState(State_Paused);
+	}
+}
+
+static void
 PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
 {
 	LONG state;
@@ -153,15 +167,7 @@ PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
 	
 	if ( !(BOOL)wParam ) // losing activation
 	{
-		if ( state == State_Running && pMC != nil )
-		{
-			HRESULT hr = pMC->Pause();
-
-			if (hr == S_FALSE)
-				OutputDebugString("Failed to pause the MPEG");
-			else
-				WaitForState(State_Paused);
-		}
+		PauseMovie(state);
 	}
 	else
 	{
