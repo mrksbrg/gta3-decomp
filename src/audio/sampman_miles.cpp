@@ -868,6 +868,17 @@ PreferMusicOnDisk(char *cdRootPath, char *filepath)
 }
 #endif
 
+static void
+ResetStreamsAndSamples(void)
+{
+	TRACE("stream");
+	{
+		ResetStreams();
+	}
+	
+	AllocateSamples2D();
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -969,12 +980,7 @@ cSampleManager::Initialise(void)
 	}
 #endif
 
-	TRACE("stream");
-	{
-		ResetStreams();
-	}
-	
-	AllocateSamples2D();
+	ResetStreamsAndSamples();
 	
 	TRACE("providerset");
 	{
