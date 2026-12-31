@@ -373,9 +373,10 @@ PickPadInUse(bool userHovering)
 }
 #endif
 
-wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
-
 #if defined RW_GL3 && !defined LIBRW_SDL2
+static void
+PickJoystickInUse(bool userHovering)
+{
 	int numButtons;
 	int found = -1;
 	const char *joyname;
@@ -405,6 +406,13 @@ wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
 			cachedButtonNum = numButtons;
 		}
 	}
+}
+#endif
+
+wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
+
+#if defined RW_GL3 && !defined LIBRW_SDL2
+	PickJoystickInUse(userHovering);
 	if (PSGLOBAL(joy1id) == -1)
 #elif defined XINPUT
 	PickPadInUse(userHovering);
