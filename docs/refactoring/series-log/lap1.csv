@@ -415,3 +415,4 @@ lap1-409,src/peds/PedInterests.cpp,smell Overall Code Complexity,2026-12-31 13:0
 lap1-410,src/peds/PedWalkAround.cpp,function FindWayAroundObject,2026-12-31 13:09,bf0eb21999,9.28,0,2026-12-31 13:11,e9642ac375,9.28,undone,
 lap1-411,src/peds/PedWalkAround.cpp,function FindWayAroundObject,2026-12-31 13:13,d9d0fee98e,9.28,1,2026-12-31 13:15,78fbd09087,9.66,kept,
 lap1-412,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 13:27,7d038057a2,9.84,3,2026-12-31 13:31,498a74b6a1,9.84,undone,
+lap1-413,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 13:31,1fbb219a87,9.84,,,,,open,
