@@ -183,6 +183,22 @@ FindSpheresNearBox(const ModelsAndMatrix &models, int *aSphereIndicesB, int &num
 			aSphereIndicesB[numSpheresB++] = i;
 	}
 }
+
+struct SpheresInOtherSpace
+{
+	CColModel *modelA;
+	CColModel *modelB;
+	CColSphere *aSpheresA;
+};
+
+static void
+FindSpheresInBox(const SpheresInOtherSpace &spheres, int *aSphereIndicesA, int &numSpheresA)
+{
+	int i;
+	for(i = 0; i < spheres.modelA->numSpheres; i++)
+		if(CCollision::TestSphereBox(spheres.aSpheresA[i], spheres.modelB->boundingBox))
+			aSphereIndicesA[numSpheresA++] = i;
+}
 #endif
 
 static bool
@@ -635,9 +651,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// Test them against model B's bounding volumes
 	int numSpheresA = 0;
 	int numLinesA = 0;
-	for(i = 0; i < modelA.numSpheres; i++)
-		if(TestSphereBox(aSpheresA[i], modelB.boundingBox))
-			aSphereIndicesA[numSpheresA++] = i;
+	FindSpheresInBox({ &modelA, &modelB, aSpheresA }, aSphereIndicesA, numSpheresA);
 	// no actual check???
 	for(i = 0; i < modelA.numLines; i++)
 		aLineIndicesA[numLinesA++] = i;
