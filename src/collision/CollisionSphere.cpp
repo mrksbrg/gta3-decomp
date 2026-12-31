@@ -130,6 +130,14 @@ IsApartFromBox(const CColSphere &sph, const CColBox &box)
 	return false;
 }
 
+static int
+FindSideOfBox(const CenterAndSides &axis)
+{
+	return axis.center < axis.min ? 1 :
+	       axis.center > axis.max ? 2 :
+	       0;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -144,9 +152,7 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 		return false;
 
 	// Now find out where the sphere center lies in relation to all the sides
-	int xpos = sph.center.x < box.min.x ? 1 :
-	           sph.center.x > box.max.x ? 2 :
-	           0;
+	int xpos = FindSideOfBox({ box.min.x, box.max.x, sph.center.x });
 	int ypos = sph.center.y < box.min.y ? 1 :
 	           sph.center.y > box.max.y ? 2 :
 	           0;
