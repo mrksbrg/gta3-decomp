@@ -196,8 +196,9 @@ RenderStars(int starintens, const RwV3d &campos)
 		worldpos.y -= 90.0f;
 		if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false)){
 			brightness *= (CGeneral::GetRandomNumber()&127) / 640.0f + 0.5f;
-			CSprite::RenderOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-				szx*5.0f, szy*5.0f, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
+			CSprite::RenderOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z, szx*5.0f, szy*5.0f },
+				{ (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 },
+				1.0f/screenpos.z);
 		}
 	}
 }
@@ -349,8 +350,9 @@ RenderMoon(RwV3d &worldpos, RwV3d &screenpos, float &szx, float &szy, int bright
 			szx *= 10.0f;
 			szy *= 10.0f;
 		}
-		CSprite::RenderOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-			szx, szy, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
+		CSprite::RenderOneXLUSprite({ screenpos.x, screenpos.y, screenpos.z, szx, szy },
+			{ (uint8)brightness, (uint8)brightness, (uint8)brightness, 255, 255 },
+			1.0f/screenpos.z);
 	}
 }
 

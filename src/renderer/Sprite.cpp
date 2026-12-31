@@ -81,7 +81,7 @@ CSprite::FlushSpriteBuffer(void)
 }
 
 void
-CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a)
+CSprite::RenderOneXLUSprite(const CSpritePlace &place, const CSpriteShade &shade, float recipz)
 {
 	static short indices[] = { 0, 1, 2, 3 };
 	// 0---3
@@ -93,32 +93,32 @@ CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r
 	float vs[4];
 	int i;
 
-	xs[0] = x-w;	us[0] = 0.0f;
-	xs[1] = x-w;	us[1] = 0.0f;
-	xs[2] = x+w;	us[2] = 1.0f;
-	xs[3] = x+w;	us[3] = 1.0f;
+	xs[0] = place.x-place.w;	us[0] = 0.0f;
+	xs[1] = place.x-place.w;	us[1] = 0.0f;
+	xs[2] = place.x+place.w;	us[2] = 1.0f;
+	xs[3] = place.x+place.w;	us[3] = 1.0f;
 
-	ys[0] = y-h;	vs[0] = 0.0f;
-	ys[1] = y+h;	vs[1] = 1.0f;
-	ys[2] = y+h;	vs[2] = 1.0f;
-	ys[3] = y-h;	vs[3] = 0.0f;
+	ys[0] = place.y-place.h;	vs[0] = 0.0f;
+	ys[1] = place.y+place.h;	vs[1] = 1.0f;
+	ys[2] = place.y+place.h;	vs[2] = 1.0f;
+	ys[3] = place.y-place.h;	vs[3] = 0.0f;
 
 	// clip
 	for(i = 0; i < 4; i++){
 		if(xs[i] < 0.0f){
-			us[i] = -xs[i] / (2.0f*w);
+			us[i] = -xs[i] / (2.0f*place.w);
 			xs[i] = 0.0f;
 		}
 		if(xs[i] > SCREEN_WIDTH){
-			us[i] = 1.0f - (xs[i]-SCREEN_WIDTH) / (2.0f*w);
+			us[i] = 1.0f - (xs[i]-SCREEN_WIDTH) / (2.0f*place.w);
 			xs[i] = SCREEN_WIDTH;
 		}
 		if(ys[i] < 0.0f){
-			vs[i] = -ys[i] / (2.0f*h);
+			vs[i] = -ys[i] / (2.0f*place.h);
 			ys[i] = 0.0f;
 		}
 		if(ys[i] > SCREEN_HEIGHT){
-			vs[i] = 1.0f - (ys[i]-SCREEN_HEIGHT) / (2.0f*h);
+			vs[i] = 1.0f - (ys[i]-SCREEN_HEIGHT) / (2.0f*place.h);
 			ys[i] = SCREEN_HEIGHT;
 		}
 	}
@@ -126,16 +126,16 @@ CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r
 	// (DrawZ - DrawNear)/(DrawFar - DrawNear) = (SpriteZ-SpriteNear)/(SpriteFar-SpriteNear)
 	// So to calculate SpriteZ:
 	float screenz = m_f2DNearScreenZ +
-		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
-		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
+		(place.z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
+		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*place.z);
 
 	for(i = 0; i < 4; i++){
 		RwIm2DVertexSetScreenX(&verts[i], xs[i]);
 		RwIm2DVertexSetScreenY(&verts[i], ys[i]);
 		RwIm2DVertexSetScreenZ(&verts[i], screenz);
-		RwIm2DVertexSetCameraZ(&verts[i], z);
+		RwIm2DVertexSetCameraZ(&verts[i], place.z);
 		RwIm2DVertexSetRecipCameraZ(&verts[i], recipz);
-		RwIm2DVertexSetIntRGBA(&verts[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
+		RwIm2DVertexSetIntRGBA(&verts[i], shade.r*shade.intens>>8, shade.g*shade.intens>>8, shade.b*shade.intens>>8, shade.a);
 		RwIm2DVertexSetU(&verts[i], us[i], recipz);
 		RwIm2DVertexSetV(&verts[i], vs[i], recipz);
 	}
