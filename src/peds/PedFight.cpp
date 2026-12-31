@@ -365,29 +365,35 @@ struct NearVictim
 };
 
 static void
+AttackStandingPed(const NearVictim &victim, const FightSkills &skills, NextAttack &attack, int &nextFightMove)
+{
+	if (IsInReach(victim.dist, victim.neededTurn, 0.8f, DEGTORAD(75.0f)) && skills.canKneeHead) {
+		attack.canAffectMultiplePeople = false;
+	} else if (CannotFightNextToPed(victim.dist, victim.neededTurn, skills.hasShoppingBags)) {
+
+		if (IsReachableByKick(victim.dist, victim.neededTurn, skills.canKick, skills.hasShoppingBags)) {
+
+			ChooseKick(skills.hasShoppingBags, skills.canRoundhouse, nextFightMove);
+			attack.canAffectMultiplePeople = false;
+		} else if (IsInReach(victim.dist, victim.neededTurn, 2.0f, DEGTORAD(30.0f)) && skills.canKick) {
+			attack.canAffectMultiplePeople = false;
+			nextFightMove = FIGHTMOVE_LONGKICK;
+		} else if (victim.neededTurn < DEGTORAD(30.0f)) {
+			attack.goForward = true;
+		}
+	} else {
+		ChooseMoveNextToPed(skills.punchOnly, nextFightMove);
+
+		attack.canAffectMultiplePeople = false;
+	}
+}
+
+static void
 AttackNearPed(const NearVictim &victim, const FightSkills &skills, NextAttack &attack, int &nextFightMove)
 {
 	if (!victim.ped->OnGroundOrGettingUp()) {
 
-		if (IsInReach(victim.dist, victim.neededTurn, 0.8f, DEGTORAD(75.0f)) && skills.canKneeHead) {
-			attack.canAffectMultiplePeople = false;
-		} else if (CannotFightNextToPed(victim.dist, victim.neededTurn, skills.hasShoppingBags)) {
-
-			if (IsReachableByKick(victim.dist, victim.neededTurn, skills.canKick, skills.hasShoppingBags)) {
-
-				ChooseKick(skills.hasShoppingBags, skills.canRoundhouse, nextFightMove);
-				attack.canAffectMultiplePeople = false;
-			} else if (IsInReach(victim.dist, victim.neededTurn, 2.0f, DEGTORAD(30.0f)) && skills.canKick) {
-				attack.canAffectMultiplePeople = false;
-				nextFightMove = FIGHTMOVE_LONGKICK;
-			} else if (victim.neededTurn < DEGTORAD(30.0f)) {
-				attack.goForward = true;
-			}
-		} else {
-			ChooseMoveNextToPed(skills.punchOnly, nextFightMove);
-
-			attack.canAffectMultiplePeople = false;
-		}
+		AttackStandingPed(victim, skills, attack, nextFightMove);
 	} else if (CannotHurtPedOnGround(victim.dist, victim.neededTurn, skills.punchOnly)) {
 
 		GoForwardToPed(victim.dist, victim.neededTurn, attack.goForward);
