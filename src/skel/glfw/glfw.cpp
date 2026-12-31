@@ -2118,6 +2118,22 @@ OpenConsoleIfAsked(CMDSTR cmdLine)
 #endif
 #endif
 
+static void
+RunOneFrame(void)
+{
+	glfwPollEvents();
+#ifdef GET_KEYBOARD_INPUT_FROM_X11
+	checkKeyPresses();
+#endif
+#ifndef MASTER
+	if (gbModelViewer) {
+		// This is TheModelViewerCore in LCS, but TheModelViewer on other state-machine III-VCs.
+		TheModelViewer();
+	} else
+#endif
+	ProcessOrReturnToForeground();
+}
+
 #ifdef _WIN32
 int PASCAL
 WinMain(HINSTANCE instance,
@@ -2272,17 +2288,7 @@ main(int argc, char *argv[])
 		while( IsGameRunning() )
 #endif
 		{
-			glfwPollEvents();
-#ifdef GET_KEYBOARD_INPUT_FROM_X11
-			checkKeyPresses();
-#endif
-#ifndef MASTER
-			if (gbModelViewer) {
-				// This is TheModelViewerCore in LCS, but TheModelViewer on other state-machine III-VCs.
-				TheModelViewer();
-			} else
-#endif
-			ProcessOrReturnToForeground();
+			RunOneFrame();
 		}
 
 		
