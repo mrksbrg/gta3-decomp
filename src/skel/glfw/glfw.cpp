@@ -750,6 +750,16 @@ ChooseSubSystem(void)
 #endif
 }
 
+#ifdef IMPROVED_VIDEOMODE
+static bool
+FitsBetter(const RwVideoMode &vm, RwInt32 bestWidth, RwInt32 bestHeight, RwInt32 bestDepth)
+{
+	return vm.width >= bestWidth && vm.width <= FrontEndMenuManager.m_nPrefsWidth &&
+	   vm.height >= bestHeight && vm.height <= FrontEndMenuManager.m_nPrefsHeight &&
+	   vm.depth >= bestDepth && vm.depth <= FrontEndMenuManager.m_nPrefsDepth;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -850,9 +860,7 @@ psSelectDevice()
 				bestWndMode = GcurSelVM;
 			} else {
 				// try the largest one that isn't larger than what we wanted
-				if(vm.width >= bestWidth && vm.width <= FrontEndMenuManager.m_nPrefsWidth &&
-				   vm.height >= bestHeight && vm.height <= FrontEndMenuManager.m_nPrefsHeight &&
-				   vm.depth >= bestDepth && vm.depth <= FrontEndMenuManager.m_nPrefsDepth){
+				if(FitsBetter(vm, bestWidth, bestHeight, bestDepth)){
 					bestWidth = vm.width;
 					bestHeight = vm.height;
 					bestDepth = vm.depth;
