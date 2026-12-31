@@ -650,6 +650,15 @@ IsEndOfArg(RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
 }
 
 static void
+TurnAtQuote(RwChar *cmdLine, RwInt32 i, RwBool &inString)
+{
+	if( cmdLine[i] == '"' )
+	{
+		inString = !inString;
+	}
+}
+
+static void
 CountArgs(RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 {
 	RwBool inArg, inString;
@@ -660,10 +669,7 @@ CountArgs(RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 
 	for(i=0; i<=len; i++)
 	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
+		TurnAtQuote(cmdLine, i, inString);
 
 		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
@@ -692,10 +698,7 @@ FindArgs(RwChar *cmdLine, RwInt32 len, RwChar *str, RwChar **aptr)
 
 	for(i=0; i<=len; i++)
 	{
-		if( cmdLine[i] == '"' )
-		{
-			inString = !inString;
-		}
+		TurnAtQuote(cmdLine, i, inString);
 
 		if( IsEndOfArg(cmdLine, i, len, inString) )
 		{
