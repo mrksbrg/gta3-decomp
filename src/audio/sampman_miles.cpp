@@ -640,40 +640,40 @@ LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 	{
 		MakeRootPath(rootpath, drive);
 				
-		if ( GetDriveType(rootpath) == DRIVE_CDROM )
-		{
-			FILE *f;
+		if ( GetDriveType(rootpath) != DRIVE_CDROM )
+			continue;
+
+		FILE *f;
 #ifdef PS2_AUDIO_PATHS
-			strcpy(filepath, rootpath);
-			strcat(filepath, PS2StreamedNameTable[0]);
-			f = fopen(filepath, "rb");
+		strcpy(filepath, rootpath);
+		strcat(filepath, PS2StreamedNameTable[0]);
+		f = fopen(filepath, "rb");
 
-			if ( !f )
+		if ( !f )
 #endif
-			{
-				strcpy(filepath, rootpath);
-				strcat(filepath, StreamedNameTable[0]);
+		{
+			strcpy(filepath, rootpath);
+			strcat(filepath, StreamedNameTable[0]);
+				
+			f = fopen(filepath, "rb");
+		}
+		if ( f )
+		{
+			fclose(f);
 					
-				f = fopen(filepath, "rb");
-			}
-			if ( f )
-			{
-				fclose(f);
-						
-				bool8 bFileNotFound = FALSE;
+			bool8 bFileNotFound = FALSE;
 
-				MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
-						
-				if ( !bFileNotFound )
-				{
-					bInitialised = TRUE;
-					break;
-				}
-				else
-				{
-					bInitialised = FALSE;
-					continue;
-				}
+			MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
+					
+			if ( !bFileNotFound )
+			{
+				bInitialised = TRUE;
+				break;
+			}
+			else
+			{
+				bInitialised = FALSE;
+				continue;
 			}
 		}
 				
