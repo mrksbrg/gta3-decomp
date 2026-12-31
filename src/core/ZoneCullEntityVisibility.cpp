@@ -109,43 +109,49 @@ IsRowVisible(const ViewOfBox &view, const RowOnFace &row, int end)
 	return false;
 }
 
-static bool
-IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+// Rows of points on two opposite faces of the box, and the points in each row
+struct FaceOfBox
 {
-	int x;
-	for(x = 0; x < grid.numX; x++){
-		CVector pMinZ = box.vecMin + x*grid.stepX*box.dirx;
-		CVector pMaxZ = box.vecMin + x*grid.stepX*box.dirx + box.dirz;
-		if(IsRowVisible(view, { 0, pMinZ, pMaxZ, grid.stepY, box.diry }, grid.numY))
+	int first;
+	int end;
+	float step;
+	CVector along;
+	CVector across;
+	int firstInRow;
+	int endOfRow;
+	float stepInRow;
+	CVector alongRow;
+};
+
+static bool
+IsFaceVisible(const ViewOfBox &view, const CVector &vecMin, const FaceOfBox &face)
+{
+	int i;
+	for(i = face.first; i < face.end; i++){
+		CVector pMin = vecMin + i*face.step*face.along;
+		CVector pMax = vecMin + i*face.step*face.along + face.across;
+		if(IsRowVisible(view, { face.firstInRow, pMin, pMax, face.stepInRow, face.alongRow }, face.endOfRow))
 			return true;
 	}
 	return false;
+}
+
+static bool
+IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+{
+	return IsFaceVisible(view, box.vecMin, { 0, grid.numX, grid.stepX, box.dirx, box.dirz, 0, grid.numY, grid.stepY, box.diry });
 }
 
 static bool
 IsFaceXZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int x;
-	for(x = 0; x < grid.numX; x++){
-		CVector pMinY = box.vecMin + x*grid.stepX*box.dirx;
-		CVector pMaxY = box.vecMin + x*grid.stepX*box.dirx + box.diry;
-		if(IsRowVisible(view, { 1, pMinY, pMaxY, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
-			return true;
-	}
-	return false;
+	return IsFaceVisible(view, box.vecMin, { 0, grid.numX, grid.stepX, box.dirx, box.diry, 1, grid.numZ-1, grid.stepZ, box.dirz });	// edge cases already handled
 }
 
 static bool
 IsFaceYZVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
 {
-	int y;
-	for(y = 1; y < grid.numY-1; y++){	// edge cases already handled
-		CVector pMinX = box.vecMin + y*grid.stepY*box.diry;
-		CVector pMaxX = box.vecMin + y*grid.stepY*box.diry + box.dirx;
-		if(IsRowVisible(view, { 1, pMinX, pMaxX, grid.stepZ, box.dirz }, grid.numZ-1))	// edge cases already handled
-			return true;
-	}
-	return false;
+	return IsFaceVisible(view, box.vecMin, { 1, grid.numY-1, grid.stepY, box.diry, box.dirx, 1, grid.numZ-1, grid.stepZ, box.dirz });	// edge cases already handled
 }
 
 bool
