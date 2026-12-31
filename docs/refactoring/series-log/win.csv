@@ -277,3 +277,4 @@ win-722,src/peds/PedDamage.cpp,smell Bumpy Road Ahead,2026-12-30 18:12,59a7d00bb
 win-723,src/objects/ObjectDamage.cpp,function CObject::ObjectDamage,2026-12-30 21:49,71315d7d32,8.91,0,2026-12-30 21:55,f282063e4f,8.91,undone
 win-724,src/core/FrontendPs2Buttons.cpp,smell Overall Code Complexity,2026-12-31 01:57,46d0a6b34c,9.38,3,2026-12-31 02:00,ec96bc384c,10.0,kept
 win-725,src/core/FrontendPs2Draw.cpp,smell Overall Code Complexity,2026-12-31 02:00,59fc4c7b39,9.38,4,2026-12-31 02:05,5f209e4bb9,10.0,kept
+win-726,src/vehicles/CarBuoyancy.cpp,"smell Deep, Nested Complexity",2026-12-31 02:05,c37e3e2d3c,8.26,,,,,open
