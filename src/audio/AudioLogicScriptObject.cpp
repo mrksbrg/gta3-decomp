@@ -251,6 +251,19 @@ static const tLoopingScriptSound aLoopingScriptSounds[] = {
 	{ SCRIPT_SOUND_RAVE_3_LOOP_S, SCRIPT_OBJECT_SHORT_MAX_DIST, SFX_RAVE_SUBURBAN, SFX_BANK_BUILDING_RAVE_SUBURBAN, SCRIPT_OBJECT_DEFAULT_VOLUME, 3, 3 },
 };
 
+static bool
+ProcessScriptSoundWithFunction(cAudioManager *audio, uint8 sound)
+{
+	for (const tScriptSoundWithFunction &scriptSound : aScriptSoundsWithFunction) {
+		if (scriptSound.sound == sound) {
+			(audio->*scriptSound.process)(sound);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void
 cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 {
@@ -258,12 +271,8 @@ cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 	float maxDistSquared;
 	bool8 bLoadBank = FALSE;
 
-	for (const tScriptSoundWithFunction &scriptSound : aScriptSoundsWithFunction) {
-		if (scriptSound.sound == sound) {
-			(this->*scriptSound.process)(sound);
-			return;
-		}
-	}
+	if (ProcessScriptSoundWithFunction(this, sound))
+		return;
 
 	for (const tLoopingScriptSound &settings : aLoopingScriptSounds) {
 		if (settings.sound == sound) {
