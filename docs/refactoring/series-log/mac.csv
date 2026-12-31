@@ -620,4 +620,4 @@ mac-618,src/renderer/ParticleMgr.cpp,smell Large Method,2026-12-31 07:42,c316f65
 mac-619,src/skel/glfw/glfwVideoMode.cpp,smell Bumpy Road Ahead,2026-12-31 07:42,59c75b2306,9.38,3,2026-12-31 07:46,bf55f63a33,10.0,kept
 mac-620,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 07:47,2de0cec400,9.52,0,2026-12-31 07:47,ba5945bbd5,9.52,undone
 mac-621,src/renderer/Sprite.cpp,smell Excess Number of Function Arguments,2026-12-31 08:19,3e8c528774,9.09,3,2026-12-31 08:23,5b7b8a713b,9.09,undone
-mac-622,src/skel/glfw/glfwVideoMode.cpp,smell Bumpy Road Ahead,2026-12-31 08:24,8d7765a73f,9.43,,,,,open
+mac-622,src/skel/glfw/glfwVideoMode.cpp,smell Bumpy Road Ahead,2026-12-31 08:24,8d7765a73f,9.43,3,2026-12-31 08:28,a17ca68c1d,10.0,kept
