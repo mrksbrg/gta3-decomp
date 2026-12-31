@@ -35,11 +35,17 @@
 #include "SaveBuf.h"
 
 static bool
+IsOfTypeToMug(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_CIVFEMALE || ped->m_nPedType == PEDTYPE_CIVMALE
+		|| ped->m_nPedType == PEDTYPE_CRIMINAL || ped->m_nPedType == PEDTYPE_UNUSED1
+		|| ped->m_nPedType == PEDTYPE_PROSTITUTE;
+}
+
+static bool
 IsWorthMugging(CPed *ped)
 {
-	return (ped->m_nPedType == PEDTYPE_CIVFEMALE || ped->m_nPedType == PEDTYPE_CIVMALE
-		|| ped->m_nPedType == PEDTYPE_CRIMINAL || ped->m_nPedType == PEDTYPE_UNUSED1
-		|| ped->m_nPedType == PEDTYPE_PROSTITUTE)
+	return IsOfTypeToMug(ped)
 		&& ped->CharCreatedBy != MISSION_CHAR
 		&& ped->IsPedShootable()
 		&& ped->m_objective != OBJECTIVE_MUG_CHAR;
@@ -116,9 +122,15 @@ MugSomeone(CPed *ped)
 }
 
 static bool
+IsReadyForCrime(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_CRIMINAL && ped->m_carJackTimer < CTimer::GetTimeInMilliseconds();
+}
+
+static bool
 CommitCrime(CPed *ped)
 {
-	if (ped->m_nPedType == PEDTYPE_CRIMINAL && ped->m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
+	if (IsReadyForCrime(ped)) {
 		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
 		if (CGeneral::GetRandomNumber() % 100 < 10) {
 			if (StealMostExpensiveCar(ped))
@@ -138,6 +150,14 @@ IsReadyToChat(CPed *ped, CPed *nearPed)
 	return nearPed->m_nPedState == PED_WANDER_PATH && ped->WillChat(nearPed);
 }
 
+static void
+ChatForAWhile(CPed *ped, int i)
+{
+	int time = CGeneral::GetRandomNumber() % 4000 + 10000;
+	ped->SetChat(ped->m_nearPeds[i], time);
+	ped->m_nearPeds[i]->SetChat(ped, time);
+}
+
 static bool
 ChatWithNearPed(CPed *ped)
 {
@@ -153,9 +173,7 @@ ChatWithNearPed(CPed *ped)
 		if ((ped->GetPosition() - ped->m_nearPeds[i]->GetPosition()).Magnitude() >= 1.8f) {
 			ped->m_chatTimer = CTimer::GetTimeInMilliseconds() + 30000;
 		} else if (ped->CanSeeEntity(ped->m_nearPeds[i])) {
-			int time = CGeneral::GetRandomNumber() % 4000 + 10000;
-			ped->SetChat(ped->m_nearPeds[i], time);
-			ped->m_nearPeds[i]->SetChat(ped, time);
+			ChatForAWhile(ped, i);
 			return true;
 		}
 	}
@@ -192,6 +210,12 @@ ChatWithSeeingPed(CPed *ped)
 #endif
 
 static bool
+CanSolicitCar(CPed *ped, CVehicle *veh)
+{
+	return (ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil);
+}
+
+static bool
 SolicitNearCar(CPed *ped)
 {
 	CVector pos = ped->GetPosition();
@@ -205,13 +229,19 @@ SolicitNearCar(CPed *ped)
 		if (!veh->IsVehicleNormal() || !veh->IsCar())
 			continue;
 
-		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)) {
+		if (CanSolicitCar(ped, veh)) {
 			ped->SetObjective(OBJECTIVE_SOLICIT_VEHICLE, veh);
 			ped->Say(SOUND_PED_SOLICIT);
 			return true;
 		}
 	}
 	return false;
+}
+
+static bool
+IsNoLongerInUse(CVehicle *veh)
+{
+	return veh->GetStatus() == STATUS_ABANDONED || veh->GetStatus() == STATUS_WRECKED;
 }
 
 static bool
@@ -227,7 +257,7 @@ BuyIceCreamNearby(CPed *ped)
 
 		if (veh->GetModelIndex() != MI_MRWHOOP)
 			continue;
-		if (veh->GetStatus() == STATUS_ABANDONED || veh->GetStatus() == STATUS_WRECKED)
+		if (IsNoLongerInUse(veh))
 			continue;
 
 		if ((ped->GetPosition() - veh->GetPosition()).Magnitude() < 5.0f) {
@@ -319,10 +349,16 @@ IsSexierFemale(CPed *ped, CPed *nearPed)
 }
 
 static bool
-HasNoEyeForSexyPeds(CPed *ped)
+IsTooBusyToLook(CPed *ped)
 {
 	return (!ped->IsPedInControl() && ped->m_nPedState != PED_DRIVING)
-		|| ped->m_lookTimer >= CTimer::GetTimeInMilliseconds() ||
+		|| ped->m_lookTimer >= CTimer::GetTimeInMilliseconds();
+}
+
+static bool
+HasNoEyeForSexyPeds(CPed *ped)
+{
+	return IsTooBusyToLook(ped) ||
 #ifdef FIX_BUGS
 		// gang members have these lines too
 		(!ped->IsGangMember() && ped->m_nPedType != PEDTYPE_CIVMALE)
@@ -330,6 +366,14 @@ HasNoEyeForSexyPeds(CPed *ped)
 		ped->m_nPedType != PEDTYPE_CIVMALE
 #endif
 		;
+}
+
+static void
+LookAtSexyPed(CPed *ped, CPed *nearPed)
+{
+	ped->SetLookFlag(nearPed, true);
+	ped->m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
+	ped->Say(SOUND_PED_CHAT_SEXY);
 }
 
 void
@@ -348,9 +392,7 @@ CPed::LookForSexyPeds(void)
 		CPed *nearPed = m_nearPeds[i];
 		if (IsSexierFemale(this, nearPed)) {
 
-			SetLookFlag(nearPed, true);
-			m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
-			Say(SOUND_PED_CHAT_SEXY);
+			LookAtSexyPed(this, nearPed);
 			return;
 		}
 	}
@@ -429,11 +471,68 @@ FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 r
 	return false;
 }
 
-bool
-CPed::LookForInterestingNodes(void)
+static void
+FindAttractorOfBuildings(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+{
+	for (CPtrNode *ptrNode = list.first; ptrNode && !found; ptrNode = ptrNode->next) {
+		CBuilding *building = (CBuilding*)ptrNode->item;
+		CBaseModelInfo *model = CModelInfo::GetModelInfo(building->GetModelIndex());
+		if (FindAttractorOfEntity(ped, building, model, randVal, effect, objMat))
+			found = true;
+	}
+}
+
+static void
+FindAttractorOfCars(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+{
+	for (CPtrNode *ptrNode = list.first; ptrNode && !found; ptrNode = ptrNode->next) {
+		CVehicle *veh = (CVehicle*)ptrNode->item;
+		CBaseModelInfo *model = veh->GetModelInfo();
+		if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
+			found = true;
+	}
+}
+
+static void
+FindAttractorInSector(CPed *ped, CSector *sector, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
 {
 	CBaseModelInfo *model;
 	CPtrNode *ptrNode;
+
+	FindAttractorOfCars(ped, sector->m_lists[ENTITYLIST_VEHICLES], randVal, effect, objMat, found);
+	for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
+		CObject *obj = (CObject*)ptrNode->item;
+		model = CModelInfo::GetModelInfo(obj->GetModelIndex());
+		if (FindAttractorOfEntity(ped, obj, model, randVal, effect, objMat))
+			found = true;
+	}
+	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS], randVal, effect, objMat, found);
+	FindAttractorOfBuildings(ped, sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], randVal, effect, objMat, found);
+}
+
+static void
+FindAttractorNearby(CPed *ped, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+{
+	int minX = GetFirstSector(CWorld::GetSectorIndexX(ped->GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
+	int minY = GetFirstSector(CWorld::GetSectorIndexY(ped->GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
+	int maxX = CWorld::GetSectorIndexX(ped->GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
+	LimitToLastColumn(maxX);
+
+	int maxY = CWorld::GetSectorIndexY(ped->GetPosition().y + CHECK_NEARBY_THINGS_MAX_DIST);
+	LimitToLastRow(maxY);
+
+	for (int curY = minY; curY <= maxY && !found; curY++) {
+		for (int curX = minX; curX <= maxX && !found; curX++) {
+			CSector *sector = CWorld::GetSector(curX, curY);
+
+			FindAttractorInSector(ped, sector, randVal, effect, objMat, found);
+		}
+	}
+}
+
+bool
+CPed::LookForInterestingNodes(void)
+{
 	C2dEffect *effect;
 	CMatrix *objMat;
 
@@ -443,44 +542,7 @@ CPed::LookForInterestingNodes(void)
 	bool found = false;
 	uint8 randVal = CGeneral::GetRandomNumber() % 256;
 
-	int minX = GetFirstSector(CWorld::GetSectorIndexX(GetPosition().x - CHECK_NEARBY_THINGS_MAX_DIST));
-	int minY = GetFirstSector(CWorld::GetSectorIndexY(GetPosition().y - CHECK_NEARBY_THINGS_MAX_DIST));
-	int maxX = CWorld::GetSectorIndexX(GetPosition().x + CHECK_NEARBY_THINGS_MAX_DIST);
-	LimitToLastColumn(maxX);
-
-	int maxY = CWorld::GetSectorIndexY(GetPosition().y + CHECK_NEARBY_THINGS_MAX_DIST);
-	LimitToLastRow(maxY);
-
-	for (int curY = minY; curY <= maxY && !found; curY++) {
-		for (int curX = minX; curX <= maxX && !found; curX++) {
-			CSector *sector = CWorld::GetSector(curX, curY);
-
-			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode && !found; ptrNode = ptrNode->next) {
-				CVehicle *veh = (CVehicle*)ptrNode->item;
-				model = veh->GetModelInfo();
-				if (FindAttractorOfEntity(this, veh, model, randVal, effect, objMat))
-					found = true;
-			}
-			for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
-				CObject *obj = (CObject*)ptrNode->item;
-				model = CModelInfo::GetModelInfo(obj->GetModelIndex());
-				if (FindAttractorOfEntity(this, obj, model, randVal, effect, objMat))
-					found = true;
-			}
-			for (ptrNode = sector->m_lists[ENTITYLIST_BUILDINGS].first; ptrNode && !found; ptrNode = ptrNode->next) {
-				CBuilding *building = (CBuilding*)ptrNode->item;
-				model = CModelInfo::GetModelInfo(building->GetModelIndex());
-				if (FindAttractorOfEntity(this, building, model, randVal, effect, objMat))
-					found = true;
-			}
-			for (ptrNode = sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].first; ptrNode && !found; ptrNode = ptrNode->next) {
-				CBuilding *building = (CBuilding*)ptrNode->item;
-				model = CModelInfo::GetModelInfo(building->GetModelIndex());
-				if (FindAttractorOfEntity(this, building, model, randVal, effect, objMat))
-					found = true;
-			}
-		}
-	}
+	FindAttractorNearby(this, randVal, effect, objMat, found);
 
 	if (!found)
 		return false;
