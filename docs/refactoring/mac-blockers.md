@@ -13,6 +13,19 @@
 6. **For lane lap1, whose files they are** (drafts, tried on a copy, not made): `mainMemory.cpp` 9.55 to 10 (`PrintMemoryUsage`, one function for the 16 equal lines, Recipe M),
    `mainEvents.cpp` 9.15 to 9.23 (`Idle`).
 
+**The files lent on 31 December, 04:28** (texts, pickups, part of the renderer). All 45 are measured, 11 were below 10. `Pickup.cpp` went from 9.38 to 9.68. What stops the others:
+
+- **Signs and clocks, three files to 10 (0.96 together), a repair of `argmap.py`:** `FluffScrollBar.cpp`, `FluffClocks.cpp` and `FluffDigitalClockInit.cpp`, each `Init` with its look in one struct, in the form that
+  `HarnessHits.cpp` takes already. `Fluff.cpp` calls all three as `aScrollBars[0].Init(...)`, `aTowerClocks[0].Init(...)` and `aDigitalClocks[0].Init(...)`. `foreign()` finds the class only for a plain object with an
+  `extern` line in a header, not for an element of an array that the same file defines (`CTowerClock   aTowerClocks[2];`). So it counts the arguments of the wrong function: "gets 9 arguments, not 2".
+- **`PickupText.cpp`** (8.27 to 9.38 on paper with a table of 39 names, Recipe L): `strToPrint` may be unset in `CPickups::RenderPickUpText`, so the step needs a row in `checked-variables.csv`. What reading shows:
+  `WEAPONTYPE_TOTALWEAPONS` can't come, as `WeaponForModel` never returns it. A quantity above 39 can come only from a bonus pickup for which a script gives such a number (`PickupObject.cpp`); the code alone does not exclude that.
+- **`Renderer.cpp`** (9.53 to 9.84): the four sector limits in one struct that `FindSectorsOfArea` fills. Refused, as a struct may not be handed over by a reference that is not const.
+- **`Weather.cpp`** (9.23): what makes `CWeather::AddRain` long are loops with several random numbers in one expression. For lane win.
+- **`PickupEffects.cpp`** (9.38): the three alike functions differ in their calls of `CShadows`, which have to stay as they are.
+- **`Glass.cpp` and `MessageInsertNumber.cpp`** (9.68 each): called from the driver and from `Pager.cpp`, which is closed.
+- **`FluffMessages.cpp`** (9.38): no idea that keeps to the recipes.
+
 Two notes:
 
 - `CamHeight.cpp` (7.57 to 7.90 and 9.53, peds and vehicles in the way as a file of their own) needs identical code, since `colPoint` may be unset in `CCam::ProcessSpecialHeightRoutines`.
