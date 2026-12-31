@@ -46,6 +46,15 @@ ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point,
 }
 #endif
 
+#ifndef VU_COLLISION
+static void
+MoveHitToWorld(const CMatrix &matrix, CColPoint &point)
+{
+	point.point = matrix * point.point;
+	point.normal = Multiply3x3(matrix, point.normal);
+}
+#endif
+
 bool
 CCollision::ProcessLineOfSight(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -166,8 +175,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	}
 
 	if(coldist < mindist){
-		point.point = matrix * point.point;
-		point.normal = Multiply3x3(matrix, point.normal);
+		MoveHitToWorld(matrix, point);
 		mindist = coldist;
 		return true;
 	}
