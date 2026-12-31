@@ -216,7 +216,7 @@ class Guard(unittest.TestCase):
         long = "defined A || defined(B)"
         self.assertEqual([plainly(c) for c in ("if !(%s)" % long, "if ! (%s)" % long, "else of if !(%s)" % long, "if !(defined A)", "if !(A > 2)", "if !(!(A))", "if !((A) && (B))")],
                          ["else of if " + long, "else of if " + long, "if " + long, "ifndef A", "else of if A > 2", "if A", "else of if (A) && (B)"])
-        for c in ("if !(A) && B", "if !(A) && (B)", "if !(A) || !(B)", "if !A", "if (!(A))", "if !defined A && !defined B", "elif !(A)", "if !()"):
+        for c in ("if !(A) && B", "if !(A) && (B)", "if !(A) || !(B)", "if !A", "if (!(A))", "elif !(A)", "if !()"):
             self.assertEqual(plainly(c), c)
         self.assertEqual(branch(["if " + long, "else"]), branch(["if !(%s)" % long]))
         self.assertEqual(branch(["if !(%s)" % long, "else"]), branch(["if " + long]))

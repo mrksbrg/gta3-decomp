@@ -1770,16 +1770,18 @@ def other_logic(files, base, tip):
     return odd if odd and argmap.check(files, base, tip)[0] else []
 
 
-def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False, followed=(), branches=False):
+def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_back=None, away=False, followed=(), branches=False, twins=False):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning.
     `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
     `away`: ask the same questions of a file that is empty in the played build, for a caller that compiles it with its own switch.
     `followed`: new structs with an #if inside, whose fields own.py has compared in every setting; structif.py says which lines they bring.
     `branches`: own.py, or for Recipe E logic.py, has compared the step in every way to choose the #if lines, so an #if may be cut in two (cut_in_two).
+    `twins`: logic.py has compared a step of Recipe D so, and one of two equal helpers may go (everybranch.without_twins).
     `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import argmap
     import callorder
+    import everybranch
     import identical
     import members
     import leftout
@@ -1836,7 +1838,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
         more = cut_in_two(more, before, plain) if branches else more
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
-        odd = other_ifs(before, after)
+        odd = other_ifs(*everybranch.without_twins(before, after) if twins and f.endswith(".cpp") else (before, after))
         if odd:
             problems.append("%s: a line stands under other #ifs than before: %s" % (f, odd[:70]))
         now = state(f, base)

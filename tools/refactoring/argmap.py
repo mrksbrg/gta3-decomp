@@ -569,6 +569,15 @@ def is_call_of(t, i, c):
     return True if not c.owner else None
 
 
+def of_another_number(t, i, c):
+    """Does a call `p->F(...)` have a number of arguments that neither the old nor the new form of this function takes? Then it calls the
+    function of another class, since it would not compile otherwise. Its words have to stay as they are."""
+    if t[i - 1:i] != ["->"]:
+        return False
+    given = len(pieces(t[i + 2:closing(t, i + 1)]))
+    return not any(len(form) - c.optional <= given <= len(form) for form in (c.old, c.new))
+
+
 def classes_around(t, shorts=()):
     """For each word the class between whose brackets it stands directly, as in a declaration of a member, or \"\". One of `shorts` that is called
     by its bare name in a body inside of a class gets that class too, if the class itself declares such a function: C++ looks there first."""
@@ -673,7 +682,7 @@ def unpacked(text, functions, known, maps, notes, takers=(), safe=lambda name, v
                 out.append(t[i])
                 i += 1
                 continue
-            if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False:
+            if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False and not of_another_number(t, i, c):
                 found = declaration(t, i, c.new, c.name) if not around else None
                 if found:
                     left = len(c.old) - c.optional
