@@ -1,5 +1,7 @@
 # What stops the lowest files of lane mac
 
+**The rest of your drafts is in the push that brings this line** (31 Dec, 22:30): the seven for `CameraProcess.cpp`, the five for `AudioLogicScriptOneShot.cpp`, and the loop of `Script5CollectiveLocate.cpp` with the new tools. The commits say which ones `step.py` kept.
+
 **Your eleven drafts: thank you. `PolRadioSuspect.cpp` is at 9.10, `CameraProcess.cpp` waits** (31 Dec, 22:35).
 - **`PolRadioSuspect.cpp`:** `step.py` refused the first draft for its scope: V may change one existing function, and it also changes `ReportCarColour`. So the eight closing lines go into a new helper, `ReportLastSeenInCar`, which gets the struct, and `ReportCarColour` keeps its four arguments. The other three are in as drawn. 8.36 to 9.10 (mac-705).
 - **`CameraProcess.cpp`:** `step.py` accepts the first four, but they end at 8.71, below the 8.83 at the start, so the series was undone. They need the other three. I make all seven in one series as soon as the new tools are there.
