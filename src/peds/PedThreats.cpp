@@ -56,6 +56,12 @@ CPed::OurPedCanSeeThisOne(CEntity *target)
 	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), colpoint, ent, true, false, false, false, false, false);
 }
 
+struct ThreatPlaces
+{
+	CVector ourPos;
+	CVector2D explosionPos;
+};
+
 struct ClosestThreat
 {
 	float dist;
@@ -80,7 +86,7 @@ IsNoThreatTo(CPed *ped, CPed *nearPed)
 
 #ifndef VC_PED_PORTS
 static void
-LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
+LookForPedToFear(CPed *ped, int fearFlags, const ThreatPlaces &places, ClosestThreat &threat)
 {
 	for (int i = 0; i < ped->m_numNearPeds; i++) {
 		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
@@ -98,9 +104,9 @@ LookForPedToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2
 		if (nearPed->m_fHealth > 0.0f && ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
 			// FIX: Taken from VC
 #ifdef FIX_BUGS
-			float nearPedDistSqr = (nearPed->GetPosition() - ourPos).MagnitudeSqr2D();
+			float nearPedDistSqr = (nearPed->GetPosition() - places.ourPos).MagnitudeSqr2D();
 #else
-			float nearPedDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+			float nearPedDistSqr = (CVector2D(places.ourPos) - places.explosionPos).MagnitudeSqr();
 #endif
 			FearIfCloser(threat, ped->m_nearPeds[i], nearPedDistSqr);
 		}
@@ -131,15 +137,117 @@ IsNextToFear(const ClosestThreat &threat, float nearPedDistSqr, bool weSawOurEne
 	return sq(threat.dist) > nearPedDistSqr && !weSawOurEnemy;
 }
 
+static bool
+IsInLineOfSight(const CVector &ourPos, CPed *nearPed)
+{
+	CColPoint foundCol;
+	CEntity *foundEnt;
+
+	// We don't see him yet but he's behind a ped, vehicle or object
+	// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
+	return !CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
+		true, false, false, false, false, false, false);
+}
+
+// What a ped knows of its enemies while it looks for them
+struct EnemySearch
+{
+	bool weSawOurEnemy;
+	bool weMaySeeOurEnemy;
+	float closestEnemyDist;
+};
+
+// A ped near another one, by its number in the list of that ped
+struct NearPed
+{
+	CPed *ped;
+	int i;
+};
+
+static void
+FearAttackerInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	float enemyDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+	if (sq(search.closestEnemyDist) > enemyDistSqr) {
+		float enemyDist = Sqrt(enemyDistSqr);
+		search.weSawOurEnemy = true;
+		threat.dist = enemyDist;
+		search.closestEnemyDist = enemyDist;
+		threat.ped = other.ped->m_nearPeds[other.i];
+	}
+}
+
+static void
+FearPedInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	float nearPedDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+	if (IsNextToFear(threat, nearPedDistSqr, search.weSawOurEnemy)) {
+		threat.dist = Sqrt(nearPedDistSqr);
+		threat.ped = other.ped->m_nearPeds[other.i];
+	}
+}
+
+static void
+WatchPedInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	if (other.ped->m_nearPeds[other.i]->m_nPedState == PED_ATTACK) {
+		if (other.ped->m_nearPeds[other.i]->m_pedInObjective == other.ped) {
+			FearAttackerInSight(other, ourPos, threat, search);
+		}
+	} else {
+		FearPedInSight(other, ourPos, threat, search);
+	}
+}
+
+static void
+FearHiddenAttacker(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	float enemyDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+	if (sq(search.closestEnemyDist) > enemyDistSqr) {
+		float enemyDist = Sqrt(enemyDistSqr);
+		search.weMaySeeOurEnemy = true;
+		threat.dist = enemyDist;
+		search.closestEnemyDist = enemyDist;
+		threat.ped = other.ped->m_nearPeds[other.i];
+	}
+}
+
+static void
+WatchHiddenPed(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	CPed *nearPed = other.ped->m_nearPeds[other.i];
+	if (nearPed->m_nPedState != PED_ATTACK || !IsInLineOfSight(ourPos, nearPed))
+		return;
+
+	if (nearPed->m_pedInObjective == other.ped) {
+		FearHiddenAttacker(other, ourPos, threat, search);
+	} else if (!nearPed->GetWeapon()->IsTypeMelee() && !search.weMaySeeOurEnemy) {
+		float nearPedDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+		if (sq(threat.dist) > nearPedDistSqr) {
+			search.weMaySeeOurEnemy = true;
+			threat.dist = Sqrt(nearPedDistSqr);
+			threat.ped = other.ped->m_nearPeds[other.i];
+		}
+	}
+}
+
+static void
+WatchNearPed(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	if (other.ped->OurPedCanSeeThisOne(other.ped->m_nearPeds[other.i])) {
+		WatchPedInSight(other, ourPos, threat, search);
+	} else if (!search.weSawOurEnemy) {
+		WatchHiddenPed(other, ourPos, threat, search);
+	}
+}
+
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
-	bool weSawOurEnemy = false;
-	bool weMaySeeOurEnemy = false;
-	float closestEnemyDist = 60.0f;
 	if (!IsTimeToLookForEnemies(ped))
 		return;
 
+	EnemySearch search = { false, false, 60.0f };
 	for (int i = 0; i < ped->m_numNearPeds; ++i) {
 		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
 			continue;
@@ -151,57 +259,7 @@ LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &thr
 			continue;
 
 		// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-		if (ped->OurPedCanSeeThisOne(ped->m_nearPeds[i])) {
-			if (ped->m_nearPeds[i]->m_nPedState == PED_ATTACK) {
-				if (ped->m_nearPeds[i]->m_pedInObjective == ped) {
-
-					float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-					if (sq(closestEnemyDist) > enemyDistSqr) {
-						float enemyDist = Sqrt(enemyDistSqr);
-						weSawOurEnemy = true;
-						threat.dist = enemyDist;
-						closestEnemyDist = enemyDist;
-						threat.ped = ped->m_nearPeds[i];
-					}
-				}
-			} else {
-				float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-				if (IsNextToFear(threat, nearPedDistSqr, weSawOurEnemy)) {
-					threat.dist = Sqrt(nearPedDistSqr);
-					threat.ped = ped->m_nearPeds[i];
-				}
-			}
-		} else if (!weSawOurEnemy) {
-			CPed *nearPed = ped->m_nearPeds[i];
-			if (nearPed->m_nPedState == PED_ATTACK) {
-				CColPoint foundCol;
-				CEntity *foundEnt;
-
-				// We don't see him yet but he's behind a ped, vehicle or object
-				// VC also has ability to include objects to line of sight check here (via last bit of flagsL)
-				if (!CWorld::ProcessLineOfSight(ourPos, nearPed->GetPosition(), foundCol, foundEnt,
-					true, false, false, false, false, false, false)) {
-
-					if (nearPed->m_pedInObjective == ped) {
-						float enemyDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-						if (sq(closestEnemyDist) > enemyDistSqr) {
-							float enemyDist = Sqrt(enemyDistSqr);
-							weMaySeeOurEnemy = true;
-							threat.dist = enemyDist;
-							closestEnemyDist = enemyDist;
-							threat.ped = ped->m_nearPeds[i];
-						}
-					} else if (!nearPed->GetWeapon()->IsTypeMelee() && !weMaySeeOurEnemy) {
-						float nearPedDistSqr = (ped->m_nearPeds[i]->GetPosition() - ourPos).MagnitudeSqr2D();
-						if (sq(threat.dist) > nearPedDistSqr) {
-							weMaySeeOurEnemy = true;
-							threat.dist = Sqrt(nearPedDistSqr);
-							threat.ped = ped->m_nearPeds[i];
-						}
-					}
-				}
-			}
-		}
+		WatchNearPed({ ped, i }, ourPos, threat, search);
 	}
 }
 #endif
@@ -213,11 +271,11 @@ SeesLivingDriver(CPed *ped, CPed *driver, CVehicle *nearVeh)
 }
 
 static void
-LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
+LookForDriverToFear(CPed *ped, int fearFlags, const ThreatPlaces &places, ClosestThreat &threat)
 {
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(places.ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
 	CVehicle* foundVeh = nil;
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* nearVeh = (CVehicle*)vehicles[i];
@@ -234,9 +292,9 @@ LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVect
 		if (SeesLivingDriver(ped, driver, nearVeh)) {
 			// FIX: Taken from VC
 #ifdef FIX_BUGS
-			float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
+			float driverDistSqr = (driver->GetPosition() - places.ourPos).MagnitudeSqr2D();
 #else
-			float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+			float driverDistSqr = (CVector2D(places.ourPos) - places.explosionPos).MagnitudeSqr();
 #endif
 			FearIfCloser(threat, nearVeh->pDriver, driverDistSqr);
 		}
@@ -248,11 +306,11 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 {
 	ClosestThreat threat = { 60.0f, 0, nil };
 #ifndef VC_PED_PORTS
-	LookForPedToFear(ped, fearFlags, ourPos, explosionPos, threat);
+	LookForPedToFear(ped, fearFlags, { ourPos, explosionPos }, threat);
 #else
 	LookForEnemy(ped, fearFlags, ourPos, threat);
 #endif
-	LookForDriverToFear(ped, fearFlags, ourPos, explosionPos, threat);
+	LookForDriverToFear(ped, fearFlags, { ourPos, explosionPos }, threat);
 	ped->m_threatEntity = threat.ped;
 	if (ped->m_threatEntity)
 		ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);

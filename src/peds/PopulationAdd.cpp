@@ -243,6 +243,48 @@ HasNoModelToAdd(uint32 pedTypeToAdd, int32 &modelToAdd)
 	return false;
 }
 
+// Which peds are added, how many, and around whom
+struct NewPeds
+{
+	uint32 pedTypeToAdd;
+	int pedAmount;
+	CVector playerCentreOfWorld;
+};
+
+static void
+AddPedsAt(const NewPeds &newPeds, int32 &modelToAdd, CVector &generatedCoors, CPed *&gangLeader)
+{
+	for (int i = 0; i < newPeds.pedAmount; ++i) {
+		if (HasNoModelToAdd(newPeds.pedTypeToAdd, modelToAdd))
+			return;
+		generatedCoors.z += 0.7f;
+
+		// What? How can this not be met?
+		PlaceNearLeaderIfAny(gangLeader, i, newPeds.pedAmount, generatedCoors);
+		if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
+			break;
+
+		// Why no love for last gang member?!
+		if (i + 1 < newPeds.pedAmount && HasNoGroundNearby(generatedCoors))
+			return;
+		bool farEnoughToAdd = true;
+		CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, newPeds.playerCentreOfWorld);
+		if (!farEnoughToAdd)
+			break;
+		CPed *newPed = CPopulation::AddPed((ePedType)newPeds.pedTypeToAdd, modelToAdd, generatedCoors);
+		newPed->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
+
+		JoinGang(newPed, i, gangLeader);
+		CVisibilityPlugins::SetClumpAlpha(newPed->GetClump(), 0);
+		/*
+		// Pointless, this is already a for loop
+		if (i + 1 > newPeds.pedAmount)
+			break;
+		if (newPeds.pedAmount <= 1)
+			break; */
+	}
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -285,33 +327,5 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	if (!foundCoors)
 		return;
 
-	for (int i = 0; i < pedAmount; ++i) {
-		if (HasNoModelToAdd(pedTypeToAdd, modelToAdd))
-			return;
-		generatedCoors.z += 0.7f;
-
-		// What? How can this not be met?
-		PlaceNearLeaderIfAny(gangLeader, i, pedAmount, generatedCoors);
-		if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
-			break;
-
-		// Why no love for last gang member?!
-		if (i + 1 < pedAmount && HasNoGroundNearby(generatedCoors))
-			return;
-		bool farEnoughToAdd = true;
-		CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, playerCentreOfWorld);
-		if (!farEnoughToAdd)
-			break;
-		CPed *newPed = AddPed((ePedType)pedTypeToAdd, modelToAdd, generatedCoors);
-		newPed->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
-
-		JoinGang(newPed, i, gangLeader);
-		CVisibilityPlugins::SetClumpAlpha(newPed->GetClump(), 0);
-		/*
-		// Pointless, this is already a for loop
-		if (i + 1 > pedAmount)
-			break;
-		if (pedAmount <= 1)
-			break; */
-	}
+	AddPedsAt({ pedTypeToAdd, pedAmount, playerCentreOfWorld }, modelToAdd, generatedCoors, gangLeader);
 }

@@ -6,6 +6,20 @@
 class CGeneral
 {
 public:
+	static float GetATanOfSteepXY(float x, float y){
+		if(y > 0.0f){
+			if(x > 0.0f)
+				return 0.5f*PI - Atan2(x / y, 1.0f);
+			else
+				return 0.5f*PI + Atan2(-x / y, 1.0f);
+		}else{
+			if(x > 0.0f)
+				return 1.5f*PI + Atan2(x / -y, 1.0f);
+			else
+				return 1.5f*PI - Atan2(-x / -y, 1.0f);
+		}
+	}
+
 	static float GetATanOfXY(float x, float y){
 		if(x == 0.0f && y == 0.0f)
 			return 0.0f;
@@ -13,17 +27,7 @@ public:
 		float yabs = Abs(y);
 
 		if(xabs < yabs){
-			if(y > 0.0f){
-				if(x > 0.0f)
-					return 0.5f*PI - Atan2(x / y, 1.0f);
-				else
-					return 0.5f*PI + Atan2(-x / y, 1.0f);
-			}else{
-				if(x > 0.0f)
-					return 1.5f*PI + Atan2(x / -y, 1.0f);
-				else
-					return 1.5f*PI - Atan2(-x / -y, 1.0f);
-			}
+			return GetATanOfSteepXY(x, y);
 		}else{
 			if(y > 0.0f){
 				if(x > 0.0f)
@@ -39,35 +43,28 @@ public:
 		}
 	}
 
-	static float LimitAngle(float angle)
+	static float LimitToHalfTurns(float result, float halfTurn)
 	{
-		float result = angle;
-
-		while (result >= 180.0f) {
-			result -= 2 * 180.0f;
+		while (result >= halfTurn) {
+			result -= 2 * halfTurn;
 		}
 
-		while (result < -180.0f) {
-			result += 2 * 180.0f;
+		while (result < -halfTurn) {
+			result += 2 * halfTurn;
 		}
 
 		return result;
 	}
 
+	static float LimitAngle(float angle)
+	{
+		return LimitToHalfTurns(angle, 180.0f);
+	}
+
 
 	static float LimitRadianAngle(float angle)
 	{
-		float result = Clamp(angle, -25.0f, 25.0f);
-
-		while (result >= PI) {
-			result -= 2 * PI;
-		}
-
-		while (result < -PI) {
-			result += 2 * PI;
-		}
-	
-		return result;
+		return LimitToHalfTurns(Clamp(angle, -25.0f, 25.0f), PI);
 	}
 
 	// Returns an angle such that x2/y2 looks at x1/y1 with its forward vector if rotated by that angle

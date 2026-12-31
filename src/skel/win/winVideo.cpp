@@ -484,6 +484,30 @@ IsNotDefaultVideoMode(const RwVideoMode &vm, int w, int h, int d)
 		|| vm.depth != d
 		|| !(vm.flags & rwVIDEOMODEEXCLUSIVE);
 }
+
+static void
+LookForDefaultMode(RwVideoMode &vm, RwBool &modeFound)
+{
+#ifdef DEFAULT_NATIVE_RESOLUTION
+	// get the native video mode
+	HDC hDevice = GetDC(NULL);
+	int w = GetDeviceCaps(hDevice, HORZRES);
+	int h = GetDeviceCaps(hDevice, VERTRES);
+	int d = GetDeviceCaps(hDevice, BITSPIXEL);
+#else
+	const int w = 640;
+	const int h = 480;
+	const int d = 16;
+#endif
+	while ( !modeFound && GcurSelVM < RwEngineGetNumVideoModes() )
+	{
+		RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+		if ( IsNotDefaultVideoMode(vm, w, h, d) )
+			++GcurSelVM;
+		else
+			modeFound = TRUE;
+	}
+}
 #endif
 
 RwBool
@@ -512,25 +536,7 @@ psSelectDevice()
 		}
 		else
 		{
-#ifdef DEFAULT_NATIVE_RESOLUTION
-			// get the native video mode
-			HDC hDevice = GetDC(NULL);
-			int w = GetDeviceCaps(hDevice, HORZRES);
-			int h = GetDeviceCaps(hDevice, VERTRES);
-			int d = GetDeviceCaps(hDevice, BITSPIXEL);
-#else
-			const int w = 640;
-			const int h = 480;
-			const int d = 16;
-#endif
-			while ( !modeFound && GcurSelVM < RwEngineGetNumVideoModes() )
-			{
-				RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-				if ( IsNotDefaultVideoMode(vm, w, h, d) )
-					++GcurSelVM;
-				else
-					modeFound = TRUE;
-			}
+			LookForDefaultMode(vm, modeFound);
 			
 			if ( !modeFound )
 			{
