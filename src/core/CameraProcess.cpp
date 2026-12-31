@@ -178,6 +178,36 @@ FindAnglesOfFront(const CVector &tmpFront, float &Alpha_other, float &Beta_other
 }
 #endif
 
+#ifdef PS2_CAM_TRANSITION
+// What the old and the new camera look at
+struct LooksOfTransition
+{
+	bool atPlayerNow;
+	bool atPlayerBefore;
+	bool pedMode;
+};
+#endif
+
+#ifdef PS2_CAM_TRANSITION
+static void
+LookBeforeAndAfter(CCamera *camera, LooksOfTransition &looks)
+{
+	bool setWait = false;
+	if(camera->Cams[camera->ActiveCam].CamTargetEntity == camera->Cams[(camera->ActiveCam+1)%2].CamTargetEntity){
+		FindCamsAtPlayer(camera, looks.atPlayerNow, looks.atPlayerBefore);
+
+		if(IsPedBeforeAndAfter(camera))
+			looks.pedMode = true;
+	}
+
+	if(looks.atPlayerNow && looks.atPlayerBefore){
+		WaitWhenFar(camera, setWait);
+	}
+	if(setWait)
+		camera->m_bWaitForInterpolToFinish = true;
+}
+#endif
+
 void
 CCamera::Process(void)
 {
@@ -232,23 +262,8 @@ CCamera::Process(void)
 	if(m_uiTransitionState != 0 && !lookLRBVehicle){
 		// Process transition
 #ifdef PS2_CAM_TRANSITION
-		bool lookingAtPlayerNow = false;
-		bool wasLookingAtPlayer = false;
-		bool transitionPedMode = false;
-		bool setWait = false;
-		if(Cams[ActiveCam].CamTargetEntity == Cams[(ActiveCam+1)%2].CamTargetEntity){
-			FindCamsAtPlayer(this, lookingAtPlayerNow, wasLookingAtPlayer);
-
-			if(IsPedBeforeAndAfter(this))
-				transitionPedMode = true;
-		}
-
-		if(lookingAtPlayerNow && wasLookingAtPlayer){
-			WaitWhenFar(this, setWait);
-		}
-		if(setWait)
-			m_bWaitForInterpolToFinish = true;
-
+		LooksOfTransition looks = { false, false, false };
+		LookBeforeAndAfter(this, looks);
 
 		uint32 currentTime = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
 		if(currentTime >= m_uiTransitionDuration)
@@ -278,7 +293,7 @@ CCamera::Process(void)
 		float Beta = inter*DeltaBeta + Beta_other;
 
 		CVector FudgedTargetCoors;
-		if(lookingAtPlayerNow && wasLookingAtPlayer){
+		if(looks.atPlayerNow && looks.atPlayerBefore){
 			// BUG? how is this interpolation ever used when values are overwritten below?
 			KeepAwayFromPlayer(this, view.Source, Beta);
 
@@ -297,7 +312,7 @@ CCamera::Process(void)
 		}else
 			WasPreviouslyInterSyhonFollowPed = false;
 
-		if(transitionPedMode){
+		if(looks.pedMode){
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
 			PreviousFudgedTargetCoors = FudgedTargetCoors;
 			KeepMinDistance(this, view.Source);
