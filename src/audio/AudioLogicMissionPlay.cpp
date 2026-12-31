@@ -122,6 +122,25 @@ PlayMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay)
 	}
 }
 
+static void
+PlayOrPretendMissionAudio(cAudioManager *audio, uint8 &nCheckPlayingDelay, uint8 &nFramesUntilFailedLoad, uint8 &nFramesForPretendPlaying)
+{
+	if (!audio->m_bIsMissionAudioAllowedToPlay)
+		return;
+	if (g_bMissionAudioLoadFailed) {
+		if (audio->m_bTimerJustReset) {
+			ClearAndStopMissionAudio(audio);
+			nFramesForPretendPlaying = 0;
+			nCheckPlayingDelay = 0;
+			nFramesUntilFailedLoad = 0;
+		} else if (!audio->m_bIsPaused) {
+			PretendToPlayMissionAudio(audio, nFramesForPretendPlaying);
+		}
+		return;
+	}
+	PlayMissionAudio(audio, nCheckPlayingDelay);
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -165,20 +184,7 @@ cAudioManager::ProcessMissionAudio()
 		}
 #endif
 	case LOADING_STATUS_LOADED:
-		if (!m_bIsMissionAudioAllowedToPlay)
-			break;
-		if (g_bMissionAudioLoadFailed) {
-			if (m_bTimerJustReset) {
-				ClearAndStopMissionAudio(this);
-				nFramesForPretendPlaying = 0;
-				nCheckPlayingDelay = 0;
-				nFramesUntilFailedLoad = 0;
-			} else if (!m_bIsPaused) {
-				PretendToPlayMissionAudio(this, nFramesForPretendPlaying);
-			}
-			break;
-		}
-		PlayMissionAudio(this, nCheckPlayingDelay);
+		PlayOrPretendMissionAudio(this, nCheckPlayingDelay, nFramesUntilFailedLoad, nFramesForPretendPlaying);
 		break;
 	default:
 		return;
