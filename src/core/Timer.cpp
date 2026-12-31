@@ -245,6 +245,17 @@ LimitTimeStep(float &timeStep, uint32 &time, uint32 previousTime)
 	}
 }
 
+static void
+CountLogicalFrames(double dblUpdInMs, double &frameTimeLogical, uint32 &framesPassed)
+{
+	framesPassed = 0;
+	frameTimeLogical += dblUpdInMs;
+	while(frameTimeLogical >= 1000.0 / 30.0) {
+		frameTimeLogical -= 1000.0 / 30.0;
+		framesPassed++;
+	}
+}
+
 void CTimer::Update(void)
 {
 	static double frameTimeLogical = 0.0;
@@ -297,12 +308,7 @@ void CTimer::Update(void)
 #endif
 
 	// count frames as if we're running at 30 fps
-	m_LogicalFramesPassed = 0;
-	frameTimeLogical += dblUpdInMs;
-	while(frameTimeLogical >= 1000.0 / 30.0) {
-		frameTimeLogical -= 1000.0 / 30.0;
-		m_LogicalFramesPassed++;
-	}
+	CountLogicalFrames(dblUpdInMs, frameTimeLogical, m_LogicalFramesPassed);
 	m_LogicalFrameCounter += m_LogicalFramesPassed;
 
 	frameTimeFraction += dblUpdInMs;
