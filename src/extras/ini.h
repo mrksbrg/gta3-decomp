@@ -590,6 +590,18 @@ namespace mINI
 			output.emplace_back(outputLine);
 		}
 
+		void keepKeyLine(T_LineData& output, std::string const& line, std::string const& value, std::string& outputValue)
+		{
+			if (value == outputValue)
+			{
+				output.emplace_back(line);
+			}
+			else
+			{
+				changeValue(output, line, outputValue);
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -644,14 +656,7 @@ namespace mINI
 							if (collection.has(key))
 							{
 								auto outputValue = collection[key];
-								if (value == outputValue)
-								{
-									output.emplace_back(*line);
-								}
-								else
-								{
-									changeValue(output, *line, outputValue);
-								}
+								keepKeyLine(output, *line, value, outputValue);
 								lastKeyLine = output.size();
 							}
 						}
