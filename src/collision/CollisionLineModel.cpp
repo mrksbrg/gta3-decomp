@@ -71,6 +71,16 @@ HitSpheres(const LineAtModel &at, CColPoint &point, float &coldist)
 		CCollision::ProcessLineSphere(*at.line, at.model->spheres[i], point, coldist);
 	}
 }
+
+static void
+HitBoxes(const LineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numBoxes; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->boxes[i].surface)) continue;
+		CCollision::ProcessLineBox(*at.line, at.model->boxes[i], point, coldist);
+	}
+}
 #endif
 
 bool
@@ -178,10 +188,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	float coldist = mindist;
 	HitSpheres({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		ProcessLineBox(newline, model.boxes[i], point, coldist);
-	}
+	HitBoxes({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
 	CalculateTrianglePlanes(&model);
 	for(i = 0; i < model.numTriangles; i++){
