@@ -172,26 +172,7 @@ bool CPad::HornJustDown(void)
 static bool
 IsGunButton(int16 mode, bool circle, bool rightShoulder)
 {
-	switch (mode)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return circle;
-
-			break;
-		}
-
-		case 3:
-		{
-			return rightShoulder;
-
-			break;
-		}
-	}
-
-	return false;
+	return PickByMode(mode, { circle, circle, circle, rightShoulder });
 }
 
 bool CPad::GetCarGunFired(void)
