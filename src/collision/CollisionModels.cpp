@@ -260,6 +260,24 @@ TakeAllLines(const CColModel &modelA, int *aLineIndicesA, int &numLinesA)
 	for(i = 0; i < modelA.numLines; i++)
 		aLineIndicesA[numLinesA++] = i;
 }
+
+struct LinesOfModel
+{
+	int *aLineIndicesA;
+	int numLinesA;
+	bool *aCollided;
+};
+
+static void
+MoveLinePointsToWorld(const CMatrix &matrixB, const LinesOfModel &lines, CColPoint *linepoints)
+{
+	int i, j;
+	for(i = 0; i < lines.numLinesA; i++)
+		if(lines.aCollided[i]){
+			j = lines.aLineIndicesA[i];
+			MovePointToWorld(matrixB, linepoints[j]);
+		}
+}
 #endif
 
 #ifdef VU_COLLISION
@@ -744,7 +762,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	static CColSphere aSpheresA[MAXNUMSPHERES];
 	static CColLine aLinesA[MAXNUMLINES];
 	static CMatrix matAB, matBA;
-	int i, j;
+	int i;
 
 	assert(modelA.numSpheres <= MAXNUMSPHERES);
 	assert(modelA.numLines <= MAXNUMLINES);
@@ -801,11 +819,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	for(i = 0; i < numLinesA; i++){
 		CollideLineWithVolumes(i, modelB, { aLinesA, aLineIndicesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided });
 	}
-	for(i = 0; i < numLinesA; i++)
-		if(aCollided[i]){
-			j = aLineIndicesA[i];
-			MovePointToWorld(matrixB, linepoints[j]);
-		}
+	MoveLinePointsToWorld(matrixB, { aLineIndicesA, numLinesA, aCollided }, linepoints);
 
 	return numCollisions;	// sphere collisions
 #endif
