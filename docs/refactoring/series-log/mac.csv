@@ -547,4 +547,4 @@ mac-545,src/core/PadCar.cpp,smell Code Duplication,2026-12-31 00:59,fd431f11b2,9
 mac-546,src/core/PadOnFoot.cpp,smell Code Duplication,2026-12-31 01:02,46d0874084,9.38,5,2026-12-31 01:03,de154bb27a,10.0,kept
 mac-547,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 01:04,83d575dc03,9.68,0,2026-12-31 01:04,9151a3ff7a,9.68,undone
 mac-548,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-31 01:04,af61838f0f,6.52,1,2026-12-31 01:05,694b081c30,8.24,kept
-mac-549,src/core/Zones.cpp,smell Excess Number of Function Arguments,2026-12-31 01:05,68cc8d8932,9.68,,,,,open
+mac-549,src/core/Zones.cpp,smell Excess Number of Function Arguments,2026-12-31 01:05,68cc8d8932,9.68,4,2026-12-31 01:09,fd27500e78,10.0,kept
