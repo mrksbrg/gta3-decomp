@@ -26,6 +26,7 @@
 #include "FrontEndControls.h"
 #include "MemoryCard.h"
 #include "FrontendPs2Shared.h"
+#include "ValueTable.h"
 
 #define CRect_SZ(x, y, w, h) CRect(x, y, x+w, y+h)
 #ifdef GTA_PC
@@ -181,19 +182,20 @@ DrawOverwrittenTabs(CMenuManager *menu)
 	}
 }
 
+static const ValueRow<int32, float> ShadowsOfTabs[] = {
+	{ PAGE_STATS, 88.0f },
+	{ PAGE_LOAD, 286.0f },	// actually controls
+	{ PAGE_BRIEFS, 154.0f },	// actually load
+	{ PAGE_CONTROLS, 220.0f },	// actually briefs
+	{ PAGE_AUDIO, 352.0f },
+	{ PAGE_DISPLAY, 418.0f },
+	{ PAGE_LANGUAGE, 484.0f },
+};
+
 static void
 FindShadowOfTab(CMenuManager *menu, float &posX)
 {
-	switch(menu->field_18)
-	{
-	case PAGE_STATS: posX = 88.0f; break;
-	case PAGE_LOAD: posX = 286.0f; break;	// actually controls
-	case PAGE_BRIEFS: posX = 154.0f; break;	// actually load
-	case PAGE_CONTROLS: posX = 220.0f; break;	// actually briefs
-	case PAGE_AUDIO: posX = 352.0f; break;
-	case PAGE_DISPLAY: posX = 418.0f; break;
-	case PAGE_LANGUAGE: posX = 484.0f; break;
-	}
+	posX = FindValue<int32, float>(ShadowsOfTabs, menu->field_18, posX);
 }
 
 void
