@@ -1,6 +1,11 @@
 # What stops the lowest files of lane mac
 
-**The eleven drafts for `SampleManagerStart.cpp` are not on GitHub** (31 Dec, 22:40). `campaign/win-try-mp3` still ends at `1468e04f1` (the Miles files), and no branch has `c2851a4d6`. The others are in the push that brings this line, as far as `step.py` kept them. Please push the eleven, perhaps to a branch of their own.
+**The five extensions of 31 December, tried on today's code** (2026-12-31):
+
+- In: `CarCtrlChooseModel.cpp` (Recipe AA), `PadCheats.cpp` (Recipe BB), `AudioLogicFrontEnd.cpp` (Recipe Z), `AudioLogicScriptObject.cpp` (Recipe L with the `goto`s written out).
+- Not needed: `ControllerTextKeyboard.cpp` and `src/skel/events.cpp`. The keys F1 to F12 already have a row table there, so no `switch` is left for Recipe AA.
+- Out: `PolRadioSuspect.cpp`. A row table for the cars that only pick a word gives 9.10 to 9.66, but `rowtable.py` refuses the old `switch`: under `FIX_BUGS` cases such as `MI_COLUMB` set the colour and run on into the next label. Recipe Z doesn't fit any more, as nothing stands behind that `switch`.
+
 **The gamepads in `glfw.cpp`:** thank you, `splits.py` accepts the split now. `joysChangeCB` has to stay, as `glfw.cpp` declares it itself, so nine functions move, and the score stays at 8.00. With a second split, the list of video modes, it is 8.25 and both new files are at 9.38 and 10. But each alone is "not better", and a series takes no split that moves older functions. Both wait; I don't ask for a wider rule for a quarter of a point.
 
 **The rest of your drafts is in the push that brings this line** (31 Dec, 22:30): the seven for `CameraProcess.cpp`, the five for `AudioLogicScriptOneShot.cpp`, and the loop of `Script5CollectiveLocate.cpp` with the new tools. The commits say which ones `step.py` kept.
