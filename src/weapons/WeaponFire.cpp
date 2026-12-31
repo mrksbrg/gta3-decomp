@@ -287,17 +287,8 @@ static const PlainWeapon aPlainWeapons[] = {
 };
 
 static void
-FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+FirePlainWeapon(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
-	for ( const AimedWeapon &aimed : aAimedWeapons )
-	{
-		if ( aimed.type == weapon->m_eWeaponType )
-		{
-			aimed.fire(weapon, shooter, source, fired);
-			return;
-		}
-	}
-
 	for ( const PlainWeapon &plain : aPlainWeapons )
 	{
 		if ( plain.type == weapon->m_eWeaponType )
@@ -330,6 +321,21 @@ FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 			break;
 		}
 	}
+}
+
+static void
+FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	for ( const AimedWeapon &aimed : aAimedWeapons )
+	{
+		if ( aimed.type == weapon->m_eWeaponType )
+		{
+			aimed.fire(weapon, shooter, source, fired);
+			return;
+		}
+	}
+
+	FirePlainWeapon(weapon, shooter, source, fired);
 }
 
 bool
