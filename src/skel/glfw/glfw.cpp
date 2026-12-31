@@ -369,6 +369,14 @@ FindWindowsNTVersion(const OSVERSIONINFO &verInfo)
 }
 #endif
 
+#ifdef _WIN32
+static bool
+IsWindows98OrLater(const OSVERSIONINFO &verInfo)
+{
+	return verInfo.dwMajorVersion > 4 || verInfo.dwMajorVersion == 4 && verInfo.dwMinorVersion != 0;
+}
+#endif
+
 static void
 FindOperatingSystem(void)
 {
@@ -386,7 +394,7 @@ FindOperatingSystem(void)
 	}
 	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
 	{
-		if ( verInfo.dwMajorVersion > 4 || verInfo.dwMajorVersion == 4 && verInfo.dwMinorVersion != 0 )
+		if ( IsWindows98OrLater(verInfo) )
 		{
 			debug("Operating System is Win98\n");
 			_dwOperatingSystemVersion = OS_WIN98;
