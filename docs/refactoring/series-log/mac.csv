@@ -688,4 +688,4 @@ mac-686,src/core/ControllerConfig.cpp,smell Bumpy Road Ahead,2026-12-31 18:42,77
 mac-687,src/control/Script5CollectiveLocateChar.cpp,smell Bumpy Road Ahead,2026-12-31 19:43,a406b032c1,9.6,2,2026-12-31 19:44,976d42861b,9.68,kept
 mac-688,src/control/Script5CollectiveLocateCar.cpp,smell Bumpy Road Ahead,2026-12-31 19:44,5554ef8af3,9.63,0,2026-12-31 19:45,16d72d8c8e,9.63,undone
 mac-689,src/control/Script5CollectiveLocatePlayer.cpp,smell Bumpy Road Ahead,2026-12-31 19:45,ac47b036e8,9.63,0,2026-12-31 19:45,830500c7f6,9.63,undone
-mac-690,src/control/Script5CollectiveLocateCar.cpp,smell Bumpy Road Ahead,2026-12-31 19:49,bc62026fd2,9.63,,,,,open
+mac-690,src/control/Script5CollectiveLocateCar.cpp,smell Bumpy Road Ahead,2026-12-31 19:49,bc62026fd2,9.63,2,2026-12-31 19:50,2f6b9e6fe1,9.68,kept
