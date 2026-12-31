@@ -503,6 +503,8 @@ def without_cast(v, kind):
 
 
 def is_foreign(t, i, c):
+    if i > 4 and t[i - 2:i] == ["]", "."] and t[i - 4] == "[":  # `aClocks[0].F(...)`
+        return t[i - 5] + "[]" in c.foreign and t[i - 6:i - 5] not in (["."], ["->"], ["::"])
     return i > 1 and t[i - 1] == "." and t[i - 2] in c.foreign and t[i - 3:i - 2] not in (["."], ["->"], ["::"])
 
 
@@ -521,6 +523,25 @@ def foreign(c, texts, effects):
         if kind and kind != c.owner.split("::")[-1] and len(there) == 1 and not any(
                 re.search(again, re.sub(said, "", t)) for t in seen.values() if re.search(r"\b%s\s*\.\s*%s\b" % (x, c.short), t)):
             out[x] = there[0].parameters
+    return {**out, **foreign_elements(c, texts, seen, effects)}
+
+
+def foreign_elements(c, texts, seen, effects):
+    """{`array[]`: parameters} for the calls `array[0].F(...)`, with a number or a plain name between the brackets. Each declaration of that
+    name in all of src/ says that it is an array of that one class. Each file with such a call has it itself, or a header has it as `extern`."""
+    out, call = {}, r"(?<![\w.>:)\]])(\w+)\s*\[\s*\w+\s*\]\s*\.\s*%s\s*\(" % c.short
+    for x in {m.group(1) for t in seen.values() for m in re.finditer(call, t)} if c.owner else ():
+        said = r"(?:\b(?:extern|static)\s+)?\b(?!(?:return|else|case|goto|delete)\b)(\w+)\s+%s\s*\[[^\[\]]*\]\s*;" % x
+        plain = {f: cppscan.blank(t) for f, t in texts.items() if x in t}
+        types = {m.group(1) for t in plain.values() for m in re.finditer(said, t)}
+        kind = types.pop() if len(types) == 1 else ""
+        there = [b for b in effects.bodies.get(c.short, []) if b.owner == kind]
+        shared = any(f.endswith(".h") and re.search(r"\bextern\s+%s\s+%s\s*\[" % (kind, x), t) for f, t in plain.items())
+        again = r"\b(?!(?:return|else|case|goto)\b)\w[\w:<>]*[\s*&]+%s\s*[;=,)({\[]" % x
+        users = [t for f, t in plain.items() if f in seen and any(m.group(1) == x for m in re.finditer(call, t))]
+        if kind and kind != c.owner.split("::")[-1] and len(there) == 1 and all(
+                (shared or re.search(r"(?m)^(?:static\s+)?%s\s+%s\s*\[" % (kind, x), t)) and not re.search(again, re.sub(said, "", t)) for t in users):
+            out[x + "[]"] = there[0].parameters
     return out
 
 
@@ -534,6 +555,28 @@ def is_call_of(t, i, c):
     if before in (".", "->"):
         return None if c.owner else False
     return True if not c.owner else None
+
+
+def classes_around(t):
+    """For each word the class between whose brackets it stands directly, as in a declaration of a member, or \"\""""
+    out, opened, start = [], [], 0
+    for i, x in enumerate(t):
+        out.append(opened[-1] if opened else "")
+        if x == "{":
+            head = [w for w in t[start:i] if not w.startswith("#")]
+            named = head[:1] in (["class"], ["struct"]) and len(head) > 1 and "(" not in head and "=" not in head
+            opened.append(head[1] if named else "")
+        elif x == "}" and opened:
+            opened.pop()
+        if x in ("{", "}", ";") or x.startswith("#"):
+            start = i + 1
+    return out
+
+
+def of_another_class(t, i, c, classes):
+    """Is this the declaration of a function with the same last name in another class? It is no declaration of c, whatever its types are:
+    its words have to stay as they are."""
+    return bool(c.owner and classes[i] and classes[i] != c.owner.split("::")[-1] and t[i + 1:i + 2] == ["("] and t[i - 1] not in ("::", ".", "->"))
 
 
 def rows_of_another(text, c, lines):
@@ -581,7 +624,7 @@ def unpacked(text, functions, known, maps, notes, takers=()):
     w = words(text)
     t, lines = [x for x, _ in w], [n for _, n in w]
     spans = [(g.start, g.end, next((c for c in functions if c.name == g.name), None), g.start + cppscan.blank(g.text).split("{")[0].count("\n")) for g in splits.functions(text)]
-    by = {c.short: c for c in functions}
+    by, classes = {c.short: c for c in functions}, classes_around(t)
 
     def values(i, c, around):
         """The arguments of the call at i, in the order of the new parameters, all structs written out"""
@@ -597,6 +640,10 @@ def unpacked(text, functions, known, maps, notes, takers=()):
         out, i = [], a
         while i < b:
             c = by.get(t[i])
+            if c and of_another_class(t, i, c, classes):
+                out.append(t[i])
+                i += 1
+                continue
             if c and i + 1 < len(t) and t[i + 1] == "(" and is_call_of(t, i, c) is not False:
                 found = declaration(t, i, c.new, c.name) if not around else None
                 if found:
@@ -749,8 +796,10 @@ def map_of(c, old, new, known, by, takers=()):
 def old_words(text, functions, maps):
     """The old text as unpacked() writes the new one: a declaration by its types only, and what goes into a struct now without_cast()"""
     t, by, out, i = [w for w, _ in words(text)], {c.short: c for c in functions}, [], 0
+    classes = classes_around(t)
     while i < len(t):
         c = by.get(t[i])
+        c = None if c and of_another_class(t, i, c, classes) else c
         found = declaration(t, i, c.old, c.name) if c and t[i + 1:i + 2] == ["("] else None
         if found:
             out += declared(t, i, c, found[1])
