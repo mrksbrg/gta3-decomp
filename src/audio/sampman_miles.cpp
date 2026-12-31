@@ -663,24 +663,24 @@ LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 
 		FILE *f;
 		OpenFirstTrackOnDisc(f, filepath, rootpath);
-		if ( f )
-		{
-			fclose(f);
-					
-			bool8 bFileNotFound = FALSE;
+		if ( !f )
+			continue;
 
-			MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
-					
-			if ( !bFileNotFound )
-			{
-				bInitialised = TRUE;
-				break;
-			}
-			else
-			{
-				bInitialised = FALSE;
-				continue;
-			}
+		fclose(f);
+				
+		bool8 bFileNotFound = FALSE;
+
+		MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
+				
+		if ( !bFileNotFound )
+		{
+			bInitialised = TRUE;
+			break;
+		}
+		else
+		{
+			bInitialised = FALSE;
+			continue;
 		}
 				
 	} while ( ++drive <= 'Z' );
