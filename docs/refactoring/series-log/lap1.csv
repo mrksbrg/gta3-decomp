@@ -417,3 +417,4 @@ lap1-411,src/peds/PedWalkAround.cpp,function FindWayAroundObject,2026-12-31 13:1
 lap1-412,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 13:27,7d038057a2,9.84,3,2026-12-31 13:31,498a74b6a1,9.84,undone,
 lap1-413,src/audio/sampman_milesChannels.cpp,smell Bumpy Road Ahead,2026-12-31 13:31,1fbb219a87,9.84,4,2026-12-31 13:35,0a43041f44,10.0,kept,
 lap1-414,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-31 13:55,179404c79f,9.38,2,2026-12-31 13:56,b7f2f8982c,10.0,kept,
+lap1-415,src/audio/sampman_miles.cpp,function cSampleManager::Initialise,2026-12-31 13:58,07a9ed2556,9.25,,,,,open,
