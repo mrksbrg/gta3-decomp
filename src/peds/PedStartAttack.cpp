@@ -182,7 +182,7 @@ static bool
 IsFacingWall(CPed *ped)
 {
 	CVector aimPos = ped->GetRight() * 0.1f + ped->GetForward() * 0.2f + ped->GetPosition();
-	CEntity *obstacle = CWorld::TestSphereAgainstWorld(aimPos, 0.2f, nil, true, false, false, true, false, false);
+	CEntity *obstacle = CWorld::TestSphereAgainstWorld(aimPos, 0.2f, nil, { true, false, false, true, false, false });
 	return obstacle != nil;
 }
 

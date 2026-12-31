@@ -201,6 +201,48 @@ SetWheelSpheres(void)
 	}
 }
 
+static void
+ShapeBodyPart1(void)
+{
+	int i;
+
+	s_aBodyPartSpheres1[0].radius = 0.2f;
+	s_aBodyPartSpheres1[1].radius = 0.2f;
+
+	s_aBodyPartSpheres1[0].center = CVector(0.0f, 0.0f, 0.0f);
+	s_aBodyPartSpheres1[1].center = CVector(0.8f, 0.0f, 0.0f);
+
+#ifdef FIX_BUGS
+	for (i = 0; i < ARRAY_SIZE(s_aBodyPartSpheres1); i++) {
+#else
+	for (i = 0; i < ARRAY_SIZE(s_aBootSpheres); i++) {
+#endif
+		s_aBodyPartSpheres1[i].surface = SURFACE_PED;
+		s_aBodyPartSpheres1[i].piece = 0;
+	}
+
+	CTempColModels::ms_colModelBodyPart1.boundingSphere.Set(0.7f, CVector(0.4f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelBodyPart1.boundingBox.Set(CVector(-0.3f, -0.3f, -0.3f), CVector(1.1f, 0.3f, 0.3f));
+}
+
+static void
+ShapeWheel(void)
+{
+	SetWheelSpheres();
+
+	CTempColModels::ms_colModelWheel1.boundingSphere.Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelWheel1.boundingBox.Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
+}
+
+static void
+ShapeDoor(void)
+{
+	SetDoorSpheres();
+
+	CTempColModels::ms_colModelDoor1.boundingSphere.Set(1.5f, CVector(0.0f, -0.6f, 0.0f));
+	CTempColModels::ms_colModelDoor1.boundingBox.Set(CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -233,10 +275,7 @@ CTempColModels::Initialise(void)
 
 	// Door Spheres
 
-	SetDoorSpheres();
-
-	ms_colModelDoor1.boundingSphere.Set(1.5f, CVector(0.0f, -0.6f, 0.0f));
-	ms_colModelDoor1.boundingBox.Set(CVector(-0.3f, 0.0f, -0.6f), CVector(0.3f, -1.2f, 0.6f));
+	ShapeDoor();
 
 	SET_COLMODEL_SPHERES(ms_colModelDoor1, s_aDoorSpheres);
 
@@ -296,32 +335,13 @@ CTempColModels::Initialise(void)
 
 	// Wheel Spheres
 
-	SetWheelSpheres();
-
-	ms_colModelWheel1.boundingSphere.Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
-	ms_colModelWheel1.boundingBox.Set(CVector(-0.7f, -0.4f, -0.4f), CVector(0.7f, 0.4f, 0.4f));
+	ShapeWheel();
 
 	SET_COLMODEL_SPHERES(ms_colModelWheel1, s_aWheelSpheres);
 
 	// Body Part Spheres 1
 
-	s_aBodyPartSpheres1[0].radius = 0.2f;
-	s_aBodyPartSpheres1[1].radius = 0.2f;
-
-	s_aBodyPartSpheres1[0].center = CVector(0.0f, 0.0f, 0.0f);
-	s_aBodyPartSpheres1[1].center = CVector(0.8f, 0.0f, 0.0f);
-
-#ifdef FIX_BUGS
-	for (i = 0; i < ARRAY_SIZE(s_aBodyPartSpheres1); i++) {
-#else
-	for (i = 0; i < ARRAY_SIZE(s_aBootSpheres); i++) {
-#endif
-		s_aBodyPartSpheres1[i].surface = SURFACE_PED;
-		s_aBodyPartSpheres1[i].piece = 0;
-	}
-
-	ms_colModelBodyPart1.boundingSphere.Set(0.7f, CVector(0.4f, 0.0f, 0.0f));
-	ms_colModelBodyPart1.boundingBox.Set(CVector(-0.3f, -0.3f, -0.3f), CVector(1.1f, 0.3f, 0.3f));
+	ShapeBodyPart1();
 
 	SET_COLMODEL_SPHERES(ms_colModelBodyPart1, s_aBodyPartSpheres1);
 

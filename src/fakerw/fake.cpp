@@ -463,25 +463,57 @@ RwBool RwIm3DRenderPrimitive(RwPrimitiveType primType);
 
 
 
+struct tReportedState
+{
+	RwRenderState state;
+	int32 deviceState;
+};
+
+static const tReportedState aReportedStates[] = {
+	{ rwRENDERSTATETEXTUREADDRESS, TEXTUREADDRESS },
+	{ rwRENDERSTATETEXTUREADDRESSU, TEXTUREADDRESSU },
+	{ rwRENDERSTATETEXTUREADDRESSV, TEXTUREADDRESSV },
+	{ rwRENDERSTATEZTESTENABLE, ZTESTENABLE },
+	{ rwRENDERSTATEZWRITEENABLE, ZWRITEENABLE },
+	{ rwRENDERSTATETEXTUREFILTER, TEXTUREFILTER },
+	{ rwRENDERSTATESRCBLEND, SRCBLEND },
+	{ rwRENDERSTATEDESTBLEND, DESTBLEND },
+	{ rwRENDERSTATEVERTEXALPHAENABLE, VERTEXALPHA },
+	{ rwRENDERSTATEFOGENABLE, FOGENABLE },
+	{ rwRENDERSTATECULLMODE, CULLMODE },
+};
+
+struct tFixedState
+{
+	RwRenderState state;
+	uint32 value;
+};
+
+static const tFixedState aFixedStates[] = {
+	{ rwRENDERSTATETEXTUREPERSPECTIVE, 1 },
+	{ rwRENDERSTATESHADEMODE, rwSHADEMODEGOURAUD },
+	{ rwRENDERSTATEBORDERCOLOR, 0 },
+	{ rwRENDERSTATEFOGTYPE, rwFOGTYPELINEAR },
+};
+
 RwBool RwRenderStateGet(RwRenderState state, void *value)
 {
 	uint32 *uival = (uint32*)value;
 	uint32 fog;
+	for(const tReportedState &row : aReportedStates)
+		if(row.state == state){
+			*uival = GetRenderState(row.deviceState);
+			return true;
+		}
+
+	for(const tFixedState &fixed : aFixedStates)
+		if(fixed.state == state){
+			*uival = fixed.value;
+			return true;
+		}
+
 	switch(state){
 	case rwRENDERSTATETEXTURERASTER: *(void**)value = GetRenderStatePtr(TEXTURERASTER); return true;
-	case rwRENDERSTATETEXTUREADDRESS: *uival = GetRenderState(TEXTUREADDRESS); return true;
-	case rwRENDERSTATETEXTUREADDRESSU: *uival = GetRenderState(TEXTUREADDRESSU); return true;
-	case rwRENDERSTATETEXTUREADDRESSV: *uival = GetRenderState(TEXTUREADDRESSV); return true;
-	case rwRENDERSTATETEXTUREPERSPECTIVE: *uival = 1; return true;
-	case rwRENDERSTATEZTESTENABLE: *uival = GetRenderState(ZTESTENABLE); return true;
-	case rwRENDERSTATESHADEMODE: *uival = rwSHADEMODEGOURAUD; return true;
-	case rwRENDERSTATEZWRITEENABLE: *uival = GetRenderState(ZWRITEENABLE); return true;
-	case rwRENDERSTATETEXTUREFILTER: *uival = GetRenderState(TEXTUREFILTER); return true;
-	case rwRENDERSTATESRCBLEND: *uival = GetRenderState(SRCBLEND); return true;
-	case rwRENDERSTATEDESTBLEND: *uival = GetRenderState(DESTBLEND); return true;
-	case rwRENDERSTATEVERTEXALPHAENABLE: *uival = GetRenderState(VERTEXALPHA); return true;
-	case rwRENDERSTATEBORDERCOLOR: *uival = 0; return true;
-	case rwRENDERSTATEFOGENABLE: *uival = GetRenderState(FOGENABLE); return true;
 	case rwRENDERSTATEFOGCOLOR:
 		// have to swap R and B here
 		fog = GetRenderState(FOGCOLOR);
@@ -490,45 +522,44 @@ RwBool RwRenderStateGet(RwRenderState state, void *value)
 		*uival |= fog&0xFF00;
 		*uival |= fog&0xFF000000;
 		return true;
-	case rwRENDERSTATEFOGTYPE: *uival = rwFOGTYPELINEAR; return true;
 	case rwRENDERSTATEFOGDENSITY: *(float*)value = 1.0f; return true;
-	case rwRENDERSTATECULLMODE: *uival = GetRenderState(CULLMODE); return true;
-
-	// all unsupported
-	case rwRENDERSTATEFOGTABLE:
-	case rwRENDERSTATEALPHAPRIMITIVEBUFFER:
-
-	case rwRENDERSTATESTENCILENABLE:
-	case rwRENDERSTATESTENCILFAIL:
-	case rwRENDERSTATESTENCILZFAIL:
-	case rwRENDERSTATESTENCILPASS:
-	case rwRENDERSTATESTENCILFUNCTION:
-	case rwRENDERSTATESTENCILFUNCTIONREF:
-	case rwRENDERSTATESTENCILFUNCTIONMASK:
-	case rwRENDERSTATESTENCILFUNCTIONWRITEMASK:
 	default:
+		// all others are unsupported
 		return false;
 	}
 }
+struct tDeviceState
+{
+	RwRenderState state;
+	int32 deviceState;
+};
+
+static const tDeviceState aDeviceStates[] = {
+	{ rwRENDERSTATETEXTUREADDRESS, TEXTUREADDRESS },
+	{ rwRENDERSTATETEXTUREADDRESSU, TEXTUREADDRESSU },
+	{ rwRENDERSTATETEXTUREADDRESSV, TEXTUREADDRESSV },
+	{ rwRENDERSTATEZTESTENABLE, ZTESTENABLE },
+	{ rwRENDERSTATEZWRITEENABLE, ZWRITEENABLE },
+	{ rwRENDERSTATETEXTUREFILTER, TEXTUREFILTER },
+	{ rwRENDERSTATESRCBLEND, SRCBLEND },
+	{ rwRENDERSTATEDESTBLEND, DESTBLEND },
+	{ rwRENDERSTATEVERTEXALPHAENABLE, VERTEXALPHA },
+	{ rwRENDERSTATEFOGENABLE, FOGENABLE },
+	{ rwRENDERSTATECULLMODE, CULLMODE },
+};
+
 RwBool RwRenderStateSet(RwRenderState state, void *value)
 {
 	uint32 uival = (uintptr)value;
 	uint32 fog;
+	for(const tDeviceState &row : aDeviceStates)
+		if(row.state == state){
+			SetRenderState(row.deviceState, uival);
+			return true;
+		}
+
 	switch(state){
 	case rwRENDERSTATETEXTURERASTER: SetRenderStatePtr(TEXTURERASTER, value); return true;
-	case rwRENDERSTATETEXTUREADDRESS: SetRenderState(TEXTUREADDRESS, uival); return true;
-	case rwRENDERSTATETEXTUREADDRESSU: SetRenderState(TEXTUREADDRESSU, uival); return true;
-	case rwRENDERSTATETEXTUREADDRESSV: SetRenderState(TEXTUREADDRESSV, uival); return true;
-	case rwRENDERSTATETEXTUREPERSPECTIVE: return true;
-	case rwRENDERSTATEZTESTENABLE: SetRenderState(ZTESTENABLE, uival); return true;
-	case rwRENDERSTATESHADEMODE: return true;
-	case rwRENDERSTATEZWRITEENABLE: SetRenderState(ZWRITEENABLE, uival); return true;
-	case rwRENDERSTATETEXTUREFILTER: SetRenderState(TEXTUREFILTER, uival); return true;
-	case rwRENDERSTATESRCBLEND: SetRenderState(SRCBLEND, uival); return true;
-	case rwRENDERSTATEDESTBLEND: SetRenderState(DESTBLEND, uival); return true;
-	case rwRENDERSTATEVERTEXALPHAENABLE: SetRenderState(VERTEXALPHA, uival); return true;
-	case rwRENDERSTATEBORDERCOLOR: return true;
-	case rwRENDERSTATEFOGENABLE: SetRenderState(FOGENABLE, uival); return true;
 	case rwRENDERSTATEFOGCOLOR:
 		// have to swap R and B here
 		fog = (uival>>16)&0xFF;
@@ -537,22 +568,8 @@ RwBool RwRenderStateSet(RwRenderState state, void *value)
 		fog |= uival&0xFF000000;
 		SetRenderState(FOGCOLOR, fog);
 		return true;
-	case rwRENDERSTATEFOGTYPE: return true;
-	case rwRENDERSTATEFOGDENSITY: return true;
-	case rwRENDERSTATEFOGTABLE: return true;
-	case rwRENDERSTATEALPHAPRIMITIVEBUFFER: return true;
-	case rwRENDERSTATECULLMODE: SetRenderState(CULLMODE, uival); return true;
-
-	// all unsupported
-	case rwRENDERSTATESTENCILENABLE:
-	case rwRENDERSTATESTENCILFAIL:
-	case rwRENDERSTATESTENCILZFAIL:
-	case rwRENDERSTATESTENCILPASS:
-	case rwRENDERSTATESTENCILFUNCTION:
-	case rwRENDERSTATESTENCILFUNCTIONREF:
-	case rwRENDERSTATESTENCILFUNCTIONMASK:
-	case rwRENDERSTATESTENCILFUNCTIONWRITEMASK:
 	default:
+		// all others are unsupported
 		return true;
 	}
 }

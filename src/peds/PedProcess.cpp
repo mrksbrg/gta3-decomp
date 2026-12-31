@@ -927,7 +927,7 @@ StartFallIfInTheAir(CPed *ped)
 	if (ped->bSomeVCflag1) {
 		CVector posToCheck = ped->GetPosition();
 		posToCheck.z += 0.9f;
-		if (!CWorld::TestSphereAgainstWorld(posToCheck, 0.2f, ped, true, true, false, true, false, false))
+		if (!CWorld::TestSphereAgainstWorld(posToCheck, 0.2f, ped, { true, true, false, true, false, false }))
 			ped->bSomeVCflag1 = false;
 	}
 #endif

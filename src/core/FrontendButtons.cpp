@@ -843,17 +843,31 @@ IsNothingDone(bool goUp, bool goDown, bool optionSelected)
 	return !goDown && !goUp && !optionSelected;
 }
 
+static bool
+CanMoveUp(CMenuManager *menu, bool goUp)
+{
+	return goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME);
+}
+
+#ifdef PS2_LIKE_MENU
+static bool
+HasMovedToHiddenBackButton(CMenuManager *menu, bool goUp, bool goDown)
+{
+	return (goUp || goDown) && IsOnHiddenBackButton(menu);
+}
+#endif
+
 static void
 MoveUpOrDown(CMenuManager *menu, bool &goUp, bool &goDown)
 {
 	MoveDown(menu, goDown);
-	if (goUp && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+	if (CanMoveUp(menu, goUp)) {
 		MoveUp(menu);
 	}
 
 	// Hide back button
 #ifdef PS2_LIKE_MENU
-	if ((goUp || goDown) && IsOnHiddenBackButton(menu))
+	if (HasMovedToHiddenBackButton(menu, goUp, goDown))
 		menu->m_nCurrOption = GetOptionAfterHiddenBackButton(menu, goUp);
 #endif
 }
@@ -875,10 +889,25 @@ ChooseOrGoBack(CMenuManager *menu, bool &optionSelected, bool &goBack, bool &ass
 	ChangeOptionWithKeys(menu, assumeIncrease);
 }
 
+#ifdef PS2_LIKE_MENU
+static void
+PlayRadioOnSoundPage(CMenuManager *menuManager)
+{
+	if (bbNames[curBottomBarOption].screenId == MENUPAGE_SOUND_SETTINGS)
+		DMAudio.PlayFrontEndTrack(menuManager->m_PrefsRadioStation, TRUE);
+}
+#endif
+
+static bool
+IsEditingText(void)
+{
+	return pEditString || pControlEdit;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
-	if (pEditString || pControlEdit)
+	if (IsEditingText())
 		return;
 
 	bool goBack = false;
@@ -917,16 +946,14 @@ CMenuManager::ProcessButtonPresses(void)
 		bottomBarActive = false;
 		curBottomBarOption = hoveredBottomBarOption;
 		ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, false);
-		if (bbNames[curBottomBarOption].screenId == MENUPAGE_SOUND_SETTINGS)
-			DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
+		PlayRadioOnSoundPage(this);
 		return;
 	} else if (bottomBarActive) {
 		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 			bottomBarActive = false;
 
-			if (bbNames[curBottomBarOption].screenId == MENUPAGE_SOUND_SETTINGS)
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
+			PlayRadioOnSoundPage(this);
 
 			return;
 		} else if (IsPreviousTabPressed()) {

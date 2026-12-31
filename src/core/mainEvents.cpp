@@ -557,6 +557,18 @@ ClearScreen(void)
 	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
 }
 
+static void
+RenderMenusOverGame(void)
+{
+#ifdef PS2_SAVE_DIALOG
+	if (FrontEndMenuManager.m_bMenuActive)
+		DefinedState();
+#endif
+	tbStartTimer(0, "RenderMenus");
+	RenderMenus();
+	tbEndTimer("RenderMenus");
+}
+
 static bool
 MustRestart(void)
 {
@@ -660,13 +672,7 @@ Idle(void *arg)
 			goto popret;
 	}
 
-#ifdef PS2_SAVE_DIALOG
-	if (FrontEndMenuManager.m_bMenuActive)
-		DefinedState();
-#endif
-	tbStartTimer(0, "RenderMenus");
-	RenderMenus();
-	tbEndTimer("RenderMenus");
+	RenderMenusOverGame();
 
 #ifdef PS2_MENU
 	if ( TheMemoryCard.m_bWantToLoad )

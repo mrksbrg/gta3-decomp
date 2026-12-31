@@ -234,7 +234,7 @@ static bool
 HasToCatchBreath(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
 {
 	return player->m_fCurrentStamina < 0.0f && curIdleAssoc->animId != ANIM_STD_IDLE_TIRED
-		&& !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f, nil, true, false, false, false, false, false);
+		&& !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f, nil, { true, false, false, false, false, false });
 }
 
 static bool
@@ -390,7 +390,7 @@ static bool
 IsOutOfBreath(CPlayerPed *player)
 {
 	return player->m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f,
-		nil, true, false, false, false, false, false);
+		nil, { true, false, false, false, false, false });
 }
 
 static void
@@ -434,7 +434,7 @@ StartIdling(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
 {
 	if (!curIdleAssoc) {
 		if (player->m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f,
-				nil, true, false, false, false, false, false)) {
+				nil, { true, false, false, false, false, false })) {
 			curIdleAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
 			
 		} else {

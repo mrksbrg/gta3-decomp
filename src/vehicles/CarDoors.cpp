@@ -190,7 +190,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 
 	if(!CWorld::GetIsLineOfSightClear(seatPos, pedPos, true, false, false, true, false, false))
 		return false;
-	if(CWorld::TestSphereAgainstWorld(doorPos, 0.6f, this, true, true, false, true, false, false))
+	if(CWorld::TestSphereAgainstWorld(doorPos, 0.6f, this, { true, true, false, true, false, false }))
 		return false;
 	if(CWorld::ProcessVerticalLine(doorPos, 1000.0f, colpoint, ent, true, false, false, true, false, false, nil))
 		if(IsJustAboveDoor(colpoint, doorPos))

@@ -425,16 +425,36 @@ ShowBindingHelp(CMenuManager *menu, const tBindingHelp &state, int &nextX)
 	}
 }
 
-void
-CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
+struct tHighlightedRow
 {
-	int controllerAction = PED_FIREWEAPON;
-	// GetStartOptionsCntrlConfigScreens();
-	int numOptions = GetNumOptionsCntrlConfigScreens();
-	int nextY = MENU_Y(yStart);
-	int bindingMargin = MENU_X(3.0f);
-	float rowHeight;
-	switch (m_ControlMethod) {
+	int8 column;
+	int controllerAction;
+	int nextX;
+	int bgY;
+};
+
+static void
+HighlightRow(CMenuManager *menu, const tHighlightedRow &row, int &bindingWhite)
+{
+	if (menu->m_nCurrExLayer == HOVEROPTION_LIST) {
+
+		if (row.column == CONTSETUP_PED_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN) {
+			menu->HighlightOnFoot(row.controllerAction, row.nextX, row.bgY);
+			CFont::SetColor(CRGBA(0, 0, 0, menu->FadeIn(255)));
+			bindingWhite = 0;
+
+		} else if (row.column == CONTSETUP_VEHICLE_COLUMN && menu->m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
+			menu->HighlightInVehicle(row.controllerAction, row.nextX, row.bgY);
+			CFont::SetColor(CRGBA(0, 0, 0, menu->FadeIn(255)));
+			bindingWhite = 0;
+		}
+	}
+}
+
+static void
+FindHeightOfRow(CMenuManager *menu, float &rowHeight)
+{
+	switch (menu->m_ControlMethod) {
 		case CONTROL_STANDARD:
 			rowHeight = CONTSETUP_STANDARD_ROW_HEIGHT;
 			break;
@@ -444,6 +464,43 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		default:
 			break;
 	}
+}
+
+struct tPrintedBinding
+{
+	wchar *settingText;
+	int nextY;
+	int bindingMargin;
+	int bindingWhite;
+};
+
+static void
+PrintKeyOfRow(CMenuManager *menu, const tPrintedBinding &binding, int &nextX, int &bindingsForThisOpt)
+{
+	if (binding.settingText) {
+		++bindingsForThisOpt;
+		if (bindingsForThisOpt > 1) {
+			wchar *seperator = TheText.Get("FEC_IBT");
+			CFont::SetColor(CRGBA(20, 20, 20, menu->FadeIn(80)));
+			CFont::PrintString(nextX, binding.nextY, seperator);
+			CFont::SetColor(CRGBA(binding.bindingWhite, binding.bindingWhite, binding.bindingWhite, menu->FadeIn(255)));
+			nextX += CFont::GetStringWidth(seperator, true) + binding.bindingMargin;
+		}
+		CFont::PrintString(nextX, binding.nextY, binding.settingText);
+		MoveBehindKey(binding.settingText, binding.bindingMargin, nextX);
+	}
+}
+
+void
+CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8 column)
+{
+	int controllerAction = PED_FIREWEAPON;
+	// GetStartOptionsCntrlConfigScreens();
+	int numOptions = GetNumOptionsCntrlConfigScreens();
+	int nextY = MENU_Y(yStart);
+	int bindingMargin = MENU_X(3.0f);
+	float rowHeight;
+	FindHeightOfRow(this, rowHeight);
 
 	// MENU_Y(rowHeight * 0.0f + yStart);
 	for (int optionIdx = 0; optionIdx < numOptions; nextY = MENU_Y(++optionIdx * rowHeight + yStart)) {
@@ -458,19 +515,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		// Highlight selected column(and make its text black)
 		if (m_nSelectedListRow == optionIdx) {
 			int bgY = m_nSelectedListRow * rowHeight + yStart + 1.0f;
-			if (m_nCurrExLayer == HOVEROPTION_LIST) {
-
-				if (column == CONTSETUP_PED_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_PED_COLUMN) {
-					HighlightOnFoot(controllerAction, nextX, bgY);
-					CFont::SetColor(CRGBA(0, 0, 0, FadeIn(255)));
-					bindingWhite = 0;
-
-				} else if (column == CONTSETUP_VEHICLE_COLUMN && m_nSelectedContSetupColumn == CONTSETUP_VEHICLE_COLUMN) {
-					HighlightInVehicle(controllerAction, nextX, bgY);
-					CFont::SetColor(CRGBA(0, 0, 0, FadeIn(255)));
-					bindingWhite = 0;
-				}
-			}
+			HighlightRow(this, { column, controllerAction, nextX, bgY }, bindingWhite);
 		}
 
 		// Print bindings, including seperator (-) between them
@@ -481,18 +526,7 @@ CMenuManager::DrawControllerBound(int32 yStart, int32 xStart, int32 unused, int8
 		for (; contSetOrder < MAX_SETORDERS && controllerAction != -1; contSetOrder++) {
 #endif
 			wchar *settingText = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)controllerAction, (eContSetOrder)contSetOrder);
-			if (settingText) {
-				++bindingsForThisOpt;
-				if (bindingsForThisOpt > 1) {
-					wchar *seperator = TheText.Get("FEC_IBT");
-					CFont::SetColor(CRGBA(20, 20, 20, FadeIn(80)));
-					CFont::PrintString(nextX, nextY, seperator);
-					CFont::SetColor(CRGBA(bindingWhite, bindingWhite, bindingWhite, FadeIn(255)));
-					nextX += CFont::GetStringWidth(seperator, true) + bindingMargin;
-				}
-				CFont::PrintString(nextX, nextY, settingText);
-				MoveBehindKey(settingText, bindingMargin, nextX);
-			}
+			PrintKeyOfRow(this, { settingText, nextY, bindingMargin, bindingWhite }, nextX, bindingsForThisOpt);
 		}
 		PrintMissingBinding(this, column, { optionIdx, controllerAction, nextX, nextY, bindingsForThisOpt });
 
