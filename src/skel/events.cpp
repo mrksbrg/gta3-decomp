@@ -245,10 +245,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 		if ( CPad::m_bMapPadOneToPadTwo )
 		{
 			ReleaseStickKeys(c, pad1);
-			SetShoulderKeys(c, pad1, 0);
-			SetDPadKeys(c, pad1, 0);
-			SetButtonKeys(c, pad1, 0);
-			SetShockKeys(c, pad1, 0);
+			SetOtherKeysOfPadTwo(c, pad1, 0);
 		}
 	}
 	
