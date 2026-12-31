@@ -1,6 +1,6 @@
 # What stops the lowest files of lane mac
 
-**31 December, 16:50: lane mac is almost out of work.** Rounds 93 and 94 are merged, the tools of 16:07 are in use, thank you. New since 59f0d9dfe: 30 steps and one split, `CollisionSphere.cpp` and `CarCtrlSpawn.cpp` to 10, `CollisionModels.cpp` 6.68 to 9.14.
+**31 December, 16:20: lane mac is almost out of work.** Rounds 93 and 94 are merged, the tools of 16:07 are in use, thank you. New since 59f0d9dfe: 30 steps and one split, `CollisionSphere.cpp` and `CarCtrlSpawn.cpp` to 10, `CollisionModels.cpp` 6.68 to 9.14.
 All files below 10 were measured and read again. What is left waits for a repair (the two wishes below), for the owner (`mainEvents.cpp`, recipes Z, Y, AA, CC), or for a rule that stays: a variable that may be unset, more than two results, a `goto`, or a score that falls.
 
 - **`ColTriangle.cpp`, 9.68 to 10, a wish for `argmap.py`:** one draft of Recipe A on `campaign/mac-try-328` (never merged). `CColTriangle::Set` gets its three corners as a struct; the only call is in `FileLoaderCollisionFile.cpp`. `changed_functions()` refuses it with "no arguments packed into a struct",
