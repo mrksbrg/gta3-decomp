@@ -687,12 +687,57 @@ FindNextMP3(tMP3Entry *&mp3)
 	return true;
 }
 
+static bool
+PlayMP3s(uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
+{
+	uint32 i = 0;
+	char filename[MAX_PATH];
+
+	do
+	{
+		// Switched to MP3 player just now
+		if ( IsMp3PlayerJustStarted(i) )
+		{
+			if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
+				position = 0;
+			tMP3Entry *e = _pMP3List;
+
+			// Try to continue from previous song, if already started
+			if(HasNoSongAtPosition(position, e)) {
+				nFile = 0;
+				return false;
+
+			}
+			OpenPreviousSong(e, nFile, nStream, filename);
+			
+			if (ResumeSong(nStream, position))
+				return true;
+			// fall through, start playing from another song
+		} else {
+			tMP3Entry *mp3;
+			if ( !FindNextMP3(mp3) )
+			{
+				nFile = 0;
+				_bIsMp3Active = FALSE;
+				return false;
+			}
+			OpenSong(mp3, nFile, nStream, filename);
+
+			if (PlaySongFromStart(nStream))
+				return true;
+		}
+		_bIsMp3Active = FALSE;
+	}
+	while ( ++i < nNumMP3s );
+	position = 0;
+	nFile = 0;
+	return false;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
-	uint32 i = 0;
 	uint32 position = nPos;
-	char filename[MAX_PATH];
 
 	if ( nFile >= TOTAL_STREAMED_SOUNDS )
 		return FALSE;
@@ -706,44 +751,8 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
-		do
-		{
-			// Switched to MP3 player just now
-			if ( IsMp3PlayerJustStarted(i) )
-			{
-				if ( nPos > nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] )
-					position = 0;
-				tMP3Entry *e = _pMP3List;
-
-				// Try to continue from previous song, if already started
-				if(HasNoSongAtPosition(position, e)) {
-					nFile = 0;
-					return OpenAndStartFromPosition(nFile, nStream, position);
-
-				}
-				OpenPreviousSong(e, nFile, nStream, filename);
-				
-				if (ResumeSong(nStream, position))
-					return TRUE;
-				// fall through, start playing from another song
-			} else {
-				tMP3Entry *mp3;
-				if ( !FindNextMP3(mp3) )
-				{
-					nFile = 0;
-					_bIsMp3Active = FALSE;
-					return OpenAndStartFromPosition(nFile, nStream, position);
-				}
-				OpenSong(mp3, nFile, nStream, filename);
-
-				if (PlaySongFromStart(nStream))
-					return TRUE;
-			}
-			_bIsMp3Active = FALSE;
-		}
-		while ( ++i < nNumMP3s );
-		position = 0;
-		nFile = 0;
+		if (PlayMP3s(nPos, nStream, position, nFile))
+			return TRUE;
 	}
 	return OpenAndStartFromPosition(nFile, nStream, position);
 }
