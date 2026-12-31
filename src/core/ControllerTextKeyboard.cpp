@@ -162,12 +162,7 @@ GetTextOfSpecialKey(CControllerConfigManager *self, const ControllerSetting &set
 		}
 	}
 
-	switch (key)
-	{
-		default: return GetTextOfNamedKey(key);
-	}
-
-	return NULL;
+	return GetTextOfNamedKey(key);
 }
 #endif
 
