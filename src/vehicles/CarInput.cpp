@@ -173,6 +173,32 @@ StopWithoutControl(CAutomobile *car, uint8 pad)
 	}
 }
 
+#if !(0)
+static void
+SwerveAtRandom(CAutomobile *car)
+{
+	int rnd = CGeneral::GetRandomNumber() % 10;
+	switch(car->m_comedyControlState){
+	case 0:
+		if(rnd < 2)
+			car->m_comedyControlState = 1;
+		else if(rnd < 4)
+			car->m_comedyControlState = 2;
+		break;
+	case 1:
+		car->m_fSteerAngle += 0.05f;
+		if(rnd < 2)
+			car->m_comedyControlState = 0;
+		break;
+	case 2:
+		car->m_fSteerAngle -= 0.05f;
+		if(rnd < 2)
+			car->m_comedyControlState = 0;
+		break;
+	}
+}
+#endif
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -190,25 +216,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 		else
 			m_fSteerAngle -= 0.03f;
 #else
-		int rnd = CGeneral::GetRandomNumber() % 10;
-		switch(m_comedyControlState){
-		case 0:
-			if(rnd < 2)
-				m_comedyControlState = 1;
-			else if(rnd < 4)
-				m_comedyControlState = 2;
-			break;
-		case 1:
-			m_fSteerAngle += 0.05f;
-			if(rnd < 2)
-				m_comedyControlState = 0;
-			break;
-		case 2:
-			m_fSteerAngle -= 0.05f;
-			if(rnd < 2)
-				m_comedyControlState = 0;
-			break;
-		}
+		SwerveAtRandom(this);
 	}else{
 		m_comedyControlState = 0;
 #endif
