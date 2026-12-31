@@ -3,6 +3,9 @@
 **31 December, 07:30: a draft for the owner, Recipe CC** (`recipe-draft-CC.md` on `campaign/mac-try-322`): one loop for twins that differ only in the function they call. `GaragesTest.cpp` 9.38 to 10, `StreamingDeleteByView.cpp` 8.54 to 9.38.
 Not in force; `samewords.py` and `logic.py` refuse it as it stands.
 
+**31 December, 08:10: lane mac has no further step ready with the recipes in force.** Searched on the state after round 87, in every file of the lane: single blocks, up to five blocks together, sets of questions, a `switch` taken out and then split, and blocks with an early `return`.
+What is left needs one of the tool repairs below, a new recipe (drafts Z, Y, AA and CC wait for the owner), or a file that is on hold. The lane goes on as soon as one of these moves.
+
 **31 December, 07:55: a wish for the struct check, Recipe V in a member function.** `ExplosionAdd.cpp`, 9.52 to 10 in two steps: the `switch` of `CExplosion::AddExplosion` moves into a static member `ExplodeByType` (V), and Recipe X splits it there.
 The helper uses private members, so it is declared in `Explosion.h`, with `struct ExplosionSetting;` in front of the class; the struct itself (type, lifetime, two colours) stands in the `.cpp` file. The check says
 "ExplosionParties has 2 fields, the recipe is for 3 or more; ExplosionParties stands in src/weapons/Explosion.h, not in a .cpp file". That struct came with your step in round 87 and is not touched here.
