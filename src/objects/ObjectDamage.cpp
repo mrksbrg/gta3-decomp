@@ -105,14 +105,20 @@ ThrowConePieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 	}
 }
 
+static CVector
+FindDirectionOfBarpost(float fDirectionZ)
+{
+	float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
+	float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
+	return CVector(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+}
+
 static void
 ThrowBarpostPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 {
 	for (int32 i = 0; i < 32; i++) {
-		float fRandomY = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		float fRandomX = CGeneral::GetRandomNumberInRange(-0.35f, 0.35f);
-		float fRandomZ = CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
-		CVector vecDir(fRandomX, fRandomY, fRandomZ + fDirectionZ);
+		CVector vecDir = FindDirectionOfBarpost(fDirectionZ);
 		ThrowStripedPiece(vecPos, vecDir, nFrameGen);
 	}
 }
