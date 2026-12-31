@@ -356,6 +356,42 @@ int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 		return curprovider;
 }
 
+#ifdef _WIN32
+static bool8
+ReadPathOfLink(IShellLink *psl, IPersistFile *ppf, char const *path, char *out)
+{
+	WIN32_FIND_DATA fd;
+	char filepath[MAX_PATH];
+	WCHAR wpath[MAX_PATH];
+	
+	MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
+	
+	if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
+	{
+		/* Resolve the link */
+		if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
+		{
+			strcpy(filepath, path);
+			
+			if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
+			{
+				OutputDebugString(fd.cFileName);
+				
+				strcpy(out, filepath);
+				// FIX: Release the objects. Taken from SA.
+#ifdef FIX_BUGS
+				ppf->Release();
+				psl->Release();
+#endif
+				return TRUE;
+			}
+		}
+	}
+	
+	return FALSE;
+}
+#endif
+
 static bool8
 _ResolveLink(char const *path, char *out)
 {
@@ -365,8 +401,6 @@ _ResolveLink(char const *path, char *out)
 		return FALSE;
 		
 	IShellLink* psl;
-	WIN32_FIND_DATA fd;
-	char filepath[MAX_PATH];
 	
 	CoInitialize(NULL);
 									   
@@ -376,31 +410,8 @@ _ResolveLink(char const *path, char *out)
 
 		if (SUCCEEDED(psl->QueryInterface(IID_IPersistFile, (LPVOID*)&ppf)))
 		{
-			WCHAR wpath[MAX_PATH];
-			
-			MultiByteToWideChar(CP_ACP, 0, path, -1, wpath, MAX_PATH);
-			
-			if (SUCCEEDED(ppf->Load(wpath, STGM_READ)))
-			{
-				/* Resolve the link */
-				if (SUCCEEDED(psl->Resolve(NULL, SLR_ANY_MATCH|SLR_NO_UI|SLR_NOSEARCH)))
-				{
-					strcpy(filepath, path);
-					
-					if (SUCCEEDED(psl->GetPath(filepath, MAX_PATH, &fd, SLGP_UNCPRIORITY)))
-					{
-						OutputDebugString(fd.cFileName);
-						
-						strcpy(out, filepath);
-						// FIX: Release the objects. Taken from SA.
-#ifdef FIX_BUGS
-						ppf->Release();
-						psl->Release();
-#endif
-						return TRUE;
-					}
-				}
-			}
+			if (ReadPathOfLink(psl, ppf, path, out))
+				return TRUE;
 			
 			ppf->Release();
 		}
