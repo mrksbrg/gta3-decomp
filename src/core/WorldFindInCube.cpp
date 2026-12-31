@@ -80,60 +80,56 @@ CWorld::FindObjectsIntersectingCube(const CVector &vecStartPos, const CVector &v
 }
 
 void
-CWorld::FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix,
-                                                  const CVector &position, float fStartX, float fStartY, float fEndX,
-                                                  float fEndY, int16 *nEntitiesFound, int16 maxEntitiesToFind,
-                                                  CEntity **aEntities, bool bBuildings, bool bVehicles, bool bPeds,
-                                                  bool bObjects, bool bDummies)
+CWorld::FindObjectsIntersectingAngledCollisionBox(const CColBox &boundingBox, const CMatrix &matrix, const CVector &position, const CAngledBoxSearch &search)
 {
 	AdvanceCurrentScanCode();
-	*nEntitiesFound = 0;
-	const int32 nStartX = Max(GetSectorIndexX(fStartX), 0);
-	const int32 nStartY = Max(GetSectorIndexY(fStartY), 0);
-	const int32 nEndX = Min(GetSectorIndexX(fEndX), NUMSECTORS_X - 1);
-	const int32 nEndY = Min(GetSectorIndexY(fEndY), NUMSECTORS_Y - 1);
+	*search.count = 0;
+	const int32 nStartX = Max(GetSectorIndexX(search.startX), 0);
+	const int32 nStartY = Max(GetSectorIndexY(search.startY), 0);
+	const int32 nEndX = Min(GetSectorIndexX(search.endX), NUMSECTORS_X - 1);
+	const int32 nEndY = Min(GetSectorIndexY(search.endY), NUMSECTORS_Y - 1);
 	for(int32 y = nStartY; y <= nEndY; y++) {
 		for(int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = GetSector(x, y);
-			if(bBuildings) {
+			if(search.buildings) {
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_BUILDINGS], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 			}
-			if(bVehicles) {
+			if(search.vehicles) {
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_VEHICLES], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 			}
-			if(bPeds) {
+			if(search.peds) {
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_PEDS], boundingBox, matrix, position, nEntitiesFound,
-				    maxEntitiesToFind, aEntities);
+				    pSector->m_lists[ENTITYLIST_PEDS], boundingBox, matrix, position, search.count,
+				    search.max, search.entities);
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_PEDS_OVERLAP], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 			}
-			if(bObjects) {
+			if(search.objects) {
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_OBJECTS], boundingBox, matrix, position, nEntitiesFound,
-				    maxEntitiesToFind, aEntities);
+				    pSector->m_lists[ENTITYLIST_OBJECTS], boundingBox, matrix, position, search.count,
+				    search.max, search.entities);
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 			}
-			if(bDummies) {
+			if(search.dummies) {
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
-				    pSector->m_lists[ENTITYLIST_DUMMIES], boundingBox, matrix, position, nEntitiesFound,
-				    maxEntitiesToFind, aEntities);
+				    pSector->m_lists[ENTITYLIST_DUMMIES], boundingBox, matrix, position, search.count,
+				    search.max, search.entities);
 				FindObjectsIntersectingAngledCollisionBoxSectorList(
 				    pSector->m_lists[ENTITYLIST_DUMMIES_OVERLAP], boundingBox, matrix, position,
-				    nEntitiesFound, maxEntitiesToFind, aEntities);
+				    search.count, search.max, search.entities);
 			}
 		}
 	}
