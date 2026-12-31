@@ -871,3 +871,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:85 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (stat2)"
 2026-12-31,,P,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:76 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool"
 2026-12-31,,E,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/vehicles/CarBuoyancy.cpp: CAutomobile::ProcessBuoyancy differs; CAutomobile::ProcessBuoyancy is new; SplashFromWheel is new
+2026-12-31,,E,SplashFromWheel,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
