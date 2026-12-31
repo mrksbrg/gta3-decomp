@@ -531,6 +531,30 @@ SettleNewCar(CAutomobile *pVehicle, const CVector &vecTargetPos, const NewCarPla
 	AddCarToTraffic(pVehicle, placement.carClass);
 }
 
+// Where a car is wanted, and by whom
+struct CarDemand
+{
+	CZoneInfo *zone;
+	CVector *targetPos;
+	CWanted *wanted;
+};
+
+static bool
+ChooseCarToSpawn(const CarDemand &demand, int &carClass, int &carModel)
+{
+	if (ShouldSpawnPoliceCar(demand.wanted)) {
+		carClass = CCarCtrl::COPS;
+		carModel = CCarCtrl::ChoosePoliceCarModel();
+	}else{
+		carModel = CCarCtrl::ChooseModel(demand.zone, demand.targetPos, &carClass);
+		if (IsCopChasingPlayer(carClass, demand.wanted))
+			/* All cop spawns with wanted level are handled by condition above. */
+			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
+			return false;
+	}
+	return true;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -546,16 +570,8 @@ CCarCtrl::GenerateOneRandomCar()
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
 	int carModel;
-	if (ShouldSpawnPoliceCar(pWanted)) {
-		carClass = COPS;
-		carModel = ChoosePoliceCarModel();
-	}else{
-		carModel = ChooseModel(&zone, &vecTargetPos, &carClass);
-		if (IsCopChasingPlayer(carClass, pWanted))
-			/* All cop spawns with wanted level are handled by condition above. */
-			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
-			return;
-	}
+	if (!ChooseCarToSpawn({ &zone, &vecTargetPos, pWanted }, carClass, carModel))
+		return;
 	CVector spawnPosition;
 	int32 curNodeId, nextNodeId;
 	float positionBetweenNodes;
