@@ -394,6 +394,19 @@ PickPadInUse(bool userHovering)
 
 #if defined RW_GL3 && !defined LIBRW_SDL2
 static void
+KeepJoystickInUse(int found, const char *joyname, int numButtons)
+{
+	if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
+		PSGLOBAL(joy2id) = PSGLOBAL(joy1id);
+	else
+		PSGLOBAL(joy2id) = -1;
+
+	strcpy(gSelectedJoystickName, joyname);
+	PSGLOBAL(joy1id) = found;
+	cachedButtonNum = numButtons;
+}
+
+static void
 PickJoystickInUse(bool userHovering)
 {
 	int numButtons;
@@ -417,14 +430,7 @@ PickJoystickInUse(bool userHovering)
 	}
 
 	if (found != -1 && PSGLOBAL(joy1id) != found) {
-		if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
-			PSGLOBAL(joy2id) = PSGLOBAL(joy1id);
-		else
-			PSGLOBAL(joy2id) = -1;
-
-		strcpy(gSelectedJoystickName, joyname);
-		PSGLOBAL(joy1id) = found;
-		cachedButtonNum = numButtons;
+		KeepJoystickInUse(found, joyname, numButtons);
 	}
 }
 #endif
