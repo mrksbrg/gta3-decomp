@@ -295,6 +295,36 @@ CollideLineWithVuTriangles(CColModel &modelB, const TrianglesNearLine &triangles
 			triangles.aCollided[triangles.i] = true;
 	}
 }
+
+static void
+FindTrianglesInSphereWithVu(CColModel &modelB, const CVuVector &bsphereAB, int32 *aTriangleIndicesB, int &numTrianglesB)
+{
+	int i;
+
+	if(modelB.numTriangles){
+		VuTriangle vutri;
+		// process the first triangle
+		CColTriangle *tri = UnpackTriangle(modelB, 0, vutri);
+
+		SphereToTriangleCollisionCompressed(bsphereAB, vutri);
+
+		for(i = 1; i < modelB.numTriangles; i++){
+			// set up the next triangle while VU0 is running
+			tri = UnpackTriangle(modelB, i, vutri);
+
+			// check previous result
+			if(GetVUresult())
+				aTriangleIndicesB[numTrianglesB++] = i-1;
+
+			// kick off this one
+			SphereToTriangleCollisionCompressed(bsphereAB, vutri);
+		}
+
+		// check last result
+		if(GetVUresult())
+			aTriangleIndicesB[numTrianglesB++] = i-1;
+	}
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -372,29 +402,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 		if(TestSphereBox(*(CColSphere*)&bsphereAB, modelB.boxes[i]))
 			aBoxIndicesB[numBoxesB++] = i;
 	CalculateTrianglePlanes(&modelB);
-	if(modelB.numTriangles){
-		VuTriangle vutri;
-		// process the first triangle
-		CColTriangle *tri = UnpackTriangle(modelB, 0, vutri);
-
-		SphereToTriangleCollisionCompressed(bsphereAB, vutri);
-
-		for(i = 1; i < modelB.numTriangles; i++){
-			// set up the next triangle while VU0 is running
-			tri = UnpackTriangle(modelB, i, vutri);
-
-			// check previous result
-			if(GetVUresult())
-				aTriangleIndicesB[numTrianglesB++] = i-1;
-
-			// kick off this one
-			SphereToTriangleCollisionCompressed(bsphereAB, vutri);
-		}
-
-		// check last result
-		if(GetVUresult())
-			aTriangleIndicesB[numTrianglesB++] = i-1;
-	}
+	FindTrianglesInSphereWithVu(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
 	// No collision
 	if(HasNoVolumeNearby(numSpheresB, numBoxesB, numTrianglesB))
 		return 0;
