@@ -64,6 +64,24 @@ RaiseTargetOfCamOnString(CCam *cam, CVector &Target, float TargetHeight, CVector
 	return UseEntityPos;
 }
 
+// The line from the target to the camera, and whether the entity itself is asked too
+struct SightOfCam
+{
+	CVector *target;
+	CVector *source;
+	CVector *entityPos;
+	bool useEntityPos;
+};
+
+static void
+MeasureObstacle(const SightOfCam &sight, CColPoint &colPoint, float &Dist2, bool &Obscured2)
+{
+	if(Obscured2){
+		Dist2 = (*sight.target - colPoint.point).Magnitude2D();
+		Obscured2 = IsEntityObscured(sight.useEntityPos, *sight.entityPos, *sight.source, colPoint);
+	}
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -97,10 +115,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 
 			// same check again
 			Obscured2 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
-			if(Obscured2){
-				Dist2 = (Target - colPoint.point).Magnitude2D();
-				Obscured2 = IsEntityObscured(UseEntityPos, EntityPos, TempSource, colPoint);
-			}
+			MeasureObstacle({ &Target, &TempSource, &EntityPos, UseEntityPos }, colPoint, Dist2, Obscured2);
 		}
 		LastObscured = Obscured1 || Obscured2;
 	}

@@ -44,6 +44,141 @@ ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point,
 	if(CCollision::ProcessLineBox(line, box, point, coldist))
 		point.Set(0, 0, box.surface, box.piece);
 }
+
+// A line in the space of a model as the vector unit takes it, and what it can hit there
+struct VuLineAtModel
+{
+	CVuVector *line;
+	CColModel *model;
+	bool ignoreSeeThrough;
+};
+
+static void
+HitSpheresVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numSpheres; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->spheres[i].surface)) continue;
+		ProcessSphereAndSurface(*(CColLine*)at.line, at.model->spheres[i], point, coldist);
+	}
+}
+
+static void
+HitBoxesVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numBoxes; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->boxes[i].surface)) continue;
+		ProcessBoxAndSurface(*(CColLine*)at.line, at.model->boxes[i], point, coldist);
+	}
+}
+
+// Gives the first triangle that counts to the vector unit
+static void
+SendFirstTriangle(const VuLineAtModel &at, int &i, VuTriangle &vutri, CColTriangle *&lasttri)
+{
+	for(i = 0; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+
+		CColTriangle *tri = &at.model->triangles[i];
+		at.model->vertices[tri->a].Unpack(vutri.v0);
+		at.model->vertices[tri->b].Unpack(vutri.v1);
+		at.model->vertices[tri->c].Unpack(vutri.v2);
+		at.model->trianglePlanes[i].Unpack(vutri.plane);
+
+		LineToTriangleCollisionCompressed(at.line[0], at.line[1], vutri);
+		lasttri = tri;
+		break;
+	}
+}
+
+static void
+HitTrianglesVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	VuTriangle vutri;
+	CColTriangle *lasttri = nil;
+	SendFirstTriangle(at, i, vutri, lasttri);
+#ifdef FIX_BUGS
+	// no need to check first again
+	i++;
+#endif
+	CVuVector pnt, normal;
+	float dist;
+	for(; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+
+		CColTriangle *tri = &at.model->triangles[i];
+		at.model->vertices[tri->a].Unpack(vutri.v0);
+		at.model->vertices[tri->b].Unpack(vutri.v1);
+		at.model->vertices[tri->c].Unpack(vutri.v2);
+		at.model->trianglePlanes[i].Unpack(vutri.plane);
+
+		if(GetVUresult(pnt, normal, dist) && dist < coldist){
+			point.point = pnt;
+			point.normal = normal;
+			point.Set(0, 0, lasttri->surface, 0);
+			coldist = dist;
+		}
+
+		LineToTriangleCollisionCompressed(at.line[0], at.line[1], vutri);
+		lasttri = tri;
+	}
+	if(lasttri && GetVUresult(pnt, normal, dist))
+		if(dist < coldist){
+			point.point = pnt;
+			point.normal = normal;
+			point.Set(0, 0, lasttri->surface, 0);
+			coldist = dist;
+		}
+}
+#endif
+
+#ifndef VU_COLLISION
+static void
+MoveHitToWorld(const CMatrix &matrix, CColPoint &point)
+{
+	point.point = matrix * point.point;
+	point.normal = Multiply3x3(matrix, point.normal);
+}
+
+// A line in the space of a model, and what it can hit there
+struct LineAtModel
+{
+	const CColLine *line;
+	CColModel *model;
+	bool ignoreSeeThrough;
+};
+
+static void
+HitSpheres(const LineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numSpheres; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->spheres[i].surface)) continue;
+		CCollision::ProcessLineSphere(*at.line, at.model->spheres[i], point, coldist);
+	}
+}
+
+static void
+HitBoxes(const LineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numBoxes; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->boxes[i].surface)) continue;
+		CCollision::ProcessLineBox(*at.line, at.model->boxes[i], point, coldist);
+	}
+}
+
+static void
+HitTriangles(const LineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+		CCollision::ProcessLineTriangle(*at.line, at.model->vertices, at.model->triangles[i], at.model->trianglePlanes[i], point, coldist);
+	}
+}
 #endif
 
 bool
@@ -53,7 +188,6 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 {
 #ifdef VU_COLLISION
 	CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -68,66 +202,12 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 		return false;
 
 	float coldist = 1.0f;
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		ProcessSphereAndSurface(*(CColLine*)newline, model.spheres[i], point, coldist);
-	}
+	HitSpheresVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		ProcessBoxAndSurface(*(CColLine*)newline, model.boxes[i], point, coldist);
-	}
+	HitBoxesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	CalculateTrianglePlanes(&model);
-	VuTriangle vutri;
-	CColTriangle *lasttri = nil;
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
-
-		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-		lasttri = tri;
-		break;
-	}
-#ifdef FIX_BUGS
-	// no need to check first again
-	i++;
-#endif
-	CVuVector pnt, normal;
-	float dist;
-	for(; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-
-		CColTriangle *tri = &model.triangles[i];
-		model.vertices[tri->a].Unpack(vutri.v0);
-		model.vertices[tri->b].Unpack(vutri.v1);
-		model.vertices[tri->c].Unpack(vutri.v2);
-		model.trianglePlanes[i].Unpack(vutri.plane);
-
-		if(GetVUresult(pnt, normal, dist))
-			if(dist < coldist){
-				point.point = pnt;
-				point.normal = normal;
-				point.Set(0, 0, lasttri->surface, 0);
-				coldist = dist;
-			}
-
-		LineToTriangleCollisionCompressed(newline[0], newline[1], vutri);
-		lasttri = tri;
-	}
-	if(lasttri && GetVUresult(pnt, normal, dist))
-		if(dist < coldist){
-			point.point = pnt;
-			point.normal = normal;
-			point.Set(0, 0, lasttri->surface, 0);
-			coldist = dist;
-		}
-
+	HitTrianglesVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	if(coldist < 1.0f){
 		point.point = matrix * point.point;
@@ -138,7 +218,6 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	return false;
 #else
 	static CMatrix matTransform;
-	int i;
 
 	// transform line to model space
 	Invert(matrix, matTransform);
@@ -149,25 +228,15 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 		return false;
 
 	float coldist = mindist;
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		ProcessLineSphere(newline, model.spheres[i], point, coldist);
-	}
+	HitSpheres({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
-	for(i = 0; i < model.numBoxes; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
-		ProcessLineBox(newline, model.boxes[i], point, coldist);
-	}
+	HitBoxes({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
 	CalculateTrianglePlanes(&model);
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-		ProcessLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i], point, coldist);
-	}
+	HitTriangles({ &newline, &model, ignoreSeeThrough }, point, coldist);
 
 	if(coldist < mindist){
-		point.point = matrix * point.point;
-		point.normal = Multiply3x3(matrix, point.normal);
+		MoveHitToWorld(matrix, point);
 		mindist = coldist;
 		return true;
 	}

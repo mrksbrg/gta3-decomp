@@ -27,6 +27,17 @@ class Classes(unittest.TestCase):
                           ("CVector2D", "z"), ("CVector", "a"), ("Two", "a"), ("Odd", "b"), ("Lost", "b"), ("Self", "b"), ("Gone", "a")):
             self.assertIsNone(classes.field(cls, name, texts), (cls, name))
 
+    def test_a_parameter_of_the_same_name(self):
+        """CColLine: the constructor and Set() call their parameters as the fields"""
+        line = "\n\tCVector p0;\n\tint pad0;\n\tCVector p1;\n\tLine(void) { };\n\tLine(const CVector &p0, const CVector &p1) { this->p0 = p0; this->p1 = p1; };\n\tvoid Set(const CVector &p0, int n = F(1, 2), const CVector &p1 = NONE);\n%s"
+        ask = lambda name, more="", text=line: classes.field("Line", name, lambda c: {"Line": (text % more,), "Base": ("float p0, only;",)}.get(c, ()))  # noqa: E731
+        self.assertEqual((ask("p0"), ask("p1"), ask("pad0")), ("CVector", "CVector", "int"))
+        self.assertEqual(classes.of_value("l.p0.x", "void F(const Line &l) {}\n", lambda c: (line % "",) if c == "Line" else ()), "float")
+        for more in ("\tfloat p0;\n", "\tvoid (*p0)(int);\n", "\tFIELD(float, p0);\n", "\tfloat (p0);\n", "\tfloat p0[2];\n", "\tint p0 : 3;\n", "\tint p0(void);\n", "\tfloat a, p0;\n", "\tLine(int n) : p0(n) { }\n", "\tstatic const int N = sizeof(p0);\n"):
+            self.assertIsNone(ask("p0", more), more)
+        for text in ("\n\tvoid Set(int p0);\n\tvoid Get(int p0);\n%s", ": public Base\n\tvoid Set(int p0);\n%s", ": public Base\n\tvoid Set(int p0);\n\tvoid Get(int p0);\n%s", "\n\tCVector p0[2];\n\tvoid Set(int p0);\n%s", "\n\tint p0 : 3;\n\tvoid Set(int p0);\n%s"):
+            self.assertIsNone(ask("p0", "", text), text)
+
     def test_functions(self):
         for cls, name, kind in (("Node", "Get", (True, "Node *")), ("Node", "GetPos", (False, "const CVector &")), ("Low", "Get", (True, "Node *")), ("Node", "Call", (False, "int"))):
             self.assertEqual(classes.returned(cls, name, texts), kind, name)

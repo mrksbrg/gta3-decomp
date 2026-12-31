@@ -34,6 +34,19 @@ def bare(body):
     return "".join(out)
 
 
+def is_parameter(text, at):
+    """Does the name at `at` stand between the brackets of a function that the class declares, behind a type: `Line(const CVector &p0)`? Not in
+    `void (*p0)(int)`, which declares p0, and not in a macro, which could declare anything."""
+    depth, i = 0, at - 1
+    while i >= 0 and (depth or text[i] != "("):
+        if text[i] in ";{}" and not depth:
+            return False
+        depth += (text[i] == ")") - (text[i] == "(")
+        i -= 1
+    head = re.search(r"(%s)\s*$" % NAME, text[:max(i, 0)])
+    return i >= 0 and bool(head) and not head.group(1).isupper() and bool(re.search(r"\w", text[i + 1:at].split(",")[-1]))
+
+
 def written(kind):
     """`const CPad  *` as `const CPad *`"""
     return re.sub(r"\s*([*&])\s*", r" \1", " ".join(kind.split())).strip()
@@ -63,6 +76,8 @@ def found(cls, name, ending, texts, seen):
     plain = bare(text)
     here = [m for m in re.finditer(r"\b%s\b" % re.escape(name), plain)]
     if here:
+        if len(here) > 1:  # a parameter of that name is something else, and the field may stand only once besides
+            here = [m for m in here if not is_parameter(plain, m.start())]
         if len(here) != 1:
             return None
         before = plain[:here[0].start()]
