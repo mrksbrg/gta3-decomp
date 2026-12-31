@@ -586,3 +586,4 @@ mac-584,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-31 05:49,d7c5e
 mac-585,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:50,a71762f6dd,9.53,0,2026-12-31 05:50,09b119d623,9.53,undone
 mac-586,src/core/RadarMapClip.cpp,"smell Deep, Nested Complexity",2026-12-31 05:50,0d90fcde85,8.88,0,2026-12-31 05:50,b1310c4de9,8.88,undone
 mac-587,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:50,1bb326125c,9.68,0,2026-12-31 05:50,dced50d797,9.68,undone
+mac-588,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:51,2c0886fd1e,9.53,,,,,open
