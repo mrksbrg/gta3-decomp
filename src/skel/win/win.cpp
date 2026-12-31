@@ -957,6 +957,18 @@ ShutDownEngineAndWindow(void)
 	RsEventHandler(rsTERMINATE, nil);
 }
 
+#ifndef PS2_MENU
+static void
+LoadGameAgain(void)
+{
+	CGame::ShutDownForRestart();
+	CGame::InitialiseWhenRestarting();
+	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+	LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	FrontEndMenuManager.m_bWantToLoad = false;
+}
+#endif
+
 int PASCAL
 WinMain(HINSTANCE instance, 
 		HINSTANCE prevInstance	__RWUNUSED__, 
@@ -1372,11 +1384,7 @@ WinMain(HINSTANCE instance,
 #else
 		if ( FrontEndMenuManager.m_bWantToLoad )
 		{
-			CGame::ShutDownForRestart();
-			CGame::InitialiseWhenRestarting();
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-			FrontEndMenuManager.m_bWantToLoad = false;
+			LoadGameAgain();
 		}
 		else
 		{
