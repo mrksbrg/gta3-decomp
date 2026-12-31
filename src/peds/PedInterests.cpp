@@ -122,15 +122,9 @@ MugSomeone(CPed *ped)
 }
 
 static bool
-IsReadyForCrime(CPed *ped)
-{
-	return ped->m_nPedType == PEDTYPE_CRIMINAL && ped->m_carJackTimer < CTimer::GetTimeInMilliseconds();
-}
-
-static bool
 CommitCrime(CPed *ped)
 {
-	if (IsReadyForCrime(ped)) {
+	if (ped->m_nPedType == PEDTYPE_CRIMINAL && ped->m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
 		// Find a car to steal or a ped to mug if we haven't already decided to steal a car
 		if (CGeneral::GetRandomNumber() % 100 < 10) {
 			if (StealMostExpensiveCar(ped))
