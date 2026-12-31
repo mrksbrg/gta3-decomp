@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**`CollisionTestLineBox.cpp`, 9.84 TO 10: A WISH FOR `logic.py`** (31 Dec, two drafts on `campaign/mac-try-327`, never merged).
+
+- Both drafts are Recipe D in `CrossesSideOfBox`: the two sides along x call `CrossesFace`, as the sides along y do since mac-659. `CrossesBoxYZ` computes what `IsInsideFace` computes, with the same numbers in the same order.
+- `logic.py` refuses them for one reason only: the old text says `(box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f`, the function multiplies the same two differences the other way round.
+- `a * b` and `b * a` give the same `float`, if neither side writes anything or calls a function. Could `logic.py` take the two sides of ONE product as equal then, and only there? Not for longer products (`a * b * c`), where the order of rounding counts. Nothing was tried in `tools/`.
+- With both, `CrossesBoxYZ` has no caller left. If a D step may not take it away, the clang warning about an unused function stays, so please say how you want that.
+
 **`CarCtrlSpawn.cpp`, 9.52 TO 10: A WISH FOR `taken.py`** (31 Dec, two drafts on `campaign/mac-try-325`).
 
 - Both drafts are Recipe V in `GenerateOneRandomCar`. `taken.py` refuses them with "ChooseSpawnArea returns a SpawnArea". Neither draft touches `SpawnArea` or `ChooseSpawnArea`; the changed function only names that older struct.
