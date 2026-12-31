@@ -165,13 +165,19 @@ FindObstacleAtCorner(const CMatrix &objMat, CVector &posToCheck, float checkInte
 }
 
 static void
+SetIntervalOfPlayer(float &checkIntervalInTime)
+{
+	if (FindPlayerPed()->m_fMoveSpeed <= 0.0f)
+		checkIntervalInTime = 0.0f;
+	else
+		checkIntervalInTime = 2.0f / FindPlayerPed()->m_fMoveSpeed;
+}
+
+static void
 SetIntervalOfChecks(CPed *ped, float &checkIntervalInTime)
 {
 	if (ped->IsPlayer()) {
-		if (FindPlayerPed()->m_fMoveSpeed <= 0.0f)
-			checkIntervalInTime = 0.0f;
-		else
-			checkIntervalInTime = 2.0f / FindPlayerPed()->m_fMoveSpeed;
+		SetIntervalOfPlayer(checkIntervalInTime);
 	} else {
 		switch (ped->m_nMoveState) {
 			case PEDMOVE_WALK:
