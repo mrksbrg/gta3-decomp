@@ -48,18 +48,26 @@ struct HitOnBox
 	CVector normal;
 };
 
+// A side of a box, and where along the line it is
+struct SideOfBox
+{
+	float t;
+	float place;
+	float side;
+};
+
 static void
-KeepHitOnZ(const CColLine &line, const CColBox &box, float t, HitOnBox &hit)
+KeepHitOnZ(const CColLine &line, const CColBox &box, const SideOfBox &at, HitOnBox &hit)
 {
 	float x, y;
 
-	x = line.p0.x + (line.p1.x - line.p0.x)*t;
+	x = line.p0.x + (line.p1.x - line.p0.x)*at.t;
 	if(IsBetween(x, box.min.x, box.max.x)){
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsCloserHitInY(box, y, t, hit.mint)){
-			hit.mint = t;
-			hit.p = CVector(x, y, box.max.z);
-			hit.normal = CVector(0.0f, 0.0f, 1.0f);
+		y = line.p0.y + (line.p1.y - line.p0.y)*at.t;
+		if(IsCloserHitInY(box, y, at.t, hit.mint)){
+			hit.mint = at.t;
+			hit.p = CVector(x, y, at.place);
+			hit.normal = CVector(0.0f, 0.0f, at.side);
 		}
 	}
 }
@@ -132,21 +140,13 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	// min z plne
 	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
 		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsCloserHitInY(box, y, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(x, y, box.min.z);
-				hit.normal = CVector(0.0f, 0.0f, -1.0f);
-			}
-		}
+		KeepHitOnZ(line, box, { t, box.min.z, -1.0f }, hit);
 	}
 
 	// max z plane
 	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
 		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
-		KeepHitOnZ(line, box, t, hit);
+		KeepHitOnZ(line, box, { t, box.max.z, 1.0f }, hit);
 	}
 
 	if(hit.mint >= mindist)
