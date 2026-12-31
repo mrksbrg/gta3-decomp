@@ -222,14 +222,20 @@ WalkToTarget(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 	return true;
 }
 
+static void
+WaitOnFoot(CPed *ped)
+{
+	ped->SetIdle();
+	ped->m_objective = OBJECTIVE_NONE;
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
 static bool
 WaitOrPatrol(CPed *ped, CVector &carOrOurPos, CVector &distWithTarget)
 {
 	switch (ped->m_objective) {
 		case OBJECTIVE_WAIT_ON_FOOT:
-			ped->SetIdle();
-			ped->m_objective = OBJECTIVE_NONE;
-			ped->SetMoveState(PEDMOVE_STILL);
+			WaitOnFoot(ped);
 			break;
 		case OBJECTIVE_GUARD_SPOT:
 			ped->StandGuardAtSpot(distWithTarget);
