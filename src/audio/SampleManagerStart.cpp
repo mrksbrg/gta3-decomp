@@ -551,6 +551,21 @@ ResolveFirstLink(char *filepath, size_t filepathlen, bool8 &bShortcut)
 	return true;
 }
 
+static bool
+MeasureMP3(char *filepath, int &total_ms)
+{
+	if (aStream[0] && aStream[0]->Open(filepath))
+	{
+		total_ms = aStream[0]->GetLengthMS();
+		aStream[0]->Close();
+		return true;
+	}
+
+	strcat(filepath, " - NOT A VALID MP3");
+	OutputDebugString(filepath);
+	return false;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -592,11 +607,8 @@ _FindMP3s(void)
 			{
 				if (!ResolveFirstLink(filepath, filepathlen, bShortcut))
 					continue;
-				if (aStream[0] && aStream[0]->Open(filepath))
+				if ( MeasureMP3(filepath, total_ms) )
 				{
-					total_ms = aStream[0]->GetLengthMS();
-					aStream[0]->Close();
-					
 					OutputDebugString(fd.cFileName);
 
 					_pMP3List = new tMP3Entry;
@@ -614,11 +626,6 @@ _FindMP3s(void)
 
 					bInitFirstEntry = FALSE;
 				}
-				else
-				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-				}
 			}
 			else
 				break;
@@ -629,11 +636,8 @@ _FindMP3s(void)
 			{
 				ResolveShortcut(bShortcut, filepath);
 				
-				if (aStream[0] && aStream[0]->Open(filepath))
+				if ( MeasureMP3(filepath, total_ms) )
 				{
-					total_ms = aStream[0]->GetLengthMS();
-					aStream[0]->Close();
-
 					OutputDebugString(fd.cFileName);
 					
 					pList->pNext = new tMP3Entry;
@@ -654,11 +658,6 @@ _FindMP3s(void)
 					nNumMP3s++;
 					
 					OutputDebugString(fd.cFileName);
-				}
-				else
-				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
 				}
 			}
 		}
