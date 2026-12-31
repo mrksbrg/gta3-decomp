@@ -193,47 +193,56 @@ ReportCarColour(cAudioManager *manager, const CarWords &words)
 		manager->m_sPoliceRadioQueue.Add(words.afterColour);
 }
 
+struct CarKindWord
+{
+	int16 model;
+	uint32 sample;
+};
+
+static const CarKindWord CarKindWords[] = {
+	{ MI_PATRIOT, SFX_POLICE_RADIO_PICKUP },
+	{ MI_BOBCAT, SFX_POLICE_RADIO_PICKUP },
+	{ MI_FIRETRUCK, SFX_POLICE_RADIO_FIRE_TRUCK },
+#ifdef FIX_BUGS
+	{ MI_LINERUN, SFX_POLICE_RADIO_TRUCK },
+	{ MI_FLATBED, SFX_POLICE_RADIO_TRUCK },
+#endif
+	{ MI_TRASH, SFX_POLICE_RADIO_TRUCK },
+	{ MI_BARRACKS, SFX_POLICE_RADIO_TRUCK },
+	{ MI_STRETCH, SFX_POLICE_RADIO_LIMO },
+#ifdef FIX_BUGS
+	{ MI_CORPSE, SFX_POLICE_RADIO_2_DOOR },
+#endif
+	{ MI_MANANA, SFX_POLICE_RADIO_2_DOOR },
+	{ MI_ESPERANT, SFX_POLICE_RADIO_2_DOOR },
+	{ MI_AMBULAN, SFX_POLICE_RADIO_AMBULANCE },
+	{ MI_TAXI, SFX_POLICE_RADIO_TAXI },
+	{ MI_CABBIE, SFX_POLICE_RADIO_TAXI },
+	{ MI_BORGNINE, SFX_POLICE_RADIO_TAXI },
+	{ MI_MRWHOOP, SFX_POLICE_RADIO_ICE_CREAM_VAN },
+	{ MI_BFINJECT, SFX_POLICE_RADIO_BUGGY },
+	{ MI_POLICE, SFX_POLICE_RADIO_POLICE_CAR },
+#ifdef FIX_BUGS
+	{ MI_SPEEDER, SFX_POLICE_RADIO_BOAT },
+	{ MI_REEFER, SFX_POLICE_RADIO_BOAT },
+	{ MI_GHOST, SFX_POLICE_RADIO_BOAT },
+#endif
+	{ MI_PREDATOR, SFX_POLICE_RADIO_BOAT },
+	{ MI_BUS, SFX_POLICE_RADIO_BUS },
+	{ MI_COACH, SFX_POLICE_RADIO_BUS },
+};
+
 static bool
 LacksWordsForPlainCar(CVehicle *veh, uint32 &sample)
 {
-	switch (veh->GetModelIndex()) {
-	case MI_PATRIOT:
-	case MI_BOBCAT: sample = SFX_POLICE_RADIO_PICKUP; break;
-	case MI_FIRETRUCK: sample = SFX_POLICE_RADIO_FIRE_TRUCK; break;
-#ifdef FIX_BUGS
-	case MI_LINERUN:
-	case MI_FLATBED:
-#endif
-	case MI_TRASH:
-	case MI_BARRACKS: sample = SFX_POLICE_RADIO_TRUCK; break;
-	case MI_STRETCH: sample = SFX_POLICE_RADIO_LIMO; break;
-#ifdef FIX_BUGS
-	case MI_CORPSE:
-#endif
-	case MI_MANANA:
-	case MI_ESPERANT: sample = SFX_POLICE_RADIO_2_DOOR; break;
-	case MI_AMBULAN: sample = SFX_POLICE_RADIO_AMBULANCE; break;
-	case MI_TAXI:
-	case MI_CABBIE:
-	case MI_BORGNINE: sample = SFX_POLICE_RADIO_TAXI; break;
-	case MI_MRWHOOP:
-		sample = SFX_POLICE_RADIO_ICE_CREAM_VAN;
-		break;
-	case MI_BFINJECT: sample = SFX_POLICE_RADIO_BUGGY; break;
-	case MI_POLICE: sample = SFX_POLICE_RADIO_POLICE_CAR; break;
-#ifdef FIX_BUGS
-	case MI_SPEEDER:
-	case MI_REEFER:
-	case MI_GHOST:
-#endif
-	case MI_PREDATOR: sample = SFX_POLICE_RADIO_BOAT; break;
-	case MI_BUS:
-	case MI_COACH: sample = SFX_POLICE_RADIO_BUS; break;
-	default:
-		debug("\n *** UNKNOWN CAR MODEL INDEX %d *** ", veh->GetModelIndex());
-		return true;
+	for (const CarKindWord &word : CarKindWords) {
+		if (word.model == veh->GetModelIndex()) {
+			sample = word.sample;
+			return false;
+		}
 	}
-	return false;
+	debug("\n *** UNKNOWN CAR MODEL INDEX %d *** ", veh->GetModelIndex());
+	return true;
 }
 
 static bool
