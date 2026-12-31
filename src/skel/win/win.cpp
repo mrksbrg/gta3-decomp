@@ -649,19 +649,12 @@ IsEndOfArg(RwChar *cmdLine, RwInt32 i, RwInt32 len, RwBool inString)
 	return (cmdLine[i] <= ' ' && !inString) || i == len;
 }
 
-static RwChar **
-CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+static void
+CountArgs(RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 {
-	RwInt32 numArgs = 0;
 	RwBool inArg, inString;
-	RwInt32 i, len;
-	RwChar *res, *str, **aptr;
+	RwInt32 i;
 
-	len = (int)strlen(cmdLine);
-
-	/* 
-	 * Count the number of arguments...
-	 */
 	inString = FALSE;
 	inArg = FALSE;
 
@@ -686,6 +679,22 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inArg = TRUE;
 		}
 	}
+}
+
+static RwChar **
+CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+{
+	RwInt32 numArgs = 0;
+	RwBool inArg, inString;
+	RwInt32 i, len;
+	RwChar *res, *str, **aptr;
+
+	len = (int)strlen(cmdLine);
+
+	/* 
+	 * Count the number of arguments...
+	 */
+	CountArgs(cmdLine, len, numArgs);
 
 	/* 
 	 * Allocate memory for result...
