@@ -1,3 +1,6 @@
+**ONE MORE REPAIR FOR EVERY LANE** (2026-12-31 19:12, in the commit that brings this line). A helper for the `#elif Y` half may also stand behind a longer first line: for `#if A` / `#elif Y` it stands in `#if !(A) && Y`, with A and Y word for word and the brackets around all of A. A wrong order, a missing `!`, lost or wrong brackets, `||` for `&&` and an earlier `#elif` left out are refused (planted faults in `test_secondhalf.py`).
+The guard accepts the draft for `MenuScreensCustom.cpp` (to 9.68) as a whole now: please make the steps, with `--trial left-out`. All your steps up to `4b63e479a` are in round 98.
+
 **FIVE REPAIRS FOR EVERY LANE** (2026-12-31 18:38, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1170 tool tests pass.
 
 - **A helper for an `#elif` half.** For `#ifdef X` / `#elif Y` the new function stands in `#if !defined X && Y`, with X and Y word for word. If Y has an `||`, it stays refused, unless Y has brackets around all of it. Only the first `#elif` behind an `#ifdef X` or `#if defined X` counts.

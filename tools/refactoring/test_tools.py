@@ -216,8 +216,9 @@ class Guard(unittest.TestCase):
         long = "defined A || defined(B)"
         self.assertEqual([plainly(c) for c in ("if !(%s)" % long, "if ! (%s)" % long, "else of if !(%s)" % long, "if !(defined A)", "if !(A > 2)", "if !(!(A))", "if !((A) && (B))")],
                          ["else of if " + long, "else of if " + long, "if " + long, "ifndef A", "else of if A > 2", "if A", "else of if (A) && (B)"])
-        for c in ("if !(A) && B", "if !(A) && (B)", "if !(A) || !(B)", "if !A", "if (!(A))", "elif !(A)", "if !()"):
+        for c in ("if !(A) || B", "if !(A) || !(B)", "if !A", "if (!(A))", "elif !(A)", "if !()"):
             self.assertEqual(plainly(c), c)
+        self.assertEqual([plainly(c) for c in ("if !(A) && B", "if !(A) && (B)")], ["elif B after if A", "elif (B) after if A"])  # test_secondhalf.py
         self.assertEqual(branch(["if " + long, "else"]), branch(["if !(%s)" % long]))
         self.assertEqual(branch(["if !(%s)" % long, "else"]), branch(["if " + long]))
         self.assertEqual([branch(c) for c in (["ifdef X", "else"], ["if !(defined X)"], ["ifndef X"], ["if X"], ["if X", "elif Y"], ["if X", "elif Y", "else"])],
