@@ -144,7 +144,6 @@ class cSampleManager
 	char   *m_aAudioProviders[MAXPROVIDERS];
 #endif
 	tSample m_aSamples[TOTAL_AUDIO_SAMPLES];
-	bool8 FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr);
 
 public:
 	

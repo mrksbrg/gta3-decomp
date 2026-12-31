@@ -69,8 +69,14 @@ FindAddressOfPedSample(uint32 nSfx, int32 &addr)
 }
 
 bool8
-cSampleManager::FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr)
+cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
+#ifdef EXTERNAL_3D_SOUND
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
+#endif
+	
+	int32 addr;
+	
 	if ( nSfx < SAMPLEBANK_MAX )
 	{
 		if ( !IsSampleBankLoaded(nBank) )
@@ -83,21 +89,6 @@ cSampleManager::FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr)
 		if ( !FindAddressOfPedSample(nSfx, addr) )
 			return FALSE;
 	}
-	
-	return TRUE;
-}
-
-bool8
-cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = IsPoliceRadioChannel(nChannel);
-#endif
-	
-	int32 addr;
-	
-	if ( !FindAddressOfSample(nSfx, nBank, addr) )
-		return FALSE;
 
 #ifdef EXTERNAL_3D_SOUND
 	if ( b2d )
