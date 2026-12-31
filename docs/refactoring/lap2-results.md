@@ -1,5 +1,9 @@
 # Results of the checks of lane lap2
 
+**A REPAIR FOR EVERY LANE** (2026-12-31 21:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,193 tool tests pass, and 17 planted faults are refused. A macro line such as `} while(0)` in the first column no longer ends the function around it, and `logic.py` refuses a changed text of a macro with parameters by itself now.
+
+**NO STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES** (`#if defined(PS2)`, `GTA_PS2`), until the owner has answered. Nothing we have compiles it.
+
 **A REPAIR FOR EVERY LANE** (2026-12-31 20:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,185 tool tests pass, and 13 planted faults are refused. A start value may move into a helper also when the variable stands in a list of names: `bool b3D, result, debug, decided = false;`.
 
 **ONE MORE REPAIR FOR EVERY LANE** (2026-12-31 19:12, in the commit that brings this line). A helper for the `#elif Y` half may also stand behind a longer first line: for `#if A` / `#elif Y` it stands in `#if !(A) && Y`, with A and Y word for word and the brackets around all of A. A wrong order, a missing `!`, lost or wrong brackets, `||` for `&&` and an earlier `#elif` left out are refused (planted faults in `test_secondhalf.py`).
