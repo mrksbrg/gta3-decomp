@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1746 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1751 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -226,6 +226,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 0: `cAudioManager::ProcessEntity`, `ProcessCraneOrScriptObject` in `AudioLogic.cpp`, 2869c36ec5
 - risk 0: `cAudioManager::ProcessEntity`, `ProcessBridgeMenuOrProjectile` in `AudioLogic.cpp`, ac14802a57
 - risk 0: `cAudioManager::ProcessEntity`, `ProcessGarageOrWater` in `AudioLogic.cpp`, ef5196ccdd
+- risk 0: `cAudioManager::ProcessFrontEnd`, `FindFrontEndSound` in `AudioLogicFrontEnd.cpp`, 260e6ed1bb
 - risk 0: `cAudioManager::MissionScriptAudioUsesPoliceChannel` in `AudioLogicMission.cpp`, c568983f78
 - risk 0: `SetMaxDistanceOfPedComment` in `AudioLogicPedCommentPlay.cpp`, e055dd9833
 - risk 0: `cAudioManager::GetPedCommentSfx` in `AudioLogicPedCommentSfx.cpp`, 3f40e7c1c2
@@ -279,6 +280,7 @@ Listen to every radio station and change it, to engines, sirens, horns, steps, s
 - risk 0: `cAudioManager::GetBlackConstructionWorkerTalkSfx` in `AudioLogicPedTalkWorker.cpp`, ae88288515
 - risk 0: `cAudioManager::GetHospitalMaleTalkSfx` in `AudioLogicPedTalkWorker.cpp`, c8d5edcf18
 - risk 0: `cAudioManager::GetStewardFemaleTalkSfx` in `AudioLogicPedTalkWorker.cpp`, cf6f5a1304
+- risk 0: `cAudioManager::ProcessLoopingScriptObject` in `AudioLogicScriptObject.cpp`, f2d5c4b2d7
 - risk 0: `cAudioManager::LacksScriptOneShotSample`, `cAudioManager::LacksScriptBreakingSample` in `AudioLogicScriptOneShot.cpp`, 470970807e
 - risk 0: `cAudioManager::LacksScriptOneShotSample`, `cAudioManager::LacksScriptPlaceSample` in `AudioLogicScriptOneShot.cpp`, 5565e0122f
 - risk 0: `cAudioManager::LacksScriptOneShotSample`, `LacksScriptGunfireSample` in `AudioLogicScriptOneShot.cpp`, 5af3afbb49
@@ -490,6 +492,7 @@ Go through every page of the menu with keyboard, mouse and controller, change ke
 - risk 0: `CPad::GetHorn` in `PadCar.cpp`, f1723e0f9c
 - risk 0: `CPad::GetHandBrake` in `PadCar.cpp`, f945ba2ccc
 - risk 0: `IsGunButton` in `PadCar.cpp`, fba85924f3
+- risk 0: `CPad::AddToCheatString` in `PadCheats.cpp`, 2bee19abac
 - risk 0: `CPad::WeaponJustDown` in `PadOnFoot.cpp`, 11910f56a2
 - risk 0: `CPad::TargetJustDown` in `PadOnFoot.cpp`, 1d29a66702
 - risk 0: `CPad::GetWeapon`, `PickByMode` in `PadOnFoot.cpp`, 3bd0027a50
@@ -571,6 +574,7 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
 - risk 0: `MainWndProc`, `HandleMovieMessage` in `winMessages.cpp`, 5e8531bafd
 - risk 0: `MainWndProc`, `HandleWindowMessage` in `winMessages.cpp`, b64a482783
+- risk 0: `MainWndProc`, `HandleSizeMessage` in `winMessages.cpp`, ed8b17e3c6
 - risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
 
 ## 8. Things that fall and break
@@ -1101,6 +1105,7 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 0: `CarryOutChase` in `CarAIMission.cpp`, 720e1187e8
 - risk 0: `FindMissionForWantedLevel`, `FindMissionForHighWantedLevel` in `CarAIWanted.cpp`, b5d954065d
 - risk 0: `FindSpeedForWantedLevel`, `FindSpeedForHighWantedLevel` in `CarAIWantedSpeed.cpp`, fa36e4fb11
+- risk 0: `CCarCtrl::ChooseCarModel` in `CarCtrlChooseModel.cpp`, 606474cbed
 - risk 0: `SetStatusOfNewCar`, `SetStatusOfPlainCar` in `CarCtrlSpawn.cpp`, 5ba0a60dbb
 - risk 0: `SetStatusOfPlainCar` in `CarCtrlSpawn.cpp`, c6b73e0cd2
 - risk 0: `SetUpCarOfClass` in `CarCtrlSpawnClasses.cpp`, 1fb4f06308
