@@ -465,6 +465,12 @@ GoToSideOfObject(CPed *ped, const CMatrix &objMat, bool objUpsideDown, CVector &
 	ped->m_fRotationDest = CGeneral::LimitRadianAngle(localPosToHead.Heading());
 }
 
+static bool
+HasToLookAgain(CPed *ped, CEntity *obj)
+{
+	return CTimer::GetTimeInMilliseconds() > ped->m_collidingThingTimer || ped->m_collidingEntityWhileFleeing != obj;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -537,7 +543,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	int entityOnTopRightOfObj = 0;
 	int entityOnBottomRightOfObj = 0;
 
-	if (CTimer::GetTimeInMilliseconds() > m_collidingThingTimer || m_collidingEntityWhileFleeing != obj) {
+	if (HasToLookAgain(this, obj)) {
 		bool collidingThingChanged = true;
 		CEntity *obstacle;
 
