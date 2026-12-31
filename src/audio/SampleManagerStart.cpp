@@ -566,6 +566,24 @@ MeasureMP3(char *filepath, int &total_ms)
 	return false;
 }
 
+static bool
+StartMP3List(const WIN32_FIND_DATA &fd, char *filepath, int total_ms, bool8 bShortcut)
+{
+	OutputDebugString(fd.cFileName);
+
+	_pMP3List = new tMP3Entry;
+
+	if (_pMP3List == NULL)
+		return false;
+
+	nNumMP3s = 1;
+
+	strcpy(_pMP3List->aFilename, fd.cFileName);
+
+	FillNewEntry(bShortcut, total_ms, fd, filepath);
+	return true;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -609,18 +627,8 @@ _FindMP3s(void)
 					continue;
 				if ( MeasureMP3(filepath, total_ms) )
 				{
-					OutputDebugString(fd.cFileName);
-
-					_pMP3List = new tMP3Entry;
-
-					if (_pMP3List == NULL)
+					if ( !StartMP3List(fd, filepath, total_ms, bShortcut) )
 						break;
-
-					nNumMP3s = 1;
-
-					strcpy(_pMP3List->aFilename, fd.cFileName);
-
-					FillNewEntry(bShortcut, total_ms, fd, filepath);
 
 					pList = _pMP3List;
 
