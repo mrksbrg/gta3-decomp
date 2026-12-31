@@ -1,5 +1,7 @@
 # Results of the checks of lane lap1
 
+**TWO FILES MORE FOR YOU** (2026-12-31 12:35): `src/core/mainSplash.cpp` (9.68, functions that take many strings) and `src/core/re3DebugMenu.cpp` (9.68, functions that take many plain numbers). No step was tried in either; a struct for the arguments (Recipe A) may do. What else is left in lane win waits for the owner's word on a rule: `Frontend_PS2.cpp` 9.38 and `FrontendTriggers.h` 9.24, both too long, and `mainPS2.cpp` 9.43, one long table inside a function.
+
 **FILES OF LANE WIN GO TO LANE LAP1** (2026-12-31 09:02, in the commit that brings this line). `backlog.csv` says so; take it from `campaign/win-01` first, or `step.py` refuses the files.
 
 | file | score | what stopped it |
