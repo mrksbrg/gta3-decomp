@@ -403,3 +403,4 @@ lap1-397,src/core/FrontendPs2Input.cpp,smell Code Duplication,2026-12-31 09:11,4
 lap1-398,src/peds/PedInterests.cpp,smell Overall Code Complexity,2026-12-31 09:14,f1fac7344c,7.95,7,2026-12-31 09:19,6f5afea1d8,7.95,undone,
 lap1-399,src/objects/ObjectDamage.cpp,smell Primitive Obsession,2026-12-31 09:20,e649b1c413,9.68,0,2026-12-31 09:24,4124550ddc,9.68,undone,
 lap1-400,src/skel/win/win.cpp,smell Complex Method,2026-12-31 09:26,70d48a3d50,7.05,6,2026-12-31 09:33,f0cb73c7a2,7.48,kept,
+lap1-401,src/skel/win/win.cpp,smell Complex Method,2026-12-31 09:33,072094ff19,7.48,,,,,open,
