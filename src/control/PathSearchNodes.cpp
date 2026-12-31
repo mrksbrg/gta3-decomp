@@ -74,6 +74,21 @@ IsNodeIgnored(const CPathNode &node, bool ignoreDisabled, bool ignoreBetweenLeve
 	return false;
 }
 
+static void
+FindFirstAndLastNode(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
+{
+	switch(type){
+	case PATH_CAR:
+		firstNode = 0;
+		lastNode = paths->m_numCarPathNodes;
+		break;
+	case PATH_PED:
+		firstNode = paths->m_numCarPathNodes;
+		lastNode = paths->m_numPathNodes;
+		break;
+	}
+}
+
 int32
 CPathFind::FindNodeClosestToCoors(CVector coors, const tNodesInReach &nodes, bool ignoreDisabled, bool ignoreBetweenLevels)
 {
@@ -82,16 +97,7 @@ CPathFind::FindNodeClosestToCoors(CVector coors, const tNodesInReach &nodes, boo
 	float closestDist = 10000.0f;
 	int closestNode = 0;
 
-	switch(nodes.type){
-	case PATH_CAR:
-		firstNode = 0;
-		lastNode = m_numCarPathNodes;
-		break;
-	case PATH_PED:
-		firstNode = m_numCarPathNodes;
-		lastNode = m_numPathNodes;
-		break;
-	}
+	FindFirstAndLastNode(this, nodes.type, firstNode, lastNode);
 
 	for(i = firstNode; i < lastNode; i++){
 		if(IsNodeIgnored(m_pathNodes[i], ignoreDisabled, ignoreBetweenLevels)) continue;
