@@ -92,6 +92,26 @@ SendFirstTriangle(const VuLineAtModel &at, int &i, VuTriangle &vutri, CColTriang
 	}
 }
 
+// Where the line hit the last triangle that was sent
+struct VuHit
+{
+	CVuVector *pnt;
+	CVuVector *normal;
+	float dist;
+	CColTriangle *tri;
+};
+
+static void
+TakeCloserHit(const VuHit &hit, CColPoint &point, float &coldist)
+{
+	if(hit.dist < coldist){
+		point.point = *hit.pnt;
+		point.normal = *hit.normal;
+		point.Set(0, 0, hit.tri->surface, 0);
+		coldist = hit.dist;
+	}
+}
+
 static void
 HitTrianglesVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
 {
@@ -125,12 +145,7 @@ HitTrianglesVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
 		lasttri = tri;
 	}
 	if(lasttri && GetVUresult(pnt, normal, dist))
-		if(dist < coldist){
-			point.point = pnt;
-			point.normal = normal;
-			point.Set(0, 0, lasttri->surface, 0);
-			coldist = dist;
-		}
+		TakeCloserHit({ &pnt, &normal, dist, lasttri }, point, coldist);
 }
 #endif
 
