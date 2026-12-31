@@ -159,30 +159,8 @@ FixCameraInGarageInCar(CCamera *cam)
 
 	// This is all very strange....
 	// targetPos = cam->pTargetEntity->GetPosition();	// unused
-	if(cam->pToGarageWeAreIn->m_pDoor1){
-		whichDoor = 1;
-		garageDoorPos1.x = cam->pToGarageWeAreIn->m_fDoor1X;
-		garageDoorPos1.y = cam->pToGarageWeAreIn->m_fDoor1Y;
-		garageDoorPos1.z = 0.0f;
-		// targetPos.z = 0.0f;	// unused
-		// (targetPos - doorPos1).Magnitude();	// unused
-	}else if(cam->pToGarageWeAreIn->m_pDoor2){
-		whichDoor = 2;
-#ifdef FIX_BUGS
-		garageDoorPos2.x = cam->pToGarageWeAreIn->m_fDoor2X;
-		garageDoorPos2.y = cam->pToGarageWeAreIn->m_fDoor2Y;
-		garageDoorPos2.z = 0.0f;
-#endif
-	}else{
-		whichDoor = 1;
-		garageDoorPos1.x = cam->pTargetEntity->GetPosition().x;
-		garageDoorPos1.y = cam->pTargetEntity->GetPosition().y;
-#ifdef FIX_BUGS
-		garageDoorPos1.z = 0.0f;
-#else
-		garageDoorPos2.z = 0.0f;
-#endif
-	}
+	FindDoorOfGarage(cam, whichDoor, garageDoorPos1, garageDoorPos2);
+
 	garageCenter.x = (cam->pToGarageWeAreIn->m_fX1 + cam->pToGarageWeAreIn->m_fX2)/2.0f;
 	garageCenter.y = (cam->pToGarageWeAreIn->m_fY1 + cam->pToGarageWeAreIn->m_fY2)/2.0f;
 	garageCenter.z = 0.0f;
