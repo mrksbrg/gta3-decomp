@@ -605,3 +605,4 @@ mac-603,src/vehicles/CarInput.cpp,smell Complex Method,2026-12-31 06:32,c25de201
 mac-604,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-31 06:34,ae3e054793,9.28,0,2026-12-31 06:35,f1ba3c770b,9.28,undone
 mac-605,src/core/ControllerButtonsDriving.cpp,smell Complex Method,2026-12-31 06:40,c171b96f9b,9.68,6,2026-12-31 06:44,ec17469de2,10.0,kept
 mac-606,src/skel/glfw/glfwCommandLine.cpp,smell Bumpy Road Ahead,2026-12-31 06:45,8674683d5a,9.68,1,2026-12-31 06:46,4cc9a38912,10.0,kept
+mac-607,src/renderer/FluffScrollBar.cpp,smell Excess Number of Function Arguments,2026-12-31 06:52,8c98b22107,9.68,,,,,open
