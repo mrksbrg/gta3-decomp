@@ -79,15 +79,13 @@ OpenFirstPage(CMenuManager *menuManager)
 }
 #endif
 
-void
-CMenuManager::DrawFrontEnd()
-{
-	CFont::SetAlphaFade(255.0f);
-
 #ifdef PS2_LIKE_MENU
+static void
+OpenBottomBar(CMenuManager *menu)
+{
 	#define setBbItem(a, b, c) strcpy(a.name, b); a.screenId = c;
-	if (m_nCurrScreen == MENUPAGE_NONE) {
-		if (m_bGameNotLoaded) {
+	if (menu->m_nCurrScreen == MENUPAGE_NONE) {
+		if (menu->m_bGameNotLoaded) {
 			if (bbTabCount != 6) {
 				setBbItem(bbNames[0], "FEB_SAV",MENUPAGE_NEW_GAME)
 				setBbItem(bbNames[1], "FEB_CON",MENUPAGE_CONTROLLER_PC)
@@ -110,11 +108,21 @@ CMenuManager::DrawFrontEnd()
 				bbTabCount = 8;
 			}
 		}
-		m_nCurrScreen = bbNames[0].screenId;
+		menu->m_nCurrScreen = bbNames[0].screenId;
 		bottomBarActive = true;
 		curBottomBarOption = 0;
 	}
 	#undef setBbItem
+}
+#endif
+
+void
+CMenuManager::DrawFrontEnd()
+{
+	CFont::SetAlphaFade(255.0f);
+
+#ifdef PS2_LIKE_MENU
+	OpenBottomBar(this);
 #else
 	OpenFirstPage(this);
 #endif

@@ -2925,3 +2925,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,D,CMemoryCard::CreateMemCardFileReadWrite,src/save/MemoryCardFiles.cpp,refused,19.44.35230,d06a7ceb3560,"src/save/MemoryCardFiles.cpp:49 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: src/save/MemoryCardFiles.cpp does not compile with PS2 on, PS2_MENU on before the change, so that setting proves nothing"
 2026-12-31,,G,BeRunOver,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: BeRunOver differs
 2026-12-31,,E,CMenuManager::ProcessButtonPresses,src/core/Frontend.h src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CMenuManager::DrawFrontEnd,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
