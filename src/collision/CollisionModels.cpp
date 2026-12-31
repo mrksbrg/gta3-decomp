@@ -486,6 +486,44 @@ SetRadiusOfSpheres(const CColModel &model, CVuVector *aSpheres)
 	for(i = 0; i < model.numSpheres; i++)
 		aSpheres[i].w = model.spheres[i].radius;
 }
+
+struct VolumesNearLine
+{
+	CVuVector *lineA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	CColPoint *linepoints;
+	float *linedists;
+	bool *aCollided;
+	int i;
+};
+
+static void
+CollideLineWithSpheresAndBoxes(CColModel &modelB, const VolumesNearLine &near)
+{
+	int j;
+
+	for(j = 0; j < near.numSpheresB; j++)
+		if(CCollision::ProcessLineSphere(*(CColLine*)near.lineA, modelB.spheres[near.aSphereIndicesB[j]],
+				near.linepoints[near.i], near.linedists[near.i])){
+			near.linepoints[near.i].Set(0, 0,
+#ifdef FIX_BUGS
+				modelB.spheres[near.aSphereIndicesB[j]].surface, modelB.spheres[near.aSphereIndicesB[j]].piece);
+#else
+				modelB.spheres[j].surface, modelB.spheres[j].piece);
+#endif
+			near.aCollided[near.i] = true;
+		}
+	for(j = 0; j < near.numBoxesB; j++)
+		if(CCollision::ProcessLineBox(*(CColLine*)near.lineA, modelB.boxes[near.aBoxIndicesB[j]],
+				near.linepoints[near.i], near.linedists[near.i])){
+			near.linepoints[near.i].Set(0, 0,
+				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
+			near.aCollided[near.i] = true;
+		}
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -508,7 +546,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	bool *aCollided = (bool*)SPR(0x1FE0);
 	CMatrix &matAB = *(CMatrix*)SPR(0x1FF0);
 	CMatrix &matBA = *(CMatrix*)SPR(0x2040);
-	int i, j, k;
+	int i;
 
 #ifdef FIX_BUGS
 	// actually not needed on PS2 because *= doesn't update attachment
@@ -589,24 +627,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 		aCollided[i] = false;
 		CVuVector *lineA = &aLinesA[i*2];
 
-		for(j = 0; j < numSpheresB; j++)
-			if(ProcessLineSphere(*(CColLine*)lineA, modelB.spheres[aSphereIndicesB[j]],
-					linepoints[i], linedists[i])){
-				linepoints[i].Set(0, 0,
-#ifdef FIX_BUGS
-					modelB.spheres[aSphereIndicesB[j]].surface, modelB.spheres[aSphereIndicesB[j]].piece);
-#else
-					modelB.spheres[j].surface, modelB.spheres[j].piece);
-#endif
-				aCollided[i] = true;
-			}
-		for(j = 0; j < numBoxesB; j++)
-			if(ProcessLineBox(*(CColLine*)lineA, modelB.boxes[aBoxIndicesB[j]],
-					linepoints[i], linedists[i])){
-				linepoints[i].Set(0, 0,
-					modelB.boxes[aBoxIndicesB[j]].surface, modelB.boxes[aBoxIndicesB[j]].piece);
-				aCollided[i] = true;
-			}
+		CollideLineWithSpheresAndBoxes(modelB, { lineA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, linepoints, linedists, aCollided, i });
 		CollideLineWithVuTriangles(modelB, { lineA, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided, i });
 
 		if(aCollided[i]){
