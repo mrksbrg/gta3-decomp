@@ -70,7 +70,7 @@ int8 CRunningScript::SwapNearestBuildingModel()
 	int mi2 = ScriptParams[5] >= 0 ? ScriptParams[5] : CTheScripts::UsedObjectArray[-ScriptParams[5]].index;
 	int16 total;
 	CEntity* apEntities[16];
-	CWorld::FindObjectsOfTypeInRange(mi1, pos, radius, true, &total, 16, apEntities, true, false, false, false, false);
+	CWorld::FindObjectsOfTypeInRange(mi1, pos, { radius, true, &total, 16, apEntities }, { true, false, false, false, false });
 	if (total == 0)
 		CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, { radius, true, &total, 16, apEntities });
 	if (total == 0)

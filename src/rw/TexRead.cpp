@@ -299,7 +299,7 @@ ConvertingTexturesScreen(uint32 num, uint32 count, const char *text)
 	HandleExit();
 
 	CSprite2d *splash = LoadSplash(nil);
-	if (!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
+	if (!DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255))
 		return;
 
 	CSprite2d::SetRecipNearClip();

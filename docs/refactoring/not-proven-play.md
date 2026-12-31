@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1666 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1672 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -870,11 +870,14 @@ Start the game, change the resolution, window and full screen, and leave it with
 - risk 35: `WinMain`, `LoadSettingsFiles` in `glfw.cpp`, 9f115486df, compared only by eye
 - risk 35: `WinMain`, `ProcessFrontend` in `glfw.cpp`, b8b09c4faf, compared only by eye
 - risk 35: `psSelectDevice`, `ChooseDisplayedOrDefaultMode` in `glfwVideoMode.cpp`, 61fb4fb305, compared only by eye
+- risk 30: `PressShoulderKeys`, `HandleKeyDown`, `ReleaseShoulderKeys`, `HandleKeyUp` in `events.cpp`, 36c7bfe571
+- risk 30: `PressDPadKeys`, `HandleKeyDown`, `ReleaseDPadKeys`, `HandleKeyUp` in `events.cpp`, 46b9267390
 - risk 30: `HandleKeyDown`, `HandleKeyUp`, `SetNamedKey` in `events.cpp`, 551da37203
 - risk 29: `psSelectDevice`, `ChooseVideoMode` in `glfwVideoMode.cpp`, a17ca68c1d, compared only by eye
 - risk 28: `CreateTxdImageForVideoCard`, `WriteTxdDirectory` in `TexRead.cpp`, 03d682cb9b, compared only by eye
 - risk 28: `CreateTxdImageForVideoCard`, `IsTxdToConvert` in `TexRead.cpp`, 1f7e5294fe, compared only by eye
 - risk 28: `WinMain`, `StartModelViewer` in `glfw.cpp`, acddc19943, compared only by eye
+- risk 25: `PressShockKeys`, `HandleKeyDown`, `ReleaseShockKeys`, `HandleKeyUp` in `events.cpp`, 64b4712327
 - risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::findNewKeys` in `ini.h`, 313aa2aee3
 - risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::changeValue` in `ini.h`, 9efe31b5bf
 - risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::addNewSections` in `ini.h`, a4648a84a2
@@ -1021,6 +1024,7 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 3bab1b57c7
 - risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
 - risk 6: `CCollision::ProcessSphereTriangle`, `FindClosestCorner` in `CollisionSphereTriangle.cpp`, 0269f66073
+- risk 4: `CCollision::ProcessSphereTriangle`, `FindClosestPoint` in `CollisionSphereTriangle.cpp`, 89a9bea180
 - risk 4: `CrossesSideOfBox`, `CrossesBoxYZ` in `CollisionTestLine.cpp`, fbbd234d4d
 - risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0
 - risk 4: `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 5685df7f0b
@@ -1692,6 +1696,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, 96a69fc631: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, d5b917bb42: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionLineModel.cpp`, 238f802509: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/collision/CollisionLineModel.cpp`, ecd16027a4: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/collision/CollisionVertical.cpp`, fbd6fd7d38: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendPs2Input.cpp`, 14600d2953: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendPs2Input.cpp`, 1f6ce1493a: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -1967,6 +1972,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/save/MemoryCardSlots.cpp`, 3ba14aaf5d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioLogicVehicle.cpp`, 54ba4a1e09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/PolRadioChannel.cpp`, f41b8d80c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionLineModel.cpp`, c1c1f23fe2: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/collision/CollisionVertical.cpp`, 2ab84a4ff5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, dbfcf5a6ee: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 0a6888b72c: the same in every #if branch, also in those that the played build leaves out (samewords.py)

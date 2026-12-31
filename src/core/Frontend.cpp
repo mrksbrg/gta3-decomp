@@ -1421,7 +1421,7 @@ CMenuManager::FadeIn(int alpha)
 	return Min(m_nMenuFadeAlpha, alpha);
 }
 
-bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha);
+bool DoRWStuffStartOfFrame(const tFrameColours &colours, int16 Alpha);
 void DoRWStuffEndOfFrame(void);
 
 static void
@@ -1451,7 +1451,7 @@ void
 CMenuManager::MessageScreen(const char *text)
 {
 	CSprite2d *splash = LoadSplash(nil);
-	if (!DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255))
+	if (!DoRWStuffStartOfFrame({ 0, 0, 0, 0, 0, 0 }, 255))
 		return;
 
 	DrawSplashScreen(splash);

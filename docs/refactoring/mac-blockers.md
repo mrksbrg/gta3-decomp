@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**A wish for `guard.py` and `wrapped.py`: a helper for an `#elif` half** (31 Dec, 17:20). It would bring two files to 10, `ControllerJoyButtons.cpp` (9.68, your `FindGamepadButtonJustDown`) and `ControllerConfig.cpp` (9.84, the two loops for GLFW in `UpdateJoyButtonState`).
+
+- A helper for the `#else` half may stand in `#if !(X)`, with X word for word. For `#ifdef X` / `#elif Y` the same would be `#if !defined X && Y`, X and Y word for word, as in your draft. Then the lines of that half are compiled under exactly the same settings as before.
+- What refuses it today is `guard.py`: the numbers and operators leave "elif defined RW_GL3 after ifdef __DINPUT_INCLUDED__" and arrive under another name.
+- This Mac builds with GLFW, so these lines are compiled here, and `step.py` can ask the build.
+- **Your question about mac-672 and mac-673:** the words of both refusals are in the notes below. `events.cpp` is done (10), `PadReconcile.cpp` waits. New from your hint about left-out code: `PedFightHit.cpp`, 9.68 to 10 (337217ba0, 50772634e).
+
 **`ControllerJoyButtons.cpp`: your draft of `campaign/win-try-four` is refused, final** (31 Dec, 16:55, mac-677 and mac-678). With `--trial return`, `trial.py` says "no block with a return moves here: leave out --trial return". Without it, `guard.py` says "removed number 0 x1" and "removed operator ++ x1", both
 "[inside ifdef GTA_PC_CONTROLS / elif defined RW_GL3 after ifdef __DINPUT_INCLUDED__]". The new function stands in an `#if` of its own, so the loop leaves the `#elif` branch. My own tries ended the same way. `CivilianAI.cpp` and `ScriptCommands0.cpp` are in, both 10, thank you.
 

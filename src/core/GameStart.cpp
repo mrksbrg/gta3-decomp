@@ -94,7 +94,7 @@
 
 extern int gameTxdSlot;
 
-extern bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha);
+extern bool DoRWStuffStartOfFrame(const tFrameColours &colours, int16 Alpha);
 extern void DoRWStuffEndOfFrame(void);
 #ifdef PS2_MENU
 extern void MessageScreen(char *msg);

@@ -107,7 +107,7 @@ bool CGame::japaneseGame = false;
 
 int gameTxdSlot;
 
-bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha);
+bool DoRWStuffStartOfFrame(const tFrameColours &colours, int16 Alpha);
 void DoRWStuffEndOfFrame(void);
 #ifdef PS2_MENU
 void MessageScreen(char *msg)
@@ -115,7 +115,7 @@ void MessageScreen(char *msg)
 	CRect rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 	CRGBA color(255, 255, 255, 255);
 
-	DoRWStuffStartOfFrame(50, 50, 50, 0, 0, 0, 255);
+	DoRWStuffStartOfFrame({ 50, 50, 50, 0, 0, 0 }, 255);
 	
 	CSprite2d::InitPerFrame();
 	CFont::InitPerFrame();

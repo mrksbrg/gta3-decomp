@@ -60,7 +60,7 @@ int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radi
 	CEntity* pEntities[64];
 	int colIndex = NextFreeCollectiveIndex;
 	AdvanceCollectiveIndex();
-	CWorld::FindObjectsInRange(CVector(x, y, z), radius, true, &numFound, 64, pEntities, false, true, true, false, false);
+	CWorld::FindObjectsInRange(CVector(x, y, z), { radius, true, &numFound, 64, pEntities }, { false, true, true, false, false });
 	for (int16 i = 0; i < numFound; i++) {
 		if (pEntities[i]->GetType() == ENTITY_TYPE_PED) {
 			CPed* pPed = (CPed*)pEntities[i];
