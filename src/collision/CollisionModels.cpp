@@ -320,6 +320,21 @@ struct VolumesNearSphere
 };
 
 static void
+CollideSphereWithBoxes(CColModel &modelB, const VolumesNearSphere &near, float &coldist, bool &hasCollided)
+{
+	int j;
+
+	for(j = 0; j < near.numBoxesB; j++)
+		if(CCollision::ProcessSphereBox(*(CColSphere*)near.vusphA, modelB.boxes[near.aBoxIndicesB[j]],
+				near.spherepoints[near.numCollisions], coldist)){
+			near.spherepoints[near.numCollisions].Set(
+				near.sphA->surface, near.sphA->piece,
+				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
+			hasCollided = true;
+		}
+}
+
+static void
 CollideSphereWithSpheresAndBoxes(CColModel &modelB, const VolumesNearSphere &near, float &coldist, bool &hasCollided)
 {
 	int j;
@@ -333,14 +348,7 @@ CollideSphereWithSpheresAndBoxes(CColModel &modelB, const VolumesNearSphere &nea
 				modelB.spheres[near.aSphereIndicesB[j]].surface, modelB.spheres[near.aSphereIndicesB[j]].piece);
 			hasCollided = true;
 		}
-	for(j = 0; j < near.numBoxesB; j++)
-		if(CCollision::ProcessSphereBox(*(CColSphere*)near.vusphA, modelB.boxes[near.aBoxIndicesB[j]],
-				near.spherepoints[near.numCollisions], coldist)){
-			near.spherepoints[near.numCollisions].Set(
-				near.sphA->surface, near.sphA->piece,
-				modelB.boxes[near.aBoxIndicesB[j]].surface, modelB.boxes[near.aBoxIndicesB[j]].piece);
-			hasCollided = true;
-		}
+	CollideSphereWithBoxes(modelB, near, coldist, hasCollided);
 }
 
 struct TrianglesNearLine
