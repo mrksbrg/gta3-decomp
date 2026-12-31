@@ -90,20 +90,28 @@ public:
 		}
 	}
 	int32 GetSize(void) const { return m_size; }
+	bool GoToFirstSlot(bool &wrapped){
+#ifdef FIX_BUGS
+		m_allocPtr = 0;
+		if (wrapped)
+			return false;
+		wrapped = true;
+#else
+		if(wrapped)
+			return false;
+		wrapped = true;
+		m_allocPtr = 0;
+#endif
+		return true;
+	}
 	bool GoToNextSlot(bool &wrapped){
 #ifdef FIX_BUGS
 		if (++m_allocPtr >= m_size) {
-			m_allocPtr = 0;
-			if (wrapped)
-				return false;
-			wrapped = true;
+			return GoToFirstSlot(wrapped);
 		}
 #else
 		if(++m_allocPtr == m_size){
-			if(wrapped)
-				return false;
-			wrapped = true;
-			m_allocPtr = 0;
+			return GoToFirstSlot(wrapped);
 		}
 #endif
 		return true;
