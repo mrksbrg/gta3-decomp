@@ -27,42 +27,46 @@ extern float _fEffectsLevel;
 #endif
 
 #ifdef EXTERNAL_3D_SOUND
+static void
+FindRatioWithoutWidth(float normz, float &fRatio)
+{
+	if ( normz == 0.0f )
+		fRatio = 0.3f;
+	else
+		fRatio = 0.5f;
+}
+
+struct tNearWalls
+{
+	float normx;
+	float normy;
+	float normz;
+};
+
 static float
-GetReverbRatio(float normx, float normy, float normz)
+GetReverbRatio(const tNearWalls &walls)
 {
 	float fRatio;
 	
-	if ( normy == 0.0f )
+	if ( walls.normy == 0.0f )
 	{
-		if ( normx == 0.0f )
+		if ( walls.normx == 0.0f )
 		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = 0.5f;
+			FindRatioWithoutWidth(walls.normz, fRatio);
 		}
 		else
 		{
 			fRatio = 0.3f;
 		}
 	}
-	else
+	else if ( walls.normx == 0.0f )
 	{
-		if ( normx == 0.0f )
-		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = 0.5f;
-		}
-		else
-		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = (normy+normx+normz) / 3.0f;
-		}
+		FindRatioWithoutWidth(walls.normz, fRatio);
 	}
+	else if ( walls.normz == 0.0f )
+		fRatio = 0.3f;
+	else
+		fRatio = (walls.normy+walls.normx+walls.normz) / 3.0f;
 	
 	return fRatio;
 }
@@ -102,7 +106,7 @@ GetReverbRatioOfPlace(float x, float y, float z)
 
 	float fRatio;
 	
-	fRatio = GetReverbRatio(normx, normy, normz);
+	fRatio = GetReverbRatio({ normx, normy, normz });
 	
 	return fRatio;
 }

@@ -364,6 +364,27 @@ StopMovingAtStart(CPed *ped, PedLineUpPhase phase)
 	}
 }
 
+static void
+PlaceInOrAtCar(CPed *ped, CVehicle *veh, const CVector &neededPos, bool isInCar)
+{
+	if (isInCar) {
+		PlaceAtSeat(ped, neededPos);
+	} else {
+		PlaceAtDoor(ped, veh);
+	}
+}
+
+#ifdef VC_PED_PORTS
+static void
+BlendInBus(CPed *ped, CVehicle *veh, bool &multExtractedFromAnimBus, float &zBlend)
+{
+	if (IsBus(veh)) {
+		multExtractedFromAnimBus = true;
+		zBlend = Min(ped->m_pVehicleAnim->currentTime / ped->m_pVehicleAnim->hierarchy->totalLength, 0.5f) / 0.5f;
+	}
+}
+#endif
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -425,10 +446,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 			case ANIM_STD_CAR_GET_IN_RHS:
 			case ANIM_STD_CAR_GET_IN_LHS:
 #ifdef VC_PED_PORTS
-				if (IsBus(veh)) {
-					multExtractedFromAnimBus = true;
-					zBlend = Min(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength, 0.5f) / 0.5f;
-				}
+				BlendInBus(this, veh, multExtractedFromAnimBus, zBlend);
 				// fall through
 #endif
 			case ANIM_STD_QUICKJACK:
@@ -486,31 +504,25 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 #ifdef VC_PED_PORTS
 		}
 #endif
-	} else {
+	} else if (phase == LINE_UP_TO_CAR_START) {
 		// We may need to raise up the ped
-		if (phase == LINE_UP_TO_CAR_START) {
-			currentZ = GetPosition().z;
+		currentZ = GetPosition().z;
 
-			if (neededPos.z > currentZ) {
+		if (neededPos.z > currentZ) {
 #ifdef VC_PED_PORTS
-				if (multExtractedFromAnimBus) {
-					neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
-				} else {
+			if (multExtractedFromAnimBus) {
+				neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
+			} else {
 #endif
-					RaiseToSeat(this, neededPos, autoZPos, vehAnim);
+				RaiseToSeat(this, neededPos, autoZPos, vehAnim);
 #ifdef VC_PED_PORTS
-				}
-#endif
 			}
+#endif
 		}
 	}
 
 	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
 
-	if (seatPosMult > 0.2f || vehIsUpsideDown) {
-		PlaceAtSeat(this, neededPos);
-	} else {
-		PlaceAtDoor(this, veh);
-	}
+	PlaceInOrAtCar(this, veh, neededPos, seatPosMult > 0.2f || vehIsUpsideDown);
 
 }

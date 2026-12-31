@@ -604,6 +604,13 @@ struct CRowOfAction
 	int spacing;
 };
 
+struct tHighlightOfAction
+{
+	int controllerAction;
+	int nextX;
+	int bgY;
+};
+
 class CMenuManager
 {
 public:
@@ -820,8 +827,8 @@ public:
 	void ExplainFixedAction();
 	void ExplainHowToChange();
 	void AskForNewKey();
-	void HighlightInVehicle(int controllerAction, int nextX, int bgY);
-	void HighlightOnFoot(int controllerAction, int nextX, int bgY);
+	void HighlightInVehicle(const tHighlightOfAction &highlight);
+	void HighlightOnFoot(const tHighlightOfAction &highlight);
 	void DrawControllerScreenExtraText(int, int, int);
 	void PrintComboError(int extraTextStart, int xStart, int yStart);
 	void PrintControlsOfAction(const CRowOfAction &row, int &nextX, int &numTextsPrinted);

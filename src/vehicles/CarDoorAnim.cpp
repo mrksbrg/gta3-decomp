@@ -153,6 +153,44 @@ static const tClosingAnim aClosingAnims[] = {
 	{ ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS, 0.5f, 0.8f },
 };
 
+struct tSwungDoor
+{
+	uint32 component;
+	eDoors door;
+	uint32 anim;
+	float time;
+};
+
+static void
+SwingDoor(CAutomobile *car, const tSwungDoor &swing)
+{
+	switch(swing.anim){
+	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS:
+	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS:
+		ProcessDoorOpenCloseAnimation(car, swing.component, swing.door, {swing.time, 0.1f, 0.6f, 0.95f});
+		break;
+	case ANIM_STD_CAR_PULL_OUT_PED_RHS:
+	case ANIM_STD_CAR_PULL_OUT_PED_LO_RHS:
+		car->OpenDoor(swing.component, swing.door, 1.0f);
+		break;
+	case ANIM_STD_NUM:
+		car->OpenDoor(swing.component, swing.door, swing.time);
+		break;
+	}
+}
+
+static void
+CloseOrSwingDoor(CAutomobile *car, const tSwungDoor &swing)
+{
+	for(const tClosingAnim &closing : aClosingAnims)
+		if(closing.anim == swing.anim){
+			ProcessDoorCloseAnimation(car, swing.component, swing.door, {swing.time, closing.start, closing.end});
+			return;
+		}
+
+	SwingDoor(car, swing);
+}
+
 void
 CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 {
@@ -167,23 +205,5 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 			return;
 		}
 
-	for(const tClosingAnim &closing : aClosingAnims)
-		if(closing.anim == anim){
-			ProcessDoorCloseAnimation(this, component, door, {time, closing.start, closing.end});
-			return;
-		}
-
-	switch(anim){
-	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS:
-	case ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS:
-		ProcessDoorOpenCloseAnimation(this, component, door, {time, 0.1f, 0.6f, 0.95f});
-		break;
-	case ANIM_STD_CAR_PULL_OUT_PED_RHS:
-	case ANIM_STD_CAR_PULL_OUT_PED_LO_RHS:
-		OpenDoor(component, door, 1.0f);
-		break;
-	case ANIM_STD_NUM:
-		OpenDoor(component, door, time);
-		break;
-	}
+	CloseOrSwingDoor(this, { component, door, anim, time });
 }

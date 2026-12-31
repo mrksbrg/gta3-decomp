@@ -1,3 +1,43 @@
+**ONE STEP IS UNDONE: 072b481af, `psSelectDevice` IN `glfwVideoMode.cpp`** (2026-12-31 08:19). Nothing is wrong with the code. It puts a function under an `#if` that no build on Windows can switch on, so the round takes it only with the rule about left-out code, and the commit has no `Trial:` line. Please make it again with `--trial left-out`, one step per commit, and in the same way 59283b62e, which does the same, and bf55f63a3, which stands on both. 9c9fd7180 is fine as it is. **From now on every step in `src/skel/glfw` that puts a function under an `#if` needs `--trial left-out`**; with the next push of the tools, `step.py` says so itself.
+
+**THE STRUCT CHECK AND `ExplosionAdd.cpp`** (2026-12-31 08:10): the fault is found. The check counted `ExplosionParties`, which was there before, as if your step brought it. The repair is written and its planted faults are caught; it comes with the next push, after all tool tests, which can only run when the games of round 88 are over.
+
+**27 FILES BELOW 10 GO FROM LANE LAP1 TO LANE MAC** (2026-12-31 08:10, in the commit that brings this line). `backlog.csv` says so; take `docs/refactoring/backlog.csv` from `campaign/win-01` first, or `step.py` refuses the files.
+
+| file | score | what stopped it |
+|---|---:|---|
+| `core/GameTidy.cpp` | 9.84 | `TidyUpNextModelInfos` was refused: a helper with several returns. **Waits for a repair by lane win.** |
+| `core/GameTidyModels.cpp` | 8.84 | four forms of `MoveAtomicMemory` and `MoveColModelMemory` tried; none was accepted with a gain. Nobody tried them since the newer rules (left-out code, moved returns). |
+| `core/main.cpp` | 9.68 | Recipe A for `DoRWStuffStartOfFrame` would give 10. It has calls in `Frontend_PS2.cpp` and `mainPS2.cpp` (lane win's): you may change those two calls in the same step. So far the check has refused Recipe A for calls in `Frontend_PS2.cpp`; send the refusal if it does again. |
+| `core/mainEvents.cpp` | 9.15 | Recipe E for `Idle` 9.23; `DoFade` once and `Idle` three times refused. |
+| `core/mainMemory.cpp` | 9.55 | **A finished draft, not yet a step:** the lines from `Total:` to in front of `Pools:` in `PrintMemoryUsage` become `y = PrintHeapUsage(y);`, the helper `static float PrintHeapUsage(float y)` stands under `#ifdef USE_CUSTOM_ALLOCATOR`; Recipe E with `--trial left-out`, 10. |
+| `core/WorldFind.cpp` | 9.68 | long argument lists. The test driver calls some functions: look at the calls in `src/extras/Harness*` first. |
+| `core/WorldFindColliding.cpp` | 9.68 | two lists with 11 and 7 arguments. No attempt known. |
+| `core/WorldFindInCube.cpp` | 9.68 | as `WorldFind.cpp`: the test driver first. |
+| `core/WorldFindInCubeSectors.cpp` | 9.68 | 10 only with all four steps of Recipe A; the one for the angled box is refused, as it copies a CVector. |
+| `core/WorldGround.cpp` | 9.09 | Recipe M for the three `ProcessVerticalLine` calls: no gain. |
+| `core/WorldLineOfSightClear.cpp` | 8.99 | V with two E and a G 8.95; both directions moved out 8.67; one direction 9.24, but that is half a pair. |
+| `core/WorldLineOfSightClearSectors.cpp` | 9.24 | complex and bumpy `GetIsLineOfSightSectorClear`, 9 arguments. No attempt known. |
+| `core/WorldLineOfSightSectors.cpp` | 9.68 | two lists with 12 and 7 arguments. No attempt known. |
+| `core/WorldTestSphere.cpp` | 8.66 | E for one sector 8.29, G 8.31; D for the five kinds is refused by `logic.py`, as the caller tests `foundE` once more. |
+| `core/WorldVerticalLine.cpp` | 9.68 | long argument lists: the test driver first. |
+| `renderer/Clouds.cpp` | 9.68 | in `RenderMoon` and `RenderRainbowStripe`, `szx`, `szy` and `screenpos` could be locals of the helpers; with `RenderBackground` maybe 10. No recipe drops a parameter yet. |
+| `renderer/Coronas.cpp` | 9.68 | the two `RegisterCorona` with 14 arguments. No attempt at the lists known; their calls stand in files of all lanes. |
+| `renderer/EntityLights.cpp` | 9.68 | only Primitive Obsession is left. The calls of CShadows functions stay as they are. |
+| `renderer/PointLights.cpp` | 9.38 | `AddLight` 9 and `RenderFogNearLight` 5 arguments. No attempt at the lists known. |
+| `renderer/SpecialFXLights.cpp` | 8.66 | six steps to 9.00, undone; `b`, `g`, `r` may be read unset. |
+| `renderer/Sprite.cpp` | 9.09 | **START HERE.** Ten functions with 5 to 16 arguments. Not tried with Recipe A since it takes colours and references. |
+| `renderer/Sprite2d.cpp` | 9.38 | **START HERE, TOO.** Eight functions with 5 to 11 arguments. The check accepts `DrawRectXLU` with a struct of its four colours (tried on a draft), and Recipe A for `DrawRect`. |
+| `renderer/Sprite2dVertices.cpp` | 9.68 | four `SetVertices` with 6 to 14 arguments; the check accepted Recipe A on a draft. |
+| `rw/NodeName.cpp` | 9.68 | no idea: the graphics library fixes the argument lists. |
+| `rw/TexRead.cpp` | 9.53 | E with `--trial return` failed: `STREAMTELL` uses a local variable of the function. |
+| `rw/TxdStore.cpp` | 9.68 | no idea. |
+| `rw/VisibilityVehicles.cpp` | 9.09 | six twins, of which each calls another function: the draft of Recipe CC may fit. It waits for the owner. |
+
+**Counted:** of these 27 files, 9 have a list of arguments that nobody has tried with today's Recipe A, or a draft that the check accepts (`Sprite`, `Sprite2d`, `Sprite2dVertices`, `WorldFindColliding`, `WorldLineOfSightSectors`, `WorldLineOfSightClearSectors`, `Coronas`, `PointLights`, `mainMemory`); 5 have a small way or one that must be looked at first (`WorldFind`, `WorldFindInCube`, `WorldVerticalLine`, `main`, `mainEvents`); 1 waits for a repair of a tool (`GameTidy`); 1 for a recipe on the owner's list (`VisibilityVehicles`); 11 were tried without success or have no known way.
+
+`WorldLineOfSight.cpp` and `ParticleMgr.cpp` and `.h` stay with lane lap1. The other files of `src/modelinfo`, `src/rw`, `World*`, `Sprite*`, `SpecialFX*`, `Skidmarks`, `Rubbish`, `Timecycle` and the lent core and control files are at 10, or no build here compiles them. Calls of CShadows functions stay as they are, and a changed signature that `src/extras/Harness*` calls needs both forms in the driver first: ask lane win.
+
 **ONE REPAIR, FOR EVERY LANE** (2026-12-31 07:33, in the commit that brings this line). Take `tools/` from `campaign/win-01`. `members.py` now counts the values of an enum that stands in a private or protected part of a class as private members, so a helper that only uses such values, as the `case` labels in `LoadParticleLine` (`ParticleMgr.cpp`), may be a member function (Recipe E, point 2). Before, it was told to be a static function, which can't see those names. An enum in a public part or outside the class changes nothing. All 1,086 tool tests pass.
 
 **FIVE REPAIRS, FOR EVERY LANE** (2026-12-31 06:43, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No rule changes, and what a step may do stays the same.
@@ -65,6 +105,12 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **ROUND 83 PASSED, WITH YOUR 24 STEPS UP TO f657d10ea** (2026-12-31 01:28), 199 of 199. The 13 new file splits are in it. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **THE WARNING C4065 IN `ControllerTextKeyboard.cpp` IS KNOWN NOW** (2026-12-31 04:52): take `docs/refactoring/warnings-win.txt` from `campaign/win-01`, then `step.py` goes on. It comes from the `switch` with only a `default` in `GetTextOfSpecialKey`, and it is harmless. **Lane win takes that `switch` out in its next batch: please leave `GetTextOfSpecialKey` alone until then.**
+
+**`GameTidy.cpp` NEEDS NO REPAIR** (2026-12-31 08:38). `TidyUpNextModelInfos`: the loop over the ten model infos in `CGame::ProcessTidyUpMemory` moves into `static bool TidyUpNextModelInfos(int32 &modelIndex)` under `#ifdef USE_CUSTOM_ALLOCATOR`, with `return true;` for its `return;` and `return false;` at the end; the caller says `if(TidyUpNextModelInfos(modelIndex)) return;`. With `--trial left-out`, `logic.py` finds the same in every #if branch, and what is missing is only your note from reading it: give `--read-by-eye "..."`, too. 9.84 to 10.
+
+**A DRAFT FOR `CarRender.cpp`, YOUR FILE** (2026-12-31 08:38). Recipe E, function `CAutomobile::AddWheelDirtAndWater`; not yet through `step.py`, and if it refuses, the refusal stands. A new function directly above it, `static int32 SprayWaterFromWheel(CColPoint *colpoint, const RwRGBA &waterCol)`, gets all that stands in the `default:` case now, word for word with every #if line, from `if ( CWeather::WetRoads > 0.01f` to the last `return 1;`, one tab less. The case becomes `return SprayWaterFromWheel(colpoint, waterCol);`. The order of the two random numbers has to stay.
+
+**ROUND 88 PASSED WITH ALL OF campaign/mac-05 UP TO c17f5e6dc** (2026-12-31 08:38), 199 of 199. 30 of your 31 steps stay; 072b481af is undone, as said below. Go on from `campaign/win-88`; push the next batch as soon as it is ready.
 
 **ROUND 87 PASSED WITH ALL OF campaign/mac-05 UP TO 6402cfde7** (2026-12-31 07:27), 199 of 199. Your 43 steps stay. Go on from `campaign/win-87`; push the next batch as soon as it is ready.
 
@@ -487,7 +533,7 @@ Every `tools/` test passes (891 of 891).
   - as a loan from lane lap2: `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`. The files that were split from `PedFight.cpp` under another name (`PedAttack.cpp`, `PedDamage.cpp` and so on) are lane lap1's.
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
-- **First:** on `campaign/mac-05`, merge `campaign/win-87` (round 87 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** on `campaign/mac-05`, merge `campaign/win-88` (round 88 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 
