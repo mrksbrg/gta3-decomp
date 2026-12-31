@@ -442,6 +442,16 @@ FitToFallenPole(CEntity *obj, CMatrix &objMat, float &dirToSet, CVector &objColC
 	objColCenter = obj->GetPosition();
 }
 
+static void
+PrepareToEnterCar(CPed *ped, CEntity *obj, float &checkIntervalInTime, bool &itsVan)
+{
+	if (ped->IsPlayer())
+		checkIntervalInTime = 0.0f;
+
+	if (((CVehicle*)obj)->bIsVan)
+		itsVan = true;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -506,11 +516,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	SetIntervalOfChecks(this, checkIntervalInTime);
 	if (IsGoingToCar(this, obj)) {
 		goingToEnterCar = true;
-		if (IsPlayer())
-			checkIntervalInTime = 0.0f;
-
-		if (((CVehicle*)obj)->bIsVan)
-			goingToEnterCarAndItsVan = true;
+		PrepareToEnterCar(this, obj, checkIntervalInTime, goingToEnterCarAndItsVan);
 	}
 
 	int entityOnTopLeftOfObj = 0;
