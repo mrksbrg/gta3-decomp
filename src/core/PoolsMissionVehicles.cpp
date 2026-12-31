@@ -40,6 +40,17 @@ IsCarOfQuickSave(CVehicle *pVehicle)
 }
 #endif
 
+#ifdef MISSION_REPLAY
+static void
+CountKeptVehicle(CVehicle *pVehicle, bool bForceSaving, int &nNumCars, int &nNumBoats)
+{
+	if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
+		++nNumCars;
+	if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
+		++nNumBoats;
+}
+#endif
+
 static void
 CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 {
@@ -51,10 +62,7 @@ CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 #else
 	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
 #endif
-		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
-			++nNumCars;
-		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
-			++nNumBoats;
+		CountKeptVehicle(pVehicle, bForceSaving, nNumCars, nNumBoats);
 #else
 	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
 		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
