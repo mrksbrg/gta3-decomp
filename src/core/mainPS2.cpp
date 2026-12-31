@@ -250,6 +250,12 @@ IsDemoOver(void)
 	return CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing();
 }
 
+static bool
+IsGameVisible(void)
+{
+	return (!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu == true) && TheCamera.GetScreenFadeStatus() != FADE_2;
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -312,7 +318,7 @@ void TheGame(void)
 
 			PUSH_MEMID(MEMID_RENDER);
 
-			if ((!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu == true) && TheCamera.GetScreenFadeStatus() != FADE_2 )
+			if (IsGameVisible() )
 			{
 
 				RenderGame();
