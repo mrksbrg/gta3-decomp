@@ -130,25 +130,25 @@ FindNameOfMap(CMenuManager *menu, wchar *&rightText)
 	}
 }
 
+struct tGameTypeName
+{
+	int32 number;
+	const char *key;
+};
+static const tGameTypeName aGameTypeNames[] = {
+	{ 0, "FEN_TY0" },
+	{ 1, "FEN_TY1" },
+	{ 2, "FEN_TY2" },
+	{ 3, "FEN_TY3" },
+	{ 4, "FEN_TY4" },
+	{ 5, "FEN_TY5" },
+	{ 6, "FEN_TY6" },
+	{ 7, "FEN_TY7" },
+};
+
 static void
 FindNameOfGameType(CMenuManager *menu, wchar *&rightText)
 {
-	struct tGameTypeName
-	{
-		int32 number;
-		const char *key;
-	};
-	static const tGameTypeName aGameTypeNames[] = {
-		{ 0, "FEN_TY0" },
-		{ 1, "FEN_TY1" },
-		{ 2, "FEN_TY2" },
-		{ 3, "FEN_TY3" },
-		{ 4, "FEN_TY4" },
-		{ 5, "FEN_TY5" },
-		{ 6, "FEN_TY6" },
-		{ 7, "FEN_TY7" },
-	};
-
 	for (const tGameTypeName &gameType : aGameTypeNames) {
 		if (gameType.number == menu->m_SelectedGameType) {
 			rightText = TheText.Get(gameType.key);
