@@ -430,32 +430,32 @@ _FindMP3s(void)
 			CheckShortcutOfLongPath(filepath, filepathlen, bShortcut, f);
 			
 			mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
-			if ( mp3Stream[0] )
+			if ( !mp3Stream[0] )
 			{
-				MeasureTrack(&total_ms);
-				
-				pList->pNext = new tMP3Entry;
-				
-				tMP3Entry *e = pList->pNext;
-				
-				if ( e == NULL )
-					break;
-				
-				pList = pList->pNext;
-				
-				FillMP3(e, fd, total_ms);
-				
-				KeepLinkPath(e, bShortcut, filepath);
-				
-				nNumMP3s++;
-				
-				OutputDebugString(fd.cFileName);
-				
-				ReportValidMP3(f);
+				ReportInvalidMP3(filepath, f);
 				continue;
 			}
 
-			ReportInvalidMP3(filepath, f);
+			MeasureTrack(&total_ms);
+			
+			pList->pNext = new tMP3Entry;
+			
+			tMP3Entry *e = pList->pNext;
+			
+			if ( e == NULL )
+				break;
+			
+			pList = pList->pNext;
+			
+			FillMP3(e, fd, total_ms);
+			
+			KeepLinkPath(e, bShortcut, filepath);
+			
+			nNumMP3s++;
+			
+			OutputDebugString(fd.cFileName);
+			
+			ReportValidMP3(f);
 		}
 	}
 	
