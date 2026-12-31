@@ -524,19 +524,25 @@ DropUnconfirmedAudioHardware(CMenuManager *menuManager)
 	}
 }
 
+static bool
+HasLeftResolution(CMenuManager *menuManager)
+{
+	return strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
+		// To make assigning built-in actions to new custom options possible.
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		&& ScreenHasOption(menuManager->m_nCurrScreen, "FED_RES")
+#else
+		&& menuManager->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
+#endif
+		;
+}
+
 static void
 DropUnconfirmedSettings(CMenuManager *menuManager)
 {
 	DropUnconfirmedAudioHardware(menuManager);
 	if (menuManager->m_nDisplayVideoMode != menuManager->m_nPrefsVideoMode) {
-		if (strcmp(aScreens[menuManager->m_nCurrScreen].m_aEntries[menuManager->m_nCurrOption].m_EntryName, "FED_RES") != 0
-			// To make assigning built-in actions to new custom options possible.
-#ifdef CUSTOM_FRONTEND_OPTIONS
-			&& ScreenHasOption(menuManager->m_nCurrScreen, "FED_RES")
-#else
-			&& menuManager->m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS
-#endif
-			){
+		if (HasLeftResolution(menuManager)) {
 			menuManager->m_nDisplayVideoMode = menuManager->m_nPrefsVideoMode;
 			menuManager->SetHelperText(3);
 		}
