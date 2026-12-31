@@ -77,6 +77,17 @@ SayWhatWasWritten(int32 file, int result, int result1)
 }
 #endif
 
+#if defined(PS2)
+static int32
+FailToWrite(CMemoryCard *card, int32 file, int32 error)
+{
+	printf("No Bytes written for Filehandle %i \n", file);
+	
+	card->nError = error;
+	return card->nError;
+}
+#endif
+
 int32
 CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 {
@@ -94,50 +105,32 @@ CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 	
 	if ( result == sceMcResNoFormat )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_NOFORMAT;
-		return nError;
+		return FailToWrite(this, file, ERR_NOFORMAT);
 	}
 	
 	if ( result == sceMcResFullDevice )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_WRITEFULLDEVICE;
-		return nError;
+		return FailToWrite(this, file, ERR_WRITEFULLDEVICE);
 	}
 	
 	if ( result == sceMcResNoEntry )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_WRITENOENTRY;
-		return nError;
+		return FailToWrite(this, file, ERR_WRITENOENTRY);
 	}
 	
 	if ( result == sceMcResDeniedPermit )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_WRITEDENIED;
-		return nError;
+		return FailToWrite(this, file, ERR_WRITEDENIED);
 	}
 	
 	if ( result == sceMcResFailReplace )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_WRITEFAILED;
-		return nError;
+		return FailToWrite(this, file, ERR_WRITEFAILED);
 	}
 	
 	if ( result <= -10 )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_NONE;
-		return nError;
+		return FailToWrite(this, file, ERR_NONE);
 	}
 	
 	cmd = sceMcFuncNoFlush;
@@ -149,26 +142,17 @@ CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 	
 	if ( result1 == sceMcResNoFormat )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_NOFORMAT;
-		return nError;
+		return FailToWrite(this, file, ERR_NOFORMAT);
 	}
 	
 	if ( result1 == sceMcResNoEntry )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_FLUSHNOENTRY;
-		return nError;
+		return FailToWrite(this, file, ERR_FLUSHNOENTRY);
 	}
 	
 	if ( result1 <= -10 )
 	{
-		printf("No Bytes written for Filehandle %i \n", file);
-		
-		nError = ERR_NONE;
-		return nError;
+		return FailToWrite(this, file, ERR_NONE);
 	}
 	
 	SayWhatWasWritten(file, result, result1);
