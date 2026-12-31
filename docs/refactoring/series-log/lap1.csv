@@ -370,4 +370,4 @@ lap1-364,src/renderer/SpecialFXLights.cpp,function CBrightLights::Render,2026-12
 lap1-365,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:03,c35a14a2c8,9.53,0,2026-12-31 05:05,0da6ba972d,9.53,undone
 lap1-366,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 05:07,96e1a108f9,9.53,0,2026-12-31 05:08,d8667752de,9.53,undone
 lap1-367,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:09,78635d07d1,5.97,4,2026-12-31 05:23,e2395ed471,6.36,kept
-lap1-368,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 05:23,adfb6d6cdd,7.68,,,,,open
+lap1-368,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 05:23,adfb6d6cdd,7.68,0,2026-12-31 05:24,ab1e0778dd,7.68,undone
