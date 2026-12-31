@@ -219,24 +219,24 @@ ReportTooLongPath(const char *filepath, FILE *f)
 static bool8
 CheckShortcutOrLength(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
 {
-	if ( filepathlen > 4 )
+	if ( filepathlen <= 4 )
+		return TRUE;
+
+	if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
 	{
-		if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
+		FollowShortcut(filepath, f);
+					
+		bShortcut = TRUE;
+	}
+	else
+	{
+		bShortcut = FALSE;
+					
+		if ( filepathlen > MAX_PATH )
 		{
-			FollowShortcut(filepath, f);
+			ReportTooLongPath(filepath, f);
 						
-			bShortcut = TRUE;
-		}
-		else
-		{
-			bShortcut = FALSE;
-						
-			if ( filepathlen > MAX_PATH )
-			{
-				ReportTooLongPath(filepath, f);
-							
-				return FALSE;
-			}
+			return FALSE;
 		}
 	}
 	
