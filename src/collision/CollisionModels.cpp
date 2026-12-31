@@ -566,6 +566,39 @@ CollideVuSpheres(CColModel &modelB, const VuSpheresAndVolumes &vols, CColPoint *
 	}
 	return numCollisions;
 }
+
+struct VuLinesAndVolumes
+{
+	CColModel *modelA;
+	CVuVector *aLinesA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	int32 *aTriangleIndicesB;
+	int numTrianglesB;
+	CColPoint *linepoints;
+	float *linedists;
+	bool *aCollided;
+};
+
+static void
+CollideVuLines(const CMatrix &matrixB, CColModel &modelB, const VuLinesAndVolumes &vols)
+{
+	int i;
+	for(i = 0; i < vols.modelA->numLines; i++){
+		vols.aCollided[i] = false;
+		CVuVector *lineA = &vols.aLinesA[i*2];
+
+		CollideLineWithSpheresAndBoxes(modelB, { lineA, vols.aSphereIndicesB, vols.numSpheresB, vols.aBoxIndicesB, vols.numBoxesB, vols.linepoints, vols.linedists, vols.aCollided, i });
+		CollideLineWithVuTriangles(modelB, { lineA, vols.aTriangleIndicesB, vols.numTrianglesB, vols.linepoints, vols.linedists, vols.aCollided, i });
+
+		if(vols.aCollided[i]){
+			// TODO: both VU0 macros
+			MovePointToWorld(matrixB, vols.linepoints[i]);
+		}
+	}
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -648,18 +681,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	MovePointsToWorld(matrixB, spherepoints, numCollisions);
 
 	// And the same thing for the lines in A
-	for(i = 0; i < modelA.numLines; i++){
-		aCollided[i] = false;
-		CVuVector *lineA = &aLinesA[i*2];
-
-		CollideLineWithSpheresAndBoxes(modelB, { lineA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, linepoints, linedists, aCollided, i });
-		CollideLineWithVuTriangles(modelB, { lineA, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided, i });
-
-		if(aCollided[i]){
-			// TODO: both VU0 macros
-			MovePointToWorld(matrixB, linepoints[i]);
-		}
-	}
+	CollideVuLines(matrixB, modelB, { &modelA, aLinesA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB, linepoints, linedists, aCollided });
 
 	return numCollisions;	// sphere collisions
 #else
