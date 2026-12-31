@@ -1,0 +1,58 @@
+diff --git a/src/skel/win/winMessages.cpp b/src/skel/win/winMessages.cpp
+index b293ebc..62de437 100644
+--- a/src/skel/win/winMessages.cpp
++++ b/src/skel/win/winMessages.cpp
+@@ -475,11 +475,29 @@ HandleMovieMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+ 	return DefWindowProc(window, message, wParam, lParam);
+ }
+ 
++static LRESULT
++HandleSizeMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
++{
++	static BOOL noMemory = FALSE;
++
++	switch( message )
++	{
++		case WM_SIZE:
++		{
++			ResizeCamera(lParam, noMemory, window);
++
++			return 0L;
++		}
++
++		default:
++			return HandleMovieMessage(window, message, wParam, lParam);
++	}
++}
++
+ LRESULT CALLBACK
+ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+ {
+ 	POINTS points;
+-	static BOOL noMemory = FALSE;
+ 
+ 	
+ 	switch( message )
+@@ -497,13 +515,6 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+ 			break; // is this correct ?
+ 		}
+ 		
+-		case WM_SIZE:
+-		{
+-			ResizeCamera(lParam, noMemory, window);
+-
+-			return 0L;
+-		}
+-
+ 		case WM_MOUSEMOVE:
+ 		{
+ 			points = MAKEPOINTS(lParam);
+@@ -533,7 +544,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+ 		}
+ 		
+ 		default:
+-			return HandleMovieMessage(window, message, wParam, lParam);
++			return HandleSizeMessage(window, message, wParam, lParam);
+ 	}
+ 
+ 	/*

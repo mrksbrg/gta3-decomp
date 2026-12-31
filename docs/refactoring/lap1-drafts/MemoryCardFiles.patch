@@ -1,0 +1,72 @@
+diff --git a/src/save/MemoryCardFiles.cpp b/src/save/MemoryCardFiles.cpp
+index 15f1dee..0779448 100644
+--- a/src/save/MemoryCardFiles.cpp
++++ b/src/save/MemoryCardFiles.cpp
+@@ -48,6 +48,22 @@ extern char PCCardsPath[260];
+ extern char PCCardDir[MAX_CARDS][12];
+ #endif
+ 
++#if !defined(PS2)
++static int32
++OpenFileOnCard(char *path, int32 cardID, const char *filename, const char *mode)
++{
++	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
++	int32 file = CFileMgr::OpenFile(path, mode);
++	if (file == 0)
++	{
++		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
++		file = CFileMgr::OpenFile(path, mode);
++	}
++
++	return file;
++}
++#endif
++
+ int32
+ CMemoryCard::CloseMemCardFile(int32 file)
+ {
+@@ -158,13 +174,7 @@ CMemoryCard::CreateMemCardFileReadWrite(int32 cardID, char *filename)
+ 	return ERR_NONE;
+ #else
+ 	char path[512];
+-	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
+-	int32 file = CFileMgr::OpenFile(path, "wb+");
+-	if (file == 0)
+-	{
+-		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
+-		file = CFileMgr::OpenFile(path, "wb+");
+-	}
++	int32 file = OpenFileOnCard(path, cardID, filename, "wb+");
+ 
+ 	if ( file )
+ 	{
+@@ -241,13 +251,7 @@ CMemoryCard::OpenMemCardFileForReading(int32 cardID, char *filename)
+ 	return nError;
+ #else	
+ 	char path[512];
+-	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
+-	int32 file = CFileMgr::OpenFile(path, "rb");
+-	if (file == 0)
+-	{
+-		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
+-		file = CFileMgr::OpenFile(path, "rb");
+-	}
++	int32 file = OpenFileOnCard(path, cardID, filename, "rb");
+ 
+ 	if ( file )
+ 	{
+@@ -384,13 +388,7 @@ CMemoryCard::DeleteMemoryCardFile(int32 cardID, char *filename)
+ 	return nError;
+ #else
+ 	char path[512];
+-	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
+-	int32 file = CFileMgr::OpenFile(path, "rb");
+-	if (file == 0)
+-	{
+-		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
+-		file = CFileMgr::OpenFile(path, "rb");
+-	}
++	int32 file = OpenFileOnCard(path, cardID, filename, "rb");
+ 
+ 	if ( file )
+ 	{
