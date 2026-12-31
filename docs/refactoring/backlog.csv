@@ -138,7 +138,7 @@ G103,src/core/Cam.cpp,mac,3,1.08,5449,0.55
 G103f,src/core/CamDebug.cpp,mac,3,1.08,335,0.55
 G104,src/audio/AudioLogic.cpp,mac,3,1.11,9032,0.44
 G105,src/weapons/Weapon.cpp,mac,3,1.28,2415,0.39
-G106,src/skel/win/win.cpp,win,3,1.87,3495,0.34
+G106,src/skel/win/win.cpp,lap1,3,1.87,3495,0.34
 G106a,src/skel/win/winVideo.cpp,lap1,3,1.87,3495,0.34
 G106b,src/skel/win/winMessages.cpp,lap1,3,1.87,3495,0.34
 G106c,src/skel/win/winInput.cpp,lap1,3,1.87,3495,0.34
@@ -266,6 +266,7 @@ G191,src/skel/glfw/glfw.cpp,mac,5,2.36,2572,
 G192,src/extras/custompipes_gl.cpp,mac,5,8.81,742,
 G193,src/core/CdStream_posix.cpp,mac,5,8.99,605,
 G194,src/core/Frontend_PS2.cpp,win,5,1.47,3066,
+G194a,src/core/FrontendPs2Input.cpp,lap1,5,1.47,3066,
 G195,src/save/MemoryCard.cpp,lap1,5,2.21,3084,
 G196,src/core/FrontendTriggers.h,win,5,4.51,1393,
 G197,src/core/skyfs.c,none,-,6.86,720,
@@ -338,7 +339,7 @@ G108f,src/core/PadRead.cpp,mac,3,2.26,591,0.42
 G120a,src/objects/ParticleObjectAdd.cpp,mac,3,4.14,283,0.40
 G124b,src/weapons/ExplosionAdd.cpp,mac,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,mac,3,6.33,76,0.46
-G128a,src/objects/ObjectDamage.cpp,win,3,6.86,158,0.47
+G128a,src/objects/ObjectDamage.cpp,lap1,3,6.86,158,0.47
 G148g,src/control/GaragesDoors.cpp,mac,4,1.10,357,0.26
 G148i,src/control/GaragesTest.cpp,mac,4,1.10,377,0.26
 G148n,src/control/GaragesControl.cpp,mac,4,1.10,145,0.26

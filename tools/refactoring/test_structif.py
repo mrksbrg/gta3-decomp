@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import callorder  # noqa: E402
 import everyswitch  # noqa: E402
 import replayed  # noqa: E402
 import structif  # noqa: E402
@@ -146,6 +147,112 @@ class Judged(unittest.TestCase):
         for name, new in sorted(faults.items()):
             with self.subTest(name):
                 self.assertTrue(self.judge(new)[0], name)
+
+
+CORNERS = """void
+CPed::Walk(int size)
+{
+	int left = 0;
+	int right = 0;
+	int top = 0;
+	if (Look()) {
+#ifndef BETTER
+		if (Upside()) {
+			Stop();
+		} else {
+#else
+			Begin(size);
+#endif
+			left = Left(size);
+			right = Right(size);
+			top = Top(size);
+#ifndef BETTER
+		}
+		if (left && right)
+			top = 0;
+#endif
+	}
+	Go(left, right, top);
+}
+"""
+CORNERS_NEW = """struct Corners
+{
+	int left;
+	int right;
+	int top;
+};
+
+static void
+FindCorners(int size, Corners &c)
+{
+#ifdef BETTER
+	Begin(size);
+#endif
+	c.left = Left(size);
+	c.right = Right(size);
+	c.top = Top(size);
+}
+
+void
+CPed::Walk(int size)
+{
+	Corners c = { 0, 0, 0 };
+	if (Look()) {
+#ifndef BETTER
+		if (Upside()) {
+			Stop();
+		} else {
+#endif
+			FindCorners(size, c);
+#ifndef BETTER
+		}
+		if (c.left && c.right)
+			c.top = 0;
+#endif
+	}
+	Go(c.left, c.right, c.top);
+}
+"""
+
+
+class CutInTwo(Judged):
+    """An #if with an #else, of which one part goes into the helper"""
+    def judge(self, new, old=CORNERS, recipe="R"):
+        case = test_unproven.Repository("setUp")
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        base = case.commit(old, "walk")
+        case.commit(new, "step")
+        with mock.patch.object(replayed, "folders", lambda b, t: lambda: None), mock.patch.object(replayed, "state", lambda f, b: {}), \
+                mock.patch.object(callorder, "src_texts", lambda tip: {test_unproven.FILE: new}):
+            return unproven.judge([test_unproven.FILE], base, "HEAD", recipe)[0]
+
+    OTHER = CORNERS.replace("\tGo(left", "#ifdef BETTER\n\tMore();\n#endif\n\tGo(left"), CORNERS_NEW.replace("\tGo(c.left", "#ifdef BETTER\n\tMore();\n#endif\n\tGo(c.left")
+
+    def test_right(self):
+        self.assertEqual(self.judge(self.OTHER[1], self.OTHER[0]), [])
+
+    def test_faults(self):
+        old, new = self.OTHER
+        helper, H = new[new.index("static void"):new.index("void\nCPed::Walk")], lambda a, b: new.replace(helper, helper.replace(a, b))
+        for name, text in (("turned round in the helper", H("#ifdef", "#ifndef")), ("none in the helper", H("#ifdef BETTER\n\tBegin(size);\n#endif\n", "\tBegin(size);\n")),
+                           ("lost in the helper", H("#ifdef BETTER\n\tBegin(size);\n#endif\n", "")), ("another one in the helper", H("BETTER", "SCROLL")), ("behind it", H("#ifdef BETTER\n\tBegin(size);\n#endif\n\tc.left = Left(size);\n", "\tc.left = Left(size);\n#ifdef BETTER\n\tBegin(size);\n#endif\n")),
+                           ("more inside", H("#endif\n\tc.left = Left(size);", "\tc.left = Left(size);\n#endif")), ("a #define", H("#ifdef BETTER", "#define BETTER\n#ifdef BETTER")),
+                           ("an #undef behind it", H("#endif\n", "#endif\n#undef BETTER\n")), ("a new #if around old code", H("\tc.top = Top(size);", "#ifdef BETTER\n\tc.top = Top(size);\n#endif")),
+                           ("turned round in the caller", new.replace("#ifndef BETTER\n\t\tif (Upside", "#ifdef BETTER\n\t\tif (Upside")), ("the call under the #if", new.replace("#endif\n\t\t\tFindCorners(size, c);\n", "\t\t\tFindCorners(size, c);\n#endif\n")),
+                           ("the start kept in both", new.replace("\t\t\tFindCorners", "#ifdef BETTER\n\t\t\tBegin(size);\n#endif\n\t\t\tFindCorners")), ("fields swapped", H("c.left = Left", "c.left = Right"))):
+            with self.subTest(name):
+                self.assertNotEqual(text, new)
+                self.assertTrue(self.judge(text, old))
+
+    def test_the_lines(self):
+        count = replayed.collections.Counter
+        old = "#ifdef A\n#else\n#endif\n"
+        for more, left in ((["#ifdef A", "#endif"], []), (["#ifdef A", "#endif", "#else"], []), (["#ifdef B", "#endif"], ["#ifdef B", "#endif"]), (["#endif"], ["#endif"]), (["#ifdef A"], ["#ifdef A"]),
+                           (["#ifdef A", "#endif", "#define X"], ["#define X"]), (["#else"], ["#else"]), (["#elif A", "#ifdef A", "#endif"], ["#elif A"])):
+            self.assertEqual(replayed.cut_in_two(count(more), old, "#ifdef A\n\tF();\n#else\n#endif\n"), count(left), more)
+        for new in ("#ifdef A\n#endif\n", "#ifdef A\n\n#else\n\tF();\n#endif\n", "#ifdef A\n\tF();\n#else\n#endif\n#ifdef A\n\tF();\n#else\n\t// nothing\n#endif\n#ifdef A\n#endif\n"):
+            self.assertEqual(replayed.cut_in_two(count(["#ifdef A", "#endif"]), "#ifdef A\n\tF();\n#endif\n", new), count(["#ifdef A", "#endif"]), new)
 
 
 class Together(unittest.TestCase):
