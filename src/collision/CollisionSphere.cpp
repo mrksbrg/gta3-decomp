@@ -138,6 +138,14 @@ FindSideOfBox(const CenterAndSides &axis)
 	       0;
 }
 
+static float
+FindClosestOnAxis(int pos, const CenterAndSides &axis)
+{
+	return pos == 1 ? axis.min :
+	       pos == 2 ? axis.max :
+	       axis.center;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -162,9 +170,7 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	}else{
 		// sphere is outside.
 		// closest point on box:
-		p.x = xpos == 1 ? box.min.x :
-		      xpos == 2 ? box.max.x :
-		      sph.center.x;
+		p.x = FindClosestOnAxis(xpos, { box.min.x, box.max.x, sph.center.x });
 		p.y = ypos == 1 ? box.min.y :
 		      ypos == 2 ? box.max.y :
 		      sph.center.y;
