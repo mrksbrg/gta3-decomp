@@ -263,12 +263,11 @@ PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nF
 			if(!_GetMP3PosFromStreamPos(&position, &e) && !e) {
 				nFile = 0;
 				return FALSE;
-
-			} else {
-				if ( ResumeMP3(filename, e, nStream, position) )
-					return TRUE;
-				// fall through, start playing from another song
 			}
+			
+			if ( ResumeMP3(filename, e, nStream, position) )
+				return TRUE;
+			// fall through, start playing from another song
 		} else {
 			tMP3Entry *mp3;
 			if ( !FindNextMP3(mp3) )
