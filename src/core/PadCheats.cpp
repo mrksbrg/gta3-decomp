@@ -78,7 +78,7 @@ void TankCheat()
 	CStreaming::LoadAllRequestedModels(false);
 	if (CStreaming::ms_aInfoForModel[MI_RHINO].m_loadState == STREAMSTATE_LOADED) {
 		CHud::SetHelpMessage(TheText.Get("CHEAT1"), true);
-		int32 node = ThePaths.FindNodeClosestToCoors(FindPlayerCoors(), PATH_CAR, 100.0f);
+		int32 node = ThePaths.FindNodeClosestToCoors(FindPlayerCoors(), { PATH_CAR, 100.0f });
 
 		if (node < 0) return;
 

@@ -220,8 +220,7 @@ FindWayAlongObstacle(CPed *ped, float oldDestRot)
 	CVector posToHead = ped->m_vecDamageNormal * 4.0f;
 	posToHead.z = 0.0f;
 	posToHead += ped->GetPosition();
-	int closestNodeId = ThePaths.FindNodeClosestToCoors(posToHead, PATH_PED,
-		999999.9f, false, false);
+	int closestNodeId = ThePaths.FindNodeClosestToCoors(posToHead, { PATH_PED, 999999.9f }, false, false);
 	float angleToFace;
 
 	if (ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {

@@ -69,14 +69,14 @@ IsNodeIgnored(const CPathNode &node, bool ignoreDisabled, bool ignoreBetweenLeve
 }
 
 int32
-CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled, bool ignoreBetweenLevels)
+CPathFind::FindNodeClosestToCoors(CVector coors, const tNodesInReach &nodes, bool ignoreDisabled, bool ignoreBetweenLevels)
 {
 	int i;
 	int firstNode, lastNode;
 	float closestDist = 10000.0f;
 	int closestNode = 0;
 
-	switch(type){
+	switch(nodes.type){
 	case PATH_CAR:
 		firstNode = 0;
 		lastNode = m_numCarPathNodes;
@@ -96,5 +96,5 @@ CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bo
 			break;
 		}
 	}
-	return closestDist < distLimit ? closestNode : -1;
+	return closestDist < nodes.distLimit ? closestNode : -1;
 }

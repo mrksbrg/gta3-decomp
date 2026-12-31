@@ -313,6 +313,12 @@ struct EndOfPath
 	int32 targetNodeId;
 };
 
+struct tNodesInReach
+{
+	uint8 type;
+	float distLimit;
+};
+
 class CPathFind
 {
 public:
@@ -362,7 +368,7 @@ public:
 	void MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId);
 	void MarkRoadsBetweenLevelsInArea(const RoadArea &area);
 	void PedMarkRoadsBetweenLevelsInArea(const RoadArea &area);
-	int32 FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled = false, bool ignoreBetweenLevels = false);
+	int32 FindNodeClosestToCoors(CVector coors, const tNodesInReach &nodes, bool ignoreDisabled = false, bool ignoreBetweenLevels = false);
 	int32 FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, float dirX, float dirY);
 	float FindNodeOrientationForCarPlacement(int32 nodeId);
 	float FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, float x, float y, bool towards);

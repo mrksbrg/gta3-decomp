@@ -223,7 +223,7 @@ CPathFind::DoPathSearch(const PathToFind &path, CVehicle *vehicle, EndOfPath end
 
 	// Find target
 	if(end.targetNodeId < 0)
-		end.targetNodeId = FindNodeClosestToCoors(path.target, path.type, end.distLimit);
+		end.targetNodeId = FindNodeClosestToCoors(path.target, { path.type, end.distLimit });
 	if(end.targetNodeId < 0) {
 		SetNoPathFound(path.pNumNodes, end.pDist);
 		return;
