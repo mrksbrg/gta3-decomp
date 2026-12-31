@@ -539,21 +539,6 @@ TryBottomLeft(CPed *ped, const CVector &corner, CornerOfWay &way)
 		GoToBottomLeft(ped, corner, way.goingToEnterCar, way.cornerToGo);
 	}
 }
-
-static void
-GoToTopLeft(CPed *ped, const CVector &corner, CornerOfWay &way)
-{
-	if (way.goingToEnterCar && IsLeftDoor(ped->m_vehDoor)) {
-		way.cornerToGo = corner;
-		ped->m_walkAroundType = 1;
-
-		if (ped->m_vehDoor == CAR_DOOR_LR)
-			way.iWouldPreferGoingBack = 1;
-	} else if(CanWeSeeTheCorner(corner, ped->GetForward())){
-		way.cornerToGo = corner;
-		ChooseTurnAtCorner(ped, corner, 0, 1);
-	}
-}
 #endif
 
 static void
@@ -739,7 +724,16 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 #ifdef NEW_WALK_AROUND_ALGORITHM
 			else {
 				CVector tl = obj->GetMatrix() * CVector(adjustedColMin.x, adjustedColMax.y, 0.0f) - GetPosition();
-				GoToTopLeft(this, tl, way);
+				if (way.goingToEnterCar && IsLeftDoor(m_vehDoor)) {
+					way.cornerToGo = tl;
+					m_walkAroundType = 1;
+
+					if (m_vehDoor == CAR_DOOR_LR)
+						way.iWouldPreferGoingBack = 1;
+				} else if(CanWeSeeTheCorner(tl, GetForward())){
+					way.cornerToGo = tl;
+					ChooseTurnAtCorner(this, tl, 0, 1);
+				}
 			}
 #endif
 
