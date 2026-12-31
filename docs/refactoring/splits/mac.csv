@@ -391,3 +391,4 @@ src/control/Script5CollectiveJudge.cpp,src/control/Script5CollectiveInArea.cpp,2
 src/control/Script5CollectiveJudge.h,src/control/Script5CollectiveInArea.cpp,2bc264f0cb
 src/core/StreamingNextFile.cpp,src/core/StreamingRequest.cpp,d247815319
 src/core/StreamingRequestShared.h,src/core/StreamingRequest.cpp,d247815319
+src/skel/glfw/glfwLanguage.cpp,src/skel/glfw/glfwSystem.cpp,a877b093b1
