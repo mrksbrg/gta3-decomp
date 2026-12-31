@@ -1199,6 +1199,15 @@ FindNameOfWideScreen(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&righ
 #endif
 }
 
+#ifdef FIX_BUGS
+static void
+StopRightJustify(void)
+{
+	if (!CFont::Details.centre)
+		CFont::SetRightJustifyOff();
+}
+#endif
+
 static void
 DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
 {
@@ -1271,8 +1280,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 
 	// Needed after the bug fix in Font.cpp
 #ifdef FIX_BUGS
-	if (!CFont::Details.centre)
-		CFont::SetRightJustifyOff();
+	StopRightJustify();
 #endif
 
 	nextYToUse += page.lineHeight * menuManager->CountLinesOfText(nextYToUse, leftText);
