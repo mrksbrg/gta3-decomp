@@ -77,12 +77,12 @@ cSampleManager::FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr)
 			return FALSE;
 		
 		addr = nSampleBankMemoryStartAddress[nBank] + m_aSamples[nSfx].nOffset - m_aSamples[BankStartOffset[nBank]].nOffset;
+		
+		return TRUE;
 	}
-	else
-	{	
-		if ( !FindAddressOfPedSample(nSfx, addr) )
-			return FALSE;
-	}
+	
+	if ( !FindAddressOfPedSample(nSfx, addr) )
+		return FALSE;
 	
 	return TRUE;
 }
