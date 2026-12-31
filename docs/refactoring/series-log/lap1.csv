@@ -364,3 +364,5 @@ lap1-358,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the m
 lap1-359,src/skel/win/winMessages.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:38,4cab1457fe,9.09,4,2026-12-31 03:39,bf13eff449,9.68,kept
 lap1-360,src/peds/PedDamage.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:39,398cbace10,9.09,3,2026-12-31 03:40,21713c461b,9.68,kept
 lap1-361,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:45,0fbe835a15,9.09,4,2026-12-31 03:46,0bfdebb7f5,9.68,kept
+lap1-362,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:14,e4a8fb530d,9.2,1,2026-12-31 04:17,5bfc2b224d,9.26,kept
+lap1-363,src/core/FrontendLayout.cpp,function CMenuManager::SetLayoutOfPage,2026-12-31 04:17,b1fd0b595b,9.26,1,2026-12-31 04:18,bcd5ed7d35,9.53,kept
