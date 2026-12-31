@@ -67,7 +67,7 @@ G033,src/core/Wanted.cpp,lap1,2,5.77,492,0.74
 G034,src/rw/VisibilityPlugins.cpp,lap1,2,5.85,1077,0.72
 G035,src/renderer/Rubbish.cpp,lap1,2,5.96,436,1.00
 G036,src/renderer/PointLights.cpp,mac,2,6.10,289,0.97
-G037,src/renderer/Weather.cpp,mac,2,6.18,552,0.86
+G037,src/renderer/Weather.cpp,lap1,2,6.18,552,0.86
 G038,src/entities/Entity.cpp,mac,2,6.40,804,0.71
 G039,src/extras/postfx.cpp,lap1,2,6.64,476,0.67
 G040,src/peds/PedIK.cpp,lap1,2,6.67,560,0.77
