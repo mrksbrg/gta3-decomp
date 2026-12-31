@@ -427,6 +427,16 @@ GiveUpTxdImage(int32 i, RwStream *img, uint8 *buf, CDirectory *pDir)
 #endif
 }
 
+static bool
+FinishTxdImage(CDirectory *pDir, int32 i)
+{
+	if (!WriteTxdDirectory(pDir, i))
+		return false;
+
+	WriteVideoCardCapsFile();
+	return true;
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -512,10 +522,6 @@ CreateTxdImageForVideoCard()
 	rw::gl3::needToReadBackTextures = false;
 #endif
 
-	if (!WriteTxdDirectory(pDir, i))
-		return false;
-
-	WriteVideoCardCapsFile();
-	return true;
+	return FinishTxdImage(pDir, i);
 }
 #endif // GTA_PC
