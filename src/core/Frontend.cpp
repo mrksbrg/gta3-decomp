@@ -849,6 +849,102 @@ CMenuManager::StartTextsOfMenu()
 	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
 }
 
+// The shape of the rows of a page
+struct ShapeOfRows
+{
+	int columnWidth;
+	float usableLineHeight;
+	float smallestSliderBar;
+	bool itemsAreSelectable;
+};
+
+void
+CMenuManager::DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitAboveNextItemY, float nextYToUse)
+{
+	// ProcessSlider needs these names
+	int columnWidth = shape.columnWidth;
+	float usableLineHeight = shape.usableLineHeight;
+	float smallestSliderBar = shape.smallestSliderBar;
+	bool itemsAreSelectable = shape.itemsAreSelectable;
+
+	int lastActiveBarX;
+	switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
+		case MENUACTION_BRIGHTNESS:
+			ProcessSlider(m_PrefsBrightness / 512.0f, HOVEROPTION_INCREASE_BRIGHTNESS, HOVEROPTION_DECREASE_BRIGHTNESS, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
+			break;
+		case MENUACTION_DRAWDIST:
+			ProcessSlider((m_PrefsLOD - 0.8f) * 1.0f, HOVEROPTION_INCREASE_DRAWDIST, HOVEROPTION_DECREASE_DRAWDIST, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
+			break;
+		case MENUACTION_MUSICVOLUME:
+			ProcessSlider(m_PrefsMusicVolume / 128.0f, HOVEROPTION_INCREASE_MUSICVOLUME, HOVEROPTION_DECREASE_MUSICVOLUME, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
+			break;
+		case MENUACTION_SFXVOLUME:
+			ProcessSlider(m_PrefsSfxVolume / 128.0f, HOVEROPTION_INCREASE_SFXVOLUME, HOVEROPTION_DECREASE_SFXVOLUME, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
+			break;
+		case MENUACTION_MOUSESENS:
+			ProcessSlider(TheCamera.m_fMouseAccelHorzntl * 200.0f, HOVEROPTION_INCREASE_MOUSESENS, HOVEROPTION_DECREASE_MOUSESENS, MENU_X_LEFT_ALIGNED(200.0f), SCREEN_WIDTH);
+			break;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+		case MENUACTION_CFO_SLIDER:
+			CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[i];
+			ProcessSlider((*(float*)option.m_CFOSlider->value - option.m_CFOSlider->min) / (option.m_CFOSlider->max - option.m_CFOSlider->min), HOVEROPTION_INCREASE_CFO_SLIDER, HOVEROPTION_DECREASE_CFO_SLIDER, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
+			break;
+#endif
+	}
+}
+
+// The texts of a row and where they stand
+struct TextsOfRow
+{
+	wchar *leftText;
+	wchar *rightText;
+	float nextItemY;
+	int columnWidth;
+	bool itemsAreSelectable;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	bool isOptionDisabled;
+#endif
+};
+
+static void
+DimLockedOption(CMenuManager *menuManager, const int &i, const TextsOfRow &texts, int textLayer)
+{
+	if(textLayer == 1)
+		if (IsLockedResolution(menuManager, i)
+#ifdef CUSTOM_FRONTEND_OPTIONS
+			|| texts.isOptionDisabled
+#endif
+			)
+			CFont::SetColor(CRGBA(DARKMENUOPTION_COLOR.r, DARKMENUOPTION_COLOR.g, DARKMENUOPTION_COLOR.b, menuManager->FadeIn(255)));
+}
+
+void
+CMenuManager::PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts)
+{
+	if (!CFont::Details.centre)
+		CFont::SetRightJustifyOff();
+
+	float itemY = MENU_Y(textLayer + texts.nextItemY);
+	float itemX = MENU_X_LEFT_ALIGNED(textLayer + texts.columnWidth);
+	CFont::PrintString(itemX, itemY, texts.leftText);
+	if (texts.rightText) {
+		if (!CFont::Details.centre)
+			CFont::SetRightJustifyOn();
+		
+		DimLockedOption(this, i, texts, textLayer);
+
+		CFont::PrintString(MENU_X_RIGHT_ALIGNED(texts.columnWidth - textLayer), itemY, texts.rightText);
+	}
+	SetColorOfOption(this, i, texts.itemsAreSelectable);
+}
+
+int
+CMenuManager::CountLinesOfText(float nextYToUse, wchar *leftText)
+{
+	// 60.0 is silly
+	return CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
+}
+
 void
 CMenuManager::Draw()
 {
@@ -902,19 +998,7 @@ CMenuManager::Draw()
 
 #ifdef MENU_MAP
 	if (m_nCurrScreen == MENUPAGE_MAP) {
-		// Back button
-		wchar *backTx = TheText.Get("FEDS_TB");
-		CFont::SetDropShadowPosition(1);
-		CFont::SetDropColor(CRGBA(0, 0, 0, FadeIn(255)));
-		CFont::PrintString(MENU_X(60.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f), backTx);
-		CFont::SetDropShadowPosition(0);
-		if (!CheckHover(MENU_X(30.0f), MENU_X(30.0f) + CFont::GetStringWidth(backTx), SCREEN_SCALE_FROM_BOTTOM(125.0f), SCREEN_SCALE_FROM_BOTTOM(105.0f))) {
-			m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-			m_nCurrOption = m_nOptionMouseHovering = 0;
-		} else {
-			m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
-			m_nCurrOption = m_nOptionMouseHovering = 1;
-		}
+		DrawBackButtonOfMap();
 		return;
 	}
 #endif
@@ -1127,57 +1211,18 @@ CMenuManager::Draw()
 
 			// Button and it's shadow
 			for(int textLayer = 0; textLayer < 2; textLayer++) {
-				if (!CFont::Details.centre)
-					CFont::SetRightJustifyOff();
-
-				float itemY = MENU_Y(textLayer + nextItemY);
-				float itemX = MENU_X_LEFT_ALIGNED(textLayer + columnWidth);
-				CFont::PrintString(itemX, itemY, leftText);
-				if (rightText) {
-					if (!CFont::Details.centre)
-						CFont::SetRightJustifyOn();
-					
-					if(textLayer == 1)
-						if (IsLockedResolution(this, i)
+				PrintTextsOfRow(i, textLayer, { leftText, rightText, nextItemY, columnWidth, itemsAreSelectable
 #ifdef CUSTOM_FRONTEND_OPTIONS
-							|| isOptionDisabled
+					, isOptionDisabled
 #endif
-							)
-							CFont::SetColor(CRGBA(DARKMENUOPTION_COLOR.r, DARKMENUOPTION_COLOR.g, DARKMENUOPTION_COLOR.b, FadeIn(255)));
-
-					CFont::PrintString(MENU_X_RIGHT_ALIGNED(columnWidth - textLayer), itemY, rightText);
-				}
-				SetColorOfOption(this, i, itemsAreSelectable);
+				});
 			}
 
 			UpdateHelperTexts(this);
 			DropUnconfirmedSettings(this);
 
 			// Sliders
-			int lastActiveBarX;
-			switch (aScreens[m_nCurrScreen].m_aEntries[i].m_Action) {
-				case MENUACTION_BRIGHTNESS:
-					ProcessSlider(m_PrefsBrightness / 512.0f, HOVEROPTION_INCREASE_BRIGHTNESS, HOVEROPTION_DECREASE_BRIGHTNESS, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
-					break;
-				case MENUACTION_DRAWDIST:
-					ProcessSlider((m_PrefsLOD - 0.8f) * 1.0f, HOVEROPTION_INCREASE_DRAWDIST, HOVEROPTION_DECREASE_DRAWDIST, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
-					break;
-				case MENUACTION_MUSICVOLUME:
-					ProcessSlider(m_PrefsMusicVolume / 128.0f, HOVEROPTION_INCREASE_MUSICVOLUME, HOVEROPTION_DECREASE_MUSICVOLUME, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
-					break;
-				case MENUACTION_SFXVOLUME:
-					ProcessSlider(m_PrefsSfxVolume / 128.0f, HOVEROPTION_INCREASE_SFXVOLUME, HOVEROPTION_DECREASE_SFXVOLUME, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
-					break;
-				case MENUACTION_MOUSESENS:
-					ProcessSlider(TheCamera.m_fMouseAccelHorzntl * 200.0f, HOVEROPTION_INCREASE_MOUSESENS, HOVEROPTION_DECREASE_MOUSESENS, MENU_X_LEFT_ALIGNED(200.0f), SCREEN_WIDTH);
-					break;
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				case MENUACTION_CFO_SLIDER:
-					CMenuScreenCustom::CMenuEntry &option = aScreens[m_nCurrScreen].m_aEntries[i];
-					ProcessSlider((*(float*)option.m_CFOSlider->value - option.m_CFOSlider->min) / (option.m_CFOSlider->max - option.m_CFOSlider->min), HOVEROPTION_INCREASE_CFO_SLIDER, HOVEROPTION_DECREASE_CFO_SLIDER, MENU_X_LEFT_ALIGNED(170.0f), SCREEN_WIDTH);
-					break;
-#endif
-			}
+			DrawSliderOfRow(i, { columnWidth, usableLineHeight, smallestSliderBar, itemsAreSelectable }, bitAboveNextItemY, nextYToUse);
 
 			// Needed after the bug fix in Font.cpp
 #ifdef FIX_BUGS
@@ -1185,8 +1230,7 @@ CMenuManager::Draw()
 				CFont::SetRightJustifyOff();
 #endif
 
-			// 60.0 is silly
-			nextYToUse += lineHeight * CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText);
+			nextYToUse += lineHeight * CountLinesOfText(nextYToUse, leftText);
 
 			// Radio icons
 			DrawRadioIconsOfRow(this, i, nextYToUse);
@@ -1289,6 +1333,23 @@ float CMenuManager::StretchY(float y)
 }
 
 #ifdef MENU_MAP
+void
+CMenuManager::DrawBackButtonOfMap(void)
+{
+	// Back button
+	wchar *backTx = TheText.Get("FEDS_TB");
+	CFont::SetDropShadowPosition(1);
+	CFont::SetDropColor(CRGBA(0, 0, 0, FadeIn(255)));
+	CFont::PrintString(MENU_X(60.0f), SCREEN_SCALE_FROM_BOTTOM(120.0f), backTx);
+	CFont::SetDropShadowPosition(0);
+	if (!CheckHover(MENU_X(30.0f), MENU_X(30.0f) + CFont::GetStringWidth(backTx), SCREEN_SCALE_FROM_BOTTOM(125.0f), SCREEN_SCALE_FROM_BOTTOM(105.0f))) {
+		m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		m_nCurrOption = m_nOptionMouseHovering = 0;
+	} else {
+		m_nHoverOption = HOVEROPTION_RANDOM_ITEM;
+		m_nCurrOption = m_nOptionMouseHovering = 1;
+	}
+}
 
 #define ZOOM(x, y, in) \
 	do { \
