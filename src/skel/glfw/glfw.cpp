@@ -2148,6 +2148,13 @@ MapTriggers(const GLFWgamepadstate &gamepadState)
 		ControlsManager.m_NewState.mappedButtons[16] = rt > -0.8f;
 }
 
+static void
+ReadLeftStick(const GLFWgamepadstate &gamepadState, const float *axes, int numAxes)
+{
+	leftStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_X] : numAxes >= 1 ? axes[0] : 0.0f;
+	leftStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] : numAxes >= 2 ? axes[1] : 0.0f;
+}
+
 void CapturePad(RwInt32 padID)
 {
 	int8 glfwPad = -1;
@@ -2198,8 +2205,7 @@ void CapturePad(RwInt32 padID)
 	// Gamepad axes are guaranteed to return 0.0f if that particular gamepad doesn't have that axis.
 	// And that's really good for sticks, because gamepads return 0.0 for them when sticks are in released state.
 	if ( glfwPad != -1 ) {
-		leftStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_X] : numAxes >= 1 ? axes[0] : 0.0f;
-		leftStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] : numAxes >= 2 ? axes[1] : 0.0f;
+		ReadLeftStick(gamepadState, axes, numAxes);
 
 		rightStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_X] : numAxes >= 3 ? axes[2] : 0.0f;
 		rightStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y] : numAxes >= 4 ? axes[3] : 0.0f;
