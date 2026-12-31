@@ -163,6 +163,26 @@ CollideLineWithVolumes(int i, CColModel &modelB, const VolumesNearLines &volumes
 			volumes.linepoints[volumes.aLineIndicesA[i]],
 			volumes.linedists[volumes.aLineIndicesA[i]]);
 }
+
+struct ModelsAndMatrix
+{
+	CColModel *modelA;
+	CColModel *modelB;
+	CMatrix *matBA;
+};
+
+static void
+FindSpheresNearBox(const ModelsAndMatrix &models, int *aSphereIndicesB, int &numSpheresB)
+{
+	CColSphere s;
+	int i;
+	for(i = 0; i < models.modelB->numSpheres; i++){
+		s.radius = models.modelB->spheres[i].radius;
+		s.center = *models.matBA * models.modelB->spheres[i].center;
+		if(CCollision::TestSphereBox(s, models.modelA->boundingBox))
+			aSphereIndicesB[numSpheresB++] = i;
+	}
+}
 #endif
 
 static bool
@@ -590,7 +610,6 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	static CColSphere aSpheresA[MAXNUMSPHERES];
 	static CColLine aLinesA[MAXNUMLINES];
 	static CMatrix matAB, matBA;
-	CColSphere s;
 	int i, j;
 
 	assert(modelA.numSpheres <= MAXNUMSPHERES);
@@ -630,12 +649,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numSpheresB = 0;
 	int numBoxesB = 0;
 	int numTrianglesB = 0;
-	for(i = 0; i < modelB.numSpheres; i++){
-		s.radius = modelB.spheres[i].radius;
-		s.center = matBA * modelB.spheres[i].center;
-		if(TestSphereBox(s, modelA.boundingBox))
-			aSphereIndicesB[numSpheresB++] = i;
-	}
+	FindSpheresNearBox({ &modelA, &modelB, &matBA }, aSphereIndicesB, numSpheresB);
 	FindBoxesInSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphere(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
