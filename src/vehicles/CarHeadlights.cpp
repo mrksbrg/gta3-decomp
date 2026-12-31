@@ -154,6 +154,15 @@ ShowHalogenStreak(uintptr id, const CVector &light, const HeadLightLook &look)
 }
 
 static void
+ShowWhiteStreak(uintptr id, const CVector &light, const HeadLightLook &look)
+{
+	CCoronas::RegisterCorona(id, 210*look.intensity, 210*look.intensity, 195*look.intensity, 255,
+		light, look.size, 50.0f*TheCamera.LODDistMultiplier,
+		CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, look.view->angle);
+}
+
+static void
 ShowHeadLightStreaks(CAutomobile *car, const CVector &lightL, const CVector &lightR, const HeadLightLook &look)
 {
 	if(car->pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
@@ -163,15 +172,9 @@ ShowHeadLightStreaks(CAutomobile *car, const CVector &lightL, const CVector &lig
 			ShowHalogenStreak((uintptr)car + 1, lightR, look);
 	}else{
 		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-			CCoronas::RegisterCorona((uintptr)car, 210*look.intensity, 210*look.intensity, 195*look.intensity, 255,
-				lightL, look.size, 50.0f*TheCamera.LODDistMultiplier,
-				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, look.view->angle);
+			ShowWhiteStreak((uintptr)car, lightL, look);
 		if(car->Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-			CCoronas::RegisterCorona((uintptr)car + 1, 210*look.intensity, 210*look.intensity, 195*look.intensity, 255,
-				lightR, look.size, 50.0f*TheCamera.LODDistMultiplier,
-				CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, look.view->angle);
+			ShowWhiteStreak((uintptr)car + 1, lightR, look);
 	}
 }
 
