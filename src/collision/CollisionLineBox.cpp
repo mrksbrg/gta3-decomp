@@ -40,36 +40,14 @@ IsCloserHitInY(const CColBox &box, float y, float t, float mint)
 	return IsBetween(y, box.min.y, box.max.y) && t < mint;
 }
 
-// The nearest place where a line goes into a box
-struct HitOnBox
-{
-	float mint;
-	CVector p;
-	CVector normal;
-};
-
-static void
-KeepHitOnZ(const CColLine &line, const CColBox &box, float t, HitOnBox &hit)
-{
-	float x, y;
-
-	x = line.p0.x + (line.p1.x - line.p0.x)*t;
-	if(IsBetween(x, box.min.x, box.max.x)){
-		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(IsCloserHitInY(box, y, t, hit.mint)){
-			hit.mint = t;
-			hit.p = CVector(x, y, box.max.z);
-			hit.normal = CVector(0.0f, 0.0f, 1.0f);
-		}
-	}
-}
-
 bool
 CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, float &mindist)
 {
-	float t, x, y, z;
-	HitOnBox hit = { 1.0f, CVector(), CVector() };
+	float mint, t, x, y, z;
+	CVector normal;
+	CVector p;
 
+	mint = 1.0f;
 	// check if points are on opposite sides of min x plane
 	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
 		// parameter along line where we intersect
@@ -79,10 +57,10 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		if(IsBetween(y, box.min.y, box.max.y)){
 			// z of intersection
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsCloserHitInZ(box, z, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(box.min.x, y, z);
-				hit.normal = CVector(-1.0f, 0.0f, 0.0f);
+			if(IsCloserHitInZ(box, z, t, mint)){
+				mint = t;
+				p = CVector(box.min.x, y, z);
+				normal = CVector(-1.0f, 0.0f, 0.0f);
 			}
 		}
 	}
@@ -93,10 +71,10 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		y = line.p0.y + (line.p1.y - line.p0.y)*t;
 		if(IsBetween(y, box.min.y, box.max.y)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsCloserHitInZ(box, z, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(box.max.x, y, z);
-				hit.normal = CVector(1.0f, 0.0f, 0.0f);
+			if(IsCloserHitInZ(box, z, t, mint)){
+				mint = t;
+				p = CVector(box.max.x, y, z);
+				normal = CVector(1.0f, 0.0f, 0.0f);
 			}
 		}
 	}
@@ -107,10 +85,10 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsCloserHitInZ(box, z, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(x, box.min.y, z);
-				hit.normal = CVector(0.0f, -1.0f, 0.0f);
+			if(IsCloserHitInZ(box, z, t, mint)){
+				mint = t;
+				p = CVector(x, box.min.y, z);
+				normal = CVector(0.0f, -1.0f, 0.0f);
 			}
 		}
 	}
@@ -121,10 +99,10 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsCloserHitInZ(box, z, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(x, box.max.y, z);
-				hit.normal = CVector(0.0f, 1.0f, 0.0f);
+			if(IsCloserHitInZ(box, z, t, mint)){
+				mint = t;
+				p = CVector(x, box.max.y, z);
+				normal = CVector(0.0f, 1.0f, 0.0f);
 			}
 		}
 	}
@@ -135,10 +113,10 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsCloserHitInY(box, y, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(x, y, box.min.z);
-				hit.normal = CVector(0.0f, 0.0f, -1.0f);
+			if(IsCloserHitInY(box, y, t, mint)){
+				mint = t;
+				p = CVector(x, y, box.min.z);
+				normal = CVector(0.0f, 0.0f, -1.0f);
 			}
 		}
 	}
@@ -146,21 +124,29 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	// max z plane
 	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
 		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
-		KeepHitOnZ(line, box, t, hit);
+		x = line.p0.x + (line.p1.x - line.p0.x)*t;
+		if(IsBetween(x, box.min.x, box.max.x)){
+			y = line.p0.y + (line.p1.y - line.p0.y)*t;
+			if(IsCloserHitInY(box, y, t, mint)){
+				mint = t;
+				p = CVector(x, y, box.max.z);
+				normal = CVector(0.0f, 0.0f, 1.0f);
+			}
+		}
 	}
 
-	if(hit.mint >= mindist)
+	if(mint >= mindist)
 		return false;
 
-	point.point = hit.p;
-	point.normal = hit.normal;
+	point.point = p;
+	point.normal = normal;
 #ifndef VU_COLLISION
 	point.surfaceA = 0;
 	point.pieceA = 0;
 	point.surfaceB = box.surface;
 	point.pieceB = box.piece;
 #endif
-	mindist = hit.mint;
+	mindist = mint;
 
 	return true;
 }
