@@ -1,5 +1,13 @@
 # Results of the checks of lane win
 
+**ONE STRICTER CHECK AND THREE REPAIRS, FOR EVERY LANE** (2026-12-31 13:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **A new `static` function stands under the same `#if` as all its calls** (`sameif.py`, asked by `step.py`). `84b0650ab` took three statements out of the `#else` of `#ifdef PS2_MENU`, left the new function under no condition, and the file no longer compiled with that switch. For the `#else` half write `#ifndef X` around the function. A function that is called in both halves, or outside as well, stays as it is.
+- **An array that is a member of a class** may be given to a helper by its name, as `m_szCDRomRootPath` in `sampman_miles.cpp`: the name is an address and can't change (`early.py`). A pointer of that name anywhere in `src/`, or an element of the array, is refused as before.
+- **A macro such as `#define LOSARGS a, b, c`** that a Recipe A step writes out at its last use stays in the file, with its `#undef`, word for word (`argmap.py`). `guard.py` still lets no `#define` go.
+- **A `switch` with one value that does something** (`logic.py`) is the same as `if(x == value)`, with its `default` as the `else`. The value is one name or a number below 128. Two values, a case that falls into the default, or a `break` that would now leave a loop are refused as before.
+- **Tested:** all 1,116 tool tests; 38 planted faults, all refused.
+
 **REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
 
 - **Recipe E:** an `#if` may be cut in two between caller and helper, as Recipes V and R may already, if the old text has the same condition and `logic.py` finds both texts the same in every branch.

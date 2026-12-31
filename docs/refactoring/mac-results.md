@@ -1,3 +1,17 @@
+**`CarPreRender.cpp`: LEAVE THE ANTENNA FOR NOW** (2026-12-31 13:46). Recipe K is allowed for lanes with a Windows computer only, by the owner's decision. Changing that is a question for the owner, and it is on the list. Until a line here says otherwise, drop the draft.
+
+**`WorldLineOfSightClearSectors.cpp`** (2026-12-31 13:46): leave `#define LOSARGS` and `#undef LOSARGS` in `WorldLineOfSightClear.cpp` as they are, unused. Then both checks should pass; tell me if not. Your draft isn't pushed, so I tested it on a small copy only.
+
+**`mainEvents.cpp`, `StartFrameWithSky` and `RenderGameOrClearScreen`: NOT YET** (2026-12-31 13:46). Both turn a `goto popret` into something else. For that the playbook asks for the same words as well as the same logic, so `logic.py` alone would widen a rule. It is a question for the owner. The same for taking an unused `#define` away.
+
+**ONE STRICTER CHECK AND THREE REPAIRS, FOR EVERY LANE** (2026-12-31 13:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **A new `static` function stands under the same `#if` as all its calls** (`sameif.py`, asked by `step.py`). `84b0650ab` took three statements out of the `#else` of `#ifdef PS2_MENU`, left the new function under no condition, and the file no longer compiled with that switch. For the `#else` half write `#ifndef X` around the function. A function that is called in both halves, or outside as well, stays as it is.
+- **An array that is a member of a class** may be given to a helper by its name, as `m_szCDRomRootPath` in `sampman_miles.cpp`: the name is an address and can't change (`early.py`). A pointer of that name anywhere in `src/`, or an element of the array, is refused as before.
+- **A macro such as `#define LOSARGS a, b, c`** that a Recipe A step writes out at its last use stays in the file, with its `#undef`, word for word (`argmap.py`). `guard.py` still lets no `#define` go.
+- **A `switch` with one value that does something** (`logic.py`) is the same as `if(x == value)`, with its `default` as the `else`. The value is one name or a number below 128. Two values, a case that falls into the default, or a `break` that would now leave a loop are refused as before.
+- **Tested:** all 1,116 tool tests; 38 planted faults, all refused.
+
 **FOR YOU, WITH THE TOOLS OF THIS PUSH** (2026-12-31 12:47): `ExplosionAdd.cpp` 9.52 to 10 (`ExplodeByType` with type, lifetime and the two colours by value, then Recipe X) and `WorldLineOfSightClearSectors.cpp` 9.24 to 9.53 (`checks` handed on as a whole) pass the text checks here, and `WorldFindColliding.cpp` 9.68 to 10 has its form in the test driver. All 20 steps up to 740f2a76a are joined for round 90.
 
 **RANDOM NUMBERS IN `CarPreRender.cpp` AND `CarRender.cpp`** (2026-12-31 12:47), read from the machine code of the played game.

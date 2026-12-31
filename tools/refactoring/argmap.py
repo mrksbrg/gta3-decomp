@@ -1013,9 +1013,11 @@ def between_arguments(text):
     return out
 
 
-def with_lists(text):
+def with_lists(text, before=None):
     """The text with every macro written out that only stands for a list of arguments, as `#define ARGS a, b, F(c)`. Every line keeps its number.
-    Only one without parameters, defined once in this file, under no #if of its own, and used behind that line and in front of its #undef."""
+    Only one without parameters, defined once in this file, under no #if of its own, and used behind that line and in front of its #undef.
+    `before`: the text before the step. A macro that was written out there, and that stands here with the same words but is used nowhere any more, is
+    left out as well: guard.py lets no #define go, so it stays behind."""
     text = text.replace("\r\n", "\n")
     rows = cppscan.blank(text, True).split("\n")
     real, code, depth, n, found = text.split("\n"), cppscan.blank(text), 0, 0, []
@@ -1030,6 +1032,7 @@ def with_lists(text):
             if d and not depth and "#" not in d.group(2) and "//" not in d.group(2) and is_list(d.group(2)):
                 found.append((d.group(1), re.sub(r"\s+", " ", d.group(2)), n, last))
         n = last + 1
+    was = lists_of(before) if before is not None else {}
     for name, body, first, last in found:
         at = lambda k: sum(len(l) + 1 for l in real[:k])  # noqa: E731
         text, code = "\n".join(real), cppscan.blank("\n".join(real))
@@ -1038,7 +1041,9 @@ def with_lists(text):
         used = [u for u in used if not at(first) <= u < at(last + 1) and not any(at(k) <= u < at(k + 1) for k in ends)]
         end = at(ends[0]) if ends else len(text)
         plain = [code[code.rfind("\n", 0, u) + 1:].lstrip()[:1] != "#" for u in used]
-        if len(ends) > 1 or re.search(r"\b%s\b" % name, body) or not used or not all(plain) or not all(at(last + 1) <= u < end for u in used):
+        if len(ends) > 1 or re.search(r"\b%s\b" % name, body) or not all(plain) or not all(at(last + 1) <= u < end for u in used):
+            continue
+        if not used and (was.get(name) != body or [n for n, _, _, _ in found].count(name) > 1):
             continue
         for u in reversed(used):
             k = text.count("\n", 0, u)
@@ -1047,6 +1052,16 @@ def with_lists(text):
         for k in list(range(first, last + 1)) + ends:
             real[k] = ""
     return "\n".join(real)
+
+
+def lists_of(text):
+    """{name: words} of the macros that with_lists() writes out in this text"""
+    done, code = with_lists(text), cppscan.blank(text.replace("\r\n", "\n"), True)
+    out = {}
+    for m in re.finditer(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+((?:.*\\\n)*.*)$", code):
+        if not re.search(r"\b%s\b" % m.group(1), cppscan.blank(done)):
+            out[m.group(1)] = re.sub(r"\s+", " ", " ".join(l.rstrip().rstrip("\\") for l in m.group(2).split("\n"))).strip()
+    return out
 
 
 def is_list(body):
@@ -1083,7 +1098,8 @@ def in_one_way(text, truth):
 def compare(old, new, others, effects, safe=lambda name, var: False):
     """-> (problems, what a person has to read). `old`, `new`: {file: text} of the step, `others`: the rest of src/. With an #if between
     the arguments of a call, all is asked once for each way to choose those lines (the owner, 30 December 2026). `safe`: see held()."""
-    old, new = [{f: with_lists(t) if f.endswith(".cpp") else t for f, t in x.items()} for x in (old, new)]
+    new = {f: with_lists(t, old.get(f)) if f.endswith(".cpp") else t for f, t in new.items()}
+    old = {f: with_lists(t) if f.endswith(".cpp") else t for f, t in old.items()}
     bad, read = compare_one(old, new, others, effects, safe)
     if not bad:
         return bad, read
