@@ -69,6 +69,16 @@ HitBoxes(const VerticalLineAtModel &at, CColPoint &point, float &coldist)
 		CCollision::ProcessLineBox(*at.line, at.model->boxes[i], point, coldist);
 	}
 }
+
+static void
+HitTriangles(const VerticalLineAtModel &at, CColPoint &point, float &coldist, CStoredCollPoly *poly)
+{
+	int i;
+	for(i = 0; i < at.model->numTriangles; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->triangles[i].surface)) continue;
+		CCollision::ProcessVerticalLineTriangle(*at.line, at.model->vertices, at.model->triangles[i], at.model->trianglePlanes[i], point, coldist, poly);
+	}
+}
 #endif
 
 #ifdef VU_COLLISION
@@ -213,7 +223,6 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	return false;
 #else
 	static CStoredCollPoly TempStoredPoly;
-	int i;
 
 	// transform line to model space
 	// Why does the game seem to do this differently than above?
@@ -231,10 +240,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 
 	CalculateTrianglePlanes(&model);
 	TempStoredPoly.valid = false;
-	for(i = 0; i < model.numTriangles; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
-		ProcessVerticalLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i], point, coldist, &TempStoredPoly);
-	}
+	HitTriangles({ &newline, &model, ignoreSeeThrough }, point, coldist, &TempStoredPoly);
 
 	if(coldist < mindist){
 		MoveHitToWorld(matrix, point, TempStoredPoly, poly);
