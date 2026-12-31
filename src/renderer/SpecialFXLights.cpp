@@ -37,21 +37,20 @@ CBrightLights::Init(void)
 }
 
 void
-CBrightLights::RegisterOne(CVector pos, CVector up, CVector side, CVector front,
-	uint8 type, uint8 red, uint8 green, uint8 blue)
+CBrightLights::RegisterOne(const CLightToRegister &light, uint8 red, uint8 green, uint8 blue)
 {
 	if(NumBrightLights >= NUMBRIGHTLIGHTS)
 		return;
 
-	aBrightLights[NumBrightLights].m_camDist = (pos - TheCamera.GetPosition()).Magnitude();
+	aBrightLights[NumBrightLights].m_camDist = (light.pos - TheCamera.GetPosition()).Magnitude();
 	if(aBrightLights[NumBrightLights].m_camDist > BRIGHTLIGHTS_MAX_DIST)
 		return;
 
-	aBrightLights[NumBrightLights].m_pos = pos;
-	aBrightLights[NumBrightLights].m_up = up;
-	aBrightLights[NumBrightLights].m_side = side;
-	aBrightLights[NumBrightLights].m_front = front;
-	aBrightLights[NumBrightLights].m_type = type;
+	aBrightLights[NumBrightLights].m_pos = light.pos;
+	aBrightLights[NumBrightLights].m_up = light.up;
+	aBrightLights[NumBrightLights].m_side = light.side;
+	aBrightLights[NumBrightLights].m_front = light.front;
+	aBrightLights[NumBrightLights].m_type = light.type;
 	aBrightLights[NumBrightLights].m_red = red;
 	aBrightLights[NumBrightLights].m_green = green;
 	aBrightLights[NumBrightLights].m_blue = blue;

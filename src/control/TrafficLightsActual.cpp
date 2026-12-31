@@ -151,8 +151,8 @@ CTrafficLights::DisplayActualLight(CEntity *ent)
 	else
 		RegisterLightCorona((uintptr)ent + id + 3, pos2, r, g);
 
-	CBrightLights::RegisterOne(pos1, ent->GetUp(), ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
-	CBrightLights::RegisterOne(pos2, ent->GetUp(), -ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), id + BRIGHTLIGHT_TRAFFIC_GREEN);
+	CBrightLights::RegisterOne({ pos1, ent->GetUp(), ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), (uint8)(id + BRIGHTLIGHT_TRAFFIC_GREEN) });
+	CBrightLights::RegisterOne({ pos2, ent->GetUp(), -ent->GetRight(), CVector(0.0f, 0.0f, 0.0f), (uint8)(id + BRIGHTLIGHT_TRAFFIC_GREEN) });
 
 	ShowPedLights(ent);
 }

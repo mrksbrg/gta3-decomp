@@ -175,14 +175,23 @@ public:
 	uint8 m_blue;
 };
 
+// Where a light is, where it points and what kind it is
+struct CLightToRegister
+{
+	CVector pos;
+	CVector up;
+	CVector side;
+	CVector front;
+	uint8 type;
+};
+
 class CBrightLights
 {
 	static int NumBrightLights;
 	static CBrightLight aBrightLights[NUMBRIGHTLIGHTS];
 public:
 	static void Init(void);
-	static void RegisterOne(CVector pos, CVector up, CVector side, CVector front,
-		uint8 type, uint8 red = 0, uint8 green = 0, uint8 blue = 0);
+	static void RegisterOne(const CLightToRegister &light, uint8 red = 0, uint8 green = 0, uint8 blue = 0);
 	static void Render(void);
 	static void RenderOutGeometryBuffer(void);
 };
