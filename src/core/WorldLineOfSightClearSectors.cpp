@@ -37,14 +37,19 @@ AreDummiesClear(bool checkDummies, bool ignoreSeeThrough, const CColLine &line, 
 }
 
 static bool
-AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+AreListsClear(CPtrList &list, CPtrList &overlapping, const CColLine &line, bool ignoreSeeThrough)
 {
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS], line, ignoreSeeThrough))
+	if(!CWorld::GetIsLineOfSightSectorListClear(list, line, ignoreSeeThrough))
 		return false;
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line,
-	                                    ignoreSeeThrough))
+	if(!CWorld::GetIsLineOfSightSectorListClear(overlapping, line, ignoreSeeThrough))
 		return false;
 	return true;
+}
+
+static bool
+AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	return AreListsClear(sector.m_lists[ENTITYLIST_BUILDINGS], sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, ignoreSeeThrough);
 }
 
 static bool
