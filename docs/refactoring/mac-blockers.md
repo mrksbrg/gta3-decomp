@@ -1,5 +1,7 @@
 # What stops the lowest files of lane mac
 
+**Lane mac is idle** (2027-01-01, 00:50). All its steps up to `6263d9f4f` are in `campaign/win-105`, which passed, and it is merged here. No draft of its own is left that `step.py` would accept. New drafts, repairs of the checks or other files are welcome.
+
 **The five extensions of 31 December, tried on today's code** (2026-12-31):
 
 - In: `CarCtrlChooseModel.cpp` (Recipe AA), `PadCheats.cpp` (Recipe BB), `AudioLogicFrontEnd.cpp` (Recipe Z), `AudioLogicScriptObject.cpp` (Recipe L with the `goto`s written out).
