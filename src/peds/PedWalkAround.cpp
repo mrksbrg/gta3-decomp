@@ -209,6 +209,12 @@ LimitDistance(float &dist, float distLimitForTimer)
 		dist = distLimitForTimer;
 }
 
+static bool
+IsGoingToBackOfVan(CPed *ped, bool goingToEnterCar, bool itsVan)
+{
+	return goingToEnterCar && itsVan && IsBackDoor(ped->m_vehDoor);
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -553,7 +559,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 					localPosToHead.z = 0.0f;
 					localPosToHead.y = adjustedColMin.y;
 				}
-			} else if (goingToEnterCar && goingToEnterCarAndItsVan && IsBackDoor(m_vehDoor)) {
+			} else if (IsGoingToBackOfVan(this, goingToEnterCar, goingToEnterCarAndItsVan)) {
 				m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
 				localPosToHead.x = adjustedColMin.x;
 				localPosToHead.z = 0.0f;
