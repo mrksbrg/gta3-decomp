@@ -757,6 +757,25 @@ struct LookAtObject
 #endif
 };
 
+#ifndef NEW_WALK_AROUND_ALGORITHM
+static void
+DecideOnWay(const LookAtObject &look, KindsAtCorners &kinds, bool collidingThingChanged)
+{
+	if (AreAllCornersBlocked(kinds.entityOnTopLeftOfObj, kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj, kinds.entityOnBottomLeftOfObj)) {
+		collidingThingChanged = false;
+		ForgetCorners(kinds);
+	}
+
+	if (!collidingThingChanged) {
+		look.ped->m_walkAroundType = 0;
+	} else {
+		ChooseWayAround(look.ped, { look.angleToFaceObjCenter, look.angleDiffBtwObjCenterAndForward, look.objTopRightHeading, look.goingToEnterCar,
+			look.objUpsideDown, kinds.entityOnTopLeftOfObj, kinds.entityOnBottomLeftOfObj,
+			kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj });
+	}
+}
+#endif
+
 static void
 FindWayAroundObject(const CMatrix &objMat, const LookAtObject &look, KindsAtCorners &kinds)
 {
@@ -835,18 +854,7 @@ FindWayAroundObject(const CMatrix &objMat, const LookAtObject &look, KindsAtCorn
 #else
 	}
 
-	if (AreAllCornersBlocked(kinds.entityOnTopLeftOfObj, kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj, kinds.entityOnBottomLeftOfObj)) {
-		collidingThingChanged = false;
-		ForgetCorners(kinds);
-	}
-
-	if (!collidingThingChanged) {
-		look.ped->m_walkAroundType = 0;
-	} else {
-		ChooseWayAround(look.ped, { look.angleToFaceObjCenter, look.angleDiffBtwObjCenterAndForward, look.objTopRightHeading, look.goingToEnterCar,
-			look.objUpsideDown, kinds.entityOnTopLeftOfObj, kinds.entityOnBottomLeftOfObj,
-			kinds.entityOnTopRightOfObj, kinds.entityOnBottomRightOfObj });
-	}
+	DecideOnWay(look, kinds, collidingThingChanged);
 #endif
 }
 
