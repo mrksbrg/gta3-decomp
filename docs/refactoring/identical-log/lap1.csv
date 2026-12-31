@@ -2807,3 +2807,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorOfBuildings is new; CPed::LookForInterestingNodes differs
 2026-12-31,,E,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorNearby is new; CPed::LookForInterestingNodes differs
 2026-12-31,,G,FindAttractorOfEntity,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,G,FindAttractorOfEntity,src/peds/PedInterests.cpp,identical,19.44.35230,d06a7ceb3560,

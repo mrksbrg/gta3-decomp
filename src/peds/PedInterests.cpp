@@ -410,20 +410,22 @@ LimitToLastRow(int &maxY)
 static bool
 FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat)
 {
-	if (model->GetNum2dEffects() != 0) {
-		for (int e = 0; e < model->GetNum2dEffects(); e++) {
-			effect = model->Get2dEffect(e);
-			if (!(effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal))
-				continue;
+	if (model->GetNum2dEffects() == 0)
+		return false;
 
-			objMat = &entity->GetMatrix();
-			CVector effectPos = entity->GetMatrix() * effect->pos;
-			CVector effectDist = effectPos - ped->GetPosition();
-			if (effectDist.MagnitudeSqr() < sq(8.0f)) {
-				return true;
-			}
+	for (int e = 0; e < model->GetNum2dEffects(); e++) {
+		effect = model->Get2dEffect(e);
+		if (!(effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal))
+			continue;
+
+		objMat = &entity->GetMatrix();
+		CVector effectPos = entity->GetMatrix() * effect->pos;
+		CVector effectDist = effectPos - ped->GetPosition();
+		if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+			return true;
 		}
 	}
+
 	return false;
 }
 
