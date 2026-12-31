@@ -875,3 +875,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,P,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,P,CAutomobile::ProcessBuoyancy,src/vehicles/CarBuoyancy.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-31,,G,TriggerSave_DeleteGameDeleteGame,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:874 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( widget )"
+2026-12-31,,G,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:85 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (stat2)"
+2026-12-31,,P,PrintStatLine,src/core/FrontendTriggers.h,refused,19.44.35215,d06a7ceb3560,"src/core/FrontendTriggers.h:76 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool"

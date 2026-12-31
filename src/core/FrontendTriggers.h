@@ -72,9 +72,16 @@ TriggerMCSUM_Yes(CMenuMultiChoiceTriggered *widget)
 
 int32 nStatLinesIndex;
 wchar aStatLines[50+1][50];
+
+static bool
+IsRoomForStat(char const *text, void *stat)
+{
+	return text && stat && nStatLinesIndex < 50;
+}
+
 wchar *PrintStatLine(char const *text, void *stat, unsigned char itsFloat, void *stat2)
 {
-	if (text && stat && nStatLinesIndex < 50)
+	if (IsRoomForStat(text, stat))
 	{
 		char  line [64];
 		wchar uline[64];
