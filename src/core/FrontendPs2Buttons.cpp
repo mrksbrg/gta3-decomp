@@ -76,16 +76,22 @@ GoBack(CMenuManager *menu, uint8 bExit)
 }
 
 static void
+PlaySoundOfIgnoredTriangle(CMenuManager *menu)
+{
+	if ( menu->m_bInSaveZone )
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+	else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+}
+
+static void
 GoBackInMenu(CMenuManager *menu)
 {
 	if ( menu->m_bMenuActive || menu->m_bInSaveZone )
 	{
 		if ( bIgnoreTriangleButton )
 		{
-			if ( menu->m_bInSaveZone )
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-			else if ( pActiveMenuPage->m_pCurrentControl == &MenuSaveDG_2 || pActiveMenuPage->m_pCurrentControl == &MenuSaveLG_2 )
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+			PlaySoundOfIgnoredTriangle(menu);
 		}
 		else if ( !bIgnoreTriangleButton )
 		{
