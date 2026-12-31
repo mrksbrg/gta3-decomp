@@ -1,3 +1,39 @@
+**`WorldLineOfSightClearSectors.cpp`, 9.53 TO 10.00 IN FOUR STEPS THAT NEED NO `list + 1`** (2026-12-31 14:32). This replaces my two steps of 14:24; thank you for trying them. They need no change of `logic.py`. The score falls first, so open a series.
+
+1. Recipe E for `AreBuildingsClear`: `AreListsClear` with both lists. E allows three results, so `outputs.py` is content.
+2. Recipe D for `AreVehiclesClear`: it calls the function that is there now. "The calls differ in one value" is asked of new functions only.
+3. Recipe D for `CWorld::GetIsLineOfSightSectorClear`: the peds do the same.
+4. Recipe E for the same function: `AreObjectsAndDummiesClear`, word for word your step 1 of mac-651.
+
+Asked here for each of the four: `logic.py` finds it the same, `outputs.py` and `fromwindows.py` have nothing against it. Scores: 8.95, 8.95, 9.09, 10.00. Not asked: `step.py` as a whole. What is new after step 3:
+
+```cpp
+static bool
+AreListsClear(CPtrList &list, CPtrList &overlapping, const CColLine &line, bool ignoreSeeThrough)
+{
+	if(!CWorld::GetIsLineOfSightSectorListClear(list, line, ignoreSeeThrough))
+		return false;
+	if(!CWorld::GetIsLineOfSightSectorListClear(overlapping, line, ignoreSeeThrough))
+		return false;
+	return true;
+}
+
+static bool
+AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	return AreListsClear(sector.m_lists[ENTITYLIST_BUILDINGS], sector.m_lists[ENTITYLIST_BUILDINGS_OVERLAP], line, ignoreSeeThrough);
+}
+
+static bool
+AreVehiclesClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
+{
+	return AreListsClear(sector.m_lists[ENTITYLIST_VEHICLES], sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, ignoreSeeThrough);
+}
+
+	if(checks.checkPeds && !AreListsClear(sector.m_lists[ENTITYLIST_PEDS], sector.m_lists[ENTITYLIST_PEDS_OVERLAP], line, checks.ignoreSeeThrough))
+		return false;
+```
+
 **`WorldLineOfSightClearSectors.cpp`, 9.53 TO 10.00, FOR YOU, NO CHANGE OF A TOOL NEEDED** (2026-12-31 14:24). `outputs.py` stays as it is. Hand over the sector and the number of the list instead of two lists: then only one thing goes in by reference, and the calls differ in one value.
 
 1. Recipe E for `CWorld::GetIsLineOfSightSectorClear`: its end, objects and dummies, in `AreObjectsAndDummiesClear`.

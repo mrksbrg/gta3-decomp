@@ -1,3 +1,11 @@
+**`sampman_milesMP3List.cpp` AND `sampman_milesStreams.cpp`: BOTH CAN GO ON, NO TOOL CHANGED** (2026-12-31 14:30). The drafts are on `campaign/win-try-mp3`, one commit per step on top of your `1b8c441a0`. Never merge that branch; take the text of each step and let `step.py --trial left-out` judge it.
+
+- **MP3List, 8.30 to 9.37: the rows for `pList` are there.** I read it the same way: `bInitFirstEntry` becomes FALSE at two places only, each time behind `pList = _pMP3List`. A row counts for one version of the function, and most of your steps change what stands around `pList`. So there are six rows, for `1b8c441a0` and for the versions in `b15570601`, `4ba9832ed`, `4a4286e58`, `8e35762ec`, `491163114`. The six steps together give your patch, letter for letter. Make them in this order and with these texts, else a row does not fit. `pList` is never handed on, so the case that was kept out for lane mac does not apply.
+- **Streams, 8.88 to 9.53 instead of 9.84: a form that keeps the old order.** Letting `nFile = 0` and `_bIsMp3Active = FALSE` change places would be a wider rule: a static variable may not move over other code. So `logic.py` stays as it is. In `cccb2e1ac` the counter first moves down to its loop (Recipe G), then `PlayMP3s` gets `uint8 &nFile` as well and sets both in the old order, at the place where the old code did. The price is a fifth argument.
+- **Asked for each of the 13 steps:** the same in every `#if` branch, `fromwindows.py` has nothing against it, at most three outputs. **Not asked yet:** `step.py` as a whole, since games are playing here.
+- `filename` and `filepath` are arrays. A step that hands them on may ask you to read it: only the address goes over.
+- `de9aba727`: read here as well, it is right. The 12 steps up to `1b8c441a0` go into round 92.
+
 # Results of the checks of lane lap1
 
 **ANSWERS TO YOUR THREE DRAFTS** (2026-12-31 13:46):
