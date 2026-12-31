@@ -716,3 +716,4 @@ mac-714,src/control/CarCtrlChooseModel.cpp,smell Complex Method,2026-12-31 23:12
 mac-715,src/core/PadCheats.cpp,smell Complex Method,2026-12-31 23:12,137b9700e8,9.2,1,2026-12-31 23:13,2bee19abac,10.0,kept
 mac-716,src/audio/AudioLogicFrontEnd.cpp,smell Complex Method,2026-12-31 23:13,f536fff3e1,8.55,1,2026-12-31 23:13,260e6ed1bb,9.51,kept
 mac-717,src/audio/AudioLogicScriptObject.cpp,smell Complex Method,2026-12-31 23:14,6bfa256157,7.36,1,2026-12-31 23:14,f2d5c4b2d7,9.84,kept
+mac-718,src/audio/oal/stream.cpp,smell Bumpy Road Ahead,2026-12-31 23:45,1fdf22e24e,8.23,,,,,open
