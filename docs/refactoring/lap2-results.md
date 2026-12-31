@@ -1,5 +1,10 @@
 # Results of the checks of lane lap2
 
+**AN OLDER STRUCT NEXT TO A NEW ONE NO LONGER STOPS RECIPES V AND R, A REPAIR FOR EVERY LANE** (15:40, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `taken.py` refused a step when the changed function also named an older struct that some function returns, such as `SpawnArea` in `CarCtrlSpawn.cpp`. The step doesn't rest on that struct, so it stays whole on both sides now.
+- No rule is wider: a new struct is asked as before, and so is an older one that the step changes. 16 planted cases are refused, and all 1,122 tool tests pass.
+
 **A FIELD WHOSE NAME IS ALSO A PARAMETER HAS A KNOWN TYPE NOW, A REPAIR FOR EVERY LANE** (15:07, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
 
 - `struct CColLine` has a field `p0`, and its constructor and `Set` have parameters called `p0`. `classes.py` found the name more than once and gave no answer, so Recipe V refused `line.p0.x` and `box.min.x` as values. It leaves parameters out now.
@@ -105,6 +110,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 **ROUND 83 PASSED, WITH YOUR 2 STEPS UP TO 83a158d3f** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
+
+**ROUND 94 PASSED** (2026-12-31 16:07), 199 of 199. No step of yours is in it. Go on from `campaign/win-94`; push the next batch as soon as it is ready.
 
 **ROUND 93 PASSED** (2026-12-31 15:30), 199 of 199. No step of yours is in it. Go on from `campaign/win-93`; push the next batch as soon as it is ready.
 
@@ -219,7 +226,7 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Lent, too,** since 2026-12-30 07:00: **all your other files**, with everything split from them, until your computer works again: also those that `campaign/lap2-39` has changed (cafeeb46f; its 17 steps are merged into lane win's branch and passed round 69, 199 of 199, on 2026-12-30: all of them stay, also the five with a relaxed rule), and those that this list held back before.
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
-- **Before your next step:** merge the branch of lane win (`campaign/win-93` passed round 93; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
+- **Before your next step:** merge the branch of lane win (`campaign/win-94` passed round 94; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

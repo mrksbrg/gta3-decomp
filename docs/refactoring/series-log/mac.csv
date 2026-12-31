@@ -659,3 +659,11 @@ mac-657,src/collision/CollisionVertical.cpp,smell Complex Method,2026-12-31 15:0
 mac-658,src/collision/CollisionLineModel.cpp,smell Complex Method,2026-12-31 15:15,e202d997da,8.31,9,2026-12-31 15:21,9af4f388ae,9.24,kept
 mac-659,src/collision/CollisionTestLineBox.cpp,smell Code Duplication,2026-12-31 15:21,86e58c9bab,9.38,6,2026-12-31 15:23,3fcc9a890e,9.84,kept
 mac-660,src/core/CamCarObscured.cpp,smell Bumpy Road Ahead,2026-12-31 15:23,f338a4cc76,9.84,1,2026-12-31 15:24,8c0b479822,10.0,kept
+mac-661,src/collision/CollisionModels.cpp,smell Complex Method,2026-12-31 15:31,59f0d9dfe0,6.68,9,2026-12-31 15:40,587e96bc3f,8.42,kept
+mac-662,src/collision/CollisionSphere.cpp,smell Complex Method,2026-12-31 15:40,b1fc983074,9.41,7,2026-12-31 15:45,3ea3bd4bf9,10.0,kept
+mac-663,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 15:46,e53bd4472b,9.06,1,2026-12-31 15:47,cbd84c9386,9.28,kept
+mac-664,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 15:50,dee16a4c7f,9.28,2,2026-12-31 15:53,0269f66073,9.31,kept
+mac-665,src/collision/CollisionModels.cpp,smell Complex Method,2026-12-31 15:53,560b55d0f5,8.42,6,2026-12-31 15:59,c1c940a63a,9.14,kept
+mac-666,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-31 15:59,abdd34c443,9.52,0,2026-12-31 15:59,84e8b73fde,9.52,undone
+mac-667,src/collision/CollisionSphereTriangle.cpp,smell Complex Method,2026-12-31 16:03,1252fddaf1,9.31,1,2026-12-31 16:04,383a2b1d7c,9.38,kept
+mac-668,src/control/CarCtrlSpawn.cpp,smell Complex Method,2026-12-31 16:04,cd1b543b0c,9.52,2,2026-12-31 16:06,059ff934fb,10.0,kept

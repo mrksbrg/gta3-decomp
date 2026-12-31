@@ -54,19 +54,29 @@ CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CCol
 	return false;
 }
 
+// The box and the center of the sphere along one axis
+struct CenterAndSides
+{
+	float min;
+	float max;
+	float center;
+};
+
+static float
+FindDepthOnAxis(float dist, const CenterAndSides &axis)
+{
+	return dist > 0.0f ?
+		axis.max - axis.center :
+		axis.center - axis.min;
+}
+
 static void
 SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist, CColPoint &point)
 {
 	// find absolute distance to the closer side in each dimension
-	float dx = dist.x > 0.0f ?
-		box.max.x - sph.center.x :
-		sph.center.x - box.min.x;
-	float dy = dist.y > 0.0f ?
-		box.max.y - sph.center.y :
-		sph.center.y - box.min.y;
-	float dz = dist.z > 0.0f ?
-		box.max.z - sph.center.z :
-		sph.center.z - box.min.z;
+	float dx = FindDepthOnAxis(dist.x, { box.min.x, box.max.x, sph.center.x });
+	float dy = FindDepthOnAxis(dist.y, { box.min.y, box.max.y, sph.center.y });
+	float dz = FindDepthOnAxis(dist.z, { box.min.z, box.max.z, sph.center.z });
 	// collision depth is maximum of that:
 	if(dx > dy && dx > dz)
 		point.depth = dx;
@@ -108,6 +118,34 @@ ProcessSphereInsideBox(const CColSphere &sph, const CColBox &box, CColPoint &poi
 	return false;
 }
 
+static bool
+IsApartFromBox(const CColSphere &sph, const CColBox &box)
+{
+	if(sph.center.x + sph.radius < box.min.x) return true;
+	if(sph.center.x - sph.radius > box.max.x) return true;
+	if(sph.center.y + sph.radius < box.min.y) return true;
+	if(sph.center.y - sph.radius > box.max.y) return true;
+	if(sph.center.z + sph.radius < box.min.z) return true;
+	if(sph.center.z - sph.radius > box.max.z) return true;
+	return false;
+}
+
+static int
+FindSideOfBox(const CenterAndSides &axis)
+{
+	return axis.center < axis.min ? 1 :
+	       axis.center > axis.max ? 2 :
+	       0;
+}
+
+static float
+FindClosestOnAxis(int pos, const CenterAndSides &axis)
+{
+	return pos == 1 ? axis.min :
+	       pos == 2 ? axis.max :
+	       axis.center;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -118,23 +156,13 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	// we can simplify the structure a lot
 
 	// first make sure we have a collision at all
-	if(sph.center.x + sph.radius < box.min.x) return false;
-	if(sph.center.x - sph.radius > box.max.x) return false;
-	if(sph.center.y + sph.radius < box.min.y) return false;
-	if(sph.center.y - sph.radius > box.max.y) return false;
-	if(sph.center.z + sph.radius < box.min.z) return false;
-	if(sph.center.z - sph.radius > box.max.z) return false;
+	if(IsApartFromBox(sph, box))
+		return false;
 
 	// Now find out where the sphere center lies in relation to all the sides
-	int xpos = sph.center.x < box.min.x ? 1 :
-	           sph.center.x > box.max.x ? 2 :
-	           0;
-	int ypos = sph.center.y < box.min.y ? 1 :
-	           sph.center.y > box.max.y ? 2 :
-	           0;
-	int zpos = sph.center.z < box.min.z ? 1 :
-	           sph.center.z > box.max.z ? 2 :
-	           0;
+	int xpos = FindSideOfBox({ box.min.x, box.max.x, sph.center.x });
+	int ypos = FindSideOfBox({ box.min.y, box.max.y, sph.center.y });
+	int zpos = FindSideOfBox({ box.min.z, box.max.z, sph.center.z });
 
 	if(IsInsideBox(xpos, ypos, zpos)){
 		// sphere is inside the box
@@ -142,15 +170,9 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	}else{
 		// sphere is outside.
 		// closest point on box:
-		p.x = xpos == 1 ? box.min.x :
-		      xpos == 2 ? box.max.x :
-		      sph.center.x;
-		p.y = ypos == 1 ? box.min.y :
-		      ypos == 2 ? box.max.y :
-		      sph.center.y;
-		p.z = zpos == 1 ? box.min.z :
-		      zpos == 2 ? box.max.z :
-		      sph.center.z;
+		p.x = FindClosestOnAxis(xpos, { box.min.x, box.max.x, sph.center.x });
+		p.y = FindClosestOnAxis(ypos, { box.min.y, box.max.y, sph.center.y });
+		p.z = FindClosestOnAxis(zpos, { box.min.z, box.max.z, sph.center.z });
 
 		dist = sph.center - p;
 		float lensq = dist.MagnitudeSqr();
@@ -170,112 +192,4 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 		}
 	}
 	return false;
-}
-
-bool
-CCollision::ProcessSphereTriangle(const CColSphere &sphere,
-	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
-	CColPoint &point, float &mindistsq)
-{
-#ifdef VU_COLLISION
-	// not used in favour of optimized loops
-	VuTriangle vutri;
-	verts[tri.a].Unpack(vutri.v0);
-	verts[tri.b].Unpack(vutri.v1);
-	verts[tri.c].Unpack(vutri.v2);
-	plane.Unpack(vutri.plane);
-
-	SphereToTriangleCollisionCompressed(*(CVuVector*)&sphere, vutri);
-
-	CVuVector pnt, normal;
-	float dist;
-	if(GetVUresult(pnt, normal, dist) && dist*dist < mindistsq){
-		float depth = sphere.radius - dist;
-		if(depth > point.depth){
-			point.point = pnt;
-			point.normal = normal;
-			point.depth = depth;
-			mindistsq = dist*dist;
-			return true;
-		}
-	}
-	return false;
-#else
-	// If sphere and plane don't intersect, no collision
-	float planedist = plane.CalcPoint(sphere.center);
-	float distsq = planedist*planedist;
-	if(Abs(planedist) > sphere.radius || distsq > mindistsq)
-		return false;
-
-	const CVector &va = verts[tri.a].Get();
-	const CVector &vb = verts[tri.b].Get();
-	const CVector &vc = verts[tri.c].Get();
-
-	// calculate two orthogonal basis vectors for the triangle
-	CVector normal;
-	plane.GetNormal(normal);
-	CVector vec2 = vb - va;
-	float len = vec2.Magnitude();
-	vec2 = vec2 * (1.0f/len);
-	CVector vec1 = CrossProduct(vec2, normal);
-
-	// We know A has local coordinate [0,0] and B has [0,len].
-	// Now calculate coordinates on triangle for these two vectors:
-	CVector vac = vc - va;
-	CVector vas = sphere.center - va;
-	CVector2D b(0.0f, len);
-	CVector2D c(DotProduct(vec1, vac), DotProduct(vec2, vac));
-	CVector2D s(DotProduct(vec1, vas), DotProduct(vec2, vas));
-
-	// The three triangle lines partition the space into 6 sectors,
-	// find out in which the center lies.
-	int insideAB = CrossProduct2D(s, b) >= 0.0f;
-	int insideAC = CrossProduct2D(c, s) >= 0.0f;
-	int insideBC = CrossProduct2D(s-b, c-b) >= 0.0f;
-
-	int testcase = insideAB + insideAC + insideBC;
-	float dist = 0.0f;
-	CVector p;
-	switch(testcase){
-	case 1:
-		// closest to a vertex
-		if(insideAB) p = vc;
-		else if(insideAC) p = vb;
-		else if(insideBC) p = va;
-		else assert(0);
-		dist = (sphere.center - p).Magnitude();
-		break;
-	case 2:
-		// closest to an edge
-		// looks like original game as DistToLine manually inlined
-		if(!insideAB) dist = DistToLine(&va, &vb, &sphere.center, p);
-		else if(!insideAC) dist = DistToLine(&va, &vc, &sphere.center, p);
-		else if(!insideBC) dist = DistToLine(&vb, &vc, &sphere.center, p);
-		else assert(0);
-		break;
-	case 3:
-		// center is in triangle
-		dist = Abs(planedist);
-		p = sphere.center - normal*planedist;
-		break;
-	default:
-		assert(0);
-	}
-
-	if(dist >= sphere.radius || dist*dist >= mindistsq)
-		return false;
-
-	point.point = p;
-	point.normal = sphere.center - p;
-	point.normal.Normalise();
-#ifndef VU_COLLISION
-	point.surfaceA = sphere.surface;
-	point.pieceA = sphere.piece;
-	point.surfaceB = tri.surface;
-	point.pieceB = 0;
-#endif
-	point.depth = sphere.radius - dist;
-	mindistsq = dist*dist;
-	return true;
-#endif
 }

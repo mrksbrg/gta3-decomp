@@ -503,6 +503,58 @@ SetStatusOfNewCar(CAutomobile *pVehicle, int carClass)
 	}
 }
 
+// How a new car is placed towards the player
+struct NewCarPlacement
+{
+	CVector2D speedDifference;
+	CVector2D distanceToTarget;
+	bool testForCollision;
+	int carClass;
+};
+
+// Lets a new car into the traffic, or deletes it if it would be in the way
+static void
+SettleNewCar(CAutomobile *pVehicle, const CVector &vecTargetPos, const NewCarPlacement &placement)
+{
+	SetStatusOfNewCar(pVehicle, placement.carClass);
+	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
+	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
+		delete pVehicle;
+		return;
+	}
+	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
+	if (IsNearOtherObjects(pVehicle, placement.testForCollision) || IsMovingAway(placement.speedDifference, placement.distanceToTarget)){
+		delete pVehicle;
+		return;
+	}
+	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
+	AddCarToTraffic(pVehicle, placement.carClass);
+}
+
+// Where a car is wanted, and by whom
+struct CarDemand
+{
+	CZoneInfo *zone;
+	CVector *targetPos;
+	CWanted *wanted;
+};
+
+static bool
+ChooseCarToSpawn(const CarDemand &demand, int &carClass, int &carModel)
+{
+	if (ShouldSpawnPoliceCar(demand.wanted)) {
+		carClass = CCarCtrl::COPS;
+		carModel = CCarCtrl::ChoosePoliceCarModel();
+	}else{
+		carModel = CCarCtrl::ChooseModel(demand.zone, demand.targetPos, &carClass);
+		if (IsCopChasingPlayer(carClass, demand.wanted))
+			/* All cop spawns with wanted level are handled by condition above. */
+			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
+			return false;
+	}
+	return true;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -518,16 +570,8 @@ CCarCtrl::GenerateOneRandomCar()
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
 	int carModel;
-	if (ShouldSpawnPoliceCar(pWanted)) {
-		carClass = COPS;
-		carModel = ChoosePoliceCarModel();
-	}else{
-		carModel = ChooseModel(&zone, &vecTargetPos, &carClass);
-		if (IsCopChasingPlayer(carClass, pWanted))
-			/* All cop spawns with wanted level are handled by condition above. */
-			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
-			return;
-	}
+	if (!ChooseCarToSpawn({ &zone, &vecTargetPos, pWanted }, carClass, carModel))
+		return;
 	CVector spawnPosition;
 	int32 curNodeId, nextNodeId;
 	float positionBetweenNodes;
@@ -580,17 +624,5 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
-	SetStatusOfNewCar(pVehicle, carClass);
-	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
-	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
-		delete pVehicle;
-		return;
-	}
-	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	if (IsNearOtherObjects(pVehicle, area.testForCollision) || IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
-		delete pVehicle;
-		return;
-	}
-	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
-	AddCarToTraffic(pVehicle, carClass);
+	SettleNewCar(pVehicle, vecTargetPos, { speedDifferenceWithTarget, distanceToTarget, area.testForCollision, carClass });
 }
