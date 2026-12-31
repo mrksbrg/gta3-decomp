@@ -297,6 +297,15 @@ struct WayAtObject
 };
 
 static bool
+IsPastRightOfBack(CPed *ped, float angleToFaceObjCenter)
+{
+	if (ped->m_walkAroundType == 1 || ped->m_walkAroundType == 4)
+		return false;
+
+	return ped->m_walkAroundType || CGeneral::LimitRadianAngle(ped->m_fRotationDest - angleToFaceObjCenter) <= 0.0f;
+}
+
+static bool
 HeadPastBackSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 {
 	if (way.goingToEnterCar) {
@@ -304,9 +313,7 @@ HeadPastBackSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 			return true;
 		HeadPastBackToDoor(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.entityOnBottomLeftOfObj, way.entityOnBottomRightOfObj }, localPosToHead);
 	} else {
-		if (ped->m_walkAroundType != 1 && ped->m_walkAroundType != 4
-			&& (ped->m_walkAroundType || CGeneral::LimitRadianAngle(ped->m_fRotationDest - way.angleToFaceObjCenter) <= 0.0f)) {
-
+		if (IsPastRightOfBack(ped, way.angleToFaceObjCenter)) {
 			ped->m_fRotationDest = CGeneral::LimitRadianAngle(way.dirToSet - HALFPI);
 			localPosToHead.x = way.adjustedColMax.x;
 			localPosToHead.z = 0.0f;
