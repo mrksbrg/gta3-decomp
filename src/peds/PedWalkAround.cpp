@@ -215,6 +215,12 @@ IsGoingToBackOfVan(CPed *ped, bool goingToEnterCar, bool itsVan)
 	return goingToEnterCar && itsVan && IsBackDoor(ped->m_vehDoor);
 }
 
+static bool
+IsAtItsRightDoor(CPed *ped, bool goingToEnterCar, bool itsVan)
+{
+	return goingToEnterCar && (ped->m_vehDoor == CAR_DOOR_RF || (ped->m_vehDoor == CAR_DOOR_RR && !itsVan));
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -538,10 +544,8 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		if (PI - objTopRightHeading >= Abs(angleDiffBtwObjCenterAndForward)) {
 			if (angleDiffBtwObjCenterAndForward <= 0.0f) {
 				if (!IsGoingToBackOfVan(this, goingToEnterCar, goingToEnterCarAndItsVan)) {
-					if (goingToEnterCar) {
-						if (m_vehDoor == CAR_DOOR_RF || (m_vehDoor == CAR_DOOR_RR && !goingToEnterCarAndItsVan))
-							return;
-					}
+					if (IsAtItsRightDoor(this, goingToEnterCar, goingToEnterCarAndItsVan))
+						return;
 					if (IsWayAround(this, angleToFaceObjCenter, 4, 3)) {
 						m_fRotationDest = CGeneral::LimitRadianAngle(PI + dirToSet);
 						localPosToHead.x = adjustedColMax.x;
