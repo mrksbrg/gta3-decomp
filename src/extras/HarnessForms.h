@@ -175,7 +175,7 @@ struct RangeSearch
 #define FIVE_KINDS a.kinds.buildings, a.kinds.vehicles, a.kinds.peds, a.kinds.objects, a.kinds.dummies
 #define FOUND a.found.num, a.found.max, a.found.list
 #define RANGE_FORMS(name, function) BOTH_FORMS(name, C::function(a.centre, a.radius, a.ignoreZ, FOUND, FIVE_KINDS), \
-	C::function(a.centre, a.radius, a.ignoreZ, { FOUND }, { FIVE_KINDS }))
+	C::function(a.centre, { a.radius, a.ignoreZ, FOUND }, { FIVE_KINDS }))
 RANGE_FORMS(FindInRange, FindObjectsInRange)
 RANGE_FORMS(FindColliding, FindObjectsKindaColliding)
 
