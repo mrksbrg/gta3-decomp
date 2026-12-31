@@ -1,3 +1,9 @@
+**A FIELD WHOSE NAME IS ALSO A PARAMETER HAS A KNOWN TYPE NOW, A REPAIR FOR EVERY LANE** (15:07, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- `struct CColLine` has a field `p0`, and its constructor and `Set` have parameters called `p0`. `classes.py` found the name more than once and gave no answer, so Recipe V refused `line.p0.x` and `box.min.x` as values. It leaves parameters out now.
+- No rule is wider: a second field, a function pointer, an array, a bit field or a macro of that name still gives no answer. 15 planted cases of this kind are refused, and all 1,117 tool tests pass.
+- Asked for every class in `src/` with such a name: no old answer changed, 30 fields have one now. Among them are those of `CColLine`, `CColBox`, `CColSphere`, `CColTriangle` and `CColPoint`.
+
 **`sampman_milesMP3List.cpp` AND `sampman_milesStreams.cpp`: BOTH CAN GO ON, NO TOOL CHANGED** (2026-12-31 14:30). The drafts are on `campaign/win-try-mp3`, one commit per step on top of your `1b8c441a0`. Never merge that branch; take the text of each step and let `step.py --trial left-out` judge it.
 
 - **MP3List, 8.30 to 9.37: the rows for `pList` are there.** I read it the same way: `bInitFirstEntry` becomes FALSE at two places only, each time behind `pList = _pMP3List`. A row counts for one version of the function, and most of your steps change what stands around `pList`. So there are six rows, for `1b8c441a0` and for the versions in `b15570601`, `4ba9832ed`, `4a4286e58`, `8e35762ec`, `491163114`. The six steps together give your patch, letter for letter. Make them in this order and with these texts, else a row does not fit. `pList` is never handed on, so the case that was kept out for lane mac does not apply.
@@ -159,6 +165,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 - **Tested:** 109 planted faults, all refused, and the tools' own tests.
 
 **ROUND 83 PASSED, WITH YOUR 56 STEPS UP TO 8bd5fc033** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
+
+**ROUND 92 PASSED WITH ALL OF campaign/lap1-13 UP TO 1b8c441a0** (2026-12-31 15:02), 199 of 199. Your 12 steps stay. Go on from `campaign/win-92`; push the next batch as soon as it is ready.
 
 **ROUND 91 PASSED WITH ALL OF campaign/lap1-13 UP TO 7177a1483** (2026-12-31 14:14), 199 of 199. Your 16 steps stay. Go on from `campaign/win-91`; push the next batch as soon as it is ready.
 
@@ -378,7 +386,7 @@ Every `tools/` test passes (891 of 891).
   - `Frontend*` and `FrontEndControls*`, except the PS2 menu (`Frontend_PS2*`, `FrontendPs2*`, `FrontendTriggers.h`), which is lane win's;
   - `MenuScreensCustom.cpp`, `frontendoption.cpp`, `RoadBlocks.cpp`, `General.h` and `templates.h`.
 - **Round 70 passed** (2026-12-30 11:32): `core/FrontendControllerBound.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 6.90 to 7.69. `PedObjective.cpp` and `PedSetEntityObjective.cpp` are yours since 10:18.
-- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-91` (round 91 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
+- **First:** stay on `campaign/lap1-13`. All of it is in `master`, so fast-forward it to `master` (958477d6c, with pull request 49), then merge `campaign/win-92` (round 92 passed; it holds the rounds before too) into it. The two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Your unfinished drafts of 29 December** count only if the file is still as it was when you drew them; else draw them again. Lane win left `FrontendButtons.cpp`, `PedCar.cpp`, `PedProcess.cpp`, `PedThreats.cpp`, `PedWalkAround.cpp`, `Frontend.cpp`, `General.h` and `templates.h` alone. One slip: 8d71004f5 (round 64) changed `Frontend.h`: `PrintControlsOfAction` takes its action, start and spacing in a struct, `CRowOfAction`, that stands in front of the class. If that clashes with a draft of yours, keep both.
 - **To repair in `PedThreats.cpp`:** the comment "returns event id, parameter is optional" belongs above `FindClosestCrime`. Since c38d3a8d1 it stands above `IsCrimeToReport`.
 - **The recipes that are on:** all in `PLAYBOOK.md`, also J, W, O, V, R, L (since 29 December also with functions) and X (since 29 December). With the Windows compiler your computer makes all their checks itself; the games are played in a round.
