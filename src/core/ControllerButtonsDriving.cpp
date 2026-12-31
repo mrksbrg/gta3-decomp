@@ -52,12 +52,18 @@ PressCarButtons(CControllerConfigManager *self, int32 button, CControllerState &
 #endif
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsDodoStickPushed(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.LeftStickY == -128 || self->m_aSimCheckers[SIM_Y1][type]; // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+}
+
 static void
 TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &state, eControllerType type)
 {
 	if (isDodo == true)
 	{
-		if (state.LeftStickY == -128 || self->m_aSimCheckers[SIM_Y1][type]) // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+		if (IsDodoStickPushed(self, state, type))
 		{
 			state.LeftStickY = 0;
 			self->m_aSimCheckers[SIM_Y2][type] = true;
