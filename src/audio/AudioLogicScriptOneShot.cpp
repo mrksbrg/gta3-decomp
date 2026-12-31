@@ -13,10 +13,37 @@
 #include "AudioLogicScriptObjectShared.h"
 #include "AudioLogicScriptOneShotSamples.h"
 
+static bool
+LacksShellSampleForGround(cAudioManager *audio, CPlayerPed *playerPed)
+{
+	if (playerPed) {
+		switch (playerPed->m_nSurfaceTouched) {
+		case SURFACE_GRASS:
+		case SURFACE_GRAVEL:
+		case SURFACE_MUD_DRY:
+		case SURFACE_TRANSPARENT_CLOTH:
+		case SURFACE_PED:
+		case SURFACE_SAND:
+		case SURFACE_RUBBER:
+		case SURFACE_HEDGE:
+			SetShellOnSoftGroundSample(audio);
+			break;
+		case SURFACE_WATER:
+			return true;
+		default:
+			SetShellOnHardGroundSample(audio);
+			break;
+		}
+	} else {
+		SetShellOnHardGroundSample(audio);
+	}
+
+	return false;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
-	CPlayerPed *playerPed;
 	uint8 Vol;
 
 	static uint8 iSound = 0;
@@ -55,30 +82,13 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		Vol = m_anRandomTable[2] % 30 + SCRIPT_OBJECT_TIRE_COLLISION_VOLUME;
 		break;
 	case SCRIPT_SOUND_GUNSHELL_DROP:
-		playerPed = FindPlayerPed();
-		if (playerPed) {
-			switch (playerPed->m_nSurfaceTouched) {
-			case SURFACE_GRASS:
-			case SURFACE_GRAVEL:
-			case SURFACE_MUD_DRY:
-			case SURFACE_TRANSPARENT_CLOTH:
-			case SURFACE_PED:
-			case SURFACE_SAND:
-			case SURFACE_RUBBER:
-			case SURFACE_HEDGE:
-				SetShellOnSoftGroundSample(this);
-				break;
-			case SURFACE_WATER:
-				return;
-			default:
-				SetShellOnHardGroundSample(this);
-				break;
-			}
-		} else {
-			SetShellOnHardGroundSample(this);
-		}
+	{
+		CPlayerPed *playerPed = FindPlayerPed();
+		if (LacksShellSampleForGround(this, playerPed))
+			return;
 		Vol = SetShellRangeAndChooseVolume(this);
 		break;
+	}
 	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
 		SetShellOnSoftGroundSample(this);
 		Vol = SetShellRangeAndChooseVolume(this);
