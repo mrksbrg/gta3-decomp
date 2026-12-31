@@ -80,40 +80,56 @@ AlignTextOfCustomScreen(CCustomScreenLayout *custom)
 }
 #endif
 
+typedef void (CMenuManager::*SetFontFunction)(void);
+
+// Pages with big text or with the text of the settings, and where their rows stand
+struct tLayoutOfPage
+{
+	int32 screen;
+	int columnWidth;
+	int headerHeight;
+	int lineHeight;
+	SetFontFunction setFont;
+};
+
+static const tLayoutOfPage aLayoutsOfPages[] = {
+	{ MENUPAGE_STATS, 320, 240, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_BRIEFS, 320, 240, 24, &CMenuManager::SetFontOfBigText },
+#ifdef FIX_BUGS
+	{ MENUPAGE_CONTROLLER_SETTINGS, 50, -50, 20, &CMenuManager::SetFontOfSettings },
+#endif
+	{ MENUPAGE_SOUND_SETTINGS, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_DISPLAY_SETTINGS, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_MULTIPLAYER_CREATE, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_SKIN_SELECT_OLD, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_CONTROLLER_PC_OLD1, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_CONTROLLER_PC_OLD2, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_CONTROLLER_PC_OLD3, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_CONTROLLER_PC_OLD4, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_CONTROLLER_DEBUG, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_MOUSE_CONTROLS, 50, 0, 20, &CMenuManager::SetFontOfSettings },
+	{ MENUPAGE_NEW_GAME_RELOAD, 320, 60, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_LOAD_SLOT_CONFIRM, 320, 60, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_DELETE_SLOT_CONFIRM, 320, 60, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_SAVE_OVERWRITE_CONFIRM, 320, 60, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_EXIT, 320, 60, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_START_MENU, 320, 140, 24, &CMenuManager::SetFontOfBigText },
+	{ MENUPAGE_PAUSE_MENU, 320, 117, 24, &CMenuManager::SetFontOfBigText },
+};
+
 void
 CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight)
 {
+	for (const tLayoutOfPage &page : aLayoutsOfPages)
+		if (page.screen == m_nCurrScreen) {
+			columnWidth = page.columnWidth;
+			headerHeight = page.headerHeight;
+			lineHeight = page.lineHeight;
+			(this->*page.setFont)();
+			return;
+		}
+
 	switch (m_nCurrScreen) {
-		case MENUPAGE_STATS:
-		case MENUPAGE_BRIEFS:
-			columnWidth = 320;
-			headerHeight = 240;
-			lineHeight = 24;
-			SetFontOfBigText();
-			break;
-#ifdef FIX_BUGS
-		case MENUPAGE_CONTROLLER_SETTINGS:
-			columnWidth = 50;
-			headerHeight = -50;
-			lineHeight = 20;
-			SetFontOfSettings();
-			break;
-#endif
-		case MENUPAGE_SOUND_SETTINGS:
-		case MENUPAGE_DISPLAY_SETTINGS:
-		case MENUPAGE_MULTIPLAYER_CREATE:
-		case MENUPAGE_SKIN_SELECT_OLD:
-		case MENUPAGE_CONTROLLER_PC_OLD1:
-		case MENUPAGE_CONTROLLER_PC_OLD2:
-		case MENUPAGE_CONTROLLER_PC_OLD3:
-		case MENUPAGE_CONTROLLER_PC_OLD4:
-		case MENUPAGE_CONTROLLER_DEBUG:
-	    case MENUPAGE_MOUSE_CONTROLS:
-			columnWidth = 50;
-			headerHeight = 0;
-			lineHeight = 20;
-			SetFontOfSettings();
-			break;
 		case MENUPAGE_CHOOSE_LOAD_SLOT:
 		case MENUPAGE_CHOOSE_DELETE_SLOT:
 		case MENUPAGE_CHOOSE_SAVE_SLOT:
@@ -123,28 +139,6 @@ CMenuManager::SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeig
 			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 			CFont::SetScale(MENU_X(MENU_TEXT_SIZE_X = SMALLTEXT_X_SCALE), MENU_Y(MENU_TEXT_SIZE_Y = SMALLTEXT_Y_SCALE));
 			CFont::SetRightJustifyOff();
-			break;
-		case MENUPAGE_NEW_GAME_RELOAD:
-		case MENUPAGE_LOAD_SLOT_CONFIRM:
-		case MENUPAGE_DELETE_SLOT_CONFIRM:
-		case MENUPAGE_SAVE_OVERWRITE_CONFIRM:
-		case MENUPAGE_EXIT:
-			columnWidth = 320;
-			headerHeight = 60;
-			lineHeight = 24;
-			SetFontOfBigText();
-			break;
-		case MENUPAGE_START_MENU:
-			columnWidth = 320;
-			headerHeight = 140;
-			lineHeight = 24;
-			SetFontOfBigText();
-			break;
-		case MENUPAGE_PAUSE_MENU:
-			columnWidth = 320;
-			headerHeight = 117;
-			lineHeight = 24;
-			SetFontOfBigText();
 			break;
 #ifdef PS2_SAVE_DIALOG
 		case MENUPAGE_SAVE:
