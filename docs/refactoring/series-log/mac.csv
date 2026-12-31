@@ -642,4 +642,4 @@ mac-640,src/core/WorldFindColliding.cpp,smell Excess Number of Function Argument
 mac-641,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-31 12:39,ce98264d2d,9.28,0,2026-12-31 12:39,ec6b9be343,9.28,undone
 mac-642,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 12:51,3a5b212d7b,9.52,1,2026-12-31 12:52,1af6daf46d,9.68,kept
 mac-643,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-31 12:52,a8d1110cfb,9.24,0,2026-12-31 12:53,196709c8be,9.24,undone
-mac-644,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 12:54,e53f7444a8,9.68,,,,,open
+mac-644,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 12:54,e53f7444a8,9.68,1,2026-12-31 12:54,22c5d40294,10.0,kept
