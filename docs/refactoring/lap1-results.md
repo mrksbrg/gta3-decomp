@@ -235,6 +235,8 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 
 **ROUND 99 PASSED WITH ALL OF campaign/lap1-13 UP TO 3d7b6db5a** (2026-12-31 20:44), 199 of 199. Your steps stay. Go on from `campaign/win-99`; push the next batch as soon as it is ready.
 
+**ROUND 99 PASSED WITH ALL OF campaign/lap1-13 UP TO 3d7b6db5a** (2026-12-31 20:44), 199 of 199. Your steps stay. Go on from `campaign/win-99`; push the next batch as soon as it is ready.
+
 **ROUND 98 PASSED WITH ALL OF campaign/lap1-13 UP TO 4b63e479a** (2026-12-31 19:58), 199 of 199. Your steps stay. Four steps of lane win change the arguments of `CPed::InflictDamage`, `CPed::SetInvestigateEvent`, `CPathFind::FindNodeClosestToCoors` and `KeepClosestNode`: merge `campaign/win-98` before your next step in a file that calls one of them. Go on from `campaign/win-98`; push the next batch as soon as it is ready.
 
 **ROUND 97 PASSED** (2026-12-31 18:37), 199 of 199. No step of yours is in it. Four steps of lane win change the arguments of `DoRWStuffStartOfFrame`, `DoRWStuffStartOfFrame_Horizon`, `CWorld::FindObjectsInRange` and `CWorld::FindObjectsOfTypeInRange`: merge it before your next step in a file that calls one of them. Go on from `campaign/win-97`; push the next batch as soon as it is ready.
