@@ -98,14 +98,16 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if recipe in own.RECIPES:  # a check of its own, which needs no run
         problems, why = own.proof(recipe, files, base, tip)
         return problems, "" if problems else why + said, []
+    followed = ()
     if recipe in own.ALSO:  # asked in addition to all below
         problems, why = own.proof(recipe, files, base, tip)
         if problems:
             return problems, "", []
         said += "; " + why
+        followed = own.with_ifs(files, base, tip)
     if recipe == "S":  # splits.py has compared every line
         return [], "a split with other machine code", []
-    problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False, away=bool(empty))
+    problems, gone, new = replayed.check(files, base, tip, executed=False, put_back=False, away=bool(empty), followed=followed)
     jumps = []
     for f in files:
         jump = replayed.fewer_gotos(replayed.show(base, f) or "", replayed.clean(splits.text_of(f, tip)))
@@ -143,8 +145,8 @@ def judge(files, base="HEAD", tip=None, recipe="E", later=False):
     if trial.allows(trial.RETURN, tip):
         odd = trial.returns_problem(files, base, tip)  # logic.py in every #if branch; nobody's reading replaces it
         return ([odd] if odd else []), "" if odd else why, []
-    followed = recipe in own.ALSO and everybranch.FIELDS_SUFFICE  # in every branch, so an #if asks for nothing more
-    words = samewords.check(files, base, tip) if unclear or not followed and samewords.has_settings(files, base, tip) else []
+    all_followed = recipe in own.ALSO and everybranch.FIELDS_SUFFICE  # in every branch, so an #if asks for nothing more
+    words = samewords.check(files, base, tip) if unclear or not all_followed and samewords.has_settings(files, base, tip) else []
     if unclear and words:  # a swapped constant is easily read over, and no game shows it
         return ["not the same words: " + w for w in words], "", []
     return [], why, unclear + ["not the same words: " + w for w in words]  # logic.py reads only what this build compiles
