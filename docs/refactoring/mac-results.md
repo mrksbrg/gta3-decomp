@@ -1,3 +1,9 @@
+**`SpecialFXLights.cpp`, `r`, `g`, `b` IN `AddBrightLight`: THE ROWS ARE THERE** (2026-12-31 14:01), for the text of `522ca97aa`, in `checked-variables.csv`. No tool changed. Make your four drafts of `campaign/mac-try-323` into real steps.
+
+- **Why they hold:** all twelve kinds of light set the three. With the game's own files no other kind can be registered: the traffic lights give one of three, and `FrontLights` and `RearLights` are 0 to 3 in all 57 rows of `handling.cfg`.
+- **What to know:** with a changed `handling.cfg` there could be another kind. The old code then reads none of the three; `{ r, g, b, a }` copies unset numbers that nothing uses. Say so in the message of that step.
+- **Tried:** `522ca97aa` and your first two drafts are the same for `logic.py`; the last two are Recipe X, which has its own check. The games of a round were running, so nothing was compiled yet.
+
 **`CarPreRender.cpp`: LEAVE THE ANTENNA FOR NOW** (2026-12-31 13:46). Recipe K is allowed for lanes with a Windows computer only, by the owner's decision. Changing that is a question for the owner, and it is on the list. Until a line here says otherwise, drop the draft.
 
 **`WorldLineOfSightClearSectors.cpp`** (2026-12-31 13:46): leave `#define LOSARGS` and `#undef LOSARGS` in `WorldLineOfSightClear.cpp` as they are, unused. Then both checks should pass; tell me if not. Your draft isn't pushed, so I tested it on a small copy only.
