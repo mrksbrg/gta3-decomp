@@ -128,7 +128,7 @@ static void
 CheckSpawnPlaceIsFree(const CVector& spawnPos, bool& created)
 {
 	int16 colliding[2];
-	CWorld::FindObjectsKindaColliding(spawnPos, 10.0f, true, colliding, 2, nil, false, true, true, false, false);
+	CWorld::FindObjectsKindaColliding(spawnPos, { 10.0f, true, colliding, 2, nil }, { false, true, true, false, false });
 	if (colliding[0] == 0)
 		created = true;
 }

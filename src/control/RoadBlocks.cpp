@@ -198,7 +198,7 @@ static int16
 CountCollidingObjects(CMatrix &vehicleMatrix, float fModelRadius)
 {
 	int16 colliding = 0;
-	CWorld::FindObjectsKindaColliding(vehicleMatrix.GetPosition(), fModelRadius, 0, &colliding, 2, nil, false, true, true, false, false);
+	CWorld::FindObjectsKindaColliding(vehicleMatrix.GetPosition(), { fModelRadius, 0, &colliding, 2, nil }, { false, true, true, false, false });
 	return colliding;
 }
 

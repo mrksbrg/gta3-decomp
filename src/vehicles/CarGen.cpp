@@ -102,7 +102,7 @@ void CCarGenerator::Setup(const CCarGeneratorPlace &place, const CCarGeneratorSe
 bool CCarGenerator::CheckForBlockage()
 {
 	int16 entities;
-	CWorld::FindObjectsKindaColliding(CVector(m_vecPos), m_fSize, 1, &entities, 2, nil, false, true, true, false, false);
+	CWorld::FindObjectsKindaColliding(CVector(m_vecPos), { m_fSize, 1, &entities, 2, nil }, { false, true, true, false, false });
 	return entities > 0;
 }
 
