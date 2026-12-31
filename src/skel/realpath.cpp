@@ -16,6 +16,18 @@ BackUpToPreviousFolder(const char *rpath, char *&dest)
          ;
 }
 
+static void
+FindNextComponent(const char *&start, const char *&end)
+{
+   /* Skip sequence of multiple path-separators.  */
+   while (*start == '/')
+      ++start;
+
+   /* Find end of path component.  */
+   for (end = start; *end && *end != '/'; ++end)
+      /* Nothing.  */;
+}
+
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -69,13 +81,7 @@ char *realpath(const char *name, char *resolved)
 
    for (start = end = name; *start; start = end)
    {
-      /* Skip sequence of multiple path-separators.  */
-      while (*start == '/')
-         ++start;
-
-      /* Find end of path component.  */
-      for (end = start; *end && *end != '/'; ++end)
-         /* Nothing.  */;
+      FindNextComponent(start, end);
 
       if (end - start == 0)
          break;
