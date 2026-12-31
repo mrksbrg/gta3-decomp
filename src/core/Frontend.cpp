@@ -1168,12 +1168,41 @@ FindStateOfSwitch(CMenuManager *menuManager, const RowsOfPage &page, wchar *&rig
 }
 
 static void
-DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
+FindNameOfWideScreen(CMenuManager *menuManager, wchar *unicodeTemp, wchar *&rightText)
 {
-	wchar unicodeTemp[64];
 #ifdef ASPECT_RATIO_SCALE
 	char asciiTemp[32];
 #endif
+#ifndef ASPECT_RATIO_SCALE
+	rightText = TheText.Get(menuManager->m_PrefsUseWideScreen ? "FEM_ON" : "FEM_OFF");
+#else
+	switch (menuManager->m_PrefsUseWideScreen) {
+	case AR_AUTO:
+		rightText = TheText.Get("FEM_AUT");
+		break;
+	case AR_4_3:
+		ShowAspectRatio("4:3", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_5_4:
+		ShowAspectRatio("5:4", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_16_10:
+		ShowAspectRatio("16:10", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_16_9:
+		ShowAspectRatio("16:9", asciiTemp, unicodeTemp, rightText);
+		break;
+	case AR_21_9:
+		ShowAspectRatio("21:9", asciiTemp, unicodeTemp, rightText);
+		break;
+	}
+#endif
+}
+
+static void
+DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bool &foundTheHoveringItem)
+{
+	wchar unicodeTemp[64];
 #ifdef CUSTOM_FRONTEND_OPTIONS
 	bool isOptionDisabled = false;
 #endif
@@ -1187,30 +1216,7 @@ DrawRow(CMenuManager *menuManager, const RowsOfPage &page, float &nextYToUse, bo
 
 	switch (aScreens[menuManager->m_nCurrScreen].m_aEntries[page.i].m_Action) {
 	case MENUACTION_WIDESCREEN:
-#ifndef ASPECT_RATIO_SCALE
-		rightText = TheText.Get(menuManager->m_PrefsUseWideScreen ? "FEM_ON" : "FEM_OFF");
-#else
-		switch (menuManager->m_PrefsUseWideScreen) {
-		case AR_AUTO:
-			rightText = TheText.Get("FEM_AUT");
-			break;
-		case AR_4_3:
-			ShowAspectRatio("4:3", asciiTemp, unicodeTemp, rightText);
-			break;
-		case AR_5_4:
-			ShowAspectRatio("5:4", asciiTemp, unicodeTemp, rightText);
-			break;
-		case AR_16_10:
-			ShowAspectRatio("16:10", asciiTemp, unicodeTemp, rightText);
-			break;
-		case AR_16_9:
-			ShowAspectRatio("16:9", asciiTemp, unicodeTemp, rightText);
-			break;
-		case AR_21_9:
-			ShowAspectRatio("21:9", asciiTemp, unicodeTemp, rightText);
-			break;
-		}
-#endif
+		FindNameOfWideScreen(menuManager, unicodeTemp, rightText);
 		break;
 	case MENUACTION_SCREENRES:
 		AsciiToUnicode(_psGetVideoModeList()[menuManager->m_nDisplayVideoMode], unicodeTemp);
