@@ -379,7 +379,7 @@ ExplodeAirtrain(CPlane *plane)
 		static int nFrameGen;
 		CRGBA colors[8];
 
-		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
+		CExplosion::AddExplosion({ nil, FindPlayerPed() }, EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
 
 		colors[0] = CRGBA(0, 0, 0, 255);
 		colors[1] = CRGBA(224, 230, 238, 255);
@@ -406,7 +406,7 @@ ExplodeAirtrain(CPlane *plane)
 	}
 	if(IsExplosionFrame(frm, 80)){
 		FindAirtrainBlast(plane, frm, pos);
-		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
+		CExplosion::AddExplosion({ nil, FindPlayerPed() }, EXPLOSION_HELI, pos, 0);
 	}
 	if(frm == 60)
 		plane->bRenderScorched = true;
@@ -426,7 +426,7 @@ ThrowCesnaDebris(CPlane *plane)
 	static int nFrameGen;
 	CRGBA colors[8];
 
-	CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
+	CExplosion::AddExplosion({ nil, FindPlayerPed() }, EXPLOSION_HELI, plane->GetMatrix() * CVector(0.0f, 0.0f, 0.0f), 0);
 
 	colors[0] = CRGBA(0, 0, 0, 255);
 	colors[1] = CRGBA(224, 230, 238, 255);
@@ -473,7 +473,7 @@ ExplodeCesna(CPlane *plane)
 			pos.y = (40 - frm)*0.3f;
 			pos = plane->GetMatrix() * pos;
 		}
-		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
+		CExplosion::AddExplosion({ nil, FindPlayerPed() }, EXPLOSION_HELI, pos, 0);
 	}
 	if(frm == 30)
 		plane->bRenderScorched = true;
