@@ -248,6 +248,12 @@ EndsWithReload(CWeapon *weapon, CEntity *shooter, const bool &fired)
 	return false;
 }
 
+static bool
+IsFistOrBat(eWeaponType type)
+{
+	return type == WEAPONTYPE_UNARMED || type == WEAPONTYPE_BASEBALLBAT;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -367,7 +373,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		StartMelee(this, shooter, source);
 	}
 
-	if ( m_eWeaponType == WEAPONTYPE_UNARMED || m_eWeaponType == WEAPONTYPE_BASEBALLBAT )
+	if ( IsFistOrBat(m_eWeaponType) )
 		return true;
 	else
 		return fired;
