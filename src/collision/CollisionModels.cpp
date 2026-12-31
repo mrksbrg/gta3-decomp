@@ -107,6 +107,83 @@ UnpackTriangle(CColModel &modelB, int i, VuTriangle &vutri)
 	modelB.trianglePlanes[i].Unpack(vutri.plane);
 	return tri;
 }
+
+struct TrianglesNearSphere
+{
+	CColSphere *sphA;
+	CVuVector *vusphA;
+	int32 *aTriangleIndicesB;
+	int numTrianglesB;
+	CColPoint *spherepoints;
+	int numCollisions;
+};
+
+static void
+CollideSphereWithVuTriangles(CColModel &modelB, const TrianglesNearSphere &triangles, bool &hasCollided)
+{
+	int j, k;
+
+	if(triangles.numTrianglesB){
+		CVuVector point, normal;
+		float depth;
+		bool registeredCol;
+		CColTriangle *lasttri;
+
+		VuTriangle vutri;
+		// process the first triangle
+		k = triangles.aTriangleIndicesB[0];
+		CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
+
+		SphereToTriangleCollisionCompressed(*triangles.vusphA, vutri);
+		lasttri = tri;
+
+		for(j = 1; j < triangles.numTrianglesB; j++){
+			k = triangles.aTriangleIndicesB[j];
+			// set up the next triangle while VU0 is running
+			tri = UnpackTriangle(modelB, k, vutri);
+
+			// check previous result
+			// TODO: this looks inlined but triangles.spherepoints[triangles.numCollisions] does not...
+			if(GetVUresult(point, normal, depth)){
+				depth = triangles.sphA->radius - depth;
+				if(depth > triangles.spherepoints[triangles.numCollisions].depth){
+					triangles.spherepoints[triangles.numCollisions].point = point;
+					triangles.spherepoints[triangles.numCollisions].normal = normal;
+					triangles.spherepoints[triangles.numCollisions].Set(depth,
+						triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
+					registeredCol = true;
+				}else
+					registeredCol = false;
+			}else
+				registeredCol = false;
+
+			if(registeredCol)
+				hasCollided = true;
+
+			// kick off this one
+			SphereToTriangleCollisionCompressed(*triangles.vusphA, vutri);
+			lasttri = tri;
+		}
+
+		// check last result
+		// TODO: this looks inlined but triangles.spherepoints[triangles.numCollisions] does not...
+		if(GetVUresult(point, normal, depth)){
+			depth = triangles.sphA->radius - depth;
+			if(depth > triangles.spherepoints[triangles.numCollisions].depth){
+				triangles.spherepoints[triangles.numCollisions].point = point;
+				triangles.spherepoints[triangles.numCollisions].normal = normal;
+				triangles.spherepoints[triangles.numCollisions].Set(depth,
+					triangles.sphA->surface, triangles.sphA->piece, lasttri->surface, 0);
+				registeredCol = true;
+			}else
+				registeredCol = false;
+		}else
+			registeredCol = false;
+
+		if(registeredCol)
+			hasCollided = true;
+	}
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -239,66 +316,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 					modelB.boxes[aBoxIndicesB[j]].surface, modelB.boxes[aBoxIndicesB[j]].piece);
 				hasCollided = true;
 			}
-		if(numTrianglesB){
-			CVuVector point, normal;
-			float depth;
-			bool registeredCol;
-			CColTriangle *lasttri;
-
-			VuTriangle vutri;
-			// process the first triangle
-			k = aTriangleIndicesB[0];
-			CColTriangle *tri = UnpackTriangle(modelB, k, vutri);
-
-			SphereToTriangleCollisionCompressed(*vusphA, vutri);
-			lasttri = tri;
-
-			for(j = 1; j < numTrianglesB; j++){
-				k = aTriangleIndicesB[j];
-				// set up the next triangle while VU0 is running
-				tri = UnpackTriangle(modelB, k, vutri);
-
-				// check previous result
-				// TODO: this looks inlined but spherepoints[numCollisions] does not...
-				if(GetVUresult(point, normal, depth)){
-					depth = sphA->radius - depth;
-					if(depth > spherepoints[numCollisions].depth){
-						spherepoints[numCollisions].point = point;
-						spherepoints[numCollisions].normal = normal;
-						spherepoints[numCollisions].Set(depth,
-							sphA->surface, sphA->piece, lasttri->surface, 0);
-						registeredCol = true;
-					}else
-						registeredCol = false;
-				}else
-					registeredCol = false;
-
-				if(registeredCol)
-					hasCollided = true;
-
-				// kick off this one
-				SphereToTriangleCollisionCompressed(*vusphA, vutri);
-				lasttri = tri;
-			}
-
-			// check last result
-			// TODO: this looks inlined but spherepoints[numCollisions] does not...
-			if(GetVUresult(point, normal, depth)){
-				depth = sphA->radius - depth;
-				if(depth > spherepoints[numCollisions].depth){
-					spherepoints[numCollisions].point = point;
-					spherepoints[numCollisions].normal = normal;
-					spherepoints[numCollisions].Set(depth,
-						sphA->surface, sphA->piece, lasttri->surface, 0);
-					registeredCol = true;
-				}else
-					registeredCol = false;
-			}else
-				registeredCol = false;
-
-			if(registeredCol)
-				hasCollided = true;
-		}
+		CollideSphereWithVuTriangles(modelB, { sphA, vusphA, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions }, hasCollided);
 
 		if(hasCollided){
 			numCollisions++;
