@@ -130,18 +130,35 @@ def compare(cc, old, new, rel, texts):
         return str(e)
 
 
+def under_zero(text, line):
+    """Does this #if, or one around it, hold for no build at all: `#if 0`?"""
+    rows = cppscan.blank(text, True).split("\n")
+    stack = []
+    for l in rows[:line]:
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b\s*(.*?)\s*$", l)
+        if m and m.group(1) == "endif":
+            stack = stack[:-1]
+        elif m and m.group(1) in ("else", "elif"):
+            stack = stack[:-1] + [False]
+        elif m:
+            stack.append(m.group(1) == "if" and m.group(2) == "0")
+    return any(stack)
+
+
 def needs_the_rule(files, texts_of=None):
-    """A file of src/skel/glfw to which the working tree brings a function under an #if, or "". No build on Windows has RW_GL3, so the round there
-    can compile no setting of such a file, and takes the step only with the rule about left-out code: step.py --trial left-out."""
+    """A file of src/skel/glfw to which the working tree brings a function under an #if, or any file that gets one under `#if 0`, or "". No build on
+    Windows has RW_GL3, and none anywhere has the second, so the round can compile no setting of it, and takes the step only with the rule about
+    left-out code: step.py --trial left-out."""
     import guard
     for f in files:
-        if f.startswith("src/skel/glfw/") and f.endswith(".cpp"):
+        if f.endswith(".cpp"):
             texts = [(t or "").replace("\r\n", "\n") for t in (texts_of or guard.before_after)(f)]
             try:
-                if all(texts) and found(*texts):
+                if all(texts) and any(f.startswith("src/skel/glfw/") or under_zero(texts[1], line) for line, _, _ in found(*texts)):
                     return f
             except Refused:
-                return f  # in_files() says why
+                if f.startswith("src/skel/glfw/"):
+                    return f  # in_files() says why
     return ""
 
 

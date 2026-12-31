@@ -75,7 +75,7 @@ def alternatives(lines, endif):
 
 def functions(text):
     """The function definitions in a file, by re3's layout: the closing brace of a
-    function is in column 0. Lines are 1-based, start is the line of the header.
+    function is in column 0, or it stands behind that of its last block (a line with a tab and `}}`). Lines are 1-based, start is the line of the header.
     Functions with a body of several lines inside a class or a namespace count as well, as CGeneral::LimitAngle: there the
     closing brace is one tab further in for each of them. Their text is that of the file, tabs included."""
     lines, raw = blank(text).split("\n"), text.split("\n")
@@ -111,7 +111,7 @@ def functions_in(lines, raw):
                 first -= 1
         header = " ".join(l.strip() for l in lines[first:i + 1] if not l.startswith("#"))
         end = i
-        while end < len(lines) - 1 and not (end > i and lines[end].startswith("}")):
+        while end < len(lines) - 1 and not (end > i and (lines[end].startswith("}") or lines[end].rstrip() == "\t}}")):
             end += 1
         m = re.search(r"((?:\w+\s*::\s*)*(?:~?\w+|operator\s*[^\s\w(]+|operator\s*\(\s*\)))\s*\(", header)
         if lines[first].startswith("#") and re.match(r"(class|struct)\b", header):
