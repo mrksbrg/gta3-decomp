@@ -233,7 +233,6 @@ PlayMP3FromStart(char *filename, tMP3Entry *mp3, uint8 nStream)
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
-	uint32 i = 0;
 	uint32 position = nPos;
 	char filename[MAX_PATH];
 	
@@ -243,6 +242,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	CloseStream(nStream);
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
+		uint32 i = 0;
 		do
 		{
 			// Just switched to MP3 player
