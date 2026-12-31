@@ -392,6 +392,37 @@ ReadPathOfLink(IShellLink *psl, IPersistFile *ppf, char const *path, char *out)
 }
 #endif
 
+#ifndef _WIN32
+static bool8
+ReadTargetOfLink(char const *path, char *out)
+{
+	struct stat sb;
+
+	if (lstat(path, &sb) == -1) {
+		perror("lstat: ");
+		return FALSE;
+	}
+
+	if (S_ISLNK(sb.st_mode)) {
+		char* linkname = (char*)alloca(sb.st_size + 1);
+		if (linkname == NULL) {
+			fprintf(stderr, "insufficient memory\n");
+			return FALSE;
+		}
+
+		if (readlink(path, linkname, sb.st_size + 1) < 0) {
+			perror("readlink: ");
+			return FALSE;
+		}
+		linkname[sb.st_size] = '\0';
+		strcpy(out, linkname);
+		return TRUE;
+	} else {
+		return FALSE;
+	}
+}
+#endif
+
 static bool8
 _ResolveLink(char const *path, char *out)
 {
@@ -420,30 +451,7 @@ _ResolveLink(char const *path, char *out)
 	
 	return FALSE;
 #else
-	struct stat sb;
-
-	if (lstat(path, &sb) == -1) {
-		perror("lstat: ");
-		return FALSE;
-	}
-
-	if (S_ISLNK(sb.st_mode)) {
-		char* linkname = (char*)alloca(sb.st_size + 1);
-		if (linkname == NULL) {
-			fprintf(stderr, "insufficient memory\n");
-			return FALSE;
-		}
-
-		if (readlink(path, linkname, sb.st_size + 1) < 0) {
-			perror("readlink: ");
-			return FALSE;
-		}
-		linkname[sb.st_size] = '\0';
-		strcpy(out, linkname);
-		return TRUE;
-	} else {
-		return FALSE;
-	}
+	return ReadTargetOfLink(path, out);
 #endif
 }
 
