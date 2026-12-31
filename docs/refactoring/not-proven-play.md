@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1638 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1652 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -986,6 +986,8 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them from far and near, set people and cars on fire, and blow several cars up at once.
 
 - risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `CollisionDraw.cpp`, ae74888928, compared only by eye
+- risk 35: `CCollision::ProcessLineOfSight`, `HitTrianglesVu` in `CollisionLineModel.cpp`, 8cbe77c2e5, compared only by eye
+- risk 35: `CCollision::ProcessVerticalLine`, `HitTrianglesVu` in `CollisionVertical.cpp`, a86ebc421b, compared only by eye
 - risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFind.cpp`, feb260751e
 - risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFindInRangeSectors.cpp`, feb260751e
 - risk 33: `CallOffChaseOfVehicle`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, 12ccb36e8f, compared only by eye
@@ -1020,6 +1022,8 @@ Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them 
 - risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0
 - risk 4: `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 5685df7f0b
 - risk 3: `CCollision::LoadCollisionWhenINeedIt`, `MustWaitToLoad` in `CollisionLoad.cpp`, 0414fd99f2
+- risk 2: `CCollision::ProcessVerticalLine`, `HitSpheres` in `CollisionVertical.cpp`, cbdcb1cd41
+- risk 1: `CCollision::ProcessLineOfSight`, `HitSpheres` in `CollisionLineModel.cpp`, d1169fa1e9
 
 ## 13. Weapons
 
@@ -1589,6 +1593,10 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/sampman_miles.cpp`, b6c151dc7b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_milesChannels.cpp`, 12f18b73b0: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/sampman_milesMP3List.cpp`, de9aba7277: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/collision/CollisionLineModel.cpp`, 8cbe77c2e5: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/collision/CollisionLineModel.cpp`, df787ee75b: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/collision/CollisionVertical.cpp`, 090038e2b5: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/collision/CollisionVertical.cpp`, a86ebc421b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/Frontend_PS2.cpp`, 133e0883ad: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 199c908143: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 22f5d20b57: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1678,6 +1686,8 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, 290cde978b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, 96a69fc631: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, d5b917bb42: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionLineModel.cpp`, 238f802509: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/collision/CollisionVertical.cpp`, fbd6fd7d38: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendPs2Input.cpp`, 14600d2953: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendPs2Input.cpp`, 1f6ce1493a: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendPs2Input.cpp`, 27a8a0abd0: the same in every #if branch, also in those that the played build leaves out (logic.py)
@@ -1889,6 +1899,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/glfw/glfw.cpp`, a8e5010ab6: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, b2e568a402: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/glfw/glfw.cpp`, f0ef7b9703: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionLineModel.cpp`, 9af4f388ae: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCardSave.cpp`, dd4fb9e79f: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/win/win.cpp`, eb9632b6b4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/sampman_miles.cpp`, 253177f036: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1943,6 +1954,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/save/MemoryCardSlots.cpp`, 3ba14aaf5d: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioLogicVehicle.cpp`, 54ba4a1e09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/PolRadioChannel.cpp`, f41b8d80c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionVertical.cpp`, 2ab84a4ff5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, dbfcf5a6ee: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendButtons.cpp`, 0a6888b72c: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2Buttons.cpp`, 33c172ae6b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1978,6 +1990,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/AudioQueue.cpp`, 2c2c3cfe3b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/audio/AudioQueue.cpp`, 5d7ab70942: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionTestLine.cpp`, 954ca1868e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionVertical.cpp`, 4ffcb415cc: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocate.cpp`, 2789514ff2: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/core/CdStream_posix.cpp`, ea993ed1be: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/FrontendPs2Buttons.cpp`, 0957de33e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2014,7 +2027,9 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/win/winGameStates.cpp`, a73406c644: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/skel/win/winVideo.cpp`, 4908cdea32: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/weapons/BulletSniper.cpp`, 867d61c8ef: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
+- `src/collision/CollisionLineModel.cpp`, c8bf78e651: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/collision/CollisionModels.cpp`, 82e70f8572: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionVertical.cpp`, 30f1e6c8a9: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/core/FrontendControllerBound.cpp`, 230eebf523: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, 387fee7803: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/PoolsMissionVehicles.cpp`, 015e1eb517: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2061,6 +2076,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/skel/win/win.cpp`, 73f58cbf61: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionLineModel.cpp`, 991c6736db: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionVertical.cpp`, 80dddeb1f0: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/collision/CollisionVertical.cpp`, df53ddf58a: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebug.cpp`, 19a4db64f8: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/ScriptDebug.cpp`, c7dd87a87d: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/core/FrontendButtons.cpp`, ce84c47b49: the same in every #if branch, also in those that the played build leaves out (samewords.py)
