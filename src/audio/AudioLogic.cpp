@@ -296,6 +296,32 @@ ProcessGarageOrWater(cAudioManager *audio, int32 id)
 	}
 }
 
+static void
+ProcessBridgeMenuOrProjectile(cAudioManager *audio, int32 id)
+{
+	switch (audio->m_asAudioEntities[id].m_nType) {
+	case AUDIOTYPE_BRIDGE:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessBridge();
+		}
+		break;
+	case AUDIOTYPE_FRONTEND:
+		audio->m_sQueueSample.m_bReverb = FALSE;
+		audio->ProcessFrontEnd();
+		break;
+	case AUDIOTYPE_PROJECTILE:
+		if (!audio->m_bIsPaused) {
+			audio->m_sQueueSample.m_bReverb = TRUE;
+			audio->ProcessProjectiles();
+		}
+		break;
+	default:
+		ProcessGarageOrWater(audio, id);
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessEntity(int32 id)
 {
@@ -339,24 +365,8 @@ cAudioManager::ProcessEntity(int32 id)
 			ProcessScriptObject(id);
 		}
 		break;
-	case AUDIOTYPE_BRIDGE:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessBridge();
-		}
-		break;
-	case AUDIOTYPE_FRONTEND:
-		m_sQueueSample.m_bReverb = FALSE;
-		ProcessFrontEnd();
-		break;
-	case AUDIOTYPE_PROJECTILE:
-		if (!m_bIsPaused) {
-			m_sQueueSample.m_bReverb = TRUE;
-			ProcessProjectiles();
-		}
-		break;
 	default:
-		ProcessGarageOrWater(this, id);
+		ProcessBridgeMenuOrProjectile(this, id);
 		break;
 	}
 }
