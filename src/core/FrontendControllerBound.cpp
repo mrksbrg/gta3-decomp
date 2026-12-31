@@ -196,8 +196,7 @@ static const ValueRow<int, int> ActionsInVehicle[] = {
 static int
 FindActionInVehicle(int optionIdx, int controllerAction)
 {
-	controllerAction = FindValue<int, int>(ActionsInVehicle, optionIdx, controllerAction);
-	return controllerAction;
+	return FindValue<int, int>(ActionsInVehicle, optionIdx, controllerAction);
 }
 
 static bool
