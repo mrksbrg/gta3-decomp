@@ -55,12 +55,7 @@ AreBuildingsClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
 static bool
 AreVehiclesClear(CSector &sector, const CColLine &line, bool ignoreSeeThrough)
 {
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES], line, ignoreSeeThrough))
-		return false;
-	if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line,
-	                                    ignoreSeeThrough))
-		return false;
-	return true;
+	return AreListsClear(sector.m_lists[ENTITYLIST_VEHICLES], sector.m_lists[ENTITYLIST_VEHICLES_OVERLAP], line, ignoreSeeThrough);
 }
 
 bool
