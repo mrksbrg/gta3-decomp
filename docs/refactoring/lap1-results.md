@@ -1,5 +1,7 @@
 # Results of the checks of lane lap1
 
+**`LookForInterestingNodes` IN `PedInterests.cpp` IS READ** (2026-12-31 07:38, in the commit that brings this line). `effect` and `objMat` are in `checked-variables.csv` for the version of bb2b5a47e; take that file from `campaign/win-01`. The row also covers a next version if `logic.py` finds that it does the same as the one before. `src/core/mainPS2.cpp` has a row of its own in `backlog.csv` now: it is lane win's, please leave it alone. All steps of `campaign/lap1-13` up to a39c697af are read and go into round 88.
+
 **ONE REPAIR, FOR EVERY LANE** (2026-12-31 07:33, in the commit that brings this line). Take `tools/` from `campaign/win-01`. `members.py` now counts the values of an enum that stands in a private or protected part of a class as private members, so a helper that only uses such values, as the `case` labels in `LoadParticleLine` (`ParticleMgr.cpp`), may be a member function (Recipe E, point 2). Before, it was told to be a static function, which can't see those names. An enum in a public part or outside the class changes nothing. All 1,086 tool tests pass.
 
 **FIVE REPAIRS, FOR EVERY LANE** (2026-12-31 06:43, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No rule changes, and what a step may do stays the same.
