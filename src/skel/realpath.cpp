@@ -36,6 +36,13 @@ EndPath(const char *rpath, char *dest)
    *dest = '\0';
 }
 
+static void
+AddSeparatorIfMissing(char *&dest)
+{
+   if (dest[-1] != '/')
+      *dest++ = '/';
+}
+
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -104,8 +111,7 @@ char *realpath(const char *name, char *resolved)
       {
          size_t new_size;
 
-         if (dest[-1] != '/')
-            *dest++ = '/';
+         AddSeparatorIfMissing(dest);
 
          if (dest + (end - start) >= rpath_limit)
          {
