@@ -341,6 +341,15 @@ int cachedButtonNum = -1;
 
 #if !(defined RW_GL3 && !defined LIBRW_SDL2) && defined XINPUT
 static void
+KeepPadInUse(int found)
+{
+	// We should never leave pads -1, so we can process them when they're connected and kinda support hotplug.
+	CPad::XInputJoy2 = (CPad::XInputJoy1 == -1 ? (found + 1) % 4 : CPad::XInputJoy1);
+	CPad::XInputJoy1 = found;
+	cachedButtonNum = 0; // fake too, because xinput bypass CControllerConfig
+}
+
+static void
 PickPadInUse(bool userHovering)
 {
 	int found = -1;
@@ -364,10 +373,7 @@ PickPadInUse(bool userHovering)
 			}
 		}
 		if (found != -1 && CPad::XInputJoy1 != found) {
-			// We should never leave pads -1, so we can process them when they're connected and kinda support hotplug.
-			CPad::XInputJoy2 = (CPad::XInputJoy1 == -1 ? (found + 1) % 4 : CPad::XInputJoy1);
-			CPad::XInputJoy1 = found;
-			cachedButtonNum = 0; // fake too, because xinput bypass CControllerConfig
+			KeepPadInUse(found);
 		}
 	}
 }
