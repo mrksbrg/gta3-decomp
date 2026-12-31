@@ -441,17 +441,23 @@ FindAttractorOfBuildings(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&e
 }
 
 static void
+FindAttractorOfCars(CPed *ped, CPtrList &list, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
+{
+	for (CPtrNode *ptrNode = list.first; ptrNode && !found; ptrNode = ptrNode->next) {
+		CVehicle *veh = (CVehicle*)ptrNode->item;
+		CBaseModelInfo *model = veh->GetModelInfo();
+		if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
+			found = true;
+	}
+}
+
+static void
 FindAttractorInSector(CPed *ped, CSector *sector, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat, bool &found)
 {
 	CBaseModelInfo *model;
 	CPtrNode *ptrNode;
 
-	for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode && !found; ptrNode = ptrNode->next) {
-		CVehicle *veh = (CVehicle*)ptrNode->item;
-		model = veh->GetModelInfo();
-		if (FindAttractorOfEntity(ped, veh, model, randVal, effect, objMat))
-			found = true;
-	}
+	FindAttractorOfCars(ped, sector->m_lists[ENTITYLIST_VEHICLES], randVal, effect, objMat, found);
 	for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
 		CObject *obj = (CObject*)ptrNode->item;
 		model = CModelInfo::GetModelInfo(obj->GetModelIndex());
