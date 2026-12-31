@@ -709,3 +709,6 @@ mac-707,src/audio/AudioLogicScriptOneShot.cpp,smell Large Method,2026-12-31 22:1
 mac-708,src/control/Script5CollectiveLocate.cpp,smell Bumpy Road Ahead,2026-12-31 22:17,827f1df7b7,9.38,1,2026-12-31 22:17,e4f2879579,9.68,kept
 mac-709,src/skel/glfw/glfw.cpp,smell Number of Functions in a Single Module,2026-12-31 22:24,fd31ccd131,8.0,0,2026-12-31 22:24,af6e9c39fd,8.0,undone
 mac-710,src/audio/sampman_oal.cpp,smell Bumpy Road Ahead,2026-12-31 22:25,e360e3a9dd,8.81,5,2026-12-31 22:28,3ba9458276,9.68,kept
+mac-711,src/audio/sampman_oal.cpp,smell Bumpy Road Ahead,2026-12-31 22:34,cfb96051b0,9.68,2,2026-12-31 22:36,46792bf9e4,9.84,kept
+mac-712,src/control/Script5.cpp,smell Complex Method,2026-12-31 22:36,467d36ea7a,9.84,2,2026-12-31 22:37,fe46882f38,10.0,kept
+mac-713,src/audio/SampleManagerStart.cpp,smell Bumpy Road Ahead,2026-12-31 22:43,39fa2c420d,7.86,11,2026-12-31 22:50,d6ad04b8c9,9.03,kept

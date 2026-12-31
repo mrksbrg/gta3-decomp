@@ -327,6 +327,7 @@ public:
 	int8 ProcessOneCommand();
 	void DoDeatharrestCheck();
 	void UpdateCompareFlag(bool);
+	void CountAndOrStateDown(int last);
 	int16 GetPadState(uint16, uint16);
 
 	int8 ProcessCommands0To99(int32);
