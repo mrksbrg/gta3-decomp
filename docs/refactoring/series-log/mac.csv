@@ -575,4 +575,4 @@ mac-573,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 02:22,784cc36d27,
 mac-574,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 02:37,b1529c033c,6.4,6,2026-12-31 02:47,13f7356168,6.6,kept
 mac-575,src/control/Pickup.cpp,smell Complex Method,2026-12-31 04:37,054cb87a15,9.38,1,2026-12-31 04:37,a69b56c600,9.68,kept
 mac-576,src/core/PadMouseUpdate.cpp,smell Complex Method,2026-12-31 05:07,227e84547f,9.45,3,2026-12-31 05:09,0411eefe2d,9.84,kept
-mac-577,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:09,1ab6ed136e,5.97,,,,,open
+mac-577,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:09,1ab6ed136e,5.97,9,2026-12-31 05:17,b900eb91b2,6.54,kept
