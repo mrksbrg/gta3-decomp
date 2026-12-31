@@ -869,6 +869,14 @@ UseScreenOfDesktopIfUnset(void)
 }
 #endif
 
+#ifndef IMPROVED_VIDEOMODE
+static bool
+IsDisplayModeChosen(void)
+{
+	return _psGetVideoModeList()[FrontEndMenuManager.m_nDisplayVideoMode] && FrontEndMenuManager.m_nDisplayVideoMode;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -902,7 +910,7 @@ psSelectDevice()
 #ifndef IMPROVED_VIDEOMODE
 	if ( !useDefault )
 	{
-		if ( _psGetVideoModeList()[FrontEndMenuManager.m_nDisplayVideoMode] && FrontEndMenuManager.m_nDisplayVideoMode )
+		if ( IsDisplayModeChosen() )
 		{
 			FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
 			GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
