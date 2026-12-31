@@ -679,11 +679,11 @@ Idle(void *arg)
 		PrepareFrame();
 
 		if(CWeather::LightningFlash && !CCullZones::CamNoRain()){
-			if(!DoRWStuffStartOfFrame_Horizon(255, 255, 255, 255, 255, 255, 255))
+			if(!DoRWStuffStartOfFrame_Horizon({ 255, 255, 255, 255, 255, 255 }, 255))
 				goto popret;
 		}else{
-			if(!DoRWStuffStartOfFrame_Horizon(CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(),
-						CTimeCycle::GetSkyBottomRed(), CTimeCycle::GetSkyBottomGreen(), CTimeCycle::GetSkyBottomBlue(),
+			if(!DoRWStuffStartOfFrame_Horizon({ (int16)CTimeCycle::GetSkyTopRed(), (int16)CTimeCycle::GetSkyTopGreen(), (int16)CTimeCycle::GetSkyTopBlue(),
+						(int16)CTimeCycle::GetSkyBottomRed(), (int16)CTimeCycle::GetSkyBottomGreen(), (int16)CTimeCycle::GetSkyBottomBlue() },
 						255))
 				goto popret;
 		}

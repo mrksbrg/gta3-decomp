@@ -50,7 +50,7 @@ struct tFrameColours
 };
 
 bool DoRWStuffStartOfFrame(const tFrameColours &colours, int16 Alpha);
-bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 Alpha);
+bool DoRWStuffStartOfFrame_Horizon(const tFrameColours &colours, int16 Alpha);
 void DoRWStuffEndOfFrame(void);
 void PreAllocateRwObjects(void);
 void InitialiseGame(void);
