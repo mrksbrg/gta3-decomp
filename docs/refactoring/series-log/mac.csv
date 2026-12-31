@@ -549,3 +549,4 @@ mac-547,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 01:04,83
 mac-548,src/collision/CollisionVertical.cpp,smell Brain Method,2026-12-31 01:04,af61838f0f,6.52,1,2026-12-31 01:05,694b081c30,8.24,kept
 mac-549,src/core/Zones.cpp,smell Excess Number of Function Arguments,2026-12-31 01:05,68cc8d8932,9.68,4,2026-12-31 01:09,fd27500e78,10.0,kept
 mac-550,src/weapons/ExplosionAdd.cpp,smell Excess Number of Function Arguments,2026-12-31 01:09,09b1c3e414,9.22,0,2026-12-31 01:11,eadc4a5922,9.22,undone
+mac-551,src/control/PathSearch.cpp,smell Excess Number of Function Arguments,2026-12-31 01:11,a5e65a1cda,9.68,,,,,open
