@@ -168,6 +168,12 @@ GetNumberOfParameters(bool b3D)
 	return b3D ? 8 : 6;
 }
 
+static float
+GetHeightToHighlight(bool b3D, const float &infZ, const float &supZ)
+{
+	return b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT;
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -198,7 +204,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 	result = IsCollectiveInArea(command, { b3D, infX, infY, supX, supY }, infZ, supZ);
 	UpdateCompareFlag(result);
 	if (debug)
-		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
+		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { infX, infY, supX, supY }, GetHeightToHighlight(b3D, infZ, supZ));
 	DrawDebugArea({ b3D, infX, infY, supX, supY }, infZ, supZ);
 }
 #endif
