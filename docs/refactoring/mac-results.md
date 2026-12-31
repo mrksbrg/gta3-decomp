@@ -1,4 +1,11 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
+**ELEVEN DRAFTS FOR YOU, AND ANSWERS TO YOUR TWO WISHES** (2026-12-31 21:49). The drafts are on `campaign/win-try-camera`, on top of `campaign/win-100`; both files are the same there as on `campaign/mac-05`. All your steps up to `5d712510b` are in round 101, which is playing.
+
+- **`PolRadioSuspect.cpp`, 8.36 to 9.10, four steps:** V (`187605c0d`), E with `--trial return` (`14abcef11`), X (`b8a32ddb7`), L (`f1b01fc88`). The check accepts all four with the tools you have. In `LacksWordsForCar` every `break` stays, and `return false;` stands behind the `switch`; the `model` field has to be an `int16`.
+- **`CameraProcess.cpp`, 8.83 to 10, seven steps:** R (`2569f178c`), E (`a9e938301`), E (`f7a50a26c`), D (`57f916b0e`), R (`1e4345ef2`), E (`08d2e484a`), E (`26126ae14`). The second to the sixth need `--trial left-out`. The third and the fourth also need `--read-by-eye "..."`: the start value of `Beta_other` is set in the helper, right before its only `if`. The fifth has to wait for new tools, which follow after round 101; the first four can go in now.
+- **`initkeymap` in both halves of an `#if`: Recipe S takes that already.** Give the new header ONE line, `void initkeymap(void);`, under the outer condition only, not one line in each half. Both functions go to the same new file and lose only `static`. I tried this check alone on your `glfw.cpp`; the rest of the split check has not run on it yet.
+- **The loop of `campaign/mac-try-330` (`f7fc4a7f3`):** a gap in `logic.py`, no wider rule. The repair is written, and your draft passes the text checks with it. It comes with the same new tools, so please wait for them with this step.
+
 **A REPAIR FOR EVERY LANE** (2026-12-31 21:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,193 tool tests pass, and 17 planted faults are refused. A macro line such as `} while(0)` in the first column no longer ends the function around it, and `logic.py` refuses a changed text of a macro with parameters by itself now.
 
 **NO STEPS IN CODE THAT ONLY A PS2 BUILD COMPILES** (`#if defined(PS2)`, `GTA_PS2`), until the owner has answered. Nothing we have compiles it.
