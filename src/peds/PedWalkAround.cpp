@@ -379,18 +379,26 @@ HeadPastLeft(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 }
 
 static bool
+HeadPastSide(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
+{
+	if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
+		if (HeadPastRight(ped, way, localPosToHead))
+			return true;
+	} else if (HeadPastLeft(ped, way, localPosToHead)) {
+		return true;
+	}
+	return false;
+}
+
+static bool
 HeadForWayAround(CPed *ped, const WayAtObject &way, CVector &localPosToHead)
 {
 	if (Abs(way.angleDiffBtwObjCenterAndForward) < way.objTopRightHeading) {
 		if (HeadPastBackSide(ped, way, localPosToHead))
 			return true;
 	} else if (PI - way.objTopRightHeading >= Abs(way.angleDiffBtwObjCenterAndForward)) {
-		if (way.angleDiffBtwObjCenterAndForward <= 0.0f) {
-			if (HeadPastRight(ped, way, localPosToHead))
-				return true;
-		} else if (HeadPastLeft(ped, way, localPosToHead)) {
+		if (HeadPastSide(ped, way, localPosToHead))
 			return true;
-		}
 	} else {
 		HeadPastFront(ped, { way.adjustedColMin, way.adjustedColMax, way.dirToSet, way.angleToFaceObjCenter, way.goingToEnterCar, way.goingToEnterCarAndItsVan,
 			way.entityOnTopLeftOfObj, way.entityOnTopRightOfObj }, localPosToHead);
