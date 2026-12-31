@@ -195,6 +195,19 @@ RenderGame(void)
 	Render2dStuff();
 }
 
+static void
+ClearScreenBehindMenu(void)
+{
+#ifdef ASPECT_RATIO_SCALE
+	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
+#else
+	CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
+#endif
+	CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
+	RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
+	RsCameraBeginUpdate(Scene.camera);
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -264,14 +277,7 @@ void TheGame(void)
 			}
 			else
 			{
-#ifdef ASPECT_RATIO_SCALE
-				CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, SCREEN_ASPECT_RATIO);
-#else
-				CameraSize(Scene.camera, nil, SCREEN_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
-#endif
-				CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-				RwCameraClear(Scene.camera, &gColourTop, CLEARMODE);
-				RsCameraBeginUpdate(Scene.camera);
+				ClearScreenBehindMenu();
 			}
 
 			RenderMenus();
