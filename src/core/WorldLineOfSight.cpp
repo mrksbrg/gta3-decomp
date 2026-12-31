@@ -25,6 +25,16 @@
 
 // point1 may be part of point, so the line is made again for every sector
 static void
+ScanColumnUpwards(int x, int y1, int y2, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
+           CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
+           bool ignoreSeeThrough, bool ignoreSomeObjects)
+{
+	int y;
+
+	for(y = y1; y <= y2; y++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+}
+
+static void
 ScanColumn(int x, int y1, int y2, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
            CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
            bool ignoreSeeThrough, bool ignoreSomeObjects)
@@ -32,7 +42,7 @@ ScanColumn(int x, int y1, int y2, const CVector &point1, const CVector &point2, 
 	int y;
 
 	if(y1 < y2)
-		for(y = y1; y <= y2; y++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+		ScanColumnUpwards(x, y1, y2, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 	else
 		for(y = y1; y >= y2; y--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 }
