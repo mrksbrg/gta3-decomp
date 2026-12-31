@@ -503,6 +503,11 @@ namespace mINI
 
 		std::string filename;
 
+		bool endsWithText(T_LineData const& output) const
+		{
+			return output.size() > 0 && !output.back().empty();
+		}
+
 		void addNewSections(T_LineData& output, INIStructure& data, INIStructure& original)
 		{
 			for (auto const& it : data)
@@ -512,7 +517,7 @@ namespace mINI
 				{
 					continue;
 				}
-				if (prettyPrint && output.size() > 0 && !output.back().empty())
+				if (prettyPrint && endsWithText(output))
 				{
 					output.emplace_back();
 				}
