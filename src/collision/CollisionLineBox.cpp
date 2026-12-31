@@ -57,17 +57,17 @@ struct SideOfBox
 };
 
 static void
-KeepHitOnY(const CColLine &line, const CColBox &box, float t, HitOnBox &hit)
+KeepHitOnY(const CColLine &line, const CColBox &box, const SideOfBox &at, HitOnBox &hit)
 {
 	float x, z;
 
-	x = line.p0.x + (line.p1.x - line.p0.x)*t;
+	x = line.p0.x + (line.p1.x - line.p0.x)*at.t;
 	if(IsBetween(x, box.min.x, box.max.x)){
-		z = line.p0.z + (line.p1.z - line.p0.z)*t;
-		if(IsCloserHitInZ(box, z, t, hit.mint)){
-			hit.mint = t;
-			hit.p = CVector(x, box.min.y, z);
-			hit.normal = CVector(0.0f, -1.0f, 0.0f);
+		z = line.p0.z + (line.p1.z - line.p0.z)*at.t;
+		if(IsCloserHitInZ(box, z, at.t, hit.mint)){
+			hit.mint = at.t;
+			hit.p = CVector(x, at.place, z);
+			hit.normal = CVector(0.0f, at.side, 0.0f);
 		}
 	}
 }
@@ -91,7 +91,7 @@ KeepHitOnZ(const CColLine &line, const CColBox &box, const SideOfBox &at, HitOnB
 bool
 CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, float &mindist)
 {
-	float t, x, y, z;
+	float t, y, z;
 	HitOnBox hit = { 1.0f, CVector(), CVector() };
 
 	// check if points are on opposite sides of min x plane
@@ -128,21 +128,13 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	// min y plne
 	if((box.min.y - line.p0.y) * (box.min.y - line.p1.y) < 0.0f){
 		t = (box.min.y - line.p0.y) / (line.p1.y - line.p0.y);
-		KeepHitOnY(line, box, t, hit);
+		KeepHitOnY(line, box, { t, box.min.y, -1.0f }, hit);
 	}
 
 	// max y plane
 	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
 		t = (line.p0.y - box.max.y) / (line.p0.y - line.p1.y);
-		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(IsBetween(x, box.min.x, box.max.x)){
-			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(IsCloserHitInZ(box, z, t, hit.mint)){
-				hit.mint = t;
-				hit.p = CVector(x, box.max.y, z);
-				hit.normal = CVector(0.0f, 1.0f, 0.0f);
-			}
-		}
+		KeepHitOnY(line, box, { t, box.max.y, 1.0f }, hit);
 	}
 
 	// min z plne
