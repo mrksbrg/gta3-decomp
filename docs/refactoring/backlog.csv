@@ -1,4 +1,9 @@
 task,file,owner,phase,baseline,loc,line_coverage
+X532,src/weapons/Explosion.h,win,,,,
+X3478,src/vehicles/HeliUpdate.cpp,win,,,,
+X2474,src/vehicles/CarDamage.cpp,win,,,,
+X93,src/control/Pickup.cpp,win,,,,
+X56,src/core/ControllerTextKeyboard.cpp,win,,,,
 G001,src/renderer/Sprite.cpp,lap1,1,3.71,603,1.00
 G002,src/control/TrafficLights.cpp,lap1,1,3.96,330,0.99
 G003,src/renderer/Coronas.cpp,lap1,1,3.82,779,0.86
@@ -51,7 +56,7 @@ G023,src/core/Game.cpp,lap1,2,4.15,1475,0.70
 G023a,src/core/GameStart.cpp,lap1,2,4.15,812,0.70
 G023b,src/core/GameTidy.cpp,lap1,2,4.15,451,0.70
 G024,src/core/PlayerInfo.cpp,lap1,2,4.22,662,0.75
-G025,src/vehicles/Plane.cpp,mac,2,4.43,975,0.68
+G025,src/vehicles/Plane.cpp,win,2,4.43,975,0.68
 G026,src/vehicles/Boat.cpp,mac,2,4.60,952,0.69
 G027,src/renderer/SpecialFX.cpp,lap1,2,4.71,1194,0.78
 G028,src/extras/harness.cpp,none,-,5.14,1285,0.74
@@ -137,7 +142,7 @@ G102a,src/core/CameraControl.cpp,mac,3,1.01,987,0.58
 G103,src/core/Cam.cpp,mac,3,1.08,5449,0.55
 G103f,src/core/CamDebug.cpp,mac,3,1.08,335,0.55
 G104,src/audio/AudioLogic.cpp,mac,3,1.11,9032,0.44
-G105,src/weapons/Weapon.cpp,mac,3,1.28,2415,0.39
+G105,src/weapons/Weapon.cpp,win,3,1.28,2415,0.39
 G106,src/skel/win/win.cpp,win,3,1.87,3495,0.34
 G106a,src/skel/win/winVideo.cpp,lap1,3,1.87,3495,0.34
 G106b,src/skel/win/winMessages.cpp,lap1,3,1.87,3495,0.34
@@ -158,7 +163,7 @@ G116,src/control/Pickups.cpp,mac,3,2.80,1584,0.31
 G117,src/audio/PolRadio.cpp,mac,3,3.54,805,0.58
 G117a,src/audio/PolRadioChannel.cpp,mac,3,3.54,230,0.58
 G117b,src/audio/PolRadioSuspect.cpp,mac,3,3.54,324,0.58
-G118,src/vehicles/Heli.cpp,mac,3,3.56,1070,0.45
+G118,src/vehicles/Heli.cpp,win,3,3.56,1070,0.45
 G118a,src/vehicles/HeliRender.cpp,mac,3,3.56,262,0.45
 G119,src/text/Messages.cpp,mac,3,3.58,817,0.42
 G119a,src/text/MessageNumbers.cpp,mac,3,3.58,220,0.42
@@ -169,7 +174,7 @@ G121,src/core/re3.cpp,lap1,3,4.26,1242,0.59
 G122,src/peds/CivilianPed.cpp,mac,3,4.34,467,0.47
 G123,src/animation/FrameUpdate.cpp,mac,3,4.36,445,0.48
 G124,src/weapons/Explosion.cpp,mac,3,4.58,465,0.59
-G125,src/weapons/ProjectileInfo.cpp,mac,3,6.11,342,0.59
+G125,src/weapons/ProjectileInfo.cpp,win,3,6.11,342,0.59
 G126,src/extras/ini.h,lap1,3,6.26,761,0.31
 G127,src/weapons/BulletInfo.cpp,mac,3,6.33,306,0.46
 G128,src/objects/Object.cpp,mac,3,6.86,419,0.47
@@ -223,7 +228,7 @@ G154a,src/vehicles/CraneUpdate.cpp,mac,4,3.31,324,0.27
 G154b,src/vehicles/CraneMove.cpp,mac,4,3.31,172,0.27
 G154c,src/vehicles/CranePickUp.cpp,mac,4,3.31,169,0.27
 G155,src/control/Script6.cpp,mac,4,3.75,1356,0.14
-G156,src/control/Script3.cpp,mac,4,3.86,2367,0.21
+G156,src/control/Script3.cpp,win,4,3.86,2367,0.21
 G156a,src/control/Script3Commands600.cpp,mac,4,3.86,653,0.21
 G156b,src/control/Script3Commands700.cpp,mac,4,3.86,895,0.21
 G157,src/control/Script2.cpp,mac,4,3.91,1555,0.23
@@ -287,7 +292,7 @@ G007m,src/vehicles/CarDoorAnim.cpp,lap1,2,1.07,173,0.68
 G007o,src/vehicles/CarWeapons.cpp,mac,2,1.07,324,0.68
 G007a,src/vehicles/CarLights.cpp,mac,2,1.07,205,0.68
 G007b,src/vehicles/CarHeadlights.cpp,mac,2,1.07,205,0.68
-G007c,src/vehicles/CarTankControl.cpp,mac,2,1.07,205,0.68
+G007c,src/vehicles/CarTankControl.cpp,win,2,1.07,205,0.68
 G008b,src/entities/PhysicalForces.cpp,mac,2,1.10,430,0.92
 G008e,src/entities/PhysicalImpact.cpp,mac,2,1.10,419,0.92
 G008f,src/entities/PhysicalSectorList.cpp,mac,2,1.10,639,0.92
@@ -304,7 +309,7 @@ G021b,src/core/FileLoaderObjects.cpp,mac,2,3.13,1004,0.75
 G021c,src/core/FileLoaderReload.cpp,mac,2,3.13,214,0.75
 G021d,src/core/FileLoaderScene.cpp,mac,2,3.13,305,0.75
 G026a,src/vehicles/BoatWake.cpp,mac,2,4.60,137,0.69
-G026b,src/vehicles/BoatExplosion.cpp,mac,2,4.60,139,0.69
+G026b,src/vehicles/BoatExplosion.cpp,win,2,4.60,139,0.69
 G026c,src/vehicles/BoatInput.cpp,mac,2,4.60,31,0.69
 G026d,src/vehicles/BoatRender.cpp,mac,2,4.60,110,0.69
 G026e,src/vehicles/BoatSetup.cpp,mac,2,4.60,121,0.69
@@ -335,7 +340,7 @@ G105g,src/weapons/WeaponProjectile.cpp,mac,3,1.28,216,0.39
 G108c,src/core/PadCheats.cpp,mac,3,2.26,660,0.42
 G108f,src/core/PadRead.cpp,mac,3,2.26,591,0.42
 G120a,src/objects/ParticleObjectAdd.cpp,mac,3,4.14,283,0.40
-G124b,src/weapons/ExplosionAdd.cpp,mac,3,4.58,349,0.59
+G124b,src/weapons/ExplosionAdd.cpp,win,3,4.58,349,0.59
 G127a,src/weapons/BulletSniper.cpp,mac,3,6.33,76,0.46
 G128a,src/objects/ObjectDamage.cpp,win,3,6.86,158,0.47
 G148g,src/control/GaragesDoors.cpp,mac,4,1.10,357,0.26
