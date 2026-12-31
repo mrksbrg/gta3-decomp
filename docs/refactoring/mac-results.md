@@ -18,6 +18,7 @@ Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay w
 - **New: no `switch` with only its `default` left.** `step.py` refuses a step of Recipe L or W that leaves one; write the statement down without the `switch`. The compiler warned of the one in `ControllerTextKeyboard.cpp`.
 - **Faster:** the question about structs in a function with many `#if`s took 9.5 minutes for `CMenuManager::Draw` and takes 1.5 minutes now, with the same answer.
 - **Tested:** more than 250 planted faults, all refused, and all 1040 tests of the tools.
+Rules of the loan: take `backlog.csv` from `campaign/win-01` first. These stay with lane lap2 and closed, as unpushed work there touches them: `Pager`, `MBlur`, `Shadows*`, `WaterLevel*`, `WaterCannon`, `Particle*` except `ParticleMgr`, `VuVector`. A step may not change a call in one of them. When lane lap2 is back, it pushes first, and nobody deletes anything of it.
 
 **THE CHECKS READ FOUR MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 03:50, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
 
