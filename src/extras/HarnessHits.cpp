@@ -298,7 +298,7 @@ SpawnDeadPed(CPlayerPed *player, int32 cycle)
 	if(gDeadPed){
 		gDeadPed->RegisterReference((CEntity**)&gDeadPed);
 		// a pistol lets it fall on its face, a shotgun from the front on its back
-		gDeadPed->InflictDamage(gGunman, cycle & 1 ? WEAPONTYPE_SHOTGUN : WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0);
+		HurtPed<CPed>(Wound{ gDeadPed, gGunman, cycle & 1 ? WEAPONTYPE_SHOTGUN : WEAPONTYPE_COLT45, 1000.0f, PEDPIECE_TORSO, 0 }, 0);
 	}
 }
 

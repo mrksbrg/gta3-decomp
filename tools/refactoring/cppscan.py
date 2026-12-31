@@ -154,19 +154,34 @@ def turned(condition):
 
 
 def second_half(condition):
-    """`elif Y after ifdef X` for the #elif of `#ifdef X` / `#elif Y`, and for `#if !defined X && Y`, which says the same. Y stays word for word;
-    with an `||` or `?` outside of its brackets the second one says something else. \"\" for any other condition, as one behind two #elif."""
+    """`elif Y after ifdef X` for the #elif of `#ifdef X` / `#elif Y`, and for `#if !defined X && Y`, which says the same; so with `#if A` for any A
+    and `#if !(A) && Y`, all of A in the brackets. A and Y stay word for word; with an `||` or `?` outside of its brackets the second one says
+    something else. \"\" for any other condition, as one behind two #elif."""
     m = re.match(r"elif (?P<rest>(?:(?! after ).)+) after (?P<first>(?:ifdef|if) .+)$", condition)
     if m:
         first = plainly(m.group("first"))
-        return "elif %s after %s" % (m.group("rest"), first) if re.match(r"ifdef \w+$", first) else ""
+        return "elif %s after %s" % (m.group("rest"), first) if re.match(r"(?:ifdef \w+|if (?!.* after ).+)$", first) else ""
     m = re.match(r"if ! ?defined(?: (?P<a>[A-Za-z_]\w*)| ?\( ?(?P<b>[A-Za-z_]\w*) ?\)) ?&& ?(?P<rest>.+)$", condition)
+    first, rest = ("ifdef " + (m.group("a") or m.group("b")), m.group("rest")) if m else in_brackets(condition)
     depth = 0
-    for c in m.group("rest") if m else "":
+    for c in rest:
         depth += (c == "(") - (c == ")")
         if depth < 0 or not depth and c in "|?,":
             return ""
-    return "elif %s after ifdef %s" % (m.group("rest"), m.group("a") or m.group("b")) if m and not depth else ""
+    return "elif %s after %s" % (rest, first) if rest.strip() and not depth else ""
+
+
+def in_brackets(condition):
+    """(`if A` in its plain way of writing, Y) of `if !(A) && Y`, else two empty texts"""
+    m = re.match(r"if ! ?\(", condition)
+    depth = 1
+    for n in range(m.end(), len(condition)) if m else ():
+        depth += (condition[n] == "(") - (condition[n] == ")")
+        if not depth:
+            behind = re.match(r" ?&& ?(.+)$", condition[n + 1:])
+            first = plainly("if " + condition[m.end():n].strip())
+            return (first, behind.group(1)) if behind and re.match(r"(?:ifdef \w+|if (?!.* after ).+)$", first) else ("", "")
+    return "", ""
 
 
 def plainly(condition):

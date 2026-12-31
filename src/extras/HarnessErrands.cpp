@@ -499,7 +499,7 @@ AddFireWatcher(CPlayerPed *player, bool camera)
 		return;
 	gFireWatcher->CharCreatedBy = RANDOM_CHAR;
 	gFireWatcher->bHasACamera = camera;
-	gFireWatcher->SetInvestigateEvent(EVENT_FIRE, gFireWatcher->GetPosition(), 3.0f, 7000, 0.0f);
+	SendToLook<CPed>(Errand{ gFireWatcher, EVENT_FIRE, gFireWatcher->GetPosition(), 3.0f, 7000, 0.0f }, 0);
 	gFireWatcher->SetLookTimer(5000);
 	WatchPed(gFireWatcher);
 }

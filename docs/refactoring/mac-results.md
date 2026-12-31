@@ -1,6 +1,17 @@
 **RECIPES E AND D MAY GIVE BACK THREE VALUES, on since 31 December 00:53.** Other recipes: two, as before.
 **STILL OFF: Z, Y, BB, AA in its three files, and `WM_SIZE`.**
 
+**SIX DRAFTS FOR YOU, three files from 9.6 to 9.68** (2026-12-31 19:40). On `campaign/win-try-coll`, on top of your tip `85680626d`, two steps for each of `Script5CollectiveLocateChar.cpp` (9.60), `Script5CollectiveLocateCar.cpp` (9.63) and `Script5CollectiveLocatePlayer.cpp` (9.63):
+
+- First Recipe V: the test of one member goes into `IsInPlace`, with a small struct `tPlaceOfCollective` for the area. The score falls for this one step (9.36 to 9.38), so make both steps of a file in one series. Then Recipe E: the loop goes into `AreMembersInPlace`, and the file is at 9.68.
+- `guard.py` passes and the text checks accept all six with `--trial left-out`. They only ask you to read, so give `--read-by-eye "..."`: `in_area` is set in both branches of its `if`, and `X` and `Y` are set in both branches of the caller.
+- `dZ` goes by reference, because it has no value in the 2D commands. In the `Char` file `Z` goes by reference too: leave it out of the struct there, as drawn, or the check refuses the step.
+- What is left at 9.68 is Primitive Obsession. A struct with the command in it does not change that.
+- The loop of `Script5Collective.cpp` (`63050e0d1`) is accepted by a repair that is written and waits for the whole tool test set after round 98. I write here when it is pushed.
+
+**ONE MORE REPAIR FOR EVERY LANE** (2026-12-31 19:12, in the commit that brings this line). A helper for the `#elif Y` half may also stand behind a longer first line: for `#if A` / `#elif Y` it stands in `#if !(A) && Y`, with A and Y word for word and the brackets around all of A. A wrong order, a missing `!`, lost or wrong brackets, `||` for `&&` and an earlier `#elif` left out are refused (planted faults in `test_secondhalf.py`).
+Your steps up to `7cb3d3653` are in round 98. The start value of `decided` in `Script5Collective.cpp` is on lane win's list now.
+
 **FIVE REPAIRS FOR EVERY LANE** (2026-12-31 18:38, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1170 tool tests pass.
 
 - **A helper for an `#elif` half.** For `#ifdef X` / `#elif Y` the new function stands in `#if !defined X && Y`, with X and Y word for word. If Y has an `||`, it stays refused, unless Y has brackets around all of it. Only the first `#elif` behind an `#ifdef X` or `#if defined X` counts.
