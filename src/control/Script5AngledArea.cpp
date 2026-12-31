@@ -117,8 +117,8 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
-		CTheScripts::DrawDebugAngledCube(infX, infY, infZ, supX, supY, supZ,
-			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY);
+		CTheScripts::DrawDebugAngledCube({ infX, infY, infZ, supX, supY, supZ,
+			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY });
 	else
 		CTheScripts::DrawDebugAngledSquare({ infX, infY, supX, supY,
 			rotatedSupX, rotatedSupY, rotatedInfX, rotatedInfY });
