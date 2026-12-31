@@ -2676,3 +2676,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,L,CMenuManager::SetLayoutOfPage,src/core/FrontendLayout.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendLayout.cpp:86 is outside functions and no plain declaration: struct tLayoutOfPage
 2026-12-31,,E,CMenuManager::SetLayoutOfPage,src/core/Frontend.h src/core/FrontendLayout.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,CBrightLights::Render,src/renderer/SpecialFXLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/SpecialFXLights.cpp: CBrightLights::Render differs
+2026-12-31,,D,CTimer::Update,src/core/Timer.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Timer.cpp:351 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: config.h does not define _WIN32"
