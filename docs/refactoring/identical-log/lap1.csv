@@ -2675,3 +2675,47 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,CMenuManager::SetLayoutOfPage,src/core/FrontendLayout.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendLayout.cpp: CMenuManager::SetLayoutOfPage differs
 2026-12-31,,L,CMenuManager::SetLayoutOfPage,src/core/FrontendLayout.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendLayout.cpp:86 is outside functions and no plain declaration: struct tLayoutOfPage
 2026-12-31,,E,CMenuManager::SetLayoutOfPage,src/core/Frontend.h src/core/FrontendLayout.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CBrightLights::Render,src/renderer/SpecialFXLights.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/SpecialFXLights.cpp: CBrightLights::Render differs
+2026-12-31,,D,CTimer::Update,src/core/Timer.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Timer.cpp:351 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static void. Other settings do not prove it either: config.h does not define _WIN32"
+2026-12-31,,R,CPed::PositionPedOutOfCollision,src/peds/PedAfterExit.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedAfterExit.cpp:27 is outside functions and no plain declaration: struct PlacesFound
+2026-12-31,,V,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,src/core/Frontend.cpp:853 is outside functions and no plain declaration: struct ShapeOfRows
+2026-12-31,,V,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,src/core/Frontend.cpp:897 is outside functions and no plain declaration: struct TextsOfRow
+2026-12-31,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:953 is in a function that changed, and the code of this build may have moved past it: #ifdef PS2_SAVE_DIALOG. Other settings do not prove it either: not the same code in src/core/Frontend.cpp with ASPECT_RATIO_SCALE off: CMenuManager::CountLinesOfText is new; CMenuManager::Draw differs; nor by its text: CountLinesOfText returns `CFont::GetNumberLines(MENU_X_LEFT_ALIGNED(60.0f), MENU_Y(nextYToUse), leftText)`, and that is not certainly of its type"
+2026-12-31,,G,CMenuManager::Draw,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:1024 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS. Other settings do not prove it either: 255 combinations of ASPECT_RATIO_SCALE, CUSTOM_FRONTEND_OPTIONS, FIX_BUGS, MENU_MAP, PS2_LIKE_MENU, PS2_MENU, PS2_SAVE_DIALOG, SCROLLABLE_PAGES: more than 64"
+2026-12-31,,E,CMenuManager::PrintTextsOfRow,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,L,CMenuManager::PrintController,src/core/FrontendController.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendController.cpp:137 is outside functions and no plain declaration: struct tTextsOnFoot
+2026-12-31,,L,CMenuManager::PrintController,src/core/FrontendController.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendController.cpp:137 is outside functions and no plain declaration: struct tTextsInCar
+2026-12-31,,L,CMenuManager::PrintController,src/core/FrontendController.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendController.cpp:444 is outside functions and no plain declaration: struct tTextsOnFoot
+2026-12-31,,L,CMenuManager::PrintController,src/core/FrontendController.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendController.cpp:444 is outside functions and no plain declaration: struct tTextsInCar
+2026-12-31,,E,CMenuManager::Draw,src/core/Frontend.cpp src/core/Frontend.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,V,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PedWalkAround.cpp:283 is outside functions and no plain declaration: struct WayAtObject
+2026-12-31,,E,HeadForWayAround,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,HeadForWayAround,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: HeadForWayAround differs
+2026-12-31,,E,HeadForWayAround,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: HeadForWayAround differs
+2026-12-31,,G,HeadForWayAround,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,G,HeadForWayAround,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,HeadPastBackSide,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: HeadForWayAround differs; HeadForWayAround is gone; HeadPastBackSide is new
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: CPed::SetDirectionToWalkAroundObject differs
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: CPed::SetDirectionToWalkAroundObject differs
+2026-12-31,,G,HeadPastBackSide,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,HeadForWayAround,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: HeadForWayAround is gone; CPed::SetDirectionToWalkAroundObject differs
+2026-12-31,,E,TurnAroundAtObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,TurnAroundAtObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,G,HeadForWayAround,src/peds/PedWalkAround.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedWalkAround.cpp: CPed::SetDirectionToWalkAroundObject differs
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,FindNextWayAround,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,FindNextWayAround,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,P,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CPed::SetDirectionToWalkAroundObject,src/peds/PedWalkAround.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-31,,E,CGame::ProcessTidyUpMemory,src/core/GameTidy.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/GameTidy.cpp:373 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool. Other settings do not prove it either: src/core/GameTidy.cpp does not compile with USE_CUSTOM_ALLOCATOR on before the change, so that setting proves nothing"

@@ -78,7 +78,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 
 	KillDriverAndStopBoat(this);
 
-	CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition(), 0);
+	CExplosion::AddExplosion({ this, culprit }, EXPLOSION_CAR, GetPosition(), 0);
 	if(m_aBoatNodes[BOAT_MOVING] == nil)
 		return;
 

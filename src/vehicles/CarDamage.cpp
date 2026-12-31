@@ -184,9 +184,9 @@ static void
 AddExplosionOfCar(CAutomobile *car, CEntity *culprit)
 {
 	if(car->GetModelIndex() == MI_RCBANDIT)
-		CExplosion::AddExplosion(car, culprit, EXPLOSION_CAR_QUICK, car->GetPosition(), 0);
+		CExplosion::AddExplosion({ car, culprit }, EXPLOSION_CAR_QUICK, car->GetPosition(), 0);
 	else
-		CExplosion::AddExplosion(car, culprit, EXPLOSION_CAR, car->GetPosition(), 0);
+		CExplosion::AddExplosion({ car, culprit }, EXPLOSION_CAR, car->GetPosition(), 0);
 }
 
 void

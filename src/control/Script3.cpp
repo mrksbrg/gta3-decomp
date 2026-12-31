@@ -170,7 +170,7 @@ static int8
 AddExplosion(CRunningScript *script, int32)
 {
 	script->CollectParameters(&script->m_nIp, 4);
-	CExplosion::AddExplosion(nil, nil, (eExplosionType)ScriptParams[3], *(CVector*)&ScriptParams[0], 0);
+	CExplosion::AddExplosion({ nil, nil }, (eExplosionType)ScriptParams[3], *(CVector*)&ScriptParams[0], 0);
 	return 0;
 }
 

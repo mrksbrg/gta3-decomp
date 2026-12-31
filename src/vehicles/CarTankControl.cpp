@@ -125,7 +125,7 @@ CAutomobile::TankControl(void)
 		CWorld::ProcessLineOfSight(point1, point2, colpoint, entity, true, true, true, true, true, true, false);
 		StopShotAtHit(entity, colpoint, point1, point2);
 
-		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_TANK_GRENADE, point2, 0);
+		CExplosion::AddExplosion({ nil, FindPlayerPed() }, EXPLOSION_TANK_GRENADE, point2, 0);
 
 		// Add particles on the way to the explosion;
 		float shotDist = (point2 - point1).Magnitude();
