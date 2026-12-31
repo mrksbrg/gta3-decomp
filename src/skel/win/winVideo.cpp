@@ -510,6 +510,33 @@ LookForDefaultMode(RwVideoMode &vm, RwBool &modeFound)
 }
 #endif
 
+#ifndef IMPROVED_VIDEOMODE
+static RwBool
+ChooseVideoModeOfMenu(RwVideoMode &vm, RwBool &modeFound)
+{
+	if ( _psGetVideoModeList()[FrontEndMenuManager.m_nDisplayVideoMode] && FrontEndMenuManager.m_nDisplayVideoMode )
+	{
+		FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
+		GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
+	}
+	else
+	{
+		LookForDefaultMode(vm, modeFound);
+		
+		if ( !modeFound )
+		{
+#ifdef DEFAULT_NATIVE_RESOLUTION
+			GcurSelVM = 1;
+#else
+			MessageBox(nil, "Cannot find 640x480 video mode", "GTA3", MB_OK);
+			return FALSE;
+#endif
+		}
+	}
+	return TRUE;
+}
+#endif
+
 RwBool
 psSelectDevice()
 {
@@ -529,25 +556,8 @@ psSelectDevice()
 #ifndef IMPROVED_VIDEOMODE
 	if ( !useDefault )
 	{
-		if ( _psGetVideoModeList()[FrontEndMenuManager.m_nDisplayVideoMode] && FrontEndMenuManager.m_nDisplayVideoMode )
-		{
-			FrontEndMenuManager.m_nPrefsVideoMode = FrontEndMenuManager.m_nDisplayVideoMode;
-			GcurSelVM = FrontEndMenuManager.m_nDisplayVideoMode;
-		}
-		else
-		{
-			LookForDefaultMode(vm, modeFound);
-			
-			if ( !modeFound )
-			{
-#ifdef DEFAULT_NATIVE_RESOLUTION
-				GcurSelVM = 1;
-#else
-				MessageBox(nil, "Cannot find 640x480 video mode", "GTA3", MB_OK);
-				return FALSE;
-#endif
-			}
-		}
+		if ( !ChooseVideoModeOfMenu(vm, modeFound) )
+			return FALSE;
 	}
 #else
 	if ( !useDefault )

@@ -1,0 +1,68 @@
+diff --git a/src/peds/PedLineUp.cpp b/src/peds/PedLineUp.cpp
+index 26239dd..e9c1ec9 100644
+--- a/src/peds/PedLineUp.cpp
++++ b/src/peds/PedLineUp.cpp
+@@ -9,6 +9,7 @@
+ #include "PedPlacement.h"
+ #include "Automobile.h"
+ #include "HandlingMgr.h"
++#include "ValueTable.h"
+ 
+ #ifdef VC_PED_PORTS
+ static bool
+@@ -385,6 +386,29 @@ BlendInBus(CPed *ped, CVehicle *veh, bool &multExtractedFromAnimBus, float &zBle
+ }
+ #endif
+ 
++// Where a ped sits while an animation at the door plays
++static const ValueRow<int, float> SeatPosOfAnims[] = {
++	{ ANIM_STD_CAR_CLOSE_DOOR_LHS, 0.0f },
++	{ ANIM_STD_CAR_CLOSE_DOOR_LO_LHS, 0.0f },
++	{ ANIM_STD_CAR_CLOSE_DOOR_RHS, 0.0f },
++	{ ANIM_STD_CAR_CLOSE_DOOR_LO_RHS, 0.0f },
++	{ ANIM_STD_CAR_SHUFFLE_RHS, 0.0f },
++	{ ANIM_STD_CAR_SHUFFLE_LO_RHS, 0.0f },
++	{ ANIM_STD_CAR_CLOSE_LHS, 1.0f },
++	{ ANIM_STD_CAR_CLOSE_RHS, 1.0f },
++	{ ANIM_STD_COACH_OPEN_LHS, 1.0f },
++	{ ANIM_STD_COACH_OPEN_RHS, 1.0f },
++	{ ANIM_STD_COACH_GET_IN_LHS, 1.0f },
++	{ ANIM_STD_COACH_GET_IN_RHS, 1.0f },
++	{ ANIM_STD_COACH_GET_OUT_LHS, 1.0f },
++};
++
++static void
++SetSeatPosAtDoor(int vehAnim, float &seatPosMult)
++{
++	seatPosMult = FindValue<int, float>(SeatPosOfAnims, vehAnim, seatPosMult);
++}
++
+ void
+ CPed::LineUpPedWithCar(PedLineUpPhase phase)
+ {
+@@ -455,24 +479,8 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
+ 			case ANIM_STD_BOAT_DRIVE:
+ 				seatPosMult = GetRemainingShare(m_pVehicleAnim);
+ 				break;
+-			case ANIM_STD_CAR_CLOSE_DOOR_LHS:
+-			case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
+-			case ANIM_STD_CAR_CLOSE_DOOR_RHS:
+-			case ANIM_STD_CAR_CLOSE_DOOR_LO_RHS:
+-			case ANIM_STD_CAR_SHUFFLE_RHS:
+-			case ANIM_STD_CAR_SHUFFLE_LO_RHS:
+-				seatPosMult = 0.0f;
+-				break;
+-			case ANIM_STD_CAR_CLOSE_LHS:
+-			case ANIM_STD_CAR_CLOSE_RHS:
+-			case ANIM_STD_COACH_OPEN_LHS:
+-			case ANIM_STD_COACH_OPEN_RHS:
+-			case ANIM_STD_COACH_GET_IN_LHS:
+-			case ANIM_STD_COACH_GET_IN_RHS:
+-			case ANIM_STD_COACH_GET_OUT_LHS:
+-				seatPosMult = 1.0f;
+-				break;
+ 			default:
++				SetSeatPosAtDoor(vehAnim, seatPosMult);
+ 				break;
+ 		}
+ 	}

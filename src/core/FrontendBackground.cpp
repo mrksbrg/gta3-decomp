@@ -79,42 +79,48 @@ OpenFirstPage(CMenuManager *menuManager)
 }
 #endif
 
+#ifdef PS2_LIKE_MENU
+static void
+OpenBottomBar(CMenuManager *menu)
+{
+	#define setBbItem(a, b, c) strcpy(a.name, b); a.screenId = c;
+	if (menu->m_nCurrScreen != MENUPAGE_NONE)
+		return;
+	if (menu->m_bGameNotLoaded) {
+		if (bbTabCount != 6) {
+			setBbItem(bbNames[0], "FEB_SAV",MENUPAGE_NEW_GAME)
+			setBbItem(bbNames[1], "FEB_CON",MENUPAGE_CONTROLLER_PC)
+			setBbItem(bbNames[2], "FEB_AUD",MENUPAGE_SOUND_SETTINGS)
+			setBbItem(bbNames[3], "FEB_DIS",MENUPAGE_DISPLAY_SETTINGS)
+			setBbItem(bbNames[4], "FEB_LAN",MENUPAGE_LANGUAGE_SETTINGS)
+			setBbItem(bbNames[5], "FESZ_QU",MENUPAGE_EXIT)
+			bbTabCount = 6;
+		}
+	} else if (bbTabCount != 8) {
+		setBbItem(bbNames[0], "FEB_STA",MENUPAGE_STATS)
+		setBbItem(bbNames[1], "FEB_SAV",MENUPAGE_NEW_GAME)
+		setBbItem(bbNames[2], "FEB_BRI",MENUPAGE_BRIEFS)
+		setBbItem(bbNames[3], "FEB_CON",MENUPAGE_CONTROLLER_PC)
+		setBbItem(bbNames[4], "FEB_AUD",MENUPAGE_SOUND_SETTINGS)
+		setBbItem(bbNames[5], "FEB_DIS",MENUPAGE_DISPLAY_SETTINGS)
+		setBbItem(bbNames[6], "FEB_LAN",MENUPAGE_LANGUAGE_SETTINGS)
+		setBbItem(bbNames[7], "FESZ_QU",MENUPAGE_EXIT)
+		bbTabCount = 8;
+	}
+	menu->m_nCurrScreen = bbNames[0].screenId;
+	bottomBarActive = true;
+	curBottomBarOption = 0;
+	#undef setBbItem
+}
+#endif
+
 void
 CMenuManager::DrawFrontEnd()
 {
 	CFont::SetAlphaFade(255.0f);
 
 #ifdef PS2_LIKE_MENU
-	#define setBbItem(a, b, c) strcpy(a.name, b); a.screenId = c;
-	if (m_nCurrScreen == MENUPAGE_NONE) {
-		if (m_bGameNotLoaded) {
-			if (bbTabCount != 6) {
-				setBbItem(bbNames[0], "FEB_SAV",MENUPAGE_NEW_GAME)
-				setBbItem(bbNames[1], "FEB_CON",MENUPAGE_CONTROLLER_PC)
-				setBbItem(bbNames[2], "FEB_AUD",MENUPAGE_SOUND_SETTINGS)
-				setBbItem(bbNames[3], "FEB_DIS",MENUPAGE_DISPLAY_SETTINGS)
-				setBbItem(bbNames[4], "FEB_LAN",MENUPAGE_LANGUAGE_SETTINGS)
-				setBbItem(bbNames[5], "FESZ_QU",MENUPAGE_EXIT)
-				bbTabCount = 6;
-			}
-		} else {
-			if (bbTabCount != 8) {
-				setBbItem(bbNames[0], "FEB_STA",MENUPAGE_STATS)
-				setBbItem(bbNames[1], "FEB_SAV",MENUPAGE_NEW_GAME)
-				setBbItem(bbNames[2], "FEB_BRI",MENUPAGE_BRIEFS)
-				setBbItem(bbNames[3], "FEB_CON",MENUPAGE_CONTROLLER_PC)
-				setBbItem(bbNames[4], "FEB_AUD",MENUPAGE_SOUND_SETTINGS)
-				setBbItem(bbNames[5], "FEB_DIS",MENUPAGE_DISPLAY_SETTINGS)
-				setBbItem(bbNames[6], "FEB_LAN",MENUPAGE_LANGUAGE_SETTINGS)
-				setBbItem(bbNames[7], "FESZ_QU",MENUPAGE_EXIT)
-				bbTabCount = 8;
-			}
-		}
-		m_nCurrScreen = bbNames[0].screenId;
-		bottomBarActive = true;
-		curBottomBarOption = 0;
-	}
-	#undef setBbItem
+	OpenBottomBar(this);
 #else
 	OpenFirstPage(this);
 #endif

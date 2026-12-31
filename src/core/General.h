@@ -7,17 +7,9 @@ class CGeneral
 {
 public:
 	static float GetATanOfSteepXY(float x, float y){
-		if(y > 0.0f){
-			if(x > 0.0f)
-				return 0.5f*PI - Atan2(x / y, 1.0f);
-			else
-				return 0.5f*PI + Atan2(-x / y, 1.0f);
-		}else{
-			if(x > 0.0f)
-				return 1.5f*PI + Atan2(x / -y, 1.0f);
-			else
-				return 1.5f*PI - Atan2(-x / -y, 1.0f);
-		}
+		if(y > 0.0f)
+			return x > 0.0f ? 0.5f*PI - Atan2(x / y, 1.0f) : 0.5f*PI + Atan2(-x / y, 1.0f);
+		return x > 0.0f ? 1.5f*PI + Atan2(x / -y, 1.0f) : 1.5f*PI - Atan2(-x / -y, 1.0f);
 	}
 
 	static float GetATanOfXY(float x, float y){
@@ -26,21 +18,11 @@ public:
 		float xabs = Abs(x);
 		float yabs = Abs(y);
 
-		if(xabs < yabs){
+		if(xabs < yabs)
 			return GetATanOfSteepXY(x, y);
-		}else{
-			if(y > 0.0f){
-				if(x > 0.0f)
-					return Atan2(y / x, 1.0f);
-				else
-					return PI - Atan2(y / -x, 1.0f);
-			}else{
-				if(x > 0.0f)
-					return 2.0f*PI - Atan2(-y / x, 1.0f);
-				else
-					return PI + Atan2(-y / -x, 1.0f);
-			}
-		}
+		if(y > 0.0f)
+			return x > 0.0f ? Atan2(y / x, 1.0f) : PI - Atan2(y / -x, 1.0f);
+		return x > 0.0f ? 2.0f*PI - Atan2(-y / x, 1.0f) : PI + Atan2(-y / -x, 1.0f);
 	}
 
 	static float LimitToHalfTurns(float result, float halfTurn)
@@ -76,17 +58,9 @@ public:
 		if (y == 0.0f)
 			y = 0.0001f;
 
-		if (x > 0.0f) {
-			if (y > 0.0f)
-				return PI - Atan2(x / y, 1.0f);
-			else
-				return -Atan2(x / y, 1.0f);
-		} else {
-			if (y > 0.0f)
-				return -(PI + Atan2(x / y, 1.0f));
-			else
-				return -Atan2(x / y, 1.0f);
-		}
+		if (x > 0.0f)
+			return y > 0.0f ? PI - Atan2(x / y, 1.0f) : -Atan2(x / y, 1.0f);
+		return y > 0.0f ? -(PI + Atan2(x / y, 1.0f)) : -Atan2(x / y, 1.0f);
 	}
 	
 	static float GetAngleBetweenPoints(float x1, float y1, float x2, float y2)

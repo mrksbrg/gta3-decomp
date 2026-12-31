@@ -1,0 +1,96 @@
+diff --git a/src/fakerw/fake.cpp b/src/fakerw/fake.cpp
+index e7fb99a..4fdb959 100644
+--- a/src/fakerw/fake.cpp
++++ b/src/fakerw/fake.cpp
+@@ -352,10 +352,47 @@ GetFileMode(RwStreamAccessType accessType)
+ 	}
+ }
+ 
+-RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData) {
+-	StreamFile *file;
++static RwStream *
++OpenMemoryStream(const void *pData)
++{
+ 	StreamMemory *mem;
+ 	RwMemory *memargs;
++	StreamMemory fakemem;
++	memargs = (RwMemory*)pData;
++	mem = rwNewT(StreamMemory, 1, 0);
++	memcpy(mem, &fakemem, sizeof(StreamMemory));
++	if(mem->open(memargs->start, memargs->length))
++		return mem;
++	rwFree(mem);
++	return nil;
++}
++
++static RwStream *
++OpenFileStream(const void *pData, const char *mode)
++{
++	StreamFile *file;
++	StreamFile fakefile;
++	file = rwNewT(StreamFile, 1, 0);
++	memcpy(file, &fakefile, sizeof(StreamFile));
++#ifndef _WIN32
++	char *r = casepath((char*)pData);
++	if (r) {
++		if (file->open((char*)r, mode)) {
++			free(r);
++			return file;
++		}
++		free(r);
++	} else
++#endif
++	{
++		if (file->open((char*)pData, mode))
++			return file;
++	}
++	rwFree(file);
++	return nil;
++}
++
++RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData) {
+ 	const char *mode;
+ 
+ 	mode = GetFileMode(accessType);
+@@ -364,37 +401,10 @@ RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const v
+ 
+ 	// oh god this is horrible. librw streams really need fixing
+ 	switch(type){
+-	case rwSTREAMFILENAME:{
+-		StreamFile fakefile;
+-		file = rwNewT(StreamFile, 1, 0);
+-		memcpy(file, &fakefile, sizeof(StreamFile));
+-#ifndef _WIN32
+-		char *r = casepath((char*)pData);
+-		if (r) {
+-			if (file->open((char*)r, mode)) {
+-				free(r);
+-				return file;
+-			}
+-			free(r);
+-		} else
+-#endif
+-		{
+-			if (file->open((char*)pData, mode))
+-				return file;
+-		}
+-		rwFree(file);
+-		return nil;
+-	}
+-	case rwSTREAMMEMORY:{
+-		StreamMemory fakemem;
+-		memargs = (RwMemory*)pData;
+-		mem = rwNewT(StreamMemory, 1, 0);
+-		memcpy(mem, &fakemem, sizeof(StreamMemory));
+-		if(mem->open(memargs->start, memargs->length))
+-			return mem;
+-		rwFree(mem);
+-		return nil;
+-	}
++	case rwSTREAMFILENAME:
++		return OpenFileStream(pData, mode);
++	case rwSTREAMMEMORY:
++		return OpenMemoryStream(pData);
+ 	default:
+ 		assert(0 && "unknown type");
+ 		return nil;

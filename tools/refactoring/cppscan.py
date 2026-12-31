@@ -90,6 +90,10 @@ SCOPE = re.compile(r"(?:template\s*<[^<>{}()]*>\s*)?(?:(?:inline\s+)?namespace\b
 ACCESS = re.compile(r"(?:public|private|protected)\s*:$")
 
 
+BARE_HEAD = re.compile(r"(?:\w+\s*::\s*)*\w+\s*\(")
+ONLY_TYPE = re.compile(r"(?!(?:else|do|public|private|protected)\b)[A-Za-z_][\w:<>, \t]*[\w>][ \t*&]*$")
+
+
 def functions_in(lines, raw):
     out = []
     i = 0
@@ -109,6 +113,8 @@ def functions_in(lines, raw):
                 if not prev or prev[0] in "#}" or prev.endswith((";", "}")) or ACCESS.match(prev):
                     break
                 first -= 1
+        elif first and BARE_HEAD.match(line) and ONLY_TYPE.match(lines[first - 1].rstrip()):
+            first -= 1  # `CVector` and then `LocalPosForWalkAround(const WayAroundObject &way) {`
         header = " ".join(l.strip() for l in lines[first:i + 1] if not l.startswith("#"))
         end = i
         while end < len(lines) - 1 and not (end > i and (lines[end].startswith("}") or lines[end].rstrip() == "\t}}")):
@@ -147,12 +153,30 @@ def turned(condition):
     return m.group(1).strip() if m and not depth else ""
 
 
+def second_half(condition):
+    """`elif Y after ifdef X` for the #elif of `#ifdef X` / `#elif Y`, and for `#if !defined X && Y`, which says the same. Y stays word for word;
+    with an `||` or `?` outside of its brackets the second one says something else. \"\" for any other condition, as one behind two #elif."""
+    m = re.match(r"elif (?P<rest>(?:(?! after ).)+) after (?P<first>(?:ifdef|if) .+)$", condition)
+    if m:
+        first = plainly(m.group("first"))
+        return "elif %s after %s" % (m.group("rest"), first) if re.match(r"ifdef \w+$", first) else ""
+    m = re.match(r"if ! ?defined(?: (?P<a>[A-Za-z_]\w*)| ?\( ?(?P<b>[A-Za-z_]\w*) ?\)) ?&& ?(?P<rest>.+)$", condition)
+    depth = 0
+    for c in m.group("rest") if m else "":
+        depth += (c == "(") - (c == ")")
+        if depth < 0 or not depth and c in "|?,":
+            return ""
+    return "elif %s after ifdef %s" % (m.group("rest"), m.group("a") or m.group("b")) if m and not depth else ""
+
+
 def plainly(condition):
     """One switch that is or is not defined, in one way of writing: the #else of `#ifdef X` is `#ifndef X`, and
     `#if defined(X)` is `#ifdef X`. `#if !(X)`, with all of it in the brackets, is the #else of `#if X`. Any other condition as it is."""
     elses, rest = 0, condition
     while rest.startswith("else of "):
         elses, rest = elses + 1, rest[len("else of "):]
+    if not elses and second_half(rest):
+        return second_half(rest)
     inner = turned(rest)
     if inner:
         return plainly("else of " * (1 - elses % 2) + "if " + inner)
@@ -167,6 +191,11 @@ def plainly(condition):
 def branch(conditions):
     """The same for a branch: the directives from its #if to the one that begins it, without the #."""
     one = plainly("else of " + conditions[0]) if conditions[1:] == ["else"] else plainly(conditions[0])
+    if len(conditions) == 2 and conditions[1].startswith("elif"):
+        one = second_half("elif %s after %s" % (conditions[1][len("elif"):].strip(), conditions[0]))
+    if one.startswith("elif "):
+        rest, _, first = one[len("elif "):].partition(" after ")
+        return "%s / elif %s" % (first, rest)
     if conditions[1:] in ([], ["else"]):
         return one[len("else of "):] + " / else" if one.startswith("else of ") else one
     return " / ".join(conditions)

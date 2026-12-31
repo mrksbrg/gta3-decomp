@@ -371,97 +371,40 @@ void CWeather::ForceWeatherNow(int16 weather)
 	ForcedWeatherType = weather;
 }
 
+// Splashes around the place where the rain meets the ground
+static void
+AddSplashes(const CVector &np, const CColPoint &point, int num_splashes, const RwRGBA &colour)
+{
+	for (int j = 0; j < num_splashes; j++)
+		CParticle::AddParticle((CGeneral::GetRandomTrueFalse() ? PARTICLE_RAIN_SPLASH : PARTICLE_RAIN_SPLASHUP),
+			CVector(
+				np.x + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
+				np.y + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
+				point.point.z + 0.1f),
+			CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour);
+}
+
 void CWeather::ReleaseWeather()
 {
 	ForcedWeatherType = -1;
 }
 
-void CWeather::AddRain()
+static bool
+KeepsRoofRainOut(void)
 {
-	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
-		return;
 	if (TheCamera.GetLookingLRBFirstPerson()) {
 		CVehicle* pVehicle = FindPlayerVehicle();
 		if (pVehicle && pVehicle->CarHasRoof()) {
 			CParticle::RemovePSystem(PARTICLE_RAINDROP_2D);
-			return;
+			return true;
 		}
 	}
-	if (Rain <= 0.1f)
-		return;
-	static RwRGBA colour;
-	float screen_width = SCREEN_WIDTH;
-	float screen_height = SCREEN_HEIGHT;
-	int cur_frame = (int)(3 * Rain) & 3;
-	int num_drops = (int)(2 * Rain) + 2;
-	static int STATIC_RAIN_ANGLE = -45;
-	static int count = 1500;
-	static int add_angle = 1;
-	if (--count == 0) {
-		count = 1;
-		if (add_angle) {
-			STATIC_RAIN_ANGLE += 12;
-			if (STATIC_RAIN_ANGLE > 45) {
-				count = 1500;
-				add_angle = !add_angle;
-			}
-		}
-		else {
-			STATIC_RAIN_ANGLE -= 12;
-			if (STATIC_RAIN_ANGLE < -45) {
-				count = 1500;
-				add_angle = !add_angle;
-			}
-		}
-	}
-	float rain_angle = DEGTORAD(STATIC_RAIN_ANGLE + ((STATIC_RAIN_ANGLE < 0) ? 360 : 0));
-	float sin_angle = Sin(rain_angle);
-	float cos_angle = Cos(rain_angle);
-	float base_x = 0.0f * cos_angle - 1.0f * sin_angle;
-	float base_y = 1.0f * cos_angle + 0.0f * sin_angle;
-	CVector xpos(0.0f, 0.0f, 0.0f);
-	for (int i = 0; i < 2 * num_drops; i++) {
-		CVector dir;
-		dir.x = (CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) + base_x) * CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.y = (CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) + base_y) * CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.z = 0;
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, xpos, dir, nil, CGeneral::GetRandomNumberInRange(0.5f, 0.9f),
-			colour, 0, rain_angle + CGeneral::GetRandomNumberInRange(-10, 10), cur_frame);
-		xpos.x += screen_width / (2 * num_drops);
-		xpos.x += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
-	}
-	CVector ypos(0.0f, 0.0f, 0.0f);
-	for (int i = 0; i < num_drops; i++) {
-		CVector dir;
-		dir.x = (CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) + base_x) * CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.y = (CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) + base_y) * CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.z = 0;
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos, dir, nil, CGeneral::GetRandomNumberInRange(0.5f, 0.9f),
-			colour, 0, rain_angle + CGeneral::GetRandomNumberInRange(-10, 10), cur_frame);
-		ypos.y += screen_width / num_drops;
-		ypos.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
-	}
-	CVector ypos2(0.0f, 0.0f, 0.0f);
-	for (int i = 0; i < num_drops; i++) {
-		CVector dir;
-		dir.x = (CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) + base_x) * CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.y = (CGeneral::GetRandomNumberInRange(-0.5f, 0.5f) + base_y) * CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
-		dir.z = 0;
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos2, dir, nil, CGeneral::GetRandomNumberInRange(0.5f, 0.9f),
-			colour, 0, rain_angle + CGeneral::GetRandomNumberInRange(-10, 10), cur_frame);
-		ypos2.y += screen_width / num_drops;
-		ypos2.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
-	}
-	for (int i = 0; i < num_drops; i++) {
-		CVector pos;
-		pos.x = CGeneral::GetRandomNumberInRange(DROPLETS_LEFT_OFFSET, screen_width - DROPLETS_RIGHT_OFFSET);
-		pos.y = CGeneral::GetRandomNumberInRange(DROPLETS_TOP_OFFSET, screen_height - DROPLETS_TOP_OFFSET);
-		pos.z = 0.0f;
-		CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, CVector(0.0f, 0.0f, 0.0f), nil, CGeneral::GetRandomNumberInRange(0.5f, 0.9f),
-			colour, CGeneral::GetRandomNumberInRange(-10, 10), 360 - rain_angle + CGeneral::GetRandomNumberInRange(-30, 30), cur_frame, 50);
-	}
-	int num_splash_attempts = (int)(3 * Rain) + 1;
-	int num_splashes = (int)(3 * Rain) + 4;
+	return false;
+}
+
+static CVector
+FindMiddleOfSplashes(void)
+{
 	CVector splash_points[4];
 	splash_points[0] = CVector(-RwCameraGetViewWindow(TheCamera.m_pRwCamera)->x, RwCameraGetViewWindow(TheCamera.m_pRwCamera)->y, 1.0f) *
 		RwCameraGetFarClipPlane(TheCamera.m_pRwCamera) / (RwCameraGetFarClipPlane(TheCamera.m_pRwCamera) * *(CVector2D*)RwCameraGetViewWindow(TheCamera.m_pRwCamera)).Magnitude();
@@ -473,18 +416,165 @@ void CWeather::AddRain()
 		RwCameraGetFarClipPlane(TheCamera.m_pRwCamera) / (RwCameraGetFarClipPlane(TheCamera.m_pRwCamera) * *(CVector2D*)RwCameraGetViewWindow(TheCamera.m_pRwCamera)).Magnitude();
 	RwV3dTransformPoints(splash_points, splash_points, 4, RwFrameGetMatrix(RwCameraGetFrame(TheCamera.m_pRwCamera)));
 	CVector fp = (splash_points[0] + splash_points[1] + splash_points[2] + splash_points[3]) / 4;
+	return fp;
+}
+
+static void
+TurnRainBack(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
+{
+	STATIC_RAIN_ANGLE -= 12;
+	if (STATIC_RAIN_ANGLE < -45) {
+		count = 1500;
+		add_angle = !add_angle;
+	}
+}
+
+// Lets the rain swing slowly from one side to the other
+static void
+TurnRain(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
+{
+	if (--count != 0)
+		return;
+	count = 1;
+	if (add_angle) {
+		STATIC_RAIN_ANGLE += 12;
+		if (STATIC_RAIN_ANGLE > 45) {
+			count = 1500;
+			add_angle = !add_angle;
+		}
+	}
+	else {
+		TurnRainBack(STATIC_RAIN_ANGLE, count, add_angle);
+	}
+}
+
+// How the drops look and fall on the screen
+struct RainOnScreen
+{
+	const RwRGBA *colour;
+	float width;
+	float height;
+	float angle;
+	float baseX;
+	float baseY;
+	int frame;
+	int numDrops;
+};
+
+// Drops that start at the upper edge
+static void
+AddDropsFromTop(const RainOnScreen &rain)
+{
+	CVector xpos(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < 2 * rain.numDrops; i++) {
+		CVector dir;
+		float swayXTop = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		float speedXTop = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		dir.x = (swayXTop + rain.baseX) * speedXTop;
+		float swayYTop = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		float speedYTop = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		dir.y = (swayYTop + rain.baseY) * speedYTop;
+		dir.z = 0;
+		int32 turnTop = CGeneral::GetRandomNumberInRange(-10, 10);
+		float sizeTop = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, xpos, dir, nil, sizeTop,
+			*rain.colour, 0, rain.angle + turnTop, rain.frame);
+		xpos.x += rain.width / (2 * rain.numDrops);
+		xpos.x += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
+	}
+}
+
+// Drops that start at the sides
+static void
+AddDropsFromSides(const RainOnScreen &rain)
+{
+	CVector ypos(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < rain.numDrops; i++) {
+		CVector dir;
+		float swayXSide = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		float speedXSide = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		dir.x = (swayXSide + rain.baseX) * speedXSide;
+		float speedYSide = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		float swayYSide = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		dir.y = (swayYSide + rain.baseY) * speedYSide;
+		dir.z = 0;
+		float sizeSide = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		int32 turnSide = CGeneral::GetRandomNumberInRange(-10, 10);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos, dir, nil, sizeSide,
+			*rain.colour, 0, rain.angle + turnSide, rain.frame);
+		ypos.y += rain.width / rain.numDrops;
+		ypos.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
+	}
+	CVector ypos2(0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < rain.numDrops; i++) {
+		CVector dir;
+		float speedXSide2 = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		float swayXSide2 = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		dir.x = (swayXSide2 + rain.baseX) * speedXSide2;
+		float speedYSide2 = CGeneral::GetRandomNumberInRange(10.0f, 25.0f);
+		float swayYSide2 = CGeneral::GetRandomNumberInRange(-0.5f, 0.5f);
+		dir.y = (swayYSide2 + rain.baseY) * speedYSide2;
+		dir.z = 0;
+		int32 turnSide2 = CGeneral::GetRandomNumberInRange(-10, 10);
+		float sizeSide2 = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, ypos2, dir, nil, sizeSide2,
+			*rain.colour, 0, rain.angle + turnSide2, rain.frame);
+		ypos2.y += rain.width / rain.numDrops;
+		ypos2.y += CGeneral::GetRandomNumberInRange(-25.0f, 25.0f);
+	}
+}
+
+// Drops that stay on the screen for a while
+static void
+AddDroplets(const RainOnScreen &rain)
+{
+	for (int i = 0; i < rain.numDrops; i++) {
+		CVector pos;
+		pos.x = CGeneral::GetRandomNumberInRange(DROPLETS_LEFT_OFFSET, rain.width - DROPLETS_RIGHT_OFFSET);
+		pos.y = CGeneral::GetRandomNumberInRange(DROPLETS_TOP_OFFSET, rain.height - DROPLETS_TOP_OFFSET);
+		pos.z = 0.0f;
+		int32 turnDroplet = CGeneral::GetRandomNumberInRange(-30, 30);
+		int32 spinDroplet = CGeneral::GetRandomNumberInRange(-10, 10);
+		float sizeDroplet = CGeneral::GetRandomNumberInRange(0.5f, 0.9f);
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, pos, CVector(0.0f, 0.0f, 0.0f), nil, sizeDroplet,
+			*rain.colour, spinDroplet, 360 - rain.angle + turnDroplet, rain.frame, 50);
+	}
+}
+
+void CWeather::AddRain()
+{
+	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
+		return;
+	if (KeepsRoofRainOut())
+		return;
+	if (Rain <= 0.1f)
+		return;
+	static RwRGBA colour;
+	float screen_width = SCREEN_WIDTH;
+	float screen_height = SCREEN_HEIGHT;
+	int cur_frame = (int)(3 * Rain) & 3;
+	int num_drops = (int)(2 * Rain) + 2;
+	static int STATIC_RAIN_ANGLE = -45;
+	static int count = 1500;
+	static int add_angle = 1;
+	TurnRain(STATIC_RAIN_ANGLE, count, add_angle);
+	float rain_angle = DEGTORAD(STATIC_RAIN_ANGLE + ((STATIC_RAIN_ANGLE < 0) ? 360 : 0));
+	float sin_angle = Sin(rain_angle);
+	float cos_angle = Cos(rain_angle);
+	float base_x = 0.0f * cos_angle - 1.0f * sin_angle;
+	float base_y = 1.0f * cos_angle + 0.0f * sin_angle;
+	AddDropsFromTop({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
+	AddDropsFromSides({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
+	AddDroplets({ &colour, screen_width, screen_height, rain_angle, base_x, base_y, cur_frame, num_drops });
+	int num_splash_attempts = (int)(3 * Rain) + 1;
+	int num_splashes = (int)(3 * Rain) + 4;
+	CVector fp = FindMiddleOfSplashes();
 	for (int i = 0; i < num_splash_attempts; i++) {
 		CColPoint point;
 		CEntity* entity;
 		CVector np = fp + CVector(CGeneral::GetRandomNumberInRange(-SPLASH_CHECK_RADIUS, SPLASH_CHECK_RADIUS), CGeneral::GetRandomNumberInRange(-SPLASH_CHECK_RADIUS, SPLASH_CHECK_RADIUS), 0.0f);
 		if (CWorld::ProcessVerticalLine(np + CVector(0.0f, 0.0f, 40.0f), -40.0f, point, entity, true, false, false, false, true, false, nil)) {
-			for (int j = 0; j < num_splashes; j++)
-				CParticle::AddParticle((CGeneral::GetRandomTrueFalse() ? PARTICLE_RAIN_SPLASH : PARTICLE_RAIN_SPLASHUP),
-					CVector(
-						np.x + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
-						np.y + CGeneral::GetRandomNumberInRange(-SPLASH_OFFSET_RADIUS, SPLASH_OFFSET_RADIUS),
-						point.point.z + 0.1f),
-					CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colour);
+			AddSplashes(np, point, num_splashes, colour);
 		}
 	}
 }

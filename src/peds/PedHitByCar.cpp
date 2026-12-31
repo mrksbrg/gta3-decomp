@@ -345,6 +345,15 @@ RememberCarThatHit(CPed *ped, CVehicle *car)
 		ped->m_pCollidingEntity = car;
 }
 
+static bool
+IsHitByFront(CVehicle *car, const CVector &distVec, uint8 randVal)
+{
+	float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
+
+	// carFrontAndDistDotProd <= 0.0 car looks to us
+	return HitsFrontOfCar(carFrontAndDistDotProd, randVal);
+}
+
 static void
 BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 {
@@ -381,29 +390,24 @@ BeRunOver(CPed *ped, CVehicle *car, CVector &distVec)
 				MoveWithCarAndSplatter(ped, car, damageDir);
 
 			}
+		} else if (IsHitByFront(car, distVec, randVal)) {
+			killMethod = WEAPONTYPE_RUNOVERBYCAR;
+			nodeToDamage = PED_HEAD;
+			MoveWithCarAndSplatter(ped, car, damageDir);
+
 		} else {
-			float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
+			nodeToDamage = PED_MID;
+			float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(ped, car, vehColModel);
 
-			// carFrontAndDistDotProd <= 0.0 car looks to us
-			if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
-				killMethod = WEAPONTYPE_RUNOVERBYCAR;
-				nodeToDamage = PED_HEAD;
-				MoveWithCarAndSplatter(ped, car, damageDir);
+			// TODO: What are we doing down here?
+			float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
 
-			} else {
-				nodeToDamage = PED_MID;
-				float pedJumpSpeedToReachHighestZ = FindSpeedToReachTop(ped, car, vehColModel);
+			FindThrowDirection(car, distVec, damageDir, unknown);
 
-				// TODO: What are we doing down here?
-				float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
+			ped->m_vecMoveSpeed = distVec;
+			TurnDamageAround(damageDir);
 
-				FindThrowDirection(car, distVec, damageDir, unknown);
-
-				ped->m_vecMoveSpeed = distVec;
-				TurnDamageAround(damageDir);
-
-				ThrowBonnet(car);
-			}
+			ThrowBonnet(car);
 		}
 	}
 
