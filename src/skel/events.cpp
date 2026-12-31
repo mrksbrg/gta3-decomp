@@ -175,6 +175,16 @@ SetOtherKeysOfPadTwo(RwInt32 c, CPad *pad1, int16 value)
 	SetShockKeys(c, pad1, value);
 }
 
+static void
+PressKeysOfPadTwo(RwInt32 c, CPad *pad1)
+{
+	if ( CPad::m_bMapPadOneToPadTwo )
+	{
+		PressStickKeys(c, pad1);
+		SetOtherKeysOfPadTwo(c, pad1, 255);
+	}
+}
+
 static RsEventStatus 
 HandleKeyDown(RsKeyStatus *keyStatus)
 {
@@ -195,11 +205,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 		}
 
 		
-		if ( CPad::m_bMapPadOneToPadTwo )
-		{
-			PressStickKeys(c, pad1);
-			SetOtherKeysOfPadTwo(c, pad1, 255);
-		}
+		PressKeysOfPadTwo(c, pad1);
 	}
 	
 	return rsEVENTPROCESSED;
