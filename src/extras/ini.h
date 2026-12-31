@@ -503,6 +503,122 @@ namespace mINI
 
 		std::string filename;
 
+		bool endsWithText(T_LineData const& output) const
+		{
+			return output.size() > 0 && !output.back().empty();
+		}
+
+		void addNewSections(T_LineData& output, INIStructure& data, INIStructure& original)
+		{
+			for (auto const& it : data)
+			{
+				auto const& section = it.first;
+				if (original.has(section))
+				{
+					continue;
+				}
+				if (prettyPrint && endsWithText(output))
+				{
+					output.emplace_back();
+				}
+				output.emplace_back("[" + section + "]");
+				auto const& collection = it.second;
+				for (auto const& it2 : collection)
+				{
+					auto key = it2.first;
+					auto value = it2.second;
+					INIStringUtil::replace(key, "=", "\\=");
+					INIStringUtil::trim(value);
+					output.emplace_back(
+						key + ((prettyPrint) ? " = " : "=") + value
+					);
+				}
+			}
+		}
+
+		void findNewKeys(T_LineData& linesToAdd, INIMap<std::string> const& collection, INIMap<std::string> const& collectionOriginal)
+		{
+			for (auto const& it : collection)
+			{
+				auto key = it.first;
+				if (collectionOriginal.has(key))
+				{
+					continue;
+				}
+				auto value = it.second;
+				INIStringUtil::replace(key, "=", "\\=");
+				INIStringUtil::trim(value);
+				linesToAdd.emplace_back(
+					key + ((prettyPrint) ? " = " : "=") + value
+				);
+			}
+		}
+
+		void findNewKeysOfSection(T_LineData& linesToAdd, std::string const& sectionCurrent, INIStructure& data, INIStructure& original)
+		{
+			if (data.has(sectionCurrent) && original.has(sectionCurrent))
+			{
+				auto const& collection = data[sectionCurrent];
+				auto const& collectionOriginal = original[sectionCurrent];
+				findNewKeys(linesToAdd, collection, collectionOriginal);
+			}
+		}
+
+		void insertLines(T_LineData& output, std::size_t lastKeyLine, T_LineData const& linesToAdd)
+		{
+			if (!linesToAdd.empty())
+			{
+				output.insert(
+					output.begin() + lastKeyLine,
+					linesToAdd.begin(),
+					linesToAdd.end()
+				);
+			}
+		}
+
+		void changeValue(T_LineData& output, std::string const& line, std::string& outputValue)
+		{
+			INIStringUtil::trim(outputValue);
+			auto lineNorm = line;
+			INIStringUtil::replace(lineNorm, "\\=", "  ");
+			auto equalsAt = lineNorm.find_first_of('=');
+			auto valueAt = lineNorm.find_first_not_of(
+				INIStringUtil::whitespaceDelimiters,
+				equalsAt + 1
+			);
+			std::string outputLine = line.substr(0, valueAt);
+			if (prettyPrint && equalsAt + 1 == valueAt)
+			{
+				outputLine += " ";
+			}
+			outputLine += outputValue;
+			output.emplace_back(outputLine);
+		}
+
+		void keepKeyLine(T_LineData& output, std::string const& line, std::string const& value, std::string& outputValue)
+		{
+			if (value == outputValue)
+			{
+				output.emplace_back(line);
+			}
+			else
+			{
+				changeValue(output, line, outputValue);
+			}
+		}
+
+		void keepOtherLine(T_LineData& output, std::string const& line, bool isKnown, bool& discardNextEmpty)
+		{
+			if (discardNextEmpty && line.empty())
+			{
+				discardNextEmpty = false;
+			}
+			else if (isKnown)
+			{
+				output.emplace_back(line);
+			}
+		}
+
 		T_LineData getLazyOutput(T_LineDataPtr const& lineData, INIStructure& data, INIStructure& original)
 		{
 			T_LineData output;
@@ -557,74 +673,21 @@ namespace mINI
 							if (collection.has(key))
 							{
 								auto outputValue = collection[key];
-								if (value == outputValue)
-								{
-									output.emplace_back(*line);
-								}
-								else
-								{
-									INIStringUtil::trim(outputValue);
-									auto lineNorm = *line;
-									INIStringUtil::replace(lineNorm, "\\=", "  ");
-									auto equalsAt = lineNorm.find_first_of('=');
-									auto valueAt = lineNorm.find_first_not_of(
-										INIStringUtil::whitespaceDelimiters,
-										equalsAt + 1
-									);
-									std::string outputLine = line->substr(0, valueAt);
-									if (prettyPrint && equalsAt + 1 == valueAt)
-									{
-										outputLine += " ";
-									}
-									outputLine += outputValue;
-									output.emplace_back(outputLine);
-								}
+								keepKeyLine(output, *line, value, outputValue);
 								lastKeyLine = output.size();
 							}
 						}
 					}
 					else
 					{
-						if (discardNextEmpty && line->empty())
-						{
-							discardNextEmpty = false;
-						}
-						else if (parseResult != INIParser::PDataType::PDATA_UNKNOWN)
-						{
-							output.emplace_back(*line);
-						}
+						keepOtherLine(output, *line, parseResult != INIParser::PDataType::PDATA_UNKNOWN, discardNextEmpty);
 					}
 				}
 				if (writeNewKeys || std::next(line) == lineData->end())
 				{
 					T_LineData linesToAdd;
-					if (data.has(sectionCurrent) && original.has(sectionCurrent))
-					{
-						auto const& collection = data[sectionCurrent];
-						auto const& collectionOriginal = original[sectionCurrent];
-						for (auto const& it : collection)
-						{
-							auto key = it.first;
-							if (collectionOriginal.has(key))
-							{
-								continue;
-							}
-							auto value = it.second;
-							INIStringUtil::replace(key, "=", "\\=");
-							INIStringUtil::trim(value);
-							linesToAdd.emplace_back(
-								key + ((prettyPrint) ? " = " : "=") + value
-							);
-						}
-					}
-					if (!linesToAdd.empty())
-					{
-						output.insert(
-							output.begin() + lastKeyLine,
-							linesToAdd.begin(),
-							linesToAdd.end()
-						);
-					}
+					findNewKeysOfSection(linesToAdd, sectionCurrent, data, original);
+					insertLines(output, lastKeyLine, linesToAdd);
 					if (writeNewKeys)
 					{
 						writeNewKeys = false;
@@ -632,30 +695,7 @@ namespace mINI
 					}
 				}
 			}
-			for (auto const& it : data)
-			{
-				auto const& section = it.first;
-				if (original.has(section))
-				{
-					continue;
-				}
-				if (prettyPrint && output.size() > 0 && !output.back().empty())
-				{
-					output.emplace_back();
-				}
-				output.emplace_back("[" + section + "]");
-				auto const& collection = it.second;
-				for (auto const& it2 : collection)
-				{
-					auto key = it2.first;
-					auto value = it2.second;
-					INIStringUtil::replace(key, "=", "\\=");
-					INIStringUtil::trim(value);
-					output.emplace_back(
-						key + ((prettyPrint) ? " = " : "=") + value
-					);
-				}
-			}
+			addNewSections(output, data, original);
 			return output;
 		}
 

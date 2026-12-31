@@ -63,33 +63,47 @@ GetSecondNodeOnWay(CPathNode *closeNode2, CPathNode *testNode)
 	return closeNode2 ? closeNode2 : testNode;
 }
 
+struct SeekRange
+{
+	CVector2D closeDist;
+	CVector2D farDist;
+	CPathNode *closeNode;
+	CPathNode *closeNode2;
+};
+
+static void
+TakeNodeInRange(CPed *ped, CPathNode *testNode, const CVector2D &posDiff, SeekRange &range)
+{
+	float dist = posDiff.MagnitudeSqr();
+
+	if (range.farDist.MagnitudeSqr() > dist) {
+
+		if (range.closeDist.MagnitudeSqr() <= dist) {
+			ped->m_pNextPathNode = range.closeNode;
+			range.closeDist = posDiff;
+		} else {
+			ped->m_pNextPathNode = GetSecondNodeOnWay(range.closeNode2, testNode);
+			range.farDist = posDiff;
+		}
+	}
+}
+
 // Some helper function which doesn't exist in og game.
 inline void
-SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVector2D farDist, CPathNode *closeNode, CPathNode *closeNode2, int runCount = 3)
+SelectClosestNodeForSeek(CPed *ped, CPathNode *node, SeekRange range, int runCount = 3)
 {
 	for (int i = 0; i < node->numLinks; i++) {
 
 		CPathNode *testNode = &ThePaths.m_pathNodes[ThePaths.ConnectedNode(i + node->firstLink)];
 
-		if (!IsNewNode(testNode, closeNode, closeNode2))
+		if (!IsNewNode(testNode, range.closeNode, range.closeNode2))
 			continue;
 
 		CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
-		float dist = posDiff.MagnitudeSqr();
-
-		if (farDist.MagnitudeSqr() > dist) {
-
-			if (closeDist.MagnitudeSqr() <= dist) {
-				ped->m_pNextPathNode = closeNode;
-				closeDist = posDiff;
-			} else {
-				ped->m_pNextPathNode = GetSecondNodeOnWay(closeNode2, testNode);
-				farDist = posDiff;
-			}
-		}
+		TakeNodeInRange(ped, testNode, posDiff, range);
 
 		if (--runCount > 0)
-			SelectClosestNodeForSeek(ped, testNode, closeDist, farDist, closeNode, GetSecondNodeOnWay(closeNode2, testNode), runCount);
+			SelectClosestNodeForSeek(ped, testNode, { range.closeDist, range.farDist, range.closeNode, GetSecondNodeOnWay(range.closeNode2, testNode) }, runCount);
 	}
 }
 
@@ -116,7 +130,7 @@ CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 	CPathNode *closestNode = &ThePaths.m_pathNodes[closestNodeId];
 	CVector2D closeDist(m_vecSeekPos - closestNode->GetPosition());
 
-	SelectClosestNodeForSeek(this, closestNode, closeDist, seekPosDist, closestNode, nil);
+	SelectClosestNodeForSeek(this, closestNode, { closeDist, seekPosDist, closestNode, nil });
 
 	// Above function decided that going to the next node is more logical than seeking the object.
 	if (m_pNextPathNode) {

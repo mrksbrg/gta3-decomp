@@ -373,3 +373,15 @@ lap1-367,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:09,7863
 lap1-368,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 05:23,adfb6d6cdd,7.68,0,2026-12-31 05:24,ab1e0778dd,7.68,undone,
 lap1-369,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 05:25,e561649fc1,6.36,1,2026-12-31 05:27,4660187715,6.4,kept,
 lap1-370,src/peds/PedWalkAround.cpp,function CPed::SetDirectionToWalkAroundObject,2026-12-31 05:27,f2ac1b78e9,5.73,30,2026-12-31 05:59,548ef7fd1b,7.11,kept,6.5
+lap1-371,src/peds/PedWalkAround.cpp,function LocalPosForWalkAround,2026-12-31 06:06,918c6244be,7.11,0,2026-12-31 06:08,5c5e795182,7.11,undone,
+lap1-372,src/peds/PedAI.cpp,function SelectClosestNodeForSeek,2026-12-31 06:09,57067b036d,9.53,2,2026-12-31 06:11,596ea80f5b,10.0,kept,
+lap1-373,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 06:11,be408888e6,7.68,2,2026-12-31 06:12,fba98057d4,8.24,kept,
+lap1-374,src/extras/ini.h,function mINI::INIWriter::getLazyOutput,2026-12-31 06:12,d3b84b5667,6.63,8,2026-12-31 06:20,70c92b4ff0,8.17,kept,
+lap1-375,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:20,9c09de0407,7.11,4,2026-12-31 06:28,eebe68833e,7.11,undone,9.9
+lap1-376,src/peds/PedWalkAround.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 06:28,74ca7a0df2,7.11,10,2026-12-31 06:48,2e94c2d089,8.35,kept,
+lap1-377,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 06:51,989284b69a,6.4,1,2026-12-31 06:55,75fb833b1f,6.43,kept,
+lap1-378,src/core/FrontendController.cpp,function CMenuManager::PrintController,2026-12-31 06:57,9d231dfce8,8.24,2,2026-12-31 06:58,8fcf4e40d2,8.87,kept,
+lap1-379,src/core/Frontend.cpp,function CMenuManager::Draw,2026-12-31 06:59,a0fab3d48c,6.43,7,2026-12-31 07:11,84dc91739a,7.88,kept,
+lap1-380,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:11,33b45be0dc,7.88,1,2026-12-31 07:12,91d38211cb,8.35,kept,
+lap1-381,src/peds/PedInterests.cpp,function CPed::LookForInterestingNodes,2026-12-31 07:14,7318cbb46b,7.52,0,2026-12-31 07:15,efba7fdf0d,7.52,undone,
+lap1-382,src/core/Frontend.cpp,function DrawRow,2026-12-31 07:16,70f71029ab,8.89,4,2026-12-31 07:24,328b5eb9d6,9.09,kept,
