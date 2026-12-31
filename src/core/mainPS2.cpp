@@ -208,6 +208,28 @@ ClearScreenBehindMenu(void)
 	RsCameraBeginUpdate(Scene.camera);
 }
 
+static void
+EndFrame(void)
+{
+	DoFade();
+	Render2dStuffAfterFade();
+	CCredits::Render();
+
+	DoRWStuffEndOfFrame();
+
+	while (frameCount < 2)
+		;
+
+	frameCount = 0;
+
+	CTimer::Update();
+
+	POP_MEMID();	// MEMID_RENDER
+
+	if (g_SlowMode)
+		ProcessSlowMode();
+}
+
 void TheGame(void)
 {
 	printf("Into TheGame!!!\n");
@@ -288,23 +310,7 @@ void TheGame(void)
 				break;
 			}
 
-			DoFade();
-			Render2dStuffAfterFade();
-			CCredits::Render();
-
-			DoRWStuffEndOfFrame();
-
-			while (frameCount < 2)
-				;
-
-			frameCount = 0;
-
-			CTimer::Update();
-
-			POP_MEMID();	// MEMID_RENDER
-
-			if (g_SlowMode)
-				ProcessSlowMode();
+			EndFrame();
 		}
 
 		CPad::ResetCheats();
