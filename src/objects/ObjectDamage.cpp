@@ -36,6 +36,14 @@ HurtBodyInPlaster(CObject *object, float &amount, bool &bBodyCastDamageEffect)
 }
 
 static void
+AddPiece(const CVector &vecPos, const CVector &vecDir, const RwRGBA &color, int32 currentFrame)
+{
+	float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+	int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
+	CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
+}
+
+static void
 ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 {
 	const RwRGBA color = { 96, 48, 0, 255 };
@@ -48,9 +56,7 @@ ThrowCardboardPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
 		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom) , color.blue, color.alpha };
-		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
+		AddPiece(vecPos, vecDir, randomColor, currentFrame);
 	}
 }
 
@@ -67,9 +73,7 @@ ThrowWoodenPieces(const CVector &vecPos, float fDirectionZ, int8 &nFrameGen)
 		int32 currentFrame = nFrameGen & 3;
 		float fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
 		RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom), uint8(color.blue * fRandom), color.alpha };
-		float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-		int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-		CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
+		AddPiece(vecPos, vecDir, randomColor, currentFrame);
 	}
 }
 
@@ -83,9 +87,7 @@ ThrowStripedPiece(const CVector &vecPos, const CVector &vecDir, int8 &nFrameGen)
 	RwRGBA color = color2;
 	if (nFrameGen & 1)
 		color = color1;
-	float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
-	int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
-	CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
+	AddPiece(vecPos, vecDir, color, currentFrame);
 }
 
 static void
