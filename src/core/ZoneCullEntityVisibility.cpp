@@ -109,17 +109,37 @@ IsRowVisible(const ViewOfBox &view, const RowOnFace &row, int end)
 	return false;
 }
 
-static bool
-IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+// Rows of points on two opposite faces of the box, and the points in each row
+struct FaceOfBox
 {
-	int x;
-	for(x = 0; x < grid.numX; x++){
-		CVector pMinZ = box.vecMin + x*grid.stepX*box.dirx;
-		CVector pMaxZ = box.vecMin + x*grid.stepX*box.dirx + box.dirz;
-		if(IsRowVisible(view, { 0, pMinZ, pMaxZ, grid.stepY, box.diry }, grid.numY))
+	int first;
+	int end;
+	float step;
+	CVector along;
+	CVector across;
+	int firstInRow;
+	int endOfRow;
+	float stepInRow;
+	CVector alongRow;
+};
+
+static bool
+IsFaceVisible(const ViewOfBox &view, const CVector &vecMin, const FaceOfBox &face)
+{
+	int i;
+	for(i = face.first; i < face.end; i++){
+		CVector pMin = vecMin + i*face.step*face.along;
+		CVector pMax = vecMin + i*face.step*face.along + face.across;
+		if(IsRowVisible(view, { face.firstInRow, pMin, pMax, face.stepInRow, face.alongRow }, face.endOfRow))
 			return true;
 	}
 	return false;
+}
+
+static bool
+IsFaceXYVisible(const ViewOfBox &view, const BoxOfEntity &box, const GridOnBox &grid)
+{
+	return IsFaceVisible(view, box.vecMin, { 0, grid.numX, grid.stepX, box.dirx, box.dirz, 0, grid.numY, grid.stepY, box.diry });
 }
 
 static bool
