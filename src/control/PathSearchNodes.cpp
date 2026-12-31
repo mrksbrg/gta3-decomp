@@ -48,15 +48,21 @@ GetWeightedDistance(CPathNode &node, const CVector &coors)
 	       3.0f*Abs(node.GetZ() - coors.z);
 }
 
+struct tNodeToCheck
+{
+	CPathFind *paths;
+	int i;
+};
+
 static void
-KeepClosestNode(CPathFind *paths, int i, const CVector &coors, float &closestDist, int &closestNode)
+KeepClosestNode(const tNodeToCheck &node, const CVector &coors, float &closestDist, int &closestNode)
 {
 	float dist;
 
-	dist = GetWeightedDistance(paths->m_pathNodes[i], coors);
+	dist = GetWeightedDistance(node.paths->m_pathNodes[node.i], coors);
 	if(dist < closestDist){
 		closestDist = dist;
-		closestNode = i;
+		closestNode = node.i;
 	}
 }
 
@@ -92,7 +98,7 @@ CPathFind::FindNodeClosestToCoors(CVector coors, const tNodesInReach &nodes, boo
 		switch(m_pathNodes[i].unkBits){
 		case 1:
 		case 2:
-			KeepClosestNode(this, i, coors, closestDist, closestNode);
+			KeepClosestNode({ this, i }, coors, closestDist, closestNode);
 			break;
 		}
 	}
