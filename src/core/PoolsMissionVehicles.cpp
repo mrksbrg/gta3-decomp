@@ -49,14 +49,14 @@ CountMissionVehicle(CVehicle *pVehicle, int &nNumCars, int &nNumBoats)
 #ifdef FIX_BUGS
 	if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
 #else
-	if (!pVehicle->pDriver && !bHasPassenger) {
+	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
 #endif
 		if (pVehicle->IsCar() && IsKeptInSave(pVehicle, bForceSaving))
 			++nNumCars;
 		if (pVehicle->IsBoat() && IsKeptInSave(pVehicle, bForceSaving))
 			++nNumBoats;
 #else
-	if (!pVehicle->pDriver && !bHasPassenger) {
+	if (IsVehicleEmpty(pVehicle, bHasPassenger)) {
 		if (pVehicle->IsCar() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
 			++nNumCars;
 		if (pVehicle->IsBoat() && pVehicle->VehicleCreatedBy == MISSION_VEHICLE)
