@@ -2155,6 +2155,13 @@ ReadLeftStick(const GLFWgamepadstate &gamepadState, const float *axes, int numAx
 	leftStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_Y] : numAxes >= 2 ? axes[1] : 0.0f;
 }
 
+static void
+ReadRightStick(const GLFWgamepadstate &gamepadState, const float *axes, int numAxes)
+{
+	rightStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_X] : numAxes >= 3 ? axes[2] : 0.0f;
+	rightStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y] : numAxes >= 4 ? axes[3] : 0.0f;
+}
+
 void CapturePad(RwInt32 padID)
 {
 	int8 glfwPad = -1;
@@ -2207,8 +2214,7 @@ void CapturePad(RwInt32 padID)
 	if ( glfwPad != -1 ) {
 		ReadLeftStick(gamepadState, axes, numAxes);
 
-		rightStickPos.x = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_X] : numAxes >= 3 ? axes[2] : 0.0f;
-		rightStickPos.y = ControlsManager.m_NewState.isGamepad ? gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y] : numAxes >= 4 ? axes[3] : 0.0f;
+		ReadRightStick(gamepadState, axes, numAxes);
 	}
 	
 	{
