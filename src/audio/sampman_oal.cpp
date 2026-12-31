@@ -720,13 +720,12 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					nFile = 0;
 					return OpenAndStartFromPosition(nFile, nStream, position);
 
-				} else {
-					OpenPreviousSong(e, nFile, nStream, filename);
-					
-					if (ResumeSong(nStream, position))
-						return TRUE;
-					// fall through, start playing from another song
 				}
+				OpenPreviousSong(e, nFile, nStream, filename);
+				
+				if (ResumeSong(nStream, position))
+					return TRUE;
+				// fall through, start playing from another song
 			} else {
 				tMP3Entry *mp3;
 				if ( !FindNextMP3(mp3) )
