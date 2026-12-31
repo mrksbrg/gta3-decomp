@@ -152,12 +152,12 @@ IsInLineOfSight(const CVector &ourPos, CPed *nearPed)
 static void
 LookForEnemy(CPed *ped, int fearFlags, const CVector &ourPos, ClosestThreat &threat)
 {
-	bool weSawOurEnemy = false;
-	bool weMaySeeOurEnemy = false;
-	float closestEnemyDist = 60.0f;
 	if (!IsTimeToLookForEnemies(ped))
 		return;
 
+	bool weSawOurEnemy = false;
+	bool weMaySeeOurEnemy = false;
+	float closestEnemyDist = 60.0f;
 	for (int i = 0; i < ped->m_numNearPeds; ++i) {
 		if (IsNoThreatTo(ped, ped->m_nearPeds[i]))
 			continue;
