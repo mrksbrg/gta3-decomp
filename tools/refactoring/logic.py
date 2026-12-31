@@ -1849,7 +1849,13 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None,
     first = {} if lines is not None else None
     if structs:
         both = taken.both_apart(texts_of)[0]  # start values may stand in another order (Recipe R), or go on into the struct (V)
-        return compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
+        out = compared(files, base, tip, both, beside=beside, deep=True, begin=True) and compared(files, base, tip, both, beside=beside, deep=True)
+        if out:  # a local with a constant start value may go into the helper with its block, as in Recipe E
+            values = functools.lru_cache(None)(lambda name, k: takes_a_value(name, k, tip))
+            less = {f: starts.without(*ab, values, f, lambda name: bodies(name, tip)) for f, ab in both.items()}
+            if less != both and not compared(files, base, tip, less, beside=beside, deep=True):
+                return []
+        return out
     out = compared(files, base, tip, texts_of, runs_of, first, beside=beside)
     if out:  # look into the functions that take a variable by a reference: do they only read it?
         again = {} if lines is not None else None
