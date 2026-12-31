@@ -1,72 +1,71 @@
 diff --git a/src/save/MemoryCardFiles.cpp b/src/save/MemoryCardFiles.cpp
-index 15f1dee..0779448 100644
+index 15f1dee..a3ad956 100644
 --- a/src/save/MemoryCardFiles.cpp
 +++ b/src/save/MemoryCardFiles.cpp
-@@ -48,6 +48,22 @@ extern char PCCardsPath[260];
+@@ -48,6 +48,27 @@ extern char PCCardsPath[260];
  extern char PCCardDir[MAX_CARDS][12];
  #endif
  
 +#if !defined(PS2)
-+static int32
-+OpenFileOnCard(char *path, int32 cardID, const char *filename, const char *mode)
++// A file on a card, how to open it, and room for its path
++struct FileToOpen
 +{
-+	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
-+	int32 file = CFileMgr::OpenFile(path, mode);
++	char *path;
++	int32 cardID;
++	const char *filename;
++	const char *mode;
++};
++
++static void
++TryFolderAbove(const FileToOpen &wanted, int32 &file)
++{
 +	if (file == 0)
 +	{
-+		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
-+		file = CFileMgr::OpenFile(path, mode);
++		sprintf(wanted.path, "%s\\%s\\%s", PCCardsPath, PCCardDir[wanted.cardID], wanted.filename);
++		file = CFileMgr::OpenFile(wanted.path, wanted.mode);
 +	}
-+
-+	return file;
 +}
 +#endif
 +
  int32
  CMemoryCard::CloseMemCardFile(int32 file)
  {
-@@ -158,13 +174,7 @@ CMemoryCard::CreateMemCardFileReadWrite(int32 cardID, char *filename)
- 	return ERR_NONE;
- #else
+@@ -160,11 +181,7 @@ CMemoryCard::CreateMemCardFileReadWrite(int32 cardID, char *filename)
  	char path[512];
--	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
--	int32 file = CFileMgr::OpenFile(path, "wb+");
+ 	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
+ 	int32 file = CFileMgr::OpenFile(path, "wb+");
 -	if (file == 0)
 -	{
 -		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
 -		file = CFileMgr::OpenFile(path, "wb+");
 -	}
-+	int32 file = OpenFileOnCard(path, cardID, filename, "wb+");
++	TryFolderAbove({ path, cardID, filename, "wb+" }, file);
  
  	if ( file )
  	{
-@@ -241,13 +251,7 @@ CMemoryCard::OpenMemCardFileForReading(int32 cardID, char *filename)
- 	return nError;
- #else	
+@@ -243,11 +260,7 @@ CMemoryCard::OpenMemCardFileForReading(int32 cardID, char *filename)
  	char path[512];
--	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
--	int32 file = CFileMgr::OpenFile(path, "rb");
+ 	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
+ 	int32 file = CFileMgr::OpenFile(path, "rb");
 -	if (file == 0)
 -	{
 -		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
 -		file = CFileMgr::OpenFile(path, "rb");
 -	}
-+	int32 file = OpenFileOnCard(path, cardID, filename, "rb");
++	TryFolderAbove({ path, cardID, filename, "rb" }, file);
  
  	if ( file )
  	{
-@@ -384,13 +388,7 @@ CMemoryCard::DeleteMemoryCardFile(int32 cardID, char *filename)
- 	return nError;
- #else
+@@ -386,11 +399,7 @@ CMemoryCard::DeleteMemoryCardFile(int32 cardID, char *filename)
  	char path[512];
--	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
--	int32 file = CFileMgr::OpenFile(path, "rb");
+ 	sprintf(path, "%s\\%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], CardCurDir[cardID], filename);
+ 	int32 file = CFileMgr::OpenFile(path, "rb");
 -	if (file == 0)
 -	{
 -		sprintf(path, "%s\\%s\\%s", PCCardsPath, PCCardDir[cardID], filename);
 -		file = CFileMgr::OpenFile(path, "rb");
 -	}
-+	int32 file = OpenFileOnCard(path, cardID, filename, "rb");
++	TryFolderAbove({ path, cardID, filename, "rb" }, file);
  
  	if ( file )
  	{

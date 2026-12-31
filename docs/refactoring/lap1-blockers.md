@@ -10,14 +10,13 @@ column are patches in [`lap1-drafts`](lap1-drafts), against the branch that brin
 | File | Now | With the draft | Message, or rule | What would help | Draft |
 |---|---|---|---|---|---|
 | `core/FrontendBackground.cpp` | 9.38 | 10 (Recipe D: one function draws the page of the screen in both menus, two equal helpers become one) | "DrawCurrentScreen is gone", also from `logic.py` | a repair of `samewords.py` and `logic.py`: write a static helper out in the old text when the new text has it no longer. The bodies differ in the name of the parameter only | `FrontendBackground.patch` |
-| `peds/PedWalkAround.cpp` | 9.66 | 10 (Recipe X: four of the eight places go into a function of their own) | "LocalPosAtOtherCorner is not static, or gives back another type" | a repair of `cppscan.py`: the head of the old function has its `{` in the same line, so the return type in the line above is not read as part of it | `PedWalkAround.patch` |
+| `peds/PedWalkAround.cpp` | 9.66 | 10 (Recipe X: four of the eight places go into a function of their own) | "LocalPosAtOtherCorner is not static, or gives back another type" | a repair of `cppscan.py`: the head of the old function has its `{` in the same line, so the return type in the line above is not read as part of it. A step that only moves the `{` stops in the same way: "outside functions `CVector` became ``" | `PedWalkAround.patch` |
 | `peds/PedCollisions.cpp` | 9.84 | 10 (Recipe D: three functions under `#ifdef VC_PED_PORTS` repeat three of the other version) | not asked: the draft takes away three `#ifdef VC_PED_PORTS` with what stands in them, and `guard.py` refuses each directive that is gone | the repair above, and a rule for an `#if` whose whole content goes | `PedCollisions.patch` |
-| `core/MenuScreensCustom.cpp` | 8.61 | 9.19 (four steps, Recipe E) | "FindUsedJoystick gives back 3 values (numButtons, found, joyname): at most 2, Recipe E, point 4"; in another form "DETECT_JOYSTICK_MENU does not stay as set with XINPUT off: another line changes it again" | a wider rule for three values; a repair of `wrapped.py`, so that a new helper may stand under an `#elif` of its own | `MenuScreensCustom.patch` |
-| `fakerw/fake.cpp` | 9.38 | 9.68 (Recipe E, two helpers for `RwStreamOpen`) | "not the same words: RwStreamOpen, line 358: `` became `StreamMemory mem`", and the same for `StreamFile file` | a repair of `samewords.py`: a variable that moves from the head of the function into the only helper that uses it | `fake.patch` |
+| `core/MenuScreensCustom.cpp` | 8.61 | 9.68 (nine steps, Recipes E and G, the same for the joystick half and the pad half; one half alone gives 8.58) | the call stands under `#elif defined XINPUT`; `sameif.py` wants a new function under the same line, and `wrapped.py` allows no `#elif` around new functions | a repair: a new function under `#if A` / `#elif B` of its own, with only new functions in it | `MenuScreensCustom.patch` |
 | `extras/custompipes.cpp` | 9.68 | 10 (Recipe A, one struct for the row and the column in a table of values) | "custompipes.h:40: a new member function may not be virtual" | a wider rule: a virtual function with the same change in every class that has it | `custompipes.patch` |
-| `audio/sampman_milesStreams.cpp` | 9.53 | 9.84 (the path of a file becomes a variable of `PlayMP3s`) | "recipe E is for one function, --function PlayMP3s, but these changed: PlayMP3s, cSampleManager::StartStreamedFile" | a rule for a buffer that the caller hands over and never reads | `sampman_milesStreams.patch` |
+| `skel/win/winVideo.cpp` | 9.84 | 10 (Recipe G: leave `ChooseModeAtStart` at once for the default mode) | "not the same words: ChooseModeAtStart, line 566: `` became `useDefault TRUE`", and `logic.py` cannot follow it | a repair of `logic.py`: the same condition around the whole of both sides of an `#if` becomes one early return in front of it | `winVideo.patch` |
 | `peds/PedLineUp.cpp` | 8.59 | 8.91 (Recipes X and W for the animations at the door) | "CPed::LineUpPedWithCar: no switch that stands by itself" | a wider Recipe X: a switch inside an `if`. A second draft with Recipe R gives 9.50; `vehAnim` and `zBlend` have no start value there | `PedLineUp.patch` |
-| `save/MemoryCardFiles.cpp` | 9.20 | 9.50 (Recipe D) | "not the same words: CMemoryCard::CreateMemCardFileReadWrite, line 177: `` became `int32 file file`" (the same in OpenMemCardFileForReading and DeleteMemoryCardFile) | a repair of `samewords.py`: a variable of the helper that has the name of the caller's | `MemoryCardFiles.patch` |
+| `save/MemoryCardFiles.cpp` | 9.20 | 9.50 (Recipe V, then D twice: the second try to open a file goes into one function) | with the struct inside the new `#if !defined(PS2)`: "MemoryCardFiles.cpp:51 is outside functions and no plain declaration: #if !defined(PS2)"; with the struct in front of it: "`FileToOpen` stands outside the `#ifndef PS2` that all its uses are under; put it there" | a repair: `sameif.py` asks for a struct inside the `#if`, and the check of the evidence does not take one there | `MemoryCardFiles.patch` |
 | `skel/win/winMessages.cpp` | 9.68 | 10 (Recipe X) | the size step of Recipe X is approved and not switched on yet | wait for the switch | `winMessages.patch` |
 | `peds/PopulationInCar.cpp` | 9.55 | 9.68 (Recipe Z) | Recipe Z is approved and not switched on yet | wait for the switch | `PopulationInCar.patch` |
 | `peds/PlayerProcessStates.cpp` | 9.39 | 10 (Recipe AA, two steps) | Recipe AA is approved for three other files only | the owner's yes for this file | `PlayerProcessStates.patch` |
@@ -73,6 +72,8 @@ The file loses points for functions with five arguments or more, or because many
 | `core/FrontendPlayerSetup.cpp` | 9.68 | 6 of 18 |
 | `core/FrontendControllerSetup.cpp` | 9.68 | 14 of 24 |
 | `core/FrontendButtons.cpp` | 9.68 | 11 of 39 |
+| `fakerw/fake.cpp` | 9.68 | eleven functions of the RenderWare interface with five and six arguments |
+| `peds/PedTypeLoad.cpp` | 9.68 | texts as arguments: 6 of 14 |
 | `core/General.h` | 9.68 | mathematics on plain numbers |
 
 ## No idea that raises the score yet
@@ -80,10 +81,9 @@ The file loses points for functions with five arguments or more, or because many
 | File | Now | Tried |
 |---|---|---|
 | `core/FrontendController.cpp` | 8.87 | every draft with Recipes D, E and R is lower; one struct for the places: "did `do TEXT_L1_Y_VEH = 3.0f + TEXT_L1_Y`", so the order of the values changes |
-| `audio/sampman_milesPlay.cpp` | 9.09 | six drafts with Recipe G stay at 9.09 |
+| `audio/sampman_milesPlay.cpp` | 9.09 | six alike functions. Recipe G alone stays at 9.09; so do six helpers for the 2D half with or without the variable `b2d`. After two of the six the score shows 9.38, only because the other four then look different, so that is no gain |
+| `audio/sampman_milesStreams.cpp` | 9.84 | two nested blocks in `PlayMP3s`; each gives back "done", "failed" or "go on" |
 | `audio/sampman_milesMP3List.cpp` | 9.37 | "not the same code in src/audio/sampman_milesMP3List.cpp: _FindMP3s differs" |
 | `collision/CollisionLineBox.cpp` | 9.38 | Recipes D and M: 9.09 |
-| `peds/PedWayAround.cpp` | 9.38 | four alike functions |
-| `renderer/ParticleMgr.cpp` | 9.38 | the mean complexity of the file |
-| `skel/win/winVideo.cpp` | 9.41 | naming the check for the default mode: "255 combinations of ...: more than 64"; the rest of `psSelectDevice` is cut up by `#if` lines |
-| `peds/PedTypeLoad.cpp` | 9.51 | one helper 9.38 or 8.93, both 9.38 |
+| `peds/PedWayAround.cpp` | 9.38 | four alike functions; joined conditions, early returns and a name for "one of two corners is blocked" all stay at 9.38 |
+| `renderer/ParticleMgr.cpp` | 9.38 | the mean complexity of the file; five small functions more give 8.81 |

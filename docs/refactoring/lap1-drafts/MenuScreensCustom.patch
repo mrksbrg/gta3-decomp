@@ -1,74 +1,27 @@
 diff --git a/src/core/MenuScreensCustom.cpp b/src/core/MenuScreensCustom.cpp
-index cfaa340..b33972f 100644
+index cfaa340..211fbe2 100644
 --- a/src/core/MenuScreensCustom.cpp
 +++ b/src/core/MenuScreensCustom.cpp
-@@ -339,6 +339,62 @@ void ScreenModeAfterChange(int8 before, int8 after)
+@@ -339,67 +339,115 @@ void ScreenModeAfterChange(int8 before, int8 after)
  wchar selectedJoystickUnicode[128];
  int cachedButtonNum = -1;
  
-+#if defined RW_GL3 && !defined LIBRW_SDL2
-+#elif defined XINPUT
+-wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
++#if !(defined RW_GL3 && !defined LIBRW_SDL2) && defined XINPUT
 +static void
-+FindButtonOfPad(const XINPUT_STATE &xstate, int i, int &found)
++KeepPadInUse(int found)
 +{
-+	if (xstate.Gamepad.bLeftTrigger || xstate.Gamepad.bRightTrigger) {
-+		found = i;
-+		return;
-+	}
-+	for (int j = XINPUT_GAMEPAD_DPAD_UP; j != XINPUT_GAMEPAD_Y << 1; j = (j << 1)) {
-+		if (xstate.Gamepad.wButtons & j) {
-+			found = i;
-+			break;
-+		}
-+	}
++	// We should never leave pads -1, so we can process them when they're connected and kinda support hotplug.
++	CPad::XInputJoy2 = (CPad::XInputJoy1 == -1 ? (found + 1) % 4 : CPad::XInputJoy1);
++	CPad::XInputJoy1 = found;
++	cachedButtonNum = 0; // fake too, because xinput bypass CControllerConfig
 +}
-+
-+static void
-+FindUsedPad(XINPUT_STATE &xstate, int &found)
-+{
-+	for (int i = 0; i <= 3; i++) {
-+		if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
-+			FindButtonOfPad(xstate, i, found);
-+			if (found != -1)
-+				break;
-+		}
-+	}
-+}
-+#endif
-+
-+#if defined RW_GL3 && !defined LIBRW_SDL2
-+static void
-+FindButtonOfJoystick(const uint8 *buttons, int numButtons, int i, int &found)
-+{
-+	for (int j = 0; j < numButtons; j++) {
-+		if (buttons[j]) {
-+			found = i;
-+			break;
-+		}
-+	}
-+}
-+
-+static void
-+FindUsedJoystick(int &numButtons, const char *&joyname, int &found)
-+{
-+	for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
-+		if ((joyname = glfwGetJoystickName(i))) {
-+			const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
-+			FindButtonOfJoystick(buttons, numButtons, i, found);
-+			if (found != -1)
-+				break;
-+		}
-+	}
-+}
-+#endif
-+
- wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
  
- #if defined RW_GL3 && !defined LIBRW_SDL2
-@@ -346,19 +402,7 @@ wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
- 	int found = -1;
- 	const char *joyname;
- 	if (userHovering) {
+-#if defined RW_GL3 && !defined LIBRW_SDL2
+-	int numButtons;
+-	int found = -1;
+-	const char *joyname;
+-	if (userHovering) {
 -		for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
 -			if ((joyname = glfwGetJoystickName(i))) {
 -				const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
@@ -81,15 +34,51 @@ index cfaa340..b33972f 100644
 -				if (found != -1)
 -					break;
 -			}
--		}
-+		FindUsedJoystick(numButtons, joyname, found);
++static void
++FindButtonOfPad(const XINPUT_STATE &xstate, int i, int &found)
++{
++	for (int j = XINPUT_GAMEPAD_DPAD_UP; j != XINPUT_GAMEPAD_Y << 1; j = (j << 1)) {
++		if (xstate.Gamepad.wButtons & j) {
++			found = i;
++			break;
+ 		}
++	}
++}
  
- 		if (found != -1 && PSGLOBAL(joy1id) != found) {
- 			if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
-@@ -377,22 +421,7 @@ wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
+-		if (found != -1 && PSGLOBAL(joy1id) != found) {
+-			if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
+-				PSGLOBAL(joy2id) = PSGLOBAL(joy1id);
+-			else
+-				PSGLOBAL(joy2id) = -1;
+-
+-			strcpy(gSelectedJoystickName, joyname);
+-			PSGLOBAL(joy1id) = found;
+-			cachedButtonNum = numButtons;
++static void
++FindPadInUse(XINPUT_STATE &xstate, int &found)
++{
++	for (int i = 0; i <= 3; i++) {
++		if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
++			if (xstate.Gamepad.bLeftTrigger || xstate.Gamepad.bRightTrigger) {
++				found = i;
++				break;
++			}
++			FindButtonOfPad(xstate, i, found);
++			if (found != -1)
++				break;
+ 		}
+ 	}
+-	if (PSGLOBAL(joy1id) == -1)
+-#elif defined XINPUT
++}
++
++static void
++PickPadInUse(bool userHovering)
++{
+ 	int found = -1;
  	XINPUT_STATE xstate;
  	memset(&xstate, 0, sizeof(XINPUT_STATE));
- 	if (userHovering) {
+-	if (userHovering) {
 -		for (int i = 0; i <= 3; i++) {
 -			if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
 -				if (xstate.Gamepad.bLeftTrigger || xstate.Gamepad.bRightTrigger) {
@@ -105,8 +94,77 @@ index cfaa340..b33972f 100644
 -				if (found != -1)
 -					break;
 -			}
--		}
-+		FindUsedPad(xstate, found);
- 		if (found != -1 && CPad::XInputJoy1 != found) {
- 			// We should never leave pads -1, so we can process them when they're connected and kinda support hotplug.
- 			CPad::XInputJoy2 = (CPad::XInputJoy1 == -1 ? (found + 1) % 4 : CPad::XInputJoy1);
++	if (!userHovering)
++		return;
++
++	FindPadInUse(xstate, found);
++	if (found != -1 && CPad::XInputJoy1 != found) {
++		KeepPadInUse(found);
++	}
++}
++#endif
++
++#if defined RW_GL3 && !defined LIBRW_SDL2
++static void
++KeepJoystickInUse(int found, const char *joyname, int numButtons)
++{
++	if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
++		PSGLOBAL(joy2id) = PSGLOBAL(joy1id);
++	else
++		PSGLOBAL(joy2id) = -1;
++
++	strcpy(gSelectedJoystickName, joyname);
++	PSGLOBAL(joy1id) = found;
++	cachedButtonNum = numButtons;
++}
++
++static void
++FindButtonOfJoystick(const uint8 *buttons, int numButtons, int i, int &found)
++{
++	for (int j = 0; j < numButtons; j++) {
++		if (buttons[j]) {
++			found = i;
++			break;
+ 		}
+-		if (found != -1 && CPad::XInputJoy1 != found) {
+-			// We should never leave pads -1, so we can process them when they're connected and kinda support hotplug.
+-			CPad::XInputJoy2 = (CPad::XInputJoy1 == -1 ? (found + 1) % 4 : CPad::XInputJoy1);
+-			CPad::XInputJoy1 = found;
+-			cachedButtonNum = 0; // fake too, because xinput bypass CControllerConfig
++	}
++}
++
++static void
++PickJoystickInUse(bool userHovering)
++{
++	int numButtons;
++	int found = -1;
++	const char *joyname;
++	if (!userHovering)
++		return;
++
++	for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
++		if ((joyname = glfwGetJoystickName(i))) {
++			const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
++			FindButtonOfJoystick(buttons, numButtons, i, found);
++			if (found != -1)
++				break;
+ 		}
+ 	}
++
++	if (found != -1 && PSGLOBAL(joy1id) != found) {
++		KeepJoystickInUse(found, joyname, numButtons);
++	}
++}
++#endif
++
++wchar* DetectJoystickDraw(bool* disabled, bool userHovering) {
++
++#if defined RW_GL3 && !defined LIBRW_SDL2
++	PickJoystickInUse(userHovering);
++	if (PSGLOBAL(joy1id) == -1)
++#elif defined XINPUT
++	PickPadInUse(userHovering);
+ 	sprintf(gSelectedJoystickName, "%d", CPad::XInputJoy1); // fake, on xinput we only store gamepad ids(thanks MS) so this is a temp variable to be used below
+ 	if (CPad::XInputJoy1 == -1)
+ #endif
