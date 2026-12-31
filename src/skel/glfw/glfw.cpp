@@ -1178,19 +1178,12 @@ EndArgument(RwChar *str, RwInt32 i)
 	}
 }
 
-static RwChar **
-CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+static void
+CountArguments(const RwChar *cmdLine, RwInt32 len, RwInt32 &numArgs)
 {
-	RwInt32 numArgs = 0;
 	RwBool inArg, inString;
-	RwInt32 i, len;
-	RwChar *res, *str, **aptr;
+	RwInt32 i;
 
-	len = strlen(cmdLine);
-
-	/* 
-	 * Count the number of arguments...
-	 */
 	inString = FALSE;
 	inArg = FALSE;
 
@@ -1215,6 +1208,22 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 			inArg = TRUE;
 		}
 	}
+}
+
+static RwChar **
+CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
+{
+	RwInt32 numArgs = 0;
+	RwBool inArg, inString;
+	RwInt32 i, len;
+	RwChar *res, *str, **aptr;
+
+	len = strlen(cmdLine);
+
+	/* 
+	 * Count the number of arguments...
+	 */
+	CountArguments(cmdLine, len, numArgs);
 
 	/* 
 	 * Allocate memory for result...
