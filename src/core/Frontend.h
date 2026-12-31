@@ -795,6 +795,7 @@ public:
 	void DrawRadioIcons(const float &nextYToUse);
 	void SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight);
 	void DrawPictureOfPage();
+	void StartTextsOfMenu();
 	void Draw();
 	void PrintVersionOfMenu(void);
 	void DrawScrollbar();

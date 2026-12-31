@@ -959,7 +959,7 @@ CMenuManager::DrawPictureOfPage()
 }
 
 void
-CMenuManager::Draw()
+CMenuManager::StartTextsOfMenu()
 {
 	CFont::SetBackgroundOff();
 	CFont::SetPropOn();
@@ -969,6 +969,12 @@ CMenuManager::Draw()
 	PrintVersionOfMenu();
 	CFont::SetWrapx(MENU_X_RIGHT_ALIGNED(MENU_X_MARGIN));
 	CFont::SetRightJustifyWrap(MENU_X_LEFT_ALIGNED(MENU_X_MARGIN - 2.0f));
+}
+
+void
+CMenuManager::Draw()
+{
+	StartTextsOfMenu();
 
 	PrintSpecialPage(this);
 
