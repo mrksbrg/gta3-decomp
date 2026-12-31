@@ -62,6 +62,21 @@ CMemoryCard::PopulateErrorMessage()
 	}
 }
 
+#if defined(PS2)
+static void
+SayWhatWasWritten(int32 file, int result, int result1)
+{
+	if ( result > 0 && result1 == sceMcResSucceed )
+	{
+		printf("%i Bytes written for Filehandle %i \n", result, file);
+	}
+	else if ( result == sceMcResSucceed && result1 == sceMcResSucceed )
+	{
+		printf("Filehandle %i was flushed\n", file);
+	}
+}
+#endif
+
 int32
 CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 {
@@ -156,14 +171,7 @@ CMemoryCard::WritetoMemCard(int32 file, void *buff, int32 size)
 		return nError;
 	}
 	
-	if ( result > 0 && result1 == sceMcResSucceed )
-	{
-		printf("%i Bytes written for Filehandle %i \n", result, file);
-	}
-	else if ( result == sceMcResSucceed && result1 == sceMcResSucceed )
-	{
-		printf("Filehandle %i was flushed\n", file);
-	}
+	SayWhatWasWritten(file, result, result1);
 	
 	nError = NO_ERR_SUCCESS;
 	return nError;
