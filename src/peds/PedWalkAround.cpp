@@ -233,6 +233,33 @@ IsRightCornerFreeForDoor(CPed *ped, int entityOnBottomLeftOfObj, int entityOnBot
 	return !IsLeftDoor(ped->m_vehDoor) && (!entityOnBottomRightOfObj || entityOnBottomLeftOfObj);
 }
 
+// The sides of an object that a ped has to pass
+struct SidesOfObject
+{
+	CVector2D adjustedColMin;
+	CVector2D adjustedColMax;
+	float dirToSet;
+	float angleToFaceObjCenter;
+	int entityOnBottomLeftOfObj;
+	int entityOnBottomRightOfObj;
+};
+
+static void
+HeadPastBackToDoor(CPed *ped, const SidesOfObject &sides, CVector &localPosToHead)
+{
+	if (IsRightCornerFreeForDoor(ped, sides.entityOnBottomLeftOfObj, sides.entityOnBottomRightOfObj)) {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(sides.dirToSet - HALFPI);
+		localPosToHead.x = sides.adjustedColMax.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = sides.adjustedColMin.y;
+	} else {
+		ped->m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + sides.dirToSet);
+		localPosToHead.x = sides.adjustedColMin.x;
+		localPosToHead.z = 0.0f;
+		localPosToHead.y = sides.adjustedColMin.y;
+	}
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -526,17 +553,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 				if (IsBackDoor(m_vehDoor))
 					return;
 			}
-			if (IsRightCornerFreeForDoor(this, entityOnBottomLeftOfObj, entityOnBottomRightOfObj)) {
-				m_fRotationDest = CGeneral::LimitRadianAngle(dirToSet - HALFPI);
-				localPosToHead.x = adjustedColMax.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			} else {
-				m_fRotationDest = CGeneral::LimitRadianAngle(HALFPI + dirToSet);
-				localPosToHead.x = adjustedColMin.x;
-				localPosToHead.z = 0.0f;
-				localPosToHead.y = adjustedColMin.y;
-			}
+			HeadPastBackToDoor(this, { adjustedColMin, adjustedColMax, dirToSet, angleToFaceObjCenter, entityOnBottomLeftOfObj, entityOnBottomRightOfObj }, localPosToHead);
 		} else {
 			if (m_walkAroundType != 1 && m_walkAroundType != 4
 				&& (m_walkAroundType || CGeneral::LimitRadianAngle(m_fRotationDest - angleToFaceObjCenter) <= 0.0f)) {
