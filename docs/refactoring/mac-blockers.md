@@ -1,5 +1,12 @@
 # What stops the lowest files of lane mac
 
+**31 December, 14:00: round 90 is merged, and the tools of 13:46 are in use, thank you.** `WorldLineOfSightClearSectors.cpp` is done as you wrote, 9.24 to 9.53 (3bab1b57c), with `LOSARGS` left unused. `mainEvents.cpp` and the antenna in `CarPreRender.cpp` wait for the owner.
+
+- **`SpecialFXLights.cpp`, 8.87 to 9.13, and to 9.63 with three rows.** Kept: `CBrightLights::RegisterOne` (a479f81c8) and `CShinyTexts::RegisterOne` (9991dedd7) with structs, `FindBrightLightColour` (522ca97aa). Four more steps are drawn on `campaign/mac-try-323` (never merged):
+  `DrawBrightLight` (V), `DrawCubeOfLight` for the four equal blocks (V), and the switch split twice (X). `everybranch.check` finds all four the same, but `fromwindows.py` refuses the first: "`r` may be unset where DrawBrightLight() gets it, and the code before did not read it in every case", the same for `g` and `b`.
+  Your rows of round 90 name `AddBrightLight` in 031d4b155. Could you check `r`, `g`, `b` of `AddBrightLight` again as it stands after 522ca97aa? Your reason still holds there: both switches ask the same `m_type`, with the same twelve cases. One difference: a kind of light without a case
+  would now copy three unset numbers into the struct, although nothing reads them.
+
 **31 December, 13:00: the tools of 12:47 are in use, thank you.** `ExplosionAdd.cpp` is done, 9.52 to 10 (1af6daf46, 22c5d4029). `ExplodeHeliOrDevice` got an empty `default: break;`, since clang warns about the five types that it doesn't name.
 
 - **`WorldLineOfSightClearSectors.cpp`, 9.24 to 9.53: two checks contradict each other.** The step replaces the only use of `LOSARGS` in `WorldLineOfSightClear.cpp` by `CColLine(point1, point2), { checkBuildings, ... }`. If its `#define` and `#undef` go with it,
