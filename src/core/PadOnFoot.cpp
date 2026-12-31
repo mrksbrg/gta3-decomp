@@ -160,26 +160,7 @@ bool CPad::GetTarget(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return !!NewState.RightShoulder1;
-
-			break;
-		}
-
-		case 3:
-		{
-			return !!NewState.LeftShoulder1;
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { !!NewState.RightShoulder1, !!NewState.RightShoulder1, !!NewState.RightShoulder1, !!NewState.LeftShoulder1 });
 }
 
 bool CPad::TargetJustDown(void)
