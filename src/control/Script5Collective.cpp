@@ -96,6 +96,15 @@ DrawDebugArea(const CheckedCollectiveArea &area, const float &infZ, const float 
 	}
 }
 
+static void
+JudgeMember(CPed* pPed, int32 command, bool in_area, bool& result)
+{
+	result = false;
+	if (in_area) {
+		DecideByVehicle(pPed, command, result);
+	}
+}
+
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -158,10 +167,7 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 					infY <= pos.y &&
 					supY >= pos.y;
 			}
-			result = false;
-			if (in_area) {
-				DecideByVehicle(pPed, command, result);
-			}
+			JudgeMember(pPed, command, in_area, result);
 		}
 	}
 	UpdateCompareFlag(result);
