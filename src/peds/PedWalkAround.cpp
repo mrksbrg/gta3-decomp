@@ -505,6 +505,14 @@ RememberObject(CPed *ped, CEntity *obj)
 	ped->m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 512 + CGeneral::GetRandomNumber();
 }
 
+static void
+FitToStandingPole(CEntity *obj, const CVector2D &adjustedColMax, CVector &objColCenter, float &distLimitForTimer)
+{
+	objColCenter.x = adjustedColMax.x - 0.25f;
+	objColCenter = obj->GetMatrix() * objColCenter;
+	distLimitForTimer = 0.75f;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -553,9 +561,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 			FitBoxToFallenPole(objColMin, objColMax, adjustedColMin, adjustedColMax);
 			FitToFallenPole(obj, objMat, dirToSet, objColCenter);
 		} else {
-			objColCenter.x = adjustedColMax.x - 0.25f;
-			objColCenter = obj->GetMatrix() * objColCenter;
-			distLimitForTimer = 0.75f;
+			FitToStandingPole(obj, adjustedColMax, objColCenter, distLimitForTimer);
 		}
 		objUpsideDown = false;
 	}
