@@ -794,6 +794,7 @@ public:
 	void DrawTextOfOldControlsPage(float nextYToUse, const int &lineHeight, bool &itemsAreSelectable);
 	void DrawRadioIcons(const float &nextYToUse);
 	void SetLayoutOfPage(int &columnWidth, int &headerHeight, int &lineHeight);
+	void SetLayoutOfOtherPage(int &columnWidth, int &headerHeight, int &lineHeight);
 	void DrawPictureOfPage();
 	void StartTextsOfMenu();
 	void Draw();
@@ -863,6 +864,9 @@ public:
 	void ProcessButtonPresses();
 	void ReturnToScreen(int oldScreen, int oldOption);
 	bool DoActionOfOption(int option, bool &goBack, bool &assumeIncrease);
+	bool ChooseGameType(int option);
+	bool ChooseMap(int option);
+	bool ShowPageOfOption(int option);
 	void OpenTargetPage(bool &goBack);
 	void CheckDecrease(bool &decrease);
 	void ProcessOnOffMenuOptions();

@@ -846,11 +846,15 @@ public:
 		}
 	}
 
+	bool IsPlayerWithLoadedUzi(void)
+	{
+		return IsPlayer() && HasWeapon(WEAPONTYPE_UZI) && GetWeapon(WEAPONTYPE_UZI).m_nAmmoTotal > 0;
+	}
 	// It was inlined in III but not in VC.
 	inline void
 	RemoveWeaponWhenEnteringVehicle(void)
 	{
-		if (IsPlayer() && HasWeapon(WEAPONTYPE_UZI) && GetWeapon(WEAPONTYPE_UZI).m_nAmmoTotal > 0) {
+		if (IsPlayerWithLoadedUzi()) {
 			if (m_storedWeapon == WEAPONTYPE_UNIDENTIFIED)
 				m_storedWeapon = GetWeapon()->m_eWeaponType;
 			SetCurrentWeapon(WEAPONTYPE_UZI);

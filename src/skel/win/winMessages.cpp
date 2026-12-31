@@ -108,6 +108,14 @@ WaitForAudioCD(void)
 	}
 }
 
+static bool
+IsAudioDrive(const PDEV_BROADCAST_VOLUME &pVol)
+{
+	char c = DMAudio.GetCDAudioDriveLetter();
+
+	return c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A'));
+}
+
 static void
 OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
 {
@@ -116,9 +124,7 @@ OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
 		PDEV_BROADCAST_VOLUME pVol = (PDEV_BROADCAST_VOLUME)pDev;
 		if ( pVol->dbcv_flags & DBTF_MEDIA )
 		{
-			char c = DMAudio.GetCDAudioDriveLetter();
-			
-			if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
+			if ( IsAudioDrive(pVol) )
 			{
 				WaitForAudioCD();
 			}
@@ -146,6 +152,20 @@ ResumeMovie(const LONG &state, const HWND &window)
 }
 
 static void
+PauseMovie(const LONG &state)
+{
+	if ( state == State_Running && pMC != nil )
+	{
+		HRESULT hr = pMC->Pause();
+
+		if (hr == S_FALSE)
+			OutputDebugString("Failed to pause the MPEG");
+		else
+			WaitForState(State_Paused);
+	}
+}
+
+static void
 PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
 {
 	LONG state;
@@ -153,19 +173,23 @@ PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
 	
 	if ( !(BOOL)wParam ) // losing activation
 	{
-		if ( state == State_Running && pMC != nil )
-		{
-			HRESULT hr = pMC->Pause();
-
-			if (hr == S_FALSE)
-				OutputDebugString("Failed to pause the MPEG");
-			else
-				WaitForState(State_Paused);
-		}
+		PauseMovie(state);
 	}
 	else
 	{
 		ResumeMovie(state, window);
+	}
+}
+
+static void
+TellMaximisedWindow(const HWND &window)
+{
+	WINDOWPLACEMENT		wp;
+
+	GetWindowPlacement(window, &wp);
+	if (wp.showCmd == SW_SHOWMAXIMIZED)
+	{
+		SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
 	}
 }
 
@@ -185,8 +209,6 @@ ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
 
 		if (r.w != LOWORD(lParam) && r.h != HIWORD(lParam))
 		{
-			WINDOWPLACEMENT		wp;
-
 			/* failed to create window of required size */
 			noMemory = TRUE;
 
@@ -194,11 +216,7 @@ ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
 			ReleaseCapture();
 
 			/* handle maximised window */
-			GetWindowPlacement(window, &wp);
-			if (wp.showCmd == SW_SHOWMAXIMIZED)
-			{
-				SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
-			}
+			TellMaximisedWindow(window);
 		}
 		else
 		{
@@ -378,6 +396,16 @@ HandleMouseButtonMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam
 	return DefWindowProc(window, message, wParam, lParam);
 }
 
+static void
+CloseGameWindow(void)
+{
+	ClipCursor(nil);
+	
+	_InputShutdown();
+
+	PostQuitMessage(0);
+}
+
 static LRESULT CALLBACK
 HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -401,11 +429,7 @@ HandleWindowMessage(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			/*
 			 * Quit message handling.
 			 */
-			ClipCursor(nil);
-			
-			_InputShutdown();
-
-			PostQuitMessage(0);
+			CloseGameWindow();
 
 			return 0L;
 		}
