@@ -648,4 +648,4 @@ mac-646,src/core/mainEvents.cpp,smell Complex Method,2026-12-31 13:01,5d52a10dc4
 mac-647,src/renderer/SpecialFXLights.cpp,smell Complex Method,2026-12-31 13:46,5e650add4e,8.87,3,2026-12-31 13:50,522ca97aa8,9.13,kept
 mac-648,src/core/WorldLineOfSightClearSectors.cpp,smell Complex Method,2026-12-31 13:50,04e8599a3b,9.24,1,2026-12-31 13:52,3bab1b57c7,9.53,kept
 mac-649,src/renderer/SpecialFXLights.cpp,smell Complex Method,2026-12-31 13:54,04f0fefef0,9.13,0,2026-12-31 13:55,2c78654121,9.13,undone
-mac-650,src/renderer/SpecialFXLights.cpp,smell Complex Method,2026-12-31 14:04,58ba2f2483,9.13,,,,,open
+mac-650,src/renderer/SpecialFXLights.cpp,smell Complex Method,2026-12-31 14:04,58ba2f2483,9.13,0,2026-12-31 14:04,3985d5b889,9.13,undone
