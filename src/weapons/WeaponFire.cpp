@@ -270,6 +270,22 @@ static const AimedWeapon aAimedWeapons[] = {
 	{ WEAPONTYPE_HELICANNON, FireHeliCannon },
 };
 
+typedef bool (CWeapon::*FireMethod)(CEntity *shooter, CVector *fireSource);
+
+struct PlainWeapon
+{
+	eWeaponType type;
+	FireMethod fire;
+};
+
+static const PlainWeapon aPlainWeapons[] = {
+	{ WEAPONTYPE_SHOTGUN, &CWeapon::FireShotgun },
+	{ WEAPONTYPE_COLT45, &CWeapon::FireInstantHit },
+	{ WEAPONTYPE_UZI, &CWeapon::FireInstantHit },
+	{ WEAPONTYPE_AK47, &CWeapon::FireInstantHit },
+	{ WEAPONTYPE_FLAMETHROWER, &CWeapon::FireAreaEffect },
+};
+
 static void
 FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
@@ -282,34 +298,20 @@ FireByType(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 		}
 	}
 
+	for ( const PlainWeapon &plain : aPlainWeapons )
+	{
+		if ( plain.type == weapon->m_eWeaponType )
+		{
+			fired = (weapon->*plain.fire)(shooter, source);
+			return;
+		}
+	}
+
 	switch ( weapon->m_eWeaponType )
 	{
-		case WEAPONTYPE_SHOTGUN:
-		{
-			fired = weapon->FireShotgun(shooter, source);
-
-			break;
-		}
-
-		case WEAPONTYPE_COLT45:
-		case WEAPONTYPE_UZI:
-		case WEAPONTYPE_AK47:
-		{
-			fired = weapon->FireInstantHit(shooter, source);
-
-			break;
-		}
-
 		case WEAPONTYPE_SNIPERRIFLE:
 		{
 			fired = weapon->FireSniper(shooter);
-
-			break;
-		}
-
-		case WEAPONTYPE_FLAMETHROWER:
-		{
-			fired = weapon->FireAreaEffect(shooter, source);
 
 			break;
 		}
