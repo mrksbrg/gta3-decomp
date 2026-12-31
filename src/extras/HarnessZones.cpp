@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -202,15 +203,15 @@ struct Findings
 static void
 FindInCube(const Cube &cube, int32 kinds, Findings &f)
 {
-	CWorld::FindObjectsIntersectingCube(cube.from, cube.to, &f.num, f.max, f.found,
-		(kinds & 1) != 0, (kinds & 2) != 0, (kinds & 4) != 0, (kinds & 8) != 0, (kinds & 16) != 0);
+	ThingsInCube<CWorld>(CubeSearch{ cube.from, cube.to, { &f.num, f.max, f.found },
+		{ (kinds & 1) != 0, (kinds & 2) != 0, (kinds & 4) != 0, (kinds & 8) != 0, (kinds & 16) != 0 } }, 0);
 }
 
 static void
 FindMissionThingsInCube(const Cube &cube, int32 kinds, Findings &f)
 {
-	CWorld::FindMissionEntitiesIntersectingCube(cube.from, cube.to, &f.num, f.max, f.found,
-		(kinds & 1) != 0, (kinds & 2) != 0, (kinds & 4) != 0);
+	MissionInCube<CWorld>(CubeSearch{ cube.from, cube.to, { &f.num, f.max, f.found },
+		{ false, (kinds & 1) != 0, (kinds & 2) != 0, (kinds & 4) != 0, false } }, 0);
 }
 
 // one kind at a time, then all of them, then again without a list, as scripts do; how many it was in all

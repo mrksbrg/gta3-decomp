@@ -4,6 +4,7 @@
 #ifdef REPLAY_HARNESS
 
 #include "HarnessShared.h"
+#include "HarnessForms.h"
 
 namespace harness {
 
@@ -49,17 +50,17 @@ SetPhoneRinging(int32 kind)
 {
 	switch(kind){
 	case RING_ONCE:
-		gPhoneInfo.SetPhoneMessage_JustOnce(gPhoneId, HudText(0), nil, nil, nil, nil, nil);
+		RingOnce<CPhoneInfo>(PhoneCall{ gPhoneId, { HudText(0), nil } }, 0);
 		break;
 	case RING_AGAIN:
 	case RING_CAR:
-		gPhoneInfo.SetPhoneMessage_Repeatedly(gPhoneId, HudText(0), HudText(12), nil, nil, nil, nil);
+		RingAgain<CPhoneInfo>(PhoneCall{ gPhoneId, { HudText(0), HudText(12) } }, 0);
 		break;
 	case RING_ONLY:
 		gPhoneInfo.m_aPhones[gPhoneId].m_nState = PHONE_STATE_9;
 		break;
 	case RING_REMOVED:
-		gPhoneInfo.SetPhoneMessage_JustOnce(gPhoneId, nil, nil, nil, nil, nil, nil);
+		RingOnce<CPhoneInfo>(PhoneCall{ gPhoneId, { nil, nil } }, 0);
 		break;
 	}
 }

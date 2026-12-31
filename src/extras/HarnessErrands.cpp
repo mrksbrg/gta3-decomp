@@ -565,7 +565,7 @@ FindEmptyRoad(CPed *ped, CVector &road)
 		road = ThePaths.m_pathNodes[node].GetPosition();
 		road.x += 13.0f; // a new car needs the place itself
 		int16 cars;
-		CWorld::FindObjectsInRange(road, 26.0f, true, &cars, 2, nil, false, true, false, false, false);
+		FindInRange<CWorld>(RangeSearch{ road, 26.0f, true, { &cars, 2, nil }, { false, true, false, false, false } }, 0);
 		if(cars == 0 && IsOutOfSight(ped, road))
 			return true;
 	}
