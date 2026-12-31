@@ -147,6 +147,12 @@ IsDodoStickPulled(CControllerConfigManager *self, const CControllerState &state,
 	return state.LeftStickY == 128 || self->m_aSimCheckers[SIM_Y1][type]; // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
 }
 
+static bool
+IsTurretStickPulled(CControllerConfigManager *self, const CControllerState &state, eControllerType type)
+{
+	return state.RightStickY == 128 || self->m_aSimCheckers[SIM_Y2][type];
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -181,7 +187,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 				state.LeftStickY = -128;
 		}
 
-		else if (state.RightStickY == 128 || m_aSimCheckers[SIM_Y2][type])
+		else if (IsTurretStickPulled(this, state, type))
 		{
 			state.RightStickY = 0;
 			m_aSimCheckers[SIM_Y2][type] = true;
