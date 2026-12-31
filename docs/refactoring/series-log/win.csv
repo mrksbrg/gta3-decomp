@@ -283,3 +283,4 @@ win-728,src/core/ControllerTextKeyboard.cpp,smell Bumpy Road Ahead,2026-12-31 05
 win-729,src/vehicles/CarBuoyancy.cpp,"smell Deep, Nested Complexity",2026-12-31 05:57,116b62e224,8.26,4,2026-12-31 06:09,7b258ea2e4,9.24,kept
 win-730,src/core/mainPS2.cpp,smell Overall Code Complexity,2026-12-31 07:33,772c41fde3,5.87,0,2026-12-31 07:33,405eb854a1,5.87,undone
 win-731,src/skel/win/win.cpp,smell Overall Code Complexity,2026-12-31 07:36,e92f4087fa,5.81,5,2026-12-31 07:45,71892baac2,7.05,kept
+win-732,src/core/mainPS2.cpp,smell Overall Code Complexity,2026-12-31 07:48,12b81193bb,5.87,,,,,open
