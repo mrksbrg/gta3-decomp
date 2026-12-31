@@ -56,7 +56,7 @@ BurnPlayer(CFire *fire)
 
 	((CPlayerPed *)fire->m_pEntity)->InflictDamage(
 		(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
-			fDamagePlayer, PEDPIECE_TORSO, 0);
+			fDamagePlayer, { PEDPIECE_TORSO, 0 });
 }
 
 static void
@@ -66,7 +66,7 @@ BurnOtherPed(CFire *fire)
 
 	if (((CPlayerPed *)fire->m_pEntity)->InflictDamage(
 		(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
-		fDamagePeds, PEDPIECE_TORSO, 0)) {
+		fDamagePeds, { PEDPIECE_TORSO, 0 })) {
 		fire->m_pEntity->bRenderScorched = true;
 	}
 }

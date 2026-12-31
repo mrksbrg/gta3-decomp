@@ -111,7 +111,7 @@ AffectPedByExplosion(CPed *pPed, CEntity *pCreator, const CVector &vecForceDir, 
 	pPed->ApplyMoveForce(0.0, 0.0, 2.0f);
 	float fDamage = 250.0f * fDamageMultiplier;
 	pPed->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION, fDamage,
-	                    PEDPIECE_TORSO, direction);
+	                    { PEDPIECE_TORSO, (uint8)direction });
 	if(pPed->m_nPedState != PED_DIE)
 		pPed->SetFall(2000,
 		              (AnimationId)(direction + ANIM_STD_HIGHIMPACT_FRONT), 0);

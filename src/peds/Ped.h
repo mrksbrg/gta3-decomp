@@ -298,6 +298,12 @@ enum eMoveState {
 
 class CVehicle;
 
+struct tHitPart
+{
+	ePedPieceTypes pedPiece;
+	uint8 direction;
+};
+
 class CPed : public CPhysical
 {
 public:
@@ -618,7 +624,7 @@ public:
 	void ClearAttackByRemovingAnim(void);
 	void SetStoredState(void);
 	void StopNonPartialAnims(void);
-	bool InflictDamage(CEntity*, eWeaponType, float, ePedPieceTypes, uint8);
+	bool InflictDamage(CEntity*, eWeaponType, float, const tHitPart &hit);
 	void ClearFlee(void);
 	void ClearFall(void);
 	void SetGetUp(void);

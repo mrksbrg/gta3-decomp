@@ -388,7 +388,7 @@ KnockDownByCar(CPed *ped, CVehicle *veh, float speedTowardsPed)
 		damage = 20.0f;
 	}
 
-	ped->InflictDamage(veh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
+	ped->InflictDamage(veh, WEAPONTYPE_RAMMEDBYCAR, damage, { PEDPIECE_TORSO, (uint8)dir });
 	ped->Say(SOUND_PED_DAMAGE);
 }
 #endif
@@ -550,7 +550,7 @@ ThrowDownByCar(CPed *ped, CVehicle *veh)
 		damage = 20.0f;
 	}
 
-	ped->InflictDamage(veh, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, dir);
+	ped->InflictDamage(veh, WEAPONTYPE_RAMMEDBYCAR, damage, { PEDPIECE_TORSO, (uint8)dir });
 	ped->Say(SOUND_PED_DAMAGE);
 }
 #endif

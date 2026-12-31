@@ -301,7 +301,7 @@ CanBeInjured(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType meth
 }
 
 bool
-CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
+CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, const tHitPart &hit)
 {
 	CPlayerPed *player = FindPlayerPed();
 	Injury injury = { 4.0f, 0.0f, ANIM_STD_KO_FRONT, false, false };
@@ -314,7 +314,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 	bool detectDieAnim = IsNotDownYet(this, injury.dieAnim, injury.dieDelta, injury.dieSpeed);
 	if (detectDieAnim) {
-		if (!InjureUnlessProof(this, { damagedBy, method, pedPiece, direction }, healthImpact, injury))
+		if (!InjureUnlessProof(this, { damagedBy, method, hit.pedPiece, hit.direction }, healthImpact, injury))
 			return false;
 	}
 

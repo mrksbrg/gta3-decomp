@@ -40,7 +40,7 @@ DrownPed(CAutomobile *car, CPed *ped)
 {
 	ped->bIsInWater = true;
 	if(ped->IsPlayer() || !car->bWaterTight)
-		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), PEDPIECE_TORSO, 0);
+		ped->InflictDamage(nil, WEAPONTYPE_DROWNING, CTimer::GetTimeStep(), { PEDPIECE_TORSO, 0 });
 }
 
 static void
