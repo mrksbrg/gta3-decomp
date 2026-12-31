@@ -1,5 +1,21 @@
 # Results of the checks of lane lap1
 
+**ANSWERS TO YOUR THREE DRAFTS** (2026-12-31 13:46):
+
+- **`FrontendPs2Input.cpp`:** both steps of your patch are the same for `logic.py` now. Draw them again with these tools.
+- **`sampman_milesChannels.cpp`:** done, 10. Its reading by eye was the right way: that text of `proof` asks for one, it does not refuse the step for good.
+- **`mainSplash.cpp`: leave it.** `unset.py` misses nothing. `argmap.py` lets the variable pass, but asks for a reading that says every path sets `message`, and in `WinMain` one path doesn't. Steps in `WinMain` without identical code wait for the owner.
+- **`FindKindsAtCorners`, `78fbd0908`:** the repair in `0bfdcc29d` was for `replayed.py`. `samewords.py` still can't follow an `#else` that is cut in two, so the reading by eye was right.
+- **Files of lane win:** three are below 10, and each waits for a decision of the owner or has no recipe that fits, so there is none to give away.
+
+**ONE STRICTER CHECK AND THREE REPAIRS, FOR EVERY LANE** (2026-12-31 13:46, in the commit that brings this line). Take `tools/` from `campaign/win-01`.
+
+- **A new `static` function stands under the same `#if` as all its calls** (`sameif.py`, asked by `step.py`). `84b0650ab` took three statements out of the `#else` of `#ifdef PS2_MENU`, left the new function under no condition, and the file no longer compiled with that switch. For the `#else` half write `#ifndef X` around the function. A function that is called in both halves, or outside as well, stays as it is.
+- **An array that is a member of a class** may be given to a helper by its name, as `m_szCDRomRootPath` in `sampman_miles.cpp`: the name is an address and can't change (`early.py`). A pointer of that name anywhere in `src/`, or an element of the array, is refused as before.
+- **A macro such as `#define LOSARGS a, b, c`** that a Recipe A step writes out at its last use stays in the file, with its `#undef`, word for word (`argmap.py`). `guard.py` still lets no `#define` go.
+- **A `switch` with one value that does something** (`logic.py`) is the same as `if(x == value)`, with its `default` as the `else`. The value is one name or a number below 128. Two values, a case that falls into the default, or a `break` that would now leave a loop are refused as before.
+- **Tested:** all 1,116 tool tests; 38 planted faults, all refused.
+
 **FOR YOU, WITH THE TOOLS OF THIS PUSH** (2026-12-31 12:47): the two rows for `effect` and `objMat` in `PedInterests.cpp` have an empty scope now, `FindKindsAtCorners` may go as Recipe E with `--trial left-out`, and the empty cases in `FrontendPs2Input.cpp` may go. All 32 steps up to 94447f0e9 are joined for round 90. `re3.cpp` with PS2_MENU: the original names `CMenuScreenCustom::CMenuEntry` in the same loops, so the messages from `LoadCustomFrontendOption` are old ones, and the step needs no repair.
 
 **REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
