@@ -1,6 +1,6 @@
 # What to play by hand
 
-Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1672 steps that neither a test nor the compiler shows to be right.
+Written by `tools/refactoring/unproven.py` from `not-proven.csv`: 1678 steps that neither a test nor the compiler shows to be right.
 The riskiest come first. If the game crashes or does something odd, `python tools/refactoring/unproven.py --in FUNCTION` names the
 steps in that function or file, and `git revert COMMIT` takes one back.
 
@@ -9,6 +9,13 @@ steps in that function or file, and `git revert COMMIT` takes one back.
 Start a new game, load a saved one, start again without leaving, and drive from island to island at full speed. Let a whole day pass.
 
 - risk 91: `CPickup::Update`, `CPlayerInfo::AwardMoneyForExplosion`, `CMoneyMessages::RegisterOne` in `PlayerInfo.cpp`, 0774607f5c, compared only by eye
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `Game.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `GameRestart.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `GameStart.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `Streaming.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `main.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `mainEvents.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `mainSplash.cpp`, 62b84ec534
 - risk 76: `ResetCameraAndControls`, `SetMotionBlur`, `ZoomSniperRunabout`, `CCam::Process_Sniper` in `Game.cpp`, 0b9da2cffd, compared only by eye
 - risk 73: `CTimer::Update`, `AddFrameTime` in `Timer.cpp`, c35a14a2c8
 - risk 70: `CTimer::Update`, `LimitStepOfPlayedGame` in `Timer.cpp`, 0222cf5c41
@@ -43,6 +50,9 @@ Start a new game, load a saved one, start again without leaving, and drive from 
 - risk 17: `CStreaming::RequestModelStream`, `GatherAdjacentFiles` in `StreamingRequest.cpp`, 68983eac7c, compared only by eye
 - risk 17: `SaveINISettings`, `SaveScreenSettings` in `re3.cpp`, d70a8dbd0b
 - risk 16: `CGame::Initialise`, `InitWorldAndParticles` in `GameStart.cpp`, 570c5ce0c5
+- risk 16: `DoRWStuffStartOfFrame_Horizon`, `Idle`, `RenderGame` in `main.cpp`, 565d730eb8
+- risk 16: `DoRWStuffStartOfFrame_Horizon`, `Idle`, `RenderGame` in `mainEvents.cpp`, 565d730eb8
+- risk 16: `DoRWStuffStartOfFrame_Horizon`, `Idle`, `RenderGame` in `mainPS2.cpp`, 565d730eb8
 - risk 16: `TheGame`, `ClearScreenBehindMenu` in `mainPS2.cpp`, 92b5e90d76
 - risk 15: `Idle`, `FrontendIdle`, `ClearScreen` in `main.cpp`, b2ddee5d8f
 - risk 12: `CGame::Initialise`, `InitPickupsCloudsAndEffects` in `GameStart.cpp`, 092fc3f786
@@ -308,7 +318,240 @@ Drive round each island by day and by night, in rain and fog. Look at lights, sh
 - risk 0: `PickRandomEntertainmentMessage` in `FluffMessages.cpp`, a1d42bda46
 - risk 0: `PickRandomTrafficMessage` in `FluffMessages.cpp`, ea0304a3a4
 
-## 6. Things that fall and break
+## 6. Menus and keys
+
+Go through every page of the menu with keyboard, mouse and controller, change keys and every option, load, save and delete a game, look at the map and the statistics. Try a few cheats.
+
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `Frontend.cpp`, 62b84ec534
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `Frontend_PS2.cpp`, 62b84ec534
+- risk 70: `CMenuManager::Draw`, `DrawRow` in `Frontend.cpp`, 48c95cd9d0
+- risk 70: `CMenuManager::Draw`, `CMenuManager::SetLayoutOfPage` in `Frontend.cpp`, c84c0c3929
+- risk 70: `CMenuManager::Draw`, `CMenuManager::PrintVersionOfMenu` in `Frontend.cpp`, d8e881021d
+- risk 67: `DrawRow`, `FindRowUnderMouse` in `Frontend.cpp`, 32f4f124ab
+- risk 67: `CMenuManager::Draw`, `DropUnconfirmedSettings` in `Frontend.cpp`, a71c215d58
+- risk 62: `CMenuManager::Draw`, `FindTextOfSelectOption` in `Frontend.cpp`, 39ae1c7da6
+- risk 58: `CMenuManager::Draw`, `CMenuManager::DrawBarOfOption` in `Frontend.cpp`, 42da1286c7
+- risk 57: `CMenuManager::Draw`, `CMenuManager::IsMouseOnRow` in `Frontend.cpp`, 2314a123c7
+- risk 57: `CMenuManager::Draw`, `ShowHelperTextOf` in `Frontend.cpp`, 77fbe32a8c
+- risk 56: `CMenuManager::Draw`, `HideHelperTextOf` in `Frontend.cpp`, 67813e1c5b
+- risk 56: `CMenuManager::Draw`, `CMenuManager::PrintLabel` in `Frontend.cpp`, ed8dec703c
+- risk 55: `CMenuManager::Draw`, `DisplayHelperTextOfPage` in `Frontend.cpp`, 51af8b0617
+- risk 54: `CMenuManager::Draw`, `CMenuManager::DrawScrollbar` in `Frontend.cpp`, 0615b7b8b4
+- risk 54: `CMenuManager::Draw`, `SetCentreSizeOfMenu` in `Frontend.cpp`, 18576b6ab9
+- risk 52: `CMenuManager::Draw`, `CMenuManager::PrintTextsOfRow` in `Frontend.cpp`, 5fc20d49ef
+- risk 52: `CMenuManager::Draw`, `IsChosenOption` in `Frontend.cpp`, eed273238c
+- risk 51: `DrawRow`, `PrintRowWithShadow` in `Frontend.cpp`, 40caa56ef1
+- risk 50: `DrawRow`, `FindNameOfSetting`, `FindStateOfMouseSwitch`, `FindStateOfDebugSwitch` in `Frontend.cpp`, 91d38211cb
+- risk 50: `DrawRow`, `FindNameOfControls` in `Frontend.cpp`, d4c3cbaa10
+- risk 41: `CPad::GetCarGunFired`, `CPad::CarGunJustDown`, `IsGunButton` in `PadCar.cpp`, 923b78151b, compared only by eye
+- risk 41: `CPad::GetExitVehicle`, `CPad::ExitVehicleJustDown`, `IsExitButton` in `PadCar.cpp`, fb32231e93, compared only by eye
+- risk 35: `CMenuManager::ProcessButtonPresses`, `CMenuManager::DoActionOfOption` in `FrontendButtons.cpp`, 5019694b7b, compared only by eye
+- risk 35: `CMenuManager::DrawFrontEndNormal`, `DrawIconBackdrop` in `Frontend_PS2.cpp`, 199c908143, compared only by eye
+- risk 35: `CMenuManager::DrawMemoryCardStartUpMenus`, `ReadWarningInput` in `Frontend_PS2.cpp`, 86d3a5e36c, compared only by eye
+- risk 35: `CMenuManager::InitialiseMenusOnce`, `SetUpDisplay` in `Frontend_PS2.cpp`, 95be3fc6d9, compared only by eye
+- risk 30: `CPlaceableShText::Draw`, `CPlaceableShTextTwoLines::Draw`, `PrintInColor` in `FrontEndControls.cpp`, 88d353be59
+- risk 30: `CMenuSlider::DrawNormal`, `CMenuSlider::DrawHighlighted` in `FrontEndControlsSlider.cpp`, f0cd24fadf, compared only by eye
+- risk 30: `CMenuManager::DrawMemoryCardStartUpMenus`, `DrawSplashForAWhile` in `Frontend_PS2.cpp`, 232381bd44, compared only by eye
+- risk 30: `CPad::GetAnaloguePadUp`, `CPad::GetAnaloguePadLeft`, `IsJustPushedNegative` in `PadMenu.cpp`, aff428f79d
+- risk 30: `CPad::GetAnaloguePadDown`, `CPad::GetAnaloguePadRight`, `IsJustPushedPositive` in `PadMenu.cpp`, f65d090880
+- risk 30: `CPad::GetPedWalkLeftRight`, `CPad::GetPedWalkUpDown`, `CPad::GetAnalogueUpDown`, `WalkWith` in `PadOnFoot.cpp`, ec43b467c2
+- risk 29: `CPad::GetCarGunUpDown`, `CPad::GetCarGunLeftRight`, `TurnGunWith` in `PadCar.cpp`, 69d676fdf2
+- risk 27: `CMenuManager::PrintControlsOfAction`, `CMenuManager::DrawControllerScreenExtraText` in `FrontendControllerSetup.cpp`, 8d71004f5b, compared only by eye
+- risk 27: `CPad::GetBrake`, `CPad::GetAccelerate`, `PressPedal` in `PadCar.cpp`, ebf8061ad2
+- risk 25: `ReadUpAndDownPressed`, `IsDownPressed` in `FrontendPs2Input.cpp`, 14600d2953, compared only by eye
+- risk 25: `ReadLeftAndRightHeld`, `IsRightHeld` in `FrontendPs2Input.cpp`, 1f6ce1493a, compared only by eye
+- risk 25: `ReadLeftAndRightPressed`, `IsLeftPressed` in `FrontendPs2Input.cpp`, 27a8a0abd0, compared only by eye
+- risk 25: `ReadUpAndDownHeld`, `IsUpHeld` in `FrontendPs2Input.cpp`, 306b7bf2ca, compared only by eye
+- risk 25: `ReadCross`, `IsCrossPressed` in `FrontendPs2Input.cpp`, 915cf91a9d, compared only by eye
+- risk 25: `ReadLeftAndRightHeld`, `IsLeftHeld` in `FrontendPs2Input.cpp`, c994eff649, compared only by eye
+- risk 25: `CMenuManager::ProcessControllerInput`, `IsTrianglePressed` in `FrontendPs2Input.cpp`, d72820194f, compared only by eye
+- risk 25: `ReadUpAndDownHeld`, `IsDownHeld` in `FrontendPs2Input.cpp`, d843fef802, compared only by eye
+- risk 25: `ReadUpAndDownPressed`, `IsUpPressed` in `FrontendPs2Input.cpp`, ef8c0267d1, compared only by eye
+- risk 25: `ReadLeftAndRightPressed`, `IsRightPressed` in `FrontendPs2Input.cpp`, f9b452afc0, compared only by eye
+- risk 24: `CMenuManager::DrawControllerBound`, `FindActionInVehicle` in `FrontendControllerBound.cpp`, ae38621c37, compared only by eye
+- risk 24: `CPad::GetSteeringLeftRight`, `CPad::GetSteeringUpDown`, `SteerWith` in `PadCar.cpp`, d9d134c17d
+- risk 23: `CPlaceableShText::Draw`, `CPlaceableShTextTwoLines::Draw`, `ResetTextStyle` in `FrontEndControls.cpp`, e58ea22d73
+- risk 23: `CMenuOnOff::Draw`, `CMenuOnOff::DrawNormal`, `CMenuOnOff::DrawHighlighted`, `SetOptionTexts` in `FrontEndControlsOnOff.cpp`, e194b2622e
+- risk 23: `CMenuPageAnyMove::GoUpMenuOnPage`, `CMenuPageAnyMove::GoDownMenuOnPage`, `CMenuPageAnyMove::GoLeftMenuOnPage`, `CMenuPageAnyMove::GoRightMenuOnPage` in `FrontEndControlsPage.cpp`, 48c11207f0
+- risk 23: `CMenuSlider::DrawNormal`, `CMenuSlider::DrawHighlighted` in `FrontEndControlsSlider.cpp`, e3d0990324
+- risk 23: `IsJustPushedBelow`, `IsJustPushedAbove`, `IsJustPushedNegative`, `IsJustPushedPositive` in `PadMenu.cpp`, f454ab2065
+- risk 20: `CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp`, `ReleaseButton` in `ControllerMenuButtons.cpp`, 7c08a0c8af
+- risk 20: `CControllerConfigManager::GetWideStringOfCommandKeys`, `FindButtonTexts` in `ControllerTextCommandKeys.cpp`, b6e3b5ca0c
+- risk 20: `CControllerConfigManager::GetControllerSettingTextKeyBoard`, `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, 795b472c04
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawBottomBar` in `FrontendBackground.cpp`, 1c6ae46855
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `SetRenderStatesOfPanel` in `FrontendBackground.cpp`, 318a4e93a3
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `GetIconOfPage` in `FrontendBackground.cpp`, 37ac1af786
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceMenuFade` in `FrontendBackground.cpp`, 4cad25c02c
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `DrawPageOfScreen` in `FrontendBackground.cpp`, 51c1fba568
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceFade` in `FrontendBackground.cpp`, 9ad23c7dca
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawHelpForButtons` in `FrontendBackground.cpp`, a518fdf541
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `SetColourOfTab` in `FrontendBackground.cpp`, aef73bb67e
+- risk 20: `CMenuManager::DrawFrontEndNormal`, `IsOnOptionInUse` in `FrontendBackground.cpp`, e2f61ee601
+- risk 20: `CMenuManager::ProcessButtonPresses`, `RestoreDisplaySettings` in `FrontendButtons.cpp`, 064e9ac0c6
+- risk 20: `CMenuManager::ProcessButtonPresses`, `RestoreControls` in `FrontendButtons.cpp`, b74c41d853
+- risk 20: `CMenuManager::ProcessButtonPresses`, `DragSlider` in `FrontendButtons.cpp`, bf6d1c8c24
+- risk 20: `CMenuManager::HoverColumn`, `IsMouseBetween` in `FrontendControllerSetup.cpp`, 929d3232b8, compared only by eye
+- risk 20: `CMenuManager::DrawPlayerSetupScreen`, `CMenuManager::DrawScrollUpButton` in `FrontendPlayerSetup.cpp`, 40a1beb022
+- risk 20: `CMenuManager::SwitchMenuOnAndOff`, `OpenSaveMenu` in `FrontendProcess.cpp`, 6b9d69657b
+- risk 20: `CMenuManager::ProcessControllerInput`, `ReadUpAndDownPressed` in `Frontend_PS2.cpp`, 3863d74cf7
+- risk 20: `CMenuManager::InitialiseMenuContents`, `ShowSettings` in `Frontend_PS2.cpp`, 9a4f8652e4
+- risk 20: `CMenuManager::ProcessControllerInput`, `ReadUpAndDownHeld` in `Frontend_PS2.cpp`, b817a42205
+- risk 20: `CMenuManager::ProcessControllerInput`, `ReadLeftAndRightPressed` in `Frontend_PS2.cpp`, e6c5734493
+- risk 20: `CPad::Update`, `ReadDualShock` in `PadRead.cpp`, ba3522b0fa
+- risk 19: `CMenuMultiChoice::Draw`, `CMenuMultiChoice::DrawNormal`, `CMenuMultiChoice::DrawHighlighted`, `DrawPlainOptions` in `FrontEndControlsChoice.cpp`, ef97ca091f
+- risk 19: `CMenuManager::DrawControllerBound`, `FindActionOnFoot` in `FrontendControllerBound.cpp`, 28f809f7b6, compared only by eye
+- risk 17: `CMenuManager::ProcessButtonPresses`, `SelectSkin` in `FrontendButtons.cpp`, 05766a7c7a
+- risk 17: `CMenuManager::DrawControllerBound`, `FindActionOfRow` in `FrontendControllerBound.cpp`, 51d0a609b7, compared only by eye
+- risk 17: `CPad::StartShake_Distance`, `ShakeCameraAndPad`, `ShakePadOfPlayer`, `CWeapon::FireSniper` in `Pad.cpp`, 243b9fbedb
+- risk 16: `CPad::DoCheats`, `AddToCheatIfPressed` in `PadCheats.cpp`, c162397266
+- risk 13: `CMenuManager::GoToFirstRowByKey`, `CMenuManager::GoToLastRowByKey`, `CMenuManager::ShowRowsOfListFrom` in `FrontendList.cpp`, a550235e79
+- risk 12: `PrintUnboundInWhite`, `PrintUnbound` in `FrontendControllerBound.cpp`, 189c776bc5
+- risk 12: `CMenuManager::ProcessControllerInput`, `ReadCross` in `Frontend_PS2.cpp`, a608d12998
+- risk 12: `EditNavigationKeys`, `TakeKeyIfDown` in `PadEdit.cpp`, 34f9c07e29
+- risk 11: `CMenuSlider::Draw`, `IsSelectedTextColor` in `FrontEndControlsSlider.cpp`, 775abe28db
+- risk 11: `FindActionOfRow`, `CMenuManager::DrawControllerBound` in `FrontendControllerBound.cpp`, e88eb2a345
+- risk 11: `PageUpByKey`, `PageDownByKey`, `IsNewPressOnList` in `FrontendList.cpp`, cfe79a74cc
+- risk 11: `DrawTopOfMap`, `DrawMiddleOfMap`, `DrawBottomOfMap`, `IsTileOnScreen` in `FrontendMap.cpp`, c1f4e98273
+- risk 11: `EditPadOperatorKeys` in `PadEdit.cpp`, 4c34d299a5
+- risk 11: `EditPadDigitKeys` in `PadEdit.cpp`, 648f15b0c2
+- risk 11: `EditHighPadDigitKeys` in `PadEdit.cpp`, aa8ff4274f
+- risk 10: `CMenuManager::ProcessButtonPresses`, `ChangeValueOfOption` in `FrontendButtons.cpp`, ca36a6a57f
+- risk 10: `CMenuManager::DrawControllerBound`, `CMenuManager::HighlightInVehicle` in `FrontendControllerBound.cpp`, 230eebf523
+- risk 10: `CMenuManager::ProcessList`, `CMenuManager::GoToLastRowByKey` in `FrontendList.cpp`, 59f25a21eb
+- risk 10: `CMenuManager::ProcessList`, `CMenuManager::GoToFirstRowByKey` in `FrontendList.cpp`, 9ce42b1a1c
+- risk 10: `MoveSliderWithKeys`, `MoveSliderInTime` in `FrontendOptionValues.cpp`, 5ea9e4d55e
+- risk 10: `CMenuManager::WorkOutMenuState`, `IsStartPressed` in `Frontend_PS2.cpp`, 387fee7803
+- risk 10: `EditAltAndWinKeys` in `PadEdit.cpp`, 20e40b3c99
+- risk 10: `EditModifierKeys` in `PadEdit.cpp`, 2df7e7b7ec
+- risk 10: `EditArrowKeys` in `PadEdit.cpp`, 99023064c9
+- risk 10: `EditShiftAndCtrlKeys` in `PadEdit.cpp`, ba4c357c90
+- risk 9: `CMenuManager::DoActionOfOption`, `HasUsableSlot` in `FrontendOptionActions.cpp`, b3480fa317
+- risk 8: `CMenuManager::ThingsToDoBeforeGoingBack`, `RestoreUnsavedSettings` in `FrontendButtons.cpp`, ce84c47b49
+- risk 5: `CControllerConfigManager::LoadSettings`, `IsSkippedAction` in `ControllerConfig.cpp`, 1d13d12461
+- risk 5: `CMenuManager::SwitchMenuOnAndOff`, `CloseMenu` in `FrontendProcess.cpp`, 86d22218ec
+- risk 4: `FindHoveredPart`, `IsMouseOnControlsBackButton` in `FrontendControllerSetup.cpp`, a835dfca76
+- risk 3: `CMenuManager::ProcessList`, `HasClickedScrollButton` in `FrontendList.cpp`, e01ade34b8
+- risk 2: `CControllerConfigManager::GetIsKeyboardKeyJustDown`, `IsSpecialKeyJustDown` in `ControllerKeyJustDown.cpp`, 632be86fc4
+- risk 2: `CMenuManager::ProcessButtonPresses`, `ClickOption` in `FrontendButtons.cpp`, 2ef79ba28e
+- risk 2: `CMenuManager::ProcessButtonPresses`, `PlaySoundOfSlider` in `FrontendButtons.cpp`, f5ce74283d
+- risk 2: `CMenuManager::DrawPlayerSetupScreen`, `TidyUpSkinName` in `FrontendPlayerSetup.cpp`, 15419ae672
+- risk 0: `IsSpecialKeyDown` in `ControllerKeyDown.cpp`, 64db0e81aa
+- risk 0: `IsSpecialKeyJustDown` in `ControllerKeyJustDown.cpp`, fe522a47d6
+- risk 0: `CControllerConfigManager::GetIsMouseButtonUp`, `IsWheelOrSideButtonUp` in `ControllerKeys.cpp`, 1e36837eb1
+- risk 0: `CControllerConfigManager::GetIsMouseButtonDown`, `IsWheelOrSideButtonDown` in `ControllerKeys.cpp`, 203dd371f3
+- risk 0: `PressPadButton`, `PressStickOrShoulder` in `ControllerMenuButtons.cpp`, 67f4636083
+- risk 0: `ReleaseButton`, `ReleaseStickOrShoulder` in `ControllerReleaseButton.cpp`, fd432bafb6
+- risk 0: `FindTextOfMouseButton` in `ControllerText.cpp`, b64f9d4c99
+- risk 0: `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, 3db07c851f
+- risk 0: `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, d3b4747e77
+- risk 0: `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, d4e313d7be
+- risk 0: `GetTextOfSpecialKey`, `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, ef6fd59d98
+- risk 0: `FindSpriteOfPageBefore` in `FrontendBackground.cpp`, 371449de50
+- risk 0: `FindSpriteOfThisPage` in `FrontendBackground.cpp`, 6e30642f76
+- risk 0: `HasPlainOptionSound`, `IsOneOf` in `FrontendButtons.cpp`, 6e55b76343
+- risk 0: `DragSlider`, `DragSliderDown` in `FrontendButtons.cpp`, 6fa198471c
+- risk 0: `CMenuManager::PrintController` in `FrontendController.cpp`, 2732e472af
+- risk 0: `CMenuManager::PrintController` in `FrontendController.cpp`, 5c20064efd
+- risk 0: `FindActionOnFoot`, `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, 98ec62ba2e
+- risk 0: `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, a7ee65a447
+- risk 0: `CMenuManager::SetLayoutOfPage` in `FrontendLayout.cpp`, bcd5ed7d35
+- risk 0: `CMenuManager::DoActionOfOption` in `FrontendOptionActions.cpp`, 18bc4e8adc
+- risk 0: `CMenuManager::DoActionOfOption`, `OpenOrLeavePage` in `FrontendOptionActions.cpp`, 4caf2e42a4
+- risk 0: `CMenuManager::DoActionOfOption`, `ChangeSettings`, `StartOrStopGame`, `ReloadOrShowPlaces` in `FrontendOptionActions.cpp`, 5ad88d0f72
+- risk 0: `CMenuManager::DoActionOfOption`, `CMenuManager::ShowPageOfOption` in `FrontendOptionActions.cpp`, a52ec7fe20
+- risk 0: `CMenuManager::DoActionOfOption`, `ChooseLanguage` in `FrontendOptionActions.cpp`, fd474a13b3
+- risk 0: `FindNameOfMap` in `FrontendOptionTexts.cpp`, 7ca9de1db3
+- risk 0: `FindNameOfGameType` in `FrontendOptionTexts.cpp`, baa1496d18
+- risk 0: `ChangeValueOfOption`, `ChangeValueOfControls`, `ChangeValueOfSound` in `FrontendOptionValues.cpp`, 82e0c58167
+- risk 0: `CMenuManager::SaveLoadFileError_SetUpErrorScreen` in `FrontendProcess.cpp`, 7a66066ec6
+- risk 0: `CPad::ChangeStationJustDown` in `PadCar.cpp`, 4e7a7bd39d
+- risk 0: `TurnGunWith`, `PickByMode` in `PadCar.cpp`, 513560125b
+- risk 0: `CPad::HornJustDown` in `PadCar.cpp`, 6352e1441d
+- risk 0: `IsExitButton` in `PadCar.cpp`, c2503a5141
+- risk 0: `CPad::GetHorn` in `PadCar.cpp`, f1723e0f9c
+- risk 0: `CPad::GetHandBrake` in `PadCar.cpp`, f945ba2ccc
+- risk 0: `IsGunButton` in `PadCar.cpp`, fba85924f3
+- risk 0: `CPad::WeaponJustDown` in `PadOnFoot.cpp`, 11910f56a2
+- risk 0: `CPad::TargetJustDown` in `PadOnFoot.cpp`, 1d29a66702
+- risk 0: `CPad::GetWeapon`, `PickByMode` in `PadOnFoot.cpp`, 3bd0027a50
+- risk 0: `CPad::GetSprint` in `PadOnFoot.cpp`, de154bb27a
+- risk 0: `CPad::GetTarget` in `PadOnFoot.cpp`, e28de8e116
+
+## 7. The window and the pictures
+
+Start the game, change the resolution, window and full screen, and leave it with Alt+Tab and come back.
+
+`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac.
+
+- risk 80: `CMenuManager::MessageScreen`, `CMenuManager::LoadAllTextures`, `DrawSplashForAWhile`, `CMenuManager::DrawMemoryCardStartUpMenus` in `TexRead.cpp`, 62b84ec534
+- risk 52: `CPostFX::Render`, `EnsureBuffersAreOpen` in `postfx.cpp`, fa92639b97
+- risk 50: `RwRenderStateSet` in `fake.cpp`, 9025c21757
+- risk 50: `RwRenderStateGet` in `fake.cpp`, d0f5cd4c54
+- risk 35: `CVisibilityPlugins::RenderVehicleHiDetailCB`, `CVisibilityPlugins::RenderTrainHiDetailCB`, `RenderUnlessFacingAway` in `VisibilityVehicles.cpp`, 689e3cb8e9, compared only by eye
+- risk 35: `WinMain`, `InitialiseGameOnce` in `glfw.cpp`, 1b8087f4c3, compared only by eye
+- risk 35: `WinMain`, `HandleSignals` in `glfw.cpp`, 348ad915e4, compared only by eye
+- risk 35: `WinMain`, `StartPlayingGame` in `glfw.cpp`, 81371fc787, compared only by eye
+- risk 35: `WinMain`, `ProcessGameState` in `glfw.cpp`, 905209fdbc, compared only by eye
+- risk 35: `WinMain`, `LoadSettingsFiles` in `glfw.cpp`, 9f115486df, compared only by eye
+- risk 35: `WinMain`, `ProcessFrontend` in `glfw.cpp`, b8b09c4faf, compared only by eye
+- risk 35: `psSelectDevice`, `ChooseDisplayedOrDefaultMode` in `glfwVideoMode.cpp`, 61fb4fb305, compared only by eye
+- risk 30: `PressShoulderKeys`, `HandleKeyDown`, `ReleaseShoulderKeys`, `HandleKeyUp` in `events.cpp`, 36c7bfe571
+- risk 30: `PressDPadKeys`, `HandleKeyDown`, `ReleaseDPadKeys`, `HandleKeyUp` in `events.cpp`, 46b9267390
+- risk 30: `HandleKeyDown`, `HandleKeyUp`, `SetNamedKey` in `events.cpp`, 551da37203
+- risk 29: `psSelectDevice`, `ChooseVideoMode` in `glfwVideoMode.cpp`, a17ca68c1d, compared only by eye
+- risk 28: `CreateTxdImageForVideoCard`, `WriteTxdDirectory` in `TexRead.cpp`, 03d682cb9b, compared only by eye
+- risk 28: `CreateTxdImageForVideoCard`, `IsTxdToConvert` in `TexRead.cpp`, 1f7e5294fe, compared only by eye
+- risk 28: `WinMain`, `StartModelViewer` in `glfw.cpp`, acddc19943, compared only by eye
+- risk 25: `PressShockKeys`, `HandleKeyDown`, `ReleaseShockKeys`, `HandleKeyUp` in `events.cpp`, 64b4712327
+- risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::findNewKeys` in `ini.h`, 313aa2aee3
+- risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::changeValue` in `ini.h`, 9efe31b5bf
+- risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::addNewSections` in `ini.h`, a4648a84a2
+- risk 20: `mINI::INIGenerator::operator<<`, `mINI::INIGenerator::writeCollection` in `ini.h`, c684223cf5
+- risk 20: `psInitialize`, `FindOperatingSystem` in `glfw.cpp`, 53daffcc7a
+- risk 20: `initkeymap`, `MapAsciiKeys` in `glfw.cpp`, 701e7cb75a
+- risk 20: `psSelectDevice`, `SetScreenSize` in `glfw.cpp`, 7a184ed188
+- risk 20: `psSelectDevice`, `FindDefaultVideoMode` in `glfw.cpp`, 9da352f5a6
+- risk 20: `initkeymap`, `StoreKeySymbol` in `glfw.cpp`, c535fd33a0
+- risk 20: `psInitialize`, `FindAvailableMemory` in `glfw.cpp`, d5516e522f
+- risk 20: `initkeymap`, `MapCharacterKeys` in `glfw.cpp`, e914cecf69
+- risk 20: `WinMain`, `InitPlayingGame` in `win.cpp`, 36b7309f85
+- risk 20: `WinMain`, `StartGameEngine` in `win.cpp`, b5608540c0
+- risk 20: `psSelectDevice`, `LookForDefaultMode` in `winVideo.cpp`, b1342f82a0
+- risk 19: `WinMain`, `RunOneFrame` in `glfw.cpp`, f0ef7b9703
+- risk 18: `WinMain`, `ShowMemoryCardMenus` in `win.cpp`, eb9632b6b4
+- risk 17: `CreateTxdImageForVideoCard`, `GiveUpTxdImage` in `TexRead.cpp`, 58fc2a1336
+- risk 15: `WinMain`, `StopGameForRestart` in `glfw.cpp`, 117b0d69c7
+- risk 15: `WinMain`, `StartIntroMovie` in `win.cpp`, 49024daf1f
+- risk 13: `CreateTxdImageForVideoCard`, `AddTxdToDirectory` in `TexRead.cpp`, d33b7083d9
+- risk 12: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::insertLines` in `ini.h`, b968804350
+- risk 11: `CreateTxdImageForVideoCard`, `FinishTxdImage` in `TexRead.cpp`, 4e88b9ae72
+- risk 11: `CreateTxdImageForVideoCard`, `ReportMissingTxdImage` in `TexRead.cpp`, a34a5b1312
+- risk 11: `WinMain`, `OpenModelViewer` in `win.cpp`, e4a593d662
+- risk 10: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::findNewKeysOfSection` in `ini.h`, 2b9543be64
+- risk 10: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::keepOtherLine` in `ini.h`, c309027d92
+- risk 10: `psInitialize`, `FindMemorySizes` in `win.cpp`, 2cc87a3538
+- risk 10: `WinMain`, `PrepareControlsAndWindow` in `win.cpp`, bbaea2495d
+- risk 9: `WinMain`, `StartModelViewerIfAsked` in `glfw.cpp`, 362f5c87e2
+- risk 8: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::keepKeyLine` in `ini.h`, bab4160f27
+- risk 6: `AtomicFirstPass`, `IsMeshToBlend` in `custompipes_d3d9.cpp`, bf4bc8555a
+- risk 5: `CreateTxdImageForVideoCard`, `IsTxdInCdImage` in `TexRead.cpp`, 048291639d
+- risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
+- risk 4: `mINI::INIWriter::addNewSections`, `mINI::INIWriter::endsWithText` in `ini.h`, 70c92b4ff0
+- risk 4: `mINI::INIReader::operator>>` in `ini.h`, 8126f26654
+- risk 2: `WinMain`, `ReadSettingsFiles` in `win.cpp`, 4377f48db9
+- risk 2: `CommandLineToArgv`, `FindArgs` in `win.cpp`, 6c376deb97
+- risk 0: `SetNamedKey` in `events.cpp`, 65b071bf1b
+- risk 0: `SetNamedKey` in `events.cpp`, d8329e5ca7
+- risk 0: `HandleEventByDefault`, `HandleStartOrStop` in `skeleton.cpp`, ef32942095
+- risk 0: `TranslatePlainKey` in `winInput.cpp`, 3b73f64b1a
+- risk 0: `TranslateKey`, `TranslateKeyOfTwo` in `winInput.cpp`, 7d6ca8b80a
+- risk 0: `TranslateKey`, `TranslatePlainKey` in `winInput.cpp`, 82bd347da6
+- risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
+- risk 0: `MainWndProc`, `HandleMovieMessage` in `winMessages.cpp`, 5e8531bafd
+- risk 0: `MainWndProc`, `HandleWindowMessage` in `winMessages.cpp`, b64a482783
+- risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
+
+## 8. Things that fall and break
 
 Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenades against walls, and stand on something that moves.
 
@@ -322,7 +565,7 @@ Knock over lamp posts, bins, boxes, hydrants and fences, push cars, throw grenad
 - risk 4: `CPhysical::ProcessCollisionSectorList`, `RubAtEveryPoint` in `PhysicalSectorList.cpp`, c6c5df507b
 - risk 0: `CObject::ObjectDamage`, `SmashIntoPieces` in `ObjectDamage.cpp`, 1cd7ad9784
 
-## 7. Missions
+## 9. Missions
 
 Play a few missions on each island from start to end, fail one, and start taxi, vigilante, ambulance and fire engine missions. Look at the texts and the timers.
 
@@ -364,6 +607,10 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `Script4Commands900.cpp`, d16f0000dc, compared only by eye
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `Script4World.cpp`, d16f0000dc, compared only by eye
 - risk 30: `ClearAreaOfCars`, `CWorld::ClearCarsFromArea` in `Script4Commands900.cpp`, 82aa39409e, compared only by eye
+- risk 30: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `GetClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange` in `Script4Commands900Long.cpp`, d2a1658f6a
+- risk 30: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `GetClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange` in `Script4Objects.cpp`, d2a1658f6a
+- risk 30: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `GetClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange` in `Script6.cpp`, d2a1658f6a
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `Script5CollectiveMembers.cpp`, 546c40dfbb
 - risk 30: `CRunningScript::ClearAreaOfChars`, `CWorld::ClearPedsFromArea` in `Script6Long.cpp`, c76caab76f, compared only by eye
 - risk 29: `SetZoneCarInfo`, `CTheZones::SetZoneCarInfo` in `Script2.cpp`, 9007bdc2e1, compared only by eye
 - risk 29: `CRunningScript::ProcessCommands700To799`, `CMessages::AddMessageSoonWithNumber` in `Script3Commands700.cpp`, 80a3c13017, compared only by eye
@@ -620,7 +867,7 @@ Play a few missions on each island from start to end, fail one, and start taxi, 
 - risk 0: `JoinRoadsToCoords` in `ScriptCoordinates.cpp`, 0cfea49aa0
 - risk 0: `JoinRoadsForMission`, `JoinRoadsToCoords` in `ScriptCoordinates.cpp`, 30e5f701e5
 
-## 8. The camera
+## 10. The camera
 
 Use every view in a car, a boat and on foot, look left, right and behind, drive into a tunnel and under a bridge, aim, and watch a cutscene and the cinematic view.
 
@@ -696,237 +943,56 @@ Use every view in a car, a boat and on foot, look left, right and behind, drive 
 - risk 0: `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, b0cd729933
 - risk 0: `PrepareCamForMode`, `PrepareCamForPlayerOnFoot` in `CameraTransition.cpp`, fd9469bfce
 
-## 9. Menus and keys
+## 11. Bumping into things, fire, explosions
 
-Go through every page of the menu with keyboard, mouse and controller, change keys and every option, load, save and delete a game, look at the map and the statistics. Try a few cheats.
+Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them from far and near, set people and cars on fire, and blow several cars up at once.
 
-- risk 70: `CMenuManager::Draw`, `DrawRow` in `Frontend.cpp`, 48c95cd9d0
-- risk 70: `CMenuManager::Draw`, `CMenuManager::SetLayoutOfPage` in `Frontend.cpp`, c84c0c3929
-- risk 70: `CMenuManager::Draw`, `CMenuManager::PrintVersionOfMenu` in `Frontend.cpp`, d8e881021d
-- risk 67: `DrawRow`, `FindRowUnderMouse` in `Frontend.cpp`, 32f4f124ab
-- risk 67: `CMenuManager::Draw`, `DropUnconfirmedSettings` in `Frontend.cpp`, a71c215d58
-- risk 62: `CMenuManager::Draw`, `FindTextOfSelectOption` in `Frontend.cpp`, 39ae1c7da6
-- risk 58: `CMenuManager::Draw`, `CMenuManager::DrawBarOfOption` in `Frontend.cpp`, 42da1286c7
-- risk 57: `CMenuManager::Draw`, `CMenuManager::IsMouseOnRow` in `Frontend.cpp`, 2314a123c7
-- risk 57: `CMenuManager::Draw`, `ShowHelperTextOf` in `Frontend.cpp`, 77fbe32a8c
-- risk 56: `CMenuManager::Draw`, `HideHelperTextOf` in `Frontend.cpp`, 67813e1c5b
-- risk 56: `CMenuManager::Draw`, `CMenuManager::PrintLabel` in `Frontend.cpp`, ed8dec703c
-- risk 55: `CMenuManager::Draw`, `DisplayHelperTextOfPage` in `Frontend.cpp`, 51af8b0617
-- risk 54: `CMenuManager::Draw`, `CMenuManager::DrawScrollbar` in `Frontend.cpp`, 0615b7b8b4
-- risk 54: `CMenuManager::Draw`, `SetCentreSizeOfMenu` in `Frontend.cpp`, 18576b6ab9
-- risk 52: `CMenuManager::Draw`, `CMenuManager::PrintTextsOfRow` in `Frontend.cpp`, 5fc20d49ef
-- risk 52: `CMenuManager::Draw`, `IsChosenOption` in `Frontend.cpp`, eed273238c
-- risk 51: `DrawRow`, `PrintRowWithShadow` in `Frontend.cpp`, 40caa56ef1
-- risk 50: `DrawRow`, `FindNameOfSetting`, `FindStateOfMouseSwitch`, `FindStateOfDebugSwitch` in `Frontend.cpp`, 91d38211cb
-- risk 50: `DrawRow`, `FindNameOfControls` in `Frontend.cpp`, d4c3cbaa10
-- risk 41: `CPad::GetCarGunFired`, `CPad::CarGunJustDown`, `IsGunButton` in `PadCar.cpp`, 923b78151b, compared only by eye
-- risk 41: `CPad::GetExitVehicle`, `CPad::ExitVehicleJustDown`, `IsExitButton` in `PadCar.cpp`, fb32231e93, compared only by eye
-- risk 35: `CMenuManager::ProcessButtonPresses`, `CMenuManager::DoActionOfOption` in `FrontendButtons.cpp`, 5019694b7b, compared only by eye
-- risk 35: `CMenuManager::DrawFrontEndNormal`, `DrawIconBackdrop` in `Frontend_PS2.cpp`, 199c908143, compared only by eye
-- risk 35: `CMenuManager::DrawMemoryCardStartUpMenus`, `ReadWarningInput` in `Frontend_PS2.cpp`, 86d3a5e36c, compared only by eye
-- risk 35: `CMenuManager::InitialiseMenusOnce`, `SetUpDisplay` in `Frontend_PS2.cpp`, 95be3fc6d9, compared only by eye
-- risk 30: `CPlaceableShText::Draw`, `CPlaceableShTextTwoLines::Draw`, `PrintInColor` in `FrontEndControls.cpp`, 88d353be59
-- risk 30: `CMenuSlider::DrawNormal`, `CMenuSlider::DrawHighlighted` in `FrontEndControlsSlider.cpp`, f0cd24fadf, compared only by eye
-- risk 30: `CMenuManager::DrawMemoryCardStartUpMenus`, `DrawSplashForAWhile` in `Frontend_PS2.cpp`, 232381bd44, compared only by eye
-- risk 30: `CPad::GetAnaloguePadUp`, `CPad::GetAnaloguePadLeft`, `IsJustPushedNegative` in `PadMenu.cpp`, aff428f79d
-- risk 30: `CPad::GetAnaloguePadDown`, `CPad::GetAnaloguePadRight`, `IsJustPushedPositive` in `PadMenu.cpp`, f65d090880
-- risk 30: `CPad::GetPedWalkLeftRight`, `CPad::GetPedWalkUpDown`, `CPad::GetAnalogueUpDown`, `WalkWith` in `PadOnFoot.cpp`, ec43b467c2
-- risk 29: `CPad::GetCarGunUpDown`, `CPad::GetCarGunLeftRight`, `TurnGunWith` in `PadCar.cpp`, 69d676fdf2
-- risk 27: `CMenuManager::PrintControlsOfAction`, `CMenuManager::DrawControllerScreenExtraText` in `FrontendControllerSetup.cpp`, 8d71004f5b, compared only by eye
-- risk 27: `CPad::GetBrake`, `CPad::GetAccelerate`, `PressPedal` in `PadCar.cpp`, ebf8061ad2
-- risk 25: `ReadUpAndDownPressed`, `IsDownPressed` in `FrontendPs2Input.cpp`, 14600d2953, compared only by eye
-- risk 25: `ReadLeftAndRightHeld`, `IsRightHeld` in `FrontendPs2Input.cpp`, 1f6ce1493a, compared only by eye
-- risk 25: `ReadLeftAndRightPressed`, `IsLeftPressed` in `FrontendPs2Input.cpp`, 27a8a0abd0, compared only by eye
-- risk 25: `ReadUpAndDownHeld`, `IsUpHeld` in `FrontendPs2Input.cpp`, 306b7bf2ca, compared only by eye
-- risk 25: `ReadCross`, `IsCrossPressed` in `FrontendPs2Input.cpp`, 915cf91a9d, compared only by eye
-- risk 25: `ReadLeftAndRightHeld`, `IsLeftHeld` in `FrontendPs2Input.cpp`, c994eff649, compared only by eye
-- risk 25: `CMenuManager::ProcessControllerInput`, `IsTrianglePressed` in `FrontendPs2Input.cpp`, d72820194f, compared only by eye
-- risk 25: `ReadUpAndDownHeld`, `IsDownHeld` in `FrontendPs2Input.cpp`, d843fef802, compared only by eye
-- risk 25: `ReadUpAndDownPressed`, `IsUpPressed` in `FrontendPs2Input.cpp`, ef8c0267d1, compared only by eye
-- risk 25: `ReadLeftAndRightPressed`, `IsRightPressed` in `FrontendPs2Input.cpp`, f9b452afc0, compared only by eye
-- risk 24: `CMenuManager::DrawControllerBound`, `FindActionInVehicle` in `FrontendControllerBound.cpp`, ae38621c37, compared only by eye
-- risk 24: `CPad::GetSteeringLeftRight`, `CPad::GetSteeringUpDown`, `SteerWith` in `PadCar.cpp`, d9d134c17d
-- risk 23: `CPlaceableShText::Draw`, `CPlaceableShTextTwoLines::Draw`, `ResetTextStyle` in `FrontEndControls.cpp`, e58ea22d73
-- risk 23: `CMenuOnOff::Draw`, `CMenuOnOff::DrawNormal`, `CMenuOnOff::DrawHighlighted`, `SetOptionTexts` in `FrontEndControlsOnOff.cpp`, e194b2622e
-- risk 23: `CMenuPageAnyMove::GoUpMenuOnPage`, `CMenuPageAnyMove::GoDownMenuOnPage`, `CMenuPageAnyMove::GoLeftMenuOnPage`, `CMenuPageAnyMove::GoRightMenuOnPage` in `FrontEndControlsPage.cpp`, 48c11207f0
-- risk 23: `CMenuSlider::DrawNormal`, `CMenuSlider::DrawHighlighted` in `FrontEndControlsSlider.cpp`, e3d0990324
-- risk 23: `IsJustPushedBelow`, `IsJustPushedAbove`, `IsJustPushedNegative`, `IsJustPushedPositive` in `PadMenu.cpp`, f454ab2065
-- risk 20: `CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp`, `ReleaseButton` in `ControllerMenuButtons.cpp`, 7c08a0c8af
-- risk 20: `CControllerConfigManager::GetWideStringOfCommandKeys`, `FindButtonTexts` in `ControllerTextCommandKeys.cpp`, b6e3b5ca0c
-- risk 20: `CControllerConfigManager::GetControllerSettingTextKeyBoard`, `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, 795b472c04
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawBottomBar` in `FrontendBackground.cpp`, 1c6ae46855
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `SetRenderStatesOfPanel` in `FrontendBackground.cpp`, 318a4e93a3
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `GetIconOfPage` in `FrontendBackground.cpp`, 37ac1af786
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceMenuFade` in `FrontendBackground.cpp`, 4cad25c02c
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `DrawPageOfScreen` in `FrontendBackground.cpp`, 51c1fba568
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `AdvanceFade` in `FrontendBackground.cpp`, 9ad23c7dca
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `CMenuManager::DrawHelpForButtons` in `FrontendBackground.cpp`, a518fdf541
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `SetColourOfTab` in `FrontendBackground.cpp`, aef73bb67e
-- risk 20: `CMenuManager::DrawFrontEndNormal`, `IsOnOptionInUse` in `FrontendBackground.cpp`, e2f61ee601
-- risk 20: `CMenuManager::ProcessButtonPresses`, `RestoreDisplaySettings` in `FrontendButtons.cpp`, 064e9ac0c6
-- risk 20: `CMenuManager::ProcessButtonPresses`, `RestoreControls` in `FrontendButtons.cpp`, b74c41d853
-- risk 20: `CMenuManager::ProcessButtonPresses`, `DragSlider` in `FrontendButtons.cpp`, bf6d1c8c24
-- risk 20: `CMenuManager::HoverColumn`, `IsMouseBetween` in `FrontendControllerSetup.cpp`, 929d3232b8, compared only by eye
-- risk 20: `CMenuManager::DrawPlayerSetupScreen`, `CMenuManager::DrawScrollUpButton` in `FrontendPlayerSetup.cpp`, 40a1beb022
-- risk 20: `CMenuManager::SwitchMenuOnAndOff`, `OpenSaveMenu` in `FrontendProcess.cpp`, 6b9d69657b
-- risk 20: `CMenuManager::ProcessControllerInput`, `ReadUpAndDownPressed` in `Frontend_PS2.cpp`, 3863d74cf7
-- risk 20: `CMenuManager::InitialiseMenuContents`, `ShowSettings` in `Frontend_PS2.cpp`, 9a4f8652e4
-- risk 20: `CMenuManager::ProcessControllerInput`, `ReadUpAndDownHeld` in `Frontend_PS2.cpp`, b817a42205
-- risk 20: `CMenuManager::ProcessControllerInput`, `ReadLeftAndRightPressed` in `Frontend_PS2.cpp`, e6c5734493
-- risk 20: `CPad::Update`, `ReadDualShock` in `PadRead.cpp`, ba3522b0fa
-- risk 19: `CMenuMultiChoice::Draw`, `CMenuMultiChoice::DrawNormal`, `CMenuMultiChoice::DrawHighlighted`, `DrawPlainOptions` in `FrontEndControlsChoice.cpp`, ef97ca091f
-- risk 19: `CMenuManager::DrawControllerBound`, `FindActionOnFoot` in `FrontendControllerBound.cpp`, 28f809f7b6, compared only by eye
-- risk 17: `CMenuManager::ProcessButtonPresses`, `SelectSkin` in `FrontendButtons.cpp`, 05766a7c7a
-- risk 17: `CMenuManager::DrawControllerBound`, `FindActionOfRow` in `FrontendControllerBound.cpp`, 51d0a609b7, compared only by eye
-- risk 17: `CPad::StartShake_Distance`, `ShakeCameraAndPad`, `ShakePadOfPlayer`, `CWeapon::FireSniper` in `Pad.cpp`, 243b9fbedb
-- risk 16: `CPad::DoCheats`, `AddToCheatIfPressed` in `PadCheats.cpp`, c162397266
-- risk 13: `CMenuManager::GoToFirstRowByKey`, `CMenuManager::GoToLastRowByKey`, `CMenuManager::ShowRowsOfListFrom` in `FrontendList.cpp`, a550235e79
-- risk 12: `PrintUnboundInWhite`, `PrintUnbound` in `FrontendControllerBound.cpp`, 189c776bc5
-- risk 12: `CMenuManager::ProcessControllerInput`, `ReadCross` in `Frontend_PS2.cpp`, a608d12998
-- risk 12: `EditNavigationKeys`, `TakeKeyIfDown` in `PadEdit.cpp`, 34f9c07e29
-- risk 11: `CMenuSlider::Draw`, `IsSelectedTextColor` in `FrontEndControlsSlider.cpp`, 775abe28db
-- risk 11: `FindActionOfRow`, `CMenuManager::DrawControllerBound` in `FrontendControllerBound.cpp`, e88eb2a345
-- risk 11: `PageUpByKey`, `PageDownByKey`, `IsNewPressOnList` in `FrontendList.cpp`, cfe79a74cc
-- risk 11: `DrawTopOfMap`, `DrawMiddleOfMap`, `DrawBottomOfMap`, `IsTileOnScreen` in `FrontendMap.cpp`, c1f4e98273
-- risk 11: `EditPadOperatorKeys` in `PadEdit.cpp`, 4c34d299a5
-- risk 11: `EditPadDigitKeys` in `PadEdit.cpp`, 648f15b0c2
-- risk 11: `EditHighPadDigitKeys` in `PadEdit.cpp`, aa8ff4274f
-- risk 10: `CMenuManager::ProcessButtonPresses`, `ChangeValueOfOption` in `FrontendButtons.cpp`, ca36a6a57f
-- risk 10: `CMenuManager::DrawControllerBound`, `CMenuManager::HighlightInVehicle` in `FrontendControllerBound.cpp`, 230eebf523
-- risk 10: `CMenuManager::ProcessList`, `CMenuManager::GoToLastRowByKey` in `FrontendList.cpp`, 59f25a21eb
-- risk 10: `CMenuManager::ProcessList`, `CMenuManager::GoToFirstRowByKey` in `FrontendList.cpp`, 9ce42b1a1c
-- risk 10: `MoveSliderWithKeys`, `MoveSliderInTime` in `FrontendOptionValues.cpp`, 5ea9e4d55e
-- risk 10: `CMenuManager::WorkOutMenuState`, `IsStartPressed` in `Frontend_PS2.cpp`, 387fee7803
-- risk 10: `EditAltAndWinKeys` in `PadEdit.cpp`, 20e40b3c99
-- risk 10: `EditModifierKeys` in `PadEdit.cpp`, 2df7e7b7ec
-- risk 10: `EditArrowKeys` in `PadEdit.cpp`, 99023064c9
-- risk 10: `EditShiftAndCtrlKeys` in `PadEdit.cpp`, ba4c357c90
-- risk 9: `CMenuManager::DoActionOfOption`, `HasUsableSlot` in `FrontendOptionActions.cpp`, b3480fa317
-- risk 8: `CMenuManager::ThingsToDoBeforeGoingBack`, `RestoreUnsavedSettings` in `FrontendButtons.cpp`, ce84c47b49
-- risk 5: `CControllerConfigManager::LoadSettings`, `IsSkippedAction` in `ControllerConfig.cpp`, 1d13d12461
-- risk 5: `CMenuManager::SwitchMenuOnAndOff`, `CloseMenu` in `FrontendProcess.cpp`, 86d22218ec
-- risk 4: `FindHoveredPart`, `IsMouseOnControlsBackButton` in `FrontendControllerSetup.cpp`, a835dfca76
-- risk 3: `CMenuManager::ProcessList`, `HasClickedScrollButton` in `FrontendList.cpp`, e01ade34b8
-- risk 2: `CControllerConfigManager::GetIsKeyboardKeyJustDown`, `IsSpecialKeyJustDown` in `ControllerKeyJustDown.cpp`, 632be86fc4
-- risk 2: `CMenuManager::ProcessButtonPresses`, `ClickOption` in `FrontendButtons.cpp`, 2ef79ba28e
-- risk 2: `CMenuManager::ProcessButtonPresses`, `PlaySoundOfSlider` in `FrontendButtons.cpp`, f5ce74283d
-- risk 2: `CMenuManager::DrawPlayerSetupScreen`, `TidyUpSkinName` in `FrontendPlayerSetup.cpp`, 15419ae672
-- risk 0: `IsSpecialKeyDown` in `ControllerKeyDown.cpp`, 64db0e81aa
-- risk 0: `IsSpecialKeyJustDown` in `ControllerKeyJustDown.cpp`, fe522a47d6
-- risk 0: `CControllerConfigManager::GetIsMouseButtonUp`, `IsWheelOrSideButtonUp` in `ControllerKeys.cpp`, 1e36837eb1
-- risk 0: `CControllerConfigManager::GetIsMouseButtonDown`, `IsWheelOrSideButtonDown` in `ControllerKeys.cpp`, 203dd371f3
-- risk 0: `PressPadButton`, `PressStickOrShoulder` in `ControllerMenuButtons.cpp`, 67f4636083
-- risk 0: `ReleaseButton`, `ReleaseStickOrShoulder` in `ControllerReleaseButton.cpp`, fd432bafb6
-- risk 0: `FindTextOfMouseButton` in `ControllerText.cpp`, b64f9d4c99
-- risk 0: `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, 3db07c851f
-- risk 0: `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, d3b4747e77
-- risk 0: `GetTextOfSpecialKey` in `ControllerTextKeyboard.cpp`, d4e313d7be
-- risk 0: `GetTextOfSpecialKey`, `GetTextOfNamedKey` in `ControllerTextKeyboard.cpp`, ef6fd59d98
-- risk 0: `FindSpriteOfPageBefore` in `FrontendBackground.cpp`, 371449de50
-- risk 0: `FindSpriteOfThisPage` in `FrontendBackground.cpp`, 6e30642f76
-- risk 0: `HasPlainOptionSound`, `IsOneOf` in `FrontendButtons.cpp`, 6e55b76343
-- risk 0: `DragSlider`, `DragSliderDown` in `FrontendButtons.cpp`, 6fa198471c
-- risk 0: `CMenuManager::PrintController` in `FrontendController.cpp`, 2732e472af
-- risk 0: `CMenuManager::PrintController` in `FrontendController.cpp`, 5c20064efd
-- risk 0: `FindActionOnFoot`, `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, 98ec62ba2e
-- risk 0: `FindFixedActionOnFoot` in `FrontendControllerBound.cpp`, a7ee65a447
-- risk 0: `CMenuManager::SetLayoutOfPage` in `FrontendLayout.cpp`, bcd5ed7d35
-- risk 0: `CMenuManager::DoActionOfOption` in `FrontendOptionActions.cpp`, 18bc4e8adc
-- risk 0: `CMenuManager::DoActionOfOption`, `OpenOrLeavePage` in `FrontendOptionActions.cpp`, 4caf2e42a4
-- risk 0: `CMenuManager::DoActionOfOption`, `ChangeSettings`, `StartOrStopGame`, `ReloadOrShowPlaces` in `FrontendOptionActions.cpp`, 5ad88d0f72
-- risk 0: `CMenuManager::DoActionOfOption`, `CMenuManager::ShowPageOfOption` in `FrontendOptionActions.cpp`, a52ec7fe20
-- risk 0: `CMenuManager::DoActionOfOption`, `ChooseLanguage` in `FrontendOptionActions.cpp`, fd474a13b3
-- risk 0: `FindNameOfMap` in `FrontendOptionTexts.cpp`, 7ca9de1db3
-- risk 0: `FindNameOfGameType` in `FrontendOptionTexts.cpp`, baa1496d18
-- risk 0: `ChangeValueOfOption`, `ChangeValueOfControls`, `ChangeValueOfSound` in `FrontendOptionValues.cpp`, 82e0c58167
-- risk 0: `CMenuManager::SaveLoadFileError_SetUpErrorScreen` in `FrontendProcess.cpp`, 7a66066ec6
-- risk 0: `CPad::ChangeStationJustDown` in `PadCar.cpp`, 4e7a7bd39d
-- risk 0: `TurnGunWith`, `PickByMode` in `PadCar.cpp`, 513560125b
-- risk 0: `CPad::HornJustDown` in `PadCar.cpp`, 6352e1441d
-- risk 0: `IsExitButton` in `PadCar.cpp`, c2503a5141
-- risk 0: `CPad::GetHorn` in `PadCar.cpp`, f1723e0f9c
-- risk 0: `CPad::GetHandBrake` in `PadCar.cpp`, f945ba2ccc
-- risk 0: `IsGunButton` in `PadCar.cpp`, fba85924f3
-- risk 0: `CPad::WeaponJustDown` in `PadOnFoot.cpp`, 11910f56a2
-- risk 0: `CPad::TargetJustDown` in `PadOnFoot.cpp`, 1d29a66702
-- risk 0: `CPad::GetWeapon`, `PickByMode` in `PadOnFoot.cpp`, 3bd0027a50
-- risk 0: `CPad::GetSprint` in `PadOnFoot.cpp`, de154bb27a
-- risk 0: `CPad::GetTarget` in `PadOnFoot.cpp`, e28de8e116
+- risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `CollisionDraw.cpp`, ae74888928, compared only by eye
+- risk 35: `CCollision::ProcessLineOfSight`, `HitTrianglesVu` in `CollisionLineModel.cpp`, 8cbe77c2e5, compared only by eye
+- risk 35: `CCollision::ProcessVerticalLine`, `HitTrianglesVu` in `CollisionVertical.cpp`, a86ebc421b, compared only by eye
+- risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFind.cpp`, feb260751e
+- risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFindInRangeSectors.cpp`, feb260751e
+- risk 33: `CallOffChaseOfVehicle`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, 12ccb36e8f, compared only by eye
+- risk 33: `StopVehicleAtArea`, `CallOffChaseOfVehicle` in `WorldCallOffChase.cpp`, a6c238a3c3, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `WorldTestSphere.cpp`, a0999a0953, compared only by eye
+- risk 30: `CCollision::DrawColModel` in `CollisionDraw.cpp`, 6e4da2c3fd
+- risk 30: `DrawLeftSideOfBox`, `DrawEdge` in `CollisionDraw.cpp`, 84840d9b35
+- risk 30: `DrawOtherEdgesOfBox` in `CollisionDraw.cpp`, aeff0cae3e
+- risk 30: `DrawEdgesBetweenSides` in `CollisionDraw.cpp`, b9d2f0bbea
+- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `WorldFindColliding.cpp`, b019f0c630
+- risk 30: `ClearAreaOfCars`, `CWorld::ClearCarsFromArea` in `WorldArea.cpp`, 82aa39409e, compared only by eye
+- risk 30: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `GetClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange` in `WorldFind.cpp`, d2a1658f6a
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `WorldFind.cpp`, 546c40dfbb
+- risk 30: `CRunningScript::ClearAreaOfChars`, `CWorld::ClearPedsFromArea` in `WorldArea.cpp`, c76caab76f, compared only by eye
+- risk 30: `CWorld::FindObjectsInRange`, `CWorld::FindObjectsInRangeSectorList` in `WorldFind.cpp`, b4d80fe0ce
+- risk 30: `CWorld::FindObjectsInRange`, `CWorld::FindObjectsInRangeSectorList` in `WorldFindInRangeSectors.cpp`, b4d80fe0ce
+- risk 30: `CWorld::FindObjectsKindaColliding`, `CWorld::FindObjectsKindaCollidingSectorList` in `WorldFindColliding.cpp`, f0854eed84
+- risk 27: `IsInBox`, `CWorld::ClearCarsFromArea`, `CWorld::ClearPedsFromArea` in `WorldArea.cpp`, c8091010fe, compared only by eye
+- risk 27: `CWorld::CallOffChaseForArea`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, fc02f73db0, compared only by eye
+- risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `WorldExplosion.cpp`, c328cb3127, compared only by eye
+- risk 26: `NoteObstacleInPath`, `CRunningScript::RotateObject`, `CWorld::FindObjectsIntersectingAngledCollisionBox` in `WorldFindInCube.cpp`, 61b477b15a
+- risk 24: `CWorld::TestSphereAgainstWorld`, `CWorld::TestSphereAgainstSectorList` in `WorldTestSphere.cpp`, f721f45e96
+- risk 21: `CCollision::ProcessSphereTriangle`, `FindClosestEdge` in `CollisionSphereTriangle.cpp`, 383a2b1d7c, compared only by eye
+- risk 20: `CCollision::IsStoredPolyStillValidVerticalLine` in `CollisionVerticalTriangle.cpp`, 032d89fc5f, compared only by eye
+- risk 20: `CWorld::ShutDown`, `FlushListsOfSector` in `World.cpp`, 63266937a0
+- risk 19: `CCollision::ProcessLineTriangle`, `IsPointOutsideOfTriangle` in `CollisionLine.cpp`, a495fe2ef1, compared only by eye
+- risk 19: `CCollision::ProcessVerticalLineTriangle`, `IsProjectedOutside` in `CollisionVerticalTriangle.cpp`, a1afd636ae, compared only by eye
+- risk 16: `CCollision::ProcessLineTriangle`, `IsOutsideFlatTriangle` in `CollisionLine.cpp`, deba9d809c, compared only by eye
+- risk 16: `CCollision::ProcessVerticalLineTriangle`, `IsOutsideEdges` in `CollisionVerticalTriangle.cpp`, 11c02d062a, compared only by eye
+- risk 15: `CCollision::DrawColModel_Coloured`, `StoreBox` in `CollisionDrawColoured.cpp`, 1b25c45104, compared only by eye
+- risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClear.cpp`, 3bab1b57c7
+- risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 3bab1b57c7
+- risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
+- risk 6: `CCollision::ProcessSphereTriangle`, `FindClosestCorner` in `CollisionSphereTriangle.cpp`, 0269f66073
+- risk 4: `CCollision::ProcessSphereTriangle`, `FindClosestPoint` in `CollisionSphereTriangle.cpp`, 89a9bea180
+- risk 4: `CrossesSideOfBox`, `CrossesBoxYZ` in `CollisionTestLine.cpp`, fbbd234d4d
+- risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0
+- risk 4: `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 5685df7f0b
+- risk 3: `CCollision::LoadCollisionWhenINeedIt`, `MustWaitToLoad` in `CollisionLoad.cpp`, 0414fd99f2
+- risk 2: `CCollision::ProcessVerticalLine`, `HitSpheres` in `CollisionVertical.cpp`, cbdcb1cd41
+- risk 1: `CCollision::ProcessLineOfSight`, `HitSpheres` in `CollisionLineModel.cpp`, d1169fa1e9
 
-## 10. The window and the pictures
-
-Start the game, change the resolution, window and full screen, and leave it with Alt+Tab and come back.
-
-`glfw.cpp` is not part of the Windows build. It compiles and links on macOS (full build of 4e47a6ee2, Release, macosx-arm64-librw_gl3_glfw-oal), but nobody has played with it: play these on a Mac.
-
-- risk 52: `CPostFX::Render`, `EnsureBuffersAreOpen` in `postfx.cpp`, fa92639b97
-- risk 50: `RwRenderStateSet` in `fake.cpp`, 9025c21757
-- risk 50: `RwRenderStateGet` in `fake.cpp`, d0f5cd4c54
-- risk 35: `CVisibilityPlugins::RenderVehicleHiDetailCB`, `CVisibilityPlugins::RenderTrainHiDetailCB`, `RenderUnlessFacingAway` in `VisibilityVehicles.cpp`, 689e3cb8e9, compared only by eye
-- risk 35: `WinMain`, `InitialiseGameOnce` in `glfw.cpp`, 1b8087f4c3, compared only by eye
-- risk 35: `WinMain`, `HandleSignals` in `glfw.cpp`, 348ad915e4, compared only by eye
-- risk 35: `WinMain`, `StartPlayingGame` in `glfw.cpp`, 81371fc787, compared only by eye
-- risk 35: `WinMain`, `ProcessGameState` in `glfw.cpp`, 905209fdbc, compared only by eye
-- risk 35: `WinMain`, `LoadSettingsFiles` in `glfw.cpp`, 9f115486df, compared only by eye
-- risk 35: `WinMain`, `ProcessFrontend` in `glfw.cpp`, b8b09c4faf, compared only by eye
-- risk 35: `psSelectDevice`, `ChooseDisplayedOrDefaultMode` in `glfwVideoMode.cpp`, 61fb4fb305, compared only by eye
-- risk 30: `PressShoulderKeys`, `HandleKeyDown`, `ReleaseShoulderKeys`, `HandleKeyUp` in `events.cpp`, 36c7bfe571
-- risk 30: `PressDPadKeys`, `HandleKeyDown`, `ReleaseDPadKeys`, `HandleKeyUp` in `events.cpp`, 46b9267390
-- risk 30: `HandleKeyDown`, `HandleKeyUp`, `SetNamedKey` in `events.cpp`, 551da37203
-- risk 29: `psSelectDevice`, `ChooseVideoMode` in `glfwVideoMode.cpp`, a17ca68c1d, compared only by eye
-- risk 28: `CreateTxdImageForVideoCard`, `WriteTxdDirectory` in `TexRead.cpp`, 03d682cb9b, compared only by eye
-- risk 28: `CreateTxdImageForVideoCard`, `IsTxdToConvert` in `TexRead.cpp`, 1f7e5294fe, compared only by eye
-- risk 28: `WinMain`, `StartModelViewer` in `glfw.cpp`, acddc19943, compared only by eye
-- risk 25: `PressShockKeys`, `HandleKeyDown`, `ReleaseShockKeys`, `HandleKeyUp` in `events.cpp`, 64b4712327
-- risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::findNewKeys` in `ini.h`, 313aa2aee3
-- risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::changeValue` in `ini.h`, 9efe31b5bf
-- risk 20: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::addNewSections` in `ini.h`, a4648a84a2
-- risk 20: `mINI::INIGenerator::operator<<`, `mINI::INIGenerator::writeCollection` in `ini.h`, c684223cf5
-- risk 20: `psInitialize`, `FindOperatingSystem` in `glfw.cpp`, 53daffcc7a
-- risk 20: `initkeymap`, `MapAsciiKeys` in `glfw.cpp`, 701e7cb75a
-- risk 20: `psSelectDevice`, `SetScreenSize` in `glfw.cpp`, 7a184ed188
-- risk 20: `psSelectDevice`, `FindDefaultVideoMode` in `glfw.cpp`, 9da352f5a6
-- risk 20: `initkeymap`, `StoreKeySymbol` in `glfw.cpp`, c535fd33a0
-- risk 20: `psInitialize`, `FindAvailableMemory` in `glfw.cpp`, d5516e522f
-- risk 20: `initkeymap`, `MapCharacterKeys` in `glfw.cpp`, e914cecf69
-- risk 20: `WinMain`, `InitPlayingGame` in `win.cpp`, 36b7309f85
-- risk 20: `WinMain`, `StartGameEngine` in `win.cpp`, b5608540c0
-- risk 20: `psSelectDevice`, `LookForDefaultMode` in `winVideo.cpp`, b1342f82a0
-- risk 19: `WinMain`, `RunOneFrame` in `glfw.cpp`, f0ef7b9703
-- risk 18: `WinMain`, `ShowMemoryCardMenus` in `win.cpp`, eb9632b6b4
-- risk 17: `CreateTxdImageForVideoCard`, `GiveUpTxdImage` in `TexRead.cpp`, 58fc2a1336
-- risk 15: `WinMain`, `StopGameForRestart` in `glfw.cpp`, 117b0d69c7
-- risk 15: `WinMain`, `StartIntroMovie` in `win.cpp`, 49024daf1f
-- risk 13: `CreateTxdImageForVideoCard`, `AddTxdToDirectory` in `TexRead.cpp`, d33b7083d9
-- risk 12: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::insertLines` in `ini.h`, b968804350
-- risk 11: `CreateTxdImageForVideoCard`, `FinishTxdImage` in `TexRead.cpp`, 4e88b9ae72
-- risk 11: `CreateTxdImageForVideoCard`, `ReportMissingTxdImage` in `TexRead.cpp`, a34a5b1312
-- risk 11: `WinMain`, `OpenModelViewer` in `win.cpp`, e4a593d662
-- risk 10: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::findNewKeysOfSection` in `ini.h`, 2b9543be64
-- risk 10: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::keepOtherLine` in `ini.h`, c309027d92
-- risk 10: `psInitialize`, `FindMemorySizes` in `win.cpp`, 2cc87a3538
-- risk 10: `WinMain`, `PrepareControlsAndWindow` in `win.cpp`, bbaea2495d
-- risk 9: `WinMain`, `StartModelViewerIfAsked` in `glfw.cpp`, 362f5c87e2
-- risk 8: `mINI::INIWriter::getLazyOutput`, `mINI::INIWriter::keepKeyLine` in `ini.h`, bab4160f27
-- risk 6: `AtomicFirstPass`, `IsMeshToBlend` in `custompipes_d3d9.cpp`, bf4bc8555a
-- risk 5: `CreateTxdImageForVideoCard`, `IsTxdInCdImage` in `TexRead.cpp`, 048291639d
-- risk 5: `CreateTxdImageForVideoCard`, `IsWindowsNT` in `TexRead.cpp`, 82d47667d6
-- risk 4: `mINI::INIWriter::addNewSections`, `mINI::INIWriter::endsWithText` in `ini.h`, 70c92b4ff0
-- risk 4: `mINI::INIReader::operator>>` in `ini.h`, 8126f26654
-- risk 2: `WinMain`, `ReadSettingsFiles` in `win.cpp`, 4377f48db9
-- risk 2: `CommandLineToArgv`, `FindArgs` in `win.cpp`, 6c376deb97
-- risk 0: `SetNamedKey` in `events.cpp`, 65b071bf1b
-- risk 0: `SetNamedKey` in `events.cpp`, d8329e5ca7
-- risk 0: `HandleEventByDefault`, `HandleStartOrStop` in `skeleton.cpp`, ef32942095
-- risk 0: `TranslatePlainKey` in `winInput.cpp`, 3b73f64b1a
-- risk 0: `TranslateKey`, `TranslateKeyOfTwo` in `winInput.cpp`, 7d6ca8b80a
-- risk 0: `TranslateKey`, `TranslatePlainKey` in `winInput.cpp`, 82bd347da6
-- risk 0: `TranslateKeyOfTwo` in `winInput.cpp`, c1f9dae0e4
-- risk 0: `MainWndProc`, `HandleMovieMessage` in `winMessages.cpp`, 5e8531bafd
-- risk 0: `MainWndProc`, `HandleWindowMessage` in `winMessages.cpp`, b64a482783
-- risk 0: `MainWndProc`, `HandleMouseButtonMessage` in `winMessages.cpp`, fe7d2be284
-
-## 11. Traffic and police cars
+## 12. Traffic and police cars
 
 Watch traffic at lights and on bridges, block a street, drive against the traffic. Get two to six stars in a car, with road blocks, the FBI and tanks. Wait at the lift bridge to Shoreside Vale.
 
@@ -985,53 +1051,6 @@ Watch traffic at lights and on bridges, block a street, drive against the traffi
 - risk 0: `AddChaosOfCrime` in `WantedReport.cpp`, 48f00280d0
 - risk 0: `CWanted::ReportCrimeNow`, `AddChaosOfCrime` in `WantedReport.cpp`, 51aa905bdc
 
-## 12. Bumping into things, fire, explosions
-
-Walk and drive into walls, stairs, slopes, fences and other cars, shoot at them from far and near, set people and cars on fire, and blow several cars up at once.
-
-- risk 45: `DrawTriangles`, `DrawLeftSideOfBox`, `DrawOtherEdgesOfBox`, `DrawLine` in `CollisionDraw.cpp`, ae74888928, compared only by eye
-- risk 35: `CCollision::ProcessLineOfSight`, `HitTrianglesVu` in `CollisionLineModel.cpp`, 8cbe77c2e5, compared only by eye
-- risk 35: `CCollision::ProcessVerticalLine`, `HitTrianglesVu` in `CollisionVertical.cpp`, a86ebc421b, compared only by eye
-- risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFind.cpp`, feb260751e
-- risk 35: `CRunningScript::SwapNearestBuildingModel`, `CRunningScript::SetVisibilityOfClosestObjectOfType`, `CWorld::FindObjectsOfTypeInRange`, `CWorld::FindObjectsOfTypeInRangeSectorList` in `WorldFindInRangeSectors.cpp`, feb260751e
-- risk 33: `CallOffChaseOfVehicle`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, 12ccb36e8f, compared only by eye
-- risk 33: `StopVehicleAtArea`, `CallOffChaseOfVehicle` in `WorldCallOffChase.cpp`, a6c238a3c3, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `WorldTestSphere.cpp`, a0999a0953, compared only by eye
-- risk 30: `CCollision::DrawColModel` in `CollisionDraw.cpp`, 6e4da2c3fd
-- risk 30: `DrawLeftSideOfBox`, `DrawEdge` in `CollisionDraw.cpp`, 84840d9b35
-- risk 30: `DrawOtherEdgesOfBox` in `CollisionDraw.cpp`, aeff0cae3e
-- risk 30: `DrawEdgesBetweenSides` in `CollisionDraw.cpp`, b9d2f0bbea
-- risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `WorldFindColliding.cpp`, b019f0c630
-- risk 30: `ClearAreaOfCars`, `CWorld::ClearCarsFromArea` in `WorldArea.cpp`, 82aa39409e, compared only by eye
-- risk 30: `CRunningScript::ClearAreaOfChars`, `CWorld::ClearPedsFromArea` in `WorldArea.cpp`, c76caab76f, compared only by eye
-- risk 30: `CWorld::FindObjectsInRange`, `CWorld::FindObjectsInRangeSectorList` in `WorldFind.cpp`, b4d80fe0ce
-- risk 30: `CWorld::FindObjectsInRange`, `CWorld::FindObjectsInRangeSectorList` in `WorldFindInRangeSectors.cpp`, b4d80fe0ce
-- risk 30: `CWorld::FindObjectsKindaColliding`, `CWorld::FindObjectsKindaCollidingSectorList` in `WorldFindColliding.cpp`, f0854eed84
-- risk 27: `IsInBox`, `CWorld::ClearCarsFromArea`, `CWorld::ClearPedsFromArea` in `WorldArea.cpp`, c8091010fe, compared only by eye
-- risk 27: `CWorld::CallOffChaseForArea`, `CWorld::CallOffChaseForAreaSectorListVehicles` in `WorldCallOffChase.cpp`, fc02f73db0, compared only by eye
-- risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `WorldExplosion.cpp`, c328cb3127, compared only by eye
-- risk 26: `NoteObstacleInPath`, `CRunningScript::RotateObject`, `CWorld::FindObjectsIntersectingAngledCollisionBox` in `WorldFindInCube.cpp`, 61b477b15a
-- risk 24: `CWorld::TestSphereAgainstWorld`, `CWorld::TestSphereAgainstSectorList` in `WorldTestSphere.cpp`, f721f45e96
-- risk 21: `CCollision::ProcessSphereTriangle`, `FindClosestEdge` in `CollisionSphereTriangle.cpp`, 383a2b1d7c, compared only by eye
-- risk 20: `CCollision::IsStoredPolyStillValidVerticalLine` in `CollisionVerticalTriangle.cpp`, 032d89fc5f, compared only by eye
-- risk 20: `CWorld::ShutDown`, `FlushListsOfSector` in `World.cpp`, 63266937a0
-- risk 19: `CCollision::ProcessLineTriangle`, `IsPointOutsideOfTriangle` in `CollisionLine.cpp`, a495fe2ef1, compared only by eye
-- risk 19: `CCollision::ProcessVerticalLineTriangle`, `IsProjectedOutside` in `CollisionVerticalTriangle.cpp`, a1afd636ae, compared only by eye
-- risk 16: `CCollision::ProcessLineTriangle`, `IsOutsideFlatTriangle` in `CollisionLine.cpp`, deba9d809c, compared only by eye
-- risk 16: `CCollision::ProcessVerticalLineTriangle`, `IsOutsideEdges` in `CollisionVerticalTriangle.cpp`, 11c02d062a, compared only by eye
-- risk 15: `CCollision::DrawColModel_Coloured`, `StoreBox` in `CollisionDrawColoured.cpp`, 1b25c45104, compared only by eye
-- risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClear.cpp`, 3bab1b57c7
-- risk 11: `IsSectorClear`, `IsRowClear`, `CWorld::GetIsLineOfSightClear`, `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 3bab1b57c7
-- risk 10: `CCollision::ProcessVerticalLine`, `IsSurfaceIgnored` in `CollisionVertical.cpp`, 49a853dd2e
-- risk 6: `CCollision::ProcessSphereTriangle`, `FindClosestCorner` in `CollisionSphereTriangle.cpp`, 0269f66073
-- risk 4: `CCollision::ProcessSphereTriangle`, `FindClosestPoint` in `CollisionSphereTriangle.cpp`, 89a9bea180
-- risk 4: `CrossesSideOfBox`, `CrossesBoxYZ` in `CollisionTestLine.cpp`, fbbd234d4d
-- risk 4: `BurnEntity`, `BurnVehicle` in `Fire.cpp`, ef332243e0
-- risk 4: `CWorld::GetIsLineOfSightSectorClear` in `WorldLineOfSightClearSectors.cpp`, 5685df7f0b
-- risk 3: `CCollision::LoadCollisionWhenINeedIt`, `MustWaitToLoad` in `CollisionLoad.cpp`, 0414fd99f2
-- risk 2: `CCollision::ProcessVerticalLine`, `HitSpheres` in `CollisionVertical.cpp`, cbdcb1cd41
-- risk 1: `CCollision::ProcessLineOfSight`, `HitSpheres` in `CollisionLineModel.cpp`, d1169fa1e9
-
 ## 13. Weapons
 
 Shoot every weapon at people, cars, walls, water and glass, from near and far, from a car, and with the sniper rifle. Throw grenades and Molotov cocktails, fire a rocket, and burn things with the flamethrower.
@@ -1044,6 +1063,7 @@ Shoot every weapon at people, cars, walls, water and glass, from near and far, f
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `Weapon.cpp`, b0d4c144e0, compared only by eye
 - risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `WeaponProjectile.cpp`, a0999a0953, compared only by eye
 - risk 31: `InflictMeleeDamage`, `HurtVictim` in `WeaponMelee.cpp`, d5bb605814, compared only by eye
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `WeaponAiming.cpp`, 546c40dfbb
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionAdd.cpp`, c328cb3127, compared only by eye
 - risk 27: `CWorld::TriggerExplosion`, `CExplosion::AddExplosion`, `CExplosion::HurtSurroundings` in `ExplosionUpdate.cpp`, c328cb3127, compared only by eye
 - risk 25: `CExplosion::AddExplosion`, `CExplosion::SetStrength` in `ExplosionAdd.cpp`, 7a55b88341, compared only by eye
@@ -1097,6 +1117,7 @@ Drive with a goal on the radar at its edge and above and below you, set a marker
 - risk 33: `ShowBlipTrace`, `CRadar::ShowRadarTrace` in `RadarSprites.cpp`, a2838f513e, compared only by eye
 - risk 30: `CRunningScript::ProcessCommands900To999`, `CTheScripts::DrawScriptSpheres`, `PlaceContactPointMarker`, `CShadows::RenderIndicatorShadow` in `RadarMarkers.cpp`, d16f0000dc, compared only by eye
 - risk 27: `PlaceCarMarker`, `PlacePedMarker`, `PlaceObjectMarker`, `C3dMarkers::PlaceMarker` in `RadarMarkers.cpp`, a80ba4e9d8, compared only by eye
+- risk 21: `CRadar::LoadTextures`, `DrawWaypoint` in `RadarSprites.cpp`, 499c0e3906, compared only by eye
 - risk 20: `CRadar::ClipRadarPoly`, `AddClippedLines` in `RadarMapClip.cpp`, 1f277664d4
 - risk 20: `CRadar::ClipRadarPoly`, `AddSkippedCorners` in `RadarMapClip.cpp`, 402acdc021
 - risk 20: `CRadar::ClipRadarPoly`, `CoverWholeRadar` in `RadarMapClip.cpp`, 55af882ba6
@@ -1363,7 +1384,21 @@ Take every boat, drive over waves and onto land, crash, let one burn and explode
 
 - risk 33: `CPickup::ExplodeMine`, `AddExplosion`, `CBoat::BlowUpCar`, `AddExplosionOfCar` in `BoatExplosion.cpp`, b0d4c144e0, compared only by eye
 
-## 25. Fighting on foot
+## 25. The player on foot
+
+Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
+
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PlayerMove.cpp`, a0999a0953, compared only by eye
+- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PlayerProcess.cpp`, a0999a0953, compared only by eye
+- risk 31: `CPlayerPed::EvaluateNeighbouringTarget`, `CPlayerPed::FindNextWeaponLockOnTarget` in `PlayerTarget.cpp`, 75479b96ec, compared only by eye
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PlayerArea.cpp`, 546c40dfbb
+- risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
+- risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
+- risk 21: `CPlayerPed::FindWeaponLockOnTarget`, `EvaluatePeds` in `PlayerTarget.cpp`, 9f71eda97b, compared only by eye
+- risk 18: `CPlayerPed::FindNextWeaponLockOnTarget`, `EvaluateNeighbouringObjects` in `PlayerNextTarget.cpp`, 2518996f9f, compared only by eye
+- risk 0: `ActByState`, `ActOnTheWay`, `ActInFight` in `PlayerProcessStates.cpp`, 347dff29a9
+
+## 26. Fighting on foot
 
 Hit, kick and shoot people with every weapon, also when they lie on the ground, crouch or run away. Let gangs fight each other. Shoot off a head and an arm, run people over.
 
@@ -1378,19 +1413,6 @@ Hit, kick and shoot people with every weapon, also when they lie on the ground, 
 - risk 0: `InjureUnlessProof`, `InjureByAccident`, `InjureByGun`, `InjureByExplosion` in `PedDamage.cpp`, 6377a2bc05
 - risk 0: `InjureBodyPart` in `PedDamage.cpp`, e3ff3f318a
 - risk 0: `FindTouchingNode` in `PedFightMoves.cpp`, 38118b96a2
-
-## 26. The player on foot
-
-Walk, run until out of breath, jump, aim, shoot, change weapons, look around in first person, use the sniper rifle, the rocket launcher and the flamethrower, and target people with lock-on.
-
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PlayerMove.cpp`, a0999a0953, compared only by eye
-- risk 32: `MovePedCamOutOfWalls`, `MoveCamOutOfWalls`, `MoveCamOffWalls`, `CWorld::TestSphereAgainstWorld` in `PlayerProcess.cpp`, a0999a0953, compared only by eye
-- risk 31: `CPlayerPed::EvaluateNeighbouringTarget`, `CPlayerPed::FindNextWeaponLockOnTarget` in `PlayerTarget.cpp`, 75479b96ec, compared only by eye
-- risk 27: `CPlayerPed::EvaluateTarget`, `CPlayerPed::FindWeaponLockOnTarget` in `PlayerTarget.cpp`, d59318b5e1, compared only by eye
-- risk 25: `CPlayerPed::ProcessPlayerWeapon`, `TurnOrPointWithCamera` in `PlayerWeapon.cpp`, ec4af1a80b, compared only by eye
-- risk 21: `CPlayerPed::FindWeaponLockOnTarget`, `EvaluatePeds` in `PlayerTarget.cpp`, 9f71eda97b, compared only by eye
-- risk 18: `CPlayerPed::FindNextWeaponLockOnTarget`, `EvaluateNeighbouringObjects` in `PlayerNextTarget.cpp`, 2518996f9f, compared only by eye
-- risk 0: `ActByState`, `ActOnTheWay`, `ActInFight` in `PlayerProcessStates.cpp`, 347dff29a9
 
 ## 27. Getting in and out of cars
 
@@ -1444,7 +1466,20 @@ Drive, fly and roll over, and look at the camera: a mistake here shows everywher
 
 - risk 31: `CAnimBlendNode::Update`, `CQuaternion::Slerp` in `Quaternion.cpp`, 4a68a0a2fb, compared only by eye
 
-## 31. People appear and disappear
+## 31. The elevated train and the subway
+
+Ride both trains, get on and off at each station, and stand in the way of people who get off.
+
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedCar.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedCarObjective.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedCover.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedGang.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedInterests.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedNearby.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedObjectiveHelpers.cpp`, 546c40dfbb
+- risk 30: `CTheScripts::AddPedsInAreaToCollective`, `CWorld::FindObjectsInRange`, `CPed::LookForSexyCars`, `StealNearestCar` in `PedThreats.cpp`, 546c40dfbb
+
+## 32. People appear and disappear
 
 Drive fast through all three islands by day and by night, turn round often, and go into gang territory.
 
@@ -1459,13 +1494,13 @@ Drive fast through all three islands by day and by night, turn round often, and 
 - risk 0: `DecreasePedCount` in `PopulationPedCount.cpp`, 0a90a54960
 - risk 0: `IncreasePedCount` in `PopulationPedCount.cpp`, 4b9db1db69
 
-## 32. Special cars
+## 33. Special cars
 
 Use a Yardie Lobo's hydraulics, a toy car with a bomb, a bus, the Rhino's gun and the fire engine's water cannon. Shoot tyres. Look for cars that always stand at the same place.
 
 - risk 30: `CheckSpawnPlaceIsFree`, `IsNearOtherObjects`, `CanCarAppearAt`, `CountCollidingObjects` in `CarGen.cpp`, b019f0c630
 
-## 33. Cranes
+## 34. Cranes
 
 Bring a car to the crane in Portland harbour (emergency vehicles) and to the military crane, and watch the junk yard's crane crush a car.
 
@@ -1481,7 +1516,7 @@ Bring a car to the crane in Portland harbour (emergency vehicles) and to the mil
 - risk 0: `CCranes::RegisterCarForMilitaryCrane` in `CraneMilitary.cpp`, 4f9de65bfe
 - risk 0: `CCranes::DoesMilitaryCraneHaveThisOneAlready` in `CraneMilitaryCars.cpp`, 0c20f98c03
 
-## 34. Glass
+## 35. Glass
 
 Shoot at, walk and drive through shop windows, from both sides, and look at the pieces.
 
@@ -1490,7 +1525,7 @@ Shoot at, walk and drive through shop windows, from both sides, and look at the 
 - risk 19: `CGlass::GeneratePanesForWindow`, `GeneratePanesAt` in `GlassWindow.cpp`, 7dc54fa2de, compared only by eye
 - risk 13: `BreakOrLoosen`, `BreakOrMove`, `CGlass::WindowRespondsToCollision`, `CrackGlass` in `Glass.cpp`, 069a13f7fd
 
-## 35. Saving
+## 36. Saving
 
 Save in each of the eight places, load each, load a broken file, and delete one. After loading, look at time, weapons, cars in the garage and missions.
 
@@ -1506,14 +1541,14 @@ Save in each of the eight places, load each, load a broken file, and delete one.
 - risk 10: `GenericSave`, `MakeSaveName` in `GenericGameStorage.cpp`, 43e9957534
 - risk 6: `CheckDataNotCorrupt`, `CompareCheckSumAndCloseFile` in `GenericGameStorage.cpp`, 41275b3bd2
 
-## 36. People who attack, guard and rob
+## 37. People who attack, guard and rob
 
 Start a fight in gang territory, let a mugger rob somebody and you, do a mission with a guard or an escort, and hide behind a car while you are shot at.
 
 - risk 10: `DucksOnTheSpot`, `DucksOrStaysDucked` in `PedKillObjective.cpp`, ea1183f97c
 - risk 1: `CPed::KillOnFoot`, `TakesCoverFromTarget` in `PedKillObjective.cpp`, d54ebf7312
 
-## 37. Police on foot
+## 38. Police on foot
 
 Get one to six stars on foot. Let the police chase, shoot and arrest you, lose them, and drive past a road block.
 
@@ -1568,6 +1603,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `World.cpp`, 63266937a0: the same code with the #if the other way and the new function put back
 - `src/control/Pickups.cpp`, `src/core/PlayerInfo.cpp`, `src/renderer/SpecialFX.cpp`, 0774607f5c: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/rw/VisibilityPlugins.cpp`, 653669669b: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/Frontend.cpp`, `src/core/Frontend_PS2.cpp`, `src/core/Game.cpp`, `src/core/GameRestart.cpp`, `src/core/GameStart.cpp`, `src/core/Streaming.cpp`, `src/core/main.cpp`, `src/core/mainEvents.cpp`, `src/core/mainSplash.cpp`, `src/rw/TexRead.cpp`, 62b84ec534: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/Timer.cpp`, c35a14a2c8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend.cpp`, 48c95cd9d0: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
 - `src/core/Frontend.cpp`, c84c0c3929: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1666,6 +1702,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/audio/sampman_milesChannels.cpp`, ad92f1e1ce: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/sampman_milesStreams.cpp`, c38f2e4a30: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/control/PhonesSave.cpp`, 2ce92520ae: the same in every #if branch, also in those that the played build leaves out (logic.py)
+- `src/control/Script5CollectiveMembers.cpp`, `src/core/WorldFind.cpp`, `src/peds/PedCar.cpp`, `src/peds/PedCarObjective.cpp`, `src/peds/PedCover.cpp`, `src/peds/PedGang.cpp`, `src/peds/PedInterests.cpp`, `src/peds/PedNearby.cpp`, `src/peds/PedObjectiveHelpers.cpp`, `src/peds/PedThreats.cpp`, `src/peds/PlayerArea.cpp`, `src/weapons/WeaponAiming.cpp`, 546c40dfbb: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/Frontend_PS2.cpp`, 232381bd44: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, ba6b3b0bd8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/Frontend_PS2.cpp`, f8b4bf1353: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1742,6 +1779,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionModels.cpp`, 17497ca6dd: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, 6ec112d0b9: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/collision/CollisionModels.cpp`, b900eb91b2: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/core/RadarSprites.cpp`, 499c0e3906: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/skel/crossplatform.cpp`, afea0fe537: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/animation/AnimBlendSequence.cpp`, c4457bbfcd: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/audio/PolRadioChannel.cpp`, e12f5fae09: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -1939,6 +1977,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/core/GameStart.cpp`, 570c5ce0c5: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/GameTidy.cpp`, 0651f95892: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/RadarMapClipLine.cpp`, cae5e49559: a struct for values that go together: every field followed as a variable of its own, through every call and every #if branch
+- `src/core/main.cpp`, `src/core/mainEvents.cpp`, `src/core/mainPS2.cpp`, 565d730eb8: the same in every #if branch, also in those that the played build leaves out (argmap.py)
 - `src/core/mainPS2.cpp`, 92b5e90d76: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/save/MemoryCard.cpp`, 2a40d1ed5b: the same in every #if branch, also in those that the played build leaves out (logic.py)
 - `src/save/MemoryCardSave.cpp`, 17b8729db8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
@@ -2143,6 +2182,7 @@ Those that are also named above change played lines, too. `left-out-waits.csv` s
 - `src/collision/CollisionModels.cpp`, 7b01534365: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocate.cpp`, 12cb694049: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/Script5CollectiveLocateCar.cpp`, ebfb82ee83: the same in every #if branch, also in those that the played build leaves out (samewords.py)
+- `src/control/ScriptCommands0.cpp`, cafcc375e4: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebugCommands.cpp`, b010e5cab8: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/control/ScriptDebugCommands.cpp`, e2b336f390: the same in every #if branch, also in those that the played build leaves out (samewords.py)
 - `src/core/CdStream_posix.cpp`, f0a54e2a4e: the same in every #if branch, also in those that the played build leaves out (samewords.py)
