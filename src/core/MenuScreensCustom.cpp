@@ -380,31 +380,32 @@ PickJoystickInUse(bool userHovering)
 	int numButtons;
 	int found = -1;
 	const char *joyname;
-	if (userHovering) {
-		for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
-			if ((joyname = glfwGetJoystickName(i))) {
-				const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
-				for (int j = 0; j < numButtons; j++) {
-					if (buttons[j]) {
-						found = i;
-						break;
-					}
-				}
-				if (found != -1)
+	if (!userHovering)
+		return;
+
+	for (int i = 0; i <= GLFW_JOYSTICK_LAST; i++) {
+		if ((joyname = glfwGetJoystickName(i))) {
+			const uint8* buttons = glfwGetJoystickButtons(i, &numButtons);
+			for (int j = 0; j < numButtons; j++) {
+				if (buttons[j]) {
+					found = i;
 					break;
+				}
 			}
+			if (found != -1)
+				break;
 		}
+	}
 
-		if (found != -1 && PSGLOBAL(joy1id) != found) {
-			if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
-				PSGLOBAL(joy2id) = PSGLOBAL(joy1id);
-			else
-				PSGLOBAL(joy2id) = -1;
+	if (found != -1 && PSGLOBAL(joy1id) != found) {
+		if (PSGLOBAL(joy1id) != -1 && PSGLOBAL(joy1id) != found)
+			PSGLOBAL(joy2id) = PSGLOBAL(joy1id);
+		else
+			PSGLOBAL(joy2id) = -1;
 
-			strcpy(gSelectedJoystickName, joyname);
-			PSGLOBAL(joy1id) = found;
-			cachedButtonNum = numButtons;
-		}
+		strcpy(gSelectedJoystickName, joyname);
+		PSGLOBAL(joy1id) = found;
+		cachedButtonNum = numButtons;
 	}
 }
 #endif
