@@ -599,6 +599,22 @@ CollideVuLines(const CMatrix &matrixB, CColModel &modelB, const VuLinesAndVolume
 		}
 	}
 }
+
+struct VuSpheresOfModels
+{
+	CColModel *modelA;
+	CColModel *modelB;
+	CVuVector *aSpheresB;
+};
+
+static void
+FindVuSpheresNearBox(const VuSpheresOfModels &spheres, int32 *aSphereIndicesB, int &numSpheresB)
+{
+	int i;
+	for(i = 0; i < spheres.modelB->numSpheres; i++)
+		if(CCollision::TestSphereBox(*(CColSphere*)&spheres.aSpheresB[i], spheres.modelA->boundingBox))
+			aSphereIndicesB[numSpheresB++] = i;
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -621,7 +637,6 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	bool *aCollided = (bool*)SPR(0x1FE0);
 	CMatrix &matAB = *(CMatrix*)SPR(0x1FF0);
 	CMatrix &matBA = *(CMatrix*)SPR(0x2040);
-	int i;
 
 #ifdef FIX_BUGS
 	// actually not needed on PS2 because *= doesn't update attachment
@@ -664,9 +679,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numSpheresB = 0;
 	int numBoxesB = 0;
 	int numTrianglesB = 0;
-	for(i = 0; i < modelB.numSpheres; i++)
-		if(TestSphereBox(*(CColSphere*)&aSpheresB[i], modelA.boundingBox))
-			aSphereIndicesB[numSpheresB++] = i;
+	FindVuSpheresNearBox({ &modelA, &modelB, aSpheresB }, aSphereIndicesB, numSpheresB);
 	FindBoxesInVuSphere(modelB, bsphereAB, aBoxIndicesB, numBoxesB);
 	CalculateTrianglePlanes(&modelB);
 	FindTrianglesInSphereWithVu(modelB, bsphereAB, aTriangleIndicesB, numTrianglesB);
