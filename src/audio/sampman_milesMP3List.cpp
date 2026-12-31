@@ -341,6 +341,21 @@ MeasureMP3(char *filepath, FILE *f, S32 &total_ms)
 	return TRUE;
 }
 
+static bool8
+PrepareFirstMP3(char *filepath, const WIN32_FIND_DATA &fd, bool8 &bShortcut, FILE *f)
+{
+	int32 filepathlen = MakeMP3Path(filepath, fd);
+	
+	ReportName(f, fd);
+	
+	if ( filepathlen <= 0 )
+		return FALSE;
+
+	if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
+		return FALSE;
+	return TRUE;
+}
+
 static void
 _FindMP3s(void)
 {
@@ -398,14 +413,7 @@ _FindMP3s(void)
 	{
 		if ( bInitFirstEntry )
 		{
-			int32 filepathlen = MakeMP3Path(filepath, fd);
-			
-			ReportName(f, fd);
-			
-			if ( filepathlen <= 0 )
-				continue;
-
-			if ( !CheckShortcutOrLength(filepath, filepathlen, bShortcut, f) )
+			if ( !PrepareFirstMP3(filepath, fd, bShortcut, f) )
 				continue;
 
 			
