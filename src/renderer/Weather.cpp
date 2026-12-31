@@ -406,22 +406,10 @@ FindMiddleOfSplashes(void)
 	return fp;
 }
 
-void CWeather::AddRain()
+// Lets the rain swing slowly from one side to the other
+static void
+TurnRain(int &STATIC_RAIN_ANGLE, int &count, int &add_angle)
 {
-	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
-		return;
-	if (KeepsRoofRainOut())
-		return;
-	if (Rain <= 0.1f)
-		return;
-	static RwRGBA colour;
-	float screen_width = SCREEN_WIDTH;
-	float screen_height = SCREEN_HEIGHT;
-	int cur_frame = (int)(3 * Rain) & 3;
-	int num_drops = (int)(2 * Rain) + 2;
-	static int STATIC_RAIN_ANGLE = -45;
-	static int count = 1500;
-	static int add_angle = 1;
 	if (--count == 0) {
 		count = 1;
 		if (add_angle) {
@@ -439,6 +427,25 @@ void CWeather::AddRain()
 			}
 		}
 	}
+}
+
+void CWeather::AddRain()
+{
+	if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
+		return;
+	if (KeepsRoofRainOut())
+		return;
+	if (Rain <= 0.1f)
+		return;
+	static RwRGBA colour;
+	float screen_width = SCREEN_WIDTH;
+	float screen_height = SCREEN_HEIGHT;
+	int cur_frame = (int)(3 * Rain) & 3;
+	int num_drops = (int)(2 * Rain) + 2;
+	static int STATIC_RAIN_ANGLE = -45;
+	static int count = 1500;
+	static int add_angle = 1;
+	TurnRain(STATIC_RAIN_ANGLE, count, add_angle);
 	float rain_angle = DEGTORAD(STATIC_RAIN_ANGLE + ((STATIC_RAIN_ANGLE < 0) ? 360 : 0));
 	float sin_angle = Sin(rain_angle);
 	float cos_angle = Cos(rain_angle);
