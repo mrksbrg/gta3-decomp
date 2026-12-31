@@ -1719,7 +1719,7 @@ def reads_unset(f, before, after, roots, every=True, tip=None, same=lambda: Fals
     if put_back:
         odd = {k: v for k, v in odd.items() if not unset.checked(cc, old, new, f, k, fs, gs)}
     elif odd:
-        odd = {k: v for k, v in odd.items() if not unset.checked_lines(cc, old, new, f, k, fs, gs)}
+        odd = {k: v for k, v in odd.items() if not unset.checked_lines(cc, old, new, f, k, fs, gs, tip)}
     if not odd:
         return []
     a, b = (unset.code_of(cc, root, f) for root in (old, new))
