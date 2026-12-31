@@ -44,6 +44,24 @@ ProcessBoxAndSurface(const CColLine &line, const CColBox &box, CColPoint &point,
 	if(CCollision::ProcessLineBox(line, box, point, coldist))
 		point.Set(0, 0, box.surface, box.piece);
 }
+
+// A line in the space of a model as the vector unit takes it, and what it can hit there
+struct VuLineAtModel
+{
+	CVuVector *line;
+	CColModel *model;
+	bool ignoreSeeThrough;
+};
+
+static void
+HitSpheresVu(const VuLineAtModel &at, CColPoint &point, float &coldist)
+{
+	int i;
+	for(i = 0; i < at.model->numSpheres; i++){
+		if(IsSurfaceIgnored(at.ignoreSeeThrough, at.model->spheres[i].surface)) continue;
+		ProcessSphereAndSurface(*(CColLine*)at.line, at.model->spheres[i], point, coldist);
+	}
+}
 #endif
 
 #ifndef VU_COLLISION
@@ -115,10 +133,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 		return false;
 
 	float coldist = 1.0f;
-	for(i = 0; i < model.numSpheres; i++){
-		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
-		ProcessSphereAndSurface(*(CColLine*)newline, model.spheres[i], point, coldist);
-	}
+	HitSpheresVu({ newline, &model, ignoreSeeThrough }, point, coldist);
 
 	for(i = 0; i < model.numBoxes; i++){
 		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
