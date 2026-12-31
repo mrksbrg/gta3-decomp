@@ -132,6 +132,27 @@ IsInPlace(const CVector &pos, const tPlaceOfCollectiveNearCar &place, const floa
 	return in_area;
 }
 
+static bool
+AreMembersInPlace(int32 command, const tPlaceOfCollectiveNearCar &place, const float &dZ)
+{
+	bool result;
+	result = true;
+	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
+		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
+			continue;
+		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
+		if (!pPed) {
+			ForgetCollectiveMember(i);
+			continue;
+		}
+		CVector pos = GetPositionOfMember(pPed);
+		bool in_area = IsInPlace(pos, place, dZ);
+		result = false;
+		JudgeIfInArea(in_area, pPed, command, result);
+	}
+	return result;
+}
+
 void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
@@ -146,20 +167,7 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 	dX = *(float*)&ScriptParams[2];
 	dY = *(float*)&ScriptParams[3];
 	ReadHeightAndDebug(b3D, dZ, debug);
-	result = true;
-	for (int i = 0; i < MAX_NUM_COLLECTIVES && result; i++) {
-		if (ScriptParams[0] != CTheScripts::CollectiveArray[i].colIndex)
-			continue;
-		CPed* pPed = CPools::GetPedPool()->GetAt(CTheScripts::CollectiveArray[i].pedIndex);
-		if (!pPed) {
-			ForgetCollectiveMember(i);
-			continue;
-		}
-		CVector pos = GetPositionOfMember(pPed);
-		bool in_area = IsInPlace(pos, { b3D, X, Y, Z, dX, dY }, dZ);
-		result = false;
-		JudgeIfInArea(in_area, pPed, command, result);
-	}
+	result = AreMembersInPlace(command, { b3D, X, Y, Z, dX, dY }, dZ);
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, { X - dX, Y - dY, X + dX, Y + dY }, b3D ? Z : MAP_Z_LOW_LIMIT);
