@@ -407,12 +407,30 @@ LimitToLastRow(int &maxY)
 #endif
 }
 
+static bool
+FindAttractorOfEntity(CPed *ped, CEntity *entity, CBaseModelInfo *model, uint8 randVal, C2dEffect *&effect, CMatrix *&objMat)
+{
+	if (model->GetNum2dEffects() != 0) {
+		for (int e = 0; e < model->GetNum2dEffects(); e++) {
+			effect = model->Get2dEffect(e);
+			if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
+				objMat = &entity->GetMatrix();
+				CVector effectPos = entity->GetMatrix() * effect->pos;
+				CVector effectDist = effectPos - ped->GetPosition();
+				if (effectDist.MagnitudeSqr() < sq(8.0f)) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 bool
 CPed::LookForInterestingNodes(void)
 {
 	CBaseModelInfo *model;
 	CPtrNode *ptrNode;
-	CVector effectDist;
 	C2dEffect *effect;
 	CMatrix *objMat;
 
@@ -437,74 +455,26 @@ CPed::LookForInterestingNodes(void)
 			for (ptrNode = sector->m_lists[ENTITYLIST_VEHICLES].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CVehicle *veh = (CVehicle*)ptrNode->item;
 				model = veh->GetModelInfo();
-				if (model->GetNum2dEffects() != 0) {
-					for (int e = 0; e < model->GetNum2dEffects(); e++) {
-						effect = model->Get2dEffect(e);
-						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
-							objMat = &veh->GetMatrix();
-							CVector effectPos = veh->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
-								found = true;
-								break;
-							}
-						}
-					}
-				}
+				if (FindAttractorOfEntity(this, veh, model, randVal, effect, objMat))
+					found = true;
 			}
 			for (ptrNode = sector->m_lists[ENTITYLIST_OBJECTS].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CObject *obj = (CObject*)ptrNode->item;
 				model = CModelInfo::GetModelInfo(obj->GetModelIndex());
-				if (model->GetNum2dEffects() != 0) {
-					for (int e = 0; e < model->GetNum2dEffects(); e++) {
-						effect = model->Get2dEffect(e);
-						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
-							objMat = &obj->GetMatrix();
-							CVector effectPos = obj->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
-								found = true;
-								break;
-							}
-						}
-					}
-				}
+				if (FindAttractorOfEntity(this, obj, model, randVal, effect, objMat))
+					found = true;
 			}
 			for (ptrNode = sector->m_lists[ENTITYLIST_BUILDINGS].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CBuilding *building = (CBuilding*)ptrNode->item;
 				model = CModelInfo::GetModelInfo(building->GetModelIndex());
-				if (model->GetNum2dEffects() != 0) {
-					for (int e = 0; e < model->GetNum2dEffects(); e++) {
-						effect = model->Get2dEffect(e);
-						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
-							objMat = &building->GetMatrix();
-							CVector effectPos = building->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
-								found = true;
-								break;
-							}
-						}
-					}
-				}
+				if (FindAttractorOfEntity(this, building, model, randVal, effect, objMat))
+					found = true;
 			}
 			for (ptrNode = sector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].first; ptrNode && !found; ptrNode = ptrNode->next) {
 				CBuilding *building = (CBuilding*)ptrNode->item;
 				model = CModelInfo::GetModelInfo(building->GetModelIndex());
-				if (model->GetNum2dEffects() != 0) {
-					for (int e = 0; e < model->GetNum2dEffects(); e++) {
-						effect = model->Get2dEffect(e);
-						if (effect->type == EFFECT_ATTRACTOR && effect->attractor.probability >= randVal) {
-							objMat = &building->GetMatrix();
-							CVector effectPos = building->GetMatrix() * effect->pos;
-							effectDist = effectPos - GetPosition();
-							if (effectDist.MagnitudeSqr() < sq(8.0f)) {
-								found = true;
-								break;
-							}
-						}
-					}
-				}
+				if (FindAttractorOfEntity(this, building, model, randVal, effect, objMat))
+					found = true;
 			}
 		}
 	}
