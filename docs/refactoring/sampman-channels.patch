@@ -1,0 +1,174 @@
+# step 1, Recipe E, function cSampleManager::InitialiseChannel: Move finding the address of a sample into its own function.
+--- a/src/audio/sampman.h
++++ b/src/audio/sampman.h
+@@ -144,6 +144,7 @@
+ 	char   *m_aAudioProviders[MAXPROVIDERS];
+ #endif
+ 	tSample m_aSamples[TOTAL_AUDIO_SAMPLES];
++	bool8 FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr);
+ 
+ public:
+ 	
+--- a/src/audio/sampman_milesChannels.cpp
++++ b/src/audio/sampman_milesChannels.cpp
+@@ -69,14 +69,8 @@
+ }
+ 
+ bool8
+-cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
++cSampleManager::FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr)
+ {
+-#ifdef EXTERNAL_3D_SOUND
+-	bool8 b2d = IsPoliceRadioChannel(nChannel);
+-#endif
+-	
+-	int32 addr;
+-	
+ 	if ( nSfx < SAMPLEBANK_MAX )
+ 	{
+ 		if ( !IsSampleBankLoaded(nBank) )
+@@ -89,6 +83,21 @@
+ 		if ( !FindAddressOfPedSample(nSfx, addr) )
+ 			return FALSE;
+ 	}
++	
++	return TRUE;
++}
++
++bool8
++cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
++{
++#ifdef EXTERNAL_3D_SOUND
++	bool8 b2d = IsPoliceRadioChannel(nChannel);
++#endif
++	
++	int32 addr;
++	
++	if ( !FindAddressOfSample(nSfx, nBank, addr) )
++		return FALSE;
+ 
+ #ifdef EXTERNAL_3D_SOUND
+ 	if ( b2d )
+# step 2, Recipe E, function cSampleManager::InitialiseChannel: Move giving a 2D channel its sample into its own function.
+--- a/src/audio/sampman_milesChannels.cpp
++++ b/src/audio/sampman_milesChannels.cpp
+@@ -87,6 +87,18 @@
+ 	return TRUE;
+ }
+ 
++static bool8
++Initialise2DChannel(uint32 nChannel, tSample &sample, int32 addr)
++{
++	if ( opened_2dsamples[nChannel - MAXCHANNELS] )
++	{
++		AIL_set_sample_address(opened_2dsamples[nChannel - MAXCHANNELS], (void *)addr, sample.nSize);
++		return TRUE;
++	}
++	else
++		return FALSE;
++}
++
+ bool8
+ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
+ {
+@@ -103,13 +115,7 @@
+ 	if ( b2d )
+ 	{
+ #endif
+-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
+-		{
+-			AIL_set_sample_address(opened_2dsamples[nChannel - MAXCHANNELS], (void *)addr, m_aSamples[nSfx].nSize);
+-			return TRUE;
+-		}
+-		else
+-			return FALSE;
++		return Initialise2DChannel(nChannel, m_aSamples[nSfx], addr);
+ #ifdef EXTERNAL_3D_SOUND
+ 	}
+ 	else
+# step 3, Recipe E, function cSampleManager::InitialiseChannel: Move giving a 3D channel its sample into its own function.
+--- a/src/audio/sampman_milesChannels.cpp
++++ b/src/audio/sampman_milesChannels.cpp
+@@ -99,6 +99,29 @@
+ 		return FALSE;
+ }
+ 
++#ifdef EXTERNAL_3D_SOUND
++static bool8
++Initialise3DChannel(uint32 nChannel, tSample &sample, int32 addr)
++{
++	AILSOUNDINFO info;
++	
++	info.format   = WAVE_FORMAT_PCM;
++	info.data_ptr = (void *)addr;
++	info.channels = 1;
++	info.data_len = sample.nSize;
++	info.rate     = sample.nFrequency;
++	info.bits     = 16;
++
++	if ( AIL_set_3D_sample_info(opened_samples[nChannel], &info) == 0 )
++	{
++		OutputDebugString(AIL_last_error());
++		return FALSE;
++	}
++	
++	return TRUE;
++}
++#endif
++
+ bool8
+ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
+ {
+@@ -120,22 +143,7 @@
+ 	}
+ 	else
+ 	{
+-		AILSOUNDINFO info;
+-		
+-		info.format   = WAVE_FORMAT_PCM;
+-		info.data_ptr = (void *)addr;
+-		info.channels = 1;
+-		info.data_len = m_aSamples[nSfx].nSize;
+-		info.rate     = m_aSamples[nSfx].nFrequency;
+-		info.bits     = 16;
+-	
+-		if ( AIL_set_3D_sample_info(opened_samples[nChannel], &info) == 0 )
+-		{
+-			OutputDebugString(AIL_last_error());
+-			return FALSE;
+-		}
+-		
+-		return TRUE;
++		return Initialise3DChannel(nChannel, m_aSamples[nSfx], addr);
+ 	}
+ #endif
+ }
+# step 4, Recipe G, function cSampleManager::FindAddressOfSample: Return at once for a sample of a ped.
+--- a/src/audio/sampman_milesChannels.cpp
++++ b/src/audio/sampman_milesChannels.cpp
+@@ -71,18 +71,13 @@
+ bool8
+ cSampleManager::FindAddressOfSample(uint32 nSfx, uint8 nBank, int32 &addr)
+ {
+-	if ( nSfx < SAMPLEBANK_MAX )
+-	{
+-		if ( !IsSampleBankLoaded(nBank) )
+-			return FALSE;
+-		
+-		addr = nSampleBankMemoryStartAddress[nBank] + m_aSamples[nSfx].nOffset - m_aSamples[BankStartOffset[nBank]].nOffset;
+-	}
+-	else
+-	{	
+-		if ( !FindAddressOfPedSample(nSfx, addr) )
+-			return FALSE;
+-	}
++	if ( nSfx >= SAMPLEBANK_MAX )
++		return FindAddressOfPedSample(nSfx, addr);
++	
++	if ( !IsSampleBankLoaded(nBank) )
++		return FALSE;
++	
++	addr = nSampleBankMemoryStartAddress[nBank] + m_aSamples[nSfx].nOffset - m_aSamples[BankStartOffset[nBank]].nOffset;
+ 	
+ 	return TRUE;
+ }

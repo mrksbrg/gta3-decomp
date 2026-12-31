@@ -1,0 +1,50 @@
+# step 1, Recipe G, function ReadLeftShoulder: Let the shoulder button act only where no option is chosen.
+--- a/src/core/FrontendPs2Input.cpp
++++ b/src/core/FrontendPs2Input.cpp
+@@ -176,19 +176,8 @@
+ static void
+ ReadLeftShoulder(CMenuManager *menu)
+ {
+-	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() )
+-	{
+-		switch ( menu->m_pageState )
+-		{
+-			case PAGESTATE_NORMAL:
+-				menu->ProcessDPadLeftJustDown();
+-				break;
+-
+-			case PAGESTATE_HIGHLIGHTED:
+-			case PAGESTATE_SELECTED:
+-				break;
+-		}
+-	}
++	if ( CPad::GetPad(0)->GetLeftShoulder1JustDown() && menu->m_pageState == PAGESTATE_NORMAL )
++		menu->ProcessDPadLeftJustDown();
+ }
+ 
+ static void
+# step 2, Recipe G, function ReadRightShoulder: Let the shoulder button act only where no option is chosen.
+--- a/src/core/FrontendPs2Input.cpp
++++ b/src/core/FrontendPs2Input.cpp
+@@ -183,19 +183,8 @@
+ static void
+ ReadRightShoulder(CMenuManager *menu)
+ {
+-	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() )
+-	{
+-		switch ( menu->m_pageState )
+-		{
+-			case PAGESTATE_NORMAL:
+-				menu->ProcessDPadRightJustDown();
+-				break;
+-
+-			case PAGESTATE_HIGHLIGHTED:
+-			case PAGESTATE_SELECTED:
+-				break;
+-		}
+-	}
++	if ( CPad::GetPad(0)->GetRightShoulder1JustDown() && menu->m_pageState == PAGESTATE_NORMAL )
++		menu->ProcessDPadRightJustDown();
+ }
+ 
+ static bool
