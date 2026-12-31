@@ -54,13 +54,27 @@ CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CCol
 	return false;
 }
 
+// The box and the center of the sphere along one axis
+struct CenterAndSides
+{
+	float min;
+	float max;
+	float center;
+};
+
+static float
+FindDepthOnAxis(float dist, const CenterAndSides &axis)
+{
+	return dist > 0.0f ?
+		axis.max - axis.center :
+		axis.center - axis.min;
+}
+
 static void
 SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist, CColPoint &point)
 {
 	// find absolute distance to the closer side in each dimension
-	float dx = dist.x > 0.0f ?
-		box.max.x - sph.center.x :
-		sph.center.x - box.min.x;
+	float dx = FindDepthOnAxis(dist.x, { box.min.x, box.max.x, sph.center.x });
 	float dy = dist.y > 0.0f ?
 		box.max.y - sph.center.y :
 		sph.center.y - box.min.y;
