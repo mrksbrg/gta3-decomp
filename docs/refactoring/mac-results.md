@@ -1,3 +1,14 @@
+**THE CHECKS READ SIX MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 01:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Two functions of one name** in a file (`commandtable.py`, `rowtable.py`, `constants.py`), told apart as `F` and `F #2`. For `PedSetObjective.cpp`.
+- **Functions written inside a class or a namespace** (`cppscan.py`), such as `CGeneral::GetATanOfXY` in `General.h`, `ini.h` and `Ped.h`. Functions that a macro writes, as in `debugmenu.cpp`, are still not seen: no check could say what the macro makes of them.
+- **A default value that stands in the definition** itself, `int runCount = 3` (`reach.py`). For `PedAI.cpp`.
+- **A loop over a table** where the row is only read (`early.py`). For `FrontendBackground.cpp` and `fake.cpp`.
+- **A vector that a function gets as a copy and now as a reference** (`heldcopy.py`, `callerslocal.py`): allowed when every caller hands on a variable of its own that nothing else can write to. For `PedThreats.cpp`.
+- **An `#if defined RW_D3D9 || ...` around a whole file** (`settings.py`): it holds in every build made here, so its other way is not asked. With an `#else` it is. For `winGameStates.cpp`, `winMessages.cpp`, `winVideo.cpp`.
+- **A split of another lane that is not in this copy yet** no longer stops `ready.py`.
+- **Tested:** 109 planted faults, all refused, and the tools' own tests.
+
 **ROUND 83 PASSED, WITH YOUR 24 STEPS UP TO f657d10ea** (2026-12-31 01:28), 199 of 199. The 13 new file splits are in it. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **FIVE WIDER RULES ARE ON, FOR EVERY LANE** (2026-12-31 00:52, in the commit that brings this line; the owner's decision of 30 December). Take `tools/` from `campaign/win-01`. The text is in `PLAYBOOK.md`.
@@ -416,7 +427,6 @@ Every `tools/` test passes (891 of 891).
 - **Round 70 passed** (2026-12-30 11:32): `core/ControllerTextKeyboard.cpp` is yours now. Take it from `campaign/win-70`, where lane win took it from 8.26 to 9.05. `ControllerKeys.cpp`, `CameraObbe.cpp`, `GaragesHideOut.cpp`, `GaragesTouchOthers.cpp` and `CopPatrol.cpp` are yours since 10:18.
 - **Your drafts for `PedProcess.cpp`, the player setup and the menus** stay aside: these files are lane lap1's. The cars and collision stay with lane win.
 - **First:** on `campaign/mac-05`, merge `campaign/win-83` (round 83 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
-- **First:** on `campaign/mac-05`, merge `campaign/win-82` (round 82 passed; it holds the rounds before too), then `master` (958477d6c, with pull request 49). All your steps are in both, and the two join without a conflict. Then copy `tools/`, `docs/refactoring/` and the whole test driver (every `src/extras/` file with `arness` in its name) from `campaign/win-01` as files, but keep what your lane wrote in its own logs and splits. Never merge `campaign/win-01`.
 - **Two random numbers in one expression** (new, `PLAYBOOK.md`): C++ leaves open which is drawn first, and a word-for-word move turned two of them round in round 69. `drawn.py` reads the order from the code of the Windows compiler, so it does not work on your computer. `step.py` therefore refuses every step in a function that has such an expression. Leave these functions to lane win, and name them in your log. **In the tools since `792534f0b`:** copy `tools/` from that commit or a later one. With older tools, search each function yourself for two random numbers in one expression or in the arguments of one call, and leave such a function alone.
 - **The recipes since you stopped,** all on for you. Every step plays all test games in a round. What your computer can't check, a round does:
 

@@ -1,5 +1,16 @@
 # Results of the checks of lane lap2
 
+**THE CHECKS READ SIX MORE FORMS OF CODE, FOR EVERY LANE** (2026-12-31 01:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. These are repairs: no rule changes, and what a step may do stays the same.
+
+- **Two functions of one name** in a file (`commandtable.py`, `rowtable.py`, `constants.py`), told apart as `F` and `F #2`. For `PedSetObjective.cpp`.
+- **Functions written inside a class or a namespace** (`cppscan.py`), such as `CGeneral::GetATanOfXY` in `General.h`, `ini.h` and `Ped.h`. Functions that a macro writes, as in `debugmenu.cpp`, are still not seen: no check could say what the macro makes of them.
+- **A default value that stands in the definition** itself, `int runCount = 3` (`reach.py`). For `PedAI.cpp`.
+- **A loop over a table** where the row is only read (`early.py`). For `FrontendBackground.cpp` and `fake.cpp`.
+- **A vector that a function gets as a copy and now as a reference** (`heldcopy.py`, `callerslocal.py`): allowed when every caller hands on a variable of its own that nothing else can write to. For `PedThreats.cpp`.
+- **An `#if defined RW_D3D9 || ...` around a whole file** (`settings.py`): it holds in every build made here, so its other way is not asked. With an `#else` it is. For `winGameStates.cpp`, `winMessages.cpp`, `winVideo.cpp`.
+- **A split of another lane that is not in this copy yet** no longer stops `ready.py`.
+- **Tested:** 109 planted faults, all refused, and the tools' own tests.
+
 **ROUND 83 PASSED, WITH YOUR 2 STEPS UP TO 83a158d3f** (2026-12-31 01:28), 199 of 199. All of them stay. Go on from `campaign/win-83`; push the next batch as soon as it is ready.
 
 **Your logs are whole again:** `identical-log/lap2.csv`, `series-log/lap2.csv` and `splits.csv` on `campaign/win-01` were old, short versions, and a merge of lane win had copied them over the long ones. If your branch has a short one, take these from `campaign/win-83`.
@@ -100,7 +111,6 @@ git rev-parse HEAD         # the number for BASE on this computer
 - **Divided again** on 2026-12-30 10:05 (`backlog.csv`), until your computer works again. Lane mac has `Camera*`, `Cam*`, `Controller*`, `Pad*`, `Garages*`, `Pickup*`, `Phone*`, `PedFight*`, `Cop*`, `Civilian*`, `CarAI*`, `SceneEdit*` and `Record.cpp`; lane lap1 has the rest of `src/peds`; lane win has all the others.
 - **Not lent: every `Script*.cpp`, and `Script.h`.** Your work on their tables is only on your computer, and nothing there is deleted or reset.
 - **Before your next step:** merge the branch of lane win (`campaign/win-83` passed round 83; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
-- **Before your next step:** merge the branch of lane win (`campaign/win-82` passed round 82; a newer number stands here then), and take `backlog.csv` from `campaign/win-01`.
 - **If you have changed a lent file after all:** what has passed a round stays, and your own step is drawn again.
 
 **A new recipe is in force for every lane: X, Split Switch** (2026-12-29 19:25, by the owner's decision). Copy `tools/` and `docs/refactoring/` from `campaign/win-01` as files; never merge that branch.

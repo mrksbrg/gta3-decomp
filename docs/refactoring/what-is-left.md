@@ -223,7 +223,37 @@ The owner allowed the first nine on 2026-12-30, from now on. Each is switched on
 
 **Waiting for the owner, off until then:**
 
+Four recipe drafts of lane mac, judged on 2026-12-31 by lane win. All are off. None overlaps the drafts B (*Both Halves*) and I (*Start Value First*), which were not adopted. For each of them a trial check was
+written, to see whether a tool can tell right from wrong; it compares texts, and it would have to be written out as a tool with tests before the recipe is on.
+
+| draft | gain | compiles on Windows | risk | trial check |
+|---|---|---|---|---|
+| **Z, Look the Row Up** (`campaign/mac-try-319`): Recipe L for a `switch` with more code behind it | 2.28, 2 files | yes | low: only constants move | reads `AudioLogicFrontEnd.cpp`; 423 of 423 planted mistakes refused (48 more swapped two rows or two assignments, which changes nothing) |
+| **AA, Ask for the Group First** (`campaign/mac-try-320`): `IsOneOf` for the largest group of case labels | 2.46, 7 files; 1.18 in the three where the `switch` goes | yes, all 7 files | low: the lines of the group stay word for word | reads all seven; 138 of 138 refused (10 more took away a `break;` that ends the `switch`) |
+| **Y, Write the Goto Out** (`campaign/mac-try-318`): Recipe L for a `switch` whose cases share their end through a `goto` | 2.48, 1 file | yes, but the first step gives other machine code | low: only constants move | writes the 26 jumps out by itself and compares the old text with the finished table, in one step; 930 of 930 refused |
+| **U, One Walk, Many Tests** (`campaign/mac-try-317`): copies of a loop become one template with a lambda | 2.36, 4 files | yes | middle: a value that was read anew in each round may be read once, and a new kind of code (templates with lambdas) comes in | reads `GaragesTest.cpp` (0.62), 25 of 25 refused; it can't read the other three as they are |
+
+- **Z:** recommended. The check has to put the fields of the row in place of the constants of each case and compare what every label sets, start values in front of the `switch` included; the rest of the `switch` has to stay word for word. It must
+  refuse a case that reads a variable, a row that leaves a value open, and a label that stands in both places. `PolRadioSuspect.cpp` needs its colours in a function of their own first (Recipes E and R), as a step of its own.
+- **AA:** recommended for the three files where the `switch` goes (`ControllerTextKeyboard.cpp`, `events.cpp`, `CarCtrlChooseModel.cpp`). In the other four an `if` in front of a `switch` over the same value is better for the score than for the
+  reader. The check must refuse a case that runs on into another one, a value that is a call, and a `break` inside the group.
+- **Y:** recommended, but as a part of Recipe L and not as a step before it. Written out by hand, the first step does not give the same machine code with Visual C++, so nothing would prove it. The trial check needs no such step: it puts the shared
+  lines in the place of each `goto`, and reads a value that was set to a constant just before as that constant. It must refuse a jump out of the `switch` or from inside a block, and shared lines that hold anything but plain statements up to a
+  `break;`. `AudioLogicPed.cpp` (7.65) might follow later.
+- **U:** recommended only as far as a check can put the template back into each caller and find the old words again. That is `GaragesTest.cpp` now; `ZoneCullEntityVisibility.cpp` (0.62) looks possible. The two streaming files need more than that.
+
 - **Recipe A with a cast in the braces, when it casts to exactly the parameter's old type.** Braces don't take a value of another number type without a cast, while a plain argument is converted silently. The step would write that conversion out, as `(uint32)red`, and the value stays the same. The check would have to show that the cast names the old type of that very parameter, and that the field of the struct has it too; every other cast stays refused. Met by lane lap2 on 2026-12-30 in two functions: `CPager::AddMessageWithNumber` (int32 to uint16; the only finding in `Pager.cpp`, so 9.68 to 10) and `CMBlur::MotionBlurRender` (int to uint32; one of three functions with too many arguments in `MBlur.cpp`, 9.68, so it takes the other two as well to reach 10). Two more cases: the calls of `CShadows::StoreShadowToBeRendered` and of `CShadows::StoreStaticShadow`, which stay as they are until this is decided. No other function has been looked for.
+
+**Ideas of the lanes that a rule or a check stops** (collected 2026-12-31 from `mac-blockers.md`; lanes lap1 and lap2 have written none down):
+
+| Idea | Gain | What stops it | Who decides |
+|---|---|---|---|
+| `glfw.cpp`: the video mode, and the command line, each as a file of its own | 4.30 to 5.15, and 4.61 | four names are also in `win.cpp`, so they can't lose their `static`; no build compiles both files | a check: it may know which files are never built together. No wider rule |
+| `glfw.cpp`: the keyboard as a file of its own | about 0.5 | `initkeymap` is there twice, once in each half of an `#if` | a check: the same declaration under both halves. No wider rule |
+| `CollisionModels.cpp`: helpers for the vector unit | part of 5.97 to 7.63 | the brackets of `#ifdef FIX_BUGS` hide that each loop sets its `j` first | a check. No wider rule |
+| `CollisionModels.cpp`: two more helpers | part of the same | they need a struct with a reference field | the owner; not recommended, as such a struct can change its caller's values unseen |
+| `CamHeight.cpp`, `WeaponFire.cpp` | 7.57 to 9.53 at most, 9.39 to 10 | `colPoint` and `fired` may be read before they are set, so each step needs identical code | a person has to read the functions; the rule stays |
+| `ExplosionAdd.cpp` | 9.22 to 9.52 | several random numbers in one expression | lane win can compare it on Windows. No wider rule |
 
 ## Older: the files, as of round 66
 

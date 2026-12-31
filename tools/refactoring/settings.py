@@ -93,6 +93,32 @@ def names(condition):
     return on, set(re.findall(r"\b[A-Za-z_]\w*", rest))
 
 
+def always(texts, conditions, config, on):
+    """Those of the conditions that hold in every build made here: only `defined`s joined by ||, one of them
+    given by the project and not by config.h, as `defined RW_D3D9 || defined RWLIBS` around a whole file.
+    Turned off, the file would be empty; that says nothing about a step. With an #else or #elif it is asked."""
+    out = set()
+    for c in conditions:
+        terms = [re.match(r"defined\s*(\(?)\s*(\w+)\s*(\)?)$", t.strip()) for t in c.split("||")]
+        if all(t and bool(t.group(1)) == bool(t.group(3)) for t in terms) and any(
+                t.group(2) in on and not re.search(r"\b%s\b" % t.group(2), config) for t in terms):
+            out.add(c)
+    for text in texts:
+        stack = []
+        for l in cppscan.blank(text, True).split("\n"):
+            m = CONDITION.match(l)
+            word = m.group(1) if m else ""
+            if word.startswith("if"):
+                stack.append({"ifdef": "defined(%s)", "ifndef": "!defined(%s)"}.get(word, "%s") % m.group(2).strip())
+            elif word in ("elif", "else") and stack:
+                out.discard(stack[-1])
+            elif word == "endif" and stack:
+                stack.pop()
+            elif re.match(r"\s*#\s*(define|undef)\b", l):
+                out = {c for c in out if l.split("#", 1)[1].split()[1].split("(")[0] not in names(c)[0]}
+    return out
+
+
 def changed_lines(before, after):
     """({line of `before`}, {line of `after`}) of two lists of (line, text)"""
     a, b, old, new = [t for _, t in before], [t for _, t in after], set(), set()
@@ -446,7 +472,9 @@ def check(cc, old, new, rel, texts, normal, moved=False, how=compare, same_code=
             raise identical.Refused("config.h changed as well")
         switches = set().union(*[names(c)[0] for c in conditions])
         on = switched_on(cc, old, rel, texts[0], switches)
-        settings = combinations(conditions, config, on, moved, MOST_PUT_BACK if strict else MOST)
+        fixed = always(texts, conditions, config, on)
+        conditions = [c for c in conditions if c not in fixed]
+        settings = combinations(conditions, config, on, moved, MOST_PUT_BACK if strict else MOST) if conditions else []
         for s in settings if not moved else ():
             configured(config, s, on)  # refuse before anything is compiled
         seen = [set(normal[0]), set(normal[1])]

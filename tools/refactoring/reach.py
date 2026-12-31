@@ -269,7 +269,8 @@ def limits(files, base="HEAD", texts=None, more=None):
         twins = {n for n, home in alone.items() if f != home and own_static(everything[f], n)}
         for x in splits.functions(everything[f]):
             if x.name in names - twins:
-                fits[x.name].add(len(parameters(x)))
+                ps = parameters(x)
+                fits[x.name] |= set(range(sum("=" not in p for p in ps), len(ps) + 1))
         t = cppscan.blank(everything[f].replace("\r\n", "\n"))
         for name in names - twins:
             for m in re.finditer(r"(?m)^[ \t]*(?:static |virtual |inline )*[\w:]+[ \t*&]+%s\(" % re.escape(name.split("::")[-1]), t):
