@@ -41,9 +41,11 @@ LoadLetters(int32 turn)
 	CFont::ReloadFonts(letters[turn % ARRAY_SIZE(letters)]);
 }
 static bool AreLettersJapanese(void) { return CFont::IsJapanese(); }
+static bool HasJapaneseWidths(void) { return CFont::Details.style == FONT_JAPANESE || CFont::Details.style == FONT_PAGER; }
 #else
 static void LoadLetters(int32) { }
 static bool AreLettersJapanese(void) { return false; }
+static bool HasJapaneseWidths(void) { return false; }
 #endif
 
 static void
@@ -147,7 +149,7 @@ HashText(const wchar *text)
 static bool
 HasWidth(wchar letter)
 {
-	return letter < 193 || AreLettersJapanese() && (CFont::Details.style == FONT_JAPANESE || CFont::Details.style == FONT_PAGER);
+	return letter < 193 || AreLettersJapanese() && HasJapaneseWidths();
 }
 
 static void
