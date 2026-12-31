@@ -608,3 +608,4 @@ mac-606,src/skel/glfw/glfwCommandLine.cpp,smell Bumpy Road Ahead,2026-12-31 06:4
 mac-607,src/renderer/FluffScrollBar.cpp,smell Excess Number of Function Arguments,2026-12-31 06:52,8c98b22107,9.68,1,2026-12-31 06:53,2b3d3dc9d4,10.0,kept
 mac-608,src/renderer/FluffClocks.cpp,smell Excess Number of Function Arguments,2026-12-31 06:53,e9e98a01e4,9.68,1,2026-12-31 06:54,0ac4df5220,10.0,kept
 mac-609,src/renderer/FluffDigitalClockInit.cpp,smell Excess Number of Function Arguments,2026-12-31 06:54,d5a910fbf1,9.68,1,2026-12-31 06:55,59652ecbe7,10.0,kept
+mac-610,src/vehicles/CarHeadlights.cpp,smell Bumpy Road Ahead,2026-12-31 06:58,09624a86d6,9.84,,,,,open
