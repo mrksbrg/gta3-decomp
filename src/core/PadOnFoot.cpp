@@ -168,26 +168,7 @@ bool CPad::TargetJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	switch (CURMODE)
-	{
-		case 0:
-		case 1:
-		case 2:
-		{
-			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
-
-			break;
-		}
-
-		case 3:
-		{
-			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
-
-			break;
-		}
-	}
-
-	return false;
+	return !!PickByMode(CURMODE, { IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1), IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1) });
 }
 
 bool CPad::JumpJustDown(void)
