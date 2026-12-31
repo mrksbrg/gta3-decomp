@@ -632,6 +632,24 @@ MeasureTracksOnDisc(char *filepath, const char *rootpath, bool8 &bFileNotFound)
 }
 
 static void
+OpenFirstTrackOnDisc(FILE *&f, char *filepath, const char *rootpath)
+{
+#ifdef PS2_AUDIO_PATHS
+	strcpy(filepath, rootpath);
+	strcat(filepath, PS2StreamedNameTable[0]);
+	f = fopen(filepath, "rb");
+
+	if ( !f )
+#endif
+	{
+		strcpy(filepath, rootpath);
+		strcat(filepath, StreamedNameTable[0]);
+			
+		f = fopen(filepath, "rb");
+	}
+}
+
+static void
 LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 {
 	int32 drive = 'C';
@@ -640,41 +658,29 @@ LookForAudioDisc(char *rootpath, char *filepath, bool8 &bInitialised)
 	{
 		MakeRootPath(rootpath, drive);
 				
-		if ( GetDriveType(rootpath) == DRIVE_CDROM )
+		if ( GetDriveType(rootpath) != DRIVE_CDROM )
+			continue;
+
+		FILE *f;
+		OpenFirstTrackOnDisc(f, filepath, rootpath);
+		if ( !f )
+			continue;
+
+		fclose(f);
+				
+		bool8 bFileNotFound = FALSE;
+
+		MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
+				
+		if ( !bFileNotFound )
 		{
-			FILE *f;
-#ifdef PS2_AUDIO_PATHS
-			strcpy(filepath, rootpath);
-			strcat(filepath, PS2StreamedNameTable[0]);
-			f = fopen(filepath, "rb");
-
-			if ( !f )
-#endif
-			{
-				strcpy(filepath, rootpath);
-				strcat(filepath, StreamedNameTable[0]);
-					
-				f = fopen(filepath, "rb");
-			}
-			if ( f )
-			{
-				fclose(f);
-						
-				bool8 bFileNotFound = FALSE;
-
-				MeasureTracksOnDisc(filepath, rootpath, bFileNotFound);
-						
-				if ( !bFileNotFound )
-				{
-					bInitialised = TRUE;
-					break;
-				}
-				else
-				{
-					bInitialised = FALSE;
-					continue;
-				}
-			}
+			bInitialised = TRUE;
+			break;
+		}
+		else
+		{
+			bInitialised = FALSE;
+			continue;
 		}
 				
 	} while ( ++drive <= 'Z' );
@@ -795,25 +801,9 @@ UseMusicOnDisk(char *cdRootPath, const char *rootpath, int32 *streamLength, bool
 }
 #endif
 
-bool8
-cSampleManager::Initialise(void)
+static void
+ForgetSounds(void)
 {
-	TRACE("start");
-	
-	if ( _bSampmanInitialised )
-		return TRUE;
-
-	{
-		ClearSamples(m_aSamples);
-		
-		m_nEffectsVolume     = MAX_VOLUME;
-		m_nMusicVolume       = MAX_VOLUME;
-		m_nEffectsFadeVolume = MAX_VOLUME;
-		m_nMusicFadeVolume   = MAX_VOLUME;
-		
-		m_nMonoMode = 0;
-	}
-
 #ifdef EXTERNAL_3D_SOUND
 	// miles 
 	TRACE("MILES");
@@ -839,6 +829,47 @@ cSampleManager::Initialise(void)
 	{
 		SilenceChannels();
 	}
+}
+
+static bool8
+PrepareSampleBanks(cSampleManager *manager)
+{
+	if ( !manager->InitialiseSampleBanks() )
+	{
+		return FALSE;
+	}
+	
+	nSampleBankMemoryStartAddress[SFX_BANK_0] = (int32)AIL_mem_alloc_lock(nSampleBankSize[SFX_BANK_0]);
+	if ( !nSampleBankMemoryStartAddress[SFX_BANK_0] )
+	{
+		return FALSE;
+	}
+
+	nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = (int32)AIL_mem_alloc_lock(PED_BLOCKSIZE*MAX_PEDSFX);
+	
+	return TRUE;
+}
+
+bool8
+cSampleManager::Initialise(void)
+{
+	TRACE("start");
+	
+	if ( _bSampmanInitialised )
+		return TRUE;
+
+	{
+		ClearSamples(m_aSamples);
+		
+		m_nEffectsVolume     = MAX_VOLUME;
+		m_nMusicVolume       = MAX_VOLUME;
+		m_nEffectsFadeVolume = MAX_VOLUME;
+		m_nMusicFadeVolume   = MAX_VOLUME;
+		
+		m_nMonoMode = 0;
+	}
+
+	ForgetSounds();
 	
 	TRACE("mss");
 	{
@@ -852,20 +883,11 @@ cSampleManager::Initialise(void)
 		add_providers();
 #endif
 		
-		if ( !InitialiseSampleBanks() )
+		if ( !PrepareSampleBanks(this) )
 		{
 			Terminate();
 			return FALSE;
 		}
-		
-		nSampleBankMemoryStartAddress[SFX_BANK_0] = (int32)AIL_mem_alloc_lock(nSampleBankSize[SFX_BANK_0]);
-		if ( !nSampleBankMemoryStartAddress[SFX_BANK_0] )
-		{
-			Terminate();
-			return FALSE;
-		}
-
-		nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = (int32)AIL_mem_alloc_lock(PED_BLOCKSIZE*MAX_PEDSFX);
 		
 	}
 	
@@ -890,20 +912,20 @@ cSampleManager::Initialise(void)
 		{
 			LookForAudioDisc(m_szCDRomRootPath, filepath, m_bInitialised);
 					
-			if ( !m_bInitialised )
-			{
+			if ( m_bInitialised )
+				break;
+			
 #if GTA_VERSION < GTA3_PC_STEAM && !defined(NO_CDCHECK)
-				FrontEndMenuManager.WaitForUserCD();
-				if ( FrontEndMenuManager.m_bQuitGameNoCD )
-				{
-					Terminate();
-					return FALSE;
-				}
-				continue;
-#else
-				m_bInitialised = TRUE;
-#endif
+			FrontEndMenuManager.WaitForUserCD();
+			if ( FrontEndMenuManager.m_bQuitGameNoCD )
+			{
+				Terminate();
+				return FALSE;
 			}
+			continue;
+#else
+			m_bInitialised = TRUE;
+#endif
 			
 			break;
 		}
