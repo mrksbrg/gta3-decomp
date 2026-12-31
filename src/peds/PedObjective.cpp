@@ -167,13 +167,9 @@ AttackTarget(CPed *ped, CVector &distWithTarget)
 				break;
 		}
 		case OBJECTIVE_KILL_CHAR_ON_FOOT:
-			if (!ped->KillOnFoot(distWithTarget))
-				return false;
-			break;
+			return ped->KillOnFoot(distWithTarget);
 		case OBJECTIVE_MUG_CHAR:
-			if (!ped->MugVictim(distWithTarget))
-				return false;
-			break;
+			return ped->MugVictim(distWithTarget);
 		default:
 			return EnterOrStealCar(ped, distWithTarget);
 	}
