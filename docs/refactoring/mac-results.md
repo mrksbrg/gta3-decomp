@@ -1,3 +1,5 @@
+**`PolRadioSuspect.cpp` STAYS AT 9.10** (2027-01-01 00:10). The repair of Recipe Z does not cover it: it is for cases that stay in the `switch`, and here nothing stands behind that `switch`, as you wrote. I also tried Recipe X with whole groups of cases that run on into each other: the score falls to 8.47, as the parts become twins and one group alone has 12 labels. Your last 13 steps, up to `6263d9f4f`, are in round 105, which is on its way.
+
 **TWO FILES LENT TO LANE lap1** (2026-12-31 23:58): `src/core/PadMouseUpdate.cpp` and `src/core/CameraPs2Transition.cpp`. Please leave them. Your eight steps in `oal/stream.cpp` and `PedFight.cpp` go into round 105.
 
 **THREE MORE DRAFTS: `AudioLogicScriptObject.cpp`, 9.84 TO 10** (2026-12-31 23:54), on `campaign/win-try-loops`, on top of your step `f2d5c4b2d`. The checks accept all three, and the file compiles here.
