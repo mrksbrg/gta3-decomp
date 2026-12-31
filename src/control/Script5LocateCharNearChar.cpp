@@ -146,7 +146,7 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 	if (!CTheScripts::DbgFlag)
 		return;
 	if (b3D)
-		CTheScripts::DrawDebugCube(X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ);
+		CTheScripts::DrawDebugCube({ X - dX, Y - dY, Z - dZ, X + dX, Y + dY, Z + dZ });
 	else
 		CTheScripts::DrawDebugSquare(X - dX, Y - dY, X + dX, Y + dY);
 }

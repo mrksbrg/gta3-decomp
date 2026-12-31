@@ -97,7 +97,7 @@ DrawDebugArea(bool b3D, const AreaForChar &area, const float &Z, const float &dZ
 {
 	if (CTheScripts::DbgFlag) {
 		if (b3D)
-			CTheScripts::DrawDebugCube(area.X - area.dX, area.Y - area.dY, Z - dZ, area.X + area.dX, area.Y + area.dY, Z + dZ);
+			CTheScripts::DrawDebugCube({ area.X - area.dX, area.Y - area.dY, Z - dZ, area.X + area.dX, area.Y + area.dY, Z + dZ });
 		else
 			CTheScripts::DrawDebugSquare(area.X - area.dX, area.Y - area.dY, area.X + area.dX, area.Y + area.dY);
 	}
