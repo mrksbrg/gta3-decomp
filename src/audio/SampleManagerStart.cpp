@@ -969,6 +969,18 @@ OpenStreamToMeasure(int32 i)
 }
 
 static void
+MeasureStream(int32 i)
+{
+	if(aStream[0] && OpenStreamToMeasure(i))
+	{
+		uint32 tatalms = aStream[0]->GetLengthMS();
+		aStream[0]->Close();
+		nStreamLength[i] = tatalms;
+	} else
+		USERERROR("Can't open '%s'\n", StreamedNameTable[i]);
+}
+
+static void
 FindStreamLengths(void)
 {
 #ifdef AUDIO_CACHE
@@ -984,13 +996,7 @@ FindStreamLengths(void)
 
 		for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
 		{	
-			if(aStream[0] && OpenStreamToMeasure(i))
-			{
-				uint32 tatalms = aStream[0]->GetLengthMS();
-				aStream[0]->Close();
-				nStreamLength[i] = tatalms;
-			} else
-				USERERROR("Can't open '%s'\n", StreamedNameTable[i]);
+			MeasureStream(i);
 		}
 #ifdef AUDIO_CACHE
 		cacheFile = fcaseopen("audio\\sound.cache", "wb");
