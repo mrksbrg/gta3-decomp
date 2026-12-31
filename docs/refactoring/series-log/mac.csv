@@ -617,4 +617,4 @@ mac-615,src/skel/glfw/glfwVideoMode.cpp,smell Large Method,2026-12-31 07:29,34ae
 mac-616,src/skel/glfw/glfwVideoMode.cpp,smell Large Method,2026-12-31 07:30,5d259398cd,9.28,1,2026-12-31 07:31,072b481af0,9.38,kept
 mac-617,src/weapons/ExplosionAdd.cpp,smell Complex Method,2026-12-31 07:41,4209809158,9.52,0,2026-12-31 07:42,e69219cb01,9.52,undone
 mac-618,src/renderer/ParticleMgr.cpp,smell Large Method,2026-12-31 07:42,c316f65638,8.9,0,2026-12-31 07:42,b93665c4ac,8.9,undone
-mac-619,src/skel/glfw/glfwVideoMode.cpp,smell Bumpy Road Ahead,2026-12-31 07:42,59c75b2306,9.38,,,,,open
+mac-619,src/skel/glfw/glfwVideoMode.cpp,smell Bumpy Road Ahead,2026-12-31 07:42,59c75b2306,9.38,3,2026-12-31 07:46,bf55f63a33,10.0,kept
