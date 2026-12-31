@@ -192,6 +192,23 @@ def with_their_ifs(lines, added):
 FORWARD = re.compile(r"struct[ \t]+([A-Za-z_]\w*)[ \t]*;[ \t]*$")
 
 
+def beside_its_class(text, code, line, struct):
+    """Does the class whose new function takes the struct begin below this line, under exactly the same #ifs and in the same half of each? As in
+    Frontend.h, where CMenuManager stands in the #else of `#ifdef PS2_MENU`: who sees the class sees the line, too."""
+    import enums
+    uses = [n for n, l in enumerate(code, 1) if n != line and re.search(r"\b%s\b" % struct, l)]
+    heads = [n for n, l in enumerate(code, 1) if re.match(r"(?:class|struct)\s+\w+\s*(?::[^;{]*)?\{?\s*$", l)]
+    begins = max([n for n in heads if uses and n < uses[0]], default=0)
+    if len(uses) != 1 or begins <= line:
+        return False
+    flat = ["" if l.lstrip().startswith("#") else l for l in code]
+    inside = "\n".join(flat[begins - 1:uses[0] - 1])
+    if inside.count("{") - inside.count("}") != 1:
+        return False
+    here = enums.around(text, line)
+    return here == enums.around(text, begins) and not any("elif" in c for c in here)
+
+
 def without_forward(h, before, after, texts, find, vendor, tip):
     """(`after` without its new line `struct Name;`, the number of that line, how many lines have gone) or (after, 0, 0). Raises Refused."""
     name, lines, code = os.path.basename(h), after.split("\n"), cppscan.blank(after, True).split("\n")
@@ -213,7 +230,8 @@ def without_forward(h, before, after, texts, find, vendor, tip):
             open_ = open_[:-1] if m.group(1) == "endif" else open_ + [l]
     guards = [l for l in code if re.match(r"\s*#\s*(if|ifdef|ifndef)\b", l)][:1]
     guard_of = re.match(r"\s*#\s*ifndef\s+(\w+)\s*$", guards[0]) if guards else None
-    if open_ and not (len(open_) == 1 and open_[0] is guards[0] and guard_of and re.search(r"(?m)^\s*#\s*define\s+%s\s*$" % guard_of.group(1), "\n".join(code))):
+    if open_ and not (len(open_) == 1 and open_[0] is guards[0] and guard_of and re.search(r"(?m)^\s*#\s*define\s+%s\s*$" % guard_of.group(1), "\n".join(code))) \
+            and not beside_its_class(after, code, line, struct):
         raise Refused(where + " stands under an #if")
     flat = "\n".join("" if l.lstrip().startswith("#") else l for l in code[:line - 1])
     if flat.count("{") != flat.count("}") or flat.rstrip()[-1:] not in ("", ";", "}"):

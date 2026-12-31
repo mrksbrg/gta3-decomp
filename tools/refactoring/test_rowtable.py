@@ -608,6 +608,132 @@ class Wider(unittest.TestCase):
 
 
 
+BRANCHES = HEAD + """
+struct CPad { short Mode; static CPad *GetPad(int32 pad); static CPad *TakePad(int32 pad); };
+void Print(const char *text);
+#define X(f) ((f) * 2)
+static void
+Texts(bool onFoot, int32 kind)
+{
+	gOther = 0;
+	switch(kind) {
+	case RED: gOther = X(1); break;
+	case BLUE: gOther = X(2); break;
+	}
+	if(onFoot) {
+		switch(CPad::GetPad(0)->Mode) {
+		case 0: Print("A"); Play(X(1), 0.5f); Print("B"); break;
+		case 1: Print("C"); Play(X(1), 0.5f); Print("A"); break;
+		default: return;
+		}
+	} else {
+		Print("Z");
+		switch(CPad::GetPad(0)->Mode) {
+		case 0: Print("D"); break;
+		case 1: Print("E"); break;
+		default: return;
+		}
+	}
+	gCount = 0;
+	Print("End");
+#undef X
+}
+"""
+BRANCHES_TABLES = """struct FootRow { short mode; const char *first; const char *second; };
+static const FootRow aFootRows[] = { { 0, "A", "B" }, { 1, "C", "A" } };
+struct CarRow { short mode; const char *text; };
+static const CarRow aCarRows[] = { { 0, "D" }, { 1, "E" } };
+"""
+BRANCHES_NEW = BRANCHES.replace("static void\nTexts", BRANCHES_TABLES + "static void\nTexts").replace(
+    BRANCHES[BRANCHES.index("	if(onFoot)"):BRANCHES.index("#undef X")], """	if(onFoot) {
+		for(const FootRow &row : aFootRows)
+			if(row.mode == CPad::GetPad(0)->Mode) {
+				Print(row.first); Play(X(1), 0.5f); Print(row.second);
+				gCount = 0;
+				Print("End");
+				return;
+			}
+	} else {
+		Print("Z");
+		for(const CarRow &row : aCarRows)
+			if(row.mode == CPad::GetPad(0)->Mode) {
+				Print(row.text);
+				gCount = 0;
+				Print("End");
+				return;
+			}
+	}
+""")
+
+
+class OnlyDefault(unittest.TestCase):
+    """ControllerTextKeyboard.cpp, 31 December 2026: a table took all cases of a switch, and `switch (key) { default: return ...; }` stayed"""
+    def test_only_default(self):
+        old = "int f(int k)\n{\n	switch (k) {\n	case 1: return 2;\n	default: return g(k);\n	}\n	return 0;\n}\n"
+        ask = lambda a, b: bool(rowtable.only_default({"src/a.cpp": (a, b)}))  # noqa: E731
+        lone = old.replace("	case 1: return 2;\n", "")
+        self.assertTrue(ask(old, lone))
+        self.assertTrue(ask(old, lone.replace("return g(k)", 'log("case 1:"); break')))  # `case` in a text is none
+        self.assertTrue(ask(old + lone, lone + lone))
+        for a, b in ((old, old), (lone, lone), (lone, old), (old, "int f(int k)\n{\n	return g(k);\n}\n"), (old, old.replace("	case 1: return 2;\n	default: return g(k);\n", "	default: return g(k);\n	case 1: return 2;\n")),
+                     (old, old + "// switch (k) { default: }\n")):
+            self.assertFalse(ask(a, b), b)
+
+    def test_only_a_new_step(self):
+        import own
+        texts = (OLD, NEW.replace("	gCount++;", "	switch(sound) {\n	default: gCount++;\n	}"))
+        for tip, times in ((None, 1), ("c", 0)):
+            with mock.patch.object(own.trial, "texts", lambda *a: texts), mock.patch.object(own.rowtable, "check", lambda *a: [("src/a.cpp", "", "fine")]):
+                found = own.compared("L", ["src/a.cpp"], "b", tip)
+            self.assertEqual(len(found[0]), times)
+            self.assertEqual(found[1], "" if times else "fine")
+
+
+class InABranch(unittest.TestCase):
+    """A switch in a branch of an `if`, with a rest behind the `if`: FrontendController.cpp, PrintController"""
+    def test_the_same(self):
+        self.assertEqual(said(BRANCHES, BRANCHES_NEW), "")
+        one = BRANCHES_NEW[:BRANCHES_NEW.index("	} else {\n")] + BRANCHES[BRANCHES.index("	} else {\n"):]
+        one = one.replace("struct CarRow { short mode; const char *text; };\nstatic const CarRow aCarRows[] = { { 0, \"D\" }, { 1, \"E\" } };\n", "")
+        self.assertNotEqual(said(BRANCHES, one), "")  # for another mode the last lines would run now
+        self.assertEqual(said(BRANCHES, one.replace("	} else {", "		return;\n	} else {")), "")  # only one of the two
+        self.assertEqual(said(BRANCHES, BRANCHES_NEW.replace('Print("End");\n				return;', 'Print("End");\n				break;')), "")  # nothing stands behind the loops
+
+    def test_off(self):
+        try:
+            rowtable.INSIDE = False
+            self.assertNotEqual(said(BRANCHES, BRANCHES_NEW), "")
+            self.assertEqual(said(OLD, NEW), "")
+        finally:
+            rowtable.INSIDE = True
+
+    def test_planted_faults(self):
+        n = 0
+        end = "				gCount = 0;\n				Print(\"End\");\n				return;\n"
+        for a, b in (('{ 0, "A", "B" }', '{ 0, "B", "A" }'), ('{ 0, "A", "B" }', '{ 2, "A", "B" }'), (', { 1, "C", "A" }', ""), ('{ 1, "E" }', '{ 1, "D" }'), ("&row : aFootRows", "&row : aCarRows"),
+                     ("				gCount = 0;\n", ""), ('				Print("End");\n', ""), (end, end.replace("				return;\n", "")), (end, "				break;\n"),
+                     ("	}\n#undef", "	}\n	gCount = 0;\n#undef"), ("	}\n#undef", '	}\n	gCount = 0;\n	Print("End");\n#undef'), ("if(onFoot)", "if(!onFoot)"), ("	} else {\n", "	}\n	{\n"),
+                     ('		Print("Z");\n', ""), ('Print("Z")', 'Print("Y")'), ("GetPad(0)", "GetPad(1)"), ("GetPad(0)", "TakePad(0)"), ("row.mode ==", "row.mode !="), ("X(1), 0.5f); Print(row", "X(2), 0.5f); Print(row"),
+                     ("gOther = X(2)", "gOther = X(1)"), ("	gOther = 0;\n", ""), ("#undef X\n", ""), ("row.first); Play(X(1), 0.5f); Print(row.second", "row.second); Play(X(1), 0.5f); Print(row.first"),
+                     ("	} else {\n		Print(\"Z\");\n", "	} else {\n		return;\n		Print(\"Z\");\n"), ("		for(const FootRow", "		if(kind)\n		for(const FootRow"),
+                     ("		for(const CarRow", "		gCount = 1;\n		for(const CarRow"), ("const char *first; const char *second;", "const char *second; const char *first;")):
+            self.assertGreater(BRANCHES_NEW.count(a), 0, a)
+            self.assertNotEqual(said(BRANCHES, BRANCHES_NEW.replace(a, b, 1)), "", (a, b))
+            n += 1
+        self.assertEqual(n, 27)
+
+    def test_a_call_that_is_not_known_or_a_variable_in_the_head(self):
+        self.assertNotEqual(said(BRANCHES.replace("GetPad(0)", "TakePad(0)"), BRANCHES_NEW.replace("GetPad(0)", "TakePad(0)")), "")
+        self.assertNotEqual(said(BRANCHES.replace("GetPad(0)", "GetPad(gCount)"), BRANCHES_NEW.replace("GetPad(0)", "GetPad(gCount)")), "")
+        self.assertNotEqual(said(BRANCHES.replace("if(onFoot)", "if(int row = kind)"), BRANCHES_NEW.replace("if(onFoot)", "if(int row = kind)")), "")
+
+    def test_the_rest_only_moved(self):
+        """No table: another recipe has to look at it"""
+        new = BRANCHES.replace('		case 1: Print("E"); break;', '		case 1: Print("E"); gCount = 0; Print("End"); return;')
+        self.assertNotEqual(new, BRANCHES)
+        self.assertNotEqual(said(BRANCHES, new), "")
+
+
 class Overloads(unittest.TestCase):
     """Several functions of one name in the file, such as the four CPed::SetObjective: they are told apart by their place"""
     MORE = "\nstatic void\nQueue(float loud)\n{\n\tgWet = loud;\n}\n"

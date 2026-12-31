@@ -174,5 +174,31 @@ class WhatWasRead(unittest.TestCase):
                 self.assertEqual(l, rows[n])
 
 
+class SetJustBefore(unittest.TestCase):
+    """PedAfterExit.cpp: `veh` is set in the line before the call, and only behind the loop it may be unset"""
+    HELPER = "static void\nKeep(int place, int veh)\n{\n\tif(veh)\n\t\tnear(place);\n\telse\n\t\tfar(place);\n}\n"
+    OLD = "int\nFind(int n)\n{\n\tint veh;\n\tfor(int i = 0; i < n; i++) {\n\t\tif(free(i)) {\n\t\t\tveh = ask(i);\n\t\t\tif(veh)\n\t\t\t\tnear(i);\n\t\t\telse\n\t\t\t\tfar(i);\n\t\t}\n\t}\n" \
+          "\tif(n > 5)\n\t\treturn 0;\n\tuse(veh);\n\treturn 1;\n}\n"
+    NEW = HELPER + OLD.replace("\t\t\tif(veh)\n\t\t\t\tnear(i);\n\t\t\telse\n\t\t\t\tfar(i);\n", "\t\t\tKeep(i, veh);\n")
+
+    def said(self, new):
+        return [(f, v) for f, v, _ in unset.begins_to_hand(self.OLD, new, "src/x.cpp", lambda: {"Find": ("veh",)})]
+
+    def test_set_in_the_line_before(self):
+        self.assertIn("Keep(i, veh)", self.NEW)
+        self.assertEqual(self.said(self.NEW), [])
+
+    def test_planted_faults(self):
+        line, call = "\t\t\tveh = ask(i);\n", "\t\t\tKeep(i, veh);\n"
+        for a, b in ((line, ""), (line + call, call + line), (line, "\t\t\tif(i)\n\t\t\t\tveh = ask(i);\n"), 
+                     (line, "\t\t\twhile(ask(i)) {\n\t\t\t\tveh = 1;\n\t\t\t}\n"), (line, "#ifdef MORE\n" + line + "#endif\n"), (line, line.replace("veh", "car->veh")), (line, line.replace("veh =", "veh.x =")),
+                     (line + call + "\t\t}\n", line + "\t\t}\n\t\tKeep(i, veh);\n"), ("\tuse(veh);\n", "\tKeep(1, veh);\n"), (line, "\t\t\tswitch(i) {\n\t\t\tcase 1: veh = ask(i); break;\n\t\t\t}\n"),
+                     (line + call, "\t\t\tswitch(i) {\n\t\t\tcase 1:\n\t\t\t\tveh = ask(i);\n\t\t\tcase 2:\n\t\t\t\tKeep(i, veh);\n\t\t\t}\n"), (line, "\t\t\tif(i) goto on;\n" + line + "on:\n"),
+                     (line, "\t\t\ti && (veh = ask(i));\n"), (line, line + "\t\t\tint veh;\n")):
+            self.assertEqual(self.NEW.count(a), 1, a)
+            new = self.NEW.replace(a, b)
+            self.assertEqual(self.said(new), [("Find", "veh")], b)
+
+
 if __name__ == "__main__":
     unittest.main()
