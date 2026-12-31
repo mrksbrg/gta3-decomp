@@ -268,8 +268,8 @@ def new_reads(was, part, whole):
 
 def pairs(old, new):
     """[Pair] of the changed functions of two texts without any #if; Refused if they are not the same"""
-    functions, rest = commandtable.parts(old)
-    now, rest_now = commandtable.parts(new)
+    functions, rest = commandtable.parts(old, True)
+    now, rest_now = commandtable.parts(new, True)
     if list(functions) != list(now):
         raise Refused("other functions than before")
     out = []
@@ -385,10 +385,11 @@ def compiled_type(cc, root, rel, text, folder, at, what):
 def place(text, name):
     """Where the body of a function begins in a text with its #if lines"""
     blank = cppscan.blank(text)
+    name, _, number = name.partition(" #")  # commandtable.parts() with overloads
     fs = [f for f in cppscan.functions(blank) if f.name == name]
-    if len(fs) != 1:
+    if len(fs) < int(number or 1):
         raise Refused("%s is there %d times" % (name, len(fs)))
-    start = sum(len(l) + 1 for l in text.split("\n")[:fs[0].start - 1])
+    start = sum(len(l) + 1 for l in text.split("\n")[:fs[int(number or 1) - 1].start - 1])
     return start, blank
 
 

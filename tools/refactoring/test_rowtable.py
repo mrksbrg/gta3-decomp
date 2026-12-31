@@ -608,6 +608,27 @@ class Wider(unittest.TestCase):
 
 
 
+class Overloads(unittest.TestCase):
+    """Several functions of one name in the file, such as the four CPed::SetObjective: they are told apart by their place"""
+    MORE = "\nstatic void\nQueue(float loud)\n{\n\tgWet = loud;\n}\n"
+    LESS = "\nstatic void\nQueue(int32 sound, int32 other)\n{\n\tgOther = other;\n}\n"
+
+    def test_one_of_several(self):
+        for before, after in (("", self.MORE), (self.MORE, ""), (self.LESS, self.MORE)):
+            old, new = [t.replace("\nstatic void\nQueue(int32 sound)", before + "\nstatic void\nQueue(int32 sound)", 1) + after for t in (OLD, NEW)]
+            self.assertEqual(said(old, new), "")
+            for a, b in (("{ BLUE, 10, 3, 0.5f }", "{ BLUE, 10, 4, 0.5f }"), ("gVolume = 0;", "gVolume = 1;"), ("Queue(int32 sound)\n", "Queue(uint32 sound)\n")) + \
+                    ((("gWet = loud;", "gWet = 0.0f;"),) if self.MORE in new else ()) + ((("gOther = other;", "gOther = sound;"),) if self.LESS in new else ()):
+                self.assertEqual(new.count(a), 1, a)
+                self.assertNotEqual(said(old, new.replace(a, b)), "", a)
+
+    def test_the_functions_stay(self):
+        old, new = OLD + self.MORE, NEW + self.MORE
+        for other in (NEW, NEW + self.LESS, new + self.LESS, NEW.replace("\nstatic void\nQueue(", self.MORE + "\nstatic void\nQueue(", 1)):
+            self.assertNotEqual(said(old, other), "")
+        self.assertNotEqual(said(OLD, new), "")
+
+
 @unittest.skipUnless(machine.WINDOWS and os.path.isdir(os.path.join(machine.REPO, "build", "obj")), "needs the compiler and a build")
 class RowTableCompiled(unittest.TestCase):
     def of(self, old, new):

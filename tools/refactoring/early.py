@@ -583,6 +583,8 @@ def stores(t, types, refs, free):
 def stored(t, types, refs, free):
     """[(text, tokens or None if it is a call)] of what these tokens write to besides plain local variables."""
     t, out = list(t), []
+    if len(t) == 6 and local(t[0]) and [t[1], t[3], t[5]] == ["=", "[", "]"] and re.match(r"turn__\d", t[4]):
+        return out  # the next row in `for(const Row &row : aRows)`, as logic.over_table() writes it: the reference goes to it
     for i, x in enumerate(t):
         if word(x) and t[i + 1:i + 2] == ["("] and x not in LEAVES_ALONE and x not in free and x not in TYPES and x != "construct":
             out.append((x + "()", None))

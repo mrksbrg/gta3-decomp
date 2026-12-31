@@ -111,14 +111,19 @@ def closing(t, at):
     raise Refused("a bracket without its end")
 
 
-def parts(text):
-    """({name of a function: its tokens}, [the tokens of everything else])"""
+def parts(text, overloads=False):
+    """({name of a function: its tokens}, [the tokens of everything else]). `overloads`: functions of one name are "F", "F #2", "F #3", in
+    the order in which they stand; the caller compares their heads, and refuses other names than before"""
     text = cppscan.blank(text, True)
     lines, functions, rest, seen = text.split("\n"), {}, [], 0
     for f in cppscan.functions(text):
-        if f.name in functions:
-            raise Refused("%s is there twice" % f.name)
-        functions[f.name] = split("\n".join(lines[f.start - 1:f.end]))
+        name, n = f.name, 1
+        while name in functions:
+            if not overloads:
+                raise Refused("%s is there twice" % f.name)
+            n += 1
+            name = "%s #%d" % (f.name, n)
+        functions[name] = split("\n".join(lines[f.start - 1:f.end]))
         rest += split("\n".join(lines[seen:f.start - 1]))
         seen = f.end
     return functions, rest + split("\n".join(lines[seen:]))

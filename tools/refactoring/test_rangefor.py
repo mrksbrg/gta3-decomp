@@ -68,6 +68,28 @@ class RangeFor(unittest.TestCase):
         self.assertEqual(self.wrong((part, "\t\t\tShakeIfSame(car, row, other);\n"), before=helper, old=old), [])
         self.assertNotEqual(self.wrong((part, "\t\t\tShakeIfSame(car, row, row);\n"), before=helper, old=old), [])
 
+    def test_a_value_that_the_loop_compares(self):
+        """FindSpriteInTable(menuManager->m_nPrevScreen, sprite): the value is read once now, and nothing in the loop can change it"""
+        loop = "\tfor(const Row &row : aRows){\n\t\tif(row.kind == car->kind){\n\t\t\tfound = row.start;\n\t\t\treturn;\n\t\t}\n\t}\n"
+        old = "void\nFind(Car *car, float &found)\n{\n" + loop + "\tfound = car->last;\n}\n"
+        helper = "static bool\nFindRow(int kind, float &found)\n{\n" + loop.replace("car->kind", "kind").replace("return;", "return true;") + "\treturn false;\n}\n\n"
+        change = (loop, "\tif(FindRow(car->kind, found))\n\t\treturn;\n")
+        self.assertEqual(self.wrong(change, before=helper, old=old), [])
+        for a, b in (("return true", "return false"), ("return false", "return true"), ("row.start", "row.end"), ("row.kind == kind", "row.kind != kind"), (": aRows", ": aOther"), ("found = row.start;", "found = kind;")):
+            self.assertNotEqual(self.wrong(change, before=helper.replace(a, b, 1), old=old), [], b)
+        for a, b in (("car->kind, found", "car->last, found"), ("if(FindRow", "if(!FindRow"), ("\n\t\treturn;\n", "\n\t\tfound = 0.0f;\n")):
+            self.assertNotEqual(self.wrong((loop, change[1].replace(a, b)), before=helper, old=old), [], b)
+        for extra, fine in (("", True), ("car->n = row.start;", True), ("car->kind = row.kind;", False), ("car->kind++;", False), ("Shake(car);", False)):  # may it change between two turns?
+            loop_ = loop.replace("\t\tif(row", "\t\t" + extra + "\n\t\tif(row")
+            helper_ = helper.replace("(int kind", "(Car *car, int kind").replace("\t\tif(row", "\t\t" + extra + "\n\t\tif(row")
+            found = self.wrong((loop_, change[1].replace("(car->kind", "(car, car->kind")), before=helper_, old=old.replace(loop, loop_))
+            self.assertEqual(found == [], fine and extra == "", extra)
+
+    def test_a_row_read_too_early(self):
+        """`row.end` of this turn is not that of the next one"""
+        old = OLD.replace("\t\tif(row.start == last)\n\t\t\tShake(car);\n", "\t\tShakeAt(car, row.end);\n")
+        self.assertNotEqual(self.wrong(("\t\tShakeAt(car, row.end);\n", "\t\tShakeAt(car, before);\n\t\tbefore = row.end;\n"), ("\tfloat last = 0.0f;\n", "\tfloat last = 0.0f;\n\tfloat before = aRows[0].end;\n"), old=old), [])
+
     def test_faults(self):
         last = "\t\tif(row.start == last)\n\t\t\tShake(car);\n\t\tlast = row.start;\n"
         for before, change in ((WITH_VALUES, (OPEN, "\t\t\tOpenWith(car, time, row.end, row.start);\n")),

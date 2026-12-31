@@ -557,8 +557,8 @@ def same_paths(name, old, paths, otherwise):
 
 def pairs(old, new):
     """[Pair] of the changed functions of two texts without any #if; Refused if they do not do the same"""
-    functions, rest = commandtable.parts(old)
-    now, rest_now = commandtable.parts(new)
+    functions, rest = commandtable.parts(old, True)
+    now, rest_now = commandtable.parts(new, True)
     if list(functions) != list(now):
         raise Refused("other functions than before")
     known = set(rest) | {w for f in functions.values() for w in f}
