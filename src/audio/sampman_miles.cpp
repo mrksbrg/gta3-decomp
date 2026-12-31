@@ -778,6 +778,23 @@ LookForMusicOnDisk(char *filepath, const char *rootpath, int32 *streamLength, bo
 }
 #endif
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+UseMusicOnDisk(char *cdRootPath, const char *rootpath, int32 *streamLength, bool8 bFileNotFound)
+{
+	if ( !bFileNotFound )
+	{
+		strcpy(cdRootPath, rootpath);
+		
+		KeepStreamLengths(streamLength);
+		
+		_bUseHDDAudio = TRUE;
+	}
+	else
+		_bUseHDDAudio = FALSE;
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -912,16 +929,7 @@ cSampleManager::Initialise(void)
 		
 		LookForMusicOnDisk(filepath, rootpath, streamLength, bFileNotFound);
 		
-		if ( !bFileNotFound )
-		{
-			strcpy(m_szCDRomRootPath, rootpath);
-			
-			KeepStreamLengths(streamLength);
-			
-			_bUseHDDAudio = TRUE;
-		}
-		else
-			_bUseHDDAudio = FALSE;
+		UseMusicOnDisk(m_szCDRomRootPath, rootpath, streamLength, bFileNotFound);
 	}
 #endif
 #ifdef AUDIO_CACHE
