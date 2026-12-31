@@ -1546,6 +1546,48 @@ MapAsciiKeys(void)
 }
 
 static void
+MapX11KeypadAndShiftKeys(void)
+{
+	keymap[XK_KP_0 - KEY_MAP_OFFSET] = rsPADINS;
+	keymap[XK_KP_1 - KEY_MAP_OFFSET] = rsPADEND;
+	keymap[XK_KP_2 - KEY_MAP_OFFSET] = rsPADDOWN;
+	keymap[XK_KP_3 - KEY_MAP_OFFSET] = rsPADPGDN;
+	keymap[XK_KP_4 - KEY_MAP_OFFSET] = rsPADLEFT;
+	keymap[XK_KP_5 - KEY_MAP_OFFSET] = rsPAD5;
+	keymap[XK_KP_6 - KEY_MAP_OFFSET] = rsPADRIGHT;
+	keymap[XK_KP_7 - KEY_MAP_OFFSET] = rsPADHOME;
+	keymap[XK_KP_8 - KEY_MAP_OFFSET] = rsPADUP;
+	keymap[XK_KP_9 - KEY_MAP_OFFSET] = rsPADPGUP;
+	keymap[XK_KP_Insert - KEY_MAP_OFFSET] = rsPADINS;
+	keymap[XK_KP_End - KEY_MAP_OFFSET] = rsPADEND;
+	keymap[XK_KP_Down - KEY_MAP_OFFSET] = rsPADDOWN;
+	keymap[XK_KP_Page_Down - KEY_MAP_OFFSET] = rsPADPGDN;
+	keymap[XK_KP_Left - KEY_MAP_OFFSET] = rsPADLEFT;
+	keymap[XK_KP_Begin - KEY_MAP_OFFSET] = rsPAD5;
+	keymap[XK_KP_Right - KEY_MAP_OFFSET] = rsPADRIGHT;
+	keymap[XK_KP_Home - KEY_MAP_OFFSET] = rsPADHOME;
+	keymap[XK_KP_Up - KEY_MAP_OFFSET] = rsPADUP;
+	keymap[XK_KP_Page_Up - KEY_MAP_OFFSET] = rsPADPGUP;
+
+	keymap[XK_KP_Decimal - KEY_MAP_OFFSET] = rsPADDEL;
+	keymap[XK_KP_Divide - KEY_MAP_OFFSET] = rsDIVIDE;
+	keymap[XK_KP_Multiply - KEY_MAP_OFFSET] = rsTIMES;
+	keymap[XK_KP_Subtract - KEY_MAP_OFFSET] = rsMINUS;
+	keymap[XK_KP_Add - KEY_MAP_OFFSET] = rsPLUS;
+	keymap[XK_KP_Enter - KEY_MAP_OFFSET] = rsPADENTER;
+	keymap[XK_KP_Equal - KEY_MAP_OFFSET] = rsNULL;
+	keymap[XK_Shift_L - KEY_MAP_OFFSET] = rsLSHIFT;
+	keymap[XK_Control_L - KEY_MAP_OFFSET] = rsLCTRL;
+	keymap[XK_Alt_L - KEY_MAP_OFFSET] = rsLALT;
+	keymap[XK_Super_L - KEY_MAP_OFFSET] = rsLWIN;
+	keymap[XK_Shift_R - KEY_MAP_OFFSET] = rsRSHIFT;
+	keymap[XK_Control_R - KEY_MAP_OFFSET] = rsRCTRL;
+	keymap[XK_Alt_R - KEY_MAP_OFFSET] = rsRALT;
+	keymap[XK_Super_R - KEY_MAP_OFFSET] = rsRWIN;
+	keymap[XK_Menu - KEY_MAP_OFFSET] = rsNULL;
+}
+
+static void
 MapOtherKeys(void)
 {
 	// These are 0xff00 - 0xffff range of KeySym's, and subtracting KEY_MAP_OFFSET is needed
@@ -1594,43 +1636,7 @@ MapOtherKeys(void)
 	keymap[XK_F24 - KEY_MAP_OFFSET] = rsNULL;
 	keymap[XK_F25 - KEY_MAP_OFFSET] = rsNULL;
 
-	keymap[XK_KP_0 - KEY_MAP_OFFSET] = rsPADINS;
-	keymap[XK_KP_1 - KEY_MAP_OFFSET] = rsPADEND;
-	keymap[XK_KP_2 - KEY_MAP_OFFSET] = rsPADDOWN;
-	keymap[XK_KP_3 - KEY_MAP_OFFSET] = rsPADPGDN;
-	keymap[XK_KP_4 - KEY_MAP_OFFSET] = rsPADLEFT;
-	keymap[XK_KP_5 - KEY_MAP_OFFSET] = rsPAD5;
-	keymap[XK_KP_6 - KEY_MAP_OFFSET] = rsPADRIGHT;
-	keymap[XK_KP_7 - KEY_MAP_OFFSET] = rsPADHOME;
-	keymap[XK_KP_8 - KEY_MAP_OFFSET] = rsPADUP;
-	keymap[XK_KP_9 - KEY_MAP_OFFSET] = rsPADPGUP;
-	keymap[XK_KP_Insert - KEY_MAP_OFFSET] = rsPADINS;
-	keymap[XK_KP_End - KEY_MAP_OFFSET] = rsPADEND;
-	keymap[XK_KP_Down - KEY_MAP_OFFSET] = rsPADDOWN;
-	keymap[XK_KP_Page_Down - KEY_MAP_OFFSET] = rsPADPGDN;
-	keymap[XK_KP_Left - KEY_MAP_OFFSET] = rsPADLEFT;
-	keymap[XK_KP_Begin - KEY_MAP_OFFSET] = rsPAD5;
-	keymap[XK_KP_Right - KEY_MAP_OFFSET] = rsPADRIGHT;
-	keymap[XK_KP_Home - KEY_MAP_OFFSET] = rsPADHOME;
-	keymap[XK_KP_Up - KEY_MAP_OFFSET] = rsPADUP;
-	keymap[XK_KP_Page_Up - KEY_MAP_OFFSET] = rsPADPGUP;
-
-	keymap[XK_KP_Decimal - KEY_MAP_OFFSET] = rsPADDEL;
-	keymap[XK_KP_Divide - KEY_MAP_OFFSET] = rsDIVIDE;
-	keymap[XK_KP_Multiply - KEY_MAP_OFFSET] = rsTIMES;
-	keymap[XK_KP_Subtract - KEY_MAP_OFFSET] = rsMINUS;
-	keymap[XK_KP_Add - KEY_MAP_OFFSET] = rsPLUS;
-	keymap[XK_KP_Enter - KEY_MAP_OFFSET] = rsPADENTER;
-	keymap[XK_KP_Equal - KEY_MAP_OFFSET] = rsNULL;
-	keymap[XK_Shift_L - KEY_MAP_OFFSET] = rsLSHIFT;
-	keymap[XK_Control_L - KEY_MAP_OFFSET] = rsLCTRL;
-	keymap[XK_Alt_L - KEY_MAP_OFFSET] = rsLALT;
-	keymap[XK_Super_L - KEY_MAP_OFFSET] = rsLWIN;
-	keymap[XK_Shift_R - KEY_MAP_OFFSET] = rsRSHIFT;
-	keymap[XK_Control_R - KEY_MAP_OFFSET] = rsRCTRL;
-	keymap[XK_Alt_R - KEY_MAP_OFFSET] = rsRALT;
-	keymap[XK_Super_R - KEY_MAP_OFFSET] = rsRWIN;
-	keymap[XK_Menu - KEY_MAP_OFFSET] = rsNULL;
+	MapX11KeypadAndShiftKeys();
 }
 
 static void
