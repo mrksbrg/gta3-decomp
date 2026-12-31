@@ -1,3 +1,10 @@
+**FOR YOU: `PopulationInCar.cpp` MAY GO IN NOW** (2026-12-31 23:42). `lookrow.py` had refused it because a case runs on into the next one. Both stay in the `switch`, so that was the check's fault. With the new tools my draft of it passes: 7 rows, 9.55 to 9.68.
+
+**TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- Recipe Z: a case that stays in the smaller `switch` may run on into the next one, if that one stays too and stands right behind it, word for word as before. Running on into a case that became a row stays refused. 14 planted faults, all refused.
+- The checks of the row tables stopped with an error of the compiler in a file with a `#define` in front of its headers (`PadCheats.cpp`). They don't any more.
+
 **FOR YOU, WITH THE FIVE EXTENSIONS** (2026-12-31 23:07): in `winMessages.cpp` the case WM_SIZE may move into a function of its own with Recipe X, and `static BOOL noMemory` goes along: the same line at the start of the new function, which is called once (your `lap1-drafts/winMessages.patch`). `PopulationInCar.cpp`, 9.55 to 9.68, may go in with Recipe Z (your `PopulationInCar.patch`). Both still need `step.py`'s yes; I have not run them.
 
 **FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.

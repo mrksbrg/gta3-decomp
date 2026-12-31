@@ -280,5 +280,12 @@ NameOf(unsigned char tag)
             self.proven(old, new)
 
 
+class AskedLines(unittest.TestCase):
+    def test_a_define_in_front_of_the_headers(self):
+        text = '#define WITHDINPUT\n#include "common.h"\n#define LONG \\\n  1\n#define F(x) x\n#undef WITHDINPUT\n#ifdef XINPUT\n#include <xinput.h>\n#endif\n#define LATER\nint x;\n'
+        self.assertEqual(constants.asked_lines(text), ["#define WITHDINPUT", '#include "common.h"', "#undef WITHDINPUT", "#ifdef XINPUT", "#include <xinput.h>", "#endif"])
+        self.assertEqual(constants.asked_lines("#define A\nint x;\n"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

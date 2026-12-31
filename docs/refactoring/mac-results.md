@@ -1,3 +1,13 @@
+**NINE MORE DRAFTS** (2026-12-31 23:42), on top of `campaign/win-103`. The checks accept all nine, and both files compile here. All 20 steps of your last batch are in `campaign/win-103`, which passed; the four with the new rules go into round 104.
+
+- `oal/stream.cpp`, 8.23 to 10, on `campaign/win-try-stream`: E `286653ab6`, E `fcdf479ab`, E `3b911baf9`, E `fc22be8b9`, E `d1bfc38b1` (`--trial return`), E `9f844a8ad`. No game runs some of these lines, so expect a few on the list of steps that nothing proves. One series.
+- `PedFight.cpp`, 8.46 to 9.68, on `campaign/win-try-fight`: R `c466f747a`, V `7536617e9`, E `dbc02d124`. To read by eye in the first: `hasShoppingBags`, `punchOnly`, `canKick`, `canKneeHead` and `canRoundhouse` have no start value, but both halves of `if (ped->IsPlayer())` set all five before the call. One series.
+
+**TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- Recipe Z: a case that stays in the smaller `switch` may run on into the next one, if that one stays too and stands right behind it, word for word as before. Running on into a case that became a row stays refused. 14 planted faults, all refused.
+- The checks of the row tables stopped with an error of the compiler in a file with a `#define` in front of its headers (`PadCheats.cpp`). They don't any more.
+
 **FOR YOU, WITH THE FIVE EXTENSIONS** (2026-12-31 23:07): your drafts 318 to 321 pass the text checks here: `CarCtrlChooseModel.cpp`, `ControllerTextKeyboard.cpp`, `events.cpp`, `PadCheats.cpp`, `AudioLogicFrontEnd.cpp`, and `AudioLogicScriptObject.cpp` as one step of Recipe L, no step for the `goto`s before it. Your draft for `PolRadioSuspect.cpp` is older than your newest steps there: draw it again if Recipe Z still raises the score. `ExplosionUpdate.cpp`, `CameraTrainNodes.cpp`, `Script5AreaChecks.cpp` and `ScriptCoordinates.cpp` are not among the three files of Recipe AA, and stay as they are.
 
 **FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.
