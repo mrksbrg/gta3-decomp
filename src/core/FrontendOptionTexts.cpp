@@ -103,25 +103,25 @@ IsSaveSlot(int saveSlot)
 	return saveSlot >= SAVESLOT_1 && saveSlot <= SAVESLOT_8;
 }
 
+struct tMapName
+{
+	int32 number;
+	const char *key;
+};
+static const tMapName aMapNames[] = {
+	{ 0, "FEM_MA0" },
+	{ 1, "FEM_MA1" },
+	{ 2, "FEM_MA2" },
+	{ 3, "FEM_MA3" },
+	{ 4, "FEM_MA4" },
+	{ 5, "FEM_MA5" },
+	{ 6, "FEM_MA6" },
+	{ 7, "FEM_MA7" },
+};
+
 static void
 FindNameOfMap(CMenuManager *menu, wchar *&rightText)
 {
-	struct tMapName
-	{
-		int32 number;
-		const char *key;
-	};
-	static const tMapName aMapNames[] = {
-		{ 0, "FEM_MA0" },
-		{ 1, "FEM_MA1" },
-		{ 2, "FEM_MA2" },
-		{ 3, "FEM_MA3" },
-		{ 4, "FEM_MA4" },
-		{ 5, "FEM_MA5" },
-		{ 6, "FEM_MA6" },
-		{ 7, "FEM_MA7" },
-	};
-
 	for (const tMapName &map : aMapNames) {
 		if (map.number == menu->m_SelectedMap) {
 			rightText = TheText.Get(map.key);
