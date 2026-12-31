@@ -231,6 +231,21 @@ PlayMP3FromStart(char *filename, tMP3Entry *mp3, uint8 nStream)
 }
 
 static bool8
+FindNextMP3(tMP3Entry *&mp3)
+{
+	GoToNextMP3();
+
+	mp3 = _GetMP3EntryByIndex(_CurMP3Index);
+	if ( !mp3 )
+	{
+		mp3 = _pMP3List;
+		if ( !_pMP3List )
+			return FALSE;
+	}
+	return TRUE;
+}
+
+static bool8
 PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nFile)
 {
 	uint32 i = 0;
@@ -255,18 +270,12 @@ PlayMP3s(char *filename, uint32 nPos, uint8 nStream, uint32 &position, uint8 &nF
 				// fall through, start playing from another song
 			}
 		} else {
-			GoToNextMP3();
-
-			tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
-			if ( !mp3 )
+			tMP3Entry *mp3;
+			if ( !FindNextMP3(mp3) )
 			{
-				mp3 = _pMP3List;
-				if ( !_pMP3List )
-				{
-					nFile = 0;
-					_bIsMp3Active = FALSE;
-					return FALSE;
-				}
+				nFile = 0;
+				_bIsMp3Active = FALSE;
+				return FALSE;
 			}
 			if ( PlayMP3FromStart(filename, mp3, nStream) )
 				return TRUE;

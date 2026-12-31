@@ -2918,3 +2918,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,G,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: cSampleManager::StartStreamedFile differs
 2026-12-31,,G,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: cSampleManager::StartStreamedFile differs
 2026-12-31,,E,cSampleManager::StartStreamedFile,src/audio/sampman_milesStreams.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_milesStreams.cpp: OpenMP3 is new; OpenStreamedFile is gone; PlayIfOpened is gone; PlayMP3s is new and 1 more
+2026-12-31,,E,PlayMP3s,src/audio/sampman_milesStreams.cpp,identical,19.44.35230,d06a7ceb3560,
