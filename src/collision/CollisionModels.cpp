@@ -527,6 +527,45 @@ CollideLineWithSpheresAndBoxes(CColModel &modelB, const VolumesNearLine &near)
 		}
 	CollideLineWithBoxes(modelB, near);
 }
+
+struct VuSpheresAndVolumes
+{
+	CColModel *modelA;
+	CVuVector *aSpheresA;
+	int32 *aSphereIndicesA;
+	int numSpheresA;
+	int32 *aSphereIndicesB;
+	int numSpheresB;
+	int32 *aBoxIndicesB;
+	int numBoxesB;
+	int32 *aTriangleIndicesB;
+	int numTrianglesB;
+};
+
+static int
+CollideVuSpheres(CColModel &modelB, const VuSpheresAndVolumes &vols, CColPoint *spherepoints)
+{
+	int i;
+	int numCollisions = 0;
+	spherepoints[numCollisions].depth = -1.0f;
+	for(i = 0; i < vols.numSpheresA; i++){
+		float coldist = 1.0e24f;
+		bool hasCollided = false;
+		CColSphere *sphA = &vols.modelA->spheres[vols.aSphereIndicesA[i]];
+		CVuVector *vusphA = &vols.aSpheresA[vols.aSphereIndicesA[i]];
+
+		CollideSphereWithSpheresAndBoxes(modelB, { sphA, vusphA, vols.aSphereIndicesB, vols.numSpheresB, vols.aBoxIndicesB, vols.numBoxesB, spherepoints, numCollisions }, coldist, hasCollided);
+		CollideSphereWithVuTriangles(modelB, { sphA, vusphA, vols.aTriangleIndicesB, vols.numTrianglesB, spherepoints, numCollisions }, hasCollided);
+
+		if(hasCollided){
+			numCollisions++;
+			if(numCollisions == MAX_COLLISION_POINTS)
+				break;
+			spherepoints[numCollisions].depth = -1.0f;
+		}
+	}
+	return numCollisions;
+}
 #endif
 
 // This checks model A's spheres and lines against model B's spheres, boxes and triangles.
@@ -605,24 +644,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// We now have the collision volumes in A and B that are worth processing.
 
 	// Process A's spheres against B's collision volumes
-	int numCollisions = 0;
-	spherepoints[numCollisions].depth = -1.0f;
-	for(i = 0; i < numSpheresA; i++){
-		float coldist = 1.0e24f;
-		bool hasCollided = false;
-		CColSphere *sphA = &modelA.spheres[aSphereIndicesA[i]];
-		CVuVector *vusphA = &aSpheresA[aSphereIndicesA[i]];
-
-		CollideSphereWithSpheresAndBoxes(modelB, { sphA, vusphA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, spherepoints, numCollisions }, coldist, hasCollided);
-		CollideSphereWithVuTriangles(modelB, { sphA, vusphA, aTriangleIndicesB, numTrianglesB, spherepoints, numCollisions }, hasCollided);
-
-		if(hasCollided){
-			numCollisions++;
-			if(numCollisions == MAX_COLLISION_POINTS)
-				break;
-			spherepoints[numCollisions].depth = -1.0f;
-		}
-	}
+	int numCollisions = CollideVuSpheres(modelB, { &modelA, aSpheresA, aSphereIndicesA, numSpheresA, aSphereIndicesB, numSpheresB, aBoxIndicesB, numBoxesB, aTriangleIndicesB, numTrianglesB }, spherepoints);
 	MovePointsToWorld(matrixB, spherepoints, numCollisions);
 
 	// And the same thing for the lines in A
