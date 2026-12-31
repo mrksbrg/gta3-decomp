@@ -582,16 +582,6 @@ GotoIfFalse(CRunningScript *script, int32)
 	return script->GotoIfFalse();
 }
 
-#ifdef MISSION_REPLAY
-#if 0 // makeing autosave is pointless and is a bit buggy
-static bool
-IsAutosaveAllowed(CPlayerInfo *pPlayerInfo, CRunningScript *script)
-{
-	return pPlayerInfo->m_pPed->GetPedState() != PED_DEAD && pPlayerInfo->m_WBState == WBSTATE_PLAYING && !script->m_bDeatharrestExecuted;
-}
-#endif
-#endif
-
 static int8
 TerminateThisScript(CRunningScript *script, int32)
 {
@@ -603,7 +593,7 @@ TerminateThisScript(CRunningScript *script, int32)
 	if (script->m_bMissionFlag) {
 		CPlayerInfo* pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 #if 0 // makeing autosave is pointless and is a bit buggy
-		if (IsAutosaveAllowed(pPlayerInfo, script))
+		if (pPlayerInfo->m_pPed->GetPedState() != PED_DEAD && pPlayerInfo->m_WBState == WBSTATE_PLAYING && !script->m_bDeatharrestExecuted)
 			SaveGameForPause(SAVE_TYPE_QUICKSAVE);
 #endif
 		oldTargetX = oldTargetY = 0.0f;
