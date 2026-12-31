@@ -50,6 +50,17 @@ GetPlaceOnEdge(const EdgeCut &cut, float &t)
 	return (cut.to - cut.from)*t + cut.from;
 }
 
+static bool
+HitsEdge(const EdgeCut &cut, float &pos, float &t, float shortest)
+{
+	if (cut.d1 * cut.d2 < 0.0f) {
+		// they are on opposite sides, get point of intersection
+		pos = GetPlaceOnEdge(cut, t);
+		return IsNearestHitOnEdge(pos, t, shortest);
+	}
+	return false;
+}
+
 // clip line p1,p2 against (-1.0, 1.0) in x and y, set out to clipped point closest to p1
 int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &p2)
 {
@@ -62,15 +73,11 @@ int LineRadarBoxCollision(CVector2D &out, const CVector2D &p1, const CVector2D &
 	// clip against left edge, x = -1.0
 	d1 = -1.0f - p1.x;
 	d2 = -1.0f - p2.x;
-	if (d1 * d2 < 0.0f) {
-		// they are on opposite sides, get point of intersection
-		y = GetPlaceOnEdge({ d1, d2, p1.y, p2.y }, t);
-		if (IsNearestHitOnEdge(y, t, shortest)) {
-			out.x = -1.0f;
-			out.y = y;
-			edge = 3;
-			shortest = t;
-		}
+	if (HitsEdge({ d1, d2, p1.y, p2.y }, y, t, shortest)) {
+		out.x = -1.0f;
+		out.y = y;
+		edge = 3;
+		shortest = t;
 	}
 
 	// clip against right edge, x = 1.0
