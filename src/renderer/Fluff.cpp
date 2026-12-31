@@ -47,15 +47,15 @@ void CMovingThings::Init()
 	sz.Normalise();
 	aDigitalClocks[0].Init(
 		CVector(54.485f - sz.x * 0.05f + sz.y * 0.3f, -1081.679f - sz.y * 0.05f - sz.x * 0.3f, 32.803f),
-		sz.y, -sz.x, 255, 0, 0, 100.0f, 0.8f
+		{ sz.y, -sz.x, 255, 0, 0, 100.0f, 0.8f }
 	);
 	aDigitalClocks[1].Init(
 		CVector(60.564f + sz.x * 0.05f - sz.y * 0.3f, -1083.089f + sz.y * 0.05f + sz.x * 0.3f, 32.803f),
-		-sz.y, sz.x, 0, 0, 255, 100.0f, 0.8f
+		{ -sz.y, sz.x, 0, 0, 255, 100.0f, 0.8f }
 	);
 	aDigitalClocks[2].Init(
 		CVector(58.145f - sz.y * 0.05f - sz.x * 0.3f, -1079.268f + sz.x * 0.05f - sz.y * 0.3f, 32.803f),
-		-sz.x, -sz.y, 0, 255, 0, 100.0f, 0.8f
+		{ -sz.x, -sz.y, 0, 255, 0, 100.0f, 0.8f }
 	);
 }
 

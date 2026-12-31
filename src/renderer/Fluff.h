@@ -132,7 +132,7 @@ public:
 	void SetVisibility(bool visible) { m_bVisible = visible; }
 	bool IsVisible() { return m_bVisible; }
 
-	void Init(CVector, float, float, uint8, uint8, uint8, float, float);
+	void Init(CVector, const CClockLook &look);
 	void Update();
 	void RenderCharacter(int c, const char *clockMessage, const CDigitalClockColor &color);
 	void Render();
