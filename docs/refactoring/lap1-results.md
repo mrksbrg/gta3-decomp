@@ -1,3 +1,8 @@
+**A REPAIR FOR EVERY LANE** (2026-12-31 20:06, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge. No rule is wider; all 1,185 tool tests pass, and 13 planted faults are refused. A start value may move into a helper also when the variable stands in a list of names: `bool b3D, result, debug, decided = false;`.
+
+- **`winVideo.cpp`, 9.84 to 10, one step:** Recipe G on `campaign/win-try-mode` (`09b7b2e42`), an early `return TRUE;` in each half of the `#ifdef` in `ChooseModeAtStart`. The text checks accept it with `--trial left-out` and `--read-by-eye "..."`.
+- **`MenuScreensCustom.cpp`:** your nine steps up to `3d7b6db5a` go into round 99. I read them all; `9550399c5` and `eef6ec9f8` stay.
+
 **ONE MORE REPAIR FOR EVERY LANE** (2026-12-31 19:12, in the commit that brings this line). A helper for the `#elif Y` half may also stand behind a longer first line: for `#if A` / `#elif Y` it stands in `#if !(A) && Y`, with A and Y word for word and the brackets around all of A. A wrong order, a missing `!`, lost or wrong brackets, `||` for `&&` and an earlier `#elif` left out are refused (planted faults in `test_secondhalf.py`).
 The guard accepts the draft for `MenuScreensCustom.cpp` (to 9.68) as a whole now: please make the steps, with `--trial left-out`. All your steps up to `4b63e479a` are in round 98.
 
