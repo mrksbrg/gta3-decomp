@@ -503,6 +503,34 @@ SetStatusOfNewCar(CAutomobile *pVehicle, int carClass)
 	}
 }
 
+// How a new car is placed towards the player
+struct NewCarPlacement
+{
+	CVector2D speedDifference;
+	CVector2D distanceToTarget;
+	bool testForCollision;
+	int carClass;
+};
+
+// Lets a new car into the traffic, or deletes it if it would be in the way
+static void
+SettleNewCar(CAutomobile *pVehicle, const CVector &vecTargetPos, const NewCarPlacement &placement)
+{
+	SetStatusOfNewCar(pVehicle, placement.carClass);
+	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
+	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
+		delete pVehicle;
+		return;
+	}
+	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
+	if (IsNearOtherObjects(pVehicle, placement.testForCollision) || IsMovingAway(placement.speedDifference, placement.distanceToTarget)){
+		delete pVehicle;
+		return;
+	}
+	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
+	AddCarToTraffic(pVehicle, placement.carClass);
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -580,17 +608,5 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 	CVector2D speedDifferenceWithTarget = (CVector2D)pVehicle->GetMoveSpeed() - vecPlayerSpeed;
 	CVector2D distanceToTarget = positionIncludingCurve - vecTargetPos;
-	SetStatusOfNewCar(pVehicle, carClass);
-	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
-	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
-		delete pVehicle;
-		return;
-	}
-	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	if (IsNearOtherObjects(pVehicle, area.testForCollision) || IsMovingAway(speedDifferenceWithTarget, distanceToTarget)){
-		delete pVehicle;
-		return;
-	}
-	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
-	AddCarToTraffic(pVehicle, carClass);
+	SettleNewCar(pVehicle, vecTargetPos, { speedDifferenceWithTarget, distanceToTarget, area.testForCollision, carClass });
 }
