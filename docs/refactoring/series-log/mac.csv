@@ -573,3 +573,27 @@ mac-571,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 02:18,e038098231,
 mac-572,src/skel/glfw/glfw.cpp,smell Bumpy Road Ahead,2026-12-31 02:19,efafa73510,6.14,1,2026-12-31 02:21,9b8b5a4b4e,6.16,kept
 mac-573,src/skel/glfw/glfw.cpp,smell Complex Method,2026-12-31 02:22,784cc36d27,6.16,3,2026-12-31 02:25,58da424702,6.4,kept
 mac-574,src/skel/glfw/glfw.cpp,smell Large Method,2026-12-31 02:37,b1529c033c,6.4,6,2026-12-31 02:47,13f7356168,6.6,kept
+mac-575,src/control/Pickup.cpp,smell Complex Method,2026-12-31 04:37,054cb87a15,9.38,1,2026-12-31 04:37,a69b56c600,9.68,kept
+mac-576,src/core/PadMouseUpdate.cpp,smell Complex Method,2026-12-31 05:07,227e84547f,9.45,3,2026-12-31 05:09,0411eefe2d,9.84,kept
+mac-577,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:09,1ab6ed136e,5.97,9,2026-12-31 05:17,b900eb91b2,6.54,kept
+mac-578,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:19,f7229c07b8,6.54,2,2026-12-31 05:21,c643be1b1f,6.67,kept
+mac-579,src/collision/CollisionModels.cpp,smell Brain Method,2026-12-31 05:22,85c5dfdbbe,6.67,1,2026-12-31 05:23,6ec112d0b9,6.68,kept
+mac-580,src/skel/glfw/glfwCommandLine.cpp,smell Complex Conditional,2026-12-31 05:23,b15844042d,8.81,1,2026-12-31 05:25,b176777859,9.68,kept
+mac-581,src/skel/glfw/glfw.cpp,"smell Deep, Nested Complexity",2026-12-31 05:25,e175de8a3d,7.52,1,2026-12-31 05:26,48d644836d,8.0,kept
+mac-582,src/skel/realpath.cpp,smell Brain Method,2026-12-31 05:41,9e1a4855c3,8.06,5,2026-12-31 05:44,d3947282ac,8.68,kept
+mac-583,src/core/PadReadPS2.cpp,smell Complex Method,2026-12-31 05:47,aff4bda431,9.31,2,2026-12-31 05:48,6f8fb0385f,10.0,kept
+mac-584,src/weapons/BulletSniper.cpp,smell Complex Method,2026-12-31 05:49,d7c5e9c336,9.68,1,2026-12-31 05:50,85481c2c76,10.0,kept
+mac-585,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:50,a71762f6dd,9.53,0,2026-12-31 05:50,09b119d623,9.53,undone
+mac-586,src/core/RadarMapClip.cpp,"smell Deep, Nested Complexity",2026-12-31 05:50,0d90fcde85,8.88,0,2026-12-31 05:50,b1310c4de9,8.88,undone
+mac-587,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:50,1bb326125c,9.68,0,2026-12-31 05:50,dced50d797,9.68,undone
+mac-588,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:51,2c0886fd1e,9.53,0,2026-12-31 05:51,14ee725bd9,9.53,undone
+mac-589,src/core/RadarMapClip.cpp,"smell Deep, Nested Complexity",2026-12-31 05:52,893a538bce,8.88,4,2026-12-31 05:53,1f277664d4,10.0,kept
+mac-590,src/core/ControllerJoyButtons.cpp,smell Complex Method,2026-12-31 05:54,4c6f82b045,9.68,0,2026-12-31 05:54,e3f751f167,9.68,undone
+mac-591,src/core/RadarMapClipLine.cpp,smell Bumpy Road Ahead,2026-12-31 05:55,3bd9f50c8b,9.53,1,2026-12-31 05:55,5656a37732,9.53,undone
+mac-592,src/core/CamCarHeight.cpp,smell Bumpy Road Ahead,2026-12-31 06:01,aa2f0773f9,9.24,2,2026-12-31 06:03,96d789f787,9.68,kept
+mac-593,src/control/Script5Area.cpp,smell Complex Method,2026-12-31 06:04,13fe4ec8f3,9.68,1,2026-12-31 06:04,267e992293,10.0,kept
+mac-594,src/weapons/WeaponFire.cpp,smell Complex Method,2026-12-31 06:06,f43fa3b17d,9.39,5,2026-12-31 06:09,270b8f133a,10.0,kept
+mac-595,src/control/ScriptCoordinates.cpp,smell Complex Method,2026-12-31 06:09,23e4aa3fa2,9.68,1,2026-12-31 06:09,0cfea49aa0,10.0,kept
+mac-596,src/control/Script5AreaChecks.cpp,smell Complex Method,2026-12-31 06:10,c4b8158595,9.68,1,2026-12-31 06:10,8a7e217355,10.0,kept
+mac-597,src/control/CarCtrlPath.cpp,smell Complex Conditional,2026-12-31 06:10,50967b841e,9.68,0,2026-12-31 06:10,502f276492,9.68,undone
+mac-598,src/control/CarCtrlPath.cpp,smell Complex Conditional,2026-12-31 06:11,170d566e07,9.68,1,2026-12-31 06:12,2ac962fe6d,10.0,kept

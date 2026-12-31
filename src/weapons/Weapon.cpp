@@ -295,7 +295,7 @@ CWeapon::BlowUpExplosiveThings(CEntity *thing)
 		{
 			object->bHasBeenDamaged = true;
 
-			CExplosion::AddExplosion(object, FindPlayerPed(), EXPLOSION_BARREL, object->GetPosition()+CVector(0.0f,0.0f,0.5f), 100);
+			CExplosion::AddExplosion({ object, FindPlayerPed() }, EXPLOSION_BARREL, object->GetPosition()+CVector(0.0f,0.0f,0.5f), 100);
 
 			ThrowUpwards(object, mi);
 

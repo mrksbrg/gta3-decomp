@@ -33,9 +33,29 @@ FindVehicleOfPed(CPed *ped)
 	return vehicle;
 }
 
+struct MissionAtCar
+{
+	uint8 mission;
+};
+
+static const MissionAtCar aMissionsAtCar[] = {
+	{ MISSION_RAMCAR_FARAWAY },
+	{ MISSION_RAMCAR_CLOSE },
+	{ MISSION_BLOCKCAR_FARAWAY },
+	{ MISSION_BLOCKCAR_CLOSE },
+	{ MISSION_BLOCKCAR_HANDBRAKESTOP },
+};
+
 static void
 JoinRoadsToCoords(CVehicle *car)
 {
+	for (const MissionAtCar &atCar : aMissionsAtCar) {
+		if (atCar.mission == car->AutoPilot.m_nCarMission) {
+			CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
+			return;
+		}
+	}
+
 	switch (car->AutoPilot.m_nCarMission) {
 	case MISSION_GOTOCOORDS:
 	case MISSION_GOTOCOORDS_STRAIGHT:
@@ -44,13 +64,6 @@ JoinRoadsToCoords(CVehicle *car)
 	case MISSION_GOTOCOORDS_ACCURATE:
 	case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
 		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_vecDestinationCoors, false);
-		break;
-	case MISSION_RAMCAR_FARAWAY:
-	case MISSION_RAMCAR_CLOSE:
-	case MISSION_BLOCKCAR_FARAWAY:
-	case MISSION_BLOCKCAR_CLOSE:
-	case MISSION_BLOCKCAR_HANDBRAKESTOP:
-		CCarCtrl::JoinCarWithRoadSystemGotoCoors(car, car->AutoPilot.m_pTargetCar->GetPosition(), false);
 		break;
 	default:
 		break;

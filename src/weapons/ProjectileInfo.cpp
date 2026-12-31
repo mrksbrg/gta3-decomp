@@ -72,13 +72,13 @@ CProjectileInfo::RemoveNotAdd(CEntity *entity, eWeaponType weaponType, CVector p
 	switch (weaponType)
 	{
 	case WEAPONTYPE_GRENADE:
-		CExplosion::AddExplosion(nil, entity, EXPLOSION_GRENADE, pos, 0);
+		CExplosion::AddExplosion({ nil, entity }, EXPLOSION_GRENADE, pos, 0);
 		break;
 	case WEAPONTYPE_MOLOTOV:
-		CExplosion::AddExplosion(nil, entity, EXPLOSION_MOLOTOV, pos, 0);
+		CExplosion::AddExplosion({ nil, entity }, EXPLOSION_MOLOTOV, pos, 0);
 		break;
 	case WEAPONTYPE_ROCKETLAUNCHER:
-		CExplosion::AddExplosion(nil, entity, EXPLOSION_ROCKET, pos, 0);
+		CExplosion::AddExplosion({ nil, entity }, EXPLOSION_ROCKET, pos, 0);
 		break;
 	default: break;
 	}

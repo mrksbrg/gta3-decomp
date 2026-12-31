@@ -56,12 +56,41 @@ FindMouseDirections(int32 &signX, int32 &signy)
 	}
 }
 
+static bool
+ReadMouseState(DIMOUSESTATE2 &state)
+{
+	return PSGLOBAL(mouse) != nil && SUCCEEDED(_InputGetMouseState(&state));
+}
+
 static void
 SetMouseWheel(CMouseControllerState &state, int32 wheel)
 {
 	if ( wheel > 0 )
 		state.WHEELUP = 1;
 	else if ( wheel < 0 )
+		state.WHEELDN = 1;
+}
+#endif
+
+#if !(defined RW_D3D9 || defined RWLIBS)
+static void
+FindCursorDirections(int32 &signX, int32 &signy)
+{
+	if (!FrontEndMenuManager.m_bMenuActive)
+	{
+		if (MousePointerStateHelper.bInvertVertically)
+			signy = -1;
+		if (MousePointerStateHelper.bInvertHorizontally)
+			signX = -1;
+	}
+}
+
+static void
+StoreMouseWheel(CMouseControllerState &state)
+{
+	if (PSGLOBAL(mouseWheel) > 0)
+		state.WHEELUP = 1;
+	else if (PSGLOBAL(mouseWheel) < 0)
 		state.WHEELDN = 1;
 }
 #endif
@@ -76,7 +105,7 @@ void CPad::UpdateMouse()
 
 		DIMOUSESTATE2 state;
 
-		if ( PSGLOBAL(mouse) != nil && SUCCEEDED(_InputGetMouseState(&state)) )
+		if ( ReadMouseState(state) )
 		{
 			int32 signX = 1;
 			int32 signy = 1;
@@ -110,13 +139,7 @@ void CPad::UpdateMouse()
 		int32 signX = 1;
 		int32 signy = 1;
 
-		if (!FrontEndMenuManager.m_bMenuActive)
-		{
-			if (MousePointerStateHelper.bInvertVertically)
-				signy = -1;
-			if (MousePointerStateHelper.bInvertHorizontally)
-				signX = -1;
-		}
+		FindCursorDirections(signX, signy);
 
 		PCTempMouseControllerState.Clear();
 
@@ -128,10 +151,7 @@ void CPad::UpdateMouse()
 		PCTempMouseControllerState.MXB1 = glfwGetMouseButton(PSGLOBAL(window), GLFW_MOUSE_BUTTON_4);
 		PCTempMouseControllerState.MXB2 = glfwGetMouseButton(PSGLOBAL(window), GLFW_MOUSE_BUTTON_5);
 
-		if (PSGLOBAL(mouseWheel) > 0)
-			PCTempMouseControllerState.WHEELUP = 1;
-		else if (PSGLOBAL(mouseWheel) < 0)
-			PCTempMouseControllerState.WHEELDN = 1;
+		StoreMouseWheel(PCTempMouseControllerState);
 
 		PSGLOBAL(lastMousePos.x) = xpos;
 		PSGLOBAL(lastMousePos.y) = ypos;

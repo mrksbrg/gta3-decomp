@@ -75,10 +75,7 @@ bool CBulletInfo::TestForSniperBullet(const SniperBulletArea &area)
 	float minZ = Min(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
 	float maxZ = Max(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
 	if (minZ < area.z2 || maxZ > area.z1) {
-		if (minZ < area.z1)
-			minP = Min(minP, (area.z1 - minZ) / (maxZ - minZ));
-		if (maxZ > area.z2)
-			maxP = Max(maxP, (maxZ - area.z2) / (maxZ - minZ));
+		NarrowRange(minP, maxP, { area.z1, area.z2, minZ, maxZ });
 	}
 	else
 		return false;

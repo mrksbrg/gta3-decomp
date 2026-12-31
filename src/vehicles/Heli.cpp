@@ -216,7 +216,7 @@ DropBomb(CHeli *heli, float groundZ, CVector &bombPos)
 		waterZ = 0.0f;
 	if(groundZ > waterZ){
 		bombPos.z = groundZ + 2.0f;
-		CExplosion::AddExplosion(nil, heli, EXPLOSION_HELI_BOMB, bombPos, 0);
+		CExplosion::AddExplosion({ nil, heli }, EXPLOSION_HELI_BOMB, bombPos, 0);
 	}else{
 		bombPos.z = waterZ;
 		AddBombSplash(bombPos);

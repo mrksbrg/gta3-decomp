@@ -18,6 +18,13 @@ enum eExplosionType
 	EXPLOSION_HELI_BOMB
 };
 
+// Who explodes, and who caused it
+struct ExplosionParties
+{
+	CEntity *explodingEntity;
+	CEntity *culprit;
+};
+
 // The box in the world in which an explosion is looked for
 struct ExplosionArea
 {
@@ -56,7 +63,7 @@ public:
 	static void ResetExplosionActiveCounter(uint8 id);
 	static uint8 GetExplosionType(uint8 id);
 	static CVector *GetExplosionPosition(uint8 id);
-	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
+	static bool AddExplosion(const ExplosionParties &parties, eExplosionType type, const CVector &pos, uint32 lifetime);
 	static int FindFreeExplosion(void);
 	static void Update();
 	void SpreadAndFade(RwRGBA &color);

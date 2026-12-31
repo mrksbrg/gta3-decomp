@@ -2,6 +2,47 @@
 #include "crossplatform.h"
 
 #ifdef __SWITCH__
+static bool
+IsParentFolder(const char *start, const char *end)
+{
+   return end - start == 2 && start[0] == '.' && start[1] == '.';
+}
+
+static void
+BackUpToPreviousFolder(const char *rpath, char *&dest)
+{
+   if (dest > rpath + 1)
+      while ((--dest)[-1] != '/')
+         ;
+}
+
+static void
+FindNextComponent(const char *&start, const char *&end)
+{
+   /* Skip sequence of multiple path-separators.  */
+   while (*start == '/')
+      ++start;
+
+   /* Find end of path component.  */
+   for (end = start; *end && *end != '/'; ++end)
+      /* Nothing.  */;
+}
+
+static void
+EndPath(const char *rpath, char *dest)
+{
+   if (dest > rpath + 1 && dest[-1] == '/')
+      --dest;
+   *dest = '\0';
+}
+
+static void
+AddSeparatorIfMissing(char *&dest)
+{
+   if (dest[-1] != '/')
+      *dest++ = '/';
+}
+
 char *realpath(const char *name, char *resolved)
 {
    char *rpath, *dest = NULL;
@@ -55,31 +96,22 @@ char *realpath(const char *name, char *resolved)
 
    for (start = end = name; *start; start = end)
    {
-      /* Skip sequence of multiple path-separators.  */
-      while (*start == '/')
-         ++start;
-
-      /* Find end of path component.  */
-      for (end = start; *end && *end != '/'; ++end)
-         /* Nothing.  */;
+      FindNextComponent(start, end);
 
       if (end - start == 0)
          break;
       else if (end - start == 1 && start[0] == '.')
          /* nothing */;
-      else if (end - start == 2 && start[0] == '.' && start[1] == '.')
+      else if (IsParentFolder(start, end))
       {
          /* Back up to previous component, ignore if at root already.  */
-         if (dest > rpath + 1)
-            while ((--dest)[-1] != '/')
-               ;
+         BackUpToPreviousFolder(rpath, dest);
       }
       else
       {
          size_t new_size;
 
-         if (dest[-1] != '/')
-            *dest++ = '/';
+         AddSeparatorIfMissing(dest);
 
          if (dest + (end - start) >= rpath_limit)
          {
@@ -111,9 +143,7 @@ char *realpath(const char *name, char *resolved)
          *dest = '\0';
       }
    }
-   if (dest > rpath + 1 && dest[-1] == '/')
-      --dest;
-   *dest = '\0';
+   EndPath(rpath, dest);
 
    return rpath;
 
