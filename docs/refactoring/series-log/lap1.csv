@@ -362,3 +362,4 @@ lap1-356,src/extras/ini.h,"smell INIWriter::getLazyOutput, INIReader::operator>>
 lap1-357,src/core/FrontendOptionActions.cpp,function CMenuManager::DoActionOfOption,2026-12-31 03:33,24fbd217ea,8.67,2,2026-12-31 03:36,8f9f12969e,9.09,kept
 lap1-358,src/core/FrontendOptionActions.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:36,74f66b0edb,9.09,3,2026-12-31 03:37,081485b22e,9.09,undone
 lap1-359,src/skel/win/winMessages.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:38,4cab1457fe,9.09,4,2026-12-31 03:39,bf13eff449,9.68,kept
+lap1-360,src/peds/PedDamage.cpp,smell Overall Code Complexity: the mean over all functions is high,2026-12-31 03:39,398cbace10,9.09,,,,,open
