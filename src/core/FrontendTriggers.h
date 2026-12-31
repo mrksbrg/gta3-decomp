@@ -1331,22 +1331,28 @@ TriggerSave_BackToMainMenuTwoLines(CMenuMultiChoiceTwoLinesTriggered *widget)
 }
 
 static void
-FlashSelected(void)
+FlashBetween(const CRGBA &color, const CRGBA &otherColor, uint32 &delayTime, bool &bAddVal)
 {
-	static uint32 delayTime = 0;
-	static bool bAddVal = true;
-	
 	if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
 	{
 		delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
 		
 		if ( bAddVal )
-			rgbaATC = TEXT_COLOR;
+			rgbaATC = color;
 		else
-			rgbaATC = SELECTED_TEXT_COLOR;
+			rgbaATC = otherColor;
 		
 		bAddVal = !bAddVal;
 	}
+}
+
+static void
+FlashSelected(void)
+{
+	static uint32 delayTime = 0;
+	static bool bAddVal = true;
+
+	FlashBetween(TEXT_COLOR, SELECTED_TEXT_COLOR, delayTime, bAddVal);
 }
 
 static void
@@ -1354,18 +1360,8 @@ FlashHighlighted(void)
 {
 	static uint32 delayTime = 0;
 	static bool bAddVal = true;
-	
-	if ( delayTime < CTimer::GetTimeInMillisecondsPauseMode() )
-	{
-		delayTime = CTimer::GetTimeInMillisecondsPauseMode() + 200;
-		
-		if ( bAddVal )
-			rgbaATC = TITLE_TEXT_COLOR;
-		else
-			rgbaATC = MENU_SELECTED_COLOR;
-		
-		bAddVal = !bAddVal;
-	}
+
+	FlashBetween(TITLE_TEXT_COLOR, MENU_SELECTED_COLOR, delayTime, bAddVal);
 }
 
 static void
