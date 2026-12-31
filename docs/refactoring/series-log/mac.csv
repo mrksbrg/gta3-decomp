@@ -544,4 +544,4 @@ mac-542,src/weapons/ExplosionUpdate.cpp,smell Complex Method,2026-12-31 00:57,41
 mac-543,src/vehicles/CarPreRender.cpp,smell Complex Method,2026-12-31 00:58,892a0db214,9.04,1,2026-12-31 00:58,9ae39544e1,9.28,kept
 mac-544,src/control/Script4CarPark.cpp,smell Complex Method,2026-12-31 00:58,8b3dd906c0,9.53,0,2026-12-31 00:59,125090bea7,9.53,undone
 mac-545,src/core/PadCar.cpp,smell Code Duplication,2026-12-31 00:59,fd431f11b2,9.38,7,2026-12-31 01:01,4e7a7bd39d,10.0,kept
-mac-546,src/core/PadOnFoot.cpp,smell Code Duplication,2026-12-31 01:02,46d0874084,9.38,,,,,open
+mac-546,src/core/PadOnFoot.cpp,smell Code Duplication,2026-12-31 01:02,46d0874084,9.38,5,2026-12-31 01:03,de154bb27a,10.0,kept
