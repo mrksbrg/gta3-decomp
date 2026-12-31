@@ -379,6 +379,16 @@ public:
 		}
 	}
 
+	void DecodeAdpcmLine(uint8 *&pAdpcmBuf)
+	{
+		for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
+		{
+			m_pAdpcmDecoders[i].Decode(pAdpcmBuf, m_ppPcmBuffers[i], SAMPLES_IN_LINE / 2);
+			pAdpcmBuf += SAMPLES_IN_LINE / 2;
+			m_ppPcmBuffers[i] += SAMPLES_IN_LINE;
+		}
+	}
+
 	uint32 DecodeAdpcm(void* buffer)
 	{
 		// trim the buffer size if we're at the end of our file
@@ -412,12 +422,7 @@ public:
 			// decode the rest of the block
 			for (uint32 s = 1; s < m_nSamplesPerBlock; s += SAMPLES_IN_LINE)
 			{
-				for (uint32 i = 0; i < m_FormatHeader.NumChannels; i++)
-				{
-					m_pAdpcmDecoders[i].Decode(pAdpcmBuf, m_ppPcmBuffers[i], SAMPLES_IN_LINE / 2);
-					pAdpcmBuf += SAMPLES_IN_LINE / 2;
-					m_ppPcmBuffers[i] += SAMPLES_IN_LINE;
-				}
+				DecodeAdpcmLine(pAdpcmBuf);
 				samplesRead += SAMPLES_IN_LINE;
 			}
 		}
