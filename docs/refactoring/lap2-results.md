@@ -1,3 +1,8 @@
+**TWO REPAIRS FOR EVERY LANE** (2026-12-31 23:42, in the commit that brings this line). Take `tools/` from `campaign/win-01` as files, never as a merge.
+
+- Recipe Z: a case that stays in the smaller `switch` may run on into the next one, if that one stays too and stands right behind it, word for word as before. Running on into a case that became a row stays refused. 14 planted faults, all refused.
+- The checks of the row tables stopped with an error of the compiler in a file with a `#define` in front of its headers (`PadCheats.cpp`). They don't any more.
+
 # Results of the checks of lane lap2
 
 **FIVE EXTENSIONS ARE ON, FOR EVERY LANE** (2026-12-31 23:07, in the commit that brings this line). By the owner's decision of 31 December 2026, from now on. Take `tools/` from `campaign/win-01`. All are not proven by the compiled code, so each step plays all games.
