@@ -286,6 +286,26 @@ ReportCrimeOrFlee(CCivilianPed *civilian, bool youShouldRunEventually)
 }
 #endif
 
+static bool
+FightOrFlee(CCivilianPed *civilian, CPed *threatPed)
+{
+	bool dontGoToPhone = false;
+	if (IsPlayerChasedByPolice(threatPed)) {
+		if (IsAttackingSomeone(civilian)) {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+			dontGoToPhone = true;
+#endif
+			civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
+		}
+	} else {
+#ifdef PEDS_REPORT_CRIMES_ON_PHONE
+		dontGoToPhone = true;
+#endif
+		civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
+	}
+	return dontGoToPhone;
+}
+
 static void
 ReactToOtherThreat(CCivilianPed *civilian)
 {
@@ -297,19 +317,11 @@ ReactToOtherThreat(CCivilianPed *civilian)
 		CPed *threatPed = (CPed*)civilian->m_threatEntity;
 		if (DaresToFight(civilian, threatPed)) {
 			if (HasEnoughWeapon(civilian, threatPed)) {
-				if (IsPlayerChasedByPolice(threatPed)) {
-					if (IsAttackingSomeone(civilian)) {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-						dontGoToPhone = true;
+				dontGoToPhone = FightOrFlee(civilian, threatPed);
+#else
+				FightOrFlee(civilian, threatPed);
 #endif
-						civilian->SetFindPathAndFlee(civilian->m_threatEntity, 10000);
-					}
-				} else {
-#ifdef PEDS_REPORT_CRIMES_ON_PHONE
-					dontGoToPhone = true;
-#endif
-					civilian->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, civilian->m_threatEntity);
-				}
 			}
 		} else {
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
