@@ -495,6 +495,16 @@ SetTimeToWalk(CPed *ped, const CVector &localPosToHead, float distLimitForTimer,
 	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 280.0f * dist * checkIntervalInTime;
 }
 
+static void
+RememberObject(CPed *ped, CEntity *obj)
+{
+	ped->m_collidingEntityWhileFleeing = obj;
+	ped->m_collidingEntityWhileFleeing->RegisterReference((CEntity**) &ped->m_collidingEntityWhileFleeing);
+
+	// TODO: This random may need to be changed.
+	ped->m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 512 + CGeneral::GetRandomNumber();
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -697,11 +707,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		}
 #endif
 	}
-	m_collidingEntityWhileFleeing = obj;
-	m_collidingEntityWhileFleeing->RegisterReference((CEntity**) &m_collidingEntityWhileFleeing);
-
-	// TODO: This random may need to be changed.
-	m_collidingThingTimer = CTimer::GetTimeInMilliseconds() + 512 + CGeneral::GetRandomNumber();
+	RememberObject(this, obj);
 
 	CVector localPosToHead;
 
