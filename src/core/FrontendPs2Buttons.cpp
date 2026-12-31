@@ -208,29 +208,35 @@ SelectControl(CMenuManager *menu)
 }
 
 static void
+LeaveSelectedOption(CMenuManager *menu)
+{
+	switch ( menu->m_currentPage )
+	{
+		case PAGE_AUDIO:
+		{
+			if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_3 )
+				menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+			break;
+		}
+
+		case PAGE_LOAD:
+		case PAGE_LANGUAGE:
+			break;
+
+		default:
+			menu->m_pageState = PAGESTATE_HIGHLIGHTED;
+			break;
+	}
+}
+
+static void
 SelectOption(CMenuManager *menu)
 {
 	if ( pActiveMenuPage )
 	{
 		pActiveMenuPage->SelectCurrentOptionUnderCursor();
 
-		switch ( menu->m_currentPage )
-		{
-			case PAGE_AUDIO:
-			{
-				if ( pActiveMenuPage->m_pCurrentControl != &MenuAudio_3 )
-					menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-				break;
-			}
-
-			case PAGE_LOAD:
-			case PAGE_LANGUAGE:
-				break;
-
-			default:
-				menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-				break;
-		}
+		LeaveSelectedOption(menu);
 	}
 }
 
