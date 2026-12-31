@@ -178,6 +178,16 @@ FearAttackerInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &
 }
 
 static void
+FearPedInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
+{
+	float nearPedDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
+	if (IsNextToFear(threat, nearPedDistSqr, search.weSawOurEnemy)) {
+		threat.dist = Sqrt(nearPedDistSqr);
+		threat.ped = other.ped->m_nearPeds[other.i];
+	}
+}
+
+static void
 WatchPedInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &threat, EnemySearch &search)
 {
 	if (other.ped->m_nearPeds[other.i]->m_nPedState == PED_ATTACK) {
@@ -185,11 +195,7 @@ WatchPedInSight(const NearPed &other, const CVector &ourPos, ClosestThreat &thre
 			FearAttackerInSight(other, ourPos, threat, search);
 		}
 	} else {
-		float nearPedDistSqr = (other.ped->m_nearPeds[other.i]->GetPosition() - ourPos).MagnitudeSqr2D();
-		if (IsNextToFear(threat, nearPedDistSqr, search.weSawOurEnemy)) {
-			threat.dist = Sqrt(nearPedDistSqr);
-			threat.ped = other.ped->m_nearPeds[other.i];
-		}
+		FearPedInSight(other, ourPos, threat, search);
 	}
 }
 
