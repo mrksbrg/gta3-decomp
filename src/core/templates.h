@@ -90,29 +90,24 @@ public:
 		}
 	}
 	int32 GetSize(void) const { return m_size; }
-	bool GoToNextSlot(bool &wrapped){
-#ifdef FIX_BUGS
-		if (++m_allocPtr >= m_size) {
-			m_allocPtr = 0;
-			if (wrapped)
-				return false;
-			wrapped = true;
-		}
-#else
-		if(++m_allocPtr == m_size){
-			if(wrapped)
-				return false;
-			wrapped = true;
-			m_allocPtr = 0;
-		}
-#endif
-		return true;
-	}
 	T *New(void){
 		bool wrapped = false;
 		do
-			if(!GoToNextSlot(wrapped))
-				return nil;
+#ifdef FIX_BUGS
+			if (++m_allocPtr >= m_size) {
+				m_allocPtr = 0;
+				if (wrapped)
+					return nil;
+				wrapped = true;
+			}
+#else
+			if(++m_allocPtr == m_size){
+				if(wrapped)
+					return nil;
+				wrapped = true;
+				m_allocPtr = 0;
+			}
+#endif
 		while(!GetIsFree(m_allocPtr));
 		SetIsFree(m_allocPtr, false);
 		SetId(m_allocPtr, GetId(m_allocPtr)+1);
