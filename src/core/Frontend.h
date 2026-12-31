@@ -1,5 +1,7 @@
 #ifndef __GTA_FRONTEND_H__
 #define __GTA_FRONTEND_H__
+struct TextsOfRow;
+
 struct ShapeOfRows;
 
 #ifdef PS2_MENU
@@ -800,6 +802,7 @@ public:
 	void DrawPictureOfPage();
 	void StartTextsOfMenu();
 	void DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitAboveNextItemY, float nextYToUse);
+	void PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts);
 	void Draw();
 	void PrintVersionOfMenu(void);
 	void DrawScrollbar();

@@ -893,6 +893,45 @@ CMenuManager::DrawSliderOfRow(const int &i, const ShapeOfRows &shape, float bitA
 	}
 }
 
+// The texts of a row and where they stand
+struct TextsOfRow
+{
+	wchar *leftText;
+	wchar *rightText;
+	float nextItemY;
+	int columnWidth;
+	bool itemsAreSelectable;
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	bool isOptionDisabled;
+#endif
+};
+
+void
+CMenuManager::PrintTextsOfRow(int i, int textLayer, const TextsOfRow &texts)
+{
+	if (!CFont::Details.centre)
+		CFont::SetRightJustifyOff();
+
+	float itemY = MENU_Y(textLayer + texts.nextItemY);
+	float itemX = MENU_X_LEFT_ALIGNED(textLayer + texts.columnWidth);
+	CFont::PrintString(itemX, itemY, texts.leftText);
+	if (texts.rightText) {
+		if (!CFont::Details.centre)
+			CFont::SetRightJustifyOn();
+		
+		if(textLayer == 1)
+			if (IsLockedResolution(this, i)
+#ifdef CUSTOM_FRONTEND_OPTIONS
+				|| texts.isOptionDisabled
+#endif
+				)
+				CFont::SetColor(CRGBA(DARKMENUOPTION_COLOR.r, DARKMENUOPTION_COLOR.g, DARKMENUOPTION_COLOR.b, FadeIn(255)));
+
+		CFont::PrintString(MENU_X_RIGHT_ALIGNED(texts.columnWidth - textLayer), itemY, texts.rightText);
+	}
+	SetColorOfOption(this, i, texts.itemsAreSelectable);
+}
+
 void
 CMenuManager::Draw()
 {
@@ -1171,27 +1210,11 @@ CMenuManager::Draw()
 
 			// Button and it's shadow
 			for(int textLayer = 0; textLayer < 2; textLayer++) {
-				if (!CFont::Details.centre)
-					CFont::SetRightJustifyOff();
-
-				float itemY = MENU_Y(textLayer + nextItemY);
-				float itemX = MENU_X_LEFT_ALIGNED(textLayer + columnWidth);
-				CFont::PrintString(itemX, itemY, leftText);
-				if (rightText) {
-					if (!CFont::Details.centre)
-						CFont::SetRightJustifyOn();
-					
-					if(textLayer == 1)
-						if (IsLockedResolution(this, i)
+				PrintTextsOfRow(i, textLayer, { leftText, rightText, nextItemY, columnWidth, itemsAreSelectable
 #ifdef CUSTOM_FRONTEND_OPTIONS
-							|| isOptionDisabled
+					, isOptionDisabled
 #endif
-							)
-							CFont::SetColor(CRGBA(DARKMENUOPTION_COLOR.r, DARKMENUOPTION_COLOR.g, DARKMENUOPTION_COLOR.b, FadeIn(255)));
-
-					CFont::PrintString(MENU_X_RIGHT_ALIGNED(columnWidth - textLayer), itemY, rightText);
-				}
-				SetColorOfOption(this, i, itemsAreSelectable);
+				});
 			}
 
 			UpdateHelperTexts(this);
