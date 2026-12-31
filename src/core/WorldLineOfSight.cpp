@@ -37,6 +37,19 @@ ScanColumn(int x, int y1, int y2, const CVector &point1, const CVector &point2, 
 		for(y = y1; y >= y2; y--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 }
 
+static void
+ScanRow(int x1, int x2, int y, const CVector &point1, const CVector &point2, CColPoint &point, float &dist,
+        CEntity *&entity, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies,
+        bool ignoreSeeThrough, bool ignoreSomeObjects)
+{
+	int x;
+
+	if(x1 < x2)
+		for(x = x1; x <= x2; x++) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+	else
+		for(x = x1; x >= x2; x--) CWorld::ProcessLineOfSightSector(*CWorld::GetSector(x, y), CColLine(point1, point2), point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
+}
+
 bool
 CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoint &point, CEntity *&entity,
                            bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects,
@@ -70,10 +83,7 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 		return dist < 1.0f;
 	} else if(ystart == yend) {
 		// Only step in x
-		if(xstart < xend)
-			for(x = xstart; x <= xend; x++) ProcessLineOfSightSector(*GetSector(x, ystart), LOSARGS);
-		else
-			for(x = xstart; x >= xend; x--) ProcessLineOfSightSector(*GetSector(x, ystart), LOSARGS);
+		ScanRow(xstart, xend, ystart, point1, point2, point, dist, entity, checkBuildings, checkVehicles, checkPeds, checkObjects, checkDummies, ignoreSeeThrough, ignoreSomeObjects);
 		return dist < 1.0f;
 	} else {
 		if(point1.x < point2.x) {
