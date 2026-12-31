@@ -2339,6 +2339,22 @@ class Members(unittest.TestCase):
             found = self.look(**kw)
             self.assertIn(why, found if isinstance(found, str) else "accepted %s" % found, kw)
 
+    def test_a_value_of_a_private_enum(self):
+        """cParticleSystemMgr::LoadParticleLine: only the `case` labels are private."""
+        def ask(enum, use, access="", head=self.HEAD):
+            was = head.replace("class CMenu : public CBase\n{\n", "class CMenu : public CBase\n{\n" + access + enum)
+            swap = lambda t: t.replace("MENU_X(3.0f)", use)  # noqa: E731
+            return self.look(was=was, old=swap(self.OLD), new=swap(self.NEW))
+        plain = "\tenum\n\t{\n\t\tROW_FIRST = 0,\n#ifdef WIDE\n\t\tROW_WIDE,\n#endif\n\t\tROW_MAX\n\t};\n\n"
+        for enum, use in ((plain, "ROW_FIRST"), (plain, "ROW_WIDE"), (plain, "ROW_MAX"), ("\tenum { ROW_FIRST = 0, ROW_MAX };\n", "ROW_MAX"),
+                          (plain.replace("enum", "enum eRow"), "(eRow)3"), (plain.replace("enum", "enum class eRow"), "eRow::ROW_MAX")):
+            self.assertIsInstance(ask(enum, use), list, (enum, use))
+            self.assertIn("make it a static function", ask(enum, use, "public:\n"), use)
+            self.assertIn("make it a static function", ask(enum, "ROW_OTHER"))
+        self.assertIn("make it a static function", ask(plain.replace("ROW_FIRST = 0", "ROW_FIRST = START"), "START"), "what the value is made of is no member")
+        outside = "enum\n{\n\tROW_FIRST\n};\n\n" + self.HEAD
+        self.assertIn("make it a static function", ask("", "ROW_FIRST", head=outside))
+
     def test_a_helper_whose_code_stood_under_an_if(self):
         """Declaration, definition and every call under exactly the same #if."""
         old = self.OLD.replace(self.BODY, "#ifdef PADS\n" + self.BODY + "#endif\n")
