@@ -904,6 +904,48 @@ IsEditingText(void)
 	return pEditString || pControlEdit;
 }
 
+#ifdef PS2_LIKE_MENU
+bool
+CMenuManager::ProcessBottomBar(bool &optionSelected, bool &goUp, bool &goDown)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown() && hoveredBottomBarOption != -1) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		bottomBarActive = false;
+		curBottomBarOption = hoveredBottomBarOption;
+		ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, false);
+		PlayRadioOnSoundPage(this);
+		return true;
+	} else if (bottomBarActive) {
+		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			bottomBarActive = false;
+
+			PlayRadioOnSoundPage(this);
+
+			return true;
+		} else if (IsPreviousTabPressed()) {
+
+			m_bShowMouse = false;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			curBottomBarOption = ((curBottomBarOption + bbTabCount) - 1) % bbTabCount;
+			ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, true);
+			return true;
+		} else if (IsNextTabPressed()) {
+
+			m_bShowMouse = false;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+			curBottomBarOption = ((curBottomBarOption + bbTabCount) + 1) % bbTabCount;
+			ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, true);
+			return true;
+		}
+		optionSelected = false;
+		goDown = false;
+		goUp = false;
+	}
+	return false;
+}
+#endif
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -941,40 +983,8 @@ CMenuManager::ProcessButtonPresses(void)
 	}
 
 #ifdef PS2_LIKE_MENU
-	if (CPad::GetPad(0)->GetLeftMouseJustDown() && hoveredBottomBarOption != -1) {
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-		bottomBarActive = false;
-		curBottomBarOption = hoveredBottomBarOption;
-		ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, false);
-		PlayRadioOnSoundPage(this);
+	if (ProcessBottomBar(optionSelected, goUp, goDown))
 		return;
-	} else if (bottomBarActive) {
-		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			bottomBarActive = false;
-
-			PlayRadioOnSoundPage(this);
-
-			return;
-		} else if (IsPreviousTabPressed()) {
-
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			curBottomBarOption = ((curBottomBarOption + bbTabCount) - 1) % bbTabCount;
-			ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, true);
-			return;
-		} else if (IsNextTabPressed()) {
-
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			curBottomBarOption = ((curBottomBarOption + bbTabCount) + 1) % bbTabCount;
-			ChangeScreen(bbNames[curBottomBarOption].screenId, 0, true, true);
-			return;
-		}
-		optionSelected = false;
-		goDown = false;
-		goUp = false;
-	}
 #endif
 
 	int prevOption = m_nCurrOption;
