@@ -189,7 +189,7 @@ def main():
         return 0
     text = guard.git("log", "-1", "--format=%B", a.commit) or ""
     files = guard.git("diff", "--name-only", "--no-renames", a.commit + "^", a.commit, "--", "src").split()
-    soft, hard, read = refused(files, a.commit + "^", a.commit, (re.search(r"(?m)^Recipe: (\w)", text) or ["", "E"])[1])
+    soft, hard, read = refused(files, a.commit + "^", a.commit, (re.search(r"(?m)^Recipe: (\w+)", text) or ["", "E"])[1])
     print("\n".join(soft + hard + ["READ IT YOURSELF: " + r for r in read]) or "nothing against it")
     return 1 if soft + hard else 0
 

@@ -12,7 +12,7 @@ asks for whole functions, by the coverage map; this asks line by line, and the m
 
 `docs/refactoring/played-ifs.csv` says what each condition is in the played build. A row with a file holds only there, where
 the file or a header that only it reads decides otherwise. A split-off file has the rows of its original. A
-condition that is not in the table counts as left out.
+condition that is not in the table counts as left out, and so does its #else.
 
 `docs/refactoring/left-out-waits.csv` names steps that were accepted before there was this rule. The owner has decided on
 2026-12-27 that they stay, and the file says how each was compared.
@@ -108,7 +108,7 @@ def lines(rel, text, known=None, every=False):
             c = plainly(word, rest)
             guards = word == "ifndef" and not stack and rel.endswith(".h") and re.match(r"\s*#\s*define\s+%s\b" % re.escape(c.split()[-1]), next((r for r in rows[i + 1:] if r.strip()), ""))
             now = True if guards else truth(c, rel, known, own)
-            stack.append([bool(now), bool(now), "#%s%s" % (word, " " + " ".join(rest.split()) + ("" if now is not None else " (not in the table)"))])
+            stack.append([bool(now), bool(now) or now is None, "#%s%s" % (word, " " + " ".join(rest.split()) + ("" if now is not None else " (not in the table)"))])
         elif word == "endif":
             if stack:
                 stack.pop()

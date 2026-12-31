@@ -37,6 +37,7 @@ import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 ON = False  # the owner decides
+RECIPE = "Z"
 CONSTANT = re.compile(r"[A-Z][A-Z0-9_]*$|\d+$")
 TARGET = re.compile(r"\w+(?: (?:\.|->) \w+)*$")
 LOOKUP = "static const {row} * {find} ( {kind} {name} ) {{ for ( const {row} & row : {table} ) if ( row . {key} == {name} ) return & row ; return nil ; }}"

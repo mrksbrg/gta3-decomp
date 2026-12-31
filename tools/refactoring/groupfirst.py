@@ -25,6 +25,8 @@ import trial  # noqa: E402
 from commandtable import Refused, closing, split  # noqa: E402
 
 ON = False  # the owner decides
+RECIPE = "AA"
+FILES = {"src/control/CarCtrlChooseModel.cpp", "src/core/ControllerTextKeyboard.cpp", "src/skel/events.cpp"}  # only here does the switch go away
 LEAVE = {"return", "break", "continue", "goto", "throw"}
 DEFAULT = ("default",)
 PLACE = re.compile(r"\w+(?: (?:\.|->) \w+)*$")
@@ -245,6 +247,8 @@ def check(both):
                 continue
             if not a or not b or not f.endswith(".cpp"):
                 raise Refused("only a .cpp file that was there may change")
+            if f not in FILES:
+                raise Refused("this recipe is for %s only" % ", ".join(sorted(FILES)))
             name, count, every = check_texts(a.replace("\r\n", "\n"), b.replace("\r\n", "\n"))
             out.append((f, "", "%s: %d labels asked for first, every label runs the same statements, with each of %d ways to choose the #if lines" % (name, count, every)))
         except (Refused, ValueError, IndexError, KeyError, AttributeError) as e:

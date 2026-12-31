@@ -37,6 +37,7 @@ import randoms  # noqa: E402
 
 TAG = re.compile(r"__t(\d+)\b")
 NAMES = ("GetRandomNumber", "GetRandomTrueFalse", "GetRandomNumberInRange", "myrand")  # those that get further names
+OTHER = "the code is another with a name for each call"
 LONG = 2000  # instructions between the first and the last call of one expression
 
 
@@ -81,8 +82,8 @@ def statements(text):
         at = end
 
 
-def tagged(text, root, rel):
-    """-> (the preprocessed text with a name for each call, [Expression])"""
+def tagged(text, root, rel, apart=False):
+    """-> (the preprocessed text with a name for each call, [Expression]). `apart`: see more_names()."""
     lines, numbers = own_lines(text, root, rel)
     own = "\n".join(lines)
     fs = cppscan.functions(own)
@@ -122,12 +123,13 @@ def tagged(text, root, rel):
             rows[n] = rows[n][:at] + "__t%d" % k + rows[n][at:]
     text = "\n".join(rows)
     if count:
-        text = more_names(text, count)
+        text = more_names(text, count, apart)
     return text, found
 
 
-def more_names(text, count):
-    """Further names, with the same bodies, for the functions that draw random numbers."""
+def more_names(text, count, apart=False):
+    """Further names, with the same bodies, for the functions that draw random numbers. The compiler calls GetRandomNumberInRange()
+    at some places and puts its body in at others, and a copy with one caller only is always put in. `apart`: the copies stay calls."""
     rename = lambda t, k: re.sub(r"\b(GetRandom\w*|myrand)\b", r"\1__t%d" % k, t)  # noqa: E731
     first = re.findall(r"(?m)^[ \t]*(?:extern[ \t]+)?int[ \t]+myrand[ \t]*\([^()]*\);[ \t]*$", text)
     block = re.search(r"(?m)^[ \t]*static uint16 GetRandomNumber\(void\)(?:[^{}]*\{[^{}]*\})+(?=\s*\};)", text)
@@ -135,7 +137,8 @@ def more_names(text, count):
         raise Unmatched("the functions that draw random numbers are not found")
     every = range(1, count + 1)
     if block:
-        text = text[:block.end()] + "\n" + "\n".join(rename(block.group(0), k) for k in every) + text[block.end():]
+        alone = re.sub(r"\bstatic(?=[^\n(]*\bGetRandomNumberInRange\b)", "__declspec(noinline) static", block.group(0)) if apart else block.group(0)
+        text = text[:block.end()] + "\n" + "\n".join(rename(alone, k) for k in every) + text[block.end():]
     at = text.index(first[0]) + len(first[0])
     return text[:at] + "\n" + "\n".join(rename(first[0], k) for k in every) + text[at:]
 
@@ -200,9 +203,22 @@ def off(source, own, found):
 
 def look(cc, root, rel, strict=True):
     """([Expression] of a file, with the order of its calls at each place in the optimised code, off()). If the names
-    change the code: Unmatched, or without `strict` no order for the expressions that stand in such a function."""
+    change the code, also those that stay calls (more_names): Unmatched, or without `strict` no order for the expressions
+    that stand in such a function."""
+    try:
+        return with_names(cc, root, rel)
+    except Unmatched as x:
+        if str(x) != OTHER:
+            raise
+    try:
+        return with_names(cc, root, rel, apart=True)
+    except Unmatched:
+        return with_names(cc, root, rel, strict)
+
+
+def with_names(cc, root, rel, strict=True, apart=False):
     text = identical.preprocess(cc, root, rel, played=True).decode("latin-1").replace("\r", "")
-    new, found = tagged(text, root, rel)
+    new, found = tagged(text, root, rel, apart)
     lines, numbers = own_lines(text, root, rel)
     with open(os.path.join(root, rel), encoding="latin-1") as f:
         silent = off(f.read(), {n for n, l in zip(numbers, lines) if l.strip()}, found)
@@ -213,7 +229,7 @@ def look(cc, root, rel, strict=True):
     without = lambda code: {(TAG.sub("", k), tuple(TAG.sub("", l) for l in v)) for k, v in code.items()}  # noqa: E731
     same = without(named) & {(k, tuple(v)) for k, v in plain.items()}
     if strict and not len(same) == len(plain) == len(without(named)):
-        raise Unmatched("the code is another with a name for each call")
+        raise Unmatched(OTHER)
     places(named, found)
     for e in found:
         if not set(e.places) <= {k for k, _ in same}:

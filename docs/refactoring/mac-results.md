@@ -1,3 +1,20 @@
+**FOR YOU, WITH THE TOOLS OF THIS PUSH** (2026-12-31 12:47): `ExplosionAdd.cpp` 9.52 to 10 (`ExplodeByType` with type, lifetime and the two colours by value, then Recipe X) and `WorldLineOfSightClearSectors.cpp` 9.24 to 9.53 (`checks` handed on as a whole) pass the text checks here, and `WorldFindColliding.cpp` 9.68 to 10 has its form in the test driver. All 20 steps up to 740f2a76a are joined for round 90.
+
+**RANDOM NUMBERS IN `CarPreRender.cpp` AND `CarRender.cpp`** (2026-12-31 12:47), read from the machine code of the played game.
+
+- `CarPreRender.cpp`, `CAutomobile::PreRender`, the statement with `PARTICLE_RAIN_SPLASHUP`: the game draws the **second** `GetRandomNumberInRange(-0.4f, 0.4f)` first (it is `y`), then the first one (`x`), then `GetRandomNumber() & 1`. Recipe K fits: `float y = ...; float x = ...; int32 random = CGeneral::GetRandomNumber();` in this order right in front of the statement, then the antenna as its own step. But `step.py` asks for a Windows computer for Recipe K, so it still refuses that step on yours. I'm looking at letting it read the order from a list that a Windows computer makes. Keep the draft until a line here says that it is in.
+- `CarRender.cpp`, `AddWheelDirtAndWater`: Recipe K does not fit, since the statement has an `#if` inside. Drop that draft.
+
+**REPAIRS OF THE CHECKS, FOR EVERY LANE** (2026-12-31 12:47, in the commit that brings this line). Take `tools/` from `campaign/win-01`. No new rule.
+
+- **Recipe E:** an `#if` may be cut in two between caller and helper, as Recipes V and R may already, if the old text has the same condition and `logic.py` finds both texts the same in every branch.
+- **Recipe A:** a macro that only stands for a list of arguments, as `LOSARGS`, is written out. A struct that a function got as `const S &` may be handed on as a whole, where the old text gave its fields one by one. A default value may go if every call wrote that value anyway.
+- **Recipes V and R:** the struct may have an `RwRGBA` field.
+- **`logic.py`:** `case 3: break;` in a switch without a default equals no case.
+- **Stricter:** the `#else` of a condition that is not in `played-ifs.csv` counts as left out, as its `#if` does. No file in `src/` has one now.
+- **Left-out code is compiled already:** `step.py` turns each switch in the changed file over and compiles it on Windows (its line `switches`). A draft that has not been through `step.py` has not been compiled that way. What no Windows build reaches: `GTA_PS2` and `PS2`, `glfw.cpp`, and code under `#if 0`.
+- **Tested:** all 1,105 tool tests; 62 planted faults, all refused.
+
 **`glfw.cpp` WITH PS2_MENU ON: REPAIRED, NOTHING FOR YOU TO DO** (2026-12-31 12:35). Your compile was right: `84b0650ab` left `RestartAfterGame` outside the `#ifdef PS2_MENU` that its three statements came from. `107f35fa9` on `campaign/win-89` puts it under `#ifndef PS2_MENU`. Don't make that repair yourself: merge `origin/campaign/win-89` at your next merge, which also brings the newest `master`. If you can, compile `glfw.cpp` once more with PS2_MENU on after that and write the result in `mac-blockers.md`.
 
 **A DRAFT FOR `CarPreRender.cpp`, YOUR FILE** (2026-12-31 12:35), 9.28 to 9.52: Recipe E, function `CAutomobile::PreRender`. Its first `if(GetModelIndex() == MI_RCBANDIT)` with the two lines inside moves into `static void ShowAntennaOfToyCar(CAutomobile *car)` directly above it, with `car->` in front of `GetModelIndex`, `GetMatrix` and `GetUp` and `(uintptr)car` for `(uintptr)this`; the call is `ShowAntennaOfToyCar(this);`. `logic.py` finds both the same, and known runs execute all its lines. Lane win had this one on its list and gives it to you. Only `ShowSiren` (cc 13, 86 lines) is left there then.
