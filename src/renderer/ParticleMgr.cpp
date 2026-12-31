@@ -221,6 +221,32 @@ cParticleSystemMgr::FillParticleFade(int32 param, char *value, tParticleSystemDa
 }
 
 void
+cParticleSystemMgr::FillParticleFadeColour(int32 param, char *value, tParticleSystemData *entry)
+{
+	switch (param) {
+
+		case CFG_PARAM_FADE_DESTINATION_COLOR_R:
+			entry->m_FadeDestinationColor.red = atoi(value);
+			break;
+
+		case CFG_PARAM_FADE_DESTINATION_COLOR_G:
+			entry->m_FadeDestinationColor.green = atoi(value);
+			break;
+
+		case CFG_PARAM_FADE_DESTINATION_COLOR_B:
+			entry->m_FadeDestinationColor.blue = atoi(value);
+			break;
+
+		case CFG_PARAM_COLOR_FADE_TIME:
+			entry->m_ColorFadeTime = atoi(value);
+			break;
+		default:
+			FillParticleFade(param, value, entry);
+			break;
+	}
+}
+
+void
 cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *&entry, int32 &type)
 {
 	switch ( param )
@@ -249,22 +275,6 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->m_InitialColorVariation = Min(atoi(value), 100);
 			break;
 
-		case CFG_PARAM_FADE_DESTINATION_COLOR_R:
-			entry->m_FadeDestinationColor.red = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_DESTINATION_COLOR_G:
-			entry->m_FadeDestinationColor.green = atoi(value);
-			break;
-
-		case CFG_PARAM_FADE_DESTINATION_COLOR_B:
-			entry->m_FadeDestinationColor.blue = atoi(value);
-			break;
-
-		case CFG_PARAM_COLOR_FADE_TIME:
-			entry->m_ColorFadeTime = atoi(value);
-			break;
-
 		case CFG_PARAM_LIFE_SPAN:
 			entry->m_nLifeSpan = atoi(value);
 			break;
@@ -277,7 +287,7 @@ cParticleSystemMgr::FillParticle(int32 param, char *value, tParticleSystemData *
 			entry->Flags = atoi(value);
 			break;
 		default:
-			FillParticleFade(param, value, entry);
+			FillParticleFadeColour(param, value, entry);
 			break;
 	}
 }
