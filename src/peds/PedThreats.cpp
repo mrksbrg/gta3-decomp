@@ -56,6 +56,12 @@ CPed::OurPedCanSeeThisOne(CEntity *target)
 	return !CWorld::ProcessLineOfSight(headPos, target->GetPosition(), colpoint, ent, true, false, false, false, false, false);
 }
 
+struct ThreatPlaces
+{
+	CVector ourPos;
+	CVector2D explosionPos;
+};
+
 struct ClosestThreat
 {
 	float dist;
@@ -213,11 +219,11 @@ SeesLivingDriver(CPed *ped, CPed *driver, CVehicle *nearVeh)
 }
 
 static void
-LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVector2D &explosionPos, ClosestThreat &threat)
+LookForDriverToFear(CPed *ped, int fearFlags, const ThreatPlaces &places, ClosestThreat &threat)
 {
 	int16 lastVehicle;
 	CEntity* vehicles[8];
-	CWorld::FindObjectsInRange(ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	CWorld::FindObjectsInRange(places.ourPos, 20.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
 	CVehicle* foundVeh = nil;
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle* nearVeh = (CVehicle*)vehicles[i];
@@ -234,9 +240,9 @@ LookForDriverToFear(CPed *ped, int fearFlags, const CVector &ourPos, const CVect
 		if (SeesLivingDriver(ped, driver, nearVeh)) {
 			// FIX: Taken from VC
 #ifdef FIX_BUGS
-			float driverDistSqr = (driver->GetPosition() - ourPos).MagnitudeSqr2D();
+			float driverDistSqr = (driver->GetPosition() - places.ourPos).MagnitudeSqr2D();
 #else
-			float driverDistSqr = (CVector2D(ourPos) - explosionPos).MagnitudeSqr();
+			float driverDistSqr = (CVector2D(places.ourPos) - places.explosionPos).MagnitudeSqr();
 #endif
 			FearIfCloser(threat, nearVeh->pDriver, driverDistSqr);
 		}
@@ -252,7 +258,7 @@ FindClosestThreat(CPed *ped, int fearFlags, const CVector &ourPos, const CVector
 #else
 	LookForEnemy(ped, fearFlags, ourPos, threat);
 #endif
-	LookForDriverToFear(ped, fearFlags, ourPos, explosionPos, threat);
+	LookForDriverToFear(ped, fearFlags, { ourPos, explosionPos }, threat);
 	ped->m_threatEntity = threat.ped;
 	if (ped->m_threatEntity)
 		ped->m_threatEntity->RegisterReference((CEntity **) &ped->m_threatEntity);
