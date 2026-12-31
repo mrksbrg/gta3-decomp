@@ -414,6 +414,19 @@ IsTxdInCdImage(int32 slot)
 	return CTxdStore::GetSlot(slot) != nil && CStreaming::IsObjectInCdImage(slot + STREAM_OFFSET_TXD);
 }
 
+static void
+GiveUpTxdImage(int32 i, RwStream *img, uint8 *buf, CDirectory *pDir)
+{
+	DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
+	RwStreamClose(img, nil);
+	delete []buf;
+	delete pDir;
+	CStreaming::RemoveTxd(i);
+#ifdef RW_GL3
+	rw::gl3::needToReadBackTextures = false;
+#endif
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -471,14 +484,7 @@ CreateTxdImageForVideoCard()
 			int32 pos = STREAMTELL(img);
 
 			if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil) {
-				DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
-				RwStreamClose(img, nil);
-				delete []buf;
-				delete pDir;
-				CStreaming::RemoveTxd(i);
-#ifdef RW_GL3
-				rw::gl3::needToReadBackTextures = false;
-#endif
+				GiveUpTxdImage(i, img, buf, pDir);
 				return false;
 			}
 
