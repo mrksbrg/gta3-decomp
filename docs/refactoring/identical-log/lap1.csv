@@ -2759,3 +2759,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,E,DrawRow,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,E,FindRowUnderMouse,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,X,DrawRow,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: DrawRow differs; FindStateOfDebugSwitch is new
+2026-12-31,,D,CPed::LookForInterestingNodes,src/peds/PedInterests.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInterests.cpp: FindAttractorOfEntity is new; CPed::LookForInterestingNodes differs; CPed::LookForInterestingNodes is gone; CVector::CVector is gone
