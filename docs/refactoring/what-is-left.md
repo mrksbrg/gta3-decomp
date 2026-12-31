@@ -244,6 +244,17 @@ written, to see whether a tool can tell right from wrong; it compares texts, and
 
 - **Recipe A with a cast in the braces, when it casts to exactly the parameter's old type.** Braces don't take a value of another number type without a cast, while a plain argument is converted silently. The step would write that conversion out, as `(uint32)red`, and the value stays the same. The check would have to show that the cast names the old type of that very parameter, and that the field of the struct has it too; every other cast stays refused. Met by lane lap2 on 2026-12-30 in two functions: `CPager::AddMessageWithNumber` (int32 to uint16; the only finding in `Pager.cpp`, so 9.68 to 10) and `CMBlur::MotionBlurRender` (int to uint32; one of three functions with too many arguments in `MBlur.cpp`, 9.68, so it takes the other two as well to reach 10). Two more cases: the calls of `CShadows::StoreShadowToBeRendered` and of `CShadows::StoreStaticShadow`, which stay as they are until this is decided. No other function has been looked for.
 
+**Ideas of the lanes that a rule or a check stops** (collected 2026-12-31 from `mac-blockers.md`; lanes lap1 and lap2 have written none down):
+
+| Idea | Gain | What stops it | Who decides |
+|---|---|---|---|
+| `glfw.cpp`: the video mode, and the command line, each as a file of its own | 4.30 to 5.15, and 4.61 | four names are also in `win.cpp`, so they can't lose their `static`; no build compiles both files | a check: it may know which files are never built together. No wider rule |
+| `glfw.cpp`: the keyboard as a file of its own | about 0.5 | `initkeymap` is there twice, once in each half of an `#if` | a check: the same declaration under both halves. No wider rule |
+| `CollisionModels.cpp`: helpers for the vector unit | part of 5.97 to 7.63 | the brackets of `#ifdef FIX_BUGS` hide that each loop sets its `j` first | a check. No wider rule |
+| `CollisionModels.cpp`: two more helpers | part of the same | they need a struct with a reference field | the owner; not recommended, as such a struct can change its caller's values unseen |
+| `CamHeight.cpp`, `WeaponFire.cpp` | 7.57 to 9.53 at most, 9.39 to 10 | `colPoint` and `fired` may be read before they are set, so each step needs identical code | a person has to read the functions; the rule stays |
+| `ExplosionAdd.cpp` | 9.22 to 9.52 | several random numbers in one expression | lane win can compare it on Windows. No wider rule |
+
 ## Older: the files, as of round 66
 
 **Files of lane lap2, which rests and may have drafts there** (179 files, 164.5 points)
