@@ -38,6 +38,21 @@ extern CMenuSliderTriggered MenuAudio_2;
 extern CMenuMultiChoicePicturedTriggeredAnyMove MenuAudio_3;
 
 static void
+LeaveControls(CMenuManager *menu)
+{
+	if ( pActiveMenuPage )
+	{
+		if ( pActiveMenuPage->m_numControls == 1 )
+		{
+			menu->m_pageState = PAGESTATE_NORMAL;
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
+		}
+		else
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
+	}
+}
+
+static void
 GoBack(CMenuManager *menu, uint8 bExit)
 {
 	switch ( menu->m_pageState )
@@ -54,16 +69,7 @@ GoBack(CMenuManager *menu, uint8 bExit)
 		case PAGESTATE_SELECTED:
 		{
 			menu->m_pageState = PAGESTATE_HIGHLIGHTED;
-			if ( pActiveMenuPage )
-			{
-				if ( pActiveMenuPage->m_numControls == 1 )
-				{
-					menu->m_pageState = PAGESTATE_NORMAL;
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
-				}
-				else
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_BACK, 0);
-			}
+			LeaveControls(menu);
 			break;
 		}
 	}
