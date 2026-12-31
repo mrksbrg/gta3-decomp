@@ -46,7 +46,7 @@ class ArgumentIf(unittest.TestCase):
 
     def test_the_form(self):
         self.assertEqual(ask(), [])
-        self.assertNotEqual(argmap.compare_one(OLD, NEW, {}, mock.Mock(bodies={}))[0], [], "it needs the new reading")
+        self.assertNotEqual(argmap.compare_one(OLD, NEW, {}, mock.Mock(bodies={}), lambda name, var: False)[0], [], "it needs the new reading")
 
     def test_planted(self):
         for a, b in (("gX, gY, gZ", "gX, gY, 0.0f"), ("gX, gY, 0.0f", "gX, gY, gZ"), ("#ifdef FIX_BUG", "#ifndef FIX_BUG"), ("#ifdef FIX_BUG", "#ifdef FIX_BUGS"), ("{ gPos, n,", "{ gPos, n + 1,"),

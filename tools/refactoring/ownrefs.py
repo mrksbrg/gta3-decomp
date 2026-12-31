@@ -3,7 +3,7 @@
 A write through a pointer, or in a function that is called, could change what such a parameter refers to, if it were a field or a global
 variable. If every call in src/ gives it a plain local number of the caller, whose address nobody keeps, it could not; the caller may
 itself have got it so. The same holds for `const RowsOfPage &page` if every call writes the struct there and then, `{ i, n }`: nobody else
-knows that one, and nobody writes through a const (written_there). early.py asks this before it says that a value is read too early.
+knows that one, and nobody writes through a const (written_there). The caller may hand on such a parameter of its own. early.py asks this before it says that a value is read too early.
 """
 import functools
 import os
@@ -82,6 +82,23 @@ def written_there(kind, given, tip):
     return bool(m) and given[:1] == "{" and given[-1:] == "}" and fields.closing(given, 0) == len(given) - 1 and only_values(m.group(1) or m.group(2), tip)
 
 
+def struct_handed_on(caller, name, kind, given, tip):
+    """Does this function hand on a parameter `const S &` of its own, always written at the call, for this parameter of the same type?"""
+    m = re.fullmatch(r"(?:const\s+(?:struct\s+)?(\w+)|(\w+)\s+const)\s*&\s*\w*", kind)
+    if not m or not re.fullmatch(r"[A-Za-z_]\w*", given) or name in asked:
+        return False
+    code = cppscan.blank(caller)
+    head, body = code[:code.index("{")], starts.body(code)
+    own = r"(?:const\s+(?:struct\s+)?{0}|{0}\s+const)\s*&\s*{1}\b".format(m.group(1) or m.group(2), given)
+    if len(re.findall(own, head)) != 1 or len(re.findall(r"\b%s\b" % given, head)) != 1 or re.search(r"[\w>][ \t]+[&*]*%s[ \t]*[=;,(\[{]" % given, re.sub(r"\breturn\b", "", body)):
+        return False  # or another variable of this name
+    asked.append(name)
+    try:
+        return given in private(name, tip)
+    finally:
+        asked.pop()
+
+
 asked = []  # the functions whose callers are being looked at
 
 
@@ -131,8 +148,8 @@ def private(name, tip=None):
                 count = len(given)
             else:
                 calls += 1
-                written.append(given)
+                written.append((given, g[0]))
                 refs = {i for i, x in enumerate(given) if re.fullmatch(r"[A-Za-z_]\w*", x) and given.count(x) == 1 and (own_local(g[0].text, x, tip) or handed_on(g[0].text, g[0].name, x, tip))}
             found = refs if found is None else found & refs
-    there = {i for i, x in (structs or {}).items() if all(len(g) > i and written_there(x, g[i], tip) for g in written)}
+    there = {i for i, x in (structs or {}).items() if all(len(a) > i and (written_there(x, a[i], tip) or struct_handed_on(g.text, g.name, x, a[i], tip)) for a, g in written)}
     return frozenset(named[i] for i in (found or set()) | there) if heads == 1 and calls else frozenset()

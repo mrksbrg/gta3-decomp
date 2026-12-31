@@ -1357,8 +1357,9 @@ def cut_in_two(more, before, after):
     return collections.Counter({k: n for k, n in more.items() if k not in ifs and not re.match(r"#\s*(?:else|endif)\b", k)})
 
 
-# A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
-FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|bool8|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
+# A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references. RwRGBA is four uint8 with nothing
+# around them (rwbase.h); CRGBA has constructors, so it is not here.
+FIELD = re.compile(r"(?:[cC]onst\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|bool8|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|RwRGBA|CVector|CVector2D|unsigned)"
                    r"(?:\s+\w+(?:\s*,\s*\w+)*|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
 STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
 
@@ -1775,7 +1776,7 @@ def check(files, base="HEAD", tip=None, every_unset=True, executed=True, put_bac
     `executed`: False leaves out what putback.py answers in another way: do runs execute the lines, and is the logic the same?
     `away`: ask the same questions of a file that is empty in the played build, for a caller that compiles it with its own switch.
     `followed`: new structs with an #if inside, whose fields own.py has compared in every setting; structif.py says which lines they bring.
-    `branches`: own.py has compared the step in every way to choose the #if lines, so an #if may be cut in two (cut_in_two).
+    `branches`: own.py, or for Recipe E logic.py, has compared the step in every way to choose the #if lines, so an #if may be cut in two (cut_in_two).
     `put_back`: will the code be shown to be the same with the new function put back? Not for unproven.py, which leaves out the same questions."""
     import argmap
     import callorder
