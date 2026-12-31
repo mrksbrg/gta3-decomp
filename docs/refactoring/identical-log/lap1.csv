@@ -2581,3 +2581,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-31,,P,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendInput.cpp: CMenuManager::CheckCodesForControls differs
 2026-12-31,,E,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-31,,P,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionLineBox.cpp: CCollision::ProcessLineBox differs
+2026-12-31,,P,CCollision::ProcessLineBox,src/collision/CollisionLineBox.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionLineBox.cpp: CCollision::ProcessLineBox differs

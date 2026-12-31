@@ -34,6 +34,12 @@ IsCloserHitInZ(const CColBox &box, float z, float t, float mint)
 	return IsBetween(z, box.min.z, box.max.z) && t < mint;
 }
 
+static bool
+IsCloserHitInY(const CColBox &box, float y, float t, float mint)
+{
+	return IsBetween(y, box.min.y, box.max.y) && t < mint;
+}
+
 bool
 CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, float &mindist)
 {
@@ -107,7 +113,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y) && t < mint){
+			if(IsCloserHitInY(box, y, t, mint)){
 				mint = t;
 				p = CVector(x, y, box.min.z);
 				normal = CVector(0.0f, 0.0f, -1.0f);
@@ -121,7 +127,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(IsBetween(y, box.min.y, box.max.y) && t < mint){
+			if(IsCloserHitInY(box, y, t, mint)){
 				mint = t;
 				p = CVector(x, y, box.max.z);
 				normal = CVector(0.0f, 0.0f, 1.0f);
